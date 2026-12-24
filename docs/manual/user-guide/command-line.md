@@ -23,18 +23,18 @@ the form `--output=out.dll`.
 |---|---|
 | `-o`, `--output <out.dll>` | the output assembly path |
 | `--run` | runs the program after a successful compile and returns its exit status |
-| `--std <85\|2002\|2014\|2023>` | the ISO edition to compile for (default 2023); see [Editions](../editions/) |
+| `--std <85\|2002\|2014\|2023>` | the ISO edition to compile for (default 2023, or 85 with `--nist`); see [Editions](../editions/) |
 | `--permissive` | accepts a construct the chosen edition removed, with a warning in place of the error; see [Editions](../editions/) |
 | `--flag-extensions` | warns (COBOL2894) at every use of a nonstandard extension the compiler accepts; see [Editions](../editions/) |
 | `--suppress <NAME>` | does not report a warning (repeatable): `NAME` is a diagnostic code (`COBOL2187`), a diagnostic id or a suppress key (`recognized-not-implemented`); an error is never suppressed, and a name no diagnostic has is refused |
 | `--conformance-checking <on\|off>` | whether the compilation checks the conformance rules for parameters, returning items and interfaces (ISO 4.2.2; 14.8.2, 14.8.3, 9.3.8.2.3), each violation a compile-time error (default `on`); `off` asks none of them, so the program compiles and the standard defines no result for a nonconforming activation; an INVOKE still locates its method when it runs, so an argument that does not match the method's parameter raises EC-OO-METHOD, and the compiler warns of it |
-| `--timings` | prints a per-phase timing table to standard error after the compile: wall time, JIT time and JIT-compiled method count for preprocess, lex/parse, bind, validate, lower, print C#, Roslyn compile, Roslyn emit, write and listing, then each bind pass's time, then (under `auto`) a `back end:` line naming the back end that produced the assembly and why it was not the IL writer |
+| `--timings` | prints a per-phase timing table to standard error after the compile: wall time, JIT time and JIT-compiled method count for preprocess, lex/parse, bind, validate, lower, print C#, Roslyn compile, Roslyn emit, write and listing, then each bind pass's time, then a `back end:` line naming the back end that produced the assembly and, when `auto` chose it, why it was not the IL writer |
 | `--source-format <fixed\|free\|auto>` | the reference format the source starts in (default `fixed`); see [Source format and COPY libraries](../source-format/) |
-| `--backend <auto\|csharp\|srm\|cecil>` | the back end that generates the assembly (default `auto`, which is `csharp` today; the variable `WISEOWL_COBOL_BACKEND` sets the default when the option is absent); `srm` and `cecil` write CIL directly and refuse, with exit status 69, a program they do not compile yet |
 | `--copy <DIR>` | a directory searched for COPY library text; repeat the option for several |
 | `--sign-encoding <ibm\|ascii>` | how DISPLAY stores the sign of a signed item whose sign is not SEPARATE (default `ibm`) |
 | `--numeric-display <decimal\|digits>` | how DISPLAY shows, and ACCEPT reads, a numeric item (default `decimal`) |
-| `--backend <auto\|csharp\|srm\|cecil>` | the back end that generates the assembly (default `auto`): `csharp` writes C# and compiles it with Roslyn, `srm` and `cecil` write the .NET intermediate language directly, with System.Reflection.Metadata and with Mono.Cecil, and write no `.g.cs`. A back end refuses by name a program that uses a construct it does not compile yet (diagnostic `CIL0001`, exit status 69); see [Choosing a back end](#choosing-a-back-end) |
+| `--backend <auto\|csharp\|srm\|cecil>` | the back end that generates the assembly (default `auto`, which is `csharp` today; the variable `WISEOWL_COBOL_BACKEND` sets the default when the option is absent): `csharp` writes C# and compiles it with Roslyn, `srm` and `cecil` write the .NET intermediate language directly, with System.Reflection.Metadata and with Mono.Cecil, and write no `.g.cs`. They refuse by name a program that uses a construct they do not compile yet (diagnostic `CIL0001`, exit status 69); see [Choosing a back end](#choosing-a-back-end) |
+| `--emit-csharp` | writes the generated C#, `<out>.g.cs`, beside the assembly. `auto` and `csharp` write it with or without the option; with `srm` and `cecil` the option is a usage error |
 | `--repository-update <on\|off>` | whether the assembly carries the signatures other compilations bind against (default `on`) |
 | `--repository <DIR>` | a directory of compiled assemblies searched for a program or function the REPOSITORY paragraph names and the compilation group does not define (repeatable; default: the output directory) — see [Separately compiled units](../../separately-compiled-units/) |
 | `--reference <FILE.dll>` | a compiled assembly searched after the `--repository` directories (repeatable) |
@@ -46,7 +46,7 @@ the form `--output=out.dll`.
 | `--listing-sections <LIST>` | the listing's sections, a comma list of `source`, `programs`, `diagnostics`, `options`, `statistics`, `data-map`, `xref`, `object-map`, `object-code`, `standard` and `all` (default `standard`, every section but `data-map`, `xref`, `object-map` and `object-code`; implies a listing) — see [The source listing](../listing/) |
 | `--listing-page-length <N>` | listing lines per page, the heading included (default 60; `0` paginates only at page-eject lines and new programs) |
 | `--listing-page-width <N>` | listing columns per page, 100 to 255 (default 132) |
-| `--nist <NAME>` | the placeholder preprocessing the NIST CCVS test programs need; for running that suite, not for application code |
+| `--nist [NAME]` | the placeholder preprocessing the NIST CCVS test programs need; for running that suite, not for application code. `NAME` is the test's name (default: the source file's name without its extension). The option makes 85 the default edition, so a listing is written by default too |
 | `--version` | prints the compiler's version |
 | `-?`, `-h`, `--help` | prints the options |
 
@@ -57,7 +57,7 @@ runtime library and produces the same output for a program it compiles.
 
 | `--backend` | How the assembly is made |
 |---|---|
-| `auto` (default) | the compiler picks per program: while no construct family is lowered to IL it is exactly `csharp`; later it writes IL for a program every construct of which the IL emitter owns, else C#. Which IL writer `auto` uses is decided by measurement; today it is Cecil. The `--timings` line and the listing header name the choice and, when it declined IL, why (a decline is never an error) |
+| `auto` (default) | the compiler picks per program: while no construct family is lowered to IL it is exactly `csharp`; later it writes IL for a program every construct of which the IL emitter owns, else C#. Which IL writer `auto` uses is decided by measurement; today it is Cecil. The `--timings` line and the `--backend` row of the listing's options section name the back end it chose and, when that is not the IL writer, why (this is never an error) |
 | `csharp` | the compiler writes C# (`hello.g.cs`) and Roslyn compiles it; it compiles every program |
 | `srm` | the compiler writes the intermediate language directly with System.Reflection.Metadata; no C# and no `.g.cs` |
 | `cecil` | the same with Mono.Cecil |
@@ -65,7 +65,7 @@ runtime library and produces the same output for a program it compiles.
 `srm` and `cecil` compile the constructs they have been built for. A program that uses any other construct is refused:
 no file is written, each construct is reported once as `CIL0001`, naming the back end and the construct, and the exit
 status is 69. Nothing is compiled another way; recompile with `--backend csharp`. A value other than the four names is
-a usage error that lists them. `--emit-csharp` writes the `.g.cs` under `auto` and `csharp` (they always do today) and is refused with `srm` and `cecil`.
+a usage error that lists them.
 
 ### The representation options
 
@@ -80,6 +80,16 @@ for the last digit:
 |---|---|
 | `ibm` (default) | `12L`, the IBM and Micro Focus overpunch: `{` and `A` to `I` for positive digits, `}` and `J` to `R` for negative |
 | `ascii` | `12s`, plain digits for positive values and `p` to `y` for negative |
+
+Compile every program, function and class of an application with the same `--sign-encoding`. They share storage: an argument
+passed by reference, an `EXTERNAL` item and a group all carry the stored characters. When two modules that each hold a
+signed item without `SIGN IS SEPARATE` (usage `DISPLAY` or `NATIONAL`) were compiled with different values, WiseOwl COBOL
+does not run them together: the compiler refuses the `REPOSITORY` entry that names the other module
+([COBOL9742](../../reference/diagnostics/cobol9742/)), and a `CALL` of its program takes the `ON EXCEPTION` phrase or ends the run
+with a message that names both options. A module whose signs are all `SEPARATE`, binary or packed runs with either.
+
+A data file does not record the convention its records were written with. Read a file with programs compiled as the ones
+that wrote it, or describe the signed items of a file you exchange with `SIGN IS TRAILING SEPARATE`.
 
 `--numeric-display decimal` (the default) shows a numeric item with its decimal point and a leading sign, so
 `PIC S9(5)V99 COMP-3` holding -12.5 displays as `-00012.50`. `--numeric-display digits` shows the digit image
@@ -108,18 +118,22 @@ Warnings print whether or not the compile succeeds, so a migration warning is vi
 | Status | Meaning |
 |---|---|
 | 0 | the compile succeeded (with `--run`: the program ended normally) |
-| 64 | `--run` was given for a library, which has no main program to run; or `--explain` was given a code that has no page |
+| 1 | a usage error: the command does not have the option, the option does not take the value, two options do not go together, or the source is missing or written twice. The command prints what is wrong and the options, and compiles nothing |
+| 64 | `--run` was given for a library, which has no main program to run; or `--explain` was given a code that has no page; or a `serve` worker refused the request |
 | 65 | the source is wrong: a parse error or a conformance or binding diagnostic |
 | 66 | the source file was not found |
-| 69 | the back end `--backend` selected does not compile this program yet; the program is legal, and the default back end compiles it |
-| 70 | an internal error, a fault of the compiler and not of the source: the C# the compiler generated was refused by Roslyn, or a compiler pass threw an exception (the output begins `internal compiler error:`, names the pass and prints the exception with its stack) |
-| 73 | the output cannot be written: the path names no file in a directory (a device such as `NUL`, which `/dev/null` becomes in a Windows POSIX shell, or a volume root), or the file system refuses a file the compile writes |
 | 69 | the selected back end does not compile a construct the program uses yet (`--backend srm` or `--backend cecil`; diagnostic `CIL0001`, which names the construct): the source is correct, and `--backend csharp` compiles it |
+| 70 | an internal error, a fault of the compiler and not of the source: the C# the compiler generated was refused by Roslyn, or a compiler pass threw an exception (the output begins `internal compiler error:`, names the pass and prints the exception with its stack) |
+| 72 | the compiler's own files are not whole: its runtime library or a reference assembly is missing or damaged. The message names the file; install the compiler again |
+| 73 | the output cannot be written: the path names no file in a directory (a device such as `NUL`, which `/dev/null` becomes in a Windows POSIX shell, or a volume root), or the file system refuses a file the compile writes |
 
 With `--run` the status is the program's own: the value of the `STATUS n` of a `STOP RUN` (or of a main program's
 `GOBACK` in COBOL 2023), whether `WITH ERROR` or `WITH NORMAL` precedes it; 1 for `WITH ERROR` with no status and for
 an abnormal termination; 0 otherwise. A `.NET` host that starts the program itself receives the same information.
 [Run units and STOP RUN](../run-units/) has the full mapping.
+
+The variables that set a default for the command or change a compiled program's run are in
+[Environment variables](../environment-variables/).
 
 ## --explain
 
@@ -152,9 +166,12 @@ The command exits 0, or 66 when the manifest does not exist.
 `cobol serve` is one compiler process that answers many compile requests, so a program that compiles hundreds of sources pays
 the compiler's start-up cost once. It reads one request per line on standard input and writes one answer per line on
 standard output, both UTF-8 JSON. A request is `{"args": [...], "cwd": "...", "env": {...}}`: the arguments a `cobol` process
-would be given, the directory it would run in, and its whole environment (omitted, the worker's own). The answer is
-`{"exit": N, "stdout": "<base64>", "stderr": "<base64>"}`: the status and the two output streams that process would have
-produced, as bytes, and the files it would have written appear in the request's directory. Requests are answered one at a time,
+would be given, the directory it would run in, and its whole environment (omitted, the worker's own). A fourth member, `limit`,
+is the most bytes that each output stream may hold (omitted, there is no limit). The answer is
+`{"exit": N, "stdout": "<base64>", "stderr": "<base64>", "refused": null, "overflowed": false}`: the status and the two output
+streams that process would have produced, as bytes, and the files it would have written appear in the request's directory.
+`refused` is the reason when the worker did not serve the request, else `null`; `overflowed` is `true` when an output stream passed
+`limit`, which ends the compile. Requests are answered one at a time,
 each under its own directory and environment, and the worker ends at the end of its input. A request with `--run`, a nested
 `serve`, or a line that is not a request is refused with status 64. The conformance harness's `run.py` uses it for the compiles of
 the WiseOwl adapter; a worker that crashes or hangs ends only the request it was serving.

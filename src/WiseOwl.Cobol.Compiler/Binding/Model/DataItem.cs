@@ -24,6 +24,32 @@ public sealed class DataItem
     /// rule about the description the entry lacks, is asked of it (kb/Work PB9120).</summary>
     public bool LevelRefused { get; init; }
 
+    /// <summary>A rule refused a description its clauses, or its place in the record, contradict: a PICTURE beside a usage that has none, a PICTURE
+    /// and subordinate entries, a SIGN or JUSTIFIED clause its PICTURE has no use for. Which of the two the program meant is not known, so the
+    /// item is described as little as one whose PICTURE was refused (<see cref="IsUndescribed"/>; kb/Work PB9221).</summary>
+    public bool DescriptionRefused { get; set; }
+
+    /// <summary>⛔ THE ONE "does anything say what this item is?" question a reference and a clause that names the item ask: its description was refused, and
+    /// the report at the entry is the one diagnostic of everything that follows from it (docs/rearchitecture/DESIGN-data-model.md §2.7).</summary>
+    public bool IsUndescribed => DescriptionRefused || Pic is { IsPlaceholder: true };
+
+    /// <summary>The OCCURS clause of this entry was refused, by its placement (§2023:13.18.38.3 SR1) or because its number of occurrences is none,
+    /// so the item is bound as no table, and whether it is one is not known (<see cref="OccurrencesUndecidedBy"/>).</summary>
+    public bool OccursRefused { get; set; }
+
+    /// <summary>The refused entry, this one or one it is subordinate to, that leaves open how many subscripts a reference to this item has: an entry with
+    /// a refused OCCURS clause, or an elementary entry whose refused level-number leaves open which group it belongs to. Null when the
+    /// number is known. A rule about the subscripts of a reference asks this before it finds the reference wrong (kb/Work PB9221).</summary>
+    public DataItem? OccurrencesUndecidedBy
+    {
+        get
+        {
+            for (DataItem? x = this; x is not null; x = x.Parent)
+                if (x.OccursRefused || x is { LevelRefused: true, Pic: not null }) return x;
+            return null;
+        }
+    }
+
     /// <summary>
     /// A globally-unique id assigned at bind time. It backs the collision-free names for an item's
     /// <c>record struct</c> type (<see cref="StructName"/>) and its numeric profile field (<see cref="ProfileName"/>)
@@ -607,6 +633,13 @@ public sealed class DataItem
         TableBoundsPending = false;
     }
 
+    /// <summary>The OCCURS clause <see cref="DeferTableBounds"/> left pending was refused (<see cref="OccursRefused"/>).</summary>
+    public void RefuseTable()
+    {
+        BindTableBounds(null, null);
+        OccursRefused = true;
+    }
+
     /// <summary>True for a Format-4 DYNAMIC-capacity table (ISO §2023:13.18.38, data-model D9): capacity varies at run
     /// time; storage is the out-of-line <c>CobolDynTable&lt;T&gt;</c>, and <see cref="Occurs"/> (the fixed physical
     /// capacity) is null.</summary>
@@ -869,15 +902,15 @@ public sealed class DataItem
     /// GR8, §2023:14.9.23.4 GR10). Every access path rooted here carries it; null otherwise.</summary>
     public OmittedFormalGuard? OmittedGuard { get; set; }
 
-    /// <summary>⛔ The <c>ManagedPointer&lt;T&gt;</c> CARRIER through which a CARRIER-RESIDENT formal parameter's storage
-    /// is reached on every access — the program class's carrier member (<see cref="FormalCarrier.Member"/>,
+    /// <summary>⛔ The <c>ManagedPointer&lt;T&gt;</c> CARRIER through which a CARRIER-RESIDENT formal parameter's storage, or a function result's
+    /// (<see cref="FormalCarrier.Result"/>), is reached on every access — the program class's carrier member (<see cref="FormalCarrier.Member"/>,
     /// <c>LinkageFormal.CarrierField</c>) or the method's carrier local (<see cref="FormalCarrier.Local"/>,
     /// <c>OoFormal.Carrier</c>) — and null for every other item. ISO §2023:14.2.3 GR8: "the activated runtime element operates
     /// as if the formal parameter occupies the same storage area as the argument", so the item has no storage member of
     /// its own. Every access path rooted here starts at the carrier's root and steps through
     /// <see cref="CarrierValueSegment"/> (<c>PlaceBuilder.AddRoot</c>), so the access is structure,
-    /// <see cref="ClrName"/> stays a name and no C# local's name sits on the model (DESIGN-backend-abstraction §1.3 L7, L8). Set by <c>LinkageBinder.CallBindLinkage</c> and
-    /// <c>OoDataBinder.BindMethodData</c>.</summary>
+    /// <see cref="ClrName"/> stays a name and no C# local's name sits on the model (DESIGN-backend-abstraction §1.3 L7, L8). Set by <c>LinkageBinder.CallBindLinkage</c>,
+    /// <c>OoDataBinder.BindMethodData</c> and <c>CompilerTemps.ForFunction</c>.</summary>
     public FormalCarrier? ResidentCarrier { get; set; }
 
     /// <summary>⛔ The LOCAL OF THE GENERATED METHOD that holds a METHOD's level-1 data root's own storage
@@ -1510,7 +1543,7 @@ public sealed class DataItem
     /// refusal at the entry is the one diagnostic (kb/Work PB7383).</summary>
     internal static bool HasRefusedDescription(DataItem item)
     {
-        if (item.Pic is { IsRecovery: true }) return true;
+        if (item.DescriptionRefused || item.Pic is { IsRecovery: true }) return true;
         if (item.Renames is not null) return SubordinatesOf(item).Any(static i => i.Pic is { IsRecovery: true });   // a RENAMES entry's items are the renamed ones
         foreach (var c in item.Children)
             if (HasRefusedDescription(c)) return true;

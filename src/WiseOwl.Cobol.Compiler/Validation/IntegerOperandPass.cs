@@ -88,8 +88,7 @@ internal sealed class IntegerOperandPass(EditionContext edition) : IRuleWalkPart
                 IntegerOperandRules.SignMessage(where, $"the integer operand {text}", edition.DialectLevel), where,
                 DiagnosticCatalog.IntegerOperandSigned.IsoSection));
         }
-        else if (ctx.Digits().AsSpan().Trim('0').IsEmpty
-            && IntegerOperandRules.Classify(ctx, edition.DialectLevel).Kind == IntegerSlotKind.NonZero)
+        else if (!IntegerOperandRules.BeyondHostLimit(ctx) && IntegerOperandRules.ValueRefused(ctx, edition.DialectLevel))
         {
             string where = IntegerOperandRules.ConstructName(ctx);
             Sink.Report(new EditionDiagnostic(DiagnosticCatalog.IntegerOperandZero.Code, DiagnosticSeverity.Error,
@@ -296,6 +295,12 @@ internal static class IntegerOperandRules
         !IsFullValueSlot(operand)
         && TryHostValue(operand.Digits(), out _, out bool saturated) && saturated;
 
+
+    /// <summary>Whether <see cref="IntegerOperandPass"/> refused the VALUE of the written literal <paramref name="operand"/>: zero where the position
+    /// is nonzero, or beyond the host limit. Such an operand has no value for a later rule of its clause to judge.</summary>
+    internal static bool ValueRefused(Core.IntegerLiteralContext operand, int dialectLevel) =>
+        BeyondHostLimit(operand)
+        || operand.Digits().AsSpan().Trim('0').IsEmpty && Classify(operand, dialectLevel).Kind == IntegerSlotKind.NonZero;
 
     /// <summary>True when <paramref name="operand"/> sits in one of the <see cref="FullValueSlots"/> — the written
     /// literal and the integer constant-name that stands for it (ISO §2023:13.10.3 SR2) are both exempt from the host limit

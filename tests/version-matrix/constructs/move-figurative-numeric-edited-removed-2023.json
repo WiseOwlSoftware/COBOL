@@ -1,0 +1,13 @@
+{
+ "id": "move-figurative-numeric-edited-removed-2023",
+ "description": "MOVE of an alphanumeric figurative constant (QUOTE, HIGH-VALUE, LOW-VALUE, non-digit ALL literal) to a numeric-edited item - permitted through 2014 and REMOVED by ISO 2023 (§2023:14.9.25.3 SR5: 'In all other cases, the move of an alphanumeric figurative constant (SPACE, QUOTE, HIGH-VALUE, LOW-VALUE, ALL \"literal\", or ALL symbolic-character) to either a numeric item or a numeric-edited item is prohibited.'; §2023:E.2 item 1: 'Move of alphanumeric figurative constants to numeric or numeric-edited items'). A row of its own beside move-alphanumeric-figurative-removed-2023 and move-quote-numeric-obsolete-2014, whose receiver is a numeric item, because the earlier editions' lists of archaic and obsolete elements name numeric items alone (§2002:G.1 item 2: 'MOVE of alphanumeric figurative constants to numeric items'; §2014:F.1 item 2; §2014:F.2 item 3: 'MOVE of QUOTES to numeric items'), so no COBOL0903 at 2002 or 2014 (kb/Work PB9224). Asked through the one body FigurativeAssociation.GateSr5.",
+ "display": "MOVE of an alphanumeric figurative constant (QUOTE/HIGH-VALUE/LOW-VALUE/non-digit ALL) to a numeric-edited item",
+ "diagnosticCode": "COBOL0902",
+ "citation": "§1985:VI.6.19.4 GR3; §2002:14.8.24.2 SR5; §2014:14.9.24.2 SR5; §2023:14.9.25.3 SR5; §2023:E.2 item 1: permitted through COBOL-2014 and deleted by ISO/IEC 1989:2023",
+ "introducedIn": 85,
+ "removedIn": 2023,
+ "obsoleteIn": null,
+ "expectDiagnostic": "COBOL0902",
+ "vcr": "VCR row 1 (E.2 item 1 bullet 1; 14.9.25.3 SR5)",
+ "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. MVFIGE.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 W-ED PIC ZZ9.\nPROCEDURE DIVISION.\nMAIN.\n    MOVE HIGH-VALUE TO W-ED.\n    STOP RUN.\n"
+}

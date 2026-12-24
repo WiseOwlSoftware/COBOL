@@ -129,6 +129,16 @@ public sealed class IlBodyBuilder
     public void MarkHiddenSequencePoint(IlDocument document) =>
         AddPoint(new IlSequencePoint(_count, document, IlSequencePoint.HiddenLine, 0, IlSequencePoint.HiddenLine, 0));
 
+    /// <summary>The point the next instruction carries, or null when none is marked at it.</summary>
+    public IlSequencePoint? PendingPoint => _points.Count > 0 && _points[^1].Instruction == _count ? _points[^1] : null;
+
+    /// <summary>The next instruction carries <paramref name="point"/> again, a <see cref="PendingPoint"/> read at it, or none: what was marked since had no code.</summary>
+    public void RestorePendingPoint(IlSequencePoint? point)
+    {
+        if (PendingPoint is not null) _points.RemoveAt(_points.Count - 1);
+        if (point is { } marked) AddPoint(marked);
+    }
+
     private void AddPoint(IlSequencePoint point)
     {
         if (_points.Count > 0 && _points[^1].Instruction == point.Instruction) _points[^1] = point;

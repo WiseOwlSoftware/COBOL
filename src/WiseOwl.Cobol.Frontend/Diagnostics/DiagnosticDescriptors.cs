@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Frontend.Diagnostics;
 /// A descriptor for a frontend diagnostic: its code and its message template.
 /// <para>⛔ NO SEVERITY. Every frontend descriptor names an ERROR, and that is decided by its emit path,
 /// not declared beside it: a parser hint is the gloss <c>CobolErrorStrategy</c> puts on a syntax error, which
-/// <c>CobolErrorListener.SyntaxError</c> reports as an error whatever the hint says, and the COPY failures (CBL3620-3622)
+/// <c>CobolErrorListener.SyntaxError</c> reports as an error whatever the hint says, and the COPY failures (COBOL3620-3622)
 /// leave the library text unincluded. Seventeen hint rows once declared <c>Warning</c> and were reported as errors; a
 /// severity column no path reads cannot be stated falsely if it does not exist.</para>
 /// </summary>
@@ -25,7 +25,7 @@ public sealed record DiagnosticDescriptor(
 /// The frontend's own diagnostic descriptors: the generic parse error (COBOL0001), the parser's syntax hints
 /// (COBOL0100–0313, chosen in <c>CobolErrorStrategy</c>), the parse-layer twins of <c>DiagnosticCatalog</c>
 /// descriptors (each COBOL#### twin takes its code from the catalogue descriptor, so the two cannot drift) and the
-/// COPY preprocessing errors (CBL3620–3622). Every other compiler diagnostic is a <c>DiagnosticCatalog</c> descriptor
+/// COPY preprocessing errors (COBOL3620–3622). Every other compiler diagnostic is a <c>DiagnosticCatalog</c> descriptor
 /// (<c>WiseOwl.Cobol.Editions.Diagnostics</c>).
 /// </summary>
 public static class DiagnosticDescriptors
@@ -87,6 +87,10 @@ public static class DiagnosticDescriptors
         WiseOwl.Cobol.Editions.Diagnostics.DiagnosticCatalog.RequiredImperativeMissing.Code, "{0}");
     public static readonly DiagnosticDescriptor COBOL2073 = new(
         WiseOwl.Cobol.Editions.Diagnostics.DiagnosticCatalog.WhenOtherOutOfPosition.Code, "{0}");
+
+    // COBOL2996: a statement whose format requires its explicit scope terminator, ended without it. A twin as 2072/2073 are.
+    public static readonly DiagnosticDescriptor COBOL2996 = new(
+        WiseOwl.Cobol.Editions.Diagnostics.DiagnosticCatalog.RequiredScopeTerminatorMissing.Code, "{0}");
 
     // ══════════════════════════════════════
     // COBOL2172/2173: a written shape NO general format of its clause prints — the
@@ -159,14 +163,14 @@ public static class DiagnosticDescriptors
         WiseOwl.Cobol.Editions.Diagnostics.DiagnosticCatalog.ContextSensitiveWordAsName.Code, "{0}");
 
     // ══════════════════════════════════════
-    // CBL3620–3622: COPY preprocessing (ISO §2023:7.2.3). All three are unconditional errors: CBL3620 is library
+    // COBOL3620–3622: COPY preprocessing (ISO §2023:7.2.3). All three are unconditional errors: COBOL3620 is library
     // text that cannot be located (§2023:7.2.3.4 GR1/GR2 — at every edition and on every path;
-    // the search is the DOC-A.1-40 determination); CBL3621 a circular include; CBL3622 over-deep nesting.
+    // the search is the DOC-A.1-40 determination); COBOL3621 a circular include; COBOL3622 over-deep nesting.
     // ══════════════════════════════════════
-    public static readonly DiagnosticDescriptor CBL3620 = new("CBL3620",
+    public static readonly DiagnosticDescriptor COBOL3620 = new("COBOL3620",
         "COPY copybook '{0}' not found. Searched: {1}");
-    public static readonly DiagnosticDescriptor CBL3621 = new("CBL3621",
+    public static readonly DiagnosticDescriptor COBOL3621 = new("COBOL3621",
         "Circular COPY: copybook '{0}' is already being included");
-    public static readonly DiagnosticDescriptor CBL3622 = new("CBL3622",
+    public static readonly DiagnosticDescriptor COBOL3622 = new("COBOL3622",
         "COPY nesting too deep (limit {0}); possible recursive include");
 }

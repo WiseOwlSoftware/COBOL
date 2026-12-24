@@ -23,7 +23,7 @@ deliberately, so a main-source `>>IF` can gate a `COPY` statement. Consequence: 
 1. A main-source `>>IF USEIT = 0` gating a `COPY` → the COPY is skipped (prints the un-copied value).
 2. A **missing copybook in a false branch** must NOT error (today it works because CC blanks the false-branch
    COPY line before `CopyProcessor` runs). **This is why a simple order-swap (COPY-first) is unacceptable** —
-   it would expand the false-branch COPY and raise a spurious CBL3620.
+   it would expand the false-branch COPY and raise a spurious COBOL3620.
 3. Byte-identity of the conditional-compilation-only entry point: `ConditionalCompilationProcessor.Process` (the
    merged driver with no COPY processor) keeps its exact behavior, because the direct unit tests depend on it. The
    COPY-only entry point `CopyProcessor.Process` and its string-only helpers are deleted: after the legacy compiler
@@ -202,7 +202,7 @@ the edition has compiler directives (`EditionInfo.HasCompilerDirectives`, from 2
 - **Locating library text** — `FindCopybook` over `LibraryPlaces()` (the working directory, then each configured
   search path) and `LocateInLibrary` (as spelled, then — unless the FILE NAME holds a period —
   `.CPY .CBL .COB .cpy .cbl .cob`): the DOC-A.1-40
-  determination; the source file's own directory is not searched, and a text not found is CBL3620 on every path.
+  determination; the source file's own directory is not searched, and a text not found is COBOL3620 on every path.
  The libraries a compilation has available are the default library and each library a COPY
   statement of the group names with OF/IN that a place holds (`FindCopybook` reports it); `CountLibraries` refuses at 85
   each unqualified COPY of a group that names one, the ones met before it waiting for it (§1985:XII.2.3 SR1, constructs
@@ -250,8 +250,9 @@ from that physical line, starting at that PHYSICAL column (an index of the line 
 one, as in the user's editor). The piece is NAMED by its first span's line (`LineOrigin.Origin`: the
 origin of the first content written into it), and `LineOrigin.Locate(column)` is the one place a resultant column
 becomes a physical one. `OriginWriter` assembles the outputs: a slice of a mapped input keeps the input's spans,
-rebased to the column it lands on; text a stage writes itself takes one stretch at the position it stands for, a character position per character (a supplementary-plane character ends the span)
-(`MappedText.PointAt`). The stages and their splice rules —
+rebased to the column it lands on; text a stage writes itself (a REPLACE or COPY REPLACING replacement, a COPY statement left in place) is a PLACED stretch
+(`OriginSpan.Placed`): it is at no column of the source line, so every character of it stands at the one position of the text it replaces
+(`MappedText.PointAt`), and a diagnostic on it names the replaced word's position while its message names the replacement's word. The stages and their splice rules —
 - the reference-format conversion (`LogicalLineBuilder`, fed a `TextSite` per physical line:
   the program text's start index in the expanded line and the line's `ColumnMap`) BEARS the spans: a fixed-form line's
   program text maps from position 8, a free-form line from position 1, a line that held a tab or a supplementary-plane

@@ -24,6 +24,16 @@ public sealed class ExternalTable
     // CANCEL does not remove entries (the external storage — and hence its description — persists, §2023:14.9.5.4 GR8).
     private readonly Dictionary<string, Dictionary<string, ExternalDescriptor>> _describers = new(ExternalizedNames.Comparer);
 
+    // The class halves whose descriptions are all registered. The key is the half's literal in the generated code, one string
+    // object for the process, so the reference identifies it; another copy of the text registers again, which changes nothing.
+    private readonly HashSet<string> _describedHalves = new(ReferenceEqualityComparer.Instance);
+
+    /// <summary>Whether every external description of the class half <paramref name="describer"/> is registered in this run unit.</summary>
+    internal bool IsDescribed(string describer) => _describedHalves.Contains(describer);
+
+    /// <summary>Every external description of the class half <paramref name="describer"/> is registered.</summary>
+    internal void NoteDescribed(string describer) => _describedHalves.Add(describer);
+
     /// <summary>The run-unit cell for <paramref name="name"/>, created with <paramref name="initialImage"/> on
     /// first reference (ISO §2023:14.6.2.3.2 — external data takes its initial state once per run unit). The cell
     /// is the ONE shared-storage shape (<see cref="StorageCell"/>), so ADDRESS OF an EXTERNAL item needs no

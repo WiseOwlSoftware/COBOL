@@ -1176,8 +1176,7 @@ public sealed record BoundBoolError : BoundBoolExpr, IBoundErrorNode<BoundBoolEr
 /// <para>It is the SENDING form of a BY CONTENT boolean-expression-1 / boolean literal-2 argument of a CALL, an INVOKE or a function too:
 /// §2023:14.8.2.3.3 2) d) makes the crossing "the same as for a MOVE statement with the argument as the sending operand", so the
 /// argument rides the one MOVE receiving store (<c>ElementaryMoveConverter.Convert</c>) like every other sender. Its value has the length §2023:8.8.2
-/// gives the expression, a literal's positions counted: the narrower width of §2023:14.9.8.4 GR3 is a rule of COMPUTE alone
-/// (<see cref="BoundComputeBoolean"/>).</para></summary>
+/// gives the expression, a literal's positions counted, as it has in COMPUTE (<see cref="BoundComputeBoolean"/>).</para></summary>
 public sealed record BoundBoolOperand(BoundBoolExpr Expr) : BoundOperand;
 
 // ── Conditions ─────────────────────────────────────────────────────────────────────────────────────────────────
@@ -1188,7 +1187,12 @@ public closed record BoundCondition;
 
 /// <summary>A relational comparison <c>left op right</c>: <paramref name="Op"/> is the relation (ISO §2023:8.8.4.2.2), never a
 /// backend's spelling of it; the emitter spells it.</summary>
-public sealed record BoundRelational(BoundOperand Left, RelationalOperator Op, BoundOperand Right) : BoundCondition;
+public sealed record BoundRelational(BoundOperand Left, RelationalOperator Op, BoundOperand Right) : BoundCondition
+{
+    /// <summary>The left operand is a selection subject, which has its value before the selection object is evaluated: "at the beginning of the execution of the EVALUATE
+    /// statement" (§2023:14.9.13.4 GR3). The operands of any other relation are evaluated before the operators of both.</summary>
+    public bool LeftIsSubject { get; init; }
+}
 
 /// <summary>The combination a <see cref="BoundLogical"/> makes of its operands: the logical operators AND, OR and XOR of a
 /// complex condition ("The logical operators are the words AND, NOT, OR, EXCLUSIVE-OR, and XOR", ISO §2023:8.7.6; NOT is
@@ -1463,16 +1467,16 @@ public sealed record BoundRejected : BoundStatement
 
     /// <summary>⛔ A STATEMENT WHOSE MEANING RESTS ON A CLAUSE ALREADY REFUSED WHERE IT IS WRITTEN: a START or READ
     /// whose KEY operand is judged against a file control entry key clause (<see cref="FileModel.RelativeKeyRefused"/>,
-    /// <see cref="FileModel.RecordKeyClauseRefused"/>) that the entry's own resolution or syntax rules refused and reported. The
+    /// <see cref="FileModel.RecordKeyClauseRefused"/>) that the entry's own resolution or syntax rules refused and reported, or a SORT
+    /// or MERGE whose COLLATING SEQUENCE phrase names an alphabet whose ALPHABET clause was refused. The
     /// statement has no meaning and no rule of its own to report: a second verdict about the refused operand, at the statement,
     /// would be a cascade of the first. The refusal is reported at the clause, outside this statement, so it is not put on the
     /// per-statement ledger (the funnel would read COBOL2362 for a statement that rightly drew no error of its own); the
-    /// compile-wide backstop stands, and with no error recorded at all the compile is failed under COBOL2362.</summary>
+    /// compile-wide backstop stands: with no error recorded when the group is bound the compile is failed under COBOL2362
+    /// (<see cref="EditionContext.NoteRestsOnRefusedClause"/>).</summary>
     public static BoundRejected OnRefusedClause(EditionContext edition)
     {
-        if (edition.ErrorsRecorded == 0)
-            edition.Error(Editions.Diagnostics.DiagnosticCatalog.UnreportedRefusal,
-                EditionContext.UnreportedRefusalMessage("a statement over a refused file control entry clause"));
+        edition.NoteRestsOnRefusedClause();
         return new BoundRejected((string?)null);
     }
 
@@ -1899,14 +1903,14 @@ public sealed record BoundMultiplyGiving(BoundExpr A, BoundExpr B, IReadOnlyList
 /// <summary><c>DIVIDE divisor INTO targets</c> — each target ← target ÷ divisor.</summary>
 public sealed record BoundDivideInto(BoundExpr Divisor, IReadOnlyList<Receiver> Targets, SizeErrorPhrase? SizeError) : BoundStatement, IArithmeticStatement;
 /// <summary><c>DIVIDE divisor INTO dividend GIVING targets</c> / <c>DIVIDE dividend BY divisor GIVING targets</c>
-/// — each target ← dividend ÷ divisor.</summary>
-public sealed record BoundDivideGiving(BoundExpr Dividend, BoundExpr Divisor, IReadOnlyList<Receiver> Targets, SizeErrorPhrase? SizeError) : BoundStatement, IArithmeticStatement;
+/// — each target ← dividend ÷ divisor. The operands are evaluated in the order written (§2023:14.6.4), which <paramref name="DivisorFirst"/>, the INTO form's, states.</summary>
+public sealed record BoundDivideGiving(BoundExpr Dividend, BoundExpr Divisor, bool DivisorFirst, IReadOnlyList<Receiver> Targets, SizeErrorPhrase? SizeError) : BoundStatement, IArithmeticStatement;
 
 /// <summary><c>DIVIDE … GIVING quotient REMAINDER remainder</c> (ISO §2023:14.9.12 Formats 4–5): one quotient receiver;
 /// the remainder = dividend − (intermediate quotient × divisor), where the intermediate quotient is TRUNCATED at
-/// the quotient receiver's scale even when the stored quotient is ROUNDED (GR7).</summary>
+/// the quotient receiver's scale even when the stored quotient is ROUNDED (GR7). <paramref name="DivisorFirst"/> is <see cref="BoundDivideGiving"/>'s.</summary>
 public sealed record BoundDivideRemainder(
-    BoundExpr Dividend, BoundExpr Divisor, Receiver Quotient, Place Remainder, SizeErrorPhrase? SizeError) : BoundStatement, IArithmeticStatement;
+    BoundExpr Dividend, BoundExpr Divisor, bool DivisorFirst, Receiver Quotient, Place Remainder, SizeErrorPhrase? SizeError) : BoundStatement, IArithmeticStatement;
 
 /// <summary><c>COMPUTE targets = rhs</c>.</summary>
 public sealed record BoundCompute(BoundExpr Rhs, IReadOnlyList<Receiver> Targets, SizeErrorPhrase? SizeError) : BoundStatement, IArithmeticStatement;
@@ -1920,14 +1924,11 @@ public sealed record BoundCompute(BoundExpr Rhs, IReadOnlyList<Receiver> Targets
 public sealed record BoundPositionValue(BoundExpr Value, Place Temp, bool RefMod) : BoundStatement;
 
 /// <summary><c>COMPUTE boolean-targets = boolean-expression</c> (ISO §2023:14.9.8 Format 2). Each receiver is an
-/// elementary boolean item; the stored value is taken at the number of boolean positions in the LARGEST boolean
-/// ITEM referenced in the expression (§2023:14.9.8.4 GR3 — literal-only larger sides don't count), left-aligned /
-/// right-zero-filled / right-truncated (§2023:14.6.8.6). No ROUNDED, no SIZE ERROR (F2). The width is NOT a member:
-/// an operand's length can be a run-time quantity (a reference-modified slice, a boolean function's temporary
-/// item), so the emitter carries it at run time (<c>BooleanRenderer.NodeAtItemWidth</c>).
-/// <para><paramref name="Holds"/>: the store is no COMPUTE statement but the compiler's, of a value an argument or an EVALUATE subject is held at
-/// (<c>SendingValueTemp.MaterializeBoolean</c>), so GR3 does not apply and the value keeps the length §2023:8.8.2 gives the expression.</para></summary>
-public sealed record BoundComputeBoolean(BoundBoolExpr Rhs, IReadOnlyList<Place> Targets, bool Holds = false) : BoundStatement;
+/// elementary boolean item; the stored value has the length of the expression, "the number of boolean positions in the
+/// largest boolean item referenced in the expression" (§2023:14.9.8.4 GR3), which is that of §2023:8.8.2 GR9 and GR10: a literal
+/// counts. It is left-aligned / right-zero-filled / right-truncated (§2023:14.6.8.6). No ROUNDED, no SIZE ERROR (F2). The length
+/// is NOT a member: an operand's length can be a run-time quantity (a reference-modified slice, a boolean function's temporary item).</summary>
+public sealed record BoundComputeBoolean(BoundBoolExpr Rhs, IReadOnlyList<Place> Targets) : BoundStatement;
 
 /// <summary><c>IF cond THEN then-stmts [ELSE else-stmts]</c>.</summary>
 public sealed record BoundIf(

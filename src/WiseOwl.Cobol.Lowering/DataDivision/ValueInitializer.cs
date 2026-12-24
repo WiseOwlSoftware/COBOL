@@ -43,6 +43,14 @@ internal enum SeedRecipe
 /// <see cref="DataEmitter"/>.</summary>
 internal sealed class ValueInitializer(EmitContext ctx)
 {
+    /// <summary>The storage of a function result's temporary, <c>FunctionResult.Carrier(profile)</c>, which holds zero (<see cref="FormalCarrier.Result"/>).</summary>
+    public EmitExpr ResultCarrier(DataItem item)
+    {
+        var b = new EmitBuilder();
+        using var family = b.Family(EmitFamily.InterProgramCommunication);
+        return b.Call(RuntimeRefs.FunctionResult.Carrier, null, ctx.RequiredTree("a function result's profile").Places.Profile(item, b.Current));
+    }
+
     /// <summary>THE §2023:14.6.2.3.2 action-1 background — shared with <see cref="ImageInitializer"/>
     /// so the native-field arm and the Tier-B image arm cannot answer "what fills a VALUE-less item" differently.
     /// One instance per emitter so its section-root sets are built once.</summary>

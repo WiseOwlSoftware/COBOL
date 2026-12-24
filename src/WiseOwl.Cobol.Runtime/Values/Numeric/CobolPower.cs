@@ -77,6 +77,16 @@ public static class CobolPower
     public static double Binary64Checked(double b, double e, SizeChecks taken) =>
         InExponentiationRange(Binary64(b, e), b, e, taken);
 
+    /// <summary>Native <c>**</c> on the floating carrier of an EXACT base: <see cref="Binary64Checked(double, double, SizeChecks)"/> of its binary64. A base
+    /// outside binary64's range is raised as the value it is, in the decimal intermediate, and the power is brought into binary64, by the
+    /// rule of <see cref="CobolFloat.Multiply(CobolExact, CobolExact, SizeChecks)"/>: <c>NUMVAL-F ("1E-400") ** 0.5</c> is 1.0E-200, and a
+    /// negative exponent finds no zero base.</summary>
+    [GeneratedCodeCallable]
+    public static double Binary64(CobolExact b, double e, SizeChecks taken) =>
+        b.HasBinary64(out double x) || !double.IsFinite(e)
+            ? taken == SizeChecks.None ? Binary64(x, e) : Binary64Checked(x, e, taken)
+            : CobolFloat.FromIntermediate(CobolDec.Pow(b.Image, CobolDec.FromApproximation(e), CobolRounding.NearestEven), "exponentiation", taken);
+
     /// <summary>⛔ NATIVE <c>**</c> AT COBOL-85, WHERE A NEGATIVE BASE IS REFUSED ONLY WHEN NO REAL RESULT EXISTS (
     /// <c>DialectBehavior.NegativeBaseRequiresIntegerExponent</c>). §1985:VI.6.2.3 GR5c: "If no real number exists as the result of the
     /// evaluation, the size error condition exists"; §2002:8.8.1.1 replaced it with the integer-exponent rule <see cref="ScreenRule6(double, double)"/>
@@ -92,13 +102,32 @@ public static class CobolPower
     {
         double e = exponent.AsBinary64();
         if (!(b < 0)) return Binary64(b, e);
-        if (!exponent.HasOddDenominator(out bool oddNumerator))
-            throw CobolSizeError.Exponentiation(
-                $"exponentiation: no real number is the result of the negative base ({b.ToString(CultureInfo.InvariantCulture)}) raised to "
-                + $"{e.ToString(CultureInfo.InvariantCulture)} (§1985:VI.6.2.3 GR5c)");
+        bool negative = RealPowerIsNegative(b.ToString(CultureInfo.InvariantCulture), exponent);
         double magnitude = Math.Pow(-b, e);
-        return oddNumerator ? -magnitude : magnitude;
+        return negative ? -magnitude : magnitude;
     }
+
+    /// <summary><see cref="Binary64(double, CobolExact)"/> of an EXACT base, one outside binary64's range raised as the value it is
+    /// (<see cref="Binary64(CobolExact, double, SizeChecks)"/>): whether a real result exists is asked of its own sign, which the zero it
+    /// would have entered as does not have.</summary>
+    [GeneratedCodeCallable]
+    public static double Binary64(CobolExact b, CobolExact exponent, SizeChecks taken)
+    {
+        if (b.HasBinary64(out double x))
+            return taken == SizeChecks.None ? Binary64(x, exponent) : Binary64Checked(x, exponent, taken);
+        double e = exponent.AsBinary64();
+        if (b.Sign > 0) return Binary64(b, e, taken);
+        bool negative = RealPowerIsNegative(b.Image.ToString(), exponent);
+        double magnitude = Binary64(CobolExact.Negate(b), e, taken);
+        return negative ? -magnitude : magnitude;
+    }
+
+    /// <summary>§1985:VI.6.2.3 GR5c of a negative base: is the real result negative, the size error condition where there is none.</summary>
+    private static bool RealPowerIsNegative(string b, CobolExact exponent) =>
+        exponent.HasOddDenominator(out bool oddNumerator)
+            ? oddNumerator
+            : throw CobolSizeError.Exponentiation($"exponentiation: no real number is the result of the negative base ({b}) raised to "
+                + $"{exponent.AsBinary64().ToString(CultureInfo.InvariantCulture)} (§1985:VI.6.2.3 GR5c)");
 
     /// <summary><see cref="Binary64(double, CobolExact)"/> where a range condition's checking is ENABLED, through the one range check
     /// <see cref="Binary64Checked(double, double, SizeChecks)"/> applies.</summary>

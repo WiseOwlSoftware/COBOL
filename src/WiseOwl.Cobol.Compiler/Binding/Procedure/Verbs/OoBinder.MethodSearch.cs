@@ -146,12 +146,18 @@ internal sealed partial class OoBinder
         return invoke;
     }
 
-    /// <summary>How the argument <paramref name="argument"/>, passed by reference, meets a parameter of the other kind than <paramref name="formal"/>
-    /// (<see cref="ActivationDescriptions.OfOtherKind"/>): exactly or not at all (§2023:9.3.6: "All parameters passed by reference are exact matches").</summary>
-    private MethodMatch ByReferenceMatchOfOtherKind(Place argument, OoFormal formal) =>
-        _resolvedByObject && ActivationDescriptions.OfOtherKind(formal) is { } other
-        && ActivationDescriptions.OfPlace(argument, host.OoClasses) is { } a
-        && WiseOwl.Cobol.Runtime.ActivationMatch.MatchViolation(a, other, ConformanceChapter.Of(ctx.Edition.Edition)) is null ? MethodMatch.Exact : MethodMatch.None;
+    /// <summary><paramref name="verdict"/> with how <paramref name="argument"/>, passed by reference, meets a parameter of the other kind than <paramref name="formal"/>
+    /// (<see cref="ActivationDescriptions.OfOtherKind"/>): exactly or not at all (§2023:9.3.6: "All parameters passed by reference are exact matches"), and for a slice whose
+    /// length is a run-time value exactly at one length.</summary>
+    private ArgumentVerdict WithMatchOfOtherKind(ArgumentVerdict verdict, Place argument, OoFormal formal)
+    {
+        if (!_resolvedByObject || ActivationDescriptions.OfOtherKind(formal) is not { } other
+            || ActivationDescriptions.OfPlace(argument, host.OoClasses) is not { } a) return verdict;
+        var clauses = ConformanceChapter.Of(ctx.Edition.Edition);
+        if (WiseOwl.Cobol.Runtime.ActivationMatch.MatchViolation(a, other, clauses) is null) return verdict with { OfOtherKind = MethodMatch.Exact };
+        return ActivationDescriptions.MatchingLength(a, other, clauses) is { } length
+            ? verdict with { OfOtherKind = MethodMatch.Exact, MatchingLength = length } : verdict;
+    }
 
     /// <summary>The item whose description the value of a BY CONTENT argument is converted to for a parameter of the other kind than
     /// <paramref name="formal"/>, or null when the two values are the same: an alphanumeric sending operand fills the positions of a group and of an

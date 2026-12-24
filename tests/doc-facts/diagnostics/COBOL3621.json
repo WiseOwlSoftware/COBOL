@@ -1,0 +1,11 @@
+{
+  "code": "COBOL3621",
+  "entries": [
+    {
+      "source": "parser",
+      "id": "COBOL3621",
+      "severity": "error",
+      "title": "Circular COPY: copybook '{0}' is already being included"
+    }
+  ]
+}

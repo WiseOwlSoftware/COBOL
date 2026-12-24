@@ -1784,7 +1784,8 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         // (DialectBehavior.CallAnyLengthOperandRuleByFormat).
         bool byFormat = DialectBehaviors.IsActive(DialectBehavior.CallAnyLengthOperandRuleByFormat, ctx.Edition.DialectLevel);
         bool anyLengthBanned = !byFormat || !formatTwo || (!isReturning && mode is CobolPassMode.Content or CobolPassMode.Value);
-        if (item.IsAnyLength && anyLengthBanned)
+        // The rule asks the description of the argument, and the item a reference modifier makes has no ANY LENGTH clause (D-RM1).
+        if (p.DescribedItem is { IsAnyLength: true } && anyLengthBanned)
             ctx.Edition.Error(DiagnosticCatalog.AnyLengthCallArgument, $"CALL {role} '{name}' is described with the ANY LENGTH clause ("
                 // COBOL-85 has no ANY LENGTH clause; the first edition to state the rule is cited there.
                 + ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.4.2 SR10", formatTwo ? "§2023:14.9.4.3 SR18" : "§2023:14.9.4.3 SR11", y2014: formatTwo ? "§2014:14.9.4.2 SR18" : "§2014:14.9.4.2 SR11") + ")");

@@ -330,6 +330,12 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// <summary>Whether the compilation group can enable a condition an operand's bounds set (<see cref="UnitChecking.OperandBoundsChecking"/>).</summary>
     public bool OperandBoundsChecking => State.UnitChecking.OperandBoundsChecking;
 
+    /// <summary>Whether the compilation group can enable a condition of a function's evaluation (<see cref="UnitChecking.FunctionChecking"/>).</summary>
+    public bool FunctionChecking => State.UnitChecking.FunctionChecking;
+
+    /// <summary>Whether the compilation group can enable a condition of an operand's evaluation (<see cref="UnitChecking.OperandChecking"/>).</summary>
+    public bool OperandChecking => State.UnitChecking.OperandChecking;
+
     /// <summary>Whether the compilation group can enable the condition of a content with no one-byte image (<see cref="UnitChecking.DataConversionChecking"/>).</summary>
     public bool DataConversionChecking => State.UnitChecking.DataConversionChecking;
 
@@ -792,6 +798,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // The record description this walk is INSIDE — the record a level-66 entry belongs to (§2023:13.18.45.3 SR2) —
         // or null once nothing is open: before the first record, and after a constant entry closed one.
         DataItem? openRecord = null;
+        bool openingRefused = false;   // the entries since the last level 1 or 77 are of a record whose first entry COBOL2771 refused
+        var run = entries as IReadOnlyList<Core.DataDescriptionEntryContext> ?? [.. entries];
         // ⛔ ONE PLACE A RECORD DESCRIPTION ENDS SHORT OF THE NEXT LEVEL-1 DATA ENTRY. A constant entry
         // is a separate alternative of the section's entry list (ISO §2023:13.5.2: constant-entry beside
         // record-description-entry), not a data description entry, so it ENDS the record before it; the entry after it
@@ -806,9 +814,11 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             rootIsTemplate = false;
             templateRoot = null;
             openRecord = stillOpen;
+            openingRefused = false;
         }
-        foreach (var entry in entries)
+        for (int position = 0; position < run.Count; position++)
         {
+            var entry = run[position];
             // An entry of the record being walked that a constant's value needed ahead of its position:
             // its item was bound then, its Parent already linked, and it ATTACHES here, at its source
             // position, through the same nesting tail as an entry bound now. An entry inside a parked subtree was
@@ -817,7 +827,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             if (preboundItem is { } early)
             {
                 using var __ = Edition.At(entry);
-                AttachToHierarchy(early);
+                AttachToHierarchy(early, StandsBeside(early));
                 if (!StandsBeside(early)) stack.Push(early);
                 lastDescribed = early;
                 continue;
@@ -857,13 +867,41 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             // `lvl` here is 1–49, 66, 77 or 88 in a compile that reaches emit. Do
             // NOT re-decide the set here — there are four grammar arms that spell a level-number and only one of
             // them is this one (LevelNumberArmDriftTests holds the list honest).
-            // ⛔ A NUMBER THAT IS NO LEVEL-NUMBER STATES NO PLACE (kb/Work PB9120). The entry is bound where it says nothing about its
-            // neighbours: subordinate to the nearest open entry that can have subordinates, or, when there is none, as a record of its own.
-            // Read as a level-number, 50 would make the elementary entry before it a group with a PICTURE, and 00 would open a record.
+            // ⛔ A REFUSED LEVEL-NUMBER STATES NO PLACE, AND THE ENTRY KEEPS ONE (kb/Work PB9120, PB9221). An entry that describes an elementary item,
+            // or that has no entry below it, stands beside its neighbours: it opens no level and closes none. The header of
+            // subordinate entries stands where the entry written after it can be subordinate to it, or that entry and all that follow would be judged
+            // by a hierarchy the program does not have. Read as a level-number, 50 would make the elementary entry before it a group with a PICTURE.
             int? writtenLevel = entry.levelNumber().Value();
             bool levelRefused = !entry.levelNumber().IsLevelNumber() || WiseOwl.Cobol.Compiler.Validation.LevelNumberRules.IsOfAnotherFormat(entry, writtenLevel!.Value);
+            // (Level-numbers 66 and 88 name the format too: written with none of its clauses, the entry is one that has no subordinates.)
+            bool describesItem = DescribesElementaryItem(entry) || entry.dataDescriptionBody().renamesClause() is not null
+                || writtenLevel is 66 or 88 && entry.dataDescriptionBody().dataDescriptionClauses() is null or { ChildCount: 0 };
+            int? levelBelow = describesItem ? null : LevelOfFirstSubordinate(run, position);
+            if (writtenLevel == 77 && levelBelow is not null)
+            {
+                if (section is not (EntrySection.File or EntrySection.Communication)) ReportSubdivided77(entry, run[position + 1]);   // (77 is COBOL1746 there)
+                levelRefused = true;
+            }
             int lvl = !levelRefused ? writtenLevel!.Value   // (a level-66 or level-88 entry of another format, and a RENAMES entry at another level, state none either)
-                : NearestGroup() is null || (writtenLevel == 0 && !DescribesElementaryItem(entry)) ? 1 : 49;
+                : levelBelow is { } below ? HeaderLevel(below)
+                : NearestGroup() is null || (writtenLevel == 0 && !describesItem) ? 1 : 49;
+            bool beside = levelRefused && lvl == 49;
+            if (lvl is 1 or 77) openingRefused = false;
+            // ⛔ A RECORD BEGINS AT LEVEL 1: "the first of which shall have level-number 1" (ISO §2023:13.11.1; §2023:13.18.33.4 GR1: "The level-number 1
+            // identifies the first entry in each record description, type declaration, or report group"). A 77 is the one other entry that stands alone
+            // (§2023:8.5.1.3.2 GR3), and because it is on the stack with its own number, a 02-49 entry written after it finds nothing open
+            // either. The refusal is the record's, so it is reported at its first entry alone; a header takes the level it should have, so that its
+            // subordinates have their record.
+            else if (!levelRefused && lvl is not (66 or 88) && aheadOfWalkParent is null && !stack.Any(open => open.Level < lvl))
+            {
+                if (!openingRefused) ReportOpensNoRecord(entry, lvl);
+                openingRefused = levelRefused = true;
+                if (levelBelow is not null) lvl = 1;
+            }
+            // An elementary item at a level that no other member of its group has is still a member of that group: it stands beside the others.
+            else if (!levelRefused && describesItem && lvl is not (66 or 88) && stack.FirstOrDefault(open => open.Level < lvl) is { } group
+                     && MemberLevel(group) is { } members && members != lvl)
+                beside = true;
             // A level-88 entry is a condition-name on the immediately superior item — not a node in the tree.
             if (lvl == 88)
             {
@@ -941,7 +979,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             try
             {
                 bound = BindEntry(entry, lvl, levelRefused, section, DescriptionInheritance.UsageHandedDownBy(lvl == 77 ? null
-                    : levelRefused ? (lvl == 1 ? null : NearestGroup())
+                    : levelRefused && beside ? NearestGroup()
                     : stack.FirstOrDefault(open => open.Level < lvl) ?? (stack.Count == 0 ? aheadOfWalkParent : null)));
                 if (bound is { } placed)
                 {
@@ -951,7 +989,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                     // will attach it to — so qualification, the OCCURS depth and every ancestor screen below see its
                     // real chain — and joins that parent's members only when the walk reaches it (TakePreboundEntry).
                     if (aheadOfWalkParent is not null && stack.Count == 0) placed.Parent = aheadOfWalkParent;
-                    else AttachToHierarchy(placed);
+                    else AttachToHierarchy(placed, beside);
                     Symbols.DataNames.EnterDataItem(placed);   // the entry's symbol table entry, where it is declared (DESIGN-listing.md section 6.7.1)
                     // The entry's table bounds, now that its item exists and is linked, its description still open:
                     // a bound's constant may measure an entry subordinate to this one.
@@ -974,7 +1012,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             // (The subordinate halves — §2023:13.16.3 SR13's excluded clauses, §2023:13.18.40.3 SR32 and §2023:13.18.38.3 SR19/SR23/SR33
             // — are asked of the COMPOSED forest by CheckConstantRecordSubtrees, so a TYPE or SAME AS clone is asked too.)
             // (The VALUE clause's placement, §2023:13.18.63.3 SR12/SR16/SR25, is asked of the composed forest too, by CheckValuePlacement.)
-            if (!StandsBeside(item)) stack.Push(item);
+            if (!beside && !(levelRefused && describesItem)) stack.Push(item);   // (a refused elementary entry is no entry's group)
             lastDescribed = item;   // ISO §2023:13.16.3 SR24's "the entry describing the item", for a following 88
             // A TYPEDEF template's items (root + subordinates) are NOT globally referenceable (ISO §2023:13.18.58.4 GR1) —
             // keep them off ByName; the clones ExpandTypes produces ARE registered.
@@ -991,44 +1029,35 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // The nearest open entry that can have subordinate entries: the one with no description of its own.
         DataItem? NearestGroup() => stack.FirstOrDefault(static open => open is { Pic: null, TypeRefName: null, SameAs: null });
 
-        // An entry of a refused level-number that describes an elementary item is placed beside its neighbours and never opens a level: an
-        // entry written after it belongs where it would without it.
+        // An item bound ahead of the walk whose refused level-number gives it a place beside its neighbours: an entry written after it belongs where
+        // it would without it.
         static bool StandsBeside(DataItem item) => item is { LevelRefused: true, Pic: not null };
+
+        // The level-number the group's immediate members have, by the first one that states its own.
+        static int? MemberLevel(DataItem group) => group.Children.FirstOrDefault(static member => !member.LevelRefused)?.Level;
+
+        // The level of a header whose own level-number is refused and whose first subordinate has level `below`. The open entry that `below` would
+        // join without the header is the header's group when it has no member yet. Otherwise the header is that entry's neighbour: an elementary
+        // entry has no members, and the members of a group are at one level, which `below` cannot be if the header is one of them.
+        int HeaderLevel(int below) => stack.FirstOrDefault(open => open.Level < below) is not { } open ? 1
+            : open is { Pic: null, TypeRefName: null, SameAs: null } && MemberLevel(open) is null && below - 1 > open.Level ? below - 1
+            : open.Level;
 
         // Place a bound item in the level hierarchy: pop the stack to the nearest open item of a lower level, then
         // root the item there or join it to that item's members, with the hierarchy rules each placement asks.
-        void AttachToHierarchy(DataItem item)
+        void AttachToHierarchy(DataItem item, bool standsBeside)
         {
             // Level 77 is an INDEPENDENT elementary item (ISO §2023:13.18.38): always top-level, like 01, regardless of its
             // numeric value. Treat it as level 1 for the nesting pop so it attaches as a ROOT — never nested under an
             // open subordinate item just because 77 > that item's level (which would mis-qualify every later reference).
             int nestLevel = item.Level == 77 ? 1 : item.Level;
-            // (An entry of a refused level-number below level 1 joins the nearest group instead: NearestGroup, StandsBeside.)
-            var beside = item.LevelRefused && nestLevel != 1 ? NearestGroup() : null;
-            while (beside is null ? stack.Count > 0 && stack.Peek().Level >= nestLevel
-                       : !StandsBeside(item) && !ReferenceEquals(stack.Peek(), beside))
-                stack.Pop();
+            // (An entry that stands beside its neighbours closes none of them: it joins the group its level states, or, when its level-number is
+            // refused, the nearest one.)
+            var beside = !standsBeside ? null : item.LevelRefused ? NearestGroup() : stack.FirstOrDefault(open => open.Level < nestLevel);
+            while (beside is null && stack.Count > 0 && stack.Peek().Level >= nestLevel) stack.Pop();
 
             if (stack.Count == 0)
             {
-                // ⛔ A RECORD BEGINS AT LEVEL 1. An entry that finds no open item to join is the first
-                // entry of a record description, and ISO §2023:13.11.1 says what that is: "the first of which shall have
-                // level-number 1" (§2023:13.18.33.4 GR1: "The level-number 1 identifies the first entry in each record
-                // description, type declaration, or report group"). A 77 is the one other entry that stands alone
-                // (§2023:8.5.1.3.2 GR3, a noncontiguous item, "not subdivisions of other items, and … not themselves
-                // subdivided", assigned the special level-number 77) — and because it is
-                // pushed on this stack with its own number, a 02-49 entry written after it pops it and arrives HERE
-                // too, which is the "77 is not subdivided" half of the same rule. Before this the arm rooted the item
-                // at whatever level it carried, silently: `05 A PIC X.` as a section's first entry compiled and ran.
-                if (item.Level is not (1 or 77))
-                    Edition.Error(DiagnosticCatalog.LevelNumberHierarchy, $"'{item.DisplayName}': level-number "
-                        + $"{item.Level} opens no record — the first entry of a record description shall have level-number 1 "
-                        + $"({Edition.Edition.CiteRule("§1985:VI.5.7.4 GR1", "§2023:13.11.1, §2023:13.18.33.4 GR1",
-                            y2002: "§2002:13.10, §2002:13.16.31.3 GR1",
-                            y2014: "§2014:13.11, §2014:13.18.33.3 GR1")}), and a level-77 item is not itself subdivided "
-                        + $"({Edition.Edition.CiteRule("§1985:IV.4.3.2.1", "§2023:8.5.1.3.2",
-                            y2002: "§2002:8.5.1.2.1",
-                            y2014: "§2014:8.5.1.2.1")}); a level-number 2 through 49 entry shall follow an entry it can be subordinate to");
                 renamesBegun = false;   // a new record (or 77): the previous record's RENAMES entries are over
                 // A METHOD's record or type declaration is the method's from here on: every name
                 // declared under it joins the method's own scope (NameScopeOf), never the class's.
@@ -1085,6 +1114,39 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         }
     }
 
+    /// <summary>The level-number of the entry written after the one at <paramref name="position"/>, when that entry can only be subordinate to
+    /// something: 2 through 49, past any condition-name entry and any entry whose own level-number is refused. Null at a record's end.</summary>
+    private static int? LevelOfFirstSubordinate(IReadOnlyList<Core.DataDescriptionEntryContext> run, int position)
+    {
+        for (int i = position + 1; i < run.Count; i++)
+        {
+            int level = EntryLevel(run[i]);
+            if (level is 1 or 66 or 77 || run[i].dataDescriptionBody().constantEntryBody() is not null) return null;
+            if (level is > 1 and <= 49) return level;
+        }
+        return null;
+    }
+
+    /// <summary>COBOL2771 for a record description whose first entry <paramref name="entry"/> has level-number <paramref name="level"/>, 2 through 49.</summary>
+    private void ReportOpensNoRecord(Core.DataDescriptionEntryContext entry, int level) =>
+        Edition.Error(DiagnosticCatalog.LevelNumberHierarchy, $"'{WrittenNameOf(entry)}': level-number "
+            + $"{level} opens no record — the first entry of a record description shall have level-number 1 "
+            + $"({Edition.Edition.CiteRule("§1985:VI.5.7.4 GR1", "§2023:13.11.1, §2023:13.18.33.4 GR1",
+                y2002: "§2002:13.10, §2002:13.16.31.3 GR1",
+                y2014: "§2014:13.11, §2014:13.18.33.3 GR1")}), and a level-77 item is not itself subdivided "
+            + $"({Level77Rule}); a level-number 2 through 49 entry shall follow an entry it can be subordinate to");
+
+    /// <summary>COBOL2771 for a level-77 entry written as the header of subordinate entries, the first of which is <paramref name="below"/>.</summary>
+    private void ReportSubdivided77(Core.DataDescriptionEntryContext entry, Core.DataDescriptionEntryContext below) =>
+        Edition.Error(DiagnosticCatalog.LevelNumberHierarchy, $"'{WrittenNameOf(entry)}': level-number 77 identifies an item that is not "
+            + $"itself subdivided ({Level77Rule}), but this entry describes no elementary item and the entry of '{WrittenNameOf(below)}' follows "
+            + $"it at level-number {below.levelNumber().GetText()}; a group item takes a level-number 1 through 49");
+
+    private string Level77Rule => Edition.Edition.CiteRule("§1985:IV.4.3.2.1", "§2023:8.5.1.3.2", y2002: "§2002:8.5.1.2.1", y2014: "§2014:8.5.1.2.1");
+
+    private static string WrittenNameOf(Core.DataDescriptionEntryContext entry) =>
+        entry.Name() is { } name && !CobolNames.Same(name, "FILLER") ? CobolWordRule.WrittenSpelling(entry.dataName(), name) : "FILLER";
+
     /// <summary>⛔ ISO §2023:8.5.1.3.2's EQUAL-SIBLING RULE, stated once for both walks that build a level-number hierarchy:
     /// "All items that are immediately subordinate to a given group item shall be described using numerically equal
     /// level-numbers greater than the level-number used to describe that group item." <see cref="BindEntries"/> asks
@@ -1109,11 +1171,12 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     {
         if (item.Level != 1)
             Edition.Error(DiagnosticCatalog.TypeDeclarationShape, $"TYPEDEF '{item.DisplayName}': a type declaration shall be a "
-                + "level-01 record-description entry (ISO " + Edition.Edition.CiteFrom2002("§2002:13.16.56", "§2023:13.18.58", y2014: "§2014:13.18.58") + " / " + Edition.Edition.CiteFrom2002("§2002:13.14", "§2023:13.16", y2014: "§2014:13.16") + ")");
+                + "level-01 data description entry (ISO " + Edition.Edition.CiteFrom2002("§2002:13.14.2 SR14", "§2023:13.16.3 SR15", y2014: "§2014:13.16.2 SR15") + ")");
         if (item.CobolName is null)
         {
-            Edition.Error(DiagnosticCatalog.TypeDeclarationShape, "a TYPEDEF entry shall be named (not FILLER) — it defines a type-name "
-                + "(ISO §2023:13.18.58.4 GR2)");
+            Edition.Error(DiagnosticCatalog.TypeDeclarationShape, "a TYPEDEF entry shall be named (not FILLER): the TYPEDEF clause may be "
+                + "specified only in an entry whose level-number is 1 and that writes a data-name, which names the type (ISO "
+                + Edition.Edition.CiteFrom2002("§2002:13.14.2 SR14", "§2023:13.16.3 SR15", y2014: "§2014:13.16.2 SR15") + ")");
             return;
         }
         if (item.RedefinesTargetName is not null)
@@ -1410,6 +1473,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     {
         int arity = item.SubscriptArity;
         if (subscripts.Count == 0 && arity == 0) return true;
+        if (subscripts.Count != arity && edition.NoteCauseReportedAtEntry(item.OccurrencesUndecidedBy)) return false;
         if (subscripts.Count > 0 && arity == 0)
         {
             edition.Error(DiagnosticCatalog.SubscriptOnNonTableItem,
@@ -2848,6 +2912,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // and global-name registration.
         // (A refused level-number is no level the rules about one can judge: such a clause is dropped, and only the level-number is reported.)
         DataClauseKind placementRefused = ScreenClausePlacement(written, levelRefused ? null : level, isFiller, section, entryWhere);
+        bool occursRefused = (placementRefused & DataClauseKind.Occurs) != 0;     // §2023:13.18.38.3 SR1 — no table; its bounds are still read
         if ((placementRefused & DataClauseKind.External) != 0) { hasExternal = false; externalClause = null; }
         if ((placementRefused & DataClauseKind.Property) != 0) property = null;   // §2023:13.16.3 SR21 — no accessor from a refused clause
         if ((placementRefused & DataClauseKind.Based) != 0) isBased = false;      // §2023:13.16.3 SR16 — ordinary storage, never a half-based state
@@ -2925,12 +2990,16 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // USAGE INDEX was the arm they were missing: `05 A PIC 9(4) USAGE INDEX.` silently DROPPED the picture
         // and bound an 8-byte index item. Each family keeps the diagnostic code it has always
         // carried, and the message names the family the programmer actually wrote.
+        // The PICTURE describes one item and the usage another, so the refused entry describes neither (DataItem.DescriptionRefused); the rules about
+        // the USAGE clause itself, its placement among them, are asked of it as written (kb/Work PB9221).
+        bool pictureContradicted = false;
         if (pictureText is not null && UsageFamilies.IsPictureless(entryUsage))
         {
             if (!usageRefused)
             {
                 (DiagnosticDescriptor sr8Rule, string sr8Text) = Sr8PicturelessVerdict(Edition.Edition, entryUsage);
                 Edition.Error(sr8Rule, $"{entryWhere}: {sr8Text}");
+                pictureContradicted = true;
             }
             pictureText = null;
         }
@@ -3224,7 +3293,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             : ExternalizedName.AsLiteralOf(externalClause, entryWhere, ReadConstant, Edition, LiteralEnv);
         if (levelRefused)
         {
-            if (pic is not null || DescribesElementaryItem(entry) || entry.levelNumber().IsLevelNumber()) pic = PicInfo.Recovery(pic?.Length ?? 1);
+            if (pic is not null || DescribesElementaryItem(entry) || entry.dataDescriptionBody().renamesClause() is not null) pic = PicInfo.Recovery(pic?.Length ?? 1);
             (typeRefName, sameAs, redefinesTargetName) = (null, null, null);
             isTypedef = isConstantRecord = false;
         }
@@ -3232,6 +3301,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         {
             Level = level,
             LevelRefused = levelRefused,
+            OccursRefused = occursRefused,
+            DescriptionRefused = pictureContradicted,
             CobolName = isFiller ? null : cobolName,
             WrittenName = isFiller ? null : entryName,
             ClrName = csName,
@@ -4387,6 +4458,11 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
 
     /// <summary>Every item in the WORKING-STORAGE forest, in declaration (pre-order DFS) order.</summary>
     internal IEnumerable<DataItem> AllItems() => State.Forest.Roots.SelectMany(DataItem.SelfAndDescendantsOf);
+
+    /// <summary>The entry named <paramref name="name"/> whose level-number was refused, or null. Such an entry may be of the kind, or in the place, that a
+    /// reference to its name needs, so the rule that misses it there stands down (kb/Work PB9221).</summary>
+    internal DataItem? UnplacedEntryNamed(string? name) =>
+        name is null ? null : AllItems().FirstOrDefault(i => i is { LevelRefused: true, CobolName: { } own } && CobolNames.Same(own, name));
 
     /// <summary>Every data item a consumer may ask a <see cref="Place"/> of by item (<c>PlaceTablePass</c>): the
     /// forest, and the LINKAGE formals and the RETURNING item with their subordinates - a formal a method declares can sit

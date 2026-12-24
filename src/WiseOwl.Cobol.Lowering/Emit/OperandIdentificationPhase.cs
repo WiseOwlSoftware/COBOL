@@ -13,7 +13,8 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 /// item identification for the operands … is processed as defined for that exception condition and execution of the arithmetic statement ceases"; the phrase takes a size
 /// error only "other than during item identification" (§2023:14.7.5 p2; §2014:14.7.4 p2; §2002:14.6.4 p2). Identification includes a function's evaluation (§2023:14.6.4
 /// step 2), its arguments' arithmetic with it. So each intrinsic function of the statement is evaluated into a local AHEAD of the statement's size-error try
-/// (<see cref="Hold"/>), and the steps that identify a receiver inside that try, a subscript's evaluation or an object property's accessors, run while <see cref="Running"/>
+/// (<see cref="Hold(BoundIntrinsicCall, ReceiverContext, Func{NumX})"/>) after every operand written before it whose evaluation can raise a condition
+/// (<see cref="Hold(EmitExpr)"/>, <see cref="OperandUnit.IdentifyWritten"/>), and the steps that identify a receiver inside that try, a subscript's evaluation or an object property's accessors, run while <see cref="Running"/>
 /// is set, which the try's catches refuse (docs/conformance/3/D-SIZE-ERROR-IN-IDENTIFICATION.md). The binder's pre-operations (a sending subscript, a user function, an
 /// inline invocation) stand ahead of the statement already.
 /// <para>What the statement evaluates outside those steps is its operation. One nonfatal condition arises there: EC-DATA-CONVERSION, of the storage image of an operand's own
@@ -30,11 +31,11 @@ internal sealed class OperandIdentificationPhase(EmitBuilder b, NameAllocator na
 {
     private static readonly PrimitiveType Bool = new(Primitive.Boolean);
 
-    private readonly List<(Local Local, EmitExpr Value)> _functions = [];
+    private readonly List<(Local Local, EmitExpr Value)> _steps = [];
     private readonly Dictionary<(BoundIntrinsicCall Call, ReceiverContext Context), NumX> _values = new(ByReference.Instance);
 
-    /// <summary>The functions evaluated, each with the local that holds its value, in the order the statement names them.</summary>
-    public IReadOnlyList<(Local Local, EmitExpr Value)> Functions => _functions;
+    /// <summary>The functions evaluated and the operands written before them, each with the local that holds its value, in the order the statement names them.</summary>
+    public IReadOnlyList<(Local Local, EmitExpr Value)> Steps => _steps;
 
     /// <summary>True while a receiver's identification runs; null while no receiver of the statement needed it.</summary>
     public Local? Running { get; private set; }
@@ -45,14 +46,15 @@ internal sealed class OperandIdentificationPhase(EmitBuilder b, NameAllocator na
     {
         var key = (call, context);
         if (_values.TryGetValue(key, out var held)) return held;
-        return _values[key] = render().Held(b, Local);
+        return _values[key] = render().Held(b, value => b.Load(b.LocalAt(Hold(value))));
     }
 
-    private EmitExpr Local(EmitExpr value)
+    /// <summary>The local a step evaluates <paramref name="value"/> into, after the steps already stated.</summary>
+    public Local Hold(EmitExpr value)
     {
         var local = b.NewLocal(names.Next(NameStems.IntermediateEntry), value.Type);
-        _functions.Add((local, value));
-        return b.Load(b.LocalAt(local));
+        _steps.Add((local, value));
+        return local;
     }
 
     /// <summary>What ends the initial identification and starts the statement's operation: nothing where no condition of an operand's content is checked.</summary>

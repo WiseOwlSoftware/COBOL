@@ -33,7 +33,7 @@ internal enum ProcedureHeaderOwner
 internal readonly record struct HeaderFormal(DataItem Item, int Position, bool ByValue, bool Optional, bool CarrierResident);
 
 /// <summary>A bound procedure division header: its formals in order, and its RETURNING item or null.</summary>
-internal sealed record ProcedureHeader(IReadOnlyList<HeaderFormal> Formals, DataItem? Returning)
+internal sealed record ProcedureHeader(IReadOnlyList<HeaderFormal> Formals, DataItem? Returning, bool OperandRefused = false)
 {
     /// <summary>A source element with no procedure division.</summary>
     public static readonly ProcedureHeader None = new([], null);
@@ -74,7 +74,7 @@ internal static class ProcedureHeaderBinder
         var addressed = parameters.Length == 0 ? AddressedNames.None : addressedNames();
         var formals = new List<HeaderFormal>(parameters.Length);
         int pos = 0;
-        bool byValue = false;
+        bool byValue = false, operandRefused = false;   // an operand that names no linkage item: what the header admits is not known
         foreach (var prm in parameters)
         {
             using var _ = edition.At(prm);
@@ -91,6 +91,7 @@ internal static class ProcedureHeaderBinder
 
             string pname = dref.GetText();
             var item = data.Symbols.IdentifyHeaderOperand(linkageRoots, dref);
+            operandRefused |= item is null;
             if (item is null)
                 edition.Error(DiagnosticCatalog.ProcedureHeaderItemNotLinkageRoot,
                     $"{prefix}PROCEDURE DIVISION USING parameter '{WrittenSource.Of(dref)}' is not a level-01/77 LINKAGE SECTION "
@@ -123,6 +124,7 @@ internal static class ProcedureHeaderBinder
             // §2023:14.2.3 GR6: the returning item's storage is allocated IN THE ACTIVATED element; its value transfers out at
             // termination (GR7).
             returning = data.Symbols.IdentifyHeaderOperand(linkageRoots, rref);
+            operandRefused |= returning is null;
             if (returning is null)
                 edition.Error(DiagnosticCatalog.ProcedureHeaderItemNotLinkageRoot,
                     $"{prefix}PROCEDURE DIVISION RETURNING item '{WrittenSource.Of(rref)}' is not a level-01/77 LINKAGE SECTION "
@@ -130,7 +132,7 @@ internal static class ProcedureHeaderBinder
             else
                 header.CheckReturning(rref.GetText(), returning, method);   // SR5 / SR6, §2023:13.18.60.3 SR10
         }
-        return new ProcedureHeader(formals, returning);
+        return new ProcedureHeader(formals, returning, operandRefused);
     }
 
     /// <summary>The ANY LENGTH placement sweep (ISO §2023:13.18.2.3 SR2/SR3/SR4) over <paramref name="candidates"/>, once the

@@ -12,9 +12,10 @@ namespace WiseOwl.Cobol.Runtime.Repository;
 public sealed class RepositoryEntry
 {
     internal RepositoryEntry(string path, Guid mvid, int schemaVersion, string runtimeVersion, int callAbi, string? registrar,
-        RepositoryUnitRow unit, string assemblyName)
+        RepositoryUnitRow unit, string assemblyName, SignEncoding? signEncoding)
     {
         AssemblyName = assemblyName;
+        SignEncoding = signEncoding;
         Path = path;
         Mvid = mvid;
         SchemaVersion = schemaVersion;
@@ -47,6 +48,10 @@ public sealed class RepositoryEntry
 
     /// <summary>The assembly's simple name (what another assembly's <c>AssemblyRef</c> names it by).</summary>
     public string AssemblyName { get; }
+
+    /// <summary>The over-punch convention the assembly's module states, or null when it holds no item with an over-punched sign
+    /// (<see cref="ModuleRepresentation"/> judges it).</summary>
+    public SignEncoding? SignEncoding { get; }
 }
 
 /// <summary>The answer of a <see cref="RepositoryLocator"/> lookup: the entry, or none with the reason a file beside the
@@ -119,7 +124,7 @@ public static class RepositoryLocator
     /// typed outcome.</summary>
     private sealed record FileFacts(string Path, long Length, DateTime LastWriteUtc, string? Problem,
         RepositoryReadFailure Failure, Guid Mvid, int SchemaVersion, string RuntimeVersion, int CallAbi, string? Registrar,
-        IReadOnlyList<RepositoryUnitRow> Units, string AssemblyName, IReadOnlyList<string> AssemblyReferences)
+        IReadOnlyList<RepositoryUnitRow> Units, string AssemblyName, IReadOnlyList<string> AssemblyReferences, SignEncoding? SignEncoding = null)
     {
         /// <summary>Does the file publish units this runtime reads (a managed assembly of the current schema,
         /// <see cref="RepositoryCompatibility.SchemaSkew"/>)?</summary>
@@ -254,7 +259,7 @@ public static class RepositoryLocator
     }
 
     private static RepositoryEntry EntryOf(FileFacts file, RepositoryUnitRow row) =>
-        new(file.Path, file.Mvid, file.SchemaVersion, file.RuntimeVersion, file.CallAbi, file.Registrar, row, file.AssemblyName);
+        new(file.Path, file.Mvid, file.SchemaVersion, file.RuntimeVersion, file.CallAbi, file.Registrar, row, file.AssemblyName, file.SignEncoding);
 
     /// <summary>EVERY entry of <paramref name="directory"/> that carries the unit (<see cref="Find"/> answers the first and names a
     /// collision): the same unit published by several assemblies is the case of an expansion (DESIGN-external-repository §10.5),
@@ -415,6 +420,6 @@ public static class RepositoryLocator
             }, outcome.Failure);
         using (index)
             return new FileFacts(path, length, written, null, RepositoryReadFailure.None, index.Mvid, index.SchemaVersion,
-                index.RuntimeVersion, index.CallAbi, index.Registrar, index.Units, index.AssemblyName, index.AssemblyReferences);
+                index.RuntimeVersion, index.CallAbi, index.Registrar, index.Units, index.AssemblyName, index.AssemblyReferences, index.SignEncoding);
     }
 }

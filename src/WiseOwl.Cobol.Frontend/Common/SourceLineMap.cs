@@ -24,21 +24,24 @@ public readonly record struct SourceOrigin(string File, int Line)
 /// is a UTF-16 index of the resultant text, which is what the parser reports. The spans carry that conversion: the
 /// reference-format stage that bears them splits a span at each tab and at each supplementary-plane character, so within
 /// a span one resultant unit is exactly one physical position.
+/// <para>A stretch is <see cref="Placed"/> when a text stage wrote it in place of text the user wrote (a REPLACE or COPY REPLACING
+/// replacement, a COPY statement left in place): its characters are at no column of the line, so every one of them stands at the
+/// position of the text it replaces, <see cref="SourceColumn"/>.</para>
 /// <para><see cref="Layout"/> is where the stretch's text was WRITTEN, when that is not where it stands: the
 /// words of a pseudo-text-2 that a COPY or REPLACE replacement places into the resultant text stand at the position of the
 /// text they replace — their <see cref="Origin"/>, which every diagnostic and EXCEPTION-LOCATION names —
 /// but each "begins in the same area of the resultant program as it appears in pseudo-text-2" (§1985:XII.2.4 GR9), so the
 /// reference-format area of the text is that of the place it was written. Null when the two are one place.</para></summary>
-public readonly record struct OriginSpan(int ResultColumn, SourceOrigin Origin, int SourceColumn, SourcePoint? Layout = null)
+public readonly record struct OriginSpan(int ResultColumn, SourceOrigin Origin, int SourceColumn, SourcePoint? Layout = null, bool Placed = false)
 {
     /// <summary>The place whose reference-format area the stretch's first character takes: <see cref="Layout"/>, or the
     /// stretch's own origin.</summary>
     public SourcePoint LaidOutAt => Layout ?? new SourcePoint(Origin, SourceColumn);
 
     /// <summary>This stretch rebased <paramref name="delta"/> resultant units further on (each one physical position, within
-    /// a span), at resultant column <paramref name="resultColumn"/>.</summary>
-    public OriginSpan Advanced(int delta, int resultColumn) => new(resultColumn, Origin, SourceColumn + delta,
-        Layout is { } layout ? layout with { Column = layout.Column + delta } : null);
+    /// a span; a <see cref="Placed"/> stretch keeps its one position), at resultant column <paramref name="resultColumn"/>.</summary>
+    public OriginSpan Advanced(int delta, int resultColumn) => new(resultColumn, Origin, Placed ? SourceColumn : SourceColumn + delta,
+        Layout is { } layout ? layout with { Column = layout.Column + delta } : null, Placed);
 }
 
 /// <summary>A physical place: 0-based physical <paramref name="Column"/> of the line <paramref name="Origin"/> names.</summary>
@@ -315,7 +318,7 @@ public sealed class MappedText
 /// <summary>Builds a <see cref="MappedText"/> from appended segments, each segment carrying the origins of its own
 /// line pieces. Every character written keeps the physical position it came from: a slice of a
 /// mapped input carries the input's spans, rebased to the column it lands on, and text a stage writes itself (a REPLACE
-/// replacement, a COPY statement left in place) takes one stretch at the position it stands for, a character position per character. An output line piece is
+/// replacement, a COPY statement left in place) stands at the one position of the text it replaces (<see cref="OriginSpan.Placed"/>). An output line piece is
 /// named by the origin of the FIRST content written into it, so a COPY statement's leading text, the copybook's lines,
 /// and the trailing remainder each keep their own file, line and column — the splice points of
 /// <c>ExpandCopiesOneLevel</c> and the replacements of <c>ApplyReplacements</c>.</summary>
@@ -331,12 +334,9 @@ public sealed class OriginWriter
     /// when the current piece is empty (just after a newline).</summary>
     public int LineCount => _lines.Count;
 
-    /// <summary>Append <paramref name="s"/>, text this stage writes itself: every piece of it originates at
-    /// <paramref name="at"/> (<see cref="MappedText.PointAt"/>, one stretch), its characters a CHARACTER POSITION further
-    /// each (<see cref="CharacterPositions"/>, §2023:6.1 GR1c): a supplementary-plane character is two resultant units and one
-    /// position, so the span splits at its second unit exactly as the reference-format stage's <c>TextSite.Spans</c> does
-    /// for text it reads — a column the parser reports inside the written text names the position the
-    /// programmer counts, whatever the characters.</summary>
+    /// <summary>Append <paramref name="s"/>, text this stage writes itself: every character of it originates at
+    /// <paramref name="at"/> (<see cref="MappedText.PointAt"/>), the position of the text it stands for. The written text is at no
+    /// column of the source line, so a column counted along it would name a character the programmer did not write, or none.</summary>
     public void Append(ReadOnlySpan<char> s, LineOrigin at)
     {
         while (true)
@@ -433,39 +433,24 @@ public sealed class OriginWriter
         _column += run.Length;
     }
 
-    /// <summary>Write <paramref name="run"/> (no newline), text this stage composes: one stretch from the start of
-    /// <paramref name="at"/>, each character a position further than the one before it, and the second unit of a
-    /// surrogate pair standing at its first unit's position. <paramref name="layout"/>, when given, is where
+    /// <summary>Write <paramref name="run"/> (no newline), text this stage composes: every character stands at the start of
+    /// <paramref name="at"/> (<see cref="OriginSpan.Placed"/>). <paramref name="layout"/>, when given, is where
     /// the run was written (<see cref="AppendLaidOut"/>): each character is laid out at the place it holds there.</summary>
     private void WriteText(ReadOnlySpan<char> run, LineOrigin at, LineOrigin? layout)
     {
         if (run.IsEmpty) return;
         var start = at.PointAt(0);
-        // The stretch beginning at unit `unit` of the run, `position` character positions past its start.
-        OriginSpan Stretch(int unit, int position) => new(_column + unit, start.Origin, start.SourceColumn + position,
-            layout?.PointAt(unit).LaidOutAt);
-        if (layout is null && !CharacterPositions.HasSurrogate(run))
-            AddSpan(Stretch(0, 0));
-        else
-        {
-            // A stretch begins at the run's start, at the second unit of a surrogate pair (two units, one position), and
-            // wherever the layout's own stretches do; AddSpan folds a point that merely continues the stretch before it.
-            var layoutSpans = layout is null ? default : layout.Spans;
-            int next = 1;   // the layout stretch the run has not yet reached
-            int position = 0;   // the characters before the one at unit i
-            for (int i = 0; i < run.Length; position++)
-            {
-                bool begins = i == 0;
-                for (; next < layoutSpans.Length && layoutSpans[next].ResultColumn <= i; next++)
-                    begins |= layoutSpans[next].ResultColumn == i;
-                if (begins) AddSpan(Stretch(i, position));
-                int units = CharacterPositions.UnitsAt(run, i);
-                if (units == 2) AddSpan(Stretch(i + 1, position));
-                i += units;
-            }
-        }
+        AddSpan(Stretch(0));
+        // A stretch begins wherever the layout's own stretches do; AddSpan folds one that merely continues the stretch before it.
+        if (layout is not null)
+            foreach (var span in layout.Spans)
+                if (span.ResultColumn > 0 && span.ResultColumn < run.Length)
+                    AddSpan(Stretch(span.ResultColumn));
         _sb.Append(run);
         _column += run.Length;
+
+        // The stretch beginning at unit `unit` of the run.
+        OriginSpan Stretch(int unit) => new(_column + unit, start.Origin, start.SourceColumn, layout?.PointAt(unit).LaidOutAt, Placed: true);
     }
 
     private void AddSpan(OriginSpan span)
@@ -474,7 +459,7 @@ public sealed class OriginWriter
         {
             var prev = _spans[^1];
             int delta = span.ResultColumn - prev.ResultColumn;
-            if (prev.Origin == span.Origin && prev.SourceColumn + delta == span.SourceColumn
+            if (prev.Origin == span.Origin && prev.Placed == span.Placed && prev.SourceColumn + (prev.Placed ? 0 : delta) == span.SourceColumn
                 && (prev.Layout, span.Layout) switch
                 {
                     (null, null) => true,

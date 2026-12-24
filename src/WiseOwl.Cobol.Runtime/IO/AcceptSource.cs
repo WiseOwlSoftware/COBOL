@@ -98,7 +98,7 @@ public static class AcceptSource
             // the transferred data are ignored" — the transfer HAPPENS (one record is consumed) and every
             // character of it is ignored. The old early-return never read, leaving the record for the next
             // ACCEPT — a wrong answer one statement later.
-            Console.In.ReadLine();
+            NextLine();
             return "";
         }
         var sb = new StringBuilder(Math.Max(width, RecordSize));
@@ -111,6 +111,14 @@ public static class AcceptSource
         return sb.Length >= width ? sb.ToString(0, width) : sb.ToString().PadRight(width);
     }
 
+    /// <summary>The next line of standard input. The run unit may wait here as long as its operator does, so the records in its files'
+    /// input-output areas go to the operating environment first.</summary>
+    private static string? NextLine()
+    {
+        RunUnit.Current.Files.ReleaseWaitingRecords();
+        return Console.In.ReadLine();
+    }
+
     /// <summary>
     /// ONE Format 1 device transfer (ISO §2023:14.9.1.4 GR2, docs/conformance DOC-A.1-5): the next line of standard input, padded with
     /// spaces to a whole number of 80-character card-image records, at least one; the empty string at the end of the input, where nothing
@@ -120,7 +128,7 @@ public static class AcceptSource
     [GeneratedCodeCallable]
     public static string DeviceTransfer()
     {
-        string? line = Console.In.ReadLine();
+        string? line = NextLine();
         if (line is null) return "";
         int records = Math.Max(1, (line.Length + RecordSize - 1) / RecordSize);
         return line.PadRight(records * RecordSize);

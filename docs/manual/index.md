@@ -20,6 +20,7 @@ answered.
 | install the compiler | [Install](install/) |
 | compile and run a first program | [Getting started](getting-started/) |
 | use the `cobol` command, its options and its editions | [User guide](user-guide/command-line/) |
+| change how the compiler or a compiled program runs, without compiling again | [Environment variables](user-guide/environment-variables/) |
 | look up a language element, its rules and what WiseOwl COBOL does with them | [COBOL-85 language reference](reference/1985/) |
 | understand a diagnostic and fix its cause | [Diagnostics reference](reference/diagnostics/) |
 | understand floating-point items in arithmetic, and get exact results | [Floating-point items](user-guide/floating-point/) |
@@ -40,8 +41,9 @@ answered.
 | 4.2.12, 4.2.13 | Archaic and obsolete elements | [Editions](user-guide/editions/) |
 
 The conformance statement records every choice the standard leaves to the implementor and what WiseOwl COBOL does
-with it. It is not yet a chapter of this manual; it will be published here, and in every WiseOwl COBOL package, with
-the generated command-line reference and edition matrix. Until then, each entry of the
+with it. It is a document of its own, not a chapter of this manual: every WiseOwl COBOL package holds it, as the file
+`CONFORMANCE.md` in the package's `docs` directory. When a page names a section or an item of the statement, look for that
+number there. Each entry of the
 [COBOL-85 language reference](reference/1985/) prints the statement's entries for its rules under *WiseOwl COBOL
 specifics*, and each page of the [diagnostics reference](reference/diagnostics/) names the rule its diagnostic
 enforces.

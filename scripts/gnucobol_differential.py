@@ -199,9 +199,8 @@ def run_case(args):
     else:
         verdict = 'WE_REJECT_THEY_ACCEPT'
 
-    # The compiler's two code prefixes: COBOL<n> (the parser's 0001-0313 and the rest's 0400 up; kb/Work PB3575) and
-    # CBL<n> (COPY).
-    codes = sorted(set(re.findall(r'\b((?:COBOL|CBL)\d{4})\b', diag)))
+    # The compiler's one code scheme: COBOL<n>.
+    codes = sorted(set(re.findall(r'\b(COBOL\d{4})\b', diag)))
     first = ''
     for line in diag.splitlines():
         if 'error' in line.lower():

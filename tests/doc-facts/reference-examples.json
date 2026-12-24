@@ -1810,15 +1810,6 @@
       "expected": "OVER LIMIT (KEY WORDS AND OPTIONAL WORDS)\nOVER LIMIT (KEY WORD ONLY)\nOVER LIMIT (SPECIAL CHARACTER WORD)\n"
     },
     {
-      "name": "reference_diagnostics_cbl3620_1",
-      "page": "docs/manual/reference/diagnostics/cbl3620.md",
-      "edition": 85,
-      "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. COPYMISS.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  CUSTOMER-NAME   PIC X(5) VALUE \"ADAMS\".\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY CUSTOMER-NAME\n           STOP RUN.\n",
-      "expected": "ADAMS\n",
-      "clean": true
-    },
-    {
       "name": "reference_diagnostics_cobol0001_1",
       "page": "docs/manual/reference/diagnostics/cobol0001.md",
       "edition": 85,
@@ -7759,6 +7750,24 @@
       "clean": true
     },
     {
+      "name": "reference_diagnostics_cobol2995_1",
+      "page": "docs/manual/reference/diagnostics/cobol2995.md",
+      "edition": 2014,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. PARENS.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  COUNTER         PIC 9(4) VALUE 1.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           COMPUTE COUNTER = (COUNTER + 1) * 2\n           DISPLAY COUNTER\n           STOP RUN.\n",
+      "expected": "0004\n",
+      "clean": true
+    },
+    {
+      "name": "reference_diagnostics_cobol2996_1",
+      "page": "docs/manual/reference/diagnostics/cobol2996.md",
+      "edition": 2014,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. COUNTUP.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  COUNTER         PIC 9(4) VALUE 1.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           IF COUNTER = 1\n               PERFORM UNTIL COUNTER > 3\n                   ADD 1 TO COUNTER\n               END-PERFORM\n           END-IF\n           DISPLAY COUNTER\n           STOP RUN.\n",
+      "expected": "0004\n",
+      "clean": true
+    },
+    {
       "name": "reference_diagnostics_cobol3146_1",
       "page": "docs/manual/reference/diagnostics/cobol3146.md",
       "edition": 2002,
@@ -7810,6 +7819,15 @@
       "format": "fixed",
       "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. DEBUGLIT.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  DEBUG-SWITCH    PIC X VALUE \"Y\".\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY \"CUSTOMER BALANCE REPORT FOR THE MONTH OF DECEMBER 20\n      -    \"26\"\n           IF DEBUG-SWITCH = \"Y\"\n               DISPLAY \"DEBUGGING\"\n           END-IF\n           STOP RUN.\n",
       "expected": "CUSTOMER BALANCE REPORT FOR THE MONTH OF DECEMBER 2026\nDEBUGGING\n",
+      "clean": true
+    },
+    {
+      "name": "reference_diagnostics_cobol3620_1",
+      "page": "docs/manual/reference/diagnostics/cobol3620.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. COPYMISS.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  CUSTOMER-NAME   PIC X(5) VALUE \"ADAMS\".\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY CUSTOMER-NAME\n           STOP RUN.\n",
+      "expected": "ADAMS\n",
       "clean": true
     },
     {
@@ -9362,19 +9380,6 @@
     }
   ],
   "diagnostic_examples": [
-    {
-      "name": "reference_diagnostics_cbl3620_0",
-      "page": "docs/manual/reference/diagnostics/cbl3620.md",
-      "edition": 85,
-      "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. COPYMISS.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       COPY CUSTREC.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY \"DONE\"\n           STOP RUN.\n",
-      "diagnostics": [
-        {
-          "code": "CBL3620",
-          "severity": "error"
-        }
-      ]
-    },
     {
       "name": "reference_diagnostics_cobol0001_0",
       "page": "docs/manual/reference/diagnostics/cobol0001.md",
@@ -18256,6 +18261,32 @@
       ]
     },
     {
+      "name": "reference_diagnostics_cobol2995_0",
+      "page": "docs/manual/reference/diagnostics/cobol2995.md",
+      "edition": 2014,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. PARENS.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  COUNTER         PIC 9(4) VALUE 1.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           COMPUTE COUNTER = (COUNTER + 1)) * 2\n           DISPLAY COUNTER\n           STOP RUN.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL2995",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol2996_0",
+      "page": "docs/manual/reference/diagnostics/cobol2996.md",
+      "edition": 2014,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. COUNTUP.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  COUNTER         PIC 9(4) VALUE 1.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           IF COUNTER = 1\n               PERFORM UNTIL COUNTER > 3\n                   ADD 1 TO COUNTER\n           END-IF\n           DISPLAY COUNTER\n           STOP RUN.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL2996",
+          "severity": "error"
+        }
+      ]
+    },
+    {
       "name": "reference_diagnostics_cobol3146_0",
       "page": "docs/manual/reference/diagnostics/cobol3146.md",
       "edition": 2002,
@@ -18329,6 +18360,19 @@
       "diagnostics": [
         {
           "code": "COBOL3473",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol3620_0",
+      "page": "docs/manual/reference/diagnostics/cobol3620.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. COPYMISS.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       COPY CUSTREC.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY \"DONE\"\n           STOP RUN.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL3620",
           "severity": "error"
         }
       ]

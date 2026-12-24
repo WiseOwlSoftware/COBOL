@@ -2,8 +2,9 @@
 
 The Unit test UserManualDriftTests and the Conformance test StopGobackExitCodeTests' page arm read the manual's Markdown.
 What is about the pages alone (frontmatter, links and headings) is checked here. What is about the compiler is checked
-against `tests/doc-facts/compiler-facts.json` (the diagnostic codes the compiler allocates, the command line's options and
-exit statuses). And what the compiler tests need FROM the manual is data they now read without the Markdown: the complete
+against `tests/doc-facts/compiler-facts.json`, which the Unit test DocumentedFactsDriftTests writes (the diagnostic codes the
+compiler allocates, and the command line's options, its exit statuses and the environment variables, each with one table row:
+TABLES). And what the compiler tests need FROM the manual is data they now read without the Markdown: the complete
 COBOL programs the pages print are extracted to `tests/doc-facts/manual-programs/*.cob` (the test compiles each file), and
 the exit-status examples the run-units page prints live in `tests/doc-facts/manual-exit-examples.json` (the test runs each
 program and expects each exit; this module requires the page to print each span). `--write-manual` regenerates the programs.
@@ -22,13 +23,14 @@ PROGRAMS_DIR = "tests/doc-facts/manual-programs"
 EXIT_EXAMPLES = "tests/doc-facts/manual-exit-examples.json"
 RUN_UNITS_PAGE = "user-guide/run-units.md"
 COMMAND_LINE_PAGE = "user-guide/command-line.md"
+ENVIRONMENT_PAGE = "user-guide/environment-variables.md"
 EDITIONS_PAGE = "user-guide/editions.md"
 OBSOLETE_85_HEADING = "## The obsolete elements of COBOL-85"
 ROW_ID = re.compile(r"`([a-z0-9]+(?:-[a-z0-9]+)+)`")
 FRONTMATTER = re.compile(r"^---\r?\n(?P<head>.*?)\r?\n---\r?\n", re.DOTALL)
 MARKDOWN_LINK = re.compile(r"\]\((?P<target>[^)\s]+)\)")
 HEADING = re.compile(r"^#{1,6}\s+(?P<title>.+?)\s*$", re.MULTILINE)
-DIAGNOSTIC_CODE = re.compile(r"\b(?:COBOL|CBL)\d{4}\b")
+DIAGNOSTIC_CODE = re.compile(r"\bCOBOL\d{4}\b")
 COBOL_BLOCK = re.compile(r"```cobol\r?\n(?P<code>.*?)```", re.DOTALL)
 
 
@@ -123,18 +125,47 @@ def diagnostic_code_findings(page_texts: dict[str, str], allocated: set[str]) ->
                                 for p, body in page_texts.items() for c in DIAGNOSTIC_CODE.findall(body) if c not in allocated})
 
 
-def command_line_findings(page: str, options: list[str], statuses: list[int]) -> list[str]:
-    out = []
-    missing = sorted(o for o in options if f"`{o}" not in page)
-    need(out, not missing, f"{COMMAND_LINE_PAGE} does not document: {', '.join(missing)}")
+#: THE TABLES A PAGE HOLDS OF A SET THE COMPILER HOLDS: the page, the section the tables stand in (None: the whole page), the
+#: key a row's first cell names, and the fact that lists the keys. A new set is one line here.
+TABLES = (
+    (COMMAND_LINE_PAGE, "## Options", re.compile(r"`(--[a-z][a-z-]*)"), "cliOptions"),
+    (COMMAND_LINE_PAGE, "## Exit status", re.compile(r"^(\d+)$"), "cliExitStatuses"),
+    (ENVIRONMENT_PAGE, None, re.compile(r"`([A-Z][A-Z_]*(?:<[A-Z-]+>)?)`"), "environmentVariables"),
+)
+
+
+def table_keys(page: str, heading: str | None, key: re.Pattern) -> list[str]:
+    """The keys the first cell of each body row names, in every table of the section `heading` starts (to the next heading of
+    its level), a table's heading row left out."""
+    start = 0 if heading is None else page.find(heading + "\n")
+    if start < 0:
+        return []
+    end = -1 if heading is None else page.find("\n" + heading.split(" ")[0] + " ", start + len(heading))
+    lines = page[start:end if end >= 0 else len(page)].split("\n")
+    return [k for n, line in enumerate(lines)
+            if line.startswith("| ") and not (n + 1 < len(lines) and lines[n + 1].startswith("|--"))
+            for k in key.findall(re.split(r"(?<!\\)\|", line)[1].strip())]
+
+
+def table_findings(page_texts: dict[str, str], facts: dict) -> list[str]:
+    """Each member of a set of TABLES has exactly one row in its page's tables, and each row names a member."""
+    out: list[str] = []
+    for name, heading, key, fact in TABLES:
+        where, members = f"{name}{f' ({heading})' if heading else ''}", [str(m) for m in facts[fact]]
+        need(out, bool(members), f"the compiler facts hold no {fact}: the facts are broken")
+        rows = table_keys(page_texts.get(name, ""), heading, key)
+        out += [f"{where} has no table row for {m}" for m in members if m not in rows]
+        out += [f"{where} has {rows.count(r)} table rows for {r}: one row states it" for r in sorted(set(rows)) if rows.count(r) > 1]
+        out += [f"{where} has a table row for {r}, which the product does not have" for r in sorted(set(rows)) if r not in members]
+    return out
+
+
+def option_name_findings(page: str, options: list[str], verb_options: list[str]) -> list[str]:
+    """The options only another verb takes are named in that verb's section, and the page names no option the command lacks."""
+    out = [f"{COMMAND_LINE_PAGE} does not name {o}" for o in verb_options if f"`{o}" not in page and f" {o} " not in page]
     # Only a backticked token that starts with -- is an option; a COBOL phrase in prose never does.
     named = set(re.findall(r"`(--[a-z][a-z-]*)", page))
-    invented = sorted(n for n in named if n not in options)
-    need(out, not invented, f"{COMMAND_LINE_PAGE} documents options the command line lacks: {', '.join(invented)}")
-    documented = {int(m) for m in re.findall(r"^\| (\d+) \|", page, re.MULTILINE)}
-    need(out, documented == set(statuses),
-         f"{COMMAND_LINE_PAGE}'s exit status table lists {sorted(documented)}; the command returns {sorted(statuses)}")
-    return out
+    return out + [f"{COMMAND_LINE_PAGE} names {n}, which the command line lacks" for n in sorted(named - set(options) - set(verb_options))]
 
 
 def complete_programs(page_texts: dict[str, str]) -> dict[str, str]:
@@ -212,8 +243,10 @@ CHECKS = (
     Check("MANUAL LINKS reach a page and a heading", lambda r: link_findings(pages(r), reference_pages(r))),
     Check("MANUAL DIAGNOSTIC CODES are allocated",
           lambda r: diagnostic_code_findings(pages(r), set(common.facts(r)["allocatedDiagnosticCodes"]))),
-    Check("MANUAL COMMAND-LINE PAGE names every option and exit status",
-          lambda r: command_line_findings(pages(r)[COMMAND_LINE_PAGE], common.facts(r)["cliOptions"], common.facts(r)["cliExitStatuses"])),
+    Check("MANUAL TABLES hold one row for each option, exit status and environment variable",
+          lambda r: table_findings(pages(r), common.facts(r))),
+    Check("MANUAL COMMAND-LINE PAGE names the command's options and no other",
+          lambda r: option_name_findings(pages(r)[COMMAND_LINE_PAGE], common.facts(r)["cliOptions"], common.facts(r)["cliVerbOptions"])),
     Check("MANUAL PROGRAMS the tests compile are the pages' programs",
           lambda r: program_findings(complete_programs(pages(r)), _programs_on_disk(r))),
     Check("MANUAL COBOL-85 OBSOLETE ELEMENTS are the rows obsolete at 85",
@@ -226,7 +259,13 @@ CHECKS = (
 def self_test() -> list[str]:
     good = {"index.md": "---\ntitle: T\ndescription: D\norder: 1\n---\n# Top\nsee [a](user-guide/) and [b](user-guide/#sub-head)\n",
             "user-guide/index.md": "---\ntitle: U\ndescription: D\norder: 2\n---\n## Sub head\nback [i](../)\n```cobol\n  IDENTIFICATION DIVISION.\n```\n```cobol\nMOVE 1 TO X.\n```\n"}
-    page = "`--run` `--out`\n| 0 | ok |\n| 2 | bad |\n"
+    command = ("## Options\n| Option | Effect |\n|---|---|\n| `-o`, `--out <a\\|b>` | see `--run` |\n| `--run` | runs |\n"
+               "### More\n| `--out` | What |\n|---|---|\n| `a` | x |\n## Exit status\n| Status | Meaning |\n|---|---|\n| 0 | ok |\n| 2 | bad |\n")
+    variables = "| Variable | Effect |\n|---|---|\n| `W_A` | a |\n| `C_<S-N>` | b |\n"
+    held = {"cliOptions": ["--out", "--run"], "cliExitStatuses": [0, 2], "environmentVariables": ["C_<S-N>", "W_A"]}
+
+    def tables(command_line: str = command, environment: str = variables, **moved) -> list[str]:
+        return table_findings({COMMAND_LINE_PAGE: command_line, ENVIRONMENT_PAGE: environment}, {**held, **moved})
     return common.self_test_arms([
         ("a good manual has no frontmatter finding", frontmatter_findings(good), []),
         ("a page without an order is named", frontmatter_findings({"x.md": "---\ntitle: T\ndescription: D\n---\n"}), ["x.md: frontmatter lacks order:"]),
@@ -242,10 +281,16 @@ def self_test() -> list[str]:
         ("an external link is not judged", link_findings({**good, "z.md": "[x](https://e.com/a)"}), []),
         ("an allocated code is clean", diagnostic_code_findings({"a.md": "COBOL0001"}, {f"COBOL{n:04d}" for n in range(1, 600)}), []),
         ("an unallocated code is a finding", len(diagnostic_code_findings({"a.md": "COBOL9999"}, {f"COBOL{n:04d}" for n in range(1, 600)})), 1),
-        ("the command-line page agrees", command_line_findings(page, ["--run", "--out"], [0, 2]), []),
-        ("an undocumented option is named", len(command_line_findings(page, ["--run", "--out", "--new"], [0, 2])), 1),
-        ("an invented option is named", len(command_line_findings(page + "`--bogus`", ["--run", "--out"], [0, 2])), 1),
-        ("a missing exit status is named", len(command_line_findings(page, ["--run", "--out"], [0, 2, 64])), 1),
+        ("tables with one row a member are clean", tables(), []),
+        ("an option without a row is a finding, though the prose names it", len(tables(command + "`--new`", cliOptions=["--new", "--out", "--run"])), 1),
+        ("two rows for one status are a finding", len(tables(command + "| 2 | again |\n")), 1),
+        ("a status without a row is a finding", len(tables(cliExitStatuses=[0, 2, 64])), 1),
+        ("a variable without a row is a finding", len(tables(environmentVariables=["C_<S-N>", "W_A", "W_B"])), 1),
+        ("a row for a variable the product does not read is a finding", len(tables(environmentVariables=["W_A"])), 1),
+        ("an empty set is a finding", len(tables(environment="", environmentVariables=[])), 1),
+        ("the options the page names are the command's", option_name_findings("`--run` cobol x --flat <r>", ["--run"], ["--flat"]), []),
+        ("a verb's option the page does not name is a finding", len(option_name_findings("`--run`", ["--run"], ["--flat"])), 1),
+        ("an invented option is a finding", len(option_name_findings("`--run` `--bogus`", ["--run"], [])), 1),
         ("only the complete program is extracted", list(complete_programs(good)), ["user-guide_index.md_0.cob"]),
         ("a program equal to its page is fresh", program_findings({"a.cob": "x"}, {"a.cob": "x"}), []),
         ("a stale program is a finding", len(program_findings({"a.cob": "x"}, {"a.cob": "y"})), 1),

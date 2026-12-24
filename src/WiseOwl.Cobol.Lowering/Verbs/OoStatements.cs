@@ -129,13 +129,25 @@ internal sealed partial class OoEmitter
         // What the invocation tells the class of the object (§2023:9.3.6). An argument whose value depends on the kind of the parameter the object's method has waits in the
         // carrier for the answer, which the invocation then records: that one is this call's own.
         var presented = inv.Presented ?? m;
-        EmitExpr Invocation() => inv.Invocation is { } stated ? resolution.Invocation(b, stated) : NoInvocation(b);
+        EmitExpr Invocation() => inv.Invocation is { } stated
+            ? args.Index().Aggregate(resolution.Invocation(b, stated), (told, a) => a.Item is { MatchingLength: { } matching, Source: RefModPlace slice }
+                ? b.Call(RuntimeRefs.MethodInvocation.ForSlice, told, b.Constant(Int, a.Index), tree.Places.SlicePositions(slice), b.Constant(Int, matching)) : told)
+            : NoInvocation(b);
+        if (inv.Invocation is null)
+            foreach (var a in args)
+                if (a is { MatchingLength: { } matching, Source: RefModPlace slice })
+                    body.Add(b.Commented(b.Do(b.Call(RuntimeRefs.ActivationMatch.RequireSlice, null, b.Constant(Str, m.DisplayName), tree.Places.SlicePositions(slice),
+                        b.Constant(Int, matching))), "§2023:9.3.6 GRL3.3e — the evaluated length decides the match"));
         Local? answered = null;
         if (inv.Invocation is not null && args.Any(a => a.ConvertedForOtherKind is not null))
         {
             answered = b.NewLocal(NameStems.InvokeInvocation.At(id), RuntimeRefs.Types.MethodInvocation);
             body.Add(b.LocalDecl(answered, b.Call(RuntimeRefs.MethodInvocation.ForOneCall, Invocation())));
         }
+        // The detached cells are one unit of evaluation: the statement states no order of its own for its arguments, so the operands of every one are evaluated before the
+        // operators of any (OperandUnit).
+        using var unit = Num.OpenUnit();
+        var cells = new List<(Local Cell, EmitExpr Value)>();
         for (int i = 0; i < args.Count; i++)
         {
             var a = args[i];
@@ -156,7 +168,9 @@ internal sealed partial class OoEmitter
             var forwarded = a.Source is { } fsrc ? Ctx.Element.WholeFormalProbe(fsrc) : null;
             EmitExpr Presence() => forwarded is { } probe ? U.Call.Omitted(probe) : b.Constant(Bool, false);
             var profile = OwnerProfile(b, inv, a.Formal);
-            var value = ArgumentValue(b, tree, a, crossing, profile);
+            EmitExpr value;
+            if (a.ContentExpr is not null || a.ContentBool is not null) value = Num.Operator(ArgumentValue(b, tree, a, crossing, profile));
+            else using (Num.OutsideUnit()) value = ArgumentValue(b, tree, a, crossing, profile);
             if (a.WriteBack && a.Source is { } src)
             {
                 argList.Add(ArgumentView(b, tree, a, src, crossing, value));
@@ -165,7 +179,8 @@ internal sealed partial class OoEmitter
                 continue;
             }
             var tmp = b.NewLocal(NameStems.InvokeArgument.At(id, i), crossing);
-            body.Add(b.LocalDecl(tmp, forwarded is null ? value : b.Conditional(Presence(), b.Default(crossing), value)));
+            cells.Add((tmp, forwarded is null ? value : b.Conditional(Presence(), b.Default(crossing), value)));
+            using var convertedAgain = Num.OutsideUnit();
             argList.Add(answered is not null && a.ConvertedForOtherKind is { } other
                 ? b.Call(RuntimeRefs.MethodInvocation.Content, b.Load(b.LocalAt(answered)), b.Constant(Int, i), b.Load(b.LocalAt(tmp)),
                     b.Constant(new PrimitiveType(Primitive.Char), other.IsGroup ? MethodInvocation.GroupKind : MethodInvocation.ElementaryKind),
@@ -174,6 +189,10 @@ internal sealed partial class OoEmitter
             argList.Add(NoArea(b));
             argList.Add(Presence());
         }
+
+        EmitExpr[] values = [.. cells.Select(c => c.Value)];
+        body.AddRange(unit.Steps(values));
+        for (int i = 0; i < values.Length; i++) body.Add(b.LocalDecl(cells[i].Cell, values[i]));
 
         // The trailing __retLen of an ANY LENGTH RETURNING item (OoSignatureNodes; §2023:13.18.2.4 GR1b): the length of the item the result is delivered to — and, when the
         // statement has no RETURNING phrase, GR1 is silent, so the declared PICTURE length (docs/CONFORMANCE.md; the program ABI's CobolArgAdapt.ReturningSeed agrees).
@@ -303,7 +322,7 @@ internal sealed partial class OoEmitter
         var places = tree.Places;
         bool stringCarried = ActivationCrossing.MethodCrossesAsCharacters(a.Formal);
         // BY CONTENT boolean-expression-1 / boolean literal-2 (§2023:14.9.23.2) — its OWN value channel (D-B1: a '0'/'1' bit string), rendered by the BOOLEAN renderer at the
-        // width §2023:8.8.2 GR10 states (the largest boolean item referenced). FIRST in the chain because a boolean and an alphanumeric formal are both string-carried, and the
+        // length §2023:8.8.2 GR9 and GR10 give it. FIRST in the chain because a boolean and an alphanumeric formal are both string-carried, and the
         // string arm below reads a Source or a literal this argument does not have.
         if (a.ContentBool is { } cb) return U.Call.BooleanArgumentRecord(b, cb, a.Formal);
         // A figurative-constant / ALL-literal literal-2: §2023:14.2.3 GR9's MOVE into the method formal's allocated record, filled to that record's character positions

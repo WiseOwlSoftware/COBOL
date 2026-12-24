@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.Repository;
@@ -45,6 +46,45 @@ public sealed class CompileStateDriftTests
             ">>COBOL-WORDS EQUATE \"DISPLAY\" WITH \"SHOW\"\n>>COBOL-WORDS RESERVE \"FIDDLE\"\n", "", ""), before);
         Assert.Equal(">>PROPAGATE ON\n>>REF-MOD-ZERO-LENGTH OFF\n>>LEAP-SECOND ON\n", after.DirectiveFolds);
         Assert.Equal(before with { DirectiveFolds = after.DirectiveFolds }, after);
+    }
+
+    /// <summary>⛔ EVERY COMPILE OPTION THAT CHANGES HOW DATA IS STORED IS STATED BY THE MODULE (DESIGN-external-repository §15.4; kb/Work PB9175). Two modules
+    /// of a run unit read each other's storage, so an option that chose another representation of an item than the source describes would let one read a wrong
+    /// value: such an option is a fact <see cref="ModuleRepresentation"/> compares and the generated module registers. Each option is classified here once; a new
+    /// one fails this test until it is, and the answer is "stored" exactly when two modules that differ in it alone hold different characters for one value.</summary>
+    [Fact]
+    public void EveryOption_IsClassifiedByWhetherItChangesStoredData()
+    {
+        string[] stored = [nameof(CompilerDriver.Options.SignEncoding)];
+        var otherwise = new Dictionary<string, string>
+        {
+            [nameof(CompilerDriver.Options.SourcePath)] = "names a file",
+            [nameof(CompilerDriver.Options.Edition)] = "selects the rules of the source; a description has one layout at every edition that has it",
+            [nameof(CompilerDriver.Options.OutputPath)] = "names a file",
+            [nameof(CompilerDriver.Options.NistTestName)] = "names a test",
+            [nameof(CompilerDriver.Options.CopyPaths)] = "finds source text",
+            [nameof(CompilerDriver.Options.CheckOnly)] = "writes no module",
+            [nameof(CompilerDriver.Options.SourceFormat)] = "reads source text",
+            [nameof(CompilerDriver.Options.FlagExtensions)] = "reports",
+            [nameof(CompilerDriver.Options.NumericDisplay)] = "formats what DISPLAY sends to the device",
+            [nameof(CompilerDriver.Options.RepositoryUpdate)] = "publishes signatures",
+            [nameof(CompilerDriver.Options.RepositoryPaths)] = "finds modules",
+            [nameof(CompilerDriver.Options.ReferencePaths)] = "finds modules",
+            [nameof(CompilerDriver.Options.RepositoryCheck)] = "reports",
+            [nameof(CompilerDriver.Options.Listing)] = "writes a listing",
+            [nameof(CompilerDriver.Options.Suppress)] = "reports",
+            [nameof(CompilerDriver.Options.ConformanceChecking)] = "reports",
+            [nameof(CompilerDriver.Options.RepositoryDefinitions)] = "publishes source text",
+        };
+        var options = typeof(CompilerDriver.Options).GetConstructors().Single(c => c.GetParameters().Length > 1).GetParameters().Select(p => p.Name!).Order(StringComparer.Ordinal);
+        Assert.Equal(options, stored.Concat(otherwise.Keys).Order(StringComparer.Ordinal));
+        // each stored one is a parameter of the module's registration and of the comparison
+        foreach (string option in stored)
+        {
+            var type = typeof(CompilerDriver.Options).GetProperty(option)!.PropertyType;
+            Assert.Contains(typeof(ProgramRegistry).GetMethods().Where(m => m.Name == nameof(ProgramRegistry.RegisterModule)), m => m.GetParameters().Any(p => p.ParameterType == type));
+            Assert.Contains(typeof(ModuleRepresentation).GetMethod(nameof(ModuleRepresentation.Conflict))!.GetParameters(), p => p.ParameterType == type);
+        }
     }
 
     /// <summary>The CopyNames reason above, held: every edition at which a class definition can be written (object orientation begins

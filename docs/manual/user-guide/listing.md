@@ -38,7 +38,7 @@ The listing is made of sections, each starting a page, in this order:
 
 | Section | `--listing-sections` word | What it holds |
 |---|---|---|
-| Options | `options` | every option of the compilation, its value and whether it was given or left at its default; then the compiler, the runtime, .NET and the operating system |
+| Options | `options` | every option that can change what the compiler accepts or writes, its value and whether it was given or left at its default; the back end the compilation used; then the compiler, the runtime, .NET and the operating system. `--run`, `--timings` and `--emit-csharp` have no row |
 | Source | `source` | every line of the source and of each library text, with the diagnostics under their lines and the `>>DISPLAY` output (below) |
 | Program map | `programs` | every program, its kind, the listing lines it spans, and the programs nested in it; for each program the compiler bound, its COMMON, INITIAL, RECURSIVE and PROTOTYPE attributes, the name it is externalized as, and the .NET type it became |
 | Data map | `data-map` | every data item, condition-name, index-name, constant, report, CD and file of every program, class and method, in the order written, with its level, offset, length, usage, picture and the .NET field it became; and, in the source section, each data description line's offset, length and usage in the right margin |
@@ -48,8 +48,8 @@ The listing is made of sections, each starting a page, in this order:
 | Object code | `object-code` | under each COBOL statement, its IL instructions, decoded from the assembly (below) |
 | Diagnostics | `diagnostics` | the summary of every diagnostic; without this section no diagnostic is printed under its line either |
 
-`standard` names every section but the data map, the object-code map and the object code, and is the default; `all` names every
-section the compiler can produce, those three included. Words combine: `--listing-sections source,statistics` writes those two. A
+`standard` names every section but the data map, the cross-reference, the object-code map and the object code, and is the default;
+`all` names every section the compiler can produce, those four included. Words combine: `--listing-sections source,statistics` writes those two. A
 section the compilation could not produce (the program map of a source that was not parsed, the data map of a program the compiler
 refused, the object code of a compilation that wrote no assembly) prints its title and why. The JSON listing holds the same sections as the
 text listing: a section not asked for is absent from both.
@@ -64,12 +64,17 @@ source                  specified  prog.cob
 --permissive            default    off
 ...
 --listing-sections      default    standard
+...
+--backend               default    csharp (auto: no construct family is lowered to IL yet)
 compiler                host       30.0.0
 .NET                    host       .NET 11.0.0
 ```
 
 `default` means the option has the compiler's own default value (`--std` is `2023` by default, so `--std 85` is
 `specified`), `specified` that it was given another value, and `host` a fact of the compiler or the machine it ran on.
+The `--backend` row names the back end that made the assembly. Under `auto` it says so and gives the reason when that is not the IL
+writer; when the compilation stopped before a back end ran, the row holds the option's value. The JSON and HTML listings have the same
+row, and their header names the back end (`backend` and `backendReason` in the JSON) whichever sections you ask for.
 
 The program map lists each program in source order, a nested program indented under the program that contains it:
 

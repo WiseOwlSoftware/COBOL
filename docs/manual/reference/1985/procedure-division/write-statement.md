@@ -253,6 +253,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **DOC-A.1-107** (Annex A.1, implementor-defined): I-O status 24 — the manner in which the boundaries of a relative or indexed file are defined
 - **DOC-A.1-108** (Annex A.1, implementor-defined): I-O status 34 — the manner in which the boundaries of a sequential file are defined
 - **DOC-A.1-110** (Annex A.1, implementor-defined): I-O status 9x — the value of x
+- **DOC-A.1-129** (Annex A.1, implementor-defined): OPEN statement — validation of fixed file attributes
 - **DOC-A.1-130** (Annex A.1, implementor-defined): OPEN statement with the OUTPUT phrase — positioning of the output file with regard to physical page boundaries
 - **DOC-A.1-146** (Annex A.1, implementor-defined): RECORD clause — the calculations to derive the size of records on the storage medium
 - **DOC-A.1-152** (Annex A.1, implementor-defined): Record locking — circumstances other than a locked logical record that return a locked record status

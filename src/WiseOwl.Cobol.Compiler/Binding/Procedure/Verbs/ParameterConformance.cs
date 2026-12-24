@@ -309,8 +309,8 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
     /// this entry serves is one §2023:14.8.2.3.2 rule 2 governs: "a program for which there is a program-specifier in the
     /// REPOSITORY paragraph", "a program and the NESTED phrase is specified on the CALL statement", "a function" — so
     /// the rule-2 clause identity, never rule 1's length. A reference-modified argument is the unique data item
-    /// §2023:8.4.3.3.4 GR5 creates, which has no PICTURE clause (docs/CONFORMANCE.md D-RM1, decision PB3098): it conforms to
-    /// an alphanumeric group formal of no more bytes and to no elementary formal. Null when the pair conforms.</summary>
+    /// §2023:8.4.3.3.4 GR5 creates, an elementary item of its own category, usage and length (docs/CONFORMANCE.md D-RM1): it conforms to
+    /// an alphanumeric group formal of no more bytes, to an ANY LENGTH formal and to one of its length. Null when the pair conforms.</summary>
     private string? ByReferenceViolation(Place argument, DataItem formal)
     {
         if (WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.EitherRefused(argument.Item, formal)) return null;
@@ -341,9 +341,8 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
     /// rules.</item>
     /// </list>
     /// ⛔ THE RECEIVING ITEM IS THE PLACE THE STATEMENT NAMES, never the item it windows (kb/Work PB8110): a reference-modified
-    /// receiver is the unique data item §2023:8.4.3.3.4 GR5 creates, of its own length and with no PICTURE clause, so it takes a
-    /// group of its length (§2023:14.8.3.2; a bit or national group, "Additionally" 2) / 3)) and no other elementary item
-    /// (docs/conformance D-RM1), and a level-66 alias has the renamed item's description (§2023:13.18.45.4 GR1).
+    /// receiver is the unique data item §2023:8.4.3.3.4 GR5 creates, an elementary item of its own length (docs/conformance D-RM1), so it takes
+    /// a group (§2023:14.8.3.2; a bit or national group, "Additionally" 2) / 3)) or an elementary item of its category, usage and length, and a level-66 alias has the renamed item's description (§2023:13.18.45.4 GR1).
     /// A function-identifier asks nothing: its result temporary IS a clone of the RETURNING item (§2023:8.4.3.2.4 GR1), so
     /// the pair conforms by construction. Null when conformant, or when <see cref="ChecksConformance"/> is off.</summary>
     internal string? ReturningConformanceReason(DataItem activated, Place receiving,
@@ -374,13 +373,7 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
             return WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.NoDescriptionReason(activated, "returning item");
         if (WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.OfPlace(receiving, host.OoClasses) is not { } receivingItem)
             return WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.NoDescriptionReason(receiving.Item, "receiving item");
-        if (ReturningConformance.CallReturningViolation(receivingItem, sending, Clauses) is not { } why) return null;
-        return receiving is RefModPlace && !activated.IsGroup
-            ? $"{why} — a reference-modified item has no PICTURE clause ("
-              + ctx.Edition.Edition.CiteRuleFrom2002("§2002:8.4.2.3.3 GR6", "§2023:8.4.3.3.4 GR6", y2014: "§2014:8.4.2.3.3 GR6")
-              + "), so it receives only a group item of its length; receive the result in an item described as the returning item is "
-              + "and MOVE it, or describe the returning item as a group"
-            : why;
+        return ReturningConformance.CallReturningViolation(receivingItem, sending, Clauses);
     }
 
     /// <summary>The CALL lane's twin of <see cref="CheckArgument"/>'s carrier residue for the RETURNING item:

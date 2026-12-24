@@ -29,14 +29,18 @@ internal sealed class ProgramCatalog(RunUnit owner)
     /// <summary>The running <see cref="Admit"/> walk, or null when none runs: while it is not null, a module's
     /// <see cref="RegisterModule"/> asks for its admission alone.</summary>
     private AdmissionWalk? _admitting;
+    /// <summary>The sign encoding of the run unit and the first module that stated it, or null while no module of it holds an item with
+    /// an over-punched sign (<see cref="ModuleRepresentation"/>).</summary>
+    private (SignEncoding Encoding, string Module)? _signEncoding;
 
-    /// <summary>One walk over a module and the modules whose types it names, in turn: the registrar full names it has reached, and
-    /// each module that is not found or cannot be loaded, with the module that names it.</summary>
+    /// <summary>One walk over a module and the modules whose types it names, in turn: the registrar full names it has reached,
+    /// each module that is not found or cannot be loaded, with the module that names it, and the sign encoding the run unit has when the walk is accepted.</summary>
     private sealed class AdmissionWalk
     {
         public HashSet<string> Modules { get; } = new(StringComparer.Ordinal);
         public List<System.Reflection.Assembly> Assemblies { get; } = [];
         public List<(System.Reflection.Assembly Requirer, Exception Report)> Missing { get; } = [];
+        public (SignEncoding Encoding, string Module)? SignEncoding { get; set; }
     }
     /// <summary>The module <see cref="RegisterModule"/> is registering now, and the nodes its registrar has
     /// registered so far: committed together, or not at all.</summary>
@@ -113,20 +117,20 @@ internal sealed class ProgramCatalog(RunUnit owner)
     /// available for execution at that time") and every later one by the CALL rule that sets EC-PROGRAM-NOT-FOUND.</summary>
     private string NotLocatedRule => owner.Exceptions.EditionRule("§1985:X.5.2.4 GR3", "ISO §2023:14.9.4.4 GR3b — EC-PROGRAM-NOT-FOUND");
 
-    /// <inheritdoc cref="ProgramTable.RegisterModule(string, string, int, Action, Action[])"/>
-    public void RegisterModule(string registrar, string runtimeVersion, int callAbi, Action register, Action[] references)
+    /// <inheritdoc cref="ProgramTable.RegisterModule(string, string, int, Action, Action[], SignEncoding)"/>
+    public void RegisterModule(string registrar, string runtimeVersion, int callAbi, Action register, Action[] references, SignEncoding? signEncoding)
     {
         if (_admitting is { } running)
         {
-            Admit(running, registrar, runtimeVersion, callAbi, register.Method.Module.Assembly, references);
+            Admit(running, registrar, runtimeVersion, callAbi, register.Method.Module.Assembly, references, signEncoding);
             return;
         }
         if (_modules.Contains(registrar)) return;
         // The walk's modules are admitted together, when it ends: modules may name each other's classes, so one that was
         // accepted on the way to a refused one is not accepted yet.
-        var walk = _admitting = new AdmissionWalk();
+        var walk = _admitting = new AdmissionWalk { SignEncoding = _signEncoding };
         var module = register.Method.Module.Assembly;
-        try { Admit(walk, registrar, runtimeVersion, callAbi, module, references); }
+        try { Admit(walk, registrar, runtimeVersion, callAbi, module, references, signEncoding); }
         finally { _admitting = null; }
         // A module that is not deployed, or whose file is damaged, has no version to refuse, and only a statement that executes one of its methods needs it
         // (ISO §2023:14.9.23.4 GR7b): from here on the CLR finds its stand-in. An application that composes its run unit itself
@@ -138,9 +142,8 @@ internal sealed class ProgramCatalog(RunUnit owner)
             problem ??= apart ? ModuleStandIns.RegisterApart(module, registrar) : ModuleStandIns.Admit(walk.Assemblies);
             if (problem is not null)
                 throw new CobolCallException($"module {registrar} cannot run in this run unit: {problem} ({NotLocatedRule})", "EC-PROGRAM-NOT-FOUND");
-            if (apart) return;   // the same module, registered where the damaged one has its stand-in
+            if (apart) return;   // the same module, registered where the damaged one has its stand-in, by a registration that accepted its own walk
         }
-        _admitted.UnionWith(walk.Modules);
         if (_staging is { } busy)
             throw new InvalidOperationException(
                 $"module {registrar} registered while module {busy.Module} is registering: a registrar registers only its own units");
@@ -156,19 +159,28 @@ internal sealed class ProgramCatalog(RunUnit owner)
                 $"module {registrar} cannot run in this run unit: its registrar failed with {CodeLoadFaults.FaultText(e)}, so none of its "
                 + $"programs is registered ({NotLocatedRule})", "EC-PROGRAM-NOT-FOUND");
         }
+        // Accepted with the registration, never before it: a module that registers nothing states nothing about the run unit.
+        _admitted.UnionWith(walk.Modules);
+        _signEncoding = walk.SignEncoding;
     }
 
-    /// <summary>Accept the version of a module and of every module its code names a type of, whatever it names there (a class, a
+    /// <summary>Accept the version and the data representation of a module and of every module its code names a type of, whatever it names there (a class, a
     /// factory, an interface, a method, an exception object): the CLR binds such a reference with no run-unit step of its own, so
     /// a module compiled for another layout would run unchecked (DESIGN-external-repository §15.4). Each of
-    /// <paramref name="references"/> is that module's own registration member, which states the versions it was compiled with
+    /// <paramref name="references"/> is that module's own registration member, which states the versions and the options it was compiled with
     /// and, while the walk runs, registers nothing.</summary>
-    private void Admit(AdmissionWalk walk, string registrar, string runtimeVersion, int callAbi, System.Reflection.Assembly module, Action[] references)
+    private void Admit(AdmissionWalk walk, string registrar, string runtimeVersion, int callAbi, System.Reflection.Assembly module, Action[] references, SignEncoding? signEncoding)
     {
         if (_admitted.Contains(registrar) || !walk.Modules.Add(registrar)) return;
         if (RuntimeAbi.Skew(runtimeVersion, callAbi) is { } skew)
             throw new CobolCallException($"module {registrar} cannot run in this run unit: {skew} ({NotLocatedRule})",
                 "EC-PROGRAM-NOT-FOUND");
+        if (signEncoding is { } encoding)
+        {
+            if (walk.SignEncoding is { } known && ModuleRepresentation.Conflict(encoding, $"module {known.Module} of this run unit", known.Encoding) is { } conflict)
+                throw new CobolCallException($"module {registrar} cannot run in this run unit: {conflict} ({NotLocatedRule})", "EC-PROGRAM-NOT-FOUND");
+            walk.SignEncoding ??= (encoding, registrar);
+        }
         walk.Assemblies.Add(module);
         if (RuntimeFeatures.DynamicProbe && references.Length > 0) SiblingAssemblies.Serve(module);
         foreach (var reference in references)

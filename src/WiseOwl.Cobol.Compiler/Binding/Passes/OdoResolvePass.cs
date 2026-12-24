@@ -287,7 +287,8 @@ internal sealed class OdoResolvePass : IBindPass
             // SR20: "The data item defined by data-name-1 shall not occupy a byte position within the range of the
             // first byte position defined by the data description entry containing the OCCURS clause and the last
             // byte position defined by the record description entry containing that OCCURS clause."
-            if (inTableRange && !DeclarationFact(dep))
+            // (An item refused by SR2 as an element of this very table lies in its range for that reason alone.)
+            if (inTableRange && !DeclarationFact(dep) && !(subscripted && !occurrenceAdmitted && dep.SubscriptLevels().Contains(item)))
                 binder.Edition.Error(DiagnosticCatalog.OccursDependingObjectInTableRange, $"OCCURS DEPENDING ON '{dependingOperand.SpelledName}' on '{subject}': "
                     + "data-name-1 shall not occupy a byte position within the range from the table's first byte "
                     + $"position to the last byte position of its record ({binder.Edition.Edition.CiteRuleByChain("§2023:13.18.38.3 SR20",
