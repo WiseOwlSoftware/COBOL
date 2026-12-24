@@ -205,7 +205,8 @@ internal sealed partial class CallEmitter(EmitContext ctx, PlaceTable places, Nu
     private EmitExpr ReturningArg(Place rp, ActivationDescription? description, Local? asked)
     {
         var b = B;
-        var carrier = RefCarrier(rp);
+        // a function result's storage is its carrier (FormalCarrier.Result), and the activated element delivers into that
+        var carrier = rp is MemberPlace { Item.ResidentCarrier: FormalCarrier.Result } result ? Tree.Places.ResultCarrier(result) : RefCarrier(rp);
         var (profile, atoms) = PlaceDescription(rp);
         var item = b.New(RuntimeRefs.CobolArg.New, Mode(CobolPassMode.Reference), AsPointer(carrier), NullableProfileOf(profile), atoms ?? b.Constant(AtomArray, null),
             b.Constant(Int, BoundaryLength(rp)),

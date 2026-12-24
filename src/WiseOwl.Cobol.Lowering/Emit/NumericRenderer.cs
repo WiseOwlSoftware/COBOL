@@ -926,7 +926,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
             }
         // The decode is the tree's one (NumValue.Decoded); the facts are WindowedShape's.
         using (K.B.Family(EmitFamily.BinaryPackedData))
-            return WindowedShape(item, pic).Of(NumValue.Decoded(K.B, image, pic, profile, sending).Unscaled);
+            return WindowedShape(item, pic).Of(NumValue.Decoded(K.B, image, item, profile, sending).Unscaled);
     }
 
 

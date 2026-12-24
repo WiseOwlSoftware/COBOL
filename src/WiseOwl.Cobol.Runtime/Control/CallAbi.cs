@@ -1508,7 +1508,12 @@ public static class CobolArgAdapt
     /// An image-carried receiver's string carrier speaks the item's STORAGE image (its write half stores it as
     /// it stands), which is <see cref="CobolNum.FormatImage(Int128, in NumProfile)"/>.</summary>
     [GeneratedCodeCallable]
-    public static void StoreReturn(CobolArg? ret, Int128 value, NumProfile sent) => StoreReturnNum(ret, value, sent);
+    public static void StoreReturn(CobolArg? ret, Int128 value, NumProfile sent)
+    {
+        // a function's result temporary takes the value as it stands, and its image is made if a reader asks for it (kb/Work PB9207)
+        if (ret is { Carrier: ManagedPointer<string> { Result: { } result } } && result.TryPlace(value, sent)) return;
+        StoreReturnNum(ret, value, sent);
+    }
 
     /// <inheritdoc cref="StoreReturn(CobolArg?, Int128, NumProfile)"/>
     [GeneratedCodeCallable]
