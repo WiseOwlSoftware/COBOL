@@ -3,7 +3,6 @@
       *> rules: [GR-14.6.10-p1]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.6.10 (GR-14.6.10-p1): "When the data items
       *> referenced by a sending and a receiving operand in any
