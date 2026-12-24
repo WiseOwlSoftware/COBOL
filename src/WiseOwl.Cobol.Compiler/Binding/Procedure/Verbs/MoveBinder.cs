@@ -817,6 +817,9 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
             case MoveRule.SourceShape:
                 ctx.Edition.Error(DiagnosticCatalog.MoveShapeInvalid, $"{where}: {refusal.Reason}");
                 break;
+            // Table 16 has no row for a sender of a class SR1 bars, which MoveOperandClassChecks has refused.
+            case var _ when MoveTable16.SenderClassRefusal(source, ctx.Edition.Edition) is not null:
+                break;
             default:
                 Table16Framing(source, receiverPos, receiverIsView, where, refusal.Reason);
                 break;

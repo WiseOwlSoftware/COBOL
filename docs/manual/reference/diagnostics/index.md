@@ -653,6 +653,8 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL2987](cobol2987/) | error | A clause or paragraph is written ahead of one its general format prints before it. |
 | [COBOL2993](cobol2993/) | error | An arithmetic operator (+ - * / **), a concatenation operator (&amp;) or an invocation operator (::) is not immediately… |
 | [COBOL2994](cobol2994/) | error | An inline method invocation is written with an empty parenthesis pair; the parentheses, when written, hold at least one… |
+| [COBOL2995](cobol2995/) | error | A right parenthesis closes no left parenthesis. |
+| [COBOL2996](cobol2996/) | error | An inline PERFORM statement is written without END-PERFORM. |
 | [COBOL3146](cobol3146/) | warning | Both operands of a relation condition are literals. |
 | [COBOL3317](cobol3317/) | error | A condition-name is written with a reference modifier. |
 | [COBOL3318](cobol3318/) | error | The subject of a class condition is an expression or a literal. |

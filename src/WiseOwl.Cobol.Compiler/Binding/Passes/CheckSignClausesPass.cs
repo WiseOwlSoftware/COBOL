@@ -44,7 +44,7 @@ internal sealed class CheckSignClausesPass : IBindPass
     {
         foreach (var item in binder.ConformanceForest())
         {
-            if (!item.Writes(DataClauseKind.Sign)) continue;
+            if (!item.Writes(DataClauseKind.Sign) || item is { IsGroup: false, IsUndescribed: true }) continue;
             string? defect = item.IsGroup
                 ? SignClauseGroupDefect(ItemCategory.GroupKindsOf(item), binder.Edition.Edition)
                 : ClauseSubjectRules.SignClauseElementaryDefect(item.Pic, item.PictureText, "data description entry", binder.Edition.Edition,
@@ -55,6 +55,7 @@ internal sealed class CheckSignClausesPass : IBindPass
                 binder.Edition.Error(DiagnosticCatalog.SignClauseSubject,
                     $"data item '{item.DisplayName}': {defect}");
                 item.OwnSign = null;
+                item.DescriptionRefused |= !item.IsGroup;   // the clause and the PICTURE or usage contradict each other
             }
             else if (item.IsGroup)
                 GateGroupSignSubordinates(binder, item);

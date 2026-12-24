@@ -151,7 +151,7 @@ public sealed class ReferenceResolver
     /// goes on to <see cref="Resolve"/>, which answers for the entry (<see cref="Described"/>). A caller that asks only WHICH KIND OF NAME
     /// was written asks <see cref="NamedItem"/>.</para></summary>
     public ProbeResult? Probe(Core.DataReferenceContext dref) =>
-        ResolveImpl(dref, report: false).Place is { Item: { Pic: not { IsPlaceholder: true } } } p
+        ResolveImpl(dref, report: false).Place is { Item.IsUndescribed: false } p
             ? new ProbeResult(p.Item, p is RefModPlace rm ? rm.Category : p.Item.OperandPic?.Category,
                 SectionDataItem.NonSectionKind(_data.Edition.Edition, p))
             : null;
@@ -366,7 +366,7 @@ public sealed class ReferenceResolver
     /// data item.</summary>
     private RefResolution Described(Core.DataReferenceContext dref, RefResolution answer)
     {
-        if (Probing || answer.Place is not { Item.Pic.IsPlaceholder: true } place) return answer;
+        if (Probing || answer.Place is not { Item.IsUndescribed: true } place) return answer;
         if (ReportOnce(dref)) _data.Edition.NoteCauseReportedAtEntry(place.Item);
         return RefResolution.RefusedDescriptionOf(place, WrittenSource.Of(dref));
     }

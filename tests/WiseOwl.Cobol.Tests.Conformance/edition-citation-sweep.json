@@ -16,18 +16,6 @@
       "COBOL1588": {
         "reason": "A table of dynamic capacity starts in COBOL-2014, so the rule has no number in COBOL-2002; the OCCURS DYNAMIC clause's own edition gate refuses it beside this message.",
         "witness": "pb505-table-value-subordinate-dynamic-no-to"
-      },
-      "COBOL1625": {
-        "reason": "A numeric literal in the VALUE clause of a numeric-edited item is COBOL-2023's alone, so the rule has no number in an earlier edition; its own edition gate refuses it beside this message.",
-        "witness": "pb97-value-edited-truncation"
-      },
-      "COBOL1946": {
-        "reason": "A table of dynamic capacity starts in COBOL-2014, so the rule has no number in COBOL-2002; the OCCURS DYNAMIC clause's own edition gate refuses it beside this message.",
-        "witness": "pb505-table-value-dynamic-span-levels"
-      },
-      "COBOL2954": {
-        "reason": "PERFORM UNTIL EXIT is COBOL-2023's alone, so the rule has no number in an earlier edition; the phrase's own edition gate refuses it beside this message.",
-        "witness": "pb434-varying-until-exit"
       }
     },
     "2014": {
@@ -38,14 +26,6 @@
       "COBOL1566": {
         "reason": "The WITH NO SIGN phrase is COBOL-2023's alone, so the rule it breaks has no number in an earlier edition; the phrase's own edition gate refuses it beside this message.",
         "witness": "pb570-group-no-sign-signed-picture"
-      },
-      "COBOL1625": {
-        "reason": "A numeric literal in the VALUE clause of a numeric-edited item is COBOL-2023's alone, so the rule has no number in an earlier edition; its own edition gate refuses it beside this message.",
-        "witness": "pb97-value-edited-truncation"
-      },
-      "COBOL2954": {
-        "reason": "PERFORM UNTIL EXIT is COBOL-2023's alone, so the rule has no number in an earlier edition; the phrase's own edition gate refuses it beside this message.",
-        "witness": "pb434-varying-until-exit"
       }
     }
   }

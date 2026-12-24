@@ -75,9 +75,13 @@ public static class FlagDirectiveProcessor
 
     /// <summary>The ONE COBOL1622 sentence — the compiled directive and its omitted twin say the same thing.</summary>
     private static void ReportMalformed(FlagDirective directive, string? error, EditionInfo edition, DiagnosticBag diagnostics,
-        SourceLocation loc) =>
+        SourceLocation loc)
+    {
+        // A directive the edition lacks is refused by its gate alone (kb/Work PB9223): its format is another edition's.
+        if (Editions.ConstructRegistry.GateErrorCodeAt(edition, FlagDirectiveLine.Row(directive)) is not null) return;
         diagnostics.ReportError(Editions.Diagnostics.DiagnosticCatalog.FlagDirectiveMalformed.Code,
             $">>{FlagDirectiveLine.DirectiveWord(directive)} is malformed: {error} "
             + $"({FlagDirectiveLine.FormatCitation(directive, edition)})",
             loc, default);
+    }
 }

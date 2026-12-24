@@ -183,7 +183,7 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
         int enclosing = table.SubscriptArity - 1;
         if (written == enclosing) return false;
         if (refs.Probing) return true;   // R30 purity: a probe never diagnoses
-        if (!refs.ReportOnce(dref)) return true;
+        if (!refs.ReportOnce(dref) || CountIsUndecided(table)) return true;
         string subject = table.DisplayName;
         data.Edition.Error(DiagnosticCatalog.SubscriptCountMismatch,
             $"'{WrittenSource.Of(dref)}': the table '{subject}' sits inside {enclosing} enclosing OCCURS "
@@ -264,6 +264,10 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
         return true;
     }
 
+    /// <summary>Whether a refused entry leaves open how many subscripts a reference to <paramref name="item"/> has
+    /// (<see cref="DataItem.OccurrencesUndecidedBy"/>). The report at that entry then answers for the reference, whatever it writes.</summary>
+    private bool CountIsUndecided(DataItem item) => data.Edition.NoteCauseReportedAtEntry(item.OccurrencesUndecidedBy);
+
     /// <summary>⛔ §2023:8.4.2.3.3 SR2 AND SR3 — THE WRITTEN SUBSCRIPT LIST AGAINST THE ITEM'S DIMENSIONS, asked ONCE
     /// per source reference and therefore on BOTH sides of every statement. Returns
     /// <see langword="true"/> when the reference is rejected, so the caller returns null.
@@ -299,7 +303,7 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
         if (written == arity) return false;
         // R30 purity: a probe never diagnoses; one report per written reference (ReportOnce).
         if (refs.Probing) return true;
-        if (!refs.ReportOnce(dref)) return true;
+        if (!refs.ReportOnce(dref) || CountIsUndecided(item)) return true;
         string text = WrittenSource.Of(dref);
         string subject = item.DisplayName;
         if (written == 0)
@@ -586,7 +590,7 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
     /// entry is found through that entry's own hierarchy — no special case.</para></summary>
     internal void ScreenIndexNameAssociation(DataItem item, List<IndexUse> indexNames)
     {
-        if (indexNames.Count == 0 || refs.Probing) return;   // R30 purity: a probe never diagnoses
+        if (indexNames.Count == 0 || refs.Probing || item.OccurrencesUndecidedBy is not null) return;   // R30 purity: a probe never diagnoses
         foreach (var (t, decl) in indexNames)
         {
             if (DeclaredInHierarchy(item, decl)) continue;

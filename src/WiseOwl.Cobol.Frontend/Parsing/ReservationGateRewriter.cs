@@ -86,7 +86,9 @@ public static class ReservationGateRewriter
     /// parsed again. A report entry's <c>SUM (</c> after a complete operand is lexed as the SUM clause's keyword and a
     /// parenthesized addend; a pass that fails inside that paren has found text only the SUM function's argument list reads
     /// (<c>SUM WA SUM (WB WC)</c>), so <see cref="ReportSumReading"/> makes the paren that list and the source is parsed
-    /// again. Every whole-group parse therefore gets all three decisions from the one entry.</para>
+    /// again. A right parenthesis that closes nothing is taken out of the text and reported once
+    /// (<see cref="UnbalancedParenthesisReading"/>), and the source is parsed again. Every whole-group parse therefore gets all
+    /// four decisions from the one entry.</para>
     /// <para>Every round runs the ONE whole-group pass (<see cref="CobolTokenStream.ParsePass"/>), so every
     /// caller's rounds recover from an error alike and see the same offenders. The pass attaches the gate's second witness
     /// (<see cref="CobolParserCoreBase.NoteGatedOffender"/>) and the listener <paramref name="listener"/> builds over that
@@ -108,6 +110,7 @@ public static class ReservationGateRewriter
         var freed = new HashSet<string>(retypes.FreedReservedWords, StringComparer.Ordinal);
         var zeroSigns = new ZeroSignReading(tokens);
         var reportSums = new ReportSumReading(tokens);
+        var parentheses = new UnbalancedParenthesisReading(tokens);
         // The source offsets of the tokens of a freed word that a pass read in a keyword position before the word's retype:
         // the occurrences whose keyword reading the gate has SEEN parse, the only ones it may put back.
         var keywordReadings = new HashSet<int>();
@@ -141,7 +144,18 @@ public static class ReservationGateRewriter
             if (zeroSigns.Revise(witness.Offenders)) continue;
             // And only such a pass can say a report entry's `SUM (` is the function: the clause reading failed inside the paren.
             if (reportSums.Revise(witness.Offenders)) continue;
+            // A right parenthesis that closes nothing is one fault, and the text without it is what the program says.
+            if (parentheses.Revise(tree, witness.Offenders)) continue;
+            int parseStart = diagnostics.Diagnostics.Count;
             foreach (var d in passDiagnostics.Diagnostics) diagnostics.Add(d);
+            if (parentheses.Any)
+            {
+                parser.CountUnreportedParseError();   // the source did not parse as written
+                var unbalanced = new DiagnosticBag();
+                if (listener(unbalanced) is CobolErrorListener reports)
+                    foreach (var violation in parentheses.Violations(parser.EditionInForce)) reports.Report(violation);
+                diagnostics.AddBeforeEffects(unbalanced.Diagnostics, parseStart);
+            }
             tree.TokenRetypes = retypes;
             return new GatedParse(tree, witness.Offenders);
         }

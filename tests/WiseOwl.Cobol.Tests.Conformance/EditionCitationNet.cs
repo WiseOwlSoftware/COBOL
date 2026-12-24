@@ -117,8 +117,7 @@ public static class EditionCitationNet
     public static IReadOnlyDictionary<string, IReadOnlySet<string>> OpenSweep => Data.Open;
 
     /// <summary>The later-edition citations that are right as they stand, per edition and code (the same file,
-    /// <c>"recorded"</c>): a citation that names the edition which removed an element, or a phrase the edition in force does
-    /// not have, refused by its own gate beside the message.</summary>
+    /// <c>"recorded"</c>): a citation that names the edition which removed an element.</summary>
     public static IReadOnlyDictionary<string, IReadOnlyDictionary<string, RecordedReason>> Recorded => Data.Recorded;
 
     private static (Dictionary<string, IReadOnlySet<string>>, Dictionary<string, IReadOnlyDictionary<string, RecordedReason>>) LoadData()
