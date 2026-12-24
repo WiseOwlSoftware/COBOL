@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "accepted-must-reject: 13.18.49-SAME-AS", "cause": "gnucobol-nonconformance", "citation": "§2023:13.18.49.3 SR10"}
+{"verdict": "FAIL", "bucket": "accepted-must-reject: 13.18.49-SAME-AS", "cause": "gnucobol-nonconformance", "citation": "§2023:13.18.49.3 SR10", "defects": ["PB3915"]}

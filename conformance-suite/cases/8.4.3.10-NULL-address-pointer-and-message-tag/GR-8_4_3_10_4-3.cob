@@ -29,7 +29,7 @@
            ELSE
                DISPLAY "PP1 DIFFERS PP2"
            END-IF.
-           SET PP2 TO ENTRY "PNSUB".
+           SET PP2 TO ADDRESS OF PROGRAM "PNSUB".
            IF PP2 = NULL
                DISPLAY "PP2 IS NULL"
            ELSE
