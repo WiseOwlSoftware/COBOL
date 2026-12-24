@@ -187,19 +187,23 @@ internal sealed class SendingValueTemp(BinderContext ctx)
 
     private const string SubjectTag = "evaluate";
 
-    /// <summary>An elementary item whose content the description of the item may not admit: §2023:14.6.13.2 GR1 to GR4 speak of a boolean, a numeric and a numeric-edited
-    /// item. A reference-modified item is of another category or is the slice of a boolean one, which a run-time-length item holds.</summary>
-    private static bool ContentMayBeInvalid(Place place) =>
-        place is not (RefModPlace or TableAllPlace) && place.Item is { IsGroup: false, IsAnyLength: false, IsDynamicLength: false }
-        && place.Item.Pic is { Category: PicCategory.Numeric or PicCategory.Boolean or PicCategory.NumericEdited, Usage: not Usage.Index };
+    /// <summary>An elementary operand whose content its description may not admit: §2023:14.6.13.2 GR1 to GR4 speak of a boolean, a numeric and a numeric-edited item. Asked of the
+    /// operand as it is referenced: a slice of a boolean item is boolean, a slice of a numeric or numeric-edited one is characters (§2023:8.4.3.3.4 GR6), and the length, fixed or
+    /// known at run time, is no part of the question.</summary>
+    private static bool ContentMayBeInvalid(Place place) => place switch
+    {
+        TableAllPlace => false,
+        RefModPlace slice => slice.Category == PicCategory.Boolean,
+        _ => place.Item is { IsGroup: false, Pic: { Category: PicCategory.Numeric or PicCategory.Boolean or PicCategory.NumericEdited, Usage: not Usage.Index } },
+    };
 
     private Place? HoldContent(Place item, string written, bool assigned, bool checksContent)
     {
-        if (FreezeAs(new BoundFieldOperand(item), new TempModel(item.Item, DynLimit: 0), SubjectTag, written, content: true) is not { } held) return null;
+        if (OfPlace(item) is not { } model || FreezeAs(new BoundFieldOperand(item), model, SubjectTag, written, content: true) is not { } held) return null;
         if (!assigned || !checksContent) return held;
         // The reference GR3a makes, under the check of the item's class. A numeric-edited item's value is referred to by a de-editing MOVE alone (§2023:14.6.13.2 GR4).
-        if (item.Item.Pic!.Category == PicCategory.Numeric) _ = HoldValue(new BoundNumRef(held));
-        else if (item.Item.Pic.Category == PicCategory.Boolean) _ = MaterializeBoolean(new BoundBoolRef(held), item.Item.Pic.Length, SubjectTag);
+        if (held.Item.Pic!.Category == PicCategory.Numeric) _ = HoldValue(new BoundNumRef(held));
+        else if (held.Item.Pic.Category == PicCategory.Boolean) _ = Freeze(new BoundFieldOperand(held), SubjectTag);
         return held;
     }
 

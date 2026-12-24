@@ -1,0 +1,74 @@
+*>--- conformance-case
+*> id: pb9164_evaluate_boolean_function_once
+*> rules: [GR-14.9.13.4-3, GR-14.9.13.4-4, 2002-GR-14.8.12.3-3, 2002-GR-14.8.12.3-4,
+*>    2014-GR-14.9.12.3-3, 2014-GR-14.9.12.3-4]
+*> accept: {from: 2002}
+*> source-format: free
+*>---
+*> A user-defined function whose returning item is boolean, as a selection subject and as a selection object. "At the
+*> beginning of the execution of the EVALUATE statement, each selection subject is evaluated" (§2023:14.9.13.4 GR3,
+*> §2014:14.9.12.3 GR3, §2002:14.8.12.3 GR3): the function is activated once, and an object's function once when its
+*> pair is analyzed (GR4) (kb/Work PB9164).
+*>
+*> EXPECTED VALUES: one CALLED line for each EVALUATE, then YES. In 6 the first pair is false, so the function of the
+*> second object is not activated.
+IDENTIFICATION DIVISION.
+FUNCTION-ID. PB9164F.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 CNT PIC 9 VALUE 0.
+01 CNT-X REDEFINES CNT PIC X.
+LINKAGE SECTION.
+01 RB PIC 1(4).
+PROCEDURE DIVISION RETURNING RB.
+    ADD 1 TO CNT.
+    DISPLAY "CALLED " CNT-X.
+    MOVE B"1011" TO RB.
+    GOBACK.
+END FUNCTION PB9164F.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. PB9164A.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY.
+    FUNCTION PB9164F.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 R PIC 1(4) VALUE B"1011".
+01 FL PIC 9 VALUE 1.
+PROCEDURE DIVISION.
+M.
+    DISPLAY "1 SUBJECT".
+    EVALUATE PB9164F
+      WHEN B"1000" DISPLAY "NO"
+      WHEN B"1011" DISPLAY "YES"
+    END-EVALUATE.
+    DISPLAY "2 ONE OBJECT".
+    EVALUATE PB9164F
+      WHEN B"1011" DISPLAY "YES"
+    END-EVALUATE.
+    DISPLAY "3 CLASS CONDITION".
+    EVALUATE PB9164F
+      WHEN NOT BOOLEAN DISPLAY "NO"
+      WHEN BOOLEAN DISPLAY "YES"
+    END-EVALUATE.
+    DISPLAY "4 PART, TRUE".
+    EVALUATE PB9164F(1:1)
+      WHEN TRUE DISPLAY "YES"
+    END-EVALUATE.
+    DISPLAY "5 OBJECT".
+    EVALUATE R
+      WHEN PB9164F DISPLAY "YES"
+    END-EVALUATE.
+    DISPLAY "6 SECOND OBJECT".
+    EVALUATE FL ALSO R
+      WHEN 2 ALSO PB9164F DISPLAY "NO"
+      WHEN OTHER DISPLAY "YES"
+    END-EVALUATE.
+    DISPLAY "7 PARENTHESES".
+    EVALUATE (PB9164F)
+      WHEN B"1000" DISPLAY "NO"
+      WHEN (PB9164F) DISPLAY "YES"
+    END-EVALUATE.
+    STOP RUN.
+END PROGRAM PB9164A.
