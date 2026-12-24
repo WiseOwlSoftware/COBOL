@@ -9218,6 +9218,34 @@
    "refuter": "—"
   },
   {
+   "key": "DRV-GR-14.6.10-1",
+   "arm": "undefined-in-rule",
+   "names": "\"When the data items are not described by the same data description entry, the result of the statement is undefined\"",
+   "signature": "claude: 2026-12-24",
+   "refuter": "tests/version-matrix/derivation-refutations/2023-rulings-pd-common.jsonl"
+  },
+  {
+   "key": "DRV-GR-14.6.10-p3",
+   "arm": "undefined-in-rule",
+   "names": "\"the results of the operation are undefined\"",
+   "signature": "claude: 2026-12-24",
+   "refuter": "tests/version-matrix/derivation-refutations/2023-rulings-pd-common.jsonl"
+  },
+  {
+   "key": "DRV-GR-14.6.11-3",
+   "arm": "indistinguishable-consequent",
+   "names": "GR-14.9.42.4-6",
+   "signature": "claude: 2026-12-24",
+   "refuter": "tests/version-matrix/derivation-refutations/2023-rulings-pd-common.jsonl"
+  },
+  {
+   "key": "DRV-GR-14.6.11-4",
+   "arm": "indistinguishable-consequent",
+   "names": "GR-14.9.42.4-6",
+   "signature": "claude: 2026-12-24",
+   "refuter": "tests/version-matrix/derivation-refutations/2023-rulings-pd-common.jsonl"
+  },
+  {
    "key": "DRV-GR-14.9.5.4-11",
    "arm": "undefined-A.2",
    "names": "A.2 item 4",

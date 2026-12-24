@@ -2,8 +2,8 @@
       *> id: SR-14_8_3_2-p4-receiver
       *> rules: [SR-14.8.3.2-p4]
       *> accept: {from: 2023}
+      *> requires: [A.3-46]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.8.3.2 (SR-14.8.3.2-p4): "For an operand that is
       *> described as a variable-occurrence data item, the maximum

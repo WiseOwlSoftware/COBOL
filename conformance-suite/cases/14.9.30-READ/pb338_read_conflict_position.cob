@@ -5,7 +5,6 @@
       *> accept: {from: 2002}
       *> requires: [A.3-32, A.3-39, A.4.7]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.30.4 GR10a — "If the record operation conflict
       *> condition exists as a result of the READ statement: a) The file

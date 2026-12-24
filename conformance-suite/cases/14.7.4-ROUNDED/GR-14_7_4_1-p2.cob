@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.3-14]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.7.4.1 (GR-14.7.4.1-p2): "When the low-order integer
       *> positions in a resultant identifier are represented by the

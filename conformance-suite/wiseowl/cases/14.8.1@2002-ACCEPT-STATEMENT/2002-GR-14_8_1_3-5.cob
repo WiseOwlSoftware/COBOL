@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-14_8_1_3-5
-      *> rules: [2002-GR-14.8.1.3-5, 2002-DOC-B.1-2]
-      *> accept: [2002]
+      *> rules: [GR-14.9.1.4-5, 2002-GR-14.8.1.3-5, 2002-DOC-B.1-2]
+      *> accept: {from: 2002}
       *> stdin: 2002-GR-14_8_1_3-5.txt
       *> source-format: fixed
       *> portable: unverified
@@ -11,6 +11,7 @@
       *> WiseOwl COBOL's determination (docs/CONFORMANCE.md
       *> 2002-DOC-B.1-2, shared with DOC-A.1-2): the standard input.
       *> Each ACCEPT without FROM reads the next line of it.
+      *> §2023:14.9.1.4 GR5 is the same rule for the FROM phrase.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. ACCNOFRM.
        DATA DIVISION.

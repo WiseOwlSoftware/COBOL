@@ -17,7 +17,15 @@
        01 R     PIC X(8).
        PROCEDURE DIVISION.
            MOVE FUNCTION CONVERT(FUNCTION TRIM(H) HEX ANUM) TO R
-           DISPLAY "TRIM=[" R "]"
+           IF R = X"41"
+               DISPLAY "TRIM OK"
+           ELSE
+               DISPLAY "TRIM WRONG"
+           END-IF
            MOVE FUNCTION CONVERT(F HEX ANUM) TO R
-           DISPLAY "FULL=[" R "]"
+           IF R = X"4142"
+               DISPLAY "FULL OK"
+           ELSE
+               DISPLAY "FULL WRONG"
+           END-IF
            STOP RUN.

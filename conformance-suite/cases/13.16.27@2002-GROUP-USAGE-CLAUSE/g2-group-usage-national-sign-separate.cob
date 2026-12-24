@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2-group-usage-national-sign-separate
-      *> rules: [2002-SR-13.16.27.2-3, 2014-SR-13.18.29.2-3]
-      *> accept: [2002, 2014]
+      *> rules: [SR-13.18.29.3-3, 2002-SR-13.16.27.2-3,
+      *>    2014-SR-13.18.29.2-3]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:13.16.27.2 SR3: "Any signed numeric data items shall be
@@ -17,6 +18,9 @@
       *> compared, not shown (a national item's device form is the
       *> implementor's); reference modification of a national numeric
       *> item is allowed (§2002:8.4.2.3.2 SR1).
+      *> §2023:13.18.29.3 SR3 keeps the rule. Fails if a separate sign
+      *> under a national group is refused, or is not a national
+      *> character of the group.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2GUNSS.
        DATA DIVISION.

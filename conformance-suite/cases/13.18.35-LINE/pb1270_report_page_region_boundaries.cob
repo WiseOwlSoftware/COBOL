@@ -9,7 +9,7 @@
       *>    1985-GR-XIII.3.10.9-1, 1985-GR-XIII.3.10.9-2,
       *>    2014-GR-13.18.35.3-7, 2014-GR-13.18.57.3-8,
       *>    2014-SR-13.18.35.2-6]
-      *> accept: [85, 2014]
+      *> accept: {from: 85}
       *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
       *>---
@@ -28,6 +28,9 @@
       *> FOOTING + 1 = 10 (GR7 e): PF LINE 10 is ON it. The report footing follows the page footing on LINE 11 (GR7 g).
       *> GENERATE D1 prints RH (the first GENERATE), then PH, then D1 on the same page; TERMINATE prints PF and RF. Blank lines are
       *> not displayed, so: RH on 2, PH on 3, D1 on 4 and 9, PF on 10, RF on 11.
+      *> §2023:13.18.39.4 GR1: each report group is confined within the
+      *> region of its type. Fails if a group on the boundary of its
+      *> region is refused or moved.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1270P.
        ENVIRONMENT DIVISION.

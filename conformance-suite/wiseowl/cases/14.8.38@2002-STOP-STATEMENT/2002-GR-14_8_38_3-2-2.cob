@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: 2002-GR-14_8_38_3-2-2
-*> rules: [2002-GR-14.8.38.3-2, 2002-GR-14.8.38.3-5]
-*> accept: [2002]
+*> rules: [GR-14.9.42.4-5, 2002-GR-14.8.38.3-2, 2002-GR-14.8.38.3-5]
+*> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified
 *>---
@@ -13,6 +13,7 @@
 *> judged here (the tests of StopGobackExitCodeTests read it); the output shows that the statement with ERROR and a
 *> status, here 4294967296, which no operating system takes as it is, compiles and ends the run unit. The row is ruled
 *> implementor-only (conformance-suite/implementor-only.json); this test pins the choice.
+*> §2023:14.9.42.4 GR5 has the same words.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. STOPERS.
 DATA DIVISION.

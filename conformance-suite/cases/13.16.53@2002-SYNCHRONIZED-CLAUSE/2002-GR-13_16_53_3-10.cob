@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-13_16_53_3-10
-      *> rules: [2002-GR-13.16.53.3-10]
-      *> accept: [2002]
+      *> rules: [GR-13.18.55.4-11, 2002-GR-13.16.53.3-10]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:13.16.53.3 GR10 (SYNCHRONIZED clause). An output test:
@@ -20,6 +20,9 @@
       *> (WiseOwl COBOL's determination: docs/CONFORMANCE.md row
       *> 2002-DOC-B.1-161); by scripts/spec/place_witnesses.py (kb/Work
       *> PB4995).
+      *> §2023:13.18.55.4 GR11. Fails if the alignment of the record on
+      *> the medium is another than that of the record area it is read
+      *> into.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SYNCF.
        ENVIRONMENT DIVISION.

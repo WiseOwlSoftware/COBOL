@@ -9,7 +9,12 @@
       *> when the content of a sending operand is not valid only in
       *> the following cases:"
       *> With checking on and no declarative, a raise outside the
-      *> listed cases would end the run before END.
+      *> listed cases would end the run before END. None of the
+      *> references below is one of the cases: an edited item that is
+      *> not de-edited, an alphabetic item with other characters, a
+      *> numeric item seen through its group and in a class condition.
+      *> Fails if one of them raises EC-DATA-INCOMPATIBLE: the
+      *> following lines are missing.
        >>TURN EC-DATA-INCOMPATIBLE CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. ONLYL.
@@ -39,8 +44,9 @@
            MOVE G3 TO R
            DISPLAY "GROUP=[" R "]"
            IF N IS NOT NUMERIC DISPLAY "CLASS-TEST" END-IF
-           MOVE "1Q1" TO R
+           MOVE "101" TO R
            MOVE R TO B
-           DISPLAY "TO BOOLEAN=[" B "]"
+           IF B = B"101" DISPLAY "TO BOOLEAN 101"
+           ELSE DISPLAY "TO BOOLEAN NOT 101" END-IF
            DISPLAY "END"
            STOP RUN.

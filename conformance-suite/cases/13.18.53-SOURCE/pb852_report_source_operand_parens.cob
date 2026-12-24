@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb852_report_source_operand_parens
 *> rules: [SR-13.18.53.3-7, GR-13.18.53.4-2, 2002-SR-13.16.51.2-7]
-*> accept: [2002, 2014]
+*> accept: {from: 2002}
 *> requires: [A.1-159, A.4.11]
 *> source-format: free
 *>---
@@ -25,6 +25,8 @@
       *> then vertically": operand 1 to COLUMN 1, operand 2 to COLUMN 5.
       *>   (WS-A)            => 100
       *>   (WS-B * WS-N)     => 23 × 2 = 46, into PIC 9(3) => 046
+      *> §2023:13.18.53.3 SR7: a multiple SOURCE whose operands are in parentheses. Fails if the parentheses
+      *> are refused or an operand has another value.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB852ROP.
        ENVIRONMENT DIVISION.

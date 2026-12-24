@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: 2002-GR-13_16_58_3-4
-      *> rules: [2002-GR-13.16.58.3-4, 2014-DOC-A.3-9,
+      *> rules: [GR-13.18.60.4-4, 2002-GR-13.16.58.3-4, 2014-DOC-A.3-9,
       *>    2014-GR-13.18.60.3-4]
-      *> accept: [2002, 2014]
+      *> accept: {from: 2002}
       *> requires: [A.3-15]
       *> source-format: fixed
       *>---
@@ -11,6 +11,8 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:13.18.60.4 GR4 keeps the rule: the item has room for the
+      *> range of its PICTURE. Fails if a nine is lost.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. BINTEST.
        DATA DIVISION.

@@ -1,9 +1,13 @@
       *>--- conformance-case
       *> id: 2002-GR-14_8_5_3-3
-      *> rules: [2002-GR-14.8.5.3-3, 2014-GR-14.9.5.3-3]
-      *> accept: [2002, 2014]
+      *> rules: [GR-14.9.5.4-3, 2002-GR-14.8.5.3-3,
+      *>     2014-GR-14.9.5.3-3]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
+      *> §2023:14.9.5.4 GR3 is the same rule in 2023. Fails if the CALL
+      *> after the CANCEL finds the counter of the calls before it
+      *> (prints 3).
       *> §2002:14.8.5.3 GR3 (CANCEL statement). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed

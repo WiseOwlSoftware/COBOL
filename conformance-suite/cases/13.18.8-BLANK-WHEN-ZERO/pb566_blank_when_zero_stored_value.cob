@@ -2,7 +2,7 @@
       *> id: pb566_blank_when_zero_stored_value
       *> rules: [GR-13.18.8.4-1, 1985-GR-VI.5.4.4-1,
       *>    2014-GR-13.18.8.3-1]
-      *> accept: [85, 2002, 2014]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> kb/Work PB566 - BLANK WHEN ZERO blanks on THE VALUE BEING STORED, not on the sending value.
@@ -38,6 +38,8 @@
       *>   INIT-VERB    INITIALIZE moves ZEROES to the item (14.9.20.4 GR6 c) -> 3 spaces.
       *>   DEEDIT-BACK  13.18.8.4 GR3 - the blanked item is a sending operand and the object of the operation
       *>                is numeric, so its value is zero -> "000.00", shown "  0.00".
+      *> §2023:13.18.8.4 GR1. Fails if the clause looks at the sending
+      *> value.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB566BWZ.
        DATA DIVISION.

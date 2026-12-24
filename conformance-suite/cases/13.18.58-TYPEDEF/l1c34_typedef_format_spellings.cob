@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: l1c34_typedef_format_spellings
-      *> rules: [FMT-13.18.58.2,
-      *>    2002-FMT-13.16.56.1, 2014-FMT-13.18.58.1]
-      *> accept: [2002, 2014]
+      *> rules: [FMT-13.18.58.2, 2002-FMT-13.16.56.1,
+      *>    2014-FMT-13.18.58.1]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> ISO §2023:13.18.58.2 format — IS TYPEDEF [STRONG]: every spelling
@@ -34,6 +34,8 @@
       *>     F=42, H="Z"                                    -> V3=42Z
       *>  V4 TYPE T4 (IS TYPEDEF STRONG group G X(2))
       *>     G="QR"                                         -> V4=QR
+      *> §2023:13.18.58.2 keeps the format: IS and STRONG are optional.
+      *> Fails if one of the four forms is refused.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1C34G.
        DATA DIVISION.

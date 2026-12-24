@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: suite14_locale_compare_by_locale_name
       *> rules: [RV-15.51.4-3, AR-15.51.3-4, 2014-RV-15.47.3-3,
-      *>    2014-AR-15.47.2-4, 2002-RV-15.40.3-3, 2002-FMT-15.40.1]
+      *>    2014-AR-15.47.2-4, 2002-RV-15.40.3-3, 2002-FMT-15.40.1,
+      *>    GR-14.6.6-7]
       *> accept: {from: 2002}
       *> requires: [A.4.9]
       *> source-format: fixed

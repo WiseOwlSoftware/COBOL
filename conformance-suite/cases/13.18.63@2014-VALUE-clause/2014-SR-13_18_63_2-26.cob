@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2014-SR-13_18_63_2-26
-      *> rules: [2014-SR-13.18.63.2-26]
-      *> accept: [2014]
+      *> rules: [SR-13.18.63.3-31, 2014-SR-13.18.63.2-26]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2014:13.18.63.2 SR26 (VALUE clause). An output test: the
@@ -9,6 +9,9 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from written and run by inventory-2014 r14 by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:13.18.63.3 SR31 keeps the rule for national literals.
+      *> Fails if the alphabet is refused or the range is not that of
+      *> NREV.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. D4326A.
        ENVIRONMENT DIVISION.

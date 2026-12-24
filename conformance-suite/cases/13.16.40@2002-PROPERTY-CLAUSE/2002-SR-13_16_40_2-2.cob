@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-SR-13_16_40_2-2
-      *> rules: [2002-SR-13.16.40.2-2, 2014-SR-13.18.42.2-2]
-      *> accept: [2002, 2014]
+      *> rules: [SR-13.18.42.3-2, 2002-SR-13.16.40.2-2,
+      *>    2014-SR-13.18.42.2-2]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:13.16.40.2 SR2 (PROPERTY clause). An output test: the
@@ -13,6 +14,9 @@
       *> GET/SET methods (GR1, GR2), but DISPLAY W shows an unedited
       *> numeric item, which breaks the portability rules; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:13.18.42.3 SR2: CNT is subject to no OCCURS clause, so
+      *> PROPERTY is allowed. Fails if it is refused or the property
+      *> does not give and take the value.
        IDENTIFICATION DIVISION.
        CLASS-ID. PCLS INHERITS BASE.
        ENVIRONMENT DIVISION.

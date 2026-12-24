@@ -3,7 +3,6 @@
       *> rules: [GR-14.6.13.1.6-T13.27]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.6.13.1.6. The category is fatal: the declarative
       *> completes and the run unit ends. An output test: the program

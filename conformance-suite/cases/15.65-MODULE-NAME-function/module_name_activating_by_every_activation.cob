@@ -13,7 +13,8 @@
 *> is returned is the implementor's (RV4), so no name is shown: each
 *> element compares ACTIVATING with what CURRENT gave in the element
 *> that activated it, passed as an argument. MNSUB2 is activated by
-*> MNSUB, not by the main program.
+*> MNSUB, and itself activates the function and the method, so the main
+*> program is not the answer there (the SUB lines).
 *> §2023:15.65.4 RV1: the value has no trailing spaces, so its last
 *> character is no space (NO TRAILING SPACE).
 *> §2023:15.65.1: the type is alphanumeric, so NATIONAL-OF takes the
@@ -87,13 +88,28 @@ MAIN-P.
 END PROGRAM MNSUB.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. MNSUB2.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY.
+    FUNCTION MNFUN
+    CLASS MNCLS.
 DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 OWN PIC X(60).
+01 F PIC X.
 LINKAGE SECTION.
 01 NM PIC X(60).
 PROCEDURE DIVISION USING NM.
 MAIN-P.
     IF FUNCTION MODULE-NAME(ACTIVATING) = NM DISPLAY "CALL     Y"
     ELSE DISPLAY "CALL     N" END-IF
+    MOVE FUNCTION MODULE-NAME(CURRENT) TO OWN
+    MOVE FUNCTION MNFUN(OWN) TO F
+    DISPLAY "SUB FUNCTION " F
+    INVOKE MNCLS "MNMETH" USING OWN RETURNING F
+    DISPLAY "SUB INVOKE   " F
+    MOVE MNCLS :: "MNMETH" (OWN) TO F
+    DISPLAY "SUB INLINE   " F
     GOBACK.
 END PROGRAM MNSUB2.
 IDENTIFICATION DIVISION.

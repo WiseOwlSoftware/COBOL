@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-13_16_40_3-3
-      *> rules: [2002-GR-13.16.40.3-3]
-      *> accept: [2002, 2014]
+      *> rules: [GR-13.18.42.4-3, 2002-GR-13.16.40.3-3]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:13.16.40.3 GR3 (PROPERTY clause). An output test: the
@@ -14,6 +14,9 @@
       *> (14.9.11.4 GR1). FINAL changes no output; the form's acceptance
       *> is the witness; by scripts/spec/place_witnesses.py (kb/Work
       *> PB4995).
+      *> §2023:13.18.42.4 GR3: the methods of the property are final,
+      *> and a subclass has them. Fails if FINAL is refused or the
+      *> inherited property is not found.
        IDENTIFICATION DIVISION.
        CLASS-ID. PARENT INHERITS FROM BASE.
        ENVIRONMENT DIVISION.

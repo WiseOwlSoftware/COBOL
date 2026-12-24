@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-13_16_52_3-6
-      *> rules: [2002-GR-13.16.52.3-6]
-      *> accept: [2002, 2014]
+      *> rules: [GR-13.18.54.4-6, 2002-GR-13.16.52.3-6]
+      *> accept: {from: 2002}
       *> requires: [A.4.11]
       *> source-format: fixed
       *>---
@@ -10,6 +10,9 @@
       *> its .out holds, the outcome the rule requires. Placed from the
       *> confirmation pass's redraft (WRONG original) by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:13.18.54.4 GR6 keeps the rule: T2 adds the sum counter
+      *> T1, T3 the operand of D-AMT. Fails if either adds another
+      *> value.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SUMT.
        ENVIRONMENT DIVISION.

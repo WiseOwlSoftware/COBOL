@@ -3,16 +3,21 @@
       *> rules: [SR-14.9.24.3-9]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2023:14.9.24.3 SR9 (MERGE statement). An output test: the
-      *> program must translate and run at 2023 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:14.9.24.3 SR9: "File-name-2, file-name-3, and file-name-4
+      *> shall be described in a file description entry that is not for a
+      *> report file and is not a sort-merge file description entry." The
+      *> three files have FD entries without a REPORT clause.
+      *> Fails if the compiler refuses one of the three, or if the merged
+      *> records do not reach file-name-4.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MRGTST.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER.
+           PROGRAM COLLATING SEQUENCE IS SUITE-SEQUENCE.
+       SPECIAL-NAMES.
+           ALPHABET SUITE-SEQUENCE IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT IN1 ASSIGN TO "MRGIN1.DAT".

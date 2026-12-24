@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-14_8_47_3-19
-      *> rules: [2002-GR-14.8.47.3-19]
-      *> accept: [2002, 2014]
+      *> rules: [GR-14.9.51.4-20, 2002-GR-14.8.47.3-19]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---
@@ -20,6 +20,8 @@
       *> row is ruled implementor-only
       *> (conformance-suite/implementor-only.json); this test pins the
       *> choice.
+      *> §2023:14.9.51.4 GR20 is the same rule, and §2023:9.1.13.6 GR3
+      *> leaves the boundaries to the implementor.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. WRT34.
        ENVIRONMENT DIVISION.

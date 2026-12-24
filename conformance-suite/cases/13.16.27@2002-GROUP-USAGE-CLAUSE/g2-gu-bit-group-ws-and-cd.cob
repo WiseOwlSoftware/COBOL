@@ -1,9 +1,10 @@
       *>--- conformance-case
       *> id: g2-gu-bit-group-ws-and-cd
-      *> rules: [2002-SR-13.16.27.2-1, 2002-SR-13.16.27.2-2,
-      *>    2002-GR-13.16.27.3-1, 2014-GR-13.18.29.3-1,
-      *>    2014-GR-13.18.29.3-3, 2014-FMT-13.18.29.1]
-      *> accept: [2002, 2014]
+      *> rules: [GR-13.18.29.4-1, SR-13.18.29.3-2, 2002-SR-13.16.27.2-1,
+      *>    2002-SR-13.16.27.2-2, 2002-GR-13.16.27.3-1,
+      *>    2014-GR-13.18.29.3-1, 2014-GR-13.18.29.3-3,
+      *>    2014-FMT-13.18.29.1]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> One record in working-storage (W lines).
@@ -32,6 +33,9 @@
       *>   next bit position (§2002:8.5.1.5.3). An alphanumeric WSG2
       *>   would give another LEN-SG2.
       *> Any leg wrong prints BAD or a different length.
+      *> §2023:13.18.29.3 SR2 and §2023:13.18.29.4 GR1 keep the rules,
+      *> a) to c). Fails if a bit group is filled, truncated, compared
+      *> or measured other than as one boolean item of its bits.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2GU01.
        DATA DIVISION.

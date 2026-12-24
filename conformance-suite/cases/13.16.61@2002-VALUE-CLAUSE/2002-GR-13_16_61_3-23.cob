@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: 2002-GR-13_16_61_3-23
-      *> rules: [2002-GR-13.16.61.3-23, 2014-SR-13.18.63.2-32,
-      *>    2014-GR-13.18.63.3-24]
-      *> accept: [2002, 2014]
+      *> rules: [GR-13.18.63.4-28, 2002-GR-13.16.61.3-23,
+      *>    2014-SR-13.18.63.2-32, 2014-GR-13.18.63.3-24]
+      *> accept: {from: 2002}
       *> requires: [A.4.14]
       *> source-format: fixed
       *>---
@@ -11,6 +11,8 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from the confirmation pass's redraft (WRONG original) by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:13.18.63.4 GR28 keeps the rule. Fails if one VALID entry
+      *> replaces the other.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. VALUNION.
        DATA DIVISION.

@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-FMT-13_16_49_1
-      *> rules: [2002-FMT-13.16.49.1, 2014-FMT-13.18.51.1]
-      *> accept: [2002, 2014]
+      *> rules: [FMT-13.18.51.2, 2002-FMT-13.16.49.1,
+      *>    2014-FMT-13.18.51.1]
+      *> accept: {from: 2002}
       *> requires: [A.4.8]
       *> source-format: fixed
       *>---
@@ -14,6 +15,9 @@
       *> OTHER (SR6: OTHER only in the last record); the test DISPLAYs
       *> A-NUM, an unedited numeric item; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:13.18.51.2 keeps the format: WHEN condition-1 and WHEN
+      *> OTHER. Fails if a form is refused or a record is read under the
+      *> other description.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SELWHEN.
        ENVIRONMENT DIVISION.
