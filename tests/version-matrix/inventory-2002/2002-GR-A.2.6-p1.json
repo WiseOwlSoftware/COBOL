@@ -3,6 +3,6 @@
  "rule-digest": "7d038a89fca2",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Communication/MessageControlSession.cs#MessageControlSession.SendToDestinations; src/WiseOwl.Cobol.Runtime/Communication/MessageControlSession.cs#MessageControlSession.Dialogue.Release",
- "test-ref": "conformance:cases/A.2.3@2002-ENABLE-statement/2002-GR-A_2_3_3-5-2; conformance:cases/A.2.6@2002-SEND-STATEMENT/2002-GR-A_2_6_3-10-2; conformance:cases/A.2.2@2002-DISABLE-STATEMENT/g2002-disable-portion-survives",
- "notes": "§2002:A.2.6 p1: SEND releases a message, segment or portion to one or more output queues. The cases count one message in each of several queues after one SEND, receive the released segments back from a queue, and join a released portion with its remainder into one queued message; a SEND that released nothing, or to one destination only, changes those lines."
+ "test-ref": "conformance:cases/A.2.3@2002-ENABLE-statement/2002-GR-A_2_3_3-5-2; conformance:cases/A.2.2@2002-DISABLE-STATEMENT/g2002-disable-portion-survives; conformance:wiseowl/cases/A.2.6@2002-SEND-STATEMENT/2002-GR-A_2_6_3-10-2",
+ "notes": "§2002:A.2.6 p1: SEND releases a message, segment or portion to one or more output queues. The cases count one message in each of several queues after one SEND, receive the released segments back from a queue, and join a released portion with its remainder into one queued message; a SEND that released nothing, or to one destination only, changes those lines. retired-witness: conformance:cases/A.2.6@2002-SEND-STATEMENT/2002-GR-A_2_6_3-10-2 (the test moved to the wiseowl tree, as its result is the implementor's)"
 }
