@@ -243,6 +243,7 @@ internal static class OperandClassScreen
     /// <summary>Screen a data-item operand at <paramref name="pos"/>; false (after reporting) when refused.</summary>
     public static bool Screen(EditionContext edition, OperandPosition pos, Place p, string text)
     {
+        using var _ = edition.On(p);
         if (Admits(pos, p)) return true;
         Report(edition, pos, text, Describe(p, edition.Edition));
         return false;
@@ -261,6 +262,7 @@ internal static class OperandClassScreen
     /// operand, and those slots do not parse one.</para></summary>
     public static bool Screen(EditionContext edition, OperandPosition pos, BoundOperand op, string text)
     {
+        using var _ = edition.On(op);
         switch (op)
         {
             case BoundOperandError or BoundComputedOperand { Expr: BoundExprError }: return false;   // refused where it was bound

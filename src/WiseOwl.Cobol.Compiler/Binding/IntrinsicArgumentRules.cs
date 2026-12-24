@@ -1906,7 +1906,7 @@ internal static partial class IntrinsicArgumentRules
         ? Name(candidates[0])
         : string.Join(" or ", candidates.Where(c => edition.HasClassNational || c is not (CobolClass.National or CobolClass.Boolean)).Select(Name));
 
-    /// <summary>Why this argument LIST violates the schema's cross-argument rule, or <see langword="null"/>.</summary>
+    /// <summary>The first argument that violates the schema's cross-argument rule and why, or <see langword="null"/>.</summary>
     /// <remarks>
     /// ⛔ THE CANDIDATE-SET MODEL MAKES THIS AN INTERSECTION, and that is the whole reason it is three lines
     /// rather than a special case per figurative. "All arguments shall be of the same class" is exactly "some
@@ -1921,7 +1921,7 @@ internal static partial class IntrinsicArgumentRules
     /// message, and an argument of a class the function does take is not at fault for disagreeing with it (kb/Work PB9125).
     /// </para>
     /// </remarks>
-    public static string? CrossViolation(ArgSchema schema, IReadOnlyList<(BoundOperand Operand, int Position)> args, IReadOnlySet<int> refusedPositions,
+    public static (BoundOperand Operand, string Why)? CrossViolation(ArgSchema schema, IReadOnlyList<(BoundOperand Operand, int Position)> args, IReadOnlySet<int> refusedPositions,
         EditionInfo edition, IntrinsicFunction function)
     {
         if (schema.Cross == CrossArgRule.None || args.Count < 2) return null;
@@ -1941,11 +1941,11 @@ internal static partial class IntrinsicArgumentRules
             cs = [.. cs.Select(CrossBlock).Distinct()];
             common = common is null ? cs : [.. common.Intersect(cs)];
             if (common.Length == 0)
-                return schema.Cross == CrossArgRule.AllSameClass
+                return (operand, schema.Cross == CrossArgRule.AllSameClass
                     ? $"argument-{schema.NumberOf(i)} is of class {Describe(cs, edition)}, which cannot agree with the earlier "
                       + $"arguments; {EditionInfo.Designated(IntrinsicCitations.Clause(edition, function, schema.CrossClause))} requires all arguments to be of the same class"
                     : $"argument-{schema.NumberOf(i)} is of class {Describe(cs, edition)}, which cannot agree with argument-1; "
-                      + $"{EditionInfo.Designated(IntrinsicCitations.Clause(edition, function, schema.CrossClause))} requires it to be of the same class as argument-1";
+                      + $"{EditionInfo.Designated(IntrinsicCitations.Clause(edition, function, schema.CrossClause))} requires it to be of the same class as argument-1");
         }
         return null;
     }

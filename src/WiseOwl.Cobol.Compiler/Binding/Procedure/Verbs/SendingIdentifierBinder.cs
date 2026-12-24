@@ -89,7 +89,13 @@ internal sealed class SendingIdentifierBinder(BinderContext ctx, StatementBinder
 
     private static ParserRuleContext FormatOf(Core.SendingIdentifierContext identifier) => (ParserRuleContext)identifier.GetChild(0);
 
-    private BoundOperand OfFormat(ParserRuleContext format, string site) => format switch
+    private BoundOperand OfFormat(ParserRuleContext format, string site)
+    {
+        using var _ = ctx.Edition.At(format);   // every refusal of this identifier stands at it
+        return FormatOperand(format, site).PlacedAt(format);
+    }
+
+    private BoundOperand FormatOperand(ParserRuleContext format, string site) => format switch
     {
         Core.FunctionCallContext function => host.Intrinsic.IntrinsicOperand(function),
         Core.InlineMethodInvocationContext or Core.ObjectViewContext or Core.SelfAndSuperContext => host.Oo.OoIdentifierOperand(format),
