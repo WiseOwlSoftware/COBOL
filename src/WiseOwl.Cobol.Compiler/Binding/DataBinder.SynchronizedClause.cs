@@ -99,7 +99,7 @@ public sealed partial class DataBinder
     /// clause copied from that declaration.</para></summary>
     private void GateSynchronizedGroup(DataItem group)
     {
-        if (group.Synchronized is null || group.ClonedFrom is not null || Edition.DialectLevel >= 2023) return;
+        if (group.Synchronized is null || group.ClonedFrom is not null) return;
         using var _ = Edition.At(group);
         ConstructRegistry.Check(Edition.Edition, Edition.Sink, Constructs.SyncOnGroup2023,
             $"data item '{group.DisplayName}'");

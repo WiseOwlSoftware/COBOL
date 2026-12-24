@@ -75,8 +75,8 @@ internal enum ClassOperandRule
 internal readonly record struct ClassAlternative(char Kind, string Spelling, ClassOperandRule[] Rules,
     ClassOperandRule[]? Rules1985 = null)
 {
-    /// <summary>The rules this alternative's operand answers to at <paramref name="dialectLevel"/> (85, 2002, 2014, 2023).</summary>
-    public ClassOperandRule[] RulesAt(int dialectLevel) => dialectLevel < 2002 && Rules1985 is { } r ? r : Rules;
+    /// <summary>The rules this alternative's operand answers to in <paramref name="edition"/>.</summary>
+    public ClassOperandRule[] RulesAt(EditionInfo edition) => edition.NumericTestBarsAlphabeticAndSignedGroup && Rules1985 is { } r ? r : Rules;
 }
 
 /// <summary>What a class-condition operand rule reads of the operand: its CATEGORY through the one operand-category reader,

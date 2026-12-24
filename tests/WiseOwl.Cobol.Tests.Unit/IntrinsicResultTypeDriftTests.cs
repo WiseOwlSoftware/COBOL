@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text.RegularExpressions;
+using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -42,9 +43,6 @@ namespace WiseOwl.Cobol.Tests.Unit;
 [Trait("Sweep", "tree")]
 public sealed class IntrinsicResultTypeDriftTests
 {
-    private static string CatalogSource() =>
-        File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "IntrinsicCatalog.cs"));
-
     /// <summary>
     /// Every §15 function whose §15.x.1 "General" clause carries a Function-type TABLE — i.e. whose type is a
     /// function of its arguments. Derived from the standard itself, never from a list kept here.
@@ -82,22 +80,9 @@ public sealed class IntrinsicResultTypeDriftTests
         return found;
     }
 
-    /// <summary>Every catalog row, as (function, declared result rule — "Fixed" when the column is omitted).</summary>
-    private static List<(string Name, string Rule)> CatalogRows()
-    {
-        var rx = new Regex(
-            """Add\(new\("(?<n>[A-Z0-9-]+)",\s*IntrinsicType\.\w+,(?<body>[^;]*?)\)\);""",
-            RegexOptions.Compiled);
-        var ruleRx = new Regex(@"Result:\s*IntrinsicResultRule\.(?<r>\w+)", RegexOptions.Compiled);
-        var rows = new List<(string, string)>();
-        foreach (Match m in rx.Matches(CatalogSource()))
-        {
-            string body = m.Groups["body"].Value;
-            rows.Add((m.Groups["n"].Value,
-                      ruleRx.Match(body) is { Success: true } r ? r.Groups["r"].Value : "Fixed"));
-        }
-        return rows;
-    }
+    /// <summary>Every catalog row, as (function, declared result rule).</summary>
+    private static List<(string Name, string Rule)> CatalogRows() =>
+        [.. IntrinsicCatalog.All.Select(sig => (sig.Name, sig.Result.ToString()))];
 
     /// <summary>
     /// ⛔ THE CENTRAL ASSERTION, and the one that is impossible to satisfy with a hand-maintained list: every

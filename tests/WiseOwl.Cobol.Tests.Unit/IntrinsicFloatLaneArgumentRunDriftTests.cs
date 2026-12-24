@@ -1,8 +1,9 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Editions.Intrinsics;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Tests.Shared;
@@ -13,8 +14,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// A floating-point argument moves a call to the binary64 lane only when the WHOLE argument run can ride it —
-/// asserted over every catalogued function whose §15.x.3 argument rules MIX a numeric position with a
-/// non-numeric one, not over the one function that was reported.
+/// asserted over every catalogued numeric function that has no binary64 body, not over the one function that was reported.
 /// </summary>
 /// <remarks>
 /// <para><b>The rule.</b> ISO §2023:15.3 types the argument positions: type 6 is "An arithmetic expression that will
@@ -39,30 +39,35 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// stage, which is what makes this a crash class rather than a wrong answer.</para>
 ///
 /// <para><b>What makes it a drift test rather than one more golden.</b> The POPULATION is derived: every
-/// <c>IntrinsicArgumentRules.Verified</c> row whose result type reaches the numeric channel and whose argument
-/// run is not all-numeric. Add such a function — or change an existing row's schema so a string position appears
-/// beside a numeric one — and its fixture joins the probe.</para>
+/// row whose result type reaches the numeric channel and whose <see cref="NumericProfile"/> declares no binary64 body. Add such a
+/// function and its fixture joins the probe.</para>
 ///
 /// <para><b>The probe is the GENERATED C#</b>, because the property is about which BODY is called: a call that
 /// stayed in its own lane names the catalog row's own runtime method, never that name with a <c>Real</c> suffix
-/// (<c>IntrinsicRenderer.Binary64Bodies</c>). A compile that fails in the BACKEND is a failure outright —
+/// (<c>NumericRecipe.Binary64</c>). A compile that fails in the BACKEND is a failure outright —
 /// that is the defect's own signature.</para>
 /// </remarks>
 public sealed class IntrinsicFloatLaneArgumentRunDriftTests : WiseOwlCobolTestBase
 {
-    /// <summary>The catalog rows, read from the source so the population cannot drift away from the table:
-    /// name → (result type, max args, bind).</summary>
-    private static readonly Regex Row = new(
-        "Add\\(new\\(\"(?<n>[A-Z0-9-]+)\",\\s*IntrinsicType\\.(?<t>\\w+),\\s*IntrinsicArity\\.\\w+,\\s*[-\\w]+,"
-        + "\\s*(?<max>[-\\w.]+),\\s*IntrinsicBind\\.(?<bind>\\w+)",
-        RegexOptions.Compiled);
-
-    /// <summary>One legal reference per mixed-class row, with a <c>FLOAT-LONG</c> operand at a position the
+    /// <summary>One reference per row without a binary64 body, with a <c>FLOAT-LONG</c> operand at a position the
     /// function's own §15.x.3 rules describe — an integer position where the row has one (FIND-STRING's
     /// argument-3, §2023:15.37.3 AR3), else the string position itself, which <c>--permissive</c> reaches through the
     /// DA6 coercion. The KEY is the catalog's function name — that is what ties this table to the sweep.</summary>
     private static readonly Dictionary<string, string> Fixtures = new(StringComparer.OrdinalIgnoreCase)
     {
+        ["LENGTH"] = "1 + FUNCTION LENGTH(FUNCTION SQRT(FL)) * R",
+        ["BYTE-LENGTH"] = "1 + FUNCTION BYTE-LENGTH(FUNCTION SQRT(FL)) * R",
+        ["MOD"] = "1 + FUNCTION MOD(FL 2) * R",
+        ["FACTORIAL"] = "1 + FUNCTION FACTORIAL(FL) * R",
+        ["DATE-OF-INTEGER"] = "1 + FUNCTION DATE-OF-INTEGER(FL) * R",
+        ["DAY-OF-INTEGER"] = "1 + FUNCTION DAY-OF-INTEGER(FL) * R",
+        ["INTEGER-OF-DATE"] = "1 + FUNCTION INTEGER-OF-DATE(FL) * R",
+        ["INTEGER-OF-DAY"] = "1 + FUNCTION INTEGER-OF-DAY(FL) * R",
+        ["DATE-TO-YYYYMMDD"] = "1 + FUNCTION DATE-TO-YYYYMMDD(FL) * R",
+        ["DAY-TO-YYYYDDD"] = "1 + FUNCTION DAY-TO-YYYYDDD(FL) * R",
+        ["YEAR-TO-YYYY"] = "1 + FUNCTION YEAR-TO-YYYY(FL) * R",
+        ["TEST-DATE-YYYYMMDD"] = "1 + FUNCTION TEST-DATE-YYYYMMDD(FL) * R",
+        ["TEST-DAY-YYYYDDD"] = "1 + FUNCTION TEST-DAY-YYYYDDD(FL) * R",
         ["FIND-STRING"] = "FUNCTION FIND-STRING(WS-HAY WS-NDL START AFTER FL)",
         ["ORD"] = "FUNCTION ORD(FL)",
         ["INTEGER-OF-BOOLEAN"] = "FUNCTION INTEGER-OF-BOOLEAN(FL)",
@@ -78,37 +83,32 @@ public sealed class IntrinsicFloatLaneArgumentRunDriftTests : WiseOwlCobolTestBa
     };
 
     /// <summary>An argument count past every DECLARED position of every schema, so the variadic TAIL is
-    /// exercised too. <c>ArgumentRunIsAllNumeric</c> asks the schema per position, so any count at or beyond the
+    /// exercised too. The schema is asked per position, so any count at or beyond the
     /// widest schema gives the function-level answer; the widest today declares four.</summary>
     internal const int PastEveryDeclaredPosition = 8;
 
     /// <summary>Every catalog row that (a) returns a NUMERIC or INTEGER value, so <c>RenderNum</c>'s float
-    /// dispatch is the channel it reaches, and (b) has at least one argument position §2023:15.3 does not type as
-    /// numeric — read through the same <c>ArgumentRunIsAllNumeric</c> derivation the renderer dispatches on, so
-    /// the test cannot disagree with the compiler about who is in the set.</summary>
-    private static List<string> MixedClassNumericRows()
-    {
-        string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "IntrinsicCatalog.cs"));
-        var all = Row.Matches(src).ToList();
-        Assert.True(all.Count >= 79,
-            $"only {all.Count} catalog rows parsed — the Add(new(...)) shape changed; fix the regex, do not lower the floor.");
-        return [.. all
-            .Where(m => m.Groups["t"].Value is "Numeric" or "Integer")
-            .Where(m => m.Groups["max"].Value != "0")
+    /// dispatch is the channel it reaches, and (b) declares no binary64 body (<see cref="CarrierColumns.Binary64"/>), the fact
+    /// <see cref="FunctionCarrierLaw"/> decides on.</summary>
+    private static List<string> RowsWithoutABinary64Body() =>
+        [.. IntrinsicCatalog.All
+            .Where(sig => sig.Type is IntrinsicType.Numeric or IntrinsicType.Integer && sig.MaxArgs != 0)
             // A row the binder always folds (the ALGEBRAIC family) never reaches the renderer; LENGTH and BYTE-LENGTH fold too, but a
             // run-time length does reach it.
-            .Where(m => m.Groups["bind"].Value == nameof(IntrinsicBind.Runtime) || m.Groups["n"].Value is "LENGTH" or "BYTE-LENGTH")
-            // argCount: every DECLARED position plus one tail position, so a variadic tail is exercised too.
-            .Where(m => !IntrinsicArgumentRules.ArgumentRunIsAllNumeric(m.Groups["n"].Value, PastEveryDeclaredPosition))
-            .Select(m => m.Groups["n"].Value)];
-    }
+            .Where(sig => sig.Bind == IntrinsicBind.Runtime || sig.Id is IntrinsicFunction.Length or IntrinsicFunction.ByteLength)
+            .Where(sig => !NumericProfiles.Required(sig.Id).Columns.HasFlag(CarrierColumns.Binary64))
+            .Select(sig => sig.Name)];
+
+    /// <summary>The binary64 bodies of the lowering's recipes.</summary>
+    private static readonly string[] Binary64Bodies =
+        [.. FunctionTable<FunctionRecipe>.Functions.Select(f => (IntrinsicRenderer.Recipe(f) as NumericRecipe)?.Binary64?.Body).OfType<string>()];
 
     [Fact]
-    public void AFloatArgument_NeverMovesAMixedClassCallToTheBinary64Lane()
+    public void AFloatArgument_NeverMovesACallWithoutABinary64BodyToTheBinary64Lane()
     {
         var offenders = new List<string>();
         int i = 0;
-        foreach (string name in MixedClassNumericRows().Order(StringComparer.Ordinal))
+        foreach (string name in RowsWithoutABinary64Body().Order(StringComparer.Ordinal))
         {
             string programId = "PB635D" + (++i).ToString("00");
             var result = CompileWithAFloatArgument(programId, Fixtures[name]);
@@ -124,8 +124,8 @@ public sealed class IntrinsicFloatLaneArgumentRunDriftTests : WiseOwlCobolTestBa
             }
             if (result.GeneratedCsPath is not { } csPath || !File.Exists(csPath)) continue;
             string generated = File.ReadAllText(csPath);
-            // A mixed-class function has no binary64 body (IntrinsicRenderer.Binary64Bodies): any binary64 body named is the lane's.
-            string? realName = IntrinsicRenderer.Binary64Bodies.Values.FirstOrDefault(body => generated.Contains("." + body + "(", StringComparison.Ordinal));
+            // The function has no binary64 body, so any binary64 body named but its argument's own is the lane's.
+            string? realName = Binary64Bodies.FirstOrDefault(body => body != nameof(Runtime.CobolIntrinsics.Sqrt) && generated.Contains("." + body + "(", StringComparison.Ordinal));
             if (realName is not null)
                 offenders.Add($"{name}: the emitted C# calls {realName} — a float argument moved the whole call "
                     + "to the binary64 lane, where every argument including the non-numeric ones is converted to "
@@ -139,39 +139,30 @@ public sealed class IntrinsicFloatLaneArgumentRunDriftTests : WiseOwlCobolTestBa
     }
 
     /// <summary>
-    /// ⛔ THE OTHER ARM (feedback_two_arm_dispatch). <c>RenderNum</c> has TWO routes into
-    /// <see cref="IntrinsicRenderer.RenderFloat"/>: the ARGUMENT one this file guards, and the FAMILY one —
-    /// <c>if (sig.Float) return RenderFloat(ic, Binary64Body(sig))</c> — which runs FIRST and consults no
-    /// argument at all. A <c>Float: true</c> row with a non-numeric §2023:15.3 position would ride that arm straight
-    /// into the same binary64 conversion of every argument, and would NOT show up as a missing <c>…Real</c> body
-    /// because the exact name exists: the failure would be a wrong ANSWER, not a crash, which is strictly worse.
-    /// Every <c>Float: true</c> row is all-numeric today (the §2023:15.4.1 float family is the trig / log / financial
-    /// set), and this says so out loud rather than leaving it true by luck.
+    /// ⛔ THE OTHER DIRECTION. <see cref="FunctionCarrierLaw"/> takes a call to the binary64 body the profile declares, and that body converts
+    /// every argument to binary64. A function with one and a non-numeric §2023:15.3 position would answer from the converted characters: the
+    /// failure would be a wrong ANSWER, not a crash.
     /// </summary>
     [Fact]
-    public void NoFloatFamilyRow_MixesANonNumericArgumentPosition()
+    public void NoFunctionWithABinary64Body_HasANonNumericArgumentPosition()
     {
-        string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "IntrinsicCatalog.cs"));
-        var floatRow = new Regex(
-            "Add\\(new\\(\"(?<n>[A-Z0-9-]+)\",\\s*IntrinsicType\\.\\w+,\\s*IntrinsicArity\\.\\w+,\\s*[-\\w]+,"
-            + "\\s*[-\\w.]+,\\s*IntrinsicBind\\.\\w+,\\s*(?<float>true|false)\\b");
-        var all = floatRow.Matches(src).ToList();
-        Assert.True(all.Count >= 79,
-            $"only {all.Count} catalog rows parsed — the Add(new(...)) shape changed; fix the regex, do not lower the floor.");
-
-        var mixed = all
-            .Where(m => m.Groups["float"].Value == "true")
-            .Select(m => m.Groups["n"].Value)
-            .Where(n => !IntrinsicArgumentRules.ArgumentRunIsAllNumeric(n, PastEveryDeclaredPosition))
+        var mixed = IntrinsicCatalog.All
+            .Where(sig => NumericProfiles.Of(sig.Id)?.Columns.HasFlag(CarrierColumns.Binary64) is true && !EveryPositionIsNumeric(sig.Id))
+            .Select(sig => sig.Name)
             .Order(StringComparer.Ordinal)
             .ToList();
         Assert.True(mixed.Count == 0,
-            "a Float: true catalog row now declares a non-numeric §2023:15.3 argument position, and RenderNum's "
-            + "`if (sig.Float)` arm reaches RenderFloat WITHOUT asking about the argument run — every argument, "
-            + "the character ones included, would be converted to double and the answer would simply be wrong "
-            + "(kb/Work PB635). Either the row is not a float-family function or that arm needs the same "
-            + $"precondition:\n  {string.Join("\n  ", mixed)}");
+            "a function with a binary64 body declares a non-numeric §2023:15.3 argument position, and the law takes a call to that "
+            + "body on one floating-point argument: every argument, the character ones included, would be converted to double "
+            + "and the answer would be wrong (kb/Work PB635). The profile's "
+            + $"column or the schema is wrong:\n  {string.Join("\n  ", mixed)}");
     }
+
+    /// <summary>Is every position the function's argument schema describes numeric (§2023:15.3 types 6 and 10)? MAX and its siblings state
+    /// the classes they do not admit, and compare numbers wherever an argument is one.</summary>
+    private static bool EveryPositionIsNumeric(IntrinsicFunction function) =>
+        Enumerable.Range(0, PastEveryDeclaredPosition).All(i => IntrinsicArgumentRules.SchemaOf(function)?.At(i) is not { } rule
+            || IntrinsicArgumentRules.Admissible(rule.Class) is null or [CobolClass.Numeric]);
 
     /// <summary>Compile one <c>--permissive</c> program that references <paramref name="reference"/> in the
     /// numeric channel with a <c>FLOAT-LONG</c> operand. <c>--permissive</c> is deliberate: the §2023:15.3 type-6

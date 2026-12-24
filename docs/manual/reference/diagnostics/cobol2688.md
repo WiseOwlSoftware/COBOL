@@ -15,10 +15,10 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `multiple-character-token-split`
-- **Rule:** ISO [§2023:6.3.5](../../../standard/2023/clause-6/#6-3-5) 2)
+- **Rule:** ISO [§2023:6.3.5 p6](../../../standard/2023/clause-6/#6-3-5-p6)
 - **At `--std 85`:** [§1985:IV.7.2.2](../../../standard/1985/section-iv/#iv-7-2-2)
 
-A continuation line completes a multiple-character separator or operator (==, ::, or an opening delimiter of a literal such as X" or NX", which ISO [§2023:8.3.5 SR5](../../../standard/2023/clause-8-3/#8-3-5-sr5) lists among the separators) begun at the end of the line it continues. ISO [§2023:6.3.5](../../../standard/2023/clause-6/#6-3-5) 2): "All characters composing any multiple-character separator or multiple-character indicator shall be specified on the same line. All characters forming an invocation operator shall be specified on the same line." Write all its characters on one line.
+A continuation line completes a multiple-character separator or operator (==, ::, or an opening delimiter of a literal such as X" or NX", which ISO [§2023:8.3.5 SR5](../../../standard/2023/clause-8-3/#8-3-5-sr5) lists among the separators) begun at the end of the line it continues. ISO [§2023:6.3.5 p6](../../../standard/2023/clause-6/#6-3-5-p6): "All characters composing any multiple-character separator or multiple-character indicator shall be specified on the same line. All characters forming an invocation operator shall be specified on the same line." Write all its characters on one line.
 <!-- /generated:summary -->
 
 ## Cause and fix

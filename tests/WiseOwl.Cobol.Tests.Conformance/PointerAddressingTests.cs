@@ -62,10 +62,10 @@ public sealed class PointerAddressingTests
         string decls = "01 X PIC X(5).\n        01 P USAGE POINTER.";
         var (_, e1, _) = EditionHarness.CompileFull(
             Prog("PTAT4", decls, "    SET P TO ADDRESS OF X."), 85);
-        EditionHarness.AssertHasDiagnostic(e1, "SET ADDRESS OF (ISO §2002:14.8.35.1 Format 7)");
+        EditionHarness.AssertHasDiagnostic(e1, "SET ADDRESS OF (ISO §2002:14.8.35 Format 7)");
         var (_, e2, _) = EditionHarness.CompileFull(
             Prog("PTAT5", decls, "    SET P UP BY 2."), 85);
-        EditionHarness.AssertHasDiagnostic(e2, "SET pointer UP/DOWN BY (ISO §2002:14.8.35.1 Format 9)");
+        EditionHarness.AssertHasDiagnostic(e2, "SET pointer UP/DOWN BY (ISO §2002:14.8.35 Format 9)");
     }
 
     /// <summary>ALLOCATE statement-shape compile locks: a fractional request (GR1 rounds UP via the

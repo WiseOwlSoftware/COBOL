@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Editions.Intrinsics;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -32,6 +33,10 @@ public sealed class Intrinsic1989ModuleDriftTests
         return headings;
     }
 
+    /// <summary>The paragraph the catalog gives the function a heading names, or null when the catalog has no such function.</summary>
+    private static int? Paragraph(string name) =>
+        IntrinsicFunctionNames.Named(name) is { } function ? IntrinsicCatalog.Paragraph1989(function) : null;
+
     [Fact]
     public void EveryFunctionOfTheModule_HasTheParagraphTheTranscriptionPrintsForIt()
     {
@@ -39,8 +44,8 @@ public sealed class Intrinsic1989ModuleDriftTests
         Assert.True(headings.Count >= 40, $"the transcription yields {headings.Count} function headings; the module has 42");
         var wrong = new List<string>();
         foreach (var (paragraph, name) in headings)
-            if (IntrinsicCatalog.Paragraph1989(name) != paragraph)
-                wrong.Add($"2.{paragraph} THE {name} FUNCTION: the catalog says {IntrinsicCatalog.Paragraph1989(name)?.ToString() ?? "no paragraph"}");
+            if (Paragraph(name) != paragraph)
+                wrong.Add($"2.{paragraph} THE {name} FUNCTION: the catalog says {Paragraph(name)?.ToString() ?? "no paragraph"}");
         Assert.True(wrong.Count == 0, "IntrinsicCatalog.Paragraph1989 disagrees with the 1989 module's headings:\n" + string.Join("\n", wrong));
     }
 
@@ -52,9 +57,9 @@ public sealed class Intrinsic1989ModuleDriftTests
             Assert.True(IntrinsicCatalog.TryGet(name, out var sig) && sig.IntroducedIn == 85,
                 $"{name} has a paragraph in the 1989 module, so the catalog shall introduce it at COBOL-85");
         // …and the other way: a function introduced at 85 has a paragraph, a later one has none.
-        foreach (string probe in new[] { "ACOS", "WHEN-COMPILED", "STANDARD-DEVIATION" })
+        foreach (var probe in new[] { IntrinsicFunction.Acos, IntrinsicFunction.WhenCompiled, IntrinsicFunction.StandardDeviation })
             Assert.NotNull(IntrinsicCatalog.Paragraph1989(probe));
-        foreach (string probe in new[] { "ABS", "CONCAT", "FIND-STRING" })
+        foreach (var probe in new[] { IntrinsicFunction.Abs, IntrinsicFunction.Concat, IntrinsicFunction.FindString })
             Assert.Null(IntrinsicCatalog.Paragraph1989(probe));
     }
 
@@ -62,12 +67,12 @@ public sealed class Intrinsic1989ModuleDriftTests
     public void AFunctionTheEditionLacks_SaysSoWithTheEditionGatesPhrase()
     {
         EditionInfo at85 = EditionInfo.Of(85);
-        Assert.Equal("§1989:A.2.40.3", IntrinsicCitations.Clause(at85, "SQRT", "§2023:15.84.3 r1"));
-        string later = IntrinsicCitations.Clause(at85, "ABS", "§2023:15.7.3 r1");
+        Assert.Equal("§1989:A.2.40.3", IntrinsicCitations.Clause(at85, IntrinsicFunction.Sqrt, "§2023:15.84.3 r1"));
+        string later = IntrinsicCitations.Clause(at85, IntrinsicFunction.Abs, "§2023:15.7.3 r1");
         Assert.Contains("(targeting COBOL-85)", later);
         Assert.StartsWith("§2023:15.7.3 r1", later);
-        Assert.Equal("§2002:15.68.2 AR1", IntrinsicCitations.Clause(EditionInfo.Of(2002), "SQRT", "§2023:15.84.3 AR1"));
-        Assert.Equal("§2014:15.78.2 AR1", IntrinsicCitations.Clause(EditionInfo.Of(2014), "SQRT", "§2023:15.84.3 AR1"));
-        Assert.Equal("§2023:15.84.3 AR1", IntrinsicCitations.Clause(EditionInfo.Of(2023), "SQRT", "§2023:15.84.3 AR1"));
+        Assert.Equal("§2002:15.68.2 AR1", IntrinsicCitations.Clause(EditionInfo.Of(2002), IntrinsicFunction.Sqrt, "§2023:15.84.3 AR1"));
+        Assert.Equal("§2014:15.78.2 AR1", IntrinsicCitations.Clause(EditionInfo.Of(2014), IntrinsicFunction.Sqrt, "§2023:15.84.3 AR1"));
+        Assert.Equal("§2023:15.84.3 AR1", IntrinsicCitations.Clause(EditionInfo.Of(2023), IntrinsicFunction.Sqrt, "§2023:15.84.3 AR1"));
     }
 }

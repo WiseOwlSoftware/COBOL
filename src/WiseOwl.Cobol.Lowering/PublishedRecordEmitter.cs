@@ -496,7 +496,7 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
         if (!scopeRoot) yield break;
         int n = components.Count;
         var at = components.Select(c => c.At).ToList();
-        var tables = components.Select(c => c.Item.IsDynamicTable ? c.Item.ByteWidth : 0).ToList();
+        var tables = components.Select(c => CellComponents.TableWidthOf(c.Item)).ToList();
         // The record as the CALL lane's variable-length carrier: every member landed exactly, or refused with an ArgumentException naming it.
         var v = new Parameters(b, [Param("__parameter", Str), Param("__path", Str, @default: S(""))]);
         var d = b.NewLocal("__d", Components);

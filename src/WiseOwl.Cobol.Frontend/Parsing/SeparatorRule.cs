@@ -133,11 +133,11 @@ public static class SeparatorRule
         if (c == '.')
             return (DiagnosticCatalog.SeparatorPeriodWithoutSpace,
                 $"the period is not followed by a space, so it is not a separator period — "
-                + $"{EditionInfo.Designated(edition.Cite("§1985:IV.4.2.1 SR3", "§2023:8.3.5 rule 3", y2002: "§2002:8.3.2 SR3", y2014: "§2014:8.3.2 item 3"))} makes a period a separator only when a space follows it; write a space after it");
+                + $"{EditionInfo.Designated(edition.Cite("§1985:IV.4.2.1 SR3", "§2023:8.3.5 SR3", y2002: "§2002:8.3.2 SR3", y2014: "§2014:8.3.2 SR3"))} makes a period a separator only when a space follows it; write a space after it");
         if (c == ',' && IsDecimalComma(text, at)) return null;
         return (DiagnosticCatalog.SeparatorCommaWithoutSpace,
             $"the {(c == ',' ? "comma" : "semicolon")} is not immediately followed by a space, so it is not a separator — "
-            + $"{EditionInfo.Designated(edition.Cite("§1985:IV.4.2.1 SR2", "§2023:8.3.5 rule 2", y2002: "§2002:8.3.2 SR2", y2014: "§2014:8.3.2 item 2"))} makes a comma or semicolon a separator only when a space follows it; write a space "
+            + $"{EditionInfo.Designated(edition.Cite("§1985:IV.4.2.1 SR2", "§2023:8.3.5 SR2", y2002: "§2002:8.3.2 SR2", y2014: "§2014:8.3.2 SR2"))} makes a comma or semicolon a separator only when a space follows it; write a space "
             + "after it");
     }
 
@@ -150,7 +150,7 @@ public static class SeparatorRule
         char before = (char)CharAt(text, start - 1);
         if (CobolSourceText.IsQuotationSymbol(before)) return null;
         return $"the literal {Abbreviated(literal)} begins immediately after '{before}' — "
-            + $"{edition.CiteRuleByChain("§2023:8.3.5 SR5", y2002: "§2002:8.3.2 SR5", y2014: "§2014:8.3.2 item 5")} requires an opening delimiter to be immediately preceded by a space, a "
+            + $"{edition.CiteRuleByChain("§2023:8.3.5 SR5", y2002: "§2002:8.3.2 SR5", y2014: "§2014:8.3.2 SR5")} requires an opening delimiter to be immediately preceded by a space, a "
             + "left parenthesis or an opening pseudo-text delimiter";
     }
 
@@ -159,7 +159,7 @@ public static class SeparatorRule
     private static string? ClosingDelimiterMessage(string text, int stop, string literal, EditionInfo edition) =>
         ClosingDelimiterSeparated(text, stop) ? null
             : $"the literal {Abbreviated(literal)} is immediately followed by '{(char)CharAt(text, stop + 1)}' — "
-              + $"{edition.CiteRuleByChain("§2023:8.3.5 SR5", y2002: "§2002:8.3.2 SR5", y2014: "§2014:8.3.2 item 5")} requires a closing delimiter to be immediately followed by a space, "
+              + $"{edition.CiteRuleByChain("§2023:8.3.5 SR5", y2002: "§2002:8.3.2 SR5", y2014: "§2014:8.3.2 SR5")} requires a closing delimiter to be immediately followed by a space, "
               + "comma, semicolon, period, right parenthesis or closing pseudo-text delimiter";
 
     /// <summary>Whether <paramref name="u"/> heads a LITERAL-ONLY slot rather than an arithmetic expression: the VALUE

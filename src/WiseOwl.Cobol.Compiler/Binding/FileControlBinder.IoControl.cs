@@ -730,7 +730,7 @@ public sealed partial class FileControlBinder
     /// (§1985:VII.2.13.3 SR3a-b, §1985:XI.2.5.3 SR5a-b).</para></summary>
     private SameLimit SameOccurrenceRule(SameFileKind kind, SameClauseKind format) => kind switch
     {
-        SameFileKind.Report when Edition.Edition.Year < 2002 => new(format switch
+        SameFileKind.Report when Edition.Edition.SameSortAreaAdmitsReportFile => new(format switch
         {
             SameClauseKind.Area => 1,
             SameClauseKind.RecordArea => 0,
@@ -747,19 +747,19 @@ public sealed partial class FileControlBinder
             _ => throw new System.Diagnostics.UnreachableException(),
         }, "ISO §2023:12.4.6.4.3 SR5", "a given file-name that represents a report file may be specified in one file-area format SAME clause "
             + "and shall not be specified in a record-area format or sort-merge-area format SAME clause"),
-        SameFileKind.SortMerge when Edition.Edition.Year < 2002 => new(format switch
+        SameFileKind.SortMerge => new(format switch
         {
             SameClauseKind.Area => 0,
             SameClauseKind.RecordArea => 1,
             SameClauseKind.SortMergeArea => 1,
             _ => throw new System.Diagnostics.UnreachableException(),
-        }, format switch
+        }, Edition.Edition.Choose(format switch
         {
             SameClauseKind.Area => "§1985:XI.2.5.3 SR4",
             SameClauseKind.RecordArea => "§1985:XI.2.5.3 SR5a",
             SameClauseKind.SortMergeArea => "§1985:XI.2.5.3 SR5b",
             _ => throw new System.Diagnostics.UnreachableException(),
-        }, format switch
+        }, "ISO §2023:12.4.6.4.3 SR6"), Edition.Edition.Choose(format switch
         {
             SameClauseKind.Area => "a file-name that represents a sort or merge file must not appear in the SAME clause unless the "
                 + "SORT, SORT-MERGE, or RECORD phrase is used",
@@ -767,44 +767,30 @@ public sealed partial class FileControlBinder
             SameClauseKind.SortMergeArea => "a file-name that represents a sort or merge file must not appear in more than one SAME "
                 + "SORT AREA or SAME SORT-MERGE AREA clause",
             _ => throw new System.Diagnostics.UnreachableException(),
-        }),
-        SameFileKind.SortMerge => new(format switch
-        {
-            SameClauseKind.Area => 0,
-            SameClauseKind.RecordArea => 1,
-            SameClauseKind.SortMergeArea => 1,
-            _ => throw new System.Diagnostics.UnreachableException(),
-        }, "ISO §2023:12.4.6.4.3 SR6", "a given file-name that represents a sort or merge file may be specified in one record-area format SAME "
-            + "clause and in one sort-merge-area SAME clause, and shall not be specified in a file-area format SAME clause"),
-        SameFileKind.Other when Edition.Edition.Year < 2002 => new(format switch
-        {
-            SameClauseKind.Area => 1,
-            SameClauseKind.RecordArea => 1,
-            SameClauseKind.SortMergeArea => int.MaxValue,
-            _ => throw new System.Diagnostics.UnreachableException(),
-        }, format switch
-        {
-            SameClauseKind.Area => "§1985:VII.2.13.3 SR3a",
-            SameClauseKind.RecordArea => "§1985:VII.2.13.3 SR3b",
-            SameClauseKind.SortMergeArea => "§1985:XI.2.5.3 SR5",
-            _ => throw new System.Diagnostics.UnreachableException(),
-        }, format switch
-        {
-            SameClauseKind.Area => "a file-name must not appear in more than one SAME AREA clause",
-            SameClauseKind.RecordArea => "a file-name must not appear in more than one SAME RECORD AREA clause",
-            SameClauseKind.SortMergeArea => "a file-name that does not represent a sort or merge file may appear in any number of "
-                + "SAME SORT AREA or SAME SORT-MERGE AREA clauses",
-            _ => throw new System.Diagnostics.UnreachableException(),
-        }),
+        }, "a given file-name that represents a sort or merge file may be specified in one record-area format SAME "
+            + "clause and in one sort-merge-area SAME clause, and shall not be specified in a file-area format SAME clause")),
         SameFileKind.Other => new(format switch
         {
             SameClauseKind.Area => 1,
             SameClauseKind.RecordArea => 1,
             SameClauseKind.SortMergeArea => int.MaxValue,
             _ => throw new System.Diagnostics.UnreachableException(),
-        }, "ISO §2023:12.4.6.4.3 SR7", "a given file-name that represents a file other than a report file or a sort or merge file may be "
+        }, Edition.Edition.Choose(format switch
+        {
+            SameClauseKind.Area => "§1985:VII.2.13.3 SR3a",
+            SameClauseKind.RecordArea => "§1985:VII.2.13.3 SR3b",
+            SameClauseKind.SortMergeArea => "§1985:XI.2.5.3 SR5",
+            _ => throw new System.Diagnostics.UnreachableException(),
+        }, "ISO §2023:12.4.6.4.3 SR7"), Edition.Edition.Choose(format switch
+        {
+            SameClauseKind.Area => "a file-name must not appear in more than one SAME AREA clause",
+            SameClauseKind.RecordArea => "a file-name must not appear in more than one SAME RECORD AREA clause",
+            SameClauseKind.SortMergeArea => "a file-name that does not represent a sort or merge file may appear in any number of "
+                + "SAME SORT AREA or SAME SORT-MERGE AREA clauses",
+            _ => throw new System.Diagnostics.UnreachableException(),
+        }, "a given file-name that represents a file other than a report file or a sort or merge file may be "
             + "specified in one file-area format, in one record-area format, and in one or more sort-merge-area format "
-            + "SAME clauses"),
+            + "SAME clauses")),
         _ => throw new System.Diagnostics.UnreachableException(),
     };
 
