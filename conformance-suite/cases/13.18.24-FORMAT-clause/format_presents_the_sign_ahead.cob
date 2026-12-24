@@ -5,27 +5,28 @@
       *>    2002-GR-13.16.22.3-8, 2014-GR-13.18.24.3-4,
       *>    2014-GR-13.18.24.3-6, 2014-GR-13.18.24.3-8]
       *> accept: {from: 2002}
-      *> requires: [A.3-15, A.3-16, A.3-22, A.3-23, A.4.8]
+      *> requires: [A.1-84, A.3-15, A.3-16, A.3-23, A.4.8]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.24.4 GR8: each item selected is formatted "for
       *> output in external media format. Output formatting does not
       *> appear in the record area. Signs are presented as SIGN IS
       *> LEADING SEPARATE". GR4: CHARACTER selects a numeric item of
       *> usage display. GR6: NUMERIC selects a numeric item of another
-      *> usage. None of the items has a separate sign of its own.
+      *> usage. None of the items has a separate sign of its own, and
+      *> an item not selected is transferred as it is (GR7).
       *> The files are read again with no FORMAT clause, so what stands
       *> on the medium is seen, and each sign is looked for: the last
-      *> sign before the digits of an item is the sign of that item.
-      *> NOT PORTABLE: GR10 leaves the representation to the
-      *> implementor, and "This representation may be the same as
-      *> internal representation". This test pins WiseOwl's choice
-      *> (docs/conformance/7/DOC-A.1-84.md): a selected number is its
-      *> sign and its digits as text.
+      *> sign before the digit of an item is the sign of that item.
+      *> Each value has one digit other than 0, so neither the number
+      *> of digits nor a decimal point matters.
+      *> Not shown: the items that have no sign (alphabetic, alphanu-
+      *> meric, boolean, national and unsigned numeric ones), since
+      *> the rest of the representation is the implementor's and "may
+      *> be the same as internal representation" (GR10).
       *> §2014:13.18.24.3 and §2002:13.16.22.3 GR4, GR6 and GR8 are the
       *> same rules in the same words.
-      *> Fails if an item is not selected, if its sign is not a
+      *> Fails if a signed item is not selected, if its sign is not a
       *> character ahead of the digits, or if the text for the medium
       *> is left in the record area.
        IDENTIFICATION DIVISION.
@@ -61,26 +62,26 @@
        WORKING-STORAGE SECTION.
        01  M     PIC X(80).
        01  S     PIC X.
-       01  D     PIC X(2).
+       01  D     PIC X.
        01  I     PIC 99.
        01  FOUND PIC X.
        01  SEEN  PIC X.
        PROCEDURE DIVISION.
        MAIN-P.
            OPEN OUTPUT C N.
-           MOVE -12 TO C-NEG.
-           MOVE 34 TO C-POS.
+           MOVE -1 TO C-NEG.
+           MOVE 2 TO C-POS.
            WRITE C-REC.
-           IF C-NEG = -12 AND C-POS = 34
+           IF C-NEG = -1 AND C-POS = 2
                DISPLAY "RECORD AREA AS IT WAS"
            ELSE
                DISPLAY "RECORD AREA CHANGED"
            END-IF.
-           MOVE -56 TO N-NEG.
-           MOVE 78 TO N-POS.
-           MOVE -91 TO N-NEG2.
+           MOVE -5 TO N-NEG.
+           MOVE 7 TO N-POS.
+           MOVE -9 TO N-NEG2.
            WRITE N-REC.
-           IF N-NEG = -56 AND N-POS = 78 AND N-NEG2 = -91
+           IF N-NEG = -5 AND N-POS = 7 AND N-NEG2 = -9
                DISPLAY "RECORD AREA AS IT WAS"
            ELSE
                DISPLAY "RECORD AREA CHANGED"
@@ -92,10 +93,10 @@
            MOVE CB-REC TO M.
            CLOSE CB.
            MOVE "-" TO S.
-           MOVE "12" TO D.
+           MOVE "1" TO D.
            PERFORM LOOK-P.
            MOVE "+" TO S.
-           MOVE "34" TO D.
+           MOVE "2" TO D.
            PERFORM LOOK-P.
            MOVE SPACES TO NB-REC.
            OPEN INPUT NB.
@@ -103,13 +104,13 @@
            MOVE NB-REC TO M.
            CLOSE NB.
            MOVE "-" TO S.
-           MOVE "56" TO D.
+           MOVE "5" TO D.
            PERFORM LOOK-P.
            MOVE "+" TO S.
-           MOVE "78" TO D.
+           MOVE "7" TO D.
            PERFORM LOOK-P.
            MOVE "-" TO S.
-           MOVE "91" TO D.
+           MOVE "9" TO D.
            PERFORM LOOK-P.
            STOP RUN.
        LOOK-P.
@@ -122,7 +123,7 @@
                        MOVE "N" TO SEEN
                    END-IF
                END-IF
-               IF M (I:2) = D AND SEEN = "Y"
+               IF M (I:1) = D AND SEEN = "Y"
                    MOVE "Y" TO FOUND
                END-IF
            END-PERFORM.

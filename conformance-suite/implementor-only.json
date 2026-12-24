@@ -2645,6 +2645,96 @@
       "quote": "The effect of the SET statement on the program whose address is being stored in the program-pointer is implementor-defined",
       "argument": "The effect of the SET statement on the program is the implementor's, and it may be none. No output of a program is excluded by the rule: a program that is loaded, initialized or left alone by the SET statement conforms alike. What a program can show, that the address is stored and that a CALL through it activates the program, is GR16 and the CALL statement. The rule forbids no source text. The duty to document the effect is the Annex A.1 (B.1) item, a documentation row.",
       "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-statements.jsonl"
+    },
+    "GR-13.18.43.4-17": {
+      "citation": "§2023:13.18.43.4 GR17",
+      "quote": "It is implementor defined whether format 3 of the RECORD clause produces fixed-length records or variable-length records",
+      "argument": "The rule fixes no effect: it leaves the kind of record to the implementor. A program that writes and reads the records through one description gets the characters of each record back whichever kind they are. What can differ (the size of a record on the medium, the padding of READ INTO, whether a REWRITE of another size is accepted, the file read through a format 1 or format 2 description) is that same choice, and every result of it conforms. The size each record description defines is GR18, a row of its own.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-dd-clauses-2.jsonl"
+    },
+    "2014-GR-13.18.43.3-17": {
+      "citation": "§2014:13.18.43.3 GR17",
+      "quote": "It is implementor defined whether format 3 of the RECORD clause produces fixed-length records or variable-length records",
+      "argument": "The rule fixes no effect: it leaves the kind of record to the implementor. A program that writes and reads the records through one description gets the characters of each record back whichever kind they are. What can differ (the size of a record on the medium, the padding of READ INTO, whether a REWRITE of another size is accepted, the file read through a format 1 or format 2 description) is that same choice, and every result of it conforms. The size each record description defines is GR18, a row of its own.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-dd-clauses-2.jsonl"
+    },
+    "2002-GR-13.16.41.3-17": {
+      "citation": "§2002:13.16.41.3 GR17",
+      "quote": "It is implementor defined whether format 3 of the RECORD clause produces fixed-length records or variable-length records",
+      "argument": "The rule fixes no effect: it leaves the kind of record to the implementor. A program that writes and reads the records through one description gets the characters of each record back whichever kind they are. What can differ (the size of a record on the medium, the padding of READ INTO, whether a REWRITE of another size is accepted, the file read through a format 1 or format 2 description) is that same choice, and every result of it conforms. The size each record description defines is GR18, a row of its own.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-dd-clauses-2.jsonl"
+    },
+    "GR-13.18.51.4-5": {
+      "citation": "§2023:13.18.51.4 GR5",
+      "quote": "The implementor shall specify whether a SELECT WHEN clause takes effect",
+      "argument": "A duty on the implementor to say whether the clause takes effect where neither a CODE-SET nor a FORMAT clause is written. Where there is nothing to convert, a record selected and a record not selected come back alike; the one other effect, a record that no clause selects (I-O status 45), occurs or not by that same choice. No source text violates it.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-dd-clauses-2.jsonl"
+    },
+    "2014-GR-13.18.51.3-5": {
+      "citation": "§2014:13.18.51.3 GR5",
+      "quote": "The implementor shall specify whether a SELECT WHEN clause takes effect",
+      "argument": "A duty on the implementor to say whether the clause takes effect where neither a CODE-SET nor a FORMAT clause is written. Where there is nothing to convert, a record selected and a record not selected come back alike; the one other effect, a record that no clause selects (I-O status 45), occurs or not by that same choice. No source text violates it.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-dd-clauses-2.jsonl"
+    },
+    "2002-GR-13.16.49.3-5": {
+      "citation": "§2002:13.16.49.3 GR5",
+      "quote": "The implementor shall specify whether a SELECT WHEN clause takes effect",
+      "argument": "A duty on the implementor to say whether the clause takes effect \"under circumstances other than the processing of the CODE-SET and FORMAT clauses\". Under those circumstances there is nothing to convert, so a record selected and a record not selected come back alike; the one other effect, a record that no clause selects (I-O status 45), occurs or not by that same choice. No source text violates it.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-dd-clauses-2.jsonl"
+    },
+    "GR-13.18.55.4-3": {
+      "citation": "§2023:13.18.55.4 GR3",
+      "quote": "The specific positioning is determined by the implementor",
+      "argument": "The rule asks for a position between natural boundaries that is efficient, and leaves which one to the implementor; the natural boundaries are the implementor's too. A program can see the position only through the size of a group or a redefinition, and every value they give is that choice. That the item shares no byte is GR2 and that it keeps its size is GR6, rows of their own.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-dd-clauses-2.jsonl"
+    },
+    "2014-GR-13.18.55.3-2": {
+      "citation": "§2014:13.18.55.3 GR2",
+      "quote": "The specific positioning is determined by the implementor",
+      "argument": "The rule asks for a position between natural boundaries that is efficient, and leaves which one to the implementor; the natural boundaries are the implementor's too. A program can see the position only through the size of a group or a redefinition, and every value they give is that choice. That the item shares no byte is GR2 and that it keeps its size is GR6, rows of their own.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-dd-clauses-2.jsonl"
+    },
+    "2002-GR-13.16.53.3-2": {
+      "citation": "§2002:13.16.53.3 GR2",
+      "quote": "The specific positioning is determined by the implementor",
+      "argument": "The rule asks for a position between natural boundaries that is efficient, and leaves which one to the implementor; the natural boundaries are the implementor's too. A program can see the position only through the size of a group or a redefinition, and every value they give is that choice. That the item shares no byte is GR2 and that it keeps its size is GR6, rows of their own.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-dd-clauses-2.jsonl"
+    },
+    "GR-13.18.55.4-11": {
+      "citation": "§2023:13.18.55.4 GR11",
+      "quote": "Any rules for synchronization of the records of a file, as this affects the synchronization of elementary items, shall be specified by the implementor",
+      "argument": "The rule fixes no effect: it says only who states the rules, if there are any. A program that writes and reads through one description gets its values back under every choice, and one that reads through a second description assumes a layout.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-dd-clauses-2.jsonl"
+    },
+    "2014-GR-13.18.55.3-10": {
+      "citation": "§2014:13.18.55.3 GR10",
+      "quote": "Any rules for synchronization of the records of a file, as this affects the synchronization of elementary items, will be specified by the implementor",
+      "argument": "The rule fixes no effect: it says only who states the rules, if there are any. A program that writes and reads through one description gets its values back under every choice, and one that reads through a second description assumes a layout.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-dd-clauses-2.jsonl"
+    },
+    "2002-GR-13.16.53.3-10": {
+      "citation": "§2002:13.16.53.3 GR10",
+      "quote": "Any rules for synchronization of the records of a file, as this affects the synchronization of elementary items, will be specified by the implementor",
+      "argument": "The rule fixes no effect: it says only who states the rules, if there are any. A program that writes and reads through one description gets its values back under every choice, and one that reads through a second description assumes a layout.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-dd-clauses-2.jsonl"
+    },
+    "GR-13.18.24.4-5": {
+      "citation": "§2023:13.18.24.4 GR5",
+      "quote": "If BIT is specified, data items described with class boolean and usage bit are selected for formatting",
+      "argument": "The rule only says which items are \"selected for formatting\". What selection does to an item is the representation the implementor specifies, and \"This representation may be the same as internal representation\" (GR10); an item not selected \"is transferred as is\" (GR7), and a selected one comes back as it was (GR11, a row of its own). A boolean item has no sign, so GR8 gives it no form either. No source text violates the rule.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-dd-clauses-2.jsonl"
+    },
+    "2014-GR-13.18.24.3-5": {
+      "citation": "§2014:13.18.24.3 GR5",
+      "quote": "If BIT is specified, data items described with class boolean and usage bit are selected for formatting",
+      "argument": "The rule only says which items are \"selected for formatting\". What selection does to an item is the representation the implementor specifies, and \"This representation may be the same as internal representation\" (GR10); an item not selected \"is transferred as is\" (GR7), and a selected one comes back as it was (GR11, a row of its own). A boolean item has no sign, so GR8 gives it no form either. No source text violates the rule.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-dd-clauses-2.jsonl"
+    },
+    "2002-GR-13.16.22.3-5": {
+      "citation": "§2002:13.16.22.3 GR5",
+      "quote": "If BIT is specified, data items described with class boolean and usage bit are selected for formatting",
+      "argument": "The rule only says which items are \"selected for formatting\". What selection does to an item is the representation the implementor specifies, and \"This representation may be the same as internal representation\" (GR10); an item not selected \"is transferred as is\" (GR7), and a selected one comes back as it was (GR11, a row of its own). A boolean item has no sign, so GR8 gives it no form either. No source text violates the rule.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-dd-clauses-2.jsonl"
     }
   }
 }
