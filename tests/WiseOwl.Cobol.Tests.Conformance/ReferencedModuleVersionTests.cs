@@ -196,7 +196,7 @@ public sealed class ReferencedModuleVersionTests
                     DISPLAY "START". STOP RUN.
                 END PROGRAM P8493C.
                 IDENTIFICATION DIVISION.
-                PROGRAM-ID. OTHER.
+                PROGRAM-ID. P8493D.
                 ENVIRONMENT DIVISION.
                 CONFIGURATION SECTION.
                 REPOSITORY.
@@ -206,7 +206,7 @@ public sealed class ReferencedModuleVersionTests
                 01 A PIC 9(4).
                 PROCEDURE DIVISION.
                     INVOKE K "NEXTNO" RETURNING A. GOBACK.
-                END PROGRAM OTHER.
+                END PROGRAM P8493D.
                 """);
             File.Delete(Path.Combine(dir, "P8493L.dll"));
             var (exit, stdout, stderr) = CutRunner.RunExit(Path.Combine(dir, "P8493C.dll"), dir);
