@@ -169,3 +169,12 @@ conformance-suite/cases/**/*.g.cs
 conformance-suite/cases/**/*.runtimeconfig.json
 conformance-suite/cases/**/*.pdb
 conformance-suite/cases/**/*.deps.json
+
+# Output of a compile or a run in the repository root
+/*.cob
+/*.dll
+/*.g.cs
+/*.pdb
+/*.runtimeconfig.json
+/mcs.json
+/mcs.store
