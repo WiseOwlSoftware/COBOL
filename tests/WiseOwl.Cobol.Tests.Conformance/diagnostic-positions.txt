@@ -36,13 +36,11 @@ COBOL0867 _
 COBOL0869 _
 COBOL0874 _/_ key _
 COBOL0881 data item _
-COBOL0898 data item _
 COBOL0901 _
 COBOL1504 _
 COBOL1511 a boolean _ receiver takes a boolean expression, not _
 COBOL1511 the receiver _
 COBOL1523 _
-COBOL1526 _ on _
 COBOL1530 _
 COBOL1533 _ to strongly-typed group _
 COBOL1540 national symbolic-character _
@@ -52,11 +50,8 @@ COBOL1547 _ (_): the integer operand _
 COBOL1547 _ clause (_): the integer operand _
 COBOL1547 constant entry _
 COBOL1553 _ formal parameter _
-COBOL1556 _
 COBOL1557 _
 COBOL1559 _
-COBOL1561 data item _
-COBOL1563 data item _
 COBOL1568 _
 COBOL1572 _
 COBOL1573 external file _
@@ -93,11 +88,8 @@ COBOL1651 _ delimiter _
 COBOL1651 _ sender _
 COBOL1651 _ sending operand _
 COBOL1651 _: the delimiter _
-COBOL1653 data item _
-COBOL1657 data item _
 COBOL1664 _
 COBOL1664 _ LC_COLLATE _
-COBOL1664 data item _
 COBOL1666 _
 COBOL1669 _: the alphabet _
 COBOL1669 class condition _
@@ -121,11 +113,8 @@ COBOL1692 _ may not name the sort-merge file _
 COBOL1693 _
 COBOL1697 _
 COBOL1698 _
-COBOL1700 _
-COBOL1726 data item _
 COBOL1736 _
 COBOL1736 _ of program-prototype _
-COBOL1746 level-number _ on _
 COBOL1747 level-number _ on _
 COBOL1757 _
 COBOL1757 _ file _
@@ -146,14 +135,11 @@ COBOL1795 _
 COBOL1802 _
 COBOL1803 _
 COBOL1818 _ on file _
-COBOL1858 file _
 COBOL1911 >>_ directive is malformed: _
 COBOL1911 >>_ is malformed: _
 COBOL1920 _
 COBOL1924 data item _
 COBOL1931 _ involving the variable-length group _
-COBOL1934 invalid _(_) (expanded: _) — data item _
-COBOL1934 invalid _.. — data item _
 COBOL1938 _
 COBOL1939 _
 COBOL1940 _
@@ -200,7 +186,6 @@ COBOL2240 _ class _
 COBOL2240 _ interface _
 COBOL2243 _
 COBOL2257 _
-COBOL2258 data item _
 COBOL2269 _
 COBOL2270 _
 COBOL2274 _
@@ -246,7 +231,6 @@ COBOL2738 _: report file _
 COBOL2738 _: sort or merge file _
 COBOL2738 _: the file description entry of file _
 COBOL2738 _: the record description entry of file _
-COBOL2739 _
 COBOL2741 _ argument: _ operand _
 COBOL2741 _ operand _
 COBOL2741 the inline method invocation of _ operand _
@@ -277,14 +261,12 @@ COBOL4709 _
 COBOL4777 _
 COBOL4779 _
 COBOL5092 _
-COBOL5701 indexed file _
 COBOL5977 data item _
 COBOL5978 data item _
 COBOL5979 data item _
 COBOL5980 _
 COBOL5981 _ argument _
 COBOL5981 _ item _
-COBOL5982 data item _
 COBOL5985 _
 COBOL5989 _
 COBOL5989 _/_
@@ -292,8 +274,6 @@ COBOL5993 _ on file _
 COBOL5994 _ of file _
 COBOL5999 _
 COBOL6000 the class-name-_ class condition over _
-COBOL6169 _
-COBOL6169 record _
 COBOL6814 _
 COBOL6815 _ files _
 COBOL6816 _
@@ -322,6 +302,5 @@ COBOL7369 _
 COBOL7735 external record _
 COBOL7735 record _
 COBOL7736 _
-COBOL9097 _
 COBOL9098 _
 COBOL9511 _ argument _
