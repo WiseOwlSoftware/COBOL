@@ -27,8 +27,8 @@ internal static class ActivationConformance
         bool mismatchChecked = siteArgMismatchChecking && n.ArgMismatchChecking;
         if (n.FormalCount >= 0 && (args.Length > n.FormalCount || args.Length < n.RequiredCount) && mismatchChecked)
             throw new CobolCallException(
-                $"CALL '{n.Name}': {args.Length} argument(s) against {n.FormalCount} formal parameter(s) "
-                + $"({n.RequiredCount} required) — ISO §2023:14.8.2.1 via §2023:14.9.4.4 GR3d — EC-PROGRAM-ARG-MISMATCH",
+                $"{Activated(n)}: {args.Length} argument(s) against {n.FormalCount} formal parameter(s) "
+                + $"({n.RequiredCount} required) — ISO §2023:14.8.2.1 via {ConformanceRule(n)} — EC-PROGRAM-ARG-MISMATCH",
                 "EC-PROGRAM-ARG-MISMATCH");
         // §2023:14.8.2 via §2023:14.9.4.4 GR3d: each ARGUMENT meets its FORMAL's registered description at the same
         // point, for the same reason — a violation makes "the program call … not successful", so the callee never runs
@@ -48,9 +48,9 @@ internal static class ActivationConformance
                 if (!args[i].Carrier.IsNull
                     && args[i].Item.ArgumentViolation(args[i].Mode, formals[i], specifiedProgram) is { } why)
                     throw new CobolCallException(
-                        $"CALL '{n.Name}': argument {i + 1} ({args[i].Item.Describe()}, {args[i].Mode.ToString().ToUpperInvariant()}) "
+                        $"{Activated(n)}: argument {i + 1} ({args[i].Item.Describe()}, {args[i].Mode.ToString().ToUpperInvariant()}) "
                         + $"and the corresponding formal parameter ({formals[i].Describe()}) do not conform: {why} — "
-                        + "ISO §2023:14.8.2 via §2023:14.9.4.4 GR3d — EC-PROGRAM-ARG-MISMATCH",
+                        + $"ISO §2023:14.8.2 via {ConformanceRule(n)} — EC-PROGRAM-ARG-MISMATCH",
                         "EC-PROGRAM-ARG-MISMATCH");
         // §2023:14.8.3.1 via §2023:14.9.4.4 GR3d: "A returning item shall be specified in the activating statement if and only if a
         // returning item is specified in the procedure division header of the activated element" (§2002:14.7.2 and §2014:14.8.2 the
@@ -60,10 +60,10 @@ internal static class ActivationConformance
         // a result nobody receives is dropped, and a receiver nothing is delivered to keeps its content.
         if (mismatchChecked && returning is null != n.Returning is null)
             throw new CobolCallException(
-                $"CALL '{n.Name}': "
-                + (returning is null ? "the called program's procedure division header specifies a RETURNING item and the activating statement specifies none"
-                    : "the activating statement specifies a RETURNING item and the called program's procedure division header specifies none")
-                + " — ISO §2023:14.8.3.1 via §2023:14.9.4.4 GR3d — EC-PROGRAM-ARG-MISMATCH",
+                $"{Activated(n)}: "
+                + (returning is null ? $"the activated {Element(n)}'s procedure division header specifies a RETURNING item and the activating statement specifies none"
+                    : $"the activating statement specifies a RETURNING item and the activated {Element(n)}'s procedure division header specifies none")
+                + $" — ISO §2023:14.8.3.1 via {ConformanceRule(n)} — EC-PROGRAM-ARG-MISMATCH",
                 "EC-PROGRAM-ARG-MISMATCH");
         // §2023:14.8.3 via §2023:14.9.4.4 GR3d: the RETURNING items' conformance, the same check at the same
         // point — "the program call is not successful", so the callee never runs. §2023:14.8.3 does not split on the
@@ -73,8 +73,8 @@ internal static class ActivationConformance
         // width (CobolArgAdapt.StoreReturn).
         if (mismatchChecked && returning is { } rcv && n.Returning is { } sent && rcv.Item.ReturningViolation(sent) is { } retWhy)
             throw new CobolCallException(
-                $"CALL '{n.Name}': the RETURNING item of the called program ({sent.Describe()}) and the receiving item "
-                + $"({rcv.Item.Describe()}) do not conform: {retWhy} — ISO §2023:14.8.3.3 via §2023:14.9.4.4 GR3d — EC-PROGRAM-ARG-MISMATCH",
+                $"{Activated(n)}: the RETURNING item of the activated {Element(n)} ({sent.Describe()}) and the receiving item "
+                + $"({rcv.Item.Describe()}) do not conform: {retWhy} — ISO §2023:14.8.3.3 via {ConformanceRule(n)} — EC-PROGRAM-ARG-MISMATCH",
                 "EC-PROGRAM-ARG-MISMATCH");
         // §2023:14.2.3 GR9 / GR10: the records the activating element allocates "during the process of
         // initiating the activation", filled once the program is located and its arguments conform — still before GR3g's
@@ -84,6 +84,15 @@ internal static class ActivationConformance
             ? LandArguments(args, landings, specifiedProgram, siteSizeTruncationChecking)
             : args;
     }
+
+    /// <summary>What a refusal says was activated: the CALL of a program, or the function a function-identifier references.</summary>
+    private static string Activated(ProgramNode n) => $"{(n.IsFunction ? "FUNCTION" : "CALL")} '{n.Name}'";
+
+    /// <summary>The kind of element <paramref name="n"/> is, in a refusal's sentence.</summary>
+    private static string Element(ProgramNode n) => n.IsFunction ? "function" : "program";
+
+    /// <summary>The rule that applies §2023:14.8 to the activation: a CALL statement's, or a function-identifier's.</summary>
+    private static string ConformanceRule(ProgramNode n) => n.IsFunction ? "§2023:8.4.3.2.3 SR13" : "§2023:14.9.4.4 GR3d";
 
     /// <summary>⛔ ISO §2023:14.2.3 GR9 AND GR10 AT A CALL WHOSE ACTIVATING ELEMENT DID NOT KNOW THE FORMALS. GR9
     /// splits a BY CONTENT crossing on the program reached: for "a program for which there is no program-specifier in the
