@@ -1367,7 +1367,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table, held by a
       and `CheckDefinitionNameUniqueness`. They wait for the run-unit tier the OO class names need, which is the same
       tier; `DataBinder._repositoryNameReported` (the once-per-word report of §2023:12.3.8.3 SR12 and SR13 in the user-word
       declaration funnel) moves with the data-name class's declarations (since step 6b's remainder slice 4, `DeclarationRefusals.FirstRefusal`).
-      (Step 6b, remainder slice 5:) the first two moved into the group tier, `FunctionUnitNames`; the third's comparison could
+      (Step 6b, remainder slice 5:) the first two moved into the group tier, `ProcedureUnitNames`; the third's comparison could
       not be reached and was deleted (section "Step 6b, remainder slice 5" below).
   - *(Step 6b, the OO names, branch `listing-step-6b-oo`, a lane beside the data-name lane.)* The object-class-names,
     interface-names and method rosters moved, and the PROPERTY specifiers; the lane has no table, lookup or comparison of its own left outside the table. `ObjectClassNames` (`ObjectClassNames.cs`) owns what `OoClassTable`,
@@ -1685,15 +1685,14 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table, held by a
   - *(Step 6b, remainder slice 5, branch `listing-step-6b-r5`, the last slice.)*
     The rest of part C and part D: the five rules hold with no exceptions. As built, with the corrections the code
     proved:
-    - *The group's FUNCTION-ID units by word are the group tier's, `FunctionUnitNames`.* A REPOSITORY `FUNCTION word` entry of
-      any element that follows a function definition names it by its user-function-name (§2023:8.4.6.7), so the words are the
-      group's. `UnitNames` keys the group's function units by word and answers the same-word screen
+    - *The group's outermost PROGRAM-ID and its FUNCTION-ID units by word are the group tier's, `ProcedureUnitNames`.* A REPOSITORY
+      `PROGRAM word` or `FUNCTION word` entry names a unit of the group by the word it declares (§2023:12.3.8.3 SR10, SR14;
+      §2023:8.4.6.7), so the words are the group's. The class keys the units by word and answers the same-word screen
       (`EarlierOfSameWord`: COBOL1508, a definition compared only with definitions and a prototype with prototypes, §2023:10.6.2 SR3)
-      and the provider's question which units carry the word (`FunctionsNamed`, the same keyed table, never a per-unit equality applied in a linear scan: that would be a second mechanism
-      beside the table that a change to how a unit's word is keyed would have to follow). "the group tier gains the group's
-      program and function units by word" said too much: the group's PROGRAM units are searched by their externalized names
-      (§2023:12.3.8.4 GR10), the operating environment's names, so they are no table of COBOL words; and the word reaches the group
-      through the repository's providers as text (`IRepositoryProvider.FunctionsByWord`, classified with the external repository's
+      and the provider's question which units carry the word (`Named`, the same keyed table, never a per-unit equality applied in a linear scan: that would be a second mechanism
+      beside the table that a change to how a unit's word is keyed would have to follow). An externalized name (§2023:12.3.8.4 GR10,
+      GR11) is the operating environment's, no COBOL word, and is searched; and the word reaches the group
+      through the repository's providers as text (`IRepositoryProvider.ProgramsByWord` and `FunctionsByWord`, classified with the external repository's
       provider, whose answers are another compilation's records), so the tier's keyed answer to it takes the string and is classified
       with the same reason (rule (3)). The OO pair of
       `CheckDefinitionNameUniqueness` (two class or interface definitions of one word, which §2023:8.4.6.4's uniqueness refuses and

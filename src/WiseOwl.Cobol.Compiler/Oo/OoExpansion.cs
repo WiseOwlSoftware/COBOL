@@ -3,6 +3,7 @@
 using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;
 using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Compiler.Binding.Repository;
 using WiseOwl.Cobol.Editions;
@@ -334,9 +335,10 @@ internal static class OoExpansion
             var specifier = ExpansionNames.SpecifierDeclaring(paragraph, word);
             if (specifier?.externalizedNamePhrase() is { } asPhrase) return SkeletonIdentity(asPhrase, word);
             if (specifier is null || specifier.expandsPhrase() is not null) return word;
-            var family = specifier.INTERFACE() is not null ? RepositoryFamily.Interface : RepositoryFamily.Class;
+            bool isInterface = specifier.INTERFACE() is not null;
+            var family = isInterface ? RepositoryFamily.Interface : RepositoryFamily.Class;
             return RepositoryNameRule.Answer(byLiteral: false,
-                () => names.WritesIdentity(word) || importer?.Publishes(family, word, specifier) == true ? word : null,
+                () => names.WritesIdentity(word) || OoStandardClasses.IsStandard(word, isInterface) || importer?.Publishes(family, word, specifier) == true ? word : null,
                 () => names.WrittenIdentity(word) ?? importer?.IdentityOfWord(family, word, specifier)) ?? word;
         }
 

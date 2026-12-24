@@ -646,7 +646,7 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL2966](cobol2966/) | error | A bare EXIT statement shares its sentence with another statement, is written inside another statement, or is in a… |
 | [COBOL2967](cobol2967/) | error | A Format 1 GO TO statement is followed by an imperative statement in the same consecutive sequence of imperative… |
 | [COBOL2968](cobol2968/) | error | A STOP statement is followed by an imperative statement in the same block of code, so that statement can never execute. |
-| [COBOL2969](cobol2969/) | warning | A REPOSITORY FUNCTION specifier names two different functions. |
+| [COBOL2969](cobol2969/) | warning | A REPOSITORY PROGRAM, FUNCTION, CLASS or INTERFACE specifier names two different units. |
 | [COBOL2972](cobol2972/) | error | A file-name operand is written qualified (OF / IN), subscripted, reference-modified, or as a special register. |
 | [COBOL2973](cobol2973/) | error | An input-output statement (CLOSE, DELETE, OPEN, READ, REWRITE, START, UNLOCK or WRITE — the statements whose execution… |
 | [COBOL2974](cobol2974/) | error | A clause or statement that a syntax rule forbids for a file subject to an I-O-CONTROL APPLY COMMIT clause is written… |

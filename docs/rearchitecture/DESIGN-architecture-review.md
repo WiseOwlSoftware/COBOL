@@ -1228,7 +1228,7 @@ identification), step 4 (the method tier), step 5 (the rest of the group tier), 
 `namespace WiseOwl.Cobol.Compiler.Binding.NameTables` (step 1). Seven things live in it:
 - **The compilation group's tier**, one object per group and no member of an element's table: the object-class-names and
   interface-names with their import and their answers (`ObjectClassNames`), the REPOSITORY scope of one source element read
-  from the parse tree (`RepositoryScope`), the function units by word (`FunctionUnitNames`; these are top-level types of the namespace since step 5), the
+  from the parse tree (`RepositoryScope`), the program and function units by word (`ProcedureUnitNames`; these are top-level types of the namespace since step 5), the
   parameterized-definition tier (`ExpansionNames`, `FormalSubstitution`), the entries and the occurrence
   ledger (`EntryStore`, `NameEntry`), and the per-source-element census of "Within a source element, a given
   user-defined word may be used as only one type of user-defined word" (§2023:8.3.2.2; `UserWordCensus`).
@@ -1289,7 +1289,7 @@ admits no name-keyed table outside the namespace and rule (5) no name comparison
 suffix is the house form the nested tables already use, and each name is the name class the standard gives):
 - *The keys.* `NameKeys` (static: `Key`, `WordOf`, the two `PositionOf`), the one maker of a `CobolName` from text.
 - *The group tier.* `ObjectClassNames` (was `ClassNames`: the SPECIAL-NAMES class-names are a different class, `NameClass.ClassName`,
-  and the two must not share a word), `RepositoryScope`, `FunctionUnitNames` (was `UnitNames`), `ExpansionNames` with
+  and the two must not share a word), `RepositoryScope`, `ProcedureUnitNames` (was `UnitNames`), `ExpansionNames` with
   `FormalSubstitution`, `EntryStore` with `NameEntry` (was `Entry`) and `NameDeclaration<T>`, in one file (its `Occurrences`
   partial folds in: one store, under the size bar), `UserWordCensus`, and `DeclarationRefusals` (the declaration funnel's
   report-once sets, `FirstRefusal`, with the `DeclarationRefusal` enum). `UserWordCensus.ConflictMessage` stays where it
@@ -1399,9 +1399,9 @@ diagnostic; steps 3, 4 and 7 change how an answer is typed, found or reported, n
    method's tables through `MethodTiers.Of`, and the sweeps (the visible type declarations, the CAPACITY register lists, a register's
    duplicate) read them through `MethodTiers.Find`, because neither is a precedence question; each moves into its class's table in
    the step that extracts the class (10 to 12), and the rule can then grow to the whole table.
-5. the rest of the group tier (`EntryStore`, `FunctionUnitNames`, `ExpansionNames`, `UserWordCensus`,
+5. the rest of the group tier (`EntryStore`, `ProcedureUnitNames`, `ExpansionNames`, `UserWordCensus`,
    `DeclarationRefusals`). Built: `EntryStore.cs` holds `EntryStore` (its occurrence ledger folded in), `NameEntry`,
-   `NameDeclaration<T>` and the store's ids `SymbolId`, `OccurrenceId` and `ICandidateEntries`; `FunctionUnitNames.cs`,
+   `NameDeclaration<T>` and the store's ids `SymbolId`, `OccurrenceId` and `ICandidateEntries`; `ProcedureUnitNames.cs`,
    `ExpansionNames.cs` (with `FormalSubstitution`), `UserWordCensus.cs` and `DeclarationRefusals.cs` (the enum and the two report-once
    sets, held by the element's table as `SymbolTable.Refusals`). The element's own entry and occurrence members (`Enter`, `EntryOf`,
    `GroupEntries`, the `Record` overloads) stay in `SymbolTable.Entries.cs` and `SymbolTable.Occurrences.cs` until step 8 moves them to
