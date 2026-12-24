@@ -5,25 +5,14 @@
       *> requires: [A.4.2]
       *> source-format: fixed
       *>---
-      *> SR13 of §2002:13.16.33.2 (LINE) and of §2002:13.16.14.2
-      *> (COLUMN) forbid PLUS on the first elementary item of a
-      *> screen record, so an item with an absolute LINE and COLUMN
-      *> comes first.
-      *> §2002:13.16.36.2 SR14 (OCCURS clause). An output test: the
-      *> program must translate and run at 2002 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by the review pass of the suite-2002 stage
-      *> 1 (kb/Work PB7257), its verdict on the earlier test
-      *> IMPLEMENTOR: SR14: a LINE clause in an OCCURS screen entry
-      *> shall include PLUS or MINUS unless the entry also has a COLUMN
-      *> clause with PLUS or MINUS; both entries here conform; what the
-      *> text leaves to the implementor, which this test does not show:
-      *> B.3 item 1: 'the screen section ... dependent on the
-      *> functionality of the processor' leaves screen support open.
-      *> Only acceptance is portable. The original also DISPLAYs
-      *> unedited numeric WS-EDIT PIC 9 (WiseOwl COBOL's determination:
-      *> docs/CONFORMANCE.md row 2002-DOC-B.3-1); by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:13.16.36.2 SR14: "If a screen description entry that
+      *> includes the OCCURS clause also contains the LINE clause, then
+      *> the LINE clause shall include the PLUS or MINUS phrase, unless
+      *> the screen description entry also includes a COLUMN clause
+      *> with a PLUS or MINUS phrase." The legal side: one entry has
+      *> OCCURS with LINE PLUS, the other OCCURS with LINE 10 and
+      *> COLUMN PLUS, which the last condition of the rule allows. The
+      *> test 2002-SR-13_16_36_2-14-2 holds the refusal.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. OCCSCR.
        DATA DIVISION.

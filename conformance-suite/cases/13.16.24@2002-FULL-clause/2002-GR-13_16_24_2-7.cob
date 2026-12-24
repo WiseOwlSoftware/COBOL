@@ -1,42 +1,46 @@
-      *>--- conformance-case
-      *> id: 2002-GR-13_16_24_2-7
-      *> rules: [2002-GR-13.16.24.2-7]
-      *> accept: [2002]
-      *> requires: [A.4.2]
-      *> source-format: fixed
-      *>---
-      *> §2002:13.16.24.2 GR7 (FULL clause). An output test: the program
-      *> must translate and run at 2002 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. Placed from
-      *> written and run by the review pass of the suite-2002 stage 1
-      *> (kb/Work PB7257), its verdict on the earlier test IMPLEMENTOR:
-      *> GR7: The FULL clause is ignored for a field that is not an
-      *> input field. It works only through an ACCEPT screen statement;
-      *> the test also DISPLAYs unedited numeric WS-E; what the text
-      *> leaves to the implementor, which this test does not show: B.3
-      *> item 1: 'the screen section, the screen format of the ACCEPT
-      *> statement ... are dependent on the functionality of the
-      *> processor.' Whether FULL is ignored is seen only in a terminal
-      *> ACCEPT, which is not portable (WiseOwl COBOL's determination:
-      *> docs/CONFORMANCE.md row 2002-DOC-B.3-1); by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. FULLOUT.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01 WS-A PIC X(5) VALUE "HELLO".
-       01 WS-B PIC 9(3) VALUE 42.
-       01 WS-E PIC ZZ9.
-       SCREEN SECTION.
-       01 SCR.
-          05 LINE 1 COLUMN 1 PIC X(5) FROM WS-A FULL.
-          05 LINE 2 COLUMN 1 PIC 9(3) FROM WS-B FULL.
-       PROCEDURE DIVISION.
-       MAIN-PARA.
-           MOVE "WORLD" TO WS-A
-           ADD 1 TO WS-B
-           MOVE WS-B TO WS-E
-           DISPLAY WS-A
-           DISPLAY WS-E
-           DISPLAY "FULL IGNORED"
-           STOP RUN.
+*>--- conformance-case
+*> id: 2002-GR-13_16_24_2-7
+*> rules: [2002-GR-13.16.24.2-7, 2002-GR-13.16.3.2-2, 2014-GR-13.18.26.2-7, GR-13.18.26.3-7, 2014-GR-13.18.3.2-2,
+*>    GR-13.18.3.3-2]
+*> accept: {from: 2002}
+*> requires: [A.4.2]
+*> source-format: free
+*> portable: unverified
+*>---
+*> §2002:13.16.24.2 GR7: "The FULL clause is ignored for a field that is not an input field." §2002:13.16.3.2 GR2: "The
+*> AUTO clause is ignored for a field that is not an input field." The FROM item has both clauses and stands on line 1;
+*> the only input item is on line 0, where it takes no part (§2002:13.16.33.3 GR14). §2002:9.2.3 L2.3: "CRT status =
+*> 8000. The ACCEPT screen statement was unsuccessful because no input screen item was located at a valid screen
+*> position." A compiler that lets FULL hold the ACCEPT for the output item, or lets AUTO end it, or that makes the item
+*> an input item by either clause, waits for the operator or gives another status.
+*> The later texts have the same rule: §2014:13.18.26.2 GR7, §2023:13.18.26.3 GR7, §2014:13.18.3.2 GR2, §2023:13.18.3.3
+*> GR2.
+>>TURN EC-SCREEN CHECKING ON
+IDENTIFICATION DIVISION.
+PROGRAM-ID. NOTINPUT.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+SPECIAL-NAMES.
+    CRT STATUS IS WS-CRT.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01  WS-CRT PIC X(4) VALUE "????".
+01  WS-IN PIC X(3) VALUE "KEP".
+01  WS-OUT PIC X(3) VALUE SPACES.
+01  WS-Z PIC 9 VALUE 0.
+01  RESULTS.
+    05  R1 PIC X(4) VALUE "NONE".
+SCREEN SECTION.
+01  S1.
+    05  LINE 1 COLUMN 1 PIC X(3) FROM WS-OUT AUTO FULL.
+    05  LINE WS-Z COLUMN 1 PIC X(3) TO WS-IN.
+PROCEDURE DIVISION.
+MAIN-PARA.
+    ACCEPT S1
+        ON EXCEPTION MOVE "EXC" TO R1
+        NOT ON EXCEPTION MOVE "OK" TO R1
+    END-ACCEPT
+    DISPLAY "ACCEPT " R1
+    DISPLAY "CRT " WS-CRT
+    DISPLAY "FIELD " WS-IN
+    STOP RUN.

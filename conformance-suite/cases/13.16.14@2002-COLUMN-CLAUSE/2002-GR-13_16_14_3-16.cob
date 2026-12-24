@@ -1,32 +1,66 @@
-      *>--- conformance-case
-      *> id: 2002-GR-13_16_14_3-16
-      *> rules: [2002-GR-13.16.14.3-16]
-      *> accept: [2002]
-      *> requires: [A.4.2]
-      *> source-format: fixed
-      *>---
-      *> §2002:13.16.14.3 GR16 (COLUMN clause). An output test: the
-      *> program must translate and run at 2002 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by the review pass of the suite-2002 stage
-      *> 1 (kb/Work PB7257), its verdict on the earlier test
-      *> IMPLEMENTOR: GR16: "A setting of COLUMN 1 is assumed for screen
-      *> descriptions that specify the LINE clause but omit the COLUMN
-      *> clause." This governs only where a screen item appears on the
-      *> terminal; what the text leaves to the implementor, which this
-      *> test does not show: B.3 item 1: "the screen section ... and the
-      *> screen format of the DISPLAY statement are dependent on the
-      *> functionality of the processor". How and where DISPLAY SCR1
-      *> shows TITLE (terminal, column) is the processor's (WiseOwl
-      *> COBOL's determination: docs/CONFORMANCE.md row 2002-DOC-B.3-1);
-      *> by scripts/spec/place_witnesses.py (kb/Work PB4995).
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. SCRCOL.
-       DATA DIVISION.
-       SCREEN SECTION.
-       01 SCR1.
-          05 LINE 1 VALUE "TITLE".
-       PROCEDURE DIVISION.
-       MAIN-PARA.
-           DISPLAY "SCREEN LINE WITHOUT COLUMN ACCEPTED"
-           STOP RUN.
+*>--- conformance-case
+*> id: 2002-GR-13_16_14_3-16
+*> rules: [2002-GR-13.16.14.3-16, 2014-GR-13.18.14.3-16, GR-13.18.14.4-16]
+*> accept: {from: 2002}
+*> requires: [A.4.2]
+*> source-format: free
+*> portable: unverified
+*>---
+*> §2002:13.16.14.3 GR16: "A setting of COLUMN 1 is assumed for screen descriptions that specify the LINE clause but
+*> omit the COLUMN clause." The item of two characters has LINE 2 and no COLUMN clause after an item in column 5 of line
+*> 1. A second item is put beside the first or on it. §2002:14.8.10.3 GR12: "If two or more of these elementary screen
+*> items overlap, the EC-SCREEN-FIELD-OVERLAP exception condition is set to exist." The DISPLAY is then unsuccessful
+*> (GR18) and executes its ON EXCEPTION phrase, so the result tells which positions the item takes. Columns 1 and 2 of
+*> line 2 are taken, columns 3 and 6 are free. A compiler that puts the item after the preceding one prints NO COLUMN
+*> AND 6 EXC.
+*> The later texts have the same rule: §2014:13.18.14.3 GR16, §2023:13.18.14.4 GR16.
+>>TURN EC-SCREEN CHECKING ON
+IDENTIFICATION DIVISION.
+PROGRAM-ID. COLONE.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01  RESULTS.
+    05  R1 PIC X(4) VALUE "NONE".
+    05  R2 PIC X(4) VALUE "NONE".
+    05  R3 PIC X(4) VALUE "NONE".
+    05  R4 PIC X(4) VALUE "NONE".
+SCREEN SECTION.
+01  S1.
+    05  LINE 1 COLUMN 5 VALUE " ".
+    05  LINE 2 VALUE "  ".
+    05  LINE 2 COLUMN 2 VALUE " ".
+01  S2.
+    05  LINE 1 COLUMN 5 VALUE " ".
+    05  LINE 2 VALUE "  ".
+    05  LINE 2 COLUMN 1 VALUE " ".
+01  S3.
+    05  LINE 1 COLUMN 5 VALUE " ".
+    05  LINE 2 VALUE "  ".
+    05  LINE 2 COLUMN 3 VALUE " ".
+01  S4.
+    05  LINE 1 COLUMN 5 VALUE " ".
+    05  LINE 2 VALUE "  ".
+    05  LINE 2 COLUMN 6 VALUE " ".
+PROCEDURE DIVISION.
+MAIN-PARA.
+    DISPLAY S1
+        ON EXCEPTION MOVE "EXC" TO R1
+        NOT ON EXCEPTION MOVE "OK" TO R1
+    END-DISPLAY
+    DISPLAY S2
+        ON EXCEPTION MOVE "EXC" TO R2
+        NOT ON EXCEPTION MOVE "OK" TO R2
+    END-DISPLAY
+    DISPLAY S3
+        ON EXCEPTION MOVE "EXC" TO R3
+        NOT ON EXCEPTION MOVE "OK" TO R3
+    END-DISPLAY
+    DISPLAY S4
+        ON EXCEPTION MOVE "EXC" TO R4
+        NOT ON EXCEPTION MOVE "OK" TO R4
+    END-DISPLAY
+    DISPLAY "NO COLUMN AND 2 " R1
+    DISPLAY "NO COLUMN AND 1 " R2
+    DISPLAY "NO COLUMN AND 3 " R3
+    DISPLAY "NO COLUMN AND 6 " R4
+    STOP RUN.

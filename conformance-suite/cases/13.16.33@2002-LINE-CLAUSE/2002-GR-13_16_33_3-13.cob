@@ -1,38 +1,74 @@
-      *>--- conformance-case
-      *> id: 2002-GR-13_16_33_3-13
-      *> rules: [2002-GR-13.16.33.3-13]
-      *> accept: [2002]
-      *> requires: [A.4.2]
-      *> source-format: fixed
-      *>---
-      *> §2002:13.16.33.3 GR13 (LINE clause). An output test: the
-      *> program must translate and run at 2002 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by the review pass of the suite-2002 stage
-      *> 1 (kb/Work PB7257), its verdict on the earlier test
-      *> IMPLEMENTOR: GR13: if the LINE clause is omitted, LINE 1 is
-      *> assumed for the first screen item and the previous item's line
-      *> for later ones; only an ACCEPT/DISPLAY screen statement can
-      *> show this; what the text leaves to the implementor, which this
-      *> test does not show: B.3 item 1: 'the screen section, the screen
-      *> format of the ACCEPT statement, and the screen format of the
-      *> DISPLAY statement are dependent on the functionality of the
-      *> processor'. Where screen items appear is left to the processor
-      *> (WiseOwl COBOL's determination: docs/CONFORMANCE.md row
-      *> 2002-DOC-B.3-1); by scripts/spec/place_witnesses.py (kb/Work
-      *> PB4995).
-000100 IDENTIFICATION DIVISION.
-000200 PROGRAM-ID. LINEOMIT.
-000300 DATA DIVISION.
-000400 WORKING-STORAGE SECTION.
-000500 01 WS-A PIC X(2) VALUE "CD".
-000600 SCREEN SECTION.
-000700 01 SCR.
-000800    05 S1 COLUMN 1 VALUE "AB".
-000900    05 S2 COLUMN 10 PIC X(2) FROM WS-A.
-001000    05 S3 COLUMN 20 VALUE "EF".
-001100 PROCEDURE DIVISION.
-001200 MAIN-PARA.
-001300     DISPLAY "LINE CLAUSE OMITTED ACCEPTED"
-001400     DISPLAY WS-A
-001500     STOP RUN.
+*>--- conformance-case
+*> id: 2002-GR-13_16_33_3-13
+*> rules: [2002-GR-13.16.33.3-13, 2014-GR-13.18.35.3-13, GR-13.18.35.4-13]
+*> accept: {from: 2002}
+*> requires: [A.4.2]
+*> source-format: free
+*> portable: unverified
+*>---
+*> §2002:13.16.33.3 GR13: "If the LINE clause is omitted, the following apply: a) if no previous screen item has been
+*> defined, LINE 1 of the screen record is assumed. b) if a previous screen item has been defined, the line of that
+*> previous item is assumed." An item without LINE is the first of its record, where it is on line 1, or follows an item
+*> on line 3, where it is on line 3. A second item is put beside the first or on it. §2002:14.8.10.3 GR12: "If two or
+*> more of these elementary screen items overlap, the EC-SCREEN-FIELD-OVERLAP exception condition is set to exist." The
+*> DISPLAY is then unsuccessful (GR18) and executes its ON EXCEPTION phrase, so the result tells which positions the
+*> item takes. A compiler that puts the next item on the following line, or on line 1, prints another result.
+*> The later texts have the same rule: §2014:13.18.35.3 GR13, §2023:13.18.35.4 GR13.
+>>TURN EC-SCREEN CHECKING ON
+IDENTIFICATION DIVISION.
+PROGRAM-ID. LINNONE.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01  RESULTS.
+    05  R1 PIC X(4) VALUE "NONE".
+    05  R2 PIC X(4) VALUE "NONE".
+    05  R3 PIC X(4) VALUE "NONE".
+    05  R4 PIC X(4) VALUE "NONE".
+    05  R5 PIC X(4) VALUE "NONE".
+SCREEN SECTION.
+01  S1.
+    05  COLUMN 3 VALUE " ".
+    05  LINE 1 COLUMN 3 VALUE " ".
+01  S2.
+    05  COLUMN 3 VALUE " ".
+    05  LINE 2 COLUMN 3 VALUE " ".
+01  S3.
+    05  LINE 3 COLUMN 1 VALUE " ".
+    05  COLUMN 5 VALUE " ".
+    05  LINE 3 COLUMN 5 VALUE " ".
+01  S4.
+    05  LINE 3 COLUMN 1 VALUE " ".
+    05  COLUMN 5 VALUE " ".
+    05  LINE 1 COLUMN 5 VALUE " ".
+01  S5.
+    05  LINE 3 COLUMN 1 VALUE " ".
+    05  COLUMN 5 VALUE " ".
+    05  LINE 4 COLUMN 5 VALUE " ".
+PROCEDURE DIVISION.
+MAIN-PARA.
+    DISPLAY S1
+        ON EXCEPTION MOVE "EXC" TO R1
+        NOT ON EXCEPTION MOVE "OK" TO R1
+    END-DISPLAY
+    DISPLAY S2
+        ON EXCEPTION MOVE "EXC" TO R2
+        NOT ON EXCEPTION MOVE "OK" TO R2
+    END-DISPLAY
+    DISPLAY S3
+        ON EXCEPTION MOVE "EXC" TO R3
+        NOT ON EXCEPTION MOVE "OK" TO R3
+    END-DISPLAY
+    DISPLAY S4
+        ON EXCEPTION MOVE "EXC" TO R4
+        NOT ON EXCEPTION MOVE "OK" TO R4
+    END-DISPLAY
+    DISPLAY S5
+        ON EXCEPTION MOVE "EXC" TO R5
+        NOT ON EXCEPTION MOVE "OK" TO R5
+    END-DISPLAY
+    DISPLAY "FIRST AND 1 " R1
+    DISPLAY "FIRST AND 2 " R2
+    DISPLAY "NEXT AND 3 " R3
+    DISPLAY "NEXT AND 1 " R4
+    DISPLAY "NEXT AND 4 " R5
+    STOP RUN.
