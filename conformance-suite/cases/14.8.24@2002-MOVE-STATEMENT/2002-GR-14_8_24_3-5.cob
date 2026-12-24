@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-14_8_24_3-5
       *> rules: [2002-GR-14.8.24.3-5]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.8.24.3 GR5 (MOVE statement). An output test: the
