@@ -1290,12 +1290,6 @@
       "argument": "The rule lays a duty on the implementor alone (§2002:B.1 item 2): to say which device an ACCEPT without FROM reads. The device is no value a program can read, and what the program receives is what the device holds; a program that reads the input the suite gives it shows the implementor's choice of that input and nothing of the duty.",
       "refuted": "conformance-suite/implementor-only-refutations/2002-suite-approve-b14.jsonl"
     },
-    "2002-SR-14.8.10.2-2": {
-      "citation": "§2002:12.2.6.2 SR8",
-      "quote": "The implementor shall specify the names that are available for switch-name-1, feature-name-1, and device-name-1",
-      "argument": "The rule allows after UPON a mnemonic-name associated with a hardware device, and the association is written with a device-name in SPECIAL-NAMES. Which device-names there are is the implementor's, so a program that is accepted names one that another implementation need not have, and a program refused with a mnemonic-name of a switch or a feature needs such a name too.",
-      "refuted": "conformance-suite/implementor-only-refutations/2002-suite-approve-b14.jsonl"
-    },
     "2002-GR-14.8.35.3-19": {
       "citation": "§2002:12.2.6.3 GR5",
       "quote": "The implementor specifies the allowable external-locale-names and the allowable content of literal-4",

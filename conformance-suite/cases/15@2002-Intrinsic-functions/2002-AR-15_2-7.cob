@@ -5,16 +5,15 @@
       *> portable: unverified
       *>---
       *> §2002:15.2 AR7 (Intrinsic functions). A refusal: the rule
-      *> forbids line 12 of the program below, and WiseOwl refuses it at
+      *> forbids the second argument of LOCALE-DATE, a data item that
+      *> no LOCALE clause defines, and WiseOwl refuses it at
       *> 2002 with COBOL1664 there; a compiler that accepts it fails.
+      *> The program has no locale-name, so no name of the
+      *> implementor's (§2002:12.2.6.3 GR5) can be what is refused.
       *> Placed from the confirmation pass's redraft (WEAK original) by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. LOCTEST.
-       ENVIRONMENT DIVISION.
-       CONFIGURATION SECTION.
-       SPECIAL-NAMES.
-           LOCALE MY-LOC IS "C".
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-D PIC X(40).

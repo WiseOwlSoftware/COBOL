@@ -1,9 +1,8 @@
       *>--- conformance-case
       *> id: g2-arg-keyword-locale
-      *> rules: [2002-AR-15.2-6, 2002-AR-15.2-7,
-      *>    2014-RV-15.6-T22.57, 2014-RV-15.6-T22.81, 2014-AR-15.3-6,
-      *>    2014-AR-15.3-7, 2014-FMT-15.63.1, 2014-FMT-15.87.1,
-      *>    2002-FMT-15.40.1]
+      *> rules: [2002-AR-15.2-7, 2014-RV-15.6-T22.57,
+      *>    2014-RV-15.6-T22.81, 2014-AR-15.3-6, 2014-AR-15.3-7,
+      *>    2014-FMT-15.63.1, 2014-FMT-15.87.1]
       *> accept: [2002, 2014]
       *> requires: [A.4.9]
       *> source-format: fixed
@@ -32,6 +31,12 @@
       *>                truncated (§2002:15.40.3 RV2), the operands are
       *>                then the same, so '=' (15.40.3 RV5).
       *> A refused keyword or locale-name, or a wrong value, fails it.
+      *> A test of its implementation: "The implementor specifies the
+      *> allowable external-locale-names and the allowable content of
+      *> literal-4" (§2002:12.2.6.3 GR5), and "C" is such a literal.
+      *> The portable forms, with no locale-name, are in
+      *> 2002-FMT-15_40_1 (LOCALE-COMPARE) and 2002-AR-15_2-6-2 (the
+      *> keywords).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2ARG04.
        ENVIRONMENT DIVISION.

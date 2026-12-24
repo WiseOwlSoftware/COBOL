@@ -3,6 +3,7 @@
       *> rules: [2002-RV-15.5-T22.9]
       *> accept: [2002]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> §2002:15.5, table 22, CHAR-NATIONAL: an integer argument, a
       *> national result, "Character in position Int1 of the national
@@ -14,6 +15,9 @@
       *> defined for the position (§2002:15.14.3 RV2). The values are
       *> therefore converted and compared in the alphanumeric
       *> sequence, where A is not B.
+      *> The function itself is the argument of DISPLAY-OF, which
+      *> "shall be of class national" (§2002:15.21.2 AR1), so its
+      *> result is national; no MOVE converts it.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CHNAT.
        ENVIRONMENT DIVISION.
@@ -23,20 +27,16 @@
        SPECIAL-NAMES.
            ALPHABET ISO-SEQ IS STANDARD-1
            ALPHABET NAT-SEQ FOR NATIONAL IS N"C" N"A" ALSO N"B" N"D".
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01 N1 PIC N(1).
-       01 N2 PIC N(1).
        PROCEDURE DIVISION.
        MAIN-P.
-           MOVE FUNCTION CHAR-NATIONAL (1) TO N1
-           MOVE FUNCTION CHAR-NATIONAL (2) TO N2
-           IF FUNCTION DISPLAY-OF (N1) = "C"
+           IF FUNCTION DISPLAY-OF
+               (FUNCTION CHAR-NATIONAL (1)) = "C"
                DISPLAY "POSITION 1 OK"
            ELSE
                DISPLAY "POSITION 1 WRONG"
            END-IF
-           IF FUNCTION DISPLAY-OF (N2) = "A"
+           IF FUNCTION DISPLAY-OF
+               (FUNCTION CHAR-NATIONAL (2)) = "A"
                DISPLAY "POSITION 2 OK"
            ELSE
                DISPLAY "POSITION 2 WRONG"
