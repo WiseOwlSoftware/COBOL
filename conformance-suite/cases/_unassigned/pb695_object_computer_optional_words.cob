@@ -1,7 +1,6 @@
 *>--- conformance-case
 *> id: pb695_object_computer_optional_words
-*> rules: [,
-*>    2014-FMT-12.3.5.1]
+*> rules: []
 *> accept: {from: 2014}
 *> source-format: free
 *> portable: unverified

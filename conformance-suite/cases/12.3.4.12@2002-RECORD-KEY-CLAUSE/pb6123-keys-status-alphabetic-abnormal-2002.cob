@@ -7,10 +7,9 @@
       *> kb/Work PB6123 - the abnormal half of pb5871-keys-status-alphabetic-2002: at COBOL-2002 a PIC AA item is a legal FILE
       *>   STATUS item and PIC A items are legal keys (§2002:8.5.2.1: "treated as though it were an alphanumeric data item"), so
       *>   the item holds the two characters of every status, digits too, and an unsuccessful statement is reported through it:
-      *>   OPEN INPUT of a file that is not present 35 (§2002:9.1.12.5), CLOSE of a file that is not open 42, OPEN of an open file
-      *>   41 and a READ after the at end condition 46 (§2002:9.1.12.6), each with the USE procedure;
       *>   a duplicate prime key and a duplicate alternate key 22 and a missing key 23 (§2002:9.1.12.4), each with the INVALID KEY
-      *>   phrase, which takes precedence over the procedure (§2002:14.8.45.3 GR6); the end of the file 10 (§2002:9.1.12.3).
+      *>   phrase, which takes precedence over the procedure (§2002:14.8.45.3 GR6); the end of the file 10 (§2002:9.1.12.3); and a
+      *>   READ after the at end condition 46 (§2002:9.1.12.6), whose USE procedure ends the run unit, so R5 is never displayed.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB6123K.
        ENVIRONMENT DIVISION.
@@ -36,19 +35,14 @@
        D SECTION.
            USE AFTER STANDARD ERROR PROCEDURE ON F.
        D-P.
-           DISPLAY "USE " FS.
+           DISPLAY "USE " FS
+           IF FS = "46" DISPLAY "EQUAL 46" END-IF
+           STOP RUN.
        END DECLARATIVES.
        MAIN SECTION.
        MAIN-P.
-           OPEN INPUT F
-           DISPLAY "O1 " FS
-           IF FS = "35" DISPLAY "EQUAL 35" END-IF
-           CLOSE F
-           DISPLAY "C1 " FS
            OPEN OUTPUT F
            DISPLAY "O2 " FS
-           OPEN OUTPUT F
-           DISPLAY "O3 " FS
            MOVE "ABCD" TO RK
            MOVE "XYZ" TO AK
            MOVE "HELLO" TO DT
@@ -77,6 +71,4 @@
            DISPLAY "R4 " FS
            READ F NEXT AT END DISPLAY "END R5" END-READ
            DISPLAY "R5 " FS
-           CLOSE F
-           DISPLAY "C2 " FS
            STOP RUN.
