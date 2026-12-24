@@ -31,24 +31,24 @@ clears the variables that would narrow a run), then the two checks CI's merge qu
 `=== BUILD-LOCAL: GREEN ===` or `=== BUILD-LOCAL: RED — <steps> ===`.
 
 A sub-branch agent runs a targeted `dotnet test --no-build --filter ...` plus the two checks and commits; the lead's one
-`build-local` on the chunk branch comes before the push;
-the merge group runs the whole population.
+`build-local` on the round's or chunk's branch runs beside CI; the merge group runs the whole population.
 
 Failure shapes: a stack trace is an emitter or runtime bug; `error CS####` is generated C#; a `COBOL####` diagnostic is
 a front-end refusal; a timeout is a loop.
 
 ## Landing
 
-**One integration branch per conceptual chunk** (owner's rule): a suite edition, a defect class (every open
-wrong-answer and crash note), a docs set, a tooling change. Never mix chunks in one branch; never a branch or pull
-request per small fix. Before creating a branch, ask which open chunk branch the work belongs to; a defect a suite branch
-finds is fixed on that suite's chunk. Parallel agents commit on sub-branches in their own worktrees with targeted
-checks only (no `build-local`, no push, no pull request); the lead merges them into the chunk branch, runs
-`build-local` **once**, and lands the chunk as one pull request at a milestone. An agent's bounded run (a few hours,
-a fixed list) is not a milestone: it ends in commits on the chunk branch, and the next run continues that branch. A small pull request of its own is only
-for a red main or nightly that blocks others.
+**Rounds** (owner's rule, `CLAUDE.md`): green work lands now; all the bugs found are fixed at once, in parallel, and land as
+one round; repeat. Agents commit on sub-branches in their own worktrees with targeted checks only (no `build-local`, no
+push, no pull request). The lead merges what is ready into one round branch; what is not ready joins the next round. Tooling,
+a docs set and an edition's suite keep their own branch, one per conceptual chunk, never mixed. Never a branch or pull request
+per small fix, except for a red main or nightly that blocks others.
 
-The chunk lands as a pull request: push the branch, `gh pr create --base main …`, then `gh pr merge <n> --auto`. Main
+Queue as soon as the merged tree builds and the static checks pass (`generate.py --check`, `doc_audits.py --check`,
+`work.py check`, `audit_witness_loss.py --check`). Run `build-local` **once**, beside CI. If it is red, take the pull request
+out of the queue (`gh pr merge <n> --disable-auto`, and dequeue it if it is already in), fix, and queue again.
+
+A round or chunk lands as a pull request: push the branch, `gh pr create --base main …`, then `gh pr merge <n> --auto`. Main
 takes only pull requests through GitHub's merge queue (main's ruleset on GitHub); a direct push to main is refused
 by the server.
 
