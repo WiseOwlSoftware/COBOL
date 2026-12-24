@@ -13,7 +13,9 @@ namespace WiseOwl.Cobol.Compiler.Binding.Repository;
 /// <param name="Records">The records; empty when <paramref name="Failure"/> is not <see cref="RepositoryReadFailure.None"/>.</param>
 /// <param name="Failure">Why the records could not be read.</param>
 /// <param name="Detail">The reader's own words for a <see cref="RepositoryReadFailure.Malformed"/> entry; null otherwise.</param>
-internal readonly record struct RepositoryReadOutcome(IReadOnlyList<RepositoryRecord> Records, RepositoryReadFailure Failure, string? Detail);
+/// <param name="Crossings">The CLR crossing of each method the records hold, by the record itself (reference identity).</param>
+internal readonly record struct RepositoryReadOutcome(IReadOnlyList<RepositoryRecord> Records, RepositoryReadFailure Failure, string? Detail,
+    IReadOnlyDictionary<MethodRecord, MethodCrossing> Crossings);
 
 /// <summary>
 /// ⛔ THE ONE DECODER OF A MODULE'S SIGNATURE ATTRIBUTES (ISO §2023:8.13; DESIGN-external-repository §6.2, §7.4's compiler half):
@@ -51,8 +53,9 @@ internal static class RepositoryReader
         {
             var md = index.Metadata;
             var byName = new Dictionary<(RepositoryUnitKind, string), RepositoryRecord>();
+            var crossings = new Dictionary<MethodRecord, MethodCrossing>(ReferenceEqualityComparer.Instance);
             foreach (TypeDefinitionHandle h in md.TypeDefinitions)
-                if (Unit(md, md.GetTypeDefinition(h)) is { } record && !byName.TryAdd((record.Kind, record.ExternalizedName), record))
+                if (Unit(md, md.GetTypeDefinition(h), crossings) is { } record && !byName.TryAdd((record.Kind, record.ExternalizedName), record))
                     throw new MalformedEntry($"two types carry the unit {record.Kind} '{record.ExternalizedName}'");
             var records = new List<RepositoryRecord>(index.Units.Count);
             foreach (var row in index.Units)
@@ -60,7 +63,7 @@ internal static class RepositoryReader
                     : throw new MalformedEntry($"the index row {row.Kind} '{row.ExternalizedName}' ('{row.Word}') has no unit record of that word"));
             if (byName.Count > 0)
                 throw new MalformedEntry($"the unit {byName.Keys.First().Item1} '{byName.Keys.First().Item2}' is not listed by the index");
-            return new RepositoryReadOutcome(records, RepositoryReadFailure.None, null);
+            return new RepositoryReadOutcome(records, RepositoryReadFailure.None, null, crossings);
         }
         catch (MalformedEntry e)
         {
@@ -71,11 +74,12 @@ internal static class RepositoryReader
             return Fail(RepositoryReadFailure.Malformed, e.Message);
         }
 
-        static RepositoryReadOutcome Fail(RepositoryReadFailure failure, string? detail) => new([], failure, detail);
+        static RepositoryReadOutcome Fail(RepositoryReadFailure failure, string? detail) =>
+            new([], failure, detail, new Dictionary<MethodRecord, MethodCrossing>());
     }
 
     /// <summary>The record a type carries, or null when it carries no <see cref="CobolUnitAttribute"/>.</summary>
-    private static RepositoryRecord? Unit(MetadataReader md, TypeDefinition type)
+    private static RepositoryRecord? Unit(MetadataReader md, TypeDefinition type, Dictionary<MethodRecord, MethodCrossing> crossings)
     {
         Fields? unit = null;
         Fields? skeleton = null;
@@ -148,7 +152,7 @@ internal static class RepositoryReader
                     prototypeEntries.Where(e => e.Prototype == p.Index && e.Formal == f.Formal.Position).Select(e => e.Entry).ToList()))),
                 prototypeEntries.Where(e => e.Prototype == p.Index && e.Formal == CobolPrototypeDescriptionAttribute.ReturningItem)
                     .Select(e => e.Entry).ToList() is { Count: > 0 } r ? Tree(r) : null))),
-            Class: oo ? Class(md, type, kind, unit, properties, definition is null || parameterized ? null : Definition(definition)) : null,
+            Class: oo ? Class(md, type, kind, unit, properties, definition is null || parameterized ? null : Definition(definition), crossings) : null,
             Skeleton: skeleton is null ? null : Skeleton(skeleton, Definition(definition!), unitName),
             Expansion: kind is RepositoryUnitKind.Expansion ? Expansion(unit, unitName) : null);
         var orphan = prototypeFormals.Select(f => f.Prototype).Concat(prototypeEntries.Select(e => e.Prototype))
@@ -193,9 +197,9 @@ internal static class RepositoryReader
     /// properties of its type and, for a class, of the factory type the unit names. Every class has a factory (its own CLR
     /// type, design §6.2 "Anchoring") and no interface has one, so a record that says otherwise is malformed.</summary>
     private static ClassRecord Class(MetadataReader md, TypeDefinition type, RepositoryUnitKind kind, Fields unit, List<Fields> properties,
-        CarriedDefinition? definition)
+        CarriedDefinition? definition, Dictionary<MethodRecord, MethodCrossing> crossings)
     {
-        var methods = Methods(md, type, factory: false);
+        var methods = Methods(md, type, factory: false, crossings);
         var propertyRecords = properties.Select(p => Property(p, isFactory: false)).ToList();
         string? factoryType = unit.Text(nameof(CobolUnitAttribute.FactoryType));
         if (kind is not RepositoryUnitKind.Expansion && (kind is RepositoryUnitKind.Class) != (factoryType is not null))
@@ -207,7 +211,7 @@ internal static class RepositoryReader
                 .Where(t => md.GetString(t.Name) == factoryType && md.GetString(t.Namespace) == ns).ToList();
             if (factory.Count != 1)
                 throw new MalformedEntry($"the factory type '{factoryType}' the class names is {(factory.Count == 0 ? "not in the module" : "in it twice")}");
-            methods.AddRange(Methods(md, factory[0], factory: true));
+            methods.AddRange(Methods(md, factory[0], factory: true, crossings));
             foreach (var (name, value) in SchemaAttributes(md, factory[0].GetCustomAttributes()))
                 if (name == nameof(CobolPropertyAttribute)) propertyRecords.Add(Property(value, isFactory: true));
         }
@@ -231,7 +235,8 @@ internal static class RepositoryReader
     /// <summary>The methods of one CLR type, in metadata order: each method that carries a <see cref="CobolMethodAttribute"/>,
     /// with its formals and returning item. A method without one is no COBOL method, so a formal or a description on it is
     /// malformed; a method of the factory type must say it is one (<see cref="CobolMethodAttribute.IsFactory"/>), and only one.</summary>
-    private static List<MethodRecord> Methods(MetadataReader md, TypeDefinition type, bool factory)
+    private static List<MethodRecord> Methods(MetadataReader md, TypeDefinition type, bool factory,
+        Dictionary<MethodRecord, MethodCrossing> crossings)
     {
         var methods = new List<MethodRecord>();
         foreach (MethodDefinitionHandle h in type.GetMethods())
@@ -251,7 +256,7 @@ internal static class RepositoryReader
             string clrName = md.GetString(definition.Name);
             if (method.Flag(nameof(CobolMethodAttribute.IsFactory)) != factory)
                 throw new MalformedEntry($"the method '{clrName}' is {(factory ? "on the factory type and not" : "a factory method on the object's type, not")} a factory method");
-            methods.Add(new MethodRecord(method.Fixed<string>(nameof(CobolMethodAttribute.Name)),
+            var record = new MethodRecord(method.Fixed<string>(nameof(CobolMethodAttribute.Name)),
                 method.Fixed<string>(nameof(CobolMethodAttribute.ExternalizedName)), factory,
                 method.Kind<RepositoryAccessor>(nameof(CobolMethodAttribute.Accessor)), method.Text(nameof(CobolMethodAttribute.PropertyName)),
                 method.Flag(nameof(CobolMethodAttribute.Override)), method.Flag(nameof(CobolMethodAttribute.Final)),
@@ -259,7 +264,9 @@ internal static class RepositoryReader
                 List(Parallel(method.Kinds<RepositoryRaisingKind>(nameof(CobolMethodAttribute.RaisingKind)),
                     method.Texts(nameof(CobolMethodAttribute.RaisingIdentity)), method.Flags(nameof(CobolMethodAttribute.RaisingFactory)), "RAISING",
                     (kind, identity, isFactory) => new RaisingRecord(kind, identity, isFactory))),
-                Formals(signature.Formals), signature.Returning is null ? null : Tree(signature.Returning), clrName));
+                Formals(signature.Formals), signature.Returning is null ? null : Tree(signature.Returning), clrName);
+            methods.Add(record);
+            crossings.Add(record, MethodCrossing.Of(definition, record.Formals.Count));
         }
         return methods;
     }

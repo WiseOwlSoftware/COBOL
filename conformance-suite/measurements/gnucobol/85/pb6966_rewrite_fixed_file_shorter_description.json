@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: VII.3.8@1985-RECORD-CLAUSE", "cause": "wiseowl-expectation-defect", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: VII.3.8@1985-RECORD-CLAUSE"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: VII.3.8@1985-RECORD-CLAUSE"}}}
+{"verdict": "PASS", "versions": {"3.3-dev r5825": {"verdict": "PASS"}, "4.0-early-dev r5825": {"verdict": "PASS"}}}

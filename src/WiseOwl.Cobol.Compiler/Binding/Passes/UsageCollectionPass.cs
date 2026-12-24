@@ -49,6 +49,9 @@ internal static class UsageCollectionPass
             AddFormalChannels(ctx.Session.Binders.ObjectOf(cls).Data, cls.Symbol.Methods);
             AddFormalChannels(ctx.Session.Binders.FactoryOf(cls).Data, cls.Symbol.FactoryMethods);
         }
+        // An interface's prototypes state the same boundaries as the methods that implement them, in this group or in another
+        // compilation, so the one rule decides both sides.
+        foreach (var (iface, prototypes) in ctx.InterfaceData) AddFormalChannels(prototypes, iface.Prototypes);
         foreach (var unit in ctx.Units) Collect(ctx.Session.Binders.Of(unit).Data, [unit.Bound]);
 
         static IEnumerable<DataItem> OoFormalGroups(IEnumerable<OoMethodSymbol> methods) =>
@@ -60,12 +63,17 @@ internal static class UsageCollectionPass
         }
     }
 
-    /// <summary>The elementary formals of <paramref name="methods"/>: each is a character channel's far end (see
-    /// <see cref="Run"/>). A PROPERTY-clause accessor (§2023:13.18.42) has no LINKAGE formal of its own
-    /// (<see cref="OoMethodSymbol.LinkageFormals"/>): it is a direct field body (OoEmitter.EmitMethod's PropertySubject arm), never a boundary. The ONE statement of
-    /// the rule: the class forests above and an imported method's items (<c>StorageFormPass.ClassifyImportedMethod</c>) read it.</summary>
-    internal static IEnumerable<DataItem> MethodFormalChannels(IEnumerable<OoMethodSymbol> methods) =>
-        methods.SelectMany(m => m.LinkageFormals).Select(f => f.Item).Where(i => !i.IsGroup);
+    /// <summary>The elementary items of <paramref name="methods"/>' boundaries that are a character channel's far end (see
+    /// <see cref="Run"/>): every formal, and each SIGN HOLDER (<see cref="SendersSignStore.IsSignHolder"/>) that is a returning item or
+    /// the subject of a PROPERTY clause. A sign holder can be handed a negative zero (§2023:14.9.25.4 GR6d.2.a) by the other side of
+    /// the boundary, a caller of the implicit "MOVE LS-data-name TO data-name" (§2023:13.18.42.4 GR2) or an implementation of an
+    /// interface's method, which another compilation may hold, so its form is a function of its description alone. Any other returning
+    /// item or property subject (a direct field body, OoEmitter.EmitMethod's PropertySubject arm) crosses as a value. The importing side reads the form
+    /// from the published signature (<c>StorageFormPass.ClassifyImportedMethod</c>).</summary>
+    private static IEnumerable<DataItem> MethodFormalChannels(IEnumerable<OoMethodSymbol> methods) =>
+        methods.Where(m => m.Binding is not null).SelectMany(m => m.Binding!.Formals.Select(f => f.Item).Where(i => m.PropertySubject is null || SendersSignStore.IsSignHolder(i))
+            .Concat(m.Binding!.Returning is { } returning && SendersSignStore.IsSignHolder(returning) ? [returning] : []))
+            .Where(i => !i.IsGroup);
 
     /// <summary>Fill <paramref name="data"/>'s <see cref="DataBindState.WholeGroupReferenced"/> from the whole-group
     /// operands of the bound <paramref name="programs"/> + the boundary-copied program/OO formals
@@ -243,7 +251,18 @@ internal static class UsageCollectionPass
             foreach (var pr in n.Pairs) { P(pr.Source); P(pr.Target); }
             return false;
         }
-        public bool Visit(BoundSetConditions n) { foreach (var (p, _, _) in n.Sets) P(p); return false; }
+        public bool Visit(BoundSetConditions n)
+        {
+            foreach (var (p, condition, toTrue) in n.Sets)
+            {
+                P(p);
+                // The literal is placed "according to the rules for the VALUE clause" (§2023:14.9.39.4 GR6, GR7): a -0 with its sign.
+                if (SendersSignStore.IsSignHolder(p.Item) && (toTrue ? condition.Values[0].Low : condition.FalseValue) is { } literal
+                    && SendersSignStore.IsNegativeZero(literal))
+                    numericStores.Add(new NumericStore(new BoundNumericLiteral(literal), p.Item));
+            }
+            return false;
+        }
         public bool Visit(BoundCallProgram n)
         {
             Op(n.DynamicName);
@@ -412,7 +431,7 @@ internal static class UsageCollectionPass
 
         /// <summary>Record each elementary numeric store of <paramref name="move"/> whose receiver is a SIGN HOLDER and whose
         /// sender may be negative (<see cref="SendersSignStore"/>): the stores through the rules of the MOVE
-        /// statement that can place a negative sign over a zero result at 1985 and 2002 (§1985:VI.6.19.4 GR4b.1), the input
+        /// statement that can place a negative sign over a zero result (§2023:14.9.25.4 GR6d.2.a, §1985:VI.6.19.4 GR4b.1), the input
         /// of <c>StorageFormPass</c>'s computed promotion. Every statement whose text stores by those rules is bound to a
         /// <see cref="BoundMove"/> (the explicit MOVE, MOVE CORRESPONDING's pairs, READ and RETURN INTO, WRITE, REWRITE and
         /// RELEASE FROM, INITIALIZE's REPLACING moves), so this one visit sees them all.</summary>

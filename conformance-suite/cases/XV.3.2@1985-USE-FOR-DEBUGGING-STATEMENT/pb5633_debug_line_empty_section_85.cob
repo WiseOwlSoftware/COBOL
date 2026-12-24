@@ -16,9 +16,9 @@
       *> source statement"). The choice (docs/conformance/3/
       *> D-DEBUG-PROCEDURE.md) is the section header's line: 38, the
       *> line of "S0 SECTION." in this file. GR20a: for the PERFORM
-      *> of S2 "DEBUG-LINE identifies the PERFORM statement", line 42;
+      *> of S2 "DEBUG-LINE identifies the PERFORM statement", line 43;
       *> GR22a: for the fall-through into S2 "DEBUG-LINE identifies
-      *> the previous statement", DISPLAY "BACK" on line 43. The
+      *> the previous statement", DISPLAY "BACK" on line 44. The
       *> compiler's means is the statement's line in its file (the
       *> 1985-GR-XV.3.2.4-12 record), right-justified in DEBUG-LINE.
       *> Why it can fail: a change to the empty section's line (0, the

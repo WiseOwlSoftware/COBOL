@@ -1,7 +1,8 @@
 {
  "rule-id": "1985-GR-VII.3.8.4-3",
  "rule-digest": "346f59a82388",
- "test-ref": "conformance:cases/13.18.43-RECORD/pb1276_record_contains_sizes_file; conformance:cases/13.18.43-RECORD/pb5785_read_into_record_clause_larger; conformance:cases/VII.3.8@1985-RECORD-CLAUSE/pb6966_rewrite_fixed_file_shorter_description",
+ "test-ref": "conformance:cases/13.18.43-RECORD/pb1276_record_contains_sizes_file; conformance:cases/13.18.43-RECORD/pb5785_read_into_record_clause_larger; conformance:cases/14.9.35-REWRITE/pb6966_rewrite_fixed_file_shorter_description",
+ "notes": "retired-witness: conformance:cases/VII.3.8@1985-RECORD-CLAUSE/pb6966_rewrite_fixed_file_shorter_description (the case expected the 1985 reading D-FIXED-REWRITE-SIZE no longer takes; the 14.9.35 case, from 85, replaces it (kb/Work PB8561))",
  "next": {
   "kind": "KEPT",
   "edition": 2023,
