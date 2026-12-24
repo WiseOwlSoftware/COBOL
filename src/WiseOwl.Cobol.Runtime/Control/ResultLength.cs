@@ -41,13 +41,15 @@ public sealed class ResultLength
     [GeneratedCodeCallable]
     public long Occurrences(int minimum, int maximum, int elementBits)
     {
-        if (_answer is not var (count, least, most, answeredBits)) return maximum;
+        if (_answer is null) return maximum;
+        (long count, int least, int? most, int answeredBits) = _answer.Value;
         if (most is null) return Math.Clamp(count, minimum, maximum);
         Int128 unused = (Int128)most.Value - count;
         if (elementBits != answeredBits && elementBits != 0)
         {
-            (unused, var part) = Int128.DivRem(unused * answeredBits, elementBits);
-            if (part < 0) unused--;
+            Int128 bits = unused * answeredBits;
+            unused = bits / elementBits;
+            if (bits < 0 && bits % elementBits != 0) unused--;   // rounded down, as the occurrences in use are rounded up
         }
         long used = (long)Int128.Clamp(maximum - unused, long.MinValue, long.MaxValue);
         return count >= least && count <= most ? Math.Clamp(used, minimum, maximum) : used;
