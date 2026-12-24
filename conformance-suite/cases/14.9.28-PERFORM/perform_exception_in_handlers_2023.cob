@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-46, A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:14.9.28.4 GR21: "Any exception conditions raised during the execution of imperative-statement-2,
 *> imperative-statement-3, imperative-statement-4, or imperative-statement-5 will not cause transfer of control to any of these

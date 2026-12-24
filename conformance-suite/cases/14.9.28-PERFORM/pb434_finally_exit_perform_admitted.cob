@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.28.4-16]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
 *> Fails if EXIT PERFORM in FINALLY is refused, or FIN-SKIPPED or DONE shows another way out.
       *> kb/Work PB434 - ISO/IEC 1989:2023 14.9.28.4 GR16 bans a transfer of control OUT of an exception-
