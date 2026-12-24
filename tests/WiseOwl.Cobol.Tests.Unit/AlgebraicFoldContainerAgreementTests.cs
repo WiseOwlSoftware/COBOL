@@ -43,12 +43,12 @@ public sealed class AlgebraicFoldContainerAgreementTests
         };
     }
 
-    // ── 1. The ONE capacity table: BinaryCapacity is exactly the COMP-5 / BINARY-CHAR..DOUBLE set ──────────
+    // ── 1. The ONE capacity table: BinaryCapacity is exactly the COMP-5 / BINARY-CHAR..DOUBLE set and USAGE INDEX (DOC-A.1-211) ───────────
 
     [Fact]
     public void BinaryCapacityUsageSet_IsExactlyTheContainerFamily()
     {
-        var expected = new[] { Usage.Comp5, Usage.BinaryChar, Usage.BinaryShort, Usage.BinaryLong, Usage.BinaryDouble };
+        var expected = new[] { Usage.Comp5, Usage.BinaryChar, Usage.BinaryShort, Usage.BinaryLong, Usage.BinaryDouble, Usage.Index };
         foreach (Usage usage in System.Enum.GetValues<Usage>())
         {
             bool inFamily = System.Array.IndexOf(expected, usage) >= 0;

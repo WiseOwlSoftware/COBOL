@@ -156,7 +156,7 @@ public sealed class BoundValueWalkDriftTests
     public void CancelYieldsItsDynamicNameFromTheTuple()
     {
         var name = (BoundOperand)Uninit(typeof(BoundComputedOperand));
-        var cancel = new BoundCancel([((string?)null, (BoundOperand?)name)], true);
+        var cancel = new BoundCancel([((string?)null, (BoundOperand?)name, null)], true);
         Assert.Same(name, Assert.Single(cancel.OwnValueParts()));
     }
 
@@ -206,7 +206,7 @@ public sealed class BoundValueWalkDriftTests
         { "per-evaluation window", () => IfOf(Cond<BoundUdfEvaluated>("Inner", Cond<BoundClassCondition>("Operand", FunctionOperand()))) },
         { "table comparison step", () => IfOf(Cond<BoundTableComparison>("RightOnly", new TableComparisonStep(null, Cond<BoundClassCondition>("Operand", FunctionOperand())))) },
         { "negated class condition", () => IfOf(Cond<BoundNot>("Operand", Cond<BoundClassCondition>("Operand", FunctionOperand()))) },
-        { "CANCEL target", () => new BoundCancel([((string?)null, (BoundOperand?)FunctionOperand())], true) },
+        { "CANCEL target", () => new BoundCancel([((string?)null, (BoundOperand?)FunctionOperand(), null)], true) },
     };
 
     [Theory]

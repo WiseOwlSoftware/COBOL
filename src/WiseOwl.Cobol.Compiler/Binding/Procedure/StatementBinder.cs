@@ -155,11 +155,12 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
     /// program-name (<see cref="ExternalizedProgramName"/>), which a CALL's literal-1 names.</summary>
     internal IReadOnlyDictionary<ExternalizedProgramName, CalleeSignature>? NestedCallables { get; set; }
 
-    /// <summary>The programs of the compilation group a CALL or CANCEL literal-1 of THIS unit can name, each by its externalized name: the
-    /// run-time resolver's four scope arms asked at bind time (<c>BinderDriver.ProgramsVisibleFrom</c>), which the cross-reference's CALL graph
-    /// reads (DESIGN-listing.md section 6.7.1, "The program-name literal"). A name not in it is an external program. Null unless the listing
-    /// records references (section 9). Set where <see cref="NestedCallables"/> is.</summary>
-    internal IReadOnlyDictionary<ExternalizedProgramName, BoundUnit>? ProgramsInScope { get; set; }
+    /// <summary>The program of the compilation group a CALL or CANCEL literal-1 of THIS source element reaches by an externalized name, or
+    /// null when the name is of a program compiled elsewhere: the run-time resolver's four scope arms asked at bind time
+    /// (<c>BinderDriver.ProgramVisibleFrom</c>). A CALL that writes a literal beside a program-prototype-name asks it whether the
+    /// literal reaches the prototype's program, and the cross-reference's CALL graph reads it (DESIGN-listing.md section 6.7.1, "The
+    /// program-name literal"). Set by every maker of a statement binder that binds a procedure division, a class body's included.</summary>
+    internal Func<ExternalizedProgramName, BoundUnit?>? ProgramReached { get; set; }
 
     /// <summary>The unit's RECURSIVE attribute — explicit, or inherited per §2023:11.10.4 GR4 (§2023:14.9.7.3 SR1 bans COMMIT/ROLLBACK in a recursive source element). Set by BinderDriver.</summary>
     public bool UnitRecursive { get; set; }

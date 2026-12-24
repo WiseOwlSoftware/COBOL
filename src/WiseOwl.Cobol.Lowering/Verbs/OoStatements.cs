@@ -34,12 +34,6 @@ internal sealed partial class OoEmitter
         _ => throw new InvalidOperationException($"OoEmitter: the binder produced an INVOKE of no call form ('{inv.Form}')"),
     };
 
-    /// <summary>Whether the sequence <paramref name="s"/> identifies its operands (<see cref="BoundIdentify"/>) ahead of an INVOKE, or of a function's activation, among its own steps: the
-    /// activation's BY REFERENCE views read the identified storage from inside their lambdas throughout (§2023:14.9.23.4 GR7a, §2023:14.2.3 GR8), so the sequence is one capture frame
-    /// (<see cref="PlaceIdentification.InCaptureFrame"/>) around the identification and every step that reads it.</summary>
-    internal static bool CapturesIdentification(BoundStatement s) =>
-        s is BoundSequence { Steps: var steps } && steps.Any(step => step is BoundIdentify) && steps.Any(step => step is BoundInvoke or BoundInvokeUniversal or BoundCallProgram);
-
     /// <summary>Every invocation of the standard class BASE's New (ISO §2023:16.2.1) — through a class-name (§2023:14.9.23.3
     /// SR3), a FACTORY OF reference (§2023:14.9.23.3 SR4 a/c) or SELF/SUPER in a factory method (§2023:14.9.23.3 SR4 f/h) —
     /// reaches the ONE body <c>__FACTORY_BASE.__New</c> on the factory object the form names, so

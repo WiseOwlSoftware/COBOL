@@ -3,6 +3,6 @@
  "rule-digest": "a4e61e1beac1",
  "verdict": "DOCUMENTED-NON-SUPPORT",
  "code-location": "docs/CONFORMANCE.md#2014-DOC-A.3-15; src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#PictureAnalyzer",
- "test-ref": "conformance:cases/A@2014-Rules/2014-DOC-A_3-15",
+ "test-ref": "conformance:cases/A@2014-Rules/2014-DOC-A_3-15; conformance:wiseowl/cases/13.18.60-USAGE/pb8596-not-provided-usage-redefined",
  "notes": "§2014:A.3 item 15. The endianness-phrase on a decimal floating usage, refused COBOL1564 with its usage: this case."
 }

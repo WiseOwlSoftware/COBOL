@@ -3,6 +3,6 @@
  "rule-digest": "e4c82635dd7f",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Control/ArgumentConformance.cs#StrongTypeViolation",
- "test-ref": "conformance:cases/14.8.1@2014-Parameters/2014-SR-14_8_1_1-p2; conformance:cases/14.8.2.2-Group-items/pb427-strong-group-argument-not-same-type; conformance:cases/14.8.2.2-Group-items/pb427_same_type_by_position; conformance:cases/14.7.1@2002-Parameters/2002-SR-14_7_1_1-p2; conformance:cases/8.5@2014-Data-description-and-representation/2014-GR-8_5_3-p6",
+ "test-ref": "conformance:cases/14.8.1@2014-Parameters/2014-SR-14_8_1_1-p2; conformance:cases/14.8.2.2-Group-items/pb427-strong-group-argument-not-same-type; conformance:cases/14.8.2.2-Group-items/pb427_same_type_by_position; conformance:cases/14.7.1@2002-Parameters/2002-SR-14_7_1_1-p2; conformance:cases/8.5@2014-Data-description-and-representation/2014-GR-8_5_3-p6; conformance:cases/14.8.2.2-Group-items/pb8584_typed_group_argument_of_a_program",
  "notes": "§2014:14.8.1.1 p2. Arms: strong argument with a plain formal refused (this case, COBOL1688); strong formal with plain argument (pb427-strong-group-argument-not-same-type); same type accepted (2002-SR-14_7_1_1-p2, pb427_same_type_by_position); two different strong types (2014-GR-8_5_3-p6)."
 }
