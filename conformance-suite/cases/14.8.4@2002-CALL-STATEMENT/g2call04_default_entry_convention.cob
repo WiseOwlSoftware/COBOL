@@ -4,7 +4,6 @@
       *>     2014-GR-14.9.4.3-10]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.4.4 GR10 is the same rule in 2023. Fails if the
       *> called program does not receive the argument or does not
