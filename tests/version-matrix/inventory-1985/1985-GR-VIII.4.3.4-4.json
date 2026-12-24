@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VIII.4.3.4-4",
  "rule-digest": "461293e81777",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/StoreTable.cs; src/WiseOwl.Cobol.Runtime/IO/KeyedStore.cs; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#Attach",
  "test-ref": "conformance:cases/VIII.4.3@1985-DELETE-STATEMENT/g85_bf31_01",
+ "notes": "§1985:VIII.4.3.4 GR4: \"After the successful execution of a DELETE statement, the identified record has been logically ...\" Observed at --std 85: the deleted record was found neither by random READ or DELETE nor by READ NEXT, also after CLOSE and OPEN. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (GR-14.9.10.4-5).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

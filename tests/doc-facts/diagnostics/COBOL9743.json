@@ -1,0 +1,11 @@
+{
+  "code": "COBOL9743",
+  "entries": [
+    {
+      "source": "parser",
+      "id": "COBOL9743",
+      "severity": "error",
+      "title": "A limit of this compiler is passed: {0}."
+    }
+  ]
+}

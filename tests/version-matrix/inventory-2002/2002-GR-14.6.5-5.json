@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.6.5-5",
  "rule-digest": "d323eadab533",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs#CorrMatch; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs#CorrMembers; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs#RuleFiveExcludesSubordinates",
  "test-ref": "conformance:cases/14.7.6-CORRESPONDING/l1c04_corr_occurs_redefines_subordinate; conformance:cases/14.7.6-CORRESPONDING/pb229_corresponding_filler_group_rule4",
+ "notes": "§2002:14.6.5 GR5 \"Neither data item is subordinate to a group item that is subordinate to D1 or D2 ...\" Observed at 2002: items under an OCCURS or REDEFINES group of D1 were not paired. Link right: GR-14.7.6-5 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

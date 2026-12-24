@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VIII.2.4.4-4",
  "rule-digest": "aacc763f8e2f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#KeyedAccess",
  "test-ref": "conformance:cases/12.4.5-File-control/l1c12_access_mode_random_dynamic",
+ "notes": "§1985:VIII.2.4.4 GR4: \"If the access mode is dynamic, records in the file may be accessed sequentially ...\" Observed at --std 85: one OPEN mixed random READ, WRITE, REWRITE, DELETE with START and READ NEXT. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (GR-12.4.5.5.3-4).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

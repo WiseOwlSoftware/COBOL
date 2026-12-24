@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-X.3.1.4-3",
  "rule-digest": "84b2bf61a47d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CallProgram; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CancelContained; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CancelNode; src/WiseOwl.Cobol.Lowering/DataDivision/RecordStructEmitter.cs#__ResetStatics",
  "test-ref": "conformance:cases/11.10-PROGRAM-ID/l1c21_initial_program_state; conformance:cases/14.6.2.3.2-Initial-state/l1c15_initial_container_resets_nested",
+ "notes": "§1985:X.3.1.4 GR3: \"The INITIAL clause specifies that the program is initial. When an initial program is called, it and any programs contained within it are ...\" Observed at --std 85: the INITIAL program and its contained ones were in the initial state at each call. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (GR-11.10.4-3, GR-14.6.2.3.2-2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

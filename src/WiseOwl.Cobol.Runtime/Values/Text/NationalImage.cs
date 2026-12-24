@@ -32,7 +32,7 @@ public static class NationalImage
     /// a fresh image) and <see cref="WriteWindow"/> (into a copy of an existing one), exactly as
     /// the USAGE BIT codec's one bit-order law is shared by <see cref="CobolBits.Pack"/> and <see cref="CobolBits.WriteWindow"/>, so the two cannot
     /// disagree about which byte comes first.</summary>
-    private static void Put(char[] buf, int at, char c)
+    private static void Put(Span<char> buf, int at, char c)
     {
         buf[at] = StorageByte.ToChar((byte)(c >> 8));
         buf[at + 1] = StorageByte.ToChar((byte)c);
@@ -58,9 +58,12 @@ public static class NationalImage
     /// the storage image of one that cannot is decided once, DOC-A.1-33) — never the code unit's truncated low-order
     /// byte, which would turn U+20AC into U+00AC through a national REDEFINES view.</para></summary>
     [GeneratedCodeCallable]
-    public static string ReadWindow(string? image, int startByte, int positions)
+    public static string ReadWindow(string? image, int startByte, int positions) => image is null ? "" : ReadWindow(image.AsSpan(), startByte, positions);
+
+    /// <summary>The read rule of <see cref="ReadWindow(string?, int, int)"/> over the characters <paramref name="image"/>, whatever holds them.</summary>
+    internal static string ReadWindow(ReadOnlySpan<char> image, int startByte, int positions)
     {
-        if (image is null || startByte < 0) return "";   // no storage (CobolString.Window)
+        if (startByte < 0) return "";   // no storage (CobolString.Window)
         var chars = new char[positions];
         for (int i = 0; i < positions; i++)
         {
@@ -95,14 +98,20 @@ public static class NationalImage
     {
         if (image is null || startByte < 0) return image ?? "";   // a store into no storage is lost (CobolString.Window)
         var edit = new ImageEdit(image);   // the one copy-on-write edit
-        var buf = edit.Buffer;
+        StoreWindow(edit.Chars, startByte, positions, value);
+        return edit.ToImage();
+    }
+
+    /// <summary>The store rule of <see cref="WriteWindow"/>, made in place in the characters <paramref name="image"/>.</summary>
+    internal static void StoreWindow(Span<char> image, int startByte, int positions, string value)
+    {
+        if (startByte < 0) return;   // a store into no storage is lost (CobolString.Window)
         for (int i = 0; i < positions; i++)
         {
             int hi = startByte + BytesPerNational * i;
-            if (hi + 1 >= edit.Length) break;
-            Put(buf, hi, i < value.Length ? value[i] : ' ');
+            if (hi + 1 >= image.Length) break;
+            Put(image, hi, i < value.Length ? value[i] : ' ');
         }
-        return edit.ToImage();
     }
 
     /// <summary>The national CONTENT a whole storage image becomes in a receiver whose length is the content's — a

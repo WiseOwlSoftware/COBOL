@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.8.16.3-1",
  "rule-digest": "aada90d63f1b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ControlFlowBinder.cs#BindGoTo; src/WiseOwl.Cobol.Lowering/StatementEmitter.cs#BoundGoTo; src/WiseOwl.Cobol.Lowering/EmitterState.cs#TransferOutNodes",
  "test-ref": "conformance:cases/14.9.17-GO-TO/pb413_go_to_out_of_inline_perform",
+ "notes": "§2002:14.8.16.3 GR1 \"When a GO TO statement represented by format 1 is executed, control is transferred to procedure-name-1.\" Observed at 2002: control went to the named procedure, inside and out of a performed range. Link right: GR-14.9.17.4-1 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

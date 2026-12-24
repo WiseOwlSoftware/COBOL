@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-VI.6.21.3-8",
  "rule-digest": "41367a6bc1d0",
- "test-ref": "conformance:cases/14.9.28-PERFORM/pb432_varying_brace_group",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/PerformVaryingBinder.cs#CheckVaryingOperandRules",
+ "test-ref": "conformance:cases/14.9.28-PERFORM/pb432_varying_brace_group; conformance:cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-varying-not-integer-from-index; conformance:cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-varying-from-index-by-not-integer; conformance:cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-varying-from-index-by-literal",
+ "notes": "§1985:VI.6.21.3 SR8: With an index-name in FROM, noninteger VARYING, AFTER or BY operands are rejected.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

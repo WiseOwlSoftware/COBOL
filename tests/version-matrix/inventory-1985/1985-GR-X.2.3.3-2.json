@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-X.2.3.3-2",
  "rule-digest": "e059a7786fb5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#BindUnitData; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#InheritGlobalSubtree; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#ReserveInheritedMemberNames; src/WiseOwl.Cobol.Compiler/Binding/NameTables/ConstantNames.cs#DropShadowedConstants; src/WiseOwl.Cobol.Compiler/Binding/NameTables/FileNames.cs#HideShadowedFiles; src/WiseOwl.Cobol.Compiler/Binding/NameTables/ConfigurationNames.cs#HideShadowedSymbolics; src/WiseOwl.Cobol.Compiler/Binding/NameTables/NameSet.cs#NearestInNameSet; src/WiseOwl.Cobol.Compiler/Binding/NameTables/Declarations.cs#DeclaredNearerThan; src/WiseOwl.Cobol.Compiler/Binding/NameTables/DataNames.cs#NearestDeclaring; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs; src/WiseOwl.Cobol.Compiler/Binding/LinkageBinder.cs#CallBindExternalAndGlobal; src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs; src/WiseOwl.Cobol.Runtime/Control/RunUnit.cs#RunUnit; src/WiseOwl.Cobol.Compiler/Binding/ConfigurationStep.cs#Inherit; src/WiseOwl.Cobol.Compiler/Binding/NameTables/ConfigurationNames.cs#MnemonicNamed",
  "test-ref": "conformance:cases/X.2.3@1985-STRUCTURE/g85_f06_05",
+ "notes": "§1985:X.2.3.3 GR2: \"A COBOL source program which is directly or indirectly contained within another program is considered in these specifications as a separate ...\" Observed at --std 85: contained programs kept their own names and data and used the container's global data, alphabet, class, switch conditions and currency sign. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (GR-8.4.6.2.1-1, GR-13.18.27.4-2, GR-8.6.7-2, GR-9.1.5-2, GR-12.3.4-1, GR-12.3.7.4-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

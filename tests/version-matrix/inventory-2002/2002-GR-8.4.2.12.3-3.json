@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-8.4.2.12.3-3",
  "rule-digest": "499c8859348e",
- "test-ref": "conformance:cases/8.4.3.13-Program-address-identifier/l1m7_program_address_prototype_restricted",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetAddressBinder.cs#BindSetProgramAddress; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetAddressBinder.cs#RestrictedReceiverNeedsPrototype",
+ "test-ref": "conformance:cases/8.4.3.13-Program-address-identifier/l1m7_program_address_prototype_restricted; conformance:cases/8.4.3.13-Program-address-identifier/l1m7-program-address-prototype-signature",
+ "notes": "§2002:8.4.2.12.3 GR3: \"When program-prototype-name-1 is specified, the program-address-identifier has the characteristics of a program-pointer restricted to program-prototype-name-1\". Observed at --std 2002: the address goes to a pointer restricted to the same prototype and is refused with COBOL1959 for another. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (GR-8.4.3.13.4-3).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

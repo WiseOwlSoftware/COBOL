@@ -59,7 +59,7 @@ public sealed record LinkageFormal(DataItem Item, int Position, string CarrierFi
 }
 
 /// <summary>The synthesized run-unit backing of one EXTERNAL record (ISO §2023:13.18.22 / §2023:8.6.7): the emitter
-/// renders <c>private ref string {BackingClrName} =&gt; ref ExternalStore.Cell({ExternalName}, «seed»).Ref;</c>
+/// renders <c>private StorageCell {CellClrName} =&gt; ExternalStore.Cell({ExternalName}, «factory of the seeded cell»);</c>
 /// and every reference windows it through the Tier-B view machinery. <see cref="Record"/> carries the record's own
 /// DataItem, which is ALL the emitter needs: the seed is composed by the ONE Tier-B seeder
 /// (<c>ImageInitializer.ImageInitOf</c>), with VALUEs suppressed for a plain external item — whose VALUE takes
@@ -68,7 +68,7 @@ public sealed record LinkageFormal(DataItem Item, int Position, string CarrierFi
 /// initialized at initial state "except for those with the CONSTANT RECORD clause"). ⛔ There is no precomputed
 /// InitImage field any more: it was a SECOND seeder, hand-rolled in the binder from a char-fill model that
 /// predated the pinned byte forms.</summary>
-/// <param name="CellClrName">The <c>StorageCell</c> property the backing is defined over
+/// <param name="CellClrName">The <c>StorageCell</c> property that is the record's storage
 /// (<c>RedefinesClass.BackingCellClrName</c>) — the cell holds BOTH halves of the one shared area, its byte image
 /// and its MANAGED SLOTS, so a pointer-class member of an external record addresses the same storage every other
 /// describer does.</param>
@@ -294,10 +294,8 @@ internal sealed class LinkageBinder(DataBinder data)
     {
         if (g.Class is { Tier: RedefinesTier.StringCanonical } cls)
         {
-            // the root rides the backing and the cell, so the emitter reads the class's form (cell-backed or not, its cell a field or computed) off the model, not the name
-            yield return new(cls.BackingClrName, CallBridgeKind.Backing, g);
-            if (cls.IsCellBacked)
-                yield return new(cls.BackingCellClrName, CallBridgeKind.Cell, g);
+            // the class's one storage member: its cell (a field or computed, which the emitter reads off the model through the root), or the string field of a class with none
+            yield return cls.IsCellBacked ? new(cls.BackingCellClrName, CallBridgeKind.Cell, g) : new(cls.BackingClrName, CallBridgeKind.Backing, g);
             // An AREA formal's carrier IS this pointer (LinkageFormal.IsArea), so the bridge names the formal too: the one the class
             // is laid over (RedefinesClass.AreaFormal).
             if (cls.BasedPointerField is { } addr)

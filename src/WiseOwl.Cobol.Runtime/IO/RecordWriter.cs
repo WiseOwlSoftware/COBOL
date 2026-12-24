@@ -104,16 +104,17 @@ internal sealed class RecordWriter : IDisposable
         BaseStream.Flush();
     }
 
-    /// <summary>Send the whole records to the host, from any thread. A refusal leaves them in the areas for the statement that sends them
-    /// next.</summary>
-    public void TrySendWholeRecords()
+    /// <summary>Send the whole records to the host, from any thread. A refusal (false) leaves them in the areas for the statement that sends
+    /// them next.</summary>
+    public bool TrySendWholeRecords()
     {
         try
         {
             lock (_gate)
                 if (_whole > _start) Send(_whole);
+            return true;
         }
-        catch (Exception e) when (e is IOException or ObjectDisposedException or UnauthorizedAccessException) { }
+        catch (Exception e) when (e is IOException or ObjectDisposedException or UnauthorizedAccessException) { return false; }
     }
 
     private void Send(int to)
@@ -130,7 +131,7 @@ internal sealed class RecordWriter : IDisposable
     }
 
     /// <summary>Cut off what the host took of a refused write. A host that refuses this too leaves the part in the file, and the next
-    /// OPEN EXTEND reports it ('39').</summary>
+    /// OPEN EXTEND reports it ('39', and '30' for RECORD VARYING).</summary>
     private void CutBackTo(long at)
     {
         if (at < 0) return;
@@ -181,10 +182,11 @@ internal sealed class RecordWriter : IDisposable
     private static readonly ConditionalWeakTable<RecordWriter, object?> Live = [];
 
     /// <summary>Send the whole records of every open writer to the operating environment: the process was told to end, and no run
-    /// unit will CLOSE its files. A writer the host refuses does not keep the others back.</summary>
+    /// unit will CLOSE its files. A writer the host refuses does not keep the others back, and is named (<see cref="LostRecords"/>).</summary>
     internal static void ReleaseAll()
     {
-        foreach (var (writer, _) in Live) writer.TrySendWholeRecords();
+        foreach (var (writer, _) in Live)
+            if (!writer.TrySendWholeRecords()) LostRecords.ReportUnsent(HostFile.FileOf(writer.BaseStream).Name);
     }
 
     /// <summary>What ends a process without unwinding it — an interrupt from the terminal, a termination request, a terminal or

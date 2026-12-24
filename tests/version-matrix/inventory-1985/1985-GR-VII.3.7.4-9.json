@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VII.3.7.4-9",
  "rule-digest": "5eb8a029486f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/LinageControl.cs#PositionOnLogicalPage",
  "test-ref": "conformance:cases/8.4.3.14-LINAGE-COUNTER/pb578_advancing_page_overflow_85; conformance:cases/VII.4.7@1985-WRITE-STATEMENT/w85_pb7142_rd_absent_linage_counter",
+ "notes": "§1985:VII.3.7.4 GR9: LINAGE-COUNTER 1 at OPEN, raised by each WRITE, 1 on a new page; one per file, qualification required with two (COBOL5997); a store into it refused (COBOL2026). The code location is that of the linked rule (GR-13.18.34.4-7).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

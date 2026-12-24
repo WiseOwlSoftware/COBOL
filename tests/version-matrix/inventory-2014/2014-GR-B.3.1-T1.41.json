@@ -3,6 +3,6 @@
  "rule-digest": "fe31c1b68d7c",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Editions/CobolCharacterRepertoire.Table.cs#CobolCharacterRepertoire.B2014Letters; src/WiseOwl.Cobol.Editions/CobolCharacterRepertoire.cs#CobolCharacterRepertoire.PositionOf",
- "test-ref": "conformance:cases/B.3@2014-Rules/2014-GR-B_3_1-T1_41; conformance:cases/C.2@2002-Rules/2002-GR-C_2_1-T1_19-2; unit:AnnexBCDriftTests.Edition2014Repertoire_IsAnnexB_WithSpecialAndCombiningMedial; conformance:cases/B.3@2014-Rules/2014-GR-B_3_1-T1_41-2; conformance:cases/B.3@2014-Rules/2014-GR-B_3_1-T1_41-3",
- "notes": "§2014:B.3.1 row Georgian 10A0-10C5, 10D0-10F6. Arms: the four range ends inside a word: 2002-GR-C_2_1-T1_19-2; at the start and at the end of a word: this case; every code point of the ranges and its neighbours: the unit test; 10C7 and 10F7 refused: the refusal cases placed with this one."
+ "test-ref": "conformance:cases/B.3@2014-Rules/2014-GR-B_3_1-T1_41; unit:AnnexBCDriftTests.Edition2014Repertoire_IsAnnexB_WithSpecialAndCombiningMedial; conformance:cases/B.3@2014-Rules/2014-GR-B_3_1-T1_41-2; conformance:cases/B.3@2014-Rules/2014-GR-B_3_1-T1_41-3; conformance:wiseowl/cases/C.2@2002-Rules/2002-GR-C_2_1-T1_19-2",
+ "notes": "§2014:B.3.1 row Georgian 10A0-10C5, 10D0-10F6. Arms: the four range ends inside a word: 2002-GR-C_2_1-T1_19-2; at the start and at the end of a word: this case; every code point of the ranges and its neighbours: the unit test; 10C7 and 10F7 refused: the refusal cases placed with this one. retired-witness: conformance:cases/C.2@2002-Rules/2002-GR-C_2_1-T1_19-2 (the test moved to the wiseowl tree, as its result is the implementor's)"
 }

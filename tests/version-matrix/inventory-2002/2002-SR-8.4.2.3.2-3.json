@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-8.4.2.3.2-3",
  "rule-digest": "abb088585584",
- "test-ref": "conformance:cases/8.4.3.3-Reference-modification/pb8-refmod-of-refmod-data; conformance:cases/8.4.3.3-Reference-modification/pb8-refmod-of-refmod-function",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReferenceResolver.cs#Resolve; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindIntrinsic; src/WiseOwl.Cobol.Compiler/Binding/RefModBinder.cs#ScreenRefModCount; src/WiseOwl.Cobol.Compiler/Binding/RefModBinder.cs#RefModOf; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#FinishIntrinsic",
+ "test-ref": "conformance:cases/8.4.3.3-Reference-modification/pb8-refmod-of-refmod-data; conformance:cases/8.4.3.3-Reference-modification/pb8-refmod-of-refmod-function; conformance:cases/8.4.3.3-Reference-modification/pb6304-inline-invocation-ref-mod-twice; conformance:cases/8.4.3.3-Reference-modification/pb6304_inline_invocation_ref_mod_in_range",
+ "notes": "§2002:8.4.2.3.2 SR3: \"Identifier-1 shall not be a reference-modification format identifier\". Observed at --std 2002: refused with COBOL1630. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (SR-8.4.3.3.3-3).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

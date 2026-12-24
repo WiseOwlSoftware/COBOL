@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.8.12.3-5",
  "rule-digest": "209c22f19a4c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/EvaluateBinder.cs#Bind; src/WiseOwl.Cobol.Lowering/Verbs/EvaluateEmitter.cs#Emit",
  "test-ref": "conformance:cases/8.8.4.13-Order-of-evaluation-of-conditions/udf_per_eval",
+ "notes": "§2002:14.8.12.3 GR5 \"The execution of the EVALUATE statement then proceeds as follows: a) If a WHEN phrase is ...\" Observed at 2002: only the first selected WHEN ran, its body did not fall into the next, WHEN OTHER ran when none matched, nothing ran without it. Link right: GR-14.9.13.4-5 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

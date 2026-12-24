@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-IX.4.7.4-9",
  "rule-digest": "ed89951360a6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindStart; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#comparisonOperator; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#RecordKeyNameOf",
  "test-ref": "conformance:cases/8.7.5-Relational-operators/pb333_start_general_relation_operators",
+ "notes": "§1985:IX.4.7.4 GR9: END-START ends the statement: what follows it runs unconditionally. The code location is that of the linked rule (FMT-14.9.41.2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

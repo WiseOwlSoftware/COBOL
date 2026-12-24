@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VII.4.6.4-4",
  "rule-digest": "c458ad37989c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/UseTierEmitter.cs#EmitScopeTiers; src/WiseOwl.Cobol.Runtime/IO/OpenModeMachine.cs#OpenedModeView; src/WiseOwl.Cobol.Runtime/IO/OpenModeMachine.cs#UseModeView; src/WiseOwl.Cobol.Runtime/IO/OpenModeMachine.cs#OpenModeView; src/WiseOwl.Cobol.Runtime/Control/CallAbi.cs#ICobolProgram; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CallProgram; src/WiseOwl.Cobol.Lowering/EcEmitter.cs#EmitDispatchSelector; src/WiseOwl.Cobol.Lowering/EcEmitter.cs#EmitIoCheckEc; src/WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#EmitProgramClass; src/WiseOwl.Cobol.Lowering/Verbs/CallEmitter.cs#PropagationPickup; src/WiseOwl.Cobol.Lowering/EcEmitter.cs#EcDispatchNode",
  "test-ref": "conformance:cases/VII.4.6@1985-USE-STATEMENT/g85_bf28_01",
+ "notes": "§1985:VII.4.6.4 GR4: \"When file-name-1 is specified explicitly, no other USE statement applies to file-name-1.\" Observed at --std 85: with a USE for the file and one for INPUT, only the file's procedure ran for the named file and the INPUT procedure ran for the unnamed one. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (GR-14.9.49.4-5, GR-14.9.49.4-6, GR-14.9.49.4-3).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

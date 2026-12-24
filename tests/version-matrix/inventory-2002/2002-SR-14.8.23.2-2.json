@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-14.8.23.2-2",
  "rule-digest": "a216fbc0b549",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#BindMerge",
  "test-ref": "conformance:cases/14.9.24-MERGE/l1c18-merge-file-not-sort-merge",
+ "notes": "§2002:14.8.23.2 SR2 \"File-name-1 shall be described in a sort-merge file description entry in the data division.\" Observed at 2002: an FD as file-name-1 is refused COBOL1757. Link right: SR-14.9.24.3-2 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

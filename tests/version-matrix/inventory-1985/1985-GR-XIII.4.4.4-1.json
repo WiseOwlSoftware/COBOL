@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-XIII.4.4.4-1",
  "rule-digest": "6ddd009fe26b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Initiate; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#SumPresentable; src/WiseOwl.Cobol.Runtime/IO/SumCounters.cs#SumEntry; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PageFeed; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#ApplyNextGroup; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#ProcessControlFootings; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#BeginGroup; src/WiseOwl.Cobol.Runtime/IO/SumCounters.cs#EndOfGroupSumReset",
  "test-ref": "conformance:cases/XIII.4.4@1985-INITIATE-STATEMENT/g85_f29_08",
+ "notes": "§1985:XIII.4.4.4 GR1 \"The INITIATE statement performs the following initialization functions for each named report: ...\". Observed at 85: counters 0, LINE-COUNTER 0 and PAGE-COUNTER 1 for both reports, also at a second INITIATE. The named suite cases were run at 85 and pass. The code location is that of the linked rule (GR-14.9.21.4-1, GR-8.4.3.15.4-2, GR-8.4.3.15.4-3, GR-13.18.54.4-2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

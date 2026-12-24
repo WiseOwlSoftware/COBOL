@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-VI.6.21.3-12",
  "rule-digest": "a14555a8f3af",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4",
  "test-ref": "conformance:cases/VI.6.21@1985-PERFORM-STATEMENT/g85_bf17_02",
+ "notes": "§1985:VI.6.21.3 SR12: PERFORM VARYING with six AFTER phrases accepted.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.1.3-4",
  "rule-digest": "6574f29db7ad",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OoDataBinder.cs#BindMethodData",
  "test-ref": "conformance:cases/8.4.3.4-Inline-method-invocation/pb1051_method_by_value",
+ "notes": "§2002:14.1.3 GR4 \"Both the BY REFERENCE and the BY VALUE phrases are transitive across the parameters that follow ...\" Observed at 2002: \"a by value b c by reference d e\": b and c kept the caller's items unchanged, d and e changed them; no phrase first is by reference. Link right: GR-14.2.3-4 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

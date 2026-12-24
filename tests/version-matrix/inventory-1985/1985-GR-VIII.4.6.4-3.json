@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VIII.4.6.4-3",
  "rule-digest": "587d12b27161",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#Rewrite; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Rewrite; src/WiseOwl.Cobol.Runtime/IO/RecordArea.cs#Stored",
  "test-ref": "conformance:cases/14.9.35-REWRITE/l1c25_rewrite_length_differs",
+ "notes": "§1985:VIII.4.6.4 GR3: \"In level 1, the number of character positions in the record referenced by record-name-1 ...\" Observed at --std 85: records of 3 and 6 characters were replaced by 6 and 2 characters, and read back at the new length. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (GR-14.9.35.4-18).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

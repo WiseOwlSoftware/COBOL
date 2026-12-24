@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-14.8.23.2-11",
  "rule-digest": "e0256bc919dc",
- "test-ref": "conformance:cases/14.9.24-MERGE/pb1139_same_clauses_legal",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#SameClauses; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#BindIoControl; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#ScreenSameClauses",
+ "test-ref": "conformance:cases/14.9.24-MERGE/pb1139_same_clauses_legal; conformance:cases/14.9.24-MERGE/pb1139-merge-same-area; conformance:cases/14.9.24-MERGE/pb1139-merge-same-record-area; conformance:cases/14.9.24-MERGE/pb6488-s3-merge-same-area-2002",
+ "notes": "§2002:14.8.23.2 SR11 \"No pair of file-names in a MERGE statement may be specified in the same SAME AREA, ...\" Observed at 2002: SAME AREA, SORT-MERGE AREA and RECORD AREA pairs are refused COBOL1757, GIVING files in SAME RECORD AREA compile. Link right: SR-14.9.24.3-11 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

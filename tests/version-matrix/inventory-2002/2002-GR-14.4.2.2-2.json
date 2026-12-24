@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.4.2.2-2",
  "rule-digest": "b7c435135bf9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#ifStatement; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#statementBlock; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#conditionalPhrases",
  "test-ref": "conformance:cases/14.5.3.2-Explicit-scope-termination/l1_if_nested_else_endif_match",
+ "notes": "§2002:14.4.2.2 GR2 \"for a single imperative statement contained within another statement, by a) any element that terminates an ...\" Observed at 2002: an imperative statement inside IF or ADD SIZE ERROR ended at ELSE, NOT SIZE ERROR or the container's end. Link right: GR-14.5.3.3-2 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -45,18 +45,16 @@ internal sealed class TreeEmission
     /// <param name="profileOwners">The class that declares each <c>NumProfile</c> field the unit's code may name (<see cref="ProfileOwners"/>).</param>
     /// <param name="referenceBridges">The members of the unit's class that alias a containing program's storage by reference (a contained program's GLOBAL bridges,
     /// <c>ProgramClassEmitter.ReferenceBridges</c>): each is a by-reference property, never a field.</param>
-    /// <param name="cellBridges">The backing bridges of the unit's cell-backed classes, each to whether it is static (<c>OoEmitter.CellBackingBridges</c>): each is a by-reference
-    /// property over its cell, never a field.</param>
     /// <param name="cellProperties">The cells of the unit's cell-backed classes that are properties, each to whether it is static (<c>OoEmitter.CellProperties</c>).</param>
     /// <param name="containerClasses">The qualified names of the unit's containing programs' classes, nearest first (<see cref="PlaceTree"/>'s walk out of a contained program).</param>
     /// <param name="pointerFields">The implicit data-address pointer of each BASED item of the unit, each to whether it is static (<c>OoEmitter.PointerFieldStatics</c>).</param>
     public TreeEmission(string selfType, Func<string, bool> isStaticMember, IReadOnlyDictionary<string, string> profileOwners,
-        IReadOnlySet<string> referenceBridges, IReadOnlyDictionary<string, bool> cellBridges, IReadOnlyDictionary<string, bool> cellProperties, IReadOnlyList<string> containerClasses, IReadOnlyDictionary<string, bool> pointerFields)
+        IReadOnlySet<string> referenceBridges, IReadOnlyDictionary<string, bool> cellProperties, IReadOnlyList<string> containerClasses, IReadOnlyDictionary<string, bool> pointerFields)
     {
         SelfType = selfType;
         Builder = new EmitBuilder();
         Self = new ModuleType(selfType);
-        Places = new PlaceTree(Builder, Names, selfType, isStaticMember, profileOwners, referenceBridges, cellBridges, cellProperties, containerClasses, pointerFields);
+        Places = new PlaceTree(Builder, Names, selfType, isStaticMember, profileOwners, referenceBridges, cellProperties, containerClasses, pointerFields);
     }
 
     /// <summary>The tree of a host-entry class (<c>HostEntryEmitter</c>), whose code is the fresh cells of the records the host builds an area of: every member of the class is
@@ -66,8 +64,7 @@ internal sealed class TreeEmission
     {
         var owners = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var item in declaredProfiles) owners[item.ProfileName] = entryClass;
-        return new TreeEmission(entryClass, static _ => true, owners, new HashSet<string>(), new Dictionary<string, bool>(), new Dictionary<string, bool>(), [],
-            new Dictionary<string, bool>());
+        return new TreeEmission(entryClass, static _ => true, owners, new HashSet<string>(), new Dictionary<string, bool>(), [], new Dictionary<string, bool>());
     }
 
     /// <summary>⛔ THE CLASS THAT DECLARES EACH <c>NumProfile</c> A UNIT'S CODE MAY NAME: every profile of the unit's own data (<c>RecordStructEmitter.ProfiledItems</c>, the one

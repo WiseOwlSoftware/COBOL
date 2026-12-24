@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-XIII.4.7.4-5",
  "rule-digest": "466fa3c37d0c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#BindTerminate; src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#EmitTerminate",
  "test-ref": "conformance:cases/14.9.46-TERMINATE/l1c33_terminate_multi_order_no_close",
+ "notes": "§1985:XIII.4.7.4 GR5 \"If more than one report-name is specified in a TERMINATE statement, the ...\". Observed at 85: TERMINATE RB RA ends RB first. The named suite cases were run at 85 and pass. The code location is that of the linked rule (GR-14.9.46.4-4).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-8.4.2.3.2-4",
  "rule-digest": "c47e83487b55",
- "test-ref": "conformance:cases/8.4.3.3-Reference-modification/pb201-refmod-group-bound; conformance:cases/8.4.3.3-Reference-modification/pb170-refmod-alphanumeric-bound; conformance:cases/8.4.3.3-Reference-modification/pb170-refmod-index-name",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/CobolPosition.cs#Read; src/WiseOwl.Cobol.Compiler/Binding/PositionBinder.cs#ScreenPositionOperandClass; src/WiseOwl.Cobol.Compiler/Binding/PositionBinder.cs#IndexNameInPositionError; src/WiseOwl.Cobol.Compiler/Binding/PositionBinder.cs#PositionRead",
+ "test-ref": "conformance:cases/8.4.3.3-Reference-modification/pb201-refmod-group-bound; conformance:cases/8.4.3.3-Reference-modification/pb170-refmod-alphanumeric-bound; conformance:cases/8.4.3.3-Reference-modification/pb170-refmod-index-name; conformance:cases/8.4.2.3@2002-REFERENCE-MODIFICATION/2002-SR-8_4_2_3_2-4",
+ "notes": "§2002:8.4.2.3.2 SR4: \"Leftmost-position and length shall be arithmetic expressions\". Observed at --std 2002: a non-arithmetic position is refused with COBOL0844, expressions run. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (SR-8.4.3.3.3-4).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

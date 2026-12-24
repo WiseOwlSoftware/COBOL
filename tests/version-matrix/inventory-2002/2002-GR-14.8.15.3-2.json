@@ -1,8 +1,10 @@
 {
  "rule-id": "2002-GR-14.8.15.3-2",
  "rule-digest": "5c30de9c4b4d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#BindGenerate; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#GenerateCore; src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#EmitGenerate",
  "test-ref": "conformance:cases/14.9.16-GENERATE/l1c12_generate_detail_and_summary",
- "notes": "retired-witness: conformance:cases/14.9.16-GENERATE/l1c12_generate_detail_and_summary (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4))",
+ "notes": "§2002:14.8.15.3 GR2 \"Execution of a GENERATE report-name-1 statement results in the same processing as for a GENERATE data-name ...\" Observed at 2002: GENERATE report-name printed headings and footings and summed, without the detail. Link right: GR-14.9.16.4-2 has the same words and effect. retired-witness: conformance:cases/14.9.16-GENERATE/l1c12_generate_detail_and_summary (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4))",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

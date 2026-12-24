@@ -679,8 +679,8 @@ source elements' parse trees, memoized per source element. They stay with `OoRep
 design widens it into the per-source-element `IdentityScope` (its §8.7, slice 8): the slice owns the specifiers the binders
 read (user functions, program and function specifiers, intrinsics, properties), `IdentityScope` owns the word ↔ identity
 resolution (§2023:12.3.8.3 SR5: a specifier naming the containing class definition "is ignored"), and it replaces
-`OoRepositoryScope` in slice 8, which the `DataBinder` Extract waits for. The **checking fold** is two value slices with ONE producer, `CheckingFold`: `UnitChecking`
-(the five unit flags) for every program unit and every class half, after the unit's data phases (where `BindUnitData`
+`OoRepositoryScope` in slice 8, which the `DataBinder` Extract waits for. The **checking fold** is two value slices with ONE producer, `CheckingFold`, which asks `GroupChecking` what the group can enable: `UnitChecking`
+(`ExternalCheckMask`, `ArgMismatchChecking`, `AutomaticPropagation` and the `CheckingReach` of its operands) for every program unit and every class half, after the unit's data phases (where `BindUnitData`
 writes them today) and before ProcedureBound; and `MethodChecking` (`OoUniversalChecking`, `ExternalCheckMask`,
 `AutomaticPropagation`) for every method, folded from the group's `TurnState` at the method's own lines as
 `BinderDriver.cs:112-135` does today, after `ResolveOverrides` and before any body binds, read through the method

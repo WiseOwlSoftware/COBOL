@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VII.2.5.4-1",
  "rule-digest": "58a66c97cb07",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitStoreFileStatus; src/WiseOwl.Cobol.Lowering/ProgramEmitter.cs; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitInputFile; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitSuccessfulTransfer; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitGivingFile",
  "test-ref": "conformance:cases/VII.2.5@1985-FILE-STATUS-CLAUSE/g85_bf20_01",
+ "notes": "§1985:VII.2.5.4 GR1: the status item is set by every statement. The code location is that of the linked rule (GR-12.4.5.8.4-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

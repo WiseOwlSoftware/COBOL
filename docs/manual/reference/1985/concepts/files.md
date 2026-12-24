@@ -180,6 +180,7 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 - **DOC-A.1-150** (Annex A.1, implementor-defined): RECORD DELIMITER clause — feature-name-1 and the method associated with it
 - **DRV-1985-GR-III.2-p185** (signed derivation): definitional
 - **DRV-1985-GR-VII.1.3.3-p1** (signed derivation): unpopulatable-antecedent
+- **DRV-1985-GR-VII.3.3.3-3** (signed derivation): unpopulatable-antecedent
 
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 

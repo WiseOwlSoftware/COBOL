@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.8.3.3-6",
  "rule-digest": "b52d13cbca6e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/CobolPtr.cs#Allocate",
  "test-ref": "conformance:cases/14.9.3-ALLOCATE/allocate_initialized",
+ "notes": "§2002:14.8.3.3 GR6 \"If both the INITIALIZED phrase and arithmetic-expression-1 are specified, all bytes of the allocated storage are ...\" Observed at 2002: ALLOCATE 4 CHARACTERS INITIALIZED compared equal to LOW-VALUES. Link right: GR-14.9.3.4-6 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

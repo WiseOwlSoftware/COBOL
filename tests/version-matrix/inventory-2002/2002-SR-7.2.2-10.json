@@ -1,8 +1,10 @@
 {
  "rule-id": "2002-SR-7.2.2-10",
  "rule-digest": "a242996b78c2",
- "test-ref": "conformance:cases/7.3-Compiler-directives/pb807-define-directive-concatenation",
- "notes": "retired-witness: conformance:cases/7.3-Compiler-directives/pb807-display-directive-concatenation (refused at 2002 also by the COBOL0900 introduction gate of the 2023 >>DISPLAY directive, so its 2002 refusal witnesses no 2002 rule; its band is 2023 again (records-2002-reads-2 review R1-1); the >>DEFINE form pb807-define-directive-concatenation is refused at 2002 by COBOL1619 alone)",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Expressions/CompileTimeExpressionEvaluator.cs#EvaluateOperand; src/WiseOwl.Cobol.Frontend/Preprocessor/CobolWordsDirectiveProcessor.cs; src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.Display.cs#ApplyDisplay",
+ "test-ref": "conformance:cases/7.3-Compiler-directives/pb807-define-directive-concatenation; conformance:cases/7.2@2002-COMPILER-DIRECTIVES/2002-SR-7_2_2-10",
+ "notes": "§2002:7.2.2 SR10: \"A literal in a compiler directive shall not be specified as a concatenation expression, a figurative constant, or a floating-point numeric literal\". Observed at --std 2002: a concatenation, a figurative constant and a floating-point literal in directives are refused with COBOL1619. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (SR-7.3.3-10). retired-witness: conformance:cases/7.3-Compiler-directives/pb807-display-directive-concatenation (refused at 2002 also by the COBOL0900 introduction gate of the 2023 >>DISPLAY directive, so its 2002 refusal witnesses no 2002 rule; its band is 2023 again (records-2002-reads-2 review R1-1); the >>DEFINE form pb807-define-directive-concatenation is refused at 2002 by COBOL1619 alone)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

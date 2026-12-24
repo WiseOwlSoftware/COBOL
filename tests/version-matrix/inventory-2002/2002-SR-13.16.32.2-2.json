@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-13.16.32.2-2",
  "rule-digest": "31edcc600bdb",
- "test-ref": "conformance:cases/13.18.34-LINAGE/pb524-linage-footing-beyond-page",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.Resolve.cs#ResolveLinage",
+ "test-ref": "conformance:cases/13.18.34-LINAGE/pb524-linage-footing-beyond-page; conformance:cases/13.18.34-LINAGE/pb524_linage_operand_shapes",
+ "notes": "§2002:13.16.32.2 SR2: \"Integer-2 shall not be greater than integer-1.\" Observed: 3 legal form(s) accepted (lf5, lf1, lfd), 2 illegal form(s) refused (lf6, lf0; COBOL2025, COBOL2386).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

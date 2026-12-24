@@ -62,14 +62,19 @@ public sealed class ModuleStack : IActivationIdentity
         Add(new(name, name, IsNested: false, IsMain: true, recursive, ++_lastActivation, running));
     }
 
-    /// <summary>Push a CALLed / referenced / INVOKEd element (its name, its compilation unit's outermost program-id, and
+    /// <summary>Push a CALLed or referenced element (its name, its compilation unit's outermost program-id, and
     /// whether it is a contained/nested program). <paramref name="recursive"/>: the element is a RECURSIVE runtime
-    /// element — a program with the RECURSIVE attribute, a function or a method (§2023:8.6.6). <paramref name="context"/>:
-    /// the activation's own facts; null inherits the running context, as a method's frame does (its
-    /// prologue installs its own selector with <see cref="InstallSelector"/> where its selection is in scope).</summary>
-    [GeneratedCodeCallable]
+    /// element — a program with the RECURSIVE attribute or a function (§2023:8.6.6; a method's frame is <see cref="PushMethod"/>'s). <paramref name="context"/>:
+    /// the activation's own facts; null inherits the running context.</summary>
     public void Push(string name, string outermost, bool isNested, bool recursive, ActivationContext? context = null)
         => Add(new(name, outermost, isNested, IsMain: false, recursive, ++_lastActivation, context ?? Running));
+
+    /// <summary>Push the frame of an activated METHOD: the method's name, its class (the compilation unit's outermost element) and the edition the
+    /// method's text was compiled for, so that a run-time answer inside it is its own edition's and not its invoker's. A method is always recursive (§2023:8.6.6).
+    /// The rest of the running context is inherited: the prologue installs the method's selector (<see cref="InstallSelector"/>) where its selection is in scope.</summary>
+    [GeneratedCodeCallable]
+    public void PushMethod(string name, string className, int edition) =>
+        Add(new(name, className, IsNested: false, IsMain: false, Recursive: true, ++_lastActivation, Running with { Edition = edition }));
 
     private void Add(Frame f)
     {
@@ -108,8 +113,8 @@ public sealed class ModuleStack : IActivationIdentity
     // restores the activator's with nothing saved by hand at any boundary.
 
     /// <summary>The context outside every activation (no frame): null selector, no activator half, and COBOL-85 exactly when the
-    /// run unit's main program is (<see cref="PushMain"/>; not COBOL-85 before a main activates, as under a .NET host).</summary>
-    private ActivationContext _root;
+    /// run unit's main program is (<see cref="PushMain"/>; COBOL-2023 before a main activates, as under a .NET host).</summary>
+    private ActivationContext _root = new(null, Edition: 2023, 0, false);
 
     /// <inheritdoc/>
     public ActivationContext Running

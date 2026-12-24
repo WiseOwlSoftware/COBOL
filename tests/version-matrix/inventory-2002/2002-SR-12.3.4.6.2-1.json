@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-12.3.4.6.2-1",
  "rule-digest": "ce36947e08d3",
- "test-ref": "conformance:cases/12.4.5.7-COLLATING-SEQUENCE/pb1074-file-collating-alphabet-class",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#ResolveFileCollating; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Alphabets.cs#CollatingAlphabetFault",
+ "test-ref": "conformance:cases/12.4.5.7-COLLATING-SEQUENCE/pb1074-file-collating-alphabet-class; conformance:cases/12.3.4.6@2002-COLLATING-SEQUENCE-CLAUSE/2002-SR-12_3_4_6_2-1",
+ "notes": "§2002:12.3.4.6.2 SR1: \"Alphabet-name-1 shall reference an alphabet that defines an alphanumeric collating sequence\". Observed at --std 2002: national and undefined alphabets are refused with COBOL1583. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (SR-12.4.5.7.3-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -246,31 +246,110 @@ internal static class RecordFraming
     /// <para>Only the FIRST frame is tested of a file that is read: a torn frame further on is the permanent error of the READ
     /// that meets it ('30', <see cref="TornRecordException"/>), and a full walk would cost every OPEN a pass over the file. It is
     /// also what the surveyed implementation does. A file shorter than one length word states nothing and is not a conflict.
-    /// ⛔ <paramref name="everyFrame"/> IS AN OPEN EXTEND'S: the records it adds are the successors of the last record
-    /// (§2023:14.9.51.4 GR18), which a file that ends inside a record does not have; appended after the fraction they would be
-    /// read as part of it, unreachable. So the whole file is walked, through one buffer. An I/O failure likewise answers "no conflict" — the authority
+    /// What an OPEN EXTEND asks besides is <see cref="EndsInsideAFrame"/>. An I/O failure likewise answers "no conflict" — the authority
     /// statuses are the connector's own stream's to raise.</para></summary>
-    public static bool StreamFramingParses(string path, bool everyFrame = false)
+    public static bool StreamFramingParses(string path) => Answered(path, whenRefused: true, static fs =>
+    {
+        var first = new StreamMedium(fs);
+        return !first.Holds(4) || ReadStreamFrame(ref first, out _);   // fewer than a length word: nothing is claimed
+    });
+
+    /// <summary>Does the framed file at <paramref name="path"/> END INSIDE A RECORD? An OPEN EXTEND asks: the records it adds are the
+    /// successors of the last record (§2023:14.9.51.4 GR18), and appended after a fraction they would be read as part of it, unreachable.
+    /// <para>⛔ THE COST IS THE TAIL'S WHERE THE TAIL SAYS IT (<see cref="TailEndsAtAFrame"/>), whatever the size of the file; the format
+    /// holds no frame's end, so where the tail can be read in more than one way the whole file is walked, through one buffer. A head damaged
+    /// further forward is not this question's: the READ that meets it is the permanent error (<see cref="TornRecordException"/>).</para></summary>
+    /// <param name="path">The physical file.</param>
+    /// <param name="largestRecord">The largest record the connector describes.</param>
+    public static bool EndsInsideAFrame(string path, int largestRecord) => !Answered(path, whenRefused: true, fs =>
+    {
+        long largestFrame = largestRecord + (long)HeadAllowance;
+        long window = Math.Max(FramingWalkBuffer, 4 * largestFrame);
+        if (fs.Length > window && window <= LargestTailWindow)
+        {
+            var tail = new byte[window];
+            fs.Seek(-window, SeekOrigin.End);
+            if (FillExactly(fs, tail) && TailEndsAtAFrame(tail, (int)largestFrame)) return true;
+            fs.Seek(0, SeekOrigin.Begin);
+        }
+        using var walked = new BufferedStream(fs, FramingWalkBuffer);
+        var medium = new StreamMedium(walked);
+        while (ReadStreamFrame(ref medium, out _)) { }
+        return true;
+    });
+
+    /// <summary>Whether the last bytes of a framed file, <paramref name="tail"/>, show that it ends at a frame's end. A frame of at most
+    /// <paramref name="largestFrame"/> bytes starts somewhere in the first that many of them, and which offset it is, the bytes do not say; so
+    /// the frames are followed from every offset. The answer is yes when some offset leads exactly to the end and none leads into a frame of
+    /// a possible size that the file ends inside: in a file cut short the true offset is such a one, because the tail is longer than
+    /// two frames. Text and most numbers read as a length word are larger than any frame, so an offset inside a record
+    /// leads nowhere. Anything else is no answer (false).</summary>
+    private static bool TailEndsAtAFrame(byte[] tail, int largestFrame)
+    {
+        const byte nowhere = 0, whole = 1, cut = 2;
+        var leadsTo = new byte[tail.Length + 1];
+        leadsTo[tail.Length] = whole;
+        for (int at = tail.Length - 1; at >= 0; at--)
+        {
+            var medium = new TailMedium(tail, at);
+            leadsTo[at] = ReadFrame(ref medium, ordinalSlots: 0, out _) ? leadsTo[medium.At] : medium.Asked <= largestFrame ? cut : nowhere;
+        }
+        var starts = leadsTo.AsSpan(0, largestFrame + 1);
+        return starts.Contains(whole) && !starts.Contains(cut);
+    }
+
+    /// <summary>The tail of a framed file as a frame medium: a payload is passed over, and <see cref="Asked"/> is the size last asked for, which of a
+    /// frame that is none is what the data did not hold.</summary>
+    private struct TailMedium(byte[] tail, int at) : IFrameMedium
+    {
+        public int At = at;
+
+        public long Asked;
+
+        public bool Fill(Span<byte> into)
+        {
+            if (!Holds(into.Length)) return false;
+            tail.AsSpan(At, into.Length).CopyTo(into);
+            At += into.Length;
+            return true;
+        }
+
+        public bool TakePayload(int length)
+        {
+            At += length;
+            return true;
+        }
+
+        public bool Holds(long bytes)
+        {
+            Asked = bytes;
+            return bytes <= tail.Length - At;
+        }
+
+        public readonly bool AtEnd => At >= tail.Length;
+    }
+
+    /// <summary>What <paramref name="question"/> answers about the framed file at <paramref name="path"/>: false when it meets a torn frame,
+    /// <paramref name="whenRefused"/> when the host refuses the file.</summary>
+    private static bool Answered(string path, bool whenRefused, Func<Stream, bool> question)
     {
         try
         {
             using var fs = HostFile.OpenAuxiliary(path, FileMode.Open, FileAccess.Read);
-            if (!everyFrame)
-            {
-                var first = new StreamMedium(fs);
-                return !first.Holds(4) || ReadStreamFrame(ref first, out _);   // fewer than a length word: nothing is claimed
-            }
-            using var walked = new BufferedStream(fs, FramingWalkBuffer);
-            var medium = new StreamMedium(walked);
-            while (ReadStreamFrame(ref medium, out _)) { }
-            return true;
+            return question(fs);
         }
         catch (TornRecordException) { return false; }
-        catch (IOException) { return true; }
-        catch (UnauthorizedAccessException) { return true; }
-        catch (ArgumentException) { return true; }
-        catch (NotSupportedException) { return true; }
+        catch (IOException) { return whenRefused; }
+        catch (UnauthorizedAccessException) { return whenRefused; }
+        catch (ArgumentException) { return whenRefused; }
+        catch (NotSupportedException) { return whenRefused; }
     }
+
+    /// <summary>The largest frame head the tail's reading allows for: a length word and the extent table of 127 components.</summary>
+    private const int HeadAllowance = 1024;
+
+    /// <summary>The largest tail read at once; a description of larger records has the whole file walked.</summary>
+    private const int LargestTailWindow = 16 * 1024 * 1024;
 
     /// <summary>The bytes the walk of a whole file reads at a time.</summary>
     private const int FramingWalkBuffer = 64 * 1024;

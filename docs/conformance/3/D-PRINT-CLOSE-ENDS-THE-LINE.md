@@ -5,5 +5,5 @@
   first WRITE AFTER ADVANCING 1 LINE leaves one empty line after the last line of the earlier OPEN. The 1985 text fixes
   the order of the records (`§1985:VII.4.7.4 GR13`) and leaves the form of the printed page to the implementor
   (`§1985:VII.4.7.4 GR16`); GnuCOBOL does the same (`libcob/fileio.c`: `sequential_write` and `cob_file_close`). Row `1985-GR-VII.4.7.4-13`. Witness:
-  `conformance:cases/VII.4.7@1985-WRITE-STATEMENT/pb5683_print_close_ends_the_line_85` (its declared output file, compared
+  `conformance:wiseowl/cases/VII.4.7@1985-WRITE-STATEMENT/pb5683_print_close_ends_the_line_85` (its declared output file, compared
   with LF line ends, holds an empty first line, AA, BB, an empty line, CC).

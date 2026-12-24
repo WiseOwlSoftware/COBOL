@@ -2437,9 +2437,11 @@ Each of the eight is a rule the standard states once and every verb and organiza
 determination D-IO-EVALUATED-CONDITION).** A condition of an operand (EC-DATA-PTR-NULL, EC-BOUND-SUBSCRIPT, EC-LOCALE-MISSING, one a function propagates) leaves the
 statement as an exception, past the FILE STATUS store that follows the connector's call. Two halves answer it, and neither
 names a condition:
-- *The connector sets the status as a condition of program text it evaluates passes it.* It evaluates two: the LINAGE operands
-  (`LinageControl.Evaluated`, reached from `SequentialConnector.PageAtOpen` and `Position`: the page is left as a value violation leaves it, '90') and the
-  SELECT WHEN conditions (`SequentialConnector.Read`, `ExternalRecord` and `SelectedRecordIsNational`: '45'). A READ also ends without a valid position and gives back
+- *The connector sets the status as a condition of program text it evaluates passes it.* It evaluates three: the LINAGE operands
+  (`LinageControl.Evaluated`, reached from `SequentialConnector.PageAtOpen` and `Position`: the page is left as a value violation leaves it, '90'), the
+  SELECT WHEN conditions (`SequentialConnector.Read`, `ExternalRecord` and `SelectedRecordIsNational`: '45'), and, in the translation of a record that is
+  written, the DEPENDING ON item outside its entry (`ExternalRecord`: '9B', set there because the as-if WRITE of a SORT follows an as-if OPEN that has set a
+  status). `RecordFormat` gives `ExternalRecord` the last two as separate steps (`EntryToWrite`, `OutsideOccurrences`), so each has its own status. A READ also ends without a valid position and gives back
   the record lock it took before the retrieval (`FileRegistry.GovernedRead`). The other callbacks of a statement are not program text that can set a condition: the
   APPLY COMMIT callbacks move record areas and the status itself, and a report's belong to GENERATE and TERMINATE, which set no I-O status.
 - *The raise-site selection stores it.* `EcEmitter.WithStatusStores` opens a frame (`StatusStores`) around a statement where a condition of it can be selected: its guard, and the
@@ -3409,8 +3411,8 @@ table is refused (COBOL7344). A READ names no entry: with no record description 
 **The medium's characters.** A record the plan has converted is already the medium's bytes, so a line sequential file writes them as they are (`SequentialConnector.RecordsAreMediumBytes`), never as UTF-8, and fills and strips with the alphabet's own
 space (`RecordFormat.MediumSpace`).
 
-**The engine.** `RecordFormat` (runtime) is the one translation between the internal image and the medium form, item by item over the SELECTED entry: `ToExternal` on a WRITE (selection by the
-selector, FORMAT then the alphabet — §2023:13.18.13.4 GR5), `ToInternal` on a READ (the selector sees the conditional variable restored from the medium, then the alphabet, then FORMAT).
+**The engine.** `RecordFormat` (runtime) is the one translation between the internal image and the medium form, item by item over the SELECTED entry: `EntryToWrite` (selection by the
+selector) and `ToExternal` on a WRITE (FORMAT then the alphabet — §2023:13.18.13.4 GR5), `ToInternal` on a READ (the selector sees the conditional variable restored from the medium, then the alphabet, then FORMAT).
 The connector calls it at exactly the two places a record crosses the medium: the top of each write entry (`SequentialConnector.ExternalRecord`), so every size rule below it (the RECORD
 clause's bounds, the line character set, the framing) is about the record ON THE MEDIUM, and the one read (`InternalRecord`). SORT and MERGE USING and GIVING reach it through the connector.
 No selected entry is I-O status 45 (`FileStatusCode.RecordIdentificationFailure`, §2023:9.1.13.7 GR5).
@@ -3421,7 +3423,7 @@ DEPENDING ON item's value, record-name-1's size or the FILE phrase's operand (§
 hands that size to the size rules of WRITE and REWRITE, and the bytes past the selected entry travel with the record in both directions
 (`RecordFormat.AtSize`; kb/Work PB8136). With a FORMAT clause the length is the formatted record's (§2023:14.9.51.4 GR14).
 
-**Which statements select (review round 2).** §2023:13.18.51.4 GR2 (and §2014:13.18.51.3 GR2) gives the file section's SELECT WHEN clauses no effect "for statements other than READ statements, REWRITE statements with the FILE phrase, and WRITE statements with the FILE phrase", so from 2014 a WRITE or REWRITE that names record-name-1 is formatted and converted by the entry it names and answers no 45; §2002:13.16.49.3 GR1 evaluates them for every READ, REWRITE and WRITE, so at `--std 2002` it selects. The edition axis is `DialectBehavior.SelectWhenOnlyForFilePhraseStatements` (VCR row 7.78); `FileRegistrationEmitter.NamedRecordEntry` renders the named entry's index when it is active and the statement has no FILE phrase (`BoundWrite.FilePhrase`, `BoundRewrite.FilePhrase`), the registry sets `FileConnector.NamedRecordEntry` around the statement, and `RecordFormat.ToExternal(namedEntry)` formats by that entry instead of evaluating the selector. READ, the FILE phrase, and SORT and MERGE always select.
+**Which statements select (review round 2).** §2023:13.18.51.4 GR2 (and §2014:13.18.51.3 GR2) gives the file section's SELECT WHEN clauses no effect "for statements other than READ statements, REWRITE statements with the FILE phrase, and WRITE statements with the FILE phrase", so from 2014 a WRITE or REWRITE that names record-name-1 is formatted and converted by the entry it names and answers no 45; §2002:13.16.49.3 GR1 evaluates them for every READ, REWRITE and WRITE, so at `--std 2002` it selects. The edition axis is `DialectBehavior.SelectWhenOnlyForFilePhraseStatements` (VCR row 7.78); `FileRegistrationEmitter.NamedRecordEntry` renders the named entry's index when it is active and the statement has no FILE phrase (`BoundWrite.FilePhrase`, `BoundRewrite.FilePhrase`), the registry sets `FileConnector.NamedRecordEntry` around the statement, and `RecordFormat.EntryToWrite(namedEntry)` formats by that entry instead of evaluating the selector. READ, the FILE phrase, and SORT and MERGE always select.
 
 **The representation (GR10, Annex A.1 item 84; docs/conformance/7/DOC-A.1-84.md).** A selected item is TEXT of fixed width: a numeric item its sign (always, when signed: GR8) and its unscaled digits
 zero-filled to the digits its representation holds, a float item a sign and a 17- (binary64) or 9- (binary32) significant-digit exponent form, a bit item one `0` or `1` for each bit; a character item

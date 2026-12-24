@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-14.8.23.2-6",
  "rule-digest": "7af61d2451db",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#SortBindCollating",
  "test-ref": "conformance:cases/14.9.24-MERGE/l1c18-merge-collating-national-is-alnum",
+ "notes": "§2002:14.8.23.2 SR6 \"Alphabet-name-2 shall reference an alphabet that defines a national collating sequence.\" Observed at 2002: an alphanumeric alphabet as alphabet-name-2, by phrase or position, is refused COBOL5989; a national one compiles. Link right: SR-14.9.24.3-6 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

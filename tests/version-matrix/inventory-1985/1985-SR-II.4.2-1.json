@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-II.4.2-1",
  "rule-digest": "cb42ac1a0140",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckValuePlacementPass.cs#ScreenItemValue",
  "test-ref": "conformance:cases/13.18.63-VALUE/pb550_redefines_value_placement",
+ "notes": "§1985:II.4.2 SR1: \"The table may be described as a series of separate data description entries all subordinate to the same group item, each of which specifies ...\" Observed at --std 85: the REDEFINES table over FILLER VALUE entries worked, 88 entries allowed; VALUE under the REDEFINES is refused. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (SR-13.18.63.3-12).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

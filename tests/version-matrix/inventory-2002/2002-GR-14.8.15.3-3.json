@@ -1,8 +1,10 @@
 {
  "rule-id": "2002-GR-14.8.15.3-3",
  "rule-digest": "e5737149427c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#AddControl; src/WiseOwl.Cobol.Runtime/IO/ReportControlBreaks.cs#DetectBreakLevel; src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.Construction.cs#EmitReportConstruction",
  "test-ref": "conformance:cases/14.9.16-GENERATE/pb1131_control_break_collating_85",
- "notes": "retired-witness: conformance:cases/14.9.16-GENERATE/pb1131_control_break_collating_85 (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4))",
+ "notes": "§2002:14.8.15.3 GR3 \"If a CONTROL clause is specified in the report description entry, each execution of the GENERATE ...\" Observed at 2002: control items were saved and compared at each GENERATE; footings printed with the prior values. Link right: GR-14.9.16.4-3 has the same words and effect. retired-witness: conformance:cases/14.9.16-GENERATE/pb1131_control_break_collating_85 (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4))",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

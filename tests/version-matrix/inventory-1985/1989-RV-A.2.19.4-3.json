@@ -1,7 +1,10 @@
 {
  "rule-id": "1989-RV-A.2.19.4-3",
  "rule-digest": "491eaa7cd497",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#ImageWidth; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#Synchronized; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#ElementaryByteWidth",
  "derivation": "docs/CONFORMANCE.md#DRV-1989-RV-A.2.19.4-3",
+ "notes": "§1989:A.2.19.4 RV3 \"The returned value includes implicit FILLER characters, if any.\" SYNCHRONIZED adds no implicit FILLER (documented, docs/conformance/7/DOC-A.1-195.md), so LENGTH of X, COMP SYNC, X, COMP SYNC is 10, the real layout; \"if any\" is empty at 85, derivation DRV-1989-RV-A.2.19.4-3 stands. Link right: the linked rule has the same effect on a 1985 program.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

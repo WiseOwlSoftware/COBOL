@@ -1268,8 +1268,8 @@ record of it: (1) every type of a published class's derivation (the class's own 
 for each method it defines, a public non-virtual SUPER TARGET `__SUPER_<n>_<OWNER>_<METHOD>` (`NamingConvention.SuperTargetName`,
 OWNER the class's externalized name in its one upper-case spelling, `CobolNames.UpperFold`, written by the injective
 `DataItem.IdentifierCharacters`: `NamingConvention.SuperClassKey`, never the C# type name, which two modules' classes on one
-lineage may share) that runs the method's body, and the runtime's BASE renders `__SUPER_4_BASE___New` and
-`__SUPER_4_BASE___FactoryObject`; (2) every class that is not FINAL declares, in the type that renders its definitions,
+lineage may share) that runs the method's body, and the runtime's BASE renders `__SUPER_44_WISEOWL_u002E_COBOL_u002E_RUNTIME_u002E_BASE___New` and
+`__SUPER_44_WISEOWL_u002E_COBOL_u002E_RUNTIME_u002E_BASE___FactoryObject`; (2) every class that is not FINAL declares, in the type that renders its definitions,
 a `protected virtual` SUPER ENTRY `__SUPERCALL_<n>_<CLASS>_<METHOD>` (`NamingConvention.SuperEntryName`, CLASS the class's `SuperClassKey`) for each name of
 its `SuperSearches` and `FactorySuperSearches`, whose default body reaches the method its superclass resolves the name
 to, and every unqualified SUPER of the class calls it. What an importer overrides: a subclass in another module, as the
@@ -1568,19 +1568,24 @@ units of one word by their literals. `docs/CONFORMANCE.md` §3 carries this dete
 every kind of specifier, in the group and in the repository (§9.4); GR-12.3.8.4-11 is an inventory rule id, not a CONFORMANCE.md row.
 
 ### 8.4 Class and interface specifiers (SR6/SR9, GR6/GR9)
-1. EXPANDS → §10.5. 2. By identity (`lit ?? word`, GR2): the group (`FindByExternalizedName`), BASE when no definition claims
-it, the repository, first match in the documented order (§8.6); a hit imports the symbol (§10.1) under the importer's word
+1. EXPANDS → §10.5. 2. By identity (`lit ?? word`, GR2): the group (`FindByExternalizedName`), then
+the repository, first match in the documented order (§8.6); a hit imports the symbol (§10.1) under the importer's word
 (§8.7). The group wins a tie. 3. Without a literal, by the word (D-R3 step 2, §8.3): the one definition of the group or entry of
 the repository that declares it, under its own identity (`IOoImporter.Declaring`); several identities are COBOL1508.
-4. `ClrTypeProvider` (§4.6). 5. None → REPO-1. A class selected by identity while another declares the word draws REPO-13.
+4. The standard class BASE, or one of its two interfaces, when the name stated is the one §2023:16.1 or §2023:16.2 gives it
+(`ExpansionNames.Specified`, `OoStandardClasses.IdentityOf`). 5. `ClrTypeProvider` (§4.6). 6. None → REPO-1. A class selected by identity while another declares the word draws REPO-13.
 The specifier of the containing definition's own name is ignored (SR5, SR8) and names that definition.
+Step 4 follows steps 2 and 3, so a program that defines a class BASE, by its word or by its literal, means it whether its units are compiled together or apart. The standard class's IDENTITY,
+which records and run-time descriptions name it by, is `WiseOwl.Cobol.Runtime.BASE` (`OoStandardClasses.BaseIdentity`) and never the word: no program's class can have
+it, because a CLASS-ID or INTERFACE-ID whose AS literal begins with `WiseOwl.Cobol.Runtime.` is refused (COBOL1794, DOC-A.1-68).
 **One answer for every asker.** `ExpansionNames.Specified` answers a specifier once, over the plain and the parameterized
 definitions together, for the EXPANDS phrases (`OoExpansion`, before the class table is built) and for every reference
 (`ObjectClassNames`): with a class externalized `T` and another whose word is T, one of them parameterized, `CLASS T` is the
 first in an EXPANDS phrase and in an INVOKE alike. An EXPANDS phrase whose target names a plain definition is COBOL2240 (GR5, GR8);
 a reference outside the REPOSITORY paragraph to a word that names a parameterized one is refused under GR1 and GR7
 (`ObjectClassNames.ParameterizedGround`). The identity of an actual parameter, which is part of the expansion's own (§10.5), is
-the same answer. A parameterized definition of the repository answers a specifier that no EXPANDS phrase uses.
+the same answer. A parameterized definition of the repository answers a specifier that no EXPANDS phrase
+uses (§2023:12.3.8.3 SR6: "there shall be information in the external repository for the class").
 
 ### 8.5 Property specifier (SR16, GR2 ¶2, GR15) — determination D-R5
 An accessor method's externalized name is its property's externalized name (`__GET_<P>`/`__SET_<P>` are CLR member
@@ -1736,11 +1741,12 @@ names no class of the expanding group, and into the group's assembly when it doe
 actual parameters with a different key is out of date: the compiler warns, naming it and every assembly built against
 it, which are recompiled as any out-of-date caller is." **DOC-A.1-161:**
 "Within the compilation group the specifier names the definition by its declared word, or by its externalized name
-when `AS literal-1` is written, and otherwise the standard class BASE; a group definition takes precedence. Outside it,
+when `AS literal-1` is written; a group definition takes precedence. Outside it,
 the class is the first entry in the documented search order whose externalized name equals the specifier's (the
 Annex C fold, DOC-A.1-68), imported under the specifier's word with its assembly referenced; a later differing entry
-warns (REPO-2); none is an error (REPO-1); an EXPANDS specifier first imports an existing expansion of the same name
-and identity and otherwise creates the class." **DOC-A.1-162:** the same for interfaces, with "there is no BASE step".
+warns (REPO-2); none is the standard class BASE for that name and otherwise an error (REPO-1); an EXPANDS specifier first imports an existing expansion of the same name
+and identity and otherwise creates the class." **DOC-A.1-162:** the same for interfaces, the standard's two
+(§2023:16.2) in the place of BASE.
 
 ---
 
@@ -1760,7 +1766,7 @@ checks — reads the symbol as a source one.
 `OoSymbolOrigin` is the class symbol's origin
 (`OoClassSymbol.Origin`; `Imported` carries `ImportedFrom(path, mvid, module namespace)`). The class table asks an
 `IOoImporter` (implemented by `ImportedOoSymbols` over `RepositoryIndexCache`, built by `BinderDriver.Bind` BEFORE the table and handed to
-`OoClassTableBuilder.Build`) for an identity no group definition, no BASE and no earlier import claims: `ImportClass` registers the
+`OoClassTableBuilder.Build`) for an identity no group definition and no earlier import claims: `ImportClass` registers the
 symbol before `Complete` decodes it (a method that takes its own class names the identity being imported), so the import
 is transitive and recursive-safe. The module namespace is the registrar type's (`Cobol.<S>.__CobolModule`, §4.5), the class's
 type name `ClassRecord.ClrName` (the TypeDef's metadata name, like `MethodRecord.ClrName`), so `ClrName` is
@@ -1769,7 +1775,9 @@ type name `ClassRecord.ClrName` (the TypeDef's metadata name, like `MethodRecord
 publisher used (`ActivationCrossing.MethodCrossesAsCharacters`, OO_DESIGN D6 item 4), which reads the description alone: the record
 holds no storage form, and none is needed. A class or interface a RAISING phrase of a record names is its symbol
 (`RaisingTarget.Class`/`Interface`), resolved by the recorded identity, so a rule never looks up the word another source element
-wrote. A class specifier no entry answers is REPO-1 at the specifier (§2023:12.3.8.3 SR6, `RepositorySpecifierAnswers.UnansweredClassSpecifier`;
+wrote. Every superclass and inherited interface of the record is linked in its order, and what the binder derives from a source class's records it derives
+from an imported one's (`OoClassTable.DescribeImports`): the resolution signature of each method, without which a method of the second superclass is not told from one of the first, and
+the prototype an interface presents of several it inherits (§2023:11.6.3 SR5). A class specifier no entry answers is REPO-1 at the specifier (§2023:12.3.8.3 SR6, `RepositorySpecifierAnswers.UnansweredClassSpecifier`;
 an interface specifier's twin is step 2's, with the interface import); REPO-6 is COBOL5976, two imports whose module
 namespaces coincide or one equal to the compilation's own output's. Interfaces an imported class implements are REPO-11
 until step 2 imports them.

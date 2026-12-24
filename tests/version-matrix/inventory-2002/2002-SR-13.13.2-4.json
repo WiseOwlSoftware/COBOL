@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-13.13.2-4",
  "rule-digest": "b7c750fd3f13",
- "test-ref": "conformance:cases/13.15-Report-group-description/l1m8-report-first-entry-not-level-1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#BindReportEntry",
+ "test-ref": "conformance:cases/13.15-Report-group-description/l1m8-report-first-entry-not-level-1; conformance:cases/13.13@2002-REPORT-GROUP-DESCRIPTION-ENTRY/2002-SR-13_13_2-4",
+ "notes": "§2002:13.13.2 SR4: \"The first entry that follows a report description entry shall be a level 1 entry.\" Observed: the legal form compiles and runs in last1; 1 illegal form(s) refused (first02; COBOL2247).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

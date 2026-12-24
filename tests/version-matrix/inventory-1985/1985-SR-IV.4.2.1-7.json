@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-IV.4.2.1-7",
  "rule-digest": "b40079617e67",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#COLON; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#COLONCOLON",
  "test-ref": "conformance:cases/8.3.5-Separators/l1c17_colon_separator",
+ "notes": "§1985:IV.4.2.1 SR7: \"The punctuation character colon is a separator and is required when shown in the general formats.\" Observed at --std 85: the colon worked with and without spaces; left out of a reference modifier it is refused. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (SR-8.3.5-7).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

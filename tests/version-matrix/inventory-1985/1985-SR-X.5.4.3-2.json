@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-X.5.4.3-2",
  "rule-digest": "8cd2de8b7bc3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ControlFlowBinder.cs#BindExit; src/WiseOwl.Cobol.Compiler/Binding/Procedure/EnclosingContext.cs#RefusedInGlobalDeclarative",
  "test-ref": "conformance:cases/14.9.14-EXIT/pb404-exit-program-in-global-declarative",
+ "notes": "§1985:X.5.4.3 SR2: \"The EXIT PROGRAM statement must not appear in a declarative procedure in which the GLOBAL phrase is specified.\" Observed at --std 85: EXIT PROGRAM in a GLOBAL declarative refused. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (SR-14.9.14.3-2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

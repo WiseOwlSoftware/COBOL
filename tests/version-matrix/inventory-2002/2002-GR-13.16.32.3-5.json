@@ -1,8 +1,10 @@
 {
  "rule-id": "2002-GR-13.16.32.3-5",
  "rule-digest": "79dd986775f4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs",
  "test-ref": "conformance:cases/13.18.34-LINAGE/pb523_linage_margins_on_the_medium_85",
- "notes": "retired-witness: conformance:cases/13.18.34-LINAGE/pb523_linage_margins_on_the_medium_85 (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form)",
+ "notes": "§2002:13.16.32.3 GR5: \"Integer-4 or the value of the data item referenced by data-name-4 specifies the number of lines ...\" Observed: BOTTOM 1: one line between the end of the body and the next top margin. retired-witness: conformance:cases/13.18.34-LINAGE/pb523_linage_margins_on_the_medium_85 (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

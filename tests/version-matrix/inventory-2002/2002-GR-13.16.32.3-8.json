@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-13.16.32.3-8",
  "rule-digest": "0711e8dfc5f7",
- "test-ref": "conformance:cases/13.18.34-LINAGE/pb523_linage_margins_on_the_medium_85",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs",
+ "test-ref": "conformance:cases/13.18.34-LINAGE/pb523_linage_margins_on_the_medium_85; conformance:wiseowl/cases/13.16.32@2002-LINAGE-CLAUSE/2002-GR-13_16_32_3-8",
+ "notes": "§2002:13.16.32.3 GR8: \"Each logical page is contiguous to the next with no additional spacing provided.\" Observed: The file holds the pages back to back: line 9 is the first line of the second 8-line page.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

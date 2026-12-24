@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-12.2.5.3-10",
  "rule-digest": "f2982f8000fe",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ConfigurationStep.cs#Inherit; src/WiseOwl.Cobol.Lowering/Roslyn/ObjectComputerEmit.cs#Members",
  "test-ref": "conformance:cases/12.3.6-OBJECT-COMPUTER/l1c19_native_collating_default",
+ "notes": "§2002:12.2.5.3 GR10: \"When the PROGRAM COLLATING SEQUENCE clause is not specified and the source unit is not contained within a source unit for which a PROGRAM COLLATING SEQUENCE clause is specified, the initial program collating sequences are the\". Observed at --std 2002: a contained program inherits the sequence, a separate one without the clause is native. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (GR-12.3.6.4-10).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.8.44.3-4",
  "rule-digest": "3393f71c9567",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Verbs/CobolStringOps.cs#UnstringExtract; src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#EmitUnstring",
  "test-ref": "conformance:cases/14.9.48-UNSTRING/pb979_unstring_any_length_national",
+ "notes": "§2002:14.8.44.3 GR4 \"The data item referenced by identifier-6 represents the count of the number of characters within the ...\" Observed at 2002: COUNT was 2, 0 and 2 without the delimiter's characters, also where the field was cut or empty. Link right: GR-14.9.48.4-4 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

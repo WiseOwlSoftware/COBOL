@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-XIII.3.5.5-3",
  "rule-digest": "798909d5e20c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportOperandNames.cs#ReportSectionNameIn; src/WiseOwl.Cobol.Compiler/Binding/CounterResolver.cs#ReportOf",
  "test-ref": "conformance:cases/8.4.2.2-Qualification/pb1456_other_report_counters_85",
+ "notes": "§1985:XIII.3.5.5 SR3 \"If more than one PAGE-COUNTER exists in a program, PAGE-COUNTER must be ...\". Observed at 85: unqualified with two reports refused (COBOL2729); in SOURCE it means its own report. The named suite cases were run at 85 and pass. The code location is that of the linked rule (SR-8.4.2.2.3-10).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

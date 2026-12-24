@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-IX.4.3.4-5",
  "rule-digest": "b557f31fde18",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Delete; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitDelete",
  "test-ref": "conformance:cases/IX.4.3@1985-DELETE-STATEMENT/g85_bf30_04",
+ "notes": "§1985:IX.4.3.4 GR5: record area and DEPENDING item unchanged after DELETE. The code location is that of the linked rule (GR-14.9.10.4-8).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

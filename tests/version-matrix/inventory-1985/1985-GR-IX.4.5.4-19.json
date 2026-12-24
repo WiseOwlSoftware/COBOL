@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-IX.4.5.4-19",
  "rule-digest": "35cef664079c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#readStatement; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#readLockContentionPhrase; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#recordLockPhrase; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#readAdvancingOnLock; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#readIgnoringLock; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#readKey; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindRead; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindRead",
  "test-ref": "conformance:cases/IX.4.5@1985-READ-STATEMENT/g85_f21_05",
+ "notes": "§1985:IX.4.5.4 GR19: END-READ ends the statement: what follows it runs unconditionally. The code location is that of the linked rule (FMT-14.9.30.2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

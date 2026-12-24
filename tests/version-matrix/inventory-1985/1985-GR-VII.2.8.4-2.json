@@ -1,7 +1,9 @@
 {
  "rule-id": "1985-GR-VII.2.8.4-2",
  "rule-digest": "f51d2a28d39a",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
  "test-ref": "conformance:cases/12.4.5.11-RECORD-DELIMITER/pb292_record_delimiter_witness",
+ "notes": "§1985:VII.2.8.4 GR2: the STANDARD-1 method needs magnetic tape: accepted and inert with warning COBOL1778; documented in docs/conformance/9.1/1985-GR-VII.2.8.4-2.md.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VIII.4.4.4-9",
  "rule-digest": "2b4a98d426f8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#OptionalAbsent; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#OpenCore; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#OpenCore",
  "test-ref": "conformance:cases/9.1.13.2-Successful-completion/l1_open_optional_input_absent",
+ "notes": "§1985:VIII.4.4.4 GR9: \"If a file opened with the INPUT phrase is an optional file which is ...\" Observed at --std 85: after OPEN INPUT of the absent optional file, READ NEXT gave 10, random READ and START 23. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (GR-14.9.27.4-13).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

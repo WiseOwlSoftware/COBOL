@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-13.16.41.3-17",
  "rule-digest": "757ad77f04e3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#RecordClause; docs/CONFORMANCE.md#DOC-A.1-148; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindRecordClause",
  "test-ref": "conformance:cases/13.18.43-RECORD/l1c23_record_format3_variable",
+ "notes": "§2002:13.16.41.3 GR17: \"It is implementor defined whether format 3 of the RECORD clause produces fixed-length records or variable-length ...\" Observed: Records of 4 and 7 bytes of RECORD CONTAINS 4 TO 7 are variable-length on the medium, as documented (docs/conformance/10/2002-DOC-B.1-116.md).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

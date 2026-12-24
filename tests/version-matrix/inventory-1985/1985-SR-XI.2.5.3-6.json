@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-XI.2.5.3-6",
  "rule-digest": "f92c42599438",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#SameRecordAreaPeers; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#BindIoControl",
  "test-ref": "conformance:cases/12.4.6.4-SAME/l1c28_same_area_mixed_org",
+ "notes": "§1985:XI.2.5.3 SR6: \"The files referenced in the SAME RECORD/SORT/SORT-MERGE AREA clause need not all have the same organization or access.\" Observed at --std 85: sequential and relative files, sequential and random access, shared one record area. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (SR-12.4.6.4.3-4).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

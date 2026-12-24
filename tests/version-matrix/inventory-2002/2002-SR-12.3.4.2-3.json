@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-12.3.4.2-3",
  "rule-digest": "7620a6797dae",
- "test-ref": "conformance:cases/12.4.5-File-control/w73b_pb1077_select_scope_per_program",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#ScreenSelectsHaveDescriptions",
+ "test-ref": "conformance:cases/12.4.5-File-control/w73b_pb1077_select_scope_per_program; conformance:cases/12.4.5-File-control/w73b-pb1077-select-without-fd",
+ "notes": "§2002:12.3.4.2 SR3: \"For each file-name specified in a SELECT clause, there shall be a file description entry or a sort-merge file description entry in the file section of the factory, function, object, or program in which the SELECT clause is\". Observed at --std 2002: a SELECT without FD or SD is refused with COBOL2635. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (SR-12.4.5.2-3).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

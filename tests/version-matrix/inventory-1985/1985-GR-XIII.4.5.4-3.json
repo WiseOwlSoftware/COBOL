@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-XIII.4.5.4-3",
  "rule-digest": "1fd0fc9a3552",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Initiate; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#ReportFileModeError; src/WiseOwl.Cobol.Runtime/IO/OpenModeMachine.cs#OpenModeIfOpen",
  "test-ref": "conformance:cases/XIII.4.5@1985-OPEN-STATEMENT/g85_bf37_04",
+ "notes": "§1985:XIII.4.5.4 GR3 \"The OPEN statement for a report file must be executed prior to ...\". Observed at 85: OPEN before INITIATE runs; INITIATE without OPEN is the program error the rule describes (r1.py e2). The named suite cases were run at 85 and pass. The code location is that of the linked rule (GR-14.9.27.4-7).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

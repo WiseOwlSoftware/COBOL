@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-IX.4.7.4-12",
  "rule-digest": "a5d5fafe1265",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindStart; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#startStatement; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Start; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#KeyOf; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Resolve; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#AlternateValue; src/WiseOwl.Cobol.Compiler/Binding/Model/PlaceBuilder.cs#RecordArea; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitStart; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#StartFail; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#InvalidPhrase",
  "test-ref": "conformance:cases/14.9.41-START/pb358_start_no_key_phrase",
+ "notes": "§1985:IX.4.7.4 GR12: START without KEY compares the prime key item (positions by the suite run pb358_start_no_key_phrase). The code location is that of the linked rule (GR-14.9.41.4-15, GR-14.9.41.4-17).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

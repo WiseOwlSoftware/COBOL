@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>
 /// ⛔ THE CLASS HALVES' OWN MEMBERS AS NODES (kb/Work PB7251 wave D; ISO §2023:9.3, the class's object and factory; OO deep-dive D1-D11): what each emitted type of a class's
-/// derivation states besides its data and its methods' bodies. The class's edition (<c>__Edition</c>, kb/Work PB7676), the run-time class relation (<c>__FactoryClassType</c>, <c>__InstanceClassType</c>, §2023:9.3.6 match rule 3 d)
+/// derivation states besides its data and its methods' bodies. The run-time class relation (<c>__FactoryClassType</c>, <c>__InstanceClassType</c>, §2023:9.3.6 match rule 3 d)
 /// 4./5.), FactoryObject's class (<c>__FactoryOfClass</c>, §2023:16.2.2.2 GR1), the factory singleton (<c>__Instance</c>, §2023:9.3.14.2), New's creation step (<c>__Create</c>,
 /// §2023:16.2.1.2 GR1), the adoption of method WORKING-STORAGE into the run unit (<c>__AdoptRunUnitStorage</c>, §2023:14.6.2.3.2, §2023:14.6.11), the covariant-return adapters
 /// (§2023:9.3.8.2.3 5a/5c2), the SUPER entries and targets (§2023:8.4.3.8.4 GR3/GR4) and each method's slot (D7). Every member that forwards to another passes its parameters
@@ -34,16 +34,6 @@ internal sealed partial class OoEmitter
     private static PropertyDecl InstanceClassTypeOverride(EmitBuilder b, string instanceClr) =>
         b.Stamp(new PropertyDecl("__InstanceClassType", RuntimeRefs.Types.Type, Nullability.Nullable, false, Visibility.Protected, b.Block(b.Return(b.TypeOf(new ModuleType(instanceClr))))))
             with { Slot = MethodSlot.Override, Overridden = RuntimeRefs.CobolObject.get___InstanceClassType };
-
-    /// <summary>Either half's override of <c>CobolObject.__Edition</c>: the ISO edition <paramref name="edition"/> this class was compiled for (the year
-    /// <c>DialectBehaviors.IsActive</c> takes). The run time asks it of the object a method is invoked on where the edition decides what the class's own dispatch would — the
-    /// standard class BASE's New and FactoryObject bind by name in COBOL-2002 (§2002:9.3.5) and only on a match from COBOL-2014 (§2023:9.3.6), exactly as this class's emitted
-    /// <c>__CobolInvoke</c> arms do by <c>DialectBehavior.MethodResolutionBySignatureMatch</c> (kb/Work PB7676).</summary>
-    private static PropertyDecl EditionOverride(EmitBuilder b, int edition) =>
-        b.Stamp(new PropertyDecl("__Edition", EditionType, Nullability.Oblivious, false, Visibility.Protected, b.Block(b.Return(b.Constant(EditionType, edition)))))
-            with { Slot = MethodSlot.Override, Overridden = RuntimeRefs.CobolObject.get___Edition };
-
-    private static readonly PrimitiveType EditionType = new(Primitive.Int32);
 
     /// <summary>The instance half's override of <c>BASE.__FactoryOfClass</c> (FactoryObject, §2023:16.2.2.2 GR1: it "determines the class of the object"): the class's factory
     /// singleton, so the most derived override is the runtime class's factory.</summary>
@@ -126,13 +116,10 @@ internal sealed partial class OoEmitter
             b.Constant(Str, string.Concat(methods.Select(m => m.ParameterKinds))), b.Constant(Int, methods.Count), returning);
     }
 
-    /// <summary>Whether the CLR member of <paramref name="m"/> asks the invocation it is handed: a method of a class compiled for COBOL-2002 is bound by its name (§2002:9.3.5).</summary>
-    private bool AsksInvocation(OoMethodSymbol m) =>
-        m.TakesInvocation && DialectBehaviors.IsActive(DialectBehavior.MethodResolutionBySignatureMatch, Ctx.Data.DialectLevel);
-
-    /// <summary>The first statement of a member that presents the one method <paramref name="m"/>, or none: the invocation is asked whether it matches it.</summary>
+    /// <summary>The first statement of a member that presents the one method <paramref name="m"/>, or none: the invocation is asked whether it matches it. One written in
+    /// COBOL-2002 states nothing and binds the method by its name (§2002:9.3.5), whichever edition this class is compiled for.</summary>
     private ImmutableArray<EmitStmt> Matched(EmitBuilder b, OoMethodSymbol m, Func<EmitExpr> invocation) =>
-        AsksInvocation(m) ? [b.Commented(b.Do(Selected(b, [m], invocation())), "§2023:9.3.6 — the method the class of the object binds")] : [];
+        m.TakesInvocation ? [b.Commented(b.Do(Selected(b, [m], invocation())), "§2023:9.3.6 — the method the class of the object binds")] : [];
 
     /// <summary>The read of the invocation parameter of a member declared with <paramref name="parameters"/>.</summary>
     private static EmitExpr InvocationOf(EmitBuilder b, ImmutableArray<ParameterDecl> parameters) =>

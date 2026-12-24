@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.21.4-7",
  "rule-digest": "d5d5b11622d4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/PerformBinder.cs#BindPerform",
  "test-ref": "conformance:cases/14.9.28-PERFORM/pb440_perform_empty_range_85",
+ "notes": "§1985:VI.6.21.4 GR7: The return is after the last statement of the paragraph, section or THROUGH range.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

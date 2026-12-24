@@ -88,18 +88,37 @@ disk.
 
 | What is wrong | What the program gets |
 |---|---|
-| a file of variable-length records ends inside a record, or a record length is damaged | `39` at OPEN EXTEND, or at any OPEN when it is the first record; otherwise `30` at the READ that reaches it, never the end-of-file status `10` |
+| a file of variable-length records ends inside a record | `30` at OPEN EXTEND, and `30` at the READ that reaches it, never the end-of-file status `10`; `39` at any OPEN but OUTPUT when it is the first record |
+| a record length in the middle of such a file is damaged | `30` at the READ that reaches it. OPEN EXTEND looks at the end of the file and does not find it |
 | the length of a file of fixed-length records is no multiple of the record | `39` at OPEN EXTEND; with INPUT, `04` at the READ of the incomplete last record |
 | the last line of a line sequential file has no line end | nothing: it is a record, and an EXTEND ends it before it adds one |
-| a page of a relative or indexed file is damaged | `30` at the statement that reads it. One damaged page of the three that describe the file is repaired without loss; with two the OPEN is `30` |
+| a page of a relative or indexed file is damaged | `30` at the statement that reads it |
+| one of the first two pages of a relative or indexed file is damaged, or the third in a file that was closed | nothing: these three pages describe the file, any two of them are enough, and the next OPEN that can write repairs the third |
+| the third page is damaged in a file whose program did not close it, or two of the three are | `30` at OPEN. The program's last records may be in the file, but nothing names them |
+| a relative or indexed file is cut short | `30` at OPEN, or at the statement that needs a missing page |
 
-An OPEN that is refused leaves the file as it was.
+An OPEN that is refused leaves the file as it was. To go on, restore the file from a backup, or start again with an empty one: OPEN OUTPUT creates the
+file anew whatever its state, and DELETE FILE removes it, after which an OPTIONAL file is created by OPEN I-O. A file of 0 bytes is an empty file.
+
+A power failure can take the last changes to a relative or indexed file whose program had not closed it. The next OPEN is successful and gives the file as it
+was at its last COMMIT, CLOSE or checkpoint. A notice on the standard error stream names the file, because the I-O status cannot say it.
+
+A file written with `WRITE ... ADVANCING` holds line ends beside its records. A program that opens the same file EXTEND and has no `ADVANCING` on it
+describes records of one fixed length, which the size of the file contradicts: the OPEN is `39`. Write `ADVANCING` in both programs, or make the
+file line sequential.
+
+A name that is a symbolic link stands for the file the link names. While that file does not exist, OPEN INPUT, I-O and EXTEND give `35`, or `05` when the
+file is OPTIONAL, and OPEN OUTPUT creates it where the link points.
 
 ## Closing files
 
 Every file the run unit has open is closed when the run unit ends, normally or at a `STOP RUN` (ISO/IEC 1989:2023
 section 14.6.11, general rule 2). A program called from a .NET host has its files closed when its run unit ends, which
 is when `RunUnit.Run` returns or a `STOP RUN` ends it; see [Run units and STOP RUN](../run-units/).
+
+When that CLOSE cannot write the last records of a file, for example because the disk is full, no statement is left to give the program a status. A message on the
+standard error stream then names the file and the I-O status, and the process ends with exit status 1 unless the program gave a status of its own. A
+program that wants to handle the error closes its files itself and looks at the FILE STATUS item.
 
 ## Settings for a run
 

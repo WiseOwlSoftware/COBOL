@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-VI.5.8.3-10",
  "rule-digest": "3f4d579981d5",
- "test-ref": "conformance:cases/VI.5.8@1985-OCCURS-CLAUSE/g85_f08_01",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/OdoResolvePass.cs#OdoResolvePass",
+ "test-ref": "conformance:cases/VI.5.8@1985-OCCURS-CLAUSE/g85_f08_01; conformance:cases/13.18.38-OCCURS/l1c20-odo-followed-by-sibling",
+ "notes": "§1985:VI.5.8.3 SR10: \"A data description entry that contains format 2 of the OCCURS clause may only be followed, within that record description, by data ...\" Observed at --std 85: a following entry of the same or a higher level refused; subordinate entries accepted. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (SR-13.18.38.3-22).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-13.16.33.3-2",
  "rule-digest": "893af88a882e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#ReportPageLimitError; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentLine; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentLines",
  "test-ref": "conformance:cases/13.18.14-COLUMN/pb1188_report_nonfatal_raise",
+ "notes": "§2002:13.16.33.3 GR2: \"If the report is divided into pages, each report group shall be described such that it ...\" Observed: A group that does not fit goes whole to the next page; a group longer than the page at run time raises EC-REPORT-PAGE-LIMIT.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

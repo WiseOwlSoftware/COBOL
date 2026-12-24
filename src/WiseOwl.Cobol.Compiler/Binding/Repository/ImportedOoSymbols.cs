@@ -72,6 +72,10 @@ internal sealed class ImportedOoSymbols(RepositoryIndexCache cache) : IOoImporte
         _cache.Searched(FamilyOf(isInterface), identity);
 
     /// <inheritdoc/>
+    public bool Publishes(string identity, bool isInterface) =>
+        _cache.Publishes(isInterface ? RepositoryFamily.Interface : RepositoryFamily.Class, identity);
+
+    /// <inheritdoc/>
     public ImportedSkeleton? Skeleton(string identity, bool isInterface)
     {
         if (_cache.ByName(FamilyOf(isInterface), identity) is not { Record.Skeleton: { } skeleton } hit) return null;

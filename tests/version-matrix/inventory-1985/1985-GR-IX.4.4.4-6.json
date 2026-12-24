@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-IX.4.4.4-6",
  "rule-digest": "acc8b8a53928",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#OpenCore; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#OpenCore; src/WiseOwl.Cobol.Lowering/Verbs/OpenCloseEmitter.cs#EmitOpen",
  "test-ref": "conformance:cases/14.9.27-OPEN/l1_open_no_first_record",
+ "notes": "§1985:IX.4.4.4 GR6: OPEN delivers no record; the first READ delivers the first record. The code location is that of the linked rule (GR-14.9.27.4-9).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

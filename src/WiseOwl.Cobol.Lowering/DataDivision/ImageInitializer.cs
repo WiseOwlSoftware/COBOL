@@ -92,9 +92,8 @@ internal sealed class ImageInitializer(EmitContext ctx, ValueInitializer vals)
         return CellDynSeeds(b, b.Call(RuntimeRefs.StorageCell.Reinitialize, field, AreaImage(root, width)), root, true, null);
     }
 
-    /// <summary><c>new StorageCell { Ref = image }</c>.</summary>
-    private static EmitExpr NewStorageCell(EmitBuilder b, EmitExpr image) =>
-        b.ObjectInit(b.New(RuntimeRefs.StorageCell.New), b.FieldInit(RuntimeRefs.StorageCell.Ref, image));
+    /// <summary><c>new StorageCell(image)</c>.</summary>
+    private static EmitExpr NewStorageCell(EmitBuilder b, EmitExpr image) => b.New(RuntimeRefs.StorageCell.New, image);
 
     /// <summary>The runs of a fixed table's occurrences that seed alike: the table VALUE's runs where VALUEs apply
     /// (<see cref="TableValueRuns.Of"/>), else one uniform run — the twin of the record-struct lane's, so the
@@ -171,9 +170,6 @@ internal sealed class ImageInitializer(EmitContext ctx, ValueInitializer vals)
     /// of a group formal or RETURNING item, whose cell is its own scope.</param>
     public EmitExpr CellDynSeeds(EmitBuilder b, EmitExpr cell, DataItem root, bool useValues = true, int? firstOrdinal = null) =>
         ApplyCellSeeds(b, cell, CellScopeSeeds(root, useValues, default, firstOrdinal), useValues, SeedRecipe.InitialState);
-
-    /// <summary>Whether <paramref name="root"/>'s cell has a variable-length half to seed (<see cref="CellDynSeeds"/> would chain a call): a cell with none is the bare image.</summary>
-    public bool HasCellDynSeeds(DataItem root, bool useValues = true) => CellScopeSeeds(root, useValues, default).Any();
 
     /// <summary>One component slot of a cell's scope to seed: a dynamic-capacity table's element cells, or a dynamic-length item's initial content.</summary>
     private readonly record struct CellSeed(int Ordinal, DataItem Component, bool IsTable, Subscripts Subs);

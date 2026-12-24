@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-IX.2.3.3-2",
  "rule-digest": "ba65e0a4ec52",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#BindFileControl; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#ScreenSelectsHaveDescriptions; src/WiseOwl.Cobol.Compiler/Binding/FileControlKeyRules.cs#Rules; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#ResolveFileCollating; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindFileSection",
  "test-ref": "conformance:cases/12.4.5-File-control/w73b_pb1077_select_scope_per_program; conformance:wiseowl/cases/12.4.5-File-control/pb742_legal_entry_formats_85; conformance:cases/13.4.5-File-description/w73b-pb1237-fd-sd-without-select",
+ "notes": "§1985:IX.2.3.3 SR2: \"Each file-name in the Data Division must be specified only once in the FILE-CONTROL ...\" Observed at --std 85: a second SELECT of the file-name, a SELECT without FD and an FD without SELECT are each refused, the matched pair is accepted. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (SR-12.4.5.2-2, SR-12.4.5.2-3, SR-12.4.5.2-8, SR-13.4.5.3-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -343,7 +343,12 @@ def profile_disagreements(conformance: Conformance, profile: dict, table: dict) 
     for edition, element, row in older_elements(conformance):
         if not (name := table.get(edition, {}).get(element, "A.")).startswith("A."):
             rows_of.setdefault(name, []).append((f"{edition}-{element}", claims_support(row.determination)))
-    modules, elements = set(profile["modules"]), set(profile["elements"])
+    # A form of an A.1 item a test may assume (`A.1-159`, `A.1-159-page`: requires.ASSUMED) is documented in §7, not disposed in §2.
+    assumed = {e for e in profile["elements"] if e.startswith("A.1-")}
+    documented = {r.key for r in conformance.a1_rows()}
+    modules, elements = set(profile["modules"]), set(profile["elements"]) - assumed
+    findings += [f"the profile claims {e}, whose item §7 has no row for" for e in sorted(assumed)
+                 if "DOC-" + "-".join(e.split("-")[:2]) not in documented]
     findings += [f"§5 claims {m}; the profile's modules do not" for m in sorted(want_modules - modules)]
     findings += [f"the profile claims {m}, which §5 does not claim" for m in sorted(modules - want_modules)]
     findings += [f"§2 claims {e}; the profile's elements do not" for e in sorted(want_elements - elements)]
@@ -465,6 +470,11 @@ def self_test() -> list[str]:
                                                     and "too few" not in f], []),
         ("a profile claiming a declined module is a finding",
          any("which §5 does not claim" in f for f in profile_disagreements(reg, {**profile, "modules": ["A.4.1", "A.4.2"]}, {})), True),
+        ("a claimed form of an A.1 item is held to its §7 row, not to §2",
+         [[f.partition("): ")[2] for f in profile_disagreements(conformance_source.parse(
+             "## 7. Annex A.1\n| A.1 item | E | D | P |\n|---|---|---|---|\n| DOC-A.1-82 | E | text | — |\n"),
+             {**profile, "elements": {name: "x"}}, {}) if "A.1-" in f] for name in ("A.1-82", "A.1-82-page", "A.1-83")],
+         [[], [], ["the profile claims A.1-83, whose item §7 has no row for"]]),
         ("a profile that drops an edition is a finding",
          any("not every edition" in f for f in profile_disagreements(reg, {**profile, "editions": ["2023"]}, {})), True),
         ("an older element 2023 does not list is claimed by its construct row, and only when its row claims it",

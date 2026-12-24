@@ -302,10 +302,13 @@ A RIGHT test meets all four conditions:
     ORD-MIN, MAX or MIN of alphanumeric arguments, a nonnumeric SORT or MERGE key) unless its OBJECT-COMPUTER paragraph
     names an alphabet that is STANDARD-1 as its PROGRAM COLLATING SEQUENCE; it reads no WORKING-STORAGE item without a
     VALUE clause before writing it; it writes no name an implementor supplies (a computer-name, SWITCH-1, CONSOLE,
-    SYSOUT, C01, the literal of a LOCALE or ORDER TABLE clause) but the placeholder the harness replaces with each compiler's
+    SYSOUT, C01, the literal of a LOCALE or ORDER TABLE clause, the feature-name of a RECORD DELIMITER clause, an
+    entry-convention-name) but the placeholder the harness replaces with each compiler's
     own (conformance-suite/harness/implementor_names.py: SUITE-COMPUTER, SUITE-SWITCH, SUITE-FEATURE,
     SUITE-DISPLAY-DEVICE, SUITE-ACCEPT-DEVICE, SUITE-LOCALE, SUITE-LOCALE-2, SUITE-OTHER-LC-TIME, SUITE-OTHER-LC-COLLATE,
-    SUITE-OTHER-LC-CTYPE, SUITE-OTHER-LC-MONETARY, SUITE-LOCALE-NAME, SUITE-LOCALE-MISSING, SUITE-ORDER-TABLE);
+    SUITE-OTHER-LC-CTYPE, SUITE-OTHER-LC-MONETARY, SUITE-LOCALE-NAME, SUITE-LOCALE-MISSING, SUITE-ORDER-TABLE,
+    SUITE-RECORD-DELIMITER, SUITE-ENTRY-CONVENTION, SUITE-SEND-FEATURE, SUITE-LONGER-LC-TIME,
+    SUITE-PARTIAL-LC-COLLATE, SUITE-LOCALE-NATIONAL, SUITE-ORDER-TABLE-NATIONAL);
     it reads no item's bytes through another description
     (a REDEFINES of a binary, packed or signed item, a group holding numerics MOVEd and read back as characters); a file
     is ASSIGNed to an alphanumeric literal that names a file in the current directory.
@@ -933,8 +936,8 @@ def change_records(ed: Edition, disp: dict[str, dict[str, Any]], source: str,
     (DESIGN-spec-conformance-review.md section 10.2). A contested or unadjudicated rule is the fleet's, and not in it; nor
     is a rule whose record in the store (`held`, by rule id) another source decided: a fleet adjudication outranks the
     audit's detection, so re-running the batch never reverts one. A held record with a verdict of its own (an own
-    verdict, the golden lane's or a fix's) is such a decision too: a change record beside it would make the row both
-    chained and adjudicated, which record_verdicts refuses (kb/Work PB5675). A held change record of the decision's
+    verdict, the golden lane's or a fix's) is such a decision too: a detection never writes beside it
+    (kb/Work PB5675). A held change record of the decision's
     kind into the decision's targets is recorded already and left as it is, as own-verdict-batch leaves one: the batch
     is the rows it decides anew, and the stored record's answers and witnesses (witness-batch's) are never rewritten."""
     held = held or {}

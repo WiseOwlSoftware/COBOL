@@ -82,7 +82,6 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 - **DRV-1985-GR-VI.5.13.4-3** (signed derivation): unfalsifiable-under-determination
 - **DRV-1985-GR-VI.5.13.4-4** (signed derivation): unfalsifiable-under-determination
 - **DRV-1989-RV-A.2.19.4-3** (signed derivation): unpopulatable-antecedent
-- **1985-GR-VI.5.13.4-10** (a COBOL-85 rule not supported): [§1985:VI.5.13.4 GR10](../../../../standard/1985/section-vi-5/#vi-5-13-4-gr10)
 
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
@@ -166,14 +165,16 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-8 conformance-suite test(s) name a rule of this entry in their header:
+10 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/VI.5.13@1985-SYNCHRONIZED-CLAUSE/1985-SR-VI_5_13_3-1`
 - `conformance-suite/cases/VI.5.13@1985-SYNCHRONIZED-CLAUSE/g85_bf04_02`
 - `conformance-suite/cases/VI.5.13@1985-SYNCHRONIZED-CLAUSE/g85_bf11_07`
 - `conformance-suite/cases/VI.5.13@1985-SYNCHRONIZED-CLAUSE/g85_bf12_01`
-- `conformance-suite/cases/VI.5.13@1985-SYNCHRONIZED-CLAUSE/g85_bf12_02`
 - `conformance-suite/cases/VI.5.13@1985-SYNCHRONIZED-CLAUSE/g85_f09_02`
 - `conformance-suite/cases/VI.5.13@1985-SYNCHRONIZED-CLAUSE/pb6842_synchronized_items_keep_their_values_85`
 - `conformance-suite/cases/VI.5.13@1985-SYNCHRONIZED-CLAUSE/pb7029-synchronized-elementary-85`
+- `conformance-suite/cases/VI.5.13@1985-SYNCHRONIZED-CLAUSE/r85_sync_abbreviates_synchronized`
+- `conformance-suite/wiseowl/cases/VI.5.13@1985-SYNCHRONIZED-CLAUSE/g85_bf04_02_layout`
+- `conformance-suite/wiseowl/cases/VI.5.13@1985-SYNCHRONIZED-CLAUSE/g85_bf12_02`
 <!-- /generated:proven-by -->

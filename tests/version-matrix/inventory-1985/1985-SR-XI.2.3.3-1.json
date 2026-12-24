@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-XI.2.3.3-1",
  "rule-digest": "471917632daa",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#BindFileControl; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindFileSection; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#ScreenSelectsHaveDescriptions; src/WiseOwl.Cobol.Compiler/Binding/FileControlKeyRules.cs#Rules",
  "test-ref": "conformance:cases/12.4.5-File-control/w73b_pb1077_select_scope_per_program; conformance:cases/13.4.5-File-description/w73b-pb1237-fd-sd-without-select; conformance:cases/12.4.5-File-control/pb773_legal_file_control_entries_85",
+ "notes": "§1985:XI.2.3.3 SR1: \"Each sort or merge file described in the Data Division must be specified only once in the FILE-CONTROL paragraph. Each sort or merge file ...\" Observed at --std 85: a second SELECT and a SELECT without SD refused. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (SR-12.4.5.2-2, SR-13.4.6.3-1, SR-12.4.5.2-3, SR-12.4.5.2-13).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

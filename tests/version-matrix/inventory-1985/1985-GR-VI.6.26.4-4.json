@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.26.4-4",
  "rule-digest": "ae76ab1eb541",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#LiteralNum",
  "test-ref": "conformance:cases/VI.6.26@1985-SUBTRACT-STATEMENT/g85_f14_03",
+ "notes": "§1985:VI.6.26.4 GR4: 18-digit operands lose no digit.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

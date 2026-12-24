@@ -56,7 +56,7 @@ internal sealed class EcNameSetBinder(BinderContext ctx)
         var identification = IdentificationRuleOf(bound);
         // A condition an activation propagates into the statement is no name the statement declares, so such a statement needs its landing without one.
         bool activationEnds = identification is not IdentificationRule.StatementGoesOn && OperandActivates(bound);
-        if (!ctx.EcState.Turn.AnyEnabled && !activationEnds) return bound;
+        if (ctx.EcState.Turn.EnablesNothing && !activationEnds) return bound;
         int line = s.Start.Line;
         // §2023:14.9.18.4 GR1b — THE ACTIVATOR'S HALF, stamped here because here is the one exit every statement
         // funnels through. A condition a callee's GOBACK / EXIT … RAISING stages is raised in the ACTIVATING

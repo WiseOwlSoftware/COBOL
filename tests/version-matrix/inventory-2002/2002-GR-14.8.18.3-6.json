@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.8.18.3-6",
  "rule-digest": "2c8647914703",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/StatementEmitter.cs; src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitParagraphBody; src/WiseOwl.Cobol.Lowering/EmitterState.cs#TransferOutNodes",
  "test-ref": "conformance:cases/14.9.19-IF/pb414_next_sentence_last_sentence_inline",
+ "notes": "§2002:14.8.18.3 GR6 \"If condition-1 is false and NEXT SENTENCE is specified in the ELSE phrase, the THEN phrase ...\" Observed at 2002: the false ELSE NEXT SENTENCE of a nested IF went on after the next separator period. Link right: GR-14.9.19.4-6 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

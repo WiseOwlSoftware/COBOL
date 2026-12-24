@@ -1,7 +1,10 @@
 {
  "rule-id": "1989-FMT-A.2.10.2",
  "rule-digest": "d49c43f31317",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#functionCall; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindIntrinsicCore; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#functionArgument",
  "test-ref": "conformance:cases/A.2.10@1985-COS-FUNCTION/g85_f34_03",
+ "notes": "§1989:A.2.10.2 \"FUNCTION COS ( argument-1 )\" Written as printed it compiles and runs; 14 further illegal forms with COS (no list, \"()\", too many or too few arguments, wrong operands) are refused and 3 legal ones accepted. Link right: the linked rule has the same effect on a 1985 program.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

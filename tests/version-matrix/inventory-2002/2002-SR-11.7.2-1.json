@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-11.7.2-1",
  "rule-digest": "5082aca9004a",
- "test-ref": "conformance:cases/11.8-OBJECT/l1c19-object-implements-not-in-class-repository",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/ObjectClassNames.cs#Lookup; src/WiseOwl.Cobol.Compiler/Oo/OoNameResolution.cs#Resolve; src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#Build",
+ "test-ref": "conformance:cases/11.8-OBJECT/l1c19-object-implements-not-in-class-repository; conformance:cases/11.7@2002-OBJECT-paragraph/2002-SR-11_7_2-1",
+ "notes": "§2002:11.7.2 SR1: \"Interface-name-1 shall be the name of an interface specified in the REPOSITORY paragraph of the containing class definition\". Observed at --std 2002: an undeclared interface and a class name are refused with COBOL0840. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (SR-11.8.3-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

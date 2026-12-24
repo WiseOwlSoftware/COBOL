@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VIII.2.4.4-5",
  "rule-digest": "83a3cd68a4ed",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs; src/WiseOwl.Cobol.Runtime/IO/StoreTable.cs; src/WiseOwl.Cobol.Runtime/IO/KeyedStore.cs",
  "test-ref": "conformance:cases/_unassigned/l1c24_relative_record_numbering",
+ "notes": "§1985:VIII.2.4.4 GR5: \"All records stored in a relative file are uniquely identified by relative record numbers. ...\" Observed at --std 85: records written at 2, 5, 9 and later 1 and 12 kept their numbers and order; the first written sequentially is number 1. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (GR-12.4.5.13.4-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,
