@@ -3,6 +3,6 @@
  "rule-digest": "2a98bae90520",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.cs#ReportSectionEmitter; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog",
- "test-ref": "conformance:cases/13.18.64-VARYING/GR-13_18_64_4-5; conformance:cases/13.18.64-VARYING/pb1305_report_varying_standard_decimal; conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_91",
- "notes": "§2014:14.6.12.1.5 Table 14 row 102. EC-REPORT-VARYING would not print if broken. Arms: noninteger FROM (GR-13_18_64_4-5); noninteger BY (standard_decimal DET-B, FROM 1 BY 7 / 2); Fatal: probe only (DECL then termination). The run-time message cites §2023 in a 2014 program (DEFECTS 32 family)."
+ "test-ref": "conformance:cases/13.18.64-VARYING/GR-13_18_64_4-5; conformance:cases/13.18.64-VARYING/pb1305_report_varying_standard_decimal; conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_91; conformance:cases/14.6.13.1.6-Exception-names/suite14_ec_report_varying_is_fatal",
+ "notes": "§2014:14.6.12.1.5 Table 14 row 102. EC-REPORT-VARYING would not print if broken. Arms: noninteger FROM (GR-13_18_64_4-5); noninteger BY (standard_decimal DET-B, FROM 1 BY 7 / 2); Fatal: suite14_ec_report_varying_is_fatal. The run-time message cites §2023 in a 2014 program (DEFECTS 32 family)."
 }
