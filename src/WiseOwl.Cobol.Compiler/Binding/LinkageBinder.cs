@@ -436,7 +436,7 @@ internal sealed class LinkageBinder(DataBinder data)
     /// REDEFINES whose object is referenceable (c)); everything beneath it (b), d)), its RENAMES entries (c)) and its
     /// condition-names and index-names (e)) follow its record.</para>
     /// <para>A header with a refused operand (<paramref name="headerRefused"/>) admits a record nobody can name, and a record whose level-number is
-    /// refused is not the one the header or the program names: SR4 finds neither wrong (kb/Work PB9201).</para>
+    /// refused is not the one the header or the program names: SR4 finds neither wrong (kb/Work PB9221).</para>
     /// <para>SR5 bars a function's FORMAL PARAMETERS as receivers; its RETURNING item is not a formal parameter.</para></summary>
     internal void SealLinkageRules(IReadOnlyList<DataItem> roots, IReadOnlyList<DataItem> formalItems,
         DataItem? returning, bool function, bool headerRefused)

@@ -75,7 +75,7 @@ internal sealed class LinkRedefinitionsPass : IBindPass
     private static void ReportUnresolved(DataBinder binder, DataItem item, string tname)
     {
         // The clause finds no entry because an entry's place was refused: the redefined entry is one whose level-number is, or this entry was written
-        // below an elementary one. That report is the one diagnostic (kb/Work PB9201).
+        // below an elementary one. That report is the one diagnostic (kb/Work PB9221).
         if (item.Parent is { Pic: not null } or { DescriptionRefused: true }
             || binder.UnplacedEntryNamed(item.RedefinesTargetName) is not null)
         {

@@ -543,19 +543,20 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
         }
     }
 
-    /// <summary>⛔ THE EDITION GATE'S MESSAGE STANDS ALONE (kb/Work PB9203). A construct the targeted edition lacks is refused by its gate
+    /// <summary>⛔ THE EDITION GATE'S MESSAGE STANDS ALONE (kb/Work PB9223). A construct the targeted edition lacks is refused by its gate
     /// (<see cref="Diagnostic.RefusedByGate"/>), and the syntax rules of that construct are the rules of the
     /// editions that have it, so a report that cites only such rules (<see cref="EditionInfo.CitesOnlyOtherEditions"/>) inside the
     /// same entry or statement states no violation at the targeted edition: it is withdrawn. The binder binds the construct as the edition
     /// that has it does, whichever verb or clause it belongs to, so the rule is applied here once, when every report of the group is made, and
     /// never at the rules one by one. A gate that only warns (a removed construct under <c>--permissive</c>) refuses nothing: the
-    /// construct keeps the semantics and the rules it had, and a report of one stands.</summary>
+    /// construct keeps the semantics and the rules it had, and a report of one stands. A report that WiseOwl COBOL does not provide a facility
+    /// (<see cref="Diagnostic.StatesNotProvided"/>) stands too: it is true at every edition.</summary>
     /// <param name="texts">The trees of the group's texts, whose entries and statements the reports stand in.</param>
     internal void WithdrawReportsBehindAGate(IReadOnlyList<Antlr4.Runtime.Tree.IParseTree> texts)
     {
         List<int> gates = [.. _records.Where(r => r.RefusedByGate).Select(LineOf)];
         if (gates.Count == 0) return;
-        var behind = _records.Where(r => r.IsError && !r.RefusedByGate && r.Code != EditionCodes.ReservedWord && Edition.CitesOnlyOtherEditions(r.Message)).ToList();
+        var behind = _records.Where(r => r.IsError && r is { RefusedByGate: false, StatesNotProvided: false } && r.Code != EditionCodes.ReservedWord && Edition.CitesOnlyOtherEditions(r.Message)).ToList();
         if (behind.Count == 0) return;
         var units = new List<(int First, int Last)>();
         foreach (var text in texts) EntriesAndStatements(text, units);
@@ -626,6 +627,10 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// warning-severity descriptors route through <see cref="Warning"/> at their own sites.</summary>
     public void Error(DiagnosticDescriptor descriptor, string message) =>
         AddError(Record(DiagnosticSeverity.Error, descriptor.Code, message) with { Descriptor = descriptor });
+
+    /// <summary><see cref="Error(DiagnosticDescriptor, string)"/> for a facility WiseOwl COBOL does not provide (<see cref="Diagnostic.StatesNotProvided"/>).</summary>
+    public void NotProvided(DiagnosticDescriptor descriptor, string message) =>
+        AddError(Record(DiagnosticSeverity.Error, descriptor.Code, message) with { Descriptor = descriptor, StatesNotProvided = true });
 
     /// <summary>Record a non-failing edition diagnostic (the 0903 obsolete/archaic flags; removed constructs
     /// under <see cref="Permissive"/> via <see cref="Removed"/>).</summary>
@@ -736,7 +741,7 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
         // The site's naming of the element is stated in the edition in force on its own, so an edition-chosen title beside it
         // (which names that edition's annex) never keeps a 2023 citation of the phrase from reading as the edition's (PB7540).
         string message = seen is null ? title : $"{Edition.CitingInForce(seen)}: {title}";
-        if (Refuses(descriptor)) Error(descriptor, message);
+        if (Refuses(descriptor)) NotProvided(descriptor, message);
         else Warning(descriptor, message);
     }
 
@@ -757,7 +762,7 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
         switch (d.Severity)
         {
             case DiagnosticSeverity.Error:
-                AddError(Record(DiagnosticSeverity.Error, d.Code, d.Message, d.Flag) with { RefusedByGate = ConstructRegistry.Find(d.ConstructId) is not null });
+                AddError(Record(DiagnosticSeverity.Error, d.Code, d.Message, d.Flag) with { RefusedByGate = ConstructRegistry.Find(d.ConstructId) is not null || IntrinsicAvailability.IsWindowCode(d.Code) });
                 break;
             case DiagnosticSeverity.Warning: AddWarningOnce(Record(DiagnosticSeverity.Warning, d.Code, d.Message, d.Flag)); break;
             default:

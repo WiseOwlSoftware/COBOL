@@ -820,7 +820,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // It sits HERE — after arity, before the per-function rules below — so a new catalog row is screened the day it
         // is added rather than the day someone remembers to write its arm. A phrase-bearing function returned above, and
         // its arm ends in PhraseCall, the one tail that screens it the same way.
-        CheckArgumentClasses(sig, args);
+        var refusedPositions = CheckArgumentClasses(sig, args);
 
         // §2023:15.38–15.41 / §2023:15.48 / §2023:15.79 / §2023:15.92 rule 1: the date/time FORMAT (argument-1) shall be a LITERAL —
         // the format is analyzed/derived at compile time (SECONDS-FROM-FORMATTED-TIME needs the fraction scale).
@@ -828,7 +828,8 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // rule allows it": ALL "hh:mm:ss" IS a literal here,
         // and in a length-unspecified context it takes the literal once (§2023:8.3.3.6.4 GR3c), so it re-binds as
         // that string literal for every downstream format reader.
-        var format = DateTimeFormatArgument.Of(sig.Id);
+        // An argument-1 of another class is refused above, and an edition without the function has no rule for its format.
+        var format = refusedPositions.Contains(0) || IntrinsicAvailability.Refuses(sig, ctx.Edition) ? null : DateTimeFormatArgument.Of(sig.Id);
         if (format is not null && args.Count > 0 && args[0] is BoundAllLiteral allFmt)
             args[0] = new BoundStringLiteral(allFmt.Literal) { Category = allFmt.Category, IsRefused = allFmt.IsRefused };
         if (format is not null && args.Count > 0 && args[0] is not BoundStringLiteral)
@@ -2245,7 +2246,33 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// behaviour and not a second code path.
     /// </para>
     /// </remarks>
-    private void CheckArgumentClasses(IntrinsicSig sig, IReadOnlyList<BoundOperand> args)
+    /// <returns>The positions whose argument is of a class the position excludes.</returns>
+    private IReadOnlySet<int> CheckArgumentClasses(IntrinsicSig sig, IReadOnlyList<BoundOperand> args)
+    {
+        // The argument rules are the function's, so an edition that lacks the function has none to ask (kb/Work PB9223).
+        if (IntrinsicAvailability.Refuses(sig, ctx.Edition)) return System.Collections.Frozen.FrozenSet<int>.Empty;
+        List<(string Where, bool Coercible)>? violations = null;
+        var refused = ArgumentViolations(sig, args, (where, coercible) => (violations ??= []).Add((where, coercible)));
+        if (violations is null) return refused;
+        // --permissive accepts the CALL where it accepts every violation of it; beside one it does not relax, the sentence would promise a
+        // compilation that fails (kb/Work PB9224).
+        bool accepted = violations.TrueForAll(v => v.Coercible);
+        foreach (var (where, coercible) in violations)
+            if (!coercible)
+                ctx.Edition.Error(DiagnosticCatalog.IntrinsicArgumentClass, where);
+            else if (ctx.Edition.Permissive)
+                ctx.Edition.Warning(DiagnosticCatalog.IntrinsicArgumentClass,
+                    $"{where}; accepted under --permissive with the existing coercion");
+            else
+                ctx.Edition.Error(DiagnosticCatalog.IntrinsicArgumentClass,
+                    accepted ? $"{where}. --permissive accepts it as a coercion extension" : where);
+        return refused;
+    }
+
+    /// <summary>Tells <paramref name="report"/> each argument rule the call <paramref name="sig"/>(<paramref name="args"/>) breaks, and
+    /// whether the <c>--permissive</c> coercion covers it.</summary>
+    /// <returns>The positions whose argument is of a class the position excludes.</returns>
+    private IReadOnlySet<int> ArgumentViolations(IntrinsicSig sig, IReadOnlyList<BoundOperand> args, Action<string, bool> report)
     {
         // §2023:15.3's trailing block: "A variable-length group shall be referenced as an
         // argument to a function only when explicitly permitted in the function definition." Exactly TWO
@@ -2269,12 +2296,13 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // BYTE-LENGTH "s" where §2023:15.14.3 admits any class, and default an empty row to numeric, rejecting legal programs). A function absent from Verified is not
         // screened, so this can only ever ADD rejections that a cited §15 rule demands. `schema.At(i)` counts OPERANDS: a
         // name position its binder consumed (an ordering-name, a locale-name) is no operand.
-        if (schema is null) return;
+        var refusedPositions = new HashSet<int>();
+        if (schema is null) return refusedPositions;
 
         // PER-POSITION. `schema.At(i)` is null for a position the clause does not describe —
         // UNSCREENED, never screened by whatever the previous position declared, which is exactly the mistake a
         // one-kind-per-function table forced on FIND-STRING and the FORMATTED-* family.
-        var refusedPositions = new HashSet<int>();
+        List<BoundOperand>? notDataItems = null;
         for (int i = 0; i < args.Count; i++)
         {
             if (schema.At(i) is not { } rule) continue;
@@ -2309,10 +2337,12 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                     Emit($"FUNCTION {sig.Name} argument-{schema.NumberOf(i)} {pWhy}", coercible: IntrinsicArgumentRules.IsCoercible(p, rule, args[i]));
                     notADataItem |= p.Kind is ArgPredicateKind.DataItemOnly;
                 }
-            if (notADataItem) continue;
+            if (notADataItem) { (notDataItems ??= []).Add(args[i]); continue; }
             if (classViolation is not { } why) continue;
             refusedPositions.Add(i);
-            ReportClass($"FUNCTION {sig.Name} argument-{schema.NumberOf(i)} {why} ({IntrinsicCitations.Clause(ctx.Edition.Edition, sig.Id, rule.Clause)})", args[i]);
+            ReportClass($"FUNCTION {sig.Name} argument-{schema.NumberOf(i)} {why} ({IntrinsicCitations.Clause(ctx.Edition.Edition, sig.Id, rule.Clause)})", args[i],
+                // A date and time format is read when the program is compiled, so no coercion gives it another class.
+                isRead: i == 0 && DateTimeFormatArgument.Of(sig.Id) is not null);
         }
 
         // CROSS-ARGUMENT — §2023:15.59.3 AR2 and its siblings, which no per-position check can see.
@@ -2324,29 +2354,24 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // argument-2 is numeric, it shall be usage display or national and shall be an unsigned integer" — the
         // StaticUsageOf axis (the same shared reader the BASECONVERT/CONVERT screens ride), which a class kind
         // structurally cannot carry. Static shapes only; a runtime-shaped operand (a group, a figurative) fails open.
-        if (sig.Id == IntrinsicFunction.Concat) CheckConcatArgs(args, ReportClass);
+        if (sig.Id == IntrinsicFunction.Concat) CheckConcatArgs(args, (where, operand) =>
+        {
+            if (notDataItems?.Exists(refused => ReferenceEquals(refused, operand)) is not true) ReportClass(where, operand);
+        });
 
         // ⛔ The --permissive coercion exists only for an operand that HOLDS CHARACTERS to coerce: an item of class
         // pointer or object holds a reference (§2023:8.5.2.1 Table 2), so there is nothing to render or decode and the
         // class violation stays an error — the same IsDigitDecodable question the §2023:8.8.1.1 operand screen asks
         // (ExpressionBinder). Otherwise `BASECONVERT("1A" P 10)` / `ABS(P)` under --permissive would warn, then die in
         // Roslyn (CS1503: ManagedPointer to Int128).
-        void ReportClass(string where, BoundOperand operand) =>
-            Emit(where, IntrinsicArgumentRules.IsDigitDecodable(operand));
+        void ReportClass(string where, BoundOperand operand, bool isRead = false) =>
+            Emit(where, !isRead && IntrinsicArgumentRules.IsDigitDecodable(operand));
 
         void Report(string where) => Emit(where, coercible: true);
 
-        void Emit(string where, bool coercible)
-        {
-            if (!coercible)
-                ctx.Edition.Error(DiagnosticCatalog.IntrinsicArgumentClass, where);
-            else if (ctx.Edition.Permissive)
-                ctx.Edition.Warning(DiagnosticCatalog.IntrinsicArgumentClass,
-                    $"{where}; accepted under --permissive with the existing coercion");
-            else
-                ctx.Edition.Error(DiagnosticCatalog.IntrinsicArgumentClass,
-                    $"{where}. --permissive accepts it as a coercion extension");
-        }
+        void Emit(string where, bool coercible) => report(where, coercible);
+
+        return refusedPositions;
     }
 
     /// <summary>§2023:15.18.3 AR2/r3 for CONCAT — see the call site in <see cref="CheckArgumentClasses"/>.

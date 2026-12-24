@@ -704,7 +704,7 @@ public sealed class FileModel
     /// the entry's clauses belong to file control entries of different organizations (an ACCESS MODE or a key clause that
     /// the entry's organization does not have, a sort-merge file's entry written in the format of another file). Every rule that asks a
     /// statement about the file's organization would judge it by an organization the program may not mean, so a
-    /// statement that references the file is rejected without a further report, as one is that names no file (kb/Work PB9201).</summary>
+    /// statement that references the file is rejected without a further report, as one is that names no file (kb/Work PB9221).</summary>
     public bool KindUndecided { get; set; }
 
     /// <summary>True once an FD or SD was matched to this SELECT. A SELECT that never gets one is ISO §2023:12.4.5.2 SR3's
@@ -787,7 +787,7 @@ public sealed class FileModel
     public string EntryFace => IsSortMerge ? "sort-merge file description entry" : "file description entry";
 
     /// <summary>Whether the RECORD clause was refused by its own rules, an integer that has no value or an inverted range: no record
-    /// description and no other file is then compared with a size the clause does not state (kb/Work PB9201).</summary>
+    /// description and no other file is then compared with a size the clause does not state (kb/Work PB9221).</summary>
     public bool RecordClauseRefused { get; set; }
 
     /// <summary>The source position of the RECORD clause, where §2023:13.18.43.3's syntax rules report — they are

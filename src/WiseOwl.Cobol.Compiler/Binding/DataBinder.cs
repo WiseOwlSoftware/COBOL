@@ -861,7 +861,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             // `lvl` here is 1–49, 66, 77 or 88 in a compile that reaches emit. Do
             // NOT re-decide the set here — there are four grammar arms that spell a level-number and only one of
             // them is this one (LevelNumberArmDriftTests holds the list honest).
-            // ⛔ A REFUSED LEVEL-NUMBER STATES NO PLACE, AND THE ENTRY KEEPS ONE (kb/Work PB9120, PB9201). An entry that describes an elementary item,
+            // ⛔ A REFUSED LEVEL-NUMBER STATES NO PLACE, AND THE ENTRY KEEPS ONE (kb/Work PB9120, PB9221). An entry that describes an elementary item,
             // or that has no entry below it, stands beside its neighbours: it opens no level and closes none. The header of
             // subordinate entries stands where the entry written after it can be subordinate to it, or that entry and all that follow would be judged
             // by a hierarchy the program does not have. Read as a level-number, 50 would make the elementary entry before it a group with a PICTURE.
@@ -1165,11 +1165,12 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     {
         if (item.Level != 1)
             Edition.Error(DiagnosticCatalog.TypeDeclarationShape, $"TYPEDEF '{item.DisplayName}': a type declaration shall be a "
-                + "level-01 record-description entry (ISO " + Edition.Edition.CiteFrom2002("§2002:13.16.56", "§2023:13.18.58", y2014: "§2014:13.18.58") + " / " + Edition.Edition.CiteFrom2002("§2002:13.14", "§2023:13.16", y2014: "§2014:13.16") + ")");
+                + "level-01 data description entry (ISO " + Edition.Edition.CiteFrom2002("§2002:13.14.2 SR14", "§2023:13.16.3 SR15", y2014: "§2014:13.16.2 SR15") + ")");
         if (item.CobolName is null)
         {
-            Edition.Error(DiagnosticCatalog.TypeDeclarationShape, "a TYPEDEF entry shall be named (not FILLER) — it defines a type-name "
-                + "(ISO §2023:13.18.58.4 GR2)");
+            Edition.Error(DiagnosticCatalog.TypeDeclarationShape, "a TYPEDEF entry shall be named (not FILLER): the TYPEDEF clause may be "
+                + "specified only in an entry whose level-number is 1 and that writes a data-name, which names the type (ISO "
+                + Edition.Edition.CiteFrom2002("§2002:13.14.2 SR14", "§2023:13.16.3 SR15", y2014: "§2014:13.16.2 SR15") + ")");
             return;
         }
         if (item.RedefinesTargetName is not null)
@@ -2984,7 +2985,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // and bound an 8-byte index item. Each family keeps the diagnostic code it has always
         // carried, and the message names the family the programmer actually wrote.
         // The PICTURE describes one item and the usage another, so the refused entry describes neither (DataItem.DescriptionRefused); the rules about
-        // the USAGE clause itself, its placement among them, are asked of it as written (kb/Work PB9201).
+        // the USAGE clause itself, its placement among them, are asked of it as written (kb/Work PB9221).
         bool pictureContradicted = false;
         if (pictureText is not null && UsageFamilies.IsPictureless(entryUsage))
         {
@@ -4453,7 +4454,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     internal IEnumerable<DataItem> AllItems() => State.Forest.Roots.SelectMany(DataItem.SelfAndDescendantsOf);
 
     /// <summary>The entry named <paramref name="name"/> whose level-number was refused, or null. Such an entry may be of the kind, or in the place, that a
-    /// reference to its name needs, so the rule that misses it there stands down (kb/Work PB9201).</summary>
+    /// reference to its name needs, so the rule that misses it there stands down (kb/Work PB9221).</summary>
     internal DataItem? UnplacedEntryNamed(string? name) =>
         name is null ? null : AllItems().FirstOrDefault(i => i is { LevelRefused: true, CobolName: { } own } && CobolNames.Same(own, name));
 
