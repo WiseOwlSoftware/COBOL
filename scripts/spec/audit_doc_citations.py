@@ -140,8 +140,10 @@ ELIDE_SLACK, ELIDE_FLOOR = 1.5, 5
 #: every effect of it to the implementor, DESIGN-conformance-suite.md section 6.1). Prose may quote a label, so a quote
 #: found nowhere is not gated there; here every pair must hold by cite.py's own ruling of the whole citation, its rule
 #: when it names one (`cite.resolve`), or an inherited clause number or a misquote stands behind a row nobody tests. A
-#: paired register that is missing is itself a finding: a register moved without this list would pass unread.
-PAIRED_REGISTERS = ("conformance-suite/implementor-only.json",)
+#: paired register that is missing is itself a finding: a register moved without this list would pass unread. A register that
+#: is a directory holds one file per entry: `conformance-suite/readings/` (section 6.1.1), where a part of a rule that no program
+#: can show states the `clause` that says so and its `quote`.
+PAIRED_REGISTERS = ("conformance-suite/implementor-only.json", "conformance-suite/readings")
 
 _SPEC: dict[int, tuple[list[str], list]] = {}
 _WORDS: dict[int, dict[str, list[str]]] = {}
@@ -495,27 +497,38 @@ SELF_TEST = [
 ]
 
 
+def _register_entries(path: pathlib.Path) -> list[tuple[pathlib.Path, str, str, str]]:
+    """(file, entry, citation, quote) for each pair of one paired register, a file or a directory of files."""
+    if path.is_dir():
+        held = ((f, json.loads(text)) for f in sorted(path.glob("*.json")) if '"clause"' in (text := f.read_text(encoding="utf-8")))
+        return [(f, f"part {part.get('id')}", str(part["clause"]), str(part.get("quote", "")))
+                for f, reading in held for part in reading["parts"] if "clause" in part]
+    return [(path, key, str(entry.get("citation", "")), str(entry.get("quote", "")))
+            for key, entry in json.loads(path.read_text(encoding="utf-8")).get("rows", {}).items()
+            if not key.startswith("$") and isinstance(entry, dict)]
+
+
 def unheld_pairs(paths) -> list[tuple[str, str, str, str]]:
     """(file, entry, citation, why) for each entry of the paired registers `paths` whose quotation the rule its citation
     names does not hold, or whose citation does not parse, and each register that is missing."""
     out: list[tuple[str, str, str, str]] = []
-    for path in paths:
-        rel = str(path.relative_to(REPO) if path.is_relative_to(REPO) else path).replace("\\", "/")
-        if not path.is_file():
-            out.append((rel, "(the register)", "", "the paired register is missing"))
+
+    def finding(path: pathlib.Path, key: str, text: str, why: str) -> None:
+        out.append((str(path.relative_to(REPO) if path.is_relative_to(REPO) else path).replace("\\", "/"), key, text, why))
+
+    for register in paths:
+        if not register.exists():
+            finding(register, "(the register)", "", "the paired register is missing")
             continue
-        for key, entry in json.loads(path.read_text(encoding="utf-8")).get("rows", {}).items():
-            if key.startswith("$") or not isinstance(entry, dict):
-                continue
-            text, quote = str(entry.get("citation", "")), str(entry.get("quote", ""))
+        for path, key, text, quote in _register_entries(register):
             try:
                 cited = citation.parse(text)
             except citation.CitationError as e:
-                out.append((rel, key, text, f"does not parse: {e}"))
+                finding(path, key, text, f"does not parse: {e}")
                 continue
             verdict = cite_mod.resolve(cited, quote)
             if not verdict.ok:
-                out.append((rel, key, text, f"{verdict.kind}: {verdict.message}"))
+                finding(path, key, text, f"{verdict.kind}: {verdict.message}")
     return out
 
 
@@ -596,10 +609,18 @@ def self_test() -> int:
             encoding="utf-8", newline="\n")
         named = {key for _f, key, _c, _w in unheld_pairs([reg])}
         missing = [why for _f, _k, _c, why in unheld_pairs([pathlib.Path(d) / "absent.json"])]
-    pairs = named == {"misquote", "elsewhere", "unparsed"} and missing == ["the paired register is missing"]
+        readings = pathlib.Path(d) / "readings"
+        readings.mkdir()
+        parts = {"open": {"id": "open"}, "good": {"id": "good", "clause": "§1985:XIV.2.2.4 GR4", "quote": held},
+                 "misread": {"id": "misread", "clause": "§1985:XIV.2.2.4 GR4", "quote": "the zebra crossing is painted white"}}
+        for name, part in parts.items():
+            (readings / f"{name}.json").write_text(json.dumps({"parts": [part], "pairs": []}), encoding="utf-8", newline="\n")
+        misread = [key for _f, key, _c, _w in unheld_pairs([readings])]
+    pairs = named == {"misquote", "elsewhere", "unparsed"} and missing == ["the paired register is missing"] \
+        and misread == ["part misread"]
     print(f"  {'ok  ' if pairs else 'FAIL'} PAIRS fires on a register's misquote, a quote under another rule, an "
-          f"unparsed citation and a missing register, silent on a held pair"
-          + ("" if pairs else f"  (got {sorted(named)}, {missing})"))
+          f"unparsed citation, a missing register and a reading's misquote, silent on a held pair"
+          + ("" if pairs else f"  (got {sorted(named)}, {missing}, {misread})"))
     ok &= pairs
     print("SELF-TEST:", "PASS" if ok else "FAIL")
     return 0 if ok else 1

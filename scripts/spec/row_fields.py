@@ -43,11 +43,11 @@ REPO = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 sys.path.append(str(HERE.parent))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
+import citation  # noqa: E402  (the clauses of a transcription and their headings)
 import facility  # noqa: E402  (the one resolver of a facility's window)
 import facility_seed  # noqa: E402  (the proposal of a row's facility)
 import inventory_schema  # noqa: E402
 import spec_headings  # noqa: E402  (the one general-format heading pattern)
-import spec_pdf  # noqa: E402  (the one locator of a transcription)
 from inventory_store import inventory_dir, read_store  # noqa: E402  (the store; the view refuses a row it disagrees with)
 
 IMPLEMENTOR_DEFINED = REPO / "conformance-suite" / "implementor-defined.json"
@@ -90,7 +90,8 @@ EXCEPTION: tuple[re.Pattern[str], ...] = tuple(re.compile(p, re.IGNORECASE) for 
     r"\bvalues in the range\b(?: \w+){0,3}|\bthe sum of\b(?: \w+){0,8} shall be\b(?: \w+){0,3}",
 ))
 
-SYNTAX_RULES = re.compile(r"Syntax rules?")
+#: The heading of the explicit syntax rules; the 2002 and 2014 texts print some as `Syntax Rules`.
+SYNTAX_RULES = re.compile(r"Syntax rules?", re.IGNORECASE)
 #: Each yes/no row field to the field that cites its words from the rule's text, present exactly when it is `yes` (the
 #: schema's `present-when`; an FMT row's `general format` names its notation, not its text).
 BY: dict[str, str] = {next(iter(rule["present-when"])): name
@@ -115,19 +116,17 @@ def exception_words(text: str) -> str:
 
 
 @functools.cache
-def headings() -> dict[str, str]:
-    """The spec text's subclause number to its heading."""
-    found: dict[str, str] = {}
-    for line in spec_pdf.markdown().read_text(encoding="utf-8").splitlines():
-        if m := re.match(r"#+\s+((?:\d+|[A-Z])(?:\.\d+)*)\s+(.*)", line):
-            found[m.group(1)] = m.group(2).strip()
-    return found
+def headings(year: int = inventory_schema.NEWEST.year) -> dict[str, str]:
+    """The locator of each clause to its heading, in the text of the edition `year`: a 1985 heading without the number and the
+    markup it is printed with."""
+    return {locator: re.sub(r"^\d[\d.]*\s+|[║*]|</?\w+>", "", title.lstrip("║*")).strip()
+            for locator, title, *_ in citation.regions(year)[1]}
 
 
 def identity(rule: dict, heads: dict[str, str]) -> str | None:
     """`identified-as` of an SR or FMT rule from the heading its section carries; None for an SR outside a Syntax rules
     heading, which only a decision places (65 of them: clauses 5 to 9, 14.7 and 14.8, the conformance rules of parameters)."""
-    heading = heads.get(rule["section"], "")
+    heading = heads.get(rule.get("locator", rule["section"]), "")   # a 1985 rule's `section` is the Roman numeral alone
     if rule["kind"] == "SR":
         return "syntax-rule" if SYNTAX_RULES.fullmatch(heading) else None
     return "general-format" if spec_headings.GENERAL_FORMAT_TITLE.fullmatch(heading) else "other"
