@@ -624,6 +624,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// (SR8): null after a COBOL1543 diagnostic.</summary>
     private IReadOnlyList<Core.FunctionArgumentContext>? ArgumentsOf(Core.SubscriptPartContext sp)
     {
+        using var _ = ctx.Edition.At(sp);
         if (!ReadArguments(sp.subscriptList)) return null;
         if (sp.subscriptList() is not { } list) return [];
         var args = new List<Core.FunctionArgumentContext>();
@@ -832,50 +833,8 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // An argument-1 of another class is refused above, and an edition without the function has no rule for its format.
         var format = refusedPositions.Contains(0) || IntrinsicAvailability.Refuses(sig, ctx.Edition) ? null : DateTimeFormatArgument.Of(sig.Id);
         if (format is not null && args.Count > 0 && args[0] is BoundAllLiteral allFmt)
-            args[0] = new BoundStringLiteral(allFmt.Literal) { Category = allFmt.Category, IsRefused = allFmt.IsRefused };
-        if (format is not null && args.Count > 0 && args[0] is not BoundStringLiteral)
-            ctx.Edition.Error(DiagnosticCatalog.FormattedDateFormatNotLiteral, $"FUNCTION {sig.Name} argument-1 shall be a literal date/time format "
-                + "(ISO §15 — the FORMATTED-*/INTEGER-OF-FORMATTED-DATE/SECONDS-FROM-FORMATTED-TIME/"
-                + "TEST-FORMATTED-DATETIME format is a literal)");
-
-        // §2023:15.38.3/§2023:15.39.3/§2023:15.40.3/§2023:15.41.3/§2023:15.48.3/§2023:15.79.3/§2023:15.92.3 AR2 — the format's CONTENT.
-        // The literal screen above establishes only that argument-1 IS a literal; this asks
-        // the further question: is it one of the §2023:15.3.1–§2023:15.3.3 formats, and is it a kind THIS
-        // function admits? Character-wise validation cannot answer that — every counter-example is assembled
-        // from individually legal subfields.
-        // §2023:15.40.3 AR6 / §2023:15.41.3 AR5 — the OFFSET ARGUMENT vs the format's ZONE.
-        // "Argument-4 [argument-3] shall not be specified if the time portion of the format in argument-1 is
-        // neither a UTC format nor an offset format." Decidable HERE because rule 1 above already established
-        // argument-1 is a literal, so `Describe` knows the zone, and the argument's presence is syntactic.
-        // ⚠ ONE-SIDED, deliberately: the CONVERSE is explicitly legal — omitting the argument for a UTC/offset
-        // format "shall be evaluated as though 0 were specified" (§2023:15.40.3 AR7 / §2023:15.41.3 AR6), which the emitter
-        // already does by passing an offset of 0. Screening that too would reject conforming source.
-        // Without this the argument would bind cleanly and then be SILENTLY DISCARDED by a local format.
-        if (args.Count > 0 && args[0] is BoundStringLiteral zoneFmt
-            && format is { Offset: (int offIx, string offsetRule) } && args.Count > offIx
-            && DateTimeFormatGrammar.Describe(zoneFmt.Value, ctx.Data.State.Configuration.DecimalPointIsComma) is { } zoneInfo
-            && zoneInfo.Zone is DateTimeZone.Local)
-            ctx.Edition.Error(DiagnosticCatalog.DateTimeOffsetArgumentNotPermitted,
-                $"FUNCTION {sig.Name} is given an offset-from-UTC argument (argument-{offIx + 1}), but its format "
-                + $"'{zoneFmt.Value}' has a LOCAL time portion — neither a UTC format (a trailing 'Z') nor an "
-                + "offset format (an explicit '+hhmm' / '+hh:mm' subformat), " + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.3.3.4") + "–" + IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.3.3.6") + ". "
-                + IntrinsicCitations.BareRule(ctx.Edition.Edition, offsetRule)
-                + " bars the argument there. Use a UTC or offset format, or drop the argument");
-
-        if (args.Count > 0 && args[0] is BoundStringLiteral fmt
-            && format is { Kinds: var admitted, KindRule: var kindRule })
-        {
-            var actual = DateTimeFormatGrammar.Classify(fmt.Value, ctx.Data.State.Configuration.DecimalPointIsComma);
-            if (actual is null || !admitted.Contains(actual.Value))
-                ctx.Edition.Error(DiagnosticCatalog.DateTimeFormatKindMismatch,
-                    $"FUNCTION {sig.Name} argument-1 is '{fmt.Value}', which is "
-                    + (actual is null
-                        ? "not a date, time or combined date-and-time format at all (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.3.1.1") + " / " + IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.3.2") + " / "
-                          + IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.3.3.7") + " — note that basic and extended forms never mix)"
-                        : $"a {Name(actual.Value)} format; this function admits "
-                          + string.Join(" or ", admitted.Select(Name)))
-                    + $" ({IntrinsicCitations.Rule(ctx.Edition.Edition, kindRule)}).");
-        }
+            args[0] = new BoundStringLiteral(allFmt.Literal) { Category = allFmt.Category, IsRefused = allFmt.IsRefused }.PlacedAs(allFmt);
+        if (format is not null && args.Count > 0) ScreenDateTimeFormat(sig, args, format);
 
         // FUNCTION LENGTH (§2023:15.50; deep-dive D7) and BYTE-LENGTH (§2023:15.14) fold at compile time in BindLengthFamily, which returns
         // before this point; the algebraic family folds below.
@@ -1081,6 +1040,57 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         _ => false,
     };
 
+    /// <summary>The rules of the date and time format a function takes as argument-1: that it is a literal, that it is a format of a kind the
+    /// function admits, and that no offset argument is written beside a local time.</summary>
+    private void ScreenDateTimeFormat(IntrinsicSig sig, IReadOnlyList<BoundOperand> args, DateTimeFormatArgument format)
+    {
+        using var _ = ctx.Edition.On(args[0]);
+        if (args[0] is not BoundStringLiteral)
+            ctx.Edition.Error(DiagnosticCatalog.FormattedDateFormatNotLiteral, $"FUNCTION {sig.Name} argument-1 shall be a literal date/time format "
+                + "(ISO §15 — the FORMATTED-*/INTEGER-OF-FORMATTED-DATE/SECONDS-FROM-FORMATTED-TIME/"
+                + "TEST-FORMATTED-DATETIME format is a literal)");
+
+        // §2023:15.38.3/§2023:15.39.3/§2023:15.40.3/§2023:15.41.3/§2023:15.48.3/§2023:15.79.3/§2023:15.92.3 AR2 — the format's CONTENT.
+        // The literal screen above establishes only that argument-1 IS a literal; this asks
+        // the further question: is it one of the §2023:15.3.1–§2023:15.3.3 formats, and is it a kind THIS
+        // function admits? Character-wise validation cannot answer that — every counter-example is assembled
+        // from individually legal subfields.
+        // §2023:15.40.3 AR6 / §2023:15.41.3 AR5 — the OFFSET ARGUMENT vs the format's ZONE.
+        // "Argument-4 [argument-3] shall not be specified if the time portion of the format in argument-1 is
+        // neither a UTC format nor an offset format." Decidable HERE because rule 1 above already established
+        // argument-1 is a literal, so `Describe` knows the zone, and the argument's presence is syntactic.
+        // ⚠ ONE-SIDED, deliberately: the CONVERSE is explicitly legal — omitting the argument for a UTC/offset
+        // format "shall be evaluated as though 0 were specified" (§2023:15.40.3 AR7 / §2023:15.41.3 AR6), which the emitter
+        // already does by passing an offset of 0. Screening that too would reject conforming source.
+        // Without this the argument would bind cleanly and then be SILENTLY DISCARDED by a local format.
+        if (args[0] is BoundStringLiteral zoneFmt
+            && format is { Offset: (int offIx, string offsetRule) } && args.Count > offIx
+            && DateTimeFormatGrammar.Describe(zoneFmt.Value, ctx.Data.State.Configuration.DecimalPointIsComma) is { } zoneInfo
+            && zoneInfo.Zone is DateTimeZone.Local)
+            using (ctx.Edition.On(args[offIx]))
+                ctx.Edition.Error(DiagnosticCatalog.DateTimeOffsetArgumentNotPermitted,
+                    $"FUNCTION {sig.Name} is given an offset-from-UTC argument (argument-{offIx + 1}), but its format "
+                    + $"'{zoneFmt.Value}' has a LOCAL time portion — neither a UTC format (a trailing 'Z') nor an "
+                    + "offset format (an explicit '+hhmm' / '+hh:mm' subformat), " + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.3.3.4") + "–" + IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.3.3.6") + ". "
+                    + IntrinsicCitations.BareRule(ctx.Edition.Edition, offsetRule)
+                    + " bars the argument there. Use a UTC or offset format, or drop the argument");
+
+        if (args[0] is BoundStringLiteral fmt
+            && format is { Kinds: var admitted, KindRule: var kindRule })
+        {
+            var actual = DateTimeFormatGrammar.Classify(fmt.Value, ctx.Data.State.Configuration.DecimalPointIsComma);
+            if (actual is null || !admitted.Contains(actual.Value))
+                ctx.Edition.Error(DiagnosticCatalog.DateTimeFormatKindMismatch,
+                    $"FUNCTION {sig.Name} argument-1 is '{fmt.Value}', which is "
+                    + (actual is null
+                        ? "not a date, time or combined date-and-time format at all (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.3.1.1") + " / " + IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.3.2") + " / "
+                          + IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.3.3.7") + " — note that basic and extended forms never mix)"
+                        : $"a {Name(actual.Value)} format; this function admits "
+                          + string.Join(" or ", admitted.Select(Name)))
+                    + $" ({IntrinsicCitations.Rule(ctx.Edition.Edition, kindRule)}).");
+        }
+    }
+
     /// <summary>⛔ THE ONE ROW-ARITY SCREEN: <paramref name="given"/> arguments against the catalog row's
     /// <see cref="IntrinsicSig.MinArgs"/>..<see cref="IntrinsicSig.MaxArgs"/>, reported as COBOL1504 citing
     /// <paramref name="citation"/> (§2023:15.3 on the generic path, the function's own general format on an arm whose
@@ -1128,6 +1138,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// two spaces when it was never opened/attempted/accessed (r2a). Introduction-gated at 2023 (COBOL0900).</summary>
     private BoundExpr BindExceptionFileArg(IntrinsicSig sig, Core.FunctionArgumentContext argCtx)
     {
+        using var _ = ctx.Edition.At(argCtx);
         // Below its edition the function has no argument-1, so the gate's report is the one report: no rule of the later format is
         // asked of the argument.
         ConstructRegistry.Check(ctx.Edition.Edition, ctx.Edition.Sink, sig.ArgumentsIntroducedBy!, $"FUNCTION {sig.Name}(file-connector-name)");
@@ -1218,6 +1229,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         for (int at = 0; at < argCtxs.Count; at++)
         {
             var a = argCtxs[at];
+            using var _ = ctx.Edition.At(a);
             if (at < 2) { operands.Add(BindArgOperand(a, sig)); continue; }   // argument-1 / argument-2 (r1/r2)
             // The ordering-name slot: position 3 always when four arguments are written, position 3 in the
             // three-argument form only when the word actually names an ORDER TABLE clause's ordering-name.
@@ -1286,6 +1298,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         if (argCtxs.Count > operandCount)
         {
             var a = argCtxs[operandCount];
+            using var _ = ctx.Edition.At(a);
             string rule = IntrinsicCitations.Rule(ctx.Edition.Edition, LocaleFunctionClauses(sig.Id).LocaleName)
                 + " — locale-name-1 shall be associated with a locale in the SPECIAL-NAMES paragraph";
             string site = $"FUNCTION {sig.Name}'s locale-name-1 '{WrittenSource.Of(a).Trim()}'";
@@ -1334,6 +1347,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// the bound node's <see cref="BoundIntrinsicCall.Locale"/>.</summary>
     private BoundExpr BindCaseFunctionWithLocale(IntrinsicSig sig, IReadOnlyList<Core.FunctionArgumentContext> argCtxs)
     {
+        using var _ = ctx.Edition.At(argCtxs[1]);   // the LOCALE phrase
         string rule = sig.Id == IntrinsicFunction.UpperCase ? IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.97.2") + " / " + IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.97.4 RV2") + " — LOCALE locale-name-1, a locale-name of the SPECIAL-NAMES LOCALE clause"
             : IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.57.2") + " / " + IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.57.4 RV2") + " — LOCALE locale-name-1, a locale-name of the SPECIAL-NAMES LOCALE clause";
         // The phrase is a 2014 introduction (the function is 1985; the printed 2002 formats are
@@ -1360,6 +1374,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         }
         else
         {
+            using var name = ctx.Edition.At(argCtxs[2]);
             ctx.Edition.Error(DiagnosticCatalog.LocaleNameUndeclared, $"FUNCTION {sig.Name}'s LOCALE phrase: the word after LOCALE shall be a locale-name declared by a "
                 + $"SPECIAL-NAMES LOCALE clause ({rule}), not '{WrittenSource.Of(argCtxs[2]).Trim()}'");
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name}");
@@ -1397,6 +1412,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         }
         foreach (var a in argCtxs)
         {
+            using var _ = ctx.Edition.At(a);
             switch (KeywordWordOf(a))
             {
                 // ⛔ A POSITIONAL WALK OVER THE §2023:15.96.2 FORMAT (AR-15.3-7/FMT-15.96.2): the
@@ -1431,6 +1447,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // whatever its element count (ALL enumerates a
         // variable argument list, which only the 2023 format has; a `> 1` gate would count the enumeration
         // as ONE operand and let `TRIM(ALL T)` through at 2014).
+        using var characters = ctx.Edition.On(operands[Math.Min(1, operands.Count - 1)]);
         if ((operands.Count > 1 || sawAll) && !ctx.Edition.Edition.TrimNamesItsCharacters)
             ctx.Edition.Error(DiagnosticCatalog.IntrinsicFunctionNotYetIntroduced, "the FUNCTION TRIM argument-2 form (removing characters other than "
                 + "space) was introduced by ISO/IEC 1989:2023 (§2023:15.96; Annex E.3.3 item 31) — it requires "
@@ -1466,6 +1483,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         int slot = 0;
         foreach (var a in argCtxs)
         {
+            using var _ = ctx.Edition.At(a);
             switch (KeywordWordOf(a))
             {
                 case "LAST":
@@ -1542,6 +1560,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         }
         foreach (var a in argCtxs)
         {
+            using var _ = ctx.Edition.At(a);
             string? word = KeywordWordOf(a);
             if (word is "ANYCASE" or "FIRST" or "LAST" && next is { } place && (place & 1) == 0)
                 return MalformedOrder(place == 0 ? $"{word} precedes argument-1" : $"{word} sits between argument-2 and argument-3");
@@ -1598,6 +1617,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         long slot = 0;                                  // 0 = argument-1, 1 = pair 1's argument-2, 2 = pair 1's argument-3, …
         foreach (var operand in operands)
         {
+            using var _ = ctx.Edition.On(operand);
             if (ArgSchema.ElementsOf(operand) is not { } c || c <= 0) return;   // the pairing past here is a run-time fact
             // The FIRST ODD slot this operand occupies, in arithmetic rather than by walking its elements —
             // a fixed OCCURS may be thousands wide and this runs at bind time for every SUBSTITUTE call.
@@ -1630,6 +1650,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         var kws = new List<string>();
         foreach (var (a, at) in argCtxs.Select((a, at) => (a, at)))
         {
+            using var _ = ctx.Edition.At(a);
             if (at == 0)
             {
                 // Table 21 marks Type1 for CONVERT, but §2023:15.19.3/§2023:15.19.4 define NO argument rule and NO
@@ -1659,6 +1680,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, "FUNCTION CONVERT arity");
         }
 
+        using var formats = ctx.Edition.At(argCtxs[1]);   // the source-format, where the pair of keywords begins
         int src = kws[0] switch { "ANY" => 0, "ALPHANUMERIC" or "ANUM" => 1, "HEX" => 2, "NATIONAL" or "NAT" => 3, _ => -1 };
         int i = 1, dst; bool hex = false;
         dst = kws[i] switch { "BYTE" => 4, "ALPHANUMERIC" or "ANUM" => 1, "NATIONAL" or "NAT" => 3, _ => -1 };
@@ -1694,6 +1716,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             // knowable here (an empty literal — ISO 8.5.4's shape 8); the RUNTIME twin at the top of
             // CobolIntrinsics.Convert screens the other 8.5.4 zero-length shapes (a DYNAMIC LENGTH item at
             // length 0, a zero-occurrence ODO group, …) with EC-ARGUMENT-FUNCTION (AR-15.19.3-1).
+            using var argument = ctx.Edition.On(operands[0]);
             if (operands[0] is BoundStringLiteral { Value.Length: 0 })
                 ctx.Edition.Error(DiagnosticCatalog.ConvertFunctionRule, "FUNCTION CONVERT: argument-1 is of zero length (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.19.3 AR1") + ")");
 
@@ -1867,6 +1890,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// the checks fire on the statically classifiable shapes and skip shapes with no fixed class.</summary>
     private void CheckRepertoireArgs(IntrinsicSig sig, List<BoundOperand> args)
     {
+        using var _ = ctx.Edition.On(args[0]);
         bool toNat = sig.Id == IntrinsicFunction.NationalOf;
 
         // §2014:15.61.2 rule 3 has the rule and §2002:15.53.2 has not: COBOL 2002 has no zero-length literal, which COBOL0900 says of the literal itself.
@@ -1892,6 +1916,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         }
 
         if (args.Count < 2) return;
+        using var substitution = ctx.Edition.On(args[1]);
         if (!toNat && IntrinsicArgumentRules.ClassOf(args[1]) is { } k2)
         {
             if (IntrinsicArgumentRules.TableTwoClass(k2) is not (CobolClass.Alphabetic or CobolClass.Alphanumeric))
@@ -1934,6 +1959,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// </list></summary>
     private void CheckBaseConvertArgs(List<BoundOperand> args)
     {
+        using var _ = ctx.Edition.On(args.Count > 0 ? args[0] : null);
         bool usageRefused = false;
         if (args.Count > 0 && IntrinsicArgumentRules.StaticUsageOf(args[0]) is { } u
             && u is not (Usage.Display or Usage.National))
@@ -1946,14 +1972,17 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         var s2 = StaticIntLiteral(args, 1);
         var s3 = StaticIntLiteral(args, 2);
         if (s2 is { } r2 && r2.Value is < 2 or > 16)
-            ctx.Edition.Error(DiagnosticCatalog.BaseConvertArgumentRule, "FUNCTION BASECONVERT: argument-2 shall be in the range 2 to 16, "
+            using (ctx.Edition.On(args[1]))
+                ctx.Edition.Error(DiagnosticCatalog.BaseConvertArgumentRule, "FUNCTION BASECONVERT: argument-2 shall be in the range 2 to 16, "
                 + $"not {r2.Text} (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.12.3 AR1") + "; §2023:4.2.2 — a literal violation is flagged at compile time)");
         if (s3 is { } r3 && r3.Value is < 2 or > 16)
-            ctx.Edition.Error(DiagnosticCatalog.BaseConvertArgumentRule, "FUNCTION BASECONVERT: argument-3 shall be in the range 2 to 16, "
+            using (ctx.Edition.On(args[2]))
+                ctx.Edition.Error(DiagnosticCatalog.BaseConvertArgumentRule, "FUNCTION BASECONVERT: argument-3 shall be in the range 2 to 16, "
                 + $"not {r3.Text} (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.12.3 AR1") + "; §2023:4.2.2 — a literal violation is flagged at compile time)");
         // Equal VALUES, not equal saturated bounds: two different over-range literals both read as HostLimit.
         if (s2 is { Beyond: false } e2 && s3 is { Beyond: false } e3 && e2.Value == e3.Value)
-            ctx.Edition.Error(DiagnosticCatalog.BaseConvertArgumentRule, "FUNCTION BASECONVERT: argument-2 and argument-3 shall have "
+            using (ctx.Edition.On(args[2]))
+                ctx.Edition.Error(DiagnosticCatalog.BaseConvertArgumentRule, "FUNCTION BASECONVERT: argument-2 and argument-3 shall have "
                 + $"unequal values — both are {e2.Value} (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.12.3 AR1") + ")");
         // A base that is a data item or a function is the run time's: the call carries argument-1's kind
         // (BoundIntrinsicCall.BaseConvertIntegerSource) and the run time asks the rule of the base's value.
@@ -2002,6 +2031,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         ModuleNameKeyword? kind = null;
         foreach (var a in argCtxs)
         {
+            using var _ = ctx.Edition.At(a);
             // The one binding of the written keyword to the type the runtime switches on.
             ModuleNameKeyword? k = KeywordWordOf(a) switch
             {
@@ -2027,6 +2057,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, "FUNCTION MODULE-NAME");
         }
         // §2023:15.65.3 argument rule 1 — NESTED only within a nested (contained) program.
+        using var written = ctx.Edition.At(argCtxs[0]);
         if (keyword == ModuleNameKeyword.Nested && !host.InNestedProgram)
             ctx.Edition.Error(DiagnosticCatalog.ModuleNameNestedOutsideNestedProgram, "FUNCTION MODULE-NAME NESTED shall be specified only within a "
                 + "nested program (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.65.3 AR1") + ") — this compilation unit is not contained");
@@ -2086,6 +2117,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         for (int at = 0; at < argCtxs.Count; at++)
         {
             var a = argCtxs[at];
+            using var _ = ctx.Edition.At(a);
             if (at > 0 && KeywordWordOf(a) == "ANYCASE")
             {
                 if (anycase)
@@ -2130,6 +2162,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         }
         if (localeWritten && operands.Count > 1)
         {
+            using var _ = ctx.Edition.On(operands[1]);
             // §2023:15.68.2's bracketed stack: argument-2 and the LOCALE keyword are ALTERNATIVES (§2023:5.2.6.2 — at
             // most one of a bracketed stack may be written).
             ctx.Edition.Error(DiagnosticCatalog.IntrinsicFunctionFormInvalid, $"FUNCTION {sig.Name}: argument-2 and the LOCALE keyword are "
@@ -2176,6 +2209,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // written argument, so the class screen never sees it.
         void CurrencyRules()
         {
+            using var _ = ctx.Edition.On(operands.ElementAtOrDefault(1));
             if (contentRules && operands.Count == 2 && operands[1] is BoundStringLiteral curLit
                 && CobolIntrinsics.CurrencyStringViolatesContentRules(curLit.Value))
                 ctx.Edition.Error(DiagnosticCatalog.IntrinsicArgumentClass, $"FUNCTION {sig.Name} argument-2 shall contain at least one "
@@ -2228,13 +2262,15 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     {
         // The argument rules are the function's, so an edition that lacks the function has none to ask (kb/Work PB9223).
         if (IntrinsicAvailability.Refuses(sig, ctx.Edition)) return System.Collections.Frozen.FrozenSet<int>.Empty;
-        List<(string Where, bool Coercible)>? violations = null;
-        var refused = ArgumentViolations(sig, args, (where, coercible) => (violations ??= []).Add((where, coercible)));
+        List<(DiagnosticCursor At, string Where, bool Coercible)>? violations = null;
+        var refused = ArgumentViolations(sig, args, (where, coercible) => (violations ??= []).Add((ctx.Edition.Cursor, where, coercible)));
         if (violations is null) return refused;
         // --permissive accepts the CALL where it accepts every violation of it; beside one it does not relax, the sentence would promise a
         // compilation that fails (kb/Work PB9224).
         bool accepted = violations.TrueForAll(v => v.Coercible);
-        foreach (var (where, coercible) in violations)
+        foreach (var (at, where, coercible) in violations)
+        {
+            using var _ = ctx.Edition.At(at);
             if (!coercible)
                 ctx.Edition.Error(DiagnosticCatalog.IntrinsicArgumentClass, where);
             else if (ctx.Edition.Permissive)
@@ -2243,11 +2279,12 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             else
                 ctx.Edition.Error(DiagnosticCatalog.IntrinsicArgumentClass,
                     accepted ? $"{where}. --permissive accepts it as a coercion extension" : where);
+        }
         return refused;
     }
 
     /// <summary>Tells <paramref name="report"/> each argument rule the call <paramref name="sig"/>(<paramref name="args"/>) breaks, and
-    /// whether the <c>--permissive</c> coercion covers it.</summary>
+    /// whether the <c>--permissive</c> coercion covers it, with the edition context at the argument that breaks it.</summary>
     /// <returns>As <see cref="CheckArgumentClasses"/>.</returns>
     private IReadOnlySet<int> ArgumentViolations(IntrinsicSig sig, IReadOnlyList<BoundOperand> args, Action<string, bool> report)
     {
@@ -2265,11 +2302,14 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         var written = ArgSchema.WrittenOut(schema, args).ToList();
         if (sig.Id is not (IntrinsicFunction.Length or IntrinsicFunction.ByteLength))
             foreach (var (operand, i) in written)
+            {
+                using var _ = ctx.Edition.On(operand);
                 if (operand is BoundFieldOperand { Place.DescribedItem: { IsGroup: true } g }
                     && IsVariableLengthGroup(g))
                     Report($"FUNCTION {sig.Name} argument-{schema?.NumberOf(i) ?? i + 1} ('{g.DisplayName}') is a variable-length "
                         + "group, which " + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.3") + " admits only where the function definition explicitly "
                         + "permits it — only LENGTH (" + IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.50.4 RV7") + ") and BYTE-LENGTH (" + IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.14.4 RV6") + ") do");
+            }
 
         // ⛔ Driven by the SPEC-VERIFIED table, the function's one argument schema (an unaudited per-function hint would declare
         // BYTE-LENGTH "s" where §2023:15.14.3 admits any class, and default an empty row to numeric, rejecting legal programs). A function absent from Verified is not
@@ -2284,6 +2324,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         foreach (var (operand, i) in written)
         {
             if (schema.At(i) is not { } rule) continue;
+            using var _ = ctx.Edition.On(operand);
             // "Argument-N shall not be a zero-length literal" — a LENGTH rule, not a class one,
             // so it is tested beside the class rule rather than through it. SIX §15 clauses state it (NATIONAL-OF's, MAX, MIN, ORD-MAX,
             // ORD-MIN and STANDARD-COMPARE) from COBOL-2014 on. The earlier editions have no zero-length literal, which COBOL0900 says of the literal itself.
@@ -2326,8 +2367,9 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         }
 
         // CROSS-ARGUMENT — §2023:15.59.3 AR2 and its siblings, which no per-position check can see.
-        if (IntrinsicArgumentRules.CrossViolation(schema, written, refusedPositions, ctx.Edition.Edition, sig.Id) is { } cross)
-            Report($"FUNCTION {sig.Name} {cross}");
+        if (IntrinsicArgumentRules.CrossViolation(schema, written, refusedPositions, ctx.Edition.Edition, sig.Id) is ({ } disagreeing, { } cross))
+            using (ctx.Edition.On(disagreeing))
+                Report($"FUNCTION {sig.Name} {cross}");
 
         // CONCAT's USAGE halves: §2023:15.18.3 AR2 "If any argument is usage national, all arguments
         // shall be usage national, otherwise all arguments shall be usage display", and r3 "If argument-1 or
@@ -2366,6 +2408,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         bool anyNational = args.Any(a => IntrinsicArgumentRules.StaticUsageOf(a.Operand) is Usage.National);
         foreach (var (a, i) in args)
         {
+            using var _ = ctx.Edition.On(a);
             // r3 for a NUMERIC FUNCTION argument: the function's returned value is the numeric
             // argument, and §2023:8.4.3.2.3 SR11/SR12 bar every numeric function and every integer function but the
             // integer form of ABS from a position that requires an unsigned integer. The ABS form is legal and
@@ -2710,6 +2753,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         for (int i = 0; i < argCtxs.Count; i++)
         {
             var a = argCtxs[i];
+            using var _ = ctx.Edition.At(a);
             // ⛔ POSITIONAL (AR-15.3-7): §2023:15.50.2 / §2023:15.14.2 print `argument-1 [ PHYSICAL ]`,
             // and PHYSICAL is NOT a reserved word (§2023:8.10 has no row; reserved-words.json r2023: false), so the
             // word is the keyword ONLY in the keyword's position — after argument-1, last, once. Anywhere
@@ -2729,7 +2773,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             // declaration — for a subordinate OCCURS DEPENDING, "the rules of the OCCURS clause for a receiving
             // data item" (§2023:15.50.4 RV4a / §2023:15.14.4 RV2a): the maximum the template's widths hold when data-name-1 is
             // inside the type (§2023:13.18.38.4 GR8b), data-name-1's value when it is outside (GR8a; TypeDeclarationLength).
-            if (TypeNameArgument(a) is { } t) { typeArg = t; operands.Add(new BoundNumericLiteral("0")); continue; }   // a placeholder for the arity count
+            if (TypeNameArgument(a) is { } t) { typeArg = t; operands.Add(new BoundNumericLiteral("0").PlacedAt(a)); continue; }   // a placeholder for the arity count
             operands.Add(BindArgOperand(a, sig));
         }
         if (operands.Count != 1)
@@ -2745,6 +2789,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         }
         if (typeArg is not null)
         {
+            using var _ = ctx.Edition.On(operands[0]);
             // §2023:15.3's second trailing sentence: "If any function permits a type
             // declaration as an argument, the type declaration shall not describe a variable-length group."
             if (IsVariableLengthGroup(typeArg))
@@ -2761,6 +2806,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // The §2023:15.3 screen, after this binder's own arity check as the generic path orders it. A fold
         // builds no call, so it is the one phrase arm that does not end in PhraseCall.
         CheckArgumentClasses(sig, operands);
+        using var argument = ctx.Edition.On(operands[0]);
         _ = physical;   // §2023:15.50.4 RV8 / §2023:15.14.4 RV7 — see the remarks: transparent under this implementation's determination.
         // ⛔ THROUGH Folded, LIKE EVERY FOLD: a folded literal carries its function's §2023:15.2 type and name, which the
         // function-identifier screens (IntrinsicArgumentRules.NumericFunctionResult, §2023:8.4.3.2.3 SR11/SR12) read. This binder returns
@@ -3061,6 +3107,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// at the correct scale (BoundNumLiteral — the LENGTH-fold precedent).</summary>
     private BoundExpr BindAlgebraicFold(IntrinsicSig sig, List<BoundOperand> args)
     {
+        using var _ = ctx.Edition.On(args[0]);
         if (IsRefusedOperand(args[0])) return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} argument-1");
         // §2023:8.5.2.12 items 3/4/5 make the LINAGE-/LINE-/PAGE-COUNTER registers category-numeric DATA ITEMS, so
         // §2023:15.43.3/§2023:15.58.3/§2023:15.83.3 AR1 ADMITS them. Their
@@ -3515,6 +3562,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     private bool TryBindAllArgument(IntrinsicSig sig, Core.FunctionArgumentContext a, List<BoundOperand> args)
     {
         if (SoleOperand.DataRef(a.arithmeticExpression()) is not { } dref || WrittenQualifiedName.Of(dref) is not { } named) return false;
+        using var at = ctx.Edition.At(a);
         string name = named.Name;
         var before = host.Window.Mark;   // the pre-ops its subscripts register are the argument's own (§2023:8.4.3.2.4 GR2, recorded below)
 
@@ -3675,7 +3723,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // were specified", each evaluated at its place in the argument list (§2023:8.4.3.2.4 GR2), so the window records it and a later
         // argument's activation holds it (OperandOrder.Hold -> SendingValueTemp.MaterializeTableAll) - it is not enumerated
         // where the call renders, after the activation.
-        var operand = new BoundFieldOperand(new TableAllPlace(element, indices, counts));
+        var operand = new BoundFieldOperand(new TableAllPlace(element, indices, counts)).PlacedAt(a);
         args.Add(operand);
         host.OperandOrder.Record(operand, before);
         return true;
