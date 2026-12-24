@@ -10,6 +10,12 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from written and run by inventory-2014 r18 by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> GR8: the output procedure "shall not cause the execution of any
+      *> MERGE, RELEASE, or the file format of the SORT statement"; "If
+      *> this rule is violated, the EC-SORT-MERGE-ACTIVE exception
+      *> condition is set to exist and the results of the merge operation
+      *> are undefined", so the USE procedure ends the run unit.
+      *> Here a RELEASE. Fails if the condition is not set to exist (R).
        >>TURN EC-SORT-MERGE-ACTIVE CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G8ACT.
@@ -47,7 +53,7 @@
            USE AFTER EXCEPTION CONDITION EC-SORT-MERGE-ACTIVE.
        H-P.
            DISPLAY "ACTIVE".
-           RESUME AT NEXT STATEMENT.
+           STOP RUN.
        END DECLARATIVES.
        MAIN SECTION.
        MAIN-P.
@@ -66,8 +72,6 @@
            DISPLAY SM-REC.
            RELEASE SS-REC.
            DISPLAY "R".
-           SORT SS ASCENDING KEY SS-REC USING IA GIVING OU.
-           DISPLAY "S".
            PERFORM UNTIL EOF-SW = "Y"
                RETURN SM AT END MOVE "Y" TO EOF-SW
                NOT AT END DISPLAY SM-REC

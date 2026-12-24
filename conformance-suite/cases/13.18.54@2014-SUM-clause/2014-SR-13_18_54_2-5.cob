@@ -10,7 +10,6 @@
       *> from written and run by inventory-2014 r14 by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
       *> draft 2014-SR-13.18.54.2-5: refusal: identifier-1 is a VARYING counter, a data item the report section defines (no other rule is broken)
-      *> portable: unverified
       *> source-format: fixed
        IDENTIFICATION DIVISION.
        PROGRAM-ID. P1.

@@ -3,6 +3,7 @@
       *> rules: [2014-GR-13.18.24.3-4, 2014-GR-9.1.1-p6]
       *> accept: [2014]
       *> requires: [A.4.8]
+      *> portable: unverified
       *> source-format: fixed
       *>---
       *> §2014:13.18.24.3 GR4 (FORMAT clause). An output test: the
@@ -13,7 +14,11 @@
       *> CHARACTER alone selects each class of the list: the medium,
       *> read without the FORMAT clause, holds the formatted text; a
       *> READ with the clause restores every item.
-      *> portable: unverified
+      *> NOT PORTABLE: the text on the medium is WiseOwl's own. By
+      *> §2014:13.18.24.3 GR10 the implementor specifies it, and it "may
+      *> be the same as internal representation". What every
+      *> implementation shows of GR4 is in the test
+      *> suite23_format_every_class_and_the_record_area.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. D4CLS.
        ENVIRONMENT DIVISION.

@@ -11,7 +11,7 @@
       *> from written and run by inventory-2014 r12 by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
       *> 2014-GR-13.18.38.3-2 a): PERFORM VARYING puts an index past the
-      *> implementor range (signed 64-bit): EC-RANGE-INDEX. portable: unverified
+      *> implementor range (signed 64-bit): EC-RANGE-INDEX.
        >>TURN EC-RANGE-INDEX CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2R.

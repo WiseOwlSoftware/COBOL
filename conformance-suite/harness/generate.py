@@ -495,6 +495,11 @@ def _block_line(raw: str) -> tuple[str | None, str]:
     return None, raw
 
 
+#: A comment line that writes the mark of an unverified test. Below the metadata block it is no field, so the test it stands in
+#: would be read as cleared.
+STRAY_MARK = re.compile(r"(?:.{6}[*/]|\s*\*>).*\bportable\s*:\s*unverified\b", re.I)
+
+
 def read_header(text: str) -> tuple[Header | None, list[tuple[int, str]]]:
     """The metadata block that opens `text` (§3), and every problem with its form, as (line, message). One line may stand
     before it, a SOURCE FORMAT directive: a test of the rule that lets the directive be "the first line of a compilation
@@ -653,6 +658,10 @@ class Reader:
         if raw_flag is not None:
             flag = self._flag(rel, h.lines["flag"], raw_flag)
         portable_value = self._shaped(rel, h, "portable", "scalar")
+        for number, raw in enumerate(text.split("\n")[h.end_line:], start=h.end_line + 1):
+            if STRAY_MARK.match(raw):
+                self.refuse(rel, number, "`portable: unverified` in a comment below the metadata block marks nothing: write it as "
+                                         "a field of the block, or delete it where the test is cleared (§3.1)")
         if portable_value is not None and portable_value != "unverified":
             self.refuse(rel, h.lines["portable"], f"portable is `unverified` or absent, not {portable_value!r} (§3.1)")
         withdrawn = WITHDRAWN.search(text)
@@ -2528,6 +2537,11 @@ def self_test() -> int:
                       _fixed(["id: withdrawn", "rules: [GR-1.1.1-1]", "accept: [85]", "source-format: fixed"],
                              ["      *> kb/Work PB1: NOT PORTABLE. The medium decides the order."] + _PROGRAM),
                       "kb/Work PB1 withdrew this test from the portable suites"),
+        "the mark below the metadata block": (
+            "cases/1.1.1-Rule/stray-mark.cob",
+            _fixed(["id: stray-mark", "rules: [GR-1.1.1-1]", "accept: [85]", "source-format: fixed"],
+                   ["      *> It reads the file back. portable: unverified (the medium)"] + _PROGRAM),
+            "`portable: unverified` in a comment below the metadata block marks nothing"),
         "withdrawn at, unverified": ("cases/1.1.1-Rule/withdrawn-at.cob",
                                      _fixed(["id: withdrawn-at", "rules: [GR-1.1.1-1]", "accept: [85]",
                                              "portable: unverified", "source-format: fixed"],

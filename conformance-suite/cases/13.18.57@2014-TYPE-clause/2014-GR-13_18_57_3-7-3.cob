@@ -9,7 +9,6 @@
       *> with COBOL2199 there; a compiler that accepts it fails. Placed
       *> from written and run by inventory-2014 r14 by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
-      *> portable: unverified (reads the report file back)
        IDENTIFICATION DIVISION.
        PROGRAM-ID. GR7DA.
        ENVIRONMENT DIVISION.

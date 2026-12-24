@@ -10,7 +10,6 @@
       *> from written and run by inventory-2014 r14 by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
       *> draft for 2014-SR-13.18.57.2-4: refusal: a shorter record implicitly redefines part of a strongly-typed record
-      *> portable: unverified
       *> source-format: fixed
        IDENTIFICATION DIVISION.
        PROGRAM-ID. P.

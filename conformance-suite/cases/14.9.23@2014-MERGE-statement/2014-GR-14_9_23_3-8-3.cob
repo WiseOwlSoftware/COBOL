@@ -10,7 +10,14 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from written and run by inventory-2014 r18 by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
-      *> portable: unverified
+      *> GR8: the output procedure "shall not cause the execution of any
+      *> MERGE, RELEASE, or the file format of the SORT statement"; "If
+      *> this rule is violated, the EC-SORT-MERGE-ACTIVE exception
+      *> condition is set to exist and the results of the merge operation
+      *> are undefined", so the USE procedure ends the run unit.
+      *> Here a RELEASE in a declarative that runs in the range of the
+      *> output procedure. Fails if the condition is not set to exist
+      *> (END-NF).
        >>TURN EC-SORT-MERGE-ACTIVE CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G8DCL.
@@ -53,7 +60,7 @@
            USE AFTER EXCEPTION CONDITION EC-SORT-MERGE-ACTIVE.
        H-P.
            DISPLAY "ACTIVE".
-           RESUME AT NEXT STATEMENT.
+           STOP RUN.
        N SECTION.
            USE AFTER STANDARD ERROR PROCEDURE ON NF.
        N-P.

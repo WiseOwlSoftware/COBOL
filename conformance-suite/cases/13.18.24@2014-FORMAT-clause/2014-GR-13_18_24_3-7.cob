@@ -3,6 +3,7 @@
       *> rules: [2014-GR-13.18.24.3-7]
       *> accept: [2014]
       *> requires: [A.3-23, A.4.8]
+      *> portable: unverified
       *> source-format: fixed
       *>---
       *> §2014:13.18.24.3 GR7 (FORMAT clause). An output test: the
@@ -12,7 +13,12 @@
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
       *> An item no phrase selects is transferred as is: the same
       *> description without the FORMAT clause reads it back.
-      *> portable: unverified
+      *> NOT PORTABLE: it shows the sizes of binary, packed-decimal and
+      *> bit items, the implementor's, and reads the file without its
+      *> FORMAT clause, whose medium may hold "any control information
+      *> that may be necessary for presentation or printing"
+      *> (§2014:13.18.24.3 GR10). What every implementation shows of GR7
+      *> is in the test format_roundtrip_bit.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. D7ASIS.
        ENVIRONMENT DIVISION.

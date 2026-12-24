@@ -12,7 +12,6 @@
       *> from written and run by inventory-2014 r11 by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
       *> BIT selects usage bit items, one character per bit.
-      *> portable: unverified
        IDENTIFICATION DIVISION.
        PROGRAM-ID. D5BIT.
        ENVIRONMENT DIVISION.

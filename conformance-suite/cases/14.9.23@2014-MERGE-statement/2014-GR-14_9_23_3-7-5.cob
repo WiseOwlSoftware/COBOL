@@ -11,7 +11,6 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from written and run by inventory-2014 r18 by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
-      *> portable: unverified
        >>TURN EC-SORT-MERGE-RELEASE CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G7LGC.

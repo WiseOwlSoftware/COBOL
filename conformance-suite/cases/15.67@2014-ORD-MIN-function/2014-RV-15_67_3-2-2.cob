@@ -11,7 +11,6 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from written and run by inventory-2014 r25 by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
-      *> portable: unverified
       *> §2014:15.67.3 RV2: locale-based comparison (§2014:8.8.4.1.1.6.2,
       *> §2014:8.8.4.1.1.8.2) where the program collating sequence is
       *> locale based. In en_US "a" sorts before "B" and "C"; in the

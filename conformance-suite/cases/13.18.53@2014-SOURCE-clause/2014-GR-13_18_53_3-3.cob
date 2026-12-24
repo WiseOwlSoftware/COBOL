@@ -12,7 +12,6 @@
       *> from written and run by inventory-2014 r14 by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
       *> draft 2014-GR-13.18.53.3-3: an unprintable SOURCE entry that no SUM names causes no action; a summed and a printable one do (order of the two not asserted)
-      *> portable: unverified
       *> source-format: fixed
        IDENTIFICATION DIVISION.
        FUNCTION-ID. UF.
