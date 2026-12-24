@@ -8,7 +8,7 @@ using WiseOwl.Cobol.Editions.Diagnostics;
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
 /// <summary>
-/// ⛔ A RIGHT PARENTHESIS THAT CLOSES NOTHING IS ONE FAULT, AND NOTHING AROUND IT IS (kb/Work PB9202). ISO §2023:8.3.5 SR4: "Except in
+/// ⛔ A RIGHT PARENTHESIS THAT CLOSES NOTHING IS ONE FAULT, AND NOTHING AROUND IT IS (kb/Work PB9222). ISO §2023:8.3.5 SR4: "Except in
 /// pseudo-text, parentheses may appear only in balanced pairs of left and right parentheses". The parse ends the statement
 /// before such a parenthesis, and with it every statement around it whose terminator is still to come, so a recovery there blames
 /// the next WHEN and the END-EVALUATE, both correct. So the parenthesis is taken out of the text the parse reads

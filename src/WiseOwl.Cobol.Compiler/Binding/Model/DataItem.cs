@@ -26,7 +26,7 @@ public sealed class DataItem
 
     /// <summary>A rule refused a description its clauses, or its place in the record, contradict: a PICTURE beside a usage that has none, a PICTURE
     /// and subordinate entries, a SIGN or JUSTIFIED clause its PICTURE has no use for. Which of the two the program meant is not known, so the
-    /// item is described as little as one whose PICTURE was refused (<see cref="IsUndescribed"/>; kb/Work PB9201).</summary>
+    /// item is described as little as one whose PICTURE was refused (<see cref="IsUndescribed"/>; kb/Work PB9221).</summary>
     public bool DescriptionRefused { get; set; }
 
     /// <summary>⛔ THE ONE "does anything say what this item is?" question a reference and a clause that names the item ask: its description was refused, and
@@ -39,7 +39,7 @@ public sealed class DataItem
 
     /// <summary>The refused entry, this one or one it is subordinate to, that leaves open how many subscripts a reference to this item has: an entry with
     /// a refused OCCURS clause, or an elementary entry whose refused level-number leaves open which group it belongs to. Null when the
-    /// number is known. A rule about the subscripts of a reference asks this before it finds the reference wrong (kb/Work PB9201).</summary>
+    /// number is known. A rule about the subscripts of a reference asks this before it finds the reference wrong (kb/Work PB9221).</summary>
     public DataItem? OccurrencesUndecidedBy
     {
         get

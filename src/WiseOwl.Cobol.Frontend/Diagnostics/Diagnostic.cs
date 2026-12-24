@@ -33,6 +33,10 @@ public sealed record Diagnostic(
     /// (<see cref="Editions.ConstructRegistry.Check"/>), whatever code the construct's row gives it? Part of the record, never of its line.</summary>
     public bool RefusedByGate { get; init; }
 
+    /// <summary>Does this diagnostic say that WiseOwl COBOL does not provide a facility? It states a fact of the implementation, and no edition's rule.
+    /// Part of the record, never of its line.</summary>
+    public bool StatesNotProvided { get; init; }
+
     /// <summary>The catalog descriptor this diagnostic was reported by, when its site reported it by one: the stable
     /// identity (<see cref="Editions.Diagnostics.DiagnosticDescriptor.Id"/>) and family key that <see cref="WarningSuppression"/> names
     /// beside the code, which several descriptors share. Null for a diagnostic reported by its code alone. Like <see cref="Flag"/>, part

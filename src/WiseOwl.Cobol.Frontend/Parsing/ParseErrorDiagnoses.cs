@@ -620,7 +620,7 @@ internal static class ParseErrorDiagnoses
             hints.Add(new(Diagnostics.DiagnosticDescriptors.COBOL2269, HintRank.Structural, [receiverMsg]));
     }
 
-    // ⛔ 0h'. A STATEMENT WHOSE FORMAT REQUIRES ITS EXPLICIT SCOPE TERMINATOR ENDS WITHOUT IT (kb/Work PB9202). The format prints
+    // ⛔ 0h'. A STATEMENT WHOSE FORMAT REQUIRES ITS EXPLICIT SCOPE TERMINATOR ENDS WITHOUT IT (kb/Work PB9222). The format prints
     // END-PERFORM outside brackets (§2023:14.9.28.2), so the parser cannot end the statement at the period, or at the word of
     // the statement around it (END-IF, ELSE, WHEN), that ends it for the reader, and refuses THAT token, which is
     // legal where it stands. What is wrong is the statement that opened the scope, so the report names it and stands at it.
