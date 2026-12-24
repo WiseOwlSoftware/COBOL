@@ -1474,7 +1474,7 @@ public static class CobolArgAdapt
     /// receiver's carrier AND description (<see cref="CobolArg"/>), built by the activating
     /// element exactly as it builds a BY REFERENCE argument.
     /// <para>These description-free numeric legs serve a returning item with no numeric profile (USAGE INDEX);
-    /// every fixed-point returning item delivers through <see cref="StoreReturn(CobolArg?, Int128, NumProfile)"/>
+    /// every other numeric returning item but a native floating-point one delivers through <see cref="StoreReturn(CobolArg?, Int128, NumProfile)"/>
     /// or <see cref="StoreReturn(CobolArg?, string, NumProfile)"/>, which carry the sending description.</para></summary>
     [GeneratedCodeCallable]
     public static void StoreReturn(CobolArg? ret, long value) => StoreReturnNum(ret, value, null);
@@ -1567,7 +1567,7 @@ public static class CobolArgAdapt
         Undeliverable(c, $"the numeric result {value}");
     }
 
-    /// <summary>⛔ A FIXED-POINT RETURNING ITEM HELD AS A CHARACTER IMAGE (a redefined or otherwise image-carried
+    /// <summary>⛔ A NUMERIC RETURNING ITEM HELD AS A CHARACTER IMAGE (a redefined or otherwise image-carried
     /// item). <paramref name="text"/> is the item's STORAGE image and <paramref name="sent"/> its
     /// description. This is a CONTENT transfer, not a value conversion: §2023:14.6.5 places "the content of the data
     /// item" into the receiver, and §2023:14.8.3.3 gives a conforming receiver the same PICTURE and USAGE. So an
