@@ -46,11 +46,12 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// <c>refModPart</c> reference-modifies the RESULT (ISO §2023:8.4.3.3.3 SR2).</summary>
     public BoundExpr BindIntrinsic(Core.FunctionCallContext fc)
     {
+        using var _ = ctx.Edition.At(fc);   // a rule of the function stands at the function-identifier
         // A numeric or integer function that is an operation of its own binds under the arithmetic its own operands put in
         // force (§2002:8.8.1.3; BinderContext.OperationArithmetic), and carries it to the renderer.
-        if (ctx.OperationArithmetic(fc) is not { } native) return BindIntrinsicCall(fc);
+        if (ctx.OperationArithmetic(fc) is not { } native) return BindIntrinsicCall(fc).PlacedAt(fc);
         using var arithmetic = ctx.InOperationArithmetic(native);
-        return BindIntrinsicCall(fc) with { NativeArithmeticOperation = native };
+        return (BindIntrinsicCall(fc) with { NativeArithmeticOperation = native }).PlacedAt(fc);
     }
 
     private BoundExpr BindIntrinsicCall(Core.FunctionCallContext fc)
@@ -3296,7 +3297,8 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     internal BoundOperand BindArgOperand(Core.FunctionArgumentContext a, IntrinsicSig? function)
     {
         var before = host.Window.Mark;
-        var operand = BindArgOperandCore(a, function);
+        using var _ = ctx.Edition.At(a);   // every refusal below is about this argument
+        var operand = BindArgOperandCore(a, function).PlacedAt(a);
         host.OperandOrder.Record(operand, before);   // §2023:8.4.3.2.4 GR2 — the window settles the order (OperandOrder)
         return operand;
     }

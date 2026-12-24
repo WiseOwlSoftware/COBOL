@@ -1,0 +1,350 @@
+COBOL0711 >>_
+COBOL0711 _
+COBOL0714 _
+COBOL0718 >>_
+COBOL0718 >>_: the exception-name _
+COBOL0718 >>_: the exception-name/file-name combination _
+COBOL0718 >>_: unexpected word _
+COBOL0719 >>_: file-name _
+COBOL0817 _
+COBOL0818 _ receiver _
+COBOL0821 class _
+COBOL0823 _
+COBOL0824 _
+COBOL0825 _
+COBOL0825 _: class _
+COBOL0826 _
+COBOL0828 _
+COBOL0828 _ argument _
+COBOL0828 _ arithmetic-expression argument _
+COBOL0828 _ boolean-expression argument _
+COBOL0840 interface _
+COBOL0843 the object-property reference _
+COBOL0844 item _
+COBOL0847 _ operand _
+COBOL0848 _
+COBOL0851 _
+COBOL0852 _
+COBOL0857 _
+COBOL0862 _ on _
+COBOL0862 _ on sequential-organization file _
+COBOL0863 _
+COBOL0864 _ on _
+COBOL0864 _(_) on _
+COBOL0866 _: identifier-_ (_
+COBOL0867 _
+COBOL0869 _
+COBOL0874 _/_ key _
+COBOL0881 data item _
+COBOL0898 data item _
+COBOL0901 _
+COBOL1504 _
+COBOL1511 a boolean _ receiver takes a boolean expression, not _
+COBOL1511 operand _
+COBOL1511 the receiver _
+COBOL1514 _: argument-_ names the type declaration _
+COBOL1523 _
+COBOL1526 _ on _
+COBOL1530 _
+COBOL1533 _ to strongly-typed group _
+COBOL1540 national symbolic-character _
+COBOL1541 _
+COBOL1542 data item _
+COBOL1547 _ (_): the integer operand _
+COBOL1547 _ clause (_): the integer operand _
+COBOL1547 constant entry _
+COBOL1548 _
+COBOL1553 _ formal parameter _
+COBOL1556 _
+COBOL1557 _
+COBOL1559 _
+COBOL1561 data item _
+COBOL1563 data item _
+COBOL1568 _
+COBOL1572 _
+COBOL1573 external file _
+COBOL1574 _ argument _
+COBOL1575 external relative file _
+COBOL1618 >>_: compilation variable _
+COBOL1619 >>_
+COBOL1619 >>_: malformed compile-time expression _
+COBOL1622 >>_ is malformed: _
+COBOL1623 >>_: the word names the compilation variable _
+COBOL1624 external file _
+COBOL1626 _
+COBOL1626 _ identifier-_
+COBOL1626 _ sending operand _
+COBOL1627 _ argument-_ (_
+COBOL1627 _: the type declaration _
+COBOL1628 _ operand _
+COBOL1632 _ identifier-_ is the function-identifier _
+COBOL1632 _ identifier-_ is the inline method invocation _
+COBOL1634 the selection subject is a literal and the selection object _
+COBOL1637 _
+COBOL1637 _ receiver _
+COBOL1637 the index-name _
+COBOL1639 _
+COBOL1639 _ references the _name _
+COBOL1639 _: the condition-name _
+COBOL1639 class condition _
+COBOL1639 the condition-name _
+COBOL1645 _ argument _
+COBOL1646 _ count _
+COBOL1648 _
+COBOL1649 class-name _
+COBOL1649 function-prototype-name _
+COBOL1649 index-name _
+COBOL1649 object-class-name _
+COBOL1649 symbolic-character _
+COBOL1651 _
+COBOL1651 _ delimiter _
+COBOL1651 _ identifier-_
+COBOL1651 _ sender _
+COBOL1651 _ sending operand _
+COBOL1651 _: the delimiter _
+COBOL1653 data item _
+COBOL1657 data item _
+COBOL1663 _ argument-_
+COBOL1664 _
+COBOL1664 _ LC_COLLATE _
+COBOL1664 data item _
+COBOL1666 _
+COBOL1669 _: the alphabet _
+COBOL1669 class condition _
+COBOL1670 _
+COBOL1677 _ argument _
+COBOL1677 _ item _
+COBOL1678 _
+COBOL1679 _
+COBOL1680 _ argument _
+COBOL1681 _ target _
+COBOL1683 _ argument _
+COBOL1683 _ item _
+COBOL1684 _ of program-prototype _
+COBOL1688 _ argument _ (_
+COBOL1688 _ of program-prototype _
+COBOL1689 _ with _ writes _ after the _ operand _
+COBOL1689 _ with _ writes _ operands (_
+COBOL1689 _ with _ writes one operand, _
+COBOL1691 _ receiver _
+COBOL1692 _ may not name the sort-merge file _
+COBOL1693 _
+COBOL1697 _
+COBOL1698 _
+COBOL1700 _
+COBOL1726 data item _
+COBOL1736 _
+COBOL1736 _ of program-prototype _
+COBOL1746 level-number _ on _
+COBOL1747 level-number _ on _
+COBOL1757 _
+COBOL1757 _ file _
+COBOL1757 _ files _
+COBOL1757 _ key _
+COBOL1757 _ of _
+COBOL1757 _ of file _
+COBOL1757 _ of table _
+COBOL1757 _ operand _
+COBOL1757 _ sending operand _
+COBOL1757 _ table key _
+COBOL1757 _/_ file _
+COBOL1757 _/_ key _
+COBOL1760 _
+COBOL1761 _
+COBOL1794 _
+COBOL1795 _
+COBOL1802 _
+COBOL1803 _
+COBOL1818 _ on file _
+COBOL1858 file _
+COBOL1911 >>_ directive is malformed: _
+COBOL1911 >>_ is malformed: _
+COBOL1920 _
+COBOL1924 data item _
+COBOL1931 _ involving the variable-length group _
+COBOL1934 invalid _(_) (expanded: _) — data item _
+COBOL1934 invalid _.. — data item _
+COBOL1938 _
+COBOL1939 _
+COBOL1940 _
+COBOL1941 _
+COBOL1958 data item _
+COBOL1959 _
+COBOL1960 _
+COBOL1961 _
+COBOL1964 _
+COBOL1965 _
+COBOL1966 _
+COBOL1976 condition-name _
+COBOL1997 an _ range: _
+COBOL1998 an _ range: _
+COBOL2024 _ on _
+COBOL2030 _
+COBOL2049 _
+COBOL2075 _
+COBOL2075 _(_): identifier-_ carries _ subscript and _
+COBOL2075 _: the _ clause of _
+COBOL2096 _
+COBOL2097 _
+COBOL2106 the _ phrase _
+COBOL2107 the first operand of the range-expression _
+COBOL2107 the second operand of the range-expression _
+COBOL2107 the two operands of the range-expression _
+COBOL2112 _
+COBOL2113 _
+COBOL2119 _
+COBOL2120 _ / _ the varied identifier _
+COBOL2120 the _ operand _
+COBOL2121 _
+COBOL2122 _
+COBOL2125 _
+COBOL2144 _
+COBOL2157 _
+COBOL2168 data item _
+COBOL2186 _
+COBOL2210 _
+COBOL2211 _
+COBOL2213 _ data item _
+COBOL2213 property _
+COBOL2234 _
+COBOL2239 _
+COBOL2240 _
+COBOL2240 _ class _
+COBOL2240 _ interface _
+COBOL2243 _
+COBOL2257 _
+COBOL2258 data item _
+COBOL2269 _
+COBOL2270 _
+COBOL2274 _
+COBOL2306 _
+COBOL2324 _ identifier-_
+COBOL2325 _ identifier-_
+COBOL2326 _
+COBOL2326 _ (Format _, index-assignment) identifier-_
+COBOL2333 data item _
+COBOL2353 _
+COBOL2365 _ identifier-_
+COBOL2371 _
+COBOL2372 _
+COBOL2376 _
+COBOL2378 this statement alters control data item _
+COBOL2386 _ (_): the integer operand _
+COBOL2392 _: report _
+COBOL2404 data item _
+COBOL2448 _: class _
+COBOL2452 _ argument _
+COBOL2452 _ item _
+COBOL2453 _ argument _
+COBOL2453 _ item _
+COBOL2470 _ argument _ (_
+COBOL2471 _ argument _
+COBOL2473 _
+COBOL2474 _
+COBOL2492 _
+COBOL2563 data item _
+COBOL2633 the literal _ is immediately followed by _
+COBOL2634 file-name _
+COBOL2635 file _
+COBOL2643 _
+COBOL2648 _: formal parameter _
+COBOL2650 _
+COBOL2651 >>_ is malformed: _
+COBOL2692 _
+COBOL2700 a file _ of _
+COBOL2714 file _
+COBOL2723 _
+COBOL2728 _ argument _
+COBOL2728 _ item _
+COBOL2729 _
+COBOL2738 _ names _
+COBOL2738 _ shares files with _ but omits _
+COBOL2738 _: file _
+COBOL2738 _: report file _
+COBOL2738 _: sort or merge file _
+COBOL2738 _: the file description entry of file _
+COBOL2738 _: the record description entry of file _
+COBOL2739 _
+COBOL2741 _ argument: _ operand _
+COBOL2741 _ operand _
+COBOL2741 the inline method invocation of _ operand _
+COBOL2746 _
+COBOL2755 program _
+COBOL2771 _
+COBOL2777 _
+COBOL2784 _
+COBOL2785 _
+COBOL2786 _
+COBOL2787 _
+COBOL2788 _
+COBOL2791 class _
+COBOL2791 interface _
+COBOL2791 parameterized class _
+COBOL2918 _
+COBOL2936 _
+COBOL2974 _ naming _
+COBOL2974 _ with a _ phrase — the file _
+COBOL2974 _ with the _ phrase — the file _
+COBOL2974 _ — the file _
+COBOL3407 _ paragraph: a separator period follows _
+COBOL3408 _ paragraph: it ends after _
+COBOL3408 _ paragraph: no separator period stands between _
+COBOL3620 _ copybook _
+COBOL4250 the condition-name _
+COBOL4250 the mnemonic-name _
+COBOL4268 _ (the symbolic-character _
+COBOL4269 _: the _ argument _
+COBOL4709 _
+COBOL4777 _
+COBOL4778 _ identifier-_
+COBOL4779 _
+COBOL5092 _
+COBOL5701 indexed file _
+COBOL5977 data item _
+COBOL5978 data item _
+COBOL5979 data item _
+COBOL5980 _
+COBOL5981 _ argument _
+COBOL5981 _ item _
+COBOL5982 data item _
+COBOL5985 _
+COBOL5989 _
+COBOL5989 _/_
+COBOL5993 _ on file _
+COBOL5994 _ of file _
+COBOL5999 _
+COBOL6000 the class-name-_ class condition over _
+COBOL6169 _
+COBOL6169 record _
+COBOL6814 _
+COBOL6815 _ files _
+COBOL6816 _
+COBOL6819 declarative section _
+COBOL6819 section _
+COBOL6826 _ of indexed file _
+COBOL6826 _ of relative file _
+COBOL6826 _ of sequential file _
+COBOL6827 _: the operand names the record area of file _
+COBOL6847 external file _
+COBOL6863 index-name _
+COBOL6946 _
+COBOL6979 _ item _
+COBOL7081 a _ statement of _
+COBOL7144 _ of indexed file _
+COBOL7144 _ of relative file _
+COBOL7282 data-name _
+COBOL7342 _
+COBOL7342 the _ identifier _
+COBOL7343 _
+COBOL7344 _ file _
+COBOL7351 _ file-name-_ on _
+COBOL7353 _
+COBOL7355 _
+COBOL7369 _
+COBOL7735 external record _
+COBOL7735 record _
+COBOL7736 _
+COBOL9097 _
+COBOL9098 _
+COBOL9510 _
+COBOL9511 _ argument _

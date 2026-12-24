@@ -43,9 +43,12 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBinder
     /// subject or object, a function argument: the bound operand, or a refused carrier when
     /// <see cref="BindAddressIdentifier"/> has already reported, so the position binds on without a second
     /// diagnostic.</summary>
-    internal BoundOperand AddressIdentifierOperand(Core.AddressIdentifierContext ai, string site) =>
-        BindAddressIdentifier(ai, site) as BoundOperand
-        ?? BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"address-identifier '{WrittenSource.Of(ai)}'");
+    internal BoundOperand AddressIdentifierOperand(Core.AddressIdentifierContext ai, string site)
+    {
+        using var _ = ctx.Edition.At(ai);
+        return (BindAddressIdentifier(ai, site) as BoundOperand
+            ?? BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"address-identifier '{WrittenSource.Of(ai)}'")).PlacedAt(ai);
+    }
 
     /// <summary>An address-identifier written where a statement reads an IDENTIFIER (<see cref="SendingIdentifierBinder"/>): the
     /// "unique data item of class pointer" it creates (§2023:8.4.3.11.4 GR1, §2023:8.4.3.13.4 GR1) as a data item of that

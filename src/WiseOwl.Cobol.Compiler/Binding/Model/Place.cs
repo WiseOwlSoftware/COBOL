@@ -16,6 +16,9 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 [OperandModel]
 public closed record Place
 {
+    /// <summary>The reference that names it (<see cref="WrittenPositions"/>); unset for a place the compiler made.</summary>
+    public WrittenAt WrittenAt { get; init; }
+
     /// <summary>The analyzed PICTURE of the location (<see langword="null"/> for a group item).</summary>
     public abstract PicInfo? Pic { get; }
 

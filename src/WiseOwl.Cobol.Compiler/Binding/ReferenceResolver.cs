@@ -312,7 +312,7 @@ public sealed class ReferenceResolver
         SegmentDeferred = false;
         try
         {
-            var answer = Described(dref, ResolveImplCore(dref, report));
+            var answer = Described(dref, ResolveImplCore(dref, report)).At(dref);
             // ⛔ A DEFERRAL GOES ON THE LEDGER HERE, BEFORE ANY CALLER SEES IT: the statement
             // funnel announces it (COBOL1756) whatever the caller then does with the answer — a caller that
             // drops it (`.OfType<Place>()`) cannot make it silent. A probe records nothing (R30 purity).

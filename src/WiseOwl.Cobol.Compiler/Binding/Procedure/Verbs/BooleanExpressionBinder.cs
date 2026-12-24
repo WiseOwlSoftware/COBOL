@@ -41,7 +41,7 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
         var counts = new Dictionary<Core.BooleanShiftSuffixContext, BoundExpr>();
         void Bind(Antlr4.Runtime.Tree.IParseTree node)
         {
-            if (node is Core.ValueOperandContext leaf) leaves[leaf] = order.Boolean(() => BindBoolOperandValue(leaf));
+            if (node is Core.ValueOperandContext leaf) leaves[leaf] = order.Boolean(() => BindBoolOperandValue(leaf).PlacedAt(leaf));
             else if (node is Core.BooleanShiftSuffixContext shift) counts[shift] = order.Expr(() => host.Expr.BindExpr(shift.arithmeticExpression()));
             else for (int i = 0; i < node.ChildCount; i++) Bind(node.GetChild(i));
         }
@@ -102,6 +102,7 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
     /// a plain string, an arithmetic expression, another figurative — is COBOL1511.</summary>
     internal BoundBoolExpr BindBoolOperandValue(Core.ValueOperandContext vo)
     {
+        using var _ = ctx.Edition.At(vo);   // every refusal below is about this operand
         var nn = vo.nonNumericLiteral();
         // A boolean concatenation expression (B"01" & B"10", ISO §2023:8.8.3) folds to its equivalent single
         // boolean literal at compile time (§2023:8.8.3.3 GR3) — the §2023:8.8.2 operand list admits a boolean literal,
@@ -436,6 +437,6 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
             return null;
         // ExpressionAsWritten: the enclosed item's own operand carries no trace of the parentheses.
         return SoleOperand.DataRef(enclosed) is { } enclosedRef ? host.Expr.FieldOperand(enclosedRef) with { ExpressionAsWritten = true }
-            : new BoundBoolOperand(BindBoolOperandValue(vo)) { ExpressionAsWritten = true };
+            : new BoundBoolOperand(BindBoolOperandValue(vo).PlacedAt(vo)) { ExpressionAsWritten = true };
     }
 }
