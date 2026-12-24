@@ -95,6 +95,21 @@ public static class MethodLinks
         return found.Invoke(target, BindingFlags.DoNotWrapExceptions, null, args, null);
     }
 
+    /// <summary>What a method of a generated interface throws when it answers itself: the class of <paramref name="receiver"/> has no method of that name and description, which its compiler saw, so the
+    /// module of that class or of a superclass is another now, or is not deployed (ISO §2023:14.9.23.4 GR7b). The CLR loads no class that leaves a method of its interfaces without one, and with this one
+    /// the class is loaded and only the invocation of the method that is gone fails.</summary>
+    /// <param name="receiver">The object.</param>
+    /// <param name="owner">The class or interface that states the method, as a user reads it.</param>
+    /// <param name="method">The method, as a user reads it.</param>
+    [GeneratedCodeCallable]
+    public static Exception NotInClass(object receiver, string owner, string method)
+    {
+        for (var type = receiver.GetType(); type is not null; type = type.BaseType)
+            if (ModuleStandIns.IdOf(type.Assembly) is { } standIn) return RunUnit.Current.Programs.ModuleNotAvailable(standIn);
+        return RunUnit.Current.Exceptions.OoMethodViolation(
+            $"the class of the object has no method '{method}' of the description that '{owner}' states (ISO §2023:14.9.23.4 GR7b)");
+    }
+
     /// <summary>The SUPER target of the method <paramref name="name"/> in the nearest superclass of <paramref name="subclass"/> that defines one: a virtual method cannot be called of a superclass by
     /// reflection, and each class whose module other modules compile against has these beside its methods. The target's name is the prefix, the length of the class's name, that name and the method's.</summary>
     [UnconditionalSuppressMessage("Trimming", "IL2070", Justification = "As Invoke.")]
