@@ -74,6 +74,17 @@ public sealed partial class OpeningNamePositionTests
         Assert.Equal(misplaced, source.IsMisplaced(name, line, column));
     }
 
+    /// <summary>The sequence number area is no part of the entry: a message at a marked entry stands at the entry of its subject.</summary>
+    [Theory]
+    [InlineData("<<     ")]
+    [InlineData("000100 ")]
+    public void TheMeasure_ReadsNoWordInTheSequenceNumberArea(string area)
+    {
+        var source = new SourceWords($"       DATA DIVISION.\n{area}01  A  PIC 9.\n", "fixed");
+        Assert.False(source.IsMisplaced("A", 2, 8));
+        Assert.True(source.IsMisplaced("PIC", 2, 8));
+    }
+
     /// <summary>A name in quotes within the first words of a message; a longer quotation is known by its first word.</summary>
     [GeneratedRegex(@"^[^']{0,60}'((?=[\w-]*[A-Za-z])[A-Za-z0-9][\w-]*)[^']*'")]
     private static partial Regex OpeningName();
@@ -104,6 +115,7 @@ public sealed partial class OpeningNamePositionTests
                 {
                     if (line.Length > 72) line = line[..72];
                     if (line.Length > 6 && line[6] is '*' or '/') continue;
+                    line = line.Length > 6 ? new string(' ', 6) + line[6..] : "";   // the sequence number area, where the suite marks a line `<<`
                 }
                 foreach (Match m in Word().Matches(line))
                 {
