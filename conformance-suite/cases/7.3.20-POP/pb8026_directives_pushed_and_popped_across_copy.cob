@@ -3,9 +3,8 @@
       *> rules: [GR-7.3.4-3, GR-7.3.20.4-3]
       *> accept: {from: 2023}
       *> files: [PB8026L.cpy, PB8026M.cpy]
-      *> requires: [A.4.12]
+      *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:7.3.20.4 GR3: "If ALL is specified, the state of all of the
       *> directives that were previously stored by a PUSH directive and were
@@ -16,6 +15,8 @@
       *> the state of the SOURCE FORMAT directive. The format in effect
       *> after the second COPY statement is that of the statement
       *> (§2023:7.3.24.3 GR5), so a SOURCE FORMAT directive follows it.
+      *> Fails if the POP ALL restores nothing: ONE and the second
+      *> CHECKED are missing.
        >>DEFINE VV AS 1
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB8026G.
