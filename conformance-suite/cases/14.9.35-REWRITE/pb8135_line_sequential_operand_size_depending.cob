@@ -5,7 +5,6 @@
       *> requires: [A.3-32, A.3-35, A.4.13,
       *>    A.4.12]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> Fails if the size compared is not that of the operand of
       *> FROM.

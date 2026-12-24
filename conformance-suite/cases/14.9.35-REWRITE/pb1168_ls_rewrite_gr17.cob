@@ -6,7 +6,6 @@
 *> requires: [A.3-32, A.3-35,
 *>    A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
 *> Fails if a shorter record is not extended with spaces, or a longer one is accepted.
       *> kb/Work PB1168 -- a REWRITE on a LINE sequential file compares
