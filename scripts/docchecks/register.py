@@ -87,13 +87,15 @@ def build_extract(conformance: Conformance, derivation_heading: str) -> dict:
                    "carries the key of each section 3 and 3.1 determination (D-<NAME>), which a derivation of the "
                    "unfalsifiable-under-determination arm names (kb/Work PB5831). olderAnnexes carries each row of an "
                    "older edition's annex register (§10 to §14): its key (the rule-id it determines), its section, the keys "
-                   "it shares and its entry's lead.",
+                   "it shares and its entry's lead. postures carries the anchor key of each §2 and §5 disposition: a 2023 "
+                   "Annex A.3 item (DOC-A.3-<n>), an Annex A.4 module (A.4.<m>), and A.4, the whole of §5.",
         "annexA1": [{"key": r.key, "lead": schema.plain(r.determination)[:LEAD_LENGTH]}
                     for r in sorted(conformance.a1_rows(), key=lambda r: conformance_source.natural_key(r.key))],
         "olderAnnexes": [{"key": r.key, "section": annex.section, "shares": r.shared_keys(),
                           "lead": schema.plain(r.determination)[:LEAD_LENGTH]}
                          for annex in conformance_source.OLDER_ANNEXES
                          for r in sorted(conformance.annex_rows(annex), key=lambda r: conformance_source.natural_key(r.key))],
+        "postures": posture_keys(conformance),
         "determinations": sorted(conformance.determinations(), key=conformance_source.natural_key),
         "derivations": [{"key": r.key, "arm": r.arm, "names": r.names, "signature": r.signature, "refuter": r.refuter}
                         for r in sorted(conformance.derivation_rows(conformance_source.number_of(derivation_heading)),
@@ -101,6 +103,14 @@ def build_extract(conformance: Conformance, derivation_heading: str) -> dict:
         "declinedCodes": {"A3": codes_under(conformance, conformance_source.A3_SECTION),
                           "A4": codes_under(conformance, conformance_source.A4_SECTION)},
     }
+
+
+def posture_keys(conformance: Conformance) -> list[str]:
+    """The key each §2 and §5 disposition is anchored by (`kinds.DOC` of the inventory schema): a §2 row's own, a §5 row's module
+    clause, and `A.4` for §5 as a whole, which §2023:A.4.1's sentence on the documentation is about."""
+    modules = [r["clause"] for r in conformance.a4_dispositions()]
+    return sorted([r["key"] for r in conformance.a3_dispositions()] + modules + (["A.4"] if modules else []),
+                  key=conformance_source.natural_key)
 
 
 def render_extract(extract: dict) -> str:

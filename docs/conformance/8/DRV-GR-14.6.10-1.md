@@ -1,0 +1,3 @@
+---
+cells: ["DRV-GR-14.6.10-1", "undefined-in-rule", "\"When the data items are not described by the same data description entry, the result of the statement is undefined\"", "No result is required of such a statement, so no program output can contradict the rule (§2023:14.6.10 GR1); operands of one data description entry are the subject of GR-14.6.10-2, and a statement whose own rules give a result is outside the rule. Annex A.2 item 36 lists the same case. WiseOwl COBOL documents its own result (section 3, D-OVL1 and D-OVL2), and pb1907_overlap_move and pb1910_overlap_in_place_move pin it. The independent refuter UPHELD that no program observes the rule.", "claude: 2026-12-24", "tests/version-matrix/derivation-refutations/2023-rulings-pd-common.jsonl"]
+---
