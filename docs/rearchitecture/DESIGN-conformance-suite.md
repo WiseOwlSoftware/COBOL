@@ -311,7 +311,7 @@ FLAG-NATIVE-ARITHMETIC at 2014, FLAG-85 and FLAG-NATIVE-ARITHMETIC at 2002. At 8
 `conformance`, `archaic` and `directive`. The 1985 text has two mechanisms, for obsolete elements (§1985:I.1.5.2.3) and for
 nonstandard extensions (§1985:I.1.5.2.5.2), and the flag command of an adapter invokes both.
 
-**At 85 a violation is flagged as an extension** (owner decision). The 1985 text names no mechanism for violations. It requires one "to
+**At 85 a violation is flagged as an extension.** The 1985 suite is portable like the others (owner decision); how its text carries that is the suite's reading. The 1985 text names no mechanism for violations. It requires one "to
 indicate, if appropriate, that a program contains nonstandard extensions that are included in the implementation", and calls a nonstandard
 extension "language elements or functions not defined in Standard COBOL" (§1985:I.1.5.2.5.2). "The results of violating the formats
 or rules of Standard COBOL are undefined unless otherwise specified in this standard" (§1985:I.1.6), so a compiler that translates a text the
