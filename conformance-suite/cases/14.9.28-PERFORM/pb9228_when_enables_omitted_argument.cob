@@ -1,0 +1,80 @@
+*>--- conformance-case
+*> id: pb9228_when_enables_omitted_argument
+*> rules: [GR-14.9.28.4-14]
+*> accept: {from: 2023}
+*> requires: [A.3-46]
+*> source-format: free
+*>---
+*> A WHEN phrase enables the condition of a reference to an omitted parameter, in a compilation group
+*> that has no TURN directive (kb/Work PB9228).
+*>
+*> THE RULES:
+*>  §2023:14.9.28.4 GR14 - "If checking for exception-name-1 or exception-name-2 is not enabled for
+*>    imperative-statement-1 by a TURN directive, an implicit TURN directive for exception-name-1 or
+*>    exception-name-2 is assumed before the first statement in imperative-statement-1."
+*>  §2023:14.9.4.4 GR12, §2023:8.4.3.2.4 GR8, §2023:14.9.23.4 GR10 - a reference in the activated element
+*>    to a parameter whose argument is omitted sets EC-PROGRAM-ARG-OMITTED, EC-FUNCTION-ARG-OMITTED or
+*>    EC-OO-ARG-OMITTED to exist.
+*>
+*> Each element displays its omitted parameter: the condition is raised, the WHEN phrase runs and leaves
+*> by EXIT PERFORM, so one line for each. A compiler that takes only TURN directives for an enabling
+*> reads a parameter that is not there and displays "NR".
+IDENTIFICATION DIVISION.
+FUNCTION-ID. PB9228F.
+DATA DIVISION.
+LINKAGE SECTION.
+01 A PIC X.
+01 R PIC 9.
+PROCEDURE DIVISION USING OPTIONAL A RETURNING R.
+P1.
+    MOVE 1 TO R
+    PERFORM DISPLAY A DISPLAY "F NR" WHEN EC-FUNCTION-ARG-OMITTED DISPLAY "F OMITTED" EXIT PERFORM END-PERFORM
+    GOBACK.
+END FUNCTION PB9228F.
+IDENTIFICATION DIVISION.
+CLASS-ID. PB9228C INHERITS BASE.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY. CLASS BASE.
+IDENTIFICATION DIVISION.
+OBJECT.
+PROCEDURE DIVISION.
+IDENTIFICATION DIVISION.
+METHOD-ID. M.
+DATA DIVISION.
+LINKAGE SECTION.
+01 A PIC X.
+PROCEDURE DIVISION USING OPTIONAL A.
+P1.
+    PERFORM DISPLAY A DISPLAY "M NR" WHEN EC-OO-ARG-OMITTED DISPLAY "M OMITTED" EXIT PERFORM END-PERFORM
+    GOBACK.
+END METHOD M.
+END OBJECT.
+END CLASS PB9228C.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. PB9228O.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY. FUNCTION PB9228F CLASS PB9228C.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 R PIC 9.
+01 O USAGE OBJECT REFERENCE PB9228C.
+PROCEDURE DIVISION.
+P1.
+    CALL "PB9228P" AS NESTED USING OMITTED
+    CPB9228PUTE R = PB9228F(OMITTED)
+    INVOKE PB9228C "NEW" RETURNING O
+    INVOKE O "M" USING OMITTED
+    STOP RUN.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. PB9228P.
+DATA DIVISION.
+LINKAGE SECTION.
+01 A PIC X.
+PROCEDURE DIVISION USING OPTIONAL A.
+P1.
+    PERFORM DISPLAY A DISPLAY "P NR" WHEN EC-PROGRAM-ARG-OMITTED DISPLAY "P OMITTED" EXIT PERFORM END-PERFORM
+    GOBACK.
+END PROGRAM PB9228P.
+END PROGRAM PB9228O.
