@@ -4,7 +4,6 @@
 *> accept: {from: 2014}
 *> files: [gl2m2sp.cpy]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:7.2.3.4 GR11 — COPY REPLACING adds no space between
       *>   text-words that had none (pseudo-text and partial words)
@@ -50,10 +49,10 @@
       *>   A=[ABC] LEN=03  "ABCDEFG" moved to X(3) keeps the leftmost 3
       *>                   characters; FUNCTION LENGTH of X(3) is 3,
       *>                   moved to PIC 99 -> 03.
-      *>   B=123456 LEN=06 123.456 moved to 9(3)V9(3) is stored as the
-      *>                   six digits 123456 (implied point, no
-      *>                   character for it); six character positions
-      *>                   -> 06.
+      *>   B=123456 LEN=06 123.456 moved to 9(3)V9(3) keeps three digits
+      *>                   on each side of the point (times 1000 it
+      *>                   is 123456); the point has no character, so
+      *>                   the length is six positions -> 06.
       *>   P=WXYZ          L1G2P-NAME exists only because LEADING
       *>                   ==PFX-== BY ==L1G2P-== joined L1G2P- to NAME
       *>                   with no space; its VALUE is WXYZ.
@@ -71,14 +70,23 @@
                               LEADING ==PFX-== BY ==L1G2P-==
                               TRAILING ==SFX== BY ==L1G2S==.
        01 W-LEN PIC 99.
+       01 W-LEN-X PIC XX.
+       01 W-B-N PIC 9(6).
+       01 W-B-X PIC X(6).
+       01 W-S-X PIC XX.
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE "ABCDEFG" TO L1G2-A
            MOVE FUNCTION LENGTH(L1G2-A) TO W-LEN
-           DISPLAY "A=[" L1G2-A "] LEN=" W-LEN
+           MOVE W-LEN TO W-LEN-X
+           DISPLAY "A=[" L1G2-A "] LEN=" W-LEN-X
            MOVE 123.456 TO L1G2-B
            MOVE FUNCTION LENGTH(L1G2-B) TO W-LEN
-           DISPLAY "B=" L1G2-B " LEN=" W-LEN
+           MOVE W-LEN TO W-LEN-X
+           MULTIPLY 1000 BY L1G2-B GIVING W-B-N
+           MOVE W-B-N TO W-B-X
+           DISPLAY "B=" W-B-X " LEN=" W-LEN-X
            DISPLAY "P=" L1G2P-NAME
-           DISPLAY "S=" CNT-L1G2S
+           MOVE CNT-L1G2S TO W-S-X
+           DISPLAY "S=" W-S-X
            STOP RUN.

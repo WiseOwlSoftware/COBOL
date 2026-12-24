@@ -1,0 +1,3 @@
+---
+cells: ["DRV-GR-A.2-43", "undefined-in-rule", "\"is undefined when the number of bytes in the record that is read is less than the minimum size\"", "The part of the record area to the right of the last valid character is undefined, so no output can be required of a program that reads it. (The item cites General rule 17 of READ; the rule in the text is GR14, and GR15 defines the fill for a line sequential file, a row of its own.) The present witness, pb327_national_line_sequential_fill, shows GR15 and not this item. (§2023:A.2 GR43). The independent refuter upheld it.", "claude: 2026-12-24", "tests/version-matrix/derivation-refutations/suite-2023-annex-dd.jsonl"]
+---

@@ -4,7 +4,6 @@
       *>    2014-GR-14.6.3-p3]
       *> accept: {from: 2014}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.6.3 GR2 (Execution). An output test: the program must
       *> translate and run at 2023 and DISPLAY exactly the lines its

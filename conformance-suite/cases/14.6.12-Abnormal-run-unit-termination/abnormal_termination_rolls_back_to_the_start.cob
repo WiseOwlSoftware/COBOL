@@ -6,7 +6,6 @@
       *> files: [ROLLST.DAT]
       *> source-format: fixed
       *> output-file: {name: ROLLST.DAT, expected: abnormal_termination_rolls_back_to_the_start.dat}
-      *> portable: unverified
       *>---
       *> §2023:14.6.12: "If commit and rollback is in effect, a
       *> rollback is executed. This rollback differs from user

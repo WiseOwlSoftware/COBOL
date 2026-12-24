@@ -3,7 +3,7 @@
  "rule-digest": "1156c4eae148",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Editions/CobolCharacterRepertoire.cs#Violation",
- "test-ref": "unit:AnnexBCDriftTests.AnnexBList_EqualsTheSpec",
+ "derivation": "docs/CONFORMANCE.md#DRV-GR-B.2-p1",
  "editions": "2002,2014,2023",
- "notes": "Notation of the B.3 lists (10646 code values); carried by the §2023:B.3 rows (unit AnnexBCDriftTests.AnnexBList_EqualsTheSpec)."
+ "notes": "CONFORMS on the informative derivation DRV-GR-B.2-p1 (docs/CONFORMANCE.md section 8). The paragraph says how the lists and ranges of B.3 are written. The characters are the rows of B.3, all of them with tests (b3_item_1_characters, b3_item_2_characters, b3_item_3_characters). retired-witness: unit:AnnexBCDriftTests.AnnexBList_EqualsTheSpec (it shows another rule: this row states no obligation a program can observe)"
 }

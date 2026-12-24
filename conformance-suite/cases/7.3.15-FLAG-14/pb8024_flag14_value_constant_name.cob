@@ -3,7 +3,6 @@
 *> rules: [GR-7.3.15.4-4, GR-13.10.4-1]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:7.3.15.4 GR4 j flags "a VALUE clause for a numeric-edited data item that does not contain any editing
 *> symbols and is specified as a literal"; a constant-name is as if its literal were written (§2023:13.10.4 GR1), so

@@ -847,7 +847,7 @@ These are case files under the clause folders of the conformance suite (`DESIGN-
 | `cases/14.9.20-INITIALIZE/initialize-message-tag.cob` | INITIALIZE sets NULL, bare, with the VALUE phrase and with DEFAULT; `REPLACING MESSAGE-TAG DATA BY tag2` copies tag2 |
 | `cases/14.9.38-SEND/send-no-server.cob` | SEND to an unserved name: ON EXCEPTION taken, EXCEPTION-STATUS EC-MCS-NO-SERVER with checking on, the phrase still taken with checking off (Q8) |
 | `cases/14.9.38-SEND/send-response-no-requester.cob` | SEND Format 2 with a NULL tag and with a tag never received: EC-MCS-NO-REQUESTER (Q2) |
-| `cases/14.9.31-RECEIVE/receive-no-requester.cob` | RECEIVE FROM NULL in a run unit that serves no name: EC-MCS-NO-REQUESTER, ON EXCEPTION taken (Q2) |
+| `wiseowl/cases/14.9.31-RECEIVE/receive-no-requester.cob` | RECEIVE FROM NULL in a run unit that serves no name: EC-MCS-NO-REQUESTER, ON EXCEPTION taken (Q2) |
 | `cases/14.9.31-RECEIVE/receive-poll.cob` | run as a server of a name nobody sends to: RECEIVE FROM NULL ... CONTINUE AFTER MESSAGE RECEIVED, CONTINUE AFTER 0 SECONDS and CONTINUE AFTER -1 SECONDS: identifier-1 spaces, data-name-2 zero, NOT ON EXCEPTION taken; EC-CONTINUE-LESS-THAN-ZERO in EXCEPTION-STATUS for -1 with its checking on (Q5) |
 | `cases/14.6.11-Normal-run-unit-termination/no-active-message.cob` | a run unit with no active message ends normally |
 

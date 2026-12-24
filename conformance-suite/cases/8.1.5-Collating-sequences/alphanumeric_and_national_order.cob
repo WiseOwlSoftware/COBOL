@@ -1,0 +1,137 @@
+*>--- conformance-case
+*> id: alphanumeric_and_national_order
+*> rules: [GR-8.1.5-p1, GR-8.1.5-p2]
+*> accept: {from: 2023}
+*> source-format: free
+*>---
+*> §2023:8.1.5 p1: "An alphanumeric collating sequence defines the order associated with data items or record keys described as
+*> usage display; a national collating sequence defines the order associated with data items or record keys described as usage
+*> national." p2: an ordering is selected as the program collating sequence by the OBJECT-COMPUTER paragraph and for a SORT or
+*> MERGE by the statement itself.
+*> The program sequence is CBA for alphanumeric and N"BCA" for national data; the SORT statements with a COLLATING SEQUENCE phrase
+*> name BAC and N"ACB", the MERGE statements STANDARD-1 and N"ACB". So each line below has an order of its own:
+*>  COMPARE  A > B by CBA (A < B by the others); N"A" > N"C" by N"BCA" (A < C by N"ACB").
+*>  SORT     by the program sequences CBA and BCA; by the phrase BAC and ACB.
+*>  MERGE    of two files, each in order by the sequence of the phrase: ABC by STANDARD-1, ACB by N"ACB".
+*> Fails if one sequence orders both classes, if a statement's own phrase is not used, or if it stays for the next statement.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. S23C8COL.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+OBJECT-COMPUTER.
+    PROGRAM COLLATING SEQUENCE FOR ALPHANUMERIC IS CBA FOR NATIONAL IS NBCA.
+SPECIAL-NAMES.
+    ALPHABET CBA IS "C" "B" "A"
+    ALPHABET BAC IS "B" "A" "C"
+    ALPHABET ISO-SEQ IS STANDARD-1
+    ALPHABET NBCA FOR NATIONAL IS N"B" N"C" N"A"
+    ALPHABET NACB FOR NATIONAL IS N"A" N"C" N"B".
+INPUT-OUTPUT SECTION.
+FILE-CONTROL.
+    SELECT SF ASSIGN TO "S23C8CS".
+    SELECT MF ASSIGN TO "S23C8CM".
+    SELECT F1 ASSIGN TO "S23C8C1".
+    SELECT F2 ASSIGN TO "S23C8C2".
+DATA DIVISION.
+FILE SECTION.
+SD SF.
+01 SR.
+   05 KX PIC X.
+   05 KN PIC N.
+SD MF.
+01 MR.
+   05 MX PIC X.
+   05 MN PIC N.
+FD F1.
+01 R1.
+   05 R1X PIC X.
+   05 R1N PIC N.
+FD F2.
+01 R2.
+   05 R2X PIC X.
+   05 R2N PIC N.
+WORKING-STORAGE SECTION.
+01 AX PIC X VALUE "A".
+01 BX PIC X VALUE "B".
+01 AN PIC N VALUE N"A".
+01 CN PIC N VALUE N"C".
+01 ORDER-OUT PIC X(3).
+01 P PIC 9.
+01 AT-END PIC X.
+PROCEDURE DIVISION.
+MAIN-P.
+    IF AX > BX DISPLAY "COMPARE CBA" ELSE DISPLAY "COMPARE NOT CBA" END-IF
+    IF AN > CN DISPLAY "COMPARE NATIONAL BCA" ELSE DISPLAY "COMPARE NATIONAL NOT BCA" END-IF
+    SORT SF ON ASCENDING KEY KX INPUT PROCEDURE IS RELEASE-P OUTPUT PROCEDURE IS RETURN-P
+    DISPLAY "SORT " ORDER-OUT
+    SORT SF ON ASCENDING KEY KN INPUT PROCEDURE IS RELEASE-P OUTPUT PROCEDURE IS RETURN-P
+    DISPLAY "SORT NATIONAL " ORDER-OUT
+    SORT SF ON ASCENDING KEY KX COLLATING SEQUENCE FOR ALPHANUMERIC IS BAC FOR NATIONAL IS NACB
+        INPUT PROCEDURE IS RELEASE-P OUTPUT PROCEDURE IS RETURN-P
+    DISPLAY "SORT PHRASE " ORDER-OUT
+    SORT SF ON ASCENDING KEY KN COLLATING SEQUENCE FOR ALPHANUMERIC IS BAC FOR NATIONAL IS NACB
+        INPUT PROCEDURE IS RELEASE-P OUTPUT PROCEDURE IS RETURN-P
+    DISPLAY "SORT NATIONAL PHRASE " ORDER-OUT
+    OPEN OUTPUT F1 F2
+    MOVE "A" TO R1X
+    MOVE N"A" TO R1N
+    WRITE R1
+    MOVE "C" TO R1X
+    MOVE N"C" TO R1N
+    WRITE R1
+    MOVE "B" TO R2X
+    MOVE N"B" TO R2N
+    WRITE R2
+    CLOSE F1 F2
+    MERGE MF ON ASCENDING KEY MX COLLATING SEQUENCE FOR ALPHANUMERIC IS ISO-SEQ FOR NATIONAL IS NACB
+        USING F1 F2 OUTPUT PROCEDURE IS RETURN-M
+    DISPLAY "MERGE PHRASE " ORDER-OUT
+    OPEN OUTPUT F1 F2
+    MOVE "A" TO R1X
+    MOVE N"A" TO R1N
+    WRITE R1
+    MOVE "B" TO R1X
+    MOVE N"B" TO R1N
+    WRITE R1
+    MOVE "C" TO R2X
+    MOVE N"C" TO R2N
+    WRITE R2
+    CLOSE F1 F2
+    MERGE MF ON ASCENDING KEY MN COLLATING SEQUENCE FOR ALPHANUMERIC IS ISO-SEQ FOR NATIONAL IS NACB
+        USING F1 F2 OUTPUT PROCEDURE IS RETURN-M
+    DISPLAY "MERGE NATIONAL PHRASE " ORDER-OUT
+    STOP RUN.
+RELEASE-P.
+    MOVE "A" TO KX
+    MOVE N"A" TO KN
+    RELEASE SR
+    MOVE "C" TO KX
+    MOVE N"C" TO KN
+    RELEASE SR
+    MOVE "B" TO KX
+    MOVE N"B" TO KN
+    RELEASE SR.
+RETURN-P.
+    MOVE SPACES TO ORDER-OUT
+    MOVE "N" TO AT-END
+    MOVE 1 TO P
+    PERFORM UNTIL AT-END = "Y"
+        RETURN SF
+            AT END MOVE "Y" TO AT-END
+            NOT AT END
+                MOVE KX TO ORDER-OUT(P:1)
+                ADD 1 TO P
+        END-RETURN
+    END-PERFORM.
+RETURN-M.
+    MOVE SPACES TO ORDER-OUT
+    MOVE "N" TO AT-END
+    MOVE 1 TO P
+    PERFORM UNTIL AT-END = "Y"
+        RETURN MF
+            AT END MOVE "Y" TO AT-END
+            NOT AT END
+                MOVE MX TO ORDER-OUT(P:1)
+                ADD 1 TO P
+        END-RETURN
+    END-PERFORM.

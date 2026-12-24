@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-SR-8_4_1-p1
-      *> rules: [2002-SR-8.4.1-p1, 2014-SR-8.4.1-p1]
-      *> accept: [2002, 2014]
+      *> rules: [2002-SR-8.4.1-p1, 2014-SR-8.4.1-p1, SR-8.4.2.1-p1,
+      *>    GR-8.4.3.1.1-p1]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:8.4.1 p1 (References). An output test: the program must
@@ -9,6 +10,9 @@
       *> .out holds, the outcome the rule requires. Placed from the
       *> audit's draft, confirmed by scripts/spec/place_witnesses.py
       *> (kb/Work PB4995).
+      *> §2023:8.4.2.1 p1 and §2023:8.4.3.1.1 are the same rules. Fails
+      *> if a qualified, subscripted or reference modified identifier
+      *> does not name its own item.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. REFS.
        DATA DIVISION.

@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: 'N' operator misplaced", "cause": "gnucobol-nonconformance", "citation": "§2023:7.3.6.2 SR1", "defects": ["PB8646"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: 'N' operator misplaced"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "compile: 'N' operator misplaced"}}}
+{"verdict": "FAIL", "bucket": "compile: 'N' operator misplaced", "cause": "gnucobol-nonconformance", "citation": "§2023:7.3.6.2 SR1", "defects": ["PB8646"]}

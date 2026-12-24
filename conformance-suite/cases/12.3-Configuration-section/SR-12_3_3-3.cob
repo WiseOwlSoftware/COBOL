@@ -1,39 +1,79 @@
-      *>--- conformance-case
-      *> id: SR-12_3_3-3
-      *> rules: [SR-12.3.3-3, 2014-SR-12.3.2-3]
-      *> accept: {from: 2014}
-      *> source-format: fixed
-      *> portable: unverified
-      *>---
-      *> §2023:12.3.3 SR3 (Configuration section). An output test: the
-      *> program must translate and run at 2023 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. MAINPROG.
-       ENVIRONMENT DIVISION.
-       CONFIGURATION SECTION.
-       SOURCE-COMPUTER.
-       OBJECT-COMPUTER.
-       REPOSITORY.
-           CLASS GREETER.
-       PROCEDURE DIVISION.
-           INVOKE GREETER "GREET"
-           DISPLAY "DONE"
-           STOP RUN.
-       END PROGRAM MAINPROG.
-       IDENTIFICATION DIVISION.
-       CLASS-ID. GREETER.
-       ENVIRONMENT DIVISION.
-       CONFIGURATION SECTION.
-       SOURCE-COMPUTER.
-       OBJECT-COMPUTER.
-       FACTORY.
-       PROCEDURE DIVISION.
-       METHOD-ID. GREET.
-       PROCEDURE DIVISION.
-           DISPLAY "FACTORY GREET".
-       END METHOD GREET.
-       END FACTORY.
-       END CLASS GREETER.
+*>--- conformance-case
+*> id: SR-12_3_3-3
+*> rules: [SR-12.3.3-3, 2014-SR-12.3.2-3]
+*> accept: {from: 2014}
+*> source-format: free
+*>---
+*> §2023:12.3.3 SR3 and §2014:12.3.2 SR3: "The SOURCE-COMPUTER, OBJECT-COMPUTER, and REPOSITORY paragraphs shall not be
+*> specified in a factory definition or an instance definition."
+*> The three paragraphs are specified in the class definition that contains the factory and the instance definition.
+*> Their effects reach both:
+*> A and B compare equal under the program collating sequence of the OBJECT-COMPUTER paragraph, and MAX is a
+*> function without the word FUNCTION by the REPOSITORY paragraph.
+*> Fails if one of the paragraphs is refused in the class definition or has no effect in one of the two
+*> definitions.
+IDENTIFICATION DIVISION.
+CLASS-ID. GREETER INHERITS FROM BASE.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+SOURCE-COMPUTER. SUITE-COMPUTER.
+OBJECT-COMPUTER. SUITE-COMPUTER PROGRAM COLLATING SEQUENCE IS EQ.
+SPECIAL-NAMES.
+    ALPHABET EQ IS "A" ALSO "B".
+REPOSITORY.
+    FUNCTION MAX INTRINSIC
+    CLASS BASE.
+IDENTIFICATION DIVISION.
+FACTORY.
+PROCEDURE DIVISION.
+METHOD-ID. GREET.
+DATA DIVISION.
+LOCAL-STORAGE SECTION.
+01 A PIC X VALUE "A".
+01 M PIC 9 VALUE 0.
+01 M-E PIC 9B.
+PROCEDURE DIVISION.
+    COMPUTE M = MAX (2 4 3)
+    MOVE M TO M-E
+    IF A = "B"
+        DISPLAY "FACTORY EQUAL " M-E
+    ELSE
+        DISPLAY "FACTORY NOT EQUAL " M-E
+    END-IF.
+END METHOD GREET.
+END FACTORY.
+IDENTIFICATION DIVISION.
+OBJECT.
+PROCEDURE DIVISION.
+METHOD-ID. GREET-O.
+DATA DIVISION.
+LOCAL-STORAGE SECTION.
+01 A PIC X VALUE "A".
+01 M PIC 9 VALUE 0.
+01 M-E PIC 9B.
+PROCEDURE DIVISION.
+    COMPUTE M = MAX (2 4 6)
+    MOVE M TO M-E
+    IF A = "B"
+        DISPLAY "OBJECT EQUAL " M-E
+    ELSE
+        DISPLAY "OBJECT NOT EQUAL " M-E
+    END-IF.
+END METHOD GREET-O.
+END OBJECT.
+END CLASS GREETER.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. MAINPROG.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY.
+    CLASS GREETER.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 O USAGE OBJECT REFERENCE GREETER.
+PROCEDURE DIVISION.
+    INVOKE GREETER "GREET"
+    INVOKE GREETER "NEW" RETURNING O
+    INVOKE O "GREET-O"
+    STOP RUN.
+END PROGRAM MAINPROG.

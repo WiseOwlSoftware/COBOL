@@ -1,8 +1,7 @@
 *>--- conformance-case
 *> id: pb1417_function_address_identifier_operands
-*> rules: [SR-8.4.3.12.3-1, FMT-8.4.3.12.2, 2014-FMT-8.4.2.12.1,
-*>    2014-SR-8.4.2.12.2-1]
-*> accept: [2014]
+*> rules: [SR-8.4.3.12.3-1, FMT-8.4.3.12.2, 2014-FMT-8.4.2.12.1, 2014-SR-8.4.2.12.2-1]
+*> accept: {from: 2014}
 *> source-format: free
 *>---
       *> kb/Work PB1417 — ISO/IEC 1989:2023 §2023:8.4.3.12.3 SR1: "Identifier-1 shall be of category alphanumeric or
@@ -26,6 +25,7 @@
       *>               characters (a reference-modified GROUP is an elementary alphanumeric item, §2023:8.4.3.3.4 GR6)
       *>   FUNC-OK     FUNCTION TRIM(PAD) removes PAD's leading and trailing spaces (§2023:15.96): "PB1417F"
       *>   FOLD-OK     FUNCTION UPPER-CASE("pb1417f") is "PB1417F"
+*> Fails if a form is refused, or the address is not the one of the function named.
        IDENTIFICATION DIVISION.
        FUNCTION-ID. PB1417F.
        DATA DIVISION.

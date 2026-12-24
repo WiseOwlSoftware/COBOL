@@ -2,71 +2,47 @@
       *> id: GR-8_8_4_2_10-1
       *> rules: [GR-8.8.4.2.10-1]
       *> accept: {from: 2023}
+      *> requires: [A.4.5]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2023:8.8.4.2.10 GR1 (Simple relation conditions). An output
-      *> test: the program must translate and run at 2023 and DISPLAY
-      *> exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:8.8.4.2.10 GR1: national operands of equal length are
+      *> compared character by character from the high-order end; the
+      *> first pair of unequal characters decides by the national
+      *> collating sequence, in which Q is before P here. PQ and QP:
+      *> the first pair, P and Q, makes PQ the greater, whatever the
+      *> second is (lines 1 and 2). PP and PQ: the first pair is equal,
+      *> the second decides (lines 3 and 5). PQ and PQ are equal in all
+      *> pairs (line 4). "Two zero-length operands are equal" (line 6).
+      *> Fails if another pair decides, if the alphabet is not used, or
+      *> if two zero-length operands are unequal.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. NATCMP.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. SUITE-COMPUTER
+           PROGRAM COLLATING SEQUENCE FOR NATIONAL IS NA.
+       SPECIAL-NAMES.
+           ALPHABET NA FOR NATIONAL IS N"QP".
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 WA PIC N(2).
-       01 WB PIC N(2).
-       01 WC PIC N(2).
-       01 WD PIC N(2).
-       01 WE PIC N(2).
-       01 F1 PIC X.
-       01 F2 PIC X.
-       01 F3 PIC X.
-       01 F4 PIC X.
+       01  PQ PIC N(2) VALUE N"PQ".
+       01  QP PIC N(2) VALUE N"QP".
+       01  PP PIC N(2) VALUE N"PP".
+       01  P2 PIC N(2) VALUE N"PQ".
+       01  Z1 PIC N DYNAMIC LENGTH.
+       01  Z2 PIC N DYNAMIC LENGTH.
        PROCEDURE DIVISION.
-           MOVE N"PQ" TO WA
-           MOVE N"QP" TO WB
-           MOVE N"PP" TO WC
-           MOVE N"QQ" TO WD
-           MOVE N"PQ" TO WE
-           IF WA > WB
-              MOVE "Y" TO F1
-           ELSE
-              MOVE "N" TO F1
-           END-IF
-           IF WC > WD
-              MOVE "Y" TO F2
-           ELSE
-              MOVE "N" TO F2
-           END-IF
-           IF WA > WD
-              MOVE "Y" TO F3
-           ELSE
-              MOVE "N" TO F3
-           END-IF
-           IF WB > WC
-              MOVE "Y" TO F4
-           ELSE
-              MOVE "N" TO F4
-           END-IF
-           IF F1 = F2 AND F1 = F3
-              DISPLAY "R1 SAME"
-           ELSE
-              DISPLAY "R1 DIFFERENT"
-           END-IF
-           IF F4 NOT = F1
-              DISPLAY "R2 OPPOSITE"
-           ELSE
-              DISPLAY "R2 NOT OPPOSITE"
-           END-IF
-           IF WA = WE
-              DISPLAY "R3 EQUAL"
-           ELSE
-              DISPLAY "R3 NOT EQUAL"
-           END-IF
-           IF WA NOT = WB
-              DISPLAY "R4 UNEQUAL"
-           ELSE
-              DISPLAY "R4 EQUAL"
-           END-IF
+       MAIN-P.
+           IF PQ > QP DISPLAY "1 GREATER"
+           ELSE DISPLAY "1 NOT GREATER" END-IF
+           IF QP < PQ DISPLAY "2 LESS"
+           ELSE DISPLAY "2 NOT LESS" END-IF
+           IF PP > PQ DISPLAY "3 GREATER"
+           ELSE DISPLAY "3 NOT GREATER" END-IF
+           IF PQ = P2 DISPLAY "4 EQUAL"
+           ELSE DISPLAY "4 UNEQUAL" END-IF
+           IF PQ = PP DISPLAY "5 EQUAL"
+           ELSE DISPLAY "5 UNEQUAL" END-IF
+           IF Z1 = Z2 DISPLAY "6 EQUAL"
+           ELSE DISPLAY "6 UNEQUAL" END-IF
            STOP RUN.

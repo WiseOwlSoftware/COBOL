@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> source-format: fixed
       *> output-file: {name: OBJFILE.DAT, expected: object_file_closed_at_termination.dat}
-      *> portable: unverified
       *>---
       *> §2023:14.6.11 2): "An implicit CLOSE statement without any
       *> phrases is executed for each file that is in the open mode."

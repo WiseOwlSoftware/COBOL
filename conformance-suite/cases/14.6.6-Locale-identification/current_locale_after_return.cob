@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.4.9]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.6.6 9): "Upon return of control from another COBOL
       *> runtime element, the locale in effect for each locale category

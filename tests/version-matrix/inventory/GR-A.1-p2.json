@@ -3,7 +3,7 @@
  "rule-digest": "f1941d018f5b",
  "verdict": "CONFORMS",
  "code-location": "docs/CONFORMANCE.md#DOC-A.1-1",
- "test-ref": "conformance-test:AcceptDifferentialTests.Device_FloatReceiver_ReadsTheDisplayImage",
+ "derivation": "docs/CONFORMANCE.md#DRV-GR-A.1-p2",
  "editions": "2002,2014,2023",
- "notes": "Describes the layout of the list (header, paraphrase, cross-reference); the normative detail is in the rows of the referenced clauses and the DOC-A.1 rows (§2023:A.1)."
+ "notes": "CONFORMS on the informative derivation DRV-GR-A.1-p2 (docs/CONFORMANCE.md section 8). The sentence says how the items are written: a header, a parenthetical paraphrase, a cross-reference. The obligation is the cross-referenced clause's, whose rows carry it. retired-witness: conformance-test:AcceptDifferentialTests.Device_FloatReceiver_ReadsTheDisplayImage (it shows another rule: this row states no obligation a program can observe)"
 }

@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> files: [PB8340P.cpy]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:7.2.1 step 1: "SOURCE FORMAT directives in the false path shall
       *> be processed to correctly interpret input lines."
@@ -14,6 +13,9 @@
       *> line from the resultant text, where the DEFINE directive is processed
       *> (§2023:7.2.1 step 2), so the POP ALL restores fixed form and leaves the
       *> compilation variable 2.
+      *> Fails if the PUSH in a false path saves nothing for the POP
+      *> (the text is read in free form), or the POP ALL restores the
+      *> DEFINE too (VV IS NOT 2).
        >>DEFINE VV AS 1
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB8340B.
@@ -21,7 +23,7 @@
        MAIN-PARA.
            COPY PB8340P.
        >>SOURCE FORMAT IS FREE
-DISPLAY "FREE 1"
+DISPLAY "FREE 1".
 >>POP SOURCE
       * A comment line of fixed form.
 000100     DISPLAY "FIXED 1"
@@ -30,12 +32,12 @@ DISPLAY "FREE 1"
        >>END-IF
        >>DEFINE VV AS 2 OVERRIDE
        >>SOURCE FORMAT IS FREE
-DISPLAY "FREE 2"
+DISPLAY "FREE 2".
 >>POP ALL
       * A comment line of fixed form.
        >>IF VV = 2
 000200     DISPLAY "VV IS 2"
        >>ELSE
-000300     DISPLAY "VV IS NOT 2"
+           DISPLAY "VV IS NOT 2"
        >>END-IF
            STOP RUN.

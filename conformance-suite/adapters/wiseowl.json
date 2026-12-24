@@ -25,7 +25,8 @@
     "give each of them.",
     "termination: a run unit that ends normally exits 0, and one that STOP RUN WITH ERROR or a fatal exception condition ends exits 1",
     "(docs/CONFORMANCE.md DOC-A.1-192, DOC-A.3-44 and D-FATAL-UNCHECKED).",
-    "tr-TR and en-US differ in every category: the letters of i and I and their order, the currency and its separators, date, time."
+    "tr-TR and en-US differ in every category: the letters of i and I and their order, the currency and its separators, date, time.",
+    "The code-name EBCDIC is DOC-A.1-184's: its letters stand before its digits (DOC-A.1-183), and those of NATIVE after them."
   ],
   "compiler": "wiseowl",
   "profile": "wiseowl",
@@ -51,7 +52,8 @@
                         "SUITE-LONGER-LC-TIME": "\"ko-KR\"",
                         "SUITE-PARTIAL-LC-COLLATE": "\"en-US\"",
                         "SUITE-LOCALE-NATIONAL": "N\"tr-TR\"",
-                        "SUITE-ORDER-TABLE-NATIONAL": "N\"ISO14651_2010_TABLE1\""},
+                        "SUITE-ORDER-TABLE-NATIONAL": "N\"ISO14651_2010_TABLE1\"",
+                        "SUITE-CODE-NAME": "EBCDIC"},
   "variables": {"cobol": "cobol"},
   "source-extension": ".cob",
   "compile": ["{cobol}", "{source}", "--std", "{std}", "--source-format", "{source-format}", "-o", "{program}.dll"],

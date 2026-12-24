@@ -1,6 +1,6 @@
 """The names only the implementor gives, as a portable test writes them (DESIGN-conformance-suite.md §3.3; kb/Work PB9168).
 
-A computer-name, a switch-name, a feature-name, a device-name, an entry-convention-name and the operands of a LOCALE, an ORDER
+A computer-name, a switch-name, a feature-name, a device-name, a code-name, an entry-convention-name and the operands of a LOCALE, an ORDER
 TABLE and a RECORD DELIMITER clause are the implementor's: the text says which places of a program hold one, and leaves to
 each implementation which ones it accepts
 (§1985:C.2 items 8, 9 and 12; §2002:12.2.6.2 SR8 and 12.2.6.3 GR5, GR17; §2014:12.3.6.2 SR8 and 12.3.6.3 GR5, GR17;
@@ -47,6 +47,7 @@ SUITE_LONGER_LC_TIME = "SUITE-LONGER-LC-TIME"
 SUITE_PARTIAL_LC_COLLATE = "SUITE-PARTIAL-LC-COLLATE"
 SUITE_LOCALE_NATIONAL = "SUITE-LOCALE-NATIONAL"
 SUITE_ORDER_TABLE_NATIONAL = "SUITE-ORDER-TABLE-NATIONAL"
+SUITE_CODE_NAME = "SUITE-CODE-NAME"
 
 #: The three forms of a value: a system-name, a COBOL word of the basic letters, digits and hyphens, at most 30 long, neither
 #: beginning nor ending with a hyphen and holding a letter (the shape every edition gives one before the implementor's own rules
@@ -108,6 +109,8 @@ PLACEHOLDERS: dict[str, Placeholder] = {
                                                          "gives"),
     SUITE_ORDER_TABLE_NATIONAL: Placeholder(NATIONAL_LITERAL, "a national literal the ORDER TABLE clause accepts, of the table "
                                                               "SUITE-ORDER-TABLE names"),
+    SUITE_CODE_NAME: Placeholder(SYSTEM_NAME, "a code-name the ALPHABET clause accepts for an alphanumeric alphabet, whose collating "
+                                              "sequence puts the letter A and the digit 0 in the other order than NATIVE does"),
 }
 
 #: The placeholders whose promise is about the characters CHAR gives under the native sequence. A program that writes one may read

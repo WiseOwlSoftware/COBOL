@@ -27,7 +27,6 @@
       *> accept: {from: 2023}
       *> requires: [A.3-4, A.4.4, A.4.7, A.4.11, A.4.14]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.6.13.1.6. Nonfatal names of Table 13: each is accepted
       *> by RAISE and execution continues. An output test: the program

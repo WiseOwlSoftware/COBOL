@@ -3,14 +3,13 @@
       *> rules: [SR-13.16.3-21]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2023:13.16.3 SR21 (Data description entry). An output test:
-      *> the program must translate and run at 2023 and DISPLAY exactly
-      *> the lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by the 2023 hand audit of the API drafts
-      *> (checked against the 2023 text, §2023:13.16.3 SR21) by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:13.16.3 SR21: the PROPERTY clause shall not be in one
+      *> entry with BASED or TYPEDEF. The entry of Amount has PICTURE,
+      *> VALUE and PROPERTY, none of them excluded, so the property is
+      *> legal: its value is 42 until the program sets it to 7.
+      *> Fails if the entry is refused or if the property has no value
+      *> or does not take one. The two refusals are tests of their own.
        IDENTIFICATION DIVISION.
        CLASS-ID. Counter INHERITS FROM BASE.
        ENVIRONMENT DIVISION.
@@ -35,10 +34,13 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 Obj USAGE OBJECT REFERENCE Counter.
+       01 E-A PIC ZZ9.
        PROCEDURE DIVISION.
            INVOKE Counter "NEW" RETURNING Obj
-           DISPLAY Amount OF Obj
+           MOVE Amount OF Obj TO E-A
+           DISPLAY E-A
            MOVE 7 TO Amount OF Obj
-           DISPLAY Amount OF Obj
+           MOVE Amount OF Obj TO E-A
+           DISPLAY E-A
            STOP RUN.
        END PROGRAM MainProg.

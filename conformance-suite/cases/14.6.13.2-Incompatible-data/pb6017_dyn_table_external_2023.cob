@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-46, A.4.4, A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB6017 - ISO 14.6.13.2 rule 6: "When the internal format of a dynamic-capacity
       *> table, as defined by the implementor, is not correctly formed or does not agree with the

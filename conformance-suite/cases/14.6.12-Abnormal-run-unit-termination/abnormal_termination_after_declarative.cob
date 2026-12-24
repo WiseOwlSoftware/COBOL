@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> source-format: fixed
       *> output-file: {name: KEPT.DAT, expected: abnormal_termination_after_declarative.dat}
-      *> portable: unverified
       *>---
       *> §2023:14.6.12: "If an exception condition that would cause an
       *> abnormal run unit termination occurs, any applicable exception

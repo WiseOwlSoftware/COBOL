@@ -3,7 +3,6 @@
       *> rules: [GR-14.6.2.4-p2]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.6.2.4: "Before object data is placed in the initial
       *> state, the initial alphanumeric and national program collating

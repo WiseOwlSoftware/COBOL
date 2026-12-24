@@ -3,7 +3,6 @@
       *> rules: [GR-14.6.13.2-p1]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.6.13.2 (GR-14.6.13.2-p1): "Incompatible data exists
       *> when the content of a sending operand is not valid only in

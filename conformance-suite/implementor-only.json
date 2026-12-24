@@ -2238,6 +2238,186 @@
       "argument": "(a) The rule acts only when the resources are not available. What they are and when they run out is the implementation's and the machine's: a class whose object is too large may be refused at translation (§2014:3.5), a smaller object may be created without its storage being taken, and no number of objects is enough everywhere for a program that creates them until one fails. A program that shows a reference, or NULL with the condition, holds under every choice, but whether it reaches the second depends on the machine and not on the compiler. That New gives an object when it can is GR1. (b) It forbids no source text, so there is no violation to refuse. new_without_the_storage_for_the_object pins WiseOwl COBOL's handling.",
       "refuted": "conformance-suite/implementor-only-refutations/older-rulings-of-new.jsonl"
     },
+    "GR-13.4.5.4-4": {
+      "citation": "§2023:13.4.5.4 GR4",
+      "quote": "The report writer logical record structure of the file associated with file-name-1 is defined by the implementor",
+      "argument": "The rule gives the structure to the implementor and asks nothing of it. The documented item is §2023:A.1 item 159, a DOC row of its own. The structure shows only in the bytes of the report file, which has no record description and which a program can read only through a second file description. No rule states that two reports with the same lines have the same bytes. The rows 2002-GR-13.3.4.3-4 and 1985-GR-XIII.3.2.4-2 are the same rule.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-annex-dd.jsonl"
+    },
+    "GR-8.3.2.3.8-p1": {
+      "citation": "§2023:12.3.7.3 SR8",
+      "quote": "The implementor shall specify the names that are available for switch-name-1, feature-name-1, and device-name-1",
+      "argument": "Two statements and clauses take a feature-name, and neither shows what it identifies. WRITE accepts the mnemonic-name, and the page is advanced by the implementor's rules for the device (§2023:14.9.51.4 GR25). RECORD DELIMITER takes the name, and its method is not reflected in the record area or the record size (§2023:12.4.5.11.4 GR1). The refusals follow from other rules: §2023:12.3.7.3 SR6 and §2023:8.3.2.3.1 p3.",
+      "refuted": "conformance-suite/implementor-only-refutations/feature-name-rulings.jsonl"
+    },
+    "GR-4.2.10-1": {
+      "citation": "§2023:4.2.10",
+      "quote": "documented language elements not defined in this Working Draft International Standard",
+      "argument": "The rule says what a nonstandard extension is. A program that shows one uses an element the text does not define, so its form and its effect are those of the implementation that has it; a conforming implementation may have none.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-clauses-4-8.jsonl"
+    },
+    "GR-4.2.10-2": {
+      "citation": "§2023:4.2.10",
+      "quote": "standard support for that element is not claimed by the implementor",
+      "argument": "The rule names an element for which an implementation has different functionality and claims no standard support. Which elements these are, and what they do instead, is each implementation's own; one that claims support of every element has none.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-clauses-4-8.jsonl"
+    },
+    "GR-6.3.7.2-p2": {
+      "citation": "§2023:7.3.18.3 GR1",
+      "quote": "Whether the compiler produces a source listing is implementor-defined",
+      "argument": "The rule begins \"If a source listing is being produced\": page ejection and the place of a comment line are seen in the listing only, no program reads a listing, and a conforming compiler may produce none.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-clauses-4-8.jsonl"
+    },
+    "GR-7.1-T2.4": {
+      "citation": "§2023:7.3.12.1",
+      "quote": "The implementor defines the stage of processing for this directive",
+      "argument": "The table gives \"Implementor defined\" as the stage of the DISPLAY directive. The stage can be seen only in the transferred text, on a listing or a device that are the implementor's, so no program shows it.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-clauses-4-8.jsonl"
+    },
+    "GR-7.1-p6": {
+      "citation": "§2023:7.1",
+      "quote": "The implementor defines the stage during which actions associated with listings, if any, take place",
+      "argument": "The sentence itself gives the choice to the implementor (the 2002 row of the same sentence, 2002-GR-7-p6, is ruled so).",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-clauses-4-8.jsonl"
+    },
+    "SR-7.3.6.2-2": {
+      "citation": "§2023:7.3.6.2 SR2",
+      "quote": "any rules restricting the precision and/or magnitude and/or range of permissible values for the intermediate results",
+      "argument": "(a) The restrictions and the intermediate rounding are the implementor's: every accepted program whose result shows them (2 / 3 * 3) gives another value under another conforming choice, and one that gives the same value under all shows none. (b) An intermediate result of 2 to the power 128 that sizes a picture on the same line is diagnosed under every choice (§2023:4.2.2), by this rule where the value is excluded and by §2023:13.18.40.3 SR14 where it is not; the named test shows that a compiler does not let it wrap around in silence.",
+      "refusal": [
+        "suite23-compile-time-intermediate-out-of-range"
+      ],
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-clauses-4-8-older-rows.jsonl"
+    },
+    "GR-7.3.6.3-2": {
+      "citation": "§2023:7.3.6.3 GR2",
+      "quote": "The implementor shall define and document which mode of arithmetic is to be used when evaluating compile-time arithmetic",
+      "argument": "The mode is the implementor's, \"a mode unique for processing compile-time arithmetic expressions\" included: only a program whose value depends on the mode shows it, and that value is not the text's.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-clauses-4-8.jsonl"
+    },
+    "GR-7.3.12.4-2": {
+      "citation": "§2023:7.3.12.4 GR2",
+      "quote": "If the compiler does not produce a source listing, the result of the DISPLAY directive is defined by the implementor",
+      "argument": "Without a listing the result is the implementor's; with one, the effect is a line of it that LISTING OFF does not suppress. The form of a listing is not the text's (§2023:7.3.18.1 NOTE), and no program reads one. That the text of the directive does not come out when the program runs is GR1.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-clauses-4-8.jsonl"
+    },
+    "GR-7.3.12.4-4": {
+      "citation": "§2023:7.3.18.3 GR1",
+      "quote": "Whether the compiler produces a source listing is implementor-defined",
+      "argument": "The order of the operands is seen only where they are transferred: on the listing, which a compiler need not produce (then the result is the implementor's, 7.3.12.4 GR2), or on a compile-time device the implementor defines.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-clauses-4-8.jsonl"
+    },
+    "GR-7.3.12.4-5": {
+      "citation": "§2023:7.3.12.4 GR5",
+      "quote": "data is transferred to the device defined by the implementor for receiving that data",
+      "argument": "Arm b names a device of the implementor. Arm a names the device of source listings, and \"Whether the compiler produces a source listing is implementor-defined\" (§2023:7.3.18.3 GR1). No program reads either. That UPON LISTING is accepted is the general format's.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-clauses-4-8.jsonl"
+    },
+    "GR-7.3.12.4-6": {
+      "citation": "§2023:7.3.18.3 GR1",
+      "quote": "Whether the compiler produces a source listing is implementor-defined",
+      "argument": "The default is UPON LISTING: it can be told from another device only on a listing, which a compiler need not produce and no program reads.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-clauses-4-8.jsonl"
+    },
+    "GR-7.3.17.4-2": {
+      "citation": "§2023:7.3.17.4 GR2",
+      "quote": "the implementor defines whether a value greater than 59 may be reported in the seconds position of the value returned from",
+      "argument": "With ON a compiler that reports 60 and one that never does both conform, and a program cannot make a leap second happen. That the seconds are two digits is another rule (§2023:14.9.1.4 GR11), and that ON is accepted is the general format's.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-clauses-4-8.jsonl"
+    },
+    "GR-7.3.18.3-2": {
+      "citation": "§2023:7.3.18.3 GR1",
+      "quote": "Whether the compiler produces a source listing is implementor-defined",
+      "argument": "The default of a directive whose one effect is on the listing. GR1: without a listing the directive shall be ignored. The program is the same under ON and OFF (the 2002 row is ruled so).",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-clauses-4-8.jsonl"
+    },
+    "GR-7.3.18.3-3": {
+      "citation": "§2023:7.3.18.3 GR1",
+      "quote": "Whether the compiler produces a source listing is implementor-defined",
+      "argument": "The effect is a line of the listing, which need not exist and which no program reads (the 2002 row is ruled so).",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-clauses-4-8.jsonl"
+    },
+    "GR-7.3.19.4-2": {
+      "citation": "§2023:7.3.18.3 GR1",
+      "quote": "Whether the compiler produces a source listing is implementor-defined",
+      "argument": "The rule begins \"If a source listing is being produced\" and its effect is a page ejection in the listing. GR3 gives the portable half, no effect without a listing, and has a cleared test (the 2002 row is ruled so).",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-clauses-4-8.jsonl"
+    },
+    "GR-8.1.2-p18": {
+      "citation": "§2023:8.1.2",
+      "quote": "the implementor shall specify any such additional characters that are prohibited from use as a currency symbol",
+      "argument": "A duty of the implementor. The characters every implementation refuses or accepts are the business of §2023:12.3.7.3, whose rules have rows of their own. This rule only concerns the characters outside the COBOL character repertoire: whether the compile-time coded character set has any, and which of them are prohibited, are both the implementor's. A program that uses one as a currency symbol may be refused or accepted by a conforming compiler.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-clauses-4-8.jsonl"
+    },
+    "GR-8.1.3.2-2": {
+      "citation": "§2023:8.1.3.2",
+      "quote": "the implementor shall specify the control functions or other mechanism for distinguishing alphanumeric characters from national characters",
+      "argument": "A duty of the implementor, under two conditions that are its choice too: that the repertoire is mapped to mixed coded character sets, and that a compilation group may hold more than one encoding (GR1 lets the implementor choose any encoding scheme). The control functions are \"not part of the syntax of the compilation group unless otherwise specified by the implementor\", so no source text can hold them portably.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-clauses-4-8.jsonl"
+    },
+    "SR-8.3.2.2-p7": {
+      "citation": "§2023:8.3.2.2 p7",
+      "quote": "The implementor shall specify whether extended letters may be specified in user-defined words externalized to the operating environment",
+      "argument": "(a) One externalized word with an extended letter is legal by one word of the implementor and illegal by the other, so no accepted program with it is portable. (b) Two EXTERNAL items on one line whose names differ only in the case of an extended letter are diagnosed under both: by this rule where such letters are not allowed there, and where they are because the spellings are one name (§2023:8.1.3.2 GR4b), which two entries may not have (§2023:13.18.22.3 SR2). The named test shows that a compiler does not pass them in silence. Limit: a compiler that allows the letters shows the folding and the EXTERNAL rule only.",
+      "refusal": [
+        "external-names-in-two-cases"
+      ],
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-clauses-4-8-older-rows.jsonl"
+    },
+    "GR-8.3.3.2.4-5": {
+      "citation": "§2023:8.3.3.2.4",
+      "quote": "The implementor defines the result of specifying a hex-character-sequence-1 for which no corresponding character in that coded character set exists",
+      "argument": "Both sentences give a definition to the implementor. Which sequences have no character depends on its coded character set, and the result for one is its definition; the second sentence only applies to a character set whose characters do not fill a multiple of four bits. The case that the text does fix, a sequence with a corresponding character, is GR4 and is not part of this row.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-clauses-4-8.jsonl"
+    },
+    "GR-8.3.3.5.4-5": {
+      "citation": "§2023:8.3.3.5.4",
+      "quote": "The implementor defines the result of specifying a hex-character-sequence-1 for which no corresponding character in that coded character set exists",
+      "argument": "The same rule for national literals: the national coded character set, the sequences without a character in it and the result for one are all the implementor's.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-clauses-4-8.jsonl"
+    },
+    "2002-GR-6.2.6.1-p2": {
+      "citation": "§2002:7.2.15.2 GR1",
+      "quote": "Whether the compiler produces a source listing is implementor defined",
+      "argument": "The rule begins \"If a source listing is being produced\": page ejection and the place of a comment line are seen in the listing only, no program reads a listing, and a conforming compiler may produce none. That both lines are comments is the paragraph before.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-clauses-4-8-older-rows.jsonl"
+    },
+    "2002-GR-7.2.14.3-2": {
+      "citation": "§2002:7.2.14.3 GR2",
+      "quote": "When ON is specified or implied, the implementor defines whether a value greater than 59 may be reported in the seconds position of the value returned from",
+      "argument": "With ON a compiler that reports 60 and one that never does both conform, and a program cannot make a leap second happen. That the seconds are two digits is another rule (§2002:14.8.1.3 GR11), and that ON is accepted is the general format's.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-clauses-4-8-older-rows.jsonl"
+    },
+    "2002-SR-8.3.1.1.1-p7": {
+      "citation": "§2002:8.3.1.1.1 p7",
+      "quote": "The implementor shall specify whether extended letters may be specified in user-defined words externalized to the operating environment",
+      "argument": "(a) One externalized word with an extended letter is legal by one word of the implementor and illegal by the other, so no accepted program with it is portable. (b) Two EXTERNAL items on one line whose names differ only in the case of an extended letter are diagnosed under both: by this rule where such letters are not allowed there, and where they are because the spellings are one name (§2002:8.1.2.1 GR4c), which two entries may not have (§2002:13.16.20.2 SR2). The named test shows that a compiler does not pass them in silence. Limit: a compiler that allows the letters shows the folding and the EXTERNAL rule only.",
+      "refusal": [
+        "external-names-in-two-cases-2002"
+      ],
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-clauses-4-8-older-rows.jsonl"
+    },
+    "2014-GR-6.3.6.1-p2": {
+      "citation": "§2014:7.3.16.2 GR1",
+      "quote": "Whether the compiler produces a source listing is implementor defined",
+      "argument": "The rule begins \"If a source listing is being produced\": page ejection and the place of a comment line are seen in the listing only, no program reads a listing, and a conforming compiler may produce none. That both lines are comments is the paragraph before.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-clauses-4-8-older-rows.jsonl"
+    },
+    "2014-GR-7.3.15.3-2": {
+      "citation": "§2014:7.3.15.3 GR2",
+      "quote": "When ON is specified or implied, the implementor defines whether a value greater than 59 may be reported in the seconds position of the value returned from",
+      "argument": "With ON a compiler that reports 60 and one that never does both conform, and a program cannot make a leap second happen. That the seconds are two digits is another rule (§2014:14.9.1.3 GR11), and that ON is accepted is the general format's.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-clauses-4-8-older-rows.jsonl"
+    },
+    "2014-SR-8.3.1.1.1-p7": {
+      "citation": "§2014:8.3.1.1.1 p7",
+      "quote": "The implementor shall specify whether extended letters may be specified in user-defined words externalized to the operating environment",
+      "argument": "(a) One externalized word with an extended letter is legal by one word of the implementor and illegal by the other, so no accepted program with it is portable. (b) Two EXTERNAL items on one line whose names differ only in the case of an extended letter are diagnosed under both: by this rule where such letters are not allowed there, and where they are because the spellings are one name (§2014:8.1.2.1 GR4c), which two entries may not have (§2014:13.18.22.2 SR2). The named test shows that a compiler does not pass them in silence. Limit: a compiler that allows the letters shows the folding and the EXTERNAL rule only.",
+      "refusal": [
+        "external-names-in-two-cases"
+      ],
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-clauses-4-8-older-rows.jsonl"
+    },
     "2014-GR-7.3.16.2-2": {
       "citation": "§2014:7.3.16.2 GR1",
       "quote": "Whether the compiler produces a source listing is implementor-defined",
