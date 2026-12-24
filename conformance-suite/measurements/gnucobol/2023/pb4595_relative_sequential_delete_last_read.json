@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 14.9.10-DELETE", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.10.4 GR2"}
+{"verdict": "FAIL", "bucket": "output: 14.9.10-DELETE", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.10.4 GR2", "defects": ["PB4595"]}

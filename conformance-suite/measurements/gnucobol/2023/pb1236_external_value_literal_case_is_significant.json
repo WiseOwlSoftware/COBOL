@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 13.18.22-EXTERNAL", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "output: 13.18.22-EXTERNAL", "cause": "gnucobol-edition-unclaimed", "citation": "§2023:14.8.4.3 p1", "defects": ["PB9167"]}
