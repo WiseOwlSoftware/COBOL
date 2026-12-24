@@ -4,12 +4,13 @@
       *> accept: {from: 2023}
       *> requires: [A.4.4]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.5.1.12.1. Redefinitions do not count toward the
       *> position of a dynamic table. An output test: the program must
       *> translate and run at 2023 and DISPLAY exactly the lines its
       *> .out holds.
+      *> Fails if groups whose variable-length items correspond and
+      *> match are refused, or the values are not moved.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. VLREDEF.
        DATA DIVISION.
