@@ -1,1 +1,1 @@
-{"verdict": "PASS", "versions": {"3.3-dev r5825": {"verdict": "PASS"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 15.27@2002-EXCEPTION-STATEMENT-FUNCTION"}}, "judged": {"output: 15.27@2002-EXCEPTION-STATEMENT-FUNCTION": {"cause": "non-portable-test"}}}
+{"verdict": "PASS"}

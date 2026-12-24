@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 8.8.4.1.1@2002-RELATION-CONDITIONS", "cause": "gnucobol-nonconformance", "citation": "§2002:8.8.4.1.1.5 p1", "defects": ["PB4000"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 8.8.4.1.1@2002-RELATION-CONDITIONS"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 8.8.4.1.1@2002-RELATION-CONDITIONS"}}}
+{"verdict": "FAIL", "bucket": "output: 8.8.4.1.1@2002-RELATION-CONDITIONS", "cause": "gnucobol-nonconformance", "citation": "§2002:8.8.4.1.1.5 p1", "defects": ["PB4000"]}
