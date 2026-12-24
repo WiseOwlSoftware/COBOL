@@ -2142,12 +2142,6 @@
       "argument": "The rule's effect is an exception in the run unit that sent the message, so it takes two run units. The text says neither how a server run unit is started nor how its name is bound to it, and whether run units can communicate at all is the capability of the processor. A run unit cannot be server and requestor of itself: its SEND is suspended until the server receives the message (§2023:14.9.38.4 GR4), so it never reaches its RECEIVE. Without an active message the rule does nothing. The rule states run-time behavior, so there is nothing to refuse.",
       "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-pd-common.jsonl"
     },
-    "GR-14.6.12-p5": {
-      "citation": "§2023:14.6.12 p5",
-      "quote": "if such a capability exists within the operating system",
-      "argument": "The indication goes to the operating system after the end of the run unit, is conditional on a capability of that system, and its form is not given. No program sees its own termination code.",
-      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-pd-common.jsonl"
-    },
     "GR-13.18.24.4-10": {
       "citation": "§2023:13.18.24.4 GR10",
       "quote": "The implementor shall specify the representation produced as a result of processing the FORMAT clause",
@@ -2206,6 +2200,12 @@
       "citation": "§2023:9.1.13.6 GR3",
       "quote": "The implementor specifies the manner in which these boundaries are defined",
       "argument": "The boundaries are defined outside the program, and no statement or clause sets or reads them for a sequential file. How many records a file holds before the boundary is the medium's; a portable test cannot reach it. For a relative file the boundary that the program itself sets, the size of the relative key item, is GR33 c), a row of its own.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-statements.jsonl"
+    },
+    "GR-14.9.51.4-16": {
+      "citation": "§2023:14.9.51.4 GR16",
+      "quote": "resources needed to write a record are locked by another run unit",
+      "argument": "The case needs another run unit that holds the resources while this one executes the WRITE, and no statement starts one. Which resources a WRITE needs is the implementor's too: a WRITE makes a new record, which no connector can have locked, and for an existing number GR33 decides before any lock (22, \"regardless of any locks\"). A lock on another record or block stops a WRITE only where the implementor specifies such a circumstance (§2023:9.1.16), so a program that meets no conflict says nothing of the phrase. The effect of RETRY itself is shown on READ (§2023:14.7.9.3).",
       "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-statements.jsonl"
     },
     "GR-14.9.10.4-16": {

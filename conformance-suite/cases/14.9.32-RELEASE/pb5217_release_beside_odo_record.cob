@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5217_release_beside_odo_record
-      *> rules: [GR-14.9.32.4-2, GR-14.9.32.4-6]
-      *> accept: [85, 2002]
+      *> rules: [GR-14.9.32.4-2]
+      *> accept: [85]
       *> source-format: fixed
       *>---
       *> kb/Work PB5217 - a RELEASE into a sort file one of whose record

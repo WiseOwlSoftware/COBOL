@@ -4,7 +4,10 @@
 *> accept: {from: 2023}
 *> requires: [A.3-34, A.4.7]
 *> source-format: free
+*> portable: unverified
 *>---
+*> The order of the added records and the record numbers below are WiseOwl COBOL's choice within GR19 and GR31. The portable
+*> tests are g2_write_shared_extend_order_free and write_shared_extend_relative_keys.
 *> Fails if a record of one connector overwrites that of another, or is lost.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB739EXW.

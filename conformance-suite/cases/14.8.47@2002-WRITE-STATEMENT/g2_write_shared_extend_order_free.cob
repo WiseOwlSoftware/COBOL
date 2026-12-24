@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2_write_shared_extend_order_free
-      *> rules: [2002-GR-14.8.47.3-18, 2014-GR-14.9.47.3-19]
-      *> accept: [2002, 2014]
+      *> rules: [GR-14.9.51.4-19, GR-14.9.51.4-12, 2002-GR-14.8.47.3-18,
+      *>    2014-GR-14.9.47.3-19]
+      *> accept: {from: 2002}
       *> requires: [A.3-34, A.4.7]
       *> source-format: fixed
       *>---
@@ -18,6 +19,9 @@
       *> are AAAA and BBBB in EITHER order, and there are 3 records.
       *> So the program prints only order-free facts: R1, how many of
       *> records 2..3 are AAAA and how many are BBBB, and the count.
+      *> §2023:14.9.51.4 GR19 and GR12 are the same rules in 2023.
+      *> Fails if an added record comes before SEED, or if one of
+      *> them is lost or replaced by the other.
       *> The F- leg uses fixed records, the V- leg RECORD VARYING.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2WR18.

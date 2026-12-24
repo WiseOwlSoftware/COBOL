@@ -1,0 +1,43 @@
+*>--- conformance-case
+*> id: sort_using_dynamic_and_sequential_access
+*> rules: [SR-14.9.40.3-12, 2014-SR-14.9.36.2-12, 2002-SR-14.8.36.2-12]
+*> accept: {from: 2002}
+*> source-format: free
+*>---
+*> §2023:14.9.40.3 SR12: "If file-name-2 references a relative or an indexed file, its access mode shall be sequential or dynamic."
+*> RD1 is a relative file in dynamic access, IS1 an indexed file in sequential access. SR-14_9_40_3-12 has the other two pairs.
+*> Fails if the compiler refuses either file, or if a record of one is lost.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. SRTMODE23.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+OBJECT-COMPUTER. SUITE-COMPUTER
+    PROGRAM COLLATING SEQUENCE IS STD1.
+SPECIAL-NAMES.
+    ALPHABET STD1 IS STANDARD-1.
+INPUT-OUTPUT SECTION.
+FILE-CONTROL.
+    SELECT RD1 ASSIGN TO "srtmr.dat" ORGANIZATION RELATIVE ACCESS DYNAMIC RELATIVE KEY IS K.
+    SELECT IS1 ASSIGN TO "srtmi.dat" ORGANIZATION INDEXED ACCESS SEQUENTIAL RECORD KEY IS IS1-R.
+    SELECT SF ASSIGN TO "srtm.tmp".
+DATA DIVISION.
+FILE SECTION.
+FD RD1. 01 RD1-R PIC X(2).
+FD IS1. 01 IS1-R PIC X(2).
+SD SF. 01 SF-R PIC X(2).
+WORKING-STORAGE SECTION.
+01 K PIC 99.
+PROCEDURE DIVISION.
+MAIN-P.
+    OPEN OUTPUT RD1 IS1
+    MOVE 1 TO K MOVE "D4" TO RD1-R WRITE RD1-R
+    MOVE 2 TO K MOVE "B2" TO RD1-R WRITE RD1-R
+    MOVE "A1" TO IS1-R WRITE IS1-R
+    MOVE "C3" TO IS1-R WRITE IS1-R
+    CLOSE RD1 IS1
+    SORT SF ON ASCENDING KEY SF-R USING RD1 IS1 OUTPUT PROCEDURE IS OUT-P
+    STOP RUN.
+OUT-P.
+    PERFORM 4 TIMES
+        RETURN SF AT END DISPLAY "NONE" NOT AT END DISPLAY SF-R END-RETURN
+    END-PERFORM.
