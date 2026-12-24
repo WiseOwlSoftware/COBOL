@@ -327,6 +327,43 @@ public sealed class OneMistakeOneDiagnosticTests
             Assert.Contains("'R'", SingleError(source, edition, "COBOL0888"), StringComparison.Ordinal);
     }
 
+    /// <summary>A header item refused at its own entry leaves no signature: an overriding method and the method it overrides are not also said to
+    /// differ in it (COBOL0829, COBOL0838).</summary>
+    [Theory]
+    [InlineData("GET PROPERTY VAL", "RETURNING R", true)]
+    [InlineData("GET PROPERTY VAL", "RETURNING R", false)]
+    [InlineData("SPEAK", "RETURNING R", true)]
+    [InlineData("SPEAK", "RETURNING R", false)]
+    [InlineData("SPEAK", "USING R", true)]
+    [InlineData("SPEAK", "USING R", false)]
+    public void AMethodWithARefusedHeaderItem_IsNotComparedWithTheOneItOverrides(string method, string phrase, bool overriddenIsRefused)
+    {
+        string Class(string name, string super, string attribute, bool refused) => $"""
+                   IDENTIFICATION DIVISION.
+                   CLASS-ID. {name} INHERITS FROM {super}.
+                   ENVIRONMENT DIVISION.
+                   CONFIGURATION SECTION.
+                   REPOSITORY.
+                       CLASS {super}.
+                   IDENTIFICATION DIVISION.
+                   OBJECT.
+                   PROCEDURE DIVISION.
+                   METHOD-ID. {method}{attribute}.
+                   DATA DIVISION.
+                   LINKAGE SECTION.
+                   01  R {(refused ? "TYPEDEF " : "")}PIC X(6).
+                   PROCEDURE DIVISION {phrase}.
+                       GOBACK.
+                   END METHOD{(method == "SPEAK" ? " SPEAK" : "")}.
+                   END OBJECT.
+                   END CLASS {name}.
+
+            """;
+        string source = Class("K", "BASE", "", overriddenIsRefused) + Class("L", "K", " OVERRIDE", !overriddenIsRefused);
+        foreach (int edition in new[] { 2002, 2014, 2023 })
+            SingleError(source, edition, "COBOL0888");
+    }
+
     /// <summary>A refused statement stores nothing: the property that a data-pointer SET may not name as its receiver (COBOL0869) is not also
     /// said to be read, which its NO GET phrase would forbid (COBOL0843).</summary>
     [Fact]

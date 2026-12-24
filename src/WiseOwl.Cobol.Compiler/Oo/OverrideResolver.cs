@@ -183,9 +183,9 @@ internal static class OverrideResolver
         }
     }
 
-    /// <summary>Was the description of a parameter or of the returning item of <paramref name="m"/> refused?</summary>
+    /// <summary>Was a parameter or the returning item of <paramref name="m"/>, or its description, refused?</summary>
     private static bool HasRefusedSignature(OoMethodSymbol m) =>
-        m.Binding is { } binding && (binding.Formals.Any(static f => Refused(f.Item)) || binding.Returning is { } returned && Refused(returned));
+        m.Binding is { } binding && (binding.HeaderItemRefused || binding.Formals.Any(static f => Refused(f.Item)) || binding.Returning is { } returned && Refused(returned));
 
     private static bool Refused(DataItem item) =>
         DataItem.HasRefusedDescription(item) || item.LengthClauseRefused || item.Pic?.ObjectRef is { NameRefused: true };
