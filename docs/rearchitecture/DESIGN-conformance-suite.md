@@ -243,6 +243,15 @@ checking and neither names the element nor stands in `conformance-suite/harness/
 the reason why their result needs no detection. It refuses an entry of a test that names the element, enables no such checking,
 or does not exist.
 
+**A cleared test names each element its program text uses**, because "An implementation shall accept the syntax and provide the
+functionality for an optional element only when support for that language element is claimed by the implementor" (§2023:A.4.1).
+`requires.py` finds an element by its syntax (`needs`), and `generate.py` refuses a cleared test of `cases/` that uses one it does not
+name. A flagged test names them too: "Any associated syntax rules, general rules, other rules, exception conditions, and I-O status
+values are also optional" (§2023:A.4.1), and a compiler without the element does not accept the test's control.
+`conformance-suite/harness/requires-baseline.json` lists the cleared tests that do not name every element yet, each with the names it
+omits. An entry that is not exactly what the test omits is refused, so the list only shrinks; `requires.py --prune-baseline` takes out
+what the tests name by now, and with `--apply` writes the names into the headers first. An element no syntax shows is the author's to name (`requires.py` lists them).
+
 ### 3.2 Tests a compiler must diagnose
 
 The standard never requires a compiler to refuse a program. ISO §2023:4.2.2 requires "a warning mechanism that optionally
