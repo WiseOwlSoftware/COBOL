@@ -139,9 +139,9 @@ def next_errors(row: dict[str, Any], ed: Edition, schema: Schema, targets: dict[
     if rests_on_chain(row, schema) and (own := [f for f in shape.verdict_fields if row.get(f)]):
         errs.append(f"a {kind.name} rule with no verdict of its own rests on its chain, but it carries {own}: record the "
                     f"verdict it is evidence for, or leave it out (kb/Work PB5675, PB5822)")
-    if kind.chained and (other := [r for r in own_witness_refs(row, schema) if r.partition(":")[0] != SUITE_FORM]):
-        errs.append(f"a {kind.name} rule's own witness is a conformance-suite case that runs at its edition "
-                    f"(`{SUITE_FORM}:<key>`); {other} run at no older edition (kb/Work PB5675)")
+    if rests_on_chain(row, schema) and (other := [r for r in own_witness_refs(row, schema) if r.partition(":")[0] != SUITE_FORM]):
+        errs.append(f"a {kind.name} rule with no verdict of its own is witnessed by a conformance-suite case that runs at "
+                    f"its edition (`{SUITE_FORM}:<key>`); {other} run at no older edition (kb/Work PB5675)")
     return errs
 
 
@@ -631,9 +631,9 @@ def self_test() -> int:
     ok(state_of(dict(judged, **{"test-ref": ""}), ed, schema, targets) == "GAP"
        and not unwitnessed(dict(judged, **{"test-ref": ""}), ed, schema, targets)
        and state_of(dict(judged, verdict="DIVERGES"), ed, schema, targets) == "GAP"
-       and any("run at no older edition" in e for e in errs(dict(judged, **{"test-ref": "unit:T.M"}))),
-       "... a GAP without a witness or with a verdict that does not resolve, though its chain is closed, and its witness is "
-       "still a suite case")
+       and errs(dict(judged, **{"test-ref": "unit:T.M"})) == [],
+       "... a GAP without a witness or with a verdict that does not resolve, though its chain is closed; its witness may be "
+       "a host test, which the audit holds to the edition (lineage_reads.stored_errors)")
     lost = [x.field for x in inventory_schema.statement_losses(judged, row(), schema, chain_of(row(), ed, schema, targets))]
     ok(lost == ["verdict"] and inventory_schema.statement_losses({**judged, "next": {}}, own(row()), schema, True) == [],
        "... and emptying it is a loss; only a row that had no change record gives its verdict to the chain it joins")
