@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5926_when_compiled_listing_heading_85
-      *> rules: [1989-RV-A.2.46.3-3]
-      *> accept: [85, 2002]
+      *> rules: [1989-RV-A.2.46.3-3, RV-15.99.3-3]
+      *> accept: [85, 2002, 2023]
       *> source-format: fixed
       *> portable: unverified
       *>---
@@ -9,7 +9,8 @@
       *> time as the compilation date and time if provided in the
       *> listing of the source program and in the generated object code
       *> for the source program, although their representations and
-      *> precisions may differ." At 85 a listing is provided:
+      *> precisions may differ." §2023:15.99.3 RV3 is the same rule, and
+      *> the listing is an option there. At 85 a listing is provided:
       *> §1985:IV.7.1, each compiler "produces an output listing of the
       *> source program", and WiseOwl's page heading prints the
       *> compilation instant as YYYY-MM-DD HH:MM:SS +HH:MM (kb/Work

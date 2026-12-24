@@ -1,0 +1,12 @@
+LOCATION   [Loc-Fun; Fun-Para; ]
+LOCATION-N [Loc-Fun; Fun-Para; ]
+A LINE FOLLOWS
+STATEMENT RAISE
+LOCATION   [Loc-Meth; Meth-Para OF Meth-Sect; ]
+LOCATION-N [Loc-Meth; Meth-Para OF Meth-Sect; ]
+A LINE FOLLOWS
+STATEMENT RAISE
+LOCATION   [Loc-Main; Start-Up; ]
+LOCATION-N [Loc-Main; Start-Up; ]
+A LINE FOLLOWS
+STATEMENT RAISE

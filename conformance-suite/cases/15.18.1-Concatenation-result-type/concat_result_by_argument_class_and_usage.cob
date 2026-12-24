@@ -7,12 +7,14 @@
 *> source-format: free
 *>---
 *> One line for each argument type of the table in §2023:15.18.1.
-*> Arguments that are all alphabetic give an alphabetic value, which an
-*> alphabetic item takes. Alphanumeric, boolean usage display and
-*> numeric usage display arguments give an alphanumeric one: NATIONAL-
-*> OF takes it, and takes no boolean, numeric or national argument
-*> (§2023:15.66.3 AR1). Boolean and numeric arguments of usage national
-*> give a national one, which DISPLAY-OF demands (§2023:15.26.3 AR1).
+*> Arguments that are all alphabetic give an alphabetic value: an
+*> alphabetic item takes it, and pb59-concat-alphabetic-to-boolean
+*> shows that a boolean item does not. Alphanumeric, boolean usage
+*> display and numeric usage display arguments give an alphanumeric
+*> one: NATIONAL-OF takes it, and takes no boolean, numeric or national
+*> argument (§2023:15.66.3 AR1). Boolean and numeric arguments of usage
+*> national give a national one, which DISPLAY-OF demands
+*> (§2023:15.26.3 AR1).
 *> §2023:15.18.4 RV1 and RV4: the characters of each argument follow
 *> those of the one before, however many there are.
 *> Fails if a boolean or numeric argument gives its own class to the

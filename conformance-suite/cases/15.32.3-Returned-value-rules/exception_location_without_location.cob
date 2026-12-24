@@ -10,7 +10,7 @@
 *> 63 spaces if the implementor does not save the location information.
 *> One that saves it has a location and a statement to name, so the
 *> location begins with NOLOC; and the statement is ADD. Any other
-*> value is wrong, and both functions give the same choice.
+*> value is wrong.
 *> Fails if the function gives another text, no character at all, or a
 *> value of another length.
 >>TURN EC-SIZE CHECKING ON
