@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.8.3.3 GR1 - the class of a concatenation is a) that of
       *> the other operand when one operand is a figurative constant, b)

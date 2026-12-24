@@ -8,7 +8,6 @@
       *>     G2CPL2.cpy, G2CPNEST.cpy, G2CPIN.cpy, G2CPPW.cpy,
       *>     G2CPPZ.cpy, G2CPA.cpy]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:7.1.2.2 SR1 - "A COPY statement may be specified anywhere
       *> in source text or in library text" that a character-string or a

@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.3.1.2.5.3 GR6 - at runtime LOW-VALUE is the character
       *> with the lowest ordinal position in the runtime collating

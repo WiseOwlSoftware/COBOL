@@ -3,7 +3,6 @@
       *> rules: [2002-SR-6.1.2.1-1, 2002-SR-6.1.2.1-2, 2002-SR-6.1.2.1-4]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> Floating indicators on 2002 debugging lines, WITH DEBUGGING
       *> MODE. A debugging line's program-text area may hold comments

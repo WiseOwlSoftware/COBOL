@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.4.2.4.2 SR3 - "One of the INVOKE statements specified in
       *> general rule 1 shall be valid according to 14.8.22, INVOKE

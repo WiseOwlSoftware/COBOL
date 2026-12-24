@@ -3,7 +3,6 @@
       *> rules: [2002-SR-13.9.2-3, 2002-GR-13.9.3-3, 2002-GR-13.9.3-5, 2002-GR-13.9.3-6]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.9.2 SR3 - "Data-name-1 and data-name-2 may be
       *> qualified." The 2002 constant entry has no rule that the

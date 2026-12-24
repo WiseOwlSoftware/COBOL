@@ -3,7 +3,6 @@
       *> rules: [2002-SR-8.5.3.1-p2, 2014-SR-8.5.3.1-p2]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.5.3.1 p2 (Types). An output test: the program must
       *> translate and run at 2002 and DISPLAY exactly the lines its

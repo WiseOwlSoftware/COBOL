@@ -3,7 +3,6 @@
       *> rules: [2002-GR-13.9.3-1, 2014-GR-13.10.3-1]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.9.3 GR1 (Constant entry). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines

@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.47.2 SR5 - "The description of data-name-1 shall
       *> not contain an OCCURS clause. However, items subordinate to

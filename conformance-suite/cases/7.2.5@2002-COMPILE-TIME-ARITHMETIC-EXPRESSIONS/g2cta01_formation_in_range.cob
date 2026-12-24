@@ -4,7 +4,6 @@
       *>    2014-GR-13.10.3-4, 2014-SR-7.3.5-p1]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:7.2.5.1 SR1 - "Compile-time arithmetic expressions shall
       *>   be formed in accordance with 8.8.1, Arithmetic expressions"

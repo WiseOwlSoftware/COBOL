@@ -4,7 +4,6 @@
       *>    2014-GR-8.8.4.1.1.8.1-1]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.8.4.1.1.8.1 GR1 (Comparison of national operands). An
       *> output test: the program must translate and run at 2002 and

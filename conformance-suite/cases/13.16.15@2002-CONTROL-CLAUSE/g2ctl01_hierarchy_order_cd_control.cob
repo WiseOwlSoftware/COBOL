@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.15.3 GR1 - the order of the CONTROL operands sets
       *> the hierarchy: "The order of appearance of the operands of the

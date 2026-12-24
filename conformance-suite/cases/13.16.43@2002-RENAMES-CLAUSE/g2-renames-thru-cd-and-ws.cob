@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.43.2 SR1 - "Any number of RENAMES entries may be
       *> written for a record": three 66 entries follow one working-

@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [A.3-37, communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.4.2.13.2 SR1 - "LINAGE-COUNTER may be referenced only in
       *> procedure division statements." The granted form: LINAGE-COUNTER

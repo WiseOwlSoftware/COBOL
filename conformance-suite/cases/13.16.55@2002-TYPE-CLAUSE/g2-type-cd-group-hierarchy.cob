@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.55.3 GR2 - "If type-name-1 describes a group item:
       *> a) the subject of the entry is a group whose subordinate

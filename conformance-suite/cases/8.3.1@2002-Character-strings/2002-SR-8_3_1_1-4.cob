@@ -3,7 +3,6 @@
       *> rules: [2002-SR-8.3.1.1-4, 2014-SR-8.3.1.1-4]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.3.1.1 SR4 (Character-strings). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the

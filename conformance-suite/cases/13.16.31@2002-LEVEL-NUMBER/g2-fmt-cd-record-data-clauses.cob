@@ -7,7 +7,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> The general formats of eight data description clauses written
       *> in a record description entry after an OUTPUT CD entry. At

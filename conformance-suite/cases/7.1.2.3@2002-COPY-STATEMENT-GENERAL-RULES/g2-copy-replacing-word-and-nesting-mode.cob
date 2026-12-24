@@ -7,7 +7,6 @@
       *>     G2CBIN.cpy, G2CBN1.cpy, G2CBN2.cpy, G2CBN3.cpy, G2CBN4.cpy,
       *>     G2CBN5.cpy]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:7.1.2.3 GR6 - the library text is copied "logically
       *> replacing the entire COPY statement beginning with the reserved

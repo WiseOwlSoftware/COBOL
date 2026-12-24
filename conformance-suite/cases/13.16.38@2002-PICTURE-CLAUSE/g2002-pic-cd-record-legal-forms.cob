@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> The PICTURE syntax rules of §2002:13.16.38.2 reach a record
       *> description entry written after an OUTPUT CD entry, an

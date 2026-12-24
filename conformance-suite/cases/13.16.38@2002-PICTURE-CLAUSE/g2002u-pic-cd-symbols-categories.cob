@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> Every item under test sits in a record description entry
       *> written after an OUTPUT CD entry, which implicitly redefines

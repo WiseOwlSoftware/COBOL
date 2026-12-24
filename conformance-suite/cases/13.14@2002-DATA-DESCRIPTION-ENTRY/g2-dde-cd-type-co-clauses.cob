@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.14.2 SR13 - "The TYPE clause shall not be specified
       *> in the same data description entry with any clauses except

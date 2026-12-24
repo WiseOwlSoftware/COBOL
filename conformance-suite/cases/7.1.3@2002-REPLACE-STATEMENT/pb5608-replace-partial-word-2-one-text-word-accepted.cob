@@ -3,7 +3,6 @@
       *> rules: [2002-SR-7.1.3.2-6, 2014-SR-7.2.3.2-6]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:7.1.3.2 SR6 - "Partial-word-2 shall consist of zero or
       *> one text-word"; §2002:7.1.1.4 - a text-word is "any other

@@ -7,7 +7,6 @@
       *> accept: [2002, 2014]
       *> requires: [A.3-15]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.8.4.1.4.2 (cite.py OK on GR1, GR2, GR3):
       *>  GR1 "the conditional variable is tested to determine whether

@@ -3,7 +3,6 @@
       *> rules: [2002-SR-8.8.4.1.1.2-2, 2014-SR-8.8.4.1.1.2-2]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.8.4.1.1.2 SR2 (cite.py OK): "All identifiers shall be
       *> of class alphabetic, alphanumeric, national, or numeric or

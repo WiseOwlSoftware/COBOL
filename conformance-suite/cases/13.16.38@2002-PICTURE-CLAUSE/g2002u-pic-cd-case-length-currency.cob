@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> Every item is in a record under an OUTPUT CD (§2002:A.1.2.2 SR9).
       *> Each picture is a combination the precedence rules allow

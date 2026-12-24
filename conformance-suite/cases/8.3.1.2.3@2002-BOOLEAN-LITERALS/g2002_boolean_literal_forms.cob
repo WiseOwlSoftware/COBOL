@@ -4,7 +4,6 @@
       *>    2014-FMT-8.3.1.2.3.1]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.3.1.2.3.1 - format 1 B"..." / B'...' and format 2
       *> BX"..." / BX'...', each with one or more characters, accepted.

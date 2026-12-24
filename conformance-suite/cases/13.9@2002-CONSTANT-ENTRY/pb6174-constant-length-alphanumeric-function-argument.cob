@@ -3,7 +3,6 @@
 *> rules: [2002-SR-13.9.2-3]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> An alphanumeric constant-name is a legal argument of the integer function LENGTH (15.39.2 AR1), and the function's value
       *> is numeric, so it is a numeric operand of the subscript's arithmetic expression (8.8.1) wherever its argument is

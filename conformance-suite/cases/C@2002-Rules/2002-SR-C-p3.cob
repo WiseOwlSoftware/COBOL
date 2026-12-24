@@ -3,7 +3,6 @@
       *> rules: [2002-SR-C-p3, 2014-SR-B.1-p2, 2014-SR-B.1-p3]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:C p3 (?). An output test: the program must translate and
       *> run at 2002 and DISPLAY exactly the lines its .out holds, the

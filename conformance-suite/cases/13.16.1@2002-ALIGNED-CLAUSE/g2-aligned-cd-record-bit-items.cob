@@ -5,7 +5,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.1.2 SR1 - "The ALIGNED clause may be specified
       *> only for a bit group item or an elementary bit data item."

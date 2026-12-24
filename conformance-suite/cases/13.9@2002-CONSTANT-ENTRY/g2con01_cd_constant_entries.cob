@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> Constant entries written in the COMMUNICATION SECTION, after a CD
       *> entry (the 2002 data division format: communication-description-

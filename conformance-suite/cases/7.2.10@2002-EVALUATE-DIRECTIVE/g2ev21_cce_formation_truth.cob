@@ -3,7 +3,6 @@
 *> rules: [2002-SR-7.2.10.2-16, 2002-GR-7.2.10.3-8, 2002-GR-7.2.10.3-10, 2002-GR-7.2.10.3-9]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:7.2.10.2 SR16 - "Constant-conditional-expression-1 shall be formed in accordance with 7.2.7, Constant
 *>   conditional expression." Legs S1-S4 write each 2002 7.2.7.1 SR1 form: a) a relation of literals or arithmetic

@@ -3,7 +3,6 @@
       *> rules: [2002-GR-6.3.3-p3, 2014-GR-6.4.3-p3]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:6.3.3 p3 (Free-form reference format). An output test:
       *> the program must translate and run at 2002 and DISPLAY exactly

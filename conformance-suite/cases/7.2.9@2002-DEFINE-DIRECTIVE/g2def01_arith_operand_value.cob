@@ -4,7 +4,6 @@
 *>    2014-GR-7.3.9.3-6]
 *> accept: [2002, 2014]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:7.2.9.2 SR3 - "Arithmetic-expression-1 shall be formed in accordance with 7.2.5": the limit is
 *>   the standard intermediate data item (§2002:7.2.5.1 SR1c; §2002:8.8.1.3.1.1 "inclusive, with a

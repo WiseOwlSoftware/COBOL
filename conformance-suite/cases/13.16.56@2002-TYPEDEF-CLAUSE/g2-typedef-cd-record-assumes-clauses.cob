@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [A.3-23, communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.56.3 GR3 - "The GLOBAL clause applies to the scope
       *> of the type-name. All other data description clauses and

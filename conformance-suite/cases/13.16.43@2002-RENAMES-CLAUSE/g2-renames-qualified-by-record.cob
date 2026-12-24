@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.43.2 SR3 - "Data-name-1 may be qualified only by the
       *> names of the associated level 01, FD, CD, or SD entries." Four

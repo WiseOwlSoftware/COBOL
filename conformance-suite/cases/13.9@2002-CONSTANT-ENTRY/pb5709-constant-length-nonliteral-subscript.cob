@@ -3,7 +3,6 @@
 *> rules: [2002-SR-13.9.2-3, 2002-GR-13.9.3-5, 2002-GR-13.9.3-6]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> The 2002 twin of 13.10-Constant/pb1232-constant-length-noninteger-subscript (kb/Work PB1232, PB5709). The 2002
       *> constant entry has no literal-subscript rule (13.9.2 SR3 allows only qualification), so a subscript is an ordinary

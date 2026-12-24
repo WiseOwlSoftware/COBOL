@@ -3,7 +3,6 @@
       *> rules: [2002-GR-8.5.1.5.3-p3]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.5.1.5.3 p3: "Alignment of elementary bit data items of
       *> level 1 or level 77 and a level 1 bit group are at the first

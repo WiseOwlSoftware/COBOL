@@ -3,7 +3,6 @@
       *> rules: [2002-GR-8.5.1.5.3-p5, 2014-GR-8.5.1.5.3-p5]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.5.1.5.3 p5: "The alignment of the start of a group item
       *> and the alignment of the first item within that group, when the

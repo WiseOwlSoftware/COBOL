@@ -3,7 +3,6 @@
       *> rules: [2002-SR-13.16.47.2-8, 2014-SR-13.18.49.2-8]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.47.2 SR8 - "If the subject of the entry is a level 77
       *> item, data-name-1 shall reference an elementary item." E1 is an

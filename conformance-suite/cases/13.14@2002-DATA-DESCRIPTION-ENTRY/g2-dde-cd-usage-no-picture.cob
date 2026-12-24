@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [A.3-16, communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.14.2 SR8 - "The PICTURE clause shall not be specified
       *> for ... an item whose usage is binary-char, binary-short,

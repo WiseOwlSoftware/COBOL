@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [A.3-25]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:12.2.6.2 SR10 - literal-4 (LOCALE) and literal-9 (ORDER
       *> TABLE) of the classes the rule names are accepted and work.

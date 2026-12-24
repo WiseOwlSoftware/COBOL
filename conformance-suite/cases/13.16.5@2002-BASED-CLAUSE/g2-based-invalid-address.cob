@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.5.3 GR4 - "If the subject of the entry is
       *> referenced while its address is not NULL and not a valid

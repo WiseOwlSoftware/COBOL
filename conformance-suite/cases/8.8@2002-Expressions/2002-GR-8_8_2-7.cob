@@ -3,7 +3,6 @@
       *> rules: [2002-GR-8.8.2-7, 2014-GR-8.8.2-7]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.8.2 GR7 (Expressions). An output test: the program must
       *> translate and run at 2002 and DISPLAY exactly the lines its

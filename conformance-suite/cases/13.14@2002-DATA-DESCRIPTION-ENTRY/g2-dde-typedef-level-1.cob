@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.14.2 SR14 - "The TYPEDEF clause may be specified only
       *> in a data description entry whose level-number is 1 and for

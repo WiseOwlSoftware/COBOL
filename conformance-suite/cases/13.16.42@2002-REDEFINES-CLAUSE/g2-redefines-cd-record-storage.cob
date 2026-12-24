@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.42.3 GR1, GR2 and the accepted forms of
       *> §2002:13.16.42.2 SR9, SR10 and SR15, in a record description under an

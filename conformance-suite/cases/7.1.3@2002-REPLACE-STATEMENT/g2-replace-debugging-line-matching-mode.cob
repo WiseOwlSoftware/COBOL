@@ -4,7 +4,6 @@
       *>    2002-GR-7.1.3.3-3]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> WITH DEBUGGING MODE: every D line is compiled, so no leg
       *> depends on where replaced text is placed (§2002:H.2 "The

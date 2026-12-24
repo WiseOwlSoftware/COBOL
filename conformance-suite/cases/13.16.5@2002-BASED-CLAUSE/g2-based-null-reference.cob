@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.5.3 GR3 - "If the subject of the entry or any item
       *> subordinate to it is referenced directly or indirectly while

@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.14.2 SR9 - "The PICTURE clause may be omitted for an
       *> elementary item when an alphanumeric, boolean, or national

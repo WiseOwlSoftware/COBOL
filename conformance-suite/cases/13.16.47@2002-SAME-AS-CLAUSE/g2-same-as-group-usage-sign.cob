@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [A.3-15, communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.47.3 GR3 - "If an alphanumeric group item or
       *> strongly-typed group item to which data-name-1 is subordinate

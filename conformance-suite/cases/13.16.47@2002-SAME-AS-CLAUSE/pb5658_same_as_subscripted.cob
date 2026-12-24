@@ -6,7 +6,6 @@
       *>     2002-SR-8.4.1.2.2-5]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5658 - at COBOL-2002 SAME AS data-name-1 takes a
       *> subscript: its rule says only "Data-name-1 may be qualified."

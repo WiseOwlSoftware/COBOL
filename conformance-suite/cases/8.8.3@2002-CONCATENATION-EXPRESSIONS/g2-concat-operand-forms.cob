@@ -3,7 +3,6 @@
       *> rules: [2002-FMT-8.8.3.1, 2014-FMT-8.8.3.1]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.8.3.1 - "{ literal-1 | concatenation-expression-1 }
       *> & literal-2": the left operand is a literal or a concatenation

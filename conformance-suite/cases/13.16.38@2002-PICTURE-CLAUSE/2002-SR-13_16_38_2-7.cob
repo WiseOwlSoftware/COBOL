@@ -3,7 +3,6 @@
       *> rules: [2002-SR-13.16.38.2-7, 2014-SR-13.18.40.2-6]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.38.2 SR7 (PICTURE clause). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the

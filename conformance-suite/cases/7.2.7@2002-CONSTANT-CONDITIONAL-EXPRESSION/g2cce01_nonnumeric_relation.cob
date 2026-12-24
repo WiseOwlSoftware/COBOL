@@ -3,7 +3,6 @@
       *> rules: [2002-GR-7.2.7.2-2, 2014-GR-7.3.7.2-2]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:7.2.7.2 GR2 - "For a simple relation condition where the
       *>   operands are not numeric or boolean, no collating sequence is

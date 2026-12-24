@@ -5,7 +5,6 @@
       *>     2002-SR-8.4.1.2.2-5]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5658 - the sort-merge file description entry prints
       *> the RECORD clause's "DEPENDING ON data-name-1".

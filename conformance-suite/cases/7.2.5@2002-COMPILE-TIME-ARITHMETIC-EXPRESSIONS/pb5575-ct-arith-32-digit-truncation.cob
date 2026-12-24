@@ -4,7 +4,6 @@
 *>    2002-GR-7.2.13.3-3, 2002-GR-13.9.3-3]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB5575. §2002:7.2.5.2 GR1: "Standard arithmetic shall be used for all arithmetic operations", so a
 *> compile-time arithmetic expression (a constant entry, a DEFINE or an IF directive) runs on the 2002 standard

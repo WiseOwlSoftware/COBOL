@@ -4,7 +4,6 @@
       *> accept: [2002, 2014]
       *> requires: [A.4.8]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.55.3 GR1 - "The effect of the TYPE clause is as
       *> though the data description identified by type-name-1 had been

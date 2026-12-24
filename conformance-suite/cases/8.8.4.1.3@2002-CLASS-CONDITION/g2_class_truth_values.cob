@@ -6,7 +6,6 @@
       *> accept: [2002, 2014]
       *> requires: [A.3-15, A.3-22, A.3-23]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.8.4.1.3.1 - every alternative of the format: NUMERIC,
       *> ALPHABETIC, ALPHABETIC-LOWER (C1/C2), ALPHABETIC-UPPER (D1/D2),

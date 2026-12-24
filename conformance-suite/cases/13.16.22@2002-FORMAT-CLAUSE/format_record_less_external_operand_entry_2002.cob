@@ -5,7 +5,6 @@
 *> constructs: [format-clause-2002]
 *> requires: [A.3-23]
 *> source-format: free
-*> portable: unverified
 *>---
 *> ISO/IEC 1989:2002 13.16.22.3 GR2 c): "If there are no record description entries associated with the file description entry, the record description entry
 *> or data description entry that is selected depends on the input-output operation as follows: 1. If the input-output statement is a READ statement, it is the

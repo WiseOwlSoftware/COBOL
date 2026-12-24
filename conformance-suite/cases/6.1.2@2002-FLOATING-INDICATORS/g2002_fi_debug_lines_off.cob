@@ -3,7 +3,6 @@
       *> rules: [2002-SR-6.1.2.1-4]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> The same text as g2002_fi_debug_lines_on WITHOUT DEBUGGING
       *> MODE. §2002:6.2.7 "a debugging line has the characteristics of
