@@ -86,6 +86,13 @@ public sealed class CopiedDescriptionTests
     [InlineData("COBOL0881", "01 G USAGE COMP.\n 03 M GROUP-USAGE NATIONAL.\n  05 E PIC N(3).\n01 S SAME AS E.")]
     // §2023:13.18.52.3 SR2: a SIGN clause with a usage that is neither display nor national
     [InlineData("COBOL2422", "01 G USAGE COMP.\n 03 M GROUP-USAGE NATIONAL.\n  05 E PIC S9(3) SIGN LEADING SEPARATE.\n01 S SAME AS E.")]
+    // the SIGN clause of a group above data-name-1 is specified for the subject (GR5): §2023:13.18.52.3 SR2 of its usage, SR1 of its PICTURE
+    [InlineData("COBOL2422", "01 G SIGN LEADING SEPARATE.\n 05 E PIC S9(3) USAGE COMP.\n01 S SAME AS E.")]
+    [InlineData("COBOL2422", "01 G SIGN LEADING SEPARATE.\n 05 E PIC S9(3) USAGE COMP.\n01 S SAME AS E.\n01 S2 SAME AS S.")]
+    [InlineData("COBOL2422", "01 G SIGN TRAILING.\n 05 E PIC 9(3).\n01 S SAME AS E.")]
+    [InlineData("COBOL2422", "01 G SIGN LEADING SEPARATE.\n 05 E PIC X(3).\n01 S SAME AS E.")]
+    [InlineData("COBOL2422", "01 G SIGN LEADING SEPARATE.\n 05 E USAGE BINARY-LONG.\n01 S SAME AS E.")]
+    [InlineData("COBOL2422", "01 G GROUP-USAGE NATIONAL SIGN LEADING SEPARATE.\n 05 E PIC N(3).\n01 S SAME AS E.")]
     public void AFaultOnlyTheCopyHas_IsReportedAtTheCopy(string code, string data)
     {
         foreach (int edition in new[] { 2002, 2014, 2023 })
@@ -126,6 +133,23 @@ public sealed class CopiedDescriptionTests
         var (ok, output, detail) = EditionHarness.CompileAndRun(source, edition);
         Assert.True(ok, detail);
         Assert.Equal("1 8 4\n-005", output.ReplaceLineEndings("\n").TrimEnd());
+    }
+
+    /// <summary>The conforming half of the SIGN clause: a signed display item takes the clause of the group above data-name-1 (§2023:13.18.49.4
+    /// GR5), and a group subject has the clause as a group, which its unsigned and binary members do not conflict with (§2023:13.18.52.3 SR1).
+    /// Byte length 4: three digits and the separate sign.</summary>
+    [Theory]
+    [InlineData(2002)]
+    [InlineData(2014)]
+    [InlineData(2023)]
+    public void TheSignClauseOfAGroup_ReachesAConformingSubject(int edition)
+    {
+        string source = InWorkingStorage(
+            "01 G SIGN LEADING SEPARATE.\n 05 E PIC S9(3).\n 05 B PIC S9(3) USAGE COMP.\n 05 U PIC 9(3).\n 05 X PIC X(3).\n01 S SAME AS E OF G.\n01 H SAME AS G.",
+            " MOVE -5 TO S\n MOVE -7 TO E OF H\n DISPLAY S \" \" FUNCTION BYTE-LENGTH(S) \" \" E OF H\n STOP RUN.");
+        var (ok, output, detail) = EditionHarness.CompileAndRun(source, edition);
+        Assert.True(ok, detail);
+        Assert.Equal("-005 4 -007", output.TrimEnd());
     }
 
     /// <summary>A refused receiver of SET is named as the program wrote it, also after a receiver that names nothing.</summary>
