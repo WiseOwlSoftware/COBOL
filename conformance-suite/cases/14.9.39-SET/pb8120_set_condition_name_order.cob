@@ -4,7 +4,6 @@
       *>    2014-GR-14.9.35.3-8, 1985-GR-VI.6.23.4-8]
       *> accept: {from: 85}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> Fails if the conditional variable of a later condition-name
       *> is identified before the earlier one is set.
