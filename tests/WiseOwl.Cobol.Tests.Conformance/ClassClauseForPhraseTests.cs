@@ -159,11 +159,11 @@ public sealed class ClassClauseForPhraseTests
     public void ZeroLengthLiteral_IsSR11(string pid, string clause, string expected) => Rejects(pid, clause, expected);
 
     /// <summary>A FOR phrase written AFTER the clause's definition is refused BY NAME, the same code
-    /// for all three clauses that print the phrase (ISO §2023:12.3.7.2), at every edition. The ALPHABET spelling does not
+    /// for all three clauses that print the phrase (ISO §2023:12.3.7.2), at every edition that has it; COBOL-85 has no FOR phrase, and its gate refuses it. The ALPHABET spelling does not
     /// compile clean, and the CLASS and SYMBOLIC CHARACTERS spellings draw no bare <c>COBOL0001: unexpected 'FOR'</c>.</summary>
     [Theory]
     [InlineData("PB977A", "ALPHABET A2 IS NATIVE FOR NATIONAL.", "COBOL2315: ALPHABET A2: the phrase 'FOR NATIONAL' follows the clause's definition — the FOR phrase belongs between the name and IS", 2023)]
-    [InlineData("PB977A85", "ALPHABET A2 IS NATIVE FOR ALPHANUMERIC.", "COBOL2315: ALPHABET A2: the phrase 'FOR ALPHANUMERIC'", 85)]
+    [InlineData("PB977A85", "ALPHABET A2 IS NATIVE FOR ALPHANUMERIC.", "COBOL0900: the FOR ALPHANUMERIC/NATIONAL phrase", 85)]
     [InlineData("PB977C", "CLASS DG IS \"0\" THRU \"9\" FOR ALPHANUMERIC.", "COBOL2315: CLASS DG: the phrase 'FOR ALPHANUMERIC' follows the clause's definition", 2023)]
     [InlineData("PB977CI", "CLASS DG IS 49 THRU 58 IN S1 NATIONAL.", "COBOL2315: CLASS DG: the phrase 'NATIONAL'", 2014)]
     [InlineData("PB977S", "SYMBOLIC CHARACTERS SA IS 66 FOR NATIONAL.", "COBOL2315: SYMBOLIC CHARACTERS: the phrase 'FOR NATIONAL' follows the clause's definition — the FOR phrase belongs before the first symbolic-character-1", 2002)]

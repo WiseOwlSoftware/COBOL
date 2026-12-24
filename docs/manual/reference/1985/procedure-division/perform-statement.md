@@ -337,6 +337,7 @@ BODIES 6 A 4 B 4
 - [COBOL2119](../../../../reference/diagnostics/cobol2119/) (error): A PERFORM VARYING FROM or BY operand is not one of the alternatives the ISO §2023:14.9.28.2 varying-phrase prints in…
 - [COBOL2120](../../../../reference/diagnostics/cobol2120/) (error): A PERFORM VARYING operand violates one of the ISO §2023:14.9.28.3 operand syntax rules.
 - [COBOL2186](../../../../reference/diagnostics/cobol2186/) (error): A PERFORM THRU range crosses the declaratives boundary or two declarative sections.
+- [COBOL2996](../../../../reference/diagnostics/cobol2996/) (error): An inline PERFORM statement is written without END-PERFORM.
 - [COBOL5998](../../../../reference/diagnostics/cobol5998/) (error): A WHEN phrase of an exception-checking PERFORM names a file the program does not define.
 <!-- /generated:diagnostics -->
 

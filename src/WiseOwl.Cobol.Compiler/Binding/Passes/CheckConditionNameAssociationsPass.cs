@@ -50,7 +50,7 @@ internal sealed class CheckConditionNameAssociationsPass : IBindPass
                         y2014: "§2014:13.16.2 SR24")})");
                 continue;
             }
-            if (ConditionalVariableExclusion(variable) is not { } excluded) continue;
+            if (variable.DescriptionRefused || ConditionalVariableExclusion(variable) is not { } excluded) continue;
             binder.Edition.Error(DiagnosticCatalog.ConditionNameVariableExcluded, $"condition-name '{name}': the entry "
                 + $"it follows describes '{variable.DisplayName}', and a condition-name may not be "
                 + $"associated with {excluded.Article} — {EditionInfo.Designated(excluded.Excludes(binder.Edition.Edition))}");

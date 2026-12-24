@@ -306,6 +306,7 @@ internal sealed class BinderDriver
                 new ExternalRecordNameRules.Element(null, c.FactoryData, session.Binders.FactoryOf(c).Data.Symbols) })];
         ExternalRecordNameRules.Check(externalRecordDescribers, edition);
         ExternalRecordDescriptionRules.Check(externalRecordDescribers, edition);
+        edition.WithdrawReportsBehindAGate(ctx.Texts);   // every report of the group is made: a gate's message stands alone
         // An OBJECT or FACTORY file connector is scoped to its class, not a program unit, so the program loop above never sees it.
         foreach (var cls in classes) QualifyClassFiles(cls);
         // The finished symbol table, once every file connector has its run-unit name (DESIGN-listing.md sections 6.6 and 6.7.1).

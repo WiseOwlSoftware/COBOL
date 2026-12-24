@@ -32,7 +32,7 @@ public sealed partial class FileControlBinder
     {
         foreach (var (name, file) in _host.Symbols.Files.SelectedFiles)
         {
-            if (file.HasFd) continue;
+            if (file.HasFd || ReferenceEquals(file, _namedByUnselected)) continue;   // (reported at the one description that no SELECT names)
             using var _ = Edition.At(file.EntryAt);
             Edition.Error(DiagnosticCatalog.SelectWithoutFileDescription, $"file '{name}' is specified in a SELECT "
                 + "clause but has no file description entry (FD) or sort-merge file description entry (SD); "
@@ -47,6 +47,23 @@ public sealed partial class FileControlBinder
         }
     }
 
+    /// <summary>The file whose SELECT clause has no description, when it is the only one and exactly one FD or SD names a file no SELECT specifies: one
+    /// misspelt file-name leaves exactly this pair, so it is one report, at the description, and names both entries. Null otherwise.</summary>
+    private FileModel? _namedByUnselected;
+
+    private FileModel? SelectOfTheUnselectedDescription(Core.FileSectionContext fs)
+    {
+        List<string> described = [.. fs.fileDescriptionEntry().Select(static fd => fd.fileName())
+            .Concat(fs.sortMergeDescriptionEntry().Select(static sd => sd.fileName())).OfType<Core.FileNameContext>().Select(static n => n.GetText())];
+        var selected = _host.Symbols.Files.SelectedFiles.ToList();
+        return described.Count(d => !selected.Any(s => CobolNames.Same(s.Item1, d))) == 1
+            && selected.Where(s => !described.Any(d => CobolNames.Same(s.Item1, d))).ToList() is [var (_, file)] ? file : null;
+    }
+
+    private string UndescribedCounterpart() => _namedByUnselected is not { } file ? ""
+        : $" The SELECT clause of '{file.DisplayName}' in turn has no file description entry or sort-merge file description entry: write one file-name in both "
+            + "entries, or give each file the entry it lacks.";
+
     /// <summary>Bind the FILE SECTION's FD records into the storage forest (they emit as Program fields, like
     /// WORKING-STORAGE), attach them to their <see cref="FileModel"/>, and model the shared record area: multiple
     /// <c>01</c>s under one FD occupy ONE area (ISO §2023:9.1.2), so each secondary record is synthesized as a REDEFINES of
@@ -56,6 +73,7 @@ public sealed partial class FileControlBinder
         var fs = program.dataDivision()?.fileSection();
         if (fs is null) return;
         _host.Symbols.Files.DeclareFileDescriptions(fs);
+        _namedByUnselected = SelectOfTheUnselectedDescription(fs);
         foreach (var fd in fs.fileDescriptionEntry())
         {
             using var _ = Edition.At(fd);
@@ -77,8 +95,8 @@ public sealed partial class FileControlBinder
                               + "specified only once in the FILE-CONTROL paragraph.\"",
                         "§2023:13.4.5.3 SR1: \"File-name-1 shall be specified in a file control entry.\"",
                         y2002: "§2002:13.3.4.2 SR1: \"File-name-1 shall be specified in a file control entry.\"",
-                        y2014: "§2014:13.4.4.2 SR1: \"File-name-1 shall be specified in a file control entry.\""));
-                file = new FileModel { CobolName = name, SelectName = name, WrittenName = CobolWordRule.WrittenSpelling(fdName, name) };
+                        y2014: "§2014:13.4.4.2 SR1: \"File-name-1 shall be specified in a file control entry.\"") + UndescribedCounterpart());
+                file = new FileModel { CobolName = name, SelectName = name, WrittenName = CobolWordRule.WrittenSpelling(fdName, name), KindUndecided = true };
                 _host.Symbols.Files.Declare(file, name, selected: false);
             }
             if (DescriptionRepeated(fdName, fd.Start, name, "file description entry")) continue;
@@ -174,8 +192,8 @@ public sealed partial class FileControlBinder
                         + "the FILE-CONTROL paragraph.\"",
                         "§2023:13.4.6.3 SR1: \"File-name-1 shall be specified in a file control entry.\"",
                         y2002: "§2002:13.3.5.2 SR1: \"File-name-1 shall be specified in a file control entry.\"",
-                        y2014: "§2014:13.4.5.2 SR1: \"File-name-1 shall be specified in a file control entry.\""));
-                sdFile = new FileModel { CobolName = sdName, SelectName = sdName, WrittenName = CobolWordRule.WrittenSpelling(sdNameCtx, sdName) };
+                        y2014: "§2014:13.4.5.2 SR1: \"File-name-1 shall be specified in a file control entry.\"") + UndescribedCounterpart());
+                sdFile = new FileModel { CobolName = sdName, SelectName = sdName, WrittenName = CobolWordRule.WrittenSpelling(sdNameCtx, sdName), KindUndecided = true };
                 _host.Symbols.Files.Declare(sdFile, sdName, selected: false);
             }
             if (DescriptionRepeated(sdNameCtx, sd.Start, sdName, "sort-merge file description entry")) continue;
@@ -350,6 +368,8 @@ public sealed partial class FileControlBinder
         int? max = file.RecordClause?.Upper;   // the one reading of the clause's upper operand, in all three formats
         if (max is not > 0)
         {
+            file.RecordLessEntryRefused = true;
+            if (file.RecordClauseRefused) return;   // the clause is written and its integer was refused there
             Edition.Error(DiagnosticCatalog.RecordLessFdNoRecordSize, $"file description entry '{fdName}': it "
                 + "specifies no record description entries, so a RECORD clause establishing a maximum record size "
                 + "shall be specified (ISO §2023:13.4.5.3 SR3 a / §2023:13.18.43.3 SR1) — §2023:14.9.30.4 GR6 sizes this file's "
@@ -411,12 +431,13 @@ public sealed partial class FileControlBinder
             // A constant-name stands for integer-1 (§2023:13.10.3 SR2) and is read by the ONE integer-n reader; a refused
             // one is reported there and leaves the width unset, so it cascades into no size diagnostic.
             if (rc.integerOperand() is { Length: > 0 } fixedOps)
-                file.RecordContains = _host.IntegerOperands.IntegerOperandValue(fixedOps[0], recWhere);
+                file.RecordClauseRefused = (file.RecordContains = _host.IntegerOperands.IntegerOperandValue(fixedOps[0], recWhere)) is null;
             return;
         }
         var lits = rc.integerOperand();
         int? lo = lits.Length > 0 ? _host.IntegerOperands.IntegerOperandValue(lits[0], recWhere) : null;
         int? hi = lits.Length > 1 ? _host.IntegerOperands.IntegerOperandValue(lits[1], recWhere) : null;
+        file.RecordClauseRefused = lits.Length > 0 && lo is null || lits.Length > 1 && hi is null;
         if (rc.TO() is not null && lits.Length == 1) { hi = lo; lo = null; }
         WrittenDataName? dep = null;
         Editions.DiagnosticCursor depAt = default;
@@ -508,7 +529,8 @@ public sealed partial class FileControlBinder
             {
                 // A literal operand keeps its cursor too: §2023:13.18.34.3 SR3 reports AT integer-2 (ResolveLinage).
                 using var lit = Edition.At(i);
-                return new LinageOperand(WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.HostValue(i), null) { At = Edition.Cursor };
+                return new LinageOperand(WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.HostValue(i), null)
+                    { At = Edition.Cursor, Refused = WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.ValueRefused(i, Edition.DialectLevel) };
             }
             // "data-name-1 or integer-1": a bare word that names a CONSTANT is the integer-1 arm — the parse cannot tell
             // it from a data-name (§2023:13.10.3 SR2) — and the constant's integer is a literal operand
@@ -516,8 +538,8 @@ public sealed partial class FileControlBinder
             if (_host.Constants.ConstantOf(d!) is not null)
             {
                 using var cst = Edition.At(d!);
-                return new LinageOperand(
-                    _host.IntegerOperands.ConstantOperandValue(d!, "LINAGE clause operand") ?? IntegerOperandConstants.RecoveredIntegerOperand, null) { At = Edition.Cursor };
+                int? constant = _host.IntegerOperands.ConstantOperandValue(d!, "LINAGE clause operand");
+                return new LinageOperand(constant ?? IntegerOperandConstants.RecoveredIntegerOperand, null) { At = Edition.Cursor, Refused = constant is null };
             }
             var (name, _) = _host.ClauseDataNameSubscripted(d!, "LINAGE clause operand", SubscriptedClauseOperand.Linage,
                 _host.OperandSubscriptRule("", "", "\"Data-name-1, data-name-2, data-name-3, and data-name-4 shall not be subscripted\" (ISO §2014:13.18.34.2 SR1)", "\"Data-name-1, data-name-2, data-name-3, and data-name-4 shall not be subject to any OCCURS clauses\" (ISO §2023:13.18.34.3 SR1)"));
