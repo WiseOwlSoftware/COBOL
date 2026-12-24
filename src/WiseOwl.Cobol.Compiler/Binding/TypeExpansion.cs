@@ -793,9 +793,9 @@ internal sealed class TypeExpansion(DataBinder data)
                     && (ItemCategory.GroupKindsOf(p) & (GroupKinds.Alphanumeric | GroupKinds.StronglyTyped)) != 0)
                 {
                     item.OwnUsage = au;
-                    // The walk hands the source the same clause and judges the same description by it, unless a nearer GROUP-USAGE
-                    // clause gives the source another usage: the subject's faults are then its own (kb/Work PB9142).
-                    using var answered = data.Edition.Muted(DescriptionInheritance.HasUsageOfSource(item, target));
+                    // The usage walk hands the source the same clause and judges the same description by it, or refuses a GROUP-USAGE clause between
+                    // the two (DescriptionInheritance.ScreenGroupUsageUnderGroupUsageClause), so the subject says nothing.
+                    using var answered = data.Edition.Muted(true);
                     data.Inheritance.RefuseValueOfAcquiredUsage(item, au, p.CobolName);
                     DescriptionInheritance.WithdrawImpliedPicture(item, au);
                     var groupProfile = data.Demand.PictureAsWrittenOf(p);
@@ -804,8 +804,7 @@ internal sealed class TypeExpansion(DataBinder data)
                     // copy of the `Binary or Packed or Comp5` hand-list would silently drop every other usage).
                     if (item.Pic is not null)
                         data.Inheritance.TakeUsage(item, au, groupProfile.UsageSynthesized ? groupProfile.Pic : null,
-                            () => $" — the usage is the one written for the group item '{p.DisplayName}', to which data-name-1 is subordinate ("
-                            + data.Edition.Edition.CiteRuleFrom2002("§2002:13.16.47.3 GR3", "§2023:13.18.49.4 GR3", y2014: "§2014:13.18.49.3 GR3") + ")");
+                            p.CobolName);
                     // ⛔ A PICTURE-LESS data-name-1 (`01 G USAGE BINARY-LONG. 05 E.`) has no profile to rewrite: its
                     // representation IS the group's clause, so the subject takes what the usage walk hands E — the profile
                     // entry bind synthesized for the group and its deferred NATIONAL / BIT mark (§2023:13.18.60.4 GR1; the

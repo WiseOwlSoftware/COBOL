@@ -78,18 +78,40 @@ public sealed class CopiedDescriptionTests
     [InlineData("COBOL1942", "01 G GROUP-USAGE BIT.\n 05 E PIC 1(4) ALIGNED.\n01 S SAME AS E.")]
     [InlineData("COBOL1942", "01 G GROUP-USAGE BIT.\n 05 E PIC 1(4) ALIGNED.\n01 S SAME AS E.\n01 S2 SAME AS S.")]
     [InlineData("COBOL1942", "01 G GROUP-USAGE BIT.\n 05 E PIC 1(4) ALIGNED.\n01 H.\n 05 S SAME AS E OCCURS 3.")]
-    // §2023:13.16.3 SR8: the usage of the outer group travels, the national one of the inner group does not
-    [InlineData("COBOL0881", "01 G USAGE INDEX.\n 03 M GROUP-USAGE NATIONAL.\n  05 E PIC ZZ9.\n01 S SAME AS E.")]
-    [InlineData("COBOL0870", "01 G USAGE BINARY-LONG.\n 03 M GROUP-USAGE NATIONAL.\n  05 E PIC 9(3).\n01 S SAME AS E.")]
-    [InlineData("COBOL1521", "01 G USAGE FLOAT-LONG.\n 03 M GROUP-USAGE NATIONAL.\n  05 E PIC 9(3).\n01 S SAME AS E.")]
-    // a numeric usage with a PICTURE that is not numeric
-    [InlineData("COBOL0881", "01 G USAGE COMP.\n 03 M GROUP-USAGE NATIONAL.\n  05 E PIC N(3).\n01 S SAME AS E.")]
-    // §2023:13.18.52.3 SR2: a SIGN clause with a usage that is neither display nor national
-    [InlineData("COBOL2422", "01 G USAGE COMP.\n 03 M GROUP-USAGE NATIONAL.\n  05 E PIC S9(3) SIGN LEADING SEPARATE.\n01 S SAME AS E.")]
     public void AFaultOnlyTheCopyHas_IsReportedAtTheCopy(string code, string data)
     {
         foreach (int edition in new[] { 2002, 2014, 2023 })
             Assert.Contains("'S'", SingleError(InWorkingStorage(data), edition, code), StringComparison.Ordinal);
+    }
+
+    /// <summary>§2023:13.18.29.3 SR2 and SR3: the elementary items of a GROUP-USAGE group "shall be explicitly or implicitly described as usage"
+    /// bit or national, and the USAGE clause of a group above "applies only to each elementary item in the group" (§2023:13.18.60.4 GR1), these
+    /// included. The GROUP-USAGE group is refused, and neither its items nor a copy of one repeats it.</summary>
+    [Theory]
+    [InlineData("01 G USAGE INDEX.\n 03 M GROUP-USAGE NATIONAL.\n  05 E PIC ZZ9.")]
+    [InlineData("01 G USAGE INDEX.\n 03 M GROUP-USAGE NATIONAL.\n  05 E PIC ZZ9.\n01 S SAME AS E.")]
+    [InlineData("01 G USAGE BINARY-LONG.\n 03 M GROUP-USAGE NATIONAL.\n  05 E PIC 9(3).\n01 S SAME AS E.")]
+    [InlineData("01 G USAGE COMP.\n 03 M GROUP-USAGE NATIONAL.\n  05 E PIC S9(3) SIGN LEADING SEPARATE.\n01 S SAME AS E.")]
+    [InlineData("01 G USAGE COMP.\n 03 M GROUP-USAGE NATIONAL.\n  05 E PIC N(3) VALUE N\"ABC\".\n01 S SAME AS E.")]
+    [InlineData("01 G USAGE DISPLAY.\n 03 M GROUP-USAGE BIT.\n  05 E PIC 1(4).")]
+    [InlineData("01 G USAGE BIT.\n 03 M GROUP-USAGE NATIONAL.\n  05 E PIC N(4).")]
+    [InlineData("01 G USAGE DISPLAY.\n 02 H.\n  03 M GROUP-USAGE NATIONAL.\n   04 K.\n    05 E PIC N(4).")]
+    [InlineData("01 T TYPEDEF USAGE DISPLAY.\n 03 M GROUP-USAGE NATIONAL.\n  05 E PIC N(4).\n01 S TYPE T.\n01 S2 SAME AS S.")]
+    public void AGroupUsageClauseBelowAnotherUsage_IsReportedAtItsGroup(string data)
+    {
+        foreach (int edition in new[] { 2002, 2014, 2023 })
+            Assert.Contains("'M'", SingleError(InWorkingStorage(data), edition, "COBOL1653"), StringComparison.Ordinal);
+    }
+
+    /// <summary>The usage the GROUP-USAGE clause implies "may be implicitly specified" (§2023:13.18.29.3 SR2, SR3), so a group above may write the same one.</summary>
+    [Theory]
+    [InlineData("01 G USAGE NATIONAL.\n 03 M GROUP-USAGE NATIONAL.\n  05 E PIC N(3).\n 03 F PIC 9.\n01 S SAME AS E.")]
+    [InlineData("01 G USAGE BIT.\n 03 M GROUP-USAGE BIT.\n  04 K.\n   05 E PIC 1(4).\n 03 F PIC 1.\n01 S SAME AS E.")]
+    [InlineData("01 G.\n 03 B USAGE COMP.\n  05 B1 PIC 9.\n 03 M GROUP-USAGE NATIONAL.\n  05 E PIC N(3).")]
+    public void AGroupUsageClauseBelowTheSameUsage_IsAccepted(string data)
+    {
+        foreach (int edition in new[] { 2002, 2014, 2023 })
+            Assert.Empty(Errors(InWorkingStorage(data), edition));
     }
 
     /// <summary>The same clauses with the fault at the source, which the copy does not repeat.</summary>

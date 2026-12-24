@@ -1,12 +1,15 @@
 {
  "id": "segment-numbers-removed-2002",
- "description": "Section-header segment-number (the '85 Segmentation module: section-name SECTION [0-99].; 50-99 = independent segments) - at 85 all segments are resident, the flow restrictions of the module are checked (COBOL6877) and an independent segment's ALTERed GO TOs return to their initial state on re-entry (kb/Work PB5084; CONTROL_FLOW_DESIGN D4); deleted by ISO 2002. Companion of segment-limit-removed-2002.",
+ "description": "Section-header segment-number (the '85 Segmentation module: section-name SECTION [0-99].; 50-99 = independent segments) - at 85 all segments are resident, the flow restrictions of the module are checked (COBOL6877) and an independent segment's ALTERed GO TOs return to their initial state on re-entry (kb/Work PB5084; CONTROL_FLOW_DESIGN D4); deleted by ISO 2002. Companion of segment-limit-removed-2002. `optionalIn` lists 85: the Segmentation module is one of the five optional modules of 1985 (§1985:I.1.5.1); a conformance-suite test that uses it names this row in `requires` (DESIGN-conformance-suite.md §3.1).",
  "display": "a section-header segment-number",
  "diagnosticCode": "COBOL0902",
  "citation": "the section priority number of the COBOL-85 Segmentation module, which ISO/IEC 1989:2002 deleted; at COBOL-85 every segment is resident, the §1985:XVI.3.3 flow restrictions apply, and an independent segment's altered GO TO statements return to their initial state on re-entry (§1985:XVI.1.4.3); obsolete element (§1985:p.XVII-85 (obsolete list item 17))",
  "introducedIn": 85,
  "removedIn": 2002,
  "obsoleteIn": 85,
+ "optionalIn": [
+  85
+ ],
  "expectDiagnostic": "COBOL0902",
  "vcr": "VCR Table 7 row 7.18; the W3 notInGrammar 85-acceptance batch (DEVLOG 599)",
  "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. VMSG1.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 W PIC 9 VALUE 5.\nPROCEDURE DIVISION.\nFIRST-PART SECTION 10.\nP1.\n    DISPLAY W.\nSECOND-HALF SECTION 50.\nP2.\n    STOP RUN.\n"
