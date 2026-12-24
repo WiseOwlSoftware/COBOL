@@ -1186,8 +1186,13 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     /// <c>/</c> stored +Infinity and ran on, where CONFORMANCE.md DOC-A.1-70 terminates).</summary>
     private NumX CombineReal(NumX a, string op, NumX b)
     {
+        // A product and a quotient ask the operands' own values, a sum and a difference their nearest binary64 (CobolFloat.Multiply, OperandChecked).
+        if (op[0] is '*' or '/' && (MayLeaveBinary64(a) || MayLeaveBinary64(b)))
+            return new NumX(K.FloatOfExact(op[0], FactorOf(a), FactorOf(b), RangeChecks ?? K.Checks(SizeChecks.None)), 0, Real: true);
         var x = RealOperand(a); var y = RealOperand(b);
         return new NumX(K.FloatBinary(op[0], x, y, RangeChecks), 0, Real: true);
+
+        static EmitExpr FactorOf(NumX x) => MayLeaveBinary64(x) ? ExactOperandNode(x) : RealOf(x);
     }
 
     // Plain STANDARD arithmetic (2002; obsolete 2014, removed 2023 — Annex E.2 item 21) uses the standard
@@ -1948,7 +1953,9 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         // §1985:VI.6.2.3 GR5c refuses a negative base only when no real number is the result, which the exponent's
         // exact value decides and its binary64 cannot (0.2 is not 1/5), so the runtime's COBOL-85 overload takes the exact operand.
         var exponent = negativeBaseRealRoots ? ExactOperandNode(e) : RealOperand(e);
-        var pow = K.Binary64Pow(RealOperand(b), exponent, RangeChecks);
+        var pow = MayLeaveBinary64(b)
+            ? K.Binary64PowOfExact(ExactOperandNode(b), exponent, RangeChecks ?? K.Checks(SizeChecks.None))
+            : K.Binary64Pow(RealOperand(b), exponent, RangeChecks);
         // The binary64 power is an APPROXIMATION the engine produced (§2023:8.8.1.3) unless an operand is itself a float
         // ITEM's content, which then owns the result (see CombineCore's lane note).
         if (b.Real || e.Real || !landing.Quantize)
@@ -2112,12 +2119,15 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
             : K.ScaledToSingle(x.Node, x.Scale);
     }
 
-    /// <summary><see cref="RealOf"/> of an operand of a binary64 operation: where a range condition is taken (<see cref="RangeChecks"/>), an
-    /// operand whose carrier reaches past binary64's range (the SDIDI, an exact value) enters through the checked conversion.</summary>
+    /// <summary>Does the operand's carrier reach past binary64's range: the SDIDI and an exact value?</summary>
+    private static bool MayLeaveBinary64(NumX x) => !x.Real && (x.Dec || x.Exact);
+
+    /// <summary><see cref="RealOf"/> of an operand of a binary64 sum or difference, or of an argument of a binary64 function: where a range
+    /// condition is taken (<see cref="RangeChecks"/>), an operand that may leave binary64's range enters through the checked conversion.</summary>
     internal EmitExpr RealOperand(NumX x)
     {
         using var scope = Numeric();
-        return !x.Real && (x.Dec || x.Exact) && RangeChecks is { } taken ? K.RealOperandChecked(x.Node, x.Dec, taken) : RealOf(x);
+        return MayLeaveBinary64(x) && RangeChecks is { } taken ? K.RealOperandChecked(x.Node, x.Dec, taken) : RealOf(x);
     }
 
     // Internal (not private): the intrinsic renderer converts float-family arguments to double through THIS
