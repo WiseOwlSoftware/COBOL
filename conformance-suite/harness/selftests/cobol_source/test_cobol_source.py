@@ -176,6 +176,27 @@ def case_collating_constants_exclude_items_the_input_output_statements_write(exp
     expect.equal("a FILE STATUS item is not", found(" FILE STATUS IS FS."), ["FUNCTION ORD-MAX"])
 
 
+def case_ord_of_a_national_literal_is_portable_only_under_a_national_alphabet_that_lists_it(expect):
+    # "If the class of argument-1 is national, the returned value is the ordinal position of argument-1 in the current
+    # national program collating sequence" (§2002:15.57.3 RV2).
+    def found(sequence, alphabet):
+        got = _toks("       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "       ENVIRONMENT DIVISION.",
+                    "       CONFIGURATION SECTION.", "       OBJECT-COMPUTER. X PROGRAM COLLATING SEQUENCE", sequence,
+                    "       SPECIAL-NAMES.", *alphabet, "       DATA DIVISION.", "       WORKING-STORAGE SECTION.",
+                    "       01 E PIC Z9.", "       PROCEDURE DIVISION.", '           MOVE FUNCTION ORD (N"A") TO E',
+                    '           MOVE FUNCTION ORD (N"Z") TO E.', "           STOP RUN.")
+        return len(T.collating_issues(got))
+
+    national = '           ALPHABET NL FOR NATIONAL IS N"C" ALSO N"B" N"A".'
+    expect.equal("a listed character passes, an unlisted one follows in native order",
+                 found("           FOR ALPHANUMERIC IS AL FOR NATIONAL IS NL.",
+                       ['           ALPHABET AL IS "C" "B" "A"', national]), 1)
+    expect.equal("the alphanumeric alphabet settles no national argument",
+                 found("           IS AL.", ['           ALPHABET AL IS "Z" "A".']), 2)
+    expect.equal("a THRU range places its characters by the native set",
+                 found("           FOR NATIONAL IS NL.", ['           ALPHABET NL FOR NATIONAL IS N"A" THRU N"Z".']), 2)
+
+
 def case_an_invalid_key_phrase_after_a_display_is_no_operand(expect):
     got = [i.operand for i in T.display_issues(_toks(
         "       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P1.", "       PROCEDURE DIVISION.",

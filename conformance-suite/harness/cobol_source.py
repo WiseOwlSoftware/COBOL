@@ -1843,7 +1843,9 @@ def collating_issues(tokens: list[Token]) -> list[PortabilityIssue]:
     leftmost, §1989:A.2.32.4 RV3); and a comparing function whose arguments are all numeric, a numeric function's result
     among them (`_argument_classes`). Under an alphabet of literals a reference also passes when what it reads is
     known and of listed characters, each argument a literal or a data-name `_constant_values` holds (ORD, and the
-    comparing functions), or a literal integer place among the listed ones (CHAR). The lint reads an identifier's value only when its VALUE clause alone sets it
+    comparing functions), or a literal integer place among the listed ones (CHAR). ORD of a national literal reads the
+    national program collating sequence (§2002:15.57.3 RV2) and passes when that is an alphabet of literals listing its
+    characters (`fixed_national_characters`). The lint reads an identifier's value only when its VALUE clause alone sets it
     (`_constant_values`), so any other reference to one is refused. Only a reference a run can execute is judged
     (`reachable_procedure`)."""
     units = source_units(tokens)
@@ -1872,7 +1874,10 @@ def collating_issues(tokens: list[Token]) -> list[PortabilityIssue]:
                     continue
             elif name not in _ORDINAL_FUNCTIONS:
                 continue
-            if name == "CHAR":
+            if name == "ORD" and (listed := _national_characters(args)) is not None:
+                if listed <= fixed_national_characters(environment):
+                    continue
+            elif name == "CHAR":
                 if len(args) == 1 and args[0].kind == NUMBER and args[0].text.isdigit() and 1 <= int(args[0].text) <= places:
                     continue
             elif args and all((v := _fixed_operand(a, constants)) is not None and set(v) <= fixed for a in args):
@@ -3526,34 +3531,65 @@ def fixed_characters(environment: list[Token]) -> tuple[frozenset[str] | None, i
     return alphabet_characters(environment, program_alphabet(environment))
 
 
-def program_alphabet(environment: list[Token]) -> str | None:
+def _national_characters(args: list[Token]) -> frozenset[str] | None:
+    """The characters of a function's one argument when it is a national literal of characters (N"..."), else None: a
+    hexadecimal one (NX"...") names encodings, whose characters are the implementor's."""
+    if len(args) != 1 or args[0].kind != NATIONAL or args[0].text[1:2] not in _QUOTES:
+        return None
+    return frozenset(args[0].text[2:-1].replace(args[0].text[1] * 2, args[0].text[1]))
+
+
+def fixed_national_characters(environment: list[Token]) -> frozenset[str]:
+    """The characters whose places a unit's national program collating sequence fixes: those the national literals of its
+    alphabet list before the first THRU phrase, in the order they are written; none where the program names no national
+    sequence or one of another kind."""
+    named = program_alphabet(environment, "NATIONAL")
+    words = [t.upper for t in environment]
+    for k in range(len(words) - 2):
+        if named is not None and words[k] == "ALPHABET" and words[k + 1] == named:
+            i = k + 2
+            while i < len(words) and words[i] in ("FOR", "NATIONAL", "IS"):
+                i += 1
+            chars: set[str] = set()
+            while i < len(words) and (environment[i].kind == NATIONAL or words[i] == "ALSO"):
+                if environment[i].kind == NATIONAL:
+                    listed = _national_characters([environment[i]])
+                    if listed is None or (i + 1 < len(words) and words[i + 1] in ("THRU", "THROUGH")):
+                        break
+                    chars |= listed
+                i += 1
+            return frozenset(chars)
+    return frozenset()
+
+
+def program_alphabet(environment: list[Token], form: str = "ALPHANUMERIC") -> str | None:
     """The alphabet-name of the PROGRAM COLLATING SEQUENCE clause of an OBJECT-COMPUTER paragraph (`collating_alphabet`),
     or None when the unit has no such clause."""
     words = [t.upper for t in environment]
     for k in range(len(words) - 2):
         if words[k:k + 3] == ["PROGRAM", "COLLATING", "SEQUENCE"]:
-            return collating_alphabet(environment, k + 3)
+            return collating_alphabet(environment, k + 3, form)
     return None
 
 
-def collating_alphabet(tokens: list[Token], i: int) -> str | None:
+def collating_alphabet(tokens: list[Token], i: int, form: str = "ALPHANUMERIC") -> str | None:
     """The alphabet-name a COLLATING SEQUENCE phrase names, read from the token after the words COLLATING SEQUENCE: the
-    first name (after an optional IS), or, where the phrase gives a FOR ALPHANUMERIC and a FOR NATIONAL form, the one FOR
-    ALPHANUMERIC. The program's clause (`fixed_characters`) and a SORT or MERGE statement's (`ordering_issues`) read it the
+    first name (after an optional IS), or, where the phrase gives a FOR ALPHANUMERIC and a FOR NATIONAL form, the one of
+    `form`. The first name is the alphanumeric sequence's: with `form` NATIONAL only a FOR NATIONAL form is read. The program's clause (`fixed_characters`) and a SORT or MERGE statement's (`ordering_issues`) read it the
     same way."""
     words = [t.upper for t in tokens]
     named = None
     while i < len(words):
         if words[i] == "FOR" and i + 1 < len(words):
-            alphanumeric = words[i + 1] == "ALPHANUMERIC"
+            wanted = words[i + 1] == form
             i += 3 if i + 2 < len(words) and words[i + 2] == "IS" else 2
-            if alphanumeric and i < len(words):
+            if wanted and i < len(words):
                 named = words[i]
             i += 1
             continue
         if words[i] == "IS":
             i += 1
-        if named is None and i < len(words) and tokens[i].kind == WORD:
+        if named is None and form == "ALPHANUMERIC" and i < len(words) and tokens[i].kind == WORD:
             named = words[i]
         break
     return named
