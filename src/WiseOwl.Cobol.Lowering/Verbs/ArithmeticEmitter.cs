@@ -189,16 +189,15 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Nu
     internal NumX FinalQuotient(NumX dividend, NumX divisor, ReceiverContext into) =>
         num.Combine(dividend, "/", divisor, into, outermost: true);
 
-    /// <summary>COMPUTE Format 2 — boolean-compute (ISO §2023:14.9.8): render the boolean RHS ONCE at the §2023:14.9.8.4
-    /// GR3 width (the largest boolean ITEM referenced, carried at run time — <see cref="BooleanRenderer.NodeAtItemWidth"/>; a held value, which no COMPUTE stores, keeps its §2023:8.8.2 length;
-    /// an all-literal expression keeps its own length and the per-receiver store fits it), then store into each
+    /// <summary>COMPUTE Format 2 — boolean-compute (ISO §2023:14.9.8): render the boolean RHS ONCE at the length
+    /// §2023:8.8.2 GR9 and GR10 give it, which is the one §2023:14.9.8.4 GR3 states (<see cref="BooleanRenderer.Node"/>), then store into each
     /// elementary boolean receiver with the §2023:14.6.8.6 left-align / zero-fill / truncate discipline (the string
     /// store, pad '0'; JUSTIFIED honored). A multi-receiver COMPUTE materializes the value once (the
     /// §2023:14.7.7-shaped once-evaluation).</summary>
     public ImmutableArray<EmitStmt> EmitComputeBoolean(BoundComputeBoolean cb) => Entry(() =>
     {
         var run = ImmutableArray.CreateBuilder<EmitStmt>();
-        EmitExpr value = cb.Holds ? BooleanRenderer.Node(cb.Rhs, num) : BooleanRenderer.NodeAtItemWidth(cb.Rhs, num);
+        EmitExpr value = BooleanRenderer.Node(cb.Rhs, num);
         // One evaluation for multiple receivers (a boolean expr can read an item a prior receiver aliases), ahead of what identifies any receiver
         // (§2023:14.7.7 GR4a before GR4b).
         if (cb.Targets.Count > 1 || cb.Targets.Any(brackets.HasBrackets))

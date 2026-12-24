@@ -295,7 +295,7 @@ internal sealed partial class OoEmitter
         var places = tree.Places;
         bool stringCarried = ActivationCrossing.MethodCrossesAsCharacters(a.Formal);
         // BY CONTENT boolean-expression-1 / boolean literal-2 (§2023:14.9.23.2) — its OWN value channel (D-B1: a '0'/'1' bit string), rendered by the BOOLEAN renderer at the
-        // width §2023:8.8.2 GR10 states (the largest boolean item referenced). FIRST in the chain because a boolean and an alphanumeric formal are both string-carried, and the
+        // length §2023:8.8.2 GR9 and GR10 give it. FIRST in the chain because a boolean and an alphanumeric formal are both string-carried, and the
         // string arm below reads a Source or a literal this argument does not have.
         if (a.ContentBool is { } cb) return U.Call.BooleanArgumentRecord(b, cb, a.Formal);
         // A figurative-constant / ALL-literal literal-2: §2023:14.2.3 GR9's MOVE into the method formal's allocated record, filled to that record's character positions
