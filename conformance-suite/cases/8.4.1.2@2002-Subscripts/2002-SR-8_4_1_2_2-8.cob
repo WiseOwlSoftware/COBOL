@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: 2002-SR-8_4_1_2_2-8
       *> rules: [2002-SR-8.4.1.2.2-8, 2014-SR-8.4.1.1.2-10,
-      *>    2014-SR-8.4.1.2.2-8]
-      *> accept: [2002, 2014]
+      *>    2014-SR-8.4.1.2.2-8, SR-8.4.2.3.3-8]
+      *> accept: {from: 2002}
       *> requires: [A.4.11]
       *> source-format: fixed
       *>---
@@ -11,6 +11,9 @@
       *> its .out holds, the outcome the rule requires. Placed from the
       *> audit's draft, confirmed by scripts/spec/place_witnesses.py
       *> (kb/Work PB4995).
+      *> §2023:8.4.2.3.3 SR8 is the same rule. Fails if a data item is
+      *> refused as a subscript in the report section, or a report
+      *> counter in the procedure division.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SUBRPT.
        ENVIRONMENT DIVISION.

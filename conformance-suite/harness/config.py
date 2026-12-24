@@ -5,8 +5,8 @@ Three records per compiler, each named for the compiler:
   adapters/<compiler>.json   HOW the harness drives the compiler: the compile, run and flag-mode command templates,
                              the edition map, the names of its own that a test's placeholders stand for, how a diagnostic's line is
                              read, how an ASSIGN name reaches a file, any limit on the file names the harness chooses,
-                             the exit codes that mean the compiler crashed, and optionally a Python hook that performs
-                             an operation itself.
+                             the exit codes that mean the compiler crashed, the exit statuses by which a run unit tells the
+                             operating system how it ended, and optionally a Python hook that performs an operation itself.
   profiles/<compiler>.json   WHAT the compiler claims: the editions it supports, the Annex A.4 optional modules and
                              Annex A.3 processor-dependent elements it claims (each with its evidence), its value of
                              every Annex A.1 item whose values the standard enumerates, and the words it reserves
@@ -59,12 +59,21 @@ BUILTIN_PLACEHOLDERS = frozenset({"source", "program", "work", "std", "source-fo
 ASSIGN_PLACEHOLDERS = frozenset({"name", "path"})
 #: The argument of a compile or flag template that stands for the edition's own arguments (`edition-options`), none or many.
 EDITION_OPTIONS = "{edition-options}"
+#: How a run unit ends, as it is indicated to the operating system (§3.2): `normal`, and `error`, the error termination of a
+#: STOP or GOBACK with the ERROR phrase and the abnormal termination alike, since the text asks for an indication of each and
+#: names no difference between the two. The value of a test's `termination` and the keys of an adapter's.
+NORMAL_TERMINATION, ERROR_TERMINATION = "normal", "error"
+TERMINATIONS = (NORMAL_TERMINATION, ERROR_TERMINATION)
+#: The element a test of the indication requires: "The capability of indicating abnormal termination of the run unit is dependent on
+#: the capabilities of the processor" (§2023:A.3 item 44).
+TERMINATION_ELEMENT = "A.3-44"
 NAME = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 ANNEX_NAME = re.compile(r"^(?:A\.4\.[0-9]+|A\.3-[0-9]+|A\.1-[0-9]+(?:-[a-z]+)?)$")
 WORD = re.compile(r"^[A-Z0-9][A-Z0-9_-]*$")
 ADAPTER_FIELDS = frozenset({"$comment", "compiler", "profile", "editions", "source-formats", "implementor-names",
                             "variables", "source-extension", "name-limit", "compile", "run", "flag", "diagnostic",
-                            "crash-exit-codes", "environment", "assign", "hook", "compile-server", "edition-options"})
+                            "crash-exit-codes", "environment", "assign", "hook", "compile-server", "edition-options",
+                            "termination"})
 PROFILE_FIELDS = frozenset({"$comment", "compiler", "editions", "modules", "elements", "constructs", "implementor-defined",
                             "extra-reserved-words", "versions"})
 #: The directory of every compiler's baseline, under the suite: `baselines/<compiler>/<edition>/<test id>.json`.
@@ -108,6 +117,13 @@ class Adapter:
     #: suite edition -> the arguments a compile of that edition gets where the template says `{edition-options}`: what makes
     #: the compiler do what that edition requires and its spelling of the edition alone does not.
     edition_options: dict[str, tuple[str, ...]] = field(default_factory=dict)
+    #: how a run unit ended (`TERMINATIONS`) -> the exit statuses that indicate it, from the compiler's documentation or source;
+    #: empty for a compiler whose profile does not claim TERMINATION_ELEMENT.
+    termination: dict[str, frozenset[int]] = field(default_factory=dict)
+
+    def terminated(self, status: int | None) -> str | None:
+        """How a run unit that ended with the exit status `status` says it ended, or None where the adapter reads neither from it."""
+        return next((how for how, statuses in self.termination.items() if status in statuses), None)
 
     def arguments(self, op: str, edition: str) -> tuple[str, ...] | None:
         """The operation's argv template at `edition`, its `{edition-options}` argument replaced by the edition's own."""
@@ -350,6 +366,17 @@ def load_adapter(path: Path, editions: Iterable[str] | None = None) -> tuple[Ada
     if not isinstance(crash, list) or not all(isinstance(c, int) and not isinstance(c, bool) for c in crash):
         problems.append(f"{name}: crash-exit-codes lists integers")
         crash = []
+    termination = raw.get("termination", {})
+    if "termination" in raw:
+        listed = list(termination.values()) if isinstance(termination, dict) and set(termination) == set(TERMINATIONS) else []
+        codes = [c for statuses in listed if isinstance(statuses, list) for c in statuses]
+        if (not listed or not all(isinstance(statuses, list) and statuses for statuses in listed)
+                or not all(isinstance(c, int) and not isinstance(c, bool) for c in codes)):
+            problems.append(f"{name}: termination maps {' and '.join(TERMINATIONS)} each to the exit statuses that indicate it (integers)")
+            termination = {}
+        elif len(set(codes)) != len(codes) or set(codes) & set(crash):
+            problems.append(f"{name}: an exit status indicates one termination, and none of crash-exit-codes indicates any")
+            termination = {}
     environment = raw.get("environment", {})
     if not _string_map(environment):
         problems.append(f"{name}: environment maps variable names to templates")
@@ -371,7 +398,8 @@ def load_adapter(path: Path, editions: Iterable[str] | None = None) -> tuple[Ada
                    implementor_names=dict(names), variables=dict(variables), source_extension=extension, name_limit=limit, commands=commands,
                    diagnostic=diagnostic, crash_exit_codes=frozenset(crash), environment=dict(environment),
                    assign_environment=assign_env, hook=hook, path=path, compile_server=server,
-                   edition_options={e: tuple(v) for e, v in options.items()}), []
+                   edition_options={e: tuple(v) for e, v in options.items()},
+                   termination={how: frozenset(statuses) for how, statuses in termination.items()}), []
 
 
 def _load_compile_server(name: str, raw: Any, commands: dict[str, tuple[str, ...] | None], allowed: frozenset[str],
@@ -699,6 +727,9 @@ def check_tree(root: Path, editions: list[str], requirable: frozenset[str],
         for e in profile.editions:
             if e not in adapter.editions:
                 out.append((f"adapters/{path.name}", f"its profile supports {e}, which editions does not map"))
+        if profile.claims(TERMINATION_ELEMENT) != bool(adapter.termination):
+            out.append((f"adapters/{path.name}", f"termination, the exit statuses that indicate how a run unit ended, is stated where "
+                                                 f"the profile claims {TERMINATION_ELEMENT}, and nowhere else"))
     # The loaders name the file in each problem (a run reports them alone); here the path already does.
     out = [(rel, message.removeprefix(f"{Path(rel).name}: ")) for rel, message in out]
     for name, (verdicts, problems) in recorded.items():

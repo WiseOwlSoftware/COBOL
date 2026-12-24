@@ -3,6 +3,6 @@
  "rule-digest": "31fbdbc3fd10",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Listing/Text/PageComposer.cs#PageComposer; src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormConverter.cs#FixedFormConverter",
- "test-ref": "conformance-test:Listing2014Tests.ASlantLine_StartsAPage_AndAnAsteriskLineFollowsItsPredecessor; conformance:cases/6.2.6@2002-Comments/2002-GR-6_2_6_1-p2",
- "notes": "§2014:6.3.6.1 p2. Arms: '/' starts a listing page and prints the line; '*' does not (Listing2014Tests, passed)."
+ "test-ref": "conformance-test:Listing2014Tests.ASlantLine_StartsAPage_AndAnAsteriskLineFollowsItsPredecessor; conformance:wiseowl/cases/6.2.6@2002-Comments/comment_lines_in_the_listing",
+ "notes": "§2014:6.3.6.1 p2. Arms: '/' starts a listing page and prints the line; '*' does not (Listing2014Tests, passed). retired-witness: conformance:cases/6.2.6@2002-Comments/2002-GR-6_2_6_1-p2 (it shows that both lines are comments, which is the paragraph before; a program output shows no listing)"
 }

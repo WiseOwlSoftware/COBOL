@@ -1,1 +1,1 @@
-{"verdict": "PASS", "versions": {"3.3-dev r5825": {"verdict": "PASS"}, "4.0-early-dev r5825": {"verdict": "NO VERDICT", "bucket": "hang: the program exceeded the hang guard"}}, "judged": {"hang: the program exceeded the hang guard": {"cause": "gnucobol-nonconformance", "citation": "§2023:14.9.49.4 GR4b", "defects": ["PB8988"]}}}
+{"verdict": "PASS"}

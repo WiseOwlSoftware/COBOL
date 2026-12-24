@@ -1,59 +1,68 @@
-      *>--- conformance-case
-      *> id: SR-12_4_5_5_2-1
-      *> rules: [SR-12.4.5.5.2-1, 2014-SR-12.4.4.4.2-1]
-      *> accept: {from: 2014}
-      *> source-format: fixed
-      *> portable: unverified
-      *>---
-      *> §2023:12.4.5.5.2 SR1 (General). An output test: the program
-      *> must translate and run at 2023 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. Placed from the
-      *> audit's draft, confirmed by scripts/spec/place_witnesses.py
-      *> (kb/Work PB4995).
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. SRTSEQ.
-       ENVIRONMENT DIVISION.
-       INPUT-OUTPUT SECTION.
-       FILE-CONTROL.
-           SELECT IN-FILE ASSIGN TO "SRTIN.DAT"
-               ORGANIZATION IS SEQUENTIAL
-               ACCESS MODE IS SEQUENTIAL.
-           SELECT OUT-FILE ASSIGN TO "SRTOUT.DAT"
-               ORGANIZATION IS SEQUENTIAL
-               ACCESS MODE IS SEQUENTIAL.
-           SELECT SORT-FILE ASSIGN TO "SRTWK.DAT".
-       DATA DIVISION.
-       FILE SECTION.
-       FD  IN-FILE.
-       01  IN-REC PIC X(3).
-       FD  OUT-FILE.
-       01  OUT-REC PIC X(3).
-       SD  SORT-FILE.
-       01  SORT-REC.
-           05 SORT-KEY PIC X(3).
-       WORKING-STORAGE SECTION.
-       01  WS-EOF PIC X VALUE "N".
-       PROCEDURE DIVISION.
-       MAIN-PARA.
-           OPEN OUTPUT IN-FILE
-           MOVE "CCC" TO IN-REC
-           WRITE IN-REC
-           MOVE "AAA" TO IN-REC
-           WRITE IN-REC
-           MOVE "BBB" TO IN-REC
-           WRITE IN-REC
-           CLOSE IN-FILE
-           SORT SORT-FILE ON ASCENDING KEY SORT-KEY
-               USING IN-FILE
-               GIVING OUT-FILE
-           OPEN INPUT OUT-FILE
-           PERFORM UNTIL WS-EOF = "Y"
-               READ OUT-FILE
-                   AT END
-                       MOVE "Y" TO WS-EOF
-                   NOT AT END
-                       DISPLAY OUT-REC
-               END-READ
-           END-PERFORM
-           CLOSE OUT-FILE
-           STOP RUN.
+*>--- conformance-case
+*> id: SR-12_4_5_5_2-1
+*> rules: [SR-12.4.5.5.2-1, 2014-SR-12.4.4.4.2-1]
+*> accept: {from: 2014}
+*> source-format: free
+*>---
+*> §2023:12.4.5.5.2 SR1 and §2014:12.4.4.4.2 SR1: "The RANDOM clause shall not be specified for file-names
+*> specified in the USING or GIVING phrase of a SORT or MERGE statement."
+*> Only RANDOM is excluded. The files of the first SORT have the sequential access mode; the relative files of the
+*> second have the dynamic one, which the statement allows too (§2023:14.9.40.3 SR12). Both are accepted and put
+*> the records in order. The refused side is shown by the flag tests pb994-sort-using-random-access,
+*> pb994-sort-giving-random-access and pb994-merge-using-random-access.
+*> Fails if the dynamic access mode is refused with the random one, or if a record is lost or stays in the order of
+*> the input file.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. SRTSEQ.
+ENVIRONMENT DIVISION.
+INPUT-OUTPUT SECTION.
+FILE-CONTROL.
+    SELECT IN-FILE ASSIGN TO "SRTIN.DAT" ORGANIZATION IS SEQUENTIAL ACCESS MODE IS SEQUENTIAL.
+    SELECT OUT-FILE ASSIGN TO "SRTOUT.DAT" ORGANIZATION IS SEQUENTIAL ACCESS MODE IS SEQUENTIAL.
+    SELECT IN-REL ASSIGN TO "SRTINR.DAT" ORGANIZATION IS RELATIVE ACCESS MODE IS DYNAMIC
+        RELATIVE KEY IS IN-NUM.
+    SELECT OUT-REL ASSIGN TO "SRTOUTR.DAT" ORGANIZATION IS RELATIVE ACCESS MODE IS DYNAMIC
+        RELATIVE KEY IS OUT-NUM.
+    SELECT SORT-FILE ASSIGN TO "SRTWK.DAT".
+DATA DIVISION.
+FILE SECTION.
+FD IN-FILE.
+01 IN-REC PIC X(3).
+FD OUT-FILE.
+01 OUT-REC PIC X(3).
+FD IN-REL.
+01 IN-REL-REC PIC X(3).
+FD OUT-REL.
+01 OUT-REL-REC PIC X(3).
+SD SORT-FILE.
+01 SORT-REC.
+    05 SORT-KEY PIC 9(3).
+WORKING-STORAGE SECTION.
+01 IN-NUM PIC 9 VALUE 0.
+01 OUT-NUM PIC 9 VALUE 0.
+PROCEDURE DIVISION.
+MAIN-PARA.
+    OPEN OUTPUT IN-FILE IN-REL
+    MOVE "300" TO IN-REC IN-REL-REC
+    PERFORM WRITE-BOTH
+    MOVE "100" TO IN-REC IN-REL-REC
+    PERFORM WRITE-BOTH
+    MOVE "200" TO IN-REC IN-REL-REC
+    PERFORM WRITE-BOTH
+    CLOSE IN-FILE IN-REL
+    SORT SORT-FILE ON ASCENDING KEY SORT-KEY USING IN-FILE GIVING OUT-FILE
+    SORT SORT-FILE ON DESCENDING KEY SORT-KEY USING IN-REL GIVING OUT-REL
+    OPEN INPUT OUT-FILE OUT-REL
+    PERFORM 3 TIMES
+        READ OUT-FILE AT END MOVE "END" TO OUT-REC END-READ
+        READ OUT-REL NEXT RECORD AT END MOVE "END" TO OUT-REL-REC END-READ
+        DISPLAY OUT-REC " " OUT-REL-REC
+    END-PERFORM
+    READ OUT-FILE AT END DISPLAY "END" END-READ
+    READ OUT-REL NEXT RECORD AT END DISPLAY "END" END-READ
+    CLOSE OUT-FILE OUT-REL
+    STOP RUN.
+WRITE-BOTH.
+    ADD 1 TO IN-NUM
+    WRITE IN-REC
+    WRITE IN-REL-REC INVALID KEY DISPLAY "REFUSED" END-WRITE.

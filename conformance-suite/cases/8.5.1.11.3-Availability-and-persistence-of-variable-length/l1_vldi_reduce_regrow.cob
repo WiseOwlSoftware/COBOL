@@ -5,7 +5,6 @@
 *> accept: {from: 2014}
 *> requires: [A.4.4, A.4.5]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:8.5.1.11.3 GR6 — freeing on reduction never alters results
       *> A dynamic-capacity table reduced explicitly (SET) and then
@@ -92,6 +91,8 @@
       *>                    the intermediate element 2 (8.5.1.9.3);
       *>                    INITIALIZED makes element 2 ZEROES
       *>                    (8.5.1.9.5) - never the freed 666.
+*> Fails if a deleted occurrence or an old value comes back when the item is given storage again, whatever the time
+*> at which the resources are freed.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1VL6A.
        DATA DIVISION.
@@ -106,6 +107,11 @@
           05 RE PIC 9(3) OCCURS DYNAMIC CAPACITY IN RCAP
                 INITIALIZED.
        01 N PIC 99.
+       01 NX PIC XX.
+       01 X1 PIC X(3).
+       01 X2 PIC X(3).
+       01 X3 PIC X(3).
+       01 X4 PIC X(3).
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE 111 TO TE (1).
@@ -113,31 +119,57 @@
            MOVE 333 TO TE (3).
            MOVE 444 TO TE (4).
            MOVE TCAP TO N.
-           DISPLAY "A=" N " " TE (1) TE (2) TE (3) TE (4).
+           MOVE N TO NX.
+           MOVE TE (1) TO X1.
+           MOVE TE (2) TO X2.
+           MOVE TE (3) TO X3.
+           MOVE TE (4) TO X4.
+           DISPLAY "A=" NX " " X1 X2 X3 X4.
            SET TCAP TO 2.
            MOVE TCAP TO N.
-           DISPLAY "B=" N " " TE (1) TE (2).
+           MOVE N TO NX.
+           MOVE TE (1) TO X1.
+           MOVE TE (2) TO X2.
+           DISPLAY "B=" NX " " X1 X2.
            SET TCAP UP BY 2.
            MOVE TCAP TO N.
-           DISPLAY "C=" N " " TE (1) TE (2) TE (3) TE (4).
+           MOVE N TO NX.
+           MOVE TE (1) TO X1.
+           MOVE TE (2) TO X2.
+           MOVE TE (3) TO X3.
+           MOVE TE (4) TO X4.
+           DISPLAY "C=" NX " " X1 X2 X3 X4.
            SET TCAP DOWN BY 3.
            MOVE TCAP TO N.
-           DISPLAY "D=" N " " TE (1).
+           MOVE N TO NX.
+           MOVE TE (1) TO X1.
+           DISPLAY "D=" NX " " X1.
            MOVE 999 TO TE (3).
            MOVE TCAP TO N.
-           DISPLAY "E=" N " " TE (1) TE (2) TE (3).
+           MOVE N TO NX.
+           MOVE TE (1) TO X1.
+           MOVE TE (2) TO X2.
+           MOVE TE (3) TO X3.
+           DISPLAY "E=" NX " " X1 X2 X3.
            MOVE "ABCDEFGHIJ" TO D.
            MOVE "XY" TO D.
            MOVE FUNCTION LENGTH (D) TO N.
-           DISPLAY "F=[" D "] " N.
+           MOVE N TO NX.
+           DISPLAY "F=[" D "] " NX.
            MOVE 555 TO RE (1).
            MOVE 666 TO RE (2).
            MOVE 777 TO RE (3).
            MOVE 888 TO SE (1).
            MOVE GS TO GR.
            MOVE RCAP TO N.
-           DISPLAY "G=" N " " RE (1).
+           MOVE N TO NX.
+           MOVE RE (1) TO X1.
+           DISPLAY "G=" NX " " X1.
            MOVE 999 TO RE (3).
            MOVE RCAP TO N.
-           DISPLAY "H=" N " " RE (1) RE (2) RE (3).
+           MOVE N TO NX.
+           MOVE RE (1) TO X1.
+           MOVE RE (2) TO X2.
+           MOVE RE (3) TO X3.
+           DISPLAY "H=" NX " " X1 X2 X3.
            STOP RUN.

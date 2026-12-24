@@ -1,18 +1,15 @@
       *>--- conformance-case
       *> id: 2002-GR-7_2_14_3-2
-      *> rules: [2002-GR-7.2.14.3-2]
+      *> rules: [2002-FMT-7.2.14.1]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
-      *> §2002:7.2.14.3 GR2 (LEAP-SECOND directive). An output test: the
-      *> program must translate and run at 2002 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. UNDECIDED:
-      *> the confirmation pass asked whether the text decides the
-      *> outcome: With >>LEAP-SECOND ON, does this implementation report
-      *> seconds values above 59 from ACCEPT TIME, CURRENT-DATE and
-      *> WHEN-COMPILED, and how could a program observe it? Placed from
-      *> the audit's draft, its confirmation UNDECIDED by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:7.2.14.1: the directive with ON. With it ACCEPT FROM
+      *> TIME, CURRENT-DATE and WHEN-COMPILED still give two digits of
+      *> seconds. Whether they ever exceed 59 is the implementor's
+      *> (§2002:7.2.14.3 GR2), and this test does not show it.
+      *> Fails if the directive with ON is refused, or if the seconds
+      *> of one of the three are no digits.
        >>LEAP-SECOND ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. LEAPSEC.

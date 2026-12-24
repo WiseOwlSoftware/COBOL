@@ -3,7 +3,6 @@
       *> rules: [GR-14.6.13.1.6-p3]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.6.13.1.6: "The category of a level-1 or level-2
       *> exception condition is that of the level-3 exception condition

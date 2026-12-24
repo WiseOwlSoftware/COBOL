@@ -21,8 +21,8 @@ internal enum ObservedOutcome { Done, Crashed, Hung }
 /// <param name="Id">The test whose source the operation compiled or ran: a flagged test's control compile is the CONTROL's.</param>
 /// <param name="Operation"><c>compile</c>, <c>flag</c> or <c>run</c>.</param>
 /// <param name="Outcome">How it ended.</param>
-/// <param name="Exit">The exit code: a compile's the command's own (<see cref="Program.Report"/>); a run's, zero (a program's exit
-/// status is not judged, ISO §2023:3.2).</param>
+/// <param name="Exit">The exit code: a compile's the command's own (<see cref="Program.Report"/>); a run's, its process's, which is
+/// judged where the test declares how its run unit ends (DESIGN-conformance-suite.md §3.2).</param>
 /// <param name="Stdout">What it wrote to standard output.</param>
 /// <param name="Stderr">What it wrote to standard error; a crash's text.</param>
 /// <param name="Options">The options a compile used (null for a run): what the structural comparison holds against the command line
@@ -69,8 +69,8 @@ internal sealed class SuiteObservation
         _operations.Add(new(id, operation, ObservedOutcome.Hung, 0, "", "", options));
 
     /// <summary>The run of a compiled program: its standard output and the output file it left, if one is declared and present.</summary>
-    internal void Ran(string id, string stdout, ObservedFile? outputFile) =>
-        _operations.Add(new(id, "run", ObservedOutcome.Done, 0, stdout, "", null, outputFile));
+    internal void Ran(string id, int exit, string stdout, ObservedFile? outputFile) =>
+        _operations.Add(new(id, "run", ObservedOutcome.Done, exit, stdout, "", null, outputFile));
 }
 
 /// <summary>A test's verdict with what the in-process runner observed in reaching it.</summary>

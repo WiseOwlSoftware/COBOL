@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.4.4]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.6.9.2: "If the receiving table is a dynamic-capacity
       *> table specifying a minimum capacity that is higher than its

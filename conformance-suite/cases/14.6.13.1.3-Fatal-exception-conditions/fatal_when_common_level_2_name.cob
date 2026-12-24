@@ -3,7 +3,6 @@
       *> rules: [GR-14.6.13.1.3-4]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.6.13.1.3 4): "If the executed statement is within
       *> imperative-statement-1 of a PERFORM statement that contains a

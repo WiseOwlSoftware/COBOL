@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-8_2-p12
-      *> rules: [2002-GR-8.2-p12]
-      *> accept: [2002, 2014]
+      *> rules: [2002-GR-8.2-p12, GR-8.2.1-p12]
+      *> accept: {from: 2002}
       *> requires: [A.4.9]
       *> source-format: fixed
       *>---
@@ -14,6 +14,9 @@
       *> characters in locale-based evaluation of a relation condition";
       *> the test compares a national item only with itself; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:8.2.1 p12 is the same rule. Fails if the alphanumeric
+      *> operand is compared by its own codes instead of as the
+      *> national characters it corresponds to: a line is NOT EQUAL.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. LOCCMP.
        ENVIRONMENT DIVISION.
