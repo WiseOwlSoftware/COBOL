@@ -53,7 +53,7 @@ public sealed class TransactionControlTests
         public CommitItem[] Items()
         {
             Saves++;
-            return [CommitItem.Area(new CellPointer(_cell, 0), 0, 16, 0, 0, ofContainer: false)];
+            return [CommitItem.Area(new CellPointer(_cell, 0), 0, 16, 0, 0, ofContainer: false, ofArgument: false)];
         }
 
         public bool StoreStatus(string file)

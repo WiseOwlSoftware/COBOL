@@ -914,6 +914,17 @@ public static class DiagnosticCatalog
         "ISO §2023:12.4.5.2 SR4",
         Rule1985: "§1985:IV.4.2.2.2.1 / §1985:VII.2.3.3 SR3 / §1985:VIII.2.3.3 SR3 / §1985:IX.2.3.3 SR3 / §1985:XIII.2.3.3 SR3 / §1985:XI.2.3.3");
 
+    /// <summary>COBOL9770 — the ASSIGN clause writes a feature-name or a switch-name where device-name-1 stands.
+    /// <c>AssignTargetRule.ScreenDeviceName</c> is its only reporter.</summary>
+    public static readonly DiagnosticDescriptor AssignNameOfAnotherType = new(
+        "COBOL9770", "assign-name-of-another-type", DiagnosticSeverity.Error,
+        "The ASSIGN clause names a feature-name or a switch-name of this implementation where the format has device-name-1 "
+        + "(ISO §2023:12.4.5.1). ISO §2023:8.3.2.3.1: \"Within an implementation, a given system-name shall not belong to more than "
+        + "one of the following types of system-names: device-name, feature-name, and switch-name.\" The words are the "
+        + "switch-names and feature-names of the SPECIAL-NAMES paragraph and the names of the RECORD DELIMITER clause.",
+        "ISO §2023:8.3.2.3.1 / §2023:12.4.5.1",
+        No1985Rule: "The three types are COBOL-2002's (§2002:8.3.1.1.2): §1985:IV.4.2.2.1.2 has one type, implementor-name, for a device, a feature and a switch, and EditionInfo.SystemNameTypesAreDisjoint is false at COBOL-85, so the word is admitted there.");
+
     /// <summary>COBOL2644 — an OO definition's environment division carries a part its kind may not.
     /// ONE code for the one placement table, <c>OoEnvironmentRules.Screen</c>, its only reporter.</summary>
     public static readonly DiagnosticDescriptor OoEnvironmentPlacement = new(
