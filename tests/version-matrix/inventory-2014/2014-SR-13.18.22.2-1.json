@@ -3,6 +3,6 @@
  "rule-digest": "8b1ad3a0c60e",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.ClausePlacement.cs#ScreenClausePlacement",
- "test-ref": "conformance:cases/X.4.5@1985-EXTERNAL-CLAUSE/1985-SR-X_4_5_3-1; conformance:cases/13.18.22-EXTERNAL/suite14_external_level_1; conformance:cases/13.18.22-EXTERNAL/suite14-external-level-5; conformance:cases/13.18.22-EXTERNAL/suite14-external-level-77; conformance:cases/13.18.22-EXTERNAL/suite14-external-local-storage",
+ "test-ref": "conformance:cases/X.4.5@1985-EXTERNAL-CLAUSE/1985-SR-X_4_5_3-1; conformance:cases/13.18.22-EXTERNAL/suite14_external_level_1; conformance:cases/13.18.22-EXTERNAL/suite14-external-level-5; conformance:cases/13.18.22-EXTERNAL/suite14-external-level-77; conformance:cases/13.18.22-EXTERNAL/suite14-external-local-storage; conformance:cases/13.18.22-EXTERNAL/pb4554_fd_external_as_literal",
  "notes": "§2014:13.18.22.2 SR1. EXTERNAL in the linkage section is refused COBOL2404: 1985-SR-X_4_5_3-1 (its record lists 85 only; widen to 2014). Level other than 1, level 77 and local-storage: suite14_external_level_1, suite14-external-level-5, suite14-external-level-77, suite14-external-local-storage."
 }

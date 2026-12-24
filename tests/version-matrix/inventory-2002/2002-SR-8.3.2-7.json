@@ -3,6 +3,6 @@
  "rule-digest": "64100b25e09b",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Parsing/SeparatorRule.cs#SeparatorRule",
- "test-ref": "conformance:cases/8.3@2002-Lexical-elements/2002-SR-8_3_2-7; conformance:cases/13.16.40@2002-PROPERTY-CLAUSE/pb5598-base-inline-new-2002",
- "notes": "§2002:8.3.2 SR7: the colon is a separator except as part of the invocation operator. 2002-SR-8_3_2-7 passes at 2002: WS-TEXT(3:4), (8:) and (WS-POS:2) split at the colon, which fails to parse if it were not a separator. pb5598-base-inline-new-2002 passes at 2002 with class-name :: \"NEW\", so '::' is one token and not two colons. Code: the lexer's COLONCOLON token precedes COLON, and SeparatorRule screens the invocation operator's spacing."
+ "test-ref": "conformance:cases/8.3@2002-Lexical-elements/2002-SR-8_3_2-7; conformance:cases/8.4.2.4@2002-INLINE-METHOD-INVOCATION/pb5598-base-inline-new-2002",
+ "notes": "§2002:8.3.2 SR7: the colon is a separator except as part of the invocation operator. 2002-SR-8_3_2-7 passes at 2002: WS-TEXT(3:4), (8:) and (WS-POS:2) split at the colon, which fails to parse if it were not a separator. pb5598-base-inline-new-2002 passes at 2002 with class-name :: \"NEW\", so '::' is one token and not two colons. Code: the lexer's COLONCOLON token precedes COLON, and SeparatorRule screens the invocation operator's spacing. retired-witness: conformance:cases/13.16.40@2002-PROPERTY-CLAUSE/pb5598-base-inline-new-2002 (the case is filed under the clause it witnesses, 8.4.2.4)"
 }

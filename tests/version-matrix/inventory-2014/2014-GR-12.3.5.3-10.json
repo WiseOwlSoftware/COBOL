@@ -3,6 +3,6 @@
  "rule-digest": "f2982f8000fe",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ConfigurationStep.cs#Inherit; src/WiseOwl.Cobol.Lowering/Roslyn/ObjectComputerEmit.cs#Members",
- "test-ref": "conformance:cases/12.3.6-OBJECT-COMPUTER/l1c19_native_collating_default",
+ "test-ref": "conformance:cases/12.3.6-OBJECT-COMPUTER/l1c19_native_collating_default; conformance:cases/14.9.40-SORT/pb4532_table_sort_after_collating_phrase; conformance:cases/14.9.40-SORT/pb4542_file_sort_after_collating_phrase",
  "notes": "§2014:12.3.5.3 GR10: outer and contained programs with no clause would print different a/B and ORD lines if the default were not native; the later unit's clause must not leak."
 }

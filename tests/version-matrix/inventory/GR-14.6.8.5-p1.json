@@ -3,7 +3,7 @@
  "rule-digest": "9dc8f09a9dde",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/CobolString.cs#Store; src/WiseOwl.Cobol.Lowering/Verbs/ElementaryMoveConverter.cs#Convert",
- "test-ref": "conformance:cases/14.6.8.5-Receiving-data-items-of-categories-alphabetic/GR-14_6_8_5-p1; conformance:cases/14.6.8.5-Receiving-data-items-of-categories-alphabetic/GR-14_6_8_5-p1-national",
+ "test-ref": "conformance:cases/14.6.8.5-Receiving-data-items-of-categories-alphabetic/GR-14_6_8_5-p1; conformance:cases/14.6.8.5-Receiving-data-items-of-categories-alphabetic/GR-14_6_8_5-p1-national; conformance:cases/13.18.32-JUSTIFIED/pb4537_numeric_to_justified_keeps_low_digits",
  "editions": "2014,2023",
  "notes": "§2023:14.6.8.5 p1: alphanumeric and alphabetic receivers are left aligned, space filled and truncated (p1); national, edited and JUSTIFIED receivers (p1-national). The zero-length sentence is a NOTE."
 }

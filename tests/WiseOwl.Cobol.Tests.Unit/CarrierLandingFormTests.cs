@@ -168,7 +168,7 @@ public sealed class CarrierLandingFormTests
     [Fact]
     public void NativeCarrier_HasThreeLandings_AndOnlyOneOfThemWraps()
     {
-        Int128 v = Int128.Parse("1000000000000000000000000000000");      // 10^30, 31 digits (ISO §2023:8.3.3.3.2)
+        Int128 v = Int128.Parse("1000000000000000000000000000000");      // 10^30, 31 digits, the most an item describes (ISO §2023:13.18.40.3 SR14)
         // UNCHECKED: the low-order digits of 10^39 — §2023:14.6.13.1.3 GR8 / DOC-A.1-70.
         Assert.Equal(Int128.Zero, CobolNum.RescaleStoreCap(v, 0, 9, CobolRounding.Truncation));
         // CHECKED: the §2023:14.7.5 case-3 size error, so the receiver can be left unchanged.

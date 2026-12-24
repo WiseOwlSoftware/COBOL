@@ -3,6 +3,6 @@
  "rule-digest": "72d3e3b0ecb2",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#IntrinsicBinder.BindAlgebraicFold",
- "test-ref": "conformance:cases/15.43.4-Returned-value-rules/l1_highest_algebraic_note_table",
+ "test-ref": "conformance:cases/15.43.4-Returned-value-rules/l1_highest_algebraic_note_table; conformance:cases/15.43-HIGHEST-ALGEBRAIC-function/pb4525_highest_lowest_algebraic_scaling",
  "notes": "Any other extreme value changes a line of the NOTE table."
 }
