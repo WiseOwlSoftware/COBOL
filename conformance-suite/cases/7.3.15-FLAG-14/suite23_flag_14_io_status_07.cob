@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: suite23_flag_14_io_status_07
-      *> rules: [GR-7.3.15.4-4]
+      *> rules: [GR-7.3.15.4-4, GR-7.3.15.4-5]
       *> accept: {from: 2023}
+      *> flag: {kind: directive, at: {from: 2023}}
+      *> control: suite23_flag_14_io_status_07_control
       *> source-format: fixed
       *>---
       *> §2023:7.3.15.4 GR4 f): "I-O-STATUS-07. A reference to a data
@@ -13,6 +15,11 @@
       *> at work and the warning is judged beside it.
       *> Fails if the text is not flagged, or if a flag changes what
       *> the program does.
+      *> The marked line is flagged. The control,
+      *> suite23_flag_14_io_status_07_control, is the same program
+      *> without the directive: its marked line draws no flag. Fails if
+      *> the compiler reports no diagnostic at the marked line that it
+      *> does not report for the control.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S23F14F.
        ENVIRONMENT DIVISION.
@@ -30,7 +37,7 @@
        MAIN-P.
            OPEN OUTPUT F1
        >>FLAG-14 I-O-STATUS-07 ON
-           IF W-FS = "07"
+<<         IF W-FS = "07"
                DISPLAY "07"
            ELSE
                DISPLAY "NOT 07"

@@ -1002,18 +1002,6 @@
       "argument": "DISABLE OUTPUT deactivates the paths for the destinations named up to the DESTINATION COUNT. The deactivation shows only in later traffic to those destinations, which needs destinations defined to the MCS; an invalid count (status 30) is another rule's effect (table A.1), not this deactivation.",
       "refuted": "conformance-suite/implementor-only-refutations/2002-stage2-mcs.jsonl"
     },
-    "2014-GR-8.13-p3": {
-      "citation": "§2014:8.13",
-      "quote": "The implementor shall provide a mechanism that allows the user to specify whether to update the external repository when a compilation unit is compiled",
-      "argument": "The mechanism is outside the source text: the form of it is the implementor's, to be documented (§2014:A.1 item 59), and no statement or directive reaches it, so no program shows that it exists or what it does. repository_update_on and repository_update_off pin WiseOwl's option.",
-      "refuted": "conformance-suite/implementor-only-refutations/2014-stage2-r1.jsonl"
-    },
-    "2014-GR-8.8.1.5-p2": {
-      "citation": "§2014:13.18.60.3 GR12",
-      "quote": "The size and permitted range of values for these fields is defined by the implementor",
-      "argument": "The rule gives the conversion to the implementor in its own words. A value that a standard-decimal intermediate data item holds exactly would be converted without a choice, but no value is one that every item of these usages holds: 'The size and permitted range of values for these fields is defined by the implementor' (§2014:13.18.60.3 GR12), with no floor to the range. So no item has a known value whose conversion a program could show. The same ground stands for the range of a COMPUTATIONAL item in 1985-GR-VI.5.14.4-4.",
-      "refuted": "conformance-suite/implementor-only-refutations/2014-stage2-r1.jsonl"
-    },
     "2014-GR-9.1.12-9": {
       "citation": "§2014:9.1.12.9",
       "quote": "An implementor-defined condition exists. This condition shall not duplicate any condition specified by the I-O status values 00 through 61. The value of x is defined by the implementor",
@@ -1576,12 +1564,6 @@
       "citation": "§2002:8.1.2.1 GR5",
       "quote": "substitute graphics may be specified by the implementor to replace the characters not represented",
       "argument": "A permission for an implementation that lacks a graphic. The substitute is the implementor's, and an implementation with all graphics has none, so no source text can use one or be refused for it.",
-      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
-    },
-    "2002-GR-8.13-p5": {
-      "citation": "§2002:8.13 p5",
-      "quote": "The implementor shall provide a mechanism that allows the user to specify whether to flag differences in prototypes and definitions",
-      "argument": "The mechanism is outside the source text and is not named, and the user chooses whether it flags. With the flagging off a difference may pass and with it on it is reported, so neither outcome can be asked of a program.",
       "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
     },
     "2002-GR-8.2-p11": {
@@ -2376,6 +2358,24 @@
       "argument": "The same rule for national literals: the national coded character set, the sequences without a character in it and the result for one are all the implementor's.",
       "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-clauses-4-8.jsonl"
     },
+    "GR-8.5.1.6.4-p2": {
+      "citation": "§2023:8.5.1.6.4",
+      "quote": "additional operations might be required at runtime for the accessing and storage of data if portions of two or more data items appear between adjacent natural boundaries, or if certain natural boundaries bifurcate a single data item",
+      "argument": "(a) The paragraph gives the reason for special alignment: some uses of data \"may be facilitated\" by it, and operations \"might be required\" without it, in either of the two cases it names. It states a cost and requires no result. Which boundaries are natural and how many operations an access takes are the implementor's; COBOL has no statement that reads an address boundary or counts operations. That an item across a boundary keeps its value follows from the rules of the item and of the statement. (b) The text forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-clause-8.jsonl"
+    },
+    "GR-8.5.1.6.4-p3": {
+      "citation": "§2023:8.5.1.6.4",
+      "quote": "Data items that are aligned on these natural boundaries in such a way as to avoid such additional machine operations are defined to be synchronized",
+      "argument": "(a) The sentence defines the word \"synchronized\" by machine operations avoided, which no COBOL statement shows. What the SYNCHRONIZED clause does to a value that a program can see is stated by the rules of 13.18.55 and has its own rows. (b) A definition forbids no source text.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-clause-8.jsonl"
+    },
+    "GR-8.5.1.6.4-p5": {
+      "citation": "§2023:8.5.1.6.4",
+      "quote": "Each implementor who provides for special types of alignment shall specify the precise interpretations that are to be made. The use of such items within a group may affect the results of statements in which the group is used as an operand.",
+      "argument": "(a) The first and the third sentence are duties of documentation that bind only an implementor \"who provides for special types of alignment\": to specify the interpretations, and to describe the implicit FILLER and the statements that reference such groups. An implementation may provide none. The second sentence says that such items \"may affect the results\" of a statement on the group: whether they do, and how, is what that implementor specifies, so no result is common to all implementations. That the implicit FILLER counts in the size of the group is 13.18.55.4 GR2 and GR9 and has its own rows. (b) None of the three forbids any source text.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-clause-8.jsonl"
+    },
     "GR-9.1.13.6-2": {
       "citation": "§2023:12.4.5.3 GR4",
       "quote": "the meaning and rules for the allowable content of the data item referenced by data-name-1 are defined by the implementor",
@@ -2536,12 +2536,6 @@
       "citation": "§2014:8.5.1.5.4",
       "quote": "Each implementor who provides for special types of alignment shall specify the precise interpretations that are to be made",
       "argument": "The paragraph applies only to an implementor who provides special alignment, and asks him to describe it. An implementation may provide none; what a group with such items holds is what he describes, and every size and content of the implicit FILLER conforms. The value of a synchronized item is shown by 2014-GR-8.5.1.5.4-1.",
-      "refuted": "conformance-suite/implementor-only-refutations/2014-suites-100.jsonl"
-    },
-    "2014-GR-8.13-p4": {
-      "citation": "§2014:8.13",
-      "quote": "The implementor shall provide a mechanism that allows the user to specify whether to flag differences in prototypes and definitions",
-      "argument": "The mechanism is outside the source text and is not named; with it off a difference may pass, with it on it is reported, so neither outcome can be asked of a program. The effect needs an earlier compilation that updated the repository, and how one compilation finds the information of another is also the implementor's. The siblings 2014-GR-8.13-p3 and 2002-GR-8.13-p5 are ruled alike.",
       "refuted": "conformance-suite/implementor-only-refutations/2014-suites-100.jsonl"
     },
     "2014-GR-9.1.12-T1.6": {

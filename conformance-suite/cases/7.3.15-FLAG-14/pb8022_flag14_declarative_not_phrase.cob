@@ -3,6 +3,8 @@
 *> rules: [GR-7.3.15.4-4]
 *> accept: {from: 2023}
 *> requires: [A.3-32, A.3-36]
+*> flag: {kind: directive, at: {from: 2023}}
+*> control: pb8022_flag14_declarative_not_phrase_control
 *> source-format: free
 *>---
 *> §2023:7.3.15.4 GR4 d: an input-output statement that can be specified with an INVALID KEY phrase and "is specified
@@ -11,6 +13,11 @@
 *> declarative runs for it (§2023:9.1.14). WiseOwl's warning is COBOL1621.
 *> Fails if a READ with NOT AT END or NOT INVALID KEY is not flagged, or the declarative does not run for the at
 *> end condition and the invalid key condition of the empty file.
+*> The marked line is flagged. The control,
+*> pb8022_flag14_declarative_not_phrase_control, is the same program
+*> without the directive: its marked line draws no flag. Fails if the
+*> compiler reports no diagnostic at the marked line that it does not
+*> report for the control.
 identification division.
 program-id. PB8022A.
 environment division.
@@ -31,7 +38,7 @@ m1.
   close k
   open i-o k
 >>flag-14 i-o-declarative on
-  read k next not at end display "FOUND" end-read
+  read k next not at end display "FOUND" end-read *> <<
   move "zzzz" to kk
   read k not invalid key display "FOUND" end-read
   stop run.

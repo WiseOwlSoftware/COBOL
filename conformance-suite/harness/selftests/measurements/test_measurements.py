@@ -4,6 +4,7 @@ each failure kind, the record and its checks, the baseline it feeds and the coun
 import json
 import subprocess
 import sys
+import types
 from types import SimpleNamespace
 
 import selftest_cases
@@ -312,6 +313,8 @@ def case_10_wiseowl_is_judged_against_each_tests_own_expectation(expect):
     expect.equal("a negative test fails only when WiseOwl accepts what it must reject",
                  T.bucket_of(_own("a", "FAIL", FLAG_FAIL, "VI.6@1985-MOVE", expect="flag"), own=True),
                  "accepted-must-reject: VI.6@1985-MOVE")
+    expect.equal("a test that is accepted and flagged (kind `directive`) and draws no flag has the bucket of a missing diagnostic",
+                 T.bucket_of(_own("a", "FAIL", FLAG_FAIL, "7.3.14-FLAG-02"), own=True), "accepted-must-reject: 7.3.14-FLAG-02")
     expect("a crash and a hang are the kinds they are, for either kind of test",
            T.bucket_of(_own("a", "NO VERDICT", "the compiler crashed (exit -6)", expect="flag"), own=True).startswith("abend")
            and T.bucket_of(_own("a", "NO VERDICT", "the program exceeded the hang guard (600 s)"), own=True).startswith("hang"))
@@ -691,10 +694,12 @@ def case_25_a_verdict_that_disagrees_with_the_profile_is_reported(expect):
                       {"id": "c", "requires": [], "words": ["EXTRA"]}, {"id": "d", "requires": ["A.4.11"], "words": []},
                       {"id": "e", "requires": [], "words": [], "flagged": True},
                       {"id": "f", "requires": [], "words": [], "implementor-names": ["SUITE-LOCALE"]},
-                      {"id": "g", "requires": [], "words": [], "implementor-names": ["SUITE-SWITCH"]}]}
+                      {"id": "g", "requires": [], "words": [], "implementor-names": ["SUITE-SWITCH"]},
+                      {"id": "h", "requires": [], "words": [], "compilations": []}]}
     entries["85"] = [{"flagged": False, **entry} for entry in entries["85"]]
-    found = T.misapplied(T.load_all(root), {"stub": profile}, {"stub": {"SUITE-SWITCH": "SW1"}}, entries)
-    expect.equal("a PASS of a test the profile declines or whose name the adapter lacks, and a NOT APPLICABLE of one that applies, but not "
+    found = T.misapplied(T.load_all(root), {"stub": profile}, {"stub": types.SimpleNamespace(
+        implementor_names={"SUITE-SWITCH": "SW1"}, repository=None)}, entries)
+    expect.equal("a PASS of a test the profile declines or whose name or repository the adapter lacks, and a NOT APPLICABLE of one that applies, but not "
                  "of a flagged one",
                  [p for p, _ in found], ["measurements/stub/85/a.json", "measurements/stub/85/b.json", "measurements/stub/85/f.json"])
     later = T.config.replace(profile, versions={"3.3": {"A.4.12": "measured"}})

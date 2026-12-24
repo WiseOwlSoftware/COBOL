@@ -4,9 +4,16 @@
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---
+      *> The program collating sequence is STANDARD-1, so the order of the
+      *> characters is not the implementor's.
       *> §2023:8.8.4.2.12. Strongly-typed groups compare element by element.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. STRFIRST.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. SUITE-COMPUTER
+           PROGRAM COLLATING SEQUENCE IS ASCII-ORDER.
+       SPECIAL-NAMES. ALPHABET ASCII-ORDER IS STANDARD-1.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 T TYPEDEF STRONG.

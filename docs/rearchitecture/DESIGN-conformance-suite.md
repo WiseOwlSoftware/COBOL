@@ -212,7 +212,8 @@ The file block holds one field, `source-format` (`fixed` or `free`, required; fi
 | `output-file` | `{name: <file the program leaves in its run directory>, expected: <file beside the test holding its content>}`: the file may be one of `files`, which is there before the run; compared once the process has ended, on the normalization of the standard output, in addition to it, so a rule whose effect shows only after the run unit ends (STOP RUN's implicit CLOSE, §1985:VI.6.24.4 GR2) has an observable. A missing file, a file that differs and an absent expected file are three distinct FAILs, each naming the file. `expected` never ends in `.out`; the files of one test (`files`, `stdin`, `expected`) are distinct. Only an accepted test declares it; it runs solo |
 | `termination` | `normal` or `error`: how the run unit tells the operating system it ended (§3.2), judged on the exit status after the output. The test names `A.3-44`, and an adapter says which statuses mean which. Only an accepted test declares it, at 2002 or later; the exit status of a test that declares none is not judged |
 | `main` | `yes`: the test runs as the run unit's main program, alone; the only test that may write a STOP statement |
-| `build` | WiseOwl tests only: ordered compile steps of a multi-unit test, `"<file>"` or `"<file> > <output>"`, `"{self}"` for the test; it runs solo. Refused in `cases/`: how separate units find each other is implementor-defined |
+| `build` | WiseOwl tests only: ordered compile steps of a multi-unit test, `"<file>"` or `"<file> > <output>"`, `"{self}"` for the test; it runs solo. Refused in `cases/`, whose tests state `compilations` |
+| `compilations` | The compilations of a test that is several, in order, for a rule of the external repository (§2023:8.13): each `<declared file> [update] [check]`, `"{self}"` for the test's own source, the last one. A word asks for its mechanism, and a compilation without the word is made with the mechanism declined; the implementor provides both and documents them (§2023:8.13 p3, p4; §2023:A.1 item 66), so the adapter says how its compiler does each (`repository`, §5), and a test of several compilations is NOT APPLICABLE to a compiler whose adapter names none. They run in the test's one working directory, whose repository holds nothing at the start; a control makes its own, from its own list. A unit has the name of its program as its file name and the extension `.cbl` (a `.cob` file is a test), and writes no placeholder of §3.3. Not at 85, and not with `build` |
 | `servers` | WiseOwl tests only (DESIGN-message-control.md §0 Q9): a map from a message server name to a declared file, `{BALANCE: balsrv.cbl}`. The in-process runner compiles each file as a `build` unit is (its options `wiseowl/options/<id>.<file>.json`) and starts its main program, before the test, as a concurrent run unit serving the name in the test's own MCS directory; it ends them with the test. A name is compared as a server name is (trailing spaces removed, without regard to case); a file's assembly is neither the test's nor a build step's nor another server's. It runs solo. Refused in `cases/`: how a second run unit is started and found is implementor-defined |
 | `environment` | WiseOwl tests only: a map from a runtime variable to its value, `{WISEOWL_COBOL_MCS_SCHEDULED: T1}`, set in the program's process before its run, in that test's process alone (a compile, another test and the harness never see it). A name is `WISEOWL_COBOL_` then upper-case letters, digits and `_`, so no test sets a variable that is not the runtime's; the variables the runner sets for every program (`WISEOWL_COBOL_MCS`, the two default locales) are refused, so each test keeps the pinned locales and its own MCS directory; a value is not empty (the empty string removes a variable on Windows and keeps it on Linux); a name is not blank or repeated. Both runners apply it to the run: the in-process runner through `CutRunner.ProgramPins` (the pins first, then the test's), `run.py` in its operation for a run. A test of `wiseowl/` reaches only the in-process runner (§4), so `generate.py`'s `RUNNER_ENVIRONMENT` names the variables of `ProgramPins`. Refused in `cases/`: which variable configures a run unit is the implementor's. Only an accepted test declares it |
 | `portable` | `unverified` on every migrated test until its clause pass clears it; the suites carry only cleared tests. A test a decision withdrew from the portable suites carries a comment line `*> NOT PORTABLE: <reason>` (or `*> kb/Work PB<n>: NOT PORTABLE.` when a decision note names it), and the generator refuses it without `portable: unverified`, so no clearing (`harness/clear.py`, an edit) puts it back while the note stands. A cleared test whose expectation one edition's text leaves to the implementor, where the other editions' texts fix it, carries `*> NOT PORTABLE AT <edition>[, <edition>]...: <reason>` instead: it stays cleared, and those editions' suites omit it (`Case.withdrawn_at`, as a WiseOwl failure record withdraws a test at its edition); the generator refuses the line on an unverified test and an edition the test is not accepted at |
@@ -289,6 +290,7 @@ diagnostic elsewhere is UNLOCATED, one that also fires on the control NOT DISCRI
 | `archaic` | §2023:4.2.12, F.1 | as `obsolete` | as `obsolete` |
 | `processor-dependent` | §2023:4.2.6 | an element named in `requires` | flagged where the profile does not claim it; accepted where it does |
 | `conformance` | §2023:4.2.2's suboption for 14.8.2, 14.8.3, 9.3.8.2.3 | those subclauses' rows, general rules included | the adapter's `conformance` command |
+| `repository` | §2023:8.13 p4: "to flag differences in prototypes and definitions in the compilation group from the information in the external repository" | the rows of 8.13 | as `directive`, the mechanism enabled by the test's own compilation (`compilations`, §3.1), not by its text |
 | `directive` | FLAG-02 (7.3.14.4), FLAG-14 (7.3.15.4); at 2002 and 2014 FLAG-85, FLAG-NATIVE-ARITHMETIC; POP (7.3.20.4 GR 2) | the directive's rows | the FLAG directives: the ordinary compile, accepted, with a diagnostic at the site, since "the warning mechanism is enabled for that option" (FLAG-NATIVE-ARITHMETIC: "flagging is enabled", §2002:7.2.12.3 GR2). POP: either compile; its warning that "the POP directive was unsuccessful" enables nothing |
 
 **The mechanisms differ by edition**, held as data (S6). The 2014 text's 3.2 (§2014:3.2.1 to 3.2.16) and the 2002 text's 3.1 (§2002:3.1.1 to 3.1.15)
@@ -299,7 +301,7 @@ FLAG-NATIVE-ARITHMETIC at 2014, FLAG-85 and FLAG-NATIVE-ARITHMETIC at 2002. At 8
 "the obsolete flagging feature of the previous COBOL standard" (§2002:F.1 item 1).
 
 **Accepted and flagged.** A `syntax` or `nonstandard` test is never accepted and flagged at one edition. An `obsolete`,
-`archaic` or `directive` test is accepted wherever it is flagged: "An implementation shall support obsolete language
+`archaic`, `directive` or `repository` test is accepted wherever it is flagged: "An implementation shall support obsolete language
 elements of the facilities for which support is claimed" (§2023:4.2.13; §2023:4.2.12 likewise for archaic ones), and "A
 conforming implementation shall support obsolete language elements except for elements that are also optional or
 processor-dependent" (F.2; such a test names the element in `requires`). Because "The interaction between obsolete
@@ -346,6 +348,18 @@ its lines flag.
 3. the test's legs report a diagnostic at a line of its site: PASS;
 4. its flag compile reports a diagnostic the control's does not, elsewhere or unlocated: UNLOCATED;
 5. otherwise: FAIL.
+
+*As built, kinds `directive` and `repository`:* the test names the editions in `accept` and in `flag: {kind: directive, at: ...}`, marks one line, and names its
+`control`, an accepted test that marks the same place and in which the flagged text or the enabled option is missing: the directive is
+not there, or it says OFF. The manifest entry is that of an accepted test with `flag`, `control` and `line` beside its output, and the entry of
+the control carries its own `line`. Both runners judge the control first (steps 1 and 2 above), then the test's ordinary compile, then the marked line,
+then the output. The compile must report more diagnostics at the marked line than the control draws at its own, and a test that does
+not is a FAIL (`no diagnostic at the marked line`, bucket `accepted-must-reject`). So a compiler that ignores the directive fails whatever else it
+says of the line, one that has a remark of its own there passes when the flag comes beside it, and a pair whose control says OFF, or has
+no directive, shows the rules of OFF and of the default too: "If OFF is specified, flagging for the selected option or options is disabled"
+(§2023:7.3.14.4 GR3, §2023:7.3.15.4 GR3). A test has one marked line, so a rule that flags two statements has two tests. A test of this kind also has its
+file in `wiseowl/diagnostics/`, with `warn-at`. The tests of FLAG-85 and FLAG-NATIVE-ARITHMETIC (2002 and 2014) are still plain accepted tests
+whose warning WiseOwl's layer alone holds.
 
 **Run-time violations** are judged only from 2002: common exception processing (§2002:F.2 item 28)
 "is enabled by the TURN compiler directive and changes to the USE statement". The test
@@ -440,6 +454,14 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   are alike in the length it compares, for it selects "the first logical record whose key satisfies the comparison"
   (§2002:14.8.37.3 GR17e.1). The values come from one reading of every statement that stores (`_writes`): the
   literals, VALUE clauses and copies that reach an item (`_RecordContents`), the records of a USING file among them.
+  A relation of two strongly-typed groups reads an order for each pair of their elementary items, "in accordance with the rules for
+  comparison of elementary items" (§2023:8.8.4.2.12 p2): none for numeric items, that of their class for the others
+  (`_Tree.compared_classes`). A type declaration has no storage and describes the items that name it, those of a contained program too
+  where the declaration is GLOBAL (`SourceUnit.types`).
+- **The reader follows the reference format through the compilation group** (`cobol_text.ReferenceFormat`). SOURCE FORMAT, PUSH and
+  POP directives act in library text as in the program (§2023:7.3.22.1), and the handlers of an exception-checking PERFORM keep the
+  format at their first WHEN phrase and give it back at END-PERFORM (§2023:14.9.28.4 GR14). A sequence number read as an operand
+  would refuse a portable test.
 - **The screen format of DISPLAY is not judged by its items' classes**, since its text is not compared (`result-lines`,
   above).
 - **The lint judges only what a run can execute** (`cobol_source.reachable_procedure`, used by `display_issues`,
@@ -1302,7 +1324,10 @@ kb/Conformance burn-down, whose ledger page is the owner's, so a new section the
 - **`harness/run.py`, Python 3 standard library only**, runs on Windows, Linux and z/OS, and executes manifests.
 - **An adapter is configuration**: command templates for compile, run, flag-mode and `conformance` (absent, the
   `conformance` tests are NOT APPLICABLE); how a diagnostic's file and line are read; ASSIGN mapping; file-name limits;
-  crash exit codes; the exit statuses that indicate a normal and an error termination (`termination`, §3.2); the edition map; the names the implementor supplies (`implementor-names`, required, each entry optional:
+  crash exit codes; the exit statuses that indicate a normal and an error termination (`termination`, §3.2); the way a compiler makes the compilations of a test that is several (`repository`: the
+  command that compiles a unit that is not the test's program, and the arguments that ask for the update of the external repository and
+  for the flagging of differences, on and off, which replace the `{repository-options}` argument of the three compile commands; absent,
+  the tests with `compilations` are NOT APPLICABLE); the edition map; the names the implementor supplies (`implementor-names`, required, each entry optional:
   the name the harness writes over a test's placeholder, §3.3); how
   its compile command makes a group's driver the entry (§3; S3 verifies it on both compilers). GnuCOBOL: `cobc -std={std} -fformat={source-format} {edition-options} -x -I . -o {program} {source}`, `{85: cobol85,
   2002: cobol2002, 2014: cobol2014, 2023: cobol2014}` (cobc 3.2 has no 2023 dialect, so 2023 runs at the standard dialect
