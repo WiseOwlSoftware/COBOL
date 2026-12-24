@@ -865,7 +865,8 @@ family and `--list <file>` writes every test with its hits.
   continues. A read of 85|2002 alone says nothing of 2014, so it puts no 1985 rule at 2014.
 - *Only a pass at the edition credits.* `obligations.classify` counts a test of a continued rule when the test accepts the edition
   AND is cleared there (`Case.cleared_at`: in the suite, with no recorded WiseOwl failure at that edition). The pair says that the
-  test may be placed; the run at 2014 decides whether it stays.
+  test may be placed; the run at 2014 decides whether it stays. A test with no failure record counts as cleared before it has run, so
+  `obligations.py --edition 2014 --results DIR` takes the results of `run.py` and fails while a row rests on no test they pass.
 The committed pairs name the digest of everything they were computed from, and the generator refuses them when a text, a catalog,
 the trigger table or the register has another content; `lineage_edge.py --check` recomputes them.
 

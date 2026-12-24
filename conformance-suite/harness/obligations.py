@@ -43,6 +43,7 @@ from __future__ import annotations
 
 import argparse
 import functools
+import json
 import re
 import sys
 from dataclasses import dataclass
@@ -326,6 +327,29 @@ def _facts_of_repository(edition: str = "85") -> tuple[list[RowFacts], list[Any]
     return facts, reader.cases, inputs
 
 
+def unproved(facts: Iterable[RowFacts], cases: Iterable[Any], edition: str, passed: set[str]) -> dict[str, list[str]]:
+    """Each `suite` row of `edition` that rests on no test of `passed` (the tests a run at the edition passed), with the cleared tests
+    it does rest on. A test is cleared where no record says WiseOwl fails it, so one placed at an edition by the rule its row continues
+    (`continuation`) counts there before it has run: this is the check that it ran and passed."""
+    by_id = {c.test_id: c for c in cases}
+    out: dict[str, list[str]] = {}
+    for f in facts:
+        if f.witness == "suite":
+            cleared = [t for t in f.tests if accepts(by_id[t], edition) and by_id[t].cleared_at(edition)]
+            if not passed.intersection(cleared):
+                out[f.rule_id] = cleared
+    return out
+
+
+def passed_in(paths: Iterable[str], edition: str) -> set[str]:
+    """The tests that pass at `edition` in the given result files of `run.py` (`results.json`, or the directory that holds it)."""
+    out: set[str] = set()
+    for path in map(Path, paths):
+        doc = json.loads((path / "results.json" if path.is_dir() else path).read_text(encoding="utf-8"))
+        out |= {r["id"] for r in doc["tests"] if r["edition"] == edition and r["verdict"] == "PASS"}
+    return out
+
+
 def verdict_line(c: dict[str, int], edition: str) -> str:
     kinds = ", ".join(f"{k} {c[k]}" for k in WITNESS)
     return (f"=== OBLIGATIONS {edition}: {c['unmet']} of {c['observable']} observable rows lack a cleared test ({c['rows']} rows: {kinds}) ===")
@@ -336,6 +360,8 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--edition", default="85", help="the edition, as 85 (or 1985), 2002 or 2014")
     ap.add_argument("--repair-headers", action="store_true",
                     help="add every `header-omits` row to the header of each accepted-at-the-edition test its test-ref names")
+    ap.add_argument("--results", metavar="PATH", nargs="+",
+                    help="results of run.py at the edition: list each `suite` row that rests on no test they pass, and fail if there is one")
     args = ap.parse_args(argv)
     edition = suite_edition(args.edition)
     facts, cases, _ = facts_of_repository(edition)
@@ -345,6 +371,12 @@ def main(argv: list[str]) -> int:
         print(f"  repaired {sum(len(v) for v in todo.values())} row name(s) in {changed} header(s)")
         return 0
     print(verdict_line(counts(facts), edition))
+    if args.results:
+        left = unproved(facts, cases, edition, passed_in(args.results, edition))
+        for rule_id, tests in sorted(left.items()):
+            print(f"  not shown to pass at {edition}: {rule_id} ({', '.join(tests)})")
+        print(f"=== OBLIGATIONS {edition}, SHOWN BY A RUN: {'GREEN' if not left else 'RED'} - {len(left)} suite row(s) rest on no test the results pass ===")
+        return 1 if left else 0
     return 0
 
 

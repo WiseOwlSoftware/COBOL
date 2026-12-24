@@ -274,6 +274,24 @@ def case_16_a_test_of_a_continued_rule_credits_a_row_only_where_it_passes(expect
     expect.equal("no edge ends at 2023: its rows continue nothing", list(T.continuation("2023", NS(edge_credits=credits))(_row("GR-1"))), [])
 
 
+def case_17_a_row_is_shown_by_a_run_only_through_a_test_the_run_passes(expect):
+    import json
+    import tempfile
+    from pathlib import Path
+    rows = [_row(f"2014-GR-{n}") for n in (1, 2, 3)]
+    cases = [Case("t-ran", ("2014-GR-1",), ("2014",), in_suite=True), Case("t-failed", ("2014-GR-2",), ("2014",), in_suite=True),
+             Case("t-not-run", ("2014-GR-1", "2014-GR-3"), ("2014",), in_suite=True)]
+    facts = T.classify(rows, cases, diagnostics={}, determined=lambda r: False, derived=lambda r: False, test_refs=lambda r: [], edition="2014")
+    with tempfile.TemporaryDirectory() as tmp:
+        (Path(tmp) / "results.json").write_text(json.dumps({"tests": [
+            {"id": "t-ran", "edition": "2014", "verdict": "PASS"}, {"id": "t-failed", "edition": "2014", "verdict": "FAIL"},
+            {"id": "t-not-run", "edition": "2002", "verdict": "PASS"}]}), encoding="utf-8")
+        passed = T.passed_in([tmp], "2014")
+    expect.equal("a pass at another edition and a failure are no pass", passed, {"t-ran"})
+    expect.equal("each cleared row no passing test witnesses, with its tests", T.unproved(facts, cases, "2014", passed),
+                 {"2014-GR-2": ["t-failed"], "2014-GR-3": ["t-not-run"]})
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))
