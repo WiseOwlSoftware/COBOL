@@ -5,7 +5,6 @@
       *> accept: [2002, 2014]
       *> requires: [2002-B.3-24, 2002-B.3-28, 2014-A.4.6]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:9.1.6 (A.1 item 78) — whether the ability to share a
       *>   physical file is a fixed file attribute: documented "No"

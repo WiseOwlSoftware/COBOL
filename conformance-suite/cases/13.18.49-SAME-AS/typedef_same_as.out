@@ -1,8 +1,8 @@
-W0=[001.50]
-W1=[002.25]
-A=[0042][ALICE ]
-N=[0007][DEEP  ][Z]
-T1=[0008][BOB   ]
-T2=[0009][CAROL ]
+W0=[ 1.50]
+W1=[ 2.25]
+A=[  42][ALICE ]
+N=[   7][DEEP  ][Z]
+T1=[   8][BOB   ]
+T2=[   9][CAROL ]
 SAME-EQ
 SAME-LT

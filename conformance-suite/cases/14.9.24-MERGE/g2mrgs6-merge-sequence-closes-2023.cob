@@ -4,7 +4,6 @@
       *> accept: {from: 2014}
       *> requires: [A.4.12]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.24.4 GR6 -- USING records out of KEY order: "the
       *> EC-SORT-MERGE-SEQUENCE exception condition is set to exist,
@@ -39,6 +38,12 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2MRGS6B.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+      *> The sequence is named, so no order rests on the native one.
+       OBJECT-COMPUTER.
+           PROGRAM COLLATING SEQUENCE IS SUITE-SEQUENCE.
+       SPECIAL-NAMES.
+           ALPHABET SUITE-SEQUENCE IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT M-A ASSIGN TO "g2mrgs6xa.dat"

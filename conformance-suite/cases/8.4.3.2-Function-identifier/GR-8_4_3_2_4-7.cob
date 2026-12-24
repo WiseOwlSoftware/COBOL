@@ -3,7 +3,6 @@
       *> rules: [GR-8.4.3.2.4-7, 2014-GR-8.4.2.2.3-7]
       *> accept: {from: 2014}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.4.3.2.4 GR7 (Function-identifier). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -42,10 +41,18 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 A PIC X VALUE "A".
+       01  FN-CHKOMIT-E1 PIC X(2).
+       01  FN-CHKOMIT-E2 PIC X(2).
+       01  FN-CHKOMIT-E3 PIC X(2).
+       01  FN-CHKOMIT-E4 PIC X(2).
        PROCEDURE DIVISION.
-           DISPLAY FUNCTION CHKOMIT(A A)
-           DISPLAY FUNCTION CHKOMIT(OMITTED A)
-           DISPLAY FUNCTION CHKOMIT(A)
-           DISPLAY FUNCTION CHKOMIT(OMITTED)
+           MOVE FUNCTION CHKOMIT (A A) TO FN-CHKOMIT-E1
+           DISPLAY FN-CHKOMIT-E1
+           MOVE FUNCTION CHKOMIT (OMITTED A) TO FN-CHKOMIT-E2
+           DISPLAY FN-CHKOMIT-E2
+           MOVE FUNCTION CHKOMIT (A) TO FN-CHKOMIT-E3
+           DISPLAY FN-CHKOMIT-E3
+           MOVE FUNCTION CHKOMIT (OMITTED) TO FN-CHKOMIT-E4
+           DISPLAY FN-CHKOMIT-E4
            STOP RUN.
        END PROGRAM MAINP.

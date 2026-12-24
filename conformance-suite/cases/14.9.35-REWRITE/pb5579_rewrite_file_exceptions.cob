@@ -4,9 +4,9 @@
 *>    2014-DOC-A.4.12-1, 2014-GR-14.9.33.3-20, 2014-GR-14.9.33.3-14,
 *>    2014-GR-14.9.33.3-16]
 *> accept: {from: 2002}
+*> portable: unverified
 *> requires: [A.3-32, A.3-35, A.4.13]
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB5579 - the exception paths of REWRITE FILE file-name-1 FROM identifier-1 (I11): the operand IS the implicit record
 *> (§2023:14.9.35.4 GR9), so its own byte count decides the status.

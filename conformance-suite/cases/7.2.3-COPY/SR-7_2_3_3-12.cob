@@ -4,7 +4,6 @@
       *> accept: {from: 2014}
       *> files: [CPY12A.cpy]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:7.2.3.3 SR12 (COPY statement). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -17,7 +16,11 @@
        WORKING-STORAGE SECTION.
        COPY CPY12A REPLACING LEADING ==PRE-== BY ==NEW-==.
        COPY CPY12A REPLACING LEADING ==PRE-== BY ====.
+       01  NEW-FLD-E PIC X(5).
+       01  FLD-E PIC X(5).
        PROCEDURE DIVISION.
-           DISPLAY NEW-FLD
-           DISPLAY FLD
+           MOVE NEW-FLD TO NEW-FLD-E
+           DISPLAY NEW-FLD-E
+           MOVE FLD TO FLD-E
+           DISPLAY FLD-E
            STOP RUN.

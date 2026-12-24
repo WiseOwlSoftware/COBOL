@@ -10,7 +10,6 @@
       *> accept: [2014]
       *> requires: [2014-A.3-8, 2014-A.3-16]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1196 + PB1147 - the ROUNDED phrase and the size error
       *> condition on a FLOATING-POINT resultant identifier.
@@ -49,6 +48,7 @@
        01 W   PIC -9.9(11).
        01 WD  PIC -9.9(17).
        01 WB  PIC -9(9).
+       01  D-E PIC 9.9.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE F1 = 0.1
@@ -116,7 +116,8 @@
                ON SIZE ERROR DISPLAY "D COMPUTE 1/30 SIZE ERROR "
                    FUNCTION TRIM (FUNCTION EXCEPTION-STATUS)
            END-COMPUTE
-           DISPLAY "D UNCHANGED       " D
+           MOVE D TO D-E
+           DISPLAY "D UNCHANGED       " D-E
        >>TURN EC-SIZE CHECKING OFF
            COMPUTE F1 ROUNDED MODE IS PROHIBITED = 0.1
            MOVE F1 TO W DISPLAY "F1 UNCHECKED      " W

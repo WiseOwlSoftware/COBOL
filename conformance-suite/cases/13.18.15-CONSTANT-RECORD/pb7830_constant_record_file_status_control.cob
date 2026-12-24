@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.15.3-2, 2014-SR-13.18.15.2-2]
       *> accept: {from: 2014}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.15.3 SR2 (§2014:13.18.15.2): neither the subject
       *> of a CONSTANT RECORD clause nor an item subordinate to it

@@ -3,7 +3,6 @@
 *> rules: [SR-13.10.3-2, 2014-SR-13.10.2-2]
 *> accept: [2002, 2014]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB780 - the slot witnesses ConstantNameLiteralPositionDriftTests reads: each statement writes a
       *> constant-name in a literal slot of the grammar that no other golden witnessed. The constant entry's own
@@ -50,15 +49,27 @@
        01  M   PIC 99.
        01  R   PIC X(6) VALUE SPACES.
        01  PP  USAGE PROGRAM-POINTER.
+       01  Q-E PIC X.
+       01  M-E PIC Z9.
+       01  K2-E PIC X(4).
+       01  NX-E PIC X(3).
        PROCEDURE DIVISION.
        MAIN-P.
-           DISPLAY "K2=" K2.
+           MOVE K2 TO K2-E
+           DISPLAY "K2=" K2-E.
            MOVE KX TO NX.
-           DISPLAY "NX=" NX.
+           IF NX = N"NAT"
+               MOVE "NAT" TO NX-E
+           ELSE
+               MOVE ALL "?" TO NX-E
+           END-IF
+           DISPLAY "NX=" NX-E.
            COMPUTE Q = KG * 4.
-           DISPLAY "Q=" Q.
+           MOVE Q TO Q-E
+           DISPLAY "Q=" Q-E.
            MULTIPLY 2 BY KN GIVING M.
-           DISPLAY "M=" M.
+           MOVE M TO M-E
+           DISPLAY "M=" M-E.
            MOVE PB780WC :: "CAT" (K1 K2) TO R.
            DISPLAY "R=" R.
            CALL "PB780WV" AS NESTED USING BY VALUE KN.
@@ -68,10 +79,13 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB780WV.
        DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  LV-E PIC ZZZ9.
        LINKAGE SECTION.
        01  LV PIC 9(4).
        PROCEDURE DIVISION USING BY VALUE LV.
-           DISPLAY "LV=" LV.
+           MOVE LV TO LV-E
+           DISPLAY "LV=" LV-E.
            GOBACK.
        END PROGRAM PB780WV.
        END PROGRAM PB780WS.

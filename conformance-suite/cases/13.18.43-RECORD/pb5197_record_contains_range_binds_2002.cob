@@ -3,8 +3,8 @@
       *> rules: [GR-13.18.43.4-19, 2014-GR-9.1.12.6-4,
       *>    2014-GR-13.18.43.3-18, 2014-GR-13.18.43.3-19]
       *> accept: {from: 2002}
-      *> source-format: fixed
       *> portable: unverified
+      *> source-format: fixed
       *>---
       *> kb/Work PB5197 - a WRITE outside RECORD CONTAINS integer-4 TO integer-5 is unsuccessful, from COBOL-2002.
       *>

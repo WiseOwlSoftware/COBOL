@@ -4,7 +4,6 @@
 *> accept: {from: 2014}
 *> requires: [A.4.5, A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1937 - a VARIABLE-LENGTH GROUP crossing a Format-2 CALL boundary into a
       *> formal whose DYNAMIC LENGTH LIMIT is SMALLER than the argument's content.
@@ -36,16 +35,20 @@
           05 H PIC X VALUE "H".
           05 D PIC X DYNAMIC LENGTH LIMIT 10.
           05 F PIC X VALUE "F".
+       01  FN-LENGTH-E1 PIC ZZZZZZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            MOVE "abcdefgh" TO D OF G
            CALL "PB1937B" AS NESTED USING G
-           DISPLAY "A [" G "] " FUNCTION LENGTH(D OF G)
+           MOVE FUNCTION LENGTH (D OF G) TO FN-LENGTH-E1
+           DISPLAY "A [" G "] " FN-LENGTH-E1
            CALL "PB1937C" AS NESTED USING G
-           DISPLAY "C [" G "] " FUNCTION LENGTH(D OF G)
+           MOVE FUNCTION LENGTH (D OF G) TO FN-LENGTH-E1
+           DISPLAY "C [" G "] " FN-LENGTH-E1
            MOVE "ab" TO D OF G
            CALL "PB1937B" AS NESTED USING G
-           DISPLAY "E [" G "] " FUNCTION LENGTH(D OF G)
+           MOVE FUNCTION LENGTH (D OF G) TO FN-LENGTH-E1
+           DISPLAY "E [" G "] " FN-LENGTH-E1
            STOP RUN.
 
        IDENTIFICATION DIVISION.

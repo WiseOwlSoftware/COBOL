@@ -3,7 +3,6 @@
       *> rules: [2014-AR-15.89.2-1, 2014-RV-15.89-T1.1]
       *> accept: [2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:15.89.2 AR1 (TRIM function). An output test: the program
       *> must translate and run at 2014 and DISPLAY exactly the lines

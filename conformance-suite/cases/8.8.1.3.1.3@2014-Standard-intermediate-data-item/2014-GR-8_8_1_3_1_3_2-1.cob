@@ -4,7 +4,6 @@
       *> accept: [2014]
       *> requires: [2014-A.3-5, 2014-A.4.2]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:8.8.1.3.1.3.2 GR1 (Standard intermediate data item). An
       *> output test: the program must translate and run at 2014 and
@@ -19,11 +18,13 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 R PIC 9.
+       01  R-E PIC X.
        PROCEDURE DIVISION.
       *> 1 / 3 has 32 threes; the literal has 31. Unrounded, the
       *> second argument is the greater.
            MOVE FUNCTION ORD-MAX(
                .3333333333333333333333333333333,
                1 / 3) TO R
-           DISPLAY "ORD-MAX " R
+           MOVE R TO R-E
+           DISPLAY "ORD-MAX " R-E
            STOP RUN.

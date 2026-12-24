@@ -5,7 +5,6 @@
 *> accept: [2014]
 *> requires: [2014-A.4.4]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB981 - determination D-FRA (docs/CONFORMANCE.md section 3): an FD/SD record that is a
       *> dynamic-length item or a variable-length group is an OUT-OF-LINE record. ISO 13.18.33.4 GR3 makes
@@ -23,6 +22,12 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB981VL.
        ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+*> The sequence is named, so no order rests on the native one.
+OBJECT-COMPUTER.
+    PROGRAM COLLATING SEQUENCE IS SUITE-SEQUENCE.
+SPECIAL-NAMES.
+    ALPHABET SUITE-SEQUENCE IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT F ASSIGN TO "pb981vl.dat"
@@ -57,6 +62,13 @@
        01 SR.
           05 SK PIC X(2).
           05 SV PIC X DYNAMIC LENGTH LIMIT 10.
+       WORKING-STORAGE SECTION.
+       01  FN-LENGTH-E1 PIC ZZZZZZZZ9.
+       01  FN-LENGTH-E2 PIC ZZZZZZZZ9.
+       01  FN-LENGTH-E3 PIC ZZZZZZZZ9.
+       01  GA-E PIC Z9.
+       01  FN-LENGTH-E4 PIC ZZZZZZZZ9.
+       01  FN-LENGTH-E5 PIC ZZZZZZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            OPEN OUTPUT F
@@ -72,9 +84,11 @@
            OPEN INPUT F
            PERFORM 3 TIMES
              READ F
-             DISPLAY "A=[" A "] D=[" D "] LD=" FUNCTION LENGTH(D)
+             MOVE FUNCTION LENGTH (D) TO FN-LENGTH-E1
+             MOVE FUNCTION LENGTH (R3) TO FN-LENGTH-E2
+             DISPLAY "A=[" A "] D=[" D "] LD=" FN-LENGTH-E1
                  " B=[" B "] R2=[" R2 "] R3=[" R3 "] LR3="
-                 FUNCTION LENGTH(R3)
+                 FN-LENGTH-E2
            END-PERFORM
            CLOSE F
       *> the implied format 2 frames each record at its written length (ISO 13.18.43.4 GR13 c)
@@ -89,7 +103,9 @@
            OPEN INPUT G
            PERFORM 2 TIMES
              READ G
-             DISPLAY "GA=" GA " GD=[" GD "] L=" FUNCTION LENGTH(GD)
+             MOVE FUNCTION LENGTH (GD) TO FN-LENGTH-E3
+             MOVE GA TO GA-E
+             DISPLAY "GA=" GA-E " GD=[" GD "] L=" FN-LENGTH-E3
            END-PERFORM
            CLOSE G
       *> SAME RECORD AREA (ISO 12.4.6.4.4 GR2): a READ of H makes the record available in K's KR too
@@ -99,7 +115,8 @@
            CLOSE H
            OPEN INPUT H
            READ H
-           DISPLAY "KR=[" KR "] L=" FUNCTION LENGTH(KR)
+           MOVE FUNCTION LENGTH (KR) TO FN-LENGTH-E4
+           DISPLAY "KR=[" KR "] L=" FN-LENGTH-E4
            CLOSE H
       *> an SD variable-length record: RELEASE sends the contiguous image, RETURN decomposes it
            SORT S ON ASCENDING KEY SK
@@ -119,5 +136,6 @@
        P-OUT.
            PERFORM 3 TIMES
              RETURN S AT END DISPLAY "EOF" END-RETURN
-             DISPLAY "SK=" SK " SV=[" SV "] L=" FUNCTION LENGTH(SV)
+             MOVE FUNCTION LENGTH (SV) TO FN-LENGTH-E5
+             DISPLAY "SK=" SK " SV=[" SV "] L=" FN-LENGTH-E5
            END-PERFORM.

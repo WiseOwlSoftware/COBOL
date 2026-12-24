@@ -3,7 +3,6 @@
       *> rules: [GR-13.10.4-3, GR-13.10.4-4, 2014-GR-13.10.3-4]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:13.10.4 GR4 — a constant AS arithmetic-expression is
       *>   truncated to an integer
@@ -54,6 +53,8 @@
           05 W-ENT PIC X(2) OCCURS K-HALF.
        01 W-LEN  PIC 99.
        01 W-N    PIC 99.
+       01  W-LEN-E PIC Z9.
+       01  W-N-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN.
            MOVE K-HALF TO W-E.
@@ -69,7 +70,9 @@
            MOVE "ABCDE" TO W-TXT.
            DISPLAY "[" W-TXT "]".
            MOVE FUNCTION LENGTH(W-TAB) TO W-LEN.
-           DISPLAY "TABLEN=" W-LEN.
+           MOVE W-LEN TO W-LEN-E
+           DISPLAY "TABLEN=" W-LEN-E.
            COMPUTE W-N = 10 * K-HALF + K-NEG.
-           DISPLAY "ARITH=" W-N.
+           MOVE W-N TO W-N-E
+           DISPLAY "ARITH=" W-N-E.
            STOP RUN.

@@ -4,7 +4,6 @@
       *> accept: [2014]
       *> requires: [2014-A.4.10]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:13.18.39.2 SR3 (PAGE clause). An output test: the program
       *> must translate and run at 2014 and DISPLAY exactly the lines

@@ -4,7 +4,6 @@
 *> accept: [2014]
 *> requires: [2014-A.4.4, 2014-A.4.11]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1118 - ISO 14.6.13.2 rule 5: "When the internal format of a dynamic-length
       *> elementary item is not correctly formed or does not agree with the corresponding DYNAMIC

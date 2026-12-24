@@ -5,7 +5,6 @@
       *> accept: {from: 2002}
       *> requires: [A.4.6]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB4420 (owner decision 2026-11-01, follow GnuCOBOL) -
       *> ISO 8.1.3.2 4) b): "An uppercase extended letter is treated as

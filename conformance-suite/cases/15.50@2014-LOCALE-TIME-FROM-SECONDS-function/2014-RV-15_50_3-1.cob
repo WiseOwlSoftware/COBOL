@@ -2,9 +2,9 @@
       *> id: 2014-RV-15_50_3-1
       *> rules: [2014-RV-15.50.3-1]
       *> accept: [2014]
+      *> portable: unverified
       *> requires: [2014-A.4.8, 2014-A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:15.50.3 RV1 (LOCALE-TIME-FROM-SECONDS function). An
       *> output test: the program must translate and run at 2014 and

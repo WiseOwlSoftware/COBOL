@@ -1998,7 +1998,10 @@ Revision 4 (kb/Work PB6046) orders the work in stages, COBOL-85 first (decision 
    already, and a move of it to another numeric-edited item is one §1985:VI.6.19.4 GR3d forbids), moves only a DISPLAY
    it rewrites to a line of its own (the test's layout may be what it witnesses), and reads no pseudo-text as statements; `harness/clear.py` removes `portable: unverified` from every
    test accepted at 85 and restores each test `generate.py --check` refuses with the lint's reason, which is the
-   residue's cause. Both run at the repository root over EVERY `cases/` folder that holds a test accepted at 85, not only
+   residue's cause. `clear.py --from FILE` narrows it to the tests a file names, and `rewrite.py --items FILE` shows an item or a
+   function's result the lint refuses and the rewrite does not reach by itself (boolean, typed, a constant) through an item of the
+   PICTURE the file gives, proved by the same run. The lint does not see locale content held in an item (kb/Work PB9153), so a
+   test that names a locale is read for it. Both run at the repository root over EVERY `cases/` folder that holds a test accepted at 85, not only
    `cases/*@1985-*`: a 2023-numbered clause folder (`11.10-PROGRAM-ID`) holds tests that accept at 85 too.
    A test accepted at other editions as well clears only when WiseOwl passes it at each of them, and a rewrite that
    zero-suppresses a displayed number does the same to the test's per-edition `.out` files. Their self-tests are

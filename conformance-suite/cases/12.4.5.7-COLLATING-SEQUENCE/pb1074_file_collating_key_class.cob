@@ -5,7 +5,6 @@
 *> accept: [2002, 2014]
 *> requires: [2002-B.3-27, 2014-A.3-35]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1074 — the file-control COLLATING SEQUENCE applies BY THE KEY'S CLASS (ISO §2023:12.4.5.7.4):
       *> GR2 "An alphanumeric collating sequence referenced by alphabet-name-1 applies to any record keys of

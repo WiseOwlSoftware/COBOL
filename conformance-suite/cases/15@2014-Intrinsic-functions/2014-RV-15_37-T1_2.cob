@@ -3,7 +3,6 @@
       *> rules: [2014-RV-15.37-T1.2]
       *> accept: [2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:15.37 Table 1 row 2 (Intrinsic functions). An output
       *> test: the program must translate and run at 2014 and DISPLAY

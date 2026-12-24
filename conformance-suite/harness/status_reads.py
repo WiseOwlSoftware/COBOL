@@ -130,6 +130,8 @@ def main(argv: list[str]) -> int:
     reader.read_tree()
     cases = reader.cases
     cobol = args.cobol or str(REPO / "src" / "WiseOwl.Cobol.Cli" / "bin" / "Debug" / "net11.0" / "cobol.exe")
+    if shutil.which(cobol) is None:   # every test would read `unrun`, a record of nothing measured
+        ap.error(f"no compiler at {cobol}: build the tree's Debug configuration or name one with --cobol")
     if args.survey:
         chosen = sorted((c for c in cases if c.tree == "cases" and args.edition in c.accept and reads.FILE_WORD in c.words), key=lambda c: c.test_id)
     else:

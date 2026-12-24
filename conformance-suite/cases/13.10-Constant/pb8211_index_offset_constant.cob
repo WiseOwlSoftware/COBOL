@@ -3,7 +3,6 @@
 *> rules: [SR-13.10.3-2, 2002-SR-13.9.2-2, 2014-SR-13.10.2-2, FMT-8.4.2.3.2, 2002-FMT-8.4.1.2.1]
 *> accept: {from: 2002}
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB8211. "constant-name-1 may be used anywhere that a format specifies a literal of the class and category of
 *> constant-name-1" (§2002:13.9.2 SR2, §2014:13.10.2 SR2, §2023:13.10.3 SR2), and an integer-n of a format is an integer literal

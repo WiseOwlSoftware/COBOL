@@ -3,7 +3,6 @@
       *> rules: [2014-SR-13.16.2-12]
       *> accept: [2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:13.16.2 SR12 (Data description entry). An output test:
       *> the program must translate and run at 2014 and DISPLAY exactly
@@ -17,7 +16,9 @@
        01  T.
            05  F PIC X(2) VALUE "AB".
        01  C CONSTANT RECORD SAME AS T.
+       01  C-E PIC X(2).
        PROCEDURE DIVISION.
        MAIN.
-           DISPLAY "[" C "]".
+           MOVE C TO C-E
+           DISPLAY "[" C-E "]".
            STOP RUN.

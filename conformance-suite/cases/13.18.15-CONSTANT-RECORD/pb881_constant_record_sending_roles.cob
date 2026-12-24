@@ -4,7 +4,6 @@
 *>    2014-SR-13.18.15.2-2]
 *> accept: {from: 2014}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB881 — the POSITIVE half of ISO 13.18.15.3 SR2: the rule bars a CONSTANT RECORD only as a
       *> RECEIVING data item, so every SENDING use stays legal. The fix routes each verb's operand by its ROLE,
@@ -22,10 +21,14 @@
        01 S.
           05 F1 PIC X(3) VALUE "new".
        01 CN PIC 9(4) VALUE 0.
+       01  CN-E PIC ZZZ9.
+       01  CA-E PIC X(5).
        PROCEDURE DIVISION.
        MAIN.
            INSPECT CA TALLYING CN FOR ALL "a"
-           DISPLAY "CN=" CN " CA=[" CA "]"
+           MOVE CN TO CN-E
+           MOVE CA TO CA-E
+           DISPLAY "CN=" CN-E " CA=[" CA-E "]"
            MOVE CORRESPONDING CG TO S
            DISPLAY "F1=[" F1 OF S "] CG=[" F1 OF CG "]"
            STOP RUN.

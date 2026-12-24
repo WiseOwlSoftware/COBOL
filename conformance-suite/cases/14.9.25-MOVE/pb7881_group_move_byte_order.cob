@@ -5,7 +5,6 @@
       *> accept: {from: 2014}
       *> requires: [A.3-17, A.3-18]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB7881 - ISO 2023:14.9.25.4 GR4 (2014:14.9.24.3 GR4): a
       *> group move is "treated exactly as if it were an alphanumeric to

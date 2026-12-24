@@ -4,7 +4,6 @@
       *>    2014-RV-15.55-T1.3, 2014-RV-15.59-T1.3]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB7916. Table 1 gives Index for Index
       *> (§2023:15.59.1, §2023:15.63.1; §2002:15.47, §2002:15.51),
@@ -19,6 +18,13 @@
       *> for a numeric one, since the arguments then disagree in class.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB7916NEST.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+      *> The sequence is named, so no order rests on the native one.
+       OBJECT-COMPUTER.
+           PROGRAM COLLATING SEQUENCE IS SUITE-SEQUENCE.
+       SPECIAL-NAMES.
+           ALPHABET SUITE-SEQUENCE IS STANDARD-1.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 T.

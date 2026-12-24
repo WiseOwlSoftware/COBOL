@@ -3,10 +3,10 @@
 *> rules: [GR-13.18.51.4-2, GR-13.18.51.4-4, GR-9.1.13.7-5, GR-13.18.24.4-2,
 *>    2014-GR-9.1.12.6-5, 2014-GR-13.18.51.3-2]
 *> accept: {from: 2002}
+*> portable: unverified
 *> constructs: [format-clause-2002, select-when-clause-2002]
 *> requires: [A.4.8]
 *> source-format: free
-*> portable: unverified
 *>---
 *> A WRITE that names record-name-1 (no FILE phrase) of a FORMAT file whose entries carry SELECT WHEN clauses, for a record whose tag no clause selects.
 *> 2002 (.2002.out): §2002:13.16.49.3 GR1 (cite.py --check) "Any SELECT WHEN clauses of record description entries specified in the file section are

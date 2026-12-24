@@ -5,7 +5,6 @@
       *> accept: [2014]
       *> requires: [2014-A.4.3]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:14.6.12.1.5 Table 14 row 13 (Exception conditions). An
       *> output test: the program must translate and run at 2014 and

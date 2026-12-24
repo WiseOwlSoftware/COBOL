@@ -4,9 +4,9 @@
       *>    2014-GR-14.9.33.3-8, 2014-DOC-A.4.12-1,
       *>    2014-GR-14.9.33.3-16]
       *> accept: {from: 2002}
+      *> portable: unverified
       *> requires: [A.3-32, A.3-35, A.4.13]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB7272 - REWRITE FILE file-name-1 FROM a value whose
       *> length is known only at run time: an intrinsic function's
@@ -77,6 +77,7 @@
            05 WC PIC 99 VALUE 8.
            05 WE PIC X OCCURS 1 TO 20 DEPENDING ON WC.
        01  I PIC 9.
+       01  RN-E PIC X(5).
        PROCEDURE DIVISION.
            OPEN OUTPUT F
            PERFORM VARYING I FROM 1 BY 1 UNTIL I > 6
@@ -123,6 +124,11 @@
            CLOSE FN
            OPEN INPUT FN
            READ FN
-           DISPLAY "[" RN "]"
+           IF RN = N"HELLO"
+               MOVE "HELLO" TO RN-E
+           ELSE
+               MOVE ALL "?" TO RN-E
+           END-IF
+           DISPLAY "[" RN-E "]"
            CLOSE FN
            STOP RUN.

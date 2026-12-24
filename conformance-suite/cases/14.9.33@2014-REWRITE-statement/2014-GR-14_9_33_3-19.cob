@@ -2,9 +2,9 @@
       *> id: 2014-GR-14_9_33_3-19
       *> rules: [2014-GR-14.9.33.3-19]
       *> accept: [2014]
+      *> portable: unverified
       *> requires: [2014-A.3-26, 2014-A.3-29, 2014-A.4.12]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:14.9.33.3 GR19 on files with RECORD VARYING 2 TO 6.
       *> X (indexed, DEPENDING ON): record-name-1 of 1 and of 7

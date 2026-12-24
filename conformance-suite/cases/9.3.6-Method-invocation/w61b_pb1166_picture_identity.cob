@@ -9,7 +9,6 @@
 *>    2014-SR-14.8.1-p2]
 *> accept: {from: 2002}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1166 - "the same PICTURE clause" across source
       *> elements, and the bit / national group pairing, the ACCEPT half.
@@ -68,6 +67,12 @@
           05 GB1 PIC 1(4).
           05 GB2 PIC 1(4).
        01 EB PIC 1(8) USAGE BIT.
+       01  GN1-E PIC X(2).
+       01  GN2-E PIC X(3).
+       01  EN-E PIC X(5).
+       01  GB1-E PIC X(4).
+       01  GB2-E PIC X(4).
+       01  EB-E PIC X(8).
        PROCEDURE DIVISION.
        MAIN.
            INVOKE W61BPB1166C "NEW" RETURNING O
@@ -77,20 +82,53 @@
            DISPLAY "DPC [" RDPC "]"
            MOVE N"VWXYZ" TO GN
            INVOKE O "TAKEN" USING GN
-           DISPLAY "NG1 [" GN1 "][" GN2 "]"
+           IF GN1 = N"KL"
+               MOVE "KL" TO GN1-E
+           ELSE
+               MOVE ALL "?" TO GN1-E
+           END-IF
+           IF GN2 = N"MNO"
+               MOVE "MNO" TO GN2-E
+           ELSE
+               MOVE ALL "?" TO GN2-E
+           END-IF
+           DISPLAY "NG1 [" GN1-E "][" GN2-E "]"
            MOVE N"PQRST" TO EN
            INVOKE O "TAKEG" USING EN
-           DISPLAY "NG2 [" EN "]"
+           IF EN = N"UVRST"
+               MOVE "UVRST" TO EN-E
+           ELSE
+               MOVE ALL "?" TO EN-E
+           END-IF
+           DISPLAY "NG2 [" EN-E "]"
            MOVE B"11000011" TO GB
            INVOKE O "TAKEB" USING GB
-           DISPLAY "BG1 [" GB1 "][" GB2 "]"
+           MOVE GB1 TO GB1-E
+           MOVE GB2 TO GB2-E
+           DISPLAY "BG1 [" GB1-E "][" GB2-E "]"
            MOVE B"10100101" TO EB
            INVOKE O "TAKEBG" USING EB
-           DISPLAY "BG2 [" EB "]"
+           MOVE EB TO EB-E
+           DISPLAY "BG2 [" EB-E "]"
            CALL "W61BRN" AS NESTED RETURNING GN
-           DISPLAY "RN1 [" GN1 "][" GN2 "]"
+           IF GN1 = N"AB"
+               MOVE "AB" TO GN1-E
+           ELSE
+               MOVE ALL "?" TO GN1-E
+           END-IF
+           IF GN2 = N"CDE"
+               MOVE "CDE" TO GN2-E
+           ELSE
+               MOVE ALL "?" TO GN2-E
+           END-IF
+           DISPLAY "RN1 [" GN1-E "][" GN2-E "]"
            CALL "W61BRG" AS NESTED RETURNING EN
-           DISPLAY "RN2 [" EN "]"
+           IF EN = N"FGHIJ"
+               MOVE "FGHIJ" TO EN-E
+           ELSE
+               MOVE ALL "?" TO EN-E
+           END-IF
+           DISPLAY "RN2 [" EN-E "]"
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. W61BRN.
@@ -144,38 +182,66 @@
        END METHOD GETD.
        METHOD-ID. TAKEN.
        DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01  PN-E PIC X(5).
        LINKAGE SECTION.
        01 PN PIC N(5).
        PROCEDURE DIVISION USING PN.
-           DISPLAY "TAKEN sees [" PN "]"
+           IF PN = N"VWXYZ"
+               MOVE "VWXYZ" TO PN-E
+           ELSE
+               MOVE ALL "?" TO PN-E
+           END-IF
+           DISPLAY "TAKEN sees [" PN-E "]"
            MOVE N"KLMNO" TO PN.
        END METHOD TAKEN.
        METHOD-ID. TAKEG.
        DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01  PG1-E PIC X(2).
+       01  PG2-E PIC X(3).
        LINKAGE SECTION.
        01 PG GROUP-USAGE NATIONAL.
           05 PG1 PIC N(2).
           05 PG2 PIC N(3).
        PROCEDURE DIVISION USING PG.
-           DISPLAY "TAKEG sees [" PG1 "][" PG2 "]"
+           IF PG1 = N"PQ"
+               MOVE "PQ" TO PG1-E
+           ELSE
+               MOVE ALL "?" TO PG1-E
+           END-IF
+           IF PG2 = N"RST"
+               MOVE "RST" TO PG2-E
+           ELSE
+               MOVE ALL "?" TO PG2-E
+           END-IF
+           DISPLAY "TAKEG sees [" PG1-E "][" PG2-E "]"
            MOVE N"UV" TO PG1.
        END METHOD TAKEG.
        METHOD-ID. TAKEB.
        DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01  PE-E PIC X(8).
        LINKAGE SECTION.
        01 PE PIC 1(8) USAGE BIT.
        PROCEDURE DIVISION USING PE.
-           DISPLAY "TAKEB sees [" PE "]"
+           MOVE PE TO PE-E
+           DISPLAY "TAKEB sees [" PE-E "]"
            MOVE B"11110000" TO PE.
        END METHOD TAKEB.
        METHOD-ID. TAKEBG.
        DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01  PB1-E PIC X(4).
+       01  PB2-E PIC X(4).
        LINKAGE SECTION.
        01 PB GROUP-USAGE BIT.
           05 PB1 PIC 1(4).
           05 PB2 PIC 1(4).
        PROCEDURE DIVISION USING PB.
-           DISPLAY "TAKEBG sees [" PB1 "][" PB2 "]"
+           MOVE PB1 TO PB1-E
+           MOVE PB2 TO PB2-E
+           DISPLAY "TAKEBG sees [" PB1-E "][" PB2-E "]"
            MOVE B"0000" TO PB1.
        END METHOD TAKEBG.
        END OBJECT.

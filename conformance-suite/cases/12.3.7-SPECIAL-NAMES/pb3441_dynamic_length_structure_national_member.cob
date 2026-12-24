@@ -5,7 +5,6 @@
 *> accept: [2014]
 *> requires: [2014-A.4.4]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB3441 (branch review R1-1) - a DYNAMIC-LENGTH NATIONAL item that is a MEMBER of a group record, and
       *> names a DYNAMIC LENGTH STRUCTURE, is framed in the record in the unit of its characters: two bytes a position
@@ -26,7 +25,11 @@
        PROGRAM-ID. PB3441D.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
+*> The sequence is named, so no order rests on the native one.
+OBJECT-COMPUTER.
+    PROGRAM COLLATING SEQUENCE IS SUITE-SEQUENCE.
        SPECIAL-NAMES.
+    ALPHABET SUITE-SEQUENCE IS STANDARD-1
            DYNAMIC LENGTH STRUCTURE DS-SHORT IS SHORT PREFIXED
            DYNAMIC LENGTH STRUCTURE DS-DELIM IS DELIMITED.
        INPUT-OUTPUT SECTION.
@@ -57,6 +60,9 @@
        01 LINE-LEN PIC 9(4).
        01 MORE PIC X VALUE "Y".
        01 L1  PIC 9(4).
+       01  L1-E PIC ZZZ9.
+       01  LINE-LEN-E PIC ZZZ9.
+       01  N-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT F-SHORT F-DELIM
@@ -76,11 +82,13 @@
            OPEN INPUT F-SHORT F-DELIM
            READ F-SHORT
            MOVE FUNCTION BYTE-LENGTH (SA) TO L1
-           DISPLAY "SHORT " L1 " " SK
+           MOVE L1 TO L1-E
+           DISPLAY "SHORT " L1-E " " SK
            IF SA = N"AB" DISPLAY "SA-OK" ELSE DISPLAY "SA-BAD" END-IF
            READ F-DELIM
            MOVE FUNCTION BYTE-LENGTH (DA) TO L1
-           DISPLAY "DELIM " L1 " " DK
+           MOVE L1 TO L1-E
+           DISPLAY "DELIM " L1-E " " DK
            IF DA = N"A" DISPLAY "DA-OK" ELSE DISPLAY "DA-BAD" END-IF
            CLOSE F-SHORT F-DELIM
            STOP RUN.
@@ -96,11 +104,13 @@
            CLOSE RAW-FILE.
        SHOW-CODES.
            MOVE FUNCTION LENGTH(RAW) TO LINE-LEN
-           DISPLAY "LEN " LINE-LEN " CODES" WITH NO ADVANCING
+           MOVE LINE-LEN TO LINE-LEN-E
+           DISPLAY "LEN " LINE-LEN-E " CODES" WITH NO ADVANCING
            PERFORM VARYING I FROM 1 BY 1 UNTIL I > LINE-LEN
                COMPUTE CODE-VALUE = FUNCTION ORD(RAW(I:1)) - 1
                MOVE CODE-VALUE TO N
-               DISPLAY " " N WITH NO ADVANCING
+               MOVE N TO N-E
+               DISPLAY " " N-E WITH NO ADVANCING
            END-PERFORM
            DISPLAY " ".
        END PROGRAM PB3441D.

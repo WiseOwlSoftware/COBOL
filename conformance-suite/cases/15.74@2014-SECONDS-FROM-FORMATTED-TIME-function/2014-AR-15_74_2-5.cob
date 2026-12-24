@@ -5,7 +5,6 @@
       *> accept: [2014]
       *> requires: [2014-A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:15.74.2 AR5 (SECONDS-FROM-FORMATTED-TIME function). An
       *> output test: the program must translate and run at 2014 and

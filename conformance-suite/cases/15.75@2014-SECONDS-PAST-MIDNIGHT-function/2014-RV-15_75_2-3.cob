@@ -3,7 +3,6 @@
       *> rules: [2014-RV-15.75.2-3, 2014-DOC-A.1-152]
       *> accept: [2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:15.75.2 RV3 (SECONDS-PAST-MIDNIGHT function). An output
       *> test: the program must translate and run at 2014 and DISPLAY

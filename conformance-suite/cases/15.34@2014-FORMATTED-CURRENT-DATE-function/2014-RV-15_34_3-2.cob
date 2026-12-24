@@ -3,7 +3,6 @@
       *> rules: [2014-RV-15.34.3-2, 2014-RV-15.34.3-1]
       *> accept: [2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:15.34.3 RV2 (FORMATTED-CURRENT-DATE function). An output
       *> test: the program must translate and run at 2014 and DISPLAY
