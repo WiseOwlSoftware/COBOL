@@ -50,13 +50,14 @@ internal sealed class CheckClauseSubjectsPass : IBindPass
     /// SR18 has already screened.</item>
     /// </list>
     /// Recovery clears the clause, so no consumer applies a blank-when-zero or a right justification to an item the
-    /// clause may not describe. Reported over <see cref="DataBinder.ConformanceForest"/>, recovered over
+    /// clause may not describe. Reported over the entries of <see cref="DataBinder.ConformanceForest"/> that write their clauses
+    /// (<see cref="DataItem.ClausesAreCopied"/>: the entry a SAME AS clause names answers for its copy), recovered over
     /// <see cref="DataBinder.CompositionForest"/>, the two-forest discipline.</summary>
     public void Run(DataBinder binder)
     {
         foreach (var item in binder.ConformanceForest())
         {
-            if (item.HasSubordinates || item.Pic is not { } pic) continue;
+            if (item.HasSubordinates || item.ClausesAreCopied || item.Pic is not { } pic) continue;
             string name = item.DisplayName;
             // A PICTURE refused by its own rule leaves a recovery profile whose category is a storage placeholder, so the
             // clause's subject question has no answer there and its error would name a category the item does not have
@@ -73,7 +74,7 @@ internal sealed class CheckClauseSubjectsPass : IBindPass
                 using var _ = binder.Edition.At(item);
                 binder.Edition.Error(DiagnosticCatalog.ClauseSubjectCategory, $"data item '{name}': {jus}");
             }
-            if (item.Synchronized is not null && item.ClonedFrom is null
+            if (item.Synchronized is not null
                 && ClauseSubjectRules.SynchronizedViolation(pic, binder.Edition.Edition) is { } sync)
             {
                 using var _ = binder.Edition.At(item);

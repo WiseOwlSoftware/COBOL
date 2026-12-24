@@ -3,6 +3,6 @@
  "rule-digest": "c770a1ba50f4",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#ReadRandom; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#SetPendingKey; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRead",
- "test-ref": "conformance:cases/14.9.30-READ/pb370_read_relative_invalid_key; conformance:cases/12.4.5.13-RELATIVE-KEY/l1_read_relative_key_moved",
+ "test-ref": "conformance:cases/14.9.30-READ/pb370_read_relative_invalid_key; conformance:cases/12.4.5.13-RELATIVE-KEY/l1_read_relative_key_moved; conformance:cases/14.9.30-READ/pb4564_read_next_after_failed_read_46; conformance:cases/14.9.30-READ/pb4596_relative_update_keeps_position",
  "notes": "Arms: the record at RELATIVE KEY is delivered and the position set from it (R4, N4, R2, N2 lines); no such record gives INVALID and 23 (R3, R9, R0). §2014:14.9.29.3 GR27. Widen pb370 to 2014."
 }

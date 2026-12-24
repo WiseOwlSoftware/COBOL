@@ -7,7 +7,7 @@
 *>---
       *> ISO §2023:14.9.25.4 GR6d 3 — THE SIZE RULE SEEN WHOLE, at the earliest edition with a receiver wide
       *> enough to hold the entire windowed operand (a 19-31 digit fixed-point item is COBOL-2002,
-      *> §2023:8.3.3.3.2; at COBOL-85 the eighteen-digit ceiling truncates the window before it can be read
+      *> §2002:13.16.38.2 SR6; at COBOL-85 the eighteen-digit ceiling truncates the window before it can be read
       *> back, which is why 85/pb426_alnum_sender_31_character_cap measures the rule a different way).
       *> Checking is DELIBERATELY not enabled here — leg 2's sender is not all digits, and the condition
       *> that would raise for it is the subject of the sibling golden

@@ -1,0 +1,4 @@
+DELETE 1   00
+DELETE 2   23
+REWRITE    23
+READ       23

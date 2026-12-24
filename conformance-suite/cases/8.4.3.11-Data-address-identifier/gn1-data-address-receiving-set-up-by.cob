@@ -18,8 +18,8 @@
       *> forbidden. W is BASED, so ADDRESS OF W satisfies SR1 (working-
       *> storage) and every other §2023:8.4.3.11.3 rule. Measured control:
       *> the same program with SET P UP BY 1 (P a data-pointer item)
-      *> compiles at 2002 and 2023. Expected: REJECTED at the UP of the
-      *> SET statement, at every edition with data-address-identifiers.
+      *> compiles at 2002 and 2023. Expected: REJECTED by SR5 (COBOL3979)
+      *> at ADDRESS OF W, at every edition with data-address-identifiers.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. GN1AB1.
        DATA DIVISION.
