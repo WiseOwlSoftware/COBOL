@@ -3,7 +3,7 @@
  "rule-digest": "d68e56756613",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Editions/Diagnostics/DiagnosticCatalog.cs#DiagnosticCatalog",
- "test-ref": "unit:DocumentedNonSupportWitnessTests.ProcessorDependent_Rejected1564",
+ "derivation": "docs/CONFORMANCE.md#DRV-GR-A.3-p2",
  "editions": "2002,2014,2023",
- "notes": "Introduces the processor-dependent list; each item is carried by its own row and docs/conformance/2."
+ "notes": "CONFORMS on the informative derivation DRV-GR-A.3-p2 (docs/CONFORMANCE.md section 8). The paragraph introduces the list and says that an element may relate to hardware, to software or to both. Each element is an item, a DOC-A.3 row of its own. retired-witness: unit:DocumentedNonSupportWitnessTests.ProcessorDependent_Rejected1564 (it shows another rule: this row states no obligation a program can observe)"
 }
