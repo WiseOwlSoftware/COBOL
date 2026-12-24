@@ -137,9 +137,11 @@ internal sealed partial class OoBinder
     }
 
     /// <summary><paramref name="invoke"/> of a property method, whose temporary has the description of the method's parameter or returning item (§2023:8.4.3.9.4 GR1, GR2), with what it
-    /// tells the class of the object: each argument is of its own parameter's kind, and passed by reference meets no other.</summary>
+    /// tells the class of the object: each argument is of its own parameter's kind, and passed by reference meets no other. A property of an interface is
+    /// reached through the interface that presents its method, as the method of an INVOKE is.</summary>
     private BoundInvoke WithAccessorInvocation(OoPendingPropertyOp op, BoundInvoke invoke)
     {
+        invoke = invoke with { ReceiverInterface = op.Interface };
         if (!ResolvesByMatch) return invoke;
         invoke = WithInvocation(invoke with { Args = invoke.Args?.Select(a => a with { MatchesExactly = true }).ToList() }, invoke.Method!, invoke.Args?.Count ?? 0);
         if (op.Interface is { } presenting) WarnOfImplementers($"object property '{op.PropName}' OF '{op.ReceiverName}'", invoke, presenting);
