@@ -91,7 +91,7 @@ READ:  `FIELD.Substring(p-1, len)` where p,len are 1-based leftmost-position + l
 WRITE (the lvalue): `FIELD[a:b] = expr` becomes splice + a single MOVE-into-slice:
   COBOL `MOVE X TO FIELD(3:5)` →
   `FIELD = CobolString.SpliceInto(FIELD, 3, 5, CobolString.Store(<X-image>, 5));`
-  where `CobolString.SpliceInto(string dst, int leftmost, int length, string newSlice)` returns `dst[..(leftmost-1)] + newSlice + dst[(leftmost-1+length)..]` (newSlice already exactly `length` chars via CobolString.Store — left-justified space-pad/truncate, the receiving-into-a-slice MOVE). Editing is NOT re-applied (spec NOTE at line 21209: ref-mod of an edited item as whole-of-itself prevents editing).
+  where `CobolString.SpliceInto(string dst, int leftmost, int length, string newSlice)` returns `dst[..(leftmost-1)] + newSlice + dst[(leftmost-1+length)..]` (newSlice already exactly `length` chars via CobolString.Store — left-justified space-pad/truncate, the receiving-into-a-slice MOVE). Editing is NOT re-applied (spec NOTE at line 21209: ref-mod of an edited item as whole-of-itself prevents editing). An item held in a character area is stored into in place by `CharacterArea.StoreSlice` (`DESIGN.md` §4.2), under the same range rule (`CobolString.SliceOf`).
   > **Runtime-roster note (SSOT §14.8):** ref-mod read/write live on **`CobolString`** (the
   > single-string class) as **`RefMod`** and **`SpliceInto`** — NOT on `CobolStrings` and NOT under a separate
 > `…Store` splice-helper name.

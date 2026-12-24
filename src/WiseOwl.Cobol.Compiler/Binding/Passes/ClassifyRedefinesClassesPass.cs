@@ -294,7 +294,7 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
                     // image-forced verdict is the same one and this is the arm that already carried it.
                     else if (leaf.Pic is { HasImageByteForm: true, Usage: not Usage.Display })   // the ONE image predicate (COMP-5/BINARY-* windows included)
                         // A fixed-point BINARY/PACKED leaf of a Tier-B class is image-stored too: its window over
-                        // the one string backing IS its BYTES — radix-2 two's complement or BCD, of exactly
+                        // the one character area IS its BYTES — radix-2 two's complement or BCD, of exactly
                         // PicInfo.StorageWidth (ISO §2023:13.18.60.4 GR4/GR11 implementor representation;
                         // DESIGN §14.4, V59). Every accessor threads the leaf's OWN `_P_` profile
                         // through CobolNum.FormatImage/ParseImage, so no profile rewrite is needed or wanted:
@@ -402,7 +402,7 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
         // storage), and the StoreAsImage loop's HasImageByteForm mark goes LIVE for float/COMP-5/BINARY-*/
         // INDEX leaves — each lane it feeds carries its own byte-level pin (the windowed-float read/store
         // arms, the unsigned ParseImage twins, the float seeds, the StorageFormPass canonical promotion).
-        // A mixed class is simply Tier B: one string backing IS the shared storage area, every member an
+        // A mixed class is simply Tier B: one character area IS the shared storage area, every member an
         // (offset, StorageWidth) byte window.
         // Tier D backstop — a pointer/object-class LEAF nested inside a member: NOT
         // §2023:13.18.44.3 SR12/SR14's letter (those bar the ENTRY-level items — screened per written entry in
@@ -437,7 +437,7 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
         // answers "may this leaf ride a shared byte-window area?", and a pointer-class leaf may: its
         // bytes are reserved and its VALUE rides the area's MANAGED SLOTS (Place.SlotWindow). Those slots live on
         // a StorageCell, which the three CELL surfaces have (RedefinesClass.IsCellBacked, set by the ONE forcer
-        // ForceStringCanonical) and a REDEFINES class's plain stored string backing does NOT. That is a property
+        // ForceStringCanonical) and a REDEFINES class's plain stored character area does NOT. That is a property
         // of the CARRIER, not of the leaf, so it is asked here rather than smuggled back into the shared gate —
         // which would re-create a two-arm divergence.
         // ⚠ UNREACHABLE THROUGH A REDEFINES CLAUSE on conforming source, by three rules: §2023:13.18.44.3 SR12 — "The REDEFINES clause shall not be specified for a data item
@@ -450,7 +450,7 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
         // §2023:13.18.33.4 GR3 with no REDEFINES clause for SR12/SR14 to bar): a
         // pointer-class record is an OUT-OF-LINE record (RecordLayout.IsOutOfLineRecord, determination D-FRA) that
         // LinkImplicitRecordArea never links. The arm stays the loud guard for any path that would alias a
-        // managed slot over a stored string backing — never a silent alias of reserved bytes.
+        // managed slot over a stored character area — never a silent alias of reserved bytes.
         if (!cls.IsCellBacked && leaves.FirstOrDefault(SlotWindow.CarriedBySlot) is { } managed)
         {
             reject = $"'{managed.DisplayName}' is of a pointer class, whose value rides the storage "

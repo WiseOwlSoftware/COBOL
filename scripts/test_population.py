@@ -557,8 +557,8 @@ _FILTER_FLAG = "--" + "filter"
 #: The retried artifact actions (.github/actions/): the shards upload their trx, the checking job downloads them.
 UPLOAD_ACTION, DOWNLOAD_ACTION = "./.github/actions/upload-results", "./.github/actions/download-results"
 #: The filtered runs the scan must see on this tree, or it is broken (the gate does not filter: the
-#: diagnostics regenerator and the verdict recorder are the filtered invocations left).
-FILTER_SITES = ("scripts/gen-diagnostics-doc.ps1", "scripts/spec/record_verdicts.py")
+#: diagnostics regenerator is the filtered invocation).
+FILTER_SITES = ("scripts/gen-diagnostics-doc.ps1",)
 
 
 def _filtered(code: str) -> bool:
@@ -909,7 +909,7 @@ def self_test() -> int:
     # tree over nothing.
     sites, offenders = audit_callers(REPO)
     want_sites = ("scripts/build-local.sh", "scripts/gen-diagnostics-doc.ps1",
-                  "scripts/spec/record_verdicts.py", "scripts/abi_pin.py", ".github/workflows/build-and-test.yml")
+                  "scripts/abi_pin.py", ".github/workflows/build-and-test.yml")
     arm("arm (6), the real tree: every `dotnet test` caller under scripts/ and .github/workflows/ runs scrubbed, and the "
         "audit sees the callers DESIGN-test-build-ci.md §3.14.3 names",
         not offenders and all(s in sites for s in want_sites),

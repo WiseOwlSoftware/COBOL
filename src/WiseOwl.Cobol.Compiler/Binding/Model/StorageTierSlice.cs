@@ -54,7 +54,7 @@ public sealed class StorageTierSlice
     /// <summary>⛔ THE ONE QUESTION "IS THIS CLASS MEMBER STATIC?" — true when <paramref name="csMember"/> is on any of the four
     /// static channels (<see cref="StaticRootFields"/>, <see cref="StaticBasedBridgeAddrs"/>, <see cref="StaticAddressableCells"/>,
     /// <see cref="StaticIndexCells"/>), or is a member DERIVED from one that sits on no channel itself (<see cref="IsViewOfStaticCell"/>:
-    /// the string backing of an ADDRESS-OF cell on <see cref="StaticAddressableCells"/>, the cell property or backing of a BASED
+    /// the character area of an ADDRESS-OF cell on <see cref="StaticAddressableCells"/>, the cell property or backing of a BASED
     /// bridge whose address field is on <see cref="StaticBasedBridgeAddrs"/>); either way it is ONE copy per class (§2023:13.5.4 GR1) and C# reaches it through the CLASS name,
     /// never through an instance (CS0176). A contained program's reference to a container's member asks it, through
     /// <see cref="AnchorOf"/>, so a container with static working-storage composes with its containees' GLOBAL bridges.
