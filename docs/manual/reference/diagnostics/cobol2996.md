@@ -16,7 +16,7 @@ sidebar:
 - **Severity:** error
 - **Reported by:** the descriptor `required-scope-terminator-missing`
 - **Rule:** ISO [§2023:14.9.28.2](../../../standard/2023/clause-14-9-28/#14-9-28-2) · [§2023:5.2.6.2](../../../standard/2023/clause-5/#5-2-6-2)
-- **At `--std 85`:** [§1985:VI.6.21.2](../../../standard/1985/section-vi-6/#vi-6-21-2) · [§1985:IV.2.1.4](../../../standard/1985/section-iv/#iv-2-1-4)
+- **At `--std 85`:** [§1985:VI.6.21.2](../../../standard/1985/section-vi-6/#vi-6-21-2) / [§1985:IV.2.1.4](../../../standard/1985/section-iv/#iv-2-1-4)
 
 An inline PERFORM statement is written without END-PERFORM. The general format prints the word outside brackets, so it cannot be omitted: write END-PERFORM after the last statement the PERFORM repeats. A separator period inside the PERFORM ends its sentence, so every statement before END-PERFORM is written without one.
 <!-- /generated:summary -->
