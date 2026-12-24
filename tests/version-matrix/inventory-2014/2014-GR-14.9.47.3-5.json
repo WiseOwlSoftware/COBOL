@@ -3,6 +3,6 @@
  "rule-digest": "384f54fcc08b",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#SequentialIoBinder.BindFileFormat; src/WiseOwl.Cobol.Lowering/Verbs/WriteEmitter.cs#WriteEmitter.EmitWrite",
- "test-ref": "conformance:cases/14.9.51-WRITE/pb5579_write_file_from_own_record",
- "notes": "Moving through another record first would write REC1 padded instead of REC1-ABCDE. Arms: a) record of the file itself: pb5579_write_file_from_own_record; b) associated record not subordinate (SAME RECORD AREA): probe only (status 00, WXYZ written; the same result general rule 6 gives)."
+ "test-ref": "conformance:cases/14.9.51-WRITE/pb5579_write_file_from_own_record; conformance:cases/14.9.51-WRITE/suite14_write_file_same_record_area",
+ "notes": "Moving through another record first would write REC1 padded instead of REC1-ABCDE. Arms: a) record of the file itself: pb5579_write_file_from_own_record; b) associated record not subordinate (SAME RECORD AREA): suite14_write_file_same_record_area."
 }

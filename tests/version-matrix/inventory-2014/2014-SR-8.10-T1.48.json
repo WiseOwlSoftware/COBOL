@@ -3,6 +3,6 @@
  "rule-digest": "4a529664f2e9",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolWords.g4#cobolWord; src/WiseOwl.Cobol.Editions/ContextSensitiveWords.Table.cs#ContextSensitiveWords",
- "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-SR-8_10-T1_36",
- "notes": "§2014:8.10. Reserving NORMAL everywhere, or not recognizing it in the STOP statement, would refuse T1_36. Arms: keyword in the STOP statement: T1_36; user-defined word elsewhere: T1_36."
+ "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-SR-8_10-T1_36; conformance:cases/8.10-Context-sensitive-words/suite14_context_sensitive_words_as_names",
+ "notes": "§2014:8.10. Reserving NORMAL everywhere, or not recognizing it in the STOP statement, would refuse T1_36. Arms: keyword in the STOP statement: T1_36; user-defined word elsewhere: T1_36. Also suite14_context_sensitive_words_as_names."
 }

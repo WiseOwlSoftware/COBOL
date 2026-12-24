@@ -3,6 +3,6 @@
  "rule-digest": "7b83a80d3eec",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolWords.g4#cobolWord; src/WiseOwl.Cobol.Editions/ContextSensitiveWords.Table.cs#ContextSensitiveWords.Entries; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolWords.g4#multipleKeyword",
- "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-SR-8_10-T1_34-2",
- "notes": "§2014:8.10. Reserving MULTIPLE everywhere, or not recognizing it in the LOCK ON phrase, would refuse T1_34-2. Arms: keyword in the LOCK ON phrase: T1_34-2; user-defined word elsewhere: T1_34-2."
+ "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-SR-8_10-T1_34-2; conformance:cases/8.10-Context-sensitive-words/suite14_context_sensitive_words_as_names",
+ "notes": "§2014:8.10. Reserving MULTIPLE everywhere, or not recognizing it in the LOCK ON phrase, would refuse T1_34-2. Arms: keyword in the LOCK ON phrase: T1_34-2; user-defined word elsewhere: T1_34-2. Also suite14_context_sensitive_words_as_names."
 }

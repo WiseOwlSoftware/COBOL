@@ -3,6 +3,6 @@
  "rule-digest": "d12128a815aa",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Editions/ContextSensitiveWords.Table.cs#ContextSensitiveWords; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#INITIALIZED",
- "test-ref": "conformance:cases/13.18.38-OCCURS/pb1267_dyn_initialized_seed; conformance:cases/13.18.5-BASED/SR-13_18_5_3-1; conformance:cases/8@2002-Language-fundamentals/2002-SR-8_10-T1_23",
- "notes": "§2014:8.10. Not recognizing INITIALIZED would refuse the two statement cases; reserving it everywhere would refuse T1_23. Arms: OCCURS clause: pb1267; ALLOCATE statement: SR-13_18_5_3-1; user-defined word elsewhere: 2002-SR-8_10-T1_23."
+ "test-ref": "conformance:cases/13.18.38-OCCURS/pb1267_dyn_initialized_seed; conformance:cases/13.18.5-BASED/SR-13_18_5_3-1; conformance:cases/8@2002-Language-fundamentals/2002-SR-8_10-T1_23; conformance:cases/8.10-Context-sensitive-words/suite14_context_sensitive_words_as_names",
+ "notes": "§2014:8.10. Not recognizing INITIALIZED would refuse the two statement cases; reserving it everywhere would refuse T1_23. Arms: OCCURS clause: pb1267; ALLOCATE statement: SR-13_18_5_3-1; user-defined word elsewhere: 2002-SR-8_10-T1_23. Also suite14_context_sensitive_words_as_names."
 }

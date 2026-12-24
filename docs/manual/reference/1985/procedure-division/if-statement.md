@@ -161,11 +161,12 @@ NEXT SENTENCE REACHED
 ## Proven by
 
 <!-- generated:proven-by -->
-7 conformance-suite test(s) name a rule of this entry in their header:
+8 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.5.3.2-Explicit-scope-termination/l1c31_scope_termination`
 - `conformance-suite/cases/14.9.19-IF/pb6119-if-no-condition-operand`
 - `conformance-suite/cases/14.9.19-IF/pb6207-if-and-no-operand`
+- `conformance-suite/cases/14.9.19-IF/suite14_if_statement_2_forms`
 - `conformance-suite/cases/VI.6.16@1985-IF-STATEMENT/1985-FMT-VI_6_16_2`
 - `conformance-suite/cases/VI.6.16@1985-IF-STATEMENT/pb5798-if-next-sentence-with-end-if-85`
 - `conformance-suite/cases/VI.6.16@1985-IF-STATEMENT/pb7030_if_next_sentence_forms_85`

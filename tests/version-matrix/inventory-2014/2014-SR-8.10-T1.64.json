@@ -3,6 +3,6 @@
  "rule-digest": "db831d950cf5",
  "verdict": "DOCUMENTED-NON-SUPPORT",
  "code-location": "src/WiseOwl.Cobol.Editions/ContextSensitiveWords.Table.cs#ContextSensitiveWords; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#STANDARD_BINARY",
- "test-ref": "conformance:wiseowl/cases/15.84.4-Returned-value-rules/standard-binary-sqrt-2014",
- "notes": "§2014:8.10. STANDARD-BINARY arithmetic is processor-dependent and not claimed (docs/conformance/2/DOC-A.3-2.md); at 2014 the word is recognized in the ARITHMETIC clause and refused by COBOL0806; user-defined word elsewhere: probe only (ctx-words matches)."
+ "test-ref": "conformance:wiseowl/cases/15.84.4-Returned-value-rules/standard-binary-sqrt-2014; conformance:cases/8.10-Context-sensitive-words/suite14_context_sensitive_words_as_names",
+ "notes": "§2014:8.10. STANDARD-BINARY arithmetic is processor-dependent and not claimed (docs/conformance/2/DOC-A.3-2.md); at 2014 the word is recognized in the ARITHMETIC clause and refused by COBOL0806; user-defined word elsewhere: suite14_context_sensitive_words_as_names."
 }
