@@ -9,7 +9,6 @@
       *> accept: {from: 2002}
       *> files: [pb1067a.cpy, pb1067b.cpy]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1067 - library text is logically converted by the
       *> same 6.5 walker as the source text, starting in the format in

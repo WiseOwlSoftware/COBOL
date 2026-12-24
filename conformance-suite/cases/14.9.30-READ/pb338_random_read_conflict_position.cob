@@ -6,6 +6,8 @@
 *> requires: [A.3-32, A.4.7]
 *> source-format: free
 *>---
+*> One record is locked and the next READ takes another, so each block holds one record: a lock may cover the block of its
+*> record (§2023:9.1.16, "the locking of a physical block containing a locked logical record").
 *> Fails if the unsuccessful READ of the locked record moves the file position indicator.
       *> ISO §2023:14.9.30.4 GR10 a) and d) on the FORMAT-2 (random) READ —
       *> "If the record operation conflict condition exists as a result
@@ -110,26 +112,26 @@
                LOCK MODE IS MANUAL.
        DATA DIVISION.
        FILE SECTION.
-       FD SEED-I.
+       FD SEED-I BLOCK CONTAINS 1 RECORDS.
        01 IS-REC.
           05 I-KEY  PIC X(2).
           05 I-ALT  PIC X(2).
           05 I-DATA PIC X(5).
-       FD IA.
+       FD IA BLOCK CONTAINS 1 RECORDS.
        01 IA-REC.
           05 IA-KEY  PIC X(2).
           05 IA-ALT  PIC X(2).
           05 IA-DATA PIC X(5).
-       FD IB.
+       FD IB BLOCK CONTAINS 1 RECORDS.
        01 IB-REC.
           05 IB-KEY  PIC X(2).
           05 IB-ALT  PIC X(2).
           05 IB-DATA PIC X(5).
-       FD SEED-R.
+       FD SEED-R BLOCK CONTAINS 1 RECORDS.
        01 RS-REC PIC X(5).
-       FD RA.
+       FD RA BLOCK CONTAINS 1 RECORDS.
        01 RA-REC PIC X(5).
-       FD RB.
+       FD RB BLOCK CONTAINS 1 RECORDS.
        01 RB-REC PIC X(5).
        WORKING-STORAGE SECTION.
        01 ST0  PIC XX.

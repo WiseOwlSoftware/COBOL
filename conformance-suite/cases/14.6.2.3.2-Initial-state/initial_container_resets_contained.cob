@@ -3,7 +3,6 @@
       *> rules: [GR-14.6.2.3.2-1, GR-14.6.2.3.2-2]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.6.2.3.2: "Static data is placed in the initial state:
       *> 1) The first time the function, method, or program in which it

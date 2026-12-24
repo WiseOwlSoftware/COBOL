@@ -47,6 +47,7 @@
     "A.3-36": "the USE ... I-O phrase",
     "A.3-37": "WRITE BEFORE and AFTER ADVANCING",
     "A.3-39": "READ PREVIOUS and START LESS, NOT GREATER, LESS OR EQUAL on indexed files",
+    "A.3-44": "read in the source (libcob/common.c, cob_hard_failure): a run unit that a fatal run-time error ends exits with EXIT_FAILURE, and one that ends normally with 0 (adapters/gnucobol.json, termination); measured on 3.2.0",
     "A.3-46": "measured: >>TURN EC-BOUND-SUBSCRIPT CHECKING ON detects the condition at -std=cobol2002 and -std=cobol2014; cobc --list-exceptions names the conditions and -fec turns them on",
     "A.3-40": "measured: a RECORD KEY with the SOURCE phrase keys an indexed file by two separate fields at -std=cobol2002 and -std=cobol2014"
   },

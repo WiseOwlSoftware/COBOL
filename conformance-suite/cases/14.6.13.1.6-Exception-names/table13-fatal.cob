@@ -43,7 +43,6 @@
       *> accept: {from: 2023}
       *> requires: [A.3-6, A.3-25, A.4.3, A.4.4, A.4.9, A.4.11, A.4.12, A.4.14]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.6.13.1.6. Fatal names of Table 13 raised in a unit
       *> under PROPAGATE ON. An output test: the program must translate

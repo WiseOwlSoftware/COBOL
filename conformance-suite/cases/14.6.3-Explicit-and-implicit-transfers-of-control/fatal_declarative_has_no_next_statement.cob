@@ -3,7 +3,6 @@
       *> rules: [GR-14.6.3-p8]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.6.3: "In the declarative section for a fatal
       *> exception condition, there is no next executable statement

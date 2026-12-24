@@ -10,8 +10,8 @@
 *> prefix of 4 bytes, and LINE-SEQUENTIAL, which ends each record with a line end. The program writes two records of
 *> different length under each name and reads the file back byte by byte: the size of the file and the place of the
 *> records show the method (# a character below the space, / a line feed; a carriage return, which only some hosts
-*> write, is left out). The row is ruled implementor-only (conformance-suite/implementor-only.json); this test pins the
-*> choice.
+*> write, is left out). This test pins the two methods; record_delimiter_method_of_a_feature_name, a test of the suite,
+*> shows that a name has one method.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. RECDELF.
 ENVIRONMENT DIVISION.

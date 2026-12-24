@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.3-46]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.6.13.1.6 (GR-14.6.13.1.6-T13.34): "EC-FLOW-GLOBAL-
       *> GOBACK | Fatal | GOBACK in a global declarative"

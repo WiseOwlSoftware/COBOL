@@ -5,7 +5,6 @@
 *> accept: {from: 2002}
 *> requires: [A.3-46]
 *> source-format: free
-*> portable: unverified
 *>---
       *> When a declarative completes normally, by edition, seen in a SORT
       *> whose input procedure ran it: "If a USE procedure invoked while a

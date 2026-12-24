@@ -3,7 +3,6 @@
       *> rules: [GR-7.3.20.4-2]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:7.2.1 step 1: "SOURCE FORMAT directives in the false path shall
       *> be processed to correctly interpret input lines."

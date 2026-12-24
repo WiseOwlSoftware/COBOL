@@ -3,7 +3,6 @@
 *> rules: [SR-8.4.6.5-p2]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB946 -- an interface-name written twice in an IMPLEMENTS clause is legal and changes nothing.
 *> ISO 11.8.2 / 11.4.2 print `IMPLEMENTS { interface-name-1 } ...` (a repetition), and 11.8.3 / 11.4.3
@@ -13,6 +12,7 @@
       *> clauses -- and it does not for IMPLEMENTS. The OBJECT paragraph and the FACTORY paragraph are the two
       *> arms of the one clause, so both repeat here. 11.8.4 GR2 a): the object implements PB946I-N; the output is
       *> the two SPEAK methods reached through the interface-typed reference.
+*> Fails if one name in the factory and in the instance definition is refused, or if the other method is invoked.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB946IMP-N.
        ENVIRONMENT DIVISION.

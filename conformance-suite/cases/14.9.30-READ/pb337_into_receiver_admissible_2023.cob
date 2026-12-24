@@ -1,7 +1,6 @@
 *>--- conformance-case
 *> id: pb337_into_receiver_admissible_2023
-*> rules: [SR-14.9.30.3-1, SR-14.9.30.3-2, SR-14.9.34.3-2,
-*>    SR-14.9.34.3-3]
+*> rules: [SR-14.9.30.3-1, SR-14.9.30.3-2, SR-14.9.34.3-2]
 *> accept: {from: 2023}
 *> source-format: free
 *>---

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1416_function_address_subscripted_identifier
 *> rules: [FMT-8.4.3.12.2, 2014-FMT-8.4.2.12.1]
-*> accept: [2014]
+*> accept: {from: 2014}
 *> source-format: free
 *>---
       *> kb/Work PB1416 - ADDRESS OF FUNCTION identifier-1 with a SUBSCRIPTED or REFERENCE-MODIFIED identifier-1.
@@ -18,6 +18,7 @@
       *>   SUBSCRIPT-OK   WS-NAME (2) = "PB1416F"
       *>   NO-OF-OK       ADDRESS FUNCTION WS-NAME (N), OF omitted, N = 2
       *>   REFMOD-OK      WS-LONG (3:7) = "PB1416F" (WS-LONG is "XXPB1416FXX")
+*> Fails if a form is refused, or the address is not the one of the function that the item names.
        IDENTIFICATION DIVISION.
        FUNCTION-ID. PB1416F.
        DATA DIVISION.

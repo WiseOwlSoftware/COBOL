@@ -6,7 +6,6 @@
       *> accept: {from: 2023}
       *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.6.13.1.6 Table 13: "EC-I-O-PERMANENT-ERROR | Fatal |
       *> I-O status "3x"", "EC-I-O-LOGIC-ERROR | Fatal | I-O status
