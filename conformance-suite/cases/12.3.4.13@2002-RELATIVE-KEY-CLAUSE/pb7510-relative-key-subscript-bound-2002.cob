@@ -3,7 +3,6 @@
       *> rules: [2002-GR-12.3.4.13.3-2, 2002-GR-8.4.1.2.3-2, 2002-GR-14.5.12.1.2-2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB7510 - a RELATIVE KEY subscript read at run time is
       *> range-tested like any other subscript when the input-output
