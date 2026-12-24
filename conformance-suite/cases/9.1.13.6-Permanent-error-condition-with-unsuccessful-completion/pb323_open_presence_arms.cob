@@ -2,10 +2,12 @@
 *> id: pb323_open_presence_arms
 *> rules: [GR-9.1.13.6-5, GR-12.4.5.3-2, GR-14.9.27.4-3]
 *> accept: {from: 2023}
-*> requires: [A.3-31, A.3-32, A.3-34]
+*> requires: [A.3-31, A.3-32, A.3-34,
+*>    A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---
+*> Fails if an absent file gives another status than its OPTIONAL phrase and open mode call for.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB323PRES.
       *> kb/Work PB323 - the PORTABLE half of the OPEN presence decision.
@@ -72,6 +74,14 @@
        WORKING-STORAGE SECTION.
        01 WS-ST PIC XX.
        PROCEDURE DIVISION.
+       DECLARATIVES.
+       IO-USE SECTION.
+           USE AFTER STANDARD EXCEPTION PROCEDURE ON
+               SQ SQO RL RLO IX IXO.
+       IO-USE-P.
+           RESUME AT NEXT STATEMENT.
+       END DECLARATIVES.
+       IO-MAIN SECTION.
        MAIN.
       *> ---- ABSENT, NOT OPTIONAL: 9.1.13.6 5) '35', every organization.
            OPEN INPUT SQ
