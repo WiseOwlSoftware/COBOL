@@ -26,8 +26,9 @@ failure is adjudicated in its record; the rest is bucketed one note per cause).
 
 OUTPUT: the count line, and with `--report DIR` two files there: `cleared.txt` (one repository-relative path a line) and
 `refused.txt` (path, a tab, the reason: the lint's, or the second compiler's record). An input it cannot resolve (a
-refusal it cannot place on a test it cleared) fails loudly: the folders are left as the last round wrote them and the
-exit status is 1, never a half-reported GREEN.
+refusal it cannot place on a test it cleared) fails loudly: every file is put back as it was, the status readings of the run
+included, the exit status is 1, and the report is written all the same, with no test cleared and the refusal that stopped the
+run as the reason of each test the lint itself did not refuse.
 """
 from __future__ import annotations
 
@@ -103,15 +104,63 @@ def status_owed(found: list[tuple[str, int, str]]) -> set[str]:
     return out
 
 
+class Stopped(RuntimeError):
+    """The run met a refusal it cannot place and put every file back; `reasons` says of each test why it is not cleared."""
+
+    def __init__(self, message: str, reasons: dict[Path, str]) -> None:
+        super().__init__(message)
+        self.reasons = reasons
+
+
+class _Kept:
+    """The bytes of files a run is about to change, and their return to the tree."""
+
+    def __init__(self) -> None:
+        self._files: dict[Path, bytes] = {}
+        self._folders: dict[Path, set[Path]] = {}
+
+    def file(self, path: Path) -> bytes:
+        if path not in self._files:
+            self._files[path] = path.read_bytes()
+        return self._files[path]
+
+    def folder(self, path: Path) -> None:
+        """Keep every file below `path`, and that no other one stands there."""
+        if path not in self._folders:
+            self._folders[path] = {f for f in path.rglob("*") if f.is_file()}
+            for f in self._folders[path]:
+                self.file(f)
+
+    def restore(self) -> None:
+        for path, present in self._folders.items():
+            for f in [f for f in path.rglob("*") if f.is_file() and f not in present]:
+                f.unlink()
+        for f, content in self._files.items():
+            f.parent.mkdir(parents=True, exist_ok=True)
+            f.write_bytes(content)
+
+
 def clear(files: list[Path], suite: Path, check: Callable[[], str],
           measure: Callable[[str], None] | None = None) -> tuple[list[Path], dict[Path, str]]:
     """Strip the mark from every file, then restore each one `check()` refuses until it reports no refusal.
     `check()` returns the generator's output text; `suite` is the directory `cases/...` paths in it are relative to.
     `measure(edition)` records an edition's status reading (status_reads.py --record): when the check says one is owed and
     none has been made since the marks last changed, it is made and the check run again; a test still refused for it after
-    that is restored with the reason. Returns (cleared, {restored file: the reason}). Raises RuntimeError on a refusal it
-    cannot place: one outside `cases/`, or one on no test this run cleared."""
-    orig = {p: p.read_bytes() for p in files}
+    that is restored with the reason. Returns (cleared, {restored file: the reason}). Raises `Stopped` on a refusal it
+    cannot place, one outside `cases/` or on no test this run cleared. That and every other exception leave each file as it
+    was before the call."""
+    kept = _Kept()
+    try:
+        return _clear(files, suite, check, measure, kept)
+    except BaseException:
+        kept.restore()
+        raise
+
+
+def _clear(files: list[Path], suite: Path, check: Callable[[], str], measure: Callable[[str], None] | None,
+           kept: _Kept) -> tuple[list[Path], dict[Path, str]]:
+    """`clear`'s rounds, each file read through `kept` before it is changed."""
+    orig = {p: kept.file(p) for p in files}
     cleared = {p: True for p in files}
     reasons: dict[Path, str] = {}
     measured: set[str] = set()   # the editions whose reading was made since the marks last changed
@@ -119,7 +168,7 @@ def clear(files: list[Path], suite: Path, check: Callable[[], str],
     for p in files:
         text = orig[p].decode("utf-8")
         if (cid := CASE_ID.search(text)) and (sc := suite / "wiseowl" / "diagnostics" / f"{cid.group(1)}.json").is_file():
-            before = sc.read_bytes()
+            before = kept.file(sc)
             if (moved := sidecar_after_strip(text, before.decode("utf-8"))) is not None:
                 sidecars[p] = (sc, before)
                 sc.write_bytes(moved.encode("utf-8"))
@@ -137,6 +186,7 @@ def clear(files: list[Path], suite: Path, check: Callable[[], str],
             return [p for p in files if cleared[p]], reasons
         if measure is not None and (owed := status_owed(found) - measured):
             for edition in sorted(owed):
+                kept.folder(suite / "wiseowl" / "status-reads" / edition)
                 measure(edition)
             measured |= owed
             continue
@@ -161,8 +211,9 @@ def clear(files: list[Path], suite: Path, check: Callable[[], str],
         if hit:
             measured.clear()
         if hit == 0:
-            raise RuntimeError("a refusal names no test this run cleared:\n" + "\n".join(
-                f"{p}:{n}: {why}" for p, n, why in found[:8]))
+            stop = [f"{p}:{n}: {why}" for p, n, why in found]
+            raise Stopped("a refusal names no test this run cleared, and every file is as it was:\n" + "\n".join(stop[:8]),
+                          {p: reasons.get(p, f"the run stopped on a refusal of no test it cleared: {stop[0]}") for p in files})
 
 
 def listed_files(listing: Path, root: Path) -> set[Path]:
@@ -206,6 +257,15 @@ def _repository_cases() -> tuple[list[Any], Any, dict[str, set[str]]]:
     return reader.cases, measured, measurements.populations(reader.cases, inputs.schema)
 
 
+def write_report(report: Path, root: Path, cleared: Iterable[Path], reasons: dict[Path, str]) -> None:
+    """`cleared.txt` and `refused.txt` of one run in the directory `report`, their paths relative to `root`."""
+    report.mkdir(parents=True, exist_ok=True)
+    rel = lambda p: p.relative_to(root).as_posix()  # noqa: E731
+    (report / "cleared.txt").write_text("\n".join(rel(p) for p in cleared), encoding="utf-8", newline="\n")
+    (report / "refused.txt").write_text(
+        "\n".join(f"{rel(p)}\t{why}" for p, why in sorted(reasons.items())), encoding="utf-8", newline="\n")
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("folders", nargs="*", help="directory names under conformance-suite/cases (default: every one)")
@@ -225,20 +285,20 @@ def main(argv: list[str] | None = None) -> int:
         marked = [c for c in marked if (suite / c.path).resolve() in named]
     held = held_back(marked, measured, populations)
     files = [suite / c.path for c in marked if Path(c.path).as_posix() not in held]
+    held_reasons = {suite / path: why for path, why in held.items()}
     try:
         cleared, reasons = clear(files, suite, lambda: _generate_check(root), lambda e: _status_record(root, e))
     except RuntimeError as e:
         print(f"clear.py: {e}", file=sys.stderr)
+        if args.report:
+            stopped = e.reasons if isinstance(e, Stopped) else {p: f"the run stopped: {e}".splitlines()[0] for p in files}
+            write_report(args.report, root, [], stopped | held_reasons)
         return 1
-    reasons |= {suite / path: why for path, why in held.items()}
+    reasons |= held_reasons
     print(f"{args.edition}: {len(marked)} candidates; {len(cleared)} cleared; {len(held)} held back by a second "
           f"compiler's record; {len(files) - len(cleared)} refused by the lint")
     if args.report:
-        args.report.mkdir(parents=True, exist_ok=True)
-        rel = lambda p: p.relative_to(root).as_posix()  # noqa: E731
-        (args.report / "cleared.txt").write_text("\n".join(rel(p) for p in cleared), encoding="utf-8", newline="\n")
-        (args.report / "refused.txt").write_text(
-            "\n".join(f"{rel(p)}\t{why}" for p, why in sorted(reasons.items())), encoding="utf-8", newline="\n")
+        write_report(args.report, root, cleared, reasons)
     return 0
 
 
