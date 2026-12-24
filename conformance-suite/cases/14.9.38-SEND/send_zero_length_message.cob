@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-46, A.3-4]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:14.9.38.4 GR1: "The number of character positions of identifier-1 shall not be zero nor larger than the message server allows. If so
 *> and checking for that exception is enabled, the EC-MCS-MESSAGE-LENGTH exception is set to exist". No server SRVZERO runs, so an implementation that skips the length test

@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-4, A.3-46]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:14.9.38.3 SR2: "Message-server-name-1 is the name of a message server run unit." It is a name of its own, which the
 *> program does not declare, and it takes the place of literal-1. §2023:14.9.38.4 GR5: "If such a run unit is not identified,
