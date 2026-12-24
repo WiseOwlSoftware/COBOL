@@ -268,6 +268,19 @@ public static class PointerImage
         _ => null,
     };
 
+    /// <summary>The value a pointer or message-tag member of a shared storage area has when its positions are <paramref name="positions"/>, the inverse of
+    /// <see cref="OfSlot"/> by the member's carrier type; <paramref name="nullState"/> for the zero positions, for no positions, and for a class-object member,
+    /// whose positions hold no image.</summary>
+    internal static T Decode<T>(ReadOnlySpan<char> positions, T nullState)
+    {
+        if (positions.IsEmpty || positions.SequenceEqual(NullImage)) return nullState;
+        if (typeof(T) == typeof(ManagedPointer)) return (T)(object)DataPointerOf(positions.ToString());
+        if (typeof(T) == typeof(ProgramPointer)) return (T)(object)ProgramPointerOf(positions.ToString());
+        if (typeof(T) == typeof(FunctionPointer)) return (T)(object)FunctionPointerOf(positions.ToString());
+        if (typeof(T) == typeof(MessageTag)) return (T)(object)MessageTagImage.TagOf(positions.ToString());
+        return nullState;
+    }
+
     private static long AreaBase(ManagedPointer area)
     {
         long b;

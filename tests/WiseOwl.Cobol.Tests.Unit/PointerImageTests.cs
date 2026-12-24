@@ -120,6 +120,31 @@ public sealed class PointerImageTests
         Assert.Equal("ab" + PointerImage.NullImage + "cd", area.Ref);
     }
 
+    /// <summary>The positions are the item's storage, whichever description of the area wrote them (kb/Work PB9350): positions no value was stored in decode, zero
+    /// positions to NULL and any other content to a value that is not NULL (DOC-A.1-212, DOC-A.1-216); a slot answers only while its positions hold its image.</summary>
+    [Fact]
+    public void SlotRead_DecodesThePositions_WhenTheyDoNotHoldTheImageOfTheSlot()
+    {
+        var area = new StorageCell { Ref = "AAAAAAAAzz" };
+        Assert.False(CobolPtr.SlotRead(area, 0, ManagedPointer.Null).IsNull);
+        Assert.False(CobolPtr.SlotRead(area, 0, ProgramPointer.Null).IsNull);
+        Assert.False(CobolPtr.SlotRead(area, 0, FunctionPointer.Null).IsNull);
+        Assert.Equal(MessageParty.Unresolved, CobolPtr.SlotRead(area, 0, MessageTag.Null).Party);
+        Assert.Null(CobolPtr.SlotRead<object?>(area, 0, null));                                     // an object reference has no image
+        Assert.True(CobolPtr.SlotRead(area, 5, ManagedPointer.Null).IsNull);                        // fewer than eight positions are there
+
+        var target = ManagedPointer.At(new StorageCell { Ref = "ABCDEFGH" }, 3);
+        CobolPtr.SlotWrite(area, 0, target);
+        string image = area.Ref[..8];
+        area.StoreWindow(1, 8, PointerImage.NullImage);
+        Assert.True(CobolPtr.SlotRead(area, 0, ManagedPointer.Null).IsNull);
+        area.StoreWindow(1, 8, image);
+        Assert.True(ManagedPointer.SameTarget(target, CobolPtr.SlotRead(area, 0, ManagedPointer.Null)));
+        Assert.True(ManagedPointer.SameTarget(target, CobolPtr.SlotRead(area.CopyArea(0, 10), 0, ManagedPointer.Null)));
+        area.StoreWindow(1, 8, "BBBBBBBB");
+        Assert.Equal("BBBBBBBB", PointerImage.Of(CobolPtr.SlotRead(area, 0, ManagedPointer.Null)));
+    }
+
     [Fact]
     public void SlotWrite_ProgramAndFunctionPointerMembers_StoreTheirImages_AndANullDataPointerIsZero()
     {
