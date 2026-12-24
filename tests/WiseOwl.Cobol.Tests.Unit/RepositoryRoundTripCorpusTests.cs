@@ -52,6 +52,26 @@ public sealed class RepositoryRoundTripCorpusTests
         return cases;
     }
 
+    /// <summary>The bound compilation of a corpus case, its source staged as the suite's runner stages it: the names the WiseOwl
+    /// adapter supplies written over the placeholders a portable test writes (DESIGN-conformance-suite.md §3.3). A staged source is a
+    /// file of its own, and its library stays the case's directory.</summary>
+    internal static BoundCompilation BindCase((int Edition, string Id, string Path, InitialReferenceFormat Format, bool ConformanceChecking) c,
+        bool repositoryUpdate = true)
+    {
+        string source = File.ReadAllText(c.Path);
+        string staged = SuiteImplementorNames.Substitute(source, c.Format == InitialReferenceFormat.Free ? "free" : "fixed", SuiteImplementorNames.WiseOwl);
+        if (staged == source)
+            return RepositoryCodecTests.BindFile(c.Path, c.Edition, c.Format, repositoryUpdate: repositoryUpdate, conformanceChecking: c.ConformanceChecking);
+        string path = Path.Combine(Path.GetTempPath(), $"corpus_{Guid.NewGuid():N}.cob");
+        File.WriteAllText(path, staged);
+        try
+        {
+            return RepositoryCodecTests.BindFile(path, c.Edition, c.Format, repositoryUpdate: repositoryUpdate,
+                conformanceChecking: c.ConformanceChecking, library: Path.GetDirectoryName(c.Path));
+        }
+        finally { FileHarness.TryDelete(path); }
+    }
+
     [Fact]
     public void EveryOutermostUnitOfTheCorpus_RoundTripsThroughItsRecord()
     {
@@ -63,7 +83,7 @@ public sealed class RepositoryRoundTripCorpusTests
         {
             try
             {
-                var comp = RepositoryCodecTests.BindFile(c.Path, c.Edition, c.Format, conformanceChecking: c.ConformanceChecking);
+                var comp = BindCase(c);
                 Interlocked.Add(ref units, RepositoryCodecTests.RoundTripAll(comp).Count);
                 Interlocked.Add(ref pairs, PrototypeDefinitionPairs(comp, $"{c.Edition}/{c.Id}", failures));
                 foreach (var unit in comp.EntryUnits)

@@ -233,9 +233,10 @@ public sealed class DocumentedNonSupportWitnessTests
     [InlineData("HIGH-ORDER-LEFT BINARY-ENCODING HIGH-ORDER-LEFT BINARY-ENCODING", "encoding-phrase", "endianness-phrase")]
     public void FloatDecimalClause_AnAlternativeWrittenTwice_IsRefused(string phrases, params string[] repeated)
     {
+        string onLines = string.Concat(phrases.Split(' ').Select(p => "\n           " + p)) + ".";   // one a line, within margin R
         string source = Golden("w59_float_decimal_clause_witness")
-            .Replace("BINARY-ENCODING HIGH-ORDER-RIGHT.", "\n           " + phrases + ".", StringComparison.Ordinal);   // within column 72
-        Assert.Contains(phrases, source, StringComparison.Ordinal);
+            .Replace("BINARY-ENCODING HIGH-ORDER-RIGHT.", onLines, StringComparison.Ordinal);
+        Assert.Contains(onLines, source, StringComparison.Ordinal);
         foreach (int edition in new[] { 2014, 2023 })
         {
             var (ok, errors, _) = EditionHarness.CompileFull(source, edition, format: TestSourceFormat.OfSuiteCase(source));

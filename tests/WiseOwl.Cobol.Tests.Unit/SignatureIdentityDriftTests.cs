@@ -44,7 +44,7 @@ public sealed class SignatureIdentityDriftTests
         {
             try
             {
-                var comp = RepositoryCodecTests.BindFile(c.Path, c.Edition, c.Format, conformanceChecking: c.ConformanceChecking);
+                var comp = RepositoryRoundTripCorpusTests.BindCase(c);
                 foreach (var u in comp.Units.Where(u => u.IsPrototype && u.Parent is null))
                 {
                     var signature = SignatureOf(u);

@@ -741,11 +741,11 @@ public sealed class RepositoryCodecTests
     }
 
     internal static BoundCompilation BindFile(string path, int edition, InitialReferenceFormat format, bool permissive = false,
-        bool repositoryUpdate = true, bool conformanceChecking = true, string? repositoryDirectory = null)
+        bool repositoryUpdate = true, bool conformanceChecking = true, string? repositoryDirectory = null, string? library = null)
     {
         var diags = new DiagnosticBag();
         var frontend = new FrontendDriver(new FrontendOptions { InitialFormat = format, DialectLevel = edition,
-            CopySearchPaths = [Path.GetDirectoryName(path)!] });   // the suite's library: the case's own directory
+            CopySearchPaths = [library ?? Path.GetDirectoryName(path)!] });   // the suite's library: the case's own directory
         var parsed = frontend.Parse(path, diags);
         var tree = parsed.Tree;
         Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
