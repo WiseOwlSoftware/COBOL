@@ -29,7 +29,7 @@ using WiseOwl.Cobol.Frontend.Expressions;
 /// activation registers a statement pre-op, so binding it a second time would run a user function twice), or neither
 /// (a literal or an arithmetic expression, which each format's own syntax rule refuses).</para></summary>
 internal sealed record SetSender(string Text, Core.DataReferenceContext? Ref, BoundExpr? Bound, ParserRuleContext? Syntax,
-    Core.SelfAndSuperContext? Predefined = null)
+    ParserRuleContext? Predefined = null)
 {
     /// <summary>The sender is an identifier of some format — a data reference, a function-identifier, an inline
     /// method invocation, an object-view or SELF / SUPER — rather than a literal or an arithmetic expression.</summary>
@@ -37,10 +37,10 @@ internal sealed record SetSender(string Text, Core.DataReferenceContext? Ref, Bo
 
     /// <summary>The sender is SELF (§2023:8.4.3.8). §2023:14.9.39.3 names it in its own rules (SR10 d), SR12 c), SR14 b) — the
     /// SELF sender against each receiving description), so it is carried by name and never bound to a temporary.</summary>
-    public bool IsSelf => Predefined?.SELF() is not null;
+    public bool IsSelf => Predefined is Core.SelfAndSuperContext p && p.SELF() is not null;
 
     /// <summary>The sender is [object-class-name-1 OF] SUPER, which §2023:14.9.39.3 SR9 refuses by name.</summary>
-    public bool IsSuper => Predefined?.SUPER() is not null;
+    public bool IsSuper => Predefined is not null && !IsSelf;
 
     /// <summary>The bound operand of a function-identifier / invocation sender (null for a <see cref="Ref"/> or a
     /// non-identifier sender). <see cref="IntrinsicBinder.OperandOf"/> is the ONE expression→operand mapping: a user
@@ -74,7 +74,7 @@ internal sealed record SetSender(string Text, Core.DataReferenceContext? Ref, Bo
 /// refuse every non-numeric identifier at a position that is not arithmetic at all. A PARENTHESIZED function is
 /// deliberately not a sole identifier — "an arithmetic expression enclosed in parentheses" (§2023:8.8.1.1) — and keeps
 /// the arithmetic screen.</para></summary>
-internal sealed class SetSenders(StatementBinder host)
+internal sealed class SetSenders(BinderContext ctx, StatementBinder host)
 {
     /// <summary>Classify the sending operand of <c>SET … TO <paramref name="amount"/></c>. A refused identifier (one
     /// whose own binder reported) comes back with <see cref="SetSender.Bound"/> an error expression, which the caller
@@ -101,6 +101,9 @@ internal sealed class SetSenders(StatementBinder host)
         if (OoBinder.OoExtractBareReference(amount) is not { } dref) return SetSender.OfExpression(text);
         // A counter register references a temporary integer item (§2023:8.4.3.14.4 GR1): a number no data reference resolves.
         if (dref.Register() != SpecialRegister.None) return SetSender.OfExpression(text);
+        // `object-class-name-1 OF SUPER` parses as a data reference and is the predefined object reference (§2023:8.4.3.8.2).
+        if (ctx.Refs.ObjectProperties.QualifiedSuperClass(dref) is not null)
+            return new SetSender(text, null, null, dref, dref);
         // §2023:8.4.3.2.3 SR2 — a REPOSITORY function name written without the word FUNCTION parses as a subscripted
         // data reference; the binder's ONE detector tells the two apart (a declared data item wins).
         return host.Intrinsic.KeywordOmittedFunction(dref) is { } kof
