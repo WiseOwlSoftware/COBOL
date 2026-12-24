@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: PAGE LIMIT lines > #", "cause": "gnucobol-nonconformance", "citation": "§2002:13.16.37.2 SR5", "defects": ["PB8867"]}
+{"verdict": "FAIL", "bucket": "compile: PAGE LIMIT lines > #", "cause": "gnucobol-nonconformance", "citation": "§2002:13.16.37.2 SR5", "defects": ["PB8867"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: PAGE LIMIT lines > #"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "compile: PAGE LIMIT lines > #"}}}

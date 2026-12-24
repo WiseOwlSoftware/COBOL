@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 14.6.11-Normal-run-unit-termination", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.6.4 GR5", "defects": ["PB8549", "PB8557"]}
+{"verdict": "FAIL", "bucket": "output: 14.6.11-Normal-run-unit-termination", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.6.4 GR5", "defects": ["PB8549", "PB8557"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.6.11-Normal-run-unit-termination"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.6.11-Normal-run-unit-termination"}}}

@@ -1,1 +1,1 @@
-{"verdict": "PASS"}
+{"verdict": "PASS", "versions": {"3.3-dev r5825": {"verdict": "PASS"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "compile: 'N' undeclared here (not in a function)"}}, "judged": {"compile: 'N' undeclared here (not in a function)": {"cause": "gnucobol-nonconformance", "citation": "§2023:8.4.6.2.1 p2", "defects": ["PB9047"]}}}

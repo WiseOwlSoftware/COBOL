@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: AAAA BBB", "cause": "gnucobol-edition-unclaimed", "citation": "§2023:7.3.12.3 SR2", "defects": ["PB9137"]}
+{"verdict": "FAIL", "bucket": "compile: AAAA BBB", "cause": "gnucobol-edition-unclaimed", "citation": "§2023:7.3.12.3 SR2", "defects": ["PB9137"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: AAAA BBB"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "compile: AAAA BBB"}}}

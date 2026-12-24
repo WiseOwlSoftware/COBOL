@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: optional period used", "cause": "gnucobol-edition-unclaimed", "citation": "§2023:11.9.10.4 GR4", "defects": ["PB9169"]}
+{"verdict": "FAIL", "bucket": "compile: optional period used", "cause": "gnucobol-edition-unclaimed", "citation": "§2023:11.9.10.4 GR4", "defects": ["PB9169"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: optional period used"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "compile: optional period used"}}}

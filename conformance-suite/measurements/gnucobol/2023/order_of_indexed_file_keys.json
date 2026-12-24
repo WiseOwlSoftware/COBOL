@@ -1,1 +1,1 @@
-{"verdict": "NOT APPLICABLE"}
+{"verdict": "NOT APPLICABLE", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 8.1.5-Collating-sequences"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 8.1.5-Collating-sequences"}}, "judged": {"output: 8.1.5-Collating-sequences": {"cause": "gnucobol-nonconformance", "citation": "§2023:12.4.5.7.4 GR3", "defects": ["PB9428"]}}}

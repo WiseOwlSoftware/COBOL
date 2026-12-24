@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 9.1.15-Sharing-mode", "cause": "gnucobol-nonconformance", "citation": "§2023:9.1.13.9 GR1", "defects": ["PB8552"]}
+{"verdict": "FAIL", "bucket": "output: 9.1.15-Sharing-mode", "cause": "gnucobol-nonconformance", "citation": "§2023:9.1.13.9 GR1", "defects": ["PB8552"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 9.1.15-Sharing-mode"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 9.1.15-Sharing-mode"}}}
