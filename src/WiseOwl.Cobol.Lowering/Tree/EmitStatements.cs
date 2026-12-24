@@ -32,7 +32,13 @@ public abstract record EmitStmt : EmitNode
 public sealed record Block(ImmutableArray<EmitStmt> Statements) : EmitStmt;
 
 /// <summary>A local's declaration, with its initial value when it has one.</summary>
-public sealed record LocalDecl(Local Local, EmitExpr? Init) : EmitStmt;
+public sealed record LocalDecl(Local Local, EmitExpr? Init) : EmitStmt
+{
+    /// <summary>The value is set before a run of COBOL statements and read after it, so a back end holds it in the local and never on the evaluation stack: the
+    /// CLR's compiler records the place of a statement only where the evaluation stack is empty, and the stack trace of an exception would
+    /// name another statement (kb/Work PB9226).</summary>
+    public bool HeldAcrossStatements { get; init; }
+}
 
 /// <summary>An expression evaluated for its effect.</summary>
 public sealed record ExprStmt(EmitExpr Expr) : EmitStmt;

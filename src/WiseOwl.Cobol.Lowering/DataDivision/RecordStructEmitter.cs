@@ -77,7 +77,7 @@ internal sealed partial class RecordStructEmitter(EmitContext ctx, PhysicalModel
     /// <summary>The tree type of a root field (the node twin of <see cref="PhysicalModel.Physical.Type"/>): a Tier-B class backing and a stored implicit filler are strings, any other field its
     /// item's field type (<see cref="StorageTypes.FieldTreeType"/>).</summary>
     private static EmitType FieldType(PhysicalModel.Physical f) =>
-        f.Source is null || f.Source.Class is { Tier: RedefinesTier.StringCanonical } ? new PrimitiveType(Primitive.String) : f.Source.FieldTreeType();
+        f.Source is null ? SeedNodes.StringType : f.Source.Class is { Tier: RedefinesTier.StringCanonical } ? RuntimeRefs.Types.CharacterArea : f.Source.FieldTreeType();
 
     /// <summary>Emit the <c>__ResetStatics</c> of a unit with STATIC data — a RECURSIVE program or a function
     /// (static working-storage, §2023:13.5.4 GR1) — the
@@ -117,9 +117,9 @@ internal sealed partial class RecordStructEmitter(EmitContext ctx, PhysicalModel
                     $"{root.CobolName ?? "FILLER"} BASED address → NULL (§2023:14.6.2.3.2 #5)"));
             else if (root.Class is { Tier: RedefinesTier.StringCanonical } cls)
             {
-                // The class's ONE string backing is the storage; members are windows. Reset once, at the canonical.
+                // The class's ONE character area is the storage; members are windows. Reset once, at the canonical.
                 if (ReferenceEquals(cls.Canonical, root) && ctx.Data.StorageTier.StaticRootFields.Contains(cls.BackingClrName))
-                    stmts.Add(Assign(cls.BackingClrName, SeedNodes.StringType, images.AreaImage(root, cls.Width), $"{root.CobolName ?? "FILLER"} (Tier-B backing)"));
+                    stmts.Add(Assign(cls.BackingClrName, RuntimeRefs.Types.CharacterArea, SeedNodes.Area(b, images.AreaImage(root, cls.Width)), $"{root.CobolName ?? "FILLER"} (Tier-B backing)"));
                 // An ADDRESS-OF-taken record's static StorageCell: re-seeded IN PLACE with the SAME
                 // image its declaration carries (ImageInitializer.ReseedCell, NewCell's twin — one composer), so a
                 // pointer taken before the CANCEL still names the unit's one copy (§2023:13.5.4 GR1).
@@ -158,7 +158,7 @@ internal sealed partial class RecordStructEmitter(EmitContext ctx, PhysicalModel
     /// re-initializes on every activation — a C# local declaration does exactly that).</summary>
     public (EmitType Type, EmitExpr Init) RootDecl(DataItem item) => (item.FieldTreeType(), fields.FieldInit(item));
 
-    /// <summary>The (name, init) of a method-scoped Tier-B REDEFINES class's ONE string backing when
+    /// <summary>The (name, init) of a method-scoped Tier-B REDEFINES class's ONE character area when
     /// <paramref name="root"/> is that class's canonical (M2-OO-1h step 3). The class-level field loop suppresses
     /// this backing (it is method-scoped), so <c>OoEmitMethod</c> emits it as a method LOCAL of type
     /// <c>string</c> — the members are windows over it (via <see cref="RedefViewPlace"/>). Null otherwise.</summary>
@@ -174,7 +174,7 @@ internal sealed partial class RecordStructEmitter(EmitContext ctx, PhysicalModel
     {
         if (!item.IsGroup) return;
         // ⛔ A GROUP COLLAPSED INTO A TIER-B REDEFINES BACKING HAS NO TYPE, because it has no FIELD: the whole
-        // class is ONE string backing and every member — the canonical included — is a window over it
+        // class is ONE character area and every member — the canonical included — is a window over it
         // (DESIGN §4.2; PhysicalModel.BuildPhysicals). Emitting a type anyway was the CRASH half of
         // the type's members come from the PHYSICAL model (empty for a collapsed group) while
         // BitImageCodec.EmitBitMethods composes AsBits()/FromBits() from group.Children, so a GROUP-USAGE BIT
