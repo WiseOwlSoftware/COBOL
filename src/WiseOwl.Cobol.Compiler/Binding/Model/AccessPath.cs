@@ -110,7 +110,7 @@ public sealed record RootFieldSegment : RootSegment
         new(carrier.MemberClrName, new TypeSource.CarrierPointerTo(item), guard);
 
     /// <summary>The member that holds a Tier-B class's character backing.</summary>
-    public static RootFieldSegment ForCharacters(RedefinesClass cls, OmittedFormalGuard? guard) => new(cls.BackingClrName, new TypeSource.Fixed(StorageType.Characters), guard);
+    public static RootFieldSegment ForArea(RedefinesClass cls, OmittedFormalGuard? guard) => new(cls.BackingClrName, new TypeSource.Fixed(new StorageType.Area()), guard);
 
     /// <summary>The member that holds a cell-backed area's <c>StorageCell</c>.</summary>
     public static RootFieldSegment ForCell(RedefinesClass cls, OmittedFormalGuard? guard) => new(cls.BackingCellClrName, new TypeSource.Fixed(new StorageType.Cell()), guard);
@@ -185,7 +185,7 @@ public sealed record LocalRootSegment : RootSegment
         new(local, new TypeSource.CarrierPointerTo(item), guard);
 
     /// <summary>A local that holds a Tier-B class's character backing.</summary>
-    public static LocalRootSegment ForCharacters(MethodLocal local, OmittedFormalGuard? guard) => new(local, new TypeSource.Fixed(StorageType.Characters), guard);
+    public static LocalRootSegment ForArea(MethodLocal local, OmittedFormalGuard? guard) => new(local, new TypeSource.Fixed(new StorageType.Area()), guard);
 
     /// <summary>A backend-owned local that holds a <c>StorageCell</c>.</summary>
     public static LocalRootSegment ForCell(MethodLocal local) => new(local, new TypeSource.Fixed(new StorageType.Cell()), null);
@@ -209,7 +209,7 @@ public sealed record MemberSegment : AccessSegment
     public MemberSegment(DataItem item) : this(item.ClrName, new TypeSource.FieldOf(item)) { }
 
     /// <summary>A Tier-B class's character backing member.</summary>
-    public static MemberSegment Backing(RedefinesClass cls) => new(cls.BackingClrName, new TypeSource.Fixed(StorageType.Characters));
+    public static MemberSegment Backing(RedefinesClass cls) => new(cls.BackingClrName, new TypeSource.Fixed(new StorageType.Area()));
 }
 
 /// <summary>A FIXED OCCURS subscript — the accumulated path is wrapped in <c>CobolTable.At(path, index)</c>

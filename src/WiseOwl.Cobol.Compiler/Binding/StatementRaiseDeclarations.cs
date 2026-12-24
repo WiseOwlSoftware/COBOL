@@ -209,7 +209,7 @@ internal static class StatementRaiseDeclarations
     /// §2023:9.1.13.1 places "prior to the execution of any applicable exception processing statements", so the condition is
     /// raised by the statement's after-verb hook with the EC-I-O family and not by the statement's ambient guard, which
     /// would run the procedure with the status item not yet stored. Paired with the file, whose per-statement mask
-    /// (<c>EcEmitter.IoMaskFor</c>) then carries the names; TURN names no file for them (§2023:7.3.25.3), so
+    /// (<c>EcEmitter.IoChecksFor</c>) then carries the names; TURN names no file for them (§2023:7.3.25.3), so
     /// their checking is that of the directive that names none.</summary>
     internal static readonly FileRaise KeySequenceRaise =
         new(s => IoFilesOf(s).Where(f => f.OrdersKeysByLocale), ExceptionCatalog.KeySequenceMaskNames);

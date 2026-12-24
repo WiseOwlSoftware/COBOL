@@ -43,7 +43,7 @@ public closed record StorageForm
         public override int ImageWidth => Width;
     }
 
-    /// <summary>A Tier-B REDEFINES view: a typed (offset, width) window over the class's ONE shared string backing.
+    /// <summary>A Tier-B REDEFINES view: a typed (offset, width) window over the class's ONE shared character area.
     /// Assigned ONLY to a Tier-B member that is NOT image-promoted (a group backing / a non-numeric-display view); a
     /// Tier-B numeric-DISPLAY/BINARY/PACKED leaf is <see cref="CharImage"/>(Numeric) instead.</summary>
     public sealed record TierBWindow(RedefinesClass Class, int Offset, int Width) : StorageForm

@@ -243,6 +243,20 @@ WiseOwl.Cobol.Runtime.AsyncMessaging
 WiseOwl.Cobol.Runtime.BASE.__SUPER_44_WISEOWL_u002E_COBOL_u002E_RUNTIME_u002E_BASE___FactoryObject() -> WiseOwl.Cobol.Runtime.CobolObject?
 WiseOwl.Cobol.Runtime.CellPointer.Extent.get -> int?
 WiseOwl.Cobol.Runtime.CellPointer.Extent.init -> void
+WiseOwl.Cobol.Runtime.CharacterArea
+WiseOwl.Cobol.Runtime.CharacterArea.BitWindow(int startBit, int count) -> string!
+WiseOwl.Cobol.Runtime.CharacterArea.CharacterArea() -> void
+WiseOwl.Cobol.Runtime.CharacterArea.CharacterArea(string! image) -> void
+WiseOwl.Cobol.Runtime.CharacterArea.Image.get -> string!
+WiseOwl.Cobol.Runtime.CharacterArea.Image.set -> void
+WiseOwl.Cobol.Runtime.CharacterArea.NationalWindow(int startByte, int positions) -> string!
+WiseOwl.Cobol.Runtime.CharacterArea.Slice(int view, int viewLength, WiseOwl.Cobol.Runtime.Occurrence leftmost, WiseOwl.Cobol.Runtime.Occurrence length, bool allowZeroLength) -> string!
+WiseOwl.Cobol.Runtime.CharacterArea.StoreBitWindow(int startBit, string! bits) -> void
+WiseOwl.Cobol.Runtime.CharacterArea.StoreNationalWindow(int startByte, int positions, string! value) -> void
+WiseOwl.Cobol.Runtime.CharacterArea.StoreSlice(int view, int viewLength, WiseOwl.Cobol.Runtime.Occurrence leftmost, WiseOwl.Cobol.Runtime.Occurrence length, string? slice, char pad, bool allowZeroLength, bool repeat) -> void
+WiseOwl.Cobol.Runtime.CharacterArea.StoreWindow(int leftmost, int length, string? slice) -> void
+WiseOwl.Cobol.Runtime.CharacterArea.ToImage() -> string!
+WiseOwl.Cobol.Runtime.CharacterArea.Window(int leftmost, int length) -> string!
 WiseOwl.Cobol.Runtime.CobolArg.Asked.get -> WiseOwl.Cobol.Runtime.ResultLength?
 WiseOwl.Cobol.Runtime.CobolArg.Asked.init -> void
 WiseOwl.Cobol.Runtime.CobolArg.Occurrences.get -> int
@@ -1526,9 +1540,11 @@ WiseOwl.Cobol.Runtime.StorageCell.ReceivedBits(System.ReadOnlySpan<long> path, l
 WiseOwl.Cobol.Runtime.StorageCell.ReceivedBits(long at, int bits) -> void
 WiseOwl.Cobol.Runtime.StorageCell.Ref.get -> string!
 WiseOwl.Cobol.Runtime.StorageCell.Ref.set -> void
+WiseOwl.Cobol.Runtime.StorageCell.Slice(int view, int viewLength, WiseOwl.Cobol.Runtime.Occurrence leftmost, WiseOwl.Cobol.Runtime.Occurrence length, bool allowZeroLength) -> string!
 WiseOwl.Cobol.Runtime.StorageCell.StorageCell(string! image) -> void
 WiseOwl.Cobol.Runtime.StorageCell.StoreBitWindow(int startBit, string! bits) -> void
 WiseOwl.Cobol.Runtime.StorageCell.StoreNationalWindow(int startByte, int positions, string! value) -> void
+WiseOwl.Cobol.Runtime.StorageCell.StoreSlice(int view, int viewLength, WiseOwl.Cobol.Runtime.Occurrence leftmost, WiseOwl.Cobol.Runtime.Occurrence length, string? slice, char pad, bool allowZeroLength, bool repeat) -> void
 WiseOwl.Cobol.Runtime.StorageCell.StoreWindow(int leftmost, int length, string? slice) -> void
 WiseOwl.Cobol.Runtime.StorageCell.VarGroupAt(int fixedAt, int width, int dynBase, System.ReadOnlySpan<int> dynFixedAt, System.ReadOnlySpan<int> dynTable, WiseOwl.Cobol.Runtime.OdoTail tail, int count, WiseOwl.Cobol.Runtime.CellGroupShape?[]? elems = null, bool byReference = false) -> WiseOwl.Cobol.Runtime.CobolVarGroup!
 WiseOwl.Cobol.Runtime.StorageCell.Window(int leftmost, int length) -> string!
@@ -2145,6 +2161,7 @@ static WiseOwl.Cobol.Runtime.HostLanding.TryOccurrences(string! image, in WiseOw
 static WiseOwl.Cobol.Runtime.IO.CobolFile.ActivateApplyCommit(object! owner, string![]! files, System.Func<WiseOwl.Cobol.Runtime.IO.CommitItem[]!>! items, System.Func<string!, bool>! storeStatus) -> void
 static WiseOwl.Cobol.Runtime.IO.CobolFile.BeginClose(string! name) -> void
 static WiseOwl.Cobol.Runtime.IO.CobolFile.BeginOpen(string! name, WiseOwl.Cobol.Runtime.IO.FileOpenMode mode) -> void
+static WiseOwl.Cobol.Runtime.IO.CobolFile.CheckedInModes(string! name, int modes, int mask) -> int
 static WiseOwl.Cobol.Runtime.IO.CobolFile.Commit() -> string?
 static WiseOwl.Cobol.Runtime.IO.CobolFile.EndAtCondition(string! name, int before, bool positions) -> bool
 static WiseOwl.Cobol.Runtime.IO.CobolFile.EndModeScope(string! name) -> void

@@ -264,7 +264,7 @@ item; WiseOwl COBOL realizes both through the generated `AsImage()`/`FromImage()
 `PlaceTree.WriteFullGroupImage`, the one reader and writer of a group's character image whatever its storage shape (a
 consumer that called `AsImage()` itself would be wrong for a window), building the boundary root's `Place` with
 `OoEmitter.MethodRootPlace` because a method's LINKAGE/LOCAL roots are **locals** of the method body, not fields (D3). A Tier-B
-REDEFINES canonical root is the exception handled before that call: its storage IS its string backing local
+REDEFINES canonical root is the exception handled before that call: its storage IS its character area local
 (`MethodRedefinesBackingDecl`) at the **class** width, since a wider level-01 redefiner needs the full backing
 (§2023:13.18.44.3 SR8), not the canonical view's width.
 

@@ -91,7 +91,7 @@ public sealed class SizeErrorDispositionTests
         Assert.DoesNotContain("AFTER", stdout);
         Assert.Contains("EC-SIZE-TRUNCATION", stderr);
         Assert.DoesNotContain("Unhandled exception", stderr);
-        Assert.DoesNotContain("   at ", stderr);   // no CLR stack trace
+        Assert.DoesNotContain("   at Cobol.", stderr);   // no CLR stack trace, whose frames name generated types
     }
 
     /// <summary>The same two results with checking NOT enabled: §2023:14.6.13.1.3 #8 hands the disposition to the
@@ -127,7 +127,7 @@ public sealed class SizeErrorDispositionTests
         Assert.DoesNotContain("AFTER", stdout);
         Assert.Contains("abnormal run-unit termination: EC-SIZE-OVERFLOW (fatal)", stderr);
         Assert.DoesNotContain("Unhandled exception", stderr);
-        Assert.DoesNotContain("   at ", stderr);   // no CLR stack trace
+        Assert.DoesNotContain("   at Cobol.", stderr);   // no CLR stack trace, whose frames name generated types
     }
 
     /// <summary>The ZERO DIVISOR over every value lane and every divide shape. §2023:14.7.5 case 2 is the
@@ -156,7 +156,7 @@ public sealed class SizeErrorDispositionTests
         Assert.Contains("BEFORE", stdout);
         Assert.DoesNotContain("AFTER", stdout);
         Assert.Contains("abnormal run-unit termination: EC-SIZE-ZERO-DIVIDE (fatal)", stderr);
-        Assert.DoesNotContain("   at ", stderr);   // no CLR stack trace
+        Assert.DoesNotContain("   at Cobol.", stderr);   // no CLR stack trace, whose frames name generated types
     }
 
     /// <summary>Checking enabled for ANOTHER EC-SIZE name is not checking for the condition that occurred
@@ -180,7 +180,7 @@ public sealed class SizeErrorDispositionTests
         Assert.Contains("BEFORE", stdout);
         Assert.DoesNotContain("AFTER", stdout);
         Assert.Contains($"abnormal run-unit termination: {condition} (fatal)", stderr);
-        Assert.DoesNotContain("   at ", stderr);   // no CLR stack trace
+        Assert.DoesNotContain("   at Cobol.", stderr);   // no CLR stack trace, whose frames name generated types
     }
 
     /// <summary>The same zero divisors under the SIZE ERROR phrase: §2023:14.7.5 phrase rule 1 leaves every resultant

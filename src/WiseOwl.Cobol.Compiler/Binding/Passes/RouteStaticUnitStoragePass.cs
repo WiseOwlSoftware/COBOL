@@ -37,7 +37,7 @@ internal sealed class RouteStaticUnitStoragePass : IBindPass
     /// keeps carrying the §2023:13.6.4 GR1 automatic data and the formals. Runs AFTER the pointer pass (the last
     /// tier-overwrite seam) so Tier-B backings, EXTERNAL re-basing, and BASED/ADDRESS-OF forcing are settled:
     /// <list type="bullet">
-    /// <item>a Tier-B StringCanonical WS root → its ONE string backing goes static (the OO
+    /// <item>a Tier-B StringCanonical WS root → its ONE character area goes static (the OO
     ///   <see cref="OoDataBinder.RouteMethodRedefinesBackings"/> twin), plus the root's own name (harmless when the
     ///   physical is the backing — membership is tested per emitted field name);</item>
     /// <item>an EXTERNAL WS record stays OFF the channel — it is run-unit storage on the ExternalStore
@@ -118,7 +118,7 @@ internal sealed class RouteStaticUnitStoragePass : IBindPass
             return;
         }
         if (root.Class is { Tier: RedefinesTier.StringCanonical } c2 && ReferenceEquals(c2.Canonical, root))
-            binder.State.StorageTier.AddStaticRootField(c2.BackingClrName);   // Tier-B: the ONE string backing IS the storage
+            binder.State.StorageTier.AddStaticRootField(c2.BackingClrName);   // Tier-B: the ONE character area IS the storage
         binder.State.StorageTier.AddStaticRootField(root.ClrName);
         foreach (var idx in IndexDeclaration.Under(root))
             binder.State.StorageTier.AddStaticIndexCell(idx.Cell);

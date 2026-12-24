@@ -779,7 +779,7 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
     /// WRITE chains it as the <c>else</c> arm of its unsuccessful-status test.</summary>
     private Block? SuccessfulTransferHook(FileModel file, Func<EmitExpr> status, TransferIo io, Transfer tx)
     {
-        if (ec.IoMaskFor(file) == 0) return null;
+        if (!ec.IoChecksFor(file).Any) return null;
         var b = B;
         return b.Block(b.If(IoStatusClass.Warning(b, status), b.Block(EmitTransferUse(file, io, tx, out _, successArm: true))));
     }
