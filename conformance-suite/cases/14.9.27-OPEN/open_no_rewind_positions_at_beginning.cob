@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: open_no_rewind_positions_at_beginning
-*> rules: [GR-14.9.27.4-11, GR-14.9.27.4-14]
+*> rules: [GR-14.9.27.4-11, GR-14.9.27.4-14,
+*>    DOC-A.3-33]
 *> accept: {from: 2002}
 *> requires: [A.3-33]
 *> source-format: free
