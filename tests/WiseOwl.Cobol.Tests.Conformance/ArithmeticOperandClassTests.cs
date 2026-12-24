@@ -357,7 +357,7 @@ public sealed class ArithmeticOperandClassTests
     /// §2023:8.5.2.10 GR3 reach a group "explicitly or implicitly described with a GROUP-USAGE clause", so the SUBORDINATE
     /// group of each is the same class; "the class and the category of a strongly-typed group item are the type-name";
     /// §2023:8.4.3.3.4 GR6 keeps a reference-modified national item class national. GROUP-USAGE is COBOL-2002 (the 85
-    /// refusal of the clause is <c>negative/pb79-group-usage-85</c>), and the text is edition-invariant from there.</summary>
+    /// refusal of the clause is <c>conformance:cases/13.18.29-GROUP-USAGE/pb79-group-usage-85</c>), and the text is edition-invariant from there.</summary>
     [Theory]
     [InlineData(2002)]
     [InlineData(2014)]

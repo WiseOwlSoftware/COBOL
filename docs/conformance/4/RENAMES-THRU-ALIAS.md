@@ -13,5 +13,5 @@ order: 27
 > `RENAMES A THRU B`, B redefining A's first two characters — is not legal source: §2023:13.18.45.3 SR11 says "the end of the
 > storage area described by data-name-3 shall follow the end of the storage area described by data-name-2" (`cite.py
 > --check` OK 11)), and the offset arithmetic GnuCOBOL and IBM apply there is a vendor leniency the standard's syntax
-> rule controls over (`negative/pb1283-renames-thru-redefinition`). Pinned by
-> `2023/pb96_renames_span_over_redefines`.
+> rule controls over (`conformance:cases/13.18.45-RENAMES/pb1283-renames-thru-redefinition`). Pinned by
+> `conformance:cases/13.18.45-RENAMES/pb96_renames_span_over_redefines`.

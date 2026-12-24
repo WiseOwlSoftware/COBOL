@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// a copy of N's signed item holding the magnitude, as it shows an item (<c>+1,50</c>); the MOVE lines keep the literal form,
 /// whose sign GR6a drops. Both spell the separator the program's.</para>
 ///
-/// <para>The corpus goldens (85/pb2507_function_result_decimal_comma and the two 2023 ones) pin every DISPLAY lane.
+/// <para>The corpus goldens (conformance:cases/_unassigned/pb2507_function_result_decimal_comma and the two 2023 ones) pin every DISPLAY lane.
 /// What only a C# host can reach is the one text channel a STRICT program cannot: a noninteger function value moved to
 /// a character receiver is refused by §2023:14.9.25.3 SR10 (COBOL0819), and <c>--permissive</c> accepts it "as the
 /// function's literal text" — with TWO receivers the value is first HELD

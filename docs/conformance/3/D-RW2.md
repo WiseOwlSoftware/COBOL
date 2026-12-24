@@ -11,4 +11,4 @@
   word its list does not reserve is not reserved (§2023:4.2.8, §2023:8.3.2.1 SR1) — so the alternative, treating the
   omission as a typo and keeping METHOD reserved at 2023, would be an added reserved word that §2023:4.2.10 GR3 obliges this
   document to list, and would refuse a program the standard permits. Pinned by `conformance:cases/_unassigned/pb2623_method_is_a_user_word_at_2023`,
-  `negative/pb2623-method-reserved-at-2002-2014` and `MethodUserWordTests`.
+  `conformance:cases/_unassigned/pb2623-method-reserved-at-2002-2014` and `MethodUserWordTests`.

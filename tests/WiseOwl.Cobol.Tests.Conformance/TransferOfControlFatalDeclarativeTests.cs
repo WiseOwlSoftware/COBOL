@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// normally the execution of the run unit is terminated abnormally", cite.py OK.)
 /// <para>An abnormal termination is observable only as the exit code, the stderr surface and the stdout that stops,
 /// and a corpus golden must exit 0, so this sentence is pinned here. The rest of §2023:14.6.3 GR3) (empty procedures,
-/// EXIT PROGRAM, the implicit GOBACK) is the golden <c>2023/l1_transfer_of_control_implicit</c>.</para>
+/// EXIT PROGRAM, the implicit GOBACK) is the golden <c>conformance:cases/14.6.3-Explicit-and-implicit-transfers-of-control/l1_transfer_of_control_implicit</c>.</para>
 /// <para>The fatal condition is EC-SIZE-ZERO-DIVIDE (§2023:14.7.5 2): "if the divisor in a divide operation ... is zero,
 /// the EC-SIZE-ZERO-DIVIDE exception condition is set to exist", Fatal in Table 13), raised by a COMPUTE with no
 /// SIZE ERROR phrase, so §2023:14.6.13.1.3 GR1 does not apply and 5) selects the USE declarative. The declarative has no

@@ -104,7 +104,7 @@ public sealed class MoveEditionDifferentialTests
     // §2023:8.3.3.6.4 GR2 repetition with right truncation — ALL "57" → PIC 9(3) stores 575. A multi-character ALL
     // associated with a numeric item is §2023:8.3.3.6.3 SR3's, removed by ISO 2002 (the gate below); at 85 it is the
     // '85 OBSOLETE element and admitted with exactly this repeat-truncate value
-    // (VCR Table 7 row 7.13 — a derived edge; the golden twin is 85/pb422_all_multichar_numeric_85).
+    // (VCR Table 7 row 7.13 — a derived edge; the golden twin is conformance:wiseowl/cases/8.3.3.6-Figurative-constant-values/pb422_all_multichar_numeric_85).
     public void AllDigitMultiCharacter_RepeatTruncate_At85_Sr3ObsoleteElement()
         => AssertSpec(Program("MVEDA3", "01 W-INT PIC 9(3).",
             "    MOVE ALL \"57\" TO W-INT.\n    DISPLAY \"R[\" W-INT \"]\"."), "R[575]");
