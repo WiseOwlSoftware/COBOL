@@ -160,6 +160,7 @@ internal sealed class ProgramCatalog(RunUnit owner)
         if (RuntimeAbi.Skew(runtimeVersion, callAbi) is { } skew)
             throw new CobolCallException($"module {registrar} cannot run in this run unit: {skew} ({NotLocatedRule})",
                 "EC-PROGRAM-NOT-FOUND");
+        if (RuntimeFeatures.DynamicProbe && references.Length > 0) SiblingAssemblies.Serve(references[0].Method.Module.Assembly);
         foreach (var reference in references)
         {
             try { reference(); }
@@ -181,10 +182,15 @@ internal sealed class ProgramCatalog(RunUnit owner)
     /// <summary>What a member of the stand-in <paramref name="standIn"/> throws (<see cref="ModuleStandIn"/>). While a walk runs it is the module's
     /// registration member that is asked, and the answer is that the module is absent. Otherwise a statement executes a method of the module,
     /// or creates an object of a class derived from one of its classes: "If the method is not found or the resources necessary to execute the
-    /// method are not available, the EC-OO-METHOD exception condition is set to exist" (ISO §2023:14.9.23.4 GR7b).</summary>
-    public Exception ModuleNotAvailable(int standIn) => _admitting is not null
-        ? new ModuleStandIns.ReachedException(standIn)
-        : owner.Exceptions.OoMethodViolation($"{ModuleStandIns.NotAvailable(standIn)}, so no method and no object of its classes is available (ISO §2023:14.9.23.4 GR7b)");
+    /// method are not available, the EC-OO-METHOD exception condition is set to exist" (ISO §2023:14.9.23.4 GR7b).
+    /// A SET statement that sends the factory object of one of its classes has no such condition (§2023:14.9.39.4), whatever checking the program turns on, so its stop raises none.</summary>
+    public Exception ModuleNotAvailable(int standIn)
+    {
+        if (_admitting is not null) return new ModuleStandIns.ReachedException(standIn);
+        string detail = $"{ModuleStandIns.NotAvailable(standIn)}, so no method and no object of its classes is available (ISO §2023:14.9.23.4 GR7b)";
+        owner.Exceptions.OoMethodError(detail);
+        return Exceptions.ExceptionEngine.UncheckedAbort("EC-OO-METHOD", detail, " for this statement (a SET statement has no such exception condition)");
+    }
 
     /// <summary>Run the module's registrar into a staging list: the units it registers, committed together or not at all.</summary>
     private List<ProgramNode> Stage(string registrar, Action register)

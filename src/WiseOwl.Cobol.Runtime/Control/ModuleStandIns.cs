@@ -51,6 +51,14 @@ internal static class ModuleStandIns
 
     private static string Unserved(int id) => $"{NotAvailable(id)}, and this module was deployed after the process had begun without it";
 
+    /// <summary>Why no module of the assembly <paramref name="name"/> can be loaded any more in the context a CALL loads one in, or null: the process has a stand-in for it there.</summary>
+    public static string? LateReason(string name)
+    {
+        lock (Gate)
+            return Assemblies.Any(a => AssemblyLoadContext.GetLoadContext(a) == AssemblyLoadContext.Default && string.Equals(a.GetName().Name, name, StringComparison.OrdinalIgnoreCase))   // not a COBOL word: an assembly simple name
+                ? "it was deployed after the process had begun without it, and a module that names one of its classes had been registered by then" : null;
+    }
+
     /// <summary>Load a stand-in for each module of <paramref name="missing"/>: the module that names it, and the CLR's report that no such
     /// assembly is found. Returns null, or why one cannot be stood in for: the report names something other than a module whose types the code
     /// names, or an assembly of the name is there and the CLR cannot load it, which it then answers every reference to it with.</summary>
@@ -71,6 +79,8 @@ internal static class ModuleStandIns
                     if (known >= 0 && !Serves(known, requirer, modules)) return Unserved(known);
                     continue;
                 }
+                // An application whose CLR does not look at the file (SiblingAssemblies) is answered as one whose CLR does.
+                if (WhyNotLoaded(name) is { } damaged) return Damaged(name, damaged);
                 var standIn = new ModuleStandIn(Loaded.Count, name);
                 try
                 {
@@ -81,13 +91,15 @@ internal static class ModuleStandIns
                 // The CLR's own search precedes the image given to it, so a file of the name it cannot load is reported here.
                 catch (Exception e) when (e is BadImageFormatException or FileLoadException)
                 {
-                    return $"the module '{name.Name}', whose types it names, is deployed and cannot be loaded ({WhyNotLoaded(name) ?? CodeLoadFaults.FaultText(e)})";
+                    return Damaged(name, CodeLoadFaults.FaultText(e));
                 }
                 Loaded.Add(standIn);
             }
             return null;
         }
     }
+
+    private static string Damaged(AssemblyName name, string why) => $"the module '{name.Name}', whose types it names, is deployed and cannot be loaded ({why})";
 
     /// <summary>What is wrong with the file of the assembly <paramref name="name"/> beside the application, or null when there is none or nothing is found wrong with it.</summary>
     private static string? WhyNotLoaded(AssemblyName name)
