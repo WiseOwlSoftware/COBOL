@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-6, A.3-46, A.4.3, A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:12.4.6.3.4 GR6: "If an attempt is made to change the address of a data item containing a data-item subject to
 *> an APPLY COMMIT clause, the EC-FLOW-APPLY-COMMIT exception condition is set to exist. The ability to detect this is

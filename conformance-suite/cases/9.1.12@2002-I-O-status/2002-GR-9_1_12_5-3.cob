@@ -1,18 +1,15 @@
       *>--- conformance-case
       *> id: 2002-GR-9_1_12_5-3
-      *> rules: [2002-GR-9.1.12.5-3]
+      *> rules: [2002-GR-9.1.12.1-1]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
-      *> §2002:9.1.12.5 GR3 (I-O status). An output test: the program
-      *> must translate and run at 2002 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. UNDECIDED: the
-      *> confirmation pass asked whether the text decides the outcome:
-      *> How does this implementor define the external boundaries of a
-      *> physical sequential file (size, record count, device limit), so
-      *> that a portable WRITE can be made to exceed them and return I-O
-      *> status 34? Placed from the audit's draft, its confirmation
-      *> UNDECIDED by scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:9.1.12.1 GR1: "I-O status = 00. The input-output
+      *> statement is successfully executed and no further information
+      *> is available concerning the input-output operation."
+      *> OPEN, WRITE, CLOSE and READ of a sequential file each set it,
+      *> and the record read is the one written.
+      *> Fails if one of the statements sets another status.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. IOS34.
        ENVIRONMENT DIVISION.

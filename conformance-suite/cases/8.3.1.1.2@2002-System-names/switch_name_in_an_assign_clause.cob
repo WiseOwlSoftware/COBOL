@@ -3,7 +3,6 @@
       *> rules: [2002-GR-8.3.1.1.2-p3, 2014-GR-8.3.1.1.2-p3,
       *>    GR-8.3.2.3.1-p3]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.3.1.1.2 p3: "Within an implementation, a given
       *> system-name shall not belong to more than one of the

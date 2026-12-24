@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: code_name_a_set_and_a_sequence
       *> rules: [GR-8.3.2.3.3-p1, 2014-GR-8.3.1.1.2.2-p1,
-      *>    2002-GR-8.3.1.1.2.2-p1]
+      *>    2002-GR-8.3.1.1.2.2-p1, 2002-SR-12.2.6.2-15,
+      *>    2014-SR-12.3.6.2-15]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---
