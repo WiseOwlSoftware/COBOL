@@ -371,6 +371,10 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
                         y2002: "§2002:13.16.58.2 SR2, imported into the report group description entry by §2002:13.13.3 GR2",
                         y2014: "§2014:13.18.60.2 SR2, imported into the report group description entry by §2014:13.15.3 GR2") + ")");
 
+            // §2023:13.18.28.4 GR1 with §2023:13.18.41.4 GR2b: from COBOL-2002 an entry that is not indicated is "as though the entry were omitted", its LINE
+            // clause and its value as an addend included. §1985:XIII.3.13.4 GR1 ignores the SOURCE or VALUE clause alone, "and spaces supplied".
+            var omittedWhenNotIndicated = groupIndicate && DialectBehaviors.IsActive(DialectBehavior.GroupIndicateAsPresentWhen, Edition.DialectLevel) ? ge : null;
+
             if (lineOperand is { } lop)
                 opened = RepeatedLine(lop, lineOperandIndex, group.Lines.Count == 0, anchorKey, st);
             if (opened is not null)
@@ -380,7 +384,7 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
                 group.Lines.Add(opened);
                 // The line's PRESENT WHEN chain: every ancestor condition + this entry's own (§2023:13.18.41.4 GR2b).
                 // §2023:13.18.38.4 GR13 on the VERTICAL axis: a repetition the DEPENDING count excludes has no line.
-                st.Present(opened, ownCond, ReportGroupBuild.VaryingUsesOf(ge, 0, st));
+                st.Present(opened, ownCond, ReportGroupBuild.VaryingUsesOf(ge, 0, st), indicatedBy: omittedWhenNotIndicated);
                 st.LineChainDepth = chain.Count + 1;   // this entry's frame is pushed below
             }
             var line = st.Line;
@@ -598,7 +602,6 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
                     Entry = ge,
                     Repetitions = st.RepetitionsHere(),
                     Sources = srcs,
-                    GroupIndicate = groupIndicate,
                     RepetitionOrdinal = st.Placements.GetValueOrDefault(anchorKey),
                 };
                 st.Placements[anchorKey] = field.RepetitionOrdinal + field.Columns.Count;
@@ -609,7 +612,8 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
                 field.Varyings.AddRange(ReportGroupBuild.VaryingUsesOf(ge, columns.Count, st));
                 // The field-local chain: conditions strictly BELOW the line entry (its own chain gates the line), and its own
                 // condition only when it opened no line of its own.
-                st.Present(field, opened is null ? ownCond : null, field.Varyings, fromDepth: st.LineChainDepth);
+                st.Present(field, opened is null ? ownCond : null, field.Varyings, fromDepth: st.LineChainDepth,
+                    indicatedBy: groupIndicate ? ge : null);
                 line.Fields.Add(field);
                 // The entry's occurrences as a rolled total's addends (§2023:13.18.54.4 GR6 — the operand of its SOURCE or
                 // VALUE clause), one per placement, each taking the operand the field's own cycling gives it. A SUM
@@ -618,7 +622,7 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
                 {
                     var sourceFamily = Operands.SourceFamilyOf(ge, entryName, columns.Count, chain, model, st);
                     Operands.RecordSourceOccurrences(sourceFamily, srcs, columns.Count, ownCond, st, field.Varyings, model,
-                        field.RepetitionOrdinal);
+                        field.RepetitionOrdinal, omittedWhenNotIndicated);
                 }
             }
 

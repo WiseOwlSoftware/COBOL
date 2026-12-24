@@ -123,14 +123,18 @@ internal sealed partial class ReportSectionEmitter(
     /// clause", so the engine runs the probe ONCE, before the page-fit test, and the placement, the compose and the
     /// sum reset all read its answers. The compose never evaluates an item's chain itself — after the page advance
     /// the group's own fit test causes — and the engine never re-runs a SUM entry's chain at the end of the group.
-    /// A GROUP INDICATE condition is NOT a slot: §2023:13.18.28.4 GR1 makes it the engine's own state, which this
-    /// group's page advance legitimately re-arms.</summary>
+    /// An entry subject to a GROUP INDICATE clause (<see cref="IReportPresence.IndicatedBy"/>) has a slot too, and the slot is
+    /// marked (<see cref="Indicated"/>): the probe answers the entry's other conditions, and the engine adds the §2023:13.18.28.4 GR1 condition,
+    /// which is its own state and which this group's page advance re-arms.</summary>
     private sealed class PresencePlan
     {
         /// <summary>One slot: the entry whose presence it answers, at occurrence <paramref name="Rep"/> of its placements.</summary>
         public readonly record struct Test(IReportPresence Entry, int Rep);
 
         public List<Test> Tests { get; } = [];
+
+        /// <summary>The slots of the entries a GROUP INDICATE clause gates.</summary>
+        public IEnumerable<int> Indicated => Enumerable.Range(0, Tests.Count).Where(k => Tests[k].Entry.IndicatedBy is not null);
 
         /// <summary>Append a slot, returning its number.</summary>
         public int Add(IReportPresence entry, int rep = 0)
@@ -244,7 +248,7 @@ internal sealed partial class ReportSectionEmitter(
                 tests.Add(b.Load(b.LocalAt(answer)));
             }
             tests.AddRange(entry.RepetitionGuards.Select(RepetitionTest));
-            body.Add(Slot(k, b.Chain(LogicalOp.AndAlso, [.. tests])));
+            body.Add(Slot(k, tests.Count == 0 ? b.Constant(Bool, true) : b.Chain(LogicalOp.AndAlso, [.. tests])));
         }
         return b.Stamp(new MethodDecl($"__RPT_P_{r.CsIndex}_{gi}", [b.Stamp(new ParameterDecl("__p", Flags, Nullability.Oblivious, null))],
             new PrimitiveType(Primitive.Void), Nullability.Oblivious, false, Visibility.Private, b.Block(body.ToImmutable()), [])) with
@@ -326,12 +330,12 @@ internal sealed partial class ReportSectionEmitter(
     /// in an all-absolute line — is its single placement.</summary>
     /// <param name="gi">The group's index in its report — the engine's <c>ReportGroup.Index</c>.</param>
     /// <param name="presentSlot">The item's slot in the group's presence snapshot (<see cref="PresencePlan"/>),
-    /// −1 when it carries neither a PRESENT WHEN chain nor a repetition guard.</param>
+    /// −1 when it carries no PRESENT WHEN chain, no GROUP INDICATE clause and no repetition guard.</param>
     private List<EmitStmt> FieldPlacements(ReportModel r, int gi, int presentSlot, ReportFieldModel f, ComposeLocals locals)
     {
         var b = B;
         int width = f.PrintItem.DisplayTextWidth;
-        if (locals.HorizontalCounter is null && f.Columns.Count == 1 && presentSlot < 0 && !f.GroupIndicate && f.Varyings.Count == 0)
+        if (locals.HorizontalCounter is null && f.Columns.Count == 1 && presentSlot < 0 && f.Varyings.Count == 0)
         {
             int before = ecState.ArgumentEvaluations;
             var single = new List<EmitStmt>();
@@ -344,15 +348,14 @@ internal sealed partial class ReportSectionEmitter(
         // the PRESENT WHEN chain (§2023:13.18.41.4 GR2b) and every enclosing repeating entry's OCCURS … DEPENDING test
         // (§2023:13.18.38.4 GR13) as the group's presence SNAPSHOT recorded them before any LINE clause was processed;
         // and the GROUP INDICATE condition, which §2023:13.18.28.4 GR1 makes "the same effect as a
-        // PRESENT WHEN clause" whose condition the engine owns (GroupIndicatePresent, per detail group).
+        // PRESENT WHEN clause" whose condition the engine owns and adds to the slot (ReportGroup.SetGroupIndicated).
         // An absent item places nothing and never advances the horizontal counter, so an indicated item
         // with a relative COLUMN operand needs nothing of its own.
         // A chain naming the counter of the entry's own multiple COLUMN clause has one slot per placement (PresenceSlotCount),
         // read inside the placement loop; every other chain has the one slot, read once for all placements.
         bool slotPerPlacement = presentSlot >= 0 && PresenceSlotCount(f) > 1;
         EmitExpr IsPresent(int slot) => b.Call(RuntimeRefs.CobolReport.IsPresent, Engine(r), I(gi), I(slot));
-        List<EmitExpr> tests = [.. presentSlot >= 0 && !slotPerPlacement ? [IsPresent(presentSlot)] : (EmitExpr[])[],
-                                .. f.GroupIndicate ? [b.Call(RuntimeRefs.CobolReport.get_GroupIndicatePresent, Engine(r))] : (EmitExpr[])[]];
+        List<EmitExpr> tests = presentSlot >= 0 && !slotPerPlacement ? [IsPresent(presentSlot)] : [];
         // An absent repetition 0 of a STEPped entry still fixes the step anchors: §2023:13.18.38.4 GR12b measures every later
         // repetition from the column the items occupy in the preceding repetition, and a WHOLLY absent field occupies none, so its
         // layout is the one its entry takes when present: EVERY operand's hoisted seed is written OUTSIDE every
@@ -487,12 +490,12 @@ internal sealed partial class ReportSectionEmitter(
         return B.Binary(BinaryOp.Less, I(g.Ordinal), Tree.Places.ReportDependingCount(new AllCount.ReportDepending(place, g.Spec.Min, g.Spec.Max)));
     }
 
-    /// <summary>Whether a condition gates <paramref name="entry"/>, so that it has a presence slot: BOTH suppressors §2023:13.18.63.4 GR22 names that
-    /// can absent an entry: the §2023:13.18.41 PRESENT WHEN chain and the §2023:13.18.38.4 GR13 count of every
-    /// enclosing repeating entry with a DEPENDING phrase. One slot of the group's presence snapshot (<see cref="PresencePlan"/>) for both keeps
-    /// §2023:13.18.35.4 GR4c's "these clauses are taken into account in computing the trial sum" true of both at once: the placement
+    /// <summary>Whether a condition gates <paramref name="entry"/>, so that it has a presence slot: ALL THREE suppressors §2023:13.18.63.4 GR22 names that
+    /// can absent an entry: the §2023:13.18.41 PRESENT WHEN chain, the entry's GROUP INDICATE clause and the §2023:13.18.38.4 GR13 count of every
+    /// enclosing repeating entry with a DEPENDING phrase. One slot of the group's presence snapshot (<see cref="PresencePlan"/>) for all keeps
+    /// §2023:13.18.35.4 GR4c's "these clauses are taken into account in computing the trial sum" true of them at once: the placement
     /// and the page-fit test of a line read the one answer.</summary>
-    private static bool Conditioned(IReportPresence entry) => entry.PresentWhen.Count > 0 || entry.RepetitionGuards.Count > 0;
+    private static bool Conditioned(IReportPresence entry) => entry.PresentWhen.Count > 0 || entry.IndicatedBy is not null || entry.RepetitionGuards.Count > 0;
 
     /// <summary>Declare the VARYING counters in scope at placement <paramref name="rep"/> (ISO §2023:13.18.64.4 GR3): "For the first occurrence, the value of
     /// arithmetic-expression-1 is moved to data-name-1 … For the second and subsequent occurrences, the value of arithmetic-expression-2 is added to data-name-1." Occurrence
