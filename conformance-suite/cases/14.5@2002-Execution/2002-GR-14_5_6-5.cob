@@ -18,6 +18,12 @@
       *> sequence is native and takes no part. A compiler that sorts
       *> by it prints ORDER WRONG in every locale whose order is not
       *> the native one.
+      *> The MERGE takes its two files, of one record each, in the
+      *> order of the same locale. The second sentence of GR5, that a
+      *> locale switch during the statement has no effect, is not
+      *> shown: a switch is seen only between two locales that
+      *> differ, and the locale-names and the defaults are the
+      *> implementor's (§2002:12.2.6.3 GR5, §2002:B.1 item 91).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SRTLOC.
        ENVIRONMENT DIVISION.
@@ -27,11 +33,19 @@
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT SORT-FILE ASSIGN TO "SORTWK".
+           SELECT M1 ASSIGN TO "SRTLOC1.DAT"
+               ORGANIZATION IS SEQUENTIAL.
+           SELECT M2 ASSIGN TO "SRTLOC2.DAT"
+               ORGANIZATION IS SEQUENTIAL.
        DATA DIVISION.
        FILE SECTION.
        SD  SORT-FILE.
        01  SORT-REC.
            05 SR-KEY  PIC X(2).
+       FD  M1.
+       01  M1-REC PIC X(2).
+       FD  M2.
+       01  M2-REC PIC X(2).
        WORKING-STORAGE SECTION.
        01  WS-EOF   PIC X VALUE "N".
        01  WS-ORDER PIC X(5) VALUE "RIGHT".
@@ -47,6 +61,24 @@
            DISPLAY "ORDER " WS-ORDER
            MOVE WS-CNT TO WS-CNT-E
            DISPLAY "COUNT " WS-CNT-E
+           OPEN OUTPUT M1
+           MOVE "Bc" TO M1-REC
+           WRITE M1-REC
+           CLOSE M1
+           OPEN OUTPUT M2
+           MOVE "aA" TO M2-REC
+           WRITE M2-REC
+           CLOSE M2
+           MOVE "N" TO WS-EOF
+           MOVE "RIGHT" TO WS-ORDER
+           MOVE 0 TO WS-CNT
+           MERGE SORT-FILE ON ASCENDING KEY SR-KEY
+               COLLATING SEQUENCE IS LOC-ALPHA
+               USING M1 M2
+               OUTPUT PROCEDURE IS OUT-PROC
+           DISPLAY "MERGE ORDER " WS-ORDER
+           MOVE WS-CNT TO WS-CNT-E
+           DISPLAY "MERGE COUNT " WS-CNT-E
            STOP RUN.
        IN-PROC.
            MOVE "bB" TO SORT-REC
