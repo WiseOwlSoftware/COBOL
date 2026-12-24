@@ -5,14 +5,14 @@
       *> accept: {from: 2014}
       *> requires: [A.3-15]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB7866. The conforming side of the pb7866 refusals: a
       *> CONSTANT RECORD described by TYPE or SAME AS whose description
       *> holds none of the excluded clauses. The TYPE clause excludes
       *> the alignment of the type declaration (2014 13.18.57.3 GR1,
       *> 2023 13.18.57.4 GR1), so the SYNCHRONIZED clause of U is not
-      *> one the entry of H specifies.
+      *> one the entry of H specifies. Each item holds the value its
+      *> type or model gives it.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB7866K.
        DATA DIVISION.
@@ -28,8 +28,24 @@
        01 H CONSTANT RECORD TYPE U.
        PROCEDURE DIVISION.
        MAIN-P.
-           DISPLAY C.
-           DISPLAY D.
-           DISPLAY F.
-           DISPLAY H.
+           IF C = " 12"
+               DISPLAY "C OK"
+           ELSE
+               DISPLAY "C ?"
+           END-IF.
+           IF D = "ABC"
+               DISPLAY "D OK"
+           ELSE
+               DISPLAY "D ?"
+           END-IF.
+           IF F = "34"
+               DISPLAY "F OK"
+           ELSE
+               DISPLAY "F ?"
+           END-IF.
+           IF H = 7
+               DISPLAY "H OK"
+           ELSE
+               DISPLAY "H ?"
+           END-IF.
            STOP RUN.
