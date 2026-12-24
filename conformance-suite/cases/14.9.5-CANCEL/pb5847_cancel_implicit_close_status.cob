@@ -6,7 +6,6 @@
 *> accept: {from: 2014}
 *> requires: [A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
 *> Fails if the implicit CLOSE of CANCEL does not set the status, or leaves the file open.
 *> kb/Work PB5847. During a CANCEL "an implicit CLOSE statement without
