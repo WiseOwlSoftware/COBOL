@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: pb1087-same-report-file-record-area
-*> rules: [SR-12.4.6.4.3-5, 2014-SR-12.4.6.2-5]
+*> rules: [SR-12.4.6.4.3-5, 2014-SR-12.4.6.2-5, 2002-SR-12.3.6.2-5]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb1087-same-report-file-record-area-control
+*> requires: [A.4.11]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1087 - the report file R1 in a record-area format clause.
       *>   cite.py --check 12.4.6.4.3 "A given file-name that represents a report file may be specified in one file-area format SAME clause" -> OK
@@ -18,7 +20,7 @@
            SELECT S1 ASSIGN TO "PB1087N3s.dat".
            SELECT R1 ASSIGN TO "PB1087N3r.dat".
        I-O-CONTROL.
-           SAME RECORD AREA FOR F1 R1.
+           SAME RECORD AREA FOR F1 R1. *> <<
        DATA DIVISION.
        FILE SECTION.
        FD F1.

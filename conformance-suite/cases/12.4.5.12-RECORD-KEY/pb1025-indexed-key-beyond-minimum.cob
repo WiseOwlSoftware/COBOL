@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: pb1025-indexed-key-beyond-minimum
-      *> rules: [SR-12.4.5.12.3-4, 2014-SR-12.4.4.11.2-4]
+      *> rules: [SR-12.4.5.12.3-4, 2014-SR-12.4.4.11.2-4,
+      *>    2002-SR-12.3.4.12.2-4]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: pb1025-indexed-key-beyond-minimum-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1025 - ISO 12.4.5.12.3 SR4: "If the indexed file
       *> contains variable-length records, data-name-1 and each
@@ -19,7 +21,7 @@
            SELECT F ASSIGN TO "pb1025neg.idx"
                ORGANIZATION IS INDEXED
                ACCESS MODE IS DYNAMIC
-               RECORD KEY IS FK.
+<<             RECORD KEY IS FK.
        DATA DIVISION.
        FILE SECTION.
        FD F

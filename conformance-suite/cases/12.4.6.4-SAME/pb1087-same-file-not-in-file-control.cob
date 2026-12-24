@@ -1,8 +1,11 @@
       *>--- conformance-case
       *> id: pb1087-same-file-not-in-file-control
-      *> rules: [SR-12.4.6.4.3-2, 2014-SR-12.4.6.2-2]
+      *> rules: [SR-12.4.6.4.3-2, 2014-SR-12.4.6.2-2,
+      *>    2002-SR-12.3.6.2-2]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: pb1087-same-file-not-in-file-control-control
+      *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1087 - an operand (NOPE) that no FILE-CONTROL entry specifies.
       *>   cite.py --check 12.4.6.4.3 "File-name-1 and file-name-2 shall be specified in the FILE-CONTROL paragraph" -> OK
@@ -18,7 +21,7 @@
            SELECT S1 ASSIGN TO "PB1087N1s.dat".
            SELECT R1 ASSIGN TO "PB1087N1r.dat".
        I-O-CONTROL.
-           SAME AREA FOR F1 NOPE.
+<<         SAME AREA FOR F1 NOPE.
        DATA DIVISION.
        FILE SECTION.
        FD F1.

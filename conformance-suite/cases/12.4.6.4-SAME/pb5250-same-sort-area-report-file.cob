@@ -1,8 +1,11 @@
       *>--- conformance-case
       *> id: pb5250-same-sort-area-report-file
-      *> rules: [SR-12.4.6.4.3-5, 2014-SR-12.4.6.2-5]
+      *> rules: [SR-12.4.6.4.3-5, 2014-SR-12.4.6.2-5,
+      *>    2002-SR-12.3.6.2-5]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: pb5250-same-sort-area-report-file-control
+      *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5250 - §2002:12.3.6.2 SR5 / ISO §2023:12.4.6.4.3 SR5: a report file "shall not be specified in a
       *> record-area format or sort-merge-area format SAME clause". COBOL2738 from 2002; the 1985 twin
@@ -15,7 +18,7 @@
            SELECT RPT-FILE ASSIGN TO "PB5250B.TXT".
            SELECT SRT-FILE ASSIGN TO "PB5250B.TMP".
        I-O-CONTROL.
-           SAME SORT AREA FOR SRT-FILE RPT-FILE.
+<<         SAME SORT AREA FOR SRT-FILE RPT-FILE.
        DATA DIVISION.
        FILE SECTION.
        FD  RPT-FILE

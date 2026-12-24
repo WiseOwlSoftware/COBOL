@@ -1,8 +1,11 @@
       *>--- conformance-case
       *> id: pb1087-same-sort-file-file-area
-      *> rules: [SR-12.4.6.4.3-6, 2014-SR-12.4.6.2-6]
+      *> rules: [SR-12.4.6.4.3-6, 2014-SR-12.4.6.2-6,
+      *>    2002-SR-12.3.6.2-6]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: pb1087-same-sort-file-file-area-control
+      *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1087 - the sort file S1 in a file-area format clause.
       *>   cite.py --check 12.4.6.4.3 "A given file-name that represents a sort or merge file may be specified in one record-area format SAME clause" -> OK
@@ -18,7 +21,7 @@
            SELECT S1 ASSIGN TO "PB1087N5s.dat".
            SELECT R1 ASSIGN TO "PB1087N5r.dat".
        I-O-CONTROL.
-           SAME AREA FOR F1 S1.
+<<         SAME AREA FOR F1 S1.
        DATA DIVISION.
        FILE SECTION.
        FD F1.

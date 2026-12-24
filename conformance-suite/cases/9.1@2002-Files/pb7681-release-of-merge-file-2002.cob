@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: pb7681-release-of-merge-file-2002
       *> rules: [2002-SR-9.1.17-p2, SR-9.1.20-p2, 2014-SR-9.1.17-p2]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: pb7681-release-of-merge-file-2002-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB7681. §2002:9.1.17 p2: "The only statements that may
       *> reference a merge file are the RETURN and MERGE statements."
@@ -24,7 +25,7 @@
        FD  IN-B.
        01  REC-B PIC X(3).
        SD  MRG-FILE.
-       01  MRG-REC PIC X(3).
+       01  MRG-REC PIC 9(3).
        PROCEDURE DIVISION.
        MAIN-PARA.
            MERGE MRG-FILE ON ASCENDING KEY MRG-REC
@@ -33,4 +34,4 @@
            STOP RUN.
        OUT-PROC.
            RETURN MRG-FILE AT END CONTINUE END-RETURN
-           RELEASE MRG-REC.
+<<         RELEASE MRG-REC.

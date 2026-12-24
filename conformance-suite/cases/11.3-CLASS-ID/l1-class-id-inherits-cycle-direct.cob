@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: l1-class-id-inherits-cycle-direct
-      *> rules: [SR-11.3.3-4, 2014-SR-11.3.2-4]
+      *> rules: [SR-11.3.3-4, 2014-SR-11.3.2-4, 2002-SR-11.2.2-4]
+      *> flag: {kind: syntax, at: [2002, 2014]}
+      *> control: l1-class-id-inherits-cycle-direct-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:11.3.3 SR4 — object-class-name-2 shall not inherit from
       *> object-class-name-1 DIRECTLY.
@@ -23,7 +24,7 @@
       *> message ends with the rule it caught.
       *> Reject-at names 2002 onward: class definitions are COBOL-2002.
        IDENTIFICATION DIVISION.
-       CLASS-ID. L1CYA INHERITS FROM L1CYB.
+<<     CLASS-ID. L1CYA INHERITS FROM L1CYB.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        REPOSITORY.

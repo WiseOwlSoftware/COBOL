@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: pb1025-alternate-key-beyond-minimum
-      *> rules: [SR-12.4.5.6.3-5, 2014-SR-12.4.4.5.2-5]
+      *> rules: [SR-12.4.5.6.3-5, 2014-SR-12.4.4.5.2-5,
+      *>    2002-SR-12.3.4.5.2-5]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: pb1025-alternate-key-beyond-minimum-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1025 - ISO 12.4.5.6.3 SR5: "If the indexed file
       *> contains variable-length records, each data-name-1 and
@@ -20,7 +22,7 @@
                ORGANIZATION IS INDEXED
                ACCESS MODE IS DYNAMIC
                RECORD KEY IS FH
-               ALTERNATE RECORD KEY IS FK.
+<<             ALTERNATE RECORD KEY IS FK.
        DATA DIVISION.
        FILE SECTION.
        FD F

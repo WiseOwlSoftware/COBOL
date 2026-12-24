@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: 2014-SR-11_7_2-7
-      *> rules: [2014-SR-11.7.2-7]
+      *> rules: [2014-SR-11.7.2-7, SR-11.7.3-7]
+      *> flag: {kind: syntax, at: {from: 2014}}
+      *> control: 2014-SR-11_7_2-7-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:11.7.2 SR7 (METHOD-ID paragraph). A refusal: the rule
       *> forbids line 13 of the program below, and WiseOwl refuses it at
@@ -21,7 +22,7 @@
        WORKING-STORAGE SECTION.
        01 W PIC 9(4).
        PROCEDURE DIVISION.
-       IDENTIFICATION DIVISION.
+<<     IDENTIFICATION DIVISION.
        METHOD-ID. SET PROPERTY BAL.
        DATA DIVISION.
        LINKAGE SECTION.

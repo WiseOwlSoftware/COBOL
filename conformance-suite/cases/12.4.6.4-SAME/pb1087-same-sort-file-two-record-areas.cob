@@ -1,8 +1,11 @@
       *>--- conformance-case
       *> id: pb1087-same-sort-file-two-record-areas
-      *> rules: [SR-12.4.6.4.3-6, 2014-SR-12.4.6.2-6]
+      *> rules: [SR-12.4.6.4.3-6, 2014-SR-12.4.6.2-6,
+      *>    2002-SR-12.3.6.2-6]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: pb1087-same-sort-file-two-record-areas-control
+      *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1087 - the sort file S1 in TWO record-area format clauses.
       *>   cite.py --check 12.4.6.4.3 "A given file-name that represents a sort or merge file may be specified in one record-area format SAME clause" -> OK
@@ -19,7 +22,7 @@
            SELECT R1 ASSIGN TO "PB1087N6r.dat".
        I-O-CONTROL.
            SAME RECORD AREA FOR F1 S1
-           SAME RECORD AREA FOR F2 S1.
+<<         SAME RECORD AREA FOR F2 S1.
        DATA DIVISION.
        FILE SECTION.
        FD F1.

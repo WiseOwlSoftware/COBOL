@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb1582-new-without-override
-*> rules: [2014-SR-11.7.2-4]
+*> rules: [2014-SR-11.7.2-4, SR-11.7.3-4]
+*> flag: {kind: syntax, at: {from: 2014}}
+*> control: pb1582-new-without-override-control
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1582 - ISO/IEC 1989:2023 section 11.7.3 SR4 a): "if this method definition is contained in a class
       *> definition, no inherited method shall have the same method resolution signature as the method declared by
@@ -18,7 +19,7 @@
        IDENTIFICATION DIVISION.
        FACTORY.
        PROCEDURE DIVISION.
-       METHOD-ID. NEW.
+       METHOD-ID. NEW. *> <<
        DATA DIVISION.
        LINKAGE SECTION.
        01 LK USAGE OBJECT REFERENCE ACTIVE-CLASS.

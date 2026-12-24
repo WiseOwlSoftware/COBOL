@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: 2014-SR-12_4_4_7_2-1
-      *> rules: [2014-SR-12.4.4.7.2-1, 2014-FMT-12.4.4.7.1]
+      *> rules: [2014-SR-12.4.4.7.2-1, 2014-FMT-12.4.4.7.1,
+      *>    2014-SR-12.4.4.12.2-1]
+      *> flag: {kind: syntax, at: [2014]}
+      *> control: 2014-SR-12_4_4_7_2-1-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:12.4.4.7.2 SR1 (FILE STATUS clause). A refusal: the rule
       *> forbids line 7 of the program below, and WiseOwl refuses it at
@@ -15,7 +17,7 @@
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT F ASSIGN TO "f.dat"
-               FILE STATUS IS ST (1).
+<<             FILE STATUS IS ST (1).
        DATA DIVISION.
        FILE SECTION.
        FD F.
