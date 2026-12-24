@@ -140,7 +140,8 @@ public sealed class ProgramTable
     /// external repository, or an expansion written to an assembly of its own), as
     /// <see cref="RegisterModule(string, string, int, Action)"/> does, once each of them, and each module they name in turn, is
     /// compiled for this runtime too. A referenced module is not registered: a reference to one of its classes does not make its
-    /// programs available. One that is not deployed is left to the statement that needs it.</summary>
+    /// programs available. One that is not deployed is stood in for (<see cref="ModuleStandIn"/>), so the statement that executes one of its
+    /// methods raises EC-OO-METHOD (ISO §2023:14.9.23.4 GR7b); one that is deployed and cannot be loaded refuses the module that names it.</summary>
     /// <param name="registrar">The module's registrar full name.</param>
     /// <param name="runtimeVersion">The runtime version the module was compiled against.</param>
     /// <param name="callAbi">The call ABI the module was compiled for.</param>
@@ -148,6 +149,9 @@ public sealed class ProgramTable
     /// <param name="references">The registration member (<c>__CobolModule.EnsureRegistered</c>) of each module whose types the code names.</param>
     public void RegisterModule(string registrar, string runtimeVersion, int callAbi, Action register, Action[] references) =>
         _catalog.RegisterModule(registrar, runtimeVersion, callAbi, register, references);
+
+    /// <inheritdoc cref="ProgramCatalog.ModuleNotAvailable"/>
+    internal Exception ModuleNotAvailable(int standIn) => _catalog.ModuleNotAvailable(standIn);
 
     /// <summary>Run the run unit's MAIN program (the first program of the compilation group), owning the run-unit
     /// TERMINATION epilogue: the §2023:14.6.12 abnormal-termination surface (a fatal EC escaping the run unit → the

@@ -155,7 +155,7 @@ internal sealed partial class CallEmitter
             : ActivationCrossing.Of(p) switch
             {
                 CallCrossing.VarGroup => Cell(VarGroup, Tree.Places.VarGroupContentImage(p, "CALL argument")),
-                CallCrossing.Text => Cell(Text, ContentImage(p)),
+                CallCrossing.Text => Cell(Text, WholeContent(p, ContentImage(p))),
                 // Native and Managed both snapshot the storage's own value into a detached cell of its own carrier — GR9/GR10's allocated record, whose filling is "a COMPUTE
                 // statement without the ROUNDED phrase" for a numeric formal and "a SET statement" for one of class object or pointer.
                 _ => Cell(p.Item.ElementTreeType(), CarrierRead(p)),
@@ -604,30 +604,63 @@ internal sealed partial class CallEmitter
             case CallCrossing.VarGroup:
             {
                 var read = tree.Places.VarGroupBoundaryImage(p, "CALL argument", byReference: true);
-                return OverField(VarGroup, read, value => tree.Places.WriteVarGroupImage(p, value, "CALL boundary copy into"));
+                return OverField(p, VarGroup, read, value => tree.Places.WriteVarGroupImage(p, value, "CALL boundary copy into"));
             }
             case CallCrossing.Text:
-                return OverField(Text, BoundaryImage(p), value => BoundaryCopy(p, value));
+                return OverField(p, Text, BoundaryImage(p), value => BoundaryCopy(p, value));
             // Native AND Managed share one rendering — the item's own carrier over its own field — because both ARE their storage rather than an image of it (GR8's "same
             // storage area"); two arms so the activated element's matching arms have something to be matched against.
             default:
             {
                 var carrier = p.Item.ElementTreeType();
-                return OverField(carrier, CarrierRead(p), value => tree.Places.Write(p, value));
+                return OverField(p, carrier, CarrierRead(p), value => tree.Places.Write(p, value));
             }
         }
     }
 
-    /// <summary><c>ManagedPointer&lt;T&gt;.OverField(() =&gt; read, __v =&gt; { write(__v); })</c>, both lambdas of the activation's closure environment.</summary>
-    private EmitExpr OverField(EmitType carrier, EmitExpr read, Func<EmitExpr, EmitStmt> write)
+    /// <summary><c>ManagedPointer&lt;T&gt;.OverField(() =&gt; read, __v =&gt; { write(__v); })</c>, both lambdas of the activation's closure environment
+    /// (<see cref="Selected"/>).</summary>
+    private EmitExpr OverField(Place p, EmitType carrier, EmitExpr read, Func<EmitExpr, EmitStmt> write)
     {
         var b = B;
         // an object reference's carrier is held as possibly null (StorageTypes.ElementTreeType): the parameter states it by its annotation, the type argument by its type
         var (parameterType, nullability) = carrier is NullableType { Inner: var inner and not PrimitiveType } ? (inner, Nullability.Nullable) : (carrier, Nullability.Oblivious);
         var value = b.Stamp(new ParameterDecl("__v", parameterType, nullability, null));
         var store = b.Lambda(null, [value], b.Block(write(b.Load(b.ParamAt(0, "__v", parameterType)))), Setter(carrier), isStatic: false);
-        return b.Call(RuntimeRefs.ManagedPointer_1.OverField.On(carrier), null, Getter(carrier, read), store);
+        return Selected(p, carrier, b.Call(RuntimeRefs.ManagedPointer_1.OverField.On(carrier), null, Getter(carrier, read), store),
+            p.Item.IsGroup && !p.Item.IsAsIfElementary ? CallEmitter.BoundaryImageWidth(p.Item) : null);
     }
+
+    /// <summary>The carrier <paramref name="view"/> of the BY REFERENCE argument <paramref name="p"/>, a CALL's or an INVOKE's: the view itself, and where a subscript can
+    /// select no occurrence (<see cref="PlaceTree.SelectionOf"/>) <c>CobolArgAdapt.Selected</c>, which then gives the formal parameter an area of its own that holds the empty value
+    /// (D-FATAL-UNCHECKED). A character argument's is spaces, <paramref name="width"/> of them or the item's own number; a number, a boolean item, a pointer and a
+    /// variable-length group are whole as the view reads them.</summary>
+    internal EmitExpr Selected(Place p, EmitType carrier, EmitExpr view, int? width = null)
+    {
+        if (Tree.Places.SelectionOf(p) is not { } position) return view;
+        var b = B;
+        int positions = EmitTypeText.Is(carrier, Primitive.String) ? EmptyPositions(p, width) : 0;
+        return positions == 0 ? b.Call(new MethodInstance(RuntimeRefs.CobolArgAdapt.Selected_Int64_ManagedPointer_T, [carrier]), null, position, view)
+            : b.Call(RuntimeRefs.CobolArgAdapt.Selected_Int64_ManagedPointer_String_Int32, null, position, view, b.Constant(Int, positions));
+    }
+
+    /// <summary>The characters <paramref name="image"/> of a BY CONTENT argument as the record the activating element allocates for it (§2023:14.2.3 GR9): at the item's own
+    /// number of positions, which an occurrence out of range does not have, so its record is spaces.</summary>
+    internal EmitExpr WholeContent(Place p, EmitExpr image)
+    {
+        if (!PlaceTree.CanSelectNone(p)) return image;
+        int positions = EmptyPositions(p, p.Item.IsGroup && !p.Item.IsAsIfElementary ? CallEmitter.BoundaryImageWidth(p.Item) : null);
+        return positions == 0 ? image
+            : B.Call(RuntimeRefs.CobolString.Store, null, image, B.Constant(Int, positions), B.Constant(Bool, false), B.Constant(new PrimitiveType(Primitive.Char), ' '));
+    }
+
+    /// <summary>How many spaces stand for the empty value of <paramref name="p"/> as an argument, <paramref name="width"/> when it is stated; zero where the value read is
+    /// whole already (a number, a boolean item) or the item states no number of positions.</summary>
+    private static int EmptyPositions(Place p, int? width) =>
+        width ?? (p is RefModPlace || p.Item.IsDynamicLength || p.Item.IsAnyLength ? 0
+            : p.Item.OperandPic is { Category: PicCategory.Numeric or PicCategory.Boolean } ? 0
+            : p.Item.IsAsIfElementary ? p.Item.AsIfPic!.Length
+            : p.Item.Pic is { } pic ? p.Item.ByteWidth / Math.Max(1, pic.BytesPerPosition) : 0);
 
     /// <summary><c>() =&gt; value</c>, a <c>Func&lt;T&gt;</c> of the activation's closure environment.</summary>
     private Lambda Getter(EmitType carrier, EmitExpr value) =>

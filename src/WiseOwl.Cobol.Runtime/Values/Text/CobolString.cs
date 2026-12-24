@@ -205,12 +205,14 @@ public static class CobolString
     /// <paramref name="length"/> characters from 1-based <paramref name="leftmost"/>
     /// (<see cref="OmittedRefModLength"/> = to the end): it clamps to the image and space-extends the result to the
     /// requested length, raises nothing, and is never the lowering of source text. Two names for two jobs: a
-    /// reference modification that cannot silently pad, and an image window that must.</summary>
+    /// reference modification that cannot silently pad, and an image window that must.
+    /// <para>A position below 1 is an occurrence out of range (<see cref="CobolTable.WindowPosition"/>), and a null image is the area of
+    /// an item inside one: neither is storage, and the window is the empty value.</para></summary>
     [GeneratedCodeCallable]
     public static string Window(string? s, int leftmost, int length)
     {
-        s ??= "";
-        int start = Math.Max(leftmost - 1, 0);
+        if (s is null || leftmost < 1) return "";
+        int start = leftmost - 1;
         int avail = Math.Max(0, s.Length - start);
         int len = length == OmittedRefModLength || length < 0 ? avail : length;
         if (len <= 0) return "";
@@ -220,7 +222,7 @@ public static class CobolString
 
     /// <summary>The receiving twin of <see cref="Window"/>: <paramref name="dst"/> with the window's positions
     /// replaced by <paramref name="slice"/> (left-justified, <paramref name="pad"/>-filled, truncated to the window),
-    /// its overall length preserved; a window beyond the image changes nothing. Raises nothing — see
+    /// its overall length preserved; a window beyond the image, or one of no storage (<see cref="Window"/>), changes nothing. Raises nothing — see
     /// <see cref="Window"/> for why this is not <see cref="SpliceInto"/>.</summary>
     [GeneratedCodeCallable]
     public static string WindowInto(string? dst, int leftmost, int length, string? slice, char pad = ' ')
