@@ -4,7 +4,6 @@
       *>     2014-GR-14.9.5.3-6]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.5.4 GR6 is the same rule in 2023. Fails if the
       *> canceled program cannot be called again, or if the CANCEL
