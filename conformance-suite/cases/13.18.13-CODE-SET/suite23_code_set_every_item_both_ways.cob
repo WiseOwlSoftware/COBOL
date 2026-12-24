@@ -5,7 +5,7 @@
       *>    2014-GR-13.18.13.3-6, 2002-GR-9.1.1-p6,
       *>    2014-GR-9.1.1-p6]
       *> accept: {from: 2002}
-      *> requires: [A.3-27, A.3-32, A.3-35]
+      *> requires: [A.1-129, A.3-27, A.3-32, A.3-35]
       *> source-format: fixed
       *>---
       *> §2023:13.18.13.4 GR3: with no SELECT WHEN clause "the specified

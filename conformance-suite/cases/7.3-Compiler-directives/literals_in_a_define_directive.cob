@@ -19,7 +19,13 @@
        >>DEFINE A AS "AB"
        >>DEFINE B AS 0
        >>DEFINE C AS 100
-       >>IF A = "AB" AND B = 0 AND C = 100
-           DISPLAY "ALL THREE"
+       >>IF A = "AB"
+           DISPLAY "AB"
+       >>END-IF
+       >>IF B = 0
+           DISPLAY "ZERO"
+       >>END-IF
+       >>IF C = 100
+           DISPLAY "HUNDRED"
        >>END-IF
            STOP RUN.

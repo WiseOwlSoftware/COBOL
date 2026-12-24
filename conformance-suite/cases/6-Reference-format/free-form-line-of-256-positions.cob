@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: free-form-line-of-256-positions
-*> rules: [SR-6.1-3, 2014-SR-6.1-3]
+*> rules: [SR-6.1-3, 2014-SR-6.1-3, 2002-SR-6-3]
 *> flag: {kind: syntax, at: {from: 2002}}
 *> control: free_form_line_of_255_positions
 *> source-format: free
