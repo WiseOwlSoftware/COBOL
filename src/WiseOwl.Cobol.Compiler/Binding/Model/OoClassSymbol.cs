@@ -429,6 +429,18 @@ public sealed class OoClassSymbol
         ? [ClrName, FactoryClrName, NamingConvention.ClassInterfaceName(ClrName), NamingConvention.FactoryInterfaceName(ClrName)]
         : FactoryOrInstanceClrNames;
 
+    /// <summary>Every CLR type another module may name of this class, as they are named when the class itself is <paramref name="name"/>: those a reference to it
+    /// may be typed by (<see cref="ReferenceClrNames"/>) and both halves of the copy types of its derivation (<see cref="CopiedSuperclasses"/>,
+    /// §2002:9.3.9 NOTE), which a SUPER call or an override names to reach the method a copy defines. The order is the same for every
+    /// <paramref name="name"/>.</summary>
+    public IReadOnlyList<string> ClrNamesAs(string name)
+    {
+        string[] halves = [name, NamingConvention.FactoryClassName(name)];
+        string[] interfaces = IsCarried ? [NamingConvention.ClassInterfaceName(name), NamingConvention.FactoryInterfaceName(name)] : [];
+        return [.. halves, .. interfaces, .. Enumerable.Range(1, CopiedSuperclasses().Count).Select(k => NamingConvention.CopyClassName(name, k))
+            .SelectMany(copy => new[] { copy, NamingConvention.FactoryClassName(copy) })];
+    }
+
     private readonly Dictionary<ExternalizedMethodName, OoMethodSymbol> _factoryMethods = [];
 
     /// <summary>The FACTORY methods in declaration order (§2023:11.4 — a SEPARATE interface from the instance

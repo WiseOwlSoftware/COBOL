@@ -169,7 +169,7 @@ internal static class ExpansionPlacementPass
                 bool sameClass = sameTriple && theirs.Key == key && ExpansionKey.SurfaceText(other.Record) == mine;
                 if (sameClass && theirs.Homes.SequenceEqual(homes, StringComparer.OrdinalIgnoreCase))   // not a COBOL word: assembly simple names
                     placement ??= new ExpansionPlacement(identity, ExpansionWhere.Imported, other.From.AssemblyFile, other.From.ClrNamespace,
-                        other.Record.Class!.ClrName, other.Record.Class.FactoryType, LocalNameOf(symbol), LocalFactoryNameOf(symbol));
+                        TypesOf(symbol, other.Record.Class!.ClrName));
                 else if (sameClass)
                     // The same class over the same published surfaces, but made over ANOTHER assembly's classes than the ones this
                     // compilation names (or by a compiler that recorded no homes): importing it would type this compilation's callers with classes it does not hold (CS0012, or a type
@@ -230,7 +230,7 @@ internal static class ExpansionPlacementPass
             }
             var own = identity with { OwnAssembly = true };
             return new ExpansionPlacement(own, ExpansionWhere.OwnAssembly, path, CsNames.ModuleNamespaceOf(simple).ClrName,
-                LocalNameOf(symbol), LocalFactoryNameOf(symbol), LocalNameOf(symbol), LocalFactoryNameOf(symbol));
+                TypesOf(symbol, LocalNameOf(symbol)));
         }
 
         void ReportStale(ExpansionOrigin origin, string externalized, ExpansionFileInspector.PublishedExpansion stale, ExpansionIdentity mine,
@@ -287,6 +287,10 @@ internal static class ExpansionPlacementPass
 
     private static string LocalNameOf(object symbol) => symbol is OoClassSymbol c ? c.ClrName : ((OoInterfaceSymbol)symbol).ClrName;
 
-    private static string? LocalFactoryNameOf(object symbol) => symbol is OoClassSymbol c ? c.FactoryClrName : null;
+    /// <summary>The types of the expansion <paramref name="symbol"/> under the names this module uses and the names they have in the assembly that holds them,
+    /// where the class or interface is <paramref name="homeName"/>.</summary>
+    private static IReadOnlyList<ExpansionType> TypesOf(object symbol, string homeName) =>
+        symbol is OoClassSymbol c ? [.. c.ClrNamesAs(c.ClrName).Zip(c.ClrNamesAs(homeName), (local, home) => new ExpansionType(local, home))]
+            : [new ExpansionType(LocalNameOf(symbol), homeName)];
 
 }
