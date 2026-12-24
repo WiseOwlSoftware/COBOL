@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-VIII.4.6.3-2",
  "rule-digest": "439e82672dd2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#ResolveRecordName; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindRewrite",
  "test-ref": "conformance:cases/14.9.32-RELEASE/pb347_record_name_identity",
+ "notes": "§1985:VIII.4.6.3 SR2: \"Record-name-1 is the name of a logical record in the File Section of the ...\" Observed at --std 85: REWRITE of a record name qualified by its file is accepted; an ambiguous name, a working-storage record and a subordinate item are refused. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (SR-14.9.35.3-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.5.15.6-2",
  "rule-digest": "cd9ee9dfb674",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckValuePlacementPass.cs#ScreenItemValue",
  "test-ref": "conformance:cases/13.18.63-VALUE/pb550_redefines_value_placement",
+ "notes": "§1985:VI.5.15.6 GR2: \"The VALUE clause must not be stated in a data description entry that contains a REDEFINES clause, or in an entry that is subordinate to an ...\" Observed at --std 85: VALUE in a redefining entry or below it refused; level 88 there accepted and right. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (SR-13.18.63.3-12).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

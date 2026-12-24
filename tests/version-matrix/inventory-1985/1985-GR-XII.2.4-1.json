@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-XII.2.4-1",
  "rule-digest": "bd17e58d010a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ParseCopyStatement; src/WiseOwl.Cobol.Frontend/Preprocessor/StatementCursor.cs#StatementCursor; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingMatcher.cs#ApplyReplacements; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingOperandReader.cs#ParseReplacingOperands",
  "test-ref": "conformance:cases/XII.2@1985-COPY-STATEMENT/g85_bf34_01",
+ "notes": "§1985:XII.2.4 GR1: \"The compilation of a source program containing COPY statements is logically equivalent to processing all COPY statements prior to the ...\" Observed at --std 85: COPY in the middle of entries and statements was carried out before the rest was read. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (GR-7.2.3.4-6, GR-7.2.3.4-8).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

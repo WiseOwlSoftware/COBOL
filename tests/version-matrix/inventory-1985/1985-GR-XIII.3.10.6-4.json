@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-XIII.3.10.6-4",
  "rule-digest": "6d9fd08a2005",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportNextGroupBinder.cs#BindNextGroupClauses; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportPageGeometry.cs#MinimumLastLine; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#ApplyNextGroup; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PageFeed",
  "test-ref": "conformance:cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/g85_f01_04",
+ "notes": "§1985:XIII.3.10.6 GR4 \"Next group rules: a. The NEXT GROUP integer must be greater than ...\". Observed at 85: NEXT GROUP absolute accepted at last line + 1 to FIRST DETAIL - 1, refused at both outer neighbours; the relative sum refused from FIRST DETAIL on; NEXT PAGE accepted. The named suite cases were run at 85 and pass. The code location is that of the linked rule (SR-13.18.37.3-6, SR-13.18.37.3-7, GR-13.18.37.4-3, SR-13.18.37.3-3).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

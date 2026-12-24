@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VIII.2.3.4-2",
  "rule-digest": "5861547494fb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#SequentialConnector; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindCodeSetClause",
  "test-ref": "conformance:cases/VIII.2.3@1985-FILE-CONTROL-ENTRY/g85_bf03_06",
+ "notes": "§1985:VIII.2.3.4 GR2: \"The native character set is assumed for data on the external media.\" Observed at --std 85: the test-ref case reads the medium back in native characters; the record data in the program round-tripped. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (GR-13.18.13.4-7).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

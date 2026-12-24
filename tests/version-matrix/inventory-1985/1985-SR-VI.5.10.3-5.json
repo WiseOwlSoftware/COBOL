@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-VI.5.10.3-5",
  "rule-digest": "58adbc8b8da0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#RedefinesDataName2; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#ScreenDataNameShape; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.Odo.cs; src/WiseOwl.Cobol.Compiler/Binding/Passes/ClassifyRedefinesClassesPass.cs#ScreenRedefinesClause",
  "test-ref": "conformance:cases/13.18.44-REDEFINES/pb1281_redefines_data_name_2_bare; conformance:cases/VI.5.10@1985-REDEFINES-CLAUSE/r85-redefines-of-an-item-with-occurs; conformance:cases/VI.5.10@1985-REDEFINES-CLAUSE/r85-redefinition-with-variable-occurrence-item; conformance:cases/VI.5.10@1985-REDEFINES-CLAUSE/r85-redefines-subscripted",
+ "notes": "§1985:VI.5.10.3 SR5: \"The data description entry for data-name-2 cannot contain an OCCURS clause. However, data-name-2 may be subordinate to an item whose data ...\" Observed at --std 85: OCCURS on data-name-2, a subscript, and a variable table in the original or the redefinition refused; data-name-2 below a table, or containing a fixed table, accepted. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (SR-13.18.44.3-5).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

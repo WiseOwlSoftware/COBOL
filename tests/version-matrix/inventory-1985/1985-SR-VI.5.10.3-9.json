@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-VI.5.10.3-9",
  "rule-digest": "44198d2b88a2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckValuePlacementPass.cs#ScreenItemValue",
  "test-ref": "conformance:cases/13.18.44-REDEFINES/pb550-value-in-redefining-entry",
+ "notes": "§1985:VI.5.10.3 SR9: \"The entries giving the new description of the character positions must not contain any VALUE clauses, except in condition-name entries.\" Observed at --std 85: VALUE in or below the redefinition refused; level 88 accepted. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (SR-13.18.44.3-9).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

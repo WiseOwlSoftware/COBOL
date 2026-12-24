@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-VII.2.13.3-1",
  "rule-digest": "a500bcf6a009",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#ScreenSameOperands",
  "test-ref": "conformance:cases/12.4.6.4-SAME/pb1087-same-file-not-in-file-control",
+ "notes": "§1985:VII.2.13.3 SR1: \"File-name-1 and file-name-2 must be specified in the FILE-CONTROL paragraph of the same program.\" Observed at --std 85: a name not in FILE-CONTROL is refused in SAME AREA and SAME RECORD AREA. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (SR-12.4.6.4.3-2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

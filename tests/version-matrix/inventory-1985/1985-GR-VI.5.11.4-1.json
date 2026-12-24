@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.5.11.4-1",
  "rule-digest": "462ee61b0039",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/RedefinesModel.cs#RenamesSpanPart; src/WiseOwl.Cobol.Compiler/Binding/Model/ItemCategory.cs#GroupKindsOf; src/WiseOwl.Cobol.Compiler/Binding/Model/ItemCategory.cs#IsGroupItem; src/WiseOwl.Cobol.Compiler/Binding/Model/VariableLengthCompatibility.cs#AliasAtoms; src/WiseOwl.Cobol.Compiler/Binding/Model/Place.cs#NationalBytesPlace; src/WiseOwl.Cobol.Compiler/Binding/Passes/UsageCollectionPass.cs#AliasImage; src/WiseOwl.Cobol.Compiler/Binding/Model/PlaceBuilder.cs#SpanLeafPlace; src/WiseOwl.Cobol.Compiler/Binding/Model/PlaceBuilder.cs#PlaceForRenames; src/WiseOwl.Cobol.Compiler/Binding/Passes/ResolveRedefinesPass.cs#ResolveRedefinesPass; src/WiseOwl.Cobol.Lowering/Roslyn/PlaceTreeRenames.cs#WriteRenames",
  "test-ref": "conformance:cases/13.18.45-RENAMES/pb1054_renames_thru_binary_packed_span; conformance:cases/13.18.45-RENAMES/pb3563_renames_thru_numeric_leaf_characters",
+ "notes": "§1985:VI.5.11.4 GR1: \"When data-name-3 is specified, data-name-1 is a group item which includes all elementary items starting with data-name-2 (if data-name-2 is ...\" Observed at --std 85: THRU from an elementary item, from a group and into the last elementary item of a group gives the derived group images, and a MOVE to it is a group move. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (GR-13.18.45.4-2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

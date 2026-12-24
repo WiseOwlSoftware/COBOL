@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-IX.4.4.4-10",
  "rule-digest": "3b0fc848332a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#OpenCore; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#ReadSequential; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#OpenCore; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#ResetPosition",
  "test-ref": "conformance:cases/IX.4.4@1985-OPEN-STATEMENT/g85_bf24_12",
+ "notes": "§1985:IX.4.4.4 GR10: the first READ after OPEN I-O gives the lowest prime key even if an alternate key was in use before CLOSE. The code location is that of the linked rule (GR-14.9.27.4-14).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

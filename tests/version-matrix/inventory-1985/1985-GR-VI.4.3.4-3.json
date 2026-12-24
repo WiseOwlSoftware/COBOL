@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.4.3.4-3",
  "rule-digest": "dfe22831c5b3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolEnvironment.g4#sourceComputerParagraph",
  "test-ref": "conformance:cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/g85_f05_04",
+ "notes": "§1985:VI.4.3.4 GR3: \"When the SOURCE-COMPUTER paragraph is specified, but the source-computer-entry is not specified, the computer upon which the source program ...\" Observed at --std 85: SOURCE-COMPUTER. alone accepted; debugging lines then stay comments. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (GR-12.3.5.4-3).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

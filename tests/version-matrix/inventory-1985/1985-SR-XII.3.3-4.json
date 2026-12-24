@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-XII.3.3-4",
  "rule-digest": "b75423703e1c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingOperandReader.cs#ReadOperand; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingMatcher.cs#ApplyReplacements",
  "test-ref": "conformance:cases/7.2.3-COPY/pb1353_replacing_operands_legal",
+ "notes": "§1985:XII.3.3 SR4: \"Pseudo-text-2 may contain zero, one, or more text words.\" Observed at --std 85: empty, one-word and several-word pseudo-text-2 accepted. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (SR-7.2.4.3-4).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-VI.2.4.3-1",
  "rule-digest": "f2bc3914dec9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#endProgramHeader; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#methodDefinition; src/WiseOwl.Cobol.Compiler/Validation/EndMarkerPass.cs#ScreenPrograms",
  "test-ref": "conformance:cases/10.7-End-markers/pb988-function-definition-85; conformance:cases/10.7-End-markers/pb988-end-program-name-mismatch; conformance:cases/VI.2.4@1985-END-PROGRAM-HEADER/r85-end-program-name-digits; conformance:cases/VI.2.4@1985-END-PROGRAM-HEADER/r85-end-program-name-reserved-word; conformance:cases/VI.2.4@1985-END-PROGRAM-HEADER/r85_end_program_name_is_a_user_word",
+ "notes": "§1985:VI.2.4.3 SR1: \"The program-name must conform to the rules for forming a user-defined word.\" Observed at --std 85: a user-defined word accepted; a literal refused. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (FMT-10.7.2, SR-10.7.3-2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

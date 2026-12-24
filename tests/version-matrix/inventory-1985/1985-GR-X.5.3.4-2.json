@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-X.5.3.4-2",
  "rule-digest": "0fc5b1121d6a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/StorageCell.cs#Reinitialize; src/WiseOwl.Cobol.Compiler/Binding/Passes/RouteStaticUnitStoragePass.cs#RouteStaticRoot; src/WiseOwl.Cobol.Lowering/DataDivision/RecordStructEmitter.cs#StaticReset; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#Cancel; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CancelNode; src/WiseOwl.Cobol.Compiler/Binding/Model/StorageTierSlice.cs#AnchorOf",
  "test-ref": "conformance:cases/X.5.3@1985-CANCEL-STATEMENT/g85_bf06_03",
+ "notes": "§1985:X.5.3.4 GR2: \"Subsequent to the execution of an explicit or implicit CANCEL statement, the program referred to therein ceases to have any logical ...\" Observed at --std 85: a cancelled program called again was in its initial state. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (GR-14.9.5.4-3, GR-14.6.2.3.2-3).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

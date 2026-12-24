@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VII.2.8.4-5",
  "rule-digest": "3bda1e53eb6c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#ApplyRecordDelimiter; src/WiseOwl.Cobol.Lowering/Verbs/FileRegistrationEmitter.cs#FileRegistration",
  "test-ref": "conformance:cases/12.4.5.11-RECORD-DELIMITER/pb292_record_delimiter_witness; conformance:wiseowl/cases/12.4.5.11-RECORD-DELIMITER/pb5844_rd_implementor_names",
+ "notes": "§1985:VII.2.8.4 GR5: by the suite runs: the method of the entry opened is the one in force. The code location is that of the linked rule (GR-12.4.5.11.4-6).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

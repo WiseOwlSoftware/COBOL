@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-FMT-XIII.4.6.2",
  "rule-digest": "90d901192bcb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#suppressStatement; src/WiseOwl.Cobol.Compiler/Binding/Procedure/StatementBinder.cs#BindStatement",
  "test-ref": "conformance:cases/XIII.4.6@1985-SUPPRESS-STATEMENT/g85_bf35_08",
+ "notes": "§1985:XIII.4.6.2 general format. Observed at 85: SUPPRESS [PRINTING] accepted, an operand refused. The named suite cases were run at 85 and pass. The code location is that of the linked rule (FMT-14.9.45.2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

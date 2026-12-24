@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-X.2.4.2-1",
  "rule-digest": "93ce19e30660",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/DataDivision/ValueInitializer.cs#InitializerFor",
  "test-ref": "conformance:cases/X.2.4@1985-INITIAL-STATE-OF-A-PROGRAM/g85_f02_02",
+ "notes": "§1985:X.2.4.2 GR1: \"The first time the program is called in a run unit.\" Observed at --std 85: counters had their VALUE at the first call. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (GR-14.6.2.3.2-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

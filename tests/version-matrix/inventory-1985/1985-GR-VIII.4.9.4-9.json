@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VIII.4.9.4-9",
  "rule-digest": "b47e42e14eeb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#WriteAdvancing; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#RecordOutsideRange; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitUseHook; src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitUseMachinery; src/WiseOwl.Cobol.Lowering/EcEmitter.cs#EmitIoCheckEc; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#InvalidPhrase; src/WiseOwl.Cobol.Lowering/UseTierEmitter.cs#EmitScopeTiers; src/WiseOwl.Cobol.Lowering/Verbs/IoStatusClass.cs#InvalidKey; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitNotPhrase",
  "test-ref": "conformance:cases/VIII.4.9@1985-WRITE-STATEMENT/g85_bf26_05",
+ "notes": "§1985:VIII.4.9.4 GR9: \"Transfer of control following the successful or unsuccessful execution of the WRITE operation depends ...\" Observed at --std 85: INVALID KEY, NOT INVALID KEY, and the USE procedure for another exception (44) were each taken in their own case. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (GR-14.9.51.4-15, GR-9.1.14-2, GR-9.1.14-3, GR-9.1.14-4, GR-9.1.14-p3, GR-9.1.14-L2.1, GR-9.1.14-L2.2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

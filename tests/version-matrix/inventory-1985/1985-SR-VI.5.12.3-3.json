@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-VI.5.12.3-3",
  "rule-digest": "85c579f7204d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#CodeSetRecordClass; src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckCodeSetRecordItemsPass.cs#CheckCodeSetRecordItemsPass; src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckCodeSetRecordItemsPass.cs#CheckSelectedRecordSigns",
  "test-ref": "conformance:cases/13.18.52-SIGN/pb536_code_set_group_sign; conformance:cases/VI.5.12@1985-SIGN-CLAUSE/r85-code-set-with-overpunched-sign",
+ "notes": "§1985:VI.5.12.3 SR3: \"If the CODE-SET clause is specified in a file description entry, any signed numeric data description entries associated with that file ...\" Observed at --std 85: S9 without SEPARATE under CODE-SET refused; the accepted form by the test-ref. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (SR-13.18.52.3-3).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

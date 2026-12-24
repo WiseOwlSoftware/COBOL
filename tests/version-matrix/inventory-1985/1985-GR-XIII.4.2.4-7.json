@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-XIII.4.2.4-7",
  "rule-digest": "a86ce0c1b4a9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/OpenCloseEmitter.cs#EmitClose",
  "test-ref": "conformance:cases/XIII.4.2@1985-CLOSE-STATEMENT/g85_bf18_09",
+ "notes": "§1985:XIII.4.2.4 GR7 \"If more than one file-name-1 is specified in a CLOSE statement, the ...\". Observed at 85: each file of the list is closed in turn. The named suite cases were run at 85 and pass. The code location is that of the linked rule (GR-14.9.6.4-10).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

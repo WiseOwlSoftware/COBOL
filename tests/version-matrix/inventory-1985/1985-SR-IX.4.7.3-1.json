@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-IX.4.7.3-1",
  "rule-digest": "615ef66034c4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindStart",
  "test-ref": "conformance:cases/14.9.27-OPEN/pb325-start-random-access",
+ "notes": "§1985:IX.4.7.3 SR1: \"File-name-1 must be the name of a file with sequential or dynamic access.\" Observed at --std 85: START is accepted for sequential and dynamic access and refused for random. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (SR-14.9.41.3-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

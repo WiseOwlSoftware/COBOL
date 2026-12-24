@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VIII.4.7.4-3",
  "rule-digest": "92b0e05f2b4d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#SeekToRecord; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#StartAt; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Start; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitStart",
  "test-ref": "conformance:cases/VIII.4.7@1985-START-STATEMENT/g85_f20_06",
+ "notes": "§1985:VIII.4.7.4 GR3: \"The execution of the START statement does not alter either the content of the ...\" Observed at --std 85: after DELETE and after START the record area and the DEPENDING ON item (555) were unchanged. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (GR-14.9.41.4-2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

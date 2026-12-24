@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-X.5.2.4-8",
  "rule-digest": "720099307ec9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CancelNode; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#Register; src/WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#__filesRegistered; src/WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#CloseFiles; src/WiseOwl.Cobol.Runtime/Control/Signals/ProgramReturn.cs; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CallProgram; src/WiseOwl.Cobol.Lowering/Verbs/CallEmitter.cs#EmitGoback; src/WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#__asCalled; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#InstanceForClose; src/WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#EmitProgramClass; src/WiseOwl.Cobol.Lowering/Verbs/OpenCloseEmitter.cs#EmitImplicitClose; src/WiseOwl.Cobol.Lowering/Verbs/OpenCloseEmitter.cs#EmitCloseStatement",
  "test-ref": "conformance:cases/X.5.2@1985-CALL-STATEMENT/g85_f02_06",
+ "notes": "§1985:X.5.2.4 GR8: \"The process of calling a program or exiting from a called program does not alter the status or positioning of a file associated with any ...\" Observed at --std 85: calls, exits and CANCEL left the external file open and positioned (X001, X002). The test-ref cases were run at 85 and pass. The code location is that of the linked rule (GR-14.6.2.3.2-L2.3, GR-14.9.18.4-2, GR-14.9.5.4-9).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-X.5.6.3-1",
  "rule-digest": "25268802746c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportGroupResolution.cs#Resolve; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportGroupReference; src/WiseOwl.Cobol.Compiler/Binding/Procedure/UseStatementBinder.cs#DeclBindUse",
  "test-ref": "conformance:cases/14.9.49-USE/pb365_report_group_qualified_85",
+ "notes": "§1985:X.5.6.3 SR1: \"The availability of the USE BEFORE REPORTING statement is dependent on whether the Report Writer module is supported by the implementation. ...\" Observed at --std 85: the Report Writer module is supported and the statement available. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (SR-14.9.49.3-9).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

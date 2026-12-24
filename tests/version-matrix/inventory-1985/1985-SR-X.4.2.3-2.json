@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-X.4.2.3-2",
  "rule-digest": "4eb7e8985a6e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileDescriptionFormats.cs#Of; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#MaterializeImpliedRecord; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#FileDescriptionClauseAdmitted; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.Resolve.cs#ScreenRecordDependingOccurs; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#fileDescriptionClause; src/WiseOwl.Cobol.Compiler/Binding/FileDescriptionFormats.cs#Rows; src/WiseOwl.Cobol.Compiler/Validation/ClosedFormatPass.cs#Refuse",
  "test-ref": "conformance:cases/13.4.5-File-description/pb1238_fd_formats_admitted",
+ "notes": "§1985:X.4.2.3 SR2: \"Format 2 is the file description entry for a relative file or an indexed file. The availability of specific clauses in this file ...\" Observed at --std 85: relative FD accepted; LINAGE in it refused. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (SR-13.4.5.3-7, FMT-13.4.5.2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

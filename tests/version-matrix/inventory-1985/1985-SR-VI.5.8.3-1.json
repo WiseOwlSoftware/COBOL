@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-VI.5.8.3-1",
  "rule-digest": "ba00bd62ec61",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/OdoResolvePass.cs#OdoResolvePass; src/WiseOwl.Cobol.Compiler/Binding/ClausePlacementRules.cs#ClausePlacementRules",
  "test-ref": "conformance:cases/8.4.2.3-Subscripts/index_name_r7_windows; conformance:cases/VI.5.8@1985-OCCURS-CLAUSE/pb5993-nested-variable-table-cites-1985-85; conformance:cases/VI.5.8@1985-OCCURS-CLAUSE/pb9231-occurs-level-01-85; conformance:cases/VI.5.8@1985-OCCURS-CLAUSE/pb9231-occurs-level-66-85; conformance:cases/VI.5.8@1985-OCCURS-CLAUSE/pb9231-occurs-level-77-85; conformance:cases/VI.5.8@1985-OCCURS-CLAUSE/pb9231-occurs-level-88-85; conformance:cases/VI.5.8@1985-OCCURS-CLAUSE/pb9231-occurs-variable-subordinate-85",
+ "notes": "§1985:VI.5.8.3 SR1: \"The OCCURS clause must not be specified in a data description entry that:\" Observed at --std 85: on 01, 77 and 88, and on an entry containing a variable table, refused. The row's test-ref shows the accepted half only. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (SR-13.18.38.3-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

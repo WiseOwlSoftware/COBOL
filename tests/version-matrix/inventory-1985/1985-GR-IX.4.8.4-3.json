@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-IX.4.8.4-3",
  "rule-digest": "bd301715e55f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckDeclarativesBoundary; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs#ResolveProcedureOperand",
  "test-ref": "conformance:cases/14.9.49-USE/pb362_declaratives_reference_boundary",
+ "notes": "§1985:IX.4.8.4 GR3: PERFORM of a declarative paragraph from another declarative and from the nondeclarative part works; GO TO refused in both cases. The code location is that of the linked rule (SR-14.9.49.3-4).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

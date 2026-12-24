@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-XIII.4.3.4-1",
  "rule-digest": "71757b15c74c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#BindGenerate; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#GenerateCore; src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#EmitGenerate",
  "test-ref": "conformance:cases/14.9.16-GENERATE/l1c12_generate_detail_and_summary",
+ "notes": "§1985:XIII.4.3.4 GR1 \"In response to a GENERATE report-name-1 statement, the report writer control system ...\". Observed at 85: the independent whole-report model rw.py (560 random 1985 reports, printed lines, counters after each GENERATE and USE trace compared) agrees with the program: GENERATE report-name processes without a detail line. The named suite cases were run at 85 and pass. The code location is that of the linked rule (GR-14.9.16.4-2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

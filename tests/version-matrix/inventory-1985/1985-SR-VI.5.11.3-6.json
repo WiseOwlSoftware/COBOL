@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-VI.5.11.3-6",
  "rule-digest": "006c32c600c4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/ResolveRedefinesPass.cs#ResolveRedefinesPass; src/WiseOwl.Cobol.Compiler/Binding/Passes/ResolveRedefinesPass.cs#RenamesRangeFault; src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckStrongTypeDeclarationsPass.cs#CheckStrongTypeDeclarationsPass",
  "test-ref": "conformance:cases/13.18.45-RENAMES/pb1284_renames_range_fixed; conformance:cases/VI.5.11@1985-RENAMES-CLAUSE/r85-renames-range-with-variable-occurrence-item",
+ "notes": "§1985:VI.5.11.3 SR6: \"None of the items within the range, including data-name-2 and data-name-3, if specified, can be variable occurrence data items.\" Observed at --std 85: a group containing a variable table, alone or at the end of the range, refused. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (SR-13.18.45.3-8).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

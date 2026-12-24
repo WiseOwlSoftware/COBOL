@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VIII.4.5.4-14",
  "rule-digest": "84b528f8c10a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#LastSlot; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RelativeSlot; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRead",
  "test-ref": "conformance:cases/VIII.4.5@1985-READ-STATEMENT/g85_bf30_02",
+ "notes": "§1985:VIII.4.5.4 GR14: \"For a relative file, if the RELATIVE KEY phrase is specified for file-name-1, the ...\" Observed at --std 85: the key item, DISPLAY and COMP, received the number of each record read sequentially. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (GR-14.9.30.4-25).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,
