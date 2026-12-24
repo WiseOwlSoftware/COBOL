@@ -1,14 +1,25 @@
       *>--- conformance-case
       *> id: SR-8_7_3-p1-preceding
-      *> rules: [SR-8.7.3-p1]
+      *> rules: [SR-8.7.3-p1, 2014-SR-8.7.3-p1, 2002-SR-8.7.3-p1]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: concatenation_operators_with_spaces_control
       *> source-format: fixed
       *>---
-      *> §2023:8.7.3. The concatenation operator is preceded and followed by a space.
+      *> §2023:8.7.3: "The concatenation operator is the COBOL
+      *> character '&', which shall be immediately preceded and
+      *> followed by a separator space." The operator of the marked
+      *> line has no space before it.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. P9-S8.
+       PROGRAM-ID. R7FEA7D7.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 X PIC X(4).
+       01  X PIC X(4).
+       01  Y PIC X(2).
+       01  Z PIC X(2).
        PROCEDURE DIVISION.
-           MOVE "AB"& "CD" TO X.
+       MAIN-P.
+<<         MOVE "AB"& "CD" TO X
+           MOVE SPACE & SPACE TO Y
+           MOVE SPACE & "Q" TO Z
+           DISPLAY "[" X "][" Y "][" Z "]"
            STOP RUN.

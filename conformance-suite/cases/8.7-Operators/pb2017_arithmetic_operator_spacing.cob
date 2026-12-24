@@ -35,6 +35,10 @@
       *   P9  A * -(B)                         = -18
       *   P10 A +<line end> B     line end     =   9
       *   P11 T (I + 1)           subscript    =   2
+      *   P12 2 ** B              2*2*2        =   8
+      *   P13 B ** 2              3*3          =   9
+      * P12 and P13: a product (6), and the operands exchanged (9 and
+      * 8), give other lines.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB2017P1.
        DATA DIVISION.
@@ -83,5 +87,11 @@
            DISPLAY E.
            MOVE T (I + 1) TO TX.
            DISPLAY TX.
+           COMPUTE R ROUNDED = 2 ** B.
+           MOVE R TO E
+           DISPLAY E.
+           COMPUTE R ROUNDED = B ** 2.
+           MOVE R TO E
+           DISPLAY E.
            STOP RUN.
        END PROGRAM PB2017P1.
