@@ -1728,7 +1728,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             entries.Add((entry.Values, bound));
         }
         return new ContentChecks(tests, entries, activations, declared?.ContentEntries is [{ Valid: true }, ..],
-            ctx.EcState.Turn.AnyEnabledFor("EC-RANGE-INVALID"));
+            ctx.EcState.Turn.Enabled("EC-RANGE-INVALID", null, host.StatementLine ?? int.MaxValue));
     }
 
     /// <summary>How a group's CLASS test applies to <paramref name="place"/>, a subordinate elementary item or a group below it (§2023:13.18.11.4 GR4:

@@ -18,8 +18,9 @@ public static class ValidationSchedule
 {
     /// <summary>Run the pre-bind syntax screens over <paramref name="tree"/>, reporting into <paramref name="edition"/> in the order
     /// the screens are written below; <paramref name="directiveSites"/> are the front end's directive sites
-    /// (<see cref="DirectiveResults.DirectiveSites"/>).</summary>
-    public static void Screen(CobolParserCore.CompilationUnitContext tree, EditionContext edition, IReadOnlyList<DirectiveSite> directiveSites)
+    /// (<see cref="DirectiveResults.DirectiveSites"/>). <paramref name="whenNames"/> takes part in the walk and reports nothing: it gathers what the binder asks
+    /// before it binds, so that no walk of its own is made for it.</summary>
+    internal static void Screen(CobolParserCore.CompilationUnitContext tree, EditionContext edition, IReadOnlyList<DirectiveSite> directiveSites, WhenPhraseNames whenNames)
     {
         // The LEVEL-NUMBER screen (ISO §2023:13.18.33.3) — run FIRST, before any binding. It is a pure SYNTAX rule
         // (a token plus the entry's section ancestry) and needs nothing the binder produces, while a level-number
@@ -36,7 +37,7 @@ public static class ValidationSchedule
         var integer = IntegerOperandPass.For(edition);
         var procedureFormat = ProcedureFormatPass.For(edition);
         var preBind = FusedRuleWalk.Run(edition, [tree],
-            area is null ? [level, integer, procedureFormat] : [level, area, integer, procedureFormat]);
+            area is null ? [level, integer, procedureFormat, whenNames] : [level, area, integer, procedureFormat, whenNames]);
         int lane = 0;
         edition.Replay(preBind[lane++]);   // LevelNumberPass
         // COBOL-85's areas A and B: where each token begins its fixed-form line, against the item it
