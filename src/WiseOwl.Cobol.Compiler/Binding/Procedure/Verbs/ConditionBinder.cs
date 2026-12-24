@@ -43,7 +43,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
 
     private ClassConditionBinder? _class;
     /// <summary>The class condition, its operand screen and a user-defined class-name (ISO §2023:8.8.4.3).</summary>
-    internal ClassConditionBinder Class => _class ??= new ClassConditionBinder(ctx);
+    internal ClassConditionBinder Class => _class ??= new ClassConditionBinder(ctx, Relation);
 
     private RelationConditionBinder? _relation;
     /// <summary>The relation condition and THE one BoundRelational checkpoint (ISO §2023:8.8.4.2).</summary>
@@ -186,7 +186,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
         {
             carry.PartialSubject = null;
             carry.Reset();
-            return Class.BindUserWordClassCondition(classWord, not: false, () => ps.Content);
+            return Class.BindUserWordClassCondition(classWord, not: false, () => ps.Value);
         }
         if (BareOperandAsCondition(vo) is { } sole)
         {
