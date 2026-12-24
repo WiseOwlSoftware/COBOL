@@ -62,7 +62,9 @@ public sealed class StandardIntermediateDataItemTests
     public void ToSidi_UnderProhibitedRaisesTruncationOnlyForAnInexactValue()
     {
         var inexact = Digits("1234567890123456789012345678901234", 0);   // 34 digits: the last two are dropped
-        Assert.True(Assert.Throws<CobolSizeError>(() => inexact.ToSidi(CobolRounding.Prohibited)).IsProhibitedInexact);
+        var raised = Assert.Throws<CobolSizeError>(() => inexact.ToSidi(CobolRounding.Prohibited));
+        Assert.Equal("EC-SIZE-TRUNCATION", raised.EcName);
+        Assert.False(raised.IsProhibitedInexact);   // that is the rule of the resultant identifier (§2014:14.7.3.2 GR7), not of an intermediate
         var zerosDropped = Digits("1234567890123456789012345678901200", 0);   // the two dropped digits are zeros: exact
         Assert.Equal(Digits("12345678901234567890123456789012", 2), zerosDropped.ToSidi(CobolRounding.Prohibited));
     }

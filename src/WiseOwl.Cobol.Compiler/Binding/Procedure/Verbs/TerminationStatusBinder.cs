@@ -84,11 +84,10 @@ internal sealed class TerminationStatusBinder(BinderContext ctx, StatementBinder
     /// accepts it. §2023:14.9.18.4 GR10 only says the contents are passed to the operating system, with constraints
     /// the implementor defines; the truncation toward zero is that determination, docs/CONFORMANCE.md item 192,
     /// not an ISO rule.</para></summary>
-    internal TerminationStatus ReturningAsStatus(Place source)
+    internal TerminationStatus ReturningAsStatus(BoundOperand operand)
     {
-        // The source is a resolved PLACE, so an index-name (a computed operand, refused by ResolveSending) never
-        // reaches here; an index DATA item, a pointer and an object reference are refused by SR1's class screen.
-        var operand = new BoundFieldOperand(source);
+        // The operand is a resolved place or a counter register, so an index-name (a computed operand, refused by ResolveSending)
+        // never reaches here; an index DATA item, a pointer and an object reference are refused by SR1's class screen.
         host.Move.ScreenImplicitMoveToPosition(operand, new Table16Operand(PicCategory.Numeric),
             "the program's exit status", ImplicitMovePhrase.GobackReturning);
         return new TerminationStatus(false, operand);

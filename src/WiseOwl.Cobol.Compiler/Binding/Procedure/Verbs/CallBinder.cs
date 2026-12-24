@@ -1470,21 +1470,22 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         if (host.InMethod) return host.Oo.OoBindMethodGoback(p);   // §2023:14.9.18.4 GR4 — a METHOD return, never an activation return (D8)
         // goback-bare-2002 / goback-returning-2002: the VersionConformancePass owns both edition gates
         // (Exec Step E folded the bare-GOBACK 0880; the RETURNING 0900 subsumption lives in its parse arm).
-        Place? source = null;
+        BoundOperand? source = null;
         if (p.Returning is { } dref)
         {
             // GOBACK RETURNING x ≡ move x into the procedure-division RETURNING item, then return (§2023:14.9.18.4 GR2
-            // — the activation result; the grammar already 2002-gates the phrase).
-            if (host.Expr.ResolveSending(dref) is var gr && gr.Place is not { } rp)
-                return gr.Refusal(ctx.Edition);
-            source = rp;
+            // — the activation result; the grammar already 2002-gates the phrase). A counter register is a sending operand with
+            // no place: the operand the MOVE statement would send.
+            if (dref.Register() != SpecialRegister.None) source = host.Expr.FieldOperand(dref);
+            else if (host.Expr.ResolveSending(dref) is var gr && gr.Place is not { } rp) return gr.Refusal(ctx.Edition);
+            else source = new BoundFieldOperand(rp);
         }
         // ⛔ The RETURNING move is BOUND here — into the program's procedure-division RETURNING
         // item, the same item ProgramEmitter hands the activation result from. It is built here, before
         // every bind-time MOVE screen and storage fact runs, not by CallEmitter.EmitGoback.
         BoundMove? returningMove = source is not null && ctx.Data.Linkage.Returning is { } retItem
                                    && ctx.Refs.Places.ResolveItem(retItem) is { } retPlace
-            ? host.Move.BindMoveOf(new BoundFieldOperand(source), [retPlace], ImplicitMovePhrase.GobackReturning)
+            ? host.Move.BindMoveOf(source, [retPlace], ImplicitMovePhrase.GobackReturning)
             : null;
         // GOBACK … WITH {NORMAL|ERROR} STATUS [value] (§2023:14.9.18.2, COBOL-2023, 2023-gated in the pass). The emit passes
         // the decoded status to the OS only in a MAIN program (§2023:14.9.18.4 GR3/GR10 — a called-program status is inert).

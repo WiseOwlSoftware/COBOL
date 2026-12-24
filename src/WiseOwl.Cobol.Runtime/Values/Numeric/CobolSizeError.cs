@@ -140,6 +140,15 @@ public sealed class CobolSizeError : CobolFatalException
             + "(ISO §2023:14.7.4.3 GR7 — EC-SIZE-TRUNCATION; the resultant identifier is unchanged)", ExceptionCatalog.SizeTruncation)
         { IsProhibitedInexact = true };
 
+    /// <summary>⛔ THE ONE RAISE OF INTERMEDIATE ROUNDING IS PROHIBITED, both standard modes' (§2023:11.9.11.2 GR3d for standard-decimal arithmetic,
+    /// §2014:8.8.1.3.1.3.3 for the 32-digit intermediate of standard arithmetic): an intermediate value that "cannot be represented exactly" sets
+    /// EC-SIZE-TRUNCATION to exist and "the results of the operation are undefined". It is not <see cref="ProhibitedInexact"/>: that rule is about the
+    /// transfer of a value to a resultant identifier, which it leaves unchanged, while an operation whose result is undefined has no value for the statement to go
+    /// on with, so unchecked it ends the run unit (determination D-FATAL-UNCHECKED, docs/conformance/3), whatever the ROUNDED phrase says.</summary>
+    internal static CobolSizeError ProhibitedIntermediate() =>
+        Truncation("INTERMEDIATE ROUNDING IS PROHIBITED and an intermediate value cannot be represented exactly in the standard "
+            + "intermediate data item of the arithmetic in effect (ISO §2023:11.9.11.2 — EC-SIZE-TRUNCATION)");
+
     /// <summary>The zero divisor — §2023:14.7.5 case 2, "if the divisor in a divide operation or in a DIVIDE statement is
     /// zero", EC-SIZE-ZERO-DIVIDE by no-phrase rule 2 (a Fatal condition in Table 13). The ONE raise every value
     /// lane's quotient kernel throws (<c>CobolNum.Divide</c> for the scaled <see cref="Int128"/> carrier,

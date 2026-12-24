@@ -258,8 +258,7 @@ public sealed record BoundUniversalArg(Place? Source, WiseOwl.Cobol.Runtime.Acti
 /// reference into each target in order (GR9/GR10). The sender is a Place, the NULL figurative, SELF
 /// (legal only inside a method; renders <c>this</c>), a class-name (SR13 — renders the D11 factory
 /// singleton <c>{SourceFactoryCs}.__Instance</c>), or the EXCEPTION-OBJECT register (§2023:8.4.3.6 — the
-/// EC-OO wave; implicitly UNIVERSAL, so a TYPED target takes the generated runtime narrow check,
-/// §2023:9.3.8.2 :12291 → EC-OO-UNIVERSAL).</summary>
+/// EC-OO wave; implicitly UNIVERSAL, so every receiver is a universal object reference).</summary>
 public sealed record BoundSetObjectRef(IReadOnlyList<Place> Targets, Place? Source, bool SourceIsNull, bool SourceIsSelf) : BoundStatement
 {
     public string? SourceFactoryCs { get; init; }
