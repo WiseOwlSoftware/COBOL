@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-12.3.4.9.2-3",
  "rule-digest": "256afe0c9dde",
- "test-ref": "conformance:wiseowl/cases/12.4.5.10-ORGANIZATION/pb1098_organization_permanence_85",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#ReadRandom; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#MapOrganization",
+ "test-ref": "conformance:wiseowl/cases/12.4.5.10-ORGANIZATION/pb1098_organization_permanence_85; conformance:cases/12.3.4.9@2002-ORGANIZATION-CLAUSE/2002-GR-12_3_4_9_2-3",
+ "notes": "§2002:12.3.4.9.2 GR3: \"The RELATIVE phrase specifies that the file organization is relative\". Observed at --std 2002: records are found by number and by key, record number 0 is refused (24), order is by number and by key. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (GR-12.4.5.10.3-4).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

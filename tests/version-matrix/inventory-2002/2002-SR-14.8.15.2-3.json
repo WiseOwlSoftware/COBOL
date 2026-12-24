@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-14.8.15.2-3",
  "rule-digest": "674c0c99ede8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#RejectContainedReportFile; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#BindGenerate; src/WiseOwl.Cobol.Compiler/Binding/NameTables/ReportNames.cs#InheritReport",
  "test-ref": "conformance:cases/14.9.16-GENERATE/pb369-contained-report-file-not-global; conformance:cases/14.9.16-GENERATE/pb369-contained-generate-non-global-report",
+ "notes": "§2002:14.8.15.2 SR3 \"If data-name-1 is defined in a containing program, the report description entry in which data-name-1 is ...\" Observed at 2002: GENERATE of a container's detail is refused when the RD or the FD lacks GLOBAL and compiles when both have it. Link right: SR-14.9.16.3-3 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

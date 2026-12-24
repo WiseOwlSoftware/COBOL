@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-13.16.35.2-6",
  "rule-digest": "8531250d19f2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportNextGroupBinder.cs#BindNextGroupClauses; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportPageGeometry.cs#MinimumLastLine",
  "test-ref": "conformance:cases/13.18.37-NEXT-GROUP/pb957-next-group-report-heading-absolute; conformance:cases/13.18.37-NEXT-GROUP/pb957-next-group-body-outside-region; conformance:cases/13.18.37-NEXT-GROUP/pb957-next-group-page-footing-absolute",
+ "notes": "§2002:13.16.35.2 SR6: \"If the absolute form is used, the following checks apply: a) If the current report group ...\" Observed: 6 legal form(s) accepted (ngrh4, ngrh3, ngde5, ngde18, ngpf20, ngrhnp), 6 illegal form(s) refused (ngrh2, ngrh5, ngde4, ngde19, ngpf19, ngpf21; COBOL2284).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

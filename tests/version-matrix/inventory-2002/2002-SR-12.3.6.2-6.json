@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-12.3.6.2-6",
  "rule-digest": "427eadbf4e4f",
- "test-ref": "conformance:cases/12.4.6.4-SAME/pb1087_same_clauses_legal",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#SameOccurrenceRule; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#ScreenSameClauses",
+ "test-ref": "conformance:cases/12.4.6.4-SAME/pb1087_same_clauses_legal; conformance:cases/12.4.6.4-SAME/pb1087-same-sort-file-file-area; conformance:cases/12.4.6.4-SAME/pb1087-same-sort-file-two-record-areas",
+ "notes": "§2002:12.3.6.2 SR6: \"A given file-name that represents a sort or merge file may be specified in one record-area format SAME clause and in one sort-merge-area SAME clause, and shall not be specified in a file-area format SAME clause\". Observed at --std 2002: legal and illegal SAME clauses: the violations are refused with COBOL2738 naming this rule, the legal clauses run. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (SR-12.4.6.4.3-6).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-13.16.36.2-19",
  "rule-digest": "61e7dc1f00f7",
- "test-ref": "conformance:cases/13.18.38-OCCURS/pb1261-depending-not-external",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.Odo.cs#IsDescribedInContainer; src/WiseOwl.Cobol.Compiler/Binding/Passes/OdoResolvePass.cs#DependingAttributeFault",
+ "test-ref": "conformance:cases/13.18.38-OCCURS/pb1261-depending-not-external; conformance:cases/13.18.38-OCCURS/pb1261_depending_attributes_and_area; conformance:cases/13.18.38-OCCURS/pb5797-depending-container-counter-external",
+ "notes": "§2002:13.16.36.2 SR19: \"If the OCCURS clause is specified in a data description entry included in a record description ...\" Observed: 3 legal form(s) accepted (odoext, odoself, odoextg), 2 illegal form(s) refused (odonoext, odolink; COBOL2788).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

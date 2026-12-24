@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.8.33.3-12",
  "rule-digest": "4305c1e18500",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#OverwriteInPlace; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#Rewrite; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Rewrite",
  "test-ref": "conformance:cases/14.9.35-REWRITE/l1c25_rewrite_position_unaffected",
+ "notes": "§2002:14.8.33.3 GR12 \"The file position indicator in the rewrite file connector is not affected by the execution of ...\" Observed at 2002: READ NEXT after REWRITE gave the record after the rewritten one. Link right: GR-14.9.35.4-13 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

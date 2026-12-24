@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-14.8.39.2-5",
  "rule-digest": "7def2540c187",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#Reject; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#BindString; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#BindUnstring",
  "test-ref": "conformance:cases/14.9.43-STRING/pb88-string-into-strong-group",
+ "notes": "§2002:14.8.39.2 SR5 \"Identifier-3 shall not reference a strongly-typed group item.\" Observed at 2002: a strongly typed receiver is refused COBOL1651. Link right: SR-14.9.43.3-6 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

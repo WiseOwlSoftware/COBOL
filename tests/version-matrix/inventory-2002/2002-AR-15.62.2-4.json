@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-AR-15.62.2-4",
  "rule-digest": "0225aa1e4349",
- "test-ref": "conformance:cases/15.75.3-Argument-rules/l1_random_unseeded_first_reference",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/RandomSequence.cs#RandomSequence; src/WiseOwl.Cobol.Runtime/Control/RunUnit.cs#Begin",
+ "test-ref": "conformance:cases/15.75.3-Argument-rules/l1_random_unseeded_first_reference; conformance:cases/15.62@2002-RANDOM-FUNCTION/2002-AR-15_62_2-4",
+ "notes": "§2002:15.62.2 AR4: \"If the first reference to this function in the run unit does not specify argument-1, the seed value is defined by the implementor\". Observed at --std 2002: equal seeds repeat, the next reference differs, all values lie in [0,1). The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (AR-15.75.3-4).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

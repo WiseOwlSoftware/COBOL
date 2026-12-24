@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.8.37.3-20",
  "rule-digest": "7b5984107225",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#StartFirstLast; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#NextFrame; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#SeekToRecord; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#StartFirstLast; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindStart",
  "test-ref": "conformance:cases/9.1.13.5-Invalid-key-condition-with-unsuccessful-completion/pb352_start_sequential_first_last",
+ "notes": "§2002:14.8.37.3 GR20 \"If FIRST is specified, the file position indicator is set to 1 if records exist in ...\" Observed at 2002: START FIRST on a sequential file read its first record again; empty file '23'. Link right: GR-14.9.41.4-20 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.1.3-5",
  "rule-digest": "fe1c44a3b639",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/LinkageBinder.cs#CallBindLinkage; src/WiseOwl.Cobol.Compiler/Binding/OoDataBinder.cs#BindMethodData",
  "test-ref": "conformance:cases/14.2-Procedure-division-structure/l1c22_positional_formals_oo_func",
+ "notes": "§2002:14.1.3 GR5 \"Data-name-1 is a formal parameter for the function, method, or program.\" Observed at 2002: every data-name-1 was matched to its argument by position, one item twice included. Link right: GR-14.2.3-5 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

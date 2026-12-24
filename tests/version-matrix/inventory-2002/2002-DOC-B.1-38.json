@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-DOC-B.1-38",
  "rule-digest": "ac4305287372",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-38; src/WiseOwl.Cobol.Runtime/Values/Text/StorageByte.cs#StorageByte.ImageByte",
  "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/pb547_redefines_national_view_of_wide_character; conformance:cases/A.1-Implementor-defined-language-element-list/pb547_redefines_binary_and_bit_views_of_wide_character",
+ "notes": "§2002:B.1 item 38: \"Data storage (possible representations when implementation provides multiple ways of storing data)\". Observed at --std 2002: docs/conformance/10/2002-DOC-B.1-38.md documents the item at --std 2002. The test-ref cases were run at 2002 and pass. The code location after the register's entry is that of the linked rule (DOC-A.1-46).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

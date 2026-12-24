@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-12.3.4.6.3-6",
  "rule-digest": "c4879d71df13",
- "test-ref": "conformance:cases/12.4.5.7-COLLATING-SEQUENCE/pb703_collating_key_named_twice",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#ResolveKeyCollating",
+ "test-ref": "conformance:cases/12.4.5.7-COLLATING-SEQUENCE/pb703_collating_key_named_twice; conformance:cases/12.4.5.7-COLLATING-SEQUENCE/pb7695_national_literal_key_sequence",
+ "notes": "§2002:12.3.4.6.3 GR6: \"Alphabet-name-3 applies to record keys identified by data-name-1 or record-key-name-1\". Observed at --std 2002: primary and alternate keys follow the alphabets named for them. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (GR-12.4.5.7.4-6).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-12.3.4.3-3",
  "rule-digest": "d86ef8cd8f63",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitAssignClause; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs",
  "test-ref": "conformance:cases/12.4.5-File-control/pb746_assign_using_2002",
+ "notes": "§2002:12.3.4.3 GR3: \"The ASSIGN clause specifies the association of the file connector referenced by file-name-1 to a physical file identified by device-name-1, literal-1, or the content of the data item referenced by data-name-1\". Observed at --std 2002: the USING item is read at each OPEN: two names give two files. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (GR-12.4.5.3-3).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

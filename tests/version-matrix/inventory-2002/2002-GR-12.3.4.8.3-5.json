@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-12.3.4.8.3-5",
  "rule-digest": "4a072a214e4e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ReadSetsRecordLock; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#WriteShared; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RewriteShared",
  "test-ref": "conformance:cases/12.4.5.9-LOCK-MODE/l1c17_lock_mode_manual_explicit_only",
+ "notes": "§2002:12.3.4.8.3 GR5: \"If the MANUAL phrase is specified, the lock mode is manual\". Observed at --std 2002: MANUAL locks only on READ WITH LOCK, AUTOMATIC on READ (51 to the second connector). The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (GR-12.4.5.9.4-5).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

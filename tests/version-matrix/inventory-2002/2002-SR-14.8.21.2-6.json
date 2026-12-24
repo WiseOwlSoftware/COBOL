@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-14.8.21.2-6",
  "rule-digest": "97162f64a6a7",
- "test-ref": "conformance:cases/14.9.22-INSPECT/pb3233-inspect-figurative-literal1-size; conformance:cases/14.9.22-INSPECT/pb3233-inspect-symbolic-literal1-size",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InspectBinder.cs#BindPhraseOperands; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckInspectLiteralSizes; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#InspectLiteralSize",
+ "test-ref": "conformance:cases/14.9.22-INSPECT/pb3233-inspect-figurative-literal1-size; conformance:cases/14.9.22-INSPECT/pb3233-inspect-symbolic-literal1-size; conformance:cases/14.8.21@2002-INSPECT-STATEMENT/r02-inspect-replacing-literal-sizes",
+ "notes": "§2002:14.8.21.2 SR6 \"When both literal-1 and literal-3 are specified, they shall be the same size except when literal-3 ...\" Observed at 2002: literals of different size are refused COBOL0846, through a constant and against a figurative literal-1 too; a figurative literal-3 fits any size. Link right: SR-14.9.22.3-6 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

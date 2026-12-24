@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-8.3.2-6",
  "rule-digest": "ee2494b9cc00",
- "test-ref": "conformance:cases/8.3-Lexical-elements/SR-8_3_5-6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingOperandReader.cs#ReadOperand",
+ "test-ref": "conformance:cases/8.3-Lexical-elements/SR-8_3_5-6; conformance:cases/8.3@2002-Lexical-elements/2002-SR-8_3_2-6; conformance:cases/8.3.5-Separators/pb1353-pseudo-text-delimiter-glued",
+ "notes": "§2002:8.3.2 SR6: \"Pseudo-text delimiters are separators\". Observed at --std 2002: the illegal forms are refused, the legal one runs. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (SR-8.3.5-6).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

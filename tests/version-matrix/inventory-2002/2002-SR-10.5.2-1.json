@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-10.5.2-1",
  "rule-digest": "a0e7078683c4",
- "test-ref": "conformance:cases/10.6-COBOL-compilation-group/pb894_program_prototype_2002",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PrototypeUnitRules.cs#ScreenOrder",
+ "test-ref": "conformance:cases/10.6-COBOL-compilation-group/pb894_program_prototype_2002; conformance:cases/10.6-COBOL-compilation-group/pb894-prototype-after-definition",
+ "notes": "§2002:10.5.2 SR1: \"Within a compilation group, function-prototypes and program-prototypes shall precede all other types of source units\". Observed at --std 2002: a prototype after a definition is refused with COBOL2273. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (SR-10.6.2-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-8.4.2.11.2-2",
  "rule-digest": "36230e5b2faf",
- "test-ref": "conformance:cases/8.4.3.11-Data-address-identifier/pb665_restricted_pointer_conforming",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AddressOfOperandScreen.cs#Admit",
+ "test-ref": "conformance:cases/8.4.3.11-Data-address-identifier/pb665_restricted_pointer_conforming; conformance:cases/8.4.3.11-Data-address-identifier/pb1407-address-of-object-reference-and-strong-leaf",
+ "notes": "§2002:8.4.2.11.2 SR2: \"Identifier-1 shall not reference an object reference or an elementary item subordinate to a strongly-typed group item\". Observed at --std 2002: an object reference and an elementary item of a strongly-typed group are refused with COBOL2785. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (SR-8.4.3.11.3-2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

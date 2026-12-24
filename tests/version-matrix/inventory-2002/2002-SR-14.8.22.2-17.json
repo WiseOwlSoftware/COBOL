@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-14.8.22.2-17",
  "rule-digest": "6a80c96ab70d",
- "test-ref": "conformance:cases/8.4.3.2-Function-identifier/pb757_invoke_omitted",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindInvocationArg; src/WiseOwl.Cobol.Lowering/Verbs/OoUniversalDispatch.cs#CobolInvokeMembers",
+ "test-ref": "conformance:cases/8.4.3.2-Function-identifier/pb757_invoke_omitted; conformance:cases/14.2-Procedure-division-structure/pb757-invoke-omitted-not-optional",
+ "notes": "§2002:14.8.22.2 SR17 \"If an OMITTED phrase is specified, an OPTIONAL phrase shall be specified for the corresponding formal ...\" Observed at 2002: OMITTED for a formal without OPTIONAL is refused COBOL2237. Link right: SR-14.9.23.3-18 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

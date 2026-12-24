@@ -1,8 +1,10 @@
 {
  "rule-id": "2002-SR-13.16.33.2-9",
  "rule-digest": "1f5bb8515c7f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryScreens.cs#ScreenReportLineClauses",
  "test-ref": "conformance:cases/13.18.35-LINE/pb1248-or-page-heading-absolute-line; conformance:cases/13.16.33@2002-LINE-CLAUSE/2002-SR-13_16_33_2-9",
- "notes": "§2002:13.16.33.2 SR9: in a control heading with OR PAGE all LINE clauses shall be relative. pb1248 is refused at --std 2002 with COBOL2199 (message cites §2002:13.16.33.2 SR9); the all-relative control case MATCHes.",
+ "notes": "§2002:13.16.33.2 SR9: \"If the current report group is a control heading with the OR PAGE phrase, all the ...\" Observed: 1 legal form(s) accepted (orprel), 3 illegal form(s) refused (orpabs, orpabs2, orpnp; COBOL2199). §2002:13.16.33.2 SR9: in a control heading with OR PAGE all LINE clauses shall be relative. pb1248 is refused at --std 2002 with COBOL2199 (message cites §2002:13.16.33.2 SR9); the all-relative control case MATCHes.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,
