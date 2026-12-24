@@ -28,6 +28,14 @@ internal sealed class TypeExpansion(DataBinder data)
     /// absent — not started; false — in progress (its members are being expanded); true — complete.</summary>
     private readonly Dictionary<DataItem, bool> _templateComplete = new(ReferenceEqualityComparer.Instance);
 
+    /// <summary>⛔ THE ENTRIES WHOSE DESCRIPTION IS BEING COMPOSED: the subject of every TYPE and SAME AS clause between its
+    /// first step and its last. Each expansion starts inside the one that needs its result, so an entry held here waits for the
+    /// expansion that asks, whichever clauses led from one to the other. A SAME AS clause whose data-name-1 is such an entry, or
+    /// holds one, is therefore part of that entry's own description (<see cref="ReportsCircle"/>); a copy made then would be a copy
+    /// of half a description. The pending clause cannot be asked instead: it is marked expanded when its expansion
+    /// starts.</summary>
+    private readonly HashSet<DataItem> _composing = new(ReferenceEqualityComparer.Instance);
+
     /// <summary>Complete one TYPE DECLARATION as a declaration: its own chained TYPE clause
     /// (<c>01 TT TYPEDEF TYPE T.</c>), then every TYPE and SAME AS reference among its members, in source order,
     /// so the template a storage item copies is the whole description and no copy ever re-expands anything.
@@ -52,7 +60,7 @@ internal sealed class TypeExpansion(DataBinder data)
         foreach (var member in DataItem.SelfAndDescendantsOf(template).ToList())
         {
             if (member.TypeRefName is not null) ExpandType(member);
-            if (member.SameAs is not null) ExpandSameAs(member, []);
+            if (member.SameAs is not null) ExpandSameAs(member);
         }
         if (template.TypedefStrong && template.IsElementary && !template.HasSubordinates)
         {
@@ -99,9 +107,17 @@ internal sealed class TypeExpansion(DataBinder data)
     /// recursive type declaration §2023:13.18.58.3 SR2 forbids (COBOL1530).</summary>
     internal void ExpandType(DataItem item)
     {
-        using var _ = data.Edition.At(item);
         string typeName = item.TypeRefName!;
         item.TypeRefName = null;   // mark expanded (idempotent)
+        _composing.Add(item);
+        try { ExpandTypeEntry(item, typeName); }
+        finally { _composing.Remove(item); }
+    }
+
+    /// <summary>The body of <see cref="ExpandType"/>.</summary>
+    private void ExpandTypeEntry(DataItem item, string typeName)
+    {
+        using var _ = data.Edition.At(item);
         string subject = item.DisplayName;
         // The clause as written names the declaration, in the element whose entry writes it (§2023:11.7.4 GR5): a
         // pending TypeRefName is the written one (a copy is made only of an expanded entry, CloneItem).
@@ -564,25 +580,55 @@ internal sealed class TypeExpansion(DataBinder data)
     /// (feedback_one_mechanism_per_job; SAME AS is structurally the TYPE expansion with a DATA-NAME source).
     /// Excluded from the copy per GR1: data-name-1's level-number, name, CONSTANT RECORD, EXTERNAL, GLOBAL,
     /// REDEFINES, and SELECT WHEN (not modeled). Subordinate levels renumber relative to the subject (GR2b/c —
-    /// the <see cref="CloneItem"/> levelDelta). <paramref name="expanding"/> is the SAME-AS expansion chain: the
-    /// subjects whose expansion is in progress on the way to this one (see <see cref="ExpandSameAsEntry"/>).</summary>
-    internal void ExpandSameAs(DataItem item, HashSet<DataItem> expanding)
+    /// the <see cref="CloneItem"/> levelDelta).</summary>
+    internal void ExpandSameAs(DataItem item)
     {
         if (item.SameAs is null) return;   // already expanded through a chain hop (idempotent — the TypeRefName pattern)
-        expanding.Add(item);
+        _composing.Add(item);
         try
         {
             int errorsBefore = data.Edition.ErrorsRecorded;
-            if (!ExpandSameAsEntry(item, expanding) && data.Edition.ErrorsRecorded > errorsBefore) AbandonComposition(item);
+            if (!ExpandSameAsEntry(item) && data.Edition.ErrorsRecorded > errorsBefore) AbandonComposition(item);
         }
         finally
         {
-            expanding.Remove(item);
+            _composing.Remove(item);
         }
     }
 
+    /// <summary>⛔ A CIRCLE THROUGH A SAME AS CLAUSE, AS ONE ORDER-INDEPENDENT TEST: data-name-1 (<paramref name="target"/>) is, or
+    /// holds, an entry whose own description waits for <paramref name="item"/>'s (<see cref="_composing"/>), whichever entry of the
+    /// circle the program or the forest walk reached first. True when it reported.
+    /// <para>A circle of SAME AS clauses alone is §2023:13.18.49.3 SR3's: "Neither the description of data-name-1 nor the description of
+    /// any data items subordinate to the subject of the entry shall directly or indirectly contain a SAME AS clause that references
+    /// the subject of the entry or any group item to which this entry is subordinate." One that a TYPE clause closes, because the
+    /// entry lies in the type declaration that clause names, breaks a rule from each clause's side: §2023:13.18.49.3 SR4, "The
+    /// description of data-name-1, including its subordinate data items, shall not contain a TYPE clause that references the record to
+    /// which this entry is subordinate", and §2023:13.18.57.3 SR1, "The description of any data item subordinate to type-name-1 shall not
+    /// contain a SAME AS clause that references the subject of this entry or any group item to which this entry is
+    /// subordinate."</para></summary>
+    private bool ReportsCircle(DataItem item, string subject, DataItem target, string targetName)
+    {
+        if (!_composing.Any(e => IsSelfOrAncestor(target, e))) return false;
+        // The record of an entry in a type declaration is the declaration, which its own members cannot name (§2023:13.18.58.4 GR1): the
+        // way from data-name-1 back to it is a TYPE clause.
+        if (item.Root is { IsTypedef: true } declaration && !ReferenceEquals(target.Root, declaration))
+            ReportTypeCircle(subject, targetName, declaration.DisplayName);
+        else
+            data.Edition.Error(DiagnosticCatalog.SameAsCycle, $"'{subject}': SAME AS '{targetName}' references the "
+                + "subject of the entry or a group item to which it is subordinate, directly or through a SAME AS "
+                + "clause in the description of data-name-1 (ISO " + data.Edition.Edition.CiteFrom2002("§2002:13.16.47.2 SR3", "§2023:13.18.49.3 SR3", y2014: "§2014:13.18.49.2 SR3") + ")");
+        return true;
+    }
+
+    /// <summary>The report of a circle a TYPE clause closes (<see cref="ReportsCircle"/>).</summary>
+    private void ReportTypeCircle(string subject, string targetName, string typeName) =>
+        data.Edition.Error(DiagnosticCatalog.SameAsCycle, $"'{subject}': SAME AS '{targetName}' references an "
+            + $"entry whose description holds TYPE '{typeName}', a type declaration whose own description "
+            + "contains this SAME AS clause (" + data.Edition.Edition.CiteRuleFrom2002("§2002:13.16.47.2 SR4; §2002:13.16.55.2 SR1", "§2023:13.18.49.3 SR4; §2023:13.18.57.3 SR1", y2014: "§2014:13.18.49.2 SR4; §2014:13.18.57.2 SR1") + ")");
+
     /// <summary>The body of <see cref="ExpandSameAs"/>; false when the entry was refused and nothing was copied.</summary>
-    private bool ExpandSameAsEntry(DataItem item, HashSet<DataItem> expanding)
+    private bool ExpandSameAsEntry(DataItem item)
     {
         using var _ = data.Edition.At(item);
         var operand = item.SameAs!.Value;
@@ -644,40 +690,19 @@ internal sealed class TypeExpansion(DataBinder data)
         if (data.UniqueOrReportAmbiguous(candidates, $"'{subject}': SAME AS", writtenTarget, out bool _) is not { } target)
             return false;
 
-        // ⛔ §2023:13.18.49.3 SR3 AS ONE ORDER-INDEPENDENT TEST: "Neither the description of
-        // data-name-1 nor the description of any data items subordinate to the subject of the entry shall directly
-        // or indirectly contain a SAME AS clause that references the subject of the entry or any group item to
-        // which this entry is subordinate." Every entry on `expanding` is a subject whose SAME AS chain led here,
-        // so a target that IS one of them, or contains one, holds a SAME AS reaching this subject — whichever
-        // entry the forest walk happened to expand first. The former pair of tests (the target on the chain; the
-        // target an ancestor of the subject) missed the target that merely CONTAINS a subject in progress:
-        // `01 G. 05 X PIC X. 05 Y SAME AS H. 01 H SAME AS G.` drew only a cascade COBOL0881 on the truncated
-        // copy of Y when Y happened to be expanded first.
-        if (expanding.Any(e => IsSelfOrAncestor(target, e)))
-        {
-            data.Edition.Error(DiagnosticCatalog.SameAsCycle, $"'{subject}': SAME AS '{targetName}' references the "
-                + "subject of the entry or a group item to which it is subordinate, directly or through a SAME AS "
-                + "clause in the description of data-name-1 (ISO " + data.Edition.Edition.CiteFrom2002("§2002:13.16.47.2 SR3", "§2023:13.18.49.3 SR3", y2014: "§2014:13.18.49.2 SR3") + ")");
-            return false;
-        }
+        if (ReportsCircle(item, subject, target, targetName)) return false;
         // The target's description is COMPLETED before it is copied (GR1 copies the whole description, and
         // CloneItem never re-expands): a chained SAME AS on the target or any entry in its subtree expands first,
-        // on THIS chain, and so does every TYPE clause there. A TYPE clause naming a declaration still being
-        // completed is this entry's own enclosing declaration, and the one cycle breaks two rules, one from each
-        // clause's side: §2023:13.18.49.3 SR4, "The description of data-name-1, including its subordinate data items,
-        // shall not contain a TYPE clause that references the record to which this entry is subordinate", and
-        // §2023:13.18.57.3 SR1: "The description of any data item subordinate to type-name-1 shall not contain a SAME AS
-        // clause that references the subject of this entry or any group item to which this entry is subordinate."
+        // and so does every TYPE clause there. A TYPE clause naming a declaration still being completed is this entry's
+        // own enclosing declaration: the circle ReportsCircle describes, met before the TYPE clause starts.
         foreach (var pending in DataItem.DescendantsOf(target).Prepend(target).ToList())
         {
-            if (pending.SameAs is not null) ExpandSameAs(pending, expanding);
+            if (pending.SameAs is not null) ExpandSameAs(pending);
             if (pending.TypeRefName is not { } pendingType) continue;
             if (data.Symbols.Types.TypeDeclarationOf(pending, TypeNameCarried.TypeClause) is { } decl && _templateComplete.TryGetValue(decl, out bool done)
                 && !done)
             {
-                data.Edition.Error(DiagnosticCatalog.SameAsCycle, $"'{subject}': SAME AS '{targetName}' references an "
-                    + $"entry whose description holds TYPE '{pendingType}', a type declaration whose own description "
-                    + "contains this SAME AS clause (" + data.Edition.Edition.CiteRuleFrom2002("§2002:13.16.47.2 SR4; §2002:13.16.55.2 SR1", "§2023:13.18.49.3 SR4; §2023:13.18.57.3 SR1", y2014: "§2014:13.18.49.2 SR4; §2014:13.18.57.2 SR1") + ")");
+                ReportTypeCircle(subject, targetName, pendingType);
                 return false;
             }
             ExpandType(pending);
@@ -768,18 +793,25 @@ internal sealed class TypeExpansion(DataBinder data)
                     && (ItemCategory.GroupKindsOf(p) & (GroupKinds.Alphanumeric | GroupKinds.StronglyTyped)) != 0)
                 {
                     item.OwnUsage = au;
+                    // The walk hands the source the same clause and judges the same description by it, unless a nearer GROUP-USAGE
+                    // clause gives the source another usage: the subject's faults are then its own (kb/Work PB9142).
+                    using var answered = data.Edition.Muted(DescriptionInheritance.HasUsageOfSource(item, target));
+                    data.Inheritance.RefuseValueOfAcquiredUsage(item, au, p.CobolName);
                     DescriptionInheritance.WithdrawImpliedPicture(item, au);
+                    var groupProfile = data.Demand.PictureAsWrittenOf(p);
                     // ⛔ THE SAME transform §2023:13.18.60.4 GR1 applies to a subordinate leaf — one method, so this
                     // third acquisition route cannot drift from the other two (a private
                     // copy of the `Binary or Packed or Comp5` hand-list would silently drop every other usage).
-                    data.Inheritance.ApplyEffectiveUsage(item, au);
+                    if (item.Pic is not null)
+                        data.Inheritance.TakeUsage(item, au, groupProfile.UsageSynthesized ? groupProfile.Pic : null,
+                            () => $" — the usage is the one written for the group item '{p.DisplayName}', to which data-name-1 is subordinate ("
+                            + data.Edition.Edition.CiteRuleFrom2002("§2002:13.16.47.3 GR3", "§2023:13.18.49.4 GR3", y2014: "§2014:13.18.49.3 GR3") + ")");
                     // ⛔ A PICTURE-LESS data-name-1 (`01 G USAGE BINARY-LONG. 05 E.`) has no profile to rewrite: its
                     // representation IS the group's clause, so the subject takes what the usage walk hands E — the profile
                     // entry bind synthesized for the group and its deferred NATIONAL / BIT mark (§2023:13.18.60.4 GR1; the
                     // elementary arm of UsageInheritanceWalk). Without them the subject holds a usage and no picture, which
                     // the walk (it completes only an item with no usage of its own) never repairs.
-                    if (item.Pic is null && data.Demand.PictureAsWrittenOf(p) is var groupProfile
-                        && (groupProfile.UsageSynthesized || groupProfile.Pending is not PicPending.None))
+                    else if (groupProfile.UsageSynthesized || groupProfile.Pending is not PicPending.None)
                     {
                         groupProfile.GiveTo(item);
                         data.ValueLiterals.ScreenLiteralsOfAcquiredDescription(item);
