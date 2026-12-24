@@ -3,7 +3,6 @@
 *> rules: [RV-15.65.4-8, RV-15.65.4-7]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> §2023:15.65.4 RV8: NESTED returns "the name, as specified in the PROGRAM-ID, of the currently running, most recently
       *> nested program"; r7: CURRENT is the outermost program. Three levels: in MNC it is MNC, not MNB; back in MNB it is

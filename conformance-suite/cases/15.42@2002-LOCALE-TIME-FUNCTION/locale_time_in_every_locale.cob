@@ -6,8 +6,9 @@
       *>    2002-RV-15.42.3-3, 2014-FMT-15.49.1,
       *>    2014-AR-15.49.2-2, 2014-AR-15.49.2-3,
       *>    2014-AR-15.49.2-4, 2014-RV-15.49.3-1,
-      *>    2014-RV-15.49.3-2, 2014-RV-15.49.3-3]
-      *> accept: [2002, 2014]
+      *>    2014-RV-15.49.3-2, 2014-RV-15.49.3-3,
+      *>    RV-15.53.4-3]
+      *> accept: {from: 2002}
       *> requires: [A.3-46, A.4.9, A.4.12]
       *> source-format: fixed
       *>---
@@ -37,6 +38,7 @@
       *>   values have two lengths.
       *> Fails if the text leaves out the hours, the minutes or the
       *> seconds, or if every value has one length, padded with spaces.
+      *> §2023:15.53.4 RV3 is RV3 of 2002 in the same words.
       *> §2002:15.42.2 AR3 - "The hours past midnight shall be 00
       *>   through 24" and "The seconds past the minutes shall be 00
       *>   through 99": 240000 and 235999 are valid and set no

@@ -3,7 +3,6 @@
       *> rules: [GR-15.3.3.3-p1, GR-15.3.3.6.2-p1]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:15.3.3.3; §2023:15.3.3.6.2 (Common time formats). An
       *> output test: the program must translate and run at 2023 and
