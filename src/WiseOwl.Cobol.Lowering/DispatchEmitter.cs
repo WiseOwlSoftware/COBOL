@@ -661,7 +661,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
                 // the fatal-in-scope mark are EC-model facts — and the first two are §2023:14.9.40.4 GR17's question when another
                 // element's SORT is active. GR17 arrives with the 2002 exception model, so a 1985 program's
                 // void form keeps its shape.
-                body.Add(ctx.Data.DialectLevel >= 2002
+                body.Add(Editions.EditionInfo.Of(ctx.Data.DialectLevel).HasExceptionConditions
                     ? b.Try(b.Block(Dispatch()), [UseProcedureExitFilter(b, Scope, inMethod, null)], leave)
                     : b.Try(b.Block(Dispatch()), [], leave));
             }

@@ -125,9 +125,8 @@ internal readonly record struct BitAlignmentRule(string Clause, string Alignment
     {
         // The edition decides the citation through the one decider (kb/Work PB4950); 1985 reads the 2002 form (summary).
         var edition = EditionInfo.Of(year);
-        bool is2023 = edition.Has(2023);
         string alignment = From2002(edition, "§2002:8.5.1.5.3", "§2014:8.5.1.5.3", "§2023:8.5.1.6.3");
-        bool narrowed = is2023 && statement is BitAlignmentStatement.CallReference or BitAlignmentStatement.CallReturning
+        bool narrowed = edition.PassedBitItemLengthIsFree && statement is BitAlignmentStatement.CallReference or BitAlignmentStatement.CallReturning
             or BitAlignmentStatement.Invoke or BitAlignmentStatement.Function;
         string clause = statement switch
         {

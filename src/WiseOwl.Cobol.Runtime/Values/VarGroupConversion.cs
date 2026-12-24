@@ -135,7 +135,7 @@ public static class VarGroupConversion
 
     private static CobolVarGroup Rebuilt(CobolVarGroup v, GroupAtom[] from, GroupAtom[] to, bool wholeTail)
     {
-        if (GroupCompatibility.SameShape(from, to)) return v;
+        if (GroupCompatibility.SameShape(from, to)) return VarGroupGeometry.Of(to).WithBlanks(v);
         (from, to, var pairs) = VarGroupGeometry.Correspondence(from, to);
         var src = VarGroupGeometry.Of(from);
         var dst = VarGroupGeometry.Of(to);
@@ -147,7 +147,7 @@ public static class VarGroupConversion
             (int pa, int pb) = k < pairs.Count ? pairs[k] : (from.Length, to.Length);
             string run = k < pairs.Count ? src.FixedSlice(v, prevA, pa) : src.FixedTail(v, prevA);
             int width = dst.FixedChars(prevB, pb);
-            fixedRun.Append(CobolString.Store(run, k == pairs.Count && wholeTail ? Math.Max(width, run.Length) : width));
+            fixedRun.Append(k == pairs.Count && wholeTail || run.Length < width ? dst.Extended(run, prevB, pb) : run[..width]);
             if (k == pairs.Count) break;
             GroupAtom a = from[pa], b = to[pb];
             // A view of STORAGE shows a fixed table's occurrences past the dynamic table's capacity as it would create them.
@@ -170,7 +170,7 @@ public static class VarGroupConversion
                     if (create is not null && moved is not null && b.ElementChars > 0)
                         for (int n = moved.Length + 1; table.Length + b.ElementChars <= b.Chars; n++)
                             table.Append(Reshape(create(n), VarGroupGeometry.ElementShape(a), VarGroupGeometry.ElementShape(b)).Fixed);
-                    fixedRun.Append(CobolString.Store(table.ToString(), b.Chars));
+                    fixedRun.Append(VarGroupGeometry.Fitted(b, table.ToString()));
                 }
                 else if (moved is not null)
                 {
@@ -190,12 +190,12 @@ public static class VarGroupConversion
                 string? carried = src.Content(v, pa);
                 string content = carried ?? "";
                 if (create is not null && carried is not null && a.ElementChars > 0)
-                    content += CreatedImages(create, content.Length / a.ElementChars, b.Chars - content.Length, a.ElementChars);
-                fixedRun.Append(CobolString.Store(content, b.Chars));
+                    content += CreatedImages(create, content.Length / a.ElementChars, VarGroupGeometry.ContentChars(b) - content.Length, a);
+                fixedRun.Append(VarGroupGeometry.Fitted(b, content));
             }
             (prevA, prevB) = (pa + 1, pb + 1);
         }
-        return new CobolVarGroup(fixedRun.ToString(), [.. components]);
+        return dst.WithBlanks(new CobolVarGroup(fixedRun.ToString(), [.. components]));
     }
 
     /// <summary>One occurrence of a fixed table of variable-length elements appended to the carrier being built, its fixed
@@ -207,7 +207,7 @@ public static class VarGroupConversion
         CobolVarGroup? occurrence)
     {
         var geometry = VarGroupGeometry.Of(shape);
-        fixedRun.Append(CobolString.Store(occurrence?.Fixed ?? "", geometry.FixedLength));
+        fixedRun.Append(occurrence is null ? geometry.SpaceImage : CobolString.Store(occurrence.Fixed, geometry.FixedLength));
         for (int k = 0; k < geometry.ComponentCount; k++)
             components.Add(occurrence is not null && occurrence.HasDyn(k) ? occurrence.Components[k] : VarComponent.NotCarried);
     }
@@ -222,20 +222,21 @@ public static class VarGroupConversion
     }
 
     /// <summary>The image of the occurrences a dynamic-capacity table of fixed-length elements would create after its
-    /// <paramref name="have"/> current ones, as many whole <paramref name="elementChars"/>-wide elements as fit in
+    /// <paramref name="have"/> current ones, as many whole elements of <paramref name="table"/> as fit in
     /// <paramref name="room"/> positions (<see cref="Reshape"/>'s view of storage).</summary>
-    private static string CreatedImages(Func<int, CobolVarGroup> create, int have, int room, int elementChars)
+    private static string CreatedImages(Func<int, CobolVarGroup> create, int have, int room, GroupAtom table)
     {
+        int elementChars = table.ElementChars;
         if (elementChars <= 0 || room < elementChars) return "";
         var sb = new System.Text.StringBuilder(room);
-        for (int n = have + 1; sb.Length + elementChars <= room; n++) sb.Append(CreatedImage(create, n, elementChars));
+        for (int n = have + 1; sb.Length + elementChars <= room; n++) sb.Append(CreatedImage(create, n, table));
         return sb.ToString();
     }
 
     /// <summary>Occurrence <paramref name="n"/> as the table creates it, at its element's width — the space fill when
     /// the carrier states no creation (a fixed-length element's carrier has only its fixed run).</summary>
-    private static string CreatedImage(Func<int, CobolVarGroup>? create, int n, int elementChars) =>
-        CobolString.Store(create is null ? "" : create(n).Fixed, elementChars);
+    private static string CreatedImage(Func<int, CobolVarGroup>? create, int n, GroupAtom table) =>
+        create is null ? VarGroupGeometry.SpaceFill(table, 0, table.ElementChars) : CobolString.Store(create(n).Fixed, table.ElementChars);
 
     /// <summary>⛔ A VIEW'S STORE BACK INTO THE STORAGE IT VIEWS — the BY REFERENCE write-back of
     /// <see cref="Reshape"/> (ISO §2023:14.2.3 GR8: "the activated runtime element operates as if the formal parameter occupies
@@ -302,9 +303,8 @@ public static class VarGroupConversion
                     for (int n = 0; n < run.Count && ord + n < components.Length; n++) components[ord + n] = run[n] with { Created = null };
                 }
                 else if (!a.IsComponent)
-                    fixedRun.Append(CobolString.Store(
-                        seen is null ? arg.Content(current, pa) ?? "" : FixedImages(Reshaped(seen, VarGroupGeometry.ElementShape(b), VarGroupGeometry.ElementShape(a))),
-                        a.Chars));
+                    fixedRun.Append(VarGroupGeometry.Fitted(a,
+                        seen is null ? arg.Content(current, pa) ?? "" : FixedImages(Reshaped(seen, VarGroupGeometry.ElementShape(b), VarGroupGeometry.ElementShape(a)))));
                 else if (ord < components.Length && seen is not null)
                 {
                     var now = OverlaidOccurrences(arg.Occurrences(current, pa) ?? [], seen, resize: b.IsComponent,
@@ -318,12 +318,12 @@ public static class VarGroupConversion
             {
                 string? now = formal.Content(view, pb);
                 if (!a.IsComponent)
-                    fixedRun.Append(CobolString.Store(now ?? arg.Content(current, pa) ?? "", a.Chars));
+                    fixedRun.Append(now is null ? arg.FixedSlice(current, pa, pa + 1) : VarGroupGeometry.Fitted(a, now, arg.FixedSlice(current, pa, pa + 1)));
                 else if (ord < components.Length && now is not null)
                     components[ord] = components[ord] with
                     {
                         Content = b.IsComponent ? now
-                            : OverlaidTable(components[ord].Content, now, a.ElementChars, current.CreatedAt(ord),
+                            : OverlaidTable(components[ord].Content, now, a, b, current.CreatedAt(ord),
                                 received?.From(formal.StorageAt(pb))),
                     };
             }
@@ -365,7 +365,7 @@ public static class VarGroupConversion
         var geometry = VarGroupGeometry.Of(shape);
         var empty = new VarComponent[geometry.ComponentCount];
         Array.Fill(empty, VarComponent.EmptyContent);
-        return new CobolVarGroup(new string(' ', geometry.FixedLength), empty);
+        return new CobolVarGroup(geometry.SpaceImage, empty);
     }
 
     /// <summary>⛔ ONE TABLE OF THE FORMAL'S RECEIVING REFERENCES, OCCURRENCE BY OCCURRENCE
@@ -400,7 +400,7 @@ public static class VarGroupConversion
         now.Length >= was.Length ? now[..was.Length] : now + was[now.Length..];
 
     /// <summary>⛔ A FIXED TABLE OF THE FORMAL STORED OVER THE ARGUMENT'S DYNAMIC-CAPACITY TABLE:
-    /// <paramref name="now"/> is the formal's table (a whole number of <paramref name="elementChars"/>-wide occurrences),
+    /// <paramref name="now"/> is the content of the formal's table <paramref name="view"/> (a whole number of occurrences as wide as the argument's <paramref name="table"/> has),
     /// <paramref name="was"/> the argument's current occurrences. Its leading occurrences overlay the argument's
     /// (<see cref="Overlaid"/>); an occurrence PAST the argument's capacity that the callee stored into is created —
     /// §2023:14.2.3 GR8 makes the formal occupy the argument's storage, so the store is a receiving reference to the dynamic
@@ -420,20 +420,27 @@ public static class VarGroupConversion
     /// boundary copy of the whole group back into it (<c>CallArgumentNodes.BoundaryCopy</c>), which would otherwise make a
     /// store into one occurrence a reference to all of them — is still recognised by its EFFECT: an occurrence whose image
     /// differs from the one the view showed was stored into.</para></summary>
-    private static string OverlaidTable(string was, string now, int elementChars, Func<int, CobolVarGroup>? create,
+    private static string OverlaidTable(string was, string now, GroupAtom table, GroupAtom view, Func<int, CobolVarGroup>? create,
         ReceivingReferences? received)
     {
+        int elementChars = table.ElementChars;
         if (elementChars <= 0 || now.Length <= was.Length) return Overlaid(was, now);
         int kept = was.Length;
         for (int end = now.Length / elementChars * elementChars; end > kept; end -= elementChars)
-            if (received?.Within(end - elementChars, end) == true
-                || !now.AsSpan(end - elementChars, elementChars).SequenceEqual(CreatedImage(create, end / elementChars, elementChars)))
+            if (received is not null && Referenced(received, view, end / elementChars - 1)
+                || !now.AsSpan(end - elementChars, elementChars).SequenceEqual(CreatedImage(create, end / elementChars, table)))
             {
                 kept = end;
                 break;
             }
         return kept == was.Length ? Overlaid(was, now) : now[..kept];
     }
+
+    /// <summary>The activated element referenced occurrence <paramref name="index"/> (zero-based) of its fixed table <paramref name="table"/> as a
+    /// receiving item: a packed one by its bits, for its neighbors share its byte.</summary>
+    private static bool Referenced(ReceivingReferences received, GroupAtom table, int index) =>
+        table.Packed ? received.WithinBits(index * table.ElementBits, (index + 1) * table.ElementBits)
+            : received.Within(index * table.ElementChars, (index + 1) * table.ElementChars);
 
     /// <summary>The occurrence count a FIXED table of the formal leaves the argument's dynamic-capacity table of
     /// variable-length elements with (<see cref="OverlaidTable"/>'s rule one level up): the argument's
@@ -468,7 +475,7 @@ public static class VarGroupConversion
                 : VarGroupGeometry.ByElement(shape[i], shape[i])
                     ? geometry.Occurrences(v, i) is not { } occurrences
                       || Array.TrueForAll(occurrences, o => IsSpaceFill(o, VarGroupGeometry.ElementShape(shape[i])))
-                : !(geometry.Content(v, i) ?? "").AsSpan().ContainsAnyExcept(' ');
+                : geometry.Content(v, i) is not { } content || geometry.IsSpaces(i, content);
             if (!filled) return false;
         }
         return true;

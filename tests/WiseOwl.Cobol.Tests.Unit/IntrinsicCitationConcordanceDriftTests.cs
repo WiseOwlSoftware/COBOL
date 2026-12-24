@@ -43,7 +43,7 @@ public sealed class IntrinsicCitationConcordanceDriftTests
             if (row.In2002 is not null) Assert.StartsWith("§2002:15.", row.In2002, StringComparison.Ordinal);
             if (row.In2014 is not null) Assert.StartsWith("§2014:15.", row.In2014, StringComparison.Ordinal);
             if (row.Function is not { } function) continue;
-            Assert.True(IntrinsicCatalog.TryGet(function, out var sig), $"{key}: {function} is no catalog function");
+            var sig = IntrinsicCatalog.Of(function);
             Assert.Equal(sig.IntroducedIn > 2002, row.In2002 is null);
             Assert.Equal(sig.IntroducedIn > 2014, row.In2014 is null);
         }
@@ -87,10 +87,11 @@ public sealed class IntrinsicCitationConcordanceDriftTests
         @"""§2023:15\.[\d.]+(?: [A-Za-z]+ ?\d+[a-z]?\d?(?:/[A-Z]+\d+)*)?(?: \(via [^""]*\))?""", RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
     /// <summary>Every citation literal the generator read, as the C# reader reads it: the one pattern spelled twice (in Python and
-    /// here) cannot disagree, because each literal of the three sources translates at both editions without a missing row.</summary>
+    /// here) cannot disagree, because each literal of the four sources translates at both editions without a missing row.</summary>
     [Theory]
     [InlineData("Binding/Procedure/Verbs/IntrinsicBinder.cs")]
     [InlineData("Binding/IntrinsicArgumentRules.cs")]
+    [InlineData("Binding/DateTimeFormatArgument.cs")]
     [InlineData("Binding/SpecialNamesBinder.cs")]
     public void EveryCitationLiteralOfTheSources_HasARow(string relative)
     {

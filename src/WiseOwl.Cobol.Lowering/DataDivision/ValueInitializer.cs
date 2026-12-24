@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
@@ -291,7 +292,7 @@ internal sealed class ValueInitializer(EmitContext ctx)
             bool zero = FigurativeKind(raw) == 'Z';
             return !raw.StartsWith('"') && !raw.StartsWith('\'')
                 && ValueClauseImage.TryParseNumeric(zero ? "0" : raw, out var luv, out int lsc)
-                && (!zero || ctx.Data.DialectLevel >= 2023)
+                && (!zero || DialectBehaviors.IsActive(DialectBehavior.NumericEditedValueZeroIsEdited, ctx.Data.DialectLevel))
                 ? SeedNodes.LocaleEdit(b, pic, luv, lsc, item.BlankWhenZero)
                 : null;
         }

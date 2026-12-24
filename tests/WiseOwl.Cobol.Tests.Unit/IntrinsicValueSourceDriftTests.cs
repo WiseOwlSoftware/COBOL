@@ -60,9 +60,7 @@ public sealed class IntrinsicValueSourceDriftTests
     [Fact]
     public void EveryCataloguedFunction_HasTheReviewedValueSource()
     {
-        var catalog = ((System.Collections.IDictionary)typeof(IntrinsicCatalog)
-            .GetField("Table", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)!.GetValue(null)!)
-            .Values.Cast<IntrinsicSig>().OrderBy(s => s.Name, StringComparer.Ordinal).ToList();
+        var catalog = IntrinsicCatalog.All.OrderBy(s => s.Name, StringComparer.Ordinal).ToList();
         Assert.True(catalog.Count > 0, "the intrinsic catalog enumerated no function");
         var reviewed = Reviewed.ToHashSet(StringComparer.Ordinal);
         var wrong = new List<string>();

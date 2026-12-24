@@ -10,11 +10,5 @@
   "citation": "§2023:14.7.7",
   "kind": "designator-not-canonical",
   "reason": "the same designator text is rewritten two ways, so an expectation of it is ambiguous"
- },
- {
-  "line": 2700,
-  "citation": "§2023:8.8.4.2.1 item 11",
-  "kind": "item-is-a-rule",
-  "reason": "§2023:8.8.4.2.1 item 11: the catalog holds that item as the numbered rule GR11 of 8.8.4.2.1: cite §2023:8.8.4.2.1 GR11"
  }
 ]

@@ -70,6 +70,7 @@ means the statement goes on from the point of the interruption as if the conditi
 | Any condition while an arithmetic statement with a SIZE ERROR phrase identifies its operands | it is processed as its own rule says "and execution of the arithmetic statement ceases" (§2002:14.6.4) | the same (§2014:14.7.4) | the same (§2023:14.7.5) |
 | Any condition while the arguments of a CALL or INVOKE are evaluated, handled or not | "no program is called" (§2002:14.8.4.3 GR3a); "no method is invoked" (§2002:14.8.22.3 GR7a) | the same (§2014:14.9.4.3 GR3a, §2014:14.9.22.3 GR7a) | the same (§2023:14.9.4.4 GR3a, §2023:14.9.23.4 GR7a) |
 | Any condition while the arguments of a function or of an inline method invocation are evaluated, handled or not | "no function is activated" (§2002:8.4.2.2.3 GR5a), so the reference has no value and the statement is **left** (D-FUNCTION-NOT-ACTIVATED) | the same (§2014:8.4.2.2.3 GR6a) | the same (§2023:8.4.3.2.4 GR6a) |
+| The same in a clause of a report, during a GENERATE or TERMINATE | the statement goes on with "the next report item, line, or report group" (§2002:14.8.15.3 GR8, §2002:14.8.42.3 GR5): the item, the conditional entry or the addend without a value is left out | the same (§2014:14.9.15.3 GR8, §2014:14.9.42.3 GR5) | the same (§2023:14.9.16.4 GR8, §2023:14.9.46.4 GR5) |
 | The condition's or the statement's own rule says what follows (EC-BOUND-OVERFLOW after RESUME AT NEXT STATEMENT, EC-BOUND-SET, SET SIZE, an empty THROUGH range, GENERATE, TERMINATE, VALIDATE) | — | not checked | that rule wins: §2023:8.5.1.9.6 GR1 checked; the others are listed in determination D-NONFATAL-PROCEDURE-COMPLETION and were not re-read here |
 
 ### 2.3 A fatal condition (2023; §2023:14.6.13.1.3, items in order)
@@ -132,7 +133,8 @@ is a lower bound and says so.
 | A condition an emitted site raises (a propagated condition, CALL, SEARCH, CONTINUE, messaging) | `EcEmitter.Select` (5 call sites found in `Lowering/Verbs`, lower bound) | shared function, per-statement call |
 | Where control goes after a nonfatal procedure | `ExceptionEngine.NonfatalOutcome`, with three inputs that arrive by three routes: the private enum `AfterProcedure` (4 members, passed by 5 raise helpers), the run-time flag `NonfatalGoesOnChecking`, set by the guard when `EcStatementInfo.StatementName` is `"GENERATE"`, `"TERMINATE"` or `"VALIDATE"` (`EcEmitter.GoesOnAfterNonfatal`), and `DialectBehavior.NonfatalProcedureLeavesTheStatement` | one function; the statement's part is a list of names |
 | The same for a successful input-output statement with a warning | `ExceptionEngine.HandledWarning`, from the generated `__IoCheckEc` (42 references in 9 lowering files) | a second path |
-| The same during the identification of an arithmetic statement | `ExceptionEngine.NonfatalOutcome`, by the flag `IdentificationEndsStatement`; `ObjectOutcomeOf` for an exception object; `OperandIdentificationPhase`; `ArgumentOutcomeOf` and `ArgumentObjectOutcomeOf` for a step of an argument of a function or an inline method invocation (`BoundStatement.ArgumentEvaluation`), known where the pickup is emitted | the same function; the flag is a fourth route to it |
+| The same during the identification of an arithmetic statement | `ExceptionEngine.NonfatalOutcome`, by the flag `IdentificationEndsStatement`; `ObjectOutcomeOf` for an exception object; `OperandIdentificationPhase`; `ArgumentOutcomeOf` and `ArgumentObjectOutcomeOf` for a step of an argument of a function or an inline method invocation (`BoundStatement.ArgumentEvaluation`), known where the pickup is emitted; the count `ArgumentDepth` for EC-DATA-CONVERSION of a content an argument reads, kept by `ArgumentConditions` | the same function; the flag and the count are a fourth and a fifth route to it |
+| What goes on without the value | every raise site answers `DispatchResult.NoValue`; a statement's landing falls through to the next statement, and `ReportSectionEmitter.WithoutValue` leaves the placement, the PRESENT WHEN condition, the SUM addend or the CODE evaluation | one answer, decided where the value is asked for |
 | The NOT phrase after a handled condition | `ActivationContext.HandledNonfatals`, compared by `EcEmitter.NothingHandled`; asked through `ConditionalPhrase` (13 uses in 9 files) | shared helper, called by each verb emitter that has a NOT phrase |
 | The SIZE ERROR phrase | `SizeErrorScope` (331 lines; 8 uses in 6 files) | the arithmetic family |
 | The I-O status before a handler | `EcEmitter.WithStatusStores`, `PendingStatusStores` (5 uses), `StatementRaiseDeclarations.IoOperation` | shared for the statement kinds that function lists |
@@ -208,14 +210,16 @@ enabled, a USE procedure that completes normally, that executes RESUME AT NEXT S
 
 The rules it applies beyond the general one: CALL and INVOKE activate nothing when a condition exists in an argument (§2023:14.9.4.4 GR3a,
 §2023:14.9.23.4 GR7a); a function or an inline method invocation whose argument meets a condition is not activated, and the statement is left (§2023:8.4.3.2.4 GR6a,
-D-FUNCTION-NOT-ACTIVATED); ALLOCATE evaluates the number of characters before its RETURNING item (§2023:14.6.4 GR7); the checking of a condition a SOURCE
+D-FUNCTION-NOT-ACTIVATED), whether a function in the argument raised the condition or the argument's own content did (EC-DATA-CONVERSION, a condition of the
+statement's operation in the matrix); a report entry whose PRESENT WHEN condition has no value is absent and a SUM addend without one adds nothing (§2023:14.9.16.4 GR8,
+§2023:13.18.54.4 GR9); ALLOCATE evaluates the number of characters before its RETURNING item (§2023:14.6.4 GR7); the checking of a condition a SOURCE
 clause's operand raises is the GENERATE or TERMINATE statement's (§2023:7.3.25.4 GR6); RESUME AT NEXT STATEMENT in a procedure of a SORT leaves the SORT
 (§2023:14.9.40.4 GR17). No cell is a known failure. The three back ends agree in every cell.
 
 Results the text leaves open are declared with the form and not asserted: a condition-name series of SET when a member is left; the output
 of WRITE, REWRITE and RELEASE FROM when the implicit MOVE is left; an arithmetic statement with a SIZE ERROR phrase when nothing
 takes the condition; CALL, INVOKE and the activation of a function when checking is not enabled; whether the arguments after the interrupted one are evaluated;
-RESUME AT NEXT STATEMENT and a WHEN phrase in a GENERATE or TERMINATE; a FREE operand interrupted with no handler at 2023.
+RESUME AT NEXT STATEMENT and a WHEN phrase in a GENERATE or TERMINATE; whether a report item is presented whose operand's outermost function met the condition; a FREE operand interrupted with no handler at 2023.
 
 ## 5. Seventeen defects, by structural cause
 

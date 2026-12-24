@@ -384,6 +384,10 @@ internal sealed partial class DispatchState
     /// (<see cref="Binding.Bound.BoundStatement.ArgumentEvaluation"/>), opened beside <see cref="InOperandEvaluation"/>.</summary>
     public bool InArgumentEvaluation { get; set; }
 
+    /// <summary>The local that closes the evaluation of the arguments of the activation being emitted (<see cref="Emit.ArgumentConditions.Begin"/>), until the element has returned
+    /// (<c>EcEmitter.ElementReturned</c>); null where nothing was opened.</summary>
+    public Local? ArgumentsBegun { get; set; }
+
     /// <summary>Enter the operand-evaluation scope, returning the previous state for
     /// <see cref="ExitOperandEvaluation"/> (the save/restore idiom of <see cref="BeginTransferScope"/>).</summary>
     public bool EnterOperandEvaluation()
@@ -545,9 +549,10 @@ internal sealed class EcState
     /// <summary>True inside the guard that set <c>ExceptionState.NonfatalGoesOnChecking</c> for the statement being emitted, so an activation site within it does not set it again.</summary>
     public bool GoesOnStanding { get; set; }
 
-    /// <summary>True while the steps of a report item's SOURCE operand are lowered (<c>ReportSectionEmitter.SourceSteps</c>): a condition in an argument of a function there leaves
-    /// the item, and the GENERATE or TERMINATE "resumes at the next report item" (§2023:14.9.16.4 GR8, §2023:14.9.46.4 GR5; §2014:14.9.15.3 GR8; §2002:14.8.15.3 GR8).</summary>
-    public bool ReportItemStanding { get; set; }
+    /// <summary>How many evaluations of arguments have been lowered in which a nonfatal condition can leave the consumer without a value: the steps marked
+    /// <see cref="Compiler.Binding.Bound.BoundStatement.ArgumentEvaluation"/> and the reads <see cref="Emit.ArgumentConditions"/> tells the run time of. What lowers a consumer compares the
+    /// count before and after it, and catches <c>DispatchResult.NoValue</c> only where one was lowered.</summary>
+    public int ArgumentEvaluations { get; set; }
 
     /// <summary>Whether the statement being emitted checks the exception condition <paramref name="condition"/>.</summary>
     public bool Checks(string condition) => Info?.Enabled.Any(e => e.Ec == condition) == true;

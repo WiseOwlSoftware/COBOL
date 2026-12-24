@@ -37,7 +37,7 @@ public static class PictureSeparatorPeriodRule
                 || t.Text is not { Length: > 0 } text) continue;   // an absent debugging line is a comment
             if (text[^1] is not (',' or '.')) continue;
             if (SeparatorRule.CharAt(source, t.StopIndex + 1) == '.') continue;
-            if (edition.Year == 2002 && text[^1] == '.' && SpacesThenPeriod(source, t.StopIndex + 1)) continue;
+            if (edition.SpacesMayPrecedePicturePeriod && text[^1] == '.' && SpacesThenPeriod(source, t.StopIndex + 1)) continue;
             yield return new(t, DiagnosticCatalog.PictureTrailingSymbolNotLast, Message(t, edition));
         }
     }
@@ -62,6 +62,6 @@ public static class PictureSeparatorPeriodRule
         => $"the PICTURE character-string {t.Text} ends in the symbol '{t.Text![^1]}', so the PICTURE clause shall "
            + "be the last clause of the entry and be followed immediately, with no intervening separator, by the "
            + $"separator period ({edition.CiteRule(t.Text[^1] == ',' ? "§1985:VI.5.9.5 GR4" : "§1985:VI.5.9.5 GR5", "§2023:13.18.40.3 SR7", "§2002:13.16.38.2 SR8", "§2014:13.18.40.2 SR7")}); a comma or semicolon followed by a space is a separator "
-           + $"({edition.CiteRule("§1985:IV.4.2.1 SR2", "§2023:8.3.5 rule 2", y2002: "§2002:8.3.2 SR2", y2014: "§2014:8.3.2 item 2")}), not the end of the entry. Write the clause last and end it with '.', or drop "
+           + $"({edition.CiteRule("§1985:IV.4.2.1 SR2", "§2023:8.3.5 SR2", y2002: "§2002:8.3.2 SR2", y2014: "§2014:8.3.2 SR2")}), not the end of the entry. Write the clause last and end it with '.', or drop "
            + "the trailing symbol.";
 }

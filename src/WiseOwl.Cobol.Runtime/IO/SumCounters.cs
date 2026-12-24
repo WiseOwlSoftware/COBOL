@@ -89,7 +89,12 @@ internal sealed class SumCounters(CobolReport report)
         {
             Int128 next;
             try { next = apply(Current()); }
-            catch (Exception e) when (e is CobolSizeError or OverflowException) { SizeError = true; return false; }
+            catch (Exception e) when (e is CobolSizeError or OverflowException)
+            {
+                ExceptionState.EndArguments(0);   // the size error may have left a function's arguments
+                SizeError = true;
+                return false;
+            }
             Value = next;
             Image = null;
             return true;

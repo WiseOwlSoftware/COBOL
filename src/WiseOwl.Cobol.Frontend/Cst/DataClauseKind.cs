@@ -188,7 +188,7 @@ public static class DataClauseKinds
     /// seven clauses §2023:13.16.2's <c>validation-clauses</c> meta-term names, so they arrive here as the single
     /// <see cref="DataClauseKind.Validation"/> bit — the same way SR13 ¶1 reads them.</para>
     /// <para>⛔ CO-permitted: the TYPE bit itself is the subject and is OR-ed in at the check site. This is
-    /// SR12's twin, and the pair is the WARRANT for <c>DataBinder.CopyEntryDescription</c>'s receiver-wins
+    /// SR12's twin, and the pair is the WARRANT for <c>DescriptionCopier</c>'s receiver-wins
     /// copy (<c>to.Pic ??= from.Pic</c>): the subject of either clause can own none of the clauses that copy
     /// carries. SR12 was enforced and SR14 was not, so a TYPE subject's own illegal PICTURE / USAGE /
     /// REDEFINES silently DISCARDED the type's declared description — a wrong answer, not mere acceptance

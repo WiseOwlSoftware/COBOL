@@ -74,7 +74,7 @@ internal sealed class CheckClauseSubjectsPass : IBindPass
                 binder.Edition.Error(DiagnosticCatalog.ClauseSubjectCategory, $"data item '{name}': {jus}");
             }
             if (item.Synchronized is not null && item.ClonedFrom is null
-                && ClauseSubjectRules.SynchronizedViolation(pic, binder.Edition.DialectLevel) is { } sync)
+                && ClauseSubjectRules.SynchronizedViolation(pic, binder.Edition.Edition) is { } sync)
             {
                 using var _ = binder.Edition.At(item);
                 binder.Edition.Error(DiagnosticCatalog.ClauseSubjectCategory, $"data item '{name}': {sync}");
@@ -86,7 +86,7 @@ internal sealed class CheckClauseSubjectsPass : IBindPass
             if (item.Pic is not { } pic) continue;
             if (item.BlankWhenZero && ClauseSubjectRules.BlankWhenZeroViolation(pic, binder.Edition.Edition) is not null) item.BlankWhenZero = false;
             if (item.Justified && ClauseSubjectRules.JustifiedViolation(pic, binder.Edition.Edition) is not null) item.Justified = false;
-            if (item.Synchronized is not null && ClauseSubjectRules.SynchronizedViolation(pic, binder.Edition.DialectLevel) is not null)
+            if (item.Synchronized is not null && ClauseSubjectRules.SynchronizedViolation(pic, binder.Edition.Edition) is not null)
                 item.Synchronized = null;
         }
     }

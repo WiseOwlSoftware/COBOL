@@ -427,7 +427,7 @@ openStatement
     ;
 
 openClause
-    : openMode (sharingPhrase)? ({is2002() || retryPhraseAhead()}? retryPhrase)? openFileSpec+   // both phrases superset-parsed, gated in the VersionConformancePass parse arm (Check(FileSharingClause2002) / VisitRetryPhrase → Check(RetryPhrase2002)). SHARING is unambiguous; RETRY sits in the openFileSpec+ name-list, so below 2002 (where RETRY is a legal §2023:8.9 user word) the forward-detect retryPhraseAhead() only enters the phrase on an UNAMBIGUOUS numeric tail (n TIMES | FOR? n SECONDS — an integer can never be a file name) with a file name still to follow; RETRY FOREVER / bare RETRY stay file names (fail-safe).
+    : openMode (sharingPhrase)? ({editionHasRetryPhrase() || retryPhraseAhead()}? retryPhrase)? openFileSpec+   // both phrases superset-parsed, gated in the VersionConformancePass parse arm (Check(FileSharingClause2002) / VisitRetryPhrase → Check(RetryPhrase2002)). SHARING is unambiguous; RETRY sits in the openFileSpec+ name-list, so below 2002 (where RETRY is a legal §2023:8.9 user word) the forward-detect retryPhraseAhead() only enters the phrase on an UNAMBIGUOUS numeric tail (n TIMES | FOR? n SECONDS — an integer can never be a file name) with a file name still to follow; RETRY FOREVER / bare RETRY stay file names (fail-safe).
     ;
 
 // COBOL-2002 OPEN SHARING phrase (ISO §2023:14.9.27) — overrides the file-control SHARING clause for this OPEN.

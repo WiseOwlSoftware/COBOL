@@ -26,8 +26,8 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// the entries after it are bound.</para>
 ///
 /// <para><b>Recovery is REFUSAL of the clause, and the refusal is load-bearing.</b> A refused EXTERNAL or GLOBAL
-/// clause never reaches <see cref="DataItem.HasExternalClause"/> / <see cref="DataItem.HasGlobalClause"/>, which
-/// are the ONLY inputs of the run-unit re-basing and the global-name registration
+/// clause never reaches the entry's written clauses (<see cref="DataItem.Written"/>), which
+/// are the ONLY input of the run-unit re-basing and the global-name registration
 /// (<c>CallBindExternalAndGlobal</c>). That keeps an EXTERNAL clause on a
 /// REDEFINES entry from folding the redefines ANCHOR onto the external cell and discarding the anchor's VALUE.</para>
 ///

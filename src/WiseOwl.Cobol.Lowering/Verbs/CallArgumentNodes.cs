@@ -89,11 +89,11 @@ internal sealed partial class CallEmitter
         if (a.Omitted) return NewArg(CobolPassMode.Reference, b.Load(b.FieldAt(null, RuntimeRefs.ManagedPointer.Null)));
         // §2023:14.9.4.2 Format 2's boolean-expression-1 — FIRST, because a boolean value is string-carried like an alphanumeric one and the arms below read a place or an
         // operand this argument does not have. A known formal's record is filled by GR9's MOVE through the one boolean-argument record the INVOKE lane uses; with no formal
-        // known the value crosses as itself at §2023:8.8.2 rule 10's width (GR9's first regime).
+        // known the value crosses as itself at the length §2023:8.8.2 rule 10 gives it (GR9's first regime).
         if (a.ContentBool is { } cb)
             return NewArg(a.Mode, Cell(Text, a.Formal is { } bf
                 ? BooleanArgumentRecord(b, cb, bf)
-                : BooleanRenderer.NodeAtItemWidth(cb, num)));
+                : BooleanRenderer.Node(cb, num)));
         // ⛔ AN ADDRESS-IDENTIFIER CROSSES AS A DETACHED POINTER VALUE IN EVERY MODE: §2023:14.9.4.3 SR4 makes it a SENDING operand even BY REFERENCE and SR5 withholds the
         // receiving role, so the carrier is a cell holding "the unique data item of class pointer" §2023:8.4.3.11.4 GR1 / §2023:8.4.3.13.4 GR1 create (Annex D.6.5.6.4: "it will
         // never be updated even when passed by reference"). The mode still rides the wire for the activated element's adapters.
@@ -153,13 +153,17 @@ internal sealed partial class CallEmitter
             ? ReadOnlyTextView(ContentImage(p))
             : ActivationCrossing.Of(p) switch
             {
-                CallCrossing.VarGroup => Cell(VarGroup, Tree.Places.VarGroupBoundaryImage(p, "CALL argument")),
+                CallCrossing.VarGroup => Cell(VarGroup, Tree.Places.VarGroupContentImage(p, "CALL argument")),
                 CallCrossing.Text => Cell(Text, ContentImage(p)),
                 // Native and Managed both snapshot the storage's own value into a detached cell of its own carrier — GR9/GR10's allocated record, whose filling is "a COMPUTE
                 // statement without the ROUNDED phrase" for a numeric formal and "a SET statement" for one of class object or pointer.
                 _ => Cell(p.Item.ElementTreeType(), CarrierRead(p)),
             };
-        return NewArg(a.Mode, Forwarded(probe, snapshot), profile, atoms, contentRecord);
+        var argument = NewArg(a.Mode, Forwarded(probe, snapshot), profile, atoms, contentRecord);
+        // an OCCURS DEPENDING group's length by content is its current one (§2023:14.8.2.2), which the image of packed occurrences does not tell
+        if (VariableLengthCompatibility.GroupAtoms(p.Item) is not { } shape || Tree.Places.OccurrencesInUse(p, shape) is not { } count) return argument;
+        return b.CloneWith(argument, b.PropertyInit(RuntimeRefs.CobolArg.Occurrences,
+            probe is null ? count : b.Conditional(Omitted(probe), b.Constant(Int, CobolArg.Unstated), count)));
     }
 
     /// <summary>⛔ THE CARRIER OF A NUMERIC ITEM THAT §2023:14.2.3 GR9 OR GR10 SENDS IN "a COMPUTE statement without the ROUNDED phrase", READ AS THAT STATEMENT'S SENDING OPERAND
@@ -674,8 +678,8 @@ internal sealed partial class CallEmitter
     /// as well as 'N' and 'X', so a category-BOOLEAN formal can carry ANY LENGTH — and §2023:13.18.2.4 GR1b then makes n "the
     /// length of the corresponding argument", not the one symbol its PICTURE spells (measured: `01 AL PIC 1 ANY LENGTH`
     /// received B"1000" as B"1" while the category test came first). Otherwise §2023:14.8.2.3.3 rule 2d makes the crossing a MOVE
-    /// with the argument as its sending operand, so the value is that MOVE's sender (<see cref="BoundBoolOperand"/>, at
-    /// §2023:8.8.2 GR10's width) and the record is the MOVE's own (<see cref="MovedRecordBuilder.RecordValue"/>): the one receiving
+    /// with the argument as its sending operand, so the value is that MOVE's sender (<see cref="BoundBoolOperand"/>, of the
+    /// length §2023:8.8.2 GR10 gives the expression) and the record is the MOVE's own (<see cref="MovedRecordBuilder.RecordValue"/>): the one receiving
     /// store of every category — a BOOLEAN receiver pads and truncates in boolean ZEROS (§2023:14.6.8.6), an ALPHANUMERIC or
     /// NATIONAL one in spaces with the boolean characters moved as-is (§2023:14.9.25.4 GR6a — "If the sending item is of class
     /// boolean, its boolean value shall be moved"), an alphanumeric-edited or national-edited one EDITS them (GR6 —
@@ -685,7 +689,7 @@ internal sealed partial class CallEmitter
     /// A NUMERIC formal never reaches here: §2023:14.8.2.3.3 rule 2 a) refuses a boolean sender at bind (COBOL0828).</para></summary>
     internal EmitExpr BooleanArgumentRecord(EmitBuilder b, BoundBoolExpr value, DataItem formal)
     {
-        var sender = new BoundBoolOperand(value, AtItemWidth: true);
+        var sender = new BoundBoolOperand(value);
         if (formal.IsAnyLength) return new OperandCharacters(num).AsString(sender);
         if (formal.IsPlainGroup)
             return AlphanumericMove.Fit(b, new OperandCharacters(num).AsString(sender), BoundaryImageWidth(formal), justified: false);

@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions.Intrinsics;
 using WiseOwl.Cobol.Frontend.Expressions;
 using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;
@@ -40,15 +41,15 @@ internal sealed partial class FlagConformancePass
     //    function the REPOSITORY gives it is not flagged, and a >>COBOL-WORDS synonym of it is. ──
     private void FlagFunctionReference85(ParserRuleContext ctx)
     {
-        if (_resolved.IntrinsicOf(ctx) is not { Name: var name }) return;
+        if (_resolved.IntrinsicOf(ctx) is not { } function) return;
 
-        if (name is "NUMVAL" or "NUMVAL-C")
-            Flag(FlagOption.Flag85Numval, ctx.Start.Line, $"the reference to FUNCTION {name}");
+        if (function.Id is IntrinsicFunction.Numval or IntrinsicFunction.NumvalC)
+            Flag(FlagOption.Flag85Numval, ctx.Start.Line, $"the reference to FUNCTION {function.Name}");
 
         // e: RANDOM followed IMMEDIATELY by a parenthesized arithmetic expression, written as an argument of a function that
         // allows several arithmetic-expression arguments. The 1985 text read that parenthesized expression as the next
         // argument of the enclosing function; the 2002 text makes the parenthesis RANDOM's own argument list.
-        if (name is "RANDOM" && HasArgumentList(ctx) && EnclosingFunction(ctx) is { } outer
+        if (function.Id is IntrinsicFunction.Random && HasArgumentList(ctx) && EnclosingFunction(ctx) is { } outer
             && AllowsMultipleArithmeticArguments(outer))
             Flag(FlagOption.Flag85FunctionArgument, ctx.Start.Line,
                 "FUNCTION RANDOM followed by a parenthesized arithmetic expression inside a function with several arithmetic arguments");
@@ -76,7 +77,7 @@ internal sealed partial class FlagConformancePass
     /// category-polymorphic MAX/MIN family).</summary>
     private static bool AllowsMultipleArithmeticArguments(IntrinsicSig function) =>
         function.MaxArgs >= 2
-        && IntrinsicArgumentRules.FlagsAsArithmetic(function, 0, function.MaxArgs) && IntrinsicArgumentRules.FlagsAsArithmetic(function, 1, function.MaxArgs);
+        && IntrinsicArgumentRules.FlagsAsArithmetic(function.Id, 0, function.MaxArgs) && IntrinsicArgumentRules.FlagsAsArithmetic(function.Id, 1, function.MaxArgs);
 
     // ── FLAG-85 b CORRESPONDING (§2002:7.2.11.3 GR4b): an ADD, MOVE or SUBTRACT with the CORRESPONDING phrase, when
     //    "subscripting with other than a constant is specified on any of the operands". A constant is a numeric literal or a

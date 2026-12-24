@@ -322,7 +322,7 @@ internal readonly record struct ReceiverContext(
     /// <para>
     /// ⚠ <c>NUMVAL-F</c> DOES NOT CONSULT THIS DECISION, AND THAT IS NOT DRIFT. Its value is not a
     /// binary64: §2023:15.69.4 RV2 grants native arithmetic "an approximation" and the implementor's determination is r3's
-    /// exact value in every mode and channel (<c>IntrinsicCarrierRules.ReturnsExactParse</c>), so a fixed-point
+    /// exact value in every mode and channel (<c>ValueShape.Parse</c>), so a fixed-point
     /// receiver rounds it ONCE at its own scale and a floating-point receiver converts it once, through the SDIDI landing.
     /// </para>
     /// </summary>

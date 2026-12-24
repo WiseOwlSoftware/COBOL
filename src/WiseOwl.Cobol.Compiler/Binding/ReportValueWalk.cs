@@ -73,7 +73,7 @@ internal static class ReportValueWalk
         ReportVaryingModel v => Of(v.From, v.By, v.Group, v.Enclosing),
         ReportEntryFamily family => Of(family.Occurrences),
         ReportItemOccurrence o => Of(o.Sum, o.Source, o.Varyings, o.PresentCounters, o.PresentWhen, o.Value),
-        ReportSumModel s => Of(s.Terms, s.PresentWhen, s.PresentCounters),
+        ReportSumModel s => Of(s.Terms, s.Varyings, s.PresentWhen, s.PresentCounters),
         ReportSumTerm t => Of(t.Addends),
         ReportSumAddend a => Of(a.Value, a.RolledFrom),
         _ => [],

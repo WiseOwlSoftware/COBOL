@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Frontend.Cst;
 using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
@@ -8,12 +9,14 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// A bound DATA DIVISION item: a node in the record tree. Elementary items (<see cref="Pic"/> non-null) become
 /// native C# fields; group items (children, no PIC) become nested <c>record struct</c> types. There is no byte
 /// offset or storage length — the .NET type IS the storage.
+/// <para>A property that holds an operand or an effect of a data description clause is copied by that clause's copier
+/// (<c>DescriptionCopier</c>), so that the subject of a TYPE or SAME AS clause, a subordinate that either reproduces and a compiler temporary
+/// have it. No other property is copied: the copy has its own identity and its own place, and what a pass resolves or computes for an item
+/// is resolved or computed for the copy where it stands.</para>
 /// </summary>
 public sealed class DataItem
 {
     /// <summary>The COBOL level number (01, 05, 77, …). Levels 66/88 are not modeled in this slice.</summary>
-    [DescriptionCopy(DescriptionCopyKind.None,
-        "both GR-1 exclusion lists exclude the level-number (ISO §2023:13.18.57.4 GR1 / §2023:13.18.49.4 GR1); a cloned subordinate RENUMBERS relative to its new subject (§2023:13.18.49.4 GR2b/GR2c)")]
     public required int Level { get; init; }
 
     /// <summary>
@@ -22,21 +25,15 @@ public sealed class DataItem
     /// — two distinct groups both named <c>REC</c>, or two leaves both named <c>NUM</c> in different groups, would
     /// otherwise collide. (The member/field name, <see cref="ClrName"/>, only needs to be unique within its struct.)
     /// </summary>
-    [DescriptionCopy(DescriptionCopyKind.None,
-        "identity — every clone gets a FRESH Uid; StructName/ProfileName ride on it, so a shared one would collide the clone's emitted type with the template's")]
     public int Uid { get; set; }
 
     /// <summary>The original COBOL data-name, or <see langword="null"/> for <c>FILLER</c>.</summary>
-    [DescriptionCopy(DescriptionCopyKind.MemberOnly,
-        "both GR-1 exclusion lists exclude the NAME of a subject; a cloned SUBORDINATE keeps its own (ISO §2023:13.18.49.4 GR2a — 'the same names, descriptions, and hierarchy')")]
     public string? CobolName { get; init; }
 
     /// <summary><see cref="CobolName"/> AS THE DECLARING TOKEN WROTE IT, which a listing prints (<see cref="CobolName"/> is the lexer's
     /// edition spelling, <c>CobolNames.EditionSpelling</c>, the one comparer's key); null when the word is written as it is spelled, and for
     /// an item no token declares. A compiler temporary carries the identifier it stands for, as the source writes it
     /// (<c>CompilerTemps.Create</c>).</summary>
-    [DescriptionCopy(DescriptionCopyKind.MemberOnly,
-        "the name travels with the clone exactly as CobolName does: both GR-1 exclusion lists exclude the NAME of a subject, a cloned SUBORDINATE keeps its own")]
     public string? WrittenName { get; init; }
 
     /// <summary>The name a diagnostic prints for this item: the declaring token's spelling (<see cref="WrittenName"/>), else <see cref="CobolName"/>, else <c>FILLER</c>.
@@ -47,13 +44,9 @@ public sealed class DataItem
     /// record struct, or the program class for a root), so it is unique there and never a C# keyword.
     /// <para>⛔ It is a NAME, never an access expression, for every item: a carrier-resident formal
     /// keeps its own name, and the carrier its storage is reached through is <see cref="ResidentCarrier"/>.</para></summary>
-    [DescriptionCopy(DescriptionCopyKind.None,
-        "identity — re-uniquified among the clone's NEW siblings")]
     public required string ClrName { get; set; }
 
     /// <summary>The analyzed PICTURE/USAGE for an elementary item; <see langword="null"/> for a group.</summary>
-    [DescriptionCopy(DescriptionCopyKind.Clause,
-        "PICTURE (ISO §2023:13.18.40) — in neither GR-1 exclusion list")]
     public PicInfo? Pic { get; set; }
 
     /// <summary>The prototype a restricted program- or function-pointer's <see cref="PicInfo.RestrictedPrototypeName"/>
@@ -61,8 +54,6 @@ public sealed class DataItem
     /// pointer is stamped with what it may contain (<see cref="PointerRestrictionIdentity"/>), because a signature's identity
     /// describes its pointer formals by the externalized names of the prototypes THEY name. Null for a name the tables do
     /// not hold, for an unrestricted pointer and for every other item.</summary>
-    [DescriptionCopy(DescriptionCopyKind.None,
-        "resolved post-build by DataBinder.ResolveRestrictedPrototypes in the copy's OWN scope (the prototype names resolve through the unit that declares the copy), after every clone exists")]
     internal RestrictedPrototype? RestrictedPrototype { get; set; }
 
     /// <summary>⛔ WHAT A RESTRICTED PROGRAM- OR FUNCTION-POINTER MAY CONTAIN: the identity of its
@@ -77,16 +68,12 @@ public sealed class DataItem
     /// Read ONLY through <c>PrototypeSignatures.SignatureRestriction</c>. It lives here and not on <see cref="PicInfo"/>
     /// so that the PICTURE profile's record text (the §2023:8.5.3.1 same-type key) does not change with the stamping
     /// state. Null before resolution, for an unrestricted pointer and for every non-pointer item.</summary>
-    [DescriptionCopy(DescriptionCopyKind.None,
-        "stamped post-build by PrototypeSignatures.StampContentRestrictions from the copy's OWN RestrictedPrototype (resolved in the copy's own scope), after every clone exists")]
     public string? PointerRestrictionIdentity { get; set; }
 
     /// <summary>GROUP-USAGE (ISO §2023:13.18.29; data-model design D20) — <see cref="Model.GroupUsage.None"/>
     /// for an ordinary (alphanumeric) group (GR3); Bit / National for a declared bit / national group AND for every
     /// group subordinate to one (SR2/SR3 "explicitly or implicitly" — propagated by <c>DescriptionInheritance.UsageInheritanceWalk</c>,
     /// the usage-inheritance walk). Never set on an elementary item.</summary>
-    [DescriptionCopy(DescriptionCopyKind.Clause,
-        "GROUP-USAGE (ISO §2023:13.18.29) — in neither GR-1 exclusion list. ⛔ kb/Work PB522: the clause BOTH hand lists lost, so a TYPE / SAME AS copy of a bit or national group bound as an ordinary alphanumeric group")]
     public GroupUsage GroupUsage { get; set; }
 
     /// <summary>The §2023:13.18.29.4 GR1b/GR2b AS-IF picture of a bit / national group — "treated as though it were an
@@ -129,8 +116,6 @@ public sealed class DataItem
     /// picture-less elementary item (COBOL0881) is unknowable until the forest is complete —
     /// <c>DataBinder.BindEntry</c> writes it, <c>DescriptionInheritance.UsageInheritanceWalk</c> adjudicates and CLEARS it
     /// (P5.11c; <see cref="Pic"/> stays null meanwhile, never a sentinel shape).</summary>
-    [DescriptionCopy(DescriptionCopyKind.Clause,
-        "the deferred ISO §2023:13.18.60.4 GR1 adjudication of the copied USAGE clause — it travels with the clause it defers")]
     public PicPending Pending { get; set; }
 
     /// <summary>This entry's OWN SIGN clause (ISO §2023:13.18.52), or <see langword="null"/> when none — captured even on
@@ -138,8 +123,6 @@ public sealed class DataItem
     /// clause winning (GR1–3, applied by the binder's post-build inheritance pass). Settable (not init-only) for
     /// ONE additional writer: the <c>ExpandTypes</c> description copy (a TYPE / SAME AS subject assumes the
     /// template's / data-name-1's description, §2023:13.18.58.4 GR3 / §2023:13.18.49.4 GR1+GR5).</summary>
-    [DescriptionCopy(DescriptionCopyKind.Clause,
-        "SIGN (ISO §2023:13.18.52) — in neither GR-1 exclusion list")]
     public SignSpec? OwnSign { get; set; }
 
     /// <summary>This entry's OWN USAGE keyword (ISO §2023:13.18.60), or <see langword="null"/> when none — captured even
@@ -147,8 +130,6 @@ public sealed class DataItem
     /// <c>01 U9 USAGE COMPUTATIONAL</c> makes the PICTURE-only U10 binary). Applied by the binder's post-build
     /// <c>InheritUsageClauses</c> pass. Settable for the <c>ExpandTypes</c> description copy (§2023:13.18.58.4 GR3 /
     /// §2023:13.18.49.4 GR1+GR3).</summary>
-    [DescriptionCopy(DescriptionCopyKind.Clause,
-        "USAGE (ISO §2023:13.18.60) — in neither GR-1 exclusion list")]
     public Usage? OwnUsage { get; set; }
 
     /// <summary>This entry's OWN USAGE clause carried the <c>WITH NO SIGN</c> phrase (ISO §2023:13.18.60.2 —
@@ -162,8 +143,6 @@ public sealed class DataItem
     /// <c>05 W1 PIC S9(4).</c> under the same header would compile clean where §2023:13.18.40.3 SR31 forbids the 'S'.
     /// Carrying the clause fact here lets the ONE §2023:13.18.60.4 GR1 walk adjudicate BOTH
     /// spellings through one site (<c>DescriptionInheritance.ApplyEffectiveNoSign</c>).</para></summary>
-    [DescriptionCopy(DescriptionCopyKind.Clause,
-        "the WITH NO SIGN phrase of the USAGE clause (ISO §2023:13.18.60.2) — it travels with the clause it is part of")]
     public bool OwnNoSign { get; set; }
 
     /// <summary>This entry's <see cref="Pic"/> was SYNTHESIZED FROM ITS USAGE, not analyzed from a PICTURE
@@ -177,8 +156,6 @@ public sealed class DataItem
     /// category/usage patterns would take two hand-written lists that could disagree, so a group-level BINARY-SHORT or FLOAT-LONG
     /// would leave a ZERO-LENGTH leaf (or a group emitted as a scalar <c>float</c>). This flag is the fact itself, so no list
     /// can go stale against it.</para></summary>
-    [DescriptionCopy(DescriptionCopyKind.Clause,
-        "the provenance of the copied PICTURE (ISO §2023:13.16.3 SR8) — travels with Pic")]
     public bool PicIsUsageSynthesized { get; set; }
 
     /// <summary>True when <see cref="Pic"/> is the PICTURE clause ISO §2023:13.16.3 SR9 IMPLIES from the entry's VALUE
@@ -188,8 +165,6 @@ public sealed class DataItem
     /// travels with the PICTURE through a TYPE copy — §2023:13.18.57.4 GR3: "that implicit PICTURE clause becomes part
     /// of the description of the subject of the entry", still implicit — so a TYPE subject's own VALUE over a
     /// VALUE-implied template is screened for its CLASS but not for a size no explicit clause indicated.</summary>
-    [DescriptionCopy(DescriptionCopyKind.Clause,
-        "the provenance of the copied PICTURE (ISO §2023:13.16.3 SR9; §2023:13.18.57.4 GR3 — the implicit PICTURE becomes part of the subject's description) — travels with Pic")]
     public bool PicIsValueImplied { get; set; }
 
     /// <summary>The PICTURE character-string as WRITTEN (repetition factors already expanded from any integer
@@ -198,23 +173,17 @@ public sealed class DataItem
     /// the usage its group wrote, and the §2023:13.18.60.3 SR3/SR5/SR12/SR20 screen that then applies has to name the
     /// offending picture in its message exactly as the written-clause spelling does. Travels with a TYPE /
     /// SAME AS description copy, like <see cref="Pic"/> itself.</summary>
-    [DescriptionCopy(DescriptionCopyKind.Clause,
-        "the written PICTURE character-string — travels with Pic; the ISO §2023:13.18.60.3 screens name it")]
     public string? PictureText { get; set; }
 
     /// <summary>The raw VALUE operand text (e.g. <c>"ABC"</c> or <c>-12.5</c>), or <see langword="null"/> if none.
     /// Settable for the <c>ExpandTypes</c> description copy (a subject's OWN VALUE wins, §2023:13.18.57.4 GR3;
     /// otherwise the copied description's VALUE applies, §2023:13.18.49.4 GR1 — VALUE is not in the exclusion list).</summary>
-    [DescriptionCopy(DescriptionCopyKind.EntryOnly,
-        "VALUE format 1 (ISO §2023:13.18.63) — in neither GR-1 exclusion list; §2023:13.18.57.4 GR3 gives the SUBJECT's own VALUE precedence, hence the ??=; a compiler temporary is stored before it is read, so it takes none (kb/Work PB888)")]
     public string? RawValue { get; set; }
 
     /// <summary>The Format 2 (table) VALUE phrases (ISO §2023:13.18.63.2, COBOL-2002): each keys a literal list to an
     /// occurrence range via FROM (subscript-1 …) [TO (subscript-2 …)]. Mutually exclusive with <see cref="RawValue"/>
     /// (the grammar's two arms cannot both match). Null unless the entry carries a table VALUE. Resolved to the
     /// per-occurrence emitter map after the forest is built (dimensions / dynamic expected capacity are known then).</summary>
-    [DescriptionCopy(DescriptionCopyKind.EntryOnly,
-        "VALUE format 2 (ISO §2023:13.18.63.2) — the same clause in its other spelling (kb/Work PB505); its FROM subscripts address an OCCURS a compiler temporary's root never reproduces (kb/Work PB888)")]
     public IReadOnlyList<TableValueSpec>? TableValues { get; set; }
 
     /// <summary>The RESOLVED Format 2 (table) VALUE — the §2023:13.18.63.4 GR12–GR15 subscript-tuple → literal map plus
@@ -222,8 +191,6 @@ public sealed class DataItem
     /// pass, which needs the COMPLETE forest: an entry's dimensions include every OCCURS clause SUPERORDINATE to
     /// it (SR18/SR20), and <see cref="Parent"/> is still null while the entry itself binds. Null when the entry
     /// carries no table VALUE or its clause was rejected.</summary>
-    [DescriptionCopy(DescriptionCopyKind.None,
-        "resolved post-build by ResolveTableValuesPass, which needs the COMPLETE forest (ISO §2023:13.18.63.3 SR18/SR20 dimensions), in the copy's OWN scope")]
     public TableValuePlan? TableValuePlan { get; set; }
 
     /// <summary>True for this item OR ANY ITEM IN ITS SUBTREE carrying a resolved <see cref="TableValuePlan"/> —
@@ -231,16 +198,12 @@ public sealed class DataItem
     /// not a semantic predicate: without a table VALUE below it, an OCCURS entry's occurrences are all identical,
     /// so one element initializer is composed ONCE and repeated (what both lanes always did). With one, each
     /// occurrence is composed against its own subscript tuple.</summary>
-    [DescriptionCopy(DescriptionCopyKind.None,
-        "the same pass's emitter fast-path guard, set on every ancestor of a plan-carrying entry in the copy's own scope")]
     public bool ContainsTableValue { get; set; }
 
     /// <summary>§2023:13.18.63.4 GR16's INITIAL CAPACITY for THIS dynamic-capacity table, computed from every Format-2
     /// VALUE clause that applies to it ("If more than one VALUE clause applies, the maximum value thus calculated
     /// becomes the initial capacity" — this property IS that maximum, accumulated by the resolve pass). Null when
     /// no table VALUE applies, in which case §2023:8.5.1.9.1's FROM (minimum) opens the table.</summary>
-    [DescriptionCopy(DescriptionCopyKind.None,
-        "the same pass's ISO §2023:13.18.63.4 GR16 maximum, computed in the copy's own scope")]
     public int? TableValueInitialCapacity { get; set; }
 
     /// <summary>⛔ THE ONE READER FOR "what literal initializes this item at this occurrence" — the Format-1
@@ -271,21 +234,15 @@ public sealed class DataItem
     /// item (§2023:8.5.3.1) — and becomes true only when a TYPE reference composes it. A flag could only suppress the
     /// screen for every copy; the source lets the screen suppress exactly the copies whose source was already in
     /// violation (<c>CheckGroupValueDeclarationsPass</c>).</para></summary>
-    [DescriptionCopy(DescriptionCopyKind.CopyWritten,
-        "the copy itself WRITES it — the ISO §2023:13.18.63.3 SR13/SR14 screens' subject is the entry that WROTE the VALUE, never a composed copy")]
     public DataItem? ValueCopiedFrom { get; set; }
 
     /// <summary>True when this entry carries a TYPEDEF clause — it is a TYPE DECLARATION (a named template; ISO
     /// §2023:13.18.58, data-model D17), allocating NO storage. Declared through <c>TypeNames.DeclareType</c> into <c>ForestSlice.TypeDeclarations</c>, kept OFF
     /// <c>Roots</c>/<c>ByName</c>; its subordinate names are not globally referenceable (GR1).</summary>
-    [DescriptionCopy(DescriptionCopyKind.None,
-        "ISO §2023:13.18.57.4 GR1 excludes the TYPEDEF clause by name, and §2023:13.18.58.3 SR1 confines it to level 1 so no subordinate carries it")]
     public bool IsTypedef { get; init; }
 
     /// <summary>True when the TYPEDEF carries STRONG (ISO §2023:13.18.58.2) — the declared type is strongly typed, so its
     /// referencing items may interoperate only with the same type (the compile-time §2023:8.5.3.3 checks).</summary>
-    [DescriptionCopy(DescriptionCopyKind.None,
-        "the STRONG phrase OF the TYPEDEF clause (ISO §2023:13.18.58.2) — excluded with it; a subject's carried strength is StrongType")]
     public bool TypedefStrong { get; init; }
 
     /// <summary>⛔ THE ONE ANSWER TO "is data defined using this TYPE DECLARATION strongly typed?".
@@ -320,15 +277,12 @@ public sealed class DataItem
     /// other definition of the name is subordinate to a type declaration entry for which the type-name is not
     /// referenced in any TYPE clause in the source unit"). Written by <c>ExpandTypesPass.Run</c>
     /// of the element that declares it, from its own TYPE clauses and those of the programs it contains.</summary>
-    [DescriptionCopy(DescriptionCopyKind.None,
-        "a fact about the type DECLARATION's references, never a clause of the entry")]
     public bool ReferencedByTypeClause { get; set; }
 
     /// <summary>The entry a TYPE / SAME AS copy reproduced this subordinate from (<c>TypeExpansion.CloneItem</c>, and
     /// <c>TypeExpansion.CloneRenamesOnto</c> for a level-66 entry of the type), or null for a written entry. Followed to its end it names the WRITTEN definition the copy stands for — the
     /// identity ISO §2023:8.4.2.2.1 SR4 asks about ("any other definition of the name"), so a reference to the one
     /// copy of a type member is not made ambiguous by the member's own declaration.</summary>
-    [DescriptionCopy(DescriptionCopyKind.None, "the copy's provenance — identity, written by CloneItem itself")]
     public DataItem? ClonedFrom { get; set; }
 
     /// <summary>The WRITTEN entry this item stands for: <see cref="ClonedFrom"/> followed to its end, or the item itself
@@ -383,28 +337,20 @@ public sealed class DataItem
     /// EXTERNAL (§2023:13.18.22.4 GR3) and must be level-1 (GR2) — <c>ExpandType</c> marks the subject
     /// <see cref="ExternalFromType"/>, and <c>CallBindExternalAndGlobal</c> re-bases it onto the run-unit
     /// <c>ExternalStore</c> cell like any explicitly-EXTERNAL record.</summary>
-    [DescriptionCopy(DescriptionCopyKind.None,
-        "a fact of the type DECLARATION's own entry; TypeExpansion writes its effect on a referencing subject (ISO §2023:13.18.22.4 GR3): ExternalFromType on a record, this flag on a type declaration")]
     public bool IsExternalTypedef { get; internal set; }
 
-    /// <summary>True when THIS entry carries an EXTERNAL clause (ISO §2023:13.18.22) that the clause-placement screen
-    /// ADMITTED (<c>DataBinder.ScreenClausePlacement</c> — §2023:13.16.3 SR5/SR7, §2023:13.18.22.3 SR1). ⛔ It is the ONE
-    /// input of the run-unit re-basing (<c>CallBindExternalAndGlobal</c> reads it, never the parse tree, whose scan would re-base an EXTERNAL REDEFINES entry's anchor onto the external cell), and it
-    /// also backs the §2023:13.18.22.3 SR5 strong-external pairing check and the double-registration guard for
-    /// <see cref="ExternalFromType"/>. A refused clause leaves it false, so an already-reported entry binds as
-    /// ordinary storage.</summary>
-    [DescriptionCopy(DescriptionCopyKind.None,
-        "ISO §2023:13.18.49.4 GR1 excludes EXTERNAL by name; for a TYPE subject the carrier is §2023:13.18.22.4 GR3 (ExternalFromType), because the effect is on the RECORD rather than a copied clause")]
-    public bool HasExternalClause { get; init; }
+    /// <summary>The clauses this item's own entry writes, or null for an item no data description entry of the program describes in its own
+    /// words: a subordinate a TYPE or SAME AS clause reproduced (<see cref="ClonedFrom"/>), a compiler temporary, a register, an imported
+    /// description.</summary>
+    public WrittenEntry? Written { get; init; }
 
-    /// <summary>True when THIS entry carries a GLOBAL clause (ISO §2023:13.18.27) that the clause-placement screen
-    /// ADMITTED (§2023:13.16.3 SR6/SR7, §2023:13.18.27.3 SR1b) — level 1, data-name format, in the file, working-storage,
-    /// local-storage or linkage section). The ONE input of the global-name registration
-    /// (<c>CallBindExternalAndGlobal</c> → <c>LinkageBinder.GlobalRoots</c>) — not a parse-tree scan, which
-    /// skips a misplaced clause with a <c>continue</c> and never reads the FILE SECTION at all.</summary>
-    [DescriptionCopy(DescriptionCopyKind.None,
-        "ISO §2023:13.18.49.4 GR1 and §2023:13.18.57.4 GR1 both exclude GLOBAL by name — a SAME AS / TYPE subject never inherits it")]
-    public bool HasGlobalClause { get; init; }
+    /// <summary>Whether this item's own entry writes a clause of <paramref name="kind"/> that its screens admitted
+    /// (<see cref="WrittenEntry"/>): false of an item with no entry of its own.</summary>
+    public bool Writes(DataClauseKind kind) => Written is { } entry && entry.Writes(kind);
+
+    /// <summary>Whether the repository record this item is read from says its entry writes the EXTERNAL clause. An imported item has no
+    /// <see cref="Written"/> entry in this compilation.</summary>
+    public bool IsImportedExternal { get; init; }
 
     /// <summary>The value of the EXTERNAL clause's <c>AS literal-1</c>, when the entry writes one; null when it
     /// does not. ISO §2023:13.18.22.4 GR5: <i>"Literal-1, if specified, is the name of the file
@@ -416,30 +362,24 @@ public sealed class DataItem
     /// is NOT case-folded: a COBOL word is case-insensitive and is uppercased for the key, but a literal is
     /// its own character-string and §2023:8.3.2.2 2) leaves the operating-environment mapping to the implementor,
     /// which this compiler defines as the literal verbatim.</summary>
-    [DescriptionCopy(DescriptionCopyKind.None,
-        "a fact of THIS entry's own EXTERNAL clause (ISO §2023:13.18.22.4 GR5), exactly as HasExternalClause is")]
     public string? ExternalizedAs { get; init; }
 
     /// <summary>True when this record became EXTERNAL by referencing an EXTERNAL type declaration
     /// (ISO §2023:13.18.22.4 GR3 — "the record descriptions in which it is specified are also external"). Set by
     /// <c>ExpandType</c>; consumed by <c>CallBindExternalAndGlobal</c> (which cannot see it in the parse tree —
     /// the record's own entry carries no EXTERNAL clause).</summary>
-    [DescriptionCopy(DescriptionCopyKind.CopyWritten,
-        "ExpandType / ExpandSameAs write it under ISO §2023:13.18.22.4 GR3 with the GR2 level-1 check — a derived effect, never a verbatim copy")]
     public bool ExternalFromType { get; set; }
 
     /// <summary>Whether this entry is described with an EXTERNAL clause, its own or the one its type declaration brings
     /// (§2023:13.18.22.4 GR3: such records "are also external and subject to the same rules"): the reading of every rule that speaks
     /// of an entry's EXTERNAL clause. The record of an EXTERNAL file has the attribute and no clause
     /// (<see cref="HasExternalAttribute"/>).</summary>
-    public bool IsDescribedExternal => HasExternalClause || ExternalFromType;
+    public bool IsDescribedExternal => Writes(DataClauseKind.External) || ExternalFromType || IsImportedExternal;
 
     /// <summary>The file description entry this RECORD is a record description entry of (an FD's or an SD's), or null for a
     /// record of any other section and for every subordinate item. Set by <see cref="FileModel.AddRecord"/>, the one place a
     /// record joins a file, so the record answers the FD half of the external and global attributes itself
     /// (<see cref="HasExternalAttribute"/>, <see cref="IsGlobalName"/>) and no reader scans the files for it.</summary>
-    [DescriptionCopy(DescriptionCopyKind.None,
-        "a fact of the record's PLACEMENT under a file description entry (ISO §2023:13.18.22.4 GR4b, §2023:13.18.27.4 GR1), never of a described entry a TYPE or SAME AS clause copies")]
     public FileModel? RecordOfFile { get; internal set; }
 
     /// <summary>Whether this item belongs to a FILE SECTION record (its root is an FD's or an SD's record description entry):
@@ -463,7 +403,7 @@ public sealed class DataItem
     /// global name. ISO §2023:8.4.6.2.2: "A constant-name, file-name, record-name, report-name, screen-name, or type-name
     /// described with a GLOBAL clause is a global name. All data-names and screen-names subordinate to a global name are
     /// global names" — the record's own GLOBAL clause, or its file description's (§2023:13.18.27.4 GR1).</summary>
-    public bool IsGlobalName => Root is var root && (root.HasGlobalClause || root.RecordOfFile is { IsGlobal: true });
+    public bool IsGlobalName => Root is var root && (root.Writes(DataClauseKind.Global) || root.RecordOfFile is { IsGlobal: true });
 
     /// <summary>The externalized name of this EXTERNAL record, ISO §2023:13.18.22.4 GR5's two sentences: literal-1 verbatim when
     /// the entry's EXTERNAL clause writes <c>AS literal-1</c>, else the record's own data-name (case-folded, a COBOL word). The
@@ -552,8 +492,6 @@ public sealed class DataItem
     /// emitters seed a constant record by <c>SeedRecipe.Initialize</c> (<c>ValueInitializer.RecipeFor</c>), and neither it nor any subordinate may be a receiving operand
     /// (§2023:13.18.15.3 SR2 → COBOL1548 at the receiving chokepoints; <see cref="IsWithinConstantRecord"/>
     /// walks ancestors). Set only on the root; subordinates are covered by the ancestor walk.</summary>
-    [DescriptionCopy(DescriptionCopyKind.None,
-        "ISO §2023:13.18.49.4 GR1 excludes CONSTANT RECORD by name (§2023:13.18.49.3 SR10 also forbids it on data-name-1), and §2023:13.18.15.3 SR1 confines it to level 1 so no subordinate carries it")]
     public bool IsConstantRecord { get; init; }
 
     /// <summary>Whether this item is, or is subordinate to, a CONSTANT RECORD (ISO §2023:13.18.15.3 SR2 — "neither the data
@@ -572,31 +510,17 @@ public sealed class DataItem
     /// <summary>The type-name of a <c>TYPE IS type-name</c> reference (ISO §2023:13.18.57), or null. The referencing entry
     /// is CLONED from that type declaration's subtree by the post-build <c>ExpandTypesPass</c> pass (D17), which
     /// clears this once expanded.</summary>
-    [DescriptionCopy(DescriptionCopyKind.None,
-        "a reference is expanded in its OWN declaration before anything copies it (TypeExpansion.ExpandTemplate / ExpandSameAs complete the source first, kb/Work PB1302), so no copy carries a pending one")]
     public string? TypeRefName { get; set; }
-
-    /// <summary>The type-name the entry's OWN TYPE clause wrote (ISO §2023:13.18.57), or null — the source fact, which
-    /// expansion never clears (<see cref="TypeRefName"/> is the pending-expansion mark it clears). §2023:8.4.2.2.1 SR4's
-    /// "type declaration … not referenced in any TYPE clause" asks it, so the answer does not depend on whether a
-    /// constant's length phrase expanded the entry ahead of the pipeline (<c>DescriptionDemand.CompleteDescriptionAhead</c>).</summary>
-    [DescriptionCopy(DescriptionCopyKind.None,
-        "a fact about the entry the programmer wrote — a copy writes no TYPE clause of its own, and the carried type identity is TypeName")]
-    public string? WrittenTypeName { get; init; }
 
     /// <summary>The <c>SAME AS data-name-1</c> operand as written, its OF/IN qualifiers innermost first (ISO §2023:13.18.49), or
     /// null. Structurally the TYPE reference with a DATA-NAME source: <c>TypeExpansion.ExpandSameAs</c> (inside the ONE
     /// <c>ExpandTypes</c> pass) has the symbol table resolve the target entry (<c>SymbolTable.IdentifyEntryClauseOperand</c>,
     /// docs/rearchitecture/DESIGN-listing.md section 6.7.1, "Step 6b, remainder slice 3") and clones its description in via the
     /// SAME <c>CloneItem</c> machinery (GR1/GR2), then clears this.</summary>
-    [DescriptionCopy(DescriptionCopyKind.None,
-        "a reference is expanded in its OWN declaration before anything copies it (TypeExpansion.ExpandTemplate / ExpandSameAs complete the source first, kb/Work PB1302), so no copy carries a pending one")]
     public WrittenDataName? SameAs { get; set; }
 
     /// <summary>After <c>ExpandTypes</c>: the type-name this item (or its containing subtree root) was cloned from —
     /// backs the §2023:8.5.3.3 STRONG same-type check. Null for a non-typed item.</summary>
-    [DescriptionCopy(DescriptionCopyKind.Clause,
-        "the carried type identity the ISO §2023:8.5.3 same-type test reads — a subject declared with TYPE keeps it through a further copy")]
     public string? TypeName { get; set; }
 
     /// <summary>After <c>ExpandTypes</c>: the type declaration <see cref="TypeName"/> names, as the binder's ONE type-name
@@ -606,14 +530,10 @@ public sealed class DataItem
     /// (ISO §2023:8.13; <c>RepositoryCodec</c>) — reads this resolution, never a second lookup by name in a scope it may not
     /// have (a prototype's formal, described by the unit whose pointer names it). Null exactly when
     /// <see cref="TypeName"/> is.</summary>
-    [DescriptionCopy(DescriptionCopyKind.Clause,
-        "the declaration TypeName names, which travels with it — a subject declared with TYPE keeps both through a further copy")]
     public DataItem? TypeDeclaration { get; set; }
 
     /// <summary>After <c>ExpandTypes</c>: true when this item is the subject of a TYPE clause referencing a STRONG
     /// type declaration (an item is strongly typed if it or any ancestor has this set). Drives the §2023:8.8.4 gates.</summary>
-    [DescriptionCopy(DescriptionCopyKind.Clause,
-        "the same carried identity's strength; ISO §2023:13.18.57.3 SR6 re-checks placement at the new site")]
     public bool StrongType { get; set; }
 
     // The strong-typing overlay (StrongRoot / IsStrongGroup / IsStronglyTyped / TypeAnchor / SameType /
@@ -625,8 +545,6 @@ public sealed class DataItem
     /// table it is the MAXIMUM, integer-2 (ISO §2023:8.5.1.8 — "the physical capacity is fixed at compile time; the
     /// logical capacity may vary"). The variable current count lives in <see cref="OccursSpec"/>. A data description
     /// entry's table gets it once its item exists (<see cref="DataBinder.BindTableBounds"/>).</summary>
-    [DescriptionCopy(DescriptionCopyKind.MemberOnly,
-        "ISO §2023:13.18.49.3 SR5 forbids OCCURS on data-name-1 and §2023:13.16.3 SR12/SR14 make a SUBJECT's own OCCURS the array-of-description form; a cloned SUBORDINATE's OCCURS is part of the type (§2023:13.18.58.4 GR1)")]
     public int? Occurs { get => _occurs; init => _occurs = value; }
     private int? _occurs;
 
@@ -634,15 +552,12 @@ public sealed class DataItem
     /// <see langword="null"/> for a non-table or a plain keyless fixed table (which <see cref="Occurs"/> alone
     /// describes). Carries the integer-1..integer-2 bounds, the resolved DEPENDING ON data-name-1, and the
     /// ASCENDING/DESCENDING KEY data-names.</summary>
-    [DescriptionCopy(DescriptionCopyKind.MemberOnly,
-        "the same clause's structured form — CLONED, never shared: Depending / CapacityRegister resolve per-clone")]
     public OccursSpec? OccursSpec { get => _occursSpec; init => _occursSpec = value; }
     private OccursSpec? _occursSpec;
 
     /// <summary>The dynamic-capacity table whose CAPACITY register this item is (§2023:13.18.38.3 SR30), or <see langword="null"/> for
     /// every item a data description entry describes. A register has no storage: its place is a view over the table
     /// (<see cref="CapacityRegisterPlace"/>).</summary>
-    [DescriptionCopy(DescriptionCopyKind.None, "a register is minted per placed table, never copied")]
     public DataItem? CapacityOf { get; init; }
 
     /// <summary>True while this item's OCCURS clause is written but its bounds are not yet evaluated: the item of a
@@ -653,8 +568,6 @@ public sealed class DataItem
     /// operand bound ahead then sees this item as the table it is (<see cref="IsTable"/>), so its subscripts are
     /// screened against the real dimensions. Only the binder sets it, and <see cref="DataBinder.BindTableBounds"/> clears it, so
     /// it is false on every item after binding.</summary>
-    [DescriptionCopy(DescriptionCopyKind.None,
-        "binder-transient: false once the entry's bounds are bound, before any copy is made")]
     public bool TableBoundsPending { get; private set; }
 
     /// <summary>The OCCURS clause of this item's own entry, written but not yet evaluated (<see cref="TableBoundsPending"/>).</summary>
@@ -732,21 +645,15 @@ public sealed class DataItem
     }
 
     /// <summary>The INDEXED BY index-names declared on this item's OCCURS clause (empty if none).</summary>
-    [DescriptionCopy(DescriptionCopyKind.MemberOnly,
-        "the INDEXED BY phrase of that OCCURS clause (ISO §2023:13.18.38), riding it")]
     public List<string> IndexNames { get; } = [];
 
     /// <summary>Each <see cref="IndexNames"/> name as the declaring token wrote it, in the same order, which a listing prints; shorter
     /// than <see cref="IndexNames"/> (or empty) where no token wrote the name, and then the name stands.</summary>
-    [DescriptionCopy(DescriptionCopyKind.MemberOnly,
-        "rides the INDEXED BY phrase beside IndexNames")]
     public List<string> IndexNamesWritten { get; } = [];
 
     /// <summary>The index-name DECLARATIONS this item's INDEXED BY phrase makes — one per <see cref="IndexNames"/>
     /// entry, each with its own cell, minted when the item is registered in its scope
     /// (<c>DataBinder.RegisterIndexes</c>). Empty for an unregistered TYPEDEF template.</summary>
-    [DescriptionCopy(DescriptionCopyKind.None,
-        "identity: each copy's INDEXED BY names are re-declared with their OWN cells when the copy is registered")]
     public List<IndexDeclaration> Indexes { get; } = [];
 
     /// <summary>
@@ -773,22 +680,16 @@ public sealed class DataItem
     /// <summary>JUSTIFIED [RIGHT] (ISO §2023:13.18.32): alphanumeric/alphabetic receives right-justify — space-fill on
     /// the LEFT when the sender is shorter, truncate from the LEFT when longer (§2023:14.9.25.4 GR6c). Settable for
     /// the <c>ExpandTypes</c> description copy (§2023:13.18.58.4 GR3 / §2023:13.18.49.4 GR1).</summary>
-    [DescriptionCopy(DescriptionCopyKind.Clause,
-        "JUSTIFIED (ISO §2023:13.18.32) — in neither GR-1 exclusion list")]
     public bool Justified { get; set; }
 
     /// <summary>BLANK [WHEN] ZERO (ISO §2023:13.18.8): storing a ZERO value fills the item with spaces — applied at
     /// every numeric-edited store (MOVE editing and arithmetic resultants alike). Settable for the
     /// <c>ExpandTypes</c> description copy (§2023:13.18.58.4 GR3 / §2023:13.18.49.4 GR1).</summary>
-    [DescriptionCopy(DescriptionCopyKind.Clause,
-        "BLANK WHEN ZERO (ISO §2023:13.18.8) — in neither GR-1 exclusion list")]
     public bool BlankWhenZero { get; set; }
 
     /// <summary>The validation-clauses that describe the item (§2023:13.16.2: CLASS, DEFAULT, DESTINATION, INVALID, PRESENT WHEN, VARYING,
     /// VALIDATE-STATUS) and the content-validation entries that follow its entry, or null when there are none. A field of the description like
     /// every other clause, so the one description copy carries it.</summary>
-    [DescriptionCopy(DescriptionCopyKind.EntryOnly,
-        "the validation-clauses (ISO §2023:13.16.2) — in neither GR-1 exclusion list; a temporary is the operand of no VALIDATE statement")]
     internal ValidationClauses? Validation { get; set; }
 
     /// <summary>Whether one of the validation-clauses describes the item: what a rule about the COMPOSED entry asks (§2023:13.16.3 SR13 of an
@@ -805,14 +706,10 @@ public sealed class DataItem
     /// elementary items for which this clause is permitted" (§2023:13.18.55.4 GR1; <c>DataBinder.InheritSynchronized</c>). A group carries only the clause its own entry wrote, which the edition gate reads.</para>
     /// Settable for the <c>ExpandTypes</c> description copy (§2023:13.18.49.4 GR1 — SYNCHRONIZED is not in the exclusion
     /// list).</summary>
-    [DescriptionCopy(DescriptionCopyKind.Alignment,
-        "SYNCHRONIZED (ISO §2023:13.18.55) IS 'alignment': §2023:13.18.57.4 GR1 excludes it from a TYPE subject (GR2d re-aligns that subject 'as though it were a level 1 item'); §2023:13.18.49.4 GR1 does not exclude it")]
     public SynchronizedPhrase? Synchronized { get; set; }
 
     /// <summary>Subordinate items (group members), in source order. Empty for an elementary item. Appended only by
     /// <see cref="AddMember"/>.</summary>
-    [DescriptionCopy(DescriptionCopyKind.None,
-        "the hierarchy a copier REBUILDS itself by cloning each child (ISO §2023:13.18.49.4 GR2a)")]
     public IReadOnlyList<DataItem> Children => _children;
     private readonly List<DataItem> _children = [];
 
@@ -822,8 +719,6 @@ public sealed class DataItem
     /// written clause, so it answers the same before the REDEFINES pass links <see cref="RedefinesTarget"/> as after it; an unresolved
     /// REDEFINES is demoted by clearing that name, so it occupies storage here as everywhere. Every walk over a group's
     /// storage reads this, never its own copy of the filter.</summary>
-    [DescriptionCopy(DescriptionCopyKind.None,
-        "a view of Children, the hierarchy a copier REBUILDS itself by cloning each child (ISO §2023:13.18.49.4 GR2a); nothing of its own to copy")]
     public IEnumerable<DataItem> StorageChildren
     {
         get
@@ -851,29 +746,21 @@ public sealed class DataItem
     /// also live in the symbol table's condition-names (the by-name index), but a TYPEDEF template keeps them ONLY
     /// here — its condition-names are not globally referenceable (§2023:13.18.58.4 GR1) until a <c>TYPE</c> reference
     /// clones the item, at which point the clone's copies ARE registered globally (data-model D17 inc 3).</summary>
-    [DescriptionCopy(DescriptionCopyKind.None,
-        "rebuilt by CloneConditionOnto — a clone's condition-names ARE globally registered where a template's are not (ISO §2023:13.18.58.4 GR1)")]
     public List<Condition88> Own88s { get; } = [];
 
     /// <summary>Where this item's data description entry begins — the diagnostic cursor captured when it was bound,
     /// so a POST-BUILD pass (REDEFINES / RENAMES resolution, ODO, ANY LENGTH, TYPE expansion, …)
     /// can position its diagnostics at the entry: <c>using var _ = Edition.At(item);</c>. Default (unset) for a
     /// synthetic item (a debug register, a subscript-segment temp); a TYPE / SAME AS clone carries its template's.</summary>
-    [DescriptionCopy(DescriptionCopyKind.MemberOnly,
-        "the diagnostic cursor: a SUBJECT keeps its own entry's, a cloned subordinate carries its template member's")]
     public WiseOwl.Cobol.Editions.DiagnosticCursor DeclaredAt { get; init; }
 
     /// <summary>The raw REDEFINES target data-name as written (ISO §2023:13.18.44), resolved post-build; null if none.
     /// Settable so an UNRESOLVED redefiner (diagnosed COBOL1654) is demoted to an ordinary entry:
     /// the layout consumers key on this name, and a name without a target is the half-state.</summary>
-    [DescriptionCopy(DescriptionCopyKind.MemberOnly,
-        "ISO §2023:13.18.49.4 GR1 excludes REDEFINES from a subject; a cloned subordinate's REDEFINES is part of the type (§2023:13.18.58.4 GR1)")]
     public string? RedefinesTargetName { get; set; }
 
     /// <summary><see cref="RedefinesTargetName"/> as the declaring token wrote it; null when the word is written as it is spelled
     /// (<see cref="WrittenName"/>'s rule). Read through <see cref="RedefinesTargetDisplayName"/>.</summary>
-    [DescriptionCopy(DescriptionCopyKind.MemberOnly,
-        "it travels with RedefinesTargetName: a cloned subordinate's REDEFINES is part of the type (§2023:13.18.58.4 GR1)")]
     public string? RedefinesTargetWritten { get; set; }
 
     /// <summary>The REDEFINES target a diagnostic prints: <see cref="RedefinesTargetWritten"/>, else <see cref="RedefinesTargetName"/>.</summary>
@@ -881,8 +768,6 @@ public sealed class DataItem
 
     /// <summary>The resolved REDEFINES target item (the immediately-redefined entry, which may itself be a
     /// redefiner — SR11). Set by the post-build pass; null for a non-redefining entry.</summary>
-    [DescriptionCopy(DescriptionCopyKind.None,
-        "resolved post-build by the REDEFINES pass, in the clone's OWN scope")]
     public DataItem? RedefinesTarget { get; private set; }
 
     /// <summary>Which construct makes this item share <see cref="RedefinesTarget"/>'s storage — a written REDEFINES
@@ -890,8 +775,6 @@ public sealed class DataItem
     /// REDEFINES CLAUSE screens only <see cref="RedefinitionKind.Clause"/>; the storage layout reads the target
     /// whatever the kind. Written ONLY through <see cref="SetRedefinition"/>, together with the target, so the two
     /// facts cannot disagree.</summary>
-    [DescriptionCopy(DescriptionCopyKind.None,
-        "set with RedefinesTarget by the REDEFINES pass / the file-section binder, in the item's OWN scope")]
     public RedefinitionKind RedefinesKind { get; private set; }
 
     /// <summary>Record that this item shares <paramref name="target"/>'s storage area because of
@@ -919,8 +802,6 @@ public sealed class DataItem
     public bool RedefinesImplicitly => RedefinesKind is RedefinitionKind.ImplicitFileRecord or RedefinitionKind.SameRecordArea or RedefinitionKind.ImplicitCommunicationRecord;
 
     /// <summary>The level-66 RENAMES descriptor (ISO §2023:13.18.45), or null unless this is a level-66 entry.</summary>
-    [DescriptionCopy(DescriptionCopyKind.None,
-        "a level-66 entry is not a subordinate (it rides Renames66) and is part of no entry description")]
     public RenamesInfo? Renames { get; set; }
 
     /// <summary>The item whose attributes and storage are this item's: the item itself, or — for a no-THROUGH
@@ -936,14 +817,10 @@ public sealed class DataItem
 
     /// <summary>The redefines class (shared-storage equivalence class) this item belongs to, or null if it stands
     /// alone. Every member of a class — the original + every redefiner — points to the SAME instance.</summary>
-    [DescriptionCopy(DescriptionCopyKind.None,
-        "the redefines equivalence class, computed post-build by RedefinesClassifier")]
     public RedefinesClass? Class { get; set; }
 
     /// <summary>True for the ONE stored member of a redefines class (the non-redefining anchor — SR7); every other
     /// member is a computed view. Defaults true so a standalone item (the whole existing corpus) emits normally.</summary>
-    [DescriptionCopy(DescriptionCopyKind.None,
-        "the same classifier's stored-member verdict")]
     public bool IsCanonical { get; set; } = true;
 
     /// <summary>⛔ THE TIER-A (ALIAS) VIEW RULE, written once: the canonical member this item forwards to
@@ -966,8 +843,6 @@ public sealed class DataItem
     /// <summary>The reference-time *-ARG-OMITTED fact when this item is a FORMAL PARAMETER of its source element
     /// and the compilation group can enable the kind's condition (ISO §2023:14.9.4.4 GR12, §2023:8.4.3.2.4
     /// GR8, §2023:14.9.23.4 GR10). Every access path rooted here carries it; null otherwise.</summary>
-    [DescriptionCopy(DescriptionCopyKind.None,
-        "a fact of the formal-parameter ROLE (the PROCEDURE DIVISION USING operand), not of the data description")]
     public OmittedFormalGuard? OmittedGuard { get; set; }
 
     /// <summary>⛔ The <c>ManagedPointer&lt;T&gt;</c> CARRIER through which a CARRIER-RESIDENT formal parameter's storage
@@ -979,12 +854,10 @@ public sealed class DataItem
     /// <see cref="CarrierValueSegment"/> (<c>PlaceBuilder.AddRoot</c>), so the access is structure,
     /// <see cref="ClrName"/> stays a name and no C# local's name sits on the model (DESIGN-backend-abstraction §1.3 L7, L8). Set by <c>LinkageBinder.CallBindLinkage</c> and
     /// <c>OoDataBinder.BindMethodData</c>.</summary>
-    [DescriptionCopy(DescriptionCopyKind.None,
-        "a fact of the formal-parameter ROLE (the PROCEDURE DIVISION USING operand), not of the data description")]
     public FormalCarrier? ResidentCarrier { get; set; }
 
     /// <summary>⛔ The LOCAL OF THE GENERATED METHOD that holds a METHOD's level-1 data root's own storage
-    /// (<see cref="MethodDataLocal"/>), and null for every item that is not a method's root. A method's
+    /// (<see cref="MethodDataLocal"/>), and null for every item that is not a method's root or a temporary of the code of a method or a clause operand. A method's
     /// LOCAL-STORAGE and LINKAGE roots live per activation (ISO §2023:8.6.4: "Their storage is allocated and set to initial state
     /// each time the runtime element containing them is activated"), so they are locals, never members of the class: every
     /// access path to the root's own storage starts at a <see cref="LocalRootSegment"/> over this identity
@@ -992,9 +865,8 @@ public sealed class DataItem
     /// §1.3 L8). A root whose storage is elsewhere never roots a path here: a carrier-resident formal's is its carrier's
     /// (<see cref="ResidentCarrier"/>, asked first), a Tier-B REDEFINES member's is its class's backing
     /// (<see cref="RedefinesClass.BackingLocal"/>) or cell, and a Tier-A view's is its canonical's. Set by
-    /// <c>OoDataBinder.BindMethodData</c>.</summary>
-    [DescriptionCopy(DescriptionCopyKind.None,
-        "a fact of the method that declares the root (where its storage lives), not of the data description")]
+    /// <c>OoDataBinder.BindMethodData</c> for a method's data and by <c>CompilerTemps.Create</c> for a temporary, which belongs to the activation that executes its
+    /// statement: the object's own members are shared by every activation of its methods (ISO §2023:9.3.4).</summary>
     public MethodLocal? ActivationLocal { get; set; }
 
     /// <summary>True for a BASED 01/77 entry (ISO §2023:13.18.5 — a storage TEMPLATE with an implicit data-address
@@ -1003,8 +875,6 @@ public sealed class DataItem
     /// <c>BindEntry</c> for a written clause and by the one description copy for a TYPE / SAME AS subject whose
     /// type-name-1 / data-name-1 is based; a composed BASED is placement-screened by
     /// <c>TypeExpansion.ScreenComposedBased</c> (§2023:13.16.3 SR5/SR13/SR16).</summary>
-    [DescriptionCopy(DescriptionCopyKind.EntryOnly,
-        "BASED (§2023:13.18.5) is in NEITHER GR-1 exclusion list (§2023:13.18.57.4 GR1, §2023:13.18.49.4 GR1; §2023:13.18.58.4 GR3 'All other data description clauses … are assumed by data defined using the type-name'), so a TYPE / SAME AS subject becomes based; §2023:13.18.57.4 GR4 only settles WHICH clause applies when the subject writes its own, and both mean 'based' (kb/Work PB1300). Not onto a compiler temporary: it is storage the pre-op creates and stores, never a template awaiting an address")]
     public bool IsBased { get; set; }
 
     /// <summary>ALIGNED (ISO §2023:13.18.1) — §2023:13.18.1.4 GR1: "An ALIGNED clause causes the subject of
@@ -1016,16 +886,12 @@ public sealed class DataItem
     /// <para>Read at exactly ONE site — <see cref="BitLayout.SharesByteWith"/>, the placement predicate both the
     /// extent walk and the offset walk call. GR2 ("applies to each occurrence") is honoured there too, by
     /// rounding the per-occurrence stride up to a byte.</para></summary>
-    [DescriptionCopy(DescriptionCopyKind.Alignment,
-        "ALIGNED (ISO §2023:13.18.1) is the OTHER alignment clause — the same §2023:13.18.57.4 GR1 'alignment' exclusion as SYNCHRONIZED, and §2023:13.18.49.4 GR1 excludes neither. §2023:13.18.1.3 SR1 admits it on a bit group or an elementary bit item, so a TYPEDEF member can carry it")]
     public bool IsAligned { get; set; }
 
     /// <summary>The SELECT WHEN clause (ISO §2023:13.18.51; ISO/IEC 1989:2002 §13.16.49) of a 01-level record description entry, or null:
     /// the condition under which the entry is selected for a record of its file (§2023:13.18.51.4 GR3). Set by
     /// <c>DataBinder.BindEntry</c> where SR1 admits it (level 01); read by <c>ResolveRecordFormatPass</c>, which resolves the condition-name
     /// and screens SR2 - SR6, and by the file's record plans (<c>RecordPlans</c>).</summary>
-    [DescriptionCopy(DescriptionCopyKind.None,
-        "SELECT WHEN is named in BOTH GR-1 exclusion lists (ISO §2023:13.18.57.4 GR1, §2023:13.18.49.4 GR1): the record description entry it selects is the one that WRITES it, never a copy of its description")]
     public SelectWhenSpec? SelectWhen { get; set; }
 
     /// <summary>The subject of a TYPE clause whose type-name describes a GROUP item — ISO §2023:13.18.57.4 GR2d: "the
@@ -1040,12 +906,10 @@ public sealed class DataItem
     /// SUBJECT's first bit, not each occurrence: ALIGNED's own rule for a multiple-occurrence item (§2023:13.18.1.4
     /// GR2) has no counterpart in §2023:13.18.57.4 GR2d, so an array-of-type keeps §2023:8.5.1.6.3's successive-bit
     /// stride.</para>
-    /// <para>Classified <see cref="DescriptionCopyKind.Alignment"/>: it is the effect of the TYPE clause in
+    /// <para>It travels as ALIGNED does (<c>DescriptionRuleSet</c>): it is the effect of the TYPE clause in
     /// data-name-1's description, so a SAME AS copy (§2023:13.18.49.4 GR1 — "as though the data description identified
     /// by data-name-1 had been coded in place") and a reproduced TYPEDEF member carry it; a TYPE subject does not
     /// inherit its template's (GR1 excludes alignment) and is given its own by GR2 d) instead.</para></summary>
-    [DescriptionCopy(DescriptionCopyKind.Alignment,
-        "ISO §2023:13.18.57.4 GR2d — the TYPE clause's level-1 alignment of a group-typed subject; SAME AS (§2023:13.18.49.4 GR1) copies data-name-1's description, TYPE clause included, and GR1 of the TYPE clause excludes the template's alignment")]
     public bool AlignedAsLevelOne { get; set; }
 
     /// <summary>The PROPERTY clause as written on this entry (ISO §2023:13.18.42), or null. Set by
@@ -1053,8 +917,6 @@ public sealed class DataItem
     /// asked of THIS item — never of a name lookup — by the clause-placement table (SR3's elementary half, §2023:13.16.3
     /// SR21) and <c>OoDataBinder.BindPropertyClauses</c> (SR2, SR3's qualification half, SR4, SR5, SR6), which then
     /// synthesizes the accessors (§2023:13.18.42.4 GR1/GR2).</summary>
-    [DescriptionCopy(DescriptionCopyKind.EntryOnly,
-        "PROPERTY (ISO §2023:13.18.42) is in neither GR-1 exclusion list (§2023:13.18.57.4 GR1, §2023:13.18.49.4 GR1), so a TYPE / SAME AS subject or a reproduced TYPEDEF member written in an object's working storage defines the property its own entry would; §2023:13.18.42.3 then judges the copy at its own site. Not onto a compiler temporary: a temporary is never object data and defines no accessor method")]
     public PropertyClauseSpec? Property { get; set; }
 
     /// <summary>True for an ANY LENGTH elementary level-1 LINKAGE entry (ISO §2023:13.18.2 — the item's length varies
@@ -1063,8 +925,6 @@ public sealed class DataItem
     /// checks; CLEARED by the placement sweeps (<c>CallBindLinkage</c> / <c>OoDataBinder.BindMethodData</c>) on an SR2/SR3/SR4
     /// violation so the item binds as ordinary storage under an already-failed compile (the IsBased pattern).
     /// Emit-side: every width-sensitive render of the item uses the CARRIER's runtime length, never Pic.Length.</summary>
-    [DescriptionCopy(DescriptionCopyKind.EntryOnly,
-        "ANY LENGTH (ISO §2023:13.18.2) — in neither GR-1 exclusion list; §2023:13.18.2.3 SR2/SR3/SR4 are re-screened at the copy's own site by the placement sweeps, which CLEAR it on a violation; a compiler temporary is working storage, never the §2023:13.18.2.3 SR2 linkage parameter (kb/Work PB888)")]
     public bool IsAnyLength { get; set; }
 
     /// <summary>The item is subject to an APPLY COMMIT clause of a source element bound so far: an identifier-1, or an item SR9 makes "automatically subject"
@@ -1077,8 +937,6 @@ public sealed class DataItem
     /// (permitted-co-clause) shape checks pass; CLEARED on any violation so the item binds as ordinary storage under
     /// an already-failed compile (the IsBased pattern). The item's field is a native <c>string</c> (init "" or VALUE);
     /// a receiving MOVE stores through <c>CobolDynString.Store</c> (truncate-to-<see cref="DynMaxSize"/>, no pad).</summary>
-    [DescriptionCopy(DescriptionCopyKind.Clause,
-        "DYNAMIC LENGTH (ISO §2023:13.18.19) — in neither GR-1 exclusion list")]
     public bool IsDynamicLength { get; set; }
 
     /// <summary>THE MAXIMUM SIZE of this dynamic-length item in characters (ISO §2023:8.5.1.10.1 — it "is smallest of"
@@ -1090,8 +948,6 @@ public sealed class DataItem
     /// special-case that sentinel by skipping their clamp, so an unbounded item's SET SIZE request of 2³²+k would wrap
     /// to k and one past <see cref="int.MaxValue"/> would throw out of generated code. "No LIMIT clause" and
     /// "no maximum" are different facts; one field never holds both.</para></summary>
-    [DescriptionCopy(DescriptionCopyKind.Clause,
-        "the LIMIT phrase of the DYNAMIC LENGTH clause (ISO §2023:13.18.19.4 GR2), riding it")]
     public int DynMaxSize { get; set; } = WiseOwl.Cobol.Runtime.CobolDynString.MaxLength;
 
     /// <summary>⛔ THE MAXIMUM SIZE OF A VARIABLE-LENGTH COMPONENT (<c>CellComponents.IsComponent</c>), in the unit a
@@ -1126,24 +982,18 @@ public sealed class DataItem
     /// implementor's (SR3). Its PREFIXED length field is one of <see cref="DynMaxSize"/>'s §2023:8.5.1.10.1 candidates, and
     /// two corresponding items describe the same DYNAMIC LENGTH clause only when they name the same structure
     /// (§2023:8.5.3.1). Meaningful only when <see cref="IsDynamicLength"/> is set.</summary>
-    [DescriptionCopy(DescriptionCopyKind.Clause,
-        "dynamic-length-structure-name-1 of the DYNAMIC LENGTH clause (ISO §2023:13.18.19.2), riding it")]
     public DynamicLengthStructure? DynStructure { get; set; }
 
     /// <summary>The start of this view's window within its class's concatenated image (0 for a whole-area redefiner;
     /// &gt;0 for a partial-overlap view or a RENAMES sub-span). Meaningful only when <see cref="Class"/> is set.
     /// ONE writer: <c>DataBinder.AssignClassOffsets</c> — the classifier's offset walk, shared by the cell forcer
     /// (P5.11d; init-only inexpressible, the walk runs after construction — the P5.10 <c>Storage</c> pattern).</summary>
-    [DescriptionCopy(DescriptionCopyKind.None,
-        "computed post-build by DataBinder.AssignClassOffsets over the clone's OWN redefines class")]
     public int ClassOffset { get; internal set; }
 
     /// <summary>In a CELL-BACKED class: this item's component ordinal in its scope (<see cref="CellComponents"/>) — for a dynamic-length item or a dynamic-capacity table the slot it rides in its
     /// occurrence 1 (<see cref="DynSlotWindow"/>, <c>StorageCell.DynTableAt</c>), for any other item the ordinal of its
     /// first component. -1 outside a cell-backed class. ONE writer: <c>DataBinder.AssignCellComponents</c>, reached
     /// from the cell forcer.</summary>
-    [DescriptionCopy(DescriptionCopyKind.None,
-        "computed post-build by DataBinder.ForceStringCanonical over the clone's OWN cell-backed class")]
     public int ClassDynOrdinal { get; internal set; } = -1;
 
     /// <summary>Every item under <paramref name="group"/>, depth first in declaration (storage) order.</summary>
@@ -1226,8 +1076,6 @@ public sealed class DataItem
     /// byte-aligned item it is simply <c>8 × <see cref="ClassOffset"/></c>; it DIFFERS only for a
     /// <c>USAGE BIT</c> member that §2023:8.5.1.6.3 places at a bit position inside a shared byte.
     /// Same single writer and same meaningfulness condition as <see cref="ClassOffset"/>.</summary>
-    [DescriptionCopy(DescriptionCopyKind.None,
-        "the same walk's bit-unit twin (ISO §2023:13.18.44.4 GR1)")]
     public int ClassBitOffset { get; internal set; }
 
     /// <summary>The canonical storage representation of this ELEMENTARY item (null for a group — a group emits as a
@@ -1237,20 +1085,14 @@ public sealed class DataItem
     /// documents the single-writer discipline. (The design's init-only shape is not expressible with the
     /// pass-assignment pattern; recorded as a P5.10 deviation. Reading before the group tail answers null — the
     /// <see cref="StoreAsImage"/> projection then answers false, the flag's early value.)</summary>
-    [DescriptionCopy(DescriptionCopyKind.None,
-        "computed ONCE by StorageFormPass, the LAST data-model pass, over the complete forest")]
     public Model.StorageForm? Storage { get; internal set; }
 
     /// <summary>The level-66 RENAMES entries attached to this record (a 01/FD/SD owner). They are NOT storage
     /// children (they add no storage, ISO §2023:13.18.45) — kept here so layout / struct emission ignores them while
     /// reference resolution can still find them.</summary>
-    [DescriptionCopy(DescriptionCopyKind.None,
-        "level-66 entries add no storage (ISO §2023:13.18.45) and are part of no copied description")]
     public List<DataItem> Renames66 { get; } = [];
 
     /// <summary>The containing group, or <see langword="null"/> for a top-level (01/77) item.</summary>
-    [DescriptionCopy(DescriptionCopyKind.None,
-        "structure — the copier sets it to the NEW parent")]
     public DataItem? Parent { get; set; }
 
     /// <summary>The DATA DIVISION section this item is DESCRIBED in — the fact the section-worded syntax rules
@@ -1277,9 +1119,6 @@ public sealed class DataItem
     /// <summary>The section a level-1/77 ROOT is written in — written by <c>DataBinder.BindEntries</c> (and on the
     /// synthesized implied FD record); null on every subordinate, which reads its root's through
     /// <see cref="Section"/>.</summary>
-    [DescriptionCopy(DescriptionCopyKind.None,
-        "where the SUBJECT entry is written, never where the type or model entry was: a TYPE / SAME AS subject in "
-        + "LINKAGE is described in LINKAGE whatever section declared its TYPEDEF")]
     public EntrySection? RootSection { get; set; }
 
     /// <summary>True for a SYNTHESIZED compiler temp (a user-function result temp or an object-property temp —
@@ -1287,8 +1126,6 @@ public sealed class DataItem
     /// as declared data, so a rule whose text admits "a data item" and excludes functions (§2023:15.43.3 AR1's shape —
     /// §2023:8.5.2.12 items 6/7 make FUNCTIONS category numeric too, which is why the exclusion must be written)
     /// needs this positive is-a-declared-item discrimination (kb/Work R26).</summary>
-    [DescriptionCopy(DescriptionCopyKind.None,
-        "a synthesized-temp discrimination (kb/Work R26), not a data description clause")]
     public bool IsCompilerTemp { get; internal set; }
 
     /// <summary>True for an item the REPOSITORY DECODER built from an assembly's record (<c>RepositoryCodec</c>'s one
@@ -1298,9 +1135,6 @@ public sealed class DataItem
     /// function's RETURNING item or a same-file class's property included, is not imported: its entry is walked by
     /// the gate. The one fact a statement binder asks to know whether the gate has already refused a compile that names
     /// the item.</summary>
-    [DescriptionCopy(DescriptionCopyKind.None,
-        "where the model item was read from, a fact of the model's own source and not a description clause; "
-        + "CompilerTemps.Create carries it to a temporary explicitly")]
     public bool IsImported { get; init; }
 
     /// <summary>True for a group item (has children, no PICTURE).

@@ -52,7 +52,7 @@ public sealed class DefaultOrderingTable
 
     /// <summary>The default table at <paramref name="edition"/>: the latest one an edition up to it names (the oldest one below
     /// 2002, which has no STANDARD-COMPARE).</summary>
-    public static DefaultOrderingTable For(int edition) => All.LastOrDefault(t => t.Edition <= edition) ?? All[0];
+    public static DefaultOrderingTable For(int edition) => All.LastOrDefault(t => DialectBehaviors.HasBegun(t.Edition, edition)) ?? All[0];
 
     /// <summary>The default table <paramref name="name"/> names - case-insensitive, with every space and underscore ignored: the
     /// standard writes 'ISO 14651_2020_TABLE1' (§2023:15.85.3 AR5) and 'ISO_14651_2020_TABLE1' (§2023:12.3.7.4 NOTE 5) for one

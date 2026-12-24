@@ -394,9 +394,8 @@ internal sealed class CommunicationSectionBinder(DataBinder host)
             {
                 int required = cd.Format is CommunicationFormat.Input ? 87 : 33;
                 string rule = cd.Format is CommunicationFormat.Input ? "SR5" : "SR14";
-                bool is1985 = Edition.DialectLevel < 2002;
                 foreach (var record in cd.Records)
-                    if ((is1985 ? ItemLength.StandardDataFormatCharacters(record) : record.ByteWidth) is var size && size != required)
+                    if ((Edition.Edition.CommunicationSizesAreStandardDataFormat ? ItemLength.StandardDataFormatCharacters(record) : record.ByteWidth) is var size && size != required)
                         using (Edition.At(record))
                             Edition.Error(DiagnosticCatalog.CommunicationEntryRule, $"record '{record.DisplayName}' of CD '{cd.DisplayName}' describes {size} character "
                                 + CiteCd(
