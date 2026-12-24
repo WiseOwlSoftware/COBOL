@@ -1435,7 +1435,7 @@ diagnostic; steps 3, 4 and 7 change how an answer is typed, found or reported, n
    constant, and `ConstantEntryBinder`'s private `ClosesConstantCycle` reports it. *Two reporters the design did not list left too*,
    found while building it: `SymbolTable.IsRefusedProgramReference` and `IsRefusedFunctionReference` called
    the sink's refusal-ledger answer (which counts an error recorded); the table now answers the fact
-   (`LiteralRefusedProgramSpecifier`, and `FunctionPrototypeReference.Specifier`, the declarations a reference answers through on
+   (`RefusedProgramSpecifier`, and `FunctionPrototypeReference.Specifier`, the declarations a reference answers through on
    the refusal ledger, DESIGN-data-model.md §2.7) and the four call sites in
    `CallBinder`, `SetAddressBinder` and `UdfBinder` ask the sink. And `PreBindConstants` folded a concatenation into an
    `EditionContext` of its own; `ConcatFolder.FoldOrNull` now makes that sink, outside the namespace. The rule is wider than
@@ -2085,7 +2085,7 @@ an internal collaborator does not.
 search). *Responsibilities, from the members.* Three askers, two interfaces. The search, which `RepositoryResolver` asks
 through `IRepositoryProvider`: the locations (`Location`, the REPO-10 probe of the constructor), the caches (`Loaded`,
 `Hit`, `Answer`, `Load` with its re-locate), the answers by name and by word with their refusals (`Program`, `Function`,
-`FunctionsByWord`, `ByName`, `ByWord`, `Refused`, `Searched`, `OpenedRecords`), the decode against the group's class table
+`Declaring`, `ByName`, `Refused`, `Searched`, `OpenedRecords`), the decode against the group's class table
 (`UseClassTable`, `Table`, `Decode`, `Unanswered`) and the findings (`ReportFileFault`, `KindWord`). The class and
 interface import, which the class table asks through `IOoImporter` ("there shall be information in the external repository
 for the class", §2023:12.3.8.3 SR6): `Class`, `Interface`, `Skeleton`, the interface's own `Refused` and `Searched`,

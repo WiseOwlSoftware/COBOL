@@ -1413,49 +1413,50 @@ internal interface IRepositoryProvider
     // previously"); the metadata provider ignores it — the repository has no source order.
     ProgramAnswer? Program(string externalizedName, int position);                 // GR10 a) / b) in the group; c) in metadata
     FunctionAnswer? Function(string externalizedName, int position);               // GR11 a) / b); c)
-    IEnumerable<ProgramAnswer> ProgramsByWord(string word, int position, string? otherThan);   // D-R3 steps 2 and 3: the WORD (§8.3)
-    IEnumerable<FunctionAnswer> FunctionsByWord(string word, int position, string? otherThan); // the same, and §2023:8.4.6.7
+    IEnumerable<NamedUnit> Declaring(RepositoryFamily family, string word, int position);      // D-R3 steps 2 and 3: the WORD (§8.3)
 }
 internal sealed record ProgramAnswer(string ExternalizedName, CalleeSignature Signature, RepositoryOrigin Origin) : IRepositoryAnswer;
 internal sealed record FunctionAnswer(UserFunctionSignature Signature, RepositoryOrigin Origin) : IRepositoryAnswer;
 /// RepositoryOrigin: the group unit (BoundUnit), or a repository entry (path, MVID, kind:name), or a CLR type (§4.6).
-internal sealed record RepositoryResolution<T>(T Answer, T? Shadowed) where T : class, IRepositoryAnswer;
+internal readonly record struct NamedUnit(string ExternalizedName, string Description);          // a unit that declares a word
+internal sealed record SpecifiedUnit(string? ExternalizedName, IReadOnlyList<NamedUnit> Others); // what a specifier names (§8.3)
+internal sealed record RepositoryResolution<T>(SpecifiedUnit Unit, T? Answer) where T : class, IRepositoryAnswer;
 internal sealed class RepositoryResolver(GroupRepositoryProvider group, RepositoryIndexCache external, ClrTypeProvider? clr, EditionContext edition)
 {
-    public RepositoryResolution<ProgramAnswer>? ResolveProgram(string word, string externalizedName, bool byLiteral, int position);
-    public RepositoryResolution<FunctionAnswer>? ResolveFunction(string word, string externalizedName, bool byLiteral, int position);
+    public RepositoryResolution<ProgramAnswer> ResolveProgram(string word, string externalizedName, bool byLiteral, int position);
+    public RepositoryResolution<FunctionAnswer> ResolveFunction(string word, string externalizedName, bool byLiteral, int position);
     public GroupRepositoryProvider Group { get; }                                                     // FunctionsVisibleAt, below
     …
 }
 ```
-D-R3 is ONE rule across both providers and every kind of specifier (step 1 asks the group then the metadata by
-externalized name, step 2 the group then the metadata by word, step 3 looks for a different unit under the word in
-either), so it lives once, in `RepositoryNameRule` (`Binding/RepositoryNameRule.cs`): the order of steps 1 and 2, the
-report of step 3 (COBOL2969, REPO-13) and REPO-1's sentence, each with the rule number of the kind and the edition. The
-resolver supplies the searches of programs and functions, `ObjectClassNames` those of classes and interfaces, and
-`OoExpansion` those of the parameterized definitions an EXPANDS phrase names (§8.4); no provider repeats it.
-`RepositoryResolution.Shadowed` is an answer (details and origin), so the warning can name a repository entry as well as a
-group unit. `FunctionsVisibleAt(position)` — every function the element sees by
+D-R3 is ONE rule across both providers and every kind of specifier, so it lives once, in `RepositoryNameRule`
+(`Binding/RepositoryNameRule.cs`): `Select` turns a specifier into the externalized name of the unit it names (step 1 asks the
+group then the metadata by externalized name, step 2 all the units of the group and the metadata that declare the word, step 3
+which of them is another unit), and the reports of its outcomes are beside it, each with the rule number of the kind and the
+edition: step 3's warning (COBOL2969, REPO-13), the refusal of a word several units declare (COBOL1508, REPO-15) and REPO-1's
+sentence. The details are then taken by the selected externalized name, GR10's and GR11's a), b), c), so a unit reached by its
+word is read as one reached by its name. `RepositoryResolver` supplies the searches of programs and functions, and
+`ExpansionNames.Specified` those of classes and interfaces, the parameterized definitions with the others (§8.4); no provider
+repeats the rule. `FunctionsVisibleAt(position)` — every function the element sees by
 WORD without a specifier, in D-R3 step 2's order (the symbol table's `RepositoryPrototypeBinder.ResolveFunctions` keeps each word's first; listing
 step 6b slice 7 made it a sequence the table keys, where it was a name-keyed table, `FunctionsAt`) — is the group's alone: a
 later-compiled unit reaches a repository function only through a REPOSITORY specifier (§2023:8.4.6.7), so the metadata provider
 has no counterpart, and the table reads it from `resolver.Group` (no resolver member re-states it).
 `RepositoryIndexCache` opens nothing until the first specifier the group cannot answer; `ClrTypeProvider` is
 §4.6's slot.
-`GroupRepositoryProvider` (`Binding/GroupRepositoryProvider.cs`) answers `Program`, `Function`, `ProgramsByWord` and `FunctionsByWord` — the word's candidates in the rule's own order
+`GroupRepositoryProvider` (`Binding/GroupRepositoryProvider.cs`) answers `Program`, `Function` and `Declaring` — the word's candidates in the rule's own order
 (every definition before the position, then every prototype: the one ordered `Candidates` enumeration `Find` takes the
-first of), so D-R3 step 2 takes the first (`otherThan` null) and step 3 the first of another externalized name (`otherThan`
-the externalized name step 1 selected: the provider skips that name, and a metadata entry it cannot read is no finding —
-GR10 b) and GR11 b) ignore the repository's details once the group answered by externalized name, and a unit that merely might
-shadow the selected one is advice for REPO-13, never a fault), and no provider has a second word method; `RepositoryResolver` (`Binding/RepositoryResolver.cs`) holds its providers in search order
+first of). `RepositoryIndexCache.Declaring` reads the word and the externalized name of each unit in the entries' indexes, opens no
+record and reports nothing: an entry that cannot be read declares its word all the same, and its fault is a finding only when the
+specifier names it. `RepositoryResolver` (`Binding/RepositoryResolver.cs`) holds its providers in search order
 (`IRepositoryProvider`: the group, then the metadata provider) and is `BindSession.Repository`;
 `RepositoryOrigin` is a closed hierarchy: `GroupUnitOrigin(BoundUnit)`, with
 `IsDefinitionCompiledHere` (§4.2) and `Describe` (the REPO-13 wording, COBOL2969), and `RepositoryEntryOrigin`. Classes,
-interfaces, skeletons and expansions are the importer's (`IOoImporter`, §8.4), over the same `RepositoryIndexCache`, whose
-one word search `ByWord(family, word, otherThan)` answers every kind. `RepositoryIndexCache`
+interfaces, skeletons and expansions are the importer's (`IOoImporter`, §8.4), over the same `RepositoryIndexCache`: a class and a
+parameterized class are one family of its searches, by name and by word. `RepositoryIndexCache`
 is the resolver's second provider (`RepositoryResolver(group, external)`); `RepositoryEntryOrigin(Path, Mvid, Kind,
 ExternalizedName)` is the hierarchy's second member (never `IsDefinitionCompiledHere`); the provider caches every answer per
-name and word, reports each reader finding once at the specifier that first asked, and says when a miss was a refusal of its
+name, reports each reader finding once at the specifier that first asked, and says when a miss was a refusal of its
 own (`Refused`), so the resolver adds REPO-1 (`ReportUnanswered`) only for a true miss, naming what it searched (`Searched`).
 
 ### 8.1 D-R2 — when the AS phrase is required
@@ -1535,22 +1536,24 @@ conflict it answers, and on the word-only case it has nothing to follow and ISO 
 1. GR11 a)–c) are applied exactly as written, keyed by externalized name. Whichever of them hits names the function
    (GnuCOBOL's answer and the standard's text).
 2. When all three miss, the specifier writes no `AS` literal, and it is legal by SR10's word alternative or by §2023:8.4.6.7, the details are taken
-   from the function the WORD names: the group definition (specified previously) whose user-function-name is F (its
-   externalized name "G" is what is activated), else the group prototype of that name (SR10's first alternative — the
-   same word's other legal reading; slice 6 added it: without it `FUNCTION F` naming only a prototype `F AS "G"` was
-   refused), else the repository entry whose recorded word is F (every entry carries the word beside
-   the externalized name, §5.3) — so `FUNCTION F` in a later-compiled unit never draws REPO-1 on legal source. A
+   from the function the WORD names: the group definition (specified previously) whose user-function-name is F, the group
+   prototype of that name (SR10's first alternative — the same word's other legal reading), or the repository entry whose
+   recorded word is F (every entry carries the word beside the externalized name, §5.3) — so `FUNCTION F` in a later-compiled
+   unit never draws REPO-1 on legal source. Its externalized name "G" is what is activated, and GR11 a)–c) are applied to it.
+   Units of one externalized name are one unit (§2023:8.3.2.2). When units of DIFFERENT externalized names declare F, in the group,
+   in the repository or one in each, no clause says which is meant, and the specifier is refused (**REPO-15**, COBOL1508) naming
+   each and the literal that selects it; two such functions or programs are themselves legal in a group. A
    specifier with a literal that names nothing is REPO-1 whatever carries its word (the same in every edition:
    §2002:12.2.7.2 SR10 and §2014:12.3.7.2 SR10 call the literal literal-3). The class, interface, program and property
    specifiers state the same split (SR6, SR9, SR14, SR16), a parameterized definition included: `CLASS P AS "X"` names the
-   parameterized class externalized "X", never the one whose word is P (`ExpansionNames.SpecifiedSkeleton`).
+   parameterized class externalized "X", never the one whose word is P (`ExpansionNames.Specified`).
 3. **Whenever step 1 selects a function and a DIFFERENT function whose user-function-name is F exists** — in the
    compilation group (preceding the specifier) or in the repository — the compile warns **REPO-13** naming both
    functions and both clauses ("`FUNCTION F` activates the function externalized "F" (§2023:12.3.8.4 GR11); the function
    `F AS "G"` of … is reachable only through a prototype `F AS "G"` (§2023:8.4.6.7)"). The rule is one rule wherever the
    two functions live; `--repository-check` is not involved (two different functions, not one signature in two
-   states).
-Legal source is never rejected: the word alone is legal (SR10), and it is tested as this determination in
+   states). A literal that selects one of the units the word names draws no warning: it says which.
+The word alone is legal (SR10) when one unit has it, and it is tested as this determination in
 `conformance-suite/wiseowl/cases/12.3.8-REPOSITORY/`: `dr3_function_named_by_its_word` (a prototype and a definition of the
 group), `dr3_program_named_by_its_word` (its program twin), `pb2103_function_word_in_repository` and
 `dr3_program_word_in_repository` (a function and programs of the repository), `doc163_class_and_interface_named_by_word` and
@@ -1559,20 +1562,25 @@ group), `dr3_program_named_by_its_word` (its program twin), `pb2103_function_wor
 check REPO-13 in one group (`FX AS "F"` and `F AS "G"` both preceding `FUNCTION F`), REPO-13 across the repository (a
 repository "F" beside `F AS "G"`), the word reaching a later-compiled unit (`F AS "G"` in a library, `FUNCTION F` in a
 program compiled against it), and the group-only word case. REPO-1 for a function specifier cites SR10 only when NONE
-of its alternatives and not §2023:8.4.6.7 holds. The group provider keys both searches by externalized name and keeps the
-word → definition map for steps 2 and 3 (`RepositoryResolver` over both providers, §8.0). `docs/CONFORMANCE.md` §3 carries this determination as **D-R3**, covering
+of its alternatives and not §2023:8.4.6.7 holds. The refusal of a word several units have is
+`dr3-program-word-of-two-programs` and `RepositoryWordOfSeveralUnitsTests`, and `dr3_units_of_one_word_by_literal` runs both
+units of one word by their literals. `docs/CONFORMANCE.md` §3 carries this determination as **D-R3**, covering
 every kind of specifier, in the group and in the repository (§9.4); GR-12.3.8.4-11 is an inventory rule id, not a CONFORMANCE.md row.
 
 ### 8.4 Class and interface specifiers (SR6/SR9, GR6/GR9)
 1. EXPANDS → §10.5. 2. By identity (`lit ?? word`, GR2): the group (`FindByExternalizedName`), BASE when no definition claims
 it, the repository, first match in the documented order (§8.6); a hit imports the symbol (§10.1) under the importer's word
-(§8.7). The group wins a tie. 3. Without a literal, by the word (D-R3 step 2, §8.3): the group's definition that declares it,
-else the repository entry whose recorded word it is, imported under its own identity (`IOoImporter.IdentityOfWord`).
+(§8.7). The group wins a tie. 3. Without a literal, by the word (D-R3 step 2, §8.3): the one definition of the group or entry of
+the repository that declares it, under its own identity (`IOoImporter.Declaring`); several identities are COBOL1508.
 4. `ClrTypeProvider` (§4.6). 5. None → REPO-1. A class selected by identity while another declares the word draws REPO-13.
-The specifier of the containing definition's own name is ignored (SR5, SR8) and names that definition. The specifier an EXPANDS
-phrase refers to takes the same steps over the parameterized definitions, and so does the identity of an actual parameter,
-which is part of the expansion's own (§10.5). A parameterized definition of the repository answers a specifier that no EXPANDS
-phrase uses.
+The specifier of the containing definition's own name is ignored (SR5, SR8) and names that definition.
+**One answer for every asker.** `ExpansionNames.Specified` answers a specifier once, over the plain and the parameterized
+definitions together, for the EXPANDS phrases (`OoExpansion`, before the class table is built) and for every reference
+(`ObjectClassNames`): with a class externalized `T` and another whose word is T, one of them parameterized, `CLASS T` is the
+first in an EXPANDS phrase and in an INVOKE alike. An EXPANDS phrase whose target names a plain definition is COBOL2240 (GR5, GR8);
+a reference outside the REPOSITORY paragraph to a word that names a parameterized one is refused under GR1 and GR7
+(`ObjectClassNames.ParameterizedGround`). The identity of an actual parameter, which is part of the expansion's own (§10.5), is
+the same answer. A parameterized definition of the repository answers a specifier that no EXPANDS phrase uses.
 
 ### 8.5 Property specifier (SR16, GR2 ¶2, GR15) — determination D-R5
 An accessor method's externalized name is its property's externalized name (`__GET_<P>`/`__SET_<P>` are CLR member
@@ -2242,7 +2250,7 @@ cannot rebuild) and REPO-7's (another schema, runtime major or call ABI) as type
 can report it. REPO-6 is **COBOL5976**, and REPO-11 covers imported bases, implemented interfaces and skeleton
 resolutions (the class arms: an imported class's superclass, its methods' object references and RAISING elements). REPO-13 is COBOL2969. REPO-1 COBOL5962, REPO-2
 COBOL5963, REPO-3 COBOL5964, REPO-4 COBOL5965, REPO-5 COBOL5966, REPO-7 COBOL5967, REPO-8 COBOL5968, REPO-9 COBOL5969,
-REPO-10 COBOL5970, REPO-11 COBOL5971, REPO-12 COBOL5972, REPO-14 COBOL9742 (`DiagnosticCatalog`). A finding about a class or an interface is reported at the
+REPO-10 COBOL5970, REPO-11 COBOL5971, REPO-12 COBOL5972, REPO-14 COBOL9742, REPO-15 COBOL1508 (`DiagnosticCatalog`). A finding about a class or an interface is reported at the
 REPOSITORY entry that names it, whichever reference asks for it first, and what completing it finds (its superclass's entry) at the same entry. REPO-12's "Info" is a warning: the compiler
 reports errors and warnings only, and a warning never fails a compilation. REPO-10 is reported before any source position,
 when the provider is built (an existence probe per named place, no listing).
@@ -2263,6 +2271,7 @@ when the provider is built (an existence probe per named place, no listing).
 | REPO-12 | Info | the previous build of this output, or an own-assembly expansion target of the same name, carries another schema, runtime major or call ABI; not compared / overwritten (§10.5) | §2023:8.13 ¶4 |
 | REPO-14 | Error | the module of a definition an entry names (program, function, class, interface, expansion; never a prototype), or of an expansion compiled under its definition's state, stores signs by another `--sign-encoding` and the group's data descriptions hold such an item (§15.4) | §2023:13.18.52.4 GR4 |
 | REPO-13 (COBOL2969, slice 6) | Warning | a specifier (`FUNCTION F`, `PROGRAM P`, `CLASS C`, `INTERFACE I`) whose externalized name selects one unit while a different unit of the kind declares the word, in the compilation group or in the repository; the externalized name is used (D-R3) | §2023:12.3.8.4 GR6/GR9/GR10/GR11; §2023:12.3.8.3 SR6/SR9/SR10/SR14 |
+| REPO-15 (COBOL1508) | Error | a specifier without a literal whose word units of different externalized names declare, in the compilation group, in the repository or one in each, when none is externalized as the word (D-R3 step 2) | §2023:12.3.8.3 SR6/SR9/SR10/SR14; §2023:8.4.2.1 |
 Existing codes keep their roles: 1761 (SR1/SR2), 1760, 1505, 0813/0821/0859 (unreachable for a declared name), 1513 (a
 definition vs a prototype in ONE compilation group, §2023:10.6.2 SR2/SR3), 2240 (expansion identity reuse; the §2023:9.3.12
 "shall not" where the two classes necessarily share a run unit, §10.5), 0900. No exception condition is new and
@@ -2731,9 +2740,10 @@ expansion assembly from two different expanding groups (slice 8).
   capacity and character-length losses are all refused with `ArgumentOutOfRangeException` before activation; no
   silent narrowing at the host door (§4.3, r7-brk). Cost: a host that wants COMPUTE truncation does it itself.
 - **D-R3 — the specifier's unit** (§8.3; owner decision for a function, one rule for every kind): the externalized name; the
-  word when it misses and no literal is written (the group's unit, then the repository's recorded word); whenever the externalized-name
+  word when it misses and no literal is written (the one unit of the group or of the repository that declares it; several are
+  refused, COBOL1508); whenever the externalized-name
   step and the word name different units, the externalized name, as GnuCOBOL 3.2.0 does for a function, with REPO-13 — in one
-  group or across the repository. Legal source is never rejected.
+  group or across the repository.
 - **Q4 — AS-literal comparison: the Annex C fold everywhere** (owner decision; DOC-A.1-68). **Q5 — a Format-1 `CALL "LIT"` does not consult the repository to warn on arity** (owner:
   no; a vendor extension under §2023:4.2.10). **Q6 — no second typed shape for groups** (owner decision: no;
   the published record struct with `AsImage`/`FromImage` serves the host).

@@ -25,13 +25,13 @@ namespace WiseOwl.Cobol.Compiler.Binding.Repository;
 /// <see cref="Refused"/> says so, so the resolver does not add REPO-1. Each finding is reported once, at the specifier that
 /// first asked (every answer is cached).</item>
 /// <item><b>Zero cost when unused (§16).</b> Nothing is listed or opened until the first question; a group whose specifiers the
-/// group answers asks none, except for the look for a shadow (D-R3 step 3), which opens only an entry of ANOTHER externalized
-/// name and reports nothing of it. A question marks the compilation's input record
+/// group answers asks none, except for the units that declare its word (D-R3 steps 2 and 3), which reads the indexes, opens no
+/// record and reports nothing. A question marks the compilation's input record
 /// (<see cref="Frontend.Common.CompilationInputs.ReadsRepository"/>); a quiet look at the output directory, which stands in when no
-/// place is named, marks it only when an entry there answers (<see cref="ByWord"/>, <see cref="Publishing"/>).</item>
+/// place is named, marks it only when an entry there answers (<see cref="Declaring"/>, <see cref="Publishing"/>).</item>
 /// </list>
 /// The repository has no source order, so <c>position</c> is ignored (§8.0).
-/// <para>This type is the search and its caches: the locations, the by-name, by-word and answer caches, the load with its re-locate
+/// <para>This type is the search and its caches: the locations, the by-name and answer caches, the load with its re-locate
 /// and the reports of a file's fault. Two readers sit over it: the class and interface import (<see cref="ImportedOoSymbols"/>, the
 /// group's <see cref="IOoImporter"/>) and the output directory's expansion files (<see cref="ExpansionFileInspector"/>).</para>
 /// </summary>
@@ -45,11 +45,9 @@ internal sealed class RepositoryIndexCache : IRepositoryProvider
     private bool _consulted;
     private readonly Dictionary<(string Path, Guid Mvid), Loaded?> _loaded = [];
     private readonly Dictionary<(RepositoryFamily Family, string Name), Hit?> _byName = [];
-    private readonly Dictionary<(RepositoryFamily Family, string Word, string? OtherThan), IReadOnlyList<Hit>> _byWord = [];
     private readonly Dictionary<Location, IReadOnlyList<RepositoryEntry>> _listed = [];
     private readonly Dictionary<(RepositoryFamily Family, string Name), IReadOnlyList<string>> _reasons = [];
     private readonly HashSet<(RepositoryFamily Family, string Name)> _refused = [];
-    private readonly HashSet<(RepositoryFamily Family, string Word)> _refusedWords = [];
     private readonly Dictionary<(string Path, RepositoryUnitKind Kind, string Name), Hit?> _answers = [];
 
     /// <param name="space">The search space.</param>
@@ -143,22 +141,9 @@ internal sealed class RepositoryIndexCache : IRepositoryProvider
     public FunctionAnswer? Function(string externalizedName, int position) =>
         ByName(RepositoryFamily.Function, externalizedName) is { } hit ? FunctionAnswerOf(hit) : null;
 
-    /// <inheritdoc/>
-    public IEnumerable<ProgramAnswer> ProgramsByWord(string word, int position, string? otherThan) =>
-        ByWord(RepositoryFamily.Program, word, otherThan).Select(ProgramAnswerOf);
-
-    /// <inheritdoc/>
-    public IEnumerable<FunctionAnswer> FunctionsByWord(string word, int position, string? otherThan) =>
-        ByWord(RepositoryFamily.Function, word, otherThan).Select(FunctionAnswerOf);
-
-    /// <summary>True when the questions for a specifier — <paramref name="externalizedName"/> by name (D-R3 step 1) and, for one
-    /// that writes no literal, <paramref name="word"/> by word (step 2; null when it was not asked) — drew a finding of their own (REPO-3, -4, -5, -7, -8, -10, -11), so
-    /// the resolver reports no REPO-1 beside it.</summary>
-    public bool Refused(RepositoryFamily family, string? word, string externalizedName) =>
-        RefusedByName(family, externalizedName) || word is not null && _refusedWords.Contains(Key(family, word));
-
-    /// <summary>True when the by-name question for <paramref name="externalizedName"/> drew a finding of its own.</summary>
-    internal bool RefusedByName(RepositoryFamily family, string externalizedName) => _refused.Contains(Key(family, externalizedName));
+    /// <summary>True when the question for the unit externalized <paramref name="externalizedName"/> drew a finding of its own (REPO-3, -4, -5, -7,
+    /// -8, -10, -11), so the resolver reports no REPO-1 beside it.</summary>
+    public bool Refused(RepositoryFamily family, string externalizedName) => _refused.Contains(Key(family, externalizedName));
 
     /// <summary>What REPO-1 says was searched for <paramref name="externalizedName"/>: every location in order, why a file named
     /// after the unit was no answer, and the files the directory index skipped for their size (§2023:15.2).</summary>
@@ -213,17 +198,15 @@ internal sealed class RepositoryIndexCache : IRepositoryProvider
     private static RepositoryUnitKind[] KindsOf(RepositoryFamily family) => family switch
     {
         RepositoryFamily.Function => [RepositoryUnitKind.Function, RepositoryUnitKind.FunctionPrototype],
-        RepositoryFamily.Class => [RepositoryUnitKind.Class, RepositoryUnitKind.Expansion],
-        RepositoryFamily.Interface => [RepositoryUnitKind.Interface, RepositoryUnitKind.Expansion],
-        RepositoryFamily.ParameterizedClass => [RepositoryUnitKind.ParameterizedClass],
-        RepositoryFamily.ParameterizedInterface => [RepositoryUnitKind.ParameterizedInterface],
+        RepositoryFamily.Class => [RepositoryUnitKind.Class, RepositoryUnitKind.ParameterizedClass, RepositoryUnitKind.Expansion],
+        RepositoryFamily.Interface => [RepositoryUnitKind.Interface, RepositoryUnitKind.ParameterizedInterface, RepositoryUnitKind.Expansion],
         _ => [RepositoryUnitKind.Program, RepositoryUnitKind.ProgramPrototype],
     };
 
     internal static string KindWord(RepositoryFamily family) => family switch
     {
         RepositoryFamily.Function => "function", RepositoryFamily.Class => "class", RepositoryFamily.Interface => "interface",
-        RepositoryFamily.ParameterizedClass => "parameterized class", RepositoryFamily.ParameterizedInterface => "parameterized interface", _ => "program",
+        _ => "program",
     };
 
     internal void Consult()
@@ -296,49 +279,29 @@ internal sealed class RepositoryIndexCache : IRepositoryProvider
     private IReadOnlyList<RepositoryEntry> Listed(Location location) =>
         _listed.TryGetValue(location, out var entries) ? entries : _listed[location] = location.Entries(_output);
 
-    /// <summary>D-R3's repository arms (DESIGN-external-repository §8.3): every unit of <paramref name="family"/> whose recorded
+    /// <summary>D-R3's repository arm (DESIGN-external-repository §8.3): every unit of <paramref name="family"/> whose recorded
     /// WORD, the one its identification division declares, is <paramref name="word"/>, in search order: place by place, a
     /// definition before a prototype, as the search by name has it. An expansion has none: its word belongs to the REPOSITORY
-    /// paragraph that made it (§2023:9.3.12), so another paragraph reaches it by its externalized name alone.
-    /// <list type="bullet">
-    /// <item><paramref name="otherThan"/> null — step 2. The word is how a specifier without a literal names a unit whose
-    /// externalized name it does not write, so the entry is the specifier's answer and one that cannot be read here is reported as
-    /// the by-name search reports it.</item>
-    /// <item><paramref name="otherThan"/> set — step 3's shadow look, after step 1 selected the unit externalized
-    /// <paramref name="otherThan"/>. An entry externalized <paramref name="otherThan"/> is that unit again (or a stale copy of
-    /// it) and is skipped BEFORE it is opened; the rest are decoded quietly, because GR10 b) and GR11 b) ignore what the repository
-    /// holds for a unit the group answered, and an unreadable entry that merely might shadow it is no fault of this compilation.</item>
-    /// </list></summary>
-    internal IReadOnlyList<Hit> ByWord(RepositoryFamily family, string word, string? otherThan)
+    /// paragraph that made it (§2023:9.3.12), so another paragraph reaches it by its externalized name alone. The index of an entry
+    /// says its word and its externalized name, so no record is opened and nothing is reported.</summary>
+    public IEnumerable<NamedUnit> Declaring(RepositoryFamily family, string word, int position = 0)
     {
-        var key = (family, CobolNames.Fold(word), otherThan is null ? null : CobolNames.Fold(otherThan));
-        if (_byWord.TryGetValue(key, out var cached)) return cached;
-        bool report = otherThan is null;
-        var hits = new List<Hit>();
-        var seen = new HashSet<(Guid, RepositoryUnitKind, string)>();
-        bool asked = false;   // the first entry in search order is the specifier's answer, as in ByName: only its faults are the specifier's
         foreach (var location in _locations)
         {
-            if (report || !location.IsDirectory || _space.DirectoriesNamed) Consult();
+            if (!location.IsDirectory || _space.DirectoriesNamed) Consult();
             foreach (var kind in KindsOf(family))
             {
                 if (kind == RepositoryUnitKind.Expansion) continue;
                 foreach (var entry in Listed(location))
                 {
                     var unit = entry.Unit;
-                    if (unit.Kind != kind || !ExternalizedNames.Same(unit.Word, word)
-                        || !report && ExternalizedNames.Same(unit.ExternalizedName, otherThan!)
-                        || !seen.Add((entry.Mvid, kind, CobolNames.Fold(unit.ExternalizedName))))
-                        continue;
+                    if (unit.Kind != kind || !ExternalizedNames.Same(unit.Word, word)) continue;
                     Consult();
-                    bool answer = report && !asked;
-                    asked = true;
-                    if (Answer(entry, answer) is { } hit) hits.Add(hit);
-                    else if (answer) _refusedWords.Add(Key(family, word));
+                    yield return new NamedUnit(unit.ExternalizedName, new RepositoryEntryOrigin(entry.Path, entry.Mvid, kind, unit.ExternalizedName,
+                        entry.AssemblyName, entry.SignEncoding).Describe(KindWord(family)));
                 }
             }
         }
-        return _byWord[key] = hits;
     }
 
     /// <summary>The unit <paramref name="entry"/> publishes, decoded, or null (with the finding reported when

@@ -158,6 +158,9 @@ internal enum ProgramSpecifierRefusal
     /// <summary>No provider answers it and the external repository's own finding refuses it, which suppresses REPO-1
     /// (<c>RepositoryResolver.ReportUnanswered</c>).</summary>
     RepositoryFinding,
+
+    /// <summary>Several programs of different externalized names declare its word (determination D-R3, COBOL1508 at the specifier).</summary>
+    SeveralUnits,
 }
 
 /// <summary>One §2023:12.3.8.2 user-defined-function-specifier as WRITTEN — <c>FUNCTION function-prototype-name-1 [AS

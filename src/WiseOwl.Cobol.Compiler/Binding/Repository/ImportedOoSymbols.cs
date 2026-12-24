@@ -5,6 +5,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Oo;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Repository;
 using Core = WiseOwl.Cobol.Frontend.Parsing.CobolParserCore;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Repository;
@@ -52,43 +53,29 @@ internal sealed class ImportedOoSymbols(RepositoryIndexCache cache) : IOoImporte
     }
 
     /// <inheritdoc/>
-    public bool Publishes(RepositoryFamily family, string identity, Core.RepositoryEntryContext specifier)
+    public RepositoryUnitKind? Published(string identity, bool isInterface, Core.RepositoryEntryContext specifier)
     {
         using var _ = _cache.Edition.At(specifier);
-        return _cache.ByName(family, identity) is not null;
+        return _cache.ByName(FamilyOf(isInterface), identity)?.Record.Kind;
     }
 
     /// <inheritdoc/>
-    public string? IdentityOfWord(RepositoryFamily family, string word, Core.RepositoryEntryContext specifier)
-    {
-        using var _ = _cache.Edition.At(specifier);
-        return _cache.ByWord(family, word, otherThan: null) is [var hit, ..] ? hit.Record.ExternalizedName : null;
-    }
+    public IEnumerable<NamedUnit> Declaring(string word, bool isInterface) => _cache.Declaring(FamilyOf(isInterface), word);
 
     /// <inheritdoc/>
-    public (string Identity, string Description)? ShadowOfWord(RepositoryFamily family, string word, string otherThan) =>
-        _cache.ByWord(family, word, otherThan) is [var hit, ..]
-            ? (hit.Record.ExternalizedName, hit.Origin.Describe(RepositoryIndexCache.KindWord(family))) : null;
+    public bool Refused(string identity, bool isInterface) => _cache.Refused(FamilyOf(isInterface), identity);
 
-    /// <inheritdoc/>
-    public bool Refused(string identity, string? word, bool isInterface) =>
-        RefusedIn(isInterface ? RepositoryFamily.Interface : RepositoryFamily.Class, identity, word)
-        || RefusedIn(isInterface ? RepositoryFamily.ParameterizedInterface : RepositoryFamily.ParameterizedClass, identity, word);
-
-    /// <summary>A question by name, one by word, or the import of the identity the word gave drew a finding.</summary>
-    private bool RefusedIn(RepositoryFamily family, string identity, string? word) =>
-        _cache.Refused(family, word, identity)
-        || word is not null && _cache.ByWord(family, word, otherThan: null) is [var hit, ..] && _cache.RefusedByName(family, hit.Record.ExternalizedName);
+    private static RepositoryFamily FamilyOf(bool isInterface) => isInterface ? RepositoryFamily.Interface : RepositoryFamily.Class;
 
     /// <inheritdoc/>
     public string Searched(string identity, bool isInterface) =>
-        _cache.Searched(isInterface ? RepositoryFamily.Interface : RepositoryFamily.Class, identity);
+        _cache.Searched(FamilyOf(isInterface), identity);
 
     /// <inheritdoc/>
     public ImportedSkeleton? Skeleton(string identity, bool isInterface)
     {
-        if (_cache.ByName(isInterface ? RepositoryFamily.ParameterizedInterface : RepositoryFamily.ParameterizedClass, identity) is not { } hit) return null;
-        return new ImportedSkeleton(hit.Record.Skeleton!, new ImportedFrom(hit.Origin.Path, hit.Origin.Mvid, "", hit.Origin.AssemblyName));
+        if (_cache.ByName(FamilyOf(isInterface), identity) is not { Record.Skeleton: { } skeleton } hit) return null;
+        return new ImportedSkeleton(skeleton, new ImportedFrom(hit.Origin.Path, hit.Origin.Mvid, "", hit.Origin.AssemblyName));
     }
 
     /// <summary>⛔ THE INTERFACE IMPORT (ISO §2023:12.3.8.3 SR9, §2023:12.3.8.4 GR9; DESIGN-external-repository §10.6): the twin of
@@ -120,7 +107,8 @@ internal sealed class ImportedOoSymbols(RepositoryIndexCache cache) : IOoImporte
     private (RepositoryIndexCache.Hit Hit, ModuleNamespace Module)? Locate(RepositoryFamily family, string identity, OoClassTable table)
     {
         _cache.UseClassTable(table);
-        if (_cache.ByName(family, identity) is not { } hit) return null;
+        // A parameterized definition is a skeleton, never a class or interface (§2023:9.3.12, §2023:9.3.13): Skeleton answers it.
+        if (_cache.ByName(family, identity) is not { Record.Skeleton: null } hit) return null;
         string kind = RepositoryIndexCache.KindWord(family);
         if (ModuleNamespace.OfRegistrar(hit.Registrar) is not { } module)
         {
