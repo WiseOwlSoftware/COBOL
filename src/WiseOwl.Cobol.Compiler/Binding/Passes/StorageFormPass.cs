@@ -48,6 +48,13 @@ internal static class StorageFormPass
         //    NativeInt→CharImage Storage flips (proven equal to the legacy flag-level harmonize by the P5.7a
         //    corpus parity gate before the flag was deleted).
         HarmonizeStorageCrossings(ctx.Session.OoClasses);
+
+        // 4) A temporary that holds an item's CONTENT (BoundHoldContent) has the item's storage form, whichever step above decided it: a native
+        //    carrier cannot hold content that is no number.
+        foreach (var d in ctx.AllBindersAndInterfaces())
+            foreach (var (temp, model) in d.Temps.ContentClones)
+                if ((model.StoreAsImage || model.Storage is StorageForm.TierBWindow) && !temp.StoreAsImage)
+                    temp.Storage = new StorageForm.CharImage(temp.ImageWidth, PicCategory.Numeric);
     }
 
     /// <summary>The P5.7 promoted-leaf union — every elementary item whose storage is its CHARACTER IMAGE,

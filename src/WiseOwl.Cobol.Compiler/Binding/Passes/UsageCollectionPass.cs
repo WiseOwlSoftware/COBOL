@@ -326,6 +326,7 @@ internal static class UsageCollectionPass
         public bool Visit(BoundPositionValue n) => false;
         public bool Visit(BoundIdentify n) => false;
         public bool Visit(BoundHoldValue n) => false;
+        public bool Visit(BoundHoldContent n) => false;   // an elementary item into its own clone, whose storage form follows it (StorageFormPass)
         public bool Visit(BoundUnsupported n) => false;
         public bool Visit(BoundDeferredToExpansion n) => false;
         public bool Visit(BoundRejected n) => false;
