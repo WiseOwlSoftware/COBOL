@@ -957,6 +957,18 @@
       "argument": "The sentence itself gives the choice to the implementor (the 2002 row of the same sentence, 2002-GR-7-p6, is ruled so).",
       "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-clauses-4-8.jsonl"
     },
+    "GR-7.2.3.4-4": {
+      "citation": "§2023:7.3.18.3 GR1",
+      "quote": "Whether the compiler produces a source listing is implementor-defined",
+      "argument": "The effect is which lines a listing has, which need not exist and which no program reads; that the text is copied is another rule.",
+      "refuted": "conformance-suite/implementor-only-refutations/refute-tests-a1-c4-7.jsonl"
+    },
+    "GR-7.2.3.4-5": {
+      "citation": "§2023:7.3.18.3 GR1",
+      "quote": "Whether the compiler produces a source listing is implementor-defined",
+      "argument": "The effect is which LISTING directive is in force after the copied text: it decides which lines a listing has, which need not exist and which no program reads.",
+      "refuted": "conformance-suite/implementor-only-refutations/refute-tests-a1-c4-7.jsonl"
+    },
     "SR-7.3.6.2-2": {
       "citation": "§2023:7.3.6.2 SR2",
       "quote": "any rules restricting the precision and/or magnitude and/or range of permissible values for the intermediate results",
@@ -971,6 +983,12 @@
       "quote": "The implementor shall define and document which mode of arithmetic is to be used when evaluating compile-time arithmetic",
       "argument": "The mode is the implementor's, \"a mode unique for processing compile-time arithmetic expressions\" included: only a program whose value depends on the mode shows it, and that value is not the text's.",
       "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-clauses-4-8.jsonl"
+    },
+    "GR-7.3.12.4-1": {
+      "citation": "§2023:7.3.18.3 GR1",
+      "quote": "Whether the compiler produces a source listing is implementor-defined",
+      "argument": "The effect is a line of the listing or on a device of the implementor, in the implementor's form; the listing need not exist, and no program reads one.",
+      "refuted": "conformance-suite/implementor-only-refutations/refute-tests-a1-c4-7.jsonl"
     },
     "GR-7.3.12.4-2": {
       "citation": "§2023:7.3.12.4 GR2",
@@ -1013,6 +1031,18 @@
       "quote": "Whether the compiler produces a source listing is implementor-defined",
       "argument": "The effect is a line of the listing, which need not exist and which no program reads (the 2002 row is ruled so).",
       "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-clauses-4-8.jsonl"
+    },
+    "GR-7.3.18.3-4": {
+      "citation": "§2023:7.3.18.3 GR1",
+      "quote": "Whether the compiler produces a source listing is implementor-defined",
+      "argument": "The effect is which source lines a listing has, which need not exist and which no program reads; without a listing the directive is ignored.",
+      "refuted": "conformance-suite/implementor-only-refutations/refute-tests-a1-c4-7.jsonl"
+    },
+    "GR-7.3.18.3-5": {
+      "citation": "§2023:7.3.18.3 GR1",
+      "quote": "Whether the compiler produces a source listing is implementor-defined",
+      "argument": "The effect is which source lines a listing has, which need not exist and which no program reads; without a listing the directive is ignored.",
+      "refuted": "conformance-suite/implementor-only-refutations/refute-tests-a1-c4-7.jsonl"
     },
     "GR-7.3.19.4-2": {
       "citation": "§2023:7.3.18.3 GR1",
@@ -1704,11 +1734,35 @@
       "argument": "The rule is about the stage of listing, and there may be no listing. The compiled program is the same for every stage.",
       "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
     },
+    "2002-GR-7.1.2.3-4": {
+      "citation": "§2002:7.2.15.2 GR1",
+      "quote": "Whether the compiler produces a source listing is implementor defined",
+      "argument": "The effect is which lines a listing has, which need not exist and which no program reads; that the text is copied is another rule.",
+      "refuted": "conformance-suite/implementor-only-refutations/refute-tests-a1-c4-7.jsonl"
+    },
+    "2002-GR-7.1.2.3-5": {
+      "citation": "§2002:7.2.15.2 GR1",
+      "quote": "Whether the compiler produces a source listing is implementor defined",
+      "argument": "The effect is which LISTING directive is in force after the copied text: it decides which lines a listing has, which need not exist and which no program reads.",
+      "refuted": "conformance-suite/implementor-only-refutations/refute-tests-a1-c4-7.jsonl"
+    },
     "2002-GR-7.2.15.2-3": {
       "citation": "§2002:7.2.15.2 GR1",
       "quote": "Whether the compiler produces a source listing is implementor defined",
       "argument": "The effect is a line of the listing, which need not exist and which no program reads; without a listing the directive shall be ignored.",
       "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-7.2.15.2-4": {
+      "citation": "§2002:7.2.15.2 GR1",
+      "quote": "Whether the compiler produces a source listing is implementor defined",
+      "argument": "The effect is which source lines a listing has, which need not exist and which no program reads; without a listing the directive is ignored.",
+      "refuted": "conformance-suite/implementor-only-refutations/refute-tests-a1-c4-7.jsonl"
+    },
+    "2002-GR-7.2.15.2-5": {
+      "citation": "§2002:7.2.15.2 GR1",
+      "quote": "Whether the compiler produces a source listing is implementor defined",
+      "argument": "The effect is which source lines a listing has, which need not exist and which no program reads; without a listing the directive is ignored.",
+      "refuted": "conformance-suite/implementor-only-refutations/refute-tests-a1-c4-7.jsonl"
     },
     "2002-GR-7.2.16.3-2": {
       "citation": "§2002:7.2.15.2 GR1",
@@ -2226,6 +2280,18 @@
       "argument": "The attributes show on the terminal alone, also those that a SET statement changes (its format 6: BELL, BLINK, HIGHLIGHT, LOWLIGHT, REVERSE-VIDEO, UNDERLINE) and that the initial state restores. No statement returns an attribute: an ACCEPT screen returns the values of the TO and USING items, the CRT status and the cursor locator, and a DISPLAY screen whether it was successful (§2002:14.8.10.3 GR18), and none of them depends on an attribute.",
       "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-3.jsonl"
     },
+    "2014-GR-7.2.2.3-4": {
+      "citation": "§2014:7.3.16.2 GR1",
+      "quote": "Whether the compiler produces a source listing is implementor-defined",
+      "argument": "The effect is which lines a listing has, which need not exist and which no program reads; that the text is copied is another rule.",
+      "refuted": "conformance-suite/implementor-only-refutations/refute-tests-a1-c4-7.jsonl"
+    },
+    "2014-GR-7.2.2.3-5": {
+      "citation": "§2014:7.3.16.2 GR1",
+      "quote": "Whether the compiler produces a source listing is implementor-defined",
+      "argument": "The effect is which LISTING directive is in force after the copied text: it decides which lines a listing has, which need not exist and which no program reads.",
+      "refuted": "conformance-suite/implementor-only-refutations/refute-tests-a1-c4-7.jsonl"
+    },
     "2014-GR-7.3.16.2-2": {
       "citation": "§2014:7.3.16.2 GR1",
       "quote": "Whether the compiler produces a source listing is implementor-defined",
@@ -2237,6 +2303,18 @@
       "quote": "Whether the compiler produces a source listing is implementor-defined",
       "argument": "The one effect is a line of the listing, which need not exist and has no defined form; without a listing the directive is ignored.",
       "refuted": "conformance-suite/implementor-only-refutations/2014-suites-100.jsonl"
+    },
+    "2014-GR-7.3.16.2-4": {
+      "citation": "§2014:7.3.16.2 GR1",
+      "quote": "Whether the compiler produces a source listing is implementor-defined",
+      "argument": "The effect is which source lines a listing has, which need not exist and which no program reads; without a listing the directive is ignored.",
+      "refuted": "conformance-suite/implementor-only-refutations/refute-tests-a1-c4-7.jsonl"
+    },
+    "2014-GR-7.3.16.2-5": {
+      "citation": "§2014:7.3.16.2 GR1",
+      "quote": "Whether the compiler produces a source listing is implementor-defined",
+      "argument": "The effect is which source lines a listing has, which need not exist and which no program reads; without a listing the directive is ignored.",
+      "refuted": "conformance-suite/implementor-only-refutations/refute-tests-a1-c4-7.jsonl"
     },
     "2014-GR-7.3.17.3-2": {
       "citation": "§2014:7.3.16.2 GR1",
