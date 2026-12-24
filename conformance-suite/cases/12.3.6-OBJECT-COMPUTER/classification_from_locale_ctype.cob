@@ -10,11 +10,13 @@
 *> takes the classification of the system default locale, one that every implementor provides (§2014:8.2).
 *> What a locale adds is its own, but what LC_CTYPE is comes from ISO/IEC 9945 clause 7 (§2014:8.2), for every locale: the
 *> letters A to Z always belong to its uppercase class, a to z to its lowercase class, both to its alphabetic class, and a
-*> character of the space class or a digit never belongs to an alphabetic class.
+*> character of the space class or a digit never belongs to an alphabetic class. That a letter of the uppercase class is not
+*> in the lowercase class too it does not say, so ALPHABETIC-LOWER of "AXZ" and ALPHABETIC-UPPER of "axz" are not shown.
 *> So with the locale, "A C" is not alphabetic: ALPHABETIC takes "characters identified as alphabetic in locale category
 *> LC_CTYPE" (§2014:8.8.4.1.3.3 GR3b 1). Without one, space is among the characters that ALPHABETIC allows (GR3b 2). The
 *> second program, which has no clause, shows the same items the other way: the clause is what made the difference.
-*> Each line shows ALPHABETIC, ALPHABETIC-UPPER and ALPHABETIC-LOWER as Y or N, alphanumeric and then national.
+*> Each line shows ALPHABETIC, ALPHABETIC-UPPER and ALPHABETIC-LOWER as Y or N, a condition not shown as -, alphanumeric and
+*> then national.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. CTYPELOC.
 ENVIRONMENT DIVISION.
@@ -32,9 +34,11 @@ M1.
     DISPLAY "LOCALE"
     MOVE "AXZ" TO T MOVE N"AXZ" TO U
     PERFORM CLASSES
+    MOVE "-" TO R (3:1) S (3:1)
     DISPLAY " AXZ " R " " S
     MOVE "axz" TO T MOVE N"axz" TO U
     PERFORM CLASSES
+    MOVE "-" TO R (2:1) S (2:1)
     DISPLAY " axz " R " " S
     MOVE "A c" TO T MOVE N"A c" TO U
     PERFORM CLASSES

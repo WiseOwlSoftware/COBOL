@@ -58,6 +58,7 @@ class Program:
     header_end: int
     flag_line: int | None  # the header line of the `flag` field, None for a test that is not flagged
     accept: tuple[str, ...]
+    requires: tuple[str, ...]
     in_suite: bool
     files: tuple[Declared, ...]
 
@@ -150,14 +151,14 @@ def _portability(program: Program, copies: list[cobol_text.CopyStatement], expan
             for number in cobol_text.program_text_past_margin(program_text):
                 r.refuse(path, number, f"program text past column {cobol_text.FIXED_TEXT_END}: margin R is "
                                        f"implementor-defined (ISO 6.3.1)")
-    for issue in cobol.display_issues(expanded):
+    for issue in cobol.display_issues(expanded, refused=not program.accept):
         r.refuse(issue.source or rel, issue.line, f"portability lint: DISPLAY {issue.operand}: "
                                                   f"{issue.why} (§3.3; ISO 14.9.11.4 GR 1 makes its device "
                                                   f"form the implementor's)")
     accept = program.accept
     for issue in (cobol.usage_issues(expanded, accept) + cobol.storage_issues(expanded)
                   + cobol.collating_issues(expanded) + cobol.ordering_issues(expanded)
-                  + cobol.initialization_issues(expanded) + cobol.system_name_issues(expanded, accept)
+                  + cobol.initialization_issues(expanded) + cobol.system_name_issues(expanded, accept, program.requires)
                   + cobol.relation_of_literals_issues(expanded, accept)):
         r.refuse(issue.source or rel, issue.line, f"portability lint: {issue.operand}: {issue.why} (§3.3)")
 

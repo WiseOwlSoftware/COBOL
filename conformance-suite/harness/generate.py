@@ -926,8 +926,8 @@ class Reader:
             files.append(program_reading.Declared(name, _posix(path), on_disk.read_bytes() if on_disk.is_file() else None))
         program = program_reading.Program(
             path=_posix(case.path), text=text, source_format=case.source_format, header_end=h.end_line,
-            flag_line=h.lines["flag"] if case.flag is not None else None, accept=tuple(case.accept), in_suite=case.in_suite,
-            files=tuple(files))
+            flag_line=h.lines["flag"] if case.flag is not None else None, accept=tuple(case.accept),
+            requires=tuple(case.requires), in_suite=case.in_suite, files=tuple(files))
         r = self.store.reading(program) if self.store is not None else program_reading.read(program)
         for path, line, message in r.refusals:
             self.refuse(path, line, message)

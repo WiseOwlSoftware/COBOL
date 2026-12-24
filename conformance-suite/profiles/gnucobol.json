@@ -37,6 +37,7 @@
     "A.3-36": "the USE ... I-O phrase",
     "A.3-37": "WRITE BEFORE and AFTER ADVANCING",
     "A.3-39": "READ PREVIOUS and START LESS, NOT GREATER, LESS OR EQUAL on indexed files",
+    "A.3-46": "measured: >>TURN EC-BOUND-SUBSCRIPT CHECKING ON detects the condition at -std=cobol2002 and -std=cobol2014; cobc --list-exceptions names the conditions and -fec turns them on",
     "2002-B.3-9": "the PADDING CHARACTER clause: cobc's cobol2002.conf accepts it (padding-character-clause: obsolete)"
   },
   "implementor-defined": {
