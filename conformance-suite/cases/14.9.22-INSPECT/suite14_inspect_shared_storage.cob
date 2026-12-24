@@ -5,7 +5,6 @@
       *>     2014-GR-14.9.21.3-21]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.22.4 GR13, GR18 and GR21 is the same rule in 2023.
       *> The overlapping statements have an undefined result, which is
