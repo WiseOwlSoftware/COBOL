@@ -7,7 +7,7 @@
       *>    2014-RV-15.47.3-5, 2014-RV-15.47.3-6, 2014-GR-8.1.4-p2,
       *>    2014-RV-15.47-p2, 2014-FMT-15.47.1]
       *> accept: [2002, 2014]
-      *> requires: [2014-A.4.8, 2014-A.4.11]
+      *> requires: [2014-A.3-40, 2014-A.4.8, 2014-A.4.11]
       *> source-format: fixed
       *>---
       *> §2002:15.40 LOCALE-COMPARE, judged on the 2002 text at --std 2002.

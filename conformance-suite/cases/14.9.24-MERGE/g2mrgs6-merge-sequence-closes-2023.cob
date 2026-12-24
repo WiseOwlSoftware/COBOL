@@ -2,7 +2,7 @@
       *> id: g2mrgs6-merge-sequence-closes-2023
       *> rules: [GR-14.9.24.4-6, 2014-GR-14.9.23.3-6]
       *> accept: {from: 2014}
-      *> requires: [A.4.12]
+      *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
       *>---
       *> §2023:14.9.24.4 GR6 -- USING records out of KEY order: "the

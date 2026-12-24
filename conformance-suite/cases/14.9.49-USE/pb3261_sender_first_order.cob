@@ -2,7 +2,7 @@
       *> id: pb3261_sender_first_order
       *> rules: [GR-14.9.49.4-11, 2014-GR-14.9.45.3-11]
       *> accept: [2002, 2014]
-      *> requires: [2014-A.4.11]
+      *> requires: [2014-A.3-40, 2014-A.4.11]
       *> source-format: fixed
       *>---
       *> kb/Work PB3261. ISO §2023:14.9.49.4 GR11: "The exception condition

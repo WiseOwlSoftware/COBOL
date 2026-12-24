@@ -3,7 +3,7 @@
 *> rules: [AR-15.75.3-2, RV-15.75.4-1, RV-15.75.4-3, 2014-DOC-A.1-126,
 *>    2014-AR-15.70.2-2, 2014-RV-15.70.3-1, 2014-RV-15.70.3-3]
 *> accept: [2002, 2014]
-*> requires: [2014-A.4.11]
+*> requires: [2014-A.3-40, 2014-A.4.11]
 *> source-format: free
 *>---
       *> kb/Work PB636 — ISO §2023:15.75 RANDOM's SEED is a TOTAL argument, and this program pins the half

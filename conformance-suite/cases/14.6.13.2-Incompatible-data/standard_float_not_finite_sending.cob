@@ -2,7 +2,7 @@
 *> id: standard_float_not_finite_sending
 *> rules: [GR-14.6.13.2-3, 2014-GR-14.6.12.2-3]
 *> accept: {from: 2014}
-*> requires: [A.3-17, A.4.12]
+*> requires: [A.3-17, A.3-46, A.4.12]
 *> source-format: free
 *>---
 *> §2014:14.6.12.2 GR3: when a sending operand of a standard floating-point usage is an infinity or a NaN, "the

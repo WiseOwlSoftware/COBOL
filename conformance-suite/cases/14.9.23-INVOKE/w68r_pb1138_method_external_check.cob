@@ -3,7 +3,7 @@
 *> rules: [GR-14.9.23.4-7, GR-14.6.13.3-p1, GR-14.8.4.1-p1,
 *>    GR-14.8.1-p2]
 *> accept: {from: 2023}
-*> requires: [A.4.12]
+*> requires: [A.3-46, A.4.12]
 *> source-format: free
 *>---
       *> kb/Work PB1138 - a METHOD activation checks external items (ISO 14.9.23.4

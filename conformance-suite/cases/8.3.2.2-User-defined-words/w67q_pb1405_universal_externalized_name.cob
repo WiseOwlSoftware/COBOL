@@ -3,7 +3,7 @@
 *> rules: [GR-8.3.2.2-L4.1, GR-8.3.2.2-L4.2, 2014-GR-8.3.1.1.1-L4.1,
 *>    2014-GR-14.9.22.3-2, 2014-GR-14.9.22.3-7, GR-8.3.2.2-p15]
 *> accept: {from: 2002}
-*> requires: [A.4.12]
+*> requires: [A.3-46, A.4.12]
 *> source-format: free
 *>---
       *> kb/Work PB1405 - ISO §2023:8.3.2.2 1): when an INVOKE statement

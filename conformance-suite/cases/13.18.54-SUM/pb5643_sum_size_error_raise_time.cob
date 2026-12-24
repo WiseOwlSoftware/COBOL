@@ -4,7 +4,7 @@
       *>    2014-GR-14.6.12.1.5-T14.101, 2014-GR-13.18.54.3-3,
       *>    GR-14.6.13.1.6-T13.126]
       *> accept: {from: 2002}
-      *> requires: [A.4.11]
+      *> requires: [A.3-46, A.4.11]
       *> source-format: fixed
       *>---
       *> kb/Work PB5643 - when a size error in a SUM addition raises EC-REPORT-SUM-SIZE. §2023:13.18.54.4 GR3 (cite.py: OK; the 2014 text,

@@ -3,7 +3,7 @@
 *> rules: [DOC-A.1-88, 2014-GR-8.4.2.2.3-6, 2014-GR-14.6.12.1.5-T14.31,
 *>    2014-DOC-A.1-81]
 *> accept: {from: 2014}
-*> requires: [A.4.12]
+*> requires: [A.3-46, A.4.12]
 *> source-format: free
 *>---
       *> kb/Work PB1536 Q1 / R43 item 3, kb/Work PB5703 - Annex A.1 item 88 is

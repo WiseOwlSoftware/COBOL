@@ -3,7 +3,7 @@
       *> rules: [2002-GR-14.8.35.3-16, 2002-GR-14.8.35.3-17,
       *>    2014-GR-14.9.35.3-19, 2014-GR-14.9.35.3-20]
       *> accept: [2002, 2014]
-      *> requires: [2014-A.4.2, 2014-A.4.11]
+      *> requires: [2014-A.3-40, 2014-A.4.2, 2014-A.4.11]
       *> source-format: fixed
       *>---
       *> SET pointer UP BY arithmetic-expression-3 under ARITHMETIC IS

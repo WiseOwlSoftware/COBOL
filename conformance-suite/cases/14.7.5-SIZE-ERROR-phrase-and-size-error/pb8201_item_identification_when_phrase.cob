@@ -2,6 +2,7 @@
 *> id: pb8201_item_identification_when_phrase
 *> rules: [GR-14.7.5-p2, GR-14.9.28.4-20]
 *> accept: {from: 2023}
+*> requires: [A.3-46]
 *> source-format: free
 *>---
 *> kb/Work PB8201. 14.7.5 p2 (14.7.4 in 2014, 14.6.4 in 2002): "Any

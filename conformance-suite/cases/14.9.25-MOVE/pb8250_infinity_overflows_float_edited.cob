@@ -2,7 +2,7 @@
       *> id: pb8250_infinity_overflows_float_edited
       *> rules: [GR-14.9.25.4-6, 2014-GR-14.9.24.3-6]
       *> accept: {from: 2014}
-      *> requires: [A.3-1, A.3-17, A.3-22, A.4.12]
+      *> requires: [A.3-1, A.3-17, A.3-22, A.3-46, A.4.12]
       *> source-format: fixed
       *> portable: unverified
       *>---

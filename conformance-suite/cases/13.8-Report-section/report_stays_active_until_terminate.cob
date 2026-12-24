@@ -2,7 +2,7 @@
       *> id: report_stays_active_until_terminate
       *> rules: [SR-13.8.4-p2]
       *> accept: {from: 2023}
-      *> requires: [A.4.11, A.4.12]
+      *> requires: [A.3-46, A.4.11, A.4.12]
       *> source-format: fixed
       *>---
       *> ISO/IEC 1989:2023 §2023:13.8.4 p2 (SR-13.8.4-p2): "An RD entry

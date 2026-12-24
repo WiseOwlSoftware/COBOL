@@ -3,7 +3,7 @@
       *> rules: [GR-13.18.34.4-6, 2014-GR-13.18.34.3-6,
       *>    2002-GR-13.16.32.3-6]
       *> accept: {from: 2002}
-      *> requires: [A.3-37, A.4.12]
+      *> requires: [A.3-37, A.3-46, A.4.12]
       *> source-format: fixed
       *>---
       *> §2014:13.18.34.3 GR6: "The footing start shall be greater than

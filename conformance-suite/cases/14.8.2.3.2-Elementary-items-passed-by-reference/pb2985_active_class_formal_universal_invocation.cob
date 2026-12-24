@@ -2,7 +2,7 @@
 *> id: pb2985_active_class_formal_universal_invocation
 *> rules: [GR-14.8.2.3.2-4, GR-14.9.23.4-7, GR-14.6.13.1.6-T13.79]
 *> accept: {from: 2014}
-*> requires: [A.4.12]
+*> requires: [A.3-46, A.4.12]
 *> source-format: free
 *>---
       *> kb/Work PB2985 (review finding R1-2: the formal half of the returning-item rule) - an ACTIVE-CLASS FORMAL

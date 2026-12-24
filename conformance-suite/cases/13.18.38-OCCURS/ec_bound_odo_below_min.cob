@@ -2,7 +2,7 @@
 *> id: ec_bound_odo_below_min
 *> rules: [GR-13.18.38.4-7, 2014-GR-13.18.38.3-7]
 *> accept: {from: 2014}
-*> requires: [A.4.12]
+*> requires: [A.3-46, A.4.12]
 *> source-format: free
 *>---
       *> ISO §2023:13.18.38.4 GR7: "At the time the subject of entry is referenced … the value of the data item

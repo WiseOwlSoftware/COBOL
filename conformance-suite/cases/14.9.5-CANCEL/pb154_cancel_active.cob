@@ -4,7 +4,7 @@
       *>    GR-14.6.2.2-p4, 2014-DOC-A.1-18, 2014-GR-14.9.5.3-5,
       *>    2014-GR-14.6.2.1-p1]
       *> accept: {from: 2002}
-      *> requires: [A.4.12]
+      *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
       *>---
        >>TURN EC-PROGRAM-CANCEL-ACTIVE CHECKING ON

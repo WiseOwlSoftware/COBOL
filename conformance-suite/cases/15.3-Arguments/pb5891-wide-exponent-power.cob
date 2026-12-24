@@ -2,7 +2,7 @@
       *> id: pb5891-wide-exponent-power
       *> rules: [AR-15.3-6]
       *> accept: {from: 2014}
-      *> requires: [A.4.12]
+      *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
       *>---
       *> kb/Work PB5891 refused 1 ** (X * X), a power with a wide

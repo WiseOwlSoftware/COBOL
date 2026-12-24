@@ -2,7 +2,7 @@
 *> id: pb464_set_size_fraction_truncates
 *> rules: [GR-14.9.39.4-37]
 *> accept: {from: 2023}
-*> requires: [A.4.5]
+*> requires: [A.3-46, A.4.5]
 *> source-format: free
 *>---
       *> kb/Work PB464 - SET [SIZE OF] data-name-3 TO arithmetic-expression-5 (ISO 14.9.39 Format 16, COBOL-2023)

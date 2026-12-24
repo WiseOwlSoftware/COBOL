@@ -2,7 +2,7 @@
 *> id: ec_storage_not_avail
 *> rules: [GR-14.9.39.4-37, GR-14.9.39.4-38, GR-14.6.13.1.6-T13.152]
 *> accept: {from: 2023}
-*> requires: [A.4.5]
+*> requires: [A.3-46, A.4.5]
 *> source-format: free
 *>---
       *> SET [SIZE OF] dynamic-length-item TO arithmetic-expression-5 (ISO §2023:14.9.39 Format 16, COBOL-2023): the

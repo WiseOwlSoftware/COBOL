@@ -2,7 +2,7 @@
       *> id: pb7957_external_strong_type_equivalence
       *> rules: [GR-14.8.4.3-p3, GR-13.18.22.4-6, GR-8.5.3.1-p6]
       *> accept: {from: 2023}
-      *> requires: [A.3-16, A.4.5]
+      *> requires: [A.3-16, A.3-46, A.4.5]
       *> source-format: fixed
       *>---
       *> kb/Work PB7957. "For external data items with strongly typed

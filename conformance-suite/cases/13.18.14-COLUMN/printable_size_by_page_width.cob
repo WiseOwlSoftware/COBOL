@@ -3,7 +3,7 @@
       *> rules: [GR-13.18.14.4-3, 2002-GR-13.16.14.3-3,
       *>    2014-GR-13.18.14.3-3]
       *> accept: {from: 2002}
-      *> requires: [A.4.11]
+      *> requires: [A.3-46, A.4.11]
       *> source-format: fixed
       *>---
       *> §2014:13.18.14.3 GR3: "The printable-size of a printable item

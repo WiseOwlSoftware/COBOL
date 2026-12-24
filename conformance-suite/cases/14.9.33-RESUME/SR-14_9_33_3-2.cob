@@ -2,7 +2,7 @@
       *> id: SR-14_9_33_3-2
       *> rules: [SR-14.9.33.3-2, 2014-SR-14.9.31.2-2]
       *> accept: {from: 2014}
-      *> requires: [A.4.12]
+      *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
       *>---
       *> §2023:14.9.33.3 SR2 (RESUME statement). An output test: the

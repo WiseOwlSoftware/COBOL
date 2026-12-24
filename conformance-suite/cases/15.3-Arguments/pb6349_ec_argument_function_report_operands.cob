@@ -2,7 +2,7 @@
 *> id: pb6349_ec_argument_function_report_operands
 *> rules: [AR-15.3-14, GR-14.9.16.4-1, GR-14.9.46.4-3, GR-13.18.53.4-2, GR-13.18.54.4-3, GR-13.18.41.4-2, GR-13.18.12.4-3]
 *> accept: {from: 2002}
-*> requires: [A.4.11, A.4.12]
+*> requires: [A.3-46, A.4.11, A.4.12]
 *> source-format: free
 *>---
       *> §2023:15.3 AR14 (cite.py --check passed): "If the evaluation of an argument results in an incorrect value for that

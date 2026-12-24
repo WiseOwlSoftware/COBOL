@@ -5,7 +5,7 @@
       *>    2014-GR-14.9.40.3-5, 2014-GR-14.7.5-p4, 2014-GR-14.7.4-p1,
       *>    2014-GR-14.7.5-p3, 2014-GR-14.7.5-p5]
       *> accept: {from: 2002}
-      *> requires: [A.4.12]
+      *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
       *>---
       *> kb/Work PB229 - every implied statement of ADD / SUBTRACT

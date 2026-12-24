@@ -2,6 +2,7 @@
 *> id: exit_paragraph_in_perform_when_fatal
 *> rules: [GR-14.9.14.4-6]
 *> accept: {from: 2023}
+*> requires: [A.3-46]
 *> source-format: free
 *>---
 *> §2023:14.9.14.4 GR6 with a fatal condition: the WHEN phrase leaves by EXIT PARAGRAPH, so the end of the WHEN

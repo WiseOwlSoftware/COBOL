@@ -17,6 +17,8 @@ PB3160, PB4614); this folder is built slice by slice from its §13.
 | `annex-elements.json` | Each processor-dependent or optional element of an older edition's own lists (§2002:B.3, §2014:A.3, §2014:A.4) and the 2023 element it is, or null where 2023 lists none |
 | `harness/generate.py` | The one reader of the test headers: refuses a malformed test (and a malformed adapter, profile or baseline), writes the suites, reports completeness |
 | `harness/annex_elements.py` | The names `requires` and a profile may use for the elements of the four lists: `A.4.<n>` and `A.3-<n>` of 2023, `2014-A.3-<n>`, `2014-A.4.<n>` and `2002-B.3-<n>` of an older edition (design §3.1) |
+| `harness/requires.py` | The optional and processor-dependent elements a program text uses that its header does not name (`--edition E [--all] [--apply]`), and the checking for exception conditions a test enables, which `generate.py` holds to `requires: [A.3-46]` (design §3.1) |
+| `harness/conditions-not-detected.json` | The tests that enable that checking and whose expected result needs no condition to be detected, by reason (design §3.1) |
 | `harness/run.py` | The harness: runs the suites against a compiler through its adapter and reports a verdict per test |
 | `harness/reformat.py` | Converts a free-form test (and the library text it copies) to fixed form in place, in the 1985 layout, refusing what it cannot convert with certainty: a test that must witness a row before 2002 is fixed form (kb/Work PB5754; design §3.6) |
 | `harness/obligations.py` | The 1985 (and each held edition's) catalog rows by what witnesses them: a cleared test, an uncleared accepted test, a refusal only, or none; `--repair-headers` names an omitted row in its test's header |

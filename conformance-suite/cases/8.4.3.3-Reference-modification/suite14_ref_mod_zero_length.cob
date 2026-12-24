@@ -3,7 +3,7 @@
       *> rules: [2002-GR-8.4.2.3.3-5, 2014-GR-8.4.2.3.3-5,
       *>    GR-8.4.3.3.4-5]
       *> accept: {from: 2002}
-      *> requires: [A.4.12]
+      *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
       *>---
       *> §2014:8.4.2.3.3 GR5 c (§2002:8.4.2.3.3 GR5 c): "The evaluation

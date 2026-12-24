@@ -3,6 +3,7 @@
 *> rules: [SR-14.9.9.3-2, GR-14.9.9.4-1, FMT-14.9.9.2, GR-14.9.9.1-p1,
 *>    SR-8.10-T3.12, GR-14.6.13.1.6-T13.17, GR-14.6.13.1.6-p1]
 *> accept: {from: 2023}
+*> requires: [A.3-46]
 *> source-format: free
 *>---
       *> CONTINUE AFTER arithmetic-expression SECONDS (ISO §2023:14.9.9, COBOL-2023): a timed pause. A negative interval

@@ -3,7 +3,7 @@
 *> rules: [GR-8.8.1.5.2-3, GR-14.7.5-8, 2014-GR-11.9.9.2-4,
 *>    2014-GR-14.7.4-9]
 *> accept: {from: 2014}
-*> requires: [A.3-3, A.3-10]
+*> requires: [A.3-3, A.3-10, A.3-46]
 *> source-format: free
 *>---
       *> PB74 (sweep) - INTERMEDIATE ROUNDING IS PROHIBITED under STANDARD-DECIMAL: 11.9.11.2 r3d - "If the

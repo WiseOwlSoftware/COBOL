@@ -2,7 +2,7 @@
       *> id: send-var-group-holding-tag
       *> rules: [GR-14.9.38.4-4, GR-14.9.38.4-5, GR-14.9.38.4-6]
       *> accept: {from: 2023}
-      *> requires: [A.3-4, A.4.4]
+      *> requires: [A.3-4, A.3-46, A.4.4]
       *> source-format: fixed
       *>---
       *> ISO 14.9.38.3 SR3 lists the clauses the data description entries of identifier-1 or of any item subordinate to it shall not

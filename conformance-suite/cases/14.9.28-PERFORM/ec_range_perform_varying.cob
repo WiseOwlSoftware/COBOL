@@ -3,7 +3,7 @@
 *> rules: [GR-14.9.28.4-3, 2014-GR-14.9.27.3-10, 2014-GR-14.9.27.3-1,
 *>    2014-GR-14.6.12.1.5-T14.87]
 *> accept: {from: 2002}
-*> requires: [A.4.12]
+*> requires: [A.3-46, A.4.12]
 *> source-format: free
 *>---
       *> EC-RANGE-PERFORM-VARYING (ISO §2023:14.9.28.4 GR3, spec :29222; Table 13 Fatal): when a PERFORM VARYING/AFTER

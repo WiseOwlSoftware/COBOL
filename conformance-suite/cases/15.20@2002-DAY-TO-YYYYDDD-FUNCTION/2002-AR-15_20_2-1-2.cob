@@ -2,7 +2,7 @@
       *> id: 2002-AR-15_20_2-1-2
       *> rules: [2002-AR-15.20.2-1, 2014-AR-15.22.2-1, 2014-FMT-15.22.1]
       *> accept: [2002, 2014]
-      *> requires: [2014-A.4.11]
+      *> requires: [2014-A.3-40, 2014-A.4.11]
       *> source-format: fixed
       *>---
       *> §2002:15.20.2 AR1 (DAY-TO-YYYYDDD function). An output test:

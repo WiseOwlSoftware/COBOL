@@ -3,7 +3,7 @@
       *> rules: [GR-14.7.5-4, GR-14.7.5-L3.5, GR-14.7.4.3-3,
       *>     GR-14.7.4.3-4, 2014-GR-14.7.4-4, 2014-GR-14.7.4-L3.5]
       *> accept: {from: 2014}
-      *> requires: [A.3-14, A.3-17, A.4.12]
+      *> requires: [A.3-14, A.3-17, A.3-46, A.4.12]
       *> source-format: fixed
       *>---
       *> An underflow into a STANDARD floating-point usage and into a

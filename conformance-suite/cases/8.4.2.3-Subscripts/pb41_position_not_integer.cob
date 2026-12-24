@@ -3,7 +3,7 @@
 *> rules: [GR-8.4.2.3.4-1, DOC-A.1-124, 2014-GR-8.4.2.3.3-5,
 *>    2014-DOC-A.1-113, 2014-GR-8.4.1.2.3-1]
 *> accept: {from: 2014}
-*> requires: [A.4.12]
+*> requires: [A.3-46, A.4.12]
 *> source-format: free
 *>---
       *> ISO 8.4.2.3.4 GR1b / 8.4.3.3.4 rule 5)c - THE INTEGRALITY RULE, which is

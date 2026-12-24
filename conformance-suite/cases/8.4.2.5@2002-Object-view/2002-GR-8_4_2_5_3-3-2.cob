@@ -2,7 +2,7 @@
       *> id: 2002-GR-8_4_2_5_3-3-2
       *> rules: [2002-GR-8.4.2.5.3-3, 2014-GR-8.4.2.5.3-3]
       *> accept: [2002, 2014]
-      *> requires: [2014-A.4.9, 2014-A.4.11]
+      *> requires: [2014-A.3-40, 2014-A.4.9, 2014-A.4.11]
       *> source-format: fixed
       *>---
       *> §2002:8.4.2.5.3 GR3 (Object-view). An output test: the program

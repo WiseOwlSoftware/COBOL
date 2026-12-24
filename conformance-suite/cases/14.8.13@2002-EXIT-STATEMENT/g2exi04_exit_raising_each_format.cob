@@ -6,7 +6,7 @@
       *>    2014-SR-14.9.13.2-3, 2014-GR-14.9.13.3-3,
       *>    2014-GR-14.6.12.1-p1, 2014-FMT-14.9.13.1]
       *> accept: [2002, 2014]
-      *> requires: [2014-A.4.11]
+      *> requires: [2014-A.3-40, 2014-A.4.11]
       *> source-format: fixed
       *>---
       *> §2002:14.8.13.3 GR3 - "If the RAISING phrase is specified, an

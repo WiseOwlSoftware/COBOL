@@ -3,7 +3,7 @@
       *> rules: [DOC-A.1-101, GR-14.9.23.4-2, 2014-DOC-A.1-92,
       *>    2014-GR-14.9.22.3-2]
       *> accept: [2002, 2014]
-      *> requires: [2014-A.4.11]
+      *> requires: [2014-A.3-40, 2014-A.4.11]
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.23.4 GR2b — a non-COBOL method is never invoked:

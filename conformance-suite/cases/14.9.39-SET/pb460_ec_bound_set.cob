@@ -5,7 +5,7 @@
 *>    2014-GR-13.18.38.3-17, GR-14.6.13.1.6-T13.12,
 *>    2014-GR-14.9.35.3-30]
 *> accept: {from: 2014}
-*> requires: [A.4.4]
+*> requires: [A.3-46, A.4.4]
 *> source-format: free
 *>---
       *> kb/Work PB460 - EC-BOUND-SET, the explicit-SET arm of a dynamic-capacity table's expected
