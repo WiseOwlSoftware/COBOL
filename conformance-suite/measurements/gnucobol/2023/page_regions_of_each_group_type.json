@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 13.16.37@2002-PAGE-CLAUSE", "cause": "gnucobol-nonconformance", "citation": "§2023:13.18.39.4 GR2", "defects": ["PB8849", "PB8871"]}
+{"verdict": "FAIL", "bucket": "output: 13.16.37@2002-PAGE-CLAUSE", "cause": "gnucobol-nonconformance", "citation": "§2023:13.18.39.4 GR2", "defects": ["PB8849", "PB8871", "PB8890"]}
