@@ -3,7 +3,6 @@
       *> rules: [SR-13.10.3-1]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.10.3 SR1: the operand 12.50 is one numeric literal, so
       *> it is a literal and no arithmetic-expression, and C-PRICE is

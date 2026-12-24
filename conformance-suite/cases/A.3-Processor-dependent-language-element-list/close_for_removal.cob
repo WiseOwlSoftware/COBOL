@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.3-28, A.3-29, A.3-34]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:A.3 item 29: the FOR REMOVAL phrase of CLOSE is
       *> dependent upon the device. An implementation that provides it

@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.3-37, A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.4.5.3 SR5: format 1 is the entry of a sequential
       *> file, with the LINAGE clause and without it. SR7: format 2 is

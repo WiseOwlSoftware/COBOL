@@ -8,7 +8,6 @@
 *> accept: {from: 2002}
 *> requires: [A.3-43]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO/IEC 1989:2023 Annex A.3 item 43): "The capabilities of specifying a
       *> zero-length record for relative and sequential files, and of reading and

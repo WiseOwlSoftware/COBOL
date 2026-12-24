@@ -3,7 +3,6 @@
       *> rules: [FMT-13.4.6.2]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.4.6.2: SD file-name-1 [ record-clause ] . S-A has the
       *> entry without the clause and S-B with it. Each file sorts

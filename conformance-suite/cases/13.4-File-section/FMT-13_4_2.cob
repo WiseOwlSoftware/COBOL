@@ -3,7 +3,6 @@
       *> rules: [FMT-13.4.2, 2014-FMT-13.2.1, 2014-FMT-13.4.1]
       *> accept: {from: 2014}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.4.2 (§2014:13.4.1): each file description entry and
       *> each sort-merge file description entry is followed by constant

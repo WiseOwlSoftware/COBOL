@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.4.9]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:A.4.9 item 12: the LOCALE keyword and locale-name-1 of
       *> the TEST-NUMVAL-C function are optional, and a compiler that

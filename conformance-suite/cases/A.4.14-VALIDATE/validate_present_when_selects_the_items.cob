@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.4.14]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:A.4.14 item 5: the PRESENT WHEN clause of a data
       *> description entry is optional, and a compiler that claims it

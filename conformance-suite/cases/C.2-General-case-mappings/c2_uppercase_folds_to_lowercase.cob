@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.4.6]
 *> source-format: free
-*> portable: unverified
 *>---
       *> §2023:C.2: "The mapping of uppercase letters to lowercase letters is listed below." An uppercase
       *>   letter in a user-defined word is folded to its lowercase one in accordance with that mapping
