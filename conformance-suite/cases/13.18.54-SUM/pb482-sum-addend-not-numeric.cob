@@ -1,18 +1,16 @@
 *>--- conformance-case
 *> id: pb482-sum-addend-not-numeric
-*> rules: [SR-13.18.54.3-5, 2014-SR-13.18.54.2-5]
+*> rules: [SR-13.18.54.3-5, 2014-SR-13.18.54.2-5,
+*>    2002-SR-13.16.52.2-4]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb482-sum-addend-not-numeric-ok
+*> requires: [A.4.11]
 *> source-format: free
-*> portable: unverified
 *>---
-      *> ISO 13.18.54.3 SR5 - "If the addend is identifier-1, it shall specify a
-      *> numeric data item not defined in the report section."  WS-TXT is
-      *> PIC X(6): alphanumeric, not numeric.  The rule exists because
-      *> 13.18.54.4 GR3 adds the addend's content into the counter by an implicit
-      *> ADD, and 14.7.7's arithmetic has no meaning for an alphanumeric operand.
-      *> MEASURED BEFORE kb/Work PB482: no category screen existed anywhere, so
-      *> this compiled clean and the generated addend delegate read the item's
-      *> numeric face - with WS-TXT holding "123456" the PIC 9999 counter printed
-      *> 6912 after two GENERATEs.  A silent wrong answer on illegal source.
+      *> §2023:13.18.54.3 SR5: "If the addend is identifier-1, it shall
+      *> specify a numeric data item not defined in the report section."
+      *> (§2002:13.16.52.2 SR4 and §2014:13.18.54.2 SR5 say the same.)
+      *> WS-TXT is an alphanumeric item.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB482N1.
        ENVIRONMENT DIVISION.
@@ -29,7 +27,7 @@
        01 DET-A TYPE DE LINE PLUS 1.
           02 COLUMN 1 PIC X(2) VALUE "D=".
        01 CFT TYPE CF FINAL LINE PLUS 1.
-          02 COLUMN 7 PIC 9999 SUM WS-TXT.
+          02 COLUMN 7 PIC 9999 SUM WS-TXT. *> <<
        PROCEDURE DIVISION.
        MAIN.
            OPEN OUTPUT RPT

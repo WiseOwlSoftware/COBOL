@@ -1,14 +1,17 @@
       *>--- conformance-case
       *> id: 2002-SR-13_16_32_2-1
-      *> rules: [2002-SR-13.16.32.2-1, 2014-SR-13.18.34.2-2]
+      *> rules: [SR-13.18.34.3-2, 2014-SR-13.18.34.2-2,
+      *>    2002-SR-13.16.32.2-1]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: 2002-SR-13_16_32_2-1-ok
+      *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2002:13.16.32.2 SR1 (LINAGE clause). A refusal: the rule
-      *> forbids line 11 of the program below, and WiseOwl refuses it at
-      *> 2002 with COBOL2025 there; a compiler that accepts it fails.
-      *> Placed from the confirmation pass's redraft (WRONG original) by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:13.18.34.3 SR2: "Data-name-1, data-name-2, data-name-3, and
+      *> data-name-4 shall reference elementary unsigned numeric integer
+      *> data items." (§2002:13.16.32.2 SR1 and §2014:13.18.34.2 SR2
+      *> require the same.)
+      *> This leg (unsigned): the operand is a signed item.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. LINTEST.
        ENVIRONMENT DIVISION.
@@ -19,7 +22,7 @@
        DATA DIVISION.
        FILE SECTION.
        FD  PRT-FILE
-           LINAGE IS PAGE-LINES LINES.
+<<         LINAGE IS PAGE-LINES LINES.
        01  PRT-REC PIC X(20).
        WORKING-STORAGE SECTION.
        01  PAGE-LINES PIC S9(3) VALUE 60.
