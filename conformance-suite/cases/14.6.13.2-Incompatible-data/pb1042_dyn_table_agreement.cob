@@ -4,7 +4,11 @@
 *> accept: [2014]
 *> requires: [A.3-46, A.4.4, A.4.12]
 *> source-format: free
+*> portable: unverified
 *>---
+      *> NOT PORTABLE: the external record of B has elements of another size, against "the records shall define the same
+      *> number of bytes" (§2014:13.18.22.3 GR4), and C needs a reading of that rule. The portable test of the rule is
+      *> dynamic_table_disagrees_with_clause.
       *> kb/Work PB1042 - ISO 14.6.13.2 rule 6: "When the internal format of a dynamic-capacity
       *> table, as defined by the implementor, is not correctly formed or does not agree with the
       *> corresponding OCCURS clause an EC-DATA-INCOMPATIBLE exception condition is set to exist."

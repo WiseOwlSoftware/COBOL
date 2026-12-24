@@ -20,7 +20,7 @@
       *> raises the condition, and RESUME goes on after it, so W keeps
       *> its periods. A table of 3 elements agrees and the MOVE is
       *> executed. The 2014 edition has the same rules (§2014:14.6.12.2
-      *> 6), §2014:8.5.1.9.3).
+      *> 6), §2014:8.5.1.9.2).
       *> Fails if the disagreement is not detected (W then shows AB),
       *> or if the condition is raised for the table that agrees.
        >>TURN EC-DATA-INCOMPATIBLE CHECKING ON

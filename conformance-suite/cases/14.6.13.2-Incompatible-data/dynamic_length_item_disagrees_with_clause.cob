@@ -20,7 +20,7 @@
       *> condition, the declarative runs and RESUME goes on after the
       *> MOVE, so W keeps its periods. With 2 characters the content
       *> agrees and the MOVE is executed. The 2014 edition has the same
-      *> rules (§2014:14.6.12.2 5), §2014:8.5.1.9.3).
+      *> rules (§2014:14.6.12.2 5), §2014:8.5.1.9.2).
       *> Fails if the disagreement is not detected (W then shows ABCD),
       *> or if the condition is raised for content that agrees.
        >>TURN EC-DATA-INCOMPATIBLE CHECKING ON
