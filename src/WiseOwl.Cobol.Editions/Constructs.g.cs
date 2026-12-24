@@ -146,6 +146,7 @@ public static class Constructs
     public const string InspectBackward2023 = "inspect-backward-2023";
     public const string InspectConvertingToAll2002 = "inspect-converting-to-all-2002";
     public const string InterfaceDefinition2002 = "interface-definition-2002";
+    public const string IntrinsicFunctionModule = "intrinsic-function-module";
     public const string Invoke2002 = "invoke-2002";
     public const string LabelRecordsRemoved2002 = "label-records-removed-2002";
     public const string LeapSecondDirective2002 = "leap-second-directive-2002";
