@@ -50,6 +50,9 @@ public sealed record ConditionalCompilationResult(MappedText Text, IReadOnlyList
     /// <summary>The reference format each text of the run was read in, by inclusion (<see cref="CopyProcessor.InclusionFormats"/>).</summary>
     public IReadOnlyDictionary<int, ReferenceFormatMap> InclusionFormats { get; init; } = new Dictionary<int, ReferenceFormatMap>();
 
+    /// <summary>The operands of the run's REPLACING phrases and REPLACE statements (<see cref="CopyProcessor.ReplacingOperands"/>).</summary>
+    internal IReadOnlyList<Replacement> ReplacingOperands { get; init; } = [];
+
     /// <summary>The inclusion the 1-based resultant <paramref name="line"/> stands in: the innermost library text that holds it, or
     /// the source text (<see cref="CommentEntryPins.SourceText"/>).</summary>
     public int InclusionAt(int line)

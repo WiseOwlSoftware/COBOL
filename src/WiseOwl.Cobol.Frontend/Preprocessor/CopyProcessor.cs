@@ -135,6 +135,10 @@ public sealed class CopyProcessor(
     /// in free form the other.</summary>
     public IReadOnlyDictionary<int, ReferenceFormatMap> InclusionFormats => _inclusionFormats;
 
+    /// <summary>The operands of every REPLACING phrase of a COPY statement and of every REPLACE statement read so far
+    /// (<see cref="ReplacedWords"/>).</summary>
+    internal List<Replacement> ReplacingOperands { get; } = [];
+
     private readonly List<CopyNameUse> _copyNames = [];
 
     /// <summary>The text-name and library-name of every COPY statement this processor resolved that wrote one as a COBOL word, in
@@ -405,6 +409,7 @@ public sealed class CopyProcessor(
                 nestedCopy: p => ReportPlacement(mapped.LocateAt(p), "a COPY statement is written inside the "
                     + "REPLACING phrase of another COPY statement — " + NestedCopyRule),
                 identifierOperand: p => OnIdentifierOperand(mapped, p));
+            ReplacingOperands.AddRange(replacements);
         }
         if (!c.HasError && c.TryPeek(out w) && w.IsWord("COPY"))
         {

@@ -9,12 +9,32 @@ namespace WiseOwl.Cobol.Frontend.Pipeline;
 
 /// <summary>
 /// ⛔ THE §2023:14.9.28.4 GR14 IMPLICIT-OP FIXED POINT: the text stages (<see cref="TextStages"/>) and the parse
-/// (<see cref="GroupParse"/>) re-run, each pass with the implicit PUSH ALL / POP ALL the previous parse placed, until the parse places the
-/// program they were run with. The one home of the loop and its speculation bound (<see cref="EndPerformLocator"/> finds an END-PERFORM the
-/// pass read in the wrong format); <see cref="FrontendDriver"/> composes it.
+/// (<see cref="GroupParse"/>) re-run, each pass with the implicit PUSH ALL / POP ALL the previous pass placed, until a pass places the
+/// program it was run with. <see cref="FrontendDriver"/> composes it.
+/// <para><b>The ops.</b> "An implicit PUSH ALL … is assumed at the end of imperative-statement-1. Immediately preceding the END PERFORM
+/// phrase, there is an implicit POP ALL" (§2023:14.9.28.4 GR14). ALL is every pushable directive (§2023:7.3.22.4 GR2), and each stage of
+/// the front end holds its own share of that state before the parse that can place the two ops: the reference-format normalizer holds
+/// the SOURCE FORMAT in force, the conditional-compilation driver the compilation-variable table and the frontend-inline FLAG
+/// options. A &gt;&gt;DEFINE or &gt;&gt;SOURCE FORMAT written in a WHEN phrase would therefore outlive END-PERFORM. Each op is keyed in
+/// the frame of the stage that applies it: the driver's state encounters (<see cref="ConditionalCompilationResult.KeyImplicitOps"/>)
+/// and the physical lines the normalizer reads (<see cref="ImplicitFormatOps.Place"/>). Both keyings keep only brackets that enclose a
+/// state change, so an ordinary source is read once.</para>
+/// <para><b>Which line is an END-PERFORM phrase</b> is circular where a handler changes the reference format: the phrase restores the format
+/// its own line is read in. One rule decides it for every line, and no line is judged by its look: a line is what the format in force
+/// makes of it as long as the text goes on rightly; where the text goes wrong, the last line before that place which closes a PERFORM
+/// when it is read in the format that PERFORM saved is taken as its phrase, and the text is read again from there; where that goes
+/// wrong too, the line before it is tried, and so on back to the start of the sentence
+/// (<see cref="EndPerformLocator"/> reads each pass so). When none of them helps, the failure is the source's own: it stays, and the
+/// text after it is read by the same rule.</para>
 /// </summary>
 internal sealed class ImplicitOpFixedPoint(FrontendOptions options, TextStages textStages, GroupParse groupParse)
 {
+    /// <summary>How many phrases may be tried in a sentence before the failure it holds is taken as the source's own. What bounds the cost
+    /// of a source that is no COBOL.</summary>
+    private const int MaxTrials = 200;
+
+    private readonly EditionInfo _edition = EditionInfo.Of(options.DialectLevel, options.Permissive);
+
     /// <summary>How often the last <see cref="Run"/> ran the stages and the parse, and how many lines the locator read again: what a
     /// source with an exception-checking PERFORM costs beyond one reading.</summary>
     internal int Passes { get; private set; }
@@ -22,130 +42,188 @@ internal sealed class ImplicitOpFixedPoint(FrontendOptions options, TextStages t
     /// <inheritdoc cref="Passes"/>
     internal int LinesReadAgain { get; private set; }
 
+    /// <summary>The implicit ops a pass runs with, in the frames of the two stages that apply them.</summary>
+    private sealed record PlacedOps(IReadOnlyList<KeyedDirectiveOp> Keyed, ImplicitFormatOps Format)
+    {
+        public static readonly PlacedOps None = new([], ImplicitFormatOps.None);
+
+        public bool Equals(PlacedOps? other) => other is not null && Format.Equals(other.Format) && Keyed.SequenceEqual(other.Keyed);
+
+        public override int GetHashCode() => HashCode.Combine(Keyed.Count, Format);
+    }
+
+    /// <summary>One run of the stages and the parse.</summary>
+    /// <param name="Result">What the pass says of the source, whichever exit takes it (the tree joins it only at the converged exit).</param>
+    private sealed record Pass(PlacedOps RanWith, DiagnosticBag Diagnostics, FrontendResult Result, MappedText Text,
+        ConditionalCompilationResult Texts, Parsing.CobolParserCore.CompilationUnitContext Tree, bool Parsed,
+        IList<Antlr4.Runtime.IToken> Tokens, IReadOnlyList<OtherDebuggingReading> OtherDebuggingReadings)
+    {
+        public PlacedOps Place(IReadOnlyList<DirectiveStackOp> ops) =>
+            new(Texts.KeyImplicitOps(ops), ImplicitFormatOps.Place(ops, Text.Lines, Texts.InclusionFormats, Texts.InclusionAt));
+    }
+
+    /// <summary>The text read with some lines taken as phrases, to the first place it goes wrong.</summary>
+    /// <param name="Pass">The pass that runs with the ops it places in the text before that place; when none does, the first
+    /// pass that did not parse.</param>
+    /// <param name="Settled">Whether there is such a pass, and it reads a phrase at each of <paramref name="Phrases"/>.</param>
+    /// <param name="Phrases">The lines taken as phrases.</param>
+    private sealed record TextReading(Pass Pass, EndPerformLocator.Reading Found, IReadOnlyList<DirectiveStackOp> Ops, bool Settled,
+        IReadOnlyList<EndPerformLocator.PhrasePlace> Phrases)
+    {
+        private readonly HashSet<(EndPerformLocator.PhrasePlace, int)> _tried = [];
+
+        public int? FailedAt => Found.FailedAt;
+
+        /// <summary>The last line before the failure that may be a phrase and was not tried yet; null when there is none.</summary>
+        public EndPerformLocator.Phrase? NextToTry()
+        {
+            for (int i = Found.MayBePhrases.Count - 1; i >= 0; i--)
+                if (_tried.Add((Found.MayBePhrases[i].Place, Found.MayBePhrases[i].SavedAt))) return Found.MayBePhrases[i];
+            return null;
+        }
+
+        /// <summary>This reading, gone on with after its failure.</summary>
+        public TextReading GoneOnAs(TextReading further)
+        {
+            if (ReferenceEquals(Pass, further.Pass)) further._tried.UnionWith(_tried);
+            return further;
+        }
+    }
+
     /// <summary>Run the stages over <paramref name="raw"/> to the fixed point; the diagnostics of the pass that is the compilation's answer
     /// go to <paramref name="diagnostics"/>, and the facts of that pass are the result.</summary>
     public FrontendResult Run(string raw, string sourcePath, DiagnosticBag diagnostics)
     {
-        // ISO §2023:14.9.28.4 GR14: "An implicit PUSH ALL … is assumed at the end of
-        // imperative-statement-1. Immediately preceding the END PERFORM phrase, there is an implicit POP ALL". ALL is
-        // EVERY pushable directive (§2023:7.3.22.4 GR2), and each stage of the front end holds its own share of that state
-        // BEFORE the parse that can place the two ops: the reference-format normalizer holds the SOURCE FORMAT in force,
-        // the conditional-compilation driver the compilation-variable table and the frontend-inline FLAG options. A
-        // >>DEFINE or >>SOURCE FORMAT written in a WHEN phrase would therefore outlive END-PERFORM. The stages re-run with
-        // the ops the previous parse placed — each keyed in ITS frame: to the driver's state encounters
-        // (ConditionalCompilationResult.KeyImplicitOps) and to the physical lines of the file the normalizer reads
-        // (ImplicitFormatOps.Place) — until the parse places the same program they were run with. Both keyings keep only
-        // brackets that enclose a state change, so an ordinary source converges on the FIRST pass. Convergence: the ops of
-        // a pass change only the text AFTER the first directive whose state they change, so each pass settles at least
-        // one more directive (an encounter of the driver, a written format directive of the normalizer).
-        IReadOnlyList<KeyedDirectiveOp> implicitOps = [];
-        var formatOps = ImplicitFormatOps.None;
-        // The FIRST pass that did not parse, whose errors are the answer when no run settles.
-        (DiagnosticBag Diagnostics, FrontendResult Result)? firstFailure = null;
-        // A line that is a remark in the format in force and an END-PERFORM in the other (EndPerformLocator) is read as the remark
-        // first; a source that is no legal text so is read a second time with such a line as the phrase, and when it is none that way
-        // either, the answer is the first reading's.
-        bool hasRemark = false;
-        (DiagnosticBag Diagnostics, FrontendResult Result)? remarksFailure = null;
-        // The ops of every pass of the reading: a pass depends on them alone, so one that would run with those of an earlier pass
-        // begins a cycle, and the text settles no more.
-        var ran = new List<(IReadOnlyList<KeyedDirectiveOp> Implicit, ImplicitFormatOps Format)> { (implicitOps, formatOps) };
         Passes = LinesReadAgain = 0;
-        for (int pass = 1; ; pass++)
+        var first = RunPass(raw, sourcePath, PlacedOps.None);
+        // A handler can change no state a stage before the parse holds: the pass is the answer.
+        if (!(first.Result.Directives.HasLineScopedEvents() || first.Texts.Encounters.Any(e => e.ChangesState)
+              || first.Texts.InclusionFormats.Values.Any(f => f.DirectiveLines.Count > 0)))
+            return Answer(first, [], first.Parsed, diagnostics);
+
+        TextReading Read(Pass pass, IReadOnlyList<EndPerformLocator.PhrasePlace> phrases, int conceded, bool trial) =>
+            Settle(raw, sourcePath, pass, phrases, conceded, trial);
+
+        // The readings of the sentence that goes wrong, each with one phrase more than the one before it.
+        var open = new Stack<TextReading>();
+        var start = Read(first, [], conceded: 0, trial: false);
+        var best = start;   // the one that goes on furthest
+        open.Push(start);
+        Pass? refused = first.Diagnostics.HasErrors ? first : null;
+        int conceded = 0, trials = 0;
+        while (true)
         {
-            Passes++;
-            // Every stage from the normalizer on reports into THIS pass's bag; only the converged pass's diagnostics
-            // are the compilation's (a DEFINE's SR2 redefinition, a FLAG warning or a line's reference-format gate
-            // depends on the state in effect).
-            var preprocessSpan = PhaseTimings.Begin(CompilePhase.Preprocess);
-            var (passDiagnostics, referenceFormatGates, processed, directives, encounters, formats, copyNames, trace) =
-                textStages.Run(raw, sourcePath, implicitOps, formatOps);
-            preprocessSpan.Dispose();
-            var passLineMap = new SourceLineMap(processed.Lines);
-            var passAreas = new FixedFormAreas(passLineMap, formats);
-            int diagnosticsBeforeLexing = passDiagnostics.Diagnostics.Count;
-            var lexParseSpan = PhaseTimings.Begin(CompilePhase.LexParse);
-            var (tree, parsed, sourceDebuggingLines, commentLines, textClasses, otherDebuggingReadings, tokens) = groupParse.LexAndParse(processed.Text, sourcePath, directives.CobolWordsMap, passDiagnostics, passAreas, referenceFormatGates);
-            lexParseSpan.Dispose();
-            // What the source listing reads of this pass (DESIGN-listing.md section 4.4): taken from the SAME pass as the line map.
-            var listed = new ListedPass(trace, formats, options.RecordsListing ? SourceUnitFacts.Read(tree, recovered: !parsed) : null, processed.Text,
-                textClasses);
-            // A debugging line the §2023:6.5 walk passed over as a comment between the parts of a literal, and that the unit's
-            // WITH DEBUGGING MODE makes source, is a source line there.
-            referenceFormatGates.OnSourceDebuggingLines(
-                sourceDebuggingLines.Select(t => passLineMap.Origin(t.Line)).OfType<SourceOrigin>());
-            // The COBOL-85 `*>` the text stages left in the text, judged now that the debugging comment treatment has said which
-            // of it is comment.
-            referenceFormatGates.ReportSurvivingFloatingComments(commentLines, diagnosticsBeforeLexing);
-            // What this pass says of the source, whichever exit takes it (the tree joins it only at the converged exit).
-            var passResult = new FrontendResult(null, passLineMap, directives, passAreas, copyNames, listed)
-                { OmittedCobolWords = encounters.OmittedCobolWords };
-            bool mayMatter = directives.HasLineScopedEvents() || encounters.Encounters.Any(e => e.ChangesState)
-                || encounters.InclusionFormats.Values.Any(f => f.DirectiveLines.Count > 0);
-            // The ops are wanted even when the parse reported errors: the state an op restores is what MISREADS the text after it
-            // (a handler's >>SOURCE FORMAT left in force turns the lines that follow END-PERFORM into syntax errors), so the very
-            // error that stops the parse is often the symptom of the missing op. The text read in the wrong format may also
-            // parse, as other statements than the ones written. So the tokens say whether a phrase was misread, and place the ops
-            // of a pass that misread one or did not parse; the tree places those of a pass that did neither.
-            IReadOnlyList<DirectiveStackOp> ops = [];
-            if (mayMatter)
+            var last = open.Peek();
+            if (last.FailedAt is null || !last.Settled)
             {
-                var locator = new EndPerformLocator(tokens, tree.TokenRetypes, processed, encounters.InclusionFormats, encounters.InclusionAt,
-                    EditionInfo.Of(options.DialectLevel, options.Permissive), passDiagnostics,
-                    remarksArePhrases: remarksFailure is not null);
-                var (read, misread, remark) = locator.Read();
-                hasRemark |= remark;
-                LinesReadAgain += locator.LinesReadAgain;
-                ops = misread || !parsed ? read : ExceptionPerformDirectiveScope.ImplicitOps(tree);
+                bool isWhole = last.Settled && !last.Found.PassedAMisreadPhrase;
+                if (!isWhole && !last.Pass.Diagnostics.HasErrors)
+                    return Answer(refused ?? throw new InvalidOperationException(
+                        "the §2023:14.9.28.4 GR14 implicit-op fixed point did not converge (kb/Work PB1066): no pass runs with the ops it "
+                        + "places, and none reports an error"), [], parsed: false, diagnostics);
+                return Answer(last.Pass, last.Ops, isWhole && last.Pass.Parsed, diagnostics);
             }
-            var keyed = encounters.KeyImplicitOps(ops);
-            var placed = ImplicitFormatOps.Place(ops, processed.Lines, encounters.InclusionFormats, encounters.InclusionAt);
-            bool settled = keyed.SequenceEqual(implicitOps) && placed.Equals(formatOps);
-            if (settled && parsed && !(hasRemark && passDiagnostics.HasErrors))
+            if (trials < MaxTrials && last.NextToTry() is { } phrase)
             {
-                foreach (var d in passDiagnostics.Diagnostics) diagnostics.Add(d);
-                diagnostics.AddCompileOutput(passDiagnostics.CompileOutput);
-                return passResult with
+                trials++;
+                var ranWith = last.Pass.Place(phrase.Ops);
+                if (ranWith.Equals(last.Pass.RanWith)) continue;
+                var tried = Read(RunPass(raw, sourcePath, ranWith), [.. last.Phrases, phrase.Place], Math.Max(conceded, phrase.At - 1), trial: true);
+                if (tried.Pass.Diagnostics.HasErrors) refused ??= tried.Pass;
+                if (!tried.Settled) continue;
+                if (tried.FailedAt is null || tried.Found.WholeThrough >= phrase.At)
                 {
-                    Tree = tree, Directives = directives.WithStackOps(ops), OtherDebuggingReadings = otherDebuggingReadings,
-                };
-            }
-            // A pass that did not parse is no answer while its tokens place GR14 brackets it did not run with: those restore state
-            // the unparsable text depends on. Each re-run settles at least one more bracket (the text before a bracket's first
-            // state-changing directive reads the same under every program), so the re-runs are bounded by the directives the
-            // text holds.
-            if (!settled && pass <= SpeculationBound(encounters) && !ran.Any(r => placed.Equals(r.Format) && keyed.SequenceEqual(r.Implicit)))
-            {
-                if (!parsed) firstFailure ??= (passDiagnostics, passResult);
-                implicitOps = keyed;
-                formatOps = placed;
-                ran.Add((implicitOps, formatOps));
+                    // The sentence is whole, and its phrases with it.
+                    open.Clear();
+                    (start, best, trials) = (tried, tried, 0);
+                }
+                else if (tried.FailedAt > best.FailedAt || tried.FailedAt == best.FailedAt && ReferenceEquals(best, start)) best = tried;
+                open.Push(tried);
                 continue;
             }
-            if (!settled && parsed && firstFailure is null && remarksFailure is null)
-                throw new InvalidOperationException(
-                    "the §2023:14.9.28.4 GR14 implicit-op fixed point did not converge (kb/Work PB1066) — each pass must "
-                    + "settle at least one more directive");
-            // The run that settles read every line in the format in force there, so its errors are the source's own. A text no
-            // run of which settles has no reading at all (the line of a COPY statement whose library text holds the phrase that would
-            // restore the format the line needs): what the FIRST run that did not parse says of it is said.
-            var failure = settled ? (passDiagnostics, passResult) : firstFailure ?? (passDiagnostics, passResult);
-            if (hasRemark && remarksFailure is null)
+            if (open.Count > 1 && trials < MaxTrials)
             {
-                // It goes on from the ops the first reading ended with, so a line it refuses is one no other phrase explains.
-                (remarksFailure, firstFailure, pass) = (failure, null, 0);
-                ran = [(implicitOps, formatOps)];
+                open.Pop();
                 continue;
             }
-            var (finalDiagnostics, final) = remarksFailure ?? failure;
-            foreach (var d in finalDiagnostics.Diagnostics) diagnostics.Add(d);
-            diagnostics.AddCompileOutput(finalDiagnostics.CompileOutput);   // a DISPLAY directive's lines belong to the pass whose result this is
-            return final with { Directives = final.Directives.WithStackOps([]) };
+            // No phrase explains the failure: it is the source's own.
+            conceded = best.FailedAt!.Value;
+            open.Clear();
+            start = best = best.GoneOnAs(Read(best.Pass, best.Phrases, conceded, trial: false));
+            open.Push(start);
         }
     }
 
-    /// <summary>How many passes the §2023:14.9.28.4 GR14 fixed point may take: each settles at least one more directive — an
-    /// encounter of the conditional-compilation driver or a written format directive of the normalizer — plus the final
+    /// <summary>The text from <paramref name="pass"/> on, with the ops of the PERFORMs closed before the place it goes wrong: a pass that ran
+    /// with others is run again, for those restore state the text before that place may depend on. Each run settles at least one more
+    /// directive (the text before a bracket's first state-changing directive reads the same under every program), so the runs are
+    /// bounded by the directives the text holds; a pass depends on its ops alone, so one that would run with those of an earlier
+    /// one begins a cycle, and the text settles no more.</summary>
+    private TextReading Settle(string raw, string sourcePath, Pass pass, IReadOnlyList<EndPerformLocator.PhrasePlace> phrases, int conceded, bool trial)
+    {
+        var ran = new HashSet<PlacedOps>();
+        Pass? firstFailure = null;
+        while (true)
+        {
+            var locator = new EndPerformLocator(pass.Tokens, pass.Tree.TokenRetypes, pass.Text, pass.Texts, _edition, pass.Diagnostics,
+                pass.RanWith.Format, conceded, trial);
+            var found = locator.Read();
+            LinesReadAgain += locator.LinesReadAgain;
+            if (!phrases.All(found.PhrasesRead.Contains)) return new(pass, found, found.Ops, Settled: false, phrases);
+            // The tokens place the ops of a text that goes wrong or did not parse, and the tree those of one that is whole.
+            var ops = found.FailedAt is null && pass.Parsed ? ExceptionPerformDirectiveScope.ImplicitOps(pass.Tree) : found.Ops;
+            var placed = pass.Place(ops);
+            if (placed.Equals(pass.RanWith)) return new(pass, found, ops, Settled: true, phrases);
+            if (!pass.Parsed) firstFailure ??= pass;
+            if (!ran.Add(pass.RanWith) || ran.Contains(placed) || ran.Count > SpeculationBound(pass.Texts))
+                return new(firstFailure ?? pass, found, ops, Settled: false, phrases);
+            pass = RunPass(raw, sourcePath, placed);
+        }
+    }
+
+    private Pass RunPass(string raw, string sourcePath, PlacedOps ranWith)
+    {
+        Passes++;
+        // Every stage from the normalizer on reports into THIS pass's bag; only the answer's diagnostics are the compilation's (a
+        // DEFINE's SR2 redefinition, a FLAG warning or a line's reference-format gate depends on the state in effect).
+        var preprocessSpan = PhaseTimings.Begin(CompilePhase.Preprocess);
+        var (passDiagnostics, referenceFormatGates, processed, directives, encounters, formats, copyNames, trace) =
+            textStages.Run(raw, sourcePath, ranWith.Keyed, ranWith.Format);
+        preprocessSpan.Dispose();
+        var passLineMap = new SourceLineMap(processed.Lines);
+        var passAreas = new FixedFormAreas(passLineMap, formats);
+        int diagnosticsBeforeLexing = passDiagnostics.Diagnostics.Count;
+        var lexParseSpan = PhaseTimings.Begin(CompilePhase.LexParse);
+        var (tree, parsed, sourceDebuggingLines, commentLines, textClasses, otherDebuggingReadings, tokens) = groupParse.LexAndParse(processed.Text, sourcePath, directives.CobolWordsMap, passDiagnostics, passAreas, referenceFormatGates);
+        lexParseSpan.Dispose();
+        // What the source listing reads of this pass (DESIGN-listing.md section 4.4): taken from the SAME pass as the line map.
+        var listed = new ListedPass(trace, formats, options.RecordsListing ? SourceUnitFacts.Read(tree, recovered: !parsed) : null, processed.Text,
+            textClasses);
+        // A debugging line the §2023:6.5 walk passed over as a comment between the parts of a literal, and that the unit's
+        // WITH DEBUGGING MODE makes source, is a source line there.
+        referenceFormatGates.OnSourceDebuggingLines(
+            sourceDebuggingLines.Select(t => passLineMap.Origin(t.Line)).OfType<SourceOrigin>());
+        // The COBOL-85 `*>` the text stages left in the text, judged now that the debugging comment treatment has said which
+        // of it is comment.
+        referenceFormatGates.ReportSurvivingFloatingComments(commentLines, diagnosticsBeforeLexing);
+        var passResult = new FrontendResult(null, passLineMap, directives, passAreas, copyNames, listed)
+            { OmittedCobolWords = encounters.OmittedCobolWords };
+        return new(ranWith, passDiagnostics, passResult, processed, encounters, tree, parsed, tokens, otherDebuggingReadings);
+    }
+
+    /// <summary>What <paramref name="pass"/> says of the source is the compilation's answer, and its tree with <paramref name="ops"/> when the
+    /// text <paramref name="parsed"/>.</summary>
+    private static FrontendResult Answer(Pass pass, IReadOnlyList<DirectiveStackOp> ops, bool parsed, DiagnosticBag diagnostics)
+    {
+        foreach (var d in pass.Diagnostics.Diagnostics) diagnostics.Add(d);
+        diagnostics.AddCompileOutput(pass.Diagnostics.CompileOutput);   // a DISPLAY directive's lines belong to the pass whose result this is
+        return parsed
+            ? pass.Result with { Tree = pass.Tree, Directives = pass.Result.Directives.WithStackOps(ops), OtherDebuggingReadings = pass.OtherDebuggingReadings }
+            : pass.Result with { Directives = pass.Result.Directives.WithStackOps([]) };
+    }
+
+    /// <summary>How many passes a reading may take to settle: each settles at least one more directive (an
+    /// encounter of the conditional-compilation driver or a written format directive of the normalizer), plus the final
     /// confirming pass and one for the unrestored first run.</summary>
     private static int SpeculationBound(ConditionalCompilationResult encounters) =>
         encounters.Encounters.Count + encounters.InclusionFormats.Values.Sum(f => f.DirectiveLines.Count) + 2;

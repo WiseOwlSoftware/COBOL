@@ -31,11 +31,12 @@ internal static class ReplaceStatementProcessor
     /// statement's scope at the edition's own boundary (<see cref="EditionInfo.ReplaceScopeEndsWithSeparatelyCompiledProgram"/>);
     /// the diagnostics are reported only when <paramref name="diagnostics"/> is given (the line-map replay passes none).</para>
     /// <para><paramref name="matched"/>, when given, is told the offset in <paramref name="mapped"/> at which each replacing
-    /// action's match begins: the source listing's record of the lines REPLACE changed (DESIGN-listing.md section 4.4).</para>
+    /// action's match begins: the source listing's record of the lines REPLACE changed (DESIGN-listing.md section 4.4).
+    /// <paramref name="operandsRead"/>, when given, receives the operands of each statement.</para>
     /// </summary>
     internal static MappedText ApplyReplaceStatements(MappedText mapped, EditionInfo edition,
         DiagnosticBag? diagnostics = null, IReadOnlyDictionary<string, ReferenceFormatMap>? formats = null,
-        Action<int>? matched = null)
+        Action<int>? matched = null, List<Replacement>? operandsRead = null)
     {
         string text = mapped.Text;
         var w = new OriginWriter();
@@ -156,6 +157,7 @@ internal static class ReplaceStatementProcessor
                                 + "(empty ==== deletes)"),
                         mapped.LocateAt(p), default);
                 });
+                operandsRead?.AddRange(operands);
                 states.Replacing(operands, also);
             }
             statement.ExpectSeparatorPeriod();
