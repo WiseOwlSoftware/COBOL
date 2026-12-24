@@ -376,6 +376,7 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
         if (source is BoundFieldOperand { Place: var sendingPlace } && sendingPlace.Item.Pic is { IsFloat: true } sp && sp.Usage == pic.Usage)
             return StorageForm(NumericRenderer.FloatCarrier(Tree.Places, sendingPlace, SendingRef.SameUsageMove), target, receiverProfile);
         NumX value = AllLiteralNumber(source, target) ?? num.AsNum(source, ReceiverContext.SendingTo(pic), SendingRef.MoveToNumeric, keepWide: true);
+        SendersSignCapture? signed = SendersSignStore.CanSendNegativeZero(source) ? SendersSign(source, ref value) : null;
         if (!value.Exact) value = NumericRenderer.LowerWide(value);
         // §2023:14.9.25.4 GR6d.4a: "If the algebraic value of the sending operand is farther from zero than is permitted by the usage specifications of the receiving
         // data item, the EC-DATA-OVERFLOW exception condition is set to exist" — a FATAL condition (Table 13), MOVE-only. THE TEST IS ON THE ALGEBRAIC VALUE, so a
@@ -390,6 +391,9 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
                     ? b.Call(RuntimeRefs.CobolFloat.StoreSingleChecked, null, NumericRenderer.RealOf(value))
                     : b.Call(RuntimeRefs.CobolFloat.StoreScaledSingleChecked, null, NumericRenderer.ScaledSingleNode(value))
                 : b.Convert(NumericRenderer.RealOf(value), carrier, ConversionKind.Identity);
+        // ⛔ THE SIGN IS THE SENDER'S over a zero too (§2023:14.9.25.4 GR6d.2.a): the item's binary64 or binary32 represents it, and the conversion by value does not.
+        if (signed is { } s)
+            stored = s.Wrap(b, b.Call(pic.IsSingle ? RuntimeRefs.CobolFloat.SendersSignSingle : RuntimeRefs.CobolFloat.SendersSign, null, stored, s.Negative));
         // A WINDOWED float receiver (Tier-B / image-stored) re-encodes as its IEEE window bytes.
         return StorageForm(stored, target, receiverProfile);
     }
@@ -400,14 +404,15 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
     /// at the receiver scale (MOVE truncates toward zero — §2023:14.6.8.2 GR2/GR4) through the ordinary store; a function whose value is on the exact wide form is
     /// TRANSFERRED at the receiver's scale, unchecked as a MOVE is, so the store keeps the value's own low-order digits (§2023:14.6.8.2 4: "transferred to the receiving
     /// digits with zero fill or truncation on either end as required"); and every carrier stores through the ONE store (<see cref="NumericRenderer.StoreNode"/>), narrowed
-    /// to the receiver's carrier (<see cref="NumValue.Narrowed"/>). ⛔ AT 1985 AND 2002 THE SIGN IS THE SENDING OPERAND'S (§1985:VI.6.19.4 GR4b.1): an image-carried
+    /// to the receiver's carrier (<see cref="NumValue.Narrowed"/>). ⛔ THE SIGN IS THE SENDER'S (§2023:14.9.25.4 GR6d.2.a, §1985:VI.6.19.4 GR4b.1): an image-carried
     /// sign holder is written with the sender's sign over a zero result (<see cref="SendersSign"/>).</summary>
     private EmitExpr FixedPointConverted(BoundOperand source, DataItem target, CobolRounding rounding, bool raiseOnSizeError, bool unroundedCompute, EmitExpr? receiverProfile)
     {
         var b = B;
+        if (SendersSignStore.IsPackedCopy(source, target)) return NumericMove.PackedCopy(b, Tree.Places, ((BoundFieldOperand)source).Place);
         NumX n = AllLiteralNumber(source, target) ?? num.AsNum(source, ReceiverContext.SendingTo(target.Pic), SendingRef.MoveToNumeric, keepWide: true);
         if (unroundedCompute) n = num.SidiMovedUnrounded(n);
-        SendersSignCapture? signed = SendersSignStore.KeepsSendersSign(ctx.Data.DialectLevel, source, target) ? SendersSign(source, ref n) : null;
+        SendersSignCapture? signed = SendersSignStore.KeepsSendersSign(source, target) ? SendersSign(source, ref n) : null;
         int scale = target.OperandPic!.ReceiverScale();   // the ONE receiver-scale rule
         n = NumericRenderer.TransferWide(n, scale, rounding, checkedTransfer: raiseOnSizeError, target.OperandPic!.IsUnsignedWideBinary,
             raiseOnSizeError || rounding == CobolRounding.Prohibited ? 0 : target.OperandPic!.NativeBinaryBits);
@@ -437,10 +442,12 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
             Capture is var (value, variable) ? b.Conditional(b.IsPattern(value, b.VarPattern(), variable), store, b.Default(store.Type)) : store;
     }
 
-    /// <summary>⛔ THE SIGN OF THE SENDING OPERAND OF A 1985 OR 2002 NUMERIC STORE (§1985:VI.6.19.4 GR4b.1; DESIGN-data-model §2.1.1), read from what the operand IS,
-    /// never from the truncated value: a negative literal is negative at compile time; an image-carried sign holder's sign is the one its characters carry, a negative
-    /// zero's included (<c>CobolNum.ImageIsNegative</c>, so a negative zero moved on stays negative); every other sender's is its value's. ⛔ THE SENDER IS READ ONCE
-    /// (§1985:VI.6.19.4 GR2: a subscript, reference modifier or function-identifier "is evaluated only once"): the one read is CAPTURED and both the sign and the value
+    /// <summary>⛔ THE SIGN OF THE SENDING OPERAND OF A NUMERIC STORE (§2023:14.9.25.4 GR6d.2.a, §1985:VI.6.19.4 GR4b.1; DESIGN-data-model §2.1.1), read from what the operand IS,
+    /// never from the truncated value: a negative literal is negative at compile time; an image-carried sign holder's sign is the one its characters or its sign nibble carry, a
+    /// negative zero's included (<c>CobolNum.ImageIsNegative</c>, so a negative zero moved on stays negative); a floating-point item's is its content's, sign bit included
+    /// (<c>CobolNum.IsNegativeContent</c>); a function that returns the content of an argument has that content's (<see cref="IntrinsicRenderer.SelectedContent"/>); every other
+    /// sender's is its value's. ⛔ THE SENDER IS READ ONCE
+    /// (§2023:14.9.25.4 GR1, §1985:VI.6.19.4 GR2: a subscript, reference modifier or function-identifier "is evaluated only once"): the one read is CAPTURED and both the sign and the value
     /// read the capture (<paramref name="n"/> is rewritten to read it). An image sender's capture is its image, and its value is decoded from it by the one windowed
     /// reader the place's own numeric read uses (<see cref="NumericRenderer.WindowedNode"/>); any other sender's capture is its value.</summary>
     private SendersSignCapture SendersSign(BoundOperand source, ref NumX n)
@@ -449,7 +456,7 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
         switch (source)
         {
             case BoundNumericLiteral:
-                return new(b.Constant(Bool, true), null);   // SendersSignStore.SenderMayBeNegative admitted it: a minus sign and a non-zero digit
+                return new(b.Constant(Bool, true), null);   // SendersSignStore admitted it: it is written with a minus sign
             // (a reference-modified sender never reaches here: it is alphanumeric, so SenderMayBeNegative refused it)
             case BoundFieldOperand { Place: not TableAllPlace and var place } when SendersSignStore.HoldsNegativeZero(place.Item):
             {
@@ -460,10 +467,13 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
             }
             default:
             {
+                bool content = SendersSignStore.CanSendNegativeZero(source);
+                if (source is BoundComputedOperand { IsNumericFunctionValue: true, Expr: BoundIntrinsicCall call } && num.Intrinsics.SelectedContent(call) is { } selected) n = selected;
                 var variable = b.NewLocal(ctx.Names.Next(NameStems.SenderHeld), n.Node.Type);
                 var value = n.Node;
                 n = n with { Node = b.Load(b.LocalAt(variable)), WithPrecision = null };
-                return new(b.Call(IsNegativeOf(value.Type), null, b.Load(b.LocalAt(variable))), (value, variable));
+                var isNegative = content && value.Type is PrimitiveType { Kind: Primitive.Double } ? RuntimeRefs.CobolNum.IsNegativeContent : IsNegativeOf(value.Type);
+                return new(b.Call(isNegative, null, b.Load(b.LocalAt(variable))), (value, variable));
             }
         }
     }
@@ -479,7 +489,7 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
         _ when EmitTypeText.Same(type, RuntimeRefs.Types.CobolDec) => RuntimeRefs.CobolNum.IsNegative_CobolDec,
         _ when EmitTypeText.Same(type, RuntimeRefs.Types.CobolWide) => RuntimeRefs.CobolNum.IsNegative_CobolWide,
         _ when EmitTypeText.Same(type, RuntimeRefs.Types.CobolExact) => RuntimeRefs.CobolNum.IsNegative_CobolExact,
-        _ => throw new InvalidOperationException($"a 1985 or 2002 sign holder's sending value of type {EmitTypeText.Format(type)} has no CobolNum.IsNegative overload"),
+        _ => throw new InvalidOperationException($"a sign holder's sending value of type {EmitTypeText.Format(type)} has no CobolNum.IsNegative overload"),
     };
 
     private static readonly PrimitiveType StringType = new(Primitive.String);

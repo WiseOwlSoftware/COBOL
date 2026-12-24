@@ -104,13 +104,16 @@ internal sealed class RepositoryIndexCache : IRepositoryProvider
 
     /// <summary>What <see cref="Load"/> read: the records (by unit kind and folded externalized name), and the <paramref name="Entry"/> whose build they are (the located one, or
     /// the one located again after another build replaced it).</summary>
-    private sealed record Loaded(RepositoryEntry Entry, IReadOnlyDictionary<(RepositoryUnitKind Kind, string Name), RepositoryRecord> Records);
+    private sealed record Loaded(RepositoryEntry Entry, IReadOnlyDictionary<(RepositoryUnitKind Kind, string Name), RepositoryRecord> Records,
+        IReadOnlyDictionary<MethodRecord, MethodCrossing> Crossings);
 
     /// <summary>A unit an entry publishes: its record, where it was found (<paramref name="Origin"/>, <paramref name="Registrar"/>
     /// the entry's registrar type, which names the module's namespace) and — for a program or a function, whose record is
     /// decoded as soon as it is found — the <paramref name="Decoded"/> signature. A class's or an interface's record is decoded when
-    /// it is IMPORTED (<see cref="ImportedOoSymbols.Class"/>), because decoding names other classes, which must be able to name this one.</summary>
-    internal sealed record Hit(RepositoryRecord Record, DecodedRecord? Decoded, RepositoryEntryOrigin Origin, string? Registrar)
+    /// it is IMPORTED (<see cref="ImportedOoSymbols.Class"/>), because decoding names other classes, which must be able to name this one.
+    /// <paramref name="Crossings"/> are the CLR crossings of the entry's methods.</summary>
+    internal sealed record Hit(RepositoryRecord Record, DecodedRecord? Decoded, RepositoryEntryOrigin Origin, string? Registrar,
+        IReadOnlyDictionary<MethodRecord, MethodCrossing> Crossings)
     {
         /// <summary>The decoded signature of a program or a function.</summary>
         public CalleeSignature Signature => Decoded!.Signature;
@@ -339,9 +342,9 @@ internal sealed class RepositoryIndexCache : IRepositoryProvider
                 var origin = new RepositoryEntryOrigin(read.Path, read.Mvid, unit.Kind, record.ExternalizedName, read.AssemblyName);
                 if (unit.Kind is RepositoryUnitKind.Class or RepositoryUnitKind.Interface or RepositoryUnitKind.Expansion
                     or RepositoryUnitKind.ParameterizedClass or RepositoryUnitKind.ParameterizedInterface)
-                    hit = new Hit(record, null, origin, read.Registrar);   // decoded when imported (Class), once it can be named; a skeleton is source
+                    hit = new Hit(record, null, origin, read.Registrar, loaded.Crossings);   // decoded when imported (Class), once it can be named; a skeleton is source
                 else if (Decode(read.Path, record, report) is { } decoded)
-                    hit = new Hit(record, decoded, origin, read.Registrar);
+                    hit = new Hit(record, decoded, origin, read.Registrar, loaded.Crossings);
             }
         }
         // A refused answer is remembered only when it was reported, so a quiet look (a later entry's REPO-2 compare) never
@@ -397,7 +400,7 @@ internal sealed class RepositoryIndexCache : IRepositoryProvider
                 {
                     var outcome = RepositoryReader.Read(index);
                     if (outcome.Failure is RepositoryReadFailure.None)
-                        loaded = new Loaded(entry, outcome.Records.ToDictionary(r => (r.Kind, CobolNames.Fold(r.ExternalizedName))));
+                        loaded = new Loaded(entry, outcome.Records.ToDictionary(r => (r.Kind, CobolNames.Fold(r.ExternalizedName))), outcome.Crossings);
                     else if (report)
                         switch (outcome.Failure)
                         {

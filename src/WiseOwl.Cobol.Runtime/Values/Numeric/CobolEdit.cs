@@ -258,7 +258,7 @@ public static partial class CobolEdit
         // and editing rules in 13.18.40", so a sending -0.001 into PIC -9.99 stores the value ZERO (§2023:8.8.4.2.4 says
         // the same of comparisons: "Zero is considered a unique value regardless of the sign"): the sign position shows the
         // Positive-or-zero column. The same holds when the HIGH-order digits truncate (-100 into PIC -99 holds
-        // 00; the numeric receiver S9(2) likewise holds +00, the carrier having no negative zero, and
+        // 00; a signed numeric receiver keeps the sender's sign there, §2023:14.9.25.4 GR6d.2.a, whose value is zero too;
         // GnuCOBOL's cob_move_display_to_edited tests the digits that land the same way).
         bool negative = value < 0 && digits.AsSpan().IndexOfAnyExcept('0') >= 0;
 
