@@ -4,6 +4,7 @@
 *>    2002-SR-14.8.12.2-8, 2002-GR-14.8.12.3-3, 2002-GR-14.8.12.3-4, 2002-GR-14.5.12.2-1,
 *>    2014-SR-14.9.12.2-8, 2014-GR-14.9.12.3-3, 2014-GR-14.9.12.3-4, 2014-GR-14.6.12.2-2]
 *> accept: {from: 2002}
+*> requires: [A.4.12]
 *> source-format: free
 *>---
 *> A selection object that is a partial expression makes the pair a condition: "The corresponding selection

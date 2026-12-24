@@ -2,6 +2,7 @@
       *> id: suite14_class_condition_operand_control
       *> rules: [2014-SR-8.8.4.1.3.2-1, SR-8.8.4.4.3-1]
       *> accept: {from: 2014}
+      *> requires: [A.4.5]
       *> source-format: fixed
       *>---
       *> Control of suite14-class-condition-object and
