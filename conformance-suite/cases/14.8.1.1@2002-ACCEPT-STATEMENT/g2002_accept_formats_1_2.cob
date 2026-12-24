@@ -10,9 +10,11 @@
       *> mnemonic-name-1 ] [ END-ACCEPT ]"; Format 2 (chronological):
       *> "ACCEPT identifier-2 FROM" DATE [YYYYMMDD] | DAY [YYYYDDD] |
       *> DAY-OF-WEEK | TIME "[ END-ACCEPT ]".
-      *> Every arm of both formats is written below, with and without
-      *> END-ACCEPT, so that the program translates is the first
-      *> assertion: a grammar missing any arm refuses it.
+      *> Every arm of both formats but FROM mnemonic-name-1 is written
+      *> below, with and without END-ACCEPT, so that the program
+      *> translates is the first assertion: a grammar missing one
+      *> refuses it. A mnemonic-name needs a device-name, and those are
+      *> the implementor's, so no portable program has that arm.
       *> Format 1's device input is not deterministic in a run whose
       *> input is closed (§2002:14.8.1.3 GR1: "Any conversion of data
       *> required between the hardware device and the data item
