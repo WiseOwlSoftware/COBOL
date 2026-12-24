@@ -16,6 +16,7 @@ builds the source units, the data descriptions and the lint on its tokens.
 """
 from __future__ import annotations
 
+import itertools
 import re
 from dataclasses import dataclass, field, replace
 from typing import Callable, Iterable
@@ -23,7 +24,8 @@ from typing import Callable, Iterable
 from cobol_text import (ALPHANUMERIC, BOOLEAN, DIRECTIVE, FIXED_TEXT_END, NATIONAL, NUMBER, PERIOD, PICTURE, PUNCT,
                         SEQUENCE_AREA, Token, WORD, SOURCE_FORMAT, skip_parens)
 from implementor_names import (OTHER_LOCALES, PLACEHOLDERS, SUITE_ACCEPT_DEVICE, SUITE_COMPUTER, SUITE_DISPLAY_DEVICE,
-                               SUITE_FEATURE, SUITE_LOCALE, SUITE_LOCALE_MISSING, SUITE_LOCALE_NAME, SUITE_ORDER_TABLE, SUITE_SWITCH,
+                               SUITE_ENTRY_CONVENTION, SUITE_FEATURE, SUITE_LOCALE, SUITE_LOCALE_MISSING, SUITE_LOCALE_NAME,
+                               SUITE_ORDER_TABLE, SUITE_RECORD_DELIMITER, SUITE_SWITCH,
                                SYSTEM_NAME)
 
 # ── the names a program defines ──────────────────────────────────────────────────────────────────────────────────────
@@ -2079,7 +2081,10 @@ def system_name_issues(tokens: list[Token], editions: Iterable[str], requires: I
       place of the general format that holds its name, since every whole word of it is replaced (`implementor_names.py`);
       from 2002 a program that writes a system-name's placeholder there may also use the word as its own (§2002:8.3.1.1 SR4).
       The operands of a LOCALE and an ORDER TABLE clause are judged by `written_out_names`;
-    - a RECORD DELIMITER clause: implementor-name-1 is the implementor's (§1985:C.2 item 53), and STANDARD-1 is a magnetic
+    - an ENTRY-CONVENTION clause of any name but the placeholder SUITE_ENTRY_CONVENTION, whose meaning and existence are the
+      implementor's (§2002:B.1 item 44), or COBOL where every accepted edition's format prints it (from 2014, §2014:11.9.6.1);
+    - a RECORD DELIMITER clause of any operand but the placeholder SUITE_RECORD_DELIMITER: implementor-name-1 (from 2002
+      feature-name-1) is the implementor's (§1985:C.2 item 53, §2002:12.3.4.11.2 SR2), and STANDARD-1 is a magnetic
       tape file's (§1985:VII.2.8.3 SR2), a hardware element an implementation need not implement (§1985:I.1.5.2.5.1). From
       2002 that element is on the list of processor-dependent elements, so a test whose `requires` names it
       (`TAPE_DELIMITER_ELEMENT`) may write STANDARD-1, a word of the format and no implementor's name: an implementation
@@ -2123,6 +2128,9 @@ def system_name_issues(tokens: list[Token], editions: Iterable[str], requires: I
             j = i + 2 + (i + 2 < n and env[i + 2].upper == "IS")
             if j < n and env[j].kind == WORD:
                 word = env[j].upper
+                if word == SUITE_RECORD_DELIMITER:
+                    slots.add(id(env[j]))
+                    continue
                 if word == "STANDARD-1" and tape_required:
                     continue
                 why = (f"STANDARD-1 is a magnetic tape file's method ({tape}), an element of a hardware component an "
@@ -2130,6 +2138,15 @@ def system_name_issues(tokens: list[Token], editions: Iterable[str], requires: I
                        else f"{word} is an implementor-name, which a conforming {year} implementation need not define "
                             f"({cite(53)})")
                 issues.append(PortabilityIssue(env[j].line, env[j].source, f"RECORD DELIMITER {word}", why))
+    for name in _entry_conventions(tokens):
+        if name.upper == SUITE_ENTRY_CONVENTION:
+            slots.add(id(name))
+        elif name.upper != "COBOL" or held[0] in ("85", "2002"):
+            issues.append(PortabilityIssue(
+                name.line, name.source, f"ENTRY-CONVENTION {name.upper}",
+                f"{name.upper} is an entry-convention-name, which a conforming {year} implementation need not define "
+                f"(§2002:B.1 item 44); a portable test writes {SUITE_ENTRY_CONVENTION}, which the harness replaces with a name of "
+                f"the compiler's own"))
     in_place = {t.upper for t in tokens if id(t) in slots}
     at_85 = "85" in accepted
     for t in tokens:
@@ -2180,6 +2197,22 @@ def written_out_names(tokens: list[Token]) -> list[PortabilityIssue]:
                     f"({'§2023:12.3.7.4 GR5' if entry.what == _LOCALE_OPERAND else '§2023:12.3.7.4 GR17'}); a portable test writes "
                     f"{' or '.join(held)}, which the harness replaces with a name of the compiler's own"))
     return issues
+
+
+def _entry_conventions(tokens: list[Token]) -> list[Token]:
+    """The operand of each ENTRY-CONVENTION clause: the word after `ENTRY-CONVENTION [IS]` in the one sentence an OPTIONS
+    paragraph is (§2002:11.8.1). The clause's word is context-sensitive, so elsewhere it may be the program's own."""
+    found: list[Token] = []
+    for i, t in enumerate(tokens):
+        if not (t.kind == WORD and t.upper == "OPTIONS" and i + 1 < len(tokens) and tokens[i + 1].kind == PERIOD):
+            continue
+        sentence = list(itertools.takewhile(lambda s: s.kind != PERIOD, tokens[i + 2:]))
+        for j, word in enumerate(sentence):
+            if word.kind == WORD and word.upper == "ENTRY-CONVENTION":
+                operand = next((s for s in sentence[j + 1:] if s.upper != "IS"), None)
+                if operand is not None and operand.kind == WORD:
+                    found.append(operand)
+    return found
 
 
 def _environment_divisions(tokens: list[Token]) -> list[list[Token]]:

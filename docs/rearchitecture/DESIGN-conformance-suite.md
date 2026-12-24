@@ -516,6 +516,8 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   | `SUITE-LOCALE-NAME` | an external-locale-name (a word) of the locale `SUITE-LOCALE` gives |
   | `SUITE-LOCALE-MISSING` | a literal the LOCALE clause accepts though no locale of it is available when the program runs |
   | `SUITE-ORDER-TABLE` | a literal the ORDER TABLE clause accepts, of an ordering table available when the program runs |
+  | `SUITE-RECORD-DELIMITER` | a feature-name the RECORD DELIMITER clause accepts for a sequential file of variable-length records, whose program may write and read the file |
+  | `SUITE-ENTRY-CONVENTION` | an entry-convention-name under which a COBOL program activates a program or a function as it does without the ENTRY-CONVENTION clause |
 
   Each adapter's `implementor-names` (§5) holds the names its compiler has. Every one is optional: a test whose program writes
   a placeholder the adapter gives no name is NOT APPLICABLE for that compiler, the reason naming the placeholder (the
@@ -540,7 +542,8 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   other system-names a test can write: a computer-name, a SPECIAL-NAMES implementor-name entry, `implementor-name IS mnemonic-name` or its
   ON STATUS and OFF STATUS phrases ("Implementor-name is a system-name; thus the formation of an implementor-name is
   defined by the implementor", §1985:C.2 item 12: a switch, a device or a feature reaches the program only through one);
-  an ALPHABET clause naming an implementor's code set (§1985:C.2 item 14); and `RECORD DELIMITER IS` an implementor-name
+  an ALPHABET clause naming an implementor's code set (§1985:C.2 item 14); an ENTRY-CONVENTION clause of a name written
+  out (§2002:B.1 item 44; from 2014 COBOL is a word of the format); and `RECORD DELIMITER IS` an implementor-name
   (§1985:C.2 item 53) or STANDARD-1, which names a magnetic tape file's method (§1985:VII.2.8.3 SR2; §2023:12.4.5.11.4
   GR2), an element of a hardware component an implementation need not support (§1985:I.1.5.2.5.1). From 2002 that element
   is on the list of processor-dependent elements (§2023:A.3 item 26), so a test whose `requires` names it writes STANDARD-1, a
@@ -548,7 +551,7 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   at every edition the test is accepted at**, judged at the oldest one and citing its clauses (Annex C at 85, the
   system-name formation rule of each later edition): every edition leaves the formation of a system-name to the
   implementor, and from 2002 a portable test can omit the computer-name altogether. A test that writes another
-  computer-name, switch-name, feature-name or device-name is rewritten to the placeholder; a test whose subject needs an
+  computer-name, switch-name, feature-name, device-name or entry-convention-name is rewritten to the placeholder; a test whose subject needs an
   implementor-name no placeholder stands for (a RERUN implementor-name, a spelling of a computer-name, the content of one
   locale) is withdrawn (`portable: unverified` and its `NOT PORTABLE` line, §3.1); one whose implementor-name is incidental
   is repaired by removing it.

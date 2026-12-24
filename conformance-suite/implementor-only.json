@@ -1236,67 +1236,10 @@
       "argument": "The paragraph adds the middle dot to the repertoire of user-defined words. Whether a word may hold it depends on the implementor-defined compile-time coded character set (GR4a); a word that ends in it is illegal either way, which shows the rule of special characters and not this one.",
       "refuted": "conformance-suite/implementor-only-refutations/2002-approve-a.jsonl"
     },
-    "2002-GR-8.8.4.1.1.8.2-p3": {
-      "citation": "§2002:8.2",
-      "quote": "The implementor shall specify the manner in which the user default locale is defined and shall provide at least one user default locale",
-      "argument": "The exception exists when the locale does not order every character of the operands. Which characters the default locale orders is the implementor's, no portable program can name another locale (§2002:12.2.6.3 GR5), and an implementation whose locales order every character never sets it.",
-      "refuted": "conformance-suite/implementor-only-refutations/2002-approve-a.jsonl"
-    },
-    "2002-GR-12.2.6.3-5": {
-      "citation": "§2002:12.2.6.3 GR5",
-      "quote": "The implementor specifies the allowable external-locale-names and the allowable content of literal-4",
-      "argument": "The rule gives the external-locale-names and the content of literal-4 to the implementor, who may allow none, so every program with a LOCALE clause depends on that choice.",
-      "refuted": "conformance-suite/implementor-only-refutations/2002-approve-a.jsonl"
-    },
     "2002-SR-12.3.4.2-6": {
       "citation": "§2002:12.3.4.2 SR6",
       "quote": "The allowable and required syntactical combinations of data-name-1 with device-name-1 and of data-name-1 with literal-1 are defined by the implementor",
       "argument": "The rule gives the allowed and the required combinations of data-name-1 with device-name-1 or literal-1 to the implementor, so no combination is legal or illegal in every implementation.",
-      "refuted": "conformance-suite/implementor-only-refutations/2002-approve-a.jsonl"
-    },
-    "2002-SR-12.3.4.11.2-1": {
-      "citation": "§2002:12.3.4.11.2 SR2",
-      "quote": "The implementor shall specify the names available for use as feature-name-1",
-      "argument": "(a) The accepted form needs a delimiter: STANDARD-1 is for magnetic tape files and processor-dependent, and the feature-names are the implementor's. (b) The clause on a file of fixed-length records is illegal in every implementation, and one that does not support STANDARD-1 flags the clause as unsupported (§2002:3.1.5, §2002:B.3 item 10); the named test shows that.",
-      "refusal": [
-        "record_delimiter_on_a_file_of_fixed_length_records"
-      ],
-      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-27.jsonl"
-    },
-    "2002-SR-12.2.6.2-5": {
-      "citation": "§2002:12.2.6.2 SR8",
-      "quote": "The implementor shall specify the names that are available for switch-name-1, feature-name-1, and device-name-1",
-      "argument": "(a) The accepted form, a SET of mnemonic-name-1, needs a switch-name, which is the implementor's and optional. (b) One mnemonic-name in both a SET and a DISPLAY UPON breaks SR5 or SR7 whatever kind of name it stands for, and where the name is not available the program is refused for that; so every implementation refuses the named test.",
-      "refusal": [
-        "mnemonic_name_set_and_displayed_upon",
-        "mnemonic_name_set_and_advanced_by"
-      ],
-      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-27.jsonl"
-    },
-    "2002-SR-12.2.6.2-6": {
-      "citation": "§2002:12.2.6.2 SR8",
-      "quote": "The implementor shall specify the names that are available for switch-name-1, feature-name-1, and device-name-1",
-      "argument": "(a) The accepted form, a SEND or WRITE with mnemonic-name-2, needs a feature-name, which is the implementor's and optional. (b) One mnemonic-name in both an ADVANCING phrase and a DISPLAY UPON breaks SR6 or SR7 whatever kind of name it stands for, and where the name is not available the program is refused for that; so every implementation refuses the named test.",
-      "refusal": [
-        "mnemonic_name_of_c01_advanced_and_displayed_upon",
-        "mnemonic_name_of_c01_advanced_and_set"
-      ],
-      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-27.jsonl"
-    },
-    "2002-SR-12.2.6.2-7": {
-      "citation": "§2002:12.2.6.2 SR8",
-      "quote": "The implementor shall specify the names that are available for switch-name-1, feature-name-1, and device-name-1",
-      "argument": "(a) The accepted form, an ACCEPT or DISPLAY with mnemonic-name-3, needs a device-name, which is the implementor's and optional. (b) One mnemonic-name in both an ADVANCING phrase and a DISPLAY UPON breaks SR6 or SR7 whatever kind of name it stands for, and where the name is not available the program is refused for that; so every implementation refuses the named test.",
-      "refusal": [
-        "mnemonic_name_of_console_advanced_and_displayed_upon",
-        "mnemonic_name_of_console_displayed_upon_and_set"
-      ],
-      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-27.jsonl"
-    },
-    "2002-GR-12.2.6.3-2": {
-      "citation": "§2002:12.2.6.3 GR2",
-      "quote": "Switch-name-1 identifies an implementor-defined external switch",
-      "argument": "Every program that shows an external switch writes a switch-name, which the implementor defines and may leave out.",
       "refuted": "conformance-suite/implementor-only-refutations/2002-approve-a.jsonl"
     },
     "2002-GR-9.1.12-9": {
@@ -1316,15 +1259,6 @@
       "quote": "the method used for determining the length of a variable-length record is that associated with feature-name-1 by the implementor",
       "argument": "The effect needs a RECORD DELIMITER clause, so STANDARD-1 (magnetic tape) or a feature-name of the implementor, and GR1 hides the method from the record area and the record size.",
       "refuted": "conformance-suite/implementor-only-refutations/2002-approve-a.jsonl"
-    },
-    "2002-SR-12.2.6.2-21": {
-      "citation": "§2002:12.2.6.3 GR5",
-      "quote": "The implementor specifies the allowable external-locale-names and the allowable content of literal-4",
-      "argument": "(a) The accepted form needs a LOCALE clause to define locale-name-2, whose external-locale-name or literal is the implementor's and optional. (b) A locale-name-2 that no LOCALE clause defines is refused by every implementation; the named test shows that.",
-      "refusal": [
-        "alphabet_of_an_undefined_locale_name"
-      ],
-      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-27.jsonl"
     },
     "2002-GR-C.2.1-T1.26": {
       "citation": "§2002:8.1.2.1 GR4a",
@@ -1380,24 +1314,6 @@
         "one_character_for_each_group_of_digits"
       ]
     },
-    "2002-SR-8.8.4.1.5-p1": {
-      "citation": "§2002:12.2.6.2 SR8",
-      "quote": "The implementor shall specify the names that are available for switch-name-1, feature-name-1, and device-name-1",
-      "argument": "(a) The relations hold for every switch, but each program must write a switch-name in SPECIAL-NAMES, and the format has no switch entry without one. (b) C-ON is declared nowhere, so the condition is illegal whatever switches exist. An implementation that takes an undeclared name as a switch condition accepts it. Limit: an implementation with no switches also refuses it, as an undefined name (§2002:8.4.1); any program that does name a switch is the implementor's, so nothing sharper is portable.",
-      "refuted": "conformance-suite/implementor-only-refutations/2002-beside-refusal.jsonl",
-      "refusal": [
-        "switch_condition_without_its_declaration"
-      ]
-    },
-    "2002-FMT-12.3.4.11.1": {
-      "citation": "§2002:12.3.4.11.2 SR2",
-      "quote": "The implementor shall specify the names available for use as feature-name-1",
-      "argument": "(a) feature-name-1 is the implementor's (SR2), and STANDARD-1 depends on a reel device (§2002:B.3 item 10) that need not be supported (§2002:3.1.5). (b) STANDARD-2 is a reserved word, so no implementor can make it a feature-name (§2002:8.3.1.1.3), and it is not the format's other operand. An implementation that takes any standard name there accepts it. The leave of §2002:3.1.5 not to diagnose syntax errors covers the STANDARD-1 phrase only, and its use still draws a warning. Limit: the test shows the choice of operand; the required words RECORD and DELIMITER and the missing operand are further portable refusals of the same format.",
-      "refuted": "conformance-suite/implementor-only-refutations/2002-beside-refusal.jsonl",
-      "refusal": [
-        "record_delimiter_of_another_standard"
-      ]
-    },
     "2002-GR-8.1.2.1-4": {
       "citation": "§2002:8.1.2.1 GR4a",
       "quote": "A character in Annex C is included in the set of extended letters if it exists in the implementor-defined compile-time coded character set",
@@ -1418,69 +1334,6 @@
       "quote": "The implementor shall specify the device that is used if the FROM option is not specified",
       "argument": "The rule lays a duty on the implementor alone (§2002:B.1 item 2): to say which device an ACCEPT without FROM reads. The device is no value a program can read, and what the program receives is what the device holds; a program that reads the input the suite gives it shows the implementor's choice of that input and nothing of the duty.",
       "refuted": "conformance-suite/implementor-only-refutations/2002-suite-approve-b14.jsonl"
-    },
-    "2002-GR-14.8.35.3-19": {
-      "citation": "§2002:12.2.6.3 GR5",
-      "quote": "The implementor specifies the allowable external-locale-names and the allowable content of literal-4",
-      "argument": "SET LOCALE USER-DEFAULT TO shows only when the locale set differs from the one that was the user default. A program names a locale by a LOCALE clause, whose external-locale-name or literal is the implementor's to allow, or takes SYSTEM-DEFAULT, which the implementor may make the same locale as the user default (§2002:B.1 item 91). No program without such a name shows a difference.",
-      "refuted": "conformance-suite/implementor-only-refutations/2002-suite-approve-b14.jsonl"
-    },
-    "2002-GR-14.8.35.3-20": {
-      "citation": "§2002:12.2.6.3 GR5",
-      "quote": "The implementor specifies the allowable external-locale-names and the allowable content of literal-4",
-      "argument": "As for 2002-GR-14.8.35.3-19: arm a) needs a locale-name, whose external name or literal is the implementor's to allow; b) and c) take the user and the system default, which may be one locale (§2002:B.1 item 91), so the three arms cannot be told apart by a portable program.",
-      "refuted": "conformance-suite/implementor-only-refutations/2002-suite-approve-b14.jsonl"
-    },
-    "2002-GR-14.8.35.3-21": {
-      "citation": "§2002:12.2.6.3 GR5",
-      "quote": "The implementor specifies the allowable external-locale-names and the allowable content of literal-4",
-      "argument": "The condition arises for a locale-name whose locale is not available. The LOCALE clause must first name it, by an external-locale-name or a literal of which the implementor says what is allowed, so a processor may refuse at translation every name of a locale it does not have; then no program runs in which locale-name-1 references an unavailable locale.",
-      "refuted": "conformance-suite/implementor-only-refutations/2002-suite-approve-b14.jsonl"
-    },
-    "2002-GR-14.8.35.3-22": {
-      "citation": "§2002:12.2.6.3 GR5",
-      "quote": "The implementor specifies the allowable external-locale-names and the allowable content of literal-4",
-      "argument": "How long a category set by SET stays in effect shows only when it differs from the default it replaced, and two locales that differ need a name the implementor allows (as for 2002-GR-14.8.35.3-19); the defaults may be one locale (§2002:B.1 item 91).",
-      "refuted": "conformance-suite/implementor-only-refutations/2002-suite-approve-b14.jsonl"
-    },
-    "2002-SR-14.8.10.2-2": {
-      "citation": "§2002:12.2.6.2 SR8",
-      "quote": "The implementor shall specify the names that are available for switch-name-1, feature-name-1, and device-name-1",
-      "argument": "(a) A mnemonic-name gets its device only from an entry device-name-1 IS mnemonic-name-3, and the device-names are the implementor's and optional (§2002:B.1 item 152). (b) The format has only a mnemonic-name after UPON, the program declares none and has no containing source unit, so SR2 is broken whatever names exist; nothing else in the program is illegal. Limit: a mnemonic-name of a switch or a feature is not shown. The draft says that this needs a name of the implementor; it does, but it has a portable refusal: SET M TO ON or WRITE ADVANCING M beside DISPLAY UPON M is illegal for every type of the name (mnemonic_name_set_and_displayed_upon and mnemonic_name_of_c01_advanced_and_displayed_upon, 2002-SR-12.2.6.2-5 and -6). The header still says portable: unverified.",
-      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-b2.jsonl",
-      "refusal": [
-        "2002-SR-14_8_10_2-2"
-      ]
-    },
-    "2002-AR-15.2-7": {
-      "citation": "§2002:12.2.6.3 GR5",
-      "quote": "The implementor specifies the allowable external-locale-names and the allowable content of literal-4",
-      "argument": "(a) Only a LOCALE clause defines a locale-name, and what it may name is the implementor's and optional (§2002:B.1 item 144). (b) The second argument of LOCALE-DATE can only be a locale-name (§2002:15.41.1), and no SPECIAL-NAMES paragraph defines WS-L, so the program breaks AR7 whatever locales exist. The first argument is eight characters and a valid date, and the argument count is right, so nothing else is illegal. The same program breaks §2002:15.41.2 AR3, the function's own statement of this rule, which is not foreign to it. The second sentence of the rule only permits a use of the locale and has no violation. Limits: one function of those with a locale-name is shown; the header still says portable: unverified.",
-      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-b2.jsonl",
-      "refusal": [
-        "2002-AR-15_2-7"
-      ]
-    },
-    "2002-SR-12.2.6.2-10": {
-      "citation": "§2002:12.2.6.3 GR5",
-      "quote": "The implementor specifies the allowable external-locale-names and the allowable content of literal-4",
-      "argument": "(a) The accepted form needs a literal-4 or a literal-9 whose content the implementor allows (GR5; GR17 says the same of literal-9), so an alphanumeric or national literal may be refused for its content. (b) A numeric literal in either place is refused by every implementation; the named tests show that, the first with 1.5, which cannot be read as an external-locale-name.",
-      "refusal": [
-        "g2spn02-locale-literal-numeric",
-        "g2spn03-order-table-literal-numeric",
-        "locale_literal_boolean",
-        "order_table_literal_boolean"
-      ],
-      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-27.jsonl"
-    },
-    "2002-SR-13.16.38.2-31": {
-      "citation": "§2002:12.2.6.3 GR5",
-      "quote": "The implementor specifies the allowable external-locale-names and the allowable content of literal-4",
-      "argument": "(a) The accepted form, a PICTURE clause with LOCALE and a locale-name, needs a LOCALE clause that defines the name, whose external-locale-name or literal is the implementor's. (b) A locale-name that no LOCALE clause defines is refused by every implementation; the named test shows that.",
-      "refusal": [
-        "picture_of_an_undefined_locale_name"
-      ],
-      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-27.jsonl"
     },
     "2002-GR-7.2.15.2-2": {
       "citation": "§2002:7.2.15.2 GR1",
@@ -1506,15 +1359,6 @@
       ],
       "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
     },
-    "2002-FMT-8.8.4.1.5.1": {
-      "citation": "§2002:12.2.6.2 SR8",
-      "quote": "The implementor shall specify the names that are available for switch-name-1, feature-name-1, and device-name-1",
-      "argument": "The condition-name of a switch-status condition exists only through a switch-name in SPECIAL-NAMES, and the names are the implementor's (as in the ruling of 2002-SR-8.8.4.1.5-p1). The refusal side is portable: a condition-name declared nowhere is refused whatever switches exist.",
-      "refusal": [
-        "switch_condition_without_its_declaration"
-      ],
-      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
-    },
     "2002-GR-11.8.5.3-1": {
       "citation": "§2002:11.8.5.3 GR2",
       "quote": "The meaning of the entry convention specified by entry-convention-name-1 is implementor-defined",
@@ -1531,12 +1375,6 @@
       "citation": "§2002:9.2.5",
       "quote": "the position of the visible cursor at the time the operator presses the terminator key or a function key",
       "argument": "The initial position shows on the screen only, and the update takes place on a successful ACCEPT, which an operator ends; after an unsuccessful one the locator is undefined (same paragraph), so the ACCEPT that ends by itself with CRT status 8000 shows nothing either. A program without an operator cannot reach the effect. The rule states run-time behavior, so there is no violation to refuse.",
-      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
-    },
-    "2002-GR-12.2.6.3-3": {
-      "citation": "§2002:12.2.6.3 GR3",
-      "quote": "The implementor defines which external switches may be referenced by the SET statement",
-      "argument": "Every use names a switch the implementor defines and a switch that SET may change, and an implementor may allow none. SET of a mnemonic-name declared nowhere is refused everywhere, but by 14.8.35.2 SR5, not by this rule.",
       "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
     },
     "2002-GR-12.2.6.3-4": {
@@ -1660,12 +1498,6 @@
       "citation": "§2002:14.8.33.3 GR15",
       "quote": "the content of the bytes that extend beyond the end of record-name-1 are undefined",
       "argument": "The rule is about the bytes beyond record-name-1 only, and they are undefined. Any output a program printed would be one of the results the text allows, so no output separates a conforming compiler from another. The number of bytes written is the matter of the RECORD clause rules.",
-      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
-    },
-    "2002-GR-14.8.35.3-4": {
-      "citation": "§2002:12.2.6.2 SR8",
-      "quote": "The implementor shall specify the names that are available for switch-name-1, feature-name-1, and device-name-1",
-      "argument": "Changing a switch and reading it back needs a switch-name in SPECIAL-NAMES, which only the implementor can give, and 12.2.6.3 GR3 lets the implementor say which switches SET may reference. The refusal side belongs to 14.8.35.2 SR5: a mnemonic-name declared nowhere (our compiler: COBOL1757).",
       "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
     },
     "2002-GR-14.8.36.3-4": {
@@ -1806,15 +1638,6 @@
       "argument": "The paragraph names the fields so that other rules can refer to them. Their values are those of a locale, whose names the implementor allows (12.2.6.3 GR5), and their use is stated by the rules of editing and of LOCALE-DATE and LOCALE-TIME, which have rows of their own. A program cannot name a field.",
       "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
     },
-    "2002-GR-8.3.1.1.1.16-p1": {
-      "citation": "§2002:12.2.6.2 SR8",
-      "quote": "The implementor shall specify the names that are available for switch-name-1, feature-name-1, and device-name-1",
-      "argument": "A legal mnemonic-name needs a device-name, feature-name or switch-name of the implementor. The refusal side is portable: a mnemonic-name that no SPECIAL-NAMES entry establishes is illegal whatever names exist.",
-      "refusal": [
-        "display_upon_an_undeclared_mnemonic_name"
-      ],
-      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
-    },
     "2002-GR-8.3.1.1.2-p3": {
       "citation": "§2002:12.2.6.2 SR8",
       "quote": "The implementor shall specify the names that are available for switch-name-1, feature-name-1, and device-name-1",
@@ -1827,22 +1650,10 @@
       "argument": "The names and the mapping are the implementor's. The only convention the text names is COBOL, which is not a call-convention-name-1. Which other word an implementation does not know cannot be said portably, so no refusal can be stated.",
       "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
     },
-    "2002-GR-8.3.1.1.2.4-p1": {
-      "citation": "§2002:12.2.6.2 SR8",
-      "quote": "The implementor shall specify the names that are available for switch-name-1, feature-name-1, and device-name-1",
-      "argument": "The paragraph is a definition, and each use needs a device-name the implementor gives. The text names none, and a word unknown on every implementation cannot be stated.",
-      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
-    },
     "2002-GR-8.3.1.1.2.5-p1": {
       "citation": "§2002:11.8.5.3 GR2",
       "quote": "The meaning of the entry convention specified by entry-convention-name-1 is implementor-defined",
       "argument": "A definition of a kind of name whose members and meaning are the implementor's. No name can be written portably, and none can be called undefined on every implementation. The clause without a name is refused under 2002-FMT-11.8.5.1.",
-      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
-    },
-    "2002-GR-8.3.1.1.2.7-p1": {
-      "citation": "§2002:12.2.6.2 SR8",
-      "quote": "The implementor shall specify the names that are available for switch-name-1, feature-name-1, and device-name-1",
-      "argument": "The paragraph is a definition, and each use needs a feature-name the implementor gives. The text names none, and a word unknown on every implementation cannot be stated.",
       "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
     },
     "2002-GR-8.5.1.5.4-p2": {

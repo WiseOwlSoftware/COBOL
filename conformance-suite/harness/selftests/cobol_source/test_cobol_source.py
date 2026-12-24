@@ -1176,6 +1176,33 @@ def case_special_names_implementor_names_are_refused_and_standard_clauses_are_no
                  [("ALPHABET IS EBCDIC", 6)])
 
 
+def case_entry_convention_and_record_delimiter_names_are_placeholders(expect):
+    head = ("       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "       OPTIONS.")
+
+    def issues(editions, *lines):
+        return [(i.operand, i.line) for i in T.system_name_issues(_toks(*lines), editions)]
+
+    clause = "           ENTRY-CONVENTION IS {}."
+    expect.equal("the placeholder is the operand of the clause, with IS or without it",
+                 [issues(("2002",), *head, clause.format("SUITE-ENTRY-CONVENTION")),
+                  issues(("2002",), *head, "           ENTRY-CONVENTION SUITE-ENTRY-CONVENTION.")], [[], []])
+    expect.equal("a name written out is refused, COBOL too where 2002 has it as a name",
+                 [issues(("2002",), *head, clause.format(n)) for n in ("STDCALL", "COBOL")],
+                 [[("ENTRY-CONVENTION STDCALL", 4)], [("ENTRY-CONVENTION COBOL", 4)]])
+    expect.equal("from 2014 COBOL is a word of the format",
+                 [issues(("2014", "2023"), *head, clause.format(n)) for n in ("COBOL", "STDCALL")],
+                 [[], [("ENTRY-CONVENTION STDCALL", 4)]])
+    expect.equal("the placeholder anywhere else is refused",
+                 issues(("2002",), *head, "           ARITHMETIC IS SUITE-ENTRY-CONVENTION."),
+                 [("SUITE-ENTRY-CONVENTION", 4)])
+    delimiter = "           SELECT F ASSIGN \"F\" RECORD DELIMITER {}."
+    files = ("       ENVIRONMENT DIVISION.", "       INPUT-OUTPUT SECTION.", "       FILE-CONTROL.")
+    expect.equal("the RECORD DELIMITER clause takes its placeholder at every edition, and no other name",
+                 [issues((e,), *files, delimiter.format(n)) for e, n in
+                  (("85", "SUITE-RECORD-DELIMITER"), ("2002", "SUITE-RECORD-DELIMITER"), ("2002", "BINARY-SEQUENTIAL"))],
+                 [[], [], [("RECORD DELIMITER BINARY-SEQUENTIAL", 4)]])
+
+
 def case_special_registers_have_the_class_the_standard_gives(expect):
     shown = ["DEBUG-LINE", "DEBUG-NAME", "DEBUG-CONTENTS", "DEBUG-SUB-1", "LINAGE-COUNTER"]
     expect.equal("DEBUG-NAME and DEBUG-CONTENTS pass; DEBUG-LINE is the implementor's, the numeric ones are numeric",

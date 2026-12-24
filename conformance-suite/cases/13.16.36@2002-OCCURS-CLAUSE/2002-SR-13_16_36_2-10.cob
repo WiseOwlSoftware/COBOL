@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [A.4.2]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> SR13 of §2002:13.16.33.2 (LINE) and of §2002:13.16.14.2
       *> (COLUMN) forbid PLUS on the first elementary item of a
