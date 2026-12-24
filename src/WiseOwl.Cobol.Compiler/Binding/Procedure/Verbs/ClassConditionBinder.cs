@@ -114,6 +114,8 @@ internal sealed class ClassConditionBinder(BinderContext ctx)
         // a group item of its own (GR1), and asked of Place.DenotedItem both escape COBOL6917.
         // The group is walked only when the rule is asked.
         var described = MoveTable16.OperandItem(op);
+        // A refused description has no usage, category or sign to judge: its entry's report is the one diagnostic (kb/Work PB8596).
+        if (described is not null && DataItem.HasRefusedDescription(described)) return;
         bool signedGroup = described is not null && ItemCategory.IsGroupItem(described)
             && Array.IndexOf(rules, ClassOperandRule.NumericNotAlphabeticOrSignedGroup1985) >= 0
             && DataItem.SubordinatesOf(described).Any(i => i.Pic is { Signed: true });

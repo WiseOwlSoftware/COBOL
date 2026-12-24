@@ -93,9 +93,7 @@ internal sealed class ClauseSubscriptMembers(EmitContext ctx, StatementEmitter s
         foreach (var step in position.Steps) body.AddRange(statements.EmitStatement(step).Statements);
         body.Add(b.Return(tree.Places.PositionOf(position.Value)));
         var (entry, exit) = ActivationPointerSeed.Around(b, [.. OoEmitter.ActivationPointerSeeds(ctx, b, tree.Self, ctx.Data, position.Temporaries)]);
-        // a temporary the views of a step's activation read or store is a captured variable of this scope, as C# captures it
-        var scope = Closures.Convert(b, [.. body]);
-        return entry.IsEmpty ? [.. scope] : [.. entry, b.Try(b.Block(scope), [], b.Block(exit))];
+        return entry.IsEmpty ? body : [.. entry, b.Try(b.Block([.. body]), [], b.Block(exit))];
     }
 
     /// <summary>Name the members of the program's clause operands that its contained programs read (<see cref="GlobalClauseOccurrences"/>), which

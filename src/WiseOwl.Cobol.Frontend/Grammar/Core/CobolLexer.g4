@@ -10,7 +10,8 @@ options {
     superClass = WiseOwl.Cobol.Frontend.Parsing.CobolLexerBase;
 }
 
-// Virtual token types for the FUNCTION argument-list parentheses (ISO §2023:8.4.3.2.3 SR6). No lexer rule matches
+// Virtual token types for the argument-list parentheses of a FUNCTION (ISO §2023:8.4.3.2.3 SR6) and of an inline
+// method invocation (§2023:8.4.3.4.2). No lexer rule matches
 // them: the '(' / ')' rules below RETYPE themselves from the _parenRegions stack the lexer already maintains, which
 // is the ONE place that knows which parens open an argument list. A distinct type is what lets every DOWNSTREAM
 // consumer stop guessing — see the SR6 note on OnDefaultLParen.

@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-8.4.5.7-p1",
  "rule-digest": "5979684603fb",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/PrototypeNames.cs#PrototypeNames.DeclaresPrototypeName; src/WiseOwl.Cobol.Compiler/Binding/NameTables/PrototypeNames.cs#PrototypeNames.DeclaresProgramSpecifier; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CallBinder.cs#CallBinder",
- "test-ref": "conformance:cases/8.4.5@2002-Scope-of-names/2002-SR-8_4_5_7-p1-legal; conformance:cases/10.6-COBOL-compilation-group/pb894_program_prototype_2002; conformance:cases/8.4.5@2002-Scope-of-names/2002-SR-8_4_5_7-p1",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/PrototypeNames.cs#PrototypeNames.DeclaresPrototypeName; src/WiseOwl.Cobol.Compiler/Binding/NameTables/PrototypeNames.cs#PrototypeNames.DeclaresProgramSpecifier; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CallBinder.cs#CallBinder; src/WiseOwl.Cobol.Compiler/Binding/LinkageBinder.cs#ProgramPrototype.ScopePath",
+ "test-ref": "conformance:cases/8.4.5@2002-Scope-of-names/2002-SR-8_4_5_7-p1-legal; conformance:cases/10.6-COBOL-compilation-group/pb894_program_prototype_2002; conformance:cases/8.4.5@2002-Scope-of-names/2002-SR-8_4_5_7-p1; conformance:cases/8.4.6-Scope-of-names/pb8570_contained_container_by_name",
  "notes": "§2014:8.4.5.7 p1. Arms: containing program-name runs; REPOSITORY prototype runs; an undeclared one is refused COBOL1639."
 }

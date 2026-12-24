@@ -52,7 +52,25 @@ public sealed class SendingRefDriftTests
 
     [Fact]
     public void FixedPointChecked_ExemptsExactlyRule2sList_AndChecksEveryOtherContext()
-        => AssertPartition(Rule2Exempt, r => r.FixedPointChecked(), "§2023:14.6.13.2 rule 2 (EC-DATA-INCOMPATIBLE)");
+        => AssertPartition(Rule2Exempt, r => r.FixedPointChecked(FixedPoint), "§2023:14.6.13.2 rule 2 (EC-DATA-INCOMPATIBLE)");
+
+    [Fact]
+    public void BooleanChecked_ExemptsExactlyRule1sList_AndChecksEveryOtherContext()
+        => AssertPartition(Rule2Exempt, r => r.BooleanChecked(), "§2023:14.6.13.2 rule 1 (EC-DATA-INCOMPATIBLE)");
+
+    private static readonly PicInfo FixedPoint = new(PicCategory.Numeric, Usage.Display, Length: 4, Digits: 4, Scale: 0, Signed: false);
+
+    /// <summary>§2023:14.6.13.2 GR2 is about "the content of a numeric sending item that is not described with a standard floating-point usage".
+    /// An index data item is of class index (§2023:13.18.60.4 GR10), though its profile's storage category is numeric, so no context checks it
+    /// (kb/Work PB8595); a floating-point item is rule 3's.</summary>
+    [Fact]
+    public void FixedPointChecked_IsFalseForAnItemThatIsNotClassNumericFixedPoint()
+    {
+        var alphanumeric = new PicInfo(PicCategory.Alphanumeric, Usage.Display, Length: 4, Digits: 0, Scale: 0, Signed: false);
+        foreach (var pic in new[] { PicInfo.IndexItem, StandardFloat, alphanumeric })
+            foreach (var r in All)
+                Assert.False(r.FixedPointChecked(pic), $"category {pic.Category} usage {pic.Usage} is no subject of rule 2; SendingRef.{r} checked it");
+    }
 
     [Fact]
     public void FloatChecked_ExemptsExactlyRule3sList_AndChecksEveryOtherContext()
@@ -100,7 +118,8 @@ public sealed class SendingRefDriftTests
         Assert.NotEmpty(All);
         foreach (var (name, f) in new (string, Func<SendingRef, bool>)[]
                  {
-                     ("FixedPointChecked", r => r.FixedPointChecked()),
+                     ("FixedPointChecked", r => r.FixedPointChecked(FixedPoint)),
+                     ("BooleanChecked", r => r.BooleanChecked()),
                      ("FloatChecked", r => r.FloatChecked(StandardFloat)),
                      ("AlphanumericChecked", r => r.AlphanumericChecked()),
                  })

@@ -790,6 +790,15 @@ sum `OverStorageChildren` among them, and none re-filters `Children` by the clau
   (`DataDescriptionGates.UsageRefused`), the floating-point shape rules, and the own rules of a 2002 clause (ANY LENGTH,
   DYNAMIC LENGTH, SAME AS, TYPE, ALIGNED, PROPERTY, the constant entry's operand), each guarded by
   `EditionContext.GateRefuses`.
+  **A usage WiseOwl does not provide is a refused description** (kb/Work PB8596). FLOAT-DECIMAL-16, FLOAT-DECIMAL-34 and
+  FLOAT-BINARY-128 (`UsageFamilies.IsNotProvided`) are reported by COBOL1564 at the USAGE clause, and
+  `DataDescriptionGates.RefuseIfUnavailable`, the one step that also binds an edition-gated description, binds them as
+  `PicInfo.NotProvided`: the analysed profile marked `IsRecovery`.
+  **A storage area that holds a refused description has no layout, and neither its layout report nor a reference to it is a
+  second diagnostic** (kb/Work PB8596). The reports that an area cannot be laid out (a file's shared record area, a file
+  record, an EXTERNAL record's or a BASED item's cell) ask `DataItem.AreaHasRefusedDescription` first. A reference that finds
+  no place asks `EditionContext.IsEntryRefusalReported`, which the `IsRecovery` marker itself answers, so a refused
+  description needs no ledger entry and the internal-error net (COBOL2362) stays for a refusal nobody reported.
 
   **A literal its edition gate refuses is a refused literal** (kb/Work PB7431). Below COBOL-2002 a national or boolean
   literal (`N"…"`, `NX"…"`, `B"…"`, `BX"…"`) is no literal of the edition (§1985:IV.4.2.2.2), and its format gate
