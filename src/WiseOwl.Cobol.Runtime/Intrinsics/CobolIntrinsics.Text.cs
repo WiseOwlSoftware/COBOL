@@ -387,9 +387,8 @@ public static partial class CobolIntrinsics
             // BIT) arrives PRE-PACKED with its trailing partial byte zero-filled high-order-first
             // (CobolBits.Pack), so the multiple-of-8 pad is already materialized — B"101" → 0xA0 → "A0".
             // r4 (16 bits per national character, D-N1): an ODD byte count takes one trailing zero byte —
-            // CONVERT("A" ANUM NAT HEX) = "4100", B"101" ANY NAT HEX = "A000" (RV-15.19.4-4; NOTE 3 c's "E0"
-            // is not derivable from B"101" under either rule — the NOTE is defective, the rule's arithmetic
-            // decides).
+            // CONVERT("A" ANUM NAT HEX) = "4100", B"101" ANY NAT HEX = "A000" (RV-15.19.4-4; example c of NOTE 3 is an
+            // error of the text: docs/conformance/3/D-CONVERT-NOTE-3.md).
             if (dst == NAT && (bytes.Length & 1) != 0)
                 System.Array.Resize(ref bytes, bytes.Length + 1);
             // Two hexadecimal digits per byte (four per national source position), so a returned value can pass
@@ -518,9 +517,10 @@ public static partial class CobolIntrinsics
     /// only the last — rule 3.b), or ALL (default), and ANYCASE (bit 2, case-folded matching per LOWER-CASE —
     /// rule 5). The scan is a single left-to-right pass: at each position the first pair (in listed order) whose
     /// argument-2 matches AND is eligible is substituted, then the scan resumes past the matched SOURCE substring
-    /// (rules 3/4 — a substituted argument-3 is never re-scanned; occurrences count over argument-1, non-
-    /// overlapping). A zero-length argument-1 or any zero-length argument-2 sets EC-ARGUMENT-FUNCTION and returns
-    /// a zero-length value (rule 1). FIRST/LAST target the pair's first/last occurrence in the source.</summary>
+    /// (rules 3/4 — a substituted argument-3 is never re-scanned, so two replaced substrings never overlap). A zero-length argument-1 or any zero-length argument-2 sets EC-ARGUMENT-FUNCTION and returns
+    /// a zero-length value (rule 1). FIRST and LAST target the leftmost and the rightmost substring of the source that matches, one
+    /// that overlaps another included (<see cref="Occurrences"/>): LAST "aa" of "aaa" is at character 2
+    /// (docs/conformance/3/D-SUBSTITUTE-LAST.md).</summary>
     [GeneratedCodeCallable]
     public static string Substitute(string source, string[] froms, string[] tos, int[] modes, LocaleFacts? classification = null)
     {
@@ -542,19 +542,15 @@ public static partial class CobolIntrinsics
             i + f.Length <= s.Length
             && (anycase ? string.CompareOrdinal(sLower, i, fLower, 0, f.Length) == 0
                         : string.CompareOrdinal(s, i, f, 0, f.Length) == 0);
-        // The single designated position for a FIRST/LAST pair (rule 3.a/3.b), computed over the SOURCE
-        // occurrences (non-overlapping); −1 means "every occurrence" (the default) or "no occurrence".
+        // The single designated position for a FIRST/LAST pair (rule 3.a/3.b): the leftmost or the rightmost occurrence in the
+        // SOURCE, as FIND-STRING finds it (Occurrences); −1 means "every occurrence" (the default) or "no occurrence".
         var target = new int[k];
         for (int p = 0; p < k; p++)
         {
             bool anycase = (modes[p] & 4) != 0;
             if ((modes[p] & 3) == 0) { target[p] = -1; continue; }               // ALL — no single target
-            int first = -1, last = -1;
-            for (int i = 0; i <= source.Length - froms[p].Length; )
-                if (MatchAt(source, srcLower, i, froms[p], fromsLower[p], anycase))
-                { if (first < 0) first = i; last = i; i += froms[p].Length; }
-                else i++;
-            target[p] = (modes[p] & 1) != 0 ? first : last;                      // FIRST or LAST
+            var found = anycase ? Occurrences(srcLower, fromsLower[p]) : Occurrences(source, froms[p]);
+            target[p] = found.Count == 0 ? -1 : (modes[p] & 1) != 0 ? found[0] : found[^1];   // FIRST or LAST
         }
         var sb = new System.Text.StringBuilder(source.Length);
         for (int i = 0; i < source.Length; )
@@ -656,9 +652,7 @@ public static partial class CobolIntrinsics
         // CHARACTER CLASSIFICATION when it has one (§2023:15.57.4 RV3), else the implementor's correspondence (r4).
         string h = anycase ? CobolLocale.FoldLower(hay, classification) : hay;
         string n = anycase ? CobolLocale.FoldLower(needle, classification) : needle;
-        var positions = new List<int>();
-        for (int i = 0; (i = h.IndexOf(n, i, StringComparison.Ordinal)) >= 0; i++)   // every match position (overlapping incl., rule 1)
-            positions.Add(i + 1);                                                // 1-based character position
+        var positions = Occurrences(h, n);
         if (positions.Count == 0) return 0;                                      // rule 3 — no match
         if (skip < 0) skip = 0;
         // The comparison stays in the WIDEST domain the argument can arrive on — an
@@ -667,7 +661,18 @@ public static partial class CobolIntrinsics
         // miss it by luck), and the Int128→long narrowing at the INTAKE would do the same thing one level up.
         if (skip >= positions.Count) return 0;                                   // rule 2 exhausts the matches → 0 (rule 3)
         int s = (int)skip;                                                       // exact — 0 ≤ skip < positions.Count
-        return positions[last ? positions.Count - 1 - s : s];                    // rule 1 (first/LAST) + rule 2 (ignore skip)
+        return positions[last ? positions.Count - 1 - s : s] + 1;                // rule 1 (first/LAST) + rule 2 (ignore skip), 1-based
+    }
+
+    /// <summary>⛔ THE OCCURRENCES OF ONE STRING IN ANOTHER, for FIND-STRING and for the FIRST and LAST of SUBSTITUTE: every 0-based
+    /// position at which <paramref name="sought"/> matches a substring of <paramref name="text"/>, leftmost first, an occurrence that
+    /// overlaps another included. Under ANYCASE both strings are the folded ones.</summary>
+    private static List<int> Occurrences(string text, string sought)
+    {
+        var positions = new List<int>();
+        for (int i = 0; (i = text.IndexOf(sought, i, StringComparison.Ordinal)) >= 0; i++)
+            positions.Add(i);
+        return positions;
     }
 
     /// <summary>TRIM whose LEADING or TRAILING keyword follows a table(ALL) in argument-1's place (§2023:15.96.2's

@@ -2329,3 +2329,5 @@ WiseOwl.Cobol.Runtime.SliceMeasure
 WiseOwl.Cobol.Runtime.SliceMeasure.Evaluated = 1 -> WiseOwl.Cobol.Runtime.SliceMeasure
 WiseOwl.Cobol.Runtime.SliceMeasure.MaximumExtent = 2 -> WiseOwl.Cobol.Runtime.SliceMeasure
 WiseOwl.Cobol.Runtime.SliceMeasure.None = 0 -> WiseOwl.Cobol.Runtime.SliceMeasure
+static WiseOwl.Cobol.Runtime.CobolFloat.OperandChecked(WiseOwl.Cobol.Runtime.CobolDec value, WiseOwl.Cobol.Runtime.SizeChecks taken) -> double
+static WiseOwl.Cobol.Runtime.CobolFloat.OperandChecked(WiseOwl.Cobol.Runtime.CobolExact value, WiseOwl.Cobol.Runtime.SizeChecks taken) -> double
