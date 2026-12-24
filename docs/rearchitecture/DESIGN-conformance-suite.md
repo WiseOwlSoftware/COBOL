@@ -353,6 +353,27 @@ The device form of DISPLAYed data is the implementor's: §2023:14.9.11.4 GR 1 "A
 literal-1 or the data item referenced by identifier-1 and the device is defined by the implementor" (A.1 item 56). Two
 conforming compilers print one signed numeric item as `01E` and `+01.5`.
 
+- **One comparison, with the test's own value.** `run.py`'s `difference` and `ConformanceSuiteRunner.Difference` judge every
+  output, a declared output file's too, on normalized text. Their input `comparison` is the manifest entry's, which
+  `requires.comparison` reads from the program: `result-lines` where the program holds the screen format of ACCEPT or
+  DISPLAY (its operand is a name of the SCREEN SECTION), `exact` for every other test. `exact`: the two texts are equal.
+  `result-lines` (kb/Work PB9019): a result is written by a DISPLAY without UPON, to "the implementor's standard display
+  device" (§2002:14.8.10.3 GR7), which can be the terminal the screen is drawn on, so the output holds the
+  terminal's control sequences, the screen's text and any prompt of the implementation beside the results. Each control
+  sequence (ISO/IEC 6429) and each control character ends a run of printed characters, and each line of the `.out` that is
+  not blank is a whole run, the spaces at its ends apart, found after the run of the line before it. So a missing line, a
+  line out of order, a line cut in two and a line that is only a part of a printed one fail (`EXCEPTION` is not found in
+  `NO EXCEPTION`). A line more in the output is not seen: a result line begins with a word that no screen item of the test
+  shows, and a line that must not appear has a counterpart that must.
+- **A result line after a screen is one operand, after a gap.** A test compared by `result-lines` fails for its own rule, not
+  for the way it reports (kb/Work PB9019). So each result line is ONE operand: a line of a text and a value is built in the
+  alphanumeric item RESULT-LINE (`MOVE SPACES TO RESULT-LINE`, `STRING ... DELIMITED BY SIZE INTO RESULT-LINE`) and that item is
+  displayed, since a compiler that writes each operand at the start of the line leaves no whole line of several. And the
+  statement before each result line is `DISPLAY RESULT-GAP`, an item of 60 asterisks, a character no result line holds: a
+  terminal's driver sends only the characters that change, so where a line replaces another one its text comes out whole only when
+  every character of it differs (`LINE 99999 EXC` after `LINE 1 COLUMN 1 OK` came out as `99999 EXC`). `generate.py` refuses an
+  accepted test that shows a screen and has a DISPLAY of a line with more than one operand, or one with no `DISPLAY RESULT-GAP`
+  directly before it (`cobol_source.result_line_issues`, called by `program_reading.read`).
 - **The portability lint.** A portable test DISPLAYs only alphanumeric literals, alphanumeric items and numeric-edited
   items (a numeric item with a BLANK WHEN ZERO clause among them: "the category of the item is considered to be numeric
   edited", §1985:VI.5.4.4 GR2; in 2023 the clause "defines the item as numeric-edited", §2023:13.18.8.4 GR2) and alphanumeric function results; never an un-edited numeric item, a numeric function result, an arithmetic expression or a
@@ -365,6 +386,14 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   that does so: EXCEPTION-LOCATION (§2002:15.25.2 RV2b.3), DISPLAY-OF (§2002:15.21.3 RV1), the LOCALE- functions (a
   locale, §2002:8.2 p5) and CONVERT (a coded character set, §2023:3.10). A user-defined function's result is refused:
   its type is its RETURNING item's (kb/Work PB7273).
+- **A read of a locale's sequence is judged by LOCALE-COMPARE.** The sequence of an alphabet that IS LOCALE is no native
+  one: it is category LC_COLLATE of the locale (§2002:14.5.6 GR4 and GR5), and FUNCTION LOCALE-COMPARE uses the same
+  category (GR7). So a relation, a SORT or MERGE or a SEARCH ALL that reads it is settled when the program compares the
+  same operands (for SORT, MERGE and SEARCH ALL the key) by LOCALE-COMPARE in the same locale, the current one or the one
+  both name; the two agree whatever the order is. Without that function the read is refused with a reason that names the
+  locale (`_judged_by_the_locale`, applied once to all reads of `ordering_issues`).
+- **The screen format of DISPLAY is not judged by its items' classes**, since its text is not compared (`result-lines`,
+  above).
 - **The lint judges only what a run can execute** (`cobol_source.reachable_procedure`, used by `display_issues`,
   `collating_issues` and `ordering_issues`). A paragraph or section is not judged when no other token of the procedure
   division names it and control cannot fall into it: the procedure before it is itself unjudged, or its last sentence
@@ -392,6 +421,11 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   sequence is associated with the figurative constant HIGH-VALUE" (§2023:12.3.7.4 GR 8; GR 9 likewise for LOW-VALUE). A
   reference-modified display numeric item is alphanumeric (§2023:8.4.3.3.4 GR6c and allowed unless signed without SIGN
   SEPARATE: "Neither the representation nor the position of that operational sign is specified" (§2023:13.18.52.4 GR 4).
+- **A THRU range of nonnumeric literals needs its IN phrase from 2002.** "When there is no IN alphabet-name phrase
+  specified for the range, the collating sequence is defined by the implementor" (§2002:14.6.7 GR2, §2014:14.7.7 GR2,
+  §2023:14.7.8 GR2), so the program collating sequence settles a range of a condition-name or an EVALUATE only in a test
+  accepted at 1985 alone (`cobol_source.ordering_issues`, its `editions`). A test accepted at 1985 and later, where the
+  phrase has no form common to both, lists the values.
 - **The lint reads the text the compiler reads.** Text manipulation comes first: a `COPY ... REPLACING` phrase is applied to the
   library text it copies and each `REPLACE` statement to the text after it, by the comparison cycle of §1985:XII.2.4 GR5 (a REPLACE statement's: §1985:XII.3.4 GR6)
   (`cobol_text.replace_text`, `apply_replace_statements`), so pseudo-text holding the word DISPLAY is no DISPLAY statement
@@ -1380,7 +1414,7 @@ kb/Conformance burn-down, whose ledger page is the owner's, so a new section the
   (which adds the cleared tests' verdicts of the population it measures): no verdict of it is edited by hand.
 - **In WiseOwl's pipeline** the xUnit runner in `WiseOwl.Cobol.Tests.Conformance` executes the same manifests
   in-process by the same three steps, one xUnit result per test; it checks `wiseowl/diagnostics/`; `wiseowl/points/` is a measurement
-  `coverage.py --record` writes and `coverage.unmet` checks against its inputs (§3.4). An accepted test compiles alone only when it must (at least 426 of 2,329, §3). Both output normalizations read `harness/normalization-fixture.json` and both placeholder
+  `coverage.py --record` writes and `coverage.unmet` checks against its inputs (§3.4). An accepted test compiles alone only when it must (at least 426 of 2,329, §3). Both output normalizations and both comparisons (§3.3) read `harness/normalization-fixture.json` and both placeholder
   substitutions `harness/implementor-names-fixture.json` (§3.3). The GnuCOBOL
   adapter does not replace `scripts/gnucobol_differential.py`, which runs the other direction.
 
@@ -1455,7 +1489,11 @@ point catalog (for the held editions' catalogs: the kind's obligation and the ro
   (`obligations.UNOBSERVABLE`), and a NIST unit mapped to it is met (`crosswalk.MET`): what the unit checks is the
   implementor's choice, and WiseOwl's own test checks WiseOwl's. A row with ANY consequence no implementor choice changes
   (under every collating sequence `FUNCTION ORD (FUNCTION CHAR (n))` is n) is not implementor-only: it owes the portable
-  test of that consequence. The ruling is a suite datum, not an inventory field: the row's verdict and its WiseOwl witness
+  test of that consequence. Where the only such consequence is a refusal (a condition-name no SPECIAL-NAMES entry declares, two names that
+  differ in the case of one extended letter), no accepted test can show it, and the row takes a ruling beside its refusal tests: the
+  entry lists them in `refusal`, the refuter record answers `"ruling": "implementor-only-beside-refusal"` (the accepted form is wholly
+  the implementor's, and the named programs are illegal under every choice and show the rest of the rule), and `obligations.py` refuses
+  the entry unless each test names the row and is refused at the edition (kb/Work PB9010). The ruling is a suite datum, not an inventory field: the row's verdict and its WiseOwl witness
   are unchanged, only the portable suite's obligation is (decision: kb/Work PB7141).
 - a row whose every witness writes a name the implementor supplies (an external switch is "defined and named by the
   implementor", §1985:C.2 item 5) is no implementor-only row for that reason: its portable test writes the placeholder

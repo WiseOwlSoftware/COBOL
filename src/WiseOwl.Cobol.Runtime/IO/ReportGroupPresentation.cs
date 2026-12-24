@@ -51,10 +51,19 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
     /// <summary>⛔ THE ONE EVALUATION OF THE CODE CLAUSE (§2023:13.18.12.4 GR3 — "If identifier-1 is specified, it is evaluated
     /// at the start of the processing for each body group, either during page advance processing, as detailed in the
     /// GENERATE statement, or whenever page advance processing is not performed. The resultant value is used until the
-    /// next evaluation."). It is called from exactly two places: <see cref="AdvancePage"/> at §2023:14.9.16.4 GR6c, and
-    /// <see cref="PresentBody"/> for a body group whose presentation took NO page advance — plus the first GENERATE,
-    /// whose report heading and page heading precede its first body group. A literal re-reads as the same constant.</summary>
-    internal void EvaluateCode() => _code = _codeRead?.Invoke() ?? "";
+    /// next evaluation."). An evaluation is always for the body group about to be
+    /// presented (<see cref="_codeIsForNextBody"/>). It is made where that group's first record is written: before the headings of the
+    /// report's first page or of a new page (the first GENERATE; <see cref="AdvancePage"/>, §2023:14.9.16.4 GR6c), whose records carry
+    /// the code too, else by <see cref="PresentBody"/>. A literal re-reads as the same constant.</summary>
+    internal void EvaluateCode()
+    {
+        _code = _codeRead?.Invoke() ?? "";
+        _codeIsForNextBody = true;
+    }
+
+    /// <summary>The code in force was evaluated for a body group that is not presented yet, so <see cref="PresentBody"/> does not evaluate
+    /// it again. The group's presentation ends it, and so does the statement.</summary>
+    private bool _codeIsForNextBody;
 
     /// <summary>Every group of the report, indexed by <see cref="ReportGroup.Index"/> (report-description order).</summary>
     private readonly List<ReportGroup> _groups = [];
@@ -110,8 +119,13 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
         return saved;
     }
 
-    /// <summary>Restore the selector <see cref="BeginStatement"/> answered.</summary>
-    internal void EndStatement(Func<int, int>? saved) => _beforeReporting = saved;
+    /// <summary>Restore the selector <see cref="BeginStatement"/> answered. A CODE evaluation for a body group this statement did not
+    /// present after all (a summary GENERATE) serves no later group.</summary>
+    internal void EndStatement(Func<int, int>? saved)
+    {
+        _beforeReporting = saved;
+        _codeIsForNextBody = false;
+    }
 
     /// <summary>The first GENERATE since INITIATE (§2023:14.9.16.4 GR4a/GR4b): the report heading, exactly once — an RH
     /// whose NEXT GROUP clause is NEXT PAGE is on a page by itself, and its page advance happens inside the presentation
@@ -276,10 +290,8 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
         // The first line's position when the preceding body group's absolute NEXT GROUP filled the save location
         // (§2023:13.18.37.4 GR4a 3) — the ordinary GR5 placement otherwise.
         long? firstTarget = null;
-        // A page advance processed for THIS group (its §2023:14.9.16.4 GR6c evaluates the CODE). An OR PAGE reprint never finds the save location
-        // filled: the group whose advance reprints it has emptied it (PlaceAfterSavedNextGroup), and a reprinted heading does not fill it (ApplyNextGroup).
-        bool advanced = !reprint && TakesPageAdvance(group, first);
-        if (advanced)
+        // An OR PAGE reprint never finds the save location filled: the group whose advance reprints it has emptied it (PlaceAfterSavedNextGroup), and a reprinted heading does not fill it (ApplyNextGroup).
+        if (!reprint && TakesPageAdvance(group, first))
         {
             // §2023:13.18.35.4 GR4 tail → the §2023:14.9.16.4 GR6 sequence. The save location is met by the group after its page advance,
             // at every edition (PlaceAfterSavedNextGroup).
@@ -290,7 +302,11 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
         // §2023:13.18.12.4 GR3 — the CODE identifier is evaluated "either during page advance processing … or whenever page
         // advance processing is not performed": this is the second arm. (An OR PAGE reprint is the first body group of
         // a page whose advance just evaluated it.)
-        if (!advanced && !reprint) EvaluateCode();
+        if (!reprint)
+        {
+            if (!_codeIsForNextBody) EvaluateCode();
+            _codeIsForNextBody = false;
+        }
         // The group the OR PAGE headings were reprinted for: when the lines their NEXT GROUP clauses leave blank take it past
         // its lower limit it follows the last of them directly, for every further page would hold the same headings.
         if (firstTarget is null && _reprintedHeadingEnd is { } end && lines[first].Kind != ReportLineKind.Absolute && !RelativeGroupFits(group))

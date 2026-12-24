@@ -3,6 +3,6 @@
  "rule-digest": "be3e9e12e738",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Communication/MessageControlSession.cs#MessageControlSession.Send; src/WiseOwl.Cobol.Runtime/Communication/MessageControlSession.cs#PendingReceive.Next",
- "test-ref": "conformance:cases/A.2.6@2002-SEND-STATEMENT/2002-GR-A_2_6_3-10-2",
- "notes": "§2002:A.2.6.3 GR10: SEND WITH ESI completes a segment only; WITH EMI completes a message; WITH EGI completes a message and a group. Message count after each is 0, 1, 2 and RECEIVE SEGMENT returns end keys 1, 2, 3. The cited case never runs SEND. MessageControlSession.Send and PendingReceive.Next implement it."
+ "test-ref": "conformance:wiseowl/cases/A.2.6@2002-SEND-STATEMENT/2002-GR-A_2_6_3-10-2",
+ "notes": "§2002:A.2.6.3 GR10: SEND WITH ESI completes a segment only; WITH EMI completes a message; WITH EGI completes a message and a group. Message count after each is 0, 1, 2 and RECEIVE SEGMENT returns end keys 1, 2, 3. The cited case never runs SEND. MessageControlSession.Send and PendingReceive.Next implement it. retired-witness: conformance:cases/A.2.6@2002-SEND-STATEMENT/2002-GR-A_2_6_3-10-2 (the test moved to the wiseowl tree, as its result is the implementor's)"
 }

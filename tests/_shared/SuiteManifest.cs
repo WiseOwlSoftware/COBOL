@@ -37,17 +37,31 @@ namespace WiseOwl.Cobol.Tests.Shared;
 /// <param name="Failure">The recorded failure of WiseOwl on this test at this edition (<c>conformance-suite/measurements/wiseowl/</c>, the manifest's
 /// <c>recorded-failure</c>, DESIGN-conformance-suite.md §5); null for a test WiseOwl passes. A runner judges the test as an expected failure of
 /// that kind, and a test that binds every accepted program leaves out one whose <see cref="RecordedFailure.Translates"/> is false.</param>
+/// <param name="Comparison">How the output of an accepted test is compared with its expected output (the manifest's <c>comparison</c>).</param>
 internal sealed record SuiteTest(
     string Id, string Clause, string Source, string SourceFormat, IReadOnlyList<string> Files,
     IReadOnlyList<string> Requires, IReadOnlyList<string> Words, string Expect, IReadOnlyList<int> ImplementorDefined,
     IReadOnlyDictionary<string, string> ExpectedOutput, int Line, string? Control, bool InSuite,
     IReadOnlyDictionary<string, string> Options, IReadOnlyList<SuiteBuildStep>? Build, IReadOnlyList<SuiteServer>? Servers,
     string? Stdin = null, SuiteOutputFile? OutputFile = null, string? Warns = null,
-    IReadOnlyDictionary<string, string>? Environment = null, RecordedFailure? Failure = null)
+    IReadOnlyDictionary<string, string>? Environment = null, RecordedFailure? Failure = null,
+    OutputComparison Comparison = OutputComparison.Exact)
 {
     /// <summary>Whether WiseOwl translates this test's source: false only for a recorded failure in the translation. The population of every
     /// test that binds the accepted programs is the tests for which this holds.</summary>
     internal bool Translates => Failure?.Translates ?? true;
+}
+
+/// <summary>How a runner compares an accepted test's output with the expected one: the manifest's <c>comparison</c>, which
+/// <c>conformance-suite/harness/requires.py#comparison</c> decides (DESIGN-conformance-suite.md §3.3, kb/Work PB9019).</summary>
+internal enum OutputComparison
+{
+    /// <summary><c>exact</c>: the two normalized texts are equal.</summary>
+    Exact,
+
+    /// <summary><c>result-lines</c>: each line of the expected output is a whole run of printed characters between two controls
+    /// of the terminal, in the order of the file.</summary>
+    ResultLines,
 }
 
 /// <summary>A test's declared output file (<c>conformance-suite/harness/generate.py#entry_for</c>, the manifest's
@@ -207,8 +221,16 @@ internal sealed record WiseOwlManifest(
                 : null,
             t.TryGetProperty("warns", out JsonElement warns) ? warns.GetString()! : null,
             t.TryGetProperty("environment", out JsonElement environment) ? Map(environment) : null,
-            t.TryGetProperty("recorded-failure", out JsonElement failure) ? RecordedFailure.Parse(failure) : null);
+            t.TryGetProperty("recorded-failure", out JsonElement failure) ? RecordedFailure.Parse(failure) : null,
+            accepted ? Comparison(t.GetProperty("comparison").GetString()!) : OutputComparison.Exact);
     }
+
+    private static OutputComparison Comparison(string value) => value switch
+    {
+        "exact" => OutputComparison.Exact,
+        "result-lines" => OutputComparison.ResultLines,
+        _ => throw new InvalidOperationException($"the manifest's comparison '{value}' is neither exact nor result-lines"),
+    };
 
     private static SuiteServer Server(JsonElement server) => new(
         server.GetProperty("name").GetString()!, server.GetProperty("file").GetString()!, server.GetProperty("output").GetString()!,
