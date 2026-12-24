@@ -6,7 +6,6 @@
       *>    2002-GR-14.1.3-10]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> Fails if a sender that SET would accept is refused, or the
       *> callee does not receive its reference.
