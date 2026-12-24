@@ -2,6 +2,7 @@
 *> id: pb8041_string_into_creates_element
 *> rules: [SR-14.9.43.3-10, GR-8.5.1.9.3-p1, 2014-GR-8.5.1.6.3.2-p1]
 *> accept: {from: 2014}
+*> requires: [A.4.4]
 *> source-format: free
 *> portable: unverified
 *>---

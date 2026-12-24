@@ -2,6 +2,7 @@
       *> id: files_sharing_not_fixed_attribute
       *> rules: [GR-9.1.6-p1]
       *> accept: {from: 2023}
+      *> requires: [A.4.7]
       *> source-format: fixed
       *> portable: unverified
       *>---

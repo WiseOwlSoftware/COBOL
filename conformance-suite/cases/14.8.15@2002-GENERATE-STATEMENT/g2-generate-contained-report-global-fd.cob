@@ -3,6 +3,7 @@
       *> rules: [2002-SR-14.8.15.2-4, 2002-GR-14.8.15.3-4,
       *>    2014-SR-14.9.15.2-4]
       *> accept: [2002, 2014]
+      *> requires: [2014-A.4.10]
       *> source-format: fixed
       *>---
       *> §2002:14.8.15.2 SR4 - "If report-name-1 is defined in a

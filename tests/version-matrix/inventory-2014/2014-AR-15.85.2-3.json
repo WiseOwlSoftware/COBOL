@@ -3,6 +3,6 @@
  "rule-digest": "598c9da2c967",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules",
- "test-ref": "conformance:cases/15.85@2014-TEST-FORMATTED-DATETIME-function/2014-AR-15_85_2-3",
- "notes": "§2014:15.85.2 AR3. Mismatched class refused (COBOL1627), alphanumeric against national: this case; the reverse direction: probe only. Matching classes accepted: the control and the suite l1 national case."
+ "test-ref": "conformance:cases/15.85@2014-TEST-FORMATTED-DATETIME-function/2014-AR-15_85_2-3; conformance:cases/15.92.3-Argument-rules/suite14_test_formatted_datetime_same_type; conformance:cases/15.92.3-Argument-rules/suite14-test-formatted-datetime-national-format",
+ "notes": "§2014:15.85.2 AR3. Mismatched class refused (COBOL1627), alphanumeric against national: this case; the reverse direction: suite14_test_formatted_datetime_same_type, suite14-test-formatted-datetime-national-format. Matching classes accepted: the control and the suite l1 national case."
 }

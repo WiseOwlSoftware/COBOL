@@ -2,6 +2,7 @@
 *> id: pb2991_function_address_data_item_edition_spelled
 *> rules: []
 *> accept: [2014]
+*> requires: [2014-A.4.5]
 *> source-format: free
 *> portable: unverified
 *>---

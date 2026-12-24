@@ -2,6 +2,7 @@
       *> id: pb6730_sum_clause_native_under_standard
       *> rules: [GR-11.9.5.2-4]
       *> accept: [2002, 2014]
+      *> requires: [2002-B.3-5, 2014-A.3-16, 2014-A.4.2, 2014-A.4.10]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -3,6 +3,6 @@
  "rule-digest": "f84fc3eada64",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Delete; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#Delete",
- "test-ref": "conformance:cases/14.9.10-DELETE/pb144_indexed_delete_record; conformance:cases/14.9.10-DELETE/l1_delete_fpi_unaffected",
+ "test-ref": "conformance:cases/14.9.10-DELETE/pb144_indexed_delete_record; conformance:cases/14.9.10-DELETE/l1_delete_fpi_unaffected; conformance:cases/14.9.30-READ/pb4596_relative_update_keeps_position",
  "notes": "§2014:14.9.9.3 GR9. Arms: indexed (pb144: IXNEXT=K03 would change if DELETE moved the indicator); relative, sequential access and dynamic access with another record deleted (l1_delete_fpi_unaffected: READ3=00 R003 and GREAD3=00 S003 would change). Both passed at 2014."
 }

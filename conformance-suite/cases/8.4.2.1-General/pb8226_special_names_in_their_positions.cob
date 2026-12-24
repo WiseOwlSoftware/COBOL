@@ -2,6 +2,7 @@
 *> id: pb8226_special_names_in_their_positions
 *> rules: [2002-GR-8.4.1-p2, 2014-GR-8.4.1-p2, GR-8.4.2.1-p2]
 *> accept: {from: 2002}
+*> requires: [A.3-25, A.4.9]
 *> source-format: free
 *> portable: unverified
 *>---

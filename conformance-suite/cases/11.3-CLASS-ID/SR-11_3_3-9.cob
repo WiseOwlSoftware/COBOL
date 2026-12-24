@@ -3,6 +3,7 @@
       *> rules: [SR-11.3.3-9, 2014-GR-12.3.7.3-8, 2014-GR-9.3.12-p1,
       *>    2014-FMT-12.3.7.1]
       *> accept: {from: 2014}
+      *> requires: [A.4.10]
       *> source-format: fixed
       *>---
       *> §2023:11.3.3 SR9 (CLASS-ID paragraph). An output test: the

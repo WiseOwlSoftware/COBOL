@@ -2,6 +2,7 @@
 *> id: pb606_call_not_on_propagated
 *> rules: [GR-14.9.4.4-3, 2014-GR-14.9.31.3-2, 2014-GR-14.9.4.3-3]
 *> accept: [2002, 2014]
+*> requires: [2014-A.4.11]
 *> source-format: free
 *>---
       *> kb/Work PB606 - ISO 14.9.4.4 GR3 i): "If an exception condition

@@ -2,6 +2,7 @@
       *> id: pb7983_literal_expression_positions
       *> rules: [GR-8.4.2.3.4-1]
       *> accept: {from: 2002}
+      *> requires: [A.4.11]
       *> source-format: fixed
       *> portable: unverified
       *>---

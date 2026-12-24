@@ -2,6 +2,7 @@
 *> id: pb343_read_previous_relative_2002
 *> rules: [GR-14.9.30.4-21, 2014-GR-14.9.29.3-19]
 *> accept: [2002, 2014]
+*> requires: [2002-B.3-25, 2014-A.3-33]
 *> source-format: free
 *> portable: unverified
 *>---

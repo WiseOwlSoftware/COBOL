@@ -2,6 +2,7 @@
 *> id: pb2746_carrier_store_both_lanes
 *> rules: [GR-14.6.9.2-2, GR-14.9.25.4-9]
 *> accept: [2014]
+*> requires: [2014-A.4.3, 2014-A.4.4]
 *> source-format: free
 *> portable: unverified
 *>---

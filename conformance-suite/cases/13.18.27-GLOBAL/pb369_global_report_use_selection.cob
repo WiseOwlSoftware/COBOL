@@ -4,6 +4,7 @@
       *>    GR-14.9.49.4-8, FMT-14.9.49.2, 2014-GR-13.18.27.3-1,
       *>    2014-SR-13.18.27.2-1, 2014-GR-14.9.45.3-4]
       *> accept: [85, 2002, 2014]
+      *> requires: [2014-A.4.10]
       *> source-format: fixed
       *>---
       *> ISO §2023:13.18.27.3 SR1e permits GLOBAL on a report description

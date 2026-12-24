@@ -2,7 +2,7 @@
 *> id: write_retry_held_record
 *> rules: [GR-14.9.51.4-16]
 *> accept: {from: 2023}
-*> requires: [A.3-32, A.4.3, A.4.7]
+*> requires: [A.3-6, A.3-31, A.3-32, A.4.3, A.4.7]
 *> source-format: free
 *> portable: unverified
 *>---

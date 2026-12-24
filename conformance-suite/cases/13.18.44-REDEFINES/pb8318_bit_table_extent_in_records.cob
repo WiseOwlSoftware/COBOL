@@ -2,6 +2,7 @@
       *> id: pb8318_bit_table_extent_in_records
       *> rules: [GR-13.18.44.4-1, GR-13.18.44.4-2, GR-8.5.1.6.3-p1]
       *> accept: {from: 2002}
+      *> requires: [A.3-32]
       *> source-format: fixed
       *> portable: unverified
       *>---

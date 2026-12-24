@@ -2,6 +2,7 @@
 *> id: ca5b_prohibited_multi_receiver_size_error
 *> rules: [GR-14.9.8.4-2, FMT-14.9.8.2, 2014-GR-14.9.7.3-2]
 *> accept: [2014]
+*> requires: [2014-A.3-8]
 *> source-format: free
 *> portable: unverified
 *>---

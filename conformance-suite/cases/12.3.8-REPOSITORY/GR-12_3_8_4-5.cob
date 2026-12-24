@@ -2,6 +2,7 @@
       *> id: GR-12_3_8_4-5
       *> rules: [GR-12.3.8.4-5, GR-9.3.8.2.4-p1]
       *> accept: {from: 2023}
+      *> requires: [A.4.10]
       *> source-format: fixed
       *>---
       *> §2023:12.3.8.4 GR5 (REPOSITORY paragraph). An output test: the

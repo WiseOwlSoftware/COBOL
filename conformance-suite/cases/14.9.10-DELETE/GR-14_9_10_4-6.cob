@@ -2,6 +2,7 @@
       *> id: GR-14_9_10_4-6
       *> rules: [GR-14.9.10.4-6]
       *> accept: {from: 2023}
+      *> requires: [A.3-31, A.3-32, A.4.7]
       *> source-format: fixed
       *>---
       *> §2023:14.9.10.4 GR6 (DELETE statement). An output test: the

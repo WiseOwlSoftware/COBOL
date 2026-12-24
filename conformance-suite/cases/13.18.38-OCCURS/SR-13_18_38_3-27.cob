@@ -3,6 +3,7 @@
       *> rules: [SR-13.18.38.3-27, 2014-FMT-13.18.38.1,
       *>    2014-SR-13.18.38.2-27]
       *> accept: {from: 2014}
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §2023:13.18.38.3 SR27 (OCCURS clause). An output test: the

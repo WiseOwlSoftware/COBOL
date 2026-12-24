@@ -2,6 +2,7 @@
 *> id: w59_numeric_category_usages
 *> rules: [GR-8.5.2.12-2, 2014-FMT-13.18.60.1, 2014-GR-8.5.2.10-2]
 *> accept: [2014]
+*> requires: [2014-A.3-10, 2014-A.3-11, 2014-A.3-16]
 *> source-format: free
 *> portable: unverified
 *>---

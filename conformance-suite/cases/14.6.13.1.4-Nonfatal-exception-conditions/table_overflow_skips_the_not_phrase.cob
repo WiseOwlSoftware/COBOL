@@ -2,6 +2,7 @@
 *> id: table_overflow_skips_the_not_phrase
 *> rules: [GR-14.6.13.1.4-3, 2014-GR-14.6.12.1.3-2, GR-8.5.1.9.6-1, 2014-GR-8.5.1.6.3.6-1]
 *> accept: {from: 2014}
+*> requires: [A.4.4]
 *> source-format: free
 *>---
 *> A condition the run time raises while the statement runs. Subscript 5 grows a dynamic-capacity table past its expected

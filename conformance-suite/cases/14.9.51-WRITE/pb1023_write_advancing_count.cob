@@ -3,6 +3,7 @@
       *> rules: [SR-14.9.51.3-14, SR-14.9.51.3-15, 1985-SR-VII.4.7.3-4,
       *>    2014-GR-14.9.47.3-22, 2014-GR-13.18.34.3-7]
       *> accept: [85, 2002, 2014]
+      *> requires: [2002-B.3-6, 2002-B.3-21, 2014-A.3-17, 2014-A.3-31, 2014-A.4.10]
       *> source-format: fixed
       *>---
       *> kb/Work PB6904: portable. N-PACK was USAGE COMP-3, which the

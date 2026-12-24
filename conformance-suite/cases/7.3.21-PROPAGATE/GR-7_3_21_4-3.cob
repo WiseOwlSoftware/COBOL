@@ -2,6 +2,7 @@
       *> id: GR-7_3_21_4-3
       *> rules: [GR-7.3.21.4-3]
       *> accept: {from: 2023}
+      *> requires: [A.4.12]
       *> source-format: fixed
       *>---
       *> §2023:7.3.21.4 GR3 (PROPAGATE directive). An output test: the

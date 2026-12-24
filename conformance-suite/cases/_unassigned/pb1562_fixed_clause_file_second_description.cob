@@ -2,6 +2,7 @@
 *> id: pb1562_fixed_clause_file_second_description
 *> rules: [2014-DOC-A.1-55]
 *> accept: [2014]
+*> requires: [2014-A.3-25, 2014-A.3-26, 2014-A.3-29, 2014-A.4.4]
 *> source-format: free
 *> portable: unverified
 *>---

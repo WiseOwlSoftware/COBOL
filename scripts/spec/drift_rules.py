@@ -674,14 +674,14 @@ BASE_TYPE = re.compile(r"(?:<[^>\n]*>)?\s*(?:\([^)\n]*\))?\s*:\s*(?P<base>\w+)")
 #: attributes are its own and never the next type's).
 PREAMBLE_START = re.compile(r"^(?:\}[^\n]*|[^\s\[/][^\n]*;[ \t]*)\n", re.MULTILINE)
 TRAIT = re.compile(r'\bTrait\(\s*"(?P<name>[^"\\]*)"\s*,\s*"(?P<value>[^"\\]*)"\s*\)')
-FACT = re.compile(r"\[\s*(?:Fact|Theory)\b")
+FACT = re.compile(r"\[\s*\w*(?:Fact|Theory)\b")
 
 
 @dataclass
 class TestType:
     """A top-level type of one test project, its partial declarations merged: the traits its declarations carry (a
     class's own, never its base's: xunit reads a test class's traits from the class), whether it is abstract, the base
-    class it names, and whether it has a test: a `[Fact]` or `[Theory]` method of its own body or of a base class's
+    class it names, and whether it has a test: a `[Fact]` or `[Theory]` (or `[FullMediumFact]`) method of its own body or of a base class's
     (`has_tests`, resolved within the project by `test_types`)."""
     project: str
     name: str

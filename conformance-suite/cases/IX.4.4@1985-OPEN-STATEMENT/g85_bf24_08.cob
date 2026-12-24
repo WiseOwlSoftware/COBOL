@@ -2,6 +2,7 @@
       *> id: g85_bf24_08
       *> rules: [1985-GR-IX.4.4.4-3]
       *> accept: [85, 2002]
+      *> requires: [2002-B.3-15, 2002-B.3-16]
       *> source-format: fixed
       *> portable: unverified
       *>---

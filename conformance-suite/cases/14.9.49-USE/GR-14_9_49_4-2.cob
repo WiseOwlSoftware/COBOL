@@ -2,6 +2,7 @@
       *> id: GR-14_9_49_4-2
       *> rules: [GR-14.9.49.4-2]
       *> accept: {from: 2023}
+      *> requires: [A.4.12]
       *> source-format: fixed
       *>---
       *> §2023:14.9.49.4 GR2 (USE statement). An output test: the

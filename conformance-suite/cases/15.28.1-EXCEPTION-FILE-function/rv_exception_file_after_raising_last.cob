@@ -2,6 +2,7 @@
       *> id: rv_exception_file_after_raising_last
       *> rules: [RV-15.28.1-p1, RV-15.29.1-p1]
       *> accept: {from: 2023}
+      *> requires: [A.4.12]
       *> source-format: fixed
       *> portable: unverified
       *>---

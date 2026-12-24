@@ -5,7 +5,7 @@
 *> portable: unverified
 *>---
       *> kb/Work PB3683 - ANSI X3.23-1985 admitted the SIGN clause in a report description entry on an elementary
-      *> entry only; ISO/IEC 1989:2002 Annex F.2 item 123 (post-ballot text v200112.txt line 44299): "... the SIGN
+      *> entry only; §2002:F.2 item 123: "... the SIGN
       *> clause may be specified at the group level." DA below is a GROUP (it has a subordinate entry) that writes
       *> SIGN LEADING SEPARATE, so at --std 85 it is refused with COBOL0900 (construct report-group-sign-2002, VCR row
       *> 7.40); SEPARATE is written, so only the group half of the rule applies. The 2002 positive is

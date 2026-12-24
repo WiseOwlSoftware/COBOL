@@ -2,6 +2,7 @@
       *> id: SR-13_18_57_3-9
       *> rules: [SR-13.18.57.3-9]
       *> accept: {from: 2023}
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §2023:13.18.57.3 SR9 (TYPE clause). An output test: the program

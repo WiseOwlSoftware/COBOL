@@ -2,7 +2,7 @@
       *> id: pb242_delete_lock_release_indexed
       *> rules: [GR-14.9.10.4-7, 2002-GR-14.8.9.3-7, 2014-GR-14.9.9.3-7]
       *> accept: [2002, 2014]
-      *> requires: [A.4.7]
+      *> requires: [2002-B.3-15, 2002-B.3-16, 2002-B.3-24, 2002-B.3-28, 2014-A.3-25, 2014-A.3-26, 2014-A.4.6]
       *> source-format: fixed
       *>---
       *> kb/Work PB242 - ISO §2023:14.9.10.4 GR7 on an INDEXED file, under

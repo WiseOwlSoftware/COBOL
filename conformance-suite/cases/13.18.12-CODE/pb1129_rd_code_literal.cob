@@ -5,6 +5,7 @@
       *>    2014-GR-13.18.12.3-1, 2014-GR-13.18.12.3-2,
       *>    2014-FMT-13.14.1, 2014-FMT-13.18.12.1]
       *> accept: [85, 2002, 2014]
+      *> requires: [2014-A.4.10]
       *> source-format: fixed
       *>---
       *> kb/Work PB1129 - the RD CODE clause (ISO 13.18.12), literal form. It was refused COBOL0899 in every form.

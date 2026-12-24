@@ -2,6 +2,7 @@
       *> id: SR-14_9_49_3-15
       *> rules: [SR-14.9.49.3-15]
       *> accept: {from: 2023}
+      *> requires: [A.4.12]
       *> source-format: fixed
       *>---
       *> §2023:14.9.49.3 SR15 (USE statement). An output test: the

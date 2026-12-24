@@ -1,12 +1,13 @@
 {
   "$comment": [
     "WiseOwl COBOL's claims (DESIGN-conformance-suite.md §4, §5). The modules and elements are the rows",
-    "docs/CONFORMANCE.md §5 (Annex A.4) and §2 (Annex A.3) dispose Claimed or Partial (§5: the conformance",
+    "docs/CONFORMANCE.md §5 (Annex A.4) and §2 (Annex A.3) dispose Claimed or Partial, and those of §11 (2002's Annex B.3)",
+    "and §14 (2014's Annex A.4) for an element 2023 does not list (harness/annex_elements.py; §5: the conformance",
     "summary claims what is Claimed or Partial there); the DOC AUDITS gate audit (scripts/docchecks/register.py) holds this file to those",
     "tables. The A.1 values are the register's determinations (docs/CONFORMANCE.md §7, DOC-A.1-148 and",
     "DOC-A.1-204), which the A.1-valued tests verify by running. WiseOwl reserves exactly the standard's words",
     "(tests/version-matrix/reserved-words.json), so it has no extra reserved words.",
-    "The constructs are the construct rows of an element an edition makes optional that the 2023 annexes do not name: the communication facility (85 and 2002), which WiseOwl implements."
+    "The constructs are the construct rows of an element an edition makes optional that no annex list names: the communication facility (85 and 2002), which WiseOwl implements."
   ],
   "compiler": "wiseowl",
   "editions": [
@@ -27,7 +28,8 @@
     "A.4.11": "docs/CONFORMANCE.md §5, A.4.11 Report Writer: Claimed",
     "A.4.12": "docs/CONFORMANCE.md §5, A.4.12 RESUME statement: Claimed",
     "A.4.13": "docs/CONFORMANCE.md §5, A.4.13 REWRITE FILE and WRITE FILE: Claimed",
-    "A.4.14": "docs/CONFORMANCE.md §5, A.4.14 VALIDATE: Claimed"
+    "A.4.14": "docs/CONFORMANCE.md §5, A.4.14 VALIDATE: Claimed",
+    "2014-A.4.2": "docs/CONFORMANCE.md §14, 2014-DOC-A.4.2-1 ARITHMETIC IS STANDARD: Claimed"
   },
   "elements": {
     "A.3-1": "docs/CONFORMANCE.md §2, DOC-A.3-1: Claimed (all four)",
@@ -68,7 +70,9 @@
     "A.3-42": "docs/CONFORMANCE.md §2, DOC-A.3-42: Claimed (2002 and later)",
     "A.3-43": "docs/CONFORMANCE.md §2, DOC-A.3-43: Claimed — on BOTH organizations the item names, from COBOL-2002 on",
     "A.3-44": "docs/CONFORMANCE.md §2, DOC-A.3-44: Claimed",
-    "A.3-46": "docs/CONFORMANCE.md §2, DOC-A.3-46: Claimed"
+    "A.3-46": "docs/CONFORMANCE.md §2, DOC-A.3-46: Claimed",
+    "2002-B.3-9": "docs/CONFORMANCE.md §11, 2002-DOC-B.3-9 the PADDING CHARACTER clause: Claimed (inert)",
+    "2002-B.3-22": "docs/CONFORMANCE.md §11, 2002-DOC-B.3-22 the ADVANCING phrase of the SEND statement: Claimed"
   },
   "constructs": {
     "communication-facility-removed-2014": "kb/Work PB4677: WiseOwl COBOL implements the communication facility at --std 85 and --std 2002 (owner decision 12 of kb/Work PB4614), the MCS directory being WISEOWL_COBOL_MCS"

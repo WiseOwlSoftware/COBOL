@@ -7,6 +7,7 @@
 *>    2014-SR-8.10-T1.52, 2014-SR-8.10-T1.62, 2014-SR-8.10-T1.63,
 *>    2014-SR-8.10-T1.69, 2014-FMT-12.3.6.1, 2014-SR-13.18.19.2-2]
 *> accept: {from: 2014}
+*> requires: [A.4.5]
 *> source-format: free
 *> portable: unverified
 *>---

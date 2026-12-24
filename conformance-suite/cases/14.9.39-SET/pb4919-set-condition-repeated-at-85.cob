@@ -8,7 +8,7 @@
       *>   COBOL-85's Format 4 is SET {condition-name-1} ... TO TRUE
       *>   with no ellipsis on the whole unit (§1985:VI.6.23.2, page
       *>   VI-127), so one SET statement carries one TO TRUE phrase; the
-      *>   ISO/IEC 1989:2002 post-ballot text (14.8.35.1 Format 4) adds
+      *>   2002 text (§2002:14.8.35.1 Format 4) adds
       *>   the outer ellipsis, as §2023:14.9.39.2 prints it. The
       *>   statement below writes TRUE only, so the FALSE arm's own gate
       *>   (set-condition-false-2002) is not what refuses it. Compiled

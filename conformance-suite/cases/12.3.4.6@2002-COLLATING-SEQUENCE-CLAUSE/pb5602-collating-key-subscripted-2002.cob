@@ -2,6 +2,7 @@
 *> id: pb5602-collating-key-subscripted-2002
 *> rules: [2002-SR-12.3.4.6.2-6, 2002-SR-12.3.4.6.2-7, 2002-SR-12.3.4.12.2-2]
 *> accept: [2002]
+*> requires: [2002-B.3-27]
 *> source-format: free
 *>---
       *> kb/Work PB5602 - at COBOL-2002 a key-level COLLATING SEQUENCE operand names the subscripted key the RECORD KEY

@@ -2,6 +2,7 @@
 *> id: pb2631_standard_compare_level_value
 *> rules: [2014-RV-15.79.3-1, 2014-AR-15.79.2-6]
 *> accept: [2002, 2014]
+*> requires: [2002-B.3-8, 2014-A.3-19, 2014-A.4.8, 2014-A.4.11]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -4,7 +4,7 @@
 *>    GR-8.4.2.3.4-2, 2014-GR-8.4.1.2.3-2]
 *> accept: {from: 2002}
 *> constructs: [select-when-clause-2002]
-*> requires: [A.4.8]
+*> requires: [A.3-27, A.4.8]
 *> source-format: free
 *> portable: unverified
 *>---

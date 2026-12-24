@@ -3,6 +3,7 @@
       *> rules: [2002-GR-14.8.29.3-7, 2014-GR-14.9.29.3-8,
       *>    2014-GR-14.9.29.3-11]
       *> accept: [2002, 2014]
+      *> requires: [2002-B.3-24, 2002-B.3-28, 2014-A.4.6]
       *> source-format: fixed
       *>---
       *> §2002:14.8.29.3 GR7 - "If record locking is enabled for the

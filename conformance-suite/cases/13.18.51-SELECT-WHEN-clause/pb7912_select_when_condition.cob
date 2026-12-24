@@ -6,7 +6,7 @@
       *>    2002-GR-13.16.49.3-4, 2002-GR-9.1.12.6-5,
       *>    2014-GR-13.18.51.3-4, 2014-GR-9.1.12.6-5]
       *> accept: {from: 2002}
-      *> requires: [A.4.8]
+      *> requires: [A.3-34, A.4.8, A.4.9, A.4.12, A.4.13]
       *> source-format: fixed
       *> portable: unverified
       *>---

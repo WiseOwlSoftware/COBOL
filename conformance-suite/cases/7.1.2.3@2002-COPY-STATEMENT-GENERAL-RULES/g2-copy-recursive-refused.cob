@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: g2-copy-recursive-refused
-      *> rules: [2002-GR-7.1.2.3-14]
+      *> rules: [2002-GR-7.1.2.3-14,
+      *>    2014-GR-7.2.2.3-13]
       *> files: [G2CBREC.cpy]
       *> source-format: fixed
       *> portable: unverified

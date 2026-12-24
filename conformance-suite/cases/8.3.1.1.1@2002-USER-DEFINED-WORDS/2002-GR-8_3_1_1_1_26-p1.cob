@@ -2,7 +2,7 @@
       *> id: 2002-GR-8_3_1_1_1_26-p1
       *> rules: [2002-GR-8.3.1.1.1.26-p1]
       *> accept: [2002]
-      *> requires: [A.4.2]
+      *> requires: [2002-B.3-1]
       *> source-format: fixed
       *>---
       *> §2002:8.3.1.1.1.26 p1 (User-defined words). An output test: the

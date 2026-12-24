@@ -2,6 +2,7 @@
 *> id: pb8293_allocate_size_before_returning
 *> rules: [GR-14.6.4-p2, 2014-GR-14.6.4-p2, 2002-GR-14.5.4-p2]
 *> accept: {from: 2002}
+*> requires: [A.4.12]
 *> source-format: free
 *>---
 *> kb/Work PB8293. "the identifiers within a statement are evaluated in left

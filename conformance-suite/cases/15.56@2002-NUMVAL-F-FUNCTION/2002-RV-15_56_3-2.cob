@@ -2,6 +2,7 @@
       *> id: 2002-RV-15_56_3-2
       *> rules: [2002-RV-15.56.3-2, 2014-RV-15.64.3-3]
       *> accept: [2002, 2014]
+      *> requires: [2014-A.4.2]
       *> source-format: fixed
       *>---
       *> §2002:15.56.3 RV2 (NUMVAL-F function). An output test: the

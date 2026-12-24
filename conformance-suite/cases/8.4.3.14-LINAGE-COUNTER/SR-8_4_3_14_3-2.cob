@@ -2,6 +2,7 @@
       *> id: SR-8_4_3_14_3-2
       *> rules: [SR-8.4.3.14.3-2, 2014-SR-8.4.2.14.2-2]
       *> accept: {from: 2014}
+      *> requires: [A.3-37, A.4.11]
       *> source-format: fixed
       *>---
       *> §2023:8.4.3.14.3 SR2 (LINAGE-COUNTER). An output test: the

@@ -3,6 +3,7 @@
 *> rules: [GR-8.4.3.3.4-4, GR-8.4.3.3.4-5, 2002-GR-8.4.2.3.3-5,
 *>    2014-GR-8.4.2.3.3-5, 2014-GR-8.4.2.3.3-4]
 *> accept: [2002, 2014]
+*> requires: [2014-A.4.11]
 *> source-format: free
 *>---
       *> EC-BOUND-REF-MOD (ISO §2023:8.4.3.3.4, spec :7089; Table 13 Fatal): a reference

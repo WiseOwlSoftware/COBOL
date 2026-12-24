@@ -3,6 +3,7 @@
 *> rules: [SR-14.2.2-10, 2002-SR-14.1.2-10, 2014-SR-14.2.2-10,
 *>    2014-SR-14.9.31.2-3]
 *> accept: [2002, 2014]
+*> requires: [2014-A.4.11]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -8,6 +8,7 @@
 *>    2014-GR-8.5.1.9.2-p1, GR-14.6.9.3-p2, GR-8.5.1.12.2-p1,
 *>    SR-8.5.1.12.1-p2]
 *> accept: {from: 2014}
+*> requires: [A.4.4, A.4.5]
 *> source-format: free
 *> portable: unverified
 *>---

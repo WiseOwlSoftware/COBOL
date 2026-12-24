@@ -2,6 +2,7 @@
       *> id: g85_bf24_09
       *> rules: [1985-GR-IX.4.4.4-4]
       *> accept: [85, 2002]
+      *> requires: [2002-B.3-15, 2002-B.3-16, 2002-B.3-18, 2002-B.3-19]
       *> source-format: fixed
       *>---
       *> §1985:IX.4.4.4 GR4 - "An OPEN statement must be successfully

@@ -1,0 +1,142 @@
+      *>--- conformance-case
+      *> id: suite14_raising_factory_of_class
+      *> rules: [GR-9.3.8.2.3-9, 2014-GR-9.3.8.1.2-9,
+      *>    2002-GR-9.3.7.1.2-9]
+      *> accept: {from: 2002}
+      *> source-format: fixed
+      *>---
+      *> §2014:9.3.8.1.2 GR9: "the same class-name or the name of a
+      *> superclass of the class identified by that class-name,
+      *> including the FACTORY phrase if and only if the RAISING phrase
+      *> in interface-1 specifies the FACTORY phrase"
+      *> The RAISING phrases of the interface name, for the class the
+      *> method of the class names with FACTORY, the same class with
+      *> FACTORY, its superclass with FACTORY, and the interface its
+      *> factory object implements; for a class without FACTORY, the
+      *> interface its instances implement. The control of the cases in
+      *> which they do not.
+       IDENTIFICATION DIVISION.
+       INTERFACE-ID. W12QPT7DA.
+       PROCEDURE DIVISION.
+       METHOD-ID. W.
+       PROCEDURE DIVISION.
+       END METHOD W.
+       END INTERFACE W12QPT7DA.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. W12QPT7DX INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE
+           INTERFACE W12QPT7DA.
+       IDENTIFICATION DIVISION.
+       OBJECT. IMPLEMENTS W12QPT7DA.
+       PROCEDURE DIVISION.
+       METHOD-ID. W.
+       PROCEDURE DIVISION.
+           DISPLAY "W".
+       END METHOD W.
+       END OBJECT.
+       END CLASS W12QPT7DX.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. W12QPT7DY INHERITS FROM W12QPT7DX.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS W12QPT7DX.
+       END CLASS W12QPT7DY.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. W12QPT7DF INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE
+           INTERFACE W12QPT7DA.
+       IDENTIFICATION DIVISION.
+       FACTORY. IMPLEMENTS W12QPT7DA.
+       PROCEDURE DIVISION.
+       METHOD-ID. W.
+       PROCEDURE DIVISION.
+           DISPLAY "W".
+       END METHOD W.
+       END FACTORY.
+       END CLASS W12QPT7DF.
+       IDENTIFICATION DIVISION.
+       INTERFACE-ID. W12QPT7DI.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           INTERFACE W12QPT7DA
+           CLASS W12QPT7DF
+           CLASS W12QPT7DX.
+       PROCEDURE DIVISION.
+       METHOD-ID. M1.
+       PROCEDURE DIVISION RAISING FACTORY OF W12QPT7DF.
+       END METHOD M1.
+       METHOD-ID. M2.
+       PROCEDURE DIVISION RAISING FACTORY OF W12QPT7DX.
+       END METHOD M2.
+       METHOD-ID. M3.
+       PROCEDURE DIVISION RAISING W12QPT7DA.
+       END METHOD M3.
+       METHOD-ID. M4.
+       PROCEDURE DIVISION RAISING W12QPT7DA.
+       END METHOD M4.
+       END INTERFACE W12QPT7DI.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. W12QPT7DK INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE
+           INTERFACE W12QPT7DI
+           CLASS W12QPT7DF
+           CLASS W12QPT7DX
+           CLASS W12QPT7DY.
+       IDENTIFICATION DIVISION.
+       OBJECT. IMPLEMENTS W12QPT7DI.
+       PROCEDURE DIVISION.
+       METHOD-ID. M1.
+       PROCEDURE DIVISION RAISING FACTORY OF W12QPT7DF.
+           DISPLAY "M1".
+       END METHOD M1.
+       METHOD-ID. M2.
+       PROCEDURE DIVISION RAISING FACTORY OF W12QPT7DY.
+           DISPLAY "M2".
+       END METHOD M2.
+       METHOD-ID. M3.
+       PROCEDURE DIVISION RAISING FACTORY OF W12QPT7DF.
+           DISPLAY "M3".
+       END METHOD M3.
+       METHOD-ID. M4.
+       PROCEDURE DIVISION RAISING W12QPT7DX.
+           DISPLAY "M4".
+       END METHOD M4.
+       END OBJECT.
+       END CLASS W12QPT7DK.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. W12QPT7D.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS W12QPT7DK
+           INTERFACE W12QPT7DI
+           INTERFACE W12QPT7DA
+           CLASS W12QPT7DF
+           CLASS W12QPT7DX.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 O USAGE OBJECT REFERENCE W12QPT7DK.
+       01 R USAGE OBJECT REFERENCE W12QPT7DI.
+       01 S USAGE OBJECT REFERENCE W12QPT7DI.
+       PROCEDURE DIVISION.
+       MAIN-P.
+           INVOKE W12QPT7DK "NEW" RETURNING O
+           SET R TO O
+           SET S TO R
+           INVOKE S "M1"
+           INVOKE S "M2"
+           INVOKE S "M3"
+           INVOKE S "M4"
+           STOP RUN.
+       END PROGRAM W12QPT7D.

@@ -2,6 +2,7 @@
       *> id: 2002-SR-8_8_4_1_1-1
       *> rules: [2002-SR-8.8.4.1.1-1]
       *> accept: [2002]
+      *> requires: [2002-B.3-3, 2002-B.3-6]
       *> source-format: fixed
       *>---
       *> §2002:8.8.4.1.1 SR1 (Simple conditions). An output test: the

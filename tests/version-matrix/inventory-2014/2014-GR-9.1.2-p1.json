@@ -3,6 +3,6 @@
  "rule-digest": "c49d507bbb57",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#FileConnector",
- "test-ref": "conformance:cases/9.1-Files/GR-9_1_5-1; conformance:cases/9.1@2002-Files/2002-GR-9_1_2-p1-2; conformance:cases/14.9.35-REWRITE/l1c26_rewrite_indexed_prime_key; conformance:cases/14.9.51-WRITE/l1c37_indexed_dup_prime_key",
- "notes": "§2014:9.1.2 p1. Arms: accessible after a successful OPEN and available until the write (output), and after a successful READ (input): GR-9_1_5-1; in I-O mode, read then rewrite: 2002-GR-9_1_2-p1-2; still available after an unsuccessful REWRITE (I-O): line S1 of l1c26_rewrite_indexed_prime_key; after an unsuccessful WRITE (output): line W2 of l1c37_indexed_dup_prime_key. Extend mode: probe only."
+ "test-ref": "conformance:cases/9.1-Files/GR-9_1_5-1; conformance:cases/9.1@2002-Files/2002-GR-9_1_2-p1-2; conformance:cases/14.9.35-REWRITE/l1c26_rewrite_indexed_prime_key; conformance:cases/14.9.51-WRITE/l1c37_indexed_dup_prime_key; conformance:cases/9.1-Files/suite14_record_area_extend_unsuccessful_write",
+ "notes": "§2014:9.1.2 p1. Arms: accessible after a successful OPEN and available until the write (output), and after a successful READ (input): GR-9_1_5-1; in I-O mode, read then rewrite: 2002-GR-9_1_2-p1-2; still available after an unsuccessful REWRITE (I-O): line S1 of l1c26_rewrite_indexed_prime_key; after an unsuccessful WRITE (output): line W2 of l1c37_indexed_dup_prime_key. Extend mode: suite14_record_area_extend_unsuccessful_write."
 }

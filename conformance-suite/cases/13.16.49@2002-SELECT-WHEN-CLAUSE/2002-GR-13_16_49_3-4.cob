@@ -2,6 +2,7 @@
       *> id: 2002-GR-13_16_49_3-4
       *> rules: [2002-GR-13.16.49.3-4]
       *> accept: [2002]
+      *> requires: [2002-B.3-11]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -2,6 +2,7 @@
       *> id: rv_standard_compare_national_arguments
       *> rules: [RV-15.85.1-p2]
       *> accept: {from: 2023}
+      *> requires: [A.3-25]
       *> source-format: fixed
       *>---
       *> ISO/IEC 1989:2023 15.85.1: the type of STANDARD-COMPARE is

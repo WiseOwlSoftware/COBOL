@@ -2,6 +2,7 @@
 *> id: GR-8_2_1-p2-set-categories
 *> rules: [GR-8.2.1-p2]
 *> accept: {from: 2023}
+*> requires: [A.4.9]
 *> source-format: free
 *> portable: unverified
 *>---

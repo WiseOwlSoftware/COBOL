@@ -4,6 +4,7 @@
       *>    1985-GR-XIII.3.20.4-9, 1985-GR-XIII.3.20.4-11,
       *>    2014-GR-14.9.41.3-3, 2014-GR-14.9.42.3-3]
       *> accept: [85, 2014]
+      *> requires: [2014-A.4.10]
       *> source-format: fixed
       *>---
       *> §1985:XIII.3.20.4 GR1 - detail groups are processed as a

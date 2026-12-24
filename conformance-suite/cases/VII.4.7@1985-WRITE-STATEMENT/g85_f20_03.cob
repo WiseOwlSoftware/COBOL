@@ -2,6 +2,7 @@
       *> id: g85_f20_03
       *> rules: [1985-GR-VII.4.7.4-1]
       *> accept: [85, 2002]
+      *> requires: [2002-B.3-16, 2002-B.3-18]
       *> source-format: fixed
       *> portable: unverified
       *>---

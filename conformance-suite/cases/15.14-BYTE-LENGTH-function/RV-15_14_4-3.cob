@@ -3,6 +3,7 @@
       *> rules: [RV-15.14.4-3, 2014-RV-15.6-T22.7, 2014-FMT-15.13.1,
       *>    2014-RV-15.13.3-1, 2014-RV-15.13.3-3]
       *> accept: {from: 2014}
+      *> requires: [A.3-16]
       *> source-format: fixed
       *> portable: unverified
       *>---

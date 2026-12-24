@@ -4,6 +4,7 @@
 *>    2014-SR-14.8.1.2.2-2, 2014-GR-8.4.2.2.3-5, 2014-GR-14.2.3-9, 2014-GR-8.3.1.2.5.3-3,
 *>    2002-SR-14.7.1.2.2-2, 2002-GR-8.4.2.2.3-4, 2002-GR-14.1.3-9, 2002-GR-8.3.1.2.5.3-3]
 *> accept: {from: 2002}
+*> requires: [A.3-15, A.3-16, A.3-22, A.3-23]
 *> source-format: free
 *>---
 *> The figurative constant ZERO as the argument of a function. A literal is passed BY

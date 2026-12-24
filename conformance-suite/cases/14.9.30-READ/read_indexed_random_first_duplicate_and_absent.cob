@@ -2,6 +2,7 @@
 *> id: read_indexed_random_first_duplicate_and_absent
 *> rules: [GR-14.9.30.4-32, GR-14.9.30.4-30, GR-14.9.30.4-31]
 *> accept: {from: 2002}
+*> requires: [A.3-32, A.3-35]
 *> source-format: free
 *> portable: unverified
 *>---

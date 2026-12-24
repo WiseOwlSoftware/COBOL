@@ -2,6 +2,7 @@
       *> id: pb7765_module_name_as_declared
       *> rules: [DOC-A.1-135, RV-15.65.4-4, RV-15.65.4-5, RV-15.65.4-7, RV-15.65.4-9]
       *> accept: {from: 2023}
+      *> requires: [A.4.6]
       *> source-format: fixed
       *> portable: unverified
       *>---

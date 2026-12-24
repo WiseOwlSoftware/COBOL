@@ -2,7 +2,7 @@
       *> id: 2002-GR-13_16_21_3-4
       *> rules: [2002-GR-13.16.21.3-4]
       *> accept: [2002]
-      *> requires: [A.4.2]
+      *> requires: [2002-B.3-1, 2002-B.3-2]
       *> source-format: fixed
       *>---
       *> §2002:13.16.21.3 GR4 (FOREGROUND-COLOR clause). An output test:

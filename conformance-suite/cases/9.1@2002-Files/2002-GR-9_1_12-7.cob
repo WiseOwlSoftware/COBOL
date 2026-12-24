@@ -3,6 +3,7 @@
       *> rules: [2002-GR-9.1.12-7, 2014-GR-9.1.12-7,
       *>    2014-GR-12.4.4.8.3-4]
       *> accept: [2002, 2014]
+      *> requires: [2002-B.3-16, 2002-B.3-24, 2002-B.3-28, 2014-A.3-26, 2014-A.4.6]
       *> source-format: fixed
       *>---
       *> §2002:9.1.12 GR7 (Files). An output test: the program must

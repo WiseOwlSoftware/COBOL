@@ -2,6 +2,7 @@
       *> id: pb7925-linage-counter-several-receivers
       *> rules: [GR-8.4.3.14.4-1, GR-14.9.25.4-1]
       *> accept: {from: 2002}
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> ISO §2023:8.4.3.14.4 GR1 (§1985:VII.1.3.7): LINAGE-COUNTER

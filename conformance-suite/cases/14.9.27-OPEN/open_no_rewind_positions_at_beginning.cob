@@ -2,6 +2,7 @@
 *> id: open_no_rewind_positions_at_beginning
 *> rules: [GR-14.9.27.4-11, GR-14.9.27.4-14]
 *> accept: {from: 2002}
+*> requires: [A.3-33]
 *> source-format: free
 *>---
 *> §2023:14.9.27.4 GR14 (§2014:14.9.26.3 GR12, §2002:14.8.26.3 GR12): OPEN INPUT of a sequential file sets the file position

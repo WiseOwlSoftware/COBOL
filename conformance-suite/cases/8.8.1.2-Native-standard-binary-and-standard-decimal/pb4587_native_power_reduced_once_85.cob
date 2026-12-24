@@ -5,7 +5,7 @@
       *>---
       *> kb/Work PB4587: the exact power of pb4587_native_power_reduced_once
       *> is witnessed against receivers of 19 to 31 digits (R30 holds 31),
-      *> which COBOL-2002 introduced (ISO 8.3.3.3.2), so under --std 85
+      *> which COBOL-2002 introduced (§2002:13.16.38.2 SR6), so under --std 85
       *> the program is refused at the item and the lane is never reached.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB4587POW85.

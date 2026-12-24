@@ -2,7 +2,7 @@
       *> id: 2002-GR-14_5_2_1_2_1-L2_3
       *> rules: [2002-GR-14.5.2.1.2.1-L2.3]
       *> accept: [2002]
-      *> requires: [A.4.2]
+      *> requires: [2002-B.3-1, 2002-B.3-2]
       *> source-format: fixed
       *>---
       *> §2002:14.5.2.1.2.1 GRL2.3 (Initial and last-used states of

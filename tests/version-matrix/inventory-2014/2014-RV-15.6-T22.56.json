@@ -3,6 +3,6 @@
  "rule-digest": "f63b9d628e53",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#NumvalDec",
- "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_49; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_46-T1_3; conformance:cases/14.9.25-MOVE/pb73-move-numval-function-to-national",
- "notes": "§2014:15.6 Table 22 row 56. A wrong parse changes 13.5 and -3.25. Arms: value, alphanumeric argument and numeric type (fraction): T22_49; national argument: 2002-RV-15_46-T1_3; not an integer: probe only."
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_49; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_46-T1_3; conformance:cases/14.9.25-MOVE/pb73-move-numval-function-to-national; conformance:cases/15.6-Summary-of-functions/suite14-numval-is-no-integer-function",
+ "notes": "§2014:15.6 Table 22 row 56. A wrong parse changes 13.5 and -3.25. Arms: value, alphanumeric argument and numeric type (fraction): T22_49; national argument: 2002-RV-15_46-T1_3; not an integer: suite14-numval-is-no-integer-function."
 }

@@ -2,6 +2,7 @@
 *> id: pb64t5_classification_unavailable
 *> rules: [GR-8.8.4.4.4-3, GR-14.6.6-2, GR-8.2.1-T1.2]
 *> accept: [2002, 2023]
+*> requires: [A.4.9, A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---

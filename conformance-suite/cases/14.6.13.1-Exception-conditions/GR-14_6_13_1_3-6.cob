@@ -2,6 +2,7 @@
       *> id: GR-14_6_13_1_3-6
       *> rules: [GR-14.6.13.1.3-6]
       *> accept: {from: 2023}
+      *> requires: [A.4.12]
       *> source-format: fixed
       *>---
       *> §2023:14.6.13.1.3 GR6 (Exception conditions). An output test:

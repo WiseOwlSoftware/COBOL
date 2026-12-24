@@ -2,6 +2,7 @@
 *> id: pb418_initialize_dynamic_length_senders
 *> rules: [SR-14.9.20.3-8, GR-14.9.20.4-7]
 *> accept: [2014]
+*> requires: [2014-A.4.4]
 *> source-format: free
 *> portable: unverified
 *>---

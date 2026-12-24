@@ -1,0 +1,24 @@
+      *>--- conformance-case
+      *> id: suite14-redefines-by-dynamic-length-item
+      *> rules: [SR-13.18.44.3-17, 2014-SR-13.18.44.2-17]
+      *> flag: {kind: syntax, at: {from: 2014}}
+      *> control: suite14_redefines_below_variable_length_group
+      *> requires: [A.4.5]
+      *> source-format: fixed
+      *>---
+      *> §2014:13.18.44.2 SR17: "Neither data-name-2 nor the subject of
+      *> the entry shall be a variable-length group or a dynamic-length
+      *> elementary item."
+      *> The subject of the REDEFINES clause is a dynamic-length
+      *> elementary item.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. WVSSR62.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 B PIC X(4).
+<<     01 D REDEFINES B PIC X DYNAMIC LENGTH.
+       01 Z PIC X VALUE "Z".
+       PROCEDURE DIVISION.
+       MAIN-P.
+           DISPLAY Z
+           STOP RUN.

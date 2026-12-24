@@ -2,7 +2,7 @@
       *> id: g2rw03_from_sender_validity
       *> rules: [2002-SR-14.8.33.2-6]
       *> accept: [2002]
-      *> requires: [communication-facility-removed-2014]
+      *> requires: [2002-B.3-16, 2002-B.3-19, communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

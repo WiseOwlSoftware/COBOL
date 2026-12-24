@@ -3,6 +3,7 @@
       *> rules: [GR-8.3.3.6.4-3, GR-13.18.19.4-1, 2014-GR-8.3.1.2.5.3-2,
       *>    2014-GR-8.6.3-p12, 2014-SR-13.16.2-18]
       *> accept: {from: 2014}
+      *> requires: [A.4.5]
       *> source-format: fixed
       *>---
       *> The VALUE of a dynamic-length elementary item given as ALL

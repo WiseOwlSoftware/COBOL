@@ -4,6 +4,7 @@
 *>    2014-AR-15.93.2-2, 2014-AR-15.93.2-3, 2014-AR-15.93.2-5,
 *>    2014-AR-15.93.2-6, 2014-RV-15.93.3-2, 2014-RV-15.93-p1]
 *> accept: [2002, 2014]
+*> requires: [2014-A.4.11]
 *> source-format: free
 *>---
       *> ISO §2023:15.100.3 AR3, §2023:15.100.3 AR6 and §2023:15.100.4 RV1 — YEAR-TO-YYYY's omitted-argument-2 default, the

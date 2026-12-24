@@ -2,6 +2,7 @@
 *> id: pb1312_value_zero_under_binary_group
 *> rules: [GR-13.18.60.4-1]
 *> accept: {from: 2002}
+*> requires: [A.3-16]
 *> source-format: free
 *> portable: unverified
 *>---

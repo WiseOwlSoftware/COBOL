@@ -2,6 +2,7 @@
       *> id: GR-8_5_4-4
       *> rules: [GR-8.5.4-4, GR-8.5.4-p1, 2014-GR-8.5.4-4]
       *> accept: {from: 2014}
+      *> requires: [A.4.5]
       *> source-format: fixed
       *>---
       *> §2023:8.5.4 GR4 (Data description and representation). An

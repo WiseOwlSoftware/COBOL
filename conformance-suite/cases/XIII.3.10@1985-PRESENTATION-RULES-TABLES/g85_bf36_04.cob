@@ -3,6 +3,7 @@
       *> rules: [1985-GR-XIII.3.10.9-5, 1985-GR-XIII.3.10.9-p1,
       *>    2014-GR-13.18.35.3-5, 2014-GR-13.18.37.3-5]
       *> accept: [85, 2014]
+      *> requires: [2014-A.4.10]
       *> source-format: fixed
       *>---
       *  §1985:XIII.3.10.9 GR5 - page footing final LINE-COUNTER: a.

@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Frontend.Preprocessor;
+using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
@@ -11,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// file-name ..., that declarative procedure will then be executed." Clause (c), no declarative: "the result is undefined", so nothing is asserted for it.
 /// <para>What the boundary IS belongs to the implementor, and docs/CONFORMANCE.md DOC-A.1-108 states it: the capacity of the host medium, answered at the WRITE with status 34 (§1985:VII.1.3.5 GRL2.3 b: "A permanent error exists because of a boundary violation; an attempt is made to
 /// write beyond the externally defined boundaries of a sequential file"). The one host medium that is full by construction is Linux's <c>/dev/full</c>, as in
-/// <see cref="ReportLineRefusalConformanceTests"/>; a host without the device must not be Linux, so this cannot pass on the CI host by not running.</para>
+/// <see cref="ReportLineRefusalConformanceTests"/>; a host without it reports the test as skipped (<see cref="FullMediumTheoryAttribute"/>).</para>
 /// <para>COBOL-2002 names the value: "the execution of the WRITE statement is unsuccessful and the I-O status value of the write file connector is set to '34'"
 /// (§2002:14.8.47.3 GR19; §2002:9.1.12.5 GR3). COBOL-2014 says the same: §2014:14.9.47.3 GR20, "the I-O status value of the write file
 /// connector is set to '34'", and §2014:9.1.12.5 GR3, a boundary violation is "an attempt is made to write outside the
@@ -57,18 +58,12 @@ public sealed class SequentialWriteBoundaryTests
         """;
 
     /// <summary>The write that meets the full medium ends with status 34, runs the file's USE procedure once, and leaves the record area as the program set it.</summary>
-    [Theory]
+    [FullMediumTheory]
     [InlineData(85)]
     [InlineData(2002)]
     [InlineData(2014)]
     public void AWriteBeyondTheBoundary_SetsTheBoundaryStatus_RunsTheUseDeclarative_AndLeavesTheRecordAreaAlone(int edition)
     {
-        const string full = "/dev/full";
-        if (!File.Exists(full))
-        {
-            Assert.False(OperatingSystem.IsLinux(), "a Linux host provides /dev/full; the boundary was not exercised");
-            return;
-        }
         var (ok, stdout, detail) = new WiseOwlCobolCompiler(edition, InitialReferenceFormat.Fixed).CompileAndRun(Source);
         Assert.True(ok, $"WiseOwl COBOL failed: {detail}");
         Assert.Equal("OPEN FS=00 USE=0\nWRITE FS=34 USE=1\nRECORD AREA UNAFFECTED", stdout.ReplaceLineEndings("\n").TrimEnd('\n'));

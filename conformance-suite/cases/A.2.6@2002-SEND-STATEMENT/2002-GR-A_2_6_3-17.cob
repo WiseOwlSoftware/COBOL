@@ -2,7 +2,7 @@
       *> id: 2002-GR-A_2_6_3-17
       *> rules: [2002-GR-A.2.6.3-17]
       *> accept: [2002]
-      *> requires: [communication-facility-removed-2014]
+      *> requires: [2002-B.3-22, communication-facility-removed-2014]
       *> source-format: fixed
       *>---
       *> §2002:A.2.6.3 GR17 (SEND statement). An output test: the

@@ -4,6 +4,7 @@
       *>    2014-GR-13.18.62.3-6, 2014-GR-13.18.63.3-21,
       *>    2014-GR-13.18.63.3-22]
       *> accept: [2002, 2014]
+      *> requires: [2014-A.4.13]
       *> source-format: fixed
       *>---
       *> §2002:13.16.61.3 GR21 (VALUE clause). An output test: the

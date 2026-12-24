@@ -2,6 +2,7 @@
       *> id: SR-13_18_62_3-6
       *> rules: [SR-13.18.62.3-6]
       *> accept: {from: 2023}
+      *> requires: [A.4.14]
       *> source-format: fixed
       *>---
       *> §2023:13.18.62.3 SR6 (VALIDATE-STATUS clause). An output test:

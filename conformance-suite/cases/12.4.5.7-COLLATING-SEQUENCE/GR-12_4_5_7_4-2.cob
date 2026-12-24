@@ -2,6 +2,7 @@
       *> id: GR-12_4_5_7_4-2
       *> rules: [GR-12.4.5.7.4-2, DOC-A.3-42]
       *> accept: {from: 2023}
+      *> requires: [A.3-41]
       *> source-format: fixed
       *>---
       *> §2023:12.4.5.7.4 GR2 (COLLATING SEQUENCE clause). An output

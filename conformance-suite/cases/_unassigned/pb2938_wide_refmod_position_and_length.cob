@@ -2,6 +2,7 @@
       *> id: pb2938_wide_refmod_position_and_length
       *> rules: [2014-GR-8.4.2.3.3-5]
       *> accept: [2002, 2014]
+      *> requires: [2014-A.4.11]
       *> source-format: fixed
       *> portable: unverified
       *>---

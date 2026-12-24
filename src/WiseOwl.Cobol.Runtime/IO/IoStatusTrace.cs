@@ -13,8 +13,8 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// AFTER STANDARD EXCEPTION procedure" (Annex C item 43); the conformance suite uses the trace to keep every test that
 /// depends on that determination out of the portable suites (<c>conformance-suite/harness/status_reads.py</c>).
 /// <para>Off unless <see cref="Variable"/> names a file; then each event is one tab-separated line appended to it:
-/// <c>status</c> (file, the status the PROGRAM is told, 1 when <see cref="ExceptionCatalog.IsFatalIoStatus"/> calls it
-/// critical, the USE-procedure depth), <c>enter</c> (a declarative begins: the depth it runs at, and the file whose I-O status
+/// <c>status</c> (file, the status the PROGRAM is told, 1 when what the run unit does
+/// next is the implementor's, <see cref="LeavesTheNextActionToTheImplementor"/>, the USE-procedure depth), <c>enter</c> (a declarative begins: the depth it runs at, and the file whose I-O status
 /// selected it, or <c>-</c>; <see cref="CobolFile.UseSelected"/>), <c>leave</c> (a USE procedure ended; the depth left), <c>resume</c>
 /// (a RESUME statement executes; the depth), <c>stop</c> (STOP RUN, or a main program's GOBACK, begins; the depth it begins at) and
 /// <c>end</c> (the run unit terminates; the depth). The file on <c>enter</c> is what ties a declarative to the status it applies to:
@@ -62,8 +62,15 @@ internal static class IoStatusTrace
     {
         if (Trace is null) return;
         string told = connector.ProgramStatus;
-        Write($"status\t{connector.HostPath}\t{told}\t{(ExceptionCatalog.IsFatalIoStatus(told) ? 1 : 0)}\t{Depth()}");
+        Write($"status\t{connector.HostPath}\t{told}\t{(LeavesTheNextActionToTheImplementor(told) ? 1 : 0)}\t{Depth()}");
     }
+
+    /// <summary>Whether <paramref name="told"/> is a critical status whose next action the implementor determines. Every critical
+    /// status (<see cref="ExceptionCatalog.IsFatalIoStatus"/>) is one but '9B' (<see cref="FileStatusCode.OperandCondition"/>), which
+    /// reports an exception condition that an operand of the statement set: the processing of that condition comes next, and the
+    /// standard states it (§2023:14.6.13.1.3 GR5: "the execution of the run unit is terminated abnormally").</summary>
+    internal static bool LeavesTheNextActionToTheImplementor(string told) =>
+        told != FileStatusCode.OperandCondition && ExceptionCatalog.IsFatalIoStatus(told);
 
     /// <summary>A USE procedure ended (by falling off its end, EXIT PROGRAM, GOBACK or any unwinding): <paramref name="depthLeft"/> are still running.</summary>
     internal static void Leave(int depthLeft)

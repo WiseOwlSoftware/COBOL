@@ -2,6 +2,7 @@
       *> id: g2ext01_external_entries_own_status
       *> rules: [2002-GR-12.3.4.3-1]
       *> accept: [2002]
+      *> requires: [2002-B.3-9]
       *> source-format: fixed
       *>---
       *> §2002:12.3.4.3 GR1 - for an external file connector "all file

@@ -2,6 +2,7 @@
       *> id: g85_bf18_06
       *> rules: [1985-GR-IX.1.3.4-1, 2014-GR-9.1.12-p2]
       *> accept: [85, 2002, 2014]
+      *> requires: [2002-B.3-15, 2002-B.3-16, 2002-B.3-19, 2014-A.3-25, 2014-A.3-26, 2014-A.3-29]
       *> source-format: fixed
       *>---
       *> §1985:IX.1.3.4 GR1 - "Successful Completion. The input-output

@@ -2,7 +2,7 @@
 *> id: GR-9_1_13_7-4-line-sequential-rewrite-after-06
 *> rules: [GR-9.1.13.7-4, GR-9.1.13.2-5]
 *> accept: {from: 2023}
-*> requires: [A.3-32]
+*> requires: [A.3-32, A.3-35]
 *> source-format: free
 *> portable: unverified
 *>---

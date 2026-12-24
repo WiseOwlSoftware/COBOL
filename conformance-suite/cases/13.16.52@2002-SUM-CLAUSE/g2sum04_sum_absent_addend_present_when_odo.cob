@@ -3,6 +3,7 @@
       *> rules: [2002-GR-13.16.52.3-11, 2002-GR-13.16.52.3-8,
       *>    2014-GR-13.18.54.3-11]
       *> accept: [2002, 2014]
+      *> requires: [2014-A.4.10]
       *> source-format: fixed
       *>---
       *> §2002:13.16.52.3 GR11 - "If the operand is data-name-1 and is

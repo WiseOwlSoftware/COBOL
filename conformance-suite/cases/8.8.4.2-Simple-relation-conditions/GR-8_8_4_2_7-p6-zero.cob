@@ -2,6 +2,7 @@
       *> id: GR-8_8_4_2_7-p6-zero
       *> rules: [GR-8.8.4.2.7-p6]
       *> accept: {from: 2002}
+      *> requires: [A.4.9]
       *> source-format: fixed
       *>---
       *> §2023:8.8.4.2.7. Zero-length operands under a locale sequence.

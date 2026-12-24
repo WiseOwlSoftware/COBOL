@@ -5,6 +5,7 @@
 *>    2002-GR-13.16.52.3-2, 2002-GR-14.8.20.3-1, 2014-GR-13.18.35.3-3,
 *>    2014-DOC-A.4.10-25, 2014-GR-14.9.15.3-8]
 *> accept: [2002, 2014]
+*> requires: [2014-A.4.10]
 *> source-format: free
 *>---
        >>TURN EC-REPORT-LINE-OVERLAP CHECKING ON

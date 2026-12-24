@@ -3,6 +3,7 @@
       *> rules: [GR-13.15.4-1, DOC-A.4.11-1, DOC-A.4.11-3, DOC-A.4.11-5,
       *>    GR-13.18.33.1-p1, 2014-GR-13.15.3-1]
       *> accept: {from: 2014}
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §2023:13.15.4 GR1 (Report group description entry). An output

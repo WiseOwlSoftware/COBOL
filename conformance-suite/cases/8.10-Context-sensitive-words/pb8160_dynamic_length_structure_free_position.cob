@@ -2,6 +2,7 @@
       *> id: pb8160_dynamic_length_structure_free_position
       *> rules: [SR-8.10-T3.22, 2014-SR-8.10-T1.69, 2014-GR-8.10-p1]
       *> accept: {from: 2014}
+      *> requires: [A.4.5]
       *> source-format: fixed
       *>---
       *> kb/Work PB8160 - the control: after the keyword STRUCTURE the
