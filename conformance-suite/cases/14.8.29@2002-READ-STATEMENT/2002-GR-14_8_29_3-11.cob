@@ -4,7 +4,6 @@
       *> accept: {from: 2002}
       *> requires: [A.3-32, A.4.7]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.30.4 GR12 is the same rule in 2023. Fails if the
       *> READ with IGNORING LOCK has status 51 or no record.
