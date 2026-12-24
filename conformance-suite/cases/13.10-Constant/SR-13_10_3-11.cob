@@ -5,11 +5,11 @@
       *> requires: [A.4.11]
       *> source-format: fixed
       *>---
-      *> §2023:13.10.3 SR11: data-name-1 defined in the report section
+      *> §2023:13.10.3 SR11: data-name-2 defined in the report section
       *> shall be an elementary report item. R-NAME is PIC X(5) and
       *> R-NUM PIC ZZ9, so their lengths are 5 and 3.
       *> pb1226-constant-length-report-group has the refusal of a group.
-      *> Fails if an elementary report item is refused as data-name-1 or
+      *> Fails if an elementary report item is refused as data-name-2 or
       *> gives another length.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CONSTRPT.
