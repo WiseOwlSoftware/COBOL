@@ -345,8 +345,10 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
     /// number in the save location, unless this will result in some line of this body group being printed
     /// beyond its lower permitted limit. In the latter case, a second page advance takes place, resulting in a
     /// page devoid of body groups, and the next body group is printed on the following page with no reference to
-    /// the save location" (GR4a 3). An OR PAGE heading the advance reprinted may itself reach the save location; the
-    /// group then follows it by the ordinary rule (§2023:13.18.35.4 GR5b 3), below the upper limit of §2023:13.18.57.4 GR7 d).</item>
+    /// the save location" (GR4a 3). An OR PAGE heading the advance reprinted may itself have printed past the save location, on that
+    /// very line; the group then follows it by the ordinary rule (§2023:13.18.35.4 GR5b 3), within the upper limit of §2023:13.18.57.4
+    /// GR7 d). A heading that ends on the save location leaves the line free, and where its own NEXT GROUP clause left LINE-COUNTER
+    /// does not matter: GR4a 3 places the line from the save location alone.</item>
     /// </list>
     /// At <c>--std 85</c> the saved integer goes to LINE-COUNTER before a group of relative lines too: "the report writer
     /// control system (RWCS) moves the saved next group integer into LINE-COUNTER, resets saved next group integer to zero,
@@ -369,8 +371,8 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
         }
         if (!DialectBehaviors.IsActive(DialectBehavior.RelativeGroupLeavesSavedNextGroupInPlace, _report.Edition))
             _page.LineCounter = saved;                                             // §1985:XIII.3.10.8 GR3b
-        else if (_page.LineCounter >= saved && !_page.FirstBodyOnPage)
-            return null;                                                           // a reprinted OR PAGE heading reaches the save location
+        else if (_reprintedHeadingEnd > saved)
+            return null;                                                           // a reprinted OR PAGE heading occupies the line saved + 1
         // GR4a 3 — the first line at saved + 1; every later present line adds what it adds to a GR4c trial sum.
         long last = saved + 1;
         for (int i = first + 1; i < lines.Length; i++)
