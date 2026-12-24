@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb485-level-77-filler
-*> rules: [SR-13.16.3-2, 2014-SR-13.16.2-2]
+*> rules: [2002-SR-13.14.2-2, 2014-SR-13.16.2-2, SR-13.16.3-2]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb485-level-77-filler-ok
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 13.16.3 SR2: "The data-name format of the entry-name clause
       *> shall be specified if level-number is 77." 13.18.33.4 GR2a says
@@ -16,7 +17,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  V PIC X(3) VALUE "ABC".
-       77  FILLER PIC X(3).
+       77  FILLER PIC X(3).  *> <<
        PROCEDURE DIVISION.
            DISPLAY V
            STOP RUN.

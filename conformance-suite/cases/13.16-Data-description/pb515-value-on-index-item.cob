@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb515-value-on-index-item
-*> rules: [SR-13.16.3-10, 2014-SR-13.16.2-10]
+*> rules: [2002-SR-13.14.2-10, 2014-SR-13.16.2-10, SR-13.16.3-10]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb515-value-on-index-item-ok
 *> source-format: free
-*> portable: unverified
 *>---
 *> ISO 1989:2023 13.16.3 SR10 - "The VALUE clause shall not be specified for data items of class index,
 *> message-tag, object, or pointer" - and 8.5.2.1 Table 2 files category index (USAGE INDEX) under class
@@ -14,7 +15,7 @@ IDENTIFICATION DIVISION.
 PROGRAM-ID. PB515IDXVAL.
 DATA DIVISION.
 WORKING-STORAGE SECTION.
-77 I USAGE INDEX VALUE 7.
+77 I USAGE INDEX VALUE 7.  *> <<
 PROCEDURE DIVISION.
 MAIN.
     DISPLAY "OK"

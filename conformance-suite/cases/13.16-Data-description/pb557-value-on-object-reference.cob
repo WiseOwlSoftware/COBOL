@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: pb557-value-on-object-reference
-*> rules: [SR-13.16.3-10, SR-13.18.63.3-9, 2014-SR-13.16.2-10]
+*> rules: [2002-SR-13.14.2-10, 2014-SR-13.16.2-10, SR-13.16.3-10,
+*>    SR-13.18.63.3-9]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb557-value-on-object-reference-ok
 *> source-format: free
-*> portable: unverified
 *>---
 *> ISO 1989:2023 13.18.63.3 SR9 - "The VALUE clause shall not be specified if a USAGE clause with a phrase of
 *> FUNCTION-POINTER, MESSAGE-TAG, OBJECT-REFERENCE, or PROGRAM-POINTER is also specified." (COBOL2168)
@@ -18,7 +20,7 @@ IDENTIFICATION DIVISION.
 PROGRAM-ID. PB557OBJVAL.
 DATA DIVISION.
 WORKING-STORAGE SECTION.
-01 O USAGE OBJECT REFERENCE VALUE "X".
+01 O USAGE OBJECT REFERENCE VALUE "X".  *> <<
 PROCEDURE DIVISION.
 MAIN.
     DISPLAY "OK"

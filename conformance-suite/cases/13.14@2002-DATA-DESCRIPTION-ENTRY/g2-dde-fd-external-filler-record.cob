@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: g2-dde-fd-external-filler-record
-      *> rules: [2002-SR-13.14.2-7, 2014-SR-13.16.2-7]
+      *> rules: [2002-SR-13.14.2-7, 2014-SR-13.16.2-7, SR-13.16.3-7]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: g2-dde-fd-external-filler-record-ok
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.14.2 SR7 - "The data-name format of the entry-name
       *> clause shall be specified for any entry containing the GLOBAL
@@ -21,6 +22,6 @@
        DATA DIVISION.
        FILE SECTION.
        FD  F1 IS EXTERNAL.
-       01  FILLER PIC X(10).
+<<     01  FILLER PIC X(10).
        PROCEDURE DIVISION.
            STOP RUN.
