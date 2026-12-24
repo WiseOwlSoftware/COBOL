@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 7.3.20-POP", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "output: 7.3.20-POP", "cause": "gnucobol-edition-unclaimed", "citation": "§2023:7.3.20.4 GR3", "defects": ["PB9070"]}

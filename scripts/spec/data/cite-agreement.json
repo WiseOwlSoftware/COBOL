@@ -32,6 +32,9 @@
   {"rule": "§2023:12.3.7.3 SR11", "edition": 2002, "citations": ["§2002:12.2.6.2 SR11", "§2002:12.2.6.2 SR11; §2002:8.3.1.2.1.2 SR1", "§2002:8.3.1.2.1.2 SR1", "§2002:8.3.1.2.4.2 SR1"],
    "reason": "COBOL-2002's SR11 names the symbolic-character figurative constant alone; a zero-length literal is refused there by the literal's own length rule."},
 
+  {"rule": "§2023:12.3.8.3 SR2", "edition": 2002, "citations": ["§2002:12.2.7.2 SR2", "§2002:8.3.1.2.1.2 SR1"],
+   "reason": "COBOL-2002's rule of the AS literals does not exclude a zero-length one; the literal's own length rule does, and the report that says no entry can write that name cites it."},
+
   {"rule": "§2023:13.16.2", "edition": 2002, "citations": ["§2002:13.16.61.2 SR9"],
    "reason": "One site quotes the condition-name rule, which COBOL-2002 states as a syntax rule of VALUE."},
   {"rule": "§2023:13.16.2", "edition": 2014, "citations": ["§2014:13.18.63.2 SR10"],

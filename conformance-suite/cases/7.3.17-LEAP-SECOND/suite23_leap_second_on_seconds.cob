@@ -1,20 +1,18 @@
       *>--- conformance-case
       *> id: suite23_leap_second_on_seconds
-      *> rules: [GR-7.3.17.4-2]
+      *> rules: [FMT-7.3.17.2]
       *> accept: {from: 2023}
       *> source-format: fixed
       *>---
-      *> §2023:7.3.17.4 GR2: "When ON is specified or implied, the
-      *> implementor defines whether a value greater than 59 may be
-      *> reported in the seconds position of the value returned from"
-      *> ACCEPT with the TIME phrase, CURRENT-DATE,
-      *> FORMATTED-CURRENT-DATE and WHEN-COMPILED. So with ON the
-      *> program is translated, each of the four returns a value, and
-      *> its seconds are digits; whatever the implementor chose, they
-      *> are no more than 60, the largest seconds subfield with ON
-      *> (GR6).
-      *> Fails if the directive with ON is refused, or if one of the
-      *> four returns seconds that are no number from 0 through 60.
+      *> §2023:7.3.17.2: the directive with ON. With it ACCEPT with the
+      *> TIME phrase, CURRENT-DATE, FORMATTED-CURRENT-DATE and
+      *> WHEN-COMPILED still give two digits of seconds. Whether they
+      *> ever exceed 59 is the implementor's (§2023:7.3.17.4 GR2), and
+      *> this test does not show it. Of a formatted time value alone
+      *> the text gives the limit with ON, "less than 61" (GR6).
+      *> Fails if the directive with ON is refused, if the seconds of
+      *> one of the four are no digits, or if the formatted ones are
+      *> above 60.
        >>LEAP-SECOND ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S23LEAP.
@@ -34,13 +32,13 @@
        PROCEDURE DIVISION.
        MAIN-P.
            ACCEPT W-TIME FROM TIME
-           IF W-TIME-S IS NUMERIC AND W-TIME-S < 61
+           IF W-TIME-S IS NUMERIC
                DISPLAY "TIME"
            ELSE
                DISPLAY "TIME WRONG"
            END-IF
            MOVE FUNCTION CURRENT-DATE TO W-DATE
-           IF W-DATE-S IS NUMERIC AND W-DATE-S < 61
+           IF W-DATE-S IS NUMERIC
                DISPLAY "CURRENT-DATE"
            ELSE
                DISPLAY "CURRENT-DATE WRONG"
@@ -53,7 +51,7 @@
                DISPLAY "FORMATTED-CURRENT-DATE WRONG"
            END-IF
            MOVE FUNCTION WHEN-COMPILED TO W-DATE
-           IF W-DATE-S IS NUMERIC AND W-DATE-S < 61
+           IF W-DATE-S IS NUMERIC
                DISPLAY "WHEN-COMPILED"
            ELSE
                DISPLAY "WHEN-COMPILED WRONG"
