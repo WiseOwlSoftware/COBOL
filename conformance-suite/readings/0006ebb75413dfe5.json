@@ -1,0 +1,5 @@
+{"rule-digest": "0006ebb75413dfe5",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "user_words_of_the_lao_row", "test-digest": "bbb2e2eab5fca4db", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c4-7"}]}

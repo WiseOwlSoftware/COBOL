@@ -1,0 +1,5 @@
+{"rule-digest": "3c45a85a4e1bbfcc",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pointer_categories_of_class_pointer", "test-digest": "23136b9fc8f996ec", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c8b"}]}

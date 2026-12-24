@@ -1,0 +1,5 @@
+{"rule-digest": "900053eb5180a4f8",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "suite23_pushed_directives_remain_active", "test-digest": "967e6493c86973dd", "shows": ["rule"], "how": "read", "reader": "reread-A-verdicts"}]}

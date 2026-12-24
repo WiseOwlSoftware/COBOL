@@ -1,0 +1,5 @@
+{"rule-digest": "a373fb550692b1f1",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "native_arithmetic_with_and_without_the_clause", "test-digest": "01340764f1a9718f", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c8b"}]}

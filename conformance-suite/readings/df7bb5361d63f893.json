@@ -1,0 +1,5 @@
+{"rule-digest": "df7bb5361d63f893",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb228_add_standard_decimal", "test-digest": "9ccec662f999baf5", "shows": [], "how": "read", "reader": "calibration: fable, opus and sonnet agree"}]}

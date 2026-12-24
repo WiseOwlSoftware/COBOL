@@ -79,6 +79,7 @@ import implementor_names  # noqa: E402  (this directory's: the placeholders of t
 import measurements  # noqa: E402  (this directory's: the second compiler's recorded verdicts, kb/Work PB6054)
 import program_reading  # noqa: E402  (this directory's: what the text of one test states, and the store of it)
 import placement  # noqa: E402  (this directory's: the facilities a test stands on and their windows)
+import readings  # noqa: E402  (this directory's: what a reader found each cleared test to show of the rules it claims)
 import reach  # noqa: E402  (this directory's: what reaches a content variant in a program)
 import requires  # noqa: E402  (this directory's: the optional and processor-dependent elements a program uses)
 import critical_status  # noqa: E402  (this directory's: whether a portable test goes on past a critical I-O status, kb/Work PB6883)
@@ -1960,6 +1961,9 @@ def generate(root: Path, inputs: Inputs, problems: list[Problem], out: Path | No
     # implementor determines (§3.3, kb/Work PB6883).
     for rel, message in critical_status.check_tree(root, reader.cases, inputs.editions):
         reader.refuse(rel, 1, message)
+    # What readers found the tests to show (§6.1.1): a malformed reading is refused, a stale one is counted (strength.py).
+    for rel, message in readings.problems(root, reader.cases):
+        reader.refuse(rel, 1, message)
     # A second compiler's measurement of each held edition's catalog rows (§5, kb/Work PB6054).
     held_populations = measurements.populations(reader.cases, inputs.schema)
     for rel, message in measurements.check_tree(measured, held_populations, measurements.failure_editions(inputs.schema)):
@@ -3034,6 +3038,11 @@ def self_test() -> int:
         "stdin on a test no edition accepts": ("wiseowl/cases/1.1.1-Rule/rf-unrun.cob",
                                                _fixed(["id: rf-unrun", "rules: [GR-1.1.1-4]", "stdin: fed.in",
                                                        "source-format: fixed"], _PROGRAM), "no edition accepts"),
+        "a reading of a test that does not exist": (
+            f"readings/{'a' * 16}.json",
+            json.dumps({"rule-digest": "a" * 16, "parts": [{"id": "rule", "text": "x", "observable": "yes", "restricts": "no"}],
+                        "pairs": [{"test": "no-such-test", "test-digest": "0" * 16, "shows": [], "how": "read", "reader": "r"}]}),
+            "names the test 'no-such-test', which does not exist"),
         "duplicate id": ("wiseowl/cases/1.1.1-Rule/ok.cob",
                          _fixed(["id: ok", "rules: [GR-1.1.1-1]", "accept: [85]", "source-format: fixed"], _PROGRAM),
                          "is also"),

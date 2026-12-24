@@ -1,0 +1,5 @@
+{"rule-digest": "22b81e4d51fc52fe",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "words_not_in_the_list_as_names_2023", "test-digest": "d1a41557f0af99e3", "shows": [], "how": "read", "reader": "refute-tests-a1-c8b"}]}

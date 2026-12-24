@@ -1,0 +1,5 @@
+{"rule-digest": "3b223d33f4eec2a9",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "suite23_named_intrinsic_scope", "test-digest": "a96022f0d72351c7", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c9-12"}]}

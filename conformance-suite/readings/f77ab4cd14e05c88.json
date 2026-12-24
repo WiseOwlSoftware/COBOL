@@ -1,0 +1,5 @@
+{"rule-digest": "f77ab4cd14e05c88",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "control_operands_set_the_hierarchy", "test-digest": "d0c519a14990b7d4", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c4-7"}]}

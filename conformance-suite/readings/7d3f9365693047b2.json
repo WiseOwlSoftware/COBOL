@@ -1,0 +1,5 @@
+{"rule-digest": "7d3f9365693047b2",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "suite14_locale_date_not_eight_digits", "test-digest": "df36d9d5bc790e27", "shows": ["rule"], "how": "read", "reader": "calibration: fable, opus and sonnet agree"}]}

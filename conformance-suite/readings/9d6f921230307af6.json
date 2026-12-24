@@ -1,0 +1,5 @@
+{"rule-digest": "9d6f921230307af6",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "boolean_shift", "test-digest": "a5cda7d1648168cb", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c8b"}]}

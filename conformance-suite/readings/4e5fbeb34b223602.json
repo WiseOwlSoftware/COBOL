@@ -1,0 +1,5 @@
+{"rule-digest": "4e5fbeb34b223602",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb567_condition_name_qualification", "test-digest": "1a4985950573391f", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c8a"}]}

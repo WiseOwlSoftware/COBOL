@@ -1,0 +1,5 @@
+{"rule-digest": "ed41df9b69956685",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "suite02-open-reversed-control", "test-digest": "73669edf190c1a9b", "shows": [], "how": "read", "reader": "calibration: fable, opus and sonnet agree"}]}
