@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: suite02-sum-nonrepeating-addends-control
       *> rules: [2002-SR-13.16.52.2-3]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> The control of suite02-sum-nonrepeating-addends-flagged: the
