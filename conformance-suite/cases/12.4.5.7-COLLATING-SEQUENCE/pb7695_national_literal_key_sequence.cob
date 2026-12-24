@@ -42,6 +42,7 @@
       *> '39', where the implementor validates this attribute, and the
       *> OPEN is successful where it does not (§2023:14.9.27.4 GR10):
       *> one line stands for both.
+      *> The USE procedure of NATF keeps the run unit going after '39'.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB7695NL.
        ENVIRONMENT DIVISION.
@@ -86,6 +87,13 @@
        01 TAGS       PIC X(10).
        01 P          PIC 99.
        PROCEDURE DIVISION.
+       DECLARATIVES.
+       NATF-S SECTION.
+           USE AFTER STANDARD EXCEPTION PROCEDURE ON NATF.
+       NATF-P.
+           CONTINUE.
+       END DECLARATIVES.
+       MAIN-S SECTION.
        MAIN-P.
            OPEN OUTPUT IXF
            DISPLAY "OPEN " FS
