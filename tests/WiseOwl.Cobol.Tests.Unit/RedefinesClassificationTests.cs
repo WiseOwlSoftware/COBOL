@@ -358,7 +358,7 @@ public sealed class RedefinesClassificationTests
     }
 
     /// <summary>An item of 100 positions or more that a statement stores into by reference modification is the one member of a class, so its slices are stored in a character
-    /// area (§2023:8.4.3.3.4 GR5; SliceStoredAreas, kb/Work PB9240): at level 1, in a record and in an element of a table. A shorter item, one whose slices are only read, one
+    /// area (§2023:8.4.3.3.4 GR5; PartwiseAreas, kb/Work PB9240): at level 1, in a record and in an element of a table. A shorter item, one whose slices are only read, one
     /// stored as a whole, a table and a strongly-typed group's member keep their own field; an item of a REDEFINES class keeps its class.</summary>
     [Theory]
     [InlineData("01 A PIC X(100).", "MOVE 'q' TO A(1:1)", true)]

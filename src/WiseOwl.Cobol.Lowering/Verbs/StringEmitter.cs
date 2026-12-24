@@ -25,7 +25,8 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Numeri
     private static readonly PrimitiveType Bool = new(Primitive.Boolean);
     private static readonly ArrayType Characters = new(Char);
 
-    /// <summary>STRING (ISO §2023:14.9.43): the receiver's character image is materialized into ONE working <c>char[]</c>
+    /// <summary>STRING (ISO §2023:14.9.43): the transfers go into the receiver where it stands when its characters can be stored in
+    /// place (<see cref="PlaceTree.StringReceiver"/>); otherwise the receiver's character image is materialized into ONE working <c>char[]</c>
     /// buffer (its CURRENT content — GR7 preserves every position the transfer does not touch; there is no space filling),
     /// each sending operand transfers into it in place via <c>StringTransfer</c> in statement order (GR3), and the
     /// final image becomes a string once and stores back through the receiver's own store path (one buffer per
@@ -99,6 +100,9 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Numeri
         // identifier-3 denotes no item, and §2023:8.5.1.10.4 makes it a fixed-length item of the current length.
         bool dynInto = s.Into.DescribedItem is { IsDynamicLength: true };
         var old = b.NewLocal(NameStems.StringOld.At(id), Text);
+        // ⛔ A receiver whose characters are in an area, or are a formal's, is stored in place: each transfer costs its own characters (PlaceTree.StringReceiver). Any other
+        // receiver is read into the working image and stored back once.
+        var inPlace = dynInto ? null : Places.StringReceiver(s.Into, NameStems.StringInto.At(id));
         // identifier-3 is "the receiving operand" (§2023:14.9.43.3 SR10) although its untouched positions are read below (GR7)
         body.AddRange(Places.ReferenceElements([s.Into], AccessDir.Receiving));
         // ⛔ Identifier-3 is stored once, so an object-property identifier-3 has its SET after that store
@@ -112,6 +116,7 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Numeri
                 into.Add(b.LocalDecl(acc, b.Call(RuntimeRefs.String.ToCharArray, b.Call(RuntimeRefs.String.PadRight, Load(old),
                     b.Constant(Int, ReceivingStore.DynamicReceivingSize(s.Into.Item))))));
             }
+            else if (inPlace is not null) into.AddRange(inPlace.Declared);
             else
                 into.Add(b.LocalDecl(acc, b.Call(RuntimeRefs.String.ToCharArray, ReadReceiverImage(b, s.Into))));
             // The POINTER item is identifier-4, written after identifier-3, so its value is taken after identifier-3 is
@@ -145,7 +150,7 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Numeri
                 // single up-front read and emits none of this.
                 if (k > 0 && sendings[k].ReadsReceiver)
                 {
-                    into.Add(StoreImage());
+                    if (inPlace is null) into.Add(StoreImage());
                     foreach (var (local, read) in sendings[k].Rereads) into.Add(b.Do(b.Store(b.LocalAt(local), read)));
                 }
                 if (sendings[k].Checks.Count > 0)
@@ -156,18 +161,18 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Numeri
                     var turn = ImmutableArray.CreateBuilder<EmitStmt>();
                     if (k > 0)
                     {
-                        if (!sendings[k].ReadsReceiver) turn.Add(StoreImage());
+                        if (inPlace is null && !sendings[k].ReadsReceiver) turn.Add(StoreImage());
                         if (s.Pointer is { } moved)
                             turn.Add(b.If(b.Binary(BinaryOp.NotEqual, Load(ptr), Load(ptr0)),
                                 b.Block(numericStore.StoreArith(moved, new NumX(Load(ptr), 0), CobolRounding.Truncation))));
                     }
                     foreach (var (local, read) in sendings[k].Checks) turn.Add(b.Do(b.Store(b.LocalAt(local), read)));
-                    into.Add(b.If(b.Call(RuntimeRefs.CobolStringOps.StringAccepts, null, Load(acc), Load(ptr), Load(ovf)), b.Block(turn.ToImmutable())));
+                    into.Add(b.If(b.Call(RuntimeRefs.CobolStringOps.StringAccepts, null, inPlace?.Size ?? b.ArrayLength(Load(acc)), Load(ptr), Load(ovf)), b.Block(turn.ToImmutable())));
                 }
-                into.Add(b.Do(b.Call(RuntimeRefs.CobolStringOps.StringTransfer, null, Load(acc), sendings[k].Source, sendings[k].Delimiter,
-                    b.AddressOf(b.LocalAt(ptr)), b.AddressOf(b.LocalAt(ovf)))));
+                ImmutableArray<EmitExpr> sending = [sendings[k].Source, sendings[k].Delimiter, b.AddressOf(b.LocalAt(ptr)), b.AddressOf(b.LocalAt(ovf))];
+                into.Add(inPlace?.Transfer(sending) ?? b.Do(b.Call(RuntimeRefs.CobolStringOps.StringTransfer, null, [Load(acc), .. sending])));
             }
-            into.Add(StoreImage());
+            if (inPlace is null) into.Add(StoreImage());
             return into.ToImmutable();
         }));
         // GR6: the pointer item changes only as characters move. Storing it back unconditionally re-wrote an

@@ -118,6 +118,27 @@ public struct CharacterArea
         CobolString.StoreSlice(area.Slice(from, held), slice, pad, repeat);
     }
 
+    /// <summary>Where the reference-modified part of a view stands, for a STRING whose receiver it is: its 1-based first position in the area, and its
+    /// <paramref name="size"/> in positions, by the range rule of <see cref="StoreSlice"/> (ISO §2023:8.4.3.3.4 GR5).</summary>
+    [GeneratedCodeCallable]
+    public readonly int SliceAt(int view, int viewLength, Occurrence leftmost, Occurrence length, bool allowZeroLength, out int size)
+    {
+        (int start, size) = CobolString.SliceOf(leftmost, length, view < 1 || IsNoStorage ? 0 : viewLength, allowZeroLength, "receiver");
+        return view + start;
+    }
+
+    /// <summary>Move one sending operand of a STRING into the <paramref name="size"/> positions from 1-based <paramref name="leftmost"/>, by the rule of
+    /// <see cref="CobolStringOps.StringTransfer"/>: only the positions it writes change (ISO §2023:14.9.43.4 GR7), and only they cost.</summary>
+    [GeneratedCodeCallable]
+    public void StringTransfer(int leftmost, int size, string? source, string? delimiter, ref long pointer, ref bool overflow)
+    {
+        var moved = CobolStringOps.Moved(leftmost < 1 || IsNoStorage ? 0 : size, source, delimiter, ref pointer, ref overflow, out int at);
+        if (moved.IsEmpty) return;
+        var area = Writable();
+        int from = Math.Min(area.Length, leftmost - 1 + at);   // a view may be longer than what its area holds, as in StoreSlice
+        moved[..Math.Min(moved.Length, area.Length - from)].CopyTo(area[from..]);
+    }
+
     /// <summary>The boolean positions of a bit view (<see cref="CobolBits.ReadWindow(string?, int, int)"/>).</summary>
     [GeneratedCodeCallable]
     public readonly string BitWindow(int startBit, int count) => IsNoStorage ? "" : CobolBits.ReadWindow(Characters, startBit, count);
@@ -133,4 +154,39 @@ public struct CharacterArea
     /// <summary>Store <paramref name="value"/> through a national view (<see cref="NationalImage.WriteWindow"/>).</summary>
     [GeneratedCodeCallable]
     public void StoreNationalWindow(int startByte, int positions, string value) => NationalImage.StoreWindow(Writable(), startByte, positions, value);
+
+    /// <summary><see cref="Slice"/> of a national view: the slice is counted in its <paramref name="positions"/> national positions, and only its own bytes are decoded.</summary>
+    [GeneratedCodeCallable]
+    public readonly string NationalSlice(int startByte, int positions, Occurrence leftmost, Occurrence length, bool allowZeroLength)
+    {
+        var (start, count) = CobolString.SliceOf(leftmost, length, startByte < 0 || IsNoStorage ? 0 : positions, allowZeroLength, "item");
+        return count == 0 ? "" : NationalImage.ReadWindow(Characters, startByte + NationalImage.BytesPerNational * start, count);
+    }
+
+    /// <summary><see cref="StoreSlice"/> of a national view.</summary>
+    [GeneratedCodeCallable]
+    public void StoreNationalSlice(int startByte, int positions, Occurrence leftmost, Occurrence length, string? slice, char pad, bool allowZeroLength, bool repeat)
+    {
+        var (start, count) = CobolString.SliceOf(leftmost, length, startByte < 0 || IsNoStorage ? 0 : positions, allowZeroLength, "receiver");
+        if (count == 0) return;
+        Span<char> characters = count <= 256 ? stackalloc char[count] : new char[count];
+        CobolString.StoreSlice(characters, slice, pad, repeat);
+        NationalImage.StoreCharacters(Writable(), startByte + NationalImage.BytesPerNational * start, characters);
+    }
+
+    /// <summary><see cref="SliceAt"/> of a national view: the zero-based byte the slice starts at.</summary>
+    [GeneratedCodeCallable]
+    public readonly int NationalSliceAt(int startByte, int positions, Occurrence leftmost, Occurrence length, bool allowZeroLength, out int size)
+    {
+        (int start, size) = CobolString.SliceOf(leftmost, length, startByte < 0 || IsNoStorage ? 0 : positions, allowZeroLength, "receiver");
+        return startByte + NationalImage.BytesPerNational * start;
+    }
+
+    /// <summary><see cref="StringTransfer"/> into the <paramref name="size"/> national positions from <paramref name="startByte"/> on.</summary>
+    [GeneratedCodeCallable]
+    public void NationalStringTransfer(int startByte, int size, string? source, string? delimiter, ref long pointer, ref bool overflow)
+    {
+        var moved = CobolStringOps.Moved(startByte < 0 || IsNoStorage ? 0 : size, source, delimiter, ref pointer, ref overflow, out int at);
+        if (!moved.IsEmpty) NationalImage.StoreCharacters(Writable(), startByte + NationalImage.BytesPerNational * at, moved);
+    }
 }
