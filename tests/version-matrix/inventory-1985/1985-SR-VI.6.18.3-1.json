@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-VI.6.18.3-1",
  "rule-digest": "f07aafdf0f9b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#IsInspectIdentifier1",
  "test-ref": "conformance:cases/14.9.22-INSPECT/pb3665-inspect-identifier1-integer-function; conformance:cases/14.9.22-INSPECT/pb3665-inspect-identifier1-length-function",
+ "notes": "§1985:VI.6.18.3 SR1: Group and DISPLAY items accepted; COMP, index and literal operands rejected.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

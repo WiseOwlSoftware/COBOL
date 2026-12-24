@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.18.4-16",
  "rule-digest": "177893dfe1e7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Verbs/CobolInspect.cs#Replace",
  "test-ref": "conformance:cases/14.9.22-INSPECT/pb1907_inspect_replacing_overlap",
+ "notes": "§1985:VI.6.18.4 GR16: The result is undefined by the rule; no obligation. The suite test ran and matched.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

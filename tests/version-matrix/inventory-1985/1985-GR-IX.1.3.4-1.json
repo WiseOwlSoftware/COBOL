@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-IX.1.3.4-1",
  "rule-digest": "d64dac7ddf57",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs",
  "test-ref": "conformance:cases/IX.1.3@1985-LANGUAGE-CONCEPTS/g85_bf18_06",
+ "notes": "§1985:IX.1.3.4 GR1: successful completion: 00, 02, 04 and 05 all observed, no USE procedure run.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

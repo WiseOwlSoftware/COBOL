@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.5.4-2",
  "rule-digest": "16f8de0a059a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/AcceptSource.cs#Device",
  "test-ref": "conformance:cases/VI.6.5@1985-ACCEPT-STATEMENT/g85_z08",
+ "notes": "§1985:VI.6.5.4 GR2: Implementor definition: 80-character records, documented in docs/CONFORMANCE.md DOC-A.1-5; the suite test shows it.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

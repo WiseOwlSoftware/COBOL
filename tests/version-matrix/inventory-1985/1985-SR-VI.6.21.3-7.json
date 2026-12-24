@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-VI.6.21.3-7",
  "rule-digest": "1a74a76736c0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/PerformVaryingBinder.cs#CheckVaryingOperandRules",
  "test-ref": "conformance:cases/14.9.28-PERFORM/pb432_varying_brace_group",
+ "notes": "§1985:VI.6.21.3 SR7: With an index-name varied, noninteger FROM or BY operands, a FROM literal that is not positive and a zero BY literal are rejected, also in AFTER.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

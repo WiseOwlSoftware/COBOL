@@ -1,7 +1,10 @@
 {
  "rule-id": "1989-FMT-A.2.34.2",
  "rule-digest": "767f66108353",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#functionCall",
  "test-ref": "conformance:cases/A.2.34@1985-PRESENT-VALUE-FUNCTION/g85_bf42_03",
+ "notes": "§1989:A.2.34.2 \"FUNCTION PRESENT-VALUE ( argument-1 { argument-2 } … )\" Written as printed it compiles and runs; 23 further illegal forms with PRESENT-VALUE (no list, \"()\", too many or too few arguments, wrong operands) are refused and 3 legal ones accepted. Link right: the linked rule has the same effect on a 1985 program.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

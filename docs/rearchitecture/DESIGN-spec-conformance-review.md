@@ -53,7 +53,8 @@ edition's store (`audit_derivations.py --check`),
 and a §8 row that no row of a held edition claims is refused: a derivation on a row of an edition a checker did not
 open would otherwise be skipped, never checked.
 
-**A chained (KEPT) row of an older edition** (`kb/Work/PB5822`). Such a row holds no verdict of its own:
+**A chained (KEPT) row of an older edition that rests on its chain** (`kb/Work/PB5822`, `lineage.rests_on_chain`; one with
+a verdict of its own is judged as any row is). Such a row holds no verdict of its own:
 its verdict is its chain's, and it closes on own-edition evidence (section 10.2). That evidence is ONE of two things:
 a spec-derived conformance-suite `test-ref` of its own (`kb/Work/PB5675`), or, for a rule no program can witness, a
 derivation of its own. The derivation stands in for the row's own-edition WITNESS and for nothing else:
@@ -1377,13 +1378,16 @@ only in the shared OBJECT-COMPUTER format, so both are declared `no-rule`, check
 format and no rule outside its entries' sections is marked. 1985: 143 rules obsolete. 2023: 13 archaic and 106
 obsolete. A later edition's lists are one more data file read by the same code.
 
-**A verdict is held once per chain.** A run of KEPT links is one chain; its verdict, code location and test live on the
-chain's NEWEST row, and an older row in it holds none (the schema refuses them there), so 2023's adjudicated work serves
-every 1985 rule that carries into it without a copy. The older row's state is the chain's, evaluated at its own edition:
+**A row's own verdict judges it; a KEPT row without one rests on its chain.** Every edition's rules stand on their own
+text (section 10.7, D2 and D4), so a KEPT row that was adjudicated at its own edition holds its verdict, its code read and
+its witness like any other row, and keeps its change record, which states only how the next edition continues the rule
+(`lineage.chained`: the bands and the gates read the relation from it). A KEPT row not yet adjudicated at its edition
+rests on its chain (`lineage.rests_on_chain`): a run of KEPT links whose verdict and code location live on the
+chain's NEWEST row, and such a row's state is the chain's, evaluated at its own edition:
 the chain's test must also be placed at that edition (the conformance suite's placement, DESIGN-conformance-suite.md),
 and the row carries own-edition evidence of its own, a witness or, for a rule no program can witness, a derivation of
 its own (section 10.6, section 1.1, kb/Work PB5675, PB5822); the schema's `next.verdict-fields` (a verdict and its
-code read) are what an older chained row may not carry.
+code read) are what a row resting on its chain may not carry: a code read with no verdict is refused.
 CHANGED and REMOVED rows, and NEW ones, carry verdicts of their own. Adjudication is therefore owed only for what changed.
 Both languages compute it: Python's `lineage.state_of` and the C# view's `StateAt` over
 `TraceabilityInventory.RowsOf`. The session probe and the ledger report each held edition's rules and
@@ -2209,8 +2213,8 @@ with `bridge: true`), and gives a KEPT row its targets' state (`lineage.state_of
   editions' terms and attacked by a refuter. No record, tool message or document says an older row inherits from a
   newer one.
 - **D2. A row closes on its own record and a witness that runs at its own edition; no state function reads another
-  row.** Kb/Work PB5675 is the first half (the row's own `test-ref`); the switch removes the state a KEPT row takes from
-  its targets.
+  row.** Kb/Work PB5675 is the first half (the row's own `test-ref`); a KEPT row's own verdict judges it
+  (section 10.2) is the second; the switch removes the state a KEPT row without one takes from its targets.
 - **D3. A verdict's PROVENANCE is recorded and visible in every view**: `adjudicated` (the code was judged against this
   rule at this edition) or `shared` (taken from a named line-mate's adjudication through read-backed as-is relations,
   with this row's own witness). A shared verdict is never presented as an adjudicated one. Where the line-mates a row

@@ -343,10 +343,10 @@ def validate(records: list[tuple[pathlib.Path, int, dict]], schema, catalog: dic
 
         row = by_id.get(rid, {})
         verdict = rec.get("verdict", "")
-        # ⛔ AN OLDER EDITION'S CHANGE RECORD. A chained (KEPT) rule's verdict is its chain's,
-        # so its record carries none of the schema's `next.verdict-fields` (its own-edition evidence, a `test-ref` or a
-        # `derivation` of its own, aside: kb/Work PB5675, PB5822); every other check of an older row is the change
-        # record's own (`next_errors`, the schema's `next`), asked of the row as it will be written.
+        # ⛔ AN OLDER EDITION'S CHANGE RECORD, checked by its own rule (`next_errors`, the schema's `next`), asked of the
+        # row as it will be written. A chained (KEPT) row with no verdict of its own rests on its chain
+        # (`lineage.rests_on_chain`): it takes own-edition evidence alone, a `test-ref` or a `derivation` (kb/Work PB5675,
+        # PB5822). One that is given a verdict keeps its change record and owes what every verdict owes, below.
         if "next" in fields:
             # ⛔ A WITNESS AT AN OLDER EDITION IS SOURCE TEXT OF THAT EDITION (kb/Work PB5754): each conformance-suite case
             # the record names is written in a reference format the edition defines, asked of the one predicate the
@@ -356,7 +356,7 @@ def validate(records: list[tuple[pathlib.Path, int, dict]], schema, catalog: dic
             after = {**row, **merged(row, rec, schema, ed)}
             for err in lineage.next_errors(after, ed, schema, targets or {}):
                 bad.append(f"{where}: {err}")
-            if lineage.chained(after, schema):
+            if lineage.rests_on_chain(after, schema):
                 # its own-edition evidence is a witness (kb/Work PB5675), each reference it names shape-checked as any
                 # witness is (the LINEAGE READS audit checks it runs at the edition), or a derivation of its own, judged by the one predicate the state rule asks, its
                 # chain standing for its verdict. A
@@ -609,7 +609,7 @@ def main() -> int:
         for f in WITNESS_FIELDS:
             added[f] += len(set(schema.split(row.get(f, ""), _sep(f, schema)))
                             - set(schema.split(before.get(f, "") or "", _sep(f, schema))))
-        # A chained (KEPT) row of an older edition holds no verdict of its own: it is counted under its change record.
+        # A chained (KEPT) row of an older edition with no verdict of its own is counted under its change record.
         # A rule given its row fields alone (`is_row_fields_only`) holds no verdict either, and is counted as that.
         verdicts[verdict or (f"next {row['next'].get('kind')}" if row.get("next") else "row fields only")] += 1
         if row["state"] == "OK":

@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-VI.6.27.3-4",
  "rule-digest": "951610991de8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#Reject",
  "test-ref": "conformance:cases/14.9.48-UNSTRING/pb88-unstring-count-without-delimited",
+ "notes": "§1985:VI.6.27.3 SR4: COUNT and TALLYING items must be integer numeric items without P.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

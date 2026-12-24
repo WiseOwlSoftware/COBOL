@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.18.4-1",
  "rule-digest": "7ef5e2af3c60",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs#Emit",
  "test-ref": "conformance:cases/VI.6.18@1985-INSPECT-STATEMENT/g85_bf16_01",
+ "notes": "§1985:VI.6.18.4 GR1: The length of an occurs-depending item is taken as for a sending item: 4 of 6 positions counted.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

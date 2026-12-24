@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-VI.6.22.3-5",
  "rule-digest": "6beb1c823094",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckSearchEndSearchNextSentence",
  "test-ref": "conformance:cases/14.9.37-SEARCH/pb444_search_next_sentence",
+ "notes": "§1985:VI.6.22.3 SR5: NEXT SENTENCE with END-SEARCH rejected in both formats.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-VI.6.13.3-5",
  "rule-digest": "fbbed6b3b0c0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/WhenPhraseBinder.cs#ScreenObjectCount",
  "test-ref": "conformance:cases/14.9.13-EVALUATE/pb399_evaluate_selection_set_shapes",
+ "notes": "§1985:VI.6.13.3 SR5: Every WHEN set with a wrong number of objects rejected.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-VI.6.2.3-3",
  "rule-digest": "ce567c63faae",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Expressions/ArithmeticFormationRules.cs#StackedUnarySign",
  "test-ref": "conformance:cases/8.8.1.2-Native-standard-binary-and-standard-decimal/pb158_arith_precedence_spine; conformance:cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/pb7804-arithmetic-operator-after-operator; conformance:cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/pb7804-arithmetic-right-parenthesis-after-operator; conformance:cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/pb7804_arithmetic_pairs_permitted",
+ "notes": "§1985:VI.6.2.3 SR3: Each invalid pair of Table 1 tried is rejected, valid pairs accepted.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

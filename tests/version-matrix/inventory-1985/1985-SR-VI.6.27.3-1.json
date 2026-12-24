@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-VI.6.27.3-1",
  "rule-digest": "9563454e2e6e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#BindUnstring",
  "test-ref": "conformance:cases/14.9.43-STRING/pb1181_string_unstring_screen_controls",
+ "notes": "§1985:VI.6.27.3 SR1: Numeric literals and a figurative constant beginning with ALL rejected as delimiters.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,
