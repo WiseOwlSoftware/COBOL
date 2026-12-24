@@ -353,6 +353,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// text is <see cref="PredefinedNullRule"/>'s, shared with the positions outside the operand model.</summary>
     private BoundOperandError RefusePredefinedNull(Core.PredefinedNullContext pn)
     {
+        using var _ = ctx.Edition.At(pn);
         PredefinedNullRule.Report(ctx.Edition, "this operand position");
         return BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"NULL at line {pn.Start.Line}");
     }
@@ -393,6 +394,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// </remarks>
     public BoundOperand FigurativeOperand(Core.FigurativeConstantContext fig)
     {
+        using var _ = ctx.Edition.At(fig);
         if (FigurativeOperand(fig, ctx.Edition) is { } known) return known;
         if (fig.cobolWord() is { } symWord)
         {
@@ -546,6 +548,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// this compiler implements; it does not require inventing one.</para></summary>
     public bool ScreenIndexNameOperand(BoundOperand op, string sourceText, string where)
     {
+        using var _ = ctx.Edition.On(op);
         if (op is not BoundComputedOperand { Expr: BoundIndexRef }) return false;
         ctx.Edition.Error(DiagnosticCatalog.IndexNameContext,
             $"{where} references the index-name '{sourceText}', which is not an identifier "
@@ -566,6 +569,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     public bool ScreenOperandClass(BoundOperand op, IReadOnlyList<CobolClass> excluded, string sourceText,
         string where, string cite)
     {
+        using var _ = ctx.Edition.On(op);
         if (IntrinsicArgumentRules.ClassOf(op) is not { } cls || !excluded.Contains(cls)) return false;
         ctx.Edition.Error(DiagnosticCatalog.OperandClassExcluded,
             $"{where} operand '{sourceText}' is {(cls is CobolClass.Index ? ctx.Edition.Edition.Choose("an index data item", "of class index") : $"of class {IntrinsicArgumentRules.ClassNameOf(op, cls)}")}, which the "
@@ -692,6 +696,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// method's two lanes, an IDENTIFIER slot takes R16's single one.</para></summary>
     private BoundExpr IndexNameExpr(Core.DataReferenceContext dref, string ix, OperandContext context)
     {
+        using var _ = ctx.Edition.At(dref);
         var written = WrittenSource.Of(dref);
         if (context.Rules().IndexNameScreen)
         {
@@ -732,6 +737,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// </para></summary>
     private BoundExpr OperandRef(Place p, OperandContext context, ArithmeticStatementRule? statement = null)
     {
+        using var _ = ctx.Edition.On(p);
         // BOTH arithmetic contexts: ArithmeticIndexWindow differs ONLY in the index-name
         // interception (handled before this point), exactly as the enum doc states — the eleven call
         // sites (SET, PERFORM/SEARCH VARYING, compound subscripts, compound relation/EVALUATE operands) use the
@@ -1236,6 +1242,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         string? clause = null;                // the clause of the file through whose connector the place now asked is stored
         BoundStores.SurveyOwnStores(statement, stored =>
         {
+            using var _ = ctx.Edition.On(stored);
             if (!ctx.Data.Linkage.IsFunctionFormal(stored.Item) && !stored.Item.IsWithinConstantRecord) return;
             if (!(reported ??= new(ReferenceEqualityComparer.Instance)).Add(stored.Item.IsWithinConstantRecord ? stored.Item.Root : stored.Item)) return;
             if (ReceivingItemBar(stored, stored.Item.DisplayName, clause ?? RoleIn(statement, stored)) is { } bar)
@@ -1792,6 +1799,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     internal BoundExpr ScreenIdentifierOperand(BoundExpr bound, Antlr4.Runtime.ParserRuleContext id, OperandContext context,
         ArithmeticStatementRule? statement = null)
     {
+        using var _ = ctx.Edition.At(id);
         if (!context.Rules().NumericClassScreen) return bound;
         var operand = IntrinsicBinder.OperandOf(bound, functionValue: true);
         if (ClassScreenAdmits(operand, context)) return bound;

@@ -88,6 +88,7 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBinder
     /// second sentence, SR2, SR3, SR4, SR6) and check it is cell-backed.</summary>
     private BoundAddressOf? BindDataAddressOperand(Core.DataReferenceContext addrRef)
     {
+        using var _ = ctx.Edition.At(addrRef);
         if (ctx.Refs.ResolveForAddressOf(addrRef) is not { } r)
         {
             // The resolver's own §2023:8.4.2.3.3 screen already named the rule — once per reference.
@@ -161,6 +162,7 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBinder
     {
         unbuilt = null;
         var identifier = fai.sendingIdentifier();
+        using var _ = ctx.Edition.At(identifier);
         var operand = identifier.dataReference();
         string word = identifier.GetText();
         string wordWritten = WrittenSource.Of(identifier);
@@ -216,6 +218,7 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBinder
     /// context.</para></summary>
     internal BoundProgramAddress? BindProgramAddress(Core.ProgramAddressIdentifierContext pai, string site)
     {
+        using var _ = ctx.Edition.At((Antlr4.Runtime.ParserRuleContext?)pai.literal() ?? pai.sendingIdentifier());
         // ── ARM 2: literal-1 (§2023:8.4.3.13.3 SR2 / §2023:8.4.3.13.4 GR1b) — as written, or spelled by a constant-name, which
         //    "may be used anywhere that a format specifies a literal" (§2023:13.10.3 SR2). The alias is asked
         //    before ARM 3, so a word the element declares as a constant is never an inherited prototype's name. ──
@@ -329,6 +332,7 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBinder
     /// <param name="prefix">The statement as the message opens it, ending before the colon.</param>
     private bool ScreenAddressName(Place name, string prefix, string word, DiagnosticDescriptor code, string rule)
     {
+        using var _ = ctx.Edition.On(name);
         if (ItemCategory.IsAlphanumericOrNational(name, ctx.Edition.Edition)) return true;
         ctx.Edition.Error(code,
             $"{prefix}: identifier-1 shall be of category alphanumeric or national ({rule}) — '{word}' is {ItemCategory.Face(name, ctx.Edition.Edition)}");
@@ -343,6 +347,7 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBinder
     private (string? Literal, Place? Place)? AddressNameOfTemporary(
         BoundOperand operand, string text, string prefix, DiagnosticDescriptor code, string rule)
     {
+        using var _ = ctx.Edition.On(operand);
         if (operand is BoundOperandError) return null;   // the identifier's own binder reported
         var (literal, place) = host.SendingId.NameOf(operand, "addrname");
         if (literal is not null) return (literal, null);
