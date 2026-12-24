@@ -2,23 +2,29 @@
       *> id: SR-14_9_41_3-8
       *> rules: [SR-14.9.41.3-8, 2014-SR-14.9.37.2-8]
       *> accept: {from: 2014}
+      *> requires: [A.3-41]
       *> source-format: fixed
       *> portable: unverified
       *>---
-      *> §2023:14.9.41.3 SR8 (START statement). An output test: the
-      *> program must translate and run at 2023 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:14.9.41.3 SR8 (SR8 of 2014 also): "If the LENGTH phrase is
+      *> specified, file-name-1 shall reference a file with indexed
+      *> organization." It does, so the phrase is allowed, and two characters
+      *> of the key are compared: = finds AB01, > passes the AB keys to AC01.
+      *> Fails if the compiler refuses the phrase, or if the whole key is
+      *> compared (INVALID 1).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. STLEN.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           ALPHABET SUITE-SEQUENCE IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT IDX-FILE ASSIGN TO "IDXLEN"
                ORGANIZATION IS INDEXED
                ACCESS MODE IS DYNAMIC
-               RECORD KEY IS IDX-KEY.
+               RECORD KEY IS IDX-KEY
+               COLLATING SEQUENCE IS SUITE-SEQUENCE.
        DATA DIVISION.
        FILE SECTION.
        FD  IDX-FILE.

@@ -1,11 +1,14 @@
       *>--- conformance-case
       *> id: pb370_start_relative_reverse
-      *> rules: [GR-14.9.41.4-9, 2002-GR-14.8.37.3-9, 2014-DOC-A.3-33,
-      *>    2014-GR-14.9.37.3-9]
-      *> accept: [2002, 2014]
+      *> rules: [GR-14.9.41.4-9, 2002-GR-14.8.37.3-9,
+      *>     2014-DOC-A.3-33, 2014-GR-14.9.37.3-9]
+      *> accept: {from: 2002}
       *> requires: [A.3-39]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> §2023:14.9.41.4 GR9 is the same rule in 2023. Fails if an
+      *> operator selects another record than the text's.
       *> ISO §2023:14.9.41.4 GR9 (RELATIVE FILES) - the START comparison is
       *> NUMERIC ("Numeric comparison rules apply") and its DIRECTION
       *> follows the relational operator:
