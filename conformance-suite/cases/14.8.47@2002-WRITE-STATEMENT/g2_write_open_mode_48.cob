@@ -19,6 +19,9 @@
       *> 00, INPUT gives 48. Each line fails if the open-mode check uses
       *> the wrong table for the access mode (e.g. I-O admitted on a
       *> sequential-access relative file) or a wrong status.
+      *> The USE procedure resumes after the WRITE, so that the run
+      *> unit goes on after a fatal status is not left to the
+      *> implementor.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2WR02.
        ENVIRONMENT DIVISION.
@@ -49,7 +52,15 @@
        01 FS PIC XX.
        01 RK PIC 9(4).
        PROCEDURE DIVISION.
-       MAIN.
+       DECLARATIVES.
+       E-1 SECTION.
+           USE AFTER STANDARD ERROR PROCEDURE ON SF RSF RDF IXF.
+       E-1-P.
+           DISPLAY "USE PROCEDURE " FS
+           RESUME AT NEXT STATEMENT.
+       END DECLARATIVES.
+       MAIN SECTION.
+       MAIN-P.
            MOVE "AAAA" TO SR
            OPEN OUTPUT SF WRITE SR DISPLAY "SEQ-OUTPUT " FS CLOSE SF
            OPEN INPUT SF WRITE SR DISPLAY "SEQ-INPUT " FS CLOSE SF
