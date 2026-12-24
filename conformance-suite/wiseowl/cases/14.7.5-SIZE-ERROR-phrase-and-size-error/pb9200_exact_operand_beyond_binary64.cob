@@ -6,11 +6,10 @@
 *>---
 *> Native arithmetic with a FLOAT-LONG operand or receiver is WiseOwl COBOL's
 *> binary64 intermediate, whose range is checked (docs/CONFORMANCE.md
-*> DOC-A.1-179). An operand or argument whose exact value is outside that
-*> range, a literal of 1.0E+400 or NUMVAL-F of "7E+999", is the size error
-*> condition when it is brought into the intermediate item, too large and too
-*> small alike, as a product outside the range is: the receiver keeps its
-*> content. It is never infinity or zero.
+*> DOC-A.1-179 (5)). A sum, product, quotient or function whose value is outside
+*> that range because an operand is, a literal of 1.0E+400 or NUMVAL-F of
+*> "7E+999", is the size error condition: the receiver keeps its content. The
+*> value is never infinity, and a nonzero product is never zero.
 *> Lines 1 to 9 are too large: a product with the function, with a literal, ADD
 *> of the function, a sum past the range, SQRT of the function and of a
 *> literal, SUM, MEAN and RANGE with a FLOAT-LONG argument. Lines 10 and 11 are

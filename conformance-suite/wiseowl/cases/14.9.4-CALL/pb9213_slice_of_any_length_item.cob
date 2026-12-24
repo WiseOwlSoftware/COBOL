@@ -1,0 +1,71 @@
+*>--- conformance-case
+*> id: pb9213_slice_of_any_length_item
+*> rules: [SR-14.9.4.3-11, SR-14.9.4.3-18, 2014-SR-14.9.4.2-11, 2014-SR-14.9.4.2-18, 2002-SR-14.8.4.2-10]
+*> accept: {from: 2002}
+*> source-format: free
+*>---
+*> WiseOwl COBOL's determination D-RM1 (docs/conformance/3): the item a
+*> reference modifier makes has the USAGE clause and the PICTURE clause of its
+*> own positions and no other clause. So A (3:2) is not "described with the ANY
+*> LENGTH clause" (2023:14.9.4.3 SR11 and SR18, 2014:14.9.4.2 SR11 and SR18,
+*> 2002:14.8.4.2 SR10) when A is, and it may be an argument in each format and
+*> the returning item. A itself is refused there (pb240-call-any-length-format1).
+*> W is "abcdef". BY CONTENT leaves it; the slice BY REFERENCE takes "zz" at 3,
+*> the one of Format 1 "yy" at 1, and the returning item "EE" at 5.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. PB9213A.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 W PIC X(6) VALUE "abcdef".
+PROCEDURE DIVISION.
+MAIN-1.
+    CALL "PB9213B" AS NESTED USING W
+    DISPLAY "W " W
+    STOP RUN.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. PB9213B.
+DATA DIVISION.
+LINKAGE SECTION.
+01 A PIC X ANY LENGTH.
+PROCEDURE DIVISION USING A.
+MAIN-1.
+    CALL "PB9213C" AS NESTED USING BY CONTENT A (3:2)
+    CALL "PB9213C" AS NESTED USING BY REFERENCE A (3:2)
+    CALL "PB9213D" USING BY CONTENT A (1:2)
+    CALL "PB9213D" USING A (1:2)
+    CALL "PB9213E" RETURNING A (5:2)
+    GOBACK.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. PB9213C COMMON.
+DATA DIVISION.
+LINKAGE SECTION.
+01 F PIC X ANY LENGTH.
+PROCEDURE DIVISION USING F.
+MAIN-1.
+    DISPLAY "C " F
+    MOVE "zz" TO F
+    GOBACK.
+END PROGRAM PB9213C.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. PB9213D COMMON.
+DATA DIVISION.
+LINKAGE SECTION.
+01 F PIC XX.
+PROCEDURE DIVISION USING F.
+MAIN-1.
+    DISPLAY "D " F
+    MOVE "yy" TO F
+    GOBACK.
+END PROGRAM PB9213D.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. PB9213E COMMON.
+DATA DIVISION.
+LINKAGE SECTION.
+01 F PIC XX.
+PROCEDURE DIVISION RETURNING F.
+MAIN-1.
+    MOVE "EE" TO F
+    GOBACK.
+END PROGRAM PB9213E.
+END PROGRAM PB9213B.
+END PROGRAM PB9213A.

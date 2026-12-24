@@ -283,7 +283,7 @@ boundary carries three forms, not two:
 | any fixed-window character storage, a group included | `ManagedPointer<string>` — the record image | `CallArgumentNodes.BoundaryImage`/`BoundaryStore` |
 | a VARIABLE-LENGTH group | `ManagedPointer<CobolVarGroup>` | `PlaceTree.VarGroupImage`/`WriteVarGroupImage` |
 | a MANAGED SLOT — class pointer (data / program / function) or class object-reference | `ManagedPointer<ManagedPointer\|ProgramPointer\|FunctionPointer\|«class»?>` — the item's own `PicInfo.Carrier` | `PlaceTree.Read`/`Write` |
-| a boolean-expression-1 VALUE (§2023:14.9.4.2 Format 2 BY CONTENT) | `ManagedPointer<string>` — the bit-string value, of the length §2023:8.8.2 gives the expression, a literal's positions counted (the item width of §2023:14.9.8.4 GR3 is COMPUTE's alone) | `BooleanRenderer.Node` (no place; `BoundCallArg.ContentBool`) |
+| a boolean-expression-1 VALUE (§2023:14.9.4.2 Format 2 BY CONTENT) | `ManagedPointer<string>` — the bit-string value, of the length §2023:8.8.2 gives the expression, a literal's positions counted (COMPUTE's §2023:14.9.8.4 GR3 states the same length, D-COMPUTE-BOOLEAN-LENGTH) | `BooleanRenderer.Node` (no place; `BoundCallArg.ContentBool`) |
 | an ADDRESS-IDENTIFIER argument (§2023:8.4.3.1.2 Format 9; §2023:14.9.4.3 SR3/SR4), in EVERY mode | `ManagedPointer<ManagedPointer>` (data arm, §2023:8.4.3.11) / `ManagedPointer<ProgramPointer>` (program arm, §2023:8.4.3.13) — a detached CELL holding the pointer value, never an accessor | `PtrEmitter.AddressOfText` / `ProgramRegistry.EntryOfArgument` (no place; `BoundCallArg.DataAddress` / `ProgramAddress`) |
 
 **THE ADDRESS-IDENTIFIER ARGUMENT.** §2023:14.9.4.3 SR3 admits "an address-identifier" as identifier-2
