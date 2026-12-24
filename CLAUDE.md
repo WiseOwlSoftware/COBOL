@@ -52,8 +52,11 @@ Use them, change them or replace them as the goal requires.
   what is ready into ONE round branch, and it lands as one pull request. What is not ready joins the next round. Never a
   branch or pull request per small fix. Other kinds of work (tooling, a docs set, an edition's suite) keep a branch of
   their own, one per conceptual chunk and never mixed, and land the same way.
-- Queue the pull request (the `gate` skill) as soon as the merged tree builds and the static checks pass; the local gate (`build-local`) runs
-  beside CI, not before it. A red in either is fixed in the round, and a red local gate takes the pull request out of the queue.
+- **Local checks verify the change; CI verifies everything else.** Queue the pull request as soon as the merged tree builds,
+  the change's own and related tests pass, and the static checks pass (the `gate` skill). Do not run the whole test
+  population locally: the merge group does, on the merged tree and on every back end. A red merge group is fixed in the round.
+- Each round ends with a line in the landing log (the `gate` skill), and every fifth round the lead asks whether this is
+  still the most productive way to land, and changes it if the log says so.
 
 Landing is a pull request set to auto-merge
 (`gh pr create`, then `gh pr merge <n> --auto`): GitHub's merge queue runs CI (`ci-gate`) on the merged tree and
