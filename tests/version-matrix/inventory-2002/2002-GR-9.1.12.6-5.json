@@ -3,6 +3,6 @@
  "rule-digest": "e6a847685c78",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#SequentialConnector.RefusalStatus",
- "test-ref": "conformance:cases/9.1.12@2002-I-O-status/2002-GR-9_1_12_6-5-2",
+ "test-ref": "conformance:cases/9.1.12@2002-I-O-status/2002-GR-9_1_12_6-5-2; conformance:cases/9.1.13-I-O-status/pb7912_outside_count_condition_status",
  "notes": "§2002:9.1.12.6 GR5 with §2002:13.16.13.3 GR4. The CODE-SET alphabet is STANDARD-1 so no implementor alphabet is involved. Passes at --std 2002 with SEL=00, NONE=45. Code: SequentialConnector.RefusalStatus answers 45 when no SELECT WHEN selects the record."
 }
