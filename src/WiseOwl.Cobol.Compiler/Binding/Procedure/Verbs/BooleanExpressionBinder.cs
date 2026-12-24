@@ -41,7 +41,7 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
         var counts = new Dictionary<Core.BooleanShiftSuffixContext, BoundExpr>();
         void Bind(Antlr4.Runtime.Tree.IParseTree node)
         {
-            if (node is Core.ValueOperandContext leaf) leaves[leaf] = order.Boolean(() => BindBoolOperandValue(leaf));
+            if (node is Core.ValueOperandContext leaf) leaves[leaf] = order.Boolean(() => BindBoolOperandValue(leaf).PlacedAt(leaf));
             else if (node is Core.BooleanShiftSuffixContext shift) counts[shift] = order.Expr(() => host.Expr.BindExpr(shift.arithmeticExpression()));
             else for (int i = 0; i < node.ChildCount; i++) Bind(node.GetChild(i));
         }
@@ -69,6 +69,7 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
     /// <param name="heldCount">The second operand as the shift reads it (<see cref="OperandOrder.Sequence.Of{T}"/>).</param>
     private BoundBoolExpr BindBoolShiftSuffix(BoundBoolExpr operand, Core.BooleanShiftSuffixContext suf, BoundExpr count, BoundExpr heldCount)
     {
+        using var _ = ctx.Edition.On(operand);
         var kind = suf.B_SHIFT_LC() is not null ? BoolShiftKind.LeftCircular
                  : suf.B_SHIFT_RC() is not null ? BoolShiftKind.RightCircular
                  : suf.B_SHIFT_L() is not null ? BoolShiftKind.Left
@@ -76,6 +77,7 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
         if (operand is BoundBoolAll { IsAllLiteral: true })   // NOT figurative ZERO — a disjoint §2023:8.8.2 operand
             ctx.Edition.Error(DiagnosticCatalog.BooleanExpressionRule, "the first operand of a boolean shift operation shall not be the "
                 + "figurative constant ALL literal (ISO §2023:8.8.2 SR5)");
+        using var second = ctx.Edition.At(suf.arithmeticExpression());
         if (count is not BoundExprError && ArithmeticFormationRules.ShiftCountNotSoleOperand(suf) is null
             && !IntrinsicResultType.IsIntegerOperand(count))
             ctx.Edition.Error(DiagnosticCatalog.BooleanShiftCountNotInteger, $"the second operand of a boolean shift operation shall be an integer "
@@ -89,6 +91,7 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
     /// <summary>Rule 4 (§2023:8.8.2 :9364): both operands of a binary boolean op shall not both be ALL "literal".</summary>
     private BoundBoolExpr MakeBoolBinary(BoundBoolExpr left, char op, BoundBoolExpr right)
     {
+        using var _ = ctx.Edition.On(right);
         if (left is BoundBoolAll { IsAllLiteral: true } && right is BoundBoolAll { IsAllLiteral: true })
             // Rule 4 restricts the Format-6 ALL literal, not figurative ZERO — `ZERO B-AND ALL B"1"` has ONE
             // ALL-literal operand and is legal.
@@ -102,6 +105,7 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
     /// a plain string, an arithmetic expression, another figurative — is COBOL1511.</summary>
     internal BoundBoolExpr BindBoolOperandValue(Core.ValueOperandContext vo)
     {
+        using var _ = ctx.Edition.At(vo);   // every refusal below is about this operand
         var nn = vo.nonNumericLiteral();
         // A boolean concatenation expression (B"01" & B"10", ISO §2023:8.8.3) folds to its equivalent single
         // boolean literal at compile time (§2023:8.8.3.3 GR3) — the §2023:8.8.2 operand list admits a boolean literal,
@@ -156,6 +160,7 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
     /// identifier arms; <c>(ZERO)</c> is boolean only where its context is (<see cref="SoleOperand.IsFigurativeZero"/>).</summary>
     internal BoundBoolExpr? BindSoleBooleanOperand(Core.ArithmeticExpressionContext? whole)
     {
+        using var _ = ctx.Edition.At(whole);
         if (SoleOperand.IsFigurativeZero(whole)) return new BoundBoolAll("0");   // boolean zeros by context (§2023:8.3.3.6.4 GR4)
         if (SoleOperand.Unparenthesized(whole) is not { } expr) return null;
         if (SoleOperand.DataRef(expr) is { } dref && !(host.Expr.LiteralAliasOf(dref) is null && host.SendingId.NamesTemporary(dref)))
@@ -321,6 +326,7 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
     /// of length 1; a wider operand is COBOL1511. Called from the sole-operand comparison path.</summary>
     internal BoundCondition BindSimpleBooleanCondition(BoundBoolExpr expr)
     {
+        using var _ = ctx.Edition.On(expr);
         if (!BoolExprAllLengthOne(expr))
             ctx.Edition.Error(DiagnosticCatalog.BooleanExpressionRule, "a simple boolean condition shall reference only boolean items "
                 + "and literals of length 1 (ISO §2023:8.8.4.3.3 SR1)");
@@ -436,6 +442,6 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
             return null;
         // ExpressionAsWritten: the enclosed item's own operand carries no trace of the parentheses.
         return SoleOperand.DataRef(enclosed) is { } enclosedRef ? host.Expr.FieldOperand(enclosedRef) with { ExpressionAsWritten = true }
-            : new BoundBoolOperand(BindBoolOperandValue(vo)) { ExpressionAsWritten = true };
+            : new BoundBoolOperand(BindBoolOperandValue(vo).PlacedAt(vo)) { ExpressionAsWritten = true };
     }
 }

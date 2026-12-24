@@ -304,8 +304,8 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     public BoundOperand LiteralOperand(Core.LiteralContext lit)
     {
         using var _ = ctx.Edition.At(lit);   // the exponent-range screen stands at the literal
-        return NonNumericLiteralOperand(lit.nonNumericLiteral())
-            ?? NumericLiteralOperand(lit.GetText());
+        return (NonNumericLiteralOperand(lit.nonNumericLiteral())
+            ?? NumericLiteralOperand(lit.GetText())).PlacedAt(lit);
     }
 
     /// <summary>⛔ THE ONE PRODUCER OF A NUMERIC LITERAL OPERAND THE PROGRAM WROTE (a literal, or the constant-name that
@@ -339,13 +339,13 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// there (<see cref="PredefinedNullRule.Report"/>'s undefined-reference arm).</para></summary>
     public BoundOperand? NullAdmittingOperand(Core.NonNumericLiteralContext? nn) =>
         nn?.predefinedNull() is { } pn
-            ? UnreservedKeywordReference.IsFreeAt("NULL", ctx.Edition) ? RefusePredefinedNull(pn) : BoundPredefinedNull.Instance
-            : NonNumericLiteralOperand(nn);
+            ? UnreservedKeywordReference.IsFreeAt("NULL", ctx.Edition) ? RefusePredefinedNull(pn) : BoundPredefinedNull.Instance.PlacedAt(pn)
+            : NonNumericLiteralOperand(nn)?.PlacedAt(nn);
 
     /// <summary>The <c>literal</c>-node twin of <see cref="NullAdmittingOperand(Core.NonNumericLiteralContext?)"/>
     /// — the same §2023:8.4.3.10.3 SR1 admission, else <see cref="LiteralOperand"/>'s mapping.</summary>
     public BoundOperand NullAdmittingOperand(Core.LiteralContext lit) =>
-        NullAdmittingOperand(lit.nonNumericLiteral()) ?? NumericLiteralOperand(lit.GetText());
+        NullAdmittingOperand(lit.nonNumericLiteral()) ?? NumericLiteralOperand(lit.GetText()).PlacedAt(lit);
 
     /// <summary>The §2023:8.4.3.10.3 SR1 refusal — the ONE diagnostic for NULL written in a slot the rule does not list.
     /// It replaced the per-statement NULL arms (the STOP/GOBACK status, DISPLAY, MOVE screens),
@@ -353,6 +353,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// text is <see cref="PredefinedNullRule"/>'s, shared with the positions outside the operand model.</summary>
     private BoundOperandError RefusePredefinedNull(Core.PredefinedNullContext pn)
     {
+        using var _ = ctx.Edition.At(pn);
         PredefinedNullRule.Report(ctx.Edition, "this operand position");
         return BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"NULL at line {pn.Start.Line}");
     }
@@ -393,6 +394,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// </remarks>
     public BoundOperand FigurativeOperand(Core.FigurativeConstantContext fig)
     {
+        using var _ = ctx.Edition.At(fig);
         if (FigurativeOperand(fig, ctx.Edition) is { } known) return known;
         if (fig.cobolWord() is { } symWord)
         {
@@ -484,7 +486,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         // and this scope positions what the mapping reports after it (the LINAGE-COUNTER refusal, a keyword-omitted
         // function's COBOL1543), so an operand on a continuation line is never reported at the statement's first token.
         using var _ = ctx.Edition.At(dref);
-        return ClassifyBareReference(dref) switch
+        return (ClassifyBareReference(dref) switch
         {
             BareDataReference.KeywordOmittedFunction k => IntrinsicBinder.OperandOf(k.Function, functionValue: true),
             BareDataReference.LinageCounter { File: { } lcf } => new BoundComputedOperand(new BoundLinageCounterRef(lcf)) { CounterRegisterValue = true },
@@ -494,7 +496,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
             BareDataReference.IndexName ix => new BoundComputedOperand(new BoundIndexRef(ix.Field)),
             BareDataReference.LiteralAlias a => AliasOperand(a.Alias),
             BareDataReference.Resolved { Resolution: var r } => r.Place is { } p ? new BoundFieldOperand(p) : r.OperandError(ctx.Edition),
-        };
+        }).PlacedAt(dref);
     }
 
     /// <summary>The operand of a SENDING reference to a counter register (LINE-COUNTER, PAGE-COUNTER, LINAGE-COUNTER), or null when
@@ -546,6 +548,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// this compiler implements; it does not require inventing one.</para></summary>
     public bool ScreenIndexNameOperand(BoundOperand op, string sourceText, string where)
     {
+        using var _ = ctx.Edition.On(op);
         if (op is not BoundComputedOperand { Expr: BoundIndexRef }) return false;
         ctx.Edition.Error(DiagnosticCatalog.IndexNameContext,
             $"{where} references the index-name '{sourceText}', which is not an identifier "
@@ -566,6 +569,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     public bool ScreenOperandClass(BoundOperand op, IReadOnlyList<CobolClass> excluded, string sourceText,
         string where, string cite)
     {
+        using var _ = ctx.Edition.On(op);
         if (IntrinsicArgumentRules.ClassOf(op) is not { } cls || !excluded.Contains(cls)) return false;
         ctx.Edition.Error(DiagnosticCatalog.OperandClassExcluded,
             $"{where} operand '{sourceText}' is {(cls is CobolClass.Index ? ctx.Edition.Edition.Choose("an index data item", "of class index") : $"of class {IntrinsicArgumentRules.ClassNameOf(op, cls)}")}, which the "
@@ -649,7 +653,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         // COBOL1637, the §2023:8.8.1.1 class COBOL0844, the LINAGE-COUNTER refusal, a keyword-omitted function's
         // COBOL1543 — so this scope is what puts them on the operand's line of a continued statement.
         using var _ = ctx.Edition.At(dref);
-        return ClassifyBareReference(dref) switch
+        return (ClassifyBareReference(dref) switch
         {
             // A function-identifier like any other, so it takes the SAME §2023:8.8.1.1 class screen.
             BareDataReference.KeywordOmittedFunction k => ScreenIdentifierOperand(k.Function, dref, context, statement),
@@ -666,7 +670,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
                 ? NumericLiteralExpr(k.Text) : NonNumericAliasExpr(alias, statement),
             // the resolver's answer picks Refused or Unbuilt
             BareDataReference.Resolved { Resolution: var r } => r.Place is { } p ? OperandRef(p, context, statement) : r.ExprError(ctx.Edition),
-        };
+        }).PlacedAt(dref);
     }
 
     /// <summary>The §2023:13.18.38.3 SR7 screen for an INDEX-NAME reached as an expression operand (kb/Work R29 —
@@ -692,6 +696,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// method's two lanes, an IDENTIFIER slot takes R16's single one.</para></summary>
     private BoundExpr IndexNameExpr(Core.DataReferenceContext dref, string ix, OperandContext context)
     {
+        using var _ = ctx.Edition.At(dref);
         var written = WrittenSource.Of(dref);
         if (context.Rules().IndexNameScreen)
         {
@@ -732,6 +737,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// </para></summary>
     private BoundExpr OperandRef(Place p, OperandContext context, ArithmeticStatementRule? statement = null)
     {
+        using var _ = ctx.Edition.On(p);
         // BOTH arithmetic contexts: ArithmeticIndexWindow differs ONLY in the index-name
         // interception (handled before this point), exactly as the enum doc states — the eleven call
         // sites (SET, PERFORM/SEARCH VARYING, compound subscripts, compound relation/EVALUATE operands) use the
@@ -1236,6 +1242,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         string? clause = null;                // the clause of the file through whose connector the place now asked is stored
         BoundStores.SurveyOwnStores(statement, stored =>
         {
+            using var _ = ctx.Edition.On(stored);
             if (!ctx.Data.Linkage.IsFunctionFormal(stored.Item) && !stored.Item.IsWithinConstantRecord) return;
             if (!(reported ??= new(ReferenceEqualityComparer.Instance)).Add(stored.Item.IsWithinConstantRecord ? stored.Item.Root : stored.Item)) return;
             if (ReceivingItemBar(stored, stored.Item.DisplayName, clause ?? RoleIn(statement, stored)) is { } bar)
@@ -1437,7 +1444,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// than living in a field — the same discipline the render-side receiver follows (P7 Step 3: "travels by
     /// parameter into every public entry, never mutable context state"), and for the same reason: ambient state
     /// goes stale across a re-entrant descent.</summary>
-    private BoundExpr BindExprCore(IParseTree node, OperandContext context) => node switch
+    private BoundExpr BindExprCore(IParseTree node, OperandContext context) => (node switch
     {
         Core.ArithmeticExpressionContext a => ctx.OperationArithmetic(a) is { } native
             ? BindOperation(a, context, native) : BindExprCore(a.GetChild(0), context),
@@ -1451,7 +1458,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         Core.LiteralContext l => NumLiteral(l),
         Core.DataReferenceContext d => RefExpr(d, context),
         _ => BindOperandExprCore(node, context),   // operand wrappers (sendingOperand, arithmeticPhraseOperand, …)
-    };
+    }).PlacedAt(node as Antlr4.Runtime.ParserRuleContext);
 
     /// <summary>A floating-point literal whose own sign breaks §2023:8.3.3.3.3 SR4 ("neither the significand nor the exponent shall have a
     /// negative sign" when the digits of the significand are all zero), reported as the literal it is; null for every other operand. A
@@ -1491,7 +1498,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     {
         using var _ = ctx.Edition.At(lit);   // the literal's own position, for the range screen
         return NonNumericInNumericContext(lit.nonNumericLiteral(), lit.GetText(), positionRule, statement)
-            ?? NumericLiteralExpr(lit.GetText());
+            ?? NumericLiteralExpr(lit.GetText()).PlacedAt(lit);
     }
 
     /// <summary>A COMPUTE right side that parsed as a boolean-expression but is a sole figurative ZERO
@@ -1720,7 +1727,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     private BoundExpr BindPrimary(Core.PrimaryExpressionContext pe, OperandContext context)
     {
         using var _ = ctx.Edition.At(pe);   // every refusal below stands at the primary, not at the statement
-        if (pe.numericLiteral() is { } num) return NumericLiteralExpr(num.GetText());
+        if (pe.numericLiteral() is { } num) return NumericLiteralExpr(num.GetText()).PlacedAt(pe);
         if (pe.ZERO_ARITH() is { } zero)
             return ZeroOperand(writtenAll: pe.ALL() is not null,
                 (pe.ALL() is null ? "" : "ALL ") + ZeroTokenRewriter.WrittenWord(zero.Symbol), where: "");
@@ -1771,6 +1778,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// </para></summary>
     private BoundExpr BindIdentifierOperand(Antlr4.Runtime.ParserRuleContext id, OperandContext context, ArithmeticStatementRule? statement = null)
     {
+        using var _ = ctx.Edition.At(id);   // every refusal below is about this identifier
         var bound = id switch
         {
             Core.FunctionCallContext fc => host.Intrinsic.BindIntrinsic(fc),
@@ -1779,7 +1787,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
             _ => throw new InvalidOperationException(
                 $"BindIdentifierOperand serves ISO §2023:8.4.3.1.2 Formats 1, 4, 5 and 6 only, not {id.GetType().Name}"),
         };
-        return ScreenIdentifierOperand(bound, id, context, statement);
+        return ScreenIdentifierOperand(bound, id, context, statement).PlacedAt(id);
     }
 
     /// <summary>§2023:8.8.1.1's class screen over an ALREADY-BOUND non-data-name identifier — the half of
@@ -1791,6 +1799,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     internal BoundExpr ScreenIdentifierOperand(BoundExpr bound, Antlr4.Runtime.ParserRuleContext id, OperandContext context,
         ArithmeticStatementRule? statement = null)
     {
+        using var _ = ctx.Edition.At(id);
         if (!context.Rules().NumericClassScreen) return bound;
         var operand = IntrinsicBinder.OperandOf(bound, functionValue: true);
         if (ClassScreenAdmits(operand, context)) return bound;

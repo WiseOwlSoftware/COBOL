@@ -20,6 +20,10 @@ internal readonly record struct AddressTarget(WrittenQualifiedName Written);
 /// operand or RETURNING receiver claimed only when its values ride managed slots).</summary>
 internal readonly record struct ByReferenceOperand(WrittenQualifiedName Written, bool Invoke, bool SlotsOnly);
 
+/// <summary>A reference by which a statement treats an item part by part (<see cref="StorageClaimScan.PartReferences"/>): the <paramref name="Written"/> head of the item, and
+/// whether the statement stores the part (<paramref name="Stored"/>).</summary>
+internal readonly record struct PartReference(WrittenQualifiedName Written, bool Stored);
+
 /// <summary>⛔ THE ONE WALK OF A COMPILATION'S PARSE TREE FOR THE STORAGE-CLAIM OPERANDS. The pointer pass
 /// (<c>PtrBindBasedAndAddressablesPass</c>) and the linkage pass (<c>LinkageBinder.CallBindLinkage</c>) ask, of each source
 /// element, which data-names a data-address-identifier (<c>ADDRESS OF x</c>, ISO §2023:8.4.3.11) takes and which operands an
@@ -103,13 +107,13 @@ internal sealed class StorageClaimScan
         for (int i = span.CommitStart; i < span.CommitEnd; i++) yield return scan.Commits[i];
     }
 
-    /// <summary>The data-name heads under <paramref name="region"/> (as <see cref="AddressTargets"/>) that a statement stores into by reference modification
-    /// (§2023:8.4.3.3), in document order: every reference-modified receiving operand, and identifier-1 of an INSPECT statement that replaces or converts
-    /// (§2023:14.9.22.4 GR7, GR20).</summary>
-    public IEnumerable<WrittenQualifiedName> SliceStores(IParseTree region)
+    /// <summary>The data-name heads under <paramref name="region"/> (as <see cref="AddressTargets"/>) whose characters a statement treats part by part, in document order: each
+    /// reference-modified identifier (§2023:8.4.3.3), identifier-3 of a STRING statement (§2023:14.9.43.4 GR7) and identifier-1 of an UNSTRING statement
+    /// (§2023:14.9.48.4 GR11).</summary>
+    public IEnumerable<PartReference> PartReferences(IParseTree region)
     {
         var scan = ScanOf(region, out var span);
-        for (int i = span.SliceStart; i < span.SliceEnd; i++) yield return scan.Slices[i];
+        for (int i = span.PartStart; i < span.PartEnd; i++) yield return scan.Parts[i];
     }
 
     /// <summary>Whether the compilation <paramref name="region"/> is in describes a FUNCTION-POINTER data item at all. A container claims
@@ -134,7 +138,7 @@ internal sealed class StorageClaimScan
 
     /// <summary>The operands under one region, as half-open index ranges into the walk's lists.</summary>
     private readonly record struct Span(int AddressStart, int AddressEnd, int OperandStart, int OperandEnd, int CommitStart, int CommitEnd,
-        int SliceStart, int SliceEnd);
+        int PartStart, int PartEnd);
 
     /// <summary>One recorded operand: its <paramref name="Claim"/> when nothing is <paramref name="Asked"/> or the asked word holds,
     /// else <paramref name="Otherwise"/>; null is no claim. Or one recorded <paramref name="Function"/>-identifier.</summary>
@@ -161,12 +165,12 @@ internal sealed class StorageClaimScan
         public readonly List<AddressTarget> Addresses = [];
         public readonly List<Entry> Operands = [];
         public readonly List<WrittenQualifiedName> Commits = [];
-        public readonly List<WrittenQualifiedName> Slices = [];
+        public readonly List<PartReference> Parts = [];
         public readonly Dictionary<IParseTree, Span> Spans = new(ReferenceEqualityComparer.Instance);
         public bool DescribesFunctionPointer { get; private set; }
 
         /// <summary>A region's closing: popped after every node under it, it fixes the region's span.</summary>
-        private readonly record struct Frame(IParseTree Node, bool Closing, int AddressStart = 0, int OperandStart = 0, int CommitStart = 0, int SliceStart = 0);
+        private readonly record struct Frame(IParseTree Node, bool Closing, int AddressStart = 0, int OperandStart = 0, int CommitStart = 0, int PartStart = 0);
 
         public static TreeScan Walk(IParseTree root)
         {
@@ -180,11 +184,11 @@ internal sealed class StorageClaimScan
                 if (frame.Closing)
                 {
                     scan.Spans[node] = new Span(frame.AddressStart, scan.Addresses.Count, frame.OperandStart, scan.Operands.Count,
-                        frame.CommitStart, scan.Commits.Count, frame.SliceStart, scan.Slices.Count);
+                        frame.CommitStart, scan.Commits.Count, frame.PartStart, scan.Parts.Count);
                     continue;
                 }
                 if (node is Core.DataDivisionContext or Core.ProcedureDivisionContext or Core.NestedProgramContext)
-                    pending.Push(new Frame(node, true, scan.Addresses.Count, scan.Operands.Count, scan.Commits.Count, scan.Slices.Count));
+                    pending.Push(new Frame(node, true, scan.Addresses.Count, scan.Operands.Count, scan.Commits.Count, scan.Parts.Count));
                 scan.Record(node);
                 for (int i = node.ChildCount - 1; i >= 0; i--) pending.Push(new Frame(node.GetChild(i), false));
             }
@@ -193,6 +197,7 @@ internal sealed class StorageClaimScan
 
         private void Record(IParseTree node)
         {
+            if (node is Core.DataReferenceContext part) RecordParts(part);
             switch (node)
             {
                 case Core.DataAddressIdentifierContext { } dai when dai.dataReference() is { } target:
@@ -224,14 +229,6 @@ internal sealed class StorageClaimScan
                     DescribesFunctionPointer = true;
                     break;
 
-                case Core.ReceivingIdentifierContext receiver:
-                    RecordSliceStore(receiver.dataReference());
-                    break;
-
-                case Core.InspectStatementContext inspect when inspect.inspectReplacingPhrase() is not null || inspect.inspectConvertingPhrase() is not null:
-                    RecordSliceStore(inspect.sendingIdentifier()?.dataReference());
-                    break;
-
                 case Core.CallReturningPhraseContext ret:
                     if (Head(ret.receivingIdentifier().dataReference()) is { } rh)
                         Operands.Add(new Entry(new ByReferenceOperand(rh, Invoke: false, SlotsOnly: true)));
@@ -249,11 +246,17 @@ internal sealed class StorageClaimScan
             }
         }
 
-        /// <summary>The head of the receiving operand <paramref name="reference"/> when it is reference-modified, at whichever of its names the modifier is written.</summary>
-        private void RecordSliceStore(Core.DataReferenceContext? reference)
+        /// <summary>The head of <paramref name="reference"/> when a statement treats its item part by part: the reference is modified, at whichever of its names the modifier is
+        /// written, or it is identifier-3 of a STRING or identifier-1 of an UNSTRING.</summary>
+        private void RecordParts(Core.DataReferenceContext reference)
         {
-            if (reference is not null && reference.dataReferenceSuffix().Any(static s => s.refModPart() is not null || s.qualification()?.refModPart().Length > 0)
-                && Head(reference) is { } head) Slices.Add(head);
+            bool strung = reference.Parent is Core.ReceivingIdentifierContext { Parent: Core.StringIntoPhraseContext };
+            bool unstrung = reference.Parent is Core.SendingIdentifierContext { Parent: Core.UnstringStatementContext };
+            if (!strung && !unstrung && !reference.dataReferenceSuffix().Any(static s => s.refModPart() is not null || s.qualification()?.refModPart().Length > 0)) return;
+            bool stored = reference.Parent is Core.ReceivingIdentifierContext
+                || reference.Parent is Core.SendingIdentifierContext { Parent: Core.InspectStatementContext inspect }
+                    && (inspect.inspectReplacingPhrase() is not null || inspect.inspectConvertingPhrase() is not null);
+            if (Head(reference) is { } head) Parts.Add(new PartReference(head, stored));
         }
 
         /// <summary>The data references written directly in an APPLY COMMIT, FILE STATUS, LINAGE or RECORD clause under <paramref name="node"/>.</summary>

@@ -105,6 +105,23 @@ public sealed class UnstringLiveReadDriftTests
         Assert.Matches(SenderReread, cs);
     }
 
+    /// <summary>A sender examined where it stands (kb/Work PB9245: a long item that statements store into by parts) is taken again after the stores that can reach it, as a string is
+    /// read again, and is taken once when none can.</summary>
+    [Theory]
+    [InlineData("R1", 1)]
+    [InlineData("SND (4:2)", 2)]
+    public void ASenderInAnArea_IsTakenAgainWhereAStoreReachesIt(string receiver, int taken)
+    {
+        const string data = """
+            01 SND  PIC X(200).
+            01 R1   PIC X(3).
+            """;
+        string cs = EmitCSharp(Program(data, $"MOVE \"a,b\" TO SND (1:3) UNSTRING SND DELIMITED BY \",\" INTO {receiver} R1 END-UNSTRING"));
+        Assert.Equal(taken, Regex.Count(cs, @"__unsSrc\d+ = [^;]*UnstringFrom\("));
+        Assert.Equal(taken > 1, SenderReread.IsMatch(cs));
+        Assert.DoesNotContain("CobolStringOps.UnstringExtract(", cs);
+    }
+
     [Fact]
     public void IdentifierDelimiterInAReceivedRecord_RereadsTheDelimiterOnly()
     {

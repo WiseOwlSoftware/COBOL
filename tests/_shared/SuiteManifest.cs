@@ -39,6 +39,9 @@ namespace WiseOwl.Cobol.Tests.Shared;
 /// <c>recorded-failure</c>, DESIGN-conformance-suite.md §5); null for a test WiseOwl passes. A runner judges the test as an expected failure of
 /// that kind, and a test that binds every accepted program leaves out one whose <see cref="RecordedFailure.Translates"/> is false.</param>
 /// <param name="Comparison">How the output of an accepted test is compared with its expected output (the manifest's <c>comparison</c>).</param>
+/// <param name="Termination">How the run unit of an accepted test is to tell the operating system it ended (the header's
+/// <c>termination</c>, design §3.2): <c>normal</c> or <c>error</c>; null for a test that says nothing of it, whose exit status is not
+/// judged.</param>
 internal sealed record SuiteTest(
     string Id, string Clause, string Source, string SourceFormat, IReadOnlyList<string> Files,
     IReadOnlyList<string> Requires, IReadOnlyList<string> Words, string Expect, IReadOnlyList<int> ImplementorDefined,
@@ -46,7 +49,7 @@ internal sealed record SuiteTest(
     IReadOnlyDictionary<string, string> Options, IReadOnlyList<SuiteBuildStep>? Build, IReadOnlyList<SuiteServer>? Servers,
     string? Stdin = null, SuiteOutputFile? OutputFile = null, string? Warns = null,
     IReadOnlyDictionary<string, string>? Environment = null, RecordedFailure? Failure = null,
-    OutputComparison Comparison = OutputComparison.Exact)
+    OutputComparison Comparison = OutputComparison.Exact, string? Termination = null)
 {
     /// <summary>Whether WiseOwl translates this test's source: false only for a recorded failure in the translation. The population of every
     /// test that binds the accepted programs is the tests for which this holds.</summary>
@@ -223,7 +226,8 @@ internal sealed record WiseOwlManifest(
             t.TryGetProperty("warns", out JsonElement warns) ? warns.GetString()! : null,
             t.TryGetProperty("environment", out JsonElement environment) ? Map(environment) : null,
             t.TryGetProperty("recorded-failure", out JsonElement failure) ? RecordedFailure.Parse(failure) : null,
-            accepted ? Comparison(t.GetProperty("comparison").GetString()!) : OutputComparison.Exact);
+            accepted ? Comparison(t.GetProperty("comparison").GetString()!) : OutputComparison.Exact,
+            t.TryGetProperty("termination", out JsonElement termination) ? termination.GetString()! : null);
     }
 
     private static OutputComparison Comparison(string value) => value switch

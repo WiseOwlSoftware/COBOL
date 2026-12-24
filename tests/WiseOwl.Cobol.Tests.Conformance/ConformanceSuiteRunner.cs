@@ -27,9 +27,9 @@ internal readonly record struct SuiteResult(string Verdict, string Reason, Failu
 ///     test's control compiled and, with the warning mechanism invoked (<c>--flag-extensions</c>, the adapter's
 ///     <c>flag</c>; ISO §2023:4.2.2), a diagnostic was reported at its marked line that its control does not draw at its own; a test of the
 ///     flag kind <c>directive</c> (design §3.2) is both: accepted, and its ordinary compile reports that diagnostic.</item>
-///   <item><b>FAIL</b>: the output differs; an accepted test did not translate; a flagged test's control compiled
+///   <item><b>FAIL</b>: the output differs, or the run unit's exit status does not indicate the termination the test declares; an accepted test did not translate; a flagged test's control compiled
 ///     but no diagnostic was reported at the marked line. Whether a flagged program also translates is not judged,
-///     and neither is a program's exit status (§2023:3.2: it is not standard).</item>
+///     and neither is the exit status of a test that declares no termination.</item>
 ///   <item><b>NOT APPLICABLE</b>: the profile lacks the edition, a module or element the test requires, or the test
 ///     uses a word the profile reserves beyond the standard (ISO §2023:4.2.10); or the flagged test's control did not
 ///     compile.</item>
@@ -182,14 +182,15 @@ internal static partial class ConformanceSuiteRunner
             if (!result.Success) return new(Fail, $"server {server.Name}, {Path.GetFileName(server.File)}, did not translate ({result.Status}): {FirstLines(result.Errors)}", FailureKind.RefusedLegal);
         }
 
-        // The servers run beside the test and end with it (DESIGN-message-control.md §0 Q9); the exit status is not judged (§2023:3.2).
+        // The servers run beside the test and end with it (DESIGN-message-control.md §0 Q9); the exit status is judged where the test declares its termination.
         using var servers = RunningServers.Start(test.Servers ?? [], work);
         // The test's declared environment (its header's `environment`, design §3.1) is set in the program's process alone, so no other test and no compile sees it.
         // The test's declared standard input is fed to the run (its header's `stdin`, design §3.1); with none, input is closed.
+        int exit;
         string stdout;
         try
         {
-            (_, stdout, _) = CutRunner.RunExit(dll, work, test.Stdin is null ? null : Path.Combine(SuiteManifest.Root, test.Stdin),
+            (exit, stdout, _) = CutRunner.RunExit(dll, work, test.Stdin is null ? null : Path.Combine(SuiteManifest.Root, test.Stdin),
                 test.Environment?.ToDictionary(v => v.Key, v => (string?)v.Value));
         }
         catch (HarnessNonObservationException)
@@ -198,7 +199,7 @@ internal static partial class ConformanceSuiteRunner
             throw;
         }
         string? declared = test.OutputFile is null ? null : Path.Combine(work, test.OutputFile.Name);
-        seen.Ran(test.Id, stdout, declared is not null && File.Exists(declared) ? new(test.OutputFile!.Name, File.ReadAllBytes(declared)) : null);
+        seen.Ran(test.Id, exit, stdout, declared is not null && File.Exists(declared) ? new(test.OutputFile!.Name, File.ReadAllBytes(declared)) : null);
         string key = string.Join(".", test.ImplementorDefined.Order().Select(item =>
             ConformanceSuite.Profile.ImplementorDefined.TryGetValue(item, out string? value)
                 ? $"{item}={value}"
@@ -207,6 +208,9 @@ internal static partial class ConformanceSuiteRunner
             throw new SuiteHarnessException($"the manifest has no expected output for {(key.Length == 0 ? "no A.1 value" : key)}");
         string expected = CutRunner.Normalize(File.ReadAllText(Path.Combine(SuiteManifest.Root, expectedPath)));
         if (Difference(expected, stdout, expectedPath, test.Comparison) is { } why) return new(Fail, why, FailureKind.OutputDiffers);
+        if (test.Termination is { } termination && ConformanceSuite.Terminated(exit) is var indicated && indicated != termination)
+            return new(Fail, $"the termination is indicated as {indicated ?? "neither normal nor error"}, not {termination}; the program ended with exit {exit}",
+                FailureKind.OutputDiffers);
         return test.OutputFile is null ? new(Pass, "") : OutputFileVerdict(test.OutputFile, work);
     }
 

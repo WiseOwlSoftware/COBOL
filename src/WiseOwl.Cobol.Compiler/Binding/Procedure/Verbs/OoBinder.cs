@@ -543,7 +543,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             return OoBindDeferredInvoke(site, $"INVOKE {WrittenSource.Of(dref)} \"{methodName}\"");
         // A parameterized class the REPOSITORY lists without EXPANDS is a class name this element may not reference outside
         // the REPOSITORY paragraph: say THAT ground, as the USAGE (COBOL0813) and USE (COBOL0859) arms do.
-        if (dref.cobolWord() is { } classWord && host.OoClasses?.Names.ParameterizedGround(ctx.Edition.Edition, classWord.GetText(),
+        if (dref.cobolWord() is { } classWord && host.OoClasses?.Names.ParameterizedGround(ctx.Edition.Edition, dref, classWord.GetText(),
                 WrittenSource.Of(dref), ruleCitation: null) is { } ground)
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeMethodNameInvalid, $"INVOKE: {ground}");
         return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeMethodNameInvalid,
