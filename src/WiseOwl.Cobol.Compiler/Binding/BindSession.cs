@@ -13,7 +13,8 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// <c>CallBindRunUnit</c> did with instance fields.</summary>
 internal sealed class BindSession
 {
-    public required TurnState Turn { get; init; }
+    /// <summary>What the group's exception checking is and can be (<see cref="GroupChecking"/>).</summary>
+    public required GroupChecking Checking { get; init; }
 
     /// <summary>The group's POSITION-RULED directive sites (ISO §2023:7.3.20.3 SR4, §2023:7.3.22.3 SR4, §2023:7.3.25.3 SR5):
     /// where each &gt;&gt;TURN / &gt;&gt;PUSH / &gt;&gt;POP was written, in the final line frame. Every unit's

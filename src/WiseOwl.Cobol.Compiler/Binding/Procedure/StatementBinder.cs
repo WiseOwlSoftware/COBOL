@@ -144,9 +144,9 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
     internal OoBinder Oo => _ooBinder ??= new OoBinder(Ctx, this);
 
     /// <summary>The binder's public EC entry point (BinderDriver / the OO bind half configure the compilation
-    /// group's TurnState + this unit's PROGRAM-ID per bound unit); the state lands on <c>ctx.EcState</c>.</summary>
-    public void ConfigureEc(TurnState turn, IReadOnlyList<Frontend.Preprocessor.DirectiveSite> sites,
-        string programName) => Ec.ConfigureEc(turn, sites, programName);
+    /// group's checking + this unit's PROGRAM-ID per bound unit); the state lands on <c>ctx.EcState</c>.</summary>
+    internal void ConfigureEc(GroupChecking checking, IReadOnlyList<Frontend.Preprocessor.DirectiveSite> sites,
+        string programName) => Ec.ConfigureEc(checking, sites, programName);
 
     /// <summary>The programs an AS NESTED call in THIS unit may name (§2023:14.9.4.3 SR15: directly contained in
     /// the caller, or a visible COMMON program), each with its bound PD-header formals — built per unit in
@@ -478,6 +478,9 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
         // saved around a nested statement's bind and restored after it.
         int? savedLine = StatementLine;
         StatementLine = s.Start.Line;
+        // What checking can be enabled for at THIS statement: a group that can enable nothing has nothing to narrow.
+        using var reach = data.State.UnitChecking.Reach == default ? (Scoped<CheckingReach>.RestoreScope?)null
+            : data.Procedure.StatementReach.Push(Ctx.EcState.Turn.ReachAt(s.Start.Line));
         var evaluations = data.Procedure.OperandEvaluations.Enter(default);
         int errorMark = data.Edition.ErrorsRecorded, refusalMark = data.Edition.RefusalMark;
         int unbuiltMark = data.Edition.UnbuiltMark;
