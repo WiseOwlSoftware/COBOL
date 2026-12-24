@@ -2,6 +2,7 @@
 *> id: pb4530_relative_read_previous_every_record
 *> rules: [GR-14.9.30.4-21, 2014-GR-14.9.29.3-19]
 *> accept: {from: 2014}
+*> requires: [A.3-39]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -2,7 +2,7 @@
 *> id: float_binary_clause_omitted
 *> rules: [SR-11.9.8.3-1, 2014-SR-11.9.7.2-1]
 *> accept: {from: 2014}
-*> requires: [A.3-17]
+*> requires: [A.3-9, A.3-17]
 *> source-format: free
 *>---
 *> §2014:11.9.7.2 SR1: "When the FLOAT-BINARY clause is not specified, the implementor shall specify whether the

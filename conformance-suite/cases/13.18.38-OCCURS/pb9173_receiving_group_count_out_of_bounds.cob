@@ -2,6 +2,7 @@
 *> id: pb9173_receiving_group_count_out_of_bounds
 *> rules: [GR-13.18.38.4-7, 2014-GR-13.18.38.3-7, 2002-GR-13.16.36.3-7]
 *> accept: {from: 2002}
+*> requires: [A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---

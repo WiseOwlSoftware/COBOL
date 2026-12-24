@@ -3,6 +3,7 @@
 `requires` header field that names them (DESIGN-conformance-suite.md §3.1 `requires`, §5).
 
     python conformance-suite/harness/requires.py --edition 2014 [--all] [--apply] [--report FILE]
+    python conformance-suite/harness/requires.py --prune-baseline [--apply]
         run at the repository root
 
 A test names in `requires` each optional or processor-dependent element it needs, and a profile that does not claim one
@@ -29,8 +30,14 @@ conditions-not-detected.json lists it with the reason why its expected result ne
 item, so a test judged at 2002 alone names nothing. generate.py refuses a cleared test that neither names the element nor is
 listed, and a listed test that need not be (`detection_problems`).
 
-By default the tool reads the tests an edition accepts that are not yet cleared (`portable: unverified`, clear.py's
-candidates), and with `--all` every test of `cases/` it accepts. It prints each test whose header omits an element its text
+A CLEARED TEST NAMES EVERY ELEMENT ITS TEXT USES: generate.py refuses one that does not (`naming_problems`). A flagged test does
+too: the syntax rules of an optional element are optional with it, and a compiler that does not support the element does not
+accept the test's control. requires-baseline.json holds the tests that do not yet, with the names each omits. An entry that is
+not exactly what the test omits is refused, so the list only shrinks; `--prune-baseline` takes out what is named by now, and with `--apply` it first writes the names into
+the headers.
+
+By default the tool reads the tests an edition judges that are not yet cleared (`portable: unverified`, clear.py's
+candidates), and with `--all` every test of `cases/` it judges, the cleared ones included. It prints each test whose header omits an element its text
 uses; `--apply` writes the merged list into the header (the `requires:` line replaced, or inserted before `source-format:`)
 and changes nothing else. Exit status 0; 1 on an input it cannot read.
 """
@@ -72,7 +79,7 @@ WORDS: dict[str, str] = {
     "PAGE-COUNTER": "A.4.11", "LINE-COUNTER": "A.4.11",
     # A.4.12 RESUME statement
     "RESUME": "A.4.12",
-    # A.4.14 VALIDATE (items 3, 6, 9)
+    # A.4.14 VALIDATE (items 3, 6, 9; `_VALIDATION` has the clauses whose words have other uses)
     "VALIDATE": "A.4.14", "VALIDATE-STATUS": "A.4.14", "VAL-STATUS": "A.4.14", "DESTINATION": "A.4.14",
     # A.3 processor-dependent elements
     "STANDARD-BINARY": "A.3-2", "STANDARD-DECIMAL": "A.3-3",
@@ -91,6 +98,10 @@ WORDS: dict[str, str] = {
     # an element only an older edition lists: the PADDING CHARACTER clause
     "PADDING": "2002-B.3-9",
 }
+
+#: The words of the clauses of a validation entry (§2023:13.16, format 4: A.4.14 items 1, 4, 5, 7, 8) in a data description: the
+#: CLASS, INVALID, PRESENT WHEN and VARYING clauses and the content-validation VALUE clause (... IS VALID, IS INVALID).
+_VALIDATION = frozenset(("CLASS", "INVALID", "VALID", "PRESENT", "VARYING"))
 
 #: The words that say which item of an older list a use of a 2023 module is: 2002 lists screen handling as the screen section
 #: and formats (B.3 item 1) and the attributes a terminal renders (item 2), and file sharing (item 24) apart from record
@@ -144,6 +155,7 @@ FROM_IO_STATUS = frozenset("EC-I-O-" + n for n in (
 OF_LINAGE = frozenset(("EC-I-O-EOP", "EC-I-O-EOP-OVERFLOW", "EC-I-O-LINAGE"))
 _ENABLED = re.compile(r"(?<![^ ])<D:TURN> ([^<]*?)CHECKING(?: (OFF)(?![^ ]))?(?![^ ])")
 _WHEN = re.compile(r"(?<![^ ])WHEN ((?:EC-[A-Z0-9-]+ )+)")
+_DEFINED = re.compile(r"(?<![^ ])<D:DEFINE> ([^ <]+)")
 _RAISED = re.compile(r"(?<![^ ])(?:RAISE|RAISING) EXCEPTION (EC-[A-Z0-9-]+)")
 
 
@@ -181,6 +193,21 @@ def _division(words: list[str], name: str) -> tuple[int, int]:
     return start, end
 
 
+def _places(words: list[str]) -> list[tuple[str, str]]:
+    """For each word, the division it stands in and, in a data division, the section (each '' before the first header)."""
+    out: list[tuple[str, str]] = []
+    division = section = ""
+    for w, after in zip(words, [*words[1:], ""]):
+        if after == "DIVISION":
+            division, section = {"ID": "IDENTIFICATION"}.get(w, w), ""
+        elif w == "END" and after in ("PROGRAM", "CLASS", "FACTORY", "OBJECT", "METHOD", "INTERFACE", "FUNCTION"):
+            division = section = ""                               # an end marker
+        elif after == "SECTION" and division == "DATA":
+            section = w
+        out.append((division, section))
+    return out
+
+
 def _entry_after(words: list[str], i: int) -> list[str]:
     """The words after `i` up to the period that ends its entry."""
     out = []
@@ -203,11 +230,12 @@ def needs(stream: str, defined: frozenset[str] = frozenset()) -> list[str]:
     words = _words(stream)
     found: set[str] = set()
     padded = " " + stream + " "
+    defined = defined | set(_DEFINED.findall(padded))             # a compilation variable is a name too
     for rx, ids in _PHRASES:
         if rx.search(padded):
             found.update(ids)
     env = _division(words, "ENVIRONMENT")
-    data = _division(words, "DATA")
+    places = _places(words)
     for i, w in enumerate(words):
         if w.startswith("<"):
             continue
@@ -223,6 +251,9 @@ def needs(stream: str, defined: frozenset[str] = frozenset()) -> list[str]:
             if w == prefix or w.startswith(prefix + "-") or (w.startswith("<D:") and prefix in w):
                 found.update(ids)
         verb = _verb_before(words, i)
+        division, section = places[i]
+        if w == "STANDARD-COMPARE":
+            found.add("A.4.9")                                    # A.4.9 item 11, besides A.3 item 25
         if w == "LOCK" and verb not in ("CLOSE",):                # CLOSE ... WITH LOCK is the core CLOSE phrase
             found.update(("A.4.7", "2002-B.3-28"))
         if w == "SEND" and any(x in ("BEFORE", "AFTER") for x in _statement(words, i)):
@@ -231,9 +262,12 @@ def needs(stream: str, defined: frozenset[str] = frozenset()) -> list[str]:
             found.add("A.4.11")                                   # the SUPPRESS statement (14.9.45), not SUPPRESS WHEN of a key
         if w == "DYNAMIC" and (i == 0 or words[i - 1] not in ("OCCURS", "MODE", "ACCESS", "IS")):
             found.add("A.4.5")                                    # DYNAMIC [LENGTH] (13.18.19); not the access mode
-        if w == "DEFAULT" and data[0] <= i < data[1] and (i + 1 >= len(words) or words[i + 1] != "ROUNDED"):
+        if w == "DEFAULT" and division == "DATA" and (i + 1 >= len(words) or words[i + 1] != "ROUNDED"):
             found.add("A.4.14")                                   # the DEFAULT clause of a data description (13.18.17)
-        if w == "SOURCE" and env[0] <= i < env[1]:
+        if w in _VALIDATION and division == "DATA" and section != "REPORT" and not (
+                w == "VARYING" and words[i - 1] in ("RECORD", "IS")):  # RECORD IS VARYING is the core RECORD clause
+            found.add("A.4.14")
+        if w == "SOURCE" and division == "ENVIRONMENT":
             found.add("A.3-40")                                   # RECORD KEY ... SOURCE (12.4.5.13, 12.4.5.3)
         if w == "REWIND":
             found.add({"CLOSE": "A.3-30", "OPEN": "A.3-33"}.get(verb or "", "A.3-30"))
@@ -270,7 +304,7 @@ def needs(stream: str, defined: frozenset[str] = frozenset()) -> list[str]:
                 names = names[:names.index("USING")] if "USING" in names else names
                 if len(names) > 1:
                     found.add("A.4.10")                           # multiple inheritance (11.3, 11.6)
-        if w in ("REPORT", "REPORTS") and data[0] <= i < data[1] and _in_fd(words, i):
+        if w in ("REPORT", "REPORTS") and division == "DATA" and _in_fd(words, i):
             found.add("A.4.11")                                   # the FD REPORT clause (13.18.46)
         if w in ("COMMIT", "ROLLBACK") or (w.startswith("EC-FLOW-") and ("COMMIT" in w or "ROLLBACK" in w)):
             found.add("A.3-6")                                    # the commit and rollback facility (A.3 item 6)
@@ -454,21 +488,64 @@ def judged_at(case: Any) -> list[str]:
     return [*case.accept, *(e for e in (case.flag.at if case.flag is not None else ()) if e not in case.accept)]
 
 
+def omitted(case: Any, elements: annex_elements.Elements) -> list[str]:
+    """The names of the elements the program text of a test of `cases/` uses that its `requires` does not hold, `DETECTION`
+    apart (`detection_names`)."""
+    if case.tree != "cases" or case.stream is None:
+        return []
+    return [n for n in named(needs(case.stream, case.defined), judged_at(case), elements) if n not in case.requires]
+
+
 def omissions(cases: Iterable[Any], edition: str, elements: annex_elements.Elements,
               every: bool = False, not_detected: Iterable[str] = ()) -> list[tuple[Any, list[str]]]:
-    """Each test of `cases/` accepted at `edition` (only the marked ones unless `every`) whose program text uses an element
-    its header's `requires` does not name, with the names it omits. A test of `not_detected` does not omit `DETECTION`."""
+    """Each test of `cases/` judged at `edition` (only the marked ones unless `every`) whose program text uses an element its
+    header's `requires` does not name, with the names it omits. A test of `not_detected` does not omit `DETECTION`."""
     out: list[tuple[Any, list[str]]] = []
     for c in cases:
-        if c.tree != "cases" or edition not in c.accept or (c.portable and not every) or c.stream is None:
+        if edition not in judged_at(c) or (c.portable and not every):
             continue
-        names = named(needs(c.stream, c.defined), judged_at(c), elements)
-        if c.test_id not in not_detected:
-            names = sorted({*names, *detection_names(c, elements)}, key=annex_elements.order)
-        missing = [n for n in names if n not in c.requires]
+        detection = [] if c.test_id in not_detected else detection_names(c, elements)
+        missing = sorted({*omitted(c, elements), *(n for n in detection if n not in c.requires)}, key=annex_elements.order)
         if missing:
             out.append((c, missing))
     return sorted(out, key=lambda cm: Path(cm[0].path).as_posix())
+
+
+#: The cleared tests that do not yet name every element their text uses: {test id: [names omitted]}. It only shrinks.
+BASELINE = HERE / "requires-baseline.json"
+
+
+def load_baseline(path: Path = BASELINE) -> dict[str, list[str]]:
+    """`BASELINE`, or nothing where there is no such file."""
+    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+
+
+def naming_problems(cases: Iterable[Any], elements: annex_elements.Elements,
+                    baseline: dict[str, list[str]]) -> list[tuple[Any, str]]:
+    """Each cleared test whose text uses an element it does not name, unless `baseline` holds exactly the names it omits, and
+    each entry of `baseline` that is not exactly that. The case is None for an entry of no cleared test."""
+    out: list[tuple[Any, str]] = []
+    seen = set()
+    for c in cases:
+        if not c.portable:
+            continue
+        seen.add(c.test_id)
+        missing, known = omitted(c, elements), baseline.get(c.test_id, [])
+        if new := [n for n in missing if n not in known]:
+            out.append((c, f"its program text uses {', '.join(new)}, which requires does not name: an implementation that does "
+                           f"not claim the element does not accept the test (requires.py)"))
+        if gone := [n for n in known if n not in missing]:
+            out.append((c, f"{BASELINE.name} says that requires omits {', '.join(gone)}, which it does not: run "
+                           f"requires.py --prune-baseline"))
+    return out + [(None, f"{i!r} is listed but is no cleared test: run requires.py --prune-baseline")
+                  for i in sorted(set(baseline) - seen)]
+
+
+def pruned(cases: Iterable[Any], elements: annex_elements.Elements, baseline: dict[str, list[str]]) -> dict[str, list[str]]:
+    """`baseline` without what is no longer omitted."""
+    left = {c.test_id: [n for n in omitted(c, elements) if n in baseline[c.test_id]]
+            for c in cases if c.portable and c.test_id in baseline}
+    return {i: names for i, names in sorted(left.items()) if names}
 
 
 def _repository() -> tuple[list[Any], annex_elements.Elements]:
@@ -478,16 +555,34 @@ def _repository() -> tuple[list[Any], annex_elements.Elements]:
     return reader.cases, inputs.elements
 
 
+def _write_names(path: Path, names: Iterable[str]) -> None:
+    path.write_bytes(with_requires(path.read_bytes().decode("utf-8"), names).encode("utf-8"))
+
+
 def main(argv: list[str] | None = None, repository: Callable[[], tuple[list[Any], annex_elements.Elements]] = _repository,
          suite: Path | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("--edition", required=True, choices=sorted(annex_elements.LISTS), help="the edition whose accepted tests are read")
-    ap.add_argument("--all", action="store_true", help="every test the edition accepts, cleared or not")
+    what = ap.add_mutually_exclusive_group(required=True)
+    what.add_argument("--edition", choices=sorted(annex_elements.LISTS), help="the edition whose tests are read")
+    what.add_argument("--prune-baseline", action="store_true", help=f"take out of {BASELINE.name} what the tests name by now")
+    ap.add_argument("--all", action="store_true", help="every test the edition judges, cleared or not")
     ap.add_argument("--apply", action="store_true", help="write the merged requires into each header")
     ap.add_argument("--report", type=Path, metavar="FILE", help="write {test id: [names omitted]} as JSON here")
     args = ap.parse_args(argv)
     suite = suite or Path(".").resolve() / "conformance-suite"
     cases, elements = repository()
+    if args.prune_baseline:
+        path = suite / "harness" / BASELINE.name
+        before = load_baseline(path)
+        left = pruned(cases, elements, before)
+        if args.apply:
+            for c in cases:
+                if c.test_id in left:
+                    _write_names(suite / c.path, [*c.requires, *left[c.test_id]])
+            left = {}
+        path.write_bytes((json.dumps(left, indent=1) + "\n").encode("utf-8"))
+        print(f"{path.name}: {len(left)} test(s), {len(before) - len(left)} taken out")
+        return 0
     found = omissions(cases, args.edition, elements, args.all, load_not_detected())
     tally: dict[str, int] = {}
     for c, missing in found:
@@ -495,9 +590,7 @@ def main(argv: list[str] | None = None, repository: Callable[[], tuple[list[Any]
         for n in missing:
             tally[n] = tally.get(n, 0) + 1
         if args.apply:
-            path = suite / c.path
-            text = path.read_bytes().decode("utf-8")
-            path.write_bytes(with_requires(text, [*c.requires, *missing]).encode("utf-8"))
+            _write_names(suite / c.path, [*c.requires, *missing])
     counts = ", ".join(f"{n} {k}" for n, k in sorted(tally.items(), key=lambda kv: annex_elements.order(kv[0])))
     print(f"{args.edition}: {len(found)} test(s) omit a required element" + (f" ({counts})" if tally else "")
           + ("; headers written" if args.apply and found else ""))

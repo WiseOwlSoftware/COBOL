@@ -3,7 +3,7 @@
       *> rules: [GR-11.9.6.3-1, GR-11.9.11.2-3, 2014-GR-11.9.5.2-1,
       *>    2014-GR-11.9.9.2-4]
       *> accept: {from: 2014}
-      *> requires: [A.3-1, A.3-3, A.3-10]
+      *> requires: [A.3-1, A.3-3, A.3-9, A.3-10]
       *> source-format: fixed
       *>---
       *> kb/Work PB9104. The DEFAULT ROUNDED clause applies "to any

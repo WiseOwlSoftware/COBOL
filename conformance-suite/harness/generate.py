@@ -333,6 +333,8 @@ class Inputs:
     #: The tests that enable checking for an exception condition and whose expected result needs none detected, with the reason
     #: (requires.py, `load_not_detected`): each other cleared test that enables it names A.3-46.
     not_detected: dict[str, str] = field(default_factory=dict)
+    #: The cleared tests that do not yet name every element their text uses, with the names omitted (requires.py, `BASELINE`).
+    requires_baseline: dict[str, list[str]] = field(default_factory=dict)
     #: What reaches each variant of the edge in a program (reach.py), and the format points each test credits at the older edition.
     reach: Any = reach.EMPTY
     credited: Any = field(default_factory=dict)
@@ -1157,6 +1159,8 @@ def check_cases(reader: Reader) -> None:
                       f"remove it")
     for case, problem in requires.detection_problems(reader.cases, inputs.elements, inputs.not_detected):
         reader.refuse((case.path if case is not None else requires.NOT_DETECTED.relative_to(SUITE)).as_posix(), 1, problem)
+    for case, problem in requires.naming_problems(reader.cases, inputs.elements, inputs.requires_baseline):
+        reader.refuse((case.path if case is not None else requires.BASELINE.relative_to(SUITE)).as_posix(), 1, problem)
     _check_store_witnesses(reader)
     # wiseowl/diagnostics/ (§9): one file per refused test.
     for test_id, entry in inputs.diagnostics.items():
@@ -1744,7 +1748,8 @@ def repository_inputs() -> tuple[Inputs, list[Problem]]:
         implementor_only=lambda row: row.get("rule-id") in implementor_only,
         departure_closed=lambda row: row.get("rule-id") in departure_closed,
         edge_register=edge, edge_credits=edge_credits(schema, by_year), successors=placement.successors(rows, older),
-        variant_baseline=placement.load_baseline(), not_detected=requires.load_not_detected(), reach=(edge_reach := reach.load("85|2002")),
+        variant_baseline=placement.load_baseline(), not_detected=requires.load_not_detected(),
+        requires_baseline=requires.load_baseline(), reach=(edge_reach := reach.load("85|2002")),
         credited=reach.credited("85") if any(s.points for s in edge_reach.specs.values()) else {})
     return inputs, problems
 
@@ -2482,6 +2487,11 @@ def self_test() -> int:
             _fixed(["id: checks", "rules: [GR-1.1.1-4]", "accept: {from: 2023}", "source-format: fixed"],
                    ["       >>TURN EC-BOUND-SUBSCRIPT CHECKING ON"] + _PROGRAM),
             "it enables checking for EC-BOUND-SUBSCRIPT: name A.3-46 in requires"),
+        "an element used and not named": (
+            "cases/1.1.1-Rule/uses.cob",
+            _fixed(["id: uses", "rules: [GR-1.1.1-4]", "accept: {from: 2023}", "source-format: fixed"],
+                   _PROGRAM + ["           RESUME AT NEXT STATEMENT."]),
+            "its program text uses A.4.12, which requires does not name"),
         "misfiled": ("cases/1.1.1-Rule/misfiled.cob",
                      _fixed(["id: misfiled", "rules: [RV-2.2.2-1]", "accept: [85]", "source-format: fixed"], _PROGRAM),
                      "filed under clause 1.1.1, which none of its rules belongs to"),

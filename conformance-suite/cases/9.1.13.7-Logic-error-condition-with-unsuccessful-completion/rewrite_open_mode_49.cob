@@ -3,7 +3,7 @@
 *> rules: [GR-9.1.13.7-9, GR-14.9.35.4-3, GR-9.1.14-L2.1, 2014-GR-9.1.12.6-9, 2014-GR-14.9.33.3-2, 2014-GR-9.1.13-L2.1,
 *>    2002-GR-9.1.12.6-9, 2002-GR-14.8.33.3-2, 2002-GR-9.1.13-L2.1]
 *> accept: {from: 2002}
-*> requires: [A.4.12]
+*> requires: [A.3-32, A.3-35, A.4.12]
 *> source-format: free
 *>---
 *> §2014:14.9.33.3 GR2: "The rewrite file connector shall have an open mode of I-O. If the open mode is some other value or

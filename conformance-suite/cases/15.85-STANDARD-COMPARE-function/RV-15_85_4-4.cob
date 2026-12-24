@@ -2,7 +2,7 @@
       *> id: RV-15_85_4-4
       *> rules: [RV-15.85.4-4]
       *> accept: {from: 2023}
-      *> requires: [A.3-25]
+      *> requires: [A.3-25, A.4.9]
       *> source-format: fixed
       *>---
       *> §2023:15.85.4 RV4 (STANDARD-COMPARE function). An output test:

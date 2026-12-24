@@ -3,6 +3,7 @@
       *> rules: [2014-SR-14.9.37.2-4]
       *> flag: {kind: syntax, at: [2014]}
       *> control: suite14_start_key_names_control
+      *> requires: [2014-A.3-34]
       *> source-format: fixed
       *>---
       *> §2014:14.9.37.2 SR4: "Data-name-1 or record-key-name-1 shall

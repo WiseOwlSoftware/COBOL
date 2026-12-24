@@ -3,6 +3,7 @@
       *> rules: [2002-FMT-13.16.12.1, FMT-13.18.12.2]
       *> flag: {kind: syntax, at: {from: 2002}}
       *> control: pb7726_conforming_twins
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> The CODE clause names literal-1 or identifier-1

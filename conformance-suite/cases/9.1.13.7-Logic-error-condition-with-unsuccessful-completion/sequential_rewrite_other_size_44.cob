@@ -3,7 +3,7 @@
 *> rules: [GR-9.1.13.7-4, GR-14.9.35.4-16, 2014-GR-9.1.12.6-4, 2014-GR-14.9.33.3-16, 2002-GR-9.1.12.6-4,
 *>    2002-GR-14.8.33.3-16]
 *> accept: {from: 2002}
-*> requires: [A.4.12]
+*> requires: [A.3-32, A.3-35, A.4.12]
 *> source-format: free
 *>---
 *> §2014:14.9.33.3 GR16 (sequential files): when the number of bytes in "the record referenced by record-name-1 is not equal

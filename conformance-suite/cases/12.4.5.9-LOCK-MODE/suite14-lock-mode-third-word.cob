@@ -4,6 +4,7 @@
       *>    2002-FMT-12.3.4.8.1]
       *> flag: {kind: syntax, at: {from: 2002}}
       *> control: suite14_file_control_optional_words
+      *> requires: [A.4.7]
       *> source-format: fixed
       *>---
       *> The format gives MANUAL and AUTOMATIC, and no third mode.

@@ -2,6 +2,7 @@
       *> id: suite14_write_file_same_record_area
       *> rules: [2014-GR-14.9.47.3-5, GR-14.9.51.4-7]
       *> accept: {from: 2014}
+      *> requires: [A.4.13]
       *> source-format: fixed
       *>---
       *> §2014:14.9.47.3 GR5 b: when identifier-1 references a record

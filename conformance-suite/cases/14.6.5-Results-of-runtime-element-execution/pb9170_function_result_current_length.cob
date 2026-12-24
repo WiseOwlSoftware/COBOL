@@ -2,6 +2,7 @@
 *> id: pb9170_function_result_current_length
 *> rules: [GR-14.6.5-p2, 2014-GR-14.6.5-p2, 2002-GR-14.5.5-p2]
 *> accept: {from: 2002}
+*> requires: [A.3-15]
 *> source-format: free
 *> portable: unverified
 *>---

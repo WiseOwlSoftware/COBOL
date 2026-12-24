@@ -3,7 +3,7 @@
 *> rules: [GR-9.1.13.7-7, GR-14.9.30.4-2, GR-14.9.41.4-1, 2014-GR-9.1.12.6-7, 2014-GR-14.9.29.3-1, 2014-GR-14.9.37.3-1,
 *>    2002-GR-9.1.12.6-7, 2002-GR-14.8.29.3-1, 2002-GR-14.8.37.3-1]
 *> accept: {from: 2002}
-*> requires: [A.4.12]
+*> requires: [A.3-34, A.4.12]
 *> source-format: free
 *>---
 *> §2014:9.1.12.6 GR7: "I-O status = 47. The execution of a READ or START statement is attempted referencing a file connector
