@@ -2,6 +2,7 @@
       *> id: suite14_dynamic_table_file_section_control
       *> rules: [2014-SR-8.5.1.6.3-3, SR-8.5.1.9.1-3]
       *> accept: {from: 2014}
+      *> requires: [A.4.4]
       *> source-format: fixed
       *>---
       *> Control of suite14-dynamic-table-in-file-section.

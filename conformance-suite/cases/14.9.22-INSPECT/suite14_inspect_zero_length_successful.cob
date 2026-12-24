@@ -2,6 +2,7 @@
       *> id: suite14_inspect_zero_length_successful
       *> rules: [2014-GR-14.9.21.3-2, GR-14.9.22.4-2]
       *> accept: {from: 2014}
+      *> requires: [A.4.12]
       *> source-format: fixed
       *>---
       *> §2014:14.9.21.3 GR2 (§2023:14.9.22.4 GR2): when identifier-1

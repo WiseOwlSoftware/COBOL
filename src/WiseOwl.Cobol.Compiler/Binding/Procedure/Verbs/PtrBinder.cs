@@ -5,6 +5,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
+using WiseOwl.Cobol.Frontend.Cst;
 using WiseOwl.Cobol.Frontend.Parsing;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
@@ -517,7 +518,8 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
     /// data-name-1 is legal here and none is turned away by refusing them.</para></summary>
     private DataItem? PtrResolveBased(Core.DataReferenceContext dref)
     {
-        DataItem? item = dref.ChildCount == 1 ? ctx.Refs.Names.DeclarationOf(dref) : null;
+        // A counter register writes no data-name, so it names no declaration to look up.
+        DataItem? item = dref.ChildCount == 1 && dref.Register() == SpecialRegister.None ? ctx.Refs.Names.DeclarationOf(dref) : null;
         if (item is { IsBased: true }) return item;
         // A name no declaration in scope carries — or one several carry — is an §2023:8.4.2.1/§2023:8.4.2.2.1 failure the
         // resolver has already stated precisely. Adding "shall be a BASED level-01/77 item" on top of it would
