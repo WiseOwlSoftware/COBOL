@@ -6,7 +6,6 @@
 *> accept: {from: 2014}
 *> requires: [A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB4546, PB4613. Fails on the fault that record is of: the RESUME statement is refused ("'RESUME' is a reserved
 *> word, but isn't supported").
