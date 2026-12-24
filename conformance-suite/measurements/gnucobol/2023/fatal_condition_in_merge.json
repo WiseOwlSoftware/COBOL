@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 14.6.13.1.3-Fatal-exception-conditions", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.24.4 GR12a", "defects": ["PB8549", "PB9381"]}
+{"verdict": "FAIL", "bucket": "output: 14.6.13.1.3-Fatal-exception-conditions", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.24.4 GR7", "defects": ["PB9383"]}

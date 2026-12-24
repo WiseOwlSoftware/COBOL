@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: float_binary_default_high_order_left
-*> rules: [FMT-11.9.8.2, SR-11.9.8.3-2, 2014-FMT-11.9.7.1, 2014-SR-11.9.7.2-2]
+*> rules: [FMT-11.9.8.2, SR-11.9.8.3-2, 2014-FMT-11.9.7.1, 2014-SR-11.9.7.2-2,
+*>    DOC-A.3-12]
 *> accept: {from: 2014}
 *> requires: [A.3-12, A.3-17, A.3-18]
 *> source-format: free
