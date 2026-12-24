@@ -3,6 +3,6 @@
  "rule-digest": "96cdf8c76d4d",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#ToSidi; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolSizeError.cs#Overflow; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolSizeError.cs#Underflow; src/WiseOwl.Cobol.Lowering/Verbs/SizeErrorScope.cs#EmitArith",
- "test-ref": "conformance:cases/14.6@2002-Common-phrases-and-features-for-statements/2002-GR-14_6_4-4; conformance:cases/14.7.5-SIZE-ERROR-phrase-and-size-error/pb1581_binary64_intermediate_range",
- "notes": "§2014:14.7.4 case 6. Arms: standard arithmetic, intermediate above range (10 ** 999 * 10, SIZE ERROR with X=0); implementor-checked native range (pb1581; 2014-DOC-A.1-160); below range under ARITHMETIC IS STANDARD probe only (draft UNDER SE)."
+ "test-ref": "conformance:cases/14.6@2002-Common-phrases-and-features-for-statements/2002-GR-14_6_4-4; conformance:cases/14.7.5-SIZE-ERROR-phrase-and-size-error/pb1581_binary64_intermediate_range; conformance:cases/14.7.4@2014-SIZE-ERROR-phrase-and-size-error-condition/suite14_standard_arithmetic_underflow",
+ "notes": "§2014:14.7.4 case 6. Arms: standard arithmetic, intermediate above range (10 ** 999 * 10, SIZE ERROR with X=0); implementor-checked native range (pb1581; 2014-DOC-A.1-160); below range under ARITHMETIC IS STANDARD suite14_standard_arithmetic_underflow."
 }

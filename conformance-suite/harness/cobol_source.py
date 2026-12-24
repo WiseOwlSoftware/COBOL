@@ -2073,11 +2073,11 @@ def _special_names_issues(env: list[Token], year: str, cite: Callable[[int], str
             elif w == "CURRENCY":
                 j = i + 1 + (word(i + 1) == "SIGN")
                 j += word(j) == "IS"
-                j += j < n and env[j].kind == ALPHANUMERIC
+                j += j < n and env[j].kind in (ALPHANUMERIC, NATIONAL)
                 if word(j) in ("WITH", "PICTURE"):
                     j += 1 + (word(j) == "WITH")
                     j += word(j) == "SYMBOL"
-                    j += j < n and env[j].kind == ALPHANUMERIC
+                    j += j < n and env[j].kind in (ALPHANUMERIC, NATIONAL)
                 i = j
             elif w == "DECIMAL-POINT":
                 j = i + 1 + (word(i + 1) == "IS")
@@ -3276,20 +3276,20 @@ def configuration_environment(units: list[SourceUnit], k: int) -> list[Token]:
 
 
 def currency_symbols(environment: list[Token]) -> frozenset[str]:
-    """The currency symbols a unit's SPECIAL-NAMES paragraph names: the alphanumeric literal after CURRENCY SIGN IS
-    (§1985:VI.4.5.2 format), or after WITH PICTURE SYMBOL from 2002 (the last literal written), one character, as a PICTURE character-string
+    """The currency symbols a unit's SPECIAL-NAMES paragraph names: the alphanumeric (from 2002 also
+    national) literal after CURRENCY SIGN IS (§1985:VI.4.5.2 format), or after WITH PICTURE SYMBOL from 2002 (the last literal written), one character, as a PICTURE character-string
     holds it (§1985:VI.4.5.4 GR11)."""
     symbols: set[str] = set()
     for i, tok in enumerate(environment):
         if tok.upper == "CURRENCY":
-            literals: list[Token] = []
+            literals: list[str] = []
             for t in environment[i + 1:i + 8]:
-                if t.kind == ALPHANUMERIC:
-                    literals.append(t)
+                if t.kind in (ALPHANUMERIC, NATIONAL):
+                    literals.append(t.text.lstrip("Nn"))
                 elif t.upper not in ("SIGN", "IS", "WITH", "PICTURE", "SYMBOL"):
                     break
-            if literals and len(literals[-1].text) == 3:  # the picture symbol is the last literal written
-                symbols.add(literals[-1].text[1].upper())
+            if literals and len(literals[-1]) == 3:  # the picture symbol is the last literal written
+                symbols.add(literals[-1][1].upper())
     return frozenset(symbols)
 
 
