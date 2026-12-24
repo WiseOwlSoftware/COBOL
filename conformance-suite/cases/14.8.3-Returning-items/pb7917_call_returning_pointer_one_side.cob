@@ -4,7 +4,6 @@
       *> accept: {from: 2002}
       *> requires: [A.3-46]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB7917. The rule of the test
       *> pb7917_call_returning_one_side_checked asks whether a

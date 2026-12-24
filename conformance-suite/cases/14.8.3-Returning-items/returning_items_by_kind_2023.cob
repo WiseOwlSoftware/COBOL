@@ -3,7 +3,6 @@
 *> rules: [GR-14.8.3.1-p3, SR-14.8.3.3-p1, GR-14.8.3.3-L3.4]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:14.8.3.1: "The rules for conformance between the sending operand and the receiving operand depend on whether at least
 *> one of the operands is an alphanumeric group item or both operands are elementary items. NOTE A bit group or national

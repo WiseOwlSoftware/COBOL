@@ -4,7 +4,6 @@
       *> accept: {from: 2002}
       *> requires: [A.3-46]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB7917. "A returning item shall be specified in the
       *> activating statement if and only if a returning item is

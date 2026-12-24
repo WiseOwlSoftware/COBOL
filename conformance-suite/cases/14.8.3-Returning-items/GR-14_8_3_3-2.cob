@@ -3,7 +3,6 @@
       *> rules: [GR-14.8.3.3-2, GR-14.8.3.1-p3]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> Fails if the returned reference is not that of the object
       *> the method returns.
