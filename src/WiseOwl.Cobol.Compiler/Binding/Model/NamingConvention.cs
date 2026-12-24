@@ -36,7 +36,12 @@ public static class NamingConvention
     /// <paramref name="clrName"/> in <paramref name="module"/>, rooted at <c>global::</c> so no namespace or type of the importing
     /// module can capture it (<c>global::Cobol.LIB.LEDGER</c>).</summary>
     public static string ImportedTypeName(ModuleNamespace module, string clrName) =>
-        $"global::{CsNames.CSharpNamespace(module)}.{clrName}";
+        $"{ImportedTypeRoot}{CsNames.CSharpNamespace(module)}.{clrName}";
+
+    private const string ImportedTypeRoot = "global::";
+
+    /// <summary>Whether <paramref name="clrName"/> is a name <see cref="ImportedTypeName"/> gives: a type of another module.</summary>
+    public static bool IsImportedTypeName(string clrName) => clrName.StartsWith(ImportedTypeRoot, StringComparison.Ordinal);
 
     /// <summary>The <see cref="FactoryClassName"/> family's tag.</summary>
     public const string FactoryClassPrefix = "__FACTORY_";

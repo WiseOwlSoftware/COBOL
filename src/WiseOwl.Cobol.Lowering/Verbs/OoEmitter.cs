@@ -29,6 +29,7 @@ using WiseOwl.Cobol.Lowering.Tree;
 internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
     ProgramEmitter program,
     MethodResolutionTable resolution,
+    MethodLinkTable links,
     IReadOnlyDictionary<OoInterfaceSymbol, DataBindResult> ifaceData,
     IReadOnlyDictionary<OoInterfaceSymbol, RepositoryRecord> ifaceRecords,
     IReadOnlyList<AdapterPair> adapters,
@@ -808,6 +809,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
             using (Ctx.Tree!.Builder.Family(EmitFamily.ObjectOrientedUnits)) classMembers.AddRange(U.ClauseSubscripts.TakeMembers(Ctx.Tree!.Builder));
             // D10: the universal-dispatch switch (BOTH halves — a universal reference can hold a factory object)
             foreach (var member in CobolInvokeMembers(self, cobolName, emits is null ? roster : [.. roster.Where(emits)])) classMembers.Add(member);
+            classMembers.AddRange(links.TakeMembers());   // the base calls of methods another module declares
         }
         var typeBuilder = Ctx.Tree!.Builder;
         using var family = typeBuilder.Family(EmitFamily.ObjectOrientedUnits);
