@@ -3,7 +3,6 @@
       *> rules: [GR-14.6.8.5-p1]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.6.8.5 (GR-14.6.8.5-p1): "The data in the sending
       *> operand is transferred, after any necessary conversion, to

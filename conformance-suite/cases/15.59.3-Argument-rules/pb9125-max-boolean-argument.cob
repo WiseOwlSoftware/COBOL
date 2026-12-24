@@ -4,9 +4,10 @@
 *> source-format: free
 *> portable: unverified
 *>---
-*> ISO 15.59.3 AR1: "Argument-1 shall not be of class boolean, message-tag, object, or pointer, nor shall it be a
-*> strongly-typed group item." BO is the one mistake: the function has no type to move, and the literal beside BO is of a
-*> class MAX takes. RefusalConsequenceTests holds the whole list of messages (kb/Work PB9125).
+*> §2023:15.59.3 AR1: "Argument-1 shall not be of class boolean,
+*> message-tag, object, or pointer, nor shall it be a strongly-typed group
+*> item." BO is of class boolean; the literal beside it is of a class that
+*> MAX takes.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. PB9125A.
 DATA DIVISION.

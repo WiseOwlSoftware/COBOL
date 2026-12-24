@@ -1,13 +1,15 @@
       *>--- conformance-case
       *> id: g85_bf36_01
-      *> rules: [1985-GR-XIII.3.10.6-3, 1985-GR-XIII.3.10.6-5,
-      *>    1985-GR-XIII.3.10.7-3, 1985-GR-XIII.3.10.6-p1,
-      *>    1985-GR-XIII.3.10.7-p1, 2014-GR-13.18.35.3-5,
-      *>    2014-GR-13.18.37.3-3]
-      *> accept: [85, 2014]
+      *> rules: [GR-13.18.37.4-3, 1985-GR-XIII.3.10.6-3,
+      *>    1985-GR-XIII.3.10.6-5, 1985-GR-XIII.3.10.7-3,
+      *>    1985-GR-XIII.3.10.6-p1, 1985-GR-XIII.3.10.7-p1,
+      *>    2014-GR-13.18.35.3-5, 2014-GR-13.18.37.3-3]
+      *> accept: {from: 85}
       *> requires: [A.1-159, A.1-159-page, A.4.11]
       *> source-format: fixed
       *>---
+      *> §2023:13.18.37.4 GR3 has the same three effects on LINE-COUNTER
+      *> after a report heading: R-A a), R-B and R-E b), R-C c).
       *  §1985:XIII.3.10.6 GR3 - report heading first print line: a.
       *    absolute "on the line number specified by the integer of its
       *    LINE NUMBER clause"; b. relative, paged: "adding the integer

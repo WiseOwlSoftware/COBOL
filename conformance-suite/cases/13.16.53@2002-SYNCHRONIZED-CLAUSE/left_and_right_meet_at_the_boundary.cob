@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: left_and_right_meet_at_the_boundary
-      *> rules: [2002-GR-13.16.53.3-3, 2002-GR-13.16.53.3-4]
-      *> accept: [2002]
+      *> rules: [GR-13.18.55.4-4, GR-13.18.55.4-5, 2002-GR-13.16.53.3-3,
+      *>    2002-GR-13.16.53.3-4]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:13.16.53.3: where a natural boundary lies is the
@@ -22,6 +23,9 @@
       *> sides meet in every byte, so an implementation that has a
       *> wider boundary and ignores the clause for display items
       *> passes as one that has a boundary at every byte does.
+      *> §2023:13.18.55.4 GR4 and GR5 say the same as §2002 GR3 and GR4.
+      *> Fails if SYNCHRONIZED RIGHT leaves an unused byte after the
+      *> item, or LEFT one before it.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SYNCADJ.
        DATA DIVISION.

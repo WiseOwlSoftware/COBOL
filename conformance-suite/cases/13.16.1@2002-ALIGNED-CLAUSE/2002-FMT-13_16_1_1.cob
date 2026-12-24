@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-FMT-13_16_1_1
-      *> rules: [2002-FMT-13.16.1.1]
-      *> accept: [2002, 2014]
+      *> rules: [FMT-13.18.1.2, 2002-FMT-13.16.1.1]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:13.16.1.1 (ALIGNED clause). An output test: the program
@@ -9,6 +9,8 @@
       *> its .out holds, the outcome the rule requires. Placed from the
       *> audit's draft, confirmed by scripts/spec/place_witnesses.py
       *> (kb/Work PB4995).
+      *> §2023:13.18.1.2 has the same format. Fails if the clause is
+      *> refused.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. ALGN.
        DATA DIVISION.

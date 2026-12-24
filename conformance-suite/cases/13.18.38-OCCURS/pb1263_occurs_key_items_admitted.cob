@@ -1,9 +1,9 @@
       *>--- conformance-case
       *> id: pb1263_occurs_key_items_admitted
-      *> rules: [SR-13.18.38.3-4, SR-13.18.38.3-6, 1985-SR-VI.5.8.3-11,
-      *>    2014-SR-13.18.38.2-6, 2014-SR-13.18.38.2-3,
-      *>    2014-SR-13.18.38.2-4]
-      *> accept: [85, 2002, 2014]
+      *> rules: [SR-13.18.38.3-3, SR-13.18.38.3-4, SR-13.18.38.3-6,
+      *>    1985-SR-VI.5.8.3-11, 2014-SR-13.18.38.2-6,
+      *>    2014-SR-13.18.38.2-3, 2014-SR-13.18.38.2-4]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> kb/Work PB1263 - the KEY data-names ISO 13.18.38.3 ADMITS, beside the four it refuses
@@ -16,6 +16,9 @@
       *> the WHEN value 1 is element 3). Fails if any admitted key is refused, or a search misses.
       *> PB6853: the program fixes its collating sequence, ISO-SEQ (STANDARD-1), so every nonnumeric
       *> comparison, sort key and range below reads a place the program names, not the native one's.
+      *> §2023:13.18.38.3 SR3: the first data-name-2 of T, and the
+      *> second, are subordinate to the entry with the OCCURS clause;
+      *> that of E is the entry itself.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1263OK.
        ENVIRONMENT DIVISION.

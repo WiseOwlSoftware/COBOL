@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: g2-bwz-cd-record-ws
-      *> rules: [2002-SR-13.16.8.2-1, 2002-GR-13.16.8.3-1, 2002-GR-13.16.8.3-2,
+      *> rules: [GR-13.18.8.4-2, 2002-SR-13.16.8.2-1,
+      *>    2002-GR-13.16.8.3-1, 2002-GR-13.16.8.3-2,
       *>    2002-FMT-13.16.8.1]
-      *> accept: [2002, 2014]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> Derived from g2-bwz-cd-record: its entries and statements, its
@@ -36,6 +37,9 @@
       *> §2002:13.16.8.1 - the format BLANK WHEN ZERO, spelled with the
       *> keyword ZERO, is written on U1 and E1 in a CD record and is
       *> accepted; lines 1, 3 and 4 show it takes effect there.
+      *> §2023:13.18.8.4 GR2 has the same text. Fails if U1 stays
+      *> numeric: its condition-name could not have an alphanumeric
+      *> value of spaces.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2BWZ01W.
        DATA DIVISION.

@@ -770,7 +770,8 @@ class Reader:
         """The two files a test declares about its run (§3.1): `stdin`, the file beside the test the program reads as its
         standard input, and `output-file`, `{name: <file the program leaves in its run directory>, expected: <file beside
         the test holding its content>}`. Each names a file of the test's own folder (never a path); the files a test
-        declares (`files`, `stdin`, `expected`) are distinct, since each plays one part in the run; and a test that no
+        declares (`files`, `stdin`, `expected`) are distinct, since each plays one part in the run, but the output file may be
+        one of `files`: the program then changes a file that was there before it, or leaves it as it was; and a test that no
         edition accepts is never run, so it declares neither. Their existence and the form of the input are read where
         the folder is (`_read_folder`)."""
         declared = set(files)
@@ -799,7 +800,7 @@ class Reader:
                     if expected.endswith(".out"):
                         self.refuse(rel, line, f"output-file expected {expected!r} ends in `.out`, which names a test's "
                                                f"expected standard output (§3.3)")
-                    for what, other in (("`files` declares it", name in declared or expected in declared),
+                    for what, other in (("`files` declares its expected content", expected in declared),
                                         ("`stdin` names it", stdin in (name, expected)),
                                         ("it is the test's own source", name == test_id + ".cob")):
                         if other:
@@ -1855,14 +1856,6 @@ def repository_inputs() -> tuple[Inputs, list[Problem]]:
     problems += bad_diagnostics + bad_options
     measured, bad_measured = completeness.load_measured(SUITE / completeness.MEASURED_SCOPE, set(rows))
     problems += bad_measured
-    register: set[str] | None = None  # the register's row keys (§7, §10 and §11), read on first use: only the completeness report asks (kb/Work PB4453)
-
-    def determined(row: dict[str, Any]) -> bool:
-        nonlocal register
-        if register is None:
-            register = schema.register_items()
-        return schema.anchor_for(row) is not None and row.get("rule-id") in register
-
     catalog_text: dict[str, dict[str, str]] = {}
 
     def device_accept_rule(rule_id: str) -> bool:
@@ -1896,7 +1889,7 @@ def repository_inputs() -> tuple[Inputs, list[Problem]]:
         schema=schema, rows=rows, facilities=facility.Registry.from_repository(schema.editions),
         requirable=annex_names(spec) | frozenset(requires.ASSUMED) | frozenset(optional), optional=optional,
         implementor_defined=a1, diagnostics=diagnostics,
-        determined=determined, derived=derived, reserved=reserved_words(), keywords=standard_keywords(spec),
+        determined=schema.determined, derived=derived, reserved=reserved_words(), keywords=standard_keywords(spec),
         options=options, older=older, device_accept_rule=device_accept_rule, measured=measured,
         implementor_only=lambda row: row.get("rule-id") in implementor_only,
         refusal_beside=lambda row: implementor_only.get(row.get("rule-id", ""), ()),
@@ -2992,6 +2985,9 @@ def self_test() -> int:
                    "rf-otwice", ["output-file: {name: R.DAT, expected: fed.R.exp}",
                                  "output-file: {name: R.DAT, expected: fed.R.exp}"], _PROGRAM,
                    "the field 'output-file' twice"),
+               "an output file whose expected content is also a declared file": (
+                   "rf-expfile", ["files: [U1.cbl]", "output-file: {name: R.DAT, expected: U1.cbl}"], _PROGRAM,
+                   "`files` declares its expected content"),
                "an output file that is also the standard input": (
                    "rf-same", ["stdin: fed.in", "output-file: {name: fed.in, expected: fed.R.exp}"], _PROGRAM,
                    "`stdin` names it"),

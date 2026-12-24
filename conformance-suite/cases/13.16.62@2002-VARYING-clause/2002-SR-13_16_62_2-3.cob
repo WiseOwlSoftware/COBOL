@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: 2002-SR-13_16_62_2-3
-      *> rules: [2002-SR-13.16.62.2-3, 2014-SR-13.18.64.2-1,
-      *>    2014-SR-13.18.64.2-3]
-      *> accept: [2002, 2014]
+      *> rules: [SR-13.18.64.3-3, 2002-SR-13.16.62.2-3,
+      *>    2014-SR-13.18.64.2-1, 2014-SR-13.18.64.2-3]
+      *> accept: {from: 2002}
       *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
       *>---
@@ -15,6 +15,8 @@
       *> multiple LINE or multiple COLUMN clause"; the test gives OCCURS
       *> 3 TIMES there and no multiple COLUMN clause; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:13.18.64.3 SR3 keeps the rule. Fails if data-name-1 is
+      *> refused, or not taken, in its own BY phrase.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. VARYTST.
        ENVIRONMENT DIVISION.

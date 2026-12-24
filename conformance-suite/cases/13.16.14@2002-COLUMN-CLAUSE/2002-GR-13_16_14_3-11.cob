@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-13_16_14_3-11
-      *> rules: [2002-GR-13.16.14.3-11]
-      *> accept: [2002, 2014]
+      *> rules: [GR-13.18.14.4-11, 2002-GR-13.16.14.3-11]
+      *> accept: {from: 2002}
       *> requires: [A.4.11]
       *> source-format: fixed
       *>---
@@ -16,6 +16,8 @@
       *> the implementor's (§2002:13.3.4.3 GR4), so an explicit size
       *> may not hold it; a report file needs no RECORD clause
       *> (§2002:13.16.41.2 SR1).
+      *> §2023:13.18.14.4 GR11. Fails if the entry prints no line: LC
+      *> would be 3.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RWBLANK.
        ENVIRONMENT DIVISION.

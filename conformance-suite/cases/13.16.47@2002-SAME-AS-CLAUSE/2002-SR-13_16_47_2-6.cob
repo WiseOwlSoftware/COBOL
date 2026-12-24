@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-13_16_47_2-6
-      *> rules: [2002-SR-13.16.47.2-6]
-      *> accept: [2002, 2014]
+      *> rules: [SR-13.18.49.3-6, 2002-SR-13.16.47.2-6]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:13.16.47.2 SR6 (SAME AS clause). An output test: the
@@ -13,6 +13,9 @@
       *> for SR6, but DISPLAY T-B and DISPLAY WS-LEN show unedited
       *> numeric items, which the portability rules forbid; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:13.18.49.3 SR6: WS-TEMPLATE has no object reference, so
+      *> the file section may have it. Fails if the record is refused or
+      *> is not written and read with its own items.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SAMEASFS.
        ENVIRONMENT DIVISION.

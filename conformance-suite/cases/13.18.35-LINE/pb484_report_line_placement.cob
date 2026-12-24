@@ -5,7 +5,7 @@
       *>    2014-GR-13.18.35.3-6, 2014-GR-13.18.35.3-7,
       *>    2014-GR-13.18.35.3-8, 2014-GR-13.18.39.3-1,
       *>    2014-FMT-8.4.2.15.1]
-      *> accept: [85, 2002, 2014]
+      *> accept: {from: 85}
       *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
       *>---
@@ -53,6 +53,9 @@
       *> it at 2023, construct `file-organization-line-sequential-2023`, and Report Writer is a COBOL-85
       *> facility, so this golden runs at the placement rule's own introducing edition.)
       *> The last report line carries no trailing newline, so the loop flushes it after end-of-file.
+      *> §2023:13.18.39.4 GR1: "these lines are numbered from 1
+      *> (representing the first line on the page) in steps of 1". Fails
+      *> if a line is printed above or below its number.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB484RLP.
        ENVIRONMENT DIVISION.

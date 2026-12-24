@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-FMT-13_16_42_1
-      *> rules: [2002-FMT-13.16.42.1, 2014-FMT-13.18.44.1]
-      *> accept: [2002, 2014]
+      *> rules: [FMT-13.18.44.2, 2002-FMT-13.16.42.1,
+      *>    2014-FMT-13.18.44.1]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:13.16.42.1 (REDEFINES clause). An output test: the
@@ -9,6 +10,8 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:13.18.44.2: REDEFINES after a level-number alone. Fails
+      *> if the entry-name is required.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. REDEF1.
        DATA DIVISION.

@@ -3,10 +3,10 @@
 *> rules: [FMT-13.18.44.2, 2002-FMT-13.16.42.1, 2014-FMT-13.18.44.1]
 *> accept: {from: 2002}
 *> source-format: free
-*> portable: unverified
 *>---
 *> 13.18.44.2: level-number [ entry-name-clause ] REDEFINES data-name-2. The entry name may be a data-name, FILLER or
 *> absent.
+*> Fails if FILLER or no entry-name is refused before REDEFINES.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. REDUNN.
 DATA DIVISION.

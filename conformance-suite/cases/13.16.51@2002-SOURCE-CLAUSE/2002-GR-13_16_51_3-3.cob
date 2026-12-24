@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-GR-13_16_51_3-3
-      *> rules: [2002-GR-13.16.51.3-3, 2014-GR-13.18.53.3-3]
-      *> accept: [2002, 2014]
+      *> rules: [GR-13.18.53.4-3, 2002-GR-13.16.51.3-3,
+      *>    2014-GR-13.18.53.3-3]
+      *> accept: {from: 2002}
       *> requires: [A.4.11]
       *> source-format: fixed
       *>---
@@ -14,6 +15,9 @@
       *> numeric-edited item is 2023 language, not 2002. Without it,
       *> GR3's SUM exception makes FT-TOTAL 10+20+30 = 60; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:13.18.53.4 GR3 keeps the rule: DL-HIDDEN has no COLUMN
+      *> clause and is an addend of a SUM clause. Fails if it is refused
+      *> or its operand is not added.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SRCSUM.
        ENVIRONMENT DIVISION.

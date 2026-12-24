@@ -105,7 +105,8 @@ the tests pin.
   content>}` is compared with the same normalization as the standard output once the process has ended, in addition to
   the standard output; a missing file, a differing file and an absent expected file are three distinct FAILs that name
   the file (kb/Work PB5765). Both name files of the test's own folder (a bare name, never a path, never a `.out`), each
-  file plays one part (`files`, `stdin`, `expected`), and only an accepted test declares them.
+  file plays one part (`files`, `stdin`, `expected`), except that the output file may be one of `files`, a file that is there
+  before the run, and only an accepted test declares them.
 - **How the run unit ends.** `termination: error` says the operating system is told of an error termination (STOP RUN WITH ERROR) or an
   abnormal one (a fatal exception condition no procedure handles), `termination: normal` that it is told of a normal one (design
   §3.2). The test names `A.3-44` in `requires`, writes no exit status and no STATUS phrase, and prints a line before the end, so the

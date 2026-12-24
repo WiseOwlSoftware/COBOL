@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 14.6.13.1.3-Fatal-exception-conditions", "cause": "gnucobol-nonconformance", "citation": "§2023:14.6.13.1.3 GR5", "defects": ["PB8539"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.6.13.1.3-Fatal-exception-conditions"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.6.13.1.3-Fatal-exception-conditions"}}}
+{"verdict": "FAIL", "bucket": "output: 14.6.13.1.3-Fatal-exception-conditions", "cause": "gnucobol-nonconformance", "citation": "§2023:14.6.13.1.3 GR5", "defects": ["PB8539", "PB8549"]}

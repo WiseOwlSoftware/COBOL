@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2014-SR-13_18_54_2-9
-      *> rules: [2014-SR-13.18.54.2-9]
-      *> accept: [2014]
+      *> rules: [SR-13.18.54.3-9, 2014-SR-13.18.54.2-9]
+      *> accept: {from: 2014}
       *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
       *>---
@@ -11,8 +11,9 @@
       *> written and run by inventory-2014 r14 by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
       *> draft for 2014-SR-13.18.54.2-9: SUM is the clause when FUNCTION ALL INTRINSIC includes it implicitly
-      *> portable: unverified
-      *> source-format: fixed
+      *> §2023:13.18.54.3 SR9 keeps the rule. Fails if SUM (K * M) or
+      *> SUM K M is taken as the function: 60 and 22 are sums over two
+      *> details, 11 is the function's value.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S9.
        ENVIRONMENT DIVISION.

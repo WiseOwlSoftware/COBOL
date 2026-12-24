@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-13_16_37_2-5
-      *> rules: [2002-SR-13.16.37.2-5]
-      *> accept: [2002, 2014]
+      *> rules: [SR-13.18.39.3-5, 2002-SR-13.16.37.2-5]
+      *> accept: {from: 2002}
       *> requires: [A.4.11]
       *> source-format: fixed
       *>---
@@ -14,6 +14,8 @@
       *> DETAIL lines at LINE PLUS 1 leave LINE-COUNTER 3 on page 1. But
       *> WS-LC/WS-PC are unedited numerics DISPLAYed; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:13.18.39.3 SR5: 9999 is the largest page limit. Fails if
+      *> it is refused, or divides the page after fewer lines.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PAGELIM.
        ENVIRONMENT DIVISION.

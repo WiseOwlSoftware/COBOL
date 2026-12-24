@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "compile: NATIONAL COLLATING SEQUENCE is not implemented [-Wpending]", "cause": "gnucobol-nonconformance", "citation": "§2023:15.50.4 RV2", "defects": ["PB3892", "PB3893", "PB8712"]}

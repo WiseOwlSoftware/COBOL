@@ -1,0 +1,7 @@
+NONE    [                               ]
+USER    [EC-USER-SMALL                  ]
+SIZE    [EC-SIZE-TRUNCATION             ]
+LENGTH 31
+TAKEN AS ALPHANUMERIC
+OBJECT  [EXCEPTION-OBJECT               ]
+END
