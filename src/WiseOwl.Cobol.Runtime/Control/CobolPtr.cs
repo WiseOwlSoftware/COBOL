@@ -245,7 +245,7 @@ public static class CobolPtr
     /// INITIALIZED with CHARACTERS, the OPTIONS INITIALIZE clause's specified-fill-character when that
     /// clause is written (GR8), else the space (content undefined; space-filling is the conformant
     /// choice).</summary>
-    /// <param name="nullImageAt">The positions of the area's class-pointer members (a based item's
+    /// <param name="nullImageAt">The positions of the area's class-pointer members, and of its message tags when no clause specifies the fill (a based item's
     /// <c>SlotWindow.TokenImageOffsetsOf</c>), each seeded with <see cref="PointerImage.NullImage"/> rather than
     /// <paramref name="fill"/> - GR9's null initial state as the member's byte view sees it. Empty
     /// for the CHARACTERS form, which has no members.</param>
@@ -339,17 +339,17 @@ public static class CobolPtr
     /// <summary>⛔ READ A MANAGED SLOT of a shared storage area (the pointer third): the value
     /// of a class-pointer / class-object member of a BASED, EXTERNAL or ADDRESS-OF-taken record, which lives
     /// in <see cref="StorageCell.SlotAt"/> rather than in the cell's byte image because a managed reference is
-    /// not a byte sequence. <paramref name="nullState"/> is the item's COBOL NULL state — the value an
-    /// unwritten slot has, which realizes ISO §2023:14.9.3.4 GR9 ("data items of class object or class pointer in
-    /// the allocated storage are initialized to null") and §2023:13.18.63.4's "data items of class message-tag,
-    /// class object, and class pointer are initialized to null" with ONE expression, the same
-    /// <c>PicInfo.DefaultInitializer</c> an ordinary declared field is seeded from.
-    /// <para>The window's byte geometry is unchanged and unused here — the slot is keyed by the SAME byte
-    /// offset the byte window would have had, so the two halves of the area cannot disagree about where a
-    /// member sits.</para></summary>
+    /// not a byte sequence. The slot answers while the member's positions hold the image it was stored with
+    /// (<see cref="StorageCell.TryStandingSlot"/>). Other positions were written through another description of the area, by the fill of an
+    /// ALLOCATE or by the seed of the area, and are decoded (<see cref="PointerImage.Decode{T}"/>): zero positions are NULL, and positions this
+    /// run unit gave to no reference are a value that is not NULL and names nothing (DOC-A.1-212, DOC-A.1-216).
+    /// <paramref name="nullState"/> is the item's COBOL NULL state: the value of an object member nothing was stored in, which has no image
+    /// (ISO §2023:14.9.3.4 GR9, §2023:13.18.63.4 GR4).</summary>
     [GeneratedCodeCallable]
     public static T SlotRead<T>(StorageCell cell, int byteOffset, T nullState) =>
-        byteOffset >= 0 && cell.SlotAt(byteOffset) is T v ? v : nullState;   // below zero: no storage (CobolString.Window)
+        byteOffset < 0 ? nullState   // no storage (CobolString.Window)
+        : cell.TryStandingSlot(byteOffset, out object? held) && held is T v ? v
+        : PointerImage.Decode(cell.PositionsAt(byteOffset, PointerImage.Width), nullState);
 
     /// <summary>Store a managed slot — the receiving twin of <see cref="SlotRead{T}"/> — AND the member's
     /// storage IMAGE. The area is ONE storage area in two halves, and a pointer member's 8
@@ -365,7 +365,8 @@ public static class CobolPtr
     public static void SlotWrite<T>(StorageCell cell, int byteOffset, T value)
     {
         if (byteOffset < 0) return;   // a store into no storage is lost (CobolString.Window)
-        cell.SetSlotAt(byteOffset, value);
-        if (PointerImage.OfSlot(value) is { } image) cell.StoreWindow(byteOffset + 1, image.Length, image);
+        string? image = PointerImage.OfSlot(value);
+        cell.SetSlotAt(byteOffset, value, image);
+        if (image is not null) cell.StoreWindow(byteOffset + 1, image.Length, image);
     }
 }

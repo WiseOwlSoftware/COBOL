@@ -24,21 +24,13 @@ internal sealed partial class PlaceTree
     private static readonly IReadOnlyDictionary<string, TypeDecl> NoDeclaredTypes = new Dictionary<string, TypeDecl>();
 
     /// <summary>The leaf vector of the strongly-typed group <paramref name="group"/>: a record struct's <c>AsLeaves()</c>, a group in a storage cell composed member by member.</summary>
-    public EmitExpr GroupLeaves(Place group) => Leaves(group, slotsFromPositions: false);
-
-    /// <summary>The <see cref="GroupLeaves"/> vector of a group whose storage IMAGE was just written, with each pointer or message-tag leaf the value its positions now hold (the
-    /// token decode of DOC-A.1-212 and DOC-A.1-216): a RECEIVE's area, whose tags it then resolves against the message's slots (<c>AsyncMessaging.Resolved</c>). A record struct's
-    /// <c>FromImage</c> already decoded them, so its <c>AsLeaves()</c> is the vector; a storage cell keeps a slot leaf's value in its managed slot beside the bytes, which an image
-    /// written through the group's byte window does not reach, so the leaf is decoded from its positions instead.</summary>
-    public EmitExpr ImagedGroupLeaves(Place group) => Leaves(group, slotsFromPositions: true);
-
-    private EmitExpr Leaves(Place group, bool slotsFromPositions) => PlaceCursor.Over(group) is ViewCursor view
-        ? CellLeaves(view, 0, slotsFromPositions)
+    public EmitExpr GroupLeaves(Place group) => PlaceCursor.Over(group) is ViewCursor view
+        ? CellLeaves(view, 0)
         : group switch
         {
             MemberPlace m => StructCall(m.Path, AccessDir.Sending, RecordStructMembers.AsLeaves),
             DynTablePlace d => StructCall(d.Path, AccessDir.Sending, RecordStructMembers.AsLeaves),
-            OdoGroupPlace o => Leaves(o.Inner, slotsFromPositions),
+            OdoGroupPlace o => GroupLeaves(o.Inner),
             _ => throw new InvalidOperationException($"the leaf vector of a {group.GetType().Name}, which no strongly-typed group is (ActivationCrossing.LeafCarried)"),
         };
 
@@ -63,12 +55,10 @@ internal sealed partial class PlaceTree
 
     /// <summary>The leaf vector of the cell-backed group at <paramref name="cur"/> (<see cref="GroupLeaves"/>). An elementary member is its window's read, which is its entry
     /// (<see cref="LeafEntry"/>) as it stands: a numeric item's storage image whatever carrier a field of the item would have, characters, a boolean string, a managed slot. <paramref name="depth"/> keeps the occurrence variables of nested
-    /// tables apart; <paramref name="slotsFromPositions"/> reads a token-carrying slot leaf from its positions (<see cref="ImagedGroupLeaves"/>).</summary>
-    private EmitExpr CellLeaves(PlaceCursor cur, int depth, bool slotsFromPositions)
+    /// tables apart.</summary>
+    private EmitExpr CellLeaves(PlaceCursor cur, int depth)
     {
-        EmitExpr Leaf(Place p) => slotsFromPositions && p is RedefViewPlace { Coding: SlotWindow } v && SlotWindow.CarriesTokenImage(v.ViewItem)
-            ? SlotFromImage(v)
-            : WholeLeaf(p, Read(p));
+        EmitExpr Leaf(Place p) => WholeLeaf(p, Read(p));
         var parts = new List<EmitExpr>();
         foreach (var c in LeafFieldsOf(cur.Item))
         {
@@ -81,15 +71,15 @@ internal sealed partial class PlaceTree
                 var table = CellTable(at);
                 var count = _b.Convert(_b.Call(Instance(DynTableCapacity, (GenericInstance)table.Type), table), Int, ConversionKind.NumericNarrowUnchecked);
                 parts.Add(Occurrences(k, count, NullableObject,
-                    () => Boxed(c.IsGroup ? CellLeaves(element, depth + 1, slotsFromPositions) : Leaf(element.ToPlace()))));
+                    () => Boxed(c.IsGroup ? CellLeaves(element, depth + 1) : Leaf(element.ToPlace()))));
             }
             else if (c.Occurs is int n)
             {
                 parts.Add(c.IsGroup
-                    ? Occurrences(k, _b.Constant(Int, n), NullableObject, () => Boxed(CellLeaves(at.Indexed(CSharpLocal.Position(k)), depth + 1, slotsFromPositions)))
+                    ? Occurrences(k, _b.Constant(Int, n), NullableObject, () => Boxed(CellLeaves(at.Indexed(CSharpLocal.Position(k)), depth + 1)))
                     : Occurrences(k, _b.Constant(Int, n), LeafEntry.TypeOf(c), () => As(Leaf(at.Indexed(CSharpLocal.Position(k)).ToPlace()), LeafEntry.TypeOf(c))));
             }
-            else parts.Add(c.IsGroup ? CellLeaves(at, depth + 1, slotsFromPositions) : Boxed(Leaf(at.ToPlace())));
+            else parts.Add(c.IsGroup ? CellLeaves(at, depth + 1) : Boxed(Leaf(at.ToPlace())));
         }
         // the implicit filler after the members (§2023:8.5.1.6.3): one string of boolean positions per entry, the record struct's `__bf` field, a table's pad as every gap back to back
         foreach (var filler in BitLayout.WindowFillersOf(cur.Item))
@@ -216,21 +206,6 @@ internal sealed partial class PlaceTree
             ? _b.Call(RuntimeRefs.CobolString.Store, null, leaf, _b.Constant(Int, p.Item.ByteWidth / Math.Max(1, pic.BytesPerPosition)), _b.Constant(Bool, false),
                 _b.Constant(new PrimitiveType(Primitive.Char), ' '))
             : leaf;
-
-    /// <summary>A token-carrying slot leaf decoded from the eight positions its window holds (DOC-A.1-212, DOC-A.1-216): a message tag by <c>MessageTagImage.TagOf</c>, a pointer by
-    /// <c>PointerImage</c>'s decode of its kind.</summary>
-    private EmitExpr SlotFromImage(RedefViewPlace v)
-    {
-        var image = WindowRead(v, v.Width);
-        return v.ViewItem.Pic!.Category switch
-        {
-            PicCategory.MessageTag => _b.Call(RuntimeRefs.MessageTagImage.TagOf, null, image),
-            PicCategory.Pointer => _b.Call(RuntimeRefs.PointerImage.DataPointerOf, null, image),
-            PicCategory.ProgramPointer => _b.Call(RuntimeRefs.PointerImage.ProgramPointerOf, null, image),
-            PicCategory.FunctionPointer => _b.Call(RuntimeRefs.PointerImage.FunctionPointerOf, null, image),
-            _ => throw new InvalidOperationException($"'{v.ViewItem.CobolName}' is slot-carried with no token image (kb/Work PB4838)"),
-        };
-    }
 
     /// <summary><paramref name="value"/> as <paramref name="type"/>, the cast the text writes before boxing a leaf: itself when it is of that type, an implicit reference conversion
     /// to the nullable form of a reference type; any other pair is a defect of the leaf's read.</summary>
