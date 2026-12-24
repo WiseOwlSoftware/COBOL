@@ -2279,6 +2279,18 @@
       "quote": "is sent to the requestor program",
       "argument": "The rule acts when a server answers a message of a requestor. No statement starts a second run unit, and what identifies a server is the implementor's, so no portable program has a requestor to answer.",
       "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-statements.jsonl"
+    },
+    "2002-GR-16.1.1.1-2": {
+      "citation": "§2002:16.1.1.1 GR2",
+      "quote": "If resources needed to create a new object are not available, the returned object reference is set to NULL",
+      "argument": "(a) The rule acts only when the resources are not available. What they are and when they run out is the implementation's and the machine's: a class whose object is too large may be refused at translation (§2002:3.4), a smaller object may be created without its storage being taken, and no number of objects is enough everywhere for a program that creates them until one fails. A program that shows a reference, or NULL with the condition, holds under every choice, but whether it reaches the second depends on the machine and not on the compiler. That New gives an object when it can is GR1. (b) It forbids no source text, so there is no violation to refuse. new_without_the_storage_for_the_object_2002 pins WiseOwl COBOL's handling.",
+      "refuted": "conformance-suite/implementor-only-refutations/older-rulings-of-new.jsonl"
+    },
+    "2014-GR-16.2.1.1-2": {
+      "citation": "§2014:16.2.1.1 GR2",
+      "quote": "If resources needed to create a new object are not available, the returned object reference is set to NULL",
+      "argument": "(a) The rule acts only when the resources are not available. What they are and when they run out is the implementation's and the machine's: a class whose object is too large may be refused at translation (§2014:3.5), a smaller object may be created without its storage being taken, and no number of objects is enough everywhere for a program that creates them until one fails. A program that shows a reference, or NULL with the condition, holds under every choice, but whether it reaches the second depends on the machine and not on the compiler. That New gives an object when it can is GR1. (b) It forbids no source text, so there is no violation to refuse. new_without_the_storage_for_the_object pins WiseOwl COBOL's handling.",
+      "refuted": "conformance-suite/implementor-only-refutations/older-rulings-of-new.jsonl"
     }
   }
 }
