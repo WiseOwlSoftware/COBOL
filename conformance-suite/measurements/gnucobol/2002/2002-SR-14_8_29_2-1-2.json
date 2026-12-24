@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: RECORD description missing or invalid", "cause": "gnucobol-nonconformance", "citation": "§2002:14.8.29.2 SR1", "defects": ["PB8554"]}
+{"verdict": "FAIL", "bucket": "compile: RECORD description missing or invalid", "cause": "gnucobol-nonconformance", "citation": "§2002:14.8.29.2 SR1", "defects": ["PB8554"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: RECORD description missing or invalid"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "compile: RECORD description missing or invalid"}}}

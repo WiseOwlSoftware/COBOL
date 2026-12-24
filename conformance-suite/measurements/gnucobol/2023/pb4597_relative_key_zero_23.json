@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 14.9.35-REWRITE", "cause": "gnucobol-nonconformance", "citation": "§2023:12.4.5.13.4 GR1", "defects": ["PB4597"]}
+{"verdict": "FAIL", "bucket": "output: 14.9.35-REWRITE", "cause": "gnucobol-nonconformance", "citation": "§2023:12.4.5.13.4 GR1", "defects": ["PB4597"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.9.35-REWRITE"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.9.35-REWRITE"}}}

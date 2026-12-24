@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 13.15@2002-Screen-description-entry", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.11.4 GR13", "defects": ["PB9085"]}
+{"verdict": "FAIL", "bucket": "output: 13.15@2002-Screen-description-entry", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.11.4 GR13", "defects": ["PB9085"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 13.15@2002-Screen-description-entry"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 13.15@2002-Screen-description-entry"}}}

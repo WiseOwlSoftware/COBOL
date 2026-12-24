@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 14.8.21@2002-INSPECT-STATEMENT", "cause": "gnucobol-nonconformance", "citation": "§2002:14.8.21.2 SR2", "defects": ["PB3937", "PB8741"]}
+{"verdict": "FAIL", "bucket": "output: 14.8.21@2002-INSPECT-STATEMENT", "cause": "gnucobol-nonconformance", "citation": "§2002:14.8.21.2 SR2", "defects": ["PB3937", "PB8741"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.8.21@2002-INSPECT-STATEMENT"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.8.21@2002-INSPECT-STATEMENT"}}}

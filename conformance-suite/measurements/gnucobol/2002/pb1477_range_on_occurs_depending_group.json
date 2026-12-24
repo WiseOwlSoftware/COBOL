@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected IN", "cause": "gnucobol-nonconformance", "citation": "§2002:8.8.4.1.4.2 GR1", "defects": ["PB9064"]}
+{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected IN", "cause": "gnucobol-nonconformance", "citation": "§2002:8.8.4.1.4.2 GR1", "defects": ["PB9064"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: syntax error, unexpected IN"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "compile: syntax error, unexpected IN"}}}

@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: invalid indicator 'N' at column #", "cause": "gnucobol-nonconformance", "citation": "§2002:7.2.18.2 GR4", "defects": ["PB9065"]}
+{"verdict": "FAIL", "bucket": "compile: invalid indicator 'N' at column #", "cause": "gnucobol-nonconformance", "citation": "§2002:7.2.18.2 GR4", "defects": ["PB9065"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: invalid indicator 'N' at column #"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "compile: invalid indicator 'N' at column #"}}}

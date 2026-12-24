@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected OMITTED", "cause": "gnucobol-nonconformance", "citation": "§2002:8.4.2.2.2 SR5", "defects": ["PB8707"]}
+{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected OMITTED", "cause": "gnucobol-nonconformance", "citation": "§2002:8.4.2.2.2 SR5", "defects": ["PB8707"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: syntax error, unexpected OMITTED"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "compile: syntax error, unexpected OMITTED"}}}

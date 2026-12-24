@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: USAGE BIT is not implemented [-Wpending]", "cause": "gnucobol-nonconformance", "citation": "§2023:14.6.8.6 p1", "defects": ["PB3912"]}
+{"verdict": "FAIL", "bucket": "compile: USAGE BIT is not implemented [-Wpending]", "cause": "gnucobol-nonconformance", "citation": "§2023:14.6.8.6 p1", "defects": ["PB3912"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: USAGE BIT is not implemented [-Wpending]"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "compile: USAGE BIT is not implemented [-Wpending]"}}}

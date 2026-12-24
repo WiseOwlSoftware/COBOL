@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 15.79-SECONDS-FROM-FORMATTED-TIME-function", "cause": "gnucobol-nonconformance", "citation": "§2023:15.79.4 RV1", "defects": ["PB4522"]}
+{"verdict": "FAIL", "bucket": "output: 15.79-SECONDS-FROM-FORMATTED-TIME-function", "cause": "gnucobol-nonconformance", "citation": "§2023:15.79.4 RV1", "defects": ["PB4522"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 15.79-SECONDS-FROM-FORMATTED-TIME-function"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 15.79-SECONDS-FROM-FORMATTED-TIME-function"}}}

@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 13.18.28-GROUP-INDICATE", "cause": "gnucobol-nonconformance", "citation": "§2002:13.16.26.3 GR1", "defects": ["PB8576"]}
+{"verdict": "FAIL", "bucket": "output: 13.18.28-GROUP-INDICATE", "cause": "gnucobol-nonconformance", "citation": "§2002:13.16.26.3 GR1", "defects": ["PB8576"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 13.18.28-GROUP-INDICATE"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 13.18.28-GROUP-INDICATE"}}}

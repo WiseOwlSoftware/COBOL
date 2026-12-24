@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected LOCALE", "cause": "gnucobol-nonconformance", "citation": "§2002:15.76.2 AR3", "defects": ["PB3927"]}
+{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected LOCALE", "cause": "gnucobol-nonconformance", "citation": "§2002:15.76.2 AR3", "defects": ["PB3927"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: syntax error, unexpected LOCALE"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "compile: syntax error, unexpected LOCALE"}}}

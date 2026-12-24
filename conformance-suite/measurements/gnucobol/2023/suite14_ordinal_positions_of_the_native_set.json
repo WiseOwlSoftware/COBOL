@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: type does not match alphabet", "cause": "gnucobol-nonconformance", "citation": "§2023:12.3.7.3 SR17c.2", "defects": ["PB9063"]}
+{"verdict": "FAIL", "bucket": "compile: type does not match alphabet", "cause": "gnucobol-nonconformance", "citation": "§2023:12.3.7.3 SR17c.2", "defects": ["PB9063"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: type does not match alphabet"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "compile: type does not match alphabet"}}}
