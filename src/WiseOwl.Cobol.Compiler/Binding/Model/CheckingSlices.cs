@@ -10,17 +10,12 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// <param name="ExternalCheckMask">The unit's before-Environment-division EC-EXTERNAL enablement mask (ISO §2023:14.8.4.1 —
 /// the ACTIVATED-element half of the both-elements rule; <c>ExternalChecks</c> bits): the group TurnState folded at the
 /// unit's first post-Identification division header, emitted as the selfMask of the activation-entry
-/// <c>ExternalStore.Describe</c> registrations.</param>
+/// <c>ExternalStore.Describe</c> registrations. An element with a zero mask registers its descriptions too: a later activated
+/// element, of this compilation group or of another, is checked against them (§2023:14.8.4).</param>
 /// <param name="ArgMismatchChecking">§2023:14.9.4.4 GR3d's ACTIVATED half: the unit's
 /// EC-PROGRAM-ARG-MISMATCH enablement at its PROCEDURE DIVISION header (§2023:7.3.25.4 GR6 / GR8;
 /// <c>TurnState.EnabledAtHeader</c>), registered with the program table so a dynamic CALL's count check
 /// can apply the enabled-in-both gate.</param>
-/// <param name="ExternalDescribe">True when any enabling <c>&gt;&gt;TURN</c> event anywhere in the compilation group covers
-/// an EC-EXTERNAL condition — the group-level gate for emitting the activation-entry <c>ExternalStore.Describe</c>
-/// registrations at all (an element with a zero <paramref name="ExternalCheckMask"/> must still REGISTER its descriptions
-/// so a later-enabled element can check against them, §2023:14.8.4; a group with no EC-EXTERNAL TURN emits nothing). A class
-/// half carries it too: a method activation registers its factory's or object's external descriptions (§2023:14.9.23.4 GR7
-/// d)).</param>
 /// <param name="OdoReferenceChecking">True when any enabling <c>&gt;&gt;TURN</c> event anywhere in the compilation group
 /// covers EC-BOUND-ODO — the gate for attaching §2023:13.18.38.4 GR7's element-reference check
 /// (<see cref="OdoReferenceCheck"/>) to a subscripted OCCURS DEPENDING level. The run-time
@@ -39,12 +34,12 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// unit (ISO §2023:7.3.21.4 GR1/GR3)? Folded at the unit's first line; read by <c>ProgramEmitter</c> into the
 /// emitter's per-element propagation state, which <c>EcEmitter.EmitSelection</c> applies (§2023:14.6.13.1.3 GR6).</param>
 public sealed record UnitChecking(
-    int ExternalCheckMask, bool ArgMismatchChecking, bool ExternalDescribe, bool OdoReferenceChecking, bool OperandBoundsChecking, bool OperandChecking,
+    int ExternalCheckMask, bool ArgMismatchChecking, bool OdoReferenceChecking, bool OperandBoundsChecking, bool OperandChecking,
     bool FunctionChecking, bool DataConversionChecking, bool AutomaticPropagation)
 {
     /// <summary>The slice before its producer has run, and for an element the fold does not reach (an interface, an
     /// unexpanded parameterized definition): nothing enabled.</summary>
-    public static UnitChecking None { get; } = new(0, false, false, false, false, false, false, false, false);
+    public static UnitChecking None { get; } = new(0, false, false, false, false, false, false, false);
 }
 
 /// <summary>The checking facts of ONE method (DESIGN-architecture-review §8.3 (1)): the method twin of <see cref="UnitChecking"/>, written by
