@@ -2291,7 +2291,7 @@ guarded on both sides of the boundary, each by a recorded version.**
 - **A reference to a type is a reference to its module.** A CALL and a function identifier reach another module by name, through
   the probe. A class, a factory, an interface and an exception object are .NET type references, which the CLR binds with no
   run-unit step, so the module that names one states the module it lives in: `EnsureRegistered` passes `RegisterModule` the
-  registration member of every module whose types its code names, and what it needs those types to be (`ModuleNeeds`, below) (`ProgramEmitter.Emit` takes them from the homes of
+  registration member of every module whose types its code names (`ProgramEmitter.Emit` takes them from the homes of
   `EmitModule.OoTypes`, the one table through which a type of another module can be named). `RegisterModule` asks each of
   them, and the modules they name in turn, for its versions (`ProgramCatalog.Admit`), and refuses the module when one is
   refused, with that one's name and both versions. A module asked this way is not registered: naming a class makes no
@@ -2328,30 +2328,28 @@ guarded on both sides of the boundary, each by a recorded version.**
     inherited constructor is the absent module's, so each INVOKE of it, `New` included, is EC-OO-METHOD.
 - **A member that is gone is found at the statement that names it.** The deployed module may have been compiled again without the method, or with another description of it. The CLR resolves
   every member a .NET method names when it compiles that method. So the call of a member another module declares is in a .NET method of its own, its LINK
-  (`MethodLinkTable`; `OoEmitter.Linked` is the one way a statement, a SUPER call, an adapter or a universal dispatch makes such a call): a static class
-  `__MethodLinks.L<n>` with the link `__Call`, the field `static readonly string? __Fault = MethodLink.Fault(typeof(L<n>), "__Call")`, and the `Invoke` that the statement calls, which throws
-  `MethodLink.NotFound`, EC-OO-METHOD, when the field is not null and calls the link otherwise. `Fault` has the CLR compile the link
-  (`RuntimeHelpers.PrepareMethod`) at the first use, before anything of the invocation is done, so the arguments keep their values. Two statements that name one member share its link. A base call is
-  allowed only in the class itself, so its link and guarded call are two private methods there. A call within the module is as it was. The links are ordinary declarations, and the emit tree has no node for them.
-  A signature that is still there and means something else is not told this way: the record of the class's interface (§6) is what would tell it.
-- **A type that is not what the module was compiled with is stood in for too.** The code around the links names types: an item's class, the target of a conversion, the superclass of a class of the module. So
-  `EnsureRegistered` also passes methods that ask for what the module needs of them (`ModuleNeeds`), each compiled when the runtime calls it: the types named outside the links
-  (`ProgramRegistry.Names`); each conversion of another module's object to a superclass or an interface (`ModuleConversions`, `ProgramRegistry.Conforms`), which no back end tests at the statement
-  because the compiler proved it; and the module's own classes that derive from or implement a type of another. `ProgramCatalog.Unusable` calls them, and `ModuleStandIns.Replace` makes a stand-in for the
-  module of each type that is gone, or that is there and does not serve. A method of the type is then EC-OO-METHOD at its INVOKE:
-  | What the deployed module has | What is stood in for |
-  |---|---|
-  | no class of the name | the class; the module's other classes are reached through the stand-in |
-  | a class that no longer inherits from, or implements, what the module converts it to | the class |
-  | a class that does not load, because its superclass is FINAL, a method it overrides is, or its interface has a method it lacks | the class; its superclass and interface keep their own methods |
-  | a class or interface because of which a class of the running module does not load | that class or interface |
-  All the types of a class (its two halves and its class interfaces) go together. A class compiled again as FINAL has no class interface, so for a module with an item of the class all of it is stood in for; one that only invokes its factory methods uses the class itself.
-- **The stand-in for a deployed module is in a load context apart.** The CLR's own search precedes an assembly given to the application's context: an assembly of the name that is there is
-  the answer, and a damaged file is an error, for every reference. So a module that is there and cannot be loaded (a damaged file, a file that is no assembly), or whose types do not serve, has its stand-in in a
-  context of its own (`ApartContext`), and the module being registered is loaded and registered there instead (`ModuleStandIns.RegisterApart`), with each module that names the stand-in, directly or through another. Every
-  other assembly is the application's own, the runtime first of all, so a program, an object and a run unit are the same things in both. The stand-in forwards the types that the deployed
-  module does have (ECMA-335 II.22.14) to that module, which it names by a version no module has (`ModuleStandIn.DeployedVersion`). A later module of the run unit that needs of a class what its stand-in was not made with is refused with the reason, and a
-  module with no file of its own (one inside a single-file application) is refused, because it cannot be loaded a second time.
+  (`MethodLinkTable`; `OoStatements.Linked` is the one way a statement, a SUPER call, an adapter or a universal dispatch makes such a call): the module's class `__MethodLinks` has the link `__Link<n>`, and the
+  `Call<n>` that the statement calls. The field `static readonly MethodLinks? __Missing = MethodLinks.Missing(typeof(__MethodLinks))` is null in a complete deployment, and `Call<n>` then calls the link and nothing else.
+  - *What is asked.* `Missing` runs once per module, at its first call of another module's method. It resolves the methods that the IL of each link names (`Module.ResolveMethod`), so it answers alike in a process whose code was compiled ahead of time
+    (ReadyToRun), where the CLR reports a missing member only when the call is executed.
+  - *A method that moved.* The search for a method begins in the class of the object (§2023:9.3.6), whichever class declared it when the program was compiled. So `MethodLinks.Invoke` looks for a method that a link does not find, by name and signature, in the class of the
+    receiver, a factory object's included, and for a SUPER in the class's superclasses (§2023:8.4.3.8.4 GR3). When there is none the invocation is EC-OO-METHOD, before anything of it is done, so the arguments keep their values.
+  - *One link per member and factory object.* Statements that name one member share its link; a factory method that two classes inherit has a link for each class named, because the link reads the class's factory object.
+  - *A base call* is allowed only in the class itself, so its link and guarded call are private methods there, and `__MethodLinks` has a call of the same method that only `Missing` reads. A call within the module is as it was. The links are ordinary declarations; the emit tree has no node for them.
+  - A signature that is still there and means something else is not told this way: the record of the class's interface (§6) is what would tell it.
+- **A class that is something else now ends the run unit with the reason.** Outside the links the code names types: an item's class, the target of a conversion, the superclass of a class of the module. No rule gives a statement a condition for a class
+  that is there and differs in this way; the resources that make a method unavailable are the implementor's to define (§2023:14.9.23.4 GR7b, DOC-A.1-102), and this implementation defines them as the module and the method.
+  - *A class that no longer inherits from, or implements, what an object of it is converted to.* The compiler proved the conversion, and a back end does not test what was proved. So each conversion of a reference of another module's type is `CobolObject.Conforming<T>` (`ForeignConversions`, one pass over a module that names
+    another's types), which returns a true conversion as it is and otherwise ends the run unit at that statement, with the names of the class and both modules. A conversion is asked of the object itself, so there is no list of conversions that could hold a false one.
+  - *A type that is gone or that the CLR cannot load* (a module compiled again without one of its classes, a superclass or an overridden method that is FINAL now, an interface with a method more). The CLR reports it when it compiles the paragraph range that names the type, before any statement of the range is executed. A program
+    that a CALL activates is then not located, EC-PROGRAM-NOT-FOUND, when none of its statements has been executed (`CodeLoadFaults.HasStatements`), as when its class cannot be loaded at all; otherwise the run unit ends with the CLR's text, which names the type and the module (`ProgramTable.EndingText`).
+- **The stand-in for a damaged module is in a load context apart.** An assembly given to the application's context cannot take the place of a file that is there: the CLR's own search finds the file first, for each reference and for the assembly given to the context, and answers with
+  its failure; no event is raised in which another assembly could be named. A context of its own is therefore the only place for the stand-in of a file that is there and cannot be loaded (`ApartContext`), and a module that names it, directly or through another module, is loaded and registered there
+  (`ModuleStandIns.RegisterApart`). Every other assembly is the application's own, the runtime first of all.
+  - *No module runs in both contexts*, or a class would have two factory objects (§2023:8.6.4). A module runs apart when its metadata names a damaged module, directly or through others, which depends on the files alone and is decided before any of its code but the registrar runs. For a module that already
+    runs in the application's context the answer cannot become another: `ProgramCatalog.Admit` has bound every module it names there, and a binding is never undone. `ModuleStandIns.Admit` keeps the context of each module of the process and refuses a module that would run in the second.
+  - Only a damaged file starts the context: a module that can be loaded is never set aside for what it has.
+  - A module with no file of its own (one inside a single-file application) cannot be loaded there and is refused with the reason.
 - **What a complete deployment pays.** Nanoseconds per INVOKE of a method with no statement or one (Release, 10,000,000 INVOKEs per form, the least of eight runs; the caller is a program called 1,000 times), and for a program that uses four other modules the time of its whole process, which includes the start:
   | | without links | with links |
   |---|---|---|
@@ -2363,7 +2361,7 @@ guarded on both sides of the boundary, each by a recorded version.**
   | an override that invokes SUPER in another module | 51 | 51 |
   | the process, median of 31 | 46.8 ms | 47.9 ms |
 
-  The optimizing JIT takes the field for the constant it is and expands `Invoke` and the link in the statement. In a loop that the program enters once and never leaves, the loop is compiled before
+  The optimizing JIT takes the field for the constant it is and expands `Call<n>` and the link in the statement. In a loop that the program enters once and never leaves, the loop is compiled before
   the links after the first are initialized, and an INVOKE there makes one .NET call more (0 to 4 ns).
 - The compiler refuses another major or call ABI at compile time (REPO-7), the locator and `RegisterModule` refuse it
   at run time (§11.3), and the CLR loader itself refuses a statically referenced assembly OLDER than the reference. A
@@ -2376,8 +2374,8 @@ guarded on both sides of the boundary, each by a recorded version.**
 IL2075) and both sit behind the feature switch `WiseOwl.Cobol.Runtime.DynamicProbe` (`RuntimeFeatures.DynamicProbe`, a
 `[FeatureSwitchDefinition]` property whose value is the application's runtime-configuration setting, else ON). The default is NOT `RuntimeFeature.IsDynamicCodeSupported` (a trimmed self-contained application threw `TypeLoadException` on it), so a native-AOT application must set the switch off itself; one that does not reaches `LoadFromAssemblyPath`, whose `PlatformNotSupportedException` the probe classifies (`SiblingModuleProbe.ProbeFaultReason`) as EC-PROGRAM-NOT-FOUND with the reason to set the switch (a CALL with no sibling file in that application is the plain miss, with no reason). Also: the property cannot also be a `[FeatureGuard(typeof(RequiresUnreferencedCodeAttribute))]`: the analyzer (IL4000)
 accepts no body for a switch the application sets at run time, so `LocateSiblingModule` carries
-`[UnconditionalSuppressMessage]` for IL2026 and IL2075 whose justification is the switch, and `ModuleStandIns` (`Supply`, `Replace`, `RegisterApart` and its load context) and `SiblingAssemblies.Find` carry one each with the same; these are the runtime's
-suppressions. `MethodLink.Fault` needs none: its argument is annotated, and in a process that compiles no code every member was linked. An application with the switch OFF was linked with every module it names, so none can be absent.
+`[UnconditionalSuppressMessage]` for IL2026 and IL2075 whose justification is the switch, and `ModuleStandIns` (`Supply`, `RegisterApart` and its load context) and `SiblingAssemblies.Find` carry one each with the same; these are the runtime's
+suppressions. `MethodLinks` reads the IL of the links and looks for a method by its name behind the same switch. An application with the switch OFF was linked with every module it names, so none can be absent.
 With the switch ON (the default) the probe runs and a trimmed publish must root the
 runtime (`<TrimmerRootAssembly Include="WiseOwl.Cobol.Runtime" />`: **a dynamically located callee requires the WHOLE
 runtime**, since ILLink would remove members only the callee uses). With the switch OFF (an application sets it in its project with

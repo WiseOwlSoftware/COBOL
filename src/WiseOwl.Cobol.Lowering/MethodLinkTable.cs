@@ -7,21 +7,25 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Lowering;
 
 /// <summary>
-/// ⛔ THE MODULE'S LINKS TO THE MEMBERS OF OTHER MODULES (DESIGN-external-repository §15.4; ISO §2023:14.9.23.4 GR7b). The CLR resolves every member a .NET method names when
-/// it compiles the method, and a paragraph range is one .NET method. So the part of a statement that names a member of another module is a .NET method of its own, the LINK, which
-/// is compiled when a statement first executes it. The statement calls the link's <c>Invoke</c>, which throws EC-OO-METHOD when <c>MethodLink.Fault</c> found that the CLR cannot
-/// compile the link. That answer is a <c>static readonly</c> field of a type of its own: it is asked for at the first use, and the optimizing JIT
-/// takes it for the constant it is and expands both methods in the statement.
-/// <para>One instance per module, like <see cref="GroupAtomTable"/>, and emitted once, after every unit. Two statements that call one member share its link.</para>
+/// ⛔ THE MODULE'S LINKS TO THE METHODS OF OTHER MODULES (DESIGN-external-repository §15.4; ISO §2023:14.9.23.4 GR7b). The CLR resolves every member a .NET method names when
+/// it compiles the method, and a paragraph range is one .NET method. So the call of a method that another module declares is in a .NET method of its own, the LINK <c>__Link3</c>, and the statement
+/// calls <c>Call3</c>, which calls the link. A module that has a link asks once, at its first such call, which links the CLR does not resolve (<c>MethodLinks.Missing</c>): with none, the ordinary case,
+/// the answer is null in a <c>static readonly</c> field, a constant to the optimizing JIT, which expands both methods in the statement. Only with one does a call go through <c>Other3</c>, which has
+/// the runtime look for the method in the object's class now, or raise EC-OO-METHOD.
+/// <para>One instance per module, like <see cref="GroupAtomTable"/>, and emitted once, after every unit. Two statements that call one member share its link, except that each class whose factory object is
+/// the receiver has its own: a factory method that two classes inherit is one member and is executed for the class named.</para>
 /// </summary>
 internal sealed class MethodLinkTable
 {
-    private const string FaultField = "__Fault", CallMethod = "__Call", InvokeMethod = "Invoke";
+    private const string MissingField = "__Missing", LinkMethod = "__Link", CallMethod = "Call", OtherMethod = "Other", BaseLinkMethod = "__BaseLink", BaseCallMethod = "__BaseCall", BaseOtherMethod = "__BaseOther";
 
-    private static readonly PrimitiveType Str = new(Primitive.String);
+    private static readonly PrimitiveType Str = new(Primitive.String), Int = new(Primitive.Int32), Object = new(Primitive.Object);
+    private static readonly ModuleType Links = new(ModuleNamespace.MethodLinksClass);
+    private static readonly EmitType Answer = RuntimeRefs.Types.MethodLinks;
+    private static readonly Dictionary<string, TypeDecl> NoDeclaredTypes = [];
 
     private readonly Dictionary<string, MethodRef> _links = new(StringComparer.Ordinal);
-    private readonly List<TypeDecl> _types = [];
+    private readonly List<EmitMember> _members = [];
     private readonly List<EmitMember> _ofHalf = [];
 
     /// <summary><paramref name="call"/>, a call of a member of another module, through its link: of the method <paramref name="method"/> of the class or interface
@@ -33,14 +37,12 @@ internal sealed class MethodLinkTable
         var target = call.Target.Definition;
         ImmutableArray<EmitType> types = receiver is null || call.IsBaseCall ? target.ParameterTypes : [target.DeclaringType, .. target.ParameterTypes];
         string key = string.Join('|', [call.IsBaseCall ? EmitTypeText.Format(receiver!.Type) : "", EmitTypeText.Format(target.DeclaringType), target.Name,
-            singleton?.Target.Definition.Name ?? "", EmitTypeText.Format(call.Type), .. types.Select(t => EmitTypeText.Format(t))]);
+            singleton is null ? "" : EmitTypeText.Format(singleton.Target.Definition.DeclaringType), EmitTypeText.Format(call.Type), .. types.Select(t => EmitTypeText.Format(t))]);
         if (!_links.TryGetValue(key, out var invoke))
         {
             var l = new EmitBuilder();
             using var family = l.Family(EmitFamily.ObjectOrientedUnits);
-            _links[key] = invoke = call.IsBaseCall
-                ? DeclareBase(l, call, (ModuleType)receiver!.Type, types, owner, method)
-                : Declare(l, types, call.Type, owner, method, p => l.Call(call.Target, singleton is not null ? l.Call(singleton.Target, null) : receiver is null ? null : p[0], receiver is null ? p : p[1..]));
+            _links[key] = invoke = Declare(l, call, singleton, receiver, types, owner, method);
         }
         return call.IsBaseCall ? b.Call(invoke, receiver, call.Args) : b.Call(invoke, null, receiver is null ? call.Args : [As(b, receiver, target.DeclaringType), .. call.Args]);
     }
@@ -53,72 +55,70 @@ internal sealed class MethodLinkTable
         return members;
     }
 
-    /// <summary>A link of the module: a static class of the link, <paramref name="build"/>'s call of its parameters, and the guarded call of the link.</summary>
-    private MethodRef Declare(EmitBuilder l, ImmutableArray<EmitType> types, EmitType returns, string owner, string method, Func<ImmutableArray<EmitExpr>, Call> build)
+    /// <summary>Declare the link of <paramref name="call"/> and return what a statement calls. A base call may be made only in the class whose base it is, so its link and what guards it are methods of
+    /// that class (<see cref="TakeMembers"/>), and the module's own link, a call of the same method that nothing executes, is what the CLR is asked about.</summary>
+    private MethodRef Declare(EmitBuilder l, Call call, Call? singleton, EmitExpr? receiver, ImmutableArray<EmitType> types, string owner, string method)
     {
-        int n = _types.Count;
-        var type = LinkType(n);
-        var parameters = Parameters(l, types);
-        var values = Values(l, parameters);
-        var link = new MethodRef(type, CallMethod, types, returns, true, 0);
-        _types.Add(LinkDecl(l, n, type, CallMethod,
-            Method(l, CallMethod, parameters, returns, isStatic: true, Visibility.Private, Result(l, build(values))),
-            Method(l, InvokeMethod, parameters, returns, isStatic: true, Visibility.Internal, [Guard(l, type, owner, method), .. Result(l, l.Call(link, null, values))])));
-        return link with { Name = InvokeMethod };
+        int n = _links.Count;
+        var target = call.Target.Definition;
+        if (!call.IsBaseCall)
+        {
+            var link = Member(l, _members, Links, $"{LinkMethod}{n}", types, call.Type, true, Visibility.Private,
+                p => Result(l, l.Call(call.Target, singleton is not null ? l.Call(singleton.Target, null) : receiver is null ? null : p[0], receiver is null ? p : p[1..])));
+            var other = Member(l, _members, Links, $"{OtherMethod}{n}", types, call.Type, true, Visibility.Private, p => Other(p, null, link, null));
+            return Member(l, _members, Links, $"{CallMethod}{n}", types, call.Type, true, Visibility.Internal, p => Guarded(p, null, link, other));
+        }
+        var self = (ModuleType)receiver!.Type;
+        Member(l, _members, Links, $"{LinkMethod}{n}", [target.DeclaringType, .. types], call.Type, true, Visibility.Private, p => Result(l, l.Call(call.Target, p[0], p[1..])));
+        EmitExpr This() => l.Load(l.ThisAt(self));
+        var baseLink = Member(l, _ofHalf, self, $"{BaseLinkMethod}{n}", types, call.Type, false, Visibility.Private, p => Result(l, l.BaseCall(self, call.Target, p)));
+        var baseOther = Member(l, _ofHalf, self, $"{BaseOtherMethod}{n}", types, call.Type, false, Visibility.Private, p => Other(p, This, baseLink, self));
+        return Member(l, _ofHalf, self, $"{BaseCallMethod}{n}", types, call.Type, false, Visibility.Private, p => Guarded(p, This, baseLink, baseOther));
+
+        EmitExpr Missing() => l.Load(l.FieldAt(null, new FieldRef(Links, MissingField, Answer, true)));
+        ImmutableArray<EmitStmt> Guarded(ImmutableArray<EmitExpr> p, Func<EmitExpr>? instance, MethodRef link, MethodRef other) =>
+            [l.If(l.IsNull(Missing(), negated: true), l.Block(Ending(l, l.Call(other, instance?.Invoke(), p)))), .. Result(l, l.Call(link, instance?.Invoke(), p))];
+        // the method that the link names is there and another link's is not, or it is looked for in the object's class
+        ImmutableArray<EmitStmt> Other(ImmutableArray<EmitExpr> p, Func<EmitExpr>? instance, MethodRef link, ModuleType? subclass)
+        {
+            ImmutableArray<EmitExpr> all = instance is null ? p : [instance(), .. p];
+            var found = l.Call(RuntimeRefs.MethodLinks.Invoke, Missing(), l.Constant(Int, n), l.Constant(Str, owner), l.Constant(Str, method), l.Constant(Str, target.Name),
+                subclass is null ? l.Constant(RuntimeRefs.Types.Type, null) : l.TypeOf(subclass),
+                l.ArrayInit(Object, [.. all.Select(a => l.Convert(a, Object, IsValue(a.Type) ? ConversionKind.Box : ConversionKind.Reference))]));
+            return [l.If(l.Call(RuntimeRefs.MethodLinks.Lacks, Missing(), l.Constant(Int, n)), l.Block(EmitTypeText.Is(call.Type, Primitive.Void)
+                    ? [l.Do(found), l.Return()]
+                    : [l.Return(l.Convert(found, call.Type, IsValue(call.Type) ? ConversionKind.Unbox : ConversionKind.Reference))])),
+                .. Result(l, l.Call(link, instance?.Invoke(), p))];
+        }
     }
 
-    /// <summary>The link of a base call, which only the class <paramref name="self"/> may make: the link and its guarded call are two private methods of that class
-    /// (<see cref="TakeMembers"/>), and the module's type of the link holds the answer alone.</summary>
-    private MethodRef DeclareBase(EmitBuilder l, Call call, ModuleType self, ImmutableArray<EmitType> types, string owner, string method)
+    private static bool IsValue(EmitType type) => EmitDeclarationChecker.IsValueType(NoDeclaredTypes, type);
+
+    /// <summary>Declare a method of <paramref name="holder"/> among <paramref name="members"/>, whose body <paramref name="body"/> makes of its parameters' values.</summary>
+    private static MethodRef Member(EmitBuilder l, List<EmitMember> members, ModuleType holder, string name, ImmutableArray<EmitType> types, EmitType returns, bool isStatic, Visibility visibility,
+        Func<ImmutableArray<EmitExpr>, ImmutableArray<EmitStmt>> body)
     {
-        int n = _types.Count;
-        var parameters = Parameters(l, types);
-        var values = Values(l, parameters);
-        var link = new MethodRef(self, $"__BaseLink{n}", types, call.Type, false, 0);
-        var invoke = link with { Name = $"__BaseCall{n}" };
-        _ofHalf.Add(Method(l, link.Name, parameters, call.Type, isStatic: false, Visibility.Private, Result(l, l.BaseCall(self, call.Target, values))));
-        _ofHalf.Add(Method(l, invoke.Name, parameters, call.Type, isStatic: false, Visibility.Private,
-            [Guard(l, LinkType(n), owner, method), .. Result(l, l.Call(link, l.Load(l.ThisAt(self)), values))]));
-        _types.Add(LinkDecl(l, n, self, link.Name));
-        return invoke;
+        ImmutableArray<ParameterDecl> parameters = [.. types.Select((t, i) => l.Stamp(new ParameterDecl($"p{i}", t, Nullability.Oblivious, null)))];
+        members.Add(l.Stamp(new MethodDecl(name, parameters, returns, Nullability.Oblivious, isStatic, visibility, l.Block(body([.. types.Select((t, i) => (EmitExpr)l.Load(l.ParamAt(i, $"p{i}", t)))])), [])));
+        return new MethodRef(holder, name, types, returns, isStatic, 0);
     }
 
-    private static ModuleType LinkType(int n) => new($"{ModuleNamespace.MethodLinksClass}.L{n}");
-
-    /// <summary>The type of link <paramref name="n"/>: what <c>MethodLink.Fault</c> answers of the method <paramref name="link"/> of <paramref name="holder"/>, and <paramref name="methods"/>.</summary>
-    private static TypeDecl LinkDecl(EmitBuilder l, int n, ModuleType holder, string link, params ImmutableArray<EmitMember> methods) =>
-        l.Stamp(new TypeDecl($"L{n}", TypeDeclKind.StaticClass, Visibility.Internal, [],
-            [l.Stamp(new FieldDecl(FaultField, Str, Nullability.Nullable, IsStatic: true, IsReadOnly: true, Visibility.Internal, [],
-                l.Call(RuntimeRefs.MethodLink.Fault, null, l.TypeOf(holder), l.Constant(Str, link)))), .. methods], []));
-
-    private static EmitStmt Guard(EmitBuilder l, ModuleType type, string owner, string method)
-    {
-        EmitExpr Fault() => l.Load(l.FieldAt(null, new FieldRef(type, FaultField, Str, true)));
-        return l.If(l.IsNull(Fault(), negated: true),
-            l.Block(l.Throw(l.Call(RuntimeRefs.MethodLink.NotFound, null, l.Constant(Str, owner), l.Constant(Str, method), Fault()))));
-    }
+    /// <summary>What <paramref name="call"/> returns, returned; a call of a method of no result ends the block it is in.</summary>
+    private static ImmutableArray<EmitStmt> Ending(EmitBuilder l, Call call) => EmitTypeText.Is(call.Type, Primitive.Void) ? [l.Do(call), l.Return()] : [l.Return(call)];
 
     private static ImmutableArray<EmitStmt> Result(EmitBuilder l, Call call) => EmitTypeText.Is(call.Type, Primitive.Void) ? [l.Do(call)] : [l.Return(call)];
-
-    private static MethodDecl Method(EmitBuilder l, string name, ImmutableArray<ParameterDecl> parameters, EmitType returns, bool isStatic, Visibility visibility, ImmutableArray<EmitStmt> body) =>
-        l.Stamp(new MethodDecl(name, parameters, returns, Nullability.Oblivious, isStatic, visibility, l.Block(body), []));
-
-    private static ImmutableArray<ParameterDecl> Parameters(EmitBuilder l, ImmutableArray<EmitType> types) =>
-        [.. types.Select((t, i) => l.Stamp(new ParameterDecl($"p{i}", t, Nullability.Oblivious, null)))];
-
-    private static ImmutableArray<EmitExpr> Values(EmitBuilder l, ImmutableArray<ParameterDecl> parameters) =>
-        [.. parameters.Select((p, i) => (EmitExpr)l.Load(l.ParamAt(i, p.Name, p.Type)))];
 
     /// <summary>The receiver as the type that declares the member: an upcast is stated, because it stands as an argument (rule B2).</summary>
     private static EmitExpr As(EmitBuilder b, EmitExpr receiver, EmitType declaring) =>
         EmitTypeText.Same(receiver.Type, declaring) ? receiver : b.Convert(receiver, declaring, ConversionKind.Reference, isImplicit: false);
 
-    /// <summary>The class holding the type of every link, or null when no statement names a member of another module. Called once, after the last unit has been emitted.</summary>
+    /// <summary>The class of the links, or null when no statement names a member of another module. Called once, after the last unit has been emitted.</summary>
     public TypeDecl? Emit()
     {
-        if (_types.Count == 0) return null;
+        if (_links.Count == 0) return null;
         var b = new EmitBuilder();
         using var family = b.Family(EmitFamily.ObjectOrientedUnits);
-        return b.Stamp(new TypeDecl(ModuleNamespace.MethodLinksClass, TypeDeclKind.StaticClass, Visibility.Internal, [], [.. _types], []));
+        return b.Stamp(new TypeDecl(ModuleNamespace.MethodLinksClass, TypeDeclKind.StaticClass, Visibility.Internal, [],
+            [b.Stamp(new FieldDecl(MissingField, Answer, Nullability.Nullable, IsStatic: true, IsReadOnly: true, Visibility.Internal, [], b.Call(RuntimeRefs.MethodLinks.Missing, null, b.TypeOf(Links)))), .. _members], []));
     }
 }

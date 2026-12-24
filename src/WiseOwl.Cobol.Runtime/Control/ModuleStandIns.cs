@@ -7,34 +7,33 @@ using System.Runtime.Loader;
 
 namespace WiseOwl.Cobol.Runtime;
 
-/// <summary>⛔ THE MODULES THIS PROCESS NAMES AND CANNOT USE (DESIGN-external-repository §15.4): one <see cref="ModuleStandIn"/> for each that is not deployed, or is
-/// deployed and cannot be loaded, before any code that names a type of it is compiled. The registration of a
-/// module asks every module it names a type of for its versions (<see cref="ProgramCatalog.RegisterModule"/>), so such a module is met
-/// there, once, and a statement pays nothing. The table is the process's and not a run unit's, because an assembly the CLR
-/// has bound stays bound.</summary>
-internal static partial class ModuleStandIns
+/// <summary>⛔ THE MODULES THIS PROCESS NAMES AND CANNOT LOAD (DESIGN-external-repository §15.4): one <see cref="ModuleStandIn"/> for each,
+/// loaded before any code that names a type of it is compiled. The registration of a module asks every module it names a type of for its versions (<see cref="ProgramCatalog.RegisterModule"/>), so one
+/// that is absent or damaged is met there, once, and a statement pays nothing. The table is the process's and not a run unit's, because an assembly the CLR
+/// has bound stays bound.
+/// <para>The stand-in of an ABSENT module is in the load context of the module that names it. A DAMAGED file cannot be stood in for there: the CLR's own search finds the file first, for every reference
+/// and for an image given to the context, and answers with its failure. Its stand-in is in a load context of its own, and a module that names it, directly or through another module, runs there
+/// (<see cref="RegisterApart"/>). ⛔ NO MODULE RUNS IN BOTH, or a class would have two factory objects (§2023:8.6.4): where a module runs depends on what its metadata names and
+/// on which files are damaged, and on nothing else. What a module names does not change; a module that has been admitted in the application's context has every module it names bound
+/// there, which the CLR never undoes; and a file once found damaged is taken for damaged from then on (<see cref="RunsApart"/>). <see cref="Admit"/> refuses a module that would break this.</para></summary>
+internal static class ModuleStandIns
 {
     private static readonly Lock Gate = new();
     private static readonly List<(ModuleStandIn StandIn, Assembly Assembly, string Problem)> Loaded = [];
 
-    /// <summary>The load context of the modules that name one that cannot be loaded, or null while there is none.</summary>
+    /// <summary>The load context of the modules that name a damaged one, or null while there is none.</summary>
     private static ApartContext? s_apart;
 
-    /// <summary>A member of the stand-in <paramref name="id"/> reached while a registration asks the modules for their versions: its module was found unusable before.</summary>
+    /// <summary>The modules admitted to a run unit of this process, by assembly name, and whether each runs in the context apart.</summary>
+    private static readonly Dictionary<string, bool> Admitted = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>A member of the stand-in <paramref name="id"/> reached while a registration asks the modules for their versions: its module was found absent before.</summary>
     internal sealed class ReachedException(int id) : Exception
     {
         public int Id { get; } = id;
     }
 
-    /// <summary>The deployed class or interface <paramref name="type"/> does not conform to <paramref name="to"/>, to which a module compiled with another version of it converts it
-    /// (<see cref="ProgramRegistry.Conforms"/>).</summary>
-    internal sealed class NotConformingException(Type type, Type to)
-        : TypeLoadException($"'{ClassOf(type.Name)}' of the module deployed does not inherit from or implement '{ClassOf(to.Name)}'")
-    {
-        public Type Type { get; } = type;
-    }
-
-    /// <summary>What is wrong with the module <paramref name="assembly"/> stands in for, or null for an assembly that stands in for none.</summary>
+    /// <summary>What is wrong with the module that <paramref name="assembly"/> stands in for, or null for an assembly that stands in for none.</summary>
     public static string? ProblemOf(Assembly assembly)
     {
         lock (Gate) return Loaded.FirstOrDefault(s => s.Assembly == assembly).Problem;
@@ -46,7 +45,7 @@ internal static partial class ModuleStandIns
         lock (Gate) return Loaded[id].Problem;
     }
 
-    /// <summary>Null when the stand-in <paramref name="id"/> has everything the module <paramref name="requirer"/> needs of the module it stands in for, else why that module cannot run. The
+    /// <summary>Null when the stand-in <paramref name="id"/> has everything the module <paramref name="requirer"/> needs of the absent one, else why that module cannot run. The
     /// stand-in lacks something only when <paramref name="requirer"/> was in no place the runtime looks when it was made.</summary>
     public static string? Refusal(int id, Assembly requirer)
     {
@@ -71,23 +70,20 @@ internal static partial class ModuleStandIns
     }
 
     /// <summary>Load a stand-in for each module of <paramref name="missing"/>: the module that names it, and the CLR's report that it finds or can load no such
-    /// assembly. Returns null, or why one cannot be stood in for: the report names something other than a module whose types the code names.</summary>
-    /// <param name="missing">What the walk of a registration met.</param>
-    /// <param name="apart">Whether an assembly of one of the names is there and cannot be loaded. The CLR's own search precedes an assembly given to the context the
-    /// application runs in, and answers each reference with its failure, so that module's stand-in is in a load context apart, and only a module of
-    /// that context finds it: the module being registered has to run there (<see cref="RegisterApart"/>).</param>
+    /// assembly. Returns null, or why one cannot be stood in for: the report names something other than a module whose types the code
+    /// names, or the file is damaged and the module that names it is in a load context that a host made, which has its own ways to find a module.</summary>
     [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "Behind RuntimeFeatures.DynamicProbe; the image loaded names only members that untrimmed modules deployed beside the application name (DESIGN-external-repository §15.5).")]
-    public static string? Supply(IReadOnlyList<(Assembly Requirer, Exception Report)> missing, out bool apart)
+    public static string? Supply(IReadOnlyList<(Assembly Requirer, Exception Report)> missing)
     {
-        apart = false;
         lock (Gate)
         {
             using var modules = new DeployedModules();
             foreach (var (requirer, report) in missing)
             {
                 var name = Array.Find(requirer.GetReferencedAssemblies(), a => a.FullName == FileNameOf(report));
+                if (name is null) return CodeLoadFaults.FaultText(report);
+                if (s_apart?.StandInOf(name) is not null) continue;
                 var context = AssemblyLoadContext.GetLoadContext(requirer) ?? AssemblyLoadContext.Default;
-                if (name is null || context is ApartContext && FileOf(name) is not null) return CodeLoadFaults.FaultText(report);
                 // A module of the context apart finds an absent module where the application's own modules do, so both name one type.
                 if (context is ApartContext) context = AssemblyLoadContext.Default;
                 if (context.Assemblies.Any(a => AssemblyName.ReferenceMatchesDefinition(a.GetName(), name)))   // another module of the walk names it too, or another run unit met it at the same time
@@ -96,81 +92,32 @@ internal static partial class ModuleStandIns
                     if (known >= 0 && !Serves(known, requirer, modules)) return Unserved(known);
                     continue;
                 }
-                try { Load(context, name, AbsentReason(name), modules); }
-                catch (Exception e) when (e is BadImageFormatException or FileLoadException)
-                {
-                    apart = true;
-                    s_apart ??= new ApartContext();
-                    if (s_apart.StandInOf(name) is null)
-                        s_apart.Add(Load(s_apart, name, $"the module '{name.Name}' is deployed and cannot be loaded ({WhyNotLoaded(name) ?? CodeLoadFaults.FaultText(e)})", modules));
-                }
+                // An application whose CLR does not look at the file (SiblingAssemblies) is answered as one whose CLR does.
+                string? damage = WhyNotLoaded(name);
+                if (damage is null)
+                    try
+                    {
+                        // A context that a host made finds a damaged file by its own means and still takes the stand-in.
+                        Load(context, name, report is FileNotFoundException ? $"the module '{name.Name}' is not deployed" : Damaged(name, CodeLoadFaults.FaultText(report)), modules);
+                        continue;
+                    }
+                    // The CLR's own search precedes the image given to it, so a file of the name it cannot load is reported here.
+                    catch (Exception e) when (e is BadImageFormatException or FileLoadException) { damage = CodeLoadFaults.FaultText(e); }
+                string problem = Damaged(name, damage);
+                if (context != AssemblyLoadContext.Default) return problem;
+                s_apart ??= new ApartContext();
+                s_apart.Add(Load(s_apart, name, problem, modules));
             }
             return null;
         }
     }
 
-    /// <summary>Whether <paramref name="module"/> is a module of the context apart.</summary>
-    public static bool IsApart(Assembly module) => AssemblyLoadContext.GetLoadContext(module) is ApartContext;
-
-    /// <summary>Load a stand-in in the context apart for each deployed module that lacks a type one of <paramref name="users"/> names: a class that is gone, an assembly of the name
-    /// that is no COBOL module, or a class that is there and is not what its users were compiled with. What the deployed module does have is reached through the stand-in. Returns null, or why it cannot be done.</summary>
-    /// <param name="users">The modules whose types the CLR could not load, each with its report.</param>
-    /// <param name="root">The module being registered, which has to run whatever it inherits from.</param>
-    /// <param name="made">Whether a stand-in is there for one of them.</param>
-    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "Behind RuntimeFeatures.DynamicProbe; the types resolved are the ones an untrimmed module deployed beside the application names (DESIGN-external-repository §15.5).")]
-    public static string? Replace(IReadOnlyList<(Assembly Module, TypeLoadException Report)> users, Assembly root, out bool made)
-    {
-        made = false;
-        lock (Gate)
-        {
-            using var modules = new DeployedModules();
-            s_apart ??= new ApartContext();
-            var others = users.Select(u => (u.Report as NotConformingException)?.Type).OfType<Type>().Select(t => (t.Assembly.GetName().Name!, t.Namespace ?? "", t.Name)).ToHashSet();
-            // A type the module declares and the CLR cannot load may fail for a type that is gone from a third module. With the stand-in for that one it loads, in the
-            // context apart, so the types that are gone come first.
-            foreach (bool gone in (ReadOnlySpan<bool>)[true, false])
-                foreach (var (user, report) in users)
-                    // A module with a class of a FINAL superclass cannot be used itself, so what else it lacks matters to none of its users.
-                    if (!(gone && user != root && DeployedModules.Of(user) is { } module && FinalSuperclassOf(module, modules) is not null))
-                        foreach (var name in Lacking(user, report, gone, modules))
-                        {
-                            made = true;
-                            if (StandBefore(name, user, report, others, root, modules) is { } problem) return problem;
-                        }
-            if (made) return null;
-            // Everything the module names is there, and one of its own classes does not load: a superclass or interface of it is no longer what the class was compiled with, a method
-            // it overrides being FINAL, say, or an interface having a method more.
-            foreach (var (user, report) in users.Where(u => u.Module == root))
-                foreach (var super in SuperclassesOfUnloaded(root))
-                    if (Array.Find(root.GetReferencedAssemblies(), a => a.Name == super.Assembly) is { } name)
-                    {
-                        made = true;
-                        others.Add(super);
-                        if (StandBefore(name, user, report, others, root, modules) is { } problem) return problem;
-                    }
-            return null;
-        }
-    }
+    private static string Damaged(AssemblyName name, string damage) => $"the module '{name.Name}' is deployed and cannot be loaded ({damage})";
 
     [RequiresUnreferencedCode("Loads an assembly.")]
-    private static string? StandBefore(AssemblyName name, Assembly user, TypeLoadException report, HashSet<(string Assembly, string Namespace, string Name)> others, Assembly root, DeployedModules modules)
+    private static Assembly Load(AssemblyLoadContext context, AssemblyName name, string problem, DeployedModules modules)
     {
-        if (s_apart!.StandInOf(name) is { } made)
-        {
-            int known = Loaded.FindIndex(s => s.Assembly == made);
-            return Serves(known, user, modules) && !others.Any(t => t.Assembly == name.Name && Loaded[known].StandIn.Forwards(t.Namespace, t.Name)) ? null : Unserved(known);
-        }
-        string why = modules.Find(name.Name!) is { } home && FinalSuperclassOf(home, modules) is { } final ? $"a class of it inherits from '{final}', which is FINAL"
-            : report is NotConformingException ? report.Message : CodeLoadFaults.FaultText(report);
-        var types = TypesOf(name, others, root, modules, ref why);
-        s_apart.Add(Load(s_apart, name, $"the module '{name.Name}' that is deployed is not the one its users were compiled with ({why})", modules, types));
-        return null;
-    }
-
-    [RequiresUnreferencedCode("Loads an assembly.")]
-    private static Assembly Load(AssemblyLoadContext context, AssemblyName name, string problem, DeployedModules modules, IReadOnlySet<(string, string)>? deployed = null)
-    {
-        var standIn = new ModuleStandIn(Loaded.Count, name, deployed ?? new HashSet<(string, string)>());
+        var standIn = new ModuleStandIn(Loaded.Count, name);
         // Every module's needs, not those of the module that met it alone: an assembly is bound once, and a module loaded later must find in it what it names.
         foreach (var module in modules.All) standIn.Read(module, modules.Find);
         var assembly = context.LoadFromStream(standIn.Image());
@@ -178,9 +125,37 @@ internal static partial class ModuleStandIns
         return assembly;
     }
 
-    /// <summary>Register the module <paramref name="module"/>, whose registration member is that of <paramref name="registrar"/>, as it is loaded in the context where the module that cannot be loaded has its
-    /// stand-in (<see cref="Supply"/>). Its programs and classes run there, on the one runtime; a module that names nothing of the unusable one is shared with
-    /// the application. Returns null, or why it cannot be done.</summary>
+    /// <summary>Whether the module <paramref name="module"/>, loaded in the application's context, names a damaged one, directly or through another, and so has to run in the context apart.</summary>
+    public static bool RunsApart(Assembly module)
+    {
+        if (Volatile.Read(ref s_apart) is null) return false;   // the ordinary case: no file is damaged
+        lock (Gate)
+        {
+            if (s_apart is not { } apart || AssemblyLoadContext.GetLoadContext(module) != AssemblyLoadContext.Default || DeployedModules.Of(module) is not { } metadata) return false;
+            using var modules = new DeployedModules();
+            return apart.Needs(metadata, modules);
+        }
+    }
+
+    /// <summary>Note that the modules <paramref name="admitted"/> run where they are loaded. Returns null, or why one of them cannot: it runs in the other context already.</summary>
+    public static string? Admit(IReadOnlyList<Assembly> admitted)
+    {
+        lock (Gate)
+        {
+            foreach (var module in admitted)
+            {
+                string name = module.GetName().Name!;
+                bool apart = AssemblyLoadContext.GetLoadContext(module) is ApartContext;
+                if (Admitted.TryGetValue(name, out bool before) && before != apart)
+                    return $"the module '{name}' runs in this process already, and what it names has since become impossible to load";
+            }
+            foreach (var module in admitted) Admitted[module.GetName().Name!] = AssemblyLoadContext.GetLoadContext(module) is ApartContext;
+            return null;
+        }
+    }
+
+    /// <summary>Register the module <paramref name="module"/>, whose registration member is that of <paramref name="registrar"/>, as it is loaded in the context where the damaged module has its
+    /// stand-in. Returns null, or why it cannot be done.</summary>
     [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "Behind RuntimeFeatures.DynamicProbe; the module is an untrimmed assembly deployed beside the application (DESIGN-external-repository §15.5).")]
     [UnconditionalSuppressMessage("Trimming", "IL2075", Justification = "The type is the registrar that is running, found again by its name in the same file.")]
     [UnconditionalSuppressMessage("SingleFile", "IL3000", Justification = "A module of a single-file application has no file, and the answer says so.")]
@@ -205,13 +180,6 @@ internal static partial class ModuleStandIns
     private static string? FileOf(AssemblyName name) =>
         Path.Combine(AppContext.BaseDirectory, name.Name + ".dll") is var file && File.Exists(file) ? file : null;
 
-    /// <summary>What is wrong with the module <paramref name="name"/>, which neither the CLR nor <see cref="SiblingAssemblies"/> finds: it is not deployed, or, where the CLR does not look at the
-    /// application's directory, the file of its name there is no COBOL module of that name.</summary>
-    private static string AbsentReason(AssemblyName name) =>
-        WhyNotLoaded(name) is { } damaged ? $"the module '{name.Name}' is deployed and cannot be loaded ({damaged})"
-        : FileOf(name) is { } file ? $"the module '{name.Name}' is not deployed: '{file}' is no COBOL module of that name"
-        : $"the module '{name.Name}' is not deployed";
-
     /// <summary>What is wrong with the file of the assembly <paramref name="name"/> beside the application, or null when there is none or nothing is found wrong with it.</summary>
     private static string? WhyNotLoaded(AssemblyName name)
     {
@@ -227,9 +195,9 @@ internal static partial class ModuleStandIns
         }
     }
 
-    /// <summary>⛔ THE CONTEXT APART: the stand-ins for the modules that are deployed and cannot be loaded, and the modules that name one of them, directly or through
-    /// another module. Every other assembly, the runtime first of all, is the application's own, so a type the two share is one type.</summary>
-    private sealed class ApartContext() : AssemblyLoadContext("COBOL modules that name a module that cannot be loaded")
+    /// <summary>The load context of the modules that name a damaged one, directly or through another module, and of the damaged one's stand-in. Every other assembly, the runtime first of all, is the
+    /// application's own, so a type the two contexts share is one type.</summary>
+    private sealed class ApartContext() : AssemblyLoadContext("COBOL modules that name a damaged module")
     {
         private readonly Dictionary<string, Assembly> _standIns = new(StringComparer.OrdinalIgnoreCase);
 
@@ -245,14 +213,13 @@ internal static partial class ModuleStandIns
         {
             lock (Gate)
             {
-                if (assemblyName.Version == ModuleStandIn.DeployedVersion) return Default.LoadFromAssemblyName(new AssemblyName(assemblyName.Name!));   // a type a stand-in forwards
                 if (StandInOf(assemblyName) is { } standIn) return standIn;
                 using var modules = new DeployedModules();
                 return modules.Find(assemblyName.Name!) is { } module && Needs(module, modules) && FileOf(assemblyName) is { } file ? LoadFromAssemblyPath(file) : null;
             }
         }
 
-        /// <summary>Whether <paramref name="module"/> names a module stood in for here, directly or through another, so that it has to run here.</summary>
+        /// <summary>Whether <paramref name="module"/> names a module stood in for here, directly or through another.</summary>
         public bool Needs(MetadataReader module, DeployedModules modules) => NamesStandIn(module, modules, []);
 
         private bool NamesStandIn(MetadataReader module, DeployedModules modules, HashSet<string> asked) =>
