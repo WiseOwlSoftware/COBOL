@@ -3,6 +3,6 @@
  "rule-digest": "f25bb42c62ff",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Editions/ReservedWords.Table.cs#ReservedWords; src/WiseOwl.Cobol.Editions/ReservedWords.cs#ReservedWords",
- "test-ref": "conformance:cases/8.3.2-COBOL-words/pb301-column-reserved-at-every-edition",
- "notes": "§2014:8.9 Table 1. Freeing COLUMN would compile the case instead of refusing it (COBOL0901). Arms: COLUMN: this case; the other words of the table: probe only, all 152 words of the table (Table 1 counted with FLOAT-DECIMAL-16) refused as an index-name at 2014. As a level-01 name, BASED, DISPLAY, DYNAMIC, JUST, JUSTIFIED, SYNC and SYNCHRONIZED compile as clauses of an unnamed entry, not as names."
+ "test-ref": "conformance:cases/8.3.2-COBOL-words/pb301-column-reserved-at-every-edition; conformance:cases/8.9@2014-Reserved-words/suite14_words_of_other_editions_as_names",
+ "notes": "§2014:8.9 Table 1. Freeing COLUMN would compile the case instead of refusing it (COBOL0901). Arms: COLUMN: this case; the whole table: ReservedWordsDriftTests.The2014Flag_IsTheReservedWordListOfThe2014Text holds the 2014 list to the text, and ReservedWordMigrationGateDriftTests holds every listed word refused. The words that only another edition reserves are free: suite14_words_of_other_editions_as_names."
 }

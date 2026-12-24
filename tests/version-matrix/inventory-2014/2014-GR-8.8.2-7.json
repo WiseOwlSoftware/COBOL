@@ -3,6 +3,6 @@
  "rule-digest": "b0b748243266",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/CobolBool.cs#Combine",
- "test-ref": "conformance:cases/8.8@2002-Expressions/2002-GR-8_8_2-7; conformance:cases/8.8.2-Boolean-expressions/gr_8_8_2_9_unequal_lengths",
- "notes": "§2014:8.8.2 GR7. Arms: positional operation and right extension of the shorter operand (the case prints 0110/1000/1110; left extension gives other digits); operands of differing usage (probe only, usage draft matches)."
+ "test-ref": "conformance:cases/8.8@2002-Expressions/2002-GR-8_8_2-7; conformance:cases/8.8.2-Boolean-expressions/gr_8_8_2_9_unequal_lengths; conformance:cases/8.8.2-Boolean-expressions/suite14_boolean_operands_of_each_usage",
+ "notes": "§2014:8.8.2 GR7. Arms: positional operation and right extension of the shorter operand (the case prints 0110/1000/1110; left extension gives other digits); operands of differing usage (suite14_boolean_operands_of_each_usage)."
 }

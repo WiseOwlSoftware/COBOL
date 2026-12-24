@@ -3,6 +3,6 @@
  "rule-digest": "b1a09b828ce0",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#ifStatement; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ControlFlowBinder.cs#BindIf",
- "test-ref": "conformance:cases/14.5.3.2-Explicit-scope-termination/l1_if_nested_else_endif_match",
- "notes": "§2014:14.9.18.2 SR2. Each shape S1-S4 prints differently under the other ELSE/END-IF matching. Arms: nesting in statement-1 and ELSE/END-IF matching: the case (accept list lacks 2014, matches there); nesting in statement-2: probe only."
+ "test-ref": "conformance:cases/14.5.3.2-Explicit-scope-termination/l1_if_nested_else_endif_match; conformance:cases/14.9.19-IF/suite14_if_statement_2_forms",
+ "notes": "§2014:14.9.18.2 SR2. Each shape S1-S4 prints differently under the other ELSE/END-IF matching. Arms: nesting in statement-1 and ELSE/END-IF matching: the case (accept list lacks 2014, matches there); nesting in statement-2: suite14_if_statement_2_forms."
 }

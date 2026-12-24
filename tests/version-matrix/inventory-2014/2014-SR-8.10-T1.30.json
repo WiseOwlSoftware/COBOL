@@ -3,6 +3,6 @@
  "rule-digest": "24f73c35ae1c",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolWords.g4#cobolWord; src/WiseOwl.Cobol.Editions/ContextSensitiveWords.Table.cs#ContextSensitiveWords.Entries",
- "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-SR-8_10-T1_22; conformance:cases/11.3@2002-FACTORY-PARAGRAPH/g2fac01_factory_conforms; conformance:cases/11.3-CLASS-ID/pb759_parameterized_class",
- "notes": "§2014:8.10. Reserving IMPLEMENTS everywhere would refuse T1_22; not recognizing it would refuse the other two. Arms: FACTORY paragraph: g2fac01_factory_conforms; OBJECT paragraph: pb759; user-defined word elsewhere: T1_22."
+ "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-SR-8_10-T1_22; conformance:cases/11.3@2002-FACTORY-PARAGRAPH/g2fac01_factory_conforms; conformance:cases/11.3-CLASS-ID/pb759_parameterized_class; conformance:cases/8.10-Context-sensitive-words/suite14_context_sensitive_words_as_names",
+ "notes": "§2014:8.10. Reserving IMPLEMENTS everywhere would refuse T1_22; not recognizing it would refuse the other two. Arms: FACTORY paragraph: g2fac01_factory_conforms; OBJECT paragraph: pb759; user-defined word elsewhere: T1_22. Also suite14_context_sensitive_words_as_names."
 }

@@ -3,6 +3,6 @@
  "rule-digest": "a045d112dcfd",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindSignConditionOn; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#IsFormat2FloatSign",
- "test-ref": "conformance:cases/8.8.4.7-Simple-sign-condition/pb171_sign_condition_operands; conformance:cases/8.8.4.7-Simple-sign-condition/pb1471_sign_condition_float_partition",
- "notes": "§2014:8.8.4.1.6.2 SR1. Arms: single numeric items and expressions accepted (pb171); a float item alone takes format 2 and in parentheses format 1 (pb171, pb1471); a non-numeric operand is refused COBOL0844 (probe only)."
+ "test-ref": "conformance:cases/8.8.4.7-Simple-sign-condition/pb171_sign_condition_operands; conformance:cases/8.8.4.7-Simple-sign-condition/pb1471_sign_condition_float_partition; conformance:cases/8.8.4.7-Simple-sign-condition/suite14_sign_condition_operand_control; conformance:cases/8.8.4.7-Simple-sign-condition/suite14-sign-condition-alphanumeric",
+ "notes": "§2014:8.8.4.1.6.2 SR1. Arms: single numeric items and expressions accepted (pb171); a float item alone takes format 2 and in parentheses format 1 (pb171, pb1471); a non-numeric operand is refused COBOL0844 (suite14_sign_condition_operand_control and suite14-sign-condition-alphanumeric)."
 }

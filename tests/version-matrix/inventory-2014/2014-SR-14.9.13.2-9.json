@@ -3,6 +3,6 @@
  "rule-digest": "becfa137b0b3",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ControlFlowBinder.cs#BindExitFunction",
- "test-ref": "conformance:cases/14.8.13@2002-EXIT-STATEMENT/g2_exit_function_ends_function; conformance:cases/14.8.13@2002-EXIT-STATEMENT/g2-exit-function-in-program",
- "notes": "§2014:14.9.13.2 SR9. Arms: accepted in a function; refused in a program (COBOL0827); in a method: probe only (refused COBOL0827, draft 2014-SR-14.9.13.2-9)."
+ "test-ref": "conformance:cases/14.8.13@2002-EXIT-STATEMENT/g2_exit_function_ends_function; conformance:cases/14.8.13@2002-EXIT-STATEMENT/g2-exit-function-in-program; conformance:cases/14.9.13@2014-EXIT-statement/suite14_exit_function_and_method_control; conformance:cases/14.9.13@2014-EXIT-statement/suite14-exit-function-in-method",
+ "notes": "§2014:14.9.13.2 SR9. Arms: accepted in a function; refused in a program (COBOL0827); in a method: suite14_exit_function_and_method_control and suite14-exit-function-in-method."
 }

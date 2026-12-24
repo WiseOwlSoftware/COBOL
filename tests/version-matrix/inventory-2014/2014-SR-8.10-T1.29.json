@@ -3,6 +3,6 @@
  "rule-digest": "258029ba5baa",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolWords.g4#cobolWord; src/WiseOwl.Cobol.Editions/ContextSensitiveWords.cs#ContextSensitiveWords",
- "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-SR-8_10-T1_21; conformance:cases/14.8.29@2002-READ-STATEMENT/g2rd-format-arms",
- "notes": "§2014:8.10. Reserving IGNORING everywhere would refuse T1_21; not recognizing it in the READ statement would refuse g2rd-format-arms. Arms: keyword in the READ statement: g2rd-format-arms; user-defined word elsewhere: T1_21."
+ "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-SR-8_10-T1_21; conformance:cases/14.8.29@2002-READ-STATEMENT/g2rd-format-arms; conformance:cases/8.10-Context-sensitive-words/suite14_context_sensitive_words_as_names",
+ "notes": "§2014:8.10. Reserving IGNORING everywhere would refuse T1_21; not recognizing it in the READ statement would refuse g2rd-format-arms. Arms: keyword in the READ statement: g2rd-format-arms; user-defined word elsewhere: T1_21. Also suite14_context_sensitive_words_as_names."
 }

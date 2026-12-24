@@ -369,12 +369,13 @@ AC"XEYXFYZX#AB"D
 ## Proven by
 
 <!-- generated:proven-by -->
-42 conformance-suite test(s) name a rule of this entry in their header:
+43 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.22-INSPECT/pb1907_inspect_converting_overlap`
 - `conformance-suite/cases/14.9.22-INSPECT/pb1907_inspect_replacing_overlap`
 - `conformance-suite/cases/14.9.22-INSPECT/pb8183_inspect_unsigned_as_alphanumeric`
 - `conformance-suite/cases/14.9.22-INSPECT/pb8184_inspect_signed_separate_characters`
+- `conformance-suite/cases/14.9.22-INSPECT/suite14_inspect_converting_signed_operand`
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/1985-FMT-VI_6_18_2`
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/1985-GR-VI_6_18_4-1`
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/1985-GR-VI_6_18_4-12`
