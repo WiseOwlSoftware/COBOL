@@ -14,6 +14,11 @@
 *> leftmost gives the number. §2023:15.59.4 RV3: the value of MAX has
 *> the size of the argument selected: B alone is greater than B C and
 *> is one character long, C A B is three.
+*> §2023:15.59.1: the maximum of an alphabetic and an alphanumeric
+*> argument is alphanumeric. NATIONAL-OF takes it, and a numeric item
+*> takes it, which takes no alphabetic value (§2023:14.9.25.3 Table
+*> 16). The characters that an alphabet does not name follow those that
+*> it names, so 42 is the greater there.
 *> Fails if a mixed or a national list is refused, if a tie gives the
 *> last position, or if MAX fills its value to one size.
 IDENTIFICATION DIVISION.
@@ -31,6 +36,10 @@ WORKING-STORAGE SECTION.
 01 AN PIC X(2) VALUE "CA".
 01 NA PIC N(2) VALUE N"BC".
 01 NU PIC S9(3) VALUE -7.
+01 DG PIC X(2) VALUE "42".
+01 N2 PIC 9(2).
+01 NAT PIC N(2).
+01 X2 PIC X(2).
 01 E PIC Z9.
 PROCEDURE DIVISION.
 MAIN-P.
@@ -58,4 +67,10 @@ MAIN-P.
     DISPLAY "LENGTH OF NATIONAL MAX " E
     MOVE FUNCTION MAX(NU 5 3) TO E
     DISPLAY "MAX NUMERIC " E
+    MOVE FUNCTION NATIONAL-OF(FUNCTION MAX(AL AN)) TO NAT
+    MOVE FUNCTION DISPLAY-OF(NAT) TO X2
+    DISPLAY "MAX MIXED [" X2 "]"
+    MOVE FUNCTION MAX(AL DG) TO N2
+    MOVE N2 TO E
+    DISPLAY "MAX MIXED TO NUMERIC " E
     STOP RUN.

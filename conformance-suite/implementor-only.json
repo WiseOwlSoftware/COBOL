@@ -2105,6 +2105,60 @@
       "quote": "The attributes of screen items are set as specified in the screen description entry",
       "argument": "The attributes show on the terminal alone, also those that a SET statement changes (its format 6: BELL, BLINK, HIGHLIGHT, LOWLIGHT, REVERSE-VIDEO, UNDERLINE) and that the initial state restores. No statement returns an attribute: an ACCEPT screen returns the values of the TO and USING items, the CRT status and the cursor locator, and a DISPLAY screen whether it was successful (§2002:14.8.10.3 GR18), and none of them depends on an attribute.",
       "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-3.jsonl"
+    },
+    "RV-15.4.1-p4": {
+      "citation": "§2023:15.4.1",
+      "quote": "the characteristics and representation of the returned value are defined by the implementor",
+      "argument": "(a) How many digits the temporary item has under native arithmetic and how it is held is the implementor's (Annex A.1 item 92). A program can see only the value, and that is the paragraph that follows (an approximation) or the rule of the function. (b) It forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-functions.jsonl"
+    },
+    "RV-15.4.1-p7": {
+      "citation": "§2023:15.4.1",
+      "quote": "its returned value is implementor-defined unless otherwise specified in the function definition",
+      "argument": "(a) Where a function's own definition fixes the value, that definition is the rule and has its own row; where it does not, the value is the implementor's. This paragraph adds no value of its own. (b) It forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-functions.jsonl"
+    },
+    "RV-15.38.4-2": {
+      "citation": "§2023:15.38.4 RV2",
+      "quote": "The implementor shall define the accuracy of the portion of the returned value that corresponds to the time format portion of the argument",
+      "argument": "(a) A duty of the implementor to document (Annex A.1 item 87). The accuracy is a relation between the value and the true time, which no program has; a program sees only a value in the format, and that is RV1. (b) It forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-functions.jsonl"
+    },
+    "RV-15.65.4-3": {
+      "citation": "§2023:15.65.4 RV3",
+      "quote": "If the runtime element that is specified by the keyword argument is not a COBOL runtime element, then the implementor shall document what value is returned",
+      "argument": "(a) The rule applies to a runtime element that is not COBOL. No portable program contains one, an implementation need support no other language, and the value is the implementor's to document (Annex A.1 item 134). (b) It forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-functions.jsonl"
+    },
+    "RV-15.65.4-6": {
+      "citation": "§2023:15.65.4 RV6",
+      "quote": "it is implementor defined what value is returned",
+      "argument": "(a) The whole value of the case the rule names, an activation from within a nested program, is the implementor's (Annex A.1 item 137). The two names of the next sentence are what it 'may be', so a test that takes either and refuses a third would refuse an implementation the text allows. (b) It forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-functions.jsonl"
+    },
+    "RV-15.80.3-3": {
+      "citation": "§2023:15.80.3 RV3",
+      "quote": "The implementor shall specify the precision to which this value is returned",
+      "argument": "(a) A duty of the implementor to document (Annex A.1 item 171). Whether the value has a fraction, and of how many digits, is the implementor's, and a value with none is one of them. That the value is the time of day in seconds is RV1 and RV2. (b) It forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-functions.jsonl"
+    },
+    "AR-15.83.3-4": {
+      "citation": "§2023:15.83.3 AR4",
+      "quote": "If native arithmetic is in effect, the usage restrictions for argument-1 shall be implementor-defined",
+      "argument": "(a) Which usages SMALLEST-ALGEBRAIC takes under native arithmetic is the implementor's (Annex A.1 item 180), so no usage is one that every implementation takes, or refuses, by this rule. (b) For the same reason no source text violates it on every implementation. The restrictions of the two standard modes are AR2 and AR3, with their own rows.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-functions.jsonl"
+    },
+    "RV-15.99.3-3": {
+      "citation": "§2023:15.99.3 RV3",
+      "quote": "The returned value shall denote the same time as the compilation date and time if provided in the listing and in the generated object code",
+      "argument": "(a) The comparison is with a time the implementor may or may not provide ('if provided'), in a listing whose medium and layout are the implementor's and in object code whose form the standard does not define; the representations and the precision 'may differ'. An implementation that provides neither meets the rule vacuously, and a program can read a listing only through an implementor-defined name and layout. That two references in one compilation unit agree is RV2. (b) It forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-functions.jsonl"
+    },
+    "GR-16.2.1.2-2": {
+      "citation": "§2023:16.2.1.2 GR2",
+      "quote": "If resources needed to create a new object are not available, the returned object reference is set to NULL",
+      "argument": "(a) The rule acts only when the resources are not available. What they are and when they run out is the implementation's and the machine's: a class whose object is too large may be refused at translation (§2023:4.5), a smaller object may be created without its storage being taken, and no number of objects is enough everywhere for a program that creates them until one fails. A program that shows a reference, or NULL with the condition, holds under every choice, but whether it reaches the second depends on the machine and not on the compiler. That New gives an object when it can is GR1. (b) It forbids no source text, so there is no violation to refuse. new_without_the_storage_for_the_object pins WiseOwl COBOL's handling.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-functions.jsonl"
     }
   }
 }

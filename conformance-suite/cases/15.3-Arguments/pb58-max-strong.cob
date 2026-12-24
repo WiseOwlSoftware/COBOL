@@ -4,7 +4,9 @@
 *> source-format: free
 *> portable: unverified
 *>---
-      *> PB58 - the argument-screen predicate the class column could not carry. ISO 15.59.3 r1: "nor shall it be a strongly-typed group item".
+*> §2023:15.59.3 AR1: argument-1 shall not be "of class boolean,
+*> message-tag, object, or pointer, nor shall it be a strongly-typed group
+*> item". SG is a group item of a type declared with STRONG.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. NEGMAXSTRONG.
        DATA DIVISION.

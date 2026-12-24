@@ -4,9 +4,11 @@
 *> source-format: free
 *> portable: unverified
 *>---
-      *> PB4635 review R1-2 - ISO §2023:15.19.3 AR5: "When the source-format is ANUM, argument-1 shall be a valid string of characters from the
-      *> program's alphanumeric coded character set." (cite.py --check OK), a string BT (usage bit) does not hold; the enclosing
-      *> parentheses of (BT) leave the representation as it is, so CONVERT((BT) ANUM NAT) is refused as CONVERT(BT ANUM NAT) is.
+*> §2023:15.19.3 AR5: "When the source-format is ANUM, argument-1 shall be
+*> a valid string of characters from the program's alphanumeric coded
+*> character set." BT is of usage bit, so it holds bits and no
+*> characters. The parentheses make an expression of it and leave its
+*> representation as it is.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. NEGCONVPARENBIT.
        DATA DIVISION.
