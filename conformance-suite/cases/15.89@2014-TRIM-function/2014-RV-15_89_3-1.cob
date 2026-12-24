@@ -17,7 +17,7 @@
        WORKING-STORAGE SECTION.
        01 X PIC X(8) VALUE "  A B   ".
        01 N PIC N(8) VALUE N"  A B   ".
-       01 R PIC X(10).
+       01 R PIC X(10) VALUE SPACES.
        01 RN PIC N(10).
        01 L PIC 9(2).
        01  L-E PIC Z9.

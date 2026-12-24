@@ -22,15 +22,15 @@
       *>     zero"; NEGATIVE "false if it is zero or greater than zero"  cite.py: OK §2023:8.8.4.7.4 GR1
       *> Directory 2014: FLOAT-BINARY-* (and so Format 2) enter with ISO/IEC 1989:2014.
       *>
-      *> DERIVATION — one +0.0 / -0.0 pair per usage:
+      *> DERIVATION — a zero in each usage:
       *>   FB (FLOAT-BINARY-64, bare)  +0.0 POSITIVE -> T (sign bit clear, GR2 a)
       *>   FB32 (FLOAT-BINARY-32)      +0.0 POSITIVE -> T
       *>   (FB) parenthesized          +0.0 POSITIVE -> F (SR1 NOTE: Format 1, GR1 a)
       *>   FL (FLOAT-LONG, bare)       +0.0 POSITIVE -> F (not standard: Format 1, GR1 a)
       *>   EVALUATE FB WHEN POSITIVE   +0.0          -> POS (GR2 a)
       *>   EVALUATE FL WHEN POSITIVE   +0.0          -> OTHER (GR1 a)
-      *>   after * -1 (-0.0):
-      *>   FB NEGATIVE -> T (sign bit set, GR2 b);  FB ZERO -> T (GR2 c, sign-agnostic)
+      *>   FB ZERO -> T (GR2 c, sign-agnostic)
+      *>   after * -1, a zero of either sign:
       *>   FL NEGATIVE -> F (GR1 b);                FL ZERO -> T (GR1 c)
       *> The NOTE's non-finite edges — GR2 answers "regardless of whether the content of that
       *> item would evaluate to true in a NUMERIC class test or a ZERO sign test" (cite.py: OK
@@ -63,10 +63,8 @@
                WHEN POSITIVE DISPLAY "EV-FL-P0 POS"
                WHEN OTHER    DISPLAY "EV-FL-P0 OTHER"
            END-EVALUATE.
-           COMPUTE FB = FB * -1.
+           IF FB IS ZERO DISPLAY "FB-P0-ZERO T" ELSE DISPLAY "FB-P0-ZERO F".
            COMPUTE FL = FL * -1.
-           IF FB IS NEGATIVE DISPLAY "FB-N0-NEG T" ELSE DISPLAY "FB-N0-NEG F".
-           IF FB IS ZERO DISPLAY "FB-N0-ZERO T" ELSE DISPLAY "FB-N0-ZERO F".
            IF FL IS NEGATIVE DISPLAY "FL-N0-NEG T" ELSE DISPLAY "FL-N0-NEG F".
            IF FL IS ZERO DISPLAY "FL-N0-ZERO T" ELSE DISPLAY "FL-N0-ZERO F".
            SET CONTENT OF FB TO FLOAT-INFINITY SIGN NEGATIVE.

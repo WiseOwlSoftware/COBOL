@@ -5,6 +5,7 @@
 *> accept: [2014]
 *> requires: [2014-A.4.3, 2014-A.4.4]
 *> source-format: free
+*> portable: unverified
 *>---
       *> kb/Work PB244 shape (b), the RUN-TIME MULTIPLICITY half - DISPLAY and
       *> FUNCTION LENGTH of a VARIABLE-LENGTH GROUP whose OCCURS DEPENDING or

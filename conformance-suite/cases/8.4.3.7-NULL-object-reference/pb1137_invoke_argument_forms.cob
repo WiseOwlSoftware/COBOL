@@ -22,8 +22,11 @@
       *>         stays 00100.
       *>  KONST  a constant-name is literal-2 (13.10.3 SR2) -> LN=0042,
       *>         bare and BY CONTENT.
-      *>  HEX    X"4142434445" is an alphanumeric literal (8.3.3.2) -> ABCDE;
-      *>         X"41" moves into PIC X(5) as "A    " (MOVE rules).
+      *>  HEX    X"4142434445" is an alphanumeric literal (8.3.3.2) -> the
+      *>         formal equals it; X"41" moves into PIC X(5) with four spaces
+      *>         after it (MOVE rules) -> the formal equals X"41", which the
+      *>         comparison extends with spaces. Which characters the bit
+      *>         configurations are is the character set's.
       *>  NAT    N"ABCDE" is a national literal (8.3.3.5) -> ABCDE.
       *>  NULL   NULL is an identifier of category object reference
       *>         (8.4.3.1.3 SR7, 8.4.3.7.3 SR2) -> the formal is NULL.
@@ -142,7 +145,11 @@
        LINKAGE SECTION.
        01 LX PIC X(5).
        PROCEDURE DIVISION USING LX.
-           DISPLAY "HEX LX=[" LX "]".
+           IF LX = X"4142434445" DISPLAY "HEX LX=FIVE"
+           ELSE
+               IF LX = X"41" DISPLAY "HEX LX=ONE"
+               ELSE DISPLAY "HEX LX WRONG" END-IF
+           END-IF.
        END METHOD TAKEX.
        METHOD-ID. TAKENAT.
        DATA DIVISION.
