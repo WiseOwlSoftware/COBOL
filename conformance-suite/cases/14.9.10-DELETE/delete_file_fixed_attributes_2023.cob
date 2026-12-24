@@ -2,9 +2,8 @@
       *> id: delete_file_fixed_attributes_2023
       *> rules: [GR-14.9.10.4-18, GR-14.9.10.4-20]
       *> accept: {from: 2023}
-      *> requires: [A.3-31]
+      *> requires: [A.3-31, A.4.12]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.10.4 GR18: "If the attributes do not match the
       *> DELETE FILE statement is unsuccessful, and the I-O status
@@ -51,12 +50,17 @@
        01  L-ST PIC XX.
        01  K PIC 9(4).
        PROCEDURE DIVISION.
+       DECLARATIVES.
+       X-USE SECTION.
+           USE AFTER STANDARD EXCEPTION PROCEDURE ON M X.
+       X-USE-P.
+           RESUME AT NEXT STATEMENT.
+       END DECLARATIVES.
+       MAIN SECTION.
        MAIN-P.
            PERFORM MAKE-FILE.
-           DELETE FILE X
-               ON EXCEPTION MOVE ST TO D-ST
-               NOT ON EXCEPTION MOVE ST TO D-ST
-           END-DELETE.
+           DELETE FILE X.
+           MOVE ST TO D-ST.
            PERFORM LOOK.
            IF (D-ST = "39" AND L-ST = "00")
                    OR (D-ST = "00" AND L-ST = "05")
@@ -65,17 +69,13 @@
                DISPLAY "MISMATCH " D-ST " THEN OPEN " L-ST
            END-IF.
            PERFORM MAKE-FILE.
-           DELETE FILE M
-               ON EXCEPTION MOVE ST TO D-ST
-               NOT ON EXCEPTION MOVE ST TO D-ST
-           END-DELETE.
+           DELETE FILE M.
+           MOVE ST TO D-ST.
            PERFORM LOOK.
            DISPLAY "MODE " D-ST " THEN OPEN " L-ST.
            PERFORM MAKE-FILE.
-           DELETE FILE OVERRIDE X
-               ON EXCEPTION MOVE ST TO D-ST
-               NOT ON EXCEPTION MOVE ST TO D-ST
-           END-DELETE.
+           DELETE FILE OVERRIDE X.
+           MOVE ST TO D-ST.
            PERFORM LOOK.
            DISPLAY "OVERRIDE " D-ST " THEN OPEN " L-ST.
            STOP RUN.

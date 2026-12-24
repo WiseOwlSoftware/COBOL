@@ -5,7 +5,6 @@
       *> requires: [A.3-31, A.3-32,
       *>    A.4.12]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> Fails if DELETE changes the record area or the DEPENDING ON
       *> item.
