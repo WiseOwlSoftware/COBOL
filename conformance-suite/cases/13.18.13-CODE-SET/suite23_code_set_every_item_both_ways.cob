@@ -2,7 +2,8 @@
       *> id: suite23_code_set_every_item_both_ways
       *> rules: [GR-13.18.13.4-3, GR-13.18.13.4-6, 2002-GR-13.16.13.3-3,
       *>    2002-GR-13.16.13.3-6, 2014-GR-13.18.13.3-3,
-      *>    2014-GR-13.18.13.3-6]
+      *>    2014-GR-13.18.13.3-6, 2002-GR-9.1.1-p6,
+      *>    2014-GR-9.1.1-p6]
       *> accept: {from: 2002}
       *> requires: [A.3-27, A.3-32, A.3-35]
       *> source-format: fixed
@@ -13,6 +14,8 @@
       *> by its associated coded character, on input each coded
       *> character by its native one. (§2014:13.18.13.3 and
       *> §2002:13.16.13.3 GR3 and GR6 are the same rules.)
+      *> §2014:9.1.1 and §2002:9.1.1: "any translation required by the
+      *> presence of a CODE-SET or FORMAT clause is accomplished".
       *> The names of code sets are the implementor's (§2023:12.3.7.3
       *> SR15): SUITE-CODE-NAME is one whose codes for the characters
       *> used here are not the native ones. The codes are not shown.
@@ -24,6 +27,13 @@
       *> back. Then a REWRITE replaces -12 by +34, and the medium is
       *> read once more: again no character has its native code, and
       *> the + is that of the second record.
+      *> B opens a file made with another code set, a fixed file
+      *> attribute (§2023:9.1.6). "The implementor defines which of the
+      *> fixed-file attributes are validated during the execution of
+      *> the OPEN statement" (§2023:14.9.27.4 GR10, Annex A.1 item
+      *> 129), and the program assumes that the code set is not one of
+      *> them. A compiler that validates it gives I-O status 39 here
+      *> and conforms.
       *> Fails if the clause is ignored, if one direction is not
       *> converted, or if an item after the first of a record, or the
       *> second record description, is left out.

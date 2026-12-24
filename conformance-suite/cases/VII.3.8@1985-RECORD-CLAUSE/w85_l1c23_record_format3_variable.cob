@@ -3,7 +3,12 @@
       *> rules: [1985-GR-VII.3.8.4-13]
       *> accept: [85, 2002]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> Not portable: the length 5 below is WiseOwl COBOL's choice, and
+      *> a compiler whose format 3 gives fixed-length records shows 10
+      *> and conforms. The rule is ruled implementor-only, and this
+      *> test is its pin.
       *> 85-only witness (kb/Work PB4696): the program and its
       *>   expected output are those of
       *>   l1c23_record_format3_variable, whose rows are the later
