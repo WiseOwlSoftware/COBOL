@@ -2216,7 +2216,8 @@ internal static class CilWitnesses
     /// <summary>refmodarg: a reference-modified argument of an INVOKE inside a method (kb/Work PB7251 IL closures). The argument's accessors are lambdas of a closure
     /// environment the method's dispatch, a local function, opens, and they read the ANY LENGTH formal LA through the environment the method body opened around the
     /// function, which the function reaches through its frame. An argument with no phrase passed to a BY REFERENCE formal is passed BY REFERENCE
-    /// (§2023:14.9.23.4 GR6a1), and the formal then occupies the argument's storage (§2023:14.2.3 GR8): LA is G, and LG is LA(1:4), then LA(5:4). TG displays
+    /// (§2023:14.9.23.4 GR6a1), and the formal then occupies the argument's storage (§2023:14.2.3 GR8): LA is G, and LG is LA(1:4), then LA(5:4),
+    /// whose length M is known only when the program runs, so LG has the ANY LENGTH clause (docs/conformance D-RM1). TG displays
     /// <c>TG:ABCD</c> and moves "wxyz" over it: <c>LA=wxyzEFGHIJ</c>; then <c>TG:EFGH</c> and <c>LA=wxyzwxyzIJ</c>; the driver displays G, which is LA:
     /// <c>G=wxyzwxyzIJ</c>.</summary>
     public static readonly CilWitnessProgram ReferenceModifiedArgumentInAMethod = new("refmodarg", 2023, Fixed("""
@@ -2249,8 +2250,7 @@ internal static class CilWitnesses
         METHOD-ID. TG.
         DATA DIVISION.
         LINKAGE SECTION.
-        01 LG.
-           05 LG1 PIC X(4).
+        01 LG PIC X ANY LENGTH.
         PROCEDURE DIVISION USING LG.
             DISPLAY "TG:" LG.
             MOVE "wxyz" TO LG.
