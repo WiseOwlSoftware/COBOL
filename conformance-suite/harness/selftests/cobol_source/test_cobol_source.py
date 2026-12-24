@@ -597,6 +597,60 @@ def case_initialization_a_constant_and_a_types_items_are_no_uninitialized_items(
     expect.equal("only the item with no value", [i.operand for i in T.initialization_issues(toks)], ["U"])
 
 
+def case_a_read_of_a_locales_sequence_is_settled_by_locale_compare_of_the_same_operands(expect):
+    def reads(sequence, *statements, clause="ALPHABET LOC IS LOCALE"):
+        got = cobol_text.tokenize(cobol_text.read_lines("\n".join([
+            "ENVIRONMENT DIVISION.", "CONFIGURATION SECTION.", f"OBJECT-COMPUTER. PROGRAM COLLATING SEQUENCE IS {sequence}.",
+            "SPECIAL-NAMES.", "    LOCALE FR IS \"fr_FR\"", f"    {clause}.",
+            "DATA DIVISION.", "FILE SECTION.", "SD SW.", "01 K PIC X(2).", "WORKING-STORAGE SECTION.",
+            "01 T.", "   05 E OCCURS 9 ASCENDING KEY X INDEXED BY I.", "      10 X PIC X(2).", "      10 Y PIC X(2).",
+            "01 P PIC X(2).", "01 C PIC X.", "PROCEDURE DIVISION.", "P1.", *statements]), "free"))
+        return [(i.operand, "the current locale" if "of the current locale" in i.why else "FR" if "of FR," in i.why
+                 else "native" if "the native sequence's" in i.why else "?") for i in T.ordering_issues(got, ["2002"])]
+
+    relation = "IF X (I) < Y (I) DISPLAY \"L\"."
+    search = "SEARCH ALL E AT END DISPLAY \"N\" WHEN X (I) = P DISPLAY \"F\" END-SEARCH."
+    sort = "SORT SW ON ASCENDING KEY K USING F1 GIVING F2."
+    ordering, table, sorting = "an ordering relation condition", "a SEARCH ALL of a nonnumeric key", "a SORT on a nonnumeric key"
+    judge = "MOVE FUNCTION LOCALE-COMPARE (X (I) Y (I)) TO C."
+    expect.equal("a relation, a SEARCH ALL and a SORT read the locale's sequence, and the reason names the locale",
+                 [reads("LOC", relation), reads("LOC", search), reads("LOC", sort),
+                  reads("LOC", relation, clause="ALPHABET LOC FOR ALPHANUMERIC IS LOCALE FR")],
+                 [[(ordering, "the current locale")], [(table, "the current locale")], [(sorting, "the current locale")],
+                  [(ordering, "FR")]])
+    expect.equal("each is settled by a LOCALE-COMPARE of what it compares, in either order of the operands",
+                 [reads("LOC", relation, judge), reads("LOC", relation, "MOVE FUNCTION LOCALE-COMPARE (Y (I) X (I)) TO C."),
+                  reads("LOC", search, "MOVE FUNCTION LOCALE-COMPARE (X (I) P) TO C."),
+                  reads("LOC", sort, "MOVE FUNCTION LOCALE-COMPARE (P K) TO C.")], [[], [], [], []])
+    expect.equal("a SORT whose own phrase names the locale's alphabet is judged by that locale",
+                 [reads("NATIVE", sort.replace("USING", "COLLATING SEQUENCE IS LOC USING"), *more)
+                  for more in ((), ("MOVE FUNCTION LOCALE-COMPARE (P K) TO C.",))], [[(sorting, "the current locale")], []])
+    expect.equal("a LOCALE-COMPARE of other operands, or of an operand's part, settles nothing",
+                 [reads("LOC", relation, "MOVE FUNCTION LOCALE-COMPARE (X (I) P) TO C."),
+                  reads("LOC", relation, "MOVE FUNCTION LOCALE-COMPARE (X (I) Y (I) (1:1)) TO C."),
+                  reads("LOC", sort, "MOVE FUNCTION LOCALE-COMPARE (P C) TO C.")],
+                 [[(ordering, "the current locale")], [(ordering, "the current locale")], [(sorting, "the current locale")]])
+    named = "MOVE FUNCTION LOCALE-COMPARE (X (I) Y (I) FR) TO C."
+    of_fr = "ALPHABET LOC IS LOCALE FR"
+    expect.equal("the function and the sequence use the same locale",
+                 [reads("LOC", relation, named, clause=of_fr), reads("LOC", relation, named), reads("LOC", relation, judge, clause=of_fr)],
+                 [[], [(ordering, "the current locale")], [(ordering, "FR")]])
+    expect.equal("the native sequence is no locale's: LOCALE-COMPARE does not settle a read of it",
+                 [reads("NATIVE", relation, judge), reads("NATIVE", sort, "MOVE FUNCTION LOCALE-COMPARE (P K) TO C.")],
+                 [[(ordering, "native")], [(sorting, "native")]])
+
+
+def case_a_screen_display_is_not_judged_by_the_device_form_of_its_items(expect):
+    def operands(*statements):
+        return _operands(cobol_text.tokenize(cobol_text.read_lines("\n".join([
+            "DATA DIVISION.", "WORKING-STORAGE SECTION.", "01 N PIC S9.", "SCREEN SECTION.", "01 S-A.",
+            "   05 LINE 1 COLUMN 1 PIC S9 FROM N.", "   05 S-B LINE 2 VALUE \"A\".", "PROCEDURE DIVISION.", "P1.", *statements]), "free")))
+
+    expect.equal("the screen format of DISPLAY names a screen item, a group or an elementary one",
+                 operands("DISPLAY S-A.", "DISPLAY S-B AT LINE 3 ON EXCEPTION CONTINUE."), [])
+    expect.equal("the statement after it is judged", operands("DISPLAY S-A DISPLAY N."), ["N"])
+
+
 def case_literal_alphabet_fixes_the_orderings_its_places_decide(expect):
     # §1985:VI.4.5.4 GR4d: the literals of an ALPHABET clause take ascending places (GR4d.2), ALSO characters share one
     # (GR4d.6) and a character the clause does not list sits above every listed one (GR4d.3); a THROUGH phrase's contiguous
