@@ -81,6 +81,16 @@ for the last digit:
 | `ibm` (default) | `12L`, the IBM and Micro Focus overpunch: `{` and `A` to `I` for positive digits, `}` and `J` to `R` for negative |
 | `ascii` | `12s`, plain digits for positive values and `p` to `y` for negative |
 
+Compile every program, function and class of an application with the same `--sign-encoding`. They share storage: an argument
+passed by reference, an `EXTERNAL` item and a group all carry the stored characters. When two modules that each hold a
+signed item without `SIGN IS SEPARATE` (usage `DISPLAY` or `NATIONAL`) were compiled with different values, WiseOwl COBOL
+does not run them together: the compiler refuses the `REPOSITORY` entry that names the other module
+([COBOL9742](../../reference/diagnostics/cobol9742/)), and a `CALL` of its program takes the `ON EXCEPTION` phrase or ends the run
+with a message that names both options. A module whose signs are all `SEPARATE`, binary or packed runs with either.
+
+A data file does not record the convention its records were written with. Read a file with programs compiled as the ones
+that wrote it, or describe the signed items of a file you exchange with `SIGN IS TRAILING SEPARATE`.
+
 `--numeric-display decimal` (the default) shows a numeric item with its decimal point and a leading sign, so
 `PIC S9(5)V99 COMP-3` holding -12.5 displays as `-00012.50`. `--numeric-display digits` shows the digit image
 instead.

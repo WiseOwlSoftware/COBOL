@@ -9,5 +9,5 @@
 # branch's own bump (the commands above) and let the test measure the merged tree; never merge the hashes by hand.
 runtime-major 56
 runtime-hash B72F21BE9A86AAD5
-call-abi 9
+call-abi 10
 boundary-hash 467AB2C29545AE18

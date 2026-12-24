@@ -2,8 +2,8 @@
 
 The Unit test UserManualDriftTests and the Conformance test StopGobackExitCodeTests' page arm read the manual's Markdown.
 What is about the pages alone (frontmatter, links and headings) is checked here. What is about the compiler is checked
-against `tests/doc-facts/compiler-facts.json` (the diagnostic codes the compiler allocates, the command line's options and
-exit statuses). And what the compiler tests need FROM the manual is data they now read without the Markdown: the complete
+against `tests/doc-facts/compiler-facts.json` (the command line's options and exit statuses) and
+`tests/doc-facts/diagnostics/` (the diagnostic codes the compiler can report, one file each). And what the compiler tests need FROM the manual is data they now read without the Markdown: the complete
 COBOL programs the pages print are extracted to `tests/doc-facts/manual-programs/*.cob` (the test compiles each file), and
 the exit-status examples the run-units page prints live in `tests/doc-facts/manual-exit-examples.json` (the test runs each
 program and expects each exit; this module requires the page to print each span). `--write-manual` regenerates the programs.
@@ -116,6 +116,11 @@ def link_findings(page_texts: dict[str, str], reference: dict[str, str] | None =
             for o in out]
 
 
+def allocated_codes(root: Path) -> set[str]:
+    """The codes the compiler can report: one file each, held equal to its descriptors by DiagnosticReferenceFactsTests."""
+    return {f.stem for f in (root / "tests/doc-facts/diagnostics").glob("*.json")}
+
+
 def diagnostic_code_findings(page_texts: dict[str, str], allocated: set[str]) -> list[str]:
     need_codes: list[str] = []
     need(need_codes, len(allocated) > 500, f"the compiler facts hold {len(allocated)} allocated codes: the facts are broken")
@@ -211,7 +216,7 @@ CHECKS = (
     Check("MANUAL FRONTMATTER on every page", _page_checks(frontmatter_findings)),
     Check("MANUAL LINKS reach a page and a heading", lambda r: link_findings(pages(r), reference_pages(r))),
     Check("MANUAL DIAGNOSTIC CODES are allocated",
-          lambda r: diagnostic_code_findings(pages(r), set(common.facts(r)["allocatedDiagnosticCodes"]))),
+          lambda r: diagnostic_code_findings(pages(r), allocated_codes(r))),
     Check("MANUAL COMMAND-LINE PAGE names every option and exit status",
           lambda r: command_line_findings(pages(r)[COMMAND_LINE_PAGE], common.facts(r)["cliOptions"], common.facts(r)["cliExitStatuses"])),
     Check("MANUAL PROGRAMS the tests compile are the pages' programs",

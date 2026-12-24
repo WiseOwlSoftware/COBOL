@@ -11352,6 +11352,19 @@ public static class DiagnosticCatalog
         "ISO §2023:4.5",
         Rule1985: "§1985:I.1.7");
 
+    /// <summary>COBOL9742 — REPO-14: a unit of the external repository, or an expansion compiled under its definition's state, stores the sign of
+    /// its items by the other <c>--sign-encoding</c> and the compilation holds such items too (<c>RepresentationCheck</c>;
+    /// DESIGN-external-repository §15.4). The run unit refuses the pair as well (<c>ModuleRepresentation</c>), which is all that a CALL
+    /// of a program no REPOSITORY paragraph names can have.</summary>
+    public static readonly DiagnosticDescriptor RepositoryEntryRepresentation = new(
+        "COBOL9742", "repository-entry-representation", DiagnosticSeverity.Error,
+        "A repository entry was compiled with another --sign-encoding than this compilation, and both hold a signed item of usage DISPLAY or "
+        + "NATIONAL whose sign is not SEPARATE. The option chooses the characters such a sign is stored in, which ISO §2023:13.18.52.4 GR4 leaves to "
+        + "the implementor, and the elements of a run unit read each other's storage, so each would read another value in the other's items. "
+        + "Compile both with one --sign-encoding.",
+        "ISO §2023:13.18.52.4 GR4; §2023:8.13",
+        No1985Rule: No1985Repository);
+
     /// <summary>Every descriptor declared above (reflected, so a new field is picked up automatically by the
     /// <c>docs/DIAGNOSTICS.md</c> generator and the drift test — no hand-maintained list to forget).</summary>
     public static IReadOnlyList<DiagnosticDescriptor> All { get; } = typeof(DiagnosticCatalog)
