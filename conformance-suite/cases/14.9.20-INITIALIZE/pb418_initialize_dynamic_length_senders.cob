@@ -4,7 +4,6 @@
 *> accept: [2014]
 *> requires: [A.4.5]
 *> source-format: free
-*> portable: unverified
 *>---
 *> Fails if an item of dynamic length is not given the length of the value, or keeps its old length.
       *> kb/Work PB418 / PB415 — ⚖ DETERMINATION D-DL1 (docs/CONFORMANCE.md §3): ISO 14.9.20.4 GR7, "When a
