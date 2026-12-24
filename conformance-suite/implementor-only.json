@@ -960,7 +960,7 @@
     "SR-7.3.6.2-2": {
       "citation": "§2023:7.3.6.2 SR2",
       "quote": "any rules restricting the precision and/or magnitude and/or range of permissible values for the intermediate results",
-      "argument": "(a) The restrictions and the intermediate rounding are the implementor's: every accepted program whose result shows them (2 / 3 * 3) gives another value under another conforming choice, and one that gives the same value under all shows none. (b) An intermediate result of 2 to the power 128 that sizes a picture on the same line is refused under every choice, by this rule where the value is excluded and by §2023:13.18.40.3 SR14 where it is not; the named test shows that a compiler does not let it wrap around in silence.",
+      "argument": "(a) The restrictions and the intermediate rounding are the implementor's: every accepted program whose result shows them (2 / 3 * 3) gives another value under another conforming choice, and one that gives the same value under all shows none. (b) An intermediate result of 2 to the power 128 that sizes a picture on the same line is diagnosed under every choice (§2023:4.2.2), by this rule where the value is excluded and by §2023:13.18.40.3 SR14 where it is not; the named test shows that a compiler does not let it wrap around in silence.",
       "refusal": [
         "suite23-compile-time-intermediate-out-of-range"
       ],
@@ -1033,10 +1033,11 @@
       "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-clauses-4-8.jsonl"
     },
     "SR-8.3.2.2-p7": {
-      "citation": "§2023:8.3.2.2",
+      "citation": "§2023:8.3.2.2 p7",
       "quote": "The implementor shall specify whether extended letters may be specified in user-defined words externalized to the operating environment",
-      "argument": "Whether a program with an extended letter in an externalized word is legal is what the rule leaves to the implementor: one conforming compiler accepts it and another refuses it. Extended letters are themselves an optional feature (§2023:8.1.3.2 NOTE 3; A.4.6). A test of our own choice exists in the WiseOwl tree.",
-      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-clauses-4-8.jsonl"
+      "argument": "(a) One externalized word with an extended letter is legal by one word of the implementor and illegal by the other, so no accepted program with it is portable. (b) Two EXTERNAL items on one line whose names differ only in the case of an extended letter are diagnosed under both: by this rule where such letters are not allowed there, and where they are because the spellings are one name (§2023:8.1.3.2 GR4b), which two entries may not have (§2023:13.18.22.3 SR2). The named test shows that a compiler does not pass them in silence. Limit: a compiler that allows the letters shows the folding and the EXTERNAL rule only.",
+      "refusal": ["external-names-in-two-cases"],
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-clauses-4-8-older-rows.jsonl"
     },
     "GR-8.3.3.2.4-5": {
       "citation": "§2023:8.3.3.2.4",
@@ -1065,7 +1066,8 @@
     "2002-SR-8.3.1.1.1-p7": {
       "citation": "§2002:8.3.1.1.1 p7",
       "quote": "The implementor shall specify whether extended letters may be specified in user-defined words externalized to the operating environment",
-      "argument": "Whether a program with an extended letter in an externalized word is legal is what the rule leaves to the implementor: one conforming compiler accepts it and another refuses it.",
+      "argument": "(a) One externalized word with an extended letter is legal by one word of the implementor and illegal by the other, so no accepted program with it is portable. (b) Two EXTERNAL items on one line whose names differ only in the case of an extended letter are diagnosed under both: by this rule where such letters are not allowed there, and where they are because the spellings are one name (§2002:8.1.2.1 GR4c), which two entries may not have (§2002:13.16.20.2 SR2). The named test shows that a compiler does not pass them in silence. Limit: a compiler that allows the letters shows the folding and the EXTERNAL rule only.",
+      "refusal": ["external-names-in-two-cases-2002"],
       "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-clauses-4-8-older-rows.jsonl"
     },
     "2002-GR-9.1.12.5-2": {
@@ -1158,7 +1160,8 @@
     "2014-SR-8.3.1.1.1-p7": {
       "citation": "§2014:8.3.1.1.1 p7",
       "quote": "The implementor shall specify whether extended letters may be specified in user-defined words externalized to the operating environment",
-      "argument": "Whether a program with an extended letter in an externalized word is legal is what the rule leaves to the implementor: one conforming compiler accepts it and another refuses it.",
+      "argument": "(a) One externalized word with an extended letter is legal by one word of the implementor and illegal by the other, so no accepted program with it is portable. (b) Two EXTERNAL items on one line whose names differ only in the case of an extended letter are diagnosed under both: by this rule where such letters are not allowed there, and where they are because the spellings are one name (§2014:8.1.2.1 GR4c), which two entries may not have (§2014:13.18.22.2 SR2). The named test shows that a compiler does not pass them in silence. Limit: a compiler that allows the letters shows the folding and the EXTERNAL rule only.",
+      "refusal": ["external-names-in-two-cases"],
       "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-clauses-4-8-older-rows.jsonl"
     },
     "2014-GR-8.13-p3": {
