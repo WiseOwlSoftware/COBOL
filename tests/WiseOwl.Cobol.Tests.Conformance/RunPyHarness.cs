@@ -12,10 +12,9 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// replay and the real-command sample share.</summary>
 internal static class RunPyHarness
 {
-    /// <summary>The processes run.py starts for one test, at most: an accepted test's compile and run, or a flagged
-    /// test's control compile and its flagged compile (run.py's <c>accept</c> and <c>flagged</c>); a test NOT APPLICABLE
-    /// starts none.</summary>
-    internal const int ProcessesPerTest = 2;
+    /// <summary>The processes run.py starts for one test, at most: the two compilations of a test that is flagged where it is accepted and
+    /// uses the external repository, the two of its control, and its run (run.py's <c>accept</c>); a test NOT APPLICABLE starts none.</summary>
+    internal const int ProcessesPerTest = 5;
 
     /// <summary>run.py's thread ceiling, stated here so its budget and its run agree: eight, run.py's own default. ⛔ It is a
     /// ceiling on THIS run's threads, never a count of processes: every child run.py starts holds one slot of the host-wide

@@ -185,7 +185,8 @@ internal static class RunnerReplay
                 differences.Add($"  {at}: run.py made an operation the in-process runner never made");
                 continue;
             }
-            SuiteTest test = SuiteManifest.Manifest.Editions[edition][op.Id];
+            // A unit's compile is `<test id>/<file>`: its files, options and environment are the test's.
+            SuiteTest test = SuiteManifest.Manifest.Editions[edition][op.Id.Split('/')[0]];
             differences.AddRange(EnvironmentDifferences(at, op, replayed.Inherited, test));
             if (op.Operation == "run") differences.AddRange(RunDifferences(at, op, test));
             else differences.AddRange(CompileDifferences(at, op, seen, test));
@@ -263,7 +264,8 @@ internal static class RunnerReplay
             switch (property.Name)
             {
                 case nameof(CompilerDriver.Options.SourcePath):
-                    if (Path.GetFileName((string)a!) != Path.GetFileName((string)b!) || Path.GetFileName((string)b!) != op.Id + ".cob")
+                    if (Path.GetFileName((string)a!) != Path.GetFileName((string)b!)
+                        || Path.GetFileName((string)b!) != (op.Id == test.Id ? test.Id + ".cob" : op.Id.Split('/')[1]))
                         yield return $"  {at}: run.py compiles {a}, the in-process runner {b}";
                     break;
                 case nameof(CompilerDriver.Options.OutputPath):
@@ -307,11 +309,11 @@ internal static class RunnerReplay
         foreach (var (name, hash) in expected)
             if (!op.Files.TryGetValue(name, out string? got) || got != hash)
                 yield return $"  {at}: the declared file {name} is {(got is null ? "absent from" : "different in")} run.py's working directory";
-        foreach (string name in op.Files.Keys.Where(n => !expected.ContainsKey(n) && n != op.Id + ".cob" && !n.StartsWith("control/", StringComparison.Ordinal)))
+        foreach (string name in op.Files.Keys.Where(n => !expected.ContainsKey(n) && n != test.Id + ".cob" && !n.StartsWith("control/", StringComparison.Ordinal)))
             yield return $"  {at}: run.py's working directory holds {name}, which the test does not declare";
-        if (!op.Files.TryGetValue(op.Id + ".cob", out string? source))
+        if (!op.Files.TryGetValue(test.Id + ".cob", out string? source))
         {
-            yield return $"  {at}: run.py's working directory holds no source {op.Id}.cob";
+            yield return $"  {at}: run.py's working directory holds no source {test.Id}.cob";
             yield break;
         }
         // The source itself: run.py stages it with the adapter's names written over the placeholders (DESIGN-conformance-suite.md §3.3), byte for
@@ -327,7 +329,7 @@ internal static class RunnerReplay
             staged = null;
         }
         if (source != staged)
-            yield return $"  {at}: run.py stages the source {op.Id}.cob "
+            yield return $"  {at}: run.py stages the source {test.Id}.cob "
                 + (staged is null ? "though SuiteSource refuses it" : "other than SuiteSource stages it")
                 + " (DESIGN-conformance-suite.md §3.3)";
     }
