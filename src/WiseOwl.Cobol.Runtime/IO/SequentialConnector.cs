@@ -1222,10 +1222,17 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
         var format = Format!;
         int size = length >= 0 ? length : image.Length;
         if (format.KeepsSizes && Area.OutsideRange(size)) return null;
-        RecordFormat.Failure failure;
-        string external;
-        try { failure = format.ToExternal(image, out external, NamedRecordEntry, NamedOperandEntry, NamedOperandOutsideCount); }
+        RecordPlan? entry;
+        try { entry = format.EntryToWrite(image, NamedRecordEntry, NamedOperandEntry); }
         catch { Status = FileStatusCode.RecordIdentificationFailure; throw; }   // a condition of the program's text: see SelectedRecordIsNational
+        if (entry is null) return RefusalStatus(RecordFormat.Failure.NoRecordSelected);
+        // The DEPENDING ON data item outside the entry is program text too. An entry is selected, so the status is not '45' (§2023:9.1.13.7 GR5: "because no
+        // record description entry was selected"): it is that of any other operand. It is set here and not left to the statement's guard, because the as-if
+        // WRITE of a SORT or MERGE follows the as-if OPEN, which has set a status.
+        int occurrences;
+        try { occurrences = RecordFormat.OutsideOccurrences(entry, NamedOperandOutsideCount); }
+        catch { Status = FileStatusCode.OperandCondition; throw; }
+        var failure = format.ToExternal(entry, image, occurrences, out string external);
         if (failure is not RecordFormat.Failure.None) return RefusalStatus(failure);
         if (format.KeepsSizes)
         {
