@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """The text the lint reads after COPY REPLACING and REPLACE (DESIGN-conformance-suite.md section 3.3, kb/Work PB3178): a
 separator period inside pseudo-text does not end the statement (§1985:XII.2.2 format; pseudo-text holds any text words)."""
+import json
 import sys
+from pathlib import Path
 
 import selftest_cases
 from standard_streams import ensure_utf8
@@ -779,6 +781,37 @@ def case_record_delimiter_names_the_implementor_or_a_tape(expect):
                  got, [("RECORD DELIMITER STANDARD-1", 6), ("RECORD DELIMITER LINE-SEQUENTIAL", 7)])
 
 
+def case_display_upon_an_undeclared_name_is_a_refused_tests_violation(expect):
+    """§2023:14.9.11.3 SR2."""
+    def found(name, **how):
+        toks = _toks("       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "       ENVIRONMENT DIVISION.",
+                     "       CONFIGURATION SECTION.", "       SPECIAL-NAMES. PRT IS OUT-DEV.", "       PROCEDURE DIVISION.",
+                     f"           DISPLAY \"A\" UPON {name}.", "           STOP RUN.")
+        return [i.operand for i in T.display_issues(toks, **how)]
+    expect.equal("a test accepted at no edition may name what no paragraph specifies, not a device",
+                 [found("NOWHERE-NAMED", refused=True), found("OUT-DEV", refused=True), found("PRT", refused=True)],
+                 [[], ["UPON"], ["UPON"]])
+    expect.equal("an accepted test may write no UPON phrase", found("NOWHERE-NAMED"), ["UPON"])
+
+
+def case_a_test_that_requires_the_tape_element_may_write_standard_1(expect):
+    """§2023:A.3 item 26, §2014:A.3 item 20, §2002:B.3 item 10."""
+    def found(editions, *requires):
+        return [o for o, _line in _system_issues(
+            editions, "       INPUT-OUTPUT SECTION.", "       FILE-CONTROL.",
+            "           SELECT F ASSIGN TO \"F\" RECORD DELIMITER IS STANDARD-1.",
+            "           SELECT G ASSIGN TO \"G\" RECORD DELIMITER BINARY-SEQUENTIAL.", requires=requires)]
+    name, tape = "RECORD DELIMITER BINARY-SEQUENTIAL", "RECORD DELIMITER STANDARD-1"
+    expect.equal("STANDARD-1 passes from 2002 by each name of the element, an implementor-name never does",
+                 [found(("2002", "2014", "2023"), "A.3-26"), found(("2014",), "2014-A.3-20"), found(("2002",), "2002-B.3-10")],
+                 [[name], [name], [name]])
+    expect.equal("another element does not name it", found(("2002", "2014", "2023"), "A.3-25"), [tape, name])
+    expect.equal("1985 has no list of processor-dependent elements", found(("85", "2002"), "A.3-26"), [tape, name])
+    listed = json.loads((Path(T.__file__).resolve().parents[1] / "annex-elements.json").read_text(encoding="utf-8"))
+    names = {"A.3-26", *(f"{ed}-{older}" for ed in ("2002", "2014") for older, new in listed[ed].items() if new == "A.3-26")}
+    expect.equal("the names are the ones annex-elements.json gives the element", set(T.TAPE_DELIMITER_ELEMENT), names)
+
+
 def case_renames_takes_the_class_of_what_it_renames(expect):
     data = ["       WORKING-STORAGE SECTION.", "       01 G.", "          05 A PIC XX.", "          05 B PIC S99.",
             "          05 C PIC X.", "       66 R1 RENAMES A.", "       66 R2 RENAMES B.", "       66 R3 RENAMES A THRU C.",
@@ -1247,11 +1280,11 @@ _SYSTEM_HEAD = ["       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "   
 _CONFIGURATION = "       CONFIGURATION SECTION."
 
 
-def _system_issues(editions, *environment, data=()):
+def _system_issues(editions, *environment, data=(), requires=()):
     """(operand, line) of each system-name issue of a one-unit program with `environment` and Data Division `data`."""
     toks = _toks(*_SYSTEM_HEAD, *environment, "       DATA DIVISION.", *data, "       PROCEDURE DIVISION.",
                  "           STOP RUN.")
-    return [(i.operand, i.line) for i in T.system_name_issues(toks, editions)]
+    return [(i.operand, i.line) for i in T.system_name_issues(toks, editions, requires)]
 
 
 if __name__ == "__main__":

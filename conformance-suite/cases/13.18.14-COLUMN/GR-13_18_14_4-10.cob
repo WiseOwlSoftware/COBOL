@@ -4,10 +4,16 @@
       *> accept: {from: 2023}
       *> requires: [A.4.11]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: it reads the report file back, and the report
+      *>   writer logical record structure of that file is defined by
+      *>   the implementor (§2023:13.4.5.4 GR4). The LINE SEQUENTIAL
+      *>   organization does not change that. Without the file no
+      *>   result depends on an unoccupied column.
       *> §2023:13.18.14.4 GR10 (COLUMN clause). An output test: the
-      *> program must translate and run at 2023 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
+      *> program translates and runs at 2023 and DISPLAYs the lines
+      *> its .out holds, WiseOwl's record of the print line. Placed
       *> from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.

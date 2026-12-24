@@ -1578,7 +1578,7 @@ def _why(bad: list[str]) -> str:
     return "a data item " + " / ".join(d if d.startswith((_HOLDING, _SHARING)) else "of class " + d for d in bad)
 
 
-def display_issues(tokens: list[Token]) -> list[PortabilityIssue]:
+def display_issues(tokens: list[Token], refused: bool = False) -> list[PortabilityIssue]:
     """Every DISPLAY operand of the procedure divisions in `tokens` (a compilation group, COPY already expanded) the
     portability lint refuses (§3.3).
 
@@ -1588,15 +1588,18 @@ def display_issues(tokens: list[Token]) -> list[PortabilityIssue]:
     unsigned or separately signed numeric display item. A reference-modified numeric or numeric-edited item of usage
     display is alphanumeric (§8.4.3.3.4 GR 6 c), so it may be DISPLAYed unless its sign is the implementor's; one of
     computational usage shows its storage and may not. UPON names an implementor-defined device (14.9.11.3 SR 2),
-    whose output no expected stdout can hold. Each source unit's DISPLAY statements are judged by that unit's own
+    whose output no expected stdout can hold; in a flagged test accepted at no edition (`refused`) UPON a word that the
+    SPECIAL-NAMES paragraph does not hold is passed, for it names no device: that is the violation of SR 2 itself, which
+    every implementation indicates (§2023:4.2.2), and no output is expected. Each source unit's DISPLAY statements are judged by that unit's own
     data descriptions; a name the unit does not declare (a GLOBAL or EXTERNAL item of another) by every unit's. A name
     qualified by the groups that hold it (`NI OF G2`) is judged by the entries of that name those groups hold; a
     qualifier that settles no entry leaves the name judged by every entry of it. Only a DISPLAY a run can execute is
     judged (`reachable_procedure`): one no run reaches transfers nothing to the device."""
     units = source_units(tokens)
     issues: list[PortabilityIssue] = []
-    for unit, (lookup, _) in zip(units, _unit_lookups(units)):
-        issues.extend(_unit_display_issues(reachable_procedure(unit.procedure), lookup))
+    for unit, (lookup, environment) in zip(units, _unit_lookups(units)):
+        named = frozenset(t.upper for t in environment if t.kind == WORD) if refused else None
+        issues.extend(_unit_display_issues(reachable_procedure(unit.procedure), lookup, named))
     return issues
 
 
@@ -1928,9 +1931,15 @@ _LITERAL_PHRASE_WORDS = frozenset({"THRU", "THROUGH", "ALSO"})
 _STANDARD_ALPHABETS = frozenset({"STANDARD-1", "STANDARD-2", "NATIVE", "LOCALE", "UCS-4", "UTF-8", "UTF-16"})
 
 
-def system_name_issues(tokens: list[Token], editions: Iterable[str]) -> list[PortabilityIssue]:
+#: The processor-dependent element STANDARD-1 of the RECORD DELIMITER clause is, by the names a test's `requires` may give it
+#: (annex_elements.py): §2023:A.3 item 26, §2014:A.3 item 20, §2002:B.3 item 10.
+TAPE_DELIMITER_ELEMENT = frozenset({"A.3-26", "2014-A.3-20", "2002-B.3-10"})
+
+
+def system_name_issues(tokens: list[Token], editions: Iterable[str], requires: Iterable[str] = ()) -> list[PortabilityIssue]:
     """Every system-name a portable test may not write in `tokens` (a compilation group, COPY already expanded), judged at
-    the oldest of `editions`, the editions the test is accepted at (§3.3, kb/Work PB7151). The formation of a system-name
+    the oldest of `editions`, the editions the test is accepted at (§3.3, kb/Work PB7151), given the elements its header
+    names in `requires`. The formation of a system-name
     is the implementor's (§1985:IV.4.2.2.1.2 p1; from 2002 the implementor may add restrictions), so a conforming
     implementation may refuse any one it does not define:
     - a computer-name in a SOURCE-COMPUTER or OBJECT-COMPUTER paragraph other than SUITE_COMPUTER, the placeholder the
@@ -1940,13 +1949,17 @@ def system_name_issues(tokens: list[Token], editions: Iterable[str]) -> list[Por
     - a SPECIAL-NAMES entry `implementor-name IS mnemonic-name`, or its ON STATUS and OFF STATUS form, whatever the name
       (§1985:C.2 item 12), and an ALPHABET clause naming an implementor-name (§1985:C.2 item 14);
     - a RECORD DELIMITER clause: implementor-name-1 is the implementor's (§1985:C.2 item 53), and STANDARD-1 is a magnetic
-      tape file's (§1985:VII.2.8.3 SR2), a hardware element an implementation need not implement (§1985:I.1.5.2.5.1)."""
+      tape file's (§1985:VII.2.8.3 SR2), a hardware element an implementation need not implement (§1985:I.1.5.2.5.1). From
+      2002 that element is on the list of processor-dependent elements, so a test whose `requires` names it
+      (`TAPE_DELIMITER_ELEMENT`) may write STANDARD-1, a word of the format and no implementor's name: an implementation
+      that claims the element accepts it, and the test is NOT APPLICABLE to any other."""
     accepted = set(editions)
     held = [e for e in _SYSTEM_NAME_RULES if e in accepted]  # oldest first
     if not held:
         return []
     year, formation, tape = _SYSTEM_NAME_RULES[held[0]]
     at85 = held[0] == "85"
+    tape_required = not at85 and not TAPE_DELIMITER_ELEMENT.isdisjoint(requires)
 
     def cite(item: int) -> str:
         return f"§1985:C.2 item {item}; {formation}" if at85 else formation
@@ -1982,8 +1995,10 @@ def system_name_issues(tokens: list[Token], editions: Iterable[str]) -> list[Por
             j = i + 2 + (i + 2 < n and env[i + 2].upper == "IS")
             if j < n and env[j].kind == WORD:
                 word = env[j].upper
+                if word == "STANDARD-1" and tape_required:
+                    continue
                 why = (f"STANDARD-1 is a magnetic tape file's method ({tape}), an element of a hardware component an "
-                       f"implementation need not support" if word == "STANDARD-1"
+                       f"implementation need not support, which `requires` names from 2002" if word == "STANDARD-1"
                        else f"{word} is an implementor-name, which a conforming {year} implementation need not define "
                             f"({cite(53)})")
                 issues.append(PortabilityIssue(env[j].line, env[j].source, f"RECORD DELIMITER {word}", why))
@@ -3895,8 +3910,10 @@ def _function_issue(t: Token, name: str, result: str) -> PortabilityIssue | None
     return PortabilityIssue(t.line, t.source, f"FUNCTION {name}", why)
 
 
-def _unit_display_issues(tokens: list[Token], lookup: Callable[..., set[str] | None]) -> list[PortabilityIssue]:
-    """The refused DISPLAY operands of one procedure division's tokens, `lookup` giving a data-name's classes."""
+def _unit_display_issues(tokens: list[Token], lookup: Callable[..., set[str] | None],
+                         named: frozenset[str] | None = None) -> list[PortabilityIssue]:
+    """The refused DISPLAY operands of one procedure division's tokens, `lookup` giving a data-name's classes and `named`,
+    for a test accepted at no edition, the words of the configuration that applies to it."""
     issues: list[PortabilityIssue] = []
     i = 0
     while i < len(tokens):
@@ -3921,6 +3938,9 @@ def _unit_display_issues(tokens: list[Token], lookup: Callable[..., set[str] | N
                 break
             w = t.upper
             if w == "UPON":
+                device = tokens[j + 1].upper if j + 1 < len(tokens) and tokens[j + 1].kind == WORD else None
+                if named is not None and device is not None and device not in named:
+                    break
                 issues.append(PortabilityIssue(t.line, t.source, "UPON",
                                            "an implementor-defined device, not the standard display device"))
                 break
