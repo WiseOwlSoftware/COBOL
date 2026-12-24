@@ -3,13 +3,14 @@
       *> rules: [FMT-13.5.2, 2014-FMT-13.5.1]
       *> accept: {from: 2014}
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2023:13.5.2 (Working-storage section). An output test: the
-      *> program must translate and run at 2023 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:13.5.2 (§2014:13.5.1): a 77-level entry, a constant
+      *> entry, a type declaration, a record and a second 77-level
+      *> entry, so each of the four kinds stands in the section, a kind
+      *> twice and none in a fixed order. F2 has the type: ABC and XYZ.
+      *> 12 + 3 = 15.
+      *> Fails if a kind or the order is refused, if the type is not
+      *> applied to F2, or if LIM is not 12.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. WSTEST.
        DATA DIVISION.

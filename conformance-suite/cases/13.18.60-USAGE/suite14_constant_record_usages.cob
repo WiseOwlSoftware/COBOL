@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: suite14_constant_record_usages
-      *> rules: [SR-13.18.60.3-4, 2014-SR-13.18.60.2-4]
+      *> rules: [SR-13.18.60.3-4, 2014-SR-13.18.60.2-4,
+      *>    DOC-A.3-15]
       *> accept: {from: 2014}
       *> requires: [A.3-15]
       *> source-format: fixed

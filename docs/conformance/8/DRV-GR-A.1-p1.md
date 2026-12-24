@@ -1,0 +1,3 @@
+---
+cells: ["DRV-GR-A.1-p1", "informative", "describes the standard's list of implementor-defined elements: \"These terms have the following meaning\"", "The sentences introduce the list of Annex A.1 and say what Required, Optional, Conditionally required and Documentation required mean in it. Each element, and what is asked of it, is an item of the list, a DOC-A.1 row of its own. A witness against the paragraph alone would be an element that is not provided or not documented, which breaks its DOC-A.1 row. (§2023:A.1 p1). The independent refuter upheld it.", "claude: 2026-12-24", "tests/version-matrix/derivation-refutations/suite-2023-annex-dd.jsonl"]
+---

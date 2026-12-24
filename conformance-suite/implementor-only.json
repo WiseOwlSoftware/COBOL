@@ -2291,6 +2291,12 @@
       "quote": "If resources needed to create a new object are not available, the returned object reference is set to NULL",
       "argument": "(a) The rule acts only when the resources are not available. What they are and when they run out is the implementation's and the machine's: a class whose object is too large may be refused at translation (§2014:3.5), a smaller object may be created without its storage being taken, and no number of objects is enough everywhere for a program that creates them until one fails. A program that shows a reference, or NULL with the condition, holds under every choice, but whether it reaches the second depends on the machine and not on the compiler. That New gives an object when it can is GR1. (b) It forbids no source text, so there is no violation to refuse. new_without_the_storage_for_the_object pins WiseOwl COBOL's handling.",
       "refuted": "conformance-suite/implementor-only-refutations/older-rulings-of-new.jsonl"
+    },
+    "GR-13.4.5.4-4": {
+      "citation": "§2023:13.4.5.4 GR4",
+      "quote": "The report writer logical record structure of the file associated with file-name-1 is defined by the implementor",
+      "argument": "The rule gives the structure to the implementor and asks nothing of it. The documented item is §2023:A.1 item 159, a DOC row of its own. The structure shows only in the bytes of the report file, which has no record description and which a program can read only through a second file description. No rule states that two reports with the same lines have the same bytes. The rows 2002-GR-13.3.4.3-4 and 1985-GR-XIII.3.2.4-2 are the same rule.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-annex-dd.jsonl"
     }
   }
 }
