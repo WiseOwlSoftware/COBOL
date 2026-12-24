@@ -471,7 +471,9 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   run unit" (§2002:9.1.12, §2014:9.1.12, §2023:9.1.13.1). Whether the run unit goes on, ends, or does anything else is not an
   enumerated A.1 value, so no `implementor-defined` section can name it, and a test whose expected output was produced by the run
   unit going on past a critical status is `portable: unverified` (WiseOwl's determination, DOC-A.1-103). A status that is not
-  critical (a `1x` AT END, `2x` invalid key; `21` is not critical) leaves nothing to the implementor.
+  critical (a `1x` AT END, `2x` invalid key; `21` is not critical) leaves nothing to the implementor, and neither does `9B`,
+  WiseOwl's status for a statement that an operand's exception condition ended (D-IO-EVALUATED-CONDITION): that condition's rules
+  say what the run unit does next.
   **The reading is one mechanism, an execution.** WiseOwl runs each portable test that declares a file with the implementor's I-O
   STATUS TRACE on (`WISEOWL_COBOL_IO_TRACE`, `IoStatusTrace.cs`, registered in `RuntimeConfig`): one line per I-O status a connector
   is told (the status the program is told, whether the runtime calls it critical or fatal, how many USE procedures are executing), per
