@@ -3,7 +3,6 @@
       *> rules: [GR-14.8.2.3.2-2]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> Fails if the argument with the same description as the
       *> formal parameter is refused.
