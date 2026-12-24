@@ -7,6 +7,7 @@
 *> accept: {from: 2002}
 *> requires: [A.3-25, A.4.9, A.4.12]
 *> source-format: free
+*> portable: unverified
 *>---
       *> ISO 15.85.4 rule 2: "If the cultural ordering table is not available on the processor, or the specified
       *> ordering level is not available, or the level number specified by argument-4 is not defined in the
