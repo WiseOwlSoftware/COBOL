@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1353-source-format-in-copy-pseudo-text
       *> rules: [SR-7.2.3.3-10, SR-7.3.3-8, 2014-SR-7.2.2.2-12,
-      *>    2014-SR-7.2.3.2-10, 2014-SR-7.3.2-8]
+      *>    2014-SR-7.3.2-8, 2002-SR-7.1.2.2-13, 2002-SR-7.2.2-8]
       *> flag: {kind: syntax, at: {from: 2002}}
       *> control: copy_replacing_without_a_directive
       *> files: [CPWHOLE.cpy]

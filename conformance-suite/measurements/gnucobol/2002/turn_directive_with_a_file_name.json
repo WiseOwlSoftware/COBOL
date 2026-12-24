@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: file 'N' does not exist", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "compile: file 'N' does not exist", "cause": "gnucobol-nonconformance", "citation": "§2002:7.2.19.2 SR2", "defects": ["PB8936", "PB8937"]}

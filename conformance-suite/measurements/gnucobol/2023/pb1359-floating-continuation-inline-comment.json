@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "accepted-must-reject: 6.4-Free-form-reference-format", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "accepted-must-reject: 6.4-Free-form-reference-format", "cause": "gnucobol-nonconformance", "citation": "§2023:6.2.3.2 SR2", "defects": ["PB8738"]}

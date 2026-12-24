@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: ignoring invalid directive: 'N' [-Wothers]", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "compile: ignoring invalid directive: 'N' [-Wothers]", "cause": "gnucobol-edition-unclaimed", "citation": "§2023:7.3.22.3 SR4", "defects": ["PB8514", "PB9070"]}

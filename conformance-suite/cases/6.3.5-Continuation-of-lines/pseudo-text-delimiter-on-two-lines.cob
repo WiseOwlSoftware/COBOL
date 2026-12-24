@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pseudo-text-delimiter-on-two-lines
-      *> rules: [SR-6.3.5-p6, 2014-SR-7.2.1.3-p2, 2014-SR-6.3.4-p7]
+      *> rules: [SR-6.3.5-p6, 2014-SR-7.2.1.3-p2, 2014-SR-6.3.4-p7,
+      *>    2002-SR-6.2.4-p7]
       *> flag: {kind: syntax, at: {from: 2002}}
       *> control: pseudo_text_delimiter_on_one_line
       *> source-format: fixed
