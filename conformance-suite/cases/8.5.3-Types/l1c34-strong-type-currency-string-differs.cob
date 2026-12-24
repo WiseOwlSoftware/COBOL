@@ -1,48 +1,22 @@
       *>--- conformance-case
       *> id: l1c34-strong-type-currency-string-differs
-      *> rules: [GR-8.5.3.1-1, GR-8.5.3.1-p6, 2014-GR-8.5.3-p6,
-      *>    2014-GR-8.5.3-1]
+      *> rules: [GR-8.5.3.1-1, 2014-GR-8.5.3-1, 2002-GR-8.5.3-1,
+      *>    GR-8.5.3.1-p6, 2014-GR-8.5.3-p6]
+      *> flag: {kind: syntax, at: {from: 2002}, why: "The CALL
+      *>    violates syntax rule 2 of 14.8.2.2"}
+      *> control: one_currency_symbol_and_one_string_control
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> ISO §2023:8.5.3.1 exception 1) — same currency SYMBOL, different
-      *>   STRINGS:
-      *> the currency symbols do not match.
-      *> "Currency symbols match if and only if the corresponding
-      *>   currency
-      *> strings are the same."
-      *> cite.py --check 8.5.3.1 "Currency symbols match if and only
-      *>   if the
-      *>   corresponding currency strings are the same" -> OK §2023:8.5.3.1
-      *>     1)
-      *> cite.py --check 14.8.2.2 "If either the formal parameter or the
-      *>   corresponding argument is a strongly-typed group item, both
-      *>     shall be
-      *>   of the same type" -> OK §2023:14.8.2.2 SR2 (Group items)
-      *> cite.py --check 12.3.8.4 "if the externalized name of the
-      *>   program
-      *>   prototype is the externalized name of a program prototype
-      *>     definition
-      *>   specified in the same compilation group, the details are
-      *>     taken from
-      *>   that program prototype definition" -> OK §2023:12.3.8.4 GR10b
-      *> The prototype L1C34IS and its definition write AMT PIC $$9
-      *>   under
-      *> CURRENCY SIGN "#" WITH PICTURE SYMBOL "$"; the caller writes
-      *>   PIC $$9
-      *> under the default currency string "$". Same symbol, different
-      *> strings: by exception 1) the PICTUREs do NOT match, the two TC
-      *> declarations are not equivalent, and the strongly-typed
-      *>   argument A is
-      *> not of the same type as the formal L -- the CALL violates
-      *>   §2023:14.8.2.2
-      *> and must be rejected (COBOL1688,
-      *>   call-argument-conformance). The
-      *> positive twin 2002/l1c34_strong_type_currency_string_match
-      *>   differs
-      *> ONLY in the currency clause, so exception 1) is the sole
-      *>   reason.
-      *> An implementation comparing currency SYMBOLS would accept this.
+      *> §2023:8.5.3.1 exception 1 (§2002:8.5.3 and §2014:8.5.3
+      *> likewise): "Currency symbols match if and only if the
+      *> corresponding currency strings are the same." The prototype
+      *> and the definition of the called program give the symbol $ the
+      *> string "#"; the caller has no CURRENCY SIGN clause, so that
+      *> its symbol $ stands for the string "$". The symbols do not
+      *> match, the two declarations of TC are not equivalent, and the
+      *> strongly-typed argument is not of the type of the formal
+      *> parameter, as "both shall be of the same type" asks
+      *> (§2023:14.8.2.2 SR2). The marked CALL violates it.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1C34IS IS PROTOTYPE.
        ENVIRONMENT DIVISION.
@@ -52,11 +26,10 @@
        DATA DIVISION.
        LINKAGE SECTION.
        01  TC TYPEDEF STRONG.
-           05  AMT         PIC $$9.
+           05  AMT PIC $$9.
        01  L TYPE TC.
        PROCEDURE DIVISION USING L.
        END PROGRAM L1C34IS.
-
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1C34I.
        ENVIRONMENT DIVISION.
@@ -66,14 +39,17 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  TC TYPEDEF STRONG.
-           05  AMT         PIC $$9.
+           05  AMT PIC $$9.
        01  A TYPE TC.
+       01  AX PIC X(3).
        PROCEDURE DIVISION.
-           CALL L1C34IS USING A.
-           DISPLAY "A=[" A "]".
+       MAIN-P.
+           MOVE 7 TO AMT OF A
+<<         CALL L1C34IS USING A
+           MOVE AMT OF A TO AX
+           DISPLAY "[" AX "]"
            STOP RUN.
        END PROGRAM L1C34I.
-
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1C34IS.
        ENVIRONMENT DIVISION.
@@ -82,12 +58,15 @@
            CURRENCY SIGN IS "#" WITH PICTURE SYMBOL "$".
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01  TC TYPEDEF STRONG.
-           05  AMT         PIC $$9.
+       01  LX PIC X(3).
        LINKAGE SECTION.
+       01  TC TYPEDEF STRONG.
+           05  AMT PIC $$9.
        01  L TYPE TC.
        PROCEDURE DIVISION USING L.
-           MOVE 42 TO AMT OF L.
-           DISPLAY "L=[" L "]".
+       SUB-P.
+           MOVE AMT OF L TO LX
+           DISPLAY "[" LX "]"
+           MOVE 42 TO AMT OF L
            GOBACK.
        END PROGRAM L1C34IS.

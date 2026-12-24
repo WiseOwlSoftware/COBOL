@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: suite23_record_lock_maxima
-*> rules: [GR-9.1.13.8-3, GR-9.1.13.8-4, GR-12.4.5.9.4-7]
+*> rules: [GR-12.4.5.9.4-7, GR-9.1.13.8-3, GR-9.1.13.8-4]
 *> accept: {from: 2023}
 *> requires: [A.3-32, A.4.7]
 *> source-format: free
@@ -19,7 +19,8 @@
 *> the record 256: 00, or 53 if the run unit's maximum is 255. C18 is refused the record 1, locked by C01 (51),
 *> and reads the record 257, which no connector has locked (00). After the CLOSE of C02 to C17 the run unit
 *> holds 15 or 16 locks, and C01 asks for its sixteenth: 00, or 54 if a connector's maximum is 15.
-*> The maxima are the implementor's, so the program accepts both values where the rule leaves them open.
+*> The maxima are the implementor's, so the program accepts both values where the rule leaves them open;
+*> suite23_record_lock_refusals goes on until a lock is refused.
 *> Every FD has one record in a block, because an implementor may lock the block of a record (§2023:9.1.16).
 *> Fails if one of the 255 locks is refused, if a refused one has another status, if a locked record is read
 *> by another connector, or if a record is locked that no READ asked for.

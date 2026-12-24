@@ -6,6 +6,8 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> Each file has one record in a block: a record can be locked
+*> because it is in the block of a locked one (§2023:9.1.16, NOTE).
       *> kb/Work PB1513 (train review finding F2) - an OCCURS DEPENDING ON READ made unsuccessful with '34'
       *> (section 9.1.13.6 item 4 b) gives back only the record lock THAT READ took. Under MANUAL + MULTIPLE record
       *> locking, section 14.9.30.4 GR11 b): "no record locks are released, except when the NO LOCK phrase is
@@ -48,11 +50,11 @@
                FILE STATUS IS FS2.
        DATA DIVISION.
        FILE SECTION.
-       FD  F.
+       FD  F BLOCK CONTAINS 1 RECORDS.
        01  R.
            05 H PIC XX.
            05 T PIC X OCCURS 1 TO 10 TIMES DEPENDING ON WS-N.
-       FD  F2.
+       FD  F2 BLOCK CONTAINS 1 RECORDS.
        01  R2 PIC X(12).
        WORKING-STORAGE SECTION.
        01  FS  PIC XX.

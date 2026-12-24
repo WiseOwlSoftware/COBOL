@@ -6,6 +6,8 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> Each file has one record in a block: a record can be locked
+      *> because it is in the block of a locked one (§2014:9.1.15, NOTE).
       *> §2014:14.9.47.3 GR8 (WRITE statement). An output test: the
       *> program must translate and run at 2014 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
@@ -28,9 +30,9 @@
                SHARING WITH ALL OTHER.
        DATA DIVISION.
        FILE SECTION.
-       FD FA.
+       FD FA BLOCK CONTAINS 1 RECORDS.
        01 RA PIC X(4).
-       FD FB.
+       FD FB BLOCK CONTAINS 1 RECORDS.
        01 RB PIC X(4).
        WORKING-STORAGE SECTION.
        01 SA PIC XX.

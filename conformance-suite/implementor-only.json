@@ -2247,7 +2247,7 @@
     "GR-8.3.2.3.8-p1": {
       "citation": "§2023:12.3.7.3 SR8",
       "quote": "The implementor shall specify the names that are available for switch-name-1, feature-name-1, and device-name-1",
-      "argument": "Two statements and clauses take a feature-name, and neither shows what it identifies. WRITE accepts the mnemonic-name, and the page is advanced by the implementor's rules for the device (§2023:14.9.51.4 GR25). RECORD DELIMITER takes the name, and its method is not reflected in the record area or the record size (§2023:12.4.5.11.4 GR1). The refusals follow from other rules: §2023:12.3.7.3 SR6 and §2023:8.3.2.3.1 p3.",
+      "argument": "The paragraph is a definition: a feature-name \"identifies a feature of an input-output device\". A placeholder can supply the name, and no program shows what it identifies. (a) WRITE accepts its mnemonic-name, which the rules of that statement state. It advances the page \"according to the rules specified by the implementor for that hardware device\" (§2023:14.9.51.4 GR25d), and the phrase is ignored where the physical file does not support vertical positioning (the same rule). (b) RECORD DELIMITER takes a feature-name too, and there GR4 states what the name selects: the method \"that associated with feature-name-1 by the implementor\" (§2023:12.4.5.11.4 GR4). The test record_delimiter_method_of_a_feature_name shows that rule; a compiler that fails it breaks GR4, and none fails it by this sentence alone. (c) The refusals follow from other rules: the mnemonic-name in another statement from \"Mnemonic-name-2 may be specified only in the WRITE statement\" (§2023:12.3.7.3 SR6), and the feature-name in the entry of a switch from the rule that a system-name is of one of the three types (§2023:8.3.2.3.1). Neither says what the name identifies. An unknown name proves nothing: the text names none, and a word unknown on every implementation cannot be stated.",
       "refuted": "conformance-suite/implementor-only-refutations/feature-name-rulings.jsonl"
     },
     "GR-4.2.10-1": {
@@ -2363,12 +2363,6 @@
         "external-names-in-two-cases"
       ],
       "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-clauses-4-8-older-rows.jsonl"
-    },
-    "GR-8.3.2.3.8-p1": {
-      "citation": "§2023:12.3.7.3 SR8",
-      "quote": "The implementor shall specify the names that are available for switch-name-1, feature-name-1, and device-name-1",
-      "argument": "The paragraph is a definition: a feature-name \"identifies a feature of an input-output device\". A placeholder can supply the name, and no program shows what it identifies. (a) WRITE accepts its mnemonic-name, which the rules of that statement state. It advances the page \"according to the rules specified by the implementor for that hardware device\" (§2023:14.9.51.4 GR25d), and the phrase is ignored where the physical file does not support vertical positioning (the same rule). (b) RECORD DELIMITER takes a feature-name too, and there GR4 states what the name selects: the method \"that associated with feature-name-1 by the implementor\" (§2023:12.4.5.11.4 GR4). The test record_delimiter_method_of_a_feature_name shows that rule; a compiler that fails it breaks GR4, and none fails it by this sentence alone. (c) The refusals follow from other rules: the mnemonic-name in another statement from \"Mnemonic-name-2 may be specified only in the WRITE statement\" (§2023:12.3.7.3 SR6), and the feature-name in the entry of a switch from the rule that a system-name is of one of the three types (§2023:8.3.2.3.1). Neither says what the name identifies. An unknown name proves nothing: the text names none, and a word unknown on every implementation cannot be stated.",
-      "refuted": "conformance-suite/implementor-only-refutations/feature-name-rulings.jsonl"
     },
     "GR-8.3.3.2.4-5": {
       "citation": "§2023:8.3.3.2.4",
@@ -2621,6 +2615,48 @@
       "quote": "The implementor specifies the manner in which these boundaries are defined",
       "argument": "Status 34 needs a sequential file at its boundary, and where the boundary lies, or that there is one below the capacity of the machine, is the implementor's. A loop that writes until 34 has no portable end. The sibling 2002-GR-14.8.47.3-19 is ruled.",
       "refuted": "conformance-suite/implementor-only-refutations/2014-suites-100.jsonl"
+    },
+    "GR-8.5.1.6.2-p1": {
+      "citation": "§2023:8.5.1.6.2",
+      "quote": "at a natural national character boundary",
+      "argument": "The boundary is where the implementor's characters of the national set begin. A group of alphanumeric and national items is as long as its positions and its implicit fillers together, and both sizes are the implementor's, so no length and no value tells a national item on its boundary from one that is not. WiseOwl COBOL's boundary is pinned in its own tree.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-suite-a1-repairs.jsonl"
+    },
+    "GR-8.8.4.2.7-p5": {
+      "citation": "§2023:8.8.4.2.7",
+      "quote": "the correspondence between alphanumeric characters and national characters is defined by the implementor",
+      "argument": "Whether the locale has an alphanumeric sequence of its own is the locale's, and the national characters that the operands become are the implementor's. A program sees one order either way, that of the locale, which is the paragraph after it. WiseOwl COBOL's correspondence is pinned in its own tree.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-suite-a1-repairs.jsonl"
+    },
+    "GR-9.1.10-p1": {
+      "citation": "§2023:9.1.10",
+      "quote": "a conceptual entity used in this document to facilitate exact specification of the current physical volume of a sequential file",
+      "argument": "The pointer is a term of the text. Only a file of several volumes gives it more than one value, and whether there are such media is the processor's. In a file of one volume it never moves, and the place of the next record is the file position indicator's (§2023:9.1.9), a row of its own.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-suite-a1-repairs.jsonl"
+    },
+    "GR-12.4.5.3-4": {
+      "citation": "§2023:12.4.5.3 GR4",
+      "quote": "the meaning and rules for the allowable content of the data item referenced by data-name-1 are defined by the implementor",
+      "argument": "The rule gives all it speaks of to the implementor: what a content means, which contents are allowed, and what is consistent with a literal. When the association is made is GR3 b, which has a test with two connectors and no literal.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-suite-a1-repairs.jsonl"
+    },
+    "GR-12.4.5.14.3-1": {
+      "citation": "§2023:12.4.5.14.3 GR1",
+      "quote": "the number of input-output areas allocated is specified by the implementor",
+      "argument": "No statement returns the number of areas, and what a file gives back is the same for each number. With the clause taken out a program prints the same lines, and then the number is the implementor's. WiseOwl COBOL's pin shows that each number is accepted and loses no record.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-suite-a1-repairs.jsonl"
+    },
+    "GR-12.4.6.4.4-1": {
+      "citation": "§2023:12.4.6.4.4 GR1",
+      "quote": "No more than one of these files may be in the open mode at a given time",
+      "argument": "The files share an area while they are processed, and at most one of them may be open; the record area of a closed file is not available. So a program that keeps the rule never sees the area through two files, and for one that breaks it the results are undefined (§2023:4.4). WiseOwl COBOL's pin shows that no closed file loses a record to the next user of the area.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-suite-a1-repairs.jsonl"
+    },
+    "GR-12.4.6.4.4-5": {
+      "citation": "§2023:12.4.6.4.4 GR5",
+      "quote": "shall not be in the open mode",
+      "argument": "The duty is the program's. The text gives no exception condition, no I-O status and no result for a file of the clause that is open during the SORT or MERGE, so the results are undefined (§2023:4.4), and a program that keeps the rule prints the same without the clause. WiseOwl COBOL's pin shows a file of the clause that is closed before the SORT and opened after it.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-suite-a1-repairs.jsonl"
     },
     "GR-14.9.27.4-3": {
       "citation": "§2023:14.9.27.4 GR3",

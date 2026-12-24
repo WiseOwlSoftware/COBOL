@@ -8,6 +8,8 @@
 *> requires: [A.3-32, A.4.7]
 *> source-format: free
 *>---
+*> Each file has one record in a block: a record can be locked
+*> because it is in the block of a locked one (§2023:9.1.16, NOTE).
       *> ISO 1989:2023 §2023:9.1.13.1: a permanent error "remains in effect for all subsequent input-output operations on the
       *> file unless an implementor-defined technique is invoked" (Annex A.1 item 105; this processor's technique is CLOSE,
       *> docs/CONFORMANCE.md DOC-A.1-105). A WRITE ... WITH LOCK is one of those operations, and the lock it requests is
@@ -56,11 +58,11 @@
                SHARING WITH ALL OTHER.
        DATA DIVISION.
        FILE SECTION.
-       FD  F.
+       FD  F BLOCK CONTAINS 1 RECORDS.
        01  R  PIC X(4).
-       FD  F2.
+       FD  F2 BLOCK CONTAINS 1 RECORDS.
        01  R2 PIC X(4).
-       FD  H.
+       FD  H BLOCK CONTAINS 1 RECORDS.
        01  HR PIC X(4).
        WORKING-STORAGE SECTION.
        01  FS  PIC XX.
