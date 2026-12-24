@@ -197,6 +197,8 @@ def case_10_a_set_named_by_its_container_flags_the_rule_when_the_set_changed(exp
     rules = "The item is described by the rules of the OPTIONS paragraph."
     expect.equal("what the whole clause settles: its words differ", sides(rules, same, "Changed."), {"o-1"})
     expect.equal("what the whole clause settles: its words are the same", sides(rules, same), set())
+    for deferral in ("The argument is such that an OPTIONS paragraph is valid.", "The rules are the same as for an OPTIONS paragraph."):
+        expect.equal(f"another construct's rules by validity: {deferral}", (sides(deferral, same, "Changed."), sides(deferral, same)), ({"o-1"}, set()))
 
 
 def case_11_the_members_of_the_own_format_and_a_set_known_by_a_general_name(expect):

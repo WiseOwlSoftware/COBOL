@@ -314,6 +314,10 @@ _OWN_MEMBERS = re.compile(
 #: What the whole clause of another construct settles: its rules, its formats by number, what it admits as an operand.
 _WHOLE = re.compile(rf"\b(?:rules?(?: \d+[a-z]?)?|formats? \d+|(?:sending |receiving )?operands?){_OF} {_CONTAINER}", re.I)
 
+#: The same whole clause, deferred to by validity: `a SET statement shall be valid`, `the same as for a MOVE statement`.
+_DEFERS = re.compile(r"(?:the same as (?:if|for|in) (?:an?|the)|in accordance with the|(?=an? [A-Z][A-Z -]* \w+ (?:shall be|is|would be) valid)an?)"
+                     r" (?:[a-z]+ ){0,3}(?P<name>(?:[A-Z][A-Z-]+ )+(?:paragraph|clause|statement|phrase|entry|directive))\b")
+
 
 def _containers(s: Screen, name: str) -> list[str | None]:
     """The clause of each edition whose title is `name` (`OPTIONS paragraph`), None where the text has none. The pattern may take a word
@@ -347,6 +351,10 @@ def _named_set(s: Screen, p: dict[str, Any]) -> Marks:
         for pattern in (_MEMBERS, _WITHOUT):
             why |= {f"the members of the {m['name']}" for m in pattern.finditer(text) if not printed(_containers(s, m["name"]))}
         why |= {f"what the {m['name']} settles" for m in _WHOLE.finditer(text) if not worded(_containers(s, m["name"]))}
+        for m in _DEFERS.finditer(text):
+            deferred = _containers(s, m["name"])
+            if deferred[0] != construct_clause(old) and not worded(deferred):
+                why.add(f"what the {m['name']} settles")
         if old["kind"] != "FMT" and _OWN_MEMBERS.search(text) and not printed((construct_clause(old), construct_clause(new))):
             why.add("the members of its own general format")
         why |= {name for name, pattern, a, b in p.get("sets", []) if re.search(pattern, text, re.I) and not worded((a, b))}

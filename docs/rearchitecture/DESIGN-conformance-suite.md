@@ -854,9 +854,16 @@ family and `--list <file>` writes every test with its hits.
 - *A pair* is a 2014 rule and the one 2002 rule of its kind and construct whose words are the same once clause numbers are set
   aside.
 - *The same words are not enough.* The lineage screen's mechanisms (DESIGN-spec-conformance-review.md §10.5), with the edge's own
-  trigger table, look at what the words refer to: a cited clause, rule or table whose words differ, a defined term whose definition
-  differs or whose meaning moved, an alphanumeric operand (2002 lets an alphabetic item stand for one and 2014 does not), an operand or a format of the general format, an exception condition's table row, standard
-  arithmetic, a deferral to "the rules for", and a rule a variant of the register names.
+  trigger table, look at what the words refer to: a cited clause, rule or table whose words differ (a range, "9.1.12.1 through 9.1.12.9",
+  cites every clause between its ends), a defined term whose definition differs or whose meaning moved, an alphanumeric operand (2002
+  lets an alphabetic item stand for one and 2014 does not), an operand or a format of the general format, an exception condition's table
+  row, standard arithmetic, a deferral to "the rules for", and a rule a variant of the register names.
+- *A set the rule does not list is compared where it is listed* (`named-set`). A rule names a set by what holds it, "the clauses in the
+  OPTIONS paragraph", and says nothing of its members, so its words stay the same when the set grows. The clauses, phrases and options of
+  a construct, the rule's own included, are compared in its general format; what a construct settles as a whole (its rules, its formats by
+  number, its operands, "a SET statement shall be valid") in the words of its clause; and a set known by a general name (the reserved
+  words, the names of the intrinsic functions, the statements) in the clause the trigger table gives for it. A container no text titles is
+  asked about.
 - *A pair no trigger flags continues.* A flagged pair, and a 2014 rule with no pair, is OWED a read, as every rule of 85|2002 is: a
   case of `tests/version-matrix/lineage-reads-2014/` that names the 2002 rule in `counterpart-2002`. A SAME the refuter upheld
   continues the rule. `lineage_edge.py --side-by-side` writes the owed reads with both texts beside each other.
