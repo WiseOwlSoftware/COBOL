@@ -63,8 +63,9 @@ public abstract class TreePrinterBackend : CodeGenBackend
     {
         var limit = DiagnosticCatalog.ProgramMembersBeyondLimit;
         string members = excess.Kind == ClassMemberKind.Method ? "methods" : "data fields";
+        string inherited = excess.Inherited == 0 ? "" : string.Create(System.Globalization.CultureInfo.InvariantCulture, $" ({excess.Inherited:N0} of them inherited)");
         string message = string.Create(System.Globalization.CultureInfo.InvariantCulture,
-            $"{SourceUnitOf(program, excess.ClassNames)} needs {excess.Count:N0} {members} in one generated .NET class, and the .NET runtime loads a class of at most {excess.Limit:N0} ")
+            $"{SourceUnitOf(program, excess.ClassNames)} needs {excess.Count:N0} {members} in one generated .NET class{inherited}, and the .NET runtime loads a class of at most {excess.Limit:N0} ")
             + "(WiseOwl COBOL's conformance statement, D-PROGRAM-MEMBERS): divide it into several source units. " + CheckStorageLimitsPass.LimitsOfAnImplementationIn(options.Edition);
         return new BackendArtifact(false, [new Diagnostic(limit.Code, limit.Severity, message, null, default) { Descriptor = limit }], null, null, null, [], program.MainUnit is null) { BeyondLimit = true };
     }

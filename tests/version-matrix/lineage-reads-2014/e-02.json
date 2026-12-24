@@ -1,0 +1,5513 @@
+{
+ "$comment": [
+  "THE READ RECORD of slice e-02 of the 2014 rules (kb/Work PB5597; DESIGN-spec-conformance-review.md section 10.6): the reader's and the refuter's files and the flags the slice asked, verbatim, with the digest of each source. Written by audit_batch.py import-reads; read only through lineage_reads.load, the one normalization."
+ ],
+ "slice": "e-02",
+ "edition": 2014,
+ "asked": {
+  "slice": "e-02",
+  "ids": [
+   "2014-GR-8.1.2.1-2",
+   "2014-GR-8.1.2.1-5",
+   "2014-GR-8.1-p1",
+   "2014-GR-C-p1",
+   "2014-SR-8.3.1.1.3-1",
+   "2014-SR-8.3.1.1.3-2",
+   "2014-SR-8.3.1.1.3-4",
+   "2014-SR-8.3.1.1.3-p2",
+   "2014-GR-8.3.1.1.3-p3",
+   "2014-GR-8.3.1.2-p1",
+   "2014-GR-11.9.3-1",
+   "2014-SR-12.3.6.2-16",
+   "2014-SR-13.18.25.2-2",
+   "2014-SR-13.18.56.2-1",
+   "2014-SR-13.18.61.2-1",
+   "2014-SR-13.18.61.2-2",
+   "2014-SR-14.9.47.2-7",
+   "2014-GR-13.18.43.3-16",
+   "2014-SR-13.18.53.2-6",
+   "2014-GR-13.18.54.3-6",
+   "2014-GR-7.1-p1",
+   "2014-GR-9.1.3-p2",
+   "2014-GR-9.1.4-p2",
+   "2014-GR-9.1.12-p7",
+   "2014-GR-9.2.3-p1",
+   "2014-GR-14.5.2.2-p2",
+   "2014-GR-14.6.3-p9",
+   "2014-SR-14.8.1.2.2-p2",
+   "2014-GR-7.3.3-3",
+   "2014-SR-7.3.10.2-1",
+   "2014-SR-7.3.10.2-10",
+   "2014-GR-7.3.10.3-9",
+   "2014-SR-7.3.10.2-14",
+   "2014-GR-7.3.10.3-8",
+   "2014-GR-7.3.14.3-1",
+   "2014-GR-8.8.1.3.6-4",
+   "2014-GR-8.8.1.3.6-p1",
+   "2014-GR-8.8.1.3.4-p1",
+   "2014-SR-8.8.4.1.1.2-1",
+   "2014-SR-11.7.2-9",
+   "2014-GR-11.10.3-5",
+   "2014-SR-12.4.4.5.2-5",
+   "2014-SR-13.18.38.2-10",
+   "2014-SR-13.18.38.2-14",
+   "2014-SR-13.18.38.2-15",
+   "2014-GR-13.18.38.3-6",
+   "2014-SR-13.18.40.2-20",
+   "2014-GR-14.7.4-9",
+   "2014-GR-14.9.1.3-11",
+   "2014-GR-14.9.1.3-14",
+   "2014-GR-14.9.1.3-15",
+   "2014-GR-14.9.1.3-16",
+   "2014-GR-14.9.1.3-17",
+   "2014-GR-14.9.1.3-19",
+   "2014-GR-14.9.1.3-20",
+   "2014-GR-14.9.1.3-23",
+   "2014-SR-14.9.2.2-1",
+   "2014-SR-14.9.11.2-4",
+   "2014-SR-14.9.25.2-4",
+   "2014-SR-14.9.40.2-1",
+   "2014-GR-14.9.4.3-9",
+   "2014-GR-14.9.19.3-8",
+   "2014-GR-14.9.44.3-18",
+   "2014-GR-14.9.29.3-7",
+   "2014-GR-14.9.29.3-14",
+   "2014-GR-14.9.29.3-23",
+   "2014-GR-14.9.34.3-5",
+   "2014-SR-14.9.35.2-6",
+   "2014-SR-14.9.35.2-8",
+   "2014-SR-14.9.35.2-9",
+   "2014-SR-14.9.35.2-15",
+   "2014-SR-14.9.35.2-16",
+   "2014-SR-14.9.35.2-26",
+   "2014-SR-14.9.35.2-27",
+   "2014-GR-14.9.35.3-11",
+   "2014-GR-14.9.35.3-21",
+   "2014-RV-15.4.1-2",
+   "2014-RV-15.9.3-1",
+   "2014-RV-15.80.3-1",
+   "2014-GR-15.4.1-p1",
+   "2014-GR-8.1-p3",
+   "2014-GR-8.3.1.1.6-p1",
+   "2014-GR-8.3.1.3-p1",
+   "2014-GR-8.4-p1",
+   "2014-GR-8.4.5-p6",
+   "2014-SR-8.4.5.9-p1",
+   "2014-GR-8.5.2-p6",
+   "2014-GR-8.6.3-p9",
+   "2014-GR-9.3.12-p4",
+   "2014-GR-14.6.12.1.5-p1",
+   "2014-GR-14.8.2-p3",
+   "2014-GR-15.6-p1",
+   "2014-SR-8.3.1.1-1",
+   "2014-GR-12.3.4.3-1",
+   "2014-SR-12.3.7.2-13"
+  ],
+  "flags": {
+   "2014-GR-8.1.2.1-2": {
+    "named-set": "the COBOL character repertoire"
+   },
+   "2014-GR-8.1.2.1-5": {
+    "named-set": "the COBOL character repertoire"
+   },
+   "2014-GR-8.1-p1": {
+    "named-set": "the COBOL character repertoire"
+   },
+   "2014-GR-C-p1": {
+    "named-set": "the COBOL character repertoire"
+   },
+   "2014-SR-8.3.1.1.3-1": {
+    "named-set": "the reserved words"
+   },
+   "2014-SR-8.3.1.1.3-2": {
+    "named-set": "the reserved words"
+   },
+   "2014-SR-8.3.1.1.3-4": {
+    "named-set": "the reserved words"
+   },
+   "2014-SR-8.3.1.1.3-p2": {
+    "named-set": "the reserved words"
+   },
+   "2014-GR-8.3.1.1.3-p3": {
+    "named-set": "the reserved words"
+   },
+   "2014-GR-8.3.1.2-p1": {
+    "named-set": "the reserved words"
+   },
+   "2014-GR-11.9.3-1": {
+    "named-set": "the members of the OPTIONS paragraph"
+   },
+   "2014-SR-12.3.6.2-16": {
+    "named-set": "the members of the SPECIAL-NAMES paragraph"
+   },
+   "2014-SR-13.18.25.2-2": {
+    "named-set": "what the MOVE statement settles"
+   },
+   "2014-SR-13.18.56.2-1": {
+    "named-set": "what the MOVE statement settles"
+   },
+   "2014-SR-13.18.61.2-1": {
+    "named-set": "what the MOVE statement settles"
+   },
+   "2014-SR-13.18.61.2-2": {
+    "named-set": "what the MOVE statement settles"
+   },
+   "2014-SR-14.9.47.2-7": {
+    "named-set": "what the MOVE statement settles"
+   },
+   "2014-GR-13.18.43.3-16": {
+    "named-set": "what the implicit MOVE statement settles"
+   },
+   "2014-SR-13.18.53.2-6": {
+    "named-set": "what the SOURCE clause settles"
+   },
+   "2014-GR-13.18.54.3-6": {
+    "named-set": "what the SOURCE or VALUE clause settles"
+   },
+   "2014-GR-7.1-p1": {
+    "named-set": "the statements"
+   },
+   "2014-GR-9.1.3-p2": {
+    "named-set": "the members of the file description entry"
+   },
+   "2014-GR-9.1.4-p2": {
+    "named-set": "the members of its own general format"
+   },
+   "2014-GR-9.1.12-p7": {
+    "cited-clause": "§2002:9.1.12.2 against §2014:9.1.12.2; §2002:9.1.12.4 against §2014:9.1.12.4; §2002:9.1.12.5 against §2014:9.1.12.5"
+   },
+   "2014-GR-9.2.3-p1": {
+    "named-set": "the members of the ACCEPT statement; the statements"
+   },
+   "2014-GR-14.5.2.2-p2": {
+    "named-set": "the members of its own general format"
+   },
+   "2014-GR-14.6.3-p9": {
+    "named-set": "the members of its own general format"
+   },
+   "2014-SR-14.8.1.2.2-p2": {
+    "named-set": "what the SET statement settles"
+   },
+   "2014-GR-7.3.3-3": {
+    "deferral": "the general rules for "
+   },
+   "2014-SR-7.3.10.2-1": {
+    "format-operand": "the numbers of its formats"
+   },
+   "2014-SR-7.3.10.2-10": {
+    "named-set": "what the WHEN phrase settles",
+    "format-operand": "the numbers of its formats"
+   },
+   "2014-GR-7.3.10.3-9": {
+    "named-set": "the members of its own general format",
+    "format-operand": "the numbers of its formats"
+   },
+   "2014-SR-7.3.10.2-14": {
+    "cited-clause": "§2002:7.2.5 against §2014:7.3.5",
+    "format-operand": "the numbers of its formats"
+   },
+   "2014-GR-7.3.10.3-8": {
+    "cited-clause": "§2002:7.2.7 against §2014:7.3.7",
+    "named-set": "the members of its own general format; the members of the EVALUATE directive",
+    "format-operand": "the numbers of its formats"
+   },
+   "2014-GR-7.3.14.3-1": {
+    "named-set": "what the COPY statement settles",
+    "deferral": "rules of the "
+   },
+   "2014-GR-8.8.1.3.6-4": {
+    "ambiguous": "3 targets"
+   },
+   "2014-GR-8.8.1.3.6-p1": {
+    "ambiguous": "3 targets"
+   },
+   "2014-GR-8.8.1.3.4-p1": {
+    "definition-dropped": "standard intermediate data item (newer: 8.8.1.3.1)",
+    "standard-arithmetic": "standard intermediate"
+   },
+   "2014-SR-8.8.4.1.1.2-1": {
+    "format-operand": "identifier-2"
+   },
+   "2014-SR-11.7.2-9": {
+    "cited-clause": "§2002:9.3.7.1.2 against §2014:9.3.8.1.2",
+    "deferral": "the rules of "
+   },
+   "2014-GR-11.10.3-5": {
+    "cited-clause": "§2002:8.6.5 against §2014:8.6.5"
+   },
+   "2014-SR-12.4.4.5.2-5": {
+    "cited-clause": "§2002:13.16.41 against §2014:13.18.43"
+   },
+   "2014-SR-13.18.38.2-10": {
+    "format-operand": "the numbers of its formats"
+   },
+   "2014-SR-13.18.38.2-14": {
+    "format-operand": "the numbers of its formats"
+   },
+   "2014-SR-13.18.38.2-15": {
+    "format-operand": "the numbers of its formats"
+   },
+   "2014-GR-13.18.38.3-6": {
+    "format-operand": "the numbers of its formats"
+   },
+   "2014-SR-13.18.40.2-20": {
+    "cited-rule": "rules cited by number that are not the same words on the two sides: GR12"
+   },
+   "2014-GR-14.7.4-9": {
+    "deferral": "the rules for "
+   },
+   "2014-GR-14.9.1.3-11": {
+    "format-operand": "the numbers of its formats"
+   },
+   "2014-GR-14.9.1.3-14": {
+    "format-operand": "the numbers of its formats"
+   },
+   "2014-GR-14.9.1.3-15": {
+    "format-operand": "the numbers of its formats"
+   },
+   "2014-GR-14.9.1.3-16": {
+    "format-operand": "the numbers of its formats"
+   },
+   "2014-GR-14.9.1.3-17": {
+    "format-operand": "the numbers of its formats"
+   },
+   "2014-GR-14.9.1.3-19": {
+    "format-operand": "the numbers of its formats"
+   },
+   "2014-GR-14.9.1.3-20": {
+    "format-operand": "the numbers of its formats"
+   },
+   "2014-GR-14.9.1.3-23": {
+    "named-set": "the members of the ACCEPT statement; the statements",
+    "format-operand": "the numbers of its formats"
+   },
+   "2014-SR-14.9.2.2-1": {
+    "cited-clause": "§2002:14.6.6 against §2014:14.7.6",
+    "named-set": "the arithmetic statements"
+   },
+   "2014-SR-14.9.11.2-4": {
+    "cited-clause": "§2002:14.6.6 against §2014:14.7.6",
+    "named-set": "the arithmetic statements"
+   },
+   "2014-SR-14.9.25.2-4": {
+    "cited-clause": "§2002:14.6.6 against §2014:14.7.6",
+    "named-set": "the arithmetic statements"
+   },
+   "2014-SR-14.9.40.2-1": {
+    "cited-clause": "§2002:14.6.6 against §2014:14.7.6",
+    "named-set": "the arithmetic statements"
+   },
+   "2014-GR-14.9.4.3-9": {
+    "cited-rule": "rules cited by number that are not the same words on the two sides: SR3"
+   },
+   "2014-GR-14.9.19.3-8": {
+    "cited-clause": "§2002:14.5.9 against §2014:14.6.9"
+   },
+   "2014-GR-14.9.44.3-18": {
+    "cited-clause": "§2002:14.5.9 against §2014:14.6.9"
+   },
+   "2014-GR-14.9.29.3-7": {
+    "cited-clause": "§2002:12.3.4.8 against §2014:12.4.4.8",
+    "deferral": "the rules specified "
+   },
+   "2014-GR-14.9.29.3-14": {
+    "cited-clause": "§2002:9.1.12 against §2014:9.1.12"
+   },
+   "2014-GR-14.9.29.3-23": {
+    "named-set": "what the MOVE statement settles",
+    "deferral": "the rules for "
+   },
+   "2014-GR-14.9.34.3-5": {
+    "cited-clause": "§2002:13.16.36 against §2014:13.18.38"
+   },
+   "2014-SR-14.9.35.2-6": {
+    "format-operand": "the numbers of its formats"
+   },
+   "2014-SR-14.9.35.2-8": {
+    "format-operand": "the numbers of its formats"
+   },
+   "2014-SR-14.9.35.2-9": {
+    "format-operand": "the numbers of its formats"
+   },
+   "2014-SR-14.9.35.2-15": {
+    "format-operand": "the numbers of its formats"
+   },
+   "2014-SR-14.9.35.2-16": {
+    "format-operand": "the numbers of its formats"
+   },
+   "2014-SR-14.9.35.2-26": {
+    "format-operand": "the numbers of its formats",
+    "band-formats": "band-formats [10] against [[11]]"
+   },
+   "2014-SR-14.9.35.2-27": {
+    "format-operand": "the numbers of its formats",
+    "band-formats": "band-formats [10] against [[11]]"
+   },
+   "2014-GR-14.9.35.3-11": {
+    "format-operand": "the numbers of its formats"
+   },
+   "2014-GR-14.9.35.3-21": {
+    "format-operand": "the numbers of its formats",
+    "band-formats": "band-formats [10] against [[11]]",
+    "deferral": "the rules of "
+   },
+   "2014-RV-15.4.1-2": {
+    "standard-arithmetic": "equivalent arithmetic expression"
+   },
+   "2014-RV-15.9.3-1": {
+    "standard-arithmetic": "equivalent arithmetic expression"
+   },
+   "2014-RV-15.80.3-1": {
+    "standard-arithmetic": "equivalent arithmetic expression"
+   },
+   "2014-GR-15.4.1-p1": {
+    "standard-arithmetic": "equivalent arithmetic expression"
+   },
+   "2014-GR-8.1-p3": {
+    "cited-clause": "§2002:8.1.2 against §2014:8.1.2",
+    "named-set": "the COBOL character repertoire"
+   },
+   "2014-GR-8.3.1.1.6-p1": {
+    "cited-clause": "§2002:14.5.12.1 against §2014:14.6.12.1"
+   },
+   "2014-GR-8.3.1.3-p1": {
+    "cited-clause": "§2002:13.16.38 against §2014:13.18.40",
+    "named-set": "the COBOL character repertoire"
+   },
+   "2014-GR-8.4-p1": {
+    "cited-clause": "§2002:8.3 against §2014:8.3",
+    "named-set": "the reserved words"
+   },
+   "2014-GR-8.4.5-p6": {
+    "cited-clause": "§2002:8.4.5.1 against §2014:8.4.5.1; §2002:8.4.5.4 against §2014:8.4.5.4"
+   },
+   "2014-SR-8.4.5.9-p1": {
+    "cited-clause": "§2002:11.2 against §2014:11.3; §2002:11.5 against §2014:11.6"
+   },
+   "2014-GR-8.5.2-p6": {
+    "deferral": "the rules of "
+   },
+   "2014-GR-8.6.3-p9": {
+    "cited-clause": "§2002:9.3.14 against §2014:9.3.14"
+   },
+   "2014-GR-9.3.12-p4": {
+    "alphabetic-operand": ""
+   },
+   "2014-GR-14.6.12.1.5-p1": {
+    "cited-table": "Table 14"
+   },
+   "2014-GR-14.8.2-p3": {
+    "deferral": "The rules for "
+   },
+   "2014-GR-15.6-p1": {
+    "cited-table": "Table 22"
+   },
+   "2014-SR-8.3.1.1-1": {
+    "named-set": "the reserved words"
+   },
+   "2014-GR-12.3.4.3-1": {
+    "named-set": "the members of its own general format; the members of the SOURCE-COMPUTER paragraph"
+   },
+   "2014-SR-12.3.7.2-13": {
+    "named-set": "the names of the intrinsic functions"
+   }
+  }
+ },
+ "read": {
+  "slice": "e-02",
+  "cases": [
+   {
+    "rule-id": "2014-GR-8.1.2.1-2",
+    "to": [],
+    "counterpart-2002": [
+     "2002-GR-8.1.2.1-2"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "8.1.2.1 COBOL character repertoire",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "2014's Table 2 of the COBOL character repertoire prints its letters and digits in full and names the extended letters by annex B; the rule says nothing of which characters are in the repertoire.",
+    "citations": [
+     {
+      "cite": "§2014:8.1.2.1 GR2",
+      "quote": "If the COBOL character repertoire is mapped to mixed alphanumeric and national",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.1.2.1 GR2",
+      "quote": "If the COBOL character repertoire is mapped to mixed alphanumeric and national",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "named-set: the COBOL character repertoire": "2014's Table 2 of the COBOL character repertoire prints its letters and digits in full and names the extended letters by annex B; the rule says nothing of which characters are in the repertoire."
+    }
+   },
+   {
+    "rule-id": "2014-GR-8.1.2.1-5",
+    "to": [],
+    "counterpart-2002": [
+     "2002-GR-8.1.2.1-5"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "8.1.2.1 COBOL character repertoire",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "2014's Table 2 of the COBOL character repertoire prints its letters and digits in full and names the extended letters by annex B; the rule says nothing of which characters are in the repertoire.",
+    "citations": [
+     {
+      "cite": "§2014:8.1.2.1 GR5",
+      "quote": "When an implementation does not provide a graphic representation of all characters",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.1.2.1 GR5",
+      "quote": "When an implementation does not provide a graphic representation of all characters",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "named-set: the COBOL character repertoire": "2014's Table 2 of the COBOL character repertoire prints its letters and digits in full and names the extended letters by annex B; the rule says nothing of which characters are in the repertoire."
+    }
+   },
+   {
+    "rule-id": "2014-GR-8.1-p1",
+    "to": [],
+    "counterpart-2002": [
+     "2002-GR-8.1-p1"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "8.1 Language fundamentals",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "2014's Table 2 of the COBOL character repertoire prints its letters and digits in full and names the extended letters by annex B; the rule says nothing of which characters are in the repertoire.",
+    "citations": [
+     {
+      "cite": "§2014:8.1 p1",
+      "quote": "The character set concepts in COBOL are the computer's coded character set",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.1 p1",
+      "quote": "The character set concepts in COBOL are the computer's coded character set",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "named-set: the COBOL character repertoire": "2014's Table 2 of the COBOL character repertoire prints its letters and digits in full and names the extended letters by annex B; the rule says nothing of which characters are in the repertoire."
+    }
+   },
+   {
+    "rule-id": "2014-GR-C-p1",
+    "to": [],
+    "counterpart-2002": [
+     "2002-GR-D-p1"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "C ?",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "2014's Table 2 of the COBOL character repertoire prints its letters and digits in full and names the extended letters by annex B; the rule says nothing of which characters are in the repertoire.",
+    "citations": [
+     {
+      "cite": "§2014:C p1",
+      "quote": "This annex shows the mapping of uppercase letters to lowercase letters in",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:D p1",
+      "quote": "This annex shows the mapping of uppercase letters to lowercase letters in",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "named-set: the COBOL character repertoire": "2014's Table 2 of the COBOL character repertoire prints its letters and digits in full and names the extended letters by annex B; the rule says nothing of which characters are in the repertoire."
+    }
+   },
+   {
+    "rule-id": "2014-SR-8.3.1.1.3-1",
+    "to": [],
+    "counterpart-2002": [
+     "2002-SR-8.3.1.1.3-1"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "8.3.1.1.3 COBOL words",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "2014's list drops the 21 words of the communication facility, debugging and padding and adds 13 words (FLOAT-BINARY-32 and its kind, FUNCTION-POINTER, IN-ARITHMETIC-RANGE and others); none begins with a digit, X, Y or Z beyond ZERO, ZEROES and ZEROS.",
+    "citations": [
+     {
+      "cite": "§2014:8.3.1.1.3 SR1",
+      "quote": "Reserved words shall not begin with the digits 0 through 9 or",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.3.1.1.3 SR1",
+      "quote": "Reserved words shall not begin with the digits 0 through 9 or",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "named-set: the reserved words": "2014's list drops the 21 words of the communication facility, debugging and padding and adds 13 words (FLOAT-BINARY-32 and its kind, FUNCTION-POINTER, IN-ARITHMETIC-RANGE and others); none begins with a digit, X, Y or Z beyond ZERO, ZEROES and ZEROS."
+    }
+   },
+   {
+    "rule-id": "2014-SR-8.3.1.1.3-2",
+    "to": [],
+    "counterpart-2002": [
+     "2002-SR-8.3.1.1.3-2"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "8.3.1.1.3 COBOL words",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "2014's list drops the 21 words of the communication facility, debugging and padding and adds 13 words (FLOAT-BINARY-32 and its kind, FUNCTION-POINTER, IN-ARITHMETIC-RANGE and others); each has two basic letters or more.",
+    "citations": [
+     {
+      "cite": "§2014:8.3.1.1.3 SR2",
+      "quote": "Reserved words shall be composed of at least two basic letters, except",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.3.1.1.3 SR2",
+      "quote": "Reserved words shall be composed of at least two basic letters, except",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "named-set: the reserved words": "2014's list drops the 21 words of the communication facility, debugging and padding and adds 13 words (FLOAT-BINARY-32 and its kind, FUNCTION-POINTER, IN-ARITHMETIC-RANGE and others); each has two basic letters or more."
+    }
+   },
+   {
+    "rule-id": "2014-SR-8.3.1.1.3-4",
+    "to": [],
+    "counterpart-2002": [
+     "2002-SR-8.3.1.1.3-4"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "8.3.1.1.3 COBOL words",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "2014's list drops the 21 words of the communication facility, debugging and padding and adds 13 words (FLOAT-BINARY-32 and its kind, FUNCTION-POINTER, IN-ARITHMETIC-RANGE and others); none has two consecutive hyphens.",
+    "citations": [
+     {
+      "cite": "§2014:8.3.1.1.3 SR4",
+      "quote": "Reserved words shall not be formed with two or more consecutive hyphens",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.3.1.1.3 SR4",
+      "quote": "Reserved words shall not be formed with two or more consecutive hyphens",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "named-set: the reserved words": "2014's list drops the 21 words of the communication facility, debugging and padding and adds 13 words (FLOAT-BINARY-32 and its kind, FUNCTION-POINTER, IN-ARITHMETIC-RANGE and others); none has two consecutive hyphens."
+    }
+   },
+   {
+    "rule-id": "2014-SR-8.3.1.1.3-p2",
+    "to": [],
+    "counterpart-2002": [
+     "2002-SR-8.3.1.1.3-p2"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "8.3.1.1.3 COBOL words",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "2014's list drops the 21 words of the communication facility, debugging and padding and adds 13 words (FLOAT-BINARY-32 and its kind, FUNCTION-POINTER, IN-ARITHMETIC-RANGE and others); the paragraph only introduces the formation rules, whose rows are their own.",
+    "citations": [
+     {
+      "cite": "§2014:8.3.1.1.3 p2",
+      "quote": "In order to reduce conflict between reserved words and user-defined words, the",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.3.1.1.3 p2",
+      "quote": "In order to reduce conflict between reserved words and user-defined words, the",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "named-set: the reserved words": "2014's list drops the 21 words of the communication facility, debugging and padding and adds 13 words (FLOAT-BINARY-32 and its kind, FUNCTION-POINTER, IN-ARITHMETIC-RANGE and others); the paragraph only introduces the formation rules, whose rows are their own."
+    }
+   },
+   {
+    "rule-id": "2014-GR-8.3.1.1.3-p3",
+    "to": [],
+    "counterpart-2002": [
+     "2002-GR-8.3.1.1.3-p3"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "8.3.1.1.3 COBOL words",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "2014's list drops the 21 words of the communication facility, debugging and padding and adds 13 words (FLOAT-BINARY-32 and its kind, FUNCTION-POINTER, IN-ARITHMETIC-RANGE and others); the two types, required and optional words, are the same.",
+    "citations": [
+     {
+      "cite": "§2014:8.3.1.1.3 p3",
+      "quote": "The types of reserved words are",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.3.1.1.3 p3",
+      "quote": "The types of reserved words are",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "named-set: the reserved words": "2014's list drops the 21 words of the communication facility, debugging and padding and adds 13 words (FLOAT-BINARY-32 and its kind, FUNCTION-POINTER, IN-ARITHMETIC-RANGE and others); the two types, required and optional words, are the same."
+    }
+   },
+   {
+    "rule-id": "2014-GR-8.3.1.2-p1",
+    "to": [],
+    "counterpart-2002": [
+     "2002-GR-8.3.1.2-p1"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "8.3.1.2 Character-strings",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "2014's list drops the 21 words of the communication facility, debugging and padding and adds 13 words (FLOAT-BINARY-32 and its kind, FUNCTION-POINTER, IN-ARITHMETIC-RANGE and others); the words of the figurative constants are the same.",
+    "citations": [
+     {
+      "cite": "§2014:8.3.1.2 p1",
+      "quote": "A literal is defined by a reserved word that references a figurative",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.3.1.2 p1",
+      "quote": "A literal is defined by a reserved word that references a figurative",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "named-set: the reserved words": "2014's list drops the 21 words of the communication facility, debugging and padding and adds 13 words (FLOAT-BINARY-32 and its kind, FUNCTION-POINTER, IN-ARITHMETIC-RANGE and others); the words of the figurative constants are the same."
+    }
+   },
+   {
+    "rule-id": "2014-GR-11.9.3-1",
+    "to": [],
+    "counterpart-2002": [
+     "2002-GR-11.8.3-1"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "11.9.3 OPTIONS paragraph",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "2014 adds four clauses to the OPTIONS paragraph (DEFAULT ROUNDED, FLOAT-BINARY, FLOAT-DECIMAL and INTERMEDIATE ROUNDING), none of which 2002 has; the clauses 2002 has, ARITHMETIC and ENTRY-CONVENTION, reach the contained elements and are overridden there under the same words.",
+    "citations": [
+     {
+      "cite": "§2014:11.9.3 GR1",
+      "quote": "The clauses in the OPTIONS paragraph apply to the source element in",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:11.8.3 GR1",
+      "quote": "The clauses in the OPTIONS paragraph apply to the source element in",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "named-set: the members of the OPTIONS paragraph": "2014 adds four clauses to the OPTIONS paragraph (DEFAULT ROUNDED, FLOAT-BINARY, FLOAT-DECIMAL and INTERMEDIATE ROUNDING), none of which 2002 has; the clauses 2002 has, ARITHMETIC and ENTRY-CONVENTION, reach the contained elements and are overridden there under the same words."
+    }
+   },
+   {
+    "rule-id": "2014-SR-12.3.6.2-16",
+    "to": [],
+    "counterpart-2002": [
+     "2002-SR-12.2.6.2-16"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "12.3.6.2 SPECIAL-NAMES paragraph",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "2014 prints the SPECIAL-NAMES clauses in alphabetical order and adds the DYNAMIC LENGTH STRUCTURE clause; the SYMBOLIC CHARACTERS clause, the only member the rule speaks of, is the same.",
+    "citations": [
+     {
+      "cite": "§2014:12.3.6.2 SR16",
+      "quote": "When the SYMBOLIC CHARACTERS clause is specified: a) A given symbolic-character-1 may",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:12.2.6.2 SR16",
+      "quote": "When the SYMBOLIC CHARACTERS clause is specified: a) A given symbolic-character-1 may",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "named-set: the members of the SPECIAL-NAMES paragraph": "2014 prints the SPECIAL-NAMES clauses in alphabetical order and adds the DYNAMIC LENGTH STRUCTURE clause; the SYMBOLIC CHARACTERS clause, the only member the rule speaks of, is the same."
+    }
+   },
+   {
+    "rule-id": "2014-SR-13.18.25.2-2",
+    "to": [],
+    "counterpart-2002": [
+     "2002-SR-13.16.23.2-2"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "13.18.25.2 FROM clause",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "the MOVE statement's table of permissible categories (Table 17) is the same in both texts; 2014 adds rules for variable-length groups and zero-length literals, which 2002 does not have.",
+    "citations": [
+     {
+      "cite": "§2014:13.18.25.2 SR2",
+      "quote": "The category of identifier-1 and literal-1 shall be a permissible category as",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:13.16.23.2 SR2",
+      "quote": "The category of identifier-1 and literal-1 shall be a permissible category as",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "named-set: what the MOVE statement settles": "the MOVE statement's table of permissible categories (Table 17) is the same in both texts; 2014 adds rules for variable-length groups and zero-length literals, which 2002 does not have."
+    }
+   },
+   {
+    "rule-id": "2014-SR-13.18.56.2-1",
+    "to": [],
+    "counterpart-2002": [
+     "2002-SR-13.16.54.2-1"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "13.18.56.2 TO clause",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "the MOVE statement's table of permissible categories (Table 17) is the same in both texts; 2014 adds rules for variable-length groups and zero-length literals, which 2002 does not have.",
+    "citations": [
+     {
+      "cite": "§2014:13.18.56.2 SR1",
+      "quote": "The category of identifier-1 shall be a permissible category as a receiving",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:13.16.54.2 SR1",
+      "quote": "The category of identifier-1 shall be a permissible category as a receiving",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "named-set: what the MOVE statement settles": "the MOVE statement's table of permissible categories (Table 17) is the same in both texts; 2014 adds rules for variable-length groups and zero-length literals, which 2002 does not have."
+    }
+   },
+   {
+    "rule-id": "2014-SR-13.18.61.2-1",
+    "to": [],
+    "counterpart-2002": [
+     "2002-SR-13.16.59.2-1"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "13.18.61.2 USING clause",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "the MOVE statement's table of permissible categories (Table 17) is the same in both texts; 2014 adds rules for variable-length groups and zero-length literals, which 2002 does not have.",
+    "citations": [
+     {
+      "cite": "§2014:13.18.61.2 SR1",
+      "quote": "The category of the data item referenced by identifier-1 shall be a",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:13.16.59.2 SR1",
+      "quote": "The category of the data item referenced by identifier-1 shall be a",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "named-set: what the MOVE statement settles": "the MOVE statement's table of permissible categories (Table 17) is the same in both texts; 2014 adds rules for variable-length groups and zero-length literals, which 2002 does not have."
+    }
+   },
+   {
+    "rule-id": "2014-SR-13.18.61.2-2",
+    "to": [],
+    "counterpart-2002": [
+     "2002-SR-13.16.59.2-2"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "13.18.61.2 USING clause",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "the MOVE statement's table of permissible categories (Table 17) is the same in both texts; 2014 adds rules for variable-length groups and zero-length literals, which 2002 does not have.",
+    "citations": [
+     {
+      "cite": "§2014:13.18.61.2 SR2",
+      "quote": "The category of the data item referenced by identifier-1 shall be a",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:13.16.59.2 SR2",
+      "quote": "The category of the data item referenced by identifier-1 shall be a",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "named-set: what the MOVE statement settles": "the MOVE statement's table of permissible categories (Table 17) is the same in both texts; 2014 adds rules for variable-length groups and zero-length literals, which 2002 does not have."
+    }
+   },
+   {
+    "rule-id": "2014-SR-14.9.47.2-7",
+    "to": [],
+    "counterpart-2002": [
+     "2002-SR-14.8.47.2-7"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "14.9.47.2 WRITE statement",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "the MOVE statement's table of permissible categories (Table 17) is the same in both texts; 2014 adds rules for variable-length groups and zero-length literals, which 2002 does not have.",
+    "citations": [
+     {
+      "cite": "§2014:14.9.47.2 SR7",
+      "quote": "If the FILE phrase is specified, the FROM phrase shall also be",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.47.2 SR7",
+      "quote": "If the FILE phrase is specified, the FROM phrase shall also be",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "named-set: what the MOVE statement settles": "the MOVE statement's table of permissible categories (Table 17) is the same in both texts; 2014 adds rules for variable-length groups and zero-length literals, which 2002 does not have."
+    }
+   },
+   {
+    "rule-id": "2014-GR-13.18.43.3-16",
+    "to": [],
+    "counterpart-2002": [
+     "2002-GR-13.16.41.3-16"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "13.18.43.3 RECORD clause",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "The rule fixes how many bytes take part as the sending operand, not what the implicit MOVE does with them; the MOVE statement's table of permissible categories (Table 17) is the same in both texts; 2014 adds rules for variable-length groups and zero-length literals, which 2002 does not have.",
+    "citations": [
+     {
+      "cite": "§2014:13.18.43.3 GR16",
+      "quote": "If the INTO phrase is specified in the READ or RETURN statement",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:13.16.41.3 GR16",
+      "quote": "If the INTO phrase is specified in the READ or RETURN statement",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "named-set: what the implicit MOVE statement settles": "The rule fixes how many bytes take part as the sending operand, not what the implicit MOVE does with them; the MOVE statement's table of permissible categories (Table 17) is the same in both texts; 2014 adds rules for variable-length groups and zero-length literals, which 2002 does not have."
+    }
+   },
+   {
+    "rule-id": "2014-SR-13.18.53.2-6",
+    "to": [],
+    "counterpart-2002": [
+     "2002-SR-13.16.51.2-6"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "13.18.53.2 SOURCE clause",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "The SOURCE clause names its ROUNDED phrase by reference and refuses a variable-length group, which 2002 does not have; how many operands it takes is the same.",
+    "citations": [
+     {
+      "cite": "§2014:13.18.53.2 SR6",
+      "quote": "If the SOURCE clause has more than one operand, the entry shall",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:13.16.51.2 SR6",
+      "quote": "If the SOURCE clause has more than one operand, the entry shall",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "named-set: what the SOURCE clause settles": "The SOURCE clause names its ROUNDED phrase by reference and refuses a variable-length group, which 2002 does not have; how many operands it takes is the same."
+    }
+   },
+   {
+    "rule-id": "2014-GR-13.18.54.3-6",
+    "to": [],
+    "counterpart-2002": [
+     "2002-GR-13.16.52.3-6"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "13.18.54.3 SUM clause",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "The SOURCE and VALUE clauses differ by the ROUNDED phrase printed by reference, by items 2002 does not have and by wording; the operand whose value is added is the same.",
+    "citations": [
+     {
+      "cite": "§2014:13.18.54.3 GR6",
+      "quote": "If data-name-1 specifies an item whose entry contains a SUM clause, the",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:13.16.52.3 GR6",
+      "quote": "If data-name-1 specifies an item whose entry contains a SUM clause, the",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "named-set: what the SOURCE or VALUE clause settles": "The SOURCE and VALUE clauses differ by the ROUNDED phrase printed by reference, by items 2002 does not have and by wording; the operand whose value is added is the same."
+    }
+   },
+   {
+    "rule-id": "2014-GR-7.1-p1",
+    "to": [],
+    "counterpart-2002": [
+     "2002-GR-7-p1"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "7.1 Compiler directing facility",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "The compiler directing statements are COPY and REPLACE in both texts; what left table 13 is communication, which directs no compiler.",
+    "citations": [
+     {
+      "cite": "§2014:7.1 p1",
+      "quote": "The compiler directing facility consists of compiler directing statements for text manipulation",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:7 p1",
+      "quote": "The compiler directing facility consists of compiler directing statements for text manipulation",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "named-set: the statements": "The compiler directing statements are COPY and REPLACE in both texts; what left table 13 is communication, which directs no compiler."
+    }
+   },
+   {
+    "rule-id": "2014-GR-9.1.3-p2",
+    "to": [],
+    "counterpart-2002": [
+     "2002-GR-9.1.3-p2"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "9.1.3 Files",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "The file description entry prints its LINAGE and RECORD clauses by reference in 2014, and holds the same clauses.",
+    "citations": [
+     {
+      "cite": "§2014:9.1.3 p2",
+      "quote": "A file connector has several attributes that are specified by phrases and",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:9.1.3 p2",
+      "quote": "A file connector has several attributes that are specified by phrases and",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "named-set: the members of the file description entry": "The file description entry prints its LINAGE and RECORD clauses by reference in 2014, and holds the same clauses."
+    }
+   },
+   {
+    "rule-id": "2014-GR-9.1.4-p2",
+    "to": [],
+    "counterpart-2002": [
+     "2002-GR-9.1.4-p2"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "9.1.4 Files",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "The CLOSE statement's general format is the same in both texts, so a CLOSE without optional phrases is the same statement.",
+    "citations": [
+     {
+      "cite": "§2014:9.1.4 p2",
+      "quote": "A file connector is placed in an open mode by the execution",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:9.1.4 p2",
+      "quote": "A file connector is placed in an open mode by the execution",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "named-set: the members of its own general format": "The CLOSE statement's general format is the same in both texts, so a CLOSE without optional phrases is the same statement."
+    }
+   },
+   {
+    "rule-id": "2014-GR-9.1.12-p7",
+    "to": [],
+    "counterpart-2002": [
+     "2002-GR-9.1.12-p7"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "9.1.12 Files",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "Inside the range, 9.1.12.2 names Table 2 where 2002 names ISO/IEC 646 for the order of letters, and 9.1.12.4 and 9.1.12.5 say 'outside' for 'beyond' the boundaries; every I-O status value and its condition is the same.",
+    "citations": [
+     {
+      "cite": "§2014:9.1.12 p7",
+      "quote": "9.1.12.1 through 9.1.12.9 specify the values placed in the I-O status for",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:9.1.12 p7",
+      "quote": "9.1.12.1 through 9.1.12.9 specify the values placed in the I-O status for",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "cited-clause: §2002:9.1.12.2 against §2014:9.1.12.2; §2002:9.1.12.4 against §2014:9.1.12.4; §2002:9.1.12.5 against §2014:9.1.12.5": "Inside the range, 9.1.12.2 names Table 2 where 2002 names ISO/IEC 646 for the order of letters, and 9.1.12.4 and 9.1.12.5 say 'outside' for 'beyond' the boundaries; every I-O status value and its condition is the same."
+    }
+   },
+   {
+    "rule-id": "2014-GR-9.2.3-p1",
+    "to": [],
+    "counterpart-2002": [
+     "2002-GR-9.2.3-p1"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "9.2.3 Screens",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "The ACCEPT statement's formats differ in two printed names; the ON EXCEPTION and NOT ON EXCEPTION phrases of its screen format are the same, and the imperative and conditional statements are the same but for those of communication (ENABLE, DISABLE, PURGE, RECEIVE, SEND), which left the language; the rule treats every one alike.",
+    "citations": [
+     {
+      "cite": "§2014:9.2.3 p1",
+      "quote": "The CRT status is a four-character conceptual entity whose value is set",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:9.2.3 p1",
+      "quote": "The CRT status is a four-character conceptual entity whose value is set",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "named-set: the members of the ACCEPT statement; the statements": "The ACCEPT statement's formats differ in two printed names; the ON EXCEPTION and NOT ON EXCEPTION phrases of its screen format are the same, and the imperative and conditional statements are the same but for those of communication (ENABLE, DISABLE, PURGE, RECEIVE, SEND), which left the language; the rule treats every one alike."
+    }
+   },
+   {
+    "rule-id": "2014-GR-14.5.2.2-p2",
+    "to": [],
+    "counterpart-2002": [
+     "2002-GR-14.4.2.2-p2"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "14.5.2.2 Scope of statements",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "No construct of its own prints phrases here: the rule speaks of the phrases any statement permits, each settled by that statement's format.",
+    "citations": [
+     {
+      "cite": "§2014:14.5.2.2 p2",
+      "quote": "Any phrase encountered is the next phrase of the most-recently preceding unterminated",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.4.2.2 p2",
+      "quote": "Any phrase encountered is the next phrase of the most-recently preceding unterminated",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "named-set: the members of its own general format": "No construct of its own prints phrases here: the rule speaks of the phrases any statement permits, each settled by that statement's format."
+    }
+   },
+   {
+    "rule-id": "2014-GR-14.6.3-p9",
+    "to": [],
+    "counterpart-2002": [
+     "2002-GR-14.5.3-p9"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "14.6.3 Execution",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "The GOBACK statement's general format is the same in both texts, so a GOBACK without optional phrases is the same statement.",
+    "citations": [
+     {
+      "cite": "§2014:14.6.3 p9",
+      "quote": "There is also no next executable statement after the last statement in",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.5.3 p9",
+      "quote": "There is also no next executable statement after the last statement in",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "named-set: the members of its own general format": "The GOBACK statement's general format is the same in both texts, so a GOBACK without optional phrases is the same statement."
+    }
+   },
+   {
+    "rule-id": "2014-SR-14.8.1.2.2-p2",
+    "to": [],
+    "counterpart-2002": [
+     "2002-SR-14.7.1.2.2-p2"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "14.8.1.2.2 Elementary items",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "the SET rules for an object reference or a pointer as the sending operand are the same words, but for a correction of identifier-4 to identifier-3 that restores the meaning; 2014 adds formats for function-pointers and dynamic tables, which 2002 does not have.",
+    "citations": [
+     {
+      "cite": "§2014:14.8.1.2.2 p2",
+      "quote": "If the formal parameter is of class pointer or an object reference",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.7.1.2.2 p2",
+      "quote": "If the formal parameter is of class pointer or an object reference",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "named-set: what the SET statement settles": "the SET rules for an object reference or a pointer as the sending operand are the same words, but for a correction of identifier-4 to identifier-3 that restores the meaning; 2014 adds formats for function-pointers and dynamic tables, which 2002 does not have."
+    }
+   },
+   {
+    "rule-id": "2014-GR-7.3.3-3",
+    "to": [],
+    "counterpart-2002": [
+     "2002-GR-7.2.3-3"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "7.3.3 Compiler directives",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "the rule points to the clause; what changed there is in rules of their own rows; the IMP directive's rules are the implementor's in both texts.",
+    "citations": [
+     {
+      "cite": "§2014:7.3.3 GR3",
+      "quote": "If the implementor defines the IMP directive, the general rules for that",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:7.2.3 GR3",
+      "quote": "If the implementor defines the IMP directive, the general rules for that",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "deferral: the general rules for": "the rule points to the clause; what changed there is in rules of their own rows; the IMP directive's rules are the implementor's in both texts."
+    }
+   },
+   {
+    "rule-id": "2014-SR-7.3.10.2-1",
+    "to": [],
+    "counterpart-2002": [
+     "2002-SR-7.2.10.2-1"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "7.3.10.2 EVALUATE directive",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "the formats differ in their printed names alone (2014 names what 2002 left unnamed, or names the same format by another word), and the format the rule governs is the same.",
+    "citations": [
+     {
+      "cite": "§2014:7.3.10.2 SR1",
+      "quote": "For descriptive purposes in these syntax rules, operand-1 refers to literal-1, arithmetic-expression-1",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:7.2.10.2 SR1",
+      "quote": "For descriptive purposes in these syntax rules, operand-1 refers to literal-1, arithmetic-expression-1",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "format-operand: the numbers of its formats": "the formats differ in their printed names alone (2014 names what 2002 left unnamed, or names the same format by another word), and the format the rule governs is the same."
+    }
+   },
+   {
+    "rule-id": "2014-SR-7.3.10.2-10",
+    "to": [],
+    "counterpart-2002": [
+     "2002-SR-7.2.10.2-10"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "7.3.10.2 EVALUATE directive",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "the formats differ in their printed names alone (2014 names what 2002 left unnamed, or names the same format by another word), and the format the rule governs is the same.",
+    "citations": [
+     {
+      "cite": "§2014:7.3.10.2 SR10",
+      "quote": "Literal-1, arithmetic-expression-1, and boolean-expression-1 are selection subjects. The operands specified in the",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:7.2.10.2 SR10",
+      "quote": "Literal-1, arithmetic-expression-1, and boolean-expression-1 are selection subjects. The operands specified in the",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "named-set: what the WHEN phrase settles": "the formats differ in their printed names alone (2014 names what 2002 left unnamed, or names the same format by another word), and the format the rule governs is the same.",
+     "format-operand: the numbers of its formats": "the formats differ in their printed names alone (2014 names what 2002 left unnamed, or names the same format by another word), and the format the rule governs is the same."
+    }
+   },
+   {
+    "rule-id": "2014-GR-7.3.10.3-9",
+    "to": [],
+    "counterpart-2002": [
+     "2002-GR-7.2.10.3-9"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "7.3.10.3 EVALUATE directive",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "the formats differ in their printed names alone (2014 names what 2002 left unnamed, or names the same format by another word), and the format the rule governs is the same.",
+    "citations": [
+     {
+      "cite": "§2014:7.3.10.3 GR9",
+      "quote": "If no WHEN phrase evaluates to TRUE, all lines of text-2 associated",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:7.2.10.3 GR9",
+      "quote": "If no WHEN phrase evaluates to TRUE, all lines of text-2 associated",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "named-set: the members of its own general format": "the formats differ in their printed names alone (2014 names what 2002 left unnamed, or names the same format by another word), and the format the rule governs is the same.",
+     "format-operand: the numbers of its formats": "the formats differ in their printed names alone (2014 names what 2002 left unnamed, or names the same format by another word), and the format the rule governs is the same."
+    }
+   },
+   {
+    "rule-id": "2014-SR-7.3.10.2-14",
+    "to": [],
+    "counterpart-2002": [
+     "2002-SR-7.2.10.2-14"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "7.3.10.2 EVALUATE directive",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "the formats differ in their printed names alone (2014 names what 2002 left unnamed, or names the same format by another word), and the format the rule governs is the same; the formation rules of a compile-time arithmetic expression are the same, and the mode in which one is evaluated, which changed, is another rule.",
+    "citations": [
+     {
+      "cite": "§2014:7.3.10.2 SR14",
+      "quote": "Arithmetic-expression-1, arithmetic-expression-2, and arithmetic-expression-3 shall be formed in accordance with 7.3.5, Compile-time",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:7.2.10.2 SR14",
+      "quote": "Arithmetic-expression-1, arithmetic-expression-2, and arithmetic-expression-3 shall be formed in accordance with 7.2.5, Compile-time",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "cited-clause: §2002:7.2.5 against §2014:7.3.5": "the formats differ in their printed names alone (2014 names what 2002 left unnamed, or names the same format by another word), and the format the rule governs is the same; the formation rules of a compile-time arithmetic expression are the same, and the mode in which one is evaluated, which changed, is another rule.",
+     "format-operand: the numbers of its formats": "the formats differ in their printed names alone (2014 names what 2002 left unnamed, or names the same format by another word), and the format the rule governs is the same; the formation rules of a compile-time arithmetic expression are the same, and the mode in which one is evaluated, which changed, is another rule."
+    }
+   },
+   {
+    "rule-id": "2014-GR-7.3.10.3-8",
+    "to": [],
+    "counterpart-2002": [
+     "2002-GR-7.2.10.3-8"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "7.3.10.3 EVALUATE directive",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "the formats differ in their printed names alone (2014 names what 2002 left unnamed, or names the same format by another word), and the format the rule governs is the same; 7.3.7 adds the operator '<>' and drops a word from a reference, and evaluates the conditions 2002 has the same way.",
+    "citations": [
+     {
+      "cite": "§2014:7.3.10.3 GR8",
+      "quote": "For each WHEN phrase in turn, the constant-conditional-expression is evaluated in accordance",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:7.2.10.3 GR8",
+      "quote": "For each WHEN phrase in turn, the constant-conditional-expression is evaluated in accordance",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "cited-clause: §2002:7.2.7 against §2014:7.3.7": "the formats differ in their printed names alone (2014 names what 2002 left unnamed, or names the same format by another word), and the format the rule governs is the same; 7.3.7 adds the operator '<>' and drops a word from a reference, and evaluates the conditions 2002 has the same way.",
+     "named-set: the members of its own general format; the members of the EVALUATE directive": "the formats differ in their printed names alone (2014 names what 2002 left unnamed, or names the same format by another word), and the format the rule governs is the same; 7.3.7 adds the operator '<>' and drops a word from a reference, and evaluates the conditions 2002 has the same way.",
+     "format-operand: the numbers of its formats": "the formats differ in their printed names alone (2014 names what 2002 left unnamed, or names the same format by another word), and the format the rule governs is the same; 7.3.7 adds the operator '<>' and drops a word from a reference, and evaluates the conditions 2002 has the same way."
+    }
+   },
+   {
+    "rule-id": "2014-GR-7.3.14.3-1",
+    "to": [],
+    "counterpart-2002": [
+     "2002-GR-7.2.13.3-1"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "7.3.14.3 IF directive",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "2014's COPY and REPLACE drop what 2002 says of debugging lines, which left the language, and raise the length of a text-word; that text-1 and text-2 are subject to the matching is the same.",
+    "citations": [
+     {
+      "cite": "§2014:7.3.14.3 GR1",
+      "quote": "Text-1 and text-2 are not part of the IF compiler directive line",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:7.2.13.3 GR1",
+      "quote": "Text-1 and text-2 are not part of the IF compiler directive line",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "named-set: what the COPY statement settles": "2014's COPY and REPLACE drop what 2002 says of debugging lines, which left the language, and raise the length of a text-word; that text-1 and text-2 are subject to the matching is the same.",
+     "deferral: rules of the": "2014's COPY and REPLACE drop what 2002 says of debugging lines, which left the language, and raise the length of a text-word; that text-1 and text-2 are subject to the matching is the same."
+    }
+   },
+   {
+    "rule-id": "2014-GR-8.8.1.3.6-4",
+    "to": [],
+    "counterpart-2002": [
+     "2002-GR-8.8.1.3.6-4"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "8.8.1.3.6 Standard arithmetic",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "The rule stands three times in 2014, once for each standard mode; 8.8.1.3.6 is standard arithmetic's clause in both texts.",
+    "citations": [
+     {
+      "cite": "§2014:8.8.1.3.6 GR4",
+      "quote": "When both operand-1 and operand-2 are equal to zero, the EC-SIZE-EXPONENTIATION exception",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.8.1.3.6 GR4",
+      "quote": "When both operand-1 and operand-2 are equal to zero, the EC-SIZE-EXPONENTIATION exception",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "ambiguous: 3 targets": "The rule stands three times in 2014, once for each standard mode; 8.8.1.3.6 is standard arithmetic's clause in both texts."
+    }
+   },
+   {
+    "rule-id": "2014-GR-8.8.1.3.6-p1",
+    "to": [],
+    "counterpart-2002": [
+     "2002-GR-8.8.1.3.6-p1"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "8.8.1.3.6 Standard arithmetic",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "The sentence stands three times in 2014, once for each standard mode; 8.8.1.3.6 is standard arithmetic's clause in both texts.",
+    "citations": [
+     {
+      "cite": "§2014:8.8.1.3.6 p1",
+      "quote": "For exponentiation, the operands and operator are: operand-1",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.8.1.3.6 p1",
+      "quote": "For exponentiation, the operands and operator are: operand-1",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "ambiguous: 3 targets": "The sentence stands three times in 2014, once for each standard mode; 8.8.1.3.6 is standard arithmetic's clause in both texts."
+    }
+   },
+   {
+    "rule-id": "2014-GR-8.8.1.3.4-p1",
+    "to": [],
+    "counterpart-2002": [
+     "2002-GR-8.8.1.3.4-p1"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "8.8.1.3.4 Standard arithmetic",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "the clause keeps standard arithmetic beside the two modes 2014 adds, standard-binary and standard-decimal; under standard arithmetic the rule is the same; the standard intermediate data item is defined in 8.8.1.3.1 with the same range and 32 digits.",
+    "citations": [
+     {
+      "cite": "§2014:8.8.1.3.4 p1",
+      "quote": "operand-2. The result shall be the exact product truncated to 32 significant",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.8.1.3.4 p1",
+      "quote": "operand-2. The result shall be the exact product truncated to 32 significant",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "definition-dropped: standard intermediate data item (newer: 8.8.1.3.1)": "the clause keeps standard arithmetic beside the two modes 2014 adds, standard-binary and standard-decimal; under standard arithmetic the rule is the same; the standard intermediate data item is defined in 8.8.1.3.1 with the same range and 32 digits.",
+     "standard-arithmetic: standard intermediate": "the clause keeps standard arithmetic beside the two modes 2014 adds, standard-binary and standard-decimal; under standard arithmetic the rule is the same; the standard intermediate data item is defined in 8.8.1.3.1 with the same range and 32 digits."
+    }
+   },
+   {
+    "rule-id": "2014-SR-8.8.4.1.1.2-1",
+    "to": [],
+    "counterpart-2002": [
+     "2002-SR-8.8.4.1.1.2-1"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "8.8.4.1.1.2 Relation conditions",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "2014 adds the operator '<>' to the relation's format and moves the brackets; identifier-2 is the relation's object in both.",
+    "citations": [
+     {
+      "cite": "§2014:8.8.4.1.1.2 SR1",
+      "quote": "If either identifier-1 or identifier-2 is a strongly-typed group, both operands shall",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.8.4.1.1.2 SR1",
+      "quote": "If either identifier-1 or identifier-2 is a strongly-typed group, both operands shall",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "format-operand: identifier-2": "2014 adds the operator '<>' to the relation's format and moves the brackets; identifier-2 is the relation's object in both."
+    }
+   },
+   {
+    "rule-id": "2014-SR-11.7.2-9",
+    "to": [],
+    "counterpart-2002": [
+     "2002-SR-11.6.2-9"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "11.7.2 METHOD-ID paragraph",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "9.3.8.1.2 takes the entry conventions from its last item to its first, adds the DYNAMIC LENGTH clause and variable-length groups, which 2002 does not have, and rewords the rest; the obligation on an override is the same.",
+    "citations": [
+     {
+      "cite": "§2014:11.7.2 SR9",
+      "quote": "If method-name-1 or literal-1 is the same as a method-name inherited or",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:11.6.2 SR9",
+      "quote": "If method-name-1 or literal-1 is the same as a method-name inherited or",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "cited-clause: §2002:9.3.7.1.2 against §2014:9.3.8.1.2": "9.3.8.1.2 takes the entry conventions from its last item to its first, adds the DYNAMIC LENGTH clause and variable-length groups, which 2002 does not have, and rewords the rest; the obligation on an override is the same.",
+     "deferral: the rules of": "9.3.8.1.2 takes the entry conventions from its last item to its first, adds the DYNAMIC LENGTH clause and variable-length groups, which 2002 does not have, and rewords the rest; the obligation on an override is the same."
+    }
+   },
+   {
+    "rule-id": "2014-GR-11.10.3-5",
+    "to": [],
+    "counterpart-2002": [
+     "2002-GR-11.9.3-5"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "11.10.3 PROGRAM-ID paragraph",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "the rule points to the clause; what changed there is in rules of their own rows; 8.6.5 says 'may' for 'can', 'nested programs' for 'subprograms' and mends a misprint.",
+    "citations": [
+     {
+      "cite": "§2014:11.10.3 GR5",
+      "quote": "Additional rules concerning initial and recursive programs are given in 8.6.5, Common",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:11.9.3 GR5",
+      "quote": "Additional rules concerning initial and recursive programs are given in 8.6.5, Common",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "cited-clause: §2002:8.6.5 against §2014:8.6.5": "the rule points to the clause; what changed there is in rules of their own rows; 8.6.5 says 'may' for 'can', 'nested programs' for 'subprograms' and mends a misprint."
+    }
+   },
+   {
+    "rule-id": "2014-SR-12.4.4.5.2-5",
+    "to": [],
+    "counterpart-2002": [
+     "2002-SR-12.3.4.5.2-5"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "12.4.4.5.2 ALTERNATE RECORD KEY clause",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "2014's RECORD clause says 'occurs-depending table' where 2002 says 'variable-length data item'; the minimum record size it gives is the same.",
+    "citations": [
+     {
+      "cite": "§2014:12.4.4.5.2 SR5",
+      "quote": "If the indexed file contains variable-length records, each data-name-1 and data-name-2 shall",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:12.3.4.5.2 SR5",
+      "quote": "If the indexed file contains variable-length records, each data-name-1 and data-name-2 shall",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "cited-clause: §2002:13.16.41 against §2014:13.18.43": "2014's RECORD clause says 'occurs-depending table' where 2002 says 'variable-length data item'; the minimum record size it gives is the same."
+    }
+   },
+   {
+    "rule-id": "2014-SR-13.18.38.2-10",
+    "to": [],
+    "counterpart-2002": [
+     "2002-SR-13.16.36.2-9"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "13.18.38.2 OCCURS clause",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "2014 adds a fourth format, the dynamic-capacity table, which 2002 does not have; the formats 2002 has keep their numbers and this rule.",
+    "citations": [
+     {
+      "cite": "§2014:13.18.38.2 SR10",
+      "quote": "If the DEPENDING ON phrase is not specified, an OCCURS clause may",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:13.16.36.2 SR9",
+      "quote": "If the DEPENDING ON phrase is not specified, an OCCURS clause may",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "format-operand: the numbers of its formats": "2014 adds a fourth format, the dynamic-capacity table, which 2002 does not have; the formats 2002 has keep their numbers and this rule."
+    }
+   },
+   {
+    "rule-id": "2014-SR-13.18.38.2-14",
+    "to": [],
+    "counterpart-2002": [
+     "2002-SR-13.16.36.2-13"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "13.18.38.2 OCCURS clause",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "2014 adds a fourth format, the dynamic-capacity table, which 2002 does not have; the formats 2002 has keep their numbers and this rule.",
+    "citations": [
+     {
+      "cite": "§2014:13.18.38.2 SR14",
+      "quote": "If a screen description entry that includes the OCCURS clause also contains",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:13.16.36.2 SR13",
+      "quote": "If a screen description entry that includes the OCCURS clause also contains",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "format-operand: the numbers of its formats": "2014 adds a fourth format, the dynamic-capacity table, which 2002 does not have; the formats 2002 has keep their numbers and this rule."
+    }
+   },
+   {
+    "rule-id": "2014-SR-13.18.38.2-15",
+    "to": [],
+    "counterpart-2002": [
+     "2002-SR-13.16.36.2-14"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "13.18.38.2 OCCURS clause",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "2014 adds a fourth format, the dynamic-capacity table, which 2002 does not have; the formats 2002 has keep their numbers and this rule.",
+    "citations": [
+     {
+      "cite": "§2014:13.18.38.2 SR15",
+      "quote": "If a screen description entry that includes the OCCURS clause also contains",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:13.16.36.2 SR14",
+      "quote": "If a screen description entry that includes the OCCURS clause also contains",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "format-operand: the numbers of its formats": "2014 adds a fourth format, the dynamic-capacity table, which 2002 does not have; the formats 2002 has keep their numbers and this rule."
+    }
+   },
+   {
+    "rule-id": "2014-GR-13.18.38.3-6",
+    "to": [],
+    "counterpart-2002": [
+     "2002-GR-13.16.36.3-6"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "13.18.38.3 OCCURS clause",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "2014 adds a fourth format, the dynamic-capacity table, which 2002 does not have; the formats 2002 has keep their numbers and this rule.",
+    "citations": [
+     {
+      "cite": "§2014:13.18.38.3 GR6",
+      "quote": "If the description of a screen item includes the OCCURS clause, the",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:13.16.36.3 GR6",
+      "quote": "If the description of a screen item includes the OCCURS clause, the",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "format-operand: the numbers of its formats": "2014 adds a fourth format, the dynamic-capacity table, which 2002 does not have; the formats 2002 has keep their numbers and this rule."
+    }
+   },
+   {
+    "rule-id": "2014-SR-13.18.40.2-20",
+    "to": [],
+    "counterpart-2002": [
+     "2002-SR-13.16.38.2-19"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "13.18.40.2 PICTURE clause",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "General rule 12b says 'to define a floating-point numeric-edited item' for 'to produce a floating-point edited result' and is the same rule.",
+    "citations": [
+     {
+      "cite": "§2014:13.18.40.2 SR20",
+      "quote": "The editing sign control symbols '+', '-', 'CR', and 'DB' are mutually",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:13.16.38.2 SR19",
+      "quote": "The editing sign control symbols '+', '-', 'CR', and 'DB' are mutually",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "cited-rule: rules cited by number that are not the same words on the two sides: GR12": "General rule 12b says 'to define a floating-point numeric-edited item' for 'to produce a floating-point edited result' and is the same rule."
+    }
+   },
+   {
+    "rule-id": "2014-GR-14.7.4-9",
+    "to": [],
+    "counterpart-2002": [
+     "2002-GR-14.6.4-5"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "14.7.4 Common phrases and features for statements",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "The rule refers to whatever rule states a size exception, in both texts; each such rule is a row of its own.",
+    "citations": [
+     {
+      "cite": "§2014:14.7.4 GR9",
+      "quote": "if the rules for a statement or an expression explicitly specify that",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.6.4 GR5",
+      "quote": "if the rules for a statement or an expression explicitly specify that",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "deferral: the rules for": "The rule refers to whatever rule states a size exception, in both texts; each such rule is a row of its own."
+    }
+   },
+   {
+    "rule-id": "2014-GR-14.9.1.3-11",
+    "to": [],
+    "counterpart-2002": [
+     "2002-GR-14.8.1.3-11"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "14.9.1.3 ACCEPT statement",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "the formats differ in their printed names alone (2014 names what 2002 left unnamed, or names the same format by another word), and the format the rule governs is the same.",
+    "citations": [
+     {
+      "cite": "§2014:14.9.1.3 GR11",
+      "quote": "TIME is based on the elapsed time since midnight on a 24-hour",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.1.3 GR11",
+      "quote": "TIME is based on the elapsed time since midnight on a 24-hour",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "format-operand: the numbers of its formats": "the formats differ in their printed names alone (2014 names what 2002 left unnamed, or names the same format by another word), and the format the rule governs is the same."
+    }
+   },
+   {
+    "rule-id": "2014-GR-14.9.1.3-14",
+    "to": [],
+    "counterpart-2002": [
+     "2002-GR-14.8.1.3-14"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "14.9.1.3 ACCEPT statement",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "the formats differ in their printed names alone (2014 names what 2002 left unnamed, or names the same format by another word), and the format the rule governs is the same.",
+    "citations": [
+     {
+      "cite": "§2014:14.9.1.3 GR14",
+      "quote": "Any conversion of data required between the hardware device and the data",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.1.3 GR14",
+      "quote": "Any conversion of data required between the hardware device and the data",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "format-operand: the numbers of its formats": "the formats differ in their printed names alone (2014 names what 2002 left unnamed, or names the same format by another word), and the format the rule governs is the same."
+    }
+   },
+   {
+    "rule-id": "2014-GR-14.9.1.3-15",
+    "to": [],
+    "counterpart-2002": [
+     "2002-GR-14.8.1.3-15"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "14.9.1.3 ACCEPT statement",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "the formats differ in their printed names alone (2014 names what 2002 left unnamed, or names the same format by another word), and the format the rule governs is the same.",
+    "citations": [
+     {
+      "cite": "§2014:14.9.1.3 GR15",
+      "quote": "The LINE and COLUMN phrases give the position on the terminal display",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.1.3 GR15",
+      "quote": "The LINE and COLUMN phrases give the position on the terminal display",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "format-operand: the numbers of its formats": "the formats differ in their printed names alone (2014 names what 2002 left unnamed, or names the same format by another word), and the format the rule governs is the same."
+    }
+   },
+   {
+    "rule-id": "2014-GR-14.9.1.3-16",
+    "to": [],
+    "counterpart-2002": [
+     "2002-GR-14.8.1.3-16"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "14.9.1.3 ACCEPT statement",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "the formats differ in their printed names alone (2014 names what 2002 left unnamed, or names the same format by another word), and the format the rule governs is the same.",
+    "citations": [
+     {
+      "cite": "§2014:14.9.1.3 GR16",
+      "quote": "If the LINE phrase is not specified, the screen record starts on",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.1.3 GR16",
+      "quote": "If the LINE phrase is not specified, the screen record starts on",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "format-operand: the numbers of its formats": "the formats differ in their printed names alone (2014 names what 2002 left unnamed, or names the same format by another word), and the format the rule governs is the same."
+    }
+   },
+   {
+    "rule-id": "2014-GR-14.9.1.3-17",
+    "to": [],
+    "counterpart-2002": [
+     "2002-GR-14.8.1.3-17"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "14.9.1.3 ACCEPT statement",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "the formats differ in their printed names alone (2014 names what 2002 left unnamed, or names the same format by another word), and the format the rule governs is the same.",
+    "citations": [
+     {
+      "cite": "§2014:14.9.1.3 GR17",
+      "quote": "If the COLUMN phrase is not specified, the screen record starts in",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.1.3 GR17",
+      "quote": "If the COLUMN phrase is not specified, the screen record starts in",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "format-operand: the numbers of its formats": "the formats differ in their printed names alone (2014 names what 2002 left unnamed, or names the same format by another word), and the format the rule governs is the same."
+    }
+   },
+   {
+    "rule-id": "2014-GR-14.9.1.3-19",
+    "to": [],
+    "counterpart-2002": [
+     "2002-GR-14.8.1.3-19"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "14.9.1.3 ACCEPT statement",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "the formats differ in their printed names alone (2014 names what 2002 left unnamed, or names the same format by another word), and the format the rule governs is the same.",
+    "citations": [
+     {
+      "cite": "§2014:14.9.1.3 GR19",
+      "quote": "During the period while the operator is able to modify each elementary",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.1.3 GR19",
+      "quote": "During the period while the operator is able to modify each elementary",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "format-operand: the numbers of its formats": "the formats differ in their printed names alone (2014 names what 2002 left unnamed, or names the same format by another word), and the format the rule governs is the same."
+    }
+   },
+   {
+    "rule-id": "2014-GR-14.9.1.3-20",
+    "to": [],
+    "counterpart-2002": [
+     "2002-GR-14.8.1.3-20"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "14.9.1.3 ACCEPT statement",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "the formats differ in their printed names alone (2014 names what 2002 left unnamed, or names the same format by another word), and the format the rule governs is the same; the arguments NUMVAL and NUMVAL-C accept, on which the rule rests, are the same for what 2002 lets an operator key.",
+    "citations": [
+     {
+      "cite": "§2014:14.9.1.3 GR20",
+      "quote": "Data entered by the terminal operator in the current screen item shall",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.1.3 GR20",
+      "quote": "Data entered by the terminal operator in the current screen item shall",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "format-operand: the numbers of its formats": "the formats differ in their printed names alone (2014 names what 2002 left unnamed, or names the same format by another word), and the format the rule governs is the same; the arguments NUMVAL and NUMVAL-C accept, on which the rule rests, are the same for what 2002 lets an operator key."
+    }
+   },
+   {
+    "rule-id": "2014-GR-14.9.1.3-23",
+    "to": [],
+    "counterpart-2002": [
+     "2002-GR-14.8.1.3-23"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "14.9.1.3 ACCEPT statement",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "the formats differ in their printed names alone (2014 names what 2002 left unnamed, or names the same format by another word), and the format the rule governs is the same; the imperative and conditional statements are the same but for those of communication (ENABLE, DISABLE, PURGE, RECEIVE, SEND), which left the language; the rule treats every one alike.",
+    "citations": [
+     {
+      "cite": "§2014:14.9.1.3 GR23",
+      "quote": "If the CURSOR clause is specified in the special-names paragraph, the data",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.1.3 GR23",
+      "quote": "If the CURSOR clause is specified in the special-names paragraph, the data",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "named-set: the members of the ACCEPT statement; the statements": "the formats differ in their printed names alone (2014 names what 2002 left unnamed, or names the same format by another word), and the format the rule governs is the same; the imperative and conditional statements are the same but for those of communication (ENABLE, DISABLE, PURGE, RECEIVE, SEND), which left the language; the rule treats every one alike.",
+     "format-operand: the numbers of its formats": "the formats differ in their printed names alone (2014 names what 2002 left unnamed, or names the same format by another word), and the format the rule governs is the same; the imperative and conditional statements are the same but for those of communication (ENABLE, DISABLE, PURGE, RECEIVE, SEND), which left the language; the rule treats every one alike."
+    }
+   },
+   {
+    "rule-id": "2014-SR-14.9.2.2-1",
+    "to": [],
+    "counterpart-2002": [
+     "2002-SR-14.8.2.2-1"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "14.9.2.2 ADD statement",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "2014's arithmetic statements clause takes items of the standard floating-point usages, which 2002 does not have, out of the composite and says the same of the usages 2002 lists; how each statement gathers its operands is the same.",
+    "citations": [
+     {
+      "cite": "§2014:14.9.2.2 SR1",
+      "quote": "When native arithmetic is in effect, the composite of operands described in",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.2.2 SR1",
+      "quote": "When native arithmetic is in effect, the composite of operands described in",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "cited-clause: §2002:14.6.6 against §2014:14.7.6": "2014's arithmetic statements clause takes items of the standard floating-point usages, which 2002 does not have, out of the composite and says the same of the usages 2002 lists; how each statement gathers its operands is the same.",
+     "named-set: the arithmetic statements": "2014's arithmetic statements clause takes items of the standard floating-point usages, which 2002 does not have, out of the composite and says the same of the usages 2002 lists; how each statement gathers its operands is the same."
+    }
+   },
+   {
+    "rule-id": "2014-SR-14.9.11.2-4",
+    "to": [],
+    "counterpart-2002": [
+     "2002-SR-14.8.11.2-4"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "14.9.11.2 DIVIDE statement",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "2014's arithmetic statements clause takes items of the standard floating-point usages, which 2002 does not have, out of the composite and says the same of the usages 2002 lists; how each statement gathers its operands is the same.",
+    "citations": [
+     {
+      "cite": "§2014:14.9.11.2 SR4",
+      "quote": "When native arithmetic is in effect, the composite of operands described in",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.11.2 SR4",
+      "quote": "When native arithmetic is in effect, the composite of operands described in",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "cited-clause: §2002:14.6.6 against §2014:14.7.6": "2014's arithmetic statements clause takes items of the standard floating-point usages, which 2002 does not have, out of the composite and says the same of the usages 2002 lists; how each statement gathers its operands is the same.",
+     "named-set: the arithmetic statements": "2014's arithmetic statements clause takes items of the standard floating-point usages, which 2002 does not have, out of the composite and says the same of the usages 2002 lists; how each statement gathers its operands is the same."
+    }
+   },
+   {
+    "rule-id": "2014-SR-14.9.25.2-4",
+    "to": [],
+    "counterpart-2002": [
+     "2002-SR-14.8.25.2-4"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "14.9.25.2 MULTIPLY statement",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "2014's arithmetic statements clause takes items of the standard floating-point usages, which 2002 does not have, out of the composite and says the same of the usages 2002 lists; how each statement gathers its operands is the same.",
+    "citations": [
+     {
+      "cite": "§2014:14.9.25.2 SR4",
+      "quote": "When native arithmetic is in effect, the composite of operands described in",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.25.2 SR4",
+      "quote": "When native arithmetic is in effect, the composite of operands described in",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "cited-clause: §2002:14.6.6 against §2014:14.7.6": "2014's arithmetic statements clause takes items of the standard floating-point usages, which 2002 does not have, out of the composite and says the same of the usages 2002 lists; how each statement gathers its operands is the same.",
+     "named-set: the arithmetic statements": "2014's arithmetic statements clause takes items of the standard floating-point usages, which 2002 does not have, out of the composite and says the same of the usages 2002 lists; how each statement gathers its operands is the same."
+    }
+   },
+   {
+    "rule-id": "2014-SR-14.9.40.2-1",
+    "to": [],
+    "counterpart-2002": [
+     "2002-SR-14.8.40.2-1"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "14.9.40.2 SUBTRACT statement",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "2014's arithmetic statements clause takes items of the standard floating-point usages, which 2002 does not have, out of the composite and says the same of the usages 2002 lists; how each statement gathers its operands is the same.",
+    "citations": [
+     {
+      "cite": "§2014:14.9.40.2 SR1",
+      "quote": "When native arithmetic is in effect, the composite of operands described in",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.40.2 SR1",
+      "quote": "When native arithmetic is in effect, the composite of operands described in",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "cited-clause: §2002:14.6.6 against §2014:14.7.6": "2014's arithmetic statements clause takes items of the standard floating-point usages, which 2002 does not have, out of the composite and says the same of the usages 2002 lists; how each statement gathers its operands is the same.",
+     "named-set: the arithmetic statements": "2014's arithmetic statements clause takes items of the standard floating-point usages, which 2002 does not have, out of the composite and says the same of the usages 2002 lists; how each statement gathers its operands is the same."
+    }
+   },
+   {
+    "rule-id": "2014-GR-14.9.4.3-9",
+    "to": [],
+    "counterpart-2002": [
+     "2002-GR-14.8.4.3-9"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "14.9.4.3 CALL statement",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "Syntax rule 3 of the CALL statement drops the communication section, which left the language, from the sections an argument may stand in, and is otherwise the same.",
+    "citations": [
+     {
+      "cite": "§2014:14.9.4.3 GR9",
+      "quote": "If an argument is specified without any of the keywords BY REFERENCE",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.4.3 GR9",
+      "quote": "If an argument is specified without any of the keywords BY REFERENCE",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "cited-rule: rules cited by number that are not the same words on the two sides: SR3": "Syntax rule 3 of the CALL statement drops the communication section, which left the language, from the sections an argument may stand in, and is otherwise the same."
+    }
+   },
+   {
+    "rule-id": "2014-GR-14.9.19.3-8",
+    "to": [],
+    "counterpart-2002": [
+     "2002-GR-14.8.19.3-8"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "14.9.19.3 INITIALIZE statement",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "2014's Overlapping operands clause gives a defined result to operands of one data description entry unless the statement's rules say otherwise, where 2002 leaves it to those rules; this rule says for itself that the result is undefined, in both texts, so the changed default does not reach it.",
+    "citations": [
+     {
+      "cite": "§2014:14.9.19.3 GR8",
+      "quote": "If identifier-1 occupies the same storage area as identifier-2, the result of",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.19.3 GR8",
+      "quote": "If identifier-1 occupies the same storage area as identifier-2, the result of",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "cited-clause: §2002:14.5.9 against §2014:14.6.9": "2014's Overlapping operands clause gives a defined result to operands of one data description entry unless the statement's rules say otherwise, where 2002 leaves it to those rules; this rule says for itself that the result is undefined, in both texts, so the changed default does not reach it."
+    }
+   },
+   {
+    "rule-id": "2014-GR-14.9.44.3-18",
+    "to": [],
+    "counterpart-2002": [
+     "2002-GR-14.8.44.3-18"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "14.9.44.3 UNSTRING statement",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "2014's Overlapping operands clause gives a defined result to operands of one data description entry unless the statement's rules say otherwise, where 2002 leaves it to those rules; this rule says for itself that the result is undefined, in both texts, so the changed default does not reach it.",
+    "citations": [
+     {
+      "cite": "§2014:14.9.44.3 GR18",
+      "quote": "If identifier-1, identifier-2, or identifier-3, occupies the same storage area as identifier-4",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.44.3 GR18",
+      "quote": "If identifier-1, identifier-2, or identifier-3, occupies the same storage area as identifier-4",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "cited-clause: §2002:14.5.9 against §2014:14.6.9": "2014's Overlapping operands clause gives a defined result to operands of one data description entry unless the statement's rules say otherwise, where 2002 leaves it to those rules; this rule says for itself that the result is undefined, in both texts, so the changed default does not reach it."
+    }
+   },
+   {
+    "rule-id": "2014-GR-14.9.29.3-7",
+    "to": [],
+    "counterpart-2002": [
+     "2002-GR-14.8.29.3-6"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "14.9.29.3 READ statement",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "The LOCK MODE clause differs in the numbers of locks an implementor supports (15 for a connector and 255 for a run unit, for one of each); what puts record locking in effect is the same.",
+    "citations": [
+     {
+      "cite": "§2014:14.9.29.3 GR7",
+      "quote": "Whether record locking is in effect is determined by the rules specified",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.29.3 GR6",
+      "quote": "Whether record locking is in effect is determined by the rules specified",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "cited-clause: §2002:12.3.4.8 against §2014:12.4.4.8": "The LOCK MODE clause differs in the numbers of locks an implementor supports (15 for a connector and 255 for a run unit, for one of each); what puts record locking in effect is the same.",
+     "deferral: the rules specified": "The LOCK MODE clause differs in the numbers of locks an implementor supports (15 for a connector and 255 for a run unit, for one of each); what puts record locking in effect is the same."
+    }
+   },
+   {
+    "rule-id": "2014-GR-14.9.29.3-14",
+    "to": [],
+    "counterpart-2002": [
+     "2002-GR-14.8.29.3-13"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "14.9.29.3 READ statement",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "The clause cited, 9.1.12, holds the same I-O status values; it differs in the reference to the letters and in 'outside' for 'beyond'.",
+    "citations": [
+     {
+      "cite": "§2014:14.9.29.3 GR14",
+      "quote": "If the number of bytes in the record that is read is",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.29.3 GR13",
+      "quote": "If the number of bytes in the record that is read is",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "cited-clause: §2002:9.1.12 against §2014:9.1.12": "The clause cited, 9.1.12, holds the same I-O status values; it differs in the reference to the letters and in 'outside' for 'beyond'."
+    }
+   },
+   {
+    "rule-id": "2014-GR-14.9.29.3-23",
+    "to": [],
+    "counterpart-2002": [
+     "2002-GR-14.8.29.3-22"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "14.9.29.3 READ statement",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "The relative record number is an integer moved to an unsigned integer item, a move whose rules are the same; the MOVE statement's table of permissible categories (Table 17) is the same in both texts; 2014 adds rules for variable-length groups and zero-length literals, which 2002 does not have.",
+    "citations": [
+     {
+      "cite": "§2014:14.9.29.3 GR23",
+      "quote": "For a relative file, if the RELATIVE KEY clause is specified for",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.29.3 GR22",
+      "quote": "For a relative file, if the RELATIVE KEY clause is specified for",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "named-set: what the MOVE statement settles": "The relative record number is an integer moved to an unsigned integer item, a move whose rules are the same; the MOVE statement's table of permissible categories (Table 17) is the same in both texts; 2014 adds rules for variable-length groups and zero-length literals, which 2002 does not have.",
+     "deferral: the rules for": "The relative record number is an integer moved to an unsigned integer item, a move whose rules are the same; the MOVE statement's table of permissible categories (Table 17) is the same in both texts; 2014 adds rules for variable-length groups and zero-length literals, which 2002 does not have."
+    }
+   },
+   {
+    "rule-id": "2014-GR-14.9.34.3-5",
+    "to": [],
+    "counterpart-2002": [
+     "2002-GR-14.8.34.3-5"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "14.9.34.3 SEARCH statement",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "The OCCURS clause adds the dynamic-capacity table, which 2002 does not have, and names the occurs-depending table anew; its ASCENDING and DESCENDING phrases order the keys the same way.",
+    "citations": [
+     {
+      "cite": "§2014:14.9.34.3 GR5",
+      "quote": "At the start of the execution of a SEARCH statement with the",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.34.3 GR5",
+      "quote": "At the start of the execution of a SEARCH statement with the",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "cited-clause: §2002:13.16.36 against §2014:13.18.38": "The OCCURS clause adds the dynamic-capacity table, which 2002 does not have, and names the occurs-depending table anew; its ASCENDING and DESCENDING phrases order the keys the same way."
+    }
+   },
+   {
+    "rule-id": "2014-SR-14.9.35.2-6",
+    "to": [],
+    "counterpart-2002": [
+     "2002-SR-14.8.35.2-6"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "14.9.35.2 SET statement",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "2014 inserts a format for function-pointers before this one, so the numbers of the later formats and rules move by one; the format the rule governs is the same.",
+    "citations": [
+     {
+      "cite": "§2014:14.9.35.2 SR6",
+      "quote": "Condition-name-1 shall be associated with a conditional variable",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.35.2 SR6",
+      "quote": "Condition-name-1 shall be associated with a conditional variable",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "format-operand: the numbers of its formats": "2014 inserts a format for function-pointers before this one, so the numbers of the later formats and rules move by one; the format the rule governs is the same."
+    }
+   },
+   {
+    "rule-id": "2014-SR-14.9.35.2-8",
+    "to": [],
+    "counterpart-2002": [
+     "2002-SR-14.8.35.2-8"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "14.9.35.2 SET statement",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "2014 inserts a format for function-pointers before this one, so the numbers of the later formats and rules move by one; the format the rule governs is the same.",
+    "citations": [
+     {
+      "cite": "§2014:14.9.35.2 SR8",
+      "quote": "Identifier-3 shall be any item of class object that is permitted as",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.35.2 SR8",
+      "quote": "Identifier-3 shall be any item of class object that is permitted as",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "format-operand: the numbers of its formats": "2014 inserts a format for function-pointers before this one, so the numbers of the later formats and rules move by one; the format the rule governs is the same."
+    }
+   },
+   {
+    "rule-id": "2014-SR-14.9.35.2-9",
+    "to": [],
+    "counterpart-2002": [
+     "2002-SR-14.8.35.2-9"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "14.9.35.2 SET statement",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "2014 inserts a format for function-pointers before this one, so the numbers of the later formats and rules move by one; the format the rule governs is the same.",
+    "citations": [
+     {
+      "cite": "§2014:14.9.35.2 SR9",
+      "quote": "Identifier-4 shall be an object reference; the predefined object reference SUPER shall",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.35.2 SR9",
+      "quote": "Identifier-4 shall be an object reference; the predefined object reference SUPER shall",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "format-operand: the numbers of its formats": "2014 inserts a format for function-pointers before this one, so the numbers of the later formats and rules move by one; the format the rule governs is the same."
+    }
+   },
+   {
+    "rule-id": "2014-SR-14.9.35.2-15",
+    "to": [],
+    "counterpart-2002": [
+     "2002-SR-14.8.35.2-15"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "14.9.35.2 SET statement",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "2014 inserts a format for function-pointers before this one, so the numbers of the later formats and rules move by one; the format the rule governs is the same.",
+    "citations": [
+     {
+      "cite": "§2014:14.9.35.2 SR15",
+      "quote": "Any particular screen-attribute shall not be specified more than once in a",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.35.2 SR15",
+      "quote": "Any particular screen-attribute shall not be specified more than once in a",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "format-operand: the numbers of its formats": "2014 inserts a format for function-pointers before this one, so the numbers of the later formats and rules move by one; the format the rule governs is the same."
+    }
+   },
+   {
+    "rule-id": "2014-SR-14.9.35.2-16",
+    "to": [],
+    "counterpart-2002": [
+     "2002-SR-14.8.35.2-16"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "14.9.35.2 SET statement",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "2014 inserts a format for function-pointers before this one, so the numbers of the later formats and rules move by one; the format the rule governs is the same.",
+    "citations": [
+     {
+      "cite": "§2014:14.9.35.2 SR16",
+      "quote": "HIGHLIGHT and LOWLIGHT shall not both be specified in the same SET",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.35.2 SR16",
+      "quote": "HIGHLIGHT and LOWLIGHT shall not both be specified in the same SET",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "format-operand: the numbers of its formats": "2014 inserts a format for function-pointers before this one, so the numbers of the later formats and rules move by one; the format the rule governs is the same."
+    }
+   },
+   {
+    "rule-id": "2014-SR-14.9.35.2-26",
+    "to": [],
+    "counterpart-2002": [
+     "2002-SR-14.8.35.2-25"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "14.9.35.2 SET statement",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "2014 inserts a format for function-pointers before this one, so the numbers of the later formats and rules move by one; the format the rule governs is the same.",
+    "citations": [
+     {
+      "cite": "§2014:14.9.35.2 SR26",
+      "quote": "Locale-name-1 shall be specified in the LOCALE clause of the SPECIAL-NAMES paragraph",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.35.2 SR25",
+      "quote": "Locale-name-1 shall be specified in the LOCALE clause of the SPECIAL-NAMES paragraph",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "format-operand: the numbers of its formats": "2014 inserts a format for function-pointers before this one, so the numbers of the later formats and rules move by one; the format the rule governs is the same.",
+     "band-formats: band-formats [10] against [[11]]": "2014 inserts a format for function-pointers before this one, so the numbers of the later formats and rules move by one; the format the rule governs is the same."
+    }
+   },
+   {
+    "rule-id": "2014-SR-14.9.35.2-27",
+    "to": [],
+    "counterpart-2002": [
+     "2002-SR-14.8.35.2-26"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "14.9.35.2 SET statement",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "2014 inserts a format for function-pointers before this one, so the numbers of the later formats and rules move by one; the format the rule governs is the same.",
+    "citations": [
+     {
+      "cite": "§2014:14.9.35.2 SR27",
+      "quote": "Identifier-10 shall reference an elementary data item of category data-pointer",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.35.2 SR26",
+      "quote": "Identifier-10 shall reference an elementary data item of category data-pointer",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "format-operand: the numbers of its formats": "2014 inserts a format for function-pointers before this one, so the numbers of the later formats and rules move by one; the format the rule governs is the same.",
+     "band-formats: band-formats [10] against [[11]]": "2014 inserts a format for function-pointers before this one, so the numbers of the later formats and rules move by one; the format the rule governs is the same."
+    }
+   },
+   {
+    "rule-id": "2014-GR-14.9.35.3-11",
+    "to": [],
+    "counterpart-2002": [
+     "2002-GR-14.8.35.3-10"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "14.9.35.3 SET statement",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "2014 inserts a format for function-pointers before this one, so the numbers of the later formats and rules move by one; the format the rule governs is the same.",
+    "citations": [
+     {
+      "cite": "§2014:14.9.35.3 GR11",
+      "quote": "When the SET statement is executed, the settings of the specified attributes",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.35.3 GR10",
+      "quote": "When the SET statement is executed, the settings of the specified attributes",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "format-operand: the numbers of its formats": "2014 inserts a format for function-pointers before this one, so the numbers of the later formats and rules move by one; the format the rule governs is the same."
+    }
+   },
+   {
+    "rule-id": "2014-GR-14.9.35.3-21",
+    "to": [],
+    "counterpart-2002": [
+     "2002-GR-14.8.35.3-18"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "14.9.35.3 SET statement",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "2014 inserts a format for function-pointers before this one, so the numbers of the later formats and rules move by one; the format the rule governs is the same.",
+    "citations": [
+     {
+      "cite": "§2014:14.9.35.3 GR21",
+      "quote": "The content of the pointer data item referenced by identifier-10 shall reference",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.35.3 GR18",
+      "quote": "The content of the pointer data item referenced by identifier-10 shall reference",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "format-operand: the numbers of its formats": "2014 inserts a format for function-pointers before this one, so the numbers of the later formats and rules move by one; the format the rule governs is the same.",
+     "band-formats: band-formats [10] against [[11]]": "2014 inserts a format for function-pointers before this one, so the numbers of the later formats and rules move by one; the format the rule governs is the same.",
+     "deferral: the rules of": "2014 inserts a format for function-pointers before this one, so the numbers of the later formats and rules move by one; the format the rule governs is the same."
+    }
+   },
+   {
+    "rule-id": "2014-RV-15.4.1-2",
+    "to": [],
+    "counterpart-2002": [
+     "2002-RV-15.3.1-2"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "15.4.1 Intrinsic functions",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "the clause keeps standard arithmetic beside the two modes 2014 adds, standard-binary and standard-decimal; under standard arithmetic the rule is the same.",
+    "citations": [
+     {
+      "cite": "§2014:15.4.1 RV2",
+      "quote": "the result of an equivalent arithmetic expression is implementor-defined if one or",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:15.3.1 RV2",
+      "quote": "the result of an equivalent arithmetic expression is implementor-defined if one or",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "standard-arithmetic: equivalent arithmetic expression": "the clause keeps standard arithmetic beside the two modes 2014 adds, standard-binary and standard-decimal; under standard arithmetic the rule is the same."
+    }
+   },
+   {
+    "rule-id": "2014-RV-15.9.3-1",
+    "to": [],
+    "counterpart-2002": [
+     "2002-RV-15.8.3-1"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "15.9.3 ANNUITY function",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "the clause keeps standard arithmetic beside the two modes 2014 adds, standard-binary and standard-decimal; under standard arithmetic the rule is the same.",
+    "citations": [
+     {
+      "cite": "§2014:15.9.3 RV1",
+      "quote": "The equivalent arithmetic expression is as follows: a) When the value of",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:15.8.3 RV1",
+      "quote": "The equivalent arithmetic expression is as follows: a) When the value of",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "standard-arithmetic: equivalent arithmetic expression": "the clause keeps standard arithmetic beside the two modes 2014 adds, standard-binary and standard-decimal; under standard arithmetic the rule is the same."
+    }
+   },
+   {
+    "rule-id": "2014-RV-15.80.3-1",
+    "to": [],
+    "counterpart-2002": [
+     "2002-RV-15.70.3-1"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "15.80.3 STANDARD-DEVIATION function",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "the clause keeps standard arithmetic beside the two modes 2014 adds, standard-binary and standard-decimal; under standard arithmetic the rule is the same.",
+    "citations": [
+     {
+      "cite": "§2014:15.80.3 RV1",
+      "quote": "The equivalent arithmetic expression is as follows: (FUNCTION SQRT (FUNCTION VARIANCE (argument-list)))",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:15.70.3 RV1",
+      "quote": "The equivalent arithmetic expression is as follows: (FUNCTION SQRT (FUNCTION VARIANCE (argument-list)))",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "standard-arithmetic: equivalent arithmetic expression": "the clause keeps standard arithmetic beside the two modes 2014 adds, standard-binary and standard-decimal; under standard arithmetic the rule is the same."
+    }
+   },
+   {
+    "rule-id": "2014-GR-15.4.1-p1",
+    "to": [],
+    "counterpart-2002": [
+     "2002-GR-15.3.1-p1"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "15.4.1 Intrinsic functions",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "the clause keeps standard arithmetic beside the two modes 2014 adds, standard-binary and standard-decimal; under standard arithmetic the rule is the same.",
+    "citations": [
+     {
+      "cite": "§2014:15.4.1 p1",
+      "quote": "The returned value rules for certain integer and numeric intrinsic functions contain",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:15.3.1 p1",
+      "quote": "The returned value rules for certain integer and numeric intrinsic functions contain",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "standard-arithmetic: equivalent arithmetic expression": "the clause keeps standard arithmetic beside the two modes 2014 adds, standard-binary and standard-decimal; under standard arithmetic the rule is the same."
+    }
+   },
+   {
+    "rule-id": "2014-GR-8.1-p3",
+    "to": [],
+    "counterpart-2002": [
+     "2002-GR-8.1-p3"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "8.1 Language fundamentals",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "the rule points to the clause; what changed there is in rules of their own rows; 2014's Table 2 of the COBOL character repertoire prints its letters and digits in full and names the extended letters by annex B; the rule says nothing of which characters are in the repertoire.",
+    "citations": [
+     {
+      "cite": "§2014:8.1 p3",
+      "quote": "The COBOL character repertoire is a repertoire of characters used in defining",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.1 p3",
+      "quote": "The COBOL character repertoire is a repertoire of characters used in defining",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "cited-clause: §2002:8.1.2 against §2014:8.1.2": "the rule points to the clause; what changed there is in rules of their own rows; 2014's Table 2 of the COBOL character repertoire prints its letters and digits in full and names the extended letters by annex B; the rule says nothing of which characters are in the repertoire.",
+     "named-set: the COBOL character repertoire": "the rule points to the clause; what changed there is in rules of their own rows; 2014's Table 2 of the COBOL character repertoire prints its letters and digits in full and names the extended letters by annex B; the rule says nothing of which characters are in the repertoire."
+    }
+   },
+   {
+    "rule-id": "2014-GR-8.3.1.1.6-p1",
+    "to": [],
+    "counterpart-2002": [
+     "2002-GR-8.3.1.1.6-p1"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "8.3.1.1.6 COBOL words",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "2014 adds exception-names to the list and takes none away; what an exception-name is and where the list stands are the same.",
+    "citations": [
+     {
+      "cite": "§2014:8.3.1.1.6 p1",
+      "quote": "An exception-name is a COBOL word that identifies an exception condition. The",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.3.1.1.6 p1",
+      "quote": "An exception-name is a COBOL word that identifies an exception condition. The",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "cited-clause: §2002:14.5.12.1 against §2014:14.6.12.1": "2014 adds exception-names to the list and takes none away; what an exception-name is and where the list stands are the same."
+    }
+   },
+   {
+    "rule-id": "2014-GR-8.3.1.3-p1",
+    "to": [],
+    "counterpart-2002": [
+     "2002-GR-8.3.1.3-p1"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "8.3.1.3 Character-strings",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "the rule points to the clause; what changed there is in rules of their own rows; 2014's Table 2 of the COBOL character repertoire prints its letters and digits in full and names the extended letters by annex B; the rule says nothing of which characters are in the repertoire.",
+    "citations": [
+     {
+      "cite": "§2014:8.3.1.3 p1",
+      "quote": "A picture character-string consists of certain symbols that are composed of the",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.3.1.3 p1",
+      "quote": "A picture character-string consists of certain symbols that are composed of the",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "cited-clause: §2002:13.16.38 against §2014:13.18.40": "the rule points to the clause; what changed there is in rules of their own rows; 2014's Table 2 of the COBOL character repertoire prints its letters and digits in full and names the extended letters by annex B; the rule says nothing of which characters are in the repertoire.",
+     "named-set: the COBOL character repertoire": "the rule points to the clause; what changed there is in rules of their own rows; 2014's Table 2 of the COBOL character repertoire prints its letters and digits in full and names the extended letters by annex B; the rule says nothing of which characters are in the repertoire."
+    }
+   },
+   {
+    "rule-id": "2014-GR-8.4-p1",
+    "to": [],
+    "counterpart-2002": [
+     "2002-GR-8.4-p1"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "8.4 Language fundamentals",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "the rule points to the clause; what changed there is in rules of their own rows; 2014's list drops the 21 words of the communication facility, debugging and padding and adds 13 words (FLOAT-BINARY-32 and its kind, FUNCTION-POINTER, IN-ARITHMETIC-RANGE and others).",
+    "citations": [
+     {
+      "cite": "§2014:8.4 p1",
+      "quote": "References identify elements referred to during compilation of source unit or execution",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.4 p1",
+      "quote": "References identify elements referred to during compilation of source unit or execution",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "cited-clause: §2002:8.3 against §2014:8.3": "the rule points to the clause; what changed there is in rules of their own rows; 2014's list drops the 21 words of the communication facility, debugging and padding and adds 13 words (FLOAT-BINARY-32 and its kind, FUNCTION-POINTER, IN-ARITHMETIC-RANGE and others).",
+     "named-set: the reserved words": "the rule points to the clause; what changed there is in rules of their own rows; 2014's list drops the 21 words of the communication facility, debugging and padding and adds 13 words (FLOAT-BINARY-32 and its kind, FUNCTION-POINTER, IN-ARITHMETIC-RANGE and others)."
+    }
+   },
+   {
+    "rule-id": "2014-GR-8.4.5-p6",
+    "to": [],
+    "counterpart-2002": [
+     "2002-GR-8.4.5-p6"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "8.4.5 References",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "The range holds the same ten clauses for the same types of words; 8.4.5.1 adds a note and lists type-name, 8.4.5.4 speaks of method resolution signatures; the rule points to the clause; what changed there is in rules of their own rows.",
+    "citations": [
+     {
+      "cite": "§2014:8.4.5 p6",
+      "quote": "Specific conventions for declarations and references to the following types of user-defined",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.4.5 p6",
+      "quote": "Specific conventions for declarations and references to the following types of user-defined",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "cited-clause: §2002:8.4.5.1 against §2014:8.4.5.1; §2002:8.4.5.4 against §2014:8.4.5.4": "The range holds the same ten clauses for the same types of words; 8.4.5.1 adds a note and lists type-name, 8.4.5.4 speaks of method resolution signatures; the rule points to the clause; what changed there is in rules of their own rows."
+    }
+   },
+   {
+    "rule-id": "2014-SR-8.4.5.9-p1",
+    "to": [],
+    "counterpart-2002": [
+     "2002-SR-8.4.5.9-p1"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "8.4.5.9 Scope of names",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "The CLASS-ID and INTERFACE-ID paragraphs add that a parameter-name stands once in a USING clause; where a parameter-name may be referenced is the same.",
+    "citations": [
+     {
+      "cite": "§2014:8.4.5.9 p1",
+      "quote": "Parameter-names may be referenced only within the class definition or interface definition",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.4.5.9 p1",
+      "quote": "Parameter-names may be referenced only within the class definition or interface definition",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "cited-clause: §2002:11.2 against §2014:11.3; §2002:11.5 against §2014:11.6": "The CLASS-ID and INTERFACE-ID paragraphs add that a parameter-name stands once in a USING clause; where a parameter-name may be referenced is the same."
+    }
+   },
+   {
+    "rule-id": "2014-GR-8.5.2-p6",
+    "to": [],
+    "counterpart-2002": [
+     "2002-GR-8.5.2-p6"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "8.5.2 Data description and representation",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "The rule tells how to read a class or category named in any rule, and defers to none.",
+    "citations": [
+     {
+      "cite": "§2014:8.5.2 p6",
+      "quote": "Use of the name of a data class or data category in",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.5.2 p6",
+      "quote": "Use of the name of a data class or data category in",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "deferral: the rules of": "The rule tells how to read a class or category named in any rule, and defers to none."
+    }
+   },
+   {
+    "rule-id": "2014-GR-8.6.3-p9",
+    "to": [],
+    "counterpart-2002": [
+     "2002-GR-8.6.3-p9"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "8.6.3 Scope and life cycle of data",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "the rule points to the clause; what changed there is in rules of their own rows; 9.3.14 differs by one hyphen.",
+    "citations": [
+     {
+      "cite": "§2014:8.6.3 p9",
+      "quote": "Further details are specified in 9.3.1, Objects and classes, 9.3.9, Class inheritance",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.6.3 p9",
+      "quote": "Further details are specified in 9.3.1, Objects and classes, 9.3.9, Class inheritance",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "cited-clause: §2002:9.3.14 against §2014:9.3.14": "the rule points to the clause; what changed there is in rules of their own rows; 9.3.14 differs by one hyphen."
+    }
+   },
+   {
+    "rule-id": "2014-GR-9.3.12-p4",
+    "to": [],
+    "counterpart-2002": [
+     "2002-GR-9.3.12-p4"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "9.3.12 Objects",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "No operand's class is in question: the rule compares the classes that expand a parameterized class.",
+    "citations": [
+     {
+      "cite": "§2014:9.3.12 p4",
+      "quote": "Within a run unit, two classes with the same externalized class-name that",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:9.3.12 p4",
+      "quote": "Within a run unit, two classes with the same externalized class-name that",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "alphabetic-operand": "No operand's class is in question: the rule compares the classes that expand a parameterized class."
+    }
+   },
+   {
+    "rule-id": "2014-GR-14.6.12.1.5-p1",
+    "to": [],
+    "counterpart-2002": [
+     "2002-GR-14.5.12.1.5-p1"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "14.6.12.1.5 Exception conditions",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "Table 14 adds eleven exception-names and takes none away; the columns the paragraph introduces are the same.",
+    "citations": [
+     {
+      "cite": "§2014:14.6.12.1.5 p1",
+      "quote": "Table 14, Exception-names and exception conditions, is a list of the exception-names",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.5.12.1.5 p1",
+      "quote": "Table 14, Exception-names and exception conditions, is a list of the exception-names",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "cited-table: Table 14": "Table 14 adds eleven exception-names and takes none away; the columns the paragraph introduces are the same."
+    }
+   },
+   {
+    "rule-id": "2014-GR-14.8.2-p3",
+    "to": [],
+    "counterpart-2002": [
+     "2002-GR-14.7.2-p3"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "14.8.2 Conformance for parameters and returning items",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "The rules it announces are the next two clauses, whose rules are rows of their own.",
+    "citations": [
+     {
+      "cite": "§2014:14.8.2 p3",
+      "quote": "The rules for conformance between the sending operand and the receiving operand",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.7.2 p3",
+      "quote": "The rules for conformance between the sending operand and the receiving operand",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "deferral: The rules for": "The rules it announces are the next two clauses, whose rules are rows of their own."
+    }
+   },
+   {
+    "rule-id": "2014-GR-15.6-p1",
+    "to": [],
+    "counterpart-2002": [
+     "2002-GR-15.5-p1"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "15.6 Intrinsic functions",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "Table 22 adds the functions 2002 does not have; each function's line is a row of its own.",
+    "citations": [
+     {
+      "cite": "§2014:15.6 p1",
+      "quote": "Table 22, Table of functions, summarizes the functions that are available",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:15.5 p1",
+      "quote": "Table 22, Table of functions, summarizes the functions that are available",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "cited-table: Table 22": "Table 22 adds the functions 2002 does not have; each function's line is a row of its own."
+    }
+   },
+   {
+    "rule-id": "2014-SR-8.3.1.1-1",
+    "to": [],
+    "counterpart-2002": [
+     "2002-SR-8.3.1.1-1"
+    ],
+    "verdict": "DIFFERENT",
+    "clause-2014": "8.3.1.1 Character-strings",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "2002 reserves the 21 words of the communication facility, debugging and padding, which 2014 does not: a program that names an item SEND or TEXT is refused under the 2002 rule and conforms to the 2014 rule, so a test of the one is not a test of the other.",
+    "citations": [
+     {
+      "cite": "§2014:8.3.1.1 SR1",
+      "quote": "Reserved words shall not be used as user-defined words or system-names",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.3.1.1 SR1",
+      "quote": "Reserved words shall not be used as user-defined words or system-names",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2014-GR-12.3.4.3-1",
+    "to": [],
+    "counterpart-2002": [
+     "2002-GR-12.2.4.3-1"
+    ],
+    "verdict": "DIFFERENT",
+    "clause-2014": "12.3.4.3 SOURCE-COMPUTER paragraph",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "The one clause the SOURCE-COMPUTER paragraph of 2002 holds, WITH DEBUGGING MODE, is not in 2014's paragraph; a test of the 2002 rule shows that clause reaching a contained unit, and 2014 has no such clause.",
+    "citations": [
+     {
+      "cite": "§2014:12.3.4.3 GR1",
+      "quote": "All clauses of the SOURCE-COMPUTER paragraph apply to the source unit in",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:12.2.4.3 GR1",
+      "quote": "All clauses of the SOURCE-COMPUTER paragraph apply to the source unit in",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:12.2.4.3 GR4",
+      "quote": "If the DEBUGGING MODE clause is specified in a source unit",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2014-SR-12.3.7.2-13",
+    "to": [],
+    "counterpart-2002": [
+     "2002-SR-12.2.7.2-13"
+    ],
+    "verdict": "DIFFERENT",
+    "clause-2014": "12.3.7.2 REPOSITORY paragraph",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "2014 has intrinsic functions 2002 does not (TRIM, FORMATTED-DATE and others). Under FUNCTION ALL INTRINSIC a program may use TRIM as a user-defined word in 2002, and 2014 refuses it.",
+    "citations": [
+     {
+      "cite": "§2014:12.3.7.2 SR13",
+      "quote": "If ALL is specified in the intrinsic format of the function-specifier, none",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:12.2.7.2 SR13",
+      "quote": "If ALL is specified in the intrinsic format of the function-specifier, none",
+      "check": "OK"
+     }
+    ]
+   }
+  ]
+ },
+ "refute": {
+  "slice": "e-02",
+  "cases": [
+   {
+    "rule-id": "2014-GR-8.1.2.1-2",
+    "verdict": "UPHELD",
+    "reason": "Compared 8.1.2 and table 2: the rule names the repertoire without depending on its members. The changes to the extended letters and to case mapping belong to 8.1.2.1 GR3 and GR4 and the annexes. The read's no-break space is not a new character: the transcription writes the space of table 2, whose meaning column says 'space' in both texts, as &nbsp;.",
+    "citations": [
+     {
+      "cite": "§2014:8.1.2.1 GR2",
+      "quote": "If the COBOL character repertoire is mapped to mixed alphanumeric and national",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.1.2.1 GR2",
+      "quote": "If the COBOL character repertoire is mapped to mixed alphanumeric and national",
+      "check": "OK"
+     }
+    ],
+    "class": "changed-cited-table",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-GR-8.1.2.1-5",
+    "verdict": "UPHELD",
+    "reason": "Compared 8.1.2 and table 2: the rule names the repertoire without depending on its members. The changes to the extended letters and to case mapping belong to 8.1.2.1 GR3 and GR4 and the annexes. The read's no-break space is not a new character: the transcription writes the space of table 2, whose meaning column says 'space' in both texts, as &nbsp;.",
+    "citations": [
+     {
+      "cite": "§2014:8.1.2.1 GR5",
+      "quote": "When an implementation does not provide a graphic representation of all characters",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.1.2.1 GR5",
+      "quote": "When an implementation does not provide a graphic representation of all characters",
+      "check": "OK"
+     }
+    ],
+    "class": "changed-cited-table",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-GR-8.1-p1",
+    "verdict": "UPHELD",
+    "reason": "Compared 8.1.2 and table 2: the rule names the repertoire without depending on its members. The changes to the extended letters and to case mapping belong to 8.1.2.1 GR3 and GR4 and the annexes. The read's no-break space is not a new character: the transcription writes the space of table 2, whose meaning column says 'space' in both texts, as &nbsp;.",
+    "citations": [
+     {
+      "cite": "§2014:8.1 p1",
+      "quote": "The character set concepts in COBOL are the computer's coded character set",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.1 p1",
+      "quote": "The character set concepts in COBOL are the computer's coded character set",
+      "check": "OK"
+     }
+    ],
+    "class": "changed-cited-table",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-GR-C-p1",
+    "verdict": "OVERTURNED",
+    "reason": "The words are equal but the mapping the annex shows is not: 2014 deletes the pair U0256/U0189 and adds 47 pairs (annex E.2 item 14). U2160 and U2170 are both permitted inside a user-defined word by 2002's annex C and have no mapping in its annex D, so two names that differ only in them are distinct; 2014 folds the one to the other and they are the same name. The read answers the character repertoire and never the mapping.",
+    "citations": [
+     {
+      "cite": "§2014:C p1",
+      "quote": "This annex shows the mapping of uppercase letters to lowercase letters in",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:D p1",
+      "quote": "This annex shows the mapping of uppercase letters to lowercase letters in",
+      "check": "OK"
+     },
+     {
+      "cite": "§2014:E.2",
+      "quote": "The list of mapping of uppercase letters to lowercase letters in the COBOL character repertoire has been changed",
+      "check": "OK"
+     },
+     {
+      "cite": "§2014:C.2",
+      "quote": "(&lt;U2160&gt;,&lt;U2170&gt;);",
+      "check": "OK"
+     }
+    ],
+    "class": "changed-cited-table",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-SR-8.3.1.1.3-1",
+    "verdict": "UPHELD",
+    "reason": "Extracted both lists of 8.9: 21 words leave and 13 arrive; every added word meets this formation rule, and ZERO, ZEROES and ZEROS remain the only words that begin with X, Y, Z or a digit.",
+    "citations": [
+     {
+      "cite": "§2014:8.3.1.1.3 SR1",
+      "quote": "Reserved words shall not begin with the digits 0 through 9 or",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.3.1.1.3 SR1",
+      "quote": "Reserved words shall not begin with the digits 0 through 9 or",
+      "check": "OK"
+     }
+    ],
+    "class": "changed-cited-table",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-SR-8.3.1.1.3-2",
+    "verdict": "UPHELD",
+    "reason": "Extracted both lists of 8.9: 21 words leave and 13 arrive; every added word meets this formation rule, and ZERO, ZEROES and ZEROS remain the only words that begin with X, Y, Z or a digit.",
+    "citations": [
+     {
+      "cite": "§2014:8.3.1.1.3 SR2",
+      "quote": "Reserved words shall be composed of at least two basic letters, except",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.3.1.1.3 SR2",
+      "quote": "Reserved words shall be composed of at least two basic letters, except",
+      "check": "OK"
+     }
+    ],
+    "class": "changed-cited-table",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-SR-8.3.1.1.3-4",
+    "verdict": "UPHELD",
+    "reason": "Extracted both lists of 8.9: 21 words leave and 13 arrive; every added word meets this formation rule, and ZERO, ZEROES and ZEROS remain the only words that begin with X, Y, Z or a digit.",
+    "citations": [
+     {
+      "cite": "§2014:8.3.1.1.3 SR4",
+      "quote": "Reserved words shall not be formed with two or more consecutive hyphens",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.3.1.1.3 SR4",
+      "quote": "Reserved words shall not be formed with two or more consecutive hyphens",
+      "check": "OK"
+     }
+    ],
+    "class": "changed-cited-table",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-SR-8.3.1.1.3-p2",
+    "verdict": "UPHELD",
+    "reason": "8.3.1.1.3 is the same but for the layout of an operator; the sentence does not depend on which words are in 8.9's list.",
+    "citations": [
+     {
+      "cite": "§2014:8.3.1.1.3 p2",
+      "quote": "In order to reduce conflict between reserved words and user-defined words, the",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.3.1.1.3 p2",
+      "quote": "In order to reduce conflict between reserved words and user-defined words, the",
+      "check": "OK"
+     }
+    ],
+    "class": "changed-cited-table",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-GR-8.3.1.1.3-p3",
+    "verdict": "UPHELD",
+    "reason": "8.3.1.1.3 is the same but for the layout of an operator; the sentence does not depend on which words are in 8.9's list.",
+    "citations": [
+     {
+      "cite": "§2014:8.3.1.1.3 p3",
+      "quote": "The types of reserved words are",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.3.1.1.3 p3",
+      "quote": "The types of reserved words are",
+      "check": "OK"
+     }
+    ],
+    "class": "changed-cited-table",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-GR-8.3.1.2-p1",
+    "verdict": "UPHELD",
+    "reason": "The words of the figurative constants are in both lists of 8.9, and 8.3.1.2 changes only the lengths of literals, among them zero length, which 2002 lacks.",
+    "citations": [
+     {
+      "cite": "§2014:8.3.1.2 p1",
+      "quote": "A literal is defined by a reserved word that references a figurative",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.3.1.2 p1",
+      "quote": "A literal is defined by a reserved word that references a figurative",
+      "check": "OK"
+     }
+    ],
+    "class": "additive",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-GR-11.9.3-1",
+    "verdict": "UPHELD",
+    "reason": "11.9.3 has the same words; 11.9.1 keeps ARITHMETIC and ENTRY-CONVENTION and adds four clauses.",
+    "citations": [
+     {
+      "cite": "§2014:11.9.3 GR1",
+      "quote": "The clauses in the OPTIONS paragraph apply to the source element in",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:11.8.3 GR1",
+      "quote": "The clauses in the OPTIONS paragraph apply to the source element in",
+      "check": "OK"
+     }
+    ],
+    "class": "additive",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-SR-12.3.6.2-16",
+    "verdict": "UPHELD",
+    "reason": "In 12.3.6 the clauses are only reordered and DYNAMIC LENGTH STRUCTURE is added; the SYMBOLIC CHARACTERS clause and its rule are unchanged.",
+    "citations": [
+     {
+      "cite": "§2014:12.3.6.2 SR16",
+      "quote": "When the SYMBOLIC CHARACTERS clause is specified: a) A given symbolic-character-1 may",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:12.2.6.2 SR16",
+      "quote": "When the SYMBOLIC CHARACTERS clause is specified: a) A given symbolic-character-1 may",
+      "check": "OK"
+     }
+    ],
+    "class": "additive",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-SR-13.18.25.2-2",
+    "verdict": "UPHELD",
+    "reason": "The table of permissible categories compared cell by cell is the same, and so is the restriction on the four binary usages; what 14.9.24.2 adds concerns variable-length groups. (The table is number 17 in both texts, not 20 as the read says.)",
+    "citations": [
+     {
+      "cite": "§2014:13.18.25.2 SR2",
+      "quote": "The category of identifier-1 and literal-1 shall be a permissible category as",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:13.16.23.2 SR2",
+      "quote": "The category of identifier-1 and literal-1 shall be a permissible category as",
+      "check": "OK"
+     }
+    ],
+    "class": "additive",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-SR-13.18.56.2-1",
+    "verdict": "UPHELD",
+    "reason": "The table of permissible categories compared cell by cell is the same, and so is the restriction on the four binary usages; what 14.9.24.2 adds concerns variable-length groups. (The table is number 17 in both texts, not 20 as the read says.)",
+    "citations": [
+     {
+      "cite": "§2014:13.18.56.2 SR1",
+      "quote": "The category of identifier-1 shall be a permissible category as a receiving",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:13.16.54.2 SR1",
+      "quote": "The category of identifier-1 shall be a permissible category as a receiving",
+      "check": "OK"
+     }
+    ],
+    "class": "additive",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-SR-13.18.61.2-1",
+    "verdict": "UPHELD",
+    "reason": "The table of permissible categories compared cell by cell is the same, and so is the restriction on the four binary usages; what 14.9.24.2 adds concerns variable-length groups. (The table is number 17 in both texts, not 20 as the read says.)",
+    "citations": [
+     {
+      "cite": "§2014:13.18.61.2 SR1",
+      "quote": "The category of the data item referenced by identifier-1 shall be a",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:13.16.59.2 SR1",
+      "quote": "The category of the data item referenced by identifier-1 shall be a",
+      "check": "OK"
+     }
+    ],
+    "class": "additive",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-SR-13.18.61.2-2",
+    "verdict": "UPHELD",
+    "reason": "The table of permissible categories compared cell by cell is the same, and so is the restriction on the four binary usages; what 14.9.24.2 adds concerns variable-length groups. (The table is number 17 in both texts, not 20 as the read says.)",
+    "citations": [
+     {
+      "cite": "§2014:13.18.61.2 SR2",
+      "quote": "The category of the data item referenced by identifier-1 shall be a",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:13.16.59.2 SR2",
+      "quote": "The category of the data item referenced by identifier-1 shall be a",
+      "check": "OK"
+     }
+    ],
+    "class": "additive",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-SR-14.9.47.2-7",
+    "verdict": "UPHELD",
+    "reason": "The table of permissible categories compared cell by cell is the same, and so is the restriction on the four binary usages; what 14.9.24.2 adds concerns variable-length groups. (The table is number 17 in both texts, not 20 as the read says.)",
+    "citations": [
+     {
+      "cite": "§2014:14.9.47.2 SR7",
+      "quote": "If the FILE phrase is specified, the FROM phrase shall also be",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.47.2 SR7",
+      "quote": "If the FILE phrase is specified, the FROM phrase shall also be",
+      "check": "OK"
+     }
+    ],
+    "class": "additive",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-GR-13.18.43.3-16",
+    "verdict": "UPHELD",
+    "reason": "The rule settles only the number of bytes sent; 13.18.43 differs from 13.16.41 in one term, occurs-depending table.",
+    "citations": [
+     {
+      "cite": "§2014:13.18.43.3 GR16",
+      "quote": "If the INTO phrase is specified in the READ or RETURN statement",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:13.16.41.3 GR16",
+      "quote": "If the INTO phrase is specified in the READ or RETURN statement",
+      "check": "OK"
+     }
+    ],
+    "class": "term-renamed",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-SR-13.18.53.2-6",
+    "verdict": "UPHELD",
+    "reason": "13.18.53 keeps the operands and their repetition; ROUNDED is named by reference and the refusal of a variable-length group concerns an item 2002 lacks.",
+    "citations": [
+     {
+      "cite": "§2014:13.18.53.2 SR6",
+      "quote": "If the SOURCE clause has more than one operand, the entry shall",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:13.16.51.2 SR6",
+      "quote": "If the SOURCE clause has more than one operand, the entry shall",
+      "check": "OK"
+     }
+    ],
+    "class": "additive",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-GR-13.18.54.3-6",
+    "verdict": "UPHELD",
+    "reason": "The operand of SOURCE or VALUE is the same; the ROUNDED sentence 2014 adds is in GR4 of the SUM clause and concerns what is printed, not the addend.",
+    "citations": [
+     {
+      "cite": "§2014:13.18.54.3 GR6",
+      "quote": "If data-name-1 specifies an item whose entry contains a SUM clause, the",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:13.16.52.3 GR6",
+      "quote": "If data-name-1 specifies an item whose entry contains a SUM clause, the",
+      "check": "OK"
+     }
+    ],
+    "class": "additive",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-GR-7.1-p1",
+    "verdict": "UPHELD",
+    "reason": "7.1 drops only the sentence on debugging lines and adds directives; the three kinds of the facility are the same.",
+    "citations": [
+     {
+      "cite": "§2014:7.1 p1",
+      "quote": "The compiler directing facility consists of compiler directing statements for text manipulation",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:7 p1",
+      "quote": "The compiler directing facility consists of compiler directing statements for text manipulation",
+      "check": "OK"
+     }
+    ],
+    "class": "additive",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-GR-9.1.3-p2",
+    "verdict": "UPHELD",
+    "reason": "13.4.4 holds the clauses of 13.3.4; PADDING CHARACTER left the file control entry but supplies none of the attributes listed.",
+    "citations": [
+     {
+      "cite": "§2014:9.1.3 p2",
+      "quote": "A file connector has several attributes that are specified by phrases and",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:9.1.3 p2",
+      "quote": "A file connector has several attributes that are specified by phrases and",
+      "check": "OK"
+     }
+    ],
+    "class": "same-words",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-GR-9.1.4-p2",
+    "verdict": "UPHELD",
+    "reason": "9.1.4 is the same. The CLOSE changes set I-O status 07 for NO REWIND and UNIT, and an implicit CLOSE has no optional phrase.",
+    "citations": [
+     {
+      "cite": "§2014:9.1.4 p2",
+      "quote": "A file connector is placed in an open mode by the execution",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:9.1.4 p2",
+      "quote": "A file connector is placed in an open mode by the execution",
+      "check": "OK"
+     }
+    ],
+    "class": "same-words",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-GR-9.1.12-p7",
+    "verdict": "UPHELD",
+    "reason": "9.1.12 compared whole: six word changes, none in a status value or its condition.",
+    "citations": [
+     {
+      "cite": "§2014:9.1.12 p7",
+      "quote": "9.1.12.1 through 9.1.12.9 specify the values placed in the I-O status for",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:9.1.12 p7",
+      "quote": "9.1.12.1 through 9.1.12.9 specify the values placed in the I-O status for",
+      "check": "OK"
+     }
+    ],
+    "class": "spelling",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-GR-9.2.3-p1",
+    "verdict": "UPHELD",
+    "reason": "9.2.3 is the same and the ACCEPT screen format is the same; the statements that left are those of communication.",
+    "citations": [
+     {
+      "cite": "§2014:9.2.3 p1",
+      "quote": "The CRT status is a four-character conceptual entity whose value is set",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:9.2.3 p1",
+      "quote": "The CRT status is a four-character conceptual entity whose value is set",
+      "check": "OK"
+     }
+    ],
+    "class": "same-words",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-GR-14.5.2.2-p2",
+    "verdict": "UPHELD",
+    "reason": "14.5.2.2 has the same words; how a phrase is associated does not depend on which statements exist.",
+    "citations": [
+     {
+      "cite": "§2014:14.5.2.2 p2",
+      "quote": "Any phrase encountered is the next phrase of the most-recently preceding unterminated",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.4.2.2 p2",
+      "quote": "Any phrase encountered is the next phrase of the most-recently preceding unterminated",
+      "check": "OK"
+     }
+    ],
+    "class": "same-words",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-GR-14.6.3-p9",
+    "verdict": "UPHELD",
+    "reason": "14.9.17.3 has the general rules of 14.8.17.3; the added syntax rule concerns RAISING, which an implicit GOBACK does not have.",
+    "citations": [
+     {
+      "cite": "§2014:14.6.3 p9",
+      "quote": "There is also no next executable statement after the last statement in",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.5.3 p9",
+      "quote": "There is also no next executable statement after the last statement in",
+      "check": "OK"
+     }
+    ],
+    "class": "same-words",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-SR-14.8.1.2.2-p2",
+    "verdict": "UPHELD",
+    "reason": "14.8.1.2.2 is the same. The SET rules for an object reference or a pointer as the sender are the same but for SR14, which corrects an identifier; SR13's new ONLY case concerns a class-name as the sender, which an argument is not.",
+    "citations": [
+     {
+      "cite": "§2014:14.8.1.2.2 p2",
+      "quote": "If the formal parameter is of class pointer or an object reference",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.7.1.2.2 p2",
+      "quote": "If the formal parameter is of class pointer or an object reference",
+      "check": "OK"
+     }
+    ],
+    "class": "changed-cited-clause",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-GR-7.3.3-3",
+    "verdict": "UPHELD",
+    "reason": "The rules of the IMP directive stay implementor-defined.",
+    "citations": [
+     {
+      "cite": "§2014:7.3.3 GR3",
+      "quote": "If the implementor defines the IMP directive, the general rules for that",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:7.2.3 GR3",
+      "quote": "If the implementor defines the IMP directive, the general rules for that",
+      "check": "OK"
+     }
+    ],
+    "class": "same-words",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-SR-7.3.10.2-1",
+    "verdict": "UPHELD",
+    "reason": "7.3.10 differs from 7.2.10 only by the names printed for the two formats.",
+    "citations": [
+     {
+      "cite": "§2014:7.3.10.2 SR1",
+      "quote": "For descriptive purposes in these syntax rules, operand-1 refers to literal-1, arithmetic-expression-1",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:7.2.10.2 SR1",
+      "quote": "For descriptive purposes in these syntax rules, operand-1 refers to literal-1, arithmetic-expression-1",
+      "check": "OK"
+     }
+    ],
+    "class": "same-words",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-SR-7.3.10.2-10",
+    "verdict": "UPHELD",
+    "reason": "7.3.10 differs from 7.2.10 only by the names printed for the two formats.",
+    "citations": [
+     {
+      "cite": "§2014:7.3.10.2 SR10",
+      "quote": "Literal-1, arithmetic-expression-1, and boolean-expression-1 are selection subjects. The operands specified in the",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:7.2.10.2 SR10",
+      "quote": "Literal-1, arithmetic-expression-1, and boolean-expression-1 are selection subjects. The operands specified in the",
+      "check": "OK"
+     }
+    ],
+    "class": "same-words",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-GR-7.3.10.3-9",
+    "verdict": "UPHELD",
+    "reason": "7.3.10 differs from 7.2.10 only by the names printed for the two formats.",
+    "citations": [
+     {
+      "cite": "§2014:7.3.10.3 GR9",
+      "quote": "If no WHEN phrase evaluates to TRUE, all lines of text-2 associated",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:7.2.10.3 GR9",
+      "quote": "If no WHEN phrase evaluates to TRUE, all lines of text-2 associated",
+      "check": "OK"
+     }
+    ],
+    "class": "same-words",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-SR-7.3.10.2-14",
+    "verdict": "UPHELD",
+    "reason": "7.3.5 keeps the formation rules; its change of the arithmetic used (standard to standard-decimal) concerns evaluation, not the formation this rule asks for.",
+    "citations": [
+     {
+      "cite": "§2014:7.3.10.2 SR14",
+      "quote": "Arithmetic-expression-1, arithmetic-expression-2, and arithmetic-expression-3 shall be formed in accordance with 7.3.5, Compile-time",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:7.2.10.2 SR14",
+      "quote": "Arithmetic-expression-1, arithmetic-expression-2, and arithmetic-expression-3 shall be formed in accordance with 7.2.5, Compile-time",
+      "check": "OK"
+     }
+    ],
+    "class": "changed-cited-clause",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-GR-7.3.10.3-8",
+    "verdict": "UPHELD",
+    "reason": "7.3.7 keeps its general rules on evaluation and adds the operator <>. The arithmetic mode of a compile-time expression changed in 7.3.5, a rule of its own.",
+    "citations": [
+     {
+      "cite": "§2014:7.3.10.3 GR8",
+      "quote": "For each WHEN phrase in turn, the constant-conditional-expression is evaluated in accordance",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:7.2.10.3 GR8",
+      "quote": "For each WHEN phrase in turn, the constant-conditional-expression is evaluated in accordance",
+      "check": "OK"
+     }
+    ],
+    "class": "changed-cited-clause",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-GR-7.3.14.3-1",
+    "verdict": "UPHELD",
+    "reason": "7.3.14 is the same; COPY and REPLACE drop debugging lines and raise the text-word limit, and text-1 and text-2 stay subject to both.",
+    "citations": [
+     {
+      "cite": "§2014:7.3.14.3 GR1",
+      "quote": "Text-1 and text-2 are not part of the IF compiler directive line",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:7.2.13.3 GR1",
+      "quote": "Text-1 and text-2 are not part of the IF compiler directive line",
+      "check": "OK"
+     }
+    ],
+    "class": "changed-cited-clause",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-GR-8.8.1.3.6-4",
+    "verdict": "UPHELD",
+    "reason": "8.8.1.3.6 is the same clause in both, 201 words with no difference.",
+    "citations": [
+     {
+      "cite": "§2014:8.8.1.3.6 GR4",
+      "quote": "When both operand-1 and operand-2 are equal to zero, the EC-SIZE-EXPONENTIATION exception",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.8.1.3.6 GR4",
+      "quote": "When both operand-1 and operand-2 are equal to zero, the EC-SIZE-EXPONENTIATION exception",
+      "check": "OK"
+     }
+    ],
+    "class": "same-words",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-GR-8.8.1.3.6-p1",
+    "verdict": "UPHELD",
+    "reason": "8.8.1.3.6 is the same clause in both, 201 words with no difference.",
+    "citations": [
+     {
+      "cite": "§2014:8.8.1.3.6 p1",
+      "quote": "For exponentiation, the operands and operator are: operand-1",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.8.1.3.6 p1",
+      "quote": "For exponentiation, the operands and operator are: operand-1",
+      "check": "OK"
+     }
+    ],
+    "class": "same-words",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-GR-8.8.1.3.4-p1",
+    "verdict": "UPHELD",
+    "reason": "8.8.1.3.4 is the same; the range, the 32 digits and the normalization in 8.8.1.3.1 are the same, and the rounding rules of 8.8.1.3.1.3 round to 31 digits in the same three situations and do not touch the truncation this rule states.",
+    "citations": [
+     {
+      "cite": "§2014:8.8.1.3.4 p1",
+      "quote": "operand-2. The result shall be the exact product truncated to 32 significant",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.8.1.3.4 p1",
+      "quote": "operand-2. The result shall be the exact product truncated to 32 significant",
+      "check": "OK"
+     }
+    ],
+    "class": "same-words",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-SR-8.8.4.1.1.2-1",
+    "verdict": "UPHELD",
+    "reason": "8.8.4.1.1.2 is the same; the format adds <> and leaves identifier-1 and identifier-2 the operands.",
+    "citations": [
+     {
+      "cite": "§2014:8.8.4.1.1.2 SR1",
+      "quote": "If either identifier-1 or identifier-2 is a strongly-typed group, both operands shall",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.8.4.1.1.2 SR1",
+      "quote": "If either identifier-1 or identifier-2 is a strongly-typed group, both operands shall",
+      "check": "OK"
+     }
+    ],
+    "class": "additive",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-SR-11.7.2-9",
+    "verdict": "DOUBTFUL",
+    "reason": "2014 adds method overloading: a method of an inherited name whose parameters differ, written without OVERRIDE, adds an overload (11.7.2 SR4), the inherited method stays in the interface, and conformance holds, so the program is legal; 2002 refuses every such method. A 2002 test of the rule that omits OVERRIDE is therefore wrong at 2014. With OVERRIDE a different number of parameters is refused by both, at 2014 through SR3 also, so the rule keeps a common test; overloading is also optional in 2014. The read does not mention it.",
+    "citations": [
+     {
+      "cite": "§2014:11.7.2 SR9",
+      "quote": "If method-name-1 or literal-1 is the same as a method-name inherited or",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:11.6.2 SR9",
+      "quote": "If method-name-1 or literal-1 is the same as a method-name inherited or",
+      "check": "OK"
+     },
+     {
+      "cite": "§2014:E.3",
+      "quote": "methods with the same name will no longer generate an error if the number of parameters is different",
+      "check": "OK"
+     },
+     {
+      "cite": "§2014:11.7.2 SR4",
+      "quote": "no inherited method shall have the same method resolution signature as the method declared by this method definition",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:11.6.2 SR4",
+      "quote": "no inherited method shall have the same name as the method declared by this method definition",
+      "check": "OK"
+     }
+    ],
+    "class": "changed-cited-clause",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-GR-11.10.3-5",
+    "verdict": "UPHELD",
+    "reason": "8.6.5 differs in three words, none of which changes a rule.",
+    "citations": [
+     {
+      "cite": "§2014:11.10.3 GR5",
+      "quote": "Additional rules concerning initial and recursive programs are given in 8.6.5, Common",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:11.9.3 GR5",
+      "quote": "Additional rules concerning initial and recursive programs are given in 8.6.5, Common",
+      "check": "OK"
+     }
+    ],
+    "class": "spelling",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-SR-12.4.4.5.2-5",
+    "verdict": "UPHELD",
+    "reason": "13.18.43 gives the minimum record size in the same words; one term is renamed.",
+    "citations": [
+     {
+      "cite": "§2014:12.4.4.5.2 SR5",
+      "quote": "If the indexed file contains variable-length records, each data-name-1 and data-name-2 shall",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:12.3.4.5.2 SR5",
+      "quote": "If the indexed file contains variable-length records, each data-name-1 and data-name-2 shall",
+      "check": "OK"
+     }
+    ],
+    "class": "term-renamed",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-SR-13.18.38.2-10",
+    "verdict": "UPHELD",
+    "reason": "The format this rule governs is unchanged in 13.18.38; format 4 is added.",
+    "citations": [
+     {
+      "cite": "§2014:13.18.38.2 SR10",
+      "quote": "If the DEPENDING ON phrase is not specified, an OCCURS clause may",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:13.16.36.2 SR9",
+      "quote": "If the DEPENDING ON phrase is not specified, an OCCURS clause may",
+      "check": "OK"
+     }
+    ],
+    "class": "additive",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-SR-13.18.38.2-14",
+    "verdict": "UPHELD",
+    "reason": "The format this rule governs is unchanged in 13.18.38; format 4 is added.",
+    "citations": [
+     {
+      "cite": "§2014:13.18.38.2 SR14",
+      "quote": "If a screen description entry that includes the OCCURS clause also contains",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:13.16.36.2 SR13",
+      "quote": "If a screen description entry that includes the OCCURS clause also contains",
+      "check": "OK"
+     }
+    ],
+    "class": "additive",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-SR-13.18.38.2-15",
+    "verdict": "UPHELD",
+    "reason": "The format this rule governs is unchanged in 13.18.38; format 4 is added.",
+    "citations": [
+     {
+      "cite": "§2014:13.18.38.2 SR15",
+      "quote": "If a screen description entry that includes the OCCURS clause also contains",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:13.16.36.2 SR14",
+      "quote": "If a screen description entry that includes the OCCURS clause also contains",
+      "check": "OK"
+     }
+    ],
+    "class": "additive",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-GR-13.18.38.3-6",
+    "verdict": "UPHELD",
+    "reason": "The format this rule governs is unchanged in 13.18.38; format 4 is added.",
+    "citations": [
+     {
+      "cite": "§2014:13.18.38.3 GR6",
+      "quote": "If the description of a screen item includes the OCCURS clause, the",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:13.16.36.3 GR6",
+      "quote": "If the description of a screen item includes the OCCURS clause, the",
+      "check": "OK"
+     }
+    ],
+    "class": "additive",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-SR-13.18.40.2-20",
+    "verdict": "UPHELD",
+    "reason": "13.18.40.4 differs only in the title of the alignment clause and in the spelling of nonzero; GR12b is the same rule.",
+    "citations": [
+     {
+      "cite": "§2014:13.18.40.2 SR20",
+      "quote": "The editing sign control symbols '+', '-', 'CR', and 'DB' are mutually",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:13.16.38.2 SR19",
+      "quote": "The editing sign control symbols '+', '-', 'CR', and 'DB' are mutually",
+      "check": "OK"
+     }
+    ],
+    "class": "spelling",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-GR-14.7.4-9",
+    "verdict": "UPHELD",
+    "reason": "14.7.4 inserts cases before this one for usages and modes 2002 lacks; this case is the same.",
+    "citations": [
+     {
+      "cite": "§2014:14.7.4 GR9",
+      "quote": "if the rules for a statement or an expression explicitly specify that",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.6.4 GR5",
+      "quote": "if the rules for a statement or an expression explicitly specify that",
+      "check": "OK"
+     }
+    ],
+    "class": "additive",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-GR-14.9.1.3-11",
+    "verdict": "UPHELD",
+    "reason": "The table is the same, and LEAP-SECOND keeps its effect on TIME: greater than 59 and at least 60 are the same for whole seconds.",
+    "citations": [
+     {
+      "cite": "§2014:14.9.1.3 GR11",
+      "quote": "TIME is based on the elapsed time since midnight on a 24-hour",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.1.3 GR11",
+      "quote": "TIME is based on the elapsed time since midnight on a 24-hour",
+      "check": "OK"
+     }
+    ],
+    "class": "same-words",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-GR-14.9.1.3-14",
+    "verdict": "UPHELD",
+    "reason": "The screen format of ACCEPT is the same; only the names of formats 1 and 2 changed.",
+    "citations": [
+     {
+      "cite": "§2014:14.9.1.3 GR14",
+      "quote": "Any conversion of data required between the hardware device and the data",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.1.3 GR14",
+      "quote": "Any conversion of data required between the hardware device and the data",
+      "check": "OK"
+     }
+    ],
+    "class": "same-words",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-GR-14.9.1.3-15",
+    "verdict": "UPHELD",
+    "reason": "The screen format of ACCEPT is the same; only the names of formats 1 and 2 changed.",
+    "citations": [
+     {
+      "cite": "§2014:14.9.1.3 GR15",
+      "quote": "The LINE and COLUMN phrases give the position on the terminal display",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.1.3 GR15",
+      "quote": "The LINE and COLUMN phrases give the position on the terminal display",
+      "check": "OK"
+     }
+    ],
+    "class": "same-words",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-GR-14.9.1.3-16",
+    "verdict": "UPHELD",
+    "reason": "The screen format of ACCEPT is the same; only the names of formats 1 and 2 changed.",
+    "citations": [
+     {
+      "cite": "§2014:14.9.1.3 GR16",
+      "quote": "If the LINE phrase is not specified, the screen record starts on",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.1.3 GR16",
+      "quote": "If the LINE phrase is not specified, the screen record starts on",
+      "check": "OK"
+     }
+    ],
+    "class": "same-words",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-GR-14.9.1.3-17",
+    "verdict": "UPHELD",
+    "reason": "The screen format of ACCEPT is the same; only the names of formats 1 and 2 changed.",
+    "citations": [
+     {
+      "cite": "§2014:14.9.1.3 GR17",
+      "quote": "If the COLUMN phrase is not specified, the screen record starts in",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.1.3 GR17",
+      "quote": "If the COLUMN phrase is not specified, the screen record starts in",
+      "check": "OK"
+     }
+    ],
+    "class": "same-words",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-GR-14.9.1.3-19",
+    "verdict": "UPHELD",
+    "reason": "The screen format of ACCEPT is the same; only the names of formats 1 and 2 changed.",
+    "citations": [
+     {
+      "cite": "§2014:14.9.1.3 GR19",
+      "quote": "During the period while the operator is able to modify each elementary",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.1.3 GR19",
+      "quote": "During the period while the operator is able to modify each elementary",
+      "check": "OK"
+     }
+    ],
+    "class": "same-words",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-GR-14.9.1.3-20",
+    "verdict": "UPHELD",
+    "reason": "The rule also rests on NUMVAL and NUMVAL-C, which the read does not compare: 15.62 and 15.63 keep the argument formats and the limit of 31 digits under native and standard arithmetic, and state the spaces as strings.",
+    "citations": [
+     {
+      "cite": "§2014:14.9.1.3 GR20",
+      "quote": "Data entered by the terminal operator in the current screen item shall",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.1.3 GR20",
+      "quote": "Data entered by the terminal operator in the current screen item shall",
+      "check": "OK"
+     }
+    ],
+    "class": "changed-cited-clause",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-GR-14.9.1.3-23",
+    "verdict": "UPHELD",
+    "reason": "9.2.3 is the same and the ACCEPT screen format is the same; the statements that left are those of communication.",
+    "citations": [
+     {
+      "cite": "§2014:14.9.1.3 GR23",
+      "quote": "If the CURSOR clause is specified in the special-names paragraph, the data",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.1.3 GR23",
+      "quote": "If the CURSOR clause is specified in the special-names paragraph, the data",
+      "check": "OK"
+     }
+    ],
+    "class": "same-words",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-SR-14.9.2.2-1",
+    "verdict": "OVERTURNED",
+    "reason": "14.7.6 rule 2 takes a floating-point literal out of the composite; 14.6.6 rule 2 excludes only intrinsic functions and seven usages, so 2002's composite counts the literal. Annex E.2 item 8 lists this as a change that can affect existing programs. Under native arithmetic a statement whose floating-point literal takes the composite past 31 digits is refused by 2002 and accepted by 2014. The read's statement that only the new standard floating-point usages left the composite is incomplete.",
+    "citations": [
+     {
+      "cite": "§2014:14.9.2.2 SR1",
+      "quote": "When native arithmetic is in effect, the composite of operands described in",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.2.2 SR1",
+      "quote": "When native arithmetic is in effect, the composite of operands described in",
+      "check": "OK"
+     },
+     {
+      "cite": "§2014:E.2",
+      "quote": "now ignores any operands that are floating-point numeric literals",
+      "check": "OK"
+     },
+     {
+      "cite": "§2014:14.7.6",
+      "quote": "the composite of all other operands shall not contain more than 31 digits",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.6.6",
+      "quote": "When none of the operands is an intrinsic function or a data item described with usage binary-char",
+      "check": "OK"
+     }
+    ],
+    "class": "changed-cited-clause",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-SR-14.9.11.2-4",
+    "verdict": "OVERTURNED",
+    "reason": "14.7.6 rule 2 takes a floating-point literal out of the composite; 14.6.6 rule 2 excludes only intrinsic functions and seven usages, so 2002's composite counts the literal. Annex E.2 item 8 lists this as a change that can affect existing programs. Under native arithmetic a statement whose floating-point literal takes the composite past 31 digits is refused by 2002 and accepted by 2014. The read's statement that only the new standard floating-point usages left the composite is incomplete.",
+    "citations": [
+     {
+      "cite": "§2014:14.9.11.2 SR4",
+      "quote": "When native arithmetic is in effect, the composite of operands described in",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.11.2 SR4",
+      "quote": "When native arithmetic is in effect, the composite of operands described in",
+      "check": "OK"
+     },
+     {
+      "cite": "§2014:E.2",
+      "quote": "now ignores any operands that are floating-point numeric literals",
+      "check": "OK"
+     },
+     {
+      "cite": "§2014:14.7.6",
+      "quote": "the composite of all other operands shall not contain more than 31 digits",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.6.6",
+      "quote": "When none of the operands is an intrinsic function or a data item described with usage binary-char",
+      "check": "OK"
+     }
+    ],
+    "class": "changed-cited-clause",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-SR-14.9.25.2-4",
+    "verdict": "OVERTURNED",
+    "reason": "14.7.6 rule 2 takes a floating-point literal out of the composite; 14.6.6 rule 2 excludes only intrinsic functions and seven usages, so 2002's composite counts the literal. Annex E.2 item 8 lists this as a change that can affect existing programs. Under native arithmetic a statement whose floating-point literal takes the composite past 31 digits is refused by 2002 and accepted by 2014. The read's statement that only the new standard floating-point usages left the composite is incomplete.",
+    "citations": [
+     {
+      "cite": "§2014:14.9.25.2 SR4",
+      "quote": "When native arithmetic is in effect, the composite of operands described in",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.25.2 SR4",
+      "quote": "When native arithmetic is in effect, the composite of operands described in",
+      "check": "OK"
+     },
+     {
+      "cite": "§2014:E.2",
+      "quote": "now ignores any operands that are floating-point numeric literals",
+      "check": "OK"
+     },
+     {
+      "cite": "§2014:14.7.6",
+      "quote": "the composite of all other operands shall not contain more than 31 digits",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.6.6",
+      "quote": "When none of the operands is an intrinsic function or a data item described with usage binary-char",
+      "check": "OK"
+     }
+    ],
+    "class": "changed-cited-clause",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-SR-14.9.40.2-1",
+    "verdict": "OVERTURNED",
+    "reason": "14.7.6 rule 2 takes a floating-point literal out of the composite; 14.6.6 rule 2 excludes only intrinsic functions and seven usages, so 2002's composite counts the literal. Annex E.2 item 8 lists this as a change that can affect existing programs. Under native arithmetic a statement whose floating-point literal takes the composite past 31 digits is refused by 2002 and accepted by 2014. The read's statement that only the new standard floating-point usages left the composite is incomplete.",
+    "citations": [
+     {
+      "cite": "§2014:14.9.40.2 SR1",
+      "quote": "When native arithmetic is in effect, the composite of operands described in",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.40.2 SR1",
+      "quote": "When native arithmetic is in effect, the composite of operands described in",
+      "check": "OK"
+     },
+     {
+      "cite": "§2014:E.2",
+      "quote": "now ignores any operands that are floating-point numeric literals",
+      "check": "OK"
+     },
+     {
+      "cite": "§2014:14.7.6",
+      "quote": "the composite of all other operands shall not contain more than 31 digits",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.6.6",
+      "quote": "When none of the operands is an intrinsic function or a data item described with usage binary-char",
+      "check": "OK"
+     }
+    ],
+    "class": "changed-cited-clause",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-GR-14.9.4.3-9",
+    "verdict": "UPHELD",
+    "reason": "SR3 of CALL drops only the communication section.",
+    "citations": [
+     {
+      "cite": "§2014:14.9.4.3 GR9",
+      "quote": "If an argument is specified without any of the keywords BY REFERENCE",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.4.3 GR9",
+      "quote": "If an argument is specified without any of the keywords BY REFERENCE",
+      "check": "OK"
+     }
+    ],
+    "class": "removal",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-GR-14.9.19.3-8",
+    "verdict": "UPHELD",
+    "reason": "14.6.9 reverses the default for operands of one data description entry, from undefined to as if nothing were shared, but only where the statement gives no result; this rule gives one, undefined even for the same entry. The read's description of the clause understates that change.",
+    "citations": [
+     {
+      "cite": "§2014:14.9.19.3 GR8",
+      "quote": "If identifier-1 occupies the same storage area as identifier-2, the result of",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.19.3 GR8",
+      "quote": "If identifier-1 occupies the same storage area as identifier-2, the result of",
+      "check": "OK"
+     }
+    ],
+    "class": "changed-cited-clause",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-GR-14.9.44.3-18",
+    "verdict": "UPHELD",
+    "reason": "14.6.9 reverses the default for operands of one data description entry, from undefined to as if nothing were shared, but only where the statement gives no result; this rule gives one, undefined even for the same entry. The read's description of the clause understates that change.",
+    "citations": [
+     {
+      "cite": "§2014:14.9.44.3 GR18",
+      "quote": "If identifier-1, identifier-2, or identifier-3, occupies the same storage area as identifier-4",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.44.3 GR18",
+      "quote": "If identifier-1, identifier-2, or identifier-3, occupies the same storage area as identifier-4",
+      "check": "OK"
+     }
+    ],
+    "class": "changed-cited-clause",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-GR-14.9.29.3-7",
+    "verdict": "UPHELD",
+    "reason": "12.4.4.8 changes only the minimum numbers of locks (15 and 255, once 1).",
+    "citations": [
+     {
+      "cite": "§2014:14.9.29.3 GR7",
+      "quote": "Whether record locking is in effect is determined by the rules specified",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.29.3 GR6",
+      "quote": "Whether record locking is in effect is determined by the rules specified",
+      "check": "OK"
+     }
+    ],
+    "class": "changed-cited-clause",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-GR-14.9.29.3-14",
+    "verdict": "UPHELD",
+    "reason": "9.1.12 compared whole: six word changes, none in a status value or its condition.",
+    "citations": [
+     {
+      "cite": "§2014:14.9.29.3 GR14",
+      "quote": "If the number of bytes in the record that is read is",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.29.3 GR13",
+      "quote": "If the number of bytes in the record that is read is",
+      "check": "OK"
+     }
+    ],
+    "class": "spelling",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-GR-14.9.29.3-23",
+    "verdict": "UPHELD",
+    "reason": "Integer to unsigned integer: the MOVE rules are reworded and keep the alignment, absolute value and truncation.",
+    "citations": [
+     {
+      "cite": "§2014:14.9.29.3 GR23",
+      "quote": "For a relative file, if the RELATIVE KEY clause is specified for",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.29.3 GR22",
+      "quote": "For a relative file, if the RELATIVE KEY clause is specified for",
+      "check": "OK"
+     }
+    ],
+    "class": "changed-cited-clause",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-GR-14.9.34.3-5",
+    "verdict": "UPHELD",
+    "reason": "The KEY phrase of OCCURS orders the table in the same words; the rest of 13.18.38 adds the dynamic table and renames the occurs-depending one.",
+    "citations": [
+     {
+      "cite": "§2014:14.9.34.3 GR5",
+      "quote": "At the start of the execution of a SEARCH statement with the",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.34.3 GR5",
+      "quote": "At the start of the execution of a SEARCH statement with the",
+      "check": "OK"
+     }
+    ],
+    "class": "changed-cited-clause",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-SR-14.9.35.2-6",
+    "verdict": "UPHELD",
+    "reason": "The SET format this rule governs has the same operands; the function-pointer format only renumbers the later ones.",
+    "citations": [
+     {
+      "cite": "§2014:14.9.35.2 SR6",
+      "quote": "Condition-name-1 shall be associated with a conditional variable",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.35.2 SR6",
+      "quote": "Condition-name-1 shall be associated with a conditional variable",
+      "check": "OK"
+     }
+    ],
+    "class": "additive",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-SR-14.9.35.2-8",
+    "verdict": "UPHELD",
+    "reason": "The SET format this rule governs has the same operands; the function-pointer format only renumbers the later ones.",
+    "citations": [
+     {
+      "cite": "§2014:14.9.35.2 SR8",
+      "quote": "Identifier-3 shall be any item of class object that is permitted as",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.35.2 SR8",
+      "quote": "Identifier-3 shall be any item of class object that is permitted as",
+      "check": "OK"
+     }
+    ],
+    "class": "additive",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-SR-14.9.35.2-9",
+    "verdict": "UPHELD",
+    "reason": "The SET format this rule governs has the same operands; the function-pointer format only renumbers the later ones.",
+    "citations": [
+     {
+      "cite": "§2014:14.9.35.2 SR9",
+      "quote": "Identifier-4 shall be an object reference; the predefined object reference SUPER shall",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.35.2 SR9",
+      "quote": "Identifier-4 shall be an object reference; the predefined object reference SUPER shall",
+      "check": "OK"
+     }
+    ],
+    "class": "additive",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-SR-14.9.35.2-15",
+    "verdict": "UPHELD",
+    "reason": "The SET format this rule governs has the same operands; the function-pointer format only renumbers the later ones.",
+    "citations": [
+     {
+      "cite": "§2014:14.9.35.2 SR15",
+      "quote": "Any particular screen-attribute shall not be specified more than once in a",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.35.2 SR15",
+      "quote": "Any particular screen-attribute shall not be specified more than once in a",
+      "check": "OK"
+     }
+    ],
+    "class": "additive",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-SR-14.9.35.2-16",
+    "verdict": "UPHELD",
+    "reason": "The SET format this rule governs has the same operands; the function-pointer format only renumbers the later ones.",
+    "citations": [
+     {
+      "cite": "§2014:14.9.35.2 SR16",
+      "quote": "HIGHLIGHT and LOWLIGHT shall not both be specified in the same SET",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.35.2 SR16",
+      "quote": "HIGHLIGHT and LOWLIGHT shall not both be specified in the same SET",
+      "check": "OK"
+     }
+    ],
+    "class": "additive",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-SR-14.9.35.2-26",
+    "verdict": "UPHELD",
+    "reason": "The SET format this rule governs has the same operands; the function-pointer format only renumbers the later ones.",
+    "citations": [
+     {
+      "cite": "§2014:14.9.35.2 SR26",
+      "quote": "Locale-name-1 shall be specified in the LOCALE clause of the SPECIAL-NAMES paragraph",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.35.2 SR25",
+      "quote": "Locale-name-1 shall be specified in the LOCALE clause of the SPECIAL-NAMES paragraph",
+      "check": "OK"
+     }
+    ],
+    "class": "additive",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-SR-14.9.35.2-27",
+    "verdict": "UPHELD",
+    "reason": "The SET format this rule governs has the same operands; the function-pointer format only renumbers the later ones.",
+    "citations": [
+     {
+      "cite": "§2014:14.9.35.2 SR27",
+      "quote": "Identifier-10 shall reference an elementary data item of category data-pointer",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.35.2 SR26",
+      "quote": "Identifier-10 shall reference an elementary data item of category data-pointer",
+      "check": "OK"
+     }
+    ],
+    "class": "additive",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-GR-14.9.35.3-11",
+    "verdict": "UPHELD",
+    "reason": "The SET format this rule governs has the same operands; the function-pointer format only renumbers the later ones.",
+    "citations": [
+     {
+      "cite": "§2014:14.9.35.3 GR11",
+      "quote": "When the SET statement is executed, the settings of the specified attributes",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.35.3 GR10",
+      "quote": "When the SET statement is executed, the settings of the specified attributes",
+      "check": "OK"
+     }
+    ],
+    "class": "additive",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-GR-14.9.35.3-21",
+    "verdict": "UPHELD",
+    "reason": "The SET format this rule governs has the same operands; the function-pointer format only renumbers the later ones.",
+    "citations": [
+     {
+      "cite": "§2014:14.9.35.3 GR21",
+      "quote": "The content of the pointer data item referenced by identifier-10 shall reference",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.35.3 GR18",
+      "quote": "The content of the pointer data item referenced by identifier-10 shall reference",
+      "check": "OK"
+     }
+    ],
+    "class": "additive",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-RV-15.4.1-2",
+    "verdict": "UPHELD",
+    "reason": "15.4.1 adds the two new modes beside standard arithmetic; what an equivalent arithmetic expression is, and when its result is implementor-defined, is the same.",
+    "citations": [
+     {
+      "cite": "§2014:15.4.1 RV2",
+      "quote": "the result of an equivalent arithmetic expression is implementor-defined if one or",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:15.3.1 RV2",
+      "quote": "the result of an equivalent arithmetic expression is implementor-defined if one or",
+      "check": "OK"
+     }
+    ],
+    "class": "additive",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-RV-15.9.3-1",
+    "verdict": "UPHELD",
+    "reason": "The function's clause is the same word for word, and 15.4.1 makes the value equal to the expression under standard arithmetic in both.",
+    "citations": [
+     {
+      "cite": "§2014:15.9.3 RV1",
+      "quote": "The equivalent arithmetic expression is as follows: a) When the value of",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:15.8.3 RV1",
+      "quote": "The equivalent arithmetic expression is as follows: a) When the value of",
+      "check": "OK"
+     }
+    ],
+    "class": "same-words",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-RV-15.80.3-1",
+    "verdict": "UPHELD",
+    "reason": "The function's clause is the same word for word, and 15.4.1 makes the value equal to the expression under standard arithmetic in both.",
+    "citations": [
+     {
+      "cite": "§2014:15.80.3 RV1",
+      "quote": "The equivalent arithmetic expression is as follows: (FUNCTION SQRT (FUNCTION VARIANCE (argument-list)))",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:15.70.3 RV1",
+      "quote": "The equivalent arithmetic expression is as follows: (FUNCTION SQRT (FUNCTION VARIANCE (argument-list)))",
+      "check": "OK"
+     }
+    ],
+    "class": "same-words",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-GR-15.4.1-p1",
+    "verdict": "UPHELD",
+    "reason": "15.4.1 adds the two new modes beside standard arithmetic; what an equivalent arithmetic expression is, and when its result is implementor-defined, is the same.",
+    "citations": [
+     {
+      "cite": "§2014:15.4.1 p1",
+      "quote": "The returned value rules for certain integer and numeric intrinsic functions contain",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:15.3.1 p1",
+      "quote": "The returned value rules for certain integer and numeric intrinsic functions contain",
+      "check": "OK"
+     }
+    ],
+    "class": "additive",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-GR-8.1-p3",
+    "verdict": "UPHELD",
+    "reason": "Compared 8.1.2 and table 2: the rule names the repertoire without depending on its members. The changes to the extended letters and to case mapping belong to 8.1.2.1 GR3 and GR4 and the annexes. The read's no-break space is not a new character: the transcription writes the space of table 2, whose meaning column says 'space' in both texts, as &nbsp;.",
+    "citations": [
+     {
+      "cite": "§2014:8.1 p3",
+      "quote": "The COBOL character repertoire is a repertoire of characters used in defining",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.1 p3",
+      "quote": "The COBOL character repertoire is a repertoire of characters used in defining",
+      "check": "OK"
+     }
+    ],
+    "class": "changed-cited-table",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-GR-8.3.1.1.6-p1",
+    "verdict": "UPHELD",
+    "reason": "Extracted both tables 14: all 122 names of 2002 remain with the same category and 11 are added.",
+    "citations": [
+     {
+      "cite": "§2014:8.3.1.1.6 p1",
+      "quote": "An exception-name is a COBOL word that identifies an exception condition. The",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.3.1.1.6 p1",
+      "quote": "An exception-name is a COBOL word that identifies an exception condition. The",
+      "check": "OK"
+     }
+    ],
+    "class": "additive",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-GR-8.3.1.3-p1",
+    "verdict": "UPHELD",
+    "reason": "The sentence points to the PICTURE clause and says only what a character-string consists of; new symbols and lengths are rules of their own.",
+    "citations": [
+     {
+      "cite": "§2014:8.3.1.3 p1",
+      "quote": "A picture character-string consists of certain symbols that are composed of the",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.3.1.3 p1",
+      "quote": "A picture character-string consists of certain symbols that are composed of the",
+      "check": "OK"
+     }
+    ],
+    "class": "changed-cited-clause",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-GR-8.4-p1",
+    "verdict": "UPHELD",
+    "reason": "A pointer to 8.3; the reserved words remain a form of reference whichever they are.",
+    "citations": [
+     {
+      "cite": "§2014:8.4 p1",
+      "quote": "References identify elements referred to during compilation of source unit or execution",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.4 p1",
+      "quote": "References identify elements referred to during compilation of source unit or execution",
+      "check": "OK"
+     }
+    ],
+    "class": "changed-cited-clause",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-GR-8.4.5-p6",
+    "verdict": "UPHELD",
+    "reason": "The range has the same ten clauses and types of word. That 8.4.5.4 now asks for unique method resolution signatures instead of names is a rule of its own.",
+    "citations": [
+     {
+      "cite": "§2014:8.4.5 p6",
+      "quote": "Specific conventions for declarations and references to the following types of user-defined",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.4.5 p6",
+      "quote": "Specific conventions for declarations and references to the following types of user-defined",
+      "check": "OK"
+     }
+    ],
+    "class": "changed-cited-clause",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-SR-8.4.5.9-p1",
+    "verdict": "UPHELD",
+    "reason": "8.4.5.9 is the same; the paragraphs cited add only that a parameter-name stands once in USING, which does not change where it may be referenced.",
+    "citations": [
+     {
+      "cite": "§2014:8.4.5.9 p1",
+      "quote": "Parameter-names may be referenced only within the class definition or interface definition",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.4.5.9 p1",
+      "quote": "Parameter-names may be referenced only within the class definition or interface definition",
+      "check": "OK"
+     }
+    ],
+    "class": "changed-cited-clause",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-GR-8.5.2-p6",
+    "verdict": "UPHELD",
+    "reason": "The reading rule is the same. 2014 drops the separate sentence of 8.5.2 that let an alphabetic item stand for an alphanumeric one, a rule of its own.",
+    "citations": [
+     {
+      "cite": "§2014:8.5.2 p6",
+      "quote": "Use of the name of a data class or data category in",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.5.2 p6",
+      "quote": "Use of the name of a data class or data category in",
+      "check": "OK"
+     }
+    ],
+    "class": "same-words",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-GR-8.6.3-p9",
+    "verdict": "UPHELD",
+    "reason": "9.3.1 and 9.3.9 are the same and 9.3.14 differs by a hyphen.",
+    "citations": [
+     {
+      "cite": "§2014:8.6.3 p9",
+      "quote": "Further details are specified in 9.3.1, Objects and classes, 9.3.9, Class inheritance",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.6.3 p9",
+      "quote": "Further details are specified in 9.3.1, Objects and classes, 9.3.9, Class inheritance",
+      "check": "OK"
+     }
+    ],
+    "class": "spelling",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-GR-9.3.12-p4",
+    "verdict": "UPHELD",
+    "reason": "The rule compares class instances; the only change in 9.3.12 is in another paragraph.",
+    "citations": [
+     {
+      "cite": "§2014:9.3.12 p4",
+      "quote": "Within a run unit, two classes with the same externalized class-name that",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:9.3.12 p4",
+      "quote": "Within a run unit, two classes with the same externalized class-name that",
+      "check": "OK"
+     }
+    ],
+    "class": "same-words",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-GR-14.6.12.1.5-p1",
+    "verdict": "UPHELD",
+    "reason": "The columns are the same; table 14 gains 11 names and loses none.",
+    "citations": [
+     {
+      "cite": "§2014:14.6.12.1.5 p1",
+      "quote": "Table 14, Exception-names and exception conditions, is a list of the exception-names",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.5.12.1.5 p1",
+      "quote": "Table 14, Exception-names and exception conditions, is a list of the exception-names",
+      "check": "OK"
+     }
+    ],
+    "class": "additive",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-GR-14.8.2-p3",
+    "verdict": "UPHELD",
+    "reason": "A sentence that announces the next clauses; the division into groups and elementary items is the same.",
+    "citations": [
+     {
+      "cite": "§2014:14.8.2 p3",
+      "quote": "The rules for conformance between the sending operand and the receiving operand",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.7.2 p3",
+      "quote": "The rules for conformance between the sending operand and the receiving operand",
+      "check": "OK"
+     }
+    ],
+    "class": "same-words",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-GR-15.6-p1",
+    "verdict": "UPHELD",
+    "reason": "Every function of 2002's table is in table 22, and 11 are added.",
+    "citations": [
+     {
+      "cite": "§2014:15.6 p1",
+      "quote": "Table 22, Table of functions, summarizes the functions that are available",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:15.5 p1",
+      "quote": "Table 22, Table of functions, summarizes the functions that are available",
+      "check": "OK"
+     }
+    ],
+    "class": "additive",
+    "probe": null
+   }
+  ],
+  "disputed-different": []
+ },
+ "imported": {
+  "asked": "ad41d7a9eb7cb7ad8f0cf9497dc345e8be310126dee49efa7a4382383d2cb34b",
+  "read": "70e79d36a691586c7b448e3fa3d7b6d93ce19cb859613c6dfaaa924bb0948d3d",
+  "refute": "9b3bca5a5daebcc66acd178e57b5358ea2bf3694ca3ac5fff8c48b242c06fce4"
+ }
+}

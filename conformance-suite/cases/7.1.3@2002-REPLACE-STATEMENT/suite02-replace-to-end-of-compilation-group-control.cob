@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: suite02-replace-to-end-of-compilation-group-control
       *> rules: [2002-GR-7.1.3.3-5, 2002-SR-13.14.2-4]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> The control of suite02-replace-to-end-of-compilation-group-

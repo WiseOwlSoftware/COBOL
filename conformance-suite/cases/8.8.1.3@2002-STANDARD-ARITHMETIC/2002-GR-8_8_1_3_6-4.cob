@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-8_8_1_3_6-4
       *> rules: [2002-GR-8.8.1.3.6-4]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:8.8.1.3.6 GR4 (Standard arithmetic). An output test: the

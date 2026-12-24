@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-8_5_2-T3_8
       *> rules: [2002-GR-8.5.2-T3.8]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:8.5.2 Table 3 row 8 (Data description and
