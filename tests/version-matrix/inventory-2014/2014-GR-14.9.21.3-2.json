@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs#Emit",
  "test-ref": "conformance:cases/14.9.22-INSPECT/pb1128_inspect_identifier1_class_store; conformance:cases/14.9.22-INSPECT/GR-14_9_22_4-2",
- "notes": "§2014:14.9.21.3 GR2. a) identifier-1 and identifier-2 unchanged: pb1128 N9 (a counter image '7 ' would read '07' if the tally stored). b)/c) successful, control to the end: probe only. GR-14_9_22_4-2 header needs widening from 2023."
+ "notes": "§2014:14.9.21.3 GR2. a) identifier-1 and identifier-2 unchanged: pb1128 N9 (a counter image '7 ' would read '07' if the tally stored). b)/c) successful, control to the end: probe only."
 }

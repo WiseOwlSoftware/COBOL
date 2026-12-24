@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#MultipleLineOperands",
  "test-ref": "conformance:wiseowl/cases/13.18.35@2014-LINE-clause/2014-SR-13_18_35_2-10-b-rel-then-abs; conformance:wiseowl/cases/13.18.35@2014-LINE-clause/2014-SR-13_18_35_2-10-control; conformance:wiseowl/cases/13.18.35@2014-LINE-clause/2014-SR-13_18_35_2-10-c-descending; conformance:wiseowl/cases/13.18.35@2014-LINE-clause/2014-SR-13_18_35_2-10-c-equal; conformance:cases/13.16.33@2002-LINE-CLAUSE/2002-SR-13_16_33_2-10-2; conformance:cases/13.18.35-LINE/SR-13_18_35_3-10; conformance:cases/13.18.35-LINE/pb565-multiple-line-with-occurs",
- "notes": "§2014:13.18.35.2 SR10. a) refused by 2002-SR-13_16_33_2-10-2 (to be widened); b) a relative operand before an absolute one and c) integer-1 descending or equal are refused (placed cases, messages pinned); d) pb565-multiple-line-with-occurs; the accepted shape LINE 3 5 PLUS 2 is SR-13_18_35_3-10 (to be widened)."
+ "notes": "§2014:13.18.35.2 SR10. a) refused by 2002-SR-13_16_33_2-10-2 ; b) a relative operand before an absolute one and c) integer-1 descending or equal are refused (placed cases, messages pinned); d) pb565-multiple-line-with-occurs; the accepted shape LINE 3 5 PLUS 2 is SR-13_18_35_3-10 ."
 }

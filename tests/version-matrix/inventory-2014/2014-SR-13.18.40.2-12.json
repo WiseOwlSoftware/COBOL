@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#AnalyzeFloatEdited",
  "test-ref": "conformance:cases/13.18.40@2014-PICTURE-clause/2014-SR-13_18_40_2-12; conformance:cases/13.18.40-PICTURE/SR-13_18_40_3-15; conformance:cases/13.18.40-PICTURE/pb66-float-edited-picture-symbols; conformance:cases/13.18.40@2014-PICTURE-clause/2014-SR-13_18_40_2-12-2",
- "notes": "§2014:13.18.40.2 SR12. A floating-point edited significand has 1 to 36 digits: accepted (SR-13_18_40_3-15, to be widened), 0 and 37 refused (placed cases, COBOL1658; pb66 is the combined refusal)."
+ "notes": "§2014:13.18.40.2 SR12. A floating-point edited significand has 1 to 36 digits: accepted (SR-13_18_40_3-15), 0 and 37 refused (placed cases, COBOL1658; pb66 is the combined refusal)."
 }

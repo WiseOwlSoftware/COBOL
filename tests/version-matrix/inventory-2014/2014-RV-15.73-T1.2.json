@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog.Build; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicResultType.cs#IntrinsicResultType.Resolve",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_65-T1_2",
- "notes": "Alphanumeric argument gives an alphanumeric function: MOVE FUNCTION REVERSE(X) TO PIC X prints EDCBA; typed national the MOVE would be refused. Run at 2014, expected output. Header to widen to 2014."
+ "notes": "Alphanumeric argument gives an alphanumeric function: MOVE FUNCTION REVERSE(X) TO PIC X prints EDCBA; typed national the MOVE would be refused. Run at 2014, expected output."
 }

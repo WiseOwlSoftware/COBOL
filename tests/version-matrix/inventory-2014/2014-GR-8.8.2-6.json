@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Expressions/BooleanExpressionResolver.cs#Resolve; src/WiseOwl.Cobol.Frontend/Expressions/BooleanExpressionResolver.cs#BinaryPrec",
  "test-ref": "conformance:cases/8.8@2002-Expressions/2002-GR-8_8_2-6; conformance:cases/8.8.2-Boolean-expressions/pb1465_boolean_paren_after_operator",
- "notes": "§2014:8.8.2 GR6. a) parentheses: fifth line of 2002-GR-8_8_2-6 (0), nesting in pb1465 K4; b) NOT>AND (line 3), AND>XOR (line 4), XOR>OR (line 2), AND>OR (line 1) each print another digit if the order broke; c) left to right among equal precedence cannot be observed (B-AND, B-XOR, B-OR are each associative, also with right zero-extension). MATCH at 2014; widen both."
+ "notes": "§2014:8.8.2 GR6. a) parentheses: fifth line of 2002-GR-8_8_2-6 (0), nesting in pb1465 K4; b) NOT>AND (line 3), AND>XOR (line 4), XOR>OR (line 2), AND>OR (line 1) each print another digit if the order broke; c) left to right among equal precedence cannot be observed (B-AND, B-XOR, B-OR are each associative, also with right zero-extension). MATCH at 2014."
 }

@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#EmitString",
  "test-ref": "conformance:cases/14.9.43-STRING/GR-14_9_43_4-5; conformance:cases/14.9.43-STRING/pb664_string_operand_screen; conformance:cases/14.9.48-UNSTRING/phrase_order_overflow",
- "notes": "§2014:14.9.39.3 GR5. A start other than 1 would move 'XYCDE*****' in GR-14_9_43_4-5. Arms: initial value 1: that line; the other general rules apply (overflow with no POINTER): phrase_order_overflow STR2-ON. Widen all three headers to 2014."
+ "notes": "§2014:14.9.39.3 GR5. A start other than 1 would move 'XYCDE*****' in GR-14_9_43_4-5. Arms: initial value 1: that line; the other general rules apply (overflow with no POINTER): phrase_order_overflow STR2-ON."
 }

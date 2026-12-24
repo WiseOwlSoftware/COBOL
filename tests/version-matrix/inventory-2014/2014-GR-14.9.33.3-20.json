@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#Rewrite; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRewrite",
  "test-ref": "conformance:cases/14.9.35-REWRITE/l1c26_rewrite_relative_invalid_key; conformance:cases/14.9.35-REWRITE/l1m8_rewrite_unsuccessful_no_update; conformance:cases/14.9.35-REWRITE/pb5579_rewrite_file_exceptions",
- "notes": "Absent relative key 23: dynamic (l1c26), random (l1m8), FILE file-name-1 form (pb5579 exceptions, R5 invalid 23; widen)."
+ "notes": "Absent relative key 23: dynamic (l1c26), random (l1m8), FILE file-name-1 form (pb5579 exceptions, R5 invalid 23)."
 }

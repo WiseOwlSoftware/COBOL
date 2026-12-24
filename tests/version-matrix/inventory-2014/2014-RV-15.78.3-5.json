@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#Sqrt; src/WiseOwl.Cobol.Compiler/Binding/NativeArithmeticOperations.cs#IsOwnOperation",
  "test-ref": "conformance:cases/15.68@2002-SQRT-FUNCTION/2002-RV-15_68_3-3; conformance:cases/10.6-COBOL-compilation-group/pb246_sqrt_absolute_value_and_domain; conformance:cases/15.84.4-Returned-value-rules/pb52_intrinsic_argument_stage",
- "notes": "§2014:15.78.3 RV5: the native approximation and its non-negative sign; the printed roots would change for another value. PASS at 2014; widen."
+ "notes": "§2014:15.78.3 RV5: the native approximation and its non-negative sign; the printed roots would change for another value. PASS at 2014."
 }

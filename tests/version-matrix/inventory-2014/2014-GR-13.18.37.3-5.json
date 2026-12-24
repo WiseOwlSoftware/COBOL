@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#ApplyNextGroup",
  "test-ref": "conformance:cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/g85_bf36_04; conformance:cases/8.4.3.15-Report-counters/pb957_next_group_forms; conformance:cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/g85_f01_04",
- "notes": "a) absolute: g85_bf36_04 R-P 'BEFORE RF-P LINE-COUNTER 25', RF on 27 (needs widening, matches at 2014). b) relative: R-Q RF on 28; forms RF on line 19."
+ "notes": "a) absolute: g85_bf36_04 R-P 'BEFORE RF-P LINE-COUNTER 25', RF on 27 (matches at 2014). b) relative: R-Q RF on 28; forms RF on line 19."
 }

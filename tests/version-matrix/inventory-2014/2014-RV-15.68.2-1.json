@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#Pi",
  "test-ref": "conformance:cases/15.73.3-Returned-value-rules/l1_pi_format_native",
- "notes": "§2014:15.68.2 RV1: PIAPPROX and PIMOVE=3.14159 would change if the native value did not approximate the rule's expression. PASS at 2014 (header lacks 2014: widen)."
+ "notes": "§2014:15.68.2 RV1: PIAPPROX and PIMOVE=3.14159 would change if the native value did not approximate the rule's expression. PASS at 2014 (header lacks 2014:)."
 }

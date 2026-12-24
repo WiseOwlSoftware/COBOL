@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Write",
  "test-ref": "conformance:cases/14.9.51-WRITE/l1c37_write_keeps_fpi; conformance:cases/14.9.51-WRITE/GR-14_9_51_4-2; conformance:cases/14.8.33@2002-REWRITE-STATEMENT/pb5579_indexed_write_rewrite_keys_2002",
- "notes": "READ NEXT after a WRITE continues from the earlier position (relative and indexed; a moved indicator changes the next key). A sequential file cannot be read while open for writing. Widen l1c37_write_keeps_fpi and GR-14_9_51_4-2."
+ "notes": "READ NEXT after a WRITE continues from the earlier position (relative and indexed; a moved indicator changes the next key). A sequential file cannot be read while open for writing."
 }
