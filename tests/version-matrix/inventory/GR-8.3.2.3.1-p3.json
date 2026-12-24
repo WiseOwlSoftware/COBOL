@@ -2,8 +2,8 @@
  "rule-id": "GR-8.3.2.3.1-p3",
  "rule-digest": "35028b033465",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#DOC-A.1-198; src/WiseOwl.Cobol.Editions/ImplementorNames.cs#ImplementorNames.Build",
- "test-ref": "unit:ImplementorNamesDriftTests.EveryName_BelongsToOneKind_AndCarriesOnlyItsKindsAttributes; unit:ImplementorNamesDriftTests.MnemonicUse_IsKeyedOnTheNamesKind; conformance:cases/12.3.7-SPECIAL-NAMES/pb862-write-advancing-device-mnemonic",
+ "code-location": "docs/CONFORMANCE.md#DOC-A.1-198; src/WiseOwl.Cobol.Editions/ImplementorNames.cs#ImplementorNames.Build; src/WiseOwl.Cobol.Compiler/Binding/AssignTargetRule.cs#ScreenDeviceName",
+ "test-ref": "unit:ImplementorNamesDriftTests.EveryName_BelongsToOneKind_AndCarriesOnlyItsKindsAttributes; unit:ImplementorNamesDriftTests.MnemonicUse_IsKeyedOnTheNamesKind; conformance:cases/12.3.7-SPECIAL-NAMES/pb862-write-advancing-device-mnemonic; conformance:cases/8.3.1.1.2@2002-System-names/switch_name_in_an_assign_clause; conformance:cases/8.3.1.1.2@2002-System-names/feature_name_in_an_assign_clause",
  "editions": "2002,2014,2023",
  "notes": "§2023:8.3.2.3.1. Each system-name belongs to one kind and a use is keyed on the kind (unit tests); a device mnemonic in WRITE ADVANCING is refused (pb862)."
 }

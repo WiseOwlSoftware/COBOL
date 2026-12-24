@@ -852,3 +852,4 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL9742](cobol9742/) | error | A repository entry was compiled with another --sign-encoding than this compilation, and both hold a signed item of… |
 | [COBOL9743](cobol9743/) | error | A limit of this compiler is passed: {0}. |
 | [COBOL9760](cobol9760/) | warning | The range of a PERFORM statement in a USE BEFORE REPORTING procedure stores into a control data item. |
+| [COBOL9770](cobol9770/) | error | The ASSIGN clause names a feature-name or a switch-name of this implementation where the format has device-name-1 (ISO… |

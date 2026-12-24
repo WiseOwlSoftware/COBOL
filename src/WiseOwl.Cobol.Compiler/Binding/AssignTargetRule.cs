@@ -165,7 +165,7 @@ internal static class AssignTargetRule
         var reading = env.ReadConstant(word);
         switch (reading.Kind)
         {
-            case ConstantReadingKind.NotAConstant: return spelling;
+            case ConstantReadingKind.NotAConstant: ScreenDeviceName(edition, word, spelling); return spelling;
             case ConstantReadingKind.Refused: return "";
         }
         string? fault = reading.Value.Category is not PicCategory.Alphanumeric
@@ -180,6 +180,27 @@ internal static class AssignTargetRule
             + $"{edition.Edition.CiteFrom2002("§2002:13.9.3 GR1", "§2023:13.10.4 GR1", y2014: "§2014:13.10.3 GR1")} makes it "
             + "\"as if literal-1 … were written\")");
         return "";
+    }
+
+    /// <summary>⛔ A WORD OF ANOTHER TYPE IS NO device-name-1: from COBOL-2002 a system-name belongs to one of the types device-name, feature-name and
+    /// switch-name (§2023:8.3.2.3.1), and the format admits a device-name or a literal here. Which words are the implementation's feature-names (of
+    /// SPECIAL-NAMES and of the RECORD DELIMITER clause) and switch-names is <see cref="ImplementorNameRegistry"/>'s. COBOL-85 has one type for all three,
+    /// implementor-name (§1985:IV.4.2.2.1.2), so the word is admitted there.</summary>
+    private static void ScreenDeviceName(EditionContext edition, Antlr4.Runtime.ParserRuleContext word, string spelling)
+    {
+        if (!edition.Edition.SystemNameTypesAreDisjoint) return;
+        string? type = ImplementorNameRegistry.Lookup(spelling)?.Position switch
+        {
+            ImplementorNamePosition.SwitchName => ImplementorNames.KindWord(SystemNameKind.Switch),
+            ImplementorNamePosition.FeatureName or ImplementorNamePosition.RecordDelimiterName => ImplementorNames.KindWord(SystemNameKind.Feature),
+            _ => null,
+        };
+        if (type is null) return;
+        using var _ = edition.At(word);
+        edition.Error(DiagnosticCatalog.AssignNameOfAnotherType, $"ASSIGN TO {spelling}: '{spelling}' is a {type} of this implementation, and device-name-1 shall "
+            + $"be a device-name ({edition.Edition.CiteFrom2002("§2002:8.3.1.1.2", "§2023:8.3.2.3.1", y2014: "§2014:8.3.1.1.2")}: \"a given system-name shall not belong to "
+            + "more than one of the following types of system-names: device-name, feature-name, and switch-name\"); a file of that name is assigned by "
+            + $"the literal: ASSIGN TO \"{spelling}\"");
     }
 
     /// <summary>The rule that literal-1 of the ASSIGN clause is an alphanumeric literal and no figurative constant, in the edition in

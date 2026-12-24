@@ -188,8 +188,14 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
         var b = B;
         if (based.Class?.BasedPointerField is not { } addr)
             return EmitText.LoudStmt(b, $"SET ADDRESS OF '{based.CobolName}' — the based item has no pointer bridge ({based.Class?.RejectReason ?? "unclassified"})");
-        return b.Do(b.Store(Tree.Places.PointerFieldPlace(addr), value));
+        return b.Do(b.Store(Tree.Places.PointerFieldPlace(addr), ChangedAddress(based.Class, addr, value)));
     }
+
+    /// <summary>The address <paramref name="value"/> on its way into the based item's pointer <paramref name="addr"/>. Where checking for EC-FLOW-APPLY-COMMIT is enabled it
+    /// passes the run unit's question of §2023:12.4.6.3.4 GR6, whether the item that moves away is subject to commit and rollback (<c>TransactionControl.ChangeAddress</c>).
+    /// Both statements that give a based item another address come here: SET ADDRESS OF, and ALLOCATE of the item. FREE ends the storage and moves nothing.</summary>
+    private EmitExpr ChangedAddress(RedefinesClass based, string addr, EmitExpr value) => !Checking("EC-FLOW-APPLY-COMMIT") ? value
+        : B.Call(RuntimeRefs.CobolFile.ChangeAddress, null, B.Load(Tree.Places.PointerFieldPlace(addr)), B.Constant(Int, based.Width), value);
 
     // ── SET Format 10: a pointer moved by an amount ─────────────────────────────────────────────
 
@@ -260,7 +266,7 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
             var width = b.Convert(b.Constant(Int, cls.Width), new PrimitiveType(Primitive.Int128), ConversionKind.UserDefined, false, RuntimeRefs.Int128.op_Implicit_Int32);
             var nullImages = SlotWindow.TokenImageOffsetsOf(based).ToImmutableArray();
             var seeds = nullImages.IsEmpty ? b.Default(NullImageSpan) : (EmitExpr)b.SpanInit(Int, [.. nullImages.Select(o => (EmitExpr)b.Constant(Int, o))]);
-            body.Add(b.Commented(b.Do(b.Store(tree.Places.PointerFieldPlace(addr), b.Call(RuntimeRefs.CobolPtr.Allocate, null, width, fill, Out(), seeds))),
+            body.Add(b.Commented(b.Do(b.Store(tree.Places.PointerFieldPlace(addr), ChangedAddress(cls, addr, b.Call(RuntimeRefs.CobolPtr.Allocate, null, width, fill, Out(), seeds)))),
                 "ALLOCATE based-item (ISO §2023:14.9.3.4 GR3/GR4b/GR9)"));
             if (s.Returning is { } returning)
                 body.Add(tree.Places.Write(returning, b.Load(tree.Places.PointerFieldPlace(addr))));   // GR4a: the RETURNING pointer also receives the address

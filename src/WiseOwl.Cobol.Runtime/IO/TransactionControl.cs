@@ -94,6 +94,21 @@ internal sealed class TransactionControl(FileRegistry files, ModuleStack modules
         _saved.Save(participant, participant.Items());
     }
 
+    /// <summary>⛔ A STATEMENT IS ABOUT TO CHANGE THE ADDRESS OF A BASED ITEM of <paramref name="width"/> positions (§2023:12.4.6.3.4 GR6): <i>"If an
+    /// attempt is made to change the address of a data item containing a data-item subject to an APPLY COMMIT clause, the EC-FLOW-APPLY-COMMIT
+    /// exception condition is set to exist."</i> The subject item is a linkage item of an active clause, whose address is its argument's: the based item
+    /// has been that argument, or contained it, since the last COMMIT or ROLLBACK (<see cref="SavedDataItems{TClause}.HoldsArgument"/>). An item the clause
+    /// names in another section has an address no statement changes, and a based item that only views it moves alone. Returns
+    /// <paramref name="to"/>, the address to store; the raise precedes the store, so a program that recovers has the item where it was. Asked only where
+    /// checking is enabled.</summary>
+    public ManagedPointer ChangeAddress(ManagedPointer? from, int width, ManagedPointer to)
+    {
+        if (from is CellPointer at && !at.IsNull && at.Generation == at.Cell.Generation && !ManagedPointer.SameTarget(at, to) && _saved.HoldsArgument(at, width))
+            exceptions.FlowApplyCommitError("the address of a data item is changed that holds the argument of a linkage item subject to an active APPLY COMMIT "
+                + "clause (ISO §2023:12.4.6.3.4 GR6)");
+        return to;
+    }
+
     /// <summary>The element instance <paramref name="owner"/> has been canceled or, an INITIAL program, has returned
     /// (§2023:14.9.7.4 GR3, §2023:14.9.36.4 GR4-GR6): its data items stop being restored, and the next COMMIT or ROLLBACK
     /// deactivates its clause. Its files stay under commit control until then (a CLOSE under commit control keeps the

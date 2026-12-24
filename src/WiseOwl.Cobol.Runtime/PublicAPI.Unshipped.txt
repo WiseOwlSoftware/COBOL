@@ -2186,6 +2186,7 @@ static WiseOwl.Cobol.Runtime.IO.CobolFile.ActivateApplyCommit(object! owner, str
 static WiseOwl.Cobol.Runtime.IO.CobolFile.BeginClose(string! name) -> void
 static WiseOwl.Cobol.Runtime.IO.CobolFile.BeginOpen(string! name, WiseOwl.Cobol.Runtime.IO.FileOpenMode mode) -> void
 static WiseOwl.Cobol.Runtime.IO.CobolFile.CheckedInModes(string! name, int modes, int mask) -> int
+static WiseOwl.Cobol.Runtime.IO.CobolFile.ChangeAddress(WiseOwl.Cobol.Runtime.ManagedPointer? from, int width, WiseOwl.Cobol.Runtime.ManagedPointer! to) -> WiseOwl.Cobol.Runtime.ManagedPointer!
 static WiseOwl.Cobol.Runtime.IO.CobolFile.Commit() -> string?
 static WiseOwl.Cobol.Runtime.IO.CobolFile.EndAtCondition(string! name, int before, bool positions) -> bool
 static WiseOwl.Cobol.Runtime.IO.CobolFile.EndModeScope(string! name) -> void
@@ -2226,7 +2227,7 @@ static WiseOwl.Cobol.Runtime.IO.CobolSort.TakeActivationReturnTermination() -> s
 static WiseOwl.Cobol.Runtime.IO.CobolSort.TerminateAfterActivation(string? terminated) -> void
 static WiseOwl.Cobol.Runtime.IO.CobolSort.UseProcedureExited(object! useScope) -> bool
 static WiseOwl.Cobol.Runtime.IO.CommitItem.AnyLengthFormal(WiseOwl.Cobol.Runtime.ManagedPointer<string!>! carrier, WiseOwl.Cobol.Runtime.CellPointer? at, int bytesPerPosition) -> WiseOwl.Cobol.Runtime.IO.CommitItem
-static WiseOwl.Cobol.Runtime.IO.CommitItem.Area(WiseOwl.Cobol.Runtime.CellPointer? at, int offset, int width, int component, int components, bool ofContainer) -> WiseOwl.Cobol.Runtime.IO.CommitItem
+static WiseOwl.Cobol.Runtime.IO.CommitItem.Area(WiseOwl.Cobol.Runtime.CellPointer? at, int offset, int width, int component, int components, bool ofContainer, bool ofArgument) -> WiseOwl.Cobol.Runtime.IO.CommitItem
 static WiseOwl.Cobol.Runtime.IO.CommitItem.Formal(WiseOwl.Cobol.Runtime.ManagedPointer! carrier, WiseOwl.Cobol.Runtime.CellPointer? at, int width, int components) -> WiseOwl.Cobol.Runtime.IO.CommitItem
 static WiseOwl.Cobol.Runtime.IO.CommitItem.operator !=(WiseOwl.Cobol.Runtime.IO.CommitItem left, WiseOwl.Cobol.Runtime.IO.CommitItem right) -> bool
 static WiseOwl.Cobol.Runtime.IO.CommitItem.operator ==(WiseOwl.Cobol.Runtime.IO.CommitItem left, WiseOwl.Cobol.Runtime.IO.CommitItem right) -> bool
