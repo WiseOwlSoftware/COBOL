@@ -1,18 +1,17 @@
       *>--- conformance-case
       *> id: 2002-GR-8_3_1_1_2_2-p1
-      *> rules: [2002-GR-8.3.1.1.2.2-p1]
+      *> rules: [2002-GR-12.2.5.3-9]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
-      *> §2002:8.3.1.1.2.2 p1 (System-names). An output test: the
-      *> program must translate and run at 2002 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by the review pass of the suite-2002 stage
-      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG: The
-      *> program names its own computer-name X in OBJECT-COMPUTER, which
-      *> the portability rule forbids; it must write SUITE-COMPUTER.
-      *> STANDARD-1 is ISO 646, so the expected lines hold; by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:12.2.5.3 GR9: "When the PROGRAM COLLATING SEQUENCE
+      *> clause is specified, the initial alphanumeric program
+      *> collating sequence is the collating sequence associated with
+      *> alphabet-name-1".
+      *> STANDARD-1 is the order of ISO/IEC 646 (§2002:12.2.6.3 GR7 c):
+      *> the digits, the capitals, the small letters.
+      *> Fails if the relations are made in a sequence that has
+      *> another order, such as EBCDIC.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CODENAME.
        ENVIRONMENT DIVISION.

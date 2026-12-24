@@ -24,6 +24,7 @@ internal static partial class SuiteImplementorNames
         "SUITE-OTHER-LC-MONETARY", "SUITE-LOCALE-NAME", "SUITE-LOCALE-MISSING", "SUITE-ORDER-TABLE",
         "SUITE-RECORD-DELIMITER", "SUITE-ENTRY-CONVENTION", "SUITE-SEND-FEATURE", "SUITE-LONGER-LC-TIME",
         "SUITE-PARTIAL-LC-COLLATE", "SUITE-LOCALE-NATIONAL", "SUITE-ORDER-TABLE-NATIONAL",
+        "SUITE-CODE-NAME",
     };
 
     private const int SequenceArea = 6;    // the fixed form's columns 1-6; the indicator is column 7

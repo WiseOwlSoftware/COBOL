@@ -13,6 +13,8 @@
     "switch-, feature- and device-names are those of `cobc --list-mnemonics`, and a SET changes the switch; the LOCALE clause",
     "accepts a literal alone (a word is a syntax error), which names a locale of the C library, and these two are in every",
     "glibc, but write dates, times, amounts and letters alike, so no SUITE-OTHER-LC name is supplied; it has no ORDER TABLE clause.",
+    "The ALPHABET clause accepts EBCDIC in cobc's default dialect alone: the word lists of cobol2002 and cobol2014 lack it, and it is a",
+    "syntax error there, so no SUITE-CODE-NAME is supplied.",
     "",
     "OPTIONS THE STANDARD NEEDS. -std alone leaves some facilities an edition requires turned off. The adapter turns them on,",
     "each measured on 3.2.0, 3.3-dev r5825 and 4.0-early-dev r5825; none of them relaxes a check. They are a user's to choose",
