@@ -7,9 +7,9 @@
 *>---
       *> A character of Annex B is an extended letter "if it exists in the implementor-defined compile-time
       *>   coded character set" (§2023:8.1.3.2 GR4a): the optional element of A.4.6, named in requires.
-      *> §2023:B.3 item 1: its characters are permitted in a word with no restriction, where those of item 2
+      *> §2023:B.3 SR1: its characters are permitted in a word with no restriction, where those of SR2
       *>   are permitted "except as the start character". The first and the last character of each range of each
-      *>   row of item 1 begins a data-name of its own. b3_item_1_characters has the characters between them.
+      *>   row of the first list begins a data-name of its own. b3_item_1_characters has the characters between them.
       *> Fails if one of these characters is refused as the first character of a word: its data-name is then
       *>   no word.
        IDENTIFICATION DIVISION.

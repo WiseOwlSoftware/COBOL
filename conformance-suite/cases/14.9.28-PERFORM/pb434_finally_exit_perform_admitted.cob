@@ -3,8 +3,8 @@
 *> rules: [GR-14.9.28.4-16]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
+*> Fails if EXIT PERFORM in FINALLY is refused, or FIN-SKIPPED or DONE shows another way out.
       *> kb/Work PB434 - ISO/IEC 1989:2023 14.9.28.4 GR16 bans a transfer of control OUT of an exception-
       *> checking PERFORM from its FINALLY phrase (imperative-statement-5): "There shall be no statements that
       *> include a transfer of control out of the PERFORM statement within imperative-statement-5"
@@ -35,11 +35,11 @@
            FINALLY
                PERFORM UNTIL N > 0
                    ADD 1 TO N
-                   DISPLAY "LOOP " N
+                   DISPLAY "LOOP " N (1:)
                    EXIT PERFORM
                END-PERFORM
                PERFORM SUB-P THRU SUB-X
-               DISPLAY "SUB " N
+               DISPLAY "SUB " N (1:)
                DISPLAY "FIN-END"
                EXIT PERFORM
                DISPLAY "FIN-SKIPPED"

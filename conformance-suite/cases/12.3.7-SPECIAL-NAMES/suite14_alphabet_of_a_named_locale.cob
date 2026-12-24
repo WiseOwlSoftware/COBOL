@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: suite14_alphabet_of_a_named_locale
       *> rules: [SR-12.3.7.3-24, 2002-SR-12.2.6.2-21,
-      *>    2014-SR-12.3.6.2-24]
+      *>    2014-SR-12.3.6.2-24,
+      *>    DOC-A.4.9-10]
       *> accept: {from: 2002}
       *> requires: [A.4.9]
       *> source-format: fixed

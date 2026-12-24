@@ -2,10 +2,11 @@
 *> id: open_not_open_exempt_statements
 *> rules: [GR-14.9.27.4-6]
 *> accept: {from: 2023}
-*> requires: [A.3-6, A.3-31, A.4.3]
+*> requires: [A.3-6, A.3-31, A.4.3,
+*>    A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
+*> Fails if one of the exempt statements needs an open file, or another one is accepted without it.
 *> 14.9.27.4 GR6: when a file connector is not open no statement shall reference the file "except for a MERGE or SORT
 *> statement with the USING or GIVING phrase, the COMMIT and ROLLBACK statements, a DELETE FILE statement, or an OPEN
 *> statement". START and DELETE of a closed file are refused by status 47 and 49 (9.1.13.8); the exempt ones run.
@@ -42,6 +43,14 @@ WORKING-STORAGE SECTION.
 01 ST PIC XX.
 01 RK PIC 99 VALUE 1.
 PROCEDURE DIVISION.
+DECLARATIVES.
+IO-USE SECTION.
+    USE AFTER STANDARD EXCEPTION PROCEDURE ON
+        R A B G C.
+IO-USE-P.
+    RESUME AT NEXT STATEMENT.
+END DECLARATIVES.
+IO-MAIN SECTION.
     START R KEY = RK
     DISPLAY "START " ST
     DELETE R

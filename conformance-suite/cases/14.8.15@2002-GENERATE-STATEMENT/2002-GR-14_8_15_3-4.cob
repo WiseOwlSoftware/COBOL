@@ -1,10 +1,14 @@
       *>--- conformance-case
       *> id: 2002-GR-14_8_15_3-4
-      *> rules: [2002-GR-14.8.15.3-4, 2014-GR-14.9.15.3-4]
-      *> accept: [2002, 2014]
+      *> rules: [GR-14.9.16.4-4, 2002-GR-14.8.15.3-4,
+      *>     2014-GR-14.9.15.3-4]
+      *> accept: {from: 2002}
       *> requires: [A.4.11]
       *> source-format: fixed
       *>---
+      *> §2023:14.9.16.4 GR4 is the same rule in 2023. Fails if a group
+      *> of the first GENERATE is missing, is printed again by the
+      *> second, or comes in another order.
       *> §2002:14.8.15.3 GR4 (GENERATE statement). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed

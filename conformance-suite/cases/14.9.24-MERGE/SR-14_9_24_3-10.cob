@@ -3,16 +3,23 @@
       *> rules: [SR-14.9.24.3-10, 2014-SR-14.9.23.2-10]
       *> accept: {from: 2014}
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2023:14.9.24.3 SR10 (MERGE statement). An output test: the
-      *> program must translate and run at 2023 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:14.9.24.3 SR10: for an indexed file-name-4 "the first
+      *> specification of data-name-1 shall be associated with an ASCENDING
+      *> phrase and the data item referenced by that data-name-1 shall occupy
+      *> the same byte positions in its record as the data item associated
+      *> with the prime record key for that file." S-KEY and O-KEY are both
+      *> the first two bytes of their records.
+      *> Fails if the compiler refuses the indexed file, or does not write
+      *> the four records to it.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MRGIDX.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER.
+           PROGRAM COLLATING SEQUENCE IS SUITE-SEQUENCE.
+       SPECIAL-NAMES.
+           ALPHABET SUITE-SEQUENCE IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT IN1 ASSIGN TO "MRGIN1.DAT"

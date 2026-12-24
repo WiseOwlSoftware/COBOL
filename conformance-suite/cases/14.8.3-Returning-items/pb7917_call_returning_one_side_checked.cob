@@ -2,8 +2,8 @@
       *> id: pb7917_call_returning_one_side_checked
       *> rules: [SR-14.8.3.1-p1, GR-14.9.4.4-3]
       *> accept: {from: 2002}
+      *> requires: [A.3-46]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB7917. "A returning item shall be specified in the
       *> activating statement if and only if a returning item is

@@ -1,11 +1,16 @@
       *>--- conformance-case
       *> id: g85_f29_06
-      *> rules: [1985-GR-XIII.3.20.4-12, 2014-GR-8.4.2.15.3-3,
-      *>    2014-GR-14.9.15.3-1, 2014-GR-14.9.15.3-6]
-      *> accept: [85, 2002, 2014]
+      *> rules: [GR-14.9.16.4-6, 1985-GR-XIII.3.20.4-12,
+      *>     2014-GR-8.4.2.15.3-3, 2014-GR-14.9.15.3-1,
+      *>     2014-GR-14.9.15.3-6]
+      *> accept: {from: 85}
       *> requires: [A.4.11]
       *> source-format: fixed
       *>---
+      *> §2023:14.9.16.4 GR6 is the same rule in 2023. Fails if the
+      *> page footing, the page heading and the detail come in another
+      *> order, or if PAGE-COUNTER or LINE-COUNTER is not set as the
+      *> rule says.
       *> §1985:XIII.3.20.4 GR12 - while processing a detail group the
       *> RWCS "may have to interrupt the processing of that body group
       *> after determining that the body group is to be presented, and

@@ -3,10 +3,10 @@
 *> rules: [GR-14.9.40.4-12, 2014-FMT-12.4.4.1, 2014-GR-14.9.26.3-2,
 *>    2014-GR-14.9.36.3-12]
 *> accept: {from: 2014}
-*> portable: unverified
-*> requires: [A.3-34, A.4.7]
+*> requires: [A.3-34, A.4.7, A.4.12]
 *> source-format: free
 *>---
+*> Fails if SORT does not open the USING file as its SHARING clause states.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB714SRO.
       *> kb/Work PB714 — the SHARING phrase of SORT's implicit USING OPEN.
@@ -57,8 +57,10 @@ SPECIAL-NAMES.
       *> b)'s "If a fatal exception condition exists ... the SORT is
       *> terminated" ends the statement after that USE invocation (kb/Work
       *> PB993): no as-if CLOSE, and the GIVING phase never runs, so F1-OUT
-      *> is never created - its OPEN INPUT below answers '35' and the
-      *> read-back loop, which stops on any unsuccessful status, counts 0.
+      *> is never created: its OPEN INPUT below answers '05', the status of
+      *> an absent OPTIONAL file, and its first READ meets the end.  The USE
+      *> procedure leaves the '47' by RESUME, so nothing here rests on what
+      *> an implementation does after a fatal status.
            SELECT F1-IN ASSIGN TO "pb714sro1.dat"
                ORGANIZATION IS SEQUENTIAL
                SHARING WITH ALL OTHER
@@ -68,7 +70,7 @@ SPECIAL-NAMES.
                SHARING WITH ALL OTHER
                LOCK MODE IS MANUAL
                FILE STATUS IS O1-ST.
-           SELECT F1-OUT ASSIGN TO "pb714sro1o.dat"
+           SELECT OPTIONAL F1-OUT ASSIGN TO "pb714sro1o.dat"
                ORGANIZATION IS SEQUENTIAL
                FILE STATUS IS G1-ST.
       *> LEG 2 — the SAME ALL phrase, but the other connector is open INPUT.
@@ -109,7 +111,7 @@ SPECIAL-NAMES.
                SHARING WITH ALL OTHER
                LOCK MODE IS MANUAL
                FILE STATUS IS O3-ST.
-           SELECT F3-OUT ASSIGN TO "pb714sro3o.dat"
+           SELECT OPTIONAL F3-OUT ASSIGN TO "pb714sro3o.dat"
                ORGANIZATION IS SEQUENTIAL
                FILE STATUS IS G3-ST.
            SELECT SRT-FILE ASSIGN TO "pb714sros.tmp".
@@ -154,6 +156,9 @@ SPECIAL-NAMES.
            USE AFTER STANDARD ERROR PROCEDURE ON F1-IN.
        D1-PARA.
            DISPLAY "L1-USE=" I1-ST.
+           IF I1-ST = "47"
+               RESUME AT NEXT STATEMENT
+           END-IF.
        D2-SEC SECTION.
            USE AFTER STANDARD ERROR PROCEDURE ON F2-IN.
        D2-PARA.
@@ -162,6 +167,9 @@ SPECIAL-NAMES.
            USE AFTER STANDARD ERROR PROCEDURE ON F3-IN.
        D3-PARA.
            DISPLAY "L3-USE=" I3-ST.
+           IF I3-ST = "47"
+               RESUME AT NEXT STATEMENT
+           END-IF.
        END DECLARATIVES.
        MAIN SECTION.
        LEG-1.
@@ -182,7 +190,7 @@ SPECIAL-NAMES.
            MOVE "N" TO EOF-FLAG.
            OPEN INPUT F1-OUT.
            DISPLAY "L1-OUT-OPEN=" G1-ST.
-           PERFORM UNTIL EOF-FLAG = "Y" OR G1-ST NOT = "00"
+           PERFORM UNTIL EOF-FLAG = "Y"
                READ F1-OUT
                    AT END MOVE "Y" TO EOF-FLAG
                    NOT AT END ADD 1 TO N
@@ -236,7 +244,7 @@ SPECIAL-NAMES.
            MOVE "N" TO EOF-FLAG.
            OPEN INPUT F3-OUT.
            DISPLAY "L3-OUT-OPEN=" G3-ST.
-           PERFORM UNTIL EOF-FLAG = "Y" OR G3-ST NOT = "00"
+           PERFORM UNTIL EOF-FLAG = "Y"
                READ F3-OUT
                    AT END MOVE "Y" TO EOF-FLAG
                    NOT AT END ADD 1 TO N

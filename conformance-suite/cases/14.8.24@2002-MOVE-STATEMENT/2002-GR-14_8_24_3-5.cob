@@ -1,9 +1,13 @@
       *>--- conformance-case
       *> id: 2002-GR-14_8_24_3-5
-      *> rules: [2002-GR-14.8.24.3-5]
-      *> accept: [2002, 2014]
+      *> rules: [GR-14.9.25.4-7, 2002-GR-14.8.24.3-5]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
+      *> §2023:14.9.25.4 GR7 is the same rule in 2023. ZERO takes the
+      *> category of the numeric-edited and of the numeric receiver.
+      *> Fails if ZERO is moved to either as a character, without
+      *> editing.
       *> §2002:14.8.24.3 GR5 (MOVE statement). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
