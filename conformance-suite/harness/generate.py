@@ -1608,6 +1608,8 @@ IMPLEMENTOR_ONLY_RULING = "implementor-only"
 #: implementor's, and the named programs, illegal under every choice, show what is left of the rule (kb/Work PB9010).
 BESIDE_REFUSAL_RULING = "implementor-only-beside-refusal"
 UPHELD = "UPHELD"
+#: The document of a row that states no citation: only an older edition's rows carry one, the newest edition's rows are its own text's.
+NEWEST_DOCUMENT = "§2023"
 
 
 def load_implementor_only(path: Path, rows: dict[str, dict[str, Any]], root: Path = REPO) \
@@ -1615,7 +1617,7 @@ def load_implementor_only(path: Path, rows: dict[str, dict[str, Any]], root: Pat
     """The ruled rows of implementor-only.json, each with the ids of its refusal tests, and the problems. A ruled row is one whose every effect a program can show is the implementor's
     choice (DESIGN-conformance-suite.md section 6.1), at whichever held edition. An entry is refused unless its row is a row of a
     held edition; it states every field of IMPLEMENTOR_ONLY_FIELDS; its citation names the document the row's
-    own citation names (`§2023:`, `§1985:`, or `§1989:` for a row of the 1989 amendment), whose rule must hold its quote (checked
+    own citation names (`§1985:`, or `§1989:` for a row of the 1989 amendment; NEWEST_DOCUMENT for a row that states none), whose rule must hold its quote (checked
     by scripts/spec/audit_doc_citations.py's PAIRS arm, cite.py's ruling, in the gate); its `refuted` is a relative repository path inside conformance-suite/; and that file holds a record of the row that attacked
     this question (`ruling` IMPLEMENTOR_ONLY_RULING) and whose outcome is UPHELD: a ruling that no portable program can show
     the row stands only after an independent refuter tried to write one and failed. A record of another question (a
@@ -1636,7 +1638,7 @@ def load_implementor_only(path: Path, rows: dict[str, dict[str, Any]], root: Pat
         if missing := [f for f in IMPLEMENTOR_ONLY_FIELDS if not str(entry.get(f, "")).strip()]:
             problems.append((path.name, f"{rule_id} states no {', '.join(missing)}"))
             continue
-        document = str(rows[rule_id].get("citation", "")).partition(":")[0]
+        document = str(rows[rule_id].get("citation") or NEWEST_DOCUMENT).partition(":")[0]
         if not entry["citation"].startswith(f"{document}:"):
             problems.append((path.name, f"{rule_id}: its citation cites the row's own document, {document}:<clause>"))
             continue
@@ -3016,7 +3018,7 @@ def self_test() -> int:
                         "1985-GR-X.1-4": {"citation": "§1985:X.1 GR4"}, "1985-GR-X.1-5": {"citation": "§1985:X.1 GR5"},
                         "1985-GR-X.1-6": {"citation": "§1985:X.1 GR6"}, "1985-GR-X.1-7": {"citation": "§1985:X.1 GR7"},
                         "1985-GR-X.1-8": {"citation": "§1985:X.1 GR8"}, "1985-GR-X.1-9": {"citation": "§1985:X.1 GR9"},
-                        "GR-1.1-1": {"citation": "§2023:1.1 GR1"}}
+                        "GR-1.1-1": {}, "GR-1.1-2": {}}   # a row of the newest edition states no citation
         (root / "only.json").write_text(json.dumps({"rows": {
             "1985-GR-X.1-1": ruling,
             "1985-GR-X.1-2": ruling,
@@ -3029,6 +3031,7 @@ def self_test() -> int:
             "1985-GR-X.1-6": ruling | {"refuted": "../outside.jsonl"},
             "1985-GR-X.1-7": ruling | {"refuted": str(root / SUITE.name / "refuted.jsonl")},
             "GR-9.9-9": ruling | {"citation": "§2023:9.9 GR9"},
+            "GR-1.1-2": ruling | {"citation": "§2014:1.1 GR2"},
             "GR-1.1-1": ruling | {"citation": "§2023:1.1 GR1"}}}), encoding="utf-8", newline="\n")
         ruled, bad = load_implementor_only(root / "only.json", planted_rows, root)
         reasons = {r: m for r, m in ((m.split(":")[0].split(" ")[0], m) for _, m in bad)}
@@ -3043,6 +3046,7 @@ def self_test() -> int:
               "held edition",
               "holds no UPHELD record" in reasons.get("1985-GR-X.1-2", "") and "states no argument" in reasons.get(
                   "1985-GR-X.1-3", "") and "own document, §1989:" in reasons.get("1989-GR-A.1-1", "")
+              and "own document, §2023:" in reasons.get("GR-1.1-2", "")
               and "no row of a held edition" in reasons.get("GR-9.9-9", ""), reasons)
         check("arm: ... refused: an UPHELD record of another question (a derivation's refutation) names the row",
               "whose ruling is implementor-only" in reasons.get("1985-GR-X.1-4", ""), reasons.get("1985-GR-X.1-4"))
