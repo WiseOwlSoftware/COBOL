@@ -5,7 +5,6 @@
       *> accept: [2002]
       *> requires: [A.3-37]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.47.2 SR2: "If the organization of the write file
       *> is sequential, format 1 shall be specified": the WRITEs of

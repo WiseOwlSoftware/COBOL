@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.23.3-2, 2002-GR-14.8.23.3-13]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.23.3 GR2: a record "containing fewer character
       *> positions than that fixed length is space filled on the

@@ -3,7 +3,6 @@
       *> rules: [2002-FMT-15.21.1, 2002-RV-15.21.3-2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:15.21.1: FUNCTION DISPLAY-OF ( argument-1 [ argument-2
       *> ] ). Without and with argument-2, characters that have an

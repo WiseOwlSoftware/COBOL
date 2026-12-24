@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.23.3-2, 2002-GR-14.8.23.3-13]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.23.3 GR2 a) and GR13 a): the one record
       *> description is "an elementary data item of usage national

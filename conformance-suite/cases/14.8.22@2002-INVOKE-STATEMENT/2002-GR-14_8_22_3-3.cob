@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.22.3-3]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.22.3 GR3: the sequence of arguments and of formal
       *> parameters determines the correspondence. "This

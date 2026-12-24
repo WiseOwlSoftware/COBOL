@@ -3,7 +3,6 @@
       *> rules: [2002-FMT-15.11.1, 2002-RV-15.11.3-1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:15.11.1: FUNCTION BOOLEAN-OF-INTEGER ( argument-1
       *> argument-2 ). §2002:15.11.3 1): the result "has the same bit

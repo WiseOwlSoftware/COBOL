@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [A.3-25]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:15.69.2 4): "If ordering-name-1 is not specified, the
       *> default ordering table 'ISO14651_2002_TABLE1' specified in

@@ -3,7 +3,6 @@
       *> rules: [2002-RV-15.63.3-1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:15.63.3 RV1: the equivalent arithmetic expression is
       *> the maximum of the argument list less its minimum. RANGE of

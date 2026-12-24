@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [A.4.7]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.43.3 GR3: "The execution of the UNLOCK statement
       *> causes the value of the I-O status of the file connector

@@ -4,7 +4,6 @@
       *>    2002-AR-15.81.2-4, 2002-AR-15.81.2-6, 2002-RV-15.81.3-2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:15.81.3 2): with maximum-year the sum of argument-2
       *> and argument-3, the value is argument-1 + 100 * INTEGER

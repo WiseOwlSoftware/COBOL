@@ -3,7 +3,6 @@
       *> rules: [2002-RV-15.13.3-1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:15.13.3 1): "The returned value shall be the character
       *> in the alphanumeric program collating sequence having the

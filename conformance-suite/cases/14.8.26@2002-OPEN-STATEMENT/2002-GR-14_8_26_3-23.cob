@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [A.4.7]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.26.3 GR23: "The RETRY phrase is used to control
       *> the behavior of an OPEN statement when the open mode or

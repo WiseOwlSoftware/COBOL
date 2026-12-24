@@ -3,7 +3,6 @@
       *> rules: [2002-SR-14.8.21.2-2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.21.2 SR2: "Identifier-3, ... , identifier-n shall
       *> reference an elementary item described implicitly or

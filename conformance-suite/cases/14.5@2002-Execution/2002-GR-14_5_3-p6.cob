@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.5.3-p6]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.5.3: "the term 'next executable statement' is used
       *> to refer to the next COBOL statement to which control is

@@ -6,7 +6,6 @@
       *> accept: [2002, 2014]
       *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.13.2 SR1 - "Report group description entries may
       *>  appear only in the report section." The granted placement:

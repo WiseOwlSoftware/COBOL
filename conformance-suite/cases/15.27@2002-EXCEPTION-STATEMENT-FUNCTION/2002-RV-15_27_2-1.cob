@@ -3,7 +3,6 @@
       *> rules: [2002-RV-15.27.2-1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:15.27.2 RV1: "If the LOCATION option of the TURN
       *> directive that enabled checking for the exception condition

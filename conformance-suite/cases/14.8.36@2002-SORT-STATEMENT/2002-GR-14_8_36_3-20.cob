@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.36.3-20]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.36.3 GR20: "If the KEY phrase is not specified,
       *> the sequence is determined by the KEY phrase in the data

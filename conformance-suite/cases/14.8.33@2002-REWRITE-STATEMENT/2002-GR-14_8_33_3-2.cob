@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [A.3-32, A.3-34, A.3-35]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.33.3 GR2: "The rewrite file connector shall have
       *> an open mode of I-O. If the open mode is some other value or

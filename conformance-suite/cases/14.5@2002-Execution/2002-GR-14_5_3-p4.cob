@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.5.3-p4]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.5.3: "The procedure branching statement EXIT
       *> PROGRAM causes an explicit transfer of control only when the

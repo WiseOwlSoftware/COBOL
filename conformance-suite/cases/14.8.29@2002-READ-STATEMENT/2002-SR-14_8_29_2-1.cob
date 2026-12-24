@@ -3,7 +3,6 @@
       *> rules: [2002-SR-14.8.29.2-1, 2002-SR-14.8.29.2-3]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.29.2 SR1: the INTO phrase may be specified "a) If
       *> no record description entry or only one record description

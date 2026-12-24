@@ -3,7 +3,6 @@
       *> rules: [2002-SR-14.8.4.2-15]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.4.2 SR15: "Identifier-4 and any identifier
       *> specified in arithmetic-expression-1 or boolean-expression-1

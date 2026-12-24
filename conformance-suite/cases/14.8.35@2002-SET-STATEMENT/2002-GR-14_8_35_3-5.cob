@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.35.3-5]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.35.3 GR5: with TRUE, "the literal in the VALUE
       *> clause associated with condition-name-1 is placed in the

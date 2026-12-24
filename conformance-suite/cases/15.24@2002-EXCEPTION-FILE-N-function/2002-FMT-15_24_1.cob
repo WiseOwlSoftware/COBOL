@@ -3,7 +3,6 @@
       *> rules: [2002-FMT-15.24.1, 2002-FMT-15.26.1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:15.24.1 and §2002:15.26.1: FUNCTION EXCEPTION-FILE-N
       *> and FUNCTION EXCEPTION-LOCATION-N have no argument. Before

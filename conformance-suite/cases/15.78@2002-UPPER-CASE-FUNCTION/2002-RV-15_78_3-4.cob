@@ -3,7 +3,6 @@
       *> rules: [2002-RV-15.78.3-4]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:15.78.3 4): "If there is no corresponding uppercase
       *> letter for a given lowercase letter, that letter is

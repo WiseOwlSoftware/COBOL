@@ -3,7 +3,6 @@
       *> rules: [2002-RV-15.21.3-3]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:15.21.3 3): with no argument-2, for "a national
       *> character for which there is no corresponding alphanumeric

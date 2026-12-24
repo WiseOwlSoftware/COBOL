@@ -3,7 +3,6 @@
       *> rules: [2002-RV-15.64.3-1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:15.64.3 RV1: argument-1 less argument-2 times the
       *> INTEGER-PART of their quotient. -11 / 5 has the integer part

@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [A.3-25]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:15.69.2 AR5: "Argument-4, if specified, shall be a
       *> positive nonzero integer." Level 1 of the ordering table

@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [A.3-25]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5720 - §2002:15.69.2 AR4 (cite.py --check: OK): "If ordering-name-1 is not specified, the default ordering
       *> table 'ISO14651_2002_TABLE1' specified in ISO/IEC 14651:2001 shall be used"; §2002:12.2.6.3 GR17 leaves the allowable

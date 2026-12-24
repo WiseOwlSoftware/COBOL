@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.7.3-3, 2002-SR-14.8.7.2-2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.7.3 GR3: "The number of boolean positions in the
       *> value resulting from the evaluation of boolean-expression-1

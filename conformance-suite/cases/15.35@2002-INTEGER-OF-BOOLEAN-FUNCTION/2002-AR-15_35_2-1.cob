@@ -3,7 +3,6 @@
       *> rules: [2002-AR-15.35.2-1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:15.35.2 1): "Argument-1 shall be of class boolean." A
       *> boolean literal, a boolean item of usage display, one of

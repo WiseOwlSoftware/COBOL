@@ -4,7 +4,6 @@
       *>    2002-RV-15.14.3-2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:15.14.1: FUNCTION CHAR-NATIONAL ( argument-1 ).
       *> §2002:15.14.3 RV1: "The returned value is the character in

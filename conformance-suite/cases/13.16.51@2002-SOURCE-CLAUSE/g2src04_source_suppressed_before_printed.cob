@@ -5,7 +5,6 @@
       *> accept: [2002, 2014]
       *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.51.3 GR4: "SOURCE operands are nevertheless assigned
       *> to them, even though they are not printed".  A multiple LINE

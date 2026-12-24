@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [A.3-31, A.3-32]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.9.3 GR2: in the sequential access mode "the last
       *> input-output statement executed for file-name-1 prior to the

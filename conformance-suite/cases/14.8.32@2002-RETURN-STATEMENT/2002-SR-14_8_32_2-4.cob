@@ -3,7 +3,6 @@
       *> rules: [2002-SR-14.8.32.2-4]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.32.2 SR4: "If identifier-1 is a strongly-typed
       *> group item, there shall be exactly one record area

@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.32.3-1, 2002-GR-14.8.32.3-3]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.32.3 GR1: a RETURN is allowed "within the range
       *> of an output procedure being executed by a MERGE or SORT

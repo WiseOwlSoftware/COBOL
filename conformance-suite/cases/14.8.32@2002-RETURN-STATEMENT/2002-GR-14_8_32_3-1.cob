@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.32.3-1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.32.3 GR1: "A RETURN statement may be executed
       *> only when it is within the range of an output procedure

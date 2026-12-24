@@ -3,7 +3,6 @@
       *> rules: [2002-AR-15.2-5, 2002-AR-15.2-9]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:15.2 5): "An arithmetic expression that will always
       *> result in an integer value or an integer data item shall be

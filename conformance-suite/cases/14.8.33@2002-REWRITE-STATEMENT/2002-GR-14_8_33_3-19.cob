@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [A.3-32, A.3-35]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.33.3 GR19: the size of the new record "shall not
       *> be larger than the largest or smaller than the smallest

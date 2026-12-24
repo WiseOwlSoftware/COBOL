@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [A.3-28, A.3-30]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.6.3 GR2 divides files into non-unit, sequential
       *> single-unit, sequential multi-unit and non-sequential ones,

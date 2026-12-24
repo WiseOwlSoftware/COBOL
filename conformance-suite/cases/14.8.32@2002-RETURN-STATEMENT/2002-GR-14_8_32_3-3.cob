@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.32.3-3]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.32.3 GR3: the RETURN makes available "the next
       *> existing record in the file referenced by file-name-1, as

@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [A.4.2]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.36.2 SR12 (OCCURS clause). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the

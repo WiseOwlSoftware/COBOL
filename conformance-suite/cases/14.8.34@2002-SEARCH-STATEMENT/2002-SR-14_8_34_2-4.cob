@@ -3,7 +3,6 @@
       *> rules: [2002-SR-14.8.34.2-4]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.34.2 SR4: "Condition-1 may be any conditional
       *> expression evaluated as specified in 8.8.4, Conditional

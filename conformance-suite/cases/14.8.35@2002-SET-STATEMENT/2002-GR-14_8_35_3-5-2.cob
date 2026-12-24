@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.35.3-5]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.35.3 GR5: the length of an alphanumeric, bit or
       *> national group with a table "is determined as specified in

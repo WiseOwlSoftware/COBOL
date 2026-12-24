@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [A.3-32, A.4.7]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.29.3 GR11: "If the IGNORING LOCK phrase is
       *> specified on the READ statement, the requested record is

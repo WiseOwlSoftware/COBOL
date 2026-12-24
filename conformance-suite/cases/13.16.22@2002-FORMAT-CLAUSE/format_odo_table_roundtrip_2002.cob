@@ -6,7 +6,6 @@
 *> constructs: [format-clause-2002]
 *> requires: [A.3-23, A.4.8]
 *> source-format: free
-*> portable: unverified
 *>---
 *> ISO/IEC 1989:2002 13.16.22 FORMAT clause over a record description entry that holds a variable-occurrence table (13.16.36 OCCURS, Format 2).
 *> GR3: "Elementary data description entries of the selected record description entry are used to determine the data items to be formatted."

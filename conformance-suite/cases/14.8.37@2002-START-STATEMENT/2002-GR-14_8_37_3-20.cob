@@ -4,7 +4,6 @@
       *>    2002-GR-14.8.37.3-21]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.37.2 SR1: "The access mode of the file referenced
       *> by file-name-1 shall be either sequential or dynamic." F is

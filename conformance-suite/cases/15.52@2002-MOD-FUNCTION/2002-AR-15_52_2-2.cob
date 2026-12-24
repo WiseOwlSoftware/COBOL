@@ -3,7 +3,6 @@
       *> rules: [2002-AR-15.52.2-2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:15.52.2 2): "The value of argument-2 shall not be
       *> zero." With 5 and with -5 MOD has a value: 11 modulo 5 is 1,

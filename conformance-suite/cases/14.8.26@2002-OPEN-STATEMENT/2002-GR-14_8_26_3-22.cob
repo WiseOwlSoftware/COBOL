@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [A.4.7]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.26.3 GR22: "The SHARING phrase overrides any
       *> SHARING clause in the file control entry of file-name-1. If

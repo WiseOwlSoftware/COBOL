@@ -3,7 +3,6 @@
       *> rules: [2002-GR-8.5.1.3-2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.5.1.3 GR2: the high half and the low half of a
       *> four-octet UTF-16 sequence "are each treated as a single

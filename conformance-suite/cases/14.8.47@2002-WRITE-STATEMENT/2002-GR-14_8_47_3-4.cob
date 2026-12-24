@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.47.3-4]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.47.3 GR4: "The figurative constant SPACE when
       *> specified in the WRITE statement references one alphanumeric

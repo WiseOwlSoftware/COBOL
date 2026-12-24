@@ -3,7 +3,6 @@
       *> rules: [2002-RV-15.49.3-2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:15.49.3 RV2: "When the number of occurrences of
       *> argument-1 is even, the returned value is the arithmetic

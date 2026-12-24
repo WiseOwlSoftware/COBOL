@@ -3,7 +3,6 @@
       *> rules: [2002-RV-15.6.3-1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:15.6.3 RV1: for a value that is zero or positive the
       *> equivalent arithmetic expression is (argument-1), for a

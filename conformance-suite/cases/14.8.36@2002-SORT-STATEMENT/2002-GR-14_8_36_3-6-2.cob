@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [A.3-27]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.36.3 GR6: a USING record shorter than the
       *> fixed-length records of file-name-1 is filled when it is

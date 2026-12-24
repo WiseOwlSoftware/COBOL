@@ -4,7 +4,6 @@
       *>    2002-RV-15.53.3-4]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:15.53.3 1): "A character string is returned with each
       *> alphanumeric character in argument-1 converted to its

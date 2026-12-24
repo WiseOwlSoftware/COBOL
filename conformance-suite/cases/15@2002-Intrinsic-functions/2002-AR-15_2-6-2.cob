@@ -3,7 +3,6 @@
       *> rules: [2002-AR-15.2-6]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:15.2 6): "Keyword. A keyword shall be specified in
       *> accordance with the function definition." The keywords of
