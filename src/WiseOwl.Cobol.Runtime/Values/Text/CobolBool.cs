@@ -28,6 +28,12 @@ public static class CobolBool
 {
     private static char Bit(string s, int i) => i < s.Length && s[i] == '1' ? '1' : '0';
 
+    /// <summary>The positions a subscripted reference to a boolean item of <paramref name="count"/> reads: <paramref name="bits"/>, or zeros
+    /// when the reference selected no occurrence, whose read has no position (<see cref="CobolString.Window"/>). It is
+    /// <see cref="CobolNum.SelectedImage"/> for a boolean item (docs/conformance D-FATAL-UNCHECKED).</summary>
+    [GeneratedCodeCallable]
+    public static string Selected(string bits, int count) => bits.Length != 0 ? bits : new string('0', count);
+
     /// <summary>The checked read of a BOOLEAN SENDING operand (ISO §2023:14.6.13.2 GR1): "When the content of a
     /// boolean sending item is referenced during the execution of a statement and the content of that sending
     /// operand would evaluate to false in a boolean class condition, the result of the reference is undefined and
