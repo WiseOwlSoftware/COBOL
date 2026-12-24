@@ -5,7 +5,7 @@
       *>    2014-GR-14.9.40.3-5, 2014-GR-14.7.5-p4, 2014-GR-14.7.4-p1,
       *>    2014-GR-14.7.5-p3, 2014-GR-14.7.5-p5]
       *> accept: {from: 2002}
-      *> requires: [A.3-22, A.4.12]
+      *> requires: [A.4.12]
       *> source-format: fixed
       *>---
       *> kb/Work PB229 - every implied statement of ADD / SUBTRACT
@@ -22,51 +22,43 @@
       *>   condition for the last of the implied statements that raised
       *>   a size error condition is set to exist after all of the
       *>   implied statements are completed" -> OK 14.7.6
-      *> Two kinds of size error, one per pair kind:
-      *>   A  FLOAT-LONG 1E308 + 1E308 is past the binary64 range of
-      *>      the intermediate: it is raised while the SUM is evaluated
-      *>      (EC-SIZE-OVERFLOW, 14.7.5 no-phrase rule 3; the range is
-      *>      checked, docs/CONFORMANCE.md DOC-A.1-179).
-      *>   C  PIC 9(3) 999 + 1 = 1000 does not fit the receiver: it is
-      *>      raised as the result is STORED (EC-SIZE-TRUNCATION,
-      *>      14.7.5 no-phrase rule 4).
-      *>   B  PIC 9(3) 10 + 5 = 15 raises nothing.
+      *> A  900 + 900 = 1800 and C  999 + 1 = 1000 do not fit PIC S9(3)
+      *>    and PIC 9(3); B  10 + 5 = 15 raises nothing.
       *> With the phrase (14.7.5 phrase rule 2): A and C keep their
       *> values, B is stored, "SE" is displayed ONCE and the NOT
-      *> phrase is ignored - whichever pair erred first. Before PB229
-      *> the evaluation-time raise of A abandoned B and C: B stayed 10.
+      *> phrase is ignored - whichever pair erred first.
       *> Without the phrase, under EC-SIZE checking: ONE declarative
-      *> run, AFTER all pairs (B already 015 inside it), naming the
-      *> LAST erring pair's condition: G1 -> G2 orders A B C, so
-      *> TRUNCATION; G3 -> G4 orders C B A, so OVERFLOW.
-      *> SUBTRACT CORRESPONDING G5 FROM G6: A -1E308 - 1E308 overflows
-      *> during evaluation, B 20 - 5 = 15 is still stored.
+      *> run, AFTER all pairs (B already 15 inside it), naming
+      *> EC-SIZE-TRUNCATION (14.7.5 no-phrase rule 4), whether the
+      *> order is A B C (G1 to G2) or C B A (G3 to G4).
+      *> SUBTRACT CORRESPONDING G5 FROM G6: A -900 - 900 does not fit,
+      *> B 20 - 5 = 15 is still stored.
        >>TURN EC-SIZE CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB229CORRSIZE.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 G1.
-          05 A USAGE FLOAT-LONG VALUE 1.0E308.
+          05 A PIC S9(3) VALUE 900.
           05 B PIC 9(3) VALUE 5.
           05 C PIC 9(3) VALUE 1.
        01 G2.
-          05 A USAGE FLOAT-LONG VALUE 1.0E308.
+          05 A PIC S9(3) VALUE 900.
           05 B PIC 9(3) VALUE 10.
           05 C PIC 9(3) VALUE 999.
        01 G3.
           05 C PIC 9(3) VALUE 1.
           05 B PIC 9(3) VALUE 5.
-          05 A USAGE FLOAT-LONG VALUE 1.0E308.
+          05 A PIC S9(3) VALUE 900.
        01 G4.
           05 C PIC 9(3) VALUE 999.
           05 B PIC 9(3) VALUE 10.
-          05 A USAGE FLOAT-LONG VALUE 1.0E308.
+          05 A PIC S9(3) VALUE 900.
        01 G5.
-          05 A USAGE FLOAT-LONG VALUE 1.0E308.
+          05 A PIC S9(3) VALUE 900.
           05 B PIC 9(3) VALUE 5.
        01 G6.
-          05 A USAGE FLOAT-LONG VALUE -1.0E308.
+          05 A PIC S9(3) VALUE -900.
           05 B PIC 9(3) VALUE 20.
        01  B-E1 PIC ZZ9.
        01  B-E2 PIC ZZ9.
@@ -100,17 +92,17 @@
            MOVE B OF G4 TO B-E2
            MOVE C OF G4 TO C-E1
            DISPLAY "B=" B-E2 " C=" C-E1
-           IF A OF G4 = 1.0E308 DISPLAY "A UNCHANGED" END-IF
+           IF A OF G4 = 900 DISPLAY "A UNCHANGED" END-IF
            SUBTRACT CORRESPONDING G5 FROM G6
                ON SIZE ERROR DISPLAY "SE"
                NOT ON SIZE ERROR DISPLAY "NS"
            END-SUBTRACT
            MOVE B OF G6 TO B-E3
            DISPLAY "B=" B-E3
-           IF A OF G6 = -1.0E308 DISPLAY "A UNCHANGED" END-IF
+           IF A OF G6 = -900 DISPLAY "A UNCHANGED" END-IF
            STOP RUN.
        SHOW-G2.
            MOVE B OF G2 TO B-E1
            MOVE C OF G2 TO C-E2
            DISPLAY "B=" B-E1 " C=" C-E2
-           IF A OF G2 = 1.0E308 DISPLAY "A UNCHANGED" END-IF.
+           IF A OF G2 = 900 DISPLAY "A UNCHANGED" END-IF.

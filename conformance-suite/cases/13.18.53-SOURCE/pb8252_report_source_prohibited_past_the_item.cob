@@ -3,7 +3,7 @@
       *> rules: [GR-13.18.53.4-2, GR-14.7.4.3-7, 2014-GR-13.18.53.3-2,
       *>    2014-GR-14.7.3.2-7, DOC-A.1-70]
       *> accept: {from: 2014}
-      *> requires: [A.3-14, A.3-22, A.4.11]
+      *> requires: [A.3-14, A.3-17, A.4.11]
       *> source-format: fixed
       *>---
       *> PB8252 - ROUNDED MODE IS PROHIBITED in a report SOURCE clause
@@ -22,7 +22,7 @@
       *>
       *> WS-B = 23, WS-A = 100. GENERATE 1 has WS-F = 7 and WS-H = 1,
       *> which every item holds. GENERATE 2 has WS-F = 1234 and
-      *> WS-H = 1.0E+200.
+      *> WS-H = 1.0E+200, which the 64-bit binary format holds.
       *>   COL 1  9(3) WS-F + WS-B PROHIBITED => 030 / 1257: spaces
       *>   COL 5  ZZ9  WS-F PROHIBITED        =>   7 / 1234: spaces
       *>   COL 9  9(3) WS-F, the GR1 MOVE     => 007 / 234
@@ -51,7 +51,7 @@
        01  WS-A    PIC 999   VALUE 100.
        01  WS-B    PIC 999   VALUE 23.
        01  WS-F    PIC 9(4)  VALUE 7.
-       01  WS-H    USAGE FLOAT-LONG VALUE 1.
+       01  WS-H    USAGE FLOAT-BINARY-64 VALUE 1.
        01  WS-I    PIC 99    VALUE 0.
        01  WS-LINE PIC X(40) VALUE SPACES.
        REPORT SECTION.

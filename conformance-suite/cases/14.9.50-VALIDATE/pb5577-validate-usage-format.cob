@@ -6,6 +6,7 @@
       *> accept: {from: 2002}
       *> requires: [A.3-15, A.3-16, A.3-22, A.3-23, A.4.14]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> ISO §2023:13.18.60.4 GR3: "Rules for compatibility are
       *> implementor-defined. Failure of this check results in the setting

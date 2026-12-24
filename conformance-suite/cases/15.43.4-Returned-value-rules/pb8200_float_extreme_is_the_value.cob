@@ -4,6 +4,7 @@
       *> accept: {from: 2014}
       *> requires: [A.3-22]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> kb/Work PB8200 - an extreme of a floating-point item is the exact value its format holds.
       *> §2014:15.39.3 RV2, 15.54.3 RV2 and §2023:15.43.4 RV2, 15.58.4 RV2: the value returned is the positive algebraic value of greatest finite magnitude

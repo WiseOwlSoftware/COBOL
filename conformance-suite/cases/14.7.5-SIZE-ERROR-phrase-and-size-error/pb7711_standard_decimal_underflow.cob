@@ -3,10 +3,10 @@
       *> rules: [GR-14.7.5-4, GR-14.7.5-L3.5, 2014-GR-14.7.4-5,
       *>    2014-GR-14.7.4-L3.6]
       *> accept: {from: 2014}
-      *> requires: [A.3-3, A.3-22, A.4.12]
+      *> requires: [A.3-3, A.3-17, A.4.12]
       *> source-format: fixed
       *>---
-      *> An underflow into FLOAT-SHORT and FLOAT-LONG under
+      *> An underflow into FLOAT-BINARY-32 and -64 under
       *> ARITHMETIC IS STANDARD-DECIMAL. §2014:14.7.4 GR5: "if the
       *> associated resultant data item is of category numeric ..., and
       *> standard-binary or standard-decimal arithmetic is in effect",
@@ -23,8 +23,8 @@
            ARITHMETIC IS STANDARD-DECIMAL.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01  S USAGE FLOAT-SHORT.
-       01  L USAGE FLOAT-LONG.
+       01  S USAGE FLOAT-BINARY-32.
+       01  L USAGE FLOAT-BINARY-64.
        01  RAISED PIC X(20).
        PROCEDURE DIVISION.
        DECLARATIVES.

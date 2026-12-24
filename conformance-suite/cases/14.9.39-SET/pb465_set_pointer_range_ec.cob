@@ -3,7 +3,7 @@
 *> rules: [GR-14.9.39.4-19, GR-14.9.39.4-20, DOC-A.1-216,
 *>    2014-DOC-A.1-198, 2014-GR-14.9.35.3-19, 2014-GR-14.9.35.3-20]
 *> accept: [2002, 2014]
-*> requires: [2002-B.3-5, 2014-A.3-16, 2014-A.4.11]
+*> requires: [2014-A.4.11]
 *> source-format: free
 *>---
       *> kb/Work PB465 - SET pointer UP/DOWN BY states TWO rules over one statement, and they are two rules
@@ -19,7 +19,7 @@
       *> behaviour is pinned. The text of GR19 and GR20 is unchanged across 2002, 2014 and 2023.
       *>
       *> The implementor range GR20 names is docs/CONFORMANCE.md 7 DOC-A.1-216: the signed 64-bit interval of
-      *> character-position displacements. 1.0E19 exceeds it and IS an integer, which is exactly the case the
+      *> character-position displacements. 10 ** 30 is past every address of a computer and IS an integer, the case the
       *> two rules had been conflated over - it used to set EC-SIZE-ADDRESS and abort the run unit.
       *>
       *> EXPECTED OUTPUT, DERIVED FROM THE SPEC AND NOT FROM A RUN:
@@ -30,7 +30,7 @@
       *>             the declarative runs and RESUME AT NEXT STATEMENT (14.9.33) continues. FUNCTION
       *>             EXCEPTION-STATUS returns the name in a 31-character alphanumeric field, space-padded.
       *> B=[C]       GR19's other two consequents: unsuccessful, identifier-9 unchanged - still position 3.
-      *> RANGE=...   1.0E19 IS an integer, so GR19 does not apply; the address it would produce is outside the
+      *> RANGE=...   10 ** 30 IS an integer, so GR19 does not apply; the address it would produce is outside the
       *>             implementor range, so GR20 sets EC-RANGE-PTR instead. Same 31-character field.
       *> C=[C]       GR20's other consequent: "the value of the data item referenced by identifier-9 is
       *>             unchanged" - still position 3.
@@ -45,7 +45,7 @@
        01 P USAGE POINTER.
        01 TWO-EXACT PIC 9V9 VALUE 2.0.
        01 TWO-HALF  PIC 9V9 VALUE 2.5.
-       01 HUGE-AMT  USAGE FLOAT-LONG VALUE 1.0E19.
+       01 HUGE-AMT  PIC 9(31) VALUE 1000000000000000000000000000000.
        LINKAGE SECTION.
        01 W PIC X(1) BASED.
        PROCEDURE DIVISION.
