@@ -10,6 +10,8 @@
       *> its .out holds, the outcome the rule requires. Placed from the
       *> audit's draft, confirmed by scripts/spec/place_witnesses.py
       *> (kb/Work PB4995).
+      *> Fails if TYPE is refused at level 01 of the file section, or
+      *> the record has another layout.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. TYPEFS.
        ENVIRONMENT DIVISION.

@@ -12,6 +12,9 @@
       *> the lines its .out holds, the outcome the rule requires. Placed
       *> from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> Fails if a clause under OCCURS is refused for an item that is
+      *> itself subject to OCCURS, or its occurrences are not matched
+      *> one by one.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. VSTAT.
        DATA DIVISION.

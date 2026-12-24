@@ -21,6 +21,7 @@
 *>     2023:14.9.49.4 GR9 c), so DE is first though it prints below HK
 *>   TERMINATE: FJ FK FF, PF, RF
 *> R-SHORT, one control: RH PH CH DE / CF CH DE / CF PF RF
+*> Fails if one of the spellings is refused or names another type of report group.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. RPTTYPES.
 ENVIRONMENT DIVISION.

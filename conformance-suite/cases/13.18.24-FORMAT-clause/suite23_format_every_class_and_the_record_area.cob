@@ -2,7 +2,7 @@
       *> id: suite23_format_every_class_and_the_record_area
       *> rules: [GR-13.18.24.4-4, GR-13.18.24.4-6, GR-13.18.24.4-8]
       *> accept: {from: 2023}
-      *> requires: [A.3-22, A.3-23, A.4.8]
+      *> requires: [A.3-15, A.3-16, A.3-22, A.3-23, A.4.8]
       *> source-format: fixed
       *> portable: unverified
       *>---

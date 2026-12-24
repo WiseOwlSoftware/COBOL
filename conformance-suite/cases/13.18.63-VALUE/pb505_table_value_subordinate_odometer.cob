@@ -1,10 +1,11 @@
 *>--- conformance-case
 *> id: pb505_table_value_subordinate_odometer
-*> rules: [SR-13.18.63.3-18, GR-13.18.63.4-12, GR-13.18.63.4-13,
-*>    GR-13.18.63.4-14, 2014-GR-13.18.63.3-12]
-*> accept: [2002, 2014]
+*> rules: [SR-13.18.63.3-18, GR-13.18.63.4-12, GR-13.18.63.4-13, GR-13.18.63.4-14, 2014-GR-13.18.63.3-12]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
+*> §2023:13.18.63.3 SR18: S-X is subordinate to an entry with an OCCURS clause. Fails if its VALUE clause is
+*> refused.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB505TV2.
       *> kb/Work PB505 at the FORMAT 2 (table) VALUE's INTRODUCTION EDITION (COBOL-2002, 13.18.63.2).

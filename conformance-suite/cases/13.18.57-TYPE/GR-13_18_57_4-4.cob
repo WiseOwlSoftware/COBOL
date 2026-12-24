@@ -10,6 +10,7 @@
       *> its .out holds, the outcome the rule requires. Placed from the
       *> audit's draft, confirmed by scripts/spec/place_witnesses.py
       *> (kb/Work PB4995).
+      *> Fails if B-ITEM is not based: SRC would keep DEF.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. TBASED.
        DATA DIVISION.

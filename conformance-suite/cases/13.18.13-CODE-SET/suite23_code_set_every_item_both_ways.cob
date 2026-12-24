@@ -2,7 +2,7 @@
       *> id: suite23_code_set_every_item_both_ways
       *> rules: [GR-13.18.13.4-3, GR-13.18.13.4-6]
       *> accept: {from: 2023}
-      *> requires: [A.3-27]
+      *> requires: [A.3-27, A.3-32, A.3-35]
       *> source-format: fixed
       *> portable: unverified
       *>---

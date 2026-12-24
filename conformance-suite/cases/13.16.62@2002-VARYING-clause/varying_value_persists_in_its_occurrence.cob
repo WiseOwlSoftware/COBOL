@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: varying_value_persists_in_its_occurrence
-      *> rules: [2002-GR-13.16.62.3-4, 2002-GR-13.16.61.3-19]
-      *> accept: [2002]
+      *> rules: [SR-13.18.64.3-3, GR-13.18.63.4-23,
+      *>    2002-GR-13.16.62.3-4, 2002-GR-13.16.61.3-19]
+      *> accept: {from: 2002}
       *> requires: [A.1-159]
       *> source-format: fixed
       *>---
@@ -22,6 +23,11 @@
       *> assigned to it all the same: P and R, then S and U.
       *> Fails if an inner VARYING or a SOURCE changes ROW, or if
       *> the value of an absent item goes to the next item.
+      *> §2023:13.18.64.3 SR3: ROW is referenced in the FROM and the BY
+      *> phrase of a subordinate entry. §2023:13.18.63.4 GR23: the
+      *> operands go to the items horizontally, then vertically, and
+      *> those of suppressed items are used up: P and R, S and U. Fails
+      *> if one of these differs.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. VARPER.
        ENVIRONMENT DIVISION.

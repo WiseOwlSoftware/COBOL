@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-FMT-13_16_61_1
-      *> rules: [2002-FMT-13.16.61.1]
-      *> accept: [2002, 2014]
+      *> rules: [FMT-13.18.63.2, 2002-FMT-13.16.61.1]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:13.16.61.1 (VALUE clause). An output test: the program
@@ -9,6 +9,8 @@
       *> its .out holds, the outcome the rule requires. Placed from the
       *> audit's draft, confirmed by scripts/spec/place_witnesses.py
       *> (kb/Work PB4995).
+      *> §2023:13.18.63.2 keeps formats 1 and 3. Fails if FLAG-ON or
+      *> NUM-LOW does not have the literals written.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. VALTEST.
        DATA DIVISION.

@@ -10,6 +10,9 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:13.18.22.4 GR2: MY-ITEM, of level 1, has the external
+      *> type. Fails if it is refused at that level, or lacks the
+      *> description of the type.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. EXTTYPE.
        DATA DIVISION.

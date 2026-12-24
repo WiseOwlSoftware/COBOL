@@ -1,9 +1,8 @@
 *>--- conformance-case
 *> id: pb817_restricted_program_pointer
-*> rules: [SR-13.18.60.3-19, GR-13.18.60.4-25, SR-14.9.39.3-22,
-*>    2014-GR-8.3.1.1.1-L5.1, 2014-GR-13.18.60.3-24,
+*> rules: [SR-13.18.60.3-19, GR-13.18.60.4-25, SR-14.9.39.3-22, 2014-GR-8.3.1.1.1-L5.1, 2014-GR-13.18.60.3-24,
 *>    2014-SR-14.9.35.2-22, 2014-GR-8.5.2.13-p1]
-*> accept: [2002, 2014]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
       *> ISO/IEC 1989:2023 §2023:13.18.60.4 GR25 + §2023:13.18.60.3 SR19 + §2023:14.9.39.3 SR22 — the RESTRICTED
@@ -38,6 +37,8 @@
       *> compilation group; a definition that follows the REPOSITORY entry is not one. The callee below is therefore
       *> given a program prototype definition (11.10.2 Format 2) ahead of every other unit (10.6.2 SR1), which
       *> supplies the details under GR10 b) - the same signature as the definition (10.6.2 SR2).
+      *> §2023:13.18.60.4 GR25: PP1 and PP2 are restricted to programs with the signature of PBT817. Fails if
+      *> its address is refused or not kept.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PBT817 IS PROTOTYPE.
        DATA DIVISION.

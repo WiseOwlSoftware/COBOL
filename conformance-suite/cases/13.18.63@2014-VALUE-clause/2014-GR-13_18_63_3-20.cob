@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2014-GR-13_18_63_3-20
-      *> rules: [2014-GR-13.18.63.3-20]
-      *> accept: [2014]
+      *> rules: [GR-13.18.63.4-23, SR-13.18.63.3-35,
+      *>    2014-GR-13.18.63.3-20]
+      *> accept: {from: 2014}
       *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
       *>---
@@ -13,6 +14,10 @@
       *> draft 2014-GR-13.18.63.3-20: VALUE operands are assigned
       *> horizontally then vertically, cyclically, to suppressed items
       *> too
+      *> §2023:13.18.63.4 GR23 and §2023:13.18.63.3 SR35 keep the rules.
+      *> Fails if the operands are not given to the items horizontally,
+      *> then vertically, begun again when they run out, and counted for
+      *> the line that is not printed.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S44GR20.
        ENVIRONMENT DIVISION.
