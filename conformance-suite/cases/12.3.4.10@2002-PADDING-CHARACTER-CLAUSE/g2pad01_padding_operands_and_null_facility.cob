@@ -6,6 +6,11 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: it reads back records made of padding
+      *> characters alone, which an implementation whose device has
+      *> block padding ignores (§2002:12.3.4.10.3 GR1). The
+      *> portable form of the operands is
+      *> padding_character_literal_and_data_names.
       *> §2002:12.3.4.10 - "The PADDING CHARACTER clause is an obsolete
       *>   element in this International Standard" (cite.py OK): the
       *>   obsolete warning COBOL0903 does not fail the case.

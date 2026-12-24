@@ -38,6 +38,8 @@
       *>  AX PIC X(4) = "AB", 88 VALUE "AB": "AB" padded = "AB  "    T
       *>  AR PIC X(3) 88 VALUE "B" THRU "C": "BCD" lies between
       *>    "B  " and "C  " T; "CAA" > "C  " F (A above space).
+      *>    Each nonnumeric range names its alphabet: with no IN phrase
+      *>    the implementor defines the sequence (§2002:14.6.7 GR2).
       *>  NN PIC N(3) = N"ABC", 88 N"AAA" THRU N"AZZ"                T
       *>  NP PIC N(3) = N"AB", 88 VALUE N"AB": padded with national
       *>    spaces                                                   T
@@ -70,9 +72,9 @@
        01  AX PIC X(4) VALUE "AB".
            88  AX-AB VALUE "AB".
        01  AR PIC X(3).
-           88  AR-BC VALUE "B" THRU "C".
+           88  AR-BC VALUE "B" THRU "C" IN ISO-SEQ.
        01  NN PIC N(3) VALUE N"ABC".
-           88  NN-RNG VALUE N"AAA" THRU N"AZZ".
+           88  NN-RNG VALUE N"AAA" THRU N"AZZ" IN UCS.
        01  NP PIC N(3) VALUE N"AB".
            88  NP-AB VALUE N"AB".
        01  BV PIC 1(3) VALUE B"100".

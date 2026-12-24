@@ -12,17 +12,21 @@
       *> ALPHANUMERIC phrase, so it is alphanumeric (§2002:12.2.6.2
       *> SR13).
       *> In AREV the ascending order is C, B, then A with X (ALSO);
-      *> in NREV it is C, B, A (§2002:12.2.6.3 GR7k). GR9: they are
-      *> the initial sequences, in effect from the first statement
-      *> (GR12).
+      *> in NREV it is the same (§2002:12.2.6.3 GR7k). GR9: they
+      *> are the initial sequences, in effect from the first
+      *> statement (GR12).
       *> GR11 a) relation conditions: A is greater than B, A equals
-      *> X, and N"A" is greater than N"B". b) a condition-name: B
-      *> is in C THRU A, in each class. c) the control break: from
-      *> A to X the control item has not changed, from X to B it
-      *> has, so the footing is printed once before the last
-      *> GENERATE and once by TERMINATE.
-      *> Under any usual sequence A is less than B, A and X differ,
-      *> and C THRU A holds nothing: each line has another text.
+      *> X, and N"A" is greater than N"B". b) a condition-name: an
+      *> item that holds A has the value X, in each class (a range
+      *> with no IN phrase would read a sequence the implementor
+      *> defines, §2002:14.6.7 GR2). c) the control break: from A
+      *> to X the control item has not changed, from X to B it has,
+      *> so the footing is printed once before the last GENERATE
+      *> and once by TERMINATE.
+      *> Under any usual sequence A is less than B and A and X
+      *> differ: each line of the relations has another text, and
+      *> the footing is printed once more, before the second
+      *> GENERATE ends.
       *> A contained program has the same sequences (§2002:12.2.5.3
       *> GR1): the relation is the same there.
        IDENTIFICATION DIVISION.
@@ -34,7 +38,8 @@
            PROGRAM COLLATING SEQUENCE IS AREV NREV.
        SPECIAL-NAMES.
            ALPHABET AREV IS "C" "B" "A" ALSO "X"
-           ALPHABET NREV FOR NATIONAL IS N"C" N"B" N"A".
+           ALPHABET NREV FOR NATIONAL IS N"C" N"B"
+               N"A" ALSO N"X".
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT RPT ASSIGN TO "OBJSEQ.TXT".
@@ -43,11 +48,11 @@
        FD  RPT REPORT IS R1.
        WORKING-STORAGE SECTION.
        01  W-A             PIC X VALUE "A".
+           88 A-IS-X       VALUE "X".
        01  W-B             PIC X VALUE "B".
-           88 B-IN-RANGE   VALUE "C" THRU "A".
        01  N-A             PIC N VALUE N"A".
+           88 N-IS-X       VALUE N"X".
        01  N-B             PIC N VALUE N"B".
-           88 N-IN-RANGE   VALUE N"C" THRU N"A".
        01  CK              PIC X VALUE "A".
        REPORT SECTION.
        RD  R1 CONTROL IS CK.
@@ -81,15 +86,15 @@
            ELSE
                DISPLAY "WRONG: NATIONAL A AFTER B"
            END-IF
-           IF B-IN-RANGE
-               DISPLAY "B IN C THRU A"
+           IF A-IS-X
+               DISPLAY "A HAS THE VALUE X"
            ELSE
-               DISPLAY "WRONG: B IN C THRU A"
+               DISPLAY "WRONG: A HAS THE VALUE X"
            END-IF
-           IF N-IN-RANGE
-               DISPLAY "NATIONAL B IN C THRU A"
+           IF N-IS-X
+               DISPLAY "NATIONAL A HAS THE VALUE X"
            ELSE
-               DISPLAY "WRONG: NATIONAL B IN C THRU A"
+               DISPLAY "WRONG: NATIONAL A NOT X"
            END-IF
            CALL "OBJSEQI"
            OPEN OUTPUT RPT

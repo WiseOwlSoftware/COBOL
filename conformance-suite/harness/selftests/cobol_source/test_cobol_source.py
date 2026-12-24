@@ -747,7 +747,7 @@ def case_ordering_reads_of_national_operands_follow_the_national_sequence(expect
 
 def case_a_range_of_characters_follows_the_sequence_of_its_class_and_of_its_in_phrase(expect):
     """§2002:13.16.61.1, §2002:14.8.13.1: `VALUE literal THRU literal IN alphabet-name`, `WHEN a THRU b IN alphabet-name`."""
-    def lines(computer, *conditions, evaluate='N"A" THRU N"C"'):
+    def lines(computer, *conditions, evaluate='N"A" THRU N"C"', editions=()):
         toks = _toks("       ENVIRONMENT DIVISION.", "       CONFIGURATION SECTION.",
                      f"       OBJECT-COMPUTER. SUITE-COMPUTER", f"           {computer}.", "       SPECIAL-NAMES.",
                      "           ALPHABET ISO-SEQ IS STANDARD-1",
@@ -755,7 +755,7 @@ def case_a_range_of_characters_follows_the_sequence_of_its_class_and_of_its_in_p
                      '           ALPHABET NREV FOR NATIONAL IS N"CBA".', "       DATA DIVISION.",
                      "       WORKING-STORAGE SECTION.", '       01 N PIC N VALUE N"B".', *conditions,
                      "       PROCEDURE DIVISION.", f"           EVALUATE N WHEN {evaluate} STOP RUN.")
-        return [i.operand for i in T.ordering_issues(toks)]
+        return [i.operand for i in T.ordering_issues(toks, editions)]
     thru = "a THRU range of nonnumeric literals"
     both = "COLLATING SEQUENCE ISO-SEQ UCS"
     level_88 = '       88 IN-RANGE VALUE N"A" THRU N"C".'
@@ -768,6 +768,13 @@ def case_a_range_of_characters_follows_the_sequence_of_its_class_and_of_its_in_p
         "", '       88 IN-RANGE VALUE N"C" THRU N"A" IN NREV.', evaluate='N"C" THRU N"A" IN NREV'), [])
     expect.equal("a bound the IN phrase's alphabet lists nowhere has no settled place, whatever the program's sequence",
                  lines(both, '       01 M PIC N.', '       88 IN-RANGE VALUE N"C" THRU N"Q" IN NREV.'), [thru])
+    # §2002:14.6.7 GR2: "When there is no IN alphabet-name phrase specified for the range, the collating sequence is defined
+    # by the implementor", so no program collating sequence settles such a range from 2002
+    expect.equal("a range without the phrase is settled by the program's sequence at 1985 only",
+                 [lines(both, level_88, editions=e) for e in (["85"], ["2002"], ["85", "2002"], ["2014", "2023"])],
+                 [[], [thru] * 2, [thru] * 2, [thru] * 2])
+    expect.equal("the phrase settles it at 2002", lines(
+        both, '       88 IN-RANGE VALUE N"C" THRU N"A" IN NREV.', evaluate='N"C" THRU N"A" IN NREV', editions=["2002"]), [])
 
 
 def case_ordering_reads_of_the_native_sequence_are_refused_unless_the_program_fixes_it(expect):
@@ -895,6 +902,11 @@ def case_a_count_over_the_whole_character_set_reads_no_place(expect):
     expect.equal("a count of the positions that are not their character's, over the national set", found(
         "MOVE HIGH-VALUE TO M", "COMPUTE L = FUNCTION ORD (M)", head[1],
         "IF FUNCTION ORD (FUNCTION CHAR-NATIONAL (I)) NOT = I", "ADD 1 TO K", "END-IF", "END-PERFORM"), [])
+    expect.equal("a count of the characters a case function changes that are not of the class", found(
+        *head, count[0], "IF FUNCTION LOWER-CASE (C) NOT = C", "AND C IS NOT ALPHABETIC-UPPER", *count[2:]), [])
+    expect.equal("the function takes another item than the one compared", found(
+        *head, count[0], "IF FUNCTION LOWER-CASE (C) NOT = D", "AND C IS NOT ALPHABETIC-UPPER", *count[2:]),
+        ["FUNCTION ORD", "FUNCTION CHAR"])
     expect.equal("the number of positions is shown", found(*head, *count, "DISPLAY L"), ["FUNCTION ORD", "FUNCTION CHAR"])
     expect.equal("the characters are shown in their order", found(
         *head, "MOVE FUNCTION CHAR (I) TO C", "DISPLAY C", "END-PERFORM"), ["FUNCTION ORD", "FUNCTION CHAR"])

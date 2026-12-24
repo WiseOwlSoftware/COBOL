@@ -6,8 +6,9 @@
       *> §2002:8.1.2.1 GR4: the extended letters are "characters
       *> from the repertoire specified in Annex C", and the row
       *> Tibetan of §2002:C.2.1 lists those of its script by
-      *> ranges. U+0F6A (tibetan letter fixed-form ra) is of that
-      *> script and in no range of the annex.
+      *> ranges. U+0F6A (tibetan letter fixed-form ra), assigned in
+      *> Unicode 3.2 already, is of that script and in no range of
+      *> the annex.
       *> The text makes it an extended letter in no implementation,
       *> so the word that holds it is illegal whatever the compile-
       *> time character set is (§2002:8.3.1.1). A compiler that
