@@ -162,7 +162,7 @@ internal readonly record struct NumValue(EmitExpr Unscaled, int Scale)
 
     /// <summary>The decode of <see cref="OfImage"/> over an image already read: <paramref name="image"/>, a string, decoded through <paramref name="profile"/> at
     /// <paramref name="pic"/>'s scale. An unsigned 16-byte binary item has its container's range, so every content of it is numeric and a GO TO … DEPENDING selector needs no lane of its
-    /// own there (§2023:8.8.4.4.4 GR3 n) 1. c.). The 1985 and 2002 sign holder's store decodes its sender's captured image here (<c>NumericMove.SendersSignStored</c>).</summary>
+    /// own there (§2023:8.8.4.4.4 GR3 n) 1. c.). The store into a sign holder that keeps its sender's sign decodes its sender's captured image here (<c>NumericMove.SendersSignStored</c>).</summary>
     public static NumValue Decoded(EmitBuilder b, EmitExpr image, PicInfo pic, EmitExpr profile, SendingRef sending)
     {
         bool check = sending.FixedPointChecked(pic);

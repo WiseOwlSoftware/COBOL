@@ -5,7 +5,12 @@
       *> accept: [85, 2002, 2014]
       *> requires: [2002-B.3-16, 2002-B.3-19, 2014-A.3-26, 2014-A.3-29]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: the READ lines show bytes past the end of
+      *> record-name-1, whose content each edition leaves undefined
+      *> (Annex A.2 items 64 and 49); they are WiseOwl COBOL's
+      *> documented choice, D-WRT1.
       *> kb/Work PB1907 - ISO 14.9.51.4 GR13 and 14.9.35.4 GR15 (Annex A.2
       *> items 64 and 49): when the number of bytes to be written is greater
       *> than the number of bytes in record-name-1, "the content of the bytes

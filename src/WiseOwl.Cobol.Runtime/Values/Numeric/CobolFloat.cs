@@ -261,6 +261,17 @@ public static class CobolFloat
     public static double StoreExactChecked(CobolExact src, bool single) =>
         !src.IsNonFinite(out double content) ? StoreChecked(src.Image, single) : single ? StoreSingleChecked(content) : content;
 
+    /// <summary>⛔ THE SIGN OF A ZERO A MOVE STORES INTO A FLOATING-POINT ITEM: "When a signed numeric item is the receiving item, the sign of
+    /// the numeric value shall be represented in the receiving operand" (§2023:14.9.25.4 GR6d.2.a; §1985:VI.6.19.4 GR4b.1 "the sign of the
+    /// sending operand is placed in the receiving item"), and ISO/IEC 60559 represents the sign of a zero. <paramref name="stored"/> is
+    /// the converted value and <paramref name="senderNegative"/> the sender's sign; a non-zero value has its own.</summary>
+    [GeneratedCodeCallable]
+    public static double SendersSign(double stored, bool senderNegative) => stored == 0 && senderNegative ? -0.0 : stored;
+
+    /// <inheritdoc cref="SendersSign(double, bool)"/>
+    [GeneratedCodeCallable]
+    public static float SendersSignSingle(float stored, bool senderNegative) => stored == 0 && senderNegative ? -0f : stored;
+
     // ── THE ONE binary64 → scaled-integer landing ────────────────────────────────────────────
 
     /// <summary>The EXACT value of a finite binary64 at <paramref name="scale"/> fraction digits, rounded per
