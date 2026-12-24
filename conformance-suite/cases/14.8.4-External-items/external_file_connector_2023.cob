@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-46, A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:14.8.4.4: "For each external file connector, the rules specified in 12.4.5, File control entry General rule 1
 *> apply." §2023:12.4.5.3 GR1: "all file control entries in the run unit that reference this file connector shall have" the
