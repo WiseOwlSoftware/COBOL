@@ -269,7 +269,7 @@ diagnostic elsewhere is UNLOCATED, one that also fires on the control NOT DISCRI
 | `kind` | Mechanism | Rows it may witness | Legs where flagged |
 |---|---|---|---|
 | `syntax` | §2023:4.2.2 | `FMT-` rows; `SR-` rows `identified-as` syntax rules | flag-mode compile, a diagnostic at the site; not accepted there |
-| `nonstandard` | §2023:4.2.10: "This warning mechanism shall flag only extensions that are syntactically distinguishable" | a construct outside the edition's window, named in `constructs` | as `syntax` |
+| `nonstandard` | §2023:4.2.10: "This warning mechanism shall flag only extensions that are syntactically distinguishable" | a construct outside the edition's window, named in `constructs`; or the mechanism's own row (GR-4.2.10-3 and its older rows), by a word in no edition's format: a compiler that accepts it owes this flag, one that does not owes the §2023:4.2.2 one | as `syntax` |
 | `obsolete` | §2023:4.2.13, F.2 | the element's rows and construct | accepted (compile, run, section) AND flag-mode with a diagnostic at the site |
 | `archaic` | §2023:4.2.12, F.1 | as `obsolete` | as `obsolete` |
 | `processor-dependent` | §2023:4.2.6 | an element named in `requires` | flagged where the profile does not claim it; accepted where it does |
