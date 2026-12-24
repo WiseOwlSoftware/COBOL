@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb374_ec_mcs_names_raise
-*> rules: [GR-14.9.29.4-1, GR-14.6.13.1.6-T13.73, GR-14.6.13.1.6-T13.74]
+*> rules: [GR-14.9.29.4-1, GR-14.6.13.1.6-T13.73, GR-14.6.13.1.6-T13.74,
+*>    GR-14.6.13.1.6-T13.75]
 *> accept: {from: 2023}
 *> requires: [A.3-4]
 *> source-format: free
@@ -32,6 +33,12 @@
            PERFORM
                RAISE EXCEPTION EC-MCS-MESSAGE-LENGTH
            WHEN EC-MCS-MESSAGE-LENGTH
+               DISPLAY "WHEN "
+                   FUNCTION TRIM (FUNCTION EXCEPTION-STATUS)
+           END-PERFORM.
+           PERFORM
+               RAISE EXCEPTION EC-MCS-NO-REQUESTER
+           WHEN EC-MCS-NO-REQUESTER
                DISPLAY "WHEN "
                    FUNCTION TRIM (FUNCTION EXCEPTION-STATUS)
            END-PERFORM.

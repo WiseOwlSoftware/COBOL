@@ -3,8 +3,8 @@
       *> rules: [GR-14.9.31.4-1, GR-14.9.31.4-4, GR-14.9.31.4-5,
       *>    GR-14.6.13.1.6-T13.75, DOC-A.3-4]
       *> accept: {from: 2023}
-      *> requires: [A.3-4, A.3-46]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> ISO 14.9.31.4 GR1 a): "If the content of data-name-1 is the value NULL before the execution of the RECEIVE
       *> statement, the RECEIVE statement is waiting for any requestor run unit to send a message to the current run
