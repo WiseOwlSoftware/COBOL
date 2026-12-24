@@ -5,7 +5,6 @@
       *> accept: {from: 2002}
       *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.16.4 GR4 is the same rule in 2023. Fails if a group
       *> of the first GENERATE is missing, is printed again by the
