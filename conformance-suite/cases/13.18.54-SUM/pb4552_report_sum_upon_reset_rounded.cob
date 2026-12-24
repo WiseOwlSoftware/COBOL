@@ -6,7 +6,6 @@
 *> output-file: {name: pb4552.txt, expected: pb4552_report_sum_upon_reset_rounded_file.txt}
 *> requires: [A.1-159, A.4.11]
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB4552, PB4613. Fails on the fault that record is of: report SUM clause: UPON with RESET, UPON with two details, a
 *> repeated SUM keyword and ROUNDED are refused.

@@ -5,7 +5,6 @@
       *> accept: {from: 2014}
       *> requires: [A.4.14]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.62.3 SR7 (VALIDATE-STATUS clause). An output test:
       *> the program must translate and run at 2023 and DISPLAY exactly

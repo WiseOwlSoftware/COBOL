@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.11]
 *> source-format: free
-*> portable: unverified
 *>---
 *> The TYPE clause's report-group format (2002:13.16.55.1, 2023:13.18.57.2):
 *> IS, ON and FOR are optional words, a control heading or footing names a
