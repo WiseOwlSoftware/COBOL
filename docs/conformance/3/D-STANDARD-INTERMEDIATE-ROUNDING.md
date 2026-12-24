@@ -25,7 +25,7 @@
   been specified" (§2014:14.7.3.2 GR2). That is the rule of the resultant identifier, applied after the 31-digit rounding, and it
   would contradict both the 2002 result and the note.
 
-  With DEFAULT ROUNDED MODE IS NEAREST-EVEN, IS TRUNCATION or no such clause, the 32-digit value 1000000000000000000000000000002.5 is moved
+  With DEFAULT ROUNDED MODE IS NEAREST-EVEN, IS TRUNCATION, IS PROHIBITED or no such clause, the 32-digit value 1000000000000000000000000000002.5 is moved
   and compared as 1000000000000000000000000000003; `COMPUTE R ROUNDED` of it takes the clause. Implemented in
   `OptionsModel.IntermediateRounding` and `NumericRenderer.SidiRoundingOf`; pinned by
   `conformance:wiseowl/cases/8.8.1.3.1.3@2014-Standard-intermediate-data-item/pb9104_standard_implied_truncation` (implied) and
