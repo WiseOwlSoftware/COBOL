@@ -31,11 +31,11 @@ internal sealed class ProgramCatalog(RunUnit owner)
     private AdmissionWalk? _admitting;
 
     /// <summary>One walk over a module and the modules whose types it names, in turn: the registrar full names it has reached, and
-    /// each module that is not found, with the module that names it.</summary>
+    /// each module that is not found or cannot be loaded, with the module that names it.</summary>
     private sealed class AdmissionWalk
     {
         public HashSet<string> Modules { get; } = new(StringComparer.Ordinal);
-        public List<(System.Reflection.Assembly Requirer, System.IO.FileNotFoundException Report)> Missing { get; } = [];
+        public List<(System.Reflection.Assembly Requirer, Exception Report)> Missing { get; } = [];
     }
     /// <summary>The module <see cref="RegisterModule"/> is registering now, and the nodes its registrar has
     /// registered so far: committed together, or not at all.</summary>
@@ -126,11 +126,18 @@ internal sealed class ProgramCatalog(RunUnit owner)
         var walk = _admitting = new AdmissionWalk();
         try { Admit(walk, registrar, runtimeVersion, callAbi, references); }
         finally { _admitting = null; }
-        // A module that is not deployed has no version to refuse, and only a statement that executes one of its methods needs it
+        // A module that is not deployed, or cannot be loaded, has no version to refuse, and only a statement that executes one of its methods needs it
         // (ISO §2023:14.9.23.4 GR7b): from here on the CLR finds its stand-in. An application that composes its run unit itself
         // was linked with every module it names (DESIGN-external-repository §15.5), and the switch removes this code from it.
-        if (RuntimeFeatures.DynamicProbe && walk.Missing.Count > 0 && ModuleStandIns.Supply(walk.Missing) is { } problem)
-            throw new CobolCallException($"module {registrar} cannot run in this run unit: {problem} ({NotLocatedRule})", "EC-PROGRAM-NOT-FOUND");
+        if (RuntimeFeatures.DynamicProbe && walk.Missing.Count > 0)
+        {
+            var module = register.Method.Module.Assembly;
+            string? problem = ModuleStandIns.Supply(walk.Missing, out bool apart);
+            if (problem is null && apart) problem = ModuleStandIns.RegisterApart(module, registrar);
+            if (problem is not null)
+                throw new CobolCallException($"module {registrar} cannot run in this run unit: {problem} ({NotLocatedRule})", "EC-PROGRAM-NOT-FOUND");
+            if (apart) return;   // the same module, registered in the load context that has what it needs
+        }
         _admitted.UnionWith(walk.Modules);
         if (_staging is { } busy)
             throw new InvalidOperationException(
@@ -163,7 +170,7 @@ internal sealed class ProgramCatalog(RunUnit owner)
         foreach (var reference in references)
         {
             try { reference(); }
-            catch (System.IO.FileNotFoundException e) { walk.Missing.Add((reference.Method.Module.Assembly, e)); }
+            catch (Exception e) when (e is System.IO.FileNotFoundException or System.IO.FileLoadException or BadImageFormatException) { walk.Missing.Add((reference.Method.Module.Assembly, e)); }
             // An earlier registration in this process met the absent module, and its stand-in holds what every module deployed then names.
             catch (ModuleStandIns.ReachedException e)
             {
