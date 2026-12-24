@@ -91,20 +91,28 @@ PLACEHOLDERS: dict[str, Placeholder] = {
                                                "program runs"),
     SUITE_ORDER_TABLE: Placeholder(LITERAL, "a literal of an ORDER TABLE clause that names an ordering table the compiler has"),
     SUITE_RECORD_DELIMITER: Placeholder(SYSTEM_NAME, "a feature-name the RECORD DELIMITER clause accepts for a sequential file of "
-                                                     "variable-length records, whose program may write and read the file"),
+                                                     "variable-length records, whose program may write and read the file; its "
+                                                     "method of determining a record's length is not the one of a file control "
+                                                     "entry without the clause, so an entry without it does not get the records "
+                                                     "written under the name"),
     SUITE_ENTRY_CONVENTION: Placeholder(SYSTEM_NAME, "an entry-convention-name under which a COBOL program activates a program or a "
                                                      "function as it does without the ENTRY-CONVENTION clause"),
     SUITE_SEND_FEATURE: Placeholder(SYSTEM_NAME, "a feature-name whose mnemonic-name the ADVANCING phrase of SEND accepts"),
     SUITE_LONGER_LC_TIME: Placeholder(LITERAL, "a literal of a locale whose text of the date 2002-12-31 (LOCALE-DATE) and whose text "
                                                "of the time 13:45:07 (LOCALE-TIME) each have more characters than SUITE-LOCALE's"),
     SUITE_PARTIAL_LC_COLLATE: Placeholder(LITERAL, "a literal of a locale whose LC_COLLATE orders the letters A and B and does not "
-                                                   "order at least one of the characters CHAR-NATIONAL gives under the native "
-                                                   "national collating sequence"),
+                                                   "order at least one of the characters CHAR gives under the native "
+                                                   "alphanumeric collating sequence and at least one of those CHAR-NATIONAL "
+                                                   "gives under the native national one"),
     SUITE_LOCALE_NATIONAL: Placeholder(NATIONAL_LITERAL, "a national literal the LOCALE clause accepts, of the locale SUITE-LOCALE "
                                                          "gives"),
     SUITE_ORDER_TABLE_NATIONAL: Placeholder(NATIONAL_LITERAL, "a national literal the ORDER TABLE clause accepts, of the table "
                                                               "SUITE-ORDER-TABLE names"),
 }
+
+#: The placeholders whose promise is about the characters CHAR gives under the native sequence. A program that writes one may read
+#: them by CHAR (`cobol_source.collating_issues`): what it expects of them is the promise, not the place of one of them.
+PROMISES_OF_CHAR = frozenset({SUITE_PARTIAL_LC_COLLATE})
 
 #: The characters of a COBOL word (letters, digits, hyphen and, from 2002, underscore); a run of them is one word to the
 #: substitution, which therefore never replaces part of a longer word such as SUITE-COMPUTER-2.

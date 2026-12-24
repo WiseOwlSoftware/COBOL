@@ -1254,18 +1254,6 @@
       "argument": "The status 9x is for conditions the implementor defines, and the text names no condition that gives one.",
       "refuted": "conformance-suite/implementor-only-refutations/2002-approve-a.jsonl"
     },
-    "2002-SR-12.3.4.11.2-2": {
-      "citation": "§2002:12.3.4.11.2 SR2",
-      "quote": "The implementor shall specify the names available for use as feature-name-1",
-      "argument": "The rule gives the names for feature-name-1 to the implementor. No program can show which names are specified without being that implementation's.",
-      "refuted": "conformance-suite/implementor-only-refutations/2002-approve-a.jsonl"
-    },
-    "2002-GR-12.3.4.11.3-6": {
-      "citation": "§2002:12.3.4.11.3 GR4",
-      "quote": "the method used for determining the length of a variable-length record is that associated with feature-name-1 by the implementor",
-      "argument": "The effect needs a RECORD DELIMITER clause, so STANDARD-1 (magnetic tape) or a feature-name of the implementor, and GR1 hides the method from the record area and the record size.",
-      "refuted": "conformance-suite/implementor-only-refutations/2002-approve-a.jsonl"
-    },
     "2002-GR-C.2.1-T1.26": {
       "citation": "§2002:8.1.2.1 GR4a",
       "quote": "A character in Annex C is included in the set of extended letters if it exists in the implementor-defined compile-time coded character set",
@@ -1381,12 +1369,6 @@
       "citation": "§2002:12.2.6.3 GR4",
       "quote": "The implementor defines the scope (program, run unit, etc.) of each external switch and any facility external to COBOL that may be used to modify the status of an external switch",
       "argument": "The rule is the implementor's duty alone. A program that shows the scope of one switch shows the implementor's choice, and it needs a switch-name to be written. Nothing in the rule can be violated in source text.",
-      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
-    },
-    "2002-GR-12.3.4.11.3-4": {
-      "citation": "§2002:12.3.4.11.3 GR4",
-      "quote": "that associated with feature-name-1 by the implementor",
-      "argument": "Any use writes a feature-name the implementor defines, and by GR1 the method is not reflected in the record area or the record size, so even with a name the program sees nothing. A name the implementor does not define is unknown to a portable program, so no refusal can be stated.",
       "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
     },
     "2002-GR-13.16.12.3-1": {
@@ -1654,12 +1636,6 @@
       "citation": "§2002:8.5.1.5.4",
       "quote": "Each implementor who provides for special types of alignment shall specify the precise interpretations that are to be made",
       "argument": "(a) The paragraph applies only to an implementor \"who provides for special types of alignment\" and asks him to describe them. An implementation may provide none, and what a group with such items then holds is what he describes. Which boundaries are natural, and how many machine operations an access takes, is the implementor's; COBOL gives no statement that reads an address boundary or counts operations. What SYNCHRONIZED does to a value that a program can see is stated by the rules of that clause and has its own rows. (b) The text defines a term and forbids no source text, so there is no violation to refuse.",
-      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
-    },
-    "2002-GR-8.8.4.1.1.6.2-p4": {
-      "citation": "§2002:12.2.6.3 GR5",
-      "quote": "The implementor specifies the allowable external-locale-names and the allowable content of literal-4",
-      "argument": "(a) The exception exists only when the locale does not define a collating sequence for all characters of the operands. The standard defines no locale and no character that a locale lacks; the default locale and every named one are the implementor's. A program can therefore not write operands for which the condition must exist, nor operands for which it must not. (b) The condition depends on a locale at run time; it forbids no source text, so there is no violation to refuse.",
       "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
     },
     "2002-GR-9.1.12-T1.7": {
