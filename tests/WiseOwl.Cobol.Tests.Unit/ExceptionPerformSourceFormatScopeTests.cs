@@ -492,6 +492,23 @@ public sealed class ExceptionPerformSourceFormatScopeTests
         return (fixedPoint.Passes, fixedPoint.LinesReadAgain);
     }
 
+    /// <summary>What a source with an error of its own costs: one reading more for each line before the error that could be the phrase, and
+    /// no more than a fixed number of them. Each remark here holds an END-PERFORM in the format saved, and none is the phrase.</summary>
+    [Theory]
+    [InlineData(5, 7)]
+    [InlineData(400, 202)]
+    public void TheCostOfASourceWithAnError_IsBounded(int remarks, int passes)
+    {
+        var options = new FrontendOptions { InitialFormat = InitialReferenceFormat.Free, DialectLevel = 2023 };
+        var fixedPoint = new ImplicitOpFixedPoint(options, new TextStages(options), new GroupParse(options));
+        var diagnostics = new DiagnosticBag();
+        string[] lines = ["IDENTIFICATION DIVISION.", "PROGRAM-ID. PB8564C.", "PROCEDURE DIVISION.", "PERFORM", "CONTINUE", "WHEN EC-SIZE",
+            ">>SOURCE FORMAT IS FIXED", .. Enumerable.Repeat("      * SEE END-PERFORM", remarks), "           MOVE TO TO", "END-PERFORM", "STOP RUN."];
+        Assert.Null(fixedPoint.Run(string.Join('\n', lines) + "\n", "pb8564c.cob", diagnostics).Tree);
+        Assert.Equal(passes, fixedPoint.Passes);
+        if (remarks == 5) Assert.Contains("near 'TO'", Assert.Single(diagnostics.Diagnostics).Message, StringComparison.Ordinal);
+    }
+
     /// <summary>A program whose own syntax error stands before, in or after a handler that changes the format reports that error and no
     /// other: the lines from END-PERFORM on are read in the format the POP restores, whether or not the text parses.</summary>
     [Theory]

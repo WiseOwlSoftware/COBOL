@@ -135,6 +135,12 @@ public sealed class CopyProcessor(
     /// in free form the other.</summary>
     public IReadOnlyDictionary<int, ReferenceFormatMap> InclusionFormats => _inclusionFormats;
 
+    private readonly Dictionary<Diagnostic, int> _inclusionOfReport = new(ReferenceEqualityComparer.Instance);
+
+    /// <summary>The inclusion that each diagnostic of a library text's logical conversion is about: its place names the file and the
+    /// line, which several COPY statements may bring in.</summary>
+    public IReadOnlyDictionary<Diagnostic, int> InclusionOfReport => _inclusionOfReport;
+
     /// <summary>The operands of every REPLACING phrase of a COPY statement and of every REPLACE statement read so far
     /// (<see cref="ReplacedWords"/>).</summary>
     internal List<Replacement> ReplacingOperands { get; } = [];
@@ -792,6 +798,7 @@ public sealed class CopyProcessor(
         // Library text is read by the same §2023:6.5 walker WITH the compilation's reference-format diagnostics (§2023:6.5: the rules
         // of logical conversion apply to lines "of source text and library text"), sited at the copybook's own file and
         // line, so a rule broken in a copybook is reported as it is in the main source.
+        int reported = _diagnostics?.Diagnostics.Count ?? 0;
         var mapped = LogicalLineConverter.NormalizeToFreeFormMapped(text, _referenceFormatGates,
             copybookPath, copyFixed, out var formats, ccvsIndicators,
             implicitOps: implicitFormatOps?.In(_inclusions + 1),   // GR14's implicit ops written IN this inclusion of the text
@@ -802,6 +809,7 @@ public sealed class CopyProcessor(
             recordsDiscarded: Trace.Records,   // the comments and comment-entries it discards, for the listing
             paragraphWordAsReplaced: paragraphWordAsReplaced);
         _referenceFormats[copybookPath] = _inclusionFormats[_inclusions] = formats;
+        for (int i = reported; i < _diagnostics?.Diagnostics.Count; i++) _inclusionOfReport[_diagnostics.Diagnostics[i]] = _inclusions;
         return mapped;
     }
 

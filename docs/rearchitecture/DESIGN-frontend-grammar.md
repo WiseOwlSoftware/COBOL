@@ -1631,7 +1631,7 @@ code:
     the parse places the program it was run with. An ordinary source — no DEFINE, FLAG or PUSH/POP inside a handler
     — converges on the first pass with no re-run. Each pass settles at least one more encounter (an op changes only
     the text after the first directive whose state it changes), and a pass that does not parse is final unless its
-    recovered tree places ops the pass did not run with (the bootstrap below). Only the
+    tokens place ops the pass did not run with (the bootstrap below). Only the
     converged pass's diagnostics are reported. The encounter lines are exact across COPY (the driver tracks the
     output-frame line at which each copybook's expansion is spliced — `ExpandCopiesOneLevel` hands the splice
     offset to the callback), across a COPY statement's REPLACING phrase (`Run.ReplaceSelected`) and across REPLACE
@@ -1657,15 +1657,23 @@ code:
     terminators bracket its statements. So `EndPerformLocator` reads the pass's tokens forward once, keeping the statements open
     (`OpenStatements`), and knows at each line which PERFORM an END-PERFORM there closes. While an exception-checking PERFORM is open
     that saved another format than the one in force, each physical line whose text the two formats read differently is read by the
-    areas of the format saved, and nothing else of it counts; the phrase is the first line that closes the PERFORM so, or the
-    END-PERFORM the pass read. A line may be whole in both formats: a comment, text past margin R, a literal or a word of a COPY
-    statement in the one in force, and the phrase in the other. It is read as the first, and only a source that has no legal text
-    so is read a second time with such a line as the phrase (`ImplicitOpFixedPoint.Run`). The search parses nothing and is linear in
-    the text; a program none of whose handlers changes the format is read once. The tokens also place the ops of a pass that did not
-    parse, so no recovered tree is asked. Each pass finds one phrase, and the next reads the text after it: re-runs are made
-    while they place ops the previous run did not have (each settles at least one more bracket; at most `SpeculationBound` — the
-    directives the text holds, plus two). The run that settles is the answer, whether it parsed or not: it read every line in the
-    format in force there, so its errors are the source's own. When none settles, the FIRST failure's diagnostics are reported. The TURN OFF ALL half is
+    areas of the format saved, and nothing else of it counts; one that closes the PERFORM so may be the phrase. The one rule
+    (`ImplicitOpFixedPoint`): a line is what the format in force makes of it as long as the text goes on rightly. Where the text goes
+    wrong (an error of the pass, a PERFORM that its sentence leaves without its END-PERFORM, an END-PERFORM read in another format
+    than its PERFORM saved), the last line before that place that may be a phrase is taken as one, and a pass reads the text again;
+    where that text goes wrong too, the lines before it are tried, backwards to the start of the sentence. A sentence read whole is
+    settled. No line is judged by its look: a comment, text past margin R, a literal or a word of a COPY statement in the one format
+    may be the phrase in the other, and only the text after it says. When no line helps, the failure is the source's own: it is
+    conceded, and the text after it is read by the same rule, so the source's errors are reported and no others. The answer is
+    then the reading that went on furthest. A word that a REPLACE statement or a REPLACING phrase may make END-PERFORM of
+    (`ReplacedWords`, a bound over the operands the pass read) is asked like the word itself, and the replacing actions of the pass
+    that tries the line say what it is: no second reading of the text manipulation rules is made. An error is attributed to its
+    resultant line, or to the inclusion whose conversion reported it, for one library text may be brought in twice. The search
+    parses nothing of its own and each pass is linear in the text; a program none of whose handlers changes the format is
+    read once, one with a misread phrase once more for it, and an erroneous sentence at most `MaxTrials` times. The tokens also place
+    the ops of a pass that did not parse, so no recovered tree is asked. Each reading re-runs while its text places ops it did not
+    run with (each run settles at least one more bracket; at most `SpeculationBound`, the directives the text holds, plus two), and
+    the diagnostics are those of the pass that settles; when none does, those of the first that did not parse. The TURN OFF ALL half is
     `TurnState.WithAllDisabledFrom` (the handler floor) in `EcBinder`.
 * **Where the ALL form may be written** (§2023:7.3.22.3 SR3 / §2023:7.3.20.3 SR3: "only in a compilation unit, between clauses
   in divisions other than the procedure division, and between statements in the procedure division") is decided by

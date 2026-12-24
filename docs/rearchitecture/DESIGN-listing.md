@@ -357,10 +357,10 @@ follows: one `TextStageTrace` per pass, created in `TextStages.Run` beside `pass
 
 **Which pass is listed.** The listing takes EVERY fact from ONE pass, the pass whose diagnostics are the compilation's:
 the settled pass, whether its parse succeeds or fails, and when no pass settles the FIRST failing pass
-(`ImplicitOpFixedPoint.Run`'s `firstFailure`). Each pass is
+(`ImplicitOpFixedPoint.Settle`'s `firstFailure`). Each pass is
 built as one `FrontendResult` (its `LineMap`, `Directives`, `Areas`, `CopyNames` and its `ListedPass`: `TextStageTrace`, format
-maps (`ReferenceFormatMap` per file), `SourceUnitFacts`, resultant text and text classes), the `firstFailure` pair holds that
-pass's diagnostics and result, and `FrontendDriver.Parse` returns the one record from every exit. So the
+maps (`ReferenceFormatMap` per file), `SourceUnitFacts`, resultant text and text classes), each `ImplicitOpFixedPoint.Pass` holds that
+result and the pass's diagnostics, and `FrontendDriver.Parse` returns the one record from every exit. So the
 line index, the inclusion ranges and the anchored diagnostics always describe one resultant frame. A test covers the
 failed case: a `>>SOURCE FORMAT` in an exception-checking PERFORM's WHEN phrase plus a syntax error after END-PERFORM,
 and the listing anchors each syntax error on the line `diagnostics` names. The test (`ListingOutcomeTests.AFailedParse_ListsThePassWhoseDiagnosticsAreReported`)

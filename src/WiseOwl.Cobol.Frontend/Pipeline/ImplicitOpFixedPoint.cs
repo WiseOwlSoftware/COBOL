@@ -29,8 +29,8 @@ namespace WiseOwl.Cobol.Frontend.Pipeline;
 /// </summary>
 internal sealed class ImplicitOpFixedPoint(FrontendOptions options, TextStages textStages, GroupParse groupParse)
 {
-    /// <summary>How many phrases may be tried in a sentence before the failure it holds is taken as the source's own. What bounds the cost
-    /// of a source that is no COBOL.</summary>
+    /// <summary>How many phrases may be tried since the last sentence that is whole before a failure is taken as the source's own: what
+    /// bounds the cost of a source with an error. A legal text of dense random handlers takes a few.</summary>
     private const int MaxTrials = 200;
 
     private readonly EditionInfo _edition = EditionInfo.Of(options.DialectLevel, options.Permissive);
@@ -67,17 +67,19 @@ internal sealed class ImplicitOpFixedPoint(FrontendOptions options, TextStages t
     /// pass that did not parse.</param>
     /// <param name="Settled">Whether there is such a pass, and it reads a phrase at each of <paramref name="Phrases"/>.</param>
     /// <param name="Phrases">The lines taken as phrases.</param>
+    /// <param name="LastPhraseAt">The resultant line of the last of them, or 0. Phrases are added in the order of the text: two
+    /// readings are the same up to the first line that only one of them takes as a phrase, so every set of phrases is reached so, once.</param>
     private sealed record TextReading(Pass Pass, EndPerformLocator.Reading Found, IReadOnlyList<DirectiveStackOp> Ops, bool Settled,
-        IReadOnlyList<EndPerformLocator.PhrasePlace> Phrases)
+        IReadOnlyList<EndPerformLocator.PhrasePlace> Phrases, int LastPhraseAt)
     {
         private readonly HashSet<(EndPerformLocator.PhrasePlace, int)> _tried = [];
 
         public int? FailedAt => Found.FailedAt;
 
-        /// <summary>The last line before the failure that may be a phrase and was not tried yet; null when there is none.</summary>
+        /// <summary>The last line between the last phrase and the failure that may be a phrase and was not tried yet; null when there is none.</summary>
         public EndPerformLocator.Phrase? NextToTry()
         {
-            for (int i = Found.MayBePhrases.Count - 1; i >= 0; i--)
+            for (int i = Found.MayBePhrases.Count - 1; i >= 0 && Found.MayBePhrases[i].At > LastPhraseAt; i--)
                 if (_tried.Add((Found.MayBePhrases[i].Place, Found.MayBePhrases[i].SavedAt))) return Found.MayBePhrases[i];
             return null;
         }
@@ -101,12 +103,12 @@ internal sealed class ImplicitOpFixedPoint(FrontendOptions options, TextStages t
               || first.Texts.InclusionFormats.Values.Any(f => f.DirectiveLines.Count > 0)))
             return Answer(first, [], first.Parsed, diagnostics);
 
-        TextReading Read(Pass pass, IReadOnlyList<EndPerformLocator.PhrasePlace> phrases, int conceded, bool trial) =>
-            Settle(raw, sourcePath, pass, phrases, conceded, trial);
+        TextReading Read(Pass pass, IReadOnlyList<EndPerformLocator.PhrasePlace> phrases, int lastPhraseAt, int conceded, bool trial) =>
+            Settle(raw, sourcePath, pass, phrases, lastPhraseAt, conceded, trial);
 
         // The readings of the sentence that goes wrong, each with one phrase more than the one before it.
         var open = new Stack<TextReading>();
-        var start = Read(first, [], conceded: 0, trial: false);
+        var start = Read(first, [], lastPhraseAt: 0, conceded: 0, trial: false);
         var best = start;   // the one that goes on furthest
         open.Push(start);
         Pass? refused = first.Diagnostics.HasErrors ? first : null;
@@ -128,7 +130,7 @@ internal sealed class ImplicitOpFixedPoint(FrontendOptions options, TextStages t
                 trials++;
                 var ranWith = last.Pass.Place(phrase.Ops);
                 if (ranWith.Equals(last.Pass.RanWith)) continue;
-                var tried = Read(RunPass(raw, sourcePath, ranWith), [.. last.Phrases, phrase.Place], Math.Max(conceded, phrase.At - 1), trial: true);
+                var tried = Read(RunPass(raw, sourcePath, ranWith), [.. last.Phrases, phrase.Place], phrase.At, Math.Max(conceded, phrase.At - 1), trial: true);
                 if (tried.Pass.Diagnostics.HasErrors) refused ??= tried.Pass;
                 if (!tried.Settled) continue;
                 if (tried.FailedAt is null || tried.Found.WholeThrough >= phrase.At)
@@ -146,10 +148,11 @@ internal sealed class ImplicitOpFixedPoint(FrontendOptions options, TextStages t
                 open.Pop();
                 continue;
             }
-            // No phrase explains the failure: it is the source's own.
+            // No phrase explains the failure: it is the source's own. Each failure is tried once, whatever the ones before it cost.
             conceded = best.FailedAt!.Value;
+            trials = Math.Min(trials, MaxTrials - 1);
             open.Clear();
-            start = best = best.GoneOnAs(Read(best.Pass, best.Phrases, conceded, trial: false));
+            start = best = best.GoneOnAs(Read(best.Pass, best.Phrases, best.LastPhraseAt, conceded, trial: false));
             open.Push(start);
         }
     }
@@ -159,7 +162,8 @@ internal sealed class ImplicitOpFixedPoint(FrontendOptions options, TextStages t
     /// directive (the text before a bracket's first state-changing directive reads the same under every program), so the runs are
     /// bounded by the directives the text holds; a pass depends on its ops alone, so one that would run with those of an earlier
     /// one begins a cycle, and the text settles no more.</summary>
-    private TextReading Settle(string raw, string sourcePath, Pass pass, IReadOnlyList<EndPerformLocator.PhrasePlace> phrases, int conceded, bool trial)
+    private TextReading Settle(string raw, string sourcePath, Pass pass, IReadOnlyList<EndPerformLocator.PhrasePlace> phrases,
+        int lastPhraseAt, int conceded, bool trial)
     {
         var ran = new HashSet<PlacedOps>();
         Pass? firstFailure = null;
@@ -169,14 +173,14 @@ internal sealed class ImplicitOpFixedPoint(FrontendOptions options, TextStages t
                 pass.RanWith.Format, conceded, trial);
             var found = locator.Read();
             LinesReadAgain += locator.LinesReadAgain;
-            if (!phrases.All(found.PhrasesRead.Contains)) return new(pass, found, found.Ops, Settled: false, phrases);
+            if (!phrases.All(found.PhrasesRead.Contains)) return new(pass, found, found.Ops, Settled: false, phrases, lastPhraseAt);
             // The tokens place the ops of a text that goes wrong or did not parse, and the tree those of one that is whole.
             var ops = found.FailedAt is null && pass.Parsed ? ExceptionPerformDirectiveScope.ImplicitOps(pass.Tree) : found.Ops;
             var placed = pass.Place(ops);
-            if (placed.Equals(pass.RanWith)) return new(pass, found, ops, Settled: true, phrases);
+            if (placed.Equals(pass.RanWith)) return new(pass, found, ops, Settled: true, phrases, lastPhraseAt);
             if (!pass.Parsed) firstFailure ??= pass;
             if (!ran.Add(pass.RanWith) || ran.Contains(placed) || ran.Count > SpeculationBound(pass.Texts))
-                return new(firstFailure ?? pass, found, ops, Settled: false, phrases);
+                return new(firstFailure ?? pass, found, ops, Settled: false, phrases, lastPhraseAt);
             pass = RunPass(raw, sourcePath, placed);
         }
     }

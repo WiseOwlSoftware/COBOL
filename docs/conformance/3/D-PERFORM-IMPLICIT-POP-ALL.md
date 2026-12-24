@@ -4,5 +4,8 @@
   op is a boundary between lines: **pinned choice: the restored format governs the line that holds END-PERFORM itself**
   (the phrase is text following the POP, and §2023:7.3.24.3 GR1 makes a format govern "the source text … following the
   directive"), and the implicit PUSH takes effect after the line that ends imperative-statement-1. A handler may thus
-  switch format and write END-PERFORM in the layout of the format it started in. Where the unrestored format makes that
-  line unreadable, the front end finds the phrase in the physical text and verifies the guess by re-parsing (`DESIGN-frontend-grammar.md`).
+  switch format and write END-PERFORM in the layout of the format it started in. A line that holds no END-PERFORM
+  in the format the handler specified (a comment there, text past margin R) may hold the phrase in the format saved, and the
+  rule is circular for it: the phrase restores the format that makes it one. **Pinned choice:** the line is what the
+  format in force makes of it wherever the program is legal so, and otherwise the last such line of the sentence for which it is legal is
+  the phrase (`DESIGN-frontend-grammar.md`). The phrase may be written by a REPLACE statement or a REPLACING phrase.

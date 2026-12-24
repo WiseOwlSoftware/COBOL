@@ -715,6 +715,39 @@ public closed class CobolParserCoreBase : Parser
                // ReservedProcedureName). A word no statement begins with (END-DISPLAY) has no statement reading to yield to.
                && (follower != CobolLexer.DOT || !SentenceIsTheVerbsStatement(word)));
 
+    /// <summary>⛔ A RESERVED WORD AFTER PERFORM THAT BEGINS THE BODY OF AN INLINE PERFORM: the LOCATION phrase before a statement
+    /// (§2023:14.9.28.2 Format 3, where WITH is an optional word), or a verb that is a statement by itself (<c>GOBACK</c>,
+    /// <c>COMMIT</c>, <c>ROLLBACK</c>), in a sentence that goes on to an END-PERFORM. The word could also stand there as the
+    /// procedure-name it may not be (§2023:8.3.2.1 SR1; <c>procedureName</c>), and that reading leaves the END-PERFORM to the
+    /// PERFORM around it: where that one is not closed, the sentence parsed so and the report named a procedure instead of
+    /// the END-PERFORM that is missing. The word is the name only where the program names a procedure by it: a header
+    /// <c>LOCATION.</c>, which begins no statement, or for a verb a procedure reference elsewhere
+    /// (<see cref="NamedAsAProcedureElsewhere"/>). Read-only, so safe in prediction.</summary>
+    protected bool inlinePerformHere()
+    {
+        if (TokenStream.LT(2) is not { } word || ReservedGatedWord(word) is null) return false;
+        bool isPhrase = word.Type == CobolLexer.LOCATION && ParserGrammarFacts.StatementOpeners.Contains(TokenStream.LA(3));
+        if (!isPhrase && !(ParserGrammarFacts.StatementOpeners.Contains(word.Type) && VerbAloneIsAStatement(word))) return false;
+        for (int i = 3; ; i++)
+        {
+            int next = TokenStream.LA(i);
+            if (next is CobolLexer.DOT or TokenConstants.EOF) return false;
+            if (next == CobolLexer.END_PERFORM) break;
+        }
+        return !(isPhrase ? HeadsAProcedure(word.Type) : NamedAsAProcedureElsewhere(word));
+    }
+
+    /// <summary>Whether a token of <paramref name="type"/>, which begins no statement, stands as a paragraph or section header in the
+    /// program: after a separator period and before one or the word SECTION.</summary>
+    private bool HeadsAProcedure(int type)
+    {
+        for (int i = 0; i < TokenStream.Size; i++)
+            if (TokenStream.Get(i).Type == type && TokenSpan.PreviousDefault(TokenStream, i) is { Type: CobolLexer.DOT }
+                && TokenSpan.NextDefault(TokenStream, i) is { Type: CobolLexer.DOT or CobolLexer.SECTION })
+                return true;
+        return false;
+    }
+
     /// <summary>What the tokens from a verb say about the statement that verb would begin
     /// (<see cref="ReadStatementAt"/>).</summary>
     internal enum StatementReading

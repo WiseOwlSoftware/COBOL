@@ -114,7 +114,7 @@ public static partial class ConditionalCompilationProcessor
                 OmittedCobolWords = run.OmittedCobolWords,
                 LibraryTexts = new(() => LibraryTexts(ReplaceStatementProcessor.ReplaceLineMap(expanded, edition))),
                 InclusionFormats = copyProcessor.InclusionFormats,
-                ReplacingOperands = copyProcessor.ReplacingOperands,
+                ReplacingOperands = copyProcessor.ReplacingOperands, InclusionOfReport = copyProcessor.InclusionOfReport,
             };
         // Each encounter's line in the driver's OUTPUT frame, carried through REPLACE (which may drop and join lines)
         // to the RESULTANT frame the parser's tokens use — and each compilation-variable event's, which is an encounter's,
@@ -130,7 +130,7 @@ public static partial class ConditionalCompilationProcessor
             OmittedCobolWords = run.OmittedCobolWords,
             LibraryTexts = new(() => LibraryTexts(resultantLine)),
             InclusionFormats = copyProcessor.InclusionFormats,
-            ReplacingOperands = copyProcessor.ReplacingOperands,
+            ReplacingOperands = copyProcessor.ReplacingOperands, InclusionOfReport = copyProcessor.InclusionOfReport,
         };
     }
 

@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Frontend.Common;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
@@ -49,6 +50,9 @@ public sealed record ConditionalCompilationResult(MappedText Text, IReadOnlyList
 
     /// <summary>The reference format each text of the run was read in, by inclusion (<see cref="CopyProcessor.InclusionFormats"/>).</summary>
     public IReadOnlyDictionary<int, ReferenceFormatMap> InclusionFormats { get; init; } = new Dictionary<int, ReferenceFormatMap>();
+
+    /// <inheritdoc cref="CopyProcessor.InclusionOfReport"/>
+    public IReadOnlyDictionary<Diagnostic, int> InclusionOfReport { get; init; } = new Dictionary<Diagnostic, int>();
 
     /// <summary>The operands of the run's REPLACING phrases and REPLACE statements (<see cref="CopyProcessor.ReplacingOperands"/>).</summary>
     internal IReadOnlyList<Replacement> ReplacingOperands { get; init; } = [];

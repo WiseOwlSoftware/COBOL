@@ -38,7 +38,9 @@ performStatement
     | PERFORM performInlineHead? statementBlock
         performWhenPhrase* performWhenOther? performWhenCommon? performFinally?
       END_PERFORM
-    | PERFORM refProcedureName6=procedureName                                                    // PERFORM para (simple, out-of-line)
+    // A reserved word the program names no procedure by is the inline PERFORM's own (inlinePerformHere): `PERFORM LOCATION CONTINUE`
+    // begins an exception-checking PERFORM also where the PERFORM around it lacks the END-PERFORM that is then missing.
+    | {!inlinePerformHere()}? PERFORM refProcedureName6=procedureName                            // PERFORM para (simple, out-of-line)
     ;
 
 // The inline head: Format-2 loop control (TIMES/UNTIL/VARYING) OR the Format-3 [WITH] LOCATION phrase.

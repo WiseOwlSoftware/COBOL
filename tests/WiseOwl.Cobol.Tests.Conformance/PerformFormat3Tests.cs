@@ -189,4 +189,26 @@ public sealed class PerformFormat3Tests
             "IDENTIFICATION DIVISION.\nPROGRAM-ID. P3LOC.\nPROCEDURE DIVISION.\nMAIN.\n    PERFORM LOCATION.\n    STOP RUN.\nLOCATION.\n    CONTINUE.\n", edition);
         Assert.True(ok, string.Join("\n", diag));
     }
+
+    /// <summary>A reserved word after PERFORM that could begin the body of an inline PERFORM is the procedure-name it may not be
+    /// (§2023:8.3.2.1 SR1) where the program names a procedure by it, and the report is the word's COBOL0901; where the program names
+    /// none, the word is the statement or the LOCATION phrase, and the PERFORM around it is the one not closed (COBOL2996; kb/Work PB8562).</summary>
+    [Theory]
+    [InlineData("LOCATION CONTINUE", "LOCATION", true)]
+    [InlineData("LOCATION CONTINUE", "LOCATION", false)]
+    [InlineData("GOBACK", "GOBACK", true)]
+    [InlineData("GOBACK", "GOBACK", false)]
+    [InlineData("COMMIT", "COMMIT", true)]
+    [InlineData("COMMIT", "COMMIT", false)]
+    public void AReservedWordInAnUnclosedPerform_IsANameOnlyWhereTheProgramNamesAProcedureByIt(string performed, string word, bool named)
+    {
+        string procedure = named ? $"P2.\n    PERFORM {word}.\n{word}.\n    CONTINUE.\n" : "";
+        var (ok, diag) = EditionHarness.Compile(
+            $"IDENTIFICATION DIVISION.\nPROGRAM-ID. PB8562P.\nPROCEDURE DIVISION.\nMAIN-P.\n    PERFORM 2 TIMES\n    PERFORM {performed}\n    END-PERFORM.\n    STOP RUN.\n{procedure}", 2023);
+        Assert.False(ok);
+        // GOBACK. and COMMIT. are statements too, so no procedure is defined there and a PERFORM of the word is reported besides (COBOL1639).
+        Assert.Equal(named, diag.Any(d => d.Contains($"COBOL0901: '{word}'", StringComparison.Ordinal)));
+        Assert.Equal(!named, diag.Any(d => d.Contains("COBOL2996", StringComparison.Ordinal)));
+        if (!named) Assert.Single(diag);
+    }
 }

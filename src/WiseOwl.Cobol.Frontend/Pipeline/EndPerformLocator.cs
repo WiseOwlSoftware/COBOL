@@ -72,11 +72,7 @@ internal sealed class EndPerformLocator(IList<IToken> tokens, TokenRetypes retyp
     private int _wholeThrough;
     private bool _passedAMisreadPhrase, _metRefusal;
 
-    /// <summary>The physical lines, by file, that the pass reported an error at. The report of a statement that is not closed stands at
-    /// the statement and not where the text goes wrong, which <see cref="OpenStatements.Unmatched"/> says.</summary>
-    private readonly HashSet<SourceOrigin> _refusedLines = [.. diagnostics.Diagnostics
-        .Where(d => d is { IsError: true, Location: not null } && d.Code != DiagnosticDescriptors.COBOL2996.Code)
-        .Select(d => new SourceOrigin(d.Location!.Value.FileName, d.Location.Value.Line + 1))];
+    private readonly RefusedLines _refused = new(diagnostics, texts);
 
     /// <summary>How many lines were read a second time, in the other format.</summary>
     public int LinesReadAgain { get; private set; }
@@ -119,10 +115,10 @@ internal sealed class EndPerformLocator(IList<IToken> tokens, TokenRetypes retyp
                             break;
                         }
                     Ask(map!, joined, r);
-                    if (IsRefused(line.Origin with { Line = joined }) && Fail(r)) return;
+                    if (IsRefused(line.Origin with { Line = joined }, r) && Fail(r)) return;
                 }
             }
-            if (FollowTo(r + 1, 0) || IsRefused(line) && Fail(r)) return;
+            if (FollowTo(r + 1, 0) || IsRefused(r) && Fail(r)) return;
         }
         // An error at a line that none of the text stands for is met where the text ends.
         if (!FollowTo(int.MaxValue, 0) && diagnostics.HasErrors && !_metRefusal) Fail(processed.Lines.Length + 1);
@@ -216,7 +212,7 @@ internal sealed class EndPerformLocator(IList<IToken> tokens, TokenRetypes retyp
             if (_statements.Unmatched && diagnostics.HasErrors && Fail(t.Line)) return true;
             if (closed is { Imperative1End: > 0 } perform && Close(perform, t)) return true;
             if (t.Type != CobolLexer.DOT) continue;
-            if (IsRefused(processed.Lines[t.Line - 1]) && Fail(t.Line)) return true;
+            if (IsRefused(t.Line) && Fail(t.Line)) return true;
             _mayBePhrases.Clear();
             _wholeThrough = t.Line;
         }
@@ -243,21 +239,47 @@ internal sealed class EndPerformLocator(IList<IToken> tokens, TokenRetypes retyp
         return false;
     }
 
-    /// <summary>Whether the pass reported an error at a physical line whose text stands in <paramref name="line"/>.</summary>
-    private bool IsRefused(LineOrigin line)
+    /// <summary>Whether the pass reported an error at resultant line <paramref name="r"/> or a physical line whose text stands in it.</summary>
+    private bool IsRefused(int r)
     {
-        if (_refusedLines.Count == 0) return false;
-        if (IsRefused(line.Origin)) return true;
+        if (!_refused.Any) return false;
+        var line = processed.Lines[r - 1];
+        if (_refused.At.Contains(r) || IsRefused(line.Origin, r)) return _metRefusal = true;
         foreach (var span in line.Spans)
-            if (IsRefused(span.Origin)) return true;
+            if (IsRefused(span.Origin, r)) return true;
         return false;
     }
 
-    private bool IsRefused(SourceOrigin line)
+    /// <summary>Whether the pass reported an error at the physical line <paramref name="line"/>, for which resultant line
+    /// <paramref name="r"/> stands.</summary>
+    private bool IsRefused(SourceOrigin line, int r)
     {
-        bool refused = _refusedLines.Contains(line);
+        bool refused = _refused.Lines.Contains(line) || _refused.Places.Count > 0 && _refused.Places.Contains(new(texts.InclusionAt(r), line.Line));
         _metRefusal |= refused;
         return refused;
+    }
+
+    /// <summary>The lines the pass reported an error at, each as exactly as its report says: the resultant line, the physical line of one
+    /// inclusion, or the physical line of a file. The report of a statement that is not closed stands at the statement and not where
+    /// the text goes wrong, which <see cref="OpenStatements.Unmatched"/> says.</summary>
+    private sealed class RefusedLines
+    {
+        public readonly HashSet<int> At = [];
+        public readonly HashSet<PhrasePlace> Places = [];
+        public readonly HashSet<SourceOrigin> Lines = [];
+
+        public RefusedLines(DiagnosticBag diagnostics, ConditionalCompilationResult texts)
+        {
+            foreach (var d in diagnostics.Diagnostics)
+            {
+                if (!d.IsError || d.Location is not { } at || d.Code == DiagnosticDescriptors.COBOL2996.Code) continue;
+                if (at.ResultantLine > 0) At.Add(at.ResultantLine);
+                else if (texts.InclusionOfReport.TryGetValue(d, out int inclusion)) Places.Add(new(inclusion, at.Line + 1));
+                else Lines.Add(new(at.FileName, at.Line + 1));
+            }
+        }
+
+        public bool Any => At.Count + Places.Count + Lines.Count > 0;
     }
 
     private static IReadOnlyList<DirectiveStackOp> InOrder(IReadOnlyList<PlacedOp> ops) => [.. ops.OrderBy(o => o.At).Select(o => o.Op)];
