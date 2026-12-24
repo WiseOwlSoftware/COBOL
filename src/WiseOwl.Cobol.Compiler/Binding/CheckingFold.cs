@@ -63,7 +63,7 @@ internal static class CheckingFold
 
     /// <summary>§2023:14.8.4.1's "enabled in both the activating and activated runtime elements", whose activated half is folded
     /// "before the Environment division": the <see cref="Runtime.ExternalChecks"/> bits of the EC-EXTERNAL conditions the
-    /// group's TurnState has enabled at <paramref name="divLine"/>, the element's first division header after its
+    /// group's TURN directives have enabled at <paramref name="divLine"/>, the element's first division header after its
     /// identification. A program unit and a method both take it, so the two cannot answer the rule differently.</summary>
     private static int ExternalMaskAt(TurnState turn, int divLine)
     {
