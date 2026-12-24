@@ -9,8 +9,8 @@
       *> (ArgumentConformance.CallArgumentViolation / ReturningConformance.CallReturningViolation), so the pairs ISO 1989:2023 admits
       *> run the same on every lane. Each verdict below is derived from the rule, not measured:
       *>  P1 a reference-modified argument BY REFERENCE to a PROTOTYPED program (14.9.4.3 SR25) whose formal is a
-      *>     4-byte alphanumeric group: 8.4.3.3.4 GR5/GR6 give the slice no PICTURE clause, a group has none
-      *>     either, and 14.8.2.2 rule 1 admits a formal of "the same number or a smaller number of bytes"
+      *>     4-byte alphanumeric group: 8.4.3.3.4 GR5/GR6 make the slice an elementary alphanumeric item,
+      *>     and 14.8.2.2 rule 1 admits a formal of "the same number or a smaller number of bytes"
       *>     (docs/CONFORMANCE.md D-RM1). The callee sees Y(2:4) = "BCDE" and writes "wxyz" through it, so Y
       *>     becomes "AwxyzFGH" (14.2.3 GR8: the same storage area).
       *>  F1 the same through a user-defined FUNCTION (8.4.3.2.3 SR13; 14.8.2.3.2 rule 2 lists "a function"):

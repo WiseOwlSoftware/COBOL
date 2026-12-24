@@ -12,15 +12,17 @@
        IDENTIFICATION DIVISION.
        FUNCTION-ID. N5669GF.
        DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01 W-B PIC 1(4).
        LINKAGE SECTION.
-       01 L-G GROUP-USAGE BIT.
-          05 L-H PIC 1(4).
-          05 L-T PIC 1(4).
+       01 L-G PIC 1 USAGE BIT ANY LENGTH.
        01 L-R PIC X(9).
        PROCEDURE DIVISION USING BY REFERENCE L-G RETURNING L-R.
            MOVE SPACES TO L-R
-           MOVE L-H TO L-R (1:4)
-           MOVE L-T TO L-R (6:4)
+           MOVE L-G (1:4) TO W-B
+           MOVE W-B TO L-R (1:4)
+           MOVE L-G (5:4) TO W-B
+           MOVE W-B TO L-R (6:4)
            GOBACK.
        END FUNCTION N5669GF.
        IDENTIFICATION DIVISION.
