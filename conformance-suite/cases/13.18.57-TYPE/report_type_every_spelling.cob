@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.11]
 *> source-format: free
-*> portable: unverified
 *>---
 *> The TYPE clause's report-group format (2002:13.16.55.1, 2023:13.18.57.2):
 *> IS, ON and FOR are optional words, a control heading or footing names a
@@ -21,6 +20,7 @@
 *>     2023:14.9.49.4 GR9 c), so DE is first though it prints below HK
 *>   TERMINATE: FJ FK FF, PF, RF
 *> R-SHORT, one control: RH PH CH DE / CF CH DE / CF PF RF
+*> Fails if one of the spellings is refused or names another type of report group.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. RPTTYPES.
 ENVIRONMENT DIVISION.

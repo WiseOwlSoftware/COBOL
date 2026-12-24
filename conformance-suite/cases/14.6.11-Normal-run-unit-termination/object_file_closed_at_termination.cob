@@ -1,18 +1,19 @@
       *>--- conformance-case
       *> id: object_file_closed_at_termination
-      *> rules: [GR-14.6.11-4]
+      *> rules: [GR-14.6.11-2]
       *> accept: {from: 2023}
       *> source-format: fixed
       *> output-file: {name: OBJFILE.DAT, expected: object_file_closed_at_termination.dat}
       *> portable: unverified
       *>---
-      *> §2023:14.6.11 4): "All instance objects are destroyed. NOTE
-      *> Any open files in an object are closed before the object is
-      *> destroyed." The file belongs to an object that still exists
-      *> when STOP RUN executes, and no CLOSE statement is executed:
-      *> the file must hold both records afterwards.
-      *> Fails if the object goes away without the closing of its file
-      *> and a record is lost.
+      *> §2023:14.6.11 2): "An implicit CLOSE statement without any
+      *> phrases is executed for each file that is in the open mode."
+      *> The file belongs to an object that still exists when STOP RUN
+      *> executes, and no CLOSE statement is executed: the file must
+      *> hold both records afterwards (14.6.11, NOTE: "Any open files
+      *> in an object are closed before the object is destroyed").
+      *> Fails if the file of an object is left without its CLOSE and
+      *> a record is lost.
        IDENTIFICATION DIVISION.
        CLASS-ID. OBJFILE INHERITS BASE.
        ENVIRONMENT DIVISION.

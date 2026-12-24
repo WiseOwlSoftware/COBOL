@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: binary_packed_and_computational_values
-      *> rules: [2002-GR-13.16.58.3-6, 2002-GR-13.16.58.3-4,
-      *>    2002-GR-13.16.58.3-10]
-      *> accept: [2002]
+      *> rules: [GR-13.18.60.4-4, GR-13.18.60.4-6, 2002-GR-13.16.58.3-6,
+      *>    2002-GR-13.16.58.3-4, 2002-GR-13.16.58.3-10]
+      *> accept: {from: 2002}
       *> requires: [A.3-15, A.3-23]
       *> source-format: fixed
       *>---
@@ -21,6 +21,9 @@
       *> and has a sign: 12.5 less 20 is -7.5.
       *> Fails if an item is too small for its picture, loses its
       *> sign or holds a decimal fraction inexactly.
+      *> §2023:13.18.60.4 GR4 and GR6 keep the rules for BINARY and
+      *> COMPUTATIONAL; GR10 for PACKED-DECIMAL. Fails if an item does
+      *> not hold the range or the sign of its PICTURE.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. COMPRNG.
        DATA DIVISION.

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-13_16_53_3-7
-      *> rules: [2002-GR-13.16.53.3-7]
-      *> accept: [2002]
+      *> rules: [GR-13.18.55.4-8, 2002-GR-13.16.53.3-7]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:13.16.53.3 GR7 (SYNCHRONIZED clause). An output test: the
@@ -13,6 +13,9 @@
       *> generated for each occurrence, so table length = 3 x entry
       *> length. Test DISPLAYs unedited numeric OUT-NUM; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:13.18.55.4 GR8. Fails if only the first occurrence is
+      *> aligned: the table would not be three times as long as an
+      *> occurrence.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SYNCOCC.
        DATA DIVISION.

@@ -1,9 +1,9 @@
       *>--- conformance-case
       *> id: g2-record-contains-odo-maximum
-      *> rules: [2002-SR-13.16.41.2-2, 2002-GR-13.16.41.3-3,
-      *>     2002-SR-13.16.41.2-5, 2014-SR-13.18.43.2-2,
-      *>    2014-SR-13.18.43.2-5]
-      *> accept: [2002, 2014]
+      *> rules: [GR-13.18.43.4-3, 2002-SR-13.16.41.2-2,
+      *>    2002-GR-13.16.41.3-3, 2002-SR-13.16.41.2-5,
+      *>    2014-SR-13.18.43.2-2, 2014-SR-13.18.43.2-5]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:13.16.41.2 SR2 - "No record description entry for the file
@@ -30,6 +30,9 @@
       *>   unsigned integer in working-storage (SR5 holds). WL=5 before
       *>   the WRITE (GR11); after the READ WL holds the bytes read
       *>   (GR15): "G=00 WL=0005 [HELLO]".
+      *> §2023:13.18.43.4 GR3 sizes an occurs-depending table at its
+      *> maximum: FR has 12 bytes. Fails if the record is refused or
+      *> read back shorter.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2REC01.
        ENVIRONMENT DIVISION.

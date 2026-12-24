@@ -5,7 +5,6 @@
       *> accept: {from: 2014}
       *> requires: [A.4.14]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.31.3 SR1 (INVALID clause). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -17,6 +16,8 @@
       *> relation (§2023:13.18.31.4 GR3), so the status is reported ON
       *> RELATION; the VALIDATE-STATUS entry lies outside the validated
       *> record (§2023:14.9.50.3 SR3).
+      *> Fails if INVALID is refused for a numeric item, or its
+      *> condition does not set the indicator.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. INVTEST.
        DATA DIVISION.

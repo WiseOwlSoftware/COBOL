@@ -607,7 +607,9 @@ internal sealed partial class CallEmitter
                 return OverField(p, VarGroup, read, value => tree.Places.WriteVarGroupImage(p, value, "CALL boundary copy into"));
             }
             case CallCrossing.Text:
-                return OverField(p, Text, BoundaryImage(p), value => BoundaryCopy(p, value));
+                return tree.Places.CharactersCarrier(p) is { } characters
+                    ? Selected(p, Text, characters, p.Item.IsGroup && !p.Item.IsAsIfElementary ? CallEmitter.BoundaryImageWidth(p.Item) : null)
+                    : OverField(p, Text, BoundaryImage(p), value => BoundaryCopy(p, value));
             // Native AND Managed share one rendering — the item's own carrier over its own field — because both ARE their storage rather than an image of it (GR8's "same
             // storage area"); two arms so the activated element's matching arms have something to be matched against.
             default:

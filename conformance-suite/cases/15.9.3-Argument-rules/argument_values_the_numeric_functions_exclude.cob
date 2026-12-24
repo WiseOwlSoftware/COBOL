@@ -24,7 +24,9 @@
 *> Argument-2 is an integer of either sign: with 10 in 2002 the last
 *> year is 2012, so 85 is 1985; with -10 in 1994 it is 1984, so 98 is
 *> 1898; 991231 with 0 in 2002 is of 1999.
-*> DAY-OF-INTEGER: 1 is January 1, 1601 (§2023:15.5.2); 0 is excluded.
+*> DAY-OF-INTEGER: 1 is January 1, 1601, and 3067671 is December 31,
+*> 9999, the last value of the integer date form (§2023:15.5.2); 0 and
+*> 3067672 are excluded.
 *> Fails if an excluded value is taken: its EXCLUDED line is missing.
 >>TURN EC-ARGUMENT-FUNCTION CHECKING ON
 IDENTIFICATION DIVISION.
@@ -38,6 +40,7 @@ WORKING-STORAGE SECTION.
 01 LOWER-RATE PIC S9V99 VALUE -1.50.
 01 D6 PIC S9(7) VALUE 999999.
 01 D7 PIC S9(7) VALUE 1000000.
+01 LAST-DAY PIC S9(7) VALUE 3067671.
 01 R PIC S9(8)V99.
 01 E PIC -(8)9.99.
 PROCEDURE DIVISION.
@@ -89,6 +92,10 @@ MAIN-P.
     COMPUTE R = FUNCTION DAY-OF-INTEGER(ZR + 1)
     PERFORM SHOW-R
     COMPUTE R = FUNCTION DAY-OF-INTEGER(ZR)
+    COMPUTE R = FUNCTION DAY-OF-INTEGER(LAST-DAY)
+    PERFORM SHOW-R
+    ADD 1 TO LAST-DAY
+    COMPUTE R = FUNCTION DAY-OF-INTEGER(LAST-DAY)
     DISPLAY "END"
     STOP RUN.
 SHOW-R.

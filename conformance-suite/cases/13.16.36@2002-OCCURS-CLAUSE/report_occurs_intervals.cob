@@ -1,11 +1,12 @@
       *>--- conformance-case
       *> id: report_occurs_intervals
-      *> rules: [2002-SR-13.16.36.2-21, 2002-SR-13.16.36.2-22,
-      *>    2002-SR-13.16.36.2-23, 2002-SR-13.16.36.2-24,
-      *>    2002-GR-13.16.36.3-10, 2002-GR-13.16.36.3-11,
-      *>    2002-GR-13.16.36.3-12, 2002-GR-13.13.3-3]
-      *> accept: [2002]
-      *> requires: [A.1-159]
+      *> rules: [GR-13.18.38.4-10, 2002-SR-13.16.36.2-21,
+      *>    2002-SR-13.16.36.2-22, 2002-SR-13.16.36.2-23,
+      *>    2002-SR-13.16.36.2-24, 2002-GR-13.16.36.3-10,
+      *>    2002-GR-13.16.36.3-11, 2002-GR-13.16.36.3-12,
+      *>    2002-GR-13.13.3-3]
+      *> accept: {from: 2002}
+      *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
       *>---
       *> §2002:13.16.36.3 GR10, GR11, GR12: the repetitions of a
@@ -30,6 +31,9 @@
       *> Fails if a repetition is printed in place of the one
       *> before it, if the interval of a group is that of its last
       *> item, or if W-N is not read.
+      *> §2023:13.18.38.4 GR10 keeps the rule, a) to d). Fails if a
+      *> repetition is not placed as an entry of its own with the same
+      *> relative clause.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RPTOCC.
        ENVIRONMENT DIVISION.

@@ -102,7 +102,8 @@ the tests pin.
   content>}` is compared with the same normalization as the standard output once the process has ended, in addition to
   the standard output; a missing file, a differing file and an absent expected file are three distinct FAILs that name
   the file (kb/Work PB5765). Both name files of the test's own folder (a bare name, never a path, never a `.out`), each
-  file plays one part (`files`, `stdin`, `expected`), and only an accepted test declares them.
+  file plays one part (`files`, `stdin`, `expected`), except that the output file may be one of `files`, a file that is there
+  before the run, and only an accepted test declares them.
 - **An environment variable a WiseOwl test sets.** A test of `wiseowl/` whose program reads a runtime variable (the message
   control system's `WISEOWL_COBOL_MCS_SCHEDULED`, which names the terminal the MCS scheduled the program for) declares it as
   `environment: {WISEOWL_COBOL_MCS_SCHEDULED: T1}`. Each name begins `WISEOWL_COBOL_`, its value is not empty, and the variables the

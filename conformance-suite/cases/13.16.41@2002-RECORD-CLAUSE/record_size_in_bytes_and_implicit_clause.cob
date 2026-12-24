@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: record_size_in_bytes_and_implicit_clause
-      *> rules: [2002-GR-13.16.41.3-1, 2002-GR-13.16.41.3-5]
-      *> accept: [2002]
+      *> rules: [GR-13.18.43.4-5, 2002-GR-13.16.41.3-1,
+      *>    2002-GR-13.16.41.3-5]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:13.16.41.3 GR1: a RECORD clause "specifies a record
@@ -16,6 +17,8 @@
       *> GR5: file B has no RECORD clause. The implicit one has the
       *> largest record as its record size or its maximum, so the
       *> seven characters of the longer record are all kept.
+      *> §2023:13.18.43.4 GR5 keeps the rule. Fails if file B holds
+      *> fewer characters than its largest record.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RECBYT.
        ENVIRONMENT DIVISION.

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1277_record_size_bit_byte_max
-*> rules: [2002-GR-13.16.41.3-4]
-*> accept: [2002, 2014]
+*> rules: [GR-13.18.43.4-4, 2002-GR-13.16.41.3-4]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
       *> kb/Work PB1277 -- a record of bit items is sized in whole bytes.
@@ -10,6 +10,8 @@
       *> minimum and the maximum are both that 1 byte. LB=1: FB1=00. LB=2 is above the maximum,
       *> so the WRITE is unsuccessful with I-O status 44, and its USE procedure shows it and ends
       *> the run unit. (Summed per item, the minimum came out as 2 over a maximum of 1.)
+      *> §2023:13.18.43.4 GR4 keeps the rule. Fails if the size of the record is more or less than the one
+      *> byte its six bits end in.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1277BB.
        ENVIRONMENT DIVISION.

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2014-GR-13_18_5_3-3
-      *> rules: [2014-GR-13.18.5.3-3]
-      *> accept: [2014]
+      *> rules: [GR-13.18.5.4-3, 2014-GR-13.18.5.3-3]
+      *> accept: {from: 2014}
       *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
       *>---
@@ -10,6 +10,9 @@
       *> its .out holds, the outcome the rule requires. Placed from
       *> written and run by inventory-2014 r10 by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:13.18.5.4 GR3 has the same text. Fails if a reference to
+      *> the subject or to an item subordinate to it does not raise the
+      *> condition while the address is NULL.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. BSGR.
       * 2014 13.18.5.3 GR3: a based group whose address is NULL. An

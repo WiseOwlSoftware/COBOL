@@ -3,13 +3,14 @@
       *> rules: [SR-13.18.57.3-8]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.57.3 SR8 (TYPE clause). An output test: the program
       *> must translate and run at 2023 and DISPLAY exactly the lines
       *> its .out holds, the outcome the rule requires. Placed from the
       *> audit's draft, confirmed by scripts/spec/place_witnesses.py
       *> (kb/Work PB4995).
+      *> Fails if TYPE is refused at level 01 of the file section, or
+      *> the record has another layout.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. TYPEFS.
        ENVIRONMENT DIVISION.

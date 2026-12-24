@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-14_5_12_1_5-T14_33
-      *> rules: [2002-GR-14.5.12.1.5-T14.33]
-      *> accept: [2002]
+      *> rules: [2002-GR-14.5.12.1.5-T14.33, 2014-GR-14.6.12.1.5-T14.43]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.5.12.1.5 Table 14: EC-I-O-PERMANENT-ERROR | Fatal |
@@ -11,6 +11,8 @@
       *> the file's USE procedure sees that name. It ends the run
       *> unit itself, because what follows a critical status is the
       *> implementor's.
+      *> §2014:14.6.12.1.5 Table 14 has the same row, and
+      *> §2014:9.1.12.5 GR4 the same status.
        >>TURN EC-I-O CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. ECPERM.

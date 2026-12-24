@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-GR-13_16_58_3-9
-      *> rules: [2002-GR-13.16.58.3-9, 2014-GR-13.18.60.3-9]
-      *> accept: [2002, 2014]
+      *> rules: [GR-13.18.60.4-10, 2002-GR-13.16.58.3-9,
+      *>    2014-GR-13.18.60.3-9]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:13.16.58.3 GR9 (USAGE clause). An output test: the
@@ -9,6 +10,8 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:13.18.60.4 GR10: SAVE-IX holds a value that corresponds
+      *> to an occurrence number. Fails if IX is not 4 again.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. IDXUSE.
        DATA DIVISION.

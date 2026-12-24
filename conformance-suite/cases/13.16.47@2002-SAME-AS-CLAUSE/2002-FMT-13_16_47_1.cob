@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-FMT-13_16_47_1
-      *> rules: [2002-FMT-13.16.47.1, 2014-FMT-13.18.49.1]
-      *> accept: [2002, 2014]
+      *> rules: [FMT-13.18.49.2, 2002-FMT-13.16.47.1,
+      *>    2014-FMT-13.18.49.1]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:13.16.47.1 (SAME AS clause). An output test: the program
@@ -9,6 +10,8 @@
       *> its .out holds, the outcome the rule requires. Placed from the
       *> audit's draft, confirmed by scripts/spec/place_witnesses.py
       *> (kb/Work PB4995).
+      *> §2023:13.18.49.2 is the same format. Fails if B or M is refused
+      *> or has another size.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SAMEAS1.
        DATA DIVISION.

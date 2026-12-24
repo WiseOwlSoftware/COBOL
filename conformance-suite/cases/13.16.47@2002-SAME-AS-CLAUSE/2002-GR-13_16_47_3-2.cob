@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-GR-13_16_47_3-2
-      *> rules: [2002-GR-13.16.47.3-2, 2014-GR-13.18.49.3-2]
-      *> accept: [2002, 2014]
+      *> rules: [GR-13.18.49.4-2, 2002-GR-13.16.47.3-2,
+      *>    2014-GR-13.18.49.3-2]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:13.16.47.3 GR2 (SAME AS clause). An output test: the
@@ -13,6 +14,9 @@
       *> names, descriptions, and hierarchy; but DISPLAY LEN-OUT shows
       *> an unedited numeric PIC 99; by scripts/spec/place_witnesses.py
       *> (kb/Work PB4995).
+      *> §2023:13.18.49.4 GR2 a) and b): INNER has the items, names and
+      *> hierarchy of REC-A one level lower. Fails if one is missing or
+      *> shares REC-A's storage.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SAMEAS1.
        DATA DIVISION.

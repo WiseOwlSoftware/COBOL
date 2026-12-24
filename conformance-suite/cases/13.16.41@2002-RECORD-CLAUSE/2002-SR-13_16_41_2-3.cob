@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-13_16_41_2-3
-      *> rules: [2002-SR-13.16.41.2-3]
-      *> accept: [2002, 2014]
+      *> rules: [SR-13.18.43.3-4, 2002-SR-13.16.41.2-3]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:13.16.41.2 SR3 (RECORD clause). An output test: the
@@ -13,6 +13,9 @@
       *> permits; GR15 sets WS-LEN to each record's size. But DISPLAY of
       *> unedited numeric WS-LEN breaks portability; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:13.18.43.3 SR4: the two records have just the least and
+      *> the greatest number of bytes. Fails if either is refused or
+      *> read back with another size.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RECVAR.
        ENVIRONMENT DIVISION.
