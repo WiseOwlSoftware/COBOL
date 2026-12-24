@@ -36,7 +36,12 @@ public static class NamingConvention
     /// <paramref name="clrName"/> in <paramref name="module"/>, rooted at <c>global::</c> so no namespace or type of the importing
     /// module can capture it (<c>global::Cobol.LIB.LEDGER</c>).</summary>
     public static string ImportedTypeName(ModuleNamespace module, string clrName) =>
-        $"global::{CsNames.CSharpNamespace(module)}.{clrName}";
+        $"{ImportedTypeRoot}{CsNames.CSharpNamespace(module)}.{clrName}";
+
+    private const string ImportedTypeRoot = "global::";
+
+    /// <summary>Whether <paramref name="clrName"/> is a name <see cref="ImportedTypeName"/> gives: a type of another module.</summary>
+    public static bool IsImportedTypeName(string clrName) => clrName.StartsWith(ImportedTypeRoot, StringComparison.Ordinal);
 
     /// <summary>The <see cref="FactoryClassName"/> family's tag.</summary>
     public const string FactoryClassPrefix = "__FACTORY_";
@@ -56,6 +61,13 @@ public static class NamingConvention
     /// <summary>The <see cref="FactoryInterfaceName"/> family's tag (no <see cref="FactoryClassPrefix"/> name begins with it:
     /// that tag ends in an underscore where this one has an I).</summary>
     public const string FactoryInterfacePrefix = "__FACTORYIF_";
+
+    /// <summary>The class or interface that the type <paramref name="clrName"/> belongs to, without its namespace, as a message names it: the class of a factory half, of a class interface or of a factory interface.</summary>
+    public static string ClassOfType(string clrName)
+    {
+        string name = clrName[(clrName.LastIndexOf('.') + 1)..];
+        return ((string[])[FactoryClassPrefix, ClassInterfacePrefix, FactoryInterfacePrefix]).FirstOrDefault(p => name.StartsWith(p, StringComparison.Ordinal)) is { } prefix ? name[prefix.Length..] : name;
+    }
 
     /// <summary>The emitted type of the <paramref name="index"/>-th (1-based) copy a class carries of a superclass's
     /// definitions (<c>OoClassSymbol.CopiedSuperclasses</c>; §2002:9.3.9 NOTE): <c>__COPY_2_FOO</c>. The index,

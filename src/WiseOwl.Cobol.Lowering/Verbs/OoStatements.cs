@@ -70,10 +70,10 @@ internal sealed partial class OoEmitter
             // a reference typed by an interface (a carried class's factory interface, which declares BASE's New among its methods: EmitClassInterfaces) calls the
             // interface's member; any other is a factory class, which derives from the runtime's factory base
             var calledOn = recv.Item.Pic?.ObjectRef is { IsClrInterface: true } ? newMethod with { DeclaringType = ObjectTypeOf(recv) } : newMethod;
-            call = b.Call(calledOn, b.Load(b.LocalAt(factory)));
+            call = Linked(b, b.Call(calledOn, b.Load(b.LocalAt(factory))), "New");
         }
         else
-            call = b.Call(newMethod, b.Call(FactoryInstanceGetter(FactoryClassOf(inv.ClassClrName)), null));
+            call = b.Call(newMethod, Linked(b, b.Call(FactoryInstanceGetter(FactoryClassOf(inv.ClassClrName)), null), "New"));
         body.Add(b.Commented(tree.Places.Write(ret, b.Constant(new NullableType(ObjectTypeOf(ret)), null)), "§2023:16.2.1.2 GR2 — NULL unless New creates the object"));
         body.Add(b.Commented(tree.Places.Write(ret, AsObjectOf(b, call, ret)), "INVOKE … \"New\" (ISO §2023:16.2.1.2)"));
         body.AddRange(U.Call.ElementReturned());
@@ -87,6 +87,14 @@ internal sealed partial class OoEmitter
     /// assembly's own, named by ITS binder's uids, so they are never spelled through the owner.</summary>
     private bool OwnerIsInAnotherAssembly(string? clrName) =>
         clrName is not null && (imported.Declares(clrName) || expansions.LivesElsewhere(clrName));
+
+    /// <summary>⛔ THE ONE WAY A STATEMENT CALLS A METHOD THAT MAY BE ANOTHER MODULE'S: <paramref name="call"/> through its link (<see cref="MethodLinkTable"/>) when a type of
+    /// another module declares it, so a method the deployed module does not have is EC-OO-METHOD where the statement executes it (§2023:14.9.23.4 GR7b); a call within the module
+    /// is itself. <paramref name="method"/> is the method's name for the reason a user reads.</summary>
+    private Call Linked(EmitBuilder b, Call call, string method) =>
+        call.Target.Definition.DeclaringType is ModuleType { QualifiedName: var name } && (NamingConvention.IsImportedTypeName(name) || expansions.LivesElsewhere(name))
+            ? links.Through(b, call, NamingConvention.ClassOfType(name), method)
+            : call;
 
     // ── The typed INVOKE ─────────────────────────────────────────────────────────────────────────
 
@@ -174,7 +182,7 @@ internal sealed partial class OoEmitter
 
         if (presented.TakesInvocation) argList.Add(answered is not null ? b.Load(b.LocalAt(answered)) : Invocation());
 
-        var call = InvokeCall(b, tree, inv, presented, argList.ToImmutable());
+        var call = Linked(b, InvokeCall(b, tree, inv, presented, argList.ToImmutable()), m.DisplayName);
         if (inv.ReturningSource is { } rs && inv.Returning is { } recv)
         {
             // GR8 — capture the result AT RETURN and store into identifier-4 LAST (the final effect of the INVOKE; every BY REFERENCE argument already holds the method's
@@ -782,7 +790,7 @@ internal sealed partial class OoEmitter
         else if (s.SourceIsSelf) sender = _ => b.Load(b.ThisAt(tree.Self));
         else if (s.SourceFactoryCs is { } fac)
         {
-            sender = _ => b.Call(FactoryInstanceGetter(fac), null);
+            sender = _ => Linked(b, b.Call(FactoryInstanceGetter(fac), null), "FactoryObject");
         }
         else if (s.Targets.Count > 1)
         {
