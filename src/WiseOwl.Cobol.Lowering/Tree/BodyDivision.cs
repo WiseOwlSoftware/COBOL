@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Collections.Immutable;
 using System.Globalization;
+using WiseOwl.Cobol.Compiler;
 
 namespace WiseOwl.Cobol.Lowering.Tree;
 

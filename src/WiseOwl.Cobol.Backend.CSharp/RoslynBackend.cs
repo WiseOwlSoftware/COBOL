@@ -178,6 +178,21 @@ public sealed class RoslynBackend : TreePrinterBackend
     private static Result Compile(string csharpSource, string outputDllPath, string? pdbPath, string assemblyName, OutputKind outputKind,
         IReadOnlyList<string> repositoryReferences, ClassMemberLimits limits, out ClassMemberExcess? excess)
     {
+        try
+        {
+            return Compile(csharpSource, outputDllPath, pdbPath, assemblyName, outputKind, repositoryReferences, limits, csharpSource.Length > ConcurrentBuildSourceLength, out excess);
+        }
+        catch (InsufficientExecutionStackException) when (csharpSource.Length > ConcurrentBuildSourceLength)
+        {
+            // Roslyn's threads have the host's stack, on which an expression of some thousands of operators does not fit; this thread has the compilation's own (DeepStack)
+            return Compile(csharpSource, outputDllPath, pdbPath, assemblyName, outputKind, repositoryReferences, limits, concurrent: false, out excess);
+        }
+    }
+
+    /// <summary>The same, compiling the methods on several threads when <paramref name="concurrent"/>.</summary>
+    private static Result Compile(string csharpSource, string outputDllPath, string? pdbPath, string assemblyName, OutputKind outputKind,
+        IReadOnlyList<string> repositoryReferences, ClassMemberLimits limits, bool concurrent, out ClassMemberExcess? excess)
+    {
         var compileSpan = PhaseTimings.Begin(CompilePhase.RoslynCompile);
         var syntaxTree = CSharpSyntaxTree.ParseText(
             csharpSource, new CSharpParseOptions(LanguageVersion.Latest));
@@ -199,7 +214,7 @@ public sealed class RoslynBackend : TreePrinterBackend
                 // assembly (reproducible builds, the modern toolchain norm — csc has defaulted to
                 // /deterministic since VS2017; only the Roslyn API's back-compat default is false).
                 deterministic: true,
-                concurrentBuild: csharpSource.Length > ConcurrentBuildSourceLength)
+                concurrentBuild: concurrent)
                 // A source namespace or type meeting an imported one of the same full name is a WARNING in C# (CS0435,
                 // CS0436, CS0437) and means the compile silently chose one of two declarations — which in this design is a
                 // repository defect that must stop it (DESIGN-external-repository §10.2). The driver surfaces only errors from
