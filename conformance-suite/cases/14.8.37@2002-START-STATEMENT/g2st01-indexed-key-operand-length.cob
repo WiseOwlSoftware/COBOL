@@ -4,7 +4,6 @@
       *>    2014-SR-14.9.37.2-6]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> An indexed file with prime key PK PIC X(6) and alternate key NK
       *>   PIC N(6); four records R1..R4 (PK and NK AAX001, ABX002, ABY003,

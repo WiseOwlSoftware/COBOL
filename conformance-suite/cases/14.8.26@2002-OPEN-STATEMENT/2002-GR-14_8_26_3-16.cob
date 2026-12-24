@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.26.3-16]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.26.3 GR16: "If the OUTPUT phrase is specified,
       *> the successful execution of the OPEN statement creates the

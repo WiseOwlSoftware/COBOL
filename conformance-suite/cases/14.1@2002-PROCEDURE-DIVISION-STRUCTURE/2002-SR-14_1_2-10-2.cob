@@ -3,7 +3,6 @@
       *> rules: [2002-SR-14.1.2-10]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.1.2 SR10: "Formats 1 and 2 may be specified in a
       *> source element if and only if that source element is a

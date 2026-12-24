@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [A.3-32, A.3-34, A.3-35, A.3-39]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.29.3 GR23: records with the same value in an
       *> alternate key that is the key of reference "are made

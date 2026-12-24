@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.1.3-11]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.1.3 GR11: "At all times in the activated element,
       *> references to data-name-1 and to data-name-2 are resolved in

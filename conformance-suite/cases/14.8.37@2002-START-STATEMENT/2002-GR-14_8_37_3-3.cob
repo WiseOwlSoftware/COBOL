@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [A.3-32, A.4.7]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.37.3 GR3 (START statement). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the

@@ -3,7 +3,6 @@
       *> rules: [2002-SR-14.8.29.2-7]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.29.2 SR7: "If neither the NEXT phrase nor the
       *> PREVIOUS phrase is specified and ACCESS MODE SEQUENTIAL is

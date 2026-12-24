@@ -5,7 +5,6 @@
       *>    2014-GR-14.2.3-11]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> A signed numeric argument whose formal parameter is seen as
       *> characters too. SIGN SEPARATE fixes the characters the item
