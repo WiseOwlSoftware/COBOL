@@ -710,7 +710,7 @@ public sealed class ExceptionEngine
     [EditionDerived]
     public bool IsCobol85 => _activations.Running.IsCobol85;
 
-    /// <summary>The edition the executing ACTIVATION was compiled for (85, 2002, 2014 or 2023; 0 before the run unit's first
+    /// <summary>The edition the executing ACTIVATION was compiled for (85, 2002, 2014 or 2023; 2023 before the run unit's first
     /// activation): <see cref="ActivationContext.Edition"/>. Every exception a COBOL program ends with states its message in it
     /// (<see cref="CitingInForce"/>).</summary>
     public int Edition => _activations.Running.Edition;

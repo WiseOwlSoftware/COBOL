@@ -184,10 +184,10 @@ public static class StrongTypeModel
     /// <see cref="TypeIdentityKey"/> keys a declaration's leaves by — so two groups whose layouts are the same have equal
     /// keys and two whose layouts differ do not. A group whose items cannot be placed is the same as no group (the relation
     /// answers false even of itself), keyed apart by its name.</summary>
-    public static string ElementaryLayoutKey(DataItem group, EditionInfo edition)
+    public static string ElementaryLayoutKey(DataItem group)
     {
         var locales = new LocaleRuns();
-        return (LayoutKey(group, open: [], edition, locales) ?? "UNPLACED " + group.CobolName) + locales.Block();
+        return (LayoutKey(group, open: [], everyFact: true, locales) ?? "UNPLACED " + group.CobolName) + locales.Block();
     }
 
     private static bool SameLayout(DataItem a, DataItem b, Comparison within) =>
@@ -203,10 +203,10 @@ public static class StrongTypeModel
     /// written as one run, and characteristics met before are written by their number. Past <see cref="SpelledRuns"/> runs the rest is one
     /// SHA-256 digest, so the key of a large table of groups stays short.</summary>
     /// <param name="locales">Receives the LOCALE identifications of the items, in their order, which <see cref="TypeIdentityText.Same"/> compares.</param>
-    private static string? LayoutKey(DataItem description, List<DataItem> open, EditionInfo edition, LocaleRuns locales) =>
-        ElementaryLayout.Of(description) is { } layout ? LayoutKey(layout, open, edition, locales) : null;
+    private static string? LayoutKey(DataItem description, List<DataItem> open, bool everyFact, LocaleRuns locales) =>
+        ElementaryLayout.Of(description) is { } layout ? LayoutKey(layout, open, everyFact, locales) : null;
 
-    private static string LayoutKey(ElementaryLayout layout, List<DataItem> open, EditionInfo edition, LocaleRuns locales)
+    private static string LayoutKey(ElementaryLayout layout, List<DataItem> open, bool everyFact, LocaleRuns locales)
     {
         var characteristics = new Dictionary<DataItem, (string Text, LocaleRuns Locales)>(ReferenceEqualityComparer.Instance);
         var numbers = new Dictionary<string, int>(StringComparer.Ordinal);
@@ -258,8 +258,8 @@ public static class StrongTypeModel
         {
             if (characteristics.TryGetValue(of.Item, out var known)) return known;
             var own = new LocaleRuns();
-            string spelled = of.Table is { } table ? $"DYNAMIC({LayoutKey(table.Element, open, edition, own)})"
-                : EssentialCharacteristicsKey(of.Item, open, edition, own);
+            string spelled = of.Table is { } table ? $"DYNAMIC({LayoutKey(table.Element, open, everyFact, own)})"
+                : EssentialCharacteristicsKey(of.Item, open, everyFact, own);
             return characteristics[of.Item] = (spelled, own);
         }
     }
@@ -292,8 +292,8 @@ public static class StrongTypeModel
     /// <summary>ISO §2023:8.5.3.1's same-type relation as ONE KEY, for an operand whose counterpart is described only at run
     /// time — a strongly-typed group crossing a UNIVERSAL object-reference dispatch, where §2023:14.8.2.2 / §2023:14.8.3.2 ("both
     /// shall be of the same type") is asked of two independently compiled descriptions. Built from
-    /// exactly what <see cref="SameType"/> reads: the type-name, the STRONG and EXTERNAL presence of the declaration at an
-    /// edition that compares them (<see cref="IdentityPhrases"/>),
+    /// exactly what <see cref="SameType"/> reads: the type-name, the STRONG and EXTERNAL presence of the declaration, which COBOL-2023 alone
+    /// compares (<see cref="TypeIdentityText.Of"/> marks them and the ALIGNED clauses, so one text answers the statements of every edition),
     /// the alternative (a TYPE subject, or a subordinate item at its relative bit position and length), and each
     /// elementary item's relative bit position, length in bits and §2023:8.5.3.1 essential characteristics (the
     /// <see cref="SameEssentialCharacteristics"/> list: ALIGNED, BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED,
@@ -310,28 +310,31 @@ public static class StrongTypeModel
     /// end to end by <c>conformance:cases/9.3.6-Method-invocation/pb480_universal_match_relations</c> (two equivalent declarations of one
     /// type-name in two source elements cross) and, for an external record,
     /// <c>conformance:cases/14.8.4-External-items/pb7957_external_strong_type_equivalence</c>.</para></summary>
-    public static string TypeIdentityKey(DataItem item, EditionInfo edition)
+    public static string TypeIdentityKey(DataItem item)
     {
         var locales = new LocaleRuns();
-        return TypeIdentityKey(item, open: [], edition, locales) + locales.Block();
+        string common = TypeIdentityKey(item, open: [], everyFact: false, locales);
+        return TypeIdentityText.Of(common, TypeIdentityKey(item, open: [], everyFact: true, new LocaleRuns())) + locales.Block();
     }
 
+    /// <param name="everyFact">Whether the text states the facts that COBOL-2023 alone compares: the STRONG phrase and the EXTERNAL clause of a
+    /// declaration and the ALIGNED clause of an elementary item.</param>
     /// <param name="open">The declarations whose keys are being built, innermost last: a restricted data-pointer member
     /// keys the declaration it is restricted to (as <see cref="SameAnalyzedProfile"/> compares it), and one restricted
     /// back to a declaration still open is keyed as the back-reference <c>@depth</c>, so the key of a self-referential
     /// type terminates.</param>
     /// <param name="locales">Receives the identifications the public key carries at its end.</param>
-    private static string TypeIdentityKey(DataItem item, List<DataItem> open, EditionInfo edition, LocaleRuns locales)
+    private static string TypeIdentityKey(DataItem item, List<DataItem> open, bool everyFact, LocaleRuns locales)
     {
         var anchor = TypeAnchor(item) ?? item;
         var key = new System.Text.StringBuilder();
         key.Append(CobolNames.Fold(DeclaredTypeName(anchor) ?? ""));
-        if (IdentityPhrases(anchor, edition) is { } phrases)
-            key.Append(phrases.Strong ? "|STRONG" : "|-").Append(phrases.External ? "|EXTERNAL" : "|-");
+        if (everyFact && DeclaredStrong(anchor)) key.Append("|STRONG");
+        if (everyFact && DeclaredExternal(anchor)) key.Append("|EXTERNAL");
         if (!ReferenceEquals(anchor, item))
             key.Append(CultureInfo.InvariantCulture, $"|SUBORDINATE {BitLayout.StartBitOf(anchor, item)}:{BitLayout.WidthBits(item)}");
         open.Add(anchor);
-        key.Append(LayoutKey(anchor, open, edition, locales) ?? "|UNPLACED " + anchor.CobolName);
+        key.Append(LayoutKey(anchor, open, everyFact, locales) ?? "|UNPLACED " + anchor.CobolName);
         open.RemoveAt(open.Count - 1);
         return key.ToString();
     }
@@ -358,10 +361,10 @@ public static class StrongTypeModel
     /// is formatted with the invariant culture: a negative <see cref="PicInfo.Scale"/> (<c>PIC 99P</c>) printed U+2212
     /// under sv-SE, and two compilations of one type on two hosts keyed apart. <see cref="AnalyzedProfileKey"/> renders
     /// under the invariant culture for that reason.</para></summary>
-    private static string EssentialCharacteristicsKey(DataItem x, List<DataItem> open, EditionInfo edition, LocaleRuns locales)
+    private static string EssentialCharacteristicsKey(DataItem x, List<DataItem> open, bool everyFact, LocaleRuns locales)
     {
         string entry = string.Create(CultureInfo.InvariantCulture,
-            $"{(x.IsAligned && edition.ClauseIdentityComparesAligned ? "A" : "-")}{(x.BlankWhenZero ? "B" : "-")}{(x.Justified ? "J" : "-")}{SynchronizedKey(x.Synchronized)}")
+            $"{(x.IsAligned && everyFact ? "A" : "-")}{(x.BlankWhenZero ? "B" : "-")}{(x.Justified ? "J" : "-")}{SynchronizedKey(x.Synchronized)}")
             + (x.IsDynamicLength ? string.Create(CultureInfo.InvariantCulture, $"D{x.DynMaxSize}/{DynamicLengthStructure.KeyOf(x.DynStructure)}") : "");
         if (x.Pic is not { } p) return entry;
         string locale = "";
@@ -376,7 +379,7 @@ public static class StrongTypeModel
               + (p.RestrictedTypeDecl is not { } decl ? ""
                  : open.FindIndex(o => IsOpenDeclaration(o, decl)) is var at and >= 0
                      ? string.Create(CultureInfo.InvariantCulture, $"@{open.Count - at}")
-                     : $"[{TypeIdentityKey(decl, open, edition, locales)}]");
+                     : $"[{TypeIdentityKey(decl, open, everyFact, locales)}]");
         return $"{entry}|{AnalyzedProfileKey(p)}|{rules}|{locale}|{PrototypeSignatures.NamedRestriction(x)}|{restricted}";
     }
 
@@ -571,7 +574,7 @@ public static class StrongTypeModel
     /// EXTERNAL clause as they join its type identity, or null at an edition whose equivalence does not compare them
     /// (<see cref="EditionInfo.TypeEquivalenceComparesStrongAndExternal"/>: §2023:8.5.3.1 has the conjunct, §2002:8.5.3 and
     /// §2014:8.5.3 do not). The relation (<see cref="EquivalentDeclarations"/>) compares two of these and the key
-    /// (<see cref="TypeIdentityKey(DataItem, EditionInfo)"/>) spells one, so the two cannot disagree about the edition.</summary>
+    /// (<see cref="TypeIdentityKey(DataItem)"/>) states them for every edition.</summary>
     private static (bool Strong, bool External)? IdentityPhrases(DataItem d, EditionInfo edition) =>
         edition.TypeEquivalenceComparesStrongAndExternal ? (DeclaredStrong(d), DeclaredExternal(d)) : null;
 
@@ -710,8 +713,8 @@ public static class StrongTypeModel
         /// so a description never equates a record's address with its subordinate group's. Only a restriction whose
         /// declaration the model does not hold keys by its type-name alone, under the fold
         /// <see cref="SameRestriction(TypeRestriction, TypeRestriction, EditionInfo)"/> compares names with.</summary>
-        public string Key(EditionInfo edition) => Name is null ? "*"
-            : (Member ?? Declaration) is { } declared ? TypeIdentityKey(declared, edition)
+        public string Key() => Name is null ? "*"
+            : (Member ?? Declaration) is { } declared ? TypeIdentityKey(declared)
             : CobolNames.Fold(Name);
 
         /// <inheritdoc/>

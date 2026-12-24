@@ -1027,8 +1027,10 @@ a constant-name, on the literal §2023:13.10.4 GR1/GR2 substitutes.
   are clauses of that key and of the `DescriptionClauses` predicate the §2023:8.5.3.1 compare reads. ⛔ ALIGNED IS IN THESE LISTS FROM
   COBOL-2023 ONLY: §2002:8.5.3, §2002:9.3.7.1.2, §2002:14.7.1.2.1 and §2002:14.7.2.2, and §2014:8.5.3, §2014:9.3.6, §2014:9.3.8.1.2,
   §2014:14.8.1.2.1 and §2014:14.8.2.2, do not name it (`EditionInfo.ClauseIdentityComparesAligned`). It is therefore no text of the key but the
-  description's `ActivationDescription.Aligned` (`AlignedIdentity`): `NotCompared` in a description made at an edition whose lists
-  lack it, which agrees with any other, so a run-time crossing and one between two editions need no edition of their own. The rules
+  description's `ActivationDescription.Aligned`, stated at every edition: ⛔ A DESCRIPTION AND A TYPE IDENTITY NEVER DEPEND ON THE EDITION OF THE UNIT THAT STATES THEM, and
+  the edition of the statement that asks decides what is compared (`ConformanceClauses.ComparesStrongAndAligned`: at compile time the unit's, at run time the running
+  element's). The identity of a type is a text of the facts every edition compares, and, when the type has more (STRONG, ALIGNED), a digest of the whole description
+  (`TypeIdentityText`), which a 2023 statement compares and an older one leaves out. The rules
   that ask for "the same data description" (a property's pair, a prototype and its definition) compare it at every edition. The LOCALE phrase compares the external identification AS
   WRITTEN (`LocaleSymbol.SameExternalIdentificationAs` — literal values ordinal, a word case-insensitively), never
   the L1-normalized tag that selects the locale at run time.

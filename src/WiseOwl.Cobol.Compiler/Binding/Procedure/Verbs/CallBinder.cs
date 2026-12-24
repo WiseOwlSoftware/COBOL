@@ -993,7 +993,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
             ScopePath = scopePath,
             CalleeSignatureKnown = callee is not null,
             CalleeCompiledHere = calleeCompiledHere,
-            ReturningDescription = !calleeCompiledHere && returning is { } described ? ActivationDescriptions.OfPlace(described, host.OoClasses, ctx.Edition.Edition) : null,
+            ReturningDescription = !calleeCompiledHere && returning is { } described ? ActivationDescriptions.OfPlace(described, host.OoClasses) : null,
         };
     }
 
@@ -1020,7 +1020,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
     /// this compilation group compiles (<see cref="BoundCallProgram.CalleeCompiledHere"/>).</summary>
     internal static BoundCallArg Described(StatementBinder host, SymbolTable symbols, BoundCallArg arg, EditionInfo edition) => arg with
     {
-        Description = ActivationDescriptions.OfCallArgument(arg, symbols.Prototypes.ProgramRestrictionOf(arg.ProgramAddress), host.OoClasses, edition),
+        Description = ActivationDescriptions.OfCallArgument(arg, symbols.Prototypes.ProgramRestrictionOf(arg.ProgramAddress), host.OoClasses),
     };
 
     /// <summary>Bind ONE address-identifier argument (ISO §2023:8.4.3.1.2 identifier Format 9; §2023:14.9.4.3 SR3/SR4)

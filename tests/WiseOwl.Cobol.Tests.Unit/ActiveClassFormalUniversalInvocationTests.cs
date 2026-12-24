@@ -75,14 +75,14 @@ public sealed class ActiveClassFormalUniversalInvocationTests
             ExceptionState.OoUniversalChecking = true;
             // The activated method's half is off: no exception condition exists (§2023:14.9.23.4 GR7c "both") and the
             // invocation proceeds.
-            CobolObject.CheckActiveClassFormal(false, "INVOKE 'M'", argument, ActiveFormal);
+            Assert.True(UniversalInvocation.Binds(null!, "INVOKE 'M'", false, [new CobolInvokeArg(argument)], null, [ActiveFormal], null));
 
             ExceptionState.OoUniversalChecking = false;
-            CobolObject.CheckActiveClassFormal(true, "INVOKE 'M'", argument, ActiveFormal);
+            Assert.True(UniversalInvocation.Binds(null!, "INVOKE 'M'", true, [new CobolInvokeArg(argument)], null, [ActiveFormal], null));
 
             ExceptionState.OoUniversalChecking = true;
             var raised = Assert.Throws<CobolFatalException>(
-                () => CobolObject.CheckActiveClassFormal(true, "INVOKE 'M'", argument, ActiveFormal));
+                () => UniversalInvocation.Binds(null!, "INVOKE 'M'", true, [new CobolInvokeArg(argument)], null, [ActiveFormal], null));
             Assert.Equal("EC-OO-UNIVERSAL", raised.EcName);
         });
     }

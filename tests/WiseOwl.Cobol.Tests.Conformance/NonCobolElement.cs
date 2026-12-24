@@ -26,10 +26,10 @@ internal static class NonCobolElement
     /// reference format the text is written in (<see cref="TestSourceFormat"/>; a witness of a 1985 row passes
     /// <see cref="InitialReferenceFormat.Fixed"/>), and <paramref name="backend"/> the back end, null for the one in force.</summary>
     public static void CompileCobol(string dir, string name, string source, int dialect = 2023,
-        InitialReferenceFormat format = TestSourceFormat.Inline, BackendId? backend = null)
+        InitialReferenceFormat format = TestSourceFormat.Inline, BackendId? backend = null, bool definitions = false)
     {
         string src = CompiledProgramCache.StageSource(Path.Combine(dir, name + ".cob"), source);
-        var r = CompiledProgramCache.Compile(new CompilerDriver.Options(src, EditionInfo.Of(dialect), Path.Combine(dir, name + ".dll"), SourceFormat: format), backend);
+        var r = CompiledProgramCache.Compile(new CompilerDriver.Options(src, EditionInfo.Of(dialect), Path.Combine(dir, name + ".dll"), SourceFormat: format, RepositoryDefinitions: definitions), backend);
         Assert.True(r.Success, $"compile {name}: {string.Join("; ", r.Errors)}");
     }
 
