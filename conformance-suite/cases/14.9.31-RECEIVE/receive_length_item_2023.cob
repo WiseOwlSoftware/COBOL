@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-4, A.3-15, A.3-23]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:14.9.31.3 SR3: "Data-name-2 shall be an integer data item of the class numeric." The item is of usage display with and
 *> without a sign, binary, packed-decimal and national. No message is sent to this run unit, so no RECEIVE is executed.

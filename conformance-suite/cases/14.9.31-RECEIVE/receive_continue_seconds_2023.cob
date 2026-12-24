@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.3-4]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.31.4 GR2: "If the CONTINUE phrase is specified, the
       *> RECEIVE statement execution is completed either when the
