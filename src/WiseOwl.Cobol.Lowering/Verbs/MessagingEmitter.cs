@@ -104,7 +104,7 @@ internal sealed class MessagingEmitter(EmitContext ctx, NumericRenderer num, EcS
         // "The slots follow" (design section 4.4): a token names a tag of the SENDING run unit, so each tag the store decoded is resolved against the
         // slots the message carries beside its image (AsyncMessaging.Resolved), position for position, and the vector is stored back.
         if (MessagingEmitterFacts.HoldsTags(n.Into))
-            received.Add(tree.Places.WriteGroupLeaves(n.Into, b.Call(RuntimeRefs.AsyncMessaging.Resolved, null, tree.Places.ImagedGroupLeaves(n.Into), Slots())));
+            received.Add(tree.Places.WriteGroupLeaves(n.Into, b.Call(RuntimeRefs.AsyncMessaging.Resolved, null, tree.Places.GroupLeaves(n.Into), Slots())));
         // §2023:14.6.11 GR7: the run unit's end answers an unanswered message with spaces of identifier-1's size, and an area with no allocated maximum has the
         // size the store just recreated it to (its dynamic tables at the message's occurrences, raised to each FROM minimum), which only its current image states.
         if (unbounded)

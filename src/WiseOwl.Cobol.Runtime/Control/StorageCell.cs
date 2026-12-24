@@ -160,11 +160,15 @@ public sealed class StorageCell
     /// EXTERNAL sharing, ADDRESS OF aliasing and <c>SET ADDRESS OF</c> re-pointing all mean "two descriptions
     /// of ONE storage area", so a pointer member re-pointed through one description must be visible through
     /// every other. A per-instance field could not do that.</para>
-    /// <para>⛔ AN UNWRITTEN SLOT READS NULL, AND THAT *IS* §2023:14.9.3.4 GR9 — "data items of class object or
-    /// class pointer in the allocated storage are initialized to null" — realized by construction rather
-    /// than by a seeding loop that a future allocation path could forget. The table is allocated lazily, so
+    /// <para>⛔ THE POSITIONS DECIDE where the value has an image (a pointer, a message tag): a slot answers only while its positions
+    /// hold the image it was stored with, and other positions are decoded (<c>CobolPtr.SlotRead</c>). An object reference has no
+    /// image, so its slot alone holds it, and an unwritten one reads null (§2023:14.9.3.4 GR9). The table is allocated lazily, so
     /// a cell with no managed member costs one null field.</para></summary>
-    private Dictionary<int, object?>? _slots;
+    private Dictionary<int, Slot>? _slots;
+
+    /// <summary>A managed value and the storage image its positions were given with it; null for a value that has none (an object reference, a
+    /// variable-length component).</summary>
+    private readonly record struct Slot(object? Value, string? Image = null);
 
     /// <summary>The receiving-reference record of a formal's fresh area while a boundary watches it
     /// (<see cref="ReceivingReferences"/>): one mark per character position of <see cref="Ref"/>, and the record of each
@@ -210,11 +214,36 @@ public sealed class StorageCell
     /// <summary>The managed value at <paramref name="byteOffset"/>, or <see langword="null"/> when nothing
     /// has been stored there (ISO §2023:14.9.3.4 GR9's null initial state — see <see cref="_slots"/>).</summary>
     public object? SlotAt(int byteOffset) =>
-        _slots is { } m && m.TryGetValue(byteOffset, out object? v) ? v : null;
+        _slots is { } m && m.TryGetValue(byteOffset, out var slot) ? slot.Value : null;
 
     /// <summary>Store a managed value at <paramref name="byteOffset"/> — the receiving twin of
-    /// <see cref="SlotAt"/>.</summary>
-    public void SetSlotAt(int byteOffset, object? value) => (_slots ??= [])[byteOffset] = value;
+    /// <see cref="SlotAt"/> - that has no storage image.</summary>
+    public void SetSlotAt(int byteOffset, object? value) => SetSlotAt(byteOffset, value, null);
+
+    /// <summary>Store a managed value whose positions the caller gives <paramref name="image"/>, null when the value has none.</summary>
+    internal void SetSlotAt(int byteOffset, object? value, string? image) => (_slots ??= [])[byteOffset] = new Slot(value, image);
+
+    /// <summary>The managed value whose storage image the positions at <paramref name="byteOffset"/> still hold. False when nothing was stored there, or
+    /// when a store through another description of the area changed the positions since: the positions are the storage, the slot only remembers
+    /// the reference they were written from.</summary>
+    internal bool TryStandingSlot(int byteOffset, out object? value)
+    {
+        if (_slots is { } m && m.TryGetValue(byteOffset, out var slot)
+            && (slot.Image is null || PositionsAt(byteOffset, slot.Image.Length).SequenceEqual(slot.Image)))
+        {
+            value = slot.Value;
+            return true;
+        }
+        value = null;
+        return false;
+    }
+
+    /// <summary>The <paramref name="width"/> positions at <paramref name="byteOffset"/>, or none when the area does not hold them all.</summary>
+    internal ReadOnlySpan<char> PositionsAt(int byteOffset, int width)
+    {
+        var all = _area.Characters;
+        return byteOffset >= 0 && byteOffset <= all.Length - width ? all.Slice(byteOffset, width) : default;
+    }
 
     /// <summary>⛔ A DETACHED COPY OF THE AREA <paramref name="width"/> positions from <paramref name="offset"/>: a new cell holding those characters of <see cref="Ref"/> and the managed slots keyed inside them, each
     /// shifted to the same position of the copy. It is ISO §2023:14.2.3 GR9's record "allocated by the activating runtime
@@ -233,8 +262,8 @@ public sealed class StorageCell
         int at = checked((int)offset);
         var copy = new StorageCell(new string(_area.Characters.Slice(at, width)));
         if (_slots is { } m)
-            foreach (var (key, value) in m)
-                if (key >= at && key < at + width) copy.SetSlotAt(key - at, value);
+            foreach (var (key, slot) in m)
+                if (key >= at && key < at + width) copy.SetSlotAt(key - at, slot.Value, slot.Image);
         for (int k = 0; k < components; k++) copy.SetComponent(k, CopiedComponent(dynBase + k));
         return copy;
     }
@@ -246,8 +275,8 @@ public sealed class StorageCell
     {
         var copy = new StorageCell(Ref);
         if (_slots is { } m)
-            foreach (var (key, value) in m)
-                copy.SetSlotAt(key, value is CobolDynTable<StorageCell> table ? table.CopyOf(static e => e.CopyWhole()) : value);
+            foreach (var (key, slot) in m)
+                copy.SetSlotAt(key, slot.Value is CobolDynTable<StorageCell> table ? table.CopyOf(static e => e.CopyWhole()) : slot.Value, slot.Image);
         return copy;
     }
 
@@ -279,8 +308,8 @@ public sealed class StorageCell
         if (_slots is { } m)
             foreach (int key in m.Keys.Where(k => k >= at && k < at + width).ToList()) m.Remove(key);
         if (source._slots is { } s)
-            foreach (var (key, value) in s)
-                if (key >= 0) SetSlotAt(key + at, value);
+            foreach (var (key, slot) in s)
+                if (key >= 0) SetSlotAt(key + at, slot.Value, slot.Image);
         for (int k = 0; k < components; k++)
             SetComponent(dynBase + k, source.SlotAt(TableKey(k)) ?? source.SlotAt(DynKey(k)));
     }
