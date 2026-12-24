@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: 'N' ANY LENGTH must be PIC X, PIC U, PIC N or PIC #", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "compile: 'N' ANY LENGTH must be PIC X, PIC U, PIC N or PIC #", "cause": "unclassified", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: 'N' ANY LENGTH must be PIC X, PIC U, PIC N or PIC #"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "compile: 'N' ANY LENGTH must be PIC X, PIC U, PIC N or PIC #"}}}
