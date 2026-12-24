@@ -3,14 +3,12 @@
       *> rules: [SR-13.10.3-1]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2023:13.10.3 SR1 (Constant entry). An output test: the program
-      *> must translate and run at 2023 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. Placed from
-      *> written and run by the 2023 hand audit of the API drafts
-      *> (checked against the 2023 text, §2023:13.10.3 SR1) by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:13.10.3 SR1: the operand 12.50 is one numeric literal, so
+      *> it is a literal and no arithmetic-expression, and C-PRICE is
+      *> written as 12.50 (§2023:13.10.4 GR1). C-N is an OCCURS integer.
+      *> Fails if the operand is taken as an arithmetic-expression: the
+      *> constant is then an integer literal (§2023:13.10.4 GR3).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CONSTLIT.
        DATA DIVISION.

@@ -15,9 +15,8 @@
       *>    2014-GR-14.9.46.3-5, 2014-GR-14.9.46.3-4,
       *>    2014-GR-14.9.46.3-6]
       *> accept: {from: 2002}
-      *> requires: [A.4.14]
+      *> requires: [A.3-46, A.4.14]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.50 VALIDATE (§2002:14.8.46, a required element
       *> at 2002), its CONTENT VALIDATION stage: the CLASS clause

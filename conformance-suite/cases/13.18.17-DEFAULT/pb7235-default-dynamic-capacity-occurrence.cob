@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb7235-default-dynamic-capacity-occurrence
-      *> rules: [GR-13.18.17.4-1, GR-13.18.17.4-2, GR-13.18.64.4-3, GR-13.18.18.4-3]
+      *> rules: [GR-13.18.17.4-1, GR-13.18.17.4-2, GR-13.18.64.4-3,
+      *>    GR-13.18.18.4-3, DOC-A.4.14-2, DOC-A.4.14-8]
       *> accept: {from: 2023}
       *> requires: [A.4.4, A.4.14]
       *> source-format: fixed

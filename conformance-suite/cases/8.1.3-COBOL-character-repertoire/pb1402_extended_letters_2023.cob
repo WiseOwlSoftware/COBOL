@@ -1,12 +1,10 @@
 *>--- conformance-case
 *> id: pb1402_extended_letters_2023
 *> rules: [GR-8.1.3.2-3, GR-8.1.3.2-4, DOC-A.1-20, GR-8.1.1-p3,
-*>    GR-8.1.2-p7, DOC-A.4.6-1, GR-8.1.3.1-p2, GR-C.2-p1, SR-B.1-p2,
-*>    DOC-A.3-38]
+*>    GR-8.1.2-p7, DOC-A.4.6-1, GR-8.1.3.1-p2, GR-C.2-p1, SR-B.1-p2]
 *> accept: {from: 2023}
 *> requires: [A.4.6]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1402 - the COBOL 2023 Annex B and Annex C (ISO 8.1.3.2 GR4; 8.3.2.1). U+0131 and
       *> U+03C2 no longer fold (Annex E.2 item 14), so each names a word of its own; E.3.3 items 5 and 6
@@ -28,12 +26,12 @@
        01 A・B            PIC X    VALUE "M".
        PROCEDURE DIVISION.
        ANFANG.
-           DISPLAY ıtem item.
-           DISPLAY xς xσ.
-           DISPLAY größe.
-           DISPLAY 𞤢𞤣.
-           DISPLAY café.
-           DISPLAY K-wert.
-           DISPLAY a・b.
+           IF ıtem = "D" AND item = "I" DISPLAY "DI" END-IF.
+           IF xς = "F" AND xσ = "S" DISPLAY "FS" END-IF.
+           IF größe = "BIG" DISPLAY "BIG" END-IF.
+           IF 𞤢𞤣 = "A" DISPLAY "A" END-IF.
+           IF café = "C" DISPLAY "C" END-IF.
+           IF K-wert = "K" DISPLAY "K" END-IF.
+           IF a・b = "M" DISPLAY "M" END-IF.
            STOP RUN.
        END PROGRAM PB1402XM.
