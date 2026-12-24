@@ -16617,6 +16617,12 @@
     "why": "The one INSPECT replaces a one-character literal by a one-character literal; no size mismatch at run time."
    }
   },
+  "suite14_indexed_delete_by_key": {
+   "F.1-2": {
+    "reached": false,
+    "why": "The 23 shown is a random or dynamic DELETE of an absent prime record key, a meaning 23 has at 1985 and keeps at 2002; no 42, 48, 5x or 6x value arises, so the output is unchanged."
+   }
+  },
   "suite14_inspect_converting_signed_operand": {
    "VCR-7.113": {
     "reached": false,
