@@ -3,7 +3,6 @@
       *> rules: [FMT-12.4.6.2]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB7770 - a second period after the SAME clause's
       *> sentence. The 2023 format (§2023:12.4.6.2) prints two groups,

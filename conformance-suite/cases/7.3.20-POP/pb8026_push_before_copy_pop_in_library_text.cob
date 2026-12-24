@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> files: [PB8026Q.cpy]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:7.3.20.4 GR1: "If directive-name is specified and there was
       *> a previously executed PUSH directive that stored the state of the
@@ -15,13 +14,16 @@
       *> statement (§2023:7.3.24.3 GR3), and its POP restores the fixed form
       *> the PUSH before the COPY statement saved. A SOURCE FORMAT directive
       *> follows the COPY statement, so nothing rests on the format there.
+      *> Fails if the POP in library text restores nothing (the comment
+      *> line of the library text is read in free form) or the library
+      *> text does not begin in free form.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB8026B.
        PROCEDURE DIVISION.
        MAIN-PARA.
        >>PUSH SOURCE
        >>SOURCE FORMAT IS FREE
-DISPLAY "FREE"
+DISPLAY "FREE".
 COPY PB8026Q.
        >>SOURCE FORMAT IS FIXED
 000100     DISPLAY "FIXED"

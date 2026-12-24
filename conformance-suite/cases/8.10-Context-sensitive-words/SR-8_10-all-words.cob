@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: SR-8_10-all-words
       *> rules: [SR-8.10-T1.1, SR-8.10-T1.2, SR-8.10-T1.3,
-      *>     SR-8.10-T1.10, SR-8.10-T1.14, SR-8.10-T1.20, SR-8.10-T1.22,
-      *>     SR-8.10-T2.6, SR-8.10-T3.12, SR-8.10-T3.16, SR-8.10-T3.24,
+      *>    SR-8.10-T1.10, SR-8.10-T1.14, SR-8.10-T1.20, SR-8.10-T1.22,
+      *>    SR-8.10-T2.6, SR-8.10-T3.12, SR-8.10-T3.16, SR-8.10-T3.24,
       *>    SR-8.10-T1.4, SR-8.10-T1.5, SR-8.10-T1.7, SR-8.10-T1.8,
       *>    SR-8.10-T1.12, SR-8.10-T1.16, SR-8.10-T1.18, SR-8.10-T1.19,
       *>    SR-8.10-T1.23, SR-8.10-T1.24, SR-8.10-T1.25, SR-8.10-T1.27,
@@ -22,17 +22,19 @@
       *>    SR-8.10-T3.27, SR-8.10-T3.28, SR-8.10-T3.30, SR-8.10-T3.31,
       *>    SR-8.10-T4.1, SR-8.10-T4.2, SR-8.10-T3.5, SR-8.10-T3.7,
       *>    SR-8.10-T3.9, SR-8.10-T3.10, SR-8.10-T3.13, SR-8.10-T3.15,
-      *>    SR-8.10-T3.29, SR-8.10-T4.3]
+      *>    SR-8.10-T3.29, SR-8.10-T4.3, SR-8.10-T2.25]
       *> accept: {from: 2023}
       *> requires: [A.3-2, A.3-3, A.3-12, A.3-13]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.10. Every context-sensitive word of the 8.10 table is a
       *> user-defined word outside its context: each is declared as a
       *> data item and read back. An output test: the program must
       *> translate and run at 2023 and DISPLAY exactly the lines its
       *> .out holds.
+      *> Fails if a word is reserved outside its context (the entry is
+      *> refused), or names no item: the word is shown and the count
+      *> falls.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CTXALL.
        DATA DIVISION.

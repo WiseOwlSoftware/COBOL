@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-SR-8_3_1_1_3-p1-legal
-      *> rules: [2002-SR-8.3.1.1.3-p1, 2014-SR-8.3.1.1.3-p1]
-      *> accept: [2002, 2014]
+      *> rules: [2002-SR-8.3.1.1.3-p1, 2014-SR-8.3.1.1.3-p1,
+      *>    SR-8.3.2.4.1-p1]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:8.3.1.1.3 p1 (COBOL words). An output test: the program
@@ -9,6 +10,9 @@
       *> its .out holds, the outcome the rule requires. Placed from the
       *> audit's draft, confirmed by scripts/spec/place_witnesses.py
       *> (kb/Work PB4995).
+      *> §2023:8.3.2.4.1 p1 is the same rule. Fails if a name that only
+      *> contains a reserved word is refused, or a reserved word stops
+      *> being one in its statement.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RSVWORD.
        DATA DIVISION.

@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.4.5]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:7.3.15.4 GR4 k flags "a figurative constant specified in the VALUE clause of a data item with no specified
 *> length". The length of an item with a DYNAMIC LENGTH clause "can vary" (§2023:13.18.19.4 GR1), so its description

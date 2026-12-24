@@ -2,12 +2,21 @@
       *> id: scope_file_connector_persists
       *> rules: [GR-8.6.4-p6, GR-9.1.4-p2, GR-8.6.4-p2, GR-8.6.4-p5]
       *> accept: {from: 2023}
+      *> requires: [A.4.12]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2023:8.6.4: a file connector of a program that is not initial
-      *> keeps its open mode between activations; CANCEL ends that, and
-      *> an initial program starts it closed.
+      *> §2023:8.6.4: "The initial state of a file connector is that it
+      *> is not in an open mode", and its last-used state is that of
+      *> the last time it was modified. The connector of a program that
+      *> is not initial keeps its open mode between activations, so the
+      *> second OPEN gives 41; after CANCEL it is in the initial state
+      *> again and the OPEN gives 00. An initial program finds its
+      *> connector in the initial state in each activation. The USE
+      *> procedure ends with RESUME, so that the run unit goes on after
+      *> the status 41 (§2023:14.9.33).
+      *> Fails if the connector is closed between two activations,
+      *> stays open after CANCEL, or stays open for the initial
+      *> program.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MAINPX3.
        PROCEDURE DIVISION.
@@ -34,6 +43,14 @@
        WORKING-STORAGE SECTION.
        01 FS PIC XX.
        PROCEDURE DIVISION.
+       DECLARATIVES.
+       ERR-S SECTION.
+           USE AFTER STANDARD ERROR PROCEDURE ON F.
+       ERR-P.
+           RESUME AT NEXT STATEMENT.
+       END DECLARATIVES.
+       MAIN-S SECTION.
+       MAIN-P.
            OPEN OUTPUT F
            DISPLAY "PLAIN " FS
            GOBACK.
@@ -53,6 +70,14 @@
        WORKING-STORAGE SECTION.
        01 FS PIC XX.
        PROCEDURE DIVISION.
+       DECLARATIVES.
+       ERR-S SECTION.
+           USE AFTER STANDARD ERROR PROCEDURE ON G.
+       ERR-P.
+           RESUME AT NEXT STATEMENT.
+       END DECLARATIVES.
+       MAIN-S SECTION.
+       MAIN-P.
            OPEN OUTPUT G
            DISPLAY "INIT " FS
            GOBACK.

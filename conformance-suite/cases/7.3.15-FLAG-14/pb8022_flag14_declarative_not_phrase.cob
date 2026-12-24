@@ -4,12 +4,13 @@
 *> accept: {from: 2023}
 *> requires: [A.3-32, A.3-36]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:7.3.15.4 GR4 d: an input-output statement that can be specified with an INVALID KEY phrase and "is specified
 *> without that phrase", and a READ without its AT END phrase, are flagged when a declarative for the open mode is
 *> specified. NOT INVALID KEY and NOT AT END are other phrases, so each READ is without the phrase, and the
 *> declarative runs for it (§2023:9.1.14). WiseOwl's warning is COBOL1621.
+*> Fails if a READ with NOT AT END or NOT INVALID KEY is not flagged, or the declarative does not run for the at
+*> end condition and the invalid key condition of the empty file.
 identification division.
 program-id. PB8022A.
 environment division.
@@ -30,8 +31,7 @@ m1.
   close k
   open i-o k
 >>flag-14 i-o-declarative on
+  read k next not at end display "FOUND" end-read
   move "zzzz" to kk
   read k not invalid key display "FOUND" end-read
-  move low-values to kk
-  read k next not at end display "FOUND" end-read
   stop run.

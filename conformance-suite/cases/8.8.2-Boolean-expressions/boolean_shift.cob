@@ -5,27 +5,34 @@
 *>    GR-8.7.2-p1]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:8.8.2 GR8 — boolean shift operators (COBOL-2023). Logical B-SHIFT-L/R fill boolean 0; circular
       *> B-SHIFT-LC/RC rotate. The result length = the first operand's length (rule 9). Annex A Table A.2 oracle
       *> (A = 1100): B-SHIFT-L 3 = 0000, B-SHIFT-R 3 = 0001, B-SHIFT-LC 3 = 0110, B-SHIFT-RC 3 = 1001.
+*> Fails if a shift goes the other way, is circular where it is not (or the reverse), or is done another number of
+*> times.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. BSHIFT.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 A   PIC 1(4) VALUE B"1100".
        01 R   PIC 1(4).
+       01 RX  PIC X(4).
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE R = A B-SHIFT-L 3.
-           DISPLAY "SL3=" R.
+           MOVE R TO RX.
+           DISPLAY "SL3=" RX.
            COMPUTE R = A B-SHIFT-R 3.
-           DISPLAY "SR3=" R.
+           MOVE R TO RX.
+           DISPLAY "SR3=" RX.
            COMPUTE R = A B-SHIFT-LC 3.
-           DISPLAY "SLC=" R.
+           MOVE R TO RX.
+           DISPLAY "SLC=" RX.
            COMPUTE R = A B-SHIFT-RC 3.
-           DISPLAY "SRC=" R.
+           MOVE R TO RX.
+           DISPLAY "SRC=" RX.
            COMPUTE R = A B-SHIFT-L 1.
-           DISPLAY "SL1=" R.
+           MOVE R TO RX.
+           DISPLAY "SL1=" RX.
            STOP RUN.

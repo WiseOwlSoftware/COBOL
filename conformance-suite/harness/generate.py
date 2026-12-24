@@ -153,7 +153,7 @@ FIELDS = {
     "id": "scalar", "rules": "list", "accept": "editions", "flag": "map", "control": "scalar", "requires": "list",
     "implementor-defined": "list", "files": "list", "source-format": "scalar", "portable": "scalar",
     "constructs": "list", "build": "list", "servers": "map", "stdin": "scalar", "output-file": "map",
-    "environment": "map", "libraries": "map",
+    "environment": "map", "libraries": "map", "termination": "scalar",
 }
 #: The prefix of every variable an `environment` map may name (§3.1): the runtime's own configuration variables, the only
 #: ones a WiseOwl test has a reason to set before its run.
@@ -260,6 +260,9 @@ class Case:
     #: The test's declared output file (§3.1 `output-file`): `(name in the run directory, expected-content file beside the
     #: test)`, None for a test that declares none.
     output_file: tuple[str, str] | None = None
+    #: How the test's run unit is to tell the operating system it ended (§3.2 `termination`, one of `config.TERMINATIONS`), None for a
+    #: test that says nothing of it, whose exit status is not judged.
+    termination: str | None = None
     #: Where the program (or a library text it copies) executes an ACCEPT that reads standard input, `(path, line)`, None
     #: when it executes none (`cobol_source.device_accepts`); read once so `check_cases` needs the Case alone.
     device_accept_at: tuple[Path | str, int] | None = None
@@ -687,7 +690,7 @@ class Reader:
             files=files, libraries=libraries,
             constructs=tuple(self._shaped(rel, h, "constructs", "list") or ()),
             portable=portable_value is None, marked_line=None, withdrawn_at=frozenset(withdrawn_at),
-            build=build, stdin=stdin, output_file=output_file,
+            build=build, stdin=stdin, output_file=output_file, termination=self._termination(rel, h, accept),
             servers=self._servers(rel, h, tree, test_id, files, build),
             environment=self._environment(rel, h, tree, accept))
         self.sources[test_id] = text
@@ -730,6 +733,23 @@ class Reader:
                         kept.append(text)
                 out.append((name, tuple(kept)))
         return tuple(out)
+
+    def _termination(self, rel: Path, h: Header, accept: tuple[str, ...]) -> str | None:
+        """A test's `termination` (§3.2): how its run unit indicates to the operating system that it ended, one of
+        `config.TERMINATIONS`. Only an accepted test runs, and only an edition whose annex makes the indication an element
+        (`config.TERMINATION_ELEMENT`) asks for one, so a test of an earlier edition declares none."""
+        value = self._shaped(rel, h, "termination", "scalar")
+        if value is None:
+            return None
+        line = h.lines["termination"]
+        if value not in config.TERMINATIONS:
+            self.refuse(rel, line, f"termination is {' or '.join(config.TERMINATIONS)}, not {value!r} (§3.2)")
+            return None
+        if not accept:
+            self.refuse(rel, line, "termination on a test no edition accepts: it is never run, so nothing ends")
+        if silent := [e for e in accept if not requires.applies(config.TERMINATION_ELEMENT, e, {})]:
+            self.refuse(rel, line, f"termination at {', '.join(silent)}, whose text asks for no indication of how a run unit ended (§3.2)")
+        return value
 
     def _run_files(self, rel: Path, h: Header, test_id: str, accept: tuple[str, ...],
                    files: Iterable[str]) -> tuple[str | None, tuple[str, str] | None]:
@@ -1480,6 +1500,8 @@ def entry_for(case: Case, edition: str, inputs: Inputs) -> dict[str, Any]:
             entry["environment"] = dict(case.environment)
         if case.output_file is not None:
             entry["output-file"] = {"name": case.output_file[0], "expected": _posix(folder / case.output_file[1])}
+        if case.termination is not None:
+            entry["termination"] = case.termination
     else:
         assert case.flag is not None and case.marked_line is not None
         entry.update({"expect": "flag", "flag": case.flag.kind, "line": case.marked_line, "control": case.control})
@@ -2126,6 +2148,10 @@ def self_test() -> int:
             ["id: env", "rules: [GR-1.1.1-1]", "accept: {from: 2023}",
              "environment: {WISEOWL_COBOL_MCS_SCHEDULED: T1, WISEOWL_COBOL_X1: \"a b\"}", "source-format: fixed"], _PROGRAM),
         "wiseowl/cases/1.1.1-Rule/env.out": "x\n",
+        # How the run unit ends (§3.2 `termination`): the declared indication reaches the entry; a test that declares none has no key.
+        "wiseowl/cases/1.1.1-Rule/ends.cob": _fixed(
+            ["id: ends", "rules: [GR-1.1.1-1]", "accept: {from: 2023}", "termination: error", "source-format: fixed"], _PROGRAM),
+        "wiseowl/cases/1.1.1-Rule/ends.out": "x\n",
         "wiseowl/cases/1.1.1-Rule/U1.cbl": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. U1.\n",
         "wiseowl/cases/1.1.1-Rule/U2.cbl": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. U2.\n",
         # The standard input and the output file a test declares (§3.1, kb/Work PB5755, PB5765): each reaches its entry as
@@ -2231,6 +2257,8 @@ def self_test() -> int:
                   "space); a test that sets none has no key",
                   list(w2023["env"]["environment"].items()) == [("WISEOWL_COBOL_MCS_SCHEDULED", "T1"), ("WISEOWL_COBOL_X1", "a b")]
                   and "environment" not in w2023["own"], w2023["env"])
+            check("arm: a test's declared termination reaches its entry, and a test that declares none has no key",
+                  w2023["ends"]["termination"] == "error" and "termination" not in w2023["own"], w2023["ends"])
             check("arm: a test's declared standard input and output file reach its entry as suite-relative paths, and a test "
                   "that declares neither has no key",
                   w2023["fed"]["stdin"] == unit + "fed.in"
@@ -2811,6 +2839,7 @@ def self_test() -> int:
                                                      "a file plays one part in the run"),
                "stdin declared twice": ("rf-twice", ["stdin: fed.in", "stdin: fed.in"], _PROGRAM,
                                         "the field 'stdin' twice"),
+               "a termination of no known kind": ("rf-ends", ["termination: abnormal"], _PROGRAM, "termination is normal or error, not 'abnormal'"),
                "an output file whose expected content is missing": (
                    "rf-nox", ["output-file: {name: R.DAT, expected: gone.exp}"], _PROGRAM,
                    "output-file expected names 'gone.exp', which is not beside the test"),
@@ -2849,6 +2878,13 @@ def self_test() -> int:
                                                       "       SPECIAL-NAMES.", "           SYSIN IS SIN."] + _PROGRAM[2:9]
                    + ["           ACCEPT W-A FROM SIN"] + _PROGRAM[9:], "with no `stdin` declared"),
            }.items()},
+        "a termination on a test no edition accepts": (
+            "wiseowl/cases/1.1.1-Rule/rf-ends-unrun.cob",
+            _fixed(["id: rf-ends-unrun", "rules: [GR-1.1.1-4]", "termination: error", "source-format: fixed"], _PROGRAM), "it is never run, so nothing ends"),
+        "a termination at an edition whose text asks for no indication": (
+            "wiseowl/cases/1.1.1-Rule/rf-ends-85.cob",
+            _fixed(["id: rf-ends-85", "rules: [GR-1.1.1-4]", "accept: {from: 85}", "termination: normal", "source-format: fixed"], _PROGRAM),
+            "termination at 85, whose text asks for no indication"),
         "stdin on a test no edition accepts": ("wiseowl/cases/1.1.1-Rule/rf-unrun.cob",
                                                _fixed(["id: rf-unrun", "rules: [GR-1.1.1-4]", "stdin: fed.in",
                                                        "source-format: fixed"], _PROGRAM), "no edition accepts"),

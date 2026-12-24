@@ -7,7 +7,6 @@
       *> accept: {from: 2002}
       *> requires: [A.4.14]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB7890.
       *> §2023:13.18.57.4 GR1: "The effect of the TYPE clause is as
@@ -37,6 +36,8 @@
       *> - 6: VALIDATE-STATUS clauses apply in the order specified, the
       *>  type's standing where the TYPE clause stands: A writes its
       *>  own first, so "O"; B writes it last, so the type's "T".
+      *> Fails if a name in a clause of the type names the item of
+      *> another copy instead of the one of its own.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB7890A.
        DATA DIVISION.

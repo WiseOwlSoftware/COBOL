@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: 2002-SR-8_4_5_3-p5
       *> rules: [2002-SR-8.4.5.3-p5, 2014-SR-8.4.5.3-p5,
-      *>    2014-SR-8.4.5.3-p1]
-      *> accept: [2002, 2014]
+      *>    2014-SR-8.4.5.3-p1, SR-8.4.6.4-p5]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:8.4.5.3 p5 (Scope of names). An output test: the program
@@ -10,6 +10,8 @@
       *> its .out holds, the outcome the rule requires. Placed from the
       *> audit's draft, confirmed by scripts/spec/place_witnesses.py
       *> (kb/Work PB4995).
+      *> §2023:8.4.6.4 p5 is the same rule. Fails if the class-name of
+      *> the containing program is unknown in the contained one.
 000100 IDENTIFICATION DIVISION.
 000200 CLASS-ID. FOO.
 000300 END CLASS FOO.

@@ -2,7 +2,7 @@
       *> id: l1c12_hex_national_no_character
       *> rules: [GR-8.3.3.5.4-5, DOC-A.1-97, DOC-A.1-98,
       *>    2014-DOC-A.1-88, 2014-DOC-A.1-89, 2014-GR-8.3.1.2.4.3-5]
-      *> accept: [2002, 2014]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---
