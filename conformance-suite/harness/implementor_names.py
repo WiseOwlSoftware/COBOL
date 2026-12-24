@@ -1,7 +1,8 @@
 """The names only the implementor gives, as a portable test writes them (DESIGN-conformance-suite.md §3.3; kb/Work PB9168).
 
-A computer-name, a switch-name, a feature-name, a device-name, the operand of a LOCALE clause and the operand of an ORDER TABLE clause are the
-implementor's: the text says which places of a program hold one, and leaves to each implementation which ones it accepts
+A computer-name, a switch-name, a feature-name, a device-name, an entry-convention-name and the operands of a LOCALE, an ORDER
+TABLE and a RECORD DELIMITER clause are the implementor's: the text says which places of a program hold one, and leaves to
+each implementation which ones it accepts
 (§1985:C.2 items 8, 9 and 12; §2002:12.2.6.2 SR8 and 12.2.6.3 GR5, GR17; §2014:12.3.6.2 SR8 and 12.3.6.3 GR5, GR17;
 §2023:12.3.7.3 SR8 and 12.3.7.4 GR5, GR17). So no test that writes one out is a program every implementation accepts. A test
 writes a PLACEHOLDER instead, and the harness writes the name the compiler's adapter supplies (`implementor-names`) over it
@@ -39,6 +40,8 @@ SUITE_OTHER_LC_MONETARY = "SUITE-OTHER-LC-MONETARY"
 SUITE_LOCALE_NAME = "SUITE-LOCALE-NAME"
 SUITE_LOCALE_MISSING = "SUITE-LOCALE-MISSING"
 SUITE_ORDER_TABLE = "SUITE-ORDER-TABLE"
+SUITE_RECORD_DELIMITER = "SUITE-RECORD-DELIMITER"
+SUITE_ENTRY_CONVENTION = "SUITE-ENTRY-CONVENTION"
 
 #: The two forms of a value: a system-name, a COBOL word of the basic letters, digits and hyphens, at most 30 long, neither
 #: beginning nor ending with a hyphen and holding a letter (the shape every edition gives one before the implementor's own rules
@@ -79,6 +82,10 @@ PLACEHOLDERS: dict[str, Placeholder] = {
     SUITE_LOCALE_MISSING: Placeholder(LITERAL, "a literal the LOCALE clause accepts though no locale of it is available when the "
                                                "program runs"),
     SUITE_ORDER_TABLE: Placeholder(LITERAL, "a literal of an ORDER TABLE clause that names an ordering table the compiler has"),
+    SUITE_RECORD_DELIMITER: Placeholder(SYSTEM_NAME, "a feature-name the RECORD DELIMITER clause accepts for a sequential file of "
+                                                     "variable-length records, whose program may write and read the file"),
+    SUITE_ENTRY_CONVENTION: Placeholder(SYSTEM_NAME, "an entry-convention-name under which a COBOL program activates a program or a "
+                                                     "function as it does without the ENTRY-CONVENTION clause"),
 }
 
 #: The characters of a COBOL word (letters, digits, hyphen and, from 2002, underscore); a run of them is one word to the

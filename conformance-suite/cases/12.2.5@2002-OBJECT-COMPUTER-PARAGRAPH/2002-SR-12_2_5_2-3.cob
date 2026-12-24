@@ -5,37 +5,52 @@
       *> requires: [A.4.9]
       *> source-format: fixed
       *>---
-      *> §2002:12.2.5.2 SR3 (OBJECT-COMPUTER paragraph). An output test:
-      *> the program must translate and run at 2002 and DISPLAY exactly
-      *> the lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by the review pass of the suite-2002 stage
-      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
-      *> Format: CHARACTER CLASSIFICATION {IS locale-phrase-1
-      *> [locale-phrase-2] | FOR ALPHANUMERIC IS locale-phrase-1}; 'IS
-      *> LOC-1 FOR ALPHANUMERIC' fits neither; by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
-000100 IDENTIFICATION DIVISION.
-000200 PROGRAM-ID. OCLOC.
-000300 ENVIRONMENT DIVISION.
-000400 CONFIGURATION SECTION.
-000500 OBJECT-COMPUTER.
-000600     CHARACTER CLASSIFICATION FOR ALPHANUMERIC IS LOC-1.
-000700 SPECIAL-NAMES.
-000800     LOCALE LOC-1 IS "C".
-000900 DATA DIVISION.
-001000 WORKING-STORAGE SECTION.
-001100 01 WS-NUM PIC X(3) VALUE "123".
-001200 01 WS-TXT PIC X(3) VALUE "1A3".
-001300 PROCEDURE DIVISION.
-001400 MAIN-PARA.
-001500     IF WS-NUM IS NUMERIC
-001600         DISPLAY "NUM OK"
-001700     ELSE
-001800         DISPLAY "NUM BAD"
-001900     END-IF
-002000     IF WS-TXT IS NUMERIC
-002100         DISPLAY "TXT BAD"
-002200     ELSE
-002300         DISPLAY "TXT OK"
-002400     END-IF
-002500     STOP RUN.
+      *> §2002:12.2.5.2 SR3: "Locale-name-1 and locale-name-2 shall be
+      *> locale names defined in the SPECIAL-NAMES paragraph."
+      *> LOC-1 and LOC-2 are defined there and stand in the two places
+      *> of the CHARACTER CLASSIFICATION clause: the first program
+      *> writes both, the second the first of them after FOR
+      *> ALPHANUMERIC. The harness promises that the two locales map
+      *> the basic letters differently, so the upper-case letters of
+      *> the one program are not those of the other. The letters are
+      *> the locales' and are not shown. A program refused, or a
+      *> clause that is ignored, fails.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OCLOC.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER.
+           CHARACTER CLASSIFICATION IS LOC-1 LOC-2.
+       SPECIAL-NAMES.
+           LOCALE LOC-1 IS SUITE-LOCALE
+           LOCALE LOC-2 IS SUITE-OTHER-LC-CTYPE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 LETTERS PIC X(26) VALUE "abcdefghijklmnopqrstuvwxyz".
+       01 A PIC X(80).
+       01 B PIC X(80).
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           MOVE FUNCTION UPPER-CASE (LETTERS) TO A
+           CALL "OCLOCB" USING LETTERS B
+           IF A = B DISPLAY "ONE CLASSIFICATION"
+           ELSE DISPLAY "TWO CLASSIFICATIONS" END-IF
+           STOP RUN.
+       END PROGRAM OCLOC.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OCLOCB.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER.
+           CHARACTER CLASSIFICATION FOR ALPHANUMERIC IS LOC-2.
+       SPECIAL-NAMES.
+           LOCALE LOC-2 IS SUITE-OTHER-LC-CTYPE.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 LETTERS PIC X(26).
+       01 B PIC X(80).
+       PROCEDURE DIVISION USING LETTERS B.
+       MAIN-PARA.
+           MOVE FUNCTION UPPER-CASE (LETTERS) TO B
+           GOBACK.
+       END PROGRAM OCLOCB.
