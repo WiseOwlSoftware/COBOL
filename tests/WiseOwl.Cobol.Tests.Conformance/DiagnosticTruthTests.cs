@@ -128,12 +128,12 @@ public sealed class DiagnosticTruthTests
     public void AMistakeBesideAConstructTheEditionLacks_KeepsItsMessage() =>
         Assert.Equal("COBOL1639@9,17 COBOL0900@9,43", Places(Program("PERFORM VARYING NOWHERE FROM 1 BY 1 UNTIL EXIT\nEXIT PERFORM\nEND-PERFORM\nSTOP RUN."), 2014));
 
-    /// <summary>FIND-STRING begins in COBOL-2023, and so do the rules about its arguments (§2023:15.37.3 AR1).</summary>
+    /// <summary>FIND-STRING begins in COBOL-2023, and so do the rules about its arguments (§2023:15.37.3 AR1). The refusal stands at the function-identifier.</summary>
     [Fact]
     public void AFunctionTheEditionLacks_HasNoArgumentRules()
     {
         string source = Program("MOVE FUNCTION FIND-STRING(\"AB\" \"B\" \"X\") TO A.\nSTOP RUN.");
-        foreach (int edition in (int[])[2002, 2014]) Assert.Equal($"{edition} COBOL1502@9,1", $"{edition} {Places(source, edition)}");
+        foreach (int edition in (int[])[2002, 2014]) Assert.Equal($"{edition} COBOL1502@9,6", $"{edition} {Places(source, edition)}");
         Assert.StartsWith("COBOL1627@9,", Places(source, 2023));
     }
 
