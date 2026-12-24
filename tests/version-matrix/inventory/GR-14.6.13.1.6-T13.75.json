@@ -3,7 +3,7 @@
  "rule-digest": "d848d9cc5954",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#McsNoRequester",
- "test-ref": "conformance:cases/_unassigned/pb3149_ec_mcs_no_requester_table13; conformance:cases/14.9.31-RECEIVE/receive-no-requester",
+ "test-ref": "conformance:cases/_unassigned/pb3149_ec_mcs_no_requester_table13; conformance:wiseowl/cases/14.9.31-RECEIVE/receive-no-requester",
  "editions": "2023",
- "notes": "§2023:14.6.13.1.6 Table 13: nonfatal. AFTER RAISE prints (fails if fatal); RECEIVE raises it with no requestor."
+ "notes": "§2023:14.6.13.1.6 Table 13: nonfatal. AFTER RAISE prints (fails if fatal); RECEIVE raises it with no requestor. retired-witness: conformance:cases/14.9.31-RECEIVE/receive-no-requester (its result is WiseOwl COBOL's choice (D-MCS-NR), so it moved to the wiseowl tests)"
 }

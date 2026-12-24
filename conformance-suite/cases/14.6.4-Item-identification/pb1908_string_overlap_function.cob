@@ -1,11 +1,12 @@
       *>--- conformance-case
       *> id: pb1908_string_overlap_function
-      *> rules: [GR-14.9.43.4-10, 2002-GR-14.8.39.3-10,
-      *>     2014-GR-14.9.39.3-10]
+      *> rules: [GR-14.6.4-p2, 2014-GR-14.6.4-p2, 2002-GR-14.5.4-p2]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---
-      *> §2023:14.9.43.4 GR10 is the same rule in 2023. A function's
+      *> §2023:14.6.4: "the identifiers within a statement are
+      *> evaluated in left to right order as the first operation of the
+      *> execution of that statement." A function's
       *> result is no storage of identifier-3, so the result is
       *> defined. Fails if the function is evaluated after the receiver
       *> is changed.

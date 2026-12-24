@@ -1,12 +1,10 @@
       *>--- conformance-case
       *> id: suite14_release_shorter_record
-      *> rules: [GR-14.9.32.4-6, 2014-GR-14.9.30.3-6,
-      *>     2014-GR-13.18.33.3-3, 2014-GR-13.4.5-p1]
-      *> accept: {from: 2002}
+      *> rules: [2014-GR-13.18.33.3-3, 2014-GR-13.4.5-p1]
+      *> accept: [2014]
       *> source-format: fixed
       *>---
-      *> §2023:14.9.32.4 GR6 is the same rule in 2023. Only the bytes
-      *> within record-name-1 are shown; the others are undefined.
+      *> Only the bytes within record-name-1 are shown; the others are undefined.
       *> Fails if one of those is lost or a longer record is cut.
       *> A sort file with a record description of four characters, A, and
       *> one of ten, B. The two describe the same area (§2014:13.18.33.3
