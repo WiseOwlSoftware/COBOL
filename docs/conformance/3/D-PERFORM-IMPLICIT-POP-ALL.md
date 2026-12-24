@@ -7,5 +7,5 @@
   switch format and write END-PERFORM in the layout of the format it started in. A line that holds no END-PERFORM
   in the format the handler specified (a comment there, text past margin R) may hold the phrase in the format saved, and the
   rule is circular for it: the phrase restores the format that makes it one. **Pinned choice:** the line is what the
-  format in force makes of it wherever the program is legal so, and otherwise the last such line of the sentence for which it is legal is
+  format in force makes of it wherever the text parses so, and otherwise the last such line of the sentence with which it parses is
   the phrase (`DESIGN-frontend-grammar.md`). The phrase may be written by a REPLACE statement or a REPLACING phrase.

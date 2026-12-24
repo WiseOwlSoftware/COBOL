@@ -1661,8 +1661,10 @@ code:
     (`ImplicitOpFixedPoint`): a line is what the format in force makes of it as long as the text goes on rightly. Where the text goes
     wrong (an error of the pass, a PERFORM that its sentence leaves without its END-PERFORM, an END-PERFORM read in another format
     than its PERFORM saved), the last line before that place that may be a phrase is taken as one, and a pass reads the text again;
-    where that text goes wrong too, the lines before it are tried, backwards to the start of the sentence. A sentence read whole is
-    settled. No line is judged by its look: a comment, text past margin R, a literal or a word of a COPY statement in the one format
+    where that text goes wrong too, the lines before it are tried, backwards to the start of the sentence. One sentence may hold several
+    phrases (a handler in a handler, a PERFORM in imperative-statement-1), and they are added in the order of the text, so each set of
+    lines is read once. A sentence read whole is settled. "Goes wrong" is a question of the parse: a reading that parses and breaks a
+    syntax rule the binder checks is kept (kb/Work PB9021). No line is judged by its look: a comment, text past margin R, a literal or a word of a COPY statement in the one format
     may be the phrase in the other, and only the text after it says. When no line helps, the failure is the source's own: it is
     conceded, and the text after it is read by the same rule, so the source's errors are reported and no others. The answer is
     then the reading that went on furthest. A word that a REPLACE statement or a REPLACING phrase may make END-PERFORM of
@@ -1670,7 +1672,7 @@ code:
     that tries the line say what it is: no second reading of the text manipulation rules is made. An error is attributed to its
     resultant line, or to the inclusion whose conversion reported it, for one library text may be brought in twice. The search
     parses nothing of its own and each pass is linear in the text; a program none of whose handlers changes the format is
-    read once, one with a misread phrase once more for it, and an erroneous sentence at most `MaxTrials` times. The tokens also place
+    read once, one with a misread phrase once more for it, and an erroneous sentence at most `MaxTrials` times, plus once for each further failure. The tokens also place
     the ops of a pass that did not parse, so no recovered tree is asked. Each reading re-runs while its text places ops it did not
     run with (each run settles at least one more bracket; at most `SpeculationBound`, the directives the text holds, plus two), and
     the diagnostics are those of the pass that settles; when none does, those of the first that did not parse. The TURN OFF ALL half is
