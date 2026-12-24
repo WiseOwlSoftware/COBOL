@@ -83,7 +83,7 @@ public sealed class HostEntryShapeDriftTests : WiseOwlCobolTestBase
         // the factory is a node (kb/Work PB6912 step 3b); while the field around it is text, its hole prints as an operand, parenthesized
         var initializer = seed.Declaration.Variables.Single().Initializer!.Value;
         string factory = (initializer is ParenthesizedExpressionSyntax parenthesized ? parenthesized.Expression : initializer).ToString();
-        Assert.StartsWith("static () => new StorageCell { Ref = ", factory);
+        Assert.StartsWith("static () => new StorageCell(", factory);
         Assert.Contains(WiseOwl.Cobol.Runtime.PointerImage.NullImage.Replace("\0", "\\0"), factory);   // the const prints as its literal: eight NUL positions
         Assert.Contains(both.Members.OfType<FieldDeclarationSyntax>(), f => f.Declaration.Variables.Any(v => factory.Contains(v.Identifier.Text) && v.Identifier.Text.StartsWith("_P_", StringComparison.Ordinal)));
 

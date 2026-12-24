@@ -77,9 +77,12 @@ public static class CobolBits
     /// (<see cref="CobolString.Window"/>: a position below zero, a null image) is the empty value.</para>
     /// </summary>
     [GeneratedCodeCallable]
-    public static string ReadWindow(string? image, int startBit, int count)
+    public static string ReadWindow(string? image, int startBit, int count) => image is null ? "" : ReadWindow(image.AsSpan(), startBit, count);
+
+    /// <summary>The read rule of <see cref="ReadWindow(string?, int, int)"/> over the characters <paramref name="image"/>, whatever holds them.</summary>
+    internal static string ReadWindow(ReadOnlySpan<char> image, int startBit, int count)
     {
-        if (image is null || startBit < 0) return "";
+        if (startBit < 0) return "";
         var bits = new char[count];
         for (int i = 0; i < count; i++)
         {
@@ -104,8 +107,14 @@ public static class CobolBits
     {
         if (image is null || startBit < 0) return image ?? "";
         var edit = new ImageEdit(image);   // the one copy-on-write edit
-        Blit(edit.Chars, startBit, bits, bits.Length);
+        StoreWindow(edit.Chars, startBit, bits);
         return edit.ToImage();
+    }
+
+    /// <summary>The store rule of <see cref="WriteWindow"/>, made in place in the characters <paramref name="image"/>.</summary>
+    internal static void StoreWindow(Span<char> image, int startBit, string bits)
+    {
+        if (startBit >= 0) Blit(image, startBit, bits, bits.Length);
     }
 
     /// <summary>

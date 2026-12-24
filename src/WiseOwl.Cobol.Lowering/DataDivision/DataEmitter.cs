@@ -126,22 +126,14 @@ internal sealed class DataEmitter
     /// condition-name TO TRUE or FALSE, INITIALIZE's VALUE phrase).</summary>
     public EmitExpr ValueOf(DataItem item, string raw) => _values.InitializerFrom(item, raw);
 
-    /// <summary>The SEED image of one EXTERNAL record's run-unit cell — the expression handed to
-    /// <c>ExternalStore.Cell(name, seed)</c>. ⛔ THE ONE COMPOSER, because there are TWO call sites that must
-    /// agree: the backing property (<c>OoEmitter.ExternalBackings</c>) and the ADDRESS-OF cell reference
-    /// (<c>PtrEmitter</c>). Whichever runs first CREATES the cell, so a divergence between them would make the
-    /// record's initial content depend on statement order. A plain external item seeds with the category
+    /// <summary>The factory of one EXTERNAL record's run-unit cell — the expression handed to
+    /// <c>ExternalStore.Cell(name, create)</c>. ⛔ A FACTORY, NEVER THE IMAGE: every reference to the record names its cell
+    /// through that call, and the area is composed once, when the run unit creates the cell, never per reference
+    /// (kb/Work PB9227). A plain external item seeds with the category
     /// DEFAULT image (§2023:13.18.63.4 GR4a — its VALUE takes effect only during INITIALIZE); a CONSTANT RECORD seeds
     /// with its §2023:13.18.15.4 GR1 INITIALIZE-composed image (§2023:11.9.10.4 GR7, the one external item initialized at
     /// initial state; the recipe is chosen at the root by <see cref="ValueInitializer.RecipeFor"/>).
-    /// <para>The seed is the record's image (<see cref="ImageInitializer.AreaImage"/>), or, when the record has a dynamic-length
-    /// half to seed (only a CONSTANT RECORD's VALUE does, §2023:13.18.63.4 GR4a), the factory of the fresh
-    /// cell holding both (<see cref="ImageInitializer.NewCell"/>) — seeded ONCE, when the run unit creates the cell.</para></summary>
-    public EmitExpr ExternalCellSeed(CallExternalBacking ext)
-    {
-        bool values = ext.Record.IsConstantRecord;
-        return _images.HasCellDynSeeds(ext.Record, values)
-            ? CellFactory(_images.NewCell(ext.Record, ext.Width, values))
-            : _images.AreaImage(ext.Record, ext.Width, values);
-    }
+    /// <para>The fresh cell holds the record's image and its dynamic-length half (<see cref="ImageInitializer.NewCell"/>; only a CONSTANT
+    /// RECORD's VALUE seeds one, §2023:13.18.63.4 GR4a).</para></summary>
+    public EmitExpr ExternalCellFactory(CallExternalBacking ext) => CellFactory(_images.NewCell(ext.Record, ext.Width, ext.Record.IsConstantRecord));
 }
