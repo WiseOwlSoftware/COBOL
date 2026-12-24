@@ -1,0 +1,43 @@
+      *>--- conformance-case
+      *> id: level_1_and_77_bit_items_at_the_first_bit
+      *> rules: [GR-8.5.1.6.3-p3]
+      *> accept: {from: 2023}
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2023:8.5.1.6.3: "Alignment of elementary bit data items of
+      *> level 1 or level 77 and a level 1 bit group are at the first
+      *> bit of a byte." A level 1 bit item E, a level 77 one F and a
+      *> level 1 bit group G, each based, take the address of the
+      *> character item X, which is that of a byte (§2023:8.5.1.6.1).
+      *> So all three begin at the same bit: a value moved to one of
+      *> them is the value that the other two hold.
+      *> Fails if one of the three begins at another bit of the byte:
+      *> it holds another value.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. C8BBIT1.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  X PIC X VALUE SPACE.
+       01  E PIC 1(4) USAGE BIT BASED.
+       77  F PIC 1(4) USAGE BIT BASED.
+       01  G GROUP-USAGE BIT BASED.
+           05  G1 PIC 1(3).
+           05  G2 PIC 1.
+       PROCEDURE DIVISION.
+       MAIN-P.
+           SET ADDRESS OF E TO ADDRESS OF X
+           SET ADDRESS OF F TO ADDRESS OF X
+           SET ADDRESS OF G TO ADDRESS OF X
+           MOVE B"0110" TO E
+           IF F = B"0110" DISPLAY "77 AS 01"
+           ELSE DISPLAY "77 ELSEWHERE" END-IF
+           IF G1 = B"011" AND G2 = B"0" DISPLAY "GROUP AS 01"
+           ELSE DISPLAY "GROUP ELSEWHERE" END-IF
+           MOVE B"1001" TO G
+           IF E = B"1001" DISPLAY "01 AS GROUP"
+           ELSE DISPLAY "01 ELSEWHERE" END-IF
+           MOVE B"0101" TO F
+           IF E = B"0101" AND G = B"0101" DISPLAY "BOTH AS 77"
+           ELSE DISPLAY "BOTH ELSEWHERE" END-IF
+           STOP RUN.

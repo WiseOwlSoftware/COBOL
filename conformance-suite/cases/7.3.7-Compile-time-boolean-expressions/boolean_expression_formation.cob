@@ -26,6 +26,8 @@
       *>        1100 B-SHIFT-RC 2 = 0011; 1100 B-SHIFT-L 1 = 1000; INTEGER(2.5) = 2, 1100 B-SHIFT-RC 2 = 0011;
       *>        1100 B-SHIFT-LC +1 = 1001 (rule 8: circular left moves the leftmost digit to the right end).
       *>   RT9  INTEGER-OF-BOOLEAN((B"1010")) = 10 — the parenthesized literal is a boolean argument too.
+*> Fails if a parenthesized operand is not taken as boolean, the order of the operations is another one, or an
+*> integer literal, item or function is refused or misread as the second operand of a shift.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. W66BXF.
        DATA DIVISION.

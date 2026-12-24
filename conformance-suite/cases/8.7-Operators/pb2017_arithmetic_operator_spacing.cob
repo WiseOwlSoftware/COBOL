@@ -4,8 +4,9 @@
       *>    GR-8.7.1-T1.3, GR-8.7.1-T1.4, GR-8.7.1-T1.5, GR-8.7.1-T2.2]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
+      *> Fails if an operator does another operation, or one of the
+      *> spellings is refused.
       * kb/Work PB2017 - the SPACING of the arithmetic operators.
       * ISO 8.7.1: the arithmetic operators are "specific COBOL
       *   characters that shall be preceded by a space and followed by
@@ -46,6 +47,7 @@
        01 T-TABLE REDEFINES TT.
           05 T PIC 9 OCCURS 3 TIMES.
        01 I PIC 9 VALUE 1.
+       01 TX PIC X.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE R = A + B * 2 - 1.
@@ -79,6 +81,7 @@
                B.
            MOVE R TO E
            DISPLAY E.
-           DISPLAY T (I + 1).
+           MOVE T (I + 1) TO TX.
+           DISPLAY TX.
            STOP RUN.
        END PROGRAM PB2017P1.

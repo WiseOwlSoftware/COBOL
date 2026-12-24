@@ -25,6 +25,8 @@
       *>   K3 1 = 1 OR 1 = 2 XOR 1 = 1 = T OR (F XOR T) = TRUE (OR-first grouping would give FALSE);
       *>   K4 1 = 1 XOR 1 = 1 AND 1 = 2 = T XOR (T AND F) = TRUE (XOR-first grouping would give FALSE);
       *>   K5 NOT 1 = 2 XOR 1 = 2 = (NOT F) XOR F = TRUE.
+*> Fails if a tail takes another subject or operator than the last preceding one, or NOT is lost: the counts of the
+*> line change.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. W68ABX.
        DATA DIVISION.
