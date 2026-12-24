@@ -2105,6 +2105,90 @@
       "quote": "The attributes of screen items are set as specified in the screen description entry",
       "argument": "The attributes show on the terminal alone, also those that a SET statement changes (its format 6: BELL, BLINK, HIGHLIGHT, LOWLIGHT, REVERSE-VIDEO, UNDERLINE) and that the initial state restores. No statement returns an attribute: an ACCEPT screen returns the values of the TO and USING items, the CRT status and the cursor locator, and a DISPLAY screen whether it was successful (§2002:14.8.10.3 GR18), and none of them depends on an attribute.",
       "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-3.jsonl"
+    },
+    "GR-14.2.3-13": {
+      "citation": "§2023:14.2.3 GR13",
+      "quote": "the implementor shall specify the restrictions and mechanisms for all supported language products",
+      "argument": "The rule applies when the activating or activated runtime element is not COBOL. No portable program contains one, and an implementation need support no other language; the compiler does not see the other element, so there is nothing to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-statements.jsonl"
+    },
+    "GR-14.9.1.4-2": {
+      "citation": "§2023:14.9.1.4 GR2",
+      "quote": "The implementor shall define, for each device, the size of a data transfer",
+      "argument": "A duty of the implementor. The size is the implementor's, no statement or function returns it, and the only effect of it a program can show, where a long transfer is divided, rests on the size itself.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-statements.jsonl"
+    },
+    "GR-14.9.1.4-5": {
+      "citation": "§2023:14.9.1.4 GR5",
+      "quote": "The implementor shall specify the device that is used if the FROM phrase is not specified",
+      "argument": "A duty of the implementor: to say which device an ACCEPT without FROM reads. The device is no value a program can read; what the program receives is what the device holds, so a program that reads the input the suite gives it shows the implementor's choice of that input and nothing of the duty.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-statements.jsonl"
+    },
+    "GR-14.9.11.4-2": {
+      "citation": "§2023:14.9.11.4 GR2",
+      "quote": "The implementor shall define, for each device, the size of a data transfer",
+      "argument": "A duty of the implementor. The size is the implementor's, nothing returns it, and the only effect of it a program can show is the division of a long item, which rests on the size itself. The one test that claims the row, l1_display_transfer_size, shows a DISPLAY of 2000 characters on one line, which another size of transfer would divide.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-statements.jsonl"
+    },
+    "GR-14.9.11.4-7": {
+      "citation": "§2023:14.9.11.4 GR7",
+      "quote": "the format in which its contents are displayed is defined by the implementor",
+      "argument": "The whole rule hands the output of DISPLAY of a variable-length group to the implementor: no output line of such a statement is one every implementation gives. That the statement is accepted is syntax, not this rule.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-statements.jsonl"
+    },
+    "GR-14.9.10.4-17": {
+      "citation": "§2023:14.9.10.4 GR17",
+      "quote": "If the storage medium for the file does not allow file deletion",
+      "argument": "The rule acts only on a file whose storage medium does not allow deletion. Which media an implementation supports, and whether any of them forbids deletion, is outside the language; no clause of the file control entry names such a medium and no statement makes one. A file on a medium that allows deletion is not the case named, and its rules are rows of their own.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-statements.jsonl"
+    },
+    "GR-14.9.10.4-19": {
+      "citation": "§2023:14.9.10.4 GR19",
+      "quote": "The implementor shall define which of the fixed-file attributes are validated during the execution of the DELETE FILE statement",
+      "argument": "A duty of the implementor, and the set may be empty or full, and may vary with the organization or medium. A DELETE FILE through an entry whose attributes differ from the file's is successful in one conforming implementation and has status 39 in another, so no output separates a conforming one from another. The one test that claims the row, delete_file_attribute_set_empty, shows that WiseOwl's set is empty.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-statements.jsonl"
+    },
+    "GR-14.9.18.4-9": {
+      "citation": "§2023:14.9.18.4 GR9",
+      "quote": "if such a capability exists within the operating system unless error termination has been indicated by an implementor-defined mechanism",
+      "argument": "The indication follows the end of the run unit, depends on the operating system and on a mechanism of the implementor, and no statement can read it.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-statements.jsonl"
+    },
+    "GR-14.9.42.4-4": {
+      "citation": "§2023:14.9.42.4 GR4",
+      "quote": "if such a capability exists within the operating system unless error termination has been indicated by an implementor-defined mechanism",
+      "argument": "The indication follows the end of the run unit, depends on the operating system and on a mechanism of the implementor, and no statement can read it.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-statements.jsonl"
+    },
+    "GR-14.9.42.4-5": {
+      "citation": "§2023:14.9.42.4 GR5",
+      "quote": "Any constraints on the value of literal-1 or the contents of the data item referenced by identifier-1 are defined by the implementor",
+      "argument": "The value is received by the operating system after the run unit has ended; no program reads it, and which values are allowed is the implementor's, so even the choice of a legal literal is not portable.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-statements.jsonl"
+    },
+    "GR-14.9.51.4-20": {
+      "citation": "§2023:9.1.13.6 GR3",
+      "quote": "The implementor specifies the manner in which these boundaries are defined",
+      "argument": "The boundaries are defined outside the program, and no statement or clause sets or reads them for a sequential file. How many records a file holds before the boundary is the medium's; a portable test cannot reach it. For a relative file the boundary that the program itself sets, the size of the relative key item, is GR33 c), a row of its own.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-statements.jsonl"
+    },
+    "GR-14.9.10.4-16": {
+      "citation": "§2023:9.1.13.6 GR6",
+      "quote": "The ability to detect this is processor dependent",
+      "argument": "The authority to delete a file is given and taken away outside the program, by the operating system or the file's owner. No clause of the file control entry and no statement states or changes it, so no program can bring the case about; a run in which the authority exists is not the case named.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-statements.jsonl"
+    },
+    "GR-14.9.31.4-3": {
+      "citation": "§2023:14.9.31.4 GR3",
+      "quote": "data-name-2 will contain the length, in alphanumeric characters, of the message received",
+      "argument": "A message is received only from another run unit, a requestor or a server. No statement starts a second run unit, and what identifies a server is the implementor's, so no portable program receives a message. WiseOwl's own suite runs a server beside the test (pb5527-receive-into-numeric-message-characters).",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-statements.jsonl"
+    },
+    "GR-14.9.38.4-8": {
+      "citation": "§2023:14.9.38.4 GR8",
+      "quote": "is sent to the requestor program",
+      "argument": "The rule acts when a server answers a message of a requestor. No statement starts a second run unit, and what identifies a server is the implementor's, so no portable program has a requestor to answer.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-statements.jsonl"
     }
   }
 }
