@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-7.2.10.2-1",
  "rule-digest": "d94a1a883775",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#Render",
  "test-ref": "conformance:cases/7.3.13-EVALUATE/directive_expressions",
+ "notes": "§2002:7.2.10.2 SR1: \"For descriptive purposes in these syntax rules, operand-1 refers to literal-1, arithmetic-expression-1, or boolean-expression-1 in format 1 and to the TRUE keyword in format 2; operand-2 refers to literal-2\". Observed at --std 2002: DEFINE variables read in IF, EVALUATE, a boolean expression and CONSTANT FROM, literal comparison by value and by length, and THRU beside THROUGH give the derived output. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (SR-7.3.13.3-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

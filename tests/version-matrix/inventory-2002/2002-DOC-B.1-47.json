@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-DOC-B.1-47",
  "rule-digest": "f604a8ac7072",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-47; src/WiseOwl.Cobol.Cli/Program.cs; src/WiseOwl.Cobol.Compiler/Binding/RepositoryResolver.cs#ResolveProgram; src/WiseOwl.Cobol.Compiler/Binding/RepositoryResolver.cs#ReportUnanswered; src/WiseOwl.Cobol.Compiler/Binding/Repository/RepositoryPublication.cs#EntryUnitsOf; src/WiseOwl.Cobol.Compiler/Binding/Repository/RepositoryIndexCache.cs#Program",
  "test-ref": "conformance:wiseowl/cases/12.3.8-REPOSITORY/pb2103_prototype_group_split_across_units",
+ "notes": "§2002:B.1 item 47: \"External repository (mechanism for specifying whether checking and updating occur)\". Observed at --std 2002: docs/conformance/10/2002-DOC-B.1-47.md documents the item at --std 2002. The test-ref cases were run at 2002 and pass. The code location after the register's entry is that of the linked rule (DOC-A.1-66).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

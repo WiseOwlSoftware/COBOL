@@ -148,7 +148,7 @@ internal static class ExternalFileConnectorRules
             var seen = new List<IReadOnlyList<FileEntrySegment>>();
             foreach (var f in conns)
             {
-                var mine = FileEntryIdentity.Segments(f, edition.Edition);
+                var mine = FileEntryIdentity.Segments(f);
                 var differing = seen.SelectMany(earlier => Enumerable.Range(0, mine.Count).Where(i => !mine[i].Agrees(earlier[i])))
                     .Select(i => (int?)i).FirstOrDefault();
                 seen.Add(mine);

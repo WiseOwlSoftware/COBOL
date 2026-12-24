@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-RV-15.21.3-2",
  "rule-digest": "0e3d51474751",
- "test-ref": "conformance:cases/15.26.4-Returned-value-rules/pb59_repertoire_identity",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#DisplayOf; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#Repertoire; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderStringNode",
+ "test-ref": "conformance:cases/15.26.4-Returned-value-rules/pb59_repertoire_identity; conformance:cases/15.26-DISPLAY-OF-function/display_of_with_or_without_correspondence",
+ "notes": "§2002:15.21.3 RV2: \"If argument-2 is specified, the alphanumeric substitution character is returned for each national character in argument-1 that has no corresponding alphanumeric character representation\". Observed at --std 2002: one character is returned for each, every native character corresponds (one 65,536 character set, DOC-A.1-31), so no substitution arises there; the test-ref shows the substitution cases. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (RV-15.26.4-2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

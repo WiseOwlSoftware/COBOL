@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-14.8.29.2-1",
  "rule-digest": "78ec508507d7",
- "test-ref": "conformance:cases/14.9.30-READ/pb337_into_receiver_admissible_2002",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckIntoReceiver; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#AdmitsIntoOperand; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#AdmitsIntoRecord; src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundTree.cs#IntoPhraseRules; src/WiseOwl.Cobol.Compiler/Binding/Model/ItemCategory.cs#IsAlphanumericOrNational; src/WiseOwl.Cobol.Compiler/Binding/Model/ItemCategory.cs#IsAlphanumericGroup; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/MoveBinder.cs#BindIntoPhrase",
+ "test-ref": "conformance:cases/14.9.30-READ/pb337_into_receiver_admissible_2002; conformance:cases/14.9.30-READ/pb337-read-into-not-admissible; conformance:cases/14.9.30-READ/pb850-read-into-alphanumeric-edited-record",
+ "notes": "§2002:14.8.29.2 SR1 \"The INTO phrase may be specified in a READ statement: a) If no record description entry ...\" Observed at 2002: with two records a numeric record or receiver is refused COBOL1994, groups, alphanumeric and national compile, and an alphabetic record is admitted by §2002:8.5.2.1; with none or one record any receiver compiles. Link right: SR-14.9.30.3-1 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

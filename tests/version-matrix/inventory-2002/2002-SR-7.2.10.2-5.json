@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-7.2.10.2-5",
  "rule-digest": "7bce4991c192",
- "test-ref": "conformance:cases/7.3.13-EVALUATE/pb1364-when-other-trailing-text-after-match",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#Render",
+ "test-ref": "conformance:cases/7.3.13-EVALUATE/pb1364-when-other-trailing-text-after-match; conformance:cases/7.2.10@2002-EVALUATE-DIRECTIVE/2002-SR-7_2_10_2-5",
+ "notes": "§2002:7.2.10.2 SR5: \">>WHEN OTHER shall begin on a new line and shall be specified entirely on that line\". Observed at --std 2002: the illegal forms are refused. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (SR-7.3.13.3-5).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

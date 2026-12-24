@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-IX.4.9.4-16",
  "rule-digest": "dd3e74715770",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#ReleaseOrdinals; src/WiseOwl.Cobol.Runtime/IO/KeyedStore.cs#Release; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Rewrite; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Fill; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#SelectSequentialRecord; src/WiseOwl.Cobol.Runtime/IO/Store/KeyOrders.cs#CompositeKeyOrder; src/WiseOwl.Cobol.Runtime/IO/RecordFraming.cs#EncodeFrame; src/WiseOwl.Cobol.Runtime/IO/RecordFraming.cs#DecodeFrame",
  "test-ref": "conformance:cases/14.9.51-WRITE/l1c38_write_alt_key_dup_order; conformance:cases/14.9.30-READ/pb2693_dup_orders_survive_close",
+ "notes": "§1985:IX.4.9.4 GR16: duplicates only with DUPLICATES (else 22), retrieved in release order. The code location is that of the linked rule (GR-14.9.51.4-40, GR-14.9.30.4-26).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

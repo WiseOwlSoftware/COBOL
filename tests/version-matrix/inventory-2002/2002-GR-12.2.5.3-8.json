@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-12.2.5.3-8",
  "rule-digest": "b748453c303e",
- "test-ref": "conformance:cases/12.3.6-OBJECT-COMPUTER/pb111_class_object_computer",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Globalization/CharacterClassification.cs#Resolve; src/WiseOwl.Cobol.Runtime/Globalization/LocaleFacts.cs#For; src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#DispatchEmitter; src/WiseOwl.Cobol.Lowering/Roslyn/ObjectComputerEmit.cs#ObjectComputerEmit",
+ "test-ref": "conformance:cases/12.3.6-OBJECT-COMPUTER/pb111_class_object_computer; conformance:cases/12.2.5@2002-OBJECT-COMPUTER-PARAGRAPH/2002-GR-12_2_5_3-8",
+ "notes": "§2002:12.2.5.3 GR8: \"The character classifications explicitly or implicitly established by the OBJECT-COMPUTER paragraph are effective with the initial state of the runtime modules to which they apply\". Observed at --std 2002: with a locale the class conditions follow its LC_CTYPE (a space is no letter there). The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (GR-12.3.6.4-8).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-13.16.21.2-2",
  "rule-digest": "e8f92d13282a",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause",
  "test-ref": "conformance:wiseowl/cases/13.18.23-FOREGROUND-COLOR/a42-screen-foreground-color",
+ "notes": "§2002:13.16.21.2 SR2: \"Integer-1 shall have a value in the range of 0 to 7.\" Screen handling is a processor-dependent element (§2002:B.3 item 1; §2002:3.1.5) not claimed at 2002 (docs/conformance/11/2002-DOC-B.3-1.md). Observed: a program with this construct is refused with COBOL1560, which names the section and the clause.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

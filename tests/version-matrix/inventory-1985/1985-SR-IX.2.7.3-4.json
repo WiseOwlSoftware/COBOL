@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-IX.2.7.3-4",
  "rule-digest": "eaa2bfc7ac20",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlKeyRules.cs#BeyondMinimum; src/WiseOwl.Cobol.Compiler/Binding/FileKeyOperands.cs#SourceOperands; src/WiseOwl.Cobol.Compiler/Binding/Model/FileKeyMatching.cs#KeyWindowOf",
  "test-ref": "conformance:cases/12.4.5.12-RECORD-KEY/pb1025-indexed-key-beyond-minimum",
+ "notes": "§1985:IX.2.7.3 SR4: \"If the indexed file contains variable length records, the prime record key must be ...\" Observed at --std 85: a prime key past the minimum size is refused, at the boundary accepted. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (SR-12.4.5.12.3-4).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

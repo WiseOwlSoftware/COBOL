@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-14.8.44.2-4",
  "rule-digest": "854b5ae8f7de",
- "test-ref": "conformance:cases/14.9.43-STRING/pb1181_string_unstring_screen_controls",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#BindUnstring; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#UnstringReceiverAllowed; src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#HasPScaling",
+ "test-ref": "conformance:cases/14.9.43-STRING/pb1181_string_unstring_screen_controls; conformance:cases/14.8.44@2002-UNSTRING-STATEMENT/r02-unstring-into-binary; conformance:cases/14.8.44@2002-UNSTRING-STATEMENT/r02-unstring-into-numeric-edited; conformance:cases/14.8.44@2002-UNSTRING-STATEMENT/r02-unstring-into-alphanumeric-edited; conformance:cases/14.8.44@2002-UNSTRING-STATEMENT/r02-unstring-into-scaled",
+ "notes": "§2002:14.8.44.2 SR4 \"Identifier-4 shall be described implicitly or explicitly as usage display and category alphabetic, alphanumeric, or numeric; ...\" Observed at 2002: edited, binary and P-scaled receivers are refused COBOL1626; alphabetic, signed and decimal DISPLAY and numeric NATIONAL compile. Link right: SR-14.9.48.3-4 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

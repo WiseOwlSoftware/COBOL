@@ -1385,10 +1385,14 @@ finding's evidence is under the rule that answers it (R1, R2, R3, R5, R6 and 2.2
      and STANDS IN for the slot, its ledger and `fresh` pages verified as step 3 verifies a DESCENDANT's, and the fence writes
      the lost slot again. (An EMPTY page 2 over two sound slots is the refused creation whose undo was refused page 2, 2.2.1.16: the
      slots are the file.) The OPEN is unsuccessful with '30' (§2023:9.1.13.6 GR1), and nothing is written, when no state can be named
-     without risking an older one: neither slot validates; one slot and page 2 do not (unless the lone slot is the empty store and no
-     page past the meta pages is a store page: an interrupted first creation); or the page 2 that stands in does not verify. So ONE
-     damaged meta page loses nothing, and two are '30'. One case is not told apart from a power loss and gives the last sync point
-     (2.2.1.2's contract): a file its run unit never closed whose page 2 alone is damaged;
+     without risking an older one: neither slot validates; one slot and page 2 do not; the page 2 that stands in does not verify; or page 2 alone does not validate
+     and the file holds a page past the meta pages with a generation above G + 1 (`PageIo.HoldsWorkAbove`, a scan of the file made in this case only).
+     A promotion at G is followed by its retirement at exactly G + 1, and every later statement stamps its pages above that, so such a page
+     belongs to a statement that only page 2 could name, and it may have been answered '00'. So ONE damaged meta page loses nothing in a file that was closed, and two are
+     '30'. The one state with an unreadable slot that opens is an interrupted FIRST creation: a file of 0 bytes gets page 2 first (→ sync), then the slots,
+     so two blank slots before an empty page 2 are the empty store, and a file cut short to any length is not that. What stays undetected is a page
+     that is whole and old: a page 2 replaced by its own earlier content is what a power loss leaves (2.2.1.2's contract), and so is a page of the last statements
+     that does not verify, which step 3 answers with the last sync point and a notice on standard error (`LostRecords.ReportOlderState`);
   2. the WORK slot W is classified by its base (`committed generation`) and its generation against G:
      - a DESCENDANT: W validates and its base equals G — the last completed statement of the history built on C;
      - the PROMOTION SOURCE: W validates, its base is below G and its generation equals G — the promotion copied W into C and
@@ -2554,7 +2558,7 @@ of 2.2.1.12's matrix or of its R-tests; a row with none would be a design defect
 | | after its page 2 | the records are as at the last COMMIT, the entry and its holdings gone; the READ locks go with the handle | none | the state is a completed statement's |
 | ROLLBACK on a file marked UNACKNOWLEDGED: the reversal if page 2 still carries t, then a promotion | at any point | as the reversal rows above | as the reversal rows above | the answer was not yet given; whichever state the medium keeps is one the owner was never told the opposite of |
 | A transaction's first change (the byte taken, then one statement: the entry, the UNDO tree, the record) | before page 2 | no entry; the byte went with the handle | nothing | the change is invisible; an entry is never visible without its byte having been taken first |
-| `OPEN OUTPUT` (creation, 2.2.1.4: the empty meta at N into the slot not holding the previous committed meta → sync → page 2 (→ sync, over a file longer than three pages) → the other slot → `SetLength` to three pages → sync) | before the commit slot's write was handed over (the reads included) | the previous file, untouched | the next OPEN finds the previous store (or, over a file with no store, answers '30'); OPEN OUTPUT recreates | the creating OPEN never began to change the file |
+| `OPEN OUTPUT` (creation, 2.2.1.4: over a file of 0 bytes page 2 first → sync → the two slots; else the empty meta at N into the slot not holding the previous committed meta → sync → page 2 (→ sync, over a file longer than three pages) → the other slot → `SetLength` to three pages → sync) | before the commit slot's write was handed over (the reads included) | the previous file, untouched | the next OPEN finds the previous store (or, over a file with no store, answers '30'); OPEN OUTPUT recreates | the creating OPEN never began to change the file |
 | | after the commit slot's write, at any later point | the commit slot holds the empty store at N, the higher generation; page 2, the other slot and the length as far as the creation got (an old page 2 is FOREIGN: its base is not N) | the next OPEN adopts the EMPTY store and fences it; power loss before the commit's sync: the slot lost → the previous file; after it: the empty store | §2023:14.9.27.4 GR18's file "contains no records"; the previous store's pages past three are reached by nothing and carry stamps below N |
 | Growth (a write at `page count`) | between the write and page 2 | the file is longer than `page count` | the next growth writes the same pages | pages past `page count` are reached by nothing |
 | Every sync point, power loss between two | — | the unsynced statements, or some of them | R3 refuses a lost or torn page at its read; R6 falls back to C when W fails | 2.2.1.2's contract: at most the statements since the last sync are lost, and never a torn state |

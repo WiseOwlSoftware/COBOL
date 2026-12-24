@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-14.8.22.2-18",
  "rule-digest": "e01e5b042606",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindInvocationArg; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindUniversalInvoke; src/WiseOwl.Cobol.Lowering/Verbs/OoStatements.cs#EmitUniversalInvoke",
  "test-ref": "conformance:cases/8.4.3.7-NULL-object-reference/pb1137_invoke_argument_forms",
+ "notes": "§2002:14.8.22.2 SR18 \"If identifier-3 references an address-identifier, identifier-3 is a sending operand.\" Observed at 2002: ADDRESS OF S as an argument was only sent: the method set its formal to NULL and S kept its address. Link right: SR-14.9.23.3-19 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

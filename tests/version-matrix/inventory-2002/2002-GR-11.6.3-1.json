@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-11.6.3-1",
  "rule-digest": "2965d0d14286",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/NamingConvention.cs#GetAccessorName; src/WiseOwl.Cobol.Compiler/Binding/Model/NamingConvention.cs#SetAccessorName; src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#Build",
  "test-ref": "conformance:cases/11.7-METHOD-ID/oo_property_methods",
+ "notes": "§2002:11.6.3 GR1: \"The name of the method declared by this method definition is determined as follows\". Observed at --std 2002: methods are reached by name through class, interface, universal and factory references; the AS name, not the word, is what INVOKE finds; property methods serve property references. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (GR-11.7.4-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-VI.5.8.3-5",
  "rule-digest": "f7d091119d9d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#ReportOccursOf; src/WiseOwl.Cobol.Compiler/Binding/Passes/OdoResolvePass.cs#OdoResolvePass",
  "test-ref": "conformance:cases/VI.5.8@1985-OCCURS-CLAUSE/g85_f07_05; conformance:cases/VI.5.8@1985-OCCURS-CLAUSE/g85_f07_06",
+ "notes": "§1985:VI.5.8.3 SR5: \"Where both integer-1 and integer-2 are used, integer-1 must be greater than or equal to zero and integer-2 must be greater than integer-1.\" Observed at --std 85: 3 TO 3, 4 TO 3 and -1 TO 3 refused; 0 TO 5 accepted. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (SR-13.18.38.3-16).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

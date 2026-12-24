@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VII.3.7.4-8",
  "rule-digest": "ce959e42745d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#LinageViolationStatus; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#BeginLinagePage; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#IoConditionName; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#IoConditionName; src/WiseOwl.Cobol.Runtime/IO/LinageControl.cs#EvaluateLinage; src/WiseOwl.Cobol.Runtime/IO/LinageControl.cs#BeginNextLogicalPage; src/WiseOwl.Cobol.Lowering/Verbs/FileRegistrationEmitter.cs#LinageArg",
  "test-ref": "conformance:cases/13.18.34-LINAGE/pb526_linage_ec_condition_85",
+ "notes": "§1985:VII.3.7.4 GR8: the footing data item taken at the same moments. The code location is that of the linked rule (GR-13.18.34.4-6).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

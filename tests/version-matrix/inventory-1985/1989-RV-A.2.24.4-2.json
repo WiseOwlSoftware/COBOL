@@ -1,7 +1,10 @@
 {
  "rule-id": "1989-RV-A.2.24.4-2",
  "rule-digest": "990c5ee6d1d2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/NumericProfile.cs#Mean; src/WiseOwl.Cobol.Compiler/Binding/Bound/IntrinsicCarrierRules.cs#Binary64ResultIsApproximation; src/WiseOwl.Cobol.Compiler/Binding/Bound/FunctionValueLane.cs#Of; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderDec; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderFloat",
  "test-ref": "conformance:cases/A.2.24@1985-MEAN-FUNCTION/g85_bf40_02",
+ "notes": "§1989:A.2.24.4 RV2 \"The returned value is defined as the sum of the argument-1 series divided by ...\" one, two and three values, (ALL) with others right. Link right: the linked rule has the same effect on a 1985 program.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

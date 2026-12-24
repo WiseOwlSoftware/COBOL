@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-12.3.4.14.2-1",
  "rule-digest": "6496e82bc134",
- "test-ref": "conformance:cases/12.4.5.14-RESERVE/pb643_reserve_areas_visibility",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RegisterReserve; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#InputOutputAreas; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#OpenReader; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#OpenWriter; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#TakeFileLock; src/WiseOwl.Cobol.Runtime/IO/Store/PageCache.cs#PageCache; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#Attach; src/WiseOwl.Cobol.Runtime/IO/KeyedStore.cs#AttachHandle; src/WiseOwl.Cobol.Runtime/IO/IoAreaSizing.cs#InputOutputAreaBuffer; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#BindFileControl; src/WiseOwl.Cobol.Lowering/Verbs/FileRegistrationEmitter.cs#AreaRegistrations",
+ "test-ref": "conformance:cases/12.4.5.14-RESERVE/pb643_reserve_areas_visibility; conformance:cases/12.4.5.14-RESERVE/pb643-reserve-beyond-limit",
+ "notes": "§2002:12.3.4.14.2 GR1: \"If the RESERVE clause is specified, the number of input-output areas allocated is equal to the value of integer-1\". Observed at --std 2002: RESERVE 5 AREAS and 1 AREA are accepted and the files work. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (GR-12.4.5.14.3-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

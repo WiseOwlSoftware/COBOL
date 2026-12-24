@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.8.26.3-12",
  "rule-digest": "11889f8cf457",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#OpenCore; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#ReadSequential; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#OpenCore; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#ResetPosition",
  "test-ref": "conformance:cases/14.9.27-OPEN/l1_open_position_input_io; conformance:cases/14.9.27-OPEN/open_no_rewind_positions_at_beginning",
+ "notes": "§2002:14.8.26.3 GR12 \"When the organization of the file referenced by file-name-1 is sequential or relative and the INPUT ...\" Observed at 2002: the first READ after OPEN gave the lowest existing relative record (3) and the lowest prime key, also after reopening. Link right: GR-14.9.27.4-14 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

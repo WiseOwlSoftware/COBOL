@@ -223,8 +223,20 @@ public closed class CobolParserCoreBase : Parser
     /// position is listed: the grammar and the edition's table hold both.</summary>
     public override void ExitRule()
     {
+        var rule = Context;
         try { HoldNameToItsFormat(); }
         finally { base.ExitRule(); }   // a refusal of the speculative pass is thrown, and each rule it leaves still ends
+        _limits.Exit(rule);
+    }
+
+    /// <summary>How deep the text being parsed is, held to what the compiler takes.</summary>
+    private readonly SourceLimits _limits = new();
+
+    /// <inheritdoc/>
+    public override void EnterRule(ParserRuleContext localctx, int state, int ruleIndex)
+    {
+        base.EnterRule(localctx, state, ruleIndex);
+        _limits.Enter(localctx, CurrentToken);
     }
 
     private void HoldNameToItsFormat()
@@ -1232,6 +1244,7 @@ public closed class CobolParserCoreBase : Parser
     {
         base.Reset();
         _diagnosedErrors = 0;
+        _limits?.Reset();   // ANTLR's constructor resets the parser before this class is initialized
         RestoreWordsReadAsNames();   // a new pass reads the source as written
         _freeGatedDeclarations = null;
         _declaredNames = null;

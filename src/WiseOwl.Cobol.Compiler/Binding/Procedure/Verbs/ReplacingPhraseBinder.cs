@@ -134,8 +134,12 @@ internal sealed class ReplacingPhraseBinder(BinderContext ctx, StatementBinder h
         if (anyMoveFormCategory && MoveTable16.SenderClassRefusal(value, ctx.Edition.Edition) is { } classRefusal)
         {
             ctx.Edition.Error(DiagnosticCatalog.InitializeReplacingMoveInvalid,
-                $"INITIALIZE REPLACING BY {senderText}: {ctx.Edition.Edition.CiteRule("§1985:VI.6.17.3 SR2", "§2023:14.9.20.3 SR4", y2002: "§2002:14.8.19.2 SR3", y2014: "§2014:14.9.19.2 SR3")} requires the implicit MOVE to be "
-                + $"valid, and {classRefusal}");
+                $"INITIALIZE REPLACING BY {senderText}: " + ctx.Edition.Edition.Cite(
+                    // COBOL-85 has one such class, index, and bars its data item from the statement itself.
+                    "§1985:VI.6.17.3 SR5: \"An index data item may not appear as an operand of an INITIALIZE statement\"",
+                    $"ISO §2023:14.9.20.3 SR4 requires the implicit MOVE to be valid, and {classRefusal}",
+                    y2002: $"ISO §2002:14.8.19.2 SR3 requires the implicit MOVE to be valid, and {classRefusal}",
+                    y2014: $"ISO §2014:14.9.19.2 SR3 requires the implicit MOVE to be valid, and {classRefusal}"));
             return;
         }
         foreach (var cat in InitializeCategories.All)

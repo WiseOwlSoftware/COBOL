@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-13.16.30.2-1",
  "rule-digest": "2535f37260e7",
- "test-ref": "conformance:cases/13.18.32-JUSTIFIED/SR-13_18_32_3-1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckPictureRequiredPass.cs#CheckElementaryOnlyClauses",
+ "test-ref": "conformance:cases/13.18.32-JUSTIFIED/SR-13_18_32_3-1; conformance:cases/13.16-Data-description/pb512-justified-on-a-group",
+ "notes": "§2002:13.16.30.2 SR1: \"The JUSTIFIED clause may be specified only at the elementary item level.\" Observed: 1 legal form(s) accepted (jr), 4 illegal form(s) refused (jgrp, jgrp2, jnum, jleft; COBOL1941, COBOL2403, COBOL2405).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

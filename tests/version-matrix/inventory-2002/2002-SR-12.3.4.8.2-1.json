@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-12.3.4.8.2-1",
  "rule-digest": "b45432187acb",
- "test-ref": "conformance:cases/12.4.5.9-LOCK-MODE/l1c17-lock-multiple-access-sequential; conformance:cases/12.4.5.9-LOCK-MODE/l1c17-lock-multiple-access-omitted; conformance:cases/12.4.5.9-LOCK-MODE/lock-mode-multiple-sequential",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#BindFileControl",
+ "test-ref": "conformance:cases/12.4.5.9-LOCK-MODE/l1c17-lock-multiple-access-sequential; conformance:cases/12.4.5.9-LOCK-MODE/l1c17-lock-multiple-access-omitted; conformance:cases/12.4.5.9-LOCK-MODE/lock-mode-multiple-sequential; conformance:cases/12.3.4.8@2002-LOCK-MODE-clause/2002-SR-12_3_4_8_2-1",
+ "notes": "§2002:12.3.4.8.2 SR1: \"The MULTIPLE phrase shall not be specified for a file described with sequential organization or sequential access mode\". Observed at --std 2002: MULTIPLE is refused with COBOL1512 for sequential organization or access, DYNAMIC is accepted. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (SR-12.4.5.9.3-2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

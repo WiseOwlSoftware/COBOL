@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-XIII.4.7.4-2",
  "rule-digest": "269089380c52",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#TerminateCore; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentOrPageHeadings; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#AdvancePage",
  "test-ref": "conformance:cases/XIII.4.7@1985-TERMINATE-STATEMENT/g85_f01_03",
+ "notes": "§1985:XIII.4.7.4 GR2 \"If no GENERATE statements have been executed for a report during the ...\". Observed at 85: the independent whole-report model rw.py (560 random 1985 reports, printed lines, counters after each GENERATE and USE trace compared) agrees with the program: 55 reports with no GENERATE print nothing and run no USE procedure. The named suite cases were run at 85 and pass. The code location is that of the linked rule (GR-14.9.46.4-2, GR-13.18.57.4-6).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

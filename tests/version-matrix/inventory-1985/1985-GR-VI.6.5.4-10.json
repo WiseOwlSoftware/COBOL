@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.5.4-10",
  "rule-digest": "aeb8135f1133",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/AcceptSource.cs#DayOfWeek",
  "test-ref": "conformance:cases/VI.6.5@1985-ACCEPT-STATEMENT/g85_f12_01",
+ "notes": "§1985:VI.6.5.4 GR10: DAY-OF-WEEK gives one digit in 1 to 7, moved by the MOVE rules. The mapping Monday = 1 is computed from DATE by the suite test.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

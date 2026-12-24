@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-13.13.2-16",
  "rule-digest": "0e0c08950503",
- "test-ref": "conformance:cases/13.15-Report-group-description/pb1222_report_arrangement_present_when",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportResolver.cs#CheckConditionOperands; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#ReportSectionOnlyNames",
+ "test-ref": "conformance:cases/13.15-Report-group-description/pb1222_report_arrangement_present_when; conformance:cases/13.15-Report-group-description/pb1289-present-when-on-printless-group; conformance:cases/13.18.14-COLUMN/arrangement_under_different_present_when",
+ "notes": "§2002:13.13.2 SR16: \"Condition-1 shall not reference any sum counter, LINE-COUNTER, PAGE-COUNTER, or other report section data item.\" Observed: 1 legal form(s) accepted (pwok), 5 illegal form(s) refused (pwcond0, pwcond1, pwcond2, pwcond3, pwcond4; COBOL1559).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

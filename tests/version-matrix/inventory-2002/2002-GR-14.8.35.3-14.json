@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.8.35.3-14",
  "rule-digest": "a0760a259b2d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#EntryOf; docs/CONFORMANCE.md#DOC-A.1-175; src/WiseOwl.Cobol.Lowering/Verbs/SetEmitter.cs#EmitSetProgramPointer; src/WiseOwl.Cobol.Lowering/Verbs/PtrEmitter.cs#EmitSetEntry",
  "test-ref": "conformance:cases/14.9.39-SET/pb460_set_program_pointer_effect; conformance:cases/13.18.60-USAGE/program_pointer",
+ "notes": "§2002:14.8.35.3 GR14 \"The effect of the SET statement on the program whose address is being stored in the ...\" Observed at 2002: implementor-defined and documented: the program is not loaded or reset by the SET, its first CALL found initial data and the second the last-used. Link right: GR-14.9.39.4-17 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

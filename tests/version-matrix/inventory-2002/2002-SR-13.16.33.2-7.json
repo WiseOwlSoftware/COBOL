@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-13.16.33.2-7",
  "rule-digest": "3fc72a64065f",
- "test-ref": "conformance:cases/13.18.35-LINE/pb1001-next-page-not-first-line",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryScreens.cs#ScreenReportLineClauses; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#MultipleLineOperands",
+ "test-ref": "conformance:cases/13.18.35-LINE/pb1001-next-page-not-first-line; conformance:cases/13.16.33@2002-LINE-CLAUSE/2002-SR-13_16_33_2-7",
+ "notes": "§2002:13.16.33.2 SR7: \"Within a given report group description, a NEXT PAGE phrase, if present, shall be specified only ...\" Observed: 2 legal form(s) accepted (np1, npmulti1), 3 illegal form(s) refused (np2, np3, npmulti; COBOL2199).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

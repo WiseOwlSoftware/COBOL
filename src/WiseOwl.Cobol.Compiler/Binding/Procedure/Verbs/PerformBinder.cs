@@ -259,8 +259,11 @@ internal sealed class PerformBinder(BinderContext ctx, StatementBinder host)
             && !IntrinsicResultType.IsIntegerOperand(op))
             ctx.Edition.Error(DiagnosticCatalog.PerformTimesCountNotInteger,
                 $"PERFORM TIMES count '{WrittenSource.Of(t.sendingIdentifier(), "")}' "
-                + $"shall be an integer ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.28.3 SR2", y2002: "§2002:14.8.27.2 SR2", y2014: "§2014:14.9.27.2 SR2")}) — an integer data item, an integer literal, or an "
-                + "integer-type function-identifier (§2023:15.2 type 5)");
+                + $"shall be an integer ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.28.3 SR2", y2002: "§2002:14.8.27.2 SR2", y2014: "§2014:14.9.27.2 SR2")}) — "
+                + ctx.Edition.Edition.Cite("an integer data item or an integer literal",
+                    "an integer data item, an integer literal, or an integer-type function-identifier (§2023:15.2 type 5)",
+                    y2002: "an integer data item, an integer literal, or an integer function-identifier (§2002:15.1)",
+                    y2014: "an integer data item, an integer literal, or an integer function-identifier (§2014:15.2)"));
         return op;
     }
 }

@@ -1,1 +1,0 @@
-{"terminals":[{"name":"T1","messages":[                     "HELD1"]}],"destinations":[{"name":"D1",                    "deliverTo":"terminal:T1"}]}                                

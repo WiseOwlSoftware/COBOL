@@ -1,8 +1,10 @@
 {
  "rule-id": "2002-GR-13.16.33.3-7",
  "rule-digest": "80cfb9903bd4",
- "test-ref": "conformance:cases/13.18.35-LINE/pb484_report_line_placement; conformance:cases/8.4.3.15-Report-counters/pb1247_line_placement_unpaged_85",
- "notes": "retired-witness: conformance:cases/13.18.35-LINE/pb484_report_line_placement (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form) retired-witness: conformance:cases/8.4.3.15-Report-counters/pb1247_line_placement_unpaged_85 (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form)",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#SubsequentTarget; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentLine",
+ "test-ref": "conformance:cases/13.18.35-LINE/pb484_report_line_placement; conformance:cases/8.4.3.15-Report-counters/pb1247_line_placement_unpaged_85; conformance:cases/13.16.33@2002-LINE-CLAUSE/2002-GR-13_16_33_3-7",
+ "notes": "§2002:13.16.33.3 GR7: \"Any subsequent LINE clauses within the same report group cause the line number to be updated ...\" Observed: LINES ARE 4 6 PLUS 1 print on 4, 6, 7 with blank lines between; relative lines add to the counter. retired-witness: conformance:cases/13.18.35-LINE/pb484_report_line_placement (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form) retired-witness: conformance:cases/8.4.3.15-Report-counters/pb1247_line_placement_unpaged_85 (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

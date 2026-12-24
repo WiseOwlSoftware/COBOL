@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ValueLiteralScreen.cs#StoredShapeOf; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs; src/WiseOwl.Cobol.Lowering/Verbs/NumericStoreEmitter.cs#StoreArith",
  "test-ref": "conformance:cases/14.7.7-Arithmetic-statements/l1c04_arith_mixed_descriptions",
- "notes": "Own verdict from the read lineage-reads-2002/x-43.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer GR-14.7.7-1, witnessed at 2002 by the cases test-ref names. The read: Word for word the 1985 sentence. The 2023 sentence of the same words has no catalog row; GR-14.7.7-1, the first common feature, is the pointer. Cited: §2002:14.6.6 p1."
+ "notes": "§2002:14.6.6 p1: the same requirement as GR-14.7.7-1, whose verdict holds here: the code location is where the compiler meets it, and the cases test-ref names show it at 2002 (lineage-reads-2002/x-43.json). Word for word the 1985 sentence. The 2023 sentence of the same words has no catalog row; GR-14.7.7-1, the first common feature, is the pointer. Cited: §2002:14.6.6 p1."
 }

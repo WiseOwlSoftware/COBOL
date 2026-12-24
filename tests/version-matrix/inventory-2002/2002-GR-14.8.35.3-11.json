@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.8.35.3-11",
  "rule-digest": "2401bf7ef75a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/SetEmitter.cs#EmitSetPointer; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetPointerBinder.cs",
  "test-ref": "conformance:cases/14.9.39-SET/pb450_set_format7_receiving_list",
+ "notes": "§2002:14.8.35.3 GR11 \"If identifier-5 is specified, the address identified by identifier-6 is stored in each data item referenced ...\" Observed at 2002: one SET gave the address to several pointers and ADDRESS OF items in the order written. Link right: GR-14.9.39.4-12 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

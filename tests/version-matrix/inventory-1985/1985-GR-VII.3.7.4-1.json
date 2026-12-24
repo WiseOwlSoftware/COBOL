@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VII.3.7.4-1",
  "rule-digest": "c2839f72c106",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs",
  "test-ref": "conformance:cases/13.18.34-LINAGE/pb523_linage_margins_on_the_medium_85",
+ "notes": "§1985:VII.3.7.4 GR1: page of 8 lines from top, body and bottom; margins zero when omitted; without FOOTING end-of-page only at overflow. The code location is that of the linked rule (GR-13.18.34.4-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

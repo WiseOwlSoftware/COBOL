@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-XIII.3.5.6-2",
  "rule-digest": "9576582eb836",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#ResolveReceiving; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#CounterExpr; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#CounterPlace; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportOperandNames.cs#ReportSectionNameIn; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportOperandNames.cs#ScreenReportVaryingCounters",
  "test-ref": "conformance:cases/XIII.3.5@1985-REPORT-DESCRIPTION-ENTRY/g85_f28_04",
+ "notes": "§1985:XIII.3.5.6 SR2 \"In the Report Section a reference to LINE-COUNTER can only appear in ...\". Observed at 85: every receiving use of LINE-COUNTER refused (MOVE, ADD, ACCEPT, REMAINDER, CALL USING), sending uses accepted, SUM refused. The named suite cases were run at 85 and pass. The code location is that of the linked rule (SR-8.4.3.15.3-1, SR-8.4.3.15.3-3).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

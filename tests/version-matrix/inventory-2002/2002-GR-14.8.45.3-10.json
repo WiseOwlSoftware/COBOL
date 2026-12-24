@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.8.45.3-10",
  "rule-digest": "2a3b464ff9b0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#ReportFlowState; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Initiate; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Generate; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Terminate; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#FlowReportError; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#RunBeforeReporting",
  "test-ref": "conformance:cases/14.9.49-USE/pb326_flow_report_unconditional",
+ "notes": "§2002:14.8.45.3 GR10 \"If a GENERATE, INITIATE, or TERMINATE statement is executed within the range of a declarative procedure ...\" Observed at 2002: GENERATE and TERMINATE reached from a USE BEFORE REPORTING procedure through a CALL raised EC-FLOW-REPORT and the report went on unharmed. Link right: GR-14.9.49.4-10 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

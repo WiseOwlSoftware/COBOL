@@ -1,7 +1,10 @@
 {
  "rule-id": "1989-FMT-A.2.20.2",
  "rule-digest": "6de3acf6cae1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#TryBindAllArgument; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#RepeatsAnArgument",
  "test-ref": "conformance:cases/A.2.20@1985-LOG-FUNCTION/g85_f36_04",
+ "notes": "§1989:A.2.20.2 \"FUNCTION LOG ( argument-1 )\" Written as printed it compiles and runs; 14 further illegal forms with LOG (no list, \"()\", too many or too few arguments, wrong operands) are refused and 3 legal ones accepted. Link right: the linked rule has the same effect on a 1985 program.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-VI.5.9.3-7",
  "rule-digest": "18de4f70c8ea",
- "test-ref": "conformance:cases/13.18.40-PICTURE/pb528-picture-composition",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureComposition.cs#Validate; src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#Analyze",
+ "test-ref": "conformance:cases/13.18.40-PICTURE/pb528-picture-composition; conformance:cases/VI.5.9@1985-PICTURE-CLAUSE/r85-asterisk-with-blank-when-zero",
+ "notes": "§1985:VI.5.9.3 SR7: \"The asterisk when used as the zero suppression symbol and the clause BLANK WHEN ZERO may not appear in the same entry.\" Observed at --std 85: refused; Z with the clause accepted. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (SR-13.18.40.3-22).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

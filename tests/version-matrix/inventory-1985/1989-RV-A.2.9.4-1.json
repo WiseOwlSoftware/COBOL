@@ -1,7 +1,10 @@
 {
  "rule-id": "1989-RV-A.2.9.4-1",
  "rule-digest": "7f019854f7fd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/LiteralPhraseCollation.cs#CharAt; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Alphabets.cs#AlphabetBind",
  "test-ref": "conformance:cases/A.2.9@1985-CHAR-FUNCTION/g85_f06_09",
+ "notes": "§1989:A.2.9.4 RV1 \"If more than one character has the same position in the program collating sequence, ...\" ALPHABET \"z\" ALSO \"Q\" ALSO \"b\" ...: CHAR (1) = z, the first literal, also where it is not the lowest in the native order. Link right: the linked rule has the same effect on a 1985 program.",
  "next": {
   "kind": "KEPT",
   "to": [

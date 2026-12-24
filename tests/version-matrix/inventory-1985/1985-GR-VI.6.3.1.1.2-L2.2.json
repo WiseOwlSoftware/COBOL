@@ -1,20 +1,23 @@
 {
  "rule-id": "1985-GR-VI.6.3.1.1.2-L2.2",
  "rule-digest": "86aa2b738bcd",
- "test-ref": "conformance:cases/8.4.3.3-Reference-modification/pb297_figurative_refmod_relation; conformance:wiseowl/cases/8.8.4.2-Simple-relation-conditions/pb1470_relation_of_two_literals_runs",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/CobolString.cs#Compare; src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#ConditionRenderer",
+ "test-ref": "conformance:cases/8.4.3.3-Reference-modification/pb297_figurative_refmod_relation; conformance:wiseowl/cases/8.8.4.2-Simple-relation-conditions/pb1470_relation_of_two_literals_runs; conformance:cases/VI.6.3@1985-CONDITIONAL-EXPRESSIONS/r85_nonnumeric_comparison_by_character_positions",
+ "notes": "§1985:VI.6.3.1.1.2 GRL2.2: the shorter operand compares as though extended on the right by spaces: BC equals BC followed by a space, and is greater than BCA under an alphabet that places A below the space.",
  "next": {
   "kind": "KEPT",
   "to": [
    "GR-8.8.4.2.7-2",
-   "GR-8.8.4.2.1-13"
+   "GR-8.8.4.2.1-p5"
   ],
-  "reason": "1985: unequal-size operands are compared 'as though the shorter operand were extended on the right by sufficient spaces'. §2023:8.8.4.2.7 GR2: 'comparison proceeds as though the shorter operand were extended on the right by sufficient alphanumeric spaces', applied to group and alphabetic operands through §2023:8.8.4.2.1 GR13. Trailing-space truncation and EC-LOCALE-INCOMPATIBLE apply only to locale-based comparison, used only when the program collating sequence is locale based (§2023:8.8.4.2.7), which a 1985 program cannot specify; the national-space rule covers a 2023-only class. Same results.",
+  "reason": "1985: unequal-size operands are compared 'as though the shorter operand were extended on the right by sufficient spaces'. §2023:8.8.4.2.7 GR2: 'comparison proceeds as though the shorter operand were extended on the right by sufficient alphanumeric spaces', applied to group and alphabetic operands through §2023:8.8.4.2.1 p5. Trailing-space truncation and EC-LOCALE-INCOMPATIBLE apply only to locale-based comparison, used only when the program collating sequence is locale based (§2023:8.8.4.2.7), which a 1985 program cannot specify; the national-space rule covers a 2023-only class. Same results.",
   "edition": 2023,
   "bridge": true,
-  "source": "adjudicate-712/slice-13",
+  "source": "assist/85-VI-b",
   "digests": {
    "GR-8.8.4.2.7-2": "f8884af79620",
-   "GR-8.8.4.2.1-13": "f18f1ad84d9f"
+   "GR-8.8.4.2.1-p5": "bc2d1e342505"
   }
  }
 }

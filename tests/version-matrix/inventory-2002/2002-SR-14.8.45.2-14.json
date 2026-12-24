@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-14.8.45.2-14",
  "rule-digest": "e16a975e44ee",
- "test-ref": "conformance:cases/14.9.49-USE/l1_use_sr14_pair_twice_one_statement; conformance:cases/14.9.49-USE/l1_use_sr14_bare_name_repeated",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ConstructOperandRegister.cs; src/WiseOwl.Cobol.Compiler/Binding/Procedure/UseStatementBinder.cs#DeclBindUseF3",
+ "test-ref": "conformance:cases/14.9.49-USE/l1_use_sr14_pair_twice_one_statement; conformance:cases/14.9.49-USE/l1_use_sr14_bare_name_repeated; conformance:cases/14.9.49-USE/l1-use-sr14-pair-in-two-statements",
+ "notes": "§2002:14.8.45.2 SR14 \"The same pair of exception-name-2 and file-name-2 shall not be specified in more than one USE ...\" Observed at 2002: the same pair in two USE statements is refused COBOL0716; twice in one statement, or with another name or file, it compiles. Link right: SR-14.9.49.3-14 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

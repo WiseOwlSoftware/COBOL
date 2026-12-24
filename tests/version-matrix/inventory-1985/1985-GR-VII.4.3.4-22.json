@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VII.4.3.4-22",
  "rule-digest": "b22445c02526",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/CloseTable14.cs#PhysicalFileCategory",
  "derivation": "docs/CONFORMANCE.md#DRV-1985-GR-VII.4.3.4-22",
+ "notes": "§1985:VII.4.3.4 GR22: every file is one host path, so the current volume pointer has one extent to point to (DRV-1985-GR-VII.4.3.4-22); the code location is where the runtime states that a file has no reels or units.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

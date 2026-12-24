@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-8.3.1.2.5.3-4",
  "rule-digest": "59f97a57f930",
- "test-ref": "conformance:cases/8.3.3.6-Figurative-constant-values/l1c10_figurative_code_values",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FigurativeConstants.cs#FillChar",
+ "test-ref": "conformance:cases/8.3.3.6-Figurative-constant-values/l1c10_figurative_code_values; conformance:cases/8.3.3.6-Figurative-constant-values/l1c10_figurative_space_quote_zero_chars",
+ "notes": "§2002:8.3.1.2.5.3 GR4: \"The space format represents one or more of the character space in the computer's runtime coded character set\". Observed at --std 2002: literals with doubled quotation symbols and the figurative constants give the derived lengths and contents. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (GR-8.3.3.6.4-5).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

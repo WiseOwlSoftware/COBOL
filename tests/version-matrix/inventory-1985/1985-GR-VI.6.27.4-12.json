@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.27.4-12",
  "rule-digest": "0af9052f3b81",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Verbs/CobolStringOps.cs#UnstringExtract",
  "test-ref": "conformance:cases/14.9.48-UNSTRING/l1c35_unstring_or_delimiter_sequence",
+ "notes": "§1985:VI.6.27.4 GR12: Delimiters are tried in the order written at each position; no character is used twice.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.25.4-4",
  "rule-digest": "deeb65baf309",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#WriteImage",
  "test-ref": "conformance:cases/VI.6.25@1985-STRING-STATEMENT/g85_bf02_03",
+ "notes": "§1985:VI.6.25.4 GR4: Transfer stops at the delimiter, at the end of the sender, or when the receiver is full; no space fill.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-VII.3.8.3-2",
  "rule-digest": "28be4b2b52e8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/RecordClauseRules.cs#Screen",
  "test-ref": "conformance:cases/13.18.43-RECORD/pb721-record-varying-below-minimum; conformance:cases/13.18.43-RECORD/pb721-record-varying-above-maximum",
+ "notes": "§1985:VII.3.8.3 SR2: \"Record descriptions for the file must not describe records which contain a lesser number ...\" Observed at --std 85: records below integer-2 or above integer-3 are refused, also for an OCCURS DEPENDING record's least and greatest size. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (SR-13.18.43.3-4).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

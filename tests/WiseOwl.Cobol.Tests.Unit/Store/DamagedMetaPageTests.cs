@@ -77,8 +77,7 @@ public class DamagedMetaPageTests
             }
     }
 
-    /// <summary>Any TWO meta pages damaged are '30' and the file is not touched: the state that remains may be an older one. A
-    /// store that never held a record has nothing past its meta pages, so its remaining slot is the whole truth.</summary>
+    /// <summary>Any TWO meta pages damaged are '30' and the file is not touched: the state that remains may be an older one.</summary>
     [Theory]
     [MemberData(nameof(States))]
     public void Two_damaged_meta_pages_are_30_and_the_file_is_untouched(int generations, bool writable)
@@ -89,9 +88,7 @@ public class DamagedMetaPageTests
             var bytes = (byte[])good.Clone();
             for (uint p = 0; p < MetaPage.MetaPages; p++)
                 if (p != kept) bytes[p * Page + 100] ^= 0x10;
-            string expected = generations == 0 && kept != MetaPage.WorkSlot ? "" : "30";
-            Assert.True(expected == Opened(bytes, writable), $"generation {generations}, page {kept} kept: {Opened(bytes, writable)}");
-            if (expected != "30") continue;
+            Assert.True("30" == Opened(bytes, writable), $"generation {generations}, page {kept} kept: {Opened(bytes, writable)}");
             var medium = MemoryPageMedium.Holding(bytes);
             StoreKit.OpenAs(medium, "X", writable);
             Assert.True(bytes.AsSpan().SequenceEqual(medium.Contents()), "a refused OPEN wrote");
@@ -158,6 +155,61 @@ public class DamagedMetaPageTests
             good[at] ^= (byte)(1 << (at % 8));
             Assert.True(records == Opened(good, writable: false), $"byte {at}");
             good[at] ^= (byte)(1 << (at % 8));
+        }
+    }
+
+    /// <summary>A file whose run unit completed statements and never closed it: page 2 alone names them. A damaged slot loses nothing; a
+    /// damaged page 2 is '30' and the file is untouched, whatever the statement was, because its pages are still in the file above the
+    /// committed state. With no statement completed since the OPEN's fence page 2 names nothing of its own.</summary>
+    [Theory]
+    [InlineData(0, false)]
+    [InlineData(1, false)]
+    [InlineData(1, true)]
+    [InlineData(40, false)]
+    [InlineData(40, true)]
+    public void A_damaged_page_2_of_a_file_never_closed_is_30_when_it_named_records(int statements, bool deletes)
+    {
+        foreach (int generations in new[] { 0, 1, 2, 3 })
+        {
+            var medium = MemoryPageMedium.Holding(Generations(generations).Bytes);
+            var (_, status, store) = StoreKit.OpenAs(medium, "D");
+            Assert.Equal(StoreStatus.Ok, status);
+            for (int i = 0; i < statements; i++)
+            {
+                Assert.Equal(StoreStatus.Ok, StoreKit.Put(store!, 100 + i, "d" + i));
+                if (deletes) Assert.Equal(StoreStatus.Ok, StoreKit.Delete(store!, 100 + i));
+            }
+            string records = StoreKit.Show(store!);
+            var good = medium.Contents();
+            for (uint p = 0; p < MetaPage.MetaPages; p++)
+                foreach (var (name, damage) in Damages())
+                    foreach (bool writable in new[] { false, true })
+                    {
+                        var bytes = (byte[])good.Clone();
+                        damage(bytes.AsSpan((int)(p * Page), (int)Page));
+                        string expected = p == MetaPage.WorkSlot && statements > 0 ? "30" : records;
+                        Assert.True(expected == Opened(bytes, writable), $"generation {generations}, page {p}, {name}, writable {writable}: {Opened(bytes, writable)}");
+                    }
+        }
+    }
+
+    /// <summary>A file cut short at any length never opens as a store of fewer records: it is refused, or a READ meets the missing page. Only
+    /// the file of no bytes is an empty one (<see cref="StoreFormat.Empty"/>).</summary>
+    [Fact]
+    public void A_file_cut_short_never_opens_with_fewer_records()
+    {
+        foreach (int generations in new[] { 0, 1, 2, 3 })
+        {
+            var (good, records) = Generations(generations);
+            for (int length = 1; length < good.Length; length += length % 512 is 511 or 0 ? 1 : length < 600 ? 7 : 511 - length % 512)
+                foreach (bool writable in new[] { false, true })
+                {
+                    var medium = MemoryPageMedium.Holding(good[..length]);
+                    var (_, status, store) = StoreKit.OpenAs(medium, "X", writable);
+                    string found = status == StoreStatus.Ok ? StoreKit.Show(store!) : "30";
+                    Assert.True(found is "30" or "TORN" || found == records, $"generation {generations}, {length} bytes: {found}");
+                    if (length <= Page) Assert.Equal("30", found);
+                }
         }
     }
 

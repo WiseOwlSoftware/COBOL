@@ -298,14 +298,8 @@ public sealed class ProgramTable
     private void AbnormalTermination(string message)
     {
         Console.Error.WriteLine(AbnormalTerminationReport(message));
-        _owner.ExitStatus = AbnormalTerminationStatus;
+        _owner.ExitStatus = RunUnit.ErrorTerminationStatus;
     }
-
-    /// <summary>The termination status of an abnormal run-unit termination (§2023:14.6.12): Annex A's ERROR ⇒ 1, the settled
-    /// §18.16 implementor choice — the run unit's <see cref="RunUnit.ExitStatus"/> (which <see cref="RunModule"/> delivers
-    /// as a standalone run unit's process exit code), and the
-    /// <see cref="RunUnitEndedException.ExitStatus"/> a host receives.</summary>
-    private const int AbnormalTerminationStatus = 1;
 
     /// <summary>The one wording of an abnormal run-unit termination's report, on stderr for a standalone run unit and as
     /// the <see cref="RunUnitEndedException"/> message for a host.</summary>
@@ -418,10 +412,9 @@ public sealed class ProgramTable
         catch (Exception e) when (e is StopRun || EndsRunUnitAbnormally(e)) { ending = e; }
         if (ending is null) return;
         bool abnormal = ending is not StopRun;
-        long status = abnormal ? AbnormalTerminationStatus : _owner.ExitStatus;
         _owner.NoteEnding(ending);   // §2023:14.6.12's file-only ROLLBACK for an abnormal ending (RunUnit.Terminate)
         _owner.EndForHost();
-        throw new RunUnitEndedException(status, abnormal, abnormal
+        throw new RunUnitEndedException(abnormal ? RunUnit.ErrorTerminationStatus : _owner.ExitStatus, abnormal, abnormal
             ? AbnormalTerminationReport(EndingText(ending))
             : $"STOP RUN ended the run unit during the host's activation of '{ExternalizedNames.Form(name)}' (ISO §2023:14.9.42.4 GR6)");
     }

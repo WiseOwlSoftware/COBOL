@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-IV.4.2.2.2.2-4",
  "rule-digest": "8b790e2028b1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#numericLiteralCore; src/WiseOwl.Cobol.Frontend/Parsing/CobolParserCoreBase.cs#tokensAreContiguous; src/WiseOwl.Cobol.Frontend/Common/NumericLiteral.cs#NumericLiteral.Normalize; src/WiseOwl.Cobol.Compiler/Binding/EditionContext.cs#CheckDigitCapacity; src/WiseOwl.Cobol.Lowering/Emit/EmitCore.cs#TryUnscaledParts",
  "test-ref": "conformance:cases/8.3.3.3.2-Fixed-point-numeric-literals/pb1446_comma_point_literal_value_and_size",
+ "notes": "§1985:IV.4.2.2.2.2 GR4: \"The value of a numeric literal is the algebraic quantity represented by the characters in the numeric literal. Every numeric literal is ...\" Observed at --std 85: +.5 = 0.50, -001.50 = -1.5, 007 moved to PIC X(5) gives 007 and two spaces (three digits by its size). The test-ref cases were run at 85 and pass. The code location is that of the linked rule (GR-8.3.3.3.2-4).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

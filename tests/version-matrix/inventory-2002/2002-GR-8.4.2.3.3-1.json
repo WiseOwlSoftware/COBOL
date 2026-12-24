@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-8.4.2.3.3-1",
  "rule-digest": "c0d462cbd5a0",
- "test-ref": "conformance:cases/8.4.3.3-Reference-modification/pb73_table16_function_type_and_boolean_view",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/Place.cs#CategoryOf; src/WiseOwl.Cobol.Compiler/Binding/Model/BitLayout.cs#Characters",
+ "test-ref": "conformance:cases/8.4.3.3-Reference-modification/pb73_table16_function_type_and_boolean_view; conformance:cases/8.4.2.3@2002-REFERENCE-MODIFICATION/2002-GR-8_4_2_3_3-1; conformance:cases/8.4.3.3-Reference-modification/pb73-move-bit-boolean-view-to-numeric; conformance:cases/8.4.3.3-Reference-modification/pb73-move-display-boolean-view-to-numeric",
+ "notes": "§2002:8.4.2.3.3 GR1: \"Leftmost-position represents a boolean position, alphanumeric position, or national position when identifier-1 references a boolean, alphanumeric, or national data item, respectively\". Observed at --std 2002: positions count characters, national characters and bits of each kind of item. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (GR-8.4.3.3.4-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

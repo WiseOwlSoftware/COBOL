@@ -46,6 +46,55 @@ public sealed class TurnStateTests
         Assert.False(ts.Enabled("EC-I-O-WARNING", null, 10));   // GR3 also excludes WARNING
     }
 
+    /// <summary>§2023:14.9.28.4 GR14: the implicit TURN enables what is "not enabled for imperative-statement-1 by a TURN directive", so of a level-2 name of which one exception is turned
+    /// off, that one is enabled and the others keep the TURN directive's LOCATION (kb/Work PB9228).</summary>
+    [Fact]
+    public void AnImplicitTurn_EnablesTheMissingNamesOfAPartlyEnabledFamily()
+    {
+        var directives = Build(new TurnEvent(5, [("EC-BOUND", null)], On: true, WithLocation: true),
+            new TurnEvent(6, [("EC-BOUND-SUBSCRIPT", null)], On: false, WithLocation: false));
+        var imp1 = directives.WithImplicitEnable([("EC-BOUND", null)], withLocation: false, 10);
+        Assert.False(directives.Enabled("EC-BOUND-SUBSCRIPT", null, 10));
+        Assert.True(imp1.Enabled("EC-BOUND-SUBSCRIPT", null, 10));
+        Assert.True(imp1.Enabled("EC-BOUND-ODO", null, 10));
+        Assert.True(imp1.WithLocation("EC-BOUND-ODO", null, 10));
+        Assert.False(imp1.WithLocation("EC-BOUND-SUBSCRIPT", null, 10));
+    }
+
+    /// <summary>Two exception-checking PERFORMs that begin on one line: the inner statement has both implicit TURNs, and the handler of the inner has neither (GR14's TURN OFF ALL)
+    /// (kb/Work PB9228).</summary>
+    [Fact]
+    public void NestedImplicitTurnsOfOneLine_HoldTogether()
+    {
+        var outer = Build().WithImplicitEnable([("EC-BOUND", null)], withLocation: false, 10);
+        var inner = outer.WithImplicitEnable([("EC-SIZE", null)], withLocation: false, 10);
+        Assert.True(inner.Enabled("EC-BOUND-ODO", null, 10));
+        Assert.True(inner.Enabled("EC-SIZE-OVERFLOW", null, 10));
+        Assert.False(outer.Enabled("EC-SIZE-OVERFLOW", null, 10));
+        var handler = inner.WithAllDisabledFrom(10);
+        Assert.False(handler.Enabled("EC-BOUND-ODO", null, 10));
+        Assert.False(handler.Enabled("EC-SIZE-OVERFLOW", null, 10));
+    }
+
+    /// <summary>What a compilation group can enable counts the names of the WHEN phrases as it counts those of the TURN directives; an unnamed exception stays out (kb/Work PB9228).</summary>
+    [Theory]
+    [InlineData("EC-ALL", true, true, true)]
+    [InlineData("EC-BOUND", true, false, false)]
+    [InlineData("EC-BOUND-ODO", true, false, false)]
+    [InlineData("EC-BOUND-SUBSCRIPT", false, false, false)]
+    [InlineData("EC-DATA-CONVERSION", false, false, true)]
+    [InlineData("EC-SIZE", false, true, false)]
+    public void AGroup_CanEnableWhatAWhenPhraseNames(string when, bool odo, bool zeroDivide, bool conversion)
+    {
+        foreach (var group in (GroupChecking[])[new(Build(), [when], 2023), new(Build(new TurnEvent(5, [(when, null)], On: true, WithLocation: false)), [], 2023)])
+        {
+            Assert.True(group.CanEnableAny);
+            Assert.Equal((odo, zeroDivide, conversion), (group.CanEnable("EC-BOUND-ODO"), group.CanEnable("EC-SIZE-ZERO-DIVIDE"), group.CanEnable("EC-DATA-CONVERSION")));
+            Assert.Equal((odo, conversion), (group.Reach.OdoReference, group.Reach.DataConversion));
+        }
+        Assert.False(new GroupChecking(Build(), [], 2023).CanEnableAny);
+    }
+
     /// <summary>A hierarchy name expands to the exception-names of the edition the group is compiled for (§2002:7.2.19.3 GR2/GR3
     /// over §2002:14.5.12.1's list; §2014:7.3.20.3 GR3 over §2014:14.6.12.1's): the EC-DATA level-3 names of 2002 are
     /// CONVERSION, IMP, INCOMPATIBLE and PTR-NULL, and §2014 adds NOT-FINITE and OVERFLOW; EC-BOUND-OVERFLOW and

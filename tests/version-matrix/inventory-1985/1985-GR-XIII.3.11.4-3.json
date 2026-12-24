@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-XIII.3.11.4-3",
  "rule-digest": "6e407f0e14c4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#NewLine; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Place",
  "test-ref": "conformance:cases/XIII.3.11@1985-COLUMN-NUMBER-CLAUSE/g85_z01",
+ "notes": "§1985:XIII.3.11.4 GR3 \"The report writer control system (RWCS) supplies space characters for all positions ...\". Observed at 85: the gaps between items and before the first are spaces. The named suite cases were run at 85 and pass. The code location is that of the linked rule (GR-13.18.14.4-10).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

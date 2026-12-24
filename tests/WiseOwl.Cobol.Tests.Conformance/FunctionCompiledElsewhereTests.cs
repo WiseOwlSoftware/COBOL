@@ -111,6 +111,8 @@ public sealed class FunctionCompiledElsewhereTests
             Assert.Equal(1, exit);
             Assert.Contains("EC-PROGRAM-ARG-MISMATCH", stderr, StringComparison.Ordinal);
             Assert.Contains("ISO §2023:14.8.2.3.2 rule 2", stderr, StringComparison.Ordinal);
+            Assert.Contains("FUNCTION 'F2103X': argument 1", stderr, StringComparison.Ordinal);   // no CALL statement was executed
+            Assert.Contains("§2023:8.4.3.2.3 SR13", stderr, StringComparison.Ordinal);             // the rule of a function-identifier
         }
         finally { ScratchDirectory.Remove(dir); }
     }

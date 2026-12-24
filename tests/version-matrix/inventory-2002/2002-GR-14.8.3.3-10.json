@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.8.3.3-10",
  "rule-digest": "39f8a5f00ffc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/CobolPtr.cs#Free",
  "test-ref": "conformance:cases/14.9.3-ALLOCATE/allocate_initialized",
+ "notes": "§2002:14.8.3.3 GR10 \"The allocated storage persists until explicitly released with a FREE statement or the run unit is ...\" Observed at 2002: storage allocated in an INITIAL program lived after its return and CANCEL, until FREE. Link right: GR-14.9.3.4-10 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

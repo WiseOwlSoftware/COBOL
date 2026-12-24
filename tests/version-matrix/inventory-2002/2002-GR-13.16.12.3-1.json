@@ -1,8 +1,10 @@
 {
  "rule-id": "2002-GR-13.16.12.3-1",
  "rule-digest": "4094117271a0",
- "test-ref": "conformance:cases/13.18.12-CODE/pb1129_rd_code_literal; conformance:cases/13.18.12-CODE/pb1129_rd_code_identifier; conformance:cases/13.18.12-CODE/pb1050_reports_share_file",
- "notes": "retired-witness: conformance:cases/13.18.12-CODE/pb1050_reports_share_file (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form) retired-witness: conformance:cases/13.18.12-CODE/pb1129_rd_code_identifier (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form) retired-witness: conformance:cases/13.18.12-CODE/pb1129_rd_code_literal (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form)",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentLine; src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.Construction.cs#EmitReportConstruction",
+ "test-ref": "conformance:cases/13.18.12-CODE/pb1129_rd_code_literal; conformance:cases/13.18.12-CODE/pb1129_rd_code_identifier; conformance:cases/13.18.12-CODE/pb1050_reports_share_file; conformance:cases/13.16.12@2002-CODE-clause/pb6123-report-code-alphabetic-2002; conformance:cases/13.18.12-CODE/pb7920-code-function-identifier",
+ "notes": "§2002:13.16.12.3 GR1: \"When the CODE clause is specified, literal-1 or identifier-1 is automatically placed in the first characters ...\" Observed: Every printed line, blank ones aside, starts with the literal or the identifier value; two reports of one file each carry their own code. retired-witness: conformance:cases/13.18.12-CODE/pb1050_reports_share_file (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form) retired-witness: conformance:cases/13.18.12-CODE/pb1129_rd_code_identifier (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form) retired-witness: conformance:cases/13.18.12-CODE/pb1129_rd_code_literal (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

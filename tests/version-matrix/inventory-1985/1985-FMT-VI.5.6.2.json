@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-FMT-VI.5.6.2",
  "rule-digest": "307f074e41e4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#justifiedClause; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindEntry",
  "test-ref": "conformance:cases/13.18.32-JUSTIFIED/l1c16_justified_spellings",
+ "notes": "§1985:VI.5.6.2 (general format). Observed at --std 85: JUSTIFIED, JUST and JUSTIFIED RIGHT accepted; JUST LEFT refused. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (FMT-13.18.32.2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

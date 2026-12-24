@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-8.4.2.14.3-5",
  "rule-digest": "3c235b0d53d8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#RunBeforeReporting; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentPageHeading; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentHeadingFooting; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentBody",
  "test-ref": "conformance:cases/8.4.3.15-Report-counters/l1m8_counters_dummy_suppressed",
+ "notes": "§2002:8.4.2.14.3 GR5: \"The values of PAGE-COUNTER and LINE-COUNTER are not affected by the processing of a dummy report group, nor by the processing of a report group whose printing is suppressed by means of the SUPPRESS statement\". Observed at --std 2002: PAGE-COUNTER is 1 and LINE-COUNTER 0 after INITIATE, LINE-COUNTER follows each printed line and restarts after a page advance, a dummy group changes neither, and NEXT GROUP NEXT PAGE WITH RESET leaves LINE-COUNTER at FOOTING and PAGE-COUNTER 1 on the next page (the moment §2002:13.16.35.3 GR6 fixes). The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (GR-8.4.3.15.4-5).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -605,9 +605,10 @@ def main() -> int:
         # rule's own verdict once its pointer is witnessed at 2002; the writer is the imported run's step beside
         # change-batch, and a run not imported from reads is refused.
         paired_ids = {p["rule-id"] for p in pairs}
-        store_2002 = A.read_store(A.inventory_dir(inventory_schema.edition(2002), spec_pdf.REPO))
-        lone = [r for r in inventory_schema.edition(2002).rules() if r["id"] not in paired_ids and r["kind"] == "GR"
-                and not (store_2002.get(r["id"]) or {}).get("verdict")][:2]
+        # any two rules do: own-verdict-batch reads the store of the scratch `own_repo`, which holds no record
+        lone = [r for r in inventory_schema.edition(2002).rules() if r["id"] not in paired_ids and r["kind"] == "GR"][:2]
+        own_repo = root / "own-repo"
+        A.inventory_dir(inventory_schema.edition(2002), own_repo).mkdir(parents=True)
         own_reads = root / "own-reads"
         own_reads.mkdir()
         ptr = ["GR-14.9.11.4-1", "GR-14.9.11.4-2"]
@@ -630,7 +631,7 @@ def main() -> int:
         try:
             own_batch = root / "own.json"
             code, out = run(["own-verdict-batch", "--edition", "2002", "--state", str(own_state), "--out",
-                             str(own_batch)], fake)
+                             str(own_batch), "--repo", str(own_repo)], fake)
             refused_run, _ = run(["own-verdict-batch", "--edition", "2002", "--state", str(state), "--out",
                                   str(root / "x.json")], fake)
         finally:

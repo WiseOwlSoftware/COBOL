@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.26.4-2",
  "rule-digest": "8f3e5e6920aa",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ArithmeticBinder.cs#BindSubtract",
  "test-ref": "conformance:cases/VI.6.26@1985-SUBTRACT-STATEMENT/g85_bf14_06",
+ "notes": "§1985:VI.6.26.4 GR2: SUBTRACT GIVING stores the difference in each receiver.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

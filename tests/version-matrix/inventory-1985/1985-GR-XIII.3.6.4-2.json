@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-XIII.3.6.4-2",
  "rule-digest": "c75233c6fedb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportResolver.cs#ResolveReports; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportResolver.cs#ResolveReportCode",
  "test-ref": "conformance:cases/13.18.12-CODE/pb1129_rd_code_literal; conformance:cases/XIII.3.6@1985-CODE-CLAUSE/pb5788_85_code_record_is_code_alone",
+ "notes": "§1985:XIII.3.6.4 GR2 \"The positions occupied by literal-1 are not included in the description of ...\". Observed at 85: COLUMN 1 of the line follows the two CODE characters in the record. The named suite cases were run at 85 and pass. The code location is that of the linked rule (GR-13.18.12.4-2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

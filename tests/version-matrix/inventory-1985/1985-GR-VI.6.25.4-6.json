@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.25.4-6",
  "rule-digest": "957381c37f43",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#EmitString",
  "test-ref": "conformance:cases/14.9.43-STRING/pb664_string_operand_screen",
+ "notes": "§1985:VI.6.25.4 GR6: Without POINTER the transfer starts at position 1.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

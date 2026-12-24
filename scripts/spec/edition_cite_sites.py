@@ -28,7 +28,9 @@ import re
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+sys.path.insert(1, str(pathlib.Path(__file__).resolve().parents[1]))
 import citation  # noqa: E402  (the one citation parser)
+import csharp_modifiers  # noqa: E402  (scripts/: the C# modifier vocabulary by position)
 
 #: The generated 2023-to-2002/2014 maps (`iso_rule_chains.py --check` holds them equal to the transcriptions' derivation).
 CHAINS = "src/WiseOwl.Cobol.Editions/RuleChains.Iso.g.cs"
@@ -54,8 +56,8 @@ CALL = re.compile(r"(?<![\w])(" + "|".join(sorted(FAMILY, key=len, reverse=True)
 #: `Iso2002:` or `Iso2014:` argument.
 TABLE = re.compile(r"\bnew(\s+EditionCite)?\s*\(")
 TABLE_PARAMS = ("Iso2023", "Sequential1985", "Relative1985", "Indexed1985", "Iso2002", "Iso2014")
-#: A method's own declaration, not a call of it.
-DECLARATION = re.compile(r"\b(?:public|private|internal|protected|static)\b[^;={}()]*$")
+#: A method's own declaration, not a call of it. `new` also opens an expression, so it does not tell a declaration.
+DECLARATION = re.compile(r"\b" + csharp_modifiers.alternation(csharp_modifiers.MEMBER - {"new"}) + r"\b[^;={}()]*$")
 EXCEPTIONS = pathlib.Path(__file__).resolve().parent / "data" / "cite-agreement.json"
 
 

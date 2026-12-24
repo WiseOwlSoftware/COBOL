@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-13.16.13.3-6",
  "rule-digest": "2da9f48c543c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/CodeSetConversion.cs#ToNative; src/WiseOwl.Cobol.Runtime/IO/CodeSetConversion.cs#ToMedium; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#FromMedium; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#ToMedium; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#NextFrame; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#EmitRecord",
  "test-ref": "conformance:cases/13.18.13-CODE-SET/pb793_code_set_ebcdic",
+ "notes": "§2002:13.16.13.3 GR6: \"For each data item to be converted: a) On input, each coded character from the storage ...\" Observed: AB1 and -42 are C1 C2 F1 F4 F2 60 on the medium and read back as written; STANDARD-1 round trip identical.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

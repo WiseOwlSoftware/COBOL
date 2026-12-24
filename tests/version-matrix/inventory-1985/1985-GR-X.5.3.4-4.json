@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-X.5.3.4-4",
  "rule-digest": "029a03bcee12",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CancelNode",
  "test-ref": "conformance:cases/X.5.3@1985-CANCEL-STATEMENT/g85_f02_10",
+ "notes": "§1985:X.5.3.4 GR4: \"When an explicit or implicit CANCEL statement is executed, all programs contained within the program referenced by the CANCEL statement are ...\" Observed at --std 85: CANCEL \"V\" reset its contained W and closed W's file; the reverse order is the test-ref's. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (GR-14.9.5.4-4).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-IX.1.3.4-L2.2",
  "rule-digest": "d87ef5efc115",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#SequentialReadGuard; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Read; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#ReadSequential; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#ReadSequential; src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#AtEnd; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#SelectSequentialSlot; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#SelectSequentialRecord; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindRead; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#GateStatement; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindRead; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Start; src/WiseOwl.Cobol.Runtime/Control/DialectBehavior.cs#IsActive; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Edition; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Resolve; src/WiseOwl.Cobol.Runtime/IO/KeyedStore.cs; src/WiseOwl.Cobol.Lowering/Verbs/IoStatusClass.cs#IoStatusClass; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#Registration; src/WiseOwl.Cobol.Lowering/EcEmitter.cs#EmitIoCheckEc; src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitUseMachinery; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRead; src/WiseOwl.Cobol.Lowering/Verbs/ReadEmitter.cs#EmitRead",
  "test-ref": "conformance:cases/9.1.13.4-At-end-condition-with-unsuccessful-completion/pb336_optional_absent_read_46_85; conformance:cases/14.9.30-READ/pb810_read_46_takes_no_at_end",
+ "notes": "§1985:IX.1.3.4 GR2 (second numbered list, status values): level 2 item: first sequential READ of an absent optional input file 10, the next one 46. The code location is that of the linked rule (GR-9.1.13.4-1, GR-14.9.30.4-21, GR-14.9.30.4-24).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

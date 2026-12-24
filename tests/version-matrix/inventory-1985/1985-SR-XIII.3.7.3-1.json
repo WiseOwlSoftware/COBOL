@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-XIII.3.7.3-1",
  "rule-digest": "026ac7bcdf51",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportOperandNames.cs#IsReportSectionOnlyName",
  "test-ref": "conformance:cases/XIII.3.7@1985-CONTROL-CLAUSE/g85_f29_01; conformance:cases/XIII.3.7@1985-CONTROL-CLAUSE/pb5775-control-homonym-85; conformance:cases/XIII.3.7@1985-CONTROL-CLAUSE/pb5801_control_level66_85",
+ "notes": "§1985:XIII.3.7.3 SR1 \"Data-name-1 must not be defined in the Report Section. Data-name-1 may be ...\". Observed at 85: qualified accepted; a sum counter, a report group, PAGE-COUNTER, a condition-name, a table element and a reference-modified name refused. The named suite cases were run at 85 and pass. The code location is that of the linked rule (SR-13.18.16.3-2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-IV.4.3.8.1-L2.10",
  "rule-digest": "c6996f9a49f4",
- "test-ref": "conformance:cases/8.4.2.2-Qualification/pb1456_other_report_counters_85",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/CounterResolver.cs#ReportOf; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportOperandNames.cs#ReportSectionNameIn",
+ "test-ref": "conformance:cases/8.4.2.2-Qualification/pb1456_other_report_counters_85; conformance:cases/IV.4.3.8.1@1985-Uniqueness-of-Reference/r85-page-counter-of-two-reports-not-qualified",
+ "notes": "§1985:IV.4.3.8.1 SRL2.10: an unqualified PAGE-COUNTER in the Procedure Division with more than one report is refused (COBOL2729), a qualified one names its report, and in the Report Section the enclosing report description entry qualifies it.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.8.35.3-13",
  "rule-digest": "1c032bfd3b5a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetBinder.cs",
  "test-ref": "conformance:cases/13.18.60-USAGE/program_pointer",
+ "notes": "§2002:14.8.35.3 GR13 \"The address identified by identifier-8 is stored in each data item referenced by identifier-7 in the ...\" Observed at 2002: SET PP PQ TO ADDRESS OF PROGRAM stored it in both, and CALL through each ran the program. Link right: GR-14.9.39.4-16 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

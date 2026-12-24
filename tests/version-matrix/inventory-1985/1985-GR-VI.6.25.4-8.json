@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.25.4-8",
  "rule-digest": "44ddc6a71b19",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Verbs/CobolStringOps.cs#StringTransfer",
  "test-ref": "conformance:cases/VI.6.25@1985-STRING-STATEMENT/g85_bf02_03",
+ "notes": "§1985:VI.6.25.4 GR8: Positions not reached keep their content.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VIII.4.4.4-16",
  "rule-digest": "85f0596f7215",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Open; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Status; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#Open; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#OpenShared; src/WiseOwl.Cobol.Lowering/Verbs/OpenCloseEmitter.cs#EmitOpen",
  "test-ref": "conformance:cases/14.9.27-OPEN/l1_open_status_updated",
+ "notes": "§1985:VIII.4.4.4 GR16: \"The execution of the OPEN statement causes the value of the I-O status associated ...\" Observed at --std 85: OPEN set 00, 05, 35, 38, 39 and 41. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (GR-14.9.27.4-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

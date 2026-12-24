@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-10.6.3-1",
  "rule-digest": "dc7f88d18ec1",
- "test-ref": "conformance:cases/10.7-End-markers/l1c08_end_marker_closes_unit",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#programUnit; src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#nestedProgram; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#classDefinition",
+ "test-ref": "conformance:cases/10.7-End-markers/l1c08_end_marker_closes_unit; conformance:cases/10.6@2002-End-markers/2002-GR-10_6_3-1",
+ "notes": "§2002:10.6.3 GR1: \"An end marker indicates the end of the specified source unit\". Observed at --std 2002: units end where their markers stand. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (GR-10.7.4-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

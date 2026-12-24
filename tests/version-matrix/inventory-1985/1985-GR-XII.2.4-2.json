@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-XII.2.4-2",
  "rule-digest": "13c08161efeb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ParseCopyStatement; src/WiseOwl.Cobol.Frontend/Preprocessor/StatementCursor.cs#StatementCursor; src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ResolveOneCopy; src/WiseOwl.Cobol.Frontend/Preprocessor/CopyTextLocator.cs#FindCopybook",
  "test-ref": "conformance:cases/XII.2@1985-COPY-STATEMENT/g85_bf34_01",
+ "notes": "§1985:XII.2.4 GR2: \"The effect of processing a COPY statement is that the library text associated with text-name-1 is copied into the source program, logically ...\" Observed at --std 85: the statement through its period was replaced: the sentence's own period had to follow separately. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (GR-7.2.3.4-6, GR-7.2.3.4-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

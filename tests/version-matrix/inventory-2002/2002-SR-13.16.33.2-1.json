@@ -1,8 +1,10 @@
 {
  "rule-id": "2002-SR-13.16.33.2-1",
  "rule-digest": "93b70d4af3ef",
- "test-ref": "conformance:cases/13.18.14-COLUMN/pb951_relative_sign_synonyms",
- "notes": "retired-witness: conformance:cases/8.4.3.15-Report-counters/pb957_next_group_forms (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form)",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportRelativeSign; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolScreen.g4#screenLineClause; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitReportRelativeSign",
+ "test-ref": "conformance:cases/13.18.14-COLUMN/pb951_relative_sign_synonyms; conformance:cases/13.18.35-LINE/plus_synonyms_by_line_counter; conformance:cases/8.4.3.15-Report-counters/pb957_next_group_forms",
+ "notes": "§2002:13.16.33.2 SR1: \"PLUS and + are synonyms.\" Observed: 9 legal form(s) accepted (linekw0, linekw1, linekw2, linekw3, linekw4, linekw5, linekw6, linekw7), 3 illegal form(s) refused (linekw10, linekw11, linekw13; COBOL0001, COBOL1547, COBOL7737). Tried with LINE, NEXT GROUP and COLUMN. retired-witness: conformance:cases/8.4.3.15-Report-counters/pb957_next_group_forms (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

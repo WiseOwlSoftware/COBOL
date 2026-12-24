@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.5.15.5-1",
  "rule-digest": "ca2e98372a8a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/DataDivision/ValueInitializer.cs#InitializerFrom; src/WiseOwl.Cobol.Lowering/DataDivision/ValueInitializer.cs#EditedImageOfNumericValue; src/WiseOwl.Cobol.Compiler/Validation/LevelNumberPass.cs#CheckEntryFormat",
  "test-ref": "conformance:cases/VI.5.15@1985-VALUE-CLAUSE/g85_bf08_03",
+ "notes": "§1985:VI.5.15.5 GR1: \"In a condition-name entry, the VALUE clause is required. The VALUE clause and the condition-name itself are the only two clauses permitted ...\" Observed at --std 85: 88 takes the class and sign of its variable; an 88 without VALUE, with a PICTURE or without a name refused. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (GR-13.18.63.4-19, GR-13.18.33.4-2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

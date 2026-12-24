@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.5.14.4-5",
  "rule-digest": "6625b3c75b0a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/StorageByte.cs#StorageByte.ImageByte",
  "test-ref": "conformance:cases/VI.5.14@1985-USAGE-CLAUSE/g85_bf13_01",
+ "notes": "§1985:VI.5.14.4 GR5: \"The USAGE IS DISPLAY clause (whether specified explicitly or implicitly) specifies that a standard data format is used to represent a data ...\" Observed at --std 85: DISPLAY items are one character per position, seen through a redefinition. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (GR-13.18.60.4-7).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

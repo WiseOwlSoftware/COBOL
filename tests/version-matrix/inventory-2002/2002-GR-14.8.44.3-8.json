@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.8.44.3-8",
  "rule-digest": "cc26704cdf5a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#BindUnstring; src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#EmitUnstring",
  "test-ref": "conformance:cases/14.9.48-UNSTRING/pb979_unstring_receiver_size; conformance:cases/14.9.48-UNSTRING/pb979_unstring_any_length_national; conformance:cases/14.9.48-UNSTRING/pb3226_unstring_symbolic_delimiter",
+ "notes": "§2002:14.8.44.3 GR8 \"When any examination encounters two contiguous delimiters, the current receiving area shall be space-filled if it ...\" Observed at 2002: two delimiters together gave zeros in a numeric and spaces in alphanumeric, alphabetic and national items. Link right: GR-14.9.48.4-8 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

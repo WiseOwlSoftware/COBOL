@@ -5,7 +5,6 @@ using System.Security.Cryptography;
 using System.Text;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
-using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Compiler.Oo;
@@ -35,13 +34,13 @@ internal static class MethodSignatureKey
 
     private static string ItemKey(DataItem item, bool returning)
     {
-        if (ActivationDescriptions.OfInterfaceConformance(item, EditionInfo.Latest) is not { } d) return "UNDESCRIBED";
+        if (ActivationDescriptions.OfInterfaceConformance(item) is not { } d) return "UNDESCRIBED";
         return d.Shape switch
         {
             ActivationShape.ObjectReference => returning && d.ObjectKind is not ObjectReferenceKind.ActiveClass ? "OBJECT" : PrototypeSignatures.ObjectKey(d),
             ActivationShape.StrongGroup => "TYPE " + d.StrongType,
             ActivationShape.VariableLengthGroup => "VARIABLE GROUP" + VariableItems(d.Atoms ?? []),
-            _ => (d.AnyLength ? "ANY LENGTH " : "") + d.Category + " " + d.Clauses + (d.Aligned is AlignedIdentity.Specified ? " ALIGNED" : "")
+            _ => (d.AnyLength ? "ANY LENGTH " : "") + d.Category + " " + d.Clauses + (d.Aligned ? " ALIGNED" : "")
                  // an external-locale-name is a COBOL word, compared without regard to case (LocaleIdentification.SameExternalIdentification)
                  + (d.LocaleExternal is { } locale ? " LOCALE " + CobolNames.Fold(locale) : ""),
         };

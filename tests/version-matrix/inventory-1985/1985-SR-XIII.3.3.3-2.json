@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-XIII.3.3.3-2",
  "rule-digest": "1d391b54f6d4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/Diagnostics/DiagnosticCatalog.cs#ReportClauseNameRule; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportResolver.cs#ScreenReportClauseNames",
  "test-ref": "conformance:cases/13.14-Report-description/pb1285-report-in-two-clauses",
+ "notes": "§1985:XIII.3.3.3 SR2 \"A report-name must appear in only one REPORT clause. ...\". Observed at 85: a name in two REPORT clauses refused (COBOL2714). REPORTS ARE RP RP, twice in one clause, is accepted: one clause names it, so the sentence holds. The named suite cases were run at 85 and pass. The code location is that of the linked rule (SR-13.18.46.3-2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

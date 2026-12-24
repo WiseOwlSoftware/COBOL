@@ -1,8 +1,10 @@
 {
  "rule-id": "2002-GR-13.16.35.3-6",
  "rule-digest": "bee8cd0c3915",
- "test-ref": "conformance:cases/8.4.3.15-Report-counters/pb957_next_group_forms; conformance:cases/13.18.37-NEXT-GROUP/pb957_next_group_control",
- "notes": "retired-witness: conformance:cases/13.18.37-NEXT-GROUP/pb957_next_group_control (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form) retired-witness: conformance:cases/8.4.3.15-Report-counters/pb957_next_group_forms (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form)",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PageFeed; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#ApplyNextGroup",
+ "test-ref": "conformance:cases/8.4.3.15-Report-counters/pb957_next_group_forms; conformance:cases/13.18.37-NEXT-GROUP/pb957_next_group_control; conformance:cases/13.16.35@2002-NEXT-GROUP-clause/2002-GR-13_16_35_3-6; conformance:wiseowl/cases/13.18.57-TYPE/pb9110_or_page_heading_no_room",
+ "notes": "§2002:13.16.35.3 GR6: \"If the WITH RESET phrase is present, the value of PAGE-COUNTER for the report is set ...\" Observed: The page footing before the advance shows the old number, the page heading after it 1; for a body group and a report heading. retired-witness: conformance:cases/13.18.37-NEXT-GROUP/pb957_next_group_control (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form) retired-witness: conformance:cases/8.4.3.15-Report-counters/pb957_next_group_forms (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "1989-AR-A.2.2-2",
  "rule-digest": "95878d74eb92",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#CobolClass",
  "test-ref": "conformance:cases/A.2@1985-GENERAL-DESCRIPTION/g85_bf04_07",
+ "notes": "§1989:A.2.2 AR2 \"Alphabetic. An elementary data item of the class alphabetic or a nonnumeric literal containing ...\" No 1989 function takes only the alphabetic type; where Table 1 prints A, a PIC A item is accepted (LENGTH, LOWER-CASE, UPPER-CASE, REVERSE, ORD, MAX, MIN, ORD-MAX, ORD-MIN) with its own size, and refused where only X (NUMVAL) or N is printed. Link right: the linked rule has the same effect on a 1985 program.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.1.3-3",
  "rule-digest": "c65c1b192bd0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CallBinder.cs; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs; src/WiseOwl.Cobol.Compiler/Binding/Model/OoFormal.cs",
  "test-ref": "conformance:cases/14.2-Procedure-division-structure/pb133_omitted_args",
+ "notes": "§2002:14.1.3 GR3 \"If the OPTIONAL phrase is specified for data-name-1, the OMITTED phrase may be specified as the ...\" Observed at 2002: OMITTED reaches an OPTIONAL formal (condition true) and is refused COBOL1685 for one that is not. Link right: GR-14.2.3-3 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-IX.4.6.4-14",
  "rule-digest": "b642e9fa1dcc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Rewrite",
  "test-ref": "conformance:cases/14.9.35-REWRITE/l1c26_rewrite_indexed_prime_key",
+ "notes": "§1985:IX.4.6.4 GR14: dynamic access: the prime key selects the record. The code location is that of the linked rule (GR-14.9.35.4-23).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

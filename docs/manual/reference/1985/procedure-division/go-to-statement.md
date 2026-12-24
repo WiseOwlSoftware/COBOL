@@ -154,7 +154,7 @@ CHOICE 3: NO TRANSFER
 ## Proven by
 
 <!-- generated:proven-by -->
-12 conformance-suite test(s) name a rule of this entry in their header:
+14 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.14-EXIT/pb397_sequence_placement_legal`
 - `conformance-suite/cases/14.9.17-GO-TO/pb2610_go_to_before_conditional`
@@ -166,6 +166,8 @@ CHOICE 3: NO TRANSFER
 - `conformance-suite/cases/VI.6.15@1985-GO-TO-STATEMENT/1985-SR-VI_6_15_3-2`
 - `conformance-suite/cases/VI.6.15@1985-GO-TO-STATEMENT/1985-SR-VI_6_15_3-3`
 - `conformance-suite/cases/VI.6.15@1985-GO-TO-STATEMENT/pb7030_go_to_forms_and_alter_85`
+- `conformance-suite/cases/VI.6.15@1985-GO-TO-STATEMENT/r85-go-to-before-another-statement`
+- `conformance-suite/cases/VI.6.15@1985-GO-TO-STATEMENT/r85-go-to-depending-on-not-integer`
 - `conformance-suite/cases/VI.6.15@1985-GO-TO-STATEMENT/suite02-go-to-optional-flagged`
 - `conformance-suite/wiseowl/cases/VI.6.15@1985-GO-TO-STATEMENT/pb8100_go_to_depending_not_numeric_85`
 <!-- /generated:proven-by -->

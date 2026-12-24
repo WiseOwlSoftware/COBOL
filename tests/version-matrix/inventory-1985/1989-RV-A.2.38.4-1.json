@@ -1,7 +1,10 @@
 {
  "rule-id": "1989-RV-A.2.38.4-1",
  "rule-digest": "63e72422136d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#Reverse; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#StrArgVisitor; src/WiseOwl.Cobol.Lowering/Emit/OperandCharacters.cs#AsString",
  "test-ref": "conformance:cases/15.78.4-Returned-value-rule/pb190_reverse_argument_shapes",
+ "notes": "§1989:A.2.38.4 RV1 \"If argument-1 is a character string of length n, the returned value is a ...\" trailing spaces come first, length one, nested, size kept. Link right: the linked rule has the same effect on a 1985 program.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

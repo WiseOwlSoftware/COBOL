@@ -314,9 +314,9 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
     private string? ByReferenceViolation(Place argument, DataItem formal)
     {
         if (WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.EitherRefused(argument.Item, formal)) return null;
-        if (WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.OfPlace(argument, host.OoClasses, ctx.Edition.Edition) is not { } a)
+        if (WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.OfPlace(argument, host.OoClasses) is not { } a)
             return WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.NoDescriptionReason(argument.Item, "argument");
-        if (WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.Of(formal, host.OoClasses, ctx.Edition.Edition) is not { } f)
+        if (WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.Of(formal, host.OoClasses) is not { } f)
             return WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.NoDescriptionReason(formal, "formal parameter");
         return ArgumentConformance.CallArgumentViolation(CobolPassMode.Reference, a, f, specifiedProgram: true, Clauses);
     }
@@ -369,9 +369,9 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
                 : null;
         // Everything else is the run-time CALL lane's relation over the two descriptions: §2023:14.8.3.2's
         // groups, §2023:14.8.3.3's elementary identity and its "Additionally" 4) / 5) ANY LENGTH rules.
-        if (WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.Of(activated, host.OoClasses, ctx.Edition.Edition) is not { } sending)
+        if (WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.Of(activated, host.OoClasses) is not { } sending)
             return WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.NoDescriptionReason(activated, "returning item");
-        if (WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.OfPlace(receiving, host.OoClasses, ctx.Edition.Edition) is not { } receivingItem)
+        if (WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.OfPlace(receiving, host.OoClasses) is not { } receivingItem)
             return WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.NoDescriptionReason(receiving.Item, "receiving item");
         return ReturningConformance.CallReturningViolation(receivingItem, sending, Clauses);
     }
@@ -438,11 +438,11 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
             return WiseOwl.Cobol.Compiler.Oo.OoConformance.ObjectReferenceContentMismatch(host.OoClasses, formalPic, argumentPic,
                 invokedWith, WiseOwl.Cobol.Compiler.Oo.OoConformance.SetRules(ctx.Edition.Edition),
                 WiseOwl.Cobol.Compiler.Binding.Model.ConformanceChapter.Of(ctx.Edition.Edition));
-        if (WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.OfCallArgument(arg, programRestriction: null, host.OoClasses, ctx.Edition.Edition)
+        if (WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.OfCallArgument(arg, programRestriction: null, host.OoClasses)
             is not { } a)
             return arg.Place is { } p ? WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.NoDescriptionReason(p.Item, "argument")
                 : null;
-        if (WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.Of(formal, host.OoClasses, ctx.Edition.Edition) is not { } f)
+        if (WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.Of(formal, host.OoClasses) is not { } f)
             return WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.NoDescriptionReason(formal, "formal parameter");
         return ArgumentConformance.CallArgumentViolation(arg.Mode, a, f, specifiedProgram: true, Clauses);
     }

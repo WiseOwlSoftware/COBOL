@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-XIII.3.5.6-5",
  "rule-digest": "51a30e1ee0ff",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#RunBeforeReporting; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentPageHeading; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentHeadingFooting; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentBody",
  "test-ref": "conformance:cases/8.4.3.15-Report-counters/l1m8_counters_dummy_suppressed",
+ "notes": "§1985:XIII.3.5.6 GR5 \"The value of LINE-COUNTER is not affected by the processing of nonprintable ...\". Observed at 85: unchanged by suppressed and nonprintable groups. The named suite cases were run at 85 and pass. The code location is that of the linked rule (GR-8.4.3.15.4-5).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -144,9 +144,9 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
     internal OoBinder Oo => _ooBinder ??= new OoBinder(Ctx, this);
 
     /// <summary>The binder's public EC entry point (BinderDriver / the OO bind half configure the compilation
-    /// group's TurnState + this unit's PROGRAM-ID per bound unit); the state lands on <c>ctx.EcState</c>.</summary>
-    public void ConfigureEc(TurnState turn, IReadOnlyList<Frontend.Preprocessor.DirectiveSite> sites,
-        string programName) => Ec.ConfigureEc(turn, sites, programName);
+    /// group's checking + this unit's PROGRAM-ID per bound unit); the state lands on <c>ctx.EcState</c>.</summary>
+    internal void ConfigureEc(GroupChecking checking, IReadOnlyList<Frontend.Preprocessor.DirectiveSite> sites,
+        string programName) => Ec.ConfigureEc(checking, sites, programName);
 
     /// <summary>The programs an AS NESTED call in THIS unit may name (§2023:14.9.4.3 SR15: directly contained in
     /// the caller, or a visible COMMON program), each with its bound PD-header formals — built per unit in
@@ -398,8 +398,9 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
     /// THROUGH trigger (VCR 7.17; read only when the debug facility is active, 0 for an empty paragraph). Then the
     /// exception-checking (Format-3) PERFORM handler pc-ranges are appended above the whole space (§2023:14.9.28.4 GR17;
     /// design SSOT §9.10), so <c>bound[HandlerBase + k]</c> is the k-th handler, the pc AddF3Handler stored on its
-    /// BoundExceptionMatch; and §2023:14.9.28.3 SR8's out-of-line "under" and the 1985 segmentation range rules
-    /// are asked once the whole space, handler paragraphs included, is bound, because a range anywhere in it may reach any
+    /// BoundExceptionMatch; and §2023:14.9.28.3 SR8's out-of-line "under", the 1985 segmentation range rules
+    /// and the control data items a USE BEFORE REPORTING procedure's PERFORMs change (COBOL9760) are asked once the whole space, handler
+    /// paragraphs included, is bound, because a range anywhere in it may reach any
     /// paragraph.</summary>
     private (List<BoundParagraph> Bound, int HandlerBase) BindPcSpace(
         Func<OoMethodScope, Scoped<OptionsModel>.RestoreScope?>? enterMethod)
@@ -422,6 +423,7 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
         int handlerBase = bound.Count;
         bound.AddRange(table.F3Handlers);
         Ctx.DecideBoundRangeRules(bound);
+        Rw.WarnOfPerformedControlDataStores(bound);
         return (bound, handlerBase);
     }
 
@@ -478,6 +480,9 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
         // saved around a nested statement's bind and restored after it.
         int? savedLine = StatementLine;
         StatementLine = s.Start.Line;
+        // What checking can be enabled for at THIS statement: a group that can enable nothing has nothing to narrow.
+        using var reach = data.State.UnitChecking.Reach == default ? (Scoped<CheckingReach>.RestoreScope?)null
+            : data.Procedure.StatementReach.Push(Ctx.EcState.Turn.ReachAt(s.Start.Line));
         var evaluations = data.Procedure.OperandEvaluations.Enter(default);
         int errorMark = data.Edition.ErrorsRecorded, refusalMark = data.Edition.RefusalMark;
         int unbuiltMark = data.Edition.UnbuiltMark;

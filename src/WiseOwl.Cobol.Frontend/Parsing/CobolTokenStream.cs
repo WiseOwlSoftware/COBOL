@@ -124,7 +124,7 @@ public static class CobolTokenStream
     /// AUTHORITATIVE pass, which alone reports to <paramref name="listener"/> and <paramref name="witness"/>.</summary>
     /// <param name="listener">The reading's diagnosing listener, or null for a reading that only asks whether the text parses.</param>
     /// <param name="witness">The gate's offender witness for this pass.</param>
-    internal static CobolParserCore.CompilationUnitContext ParsePass(CobolParserCore parser, ITokenStream tokens,
+    private static CobolParserCore.CompilationUnitContext ParsePass(CobolParserCore parser, ITokenStream tokens,
         IAntlrErrorListener<IToken>? listener, IAntlrErrorListener<IToken> witness)
     {
         tokens.Seek(0);
@@ -156,6 +156,24 @@ public static class CobolTokenStream
             if (listener is not null) parser.AddErrorListener(listener);
             parser.AddErrorListener(witness);
             return parser.compilationUnit();
+        }
+    }
+
+    /// <summary><see cref="ParsePass"/> of a text that passes no limit of the compiler (<see cref="SourceLimits"/>). One that does is refused with COBOL9743 and has no tree: what
+    /// stands after the limit was not read, so nothing else is reported of it.</summary>
+    internal static CobolParserCore.CompilationUnitContext ParseWithinLimits(CobolParserCore parser, ITokenStream tokens,
+        IAntlrErrorListener<IToken>? listener, IAntlrErrorListener<IToken> witness)
+    {
+        try { return ParsePass(parser, tokens, listener, witness); }
+        catch (SourceLimitException limit)
+        {
+            parser.Reset();
+            parser.RemoveErrorListeners();
+            if (listener is not null) parser.AddErrorListener(listener);
+            parser.AddErrorListener(witness);
+            parser.NotifyParseError(limit.At, new ParseError(Diagnostics.DiagnosticDescriptors.COBOL9743.Code,
+                Diagnostics.DiagnosticDescriptors.COBOL9743.Format(limit.Message)), null);
+            return new CobolParserCore.CompilationUnitContext(null, -1) { Start = limit.At, Stop = limit.At };
         }
     }
 

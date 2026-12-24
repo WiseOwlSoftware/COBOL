@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.18.4-18",
  "rule-digest": "829e15868b85",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Verbs/CobolInspect.cs#Convert",
  "test-ref": "conformance:cases/VI.6.18@1985-INSPECT-STATEMENT/g85_bf16_01",
+ "notes": "§1985:VI.6.18.4 GR18: CONVERTING replaces by ordinal position and replaces no character twice.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

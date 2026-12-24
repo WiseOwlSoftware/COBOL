@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-X.2.4.2-4",
  "rule-digest": "8052fc6767f9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CallProgram; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CancelContained; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CancelNode; src/WiseOwl.Cobol.Lowering/DataDivision/RecordStructEmitter.cs#__ResetStatics",
  "test-ref": "conformance:cases/14.6.2.3.2-Initial-state/l1c15_initial_container_resets_nested; conformance:cases/11.10-PROGRAM-ID/l1c21_initial_program_state",
+ "notes": "§1985:X.2.4.2 GR4: \"The first time the program is called after the execution of a CALL statement referencing a program that possesses the initial attribute, ...\" Observed at --std 85: programs contained in an INITIAL program restarted after each call of it and kept their state within one. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (GR-14.6.2.3.2-2, GR-11.10.4-3).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,
