@@ -53,6 +53,12 @@
        01  O2  PIC 999.
        01  O3  PIC 999.
        01  O4  PIC 999.
+       01  L-E PIC Z9.
+       01  O1-E PIC ZZ9.
+       01  O2-E PIC ZZ9.
+       01  O3-E PIC ZZ9.
+       01  O4-E PIC ZZ9.
+       01  K-E PIC +99999.
        COMMUNICATION SECTION.
        CD  CDOUT FOR OUTPUT
            TEXT LENGTH IS TL
@@ -82,26 +88,42 @@
            MOVE FUNCTION BYTE-LENGTH(B) TO L
            COMPUTE O1 = FUNCTION ORD(RAW(1:1)) - 1
            COMPUTE O2 = FUNCTION ORD(RAW(2:1)) - 1
-           DISPLAY "B LEN=" L " IMG=" O1 " " O2
+           MOVE L TO L-E
+           MOVE O1 TO O1-E
+           MOVE O2 TO O2-E
+           DISPLAY "B LEN=" L-E " IMG=" O1-E " " O2-E
            MOVE FUNCTION BYTE-LENGTH(C) TO L
            COMPUTE O1 = FUNCTION ORD(RAW(3:1)) - 1
            COMPUTE O2 = FUNCTION ORD(RAW(4:1)) - 1
-           DISPLAY "C LEN=" L " IMG=" O1 " " O2
+           MOVE L TO L-E
+           MOVE O1 TO O1-E
+           MOVE O2 TO O2-E
+           DISPLAY "C LEN=" L-E " IMG=" O1-E " " O2-E
            MOVE FUNCTION BYTE-LENGTH(D) TO L
-           DISPLAY "D LEN=" L " RAW=" RAW(8:3)
+           MOVE L TO L-E
+           DISPLAY "D LEN=" L-E " RAW=" RAW(8:3)
            MOVE FUNCTION BYTE-LENGTH(N) TO L
            COMPUTE O1 = FUNCTION ORD(RAW(11:1)) - 1
            COMPUTE O2 = FUNCTION ORD(RAW(12:1)) - 1
            COMPUTE O3 = FUNCTION ORD(RAW(13:1)) - 1
            COMPUTE O4 = FUNCTION ORD(RAW(14:1)) - 1
-           DISPLAY "N LEN=" L " IMG=" O1 " " O2 " " O3 " " O4
+           MOVE L TO L-E
+           MOVE O1 TO O1-E
+           MOVE O2 TO O2-E
+           MOVE O3 TO O3-E
+           MOVE O4 TO O4-E
+           DISPLAY "N LEN=" L-E " IMG=" O1-E " " O2-E " " O3-E " " O4-E
            MOVE FUNCTION BYTE-LENGTH(Z) TO L
-           DISPLAY "Z LEN=" L " RAW=" RAW(15:3)
+           MOVE L TO L-E
+           DISPLAY "Z LEN=" L-E " RAW=" RAW(15:3)
            MOVE FUNCTION BYTE-LENGTH(IX) TO L
            COMPUTE O1 = FUNCTION ORD(RAW(25:1)) - 1
-           DISPLAY "IX LEN=" L " LAST=" O1 " TE=" TE(X1)
+           MOVE L TO L-E
+           MOVE O1 TO O1-E
+           DISPLAY "IX LEN=" L-E " LAST=" O1-E " TE=" TE(X1)
            COMPUTE K = B + C + PD
-           DISPLAY "USE SUM=" K
+           MOVE K TO K-E
+           DISPLAY "USE SUM=" K-E
            IF B = C
                DISPLAY "USE B=C"
            ELSE

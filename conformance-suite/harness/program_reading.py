@@ -150,6 +150,7 @@ def _portability(program: Program, copies: list[cobol_text.CopyStatement], expan
             for number in cobol_text.program_text_past_margin(program_text):
                 r.refuse(path, number, f"program text past column {cobol_text.FIXED_TEXT_END}: margin R is "
                                        f"implementor-defined (ISO 6.3.1)")
+    expanded = cobol.without_directives(expanded)
     for issue in cobol.display_issues(expanded):
         r.refuse(issue.source or rel, issue.line, f"portability lint: DISPLAY {issue.operand}: "
                                                   f"{issue.why} (§3.3; ISO 14.9.11.4 GR 1 makes its device "
@@ -158,7 +159,7 @@ def _portability(program: Program, copies: list[cobol_text.CopyStatement], expan
     for issue in (cobol.usage_issues(expanded, accept) + cobol.storage_issues(expanded)
                   + cobol.collating_issues(expanded) + cobol.ordering_issues(expanded)
                   + cobol.initialization_issues(expanded) + cobol.system_name_issues(expanded, accept)
-                  + cobol.relation_of_literals_issues(expanded, accept)):
+                  + cobol.relation_of_literals_issues(expanded, accept) + (cobol.extended_letter_issues(expanded) if accept else [])):
         r.refuse(issue.source or rel, issue.line, f"portability lint: {issue.operand}: {issue.why} (§3.3)")
 
 
@@ -186,7 +187,31 @@ def _library(program: Program, name: str) -> list[cobol_text.Token] | None:
     if found is None:
         return None
     path, text = found
-    return cobol_text.tokenize(cobol_text.read_lines(text, program.source_format), path)
+    return cobol_text.tokenize(cobol_text.read_lines(text, _library_format(program, name)), path)
+
+
+def _library_format(program: Program, name: str, copying: frozenset[str] = frozenset()) -> str:
+    """The reference format the library text `name` begins in: "the reference format that was in effect for the COPY
+    statement that resulted in processing of this library text" (§2002:7.2.18.2 GR3), the first one that names it in the test's
+    text or in a library text it copies."""
+    texts = [(program.path, program.text, None), *((f.path, cobol_text.decode(f.content), Path(f.name).stem)
+                                                   for f in program.files if f.content is not None)]
+    for _path, text, own in texts:
+        if own == name or own in copying:
+            continue
+        form = program.source_format if own is None else None
+        lines = text.split("\n")
+        for number, raw in enumerate(lines, start=1):
+            if (m := _COPY_NAME.search(raw)) is None or (m.group(1) or m.group(2) or m.group(3)) != name:
+                continue
+            if form is None:
+                form = _library_format(program, own, copying | {name})
+            return cobol_text.format_at(text, form, number)
+    return program.source_format
+
+
+#: A COPY statement's word and the text-name or literal after it, as one line of a text writes them.
+_COPY_NAME = re.compile(r"""(?i)\bCOPY\s+(?:"([^"]+)"|'([^']+)'|([A-Z0-9_-]+))""")
 
 
 def _all_copies(program: Program, tokens: list[cobol_text.Token]) -> list[cobol_text.CopyStatement]:

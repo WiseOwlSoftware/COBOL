@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> Constant entries written in the COMMUNICATION SECTION, after a CD
       *> entry (the 2002 data division format: communication-description-
@@ -39,6 +38,7 @@
        WORKING-STORAGE SECTION.
        01  W-E     PIC 9.9.
        01  W-L     PIC 99.
+       01  W-L-E PIC Z9.
        COMMUNICATION SECTION.
        CD  CDOUT FOR OUTPUT
            DESTINATION COUNT IS DC
@@ -64,9 +64,12 @@
            COMPUTE W-E = KC * 2.
            DISPLAY "K2=" W-E.
            MOVE KA TO W-L.
-           DISPLAY "KA=" W-L.
+           MOVE W-L TO W-L-E
+           DISPLAY "KA=" W-L-E.
            MOVE KL TO W-L.
-           DISPLAY "KL=" W-L.
+           MOVE W-L TO W-L-E
+           DISPLAY "KL=" W-L-E.
            MOVE KR TO W-L.
-           DISPLAY "KR=" W-L.
+           MOVE W-L TO W-L-E
+           DISPLAY "KR=" W-L-E.
            STOP RUN.

@@ -3,7 +3,6 @@
       *> rules: [2002-FMT-13.16.41.1, 2014-FMT-13.18.43.1]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.41.1 - the three general formats of the RECORD
       *> clause, each written with every optional word (CONTAINS, IS,
@@ -28,6 +27,11 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2REC05.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. SUITE-COMPUTER
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT F1 ASSIGN TO "g2rec01-1.dat".

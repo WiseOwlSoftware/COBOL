@@ -7,7 +7,6 @@
       *> accept: [2002, 2014]
       *> requires: [A.3-15]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.8.4.1.4.2 (cite.py OK on GR1, GR2, GR3):
       *>  GR1 "the conditional variable is tested to determine whether
@@ -50,6 +49,15 @@
       *> BN), unpadded (AX, AR, NP) or space-filled for boolean (BV).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2CN01.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. SUITE-COMPUTER
+           PROGRAM COLLATING SEQUENCE
+               FOR ALPHANUMERIC IS ISO-SEQ
+               FOR NATIONAL IS UCS.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1
+           ALPHABET UCS FOR NATIONAL IS UCS-4.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  NV PIC S9(3).

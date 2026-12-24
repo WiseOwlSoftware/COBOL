@@ -4,7 +4,6 @@
 *>    2002-GR-7.2.13.3-3, 2002-GR-13.9.3-3]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB5575. §2002:7.2.5.2 GR1: "Standard arithmetic shall be used for all arithmetic operations", so a
 *> compile-time arithmetic expression (a constant entry, a DEFINE or an IF directive) runs on the 2002 standard
@@ -33,6 +32,10 @@ IDENTIFICATION DIVISION.
 PROGRAM-ID. PB5575C.
 DATA DIVISION.
 WORKING-STORAGE SECTION.
+01  K4-X PIC X(5).
+01  K3-X PIC X(2).
+01  K2-X PIC X.
+01  K1-X PIC X.
 01 K1 CONSTANT AS 1000000000000000000000000000000 * 100 + 9 - 1000000000000000000000000000000 * 100.
 01 K2 CONSTANT AS 2 / 3 * 3.
 01 K3 CONSTANT AS 100 / 7 * 7.
@@ -46,10 +49,14 @@ WORKING-STORAGE SECTION.
 01  W1-E PIC Z9.
 PROCEDURE DIVISION.
 MAIN-PARA.
-    DISPLAY "K1=" K1
-    DISPLAY "K2=" K2
-    DISPLAY "K3=" K3
-    DISPLAY "K4=" K4
+    MOVE K1 TO K1-X
+    DISPLAY "K1=" K1-X
+    MOVE K2 TO K2-X
+    DISPLAY "K2=" K2-X
+    MOVE K3 TO K3-X
+    DISPLAY "K3=" K3-X
+    MOVE K4 TO K4-X
+    DISPLAY "K4=" K4-X
 >>IF 1000000000000000000000000000000 * 100 + 9 - 1000000000000000000000000000000 * 100 = 0
     DISPLAY "IF-ZERO"
 >>ELSE

@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5606. §2002:13.16.47.2 SR7: "Data-name-1 shall reference an
       *> elementary item or a level 1 group item described in the file,

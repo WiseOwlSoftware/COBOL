@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> files: [g2sfl2a.cpy, g2sfl2b.cpy]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:7.2.18.2 GR3 - "The default reference format of library
       *>   text is the reference format that was in effect for the COPY

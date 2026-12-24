@@ -5,7 +5,6 @@
       *> accept: [2002, 2014]
       *> files: [G2CWA.cpy]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:7.1.2.2 SR10 - "Word-1 or word-2 may be any single COBOL
       *> word except 'COPY', the compiler directive indicator, the

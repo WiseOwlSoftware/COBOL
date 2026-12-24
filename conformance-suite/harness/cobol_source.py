@@ -272,7 +272,49 @@ def _source_units(tokens: list[Token]) -> list[SourceUnit]:
         if division is not None:
             getattr(units[-1], division).append(tok)
         i += 1
+    for k, unit in enumerate(units):
+        if names := _repository_functions(configuration_environment(units, k)):
+            unit.procedure = _with_function_words(unit.procedure, names)
     return units
+
+
+def _repository_functions(environment: list[Token]) -> frozenset[str]:
+    """The intrinsic functions the REPOSITORY paragraph of `environment` names in a function-specifier (`FUNCTION ALL INTRINSIC`,
+    `FUNCTION f ... INTRINSIC`): each "may be
+    specified in a function-identifier without being preceded by the word FUNCTION" (§2002:12.2.7.3 GR13)."""
+    names: set[str] = set()
+    i = 0
+    while i < len(environment):
+        if environment[i].kind == WORD and environment[i].upper == "FUNCTION":
+            end = next((j for j in range(i + 1, len(environment)) if environment[j].kind == PERIOD
+                        or environment[j].upper in ("FUNCTION", "CLASS", "INTERFACE", "PROGRAM", "PROPERTY", "INTRINSIC")), len(environment))
+            if end < len(environment) and environment[end].upper == "INTRINSIC":
+                named = {t.upper for t in environment[i + 1:end]}
+                names |= set(INTRINSIC_FUNCTIONS) if named == {"ALL"} else named & set(INTRINSIC_FUNCTIONS)
+            i = end
+        else:
+            i += 1
+    return frozenset(names)
+
+
+def _with_function_words(procedure: list[Token], names: frozenset[str]) -> list[Token]:
+    """`procedure` with the word FUNCTION written before each reference to a function of `names` that leaves it out, so every
+    reader of a function-identifier meets one form."""
+    out: list[Token] = []
+    for i, t in enumerate(procedure):
+        if t.kind == WORD and t.upper in names and not (i and procedure[i - 1].upper == "FUNCTION") and not (
+                i + 1 < len(procedure) and procedure[i + 1].upper == "OF"):
+            out.append(Token(WORD, "FUNCTION", t.line, t.source))
+        out.append(t)
+    return out
+
+
+def without_directives(tokens: list[Token]) -> list[Token]:
+    """`tokens` without the compiler directives: a directive "shall be specified on one
+    line" (§2002:7.2.2 SR1), and none of its words is
+    program text. Every branch of a conditional directive stays, since the lint judges any text a run may hold."""
+    lines = {(t.source, t.line) for t in tokens if t.kind == DIRECTIVE}
+    return [t for t in tokens if (t.source, t.line) not in lines] if lines else tokens
 
 
 def same_record_areas(environment: list[Token]) -> list[list[str]]:
@@ -360,11 +402,12 @@ _USAGE_DISPLAY = "display"
 
 def picture_class(picture: str, currency: frozenset[str] = frozenset()) -> str:
     """The class a PICTURE character-string gives (ISO 13.18.40): national, alphanumeric, boolean, numeric or
-    numeric-edited. Repetition counts are irrelevant to the class and are removed first, and so is a currency symbol
+    numeric-edited. Repetition counts, integers or constant-names (§2002:13.16.38.2 SR7), are irrelevant to the class and are
+    removed first, and so is a currency symbol
     the unit's CURRENCY SIGN clause names: the 1985 text lets literal-6 be any character but the digits, ten
     uppercase letters, the lowercase letters, the space and twelve special characters (§1985:VI.4.5.4 GR11), so
     "N" is a currency symbol there and no national picture symbol (kb/Work PB6844)."""
-    symbols = set(re.sub(r"\([0-9]+\)", "", picture.upper()))
+    symbols = set(re.sub(r"\([^()]*\)", "", picture.upper()))
     edited = bool(symbols & currency)  # a currency symbol makes the picture numeric-edited (§1985:VI.5.9.4 GR6)
     symbols -= currency
     if "N" in symbols:
@@ -419,18 +462,23 @@ class _Entry:
     is_global: bool = False
     redefines: str | None = None
     record_area: str | None = None  # the file-name of the FD or SD a level-1 record is subordinate to
+    selected: bool = False  # a record with a SELECT WHEN clause, of a file with a CODE-SET or FORMAT clause
     indexes: list[str] = field(default_factory=list)
     occurs: tuple[str, ...] = ()  # the words of an OCCURS clause's integers and DEPENDING phrase, which a layout compares
     value: bool = False  # a VALUE clause gives the item its initial content
     usage_word: str | None = None  # the usage its USAGE clause names (COMP, BINARY, PACKED-DECIMAL, ...), which a layout compares
     usage_words: tuple[Token, ...] = ()  # the tokens of the usage words (COMP, NATIONAL, COMP-3, ...) its clauses write
+    value_class: str | None = None  # the class of the literal its VALUE clause names, which decides one with no PICTURE clause
+    described_by: tuple[str, ...] = ()  # the name a SAME AS or TYPE clause takes the description from, then its qualifiers
 
 
-def _entries(tokens: list[Token]) -> list[_Entry]:
-    """The data description entries of one data division's tokens (COPY already expanded, the header excluded)."""
+def _entries(tokens: list[Token], described: bool = True) -> list[_Entry]:
+    """The data description entries of one data division's tokens (COPY already expanded, the header excluded), each SAME AS
+    and TYPE clause carried out (`_with_descriptions`) unless `described` is false."""
     entries: list[_Entry] = []
     section = ""
     record_area: str | None = None
+    converted = False
     sentence: list[Token] = []
     for tok in tokens + [Token(PERIOD, ".", 0)]:
         if tok.kind != PERIOD:
@@ -440,7 +488,7 @@ def _entries(tokens: list[Token]) -> list[_Entry]:
         if len(words) == 2 and words[1] == "SECTION" and words[0] in _SECTIONS:
             section, record_area = words[0], None
         elif words[:1] in (["FD"], ["SD"]) and len(words) > 1:
-            record_area = words[1]
+            record_area, converted = words[1], bool({"CODE-SET", "FORMAT"} & set(words))
         elif words[:1] == ["RD"]:
             record_area = None  # a report's level-1 groups do not redefine one another (ISO 13.18.33.4 GR 3)
         elif words[:1] == ["CD"]:
@@ -450,9 +498,77 @@ def _entries(tokens: list[Token]) -> list[_Entry]:
             e = _entry(sentence, section == "SCREEN")
             if e.level == 1:
                 e.record_area = record_area
+                e.selected = converted and record_area is not None and ("SELECT", "WHEN") in zip(words, words[1:])
+            if e.constant == _NAMED_CONSTANT:
+                e.constant = next((o.constant for o in reversed(entries) if o.constant and o.name == e.described_by[0]), UNKNOWN_CLASS)
+                e.described_by = ()
             entries.append(e)
         sentence = []
-    return entries
+    return _with_descriptions(entries) if described else entries
+
+
+#: The class of a constant entry whose value is another constant-name, until `_entries` finds that one.
+_NAMED_CONSTANT = "another constant"
+#: What an entry takes with a description it does not write itself: "as though the data description identified by data-name-1
+#: had been coded in place of the SAME AS clause, excluding the level-number, name, and the EXTERNAL, GLOBAL, REDEFINES, and
+#: SELECT WHEN clauses" (§2002:13.16.47.3 GR1; a TYPE clause's: §2002:13.16.55.3 GR1).
+_DESCRIPTION = ("picture", "usage", "group_usage", "sign", "sign_position", "synchronized", "blank_when_zero", "usage_word",
+                "indexes", "occurs")
+
+
+def _with_descriptions(entries: list[_Entry]) -> list[_Entry]:
+    """`entries` with every SAME AS and TYPE clause carried out: the subject takes the description of the entry it names,
+    the usage and sign that entry's groups pass to it included, and a group's subordinate entries follow the subject
+    (§2002:13.16.47.3 GR1, GR2; §2002:13.16.55.3 GR1, GR2). An entry whose name is not declared here (a GLOBAL type of a container)
+    keeps no description, and so stays unclassifiable. The words of a usage stay with the entry that writes them."""
+    if not any(e.described_by for e in entries):
+        return entries
+
+    def described(i: int, active: frozenset[int]) -> list[_Entry]:
+        e = entries[i]
+        source = _described_entry(entries, e.described_by) if e.described_by and i not in active else None
+        if source is None:   # its own description, a name declared elsewhere, or a circular reference (a refusal's test)
+            return [e]
+        inner = described(source, active | {i})
+        taken = replace(e, **{f: getattr(inner[0], f) for f in _DESCRIPTION if not getattr(e, f)}, value=e.value or inner[0].value)
+        for j in _groups_above(entries, source):
+            taken.usage = taken.group_usage or taken.usage or entries[j].group_usage or entries[j].usage
+            if taken.sign is None:
+                taken.sign, taken.sign_position = entries[j].sign, entries[j].sign_position
+            taken.synchronized |= entries[j].synchronized
+        out = [taken, *(replace(k, level=k.level if k.level == 88 else e.level + k.level - inner[0].level) for k in inner[1:])]
+        base = entries[source].level
+        for j in range(source + 1, len(entries)):
+            if entries[j].level != 88 and not base < entries[j].level <= 49:
+                break
+            out += [replace(k, level=k.level if k.level == 88 else e.level + k.level - base, usage_words=())
+                    for k in described(j, active | {i})]
+        taken.value |= any(k.value for k in out)
+        return out
+
+    return [k for i in range(len(entries)) for k in described(i, frozenset())]
+
+
+def _groups_above(entries: list[_Entry], i: int) -> list[int]:
+    """The groups that hold entry `i`, innermost first."""
+    out, level = [], entries[i].level
+    for j in range(i - 1, -1, -1):
+        if 1 <= level <= 49 and 1 <= entries[j].level < level:
+            out.append(j)
+            level = entries[j].level
+        if level == 1:
+            break
+    return out
+
+
+def _described_entry(entries: list[_Entry], name: tuple[str, ...]) -> int | None:
+    """The entry the name of a SAME AS or TYPE clause (with its qualifiers) names: the one whose groups hold every qualifier."""
+    for i, e in enumerate(entries):
+        if e.name == name[0] and e.level != 88:
+            holders = {entries[j].name for j in _groups_above(entries, i)} | {e.record_area}
+            if set(name[1:]) <= holders:
+                return i
+    return None
 
 
 def _entry(sentence: list[Token], screen: bool) -> _Entry:
@@ -488,10 +604,13 @@ def _entry(sentence: list[Token], screen: bool) -> _Entry:
         elif w == "SEPARATE":
             e.sign = "separate"
         elif w == "CONSTANT":
-            lit = next((t for t in rest[i + 1:] if t.upper not in ("AS", "IS", "GLOBAL")), None)
-            e.constant = (ALPHANUMERIC_CLASS if lit is not None and lit.kind == ALPHANUMERIC else
-                          NATIONAL_CLASS if lit is not None and lit.kind == NATIONAL else
-                          NUMERIC_DISPLAY_CLASS if lit is not None and lit.kind == NUMBER else UNKNOWN_CLASS)
+            k = next((k for k in range(i + 1, len(rest)) if words[k] not in ("AS", "IS", "GLOBAL")), None)
+            e.constant = UNKNOWN_CLASS if k is None else _constant_class(rest[k:])
+            if e.constant == _NAMED_CONSTANT:
+                e.described_by = (words[k],)
+            break
+        elif w in ("SAME", "TYPE") and not screen and (at := [j for j in _slot_names(rest, i, screen)]):
+            e.described_by = tuple(words[j] for j in at)
         elif w == "GROUP-USAGE" and i + 1 < len(words):
             j = i + 2 if words[i + 1] == "IS" and i + 2 < len(words) else i + 1
             e.group_usage = NATIONAL_CLASS if words[j] == "NATIONAL" else BOOLEAN_CLASS if words[j] == "BIT" else None
@@ -504,6 +623,8 @@ def _entry(sentence: list[Token], screen: bool) -> _Entry:
     e.sum_counter = "SUM" in clause_words
     e.is_global = "GLOBAL" in clause_words
     e.value = level != 88 and bool({"VALUE", "VALUES"} & set(clause_words))
+    if e.value and (at := next((i for i, w in enumerate(words) if w == "VALUE" and i not in operands), None)) is not None:
+        e.value_class = _constant_class([t for t in rest[at + 1:at + 3] if t.upper != "IS"][:1])
     e.usage = _usage_class([w for w in clause_words if w not in ("USAGE", "IS")])
     e.usage_word = next((w for w in clause_words if w not in ("USAGE", "IS") and _usage_class([w]) is not None), None)
     group_usage_operand = {i + 2 if words[i + 1:i + 2] == ["IS"] else i + 1 for i, w in enumerate(words) if w == "GROUP-USAGE"}
@@ -511,6 +632,23 @@ def _entry(sentence: list[Token], screen: bool) -> _Entry:
                           if i not in operands and i not in group_usage_operand
                           and (words[i] in _USAGE_WORDS or _IMPLEMENTOR_USAGE.match(words[i])))
     return e
+
+
+def _constant_class(value: list[Token]) -> str:
+    """The class of the literal a constant-name stands for (§2002:13.9.3 GR1), from the words after AS: a literal's own, or a
+    concatenation expression's (its operands are of one class, §2002:8.8.3.2 SR1); a number for a LENGTH or BYTE-LENGTH phrase
+    and for an arithmetic expression; another constant-name's when it is the whole value. A value taken from a compilation
+    variable (the FROM phrase) is in no entry, so it is unclassifiable."""
+    first = value[0]
+    literal = {ALPHANUMERIC: ALPHANUMERIC_CLASS, NATIONAL: NATIONAL_CLASS, BOOLEAN: BOOLEAN_CLASS,
+               NUMBER: NUMERIC_DISPLAY_CLASS}.get(first.kind)
+    if literal is not None:
+        return literal
+    if first.upper == "FROM":
+        return UNKNOWN_CLASS
+    if first.kind == WORD and first.upper not in ("LENGTH", "BYTE-LENGTH") and (len(value) == 1 or value[1].text == "&"):
+        return _NAMED_CONSTANT
+    return NUMERIC_DISPLAY_CLASS
 
 
 #: The data items a communication description entry's clauses define, each with the PICTURE the standard gives its
@@ -715,7 +853,11 @@ class _Tree:
             return e.constant
         usage = self.usage[i]
         if e.picture is None:
-            return usage if usage not in (None, _USAGE_DISPLAY) else UNKNOWN_CLASS
+            if usage not in (None, _USAGE_DISPLAY):
+                return usage
+            # "An elementary data item described with a VALUE clause containing an alphanumeric literal, and without a
+            # PICTURE clause" is alphanumeric (§2002:8.5.2.2 GR2)
+            return ALPHANUMERIC_CLASS if e.value_class == ALPHANUMERIC_CLASS else UNKNOWN_CLASS
         pic = picture_class(e.picture, self.currency)
         if usage == NATIONAL_CLASS or pic == NATIONAL_CLASS:
             return NATIONAL_CLASS
@@ -913,11 +1055,11 @@ def data_classes(tokens: list[Token], shared_record_areas: Iterable[Iterable[str
 
 
 def data_class_entries(tokens: list[Token], shared_record_areas: Iterable[Iterable[str]] = (),
-                       currency: frozenset[str] = frozenset()) -> dict[str, list[tuple[frozenset[str], set[str]]]]:
+                       currency: frozenset[str] = frozenset(), described: bool = True) -> dict[str, list[tuple[frozenset[str], set[str]]]]:
     """`{data-name -> (the groups that hold it, what a DISPLAY of it shows) of each entry declaring it}`: `data_classes`
     by entry, so a qualified reference (`NI OF G2`) is judged by the entry it names (§1985:IV.4.2) and not by every
-    entry of that name."""
-    tree = _Tree(_entries(tokens), shared_record_areas, currency)
+    entry of that name. Without `described` an item a SAME AS or TYPE clause describes is unclassifiable (`_entries`)."""
+    tree = _Tree(_entries(tokens, described), shared_record_areas, currency)
     entries: dict[str, list[tuple[frozenset[str], set[str]]]] = {}
     for i, e in enumerate(tree.entries):
         for idx in e.indexes:
@@ -1153,12 +1295,18 @@ class _StorageFlow:
     each of which has an elementary item as its receiving field" (§1985:VI.6.17.4 GR2), and so does a MOVE CORRESPONDING
     pair of two elementary items.
 
+    A file with a FORMAT or CODE-SET clause whose records each have a SELECT WHEN clause gives each READ and WRITE one of
+    them, "selected for use with the CODE-SET and FORMAT clauses" (§2002:13.16.49.3 GR3), so none of them holds another's
+    bytes; a file with a FORMAT clause and no record (`formatted`) is read by the description of the INTO operand
+    (§2002:13.16.22.3 GR2), whose items "are restored to the same internal representation" (GR11).
+
     The statements are read in `procedures`, every procedure division of the compilation group, so a contained program's
     write of a GLOBAL group counts; a name the division does not declare is none of its storage. `_settle` carries the
     transfers to their fixed point."""
 
-    def __init__(self, tree: _Tree, procedures: Iterable[list[Token]]) -> None:
+    def __init__(self, tree: _Tree, procedures: Iterable[list[Token]], formatted: frozenset[str] = frozenset()) -> None:
         self.tree = tree
+        self.formatted = formatted
         self.by_name: dict[str, list[int]] = {}
         for i, e in enumerate(tree.entries):
             if e.name is not None and e.level != 88:
@@ -1175,7 +1323,7 @@ class _StorageFlow:
     def representation(self, i: int) -> bool:
         """Is entry `i` an elementary item whose representation is the implementor's?"""
         e = self.tree.entries[i]
-        return (e.level not in (66, 88) and not self.tree.is_group(i)
+        return (e.level not in (66, 88) and not self.tree.is_group(i) and not e.described_by
                 and self.tree.elementary_class(i) not in _PORTABLE_STORAGE)
 
     def _named(self, op: _Operand) -> list[int]:
@@ -1290,8 +1438,8 @@ class _StorageFlow:
             elif verb in ("READ", "RETURN") and j + 1 < len(tokens) and tokens[j + 1].kind == WORD:
                 file = tokens[j + 1].upper
                 self.read_files.add(file)
-                if "INTO" in words:
-                    records = self._records(file)
+                records = self._records(file)
+                if "INTO" in words and (records or file not in self.formatted):
                     for r in _operand_list(tokens, j + words.index("INTO") + 1):
                         self.receiving.add(id(r.token))
                         for record in records or [None]:
@@ -1383,7 +1531,7 @@ class _StorageFlow:
                     continue
                 name = tree.entries[o].name or "FILLER"
                 for m in members:
-                    if m != o:
+                    if m != o and not (tree.entries[o].selected and tree.entries[m].selected):
                         self._transfer([o], [m], f"{name} describes its storage too (REDEFINES, the records of one file, "
                                        f"SAME RECORD AREA) and {writer}", "writes it")
 
@@ -1494,17 +1642,24 @@ _READ_FOREIGN = "an item whose representation is the implementor's, its value re
 _HOLDS_FOREIGN = "an item holding bytes whose representation is the implementor's"
 
 
+def _formatted_files(data: list[Token]) -> frozenset[str]:
+    """The files of a data division whose file description entry has a FORMAT clause (§2002:13.16.22.1)."""
+    return frozenset(s[1].upper for s in _sentences(data)
+                     if len(s) > 1 and s[0].upper == "FD" and "FORMAT" in [t.upper for t in s])
+
+
 def storage_issues(tokens: list[Token]) -> list[PortabilityIssue]:
     """Every reference in the procedure divisions of `tokens` (a compilation group, COPY already expanded) the
     portability lint refuses because what it observes is not the standard's (§3.3): a reference reading an item whose
     value may be another description's bytes (`_StorageFlow`), however the program shows the value (a DISPLAY through an
     edited item, a comparison, a subscript, ORD), and a MOVE whose operands share storage. The receiver of a copy is
-    written, not read, there. A name a unit does not declare is judged by every unit's entries of it (a GLOBAL item of a
+    written, not read, there. The bytes of an item a SAME AS or TYPE clause describes are not followed. A name a unit does
+    not declare is judged by every unit's entries of it (a GLOBAL item of a
     container)."""
     units = source_units(tokens)
     procedures = [u.procedure for u in units]
-    flows = [_StorageFlow(_Tree(_entries(u.data), same_record_areas(u.environment),
-                                currency_symbols(configuration_environment(units, k))), procedures)
+    flows = [_StorageFlow(_Tree(_entries(u.data, described=False), same_record_areas(u.environment),
+                                currency_symbols(configuration_environment(units, k))), procedures, _formatted_files(u.data))
              for k, u in enumerate(units)]
     _settle([t for f in flows for t in f.transfers] + _call_transfers(units, flows))
     receiving = set().union(*(f.receiving for f in flows))
@@ -1599,11 +1754,15 @@ def display_issues(tokens: list[Token]) -> list[PortabilityIssue]:
     return issues
 
 
-def _unit_lookups(units: list[SourceUnit]) -> list[tuple[Callable[..., set[str] | None], list[Token]]]:
+def _unit_lookups(units: list[SourceUnit], described: bool = True) -> list[tuple[Callable[..., set[str] | None], list[Token]]]:
     """For each unit, a lookup of a data-name's classes (with the qualifiers written after it) and the configuration
     environment that applies to it (`configuration_environment`): the unit's own entries of the name, those its
     qualifiers settle first, then every unit's (a GLOBAL or EXTERNAL item of another), a symbolic-character, a special
-    register. The lookups of the last program asked are kept, as `source_units` keeps its units."""
+    register. The lookups of the last program asked are kept, as `source_units` keeps its units. Without `described` an item
+    whose description a SAME AS or TYPE clause gives has no known class: the order of two strongly-typed groups is the order
+    of their elementary items, which the class of a group does not tell."""
+    if not described:
+        return _lookups(units, described=False)
     global _last_lookups
     if _last_lookups is None or len(_last_lookups[0]) != len(units) or any(
             a is not b for a, b in zip(_last_lookups[0], units)):
@@ -1615,9 +1774,9 @@ def _unit_lookups(units: list[SourceUnit]) -> list[tuple[Callable[..., set[str] 
 _last_lookups: tuple[list[SourceUnit], list[tuple[Callable[..., set[str] | None], list[Token]]]] | None = None
 
 
-def _lookups(units: list[SourceUnit]) -> list[tuple[Callable[..., set[str] | None], list[Token]]]:
+def _lookups(units: list[SourceUnit], described: bool = True) -> list[tuple[Callable[..., set[str] | None], list[Token]]]:
     configuration = [configuration_environment(units, k) for k in range(len(units))]
-    entries = [data_class_entries(u.data, same_record_areas(u.environment), currency_symbols(configuration[k]))
+    entries = [data_class_entries(u.data, same_record_areas(u.environment), currency_symbols(configuration[k]), described)
                for k, u in enumerate(units)]
     own = [{name: set().union(*(found for _, found in held)) for name, held in by_name.items()} for by_name in entries]
     every: dict[str, set[str]] = {}
@@ -1627,16 +1786,18 @@ def _lookups(units: list[SourceUnit]) -> list[tuple[Callable[..., set[str] | Non
     found: list[tuple[Callable[..., set[str] | None], list[Token]]] = []
     for unit, classes, by_name, environment in zip(units, own, entries, configuration):
         symbolic = symbolic_characters(environment)
+        fixed = _symbolic_names(environment) - symbolic  # each stands for a character its alphabet names
         holding = _symbolic_holders(unit.procedure, symbolic)
 
         def lookup(name: str, qualifiers: tuple[str, ...] = (), c=classes, y=symbolic, held=by_name,
-                   h=holding) -> set[str] | None:
+                   h=holding, f=fixed) -> set[str] | None:
             if name in h:
                 return {SYMBOLIC_CLASS}
             settled = [found for groups, found in held.get(name, ()) if set(qualifiers) <= groups] if qualifiers else []
             if settled:
                 return set().union(*settled)
-            return c.get(name) or every.get(name) or ({SYMBOLIC_CLASS} if name in y else SPECIAL_REGISTERS.get(name))
+            return c.get(name) or every.get(name) or ({SYMBOLIC_CLASS} if name in y else {ALPHANUMERIC_CLASS} if name in f
+                                                      else SPECIAL_REGISTERS.get(name))
 
         found.append((lookup, environment))
     return found
@@ -1687,6 +1848,8 @@ def initialization_issues(tokens: list[Token]) -> list[PortabilityIssue]:
         for i, w in enumerate(unit.data[:-2]):
             if w.kind == WORD and w.upper == "DEPENDING":  # the object of an OCCURS or RECORD ... DEPENDING ON is set by I/O
                 redefined.add(unit.data[i + 2].upper if unit.data[i + 1].upper == "ON" else unit.data[i + 1].upper)
+        # A VALUE clause taken along with a SAME AS or TYPE clause's description (§2002:13.16.47.3 GR1, §2002:13.16.55.3 GR1).
+        described_with_value = {e.name for e in _entries(unit.data) if e.described_by and e.value}
         section = ""
         stack: list[tuple[int, str | None, bool]] = []  # level, name, whether it or its ancestors is described otherwise
         sentences = _sentences(unit.data)
@@ -1696,14 +1859,15 @@ def initialization_issues(tokens: list[Token]) -> list[PortabilityIssue]:
                 section, stack = words[0], []
                 continue
             level = _level(sentence)
-            if level is None or section != "WORKING-STORAGE" or level in (66, 88):
+            if level is None or section != "WORKING-STORAGE" or level in (66, 88) or "CONSTANT" in words:
                 continue
             while stack and stack[-1][0] >= level:
                 stack.pop()
             name = words[1] if len(sentence) > 1 and sentence[1].kind == WORD and words[1] != "FILLER" else None
             other = (bool({"VALUE", "REDEFINES", "EXTERNAL", "OCCURS", "GLOBAL"} & set(words))
+                     or (name is not None and name in described_with_value)
                      or (name is not None and name in redefined) or any(o for _, _, o in stack))
-            stack.append((level, name, other))
+            stack.append((level, name, other or "TYPEDEF" in words))  # a type's items are no storage of the program's
             following = next((x for x in sentences[n + 1:] if _level(x) is not None), None)
             if name is None or other or (following is not None and _level(following) not in (66, 88)
                                          and _level(following) > level):
@@ -1778,14 +1942,30 @@ def _symbolic_holders(proc: list[Token], symbolic: set[str]) -> set[str]:
 _ORDINAL_FUNCTIONS = frozenset({"ORD", "CHAR"})
 _COMPARING_ARGUMENT_FUNCTIONS = frozenset({"ORD-MAX", "ORD-MIN", "MAX", "MIN"})
 _NUMERIC_ARGUMENTS = frozenset({NUMERIC_DISPLAY_CLASS, NUMERIC_SIGNED_CLASS, NUMERIC_COMPUTATIONAL_CLASS})
+#: ... and an index, compared by the occurrence number it stands for.
+_UNSEQUENCED_ARGUMENTS = _NUMERIC_ARGUMENTS | {INDEX_CLASS}
 #: ORD and CHAR are inverses where the sequence fixes the places they name: ORD (CHAR (n)) is n for an integer n "greater
 #: than zero and less than or equal to the number of positions in the collating sequence" (§1989:A.2.9.3 AR2), and CHAR
 #: (ORD (c)) is c where no two characters share a position and the sequence is not the native one, whose CHAR value "the
 #: implementor determines" (§1989:A.2.9.4 RV2); where characters share a position CHAR returns "the first literal
 #: specified for that character position in the ALPHABET clause" (§1989:A.2.9.4 RV1), so an ALSO phrase breaks the
 #: round trip. A pair, the inner the outer's whole argument, reads no place only when `_round_trip_holds` says so.
-_INVERSE = {"ORD": "CHAR", "CHAR": "ORD"}
+_INVERSE = {"ORD": ("CHAR", "CHAR-NATIONAL"), "CHAR": ("ORD",)}
 _QUOTES = "\"'"
+
+
+def extended_letter_issues(tokens: list[Token]) -> list[PortabilityIssue]:
+    """The first use of each user-defined word of `tokens` that holds an extended letter. "A character in Annex C is
+    included in the set of extended letters if it exists in the implementor-defined compile-time coded character set"
+    (§2002:8.1.2.1 GR4a), so an implementation without the character refuses the program. Only an accepted program is judged:
+    one every implementation refuses is refused without the character too."""
+    first: dict[str, Token] = {}
+    for t in tokens:
+        if t.kind == WORD and not t.text.isascii():
+            first.setdefault(t.text, t)
+    return [PortabilityIssue(t.line, t.source, f"the user-defined word {t.text}",
+                             "its extended letters exist only where the implementor-defined compile-time coded character set "
+                             "holds them (§2002:8.1.2.1 GR4a)") for t in first.values()]
 
 
 def usage_issues(tokens: list[Token], editions: Iterable[str]) -> list[PortabilityIssue]:
@@ -1815,7 +1995,7 @@ def _round_trip_holds(outer: str, inner_args: list[Token], fixed: frozenset[str]
                       environment: list[Token]) -> bool:
     """Whether `outer (FUNCTION inner (inner_args))` of ORD and CHAR returns what its inner argument names, whatever the
     native sequence is (`_INVERSE`). ORD (CHAR (n)) does for a literal integer n from 1 to the places the program fixes
-    (at least one, a sequence holds a character); CHAR (ORD (c)) only where the program's alphabet of literals gives no
+    (at least one, a sequence holds a character), and ORD (CHAR-NATIONAL (n)) for n of 1; CHAR (ORD (c)) only where the program's alphabet of literals gives no
     two characters one position (no ALSO phrase) and so is not the native sequence, whose CHAR value the implementor
     determines (§1989:A.2.9.3 AR2, §1989:A.2.9.4 RV1, RV2)."""
     if outer == "ORD":
@@ -1851,13 +2031,14 @@ def collating_issues(tokens: list[Token]) -> list[PortabilityIssue]:
                 continue
             name = proc[j + 1].upper
             args = _function_arguments(proc, j)
-            if (name in _INVERSE and _sole_function(args) == _INVERSE[name]
-                    and _round_trip_holds(name, _function_arguments(proc, j + 3), fixed, places, environment)):
+            if (name in _INVERSE and (inner := _sole_function(args)) in _INVERSE[name]
+                    and _round_trip_holds(name, _function_arguments(proc, j + 3), fixed,
+                                          places if inner != "CHAR-NATIONAL" else 0, environment)):
                 cancelled.add(j + 3)  # the inner FUNCTION, past this one's FUNCTION, name and "("
                 continue
             if name in _COMPARING_ARGUMENT_FUNCTIONS:
                 classes = _argument_classes(args, lookup)
-                if classes and classes <= _NUMERIC_ARGUMENTS:
+                if classes and classes <= _UNSEQUENCED_ARGUMENTS:
                     continue
                 if _single_argument(args) or _equal_values(args, constants):
                     continue
@@ -1922,7 +2103,7 @@ def system_name_issues(tokens: list[Token], editions: Iterable[str]) -> list[Por
     - a computer-name in a SOURCE-COMPUTER or OBJECT-COMPUTER paragraph other than SUITE_COMPUTER, the placeholder the
       harness replaces with each compiler's own name (§1985:C.2 item 8, item 9); the placeholder in a library text, which
       the harness does not substitute; and the placeholder anywhere but a computer-name, since every whole word of it is
-      replaced;
+      replaced (from 2002 it may also be a user-defined word of a program that names its computer: §2002:8.3.1.1 SR4);
     - a SPECIAL-NAMES entry `implementor-name IS mnemonic-name`, or its ON STATUS and OFF STATUS form, whatever the name
       (§1985:C.2 item 12), and an ALPHABET clause naming an implementor-name (§1985:C.2 item 14);
     - a RECORD DELIMITER clause: implementor-name-1 is the implementor's (§1985:C.2 item 53), and STANDARD-1 is a magnetic
@@ -1974,11 +2155,15 @@ def system_name_issues(tokens: list[Token], editions: Iterable[str]) -> list[Por
                             f"({cite(53)})")
                 issues.append(PortabilityIssue(env[j].line, env[j].source, f"RECORD DELIMITER {word}", why))
     for t in tokens:
-        if t.kind == WORD and t.upper == SUITE_COMPUTER and id(t) not in slots:
+        if t.kind == WORD and t.upper == SUITE_COMPUTER and id(t) not in slots and not (
+                slots and "85" not in editions and t.source is None):
+            # From 2002 "a given word may be used as a system-name and as a user-defined word" (§2002:8.3.1.1 SR4), so a
+            # program that names its computer may give the word its other use too: the harness replaces both.
             issues.append(PortabilityIssue(
                 t.line, t.source, SUITE_COMPUTER,
                 f"{SUITE_COMPUTER} is the suite's computer-name placeholder, which the harness replaces wherever it is "
-                f"written; it names nothing but the computer-name of a SOURCE-COMPUTER or OBJECT-COMPUTER paragraph"))
+                f"written; it names the computer-name of a SOURCE-COMPUTER or OBJECT-COMPUTER paragraph, and from 2002 a "
+                f"user-defined word of the same program"))
     return issues
 
 
@@ -2149,13 +2334,14 @@ class _Read:
     """One operand of a relation condition, read from the tokens: whether it is nonnumeric, whether it is HIGH-VALUE or
     LOW-VALUE (the highest and lowest place of whatever the sequence is, so its order against any character is the same
     in every sequence), the characters of an alphanumeric literal, the character SPACE or QUOTE repeats (`figurative`) and
-    the name of an unqualified, unsubscripted data item (`name`)."""
+    the name of an unqualified, unsubscripted data item (`name`). `national` is an operand of class national."""
 
     nonnumeric: bool
     end_of_sequence: bool = False
     literal: str | None = None
     figurative: str | None = None
     name: str | None = None
+    national: bool = False
 
 
 def _qualified_start(tokens: list[Token], e: int) -> int:
@@ -2182,7 +2368,8 @@ def _read_operand_ending(tokens: list[Token], e: int, lookup: Callable[..., set[
     if t.kind in (ALPHANUMERIC, NATIONAL, BOOLEAN):
         if e > 0 and tokens[e - 1].kind == WORD and tokens[e - 1].upper == "ALL":
             return _Read(True)
-        return _Read(True, literal=_literal_value(t) if t.kind == ALPHANUMERIC and t.text[:1] in _QUOTES else None)
+        return _Read(True, literal=_characters(t),
+                     national=t.kind == NATIONAL)
     if t.kind == NUMBER:
         return _Read(False)
     if t.kind == PUNCT and t.text == ")":
@@ -2199,11 +2386,12 @@ def _read_operand_ending(tokens: list[Token], e: int, lookup: Callable[..., set[
             return _Read(False)   # a parenthesized arithmetic expression
         if k >= 2 and tokens[k - 2].kind == WORD and tokens[k - 2].upper == "FUNCTION":
             result, _ = _function_result(tokens, k - 2, lookup)
-            return _Read(result in (ALPHANUMERIC_CLASS, NATIONAL_CLASS))
+            return _Read(result in (ALPHANUMERIC_CLASS, NATIONAL_CLASS), national=result == NATIONAL_CLASS)
         if any(tokens[m].kind == PUNCT and tokens[m].text == ":" for m in range(k, e)):
             return _Read(True)   # a reference-modified item is alphanumeric (reference modification, §1985:IV.4.3.8.4)
         start = _qualified_start(tokens, k - 1)
-        return _Read(_is_nonnumeric_class(lookup(tokens[start].upper, _qualifiers(tokens, start, k - 1))))
+        classes = lookup(tokens[start].upper, _qualifiers(tokens, start, k - 1))
+        return _Read(_is_nonnumeric_class(classes), national=classes == {NATIONAL_CLASS})
     if t.kind == WORD:
         word = t.upper
         if word in _CHARACTER_FIGURATIVES:
@@ -2215,10 +2403,10 @@ def _read_operand_ending(tokens: list[Token], e: int, lookup: Callable[..., set[
             return None
         if e > 0 and tokens[e - 1].kind == WORD and tokens[e - 1].upper == "FUNCTION":
             result, _ = _function_result(tokens, e - 1, lookup)
-            return _Read(result in (ALPHANUMERIC_CLASS, NATIONAL_CLASS))
+            return _Read(result in (ALPHANUMERIC_CLASS, NATIONAL_CLASS), national=result == NATIONAL_CLASS)
         start = _qualified_start(tokens, e)
-        return _Read(_is_nonnumeric_class(lookup(tokens[start].upper, _qualifiers(tokens, start, e))),
-                     name=word if start == e else None)
+        classes = lookup(tokens[start].upper, _qualifiers(tokens, start, e))
+        return _Read(_is_nonnumeric_class(classes), name=word if start == e else None, national=classes == {NATIONAL_CLASS})
     return None
 
 
@@ -2236,7 +2424,7 @@ def _read_operand_starting(tokens: list[Token], j: int, lookup: Callable[..., se
         if end < len(tokens) and tokens[end].kind == PUNCT and tokens[end].text in _ARITHMETIC:
             return _Read(False)
         result, _ = _function_result(tokens, j, lookup)
-        return _Read(result in (ALPHANUMERIC_CLASS, NATIONAL_CLASS))
+        return _Read(result in (ALPHANUMERIC_CLASS, NATIONAL_CLASS), national=result == NATIONAL_CLASS)
     if t.kind in (ALPHANUMERIC, NATIONAL, BOOLEAN, NUMBER) or (t.kind == WORD and t.upper not in _NOT_OPERANDS):
         k = j
         while k + 2 < len(tokens) and tokens[k + 1].kind == WORD and tokens[k + 1].upper in ("OF", "IN") and tokens[k + 2].kind == WORD:
@@ -2299,12 +2487,14 @@ def _relation_settled(left: _Read, right: _Read, places: _Places, values: Callab
     return all(places.compare_values(x, y) is not None for x in xs for y in ys)
 
 
-def _ordering_relations(proc: list[Token], lookup: Callable[..., set[str] | None], places: _Places,
-                        values: Callable[[str], list[str] | None]) -> list[Token]:
+def _ordering_relations(proc: list[Token], lookup: Callable[..., set[str] | None], places: _Places | None,
+                        values: Callable[[str], list[str] | None], national: _Places | None) -> list[Token]:
     """The first tokens of the ordering relation conditions of `proc` that read the program collating sequence: a
     relation with a nonnumeric operand ("a comparison is made with respect to a specified collating sequence of
     characters", §1985:VI.6.3.1.1.2 p1), unless one operand is HIGH-VALUE or LOW-VALUE (the highest and lowest place of
-    every sequence) or the places `places` fixes order every pair of values the operands can hold (`_relation_settled`)."""
+    every sequence) or the places the sequence fixes order every pair of values the operands can hold (`_relation_settled`; None
+    fixes every character's): `national` when an operand is of class national, for the national sequence orders the two
+    (§2002:8.8.4.1.1.5 p1, §2002:8.8.4.1.1.8 p1), `places` otherwise."""
     found: list[Token] = []
     subject: _Read | None = None
     for start, end in _relation_operators(proc):
@@ -2317,7 +2507,8 @@ def _ordering_relations(proc: list[Token], lookup: Callable[..., set[str] | None
         subject = left
         if not (left.nonnumeric or right.nonnumeric) or left.end_of_sequence or right.end_of_sequence:
             continue
-        if _relation_settled(left, right, places, values):
+        fixed = national if left.national or right.national else places
+        if fixed is None or _relation_settled(left, right, fixed, values):
             continue
         found.append(proc[start])
     return found
@@ -2712,16 +2903,31 @@ def _range_settled(places: _Places, low: str, high: str, held: list[str] | None)
     return True
 
 
-def _thru_ranges_of_characters(tokens: list[Token], places: _Places,
-                               held: Callable[[int], list[str] | None]) -> list[Token]:
-    """The THRU and THROUGH words of `tokens` between two different alphanumeric literals whose range is not settled
-    (`_range_settled`) for the values `held` gives for the word at an index: the values they bound are the characters
-    between the two in the program collating sequence."""
+def _thru_ranges_of_characters(tokens: list[Token], places: _Places | None, national: _Places | None,
+                               held: Callable[[int], list[str] | None], environment: list[Token]) -> list[Token]:
+    """The THRU and THROUGH words of `tokens` between two different alphanumeric or national literals whose range is not
+    settled (`_range_settled`) for the values `held` gives for the word at an index: the values they bound are the
+    characters between the two in the sequence of the operands' class, `places` or `national` (None fixes every place), or
+    of the alphabet an IN phrase after the range names (§2002:14.8.13.1; §2002:13.16.61.1)."""
+    def settled(j: int) -> bool:
+        low, high = _characters(tokens[j - 1]), _characters(tokens[j + 1])
+        fixed = national if tokens[j - 1].kind == NATIONAL else places
+        if (own := _sequence_named(tokens[j + 2:j + 4], environment)) is not None:
+            fixed = alphabet_places(environment, own)
+        return fixed is None or low is not None and high is not None and _range_settled(fixed, low, high, held(j))
+
     return [t for j, t in enumerate(tokens)
             if t.kind == WORD and t.upper in _THRU and 0 < j < len(tokens) - 1
-            and tokens[j - 1].kind == ALPHANUMERIC and tokens[j + 1].kind == ALPHANUMERIC
-            and tokens[j - 1].text != tokens[j + 1].text
-            and not _range_settled(places, _literal_value(tokens[j - 1]), _literal_value(tokens[j + 1]), held(j))]
+            and tokens[j - 1].kind in (ALPHANUMERIC, NATIONAL) and tokens[j + 1].kind == tokens[j - 1].kind
+            and tokens[j - 1].text != tokens[j + 1].text and not settled(j)]
+
+
+def _sequence_named(sentence: list[Token], environment: list[Token]) -> str | None:
+    """The alphabet the IN phrase of a condition-name's VALUE clause (§2002:13.16.61.1) or of an EVALUATE's range
+    (§2002:14.8.13.1) names, whose sequence bounds the range in place of the program's, or None."""
+    words = [t.upper for t in sentence]
+    named = words[words.index("IN") + 1] if "IN" in words[:-1] else None
+    return named if named is not None and _alphabet_start(environment, named) is not None else None
 
 
 def _evaluate_subject_values(proc: list[Token], j: int,
@@ -2800,7 +3006,7 @@ def ordering_issues(tokens: list[Token]) -> list[PortabilityIssue]:
     """Every read of the program collating sequence other than a function's (`collating_issues`) in the compilation group
     `tokens` (COPY already expanded) whose outcome the program's own text does not settle: an ordering relation condition
     with a nonnumeric operand (`_ordering_relations`), a SORT or MERGE statement with a nonnumeric key (`_sort_reads_the_sequence`),
-    a SEARCH ALL of a nonnumeric key (`_search_all_reads`) and a THRU range of alphanumeric literals in a condition-name's
+    a SEARCH ALL of a nonnumeric key (`_search_all_reads`) and a THRU range of nonnumeric literals in a condition-name's
     VALUE clause or an EVALUATE's WHEN (`_thru_ranges_of_characters`). "If the PROGRAM COLLATING SEQUENCE clause is not
     specified, the program collating sequence is the native collating sequence" (§1985:VI.4.4.4 GR6), "the
     implementor-defined collating sequence associated with the computer" (§1985:III.2 p180). A read is settled when the
@@ -2815,23 +3021,25 @@ def ordering_issues(tokens: list[Token]) -> list[PortabilityIssue]:
            "(§1985:VI.4.4.4 GR6, GR8; §1985:VI.6.3.1.1.2 p1; §1985:C.2 item 83)")
     issues: list[PortabilityIssue] = []
     units = source_units(tokens)
-    for k, (unit, (lookup, environment)) in enumerate(zip(units, _unit_lookups(units))):
-        places = program_places(environment)
+    for k, (unit, (lookup, environment)) in enumerate(zip(units, _unit_lookups(units, described=False))):
+        places, national = program_places(environment), national_places(environment)
         values = _literal_values(units, k)
         proc = reachable_procedure(unit.procedure)
         reads: list[tuple[Token, str]] = []
+        thru = "a THRU range of nonnumeric literals"
+        reads += [(t, "an ordering relation condition") for t in _ordering_relations(proc, lookup, places, values, national)]
+        reads += [(t, thru) for t in _thru_ranges_of_characters(
+            proc, places, national, lambda j: _evaluate_subject_values(proc, j, values), environment)]
+        owner: str | None = None
+        for s in _sentences(unit.data):
+            if (level := _level(s)) is not None and level != 88:
+                owner = s[1].upper if s[1].kind == WORD else None
+            elif level == 88:
+                own = _sequence_named(s, environment)
+                of_name, of_national = (alphabet_places(environment, own),) * 2 if own else (places, national)
+                reads += [(t, thru) for t in _thru_ranges_of_characters(
+                    s, of_name, of_national, lambda j, o=owner: values(o) if o is not None else None, environment)]
         if places is not None:
-            thru = "a THRU range of alphanumeric literals"
-            reads += [(t, "an ordering relation condition") for t in _ordering_relations(proc, lookup, places, values)]
-            reads += [(t, thru) for t in _thru_ranges_of_characters(
-                proc, places, lambda j: _evaluate_subject_values(proc, j, values))]
-            owner: str | None = None
-            for s in _sentences(unit.data):
-                if (level := _level(s)) is not None and level != 88:
-                    owner = s[1].upper if s[1].kind == WORD else None
-                elif level == 88:
-                    reads += [(t, thru) for t in _thru_ranges_of_characters(
-                        s, places, lambda j, o=owner: values(o) if o is not None else None)]
             reads += [(t, "a SEARCH ALL of a nonnumeric key") for t in _search_all_reads(unit, lookup)]
         for j, t in enumerate(proc):
             if t.kind == WORD and t.upper in ("SORT", "MERGE") and j + 1 < len(proc) and proc[j + 1].kind == WORD:
@@ -2900,6 +3108,15 @@ def _fixed_operand(t: Token, constants: dict[str, str]) -> str | None:
         return _literal_value(t)
     if t.kind == WORD and t.upper in constants:
         return constants[t.upper]
+    return None
+
+
+def _characters(t: Token) -> str | None:
+    """The characters an alphanumeric or a national literal token writes, None for a hexadecimal one or another token."""
+    if t.kind == ALPHANUMERIC and t.text[:1] in _QUOTES:
+        return _literal_value(t)
+    if t.kind == NATIONAL and t.text[1:2] in _QUOTES and t.text[:1] in "Nn":
+        return t.text[2:-1].replace(t.text[1] * 2, t.text[1])
     return None
 
 
@@ -3031,11 +3248,9 @@ def _fill(tokens: list[Token], width: int, justified: bool = False) -> str | Non
     `justified`: "Initialization is not affected by any BLANK WHEN ZERO or JUSTIFIED clause" (§1985:VI.5.15.4 GR1c).
     None for anything else (HIGH-VALUE, LOW-VALUE, an identifier, a numeric literal)."""
     def unit_of(t: Token) -> str | None:
-        if t.kind == ALPHANUMERIC and t.text[:1] in _QUOTES:
-            return _literal_value(t)
-        return _FIGURATIVE_FILL.get(t.upper) if t.kind == WORD else None
+        return _FIGURATIVE_FILL.get(t.upper) if t.kind == WORD else _characters(t)
 
-    if len(tokens) == 1 and tokens[0].kind == ALPHANUMERIC:
+    if len(tokens) == 1 and tokens[0].kind in (ALPHANUMERIC, NATIONAL):
         text = unit_of(tokens[0])
         if text is None:
             return None
@@ -3050,7 +3265,7 @@ def _fill(tokens: list[Token], width: int, justified: bool = False) -> str | Non
 def _literal_values(units: list[SourceUnit], k: int) -> Callable[[str], list[str] | None]:
     """A function giving, for a data-name of `units[k]`, every value the item can hold when the text of the program says so:
     its VALUE clause's and each literal MOVEd to it, each as the item's whole `width` characters (`_fill`); None for any
-    other name. The item is an elementary alphanumeric (`X` or `A` picture) entry declared once in the unit, of the
+    other name. The item is an elementary alphanumeric (`X` or `A` picture) or national (`N`) entry declared once in the unit, of the
     WORKING-STORAGE SECTION with a VALUE clause, or the one record of a sort file (no initial value: what is moved in is
     its content), with no EXTERNAL, GLOBAL, REDEFINES, OCCURS or RENAMES clause on it or a group above it, no entry that
     redefines or renames it, none a FILE STATUS or RELATIVE KEY clause names (`_aliased_names`), and no mention in the
@@ -3090,7 +3305,7 @@ def _literal_values(units: list[SourceUnit], k: int) -> Callable[[str], list[str
             return None
         picture = next((t.text for t in row.sentence if t.kind == PICTURE), "")
         expanded = re.sub(r"(.)\((\d+)\)", lambda m: m.group(1) * int(m.group(2)), picture.upper())
-        if not expanded or set(expanded) - {"X", "A"}:
+        if not expanded or set(expanded) - {"X", "A"} and set(expanded) != {"N"}:
             return None
         width = len(expanded)
         words = [t.upper for t in row.sentence]
@@ -3527,6 +3742,22 @@ def program_alphabet(environment: list[Token]) -> str | None:
     return None
 
 
+def national_places(environment: list[Token]) -> _Places | None:
+    """The places the national program collating sequence fixes (`alphabet_places`): the one of the alphabet the PROGRAM
+    COLLATING SEQUENCE clause names FOR NATIONAL, or second (§2002:12.2.5.1; §2002:12.2.5.3 GR9)."""
+    words = [t.upper for t in environment]
+    named = None
+    if "COLLATING" in words:
+        i = words.index("COLLATING") + 2
+        end = next((k for k in range(i, len(words)) if environment[k].kind == PERIOD), len(words))
+        phrase = [w for w in words[i:end] if w != "IS"]
+        if "NATIONAL" in phrase:
+            named = next(iter(phrase[phrase.index("NATIONAL") + 1:]), None)
+        elif len(phrase) > 1 and "FOR" not in phrase[:2] and _alphabet_start(environment, phrase[1]) is not None:
+            named = phrase[1]
+    return alphabet_places(environment, named)
+
+
 def collating_alphabet(tokens: list[Token], i: int) -> str | None:
     """The alphabet-name a COLLATING SEQUENCE phrase names, read from the token after the words COLLATING SEQUENCE: the
     first name (after an optional IS), or, where the phrase gives a FOR ALPHANUMERIC and a FOR NATIONAL form, the one FOR
@@ -3575,13 +3806,13 @@ def alphabet_characters(environment: list[Token], named: str | None) -> tuple[fr
 
 
 def _alphabet_start(environment: list[Token], named: str) -> int | None:
-    """The index of the first token after `ALPHABET named [FOR ALPHANUMERIC] [IS]` in a SPECIAL-NAMES paragraph, or None
+    """The index of the first token after `ALPHABET named [FOR {ALPHANUMERIC | NATIONAL}] [IS]` in a SPECIAL-NAMES paragraph, or None
     when the unit defines no such alphabet."""
     words = [t.upper for t in environment]
     for k in range(len(words) - 2):
         if words[k] == "ALPHABET" and words[k + 1] == named:
             i = k + 2
-            while i < len(words) and words[i] in ("FOR", "ALPHANUMERIC", "IS"):
+            while i < len(words) and words[i] in ("FOR", "ALPHANUMERIC", "NATIONAL", "IS"):
                 i += 1
             return i
     return None
@@ -3640,7 +3871,7 @@ def program_places(environment: list[Token]) -> _Places | None:
 
 def alphabet_places(environment: list[Token], named: str | None) -> _Places | None:
     """The places the SPECIAL-NAMES ALPHABET clause of `named` fixes (`_Places`), None for a STANDARD-1 or STANDARD-2
-    alphabet, which fixes every character's, and no place for NATIVE, an implementor-name, an alphabet the unit does not
+    alphabet (or a UCS-4, UTF-8 or UTF-16 one, §2002:12.2.6.3 GR8), which fixes every character's, and no place for NATIVE, an implementor-name, an alphabet the unit does not
     define, or no name. The clause is read to its first element this reading does not follow: a numeric literal (the
     native set's ordinal position, whose character the implementor gives), a figurative constant other than SPACE, a
     THROUGH phrase or ALSO group with a multi-character literal (one character each: §1985:VI.4.5.3 SR4b), or a
@@ -3648,7 +3879,7 @@ def alphabet_places(environment: list[Token], named: str | None) -> _Places | No
     all the listed ones."""
     if named is None or (start := _alphabet_start(environment, named)) is None:
         return _Places({})
-    if start < len(environment) and environment[start].upper in ("STANDARD-1", "STANDARD-2"):
+    if start < len(environment) and environment[start].upper in ("STANDARD-1", "STANDARD-2", "UCS-4", "UTF-8", "UTF-16"):
         return None
     body = environment[start:]
 
@@ -3656,9 +3887,7 @@ def alphabet_places(environment: list[Token], named: str | None) -> _Places | No
         if k >= len(body):
             return None
         t = body[k]
-        if t.kind == ALPHANUMERIC and t.text[:1] in _QUOTES:
-            return _literal_value(t)
-        return " " if t.kind == WORD and t.upper in ("SPACE", "SPACES") else None
+        return " " if t.kind == WORD and t.upper in ("SPACE", "SPACES") else _characters(t)
 
     rank: dict[str, int] = {}
     open_above: set[str] = set()
@@ -3869,6 +4098,9 @@ def _unit_display_issues(tokens: list[Token], lookup: Callable[..., set[str] | N
             if t.kind in (NATIONAL, BOOLEAN, NUMBER):
                 issues.append(PortabilityIssue(t.line, t.source, t.text, f"a {t.kind}"))
                 j += 1
+                continue
+            if t.text == "&" and j > i + 1:
+                j += 1  # a concatenation expression, whose operands are literals: each is judged as itself (§2002:8.8.3.3 GR1)
                 continue
             if t.kind != WORD:
                 issues.append(PortabilityIssue(t.line, t.source, t.text,

@@ -58,7 +58,7 @@ MAIN-P.
             IF A-IN = -1234
                 DISPLAY "NOT AT END RESTORED"
             ELSE
-                DISPLAY "NOT AT END WRONG " A-IN
+                DISPLAY "NOT AT END WRONG"
             END-IF
     END-READ.
     READ F INTO A-IN

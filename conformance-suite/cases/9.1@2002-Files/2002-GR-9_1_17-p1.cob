@@ -4,7 +4,6 @@
       *>    2014-SR-9.1.17-p2]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:9.1.17 p1 (Files). An output test: the program must
       *> translate and run at 2002 and DISPLAY exactly the lines its
@@ -14,6 +13,11 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MRG.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. SUITE-COMPUTER
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT F1 ASSIGN TO "MRGF1.DAT"

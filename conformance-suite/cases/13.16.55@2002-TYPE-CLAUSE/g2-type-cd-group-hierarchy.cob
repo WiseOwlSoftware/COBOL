@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.55.3 GR2 - "If type-name-1 describes a group item:
       *> a) the subject of the entry is a group whose subordinate
@@ -46,6 +45,10 @@
                10  T-B2 PIC 9(2).
        01  WS-LEN PIC 99.
        01  WS-LEN2 PIC 99.
+       01  T-B2-E1 PIC Z9.
+       01  T-B2-E2 PIC Z9.
+       01  WS-LEN-E PIC Z9.
+       01  WS-LEN2-E PIC Z9.
        COMMUNICATION SECTION.
        CD  CO FOR OUTPUT
            TEXT LENGTH IS CO-LEN
@@ -56,13 +59,17 @@
            05  CR-SUB TYPE T.
        PROCEDURE DIVISION.
            MOVE "ABCDE12" TO CREC.
+           MOVE T-B2 OF CREC TO T-B2-E1
            DISPLAY "A=" T-A OF CREC " B1=" T-B1 OF CREC
-                   " B2=" T-B2 OF CREC " B=" T-B OF CREC.
+                   " B2=" T-B2-E1 " B=" T-B OF CREC.
            MOVE "XYZPQR34" TO CREC2.
+           MOVE T-B2 OF CR-SUB TO T-B2-E2
            DISPLAY "SUB-A=" T-A OF CR-SUB OF CREC2
                    " SUB-B1=" T-B1 OF CR-SUB
-                   " SUB-B2=" T-B2 OF CR-SUB.
+                   " SUB-B2=" T-B2-E2.
            MOVE FUNCTION LENGTH(CREC) TO WS-LEN.
            MOVE FUNCTION LENGTH(CR-SUB) TO WS-LEN2.
-           DISPLAY "LEN=" WS-LEN " LEN2=" WS-LEN2.
+           MOVE WS-LEN TO WS-LEN-E
+           MOVE WS-LEN2 TO WS-LEN2-E
+           DISPLAY "LEN=" WS-LEN-E " LEN2=" WS-LEN2-E.
            STOP RUN.

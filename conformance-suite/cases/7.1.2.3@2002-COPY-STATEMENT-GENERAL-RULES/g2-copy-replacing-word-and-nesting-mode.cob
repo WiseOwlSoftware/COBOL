@@ -7,7 +7,6 @@
       *>     G2CBIN.cpy, G2CBN1.cpy, G2CBN2.cpy, G2CBN3.cpy, G2CBN4.cpy,
       *>     G2CBN5.cpy]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:7.1.2.3 GR6 - the library text is copied "logically
       *> replacing the entire COPY statement beginning with the reserved
@@ -36,8 +35,8 @@
        PROGRAM-ID. G2CPY11.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       SOURCE-COMPUTER. COMPUTER-1 WITH DEBUGGING MODE.
-       OBJECT-COMPUTER. COMPUTER-1.
+       SOURCE-COMPUTER. SUITE-COMPUTER WITH DEBUGGING MODE.
+       OBJECT-COMPUTER. SUITE-COMPUTER.
        PROCEDURE DIVISION.
        P1.
            COPY G2CBW REPLACING AAA BY "HELLO".

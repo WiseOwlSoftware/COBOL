@@ -49,7 +49,7 @@
        01 OR1 PIC X(4).
        SD SF.
        01 SR.
-          05 SK PIC X(4).
+          05 SK PIC 9(4).
        WORKING-STORAGE SECTION.
        01 FS PIC XX.
        PROCEDURE DIVISION.

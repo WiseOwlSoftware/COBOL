@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [A.3-25]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:12.2.6.2 SR10 - literal-4 (LOCALE) and literal-9 (ORDER
       *> TABLE) of the classes the rule names are accepted and work.
@@ -46,10 +45,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  LEN-R       PIC 9.
+       01  LEN-R-E PIC X.
        PROCEDURE DIVISION.
        MAIN-P.
            DISPLAY "EQ=" FUNCTION STANDARD-COMPARE("abc" "abc" OT1).
            MOVE FUNCTION LENGTH(FUNCTION STANDARD-COMPARE("a" "b" OT1))
              TO LEN-R.
-           DISPLAY "LEN=" LEN-R.
+           MOVE LEN-R TO LEN-R-E
+           DISPLAY "LEN=" LEN-R-E.
            STOP RUN.

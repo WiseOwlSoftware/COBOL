@@ -19,6 +19,7 @@
        PROGRAM-ID. PB7782A.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
+       01  K-X PIC X.
        01 K CONSTANT AS
            (9999999999999999999999999999999 * 10 + 9)
            * 1000000000000000000000000000000
@@ -92,5 +93,6 @@
            .
        PROCEDURE DIVISION.
        MAIN-PARA.
-           DISPLAY K
+           MOVE K TO K-X
+           DISPLAY K-X
            STOP RUN.

@@ -1010,6 +1010,192 @@
       "quote": "shall have been previously defined to the message control system (MCS)",
       "argument": "DISABLE OUTPUT deactivates the paths for the destinations named up to the DESTINATION COUNT. The deactivation shows only in later traffic to those destinations, which needs destinations defined to the MCS; an invalid count (status 30) is another rule's effect (table A.1), not this deactivation.",
       "refuted": "conformance-suite/implementor-only-refutations/2002-stage2-mcs.jsonl"
+    },
+    "2002-GR-C.2.1-T1.2": {
+      "citation": "§2002:8.1.2.1 GR4a",
+      "quote": "A character in Annex C is included in the set of extended letters if it exists in the implementor-defined compile-time coded character set",
+      "argument": "The row lists characters of one script as permitted in user-defined words. Such a character is an extended letter only if it exists in the implementor-defined compile-time coded character set (GR4a), so whether a program spelling a user-defined word with one translates is the implementor's; a program that avoids them shows nothing of the row.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-approve-a.jsonl"
+    },
+    "2002-GR-C.2.1-T1.3": {
+      "citation": "§2002:8.1.2.1 GR4a",
+      "quote": "A character in Annex C is included in the set of extended letters if it exists in the implementor-defined compile-time coded character set",
+      "argument": "The row lists characters of one script as permitted in user-defined words. Such a character is an extended letter only if it exists in the implementor-defined compile-time coded character set (GR4a), so whether a program spelling a user-defined word with one translates is the implementor's; a program that avoids them shows nothing of the row.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-approve-a.jsonl"
+    },
+    "2002-GR-C.2.1-T1.4": {
+      "citation": "§2002:8.1.2.1 GR4a",
+      "quote": "A character in Annex C is included in the set of extended letters if it exists in the implementor-defined compile-time coded character set",
+      "argument": "The row lists characters of one script as permitted in user-defined words. Such a character is an extended letter only if it exists in the implementor-defined compile-time coded character set (GR4a), so whether a program spelling a user-defined word with one translates is the implementor's; a program that avoids them shows nothing of the row.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-approve-a.jsonl"
+    },
+    "2002-GR-C.2.1-T1.6": {
+      "citation": "§2002:8.1.2.1 GR4a",
+      "quote": "A character in Annex C is included in the set of extended letters if it exists in the implementor-defined compile-time coded character set",
+      "argument": "The row lists characters of one script as permitted in user-defined words. Such a character is an extended letter only if it exists in the implementor-defined compile-time coded character set (GR4a), so whether a program spelling a user-defined word with one translates is the implementor's; a program that avoids them shows nothing of the row.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-approve-a.jsonl"
+    },
+    "2002-GR-C.2.1-T1.7": {
+      "citation": "§2002:8.1.2.1 GR4a",
+      "quote": "A character in Annex C is included in the set of extended letters if it exists in the implementor-defined compile-time coded character set",
+      "argument": "The row lists characters of one script as permitted in user-defined words. Such a character is an extended letter only if it exists in the implementor-defined compile-time coded character set (GR4a), so whether a program spelling a user-defined word with one translates is the implementor's; a program that avoids them shows nothing of the row.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-approve-a.jsonl"
+    },
+    "2002-GR-C.2.1-T1.8": {
+      "citation": "§2002:8.1.2.1 GR4a",
+      "quote": "A character in Annex C is included in the set of extended letters if it exists in the implementor-defined compile-time coded character set",
+      "argument": "The row lists characters of one script as permitted in user-defined words. Such a character is an extended letter only if it exists in the implementor-defined compile-time coded character set (GR4a), so whether a program spelling a user-defined word with one translates is the implementor's; a program that avoids them shows nothing of the row.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-approve-a.jsonl"
+    },
+    "2002-GR-C.2.1-T1.9": {
+      "citation": "§2002:8.1.2.1 GR4a",
+      "quote": "A character in Annex C is included in the set of extended letters if it exists in the implementor-defined compile-time coded character set",
+      "argument": "The row lists characters of one script as permitted in user-defined words. Such a character is an extended letter only if it exists in the implementor-defined compile-time coded character set (GR4a), so whether a program spelling a user-defined word with one translates is the implementor's; a program that avoids them shows nothing of the row.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-approve-a.jsonl"
+    },
+    "2002-GR-C.2.1-T1.10": {
+      "citation": "§2002:8.1.2.1 GR4a",
+      "quote": "A character in Annex C is included in the set of extended letters if it exists in the implementor-defined compile-time coded character set",
+      "argument": "The row lists characters of one script as permitted in user-defined words. Such a character is an extended letter only if it exists in the implementor-defined compile-time coded character set (GR4a), so whether a program spelling a user-defined word with one translates is the implementor's; a program that avoids them shows nothing of the row.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-approve-a.jsonl"
+    },
+    "2002-GR-C.2.1-T1.12": {
+      "citation": "§2002:8.1.2.1 GR4a",
+      "quote": "A character in Annex C is included in the set of extended letters if it exists in the implementor-defined compile-time coded character set",
+      "argument": "The row lists characters of one script as permitted in user-defined words. Such a character is an extended letter only if it exists in the implementor-defined compile-time coded character set (GR4a), so whether a program spelling a user-defined word with one translates is the implementor's; a program that avoids them shows nothing of the row.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-approve-a.jsonl"
+    },
+    "2002-GR-C.2.1-T1.13": {
+      "citation": "§2002:8.1.2.1 GR4a",
+      "quote": "A character in Annex C is included in the set of extended letters if it exists in the implementor-defined compile-time coded character set",
+      "argument": "The row lists characters of one script as permitted in user-defined words. Such a character is an extended letter only if it exists in the implementor-defined compile-time coded character set (GR4a), so whether a program spelling a user-defined word with one translates is the implementor's; a program that avoids them shows nothing of the row.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-approve-a.jsonl"
+    },
+    "2002-GR-C.2.1-T1.14": {
+      "citation": "§2002:8.1.2.1 GR4a",
+      "quote": "A character in Annex C is included in the set of extended letters if it exists in the implementor-defined compile-time coded character set",
+      "argument": "The row lists characters of one script as permitted in user-defined words. Such a character is an extended letter only if it exists in the implementor-defined compile-time coded character set (GR4a), so whether a program spelling a user-defined word with one translates is the implementor's; a program that avoids them shows nothing of the row.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-approve-a.jsonl"
+    },
+    "2002-GR-C.2.1-T1.15": {
+      "citation": "§2002:8.1.2.1 GR4a",
+      "quote": "A character in Annex C is included in the set of extended letters if it exists in the implementor-defined compile-time coded character set",
+      "argument": "The row lists characters of one script as permitted in user-defined words. Such a character is an extended letter only if it exists in the implementor-defined compile-time coded character set (GR4a), so whether a program spelling a user-defined word with one translates is the implementor's; a program that avoids them shows nothing of the row.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-approve-a.jsonl"
+    },
+    "2002-GR-C.2.1-T1.16": {
+      "citation": "§2002:8.1.2.1 GR4a",
+      "quote": "A character in Annex C is included in the set of extended letters if it exists in the implementor-defined compile-time coded character set",
+      "argument": "The row lists characters of one script as permitted in user-defined words. Such a character is an extended letter only if it exists in the implementor-defined compile-time coded character set (GR4a), so whether a program spelling a user-defined word with one translates is the implementor's; a program that avoids them shows nothing of the row.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-approve-a.jsonl"
+    },
+    "2002-GR-C.2.1-T1.17": {
+      "citation": "§2002:8.1.2.1 GR4a",
+      "quote": "A character in Annex C is included in the set of extended letters if it exists in the implementor-defined compile-time coded character set",
+      "argument": "The row lists characters of one script as permitted in user-defined words. Such a character is an extended letter only if it exists in the implementor-defined compile-time coded character set (GR4a), so whether a program spelling a user-defined word with one translates is the implementor's; a program that avoids them shows nothing of the row.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-approve-a.jsonl"
+    },
+    "2002-GR-C.2.1-T1.18": {
+      "citation": "§2002:8.1.2.1 GR4a",
+      "quote": "A character in Annex C is included in the set of extended letters if it exists in the implementor-defined compile-time coded character set",
+      "argument": "The row lists characters of one script as permitted in user-defined words. Such a character is an extended letter only if it exists in the implementor-defined compile-time coded character set (GR4a), so whether a program spelling a user-defined word with one translates is the implementor's; a program that avoids them shows nothing of the row.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-approve-a.jsonl"
+    },
+    "2002-GR-C.2.1-T1.20": {
+      "citation": "§2002:8.1.2.1 GR4a",
+      "quote": "A character in Annex C is included in the set of extended letters if it exists in the implementor-defined compile-time coded character set",
+      "argument": "The row lists characters of one script as permitted in user-defined words. Such a character is an extended letter only if it exists in the implementor-defined compile-time coded character set (GR4a), so whether a program spelling a user-defined word with one translates is the implementor's; a program that avoids them shows nothing of the row.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-approve-a.jsonl"
+    },
+    "2002-GR-C.2.1-T1.22": {
+      "citation": "§2002:8.1.2.1 GR4a",
+      "quote": "A character in Annex C is included in the set of extended letters if it exists in the implementor-defined compile-time coded character set",
+      "argument": "The row lists characters of one script as permitted in user-defined words. Such a character is an extended letter only if it exists in the implementor-defined compile-time coded character set (GR4a), so whether a program spelling a user-defined word with one translates is the implementor's; a program that avoids them shows nothing of the row.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-approve-a.jsonl"
+    },
+    "2002-GR-C.2.1-T1.23": {
+      "citation": "§2002:8.1.2.1 GR4a",
+      "quote": "A character in Annex C is included in the set of extended letters if it exists in the implementor-defined compile-time coded character set",
+      "argument": "The row lists characters of one script as permitted in user-defined words. Such a character is an extended letter only if it exists in the implementor-defined compile-time coded character set (GR4a), so whether a program spelling a user-defined word with one translates is the implementor's; a program that avoids them shows nothing of the row.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-approve-a.jsonl"
+    },
+    "2002-SR-C-p2": {
+      "citation": "§2002:8.1.2.1 GR4a",
+      "quote": "A character in Annex C is included in the set of extended letters if it exists in the implementor-defined compile-time coded character set",
+      "argument": "The paragraph adds the middle dot to the repertoire of user-defined words. Whether a word may hold it depends on the implementor-defined compile-time coded character set (GR4a); a word that ends in it is illegal either way, which shows the rule of special characters and not this one.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-approve-a.jsonl"
+    },
+    "2002-GR-8.8.4.1.1.8.2-p3": {
+      "citation": "§2002:8.2",
+      "quote": "The implementor shall specify the manner in which the user default locale is defined and shall provide at least one user default locale",
+      "argument": "The exception exists when the locale does not order every character of the operands. Which characters the default locale orders is the implementor's, no portable program can name another locale (§2002:12.2.6.3 GR5), and an implementation whose locales order every character never sets it.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-approve-a.jsonl"
+    },
+    "2002-GR-12.2.6.3-5": {
+      "citation": "§2002:12.2.6.3 GR5",
+      "quote": "The implementor specifies the allowable external-locale-names and the allowable content of literal-4",
+      "argument": "The rule gives the external-locale-names and the content of literal-4 to the implementor, who may allow none, so every program with a LOCALE clause depends on that choice.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-approve-a.jsonl"
+    },
+    "2002-SR-12.3.4.2-6": {
+      "citation": "§2002:12.3.4.2 SR6",
+      "quote": "The allowable and required syntactical combinations of data-name-1 with device-name-1 and of data-name-1 with literal-1 are defined by the implementor",
+      "argument": "The rule gives the allowed and the required combinations of data-name-1 with device-name-1 or literal-1 to the implementor, so no combination is legal or illegal in every implementation.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-approve-a.jsonl"
+    },
+    "2002-SR-12.3.4.11.2-1": {
+      "citation": "§2002:12.3.4.11.2 SR2",
+      "quote": "The implementor shall specify the names available for use as feature-name-1",
+      "argument": "The accepted form needs a delimiter: STANDARD-1 is for magnetic tape files and processor-dependent, and the feature-names are the implementor's. The refusal of the clause on a file of fixed-length records is a test of its own.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-approve-a.jsonl"
+    },
+    "2002-SR-12.2.6.2-5": {
+      "citation": "§2002:12.2.6.2 SR8",
+      "quote": "The implementor shall specify the names that are available for switch-name-1, feature-name-1, and device-name-1",
+      "argument": "The accepted form, a SET of mnemonic-name-1, needs a switch-name, which is the implementor's and optional.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-approve-a.jsonl"
+    },
+    "2002-SR-12.2.6.2-6": {
+      "citation": "§2002:12.2.6.2 SR8",
+      "quote": "The implementor shall specify the names that are available for switch-name-1, feature-name-1, and device-name-1",
+      "argument": "The accepted form, a SEND or WRITE with mnemonic-name-2, needs a feature-name, which is the implementor's and optional.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-approve-a.jsonl"
+    },
+    "2002-SR-12.2.6.2-7": {
+      "citation": "§2002:12.2.6.2 SR8",
+      "quote": "The implementor shall specify the names that are available for switch-name-1, feature-name-1, and device-name-1",
+      "argument": "The accepted form, an ACCEPT or DISPLAY with mnemonic-name-3, needs a device-name, which is the implementor's and optional.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-approve-a.jsonl"
+    },
+    "2002-GR-12.2.6.3-2": {
+      "citation": "§2002:12.2.6.3 GR2",
+      "quote": "Switch-name-1 identifies an implementor-defined external switch",
+      "argument": "Every program that shows an external switch writes a switch-name, which the implementor defines and may leave out.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-approve-a.jsonl"
+    },
+    "2002-GR-9.1.12-9": {
+      "citation": "§2002:9.1.12 GR9",
+      "quote": "The input-output statement was unsuccessfully executed as a result of a condition that is specified by the implementor",
+      "argument": "The status 9x is for conditions the implementor defines, and the text names no condition that gives one.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-approve-a.jsonl"
+    },
+    "2002-SR-12.3.4.11.2-2": {
+      "citation": "§2002:12.3.4.11.2 SR2",
+      "quote": "The implementor shall specify the names available for use as feature-name-1",
+      "argument": "The rule gives the names for feature-name-1 to the implementor. No program can show which names are specified without being that implementation's.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-approve-a.jsonl"
+    },
+    "2002-GR-12.3.4.11.3-6": {
+      "citation": "§2002:12.3.4.11.3 GR4",
+      "quote": "the method used for determining the length of a variable-length record is that associated with feature-name-1 by the implementor",
+      "argument": "The effect needs a RECORD DELIMITER clause, so STANDARD-1 (magnetic tape) or a feature-name of the implementor, and GR1 hides the method from the record area and the record size.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-approve-a.jsonl"
+    },
+    "2002-SR-12.2.6.2-21": {
+      "citation": "§2002:12.2.6.3 GR5",
+      "quote": "The implementor specifies the allowable external-locale-names and the allowable content of literal-4",
+      "argument": "The accepted form needs a LOCALE clause to define locale-name-2, whose external-locale-name or literal is the implementor's and optional. The refusal of an undefined locale-name is a test of its own.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-approve-a.jsonl"
     }
   }
 }

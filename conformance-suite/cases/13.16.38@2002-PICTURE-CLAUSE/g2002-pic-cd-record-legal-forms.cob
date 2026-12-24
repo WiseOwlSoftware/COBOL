@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> The PICTURE syntax rules of §2002:13.16.38.2 reach a record
       *> description entry written after an OUTPUT CD entry, an
@@ -42,6 +41,7 @@
        01  WBACK  PIC S99V99.
        01  WSHOW  PIC -99.99.
        01  WLEN   PIC 99.
+       01  WLEN-E PIC Z9.
        COMMUNICATION SECTION.
        CD  CDOUT FOR OUTPUT
            DESTINATION COUNT IS DC
@@ -76,7 +76,8 @@
            DISPLAY "F6=[" F6 "]"
            MOVE "ABC" TO F7
            MOVE FUNCTION LENGTH(F7) TO WLEN
-           DISPLAY "F7LEN=" WLEN
+           MOVE WLEN TO WLEN-E
+           DISPLAY "F7LEN=" WLEN-E
            IF F7 = N"ABC" DISPLAY "F7=ABC" ELSE DISPLAY "F7=BAD"
            END-IF
            MOVE 7 TO L1
@@ -84,13 +85,15 @@
            MOVE WBACK TO WSHOW
            DISPLAY "L1BACK=" WSHOW
            MOVE FUNCTION LENGTH(L1) TO WLEN
-           DISPLAY "L1LEN=" WLEN
+           MOVE WLEN TO WLEN-E
+           DISPLAY "L1LEN=" WLEN-E
            MOVE -12.5 TO L2
            MOVE L2 TO WBACK
            MOVE WBACK TO WSHOW
            DISPLAY "L2BACK=" WSHOW
            MOVE FUNCTION LENGTH(L2) TO WLEN
-           DISPLAY "L2LEN=" WLEN
+           MOVE WLEN TO WLEN-E
+           DISPLAY "L2LEN=" WLEN-E
            MOVE 0 TO L3
            DISPLAY "L3=[" L3 "]"
            STOP RUN.

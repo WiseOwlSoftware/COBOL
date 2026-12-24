@@ -5,7 +5,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.1.2 SR1 - "The ALIGNED clause may be specified
       *> only for a bit group item or an elementary bit data item."
@@ -44,6 +43,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  N2 PIC 99.
+       01  N2-E PIC Z9.
        COMMUNICATION SECTION.
        CD  OUT-CD FOR OUTPUT
            DESTINATION COUNT IS OUT-COUNT
@@ -63,13 +63,17 @@
        PROCEDURE DIVISION.
        P-PARA.
            MOVE FUNCTION LENGTH(ALIGNGRP) TO N2
-           DISPLAY "ALIGNED=" N2
+           MOVE N2 TO N2-E
+           DISPLAY "ALIGNED=" N2-E
            MOVE FUNCTION LENGTH(TBLALIGN) TO N2
-           DISPLAY "TABLE=" N2
+           MOVE N2 TO N2-E
+           DISPLAY "TABLE=" N2-E
            MOVE FUNCTION LENGTH(TBLPLAIN) TO N2
-           DISPLAY "NOTABLE=" N2
+           MOVE N2 TO N2-E
+           DISPLAY "NOTABLE=" N2-E
            MOVE FUNCTION LENGTH(BGRP) TO N2
-           DISPLAY "BITGROUP=" N2
+           MOVE N2 TO N2-E
+           DISPLAY "BITGROUP=" N2-E
            MOVE B"1100" TO B1
            MOVE B"0011" TO B2
            IF B1 = B"1100" AND B2 = B"0011"

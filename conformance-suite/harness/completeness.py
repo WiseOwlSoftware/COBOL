@@ -137,10 +137,7 @@ def build(cases: list[Any], inputs: Any) -> dict[str, dict[str, Any]]:
         # obligations.py), never on the newest edition's rows banded at it: the 85 suite is the 1985 rows' (revision 4).
         catalog = [row for rule_id, row in inputs.rows.items() if rule_id in inputs.older and inputs.older[rule_id].spelling == e]
         if catalog:
-            report[e] = obligations.counts(obligations.classify(
-                catalog, cases, diagnostics=inputs.diagnostics, determined=inputs.determined, derived=inputs.derived,
-                test_refs=split_refs, edition=e, implementor_only=inputs.implementor_only,
-                departure_closed=inputs.departure_closed))
+            report[e] = obligations.counts(obligations.catalog_facts(catalog, cases, inputs, e))
             continue
         counts: dict[str, Any] = dict.fromkeys(WITNESS_KINDS, 0)
         split = dict.fromkeys(WISEOWL_ONLY, 0)

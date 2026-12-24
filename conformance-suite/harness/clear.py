@@ -3,9 +3,10 @@
 edition accepts and restore every test the evidence does not carry (DESIGN-conformance-suite.md §8 Stage 2; kb/Work
 PB6562, PB6046).
 
-    python conformance-suite/harness/clear.py --edition <85|2002|...> [--report DIR] [<case folder name> ...]
+    python conformance-suite/harness/clear.py --edition <85|2002|...> [--report DIR] [<case folder name>[/<test>.cob] ...]
         run at the repository root; a folder name is a directory of conformance-suite/cases, e.g.
-        `VI.6.18@1985-INSPECT-STATEMENT`; with no folder named, every folder of conformance-suite/cases
+        `VI.6.18@1985-INSPECT-STATEMENT`, and one test of it is `<folder name>/<test>.cob`; with none named, every folder of
+    conformance-suite/cases
 
 A test is CLEARED at an edition when (a) its portability lint passes (§3.3), (b) WiseOwl passes it there (a failure
 record withdraws it at that edition, `Case.cleared_at`), (c) its expected output is the one the edition's text gives
@@ -51,11 +52,16 @@ STATUS_RECORD = re.compile(r"^wiseowl/status-reads/([^/]+)")
 UNASSIGNED = "_unassigned"   # generate.UNASSIGNED: a test of no clause joins no suite, so clearing it changes nothing
 
 
+#: What the check says of a test the second compiler's complete record lacks (measurements.py).
+NO_VERDICT = "no recorded verdict"
+
+
 def candidates(cases: Iterable[Any], edition: str, folders: list[str] | None = None) -> list[Any]:
-    """The marked tests of `cases/` (generate.py's Case) accepted at `edition`, of `folders` when named, in path order."""
+    """The marked tests of `cases/` (generate.py's Case) accepted at `edition`, of `folders` when named, in path order.
+    A folder's name takes every such test of the folder, `<folder>/<test>.cob` that one."""
     return sorted((c for c in cases
                    if c.tree == "cases" and not c.portable and edition in c.accept and c.folder != UNASSIGNED
-                   and (folders is None or c.folder in folders)), key=lambda c: Path(c.path).as_posix())
+                   and (folders is None or c.folder in folders or f"{c.folder}/{Path(c.path).name}" in folders)), key=lambda c: Path(c.path).as_posix())
 
 
 def strip_mark(text: str) -> str:
@@ -123,8 +129,10 @@ def clear(files: list[Path], suite: Path, check: Callable[[], str],
         # A cleared test whose recorded verdict the baseline lacks is reported against its baseline file as an out-of-date
         # record, not a refusal of the test (measurements.unbaselined_verdicts): `measurements.py record` (bring_current.py)
         # writes a cleared test's verdict into the baseline, and it can only do so once the test is cleared, so the check
-        # must not hold the clearing back for it.
-        found = [r for r in refusals(out) if not r[0].startswith("baselines/")]
+        # must not hold the clearing back for it. Nor must a second compiler's verdict a test of the suite still owes
+        # (`NO_VERDICT`): `held_back` keeps such a test out of the candidates before the first check.
+        found = [r for r in refusals(out) if not r[0].startswith("baselines/")
+                 and not (r[0].startswith("measurements/") and NO_VERDICT in r[2])]
         if not found:
             return [p for p in files if cleared[p]], reasons
         if measure is not None and (owed := status_owed(found) - measured):
@@ -192,7 +200,7 @@ def _repository_cases() -> tuple[list[Any], Any, dict[str, set[str]]]:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("folders", nargs="*", help="directory names under conformance-suite/cases (default: every one)")
+    ap.add_argument("folders", nargs="*", help="directory names under conformance-suite/cases, or <directory>/<test>.cob (default: every directory)")
     ap.add_argument("--edition", required=True, help="the edition's spelling, as 85 or 2002")
     ap.add_argument("--report", type=Path, metavar="DIR", help="write cleared.txt and refused.txt here")
     args = ap.parse_args(argv)

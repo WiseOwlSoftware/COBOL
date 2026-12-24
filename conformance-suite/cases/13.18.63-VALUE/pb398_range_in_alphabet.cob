@@ -39,17 +39,18 @@
       *>      shall reference an alphabet that defines a national collating sequence"): under
       *>      ALPHABET NREV FOR NATIONAL IS N"CBA", position(C)=0 < position(B)=1 < position(A)=2, so the range
       *>      N"C" THRU N"A" contains N"B"                                  -> true   -> IN
-      *>   H  the same national range with no phrase, under the NATIVE national sequence (no PROGRAM COLLATING
-      *>      SEQUENCE FOR NATIONAL is declared, so D-N3's code-unit identity applies): N"C"(x43) > N"A"(x41),
+      *>   H  the same national range with no phrase, under the PROGRAM COLLATING SEQUENCE's national
+      *>      alphabet UCS, which ISO/IEC 10646 orders (12.3.7.4 GR7 f): N"C"(x43) > N"A"(x41),
       *>      an inverted range                                             -> false  -> OUT
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB398INALPH.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       OBJECT-COMPUTER. SUITE-COMPUTER PROGRAM COLLATING SEQUENCE AL.
+       OBJECT-COMPUTER. SUITE-COMPUTER PROGRAM COLLATING SEQUENCE AL UCS.
        SPECIAL-NAMES.
            ALPHABET AL IS "ZYXWVUTSRQPONMLKJIHGFEDCBA"
            ALPHABET NAT-A IS STANDARD-1
+           ALPHABET UCS FOR NATIONAL IS UCS-4
            ALPHABET NREV FOR NATIONAL IS N"CBA".
        DATA DIVISION.
        WORKING-STORAGE SECTION.

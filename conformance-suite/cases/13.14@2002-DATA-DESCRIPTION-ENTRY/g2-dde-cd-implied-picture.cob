@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.14.2 SR9 - "The PICTURE clause may be omitted for an
       *> elementary item when an alphanumeric, boolean, or national
@@ -23,6 +22,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  L PIC 99.
+       01  L-E PIC Z9.
        COMMUNICATION SECTION.
        CD  CDOUT FOR OUTPUT
            DESTINATION COUNT IS DC
@@ -37,14 +37,27 @@
            05 B VALUE B"101".
        PROCEDURE DIVISION.
            MOVE FUNCTION LENGTH(X) TO L
-           DISPLAY "X=[" X "] LEN=" L
+           MOVE L TO L-E
+           DISPLAY "X=[" X "] LEN=" L-E
            MOVE FUNCTION LENGTH(H) TO L
-           IF H = X"414243" DISPLAY "H Y LEN=" L
-           ELSE DISPLAY "H N LEN=" L END-IF
+           IF H = X"414243"
+           MOVE L TO L-E
+           DISPLAY "H Y LEN=" L-E
+           ELSE
+           MOVE L TO L-E
+           DISPLAY "H N LEN=" L-E END-IF
            MOVE FUNCTION LENGTH(N) TO L
-           IF N = N"HI" DISPLAY "N Y LEN=" L
-           ELSE DISPLAY "N N LEN=" L END-IF
+           IF N = N"HI"
+           MOVE L TO L-E
+           DISPLAY "N Y LEN=" L-E
+           ELSE
+           MOVE L TO L-E
+           DISPLAY "N N LEN=" L-E END-IF
            MOVE FUNCTION LENGTH(B) TO L
-           IF B = B"101" DISPLAY "B Y LEN=" L
-           ELSE DISPLAY "B N LEN=" L END-IF
+           IF B = B"101"
+           MOVE L TO L-E
+           DISPLAY "B Y LEN=" L-E
+           ELSE
+           MOVE L TO L-E
+           DISPLAY "B N LEN=" L-E END-IF
            STOP RUN.

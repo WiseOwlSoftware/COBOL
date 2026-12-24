@@ -299,6 +299,16 @@ def continuation(edition: str, rows: list[dict[str, Any]], inputs: Any) -> Calla
                                if x not in altered})
 
 
+def catalog_facts(rows: list[dict[str, Any]], cases: list[Any], inputs: Any, edition: str) -> list[RowFacts]:
+    """`rows`, the catalog of `edition`, classified by the generator's inputs: the one reading the status line and the
+    completeness report share, so the two count the same rows as unmet (the credit of a continued older rule among them)."""
+    schema = inputs.schema
+    return classify(rows, cases, diagnostics=inputs.diagnostics, determined=inputs.determined, derived=inputs.derived,
+                    implementor_only=inputs.implementor_only, departure_closed=inputs.departure_closed,
+                    continues=continuation(edition, rows, inputs),
+                    test_refs=lambda row: schema.split(row.get("test-ref", ""), schema.test_ref_sep), edition=edition)
+
+
 def suite_edition(edition: str) -> str:
     """The suite's spelling of an edition, the one a header's `accept` writes: 85 for the 1985 standard (also read when
     spelled 1985), the year for each later one."""
@@ -322,13 +332,8 @@ def _facts_of_repository(edition: str = "85") -> tuple[list[RowFacts], list[Any]
     _, reader = g.generate(g.SUITE, inputs, problems, None, echo=False, report=False)
     if reader.refusals:   # a stale record (reader.stale) leaves every count true
         raise RuntimeError("generate.py refuses the tree; run `generate.py --check` and fix it first")
-    schema = inputs.schema
     year = int(edition) + 1900 if len(edition) == 2 else int(edition)
-    rows = inventory_view.inventory(year, schema)
-    facts = classify(rows, reader.cases, diagnostics=inputs.diagnostics, determined=inputs.determined,
-                     derived=inputs.derived, implementor_only=inputs.implementor_only,
-                     departure_closed=inputs.departure_closed, continues=continuation(edition, rows, inputs),
-                     test_refs=lambda row: schema.split(row.get("test-ref", ""), schema.test_ref_sep), edition=edition)
+    facts = catalog_facts(inventory_view.inventory(year, inputs.schema), reader.cases, inputs, edition)
     return facts, reader.cases, inputs
 
 

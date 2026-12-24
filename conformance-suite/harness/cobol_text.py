@@ -11,7 +11,9 @@ the user and may consist of any character in the computer's coded character set"
 area; the program-text area begins in column 8 and ends at margin R, "a fixed position defined by the implementor"
 (§6.3.1). This reader ends it at column 72, the 85 position; the lint refuses program text past column 72 in a portable
 test and in the library text it copies, so no portable test depends on the choice. Free form (2002 on) has neither
-area. In both, `*>` begins a floating comment outside a literal. A comment-entry (the 85 edition's AUTHOR,
+area. In both, `*>` begins a floating comment outside a literal, `>>D` a debugging line, and a literal whose closing
+quotation symbol a hyphen follows at the end of the line is continued on the next line that is no comment and not blank
+(the floating indicators, §2002:6.1.2, 6.2.4 SR2, 6.3.1 p2). A comment-entry (the 85 edition's AUTHOR,
 INSTALLATION, DATE-WRITTEN, DATE-COMPILED and SECURITY paragraphs, fixed form) is no program text: a COPY in it is part
 of it (§1985:XII.2.3 SR10), so it is read as a comment from its paragraph header to the next line with a word in area A.
 """
@@ -120,6 +122,27 @@ def _strip_floating(text: str, quote: str | None) -> tuple[str, str | None]:
     return "".join(out), quote
 
 
+#: A floating debug indicator at the start of a line's program text (§2002:6.1.2, §2002:6.3.4 p1): the rest is a debugging line.
+_FLOATING_DEBUG = re.compile(r"\s*>>D(?=\s|$)", re.IGNORECASE)
+#: The end of a line whose literal goes on: its closing quotation symbol and the floating literal continuation indicator, which
+#: "may optionally be followed by one or more spaces" (§2002:6.3.1 p2).
+_CONTINUED_LITERAL = re.compile(r"([\"'])-\s*$")
+
+
+def _floating(code: str, quote: str | None) -> tuple[str, str | None]:
+    """`code` (one line's program text, its floating comment gone) without a floating debug indicator, and the quotation
+    symbol of the literal a floating continuation indicator leaves open at its end: "The continuation indicator and any
+    following characters are logically discarded" (§2002:6.4 GR4), and so is the quotation symbol before it, since the
+    literal goes on. `quote` is the literal the line itself leaves open (None: the last quotation symbol closes one)."""
+    if quote is None and (m := _CONTINUED_LITERAL.search(code)) is not None:
+        code, quote = code[:m.start()], m.group(1)
+    else:
+        quote = None
+    if (m := _FLOATING_DEBUG.match(code)) is not None:
+        code = code[m.end():]
+    return code, quote
+
+
 def floating_comment(text: str) -> tuple[str, str | None, str | None]:
     """`text` (a line of free-form program text) split at its floating comment indicator outside a literal: the program
     text before it, the comment from `*>` on (None when the line has none), and the quote still open at the end of the
@@ -143,13 +166,43 @@ _COMMENT_ENTRY_PARAGRAPH = re.compile(r"\s*(?:AUTHOR|INSTALLATION|DATE-WRITTEN|D
 SOURCE_FORMAT = re.compile(r"^>>\s*SOURCE(?:\s+FORMAT)?(?:\s+IS)?\s+(FIXED|FREE)\b", re.IGNORECASE)
 
 
+#: A PUSH or POP directive that saves or restores the reference format (§2023:7.3.22, §2023:7.3.20).
+_FORMAT_STACK = re.compile(r"^>>\s*(PUSH|POP)\s+(?:SOURCE(?:\s+FORMAT)?|ALL)\b", re.IGNORECASE)
+
+
+class ReferenceFormat:
+    """The reference format as a text's lines go by, which begins in `name` ("fixed" or "free"). `directive` reads one line
+    and says whether it is a SOURCE FORMAT directive, or a PUSH or POP directive that keeps or gives back the format. "A
+    SOURCE FORMAT directive that is the first line of a compilation group or library text may be in either fixed form or
+    free form" (§2002:7.2.18.2 GR4)."""
+
+    def __init__(self, name: str) -> None:
+        self.name = name
+        self._kept: list[str] = []
+        self._first = True
+
+    def directive(self, raw: str) -> bool:
+        text = (raw[SEQUENCE_AREA + 1:FIXED_TEXT_END] if self.name == "fixed" else raw).strip()
+        first, self._first = self._first, False
+        if found := SOURCE_FORMAT.match(text) or (SOURCE_FORMAT.match(raw.strip()) if first else None):
+            self.name = found.group(1).lower()
+        elif found := _FORMAT_STACK.match(text):
+            if found.group(1).upper() == "PUSH":
+                self._kept.append(self.name)
+            elif self._kept:
+                self.name = self._kept.pop()
+        return found is not None
+
+
 def read_lines(text: str, source_format: str) -> list[SourceLine]:
     """Every physical line of `text`, starting in `source_format` ("fixed" or "free"), classified, with its program
     text. A SOURCE FORMAT directive switches the form of the lines after it: "the source text or library text following
     the directive ... shall be treated as fixed form if FIXED is specified, or as free form if FREE is specified" (ISO
     7.3.24.3 GR 1)."""
     lines: list[SourceLine] = []
+    form = ReferenceFormat(source_format)
     quote: str | None = None
+    floating: str | None = None     # the quotation symbol of a literal a floating continuation indicator left open
     #: inside the Identification Division, and inside a comment-entry there (fixed form: the 85 edition's, the only one
     #: whose Identification Division has comment-entries)
     identification = comment_entry = False
@@ -157,27 +210,46 @@ def read_lines(text: str, source_format: str) -> list[SourceLine]:
     for number, raw in enumerate(text.split("\n"), start=1):
         raw = raw.rstrip("\r")
         entry_here = 0
-        directive = SOURCE_FORMAT.match((raw[SEQUENCE_AREA + 1:FIXED_TEXT_END] if source_format == "fixed"
-                                          else raw).strip())
-        if directive:
+        if form.directive(raw):
             lines.append(SourceLine(number, raw, "comment", ""))
-            source_format = directive.group(1).lower()
+            source_format = form.name
             quote = None
             continue
         if source_format == "fixed":
             indicator = raw[SEQUENCE_AREA] if len(raw) > SEQUENCE_AREA else " "
             area = raw[SEQUENCE_AREA + 1:FIXED_TEXT_END]
-            if indicator in "*/":
-                lines.append(SourceLine(number, raw, "comment", ""))
-                continue
+        else:
+            indicator, area = " ", raw
+        if indicator in "*/":
+            lines.append(SourceLine(number, raw, "comment", ""))
+            continue
+        if (quote or floating) and not area.strip():
+            # "Comment lines and blank lines may be interspersed among lines containing the parts of a literal"
+            # (§2002:6.2.4 p8, 6.3.1 p4).
+            lines.append(SourceLine(number, raw, "blank", ""))
+            continue
+        if floating and not area.lstrip().startswith("*>"):
+            # The text after the line's initial quotation symbol goes on from the last character of the continued line
+            # (§2002:6.4 GR9).
+            code, quote = _strip_floating(area.lstrip().removeprefix(floating), floating)
+            code, floating = _floating(code, quote)
+            quote = None
+            lines.append(SourceLine(number, raw, "continuation", code))
+            continue
+        if source_format == "fixed":
             if indicator == "-":
                 body = area.lstrip()
                 if quote and body[:1] == quote:
                     body = body[1:]  # a continued literal resumes after its continuation quote (§6.3.3, 6.2.2)
                 code, quote = _strip_floating(body, quote)
+                code, floating = _floating(code, quote)
                 lines.append(SourceLine(number, raw, "continuation", code))
                 continue
+            if (quote or floating) and area.lstrip().startswith("*>"):
+                lines.append(SourceLine(number, raw, "comment", ""))
+                continue
             code, quote = _strip_floating(area, None)
+            code, floating = _floating(code, quote)
             area_a = area[:AREA_A_WIDTH]
             if area_a.strip():
                 # A word in area A begins a header, so it ends a comment-entry (§1985:IV.7.3.3: an entry of a paragraph
@@ -206,18 +278,32 @@ def read_lines(text: str, source_format: str) -> list[SourceLine]:
                 lines.append(SourceLine(number, raw, "comment", ""))
                 continue
             code, quote = _strip_floating(raw, None)
+            code, floating = _floating(code, quote)
             # A free-form literal does not continue across lines without a continuation indicator.
             quote = None
         lines.append(SourceLine(number, raw, "code" if code.strip() else "blank", code, entry=entry_here))
     return lines
 
 
+def format_at(text: str, source_format: str, line: int) -> str:
+    """The reference format in effect at `line` of `text`, which begins in `source_format`: the last SOURCE FORMAT directive
+    before it. A COPY statement there gives it to its library text, whose own directives end with it (§2002:7.2.18.2 GR3, GR5)."""
+    form = ReferenceFormat(source_format)
+    for raw in text.split("\n")[:line - 1]:
+        form.directive(raw)
+    return form.name
+
+
 def program_text_past_margin(text: str) -> list[int]:
-    """The physical lines of a fixed-form `text` holding program text past column FIXED_TEXT_END (§6.3.1). A comment
-    line is no program text: wherever margin R lies, the rest of it is comment or outside the program-text area."""
+    """The physical fixed-form lines of `text`, which begins in fixed form, holding program text past column FIXED_TEXT_END
+    (§6.3.1). A comment line is no program text: wherever margin R lies, the rest of it is comment or outside the
+    program-text area; and the lines a SOURCE FORMAT directive puts in free form have no margin R."""
     found = []
+    form = ReferenceFormat("fixed")
     for number, raw in enumerate(text.split("\n"), start=1):
         raw = raw.rstrip("\r")
+        if form.directive(raw) or form.name == "free":
+            continue
         if len(raw) > SEQUENCE_AREA and raw[SEQUENCE_AREA] in "*/":
             continue
         if len(raw) > FIXED_TEXT_END and raw[FIXED_TEXT_END:].strip():
@@ -228,7 +314,8 @@ def program_text_past_margin(text: str) -> list[int]:
 # ── tokens ───────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 _LITERAL = re.compile(r"""(?i)(NX|BX|UX|N|X|Z|B|U)?("(?:[^"]|"")*"|'(?:[^']|'')*')""")
-_WORD = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9_-]*[A-Za-z0-9_])?")
+# Outside a literal and a comment, a character past ASCII is an extended letter of a user-defined word (§2002:8.1.2.1 GR4).
+_WORD = re.compile(r"[A-Za-z0-9\u0080-\U0010FFFF](?:[A-Za-z0-9_\u0080-\U0010FFFF-]*[A-Za-z0-9_\u0080-\U0010FFFF])?")
 _DECIMAL = re.compile(r"[0-9]+[.,][0-9]+(?:E[+-]?[0-9]+)?", re.IGNORECASE)
 _DIRECTIVE = re.compile(r">>\s*([A-Za-z][A-Za-z0-9-]*)")
 _LITERAL_KIND = {"N": NATIONAL, "NX": NATIONAL, "B": BOOLEAN, "BX": BOOLEAN}
@@ -384,7 +471,38 @@ def expand_copies(tokens: list[Token], library: Callable[[str], list[Token] | No
 
 # ── REPLACE and the REPLACING phrase ─────────────────────────────────────────────────────────────────────────────────
 
-Pair = tuple[list[Token], list[Token]]
+#: What a pair's first operand is matched with: text words whole, or the leading or trailing characters of one text word
+#: (the LEADING and TRAILING phrases of 2002: §2002:7.1.2.1, §2002:7.1.3.1).
+WHOLE, LEADING, TRAILING = "whole", "leading", "trailing"
+
+
+@dataclass(frozen=True)
+class Pair:
+    old: list[Token]
+    new: list[Token]
+    part: str = WHOLE
+
+    def applied(self, tokens: list[Token], i: int) -> tuple[list[Token], int] | None:
+        """The text that takes the place of the words of `tokens` this pair matches at `i`, and the index past them; None
+        when it matches none there. A partial-word is compared with "an equal number of contiguous characters" at its end of
+        the text word, and the matched characters are "either replaced by partial-word-2 or deleted when partial-word-2
+        consists of zero text-words" (§2002:7.1.3.3 GR8b, GR8f; COPY: §2002:7.1.2.3 GR10)."""
+        at = tokens[i]
+        if self.part == WHOLE:
+            n = len(self.old)
+            if n and i + n <= len(tokens) and all(_same_word(tokens[i + k], self.old[k]) for k in range(n)):
+                return [Token(t.kind, t.text, at.line, at.source) for t in self.new], i + n
+            return None
+        old, new = ("".join(t.text for t in side) for side in (self.old, self.new))
+        if at.kind not in (WORD, NUMBER) or not old:
+            return None
+        if self.part == LEADING and at.upper.startswith(old.upper()):
+            word = new + at.text[len(old):]
+        elif self.part == TRAILING and at.upper.endswith(old.upper()):
+            word = at.text[:-len(old)] + new
+        else:
+            return None
+        return ([Token(NUMBER if word.isdigit() else WORD, word, at.line, at.source)] if word else []), i + 1
 
 
 def statement_end(tokens: list[Token], start: int) -> int:
@@ -449,18 +567,23 @@ def replacing_operand(tokens: list[Token], i: int) -> tuple[list[Token], int] | 
 
 def _split_on_by(tokens: list[Token]) -> list[Pair] | None:
     """The `operand BY operand` pairs of a REPLACING phrase or a REPLACE statement's operands (§1985:XII.2.2 format, ISO
-    7.2.3.2); None when the tokens are not of that shape, and the lint then classifies the text unreplaced, never
-    guessed. The word BY is an operand where an operand stands: `REPLACING BY BY "B"` replaces the word BY."""
+    7.2.3.2), each with its LEADING or TRAILING phrase; None when the tokens are not of that shape, and the lint then
+    classifies the text unreplaced, never guessed. The word BY is an operand where an operand stands: `REPLACING BY BY "B"`
+    replaces the word BY; and LEADING or TRAILING is a phrase only where pseudo-text delimiters follow it."""
     pairs: list[Pair] = []
     i = 0
     while i < len(tokens):
+        part = WHOLE
+        if tokens[i].kind == WORD and tokens[i].upper in ("LEADING", "TRAILING") and [t.text for t in tokens[i + 1:i + 3]] == ["=", "="]:
+            part = tokens[i].text.lower()
+            i += 1
         old = replacing_operand(tokens, i)
         if old is None or old[1] >= len(tokens) or not (tokens[old[1]].kind == WORD and tokens[old[1]].upper == "BY"):
             return None
         new = replacing_operand(tokens, old[1] + 1) if old[1] + 1 < len(tokens) else None
         if new is None:
             return None
-        pairs.append((old[0], new[0]))
+        pairs.append(Pair(old[0], new[0], part))
         i = new[1]
     return pairs
 
@@ -480,11 +603,10 @@ def replace_text(tokens: list[Token], pairs: list[Pair]) -> list[Token]:
     out: list[Token] = []
     i = 0
     while i < len(tokens):
-        for old, new in pairs:
-            n = len(old)
-            if n and i + n <= len(tokens) and all(_same_word(tokens[i + k], old[k]) for k in range(n)):
-                out.extend(Token(t.kind, t.text, tokens[i].line, tokens[i].source) for t in new)
-                i += n
+        for pair in pairs:
+            if (match := pair.applied(tokens, i)) is not None:
+                out.extend(match[0])
+                i = match[1]
                 break
         else:
             out.append(_replace_in_picture(tokens[i], pairs))
@@ -506,17 +628,20 @@ def _replace_in_picture(token: Token, pairs: list[Pair]) -> Token:
     parts = []
     for part in _PICTURE_PART.findall(token.text):
         word = Token(PUNCT if part in "()" else NUMBER if part.isdigit() else WORD, part, token.line, token.source)
-        match = next((new for old, new in pairs if len(old) == 1 and _same_word(word, old[0])), None)
-        parts.append(part if match is None else "".join(t.text for t in match))
+        match = next((m for pair in pairs if (m := pair.applied([word], 0)) is not None), None)
+        parts.append(part if match is None else "".join(t.text for t in match[0]))
     return Token(PICTURE, "".join(parts), token.line, token.source)
 
 
 def apply_replace_statements(tokens: list[Token]) -> list[Token]:
     """`tokens` after the REPLACE statements, which are processed after every COPY statement (§1985:XII.3.4 GR4): each
     `REPLACE ==x== BY ==y== ... .` is in effect from there to the next REPLACE statement (`REPLACE OFF.` ends it,
-    §1985:XII.3.4 GR2, GR3), and the statement itself leaves the text."""
+    §1985:XII.3.4 GR2, GR3), and the statement itself leaves the text. From 2002 `REPLACE ALSO` puts its operands before those of
+    the statement in effect, which waits in a last-in first-out queue, and `REPLACE LAST OFF` puts that one in effect again
+    (§2002:7.1.3.3 GR6, GR7)."""
     out: list[Token] = []
     pairs: list[Pair] = []
+    waiting: list[list[Pair]] = []
     segment: list[Token] = []
 
     def flush() -> None:
@@ -530,7 +655,15 @@ def apply_replace_statements(tokens: list[Token]) -> list[Token]:
             j = statement_end(tokens, i + 1)
             flush()
             operands = tokens[i + 1:j]
-            pairs = [] if (len(operands) == 1 and operands[0].upper == "OFF") else (_split_on_by(operands) or [])
+            words = [t.upper for t in operands]
+            if words == ["LAST", "OFF"]:
+                pairs = waiting.pop() if waiting else []
+            elif words[0] == "ALSO" and words[1:2] != ["BY"]:
+                waiting.append(pairs)
+                pairs = (_split_on_by(operands[1:]) or []) + pairs
+            else:
+                waiting.clear()
+                pairs = [] if words == ["OFF"] else (_split_on_by(operands) or [])
             i = j + 1
             continue
         segment.append(tok)

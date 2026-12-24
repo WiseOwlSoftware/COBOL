@@ -39,6 +39,8 @@ def case_00_the_candidates_are_the_marked_tests_accepted_at_the_edition(expect):
     expect.equal("at 2002 the same rule: a wiseowl/ test, an unassigned test and a portable test are no candidates",
                  [c.test_id for c in T.candidates(cases, "2002")], ["a", "c", "e", "f", "i"])
     expect.equal("named folders narrow the candidates", [c.test_id for c in T.candidates(cases, "2002", ["G"])], ["i"])
+    expect.equal("so does a named test of a folder", [c.test_id for c in T.candidates(cases, "2002", ["G", "F/c.cob"])],
+                 ["c", "i"])
     expect.equal("the mark's removal takes its one line and nothing else",
                  T.strip_mark(HEAD.format(id="a", accept="[85]") + "body\n"),
                  HEAD.format(id="a", accept="[85]").replace("*> portable: unverified\n", "") + "body\n")
@@ -126,6 +128,15 @@ def case_03_a_refusal_it_cannot_place_fails_loudly(expect):
         expect("a refusal outside cases/ (a record the run made stale) is an error", False)
     except RuntimeError as e:
         expect("a refusal outside cases/ is an error that names it, never a half-reported GREEN", "a.json" in str(e))
+
+
+def case_03a_a_second_compilers_verdict_another_test_owes_holds_nothing_back(expect):
+    root = _suite({"cases/F/a.cob": HEAD.format(id="a", accept="[2002]")})
+    owed = ("  REFUSED measurements/gnucobol/2002/new.json:1: 2002 new: no recorded verdict, and the 2002 record is "
+            "complete: run the test\n")
+    a = root / "cases/F/a.cob"
+    cleared, reasons = T.clear([a], root, lambda: owed)
+    expect.equal("a new test's missing verdict is no refusal of a cleared one", (cleared, reasons), ([a], {}))
 
 
 def case_03b_an_owed_status_reading_is_recorded_inside_the_loop(expect):
