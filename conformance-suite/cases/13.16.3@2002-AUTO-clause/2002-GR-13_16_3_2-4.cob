@@ -1,31 +1,48 @@
-      *>--- conformance-case
-      *> id: 2002-GR-13_16_3_2-4
-      *> rules: [2002-GR-13.16.3.2-4]
-      *> accept: [2002]
-      *> requires: [A.4.2]
-      *> source-format: fixed
-      *>---
-      *> §2002:13.16.3.2 GR4 (AUTO clause). An output test: the program
-      *> must translate and run at 2002 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. UNDECIDED: the
-      *> confirmation pass asked whether the text decides the outcome:
-      *> Does the 2002 text define any batch-observable effect of AUTO
-      *> (e.g. on ACCEPT of a screen with no terminal input), and is the
-      *> SCREEN SECTION a required or optional feature at 2002? Placed
-      *> from the audit's draft, its confirmation UNDECIDED by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. AUTOTST.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01  WS-A           PIC X(3) VALUE "ABC".
-       01  WS-B           PIC X(3) VALUE "XYZ".
-       SCREEN SECTION.
-       01  SCR.
-           05  LINE 1 COLUMN 1 PIC X(3) USING WS-A AUTO.
-           05  LINE 1 COLUMN 5 PIC X(3) USING WS-B.
-       PROCEDURE DIVISION.
-       MAIN-PARA.
-           DISPLAY WS-A
-           DISPLAY WS-B
-           STOP RUN.
+*>--- conformance-case
+*> id: 2002-GR-13_16_3_2-4
+*> rules: [2002-GR-13.16.3.2-4, 2014-GR-13.18.3.2-4, GR-13.18.3.3-4]
+*> accept: {from: 2002}
+*> requires: [A.4.2]
+*> stdin: 2002-GR-13_16_3_2-4.in
+*> source-format: free
+*>---
+*> §2002:13.16.3.2 GR4: "The AUTO clause causes the cursor to be automatically moved to the next input field declared
+*> for the screen item when the last character of the input field whose definition contains this clause has data
+*> entered into it." The keys are ABCDEF and the enter key. ABC fills the first item, the cursor passes the output
+*> item that is declared between the two input items, and DEF is entered into the last one. A compiler that leaves
+*> the cursor in the first item, or moves it before the last character is keyed, shows other contents. The standard
+*> input holds the keys of the operator; a line end is the enter key.
+*> The later texts have the same rule: §2014:13.18.3.2 GR4, §2023:13.18.3.3 GR4.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. AUTONEXT.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01  WS-A PIC X(3) VALUE "???".
+01  WS-B PIC X(3) VALUE "???".
+01  WS-O PIC X(3) VALUE "OUT".
+01  RESULT-LINE PIC X(60).
+01  RESULT-GAP PIC X(60) VALUE ALL "*".
+SCREEN SECTION.
+01  S1.
+    05  LINE 1 COLUMN 1 PIC X(3) TO WS-A AUTO.
+    05  LINE 2 COLUMN 1 PIC X(3) FROM WS-O.
+    05  LINE 3 COLUMN 1 PIC X(3) TO WS-B.
+PROCEDURE DIVISION.
+MAIN-PARA.
+    ACCEPT S1 END-ACCEPT
+    MOVE SPACES TO RESULT-LINE
+    STRING "FIRST INPUT FIELD=" WS-A "." DELIMITED BY SIZE
+        INTO RESULT-LINE
+    DISPLAY RESULT-GAP
+    DISPLAY RESULT-LINE
+    MOVE SPACES TO RESULT-LINE
+    STRING "NEXT INPUT FIELD=" WS-B "." DELIMITED BY SIZE
+        INTO RESULT-LINE
+    DISPLAY RESULT-GAP
+    DISPLAY RESULT-LINE
+    MOVE SPACES TO RESULT-LINE
+    STRING "OUTPUT ITEM=" WS-O "." DELIMITED BY SIZE
+        INTO RESULT-LINE
+    DISPLAY RESULT-GAP
+    DISPLAY RESULT-LINE
+    STOP RUN.
