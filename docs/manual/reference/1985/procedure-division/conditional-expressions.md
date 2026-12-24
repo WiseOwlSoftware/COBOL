@@ -470,7 +470,7 @@ NOT BINDS FIRST: FALSE
 ## Proven by
 
 <!-- generated:proven-by -->
-73 conformance-suite test(s) name a rule of this entry in their header:
+74 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/8.4.3.3-Reference-modification/pb297_figurative_refmod_relation`
 - `conformance-suite/cases/8.7.5-Relational-operators/pb1034_printed_relational_operator_set`
@@ -490,6 +490,7 @@ NOT BINDS FIRST: FALSE
 - `conformance-suite/cases/VI.6.3.1.1@1985-Relation-Condition/pb5419-signed-literal-opposite-group`
 - `conformance-suite/cases/VI.6.3.1.1@1985-Relation-Condition/pb7030_index_data_item_compare_85`
 - `conformance-suite/cases/VI.6.3.1.1@1985-Relation-Condition/pb7030_relation_numeric_alnum_85`
+- `conformance-suite/cases/VI.6.3.1.1@1985-Relation-Condition/pb9103_numeric_item_with_space_85`
 - `conformance-suite/cases/VI.6.3.1@1985-Simple-Conditions/1985-GR-VI_6_3_1_2-1`
 - `conformance-suite/cases/VI.6.3.1@1985-Simple-Conditions/1985-GR-VI_6_3_1_2-2`
 - `conformance-suite/cases/VI.6.3.1@1985-Simple-Conditions/1985-GR-VI_6_3_1_2-3`
