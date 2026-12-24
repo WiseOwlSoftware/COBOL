@@ -188,6 +188,14 @@ internal sealed class PtrBindBasedAndAddressablesPass(Core.ProgramUnitContext pr
         // receiver's area, so the item itself lives in a cell.
         if (!binder.Oo.IsClassUnit && binder.Linkage.Returning is { } ret)
             binder.ClaimSlotCarriedCell(ret, "RETURNING item");
+
+        // An item stored into by reference modification that no cell holds has an area of its own (SliceStoredAreas): last, because a cell is an area already.
+        var sliceStores = OwnRegions(binder, program).SelectMany(r => binder.ClaimScans.SliceStores(r.Region).Select(written => (written, r.Method, Contained: false)))
+            .Concat(containedPrograms.SelectMany(binder.ClaimScans.SliceStores).Select(written => (written, Method: (OoMethodSymbol?)null, Contained: true)));
+        foreach (var (written, method, contained) in sliceStores)
+            if (ResolveStorageClaimHead(binder, written, method, contained, firstOfSeveral: false) is { } item
+                && (!contained || binder.Linkage.GlobalRoots.Contains(item.Root)))
+                SliceStoredAreas.Claim(binder, item);
     }
 
     /// <summary>⛔ THE ONE RESOLUTION OF A SCANNED STORAGE-CLAIM HEAD (an <c>ADDRESS OF</c> head or a BY REFERENCE operand)

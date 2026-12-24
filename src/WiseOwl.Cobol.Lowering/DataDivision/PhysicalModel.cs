@@ -27,7 +27,7 @@ internal sealed class PhysicalModel(EmitContext ctx)
     private IReadOnlyList<Physical>? _rootPhysCache;
 
     /// <summary>A field that physically appears in the emitted C# — an item's own field, OR a REDEFINES class's single
-    /// string backing (which replaces ALL the class's members). A REDEFINES <i>view</i> yields no physical field
+    /// character area (which replaces ALL the class's members). A REDEFINES <i>view</i> yields no physical field
     /// (ISO §2023:13.18.44; DESIGN §4.1 — never two stored fields per storage area).
     /// One emitted struct field. <paramref name="Width"/> is the field's TOTAL contribution to its group's
     /// character image — element-image-width × <paramref name="Occurs"/> for a fixed-OCCURS table, else the item's own
@@ -104,7 +104,7 @@ internal sealed class PhysicalModel(EmitContext ctx)
     internal static readonly AsyncLocal<Action<PhysicalModel>?> Observer = new();
 
     /// <summary>The physical fields a run of sibling items emits: skip REDEFINES views; substitute a Tier-B class's ONE
-    /// string backing (emitted once, at the canonical) for the whole class; a Tier-A view forwards to its canonical's
+    /// character area (emitted once, at the canonical) for the whole class; a Tier-A view forwards to its canonical's
     /// field. The class's numeric <c>NumProfile</c>s are still emitted elsewhere (RecordStructEmitter.ProfiledItems — D9).</summary>
     private IEnumerable<Physical> BuildPhysicals(IEnumerable<DataItem> items)
     {
@@ -123,12 +123,12 @@ internal sealed class PhysicalModel(EmitContext ctx)
             if (!(c.IsGroup || c.IsElementary)) continue;
             if (c.Class is { Tier: RedefinesTier.StringCanonical } cls)
             {
-                // The whole redefines class is ONE string backing (the canonical's VALUE seeds it, SR9); every member
+                // The whole redefines class is ONE character area (the canonical's VALUE seeds it, SR9); every member
                 // is a window over it. A non-canonical Tier-B member yields no field.
                 if (c.IsCanonical)
                 {
                     // ⛔ A BIT ITEM THAT SHARES ITS BYTE (§2023:8.5.1.6.3) STAYS IN ITS RUN, whoever stores it. The class is
-                    // one string backing of the canonical's own bits (§2023:13.18.44.4 GR1 — the subject's storage starts
+                    // one character area of the canonical's own bits (§2023:13.18.44.4 GR1 — the subject's storage starts
                     // "at the first bit of the data item referenced by data-name-2"), so the backing is the run
                     // MEMBER's field: it leads the run's slice when it leads the run, and contributes none when it
                     // continues one (BitImageCodec.BitCarrierOf / EmitRunMemberFromBits read the bits out of and
@@ -138,14 +138,14 @@ internal sealed class PhysicalModel(EmitContext ctx)
                     if (runs.IsInRun(c))
                     {
                         var run = runs.RunLedBy(c);
-                        yield return new Physical(cls.BackingClrName, SeedNodes.StringType, run is null ? 0 : BitLayout.RunCharacters(run), false,
+                        yield return new Physical(cls.BackingClrName, RuntimeRefs.Types.CharacterArea, run is null ? 0 : BitLayout.RunCharacters(run), false,
                             c, $"REDEFINES backing for {c.CobolName}", 0, null, run);
                         // The canonical may LEAD a run whose tail follows its bits in THIS group's layout.
                         foreach (var filler in FillerFieldsOf(fillers, c, c.CobolName ?? "FILLER"))
                             yield return filler;
                     }
                     else
-                        yield return new Physical(cls.BackingClrName, SeedNodes.StringType, cls.Width, false, c, $"REDEFINES backing for {c.CobolName}");
+                        yield return new Physical(cls.BackingClrName, RuntimeRefs.Types.CharacterArea, cls.Width, false, c, $"REDEFINES backing for {c.CobolName}");
                 }
                 continue;
             }

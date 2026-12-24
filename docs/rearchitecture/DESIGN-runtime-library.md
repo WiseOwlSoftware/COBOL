@@ -137,6 +137,17 @@ which adopts both halves' resets and calls base, so every superclass adopts its 
 termination epilogue `ProgramTable.RunMain` and `RunUnit.Run` both call, closes every file (§2023:14.6.11 GR2 and runs every
 adopted reset again, so a static POINTER, OBJECT REFERENCE or dynamic item releases what it held (§2023:14.6.11 3, 4, 6).
 
+**What the end of a run unit reports, and where it ended** (kb/Work PB9226). `RunUnitReport.Write` is the one way the runtime writes to standard error what no statement of the
+program can say: the abnormal termination (§2023:14.6.12), the records an implicit CLOSE or commit lost (`IO/LostRecords`), and a failure of the close at process exit. An abnormal
+termination's report is the condition's line and then the place, from `Control/TerminationPlace`: the exception's own stack, read against the portable PDB every back end writes with one
+sequence point for each statement (DESIGN-listing.md section 6.9). It is read at the outermost boundary (`ProgramTable.RunOnThisThread`, `CallFromHost`) and never before, so a run that does
+not end abnormally pays nothing, and a failure to read it leaves the condition's line alone.
+- An activation is the run of frames between two activation boundaries (`ProgramTable.Activate`, `ActivateMain`, a method body's C# method); its innermost frame at a sequence point is the statement
+  at work. The program is found by its generated class (`ProgramNode.InstanceType`), a class and method by their repository attributes.
+- The place is a true one or none. The CLR's compiler records the place of an instruction where the evaluation stack is empty, so a value the lowering holds across COBOL statements is marked
+  (`LocalDecl.HeldAcrossStatements`), and the C# back end keeps it off the evaluation stack. In optimized code some instructions have no recorded place; a dispatcher's frame
+  without one makes the report name the statement that executes the procedure, and say so.
+
 **No run-unit state in a static.** A writable static field in `WiseOwl.Cobol.Runtime` is PROCESS-lifetime state
 only (console encoding, collation-subsystem configuration, the per-thread overwritten-before-use subscript scratch
 cell). The RANDOM sequence is one more run-unit store.

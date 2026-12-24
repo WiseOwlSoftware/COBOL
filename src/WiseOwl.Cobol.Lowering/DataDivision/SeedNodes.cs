@@ -148,6 +148,9 @@ internal static class SeedNodes
     public static EmitExpr StrStore(EmitBuilder b, EmitExpr value, int width, char pad = ' ') =>
         b.Call(RuntimeRefs.CobolString.Store, null, value, Int(b, width), b.Constant(BoolType, false), b.Constant(CharType, pad));
 
+    /// <summary><c>new CharacterArea(image)</c>: the field of a REDEFINES class that holds <paramref name="image"/>.</summary>
+    public static EmitExpr Area(EmitBuilder b, EmitExpr image) => b.New(RuntimeRefs.CharacterArea.New, image);
+
     /// <summary><c>CobolBool.Store(value, width, false)</c>: the boolean positions, zero-padded on the right (§2023:14.6.8.6).</summary>
     public static EmitExpr BoolStore(EmitBuilder b, EmitExpr value, int width) =>
         b.Call(RuntimeRefs.CobolBool.Store, null, value, Int(b, width), b.Constant(BoolType, false));

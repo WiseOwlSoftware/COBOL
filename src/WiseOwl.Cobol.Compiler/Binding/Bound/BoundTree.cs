@@ -2723,6 +2723,10 @@ public sealed record EcStatementInfo(
     /// <summary>What the statement's own rule says of a condition raised while it identifies its operands. Set by <c>EcNameSetBinder.EcWrap</c>.</summary>
     public IdentificationRule Identification { get; init; }
 
+    /// <summary>The names whose checking is enabled here only for a file that is in one of the open modes a WHEN phrase names (<see cref="TurnState.EnabledInModes"/>). They
+    /// are no names of <see cref="Enabled"/>: the statement's I-O hook asks the file's mode when the condition is detected (<c>EcEmitter.IoChecksFor</c>).</summary>
+    public IReadOnlyList<(string Ec, FileModel? File, EnabledModes Modes)> EnabledInModes { get; init; } = [];
+
     /// <summary>⛔ A CONDITION RAISED WHILE THE STATEMENT IDENTIFIES ITS OPERANDS ENDS IT (<see cref="Identification"/>). A fatal condition ends every statement; this is what a
     /// NONFATAL one needs, whose raise otherwise returns to the statement (§2023:14.6.13.1.4 3) and 4)); an exception object is one, and no TURN enables it
     /// (§2023:14.6.13.1.5). The raise sites that read it are <c>ExceptionState.IdentificationEndsStatement</c>'s.</summary>

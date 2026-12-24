@@ -76,14 +76,15 @@ internal sealed class FieldInitializer(PhysicalModel phys, ValueInitializer vals
     /// at the class width (the canonical's VALUE seeds it, §2023:13.18.44.3 SR9), or the item's own field initializer.</summary>
     public EmitExpr InitOf(PhysicalModel.Physical f, Subscripts subs = default, SeedRecipe recipe = SeedRecipe.InitialState)
     {
+        var b = new EmitBuilder();
         switch (f.Source)
         {
             case null:
-                var b = new EmitBuilder();
                 using (b.Family(EmitFamily.GroupRecords))
                     return f.FillerBits <= 64 ? SeedNodes.Text(b, new string('0', f.FillerBits)) : SeedNodes.Repeat(b, SeedNodes.Text(b, "0"), f.FillerBits);
             case { Class: { Tier: RedefinesTier.StringCanonical } cls } c:
-                return images.AreaImage(c, cls.Width, subs: subs, recipe: recipe);
+                using (b.Family(EmitFamily.GroupRecords))
+                    return SeedNodes.Area(b, images.AreaImage(c, cls.Width, subs: subs, recipe: recipe));
             default:
                 return FieldInit(f.Source, subs, recipe);
         }

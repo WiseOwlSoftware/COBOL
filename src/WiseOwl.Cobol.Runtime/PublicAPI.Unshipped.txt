@@ -2357,9 +2357,26 @@ WiseOwl.Cobol.Runtime.StorageCell.BitWindow(int startBit, int count) -> string!
 WiseOwl.Cobol.Runtime.StorageCell.StoreBitWindow(int startBit, string! bits) -> void
 WiseOwl.Cobol.Runtime.StorageCell.NationalWindow(int startByte, int positions) -> string!
 WiseOwl.Cobol.Runtime.StorageCell.StoreNationalWindow(int startByte, int positions, string! value) -> void
+WiseOwl.Cobol.Runtime.StorageCell.Slice(int view, int viewLength, WiseOwl.Cobol.Runtime.Occurrence leftmost, WiseOwl.Cobol.Runtime.Occurrence length, bool allowZeroLength) -> string!
+WiseOwl.Cobol.Runtime.StorageCell.StoreSlice(int view, int viewLength, WiseOwl.Cobol.Runtime.Occurrence leftmost, WiseOwl.Cobol.Runtime.Occurrence length, string? slice, char pad, bool allowZeroLength, bool repeat) -> void
 *REMOVED*WiseOwl.Cobol.Runtime.ExternalTable.Cell(string! name, string! initialImage) -> WiseOwl.Cobol.Runtime.StorageCell!
 *REMOVED*static WiseOwl.Cobol.Runtime.ExternalStore.Cell(string! name, string! initialImage) -> WiseOwl.Cobol.Runtime.StorageCell!
 WiseOwl.Cobol.Runtime.ModuleStack.PushMethod(string! name, string! className, int edition) -> void
 WiseOwl.Cobol.Runtime.UniversalInvocation
 static WiseOwl.Cobol.Runtime.UniversalInvocation.Binds(WiseOwl.Cobol.Runtime.CobolObject! receiver, string! what, bool enabledInMethod, WiseOwl.Cobol.Runtime.CobolInvokeArg![]! args, WiseOwl.Cobol.Runtime.CobolInvokeArg? returning, WiseOwl.Cobol.Runtime.ActivationDescription![]! formals, WiseOwl.Cobol.Runtime.ActivationDescription? returned) -> bool
 static WiseOwl.Cobol.Runtime.UniversalInvocation.MatchesNone(bool enabledInMethod, string! detail) -> void
+static WiseOwl.Cobol.Runtime.IO.CobolFile.CheckedInModes(string! name, int modes, int mask) -> int
+WiseOwl.Cobol.Runtime.CharacterArea
+WiseOwl.Cobol.Runtime.CharacterArea.BitWindow(int startBit, int count) -> string!
+WiseOwl.Cobol.Runtime.CharacterArea.CharacterArea() -> void
+WiseOwl.Cobol.Runtime.CharacterArea.CharacterArea(string! image) -> void
+WiseOwl.Cobol.Runtime.CharacterArea.Image.get -> string!
+WiseOwl.Cobol.Runtime.CharacterArea.Image.set -> void
+WiseOwl.Cobol.Runtime.CharacterArea.NationalWindow(int startByte, int positions) -> string!
+WiseOwl.Cobol.Runtime.CharacterArea.StoreBitWindow(int startBit, string! bits) -> void
+WiseOwl.Cobol.Runtime.CharacterArea.StoreNationalWindow(int startByte, int positions, string! value) -> void
+WiseOwl.Cobol.Runtime.CharacterArea.Slice(int view, int viewLength, WiseOwl.Cobol.Runtime.Occurrence leftmost, WiseOwl.Cobol.Runtime.Occurrence length, bool allowZeroLength) -> string!
+WiseOwl.Cobol.Runtime.CharacterArea.StoreSlice(int view, int viewLength, WiseOwl.Cobol.Runtime.Occurrence leftmost, WiseOwl.Cobol.Runtime.Occurrence length, string? slice, char pad, bool allowZeroLength, bool repeat) -> void
+WiseOwl.Cobol.Runtime.CharacterArea.StoreWindow(int leftmost, int length, string? slice) -> void
+WiseOwl.Cobol.Runtime.CharacterArea.ToImage() -> string!
+WiseOwl.Cobol.Runtime.CharacterArea.Window(int leftmost, int length) -> string!
