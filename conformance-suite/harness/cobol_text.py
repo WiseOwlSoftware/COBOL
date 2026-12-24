@@ -170,16 +170,34 @@ SOURCE_FORMAT = re.compile(r"^>>\s*SOURCE(?:\s+FORMAT)?(?:\s+IS)?\s+(FIXED|FREE)
 _FORMAT_STACK = re.compile(r"^>>\s*(PUSH|POP)\s+(?:SOURCE(?:\s+FORMAT)?|ALL)\b", re.IGNORECASE)
 
 
+#: The words a line has to hold to change the format without a directive of its own (`ReferenceFormat._statements`).
+_FORMAT_WORDS = re.compile(r"\b(?:PERFORM|WHEN|COPY)\b", re.IGNORECASE)
+#: What follows PERFORM where the statement is one with an END-PERFORM phrase, besides a verb: a phrase of format 2 or 3
+#: (§2023:14.9.28.2); after a procedure-name it is format 1, which has none, and an operand before TIMES is format 2's.
+_INLINE_PHRASES = frozenset({"UNTIL", "VARYING", "WITH", "TEST", "LOCATION"})
+
+
 class ReferenceFormat:
     """The reference format as a text's lines go by, which begins in `name` ("fixed" or "free"). `directive` reads one line
     and says whether it is a SOURCE FORMAT directive, or a PUSH or POP directive that keeps or gives back the format. "A
     SOURCE FORMAT directive that is the first line of a compilation group or library text may be in either fixed form or
-    free form" (§2002:7.2.18.2 GR4)."""
+    free form" (§2002:7.2.18.2 GR4).
 
-    def __init__(self, name: str) -> None:
+    The formats PUSH keeps are one stack for the compilation group: "The PUSH directive is used to save the state of a directive
+    so that its status might be restored by a subsequent POP directive" (§2023:7.3.22.1), in library text or after it. So a COPY
+    statement's text, which `library` gives by its name, is read here for what it keeps and gives back, though the format itself
+    reverts at its end (§2023:7.3.24.3 GR5). An exception-checking PERFORM keeps and gives back the format too: "An implicit PUSH
+    ALL followed by TURN OFF ALL is assumed at the end of imperative-statement-1. Immediately preceding the END PERFORM phrase,
+    there is an implicit POP ALL" (§2023:14.9.28.4 GR14), so the line of that phrase is one of the format kept."""
+
+    def __init__(self, name: str, library: Callable[[str], str | None] | None = None) -> None:
         self.name = name
+        self.library = library
         self._kept: list[str] = []
         self._first = True
+        self._handlers: list[int] = []   # for each open exception-checking PERFORM past its first WHEN: the PERFORMs open inside
+        self._after = ""                 # WHEN, PERFORM, COPY or PERFORM's first operand: the word the next one tells about
+        self._copying: tuple[str, ...] = ()
 
     def directive(self, raw: str) -> bool:
         text = (raw[SEQUENCE_AREA + 1:FIXED_TEXT_END] if self.name == "fixed" else raw).strip()
@@ -191,16 +209,86 @@ class ReferenceFormat:
                 self._kept.append(self.name)
             elif self._kept:
                 self.name = self._kept.pop()
+        else:
+            self._statements(raw)
         return found is not None
 
+    def at_copy(self, name: str) -> "ReferenceFormat":
+        """The format the library text `name` begins in: "the reference format that was in effect for the COPY statement that
+        resulted in processing of this library text" (§2023:7.3.24.3 GR3), with the same formats kept."""
+        inside = ReferenceFormat(self.name, self.library)
+        inside._kept, inside._handlers, inside._copying = self._kept, self._handlers, (*self._copying, name)
+        return inside
 
-def read_lines(text: str, source_format: str) -> list[SourceLine]:
-    """Every physical line of `text`, starting in `source_format` ("fixed" or "free"), classified, with its program
-    text. A SOURCE FORMAT directive switches the form of the lines after it: "the source text or library text following
+    def copy(self) -> "ReferenceFormat":
+        """This state, which reading on does not change."""
+        other = self.at_copy("")
+        other._kept, other._handlers, other._first = list(self._kept), list(self._handlers), self._first
+        other._after, other._copying = self._after, self._copying
+        return other
+
+    def _words(self, raw: str, form: str) -> list[str]:
+        """The words of the line `raw` read in `form`, a literal as its quotation symbols and no word of a comment or directive."""
+        if form == "fixed":
+            if raw[SEQUENCE_AREA:SEQUENCE_AREA + 1] in ("*", "/"):
+                return []
+            raw = raw[SEQUENCE_AREA + 1:FIXED_TEXT_END]
+        if raw.lstrip().startswith(">>"):
+            return []
+        text = _LITERAL.sub('""', raw).split("*>")[0]
+        return [w.strip(".,;").upper() for w in text.split()]
+
+    def _statements(self, raw: str) -> None:
+        """Follow the COPY statements and the exception-checking PERFORM statements of a line that is no directive."""
+        if not self._after and _FORMAT_WORDS.search(raw) is None:
+            return
+        if self._handlers and self._handlers[-1] == 0 and self._words(raw, self._kept[-1])[:1] == ["END-PERFORM"]:
+            self.name = self._kept[-1]
+        for word in self._words(raw, self.name):
+            after, self._after = self._after, ""
+            if after == "COPY":
+                self._library_text(word.strip("\"'"), raw)
+            elif after == "WHEN" and (word.startswith("EC-") or word in ("EXCEPTION", "COMMON")):
+                if not (self._handlers and self._handlers[-1] == 0):   # the first WHEN: the end of imperative-statement-1
+                    self._kept.append(self.name)
+                    self._handlers.append(0)
+            elif after == "PERFORM" and word not in _INLINE_PHRASES and word not in VERBS:
+                self._after = "OPERAND"
+                continue
+            elif after == "PERFORM" or after == "OPERAND" and word == "TIMES":
+                if self._handlers:
+                    self._handlers[-1] += 1
+            if word in ("COPY", "WHEN", "PERFORM"):
+                self._after = word
+            elif word == "END-PERFORM" and self._handlers:
+                if self._handlers[-1]:
+                    self._handlers[-1] -= 1
+                    continue
+                self._handlers.pop()
+                self.name = self._kept.pop()
+                if self._handlers and self._handlers[-1]:   # the statement was itself inside a handler
+                    self._handlers[-1] -= 1
+
+    def _library_text(self, word: str, raw: str) -> None:
+        name = m.group(1) or m.group(2) or m.group(3) if (m := COPY_NAME.search(raw)) else word
+        text = self.library(name) if self.library is not None and name not in self._copying else None
+        if text is not None:
+            inside = self.at_copy(name)
+            for line in text.split("\n"):
+                inside.directive(line.rstrip("\r"))
+
+
+#: A COPY statement's word and the text-name or literal after it, as one line of a text writes them.
+COPY_NAME = re.compile(r"""(?i)\bCOPY\s+(?:"([^"]+)"|'([^']+)'|([A-Z0-9_-]+))""")
+
+
+def read_lines(text: str, source_format: str | ReferenceFormat) -> list[SourceLine]:
+    """Every physical line of `text`, starting in `source_format` ("fixed" or "free", or the state a COPY statement leaves),
+    classified, with its program text. A SOURCE FORMAT directive switches the form of the lines after it: "the source text or library text following
     the directive ... shall be treated as fixed form if FIXED is specified, or as free form if FREE is specified" (ISO
     7.3.24.3 GR 1)."""
     lines: list[SourceLine] = []
-    form = ReferenceFormat(source_format)
+    form = source_format if isinstance(source_format, ReferenceFormat) else ReferenceFormat(source_format)
     quote: str | None = None
     floating: str | None = None     # the quotation symbol of a literal a floating continuation indicator left open
     #: inside the Identification Division, and inside a comment-entry there (fixed form: the 85 edition's, the only one
@@ -212,9 +300,9 @@ def read_lines(text: str, source_format: str) -> list[SourceLine]:
         entry_here = 0
         if form.directive(raw):
             lines.append(SourceLine(number, raw, "comment", ""))
-            source_format = form.name
             quote = None
             continue
+        source_format = form.name
         if source_format == "fixed":
             indicator = raw[SEQUENCE_AREA] if len(raw) > SEQUENCE_AREA else " "
             area = raw[SEQUENCE_AREA + 1:FIXED_TEXT_END]
@@ -285,13 +373,14 @@ def read_lines(text: str, source_format: str) -> list[SourceLine]:
     return lines
 
 
-def format_at(text: str, source_format: str, line: int) -> str:
-    """The reference format in effect at `line` of `text`, which begins in `source_format`: the last SOURCE FORMAT directive
-    before it. A COPY statement there gives it to its library text, whose own directives end with it (§2002:7.2.18.2 GR3, GR5)."""
-    form = ReferenceFormat(source_format)
+def format_at(text: str, form: ReferenceFormat, line: int) -> ReferenceFormat:
+    """The reference format in effect at `line` of `text`, which begins in the state `form`: the last SOURCE FORMAT directive
+    before it, or a format given back. A COPY statement there gives it to its library text, whose own directives end with it
+    (§2002:7.2.18.2 GR3, GR5)."""
+    form = form.copy()
     for raw in text.split("\n")[:line - 1]:
-        form.directive(raw)
-    return form.name
+        form.directive(raw.rstrip("\r"))
+    return form
 
 
 def program_text_past_margin(text: str) -> list[int]:
@@ -322,6 +411,11 @@ _EXTENDED = r"\u00AA-\u02FF\u0300-\u1FFF\u2C00-\u2DFF\u3005-\u3007\u3021-\uD7FF\
 _WORD = re.compile(f"[A-Za-z0-9{_EXTENDED}](?:[A-Za-z0-9_{_EXTENDED}-]*[A-Za-z0-9_{_EXTENDED}])?")
 _DECIMAL = re.compile(r"[0-9]+[.,][0-9]+(?:E[+-]?[0-9]+)?", re.IGNORECASE)
 _DIRECTIVE = re.compile(r">>\s*([A-Za-z][A-Za-z0-9-]*)")
+#: The words that begin a statement.
+VERBS = frozenset("""ACCEPT ADD ALLOCATE CALL CANCEL CLOSE COMMIT COMPUTE CONTINUE DELETE DISABLE DISPLAY DIVIDE ENABLE ENTER
+EVALUATE EXIT FREE GENERATE GO GOBACK IF INITIALIZE INITIATE INSPECT INVOKE MERGE MOVE MULTIPLY OPEN PERFORM PURGE RAISE READ
+RECEIVE RELEASE RESUME RETURN REWRITE ROLLBACK SEARCH SEND SET SORT START STOP STRING SUBTRACT SUPPRESS TERMINATE UNLOCK
+UNSTRING USE VALIDATE WRITE""".split())
 _LITERAL_KIND = {"N": NATIONAL, "NX": NATIONAL, "B": BOOLEAN, "BX": BOOLEAN}
 
 
@@ -339,7 +433,8 @@ def _join(lines: Iterable[SourceLine]) -> list[tuple[int, str]]:
 
 def tokenize(lines: Iterable[SourceLine], source: str | None = None) -> list[Token]:
     """The tokens of the program text, in order, each naming `source` (the library text they come from, or None). A
-    PICTURE character-string after PIC/PICTURE [IS] is one token."""
+    PICTURE character-string after PIC/PICTURE [IS] is one token. The rest of a PAGE directive's line is comment-text, which
+    "shall serve only as documentation" (§2023:7.3.19.4 GR1), so no word of it is a token."""
     tokens: list[Token] = []
     for number, text in _join(lines):
         i = 0
@@ -372,7 +467,7 @@ def tokenize(lines: Iterable[SourceLine], source: str | None = None) -> list[Tok
                     continue
             if m := _DIRECTIVE.match(text, i):
                 tokens.append(Token(DIRECTIVE, m.group(1).upper(), number))
-                i = m.end()
+                i = len(text) if tokens[-1].text == "PAGE" else m.end()
                 continue
             if m := _LITERAL.match(text, i):
                 prefix = (m.group(1) or "").upper()
@@ -419,8 +514,7 @@ class CopyStatement:
 
 def copy_statements(tokens: list[Token]) -> list[CopyStatement]:
     """Every COPY statement in `tokens` (ISO 7.2.3: COPY {text-name-1 | literal-1} [{OF|IN} ...] ...). A COPY after a
-    directive on its line is no COPY statement: it is that compiler directive's text (a PAGE directive's comment-text
-    "shall serve only as documentation", ISO 7.3.19.4 GR 1)."""
+    directive on its line is no COPY statement: it is that compiler directive's text."""
     found = []
     directive_lines = {(t.source, t.line) for t in tokens if t.kind == DIRECTIVE}
     for i, tok in enumerate(tokens):

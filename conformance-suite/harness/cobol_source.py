@@ -108,6 +108,7 @@ class SourceUnit:
     procedure: list[Token] = field(default_factory=list)
     container: int | None = None  # the index, in `source_units`' list, of the unit that directly contains this one
     name: str | None = None  # the name its PROGRAM-ID (or other unit) paragraph gives it, as a CALL names it
+    types: list[Token] = field(default_factory=list)  # the GLOBAL type declarations of the units that contain it, nearest first
 
 
 def source_units(tokens: list[Token]) -> list[SourceUnit]:
@@ -167,7 +168,25 @@ def _source_units(tokens: list[Token]) -> list[SourceUnit]:
     for k, unit in enumerate(units):
         if names := _repository_functions(configuration_environment(units, k)):
             unit.procedure = _with_function_words(unit.procedure, names)
+        if unit.container is not None:   # a container stands before what it contains
+            unit.types = _global_types(units[unit.container].data) + units[unit.container].types
     return units
+
+
+def _global_types(data: list[Token]) -> list[Token]:
+    """The type declarations of the data division `data` with a GLOBAL clause, each with its subordinate entries: "A global
+    name may be referenced in the source element in which it is declared or in any source elements that are directly or indirectly
+    contained within that source element" (§2023:8.4.6.2.1 p2)."""
+    found: list[Token] = []
+    held = False
+    for sentence in _sentences(data):
+        level = _level(sentence)
+        if level is None or level == 1 or level == 77:
+            words = {t.upper for t in sentence if t.kind == WORD}
+            held = level == 1 and {"TYPEDEF", "GLOBAL"} <= words
+        if held:
+            found += [*sentence, Token(PERIOD, ".", sentence[-1].line, sentence[-1].source)]
+    return found
 
 
 def _repository_functions(environment: list[Token]) -> frozenset[str]:
@@ -367,11 +386,14 @@ class _Entry:
     usage_words: tuple[Token, ...] = ()  # the tokens of the usage words (COMP, NATIONAL, COMP-3, ...) its clauses write
     value_class: str | None = None  # the class of the literal its VALUE clause names, which decides one with no PICTURE clause
     described_by: tuple[str, ...] = ()  # the name a SAME AS or TYPE clause takes the description from, then its qualifiers
+    typedef: bool = False  # a type declaration, which has no storage (§2002:13.16.56.3 GR2)
+    strong: bool = False  # a type declaration with the STRONG phrase, or an item a TYPE clause describes by one
 
 
-def _entries(tokens: list[Token], described: bool = True) -> list[_Entry]:
+def _entries(tokens: list[Token], described: bool = True, types: list[Token] = ()) -> list[_Entry]:
     """The data description entries of one data division's tokens (COPY already expanded, the header excluded), each SAME AS
-    and TYPE clause carried out (`_with_descriptions`) unless `described` is false."""
+    and TYPE clause carried out (`_with_descriptions`) unless `described` is false. `types` are the type declarations a TYPE clause
+    may name besides those of the division (`SourceUnit.types`)."""
     entries: list[_Entry] = []
     section = ""
     record_area: str | None = None
@@ -401,7 +423,7 @@ def _entries(tokens: list[Token], described: bool = True) -> list[_Entry]:
                 e.described_by = ()
             entries.append(e)
         sentence = []
-    return _with_descriptions(entries) if described else entries
+    return _with_descriptions(entries, _entries(types, described=False) if types else []) if described else entries
 
 
 #: The class of a constant entry whose value is another constant-name, until `_entries` finds that one.
@@ -410,16 +432,18 @@ _NAMED_CONSTANT = "another constant"
 #: had been coded in place of the SAME AS clause, excluding the level-number, name, and the EXTERNAL, GLOBAL, REDEFINES, and
 #: SELECT WHEN clauses" (§2002:13.16.47.3 GR1; a TYPE clause's: §2002:13.16.55.3 GR1).
 _DESCRIPTION = ("picture", "usage", "group_usage", "sign", "sign_position", "synchronized", "blank_when_zero", "usage_word",
-                "indexes", "occurs")
+                "indexes", "occurs", "strong")
 
 
-def _with_descriptions(entries: list[_Entry]) -> list[_Entry]:
-    """`entries` with every SAME AS and TYPE clause carried out: the subject takes the description of the entry it names,
+def _with_descriptions(declared: list[_Entry], types: list[_Entry]) -> list[_Entry]:
+    """The entries `declared` with every SAME AS and TYPE clause carried out: the subject takes the description of the entry it names,
     the usage and sign that entry's groups pass to it included, and a group's subordinate entries follow the subject
-    (§2002:13.16.47.3 GR1, GR2; §2002:13.16.55.3 GR1, GR2). An entry whose name is not declared here (a GLOBAL type of a container)
-    keeps no description, and so stays unclassifiable. The words of a usage stay with the entry that writes them."""
-    if not any(e.described_by for e in entries):
-        return entries
+    (§2002:13.16.47.3 GR1, GR2; §2002:13.16.55.3 GR1, GR2), looked for in the division first and then among `types`. An entry whose
+    name is declared in neither keeps no description, and so stays unclassifiable. The words of a usage stay with the entry that
+    writes them."""
+    if not any(e.described_by for e in declared):
+        return declared
+    entries = declared + types
 
     def described(i: int, active: frozenset[int]) -> list[_Entry]:
         e = entries[i]
@@ -443,7 +467,7 @@ def _with_descriptions(entries: list[_Entry]) -> list[_Entry]:
         taken.value |= any(k.value for k in out)
         return out
 
-    return [k for i in range(len(entries)) for k in described(i, frozenset())]
+    return [k for i in range(len(declared)) for k in described(i, frozenset())]
 
 
 def _groups_above(entries: list[_Entry], i: int) -> list[int]:
@@ -519,6 +543,7 @@ def _entry(sentence: list[Token], screen: bool) -> _Entry:
     e.blank_when_zero = "BLANK" in clause_words
     e.sum_counter = "SUM" in clause_words
     e.is_global = "GLOBAL" in clause_words
+    e.typedef, e.strong = "TYPEDEF" in clause_words, "STRONG" in clause_words
     e.value = level != 88 and bool({"VALUE", "VALUES"} & set(clause_words))
     if e.value and (at := next((i for i, w in enumerate(words) if w == "VALUE" and i not in operands), None)) is not None:
         e.value_class = _constant_class([t for t in rest[at + 1:at + 3] if t.upper != "IS"][:1])
@@ -709,11 +734,15 @@ class _Tree:
         self.is_global = [False] * n
         self.synchronized = [False] * n
         self.typed_group = [False] * n
+        self.strong = [False] * n  # strongly typed: described by a type with the STRONG phrase, or held by such an item
+        self.declaration = [False] * n  # a type declaration, or an entry of one
         for i, e in enumerate(entries):  # a parent precedes its items
             p = self.parent[i]
             # A bit or national group, or a group within one (§2002:13.14.3 GR1, GR2 imply the GROUP-USAGE of its
             # container), "is treated as though it were an elementary data item" (§2002:13.16.27.3 GR1b, GR2b).
             self.typed_group[i] = bool(self.kids[i]) and (e.group_usage is not None or (p is not None and self.typed_group[p]))
+            self.strong[i] = e.strong or (p is not None and self.strong[p])
+            self.declaration[i] = e.typedef or (p is not None and self.declaration[p])
             self.usage[i] = e.group_usage or e.usage or (self.usage[p] if p is not None else None)
             self.sign[i] = e.sign or (self.sign[p] if p is not None else None)
             self.sign_position[i] = e.sign_position or (self.sign_position[p] if p is not None else None)
@@ -728,6 +757,14 @@ class _Tree:
 
     def is_group(self, i: int) -> bool:
         return bool(self.kids[i])
+
+    def compared_classes(self, i: int) -> set[str] | None:
+        """What a comparison of entry `i` compares: what a DISPLAY of it shows, but for a strongly-typed group the class of each
+        elementary item, since "each elementary item of the first operand is compared with the corresponding elementary item of
+        the second operand, in accordance with the rules for comparison of elementary items" (§2023:8.8.4.2.12 p2)."""
+        if not (self.strong[i] and self.is_group(i)):
+            return self.display_classes(i)
+        return {self.elementary_class(j) for j in self._subtree(i) if not self.kids[j] and self.entries[j].level not in (66, 88)}
 
     def holders(self, i: int) -> frozenset[str]:
         """The names of the groups that hold entry `i`: what a qualifier, `A OF G`, can name for it (§1985:IV.4.2)."""
@@ -956,16 +993,17 @@ def data_classes(tokens: list[Token], shared_record_areas: Iterable[Iterable[str
 
 
 def data_class_entries(tokens: list[Token], shared_record_areas: Iterable[Iterable[str]] = (),
-                       currency: frozenset[str] = frozenset(), described: bool = True) -> dict[str, list[tuple[frozenset[str], set[str]]]]:
+                       currency: frozenset[str] = frozenset(), compared: bool = False,
+                       types: list[Token] = ()) -> dict[str, list[tuple[frozenset[str], set[str]]]]:
     """`{data-name -> (the groups that hold it, what a DISPLAY of it shows) of each entry declaring it}`: `data_classes`
     by entry, so a qualified reference (`NI OF G2`) is judged by the entry it names (§1985:IV.4.2) and not by every
-    entry of that name. Without `described` an item a SAME AS or TYPE clause describes is unclassifiable (`_entries`)."""
-    tree = _Tree(_entries(tokens, described), shared_record_areas, currency)
+    entry of that name. With `compared` what a comparison of it compares (`_Tree.compared_classes`). `types` as `_entries`'."""
+    tree = _Tree(_entries(tokens, types=types), shared_record_areas, currency)
     entries: dict[str, list[tuple[frozenset[str], set[str]]]] = {}
     for i, e in enumerate(tree.entries):
         for idx in e.indexes:
             entries.setdefault(idx, []).append((tree.holders(i), {INDEX_NAME_CLASS}))
-        found = tree.display_classes(i)
+        found = tree.compared_classes(i) if compared else tree.display_classes(i)
         if e.name and found is not None:
             entries.setdefault(e.name, []).append((tree.holders(i), found))
     return entries
@@ -1237,6 +1275,54 @@ class _Transfer:
 _NO_CONVERSION = "(§1985:VI.6.19.4 GR5; §2023:14.9.25.4 GR4)"
 
 
+class _Names:
+    """What the names of a procedure division stand for among the entries of one data division (`_Tree`). Without
+    `declarations` a name is none of a type declaration's, which "has no storage associated with it" (§2014:13.18.58.3 GR2):
+    the entries are then those of the items the TYPE clauses describe."""
+
+    def __init__(self, tree: _Tree, declarations: bool = True) -> None:
+        self.tree = tree
+        self.by_name: dict[str, list[int]] = {}
+        for i, e in enumerate(tree.entries):
+            if e.name is not None and e.level != 88 and (declarations or not tree.declaration[i]):
+                self.by_name.setdefault(e.name, []).append(i)
+
+    def named(self, op: "_Operand | int") -> list[int]:
+        """The entries of `op`'s name its qualifiers settle, or every entry of that name; `op` itself when it is an entry."""
+        if isinstance(op, int):
+            return [op]
+        named = self.by_name.get(op.name, [])
+        if op.qualifiers:
+            named = [i for i in named if set(op.qualifiers) <= self.tree.holders(i)] or named
+        return named
+
+    def storage(self, op: "_Operand | int") -> list[int]:
+        """The entries whose storage `op` names: its own, a 66-level entry's the entries it covers."""
+        out: list[int] = []
+        for i in self.named(op):
+            out.extend(self.tree.renamed_span(i) or [] if self.tree.entries[i].level == 66 else [i])
+        return out
+
+    def overlaps(self, tokens: list[Token]) -> list[PortabilityIssue]:
+        """The MOVE statements of `tokens` (one procedure division) whose sender and a receiver may share storage and are
+        not one entry: "the result of the execution of such a statement is undefined" (§1985:VI.6.4.5)."""
+        issues: list[PortabilityIssue] = []
+        for j, t in enumerate(tokens):
+            if not (t.kind == WORD and t.upper == "MOVE"):
+                continue
+            words = _statement_words(tokens, j)
+            sender = _operand(tokens, j + 1)
+            if sender is None or "TO" not in words or sender.end != j + words.index("TO"):
+                continue
+            sent = self.storage(sender)
+            for r in _operand_list(tokens, sender.end + 1):
+                if any(self.tree.may_overlap(s, x) for s in sent for x in self.storage(r)):
+                    issues.append(PortabilityIssue(t.line, t.source, f"MOVE {sender.name} TO {r.name}",
+                                                   "its operands share storage and are not one entry: the result is "
+                                                   "undefined (§1985:VI.6.4.5; §2023:14.6.10 GR1)"))
+        return issues
+
+
 class _StorageFlow:
     """The entries of one data division (`_Tree`) whose value may be read from bytes another description wrote, and the
     MOVE statements whose operands share storage.
@@ -1276,10 +1362,8 @@ class _StorageFlow:
     def __init__(self, tree: _Tree, procedures: Iterable[list[Token]], files: "_Files") -> None:
         self.tree = tree
         self.files = files
-        self.by_name: dict[str, list[int]] = {}
-        for i, e in enumerate(tree.entries):
-            if e.name is not None and e.level != 88:
-                self.by_name.setdefault(e.name, []).append(i)
+        self.names = _Names(tree)
+        self.by_name = self.names.by_name
         self.foreign: dict[int, str] = {}
         self.transfers: list[_Transfer] = []
         self.receiving: set[int] = set()  # the id of each token naming the receiver of a transfer: a write, no read
@@ -1296,20 +1380,16 @@ class _StorageFlow:
                 and self.tree.elementary_class(i) not in _PORTABLE_STORAGE)
 
     def _named(self, op: "_Operand | int") -> list[int]:
-        """The entries of `op`'s name its qualifiers settle, or every entry of that name; `op` itself when it is an entry."""
-        if isinstance(op, int):
-            return [op]
-        named = self.by_name.get(op.name, [])
-        if op.qualifiers:
-            named = [i for i in named if set(op.qualifiers) <= self.tree.holders(i)] or named
-        return named
+        return self.names.named(op)
 
     def storage(self, op: "_Operand | int") -> list[int]:
-        """The entries whose storage `op` names: its own, a 66-level entry's the entries it covers."""
-        out: list[int] = []
-        for i in self._named(op):
-            out.extend(self.tree.renamed_span(i) or [] if self.tree.entries[i].level == 66 else [i])
-        return out
+        return self.names.storage(op)
+
+    def arrives_as_described(self, w: "_Write") -> bool:
+        """Is `w` a move into a strongly-typed group from an item this division does not declare? The sender "shall be specified and
+        be described as a group item of the same type" (§2023:14.9.25.3 SR2), so each item gets the value of one described as it is."""
+        return (isinstance(w.sender, _Operand) and not self.by_name.get(w.sender.name) and self.is_group(w.receiver)
+                and all(self.tree.strong[i] for i in self._named(w.receiver)))
 
     def is_group(self, op: "_Operand | int") -> bool:
         """Does `op` name a group, or a 66-level entry of more than one entry (a group item, §1985:VI.5.11.4 GR1)? A bit
@@ -1466,7 +1546,7 @@ class _StorageFlow:
                 self._corresponding(w)
             elif w.copies:
                 operands = [x for x in (w.receiver, w.sender) if x is not None]
-                copy = w.unconverted or any(self.as_bytes(x) for x in operands)
+                copy = w.unconverted or any(self.as_bytes(x) for x in operands) and not self.arrives_as_described(w)
                 if isinstance(w.receiver, _Operand) and (copy or not w.keeps):
                     self.receiving.add(id(w.receiver.token))  # it writes its receiver, whatever it held before
                 if copy:
@@ -1524,25 +1604,6 @@ class _StorageFlow:
                     if m != o and not (tree.entries[o].selected and tree.entries[m].selected):
                         self._transfer([o], [m], f"{name} describes its storage too (REDEFINES, the records of one file, "
                                        f"SAME RECORD AREA) and {writer}", "writes it", shared=True)
-
-    def overlaps(self, tokens: list[Token]) -> list[PortabilityIssue]:
-        """The MOVE statements of `tokens` (one procedure division) whose sender and a receiver may share storage and are
-        not one entry: "the result of the execution of such a statement is undefined" (§1985:VI.6.4.5)."""
-        issues: list[PortabilityIssue] = []
-        for j, t in enumerate(tokens):
-            if not (t.kind == WORD and t.upper == "MOVE"):
-                continue
-            words = _statement_words(tokens, j)
-            sender = _operand(tokens, j + 1)
-            if sender is None or "TO" not in words or sender.end != j + words.index("TO"):
-                continue
-            sent = self.storage(sender)
-            for r in _operand_list(tokens, sender.end + 1):
-                if any(self.tree.may_overlap(s, x) for s in sent for x in self.storage(r)):
-                    issues.append(PortabilityIssue(t.line, t.source, f"MOVE {sender.name} TO {r.name}",
-                                                   "its operands share storage and are not one entry: the result is "
-                                                   "undefined (§1985:VI.6.4.5; §2023:14.6.10 GR1)"))
-        return issues
 
 
 def _carry(t: _Transfer) -> bool:
@@ -1655,12 +1716,14 @@ def storage_issues(tokens: list[Token]) -> list[PortabilityIssue]:
     procedures = [u.procedure for u in units]
     trees = [_Tree(_entries(u.data, described=False), same_record_areas(u.environment),
                    currency_symbols(configuration_environment(units, k))) for k, u in enumerate(units)]
+    placed = [_Names(_Tree(_entries(u.data, types=u.types), same_record_areas(u.environment)), declarations=False)
+              if any(e.described_by for e in t.entries) else _Names(t, declarations=False) for u, t in zip(units, trees)]
     flows = [_StorageFlow(tree, procedures, _Files(u, tree)) for u, tree in zip(units, trees)]
     _settle([t for f in flows for t in f.transfers] + _call_transfers(units, flows))
     receiving = set().union(*(f.receiving for f in flows))
     issues: list[PortabilityIssue] = []
-    for unit, flow in zip(units, flows):
-        issues.extend(flow.overlaps(unit.procedure))
+    for unit, flow, names in zip(units, flows, placed):
+        issues.extend(names.overlaps(unit.procedure))
         proc = unit.procedure
         for j, t in enumerate(proc):
             if (t.kind != WORD or (j > 0 and proc[j - 1].upper in ("OF", "IN")) or id(t) in receiving
@@ -1770,15 +1833,14 @@ def _mnemonics_of(placeholders: set[str], environment: list[Token]) -> frozenset
     return frozenset(found - {""})
 
 
-def _unit_lookups(units: list[SourceUnit], described: bool = True) -> list[tuple[Callable[..., set[str] | None], list[Token]]]:
+def _unit_lookups(units: list[SourceUnit], compared: bool = False) -> list[tuple[Callable[..., set[str] | None], list[Token]]]:
     """For each unit, a lookup of a data-name's classes (with the qualifiers written after it) and the configuration
     environment that applies to it (`configuration_environment`): the unit's own entries of the name, those its
     qualifiers settle first, then every unit's (a GLOBAL or EXTERNAL item of another), a symbolic-character, a special
-    register. The lookups of the last program asked are kept, as `source_units` keeps its units. Without `described` an item
-    whose description a SAME AS or TYPE clause gives has no known class: the order of two strongly-typed groups is the order
-    of their elementary items, which the class of a group does not tell."""
-    if not described:
-        return _lookups(units, described=False)
+    register. The lookups of the last program asked are kept, as `source_units` keeps its units. With `compared` a name's classes
+    are those a comparison of it compares (`_Tree.compared_classes`)."""
+    if compared:
+        return _lookups(units, compared=True)
     global _last_lookups
     if _last_lookups is None or len(_last_lookups[0]) != len(units) or any(
             a is not b for a, b in zip(_last_lookups[0], units)):
@@ -1790,9 +1852,9 @@ def _unit_lookups(units: list[SourceUnit], described: bool = True) -> list[tuple
 _last_lookups: tuple[list[SourceUnit], list[tuple[Callable[..., set[str] | None], list[Token]]]] | None = None
 
 
-def _lookups(units: list[SourceUnit], described: bool = True) -> list[tuple[Callable[..., set[str] | None], list[Token]]]:
+def _lookups(units: list[SourceUnit], compared: bool = False) -> list[tuple[Callable[..., set[str] | None], list[Token]]]:
     configuration = [configuration_environment(units, k) for k in range(len(units))]
-    entries = [data_class_entries(u.data, same_record_areas(u.environment), currency_symbols(configuration[k]), described)
+    entries = [data_class_entries(u.data, same_record_areas(u.environment), currency_symbols(configuration[k]), compared, u.types)
                for k, u in enumerate(units)]
     own = [{name: set().union(*(found for _, found in held)) for name, held in by_name.items()} for by_name in entries]
     every: dict[str, set[str]] = {}
@@ -1883,7 +1945,7 @@ def initialization_issues(tokens: list[Token]) -> list[PortabilityIssue]:
             if w.kind == WORD and w.upper == "DEPENDING":  # the object of an OCCURS or RECORD ... DEPENDING ON is set by I/O
                 redefined.add(unit.data[i + 2].upper if unit.data[i + 1].upper == "ON" else unit.data[i + 1].upper)
         # A VALUE clause taken along with a SAME AS or TYPE clause's description (§2002:13.16.47.3 GR1, §2002:13.16.55.3 GR1).
-        described_with_value = {e.name for e in _entries(unit.data) if e.described_by and e.value}
+        described_with_value = {e.name for e in _entries(unit.data, types=unit.types) if e.described_by and e.value}
         section, based = "", False
         stack: list[tuple[int, str | None, bool]] = []  # level, name, whether it or its ancestors is described otherwise
         sentences = _sentences(unit.data)
@@ -2144,9 +2206,10 @@ _SYSTEM_NAME_RULES = {
 #: REPOSITORY or INTERFACE-ID, is a computer-name there.
 _NOT_COMPUTER_NAMES_85 = frozenset({"SOURCE-COMPUTER", "OBJECT-COMPUTER", "SPECIAL-NAMES", "INPUT-OUTPUT", "FILE-CONTROL",
                                     "I-O-CONTROL", "CONFIGURATION"})
-#: ... and in a program of a later edition only: the REPOSITORY paragraph and the clauses that need no computer-name from
-#: 2002.
+#: ... and in a program of a later edition only: the REPOSITORY paragraph, the clauses that need no computer-name from
+#: 2002, and the reserved words that begin the paragraph after a class definition's environment division (§2002:10.5.1).
 NOT_COMPUTER_NAMES = _NOT_COMPUTER_NAMES_85 | frozenset({
+    "FACTORY", "OBJECT", "METHOD-ID", "PROGRAM-ID", "FUNCTION-ID", "CLASS-ID", "INTERFACE-ID", "OPTIONS",
     "REPOSITORY", "WITH", "DEBUGGING", "MEMORY", "PROGRAM", "SEGMENT-LIMIT", "CHARACTER", "CLASSIFICATION", "SEQUENCE",
     "COLLATING"})
 #: The headers that end a SPECIAL-NAMES paragraph.
@@ -2520,10 +2583,12 @@ class _Read:
     LOW-VALUE (the highest and lowest place of whatever the sequence is, so its order against any character is the same
     in every sequence), the characters of an alphanumeric literal, the character SPACE or QUOTE repeats (`figurative`) and
     the name of an unqualified, unsubscripted data item (`name`). `national` is an operand of class national, `index` an index
-    data item. `operand` is what the program writes: the literal, or the data-name without its qualifiers and subscripts."""
+    data item. `mixed` is a strongly-typed group of both national and other nonnumeric items, whose order is each sequence's.
+    `operand` is what the program writes: the literal, or the data-name without its qualifiers and subscripts."""
 
     nonnumeric: bool
     end_of_sequence: bool = False
+    mixed: bool = False
     literal: str | None = None
     figurative: str | None = None
     name: str | None = None
@@ -2613,7 +2678,8 @@ def _read_operand_ending(tokens: list[Token], e: int, lookup: Callable[..., set[
         start = _qualified_start(tokens, e)
         classes = lookup(tokens[start].upper, _qualifiers(tokens, start, e))
         return _Read(_is_nonnumeric_class(classes), name=word if start == e else None, national=_is_national(classes),
-                     operand=tokens[start].upper, index=INDEX_CLASS in (classes or ()))
+                     operand=tokens[start].upper, index=INDEX_CLASS in (classes or ()),
+                     mixed=_is_national(classes) and _is_nonnumeric_class((classes or set()) - {NATIONAL_CLASS}))
     return None
 
 
@@ -2699,7 +2765,7 @@ def _ordering_relations(proc: list[Token], lookup: Callable[..., set[str] | None
     """The ordering relation conditions of `proc` that read the program collating sequence, each at its first token: a
     relation with a nonnumeric operand ("a comparison is made with respect to a specified collating sequence of
     characters", §1985:VI.6.3.1.1.2 p1), unless one operand is HIGH-VALUE or LOW-VALUE (the highest and lowest place of
-    every sequence) or the places the sequence fixes order every pair of values the operands can hold (`_relation_settled`; None
+    every sequence; two strongly-typed groups are compared item by item, `_Tree.compared_classes`) or the places the sequence fixes order every pair of values the operands can hold (`_relation_settled`; None
     fixes every character's): the national one of `program` when an operand is of class national (§2002:8.8.4.1.1.5 p1,
     §2002:8.8.4.1.1.8 p1), the alphanumeric one otherwise. A relation with an index data item orders the implementor's values
     (`_INDEX_ORDER`)."""
@@ -2722,6 +2788,8 @@ def _ordering_relations(proc: list[Token], lookup: Callable[..., set[str] | None
         if not (left.nonnumeric or right.nonnumeric) or left.end_of_sequence or right.end_of_sequence:
             continue
         fixed = program.of(left.national or right.national)
+        if fixed is None and left.mixed and right.mixed:
+            fixed = program.of(False)
         if fixed is None or _relation_settled(left, right, fixed, values):
             continue
         found.append(_SequenceRead(proc[start], "an ordering relation condition", fixed, compared))
@@ -3083,7 +3151,7 @@ class _RecordContents:
     files one ASSIGN names). They are the only evidence a program gives of what its files hold."""
 
     def __init__(self, unit: SourceUnit) -> None:
-        self.tree = tree = _Tree(_entries(unit.data), same_record_areas(unit.environment) + _shared_files(unit.environment))
+        self.tree = tree = _Tree(_entries(unit.data, types=unit.types), same_record_areas(unit.environment) + _shared_files(unit.environment))
         self.sizes = _display_sizes(tree)
         self.offsets = _offsets(tree, self.sizes)
         self.files = _Files(unit, tree)
@@ -3686,7 +3754,7 @@ def ordering_issues(tokens: list[Token], editions: Iterable[str] = ()) -> list[P
     issues: list[PortabilityIssue] = []
     own_range = set(editions) <= _RANGE_IN_PROGRAM_SEQUENCE
     units = source_units(tokens)
-    for k, (unit, (lookup, environment)) in enumerate(zip(units, _unit_lookups(units, described=False))):
+    for k, (unit, (lookup, environment)) in enumerate(zip(units, _unit_lookups(units, compared=True))):
         program = program_sequences(environment)
         bounds = program if own_range else _Sequences(_Places({}), _Places({}))
         values = _literal_values(units, k)

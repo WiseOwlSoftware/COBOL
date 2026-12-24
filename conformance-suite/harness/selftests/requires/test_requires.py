@@ -118,6 +118,17 @@ def case_01_a_phrase_is_read_in_the_statement_or_division_that_gives_it_meaning(
     expect.equal("so is a compilation variable", _needs(">>DEFINE EC-FLOW-SEARCH AS 1\nCONTINUE."), [])
 
 
+def case_12_a_word_that_is_no_use_of_the_element(expect):
+    """§2023:7.3.19.4 GR1, §2023:11.9.10.2, §2023:14.9.3.4 GR4."""
+    expect.equal("the comment-text of a PAGE directive is no program text", [
+        _needs(">>PAGE CLOSE OF UNIT 1 WITH REWIND BINARY\nCONTINUE."), _needs("CLOSE F UNIT.")], [[], ["A.3-28"]])
+    expect.equal("BINARY ZEROES is a fill-character, BINARY a usage", [
+        _needs("IDENTIFICATION DIVISION. PROGRAM-ID. P. OPTIONS. INITIALIZE WORKING-STORAGE TO BINARY ZEROES."),
+        _needs("DATA DIVISION. WORKING-STORAGE SECTION. 01 B PIC 9 BINARY VALUE ZERO.")], [[], ["A.3-15"]])
+    named = "DATA DIVISION. WORKING-STORAGE SECTION. 01 STANDARD-BINARY PIC X. 01 FLOAT-DECIMAL PIC X. PROCEDURE DIVISION. DISPLAY STANDARD-BINARY."
+    expect.equal("a data item that has the word as its name", _needs(named, defined=("STANDARD-BINARY", "FLOAT-DECIMAL")), [])
+
+
 def case_02_the_header_line_is_merged_or_inserted(expect):
     fixed = ("      *>--- conformance-case\n      *> id: t\n      *> rules: [SR-1.1-1]\n      *> accept: {from: 2023}\n"
              "      *> source-format: fixed\n      *>---\n")

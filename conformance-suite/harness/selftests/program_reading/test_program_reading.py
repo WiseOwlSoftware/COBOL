@@ -68,6 +68,31 @@ def case_04_a_refused_program_shows_nothing(expect):
     expect.equal("a program refused at every edition is not judged by what it displays", refused(()), [])
 
 
+def case_06_the_format_a_perform_or_a_library_text_gives_back(expect):
+    """§2023:14.9.28.4 GR14, §2023:7.3.20.4 GR1, §2023:7.3.24.3 GR5: the literals of the program text, a sequence number none of them."""
+    def shown(lines, book="", form="fixed"):
+        tokens = T.cobol_text.tokenize(T.cobol_text.read_lines("\n".join(lines), T._reference_format(T.Program(
+            path="P.cob", text="\n".join(lines), source_format=form, header_end=0, flag_line=None, accept=("2023",), requires=(), in_suite=True,
+            files=(T.Declared("BOOK.cpy", "BOOK.cpy", book.encode()),)))))
+        return [t.text for t in tokens if t.kind in (T.cobol_text.NUMBER, T.cobol_text.ALPHANUMERIC)]
+    free, perform = "       >>SOURCE FORMAT IS FREE", ["000100     PERFORM", "000200         DISPLAY 'A'", "000300     WHEN EC-SIZE"]
+    after = ["      * A comment line.", "000600     DISPLAY 'D'."]
+    expect.equal("END-PERFORM gives back the format its WHEN phrase kept", shown([*perform, free, "DISPLAY 'B'", "000500     END-PERFORM", *after]),
+                 ["'A'", "'B'", "'D'"])
+    expect.equal("the END-PERFORM of a PERFORM inside the handler does not", shown(
+        [*perform, free, "PERFORM 2 TIMES", "DISPLAY 'B'", "END-PERFORM", "PERFORM P", "DISPLAY 'C'", "000500     END-PERFORM", *after]),
+                 ["'A'", "2", "'B'", "'C'", "'D'"])
+    expect.equal("nor one inside its library text, though the phrase of library text does", [
+        shown([*perform, free, "COPY BOOK.", "DISPLAY 'C'", "000500     END-PERFORM", *after], "PERFORM UNTIL B\nCONTINUE\nEND-PERFORM\n"),
+        shown([*perform, free, "COPY BOOK.", "       >>SOURCE FORMAT IS FIXED", *after], "           END-PERFORM\n")],
+                 [["'A'", "'C'", "'D'"], ["'A'", "'D'"]])
+    expect.equal("a POP after the COPY statement whose text has the PUSH", shown(
+        ["           COPY BOOK.", free, "DISPLAY 'B'", ">>POP SOURCE FORMAT", *after], "       >>PUSH SOURCE FORMAT\n"), ["'B'", "'D'"])
+    expect.equal("the WHEN phrases of an EVALUATE keep nothing", shown(
+        ["           EVALUATE A WHEN 1", free, "DISPLAY 'B'", "END-EVALUATE", "PERFORM UNTIL B", "CONTINUE", "END-PERFORM", "DISPLAY 'C'"]),
+                 ["1", "'B'", "'C'"])
+
+
 def case_05_a_result_line_after_a_screen_is_one_operand_after_a_gap(expect):
     def refused(shown, screen="DISPLAY S-A", accept=("2002",), in_suite=False):
         text = "\n".join(["IDENTIFICATION DIVISION.", "PROGRAM-ID. P.", "DATA DIVISION.", "WORKING-STORAGE SECTION.",

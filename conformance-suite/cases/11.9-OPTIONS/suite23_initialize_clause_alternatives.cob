@@ -2,7 +2,6 @@
 *> id: suite23_initialize_clause_alternatives
 *> rules: [FMT-11.9.10.2]
 *> accept: {from: 2023}
-*> requires: [A.3-15]
 *> source-format: free
 *> portable: unverified
 *>---

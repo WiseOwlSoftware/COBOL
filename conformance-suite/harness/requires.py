@@ -60,6 +60,8 @@ sys.path.insert(0, str(HERE))
 sys.path.append(str(Path(__file__).resolve().parents[2] / "scripts"))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
 
+import cobol_text  # noqa: E402  (this directory's: the reader of source text)
+
 #: 2023 name -> {edition: the item of that edition's own text that makes the element optional or processor-dependent}. An
 #: edition a name does not list either requires the element or does not have it. 85: the optional modules (§1985:I.1.5.1) and
 #: the Hardware Dependent Language Element List (§1985:p.XVII-94); 2002: the processor-dependent list (§2002:B.3), the
@@ -181,10 +183,7 @@ def older_names(edition: str) -> dict[str, str]:
 
 
 #: The statement verbs a phrase is read against (the nearest one before it, or a period, closes the lookback).
-VERBS = frozenset("""ACCEPT ADD ALLOCATE CALL CANCEL CLOSE COMMIT COMPUTE CONTINUE DELETE DISABLE DISPLAY DIVIDE ENABLE ENTER
-EVALUATE EXIT FREE GENERATE GO GOBACK IF INITIALIZE INITIATE INSPECT INVOKE MERGE MOVE MULTIPLY OPEN PERFORM PURGE RAISE READ
-RECEIVE RELEASE RESUME RETURN REWRITE ROLLBACK SEARCH SEND SET SORT START STOP STRING SUBTRACT SUPPRESS TERMINATE UNLOCK
-UNSTRING USE VALIDATE WRITE""".split())
+VERBS = cobol_text.VERBS
 
 #: A word of an element alone: the element is used wherever the word is (a word, never a literal's text: `Case.stream`).
 WORDS: dict[str, str] = {
@@ -219,6 +218,9 @@ WORDS: dict[str, str] = {
     "REEL": "A.3-28", "UNIT": "A.3-28", "REMOVAL": "A.3-29",
     "DELETE": "A.3-31", "REWRITE": "A.3-35",
 }
+
+#: What follows BINARY in the fill-character of an INITIALIZE clause (§2023:11.9.10, §2023:14.9.3.4), which is no USAGE clause.
+_ZERO_WORDS = (["ZERO"], ["ZEROS"], ["ZEROES"])
 
 #: The words of the clauses of a validation entry (§2023:13.16, format 4: A.4.14 items 1, 4, 5, 7, 8) in a data description: the
 #: CLASS, INVALID, PRESENT WHEN and VARYING clauses and the content-validation VALUE clause (... IS VALID, IS INVALID).
@@ -385,7 +387,7 @@ def _uses(stream: str, defined: frozenset[str]) -> set[str]:
             found.add("A.4.6")                                    # an extended letter in a word (8.1.3)
         if w in defined:
             continue
-        if w in WORDS:
+        if w in WORDS and not (w == "BINARY" and words[i + 1:i + 2] in _ZERO_WORDS):
             found.add(WORDS[w])
         for prefix, ids in EXCEPTIONS:
             if w == prefix or w.startswith(prefix + "-") or (w.startswith("<D:") and prefix in w):

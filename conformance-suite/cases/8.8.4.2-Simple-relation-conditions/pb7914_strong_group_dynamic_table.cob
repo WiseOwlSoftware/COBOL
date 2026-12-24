@@ -5,6 +5,8 @@
       *> requires: [A.4.4, A.4.5]
       *> source-format: fixed
       *>---
+      *> The program collating sequence is STANDARD-1, so the order of the
+      *> characters is not the implementor's.
       *> kb/Work PB7914. Two groups of one strong type that hold an
       *> OCCURS DYNAMIC table, compared element by element.
       *> §2023:8.8.4.2.12 (§2014:8.8.4.1.1.9): "each elementary item
@@ -35,6 +37,11 @@
       *> and 16: <= and >= of equal groups. 17: EVALUATE.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB7914A.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. SUITE-COMPUTER
+           PROGRAM COLLATING SEQUENCE IS ASCII-ORDER.
+       SPECIAL-NAMES. ALPHABET ASCII-ORDER IS STANDARD-1.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 T TYPEDEF STRONG.
