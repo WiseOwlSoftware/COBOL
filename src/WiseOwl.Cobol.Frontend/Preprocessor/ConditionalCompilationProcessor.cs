@@ -537,9 +537,13 @@ public static partial class ConditionalCompilationProcessor
                             if (isOther)
                             {
                                 if (afterOther.Length > 0)
+                                {
+                                    _diag.At = origin.Locate(line.LastIndexOf(afterOther, StringComparison.Ordinal));   // at the text itself
                                     _diag.Structure($">>WHEN OTHER: '{afterOther}' follows OTHER on the directive line — "
                                         + ">>WHEN OTHER shall be specified entirely on its line and text-2 shall begin on a new line "
                                         + $"(ISO {EvaluateRule(_edition, "SR5, SR6")})");
+                                    _diag.At = at;
+                                }
                                 if (evalFrame.Phase == FramePhase.EvaluateOther)
                                     _diag.Structure($">>WHEN OTHER: the >>EVALUATE opened at {DescribeStart(evalFrame)} already has its "
                                         + $">>WHEN OTHER — the general format writes at most one, after every >>WHEN (ISO {EvaluateFormat(_edition)})");
