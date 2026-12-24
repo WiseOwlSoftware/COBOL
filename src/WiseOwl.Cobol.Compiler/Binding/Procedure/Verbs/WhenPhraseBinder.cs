@@ -560,8 +560,8 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
         // then forms a condition FROM that subject — nothing in SR8 re-evaluates it. This arm does not pass the
         // subject's PARSE NODE into the rewrite, which would bind it again once per partial-expression object on top of
         // the statement's own evaluation: a user function in the subject would be activated 1 + N times and the arms
-        // would compare N different values. The class shape reads CONTENT (see
-        // PartialSubjectOperand), so an in-place data item is handed over un-materialized for it.
+        // would compare N different values. The class shape reads the same value: what holds it has the content of
+        // the beginning of the statement (SendingValueTemp.HoldSubject), valid for the item's description or not.
         // ⛔ THREE PARSES, ONE ARM: the grammar's partialExpression; a BARE class-name /
         // alphabet-name object — SR5's "class condition without the identifier" in the one spelling the grammar
         // cannot tell from identifier-2; and a `condition` whose LEFTMOST leaf is that bare word (`WHEN MY-CLASS
@@ -580,8 +580,7 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
             var subjOp = slot.BareValueOperand;
             if (slot.Value is not { } subjValue || (subjOp is null && slot.OperatorBearingExpression is null))
                 return BoundFailure.Refused<BoundConditionError>(ctx.Edition, "EVALUATE TRUE/FALSE paired with a value WHEN object");
-            var content = slot.InPlaceValue is BoundFieldOperand inPlace && !HoldsContentOf(inPlace, subjValue) ? inPlace : subjValue;
-            var spliced = new AbbreviatedConditionBinder.PartialSubjectOperand(subjOp, subjValue, content);
+            var spliced = new AbbreviatedConditionBinder.PartialSubjectOperand(subjOp, subjValue);
             var objMark = host.Window.Mark;
             var partialCond = item.partialExpression() is { } partial
                 ? host.Cond.Abbreviated.BindPartialExpression(partial, spliced)
@@ -666,12 +665,10 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
             return host.Window.AttachPerEvaluation(host.Cond.Relation.CheckedRelational(left, RelationalOperator.Equal,
                 host.AddressId.AddressIdentifierOperand(oai, "an EVALUATE selection object")), objMark);
         }
+        // The classification bound a boolean operand, so what the object activates is pending from before it.
         if (BareOperand(item) is { } v)
-        {
-            var objMark = host.Window.Mark;
             return host.Window.AttachPerEvaluation(
-                host.Cond.Relation.CheckedRelational(left, RelationalOperator.Equal, EvaluateOperands.BindValueOperand(host, v)), objMark);
-        }
+                host.Cond.Relation.CheckedRelational(left, RelationalOperator.Equal, EvaluateOperands.BindValueOperand(host, v, pair.ObjectBare)), classifyMark);
         return BoundFailure.Refused<BoundConditionError>(ctx.Edition, $"EVALUATE WHEN object '{WrittenSource.Of(item)}'");
     }
 
@@ -764,13 +761,6 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
         (item.condition() is { } cond ? host.Cond.BindCondition(cond) : host.Cond.AsCondition(pair.ObjectBare)) is { } c
             ? host.Window.AttachPerEvaluation(c, classifyMark)
             : null;
-
-    /// <summary>Whether the subject's value is a temporary that holds the item's own content under the item's own description (<c>SendingValueTemp.HoldSubject</c>), so a
-    /// class condition tests it there: the content at the beginning of the statement (§2023:14.9.13.4 GR3). An edited or reference-modified item is held under another
-    /// description and is tested in place.</summary>
-    private static bool HoldsContentOf(BoundFieldOperand item, BoundOperand value) =>
-        value is BoundFieldOperand { Place.Item: { IsCompilerTemp: true, Pic: { } held } } && !ReferenceEquals(value, item)
-        && item.Place is not RefModPlace && ReferenceEquals(held, item.Place.Item.Pic);
 
     /// <summary>A pair whose truth value is known at bind time: the empty conjunction is true (it renders as the
     /// constant true), its negation false.</summary>
