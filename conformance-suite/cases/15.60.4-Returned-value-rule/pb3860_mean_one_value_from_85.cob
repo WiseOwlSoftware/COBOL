@@ -2,6 +2,7 @@
       *> id: pb3860_mean_one_value_from_85
       *> rules: [RV-15.60.4-1]
       *> accept: {from: 85}
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 13.16.11@2002-CLASS-clause", "cause": "gnucobol-nonconformance", "citation": "§2002:13.16.11.3 GR1"}
+{"verdict": "FAIL", "bucket": "output: 13.16.11@2002-CLASS-clause", "cause": "gnucobol-nonconformance", "citation": "§2002:13.16.11.3 GR1", "defects": ["PB8961"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 13.16.11@2002-CLASS-clause"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 13.16.11@2002-CLASS-clause"}}}

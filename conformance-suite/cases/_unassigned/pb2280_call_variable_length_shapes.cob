@@ -2,7 +2,7 @@
       *> id: pb2280_call_variable_length_shapes
       *> rules: []
       *> accept: [2014]
-      *> requires: [2014-A.4.3, 2014-A.4.4]
+      *> requires: [A.4.4, A.4.5]
       *> source-format: fixed
       *> portable: unverified
       *>---

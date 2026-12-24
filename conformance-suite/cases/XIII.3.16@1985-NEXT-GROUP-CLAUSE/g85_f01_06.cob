@@ -2,6 +2,7 @@
       *> id: g85_f01_06
       *> rules: [1985-SR-XIII.3.16.3-3]
       *> accept: [85, 2002]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §1985:XIII.3.16.3 SR3 - with the PAGE clause omitted a relative

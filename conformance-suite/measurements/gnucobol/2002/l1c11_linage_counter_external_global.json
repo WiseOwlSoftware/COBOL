@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: invalid LINAGE-COUNTER usage", "cause": "gnucobol-nonconformance", "citation": "§2002:8.4.1.1.2 SR6"}
+{"verdict": "FAIL", "bucket": "compile: invalid LINAGE-COUNTER usage", "cause": "gnucobol-nonconformance", "citation": "§2002:8.4.1.1.2 SR6", "defects": ["PB8750"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: invalid LINAGE-COUNTER usage"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "compile: invalid LINAGE-COUNTER usage"}}}

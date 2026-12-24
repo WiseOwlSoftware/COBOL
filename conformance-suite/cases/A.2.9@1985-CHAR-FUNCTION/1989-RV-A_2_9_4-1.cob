@@ -2,6 +2,7 @@
       *> id: 1989-RV-A_2_9_4-1
       *> rules: [1989-RV-A.2.9.4-1, 2014-FMT-12.3.6.1]
       *> accept: [85, 2002, 2014]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> §1989:A.2.9.4 RV1 (THE CHAR FUNCTION). An output test: the

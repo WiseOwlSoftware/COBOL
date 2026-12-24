@@ -2,6 +2,7 @@
       *> id: pb5924-seg-controls-operate-85
       *> rules: [1985-GR-XVI.1.6-p1]
       *> accept: [85]
+      *> requires: [segment-numbers-removed-2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB5924. §1985:XVI.1.6 (cite.py: OK): "The implementor must also provide all controls necessary for a segment to operate whenever the segment is used"

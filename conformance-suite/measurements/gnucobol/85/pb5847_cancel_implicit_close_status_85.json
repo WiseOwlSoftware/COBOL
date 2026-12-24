@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: X.5.3@1985-CANCEL-STATEMENT", "cause": "gnucobol-nonconformance", "citation": "§1985:X.5.3.4 GR10"}
+{"verdict": "FAIL", "bucket": "output: X.5.3@1985-CANCEL-STATEMENT", "cause": "gnucobol-nonconformance", "citation": "§1985:X.5.3.4 GR10", "defects": ["PB8630"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: X.5.3@1985-CANCEL-STATEMENT"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: X.5.3@1985-CANCEL-STATEMENT"}}}

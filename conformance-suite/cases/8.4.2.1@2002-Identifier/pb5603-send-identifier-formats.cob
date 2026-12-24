@@ -4,7 +4,7 @@
       *>    2002-SR-8.4.2.5.2-1, 2002-GR-8.4.2.5.3-1,
       *>    2002-GR-8.4.2.5.3-6, 2002-GR-8.4.2.5.3-7]
       *> accept: [2002]
-      *> requires: [2002-B.3-22, communication-facility-removed-2014]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

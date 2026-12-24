@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: a constant may not be used here - 'N'", "cause": "gnucobol-nonconformance", "citation": "§2002:8.3.1.1.1 SR3"}
+{"verdict": "FAIL", "bucket": "compile: a constant may not be used here - 'N'", "cause": "gnucobol-nonconformance", "citation": "§2002:8.3.1.1.1 SR3", "defects": ["PB8653"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: a constant may not be used here - 'N'"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "compile: a constant may not be used here - 'N'"}}}

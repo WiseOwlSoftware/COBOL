@@ -2,7 +2,7 @@
 *> id: pb1019_address_of_method_formal
 *> rules: []
 *> accept: [2002]
-*> requires: [2002-B.3-5]
+*> requires: [A.3-22]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -4,7 +4,7 @@
 *>    GR-13.7.4-4, SR-14.9.23.3-16, 2002-GR-13.6.3-4, 2002-SR-14.8.22.2-16,
 *>    2014-GR-9.3.6-L3.5, 2014-GR-13.7.3-4]
 *> accept: [2002, 2014]
-*> requires: [2002-B.3-3, 2014-A.3-9]
+*> requires: [A.3-15]
 *> source-format: free
 *>---
       *> kb/Work PB1051 -- BY VALUE method formals. A by-value argument conforms to a numeric formal by the

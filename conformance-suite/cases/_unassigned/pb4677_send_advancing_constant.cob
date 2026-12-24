@@ -2,7 +2,7 @@
       *> id: pb4677_send_advancing_constant
       *> rules: []
       *> accept: [2002]
-      *> requires: [2002-B.3-22, communication-facility-removed-2014]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

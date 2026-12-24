@@ -2,7 +2,7 @@
 *> id: arithmetic_standard_decimal
 *> rules: [GR-14.9.8.4-1, 2014-GR-11.9.4.2-4]
 *> accept: [2014]
-*> requires: [2014-A.3-3]
+*> requires: [A.3-3]
 *> source-format: free
 *>---
       *> ISO 8.8.1.4 - ARITHMETIC IS STANDARD-DECIMAL (COBOL-2014, the OPTIONS paragraph): intermediate results

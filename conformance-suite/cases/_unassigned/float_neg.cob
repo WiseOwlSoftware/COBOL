@@ -2,7 +2,7 @@
       *> id: float_neg
       *> rules: []
       *> accept: [2002]
-      *> requires: [2002-B.3-5]
+      *> requires: [A.3-22]
       *> source-format: fixed
       *> portable: unverified
       *>---

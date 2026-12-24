@@ -2,7 +2,7 @@
       *> id: g2-integer-part-standard-arithmetic
       *> rules: [2002-RV-15.38.3-1, 2014-RV-15.45.3-1, 2014-FMT-15.45.1]
       *> accept: [2002, 2014]
-      *> requires: [2002-B.3-6, 2014-A.3-17, 2014-A.4.2]
+      *> requires: [A.3-23, arithmetic-standard-2002]
       *> source-format: fixed
       *>---
       *> §2002:15.38.3 RV1 - "The equivalent arithmetic expression is:

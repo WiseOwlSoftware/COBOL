@@ -4,6 +4,7 @@
       *>     1985-SR-XIII.3.19.3-5, 1985-GR-XIII.3.19.4-5,
       *>     1985-GR-XIII.3.19.4-6]
       *> accept: [85]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> clause XIII.3.19.3 SR1 - the SUM operands WS-AMT (numeric)

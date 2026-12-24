@@ -2,7 +2,7 @@
       *> id: suite02-justified-without-column-control
       *> rules: [2002-SR-13.13.2-15, 2014-FMT-13.4.1]
       *> accept: [2002, 2014]
-      *> requires: [2014-A.4.10]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> The control of suite02-justified-without-column-flagged: the

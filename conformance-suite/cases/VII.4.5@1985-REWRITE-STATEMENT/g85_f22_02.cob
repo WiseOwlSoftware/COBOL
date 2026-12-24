@@ -2,6 +2,7 @@
       *> id: g85_f22_02
       *> rules: [1985-GR-VII.4.5.4-2]
       *> accept: [85]
+      *> requires: [A.3-32, A.3-35]
       *> source-format: fixed
       *>---
       *> §1985:VII.4.5.4 GR2 - after a successful READ, REWRITE

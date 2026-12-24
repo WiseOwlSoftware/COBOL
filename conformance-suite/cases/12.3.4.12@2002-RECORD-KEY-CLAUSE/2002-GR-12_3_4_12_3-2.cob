@@ -2,7 +2,7 @@
       *> id: 2002-GR-12_3_4_12_3-2
       *> rules: [2002-GR-12.3.4.12.3-2, 2014-GR-12.4.4.11.3-2]
       *> accept: [2002, 2014]
-      *> requires: [2002-B.3-26, 2014-A.3-34]
+      *> requires: [A.3-40]
       *> source-format: fixed
       *>---
       *> §2002:12.3.4.12.3 GR2 (RECORD KEY clause). An output test: the

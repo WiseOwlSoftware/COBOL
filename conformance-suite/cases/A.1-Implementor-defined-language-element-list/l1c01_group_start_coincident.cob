@@ -2,6 +2,7 @@
       *> id: l1c01_group_start_coincident
       *> rules: [DOC-A.1-6, 2014-DOC-A.1-6]
       *> accept: [85, 2002, 2014]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *> portable: unverified
       *>---

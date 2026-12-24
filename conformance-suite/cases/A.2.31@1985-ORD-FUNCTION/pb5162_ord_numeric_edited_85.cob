@@ -2,6 +2,7 @@
       *> id: pb5162_ord_numeric_edited_85
       *> rules: [1989-AR-A.2.31.3-1]
       *> accept: [85]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *> portable: unverified
       *>---

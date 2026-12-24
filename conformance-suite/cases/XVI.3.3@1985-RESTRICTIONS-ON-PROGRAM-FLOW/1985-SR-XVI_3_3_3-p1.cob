@@ -2,6 +2,7 @@
       *> id: 1985-SR-XVI_3_3_3-p1
       *> rules: [1985-SR-XVI.3.3.3-p1]
       *> accept: [85]
+      *> requires: [segment-numbers-removed-2002]
       *> source-format: fixed
       *>---
       *> §1985:XVI.3.3.3 p1 (RESTRICTIONS ON PROGRAM FLOW). An output

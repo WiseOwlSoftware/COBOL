@@ -2,7 +2,7 @@
       *> id: g85_bf18_05-use2-85
       *> rules: [1985-GR-VIII.4.2.4-7]
       *> accept: [85, 2002]
-      *> requires: [2002-B.3-16]
+      *> requires: [A.3-32]
       *> source-format: fixed
       *>---
       *> kb/Work PB6888. The portable form of g85_bf18_05, second leg: "CLOSE FRD FA", FA never opened, ends with the one

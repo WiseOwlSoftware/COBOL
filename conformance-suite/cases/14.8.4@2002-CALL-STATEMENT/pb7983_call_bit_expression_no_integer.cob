@@ -2,7 +2,7 @@
       *> id: pb7983_call_bit_expression_no_integer
       *> rules: [2002-SR-14.8.4.2-6, 2014-SR-14.9.4.2-6]
       *> accept: [2002, 2014]
-      *> requires: [2014-A.4.11]
+      *> requires: [A.4.12]
       *> source-format: fixed
       *> portable: unverified
       *>---

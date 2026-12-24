@@ -2,6 +2,7 @@
       *> id: 1985-SR-VI_1_3_5-p1
       *> rules: [1985-SR-VI.1.3.5-p1]
       *> accept: [85]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> §1985:VI.1.3.5 p1 (RESTRICTIONS ON OVERALL LANGUAGE). An output

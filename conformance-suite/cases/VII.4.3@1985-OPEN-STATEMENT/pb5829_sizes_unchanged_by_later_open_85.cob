@@ -2,7 +2,7 @@
       *> id: pb5829_sizes_unchanged_by_later_open_85
       *> rules: [1985-GR-VII.4.3.4-25]
       *> accept: [85, 2002, 2014]
-      *> requires: [2002-B.3-18]
+      *> requires: [A.3-34]
       *> source-format: fixed
       *>---
       *> kb/Work PB5829's lead: the witness of the SECOND half of

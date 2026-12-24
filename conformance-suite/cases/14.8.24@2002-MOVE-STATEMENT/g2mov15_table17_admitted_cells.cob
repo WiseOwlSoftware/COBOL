@@ -3,7 +3,7 @@
       *> rules: [2002-SR-14.8.24.2-8, 2014-SR-14.9.24.2-10,
       *>    2014-GR-14.9.24.3-6]
       *> accept: [2002, 2014]
-      *> requires: [2002-B.3-4, 2014-A.3-10]
+      *> requires: [A.3-16]
       *> source-format: fixed
       *>---
       *> §2002:14.8.24.2 SR8 - a sender of usage binary-char,

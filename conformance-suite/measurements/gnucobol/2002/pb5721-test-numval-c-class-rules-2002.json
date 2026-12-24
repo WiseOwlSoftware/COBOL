@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 15.76@2002-TEST-NUMVAL-C-FUNCTION", "cause": "gnucobol-nonconformance", "citation": "§2002:15.76.3 RV1a"}
+{"verdict": "FAIL", "bucket": "output: 15.76@2002-TEST-NUMVAL-C-FUNCTION", "cause": "gnucobol-nonconformance", "citation": "§2002:15.76.3 RV1a", "defects": ["PB8930"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 15.76@2002-TEST-NUMVAL-C-FUNCTION"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 15.76@2002-TEST-NUMVAL-C-FUNCTION"}}}

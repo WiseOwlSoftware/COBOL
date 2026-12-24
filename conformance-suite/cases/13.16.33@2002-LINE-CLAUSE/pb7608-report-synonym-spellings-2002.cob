@@ -5,7 +5,7 @@
       *>    2002-SR-13.16.51.2-1, 2014-FMT-13.18.53.1,
       *>    2014-FMT-13.18.14.1, 2014-FMT-13.18.35.1]
       *> accept: [2002, 2014]
-      *> requires: [2014-A.4.10]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> kb/Work PB7608 - a synonym of a report clause's keyword may be

@@ -2,7 +2,7 @@
 *> id: pb253_prose_float_standard_container
 *> rules: [RV-15.89.4-1]
 *> accept: [2002]
-*> requires: [2002-B.3-5]
+*> requires: [A.3-22]
 *> source-format: free
 *> portable: unverified
 *>---

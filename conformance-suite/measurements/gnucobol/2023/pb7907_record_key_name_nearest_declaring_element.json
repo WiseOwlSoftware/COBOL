@@ -1,1 +1,1 @@
-{"verdict": "NOT APPLICABLE"}
+{"verdict": "FAIL", "bucket": "compile: invalid key item", "cause": "gnucobol-nonconformance", "citation": "§2023:8.4.6.2.4", "defects": ["PB9004"]}

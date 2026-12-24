@@ -2,6 +2,7 @@
       *> id: 1985-GR-III_2-p274
       *> rules: [1985-GR-III.2-p274]
       *> accept: [85]
+      *> requires: [segment-numbers-removed-2002]
       *> source-format: fixed
       *>---
       *> §1985:III.2 p274 ((section preamble)). An output test: the

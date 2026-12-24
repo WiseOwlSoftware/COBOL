@@ -2,6 +2,7 @@
       *> id: 1985-GR-IV_4_3_1_2-p6
       *> rules: [1985-GR-IV.4.3.1.2-p6]
       *> accept: [85]
+      *> requires: [A.3-27, intrinsic-function-module]
       *> source-format: fixed
       *> portable: unverified
       *>---

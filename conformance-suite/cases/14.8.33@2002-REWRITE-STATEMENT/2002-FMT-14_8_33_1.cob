@@ -2,7 +2,7 @@
       *> id: 2002-FMT-14_8_33_1
       *> rules: [2002-FMT-14.8.33.1, 2014-FMT-14.9.33.1]
       *> accept: [2002, 2014]
-      *> requires: [2002-B.3-16, 2002-B.3-19, 2014-A.3-26, 2014-A.3-29, 2014-A.4.12]
+      *> requires: [A.3-32, A.3-35, A.4.13]
       *> source-format: fixed
       *>---
       *> §2002:14.8.33.1 (REWRITE statement). An output test: the

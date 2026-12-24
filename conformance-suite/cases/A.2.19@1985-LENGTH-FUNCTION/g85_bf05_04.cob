@@ -2,6 +2,7 @@
       *> id: g85_bf05_04
       *> rules: [1989-RV-A.2.19.4-1]
       *> accept: [85, 2002]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       * §1989:A.2.19.4 RV1 - "the value returned is an integer equal to

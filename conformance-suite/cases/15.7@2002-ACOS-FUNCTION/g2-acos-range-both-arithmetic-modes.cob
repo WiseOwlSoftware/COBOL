@@ -2,7 +2,7 @@
       *> id: g2-acos-range-both-arithmetic-modes
       *> rules: [2002-RV-15.7.3-1, 2014-RV-15.8.3-1, 2014-FMT-15.8.1]
       *> accept: [2002, 2014]
-      *> requires: [2014-A.4.2]
+      *> requires: [arithmetic-standard-2002]
       *> source-format: fixed
       *>---
       *> §2002:15.7.3 RV1 - "The returned value is the approximation

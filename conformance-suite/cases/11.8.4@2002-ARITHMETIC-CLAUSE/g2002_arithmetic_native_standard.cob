@@ -2,7 +2,7 @@
       *> id: g2002_arithmetic_native_standard
       *> rules: [2002-FMT-11.8.4.1, 2014-FMT-11.9.4.1]
       *> accept: [2002, 2014]
-      *> requires: [2014-A.4.2]
+      *> requires: [arithmetic-standard-2002]
       *> source-format: fixed
       *>---
       *> §2002:11.8.4.1 - the ARITHMETIC clause offers exactly two

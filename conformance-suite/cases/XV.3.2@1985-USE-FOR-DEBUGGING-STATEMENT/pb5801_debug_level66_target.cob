@@ -2,6 +2,7 @@
       *> id: pb5801_debug_level66_target
       *> rules: [1985-GR-XV.3.2.4-6]
       *> accept: [85]
+      *> requires: [use-for-debugging-removed-2002]
       *> source-format: fixed
       *> portable: unverified
       *>---

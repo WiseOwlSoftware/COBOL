@@ -3,7 +3,7 @@
       *> rules: [GR-14.9.45.4-1, GR-14.9.45.4-2, 2014-GR-14.9.41.3-1,
       *>    2014-GR-14.9.41.3-2, 2014-GR-14.9.41.3-3]
       *> accept: [85, 2002, 2014]
-      *> requires: [2014-A.4.10]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> kb/Work PB1186 - SUPPRESS inhibits only the report group its

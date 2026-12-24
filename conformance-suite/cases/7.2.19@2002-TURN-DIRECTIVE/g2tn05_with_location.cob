@@ -4,7 +4,7 @@
       *>    2014-DOC-A.1-186, 2014-GR-7.3.20.3-6, 2014-RV-15.27.2-2,
       *>    2014-RV-15.28.2-2, 2014-RV-15.29.2-2]
       *> accept: [2002, 2014]
-      *> requires: [2014-A.3-40]
+      *> requires: [A.3-46]
       *> source-format: fixed
       *>---
       *> §2002:7.2.19.3 GR5 - "If the LOCATION phrase is specified, all

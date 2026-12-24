@@ -3,7 +3,7 @@
 *> rules: [GR-7.3.25.4-6, GR-7.3.25.4-8, 2014-GR-7.3.20.3-5,
 *>    2014-GR-7.3.20.3-7]
 *> accept: [2002, 2014]
-*> requires: [2014-A.3-40, 2014-A.4.11]
+*> requires: [A.3-46, A.4.12]
 *> source-format: free
 *>---
       *> ISO §2023:7.3.25.4 GR6/GR8 - a >>TURN written between an activated

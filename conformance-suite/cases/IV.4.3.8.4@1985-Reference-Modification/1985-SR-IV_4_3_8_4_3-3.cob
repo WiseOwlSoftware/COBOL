@@ -2,6 +2,7 @@
       *> id: 1985-SR-IV_4_3_8_4_3-3
       *> rules: [1985-SR-IV.4.3.8.4.3-3]
       *> accept: [85]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> §1985:IV.4.3.8.4.3 SR3 (Reference Modification). An output

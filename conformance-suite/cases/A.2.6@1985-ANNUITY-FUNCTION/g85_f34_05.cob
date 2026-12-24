@@ -2,6 +2,7 @@
       *> id: g85_f34_05
       *> rules: [1989-FMT-A.2.6.2, 1989-AR-A.2.6.3-2]
       *> accept: [85, 2002]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> §1989:A.2.6.2 - FUNCTION ANNUITY ( argument-1 argument-2 ), the

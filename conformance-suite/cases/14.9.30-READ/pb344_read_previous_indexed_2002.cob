@@ -2,7 +2,7 @@
 *> id: pb344_read_previous_indexed_2002
 *> rules: [GR-14.9.30.4-21, 2014-DOC-A.3-33]
 *> accept: [2002, 2014]
-*> requires: [2002-B.3-25, 2014-A.3-33]
+*> requires: [A.3-39]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -2,7 +2,7 @@
       *> id: 2002-FMT-13_16_29_1
       *> rules: [2002-FMT-13.16.29.1, 2014-FMT-13.18.31.1]
       *> accept: [2002, 2014]
-      *> requires: [2014-A.4.13]
+      *> requires: [A.4.14]
       *> source-format: fixed
       *>---
       *> §2002:13.16.29.1 (INVALID clause). An output test: the program

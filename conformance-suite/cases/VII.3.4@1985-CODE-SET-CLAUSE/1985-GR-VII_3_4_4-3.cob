@@ -2,6 +2,7 @@
       *> id: 1985-GR-VII_3_4_4-3
       *> rules: [1985-GR-VII.3.4.4-3]
       *> accept: [85]
+      *> requires: [A.3-27]
       *> source-format: fixed
       *>---
       *> §1985:VII.3.4.4 GR3 (THE CODE-SET CLAUSE). An output test: the

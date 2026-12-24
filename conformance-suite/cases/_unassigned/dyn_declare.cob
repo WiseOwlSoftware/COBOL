@@ -2,7 +2,7 @@
 *> id: dyn_declare
 *> rules: [2014-FMT-13.18.38.1]
 *> accept: [2014]
-*> requires: [2014-A.4.3]
+*> requires: [A.4.4]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: 'N' is not defined", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.13.2"}
+{"verdict": "FAIL", "bucket": "compile: 'N' is not defined", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.13.2", "defects": ["PB8513"]}

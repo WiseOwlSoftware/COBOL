@@ -2,7 +2,7 @@
       *> id: pb7675_turn_level2_edition_names
       *> rules: [2002-GR-7.2.19.3-3]
       *> accept: [2002]
-      *> requires: [2002-B.3-5]
+      *> requires: [A.3-22]
       *> source-format: fixed
       *>---
       *> kb/Work PB7675 - a level-2 name in >>TURN stands for the

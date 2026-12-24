@@ -4,6 +4,7 @@
       *>    2002-RV-15.50.3-1, 2014-RV-15.58.3-1, 1989-RV-A.2.26.4-1,
       *>    2014-AR-15.58.2-1, 2014-RV-15.6-T22.52]
       *> accept: {from: 85}
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> §2023:15.62.4 RV1: "The equivalent arithmetic expression is

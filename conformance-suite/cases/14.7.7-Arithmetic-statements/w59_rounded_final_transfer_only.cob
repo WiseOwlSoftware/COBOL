@@ -2,7 +2,7 @@
 *> id: w59_rounded_final_transfer_only
 *> rules: [GR-14.7.7-3, 2014-GR-14.7.6-3, 2014-GR-14.9.7.3-1]
 *> accept: [2014]
-*> requires: [2014-A.3-3]
+*> requires: [A.3-3]
 *> source-format: free
 *>---
       *> ISO §2023:14.7.7 GR3 (kb/Work R43 / PB1151, the LIVE half of GR-14.7.7-3): "When standard-decimal or

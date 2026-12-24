@@ -3,6 +3,7 @@
       *> rules: [1985-FMT-XIII.3.9.2, 1985-FMT-XIII.3.5.2,
       *>     1985-FMT-XIII.3.8.2]
       *> accept: [85]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> clause XIII.3.9.2 format 3 - LINE NUMBER IS integer, with and

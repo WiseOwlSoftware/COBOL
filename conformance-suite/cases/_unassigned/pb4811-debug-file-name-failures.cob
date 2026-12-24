@@ -2,6 +2,7 @@
       *> id: pb4811-debug-file-name-failures
       *> rules: []
       *> accept: [85]
+      *> requires: [A.3-31, A.3-32, use-for-debugging-removed-2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB4811, review round 1 R1-1 and R1-2. X3.23-1985 USE FOR

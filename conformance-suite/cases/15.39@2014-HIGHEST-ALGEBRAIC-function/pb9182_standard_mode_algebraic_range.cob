@@ -2,7 +2,7 @@
 *> id: pb9182_standard_mode_algebraic_range
 *> rules: [2014-RV-15.39.3-1, 2014-RV-15.54.3-1]
 *> accept: [2014]
-*> requires: [2014-A.3-1, 2014-A.4.2]
+*> requires: [A.3-1, arithmetic-standard-2002]
 *> source-format: free
 *>---
 *> §2014:15.39.3 RV1 and §2014:15.54.3 RV1: the entry of a floating-point numeric-edited argument-1 shall be such that its

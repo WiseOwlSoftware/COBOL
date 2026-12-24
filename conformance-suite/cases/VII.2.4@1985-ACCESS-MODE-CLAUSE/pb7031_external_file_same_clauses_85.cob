@@ -3,6 +3,7 @@
       *> rules: [1985-GR-VII.2.4.3-3, 1985-GR-VII.2.7.4-6,
       *>     1985-GR-VII.2.6.3-1]
       *> accept: [85]
+      *> requires: [padding-character-removed-2014]
       *> source-format: fixed
       *>---
       *> §1985:VII.2.4.3 GR3 and §1985:VII.2.7.4 GR6: "If the associated

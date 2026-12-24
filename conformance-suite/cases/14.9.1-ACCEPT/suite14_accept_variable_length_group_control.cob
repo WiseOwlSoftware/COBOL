@@ -2,7 +2,7 @@
       *> id: suite14_accept_variable_length_group_control
       *> rules: [2014-SR-14.9.1.2-6, SR-14.9.1.3-6]
       *> accept: {from: 2014}
-      *> requires: [A.4.5, A.4.4]
+      *> requires: [A.4.4, A.4.5]
       *> source-format: fixed
       *>---
       *> §2014:14.9.1.2 SR6 and §2023:14.9.1.3 SR6: "Neither

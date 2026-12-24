@@ -3,6 +3,7 @@
       *> rules: [1985-GR-IX.4.6.4-13, 1985-GR-IX.4.6.4-16,
       *>    1985-GR-IX.4.6.4-17]
       *> accept: [85]
+      *> requires: [A.3-32, A.3-35]
       *> source-format: fixed
       *>---
       *> §1985:IX.4.6.4 GR13 - sequential access: the record replaced

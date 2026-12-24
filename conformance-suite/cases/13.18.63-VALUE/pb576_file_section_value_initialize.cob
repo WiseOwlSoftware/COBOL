@@ -2,7 +2,7 @@
 *> id: pb576_file_section_value_initialize
 *> rules: [GR-13.18.63.4-1, GR-13.18.63.4-2, 2014-GR-13.18.63.3-2]
 *> accept: [2002, 2014]
-*> requires: [2002-B.3-5, 2014-A.3-16]
+*> requires: [A.3-22]
 *> source-format: free
 *>---
       *> kb/Work PB576 — ISO 13.18.63.4 GR2, "In the file section, VALUE clauses take effect only during the

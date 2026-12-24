@@ -7,6 +7,9 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: which contents of a BINARY or PACKED-DECIMAL item
+      *> are invalid on format is implementor-defined (§2023:13.18.60.4
+      *> GR3, §2002:13.16.58.3 GR3), and every flag shown rests on it.
       *> ISO §2023:13.18.60.4 GR3: the rules for checking content against
       *> the USAGE clause are implementor-defined. WiseOwl's (DOC-A.1-86):
       *> a PACKED-DECIMAL item is invalid on format unless every digit

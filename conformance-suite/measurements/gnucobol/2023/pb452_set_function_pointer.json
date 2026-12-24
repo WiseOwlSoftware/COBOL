@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected user function name, expecting intrinsic function name", "cause": "gnucobol-nonconformance", "citation": "§2023:13.18.60.4 GR26"}
+{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected user function name, expecting intrinsic function name", "cause": "gnucobol-nonconformance", "citation": "§2023:8.4.3.10.4 GR2", "defects": ["PB8947"]}

@@ -2,6 +2,7 @@
       *> id: 1989-GR-A_2_32_1-p1
       *> rules: [1989-GR-A.2.32.1-p1]
       *> accept: [85]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *> portable: unverified
       *>---

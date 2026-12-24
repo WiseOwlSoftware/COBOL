@@ -2,7 +2,7 @@
       *> id: 2002-SR-14_8_4_2-20
       *> rules: [2002-SR-14.8.4.2-20]
       *> accept: [2002, 2014]
-      *> requires: [2002-B.3-4]
+      *> requires: [A.3-16]
       *> source-format: fixed
       *>---
       *> §2002:14.8.4.2 SR20 (CALL statement). An output test: the

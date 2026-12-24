@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 14.9.10-DELETE", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "output: 14.9.10-DELETE", "cause": "gnucobol-edition-unclaimed", "citation": "§2023:14.9.10.4 GR12", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.9.10-DELETE"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.9.10-DELETE"}}}

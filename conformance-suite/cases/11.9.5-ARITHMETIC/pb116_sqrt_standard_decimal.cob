@@ -4,7 +4,7 @@
 *>    RV-15.86.4-1, 2014-DOC-A.3-3, 2014-GR-11.9.4.2-4,
 *>    2014-RV-15.80.3-1, 2014-RV-15.78.3-3]
 *> accept: [2014]
-*> requires: [2014-A.3-3]
+*> requires: [A.3-3]
 *> source-format: free
 *>---
       *> kb/Work PB116 — SQRT under ARITHMETIC IS STANDARD-DECIMAL (ISO 15.84.4 r2: "computed to 34 digits, and

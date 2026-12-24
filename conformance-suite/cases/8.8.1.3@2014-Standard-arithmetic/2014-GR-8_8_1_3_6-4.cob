@@ -2,7 +2,7 @@
       *> id: 2014-GR-8_8_1_3_6-4
       *> rules: [2014-GR-8.8.1.3.6-4]
       *> accept: [2014]
-      *> requires: [2014-A.3-40, 2014-A.4.2]
+      *> requires: [A.3-46, arithmetic-standard-2002]
       *> source-format: fixed
       *>---
       *> §2014:8.8.1.3.6 GR4 (Standard arithmetic). An output test: the

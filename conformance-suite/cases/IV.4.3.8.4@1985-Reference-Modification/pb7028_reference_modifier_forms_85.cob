@@ -4,6 +4,7 @@
       *>    1985-SR-IV.4.3.8.4.3-2, 1985-SR-IV.4.3.8.4.3-5,
       *>    1985-SR-IV.4.3.8.3.3-2]
       *> accept: [85]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> kb/Work PB7028: reference modification in each form of its

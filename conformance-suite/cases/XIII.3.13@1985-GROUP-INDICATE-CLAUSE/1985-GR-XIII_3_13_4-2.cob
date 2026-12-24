@@ -2,6 +2,7 @@
       *> id: 1985-GR-XIII_3_13_4-2
       *> rules: [1985-GR-XIII.3.13.4-2]
       *> accept: [85]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §1985:XIII.3.13.4 GR2 (THE GROUP INDICATE CLAUSE). An output

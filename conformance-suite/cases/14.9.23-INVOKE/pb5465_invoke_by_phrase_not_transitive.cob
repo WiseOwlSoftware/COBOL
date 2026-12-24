@@ -2,7 +2,7 @@
 *> id: pb5465_invoke_by_phrase_not_transitive
 *> rules: [GR-14.9.23.4-6, SR-14.9.23.3-14, FMT-14.9.23.2]
 *> accept: [2002]
-*> requires: [2002-B.3-3]
+*> requires: [A.3-15]
 *> source-format: free
 *>---
       *> PB5465 (re-verdicted: not a defect) - an INVOKE BY phrase governs

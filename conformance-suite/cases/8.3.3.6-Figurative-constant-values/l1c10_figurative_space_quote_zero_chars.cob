@@ -5,6 +5,7 @@
       *>    2014-DOC-A.1-67, 2014-GR-8.3.1.2.5.3-7,
       *>    2014-SR-8.3.1.2.5.2-1]
       *> accept: [85, 2002, 2014]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *> portable: unverified
       *>---

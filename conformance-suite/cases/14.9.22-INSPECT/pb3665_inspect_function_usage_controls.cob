@@ -2,6 +2,7 @@
       *> id: pb3665_inspect_function_usage_controls
       *> rules: [SR-14.9.22.3-2]
       *> accept: {from: 85}
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> kb/Work PB3665 - THE POSITIVE CONTROL for the pb3665-inspect-*-function-operand refusals. ISO 14.9.22.3 SR2:

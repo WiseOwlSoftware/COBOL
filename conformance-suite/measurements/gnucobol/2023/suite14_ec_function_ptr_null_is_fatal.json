@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 14.6.13.1.6-Exception-names", "cause": "gnucobol-nonconformance", "citation": "§2023:14.6.13.1.6 Table 13 row 47"}
+{"verdict": "FAIL", "bucket": "output: 14.6.13.1.6-Exception-names", "cause": "gnucobol-nonconformance", "citation": "§2023:14.6.13.1.6 Table 13 row 47", "defects": ["PB8539", "PB8549"]}

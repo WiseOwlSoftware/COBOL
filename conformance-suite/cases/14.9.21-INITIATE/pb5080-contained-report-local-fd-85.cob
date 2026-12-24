@@ -2,6 +2,7 @@
       *> id: pb5080-contained-report-local-fd-85
       *> rules: [SR-14.9.21.3-1]
       *> accept: [85]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §1985:X.4.6.4 GR2: "A statement in a program contained directly or indirectly within a program

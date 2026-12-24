@@ -2,6 +2,7 @@
       *> id: l1_acos_domain_accept
       *> rules: [AR-15.8.3-2, 1989-AR-A.2.5.3-2, 2014-RV-15.6-T22.2]
       *> accept: [85, 2002, 2014]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> ISO §2023:15.8.3 AR2 — the ACCEPT arm of ACOS's argument VALUE domain, at the EARLIEST edition

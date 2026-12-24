@@ -4,7 +4,7 @@
       *>     2014-GR-8.8.1.3-p1, 2014-GR-8.4.2.2.3-1,
       *>    2014-GR-8.8.4.1.1.3-p3]
       *> accept: [2002, 2014]
-      *> requires: [2002-B.3-4, 2002-B.3-5, 2014-A.3-10, 2014-A.3-16, 2014-A.4.2]
+      *> requires: [A.3-16, A.3-22, arithmetic-standard-2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB7741 - under ARITHMETIC IS STANDARD, "When a data

@@ -2,6 +2,7 @@
       *> id: pb7031_open_extend_outside_multiple_file_85
       *> rules: [1985-SR-VII.4.3.3-2]
       *> accept: [85]
+      *> requires: [A.3-34, multiple-file-tape-removed-2002]
       *> source-format: fixed
       *>---
       *> §1985:VII.4.3.3 SR2 (THE OPEN STATEMENT), the legal form: "The

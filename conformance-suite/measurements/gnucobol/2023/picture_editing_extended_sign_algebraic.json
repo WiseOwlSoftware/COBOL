@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: invalid PICTURE character 'N'", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "compile: invalid PICTURE character 'N'", "cause": "gnucobol-edition-unclaimed", "citation": "§2023:13.18.40.4 GR12", "defects": ["PB8534"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: invalid PICTURE character 'N'"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "compile: invalid PICTURE character 'N'"}}}

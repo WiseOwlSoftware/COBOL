@@ -3,7 +3,7 @@
       *> rules: [2002-GR-8.8.4.1.6.2-1, 2002-FMT-8.8.4.1.6.1,
       *>    2014-GR-8.8.4.1.6.3-1]
       *> accept: [2002, 2014]
-      *> requires: [2002-B.3-3, 2014-A.3-9]
+      *> requires: [A.3-15]
       *> source-format: fixed
       *>---
       *> §2002:8.8.4.1.6.2 GR1 (cite.py OK): "When used, NOT and the

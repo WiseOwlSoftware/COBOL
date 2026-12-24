@@ -2,6 +2,7 @@
       *> id: 1989-GR-A_2_34_1-p1
       *> rules: [1989-GR-A.2.34.1-p1]
       *> accept: [85, 2002]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> §1989:A.2.34.1 p1 (THE PRESENT-VALUE FUNCTION). An output test:

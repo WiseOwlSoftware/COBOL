@@ -2,7 +2,7 @@
       *> id: g2seq01_sequential_format_padding
       *> rules: [2002-GR-12.3.4.3-8]
       *> accept: [2002]
-      *> requires: [2002-B.3-9, 2002-B.3-18]
+      *> requires: [A.3-34, padding-character-removed-2014]
       *> source-format: fixed
       *>---
       *> §2002:12.3.4.3 GR8 - "The sequential format defines a file

@@ -68,7 +68,6 @@ REPO = SUITE.parent
 sys.path.insert(0, str(HARNESS))
 sys.path.insert(0, str(REPO / "scripts" / "spec"))
 
-import annex_elements  # noqa: E402  (this directory's: the elements each edition makes optional or processor-dependent)
 import facility  # noqa: E402  (scripts/spec: the one resolver of a facility's window: constructs, functions, reserved words)
 import construct_store  # noqa: E402  (scripts/spec: the construct rows, one file each)
 import cobol_source as cobol  # noqa: E402  (this directory's: the program-text facts the refusals need)
@@ -81,7 +80,7 @@ import measurements  # noqa: E402  (this directory's: the second compiler's reco
 import program_reading  # noqa: E402  (this directory's: what the text of one test states, and the store of it)
 import placement  # noqa: E402  (this directory's: the facilities a test stands on and their windows)
 import reach  # noqa: E402  (this directory's: what reaches a content variant in a program)
-import requires  # noqa: E402  (this directory's: the elements a program text uses)
+import requires  # noqa: E402  (this directory's: the optional and processor-dependent elements a program uses)
 import critical_status  # noqa: E402  (this directory's: whether a portable test goes on past a critical I-O status, kb/Work PB6883)
 import generated_output  # noqa: E402  (the one way a generator clears the directory it writes: never wholesale)
 import inventory_schema  # noqa: E402  (the inventory's one schema: its editions, its evidence predicates)
@@ -92,7 +91,6 @@ from standard_streams import ensure_utf8  # noqa: E402
 
 RESERVED_WORDS_PATH = REPO / "tests" / "version-matrix" / "reserved-words.json"
 SPEC_PATH = REPO / "specs" / "ISO_COBOL_2023.md"
-ELEMENTS_PATH = SUITE / annex_elements.FILE
 IMPLEMENTOR_DEFINED_PATH = SUITE / "implementor-defined.json"
 #: The ids of the cleared tests that write out the operand of a LOCALE or ORDER TABLE clause instead of its placeholder
 #: (`cobol_source.written_out_names`). It only shrinks.
@@ -293,10 +291,11 @@ class Inputs:
     rows: dict[str, dict[str, Any]]
     #: the windows of the facilities the inventory and the tests name (`construct:<id>`, `function:<NAME>`, `word:<WORD>`).
     facilities: facility.Registry
-    #: What a test's `requires` and a profile's claims may name (§3.1), besides the ids of `optional`: the optional and
-    #: processor-dependent elements each edition's own text lists (annex_elements.py).
-    elements: annex_elements.Elements
-    #: construct id -> the editions where its element is optional (`optional_constructs`).
+    #: What a test's `requires` and a profile's claims may name (§3.1): `A.4.<n>` for each optional module and `A.3-<n>` for
+    #: each processor-dependent element the 2023 standard lists, and the id of each construct row that records the editions
+    #: where its element is optional or processor-dependent (`optional`).
+    requirable: frozenset[str]
+    #: construct id -> the editions where its element is optional or processor-dependent (`optional_constructs`).
     optional: dict[str, frozenset[str]]
     #: Annex A.1 item -> the values the standard enumerates for it (implementor-defined.json).
     implementor_defined: dict[int, tuple[str, ...]]
@@ -339,8 +338,6 @@ class Inputs:
     #: The tests that enable checking for an exception condition and whose expected result needs none detected, with the reason
     #: (requires.py, `load_not_detected`): each other cleared test that enables it names A.3-46.
     not_detected: dict[str, str] = field(default_factory=dict)
-    #: The cleared tests that do not yet name every element their text uses, with the names omitted (requires.py, `BASELINE`).
-    requires_baseline: dict[str, list[str]] = field(default_factory=dict)
     #: The cleared tests that still write out a name of a LOCALE or ORDER TABLE clause (§3.3): NAMES_BASELINE_PATH.
     names_baseline: frozenset[str] = frozenset()
     #: What reaches each variant of the edge in a program (reach.py), and the format points each test credits at the older edition.
@@ -1147,26 +1144,28 @@ def check_cases(reader: Reader) -> None:
             _check_flag(reader, case, known, windows, by_id)
         elif case.control is not None:
             reader.refuse(rel, 1, "control names the accepted twin of a FLAGGED test; this test is not flagged")
-        # Annexes, and the construct rows of an element an edition makes optional.
-        judged = [e for e in inputs.editions if e in case.accept or (case.flag is not None and e in case.flag.at)]
+        # The optional and processor-dependent elements (§3.1 `requires`, requires.py).
+        placed = sorted({*case.accept, *(case.flag.at if case.flag is not None else ())}, key=int)
         for name in case.requires:
-            if name not in inputs.elements.names and name not in inputs.optional:
-                reader.refuse(rel, 1, f"requires names {name!r}, no element an edition's text lists (`A.4.<n>` and `A.3-<n>` of "
-                                      f"2023, `2014-A.4.<n>`, `2014-A.3-<n>`, `2002-B.3-<n>`), nor a construct row whose "
-                                      f"`optionalIn` records the editions where its element is optional")
-            elif problem := inputs.elements.problem(name, judged):
-                reader.refuse(rel, 1, problem)
-            elif name in inputs.optional and (outside := [e for e in case.accept if e not in inputs.optional[name]]):
-                reader.refuse(rel, 1, f"requires names {name!r}, an element optional at "
-                                      f"{', '.join(sorted(inputs.optional[name], key=int))} only, but the test is "
-                                      f"accepted at {', '.join(outside)}, where a compiler has no choice to decline it")
+            if name not in inputs.requirable:
+                reader.refuse(rel, 1, f"requires names {name!r}, not an Annex A.4 module `A.4.<n>` or an Annex A.3 "
+                                      f"element `A.3-<n>` of the standard, nor a construct row whose `optionalIn` "
+                                      f"records the editions where its element is optional")
+            elif placed and not any(requires.applies(name, e, inputs.optional) for e in placed):
+                reader.refuse(rel, 1, f"requires names {name!r}, an element optional or processor-dependent at none of the "
+                                      f"test's editions ({', '.join(placed)}): a compiler has no choice to decline it there")
+        if case.tree == "cases" and (missing := requires.omitted(case, inputs.optional)):
+            reader.refuse(rel, 1, f"the program uses {', '.join(missing)}, optional or processor-dependent at an edition of "
+                                  f"the test, and requires does not name {'it' if len(missing) == 1 else 'them'}: a compiler "
+                                  f"that does not claim the element would fail the test (harness/requires.py --apply writes "
+                                  f"the names)")
         _check_outputs(reader, case)
     for test_id in sorted(inputs.variant_baseline - baseline_used):
         reader.refuse(placement.BASELINE.relative_to(SUITE).as_posix(), 1,
                       f"{test_id!r} is in the baseline of tests placed across a variant but no longer is one (it is not "
                       f"accepted on both sides of the edge, no variant reaches its rules, or it holds the per-edition output): "
                       f"remove it")
-    for case, problem in requires.detection_problems(reader.cases, inputs.elements, inputs.not_detected):
+    for case, problem in requires.detection_problems(reader.cases, inputs.not_detected):
         reader.refuse((case.path if case is not None else requires.NOT_DETECTED.relative_to(SUITE)).as_posix(), 1, problem)
     for case in reader.cases:
         for path, line, message in case.written_out if case.test_id not in inputs.names_baseline else ():
@@ -1175,8 +1174,6 @@ def check_cases(reader: Reader) -> None:
         reader.refuse(NAMES_BASELINE_PATH.relative_to(SUITE).as_posix(), 1,
                       f"{test_id!r} is in the baseline of cleared tests that write out a locale or an ordering table, but no "
                       f"longer is one: remove it")
-    for case, problem in requires.naming_problems(reader.cases, inputs.elements, inputs.requires_baseline):
-        reader.refuse((case.path if case is not None else requires.BASELINE.relative_to(SUITE)).as_posix(), 1, problem)
     _check_store_witnesses(reader)
     # wiseowl/diagnostics/ (§9): one file per refused test.
     for test_id, entry in inputs.diagnostics.items():
@@ -1420,19 +1417,29 @@ def _posix(p: Path) -> str:
     return p.as_posix()
 
 
+def applicability(case: Case, edition: str, inputs: Inputs) -> dict[str, Any]:
+    """The part of a test's manifest entry a profile is asked about (`config.Profile.declines`): the elements it requires that
+    are optional or processor-dependent at the edition, its words the standard does not reserve there, and, for a test that
+    writes one, the placeholders that stand for the implementor's names (§3.3); and whether it is a flagged test there,
+    which a run also finds NOT APPLICABLE where the compiler does not compile its control (§3.2)."""
+    reserved = inputs.reserved.get(edition, frozenset())
+    names = implementor_names.used(case.words)
+    return {"id": case.test_id, "flagged": case.flag is not None and edition in case.flag.at,
+            "requires": [n for n in case.requires if requires.applies(n, edition, inputs.optional)],
+            "words": sorted((case.words - reserved - inputs.keywords) | (case.defined - reserved)),
+            **({"implementor-names": names} if names else {})}
+
+
 def entry_for(case: Case, edition: str, inputs: Inputs) -> dict[str, Any]:
     """A test's manifest entry at one edition: what a runner needs, and nothing it would have to re-derive."""
-    reserved = inputs.reserved.get(edition, frozenset())
+    asked = applicability(case, edition, inputs)
     entry: dict[str, Any] = {
         "id": case.test_id, "clause": case.folder, "source": _posix(case.path), "source-format": case.source_format,
         "rules": list(case.rules), "files": [_posix(case.path.parent / f) for f in case.files],
-        "requires": inputs.elements.claims(case.requires, edition),
-        "words": sorted((case.words - reserved - inputs.keywords) | (case.defined - reserved)),
+        "requires": asked["requires"], "words": asked["words"],
     }
-    # The names only the implementor gives that the test's placeholders stand for (§3.3): a compiler whose adapter lacks one gets
-    # NOT APPLICABLE. Present only for a test that writes one.
-    if names := implementor_names.used(case.words):
-        entry["implementor-names"] = names
+    if "implementor-names" in asked:
+        entry["implementor-names"] = asked["implementor-names"]
     if case.build is not None:
         folder = case.path.parent
         entry["build"] = [{"file": None if f is None else _posix(folder / f), "output": out,
@@ -1510,13 +1517,23 @@ def manifests(cases: list[Case], inputs: Inputs,
 # ── inputs from the repository ───────────────────────────────────────────────────────────────────────────────────────
 
 def optional_constructs(root: Path = REPO) -> dict[str, frozenset[str]]:
-    """Construct id -> the editions (`85`, `2002`, ...) where its element is optional: the rows of the construct store
-    that carry `optionalIn`, the years where the edition's own text makes the element optional (the communication
-    facility: one of the five optional modules of 1985, §1985:I.1.5.1, and "an optional element" of 2002, §2002:A p2).
+    """Construct id -> the editions (`85`, `2002`, ...) where its element is optional or processor-dependent: the rows of the
+    construct store that carry `optionalIn`, the years where the edition's own text says so (the communication facility:
+    one of the five optional modules of 1985, §1985:I.1.5.1, and "an optional element" of 2002, §2002:A p2).
     A test that needs such an element names the row in `requires`, and a profile that claims it names it in
     `constructs` (§3.1): a compiler that does not claim it gets NOT APPLICABLE there."""
     return {str(row["id"]): frozenset(str(y) for y in row["optionalIn"])
             for row in construct_store.read_rows(root) if row.get("optionalIn")}
+
+
+def annex_names(spec_text: str) -> frozenset[str]:
+    """`A.4.<n>` for each optional module heading of Annex A.4 (A.4.1 is its General) and `A.3-<n>` for each numbered
+    processor-dependent element of A.3, read from the standard's transcription."""
+    names = {f"A.4.{n}" for n in re.findall(r"(?m)^#### A\.4\.([0-9]+) ", spec_text) if n != "1"}
+    a3 = re.search(r"(?ms)^### A\.3 .*?(?=^### A\.4 )", spec_text)
+    if a3:
+        names |= {f"A.3-{n}" for n in re.findall(r"(?m)^([0-9]+)\\\) ", a3.group(0))}
+    return frozenset(names)
 
 
 def sidecar_path(directory: Path, key: str) -> Path:
@@ -1756,20 +1773,18 @@ def repository_inputs() -> tuple[Inputs, list[Problem]]:
         return lineage.own_derivation_stands(row, ed, schema, by_year[ed.next_held])
 
     edge = placement.variants.load("85|2002", schema)
-    texts = {e: (REPO / "specs" / f"ISO_COBOL_{e}.md").read_text(encoding="utf-8") for e in annex_elements.LISTS}
-    elements, bad_elements = annex_elements.load(ELEMENTS_PATH, texts)
-    problems += [(ELEMENTS_PATH.name, p) for p in bad_elements]
+    spec = SPEC_PATH.read_text(encoding="utf-8")
+    optional = optional_constructs()
     inputs = Inputs(
         schema=schema, rows=rows, facilities=facility.Registry.from_repository(schema.editions),
-        elements=elements, optional=optional_constructs(),
+        requirable=annex_names(spec) | frozenset(optional), optional=optional,
         implementor_defined=a1, diagnostics=diagnostics,
-        determined=determined, derived=derived, reserved=reserved_words(), keywords=standard_keywords(texts[annex_elements.NEWEST]),
+        determined=determined, derived=derived, reserved=reserved_words(), keywords=standard_keywords(spec),
         options=options, older=older, device_accept_rule=device_accept_rule, measured=measured,
         implementor_only=lambda row: row.get("rule-id") in implementor_only,
         departure_closed=lambda row: row.get("rule-id") in departure_closed,
         edge_register=edge, edge_credits=edge_credits(schema, by_year), successors=placement.successors(rows, older),
         variant_baseline=placement.load_baseline(), not_detected=requires.load_not_detected(),
-        requires_baseline=requires.load_baseline(),
         names_baseline=frozenset(json.loads(NAMES_BASELINE_PATH.read_text(encoding="utf-8"))), reach=(edge_reach := reach.load("85|2002")),
         credited=reach.credited("85") if any(s.points for s in edge_reach.specs.values()) else {})
     return inputs, problems
@@ -1816,7 +1831,7 @@ def generate(root: Path, inputs: Inputs, problems: list[Problem], out: Path | No
     # The harness's configuration (§5): every adapter, profile and baseline, against what only the repository knows.
     held_suites = suite_ids(reader.cases, inputs.editions)
     recorded = config.load_baselines(root)
-    for rel, message in config.check_tree(root, inputs.editions, inputs.elements.claimable | frozenset(inputs.optional), inputs.implementor_defined,
+    for rel, message in config.check_tree(root, inputs.editions, inputs.requirable, inputs.implementor_defined,
                                           held_suites, recorded):
         reader.refuse(rel, 1, message)
     for rel, message in config.stale_records(recorded, held_suites):
@@ -1834,6 +1849,16 @@ def generate(root: Path, inputs: Inputs, problems: list[Problem], out: Path | No
     for rel, message in measurements.stale_records(measured, held_populations):
         reader.stale.append(Refusal(rel, 1, message))
     for rel, message in measurements.unrecorded_verdicts(measured, held_populations):
+        reader.stale.append(Refusal(rel, 1, message))
+    for rel, message in measurements.over_ceiling(measured):
+        reader.stale.append(Refusal(rel, 1, message))
+    # What a recorded verdict says of the test's applicability is what its text, the profile and the adapter say now (§5).
+    profiles = {name: p for name in measured if (p := config.load_profile(root / "profiles" / f"{name}.json")[0]) is not None}
+    names = {name: a.implementor_names for name in measured
+             if (a := config.load_adapter(root / "adapters" / f"{name}.json")[0]) is not None}
+    judged = {e: [applicability(c, e, inputs) for c in reader.cases if c.tree == "cases" and measurements.judged_at(c, e)]
+              for e in held_populations}
+    for rel, message in measurements.misapplied(measured, profiles, names, judged):
         reader.stale.append(Refusal(rel, 1, message))
     for rel, message in measurements.failure_records(measured, reader.cases):
         reader.stale.append(Refusal(rel, 1, message))
@@ -1860,10 +1885,12 @@ def generate(root: Path, inputs: Inputs, problems: list[Problem], out: Path | No
             counts = completeness.build(reader.cases, inputs)
             (out / COMPLETENESS_NAME).write_text(json.dumps(counts, indent=2) + "\n", encoding="utf-8", newline="\n")
             completeness.print_report(counts)
+    for line in measurements.below_ceiling(measured) if echo else ():
+        print(f"  NOTE {line}")
     suites = sum(1 for c in reader.cases if c.in_suite)
     if reader.stale:
-        print(f"{VERDICT}RED — {len(reader.stale)} record(s) are out of date (a test no longer held, or a test with no "
-              f"recorded verdict), over {len(reader.cases)} test(s); "
+        print(f"{VERDICT}RED — {len(reader.stale)} record(s) are out of date (a test no longer held, a test with no "
+              f"recorded verdict, or a failure with no cause or link), over {len(reader.cases)} test(s); "
               f"{'the suites are written, ' if out is not None else ''}`run.py --record-baseline` and "
               f"`measurements.py record` bring them up to date ===")
         return 1, reader
@@ -1959,8 +1986,7 @@ def _planted_inputs(diagnostics: dict[str, dict[str, Any]] | None = None) -> Inp
         schema=schema, rows=rows, facilities=facility.Registry({
             "construct:c-2002": facility.Window(("2002", "2014", "2023"), 2002), "construct:c-gone-2002": facility.Window(("85",), 85),
             "construct:c-old": facility.Window(("85", "2002", "2014", "2023"), 85)}),
-        elements=annex_elements.Elements(frozenset({"A.4.11", "A.3-2"}), {"2014": {"A.4.10": "A.4.11", "A.4.2": None}, "2002": {}}),
-        optional={"c-old": frozenset({"85"})},
+        requirable=frozenset({"A.4.11", "A.3-2", "c-old"}), optional={"c-old": frozenset({"85"})},
         implementor_defined={9: ("one", "two")},
         diagnostics=diagnostics if diagnostics is not None else {
             "flagged": {"refuse-at": ["85", "2002", "2014", "2023"], "expect": "X1"},
@@ -2285,6 +2311,18 @@ def self_test() -> int:
               rc_np == 1 and np_paths == ["measurements/stub/85/accepted.json"],
               [str(r) for r in np_reader.refusals][:4])
         shutil.rmtree(root / "measurements")
+        # A second compiler's failure with no cause or no link beyond the edition's stored count leaves the tree RED, the suites
+        # written, and one within it is no fault (§5).
+        linkless = {"verdict": "FAIL", "bucket": "compile: x", "cause": "gnucobol-nonconformance", "citation": "§1985:I.1.5.1"}
+        ceilings: dict[int, tuple[int, list[str]]] = {}
+        for ceiling in (0, 1):
+            _plant(root, {"measurements/stub/record.json": json.dumps({"version": "stub 1", "complete": [], "owed": {"85": ceiling}}),
+                          "measurements/stub/85/unverified.json": json.dumps(linkless)})
+            _, owed_reader = generate(root, inputs, [], None, echo=False)
+            ceilings[ceiling] = (len(owed_reader.refusals), [r.path for r in owed_reader.stale if "upstream note" in r.message])
+        check("arm: a failure linked to no upstream note beyond the edition's stored count is reported at the header, one within it is not",
+              ceilings == {0: (0, ["measurements/stub/record.json"]), 1: (0, [])}, str(ceilings))
+        shutil.rmtree(root / "measurements")
         # WiseOwl's own recorded failure reaches the wiseowl manifest as `recorded-failure` on that test's entry at that edition, and
         # on no other entry: the one place a runner reads it (§5).
         recorded = {"verdict": "FAIL", "bucket": "refused-legal: x", "cause": "wiseowl-defect", "note": "PB7228"}
@@ -2489,30 +2527,21 @@ def self_test() -> int:
                                "source-format: fixed"], _PROGRAM), "whose values implementor-defined.json does not"),
         "requires": ("cases/1.1.1-Rule/needs.cob",
                      _fixed(["id: needs", "rules: [GR-1.1.1-1]", "accept: [85]", "requires: [A.4.99]",
-                             "source-format: fixed"], _PROGRAM), "requires names 'A.4.99', no element an edition's text lists"),
-        "requires a 2023 element at an older edition": (
-            "cases/1.1.1-Rule/needs-2023.cob",
-            _fixed(["id: needs-2023", "rules: [GR-1.1.1-2]", "accept: [2014]", "requires: [A.4.11]",
-                    "source-format: fixed"], _PROGRAM), "a 2023 element, but the test is not judged at 2023: it names the elements of "
-                                                        "its own editions' lists (2014-A.4.10)"),
-        "requires an older name of a 2023 element at 2023": (
-            "cases/1.1.1-Rule/needs-2014.cob",
-            _fixed(["id: needs-2014", "rules: [GR-1.1.1-2]", "accept: [2014, 2023]", "requires: [2014-A.4.10]",
-                    "source-format: fixed"], _PROGRAM), "which is the 2023 element 'A.4.11': a test judged at 2023 names it so"),
+                             "source-format: fixed"], _PROGRAM), "not an Annex A.4 module"),
         "requires an optional element where it is not optional": (
             "cases/1.1.1-Rule/needs-row.cob",
             _fixed(["id: needs-row", "rules: [GR-1.1.1-2]", "accept: [2002]", "requires: [c-old]",
-                    "source-format: fixed"], _PROGRAM), "an element optional at 85 only, but the test is accepted at 2002"),
+                    "source-format: fixed"], _PROGRAM), "optional or processor-dependent at none of the test's editions (2002)"),
+        "an optional element the header does not state": (
+            "cases/1.1.1-Rule/unstated.cob",
+            _fixed(["id: unstated", "rules: [GR-1.1.1-1]", "accept: [2002, 2014]", "source-format: fixed"],
+                   _PROGRAM[:9] + ["           RESUME AT NEXT STATEMENT"] + _PROGRAM[9:]),
+            "the program uses A.4.12, optional or processor-dependent at an edition of the test"),
         "checking enabled, the detection not named": (
             "cases/1.1.1-Rule/checks.cob",
             _fixed(["id: checks", "rules: [GR-1.1.1-4]", "accept: {from: 2023}", "source-format: fixed"],
                    ["       >>TURN EC-BOUND-SUBSCRIPT CHECKING ON"] + _PROGRAM),
             "it enables checking for EC-BOUND-SUBSCRIPT: name A.3-46 in requires"),
-        "an element used and not named": (
-            "cases/1.1.1-Rule/uses.cob",
-            _fixed(["id: uses", "rules: [GR-1.1.1-4]", "accept: {from: 2023}", "source-format: fixed"],
-                   _PROGRAM + ["           RESUME AT NEXT STATEMENT."]),
-            "its program text uses A.4.12, which requires does not name"),
         "misfiled": ("cases/1.1.1-Rule/misfiled.cob",
                      _fixed(["id: misfiled", "rules: [RV-2.2.2-1]", "accept: [85]", "source-format: fixed"], _PROGRAM),
                      "filed under clause 1.1.1, which none of its rules belongs to"),
@@ -2631,7 +2660,7 @@ def self_test() -> int:
         "a profile claiming no module of the standard": (
             "profiles/vendor.json", json.dumps({"compiler": "vendor", "editions": ["85"], "modules": {"A.4.99": "x"},
                                                 "implementor-defined": {"9": "one"}}),
-            "A.4.99 is no optional module an edition's text lists"),
+            "A.4.99 is not an Annex A.4 module of the standard"),
         "a profile claiming a construct row no edition makes optional": (
             "profiles/rowclaim.json", json.dumps({"compiler": "rowclaim", "editions": ["85"], "constructs": {"c-2002": "x"},
                                                   "implementor-defined": {"9": "one"}}),
@@ -2808,7 +2837,7 @@ def self_test() -> int:
     }
     for name in ("wrong-name", "unknown-rule", "no-format", "band", "construct", "facility", "late-band", "removed", "what",
                  "copy-undeclared",
-                 "lint-numeric", "lint-function", "lint-numlit", "lint-upon", "lint-margin", "a1-unknown", "needs", "needs-2023", "needs-2014",
+                 "lint-numeric", "lint-function", "lint-numlit", "lint-upon", "lint-margin", "a1-unknown", "needs",
                  "misfiled", "norules", "mismatch", "field", "unsorted", "runtime", "stray"):
         base[f"cases/1.1.1-Rule/{name}.out"] = "x\n"
     for name in ("lib-badname", "lib-path", "lib-gone", "lib-twice", "lib-nolib", "lib-default"):

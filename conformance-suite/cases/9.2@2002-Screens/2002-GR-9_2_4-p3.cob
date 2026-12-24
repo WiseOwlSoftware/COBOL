@@ -2,7 +2,7 @@
       *> id: 2002-GR-9_2_4-p3
       *> rules: [2002-GR-9.2.4-p3]
       *> accept: [2002]
-      *> requires: [2002-B.3-1]
+      *> requires: [A.4.2]
       *> source-format: fixed
       *>---
       *> §2002:9.2.4 p3 (Screens). An output test: the program must

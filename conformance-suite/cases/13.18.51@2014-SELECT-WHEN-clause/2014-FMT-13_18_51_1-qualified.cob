@@ -2,7 +2,7 @@
       *> id: 2014-FMT-13_18_51_1-qualified
       *> rules: [2014-FMT-13.18.51.1]
       *> accept: [2014]
-      *> requires: [2014-A.4.7, 2014-A.4.12]
+      *> requires: [A.4.8, A.4.13]
       *> source-format: fixed
       *> portable: unverified
       *>---

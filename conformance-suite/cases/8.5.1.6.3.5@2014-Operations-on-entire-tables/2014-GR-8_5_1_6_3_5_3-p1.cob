@@ -2,7 +2,7 @@
       *> id: 2014-GR-8_5_1_6_3_5_3-p1
       *> rules: [2014-GR-8.5.1.6.3.5.3-p1]
       *> accept: [2014]
-      *> requires: [2014-A.4.3]
+      *> requires: [A.4.4]
       *> source-format: fixed
       *>---
       *> §2014:8.5.1.6.3.5.3 p1 (Operations on entire tables). An output

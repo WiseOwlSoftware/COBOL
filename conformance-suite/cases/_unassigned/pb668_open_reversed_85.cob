@@ -2,6 +2,7 @@
       *> id: pb668_open_reversed_85
       *> rules: []
       *> accept: [85]
+      *> requires: [open-reversed-removed-2002]
       *> source-format: fixed
       *>---
        IDENTIFICATION DIVISION.

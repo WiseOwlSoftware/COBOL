@@ -4,7 +4,7 @@
       *>    2014-GR-8.8.1.5.2-p1, 2014-GR-8.8.1.5.1-p1,
       *>    2014-GR-11.9.4.2-4]
       *> accept: [2014]
-      *> requires: [2014-A.3-3]
+      *> requires: [A.3-3]
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.26.4 GR3 — MULTIPLY under STANDARD-DECIMAL: product =

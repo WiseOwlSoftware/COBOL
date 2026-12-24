@@ -4,6 +4,7 @@
       *>    1985-SR-X.4.2.3-1, 1985-SR-X.4.2.3-2, 1985-SR-XIII.2.3.3-2,
       *>    1985-SR-XIII.3.2.3-1, 1985-SR-XIII.3.2.3-3]
       *> accept: [85]
+      *> requires: [A.3-27]
       *> source-format: fixed
       *>---
       *> EVERY CLAUSE A FILE DESCRIPTION FORMAT PRINTS IS ADMITTED IN IT (kb/Work PB1238).

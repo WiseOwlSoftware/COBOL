@@ -2,6 +2,7 @@
       *> id: pb830_computer_paragraph_clauses_85
       *> rules: [FMT-12.3.5.2, FMT-12.3.6.2]
       *> accept: [85]
+      *> requires: [segment-limit-removed-2002]
       *> source-format: fixed
       *> portable: unverified
       *>---

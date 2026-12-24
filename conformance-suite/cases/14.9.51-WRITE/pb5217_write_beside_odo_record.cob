@@ -2,6 +2,7 @@
       *> id: pb5217_write_beside_odo_record
       *> rules: [GR-14.9.51.4-13, GR-14.9.35.4-15, GR-14.9.51.4-42]
       *> accept: [85]
+      *> requires: [A.3-31, A.3-32, A.3-35]
       *> source-format: fixed
       *>---
       *> kb/Work PB5217 - a WRITE or REWRITE in a file one of whose record

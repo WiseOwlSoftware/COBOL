@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 14.8.11@2002-DIVIDE-STATEMENT", "cause": "gnucobol-nonconformance", "citation": "\u00a72002:14.8.11.3 GR7"}
+{"verdict": "FAIL", "bucket": "output: 14.8.11@2002-DIVIDE-STATEMENT", "cause": "gnucobol-nonconformance", "citation": "§2002:14.8.11.3 GR7", "defects": ["PB8612"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.8.11@2002-DIVIDE-STATEMENT"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.8.11@2002-DIVIDE-STATEMENT"}}}

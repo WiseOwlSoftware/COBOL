@@ -1,1 +1,1 @@
-{"verdict": "NOT APPLICABLE"}
+{"verdict": "FAIL", "bucket": "compile: 'N' is not defined, but is a reserved word in another dialect", "cause": "non-portable-test", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: 'N' is not defined, but is a reserved word in another dialect"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "compile: syntax error, unexpected Identifier"}}, "judged": {"compile: syntax error, unexpected Identifier": {"cause": "non-portable-test"}}}

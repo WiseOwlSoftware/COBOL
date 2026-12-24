@@ -2,6 +2,7 @@
       *> id: 1985-GR-VII_2_12-p1
       *> rules: [1985-GR-VII.2.12-p1, 1985-GR-VII.3.5.1-p1, 1985-GR-VII.3.9.1-p1, 1985-GR-VII.4.4.1-p1, 1985-GR-VII.4.5.1-p1, 1985-GR-VII.4.6.1-p1]
       *> accept: [85]
+      *> requires: [A.3-32, A.3-35]
       *> source-format: fixed
       *> portable: unverified
       *>---

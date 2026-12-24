@@ -12,7 +12,7 @@
       *>    2014-GR-14.9.6.3-4, 2014-GR-14.9.6.3-8]
       *> accept: [85, 2002, 2014]
       *> portable: unverified
-      *> requires: [2002-B.3-12, 2014-A.3-22]
+      *> requires: [A.3-28]
       *> source-format: fixed
       *>---
        IDENTIFICATION DIVISION.

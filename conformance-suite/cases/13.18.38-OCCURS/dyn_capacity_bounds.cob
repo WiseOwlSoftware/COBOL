@@ -3,7 +3,7 @@
 *> rules: [GR-13.18.38.4-17, SR-14.9.39.3-30, 2014-SR-8.10-T1.11,
 *>    2014-DOC-A.4.3-2, 2014-FMT-14.9.35.1, 2014-GR-13.18.38.3-14]
 *> accept: [2014]
-*> requires: [2014-A.4.3]
+*> requires: [A.4.4]
 *> source-format: free
 *>---
       *> OCCURS DYNAMIC — the TO clause is the EXPECTED capacity, NOT a hard cap (increment 2, D9; ISO 8.5.1.9.1:

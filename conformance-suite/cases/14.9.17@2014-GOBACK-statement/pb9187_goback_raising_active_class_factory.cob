@@ -2,7 +2,7 @@
 *> id: pb9187_goback_raising_active_class_factory
 *> rules: [2014-SR-14.9.17.2-4, 2014-GR-14.6.12.1.4-L2.1]
 *> accept: [2014]
-*> requires: [2014-A.4.11]
+*> requires: [A.4.12]
 *> source-format: free
 *>---
 *> §2014:14.9.17.2 SR4c asks of an identifier-1 described with ACTIVE-CLASS that "the class of the object containing the

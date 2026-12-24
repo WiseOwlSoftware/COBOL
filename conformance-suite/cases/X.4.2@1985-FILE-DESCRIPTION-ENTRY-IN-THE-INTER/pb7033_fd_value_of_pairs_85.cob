@@ -2,8 +2,12 @@
       *> id: pb7033_fd_value_of_pairs_85
       *> rules: [1985-FMT-X.4.2.2]
       *> accept: [85]
+      *> portable: unverified
       *> source-format: fixed
       *>---
+      *> NOT PORTABLE: the second pair names VERSION-ID, and which
+      *> implementor-names a VALUE OF clause has is the implementor's
+      *> (§1985:VII.3.9.2, implementor-name-1).
       *> §1985:X.4.2.2 prints the VALUE OF clause as VALUE OF followed
       *> by a repeated group of implementor-name-1, the word IS and a
       *> data-name or literal: the group may stand more than once. The

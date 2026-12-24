@@ -2,6 +2,7 @@
       *> id: 1989-AR-A_2_2-p3
       *> rules: [1989-AR-A.2.2-p3]
       *> accept: [85]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> §1989:A.2.2 p3 (THE EVOLUTION OF CODASYL COBOL). An output

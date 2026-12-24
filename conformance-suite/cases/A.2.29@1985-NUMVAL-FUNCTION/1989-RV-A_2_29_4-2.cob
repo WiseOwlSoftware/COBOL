@@ -2,6 +2,7 @@
       *> id: 1989-RV-A_2_29_4-2
       *> rules: [1989-RV-A.2.29.4-2]
       *> accept: [85]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> §1989:A.2.29.4 RV2 (THE NUMVAL FUNCTION). An output test: the

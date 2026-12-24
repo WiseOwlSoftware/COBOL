@@ -4,6 +4,7 @@
       *>    1985-SR-IV.4.3.8.2.3-3, 1985-SR-IV.4.3.8.2.3-4,
       *>    1985-SR-IV.4.3.8.2.3-6, 1985-SR-IV.4.3.8.2.3-7]
       *> accept: [85]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> Rows 1985-SR-IV.4.3.8.2.3-1, -2, -3, -4, -6 and -7

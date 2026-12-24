@@ -3,6 +3,7 @@
       *> rules: [1989-GR-A.2.16.1-p1, 1989-FMT-A.2.16.2,
       *>    2014-RV-15.6-T22.36, 2014-RV-15.42-p2]
       *> accept: [85, 2002, 2014]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> Also the accepted witness of §1989:A.2.16.2, the general format

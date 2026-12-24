@@ -2,6 +2,7 @@
       *> id: pb5893_argument_fixed_receiver_85
       *> rules: [GR-8.4.3.2.4-2]
       *> accept: {from: 85}
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> kb/Work PB5893 - the values an all-fixed-point argument gives

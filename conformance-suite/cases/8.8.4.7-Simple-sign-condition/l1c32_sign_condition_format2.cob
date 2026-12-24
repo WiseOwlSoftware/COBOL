@@ -4,7 +4,7 @@
 *>    2014-GR-8.8.4.1.6.3-2, 2014-FMT-8.8.4.1.6.1,
 *>    2014-SR-8.8.4.1.6.2-L2.1]
 *> accept: [2014]
-*> requires: [2014-A.3-11]
+*> requires: [A.3-17]
 *> source-format: free
 *>---
       *> ISO §2023:8.8.4.7.2 Format 2 — the standard-float sign condition: IS, NOT, 3 keywords

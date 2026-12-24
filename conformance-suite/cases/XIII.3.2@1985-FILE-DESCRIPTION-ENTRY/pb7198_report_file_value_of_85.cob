@@ -2,6 +2,7 @@
       *> id: pb7198_report_file_value_of_85
       *> rules: [1985-FMT-XIII.3.2.2]
       *> accept: [85]
+      *> requires: [A.3-27, A.4.11]
       *> source-format: fixed
       *>---
       *> kb/Work PB7198: the file description entry of a report file

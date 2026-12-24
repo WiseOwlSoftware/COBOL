@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 14.8.6@2002-CLOSE-STATEMENT", "cause": "gnucobol-nonconformance", "citation": "§2002:14.8.6.3 GR5"}
+{"verdict": "FAIL", "bucket": "output: 14.8.6@2002-CLOSE-STATEMENT", "cause": "gnucobol-nonconformance", "citation": "§2002:14.8.6.3 GR5", "defects": ["PB8549"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.8.6@2002-CLOSE-STATEMENT"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.8.6@2002-CLOSE-STATEMENT"}}}

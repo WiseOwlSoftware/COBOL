@@ -2,6 +2,7 @@
       *> id: pb6007-detour-out-of-the-named-procedures-s1
       *> rules: [1985-SR-XVI.3.3.2-1]
       *> accept: [85]
+      *> requires: [segment-numbers-removed-2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB6007 - the accepting control of

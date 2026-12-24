@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 8.8.1.2-Native-standard-binary-and-standard-decimal", "cause": "gnucobol-nonconformance", "citation": "§2023:8.8.1.2 GR6a"}
+{"verdict": "FAIL", "bucket": "output: 8.8.1.2-Native-standard-binary-and-standard-decimal", "cause": "gnucobol-nonconformance", "citation": "§2023:8.8.1.2 GR6a", "defects": ["PB3885"], "versions": {"3.3-dev r5825": {"verdict": "PASS"}, "4.0-early-dev r5825": {"verdict": "PASS"}}}

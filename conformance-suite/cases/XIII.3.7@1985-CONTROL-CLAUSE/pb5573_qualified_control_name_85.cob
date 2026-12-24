@@ -2,6 +2,7 @@
       *> id: pb5573_qualified_control_name_85
       *> rules: [1985-SR-XIII.3.7.3-1, 1985-FMT-XIII.3.20.2]
       *> accept: [85]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> kb/Work PB5573, PB5910. §1985:XIII.3.7.3 SR1: "Data-name-1 may be qualified".

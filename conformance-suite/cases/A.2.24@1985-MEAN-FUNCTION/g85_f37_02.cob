@@ -2,6 +2,7 @@
       *> id: g85_f37_02
       *> rules: [1989-AR-A.2.24.3-1]
       *> accept: [85, 2002]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> §1989:A.2.24.3 AR1 - argument-1 of MEAN is class numeric: every

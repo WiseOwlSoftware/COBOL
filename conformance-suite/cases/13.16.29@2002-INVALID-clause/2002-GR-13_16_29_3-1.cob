@@ -3,7 +3,7 @@
       *> rules: [2002-GR-13.16.29.3-1, 2014-GR-13.18.31.3-1,
       *>    2014-FMT-13.18.31.1]
       *> accept: [2002, 2014]
-      *> requires: [2014-A.4.13]
+      *> requires: [A.4.14]
       *> source-format: fixed
       *>---
       *> §2002:13.16.29.3 GR1 (INVALID clause). An output test: the

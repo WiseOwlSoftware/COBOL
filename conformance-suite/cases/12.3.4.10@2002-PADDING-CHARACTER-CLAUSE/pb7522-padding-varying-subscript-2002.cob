@@ -2,7 +2,7 @@
       *> id: pb7522-padding-varying-subscript-2002
       *> rules: [2002-SR-12.3.4.10.2-2, 2002-SR-8.4.1.2.2-5]
       *> accept: [2002]
-      *> requires: [2002-B.3-9]
+      *> requires: [padding-character-removed-2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB7522 - at COBOL-2002 the PADDING CHARACTER

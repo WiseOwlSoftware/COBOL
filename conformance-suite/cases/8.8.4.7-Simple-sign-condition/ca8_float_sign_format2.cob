@@ -2,7 +2,7 @@
 *> id: ca8_float_sign_format2
 *> rules: [SR-8.8.4.7.3-1, GR-8.8.4.7.4-1]
 *> accept: [2002]
-*> requires: [2002-B.3-5]
+*> requires: [A.3-22]
 *> source-format: free
 *>---
       *> kb/Work PB1471 (rewrites CA8). A sign condition on a bare IMPLEMENTOR-DEFINED float name

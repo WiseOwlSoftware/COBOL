@@ -2,6 +2,7 @@
       *> id: 1989-AR-A_2_2-4
       *> rules: [1989-AR-A.2.2-4]
       *> accept: [85]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> §1989:A.2.2 AR4 (GENERAL DESCRIPTION). An output test: the

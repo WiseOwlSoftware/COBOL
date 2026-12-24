@@ -2,6 +2,7 @@
       *> id: 1985-GR-VII_4_4_4-9
       *> rules: [1985-GR-VII.4.4.4-9]
       *> accept: [85]
+      *> requires: [A.3-28]
       *> source-format: fixed
       *>---
       *> §1985:VII.4.4.4 GR9 (THE READ STATEMENT). An output test: the

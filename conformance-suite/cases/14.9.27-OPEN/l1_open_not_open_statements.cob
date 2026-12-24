@@ -4,7 +4,7 @@
       *>    2014-GR-14.9.33.3-2, 2014-GR-14.9.47.3-1]
       *> accept: [85, 2002, 2014]
       *> portable: unverified
-      *> requires: [2002-B.3-19, 2014-A.3-29]
+      *> requires: [A.3-35]
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.27.4 GR6 — "When a file connector is not open, no

@@ -2,7 +2,7 @@
       *> id: g2002_special_names_reach_contained_program
       *> rules: [2002-GR-12.2.6.3-1]
       *> accept: [2002]
-      *> requires: [2002-B.3-22, communication-facility-removed-2014]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

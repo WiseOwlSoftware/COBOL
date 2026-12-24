@@ -2,6 +2,7 @@
       *> id: pb5344-numval-c-argument-2-edge-spaces-85
       *> rules: [1989-AR-A.2.30.3-1]
       *> accept: [85]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> kb/Work PB5344. "cs is the string of one or more characters

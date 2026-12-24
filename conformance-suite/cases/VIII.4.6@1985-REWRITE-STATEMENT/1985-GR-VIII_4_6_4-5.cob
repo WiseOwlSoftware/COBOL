@@ -2,6 +2,7 @@
       *> id: 1985-GR-VIII_4_6_4-5
       *> rules: [1985-GR-VIII.4.6.4-5]
       *> accept: [85]
+      *> requires: [A.3-32, A.3-35]
       *> source-format: fixed
       *>---
       *> Each WRITE carries INVALID KEY: the file has no USE AFTER

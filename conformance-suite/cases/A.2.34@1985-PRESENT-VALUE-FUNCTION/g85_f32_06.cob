@@ -2,6 +2,7 @@
       *> id: g85_f32_06
       *> rules: [1989-AR-A.2.34.3-1]
       *> accept: [85, 2002]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> §1989:A.2.34.3 AR1 - argument-1 and argument-2 of

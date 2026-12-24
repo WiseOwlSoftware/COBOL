@@ -2,7 +2,7 @@
 *> id: pb1042_cell_table_value_under_fixed
 *> rules: []
 *> accept: [2014]
-*> requires: [2014-A.4.3]
+*> requires: [A.4.4]
 *> source-format: free
 *> portable: unverified
 *>---

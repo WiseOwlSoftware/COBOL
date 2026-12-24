@@ -2,7 +2,7 @@
       *> id: float_move
       *> rules: [2014-FMT-13.18.60.1]
       *> accept: [2002, 2014]
-      *> requires: [2002-B.3-5, 2014-A.3-16]
+      *> requires: [A.3-22]
       *> source-format: fixed
       *> portable: unverified
       *>---

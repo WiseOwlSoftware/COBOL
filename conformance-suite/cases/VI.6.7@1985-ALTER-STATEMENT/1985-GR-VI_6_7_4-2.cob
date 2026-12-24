@@ -2,6 +2,7 @@
       *> id: 1985-GR-VI_6_7_4-2
       *> rules: [1985-GR-VI.6.7.4-2]
       *> accept: [85]
+      *> requires: [segment-numbers-removed-2002]
       *> source-format: fixed
       *>---
       *> §1985:VI.6.7.4 GR2 (THE ALTER STATEMENT). An output test: the

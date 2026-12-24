@@ -2,7 +2,7 @@
       *> id: 2002-SR-13_8_2-1
       *> rules: [2002-SR-13.8.2-1]
       *> accept: [2002]
-      *> requires: [2002-B.3-1]
+      *> requires: [A.4.2]
       *> source-format: fixed
       *>---
       *> §2002:13.8.2 SR1 (Screen section). An output test: the program

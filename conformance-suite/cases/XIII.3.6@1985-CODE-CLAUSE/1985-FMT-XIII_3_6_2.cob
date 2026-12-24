@@ -2,6 +2,7 @@
       *> id: 1985-FMT-XIII_3_6_2
       *> rules: [1985-FMT-XIII.3.6.2]
       *> accept: [85]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §1985:XIII.3.6.2 (THE CODE CLAUSE). An output test: the program

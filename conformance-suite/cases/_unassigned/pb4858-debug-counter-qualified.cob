@@ -2,6 +2,7 @@
       *> id: pb4858-debug-counter-qualified
       *> rules: []
       *> accept: [85]
+      *> requires: [use-for-debugging-removed-2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB4858, review round 1 R1-1. X3.23-1985 USE FOR

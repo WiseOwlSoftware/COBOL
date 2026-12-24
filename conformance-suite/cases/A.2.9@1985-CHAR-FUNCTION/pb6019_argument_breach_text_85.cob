@@ -2,6 +2,7 @@
       *> id: pb6019_argument_breach_text_85
       *> rules: [1989-AR-A.2.9.3-2]
       *> accept: [85]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *> portable: unverified
       *>---

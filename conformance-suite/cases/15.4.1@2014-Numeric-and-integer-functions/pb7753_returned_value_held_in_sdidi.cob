@@ -2,7 +2,7 @@
 *> id: pb7753_returned_value_held_in_sdidi
 *> rules: [2014-RV-15.4.1-p3, RV-15.4.1-p3]
 *> accept: [2014]
-*> requires: [2014-A.3-3]
+*> requires: [A.3-3]
 *> source-format: free
 *> portable: unverified
 *>---

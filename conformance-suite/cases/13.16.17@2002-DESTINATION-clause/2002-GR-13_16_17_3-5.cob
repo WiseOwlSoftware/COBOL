@@ -3,7 +3,7 @@
       *> rules: [2002-GR-13.16.17.3-5, 2014-GR-13.18.18.3-5,
       *>    2014-SR-13.18.18.2-1]
       *> accept: [2002, 2014]
-      *> requires: [2014-A.4.13]
+      *> requires: [A.4.14]
       *> source-format: fixed
       *>---
       *> §2002:13.16.17.3 GR5 (DESTINATION clause). An output test: the
