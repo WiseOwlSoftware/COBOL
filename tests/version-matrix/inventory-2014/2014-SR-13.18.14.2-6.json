@@ -3,6 +3,6 @@
  "rule-digest": "257ee18df50f",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#BindReportEntry",
- "test-ref": "conformance:cases/13.18.14@2014-COLUMN-clause/2014-SR-13_18_14_2-6; conformance:cases/13.18.14-COLUMN/pb1059-column-beyond-page-width; conformance:cases/13.18.14-COLUMN/pb1059-column-beyond-assumed-page-width",
- "notes": "§2014:13.18.14.2 SR6. integer-1 past the written or assumed page width refused (pb1059-column-beyond-page-width, pb1059-column-beyond-assumed-page-width); integer-2 past the width refused (the placed program, COBOL2710)."
+ "test-ref": "conformance:cases/13.18.14@2014-COLUMN-clause/2014-SR-13_18_14_2-6; conformance:cases/13.18.14-COLUMN/pb1059-column-beyond-page-width; conformance:cases/13.18.14-COLUMN/pb1059-column-beyond-assumed-page-width; conformance:cases/13.18.14-COLUMN/suite14_column_equal_to_page_width",
+ "notes": "§2014:13.18.14.2 SR6. integer-1 past the written or assumed page width refused (pb1059-column-beyond-page-width, pb1059-column-beyond-assumed-page-width); integer-2 past the width refused (the placed program, COBOL2710). Both equal to the page width accepted: suite14_column_equal_to_page_width."
 }
