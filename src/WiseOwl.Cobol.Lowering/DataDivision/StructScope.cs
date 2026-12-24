@@ -55,17 +55,23 @@ internal sealed class StructScope(EmitContext ctx, EmitBuilder b, DataItem group
     /// <summary>The place of the physical field <paramref name="f"/> of this struct.</summary>
     public FieldPlace Place(PhysicalModel.Physical f) => b.FieldAt(This, new FieldRef(Self, f.Name, Declared(f.Type), false));
 
-    /// <summary>The place of the field named <paramref name="name"/> of type <paramref name="type"/> (a bit filler's, a Tier-B backing's: always a string).</summary>
+    /// <summary>The place of the field named <paramref name="name"/> of type <paramref name="type"/> (a bit filler's, always a string).</summary>
     public FieldPlace Place(string name, EmitType type) => b.FieldAt(This, new FieldRef(Self, name, Declared(type), false));
 
     /// <summary>The place of the field a data item is stored in (its declared field type).</summary>
     public FieldPlace Place(DataItem item) => Place(item.ClrName, item.FieldTreeType());
 
-    /// <summary>A string field of this struct: a Tier-B backing, a stored implicit filler.</summary>
+    /// <summary>A string field of this struct: a stored implicit filler.</summary>
     public FieldPlace StringPlace(string name) => Place(name, Str);
 
-    /// <summary>The value of <paramref name="place"/>.</summary>
-    public EmitExpr Read(EmitPlace place) => b.Load(place);
+    /// <summary>The place of the area of a REDEFINES class this struct holds, the field named <paramref name="name"/>.</summary>
+    public FieldPlace AreaPlace(string name) => Place(name, RuntimeRefs.Types.CharacterArea);
+
+    /// <summary>The value of <paramref name="place"/>: a REDEFINES class's area as its image, which a member that does not change the struct reads without keeping it.</summary>
+    public EmitExpr Read(EmitPlace place) =>
+        IsArea(place) ? b.Call(RuntimeRefs.CharacterArea.ToImage, b.AddressOf(place, EmitRefKind.In)) : b.Load(place);
+
+    private static bool IsArea(EmitPlace place) => place.Type.Equals(RuntimeRefs.Types.CharacterArea);
 
     /// <summary>The first parameter of the method being built: a string, <c>__s</c> or <c>__b</c>.</summary>
     public ParamPlace Parameter(int index, string name, EmitType type) => b.ParamAt(index, name, type);
@@ -82,8 +88,8 @@ internal sealed class StructScope(EmitContext ctx, EmitBuilder b, DataItem group
     /// <summary><c>left * right</c>.</summary>
     public EmitExpr Times(EmitExpr left, EmitExpr right) => b.Binary(BinaryOp.Multiply, left, right);
 
-    /// <summary><c>place = value;</c>.</summary>
-    public EmitStmt Assign(EmitPlace place, EmitExpr value) => b.Do(b.Store(place, value));
+    /// <summary><c>place = value;</c>: a REDEFINES class's area takes the image <paramref name="value"/> as a new area.</summary>
+    public EmitStmt Assign(EmitPlace place, EmitExpr value) => b.Do(b.Store(place, IsArea(place) ? SeedNodes.Area(b, value) : value));
 
     // ── calls of a struct's members ──────────────────────────────────────────────────────────────────────────────────
 

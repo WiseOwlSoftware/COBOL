@@ -161,7 +161,7 @@ public sealed partial class DataBinder
         // ADDRESS-OF-taken record carries the table rather than refusing it.
         int dynOrdinal = 0;
         foreach (var member in cls.Members) dynOrdinal = AssignCellComponents(member, dynOrdinal);
-        // ⛔ EVERY byte-form numeric leaf windowed over the string backing decodes/encodes its IMAGE — the
+        // ⛔ EVERY byte-form numeric leaf windowed over the character area decodes/encodes its IMAGE — the
         // same rule ClassifyRedefinesClasses applies to a Tier-B class, applied here for the synth class.
         // The predicate MUST be the one CellCapable admits above (THE ONE image predicate): the Step D
         // widening opened the GATE to COMP/PACKED/COMP-5/float/INDEX leaves while this consequence still

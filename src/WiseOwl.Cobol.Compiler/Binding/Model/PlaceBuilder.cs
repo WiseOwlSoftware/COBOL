@@ -30,7 +30,7 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
     /// expressions, honoring the REDEFINES machinery (DESIGN §3.4 / §4.2):
     /// <list type="bullet">
     ///   <item>a Tier-B (string-canonical) view → a <see cref="RedefViewPlace"/> (offset,width) window over the
-    ///         class's ONE string backing (the canonical too, so exactly one stored member);</item>
+    ///         class's ONE character area (the canonical too, so exactly one stored member);</item>
     ///   <item>a Tier-A (alias) view → the canonical's ONE stored field, reinterpreted through the view's own
     ///         Pic/scale/profile (the place carries the VIEW's <see cref="DataItem"/>);</item>
     ///   <item>a level-66 RENAMES entry → data-name-2's own place (no THROUGH) or a <see cref="RenamesPlace"/>
@@ -496,7 +496,7 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
 
     /// <summary>The root of a Tier-B class's character backing: a local of the method when the class has one (<see cref="RedefinesClass.BackingLocal"/>), else the program class's member.</summary>
     private static RootSegment BackingRoot(RedefinesClass cls, OmittedFormalGuard? guard) =>
-        cls.BackingLocal is { } local ? LocalRootSegment.ForCharacters(local, guard) : RootFieldSegment.ForCharacters(cls, guard);
+        cls.BackingLocal is { } local ? LocalRootSegment.ForArea(local, guard) : RootFieldSegment.ForArea(cls, guard);
 
     /// <summary>The STRUCTURAL access path for an item — the <see cref="MemberPlace"/>/<see cref="DynTablePlace"/>
     /// twin of the string <see cref="AccessPath"/>: each chain node is a field segment, each OCCURS level a fixed or

@@ -260,7 +260,7 @@ internal sealed class LinkageBinder(DataBinder data)
     /// have them, the members around it, so every residence §2023:13.18.27.3 SR1b) admits (file, working-storage,
     /// local-storage, linkage) is answered here:
     /// <list type="bullet">
-    /// <item>a Tier-B class (REDEFINES / EXTERNAL / BASED / ADDRESS-OF-taken) → its string backing, plus the
+    /// <item>a Tier-B class (REDEFINES / EXTERNAL / BASED / ADDRESS-OF-taken) → its character area, plus the
     /// <c>StorageCell</c> behind it when the class is cell-backed (a pointer-class member's slot and an
     /// <c>ADDRESS OF</c> both name the cell), plus a BASED class's implicit data-address pointer (every
     /// reference displaces by it, and SET ADDRESS OF / ALLOCATE / FREE write it);</item>
@@ -289,7 +289,7 @@ internal sealed class LinkageBinder(DataBinder data)
     {
         if (g.Class is { Tier: RedefinesTier.StringCanonical } cls)
         {
-            // the class's one storage member: its cell (a field or computed, which the emitter reads off the model through the root), or the string field of a class with none
+            // the class's one storage member: its cell (a field or computed, which the emitter reads off the model through the root), or the character area of a class with none
             yield return cls.IsCellBacked ? new(cls.BackingCellClrName, CallBridgeKind.Cell, g) : new(cls.BackingClrName, CallBridgeKind.Backing, g);
             // An AREA formal's carrier IS this pointer (LinkageFormal.IsArea), so the bridge names the formal too: the one the class
             // is laid over (RedefinesClass.AreaFormal).
