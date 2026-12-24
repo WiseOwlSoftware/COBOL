@@ -32,6 +32,7 @@
   },
   "elements": {
     "A.1-84": "docs/CONFORMANCE.md §7, DOC-A.1-84; measured at --std 2002, 2014 and 2023: a display, a binary and a packed-decimal item are each + or - and the digits, and a sequential file described without FORMAT reads them",
+    "A.1-129": "docs/CONFORMANCE.md §7, DOC-A.1-129; measured at --std 2002, 2014 and 2023: a file written under a CODE-SET clause is opened under an entry without one, which reads the characters of the medium",
     "A.1-159": "docs/CONFORMANCE.md §7, DOC-A.1-159; measured: a report of two pages at every --std is its print lines as text, each ended by the host's newline or the page's form feed, and a program reads it byte by byte as a sequential file",
     "A.1-159-page": "docs/CONFORMANCE.md §7, DOC-A.1-159; measured: the last line of the first of two pages ends with X\"0C\" in place of the newline",
     "A.3-1": "docs/CONFORMANCE.md §2, DOC-A.3-1: Claimed (all four)",
