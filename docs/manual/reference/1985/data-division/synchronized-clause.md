@@ -82,7 +82,6 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 - **DRV-1985-GR-VI.5.13.4-3** (signed derivation): unfalsifiable-under-determination
 - **DRV-1985-GR-VI.5.13.4-4** (signed derivation): unfalsifiable-under-determination
 - **DRV-1989-RV-A.2.19.4-3** (signed derivation): unpopulatable-antecedent
-- **1985-GR-VI.5.13.4-10** (a COBOL-85 rule not supported): [§1985:VI.5.13.4 GR10](../../../../standard/1985/section-vi-5/#vi-5-13-4-gr10)
 
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
