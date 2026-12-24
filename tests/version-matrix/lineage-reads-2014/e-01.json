@@ -102,7 +102,8 @@
     "cited-clause": "§2002:8.5.3 against §2014:8.5.3"
    },
    "2014-GR-9.1.14-p5": {
-    "cited-clause": "§2002:14.8.26 against §2014:14.9.26; §2002:9.1.12 against §2014:9.1.12"
+    "cited-clause": "§2002:14.8.26 against §2014:14.9.26; §2002:9.1.12 against §2014:9.1.12",
+    "cited-table": "table 20"
    },
    "2014-GR-9.4-p1": {
     "cited-clause": "§2002:8.4.2.2 against §2014:8.4.2.2"
@@ -154,7 +155,8 @@
     "standard-arithmetic": "equivalent arithmetic expression"
    },
    "2014-SR-14.8.1.2.1-p2": {
-    "definition-dropped": "restricted pointer (newer: undefined)"
+    "definition-dropped": "restricted pointer (newer: undefined)",
+    "alphabetic-operand": ""
    },
    "2014-SR-14.9.22.2-5": {
     "cited-clause": "§2002:14.7 against §2014:14.8",
@@ -1719,7 +1721,8 @@
      }
     ],
     "flags-answered": {
-     "cited-clause: §2002:14.8.26 against §2014:14.9.26; §2002:9.1.12 against §2014:9.1.12": "I-O status writes 'outside' for 'beyond' and names the Latin letters; OPEN writes file-name-1 for file-name and adds a pointer to two file control rules; the table of permitted openings is the same"
+     "cited-clause: §2002:14.8.26 against §2014:14.9.26; §2002:9.1.12 against §2014:9.1.12": "I-O status writes 'outside' for 'beyond' and names the Latin letters; OPEN writes file-name-1 for file-name and adds a pointer to two file control rules; the table of permitted openings is the same",
+     "cited-table: table 20": "every row of table 20 is the same in both texts"
     }
    },
    {
@@ -2267,7 +2270,8 @@
      }
     ],
     "flags-answered": {
-     "definition-dropped: restricted pointer (newer: undefined)": "a restricted pointer is in both the pointer whose USAGE clause names a type or a prototype"
+     "definition-dropped: restricted pointer (newer: undefined)": "a restricted pointer is in both the pointer whose USAGE clause names a type or a prototype",
+     "alphabetic-operand": "the operands are of class pointer, for which no alphabetic item stands"
     }
    },
    {
@@ -3991,8 +3995,8 @@
   "disputed-different": []
  },
  "imported": {
-  "asked": "34ebf8b2f789816aecdd39d2b59945477afb8354f117baa856c69091d03de59a",
-  "read": "01bebba617cd9fcb233660ec12591530d455cf704ce3e193197b13324bd9a9d6",
+  "asked": "bf4b4a13bae49bd20ec013cc3f5be11c592654657226066687d3cf67d8d6b26c",
+  "read": "322cb025b4d5a928aaaebaa4931fae3f1868b911be9c8beb7b76dfc52015f482",
   "refute": "67698704ae11ecd8a26b1e10b3a748825fde31a629a7afdae5380bc3f66ab750"
  }
 }
