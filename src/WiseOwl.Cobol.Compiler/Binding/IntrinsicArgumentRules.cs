@@ -1890,10 +1890,12 @@ internal static partial class IntrinsicArgumentRules
     /// <para>
     /// ⚠ FAIL-OPEN, like every other arm here: an operand whose class is not statically decidable contributes no
     /// constraint rather than an empty intersection, so an undecidable argument can never turn a legal list into
-    /// a rejected one.
+    /// a rejected one. An operand whose class its own position refuses (<paramref name="refusedPositions"/>) is the same: it has its
+    /// message, and an argument of a class the function does take is not at fault for disagreeing with it (kb/Work PB9125).
     /// </para>
     /// </remarks>
-    public static string? CrossViolation(ArgSchema schema, IReadOnlyList<BoundOperand> args, EditionInfo edition, IntrinsicFunction function)
+    public static string? CrossViolation(ArgSchema schema, IReadOnlyList<BoundOperand> args, IReadOnlySet<int> refusedPositions, EditionInfo edition,
+        IntrinsicFunction function)
     {
         if (schema.Cross == CrossArgRule.None || args.Count < 2) return null;
 
@@ -1904,7 +1906,7 @@ internal static partial class IntrinsicArgumentRules
         CobolClass[]? common = null;
         foreach (int i in governed)
         {
-            if (i >= args.Count) continue;
+            if (i >= args.Count || refusedPositions.Contains(i)) continue;
             var cs = CandidateClasses(args[i]);
             if (cs.Length == 0) continue;                       // not statically decidable — contributes nothing
             // ⛔ TWO NORMALIZATIONS, AND THEY ARE DIFFERENT THINGS — conflating them into the one-case fold

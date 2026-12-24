@@ -1,0 +1,293 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Text.RegularExpressions;
+using WiseOwl.Cobol.Frontend.Preprocessor;
+using Xunit;
+
+namespace WiseOwl.Cobol.Tests.Conformance;
+
+/// <summary>One mistake gives one message, and a second mistake beside it gives its own (kb/Work PB9120 to PB9127). Each program here states its
+/// whole list of messages, as <c>code@line</c>, for the refusals whose consequences reach another entry, another statement or another source unit.
+/// <see cref="RefusedOperandSweepTests"/> holds the statements that name a refused item.</summary>
+public sealed class RefusalConsequenceTests
+{
+    private static void Reports(string expected, string source, params int[] editions)
+    {
+        foreach (int edition in editions)
+        {
+            var errors = EditionHarness.Compile(source, edition, format: InitialReferenceFormat.Free).Diagnostics
+                .Select(message => Regex.Match(message, @"\((\d+),\d+\): error (COBOL\d+)")).Where(m => m.Success)
+                .Select(m => (Line: int.Parse(m.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture), Code: m.Groups[2].Value))
+                .OrderBy(e => e.Line).ThenBy(e => e.Code, StringComparer.Ordinal).Select(e => $"{e.Code}@{e.Line}");
+            Assert.Equal($"{edition}: {expected}", $"{edition}: {string.Join(" ", errors)}");
+        }
+    }
+
+    private static string Program(string data, string statements) => $"""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. P1.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        {data}
+        PROCEDURE DIVISION.
+        M0.
+        {statements}
+            STOP RUN.
+        """.ReplaceLineEndings("\n");
+
+    // ── The level-number (§2023:13.18.33.3 SR5: the values are 1 through 49, 66, 77 and 88; §1985:VI.5.7.3 SR3) ──────────────
+
+    /// <summary>An entry whose level-number is not one has no place in the hierarchy, so F1 has no subordinate entry and its PICTURE is right.</summary>
+    [Theory]
+    [InlineData("78 F2 VALUE 5.")]
+    [InlineData("50 F2 PIC X(3).")]
+    [InlineData("50 F2.")]
+    public void AnInvalidLevelNumber_MakesNoGroupOfTheEntryBeforeIt(string entry) =>
+        Reports("COBOL1746@7", Program($"01 REC1.\n   05 F1 PIC X(3).\n{entry}\n01 AN PIC X(5).", "    MOVE F1 TO AN.\n    MOVE F2 TO AN."), 85, 2002, 2014, 2023);
+
+    [Fact]
+    public void AnInvalidLevelNumber_MakesNoTableElementOfItsEntry() =>
+        Reports("COBOL1746@7", Program("01 REC1.\n   05 F1 PIC X(3) OCCURS 5.\n   50 F2 PIC X(3).\n01 AN PIC X(5).", "    MOVE F2 TO AN."), 85, 2002, 2014, 2023);
+
+    /// <summary>F2's PICTURE has a mistake of its own (§2023:13.18.40.3), and so has the statement (§2023:8.4.2.1).</summary>
+    [Fact]
+    public void AnInvalidLevelNumber_HidesNoOtherMistake() =>
+        Reports("COBOL1746@7 COBOL1934@7 COBOL1639@11", Program("01 REC1.\n   05 F1 PIC X(3).\n50 F2 PIC 9V9V9.\n01 AN PIC X(5).", "    MOVE NOWHERE TO AN."), 85, 2002, 2014, 2023);
+
+    [Theory]
+    [InlineData("50 COLUMN 10 PIC X(5) SOURCE AN.")]
+    [InlineData("88 COLUMN 10 PIC X(5) SOURCE AN.")]
+    public void AnInvalidLevelNumberInAReportGroup_MakesNoGroupOfTheEntryBeforeIt(string entry) =>
+        Reports("COBOL1746@17", $"""
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. P1.
+            ENVIRONMENT DIVISION.
+            INPUT-OUTPUT SECTION.
+            FILE-CONTROL.
+                SELECT PFL ASSIGN "pf".
+            DATA DIVISION.
+            FILE SECTION.
+            FD PFL REPORT IS R1.
+            WORKING-STORAGE SECTION.
+            01 AN PIC X(5).
+            REPORT SECTION.
+            RD R1 PAGE LIMIT 60 LINES.
+            01 D1 TYPE DETAIL.
+               05 LINE PLUS 1.
+                  10 COLUMN 1 PIC X(5) SOURCE AN.
+                  {entry}
+            PROCEDURE DIVISION.
+            M0. STOP RUN.
+            """, 85, 2002, 2023);
+
+    // ── Parameter conformance (§2023:14.8.2.3.2, §2023:14.8.3.3) ─────────────────────────────────────────────────────────────
+
+    private static string Function(string a, string b) => $"""
+        IDENTIFICATION DIVISION. FUNCTION-ID. FU.
+        DATA DIVISION. LINKAGE SECTION.
+        01 A {a}.
+        01 B {b}.
+        01 R PIC 9(3).
+        PROCEDURE DIVISION USING A B RETURNING R.
+        F0. GOBACK.
+        END FUNCTION FU.
+        IDENTIFICATION DIVISION. PROGRAM-ID. PM.
+        ENVIRONMENT DIVISION. CONFIGURATION SECTION. REPOSITORY. FUNCTION FU.
+        DATA DIVISION. WORKING-STORAGE SECTION.
+        01 X PIC X(5). 01 N PIC 9(3).
+        PROCEDURE DIVISION.
+        M0.
+            MOVE FU(X X) TO N.
+            MOVE FU(X X) TO N.
+        END PROGRAM PM.
+        """;
+
+    /// <summary>What a refused formal parameter requires of its argument is not known; a formal parameter beside it is compared as ever.</summary>
+    [Fact]
+    public void ARefusedFormalParameter_IsComparedWithNoArgument()
+    {
+        Reports("COBOL0808@3", Function("PIC Q", "PIC X(5)"), 2002, 2014, 2023);
+        Reports("COBOL0808@3 COBOL2470@15 COBOL2470@16", Function("PIC Q", "PIC 9(3)"), 2002, 2014, 2023);
+    }
+
+    [Fact]
+    public void ARefusedFormalParameterOfAMethod_IsComparedWithNoArgument() =>
+        Reports("COBOL5999@4", """
+            IDENTIFICATION DIVISION. CLASS-ID. C1.
+            OBJECT. PROCEDURE DIVISION.
+            METHOD-ID. M. DATA DIVISION. LINKAGE SECTION.
+            01 A TYPE NOTY.
+            01 R PIC 9(3).
+            PROCEDURE DIVISION USING A RETURNING R.
+            END METHOD M.
+            END OBJECT. END CLASS C1.
+            IDENTIFICATION DIVISION. PROGRAM-ID. PM.
+            ENVIRONMENT DIVISION. CONFIGURATION SECTION. REPOSITORY. CLASS C1.
+            DATA DIVISION. WORKING-STORAGE SECTION. 01 O USAGE OBJECT REFERENCE C1.
+            01 X PIC X(5). 01 N PIC 9(3).
+            PROCEDURE DIVISION.
+            M0.
+            INVOKE O "M" USING X RETURNING N.
+            END PROGRAM PM.
+            """, 2002, 2014, 2023);
+
+    [Theory]
+    [InlineData("PIC Q", "PIC 9(3)", "COBOL0808@3")]
+    [InlineData("PIC X(5)", "PIC Q", "COBOL0808@4")]
+    public void ARefusedItemOfAProgramPrototype_IsComparedWithNoOperand(string a, string r, string expected) =>
+        Reports(expected, $"""
+            IDENTIFICATION DIVISION. PROGRAM-ID. PR IS PROTOTYPE.
+            DATA DIVISION. LINKAGE SECTION.
+            01 A {a}.
+            01 R {r}.
+            PROCEDURE DIVISION USING A RETURNING R.
+            END PROGRAM PR.
+            IDENTIFICATION DIVISION. PROGRAM-ID. PM.
+            ENVIRONMENT DIVISION. CONFIGURATION SECTION. REPOSITORY. PROGRAM PR.
+            DATA DIVISION. WORKING-STORAGE SECTION.
+            01 X PIC X(5). 01 N PIC 9(3).
+            PROCEDURE DIVISION.
+            M0.
+            CALL PR USING X RETURNING N.
+            END PROGRAM PM.
+            """, 2002, 2014, 2023);
+
+    [Fact]
+    public void ARefusedFormalParameterOfAnOverriddenMethod_IsComparedWithNone() =>
+        Reports("COBOL0808@4", """
+            IDENTIFICATION DIVISION. CLASS-ID. C0.
+            OBJECT. PROCEDURE DIVISION.
+            METHOD-ID. M. DATA DIVISION. LINKAGE SECTION.
+            01 A PIC Q.
+            01 R PIC 9(3).
+            PROCEDURE DIVISION USING A RETURNING R.
+            END METHOD M.
+            END OBJECT. END CLASS C0.
+            IDENTIFICATION DIVISION. CLASS-ID. C1 INHERITS FROM C0.
+            ENVIRONMENT DIVISION. CONFIGURATION SECTION. REPOSITORY. CLASS C0.
+            OBJECT. PROCEDURE DIVISION.
+            METHOD-ID. M OVERRIDE. DATA DIVISION. LINKAGE SECTION. 01 A PIC X(5). 01 R PIC 9(3).
+            PROCEDURE DIVISION USING A RETURNING R.
+            END METHOD M.
+            END OBJECT. END CLASS C1.
+            """, 2002, 2014, 2023);
+
+    // ── The items a file description names (§2023:12.4.5.13.3 SR2, §2023:13.18.43.3 SR6) ─────────────────────────────────────
+
+    [Theory]
+    [InlineData("PIC Q(3)", "PIC Q(3)", "COBOL0808@6 COBOL0808@7")]
+    [InlineData("PIC Q(3)", "PIC X(3)", "COBOL2922@5 COBOL0808@6")]
+    [InlineData("PIC X(3)", "PIC Q(3)", "COBOL0863@3 COBOL0808@7")]
+    public void ARefusedItemThatAFileNames_IsNotJudgedAsOne(string key, string size, string expected) =>
+        Reports(expected, $"""
+            IDENTIFICATION DIVISION. PROGRAM-ID. P1.
+            ENVIRONMENT DIVISION. INPUT-OUTPUT SECTION. FILE-CONTROL.
+            SELECT FB ASSIGN "B" ORGANIZATION RELATIVE ACCESS DYNAMIC RELATIVE KEY RK.
+            DATA DIVISION. FILE SECTION.
+            FD FB RECORD VARYING FROM 5 TO 10 DEPENDING ON RV. 01 RB PIC X(10).
+            WORKING-STORAGE SECTION. 01 RK {key}.
+            01 RV {size}.
+            PROCEDURE DIVISION.
+            M0. STOP RUN.
+            """, 85, 2002, 2014, 2023);
+
+    // ── INHERITS (§2023:11.3, §2023:11.6) ───────────────────────────────────────────────────────────────────────────────────
+
+    /// <summary>What a class inherits from an undefined class is not known, so no method is missing from it. A name that identifies nothing
+    /// is a mistake all the same.</summary>
+    [Theory]
+    [InlineData("INVOKE SELF \"Q\".", "COBOL0821@1")]
+    [InlineData("INVOKE NOWHERE \"Q\".", "COBOL0821@1 COBOL0823@5")]
+    public void AnUndefinedSuperclass_LeavesTheMethodsUndecided(string statement, string expected) =>
+        Reports(expected, $"""
+            IDENTIFICATION DIVISION. CLASS-ID. C1 INHERITS FROM NOBASE.
+            OBJECT. PROCEDURE DIVISION.
+            METHOD-ID. M OVERRIDE. PROCEDURE DIVISION.
+            INVOKE SUPER "M".
+            {statement}
+            END METHOD M.
+            END OBJECT. END CLASS C1.
+            """, 2002, 2014, 2023);
+
+    [Fact]
+    public void AClientOfAClassWithAnUndefinedSuperclass_IsToldNothing() =>
+        Reports("COBOL0821@1", """
+            IDENTIFICATION DIVISION. CLASS-ID. C1 INHERITS FROM NOBASE.
+            OBJECT. PROCEDURE DIVISION.
+            METHOD-ID. M. PROCEDURE DIVISION. CONTINUE. END METHOD M.
+            END OBJECT. END CLASS C1.
+            IDENTIFICATION DIVISION. PROGRAM-ID. PM.
+            ENVIRONMENT DIVISION. CONFIGURATION SECTION. REPOSITORY. CLASS C1.
+            DATA DIVISION. WORKING-STORAGE SECTION. 01 O USAGE OBJECT REFERENCE C1.
+            PROCEDURE DIVISION. M0.
+            INVOKE C1 "NEW" RETURNING O.
+            INVOKE O "INHERITED".
+            STOP RUN.
+            END PROGRAM PM.
+            """, 2002, 2014, 2023);
+
+    [Fact]
+    public void AnUndefinedInheritedInterface_LeavesTheMethodsUndecided() =>
+        Reports("COBOL0840@1", """
+            IDENTIFICATION DIVISION. INTERFACE-ID. I1 INHERITS FROM NOIF.
+            PROCEDURE DIVISION.
+            METHOD-ID. A. PROCEDURE DIVISION. END METHOD A.
+            END INTERFACE I1.
+            IDENTIFICATION DIVISION. PROGRAM-ID. PM.
+            ENVIRONMENT DIVISION. CONFIGURATION SECTION. REPOSITORY. INTERFACE I1.
+            DATA DIVISION. WORKING-STORAGE SECTION. 01 OI USAGE OBJECT REFERENCE I1.
+            PROCEDURE DIVISION. M0.
+            INVOKE OI "Z".
+            STOP RUN.
+            END PROGRAM PM.
+            """, 2002, 2014, 2023);
+
+    /// <summary>Each class of the circle inherits from itself (§2023:11.3.3 SR4), and its INHERITS clause says so once.</summary>
+    [Fact]
+    public void ACircleOfSuperclasses_IsReportedAtItsClausesAlone() =>
+        Reports("COBOL2791@1 COBOL2791@6", """
+            IDENTIFICATION DIVISION. CLASS-ID. C1 INHERITS FROM C2.
+            ENVIRONMENT DIVISION. CONFIGURATION SECTION. REPOSITORY. CLASS C2.
+            OBJECT. PROCEDURE DIVISION.
+            METHOD-ID. M OVERRIDE. PROCEDURE DIVISION. INVOKE SUPER "M". END METHOD M.
+            END OBJECT. END CLASS C1.
+            IDENTIFICATION DIVISION. CLASS-ID. C2 INHERITS FROM C1.
+            ENVIRONMENT DIVISION. CONFIGURATION SECTION. REPOSITORY. CLASS C1.
+            OBJECT. PROCEDURE DIVISION.
+            METHOD-ID. M OVERRIDE. PROCEDURE DIVISION. INVOKE SUPER "M". END METHOD M.
+            END OBJECT. END CLASS C2.
+            """, 2002, 2014, 2023);
+
+    // ── MOVE (§2023:14.9.25.3 SR1 and Table 16) ─────────────────────────────────────────────────────────────────────────────
+
+    /// <summary>An index data item is no operand of MOVE, and Table 16 has no row or column for it. SPACE is no sender for a numeric receiver
+    /// (Table 16), which is a mistake of its own.</summary>
+    [Theory]
+    [InlineData("MOVE IDX TO AL.", "COBOL0809@10")]
+    [InlineData("MOVE SPACE TO IDX.", "COBOL0809@10")]
+    [InlineData("MOVE SPACE TO IDX NU.", "COBOL0809@10 COBOL0819@10")]
+    public void AnIndexDataItemInAMove_DrawsOneMessage(string statement, string expected) =>
+        Reports(expected, Program("01 IDX USAGE INDEX.\n01 AL PIC A(5).\n01 NU PIC 9(5).", statement), 85, 2002, 2014, 2023);
+
+    // ── The type of a function (§2023:15.59.3 AR1 and AR2) ──────────────────────────────────────────────────────────────────
+
+    /// <summary>MAX has the type of its arguments, so arguments that are refused give it none.</summary>
+    [Fact]
+    public void AFunctionWithRefusedArguments_HasNoTypeToMove()
+    {
+        const string data = "01 BO PIC 1(5).\n01 NU PIC 9(5).\n01 AN PIC X(5).";
+        Reports("COBOL1627@10", Program(data, "    MOVE FUNCTION MAX(BO \"1\") TO AN."), 2002, 2014, 2023);
+        Reports("COBOL1627@10 COBOL1639@10", Program(data, "    MOVE FUNCTION MAX(BO \"1\") TO AN NOWHERE."), 2002, 2014, 2023);
+        // No argument here is of an excluded class, so the disagreement (AR2) is the mistake.
+        Reports("COBOL1627@8", Program("01 NU PIC 9(5).\n01 AN PIC X(5).", "").Replace("M0.\n", "M0. MOVE FUNCTION MAX(NU \"1\") TO AN.\n", StringComparison.Ordinal), 85, 2002, 2014, 2023);
+    }
+
+    // ── SEARCH ALL (§2023:14.9.37.3 SR8) ────────────────────────────────────────────────────────────────────────────────────
+
+    /// <summary>The table's KEY phrase names nothing, so which items it names is not known.</summary>
+    [Theory]
+    [InlineData("SEARCH ALL F WHEN F1(UI) = \"A\" CONTINUE.", "COBOL2353@5")]
+    [InlineData("SEARCH ALL F WHEN F1(UI) = NOWHERE CONTINUE.", "COBOL2353@5 COBOL1639@8")]
+    public void ARefusedKeyPhrase_IsNotAskedForItsKeys(string statement, string expected) =>
+        Reports(expected, Program("01 U. 05 F OCCURS 3 ASCENDING KEY NOK INDEXED BY UI. 10 F1 PIC X.", statement), 85, 2002, 2014, 2023);
+}
