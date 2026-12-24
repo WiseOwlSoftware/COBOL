@@ -7,23 +7,17 @@
       *> kb/Work PB5669 - §2023:8.4.3.2.3 SR14 restricts "subscripting and the leftmost position in a reference modification of
       *>   argument-1" to numeric literals for a bit argument passed BY REFERENCE, and says nothing of the length, so
       *>   B16 (9:L) with the data-name L as its length is legal. The leftmost position 9 is on a byte boundary, and the slice
-      *>   conforms to the bit group formal of the same eight positions (§2023:14.8.2.3.2, "Additionally" b). The function
-      *>   shows the second byte of B16, in two halves: 1010 0011. §2002:8.4.2.2.2 SR12 and §2014:8.4.2.2.2 SR14 restrict the
+      *>   conforms to the ANY LENGTH formal, whose length "is considered to match the length of the corresponding argument"
+      *>   (§2023:14.8.2.3.2). The function returns the second byte of B16, 10100011. §2002:8.4.2.2.2 SR12 and §2014:8.4.2.2.2 SR14 restrict the
       *>   whole reference modification: pb5669-function-arg-bit-slice-length-data-name-refused.
        IDENTIFICATION DIVISION.
        FUNCTION-ID. N5669FF.
        DATA DIVISION.
-       LOCAL-STORAGE SECTION.
-       01 W-B PIC 1(4).
        LINKAGE SECTION.
        01 L-G PIC 1 USAGE BIT ANY LENGTH.
-       01 L-R PIC X(9).
+       01 L-R PIC 1(8).
        PROCEDURE DIVISION USING BY REFERENCE L-G RETURNING L-R.
-           MOVE SPACES TO L-R
-           MOVE L-G (1:4) TO W-B
-           MOVE W-B TO L-R (1:4)
-           MOVE L-G (5:4) TO W-B
-           MOVE W-B TO L-R (6:4)
+           MOVE L-G TO L-R
            GOBACK.
        END FUNCTION N5669FF.
        IDENTIFICATION DIVISION.
@@ -37,10 +31,14 @@
        01 L PIC 9(2) VALUE 8.
        01 BG.
           05 B16 PIC 1(16) USAGE BIT VALUE B"1111000010100011".
-       01 WR PIC X(9).
+       01 WR PIC 1(8).
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE FUNCTION N5669FF (B16 (9:L)) TO WR
-           DISPLAY "R=" WR
+           IF WR = B"10100011"
+              DISPLAY "R=SECOND BYTE"
+           ELSE
+              DISPLAY "R=OTHER"
+           END-IF
            STOP RUN.
        END PROGRAM N5669FM.
