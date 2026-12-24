@@ -971,8 +971,9 @@ internal sealed class BinderDriver
         bool raising = !edition.HasErrors;
         foreach (var proto in units)
         {
-            if (!proto.IsPrototype) continue;
-            // The definition, else the group's first prototype of the same externalized name.
+            // A prototype written inside a program is refused where it stands (§2023:10.6.1); it is no compilation unit to pair.
+            if (!proto.IsPrototype || proto.Parent is not null) continue;
+            // The definition, else the group's first prototype of the same externalized name, which may be this one.
             var definition = units.Where(d => d.Parent is null && d.IsFunction == proto.IsFunction
                     && WiseOwl.Cobol.Runtime.ExternalizedNames.Same(d.ExternalizedName, proto.ExternalizedName))
                 .OrderBy(static d => d.IsPrototype).First();
