@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 14.6.13.2-Incompatible-data", "cause": "non-portable-test", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.6.13.2-Incompatible-data"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.6.13.2-Incompatible-data"}}}
+{"verdict": "FAIL", "bucket": "output: 14.6.13.2-Incompatible-data", "cause": "non-portable-test"}

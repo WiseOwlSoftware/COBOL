@@ -3,7 +3,6 @@
       *> rules: [GR-13.16.4-1, GR-13.16.4-2]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.16.4 GR1, GR2: a group subordinate to a bit group or
       *> to a national group, without a GROUP-USAGE clause, has the

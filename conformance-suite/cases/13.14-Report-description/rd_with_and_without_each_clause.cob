@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.14.2: RD report-name-1 [ IS GLOBAL ] [ code-clause ]
       *> [ control-clause ] [ page-clause ] . R1 has every clause and

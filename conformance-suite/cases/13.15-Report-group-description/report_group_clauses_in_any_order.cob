@@ -6,7 +6,6 @@
       *> accept: {from: 2023}
       *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.15.3 SR2: "The entry-name clause shall immediately
       *> follow the level-number. All other clauses may be written in
