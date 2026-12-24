@@ -2,7 +2,6 @@
       *> id: 2002-SR-12_2_6_2-15-2
       *> rules: [2002-SR-12.2.6.2-15]
       *> accept: [2002]
-      *> requires: [A.1-184-ebcdic]
       *> source-format: fixed
       *> portable: unverified
       *>---

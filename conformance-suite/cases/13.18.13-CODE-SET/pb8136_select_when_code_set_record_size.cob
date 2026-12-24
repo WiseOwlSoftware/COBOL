@@ -6,7 +6,7 @@
       *>    2002-GR-14.8.33.3-16]
       *> accept: {from: 2002}
       *> constructs: [select-when-clause-2002]
-      *> requires: [A.1-184-ebcdic, A.3-27, A.3-32, A.3-35, A.4.8, A.4.13]
+      *> requires: [A.3-27, A.3-32, A.3-35, A.4.8, A.4.13]
       *> source-format: fixed
       *> portable: unverified
       *>---

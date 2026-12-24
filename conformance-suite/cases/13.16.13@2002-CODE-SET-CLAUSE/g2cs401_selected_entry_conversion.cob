@@ -2,7 +2,7 @@
       *> id: g2cs401_selected_entry_conversion
       *> rules: [2002-GR-13.16.13.3-4, 2014-GR-9.1.1-p6]
       *> accept: [2002, 2014]
-      *> requires: [A.1-184-ebcdic, A.3-27, A.4.8, A.4.13]
+      *> requires: [A.3-27, A.4.8, A.4.13]
       *> source-format: fixed
       *> portable: unverified
       *>---

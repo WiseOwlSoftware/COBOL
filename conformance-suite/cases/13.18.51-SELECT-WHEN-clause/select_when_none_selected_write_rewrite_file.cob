@@ -2,7 +2,7 @@
 *> id: select_when_none_selected_write_rewrite_file
 *> rules: [GR-13.18.51.4-4, 2014-GR-13.18.51.3-4]
 *> accept: {from: 2014}
-*> requires: [A.1-184-ebcdic, A.3-27, A.3-32, A.3-35, A.4.8, A.4.13]
+*> requires: [A.3-27, A.3-32, A.3-35, A.4.8, A.4.13]
 *> source-format: free
 *> portable: unverified
 *>---

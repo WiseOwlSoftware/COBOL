@@ -4,7 +4,7 @@
       *>    2002-GR-13.16.13.3-6, 2014-GR-13.18.13.3-3,
       *>    2014-GR-13.18.13.3-6]
       *> accept: {from: 2002}
-      *> requires: [A.1-184-ebcdic, A.3-27, A.3-32, A.3-35]
+      *> requires: [A.3-27, A.3-32, A.3-35]
       *> source-format: fixed
       *>---
       *> §2023:13.18.13.4 GR3: with no SELECT WHEN clause "the specified
@@ -13,16 +13,17 @@
       *> by its associated coded character, on input each coded
       *> character by its native one. (§2014:13.18.13.3 and
       *> §2002:13.16.13.3 GR3 and GR6 are the same rules.)
-      *> The code-name EBCDIC is the implementor's (§2023:12.3.7.3
-      *> SR15). Its A is hexadecimal C1, B C2, 0 to 9 are F0 to F9, - is
-      *> 60 and + is 4E, where the native set is ISO/IEC 646.
+      *> The names of code sets are the implementor's (§2023:12.3.7.3
+      *> SR15): SUITE-CODE-NAME is one whose codes for the characters
+      *> used here are not the native ones. The codes are not shown.
       *> F has two record descriptions: a text item and a number with a
       *> separate sign, and one elementary item. B reads the same file
-      *> with no CODE-SET clause, so it shows what is on the medium:
-      *>   AB-12   C1 C2 60 F1 F2
-      *>   BA21+   C2 C1 F2 F1 4E
-      *> F reads its own records back. Then a REWRITE replaces -12 by
-      *> +34, and the medium is read once more: C1 C2 4E F3 F4.
+      *> with no CODE-SET clause, so it gives what is on the medium: no
+      *> character of either record has its native code, and A, B, 1 and
+      *> 2 have the same code in both records. F reads its own records
+      *> back. Then a REWRITE replaces -12 by +34, and the medium is
+      *> read once more: again no character has its native code, and
+      *> the + is that of the second record.
       *> Fails if the clause is ignored, if one direction is not
       *> converted, or if an item after the first of a record, or the
       *> second record description, is left out.
@@ -31,7 +32,7 @@
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        SPECIAL-NAMES.
-           ALPHABET EBC IS EBCDIC.
+           ALPHABET OTHER-SET IS SUITE-CODE-NAME.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT F ASSIGN TO "s23csev.dat"
@@ -40,7 +41,7 @@
                ORGANIZATION IS SEQUENTIAL.
        DATA DIVISION.
        FILE SECTION.
-       FD  F CODE-SET IS EBC.
+       FD  F CODE-SET IS OTHER-SET.
        01  F-ONE.
            05  F-A PIC X(2).
            05  F-N PIC S99 SIGN IS LEADING SEPARATE CHARACTER.
@@ -48,7 +49,14 @@
        FD  B.
        01  B-REC PIC X(5).
        WORKING-STORAGE SECTION.
-       01  W-AS-EXPECTED PIC X(5).
+       01  T-NATIVE.
+           05  N-1 PIC X(5) VALUE "AB-12".
+           05  N-2 PIC X(5) VALUE "BA21+".
+       01  T-MEDIUM.
+           05  M-1 PIC X(5).
+           05  M-2 PIC X(5).
+       01  I PIC 99.
+       01  SAME-CODES PIC 99.
        PROCEDURE DIVISION.
        MAIN-P.
            OPEN OUTPUT F.
@@ -58,8 +66,15 @@
            MOVE "BA21+" TO F-TWO.
            WRITE F-TWO.
            CLOSE F.
-           MOVE X"C1C260F1F2" TO W-AS-EXPECTED.
            PERFORM MEDIUM-P.
+           IF M-1 (1:1) = M-2 (2:1) AND M-1 (2:1) = M-2 (1:1)
+                   AND M-1 (4:1) = M-2 (4:1)
+                   AND M-1 (5:1) = M-2 (3:1)
+                   AND M-1 (3:1) NOT = M-2 (5:1)
+               DISPLAY "ONE CODE FOR ONE CHARACTER"
+           ELSE
+               DISPLAY "CODES MIXED"
+           END-IF.
            OPEN INPUT F.
            READ F AT END DISPLAY "NO RECORD" END-READ.
            DISPLAY "READ BACK " F-ONE.
@@ -71,20 +86,33 @@
            MOVE +34 TO F-N.
            REWRITE F-ONE.
            CLOSE F.
-           MOVE X"C1C24EF3F4" TO W-AS-EXPECTED.
+           MOVE "AB+34" TO N-1.
            PERFORM MEDIUM-P.
+           IF M-1 (3:1) = M-2 (5:1)
+               DISPLAY "THE SIGN IS REWRITTEN"
+           ELSE
+               DISPLAY "THE SIGN IS NOT REWRITTEN"
+           END-IF.
+           OPEN INPUT F.
+           READ F AT END DISPLAY "NO RECORD" END-READ.
+           DISPLAY "READ BACK " F-ONE.
+           CLOSE F.
            STOP RUN.
        MEDIUM-P.
            OPEN INPUT B.
            READ B AT END DISPLAY "NO RECORD" END-READ.
-           PERFORM SHOW-P.
+           MOVE B-REC TO M-1.
            READ B AT END DISPLAY "NO RECORD" END-READ.
-           MOVE X"C2C1F2F14E" TO W-AS-EXPECTED.
-           PERFORM SHOW-P.
+           MOVE B-REC TO M-2.
            CLOSE B.
-       SHOW-P.
-           IF B-REC = W-AS-EXPECTED
-               DISPLAY "MEDIUM CONVERTED"
+           MOVE 0 TO SAME-CODES.
+           PERFORM VARYING I FROM 1 BY 1 UNTIL I > 10
+               IF T-MEDIUM (I:1) = T-NATIVE (I:1)
+                   ADD 1 TO SAME-CODES
+               END-IF
+           END-PERFORM.
+           IF SAME-CODES = 0
+               DISPLAY "EVERY CHARACTER CONVERTED"
            ELSE
-               DISPLAY "MEDIUM NOT CONVERTED [" B-REC "]"
+               DISPLAY "CHARACTERS NOT CONVERTED"
            END-IF.

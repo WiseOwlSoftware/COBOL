@@ -34,9 +34,7 @@ WHAT THE IMPLEMENTOR DEFINES AND A TEST ASSUMES has a name of the same kind (`AS
 report file, for a test that reads one back. No edition says how the print lines stand in the file, so a test that opens it under a
 second file description entry, or has the harness compare it (`output-file`), assumes a form. The claim of the name is that form,
 and a profile makes it from a measurement. The program text shows the reading back (`_reads_report_back`), so it is found and refused
-like an element's syntax. `A.1-184-ebcdic`, the code-name EBCDIC, is found the same way: no edition names a code-name, and the coded
-character sets it does name may all be the native one (§2023:12.3.7.4 GR7c), so only a code-name shows that a CODE-SET clause converts.
-`A.1-159-page`, the form feed that ends a page, is the author's to state: many programs skip a form feed, or
+like an element's syntax. `A.1-159-page`, the form feed that ends a page, is the author's to state: many programs skip a form feed, or
 end a line at one, and depend on none, and only the expected result shows whether a form feed marks a page.
 
 A.3-46, the ability to detect a level-3 exception condition, is no phrase's: a test needs it when its expected result does.
@@ -73,7 +71,6 @@ import config  # noqa: E402  (this directory's: the element a declared terminati
 ANNEX: dict[str, dict[str, str]] = {
     "A.1-159": {"85": "p.XVII-92 item 73", "2002": "B.1 item 126", "2014": "A.1 item 140", "2023": "A.1 item 159"},
     "A.1-159-page": {"85": "p.XVII-92 item 73", "2002": "B.1 item 126", "2014": "A.1 item 140", "2023": "A.1 item 159"},
-    "A.1-184-ebcdic": {"85": "p.XVII-88 item 14", "2002": "B.1 item 147", "2014": "A.1 item 164", "2023": "A.1 item 184"},
     "A.3-1": {"2014": "A.3 item 1", "2023": "A.3 item 1"},
     "A.3-2": {"2014": "A.3 item 2", "2023": "A.3 item 2"},
     "A.3-3": {"2014": "A.3 item 3", "2023": "A.3 item 3"},
@@ -138,13 +135,11 @@ ANNEX: dict[str, dict[str, str]] = {
 #: The names whose item is the implementor's to define (§2023:A.1, §2014:A.1, §2002:B.1, §1985:p.XVII-87): name -> the form a
 #: test that names it assumes, which is what a profile's claim says of the compiler. An item whose values the standard
 #: enumerates is no such name: `implementor-defined.json` has an expected output for each (§3.3).
-READ_BACK, PAGE_MARK, EBCDIC = "A.1-159", "A.1-159-page", "A.1-184-ebcdic"
+READ_BACK, PAGE_MARK = "A.1-159", "A.1-159-page"
 ASSUMED: dict[str, str] = {
     READ_BACK: "a report file is its print lines as text, each line's characters from column 1 and a line end at each line "
                "advance, and a program reads it as a sequential file",
     PAGE_MARK: "a page of a report file ends at a form feed",
-    EBCDIC: "EBCDIC is a code-name of the ALPHABET clause, and names a character set where the space is X'40', + X'4E', - X'60', the "
-            "letters A to I X'C1' to X'C9', J to R X'D1' to X'D9', S to Z X'E2' to X'E9' and the digits X'F0' to X'F9'",
 }
 
 #: An element the 2023 annexes do not name: its construct row (whose `optionalIn` lists the editions) -> the phrases that
@@ -259,7 +254,6 @@ PHRASES: tuple[tuple[str, tuple[str, ...]], ...] = (
     (r"DEFAULT ROUNDED", ("A.3-9",)), (r"INTERMEDIATE ROUNDING", ("A.3-10",)), (r"(?<!DEFAULT )ROUNDED MODE", ("A.3-14",)),  # a statement's ROUNDED phrase, not the DEFAULT ROUNDED clause
     (r"ORDER TABLE", ("A.3-25",)),
     (r"DELIMITER (?:IS )?STANDARD-1", ("A.3-26",)),
-    (r"ALPHABET [^ ]+ (?:(?:FOR )?ALPHANUMERIC )?(?:IS )?EBCDIC", (EBCDIC,)),
 )
 #: The words of Report Writer other than those of the LINAGE clause.
 _REPORT_WRITER = re.compile(r"(?<![^ ])(?:REPORT SECTION|INITIATE|GENERATE|TERMINATE|PAGE-COUNTER|LINE-COUNTER|SUPPRESS PRINTING|REPORTS? (?:IS|ARE))(?![^ ])")

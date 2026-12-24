@@ -8,7 +8,7 @@
 *>    DOC-A.3-27, 2014-GR-8.3.1.1.2.2-p1, 2014-GR-9.1.1-p6,
 *>    2014-GR-13.18.13.3-2]
 *> accept: {from: 2002}
-*> requires: [A.1-184-ebcdic, A.3-27]
+*> requires: [A.3-27]
 *> source-format: free
 *> portable: unverified
 *>---
