@@ -2,12 +2,9 @@
 *> id: case_functions_follow_the_locale_classes
 *> rules: [RV-15.57.4-3, RV-15.97.4-3, 2014-RV-15.53.3-3, 2014-RV-15.90.3-3]
 *> accept: {from: 2014}
-*> requires: [A.4.9]
+*> requires: [A.3-46, A.4.9]
 *> source-format: free
-*> portable: unverified
 *>---
-*> Unverified: it waits for PB9016. The program is portable, and WiseOwl fails it until that change is merged: under a locale
-*> the case functions and the class conditions read two tables.
 *> §2014:15.53.3 RV3 and §2014:15.90.3 RV3: when a locale is in effect for character classification, the correspondence of the
 *> letters "is determined from locale category LC_CTYPE". The class conditions ALPHABETIC-LOWER and ALPHABETIC-UPPER read the
 *> same category of the same locale (§2014:12.3.5.3 GR7). In it (ISO/IEC 9945, §2014:8.2) the conversion to uppercase names
@@ -46,13 +43,13 @@ M1.
     STOP RUN.
 ONE-CHAR.
     MOVE FUNCTION UPPER-CASE (C) TO D
-    MOVE D (1:1) TO D1
+    MOVE FUNCTION UPPER-CASE (C) TO D1
     IF D (2:2) = SPACES AND D1 NOT = C
        AND (C IS NOT ALPHABETIC-LOWER OR D1 IS NOT ALPHABETIC-UPPER)
         ADD 1 TO BAD-UP
     END-IF
     MOVE FUNCTION LOWER-CASE (C) TO D
-    MOVE D (1:1) TO D1
+    MOVE FUNCTION LOWER-CASE (C) TO D1
     IF D (2:2) = SPACES AND D1 NOT = C
        AND (C IS NOT ALPHABETIC-UPPER OR D1 IS NOT ALPHABETIC-LOWER)
         ADD 1 TO BAD-LO
