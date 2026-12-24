@@ -1,0 +1,5 @@
+{"rule-digest": "ab8032edd71337bc",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "suite23_group_of_units_with_directives", "test-digest": "0c7d7433ae241561", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c9-12"}]}

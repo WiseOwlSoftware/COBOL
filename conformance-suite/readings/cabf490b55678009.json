@@ -1,0 +1,5 @@
+{"rule-digest": "cabf490b55678009",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb1403_letterless_words_by_type", "test-digest": "2f65700860da5778", "shows": ["rule"], "how": "read", "reader": "calibration: fable, opus and sonnet agree"}]}

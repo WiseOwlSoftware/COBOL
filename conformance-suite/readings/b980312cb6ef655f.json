@@ -1,0 +1,5 @@
+{"rule-digest": "b980312cb6ef655f",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "user_words_of_the_gujarati_row", "test-digest": "de1c7503589b7a22", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c4-7"}]}

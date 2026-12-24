@@ -1,0 +1,5 @@
+{"rule-digest": "43480222882236c6",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1_vldi_reduce_regrow", "test-digest": "a88e6957d2a4adfd", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c8b"}]}

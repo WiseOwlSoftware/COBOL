@@ -1,0 +1,5 @@
+{"rule-digest": "32730a9e32ad58ef",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "separators_are_not_the_value", "test-digest": "e2b5d251b34ae8e8", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c8a"}]}

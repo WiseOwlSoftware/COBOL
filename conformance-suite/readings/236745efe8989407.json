@@ -1,0 +1,6 @@
+{"rule-digest": "236745efe8989407",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-8_3_1_2_5_2-4", "test-digest": "b5b42ff2b8a365c6", "shows": [], "how": "read", "reader": "refute-tests-a1-c8a"},
+  {"test": "all-of-a-word-that-is-no-symbolic-character", "test-digest": "51cd0c1f94e7ab31", "shows": ["rule"], "how": "read", "reader": "reread-A-verdicts"}]}

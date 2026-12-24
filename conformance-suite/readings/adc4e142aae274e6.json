@@ -1,0 +1,5 @@
+{"rule-digest": "adc4e142aae274e6",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "g2opr01_property_named_in_repository", "test-digest": "53031dfbff63d282", "shows": [], "how": "read", "reader": "refute-tests-a1-c8a"}]}

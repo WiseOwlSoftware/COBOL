@@ -1,0 +1,5 @@
+{"rule-digest": "6e115e02c1130391",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb6888-rel-exception-not-invalid-key-85", "test-digest": "72b6bd576043d94f", "shows": ["rule"], "how": "read", "reader": "calibration: fable, opus and sonnet agree"}]}

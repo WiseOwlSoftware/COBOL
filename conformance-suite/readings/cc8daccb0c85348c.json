@@ -1,0 +1,5 @@
+{"rule-digest": "cc8daccb0c85348c",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "alphanumeric_group_is_treated_as_display", "test-digest": "8af9dc65659bb5d1", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c8b"}]}

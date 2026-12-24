@@ -1,0 +1,5 @@
+{"rule-digest": "85bc40ccbfe79801",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "SR-7_2_3_3-13", "test-digest": "3802567196ad0d88", "shows": [], "how": "read", "reader": "refute-tests-a1-c4-7"}]}

@@ -1,0 +1,5 @@
+{"rule-digest": "1681b39a36f0473a",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "exponentiation_operand_1_is_the_base", "test-digest": "634a7f0e38cc67b0", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c8b"}]}

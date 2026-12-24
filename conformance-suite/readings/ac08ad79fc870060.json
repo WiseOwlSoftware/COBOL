@@ -1,0 +1,5 @@
+{"rule-digest": "ac08ad79fc870060",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "user_words_of_the_arabic_row", "test-digest": "b4d43723d0dc719c", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c4-7"}]}
