@@ -21,7 +21,7 @@ public sealed partial class OneFaultOneDiagnosticTests
     {
         // §2002:15.23.1 and §2014:15.25.1 — EXCEPTION-FILE has no argument before COBOL-2023, so the edition gate is the one report: the
         // rule that argument-1 names a file connector (§2023:15.28.3 AR1) is asked where the edition has it.
-        { "exception-file-argument-2002", 2002, "(9,12) COBOL0900", """
+        { "exception-file-argument-2002", 2002, "(9,41) COBOL0900", """
        IDENTIFICATION DIVISION.
        PROGRAM-ID. EXCF02.
        DATA DIVISION.
@@ -33,7 +33,7 @@ public sealed partial class OneFaultOneDiagnosticTests
            MOVE FUNCTION EXCEPTION-FILE("X") TO S
            STOP RUN.
 """ },
-        { "exception-file-argument-2014", 2014, "(9,12) COBOL0900", """
+        { "exception-file-argument-2014", 2014, "(9,41) COBOL0900", """
        IDENTIFICATION DIVISION.
        PROGRAM-ID. EXCF14.
        DATA DIVISION.
@@ -45,7 +45,7 @@ public sealed partial class OneFaultOneDiagnosticTests
            MOVE FUNCTION EXCEPTION-FILE("X") TO S
            STOP RUN.
 """ },
-        { "exception-file-argument-2023", 2023, "(9,12) COBOL1574", """
+        { "exception-file-argument-2023", 2023, "(9,41) COBOL1574", """
        IDENTIFICATION DIVISION.
        PROGRAM-ID. EXCF23.
        DATA DIVISION.

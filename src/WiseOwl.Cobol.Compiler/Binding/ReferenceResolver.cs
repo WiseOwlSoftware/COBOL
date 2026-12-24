@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Cst;
@@ -707,11 +708,13 @@ public sealed class ReferenceResolver
 
     /// <summary>⛔ THE LINK OF A WRITTEN REFERENCE'S PLACE TO ITS OCCURRENCE (docs/rearchitecture/DESIGN-listing.md section 6.7.1):
     /// the place INSTANCE built for the reference written at <paramref name="head"/> is linked to the occurrence the symbol table
-    /// recorded there, so the statement funnel classifies the occurrence by the store position the place stands at. Nothing is linked
+    /// recorded there, so the statement funnel classifies the occurrence by the store position the place stands at. The instance keeps where it
+    /// is written (<see cref="WrittenPositions"/>), and is taken before it is linked, for the link is to the instance. Nothing is linked
     /// when no listing records references, and a place nobody wrote (a temporary, an implicit operand) is never handed here.</summary>
     internal T? Linked<T>(T? place, Antlr4.Runtime.IToken head) where T : Place =>
-        place is null || !_data.Symbols.Entries.Group.RecordsReferences ? place
-            : _data.Symbols.Entries.Group.Link(place, _data.Symbols.Entries.OccurrenceOf(head));
+        place?.PlacedAt(head) is not { } written ? null
+            : !_data.Symbols.Entries.Group.RecordsReferences ? written
+            : _data.Symbols.Entries.Group.Link(written, _data.Symbols.Entries.OccurrenceOf(head));
 
     /// <summary>The same link for an index-name receiver (an index-name's cell is held as a field name, so the receiver node is the
     /// reference: <c>ExpressionBinder.SetTargetOf</c>, SEARCH's VARYING phrase).</summary>
