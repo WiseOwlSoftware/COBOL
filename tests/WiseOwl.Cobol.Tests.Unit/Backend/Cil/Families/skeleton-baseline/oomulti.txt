@@ -1,17 +1,17 @@
-Cobol.oomulti.MA::<__SUPER_2_MA_SETV>g____MDispatch|8_0 instance default int32(int32, int32, boolean, valuetype Cobol.oomulti.MA/<>c__DisplayClass8_0&) @ oomulti.cob (41,12)-(41,23) Member
+Cobol.oomulti.MA::<__SUPER_2_MA_SETV_s04babf44>g____MDispatch|8_0 instance default int32(int32, int32, boolean, valuetype Cobol.oomulti.MA/<>c__DisplayClass8_0&) @ oomulti.cob (41,12)-(41,23) Member
   roslyn: class [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.ManagedPointer`1<string>::get_Value instance default !0() ; [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolString::Store default string(string, int32, boolean, char) ; [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.MethodReturn::.ctor instance default void()
   cil:    
-Cobol.oomulti.MA::<__SUPER_2_MA_SETV>g____MDispatch|8_0 instance default int32(int32, int32, boolean, valuetype Cobol.oomulti.MA/<>c__DisplayClass8_0&) @ oomulti.cob (41,12)-(41,23) Field
+Cobol.oomulti.MA::<__SUPER_2_MA_SETV_s04babf44>g____MDispatch|8_0 instance default int32(int32, int32, boolean, valuetype Cobol.oomulti.MA/<>c__DisplayClass8_0&) @ oomulti.cob (41,12)-(41,23) Field
   roslyn: field Cobol.oomulti.MA/<>c__DisplayClass8_0::__mlnk1 : class [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.ManagedPointer`1<string> ; field Cobol.oomulti.MA::V : string
   cil:    
-Cobol.oomulti.MA::<__SUPER_2_MA_GETV>g____MDispatch|10_0 instance default int32(int32, int32, boolean, valuetype Cobol.oomulti.MA/<>c__DisplayClass10_0&) @ oomulti.cob (48,12)-(48,23) Member
+Cobol.oomulti.MA::<__SUPER_2_MA_GETV_s3b91a138>g____MDispatch|10_0 instance default int32(int32, int32, boolean, valuetype Cobol.oomulti.MA/<>c__DisplayClass10_0&) @ oomulti.cob (48,12)-(48,23) Member
   roslyn: [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolString::Store default string(string, int32, boolean, char) ; [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.MethodReturn::.ctor instance default void()
   cil:    
-Cobol.oomulti.MA::<__SUPER_2_MA_GETV>g____MDispatch|10_0 instance default int32(int32, int32, boolean, valuetype Cobol.oomulti.MA/<>c__DisplayClass10_0&) @ oomulti.cob (48,12)-(48,23) Field
+Cobol.oomulti.MA::<__SUPER_2_MA_GETV_s3b91a138>g____MDispatch|10_0 instance default int32(int32, int32, boolean, valuetype Cobol.oomulti.MA/<>c__DisplayClass10_0&) @ oomulti.cob (48,12)-(48,23) Field
   roslyn: field Cobol.oomulti.MA::V : string ; field Cobol.oomulti.MA/<>c__DisplayClass10_0::R : string
   cil:    
 Cobol.oomulti.MB::<__SUPER_2_MB_SHOWB>g____MDispatch|7_0 instance default int32(int32, int32, boolean, valuetype Cobol.oomulti.MB/<>c__DisplayClass7_0&) @ oomulti.cob (67,12)-(67,42) Member
-  roslyn: Cobol.oomulti.MA::GETV instance default string(class [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.ResultLength, class [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.MethodInvocation) ; [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.CobolSort::AfterActivationReturn default void()
+  roslyn: Cobol.oomulti.MA::GETV_s3b91a138 instance default string(class [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.ResultLength, class [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.MethodInvocation) ; [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.CobolSort::AfterActivationReturn default void()
   cil:    
 Cobol.oomulti.MB::<__SUPER_2_MB_SHOWB>g____MDispatch|7_0 instance default int32(int32, int32, boolean, valuetype Cobol.oomulti.MB/<>c__DisplayClass7_0&) @ oomulti.cob (67,12)-(67,42) Field
   roslyn: field Cobol.oomulti.__MethodResolution::I1 : class [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.MethodInvocation ; field Cobol.oomulti.MB/<>c__DisplayClass7_0::T : string
@@ -26,7 +26,7 @@ Cobol.oomulti.MB::<__SUPER_2_MB_SHOWB>g____MDispatch|7_0 instance default int32(
   roslyn: "B SEES "
   cil:    
 Cobol.oomulti.MC::<__SUPER_2_MC_SHOWC>g____MDispatch|7_0 instance default int32(int32, int32, boolean, valuetype Cobol.oomulti.MC/<>c__DisplayClass7_0&) @ oomulti.cob (87,12)-(87,42) Member
-  roslyn: Cobol.oomulti.MA::GETV instance default string(class [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.ResultLength, class [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.MethodInvocation) ; [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.CobolSort::AfterActivationReturn default void()
+  roslyn: Cobol.oomulti.MA::GETV_s3b91a138 instance default string(class [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.ResultLength, class [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.MethodInvocation) ; [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.CobolSort::AfterActivationReturn default void()
   cil:    
 Cobol.oomulti.MC::<__SUPER_2_MC_SHOWC>g____MDispatch|7_0 instance default int32(int32, int32, boolean, valuetype Cobol.oomulti.MC/<>c__DisplayClass7_0&) @ oomulti.cob (87,12)-(87,42) Field
   roslyn: field Cobol.oomulti.__MethodResolution::I1 : class [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.MethodInvocation ; field Cobol.oomulti.MC/<>c__DisplayClass7_0::T : string
@@ -47,7 +47,7 @@ Cobol.oomulti.MD::<__SUPER_2_MD_ASKD>g____MDispatch|7_0 default int32(int32, int
   roslyn: "D ASKS"
   cil:    
 Cobol.oomulti.__COPY_1_MD::<__SUPER_2_MC_SHOWC>g____MDispatch|1_0 instance default int32(int32, int32, boolean, valuetype Cobol.oomulti.__COPY_1_MD/<>c__DisplayClass1_0&) @ oomulti.cob (87,12)-(87,42) Member
-  roslyn: Cobol.oomulti.MA::GETV instance default string(class [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.ResultLength, class [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.MethodInvocation) ; [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.CobolSort::AfterActivationReturn default void()
+  roslyn: Cobol.oomulti.MA::GETV_s3b91a138 instance default string(class [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.ResultLength, class [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.MethodInvocation) ; [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.CobolSort::AfterActivationReturn default void()
   cil:    
 Cobol.oomulti.__COPY_1_MD::<__SUPER_2_MC_SHOWC>g____MDispatch|1_0 instance default int32(int32, int32, boolean, valuetype Cobol.oomulti.__COPY_1_MD/<>c__DisplayClass1_0&) @ oomulti.cob (87,12)-(87,42) Field
   roslyn: field Cobol.oomulti.__MethodResolution::I1 : class [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.MethodInvocation ; field Cobol.oomulti.__COPY_1_MD/<>c__DisplayClass1_0::T : string
@@ -61,21 +61,21 @@ Cobol.oomulti.__COPY_1_MD::<__SUPER_2_MC_SHOWC>g____MDispatch|1_0 instance defau
 Cobol.oomulti.__COPY_1_MD::<__SUPER_2_MC_SHOWC>g____MDispatch|1_0 instance default int32(int32, int32, boolean, valuetype Cobol.oomulti.__COPY_1_MD/<>c__DisplayClass1_0&) @ oomulti.cob (88,12)-(88,31) String
   roslyn: "C SEES "
   cil:    
-Cobol.oomulti.MA::<__SUPER_2_MA_SETV>g____MDispatch|0_0 instance default int32(int32, int32, boolean, valuetype Cobol.oomulti.MA/<>c__DisplayClass0_0&) @ oomulti.cob (41,12)-(41,23) Member
+Cobol.oomulti.MA::<__SUPER_2_MA_SETV_s04babf44>g____MDispatch|0_0 instance default int32(int32, int32, boolean, valuetype Cobol.oomulti.MA/<>c__DisplayClass0_0&) @ oomulti.cob (41,12)-(41,23) Member
   roslyn: 
   cil:    class [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.ManagedPointer`1<string>::get_Value instance default !0() ; [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolString::Store default string(string, int32, boolean, char) ; [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.MethodReturn::.ctor instance default void()
-Cobol.oomulti.MA::<__SUPER_2_MA_SETV>g____MDispatch|0_0 instance default int32(int32, int32, boolean, valuetype Cobol.oomulti.MA/<>c__DisplayClass0_0&) @ oomulti.cob (41,12)-(41,23) Field
+Cobol.oomulti.MA::<__SUPER_2_MA_SETV_s04babf44>g____MDispatch|0_0 instance default int32(int32, int32, boolean, valuetype Cobol.oomulti.MA/<>c__DisplayClass0_0&) @ oomulti.cob (41,12)-(41,23) Field
   roslyn: 
   cil:    field Cobol.oomulti.MA/<>c__DisplayClass0_0::__mlnk1 : class [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.ManagedPointer`1<string> ; field Cobol.oomulti.MA::V : string
-Cobol.oomulti.MA::<__SUPER_2_MA_GETV>g____MDispatch|1_0 instance default int32(int32, int32, boolean, valuetype Cobol.oomulti.MA/<>c__DisplayClass1_0&) @ oomulti.cob (48,12)-(48,23) Member
+Cobol.oomulti.MA::<__SUPER_2_MA_GETV_s3b91a138>g____MDispatch|1_0 instance default int32(int32, int32, boolean, valuetype Cobol.oomulti.MA/<>c__DisplayClass1_0&) @ oomulti.cob (48,12)-(48,23) Member
   roslyn: 
   cil:    [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolString::Store default string(string, int32, boolean, char) ; [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.MethodReturn::.ctor instance default void()
-Cobol.oomulti.MA::<__SUPER_2_MA_GETV>g____MDispatch|1_0 instance default int32(int32, int32, boolean, valuetype Cobol.oomulti.MA/<>c__DisplayClass1_0&) @ oomulti.cob (48,12)-(48,23) Field
+Cobol.oomulti.MA::<__SUPER_2_MA_GETV_s3b91a138>g____MDispatch|1_0 instance default int32(int32, int32, boolean, valuetype Cobol.oomulti.MA/<>c__DisplayClass1_0&) @ oomulti.cob (48,12)-(48,23) Field
   roslyn: 
   cil:    field Cobol.oomulti.MA::V : string ; field Cobol.oomulti.MA/<>c__DisplayClass1_0::R : string
 Cobol.oomulti.MB::<__SUPER_2_MB_SHOWB>g____MDispatch|0_0 instance default int32(int32, int32, boolean, valuetype Cobol.oomulti.MB/<>c__DisplayClass0_0&) @ oomulti.cob (67,12)-(67,42) Member
   roslyn: 
-  cil:    Cobol.oomulti.MA::GETV instance default string(class [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.ResultLength, class [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.MethodInvocation) ; [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.CobolSort::AfterActivationReturn default void()
+  cil:    Cobol.oomulti.MA::GETV_s3b91a138 instance default string(class [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.ResultLength, class [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.MethodInvocation) ; [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.CobolSort::AfterActivationReturn default void()
 Cobol.oomulti.MB::<__SUPER_2_MB_SHOWB>g____MDispatch|0_0 instance default int32(int32, int32, boolean, valuetype Cobol.oomulti.MB/<>c__DisplayClass0_0&) @ oomulti.cob (67,12)-(67,42) Field
   roslyn: 
   cil:    field Cobol.oomulti.__MethodResolution::I1 : class [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.MethodInvocation ; field Cobol.oomulti.MB/<>c__DisplayClass0_0::T : string
@@ -90,7 +90,7 @@ Cobol.oomulti.MB::<__SUPER_2_MB_SHOWB>g____MDispatch|0_0 instance default int32(
   cil:    "B SEES "
 Cobol.oomulti.MC::<__SUPER_2_MC_SHOWC>g____MDispatch|0_0 instance default int32(int32, int32, boolean, valuetype Cobol.oomulti.MC/<>c__DisplayClass0_0&) @ oomulti.cob (87,12)-(87,42) Member
   roslyn: 
-  cil:    Cobol.oomulti.MA::GETV instance default string(class [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.ResultLength, class [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.MethodInvocation) ; [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.CobolSort::AfterActivationReturn default void()
+  cil:    Cobol.oomulti.MA::GETV_s3b91a138 instance default string(class [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.ResultLength, class [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.MethodInvocation) ; [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.CobolSort::AfterActivationReturn default void()
 Cobol.oomulti.MC::<__SUPER_2_MC_SHOWC>g____MDispatch|0_0 instance default int32(int32, int32, boolean, valuetype Cobol.oomulti.MC/<>c__DisplayClass0_0&) @ oomulti.cob (87,12)-(87,42) Field
   roslyn: 
   cil:    field Cobol.oomulti.__MethodResolution::I1 : class [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.MethodInvocation ; field Cobol.oomulti.MC/<>c__DisplayClass0_0::T : string
@@ -111,7 +111,7 @@ Cobol.oomulti.MD::<__SUPER_2_MD_ASKD>g____MDispatch|0_0 instance default int32(i
   cil:    "D ASKS"
 Cobol.oomulti.__COPY_1_MD::<__SUPER_2_MC_SHOWC>g____MDispatch|0_0 instance default int32(int32, int32, boolean, valuetype Cobol.oomulti.__COPY_1_MD/<>c__DisplayClass0_0&) @ oomulti.cob (87,12)-(87,42) Member
   roslyn: 
-  cil:    Cobol.oomulti.MA::GETV instance default string(class [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.ResultLength, class [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.MethodInvocation) ; [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.CobolSort::AfterActivationReturn default void()
+  cil:    Cobol.oomulti.MA::GETV_s3b91a138 instance default string(class [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.ResultLength, class [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.MethodInvocation) ; [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.CobolSort::AfterActivationReturn default void()
 Cobol.oomulti.__COPY_1_MD::<__SUPER_2_MC_SHOWC>g____MDispatch|0_0 instance default int32(int32, int32, boolean, valuetype Cobol.oomulti.__COPY_1_MD/<>c__DisplayClass0_0&) @ oomulti.cob (87,12)-(87,42) Field
   roslyn: 
   cil:    field Cobol.oomulti.__MethodResolution::I1 : class [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.MethodInvocation ; field Cobol.oomulti.__COPY_1_MD/<>c__DisplayClass0_0::T : string
