@@ -415,6 +415,9 @@ internal sealed partial class PlaceTree
         ? PositionOfItem(Read(p), p.Item, PositionReadForm.Subscript)
         : PositionOfItem(Read(p), p.Item, PositionReadForm.Digits);
 
+    /// <summary>data-name-1's value for the occurs-depending group <paramref name="group"/>, as it is: neither tested nor clamped.</summary>
+    public EmitExpr CountOf(OdoGroupPlace group) => ToOccurrence(CountRead(group.Depending));
+
     /// <summary>The store of <paramref name="image"/> through the byte window of the view <paramref name="v"/>: the backing reached
     /// RECEIVING on both sides (a backing inside an element of a dynamic-capacity table is created by the receiving accessor, §2023:8.5.1.9.3) and spliced at the view's
     /// window, every other character of the one storage area kept (§2023:13.18.44.4 GR1). A view of a pointer-located class records the store on its cell (<see cref="Received"/>).</summary>
@@ -1015,7 +1018,7 @@ internal sealed partial class PlaceTree
         RedefViewPlace v => WriteView(v, value),
         OdoGroupPlace o when PlaceFacts.UsesCurrentExtent(o, dir) => ElementaryWrite(o.Inner, _b.Call(WindowInto, null, GroupPositions(o.Inner, AccessDir.Receiving),
             _b.Constant(Int, 1), CurrentPositions(o), value, _b.Constant(Char, o.Item.GroupUsage is GroupUsage.Bit ? '0' : ' ')), AccessDir.Receiving),
-        OdoGroupPlace o => ElementaryWrite(o.Inner, value, AccessDir.Receiving),
+        OdoGroupPlace o => Tested(o, ElementaryWrite(o.Inner, value, AccessDir.Receiving)),
         MemberPlace m => _b.Do(StructCall(m.Path, AccessDir.Sending, StoreMember(group.Item), value)),
         DynTablePlace d => AfterValue(d, value, held => _b.Do(StructCall(d.Path, AccessDir.Receiving, StoreMember(group.Item), held))),
         _ => throw new InvalidOperationException($"a store of the value of a bit or national {group.GetType().Name}, which no bit or national group is"),
@@ -1044,11 +1047,18 @@ internal sealed partial class PlaceTree
         RedefViewPlace or DebugRegisterPlace => Write(group, image),
         _ when !group.ImageCapable => LoudStatement(TierCIsland.Reason(group.Item, context)),
         OdoGroupPlace o when PlaceFacts.UsesCurrentExtent(o, AccessDir.Receiving) => ReceiveInto(o, image),
-        OdoGroupPlace o => WriteGroupImage(o.Inner, image, context),
+        OdoGroupPlace o => Tested(o, WriteGroupImage(o.Inner, image, context)),
         MemberPlace m => _b.Do(StructCall(m.Path, AccessDir.Sending, RecordStructMembers.FromImage, image)),
         DynTablePlace d => AfterValue(d, image, value => _b.Do(StructCall(d.Path, AccessDir.Receiving, RecordStructMembers.FromImage, value))),
         _ => throw new InvalidOperationException($"PlaceTree.WriteGroupImage has no arm for a {group.GetType().Name}"),
     };
+
+    /// <summary>A receiving store of a whole occurs-depending group with data-name-1 inside it (§2023:13.18.38.4 GR8 b), after the test GR7 asks of every reference to the
+    /// group: the store itself reads no count (<see cref="OdoGroupPlace.TestedWhenReceived"/>).</summary>
+    private EmitStmt Tested(OdoGroupPlace o, EmitStmt store) => ReceivingTest(o) is { } test ? _b.Block(test, store) : store;
+
+    /// <summary>The test of data-name-1 a reference to <paramref name="receiver"/> as a receiving operand makes when its store reads no count; null when there is none.</summary>
+    public EmitStmt? ReceivingTest(Place receiver) => receiver is OdoGroupPlace { TestedWhenReceived: true } o ? _b.Do(BoundsTest(o)) : null;
 
     /// <summary>A receiving store over an occurs-depending group's CURRENT extent (§2023:13.18.38.4 GR8a, data-name-1 outside): the stored prefix spliced over the live image, the
     /// positions past the count unmodified. A zero extent is a no-op store, never a reference-modification violation: the window is the compiler's, not a reference modification

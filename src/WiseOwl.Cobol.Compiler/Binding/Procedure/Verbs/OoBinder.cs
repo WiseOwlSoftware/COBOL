@@ -107,6 +107,10 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             if (kind == StoreKind.WriteInPart && op.Get is null)
                 pre.Add(new BoundMove(new BoundFigurative(tempPlace.Item is { Pic.Category: PicCategory.Numeric } ? 'Z' : 'S'),
                     [tempPlace]));
+            // A temporary no GET fills has no count of its own (§2023:8.4.3.9.4 GR2): the statement stores into the whole table area.
+            if (!needGet && OdoModel.ArrivingCount(op.Temp) is { } count && ctx.Refs.Places.ResolveItem(count) is { } countPlace)
+                pre.Add(new BoundMove(new BoundNumericLiteral(RecordLayout.Occurrences(DataItem.OdoTableBeneath(op.Temp)!).ToString(System.Globalization.CultureInfo.InvariantCulture)),
+                    [countPlace]));
             if (needSet)
             {
                 if (op.Set is null)
@@ -175,7 +179,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         var receiver = identification.IdentifyOptional(inv.Receiver);
         var args = inv.Args?.Select(a => a.Source is { } src
             ? a with { Source = a.WriteBack ? identification.IdentifyShared(src) : identification.Identify(src) } : a).ToList();
-        var returning = identification.IdentifyOptional(inv.Returning);
+        var returning = identification.IdentifyResult(inv.Returning);
         return inv with { Receiver = receiver, Args = args, Returning = returning };
     }
 

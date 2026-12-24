@@ -181,6 +181,7 @@ internal sealed partial class OoEmitter
             // stores — its carrier was a view over it).
             var result = b.NewLocal(NameStems.InvokeResult.At(id), call.Type);
             body.Add(b.Commented(b.LocalDecl(result, call), "INVOKE (§2023:14.9.23.4; null receiver → EC-OO-NULL, GR5)"));
+            body.AddRange(U.Call.ArrivedCount(recv));
             body.AddRange(U.Call.ElementReturned());
             if (inv.ReturningVia is { } via)
             {
