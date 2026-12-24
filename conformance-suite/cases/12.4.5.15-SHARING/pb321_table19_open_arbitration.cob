@@ -9,7 +9,7 @@
 *>    2014-GR-9.1.14-p5]
 *> accept: [2002, 2014]
 *> portable: unverified
-*> requires: [2002-B.3-24, 2002-B.3-28, 2014-A.4.6]
+*> requires: [A.4.7]
 *> source-format: free
 *>---
        IDENTIFICATION DIVISION.

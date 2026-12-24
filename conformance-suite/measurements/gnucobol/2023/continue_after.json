@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: AFTER phrase in CONTINUE statement does not conform to COBOL #", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.9.4 GR1"}
+{"verdict": "PASS", "versions": {"3.3-dev r5825": {"verdict": "PASS"}, "4.0-early-dev r5825": {"verdict": "PASS"}}}

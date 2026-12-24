@@ -2,7 +2,7 @@
       *> id: 1985-GR-VIII_1_3_4-L2_5
       *> rules: [1985-GR-VIII.1.3.4-L2.5, 2014-GR-14.9.33.3-4]
       *> accept: [85, 2014]
-      *> requires: [2014-A.3-25, 2014-A.3-26, 2014-A.3-29]
+      *> requires: [A.3-31, A.3-32, A.3-35]
       *> source-format: fixed
       *>---
       *> §1985:VIII.1.3.4 GRL2.5 (LANGUAGE CONCEPTS.). An output test:

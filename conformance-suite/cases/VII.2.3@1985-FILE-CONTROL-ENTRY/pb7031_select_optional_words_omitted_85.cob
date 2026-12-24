@@ -4,8 +4,13 @@
       *>     1985-FMT-VII.2.9.2, 1985-FMT-VII.2.10.2,
       *>     1985-FMT-VII.2.12.2]
       *> accept: [85]
+      *> requires: [A.3-28, multiple-file-tape-removed-2002, padding-character-removed-2014]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: the implementor chooses which forms of the
+      *> RERUN clause exist (§1985:VII.2.12.4 GR2: "The implementor
+      *> must provide at least one of the specified forms").
       *> §1985:VII.2.3.2, VII.2.7.2, VII.2.9.2, VII.2.10.2 and
       *> VII.2.12.2 (THE FILE CONTROL ENTRY AND THE I-O-CONTROL
       *> PARAGRAPH), optional words left out as the formats allow:

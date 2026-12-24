@@ -2,7 +2,7 @@
       *> id: 2002-GR-14_8_34_3-6
       *> rules: [2002-GR-14.8.34.3-6, 2014-GR-14.9.34.3-6]
       *> accept: [2002, 2014]
-      *> requires: [2014-A.3-40]
+      *> requires: [A.3-46]
       *> source-format: fixed
       *>---
       *> §2002:14.8.34.3 GR6 (SEARCH statement). An output test: the

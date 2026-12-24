@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: A.2.9@1985-CHAR-FUNCTION", "cause": "gnucobol-nonconformance", "citation": "§1989:A.2.9.1"}
+{"verdict": "FAIL", "bucket": "output: A.2.9@1985-CHAR-FUNCTION", "cause": "gnucobol-nonconformance", "citation": "§1989:A.2.9.1", "defects": ["PB8711"], "versions": {"3.3-dev r5825": {"verdict": "PASS"}, "4.0-early-dev r5825": {"verdict": "PASS"}}}

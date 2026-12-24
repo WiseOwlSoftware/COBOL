@@ -2,7 +2,7 @@
       *> id: l1c26_rewrite_relative_invalid_key-indexed-use-85
       *> rules: [1985-GR-IX.4.6.4-10]
       *> accept: [85, 2002]
-      *> requires: [2002-B.3-16, 2002-B.3-19]
+      *> requires: [A.3-32, A.3-35]
       *> source-format: fixed
       *>---
       *> §1985:IX.4.6.4 GR10: "Transfer of control following the

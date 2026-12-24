@@ -2,6 +2,7 @@
       *> id: pb5568_debug_all_procedures_empty_section_85
       *> rules: [1985-GR-XV.3.2.4-4]
       *> accept: [85]
+      *> requires: [use-for-debugging-removed-2002]
       *> source-format: fixed
       *> portable: unverified
       *>---

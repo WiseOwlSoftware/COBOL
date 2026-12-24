@@ -2,6 +2,7 @@
       *> id: 1985-SR-IV_6_4_1_4_2-p1
       *> rules: [1985-SR-IV.6.4.1.4.2-p1]
       *> accept: [85]
+      *> requires: [segment-numbers-removed-2002]
       *> source-format: fixed
       *>---
       *> §1985:IV.6.4.1.4.2 p1 (Procedure Division Structure). An output

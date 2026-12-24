@@ -4,8 +4,7 @@
       *>    2002-GR-14.8.26.3-16, 2002-GR-14.8.26.3-22,
       *>    2014-GR-14.9.26.3-16, 2014-GR-14.9.26.3-22, 2014-GR-9.1.14-p2]
       *> accept: [2002, 2014]
-      *> requires: [2002-B.3-16, 2002-B.3-18, 2002-B.3-28, 2014-A.3-26,
-      *>    2014-A.3-28, 2014-A.4.6]
+      *> requires: [A.3-32, A.3-34, A.4.7]
       *> source-format: fixed
       *>---
       *> Two file connectors for one physical file, with no SHARING

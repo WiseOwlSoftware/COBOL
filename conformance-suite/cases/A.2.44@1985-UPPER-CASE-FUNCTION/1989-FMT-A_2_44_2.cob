@@ -2,6 +2,7 @@
       *> id: 1989-FMT-A_2_44_2
       *> rules: [1989-FMT-A.2.44.2]
       *> accept: [85]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> §1989:A.2.44.2 (THE UPPER-CASE FUNCTION). An output test: the

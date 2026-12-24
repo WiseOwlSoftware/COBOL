@@ -2,7 +2,7 @@
 *> id: pb9188_exit_raising_active_class_itself
 *> rules: [2014-SR-14.9.13.2-5]
 *> accept: [2014]
-*> requires: [2014-A.4.11]
+*> requires: [A.4.12]
 *> source-format: free
 *>---
 *> §2014:14.9.13.2 SR5c: the class of the object containing the EXIT statement, P9188B, is the class the RAISING phrase of the

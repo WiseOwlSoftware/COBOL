@@ -3,7 +3,7 @@
       *> rules: [2014-RV-15.50.3-1]
       *> accept: [2014]
       *> portable: unverified
-      *> requires: [2014-A.4.8, 2014-A.4.11]
+      *> requires: [A.4.9, A.4.12]
       *> source-format: fixed
       *>---
       *> §2014:15.50.3 RV1 (LOCALE-TIME-FROM-SECONDS function). An

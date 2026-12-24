@@ -2,6 +2,7 @@
       *> id: 1985-GR-IX_4_9_4-1
       *> rules: [1985-GR-IX.4.9.4-1]
       *> accept: [85]
+      *> requires: [A.3-32, A.3-34]
       *> source-format: fixed
       *> portable: unverified
       *>---

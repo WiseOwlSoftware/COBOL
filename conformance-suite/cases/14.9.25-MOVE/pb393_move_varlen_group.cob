@@ -3,7 +3,7 @@
 *> rules: [SR-14.9.25.3-9, GR-14.9.25.4-9, 2014-GR-14.9.24.3-9,
 *>    2014-SR-14.9.24.2-9]
 *> accept: [2014]
-*> requires: [2014-A.4.4]
+*> requires: [A.4.5]
 *> source-format: free
 *>---
       *> kb/Work PB393. ISO 1989:2023 14.9.25.4 GR9 - "If both the sending operand and the receiving data item

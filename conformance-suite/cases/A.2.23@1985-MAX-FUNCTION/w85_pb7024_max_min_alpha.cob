@@ -6,6 +6,7 @@
       *>    2014-RV-15.6-T22.49, 2014-RV-15.6-T22.53, RV-15.63.4-3,
       *>    1989-RV-A.2.27.4-3, 2002-RV-15.51.3-3, 2014-RV-15.59.3-3]
       *> accept: {from: 85}
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> §2023:15.63.4 RV3: "If the type of the function is alphanumeric or

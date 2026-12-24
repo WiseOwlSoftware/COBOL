@@ -2,6 +2,7 @@
       *> id: 1985-FMT-VIII_4_3_2
       *> rules: [1985-FMT-VIII.4.3.2]
       *> accept: [85]
+      *> requires: [A.3-31, A.3-32]
       *> source-format: fixed
       *>---
       *> §1985:VIII.4.3.2 (THE DELETE STATEMENT). An output test: the

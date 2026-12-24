@@ -2,7 +2,7 @@
       *> id: pb5677_figurative_digit_to_noninteger_2002
       *> rules: [2002-GR-14.8.24.3-4]
       *> accept: [2002]
-      *> requires: [2002-B.3-6]
+      *> requires: [A.3-23]
       *> source-format: fixed
       *>---
       *> kb/Work PB5677 - MOVE LOW-VALUE to a noninteger numeric and a

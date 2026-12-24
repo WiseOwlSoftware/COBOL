@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: XIII.4.3@1985-GENERATE-STATEMENT", "cause": "gnucobol-nonconformance", "citation": "§1985:XIII.4.3.4 GR5"}
+{"verdict": "FAIL", "bucket": "output: XIII.4.3@1985-GENERATE-STATEMENT", "cause": "gnucobol-nonconformance", "citation": "§1985:XIII.4.3.4 GR5", "defects": ["PB8857"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: XIII.4.3@1985-GENERATE-STATEMENT"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: XIII.4.3@1985-GENERATE-STATEMENT"}}}

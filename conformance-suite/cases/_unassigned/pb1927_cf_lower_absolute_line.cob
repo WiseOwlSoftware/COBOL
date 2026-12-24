@@ -2,7 +2,7 @@
 *> id: pb1927_cf_lower_absolute_line
 *> rules: [2014-GR-13.18.57.3-7]
 *> accept: [2002, 2014]
-*> requires: [2014-A.4.10]
+*> requires: [A.4.11]
 *> source-format: free
 *> portable: unverified
 *>---

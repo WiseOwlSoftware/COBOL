@@ -3,6 +3,7 @@
       *> rules: [2002-SR-13.3.5.2-4]
       *> flag: {kind: syntax, at: [2002]}
       *> control: suite02-advancing-operand-sd-item-control
+      *> requires: [A.3-37]
       *> source-format: fixed
       *>---
       *> §2002:13.3.5.2 SR4: "A record description entry associated

@@ -2,7 +2,7 @@
 *> id: w70c_pb1268_ec_bound_odo_element_reference
 *> rules: [GR-13.18.38.4-7, 2014-GR-13.18.38.3-7]
 *> accept: [2002, 2014]
-*> requires: [2014-A.3-40, 2014-A.4.11]
+*> requires: [A.3-46, A.4.12]
 *> source-format: free
 *>---
       *> kb/Work PB1268 — EC-BOUND-ODO AT EVERY REFERENCE §2023:13.18.38.4 GR7 NAMES: the subject of the entry, an item

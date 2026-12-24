@@ -2,7 +2,7 @@
       *> id: w85_pb7175_debugging_cd_name_switch_free
       *> rules: [1985-FMT-XV.3.2.2]
       *> accept: [85]
-      *> requires: [communication-facility-removed-2014]
+      *> requires: [communication-facility-removed-2014, use-for-debugging-removed-2002]
       *> source-format: fixed
       *>---
       *> 85-only portable witness (kb/Work PB7175): the cd-name-1

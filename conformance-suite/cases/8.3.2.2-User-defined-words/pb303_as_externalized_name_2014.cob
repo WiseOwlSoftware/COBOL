@@ -25,10 +25,11 @@
        *>     preceding PROGRAM-ID paragraph."  The two names therefore stay distinct;
        *>     a compiler that folded literal-1 onto the program-name could not compile
        *>     this program at all.
-       *>  3. FUNCTION PB34FN activates FUNCTION-ID PB34FN AS "PB34FNX" - a
-       *>     user-function-name is referenced as a WORD (ISO 8.4.6.6 / 8.4.6.7), so
-       *>     the AS literal does not intercept it, while 11.5.4 GR1 still externalizes
-       *>     the function under "PB34FNX".
+       *>  3. FUNCTION-ID PB34FN AS "PB34FNX" externalizes the function under
+       *>     "PB34FNX" (§2014:11.5.3 GR1). The REPOSITORY entry FUNCTION PB34FN AS
+       *>     "PB34FNX" gives its function prototype that externalized name (the NOTE
+       *>     to §2014:12.3.7.3 GR11), so GR11a takes the details from the previous
+       *>     definition with that externalized name, and FUNCTION PB34FN activates it.
 
        IDENTIFICATION DIVISION.
        FUNCTION-ID. PB34FN AS "PB34FNX".
@@ -46,7 +47,7 @@
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        REPOSITORY.
-           FUNCTION PB34FN.
+           FUNCTION PB34FN AS "PB34FNX".
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  WS-N PIC 9(4).

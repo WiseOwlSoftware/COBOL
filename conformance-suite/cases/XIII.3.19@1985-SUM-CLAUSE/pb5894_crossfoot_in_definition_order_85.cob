@@ -2,6 +2,7 @@
       *> id: pb5894_crossfoot_in_definition_order_85
       *> rules: [1985-GR-XIII.3.19.4-9]
       *> accept: [85]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> kb/Work PB5894. 1985:XIII.3.19.4 GR9a: "Crossfooting is

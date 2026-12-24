@@ -2,6 +2,7 @@
       *> id: pb7029-synchronized-elementary-85
       *> rules: [1985-SR-VI.5.13.3-1, 1985-SR-VI.5.13.3-2]
       *> accept: [85]
+      *> requires: [A.3-15]
       *> source-format: fixed
       *>---
       *> §1985:VI.5.13.3 SR1, "This clause may only appear with an elementary item", and SR2, "SYNC is an

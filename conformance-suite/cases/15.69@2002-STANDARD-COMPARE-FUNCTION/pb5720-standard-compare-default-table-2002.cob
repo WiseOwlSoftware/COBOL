@@ -2,7 +2,7 @@
       *> id: pb5720-standard-compare-default-table-2002
       *> rules: [2002-AR-15.69.2-4]
       *> accept: [2002]
-      *> requires: [2002-B.3-8]
+      *> requires: [A.3-25]
       *> source-format: fixed
       *> portable: unverified
       *>---

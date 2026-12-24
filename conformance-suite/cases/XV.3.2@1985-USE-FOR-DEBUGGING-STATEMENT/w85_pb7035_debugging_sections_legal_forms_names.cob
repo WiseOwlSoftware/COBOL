@@ -5,6 +5,7 @@
       *>    1985-SR-XV.3.2.3-6, 1985-SR-XV.3.2.3-10,
       *>    1985-SR-XV.3.2.3-11]
       *> accept: [85]
+      *> requires: [use-for-debugging-removed-2002]
       *> source-format: fixed
       *> portable: unverified
       *>---

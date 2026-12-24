@@ -2,7 +2,7 @@
 *> id: pb1025_key_after_dynamic_member
 *> rules: [SR-12.4.5.6.3-5, SR-12.4.5.12.3-4]
 *> accept: [2014]
-*> requires: [2014-A.4.4]
+*> requires: [A.4.5]
 *> source-format: free
 *> portable: unverified
 *>---

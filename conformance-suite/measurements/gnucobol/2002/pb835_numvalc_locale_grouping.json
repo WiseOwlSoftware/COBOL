@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: locale-format PICTURE is not implemented [-Wpending]", "cause": "non-portable-test"}
+{"verdict": "FAIL", "bucket": "compile: locale-format PICTURE is not implemented [-Wpending]", "cause": "non-portable-test", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: locale-format PICTURE is not implemented [-Wpending]"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "compile: locale-format PICTURE is not implemented [-Wpending]"}}}

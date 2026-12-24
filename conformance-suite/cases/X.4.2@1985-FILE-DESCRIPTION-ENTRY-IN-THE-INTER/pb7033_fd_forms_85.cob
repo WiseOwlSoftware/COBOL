@@ -2,6 +2,7 @@
       *> id: pb7033_fd_forms_85
       *> rules: [1985-FMT-X.4.2.2, 1985-SR-X.4.2.3-1]
       *> accept: [85]
+      *> requires: [A.3-27]
       *> source-format: fixed
       *>---
       *> §1985:X.4.2.2 prints the file description entry with the words

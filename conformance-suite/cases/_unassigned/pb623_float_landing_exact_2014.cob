@@ -2,7 +2,7 @@
 *> id: pb623_float_landing_exact_2014
 *> rules: [2014-GR-14.6.8.1-1, 2014-GR-14.6.8.1-2, 2014-GR-14.6.8.1-4]
 *> accept: [2014]
-*> requires: [2014-A.3-8, 2014-A.3-11]
+*> requires: [A.3-14, A.3-17]
 *> source-format: free
 *> portable: unverified
 *>---

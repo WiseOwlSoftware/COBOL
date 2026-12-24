@@ -2,6 +2,7 @@
       *> id: pb5588_floating_text_in_debugging_comment_85
       *> rules: [1985-GR-XV.2.1.3-2, 1985-GR-VI.4.3.4-5]
       *> accept: [85]
+      *> requires: [use-for-debugging-removed-2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB5588. §1985:XV.2.1.3 GR2: without WITH DEBUGGING

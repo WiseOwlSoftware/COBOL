@@ -2,6 +2,7 @@
       *> id: 2002-GR-A_1_1_2-p2-2
       *> rules: [2002-GR-A.1.1.2-p2]
       *> accept: [2002]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

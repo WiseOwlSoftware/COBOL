@@ -2,7 +2,7 @@
 *> id: pb755_lock_on_multiple_records
 *> rules: [FMT-12.4.5.9.2, 2002-FMT-12.3.4.8.1]
 *> accept: [2002]
-*> requires: [2002-B.3-16, 2002-B.3-28]
+*> requires: [A.3-32, A.4.7]
 *> source-format: free
 *>---
       *> kb/Work PB755 - the LOCK MODE clause's lock phrase written OUT IN FULL, the spelling the tightening of

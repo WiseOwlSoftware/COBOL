@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 13.15-Report-group-description", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "output: 13.15-Report-group-description", "cause": "gnucobol-nonconformance", "citation": "§2002:13.16.35.3 GR4b", "defects": ["PB4541"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 13.15-Report-group-description"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 13.15-Report-group-description"}}}

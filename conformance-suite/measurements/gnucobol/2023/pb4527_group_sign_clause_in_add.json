@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 13.18.52-SIGN", "cause": "gnucobol-nonconformance", "citation": "§2023:13.18.52.4 GR1"}
+{"verdict": "FAIL", "bucket": "output: 13.18.52-SIGN", "cause": "gnucobol-nonconformance", "citation": "§2023:13.18.52.4 GR1", "defects": ["PB4527"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 13.18.52-SIGN"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 13.18.52-SIGN"}}}

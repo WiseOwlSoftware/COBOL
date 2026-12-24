@@ -2,6 +2,7 @@
       *> id: 1989-RV-A_2_44_4-2
       *> rules: [1989-RV-A.2.44.4-2]
       *> accept: [85]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> §1989:A.2.44.4 RV2 (THE UPPER-CASE FUNCTION). An output test:

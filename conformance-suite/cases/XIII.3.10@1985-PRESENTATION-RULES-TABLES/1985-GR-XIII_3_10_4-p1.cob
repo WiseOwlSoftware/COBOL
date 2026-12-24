@@ -2,6 +2,7 @@
       *> id: 1985-GR-XIII_3_10_4-p1
       *> rules: [1985-GR-XIII.3.10.4-p1, 1985-GR-XIII.3.10.4-p2]
       *> accept: [85]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §1985:XIII.3.10.4 p1; §1985:XIII.3.10.4 p2 (PRESENTATION RULES

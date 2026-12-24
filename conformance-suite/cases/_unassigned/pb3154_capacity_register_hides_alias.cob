@@ -2,7 +2,7 @@
 *> id: pb3154_capacity_register_hides_alias
 *> rules: []
 *> accept: [2014]
-*> requires: [2014-A.4.3]
+*> requires: [A.4.4]
 *> source-format: free
 *> portable: unverified
 *>---

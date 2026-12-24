@@ -2,6 +2,7 @@
       *> id: pb4810-debug-rewrite-and-failed-write
       *> rules: []
       *> accept: [85]
+      *> requires: [A.3-32, A.3-35, use-for-debugging-removed-2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB4810. X3.23-1985 USE FOR DEBUGGING general rules 5 a and

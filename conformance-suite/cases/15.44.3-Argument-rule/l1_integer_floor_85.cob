@@ -5,6 +5,7 @@
       *>    2014-RV-15.6-T22.39, 2014-AR-15.40.2-1, 2014-RV-15.40.3-1,
       *>    2014-RV-15.45.3-1, 2014-FMT-15.40.1]
       *> accept: {from: 85}
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> ISO §2023:15.44.4 RV1 — FUNCTION INTEGER returns "the greatest integer less than or equal to the value of

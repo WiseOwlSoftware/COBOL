@@ -2,7 +2,7 @@
       *> id: 2014-GR-14_9_32_3-1
       *> rules: [2014-GR-14.9.32.3-1]
       *> accept: [2014]
-      *> requires: [2014-A.3-40, 2014-A.4.11]
+      *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
       *>---
       *> §2014:14.9.32.3 GR1 (RETURN statement). An output test: the

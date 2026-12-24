@@ -4,7 +4,7 @@
       *>    2014-GR-14.9.9.3-1, 2014-GR-14.9.33.3-2]
       *> accept: [2002, 2014]
       *> portable: unverified
-      *> requires: [2002-B.3-15, 2002-B.3-16, 2002-B.3-19, 2002-B.3-24, 2002-B.3-28, 2014-A.3-25, 2014-A.3-26, 2014-A.3-29, 2014-A.4.6]
+      *> requires: [A.3-31, A.3-32, A.3-35, A.4.7]
       *> source-format: fixed
       *>---
       *> kb/Work PB1194 - a REWRITE or DELETE RECORD through a file

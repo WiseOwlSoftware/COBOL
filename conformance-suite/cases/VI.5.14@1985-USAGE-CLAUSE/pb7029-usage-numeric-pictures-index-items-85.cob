@@ -3,6 +3,7 @@
       *> rules: [1985-SR-VI.5.14.3-3, 1985-SR-VI.5.14.3-5, 1985-SR-VI.5.14.3-6,
       *>    1985-SR-VI.5.14.3-7]
       *> accept: [85]
+      *> requires: [A.3-15, A.3-23]
       *> source-format: fixed
       *>---
       *> §1985:VI.5.14.3 SR3, an elementary item whose declaration contains, "or ... subordinate to a group

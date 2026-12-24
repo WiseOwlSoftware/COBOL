@@ -4,7 +4,7 @@
 *>    2002-GR-7.2.3-4, 2014-GR-7.3.13.3-1, 2014-GR-7.3.13.3-2,
 *>    2014-FMT-7.3.13.1]
 *> accept: [2002, 2014]
-*> requires: [2002-B.3-4, 2014-A.3-10, 2014-A.4.2]
+*> requires: [A.3-16, arithmetic-standard-2002]
 *> source-format: free
 *>---
 *> kb/Work PB5600. The FLAG-NATIVE-ARITHMETIC directive of §2002:7.2.12 prints `>> FLAG-NATIVE-ARITHMETIC { ON | OFF }`

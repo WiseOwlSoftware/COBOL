@@ -2,6 +2,7 @@
       *> id: 1985-GR-VII_4_7_4-16
       *> rules: [1985-GR-VII.4.7.4-16]
       *> accept: [85]
+      *> requires: [A.3-37]
       *> source-format: fixed
       *>---
       *> §1985:VII.3.7.4 GR9c.3 - "When the ADVANCING phrase of the

@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 14.2-Procedure-division-structure", "cause": "gnucobol-nonconformance", "citation": "§2002:14.1.3 GR10"}
+{"verdict": "FAIL", "bucket": "output: 14.2-Procedure-division-structure", "cause": "gnucobol-nonconformance", "citation": "§2002:14.1.3 GR10", "defects": ["PB8620"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.2-Procedure-division-structure"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.2-Procedure-division-structure"}}}

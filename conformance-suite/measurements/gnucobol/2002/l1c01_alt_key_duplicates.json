@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 12.4.5.6-ALTERNATE-RECORD-KEY", "cause": "gnucobol-nonconformance", "citation": "§2002:9.1.12.1 GR2c"}
+{"verdict": "FAIL", "bucket": "output: 12.4.5.6-ALTERNATE-RECORD-KEY", "cause": "gnucobol-nonconformance", "citation": "§2002:9.1.12.1 GR2c", "defects": ["PB4529"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 12.4.5.6-ALTERNATE-RECORD-KEY"}, "4.0-early-dev r5825": {"verdict": "PASS"}}}

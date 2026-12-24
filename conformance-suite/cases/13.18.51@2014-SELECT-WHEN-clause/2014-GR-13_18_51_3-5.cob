@@ -2,7 +2,7 @@
       *> id: 2014-GR-13_18_51_3-5
       *> rules: [2014-GR-13.18.51.3-5, 2014-DOC-A.1-154]
       *> accept: [2014]
-      *> requires: [2014-A.3-26, 2014-A.3-29, 2014-A.4.7, 2014-A.4.12]
+      *> requires: [A.3-32, A.3-35, A.4.8, A.4.13]
       *> source-format: fixed
       *>---
       *> §2014:13.18.51.3 GR5 (SELECT WHEN clause). An output test: the

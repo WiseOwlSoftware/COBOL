@@ -5,7 +5,7 @@
 *>    2014-RV-15.6-T22.46, 2014-RV-15.17.3-1, 2014-RV-15.51.3-1,
 *>    2014-RV-15.82.3-1, 2014-RV-15.17-p1]
 *> accept: [2002, 2014]
-*> requires: [2014-A.4.11]
+*> requires: [A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---

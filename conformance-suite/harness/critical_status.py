@@ -33,7 +33,7 @@ so what the run unit does next is that condition's rules', not an implementor's 
 is `unrun` and no verdict.
 
 THE RECORD, `wiseowl/status-reads/<edition>/<test id>.json`, one file per test (config.py, ONE FILE PER TEST): `{"inputs":
-<digest of the test's source, declared files and standard input>, "reading": <digest of classify>, "verdict": ..., "why": ...}`
+<digest of the test's source without its `requires` line, declared files and standard input>, "reading": <digest of classify>, "verdict": ..., "why": ...}`
 (`entry_of`), one for each portable test accepted at the edition whose program declares a file (a program with no SELECT sets no
 I-O status and is not run). Each entry names the reading it was made by, so an entry measured under another reading of the trace
 is stale wherever it came from. The record is a measurement of the tests as they stand, as the coverage record is (coverage.py):
@@ -45,6 +45,7 @@ from __future__ import annotations
 
 import hashlib
 import inspect
+import re
 import sys
 from pathlib import Path
 from typing import Any, Iterable
@@ -123,10 +124,16 @@ def reading() -> str:
     return hashlib.sha256((inspect.getsource(classify) + inspect.getsource(_name)).encode()).hexdigest()[:12]
 
 
+#: The header's `requires` line: the claims a compiler needs before the test judges it, a comment no run depends on.
+_CLAIMS = re.compile(rb"(?m)^(?:      )?\*> requires: \[[^\]\n]*\][ \t]*\r?\n")
+
+
 def inputs_of(root: Path, source: Path, files: Iterable[Path], stdin: Path | None) -> str:
-    """The digest of what a run is a measurement of: the test's source, its declared files by name and its standard input."""
+    """The digest of what a run is a measurement of: the test's source without its header's `requires` line, its declared files
+    by name and its standard input."""
     h = hashlib.sha256()
-    for name, path in [("source", source)] + [(f"file:{f.name}", f) for f in sorted(files)] + ([("stdin", stdin)] if stdin else []):
+    h.update(b"source\0" + _CLAIMS.sub(b"", (root / source).read_bytes(), count=1) + b"\0")
+    for name, path in [(f"file:{f.name}", f) for f in sorted(files)] + ([("stdin", stdin)] if stdin else []):
         h.update(name.encode() + b"\0" + (root / path).read_bytes() + b"\0")
     return h.hexdigest()[:12]
 

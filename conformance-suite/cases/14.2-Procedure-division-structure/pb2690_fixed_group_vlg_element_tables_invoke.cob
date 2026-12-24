@@ -2,7 +2,7 @@
 *> id: pb2690_fixed_group_vlg_element_tables_invoke
 *> rules: [GR-14.2.3-8, SR-14.8.2.2-2]
 *> accept: [2014]
-*> requires: [2014-A.4.3]
+*> requires: [A.4.4]
 *> source-format: free
 *> portable: unverified
 *>---

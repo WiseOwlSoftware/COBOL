@@ -2,6 +2,7 @@
       *> id: 2002-SR-13_16_17_2-2
       *> rules: [2002-SR-13.16.17.2-2]
       *> accept: [2002, 2014]
+      *> requires: [A.4.14]
       *> source-format: fixed
       *>---
       *> §2002:13.16.17.2 SR2 (DESTINATION clause). An output test: the

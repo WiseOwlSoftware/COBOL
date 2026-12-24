@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: VI.5.8@1985-OCCURS-CLAUSE", "cause": "gnucobol-nonconformance", "citation": "§1985:VI.5.8.4 GR3"}
+{"verdict": "FAIL", "bucket": "output: VI.5.8@1985-OCCURS-CLAUSE", "cause": "gnucobol-nonconformance", "citation": "§1985:VI.5.8.4 GR3", "defects": ["PB8926"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: VI.5.8@1985-OCCURS-CLAUSE"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: VI.5.8@1985-OCCURS-CLAUSE"}}}

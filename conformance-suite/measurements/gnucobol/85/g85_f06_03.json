@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: XVI.2.2@1985-OBJECT-COMPUTER-PARAGRAPH", "cause": "gnucobol-nonconformance", "citation": "§1985:XVI.2.2.4 GR1"}
+{"verdict": "FAIL", "bucket": "output: XVI.2.2@1985-OBJECT-COMPUTER-PARAGRAPH", "cause": "gnucobol-nonconformance", "citation": "§1985:XVI.2.2.4 GR1", "defects": ["PB4594"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: XVI.2.2@1985-OBJECT-COMPUTER-PARAGRAPH"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: XVI.2.2@1985-OBJECT-COMPUTER-PARAGRAPH"}}}

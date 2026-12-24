@@ -1,1 +1,1 @@
-{"verdict": "NOT APPLICABLE"}
+{"verdict": "FAIL", "bucket": "output: 14.8.47@2002-WRITE-STATEMENT", "cause": "gnucobol-nonconformance", "citation": "§2002:9.1.12.7 GR1", "defects": ["PB8552"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.8.47@2002-WRITE-STATEMENT"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.8.47@2002-WRITE-STATEMENT"}}}

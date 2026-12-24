@@ -115,18 +115,23 @@ def wsl_path(path: pathlib.Path) -> str:
     return f"/mnt/{p.drive[0].lower()}{p.as_posix()[2:]}"
 
 
-def second_compiler_run(suites: pathlib.Path, edition: str, tests: set[str], out: pathlib.Path, jobs: int) -> tuple[pathlib.Path, str]:
+def second_compiler_run(suites: pathlib.Path, edition: str, tests: set[str], out: pathlib.Path, jobs: int,
+                        install: str = "", version: str = "") -> tuple[pathlib.Path, str]:
     """GnuCOBOL's run of `tests` at `edition` from the generated `suites`: its results.json (copied to `out`) and its
-    version line. On Windows the run is inside WSL, in a directory of WSL's own temporary space."""
+    version line. On Windows the run is inside WSL, in a directory of WSL's own temporary space. `install` is the prefix of
+    another version of it than the one on the path (`~` is the home of the shell that runs it), and `version` its name."""
     out.mkdir(parents=True, exist_ok=True)
     results = out / f"{SECOND}-{edition}.json"
     windows = os.name == "nt"
     at = wsl_path if windows else (lambda p: str(p.resolve()))
     run_args = ["python3", "conformance-suite/harness/run.py", "--compiler", SECOND, "--editions", edition, "--population",
-                "--suites", at(suites), "--jobs", str(jobs)] + [a for t in sorted(tests) for a in ("--test", t)]
-    script = (f"set -e; cd {shlex.quote(at(REPO))}; work=$(mktemp -d); "
-              f"{shlex.join(run_args)} --out \"$work\" >&2 < /dev/null || true; "
-              f"cp \"$work/results.json\" {shlex.quote(at(results))}; cobc --version | head -1")
+                "--suites", at(suites), "--jobs", str(jobs), *(["--version", version] if version else [])] + [a for t in sorted(tests) for a in ("--test", t)]
+    # a prefix of its own holds the compiler and the run-time library its programs load
+    chosen = (f"at={shlex.quote(install)}; at=\"${{at/#\\~/$HOME}}\"; export LD_LIBRARY_PATH=\"$at/lib\"; cobc=\"$at/bin/cobc\"; "
+              if install else "cobc=cobc; ")
+    script = (f"set -e; {chosen}cd {shlex.quote(at(REPO))}; work=$(mktemp -d); "
+              f"{shlex.join(run_args)} --set cobc=\"$cobc\" --out \"$work\" >&2 < /dev/null || true; "
+              f"cp \"$work/results.json\" {shlex.quote(at(results))}; \"$cobc\" --version | head -1")
     # The script goes in on standard input: a run names each test, and Windows ends a command line at 32,767 characters.
     cmd = (["wsl", "-e", "bash", "-s"] if windows else ["bash", "-s"])
     env = {**os.environ, "MSYS_NO_PATHCONV": "1"}
@@ -193,7 +198,7 @@ def main(argv: list[str]) -> int:
                 results.write_text(json.dumps({"tests": []}) + "\n", encoding="utf-8", newline="\n")
                 version = json.loads((SUITE / measurements.DIRECTORY / SECOND / "record.json").read_text(encoding="utf-8"))["version"]
             subprocess.run([sys.executable, str(HERE / "measurements.py"), "record", "--compiler", SECOND, "--edition", edition,
-                            "--version", version, str(results)], check=True)
+                            "--version", version, "--replaced", str(results)], check=True)
     return subprocess.run([sys.executable, str(HERE / "generate.py"), "--check"]).returncode
 
 

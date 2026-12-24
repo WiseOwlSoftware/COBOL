@@ -2,7 +2,7 @@
       *> id: g2002-cd-usage-group-same-ws
       *> rules: [2002-SR-13.16.58.2-2]
       *> accept: [2002]
-      *> requires: [2002-B.3-3]
+      *> requires: [A.3-15]
       *> source-format: fixed
       *>---
       *> Derived from g2002-cd-usage-group-same: its entries and

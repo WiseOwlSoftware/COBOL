@@ -2,6 +2,7 @@
       *> id: w85_pb7024_debug_level2_forms
       *> rules: [1985-GR-XV.1.2-p2, 1985-FMT-XV.3.2.2]
       *> accept: [85]
+      *> requires: [use-for-debugging-removed-2002]
       *> source-format: fixed
       *>---
       *> Refuter's witness (kb/Work PB7024, PB7141): "Debug level 2

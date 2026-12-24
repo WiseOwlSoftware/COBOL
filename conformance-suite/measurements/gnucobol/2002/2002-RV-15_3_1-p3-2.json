@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 15.3@2002-Intrinsic-functions", "cause": "gnucobol-nonconformance", "citation": "§2002:15.3.1 p3"}
+{"verdict": "FAIL", "bucket": "output: 15.3@2002-Intrinsic-functions", "cause": "gnucobol-nonconformance", "citation": "§2002:15.3.1 p3", "defects": ["PB8612"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 15.3@2002-Intrinsic-functions"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 15.3@2002-Intrinsic-functions"}}}

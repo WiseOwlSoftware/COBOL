@@ -2,7 +2,7 @@
       *> id: 2002-SR-13_16_60_2-8
       *> rules: [2002-SR-13.16.60.2-8, 2014-SR-13.18.62.2-9]
       *> accept: [2002, 2014]
-      *> requires: [2014-A.4.13]
+      *> requires: [A.4.14]
       *> source-format: fixed
       *>---
       *> §2002:13.16.60.2 SR8 (VALIDATE-STATUS clause). An output test:

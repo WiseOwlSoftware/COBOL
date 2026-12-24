@@ -2,7 +2,7 @@
       *> id: 2014-GR-8_4_2_14_3-1
       *> rules: [2014-GR-8.4.2.14.3-1]
       *> accept: [2014]
-      *> requires: [2014-A.4.10]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §2014:8.4.2.14.3 GR1 (LINAGE-COUNTER). An output test: the

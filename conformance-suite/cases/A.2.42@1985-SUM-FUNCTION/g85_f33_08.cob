@@ -2,6 +2,7 @@
       *> id: g85_f33_08
       *> rules: [1989-AR-A.2.42.3-1]
       *> accept: [85, 2002]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> §1989:A.2.42.3 AR1 - argument-1 of class numeric: integer literals

@@ -3,7 +3,7 @@
       *> rules: [2002-AR-15.41.2-1, 2014-RV-15.6-T22.42,
       *>    2014-AR-15.48.2-1, 2014-RV-15.48-p2]
       *> accept: [2002, 2014]
-      *> requires: [2014-A.4.8]
+      *> requires: [A.4.9]
       *> source-format: fixed
       *>---
       *> §2002:15.41.2 AR1 - "Argument-1 shall be of class alphanumeric or

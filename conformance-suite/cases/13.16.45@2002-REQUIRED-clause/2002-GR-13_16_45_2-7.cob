@@ -2,7 +2,7 @@
       *> id: 2002-GR-13_16_45_2-7
       *> rules: [2002-GR-13.16.45.2-7]
       *> accept: [2002]
-      *> requires: [2002-B.3-1]
+      *> requires: [A.4.2]
       *> source-format: fixed
       *>---
       *> §2002:13.16.45.2 GR7 (REQUIRED clause). An output test: the

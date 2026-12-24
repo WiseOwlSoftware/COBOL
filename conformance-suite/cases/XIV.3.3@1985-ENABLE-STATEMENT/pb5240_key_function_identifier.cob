@@ -3,7 +3,7 @@
       *> rules: [1985-SR-IV.4.3.8.3.3-3, 1985-SR-XIV.3.3.3-4,
       *>     1985-SR-XIV.3.2.3-4]
       *> accept: [85]
-      *> requires: [communication-facility-removed-2014]
+      *> requires: [communication-facility-removed-2014, intrinsic-function-module]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 15.40-FORMATTED-DATETIME", "cause": "gnucobol-nonconformance", "citation": "§2023:15.41.4 RV3"}
+{"verdict": "FAIL", "bucket": "output: 15.40-FORMATTED-DATETIME", "cause": "gnucobol-nonconformance", "citation": "§2023:15.41.4 RV3", "defects": ["PB4524"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 15.40-FORMATTED-DATETIME"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 15.40-FORMATTED-DATETIME"}}}

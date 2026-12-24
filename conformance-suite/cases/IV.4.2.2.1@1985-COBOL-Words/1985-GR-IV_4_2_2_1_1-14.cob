@@ -3,6 +3,7 @@
       *> rules: [1985-GR-IV.4.2.2.1.1-14, 1985-GR-IV.4.2.2.1.1-19]
       *> accept: [85]
       *> files: [TXT-16.cpy]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §1985:IV.4.2.2.1.1 GR14; §1985:IV.4.2.2.1.1 GR19 (COBOL Words).

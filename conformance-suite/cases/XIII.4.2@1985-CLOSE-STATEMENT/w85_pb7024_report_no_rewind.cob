@@ -2,7 +2,7 @@
       *> id: w85_pb7024_report_no_rewind
       *> rules: [1985-GR-XIII.4.2.4-2, 1985-GR-XIII.4.5.4-8]
       *> accept: [85, 2002, 2014]
-      *> requires: [2002-B.3-17]
+      *> requires: [A.3-33, A.4.11]
       *> source-format: fixed
       *>---
       *> kb/Work PB7024. Each line below holds in every report file

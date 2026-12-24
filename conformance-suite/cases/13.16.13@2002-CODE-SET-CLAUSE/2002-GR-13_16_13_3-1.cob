@@ -2,7 +2,7 @@
       *> id: 2002-GR-13_16_13_3-1
       *> rules: [2002-GR-13.16.13.3-1]
       *> accept: [2002, 2014]
-      *> requires: [2002-B.3-11]
+      *> requires: [A.3-27]
       *> source-format: fixed
       *>---
       *> §2002:13.16.13.3 GR1 (CODE-SET clause). An output test: the

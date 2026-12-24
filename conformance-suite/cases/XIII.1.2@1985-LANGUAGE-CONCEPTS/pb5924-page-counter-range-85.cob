@@ -2,6 +2,7 @@
       *> id: pb5924-page-counter-range-85
       *> rules: [1985-GR-XIII.1.2.2-p1]
       *> accept: [85]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> kb/Work PB5924. §1985:XIII.1.2.2 (cite.py: OK): "must be capable of representing a range of values from 1 through 999999"

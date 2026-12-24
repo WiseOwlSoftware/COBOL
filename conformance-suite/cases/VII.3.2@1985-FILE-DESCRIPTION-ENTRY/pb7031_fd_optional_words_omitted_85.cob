@@ -4,6 +4,7 @@
       *>     1985-FMT-VII.3.4.2, 1985-FMT-VII.3.5.2,
       *>     1985-FMT-VII.3.6.2, 1985-FMT-VII.3.8.2]
       *> accept: [85]
+      *> requires: [A.3-27]
       *> source-format: fixed
       *>---
       *> §1985:VII.3.2.2 and the clause formats it holds (BLOCK

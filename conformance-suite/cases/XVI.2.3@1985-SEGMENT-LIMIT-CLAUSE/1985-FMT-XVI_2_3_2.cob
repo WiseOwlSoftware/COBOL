@@ -2,6 +2,7 @@
       *> id: 1985-FMT-XVI_2_3_2
       *> rules: [1985-FMT-XVI.2.3.2]
       *> accept: [85]
+      *> requires: [segment-limit-removed-2002, segment-numbers-removed-2002]
       *> source-format: fixed
       *>---
       *> §1985:XVI.2.3.2 (THE SEGMENT-LIMIT CLAUSE). An output test: the

@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: GLOBAL is not allowed with RD", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "compile: GLOBAL is not allowed with RD", "cause": "gnucobol-nonconformance", "citation": "§2023:13.14.4 GR1", "defects": ["PB8869"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: GLOBAL is not allowed with RD"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "compile: GLOBAL is not allowed with RD"}}}

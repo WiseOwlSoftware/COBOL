@@ -2,7 +2,7 @@
       *> id: suite14_fixed_file_attributes_shared
       *> rules: [2014-GR-9.1.6-p1]
       *> accept: [2014]
-      *> requires: [2014-A.4.6]
+      *> requires: [A.4.7]
       *> source-format: fixed
       *>---
       *> A physical file keeps the attributes it was created with: its

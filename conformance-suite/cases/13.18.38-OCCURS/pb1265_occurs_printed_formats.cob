@@ -2,7 +2,7 @@
 *> id: pb1265_occurs_printed_formats
 *> rules: [FMT-13.18.38.2, 2014-SR-8.5.1.6.3-3]
 *> accept: [2014]
-*> requires: [2014-A.4.3]
+*> requires: [A.4.4]
 *> source-format: free
 *> portable: unverified
 *>---

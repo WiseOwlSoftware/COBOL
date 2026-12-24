@@ -3,7 +3,7 @@
       *> rules: [2002-GR-13.16.14.3-12, 2014-GR-13.18.14.3-1,
       *>    2014-GR-13.18.14.3-12, 2014-FMT-13.18.14.1]
       *> accept: [2002, 2014]
-      *> requires: [2014-A.4.10]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §2002:13.16.14.3 GR12 - "A multiple COLUMN clause is functionally

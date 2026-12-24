@@ -2,6 +2,7 @@
       *> id: 1985-GR-XV_2_1_3-2
       *> rules: [1985-GR-XV.2.1.3-2]
       *> accept: [85]
+      *> requires: [use-for-debugging-removed-2002]
       *> source-format: fixed
       *>---
       *> §1985:XV.2.1.3 GR2 (THE WITH DEBUGGING MODE CLAUSE). An output

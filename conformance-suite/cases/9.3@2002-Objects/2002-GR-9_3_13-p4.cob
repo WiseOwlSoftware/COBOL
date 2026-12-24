@@ -2,7 +2,7 @@
       *> id: 2002-GR-9_3_13-p4
       *> rules: [2002-GR-9.3.13-p4, 2014-FMT-12.3.7.1]
       *> accept: [2002, 2014]
-      *> requires: [2014-A.4.9]
+      *> requires: [A.4.10]
       *> source-format: fixed
       *>---
       *> §2002:9.3.13 p4 (Objects). An output test: the program must

@@ -3,7 +3,7 @@
       *> rules: [FMT-13.18.39.2, GR-13.18.39.4-3, 2014-FMT-13.18.39.1,
       *>    2014-FMT-13.14.1]
       *> accept: [85, 2002, 2014]
-      *> requires: [2014-A.4.10]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> kb/Work PB3751 - every spelling of the PAGE clause's

@@ -3,7 +3,7 @@
 *> rules: [SR-14.9.4.3-17, GR-14.9.4.4-8, GR-14.9.4.4-9, GR-14.9.23.4-4, 2002-SR-14.8.4.2-15,
 *>    2014-GR-14.9.4.3-8, 2014-GR-14.9.4.3-9]
 *> accept: [2002, 2014]
-*> requires: [2002-B.3-3, 2014-A.3-9]
+*> requires: [A.3-15]
 *> source-format: free
 *>---
       *> kb/Work PB613 / PB3101 - an activation argument's parse node is reduced ONCE, by 14.9.4.4 GR8 (CALL)

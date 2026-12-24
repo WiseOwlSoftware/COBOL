@@ -2,6 +2,7 @@
       *> id: g85_f25_01
       *> rules: [1985-GR-IX.4.3.4-2]
       *> accept: [85]
+      *> requires: [A.3-31, A.3-32]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -2,6 +2,7 @@
       *> id: 1985-GR-III_2-p19
       *> rules: [1985-GR-III.2-p19]
       *> accept: [85]
+      *> requires: [A.3-37]
       *> source-format: fixed
       *>---
       *> §1985:III.2 p19 ((section preamble)). An output test: the

@@ -2,6 +2,7 @@
       *> id: 1985-GR-XIII_4_4_4-2
       *> rules: [1985-GR-XIII.4.4.4-2]
       *> accept: [85]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §1985:XIII.4.4.4 GR2 (THE INITIATE STATEMENT). An output test:

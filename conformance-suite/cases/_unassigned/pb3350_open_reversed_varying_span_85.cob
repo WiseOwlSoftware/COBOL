@@ -2,6 +2,7 @@
       *> id: pb3350_open_reversed_varying_span_85
       *> rules: []
       *> accept: [85]
+      *> requires: [intrinsic-function-module, open-reversed-removed-2002]
       *> source-format: fixed
       *>---
        IDENTIFICATION DIVISION.

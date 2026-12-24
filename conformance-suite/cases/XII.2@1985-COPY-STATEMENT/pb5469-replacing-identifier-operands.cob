@@ -3,6 +3,7 @@
       *> rules: [1985-FMT-XII.2.2, 1985-GR-XII.2.4-3, 1985-GR-XII.2.4-4]
       *> accept: [85]
       *> files: [PB5469LB.cpy]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> §1985:XII.2.2: REPLACING {pseudo-text-1 | identifier-1 | literal-1 |

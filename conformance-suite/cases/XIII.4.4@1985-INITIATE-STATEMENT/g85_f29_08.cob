@@ -4,7 +4,7 @@
       *>    2014-GR-8.4.2.15.3-3, 2014-GR-13.18.54.3-2,
       *>    2014-GR-13.18.57.3-6]
       *> accept: [85, 2002, 2014]
-      *> requires: [2014-A.4.10]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §1985:XIII.4.4.4 GR1 - INITIATE performs, for each named

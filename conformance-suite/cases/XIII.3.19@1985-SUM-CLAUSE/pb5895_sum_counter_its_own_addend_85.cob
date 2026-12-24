@@ -2,6 +2,7 @@
       *> id: pb5895_sum_counter_its_own_addend_85
       *> rules: [1985-GR-XIII.3.19.4-9]
       *> accept: [85]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> kb/Work PB5895. 1985:XIII.3.19.4 GR9a: "When one of the

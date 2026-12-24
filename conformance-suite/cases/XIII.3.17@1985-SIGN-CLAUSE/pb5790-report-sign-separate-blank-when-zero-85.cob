@@ -2,6 +2,7 @@
       *> id: pb5790-report-sign-separate-blank-when-zero-85
       *> rules: [1985-SR-XIII.3.17.3-1, 1985-SR-XIII.3.9.3-11]
       *> accept: [85]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *> output-file: {name: pb5790r.txt, expected: pb5790-report-sign-separate-blank-when-zero-85.exp}
       *>---

@@ -2,6 +2,7 @@
       *> id: 1989-GR-A_2_4-p5
       *> rules: [1989-GR-A.2.4-p5]
       *> accept: [85]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> §1989:A.2.4 p5 (THE EVOLUTION OF CODASYL COBOL). An output

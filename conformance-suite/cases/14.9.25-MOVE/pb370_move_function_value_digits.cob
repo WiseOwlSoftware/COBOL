@@ -2,7 +2,7 @@
 *> id: pb370_move_function_value_digits
 *> rules: [GR-14.9.25.4-1]
 *> accept: [2002]
-*> requires: [2002-B.3-5]
+*> requires: [A.3-22]
 *> source-format: free
 *> portable: unverified
 *>---

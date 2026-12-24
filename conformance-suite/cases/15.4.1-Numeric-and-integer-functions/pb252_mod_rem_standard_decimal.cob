@@ -3,7 +3,7 @@
 *> rules: [RV-15.4.1-1, 2014-GR-8.8.1.5-p1, 2014-RV-15.60.3-1,
 *>    2014-GR-11.9.4.2-4]
 *> accept: [2014]
-*> requires: [2014-A.3-3]
+*> requires: [A.3-3]
 *> source-format: free
 *>---
       *> kb/Work PB252 — under ARITHMETIC IS STANDARD-DECIMAL §2023:15.4.1 rule 1 leaves NO latitude: "the

@@ -2,7 +2,7 @@
 *> id: format_write_longer_than_record_clause_allows
 *> rules: [2002-GR-14.8.47.3-14, 2014-GR-14.9.47.3-15]
 *> accept: [2002, 2014]
-*> requires: [2014-A.4.12]
+*> requires: [A.4.13]
 *> source-format: free
 *>---
 *> 14.8.47.3 GR14 (2002): "The number of bytes in the runtime representation of literal-1, the data item referenced by identifier-1, or the record referenced by record-name-1 after any

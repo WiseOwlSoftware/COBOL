@@ -6,7 +6,7 @@
 *>    2014-GR-14.9.9.3-8, 2014-GR-14.9.9.3-1, 2014-GR-14.9.9.3-9]
 *> accept: [2002, 2014]
 *> portable: unverified
-*> requires: [2002-B.3-15, 2002-B.3-16, 2014-A.3-25, 2014-A.3-26]
+*> requires: [A.3-31, A.3-32]
 *> source-format: free
 *>---
        IDENTIFICATION DIVISION.

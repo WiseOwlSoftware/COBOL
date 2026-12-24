@@ -2,6 +2,7 @@
       *> id: pb5924-seg-control-transfers-85
       *> rules: [1985-GR-XVI.1.6-p1]
       *> accept: [85]
+      *> requires: [segment-numbers-removed-2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB5924. §1985:XVI.1.6 (cite.py: OK): "the implementor must provide control transfers to maintain the logical flow specified in the source program"

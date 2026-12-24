@@ -2,6 +2,7 @@
       *> id: pb4359_numval_c_anycase_free_word_85
       *> rules: [SR-8.3.2.1-1]
       *> accept: [85]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> ANYCASE AND LOCALE ARE USER-DEFINED WORDS AT COBOL-85 (kb/Work PB4359, review round 1). Both are reserved

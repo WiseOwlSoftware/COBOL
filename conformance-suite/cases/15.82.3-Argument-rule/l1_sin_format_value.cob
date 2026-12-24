@@ -5,6 +5,7 @@
       *>    RV-15.82.1-p2, 2014-AR-15.77.2-1, 2014-RV-15.77.3-1,
       *>    2014-FMT-15.77.1]
       *> accept: {from: 85}
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> ISO §2023:15.82.2 general format and §2023:15.82.4 RV1 — SIN's shape and

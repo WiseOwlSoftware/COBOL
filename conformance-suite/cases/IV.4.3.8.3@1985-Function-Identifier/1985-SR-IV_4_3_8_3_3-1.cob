@@ -2,6 +2,7 @@
       *> id: 1985-SR-IV_4_3_8_3_3-1
       *> rules: [1985-SR-IV.4.3.8.3.3-1]
       *> accept: [85]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> §1985:IV.4.3.8.3.3 SR1 (Function-Identifier). An output test:

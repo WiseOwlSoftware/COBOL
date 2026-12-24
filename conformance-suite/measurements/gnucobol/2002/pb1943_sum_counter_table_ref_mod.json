@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: 'N' cannot be subscripted", "cause": "gnucobol-nonconformance", "citation": "§2002:13.16.14.3 GR12"}
+{"verdict": "FAIL", "bucket": "compile: 'N' cannot be subscripted", "cause": "gnucobol-nonconformance", "citation": "§2002:13.16.14.3 GR12", "defects": ["PB8859"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: 'N' cannot be subscripted"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "compile: 'N' cannot be subscripted"}}}

@@ -2,7 +2,7 @@
       *> id: w85_pb7175_send_function_forms
       *> rules: [1985-SR-XIV.3.6.3-6]
       *> accept: [85]
-      *> requires: [communication-facility-removed-2014]
+      *> requires: [communication-facility-removed-2014, intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> 85-only portable witness (kb/Work PB7175): "If identifier-1 is

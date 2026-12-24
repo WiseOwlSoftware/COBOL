@@ -2,7 +2,7 @@
       *> id: g85_bf12_03
       *> rules: [1985-GR-VI.5.14.4-2]
       *> accept: [85, 2002]
-      *> requires: [2002-B.3-3, 2002-B.3-6]
+      *> requires: [A.3-15, A.3-23]
       *> source-format: fixed
       *>---
       *> §1985:VI.5.14.4 GR2 - the USAGE clause "specifies the manner in

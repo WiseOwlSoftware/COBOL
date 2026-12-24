@@ -3,7 +3,7 @@
 *> rules: [2002-SR-12.3.4.13.2-1, 2002-SR-12.3.4.13.2-3, 2002-SR-12.3.4.7.2-1, 2002-GR-14.8.29.3-22,
 *>    2002-GR-14.8.33.3-20, 2002-SR-14.8.37.2-5]
 *> accept: [2002]
-*> requires: [2002-B.3-16, 2002-B.3-19]
+*> requires: [A.3-32, A.3-35]
 *> source-format: free
 *>---
       *> kb/Work PB5602 - at COBOL-2002 the RELATIVE KEY and FILE STATUS clauses take a subscripted data-name.

@@ -2,7 +2,7 @@
       *> id: 2002-GR-13_16_36_3-13
       *> rules: [2002-GR-13.16.36.3-13, 2014-GR-13.18.38.3-13]
       *> accept: [2002, 2014]
-      *> requires: [2014-A.4.10]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §2002:13.16.36.3 GR13 (OCCURS clause). An output test: the

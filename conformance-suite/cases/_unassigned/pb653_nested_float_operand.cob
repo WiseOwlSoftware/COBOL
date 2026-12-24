@@ -2,6 +2,7 @@
       *> id: pb653_nested_float_operand
       *> rules: []
       *> accept: [85]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> kb/Work PB653 at COBOL-85 -- A NESTED FLOAT OPERAND IS NOT A TRANSFER, SO IT IS NOT QUANTIZED.

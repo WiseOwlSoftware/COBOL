@@ -2,6 +2,7 @@
       *> id: pb5183_every_object_evaluated_85
       *> rules: [1985-GR-VI.6.13.4-1]
       *> accept: [85]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> kb/Work PB5183. §1985:VI.6.13.4 GR1: "The execution of the
