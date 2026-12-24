@@ -1,53 +1,57 @@
-      *>--- conformance-case
-      *> id: 2002-GR-A_1_2_3-14
-      *> rules: [2002-GR-A.1.2.3-14]
-      *> accept: [2002]
-      *> requires: [communication-facility-removed-2014]
-      *> source-format: fixed
-      *>---
-      *> §2002:A.1.2.3 GR14 (Communication description entry). An output
-      *> test: the program must translate and run at 2002 and DISPLAY
-      *> exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from written and run by the review pass of the
-      *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
-      *> test IMPLEMENTOR: GR14: the MCS updates the content of
-      *> data-name-11 only as part of the execution of an ACCEPT MESSAGE
-      *> COUNT statement; other statements leave it as the program set
-      *> it; what the text leaves to the implementor, which this test
-      *> does not show: The communication facility of Annex A is an
-      *> optional element an implementation may omit, and GR14 speaks of
-      *> an MCS. With no MCS no portable program can count queued
-      *> messages. The test also DISPLAYs unedited numeric IN-COUNT; by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
-000100 IDENTIFICATION DIVISION.
-000200 PROGRAM-ID. CDCOUNT2.
-000300 DATA DIVISION.
-000400 WORKING-STORAGE SECTION.
-000500 01 W-OUT            PIC Z(5)9.
-000600 COMMUNICATION SECTION.
-000700 CD CD-IN FOR INPUT.
-000800 01 CD-IN-REC.
-000900    05 IN-QUEUE      PIC X(12).
-001000    05 IN-SUB1       PIC X(12).
-001100    05 IN-SUB2       PIC X(12).
-001200    05 IN-SUB3       PIC X(12).
-001300    05 IN-MDATE      PIC 9(6).
-001400    05 IN-MTIME      PIC 9(8).
-001500    05 IN-SOURCE     PIC X(12).
-001600    05 IN-TLEN       PIC 9(4).
-001700    05 IN-ENDKEY     PIC X.
-001800    05 IN-STATUS     PIC XX.
-001900    05 IN-COUNT      PIC 9(6).
-002000 PROCEDURE DIVISION.
-002100 MAIN-PARA.
-002200     MOVE "QUEUE1" TO IN-QUEUE
-002300     MOVE 7 TO IN-COUNT
-002400     MOVE "Q2" TO IN-SUB1
-002500     IF IN-COUNT = 7
-002600         DISPLAY "UNCHANGED"
-002700     ELSE
-002800         DISPLAY "CHANGED"
-002900     END-IF
-003000     MOVE IN-COUNT TO W-OUT
-003100     DISPLAY W-OUT
-003200     STOP RUN.
+*>--- conformance-case
+*> id: 2002-GR-A_1_2_3-14
+*> rules: [2002-GR-A.1.2.3-14]
+*> accept: [2002]
+*> requires: [communication-facility-removed-2014]
+*> source-format: free
+*> portable: unverified
+*>---
+*> §2002:A.1.2.3 GR14: "The MCS updates the content of the data item referenced by data-name-11 only as part of the
+*> execution of an ACCEPT MESSAGE COUNT statement." ENABLE, RECEIVE and DISABLE leave the count that the program put in
+*> the item. An ACCEPT MESSAGE COUNT that gives status 00 has replaced it. A run time that sets the count in one of the
+*> other statements, or whose ACCEPT reports success and leaves the item, prints another line. What the message control
+*> system knows is the implementor's to define, so the test uses only what holds for every one.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. CNTKEEP.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01  BUF PIC X(5).
+01  X6 PIC X(6).
+COMMUNICATION SECTION.
+CD  ICD FOR INPUT
+    SYMBOLIC QUEUE IS I-Q
+    SYMBOLIC SUB-QUEUE-1 IS I-Q1
+    SYMBOLIC SUB-QUEUE-2 IS I-Q2
+    SYMBOLIC SUB-QUEUE-3 IS I-Q3
+    MESSAGE DATE IS I-DATE
+    MESSAGE TIME IS I-TIME
+    SYMBOLIC SOURCE IS I-SRC
+    TEXT LENGTH IS I-LEN
+    END KEY IS I-END
+    STATUS KEY IS I-STAT
+    MESSAGE COUNT IS I-CNT.
+PROCEDURE DIVISION.
+MAIN-PARA.
+    MOVE SPACES TO I-Q1 I-Q2 I-Q3
+    MOVE "Q1" TO I-Q
+    MOVE "S1" TO I-SRC
+    MOVE 123456 TO I-CNT
+    ENABLE INPUT ICD
+    MOVE I-CNT TO X6
+    DISPLAY "AFTER ENABLE [" X6 "]"
+    RECEIVE ICD MESSAGE INTO BUF
+        NO DATA CONTINUE
+    END-RECEIVE
+    MOVE I-CNT TO X6
+    DISPLAY "AFTER RECEIVE [" X6 "]"
+    DISABLE INPUT ICD
+    MOVE I-CNT TO X6
+    DISPLAY "AFTER DISABLE [" X6 "]"
+    MOVE "ZZ" TO I-STAT
+    ACCEPT ICD MESSAGE COUNT
+    IF I-STAT = "00" AND I-CNT = 123456
+        DISPLAY "ACCEPT DOES NOT COUNT"
+    ELSE
+        DISPLAY "ACCEPT COUNTS OR REPORTS"
+    END-IF
+    STOP RUN.

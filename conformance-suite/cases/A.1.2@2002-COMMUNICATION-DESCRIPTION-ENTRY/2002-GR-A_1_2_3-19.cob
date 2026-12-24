@@ -1,42 +1,49 @@
-      *>--- conformance-case
-      *> id: 2002-GR-A_1_2_3-19
-      *> rules: [2002-GR-A.1.2.3-19]
-      *> accept: [2002]
-      *> requires: [communication-facility-removed-2014]
-      *> source-format: fixed
-      *>---
-      *> §2002:A.1.2.3 GR19 (Communication description entry). An output
-      *> test: the program must translate and run at 2002 and DISPLAY
-      *> exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from written and run by the review pass of the
-      *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
-      *> test IMPLEMENTOR: GR19: during a SEND the MCS interprets
-      *> data-name-2 as the number of leftmost positions of the SEND
-      *> identifier to transfer; the test runs no SEND; what the text
-      *> leaves to the implementor, which this test does not show: GR20:
-      *> each data-name-5 holds 'a symbolic destination name previously
-      *> known to the MCS'. Which names exist and what a SEND transfers
-      *> are the MCS's and implementation's; the Annex A facility may be
-      *> omitted; by scripts/spec/place_witnesses.py (kb/Work PB4995).
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. CDTEXT.
-       ENVIRONMENT DIVISION.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01 MSG PIC X(10) VALUE "HELLOWORLD".
-       01 ED-LEN PIC Z(3)9.
-       COMMUNICATION SECTION.
-       CD OUT-CD FOR OUTPUT
-           DESTINATION COUNT IS OUT-COUNT
-           TEXT LENGTH IS OUT-LEN
-           STATUS KEY IS OUT-STATUS
-           ERROR KEY IS OUT-ERR
-           SYMBOLIC DESTINATION IS OUT-DEST.
-       PROCEDURE DIVISION.
-       MAIN-PARA.
-           MOVE 1 TO OUT-COUNT
-           MOVE 5 TO OUT-LEN
-           MOVE OUT-LEN TO ED-LEN
-           DISPLAY ED-LEN
-           DISPLAY MSG (1:OUT-LEN)
-           STOP RUN.
+*>--- conformance-case
+*> id: 2002-GR-A_1_2_3-19
+*> rules: [2002-GR-A.1.2.3-19]
+*> accept: [2002]
+*> requires: [communication-facility-removed-2014]
+*> source-format: free
+*> portable: unverified
+*>---
+*> §2002:A.1.2.3 GR19: "As part of the execution of a SEND statement, the MCS will interpret the content of the data
+*> item referenced by data-name-2 to be the user's indication of the number of leftmost alphanumeric character positions
+*> of the data item referenced by the identifier in the associated SEND statement from which data is to be transferred."
+*> §2002:A.2.6.3 GR3: "an error is indicated by the value of the status key data item". With a text length of 6 for an
+*> item of 5 characters, and with a text length of 0, the SEND does not give 00 (table A.1, status 50 and 60), whether
+*> the destination is known or not. A run time that ignores the text length and sends the whole item gives 00 for a
+*> known destination.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. LENGTHUI.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01  MSG PIC X(5) VALUE "HELLO".
+COMMUNICATION SECTION.
+CD  OCD FOR OUTPUT
+    DESTINATION COUNT IS O-CNT
+    TEXT LENGTH IS O-LEN
+    STATUS KEY IS O-STAT
+    DESTINATION TABLE OCCURS 1 TIMES
+    ERROR KEY IS O-ERR
+    SYMBOLIC DESTINATION IS O-DEST.
+PROCEDURE DIVISION.
+MAIN-PARA.
+    MOVE 1 TO O-CNT
+    MOVE "D1" TO O-DEST (1)
+    MOVE 6 TO O-LEN
+    MOVE "ZZ" TO O-STAT
+    SEND OCD FROM MSG WITH EMI
+    IF O-STAT = "00" OR "ZZ"
+        DISPLAY "SIX OF FIVE CHARACTERS SENT " O-STAT
+    ELSE
+        DISPLAY "SIX OF FIVE CHARACTERS REFUSED"
+    END-IF
+    MOVE 0 TO O-LEN
+    MOVE "ZZ" TO O-STAT
+    SEND OCD FROM MSG
+    IF O-STAT = "00" OR "ZZ"
+        DISPLAY "NO CHARACTERS SENT " O-STAT
+    ELSE
+        DISPLAY "NO CHARACTERS REFUSED"
+    END-IF
+    STOP RUN.

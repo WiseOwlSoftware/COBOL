@@ -4,24 +4,13 @@
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
-      *> §2002:9.1.11 GR1 (Files). An output test: the program must
-      *> translate and run at 2002 and DISPLAY exactly the lines its
-      *> .out holds, the outcome the rule requires. Placed from written
-      *> and run by the review pass of the suite-2002 stage 1 (kb/Work
-      *> PB7257), its verdict on the earlier test IMPLEMENTOR: A
-      *> sequential READ after an at end condition finds no valid record
-      *> position established, so the READ fails with I-O status 46, a
-      *> 4x status, which is fatal; what the text leaves to the
-      *> implementor, which this test does not show: 9.1.12 p3: on a
-      *> fatal 3x/4x status 'the implementor determines what action is
-      *> taken after... any applicable USE EXCEPTION procedure... may
-      *> either continue or terminate the run unit'. So the DISPLAY
-      *> after the 46 READ may never run; by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
-      *> The declarative ends with STOP RUN: it runs only for the READ
-      *> that gets 46 (§2002:9.1.12.6 GR6), a fatal status after whose
-      *> USE procedure the implementor may either continue or terminate
-      *> the run unit (§2002:9.1.12 p3).
+      *> §2002:9.1.11 GR1: "No valid record position has been
+      *> established." The case after the at end condition: the first
+      *> READ is successful, the second gives status 10, and no valid
+      *> record position is left, so the third gives 46, which the
+      *> declarative displays. A compiler whose READ after the at end
+      *> condition succeeds, or gives 10 again, prints another last
+      *> line.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. NOPOS.
        ENVIRONMENT DIVISION.

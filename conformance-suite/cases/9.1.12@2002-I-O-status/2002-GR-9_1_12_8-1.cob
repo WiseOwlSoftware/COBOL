@@ -1,47 +1,81 @@
-      *>--- conformance-case
-      *> id: 2002-GR-9_1_12_8-1
-      *> rules: [2002-GR-9.1.12.8-1]
-      *> accept: [2002]
-      *> source-format: fixed
-      *>---
-      *> §2002:9.1.12.8 GR1 (I-O status). An output test: the program
-      *> must translate and run at 2002 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. Placed from
-      *> written and run by the review pass of the suite-2002 stage 1
-      *> (kb/Work PB7257), its verdict on the earlier test IMPLEMENTOR:
-      *> 9.1.12.8: status 61 exists when an OPEN conflicts with another
-      *> file connector's sharing mode; B.3 item 24 leaves sharing to
-      *> the processor; what the text leaves to the implementor, which
-      *> this test does not show: B.3 24: 'The SHARING clause in the
-      *> file control entry and the SHARING phrase on the OPEN statement
-      *> are dependent on the capabilities of the processor.' Whether
-      *> sharing conflicts are detected and 61 is returned is left open
-      *> (WiseOwl COBOL's determination: docs/CONFORMANCE.md row
-      *> 2002-DOC-B.3-24); by scripts/spec/place_witnesses.py (kb/Work
-      *> PB4995).
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. SHR61.
-       ENVIRONMENT DIVISION.
-       INPUT-OUTPUT SECTION.
-       FILE-CONTROL.
-           SELECT A-FILE ASSIGN TO "SHRTEST.DAT"
-               ORGANIZATION IS SEQUENTIAL
-               FILE STATUS IS A-STAT.
-       DATA DIVISION.
-       FILE SECTION.
-       FD  A-FILE.
-       01  A-REC PIC X(10).
-       WORKING-STORAGE SECTION.
-       01  A-STAT PIC XX VALUE SPACES.
-       PROCEDURE DIVISION.
-       MAIN-PARA.
-           OPEN OUTPUT A-FILE
-           MOVE "RECORD0001" TO A-REC
-           WRITE A-REC
-           CLOSE A-FILE
-           OPEN INPUT A-FILE
-           DISPLAY "OPEN " A-STAT
-           READ A-FILE
-           DISPLAY "READ " A-STAT " " A-REC
-           CLOSE A-FILE
-           STOP RUN.
+*>--- conformance-case
+*> id: 2002-GR-9_1_12_8-1
+*> rules: [2002-GR-9.1.12.8-1, 2014-GR-9.1.12.8-1, GR-9.1.13.9-1]
+*> accept: {from: 2002}
+*> requires: [A.3-32, A.3-34, A.4.7]
+*> source-format: free
+*> portable: unverified
+*>---
+*> §2002:9.1.12.8 GR1: "A file sharing conflict condition exists because an OPEN statement is attempted on a physical
+*> file and that physical file is already open by another file connector in a manner that conflicts with this request."
+*> The program has one line or more for each of the five violations a) to e), named by the first letter of the line,
+*> with two file connectors of one run unit. STILL DATA shows that the refused OPEN OUTPUT did not empty the file, and
+*> FREE 00 that an OPEN with NO OTHER succeeds when no other connector is open. A compiler that lets one of the opens
+*> through, or gives another status, prints another line.
+*> The later texts have the same rule: §2014:9.1.12.8 GR1, §2023:9.1.13.9 GR1.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. SHR61.
+ENVIRONMENT DIVISION.
+INPUT-OUTPUT SECTION.
+FILE-CONTROL.
+    SELECT FA ASSIGN TO "SHR61"
+        ORGANIZATION IS SEQUENTIAL
+        LOCK MODE IS MANUAL
+        FILE STATUS IS SA.
+    SELECT FB ASSIGN TO "SHR61"
+        ORGANIZATION IS SEQUENTIAL
+        LOCK MODE IS MANUAL
+        FILE STATUS IS SB.
+DATA DIVISION.
+FILE SECTION.
+FD  FA.
+01  RA PIC X(4).
+FD  FB.
+01  RB PIC X(4).
+WORKING-STORAGE SECTION.
+01  SA PIC XX VALUE "??".
+01  SB PIC XX VALUE "??".
+PROCEDURE DIVISION.
+MAIN-PARA.
+    OPEN OUTPUT SHARING WITH ALL OTHER FA
+    MOVE "DATA" TO RA
+    WRITE RA
+    CLOSE FA
+    OPEN INPUT SHARING WITH NO OTHER FA
+    DISPLAY "HOLD NO OTHER " SA
+    OPEN INPUT SHARING WITH ALL OTHER FB
+    DISPLAY "A INPUT " SB
+    CLOSE FA
+    OPEN INPUT SHARING WITH ALL OTHER FA
+    DISPLAY "HOLD ALL OTHER " SA
+    OPEN INPUT SHARING WITH NO OTHER FB
+    DISPLAY "B NO OTHER " SB
+    CLOSE FA
+    OPEN INPUT SHARING WITH READ ONLY FA
+    DISPLAY "HOLD READ ONLY " SA
+    OPEN I-O SHARING WITH ALL OTHER FB
+    DISPLAY "C I-O " SB
+    OPEN EXTEND SHARING WITH ALL OTHER FB
+    DISPLAY "C EXTEND " SB
+    CLOSE FA
+    OPEN I-O SHARING WITH ALL OTHER FA
+    DISPLAY "HOLD I-O " SA
+    OPEN INPUT SHARING WITH READ ONLY FB
+    DISPLAY "D HELD I-O " SB
+    CLOSE FA
+    OPEN EXTEND SHARING WITH ALL OTHER FA
+    DISPLAY "HOLD EXTEND " SA
+    OPEN INPUT SHARING WITH READ ONLY FB
+    DISPLAY "D HELD EXTEND " SB
+    CLOSE FA
+    OPEN INPUT SHARING WITH ALL OTHER FA
+    DISPLAY "HOLD INPUT " SA
+    OPEN OUTPUT SHARING WITH ALL OTHER FB
+    DISPLAY "E OUTPUT " SB
+    READ FA AT END MOVE "GONE" TO RA END-READ
+    DISPLAY "STILL " RA
+    CLOSE FA
+    OPEN INPUT SHARING WITH NO OTHER FB
+    DISPLAY "FREE " SB
+    CLOSE FB
+    STOP RUN.

@@ -1,47 +1,54 @@
-      *>--- conformance-case
-      *> id: 2002-GR-9_1_14-p8
-      *> rules: [2002-GR-9.1.14-p8]
-      *> accept: [2002]
-      *> requires: [A.4.7]
-      *> source-format: fixed
-      *>---
-      *> §2002:9.1.14 p8 (Files). An output test: the program must
-      *> translate and run at 2002 and DISPLAY exactly the lines its
-      *> .out holds, the outcome the rule requires. Placed from written
-      *> and run by the review pass of the suite-2002 stage 1 (kb/Work
-      *> PB7257), its verdict on the earlier test IMPLEMENTOR: 9.1.14
-      *> p8: The setting of a file lock is part of the atomic operation
-      *> of an I-O statement. 9.1.14 GR1: sharing with no other ... open
-      *> through other file connectors ... unsuccessful; what the text
-      *> leaves to the implementor, which this test does not show: B.3
-      *> item 24: SHARING clause and SHARING phrase 'are dependent on
-      *> the capabilities of the processor'; 9.1.14 p4 'implementor
-      *> shall specify which devices allow concurrent access'. A second
-      *> connector's status 61 is not portable (WiseOwl COBOL's
-      *> determination: docs/CONFORMANCE.md row 2002-DOC-B.3-24); by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. LOCKATOM.
-       ENVIRONMENT DIVISION.
-       INPUT-OUTPUT SECTION.
-       FILE-CONTROL.
-           SELECT FA ASSIGN TO "LOCKTST.DAT"
-               ORGANIZATION IS SEQUENTIAL
-               FILE STATUS IS WS-FSA.
-       DATA DIVISION.
-       FILE SECTION.
-       FD  FA.
-       01  FA-REC PIC X(10).
-       WORKING-STORAGE SECTION.
-       01  WS-FSA PIC XX.
-       PROCEDURE DIVISION.
-       MAIN-PARA.
-           OPEN OUTPUT FA
-           MOVE "ABCDEFGHIJ" TO FA-REC
-           WRITE FA-REC
-           CLOSE FA
-           OPEN INPUT SHARING WITH NO OTHER FA
-           READ FA
-           DISPLAY "READ " WS-FSA " " FA-REC
-           CLOSE FA
-           STOP RUN.
+*>--- conformance-case
+*> id: 2002-GR-9_1_14-p8
+*> rules: [2002-GR-9.1.14-p8, 2014-GR-9.1.14-p8, GR-9.1.15-p8]
+*> accept: {from: 2002}
+*> requires: [A.4.7]
+*> source-format: free
+*> portable: unverified
+*>---
+*> §2002:9.1.14 p8: "The setting of a file lock is part of the atomic operation of an I-O statement." §2023:9.1.15 p8:
+*> "The successful opening of a file establishes a file lock for the applicable sharing rules". An OPEN that succeeds
+*> has set the file lock when it is complete, so the next statement, an OPEN of the other connector, gives 61. An OPEN
+*> that is refused has set none, so the last OPEN gives 00. A compiler that sets the lock later than the OPEN gives 00
+*> for A WHILE B, and one that leaves a lock behind a refused OPEN gives 61 for NO LOCK LEFT. §2014:9.1.14 p8 has the
+*> text of 2002.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. LKATOM.
+ENVIRONMENT DIVISION.
+INPUT-OUTPUT SECTION.
+FILE-CONTROL.
+    SELECT FA ASSIGN TO "LKATOM"
+        ORGANIZATION IS SEQUENTIAL
+        LOCK MODE IS MANUAL
+        FILE STATUS IS SA.
+    SELECT FB ASSIGN TO "LKATOM"
+        ORGANIZATION IS SEQUENTIAL
+        LOCK MODE IS MANUAL
+        FILE STATUS IS SB.
+DATA DIVISION.
+FILE SECTION.
+FD  FA.
+01  RA PIC X(4).
+FD  FB.
+01  RB PIC X(4).
+WORKING-STORAGE SECTION.
+01  SA PIC XX VALUE "??".
+01  SB PIC XX VALUE "??".
+PROCEDURE DIVISION.
+MAIN-PARA.
+    OPEN OUTPUT SHARING WITH NO OTHER FB
+    DISPLAY "B CREATES " SB
+    OPEN INPUT SHARING WITH ALL OTHER FA
+    DISPLAY "A WHILE B " SA
+    MOVE "DATA" TO RB
+    WRITE RB
+    CLOSE FB
+    OPEN INPUT SHARING WITH ALL OTHER FB
+    DISPLAY "B OPENS " SB
+    OPEN INPUT SHARING WITH NO OTHER FA
+    DISPLAY "A REFUSED " SA
+    CLOSE FB
+    OPEN INPUT SHARING WITH ALL OTHER FB
+    DISPLAY "NO LOCK LEFT " SB
+    CLOSE FB
+    STOP RUN.

@@ -1,31 +1,36 @@
-      *>--- conformance-case
-      *> id: 2002-RV-15_21_3-1
-      *> rules: [2002-RV-15.21.3-1]
-      *> accept: [2002]
-      *> source-format: fixed
-      *>---
-      *> §2002:15.21.3 RV1 (DISPLAY-OF function). An output test: the
-      *> program must translate and run at 2002 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by the review pass of the suite-2002 stage
-      *> 1 (kb/Work PB7257), its verdict on the earlier test
-      *> IMPLEMENTOR: RV1: each national character of argument-1
-      *> converted to its corresponding alphanumeric character
-      *> representation, if any; what the text leaves to the
-      *> implementor, which this test does not show: RV1: 'The
-      *> implementor shall define the correspondence of characters
-      *> between the alphanumeric character set and the national
-      *> character set'. Whether N"HELLO" yields "HELLO", or any
-      *> alphanumeric value at all, is left open; by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. DSPOF.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01 WS-NAT PIC N(5) VALUE N"HELLO".
-       01 WS-ALN PIC X(5) VALUE SPACES.
-       PROCEDURE DIVISION.
-           MOVE FUNCTION DISPLAY-OF(WS-NAT) TO WS-ALN
-           MOVE FUNCTION DISPLAY-OF(WS-NAT "?") TO WS-ALN
-           DISPLAY "OK"
-           STOP RUN.
+*>--- conformance-case
+*> id: 2002-RV-15_21_3-1
+*> rules: [2002-RV-15.21.3-1, 2014-RV-15.23.3-1, RV-15.26.4-1]
+*> accept: {from: 2002}
+*> source-format: free
+*> portable: unverified
+*>---
+*> §2002:15.21.3 RV1: "A character string is returned with each national character of argument-1 converted to its
+*> corresponding alphanumeric character representation, if any." The correspondence is the implementor's, but each
+*> character is converted by it: the conversion of a string is the conversions of its characters, in their order. The
+*> second argument is the result for a character that has no correspondence. A function that reorders, drops or repeats
+*> characters, or whose result for one depends on its neighbors, prints the two strings.
+*> The later texts have the same rule: §2014:15.23.3 RV1, §2023:15.26.4 RV1.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. DISPOF.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01  L1 PIC 99.
+01  RAB PIC X(40).
+01  RJN PIC X(40).
+PROCEDURE DIVISION.
+MAIN-PARA.
+    MOVE FUNCTION DISPLAY-OF (N"ABCAB" "?") TO RAB
+    MOVE SPACES TO RJN
+    STRING FUNCTION DISPLAY-OF (N"A" "?")
+        FUNCTION DISPLAY-OF (N"B" "?")
+        FUNCTION DISPLAY-OF (N"C" "?")
+        FUNCTION DISPLAY-OF (N"A" "?")
+        FUNCTION DISPLAY-OF (N"B" "?")
+        DELIMITED BY SIZE INTO RJN
+    IF RAB = RJN AND RAB NOT = SPACES
+        DISPLAY "EACH CHARACTER CONVERTED"
+    ELSE
+        DISPLAY "[" RAB "][" RJN "]"
+    END-IF
+    STOP RUN.

@@ -6,11 +6,19 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
-      *> §2002:9.1.14 p2 (Files). An output test: the program must
-      *> translate and run at 2002 and DISPLAY exactly the lines its
-      *> .out holds, the outcome the rule requires. Placed from written
-      *> and run by inventory-2002 w1 by scripts/spec/place_witnesses.py
-      *> (kb/Work PB4995).
+      *> §2002:9.1.14 p2: "The SHARING phrase on an OPEN statement
+      *> overrides the SHARING clause in the file control entry for
+      *> establishing the sharing mode. If there is no SHARING phrase
+      *> on the OPEN statement, the sharing mode is completely
+      *> determined by the SHARING clause in the file control entry."
+      *> Each file connector has a SHARING clause, a SHARING phrase, or
+      *> both, so no line depends on the default of the implementor.
+      *> PHRASE-ALL and PHRASE-NO show that the phrase of the OPEN wins
+      *> over the clause, CLAUSE-NO and CLAUSE-ALL that the clause
+      *> holds when there is no phrase, and PHRASE-SAME that a mode has
+      *> the same effect from either place. A compiler that lets the
+      *> clause win, or that ignores it when no phrase is written,
+      *> prints another line.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SHOV.
        ENVIRONMENT DIVISION.

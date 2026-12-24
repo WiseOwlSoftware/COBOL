@@ -4,20 +4,15 @@
       *> accept: [2002]
       *> source-format: fixed
       *>---
-      *> §2002:13.16.38.5 Table 12 row 4 (PICTURE clause). An output
-      *> test: the program must translate and run at 2002 and DISPLAY
-      *> exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from written and run by the review pass of the
-      *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
-      *> test IMPLEMENTOR: Table 12 (Format 2) row '+' is empty, so no
-      *> symbol may precede '+' in a LOCALE picture. The test's PIC +999
-      *> is Format 1, which Table 12 does not govern; what the text
-      *> leaves to the implementor, which this test does not show: GR11:
-      *> 'otherwise, the current locale is used'; GR13: '+' sign
-      *> representation 'is determined from the locale'. The locale and
-      *> its LC_MONETARY editing are left open, so locale-edited output
-      *> is not portable; by scripts/spec/place_witnesses.py (kb/Work
-      *> PB4995).
+      *> §2002:13.16.38.5 Table 12 row 4: "+ | | | | |"
+      *> §2002:13.16.38.5 p9: "An 'x' at an intersection indicates that
+      *> the symbol at the top of the column may precede (but not
+      *> necessarily immediately) in character-string-1 the symbol at
+      *> the left of the row." The row of + has no x, so no symbol may
+      *> precede it. The legal side: a picture with the LOCALE phrase
+      *> that has + as its first symbol is accepted. A compiler that
+      *> refuses it fails. The tests 2002-SR-13_16_38_5-T12_4-2 and
+      *> 2002-SR-13_16_38_5-T12_4-3 hold the refusals.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PICPLUS.
        DATA DIVISION.

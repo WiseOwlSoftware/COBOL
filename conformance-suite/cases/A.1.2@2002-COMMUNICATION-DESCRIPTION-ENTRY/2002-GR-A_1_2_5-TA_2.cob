@@ -1,45 +1,68 @@
-      *>--- conformance-case
-      *> id: 2002-GR-A_1_2_5-TA_2
-      *> rules: [2002-GR-A.1.2.5-TA.2]
-      *> accept: [2002]
-      *> requires: [communication-facility-removed-2014]
-      *> source-format: fixed
-      *>---
-      *> §2002:A.1.2.5 Table A.2 (Communication description entry). An
-      *> output test: the program must translate and run at 2002 and
-      *> DISPLAY exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from written and run by the review pass of the
-      *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
-      *> test IMPLEMENTOR: Table A.2: error key values are set by the
-      *> MCS during SEND, PURGE, ENABLE/DISABLE OUTPUT; 7-9 reserved,
-      *> A-Z implementor-defined. The test runs none of these
-      *> statements; what the text leaves to the implementor, which this
-      *> test does not show: The CD entry and the MCS belong to the
-      *> communication facility of Annex A, which an implementation may
-      *> omit. 'A-Z Implementor-defined condition' leaves values open.
-      *> The program's THRU ranges read the native collating sequence;
-      *> by scripts/spec/place_witnesses.py (kb/Work PB4995).
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. ERRKEY.
-       DATA DIVISION.
-       COMMUNICATION SECTION.
-       CD OUT-CD FOR OUTPUT.
-       01 OUT-REC.
-          05 OUT-DEST-COUNT PIC 9(4).
-          05 OUT-TEXT-LEN   PIC 9(4).
-          05 OUT-STATUS     PIC XX.
-          05 OUT-ERR        PIC X.
-             88 ERR-NONE        VALUE "0".
-             88 ERR-UNKNOWN     VALUE "1".
-          05 OUT-SYM-DEST   PIC X(12).
-       PROCEDURE DIVISION.
-       MAIN-PARA.
-           MOVE "0" TO OUT-ERR
-           IF ERR-NONE
-               DISPLAY OUT-ERR " NO ERROR"
-           END-IF
-           MOVE "1" TO OUT-ERR
-           IF ERR-UNKNOWN
-               DISPLAY OUT-ERR " DESTINATION UNKNOWN"
-           END-IF
-           STOP RUN.
+*>--- conformance-case
+*> id: 2002-GR-A_1_2_5-TA_2
+*> rules: [2002-GR-A.1.2.5-TA.2, 2002-GR-A.1.2.5-p1]
+*> accept: [2002]
+*> requires: [communication-facility-removed-2014]
+*> source-format: free
+*> portable: unverified
+*>---
+*> §2002:A.1.2.5 p1: "indicates the possible content of the data item referenced by data-name-4 for format 2 at the
+*> completion of each statement shown" §2002:A.1.2.3 GR22: "the content of each occurrence of data-name-4, up to and
+*> including the occurrence specified by the content of data-name-1, are updated". The program puts 9, a value the table
+*> reserves, in the error key before each statement. After a statement that reports an error, the key holds a value that
+*> table A.2 gives and does not reserve; after status 00 it is 0 or still 9. An error that leaves the key, or that sets
+*> 7 to 9, prints another line. What the message control system knows is the implementor's to define, so the test uses
+*> only what holds for every one.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. ERRKEY.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01  MSG PIC X(5) VALUE "HELLO".
+01  STMT PIC X(8).
+COMMUNICATION SECTION.
+CD  OCD FOR OUTPUT
+    DESTINATION COUNT IS O-CNT
+    TEXT LENGTH IS O-LEN
+    STATUS KEY IS O-STAT
+    DESTINATION TABLE OCCURS 1 TIMES
+    ERROR KEY IS O-ERR
+    SYMBOLIC DESTINATION IS O-DEST.
+PROCEDURE DIVISION.
+MAIN-PARA.
+    MOVE 1 TO O-CNT
+    MOVE 5 TO O-LEN
+    MOVE "D1" TO O-DEST (1)
+    MOVE "9" TO O-ERR (1)
+    MOVE "ENABLE" TO STMT
+    ENABLE OUTPUT OCD
+    PERFORM CHECK-KEY
+    MOVE "ENABLE2" TO STMT
+    ENABLE OUTPUT OCD
+    PERFORM CHECK-KEY
+    MOVE "SEND" TO STMT
+    SEND OCD FROM MSG WITH EMI
+    PERFORM CHECK-KEY
+    MOVE "DISABLE" TO STMT
+    DISABLE OUTPUT OCD
+    PERFORM CHECK-KEY
+    MOVE "SEND2" TO STMT
+    SEND OCD FROM MSG WITH EMI
+    PERFORM CHECK-KEY
+    STOP RUN.
+CHECK-KEY.
+    IF O-STAT = "00"
+        IF O-ERR (1) = "0" OR "9"
+            DISPLAY STMT "KEY FITS THE STATUS"
+        ELSE
+            DISPLAY STMT "NO ERROR, KEY " O-ERR (1)
+        END-IF
+    ELSE
+        IF O-ERR (1) = "1" OR "2" OR "4" OR "5" OR "6"
+            OR (O-ERR (1) >= "A" AND <= "Z")
+            OR (O-STAT (1:1) = "9" AND O-ERR (1) = "0")
+            DISPLAY STMT "KEY FITS THE STATUS"
+        ELSE
+            DISPLAY STMT "STATUS " O-STAT " KEY " O-ERR (1)
+        END-IF
+    END-IF
+    MOVE "9" TO O-ERR (1).

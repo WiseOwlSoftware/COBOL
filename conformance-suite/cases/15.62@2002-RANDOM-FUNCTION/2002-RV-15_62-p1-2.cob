@@ -5,11 +5,15 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
-      *> §2002:15.62 p1: RANDOM returns a pseudo-random number from a
-      *> rectangular distribution. Ten thousand draws after one seed
-      *> fall in ten equal bins; each bin holds between 800 and 1200,
-      *> about 6.7 standard deviations either side of 1000. The
-      *> sequence of a seed is fixed, so the run is deterministic.
+      *> §2002:15.62 p1: "The RANDOM function returns a numeric value
+      *> that is a pseudo-random number from a rectangular
+      *> distribution." Ten thousand draws after one seed fall in ten
+      *> equal bins; each bin holds between 800 and 1200, about 6.7
+      *> standard deviations on either side of 1000. A function that
+      *> returns a constant, or whose values stay in a part of the
+      *> range or are not spread evenly, prints NOT RECTANGULAR. The
+      *> sequence of a seed is fixed, so one implementation gives the
+      *> same result in every run.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RANDREC.
        DATA DIVISION.
