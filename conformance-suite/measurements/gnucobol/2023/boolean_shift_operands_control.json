@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected Identifier", "cause": "gnucobol-edition-unclaimed", "citation": "§2023:8.8.2 SR5", "defects": ["PB8594"]}

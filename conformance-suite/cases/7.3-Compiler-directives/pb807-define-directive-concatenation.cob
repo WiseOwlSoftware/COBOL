@@ -1,17 +1,24 @@
       *>--- conformance-case
       *> id: pb807-define-directive-concatenation
-      *> rules: [SR-7.3.3-10, 2014-SR-7.3.2-10]
+      *> rules: [SR-7.3.3-10, 2014-SR-7.3.2-10, 2002-SR-7.2.2-10]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: literals_in_a_define_directive
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> 7.3.3 SR10 (2002: 7.2.2 SR10, the same words): "A literal in a
-      *> compiler directive shall not be specified as a concatenation
-      *> expression" (kb/Work PB807). The DEFINE directive exists in
-      *> 2002, so the refusal witnesses the rule at 2002 as at 2023; the
-      *> DISPLAY directive form (pb807-display-directive-concatenation)
-      *> needs the 2023 >>DISPLAY.
-000100 IDENTIFICATION DIVISION.
-000200 PROGRAM-ID. PB807D.
-000300 PROCEDURE DIVISION.
-000400 >>DEFINE V AS "A" & "B"
-000500     STOP RUN.
+      *> §2023:7.3.3 SR10 (§2014:7.3.2 SR10, §2002:7.2.2 SR10): "A
+      *> literal in a compiler directive shall not be specified as a
+      *> concatenation expression, a figurative constant, or a
+      *> floating-point numeric literal." The marked line has a
+      *> concatenation expression.
+      *> Fails if the marked line is accepted in silence.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DEFLITS.
+       PROCEDURE DIVISION.
+       MAIN-P.
+<<     >>DEFINE A AS "A" & "B"
+       >>DEFINE B AS 0
+       >>DEFINE C AS 100
+       >>IF A = "AB" AND B = 0 AND C = 100
+           DISPLAY "ALL THREE"
+       >>END-IF
+           STOP RUN.

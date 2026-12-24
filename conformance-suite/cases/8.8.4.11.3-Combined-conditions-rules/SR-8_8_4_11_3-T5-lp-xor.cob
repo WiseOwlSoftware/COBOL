@@ -1,25 +1,24 @@
       *>--- conformance-case
       *> id: SR-8_8_4_11_3-T5-lp-xor
       *> rules: [SR-8.8.4.11.3-T5.4]
+      *> flag: {kind: syntax, at: {from: 2023}, why: "Table 5
+      *>    states which elements may follow one another in a
+      *>    condition"}
+      *> control: condition_element_pairs_control
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2023:8.8.4.11.3. A pair of symbols Table 5 does not permit. A
-      *> refusal: WiseOwl refuses the program at 2023 with COBOL0901; a
-      *> compiler that accepts it fails.
+      *> §2023:8.8.4.11.3, Table 5, the row of the left parenthesis: it
+      *> may not be last; it may be preceded only by XOR, OR, NOT, AND
+      *> or a left parenthesis, and followed only by a
+      *> simple-condition, NOT or a left parenthesis. In the marked
+      *> condition XOR follows a left parenthesis.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. TREF.
+       PROGRAM-ID. R758266F.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 X PIC 9 VALUE 1.
-       01 Y PIC 9 VALUE 2.
+       01  X PIC 9 VALUE 1.
+       01  Y PIC 9 VALUE 2.
        PROCEDURE DIVISION.
-       MAIN.
-      *> line 10 is the one violation
-           IF ( XOR X = 1 )
-               DISPLAY "T"
-           END-IF.
-           IF (X = 1) XOR NOT Y = 1
-               DISPLAY "C"
-           END-IF.
+       MAIN-P.
+<<         IF ( XOR X = 1 ) DISPLAY "TRUE" END-IF
            STOP RUN.

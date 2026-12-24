@@ -1,7 +1,9 @@
 *>--- conformance-case
 *> id: listing_directives_in_the_listing
-*> rules: [2002-GR-7-p6, 2002-GR-7.2.15.2-2, 2002-GR-7.2.15.2-3, 2002-GR-7.2.16.3-2,
-*>     2014-GR-7.3.16.2-2, 2014-GR-7.3.16.2-3, 2014-GR-7.3.17.3-2]
+*> rules: [2002-GR-7-p6, 2002-GR-7.2.15.2-2, 2002-GR-7.2.15.2-3, 2002-GR-7.2.15.2-4,
+*>     2002-GR-7.2.15.2-5, 2002-GR-7.2.16.3-2,
+*>     2014-GR-7.3.16.2-2, 2014-GR-7.3.16.2-3, 2014-GR-7.3.16.2-4, 2014-GR-7.3.16.2-5,
+*>     2014-GR-7.3.17.3-2]
 *> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
@@ -11,10 +13,10 @@
 *> shall be listed, even if the listing is being suppressed by a LISTING directive." §2002:7.2.16.3 GR2: "If a source
 *> listing is being produced, a PAGE directive shall cause page ejection followed by listing of the PAGE directive."
 *> §2002:7.2.15.2 GR1: "Whether the compiler produces a source listing is implementor defined". The rules of 2014 are
-*> the same (§2014:7.3.16.2 GR1 to GR3, §2014:7.3.17.3 GR2). WiseOwl COBOL's
+*> the same (§2014:7.3.16.2 GR1 to GR5, §2014:7.3.17.3 GR2). WiseOwl COBOL's
 *> determination (docs/CONFORMANCE.md 2002-DOC-B.1-90 and 2002-DOC-B.1-165): a listing is written on request, after the
 *> compilation, and applies the directives the text manipulation stage met. The test compiles with its listing, and the
-*> program reads it: a line before any directive is listed (M-ONE), the line under LISTING OFF is not (M-TWO), each
+*> program reads it: a line before any directive is listed (M-ONE), the line under LISTING OFF is not (GR4, M-TWO), the one after LISTING ON is (GR5, M-THREE), each
 *> LISTING directive is, and PAGE starts a page and is listed on it. The rows are ruled implementor-only
 *> (conformance-suite/implementor-only.json); this test pins the choice.
 IDENTIFICATION DIVISION.

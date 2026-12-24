@@ -4,7 +4,6 @@
 *> flag: {kind: syntax, at: {from: 2023}, why: "Syntax rule 3 of the configuration section"}
 *> control: SR-12_3_3-3
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:12.3.3 SR3: "The SOURCE-COMPUTER, OBJECT-COMPUTER, and REPOSITORY paragraphs shall not be specified in a factory
 *> definition or an instance definition."

@@ -6,6 +6,8 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> Each file has one record in a block: a record can be locked
+*> because it is in the block of a locked one (§2023:9.1.16, NOTE).
       *> §2023:14.9.51.4 GR11: "If record locks have an effect for the write file connector and the WITH LOCK phrase is specified
       *> or implied, the record lock associated with the record written is set when the execution of the WRITE statement is
       *> successful." The IMPLIED arm: §2023:9.1.16 applies "an implicit LOCK MODE IS AUTOMATIC WITH LOCK ON MULTIPLE RECORDS" to
@@ -29,11 +31,11 @@ i-o-control.
     apply commit f.
 data division.
 file section.
-fd f.
+fd f BLOCK CONTAINS 1 RECORDS.
 01 fr pic x(4).
-fd g.
+fd g BLOCK CONTAINS 1 RECORDS.
 01 gr pic x(4).
-fd h.
+fd h BLOCK CONTAINS 1 RECORDS.
 01 hr pic x(4).
 working-storage section.
 01 fk pic 99.

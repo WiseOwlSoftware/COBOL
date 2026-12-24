@@ -59,6 +59,13 @@ BUILTIN_PLACEHOLDERS = frozenset({"source", "program", "work", "std", "source-fo
 ASSIGN_PLACEHOLDERS = frozenset({"name", "path"})
 #: The argument of a compile or flag template that stands for the edition's own arguments (`edition-options`), none or many.
 EDITION_OPTIONS = "{edition-options}"
+#: The argument of a compile or flag template that stands for what a compilation asks of the external repository (`repository`),
+#: none for a test that is one compilation.
+REPOSITORY_OPTIONS = "{repository-options}"
+#: The two mechanisms the implementor provides (§2023:8.13 p3, p4): whether a compilation updates the external repository, and
+#: whether it flags differences from the information there. The keys of an adapter's `repository` and of a step of a test's
+#: `compilations`.
+REPOSITORY_MECHANISMS = ("update", "check")
 #: How a run unit ends, as it is indicated to the operating system (§3.2): `normal`, and `error`, the error termination of a
 #: STOP or GOBACK with the ERROR phrase and the abnormal termination alike, since the text asks for an indication of each and
 #: names no difference between the two. The value of a test's `termination` and the keys of an adapter's.
@@ -73,7 +80,7 @@ WORD = re.compile(r"^[A-Z0-9][A-Z0-9_-]*$")
 ADAPTER_FIELDS = frozenset({"$comment", "compiler", "profile", "editions", "source-formats", "implementor-names",
                             "variables", "source-extension", "name-limit", "compile", "run", "flag", "diagnostic",
                             "crash-exit-codes", "environment", "assign", "hook", "compile-server", "edition-options",
-                            "termination"})
+                            "termination", "repository"})
 PROFILE_FIELDS = frozenset({"$comment", "compiler", "editions", "modules", "elements", "constructs", "implementor-defined",
                             "extra-reserved-words", "versions"})
 #: The directory of every compiler's baseline, under the suite: `baselines/<compiler>/<edition>/<test id>.json`.
@@ -121,19 +128,44 @@ class Adapter:
     #: empty for a compiler whose profile does not claim TERMINATION_ELEMENT.
     termination: dict[str, frozenset[int]] = field(default_factory=dict)
 
+    #: how the compiler makes the compilations of a test that is several, or None: such a test is NOT APPLICABLE to it.
+    repository: "Repository | None" = None
+
     def terminated(self, status: int | None) -> str | None:
         """How a run unit that ended with the exit status `status` says it ended, or None where the adapter reads neither from it."""
         return next((how for how, statuses in self.termination.items() if status in statuses), None)
 
-    def arguments(self, op: str, edition: str) -> tuple[str, ...] | None:
-        """The operation's argv template at `edition`, its `{edition-options}` argument replaced by the edition's own."""
-        template = self.commands[op]
+    def arguments(self, op: str, edition: str, compilation: Mapping[str, Any] | None = None) -> tuple[str, ...] | None:
+        """The operation's argv template at `edition`, its `{edition-options}` argument replaced by the edition's own and its
+        `{repository-options}` by those of `compilation`, a step of the test's `compilations` (§3.1), or None. A step that names a
+        file compiles a separate unit, with the command `repository` gives for one."""
+        separate = compilation is not None and compilation["file"] is not None
+        assert compilation is None or self.repository is not None  # Profile.declines: NOT APPLICABLE before any compile
+        template = self.repository.compile if separate else self.commands[op]
         if template is None:
             return None
-        return tuple(b for a in template for b in (self.edition_options.get(edition, ()) if a == EDITION_OPTIONS else (a,)))
+        own = {EDITION_OPTIONS: self.edition_options.get(edition, ()),
+               REPOSITORY_OPTIONS: () if compilation is None else self.repository.options(compilation)}
+        return tuple(b for a in template for b in own.get(a, (a,)))
 
     def placeholders(self) -> frozenset[str]:
         return BUILTIN_PLACEHOLDERS | frozenset(self.variables)
+
+
+@dataclass(frozen=True)
+class Repository:
+    """How a compiler makes the compilations of a test that is several (§3.1 `compilations`): the implementor provides the two
+    mechanisms and documents them (§2023:8.13 p3, p4; §2023:A.1 item 66), and the adapter names them. The repository is the
+    test's own: every compilation runs in the test's working directory, which holds no information when the first begins."""
+
+    #: the argv template that compiles a unit that is not the test's program, whose program is then found by the run unit.
+    compile: tuple[str, ...]
+    #: mechanism (`REPOSITORY_MECHANISMS`) -> on or off -> the arguments that ask for it.
+    arguments: dict[str, dict[bool, tuple[str, ...]]]
+
+    def options(self, compilation: Mapping[str, Any]) -> tuple[str, ...]:
+        """The arguments of one compilation: what it asks of each mechanism, on or off."""
+        return tuple(a for m in REPOSITORY_MECHANISMS for a in self.arguments[m][compilation[m]])
 
 
 @dataclass(frozen=True)
@@ -182,18 +214,20 @@ class Profile:
     def claims(self, name: str) -> bool:
         return name in self.modules or name in self.elements or name in self.constructs
 
-    def declines(self, edition: str, entry: dict[str, Any], names: Mapping[str, str]) -> str | None:
+    def declines(self, edition: str, entry: dict[str, Any], adapter: Adapter) -> str | None:
         """Why the test of the manifest `entry` at `edition` is NOT APPLICABLE to the compiler, or None when it applies
-        (`names`: the adapter's `implementor-names`): the one reading of a test against a compiler's configuration, which `run.py` gives its verdict by and `measurements.misapplied` holds the
+        (`adapter`: the names and the mechanisms the compiler has them by): the one reading of a test against a compiler's configuration, which `run.py` gives its verdict by and `measurements.misapplied` holds the
         recorded verdicts to."""
         if edition not in self.editions:
             return f"the {self.compiler} profile does not support {edition}"
         missing = [r for r in entry["requires"] if not self.claims(r)]
         if missing:
             return f"it requires {', '.join(missing)}, which the profile does not claim"
-        unnamed = implementor_names.missing(entry.get("implementor-names", ()), names)
+        unnamed = implementor_names.missing(entry.get("implementor-names", ()), adapter.implementor_names)
         if unnamed:
             return f"it writes {', '.join(unnamed)}, for which the adapter supplies no name of the compiler's (§3.3)"
+        if "compilations" in entry and adapter.repository is None:
+            return "it is several compilations, and the adapter names no mechanism of the external repository (§3.1)"
         reserved = sorted(set(entry.get("words", ())) & self.extra_reserved_words.get(edition, frozenset()))
         if reserved:
             return f"it uses {', '.join(reserved)}, which the compiler reserves beyond the standard (ISO 4.2.10)"
@@ -242,6 +276,8 @@ class StepContext:
     timeout: float
     placeholders: dict[str, str]
     stdin: bytes | None = None
+    #: what the operation is of: the test's id, or `<test id>/<file>` for the compile of another unit of its `compilations`.
+    subject: str = ""
 
 
 def _read_json(path: Path) -> tuple[Any, list[str]]:
@@ -336,7 +372,7 @@ def load_adapter(path: Path, editions: Iterable[str] | None = None) -> tuple[Ada
             commands[op] = None
             continue
         for arg in template:
-            if arg == EDITION_OPTIONS and op != "run":
+            if arg in (EDITION_OPTIONS, REPOSITORY_OPTIONS) and op != "run":
                 continue
             for p in PLACEHOLDER.findall(arg):
                 if p not in allowed:
@@ -353,6 +389,7 @@ def load_adapter(path: Path, editions: Iterable[str] | None = None) -> tuple[Ada
     if options:
         problems += [f"{name}: {op} has no {EDITION_OPTIONS} argument, so edition-options would not reach it"
                      for op in ("compile", "flag") if commands.get(op) is not None and EDITION_OPTIONS not in commands[op]]
+    repository = _load_repository(name, raw.get("repository"), commands, bool(options), allowed, problems)
     server = _load_compile_server(name, raw.get("compile-server"), commands, allowed, problems)
     diagnostic = re.compile(r"(?!)")
     pattern = raw.get("diagnostic")
@@ -397,9 +434,37 @@ def load_adapter(path: Path, editions: Iterable[str] | None = None) -> tuple[Ada
     return Adapter(compiler=raw["compiler"], profile=raw["profile"], editions=dict(eds), source_formats=dict(formats),
                    implementor_names=dict(names), variables=dict(variables), source_extension=extension, name_limit=limit, commands=commands,
                    diagnostic=diagnostic, crash_exit_codes=frozenset(crash), environment=dict(environment),
-                   assign_environment=assign_env, hook=hook, path=path, compile_server=server,
+                   assign_environment=assign_env, hook=hook, path=path, compile_server=server, repository=repository,
                    edition_options={e: tuple(v) for e, v in options.items()},
                    termination={how: frozenset(statuses) for how, statuses in termination.items()}), []
+
+
+def _load_repository(name: str, raw: Any, commands: dict[str, tuple[str, ...] | None], edition_options: bool, allowed: frozenset[str],
+                     problems: list[str]) -> Repository | None:
+    """The adapter's `repository`, or None when it names none; each problem is appended to `problems`."""
+    reach = [op for op in ("compile", "flag") if REPOSITORY_OPTIONS in (commands.get(op) or ())]
+    if raw is None:
+        problems += [f"{name}: {op} has {REPOSITORY_OPTIONS} and the adapter no repository" for op in reach]
+        return None
+    states = {m: raw.get(m) for m in REPOSITORY_MECHANISMS} if isinstance(raw, dict) else {}
+    lists = [a for s in states.values() if isinstance(s, dict) for a in s.values()]
+    if (not isinstance(raw, dict) or set(raw) != {"compile", *REPOSITORY_MECHANISMS} or not _template(raw["compile"])
+            or not all(isinstance(s, dict) and set(s) == {"on", "off"} for s in states.values())
+            or not all(isinstance(a, list) and all(isinstance(x, str) for x in a) for a in lists)):
+        problems.append(f"{name}: repository is {{\"compile\": [argv template], \"update\": {{\"on\": [arguments], \"off\": [...]}}, "
+                        f"\"check\": {{\"on\": [...], \"off\": [...]}}}}")
+        return None
+    problems += [f"{name}: repository asks for {m} on and off with the same arguments" for m, s in states.items() if s["on"] == s["off"]]
+    problems += [f"{name}: {what} has no {REPOSITORY_OPTIONS} argument, so repository would not reach it"
+                 for what, has in (*((op, op in reach) for op in ("compile", "flag") if commands.get(op) is not None),
+                                   ("repository's compile", REPOSITORY_OPTIONS in raw["compile"])) if not has]
+    if edition_options and EDITION_OPTIONS not in raw["compile"]:
+        problems.append(f"{name}: repository's compile has no {EDITION_OPTIONS} argument, so edition-options would not reach it")
+    for p in (p for a in (*raw["compile"], *(x for one in lists for x in one)) if a not in (EDITION_OPTIONS, REPOSITORY_OPTIONS)
+              for p in PLACEHOLDER.findall(a)):
+        if p not in allowed:
+            problems.append(f"{name}: repository uses {{{p}}}, which is neither a harness placeholder nor one of its variables")
+    return Repository(tuple(raw["compile"]), {m: {on == "on": tuple(a) for on, a in s.items()} for m, s in states.items()})
 
 
 def _load_compile_server(name: str, raw: Any, commands: dict[str, tuple[str, ...] | None], allowed: frozenset[str],

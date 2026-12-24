@@ -7,6 +7,8 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> Each file has one record in a block: a record can be locked
+*> because it is in the block of a locked one (§2002:9.1.15, NOTE).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB669V.
       *> kb/Work PB669. A locked record is inaccessible to EVERY other
@@ -83,9 +85,9 @@
                LOCK MODE IS MANUAL.
        DATA DIVISION.
        FILE SECTION.
-       FD F-A.
+       FD F-A BLOCK CONTAINS 1 RECORDS.
        01 A-REC PIC X(5).
-       FD F-B.
+       FD F-B BLOCK CONTAINS 1 RECORDS.
        01 B-REC PIC X(5).
        WORKING-STORAGE SECTION.
        01 A-KEY PIC 9(4).

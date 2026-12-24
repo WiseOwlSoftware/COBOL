@@ -5,6 +5,8 @@
 *> requires: [A.3-32, A.3-39, A.4.7]
 *> source-format: free
 *>---
+*> Each file has one record in a block: a record can be locked
+*> because it is in the block of a locked one (§2023:9.1.16, NOTE).
       *> 14.9.30.2 Formats 1 and 2, each bracket's alternatives on a manual-lock file. G holds the lock on record 2, so
       *> F: READ NEXT => 51 (GR9, GR10); RETRY 1 TIMES => 51; ADVANCING ON LOCK => record 3 (GR22);
       *> PREVIOUS IGNORING LOCK => record 2 (GR12); random WITH LOCK => 51, INVALID KEY not taken; after G gives the lock
@@ -20,9 +22,9 @@
                LOCK MODE MANUAL SHARING WITH ALL OTHER FILE STATUS GS.
        DATA DIVISION.
        FILE SECTION.
-       FD F.
+       FD F BLOCK CONTAINS 1 RECORDS.
        01 FR PIC X(2).
-       FD G.
+       FD G BLOCK CONTAINS 1 RECORDS.
        01 GR PIC X(2).
        WORKING-STORAGE SECTION.
        01 FS PIC XX.

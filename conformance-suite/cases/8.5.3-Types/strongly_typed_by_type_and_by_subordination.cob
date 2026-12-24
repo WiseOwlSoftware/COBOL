@@ -21,10 +21,12 @@
       *> Lines 1 and 2: another character; 3 and 4: after the MOVE of
       *> the subordinate group; 5: another address; 6 to 8: in the
       *> other program.
-      *> Fails if a group typed in one of the two ways is not strongly
-      *> typed or two items of the same type are taken for items of
-      *> different types: the statement is refused. Fails if a
-      *> subordinate item is left out of the comparison or of the MOVE.
+      *> Fails if two items of the same type are taken for items of
+      *> different types, or a pointer is refused in a group typed in
+      *> one of the two ways. Fails if a subordinate item is left out of
+      *> the comparison or of the MOVE. GR-8_5_3_1-p3 and
+      *> suite14-move-alphanumeric-to-typed-group show what STRONG
+      *> forbids to a group typed in each of the two ways.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. C8BSTRG.
        DATA DIVISION.

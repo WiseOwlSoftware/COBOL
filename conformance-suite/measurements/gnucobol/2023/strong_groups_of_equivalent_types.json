@@ -1,1 +1,1 @@
-{"verdict": "PASS", "versions": {"3.3-dev r5825": {"verdict": "PASS"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "compile: TYPEDEF STRONG is not implemented [-Wpending]"}}, "judged": {"compile: TYPEDEF STRONG is not implemented [-Wpending]": {"cause": "gnucobol-nonconformance", "citation": "§2023:8.4.6.2.1 GR3b.1", "defects": ["PB8987"]}}}
+{"verdict": "PASS"}

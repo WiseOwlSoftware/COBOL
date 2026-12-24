@@ -19,6 +19,7 @@
 *> WRITE in the input mode), 5 a locked record, 6 a file open for no other. After the two fatal ones, 3 and 4,
 *> RESUME goes on with the next statement. The conditions that an implementor specifies, and a record content
 *> that does not conform (its character set is the implementor's), are not shown.
+*> suite23_permanent_error_stays_in_effect shows that a permanent error remains in effect.
 *> Fails if a condition sets a status of another class, or if the USE procedure is not executed for it.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. S23COND.

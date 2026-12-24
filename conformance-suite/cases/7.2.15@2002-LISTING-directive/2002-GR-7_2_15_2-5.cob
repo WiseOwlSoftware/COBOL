@@ -1,14 +1,13 @@
       *>--- conformance-case
       *> id: 2002-GR-7_2_15_2-5
-      *> rules: [2002-GR-7.2.15.2-5, 2014-FMT-7.3.16.1]
+      *> rules: [2002-FMT-7.2.15.1, 2014-FMT-7.3.16.1]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
-      *> §2002:7.2.15.2 GR5 (LISTING directive). An output test: the
-      *> program must translate and run at 2002 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the confirmation pass's redraft (WEAK original) by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:7.2.15.1 and §2014:7.3.16.1: LISTING { ON | OFF }, ON an
+      *> optional word. All three forms are written.
+      *> Fails if a form of the directive is refused, or if the item
+      *> after LISTING OFF is left out of the program.
        >>LISTING
        IDENTIFICATION DIVISION.
        PROGRAM-ID. LSTTST2.
