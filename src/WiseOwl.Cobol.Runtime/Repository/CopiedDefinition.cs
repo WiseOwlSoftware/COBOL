@@ -57,6 +57,8 @@ public static class CopiedDefinition
                 carried.CobolWordsMap, carried.DirectiveFolds, carried.CompilationVariables, carried.ResolutionWord ?? [],
                 carried.ResolutionIsInterface ?? [], carried.ResolutionIdentity ?? []) == digest)
             return;
+        if (ModuleStandIns.IsStandIn(copied.Assembly))
+            throw new CobolImplementorFatalException($"the module '{copied.Assembly.GetName().Name}', whose class a subclass carries a copy of, is not deployed");
         throw new CobolImplementorFatalException(
             $"the class '{copied.FullName}' in '{copied.Assembly.GetName().Name}' no longer carries the definition a subclass's copy of it was "
             + "made from: recompile the subclass's module against the module now deployed");

@@ -230,7 +230,7 @@ public sealed class RunUnit
     private CobolImplementorFatalException InitializationFailure(Type factory, TypeInitializationException failure) =>
         Exceptions.OoMethodViolation(
             $"INVOKE: the class '{factory.Name}' could not be initialized, so its method cannot be executed "
-            + $"({failure.InnerException?.GetType().Name ?? failure.GetType().Name}; ISO §2023:14.9.23.4 GR7b)");
+            + $"({CodeLoadFaults.FaultText(failure.InnerException ?? failure)}; ISO §2023:14.9.23.4 GR7b)");
 
     /// <summary>The static-storage resets this run unit has ADOPTED, in adoption order. Static data
     /// — a RECURSIVE program's or a function's WORKING-STORAGE (§2023:13.5.4 GR1) and a class's METHOD WORKING-STORAGE (OO
