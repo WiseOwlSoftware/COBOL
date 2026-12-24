@@ -787,10 +787,10 @@ About 15 to 17 bounded runs, almost all Opus.
 
 ## 9. Decisions that are the owner's
 
-One bare question each, with the design's recommendation.
+The first is decided. The others are open, one bare question each, with the design's recommendation.
 
-1. **Dependency.** Shall the terminal layer be our own code, with no third-party package in `WiseOwl.Cobol.Runtime`? Recommendation: yes
-   (section 5.1). The alternative is a permissively licensed library in every compiled program's deployment.
+1. **Dependency.** Decided: the terminal layer is entirely our own code, with no third-party package in `WiseOwl.Cobol.Runtime`
+   (section 5.1).
 2. **Extensions.** Shall WiseOwl COBOL add the non-standard field forms (`ACCEPT identifier AT …`, `DISPLAY identifier AT …`, the `WITH`
    phrases, `COLOR`, `PROMPT`, `TIME-OUT`) that Micro Focus and GnuCOBOL programs use? Recommendation: not with this module. Claim the
    standard module first; decide each extension afterwards on evidence of a program that needs it, as a registered nonstandard extension.
