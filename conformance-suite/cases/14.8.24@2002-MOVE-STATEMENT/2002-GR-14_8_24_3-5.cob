@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.25.4-7, 2002-GR-14.8.24.3-5]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.25.4 GR7 is the same rule in 2023. ZERO takes the
       *> category of the numeric-edited and of the numeric receiver.
