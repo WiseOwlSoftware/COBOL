@@ -361,18 +361,50 @@ internal sealed partial class IlReferences
         return Method(target) is IlMethodDef { Flags: var flags } && (flags & (MethodAttributes.Virtual | MethodAttributes.Final)) == MethodAttributes.Virtual;
     }
 
-    /// <summary>The seam's types of the interfaces the runtime interfaces <paramref name="declared"/> inherit and do not themselves include, each once: a class implementing
-    /// an interface lists every interface it inherits too (ECMA-335 II.12.2, as C# lists them).</summary>
-    public IEnumerable<IlType> InheritedInterfaces(IEnumerable<RuntimeType> declared)
+    /// <summary>The seam's types of the interfaces that <paramref name="declared"/> inherit, at any distance, and do not themselves include, each once: a type lists every interface it
+    /// has, not only those its declaration names (ECMA-335 II.12.2, as C# lists them). An object is then of an inherited interface whatever becomes of the
+    /// interface that inherits it, which another module may declare (§2023:9.3.10, DESIGN-external-repository §15.4).</summary>
+    public IReadOnlyList<IlType> InheritedInterfaces(ImmutableArray<EmitType> declared)
     {
-        string[] keys = [.. declared.Select(face => TypeKey(face))];
-        return keys.SelectMany(key => InterfaceClosure(key).Skip(1)).Distinct(StringComparer.Ordinal).Except(keys, StringComparer.Ordinal)
-            .Select(key => SignatureReader.Type(_imports, _module, CatalogTypes.Value[key]));
+        var known = new HashSet<string>(declared.Select(IdentityOf), StringComparer.Ordinal);
+        var inherited = new List<IlType>();
+        void Foreigns(TypeRef home)
+        {
+            foreach (TypeRef next in Foreign(home).Type.Interfaces.Select(HomeOf))
+                if (!_catalogs.ContainsKey(next.Assembly)) Runtime(Key(next.Assembly, Qualified(next)));
+                else if (known.Add(Foreign(next).Type.Text))
+                {
+                    inherited.Add(SignatureReader.Type(_imports, _module, Foreign(next).Type.Text));
+                    Foreigns(next);
+                }
+        }
+        void Runtime(string key)
+        {
+            foreach (string next in InterfaceClosure(key))
+                if (known.Add(next)) inherited.Add(SignatureReader.Type(_imports, _module, CatalogTypes.Value[next]));
+        }
+        void Bases(EmitType face)
+        {
+            if (DeclarationOf(face) is { } declaration)
+                foreach (EmitType next in declaration.Interfaces)
+                {
+                    if (next is not RuntimeType && known.Add(IdentityOf(next))) inherited.Add(Type(next));
+                    Bases(next);
+                }
+            else if (face is ModuleType m && _ooHomes.TryGetValue(m.QualifiedName, out TypeRef? home)) Foreigns(home);
+            else Runtime(TypeKey(face));
+        }
+        foreach (EmitType face in declared) Bases(face);
+        return inherited;
     }
 
     /// <summary>The key of <paramref name="face"/> followed by the keys of every interface it inherits, from the catalogue's <c>InterfaceBases</c>.</summary>
     private static IEnumerable<string> InterfaceClosure(string face) =>
         CatalogInterfaceBases.Value.TryGetValue(face, out string[]? inherited) ? inherited.Prepend(face) : [face];
+
+    /// <summary>What tells an interface from every other: the text of another assembly's, and the key of one this module or the runtime declares.</summary>
+    private string IdentityOf(EmitType face) =>
+        face is ModuleType m && DeclarationOf(m) is null && _ooHomes.TryGetValue(m.QualifiedName, out TypeRef? home) ? Foreign(home).Type.Text : TypeKey(face);
 
     private static readonly Lazy<Dictionary<string, string[]>> CatalogInterfaceBases = new(() =>
         RuntimeMembers.InterfaceBases.GroupBy(p => p.Interface.Signature, StringComparer.Ordinal)

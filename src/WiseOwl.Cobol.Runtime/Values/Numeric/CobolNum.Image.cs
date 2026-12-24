@@ -478,8 +478,12 @@ public static partial class CobolNum
     /// significant first, one byte per char, written straight into the image string. The ONE place
     /// binary bytes are laid out — the signed lane reaches it after §2023:14.9.25.4 GR6d.2.b normalization, the unsigned
     /// carrier lanes directly.</summary>
-    private static string BinaryBytes(UInt128 raw, int n) =>
-        string.Create(n, raw, static (image, r) =>
+    private static string BinaryBytes(UInt128 raw, int n) => n <= sizeof(ulong)
+        ? string.Create(n, (ulong)raw, static (image, r) =>
+        {
+            for (int i = image.Length - 1; i >= 0; i--, r >>= 8) image[i] = StorageByte.ToChar((byte)r);
+        })
+        : string.Create(n, raw, static (image, r) =>
         {
             for (int i = image.Length - 1; i >= 0; i--, r >>= 8) image[i] = StorageByte.ToChar((byte)r);
         });
@@ -487,6 +491,13 @@ public static partial class CobolNum
     private static Int128 ParseBinaryImage(string image, in NumProfile item)
     {
         int n = Width(item);
+        if (n <= sizeof(ulong) && image is not null && image.Length >= n)
+        {
+            ulong word = 0;
+            for (int i = 0; i < n; i++) word = (word << 8) | StorageByte.ImageByte(image[i]);
+            int unused = 64 - 8 * n;
+            return item.Signed ? (long)(word << unused) >> unused : word;   // signed: the top bit of the pinned width is the sign
+        }
         UInt128 raw = 0;
         // A window shorter than the pinned width can only arrive from incompatible data (a short record's pad,
         // §2023:14.6.13.2 leaves it undefined): the bytes present are read as the LOW-order bytes, deterministically.
@@ -521,11 +532,28 @@ public static partial class CobolNum
     {
         int n = Width(item);
         bool hasSignNibble = item.ByteForm is NumericByteForm.Packed;
-        int digitNibbles = 2 * n - (hasSignNibble ? 1 : 0);
         bool negative = item.Signed && unscaled < 0;
         Int128 mag = unscaled < 0 ? -unscaled : unscaled;
-        if (item.Digits > 0) mag %= Pow10Wide(item.Digits);   // the picture's digit capacity, as the zoned form does
+        if (item.Digits > 0 && !(mag < Pow10Wide(item.Digits)))
+            mag %= Pow10Wide(item.Digits);   // the picture's digit capacity, as the zoned form does
         int sign = !hasSignNibble ? -1 : item.Signed ? (negative ? SignNegative : SignPositive) : SignUnsigned;
+
+        if (item.Digits is > 0 and <= ULongDigits)
+            return string.Create(n, (Magnitude: (ulong)mag, Sign: sign), static (image, p) =>
+            {
+                ulong m = p.Magnitude;
+                int i = image.Length - 1;
+                if (p.Sign >= 0)
+                {
+                    (m, ulong high) = Math.DivRem(m, 10);
+                    image[i--] = StorageByte.ToChar((byte)((high << 4) | (uint)p.Sign));
+                }
+                for (; i >= 0; i--)
+                {
+                    (m, ulong pair) = Math.DivRem(m, 100);
+                    image[i] = StorageByte.ToChar((byte)(pair + 6 * (pair / 10)));   // the tens digit in the high nibble: 16 * tens + ones
+                }
+            });
 
         // Written straight into the image string, least significant nibble first: the last byte's
         // low nibble is the sign when the form reserves one, and every other nibble takes the magnitude's next digit,
@@ -541,6 +569,10 @@ public static partial class CobolNum
             }
         });
     }
+
+    /// <summary>The most digits of which every number is a <see cref="ulong"/>, and the digit positions of the longest packed item of 18 digits. Arithmetic on one is the
+    /// processor's own, and on an <see cref="Int128"/> it is a call for each digit, so the packed codec takes an item of no more digits than this through a <see cref="ulong"/>.</summary>
+    private const int ULongDigits = 19;
 
     /// <summary>The magnitude's least significant decimal digit, removed from it.</summary>
     private static int NextDigit(ref Int128 magnitude)
@@ -558,13 +590,17 @@ public static partial class CobolNum
         int digitNibbles = 2 * take - (hasSignNibble ? 1 : 0);
 
         Int128 mag = 0;
+        ulong small = 0;
         for (int i = 0; i < digitNibbles; i++)
         {
             int nib = (i % 2 == 0 ? StorageByte.ImageByte(image![i / 2]) >> 4 : StorageByte.ImageByte(image![i / 2])) & 0x0F;
             // A non-decimal nibble is incompatible data (§2023:14.6.13.2, undefined) — contribute no digit, exactly
             // as the zoned decoder ignores a non-digit character, so the decode stays deterministic.
-            if (nib <= 9) mag = mag * 10 + nib;
+            if (nib > 9) continue;
+            if (digitNibbles <= ULongDigits) small = small * 10 + (uint)nib;
+            else mag = mag * 10 + nib;
         }
+        if (digitNibbles <= ULongDigits) mag = small;
         if (!hasSignNibble || take == 0) return mag;
         // The IBM sign-nibble reading every packed producer agrees on: 0xB and 0xD are negative, everything else
         // (0xA, 0xC, 0xE, 0xF, and a digit written by a careless producer) is positive.
