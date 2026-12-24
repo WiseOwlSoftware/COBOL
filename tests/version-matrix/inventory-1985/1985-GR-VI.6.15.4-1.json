@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.15.4-1",
  "rule-digest": "aada90d63f1b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ControlFlowBinder.cs#BindGoTo",
  "test-ref": "conformance:cases/14.9.17-GO-TO/pb413_go_to_out_of_inline_perform",
+ "notes": "§1985:VI.6.15.4 GR1: GO TO transfers to the named procedure.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

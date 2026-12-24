@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-VI.6.23.3-6",
  "rule-digest": "9b3b064936fd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#RejectSetConditionName",
  "test-ref": "conformance:cases/8.4.4-Condition-name/pb390_procedure_and_condition_operands",
+ "notes": "§1985:VI.6.23.3 SR6: A level 88 name is accepted; a switch condition-name or the variable itself is rejected.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

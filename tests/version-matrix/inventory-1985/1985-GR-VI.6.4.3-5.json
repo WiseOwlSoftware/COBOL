@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.4.3-5",
  "rule-digest": "4cc9917c39e0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs#CorrMatch",
  "test-ref": "conformance:cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/g85_bf15_03",
+ "notes": "§1985:VI.6.4.3 GR5: Pairs are unique after qualification; the suite test covers the rule's own case.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

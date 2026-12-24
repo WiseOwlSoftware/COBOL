@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.18.4-6",
  "rule-digest": "160ba01ed0ec",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Verbs/CobolInspect.cs#Tally",
  "test-ref": "conformance:cases/VI.6.18@1985-INSPECT-STATEMENT/g85_bf16_01",
+ "notes": "§1985:VI.6.18.4 GR6: Each match is tallied or replaced.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

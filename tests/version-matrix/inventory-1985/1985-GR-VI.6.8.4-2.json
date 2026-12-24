@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.8.4-2",
  "rule-digest": "b7574cf58073",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/NumericStoreEmitter.cs#StoreArith",
  "test-ref": "conformance:cases/VI.6.8@1985-COMPUTE-STATEMENT/g85_bf02_02",
+ "notes": "§1985:VI.6.8.4 GR2: The value is developed once and stored in each receiver.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

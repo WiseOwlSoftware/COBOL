@@ -18,8 +18,10 @@ The design is DESIGN-spec-conformance-review.md §10.2 (owner). In short:
   obsolete (§1985:I.1.5.2.3, §2023:4.2.13: still required, to be deleted at the next revision), a fact of the rule read
   from its text into its catalog (`element_standing.py`), never stored. Deprecation is KEPT into an obsolete rule, then
   REMOVED.
-- A verdict is held once per chain, on the chain's newest row: a row whose record is of the chained kind (KEPT) carries
-  none of the schema's `next.verdict-fields`, a verdict and its code read (`next_errors` refuses them), and its state is
+- A row with a verdict of its own is judged on it (`Schema.state_for`), whatever its change record's kind: every edition's
+  rules stand on their own text, and the record states only how the next edition continues the rule. A row whose record is
+  of the chained kind (KEPT) and that holds no verdict of its own RESTS ON ITS CHAIN (`rests_on_chain`): it carries none
+  of the schema's `next.verdict-fields` (`next_errors` refuses a code read with no verdict), and its state is
   its chain's at its own edition (`state_of`): every `to` row is OK, and every `to` row's `editions` band includes the
   older edition; AND it carries own-edition evidence (`own_evidence`): a witness of its own, a conformance-suite
   `test-ref` that runs at its edition (kb/Work PB5675: one rule for every older edition, the LINEAGE READS audit checking
@@ -55,8 +57,15 @@ from standard_streams import ensure_utf8  # noqa: E402
 
 
 def chained(row: dict[str, Any], schema: Schema) -> bool:
-    """Is `row`'s change record of the chained kind (KEPT), whose verdict is its chain's newest row's?"""
+    """Is `row`'s change record of the chained kind (KEPT): the next edition states the same requirement? The RELATION
+    alone, which the bands and the gates read; whose verdict judges the row is `rests_on_chain`'s question."""
     return (row.get("next") or {}).get("kind") == schema.next.chained.name
+
+
+def rests_on_chain(row: dict[str, Any], schema: Schema) -> bool:
+    """Is `row` judged by its chain: chained (KEPT), with no verdict of its own? A chained row that holds a verdict was
+    adjudicated at its own edition, and that verdict decides it."""
+    return chained(row, schema) and not row.get("verdict")
 
 
 #: The `test-ref` form of a conformance-suite case (`conformance:<key>`): the only witness that runs at an older edition
@@ -127,9 +136,9 @@ def next_errors(row: dict[str, Any], ed: Edition, schema: Schema, targets: dict[
         errs.append(f"a {kind.name} record states its reason (the words that differ, or what deleted the feature)")
     elif "reason" in nxt and not (nxt["reason"] or "").strip():
         errs.append("next.reason is empty: a record that states no reason omits the key (one stored form)")
-    if kind.chained and (own := [f for f in shape.verdict_fields if row.get(f)]):
-        errs.append(f"a {kind.name} rule holds no verdict of its own (its chain's newest rule does), but it carries {own}; "
-                    f"its own-edition evidence is a `test-ref` or a `derivation` of its own (kb/Work PB5675, PB5822)")
+    if rests_on_chain(row, schema) and (own := [f for f in shape.verdict_fields if row.get(f)]):
+        errs.append(f"a {kind.name} rule with no verdict of its own rests on its chain, but it carries {own}: record the "
+                    f"verdict it is evidence for, or leave it out (kb/Work PB5675, PB5822)")
     if kind.chained and (other := [r for r in own_witness_refs(row, schema) if r.partition(":")[0] != SUITE_FORM]):
         errs.append(f"a {kind.name} rule's own witness is a conformance-suite case that runs at its edition "
                     f"(`{SUITE_FORM}:<key>`); {other} run at no older edition (kb/Work PB5675)")
@@ -184,9 +193,9 @@ def chain_closed(row: dict[str, Any], ed: Edition, schema: Schema, targets: dict
 
 def chain_verdict(row: dict[str, Any], schema: Schema, targets: dict[str, dict[str, Any]]) -> str:
     """The verdict the chained (KEPT) `row` SHARES: the verdict every rule it carries into holds at the next
-    held edition; "" for a row that is not chained, one whose target is missing or holds no verdict of its own, or whose
+    held edition; "" for a row that does not rest on its chain (`rests_on_chain`), one whose target is missing or holds no verdict of its own, or whose
     targets differ (the chain answers nothing). `targets` are the next held edition's rows by id."""
-    if not chained(row, schema):
+    if not rests_on_chain(row, schema):
         return ""
     verdicts = {(targets.get(t) or {}).get("verdict") or "" for t in (row["next"].get("to") or [])}
     return verdicts.pop() if len(verdicts) == 1 else ""
@@ -194,9 +203,9 @@ def chain_verdict(row: dict[str, Any], schema: Schema, targets: dict[str, dict[s
 
 def chain_of(row: dict[str, Any], ed: Edition, schema: Schema, targets: dict[str, dict[str, Any]]) -> bool | None:
     """The verdict `row` is judged under, as `Derivation.refusals` and `statement_losses` take it (kb/Work PB5822): for a
-    chained (KEPT) row of an older edition, whether its chain is closed (`chain_closed`); None for every other row, which
-    is judged under a verdict of its own."""
-    return chain_closed(row, ed, schema, targets) if not ed.newest and chained(row, schema) else None
+    row of an older edition that rests on its chain (`rests_on_chain`), whether the chain is closed (`chain_closed`); None
+    for every other row, which is judged under a verdict of its own."""
+    return chain_closed(row, ed, schema, targets) if not ed.newest and rests_on_chain(row, schema) else None
 
 
 def derivation_refusals(row: dict[str, Any], ed: Edition, schema: Schema,
@@ -229,28 +238,28 @@ def own_evidence(row: dict[str, Any], ed: Edition, schema: Schema, targets: dict
 
 
 def state_of(row: dict[str, Any], ed: Edition, schema: Schema, targets: dict[str, dict[str, Any]]) -> str:
-    """`row`'s state at its own edition: a chained (KEPT) row's is its chain's (`chain_closed`) AND its own-edition
+    """`row`'s state at its own edition: that of a row resting on its chain (`rests_on_chain`) is its chain's (`chain_closed`) AND its own-edition
     evidence (`own_evidence`), every other row's is its own (`Schema.state_for`). `targets` are the next held edition's
     rows by id, each with its own state.
 
     ⛔ ONE RULE FOR EVERY OLDER EDITION (owner: "2002 spec covers 2002 rules", "the
     same argument for the 2002 rules applies equally to the 1985 rules"). The chain says the requirement is the same; it
-    does not show the compiler meets it at the older `--std`. So a chained row closes only when it carries a spec-derived
+    does not show the compiler meets it at the older `--std`. So a row resting on its chain closes only when it carries a spec-derived
     test-ref of its OWN (`Schema.has_spec_derived_test`, the predicate a newest row closes on), which the LINEAGE READS
     audit holds to a conformance-suite case that runs at this edition and is of the kind the row's rule needs
     (`lineage_reads.stored_errors`), or, where no program can witness its rule, a derivation of its OWN that stands
     (`derivation_refusals`, kb/Work PB5822). Nothing here reads the direction or the target of the pointer for the
     evidence: `to` decides only whether the chain's verdict stands."""
-    if not chained(row, schema):
+    if not rests_on_chain(row, schema):
         return schema.state_for(row)
     return "OK" if chain_closed(row, ed, schema, targets) and own_evidence(row, ed, schema, targets) else "GAP"
 
 
 def unwitnessed(row: dict[str, Any], ed: Edition, schema: Schema, targets: dict[str, dict[str, Any]]) -> bool:
-    """Is `row` a GAP only for want of its own-edition evidence: chained, its chain closed, no own spec-derived test-ref
+    """Is `row` a GAP only for want of its own-edition evidence: resting on its chain, the chain closed, no own spec-derived test-ref
     and no own derivation that stands (`own_evidence`)? The views count these apart from the rows nobody adjudicated
     (kb/Work PB5675)."""
-    return chained(row, schema) and chain_closed(row, ed, schema, targets) and not own_evidence(row, ed, schema, targets)
+    return rests_on_chain(row, schema) and chain_closed(row, ed, schema, targets) and not own_evidence(row, ed, schema, targets)
 
 
 def new_rules(ed: Edition, rows: Iterable[dict[str, Any]], targets: dict[str, dict[str, Any]]) -> list[str]:
@@ -505,8 +514,8 @@ def self_test() -> int:
            {"band-formats": {"flag": "d", "answer": "x", "extra": 1}})),
        "a record's answers to the lineage screen's flags map each trigger to the flag's detail and a sentence "
        "(kb/Work PB5589, PB5597)")
-    ok(any("holds no verdict" in e for e in errs(dict(row(), verdict="CONFORMS"))),
-       "a KEPT rule holding a verdict of its own is refused: the chain's newest rule holds it")
+    ok(errs(dict(row(), verdict="CONFORMS")) == [],
+       "a KEPT rule may hold a verdict of its own: its record says how the next edition continues it, not who judges it")
     moved = {**targets, "SR-13.18.38.3-1": dict(targets["SR-13.18.38.3-1"], **{"rule-digest": "d-other"})}
     ok([e for e in next_errors(row(), ed, schema, moved) if e.startswith(STALE)]
        == ["STALE: next.to names 'SR-13.18.38.3-1', whose text changed since the record was decided (digest d1, now "
@@ -611,9 +620,23 @@ def self_test() -> int:
        and "its chain is not closed" in why[0].message and not unwitnessed(unclosed, ed, ds, targets),
        "PB5822: a derivation whose chain is not closed is GAP and refused with the stable code verdict-does-not-resolve, "
        "read as 'its chain is not closed'")
-    ok(any("holds no verdict" in e for e in errs(dict(derived(row()), verdict="CONFORMS"), ds))
-       and any("holds no verdict" in e for e in errs(dict(derived(row()), **{"code-location": "src/X.cs#Y"}), ds)),
-       "PB5822: a KEPT row carrying a verdict or a code-location of its own is still refused by next_errors")
+    ok(any("rests on its chain" in e for e in errs(dict(derived(row()), **{"code-location": "src/X.cs#Y"}), ds)),
+       "PB5822: a KEPT row carrying a code-location and no verdict of its own is refused by next_errors")
+    judged = own(dict(row(), verdict="CONFORMS", **{"code-location": "src/X.cs#Y"}))
+    open_chain = dict(judged, next=row(to=["GR-14.9.21.4-2"])["next"])
+    ok(errs(judged) == [] and state_of(judged, ed, schema, targets) == "OK" and chained(judged, schema)
+       and state_of(open_chain, ed, schema, targets) == "OK" and chain_of(open_chain, ed, schema, targets) is None
+       and chain_bands(ed, [judged], schema) == chain_bands(ed, [row()], schema),
+       "a KEPT row with a verdict of its own is judged on it, its chain open or closed, and its record still places the band")
+    ok(state_of(dict(judged, **{"test-ref": ""}), ed, schema, targets) == "GAP"
+       and not unwitnessed(dict(judged, **{"test-ref": ""}), ed, schema, targets)
+       and state_of(dict(judged, verdict="DIVERGES"), ed, schema, targets) == "GAP"
+       and any("run at no older edition" in e for e in errs(dict(judged, **{"test-ref": "unit:T.M"}))),
+       "... a GAP without a witness or with a verdict that does not resolve, though its chain is closed, and its witness is "
+       "still a suite case")
+    lost = [x.field for x in inventory_schema.statement_losses(judged, row(), schema, chain_of(row(), ed, schema, targets))]
+    ok(lost == ["verdict"] and inventory_schema.statement_losses({**judged, "next": {}}, own(row()), schema, True) == [],
+       "... and emptying it is a loss; only a row that had no change record gives its verdict to the chain it joins")
     inherited = {**targets, target_rule: dict(targets[target_rule],
                                               derivation=d.anchor_template.replace("{rule-id}", target_rule))}
     ok(state_of(row(), ed, ds, inherited) == "GAP" and unwitnessed(row(), ed, ds, inherited),

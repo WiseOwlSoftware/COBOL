@@ -1,7 +1,10 @@
 {
  "rule-id": "1989-RV-A.2.41.4-1",
  "rule-digest": "4ef2cdab7d77",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Dec.cs#StdDevDec; src/WiseOwl.Cobol.Lowering/Emit/FunctionRecipe.cs#Binary64Intake",
  "test-ref": "conformance:cases/15.74.4-Returned-value-rule/pb1565_variadic_exact_argument_list",
+ "notes": "§1989:A.2.41.4 RV1 \"The returned value is the approximation of the standard deviation of the argument-1 series.\" (1 2 3 4), the eight-value series = 2, one value 0, a DEPENDING table of one occurrence 0. Link right: the linked rule has the same effect on a 1985 program.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,
