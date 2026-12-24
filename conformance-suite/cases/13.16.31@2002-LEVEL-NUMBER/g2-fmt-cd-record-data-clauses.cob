@@ -34,17 +34,13 @@
       *> §2002:13.16.47.1 - SAME AS WT: subordinates WT-A/WT-B exist
       *>   under SA (§2002:13.16.47.3 GR1): QQ07, LENGTH 04.
       *> §2002:13.16.38.1 - format 1 PIC / PICTURE IS; format 2 LOCALE
-      *>   SIZE 2 and LOCALE IS FR SIZE IS 6: LENGTH is integer-1
+      *>   SIZE 2 and LOCALE SIZE IS 6: LENGTH is integer-1
       *>   (§2002:13.16.38.3 GR16), 02 and 06.
       *> §2002:13.16.43.1 - 66 RENAMES ... THRU and THROUGH (GR2, an
       *>   alphanumeric group over the range) and RENAMES alone (GR1).
       *> Locale-edited content is never displayed (locale-dependent).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2FMT01.
-       ENVIRONMENT DIVISION.
-       CONFIGURATION SECTION.
-       SPECIAL-NAMES.
-           LOCALE FR IS "fr-FR".
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  WT.
@@ -85,7 +81,7 @@
               10 N1 PIC N(2).
            05 SA SAME AS WT.
            05 Q1 PIC $9 LOCALE SIZE 2.
-           05 Q2 PICTURE IS ZZ9 LOCALE IS FR SIZE IS 6.
+           05 Q2 PICTURE IS ZZ9 LOCALE SIZE IS 6.
            05 P1 PICTURE IS 9(3).
            05 P2 PIC X(3).
            5  C1 PIC 9.

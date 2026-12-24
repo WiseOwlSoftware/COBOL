@@ -2004,6 +2004,42 @@ def _round_trip_holds(outer: str, inner_args: list[Token], fixed: frozenset[str]
     return bool(fixed) and not any(t.upper == "ALSO" for t in environment)
 
 
+#: An item of the walk below, and the statements its body may hold: CHAR of the position to an item, a counter raised where a
+#: class condition on that item holds, where a case function changes it and a class condition on it holds, and where a
+#: position is not the one its character is taken from.
+_CHARACTER_OF = r"FUNCTION (?:CHAR|CHAR-NATIONAL) \( (?P=at) \)"
+_WALK = re.compile(
+    r"(?<!\S)(?:MOVE HIGH-VALUES? TO (?P<top>\S+) )?COMPUTE (?P<last>\S+) = FUNCTION ORD \( (?:HIGH-VALUES?|(?P=top)) \) "
+    r"PERFORM VARYING (?P<at>\S+) FROM 1 BY 1 UNTIL (?P=at) > (?P=last) "
+    rf"(?:MOVE {_CHARACTER_OF} TO \S+ |IF \S+ (?:IS )?(?:NOT )?ALPHABETIC(?:-UPPER|-LOWER)? ADD 1 TO \S+ END-IF "
+    r"|IF FUNCTION (?:LOWER-CASE|UPPER-CASE) \( (?P<case>\S+) \) (?:IS )?NOT = (?P=case) AND (?P=case) (?:IS )?(?:NOT )?"
+    r"ALPHABETIC(?:-UPPER|-LOWER)? ADD 1 TO \S+ END-IF "
+    rf"|IF FUNCTION ORD \( {_CHARACTER_OF} \) (?:IS )?NOT = (?P=at) ADD 1 TO \S+ END-IF )+END-PERFORM(?!\S)")
+#: ORD of LOW-VALUE, or of an item in the statement after the MOVE of it: 1, "the character that has the lowest ordinal
+#: position" (§2002:12.2.6.3 GR9).
+_FIRST_POSITION = re.compile(r"(?<!\S)(?:MOVE LOW-VALUES? TO (?P<low>\S+) IF )?FUNCTION ORD \( (?:LOW-VALUES?|(?P=low)) \)")
+
+
+def _whole_set_reads(proc: list[Token]) -> set[int]:
+    """The indexes in `proc` of the words FUNCTION whose reference reads a native position without an effect on the
+    program's results: in a walk over the whole set, from position 1 to ORD of HIGH-VALUE, that only counts characters
+    (`_WALK`: the order of the positions is lost in the sum), and ORD of LOW-VALUE (`_FIRST_POSITION`). The position and
+    the number of positions are the implementor's, so the items that hold them stand in such walks only."""
+    starts: list[int] = []
+    text = ""
+    for t in proc:
+        starts.append(len(text))
+        text += (t.upper if t.kind == WORD else t.text) + " "
+    spans = [m.span() for m in _FIRST_POSITION.finditer(text)]
+    walks = list(_WALK.finditer(text))
+    inside = [m.span() for m in walks]
+    held = {m[g] for m in walks for g in ("last", "at")}
+    if not any(t.upper in held and not any(a <= starts[i] < b for a, b in inside) for i, t in enumerate(proc)) and \
+            not any(re.search(rf" TO {re.escape(h)} ", m[0]) for m in walks for h in held):
+        spans += inside
+    return {i for i, t in enumerate(proc) if t.upper == "FUNCTION" and any(a <= starts[i] < b for a, b in spans)}
+
+
 def collating_issues(tokens: list[Token]) -> list[PortabilityIssue]:
     """Every function reference in the procedure divisions of `tokens` (a compilation group, COPY already expanded)
     whose result reads a place in the program collating sequence (`_ORDINAL_FUNCTIONS`, `_COMPARING_ARGUMENT_FUNCTIONS`)
@@ -2025,7 +2061,7 @@ def collating_issues(tokens: list[Token]) -> list[PortabilityIssue]:
             continue
         constants = _constant_values(units, k)
         proc = reachable_procedure(unit.procedure)
-        cancelled: set[int] = set()
+        cancelled = _whole_set_reads(proc)
         for j, t in enumerate(proc):
             if not (t.kind == WORD and t.upper == "FUNCTION" and j + 1 < len(proc)) or j in cancelled:
                 continue
@@ -3002,7 +3038,13 @@ def _search_all_reads(unit: SourceUnit, lookup: Callable[..., set[str] | None]) 
     return found
 
 
-def ordering_issues(tokens: list[Token]) -> list[PortabilityIssue]:
+#: The editions at which a program collating sequence bounds a THRU range that has no IN phrase. From 2002 "when there is no IN
+#: alphabet-name phrase specified for the range, the collating sequence is defined by the implementor" (§2002:14.6.7 GR2,
+#: §2014:14.7.7 GR2, §2023:14.7.8 GR2).
+_RANGE_IN_PROGRAM_SEQUENCE = frozenset({"85"})
+
+
+def ordering_issues(tokens: list[Token], editions: Iterable[str] = ()) -> list[PortabilityIssue]:
     """Every read of the program collating sequence other than a function's (`collating_issues`) in the compilation group
     `tokens` (COPY already expanded) whose outcome the program's own text does not settle: an ordering relation condition
     with a nonnumeric operand (`_ordering_relations`), a SORT or MERGE statement with a nonnumeric key (`_sort_reads_the_sequence`),
@@ -3012,7 +3054,9 @@ def ordering_issues(tokens: list[Token]) -> list[PortabilityIssue]:
     implementor-defined collating sequence associated with the computer" (§1985:III.2 p180). A read is settled when the
     values it compares are literals or items only literals reach (`_literal_values`) and the places the sequence fixes
     (`program_places`, `alphabet_places`) order each pair of them, the same under every sequence a conforming
-    implementation may have; a sequence that fixes every character (STANDARD-1 or STANDARD-2) settles every read.
+    implementation may have; a sequence that fixes every character (STANDARD-1 or STANDARD-2) settles every read. A THRU
+    range with no IN phrase is read by the implementor's sequence, whatever the program's is, when one of `editions`, those
+    the test is accepted at, is 2002 or later (`_RANGE_IN_PROGRAM_SEQUENCE`).
     A CLASS clause's THRU range of alphanumeric literals (`_class_ranges_of_characters`) and a START by an ordering
     relation on a nonnumeric key (`_start_reads`) are read too: the native character set's and the file's collating
     sequence, which no PROGRAM COLLATING SEQUENCE clause changes. Only the statements a run can execute are judged
@@ -3020,23 +3064,25 @@ def ordering_issues(tokens: list[Token]) -> list[PortabilityIssue]:
     why = ("it reads the program collating sequence in a way the program does not settle, the native sequence's "
            "(§1985:VI.4.4.4 GR6, GR8; §1985:VI.6.3.1.1.2 p1; §1985:C.2 item 83)")
     issues: list[PortabilityIssue] = []
+    own_range = set(editions) <= _RANGE_IN_PROGRAM_SEQUENCE
     units = source_units(tokens)
     for k, (unit, (lookup, environment)) in enumerate(zip(units, _unit_lookups(units, described=False))):
         places, national = program_places(environment), national_places(environment)
+        bounds = (places, national) if own_range else (alphabet_places(environment, None),) * 2
         values = _literal_values(units, k)
         proc = reachable_procedure(unit.procedure)
         reads: list[tuple[Token, str]] = []
         thru = "a THRU range of nonnumeric literals"
         reads += [(t, "an ordering relation condition") for t in _ordering_relations(proc, lookup, places, values, national)]
         reads += [(t, thru) for t in _thru_ranges_of_characters(
-            proc, places, national, lambda j: _evaluate_subject_values(proc, j, values), environment)]
+            proc, *bounds, lambda j: _evaluate_subject_values(proc, j, values), environment)]
         owner: str | None = None
         for s in _sentences(unit.data):
             if (level := _level(s)) is not None and level != 88:
                 owner = s[1].upper if s[1].kind == WORD else None
             elif level == 88:
                 own = _sequence_named(s, environment)
-                of_name, of_national = (alphabet_places(environment, own),) * 2 if own else (places, national)
+                of_name, of_national = (alphabet_places(environment, own),) * 2 if own else bounds
                 reads += [(t, thru) for t in _thru_ranges_of_characters(
                     s, of_name, of_national, lambda j, o=owner: values(o) if o is not None else None, environment)]
         if places is not None:
@@ -3735,10 +3781,21 @@ def fixed_characters(environment: list[Token]) -> tuple[frozenset[str] | None, i
 def program_alphabet(environment: list[Token]) -> str | None:
     """The alphabet-name of the PROGRAM COLLATING SEQUENCE clause of an OBJECT-COMPUTER paragraph (`collating_alphabet`),
     or None when the unit has no such clause."""
+    after = _program_sequence_phrase(environment)
+    return None if after is None else collating_alphabet(environment, after)
+
+
+def _program_sequence_phrase(environment: list[Token]) -> int | None:
+    """The index after the word SEQUENCE of an OBJECT-COMPUTER paragraph's PROGRAM COLLATING SEQUENCE clause, whose words
+    PROGRAM and COLLATING are optional (§2002:12.2.5.1), or None when the unit has no such clause."""
     words = [t.upper for t in environment]
-    for k in range(len(words) - 2):
-        if words[k:k + 3] == ["PROGRAM", "COLLATING", "SEQUENCE"]:
-            return collating_alphabet(environment, k + 3)
+    if "OBJECT-COMPUTER" not in words:
+        return None
+    for k in range(words.index("OBJECT-COMPUTER") + 1, len(words)):
+        if words[k] in ("SPECIAL-NAMES", "REPOSITORY", "INPUT-OUTPUT"):
+            return None
+        if words[k] == "SEQUENCE":
+            return k + 1
     return None
 
 
@@ -3747,8 +3804,7 @@ def national_places(environment: list[Token]) -> _Places | None:
     COLLATING SEQUENCE clause names FOR NATIONAL, or second (§2002:12.2.5.1; §2002:12.2.5.3 GR9)."""
     words = [t.upper for t in environment]
     named = None
-    if "COLLATING" in words:
-        i = words.index("COLLATING") + 2
+    if (i := _program_sequence_phrase(environment)) is not None:
         end = next((k for k in range(i, len(words)) if environment[k].kind == PERIOD), len(words))
         phrase = [w for w in words[i:end] if w != "IS"]
         if "NATIONAL" in phrase:

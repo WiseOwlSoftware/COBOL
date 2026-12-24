@@ -6,6 +6,10 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> SR13 of §2002:13.16.33.2 (LINE) and of §2002:13.16.14.2
+      *> (COLUMN) forbid PLUS on the first elementary item of a
+      *> screen record, so an item with an absolute LINE and COLUMN
+      *> comes first.
       *> §2002:13.16.36.3 GR5 (OCCURS clause). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
@@ -18,8 +22,10 @@
       *> test does not show: B.3 item 1: the screen section and the
       *> screen formats of ACCEPT and DISPLAY 'are dependent on the
       *> functionality of the processor'. The rule's effect shows only
-      *> on the terminal or through keyboard input. The expected lines
-      *> show only untouched WS items (WiseOwl COBOL's determination:
+      *> on the terminal or through keyboard input. No screen is
+      *> displayed or accepted here: the expected lines show only
+      *> untouched items, and the test that the entries are
+      *> accepted (WiseOwl COBOL's determination:
       *> docs/CONFORMANCE.md row 2002-DOC-B.3-1); by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
@@ -33,10 +39,12 @@
        SCREEN SECTION.
        01 SCR.
           05 LINE 1.
+             10 COLUMN 1 VALUE "H".
              10 SCR-EL PIC X(3) OCCURS 3 TIMES
                 COLUMN PLUS 1 FROM WS-EL.
        01 SCR2.
           05 LINE 2.
+             10 COLUMN 1 VALUE "I".
              10 SCR-I PIC X(3) OCCURS 3 TIMES
                 COLUMN PLUS 1 TO WS-I.
        PROCEDURE DIVISION.

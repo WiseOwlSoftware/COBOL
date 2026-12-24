@@ -12,7 +12,7 @@
       *> Four entries in a record after a CD omit PICTURE. Refusing any
       *> fails the case. X and H are alphanumeric: LENGTH counts
       *> alphanumeric positions (§2002:15.39.3 RV3), 5 for "HELLO" and
-      *> 3 for X"414243" (three characters). N is national, counted in
+      *> 3 for 'ABC' (three characters). N is national, counted in
       *> national positions (RV2): 2. B is boolean, counted in boolean
       *> positions (RV1): 3. The IF lines pin each VALUE taking effect
       *> (§2002:13.16.61.3 GR4); a wrong implied length or class
@@ -32,7 +32,7 @@
            SYMBOLIC DESTINATION IS SD1.
        01  CDREC.
            05 X VALUE "HELLO".
-           05 H VALUE X"414243".
+           05 H VALUE 'ABC'.
            05 N VALUE N"HI".
            05 B VALUE B"101".
        PROCEDURE DIVISION.
@@ -40,7 +40,7 @@
            MOVE L TO L-E
            DISPLAY "X=[" X "] LEN=" L-E
            MOVE FUNCTION LENGTH(H) TO L
-           IF H = X"414243"
+           IF H = "ABC"
            MOVE L TO L-E
            DISPLAY "H Y LEN=" L-E
            ELSE

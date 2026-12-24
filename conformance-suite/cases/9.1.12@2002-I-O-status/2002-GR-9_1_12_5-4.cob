@@ -2,7 +2,7 @@
       *> id: 2002-GR-9_1_12_5-4
       *> rules: [2002-GR-9.1.12.5-4, 2014-GR-9.1.12.5-4]
       *> accept: [2002, 2014]
-      *> requires: [A.4.12]
+      *> requires: [A.3-32, A.3-34, A.4.12]
       *> source-format: fixed
       *>---
       *> §2002:9.1.12.5 GR4 (I-O status). An output test: the program
@@ -14,6 +14,8 @@
       *> implementor may continue or terminate the run unit (§2002:9.1.12
       *> p3), so the procedure ends with RESUME AT NEXT STATEMENT, whose
       *> transfer of control §2002:14.8.31.3 GR2 defines.
+      *> The rule names three modes, INPUT, I-O and EXTEND; each OPEN
+      *> gets 35.
 000100 IDENTIFICATION DIVISION.
 000200 PROGRAM-ID. IOST35.
 000300 ENVIRONMENT DIVISION.
@@ -39,5 +41,9 @@
 002200 MAIN-SEC SECTION.
 002300 MAIN-PARA.
 002400     OPEN INPUT MISSING-FILE.
-002500     DISPLAY "MAIN " WS-STAT.
+002500     DISPLAY "INPUT " WS-STAT.
+002510     OPEN I-O MISSING-FILE.
+002520     DISPLAY "I-O " WS-STAT.
+002530     OPEN EXTEND MISSING-FILE.
+002540     DISPLAY "EXTEND " WS-STAT.
 002600     STOP RUN.

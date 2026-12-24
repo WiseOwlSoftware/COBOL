@@ -16,7 +16,9 @@
       *> OVERLAP is.
       *> GR5, line D2: a page of 20 columns; 12 and 8 characters
       *> fill it and raise nothing; 12 and 9 exceed it and raise
-      *> EC-REPORT-PAGE-WIDTH.
+      *> EC-REPORT-PAGE-WIDTH, and the line is printed all the
+      *> same: LINE-COUNTER goes on by one. That the line is cut at
+      *> column 20 shows on the printed page only.
       *> GR2: the number of columns of a national character is the
       *> implementor's, but it is fixed. D3 has 2 national
       *> characters and 15 others, D4 has 4 and 10: each exceeds 20
@@ -42,6 +44,7 @@
        01  W2 PIC 9 VALUE 0.
        01  W3 PIC 9 VALUE 0.
        01  QUIET PIC 9 VALUE 0.
+       01  L PIC 99.
        01  N PIC 9 VALUE 0.
        01  N3 PIC 9.
        REPORT SECTION.
@@ -98,7 +101,13 @@
            MOVE 0 TO W2
            MOVE 1 TO W3
            DISPLAY "12 AND 9"
+           MOVE LINE-COUNTER TO L
            GENERATE D2
+           IF LINE-COUNTER = L + 1
+               DISPLAY "LINE PRINTED"
+           ELSE
+               DISPLAY "WRONG: LINE PRINTED"
+           END-IF
            MOVE 1 TO QUIET W2
            MOVE 0 TO N
            GENERATE D3

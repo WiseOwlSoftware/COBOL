@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [A.3-15]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:12.2.5.3 GR5e: "If locale-phrase-1 is not specified,
       *> the initial alphanumeric character classification is the
@@ -20,9 +19,6 @@
       *> and 27 alphabetic-lower, in every character set.
       *> Fails where the locale of the national phrase classifies
       *> alphanumeric data too and has other letters.
-      *> The mark: the check refuses every CHAR and ORD that reads a
-      *> native position. The three counts do not depend on them, but
-      *> the check cannot see that.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CLSNAT.
        ENVIRONMENT DIVISION.

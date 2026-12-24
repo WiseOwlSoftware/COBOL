@@ -6,6 +6,7 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE.
       *> §2002:8.8.4.1.3 with bytes no portable program can write: the
       *> implementor specifies the representation of a binary and of a
       *> packed-decimal item and the characters a hexadecimal literal

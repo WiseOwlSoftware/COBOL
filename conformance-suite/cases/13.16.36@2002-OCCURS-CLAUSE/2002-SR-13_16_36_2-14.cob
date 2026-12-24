@@ -5,6 +5,10 @@
       *> requires: [A.4.2]
       *> source-format: fixed
       *>---
+      *> SR13 of §2002:13.16.33.2 (LINE) and of §2002:13.16.14.2
+      *> (COLUMN) forbid PLUS on the first elementary item of a
+      *> screen record, so an item with an absolute LINE and COLUMN
+      *> comes first.
       *> §2002:13.16.36.2 SR14 (OCCURS clause). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
@@ -28,6 +32,7 @@
        01 WS-EDIT  PIC Z9.
        SCREEN SECTION.
        01 SCR.
+          05 LINE 1 COLUMN 1 VALUE "H".
           05 SCR-ROW OCCURS 3 TIMES LINE PLUS 1 COLUMN 5
              VALUE "*".
           05 SCR-COL OCCURS 2 TIMES LINE 10 COLUMN PLUS 2
