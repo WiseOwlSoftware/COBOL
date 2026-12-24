@@ -6,10 +6,11 @@
       *> source-format: fixed
       *>---
       *> §2002:13.16.59.2 SR1 (USING clause). An output test: the
-      *> program must translate and run at 2002 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the confirmation pass's redraft (WEAK original) by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> program must translate and run at 2002 where the implementor
+      *> supports the screen facility, the optional module A.4.2, and
+      *> DISPLAY exactly the lines its .out holds, the outcome the rule
+      *> requires. Placed from the confirmation pass's redraft (WEAK
+      *> original) by scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. USINGCAT.
        DATA DIVISION.

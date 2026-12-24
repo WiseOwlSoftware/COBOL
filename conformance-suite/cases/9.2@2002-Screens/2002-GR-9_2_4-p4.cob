@@ -1,53 +1,46 @@
-      *>--- conformance-case
-      *> id: 2002-GR-9_2_4-p4
-      *> rules: [2002-GR-9.2.4-p4]
-      *> accept: [2002]
-      *> requires: [A.4.2]
-      *> source-format: fixed
-      *>---
-      *> §2002:9.2.4 p4 (Screens). An output test: the program must
-      *> translate and run at 2002 and DISPLAY exactly the lines its
-      *> .out holds, the outcome the rule requires. Placed from written
-      *> and run by the review pass of the suite-2002 stage 1 (kb/Work
-      *> PB7257), its verdict on the earlier test IMPLEMENTOR: 9.2.4 p4:
-      *> the cursor is initially positioned at the first elementary
-      *> screen item with TO or USING, unless the CURSOR clause is
-      *> specified, then as that clause specifies; what the text leaves
-      *> to the implementor, which this test does not show: B.3 item 1:
-      *> 'The CURSOR and CRT STATUS clauses in the SPECIAL-NAMES
-      *> paragraph, the screen section, the screen format of the ACCEPT
-      *> statement ... are dependent on the functionality of the
-      *> processor.' Cursor placement during ACCEPT is interactive and
-      *> leaves no portable trace in output (WiseOwl COBOL's
-      *> determination: docs/CONFORMANCE.md row 2002-DOC-B.3-1); by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. CURPOS.
-       ENVIRONMENT DIVISION.
-       CONFIGURATION SECTION.
-       SPECIAL-NAMES.
-           CURSOR IS WS-CURSOR.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01 WS-CURSOR PIC 9(6) VALUE 001007.
-       01 WS-CUR-ED PIC Z(5)9.
-       01 WS-NAME PIC X(10) VALUE SPACES.
-       01 WS-AGE PIC X(3) VALUE "042".
-       01 WS-RUN PIC 9 VALUE 0.
-       01 RESULT-GAP PIC X(60) VALUE ALL "*".
-       SCREEN SECTION.
-       01 ENTRY-SCREEN.
-          05 LINE 1 COLUMN 1 VALUE "NAME:".
-          05 LINE 1 COLUMN 7 PIC X(10) TO WS-NAME.
-          05 LINE 2 COLUMN 1 VALUE "AGE:".
-          05 LINE 2 COLUMN 7 PIC X(3) USING WS-AGE.
-       PROCEDURE DIVISION.
-           IF WS-RUN = 1
-               ACCEPT ENTRY-SCREEN
-           END-IF
-           MOVE WS-CURSOR TO WS-CUR-ED
-           DISPLAY RESULT-GAP
-           DISPLAY WS-CUR-ED
-           DISPLAY RESULT-GAP
-           DISPLAY WS-AGE
-           STOP RUN.
+*>--- conformance-case
+*> id: 2002-GR-9_2_4-p4
+*> rules: [2002-GR-9.2.4-p4, 2014-GR-9.2.4-p4, GR-9.2.4-p4]
+*> accept: {from: 2002}
+*> requires: [A.4.2]
+*> stdin: 2002-GR-9_2_4-p4.in
+*> source-format: free
+*>---
+*> §2002:9.2.4 p4: "During execution of an ACCEPT screen statement, the cursor is initially positioned at the first
+*> elementary screen item in the screen description entry whose specification includes a TO or USING phrase, unless
+*> the CURSOR clause is specified in the SPECIAL-NAMES paragraph, in which case the cursor is positioned as specified
+*> in that clause." The program has no CURSOR clause. A VALUE item and a FROM item are described before the two input
+*> items, and the second input item is above the first on the screen. XY goes to the input item that is described
+*> first. A compiler that starts at the top of the screen puts it into the other one. The tests 2002-GR-14_8_1_3-18
+*> and 2002-GR-12_2_6_3-15 have the CURSOR clause. The standard input holds the keys of the operator; a line end is
+*> the enter key.
+*> The later texts have the same rule: §2014:9.2.4 p4, §2023:9.2.4 p4.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. CURFIRST.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01  WS-O PIC X(4) VALUE "OUT".
+01  WS-A PIC X(4) VALUE SPACES.
+01  WS-B PIC X(4) VALUE SPACES.
+01  RESULT-LINE PIC X(60).
+01  RESULT-GAP PIC X(60) VALUE ALL "*".
+SCREEN SECTION.
+01  S1.
+    05  LINE 1 COLUMN 1 VALUE "TITLE".
+    05  LINE 2 COLUMN 1 PIC X(4) FROM WS-O.
+    05  LINE 5 COLUMN 1 PIC X(4) USING WS-A.
+    05  LINE 3 COLUMN 1 PIC X(4) USING WS-B.
+PROCEDURE DIVISION.
+MAIN-PARA.
+    ACCEPT S1 END-ACCEPT
+    MOVE SPACES TO RESULT-LINE
+    STRING "DESCRIBED FIRST=" WS-A "." DELIMITED BY SIZE
+        INTO RESULT-LINE
+    DISPLAY RESULT-GAP
+    DISPLAY RESULT-LINE
+    MOVE SPACES TO RESULT-LINE
+    STRING "DESCRIBED SECOND=" WS-B "." DELIMITED BY SIZE
+        INTO RESULT-LINE
+    DISPLAY RESULT-GAP
+    DISPLAY RESULT-LINE
+    STOP RUN.

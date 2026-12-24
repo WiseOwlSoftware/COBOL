@@ -1,43 +1,46 @@
-      *>--- conformance-case
-      *> id: 2002-GR-9_2_7-p1
-      *> rules: [2002-GR-9.2.7-p1]
-      *> accept: [2002]
-      *> requires: [A.4.2]
-      *> source-format: fixed
-      *>---
-      *> §2002:9.2.7 p1 (Screens). An output test: the program must
-      *> translate and run at 2002 and DISPLAY exactly the lines its
-      *> .out holds, the outcome the rule requires. Placed from written
-      *> and run by the review pass of the suite-2002 stage 1 (kb/Work
-      *> PB7257), its verdict on the earlier test IMPLEMENTOR: Color is
-      *> one of the attributes that may be specified for screen items.
-      *> For a monochrome terminal, the color attributes are mapped onto
-      *> other attributes by the implementor; what the text leaves to
-      *> the implementor, which this test does not show: "mapped onto
-      *> other attributes by the implementor" leaves how color shows to
-      *> the implementor. B.3 items 1-2 make the screen section and the
-      *> rendition of FOREGROUND/BACKGROUND-COLOR depend on the
-      *> terminal. Only acceptance of the form is portable (WiseOwl
-      *> COBOL's determination: docs/CONFORMANCE.md row 2002-DOC-B.3-2);
-      *> by scripts/spec/place_witnesses.py (kb/Work PB4995).
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. COLORS.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01 WS-NAME PIC X(5) VALUE "HELLO".
-       01 WS-COUNT PIC 9 VALUE 3.
-       01 WS-OUT PIC Z VALUE ZERO.
-       SCREEN SECTION.
-       01 SCR-1 FOREGROUND-COLOR 7 BACKGROUND-COLOR 0.
-          05 LINE 1 COLUMN 1 VALUE "NAME:"
-             FOREGROUND-COLOR 4 BACKGROUND-COLOR 7.
-          05 LINE 1 COLUMN 7 PIC X(5) FROM WS-NAME
-             FOREGROUND-COLOR 2.
-          05 LINE 2 COLUMN 1 PIC 9 FROM WS-COUNT
-             BACKGROUND-COLOR 1.
-       PROCEDURE DIVISION.
-           DISPLAY WS-NAME
-           ADD 1 TO WS-COUNT
-           MOVE WS-COUNT TO WS-OUT
-           DISPLAY WS-OUT
-           STOP RUN.
+*>--- conformance-case
+*> id: 2002-GR-9_2_7-p1
+*> rules: [2002-GR-9.2.7-p1, 2014-GR-9.2.7-p1, GR-9.2.7-p1]
+*> accept: {from: 2002}
+*> requires: [A.4.2]
+*> stdin: 2002-GR-9_2_7-p1.in
+*> source-format: free
+*>---
+*> §2002:9.2.7 p1: "Color is one of the attributes that may be specified for screen items." A group, an item that
+*> shows a literal and an input item have colors, by integer and by identifier. The DISPLAY and the ACCEPT are
+*> successful whatever colors the terminal has, and the input item gets ABC. A compiler that refuses a color, or ends
+*> a statement unsuccessfully because of it, does not print the line. What the color looks like, and what a
+*> monochrome terminal shows for it, is seen on the terminal only. The standard input holds the keys of the operator;
+*> a line end is the enter key.
+*> The later texts have the same rule: §2014:9.2.7 p1, §2023:9.2.7 p1.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. COLORSPEC.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01  FG PIC 9 VALUE 7.
+01  BG PIC 9 VALUE 1.
+01  WS-A PIC X(3) VALUE "???".
+01  R1 PIC X(4) VALUE "NONE".
+01  R2 PIC X(4) VALUE "NONE".
+01  RESULT-LINE PIC X(60).
+01  RESULT-GAP PIC X(60) VALUE ALL "*".
+SCREEN SECTION.
+01  S1 FOREGROUND-COLOR 7 BACKGROUND-COLOR 1.
+    05  LINE 1 COLUMN 1 VALUE "HI" FOREGROUND-COLOR IS FG.
+    05  LINE 2 COLUMN 1 PIC X(3) TO WS-A BACKGROUND-COLOR IS BG.
+PROCEDURE DIVISION.
+MAIN-PARA.
+    DISPLAY S1
+        ON EXCEPTION MOVE "EXC" TO R1
+        NOT ON EXCEPTION MOVE "OK" TO R1
+    END-DISPLAY
+    ACCEPT S1
+        ON EXCEPTION MOVE "EXC" TO R2
+        NOT ON EXCEPTION MOVE "OK" TO R2
+    END-ACCEPT
+    MOVE SPACES TO RESULT-LINE
+    STRING "DISPLAY " R1 " ACCEPT " R2 " " WS-A DELIMITED BY SIZE
+        INTO RESULT-LINE
+    DISPLAY RESULT-GAP
+    DISPLAY RESULT-LINE
+    STOP RUN.

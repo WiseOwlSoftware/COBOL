@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "output: 13.16.19@2002-ERASE-clause", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.1.4 GR18a", "defects": ["PB9096"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 13.16.19@2002-ERASE-clause"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 13.16.19@2002-ERASE-clause"}}}

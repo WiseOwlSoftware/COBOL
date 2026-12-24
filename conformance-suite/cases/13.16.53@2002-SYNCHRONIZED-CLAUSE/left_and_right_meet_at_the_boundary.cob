@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: left_and_right_meet_at_the_boundary
-      *> rules: [2002-GR-13.16.53.3-3, 2002-GR-13.16.53.3-4]
+      *> rules: [2002-GR-13.16.53.3-3, 2002-GR-13.16.53.3-4,
+      *>     2002-GR-8.5.1.5.4-1]
       *> accept: [2002]
       *> source-format: fixed
       *>---
@@ -19,6 +20,9 @@
       *> With a boundary of two or more bytes an item placed at the
       *> other side leaves an unused byte between them, and the
       *> count is 0.
+      *> §2002:8.5.1.5.4 GR1: synchronization is accomplished "By
+      *> use of the SYNCHRONIZED clause": the count is 1 only when
+      *> the clause aligns the item.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SYNCADJ.
        DATA DIVISION.
