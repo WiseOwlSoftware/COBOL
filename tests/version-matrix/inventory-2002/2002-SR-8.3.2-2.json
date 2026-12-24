@@ -3,6 +3,6 @@
  "rule-digest": "1915f927cfe2",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Parsing/SeparatorRule.cs#Violations; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#SEMICOLON; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#PIC_WS; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#OnPictureString; src/WiseOwl.Cobol.Frontend/Parsing/CobolLexerBase.cs#ListItemBoundary; src/WiseOwl.Cobol.Frontend/Parsing/CobolLexerBase.cs#InfixWordAhead; src/WiseOwl.Cobol.Frontend/Pipeline/GroupParse.cs#LexAndParse",
- "test-ref": "conformance:cases/8.3.5-Separators/pb5793_list_separator_where_space_2023",
+ "test-ref": "conformance:cases/8.3.5-Separators/pb5793_list_separator_where_space_2023; conformance:cases/8.3.5-Separators/pb8581-inline-argument-comma-without-space; conformance:cases/8.3.5-Separators/pb8581_inline_invocation_inside_a_list",
  "notes": "Own verdict from the read lineage-reads-2002/x-10.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer SR-8.3.5-2, witnessed at 2002 by the cases test-ref names. The read: 1985's rule restated: its PICTURE exception moves to 2002's clause lead ('except when appearing in a literal or picture character-string'). The 2023 lead names only literals, but a comma in a picture string is never followed by a space inside the string, so no program differs; the 1985 row is KEPT to SR-8.3.5-2 on the same reasoning. Cited: §2002:8.3.2 SR2."
 }

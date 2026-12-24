@@ -250,7 +250,8 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
             // LOUD rather than let through. The reason names the rule the program DID use, never §2023:13.18.44.
             if (implicitArea)
             {
-                if (tier is RedefinesTier.Rejected)
+                // A record with a refused description was reported at that entry.
+                if (tier is RedefinesTier.Rejected && !DataItem.AreaHasRefusedDescription(cls.Members))
                 {
                     var rule = cls.Members.Any(m => m.RedefinesKind is RedefinitionKind.SameRecordArea)
                         ? "a record-area SAME clause makes its files' records an implicit redefinition of one area "

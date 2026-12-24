@@ -3,6 +3,6 @@
  "rule-digest": "134f7890caae",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Lowering/Emit/SendingRef.cs#SendingRefRules; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#NumericRenderer",
- "test-ref": "conformance:cases/14.5.12@2002-Condition-handling/2002-GR-14_5_12_2-2; conformance:cases/14.9.22-INSPECT/pb8183_inspect_operand_content; conformance:cases/14.9.51-WRITE/pb8185_file_phrase_sending_content",
+ "test-ref": "conformance:cases/14.5.12@2002-Condition-handling/2002-GR-14_5_12_2-2; conformance:cases/14.9.22-INSPECT/pb8183_inspect_operand_content; conformance:cases/14.9.51-WRITE/pb8185_file_phrase_sending_content; conformance:cases/14.6.13.2-Incompatible-data/pb8597_by_content_edited_argument",
  "notes": "§2002:14.5.12.2 GR2 (checked). Case passes at 2002: 'ABC' in a ZZ9 item de-edited by MOVE to PIC 999 raises EC-DATA-INCOMPATIBLE, declarative prints CAUGHT, RESUME continues; without the rule CAUGHT would not print. Reader probe showed valid content ' 12.34' de-edits to 012.34 with no exception. Code emits the checked de-edit read under EC-DATA-INCOMPATIBLE checking."
 }

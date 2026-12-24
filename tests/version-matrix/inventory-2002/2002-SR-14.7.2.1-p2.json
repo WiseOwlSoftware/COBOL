@@ -3,6 +3,6 @@
  "rule-digest": "8b01b4889e60",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Control/ReturningConformance.cs#PairViolation",
- "test-ref": "conformance:cases/14.7.2@2002-Returning-items/2002-SR-14_7_2_1-p2-2",
+ "test-ref": "conformance:cases/14.7.2@2002-Returning-items/2002-SR-14_7_2_1-p2-2; conformance:cases/14.8.2.2-Group-items/pb8584_typed_group_argument_of_a_program",
  "notes": "§2002:14.7.2.1 p2 (the adjudicator checked the cite; the refuter upheld the verdict). CONFORMS by reading (PairViolation, StrongGroup branch: equal StrongType). Not an owner question: the audit's UNDECIDED asks whether a mismatch on a plain literal CALL \"SUBP\" with no prototype must be a compile-time error. §2002:14.7 p1 with NOTE 1 and NOTE 2 answer it: the rules apply at compile time only for an INVOKE on a non-universal reference, a user-defined function reference and the program-prototype format of CALL (the compiler also checks AS NESTED), and at run time only for the on-overflow and on-exception CALL formats with EC-PROGRAM-ARG-MISMATCH enabled. So the placed case 2002-SR-14_7_2_1-p2 (literal CALL \"MAKEPT\", no checking) passes without reaching the rule. Refuter: strong-refuse (T-A into T-B, same shape, AS NESTED) gives COBOL1736; the control MATCHes. The reading of §2002:14.7 NOTE 1/2 is right. Refused at 2002 as COBOL1736 at line 11; the control runs clean."
 }

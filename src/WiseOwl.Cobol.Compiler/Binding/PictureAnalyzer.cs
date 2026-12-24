@@ -109,7 +109,7 @@ public static class PictureAnalyzer
         var analysed = clause is null ? pic : (pic with { Clause = clause }).WithBlankWhenZeroSeparateSign(sign);
         // A national or boolean PICTURE, or a 2002 usage beside it, below its edition: the description is refused by its gate
         // and binds as a refused one, so no later rule reads a category the edition does not have (kb/Work PB7430).
-        return DataDescriptionGates.RefuseIfGated(analysed, explicitUsage ? usage : null, edition);
+        return DataDescriptionGates.RefuseIfUnavailable(analysed, explicitUsage ? usage : null, edition);
     }
 
     /// <summary>The body of <see cref="Analyze"/>; <paramref name="clause"/> is the PICTURE clause identity, set

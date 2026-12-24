@@ -24,27 +24,16 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
 
     /// <summary>Emit one CALL (ISO §2023:14.9.4.4) or function activation. §2023:14.9.4.4 GR3a: "item identification is done for identifier-3 at the beginning of the execution
     /// of the CALL statement", and §2023:14.2.3 GR8 fixes each BY REFERENCE argument's storage area at the same point: the activation's identification
-    /// (<see cref="BoundCallProgram.Identify"/>) is evaluated first, into the variables of the activation's closure environment, because the accessor carriers read that storage
-    /// from inside their lambdas for the whole activation. With no exception phrase a failed activation propagates (§2023:14.6.13.1); with ON EXCEPTION the failure runs
+    /// (<see cref="BoundCallProgram.Identify"/>) is evaluated first, into locals the accessor carriers' lambdas read for the whole activation. With no exception phrase a failed activation propagates (§2023:14.6.13.1); with ON EXCEPTION the failure runs
     /// its imperative and control falls to the end of the CALL (GR3h); NOT ON EXCEPTION runs only on a successful return that propagated nothing (GR3i).</summary>
     public Lowered EmitCall(BoundCallProgram c)
     {
         var tree = Tree;
         var b = tree.Builder;
         using var family = b.Family(EmitFamily.InterProgramCommunication);
-        if (c.Identify is not { } identify)
-            return Lowered.Through(Activation(c));
-        // the accessors read the identification from inside their lambdas, so its locals are the variables of the statement's closure environment
-        return PlaceIdentification.InCaptureFrame(ctx, tree, () =>
-        {
-            var declared = PlaceIdentification.Declare(ctx, EmitFamily.InterProgramCommunication, identify, ecState);
-            return Lowered.Through([.. declared, .. Activation(c)]);
-        });
+        ImmutableArray<EmitStmt> identification = c.Identify is { } identify ? PlaceIdentification.Declare(ctx, EmitFamily.InterProgramCommunication, identify, ecState) : [];
+        return Lowered.Through([.. identification, .. Activation(c)]);
     }
-
-    /// <summary>Whether <paramref name="s"/> captures its identification into a closure environment (<see cref="EmitCall"/>), so a statement that wraps it and reads its
-    /// identified places after it opens the frame around both (<see cref="PlaceIdentification.InCaptureFrame"/>).</summary>
-    internal static bool CapturesIdentification(BoundStatement s) => s is BoundCallProgram { Identify: not null };
 
     /// <summary>The activation's statements after its identification (<see cref="EmitCall"/>).</summary>
     private ImmutableArray<EmitStmt> Activation(BoundCallProgram c)
@@ -168,7 +157,7 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
             _ => null,
         };
         EmitExpr? name = target is null ? Name(c.LiteralName, c.DynamicName) : null;
-        var callerPath = b.Constant(Text, ctx.Element.SelfPath);
+        var callerPath = CallerPath(c.ScopePath);
         var args = ArgsArray(c, describe);
         var returning = c.Returning is { } rp
             ? (EmitExpr)b.New(RuntimeRefs.Nullable_1.New.On(ArgType), ReturningArg(rp, describe ? c.ReturningDescription : null))
@@ -190,6 +179,10 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
         return b.Call(RuntimeRefs.ProgramRegistry.CallProgram, null, name!, callerPath, args, returning, notFoundEc, siteArgMismatch, specifiers, siteSizeTruncation,
             b.Constant(Bool, c.IsFunction), Rule(NotFoundRule), Rule(ResourcesRule), Rule(RecursiveCallRule));
     }
+
+    /// <summary>The path whose scope of program-names (§2023:8.4.6.3) locates the program a site names: this element's own, unless a
+    /// program-prototype-name states where its program is (<see cref="BoundCallProgram.ScopePath"/>).</summary>
+    private EmitExpr CallerPath(string? scopePath) => B.Constant(Text, scopePath ?? ctx.Element.SelfPath);
 
     /// <summary>The name an activation or a CANCEL locates its program by: the literal, or the identifier's value (§2023:14.9.4.4 GR3b; §2023:14.9.5.4 GR1), formed in the
     /// edition's spelling (<c>ExternalizedNames.FormInEdition</c>) as a literal naming the same program is.</summary>
@@ -367,9 +360,9 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
         using var family = b.Family(EmitFamily.InterProgramCommunication);
         var ecProg = EnabledProgramNames();
         var body = ImmutableArray.CreateBuilder<EmitStmt>();
-        foreach (var (literal, dynamic) in c.Targets)
+        foreach (var (literal, dynamic, scopePath) in c.Targets)
         {
-            var cancel = b.Do(b.Call(RuntimeRefs.ProgramRegistry.Cancel, null, Name(literal, dynamic), b.Constant(Text, ctx.Element.SelfPath),
+            var cancel = b.Do(b.Call(RuntimeRefs.ProgramRegistry.Cancel, null, Name(literal, dynamic), CallerPath(scopePath),
                 b.Constant(Bool, c.RefusesEveryActiveProgram)));
             body.Add(ecProg.Count == 0 ? cancel : b.Try(b.Block(cancel), [CallEcCatch(ecProg, byPhrase: false, phraseFlag: null)]));
         }

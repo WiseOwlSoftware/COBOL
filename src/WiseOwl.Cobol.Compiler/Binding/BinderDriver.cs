@@ -802,7 +802,7 @@ internal sealed class BinderDriver
             // visibility the runtime ResolveVisible applies, computed statically so GR9's formal-mode
             // lookup and SR15's scope check both happen at BIND time.
             NestedCallables = NestedCallablesOf(unit, session.Binders),
-            ProgramsInScope = ProgramsInScopeOf(unit, group, session),
+            ProgramReached = name => ProgramVisibleFrom(unit, name, group),
             UnitRecursive = unit.Recursive,   // §2023:14.9.7.3 SR1 / §2023:14.9.36.3 SR1
         };
         // The unit's visible program prototypes (§2023:12.3.8.2 specifiers resolved through §2023:12.3.8.4 GR10, plus
@@ -824,41 +824,22 @@ internal sealed class BinderDriver
         // + data.Linkage.Returning.
     }
 
-    /// <summary>⛔ THE PROGRAMS A LITERAL PROGRAM-NAME OF <paramref name="caller"/> REACHES, at bind time, by their externalized names: the scope of
+    /// <summary>⛔ THE PROGRAM A LITERAL PROGRAM-NAME OF <paramref name="caller"/> REACHES, at bind time, by its externalized name: the scope of
     /// a program-name for the CALL and CANCEL statements (§2023:8.4.6.3 SR1, SR2, SR3), as <c>ProgramTable.ResolveVisible</c> applies it at run
     /// time, in its order and with its COMMON exception (<see cref="WiseOwl.Cobol.Runtime.ProgramNameScope"/>): (1) a program directly contained
     /// in the caller, (2) the caller itself when RECURSIVE, (3) a COMMON program contained in a container of the caller, the nearest container
     /// first, (4) an OUTERMOST program of the compilation group, which any source element of the run unit may reference (SR3). The name is the
     /// externalized name (<see cref="BoundUnit.ExternalizedName"/>), which a literal names and which is the program-name for a contained program
-    /// (§2023:11.10.3 SR2). A name the group does not define is absent: the call reaches a program compiled elsewhere. A function is no program
+    /// (§2023:11.10.3 SR2). Null for a name the group does not define: the call reaches a program compiled elsewhere. A function is no program
     /// (§2023:8.4.6.3). A null <paramref name="caller"/> is a method or factory method of a class definition, which contains no program and is
-    /// contained in none, so arm 4 alone reaches.</summary>
-    private static Dictionary<ExternalizedProgramName, BoundUnit> ProgramsVisibleFrom(BoundUnit? caller, IReadOnlyList<BoundUnit> group)
-    {
-        var visible = new Dictionary<ExternalizedProgramName, BoundUnit>();
-        foreach (var unit in group)
-        {
-            var name = new ExternalizedProgramName(unit.ExternalizedName);
-            if (!visible.ContainsKey(name) && ProgramVisibleFrom(caller, name, group) is { } reached) visible.Add(name, reached);
-        }
-        return visible;
-    }
-
-    /// <summary>The program <paramref name="name"/> reaches from <paramref name="caller"/> (<see cref="ProgramsVisibleFrom"/>'s one question).</summary>
-    private static BoundUnit? ProgramVisibleFrom(BoundUnit? caller, ExternalizedProgramName name, IReadOnlyList<BoundUnit> group)
+    /// contained in none, so arm 4 alone reaches. It is every statement binder's <see cref="StatementBinder.ProgramReached"/>.</summary>
+    internal static BoundUnit? ProgramVisibleFrom(BoundUnit? caller, ExternalizedProgramName name, IReadOnlyList<BoundUnit> group)
     {
         bool Named(BoundUnit u) => !u.IsFunction && !u.IsPrototype && new ExternalizedProgramName(u.ExternalizedName).Equals(name);
         return (caller is null ? null : WiseOwl.Cobol.Runtime.ProgramNameScope.FirstVisible(caller, (u, _) => Named(u), u => u.Children,
                 u => u.Parent, u => u.Recursive, u => u.Common))
             ?? group.FirstOrDefault(u => u.Parent is null && Named(u));   // arm 4: an outermost program of the compilation group
     }
-
-    /// <summary>⛔ THE <see cref="StatementBinder.ProgramsInScope"/> OF EVERY STATEMENT BINDER, whatever source element it binds (a method's CALL of a program of the run unit
-    /// is not an EXTERNAL program): the programs a CALL or CANCEL literal of <paramref name="caller"/> reaches (<see cref="ProgramsVisibleFrom"/>; null
-    /// <paramref name="caller"/> for a method), and null unless the listing records references (DESIGN-listing.md section 9).</summary>
-    internal static IReadOnlyDictionary<ExternalizedProgramName, BoundUnit>? ProgramsInScopeOf(BoundUnit? caller,
-        IReadOnlyList<BoundUnit> group, BindSession session) =>
-        session.Edition.RecordsReferences ? ProgramsVisibleFrom(caller, group) : null;
 
     /// <summary>Classify a bound unit as one of ISO §2023:14.2.2 SR10's source elements. The two unit
     /// facts the classification needs — FUNCTION-ID vs PROGRAM-ID, and the <c>IS PROTOTYPE</c> tail — are already

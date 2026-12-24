@@ -161,6 +161,9 @@ internal sealed class CompilerTemps(DataBinder data)
         }
         if (model.IsGroup) CloneSubordinates(model, t);
         data.State.Forest.AddTemporaryRoot(t);
+        // A value that rides managed slots crosses a program or function activation only as an AREA, delivered into the temporary
+        // (a function's result) or passed from it (§2023:14.8.2.2), so its storage is a cell.
+        data.ClaimTemporarySlotCarriedCell(t, "temporary");
         Clones.Add((t, model));
         return t;
     }

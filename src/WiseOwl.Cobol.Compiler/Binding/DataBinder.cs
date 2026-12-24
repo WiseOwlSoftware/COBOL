@@ -3125,7 +3125,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             pic = PicInfo.Recovery(pic.Length);
         // A picture-less usage the edition lacks binds as a refused description, as Analyze binds a PICTURE the edition lacks.
         if (pic is not null)
-            pic = DataDescriptionGates.RefuseIfGated(pic, usageText is not null ? entryUsage : null, Edition);
+            pic = DataDescriptionGates.RefuseIfUnavailable(pic, usageText is not null ? entryUsage : null, Edition);
         // (§2023:13.18.52.3 SR1/SR2 — the SIGN clause's subject — is CheckSignClauses, post-forest: the float-edited
         // special case is its numeric-edited arm.)
         // §2023:13.16.3 SR19 — the SIGN clause shall not be specified with a format-2 (LOCALE) PICTURE: the sign

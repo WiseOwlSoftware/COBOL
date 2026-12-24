@@ -3,7 +3,7 @@
  "rule-digest": "e4c82635dd7f",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ParameterConformance.cs#CheckArgument",
- "test-ref": "conformance:cases/14.8.2.2-Group-items/pb427-strong-group-argument-not-same-type; conformance:cases/14.8.2.2-Group-items/pb427_same_type_by_position",
+ "test-ref": "conformance:cases/14.8.2.2-Group-items/pb427-strong-group-argument-not-same-type; conformance:cases/14.8.2.2-Group-items/pb427_same_type_by_position; conformance:cases/14.8.2.2-Group-items/pb8584_typed_group_argument_of_a_program",
  "editions": "2002,2014,2023",
  "notes": "pb427 refuses an ordinary group argument for a strongly typed formal (COBOL1688); pb427_same_type_by_position passes a strong argument to a formal of the same type and prints D2=PQR/123. The reverse direction and function arguments are refused at 2023 in probes. Add 2023 to pb427_same_type_by_position; it matches.",
  "restricts": "yes",

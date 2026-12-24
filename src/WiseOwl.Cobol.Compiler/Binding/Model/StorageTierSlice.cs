@@ -117,8 +117,8 @@ public sealed class StorageTierSlice
     /// <c>PlaceBuilder.BuildCellPath</c> resolves, so a place builder reaches the cell to address the area's MANAGED SLOTS.</summary>
     internal void ClaimAddressableCell(RedefinesClass cls) => Claim(cls);
 
-    /// <summary>⛔ THE LATE DOOR: record the cell of a compiler temporary a PROCEDURE binder minted (a user-defined function's
-    /// result temporary, <c>DataBinder.ClaimTemporarySlotCarriedCell</c>) after the claims of
+    /// <summary>⛔ THE LATE DOOR: record the cell of a compiler temporary a PROCEDURE binder minted
+    /// (<c>DataBinder.ClaimTemporarySlotCarriedCell</c>) after the claims of
     /// <see cref="PtrBindBasedAndAddressablesPass"/> were made and <see cref="RouteStaticUnitStoragePass"/> routed the static
     /// channels. A temporary is per-activation and never static, so it joins <see cref="AddressableBackings"/> and
     /// <see cref="AddressableCellOf"/> without a channel; the slice is complete only when the procedure binders are done (the

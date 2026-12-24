@@ -2,7 +2,6 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Collections.Immutable;
 using System.Globalization;
-using System.Runtime.ExceptionServices;
 
 namespace WiseOwl.Cobol.Lowering.Tree;
 
@@ -37,30 +36,13 @@ internal sealed class BodyDivision
     public static int Bound =>
         int.TryParse(Environment.GetEnvironmentVariable(BoundVariable), NumberStyles.None, CultureInfo.InvariantCulture, out int bound) && bound > 0 ? bound : DefaultBound;
 
-    /// <summary>The stack of the pass, reserved and committed as it is used.</summary>
-    private const int StackBytes = 256 * 1024 * 1024;
-
     private readonly int _bound;
     private readonly Dictionary<EmitStmt, int> _weights = new(ReferenceEqualityComparer.Instance);
 
     private BodyDivision(int bound) => _bound = bound;
 
     /// <summary><paramref name="module"/> with every body past <paramref name="bound"/> divided; the module itself when none is.</summary>
-    public static EmitModule Divide(EmitModule module, int bound)
-    {
-        EmitModule divided = module;
-        ExceptionDispatchInfo? thrown = null;
-        // the pass goes as deep as the statements nest, an EVALUATE of 1,500 WHEN phrases as deep as so many ELSE IFs: it has a stack of its own, so a program the back end compiles is not lost to it
-        var thread = new Thread(() =>
-        {
-            try { divided = Divided(module, bound); }
-            catch (Exception exception) { thrown = ExceptionDispatchInfo.Capture(exception); }
-        }, StackBytes);
-        thread.Start();
-        thread.Join();
-        thrown?.Throw();
-        return divided;
-    }
+    public static EmitModule Divide(EmitModule module, int bound) => DeepStack.Run(() => Divided(module, bound));
 
     private static EmitModule Divided(EmitModule module, int bound)
     {

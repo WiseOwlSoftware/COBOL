@@ -19,10 +19,12 @@ public static class Lowerer
     /// (<see cref="BoundCompilation.PublishesSignatures"/>, DESIGN-external-repository §9.1). Where a statement's file is named relative
     /// to is each printer's option (<c>BackendOptions.DocumentRoot</c>), not the tree's. In a test host
     /// (<see cref="Tree.EmitTreeChecker.TestHostSwitch"/>) the module is checked in throwing mode before any back end prints it (the plan's D7).
+    /// The variables its lambdas capture are converted (<see cref="Tree.Closures"/>) before anything else reads the module, so every pass and every back end meets each in its closure environment.
     /// A method body heavier than <paramref name="bodyBound"/> (<see cref="Tree.BodyDivision.Bound"/> without one) is divided over several.</summary>
     internal static EmitModule Lower(BoundCompilation comp, string assemblySimpleName, WiseOwl.Cobol.Frontend.Common.CompilationInputs? inputs = null, int? bodyBound = null)
     {
-        var module = Tree.BodyDivision.Divide(Tree.LongText.Compact(new ProgramEmitter(inputs).Emit(comp, assemblySimpleName)), bodyBound ?? Tree.BodyDivision.Bound);
+        var module = Tree.Closures.Convert(new ProgramEmitter(inputs).Emit(comp, assemblySimpleName));
+        module = Tree.BodyDivision.Divide(Tree.LongText.Compact(module), bodyBound ?? Tree.BodyDivision.Bound);
         if (Tree.EmitTreeChecker.CheckedOnEveryLowering) Tree.EmitTreeChecker.CheckOrThrow(module);
         return module;
     }

@@ -955,7 +955,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
             var b = tree.Builder;
             using var family = b.Family(EmitFamily.ObjectOrientedStatements);
             var parameters = OoSignatureNodes.Parameters(b, m, record);
-            // The body reads and stores the method's parameters as locals, one per parameter (Closures.Body makes them the parameters, captured where a view's lambda reads one).
+            // The body reads and stores the method's parameters as locals, one per parameter (Closures.Body makes them the parameters).
             var parameterLocals = parameters.Select(p => b.NewLocal(p.Name, p.Type)).ToImmutableArray();
             tree.Places.DeclareParameters(parameterLocals);   // a place of the body reads a formal's presence, and the area a forwarded formal passes on, by name
             EmitExpr Parameter(int index) => b.Load(b.LocalAt(parameterLocals[index]));
@@ -1320,10 +1320,9 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
             var ending = ImmutableArray.CreateBuilder<EmitStmt>();
             ending.AddRange(ptrExit);
             ending.Add(b.Do(b.Call(RuntimeRefs.ModuleStack.Pop, Stack())));
-            // the activation's locals a view or a selector reads are captured variables of its scope (Closures.Convert), as C# captures them
-            body.Add(b.Commented(b.Try(b.Block(Closures.Convert(b, activation.ToImmutable())), [], b.Block(ending.ToImmutable())),
+            body.Add(b.Commented(b.Try(b.Block(activation.ToImmutable()), [], b.Block(ending.ToImmutable())),
                 "§2023:15.65.4 — the activation ends with the method, and its frame's facts with it (kb/Work PB6294)", CommentPlacement.OwnLine));
-            return Declared(b, parameters, b.Block(Closures.Body(b, parameterLocals, body.ToImmutable())));
+            return Declared(b, parameters, b.Block(Closures.Body(parameterLocals, body.ToImmutable())));
         }
     }
 

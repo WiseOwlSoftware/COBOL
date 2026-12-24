@@ -1787,7 +1787,9 @@ public closed class CobolParserCoreBase : Parser
             if (!TokensAreContiguousFrom(i, 2)) return true;
             i++;
         }
-        int width = NumericLiteralWidth(TokenStream, i);
+        // In a list region of the lexer the literal and its own sign are one token.
+        int width = i == 1 && TokenStream.LA(1) is (CobolLexer.SIGNED_INTEGERLIT or CobolLexer.SIGNED_DECIMALLIT)
+            ? 1 : NumericLiteralWidth(TokenStream, i);
         return width != 0
             && TokenStream.LA(i + width) is CobolLexer.PLUS or CobolLexer.MINUS or CobolLexer.STAR
                 or CobolLexer.SLASH or CobolLexer.POWER;
