@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> stdin: accept_zero_length_group_2023.in
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:14.9.1.4 GR4b: "If identifier-1 references a zero-length item, all the characters of the transferred data are
 *> ignored." The group has no occurrence when the ACCEPT statement is executed, and the input holds a line for it.
