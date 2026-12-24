@@ -97,7 +97,7 @@ public static class CobolStringOps
         string? source, string[] delimiters, int receiverSize,
         ref long pointer, out string field, out string delimiter, out int matched, bool initiating)
     {
-        return new UnstringSender(source).Extract(delimiters, receiverSize, ref pointer, out field, out delimiter, out matched, initiating);
+        return UnstringSender.Extract(source, national: false, delimiters, receiverSize, ref pointer, out field, out delimiter, out matched, initiating);
     }
 
     /// <summary>
@@ -115,6 +115,6 @@ public static class CobolStringOps
     [GeneratedCodeCallable]
     public static void UnstringSkipRun(string? source, string[] delimiters, bool[] allFlags, int matched, ref long pointer)
     {
-        new UnstringSender(source).SkipRun(delimiters, allFlags, matched, ref pointer);
+        UnstringSender.SkipRun(source, national: false, delimiters, allFlags, matched, ref pointer);
     }
 }

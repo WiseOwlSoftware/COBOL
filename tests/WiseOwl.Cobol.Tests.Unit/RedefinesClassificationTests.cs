@@ -380,6 +380,31 @@ public sealed class RedefinesClassificationTests
         Assert.Equal(inAnArea, item.Class is { Tier: RedefinesTier.StringCanonical, Members.Count: 1, IsCellBacked: false } cls && ReferenceEquals(cls.Canonical, item));
     }
 
+    /// <summary>What has an area for the sake of an item that statements treat part by part (PartwiseAreas, kb/Work PB9245): a national item by its bytes, a boolean one of usage
+    /// display, the receiver of a STRING, a group of characters sliced or unstrung, and the group a table of long elements fills. Not a table beside another item, a group with a
+    /// number in it, a boolean item of usage bit, or an elementary item that is only read.</summary>
+    [Theory]
+    [InlineData("01 A PIC N(50).", "MOVE N'q' TO A(1:1)", "A")]
+    [InlineData("01 A PIC N(49).", "MOVE N'q' TO A(1:1)", null)]
+    [InlineData("01 A PIC N(50).", "STRING N'q' DELIMITED BY SIZE INTO A", "A")]
+    [InlineData("01 A PIC N(50).\n01 B PIC N.", "UNSTRING A DELIMITED BY N',' INTO B", null)]
+    [InlineData("01 A PIC 1(100).", "MOVE B'1' TO A(1:1)", "A")]
+    [InlineData("01 A PIC 1(800) USAGE BIT.", "MOVE B'1' TO A(1:1)", null)]
+    [InlineData("01 G.\n   05 A PIC X(100).\n   05 B PIC N(3).", "MOVE 'q' TO G(1:1)", "G")]
+    [InlineData("01 G.\n   05 A PIC X(100).\n   05 B PIC X.\n01 C PIC X.", "UNSTRING G DELIMITED BY ',' INTO C", "G")]
+    [InlineData("01 G.\n   05 A PIC X(100).\n   05 B PIC 9.", "MOVE 'q' TO G(1:1)", null)]
+    [InlineData("01 G.\n   05 A PIC X(100) OCCURS 3.", "MOVE 'q' TO A(2)(5:3)", "G")]
+    [InlineData("01 G.\n   05 A PIC X(99) OCCURS 3.", "MOVE 'q' TO A(2)(5:3)", null)]
+    [InlineData("01 G.\n   05 A PIC X(100) OCCURS 3.\n   05 B PIC X.", "MOVE 'q' TO A(2)(5:3)", null)]
+    [InlineData("01 G.\n   05 F OCCURS 2.\n      10 A PIC X(100) OCCURS 3.", "STRING 'q' DELIMITED BY SIZE INTO A(2 1)", "G")]
+    [InlineData("01 G.\n   05 F OCCURS 2.\n      10 A PIC X(100).\n      10 B PIC X.", "MOVE 'q' TO F(2)(5:3)", "G")]
+    public void AnItemTreatedPartByPart_HasAnArea_OrTheGroupItFills(string ws, string statement, string? holder)
+    {
+        var (d, ed) = BindFull(ws, dialect: 2002, statements: statement);
+        Assert.Empty(ed.Diagnostics);
+        Assert.Equal(holder, d.Forest.Roots.SelectMany(DataItem.SelfAndDescendantsOf).First(static i => i.CobolName == "A").Class?.Canonical.CobolName);
+    }
+
     [Fact]
     public void NonRedefiningItem_StandsAlone_NoClass()
     {
