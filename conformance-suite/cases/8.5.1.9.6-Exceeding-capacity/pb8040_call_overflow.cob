@@ -4,7 +4,6 @@
 *> accept: {from: 2014}
 *> requires: [A.3-46, A.4.4, A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
 *> Fails if the exception condition is not raised once for each reference above the capacity.
       *> kb/Work PB8040. "EC-BOUND-OVERFLOW exception condition shall exist when a dynamic-capacity table has an expected capacity
