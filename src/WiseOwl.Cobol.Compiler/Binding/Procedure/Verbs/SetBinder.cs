@@ -210,7 +210,7 @@ internal sealed class SetBinder(BinderContext ctx, StatementBinder host)
         var sender = _senders.Classify(amount);
         if (SetSenders.IsRefused(sender))
         {
-            Index.ScreenReceiversOfRefusedIdentifier(recvs, kinds, sender, amount);
+            if (sender.Syntax is Core.FunctionCallContext or Core.InlineMethodInvocationContext) Index.ScreenReceiversOfRefusedIdentifier(recvs, kinds, sender, amount);
             return BoundRejected.Reported(ctx.Edition);
         }
         // ⛔ SelectForTo, not Select: the receiving list decides, EXCEPT against Format 1's `identifier-1`

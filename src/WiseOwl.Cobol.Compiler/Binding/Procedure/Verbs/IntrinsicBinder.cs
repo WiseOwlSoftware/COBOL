@@ -2279,6 +2279,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // PER-POSITION. `schema.At(i)` is null for a position the clause does not describe —
         // UNSCREENED, never screened by whatever the previous position declared, which is exactly the mistake a
         // one-kind-per-function table forced on FIND-STRING and the FORMATTED-* family.
+        var refusedPositions = new HashSet<int>();
         for (int i = 0; i < args.Count; i++)
         {
             if (schema.At(i) is not { } rule) continue;
@@ -2315,11 +2316,12 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                 }
             if (notADataItem) continue;
             if (classViolation is not { } why) continue;
+            refusedPositions.Add(i);
             ReportClass($"FUNCTION {sig.Name} argument-{schema.NumberOf(i)} {why} ({IntrinsicCitations.Clause(ctx.Edition.Edition, sig.Id, rule.Clause)})", args[i]);
         }
 
         // CROSS-ARGUMENT — §2023:15.59.3 AR2 and its siblings, which no per-position check can see.
-        if (IntrinsicArgumentRules.CrossViolation(schema, args, ctx.Edition.Edition, sig.Id) is { } cross)
+        if (IntrinsicArgumentRules.CrossViolation(schema, args, refusedPositions, ctx.Edition.Edition, sig.Id) is { } cross)
             Report($"FUNCTION {sig.Name} {cross}");
 
         // CONCAT's USAGE halves: §2023:15.18.3 AR2 "If any argument is usage national, all arguments

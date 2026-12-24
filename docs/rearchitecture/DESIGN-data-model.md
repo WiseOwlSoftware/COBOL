@@ -799,6 +799,25 @@ sum `OverStorageChildren` among them, and none re-filters `Children` by the clau
   record, an EXTERNAL record's or a BASED item's cell) ask `DataItem.AreaHasRefusedDescription` first. A reference that finds
   no place asks `EditionContext.IsEntryRefusalReported`, which the `IsRecovery` marker itself answers, so a refused
   description needs no ledger entry and the internal-error net (COBOL2362) stays for a refusal nobody reported.
+  **A statement has no place for an item whose description tells nothing** (kb/Work PB9122). `PicInfo.IsPlaceholder` is a refused description that gives
+  neither a category nor a usage: a refused PICTURE, an unknown TYPE or SAME AS, a missing PICTURE. A committed reference to such an item answers
+  `RefOutcome.Reported` at the one chokepoint (`ReferenceResolver.Described`), and `Probe` answers null, so no statement binder holds a `Place` whose category it could
+  read. `RefResolution.DescriptionRefused` says why, and `ReferenceResolver.NamedItem` answers a question about the name alone (which kind of thing it is, whether two references name
+  one item). A description that is refused with its usage known (`PicInfo.RefusedByGate`, `PicInfo.NotProvided`) still resolves, because a statement illegal for that usage is a second
+  mistake.
+  - A binder that meets a refused operand binds the operands and the phrases beside it before it returns `BoundRejected`, so each reports its own fault. A rule about a pair stands down
+    when one of the pair is refused; a rule about one operand is asked of the others. `SET` selects no format from a refused operand and blames no valid one.
+  - `RefusedOperandSweepTests` holds the rule over every operand position the grammar gives a statement. It reads the positions from the parser's contexts, so a new statement or operand
+    fails there until it has a form.
+  **The rules that compare two declarations stand down for a refused side.** Parameter, returning-item and override conformance ask `ActivationDescriptions` whether a side is refused
+  (kb/Work PB9121), and RELATIVE KEY and RECORD DEPENDING ON ask the item (kb/Work PB9123). A SEARCH ALL reads no keys from a refused KEY phrase (kb/Work PB9126).
+  **An entry with a refused level-number is in no hierarchy** (kb/Work PB9120). `LevelNumberCst` holds the numbers §2023:13.18.33.3 admits. The binder binds such an entry beside the
+  record (`DataItem.LevelRefused`): its name is defined, its own clauses are judged, and the entry before it gains no subordinate. A clause whose placement depends on the level is not
+  judged. The report section does the same.
+  **What a class inherits is undecided when its INHERITS clause was refused** (kb/Work PB9124). `OoClassSymbol.LineageUndecided` and `OoInterfaceSymbol.ClosureUndecided` answer for the
+  class and for every one that inherits from it, and a rule that would report a method missing asks first.
+  **A function whose type follows its arguments has none when they are refused** (kb/Work PB9125): `IntrinsicResultType.KnownWithRefusedArguments` states what is still known, and
+  where nothing is, the call is a refused operand. The rule that all arguments be of one class leaves out an argument its own rule refused.
 
   **A literal its edition gate refuses is a refused literal** (kb/Work PB7431). Below COBOL-2002 a national or boolean
   literal (`N"…"`, `NX"…"`, `B"…"`, `BX"…"`) is no literal of the edition (§1985:IV.4.2.2.2), and its format gate
