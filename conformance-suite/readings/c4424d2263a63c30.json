@@ -1,0 +1,5 @@
+{"rule-digest": "c4424d2263a63c30",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "locale_picture_symbols_and_their_order", "test-digest": "ef11e202b824deee", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c4-7"}]}

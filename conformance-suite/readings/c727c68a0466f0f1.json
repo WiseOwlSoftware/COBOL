@@ -1,0 +1,6 @@
+{"rule-digest": "c727c68a0466f0f1",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-8_4_1_2_2-8", "test-digest": "e66bf875ed39be28", "shows": [], "how": "read", "reader": "refute-tests-a1-c8a"},
+  {"test": "pb4420-line-counter-spelled-with-dotted-capital-i-is-a-user-word", "test-digest": "07281d79c3b95166", "shows": [], "how": "read", "reader": "refute-tests-a1-c8a"}]}

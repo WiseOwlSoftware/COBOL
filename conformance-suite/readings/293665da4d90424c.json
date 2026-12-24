@@ -1,0 +1,5 @@
+{"rule-digest": "293665da4d90424c",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "dyn_nested_group_move", "test-digest": "03f0e0b520d6cdf3", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c8b"}]}

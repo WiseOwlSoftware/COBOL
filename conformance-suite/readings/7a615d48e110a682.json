@@ -1,0 +1,7 @@
+{"rule-digest": "7a615d48e110a682",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "alphanumeric_and_national_order", "test-digest": "5f8857fb96a99ea2", "shows": [], "how": "read", "reader": "refute-tests-a1-c8a"},
+  {"test": "locale_categories_at_run_time", "test-digest": "210e26263ecb0a4b", "shows": [], "how": "read", "reader": "refute-tests-a1-c8a"},
+  {"test": "order_of_indexed_file_keys", "test-digest": "36f0bf27b690dafe", "shows": [], "how": "read", "reader": "refute-tests-a1-c8a"}]}

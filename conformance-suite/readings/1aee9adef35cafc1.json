@@ -1,0 +1,5 @@
+{"rule-digest": "1aee9adef35cafc1",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb8026_directives_pushed_and_popped_across_copy", "test-digest": "5e4a16cdb420629e", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c4-7"}]}

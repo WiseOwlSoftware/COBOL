@@ -1,0 +1,6 @@
+{"rule-digest": "8ea6b65b5d2057fa",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "suite23-turn-inside-an-exception-checking-perform", "test-digest": "2582a929db691ccb", "shows": ["rule"], "how": "read", "reader": "reread-A-verdicts"},
+  {"test": "suite23_turn_around_an_exception_checking_perform", "test-digest": "2b95131fbec483e8", "shows": [], "how": "read", "reader": "refute-tests-a1-c4-7"}]}

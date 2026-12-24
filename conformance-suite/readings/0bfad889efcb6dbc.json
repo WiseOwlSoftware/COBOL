@@ -1,0 +1,6 @@
+{"rule-digest": "0bfad889efcb6dbc",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2014-GR-9_1_12_6-5", "test-digest": "82c83fc9728fa10d", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c4-7"},
+  {"test": "suite23_status_45_no_record_description_selected", "test-digest": "fbab263513ce0ac3", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c9-12"}]}

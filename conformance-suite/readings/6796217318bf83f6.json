@@ -1,0 +1,5 @@
+{"rule-digest": "6796217318bf83f6",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "suite23_compile_time_result_is_truncated", "test-digest": "9436efad4f8e8e99", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c4-7"}]}
