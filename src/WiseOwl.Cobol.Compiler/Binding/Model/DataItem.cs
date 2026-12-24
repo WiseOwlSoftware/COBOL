@@ -296,13 +296,19 @@ public sealed class DataItem
     /// description identified by data-name-1 had been coded in place of the SAME AS clause" (ISO §2023:13.18.49.4 GR1).</summary>
     public DataItem? SameAsSource { get; set; }
 
-    /// <summary>Whether every description clause this item carries was written in another entry of the program: a subordinate a
-    /// TYPE or SAME AS clause reproduced (<see cref="ClonedFrom"/>) or the subject of a SAME AS clause (<see cref="SameAsSource"/>).
-    /// A fault that lies in the clauses alone (a clause beside a PICTURE it does not admit, a missing PICTURE, a clause the
-    /// edition lacks) is the written entry's, which reports it once; a fault of PLACEMENT (the level, the section, the record
-    /// the item stands in) is this item's own. The subject of a TYPE clause is not one: it may write VALUE, BASED and PROPERTY
-    /// beside the clause (§2023:13.16.3 SR14).</summary>
-    public bool ClausesAreCopied => ClonedFrom is not null || SameAsSource is not null;
+    /// <summary>The item whose description clauses this item reproduces, each written in another entry of the program: the one a TYPE
+    /// or SAME AS clause copied this subordinate from (<see cref="ClonedFrom"/>), or the one a SAME AS clause names, for its subject
+    /// (<see cref="SameAsSource"/>). Null for an item that writes its own clauses, the subject of a TYPE clause among them: it may write VALUE,
+    /// BASED and PROPERTY beside the clause (§2023:13.16.3 SR14).</summary>
+    public DataItem? CopySource => ClonedFrom ?? SameAsSource;
+
+    /// <summary>⛔ ONE FAULT, ONE REPORT, AT THE ENTRY THAT WROTE IT: is a rule this item breaks one the item its clauses were copied
+    /// from breaks too (<paramref name="breaks"/>, the rule's own test)? The source answers for the fault then, and the copy says nothing.
+    /// <para>The question is always the rule's, never whether the item is a copy. A description is "as though ... coded in place"
+    /// (§2023:13.18.49.4 GR1), and the place counts: an elementary item that a GROUP-USAGE BIT group makes a bit item is none where a SAME AS
+    /// clause copies it, because only a USAGE clause travels from the groups above it (GR3), so the ALIGNED clause it hands over conforms at
+    /// the source and breaks §2023:13.18.1.3 SR1 at the copy, which is the only item that can report it.</para></summary>
+    public bool FaultIsOfCopySource(Func<DataItem, bool> breaks) => CopySource is { } source && breaks(source);
 
     /// <summary>The WRITTEN entry this item stands for: <see cref="ClonedFrom"/> followed to its end, or the item itself
     /// when it is no copy. Two TYPE / SAME AS expansions of one written entry share it — one definition reproduced

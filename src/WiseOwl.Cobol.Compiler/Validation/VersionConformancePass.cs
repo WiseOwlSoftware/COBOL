@@ -407,10 +407,10 @@ internal sealed class VersionConformancePass
     // Genuinely SEMANTIC — identity is a RESOLVED DataItem attribute (its USAGE / PICTURE category), never parse
     // presence, so a bound-arm walk is the correct home. Fires ONCE per SOURCE declaration: DataBinder's
     // ConformanceForest excludes the post-bind TYPE-clones + compiler temps (which the binder never re-analyzed
-    // and so never gated). An entry whose clauses a SAME AS clause copied is gated at the entry that wrote them (DataItem.ClausesAreCopied).
+    // and so never gated). An item a SAME AS clause copied is gated only for a construct its source does not have (DataItem.FaultIsOfCopySource).
     private void GateData(DataBinder data)
     {
-        foreach (var item in data.ConformanceForest().Where(i => !i.ClausesAreCopied))
+        foreach (var item in data.ConformanceForest())
             GateDataItem(item, $"data item '{item.DisplayName}'");
         // Report printable items are SYNTHETIC DataItems in the RD model (off the forest) — their national/boolean
         // PICTURE gates fired in Analyze with the report where-string (ReportSectionBinder.cs); reproduce that here.
@@ -469,7 +469,8 @@ internal sealed class VersionConformancePass
     {
         using var _ = _sink.At(item);   // the entry's own position, captured when it was bound
         string? id = DataDescriptionGates.Of(item.Pic, item.OwnUsage);
-        if (id is { } gate && !GatedAtItsGroup(item, gate)) Check(gate, where);
+        if (id is { } gate && !GatedAtItsGroup(item, gate) && !item.FaultIsOfCopySource(d => DataDescriptionGates.Of(d.Pic, d.OwnUsage) == gate))
+            Check(gate, where);
     }
 
     /// <summary>Does <paramref name="item"/> take the usage <paramref name="gate"/> refuses from a group (§2023:13.18.60.4 GR1), writing neither that usage nor a
