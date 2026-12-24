@@ -1374,7 +1374,8 @@ public sealed class ExceptionEngine
         set => _checking.FlowRollback = value;
     }
 
-    /// <summary>True while the activating statement (a CALL) has EC-FLOW-APPLY-COMMIT checking enabled (fatal).</summary>
+    /// <summary>True while the activating statement (a CALL), or the statement that changes an address (a SET or an ALLOCATE), has
+    /// EC-FLOW-APPLY-COMMIT checking enabled (fatal).</summary>
     public bool FlowApplyCommitChecking
     {
         get => _checking.FlowApplyCommit;
@@ -1395,7 +1396,7 @@ public sealed class ExceptionEngine
     /// <summary>Raise EC-FLOW-ROLLBACK (§2023:14.9.36.4 GR2; Table 13 Fatal) when checking is enabled; otherwise return.</summary>
     public void FlowRollbackError(string detail) => FatalIfEnabled(FlowRollbackChecking, "EC-FLOW-ROLLBACK", detail);
 
-    /// <summary>Raise EC-FLOW-APPLY-COMMIT (§2023:12.4.6.3.4 GR3/GR4; Table 13 Fatal) when checking is enabled; otherwise return.</summary>
+    /// <summary>Raise EC-FLOW-APPLY-COMMIT (§2023:12.4.6.3.4 GR3, GR4 and GR6; Table 13 Fatal) when checking is enabled; otherwise return.</summary>
     public void FlowApplyCommitError(string detail) => FatalIfEnabled(FlowApplyCommitChecking, "EC-FLOW-APPLY-COMMIT", detail);
 
     /// <summary>True while the currently-executing statement has EC-FLOW-RETURN checking enabled (fatal).</summary>
