@@ -332,7 +332,7 @@ public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 
     {
         var cut = TruncateToSignificantDigits(SidiDigits);
         if (intermediate == CobolRounding.Prohibited && cut.Sig != Sig && Compare(cut, this) != 0)
-            throw CobolSizeError.ProhibitedInexact();
+            throw CobolSizeError.ProhibitedIntermediate();
         if (cut.Sig == 0) return cut;
         int adjusted = cut.AdjustedExponent;
         if (adjusted > SidiMaxAdjustedExp)
@@ -1469,8 +1469,7 @@ public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 
             // undefined. The level-3 NAME travels with the raise: a >>TURN EC-SIZE program
             // selecting on EXCEPTION-STATUS saw the default EC-SIZE-OVERFLOW here.
             if (mode == CobolRounding.Prohibited)
-                throw CobolSizeError.Truncation("INTERMEDIATE ROUNDING IS PROHIBITED: inexact standard-decimal intermediate "
-                    + "(ISO §2023:11.9.11.2 GR3d — EC-SIZE-TRUNCATION)");
+                throw CobolSizeError.ProhibitedIntermediate();
             // Every other mode is the ONE rounding decision: this walk was its own copy of the table and
             // rounded every mode but TRUNCATION and NEAREST-EVEN as NEAREST-AWAY-FROM-ZERO. Every caller passes the
             // INTERMEDIATE ROUNDING mode (§2023:11.9.11.1: NEAREST-AWAY-FROM-ZERO, NEAREST-EVEN, PROHIBITED or TRUNCATION,

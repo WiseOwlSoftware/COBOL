@@ -112,7 +112,12 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
                 return BindPhrases(BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"INSPECT identifier-1 '{WrittenSource.Of(dref1)}'"), ins);
         }
         else if (CounterRegisterOperand(dref1) is { } register)
-            return BindPhrases(register, ins);   // Format 1 only READS identifier-1: the register's digits, as identifier-3's are
+        {
+            // Format 1 only READS identifier-1: the register's digits, as identifier-3's are, when SR1 admits its usage.
+            if (Validation.StatementValidation.CounterOutsideDisplay(register) is not { } counterUsage) return BindPhrases(register, ins);
+            return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.CharacterOperandUsage,
+                $"INSPECT identifier-1 '{WrittenSource.Of(dref1)}' {counterUsage}; SR1 admits " + Identifier1Admits());
+        }
         else if (host.Expr.ResolveSending(dref1) is var sent && (target = sent.Place) is null)
             return BindPhrases(sent.OperandError(ctx.Edition), ins);   // the resolver's answer
         // SR1: identifier-1 is an alphanumeric/national group or an elementary usage DISPLAY/NATIONAL item — a
@@ -483,9 +488,10 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
     /// <summary>A counter register written as an INSPECT identifier — LINAGE-COUNTER (§2023:8.4.3.14.4 GR1; §1985:VII.1.3.7), LINE-COUNTER or
     /// PAGE-COUNTER (§2023:8.4.3.15.4 GR1) — bound through the ONE bare-reference classifier
     /// (<see cref="ExpressionBinder.FieldOperand"/>), or null for any other reference. Each register "references a temporary unsigned integer data item"
-    /// whose description states no usage, so its usage is implicitly display (§2023:13.18.60.3 SR13; §1985:VI.5.14.4 GR6) and SR1 and SR2 admit it; the
-    /// emitter reads its digits, zero-filled to the description's size. Only a SENDING position asks this: a REPLACING or CONVERTING identifier-1 is a
-    /// receiving operand, which the receiving chokepoint refuses for a register (§2023:8.4.3.14.3 SR2).</summary>
+    /// whose usage SR1 and SR2 read: LINAGE-COUNTER is usage display (its size is the page size's digits) and the emitter reads its digits, zero-filled
+    /// to the description's size; PAGE-COUNTER and LINE-COUNTER are binary (determination D-COUNTER-REGISTERS, docs/conformance/3) and are refused, as
+    /// STRING and an alphanumeric relation refuse them (<see cref="StatementValidation.CounterOutsideDisplay"/>). Only a SENDING position asks this: a
+    /// REPLACING or CONVERTING identifier-1 is a receiving operand (§2023:8.4.3.14.3 SR2 refuses LINAGE-COUNTER there).</summary>
     private BoundOperand? CounterRegisterOperand(Core.DataReferenceContext dref) =>
         dref.Register() == SpecialRegister.None ? null : host.Expr.FieldOperand(dref);
 
@@ -574,7 +580,11 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
             // ⛔ A KEYWORD-OMITTED FUNCTION-IDENTIFIER IS A FUNCTION HERE TOO (§2023:8.4.3.2.3 SR2), as it is at identifier-1 above: SR2 makes `UPPER-CASE("b")` and `FUNCTION UPPER-CASE("b")` ONE
             // reference, and resolving it as a data name would refuse legal source as undefined (COBOL1639).
             // The keyword-omitted reading yields to a declared data item, so a genuine subscripted reference still binds as data.
-            if (CounterRegisterOperand(dref) is { } register) return (register, false);
+            if (CounterRegisterOperand(dref) is { } register)
+            {
+                ctx.Validation.CheckInspectCounterUsage(register, WrittenSource.Of(dref));   // SR2
+                return (register, false);
+            }
             if (host.SendingId.Temporary(written, "INSPECT") is { } omitted) return TemporaryOperand(omitted, c);
             if (host.Expr.ResolveSending(dref) is var pr && pr.Place is not { } p)
                 return (pr.OperandError(ctx.Edition), false);   // the resolver's answer

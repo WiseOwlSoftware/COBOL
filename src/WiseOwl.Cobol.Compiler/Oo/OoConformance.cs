@@ -598,6 +598,7 @@ public static class OoConformance
         WiseOwl.Cobol.Runtime.ConformanceClauses clauses)
     {
         string factory = formal.Factory ? "with" : "without";
+        string classWord = ObjectReferenceSet.ClassNameWord(setRules), aClassWord = (classWord[0] is 'o' ? "an " : "a ") + classWord;
         if (byReference)
         {
             if (arg.Kind is ObjectRefKind.ActiveClass && arg.Factory == formal.Factory
@@ -611,8 +612,8 @@ public static class OoConformance
             return $"the formal parameter is described ACTIVE-CLASS ({factory} FACTORY) and the argument is "
                 + $"{arg.Spelled}, invoked with {invokedWith.Spelled} — BY REFERENCE the argument shall be a) an "
                 + $"ACTIVE-CLASS reference {factory} FACTORY, with the method invoked with SELF, SUPER or an "
-                + $"ACTIVE-CLASS reference, or b) described with an object-class-name and ONLY, {factory} FACTORY, with "
-                + "the method invoked with that object-class-name or a reference described with it and ONLY "
+                + $"ACTIVE-CLASS reference, or b) described with {aClassWord} and ONLY, {factory} FACTORY, with "
+                + $"the method invoked with that {classWord} or a reference described with it and ONLY "
                 + $"(ISO {clauses.ByReference} rule 4)";
         }
         string? why1 = !InvokedThroughActiveClass(invokedWith)
@@ -621,7 +622,7 @@ public static class OoConformance
             : ObjectRefAssignmentMismatch(table, arg, ObjectRefDescriptor.ActiveClass(formal.Name, formal.Factory), setRules);
         if (why1 is null) return null;
         string? why2 = !InvokedThroughOnlyClass(invokedWith)
-            ? "the method is not invoked with an object-class-name or a reference described with one and ONLY"
+            ? $"the method is not invoked with {aClassWord} or a reference described with one and ONLY"
             : table is null ? null
             : ObjectRefAssignmentMismatch(table, arg,
                 ObjectRefDescriptor.ObjectClass(invokedWith.Name!, formal.Factory, only: true), setRules);

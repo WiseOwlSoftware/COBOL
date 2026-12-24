@@ -375,7 +375,7 @@ public static class ArgumentConformance
         formal is { Shape: ActivationShape.ObjectReference, ObjectKind: ObjectReferenceKind.ActiveClass }
         && argument.Shape is ActivationShape.ObjectReference
             ? $"the formal parameter ({formal}) is described ACTIVE-CLASS and the method is invoked through a UNIVERSAL "
-              + "object reference, which is neither SELF, SUPER, an ACTIVE-CLASS reference nor an object-class-name or "
-              + $"ONLY reference, so the argument ({argument}) cannot conform (ISO {(clauses ?? ConformanceClauses.InForce).ByReference} rule 4)"
+              + "object reference, which is neither SELF, SUPER, an ACTIVE-CLASS reference nor "
+              + $"{((clauses ?? ConformanceClauses.InForce) == ConformanceClauses.Iso2023 ? "an object-class-name" : "a class-name")} or ONLY reference, so the argument ({argument}) cannot conform (ISO {(clauses ?? ConformanceClauses.InForce).ByReference} rule 4)"
             : null;
 }

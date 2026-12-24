@@ -200,7 +200,7 @@ public sealed record BoundExitProgram(BoundRaising? Raising = null) : BoundState
 /// the activator; <paramref name="Status"/> (COBOL-2023; §2023:14.9.18.2's choice indicators let it accompany RAISING) passes the termination
 /// status to the OS — but ONLY in a main program (GR3/GR10; a called-program status phrase is inert, GR2), so the
 /// emit guards it with <c>!__asCalled</c>. COBOL-2002+ (the STATUS phrase 2023+).</summary>
-public sealed record BoundGoback(Place? ReturningSource, BoundRaising? Raising = null,
+public sealed record BoundGoback(BoundOperand? ReturningSource, BoundRaising? Raising = null,
     TerminationStatus? Status = null) : BoundStatement, IBoundTransfersControl
 {
     /// <summary>The move of <see cref="ReturningSource"/> into the program's procedure-division RETURNING item,

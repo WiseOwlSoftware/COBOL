@@ -1,7 +1,7 @@
 {
  "rule-id": "2002-GR-13.16.35.3-4",
  "rule-digest": "ccdbe2fd25e1",
- "test-ref": "conformance:cases/8.4.3.15-Report-counters/pb1001_line_next_page; conformance:cases/13.18.35-LINE/line_next_group_save_location; conformance:cases/13.18.37-NEXT-GROUP/pb9110_or_page_heading_next_group; conformance:cases/13.18.37-NEXT-GROUP/pb9112_saved_next_group_line_counter",
+ "test-ref": "conformance:cases/8.4.3.15-Report-counters/pb1001_line_next_page; conformance:cases/13.18.35-LINE/line_next_group_save_location; conformance:cases/13.18.37-NEXT-GROUP/pb9110_or_page_heading_next_group; conformance:cases/13.18.37-NEXT-GROUP/pb9112_saved_next_group_line_counter; conformance:cases/13.18.37-NEXT-GROUP/pb9110_saved_next_group_after_repeated_heading",
  "notes": "retired-witness: conformance:cases/13.18.37-NEXT-GROUP/pb957_next_group_control (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form) retired-witness: conformance:cases/8.4.3.15-Report-counters/pb957_next_group_forms (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form)",
  "next": {
   "kind": "KEPT",
