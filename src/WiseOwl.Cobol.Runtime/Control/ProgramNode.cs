@@ -19,6 +19,8 @@ internal sealed class ProgramNode
                                         // what a refused duplicate names (§2023:8.3.2.2; ProgramCatalog.RegisterModule)
     public bool Initial, Common, Recursive;
     public required Func<ICobolProgram?, ICobolProgram> Factory;   // parent instance → new instance
+    public Type? InstanceType;          // the generated class of its instances, once one was created: whose code a stack frame is
+                                        // (TerminationPlace)
     public ICobolProgram? Instance;     // the cached (last-used) instance; null = initial state on next CALL
     public Action? StaticReset;         // re-initializes a RECURSIVE unit's STATIC working-storage (§2023:13.5.4 GR1
                                         // static data lives on the CLASS, not the per-activation instance, so

@@ -63,6 +63,15 @@ public abstract class CobolObject
         type.GetCustomAttribute<CobolUnitAttribute>()?.Name
         ?? (type.Name.StartsWith(FactoryPrefix, StringComparison.Ordinal) ? $"{type.Name[FactoryPrefix.Length..]} FACTORY" : type.Name);
 
+    /// <summary>The class-name that the class whose object or factory type is <paramref name="type"/> declares, or null for a type that records none
+    /// (a copy of a superclass's definitions).</summary>
+    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "A class the trimmer removed is not found, and the caller names it by the word it has.")]
+    internal static string? ClassWordOf(Type type) =>
+        type.GetCustomAttribute<CobolUnitAttribute>()?.Name
+        ?? (type.Name.StartsWith(FactoryPrefix, StringComparison.Ordinal)
+            ? type.Assembly.GetType($"{type.Namespace}.{type.Name[FactoryPrefix.Length..]}")?.GetCustomAttribute<CobolUnitAttribute>()?.Name
+            : null);
+
     private const string FactoryPrefix = "__FACTORY_";
 
     /// <summary>The ISO edition (85, 2002, 2014 or 2023: the year <see cref="DialectBehaviors.IsActive"/> takes) the object's
