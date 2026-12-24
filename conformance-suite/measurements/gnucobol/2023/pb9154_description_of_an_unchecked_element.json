@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 14.8.4-External-items", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "output: 14.8.4-External-items", "cause": "gnucobol-nonconformance", "citation": "§2023:14.8.4.3 p1", "defects": ["PB3876", "PB9167"]}
