@@ -58,7 +58,7 @@ To fix it, describe the argument and the formal parameter alike: both as groups,
 same clauses. For a reference-modified argument, describe the formal parameter as an elementary item: `PIC X(2)` receives
 `X (3:2)`, and `PIC X ANY LENGTH` a slice of any length, one whose length is known only when the program runs included.
 A formal parameter of a fixed length needs a slice whose length is known at compile time
-([COBOL0828](cobol0828.md)). Alternatively, pass the argument BY CONTENT; a group passed by content matches when it may be moved to
+([COBOL0828](../cobol0828/)). Alternatively, pass the argument BY CONTENT; a group passed by content matches when it may be moved to
 the formal parameter ([§2023:9.3.6](../../../standard/2023/clause-9/#9-3-6), match rule 4 d), and the method then
 works on a copy. COBOL 2002 binds a method by its name alone, so this warning is not reported at `--std 2002`.
 <!-- /hand:cause -->
