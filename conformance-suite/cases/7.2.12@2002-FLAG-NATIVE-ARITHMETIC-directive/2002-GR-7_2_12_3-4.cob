@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-7_2_12_3-4
       *> rules: [2002-GR-7.2.12.3-4]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:7.2.12.3 GR4: "If native arithmetic is in effect, no flagging

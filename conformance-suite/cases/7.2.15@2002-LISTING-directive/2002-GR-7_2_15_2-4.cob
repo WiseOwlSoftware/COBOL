@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-7_2_15_2-4
       *> rules: [2002-GR-7.2.15.2-4]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:7.2.15.2 GR4 (LISTING directive). An output test: the

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-14_8_35_2-5
       *> rules: [2002-SR-14.8.35.2-5]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.8.35.2 SR5 (SET statement). An output test: the

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-RV-15_80_2-3
       *> rules: [2002-RV-15.80.2-3]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:15.80.2 RV3 (WHEN-COMPILED function). An output test: the

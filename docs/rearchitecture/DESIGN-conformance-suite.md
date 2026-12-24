@@ -721,7 +721,7 @@ edition (§5): a flagged twin fails only when WiseOwl accepts the source at an e
 the lineage (`lineage.continued_by`): a 2002 row continues the 1985 rules whose chained (KEPT) record carries into the same
 rule of the next linked edition that the 2002 row's own chained record names (the records bridge over 2002). A test of such a
 1985 rule that accepts at 2002 names the row too (`obligations.classify` `continues`), unless the 85|2002 register records a
-variant of that rule (`obligations.continuation`): the register is what says the rule is not the same at 2002. A 2002 row's upheld SAME read (`tests/version-matrix/lineage-reads-2002/`, kb/Work PB7218) pairs it with 1985 rules too: the chained rules whose record reaches a rule the read points at and the counterpart the reader names, by the one predicate `lineage.read_continued_by` (`Inputs.read_credit`), which gives a row its witness (`obligations.continuation`) and puts the paired 1985 rule's band at 2002 (`Inputs.band`), so placement and the rows term never read it twice. A 2002 row
+variant of that rule (`obligations.continuation`): the register is what says the rule is not the same at 2002. A 2002 row's upheld SAME read (`tests/version-matrix/lineage-reads-2002/`, kb/Work PB7218) pairs it with 1985 rules too: the chained rules whose record reaches a rule the read points at and the counterpart the reader names (`lineage.read_continued_by`). One function computes what an edge credits, `lineage.edge_credit`, and the generator holds its result for every edge (`Inputs.edge_credits`): it gives a row its witness (`obligations.continuation`) and puts the paired 1985 rule's band at 2002 (`Inputs.band`), so placement and the rows term never read it twice. A 2002 row
 with no chained record continues nothing; its witness is a 2002 test. A test is placed at 2002 (`placement.py --place`:
 `accept` becomes `[85, 2002]`, spelled by `inventory_schema.spell_placement`) only as the class `unchanged` and only when every rule the test names has 2002 in its band (a 1985 rule whose change record is not chained KEPT has none, and the generator refuses the test at 2002; `--place` holds such a test back and prints how many); the harness
 run at 2002 then judges it, and a test the 2002 text refuses (a removed clause its program uses, a restriction the 2002
@@ -805,7 +805,8 @@ or a flag on one side. The seeds are every change list the held texts print:
 - 85|2002: the 2002 F.1, 40 "Substantive changes potentially affecting existing programs" (`t2002.txt:43045-43820`);
   the F.2 items that change a rule (item 18, COBOL words from 30 to 31 characters); FLAG-85's 10 options
   (`t2002.txt:3549`);
-- 2002|2014: the 2014 text's E.2 (29 items, §2014:E.2) and FLAG-02's 5 options (§2014:7.3.11.3 GR4);
+- 2002|2014: the 2014 text's E.2 (29 items, §2014:E.2) and E.3 (39 items), FLAG-02's 5 options (§2014:7.3.11.3 GR4), and the Table 7 rows the
+  85|2002 register leaves to a later edge;
 - 2014|2023: 2023 E.2's 37 VCR rows and FLAG-14's 12 options;
 - `docs/VERSION_CHANGE_REFERENCE.md` Table 7's pre-2023 rows, re-cited.
 
@@ -844,6 +845,34 @@ candidate no judgment decides. The tests that
 already stood across a variant when the register arrived are listed in `conformance-suite/harness/variant-baseline.json`;
 `generate.py` refuses a test across a variant that is not on it, and one on it that stands across no variant. `python conformance-suite/harness/placement.py --report` prints the counts by class and by clause
 family and `--list <file>` writes every test with its hits.
+
+**A 2014 row is credited by the test of the rule it continues, through one edge after another** (kb/Work PB9150). The 2002 and
+2014 texts print most rules in the same words, so the edge 2002|2014 has a third way to pair rules beside the chain and the read:
+`scripts/spec/lineage_edge.py` computes its pairs and keeps them in `docs/rearchitecture/spec-lineage-edge-2002-2014.json`.
+- *A pair* is a 2014 rule and the one 2002 rule of its kind and construct whose words are the same once clause numbers are set
+  aside.
+- *The same words are not enough.* The lineage screen's mechanisms (DESIGN-spec-conformance-review.md §10.5), with the edge's own
+  trigger table, look at what the words refer to: a cited clause, rule or table whose words differ, a defined term whose definition
+  differs or whose meaning moved, an alphanumeric operand (2002 lets an alphabetic item stand for one and 2014 does not), an operand or a format of the general format, an exception condition's table row, standard
+  arithmetic, a deferral to "the rules for", and a rule a variant of the register names.
+- *A pair no trigger flags continues.* A flagged pair, and a 2014 rule with no pair, is OWED a read, as every rule of 85|2002 is: a
+  case of `tests/version-matrix/lineage-reads-2014/` that names the 2002 rule in `counterpart-2002`. A SAME the refuter upheld
+  continues the rule. `lineage_edge.py --side-by-side` writes the owed reads with both texts beside each other.
+- *A variant ends the credit.* An older rule a variant of the edge's register names is continued by nothing.
+- *The edges compose* (`lineage.continued_through`): a 2014 rule that continues a 2002 rule continues the 1985 rule that one
+  continues. A read of 85|2002 alone says nothing of 2014, so it puts no 1985 rule at 2014.
+- *Only a pass at the edition credits.* `obligations.classify` counts a test of a continued rule when the test accepts the edition
+  AND is cleared there (`Case.cleared_at`: in the suite, with no recorded WiseOwl failure at that edition). The pair says that the
+  test may be placed; the run at 2014 decides whether it stays. A test with no failure record counts as cleared before it has run, so
+  `obligations.py --edition 2014 --results DIR` takes the results of `run.py` and fails while a row rests on no test they pass.
+The committed pairs name the digest of everything they were computed from, and the generator refuses them when a text, a catalog,
+the trigger table or the register has another content; `lineage_edge.py --check` recomputes them.
+
+**The 2002|2014 register, as built.** It has the form of the 85|2002 register. The edge's entry in `inventory-schema.json` names its
+seed lists, its flag directive and the edge whose `later-edge` Table 7 rows it judges (`vcr-from`). It records no `reach` and no judgments
+(kb/Work PB9151): `placement.py --edge '2002|2014'` classes a test by the rules it names alone (`standing_by_rule`), so a test it places
+may still write another rule's changed form. Such a test fails its run at 2014 and is withdrawn from the placement, as at 2002.
+`--tests FILE` places the listed tests and no other.
 
 **Rules judged one by one (`RULE-` items).** A 1985 rule a change list does not name has its own item, `R:<rule id>`, whose one source
 is `RULE-<rule id>`; the register holds one for every rule a test accepted at 85 cites whose change record is CHANGED, REMOVED or

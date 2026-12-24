@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 1985-GR-IV_4_2_2_2_3-1
       *> rules: [1985-GR-IV.4.2.2.2.3-1]
-      *> accept: [85, 2002]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> §1985:IV.4.2.2.2.3 GR1 (Literals). An output test: the program

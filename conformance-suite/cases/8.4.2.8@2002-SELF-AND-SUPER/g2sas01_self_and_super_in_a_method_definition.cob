@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2sas01_self_and_super_in_a_method_definition
       *> rules: [2002-SR-8.4.2.8.2-1]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:8.4.2.8.2 SR1 - "This identifier format may be specified

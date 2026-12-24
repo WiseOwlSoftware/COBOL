@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-AR-15_47_2-1-legal
       *> rules: [2002-AR-15.47.2-1]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:15.47.2 AR1 (MAX function). An output test: the program

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: 2002-GR-7_2_11_3-3-off
 *> rules: [2002-GR-7.2.11.3-3]
-*> accept: [2002]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
 *> §2002:7.2.11.3 GR3: OFF disables flagging for the selected option.

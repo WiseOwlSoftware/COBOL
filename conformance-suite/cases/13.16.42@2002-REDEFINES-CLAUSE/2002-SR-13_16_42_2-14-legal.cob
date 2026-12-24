@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-13_16_42_2-14-legal
       *> rules: [2002-SR-13.16.42.2-14]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:13.16.42.2 SR14 (REDEFINES clause). An output test: the

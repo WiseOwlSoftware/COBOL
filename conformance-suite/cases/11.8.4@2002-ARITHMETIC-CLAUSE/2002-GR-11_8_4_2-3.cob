@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-11_8_4_2-3
       *> rules: [2002-GR-11.8.4.2-3]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:11.8.4.2 GR3 (ARITHMETIC clause). An output test: the

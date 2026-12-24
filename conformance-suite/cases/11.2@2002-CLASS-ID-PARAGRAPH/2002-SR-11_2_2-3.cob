@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-11_2_2-3
       *> rules: [2002-SR-11.2.2-3]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:11.2.2 SR3 (CLASS-ID paragraph). An output test: the

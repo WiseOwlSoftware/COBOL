@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-AR-15_51_2-1-legal
       *> rules: [2002-AR-15.51.2-1]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:15.51.2 AR1 (MIN function). An output test: the program

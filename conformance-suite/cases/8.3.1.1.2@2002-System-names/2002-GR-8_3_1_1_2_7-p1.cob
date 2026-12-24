@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-8_3_1_1_2_7-p1
       *> rules: [2002-GR-8.3.1.1.2.7-p1]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:8.3.1.1.2.7 p1 (System-names). An output test: the

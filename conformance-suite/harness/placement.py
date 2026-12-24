@@ -307,6 +307,17 @@ def with_accept(text: str, spelling: str) -> str | None:
     return "\n".join(lines)
 
 
+def standing_by_rule(rules: Iterable[str], older: Mapping[str, object], next_of: Mapping[str, list[str]], register: variants.Register,
+                     schema_changes: Mapping[str, Mapping[str, str]]) -> Standing:
+    """The class of a test across an edge that records no reach (`variants.edges.<edge>.reach`): `unresolved` when a rule it names has a
+    variant that is no relaxation, else `unchanged`. What its program writes of another rule's variant is not read, so such an edge
+    places a test only to be run at the newer edition, where one that fails is withdrawn (`main`, kb/Work PB9151)."""
+    named = named_items(rules, older, next_of, register)
+    asked = tuple((i.id, "the edge records no reach: the item's rule is named") for i in register.variants()
+                  if i.id in named and expression_of(str(i.change), schema_changes) != "relaxation")
+    return Standing("unresolved" if asked else "unchanged", (), asked)
+
+
 def place(cases: Iterable[tuple[object, Standing]], edge: variants.Register, order: list[str], root: Path,
           rules_reach: Callable[[object], bool]) -> tuple[int, int]:
     """THE WRITER of the older edition's tests at the newer one: each test classed `unchanged` across the edge, accepted at the
@@ -336,7 +347,9 @@ def main(argv: list[str]) -> int:
     import argparse
     import json
     from collections import Counter
-    ap = argparse.ArgumentParser(description="Where each test accepted at the older edition may also be placed (the 85|2002 edge).")
+    ap = argparse.ArgumentParser(description="Where each test accepted at the older edition may also be placed across an edge.")
+    ap.add_argument("--edge", default="85|2002", help="the edge, as 2002|2014 (default 85|2002)")
+    ap.add_argument("--tests", metavar="FILE", help="with --place: a JSON list of the test ids to place, no other")
     ap.add_argument("--report", action="store_true", help="counts by class and by clause family")
     ap.add_argument("--list", metavar="FILE", help="write every test with its class, hits and unresolved rules to FILE (json)")
     ap.add_argument("--place", action="store_true", help="add the newer edition to the `accept` of every test classed unchanged")
@@ -347,12 +360,17 @@ def main(argv: list[str]) -> int:
     inputs, _ = generate.repository_inputs()
     reader = generate.Reader(generate.SUITE, inputs)
     reader.read_tree()
-    edge = inputs.edge_register
-    if not edge.items:
-        print("no register for the edge")
-        return 1
-    result = classify(reader.cases, inputs, edge)
+    if args.edge not in inputs.schema.variants["edges"]:
+        ap.error(f"--edge {args.edge}: the schema names {', '.join(inputs.schema.variants['edges'])}")
     changes = inputs.schema.variants["changes"]
+    edge = variants.load(args.edge, inputs.schema)
+    if "reach" in inputs.schema.variants["edges"][args.edge]:
+        result = classify(reader.cases, inputs, edge)
+    else:
+        # The class rests on the rules alone, so only a test already cleared at the older edition is a candidate, and its run at the
+        # newer edition is what keeps it there.
+        result = [(c, standing_by_rule(c.rules, inputs.older, inputs.successors, edge, changes)) for c in reader.cases
+                  if edge.older in c.accept and c.cleared_at(edge.older) and not (c.flag is not None and edge.newer in c.flag.at)]
     both = sorted(c.test_id for c, s in result if across(c, s, edge, changes))
     if args.report:
         by_class = Counter(s.klass for _, s in result)
@@ -366,7 +384,8 @@ def main(argv: list[str]) -> int:
                  "hits": [list(h) for h in s.hits], "unresolved": [list(u) for u in s.unresolved]} for c, s in result]
         Path(args.list).write_text(json.dumps(rows, indent=1) + "\n", encoding="utf-8", newline="\n")
     if args.place:
-        written, held = place(result, edge, inputs.schema.editions, generate.SUITE,
+        only = set(json.loads(Path(args.tests).read_text(encoding="utf-8"))) if args.tests else None
+        written, held = place([(c, s) for c, s in result if only is None or c.test_id in only], edge, inputs.schema.editions, generate.SUITE,
                               lambda c: all(edge.newer in inputs.band(r) for r in c.rules if r in inputs.rows))
         print(f"placed at {edge.newer}: {written} test(s); held back, a rule of theirs not at {edge.newer} by the lineage: {held}")
     if args.write_baseline:

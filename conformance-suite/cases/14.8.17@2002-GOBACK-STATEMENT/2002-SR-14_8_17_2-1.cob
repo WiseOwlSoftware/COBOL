@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-14_8_17_2-1
       *> rules: [2002-SR-14.8.17.2-1]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.8.17.2 SR1 (GOBACK statement). An output test: the

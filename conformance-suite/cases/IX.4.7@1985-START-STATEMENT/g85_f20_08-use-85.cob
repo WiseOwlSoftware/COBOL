@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f20_08-use-85
       *> rules: [1985-GR-IX.4.7.4-1, 1985-GR-IX.4.7.4-3, 1985-GR-IX.4.7.4-5, 1985-GR-IX.4.7.4-6]
-      *> accept: [85, 2002]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> §1985:IX.4.7.4 GR1: "The file referenced by file-name-1 must

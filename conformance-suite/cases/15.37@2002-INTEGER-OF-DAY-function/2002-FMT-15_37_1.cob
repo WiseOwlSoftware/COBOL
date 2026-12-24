@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-FMT-15_37_1
       *> rules: [2002-FMT-15.37.1]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:15.37.1 (INTEGER-OF-DAY function). An output test: the

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-14_8_2_2-3-legal
       *> rules: [2002-SR-14.8.2.2-3]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.8.2.2 SR3 (ADD statement). An output test: the program

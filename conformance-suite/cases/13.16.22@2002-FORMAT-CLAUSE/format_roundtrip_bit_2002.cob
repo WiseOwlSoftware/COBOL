@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: format_roundtrip_bit_2002
 *> rules: [2002-GR-13.16.22.3-5]
-*> accept: [2002]
+*> accept: [2002, 2014]
 *> constructs: [format-clause-2002]
 *> source-format: free
 *>---

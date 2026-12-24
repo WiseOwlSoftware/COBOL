@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-7_2_10_2-7
       *> rules: [2002-SR-7.2.10.2-7]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:7.2.10.2 SR7 (EVALUATE directive). An output test: the

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-7_1_2_3-15-copy-control
       *> rules: [2002-GR-7.1.2.3-15]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> files: [W6KEEP.cpy]
       *>---

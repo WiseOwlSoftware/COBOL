@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2-add-sr2-cd-numeric-ws
       *> rules: [2002-SR-14.8.2.2-2]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> Derived from g2-add-sr2-cd-numeric: its entries and statements,

@@ -2,7 +2,7 @@
 *> id: pb339_into_current_record_2002
 *> rules: [GR-13.18.32.4-1, GR-13.18.32.4-2, GR-13.18.43.4-16, GR-14.9.30.4-4,
 *>    2002-GR-13.16.41.3-16]
-*> accept: [2002]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> kb/Work PB339 — the sending operand of a READ … INTO / RETURN … INTO

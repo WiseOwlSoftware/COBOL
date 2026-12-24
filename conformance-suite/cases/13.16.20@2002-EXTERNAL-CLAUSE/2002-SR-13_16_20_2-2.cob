@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-13_16_20_2-2
       *> rules: [2002-SR-13.16.20.2-2]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:13.16.20.2 SR2 (EXTERNAL clause). An output test: the

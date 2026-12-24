@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf29_02-use-85
       *> rules: [1985-GR-VIII.4.5.4-13, 1985-GR-VIII.4.5.4-4]
-      *> accept: [85, 2002]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB6888. The portable form of the RX legs of g85_bf29_02, with DK wide enough (PIC 99) for every record number, so

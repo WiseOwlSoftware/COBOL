@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-13_3_4_3-4
       *> rules: [2002-GR-13.3.4.3-4]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:13.3.4.3 GR4 (File description entry). An output test:

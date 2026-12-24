@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-9_1_12_7-4
       *> rules: [2002-GR-9.1.12.7-4]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:9.1.12.7 GR4 (I-O status). An output test: the program

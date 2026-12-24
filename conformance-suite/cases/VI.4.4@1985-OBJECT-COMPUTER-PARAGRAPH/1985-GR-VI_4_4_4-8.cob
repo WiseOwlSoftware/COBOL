@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 1985-GR-VI_4_4_4-8
       *> rules: [1985-GR-VI.4.4.4-8]
-      *> accept: [85, 2002]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> §1985:VI.4.4.4 GR8 (THE OBJECT-COMPUTER PARAGRAPH). An output

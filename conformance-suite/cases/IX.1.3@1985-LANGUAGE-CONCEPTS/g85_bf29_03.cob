@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf29_03
       *> rules: [1985-GR-IX.1.3.4-2]
-      *> accept: [85, 2002]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       * §1985:IX.1.3.4 GR2 - "At End. A sequential READ statement was

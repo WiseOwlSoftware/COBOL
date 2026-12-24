@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb7686_group_class_named_base
       *> rules: [2002-GR-12.2.7.3-6]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB7686. The compilation group defines a class BASE.
