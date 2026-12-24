@@ -1,0 +1,4 @@
+P [AB] Q [12] R [CD]
+ARG  [AB05CD] RES [CD05]
+P [EF] Q [78] R [GH]
+ARG2 [EF78GH] RES [GH71]
