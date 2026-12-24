@@ -1,7 +1,6 @@
       *>--- conformance-case
       *> id: suite14_synchronized_item_size
-      *> rules: [GR-13.18.55.4-3, GR-13.18.55.4-6, 2014-GR-13.18.55.3-2,
-      *>    2014-GR-13.18.55.3-5]
+      *> rules: [GR-13.18.55.4-6, 2014-GR-13.18.55.3-5]
       *> accept: {from: 2002}
       *> requires: [A.3-15]
       *> source-format: fixed
@@ -12,10 +11,8 @@
       *> BYTE-LENGTH as an item of the same description without the
       *> clause. The position the clause chooses (GR2) and the sizes
       *> themselves are the implementor's and are not shown.
-      *> §2023:13.18.55.4 GR3: where the item of A1 and A4 stands "is
-      *> determined by the implementor"; that it stands between
-      *> boundaries with its own size is not. Fails if the clause
-      *> without LEFT or RIGHT widens or narrows the item.
+      *> Fails if the clause widens or narrows the item, with LEFT, with
+      *> RIGHT or with neither.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S14SYNZ.
        DATA DIVISION.

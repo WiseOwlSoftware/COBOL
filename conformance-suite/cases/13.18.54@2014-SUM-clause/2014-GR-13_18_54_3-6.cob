@@ -12,7 +12,6 @@
       *> written and run by inventory-2014 r14 by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
       *> draft for 2014-GR-13.18.54.3-6: additions of a later-declared counter complete before it is added
-      *> portable: unverified
       *> source-format: fixed
        IDENTIFICATION DIVISION.
        PROGRAM-ID. E2.

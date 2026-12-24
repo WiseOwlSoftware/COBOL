@@ -11,7 +11,11 @@
       *> from written and run by inventory-2014 r12 by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
       *> b) relative COLUMNs in a group under a LINE entry and d) relative LINEs in
-      *> a group, both with no STEP. portable: unverified
+      *> a group, both with no STEP.
+      *> Lines 9 and 11 show the other two arms: a) a relative COLUMN and
+      *> c) a relative LINE in the entry of the OCCURS clause itself.
+      *> Fails if a repetition starts at the place of the one before, or
+      *> the relative number is taken once for all of them.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RPT1.
        ENVIRONMENT DIVISION.
@@ -43,11 +47,15 @@
                    04  COLUMN 1 PIC X VALUE "P".
                03  LINE PLUS 2.
                    04  COLUMN 1 PIC X VALUE "Q".
+       01  DET-2 TYPE DE.
+           02  LINE PLUS 2 OCCURS 2 TIMES.
+               03  COLUMN PLUS 2 PIC X OCCURS 2 TIMES VALUE "R".
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT PRT.
            INITIATE R.
            GENERATE DET.
+           GENERATE DET-2.
            TERMINATE R.
            CLOSE PRT.
            OPEN INPUT CHK.

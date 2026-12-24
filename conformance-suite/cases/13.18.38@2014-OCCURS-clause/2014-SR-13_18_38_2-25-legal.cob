@@ -11,7 +11,7 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from written and run by inventory-2014 r12 by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
-      *> control: a relative COLUMN needs no STEP. portable: unverified
+      *> control: a relative COLUMN needs no STEP.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RPT1.
        ENVIRONMENT DIVISION.

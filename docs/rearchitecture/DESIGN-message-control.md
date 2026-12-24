@@ -410,9 +410,9 @@ outcome back through the ordinary channels:
   stores the image as a record area is stored (`SequentialIoEmitter.EmitImageInto`: a record struct's `FromImage`, a storage cell's byte window), so each tag
   decodes its own positions as a file record's does: eight X"00" are NULL, and a token this run unit did not assign is an `Unresolved` tag that keeps its
   positions (DOC-A.1-212). Then `AsyncMessaging.Resolved(<leaf vector>, slots)` replaces each unresolved tag whose positions are a carried slot's token by
-  that slot's tag (`AsyncMessaging.Resolve`), and `PlaceTree.WriteGroupLeaves` stores the vector back. The vector is `PlaceTree.ImagedGroupLeaves`:
-  a record struct's `AsLeaves()`, whose `FromImage` already decoded the tags, or a storage cell's members with each tag decoded from its positions, because a
-  cell keeps a tag's value in its managed slot beside the bytes and the image written through the group's window does not reach the slot. The tag a receiver
+  that slot's tag (`AsyncMessaging.Resolve`), and `PlaceTree.WriteGroupLeaves` stores the vector back. The vector is `PlaceTree.GroupLeaves`:
+  a record struct's `AsLeaves()`, whose `FromImage` already decoded the tags, or a storage cell's members, whose slot read (`CobolPtr.SlotRead`)
+  decodes the positions when they no longer hold the image the slot was stored with. The tag a receiver
   gets therefore follows the POSITIONS: a sender's `[X(8), tag]` received as `[tag, tag]` sets the first from the X(8)'s positions and the second to the
   sender's tag, never the first slot the message carries. A
   position past the end of a shorter message is a space, and a tag of spaces is an unresolved tag, not NULL, exactly as a short file record's is. A

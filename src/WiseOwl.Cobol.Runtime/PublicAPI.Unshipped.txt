@@ -2185,8 +2185,8 @@ static WiseOwl.Cobol.Runtime.HostLanding.TryOccurrences(string! image, in WiseOw
 static WiseOwl.Cobol.Runtime.IO.CobolFile.ActivateApplyCommit(object! owner, string![]! files, System.Func<WiseOwl.Cobol.Runtime.IO.CommitItem[]!>! items, System.Func<string!, bool>! storeStatus) -> void
 static WiseOwl.Cobol.Runtime.IO.CobolFile.BeginClose(string! name) -> void
 static WiseOwl.Cobol.Runtime.IO.CobolFile.BeginOpen(string! name, WiseOwl.Cobol.Runtime.IO.FileOpenMode mode) -> void
-static WiseOwl.Cobol.Runtime.IO.CobolFile.CheckedInModes(string! name, int modes, int mask) -> int
 static WiseOwl.Cobol.Runtime.IO.CobolFile.ChangeAddress(WiseOwl.Cobol.Runtime.ManagedPointer? from, int width, WiseOwl.Cobol.Runtime.ManagedPointer! to) -> WiseOwl.Cobol.Runtime.ManagedPointer!
+static WiseOwl.Cobol.Runtime.IO.CobolFile.CheckedInModes(string! name, int modes, int mask) -> int
 static WiseOwl.Cobol.Runtime.IO.CobolFile.Commit() -> string?
 static WiseOwl.Cobol.Runtime.IO.CobolFile.EndAtCondition(string! name, int before, bool positions) -> bool
 static WiseOwl.Cobol.Runtime.IO.CobolFile.EndModeScope(string! name) -> void

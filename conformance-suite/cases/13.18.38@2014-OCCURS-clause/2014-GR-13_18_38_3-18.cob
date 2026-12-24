@@ -10,8 +10,11 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from written and run by inventory-2014 r12 by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
-      *> portable: unverified
       *> FILLER in a new element is initialized too (8.5.1.6.3.4, WITH FILLER).
+      *> Elements 2 and 4 are referenced by no statement that creates
+      *> them, and of element 3 only X is, so by §2014:8.5.1.6.3.4 the
+      *> rest is "initialized as though" by INITIALIZE WITH FILLER ALL TO
+      *> VALUE THEN TO DEFAULT. Fails if a FILLER keeps another content.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. P.
        DATA DIVISION.

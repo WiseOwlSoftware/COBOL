@@ -2,8 +2,9 @@
       *> id: l1c23_record_format3_variable
       *> rules: [GR-13.18.43.4-18, DOC-A.1-148, GR-13.18.43.4-17,
       *>    2014-DOC-A.1-129, 2014-GR-13.18.43.3-17,
-      *>    2014-GR-13.18.43.3-18, 2014-FMT-13.18.43.1]
-      *> accept: [85, 2002, 2014]
+      *>    2014-GR-13.18.43.3-18, 2014-FMT-13.18.43.1,
+      *>    2002-GR-13.16.41.3-17]
+      *> accept: {from: 85}
       *> source-format: fixed
       *> portable: unverified
       *>---

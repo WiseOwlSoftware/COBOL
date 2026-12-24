@@ -795,6 +795,20 @@ def case_literal_alphabet_fixes_the_orderings_its_places_decide(expect):
                      "EVALUATE WZ ALSO WA WHEN 'A' THRU 'C' ALSO 'A' DISPLAY 'Y' END-EVALUATE.",
                      "EVALUATE TRUE WHEN 'A' THRU 'C' DISPLAY 'Y' END-EVALUATE.",
                      "EVALUATE WN WHEN 'A' THRU 'C' DISPLAY 'Y' END-EVALUATE."), [thru] * 3)
+    # an item of known size, whatever it holds: a character the clause does not list is above every listed one (§2023:12.3.7.4 GR7k3)
+    ranged = lambda pic, bounds: [f"       01 WL PIC {pic}.", f"       88 AC-RANGE VALUE {bounds}."]  # noqa: E731
+    expect.equal("a range between two characters the clause lists is settled for every value of a one-character item, in a "
+                 "condition-name and in an EVALUATE", found(
+                     "ACCEPT WL.", "IF AC-RANGE DISPLAY 'Y'.", "EVALUATE WN WHEN 'Z' THRU 'A' DISPLAY 'Y' END-EVALUATE.",
+                     data=ranged("X", "'Z' THRU 'A'")), [])
+    expect.equal("a longer item compares the bound's spaces too, which the clause has to list", [found(
+        "ACCEPT WL.", data=ranged("X(2)", "'Z' THRU 'A'"), alphabets=[f'ALPHABET REV IS "Z" "B" "A"{more}'])
+        for more in ("", ' " "')], [[thru], []])
+    expect.equal("the end of a THROUGH phrase and a character listed twice have no place to bound such a range", [found(
+        "ACCEPT WL.", data=ranged("X", "'A' THRU 'C'"), alphabets=[a])
+        for a in ("ALPHABET REV IS 'A' THRU 'C'", "ALPHABET REV IS 'A' 'B' 'C' 'B'")], [[thru], [thru]])
+    expect.equal("an item whose size the picture does not give in characters", found(
+        "ACCEPT WL.", data=ranged("XBX", "'Z' THRU 'A'")), [thru])
     expect.equal("an unlisted bound against an unlisted value", found(
         "EVALUATE WD WHEN 'A' THRU 'B' DISPLAY 'Y' END-EVALUATE.", program="T", alphabets=asc), [thru])
 

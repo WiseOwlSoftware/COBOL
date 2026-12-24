@@ -12,7 +12,6 @@
       *> from written and run by inventory-2014 r11 by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
       *> National numeric, binary and floating-point items are restored.
-      *> portable: unverified
        IDENTIFICATION DIVISION.
        PROGRAM-ID. D11RST.
        ENVIRONMENT DIVISION.

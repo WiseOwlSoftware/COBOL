@@ -590,15 +590,16 @@ public sealed record SlotWindow(AccessPath Cell) : CellWindowCoding(Cell)
         CarriedBySlot(item) && item.Pic!.Category is not PicCategory.ObjectReference;
 
     /// <summary>The byte offset, within the storage class that <paramref name="root"/> heads, of EVERY pointer-image
-    /// run — each OCCURS occurrence of each <see cref="CarriesTokenImage"/> member. What
+    /// run — each OCCURS occurrence of each <see cref="CarriesTokenImage"/> member, the message tags only when
+    /// <paramref name="messageTags"/> asks for them (GR9 below names neither them nor their class). What
     /// ALLOCATE seeds with the NULL image: §2023:14.9.3.4 GR9 initializes "data items of class object or class pointer in
     /// the allocated storage … to null", and DOC-A.1-216 gives NULL the zero image. <see cref="DataItem.ClassOffset"/>
     /// is the occurrence-1 position, and each fixed OCCURS level on the member's path within its class displaces it
     /// by (occurrence − 1) × that level's per-occurrence storage extent — the stride
     /// <c>PlaceBuilder.WindowScopeOf</c> applies to a reference, so a seed and a reference cannot disagree.</summary>
-    public static IEnumerable<int> TokenImageOffsetsOf(DataItem root)
+    public static IEnumerable<int> TokenImageOffsetsOf(DataItem root, bool messageTags)
     {
-        foreach (var member in MembersOf(root).Where(CarriesTokenImage))
+        foreach (var member in MembersOf(root).Where(m => CarriesTokenImage(m) && (messageTags || m.Pic!.Category is not PicCategory.MessageTag)))
         {
             IEnumerable<int> at = [member.ClassOffset];
             for (DataItem? n = member; n is not null && ReferenceEquals(n.Class, member.Class); n = n.Parent)

@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.4.14]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.63.3 SR36 gives a content validation entry SR26
       *> and SR31: in REV "C" is less than "A", and IN names REV for
