@@ -847,3 +847,4 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL9700](cobol9700/) | error | The VALUE clause of a report group description entry is written in a format of another entry. |
 | [COBOL9740](cobol9740/) | error | IMPLEMENTOR-DEFINED LIMIT. |
 | [COBOL9741](cobol9741/) | error | IMPLEMENTOR-DEFINED LIMIT. |
+| [COBOL9742](cobol9742/) | error | A repository entry was compiled with another --sign-encoding than this compilation, and both hold a signed item of… |

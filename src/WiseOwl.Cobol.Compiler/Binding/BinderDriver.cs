@@ -345,6 +345,7 @@ internal sealed class BinderDriver
         RepositoryCheck.Run(units, groupClasses, table, sources, session);
         // The group is bound: what it publishes for its parameterized definitions, and where each expansion lives (§2023:10.5).
         var expansions = ExpansionPlacementPass.Run(table, elements, sources, groupClasses, session.Binders, external, edition, compileInputs, publishAs);
+        RepresentationCheck.Run(units, groupClasses, expansions, sources, external, edition);
         // What the module publishes (ISO §2023:8.13; DESIGN-external-repository §7.2, §9.1): the entry units always, and
         // under --repository-update on each published unit's record, encoded LAST, over the finished bound data, so the backend
         // carries a value across the seam and never runs the encoder. A group the binder refused is never emitted (the driver

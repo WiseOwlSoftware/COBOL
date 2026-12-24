@@ -148,7 +148,21 @@ public sealed class ProgramTable
     /// <param name="register">The module's private registrar body.</param>
     /// <param name="references">The registration member (<c>__CobolModule.EnsureRegistered</c>) of each module whose types the code names.</param>
     public void RegisterModule(string registrar, string runtimeVersion, int callAbi, Action register, Action[] references) =>
-        _catalog.RegisterModule(registrar, runtimeVersion, callAbi, register, references);
+        _catalog.RegisterModule(registrar, runtimeVersion, callAbi, register, references, signEncoding: null);
+
+    /// <summary>Register one compiled module that holds a numeric item whose operational sign shares a character position with a digit, as
+    /// <see cref="RegisterModule(string, string, int, Action, Action[])"/> does, once its sign encoding is the run unit's. The
+    /// items of one run unit are read in place by every element they reach (ISO §2023:14.2.3 GR8), so its modules store the sign in one
+    /// representation (<see cref="ModuleRepresentation"/>). A module that holds no such item registers without one and is
+    /// refused by none.</summary>
+    /// <param name="registrar">The module's registrar full name.</param>
+    /// <param name="runtimeVersion">The runtime version the module was compiled against.</param>
+    /// <param name="callAbi">The call ABI the module was compiled for.</param>
+    /// <param name="register">The module's private registrar body.</param>
+    /// <param name="references">The registration member of each module whose types the code names.</param>
+    /// <param name="signEncoding">The convention the module was compiled with (<c>--sign-encoding</c>).</param>
+    public void RegisterModule(string registrar, string runtimeVersion, int callAbi, Action register, Action[] references, SignEncoding signEncoding) =>
+        _catalog.RegisterModule(registrar, runtimeVersion, callAbi, register, references, signEncoding);
 
     /// <inheritdoc cref="ProgramCatalog.ModuleNotAvailable"/>
     internal Exception ModuleNotAvailable(int standIn) => _catalog.ModuleNotAvailable(standIn);

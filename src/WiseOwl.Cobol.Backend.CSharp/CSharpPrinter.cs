@@ -53,7 +53,7 @@ internal static class CSharpPrinter
         writer.Line("#nullable enable annotations");
         writer.Line("#pragma warning disable CS0164   // unreferenced label — SEARCH/NEXT-SENTENCE emit per-boundary labels; not every one is jumped to");
         writer.HideUnmappedLines(documentRoot);
-        var expressions = new CSharpExprPrinter(null, CsNames.CSharpNamespace(new ModuleNamespace(clrNamespace)));
+        var expressions = new CSharpExprPrinter(null, CsNames.CSharpNamespace(new ModuleNamespace(clrNamespace))) { BeforeImports = true };
         foreach (var attribute in module.AssemblyAttributes) writer.Line(CSharpDeclPrinter.Attribute(attribute, expressions, "assembly: "));
         writer.Line($"namespace {CsNames.CSharpNamespace(new ModuleNamespace(clrNamespace))};");
         writer.Line();
