@@ -2022,7 +2022,7 @@ composing a run unit (§11.4) and the probe all reach a module through that memb
 A refusal is a `CobolCallException` with EC-PROGRAM-NOT-FOUND and the reason, the condition the activation that
 needed the module raises anyway, so `CarriedNames` is unchanged; reached from the probe it is the probe's failure
 reason (below). The probe is its own type, `SiblingModuleProbe`, the run unit's one reader of the feature
-switch and its one reflection; `ProgramTable.ProbeSiblingModule` asks it and looks the unit up again among the outermost ones.
+switch for the locate step; `ProgramTable.ProbeSiblingModule` asks it and looks the unit up again among the outermost ones.
 ```csharp
 public bool TryRegister(string name, bool wantFunction)                         // SiblingModuleProbe
 {
@@ -2031,7 +2031,7 @@ public bool TryRegister(string name, bool wantFunction)                         
     return ProbeFailed(name, wantFunction, "the dynamic probe is disabled (trimmed or ahead-of-time application): the host registers every module it composes");
 }
 
-private bool LocateSiblingModule(string name, bool wantFunction)               // the one reflection of the runtime
+private bool LocateSiblingModule(string name, bool wantFunction)               // behind the feature switch (§15.5)
 {
     var found = RepositoryLocator.Find(AppContext.BaseDirectory,                // the named file first; the directory index only on a miss
         wantFunction ? RepositoryUnitKind.Function : RepositoryUnitKind.Program, name);
@@ -2293,21 +2293,41 @@ guarded on both sides of the boundary, each by a recorded version.**
   `EmitModule.OoTypes`, the one table through which a type of another module can be named). `RegisterModule` asks each of
   them, and the modules they name in turn, for its versions (`ProgramCatalog.Admit`), and refuses the module when one is
   refused, with that one's name and both versions. A module asked this way is not registered: naming a class makes no
-  program available. The check runs once per module of the run unit and costs a reference, an INVOKE or a CALL nothing. A module that is not deployed has no
-  version to refuse; the statement that needs it finds it missing.
+  program available. The check runs once per module of the run unit and costs a reference, an INVOKE or a CALL nothing.
+- **A module that is not deployed is stood in for.** §2023:14.9.23.4 GR7b makes a method whose module is absent EC-OO-METHOD when
+  the INVOKE is executed, and the CLR resolves a type where it compiles the .NET method that names it, which holds the whole
+  paragraph range. So the absence is found by the same walk, before that code is compiled: the reference to the module's registration
+  member fails with `FileNotFoundException`, and `ModuleStandIns.Supply` loads, in the load context of the module that names it, an assembly
+  of the absent one's identity (`ModuleStandIn`). It holds the types and methods the deployed modules name, read from their
+  metadata with their exact signatures, and each method's body throws what `ProgramRegistry.ModuleNotAvailable` answers, EC-OO-METHOD.
+  The program then runs as compiled: a USE procedure and RESUME work as for any other fatal condition of the statement, a null reference
+  to the class and the test of an exception object against it have their ordinary values, and a deployed module pays nothing.
+  - *What it holds.* The needs of every COBOL module loaded or in the directory the probe reads (`DeployedModules`), not of the
+    one that met the absence: an assembly is bound once, and a module a later CALL loads must find what it names. A module that comes from
+    elsewhere and names something more is refused, with the reason (`ModuleStandIns.Refusal`).
+  - *Class or interface.* A reference does not say which. A type that a module derives from or constructs is a class, of `BASE`'s
+    half its name tells; any other is an interface, whose methods have the body too, so a deployed class that implements an absent
+    interface loads and answers with its own methods.
+  - *A deployed class whose superclass is absent.* The CLR loads it only when each method of its interfaces has an
+    implementation, so the absent superclass is given all of them (`ModuleStandIn.Inherited`). Its factory object cannot be created, because the
+    inherited constructor is the absent module's, so each INVOKE of it, `New` included, is EC-OO-METHOD.
+  - *A module that is there and cannot be loaded* (a damaged file, a file that is no assembly) is found in the same place and cannot be stood
+    in for: the CLR's own search precedes an assembly given to it, and answers each reference with its failure. The module that
+    names it is refused with the file and the reason, so a CALL of one of its programs is EC-PROGRAM-NOT-FOUND and a main program does
+    not begin. A deployed module that no longer has the method is not found by this walk (kb/Work PB8495).
 - The compiler refuses another major or call ABI at compile time (REPO-7), the locator and `RegisterModule` refuse it
   at run time (§11.3), and the CLR loader itself refuses a statically referenced assembly OLDER than the reference. A
   rebuild with an unchanged surface, unchanged layouts and an unchanged call ABI strands nothing. No compatibility
   layer.
 
 ### 15.5 Trimming and AOT
-`WiseOwl.Cobol.Runtime` is `IsTrimmable` and analyzer-clean. The dynamic probe is the ONLY reflection
-(`LoadFromAssemblyPath` and `Assembly.GetType(string)` are IL2026 sites; `GetMethod` on an unannotated `Type` is
-IL2075) and it sits behind the feature switch `WiseOwl.Cobol.Runtime.DynamicProbe` (`RuntimeFeatures.DynamicProbe`, a
+`WiseOwl.Cobol.Runtime` is `IsTrimmable` and analyzer-clean. The dynamic probe and the stand-in for an absent module (§15.4) are the ONLY reflection
+(`LoadFromAssemblyPath`, `LoadFromStream` and `Assembly.GetType(string)` are IL2026 sites; `GetMethod` on an unannotated `Type` is
+IL2075) and both sit behind the feature switch `WiseOwl.Cobol.Runtime.DynamicProbe` (`RuntimeFeatures.DynamicProbe`, a
 `[FeatureSwitchDefinition]` property whose value is the application's runtime-configuration setting, else ON). The default is NOT `RuntimeFeature.IsDynamicCodeSupported` (a trimmed self-contained application threw `TypeLoadException` on it), so a native-AOT application must set the switch off itself; one that does not reaches `LoadFromAssemblyPath`, whose `PlatformNotSupportedException` the probe classifies (`SiblingModuleProbe.ProbeFaultReason`) as EC-PROGRAM-NOT-FOUND with the reason to set the switch (a CALL with no sibling file in that application is the plain miss, with no reason). Also: the property cannot also be a `[FeatureGuard(typeof(RequiresUnreferencedCodeAttribute))]`: the analyzer (IL4000)
 accepts no body for a switch the application sets at run time, so `LocateSiblingModule` carries
-`[UnconditionalSuppressMessage]` for IL2026 and IL2075 whose justification is the switch, and the method is the one
-suppression in the runtime.
+`[UnconditionalSuppressMessage]` for IL2026 and IL2075 whose justification is the switch, and `ModuleStandIns.Supply` one for IL2026 with the same; these two methods are the runtime's
+suppressions. An application with the switch OFF was linked with every module it names, so none can be absent.
 With the switch ON (the default) the probe runs and a trimmed publish must root the
 runtime (`<TrimmerRootAssembly Include="WiseOwl.Cobol.Runtime" />`: **a dynamically located callee requires the WHOLE
 runtime**, since ILLink would remove members only the callee uses). With the switch OFF (an application sets it in its project with
