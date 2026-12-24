@@ -91,13 +91,12 @@ semantics).
   0810/0811 (ALTER / bare GO TO), 0882 (CALL ON OVERFLOW) — their sites route through `Removed()` unrenumbered.
 - **Reserved words**: `scripts/gen-reserved-words.ps1` derives the
   per-edition table from its sources — the in-repo ISO 2023 §2023:8.9 list (authoritative for 2023), VCR row 32
-  (the Annex E.2 item-25 additions), the transcribed ISO 2002 §2002:8.9 list (`tests/version-matrix/reserved-words-2002.json`,
-  authoritative for 2002), the ISO 2014 §2014:8.9 list (authoritative for 2014), the §1985:IV.8 list (authoritative for 85), and GnuCOBOL's 85 and 2002 word lists as cross-checks (curl disk-to-disk into the gitignored `.cache/`;
+  (the Annex E.2 item-25 additions), the ISO 2002 §2002:8.9 list (authoritative for 2002), the ISO 2014 §2014:8.9 list (authoritative for 2014), the §1985:IV.8 list (authoritative for 85), and GnuCOBOL's 85 and 2002 word lists as cross-checks (curl disk-to-disk into the gitignored `.cache/`;
   GPL files stay out — only derived FACTS with provenance are committed).
   Outputs: `WiseOwl.Cobol.Editions/ReservedWords.Table.cs` + `tests/version-matrix/reserved-words.json`.
   Conservative policy: only `confidence: high` rows reject. Annex E.2 item 25 cross-checks the 2014 and 2023 lists in both directions; a CCVS-85 program that uses a word as a user-defined word would PROVE it unreserved at 85
   (none does; an ORDER override would misread ST127A's WITH DUPLICATES IN ORDER keyword), and the
-  2002 Annex F.1 item 6 list of the words 2002 ADDED holds the 85 flag to the text (`reserved-words-2002.json`). Consumers go through **`ReservedWordSet`** (the per-unit D9 seam — the
+  2002 Annex F.1 item 6 list of the words 2002 ADDED holds the 85 flag to the text. Consumers go through **`ReservedWordSet`** (the per-unit D9 seam — the
   2023 COBOL-WORDS directive mutates the effective set per compilation group, roadmap Phase 7).
   **The funnel** (`VisitCobolWord`) checks IDENTIFIER occurrences (the whole newly-reserved payload) + the six
   EC-band tokens; the screen/report allowlist band is EXCLUDED pending position-aware checking — the
