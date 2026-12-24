@@ -7,8 +7,8 @@
 *>---
 *> §2014:14.9.33.2 SR7: "If identifier-1 references a function and the FILE phrase is specified, identifier-1 shall reference
 *> an alphanumeric or national function." So REWRITE FILE takes each of the two:
-*>   UPPER-CASE is an alphanumeric function: it returns 4 characters, the length of the record it replaces, so the REWRITE
-*>   is successful and the record holds ABCD (§2014:14.9.33.3 GR8a: the record "having the same class, category, usage, and
+*>   REVERSE is an alphanumeric function: it returns 4 characters, the length of the record it replaces, so the REWRITE
+*>   is successful and the record holds DCBA (§2014:14.9.33.3 GR8a: the record "having the same class, category, usage, and
 *>   length as the returned value of the intrinsic function").
 *>   NATIONAL-OF is a national function: it returns 4 national characters, the length of a PIC N(4) record.
 *> A national item is compared inside the program: its display form is the implementor's. The refused side, a function of
@@ -32,7 +32,7 @@ FD G.
 01 N PIC N(4) USAGE NATIONAL.
 WORKING-STORAGE SECTION.
 01 FS PIC XX.
-01 W PIC X(4) VALUE "abcd".
+01 W PIC X(4) VALUE "ABCD".
 01 V PIC X(4) VALUE "WXYZ".
 PROCEDURE DIVISION.
 M1.
@@ -42,7 +42,7 @@ M1.
     CLOSE F
     OPEN I-O F
     READ F
-    REWRITE FILE F FROM FUNCTION UPPER-CASE (W)
+    REWRITE FILE F FROM FUNCTION REVERSE (W)
     DISPLAY "REWRITE " FS
     CLOSE F
     OPEN INPUT F
