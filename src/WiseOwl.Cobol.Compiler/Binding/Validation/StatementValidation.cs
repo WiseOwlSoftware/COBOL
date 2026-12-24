@@ -11,6 +11,7 @@ using WiseOwl.Cobol.Compiler.Binding.Procedure;
 using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
+using WiseOwl.Cobol.Frontend.Cst;
 using WiseOwl.Cobol.Frontend.Parsing;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Validation;
@@ -244,7 +245,8 @@ internal sealed class StatementValidation(DataBinder data)
     /// <returns>The base word when the operand is a bare file-name; null after reporting.</returns>
     public Core.CobolWordContext? ScreenFileNameOperand(Core.DataReferenceContext operand, string verb)
     {
-        if (operand.cobolWord() is { } word && operand.dataReferenceSuffix().Length == 0)
+        // The file-name of LINAGE-COUNTER OF file-name is a qualifier: the operand is the register, no file-name.
+        if (operand.Register() == SpecialRegister.None && operand.cobolWord() is { } word && operand.dataReferenceSuffix().Length == 0)
             return word;
         using var _ = data.Edition.At(operand);
         data.Edition.Error(DiagnosticCatalog.FileNameOperandShape,
@@ -1036,6 +1038,18 @@ internal sealed class StatementValidation(DataBinder data)
             data.State.ResolvedOperands.RecordFile(recordReference, owning);
             return owning;
         }
+    }
+
+    /// <summary>Refuse a counter register written as record-name-1: LINAGE-COUNTER, LINE-COUNTER and PAGE-COUNTER are integer data items
+    /// (§2023:8.4.3.14.4 GR1, §2023:8.4.3.15.4 GR1), never a record, and two of them have no place <see cref="ResolveRecordName"/> could be
+    /// asked about. True when it was refused. <paramref name="rule"/> is the statement's own rule.</summary>
+    public bool RefuseCounterAsRecordName(Core.DataReferenceContext recordReference, string verb, string rule)
+    {
+        if (recordReference.Register() == SpecialRegister.None) return false;
+        string refText = WrittenSource.Of(recordReference);
+        data.Edition.Error(DiagnosticCatalog.StatementOperandRule,
+            $"{verb} '{refText}' — {rule}; '{refText}' is a counter, an integer data item, not a logical record of any file description entry");
+        return true;
     }
 
     /// <summary>ISO §2023:14.9.32.3 SR1's SECOND half — "…in a SORT-MERGE file description entry". The first half

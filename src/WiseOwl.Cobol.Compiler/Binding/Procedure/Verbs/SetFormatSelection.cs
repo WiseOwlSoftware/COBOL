@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
+using WiseOwl.Cobol.Frontend.Cst;
 using WiseOwl.Cobol.Frontend.Parsing;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
@@ -303,6 +304,9 @@ internal sealed class SetFormatSelection(BinderContext ctx, StatementBinder host
         // such receiver by its own rule (§2023:8.4.3.7.3 SR1 / §2023:8.4.3.8.3 SR2, the receiving chokepoint's form table)
         // before a format is selected. EXCEPTION-OBJECT is the one spelled as an ordinary word.
         if (ctx.Refs.IsExceptionObjectRegister(dref)) return SetOperandKind.ObjectReference;          // §2023:8.4.3.6.3 SR2
+        // PAGE-COUNTER, LINE-COUNTER and LINAGE-COUNTER are integer data items the reference resolver gives no place (§2023:8.4.3.14.4 GR1,
+        // §2023:8.4.3.15.4 GR1), so they are classified by what they are, never by the probe below.
+        if (dref.Register() != SpecialRegister.None) return SetOperandKind.IntegerItem;               // SR1
         if (ctx.Refs.CapacityRegisterFor(dref, report: false) is not null) return SetOperandKind.CapacityRegister;   // SR29
         if (host.Expr.IndexFieldOf(dref) is not null) return SetOperandKind.IndexName;                // §2023:13.18.38.3 SR7
         if (ctx.Refs.Probe(dref) is not { } sniff) return SetOperandKind.Unclassified;

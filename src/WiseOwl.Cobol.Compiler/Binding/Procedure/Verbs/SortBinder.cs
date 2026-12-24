@@ -488,6 +488,15 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
     {
         if (rel.dataReference() is not { } rn)
             return new BoundUnsupported($"RELEASE record '{WrittenSource.Of(rel.dataReference(), "")}' (unresolvable record-name)");
+        string rule = ctx.Edition.Edition.Cite("record-name-1 \"must be the name of a logical record in a sort-merge file description entry and it may be qualified\" "
+                    + "(§1985:XI.4.2.3 SR1)",
+                "record-name-1 \"shall be the name of a logical record in a sort-merge file description entry and it may be qualified\" "
+                    + "(ISO §2023:14.9.32.3 SR1)",
+                y2002: "record-name-1 \"shall be the name of a logical record in a sort-merge file description entry and it may be qualified\" "
+                    + "(ISO §2002:14.8.30.2 SR1)",
+                y2014: "record-name-1 \"shall be the name of a logical record in a sort-merge file description entry and it may be qualified\" "
+                    + "(ISO §2014:14.9.30.2 SR1)");
+        if (ctx.Validation.RefuseCounterAsRecordName(rn, "RELEASE", rule)) return BoundRejected.Reported(ctx.Edition);
         if (host.Expr.ResolveSending(rn) is var recordAnswer && recordAnswer.Place is not { } record)
             return recordAnswer.Refusal(ctx.Edition);   // the resolver's answer
         // ⛔ SR1 IS A SYNTAX RULE AND IS DECIDED HERE, NOT AT RUN TIME (row SR-14.9.32.3-1).
@@ -500,15 +509,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
         // ResolveRecordName's, held in common with WRITE §2023:14.9.51.3 SR5 and REWRITE §2023:14.9.35.3 SR1 (and it is
         // what rejects `RELEASE SR-DATA` and `RELEASE SRT-REC(1:3)`); "in a SORT-MERGE file description entry"
         // is RELEASE's alone, and CheckReleaseRecord asks it of a reference that already IS a logical record.
-        if (!ctx.Validation.ResolveRecordName(rn, record, "RELEASE",
-                ctx.Edition.Edition.Cite("record-name-1 \"must be the name of a logical record in a sort-merge file description entry and it may be qualified\" "
-                        + "(§1985:XI.4.2.3 SR1)",
-                    "record-name-1 \"shall be the name of a logical record in a sort-merge file description entry and it may be qualified\" "
-                        + "(ISO §2023:14.9.32.3 SR1)",
-                    y2002: "record-name-1 \"shall be the name of a logical record in a sort-merge file description entry and it may be qualified\" "
-                        + "(ISO §2002:14.8.30.2 SR1)",
-                    y2014: "record-name-1 \"shall be the name of a logical record in a sort-merge file description entry and it may be qualified\" "
-                        + "(ISO §2014:14.9.30.2 SR1)"),
+        if (!ctx.Validation.ResolveRecordName(rn, record, "RELEASE", rule,
                 // A GLOBAL record of a containing program's SD: §2023:13.18.27.3 SR3 forbids a contained program's INPUT-OUTPUT
                 // statements only, RELEASE is none (InputOutputStatementForms), and an SD takes no GLOBAL clause (§2023:13.4.6.2).
                 containedRule: null, out var file))

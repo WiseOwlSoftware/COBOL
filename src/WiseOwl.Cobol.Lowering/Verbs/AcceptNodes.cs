@@ -72,8 +72,9 @@ internal static class AcceptNodes
         {
             case { Category: PicCategory.Numeric, IsFloat: false }:
             {
-                var carrier = NumericMove.StoreCarrier(target, out _)
-                    ?? throw new InvalidOperationException($"ACCEPT into '{item.CobolName}': a fixed-point receiver with no numeric store carrier (NumericMove.StoreCarrier)");
+                // Every fixed-point receiver has a carrier by its description, one that is no storage of the program included: PAGE-COUNTER
+                // (§2023:8.4.3.15.3 SR1, "in any context where an integer data item may appear") and a report's sum counter (§2023:13.18.54.4 GR12).
+                var carrier = NumValue.NarrowedCarrier(pic);
                 var profile = places.Profile(item);
                 // The device window is CHARACTERS (digits and a SIGN SEPARATE position), never the item's byte width; every numeric receiver converts (GR1) and is then stored in
                 // its own form, the image of a receiver that holds one.
