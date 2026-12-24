@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.40.4-18, GR-14.9.40.4-20]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:14.9.40.4 GR18: "The SORT statement sorts the table referenced by data-name-2 and presents the sorted table in
 *> data-name-2 either in the order determined by the ASCENDING or DESCENDING phrases, if specified, or in the order

@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.40.3-11]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.40.3 SR11, its fixed-length arm: "If the file description
       *> entry for file-name-3 describes fixed-length records, the file

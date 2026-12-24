@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.40.4-6]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:14.9.40.4 GR6: "Additional rules affecting the execution of the SORT statement are given in 12.4.5, File control
 *> entry, General rules 3 and 4." §2023:12.4.5.3 GR3: the association of a file connector to the physical file of literal-1

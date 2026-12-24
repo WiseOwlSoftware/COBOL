@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.40.3-8]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.40.3 SR8: "File-name-2 and file-name-3 shall be described
       *> in a file description entry that is not for a report file and is not

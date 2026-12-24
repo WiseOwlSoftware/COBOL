@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.40.4-1, 2014-GR-14.9.36.3-1]
       *> accept: {from: 2014}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.40.4 GR1: "The words ASCENDING and DESCENDING are
       *> transitive across all occurrences of data-name-1 until another word

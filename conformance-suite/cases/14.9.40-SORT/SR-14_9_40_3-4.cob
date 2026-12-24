@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.40.3-4, 2014-SR-14.9.36.2-4]
       *> accept: {from: 2014}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.40.3 SR4: "File-name-1 shall be described in a sort-merge
       *> file description entry in the data division." SORT-FILE has an SD

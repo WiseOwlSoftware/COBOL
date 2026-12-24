@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.40.4-3, 2014-GR-14.9.36.3-3]
 *> accept: {from: 2002}
 *> source-format: free
-*> portable: unverified
 *>---
 *> Fails if records with equal keys are not returned in the order they were released.
       *> kb/Work PB704 - `SORT ... WITH DUPLICATES IN ORDER` (ISO 14.9.40.2). ORDER is the phrase's own

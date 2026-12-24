@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.40.3-10, GR-14.9.40.4-12]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> Fails if a legal SORT is refused, or a record is lost.
       *> kb/Work PB5276. §2023:14.9.40.3 SR10 bars the GIVING files of

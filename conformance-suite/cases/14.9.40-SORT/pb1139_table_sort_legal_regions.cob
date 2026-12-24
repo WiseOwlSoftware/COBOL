@@ -3,7 +3,6 @@
 *> rules: [SR-14.9.40.3-3]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
 *> Fails if one of the tables is refused or is not sorted.
       *> kb/Work PB1139 - THE FORMAT-2 TABLE SORT IS NOT SUBJECT TO SORT SR3.

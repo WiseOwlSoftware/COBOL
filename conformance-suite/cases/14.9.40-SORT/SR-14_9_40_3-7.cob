@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.40.3-7, 2014-SR-14.9.36.2-7]
       *> accept: {from: 2014}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.40.3 SR7: "The words THROUGH and THRU are equivalent."
       *> Each procedure range has two paragraphs, and each word is written in

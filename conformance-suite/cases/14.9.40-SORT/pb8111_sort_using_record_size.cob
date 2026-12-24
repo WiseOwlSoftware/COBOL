@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.3-46, A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
 *> Fails if a record outside the sizes of the sort file is accepted without the exception.
 *> kb/Work PB8111. §2002:14.8.36.3 GR11 b), §2014:14.9.36.3 GR12 b), §2023:14.9.40.4 GR12 b): "If the size of the record read from the file

@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.40.3-12]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.40.3 SR12: "If file-name-2 references a relative or an
       *> indexed file, its access mode shall be sequential or dynamic." RELF

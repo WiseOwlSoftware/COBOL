@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.40.4-16]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.40.4 GR16 c): a record shorter than the fixed length of
       *> file-name-3 "is space filled with alphanumeric space characters"
