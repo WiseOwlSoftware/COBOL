@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: wo2002-nonstandard-extension-flag
-      *> rules: [2002-GR-3.1.8-3, 2014-GR-3.2.9-3]
+      *> rules: [2002-GR-3.1.8-3, 2014-GR-3.2.9-3, 2002-GR-3.1.8-1]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified

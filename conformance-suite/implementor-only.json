@@ -1427,6 +1427,363 @@
       "quote": "Whether the compiler produces a source listing is implementor defined",
       "argument": "The rule gives the default of a directive whose one effect is on the source listing: GR3, GR4 and GR5 say which lines are listed. No output of the run unit depends on it, a compiler that produces no listing ignores the directive (GR1), and no text gives the form of a listing.",
       "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-27.jsonl"
+    },
+    "2002-AR-15.76.2-3": {
+      "citation": "§2002:12.2.6.3 GR5",
+      "quote": "The implementor specifies the allowable external-locale-names and the allowable content of literal-4",
+      "argument": "The missing locale: a program must name a locale in SPECIAL-NAMES, and which names or literals are allowed there, and so whether a locale is absent at run time or the clause is refused, is the implementor's. The user and system default locales always exist, so they raise nothing. The refusal side is portable and is covered: a locale-name-1 that SPECIAL-NAMES does not declare is illegal whatever locales exist.",
+      "refusal": [
+        "2002-AR-15_76_2-3-2"
+      ],
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-FMT-11.8.5.1": {
+      "citation": "§2002:11.8.5.3 GR2",
+      "quote": "The meaning of the entry convention specified by entry-convention-name-1 is implementor-defined",
+      "argument": "The format has no form without an entry-convention-name, and the text gives no name, so no legal use can be written portably. The refusal side is portable: the clause without a name, and the clause with a literal for the name, fit no format whatever names exist.",
+      "refusal": [
+        "entry_convention_without_a_name"
+      ],
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-FMT-8.8.4.1.5.1": {
+      "citation": "§2002:12.2.6.2 SR8",
+      "quote": "The implementor shall specify the names that are available for switch-name-1, feature-name-1, and device-name-1",
+      "argument": "The condition-name of a switch-status condition exists only through a switch-name in SPECIAL-NAMES, and the names are the implementor's (as in the ruling of 2002-SR-8.8.4.1.5-p1). The refusal side is portable: a condition-name declared nowhere is refused whatever switches exist.",
+      "refusal": [
+        "switch_condition_without_its_declaration"
+      ],
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-11.8.5.3-1": {
+      "citation": "§2002:11.8.5.3 GR2",
+      "quote": "The meaning of the entry convention specified by entry-convention-name-1 is implementor-defined",
+      "argument": "The rule says what the clause specifies, and every use of the clause must write a name the implementor defines. No name is common to two implementations. The refusal of a clause without a name belongs to the format (2002-FMT-11.8.5.1); a violation of this rule cannot be written, as it states a meaning.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-12.2.5.3-2": {
+      "citation": "§2002:12.2.5.3 GR2",
+      "quote": "Computer-name-1 may provide a means for identifying equipment configuration, in which case computer-name-1 and its implied configuration are specified by each implementor",
+      "argument": "The rule permits the implementor to attach a configuration to a computer-name. A computer-name without one and a computer-name with one both conform, and no statement reads the configuration. No rule of the text makes a computer-name illegal: how a system-name is formed may be restricted by the implementor (§2002:8.3.1.1.2), so there is nothing to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-12.2.6.3-15": {
+      "citation": "§2002:9.2.5",
+      "quote": "the position of the visible cursor at the time the operator presses the terminator key or a function key",
+      "argument": "The initial position shows on the screen only, and the update takes place on a successful ACCEPT, which an operator ends; after an unsuccessful one the locator is undefined (same paragraph), so the ACCEPT that ends by itself with CRT status 8000 shows nothing either. A program without an operator cannot reach the effect. The rule states run-time behavior, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-12.2.6.3-3": {
+      "citation": "§2002:12.2.6.3 GR3",
+      "quote": "The implementor defines which external switches may be referenced by the SET statement",
+      "argument": "Every use names a switch the implementor defines and a switch that SET may change, and an implementor may allow none. SET of a mnemonic-name declared nowhere is refused everywhere, but by 14.8.35.2 SR5, not by this rule.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-12.2.6.3-4": {
+      "citation": "§2002:12.2.6.3 GR4",
+      "quote": "The implementor defines the scope (program, run unit, etc.) of each external switch and any facility external to COBOL that may be used to modify the status of an external switch",
+      "argument": "The rule is the implementor's duty alone. A program that shows the scope of one switch shows the implementor's choice, and it needs a switch-name to be written. Nothing in the rule can be violated in source text.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-12.3.4.11.3-4": {
+      "citation": "§2002:12.3.4.11.3 GR4",
+      "quote": "that associated with feature-name-1 by the implementor",
+      "argument": "Any use writes a feature-name the implementor defines, and by GR1 the method is not reflected in the record area or the record size, so even with a name the program sees nothing. A name the implementor does not define is unknown to a portable program, so no refusal can be stated.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-13.16.12.3-1": {
+      "citation": "§2002:13.3.4.3 GR4",
+      "quote": "The report writer logical record structure of the file associated with file-name-1 is defined by the implementor",
+      "argument": "The CODE characters stand on the report medium only. A program that reads the report file back must describe records whose structure (control characters, length, delimiters) the implementor defines, so the characters it finds first are not fixed by the text. The effects a program sees without the medium are the subject of GR2 and GR3, which have tests of their own. The rule states what is written, so there is no violation to refuse. The annex says the same of reading the file by a second description: \"If your system allows reading of the report file\" (§2002:E.18.2.3).",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-13.16.22.3-10": {
+      "citation": "§2002:13.16.22.3 GR10",
+      "quote": "The implementor shall specify the representation produced as a result of processing the FORMAT clause",
+      "argument": "A duty on the implementor to document. The representation may even be the internal one, so nothing a program reads is excluded; the round trip a program can see is GR11, a row of its own. No source text violates it.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-13.16.32.3-8": {
+      "citation": "§2002:13.16.32.3 GR1",
+      "quote": "There is not necessarily any relationship between the size of the logical page and the size of a physical page",
+      "argument": "The spacing between logical pages is on the printed medium only. LINAGE-COUNTER restarts at 1 on each page and holds nothing of lines between pages, and no statement reads the medium's pages. The rule states a layout, so no source text violates it.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-13.3.4.3-4": {
+      "citation": "§2002:13.3.4.3 GR4",
+      "quote": "The report writer logical record structure of the file associated with file-name-1 is defined by the implementor",
+      "argument": "The rule itself gives the structure to the implementor. A test that reads the report back shows the choice. Nothing in source text can violate it.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-14.1.3-13": {
+      "citation": "§2002:14.1.3 GR13",
+      "quote": "the implementor shall specify the restrictions and mechanisms for all supported language products",
+      "argument": "The rule applies to a runtime element that is not COBOL. No portable program contains one, and an implementation need support no other language. There is nothing to refuse, since the compiler does not see the other element.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-14.1.3-7": {
+      "citation": "§2002:14.1.3 GR7",
+      "quote": "The initial value of the returning item, data-name-2, is undefined",
+      "argument": "The value before the first store is undefined. Any output a program printed would be one of the results the text allows, so no output separates a conforming compiler from another. Reading it is not a violation of a syntax rule, so there is nothing to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-14.5.1-p5": {
+      "citation": "§2002:14.5.1 p5",
+      "quote": "the requirements for the relationship and interaction between the COBOL and the non-COBOL modules are defined by the implementor",
+      "argument": "The rule needs a module of another language, which no portable suite can supply, and gives its behavior to the implementor.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-14.5.10-2": {
+      "citation": "§2002:A.1.2.3 GR4",
+      "quote": "shall have been previously defined to the message control system (MCS)",
+      "argument": "The effect is in the queues after the run unit has ended. A queue exists only if it was defined to the message control system outside COBOL, and a second run unit is needed to look at it; a program without a defined queue gets a status that says so and transfers no message. The rule states run-time behavior, so there is nothing to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-14.5.11-p2": {
+      "citation": "§2002:14.5.11 p2",
+      "quote": "if such a capability exists within the operating system",
+      "argument": "The indication goes to the operating system after the last statement of the run unit, it is conditional on a capability, and its form is not given. No program sees its own termination code.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-14.5.12.1-p6": {
+      "citation": "§2002:14.5.12.1 p6",
+      "quote": "The implementor defines the action to be taken, the fatality, and when the exception is raised",
+      "argument": "No EC-IMP name exists until an implementor makes one, so none can be written portably. The refusal side is portable: an exception-name that does not start with EC-IMP- or EC-USER- and is not in table 14 cannot be an implementor's name, so >>TURN EC-WIDGET is illegal on every implementation (7.2.19.2 SR2).",
+      "refusal": [
+        "exception_name_of_no_standard_and_no_implementor_form"
+      ],
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-14.5.12.1.2-5": {
+      "citation": "§2002:14.5.12.1.2 GR5",
+      "quote": "the implementor defines whether or not execution will continue, how it will continue, and how any receiving operands are affected",
+      "argument": "The three things a program could look at, that it goes on, where, and the receiving items, are each given to the implementor. Any output a program printed would be one of the results the text allows, so no output separates a conforming compiler from another. Not enabling the check is legal, so there is nothing to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-14.5.12.1.2-p2": {
+      "citation": "§2002:14.5.12.1.2 p2",
+      "quote": "the implementor is not required to produce executable code",
+      "argument": "The rule permits a compiler to refuse such a program and permits it to compile it. Both outcomes conform, so neither acceptance nor refusal can be asked for.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-14.5.8-2": {
+      "citation": "§2002:14.5.8 GR2",
+      "quote": "the alignment of the data is specified by the implementor",
+      "argument": "A program sees the value of a floating-point item and never its alignment, and MOVE of an exact value gives the value under every alignment. The rule fixes nothing beyond the duty, so nothing violates it.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-14.8.10.3-10": {
+      "citation": "§2002:14.8.10.3 GR7",
+      "quote": "the implementor's standard display device is used",
+      "argument": "Whether vertical positioning applies depends on the device, and which device DISPLAY uses is the implementor's. What the device does with positioning is no value the program reads. The rule tells the device handling what to ignore, so there is nothing to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-14.8.13.3-4": {
+      "citation": "§2002:14.8.13.3 GR4",
+      "quote": "execution continues in the activating element in an implementor-defined fashion",
+      "argument": "The rule applies to a caller that is not COBOL and lets the implementor say what follows.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-14.8.27.3-11": {
+      "citation": "§2002:14.8.27.3 GR11",
+      "quote": "The results of executing the following sequence of PERFORM statements are undefined",
+      "argument": "The program that does this has undefined results, which can include no output at all; the clause that no exception condition is set cannot be asked for, since nothing after the sequence is defined, not even that a later statement runs. Any output a program printed would be one of the results the text allows, so no output separates a conforming compiler from another. The sequence is not a syntax error, so nothing requires a refusal.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-14.8.30.3-6": {
+      "citation": "§2002:14.8.30.3 GR6",
+      "quote": "the content of the bytes that extend beyond the end of record-name-1 are undefined",
+      "argument": "The rule is about the bytes beyond record-name-1 only, and they are undefined. Any output a program printed would be one of the results the text allows, so no output separates a conforming compiler from another. The bytes within the record come back by the rules of RELEASE and RETURN, which are rows of their own.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-14.8.33.3-15": {
+      "citation": "§2002:14.8.33.3 GR15",
+      "quote": "the content of the bytes that extend beyond the end of record-name-1 are undefined",
+      "argument": "The rule is about the bytes beyond record-name-1 only, and they are undefined. Any output a program printed would be one of the results the text allows, so no output separates a conforming compiler from another. The number of bytes written is the matter of the RECORD clause rules.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-14.8.35.3-4": {
+      "citation": "§2002:12.2.6.2 SR8",
+      "quote": "The implementor shall specify the names that are available for switch-name-1, feature-name-1, and device-name-1",
+      "argument": "Changing a switch and reading it back needs a switch-name in SPECIAL-NAMES, which only the implementor can give, and 12.2.6.3 GR3 lets the implementor say which switches SET may reference. The refusal side belongs to 14.8.35.2 SR5: a mnemonic-name declared nowhere (our compiler: COBOL1757).",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-14.8.36.3-4": {
+      "citation": "§2002:14.8.36.3 GR4",
+      "quote": "the order of return of these records or the relative order of the contents of these table elements is undefined",
+      "argument": "A program can print the records of equal keys, but both orders conform. That all of them return is a rule of the sort operation, not of this one. Any output a program printed would be one of the results the text allows, so no output separates a conforming compiler from another. Leaving DUPLICATES out is legal.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-14.8.38.3-2": {
+      "citation": "§2002:14.8.38.3 GR2",
+      "quote": "if such a capability exists within the operating system",
+      "argument": "As for 2002-GR-14.5.11-p2: the indication follows the end of the run unit, depends on a capability of the operating system, and has no form in the text. That the ERROR phrase is accepted belongs to the format.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-14.8.38.3-4": {
+      "citation": "§2002:14.8.38.3 GR4",
+      "quote": "if such a capability exists within the operating system unless error termination has been indicated by an implementor-defined mechanism",
+      "argument": "The indication follows the end of the run unit, depends on the operating system and on a mechanism of the implementor, and no statement can read it.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-14.8.38.3-5": {
+      "citation": "§2002:14.8.38.3 GR5",
+      "quote": "Any constraints on the value of literal-1 or the contents of the data item referenced by identifier-1 are defined by the implementor",
+      "argument": "The value is received by the operating system after the run unit has ended; no program reads it, and which values are allowed is the implementor's, so even the choice of a legal literal is not portable. A literal with decimals and an identifier of another description are illegal everywhere, but by §2002:14.8.38.2 SR2 and SR3, which have rows of their own.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-14.8.44.3-18": {
+      "citation": "§2002:14.8.44.3 GR18",
+      "quote": "the result of the execution of this statement is undefined, even if they are defined by the same data description entry",
+      "argument": "The overlapping operands make the whole result undefined. Any output a program printed would be one of the results the text allows, so no output separates a conforming compiler from another. The text makes it a matter of execution, not a syntax error, so a compiler may accept it.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-14.8.47.3-12": {
+      "citation": "§2002:14.8.47.3 GR12",
+      "quote": "the content of the bytes that extend beyond the end of record-name-1 are undefined",
+      "argument": "The rule is about the bytes beyond record-name-1 only, and they are undefined. Any output a program printed would be one of the results the text allows, so no output separates a conforming compiler from another. The size of the record written is tested under 2002-GR-13.16.41.3-2.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-14.8.47.3-15": {
+      "citation": "§2002:14.8.47.3 GR15",
+      "quote": "for the case where resources needed to write a record are locked by another run unit",
+      "argument": "The phrase acts only on a lock held by another run unit, and no COBOL statement starts a second run unit; a second file connector of the same run unit is not the case named. A WRITE with RETRY that meets no lock behaves as one without the phrase. The RETRY rules themselves are observed through READ and REWRITE, where a second connector can hold the lock.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-14.8.47.3-19": {
+      "citation": "§2002:9.1.12.5 GR3",
+      "quote": "The implementor specifies the manner in which these boundaries are defined",
+      "argument": "Status 34 needs a sequential file at its boundary, and where the boundary lies, or that there is one below the capacity of the machine, is the implementor's. A loop that writes until 34 has no portable end. (The relative key case is status 24, another rule.)",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-14.8.5.3-10": {
+      "citation": "§2002:14.8.5.3 GR10",
+      "quote": "the effects of the CANCEL statement are implementor-defined",
+      "argument": "The rule needs a program that is not COBOL and gives the effect to the implementor.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-3.1.8-1": {
+      "citation": "§2002:3.1.8 GR1",
+      "quote": "documented language elements not defined in this International Standard",
+      "argument": "The item says what a nonstandard extension is. An implementation may have none, and the text does not say that an undocumented or documented extension must be accepted or refused by any given program, so neither can be asked for. The duty is on the documentation.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-3.1.8-2": {
+      "citation": "§2002:3.1.8 GR2",
+      "quote": "standard support for that element is not claimed by the implementor",
+      "argument": "The item classes the different behavior of an optional element as an extension when support is not claimed. The claim is a statement in the documentation, and with and without it a program may behave differently and conform.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-3.1.8-3": {
+      "citation": "§2002:3.1.8 GR3",
+      "quote": "an implementor-defined mechanism exists for selection of the nonstandard behavior",
+      "argument": "The item is a condition on the implementor's documentation and options. The mechanism is outside the source text, and an implementation with no such behavior has none. That the standard behavior is present is what every other row of the suite asks.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-7-p6": {
+      "citation": "§2002:7 p6",
+      "quote": "The implementor defines the stage during which actions associated with listings, if any, take place",
+      "argument": "The rule is about the stage of listing, and there may be no listing. The compiled program is the same for every stage.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-7.2.15.2-3": {
+      "citation": "§2002:7.2.15.2 GR1",
+      "quote": "Whether the compiler produces a source listing is implementor defined",
+      "argument": "The effect is a line of the listing, which need not exist and which no program reads; without a listing the directive shall be ignored.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-7.2.16.3-2": {
+      "citation": "§2002:7.2.15.2 GR1",
+      "quote": "Whether the compiler produces a source listing is implementor defined",
+      "argument": "The page ejection is in the listing only. Without a listing the PAGE directive has no effect (7.2.16.3 GR3), which leaves the compiled program the same in both cases.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-7.2.8.2-3": {
+      "citation": "§2002:7.2.8.2 GR3",
+      "quote": "may also be used by the implementor to determine other details needed to interact with a function, method, or program",
+      "argument": "The rule is a permission. A compiler that uses the directive for further details and one that does not both conform, and the details are not named.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-8.1.1-p5": {
+      "citation": "§2002:8.1.1 p5",
+      "quote": "an implementor may recognize a combination of characters from the computer's alphanumeric coded character set and the computer's national coded character set",
+      "argument": "A permission, with rules the implementor states. An alphanumeric item holding such data and one that does not recognize it both conform.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-8.1.2.1-2": {
+      "citation": "§2002:8.1.2.1 GR2",
+      "quote": "the implementor shall specify the control functions or other mechanism for distinguishing alphanumeric characters from national characters",
+      "argument": "The rule applies only where the implementor maps the repertoire to mixed sets, and then it is a duty to document the control functions, which are not part of the syntax.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-8.1.2.1-5": {
+      "citation": "§2002:8.1.2.1 GR5",
+      "quote": "substitute graphics may be specified by the implementor to replace the characters not represented",
+      "argument": "A permission for an implementation that lacks a graphic. The substitute is the implementor's, and an implementation with all graphics has none, so no source text can use one or be refused for it.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-8.13-p5": {
+      "citation": "§2002:8.13 p5",
+      "quote": "The implementor shall provide a mechanism that allows the user to specify whether to flag differences in prototypes and definitions",
+      "argument": "The mechanism is outside the source text and is not named, and the user chooses whether it flags. With the flagging off a difference may pass and with it on it is reported, so neither outcome can be asked of a program.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-8.2-p11": {
+      "citation": "§2002:12.2.6.3 GR5",
+      "quote": "The implementor specifies the allowable external-locale-names and the allowable content of literal-4",
+      "argument": "A locale that is not found, or whose content is invalid, can be reached only through a name or literal the implementor allows and through the state of the machine; for any literal a compiler may refuse the clause instead. The default locales a portable program can use are found.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-8.2-p14": {
+      "citation": "§2002:8.2 p14",
+      "quote": "may include categories and cultural elements not used by COBOL",
+      "argument": "A permission about elements COBOL does not use, so by its own words no COBOL statement shows them. That LC_ALL sets the categories COBOL uses is shown by the rows of SET.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-8.2.1-p1": {
+      "citation": "§2002:8.2.1 p1",
+      "quote": "These and other relevant locale fields are defined in ISO/IEC 9945-2",
+      "argument": "The paragraph names the fields so that other rules can refer to them. Their values are those of a locale, whose names the implementor allows (12.2.6.3 GR5), and their use is stated by the rules of editing and of LOCALE-DATE and LOCALE-TIME, which have rows of their own. A program cannot name a field.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-8.3.1.1.1.16-p1": {
+      "citation": "§2002:12.2.6.2 SR8",
+      "quote": "The implementor shall specify the names that are available for switch-name-1, feature-name-1, and device-name-1",
+      "argument": "A legal mnemonic-name needs a device-name, feature-name or switch-name of the implementor. The refusal side is portable: a mnemonic-name that no SPECIAL-NAMES entry establishes is illegal whatever names exist.",
+      "refusal": [
+        "display_upon_an_undeclared_mnemonic_name"
+      ],
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-8.3.1.1.2-p3": {
+      "citation": "§2002:12.2.6.2 SR8",
+      "quote": "The implementor shall specify the names that are available for switch-name-1, feature-name-1, and device-name-1",
+      "argument": "The rule binds the implementor's own lists of names: one name shall not be in two of them. The names are not in the text, so no program can write one in two roles, and a program that did would name something undefined on most implementations.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-8.3.1.1.2.1-p1": {
+      "citation": "§2002:7.2.8.2 GR2b",
+      "quote": "in a manner defined by the implementor",
+      "argument": "The names and the mapping are the implementor's. The only convention the text names is COBOL, which is not a call-convention-name-1. Which other word an implementation does not know cannot be said portably, so no refusal can be stated.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-8.3.1.1.2.4-p1": {
+      "citation": "§2002:12.2.6.2 SR8",
+      "quote": "The implementor shall specify the names that are available for switch-name-1, feature-name-1, and device-name-1",
+      "argument": "The paragraph is a definition, and each use needs a device-name the implementor gives. The text names none, and a word unknown on every implementation cannot be stated.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-8.3.1.1.2.5-p1": {
+      "citation": "§2002:11.8.5.3 GR2",
+      "quote": "The meaning of the entry convention specified by entry-convention-name-1 is implementor-defined",
+      "argument": "A definition of a kind of name whose members and meaning are the implementor's. No name can be written portably, and none can be called undefined on every implementation. The clause without a name is refused under 2002-FMT-11.8.5.1.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-8.3.1.1.2.7-p1": {
+      "citation": "§2002:12.2.6.2 SR8",
+      "quote": "The implementor shall specify the names that are available for switch-name-1, feature-name-1, and device-name-1",
+      "argument": "The paragraph is a definition, and each use needs a feature-name the implementor gives. The text names none, and a word unknown on every implementation cannot be stated.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
     }
   }
 }
