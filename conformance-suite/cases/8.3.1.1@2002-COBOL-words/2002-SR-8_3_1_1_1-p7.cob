@@ -1,19 +1,17 @@
       *>--- conformance-case
       *> id: 2002-SR-8_3_1_1_1-p7
-      *> rules: [2002-SR-8.3.1.1.1-p7]
+      *> rules: [2002-GR-8.3.1.1.1-p10]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
-      *> §2002:8.3.1.1.1 p7 (COBOL words). An output test: the program
-      *> must translate and run at 2002 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. UNDECIDED: the
-      *> confirmation pass asked whether the text decides the outcome:
-      *> If an EXTERNAL data item or a program-name contains extended
-      *> letters, must a conforming compiler accept it, or may it
-      *> refuse? The 2002 text leaves this to the implementor, so no
-      *> fixed outcome can be witnessed. Placed from the audit's draft,
-      *> its confirmation UNDECIDED by scripts/spec/place_witnesses.py
-      *> (kb/Work PB4995).
+      *> §2002:8.3.1.1.1 p10: "Except for method-names and
+      *> property-names, when two or more source elements identify
+      *> something with the same externalized name, they refer to the
+      *> same instance."
+      *> Two programs describe SHARED-ITEM as EXTERNAL. What the called
+      *> one moves to it is there after the return.
+      *> Fails if each program has an item of its own: the second line
+      *> is then HELLO.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. EXTMAIN.
        DATA DIVISION.
