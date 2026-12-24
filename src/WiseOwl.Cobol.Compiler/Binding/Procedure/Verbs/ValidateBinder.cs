@@ -1288,9 +1288,14 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         // every later reference, whichever stage or occurrence makes it: here, at the element's own occurrence in the walk.
         ClauseOperands? operands = null;
         HeldDefault? hold = null;
-        if (declared?.Default is { } occurrenceDefault && !IsNone(occurrenceDefault) && DefaultReadsCounter(item))
+        if (declared?.Default is { } identified && !IsNone(identified) && identified.sendingOperand()?.sendingIdentifier() is not null)
         {
             if ((operands = OperandsOf(declared, container, operand)) is null) return container is null;
+            if (operands.DefaultSender is { } sender && !DefaultClearsOperand(item, sender, operand)) return false;
+        }
+        if (declared?.Default is { } occurrenceDefault && !IsNone(occurrenceDefault) && DefaultReadsCounter(item))
+        {
+            if ((operands ??= OperandsOf(declared, container, operand)) is null) return container is null;
             if (!TryHoldDefault(item, operands, operand, out hold) || !EstablishAt(item, hold, place, operands, operand)) return false;
         }
         if (!distributes && content.IsEmpty && relation is null)
@@ -1485,6 +1490,22 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         return found;
     }
 
+    /// <summary>§2023:14.9.50.4 GR10 (§2014:14.9.46.3 GR10, §2002:14.8.46.3 GR10): identifier-1 "shall not contain or overlap any data item specified in a
+    /// DEFAULT clause contained in or subordinate to the description of identifier-1 unless that DEFAULT clause follows ... the description of the data item
+    /// that the DEFAULT clause references". The rule is of every DEFAULT clause of the operand's elements, whether or not a stage reads the default it
+    /// gives. False, reported, when <paramref name="sender"/>, the identifier of <paramref name="item"/>'s clause, breaks it.</summary>
+    private bool DefaultClearsOperand(DataItem item, BoundOperand sender, Operand operand)
+    {
+        if (sender is not BoundFieldOperand { Place: var from } || !StorageExtent.CertainlyOverlap(from, operand.Place)
+            || Follows(item, from.Item, operand.Place.Item))
+            return true;
+        ctx.Edition.Error(DiagnosticCatalog.ValidateOperandOverlap,
+            $"VALIDATE '{operand.Written}': the DEFAULT clause of '{item.DisplayName}' names '{from.Item.DisplayName}', which "
+            + $"'{operand.Written}' contains or overlaps, and the clause does not follow that item's description within the subordinate "
+            + $"items of identifier-1 ({Rule("§2002:14.8.46.3 GR10", "§2014:14.9.46.3 GR10", "§2023:14.9.50.4 GR10")})");
+        return false;
+    }
+
     /// <summary>The steps that fill <paramref name="target"/> with <paramref name="item"/>'s default value: the DEFAULT identifier's identification,
     /// then the move of literal-1 or identifier-1 (§2023:13.18.17.4 GR2), or the implicit INITIALIZE value (GR3, GR4). Null, reported, when the
     /// DEFAULT clause breaks §2002:14.8.46.3 GR10 or names an earlier element whose value this stage cannot read.</summary>
@@ -1497,15 +1518,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         IReadOnlyList<BoundStatement> reads = [];
         if (sender is not null)
         {
-            if (sender is BoundFieldOperand { Place: var from } && StorageExtent.CertainlyOverlap(from, operand.Place)
-                && !Follows(item, from.Item, operand.Place.Item))
-            {
-                ctx.Edition.Error(DiagnosticCatalog.ValidateOperandOverlap,
-                    $"VALIDATE '{operand.Written}': the DEFAULT clause of '{name}' names '{from.Item.DisplayName}', which "
-                    + $"'{operand.Written}' contains or overlaps, and the clause does not follow that item's description within the subordinate "
-                    + $"items of identifier-1 ({Rule("§2002:14.8.46.3 GR10", "§2014:14.9.46.3 GR10", "§2023:14.9.50.4 GR10")})");
-                return null;
-            }
+            if (!DefaultClearsOperand(item, sender, operand)) return null;
             // GR10's exception: the clause follows the description of the element it names, so the default value is "the value of the data
             // item referenced by identifier-1" (§2023:13.18.17.4 GR2) as this statement reads it, that element's own default where stage one
             // establishes it (GR1: "any subsequent reference to that data item ... uses the default value") and its content otherwise: the
