@@ -572,11 +572,11 @@ internal sealed partial class PlaceTree
 
     /// <summary>⛔ WHOSE CHARACTERS A PART IS READ FROM AND STORED INTO WHERE IT STANDS, by this view of an area or by the carrier of a formal (<see cref="FormalInPlace"/>), for a
     /// slice (§2023:8.4.3.3.4 GR5), for the receiver of a STRING (§2023:14.9.43.4 GR7) and for the sender of an UNSTRING (§2023:14.9.48.4 GR11) alike: <paramref name="p"/> as a view of characters or of national positions, or null when
-    /// it is none. A numeric or boolean item is not one: with no occurrence selected its read is its zeros (<see cref="Read"/>), which no area holds.</summary>
+    /// it is none. A numeric item is not one, nor a boolean item whose subscript may select no occurrence: its read is then its zeros (<see cref="Read"/>), which no area holds.</summary>
     private PartwiseView? ViewInPlace(Place p) => p switch
     {
-        RedefViewPlace { Coding: null } v when HoldsCharacters(v.Item) => new(v, CharacterKernels, WindowStart(v), _b.Constant(Int, v.Width)),
-        RedefViewPlace { Coding: NationalWindow national } v when HoldsCharacters(v.Item) => new(v, NationalKernels, Int32Of(v.Offset), _b.Constant(Int, national.Positions)),
+        RedefViewPlace { Coding: null } v when HoldsCharacters(v.Item, CanSelectNone(v)) => new(v, CharacterKernels, WindowStart(v), _b.Constant(Int, v.Width)),
+        RedefViewPlace { Coding: NationalWindow national } v when HoldsCharacters(v.Item, CanSelectNone(v)) => new(v, NationalKernels, Int32Of(v.Offset), _b.Constant(Int, national.Positions)),
         _ => null,
     };
 
@@ -602,9 +602,10 @@ internal sealed partial class PlaceTree
     /// <summary>Whether <paramref name="m"/> is a formal parameter read and stored through its carrier (<c>ManagedPointer&lt;string&gt;</c>), whose characters
     /// <c>TextViews</c> reaches in the argument's cell: the other of the two forms of <see cref="ViewInPlace"/>. A dynamic-length one has no fixed positions.</summary>
     private static bool FormalInPlace(MemberPlace m) =>
-        m.Path.Segments is [.., CarrierValueSegment { Type: StorageType.Scalar { Carrier.Kind: CarrierKind.String } }] && m.Item is { IsElementary: true, IsDynamicLength: false } && HoldsCharacters(m.Item);
+        m.Path.Segments is [.., CarrierValueSegment { Type: StorageType.Scalar { Carrier.Kind: CarrierKind.String } }] && m.Item is { IsElementary: true, IsDynamicLength: false } && HoldsCharacters(m.Item, canSelectNone: false);
 
-    private static bool HoldsCharacters(DataItem item) => item is not { IsElementary: true, Pic.Category: PicCategory.Numeric or PicCategory.Boolean };
+    private static bool HoldsCharacters(DataItem item, bool canSelectNone) =>
+        item is not { IsElementary: true, Pic.Category: PicCategory.Numeric } && !(canSelectNone && item is { IsElementary: true, Pic.Category: PicCategory.Boolean });
 
     /// <summary>The carrier of the formal <paramref name="m"/> (<see cref="FormalInPlace"/>).</summary>
     private EmitExpr FormalCarrier(MemberPlace m) => Walk(m.Path, AccessDir.Sending).Carrier ?? throw Unbuilt("the carrier of a formal reached through no carrier");

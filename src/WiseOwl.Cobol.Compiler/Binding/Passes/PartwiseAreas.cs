@@ -19,10 +19,11 @@ internal static class PartwiseAreas
     internal const int LeastPositions = 100;
 
     /// <summary>Give each item of <paramref name="references"/>, which <paramref name="data"/>'s source element declares, an area of its own when it can have one. An elementary item
-    /// that is only read by parts stays a string, whose slice costs the slice. An outer item is claimed before one inside it, which is then a view of the outer's area.</summary>
+    /// that is only read by parts stays a string, whose slice costs the slice. An outer item is claimed before one inside it, which is then a view of the outer's area. A table is
+    /// claimed with the group it fills (<see cref="Filled"/>).</summary>
     public static void Claim(DataBinder data, IEnumerable<(DataItem Item, bool Stored)> references)
     {
-        foreach (var item in references.Where(static r => r.Stored || r.Item.IsGroup).Select(static r => r.Item).Distinct().OrderBy(Depth))
+        foreach (var item in references.Where(static r => r.Stored || r.Item.IsGroup).Select(static r => Filled(r.Item)).Distinct().OrderBy(Depth))
         {
             if (!CanHold(item)) continue;
             var cls = new RedefinesClass { Canonical = item };
@@ -31,6 +32,14 @@ internal static class PartwiseAreas
             DataBinder.AssignClassOffsets(item, 0, cls);
             if (item.ActivationLocal is not null) data.Linkage.SuppressRootField(cls.BackingClrName);   // emitted as a local of the method
         }
+    }
+
+    /// <summary>What has the area of <paramref name="item"/>: the item, or, where it is a table of long elements, the group that holds nothing else, whose one area then holds every
+    /// element. Beside other items a table keeps its elements as strings, because each of those items would become a view for the sake of the table.</summary>
+    private static DataItem Filled(DataItem item)
+    {
+        while (item is { IsTable: true, Parent: { Children.Count: 1 } group } && RecordLayout.ExactByteWidth(item) >= LeastPositions) item = group;
+        return item;
     }
 
     private static int Depth(DataItem item)
@@ -48,9 +57,11 @@ internal static class PartwiseAreas
         && (item.IsGroup ? IsGroupOfCharacters(item) : IsCharacters(item))
         && RecordLayout.OccupiedBytes(item) >= LeastPositions && !StrongTypeModel.IsStronglyTyped(item);
 
-    /// <summary>An elementary item whose value is its characters, alphanumeric or national.</summary>
+    /// <summary>An elementary item whose value is its characters: alphanumeric, national, or boolean in usage display or national. The positions of a boolean item of usage bit are
+    /// not characters of an area, and each read of the whole item would unpack them.</summary>
     private static bool IsCharacters(DataItem item) =>
-        item is { IsElementary: true, IsDynamicLength: false, IsAnyLength: false, Pic: { Category: PicCategory.Alphanumeric, Usage: Usage.Display } or { Category: PicCategory.National, Usage: Usage.National } };
+        item is { IsElementary: true, IsDynamicLength: false, IsAnyLength: false, Pic: { Category: PicCategory.Alphanumeric, Usage: Usage.Display }
+            or { Category: PicCategory.National, Usage: Usage.National } or { Category: PicCategory.Boolean, Usage: Usage.Display or Usage.National } };
 
     /// <summary>A group that is its characters whatever holds them: each elementary item under it is characters, or is in an area already with the entries that redefine it. A
     /// number held as its value is not taken into an area, where each reference to it would convert it.</summary>
