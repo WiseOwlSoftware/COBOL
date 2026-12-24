@@ -1361,9 +1361,9 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table, held by a
     - *The group's functions by word are a sequence the table keys (correction, slice 7).* `GroupRepositoryProvider.FunctionsAt`
       answered a name-keyed table built under the name comparer; `FunctionsVisibleAt` answers every function unit that may supply
       details as of the element in D-R3 step 2's order, and `RepositoryPrototypeBinder.ResolveFunctions` keeps each word's first.
-    - *What stays: the compilation group's tier.* Three comparisons judge the group's FUNCTION-ID and program units against each other
-      or a REPOSITORY word, across source elements, not inside one element's table: `GroupRepositoryProvider.FunctionsByWord`
-      (§2023:8.4.6.7's search of the group by user-function-name), `BinderDriver.CheckFunctionUnits` (the same-word duplicate, COBOL1508)
+    - *What stays: the compilation group's tier.* Two comparisons judge the group's FUNCTION-ID and program units against each other
+      or a REPOSITORY word, across source elements, not inside one element's table: `GroupRepositoryProvider.Declaring`
+      (§2023:8.4.6.7's search of the group by user-function-name)
       and `CheckDefinitionNameUniqueness`. They wait for the run-unit tier the OO class names need, which is the same
       tier; `DataBinder._repositoryNameReported` (the once-per-word report of §2023:12.3.8.3 SR12 and SR13 in the user-word
       declaration funnel) moves with the data-name class's declarations (since step 6b's remainder slice 4, `DeclarationRefusals.FirstRefusal`).
@@ -1645,7 +1645,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table, held by a
       comparer, `BindDeclarations`, `IsBeingDescribed`, the screen index-name uniqueness and the two report sets; `LinkageBinder` (6),
       `OoDataBinder` (4), `CorrespondingBinder` (2), `FileControlBinder` (4), `CommunicationSectionBinder` (1)), the §2023:8.3.2.2
       census (`UserWordCensus`, 4), the group tier's program and function units (`BinderDriver` (3),
-      `GroupRepositoryProvider.FunctionsByWord`), the parameterized expansion (`OoExpansion`, 18) and `TurnState.Fold`; then D, the
+      `GroupRepositoryProvider.Declaring`), the parameterized expansion (`OoExpansion`, 18) and `TurnState.Fold`; then D, the
       data-names' and condition-names' entries made where they are declared.
   - *(Step 6b, remainder slice 4, branch `listing-step-6b-r4`.)* Part C's
     first half, the declarations of the data division's binders: no table keyed by a COBOL name exists outside the table. As built, with the corrections the code proved:
@@ -1679,7 +1679,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table, held by a
     - *The externalized-name uniqueness is EXTERNAL (classified, not moved).* `LinkageBinder.CheckExternalizedNameUniqueness` compares
       the externalized names of EXTERNAL subjects as the run-unit store keys them (§2023:13.18.22.3 SR2): identity across the run unit.
     - *What remains: 24 sites.* The compilation group's units (`BinderDriver.CheckFunctionUnits` (2), `CheckDefinitionNameUniqueness`,
-      `GroupRepositoryProvider.FunctionsByWord`), the parameterized expansion (`OoExpansion`, 18), a TURN directive's file operand
+      `GroupRepositoryProvider.Declaring`), the parameterized expansion (`OoExpansion`, 18), a TURN directive's file operand
       (`TurnState.Fold`), the refused record-key operands (`FileControlBinder.ResolveFiles`, a set of operand names the key screen skips);
       then D, the data-names' and condition-names' entries made where they are declared.
   - *(Step 6b, remainder slice 5, branch `listing-step-6b-r5`, the last slice.)*
@@ -1687,12 +1687,11 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table, held by a
     proved:
     - *The group's outermost PROGRAM-ID and its FUNCTION-ID units by word are the group tier's, `ProcedureUnitNames`.* A REPOSITORY
       `PROGRAM word` or `FUNCTION word` entry names a unit of the group by the word it declares (§2023:12.3.8.3 SR10, SR14;
-      §2023:8.4.6.7), so the words are the group's. The class keys the units by word and answers the same-word screen
-      (`EarlierOfSameWord`: COBOL1508, a definition compared only with definitions and a prototype with prototypes, §2023:10.6.2 SR3)
-      and the provider's question which units carry the word (`Named`, the same keyed table, never a per-unit equality applied in a linear scan: that would be a second mechanism
+      §2023:8.4.6.7), so the words are the group's. The class keys the units by word and answers the
+      provider's question which units carry the word (`Named`, the same keyed table, never a per-unit equality applied in a linear scan: that would be a second mechanism
       beside the table that a change to how a unit's word is keyed would have to follow). An externalized name (§2023:12.3.8.4 GR10,
       GR11) is the operating environment's, no COBOL word, and is searched; and the word reaches the group
-      through the repository's providers as text (`IRepositoryProvider.ProgramsByWord` and `FunctionsByWord`, classified with the external repository's
+      through the repository's providers as text (`IRepositoryProvider.Declaring`, classified with the external repository's
       provider, whose answers are another compilation's records), so the tier's keyed answer to it takes the string and is classified
       with the same reason (rule (3)). The OO pair of
       `CheckDefinitionNameUniqueness` (two class or interface definitions of one word, which §2023:8.4.6.4's uniqueness refuses and

@@ -3,60 +3,102 @@
 using WiseOwl.Cobol.Compiler.Binding.Repository;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
+using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
+
+/// <summary>A program, function, class or interface that declares a word in its identification division, in the compilation group or in the
+/// external repository: its <paramref name="ExternalizedName"/>, which says which unit it is (§2023:8.3.2.2: "when two or more source
+/// elements identify something with the same externalized name, they refer to the same instance"), and how a diagnostic names it.</summary>
+internal readonly record struct NamedUnit(string ExternalizedName, string Description);
+
+/// <summary>What a REPOSITORY specifier names (<see cref="RepositoryNameRule.Select"/>): the unit's externalized name, null when it names none, and
+/// the <paramref name="Others"/> that declare its word: beside a name, the different units D-R3 step 3 warns of; without one, the units
+/// among which the word does not decide.</summary>
+internal sealed record SpecifiedUnit(string? ExternalizedName, IReadOnlyList<NamedUnit> Others)
+{
+    /// <summary>Nothing answers the specifier.</summary>
+    public static readonly SpecifiedUnit None = new(null, []);
+}
 
 /// <summary>
 /// ⛔ DETERMINATION D-R3, WRITTEN ONCE (docs/conformance/3/D-R3.md; DESIGN-external-repository §8.3): which unit a REPOSITORY
 /// specifier <c>{PROGRAM | FUNCTION | CLASS | INTERFACE} word [AS literal]</c> names, over the compilation group and the external
 /// repository. The four kinds state one rule in one shape — "Literal-n, if specified, or …-name-1, if literal-n is not specified"
 /// names a unit (§2023:12.3.8.3 SR14, SR10, SR6 and SR9; §2014:12.3.7.2 and §2002:12.2.7.2, the same rules) — so they take one
-/// answer:
+/// answer, an EXTERNALIZED name, by which the details are then taken (§2023:12.3.8.4 GR10 and GR11):
 /// <list type="number">
-/// <item>the unit whose EXTERNALIZED name is the literal, or the word when no literal is written (§2023:12.3.8.4 GR10 and GR11 with
-/// their NOTEs, GR2), in the group and then in the repository;</item>
-/// <item>when none has it and the specifier writes no literal, the unit that DECLARES the word: a program prototype or definition
-/// is one that the word is "the name of" (SR14), whatever its own AS phrase says. Beside a literal the word names nothing;</item>
+/// <item>the literal, or the word when no literal is written, when a unit of the group or of the repository has that externalized name
+/// (GR10 and GR11 with their NOTEs, GR2);</item>
+/// <item>when none has it and the specifier writes no literal, the externalized name of the unit that DECLARES the word: a program
+/// prototype or definition is one that the word is "the name of" (SR14), whatever its own AS phrase says. Units of one externalized
+/// name are one unit (a prototype and its definition). When units of DIFFERENT externalized names declare the word, no rule says which
+/// is meant, so none is taken and the specifier is refused (COBOL1508). Beside a literal the word names nothing;</item>
 /// <item>when step 1 answered and a different unit of the kind declares the word, the answer stands and the compilation warns
-/// (<see cref="ReportShadowed"/>).</item>
+/// (<see cref="ReportShadowed"/>), unless a literal picked one of the units that declare the word.</item>
 /// </list>
 /// A specifier that names the definition it is written in, or a containing one, is ignored (SR5, SR8, SR11, SR15) and is never asked.
 /// A property has no second name: no format gives an accessor an AS phrase (§2023:11.7.2), so SR16 is step 1 alone.
-/// <para>Each caller supplies its searches: <see cref="RepositoryResolver"/> for programs and functions, the class and interface
-/// table (<see cref="NameTables.ObjectClassNames"/>) and the parameterized definitions (<see cref="Oo.OoExpansion"/>) for the rest.</para>
+/// <para>Each caller supplies its searches: <see cref="RepositoryResolver"/> for programs and functions, and
+/// <see cref="NameTables.ExpansionNames.Specified"/> for classes and interfaces, the parameterized ones with the others.</para>
 /// </summary>
 internal static class RepositoryNameRule
 {
-    /// <summary>Steps 1 and 2: the answer of <paramref name="byExternalizedName"/>, else, for a specifier without a literal
-    /// (<paramref name="byLiteral"/> false), that of <paramref name="byWord"/>.</summary>
-    public static T? Answer<T>(bool byLiteral, Func<T?> byExternalizedName, Func<T?> byWord) where T : class =>
-        byExternalizedName() ?? (byLiteral ? null : byWord());
-
-    /// <summary>Step 3's report, COBOL2969, at the edition's current position (the caller places it on the specifier): the specifier of
-    /// <paramref name="word"/> names the unit externalized <paramref name="selected"/>, and <paramref name="other"/>, externalized
-    /// <paramref name="otherExternalized"/>, declares the word too.</summary>
-    public static void ReportShadowed(RepositoryFamily family, string word, string selected, string other, string otherExternalized, EditionContext edition)
+    /// <summary>Steps 1 to 3 for the specifier of <paramref name="word"/> that writes the literal <paramref name="literal"/>, or none (null).
+    /// <paramref name="exists"/> says whether a unit has an externalized name; <paramref name="declaring"/> lists the units that declare the
+    /// word, those of the group first.</summary>
+    public static SpecifiedUnit Select(string word, string? literal, Func<string, bool> exists, Func<IEnumerable<NamedUnit>> declaring)
     {
-        string kind = RepositoryIndexCache.KindWord(family);
-        string keyword = kind.ToUpperInvariant();
-        edition.Warning(DiagnosticCatalog.RepositoryWordNamesAnotherUnit,
-            $"REPOSITORY {keyword} {word} names the {kind} externalized \"{selected}\" ({GeneralRule(family, edition.Edition)}: the externalized "
-            + $"name is taken first), but {other} also has the name {word}: it is reachable only through a REPOSITORY entry "
-            + $"{keyword} {word} AS \"{otherExternalized}\" ({SyntaxRule(family, edition.Edition)})");
+        string stated = literal ?? word;
+        bool named = exists(stated);
+        if (!named && literal is not null) return SpecifiedUnit.None;
+        var units = declaring().DistinctBy(static u => u.ExternalizedName, ExternalizedNames.Comparer).ToList();
+        if (!named) return units is [var only] ? new SpecifiedUnit(only.ExternalizedName, []) : new SpecifiedUnit(null, units);
+        int selected = units.RemoveAll(u => ExternalizedNames.Same(u.ExternalizedName, stated));
+        return new SpecifiedUnit(stated, literal is not null && selected > 0 ? [] : units);
     }
 
-    /// <summary>REPO-1's sentence for a specifier nothing answers: what the group lacks, and what <paramref name="searched"/> says of the
+    /// <summary>Step 3's report, COBOL2969, at the edition's current position (the caller places it on the specifier), when the specifier of
+    /// <paramref name="word"/> names <paramref name="unit"/> while others declare the word too.</summary>
+    public static void ReportShadowed(RepositoryFamily family, string word, SpecifiedUnit unit, EditionContext edition)
+    {
+        if (unit.Others.Count == 0) return;
+        string kind = RepositoryIndexCache.KindWord(family);
+        bool one = unit.Others.Count == 1;
+        edition.Warning(DiagnosticCatalog.RepositoryWordNamesAnotherUnit,
+            $"REPOSITORY {kind.ToUpperInvariant()} {word} names the {kind} externalized \"{unit.ExternalizedName}\" ({GeneralRule(family, edition.Edition)}: the externalized "
+            + $"name is taken first), but {Descriptions(unit)} also {(one ? "has" : "have")} the name {word}: {(one ? "it is" : "each is")} reachable only through a REPOSITORY entry "
+            + $"{Specifiers(family, word, unit)} ({SyntaxRule(family, edition.Edition)})");
+    }
+
+    /// <summary>The refusal of a specifier that names no unit, at the edition's current position: COBOL1508 when units of different externalized
+    /// names declare its word, else REPO-1, whose sentence says what the group lacks and what <paramref name="searched"/> says of the
     /// external repository. <paramref name="externalizedName"/> is the literal when <paramref name="byLiteral"/>, else the word.</summary>
-    public static string Unanswered(RepositoryFamily family, string word, string externalizedName, bool byLiteral, string searched, EditionInfo edition)
+    public static void ReportUnanswered(RepositoryFamily family, string word, string externalizedName, bool byLiteral, SpecifiedUnit unit,
+        Func<string> searched, EditionContext edition)
     {
         string kind = RepositoryIndexCache.KindWord(family);
+        if (unit.Others.Count > 0)
+        {
+            edition.Error(DiagnosticCatalog.RepositoryWordNamesSeveralUnits,
+                $"REPOSITORY {kind.ToUpperInvariant()} {word} does not say which {kind} is meant: {Descriptions(unit)} have the name {word}, and no "
+                + $"{kind} is externalized \"{word}\" ({SyntaxRule(family, edition.Edition)}; {edition.Edition.Quoted()}); "
+                + $"write {Specifiers(family, word, unit)}");
+            return;
+        }
         string group = family is RepositoryFamily.Program or RepositoryFamily.Function
             ? $"no {kind} prototype of this compilation group and no {kind} definition specified before this paragraph"
             : $"no {kind} definition of this compilation group";
-        return $"REPOSITORY {kind.ToUpperInvariant()} {word}{(byLiteral ? $" AS \"{externalizedName}\"" : "")} names no {kind}: {group} is "
+        edition.Error(DiagnosticCatalog.RepositorySpecifierUnanswered,
+            $"REPOSITORY {kind.ToUpperInvariant()} {word}{(byLiteral ? $" AS \"{externalizedName}\"" : "")} names no {kind}: {group} is "
             + $"externalized \"{externalizedName}\"{(byLiteral ? "" : $" or has the name {word}")}, and no information exists for it in the "
-            + $"external repository ({searched}) — {SyntaxRule(family, edition)}";
+            + $"external repository ({searched()}) — {SyntaxRule(family, edition.Edition)}");
     }
+
+    private static string Descriptions(SpecifiedUnit unit) => string.Join(" and ", unit.Others.Select(static u => u.Description));
+
+    private static string Specifiers(RepositoryFamily family, string word, SpecifiedUnit unit) => string.Join(" or ",
+        unit.Others.Select(u => $"{RepositoryIndexCache.KindWord(family).ToUpperInvariant()} {word} AS \"{u.ExternalizedName}\""));
 
     /// <summary>The syntax rule that says what a specifier of <paramref name="family"/> names.</summary>
     private static string SyntaxRule(RepositoryFamily family, EditionInfo edition) => family switch

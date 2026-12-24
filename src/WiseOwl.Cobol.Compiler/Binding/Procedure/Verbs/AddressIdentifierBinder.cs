@@ -254,7 +254,7 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBinder
         //    declaration gives the name" to a word that IS declared, is not asked. ──
         if (ctx.Refs.NamedItem(operandRef!) is null && ctx.Symbols.Prototypes.DeclaresProgramSpecifier(word))
         {
-            if (ctx.Edition.NoteCauseReportedAtEntry(ctx.Symbols.Prototypes.LiteralRefusedProgramSpecifier(word))) return null;   // reported at the specifier
+            if (ctx.Edition.NoteCauseReportedAtEntry(ctx.Symbols.Prototypes.RefusedProgramSpecifier(word))) return null;   // reported at the specifier
             ctx.Edition.Error(DiagnosticCatalog.ProgramAddressOperand,
                 $"{site} ADDRESS OF PROGRAM {wordWritten}: '{wordWritten}' is no program-prototype-name here — "
                 + $"{ctx.Symbols.Prototypes.WhyNoPrototype(word, ctx.Edition.Edition)} ({ProgramAddressRule3}) — and no resolvable identifier (SR1)");

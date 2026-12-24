@@ -132,7 +132,7 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL1505](cobol1505/) | error | A user-defined function is declared in the REPOSITORY paragraph but the compilation group holds neither a FUNCTION-ID… |
 | [COBOL1506](cobol1506/) | error | The number of arguments of a user-defined function activation differs from the number of its formal parameters, other… |
 | [COBOL1507](cobol1507/) | error | A function definition or prototype specifies no RETURNING phrase in its procedure division header (§2023:14.2.2 SR3… |
-| [COBOL1508](cobol1508/) | error | Two function definitions, or two function prototypes, of one compilation group share a user-function-name, which a… |
+| [COBOL1508](cobol1508/) | error | A REPOSITORY PROGRAM, FUNCTION, CLASS or INTERFACE specifier without an AS phrase does not say which unit it names: two… |
 | [COBOL1511](cobol1511/) | error | A boolean expression, boolean COMPUTE or boolean relation breaks a rule of §2023:8.8.2, §2023:14.9.8 Format 2 or… |
 | [COBOL1512](cobol1512/) | error | The LOCK MODE clause specifies the MULTIPLE phrase for a file with sequential organization or sequential access. |
 | [COBOL1513](cobol1513/) | error | A function or program prototype and its definition share an externalized name but not a signature: the USING formals… |

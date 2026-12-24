@@ -10223,13 +10223,17 @@ public static class DiagnosticCatalog
         No1985Rule: "A function definition (FUNCTION-ID) and a function prototype are not in ANSI X3.23-1985: it has no "
             + "user-defined functions, so there is no 1985 rule to cite; the facility begins in COBOL-2002.");
 
-    /// <summary>COBOL1508 — function id duplicated.</summary>
-    public static readonly DiagnosticDescriptor FunctionIdDuplicated = new(
-        "COBOL1508", "function-id-duplicated", DiagnosticSeverity.Error,
-        "Two function definitions, or two function prototypes, of one compilation group share a user-function-name, which "
-        + "a REPOSITORY paragraph entry could no longer name unambiguously (§2023:8.4.6.7, scope of user-function-names).",
-        "ISO §2023:8.4.6.7",
-        No1985Rule: No1985Function);
+    /// <summary>COBOL1508 — a REPOSITORY PROGRAM, FUNCTION, CLASS or INTERFACE specifier without a literal whose word several units of
+    /// different externalized names declare, none externalized as the word (determination D-R3, <c>RepositoryNameRule</c>).</summary>
+    public static readonly DiagnosticDescriptor RepositoryWordNamesSeveralUnits = new(
+        "COBOL1508", "repository-word-names-several-units", DiagnosticSeverity.Error,
+        "A REPOSITORY PROGRAM, FUNCTION, CLASS or INTERFACE specifier without an AS phrase does not say which unit it names: two or more "
+        + "units of the compilation group or of the external repository declare its word with different externalized names, and none is "
+        + "externalized as the word itself. ISO §2023:12.3.8.3 SR14, SR10, SR6 and SR9 let the word name a program, a function, a class or an "
+        + "interface; no rule says which of several is meant, and §2023:8.4.2.1 asks for a reference that uniquely identifies the resource. A prototype and the "
+        + "definition of one externalized name are one unit. The specifier's AS phrase says which: PROGRAM P AS \"A\".",
+        "ISO §2023:12.3.8.3 SR6/SR9/SR10/SR14 / §2023:8.4.2.1",
+        No1985Rule: No1985Repository);
 
     /// <summary>COBOL1511 — boolean expression rule.</summary>
     public static readonly DiagnosticDescriptor BooleanExpressionRule = new(

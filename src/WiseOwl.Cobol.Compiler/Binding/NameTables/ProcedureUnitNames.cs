@@ -12,9 +12,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 /// §2023:8.4.6.7), so the words are the group's, not one element's. A contained program is no unit of its own here: only a nested
 /// CALL reaches it (§2023:14.9.4.3 SR15). An EXTERNALIZED name (§2023:12.3.8.4 GR10, GR11) is the operating environment's and no
 /// COBOL word, so it is searched, not keyed here.
-/// <para>Two questions are asked of the words, both of the one keyed table: which units carry a word (the candidates of
-/// determination D-R3 steps 2 and 3, <see cref="GroupRepositoryProvider"/>), and the earlier function of the same sort (definition or
-/// prototype) whose word a function repeats (COBOL1508, <c>BinderDriver.CheckFunctionUnits</c>).</para>
+/// <para>One question is asked of the words: which units carry a word (the candidates of determination D-R3 steps 2 and 3,
+/// <see cref="GroupRepositoryProvider"/>).</para>
 /// </summary>
 internal sealed class ProcedureUnitNames
 {
@@ -23,7 +22,7 @@ internal sealed class ProcedureUnitNames
     private readonly Dictionary<(bool IsFunction, CobolName Name), List<BoundUnit>> _units = [];
 
     /// <summary>The units of <paramref name="units"/> (the group's, in source order), keyed by word: the table the
-    /// same-word screen (<see cref="EarlierOfSameWord"/>) and the repository's word search (<see cref="Named"/>) read.</summary>
+    /// repository's word search (<see cref="Named"/>) reads.</summary>
     internal ProcedureUnitNames(IReadOnlyList<BoundUnit> units)
     {
         foreach (var u in units)
@@ -42,16 +41,4 @@ internal sealed class ProcedureUnitNames
     /// word itself (kb/Work PB5932, listing step 6b-r5 review round 1).</summary>
     internal IReadOnlyList<BoundUnit> Named(string word, bool functions) =>
         _units.TryGetValue((functions, NameKeys.Key(word)), out var list) ? list : [];
-
-    /// <summary>The first function unit, in source order, of the function <paramref name="unit"/>'s own sort (a definition for a
-    /// definition, a prototype for a prototype) whose user-function-name is <paramref name="unit"/>'s, when that is an EARLIER unit
-    /// than <paramref name="unit"/>: the word is then repeated. A prototype and a definition of one word are the pair §2023:10.6.2
-    /// SR3 legislates for, so the sorts are never compared with each other.</summary>
-    internal BoundUnit? EarlierOfSameWord(BoundUnit unit)
-    {
-        foreach (var u in Named(unit.Name, functions: true))
-            if (u.IsPrototype == unit.IsPrototype)
-                return ReferenceEquals(u, unit) ? null : u;
-        return null;
-    }
 }

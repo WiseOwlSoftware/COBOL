@@ -1,6 +1,6 @@
 ---
 title: "COBOL1508"
-description: "Two function definitions, or two function prototypes, of one compilation group share a user-function-name, which a REPOSITORY paragraph entry could no longer…"
+description: "A REPOSITORY PROGRAM, FUNCTION, CLASS or INTERFACE specifier without an AS phrase does not say which unit it names: two or more units of the compilation group…"
 sidebar:
   order: 123
 ---
@@ -11,36 +11,41 @@ sidebar:
 ## What it reports
 
 <!-- generated:summary -->
-### `function-id-duplicated`
+### `repository-word-names-several-units`
 
 - **Severity:** error
-- **Reported by:** the descriptor `function-id-duplicated`
-- **Rule:** ISO [§2023:8.4.6.7](../../../standard/2023/clause-8-4/#8-4-6-7)
-- **At `--std 85`:** Function definitions (FUNCTION-ID), user-defined functions, program and function prototypes, ADDRESS OF PROGRAM and FUNCTION, and program- and function-pointers are not in ANSI X3.23-1985, whose only functions are the intrinsic functions of its 1989 amendment, so the 1985 text has no rule of them.
+- **Reported by:** the descriptor `repository-word-names-several-units`
+- **Rule:** ISO [§2023:12.3.8.3 SR6](../../../standard/2023/clause-12/#12-3-8-3-sr6)/SR9/SR10/SR14 / [§2023:8.4.2.1](../../../standard/2023/clause-8-4/#8-4-2-1)
+- **At `--std 85`:** The REPOSITORY paragraph, its specifiers and the external repository are not in ANSI X3.23-1985, so the 1985 text has no rule of them.
 
-Two function definitions, or two function prototypes, of one compilation group share a user-function-name, which a REPOSITORY paragraph entry could no longer name unambiguously ([§2023:8.4.6.7](../../../standard/2023/clause-8-4/#8-4-6-7), scope of user-function-names).
+A REPOSITORY PROGRAM, FUNCTION, CLASS or INTERFACE specifier without an AS phrase does not say which unit it names: two or more units of the compilation group or of the external repository declare its word with different externalized names, and none is externalized as the word itself. ISO [§2023:12.3.8.3 SR14](../../../standard/2023/clause-12/#12-3-8-3-sr14), SR10, SR6 and SR9 let the word name a program, a function, a class or an interface; no rule says which of several is meant, and [§2023:8.4.2.1](../../../standard/2023/clause-8-4/#8-4-2-1) asks for a reference that uniquely identifies the resource. A prototype and the definition of one externalized name are one unit. The specifier's AS phrase says which: PROGRAM P AS "A".
 <!-- /generated:summary -->
 
 ## Cause and fix
 
 <!-- hand:cause -->
-Two function definitions, or two function prototypes, in one compilation group have the same function name, though
-their AS phrases give them different externalized names. A REPOSITORY paragraph names a function by its
-user-function-name, which may be referenced in the REPOSITORY paragraph of any source element that follows the
-function definition ([§2023:8.4.6.7](../../../standard/2023/clause-8-4/#8-4-6-7)), so a second function of the same
-name leaves such an entry without one meaning. Two definitions with the same name and no AS phrase also externalize the
-same name, which is reported as [COBOL2213](../cobol2213/).
+A REPOSITORY entry writes a word without an AS phrase, and two or more units of its kind have that word as their name:
+programs, functions, classes or interfaces, in the compilation group, in the external repository, or one in each. Their AS
+phrases give them different externalized names, and none is externalized as the word itself, so nothing says which one the
+entry names. The standard lets the word be the name of a program
+([§2023:12.3.8.3 SR14](../../../standard/2023/clause-12/#12-3-8-3-sr14)), a function
+([SR10](../../../standard/2023/clause-12/#12-3-8-3-sr10)), a class or an interface, and it does not rank several of them. WiseOwl
+COBOL chooses none.
 
-User-defined functions are COBOL-2002 and later.
+Two functions, or two outermost programs, with one name and different externalized names are legal. A prototype and the
+definition with the same externalized name are one unit, and so are a unit of the compilation group and its entry in the
+repository. When one unit is externalized as the word, the entry names that one and the compiler warns
+([COBOL2969](../cobol2969/)).
 
-To fix it, give each function its own name in its FUNCTION-ID paragraph, and name each one in the REPOSITORY paragraph
-of the programs that activate it.
+To fix it, write the AS phrase that selects the unit you mean. The message lists one for each. Or give each unit a name of
+its own.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-This compilation group defines two functions named `SCALE-IT`:
+This compilation group defines two functions named `SCALE-IT`, and the program's REPOSITORY entry does not say which one it
+means:
 
 ```cobol edition=2023 format=fixed expect=COBOL1508
        IDENTIFICATION DIVISION.
@@ -65,13 +70,27 @@ This compilation group defines two functions named `SCALE-IT`:
            COMPUTE N-OUT = N-IN * 3
            GOBACK.
        END FUNCTION SCALE-IT.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPROG.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           FUNCTION SCALE-IT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT          PIC 9(3) VALUE 21.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY FUNCTION SCALE-IT(AMOUNT)
+           STOP RUN.
+       END PROGRAM MAINPROG.
 ```
 
-The corrected group names the functions `DOUBLE-IT` and `TRIPLE-IT`, and the program activates each by its name:
+The corrected entry selects the function externalized `"TRIPLE"`:
 
 ```cobol edition=2023 format=fixed
        IDENTIFICATION DIVISION.
-       FUNCTION-ID. DOUBLE-IT.
+       FUNCTION-ID. SCALE-IT AS "DOUBLE".
        DATA DIVISION.
        LINKAGE SECTION.
        01  N-IN            PIC 9(3).
@@ -80,9 +99,9 @@ The corrected group names the functions `DOUBLE-IT` and `TRIPLE-IT`, and the pro
        MAIN-PARAGRAPH.
            COMPUTE N-OUT = N-IN * 2
            GOBACK.
-       END FUNCTION DOUBLE-IT.
+       END FUNCTION SCALE-IT.
        IDENTIFICATION DIVISION.
-       FUNCTION-ID. TRIPLE-IT.
+       FUNCTION-ID. SCALE-IT AS "TRIPLE".
        DATA DIVISION.
        LINKAGE SECTION.
        01  N-IN            PIC 9(3).
@@ -91,27 +110,24 @@ The corrected group names the functions `DOUBLE-IT` and `TRIPLE-IT`, and the pro
        MAIN-PARAGRAPH.
            COMPUTE N-OUT = N-IN * 3
            GOBACK.
-       END FUNCTION TRIPLE-IT.
+       END FUNCTION SCALE-IT.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MAINPROG.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        REPOSITORY.
-           FUNCTION DOUBLE-IT
-           FUNCTION TRIPLE-IT.
+           FUNCTION SCALE-IT AS "TRIPLE".
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  AMOUNT          PIC 9(3) VALUE 21.
        PROCEDURE DIVISION.
        MAIN-PARAGRAPH.
-           DISPLAY FUNCTION DOUBLE-IT(AMOUNT)
-           DISPLAY FUNCTION TRIPLE-IT(AMOUNT)
+           DISPLAY FUNCTION SCALE-IT(AMOUNT)
            STOP RUN.
        END PROGRAM MAINPROG.
 ```
 
 ```text title="Output"
-0042
 0063
 ```
 <!-- /hand:example -->

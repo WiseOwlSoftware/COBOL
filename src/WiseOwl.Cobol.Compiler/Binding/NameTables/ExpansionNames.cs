@@ -1,8 +1,11 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Repository;
 using WiseOwl.Cobol.Compiler.Oo;
 using WiseOwl.Cobol.Frontend.Parsing;
+using WiseOwl.Cobol.Runtime.Repository;
 
 namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 
@@ -27,20 +30,23 @@ using Core = CobolParserCore;
 /// </summary>
 internal sealed class ExpansionNames
 {
-    /// <summary>The names of a group with no parameterized definition and no EXPANDS phrase: nothing is parameterized or
-    /// expanded. Never written to.</summary>
-    internal static readonly ExpansionNames None = new();
-
     /// <summary>The group's written parameterized definitions, by their name.</summary>
     private readonly Dictionary<CobolName, OoExpansion.Skeleton> _skeletons = [];
 
-    /// <summary>The parameterized definitions another group published that an EXPANDS phrase named, by their externalized name, and the
-    /// words the phrases' paragraphs give them.</summary>
+    /// <summary>The parameterized definitions another group published that an EXPANDS phrase named, by their externalized name.</summary>
     private readonly Dictionary<CobolName, OoExpansion.Skeleton> _importedSkeletons = [];
-    private readonly HashSet<CobolName> _importedWords = [];
 
-    /// <summary>The externalized name of each written definition that is not parameterized, by its name.</summary>
-    private readonly Dictionary<CobolName, string> _writtenIdentities = [];
+    /// <summary>The group's written definitions by their name, the parameterized ones with the others.</summary>
+    private readonly Dictionary<CobolName, Written> _written = [];
+
+    /// <summary>A written definition: its name as written, its externalized name and what it defines.</summary>
+    private sealed record Written(string Name, string Identity, bool IsInterface, bool IsParameterized);
+
+    /// <summary>The externalized name each EXPANDS phrase of the group states, with the kind it expands.</summary>
+    private readonly HashSet<(string Identity, bool IsInterface)> _expansionIdentities = [];
+
+    /// <summary>What each class-specifier and interface-specifier names (<see cref="Specified"/>), answered once.</summary>
+    private readonly Dictionary<Core.RepositoryEntryContext, SpecifiedClass> _specified = new(ReferenceEqualityComparer.Instance);
 
     /// <summary>Every name an actual parameter may resolve to as a class (the written plain classes and every class expansion
     /// name) and as an interface.</summary>
@@ -61,26 +67,44 @@ internal sealed class ExpansionNames
     internal OoExpansion.Skeleton? WrittenSkeleton(ParserRuleContext? word) =>
         word is null || _skeletons.Count == 0 ? null : _skeletons.GetValueOrDefault(NameKeys.Key(word.GetText()));
 
-    /// <summary>The written parameterized definition whose externalized name is <paramref name="identity"/> (§2023:12.3.8.4 GR2), or null:
-    /// step 1 of determination D-R3 for the target of an EXPANDS phrase.</summary>
-    internal OoExpansion.Skeleton? SkeletonExternalized(string identity) =>
-        _skeletons.Values.FirstOrDefault(s => s.Source is { } source && Runtime.ExternalizedNames.Same(source.Identity, identity));
+    /// <summary>The written parameterized class (or, <paramref name="isInterface"/>, interface) whose externalized name is
+    /// <paramref name="identity"/>, or null.</summary>
+    internal OoExpansion.Skeleton? SkeletonExternalized(string identity, bool isInterface) =>
+        _skeletons.Values.FirstOrDefault(s => s.IsInterface == isInterface && s.Source is { } source && Runtime.ExternalizedNames.Same(source.Identity, identity));
 
-    /// <summary>The written parameterized definition a class-specifier or interface-specifier of <paramref name="word"/> names, writing the
-    /// literal <paramref name="externalized"/> or none (null): the one externalized so, else, without a literal, the one that declares
-    /// the word (§2023:12.3.8.3 SR6 and SR9; determination D-R3, <see cref="RepositoryNameRule"/>); or null.</summary>
-    internal OoExpansion.Skeleton? SpecifiedSkeleton(string word, string? externalized) =>
-        _skeletons.Count == 0 ? null
-        : RepositoryNameRule.Answer(externalized is not null, () => SkeletonExternalized(externalized ?? word),
-            () => SkeletonOfWord(word));
+    /// <summary>What a class-specifier or interface-specifier names: the <paramref name="Unit"/> determination D-R3 selects, and whether it
+    /// is a parameterized definition, which only an EXPANDS phrase of the REPOSITORY paragraph may use (§2023:12.3.8.4 GR1, GR7).</summary>
+    internal sealed record SpecifiedClass(SpecifiedUnit Unit, bool IsParameterized);
 
-    /// <summary>The written parameterized definition whose CLASS-ID or INTERFACE-ID declares <paramref name="word"/>, or null.</summary>
-    internal OoExpansion.Skeleton? SkeletonOfWord(string word) => _skeletons.GetValueOrDefault(NameKeys.Key(word));
+    /// <summary>⛔ WHICH CLASS OR INTERFACE A REPOSITORY SPECIFIER NAMES, ANSWERED ONCE for the EXPANDS phrases (<see cref="OoExpansion"/>) and
+    /// for every reference (<see cref="ObjectClassNames"/>): determination D-R3 (<see cref="RepositoryNameRule.Select"/>) for the class-specifier
+    /// or interface-specifier <paramref name="entry"/> of <paramref name="word"/>, writing the literal <paramref name="literal"/> or none, over
+    /// the definitions of the group, parameterized and not, the expansions it asks for, the standard classes and interfaces
+    /// (§2023:16.1, §2023:16.2) and the external repository (<paramref name="importer"/>). A specifier with an EXPANDS phrase names the
+    /// expansion it creates (§2023:12.3.8.4 GR5, GR8), so it has no other answer.</summary>
+    internal SpecifiedClass Specified(Core.RepositoryEntryContext entry, string word, string? literal, IOoImporter? importer)
+    {
+        if (_specified.TryGetValue(entry, out var known)) return known;
+        if (entry.expandsPhrase() is not null) return _specified[entry] = new SpecifiedClass(new SpecifiedUnit(literal ?? word, []), IsParameterized: false);
+        bool isInterface = entry.INTERFACE() is not null;
+        var unit = RepositoryNameRule.Select(word, literal, name => IsParameterized(name) is not null, Declaring);
+        return _specified[entry] = new SpecifiedClass(unit, unit.ExternalizedName is { } selected && IsParameterized(selected) == true);
 
-    /// <summary>Whether a specifier of <paramref name="word"/>, writing the literal <paramref name="externalized"/> or none, names a
-    /// written parameterized definition (<see cref="SpecifiedSkeleton"/>). One of the external repository is the importer's answer
-    /// (<see cref="RepositorySpecifierAnswers"/>).</summary>
-    internal bool SpecifiesParameterized(string word, string? externalized) => SpecifiedSkeleton(word, externalized) is not null;
+        // Whether the class or interface externalized `name` is parameterized: the group's, the implementation's, then the repository's; null: none is.
+        bool? IsParameterized(string name) =>
+            _written.Values.FirstOrDefault(w => w.IsInterface == isInterface && Runtime.ExternalizedNames.Same(w.Identity, name)) is { } written ? written.IsParameterized
+            : _expansionIdentities.Any(e => e.IsInterface == isInterface && Runtime.ExternalizedNames.Same(e.Identity, name)) || OoStandardClasses.IsStandard(name, isInterface) ? false
+            : importer?.Published(name, isInterface, entry) is { } kind ? kind is RepositoryUnitKind.ParameterizedClass or RepositoryUnitKind.ParameterizedInterface
+            : null;
+
+        IEnumerable<NamedUnit> Declaring()
+        {
+            if (_written.GetValueOrDefault(NameKeys.Key(word)) is { } own && own.IsInterface == isInterface)
+                yield return new NamedUnit(own.Identity, GroupUnitOrigin.DescribeGroupUnit(
+                    $"the {(own.IsParameterized ? "parameterized " : "")}{RepositoryIndexCache.KindWord(isInterface ? RepositoryFamily.Interface : RepositoryFamily.Class)}", own.Name, own.Identity));
+            foreach (var published in importer?.Declaring(word, isInterface) ?? []) yield return published;
+        }
+    }
 
     /// <summary>The written parameterized definitions, in the order declared.</summary>
     internal IEnumerable<OoExpansion.Skeleton> WrittenSkeletons => _skeletons.Values;
@@ -89,37 +113,26 @@ internal sealed class ExpansionNames
     internal bool HasWrittenSkeletons => _skeletons.Count != 0;
 
     /// <summary>The published parameterized definition of the externalized name <paramref name="identity"/> that an EXPANDS phrase already
-    /// read, which <paramref name="word"/>, the target of another, names too; or null.</summary>
-    internal OoExpansion.Skeleton? ImportedSkeleton(ParserRuleContext word, string identity)
-    {
-        var known = _importedSkeletons.GetValueOrDefault(NameKeys.Key(identity));
-        if (known is not null) _importedWords.Add(NameKeys.Key(word.GetText()));
-        return known;
-    }
+    /// read; or null.</summary>
+    internal OoExpansion.Skeleton? ImportedSkeleton(string identity) => _importedSkeletons.GetValueOrDefault(NameKeys.Key(identity));
 
-    /// <summary>Record the published parameterized definition read for the EXPANDS target <paramref name="word"/>, under its externalized
-    /// name.</summary>
-    internal void DeclareImportedSkeleton(ParserRuleContext word, OoExpansion.Skeleton skeleton)
-    {
-        _importedSkeletons[NameKeys.Key(skeleton.Source!.Identity)] = skeleton;
-        _importedWords.Add(NameKeys.Key(word.GetText()));
-    }
+    /// <summary>Record a published parameterized definition an EXPANDS phrase read, under its externalized name.</summary>
+    internal void DeclareImportedSkeleton(OoExpansion.Skeleton skeleton) => _importedSkeletons[NameKeys.Key(skeleton.Source!.Identity)] = skeleton;
 
-    /// <summary>Whether <paramref name="word"/> names a parameterized definition, written in the group or read from the
-    /// repository: one that "may be specified only in the REPOSITORY paragraph" (§2023:12.3.8.4 GR1).</summary>
-    internal bool IsParameterized(string word) =>
-        (_skeletons.Count != 0 || _importedWords.Count != 0)
-        && (_skeletons.ContainsKey(NameKeys.Key(word)) || _importedWords.Contains(NameKeys.Key(word)));
+    /// <summary>Whether a parameterized definition of the group declares <paramref name="word"/>: what a word no specifier declares
+    /// says of itself (a specifier's word names what <see cref="Specified"/> answers).</summary>
+    internal bool DeclaresParameterized(string word) => _written.GetValueOrDefault(NameKeys.Key(word)) is { IsParameterized: true };
 
-    /// <summary>Record that the written definition <paramref name="word"/>, which is not parameterized, is externalized as
-    /// <paramref name="identity"/>.</summary>
-    internal void DeclareWrittenIdentity(string word, string identity) => _writtenIdentities.TryAdd(NameKeys.Key(word), identity);
+    /// <summary>Record the written definition <paramref name="name"/> (as written) and what it is externalized as; the first of a word stands,
+    /// and a second is refused (COBOL0820).</summary>
+    internal void DeclareWritten(ParserRuleContext name, string identity, bool isInterface, bool isParameterized) =>
+        _written.TryAdd(NameKeys.Key(name.GetText()), new Written(WrittenSource.Of(name), identity, isInterface, isParameterized));
 
-    /// <summary>Whether a written definition that is not parameterized is externalized as <paramref name="identity"/>.</summary>
-    internal bool WritesIdentity(string identity) => _writtenIdentities.Values.Any(i => Runtime.ExternalizedNames.Same(i, identity));
+    /// <summary>Record the externalized name an EXPANDS phrase of the group gives the expansion it asks for.</summary>
+    internal void DeclareExpansionIdentity(string identity, bool isInterface) => _expansionIdentities.Add((identity, isInterface));
 
     /// <summary>The externalized name of the written definition <paramref name="word"/> that is not parameterized, or null.</summary>
-    internal string? WrittenIdentity(string word) => _writtenIdentities.GetValueOrDefault(NameKeys.Key(word));
+    internal string? WrittenIdentity(string word) => _written.GetValueOrDefault(NameKeys.Key(word)) is { IsParameterized: false } written ? written.Identity : null;
 
     /// <summary>Declare <paramref name="word"/> as a class (or, <paramref name="isInterface"/>, an interface) an actual parameter
     /// may name: a written plain definition, or an expansion's name.</summary>

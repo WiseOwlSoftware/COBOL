@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
+using WiseOwl.Cobol.Compiler.Binding.Repository;
 using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
@@ -32,7 +33,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// times). A table that merges a prototype with a definition of the same WORD would drop the
 /// prototype's <c>AS literal-1</c> (§2023:11.5.4 GR2: literal-1 "is the name of the function prototype that is
 /// externalized to the operating environment") whenever a definition happens to share its word. The WORD has one
-/// job: the candidates <see cref="ProgramsByWord"/> and <see cref="FunctionsByWord"/> list for D-R3 steps 2 and 3
+/// job: the candidates <see cref="Declaring"/> lists for D-R3 steps 2 and 3
 /// (§2023:12.3.8.3 SR14, SR10), the units the group tier of the symbol table keys under the word
 /// (<see cref="ProcedureUnitNames.Named"/>), read here in the rule's order.</para>
 /// </summary>
@@ -84,16 +85,9 @@ internal sealed class GroupRepositoryProvider : IRepositoryProvider
         Find(_functions, Externalized(externalizedName), position) is { } u ? FunctionAnswerOf(u) : null;
 
     /// <inheritdoc/>
-    public IEnumerable<ProgramAnswer> ProgramsByWord(string word, int position, string? otherThan) =>
-        ByWord(word, functions: false, position, otherThan).Select(ProgramAnswerOf);
-
-    /// <inheritdoc/>
-    public IEnumerable<FunctionAnswer> FunctionsByWord(string word, int position, string? otherThan) =>
-        ByWord(word, functions: true, position, otherThan).Select(FunctionAnswerOf);
-
-    private IEnumerable<BoundUnit> ByWord(string word, bool functions, int position, string? otherThan) =>
-        Candidates(_unitNames.Named(word, functions), static _ => true, position)
-            .Where(u => otherThan is null || !ExternalizedNames.Same(u.ExternalizedName, otherThan));   // D-R3 step 3: a DIFFERENT unit
+    public IEnumerable<NamedUnit> Declaring(RepositoryFamily family, string word, int position) =>
+        Candidates(_unitNames.Named(word, functions: family == RepositoryFamily.Function), static _ => true, position)
+            .Select(u => new NamedUnit(u.ExternalizedName, new GroupUnitOrigin(u).Describe(RepositoryIndexCache.KindWord(family))));
 
     /// <summary>The user-defined functions a source element at <paramref name="position"/> can see by WORD, without a
     /// REPOSITORY entry resolving them: every function unit that may supply details as of the element, in D-R3 step 2's order

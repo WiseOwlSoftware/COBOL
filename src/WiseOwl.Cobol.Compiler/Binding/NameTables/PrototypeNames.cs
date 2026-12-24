@@ -253,24 +253,24 @@ internal sealed class PrototypeNames(ElementEntries entries)
     }
 
     /// <summary>The REPOSITORY entry of the PROGRAM specifier declaring <paramref name="name"/> whose <c>AS literal-3</c> was refused
-    /// (§2023:12.3.8.3 SR2), or null: a reference to the word is that refusal's cascade, and its binder, not the table, asks
+    /// (§2023:12.3.8.3 SR2) or whose word several programs declare (COBOL1508), or null: a reference to the word is that refusal's cascade, and its binder, not the table, asks
     /// <see cref="EditionContext.NoteCauseReportedAtEntry(object)"/> with this entry to answer for the refusal it builds
     /// (DESIGN-architecture-review section 8.3 (10) step 7). The twin of <see cref="FunctionPrototypeReference.Specifier"/>.</summary>
-    internal ParserRuleContext? LiteralRefusedProgramSpecifier(string name) =>
-        _refusedProgramSpecifiers.TryGetValue(NameKeys.Key(name), out var refusal) && refusal.Why == ProgramSpecifierRefusal.Literal3
+    internal ParserRuleContext? RefusedProgramSpecifier(string name) =>
+        _refusedProgramSpecifiers.TryGetValue(NameKeys.Key(name), out var refusal) && refusal.Why is ProgramSpecifierRefusal.Literal3 or ProgramSpecifierRefusal.SeveralUnits
             ? refusal.Entry : null;
 
     /// <summary>WHY <paramref name="name"/> is no program prototype here, the one sentence <c>CallBinder.ResolvePrototype</c>
     /// (COBOL1760) and the ADDRESS OF PROGRAM operand of <c>SetBinder</c> (COBOL2157) add to their refusals. A word a
     /// specifier DECLARES is never called "neither declared"; the two routes to a declared word with no prototype
     /// that this sentence names are different refusals, and only the first is REPO-1. The third route reports nothing here
-    /// (<see cref="LiteralRefusedProgramSpecifier"/>):
+    /// (<see cref="RefusedProgramSpecifier"/>):
     /// <list type="number">
     /// <item>no provider answers the specifier (§2023:12.3.8.3 SR14) and COBOL5962 is reported where it is written;</item>
     /// <item>the same, but the external repository holds an entry whose own finding refuses it, which suppresses REPO-1
     /// (<c>RepositoryResolver.ReportUnanswered</c>): the sentence then names no REPO-1 and no code;</item>
-    /// <item>the specifier's AS literal-3 was refused (§2023:12.3.8.3 SR2), so it registered no row at all, and its reference is
-    /// the silent cascade of that refusal.</item>
+    /// <item>the specifier's AS literal-3 was refused (§2023:12.3.8.3 SR2), so it registered no row at all, or several programs
+    /// declare its word (COBOL1508), and its reference is the silent cascade of that refusal.</item>
     /// </list></summary>
     internal string WhyNoPrototype(string name, EditionInfo edition)
     {
