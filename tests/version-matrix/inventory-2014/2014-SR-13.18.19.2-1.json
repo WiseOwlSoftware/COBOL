@@ -3,6 +3,6 @@
  "rule-digest": "adc5d00b01d1",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindEntry",
- "test-ref": "conformance:cases/13.18.19@2014-DYNAMIC-LENGTH-clause/2014-SR-13_18_19_2-1; conformance:cases/13.18.19-DYNAMIC-LENGTH/SR-13_18_19_3-1; conformance:cases/13.18.2-ANY-LENGTH/pb1210_dynamic_length_count_one_spellings; conformance-test:DynamicLengthTests.CountOneForm_Accepted; conformance-test:DynamicLengthTests.NumericPicture_Rejected1561; conformance-test:DynamicLengthTests.BooleanPicture_Rejected1561; conformance-test:DynamicLengthTests.CountGreaterThanOne_Rejected1561",
+ "test-ref": "conformance:cases/13.18.19@2014-DYNAMIC-LENGTH-clause/2014-SR-13_18_19_2-1; conformance:cases/13.18.19-DYNAMIC-LENGTH/SR-13_18_19_3-1; conformance:cases/13.18.2-ANY-LENGTH/pb1210_dynamic_length_count_one_spellings; conformance-test:DynamicLengthTests.CountOneForm_Accepted; conformance-test:DynamicLengthTests.NumericPicture_Rejected1561; conformance-test:DynamicLengthTests.BooleanPicture_Rejected1561; conformance-test:DynamicLengthTests.CountGreaterThanOne_Rejected1561; conformance:cases/13.18.19-DYNAMIC-LENGTH/pb4545_dynamic_length_item",
  "notes": "§2014:13.18.19.2 SR1. One N or X in any spelling accepted (SR-13_18_19_3-1, pb1210_dynamic_length_count_one_spellings, DynamicLengthTests.CountOneForm_Accepted); numeric, boolean and two-position PICTUREs refused (DynamicLengthTests, at 2014); an omitted PICTURE refused even with a VALUE that implies one (the placed program, COBOL1561)."
 }

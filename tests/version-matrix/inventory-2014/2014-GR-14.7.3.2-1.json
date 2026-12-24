@@ -3,6 +3,6 @@
  "rule-digest": "0fe5ad5129b9",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#RoundingOf; src/WiseOwl.Cobol.Compiler/Binding/RoundingModes.cs#Map",
- "test-ref": "conformance:cases/11.9.6-DEFAULT-ROUNDED/options_default_rounded; conformance:cases/14.7.4-ROUNDED/GR-14_7_4_3-1; conformance:cases/14.7.4-ROUNDED/rounded_modes; conformance:cases/14.7.4-ROUNDED/pb7714_truncation_rounds_by_default_rounded_mode",
+ "test-ref": "conformance:cases/11.9.6-DEFAULT-ROUNDED/options_default_rounded; conformance:cases/14.7.4-ROUNDED/GR-14_7_4_3-1; conformance:cases/14.7.4-ROUNDED/rounded_modes; conformance:cases/14.7.4-ROUNDED/pb7714_truncation_rounds_by_default_rounded_mode; conformance:cases/14.7.4-ROUNDED/pb4538_rounded_into_packed_decimal",
  "notes": "§2014:14.7.3.2 GR1. Arms: ROUNDED without MODE takes the DEFAULT ROUNDED clause (2.5 gives 2 under NEAREST-EVEN, options_default_rounded); without the clause it is NEAREST-AWAY-FROM-ZERO (rounded_modes DEFLT=2.3). The DEFAULT ROUNDED clause is §2014:11.9.5."
 }
