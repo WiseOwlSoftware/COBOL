@@ -5,6 +5,7 @@
       *> accept: {from: 2014}
       *> requires: [A.3-14, A.3-17, A.4.11]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> PB8252 - ROUNDED MODE IS PROHIBITED in a report SOURCE clause
       *> and a value too far from zero for the printable item.

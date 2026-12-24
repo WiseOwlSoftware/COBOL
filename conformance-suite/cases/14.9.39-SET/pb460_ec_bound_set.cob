@@ -7,6 +7,7 @@
 *> accept: {from: 2014}
 *> requires: [A.4.4]
 *> source-format: free
+*> portable: unverified
 *>---
       *> kb/Work PB460 - EC-BOUND-SET, the explicit-SET arm of a dynamic-capacity table's expected
       *> capacity, had NO raise site: FUNCTION EXCEPTION-STATUS stayed blank and a USE declarative never

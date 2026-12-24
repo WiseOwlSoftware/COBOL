@@ -3,6 +3,7 @@
       *> rules: [GR-8.8.1.2-3, GR-14.7.4.3-2, 2014-GR-11.9.9.2-1]
       *> accept: {from: 2002}
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> kb/Work PB3538 branch review finding R1-1: a nested quotient
       *> whose dividend is a function value has no digit bound of its

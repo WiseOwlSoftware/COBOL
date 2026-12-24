@@ -6,6 +6,7 @@
       *> accept: [85, 2014]
       *> requires: [2014-A.4.10]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> kb/Work PB643 - RESERVE integer-1 AREAS on every organization:
       *> the areas are allocated (sequential: the connector's reader and

@@ -3,6 +3,7 @@
       *> rules: [GR-14.9.48.4-18, 2014-GR-14.9.44.3-18]
       *> accept: {from: 2002}
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> PB1907 -- UNSTRING overlap through CALL BY REFERENCE: the
       *> sending and receiving LINKAGE items are one storage area.

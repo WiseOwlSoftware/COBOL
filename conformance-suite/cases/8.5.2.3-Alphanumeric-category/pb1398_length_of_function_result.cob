@@ -5,6 +5,7 @@
       *>    2014-GR-15.2-3, 2014-RV-15.12.3-1]
       *> accept: [2002, 2014]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> kb/Work PB1398 - a function-identifier is the data item its
       *> type (ISO 15.2) describes, so ISO 15.50.3 r1 and 15.14.3 r1

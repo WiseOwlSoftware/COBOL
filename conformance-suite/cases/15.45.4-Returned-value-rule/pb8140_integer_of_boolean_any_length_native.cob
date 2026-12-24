@@ -4,6 +4,7 @@
       *>    RV-15.13.4-1, DOC-A.1-123]
       *> accept: {from: 2002}
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> kb/Work PB8140 - the returned value of INTEGER-OF-BOOLEAN is
       *> "the unsigned binary value represented by the same bit

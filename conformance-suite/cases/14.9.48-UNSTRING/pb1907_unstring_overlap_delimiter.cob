@@ -4,6 +4,7 @@
       *>    2014-GR-14.9.44.3-7]
       *> accept: {from: 2002}
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> PB1907 -- UNSTRING overlap: identifier-2 (DELIMITED BY) shares
       *> storage with identifier-4 (INTO).

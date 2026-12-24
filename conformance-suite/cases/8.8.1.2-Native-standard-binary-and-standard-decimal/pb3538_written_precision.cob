@@ -3,8 +3,9 @@
       *> rules: [GR-8.8.1.2-3, GR-8.3.3.3.3-5]
       *> accept: {from: 2014}
       *> source-format: fixed
+      *> portable: unverified
       *>---
-      *> NOT PORTABLE AT 2023: the outcome rests on the implementor's
+      *> NOT PORTABLE: the outcome rests on the implementor's
       *> native intermediate precision for a nested quotient (fraction
       *> digits + 14) (§2023:8.8.1.3).
       *> kb/Work PB3538 branch review finding R4-1: a nested quotient

@@ -4,8 +4,9 @@
       *>    2014-GR-14.7.5-1]
       *> accept: {from: 2002}
       *> source-format: fixed
+      *> portable: unverified
       *>---
-      *> NOT PORTABLE AT 2023: the qualifiers of items included in a
+      *> NOT PORTABLE: the qualifiers of items included in a
       *> RENAMES THROUGH alias, used to match CORRESPONDING pairs, are
       *> not defined by the standard (§2023:14.7.6 GR1).
       *> kb/Work PB966 - MOVE CORRESPONDING THROUGH A LEVEL-66 ALIAS.

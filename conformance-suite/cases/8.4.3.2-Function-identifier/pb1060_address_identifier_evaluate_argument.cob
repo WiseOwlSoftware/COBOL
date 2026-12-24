@@ -4,6 +4,7 @@
 *>    AR-15.50.3-1, 2002-AR-15.39.2-1, 2014-SR-8.4.2.2.2-10]
 *> accept: [2002, 2014]
 *> source-format: free
+*> portable: unverified
 *>---
       *> kb/Work PB1060 - an ADDRESS-IDENTIFIER (ISO/IEC 1989:2023 8.4.3.1.2
       *> identifier Format 9) is an identifier in two more operand positions:

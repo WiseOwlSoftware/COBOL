@@ -4,6 +4,7 @@
       *>    GR-14.7.5-p6, 2014-GR-14.7.4-3, 2014-GR-14.9.11.3-6]
       *> accept: {from: 2002}
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> PB3869 (retired) - an arithmetic statement written with ONLY a
       *> NOT ON SIZE ERROR phrase, checking not enabled.

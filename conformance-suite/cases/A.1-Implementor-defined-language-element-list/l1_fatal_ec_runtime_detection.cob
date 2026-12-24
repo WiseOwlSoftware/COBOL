@@ -5,6 +5,7 @@
 *> accept: {from: 2002}
 *> requires: [A.4.12]
 *> source-format: free
+*> portable: unverified
 *>---
       *> ISO §2023:14.6.13.1.3 GR8 / A.1 item 69 — fatal ECs detected at run time, code always produced
       *> RULE (§2023:14.6.13.1.3 GR8, last paragraph; cite.py OK): "If checking

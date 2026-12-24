@@ -4,6 +4,7 @@
       *> accept: {from: 2002}
       *> requires: [A.3-15, A.4.14]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> ISO §2023:13.18.11.4 GR4 applies GR2 and GR3 to each subordinate
       *> elementary item of the group; GR3 checks "each character of the

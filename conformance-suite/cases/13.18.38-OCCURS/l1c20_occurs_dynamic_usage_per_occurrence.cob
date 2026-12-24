@@ -5,6 +5,7 @@
       *> accept: {from: 2014}
       *> requires: [A.3-15, A.3-23, A.4.4]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> ISO §2023:13.18.38.4 GR1 — the USAGE clause of an OCCURS DYNAMIC
       *> (format 4) entry applies to each occurrence: every element of

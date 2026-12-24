@@ -5,6 +5,7 @@
       *> accept: [2002, 2014]
       *> requires: [2002-B.3-16, 2002-B.3-24, 2002-B.3-28, 2014-A.3-26, 2014-A.4.6]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> ISO §2023:9.1.13.8 GR3 — I-O status 53: the run unit's record-lock
       *> maximum (255, CONFORMANCE.md DOC-A.1-154) is reached.

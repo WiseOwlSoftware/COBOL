@@ -3,6 +3,7 @@
 *> rules: [AR-15.16.3-2, DOC-A.1-90, 2014-AR-15.15.2-2]
 *> accept: [2002, 2014]
 *> source-format: free
+*> portable: unverified
 *>---
       *> ISO §2023:15.16.3 AR2 FUNCTION CHAR-NATIONAL - "The value of argument-1 shall be greater than zero and less
       *> than or equal to the number of positions in the national program collating sequence." This is the

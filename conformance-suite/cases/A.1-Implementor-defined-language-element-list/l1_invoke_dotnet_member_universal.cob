@@ -5,6 +5,7 @@
       *> accept: [2002, 2014]
       *> requires: [2014-A.4.11]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> ISO §2023:14.9.23.4 GR2b — a non-COBOL method is never invoked:
       *> the universal-receiver arm of the DOC-A.1-101 determination.

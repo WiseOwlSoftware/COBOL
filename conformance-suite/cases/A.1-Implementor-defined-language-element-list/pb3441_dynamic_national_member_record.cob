@@ -4,6 +4,7 @@
 *> accept: [2014]
 *> requires: [2014-A.4.4]
 *> source-format: free
+*> portable: unverified
 *>---
       *> kb/Work PB3441 - a RECORD holding a DYNAMIC-LENGTH NATIONAL item round-trips through a sequential file, with its
       *> member lengths and with characters past ISO 8859-1, in both forms of the record (determinations D-FRA (v) and

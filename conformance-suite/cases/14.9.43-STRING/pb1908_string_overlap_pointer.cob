@@ -4,6 +4,7 @@
       *>    2014-GR-14.9.39.3-10]
       *> accept: [2002, 2014]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> PB1908 -- STRING overlap: the POINTER item (identifier-4)
       *> shares storage with the receiving item (identifier-3), or

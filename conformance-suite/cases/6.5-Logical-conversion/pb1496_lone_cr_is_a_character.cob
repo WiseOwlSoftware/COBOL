@@ -4,6 +4,7 @@
 *>    2014-DOC-A.1-137, 2014-SR-6.1-3, 2014-SR-6.4.3-p2]
 *> accept: {from: 2014}
 *> source-format: free
+*> portable: unverified
 *>---
 *> ISO/IEC 1989:2023 6.1 3) b): the implementor specifies the control characters that
 *> terminate a free-form line and whether they may appear in comments and literals.
