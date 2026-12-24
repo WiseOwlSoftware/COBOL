@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb7833-class-literal-names-nothing
       *> rules: [SR-12.3.8.3-6, 2014-SR-12.3.7.2-6, 2002-SR-12.2.7.2-6]
-      *> flag: {kind: syntax, at: [2002, 2014]}
+      *> flag: {kind: syntax, at: {from: 2002}}
       *> control: pb7833-class-literal-names-nothing-control
       *> requires: [A.4.10]
       *> source-format: fixed

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb7833-class-name-names-nothing-control
-      *> rules: [2002-SR-12.2.7.2-6, 2014-SR-12.3.7.2-6]
-      *> accept: [2002, 2014]
+      *> rules: [2002-SR-12.2.7.2-6, 2014-SR-12.3.7.2-6, SR-12.3.8.3-6]
+      *> accept: {from: 2002}
       *> requires: [A.4.10]
       *> source-format: fixed
       *>---

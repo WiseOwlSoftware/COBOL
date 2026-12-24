@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: g2002-gr-11-2-3-3-final-class-as-superclass-control
       *> rules: [2002-GR-11.2.3-3, 2014-SR-11.3.2-5, 2014-GR-11.3.3-3,
-      *>    2014-GR-11.3-p1, 2002-SR-11.2.2-5]
-      *> accept: [2002, 2014]
+      *>    2014-GR-11.3-p1, 2002-SR-11.2.2-5, SR-11.3.3-5]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> The control of g2002-gr-11-2-3-3-final-class-as-superclass:

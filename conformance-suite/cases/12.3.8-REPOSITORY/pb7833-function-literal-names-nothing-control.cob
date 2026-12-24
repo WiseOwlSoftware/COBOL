@@ -2,7 +2,7 @@
       *> id: pb7833-function-literal-names-nothing-control
       *> rules: [SR-12.3.8.3-10, 2014-SR-12.3.7.2-10,
       *>    2002-SR-12.2.7.2-10]
-      *> accept: [2002, 2014]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> The control of pb7833-function-literal-names-nothing:

@@ -2,7 +2,7 @@
       *> id: pb7833-function-literal-names-nothing
       *> rules: [SR-12.3.8.3-10, 2014-SR-12.3.7.2-10,
       *>    2002-SR-12.2.7.2-10]
-      *> flag: {kind: syntax, at: [2002, 2014]}
+      *> flag: {kind: syntax, at: {from: 2002}}
       *> control: pb7833-function-literal-names-nothing-control
       *> source-format: fixed
       *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1-class-id-inherits-cycle-direct
       *> rules: [SR-11.3.3-4, 2014-SR-11.3.2-4, 2002-SR-11.2.2-4]
-      *> flag: {kind: syntax, at: [2002, 2014]}
+      *> flag: {kind: syntax, at: {from: 2002}}
       *> control: l1-class-id-inherits-cycle-direct-control
       *> source-format: fixed
       *>---

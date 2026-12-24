@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb7806-class-inherits-itself-cites-2002
-      *> rules: [2002-SR-11.2.2-3, 2014-SR-11.3.2-3]
-      *> flag: {kind: syntax, at: [2002, 2014]}
+      *> rules: [2002-SR-11.2.2-3, 2014-SR-11.3.2-3, SR-11.3.3-3]
+      *> flag: {kind: syntax, at: {from: 2002}}
       *> control: pb7806-class-inherits-itself-cites-2002-control
       *> source-format: fixed
       *>---

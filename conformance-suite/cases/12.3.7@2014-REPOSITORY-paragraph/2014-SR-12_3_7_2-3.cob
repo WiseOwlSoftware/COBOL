@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: 2014-SR-12_3_7_2-3
-      *> rules: [2014-SR-12.3.7.2-3]
+      *> rules: [2014-SR-12.3.7.2-3, SR-12.3.8.3-3]
+      *> flag: {kind: syntax, at: {from: 2014}}
+      *> control: 2014-SR-12_3_7_2-3-control
+      *> requires: [A.4.10]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:12.3.7.2 SR3 (REPOSITORY paragraph). A refusal: the rule
       *> forbids line 19 of the program below, and WiseOwl refuses it at
@@ -27,7 +29,7 @@
            CLASS U
            INTERFACE PIF
            CLASS ITEM
-           INTERFACE IOUT EXPANDS PIF USING ITEM.
+<<         INTERFACE IOUT EXPANDS PIF USING ITEM.
        END INTERFACE POUTER.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MAINP1.

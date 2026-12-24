@@ -2,7 +2,7 @@
       *> id: pb8551-program-literal-names-nothing-control
       *> rules: [SR-12.3.8.3-14, 2014-SR-12.3.7.2-14,
       *>    2002-SR-12.2.7.2-14]
-      *> accept: [2002, 2014]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> The control of pb8551-program-literal-names-nothing:
