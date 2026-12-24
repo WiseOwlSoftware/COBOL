@@ -16,14 +16,19 @@
       *> Each filled position is tested against one national space
       *> alone, so a fill with other characters is seen; the
       *> alphanumeric records are shown between brackets.
+      *> The records with national keys are in the order of the
+      *> national program collating sequence, an alphabet of literals
+      *> that puts D first: with no such alphabet the order of the
+      *> MERGE would be the native one, the implementor's.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MRGFILL.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        OBJECT-COMPUTER. SUITE-COMPUTER
-           PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ NAT-SEQ.
        SPECIAL-NAMES.
-           ALPHABET ISO-SEQ IS STANDARD-1.
+           ALPHABET ISO-SEQ IS STANDARD-1
+           ALPHABET NAT-SEQ FOR NATIONAL IS N"D" N"C" N"B" N"A".
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT NI ASSIGN TO "mrgflni.dat".
