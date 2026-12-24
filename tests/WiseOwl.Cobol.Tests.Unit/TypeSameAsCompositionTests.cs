@@ -13,8 +13,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// clause is (§2023:13.16.3 SR5/SR13/SR16, COBOL2510). The subject's OWN VALUE literal initializes the composed item
 /// (§2023:13.18.57.4 GR3), so it is screened against the composed PICTURE — except for the size sentence, which
 /// §2023:13.18.63.3 SR4 writes over "an explicit PICTURE clause" only.
-/// <para>The corpus pins the level arm and the positive shapes (<c>2002/w66g_pb1300_type_same_as_composition</c>,
-/// <c>negative/w66g-pb1300-composed-based-level</c>); a negative golden's <c>.err</c> is one substring, so the
+/// <para>The corpus pins the level arm and the positive shapes (<c>conformance:cases/13.18.49-SAME-AS/w66g_pb1300_type_same_as_composition</c>,
+/// <c>conformance:cases/13.16-Data-description/w66g-pb1300-composed-based-level</c>); a negative golden's <c>.err</c> is one substring, so the
 /// arms that share COBOL2510 are told apart here by the rule each message names.</para>
 /// </summary>
 public sealed class TypeSameAsCompositionTests : WiseOwlCobolTestBase

@@ -17,7 +17,7 @@ order: 4
    phrase. Witnessed
    by 43 negative-corpus programs `a42-*` (`conformance-suite/wiseowl/cases/`) and by `ScreenFacilityConstructDriftTests`, which reads
    `CobolScreen.g4` and fails when a grammar alternative has no clause row — so a clause added to the grammar
-   cannot ship un-named. At `--std 85` the posture is pinned by `negative/a42-screen-section-at-85`.
+   cannot ship un-named. At `--std 85` the posture is pinned by `conformance:wiseowl/cases/_unassigned/a42-screen-section-at-85`.
    At `--std 2002` the facility is processor-dependent rather than optional (§2002:B.3 item 1) and is not claimed
    either: §2002:3.1.5 leaves the claim to the implementor, asks that "The absence of processor-dependent elements
    from an implementation shall be specified in the implementor's user documentation" (section 11, B.3 item 1, is
@@ -33,9 +33,9 @@ order: 4
    is reserved at every edition. All 22 carry `cobol-words.json` `nameSlot` rows, and the POPULATION is
    DERIVED from `CobolScreen.g4` plus the two SPECIAL-NAMES screen clauses rather than listed, so a screen
    token added without a name slot fails a gate instead of costing a word in silence. Corpus lanes:
-   `{85,2002,2014,2023}/pb301_screen_words_as_user_words`, `negative/pb301-screen-words-reserved-from-2002`
+   `conformance:cases/_unassigned/pb301_screen_words_as_user_words_85 and conformance:cases/_unassigned/pb301_screen_words_as_user_words_2002 and conformance:cases/_unassigned/pb301_screen_words_as_user_words_2014 and conformance:cases/_unassigned/pb301_screen_words_as_user_words_2023`, `conformance:cases/8.3.2-COBOL-words/pb301-screen-words-reserved-from-2002`
    (both the data-name and the §2023:12.3.7 system-name slot §2023:8.3.2.1 SR1 bars) and
-   `negative/pb301-column-reserved-at-every-edition`.
+   `conformance:cases/8.3.2-COBOL-words/pb301-column-reserved-at-every-edition`.
    > **The A.4.2 item-10 EC-SCREEN naming surface is refused with the rest of this facility.** Item 10 makes the EC-SCREEN
    > condition NAMES optional wherever a program can write one — the RAISING phrase of the EXIT and GOBACK
    > statements, the RAISING phrase of the procedure division header, the USE statement, the WHEN phrase of
@@ -47,4 +47,4 @@ order: 4
    > name. All six positions now resolve through the one EC-name seam that serves every declined module,
    > `EcNameResolution.Advise` over its `DeclinedEcFamilies` table, where this module is one Error row with
    > descriptor `COBOL1707` (not `ScreenFacility.cs`), whose message names the
-   > exception-name and the facility (`negative/a42-ec-screen-raise`, `-use`, `-turn`, `-perform-when`).
+   > exception-name and the facility (`conformance:wiseowl/cases/13.18.14-COLUMN/a42-ec-screen-raise`, `-use`, `-turn`, `-perform-when`).

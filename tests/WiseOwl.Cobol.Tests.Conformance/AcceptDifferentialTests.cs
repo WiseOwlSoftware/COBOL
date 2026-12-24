@@ -96,7 +96,7 @@ public sealed class AcceptDifferentialTests
     // §2023:14.9.1.2 Format 1 `ACCEPT identifier-1 [ FROM mnemonic-name-1 ]`: the FROM operand is the WORD SPECIAL-NAMES
     // declares (§2023:8.3.2.2.16), associated here with SYSIN — this implementation's input device (§2023:14.9.1.3 SR2) — so
     // the transfer reads standard input exactly as the FROM-less form does (§2023:14.9.1.4 GR4a: stored aligned to the
-    // left, the tail space-filled). The positive half of the mnemonic-accept rule, whose negatives (negative/pb2499-accept-mnemonic-*) refuse a
+    // left, the tail space-filled). The positive half of the mnemonic-accept rule, whose negatives (conformance:cases/14.9.1-ACCEPT/pb2499-accept-mnemonic-*) refuse a
     // subscript, reference modification or qualifier on the same word: the grammar slot became a word, and this
     // pins that the word itself still binds and runs.
     [Fact]

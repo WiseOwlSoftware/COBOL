@@ -697,8 +697,8 @@ have no second front-end consumer and the SUBSCRIPT machinery can leave the gram
 `docs/rearchitecture/DESIGN-frontend-grammar.md §9`, staged §9.5 D10.1–D10.5:
 
 - [x] **D10.1 — resolve §2023:9.4 + the before-corpus.** (Option A from §2023:8.3.5 1)/2); the corpus
-  is `85/pb2113_subscript_list_separators`, `2002/pb2113_subscript_expressions_and_arguments` and
-  `negative/pb2113-keyword-omitted-arguments-85`.) Option A preserves ISO §2023:8.3.5 space-separated subscript/argument lists via a
+  is `conformance:cases/_unassigned/pb2113_subscript_list_separators`, `conformance:cases/_unassigned/pb2113_subscript_expressions_and_arguments` and
+  `conformance:cases/_unassigned/pb2113-keyword-omitted-arguments-85`.) Option A preserves ISO §2023:8.3.5 space-separated subscript/argument lists via a
   scoped WS mechanism; Option B narrows the language and is a spec violation. The corpus covers multi-subscript space/comma lists,
   relative offsets `I+1` vs `I + 1`, signed literals `+1`/`-15.6`/`-.5`, ref-mod `(a:b)`/`(a:)`, qualified subscripts, nested FUNCTION
   args, string/national/boolean args, `table(ALL)`.

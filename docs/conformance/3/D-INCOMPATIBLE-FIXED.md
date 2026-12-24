@@ -21,5 +21,5 @@
   reserves one), and n)1.c's picture-range half for binary, where a `COMP-5` / `BINARY-*` item's range is its
   CONTAINER rather than a picture (§2023:13.18.60.4 GR12 — "the implementor may allow a wider range" — for `BINARY-*`, item 208 for `COMP-5`). For a
   CORRESPONDING statement the condition is deferred and set once after every implied statement completes, as
-  §2023:14.7.6's last paragraph requires. Pinned by `2002/pb230_incompatible_sending_sweep`,
-  `2023/pb230_incompatible_corresponding` and `85/pb230_class_numeric_image`.
+  §2023:14.7.6's last paragraph requires. Pinned by `conformance:cases/14.6.13.2-Incompatible-data/pb230_incompatible_sending_sweep`,
+  `conformance:cases/14.9.2-ADD/pb230_incompatible_corresponding` and `conformance:cases/_unassigned/pb230_class_numeric_image`.

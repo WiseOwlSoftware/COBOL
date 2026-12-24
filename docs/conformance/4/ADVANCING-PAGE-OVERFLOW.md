@@ -25,7 +25,7 @@ order: 16
 > declarative reads mid-statement:** when GR6 b) 2's re-evaluation during the ADVANCING PAGE write violates GR6 b)'s
 > value rules, the write is unsuccessful (no end-of-page condition) and the USE procedure, run "after completion of
 > the standard input-output exception routine" (§2023:14.9.49.4 GR6), reads GR6 b) 2's counter value 0, never the
-> transient value GR7 c) 1 passes through; the overflow arm's twin is pinned by `2023/pb526_linage_ec_condition`.
-> Pinned by `85/pb578_advancing_page_overflow_85`, `2002/pb578_advancing_page_eop_overflow`, the negative
+> transient value GR7 c) 1 passes through; the overflow arm's twin is pinned by `conformance:cases/9.1.13.11-Implementor-defined-condition-with-unsuccessful-completion/pb526_linage_ec_condition`.
+> Pinned by `conformance:cases/8.4.3.14-LINAGE-COUNTER/pb578_advancing_page_overflow_85`, `conformance:cases/8.4.3.14-LINAGE-COUNTER/pb578_advancing_page_eop_overflow`, the negative
 > `pb578-write-advancing-page-at-and-not-eop`, and `LinageConformanceTests.Sr18_AdvancingPageWithNotEopOnly_IsLegalAndTheEndOfPageConditionOccurs`
 > / `Sr18_AdvancingPageWithNotFirstEopPair_IsRejected`.

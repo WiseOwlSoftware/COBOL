@@ -59,7 +59,7 @@ public static class ArchOracle
 
     /// <summary>One compile configuration the suites perform, by its stable identity.</summary>
     /// <param name="Id">The case identity, e.g. <c>suite/2023/pb803_sign_encoding_ascii</c>,
-    /// <c>matrix/goback-raising@2014+permissive</c>, <c>negative/pb1234_x</c>.</param>
+    /// <c>matrix/goback-raising@2014+permissive</c>.</param>
     /// <param name="Population">The suite and edition it is counted under, e.g. <c>suite/2023</c>.</param>
     /// <param name="Observe">Compile the case and observe it.</param>
     internal sealed record OracleCase(string Id, string Population, Func<Observation> Compile)

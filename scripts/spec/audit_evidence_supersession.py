@@ -31,7 +31,7 @@ keeps the bargain true as the tree moves under an unmovable record.
     marker key, so the convention is discoverable from any file that has it, not only from this docstring.
   · `path` — a `path:line` citation whose FILE does not exist. A path with a LINE NUMBER on it is, by
     construction, a measurement of a file that existed when it was written; a bare path is very often a
-    PROPOSAL (`tests/conformance/2023/alt_key_suppress.cob` — a golden the research asked for, never written).
+    PROPOSAL (a golden the research asked for and that was never written).
     That distinction is not a heuristic, it is measured: on the tree at the time of writing, 122 bare paths in
     this directory did not exist and every single one was a proposal, while ZERO line-anchored citations were
     dangling. Checking bare paths would be 122 false reds and would have killed the gate on day one.

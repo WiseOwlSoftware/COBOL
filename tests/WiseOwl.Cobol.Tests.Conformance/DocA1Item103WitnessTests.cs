@@ -196,7 +196,7 @@ public sealed class DocA1Item103WitnessTests
     // determination as the explicit OPEN's. The verb's rules ("the SORT is terminated") are what the CONTINUED run
     // unit does with the statement. The implicit OPEN's hook asks the question: otherwise the SORT would end
     // and the program carry on silently with nothing sorted. The covered arms (FILE STATUS, USE) are the corpus
-    // golden 85/pb2700_sort_merge_missing_using_covered.
+    // golden conformance:cases/14.9.24-MERGE/pb2700_sort_merge_missing_using_covered.
 
     [Fact]   // §2023:9.1.13.6 GR5 → the USING file's implicit OPEN INPUT is '35'; nothing covers it → the run unit ends.
     public void SortUsingFileMissing_NoFileStatusNoUse_TerminatesAbnormally()

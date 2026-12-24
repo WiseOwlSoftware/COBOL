@@ -41,8 +41,8 @@ order: 12
 > 9223372036854775807: `(1 + 10⁻³³) ** 1.0E+20` is owed 1.0000000000001, not 1.0000000000000, and `0.9999999999999999 ** 1.0E+25` is owed
 > EC-SIZE-UNDERFLOW (the value is below the decimal128 range), not a silent 0. ⚠ The disposition is NOT "a clamped exponent
 > with |base| ≠ 1 is out of range": the closest SDIDI value to one is 1 ± 10⁻³³ and `(1 + 10⁻³³) ** 10²⁰` is in
-> range, so that screen would raise a spurious size error. GR-8.8.1.5.4-2/-3 are CONFORMS. Pinned by `2023/pb167_sdidi_exponentiation`,
-> `2023/exp_standard_decimal_eae` and `CobolDecPowDevelopmentTests`, whose drift leg fails if any binary64
+> range, so that screen would raise a spurious size error. GR-8.8.1.5.4-2/-3 are CONFORMS. Pinned by `conformance:cases/8.8.1.5.4-Exponentiation-in-standard-decimal-arithmetic/pb167_sdidi_exponentiation`,
+> `conformance:cases/8.8.1.5.4-Exponentiation-in-standard-decimal-arithmetic/exp_standard_decimal_eae` and `CobolDecPowDevelopmentTests`, whose drift leg fails if any binary64
 > transcendental returns to `CobolDec`.
 > ⚠ **Consequence under INTERMEDIATE ROUNDING IS PROHIBITED, and it is the standard's:** §2023:11.9.11.2 GR3 d —
 > "If the PROHIBITED phrase is specified and an intermediate value cannot be represented exactly in SDIDI form,
@@ -51,4 +51,4 @@ order: 12
 > NON-INTEGER power now raises, exactly as `FUNCTION SQRT` already did for an inexact root. The binary64
 > predecessor did NOT raise — it computed in IEEE double and entered the SDIDI through one conversion of the double,
 > so the prohibition never saw the inexactness it exists to report. An INTEGER power still computes (r2a–r2d is
-> exact multiplication). Pinned by `2023/pb167_sdidi_exponentiation_prohibited`.
+> exact multiplication). Pinned by `conformance:cases/_unassigned/pb167_sdidi_exponentiation_prohibited`.

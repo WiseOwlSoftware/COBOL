@@ -18,8 +18,8 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// </summary>
 /// <remarks>
 /// One row per type §2023:8.4.6.1 lists as declared in a configuration section, each at the first edition that has it.
-/// The corpus goldens <c>negative/pb3153-contained-program-paragraph-spells-an-inherited-class-it-uses</c> and
-/// <c>85/pb3153_inherited_special_names_words</c> pin the class-name and symbolic-character rows end to end;
+/// The corpus goldens <c>conformance:cases/_unassigned/pb3153-contained-program-paragraph-spells-an-inherited-class-it-uses</c> and
+/// <c>conformance:cases/_unassigned/pb3153_inherited_special_names_words</c> pin the class-name and symbolic-character rows end to end;
 /// <c>UserWordDeclarationDriftTests.EveryConfigurationSectionNameType_ResolvesThroughARecordingTable</c> keeps every
 /// type's registry a recording one.
 /// </remarks>
@@ -183,7 +183,7 @@ public sealed class InheritedConfigurationNameUseTests
     /// there is a use of the inherited ordering-name beside the element's own data-name PBV (COBOL2692, the
     /// census's refusal at a position that admits the one type only), while PBV at position 4 is argument-4, the own
     /// item, never the "ordering-name in the argument-4 position" refusal. The corpus golden
-    /// <c>2014/pb3153_inherited_names_yield_to_own_items</c> pins the three-argument form, the EVALUATE and VALUE
+    /// <c>conformance:cases/_unassigned/pb3153_inherited_names_yield_to_own_items</c> pins the three-argument form, the EVALUATE and VALUE
     /// alphabet phrases and the VALUE constant-name end to end (review round 1, kb/Work PB3027). The own item may be
     /// a CONSTANT-NAME as well as a data item: an integer constant-name stands where argument-4's integer literal
     /// may be written (§2023:13.10.3 SR2), and it is no data item, so a data probe alone claimed it as the inherited

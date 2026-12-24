@@ -23,7 +23,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// rejected the function form; every other verb's written operand bound it unscreened and digit-decoded it, and
 /// NO position screened the invocation form.
 /// </para>
-/// <para>The corpus pins the positive shapes (<c>2002/pb1142_arithmetic_identifier_operands</c>) and one
+/// <para>The corpus pins the positive shapes (<c>conformance:cases/14.9.26-MULTIPLY/pb1142_arithmetic_identifier_operands</c>) and one
 /// negative per mechanism; THIS class owns the full verb × arm matrix, which one-diagnostic corpus fixtures cannot
 /// express.</para>
 /// </summary>

@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// as, `{ exception-name-1 | [FACTORY OF] object-class-name-1 | interface-name-1 } …`, partitioned ONCE
 /// (<c>RaisingPhrase.Partition</c>) for program and METHOD-ID headers, and consumed by the GOBACK §2023:14.9.18.3 SR4 /
 /// EXIT §2023:14.9.14.3 SR5 identifier check. The end-to-end run (every alternative, both header arms, the
-/// declaratives that catch each object) is the golden <c>2002/pb815_raising_factory_interface</c>; these cases pin
+/// declaratives that catch each object) is the golden <c>conformance:cases/14.2-Procedure-division-structure/pb815_raising_factory_interface</c>; these cases pin
 /// the REJECTIONS each syntax rule owns and the two arms the golden does not reach — EXIT PROGRAM and the
 /// per-method header state.
 /// </summary>

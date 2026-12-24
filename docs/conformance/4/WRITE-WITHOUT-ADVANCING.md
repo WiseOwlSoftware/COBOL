@@ -14,8 +14,8 @@ order: 18
 > write. The omitted phrase never takes BEFORE's placement, so none of those is a line off the file the spelled-out
 > phrase writes. Pinned by `PlainWriteAdvancingConformanceTests` (every
 > three-write mix of plain, AFTER and BEFORE over record sequential and line sequential files, with and without
-> LINAGE, written both ways and compared byte for byte) and by `85/pb1027_plain_write_is_after_advancing_85` and
-> `2023/pb1027_plain_write_is_after_advancing`.
+> LINAGE, written both ways and compared byte for byte) and by `conformance:cases/14.9.51-WRITE/pb1027_plain_write_is_after_advancing_85` and
+> `conformance:cases/14.9.51-WRITE/pb1027_plain_write_is_after_advancing`.
 > **The latitude.** GR25's own first
 > sentences — "If the physical file does not support vertical positioning, the ADVANCING and END-OF-PAGE phrases are
 > ignored" — leave to the implementor which physical files support it (Annex A.3 item 37 is claimed in §2, but the
