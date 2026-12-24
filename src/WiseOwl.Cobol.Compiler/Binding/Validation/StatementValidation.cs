@@ -272,6 +272,7 @@ internal sealed class StatementValidation(DataBinder data)
     private bool ResolveFileWord(Antlr4.Runtime.ParserRuleContext written, string verb, [NotNullWhen(true)] out FileModel? file,
                                  bool admitsReportFile, string? statementRule)
     {
+        using var atOperand = data.Edition.At(written);
         string name = written.GetText();
         string nameWritten = WrittenSource.Of(written);
         file = data.Symbols.IdentifyFile(written, report: true);
@@ -840,6 +841,7 @@ internal sealed class StatementValidation(DataBinder data)
     /// <returns>true when the operand is admitted.</returns>
     public bool CheckCorrespondingGroupOperand(Place operand, string refText, CorrespondingOperandRule rule)
     {
+        using var atOperand = data.Edition.On(operand);
         for (Place p = operand; p is PlaceDecorator d; p = d.Inner)
             if (d is RefModPlace)
             {
@@ -977,6 +979,7 @@ internal sealed class StatementValidation(DataBinder data)
     public bool ResolveRecordName(Core.DataReferenceContext recordReference, Place record, string verb, string rule, string? containedRule,
                                   [NotNullWhen(true)] out FileModel? file)
     {
+        using var atOperand = data.Edition.At(recordReference);
         file = null;
         string refText = WrittenSource.Of(recordReference);
         for (Place p = record; p is PlaceDecorator d; p = d.Inner)
@@ -1052,6 +1055,7 @@ internal sealed class StatementValidation(DataBinder data)
     /// asked about. True when it was refused. <paramref name="rule"/> is the statement's own rule.</summary>
     public bool RefuseCounterAsRecordName(Core.DataReferenceContext recordReference, string verb, string rule)
     {
+        using var atOperand = data.Edition.At(recordReference);
         if (recordReference.Register() == SpecialRegister.None) return false;
         string refText = WrittenSource.Of(recordReference);
         data.Edition.Error(DiagnosticCatalog.StatementOperandRule,
@@ -1319,6 +1323,7 @@ internal sealed class StatementValidation(DataBinder data)
     /// base item's PICTURE would let it through, and Roslyn would refuse the program with CS1503).</summary>
     public bool CheckInspectTallyCounter(Place counter)
     {
+        using var atOperand = data.Edition.On(counter);
         if (ItemCategory.IsElementaryNumericReference(counter)) return true;
         // A counter whose description was refused at its entry has no category to ask SR5 of: that refusal is the one
         // diagnostic, and the statement is not bound (kb/Work PB7383).
@@ -1351,6 +1356,7 @@ internal sealed class StatementValidation(DataBinder data)
     /// run-time GR15 case — the runtime uses its first character, deterministic).</summary>
     public bool CheckInspectCharactersReplacement(BoundOperand rep)
     {
+        using var atOperand = data.Edition.On(rep);
         var size = rep is BoundStringLiteral literal ? literal.Value.Length
             : InspectSizeRulesCoverDataItems && rep is BoundFieldOperand or BoundComputedOperand ? IntrinsicBinder.KnownWidth(rep)
             : null;
@@ -1374,6 +1380,7 @@ internal sealed class StatementValidation(DataBinder data)
     public bool CheckInspectLiteralSizes((BoundOperand Op, bool Figurative) pattern,
         (BoundOperand Op, bool Figurative) replacement, bool converting)
     {
+        using var atOperand = data.Edition.On(pattern.Op);
         if (replacement.Figurative || InspectOperandSize(pattern) is not { } patternSize
             || InspectOperandSize(replacement) is not { } replacementSize || patternSize == replacementSize) return true;
         // Each operand is named by what it IS: the standard's literal slot for a literal, its identifier slot
@@ -1395,6 +1402,7 @@ internal sealed class StatementValidation(DataBinder data)
     /// is legal. Only literal-4 can be asked at compile time: the content of an identifier-6 is a run-time fact.</summary>
     public bool CheckInspectConvertingRepeatedCharacter(BoundOperand from)
     {
+        using var atOperand = data.Edition.On(from);
         if (!InspectSizeRulesCoverDataItems || from is not BoundStringLiteral literal) return true;
         var seen = new HashSet<char>();
         foreach (var ch in literal.Value)
@@ -1463,6 +1471,7 @@ internal sealed class StatementValidation(DataBinder data)
     /// identifier) shall reference an elementary item of usage display or national.</summary>
     public bool CheckInspectOperandUsage(Place p, string refText)
     {
+        using var atOperand = data.Edition.On(p);
         if (IsInspectElementaryCharacterItem(p)) return true;
         data.Edition.Error(DiagnosticCatalog.InspectOperandRule, $"INSPECT operand '{refText}' shall reference an elementary item "
             + InspectOperandUsageWords + " " + InspectOperandUsageCitation);
@@ -1487,6 +1496,7 @@ internal sealed class StatementValidation(DataBinder data)
     /// <summary>SR2's counter-register half (<see cref="CounterOutsideDisplay"/>).</summary>
     public bool CheckInspectCounterUsage(BoundOperand register, string refText)
     {
+        using var atOperand = data.Edition.On(register);
         if (CounterOutsideDisplay(register, data.Edition.Edition) is not { } reason) return true;
         data.Edition.Error(DiagnosticCatalog.InspectOperandRule, $"INSPECT operand '{refText}' {reason}; it shall reference an elementary item "
             + InspectOperandUsageWords + " " + InspectOperandUsageCitation);
@@ -1500,6 +1510,7 @@ internal sealed class StatementValidation(DataBinder data)
     /// reader (<see cref="IntrinsicArgumentRules.FunctionIsNotDisplayOrNational"/>) STRING SR1 asks.</summary>
     public bool CheckInspectFunctionUsage(BoundOperand function, string refText)
     {
+        using var atOperand = data.Edition.On(function);
         if (!IntrinsicArgumentRules.FunctionIsNotDisplayOrNational(function, out var category)) return true;
         data.Edition.Error(DiagnosticCatalog.InspectOperandRule, $"INSPECT operand '{refText}' is {IntrinsicArgumentRules.FunctionUsageReason(category, data.Edition.Edition)}, "
             + "so it is not an elementary item " + InspectOperandUsageWords + " " + InspectOperandUsageCitation);
@@ -1517,6 +1528,7 @@ internal sealed class StatementValidation(DataBinder data)
     /// and boolean ones are refused through the SAME reader as <see cref="CheckInspectFunctionUsage"/> (SR2).</summary>
     public bool CheckInspectIdentifier1FunctionUsage(BoundOperand function, string refText)
     {
+        using var atOperand = data.Edition.On(function);
         if (!IntrinsicArgumentRules.FunctionIsNotDisplayOrNational(function, out var category)) return true;
         data.Edition.Error(DiagnosticCatalog.CharacterOperandUsage, $"INSPECT identifier-1 '{refText}' is {IntrinsicArgumentRules.FunctionUsageReason(category, data.Edition.Edition)}, "
             + "so it is not an elementary item described implicitly or explicitly as "
@@ -1568,6 +1580,7 @@ internal sealed class StatementValidation(DataBinder data)
     /// <returns>true when the phrase conforms; false after reporting.</returns>
     public bool CheckIntoReceiver(FileModel file, Place receiver, IntoPhraseRules rules)
     {
+        using var atOperand = data.Edition.On(receiver);
         CheckPhraseOperandIsNotRecordArea(file, receiver, rules.AreaVerb, rules.Statement);
         int count = file.Records.Count;
         // Arm a) of the admissibility rule and the strong-receiver rule impose THE SAME condition, which is why
@@ -1837,6 +1850,7 @@ internal sealed class StatementValidation(DataBinder data)
     /// through its inner reference, as before.</para></summary>
     public bool CheckInitializeTargetRenames(string refText, Place place)
     {
+        using var atOperand = data.Edition.On(place);
         if (place.NamedItem.Renames is null) return true;   // the entry the name denotes, under any decoration (Place.NamedItem)
         data.Edition.Error(DiagnosticCatalog.InitializeRenamesItem,
             $"INITIALIZE '{refText}' — the data description entry for identifier-1 shall not contain a RENAMES "
@@ -2064,6 +2078,7 @@ internal sealed class StatementValidation(DataBinder data)
     /// Returns true when the operand is acceptable; false after reporting.</summary>
     public bool CheckPhraseOperandIsNotRecordArea(FileModel file, Place operand, RecordAreaVerb verb, string statement)
     {
+        using var atOperand = data.Edition.On(operand);
         if (!data.Edition.Edition.PhraseOperandIsOutsideRecordArea || !StorageSharing.IsRecordAreaOf(file, operand)) return true;
         var (cite, words) = RecordAreaRule.Describe(verb, file.Organization, data.Edition.Edition.Year);
         data.Edition.Error(DiagnosticCatalog.IoPhraseOperandIsRecordArea,
@@ -2511,6 +2526,7 @@ internal sealed class StatementValidation(DataBinder data)
     /// EVALUATE's, not asked here (see <see cref="CheckRelationHasNonLiteralOperand"/>).</summary>
     public void CheckSignConditionHasVariable(BoundExpr expr)
     {
+        using var atOperand = data.Edition.On(expr);
         if (DialectBehaviors.IsActive(DialectBehavior.RelationOperandNotALiteral, data.Edition.DialectLevel) || !IsLiteralOnly(expr)) return;
         data.Edition.Warning(DiagnosticCatalog.SignConditionNoVariableReference,
             "the arithmetic expression of this sign condition references no variable, and §1985:VI.6.3.1.5 requires that "
