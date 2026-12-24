@@ -36,6 +36,8 @@
       *> - 6: VALIDATE-STATUS clauses apply in the order specified, the
       *>  type's standing where the TYPE clause stands: A writes its
       *>  own first, so "O"; B writes it last, so the type's "T".
+      *> Fails if a name in a clause of the type names the item of
+      *> another copy instead of the one of its own.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB7890A.
        DATA DIVISION.

@@ -8,6 +8,8 @@
       *> REPOSITORY is usable in a contained program. An output test:
       *> the program must translate and run at 2023 and DISPLAY exactly
       *> the lines its .out holds.
+      *> Fails if the interface-name that the containing program
+      *> declares is unknown in the contained one.
        IDENTIFICATION DIVISION.
        INTERFACE-ID. IX.
        END INTERFACE IX.

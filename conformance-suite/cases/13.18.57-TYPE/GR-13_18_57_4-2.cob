@@ -10,6 +10,8 @@
       *> its .out holds, the outcome the rule requires. Placed from the
       *> audit's draft, confirmed by scripts/spec/place_witnesses.py
       *> (kb/Work PB4995).
+      *> Fails if an item of the type lacks a subordinate item of it,
+      *> or gives one another size.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. TYPETEST.
        DATA DIVISION.

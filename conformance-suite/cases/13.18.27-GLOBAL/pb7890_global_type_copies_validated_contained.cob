@@ -16,6 +16,9 @@
       *> 30 is false: valid. R2 "A2010": 20 > 10: invalid. Q, an entry
       *> the contained program describes with the container's GLOBAL
       *> type, is "A2010" too: invalid.
+      *> Fails if a name in a clause of the type is looked up in the
+      *> contained program instead of in the one that declares the
+      *> type.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB7890E.
        DATA DIVISION.

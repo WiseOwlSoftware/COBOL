@@ -5,8 +5,8 @@
 *> source-format: free
 *>---
 *> §2023:8.3.3.6.4 GR1: "When a figurative constant is used in a context requiring national characters, the figurative constant
-*> represents a national character value. Otherwise, ... an alphanumeric character value. In both cases" ZERO, SPACE and QUOTE are
-*> the characters 0, space and ".
+*> represents a national character value." Anywhere else "the figurative constant represents an alphanumeric character value".
+*> For both, ZERO, SPACE and QUOTE are the characters 0, space and the quotation mark.
 *> Each is moved to and compared with a national and an alphanumeric item of three positions: the national item then holds the
 *> national characters N"0", N" " and N"""", which the literals show, and the alphanumeric one 0, space and ". In a VALUE clause
 *> and in INSPECT the same: N"A0B" has one ZERO.
