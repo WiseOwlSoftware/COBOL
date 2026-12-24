@@ -16,7 +16,9 @@
       *> OVERLAP is.
       *> GR5, line D2: a page of 20 columns; 12 and 8 characters
       *> fill it and raise nothing; 12 and 9 exceed it and raise
-      *> EC-REPORT-PAGE-WIDTH.
+      *> EC-REPORT-PAGE-WIDTH, and the line is printed all the
+      *> same: LINE-COUNTER goes on by one. That the line is cut at
+      *> column 20 shows on the printed page only.
       *> GR2: the number of columns of a national character is the
       *> implementor's, but it is fixed. D3 has 2 national
       *> characters and 15 others, D4 has 4 and 10: each exceeds 20

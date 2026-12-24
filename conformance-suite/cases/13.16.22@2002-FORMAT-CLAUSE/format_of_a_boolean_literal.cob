@@ -8,15 +8,16 @@
       *> so a boolean literal of 4 positions in the FROM phrase is
       *> described by "01 PIC 1(n)" with n 4, and the INTO operand
       *> describes it for a READ, with the same picture and usage:
-      *> the value comes back (GR11). An alphanumeric and a
-      *> national literal are in
+      *> the value comes back (GR11). An identifier, an
+      *> alphanumeric and a national literal are in
       *> format_record_less_operand_entry_2002.
-      *> The rest of GR2c cannot be reached: a file with a FORMAT
-      *> clause is not opened I-O (§2002:14.8.26.2 SR7), so there
-      *> is no REWRITE, and the literal of a WRITE FILE is
-      *> alphanumeric, boolean or national (§2002:14.8.47.2 SR7),
-      *> so none is numeric.
-      *> Fails if the literal is given another description.
+      *> A REWRITE and a numeric literal cannot be reached: a file
+      *> with a FORMAT clause is not opened I-O (§2002:14.8.26.2
+      *> SR7), so there is no REWRITE, and the literal of a WRITE
+      *> FILE is alphanumeric, boolean or national (§2002:14.8.47.2
+      *> SR7), so none is numeric.
+      *> Fails if the literal is given a description whose value is
+      *> not the four positions.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. FMTLIT.
        ENVIRONMENT DIVISION.

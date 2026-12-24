@@ -15,10 +15,14 @@
       *> not opened I-O (§2002:14.8.26.2 SR7). F1: a record is
       *> written and read. F2: a record of each description; H2 of
       *> the first is binary and lies where the second has letters,
-      *> so a record formatted by the other description is not
-      *> given back.
-      *> Fails if a record is formatted by a description that is
-      *> not its own.
+      *> so a record written by one description and read by the
+      *> other is not given back.
+      *> The representation may be the internal one (GR10), so
+      *> which description was selected shows only so far. Fails if
+      *> a WRITE and a READ of one record select different
+      *> descriptions, or if a value is not given back. A record
+      *> that no clause selects gets status 45:
+      *> 2002-GR-13_16_49_3-4.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. FMTSEL.
        ENVIRONMENT DIVISION.

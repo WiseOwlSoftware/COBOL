@@ -1,7 +1,6 @@
       *>--- conformance-case
       *> id: sequences_of_a_data_name_key_and_an_alternate_key_name
-      *> rules: [2002-SR-12.3.4.6.2-2, 2002-SR-12.3.4.6.2-4,
-      *>    2002-SR-12.3.4.6.2-5]
+      *> rules: [2002-SR-12.3.4.6.2-4, 2002-SR-12.3.4.6.2-5]
       *> accept: [2002]
       *> requires: [A.3-40, A.3-41]
       *> source-format: fixed

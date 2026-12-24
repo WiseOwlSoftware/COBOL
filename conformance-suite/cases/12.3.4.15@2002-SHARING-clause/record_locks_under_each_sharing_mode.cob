@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: record_locks_under_each_sharing_mode
       *> rules: [2002-GR-12.3.4.15.2-1, 2002-GR-9.1.14-2,
-      *>    2002-GR-9.1.14-3, 2002-FMT-12.3.4.15.1]
+      *>    2002-GR-9.1.14-3]
       *> accept: [2002]
       *> requires: [A.3-32, A.4.7]
       *> source-format: fixed
@@ -21,7 +21,10 @@
       *> input. AM's READ succeeds when AL is closed.
       *> The USE procedure ends with RESUME AT NEXT STATEMENT,
       *> whose transfer §2002:14.8.31.3 GR2 defines.
-      *> Fails if a lock has no effect in one of the two modes.
+      *> With NO OTHER record locks are ignored, which no second
+      *> connector can see, since none can be open; that form is in
+      *> sharing_clause_sets_the_mode. Fails if a lock has no
+      *> effect in one of the two modes.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SHRLCK.
        ENVIRONMENT DIVISION.

@@ -7,21 +7,23 @@
       *>---
       *> §2002:12.2.5.1: the forms of the paragraph that need no
       *> name of the implementor. The computer-name is left out;
-      *> each clause is written with one or both FOR phrases, in
-      *> either order, and with a second phrase or alphabet after
-      *> the first; the clauses come in either order; LOCALE,
-      *> SYSTEM-DEFAULT and USER-DEFAULT stand in either place.
-      *> The sequences show which alphabet each phrase names
-      *> (§2002:12.2.5.3 GR9). Under AREV and NREV the order is C,
-      *> B, A: B is before A.
+      *> each clause is written with both FOR phrases in either
+      *> order and with two phrases or alphabets by position, the
+      *> sequence with one FOR phrase too; the clauses come in
+      *> either order; LOCALE, SYSTEM-DEFAULT and USER-DEFAULT
+      *> stand in either place. The sequences show which alphabet
+      *> each phrase names (§2002:12.2.5.3 GR9). Under AREV and
+      *> NREV the order is C, B, A: B is before A.
       *> OBJFOR: both by FOR. OBJREV: both by FOR, the national one
       *> first. OBJNAT: FOR NATIONAL alone. OBJPOS: AREV and NREV
       *> by position. In each, B before A in the sequences it
       *> names.
-      *> Basic digits are in no class a locale could change here:
-      *> the classification clause is shown by its acceptance.
-      *> Fails if a form is refused, or if a FOR phrase names the
-      *> sequence of the other class.
+      *> No class condition is evaluated: the classification clause
+      *> is shown by its acceptance, and with one FOR phrase in
+      *> classification_for_national_leaves_alphanumeric and
+      *> classification_for_alphanumeric_leaves_national. Fails if
+      *> a form is refused, or if a FOR phrase names the sequence
+      *> of the other class.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. OBJFOR.
        ENVIRONMENT DIVISION.

@@ -9,6 +9,7 @@
 *> in either fixed form or free form." This compilation group is given to the compiler as fixed form (`source-format`),
 *> and its first line is the directive in free form, from column 1. The lines after it are free form (GR1): the program
 *> begins in column 1, and one literal lies past column 72.
+*> The library text half of the rule is in directive_first_in_library_text_in_either_form.
 *> Fails if the directive in column 1 is taken for a sequence number, or the text after it for fixed form.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. SFGRP.

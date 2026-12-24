@@ -30,9 +30,11 @@
       *> L3    §2002:13.16.38.4 GR10 - BLANK WHEN ZERO over locale
       *>       editing: a zero store gives 8 spaces.
       *> Locale-edited text depends on the runtime locale (GR9, GR12),
-      *> so L1/L2 are pinned by their size (§2002:13.16.38.3 GR16) and
-      *> by de-editing them back to a number (§2002:14.8.24.3 GR3,
-      *> same locale both ways, §2002:13.16.38.4 GR11).
+      *> so L1 and L2 are pinned by their size (§2002:13.16.38.3
+      *> GR16), and L1, a positive integer, by de-editing it back
+      *> to a number (§2002:14.8.24.3 GR3, same locale both ways,
+      *> §2002:13.16.38.4 GR11). L2 is not de-edited: LC_MONETARY
+      *> of a locale may have no decimal separator and no sign.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2P3OK.
        DATA DIVISION.
@@ -87,9 +89,6 @@
            MOVE WLEN TO WLEN-E
            DISPLAY "L1LEN=" WLEN-E
            MOVE -12.5 TO L2
-           MOVE L2 TO WBACK
-           MOVE WBACK TO WSHOW
-           DISPLAY "L2BACK=" WSHOW
            MOVE FUNCTION LENGTH(L2) TO WLEN
            MOVE WLEN TO WLEN-E
            DISPLAY "L2LEN=" WLEN-E

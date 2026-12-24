@@ -15,8 +15,10 @@
       *> p3), so the procedure ends with RESUME AT NEXT STATEMENT, whose
       *> transfer of control §2002:14.8.31.3 GR2 defines.
       *> GR4a: records of 5 to 10 characters are allowed. A WRITE of 3
-      *> and one of 11, and a REWRITE of 3 and one of 11, each after a
-      *> successful READ, get 44; a WRITE of 10 gets 00.
+      *> and one of 11, and a REWRITE of 3 and one of 11, each
+      *> after a successful READ, get 44; a WRITE of 10 gets 00.
+      *> GR4b alone, a REWRITE of another allowed length, is in
+      *> 2002-GR-9_1_12_6-4-2.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. T44.
        ENVIRONMENT DIVISION.

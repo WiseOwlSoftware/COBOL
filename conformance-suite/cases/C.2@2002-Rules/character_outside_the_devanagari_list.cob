@@ -8,10 +8,10 @@
       *> Devanagari of §2002:C.2.1 lists those of its script by
       *> ranges. U+0904 (devanagari letter short a) is of that
       *> script and in no range of the annex.
-      *> No implementation has it as an extended letter, so the
-      *> word that holds it is illegal in every one, whatever its
-      *> compile-time character set (§2002:8.3.1.1). A compiler
-      *> that takes every letter of the script accepts it.
+      *> The text makes it an extended letter in no implementation,
+      *> so the word that holds it is illegal whatever the compile-
+      *> time character set is (§2002:8.3.1.1). A compiler that
+      *> takes every character of the script accepts it.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. OUTANNC.
        DATA DIVISION.

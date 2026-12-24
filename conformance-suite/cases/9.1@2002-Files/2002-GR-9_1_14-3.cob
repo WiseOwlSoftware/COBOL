@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [A.4.7]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> The second concurrent OPEN (FB while FA is open on the same
       *> physical file) needs a device that allows concurrent access,
