@@ -2,6 +2,7 @@
 *> id: pb5623-returning-omitted-formal-2002
 *> rules: [2002-GR-14.8.4.3-12, 2014-GR-14.9.4.3-12]
 *> accept: [2002, 2014]
+*> requires: [2014-A.4.11]
 *> source-format: free
 *>---
       *> kb/Work PB5623 - §2002:14.8.4.3 GR12: "If a parameter for which the omitted-argument condition is true is

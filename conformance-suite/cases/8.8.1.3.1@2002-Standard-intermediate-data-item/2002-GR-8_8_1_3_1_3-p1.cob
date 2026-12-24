@@ -4,6 +4,7 @@
       *>    2014-GR-8.8.1.3.1.3.4-3, 2014-GR-11.9.4.2-2,
       *>    2014-GR-11.9.9.2-2]
       *> accept: [2002, 2014]
+      *> requires: [2014-A.4.2]
       *> source-format: fixed
       *>---
       *> §2002:8.8.1.3.1.3 p1 (Standard intermediate data item). An

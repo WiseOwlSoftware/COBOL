@@ -2,6 +2,7 @@
       *> id: GR-13_18_38_4-13
       *> rules: [GR-13.18.38.4-13, 2014-GR-13.18.38.3-13]
       *> accept: {from: 2014}
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §2023:13.18.38.4 GR13 (OCCURS clause). An output test: the

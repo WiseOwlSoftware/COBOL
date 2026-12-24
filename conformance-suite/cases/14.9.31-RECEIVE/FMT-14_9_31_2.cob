@@ -2,6 +2,7 @@
       *> id: FMT-14_9_31_2
       *> rules: [FMT-14.9.31.2]
       *> accept: {from: 2023}
+      *> requires: [A.3-4]
       *> source-format: fixed
       *>---
       *> §2023:14.9.31.2 (RECEIVE statement). An output test: the

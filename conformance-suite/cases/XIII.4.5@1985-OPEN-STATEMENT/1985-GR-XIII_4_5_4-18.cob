@@ -2,6 +2,7 @@
       *> id: 1985-GR-XIII_4_5_4-18
       *> rules: [1985-GR-XIII.4.5.4-18]
       *> accept: [85, 2002]
+      *> requires: [2002-B.3-18]
       *> source-format: fixed
       *>---
       *> §1985:XIII.4.5.4 GR18 (THE OPEN STATEMENT). An output test: the

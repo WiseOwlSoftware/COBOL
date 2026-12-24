@@ -4,6 +4,7 @@
       *>    2014-GR-13.18.60.3-12, 2014-GR-14.6.8.1-2,
       *>    2014-GR-14.6.8.2-1, DOC-A.3-22]
       *> accept: {from: 2014}
+      *> requires: [A.3-22]
       *> source-format: fixed
       *>---
       *> §2023:13.18.60.4 GR13 (USAGE clause). An output test: the

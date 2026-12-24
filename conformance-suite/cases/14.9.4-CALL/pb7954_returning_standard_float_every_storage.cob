@@ -2,6 +2,7 @@
 *> id: pb7954_returning_standard_float_every_storage
 *> rules: [FMT-14.9.4.2, GR-14.9.4.4-4, 2014-GR-14.9.4.3-4]
 *> accept: {from: 2014}
+*> requires: [A.3-17]
 *> source-format: free
 *>---
 *> "If a RETURNING phrase is specified, the result of the activated program is placed

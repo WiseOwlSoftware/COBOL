@@ -3,6 +3,7 @@
 *> rules: [2002-SR-14.8.47.2-2, 2002-SR-14.8.47.2-18, 2002-SR-14.8.47.2-19]
 *> accept: [2002]
 *> constructs: [write-lock-phrases-after-end-of-page-2002]
+*> requires: [2002-B.3-21, 2002-B.3-28]
 *> source-format: free
 *> portable: unverified
 *>---

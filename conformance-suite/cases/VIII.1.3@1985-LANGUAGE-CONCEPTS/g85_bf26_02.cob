@@ -2,6 +2,7 @@
       *> id: g85_bf26_02
       *> rules: [1985-GR-VIII.1.3.4-3, 1985-GR-VIII.1.3.5-1]
       *> accept: [85, 2002]
+      *> requires: [2002-B.3-15, 2002-B.3-16, 2002-B.3-19]
       *> source-format: fixed
       *>---
       *> §1985:VIII.1.3.4 GR3 - a relative-file statement that meets

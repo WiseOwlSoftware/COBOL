@@ -2,6 +2,7 @@
 *> id: report_file_use_open_extend_close
 *> rules: [SR-13.18.46.3-3, 2002-SR-13.16.44.2-3, 2014-SR-13.18.46.2-3]
 *> accept: {from: 2002}
+*> requires: [A.3-34, A.4.11]
 *> source-format: free
 *> portable: unverified
 *>---

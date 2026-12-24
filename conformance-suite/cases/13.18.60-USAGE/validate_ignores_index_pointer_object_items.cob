@@ -2,6 +2,7 @@
 *> id: validate_ignores_index_pointer_object_items
 *> rules: [GR-13.18.60.4-3, 2002-GR-13.16.58.3-3, 2014-GR-13.18.60.3-3]
 *> accept: {from: 2002}
+*> requires: [A.4.14]
 *> source-format: free
 *> portable: unverified
 *>---

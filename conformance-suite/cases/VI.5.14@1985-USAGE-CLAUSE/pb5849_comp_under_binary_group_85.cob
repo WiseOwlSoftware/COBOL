@@ -2,6 +2,7 @@
       *> id: pb5849_comp_under_binary_group_85
       *> rules: [1985-SR-VI.5.14.3-2]
       *> accept: [85, 2002]
+      *> requires: [2002-B.3-3]
       *> source-format: fixed
       *>---
       *> kb/Work PB5849 (the ruling: kb/Work/PB5683/

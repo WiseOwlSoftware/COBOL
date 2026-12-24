@@ -2,6 +2,7 @@
 *> id: pb244_vlg_cell_odo_and_dynamic
 *> rules: []
 *> accept: [2014]
+*> requires: [2014-A.4.4]
 *> source-format: free
 *> portable: unverified
 *>---

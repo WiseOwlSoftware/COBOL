@@ -2,6 +2,7 @@
       *> id: SR-8_8_4_4_3-7
       *> rules: [SR-8.8.4.4.3-7]
       *> accept: {from: 2023}
+      *> requires: [A.3-17]
       *> source-format: fixed
       *>---
       *> §2023:8.8.4.4.3 SR7 (Simple class condition). An output test:

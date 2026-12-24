@@ -3,6 +3,7 @@
 *> rules: [GR-14.9.1.4-3, GR-14.9.1.4-4, DOC-A.1-5, 2014-GR-14.9.1.3-3,
 *>    2014-GR-14.9.1.3-4, 2014-DOC-A.1-5]
 *> accept: {from: 2014}
+*> requires: [A.4.5]
 *> source-format: free
 *> portable: unverified
 *> stdin: pb8091_accept_dynamic_length.in

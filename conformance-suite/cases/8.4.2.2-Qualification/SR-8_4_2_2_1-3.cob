@@ -2,6 +2,7 @@
       *> id: SR-8_4_2_2_1-3
       *> rules: [SR-8.4.2.2.1-3]
       *> accept: {from: 2023}
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §2023:8.4.2.2.1 SR3 (Qualification). An output test: the

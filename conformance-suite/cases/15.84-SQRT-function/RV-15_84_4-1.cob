@@ -3,6 +3,7 @@
       *> rules: [RV-15.84.4-1, GR-8.8.1.5.1-p1, RV-15.6-T21.78,
       *>    2014-RV-15.6-T22.72, RV-15.84.1-p2]
       *> accept: {from: 2014}
+      *> requires: [A.3-3]
       *> source-format: fixed
       *>---
       *> §2023:15.84.4 RV1 (SQRT function). An output test: the program

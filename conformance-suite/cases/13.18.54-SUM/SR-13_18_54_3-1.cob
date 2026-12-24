@@ -3,6 +3,7 @@
       *> rules: [SR-13.18.54.3-1, 2014-FMT-13.18.54.1,
       *>    2014-SR-13.18.54.2-1]
       *> accept: {from: 2014}
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §2023:13.18.54.3 SR1 (SUM clause). An output test: the program

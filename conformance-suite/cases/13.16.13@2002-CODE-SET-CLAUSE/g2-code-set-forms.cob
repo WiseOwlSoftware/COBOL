@@ -3,6 +3,7 @@
       *> rules: [2002-FMT-13.16.13.1, 2014-FMT-13.4.4.1,
       *>    2014-GR-13.18.13.3-7, 2014-FMT-13.18.13.1]
       *> accept: [2002, 2014]
+      *> requires: [2002-B.3-11, 2014-A.3-21]
       *> source-format: fixed
       *> portable: unverified
       *>---

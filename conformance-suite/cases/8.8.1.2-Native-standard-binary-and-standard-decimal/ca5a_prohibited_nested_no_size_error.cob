@@ -2,6 +2,7 @@
 *> id: ca5a_prohibited_nested_no_size_error
 *> rules: [GR-8.8.1.2-1]
 *> accept: [2014]
+*> requires: [2014-A.3-8]
 *> source-format: free
 *> portable: unverified
 *>---

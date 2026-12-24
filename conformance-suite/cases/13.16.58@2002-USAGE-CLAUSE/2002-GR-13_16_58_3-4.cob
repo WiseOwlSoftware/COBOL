@@ -3,6 +3,7 @@
       *> rules: [2002-GR-13.16.58.3-4, 2014-DOC-A.3-9,
       *>    2014-GR-13.18.60.3-4]
       *> accept: [2002, 2014]
+      *> requires: [2002-B.3-3, 2014-A.3-9]
       *> source-format: fixed
       *>---
       *> §2002:13.16.58.3 GR4 (USAGE clause). An output test: the

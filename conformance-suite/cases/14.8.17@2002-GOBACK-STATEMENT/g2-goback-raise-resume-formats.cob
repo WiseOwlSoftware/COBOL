@@ -4,6 +4,7 @@
       *>    2002-FMT-14.8.31.1, 2014-SR-14.9.17.2-5, 2014-FMT-14.9.17.1,
       *>    2014-FMT-14.9.28.1, 2014-FMT-14.9.31.1, 2014-FMT-14.2.1]
       *> accept: [2002, 2014]
+      *> requires: [2014-A.4.11]
       *> source-format: fixed
       *>---
       *> §2002:14.8.17.1 GOBACK [RAISING {EXCEPTION exception-name-1 |

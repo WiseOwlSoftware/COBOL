@@ -2,7 +2,7 @@
       *> id: 2002-GR-13_16_9_2-1
       *> rules: [2002-GR-13.16.9.2-1]
       *> accept: [2002]
-      *> requires: [A.4.2]
+      *> requires: [2002-B.3-1, 2002-B.3-2]
       *> source-format: fixed
       *>---
       *> §2002:13.16.9.2 GR1 (BLINK clause). An output test: the program

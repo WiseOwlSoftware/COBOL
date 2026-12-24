@@ -3,6 +3,7 @@
       *> rules: [SR-13.18.62.3-2, 2014-SR-13.18.62.2-2,
       *>    2014-GR-13.18.62.3-3]
       *> accept: {from: 2014}
+      *> requires: [A.4.14]
       *> source-format: fixed
       *>---
       *> §2023:13.18.62.3 SR2 (VALIDATE-STATUS clause). An output test:

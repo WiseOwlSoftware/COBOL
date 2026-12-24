@@ -2,6 +2,7 @@
       *> id: 2002-SR-13_16_13_2-1
       *> rules: [2002-SR-13.16.13.2-1]
       *> accept: [2002]
+      *> requires: [2002-B.3-11]
       *> source-format: fixed
       *>---
       *> §2002:13.16.13.2 SR1 (CODE-SET clause). An output test: the

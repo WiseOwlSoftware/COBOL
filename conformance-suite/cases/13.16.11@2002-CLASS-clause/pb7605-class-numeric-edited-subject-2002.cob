@@ -2,7 +2,6 @@
       *> id: pb7605-class-numeric-edited-subject-2002
       *> rules: [2002-SR-13.16.11.2-1, 2002-GR-13.16.11.3-3]
       *> accept: [2002]
-      *> requires: [A.4.14]
       *> source-format: fixed
       *>---
       *> ISO/IEC 1989:2002 13.16.11.2 SR1 (the twin from 2014 is

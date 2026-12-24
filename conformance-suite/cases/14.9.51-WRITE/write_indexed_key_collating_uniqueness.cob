@@ -2,6 +2,7 @@
 *> id: write_indexed_key_collating_uniqueness
 *> rules: [GR-14.9.51.4-35]
 *> accept: {from: 2023}
+*> requires: [A.3-34, A.3-41]
 *> source-format: free
 *> portable: unverified
 *>---

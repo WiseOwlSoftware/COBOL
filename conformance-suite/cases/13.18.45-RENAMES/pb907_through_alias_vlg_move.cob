@@ -2,6 +2,7 @@
 *> id: pb907_through_alias_vlg_move
 *> rules: [GR-13.18.45.4-2, GR-14.9.25.4-9]
 *> accept: [2014]
+*> requires: [2014-A.4.3]
 *> source-format: free
 *> portable: unverified
 *>---

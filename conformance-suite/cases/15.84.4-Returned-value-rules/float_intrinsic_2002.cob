@@ -2,6 +2,7 @@
       *> id: float_intrinsic_2002
       *> rules: [RV-15.84.4-4]
       *> accept: [2002]
+      *> requires: [2002-B.3-5]
       *> source-format: fixed
       *> portable: unverified
       *>---

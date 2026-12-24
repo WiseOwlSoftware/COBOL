@@ -2,6 +2,7 @@
       *> id: g85_bf26_06
       *> rules: [1985-GR-IX.1.3.5-1]
       *> accept: [85, 2002]
+      *> requires: [2002-B.3-15, 2002-B.3-16, 2002-B.3-19]
       *> source-format: fixed
       *>---
       *> §1985:IX.1.3.5 GR1 - on an indexed file the invalid key

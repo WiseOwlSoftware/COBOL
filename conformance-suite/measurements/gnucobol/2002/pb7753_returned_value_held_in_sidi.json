@@ -1,1 +1,1 @@
-{"verdict": "NOT APPLICABLE"}
+{"verdict": "FAIL", "bucket": "compile: STANDARD ARITHMETIC is not implemented [-Wpending]", "cause": "unclassified"}

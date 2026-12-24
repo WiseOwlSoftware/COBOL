@@ -2,6 +2,7 @@
       *> id: GR-14_9_47_4-1
       *> rules: [GR-14.9.47.4-1, GR-9.1.13.1-p1]
       *> accept: {from: 2023}
+      *> requires: [A.3-32, A.4.7]
       *> source-format: fixed
       *>---
       *> §2023:14.9.47.4 GR1 (UNLOCK statement). An output test: the

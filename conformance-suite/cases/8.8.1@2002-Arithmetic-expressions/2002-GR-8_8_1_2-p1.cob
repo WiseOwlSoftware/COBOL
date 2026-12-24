@@ -2,6 +2,7 @@
       *> id: 2002-GR-8_8_1_2-p1
       *> rules: [2002-GR-8.8.1.2-p1, 2014-GR-8.8.1.2-p1]
       *> accept: [2002, 2014]
+      *> requires: [2002-B.3-4, 2014-A.3-10, 2014-A.4.2]
       *> source-format: fixed
       *>---
       *> §2002:8.8.1.2 p1 (Arithmetic expressions). An output test: the

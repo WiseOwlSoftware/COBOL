@@ -2,6 +2,7 @@
       *> id: GR-13_18_60_4-2
       *> rules: [GR-13.18.60.4-2, GR-13.3-p1, 2014-GR-13.18.60.3-2]
       *> accept: {from: 2014}
+      *> requires: [A.3-15, A.3-23]
       *> source-format: fixed
       *>---
       *> §2023:13.18.60.4 GR2 (USAGE clause). An output test: the

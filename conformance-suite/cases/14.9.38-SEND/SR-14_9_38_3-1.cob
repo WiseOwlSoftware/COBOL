@@ -2,6 +2,7 @@
       *> id: SR-14_9_38_3-1
       *> rules: [SR-14.9.38.3-1]
       *> accept: {from: 2023}
+      *> requires: [A.3-4]
       *> source-format: fixed
       *>---
       *> §2023:14.9.38.3 SR1 (SEND statement). An output test: the

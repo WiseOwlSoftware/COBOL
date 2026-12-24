@@ -2,6 +2,7 @@
 *> id: pb1942_special_names_constant_literals
 *> rules: []
 *> accept: [2002]
+*> requires: [2002-B.3-8]
 *> source-format: free
 *> portable: unverified
 *>---

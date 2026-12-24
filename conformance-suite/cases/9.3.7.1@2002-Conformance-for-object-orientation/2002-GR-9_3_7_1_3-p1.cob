@@ -2,6 +2,7 @@
       *> id: 2002-GR-9_3_7_1_3-p1
       *> rules: [2002-GR-9.3.7.1.3-p1, 2014-GR-9.3.8.1.3-p1]
       *> accept: [2002, 2014]
+      *> requires: [2014-A.4.9]
       *> source-format: fixed
       *>---
       *> §2002:9.3.7.1.3 p1 (Conformance for object orientation). An

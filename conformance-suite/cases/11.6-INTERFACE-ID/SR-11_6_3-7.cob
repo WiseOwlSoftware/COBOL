@@ -2,6 +2,7 @@
       *> id: SR-11_6_3-7
       *> rules: [SR-11.6.3-7, 2014-SR-11.6.2-7]
       *> accept: {from: 2014}
+      *> requires: [A.4.10]
       *> source-format: fixed
       *>---
       *> §2023:11.6.3 SR7 (INTERFACE-ID paragraph). An output test: the

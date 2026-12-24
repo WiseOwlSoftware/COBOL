@@ -2,6 +2,7 @@
 *> id: pb7720_giving_open_conflict_other_file_written
 *> rules: [GR-14.9.24.4-12, GR-14.9.40.4-15, 2014-GR-14.9.23.3-12]
 *> accept: {from: 2002}
+*> requires: [A.4.7]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -68,6 +68,7 @@ REPO = SUITE.parent
 sys.path.insert(0, str(HARNESS))
 sys.path.insert(0, str(REPO / "scripts" / "spec"))
 
+import annex_elements  # noqa: E402  (this directory's: the elements each edition makes optional or processor-dependent)
 import facility  # noqa: E402  (scripts/spec: the one resolver of a facility's window: constructs, functions, reserved words)
 import construct_store  # noqa: E402  (scripts/spec: the construct rows, one file each)
 import cobol_source as cobol  # noqa: E402  (this directory's: the program-text facts the refusals need)
@@ -89,6 +90,7 @@ from standard_streams import ensure_utf8  # noqa: E402
 
 RESERVED_WORDS_PATH = REPO / "tests" / "version-matrix" / "reserved-words.json"
 SPEC_PATH = REPO / "specs" / "ISO_COBOL_2023.md"
+ELEMENTS_PATH = SUITE / annex_elements.FILE
 IMPLEMENTOR_DEFINED_PATH = SUITE / "implementor-defined.json"
 IMPLEMENTOR_ONLY_PATH = SUITE / "implementor-only.json"
 CLOSED_DEPARTURES_PATH = SUITE / "closed-departures.json"
@@ -177,7 +179,6 @@ FIRST_RUN_TIME = "2002"
 #: floating comment `*> <<`.
 FIXED_MARK, FREE_MARK = program_reading.FIXED_MARK, program_reading.FREE_MARK
 OUTPUT_PART = re.compile(r"^(?P<item>[0-9]+)=(?P<value>[a-z0-9]+(?:-[a-z0-9]+)*)$")
-REQUIRES = re.compile(r"^(?:A\.4\.(?P<module>[0-9]+)|A\.3-(?P<element>[0-9]+))$")
 
 
 # ── the model ────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -285,10 +286,9 @@ class Inputs:
     rows: dict[str, dict[str, Any]]
     #: the windows of the facilities the inventory and the tests name (`construct:<id>`, `function:<NAME>`, `word:<WORD>`).
     facilities: facility.Registry
-    #: What a test's `requires` and a profile's claims may name (§3.1): `A.4.<n>` for each optional module and `A.3-<n>` for
-    #: each processor-dependent element the 2023 standard lists, and the id of each construct row that records the editions
-    #: where its element is optional (`optional`).
-    requirable: frozenset[str]
+    #: What a test's `requires` and a profile's claims may name (§3.1), besides the ids of `optional`: the optional and
+    #: processor-dependent elements each edition's own text lists (annex_elements.py).
+    elements: annex_elements.Elements
     #: construct id -> the editions where its element is optional (`optional_constructs`).
     optional: dict[str, frozenset[str]]
     #: Annex A.1 item -> the values the standard enumerates for it (implementor-defined.json).
@@ -1136,11 +1136,14 @@ def check_cases(reader: Reader) -> None:
         elif case.control is not None:
             reader.refuse(rel, 1, "control names the accepted twin of a FLAGGED test; this test is not flagged")
         # Annexes, and the construct rows of an element an edition makes optional.
+        judged = [e for e in inputs.editions if e in case.accept or (case.flag is not None and e in case.flag.at)]
         for name in case.requires:
-            if name not in inputs.requirable:
-                reader.refuse(rel, 1, f"requires names {name!r}, not an Annex A.4 module `A.4.<n>` or an Annex A.3 "
-                                      f"element `A.3-<n>` of the standard, nor a construct row whose `optionalIn` "
-                                      f"records the editions where its element is optional")
+            if name not in inputs.elements.names and name not in inputs.optional:
+                reader.refuse(rel, 1, f"requires names {name!r}, no element an edition's text lists (`A.4.<n>` and `A.3-<n>` of "
+                                      f"2023, `2014-A.4.<n>`, `2014-A.3-<n>`, `2002-B.3-<n>`), nor a construct row whose "
+                                      f"`optionalIn` records the editions where its element is optional")
+            elif problem := inputs.elements.problem(name, judged):
+                reader.refuse(rel, 1, problem)
             elif name in inputs.optional and (outside := [e for e in case.accept if e not in inputs.optional[name]]):
                 reader.refuse(rel, 1, f"requires names {name!r}, an element optional at "
                                       f"{', '.join(sorted(inputs.optional[name], key=int))} only, but the test is "
@@ -1400,7 +1403,7 @@ def entry_for(case: Case, edition: str, inputs: Inputs) -> dict[str, Any]:
     entry: dict[str, Any] = {
         "id": case.test_id, "clause": case.folder, "source": _posix(case.path), "source-format": case.source_format,
         "rules": list(case.rules), "files": [_posix(case.path.parent / f) for f in case.files],
-        "requires": list(case.requires),
+        "requires": inputs.elements.claims(case.requires, edition),
         "words": sorted((case.words - reserved - inputs.keywords) | (case.defined - reserved)),
     }
     if case.build is not None:
@@ -1487,16 +1490,6 @@ def optional_constructs(root: Path = REPO) -> dict[str, frozenset[str]]:
     `constructs` (§3.1): a compiler that does not claim it gets NOT APPLICABLE there."""
     return {str(row["id"]): frozenset(str(y) for y in row["optionalIn"])
             for row in construct_store.read_rows(root) if row.get("optionalIn")}
-
-
-def annex_names(spec_text: str) -> frozenset[str]:
-    """`A.4.<n>` for each optional module heading of Annex A.4 (A.4.1 is its General) and `A.3-<n>` for each numbered
-    processor-dependent element of A.3, read from the standard's transcription."""
-    names = {f"A.4.{n}" for n in re.findall(r"(?m)^#### A\.4\.([0-9]+) ", spec_text) if n != "1"}
-    a3 = re.search(r"(?ms)^### A\.3 .*?(?=^### A\.4 )", spec_text)
-    if a3:
-        names |= {f"A.3-{n}" for n in re.findall(r"(?m)^([0-9]+)\\\) ", a3.group(0))}
-    return frozenset(names)
 
 
 def sidecar_path(directory: Path, key: str) -> Path:
@@ -1740,13 +1733,14 @@ def repository_inputs() -> tuple[Inputs, list[Problem]]:
     read_credit = {rid: kept for rid, xs in lineage.read_continued_by(
         by_year[int(edge.older) + 1900].values(), lineage.upheld_reads(int(edge.newer)), schema).items()
         if (kept := [x for x in xs if x not in altered])}
-    spec = SPEC_PATH.read_text(encoding="utf-8")
-    optional = optional_constructs()
+    texts = {e: (REPO / "specs" / f"ISO_COBOL_{e}.md").read_text(encoding="utf-8") for e in annex_elements.LISTS}
+    elements, bad_elements = annex_elements.load(ELEMENTS_PATH, texts)
+    problems += [(ELEMENTS_PATH.name, p) for p in bad_elements]
     inputs = Inputs(
         schema=schema, rows=rows, facilities=facility.Registry.from_repository(schema.editions),
-        requirable=annex_names(spec) | frozenset(optional), optional=optional,
+        elements=elements, optional=optional_constructs(),
         implementor_defined=a1, diagnostics=diagnostics,
-        determined=determined, derived=derived, reserved=reserved_words(), keywords=standard_keywords(spec),
+        determined=determined, derived=derived, reserved=reserved_words(), keywords=standard_keywords(texts[annex_elements.NEWEST]),
         options=options, older=older, device_accept_rule=device_accept_rule, measured=measured,
         implementor_only=lambda row: row.get("rule-id") in implementor_only,
         departure_closed=lambda row: row.get("rule-id") in departure_closed,
@@ -1783,7 +1777,7 @@ def generate(root: Path, inputs: Inputs, problems: list[Problem], out: Path | No
     # The harness's configuration (§5): every adapter, profile and baseline, against what only the repository knows.
     held_suites = suite_ids(reader.cases, inputs.editions)
     recorded = config.load_baselines(root)
-    for rel, message in config.check_tree(root, inputs.editions, inputs.requirable, inputs.implementor_defined,
+    for rel, message in config.check_tree(root, inputs.editions, inputs.elements.claimable | frozenset(inputs.optional), inputs.implementor_defined,
                                           held_suites, recorded):
         reader.refuse(rel, 1, message)
     for rel, message in config.stale_records(recorded, held_suites):
@@ -1926,7 +1920,8 @@ def _planted_inputs(diagnostics: dict[str, dict[str, Any]] | None = None) -> Inp
         schema=schema, rows=rows, facilities=facility.Registry({
             "construct:c-2002": facility.Window(("2002", "2014", "2023"), 2002), "construct:c-gone-2002": facility.Window(("85",), 85),
             "construct:c-old": facility.Window(("85", "2002", "2014", "2023"), 85)}),
-        requirable=frozenset({"A.4.11", "A.3-2", "c-old"}), optional={"c-old": frozenset({"85"})},
+        elements=annex_elements.Elements(frozenset({"A.4.11", "A.3-2"}), {"2014": {"A.4.10": "A.4.11", "A.4.2": None}, "2002": {}}),
+        optional={"c-old": frozenset({"85"})},
         implementor_defined={9: ("one", "two")},
         diagnostics=diagnostics if diagnostics is not None else {
             "flagged": {"refuse-at": ["85", "2002", "2014", "2023"], "expect": "X1"},
@@ -2455,7 +2450,16 @@ def self_test() -> int:
                                "source-format: fixed"], _PROGRAM), "whose values implementor-defined.json does not"),
         "requires": ("cases/1.1.1-Rule/needs.cob",
                      _fixed(["id: needs", "rules: [GR-1.1.1-1]", "accept: [85]", "requires: [A.4.99]",
-                             "source-format: fixed"], _PROGRAM), "not an Annex A.4 module"),
+                             "source-format: fixed"], _PROGRAM), "requires names 'A.4.99', no element an edition's text lists"),
+        "requires a 2023 element at an older edition": (
+            "cases/1.1.1-Rule/needs-2023.cob",
+            _fixed(["id: needs-2023", "rules: [GR-1.1.1-2]", "accept: [2014]", "requires: [A.4.11]",
+                    "source-format: fixed"], _PROGRAM), "a 2023 element, but the test is not judged at 2023: it names the elements of "
+                                                        "its own editions' lists (2014-A.4.10)"),
+        "requires an older name of a 2023 element at 2023": (
+            "cases/1.1.1-Rule/needs-2014.cob",
+            _fixed(["id: needs-2014", "rules: [GR-1.1.1-2]", "accept: [2014, 2023]", "requires: [2014-A.4.10]",
+                    "source-format: fixed"], _PROGRAM), "which is the 2023 element 'A.4.11': a test judged at 2023 names it so"),
         "requires an optional element where it is not optional": (
             "cases/1.1.1-Rule/needs-row.cob",
             _fixed(["id: needs-row", "rules: [GR-1.1.1-2]", "accept: [2002]", "requires: [c-old]",
@@ -2578,7 +2582,7 @@ def self_test() -> int:
         "a profile claiming no module of the standard": (
             "profiles/vendor.json", json.dumps({"compiler": "vendor", "editions": ["85"], "modules": {"A.4.99": "x"},
                                                 "implementor-defined": {"9": "one"}}),
-            "A.4.99 is not an Annex A.4 module of the standard"),
+            "A.4.99 is no optional module an edition's text lists"),
         "a profile claiming a construct row no edition makes optional": (
             "profiles/rowclaim.json", json.dumps({"compiler": "rowclaim", "editions": ["85"], "constructs": {"c-2002": "x"},
                                                   "implementor-defined": {"9": "one"}}),
@@ -2755,7 +2759,7 @@ def self_test() -> int:
     }
     for name in ("wrong-name", "unknown-rule", "no-format", "band", "construct", "facility", "late-band", "removed", "what",
                  "copy-undeclared",
-                 "lint-numeric", "lint-function", "lint-numlit", "lint-upon", "lint-margin", "a1-unknown", "needs",
+                 "lint-numeric", "lint-function", "lint-numlit", "lint-upon", "lint-margin", "a1-unknown", "needs", "needs-2023", "needs-2014",
                  "misfiled", "norules", "mismatch", "field", "unsorted", "runtime", "stray"):
         base[f"cases/1.1.1-Rule/{name}.out"] = "x\n"
     for name in ("lib-badname", "lib-path", "lib-gone", "lib-twice", "lib-nolib", "lib-default"):

@@ -2,6 +2,7 @@
 *> id: pb2690_store_of_shown_image_grows_capacity_invoke
 *> rules: []
 *> accept: [2014]
+*> requires: [2014-A.4.3, 2014-A.4.4]
 *> source-format: free
 *> portable: unverified
 *>---

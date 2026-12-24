@@ -2,6 +2,7 @@
 *> id: rewrite_without_read_each_organization
 *> rules: [GR-14.9.35.4-5]
 *> accept: {from: 2023}
+*> requires: [A.3-31, A.3-32, A.3-35]
 *> source-format: free
 *> portable: unverified
 *>---

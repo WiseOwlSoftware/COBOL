@@ -2,6 +2,7 @@
       *> id: pb5761_composed_out_of_line_records
       *> rules: [GR-13.18.33.4-3, GR-13.18.49.4-1, GR-13.18.57.4-1]
       *> accept: [2014]
+      *> requires: [2014-A.4.4]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -2,6 +2,7 @@
       *> id: g2rsm01_resume_in_declarative_2002
       *> rules: [2002-SR-14.8.31.2-1, 2014-SR-14.9.31.2-1]
       *> accept: [2002, 2014]
+      *> requires: [2014-A.4.11]
       *> source-format: fixed
       *>---
       *> §2002:14.8.31.2 SR1 - "The RESUME statement may be specified

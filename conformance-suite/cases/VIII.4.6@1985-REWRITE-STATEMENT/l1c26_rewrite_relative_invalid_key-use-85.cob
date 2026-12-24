@@ -2,6 +2,7 @@
       *> id: l1c26_rewrite_relative_invalid_key-use-85
       *> rules: [1985-GR-VIII.4.6.4-10, 1985-GR-VIII.4.6.4-12]
       *> accept: [85, 2002]
+      *> requires: [2002-B.3-16, 2002-B.3-19]
       *> source-format: fixed
       *>---
       *> kb/Work PB6888. The portable form of l1c26_rewrite_relative_invalid_key, the size below the minimum. §1985:VIII.4.6.4 GR10: control after the

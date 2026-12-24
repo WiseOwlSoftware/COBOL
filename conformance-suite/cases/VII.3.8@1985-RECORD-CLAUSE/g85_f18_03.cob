@@ -3,6 +3,7 @@
       *> rules: [1985-GR-VII.3.8.4-8, 1985-GR-VII.3.8.4-9,
       *>    1985-GR-VII.3.8.4-11]
       *> accept: [85, 2002]
+      *> requires: [2002-B.3-16, 2002-B.3-19]
       *> source-format: fixed
       *> portable: unverified
       *>---

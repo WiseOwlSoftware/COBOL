@@ -2,6 +2,7 @@
       *> id: pb7981_invoke_counter_arguments
       *> rules: [GR-14.9.23.4-6, GR-8.4.3.15.4-1]
       *> accept: {from: 2002}
+      *> requires: [A.4.11]
       *> source-format: fixed
       *> portable: unverified
       *>---

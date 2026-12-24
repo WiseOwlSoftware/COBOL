@@ -2,6 +2,7 @@
       *> id: l1_char_national_locale_tie
       *> rules: [DOC-A.1-22, 2014-DOC-A.1-22, 2014-RV-15.15.3-2]
       *> accept: [2002, 2014]
+      *> requires: [2014-A.4.8]
       *> source-format: fixed
       *> portable: unverified
       *>---

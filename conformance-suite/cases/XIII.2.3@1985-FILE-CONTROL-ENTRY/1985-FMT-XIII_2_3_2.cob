@@ -2,6 +2,7 @@
       *> id: 1985-FMT-XIII_2_3_2
       *> rules: [1985-FMT-XIII.2.3.2, 2014-FMT-12.4.4.1]
       *> accept: [85, 2014]
+      *> requires: [2014-A.4.10]
       *> source-format: fixed
       *>---
       *> §1985:XIII.2.3.2 (THE FILE CONTROL ENTRY). An output test: the

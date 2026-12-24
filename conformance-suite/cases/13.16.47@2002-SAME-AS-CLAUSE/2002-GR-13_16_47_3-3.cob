@@ -2,6 +2,7 @@
       *> id: 2002-GR-13_16_47_3-3
       *> rules: [2002-GR-13.16.47.3-3]
       *> accept: [2002]
+      *> requires: [2002-B.3-3]
       *> source-format: fixed
       *>---
       *> §2002:13.16.47.3 GR3 (SAME AS clause). An output test: the

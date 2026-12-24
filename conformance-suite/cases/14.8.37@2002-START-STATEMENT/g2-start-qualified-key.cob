@@ -2,6 +2,7 @@
       *> id: g2-start-qualified-key
       *> rules: [2002-SR-14.8.37.2-4, 2014-FMT-8.4.1.1.1]
       *> accept: [2002, 2014]
+      *> requires: [2002-B.3-26, 2014-A.3-34]
       *> source-format: fixed
       *>---
       *> §2002:14.8.37.2 SR4 - "Data-name-1 or record-key-name-1 may be

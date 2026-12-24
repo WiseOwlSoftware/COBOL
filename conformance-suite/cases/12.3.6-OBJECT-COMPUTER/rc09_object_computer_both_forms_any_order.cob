@@ -2,6 +2,7 @@
 *> id: rc09_object_computer_both_forms_any_order
 *> rules: [FMT-12.3.6.2, 2002-FMT-12.2.5.1, 2014-FMT-12.3.5.1]
 *> accept: {from: 2002}
+*> requires: [A.4.9]
 *> source-format: free
 *> portable: unverified
 *>---

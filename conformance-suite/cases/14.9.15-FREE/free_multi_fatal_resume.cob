@@ -2,6 +2,7 @@
 *> id: free_multi_fatal_resume
 *> rules: [GR-14.9.15.4-2]
 *> accept: {from: 2002}
+*> requires: [A.4.12]
 *> source-format: free
 *>---
 *> §2023:14.9.15.4 GR2, the fatal arm: the first implicit FREE raises EC-BOUND-SUBSCRIPT (fatal), its declarative

@@ -2,6 +2,7 @@
 *> id: pb7934_all_subscript_run_time_count
 *> rules: [AR-15.3-p6, AR-15.3-p8, AR-15.3-p7]
 *> accept: {from: 2023}
+*> requires: [A.4.4]
 *> source-format: free
 *> portable: unverified
 *>---

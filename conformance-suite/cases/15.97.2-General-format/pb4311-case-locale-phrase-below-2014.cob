@@ -4,9 +4,9 @@
 *> source-format: free
 *> portable: unverified
 *>---
-      *> The control of pb64t5_case_locale_phrase (kb/Work PB4311). The printed 2002 formats of FUNCTION UPPER-CASE
-      *> (15.97.2) and LOWER-CASE (15.57.2) are ( argument-1 ) with no phrase; the 2009 CD that became the 2014 edition
-      *> prints ( argument-1 [ LOCALE locale-name-1 ] ) and lists it among its substantive changes (D.3 items 9 and 23).
+      *> The control of pb64t5_case_locale_phrase (kb/Work PB4311). The 2002 formats of FUNCTION UPPER-CASE
+      *> (§2002:15.78.1) and LOWER-CASE (§2002:15.45.1) are ( argument-1 ) with no phrase; the 2014 formats
+      *> (§2014:15.90.1, §2014:15.53.1) add [ LOCALE locale-name-1 ] (§2014:E.3 items 37 and 13).
       *> The SPECIAL-NAMES LOCALE clause declaring TR is itself a 2002 form, so at 2002 only the phrase is refused by
       *> edition (COBOL0900).
        IDENTIFICATION DIVISION.

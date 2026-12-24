@@ -2,6 +2,7 @@
       *> id: pb8160_retry_forever_free_positions
       *> rules: [SR-8.10-T2.4, 2002-SR-8.10-T1.18, 2014-SR-8.10-T1.24]
       *> accept: {from: 2002}
+      *> requires: [A.4.7]
       *> source-format: fixed
       *>---
       *> kb/Work PB8160 - the control: RETRY FOREVER is the keyword;

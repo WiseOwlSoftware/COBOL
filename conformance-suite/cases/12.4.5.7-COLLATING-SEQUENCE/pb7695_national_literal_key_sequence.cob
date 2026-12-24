@@ -7,6 +7,7 @@
       *>    2014-GR-12.4.4.6.3-3, 2014-SR-12.4.4.6.2-2,
       *>    2014-SR-12.4.4.6.2-7, DOC-A.3-41, DOC-A.3-42]
       *> accept: {from: 2002}
+      *> requires: [A.3-31, A.3-32, A.3-39, A.3-41]
       *> source-format: fixed
       *> portable: unverified
       *>---

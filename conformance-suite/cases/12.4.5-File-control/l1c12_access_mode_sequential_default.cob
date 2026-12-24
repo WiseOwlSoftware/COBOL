@@ -3,6 +3,7 @@
       *> rules: [GR-12.4.5.5.3-1, GR-12.4.5.5.3-2, FMT-12.4.5.5.1,
       *>    2014-GR-12.4.4.4.3-1, 2014-GR-12.4.4.4.3-2]
       *> accept: [2002, 2014]
+      *> requires: [2002-B.3-18, 2014-A.3-28]
       *> source-format: fixed
       *>---
       *> ISO §2023:12.4.5.5.3 GR1/GR2 — no ACCESS MODE clause assumes

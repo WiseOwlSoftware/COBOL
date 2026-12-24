@@ -4,6 +4,7 @@
       *>    2014-DOC-A.1-24, 2014-GR-12.4.6.3-2, 2014-GR-14.9.6.3-7,
       *>    2014-GR-12.1-p1]
       *> accept: [85, 2002, 2014]
+      *> requires: [2002-B.3-12, 2014-A.3-22]
       *> source-format: fixed
       *>---
        IDENTIFICATION DIVISION.

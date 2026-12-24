@@ -2,6 +2,7 @@
 *> id: pb8115_set_locale_to_function_identifier
 *> rules: [SR-14.9.39.3-27, 2002-SR-14.8.35.2-26, 2014-SR-14.9.35.2-27]
 *> accept: {from: 2002}
+*> requires: [A.4.9]
 *> source-format: free
 *>---
 *> Identifier-10 "shall reference an elementary data item of category data-pointer" (§2023:14.9.39.3 SR27; §2014:14.9.35.2 SR27;

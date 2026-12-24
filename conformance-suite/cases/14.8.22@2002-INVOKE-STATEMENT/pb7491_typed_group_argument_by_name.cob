@@ -2,7 +2,6 @@
 *> id: pb7491_typed_group_argument_by_name
 *> rules: [2002-SR-14.8.22.2-5, 2002-GR-14.8.22.3-7]
 *> accept: [2002]
-*> requires: [A.4.12]
 *> source-format: free
 *>---
       *> kb/Work PB7491 at COBOL-2002: an INVOKE through an object reference described with a class-name binds its

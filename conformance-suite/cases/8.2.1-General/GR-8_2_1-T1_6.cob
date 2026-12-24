@@ -2,6 +2,7 @@
       *> id: GR-8_2_1-T1_6
       *> rules: [GR-8.2.1-T1.6]
       *> accept: {from: 2002}
+      *> requires: [A.4.9]
       *> source-format: fixed
       *>---
       *> §2023:8.2.1 table: LC_TIME governs both locale date and time

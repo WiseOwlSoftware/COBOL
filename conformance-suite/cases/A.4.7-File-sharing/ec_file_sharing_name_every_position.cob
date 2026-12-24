@@ -2,6 +2,7 @@
       *> id: ec_file_sharing_name_every_position
       *> rules: [DOC-A.4.7-7]
       *> accept: {from: 2023}
+      *> requires: [A.4.7, A.4.12]
       *> source-format: fixed
       *>---
       *> ISO/IEC 1989:2023 Annex A.4.7: the file sharing exception name.

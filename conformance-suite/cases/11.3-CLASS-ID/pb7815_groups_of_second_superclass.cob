@@ -2,6 +2,7 @@
       *> id: pb7815_groups_of_second_superclass
       *> rules: [2002-GR-9.3.9-p2, 2014-GR-9.3.9-p2, GR-11.3.4-2]
       *> accept: {from: 2002}
+      *> requires: [A.4.10]
       *> source-format: fixed
       *>---
       *> kb/Work PB7815 - a class that inherits from two has the

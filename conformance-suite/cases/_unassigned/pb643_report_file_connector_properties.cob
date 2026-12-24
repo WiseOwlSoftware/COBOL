@@ -2,6 +2,7 @@
       *> id: pb643_report_file_connector_properties
       *> rules: []
       *> accept: [2002]
+      *> requires: [2002-B.3-11, 2002-B.3-24, 2002-B.3-28]
       *> source-format: fixed
       *> portable: unverified
       *>---

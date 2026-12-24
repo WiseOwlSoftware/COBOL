@@ -2,6 +2,7 @@
       *> id: pb1190_varying_advancing_bounds-min-use-85
       *> rules: [1985-GR-VII.4.7.4-8]
       *> accept: [85, 2002]
+      *> requires: [2002-B.3-21]
       *> source-format: fixed
       *>---
       *> §1985:VII.1.3.5: "the implementor determines what action is

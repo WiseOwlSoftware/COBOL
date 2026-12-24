@@ -2,6 +2,7 @@
       *> id: 2002-GR-9_1_12_6-2-2
       *> rules: [2002-GR-9.1.12.6-2, 2014-GR-9.1.12.6-2]
       *> accept: [2002, 2014]
+      *> requires: [2002-B.3-28, 2014-A.4.6]
       *> source-format: fixed
       *> portable: unverified
       *>---

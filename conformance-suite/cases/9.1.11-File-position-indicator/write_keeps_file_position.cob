@@ -2,6 +2,7 @@
       *> id: write_keeps_file_position
       *> rules: [GR-9.1.11-p1]
       *> accept: {from: 2023}
+      *> requires: [A.3-31, A.3-32, A.3-35, A.3-39]
       *> source-format: fixed
       *>---
       *> ISO/IEC 1989:2023 §2023:9.1.11 p1 (GR-9.1.11-p1): "The file

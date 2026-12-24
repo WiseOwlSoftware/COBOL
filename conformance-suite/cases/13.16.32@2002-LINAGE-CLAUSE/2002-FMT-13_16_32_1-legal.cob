@@ -2,6 +2,7 @@
       *> id: 2002-FMT-13_16_32_1-legal
       *> rules: [2002-FMT-13.16.32.1]
       *> accept: [2002]
+      *> requires: [2002-B.3-21]
       *> source-format: fixed
       *>---
       *> §2002:13.16.32.1 (LINAGE clause). An output test: the program

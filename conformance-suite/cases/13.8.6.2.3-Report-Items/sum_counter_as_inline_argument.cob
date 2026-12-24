@@ -2,6 +2,7 @@
       *> id: sum_counter_as_inline_argument
       *> rules: [SR-13.8.6.2.3-p3]
       *> accept: {from: 2023}
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> ISO/IEC 1989:2023 §2023:13.8.6.2.3 p3 (SR-13.8.6.2.3-p3): "A

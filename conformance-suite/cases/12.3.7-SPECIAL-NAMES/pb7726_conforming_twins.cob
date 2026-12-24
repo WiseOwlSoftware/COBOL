@@ -5,6 +5,7 @@
       *>     2002-FMT-8.8.4.1.6.1, SR-8.8.4.7.3-1, 2002-FMT-13.16.12.1,
       *>     FMT-13.18.12.2]
       *> accept: {from: 2002}
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> The conforming twin of the pb7726 refusals: INITIAL alone, a

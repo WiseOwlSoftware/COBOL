@@ -5,6 +5,7 @@
 *>    2014-FMT-14.9.35.1, 2014-GR-13.18.38.3-16, 2014-SR-14.9.35.2-29,
 *>    2014-GR-14.9.35.3-30, 2014-SR-14.9.35.2-30]
 *> accept: {from: 2014}
+*> requires: [A.4.4]
 *> source-format: free
 *> portable: unverified
 *>---

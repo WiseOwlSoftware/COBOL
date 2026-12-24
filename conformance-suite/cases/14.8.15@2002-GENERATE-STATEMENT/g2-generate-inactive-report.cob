@@ -3,6 +3,7 @@
       *> rules: [2002-GR-14.8.15.3-7, 2014-GR-14.9.15.3-7,
       *>    2014-SR-13.8.3-p2, 2014-GR-14.6.12.1.5-T14.96]
       *> accept: [2002, 2014]
+      *> requires: [2014-A.4.10, 2014-A.4.11]
       *> source-format: fixed
       *>---
       *> §2002:14.8.15.3 GR7 - "The report associated with data-name-1

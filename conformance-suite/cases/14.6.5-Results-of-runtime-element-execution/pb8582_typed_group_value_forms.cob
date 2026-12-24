@@ -2,6 +2,7 @@
 *> id: pb8582_typed_group_value_forms
 *> rules: [GR-14.6.5-p1, GR-8.4.3.9.4-1, GR-8.4.3.4.4-1, SR-14.9.25.3-2, 2014-GR-14.6.5-p1, 2014-GR-8.4.2.4.3-1, 2014-SR-14.9.24.2-2, 2002-GR-14.5.5-p1, 2002-GR-8.4.2.4.3-1, 2002-SR-14.8.24.2-2]
 *> accept: {from: 2002}
+*> requires: [A.3-15, A.3-16, A.3-22]
 *> source-format: free
 *> portable: unverified
 *>---

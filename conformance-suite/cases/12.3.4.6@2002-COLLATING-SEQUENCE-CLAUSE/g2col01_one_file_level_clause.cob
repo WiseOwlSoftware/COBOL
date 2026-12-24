@@ -5,7 +5,7 @@
       *>    2014-SR-12.4.4.6.2-3, 2014-SR-12.4.4.6.2-4,
       *>    2014-GR-8.1.4-p2]
       *> accept: [2002, 2014]
-      *> requires: [A.3-41]
+      *> requires: [2002-B.3-27, 2014-A.3-35]
       *> source-format: fixed
       *>---
       *> §2002:12.3.4.6.2 SR3 - "Only one file-level format COLLATING

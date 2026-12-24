@@ -2,6 +2,7 @@
 *> id: dyn_initialize
 *> rules: [GR-14.9.20.4-10]
 *> accept: [2014]
+*> requires: [2014-A.4.3]
 *> source-format: free
 *> portable: unverified
 *>---

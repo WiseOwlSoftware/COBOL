@@ -2,6 +2,7 @@
 *> id: pb8201_one_size_name_checked
 *> rules: [GR-14.7.5-p2, 2014-GR-14.7.4-p2, 2002-GR-14.6.4-p2]
 *> accept: {from: 2002}
+*> requires: [A.4.12]
 *> source-format: free
 *>---
 *> kb/Work PB8201. 14.7.5 p2 (14.7.4 in 2014, 14.6.4 in 2002): "Any

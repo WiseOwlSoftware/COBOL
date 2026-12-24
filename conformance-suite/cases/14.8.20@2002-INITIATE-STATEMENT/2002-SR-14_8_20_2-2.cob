@@ -2,6 +2,7 @@
       *> id: 2002-SR-14_8_20_2-2
       *> rules: [2002-SR-14.8.20.2-2, 2014-SR-14.9.20.2-2]
       *> accept: [2002, 2014]
+      *> requires: [2014-A.4.10]
       *> source-format: fixed
       *>---
       *> §2002:14.8.20.2 SR2 (INITIATE statement). An output test: the

@@ -2,6 +2,7 @@
       *> id: 2002-RV-15_12_3-3
       *> rules: [2002-RV-15.12.3-3]
       *> accept: [2002]
+      *> requires: [2002-B.3-4]
       *> source-format: fixed
       *>---
       *> §2002:15.12.3 RV3 (BYTE-LENGTH function). An output test: the

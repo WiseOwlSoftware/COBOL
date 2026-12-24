@@ -2,7 +2,7 @@
       *> id: 2002-SR-A_2_6_2-6
       *> rules: [2002-SR-A.2.6.2-6]
       *> accept: [2002]
-      *> requires: [communication-facility-removed-2014]
+      *> requires: [2002-B.3-22, communication-facility-removed-2014]
       *> source-format: fixed
       *>---
       *> §2002:A.2.6.2 SR6 (SEND statement). An output test: the program

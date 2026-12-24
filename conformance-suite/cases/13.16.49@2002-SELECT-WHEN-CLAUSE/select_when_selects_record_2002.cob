@@ -4,6 +4,7 @@
 *>    2002-GR-13.16.49.3-1]
 *> accept: [2002]
 *> constructs: [format-clause-2002, select-when-clause-2002]
+*> requires: [2002-B.3-6]
 *> source-format: free
 *> portable: unverified
 *>---

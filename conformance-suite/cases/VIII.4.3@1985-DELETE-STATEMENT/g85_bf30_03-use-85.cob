@@ -2,6 +2,7 @@
       *> id: g85_bf30_03-use-85
       *> rules: [1985-GR-VIII.4.3.4-1, 1985-GR-VIII.4.3.4-5, 1985-GR-VIII.4.3.4-6]
       *> accept: [85, 2002]
+      *> requires: [2002-B.3-15, 2002-B.3-16]
       *> source-format: fixed
       *>---
       *> kb/Work PB6888. The portable form of g85_bf30_03: its one critical status (49, the last I-O statement) is displayed

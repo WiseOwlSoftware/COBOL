@@ -3,6 +3,7 @@
       *> rules: [AR-15.68.3-5, RV-15.6-T21.62, 2014-RV-15.6-T22.57,
       *>    2014-AR-15.63.2-1, 2014-FMT-15.63.1]
       *> accept: {from: 2014}
+      *> requires: [A.4.9]
       *> source-format: fixed
       *>---
       *> §2023:15.68.3 AR5 (NUMVAL-C function). An output test: the

@@ -2,6 +2,7 @@
 *> id: pb1951_table_sort_external_variable_element
 *> rules: []
 *> accept: [2014]
+*> requires: [2014-A.4.3, 2014-A.4.4]
 *> source-format: free
 *> portable: unverified
 *>---

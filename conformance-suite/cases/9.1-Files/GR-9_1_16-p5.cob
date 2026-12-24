@@ -2,6 +2,7 @@
       *> id: GR-9_1_16-p5
       *> rules: [GR-9.1.16-p5]
       *> accept: {from: 2023}
+      *> requires: [A.3-32, A.4.7]
       *> source-format: fixed
       *>---
       *> §2023:9.1.16 (Files). An output test: the program must

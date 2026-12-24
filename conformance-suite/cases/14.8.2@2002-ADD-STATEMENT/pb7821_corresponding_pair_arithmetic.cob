@@ -2,6 +2,7 @@
       *> id: pb7821_corresponding_pair_arithmetic
       *> rules: [2002-GR-14.8.2.3-5, 2014-GR-14.9.2.3-5]
       *> accept: [2002, 2014]
+      *> requires: [2002-B.3-5, 2014-A.3-16, 2014-A.4.2]
       *> source-format: fixed
       *> portable: unverified
       *>---

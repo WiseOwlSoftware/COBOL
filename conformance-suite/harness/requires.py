@@ -1,26 +1,26 @@
 #!/usr/bin/env python3
-"""requires.py — the Annex A.3 processor-dependent elements and Annex A.4 optional modules a test's program text uses, read
-from the text, and the `requires` header field that names them (DESIGN-conformance-suite.md §3.1 `requires`, §5).
+"""requires.py — the optional and processor-dependent elements a test's program text uses, read from the text, and the
+`requires` header field that names them (DESIGN-conformance-suite.md §3.1 `requires`, §5).
 
-    python conformance-suite/harness/requires.py --edition 2023 [--all] [--apply] [--report FILE]
+    python conformance-suite/harness/requires.py --edition 2014 [--all] [--apply] [--report FILE]
         run at the repository root
 
 A test names in `requires` each optional or processor-dependent element it needs, and a profile that does not claim one
-gets NOT APPLICABLE for the test (run.py). ISO §2023:A.4.1: "An implementation shall accept the syntax and provide the
-functionality for an optional element only when support for that language element is claimed by the implementor", and
-"Any associated syntax rules, general rules, other rules, exception conditions, and I-O status values are also optional".
-A test that uses such an element without naming it would be FAIL, never NOT APPLICABLE, on a conforming compiler that does
-not claim it. This tool reads each test's program text as the generator reads it (`Case.stream`: the COPY statements
-expanded, the REPLACE statements applied, literals and pictures as stand-ins, so a word inside a literal is never a use)
-and names the elements the text uses that the header does not.
+gets NOT APPLICABLE for the test (run.py) at each edition whose text lists the element. ISO §2023:A.4.1: "An implementation
+shall accept the syntax and provide the functionality for an optional element only when support for that language element is
+claimed by the implementor", and "Any associated syntax rules, general rules, other rules, exception conditions, and I-O
+status values are also optional". A test that uses such an element without naming it would be FAIL, never NOT APPLICABLE, on
+a conforming compiler that does not claim it. This tool reads each test's program text as the generator reads it
+(`Case.stream`: the COPY statements expanded, the REPLACE statements applied, literals and pictures as stand-ins, so a word
+inside a literal is never a use) and names the elements the text uses that the header does not.
 
-The names are the 2023 annex's (`A.4.<n>`, `A.3-<n>`, the vocabulary `generate.py` accepts, kb/Work PB7271): the tool
-reads the tests an edition accepts whose annex is the 2023 one, so `--edition` takes 2023 (or 2014, whose numbering a
-test accepted there shares through its 2023 acceptance). Each element is found by its syntax: a reserved word or a phrase
-that belongs to the element alone, read in the statement or the division that gives it the element's meaning (LOCK in a
-CLOSE statement is the core CLOSE ... WITH LOCK phrase, not record locking; DYNAMIC after ACCESS MODE is the access mode).
-An element no syntax shows (A.3-5, -11, -24, -38, -42, -44 to -46: an I-O status a program receives, a device's
-behaviour) is not read; the test's author names it.
+THE NAMES are annex_elements.py's: `needs` finds the 2023 elements (`A.4.<n>`, `A.3-<n>`), the ones only an older edition
+lists (`2014-A.4.2`) and which part of a 2023 module an older edition lists on its own (`2002-B.3-24`), and `named` turns
+them into the names the header of a test judged at the given editions holds. Each element is found by its syntax: a reserved
+word or a phrase that belongs to the element alone, read in the statement or the division that gives it the element's
+meaning (LOCK in a CLOSE statement is the core CLOSE ... WITH LOCK phrase, not record locking; DYNAMIC after ACCESS MODE is
+the access mode), and never a word the program defines as its own name. An element no syntax shows (A.3-5, -11, -24, -38,
+-42, -44 to -46: an I-O status a program receives, a device's behaviour) is not read; the test's author names it.
 
 By default the tool reads the tests an edition accepts that are not yet cleared (`portable: unverified`, clear.py's
 candidates), and with `--all` every test of `cases/` it accepts. It prints each test whose header omits an element its text
@@ -40,6 +40,8 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.append(str(Path(__file__).resolve().parents[2] / "scripts"))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
+
+import annex_elements  # noqa: E402  (this directory's: the elements each edition lists and their names)
 
 #: The statement verbs a phrase is read against (the nearest one before it, or a period, closes the lookback).
 VERBS = frozenset("""ACCEPT ADD ALLOCATE CALL CANCEL CLOSE COMMIT COMPUTE CONTINUE DELETE DISABLE DISPLAY DIVIDE ENABLE ENTER
@@ -79,6 +81,18 @@ WORDS: dict[str, str] = {
     "CODE-SET": "A.3-27",
     "REEL": "A.3-28", "UNIT": "A.3-28", "REMOVAL": "A.3-29",
     "DELETE": "A.3-31", "REWRITE": "A.3-35",
+    # an element only an older edition lists: the PADDING CHARACTER clause
+    "PADDING": "2002-B.3-9",
+}
+
+#: The words that say which item of an older list a use of a 2023 module is: 2002 lists screen handling as the screen section
+#: and formats (B.3 item 1) and the attributes a terminal renders (item 2), and file sharing (item 24) apart from record
+#: locking (item 28).
+PARTS: dict[str, str] = {
+    "SHARING": "2002-B.3-24", "UNLOCK": "2002-B.3-28", "RETRY": "2002-B.3-28",
+    **{w: "2002-B.3-1" for w in ("CURSOR", "CRT", "SCREEN", "EC-SCREEN")},
+    **{w: "2002-B.3-2" for w in ("BACKGROUND-COLOR", "BELL", "BLINK", "FOREGROUND-COLOR", "HIGHLIGHT", "LOWLIGHT",
+                                 "REVERSE-VIDEO", "UNDERLINE")},
 }
 
 #: An exception-condition name of an optional module (A.4.n item "EC-... exception conditions"), by its prefix.
@@ -108,6 +122,7 @@ PHRASES: tuple[tuple[str, tuple[str, ...]], ...] = (
     (r"DEFAULT ROUNDED", ("A.3-9",)), (r"INTERMEDIATE ROUNDING", ("A.3-10",)), (r"(?<!DEFAULT )ROUNDED MODE", ("A.3-14",)),  # a statement's ROUNDED phrase, not the DEFAULT ROUNDED clause
     (r"ORDER TABLE", ("A.3-25",)),
     (r"DELIMITER (?:IS )?STANDARD-1", ("A.3-26",)),
+    (r"ARITHMETIC (?:IS )?STANDARD", ("2014-A.4.2",)),
 )
 _PHRASES = [(re.compile(r"(?<![^ ])" + p + r"(?![^ ])"), ids) for p, ids in PHRASES]
 
@@ -161,9 +176,10 @@ def _fraction_digits(literal: str) -> int:
     return len(m.group(1)) if m else 0
 
 
-def needs(stream: str) -> list[str]:
-    """The annex names (`A.4.<n>`, `A.3-<n>`) the program text `stream` (`reach.stream`, a test's `Case.stream`) uses, sorted
-    as the annex orders them."""
+def needs(stream: str, defined: frozenset[str] = frozenset()) -> list[str]:
+    """The elements the program text `stream` (`reach.stream`, a test's `Case.stream`) uses, in annex order: each 2023 element,
+    each only an older edition lists, and each part of a 2023 module an older edition lists on its own (`PARTS`). `defined`
+    is the user-defined words the program defines (`Case.defined`): one is a name wherever it stands, no element's word."""
     words = _words(stream)
     found: set[str] = set()
     padded = " " + stream + " "
@@ -175,16 +191,22 @@ def needs(stream: str) -> list[str]:
     for i, w in enumerate(words):
         if w.startswith("<"):
             continue
+        if any(ord(ch) > 127 for ch in w):
+            found.add("A.4.6")                                    # an extended letter in a word (8.1.3)
+        if w in defined:
+            continue
         if w in WORDS:
             found.add(WORDS[w])
+        if w in PARTS:
+            found.add(PARTS[w])
         for prefix, ids in EXCEPTIONS:
             if w == prefix or w.startswith(prefix + "-") or (w.startswith("<D:") and prefix in w):
                 found.update(ids)
-        if any(ord(ch) > 127 for ch in w):
-            found.add("A.4.6")                                    # an extended letter in a word (8.1.3)
         verb = _verb_before(words, i)
         if w == "LOCK" and verb not in ("CLOSE",):                # CLOSE ... WITH LOCK is the core CLOSE phrase
-            found.add("A.4.7")
+            found.update(("A.4.7", "2002-B.3-28"))
+        if w == "SEND" and any(x in ("BEFORE", "AFTER") for x in _statement(words, i)):
+            found.add("2002-B.3-22")                              # SEND ... ADVANCING of the communication facility (§2002:A.2.6)
         if w == "SUPPRESS" and i + 1 < len(words) and words[i + 1] == "PRINTING":
             found.add("A.4.11")                                   # the SUPPRESS statement (14.9.45), not SUPPRESS WHEN of a key
         if w == "DYNAMIC" and (i == 0 or words[i - 1] not in ("OCCURS", "MODE", "ACCESS", "IS")):
@@ -241,7 +263,24 @@ def needs(stream: str) -> list[str]:
     if re.search(r"(?<![^ ])RECORD (?:IS )?VARYING (?:IN )?(?:SIZE )?(?:FROM )?<#:0>(?![^ ])", padded) or re.search(
             r"(?<![^ ])RECORD (?:CONTAINS )?<#:0> TO(?![^ ])", padded):
         found.add("A.3-43")                                       # a zero-length record (A.3 item 43)
-    return sorted(found, key=annex_order)
+    return sorted(found, key=annex_elements.order)
+
+
+def named(found: Iterable[str], judged: Iterable[str], elements: annex_elements.Elements) -> list[str]:
+    """The names the header of a test judged at `judged` holds for the elements `found` (`needs`), in order: at 2023 each 2023
+    element by its 2023 name; at no 2023 each by the lists of the test's own editions; and at either an element 2023 does not
+    list by its own edition's. A part (`PARTS`) says which element of an older list the 2023 module in `found` is."""
+    found, judged = set(found), set(judged)
+    parts = {n for n in found if annex_elements.edition_of(n) != annex_elements.NEWEST}
+    names = {n for n in parts if n in elements.claimable and annex_elements.edition_of(n) in judged}
+    for n in found - parts:
+        if annex_elements.NEWEST in judged:
+            names.add(n)
+            continue
+        for edition in judged & set(elements.older):
+            own = elements.at(n, edition)
+            names.update([x for x in own if x in parts] or own)
+    return sorted(names, key=annex_elements.order)
 
 
 def _expand(picture: str) -> str:
@@ -300,13 +339,6 @@ def _in_fd(words: list[str], i: int) -> bool:
     return False
 
 
-def annex_order(name: str) -> tuple[int, int]:
-    """A.4 modules after A.3 elements, each by its number (the annex's order)."""
-    if name.startswith("A.3-"):
-        return (3, int(name[4:]))
-    return (4, int(name.split(".")[2]))
-
-
 # ── the header ───────────────────────────────────────────────────────────────────────────────────────────────────────
 
 _REQUIRES = re.compile(r"^(?P<lead>(?:      )?\*> )requires: \[(?P<names>[^\]]*)\][ \t]*(?P<eol>\r?\n)", re.M)
@@ -314,56 +346,60 @@ _FORMAT = re.compile(r"^(?P<lead>(?:      )?\*> )source-format:", re.M)
 
 
 def with_requires(text: str, names: Iterable[str]) -> str:
-    """The test text with its header's `requires` holding `names` and what it held, in annex order: the line replaced, or
-    inserted before the `source-format:` line, its lead (`      *> ` or `*> `) copied from that line."""
+    """The test text with its header's `requires` holding `names` in order and nothing else: the line replaced, or inserted
+    before the `source-format:` line, its lead (`      *> ` or `*> `) copied from that line; with no name, no line."""
+    listed = ", ".join(sorted(set(names), key=annex_elements.order))
     m = _REQUIRES.search(text)
-    held = [n.strip() for n in m.group("names").split(",") if n.strip()] if m else []
-    merged = sorted(set(held) | set(names), key=annex_order)
     if m:
-        return text[:m.start()] + f"{m.group('lead')}requires: [{', '.join(merged)}]{m.group('eol')}" + text[m.end():]
+        return text[:m.start()] + (f"{m.group('lead')}requires: [{listed}]{m.group('eol')}" if listed else "") + text[m.end():]
+    if not listed:
+        return text
     f = _FORMAT.search(text)
     if f is None:
         raise ValueError("the header has no source-format line to insert requires before")
     eol = "\r\n" if text[f.start():].split("\n", 1)[0].endswith("\r") else "\n"
-    return text[:f.start()] + f"{f.group('lead')}requires: [{', '.join(merged)}]{eol}" + text[f.start():]
+    return text[:f.start()] + f"{f.group('lead')}requires: [{listed}]{eol}" + text[f.start():]
 
 
 # ── the tests ────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-def omissions(cases: Iterable[Any], edition: str, every: bool = False) -> list[tuple[Any, list[str]]]:
+def judged_at(case: Any) -> list[str]:
+    """The editions whose suites judge a test: those it is accepted or flagged at."""
+    return [*case.accept, *(e for e in (case.flag.at if case.flag is not None else ()) if e not in case.accept)]
+
+
+def omissions(cases: Iterable[Any], edition: str, elements: annex_elements.Elements,
+              every: bool = False) -> list[tuple[Any, list[str]]]:
     """Each test of `cases/` accepted at `edition` (only the marked ones unless `every`) whose program text uses an element
     its header's `requires` does not name, with the names it omits."""
     out: list[tuple[Any, list[str]]] = []
     for c in cases:
         if c.tree != "cases" or edition not in c.accept or (c.portable and not every) or c.stream is None:
             continue
-        missing = [n for n in needs(c.stream) if n not in c.requires]
+        missing = [n for n in named(needs(c.stream, c.defined), judged_at(c), elements) if n not in c.requires]
         if missing:
             out.append((c, missing))
     return sorted(out, key=lambda cm: Path(cm[0].path).as_posix())
 
 
-def _repository_cases() -> list[Any]:
+def _repository() -> tuple[list[Any], annex_elements.Elements]:
     import generate as g
     inputs, problems = g.repository_inputs()
     _, reader = g.generate(g.SUITE, inputs, problems, None, echo=False, report=False)
-    return reader.cases
+    return reader.cases, inputs.elements
 
 
-def main(argv: list[str] | None = None, cases_of: Callable[[], list[Any]] = _repository_cases,
+def main(argv: list[str] | None = None, repository: Callable[[], tuple[list[Any], annex_elements.Elements]] = _repository,
          suite: Path | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("--edition", required=True, help="the edition whose accepted tests are read: 2023 (or 2014)")
+    ap.add_argument("--edition", required=True, choices=sorted(annex_elements.LISTS), help="the edition whose accepted tests are read")
     ap.add_argument("--all", action="store_true", help="every test the edition accepts, cleared or not")
     ap.add_argument("--apply", action="store_true", help="write the merged requires into each header")
     ap.add_argument("--report", type=Path, metavar="FILE", help="write {test id: [names omitted]} as JSON here")
     args = ap.parse_args(argv)
-    if args.edition not in ("2014", "2023"):
-        print(f"requires.py: the names are the 2023 annex's; --edition {args.edition} reads tests numbered by another "
-              f"annex (kb/Work PB7271)", file=sys.stderr)
-        return 1
     suite = suite or Path(".").resolve() / "conformance-suite"
-    found = omissions(cases_of(), args.edition, args.all)
+    cases, elements = repository()
+    found = omissions(cases, args.edition, elements, args.all)
     tally: dict[str, int] = {}
     for c, missing in found:
         print(f"{Path(c.path).as_posix()}: requires omits {', '.join(missing)}")
@@ -372,9 +408,9 @@ def main(argv: list[str] | None = None, cases_of: Callable[[], list[Any]] = _rep
         if args.apply:
             path = suite / c.path
             text = path.read_bytes().decode("utf-8")
-            path.write_bytes(with_requires(text, missing).encode("utf-8"))
-    print(f"{args.edition}: {len(found)} test(s) omit a required element"
-          + (f" ({', '.join(f'{n} {k}' for n, k in sorted(tally.items(), key=lambda kv: annex_order(kv[0])))})" if tally else "")
+            path.write_bytes(with_requires(text, [*c.requires, *missing]).encode("utf-8"))
+    counts = ", ".join(f"{n} {k}" for n, k in sorted(tally.items(), key=lambda kv: annex_elements.order(kv[0])))
+    print(f"{args.edition}: {len(found)} test(s) omit a required element" + (f" ({counts})" if tally else "")
           + ("; headers written" if args.apply and found else ""))
     if args.report:
         args.report.write_text(json.dumps({c.test_id: m for c, m in found}, indent=1, sort_keys=True),

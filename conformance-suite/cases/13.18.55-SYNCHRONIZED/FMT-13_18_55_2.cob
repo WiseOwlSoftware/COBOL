@@ -4,6 +4,7 @@
       *>    2014-SR-13.18.55.2-2, 2014-GR-13.18.55.3-3,
       *>    2014-GR-13.18.55.3-4, 2014-GR-13.18.55.3-1]
       *> accept: {from: 2014}
+      *> requires: [A.3-15]
       *> source-format: fixed
       *>---
       *> §2023:13.18.55.2 (SYNCHRONIZED clause). An output test: the

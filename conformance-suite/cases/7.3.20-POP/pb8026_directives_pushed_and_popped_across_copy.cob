@@ -3,6 +3,7 @@
       *> rules: [GR-7.3.4-3, GR-7.3.20.4-3]
       *> accept: {from: 2023}
       *> files: [PB8026L.cpy, PB8026M.cpy]
+      *> requires: [A.4.12]
       *> source-format: fixed
       *> portable: unverified
       *>---

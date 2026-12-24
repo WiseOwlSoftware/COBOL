@@ -4,6 +4,7 @@
       *>    2014-GR-9.3.6-L2.4, GR-9.3.6-L2.4, 2014-GR-9.3.6-L4.2,
       *>    GR-9.3.6-L4.2, 2014-GR-9.3.6-p9]
       *> accept: {from: 2014}
+      *> requires: [A.4.10]
       *> source-format: fixed
       *>---
       *> kb/Work PB7810 - an object reference argument in the

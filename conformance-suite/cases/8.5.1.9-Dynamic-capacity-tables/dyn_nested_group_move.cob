@@ -2,6 +2,7 @@
 *> id: dyn_nested_group_move
 *> rules: [GR-8.5.1.9.1-1, SR-8.5.1.11.3-p1, GR-8.5.1.9.1-p2]
 *> accept: {from: 2014}
+*> requires: [A.4.4]
 *> source-format: free
 *> portable: unverified
 *>---

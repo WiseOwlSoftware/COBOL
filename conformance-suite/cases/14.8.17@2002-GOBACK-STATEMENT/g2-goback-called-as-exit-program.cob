@@ -2,6 +2,7 @@
       *> id: g2-goback-called-as-exit-program
       *> rules: [2002-GR-14.8.17.3-1, 2014-GR-14.9.17.3-1]
       *> accept: [2002, 2014]
+      *> requires: [2014-A.4.11]
       *> source-format: fixed
       *>---
       *> §2002:14.8.17.3 GR1 - a GOBACK executed in a program under the

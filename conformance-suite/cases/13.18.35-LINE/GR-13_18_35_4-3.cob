@@ -2,6 +2,7 @@
       *> id: GR-13_18_35_4-3
       *> rules: [GR-13.18.35.4-3, 2014-GR-13.18.35.3-3]
       *> accept: {from: 2014}
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §2023:13.18.35.4 GR3 (LINE clause). An output test: the program

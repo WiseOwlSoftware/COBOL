@@ -2,6 +2,7 @@
       *> id: files_9_1_12-T1_7-2
       *> rules: [GR-9.1.13.1-p4]
       *> accept: {from: 2023}
+      *> requires: [A.3-27]
       *> source-format: fixed
       *> portable: unverified
       *>---

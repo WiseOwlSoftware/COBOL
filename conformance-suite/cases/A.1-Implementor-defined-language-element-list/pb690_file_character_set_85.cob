@@ -2,6 +2,7 @@
       *> id: pb690_file_character_set_85
       *> rules: [DOC-A.1-31, 1985-GR-IX.1.3.4-6, 2014-DOC-A.1-29]
       *> accept: [85, 2002, 2014]
+      *> requires: [2002-B.3-16, 2002-B.3-19, 2002-B.3-21, 2014-A.3-26, 2014-A.3-29, 2014-A.3-31]
       *> source-format: fixed
       *> portable: unverified
       *>---

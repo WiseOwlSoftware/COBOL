@@ -3,6 +3,7 @@
       *> rules: [GR-13.4.5.4-3, 2014-GR-13.4.4.3-3, SR-8.6.3-p6,
       *>    GR-8.4.6.2.6-p1, 2014-GR-8.4.5.1.5-p1]
       *> accept: {from: 85}
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> ISO §2023:13.4.5.4 GR3 — LINAGE-COUNTER of an EXTERNAL file is

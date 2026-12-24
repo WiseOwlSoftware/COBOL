@@ -2,6 +2,7 @@
 *> id: w59_rounded_final_transfer_only
 *> rules: [GR-14.7.7-3, 2014-GR-14.7.6-3, 2014-GR-14.9.7.3-1]
 *> accept: [2014]
+*> requires: [2014-A.3-3]
 *> source-format: free
 *> portable: unverified
 *>---
