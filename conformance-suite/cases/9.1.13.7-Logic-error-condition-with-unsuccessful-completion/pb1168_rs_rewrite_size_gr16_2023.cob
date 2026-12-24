@@ -6,7 +6,6 @@
       *> requires: [A.3-32, A.3-35,
       *>    A.4.12]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> Fails if a record of another size replaces the one read, or
       *> the status is not 44.
