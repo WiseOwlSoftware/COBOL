@@ -222,6 +222,7 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
+- **D-COUNTER-REGISTERS** (determination): The counter registers' declared description — LINAGE-COUNTER, PAGE-COUNTER, LINE-COUNTER
 - **D-FNUSE** (determination): a numeric, integer, index or boolean function-identifier is not "described … as usage display or national", so it is no STRING character operand, no INSPECT identifier-n and no numeric integer…
 - **D-INIT85** (determination): when INITIALIZE identifies identifier-1's subscripts and reference modifier
 - **D-INS1** (Annex A.2, undefined): an INSPECT TALLYING counter in the storage of identifier-1, a pattern or a delimiter ([§2023:14.9.22.4 GR13](../../../../standard/2023/clause-14-9-22/#14-9-22-4-gr13), [§2014:14.9.21.3 GR13](../../../../standard/2014/clause-14-9-21/#14-9-21-3-gr13), Annex A.2 item 21 d) in both editions)
