@@ -30,7 +30,8 @@ internal static partial class BooleanRenderer
     public static EmitExpr Node(BoundBoolExpr e, NumericRenderer num, SendingRef sending = SendingRef.Normal)
     {
         using var scope = NumNodes.Shared.B.Family(EmitFamily.NationalAndBooleanData);
-        return e.Accept(new BuildVisitor(num, sending));
+        using var unit = num.OpenUnit();
+        return unit.Evaluated(e.Accept(new BuildVisitor(num, sending)));
     }
 
     // Dispatch through the generated exhaustive IBoundBoolExprVisitor (PHASE-07 Step 6): a new BoundBoolExpr leaf
@@ -53,13 +54,16 @@ internal static partial class BooleanRenderer
         // pass the test, but arm-specific cleverness here is exactly the shape that left rule 2 unwired.
         public EmitExpr Visit(BoundBoolRef n)
         {
-            EmitExpr read = new OperandCharacters(num).BooleanItemRead(n.Place);
-            return sending.BooleanChecked() ? B.Call(RuntimeRefs.CobolBool.Sending, null, read) : read;
+            return num.ItemOperand(() =>
+            {
+                EmitExpr read = new OperandCharacters(num).BooleanItemRead(n.Place);
+                return sending.BooleanChecked() ? B.Call(RuntimeRefs.CobolBool.Sending, null, read) : read;
+            });
         }
 
         // A boolean FUNCTION's returned value lives in a fresh temporary (§2023:15.4), not a stored item a window could
         // have corrupted, so it carries no rule-1 wrap, as a numeric intrinsic's value carries none.
-        public EmitExpr Visit(BoundBoolCall n) => new OperandCharacters(num).AsString(new BoundComputedOperand(n.Call), sending: sending);   // the boolean function's '0'/'1' image
+        public EmitExpr Visit(BoundBoolCall n) => num.BooleanFunctionOperand(() => new OperandCharacters(num).AsString(new BoundComputedOperand(n.Call), sending: sending));   // the boolean function's '0'/'1' image
         public EmitExpr Visit(BoundBoolAll n) => Bits(n.Bits);     // materialized at the combine site (…All forms)
         public EmitExpr Visit(BoundBoolNot n) => Not(n.Operand);
         public EmitExpr Visit(BoundBoolBinary n) => Binary(n);
@@ -97,6 +101,7 @@ internal static partial class BooleanRenderer
         {
             // The count is a numeric operand built as an integer (m=0 implementor choice — a fractional count
             // truncates, ISO §2023:8.8.2 GR8 "repeat until iterations == K"); the runtime kernel guards k ≤ 0 / k ≥ N.
+            EmitExpr operand = s.Operand.Accept(this);   // written before the count
             EmitExpr count = NumNodes.Shared.HostInt64(NumericRenderer.AlignNode(num.Render(s.Count, ReceiverContext.None, sending), 0));
             MethodRef method = s.Kind switch
             {
@@ -105,7 +110,7 @@ internal static partial class BooleanRenderer
                 BoolShiftKind.LeftCircular => RuntimeRefs.CobolBool.ShiftLeftCircular,
                 _ => RuntimeRefs.CobolBool.ShiftRightCircular,
             };
-            return B.Call(method, null, s.Operand.Accept(this), count);
+            return num.Operator(B.Call(method, null, operand, count));
         }
     }
 }

@@ -29,18 +29,22 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// <param name="OperandBoundsChecking">True when any enabling <c>&gt;&gt;TURN</c> event anywhere in the compilation group covers EC-BOUND-SUBSCRIPT,
 /// EC-BOUND-REF-MOD or EC-BOUND-ODO: the gate for stating the tests of an operand's bounds as part of its identification
 /// (<c>OperandIdentification</c>). The statement's own checking still decides which test is emitted.</param>
+/// <param name="OperandChecking">True when any enabling <c>&gt;&gt;TURN</c> event anywhere in the compilation group covers a condition other than a size error: what the
+/// evaluation of a data item written in a clause, whose evaluating statement is not known where it is lowered, is taken to be able to raise (<c>OperandUnit</c>).</param>
+/// <param name="FunctionChecking">True when any <c>&gt;&gt;TURN</c> event anywhere in the compilation group enables checking: the evaluation of a function can raise any
+/// condition, a size error of an argument's arithmetic among them, so its place among the operands can be told (<c>OperandUnit</c>, <c>OperandOrder</c>).</param>
 /// <param name="DataConversionChecking">True when any enabling <c>&gt;&gt;TURN</c> event anywhere in the compilation group covers EC-DATA-CONVERSION: the gate for telling the
 /// run time where an argument written in a clause is evaluated (<c>ArgumentConditions</c>), whose evaluating statement decides the checking.</param>
 /// <param name="AutomaticPropagation">Is automatic propagation of exception conditions enabled for this program or function
 /// unit (ISO §2023:7.3.21.4 GR1/GR3)? Folded at the unit's first line; read by <c>ProgramEmitter</c> into the
 /// emitter's per-element propagation state, which <c>EcEmitter.EmitSelection</c> applies (§2023:14.6.13.1.3 GR6).</param>
 public sealed record UnitChecking(
-    int ExternalCheckMask, bool ArgMismatchChecking, bool ExternalDescribe, bool OdoReferenceChecking, bool OperandBoundsChecking,
-    bool DataConversionChecking, bool AutomaticPropagation)
+    int ExternalCheckMask, bool ArgMismatchChecking, bool ExternalDescribe, bool OdoReferenceChecking, bool OperandBoundsChecking, bool OperandChecking,
+    bool FunctionChecking, bool DataConversionChecking, bool AutomaticPropagation)
 {
     /// <summary>The slice before its producer has run, and for an element the fold does not reach (an interface, an
     /// unexpanded parameterized definition): nothing enabled.</summary>
-    public static UnitChecking None { get; } = new(0, false, false, false, false, false, false);
+    public static UnitChecking None { get; } = new(0, false, false, false, false, false, false, false, false);
 }
 
 /// <summary>The checking facts of ONE method (DESIGN-architecture-review §8.3 (1)): the method twin of <see cref="UnitChecking"/>, written by

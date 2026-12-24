@@ -137,7 +137,12 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Nu
             var run = ImmutableArray.CreateBuilder<EmitStmt>();
             // Operand sub-expressions render for the receiver SET (the widest scale, Real only when EVERY receiver is float), as EmitDivide's operands do.
             var opRcv = targets.Count == 1 ? RcvFor(targets[0], ise) : SetRcv(targets, ise);
-            NumX ax = num.Render(a, opRcv, keepWide: true), bx = num.Render(b, opRcv, keepWide: true);   // every digit into the product
+            NumX ax, bx;
+            using (var unit = num.OpenUnit())
+            {
+                (ax, bx) = (num.Render(a, opRcv, keepWide: true), num.Render(b, opRcv, keepWide: true));   // every digit into the product
+                run.AddRange(unit.Steps(ref ax, ref bx));
+            }
             if (MaterializesInitialEvaluation(targets)) { run.Add(Snapshot(ax, out ax)); run.Add(Snapshot(bx, out bx)); }
             run.AddRange(SizeErrorOfInitialEvaluation(targets, ax, '*', bx, ise));
             foreach (var r in targets)
@@ -146,7 +151,9 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Nu
             return run.ToImmutable();
         });
 
-    public ImmutableArray<EmitStmt> EmitDivide(IReadOnlyList<Receiver> targets, BoundExpr? dividend, BoundExpr divisor, SizeErrorPhrase? sizeErr)
+    /// <summary>DIVIDE INTO (<paramref name="dividend"/> null: each receiver is one) and the GIVING forms, whose operands are evaluated in the order written:
+    /// <paramref name="divisorFirst"/> is the INTO form's.</summary>
+    public ImmutableArray<EmitStmt> EmitDivide(IReadOnlyList<Receiver> targets, BoundExpr? dividend, BoundExpr divisor, bool divisorFirst, SizeErrorPhrase? sizeErr)
         => scope.EmitArith(sizeErr, ise =>
         {
             var run = ImmutableArray.CreateBuilder<EmitStmt>();
@@ -157,16 +164,22 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Nu
             var opRcv = SetRcv(targets, ise);
             // ⛔ BOTH OPERANDS KEEP EVERY DIGIT: a FUNCTION operand whose value is an exact wide intermediate
             // (`FUNCTION ABS (A * A * A)`) reaches FinalQuotient as itself, so the quotient divides the EXACT values.
-            NumX divisorX = num.Render(divisor, opRcv, keepWide: true);
-            NumX? dividendX = dividend is not null ? num.Render(dividend, opRcv, keepWide: true) : null;
-            if (MaterializesInitialEvaluation(targets))
+            NumX divisorX;
+            NumX? dividendX = null;
+            if (dividend is null)
             {
-                run.Add(Snapshot(divisorX, out divisorX));
-                if (dividendX is { } dx)
+                divisorX = num.Render(divisor, opRcv, keepWide: true);
+                if (MaterializesInitialEvaluation(targets)) run.Add(Snapshot(divisorX, out divisorX));
+            }
+            else
+            {
+                run.AddRange(DivideOperands(dividend, divisor, divisorFirst, opRcv, out var dividendRead, out divisorX));
+                if (MaterializesInitialEvaluation(targets))
                 {
-                    run.Add(Snapshot(dx, out var snapshot));
-                    dividendX = snapshot;
+                    run.Add(Snapshot(dividendRead, out dividendRead));
+                    run.Add(Snapshot(divisorX, out divisorX));
                 }
+                dividendX = dividendRead;
             }
             if (dividendX is { } formed) run.AddRange(SizeErrorOfInitialEvaluation(targets, formed, '/', divisorX, ise));   // without GIVING each dividend is a receiver, identified before its quotient (§2023:14.9.12.4 GR4b)
             foreach (var r in targets)
@@ -180,6 +193,24 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Nu
             }
             return run.ToImmutable();
         });
+
+    /// <summary>The operands of a DIVIDE that names both, rendered in the order written. The statements that read them evaluate the dividend and then the divisor; the
+    /// answer is the steps that evaluate an operand before that, where a program can tell (<see cref="OperandUnit"/>).</summary>
+    internal ImmutableArray<EmitStmt> DivideOperands(BoundExpr dividend, BoundExpr divisor, bool divisorFirst, in ReceiverContext rcv, out NumX dividendX, out NumX divisorX)
+    {
+        using var unit = num.OpenUnit();
+        if (divisorFirst)
+        {
+            divisorX = num.Render(divisor, rcv, keepWide: true);
+            dividendX = num.Render(dividend, rcv, keepWide: true);
+        }
+        else
+        {
+            dividendX = num.Render(dividend, rcv, keepWide: true);
+            divisorX = num.Render(divisor, rcv, keepWide: true);
+        }
+        return unit.Steps(ref dividendX, ref divisorX);
+    }
 
     /// <summary>⛔ THE ONE FORMER OF A DIVIDE QUOTIENT AS THE FINAL TRANSFER INTO A RESULTANT (ISO §2023:14.9.12.4 1) and 5) b) /
     /// 6) b): "The quotient is then formed as specified in General rule 1 and stored in identifier-3 as specified in 14.7.7")
@@ -251,8 +282,14 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Nu
                     string rootOp = root.Op.ToString();
                     // ⛔ THE ROOT'S OPERANDS KEEP EVERY DIGIT: an exact wide operand (a nested product past the Int128 carrier) is
                     // snapshotted AS ITSELF (keepWide) and the root operation's own arm takes it exact.
-                    run.Add(Snapshot(num.Render(root.Left, rcv, keepWide: true), out var ax));
-                    run.Add(Snapshot(num.Render(root.Right, rcv, keepWide: true), out var bx));
+                    NumX ax, bx;
+                    using (var unit = num.OpenUnit())
+                    {
+                        (ax, bx) = (num.Render(root.Left, rcv, keepWide: true), num.Render(root.Right, rcv, keepWide: true));
+                        run.AddRange(unit.Steps(ref ax, ref bx));
+                    }
+                    run.Add(Snapshot(ax, out ax));
+                    run.Add(Snapshot(bx, out bx));
                     run.AddRange(SizeErrorOfInitialEvaluation(c.Targets, ax, root.Op, bx, ise));
                     foreach (var r in c.Targets)
                         run.AddRange(scope.GuardedStore(ise, r.Place, r.Rounding, at =>

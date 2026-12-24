@@ -37,12 +37,13 @@ internal sealed partial class NumericRenderer
         var saved = _rcv; bool savedOut = _outermost;
         _rcv = rcv;
         _outermost = false;   // an operand is never the final transfer: its value feeds the sum
+        using var unit = OpenUnit();
         try
         {
             if (addends.Count == 0) return new NumX(K.L(0), 0);
             NumX sum = SumOperand(addends[0], binaryResultants);
-            for (int i = 1; i < addends.Count; i++) sum = SumCore(sum, "+", SumOperand(addends[i], binaryResultants));
-            return sum;
+            for (int i = 1; i < addends.Count; i++) sum = Operator(SumCore(sum, "+", SumOperand(addends[i], binaryResultants)));
+            return unit.Evaluated(sum);
         }
         finally { _rcv = saved; _outermost = savedOut; }
     }
@@ -57,8 +58,12 @@ internal sealed partial class NumericRenderer
 
     /// <summary><c>SUBTRACT … FROM minuend GIVING</c>: the minuend less the sum of the subtrahends (§2023:14.9.44.4 GR2), with every
     /// digit.</summary>
-    public NumX Difference(BoundExpr minuend, IReadOnlyList<BoundExpr> subtrahends, in ReceiverContext rcv, bool binaryResultants) =>
-        SumFor(Sum([minuend], rcv, binaryResultants), "-", Sum(subtrahends, rcv, binaryResultants), rcv);
+    public NumX Difference(BoundExpr minuend, IReadOnlyList<BoundExpr> subtrahends, in ReceiverContext rcv, bool binaryResultants)
+    {
+        using var unit = OpenUnit();
+        NumX subtracted = Sum(subtrahends, rcv, binaryResultants);   // the operands written first
+        return unit.Evaluated(SumFor(Sum([minuend], rcv, binaryResultants), "-", subtracted, rcv));
+    }
 
     /// <summary>The value of the resultant at <paramref name="at"/> plus or minus <paramref name="value"/>, which is the final transfer
     /// to it: rounded once, by the resultant's mode, from every digit.</summary>
@@ -75,7 +80,7 @@ internal sealed partial class NumericRenderer
         var saved = _rcv; bool savedOut = _outermost;
         _rcv = rcv;
         _outermost = false;
-        try { return SumCore(a, op, b); }
+        try { return Operator(SumCore(a, op, b)); }
         finally { _rcv = saved; _outermost = savedOut; }
     }
 
