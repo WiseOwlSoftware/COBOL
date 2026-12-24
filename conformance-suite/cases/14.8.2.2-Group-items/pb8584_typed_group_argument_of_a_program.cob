@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.3-23]
 *> source-format: free
-*> portable: unverified
 *>---
 *> Fails if a typed group argument of the same type is refused, or the caller does not get what the callee stores.
 *> "If either the formal parameter or the corresponding argument is a strongly-typed group item, both shall be of the same type"
