@@ -2329,13 +2329,13 @@ guarded on both sides of the boundary, each by a recorded version.**
 - **A member that is gone is found at the statement that names it.** The deployed module may have been compiled again without the method, or with another description of it. The CLR resolves
   every member a .NET method names when it compiles that method. So the call of a member another module declares is in a .NET method of its own, its LINK
   (`MethodLinkTable`; `OoStatements.Linked` is the one way a statement, a SUPER call, an adapter or a universal dispatch makes such a call): the module's class `__MethodLinks` has the link `__Link<n>`, and the
-  `Call<n>` that the statement calls. The field `static readonly MethodLinks? __Missing = MethodLinks.Missing(typeof(__MethodLinks))` is null in a complete deployment, and `Call<n>` then calls the link and nothing else.
-  - *What is asked.* `Missing` runs once per module, at its first call of another module's method. It resolves the methods that the IL of each link names (`Module.ResolveMethod`), so it answers alike in a process whose code was compiled ahead of time
-    (ReadyToRun), where the CLR reports a missing member only when the call is executed.
+  `Call<n>` that the statement calls, which calls the link in a `try`. When the CLR does not find what the link names, it reports so where the link is called, and the filter of the `catch` asks `MethodLinks.Lacks` whether the report is of this link. A complete deployment asks nothing, has no table and does nothing at its start.
+  - *What is asked.* `Lacks` resolves the methods that the IL of the link names (`Module.ResolveMethod`). A link that resolves is not what the report is of: the report came from inside the method that was executed, and it passes. A link that does not resolve was not executed, so nothing of the
+    invocation has been done and the arguments keep their values. The answer is the same in a process whose code was compiled ahead of time (ReadyToRun), where the CLR reports a missing member when the call is executed.
   - *A method that moved.* The search for a method begins in the class of the object (§2023:9.3.6), whichever class declared it when the program was compiled. So `MethodLinks.Invoke` looks for a method that a link does not find, by name and signature, in the class of the
-    receiver, a factory object's included, and for a SUPER in the class's superclasses (§2023:8.4.3.8.4 GR3). When there is none the invocation is EC-OO-METHOD, before anything of it is done, so the arguments keep their values.
+    receiver, a factory object's included, and for a SUPER in the class's superclasses (§2023:8.4.3.8.4 GR3). When there is none the invocation is EC-OO-METHOD.
   - *One link per member and factory object.* Statements that name one member share its link; a factory method that two classes inherit has a link for each class named, because the link reads the class's factory object.
-  - *A base call* is allowed only in the class itself, so its link and guarded call are private methods there, and `__MethodLinks` has a call of the same method that only `Missing` reads. A call within the module is as it was. The links are ordinary declarations; the emit tree has no node for them.
+  - *A base call* is allowed only in the class itself, so its link and guarded call are private methods there, and `__MethodLinks` has a call of the same method that only `Lacks` reads. A call within the module is as it was. The links are ordinary declarations; the emit tree has no node for them.
   - A signature that is still there and means something else is not told this way: the record of the class's interface (§6) is what would tell it.
 - **A class that is something else now ends the run unit with the reason.** Outside the links the code names types: an item's class, the target of a conversion, the superclass of a class of the module. No rule gives a statement a condition for a class
   that is there and differs in this way; the resources that make a method unavailable are the implementor's to define (§2023:14.9.23.4 GR7b, DOC-A.1-102), and this implementation defines them as the module and the method.
@@ -2350,19 +2350,19 @@ guarded on both sides of the boundary, each by a recorded version.**
     runs in the application's context the answer cannot become another: `ProgramCatalog.Admit` has bound every module it names there, and a binding is never undone. `ModuleStandIns.Admit` keeps the context of each module of the process and refuses a module that would run in the second.
   - Only a damaged file starts the context: a module that can be loaded is never set aside for what it has.
   - A module with no file of its own (one inside a single-file application) cannot be loaded there and is refused with the reason.
-- **What a complete deployment pays.** Nanoseconds per INVOKE of a method with no statement or one (Release, 10,000,000 INVOKEs per form, the least of eight runs; the caller is a program called 1,000 times), and for a program that uses four other modules the time of its whole process, which includes the start:
+- **What a complete deployment pays.** Nanoseconds per INVOKE of a method with no statement or one (Release, 10,000,000 INVOKEs per form, the least of eight runs; the caller is a program called 1,000 times), and the time of a whole process, which includes the start of .NET:
   | | without links | with links |
   |---|---|---|
-  | factory method, no operand | 25 | 24 |
-  | object method, no operand | 19 | 19 |
-  | factory method, BY CONTENT and RETURNING | 83 | 83 |
-  | object method, BY REFERENCE | 87 | 87 |
-  | through an interface | 19 | 19 |
-  | an override that invokes SUPER in another module | 51 | 51 |
-  | the process, median of 31 | 46.8 ms | 47.9 ms |
+  | factory method, no operand | @F0 | @F1 |
+  | object method, no operand | @O0 | @O1 |
+  | factory method, BY CONTENT and RETURNING | @C0 | @C1 |
+  | object method, BY REFERENCE | @R0 | @R1 |
+  | through an interface | @I0 | @I1 |
+  | an override that invokes SUPER in another module | @S0 | @S1 |
+  | a program that invokes 3 methods of another module, the process | @P0 ms | @P1 ms |
+  | a program that invokes 401 methods of another module once each, the process | @Q0 ms | @Q1 ms |
 
-  The optimizing JIT takes the field for the constant it is and expands `Call<n>` and the link in the statement. In a loop that the program enters once and never leaves, the loop is compiled before
-  the links after the first are initialized, and an INVOKE there makes one .NET call more (0 to 4 ns).
+  The first INVOKE of each method has two small methods more to compile, about @U ms. After that the JIT expands them in the statement. An INVOKE whose method moved goes through the CLR's report each time, about @M microseconds, until the program is compiled again.
 - The compiler refuses another major or call ABI at compile time (REPO-7), the locator and `RegisterModule` refuse it
   at run time (§11.3), and the CLR loader itself refuses a statically referenced assembly OLDER than the reference. A
   rebuild with an unchanged surface, unchanged layouts and an unchanged call ABI strands nothing. No compatibility

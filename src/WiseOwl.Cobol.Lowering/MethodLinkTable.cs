@@ -9,19 +9,17 @@ namespace WiseOwl.Cobol.Lowering;
 /// <summary>
 /// ⛔ THE MODULE'S LINKS TO THE METHODS OF OTHER MODULES (DESIGN-external-repository §15.4; ISO §2023:14.9.23.4 GR7b). The CLR resolves every member a .NET method names when
 /// it compiles the method, and a paragraph range is one .NET method. So the call of a method that another module declares is in a .NET method of its own, the LINK <c>__Link3</c>, and the statement
-/// calls <c>Call3</c>, which calls the link. A module that has a link asks once, at its first such call, which links the CLR does not resolve (<c>MethodLinks.Missing</c>): with none, the ordinary case,
-/// the answer is null in a <c>static readonly</c> field, a constant to the optimizing JIT, which expands both methods in the statement. Only with one does a call go through <c>Other3</c>, which has
-/// the runtime look for the method in the object's class now, or raise EC-OO-METHOD.
+/// calls <c>Call3</c>, which calls the link. When the CLR reports that it does not find what the link names, <c>MethodLinks.Lacks</c>, the filter of the call, says so, and the runtime looks for the method in the object's
+/// class now, or raises EC-OO-METHOD. The filter is asked nothing in a complete deployment, and the call costs what a call costs.
 /// <para>One instance per module, like <see cref="GroupAtomTable"/>, and emitted once, after every unit. Two statements that call one member share its link, except that each class whose factory object is
 /// the receiver has its own: a factory method that two classes inherit is one member and is executed for the class named.</para>
 /// </summary>
 internal sealed class MethodLinkTable
 {
-    private const string MissingField = "__Missing", LinkMethod = "__Link", CallMethod = "Call", OtherMethod = "Other", BaseLinkMethod = "__BaseLink", BaseCallMethod = "__BaseCall", BaseOtherMethod = "__BaseOther";
+    private const string LinkMethod = "__Link", CallMethod = "Call", BaseLinkMethod = "__BaseLink", BaseCallMethod = "__BaseCall";
 
     private static readonly PrimitiveType Str = new(Primitive.String), Int = new(Primitive.Int32), Object = new(Primitive.Object);
     private static readonly ModuleType Links = new(ModuleNamespace.MethodLinksClass);
-    private static readonly EmitType Answer = RuntimeRefs.Types.MethodLinks;
     private static readonly Dictionary<string, TypeDecl> NoDeclaredTypes = [];
 
     private readonly Dictionary<string, MethodRef> _links = new(StringComparer.Ordinal);
@@ -65,30 +63,24 @@ internal sealed class MethodLinkTable
         {
             var link = Member(l, _members, Links, $"{LinkMethod}{n}", types, call.Type, true, Visibility.Private,
                 p => Result(l, l.Call(call.Target, singleton is not null ? l.Call(singleton.Target, null) : receiver is null ? null : p[0], receiver is null ? p : p[1..])));
-            var other = Member(l, _members, Links, $"{OtherMethod}{n}", types, call.Type, true, Visibility.Private, p => Other(p, null, link, null));
-            return Member(l, _members, Links, $"{CallMethod}{n}", types, call.Type, true, Visibility.Internal, p => Guarded(p, null, link, other));
+            return Member(l, _members, Links, $"{CallMethod}{n}", types, call.Type, true, Visibility.Internal, p => Guarded(p, null, link, null));
         }
         var self = (ModuleType)receiver!.Type;
         Member(l, _members, Links, $"{LinkMethod}{n}", [target.DeclaringType, .. types], call.Type, true, Visibility.Private, p => Result(l, l.Call(call.Target, p[0], p[1..])));
         EmitExpr This() => l.Load(l.ThisAt(self));
         var baseLink = Member(l, _ofHalf, self, $"{BaseLinkMethod}{n}", types, call.Type, false, Visibility.Private, p => Result(l, l.BaseCall(self, call.Target, p)));
-        var baseOther = Member(l, _ofHalf, self, $"{BaseOtherMethod}{n}", types, call.Type, false, Visibility.Private, p => Other(p, This, baseLink, self));
-        return Member(l, _ofHalf, self, $"{BaseCallMethod}{n}", types, call.Type, false, Visibility.Private, p => Guarded(p, This, baseLink, baseOther));
+        return Member(l, _ofHalf, self, $"{BaseCallMethod}{n}", types, call.Type, false, Visibility.Private, p => Guarded(p, This, baseLink, self));
 
-        EmitExpr Missing() => l.Load(l.FieldAt(null, new FieldRef(Links, MissingField, Answer, true)));
-        ImmutableArray<EmitStmt> Guarded(ImmutableArray<EmitExpr> p, Func<EmitExpr>? instance, MethodRef link, MethodRef other) =>
-            [l.If(l.IsNull(Missing(), negated: true), l.Block(Ending(l, l.Call(other, instance?.Invoke(), p)))), .. Result(l, l.Call(link, instance?.Invoke(), p))];
-        // the method that the link names is there and another link's is not, or it is looked for in the object's class
-        ImmutableArray<EmitStmt> Other(ImmutableArray<EmitExpr> p, Func<EmitExpr>? instance, MethodRef link, ModuleType? subclass)
+        ImmutableArray<EmitStmt> Guarded(ImmutableArray<EmitExpr> p, Func<EmitExpr>? instance, MethodRef link, ModuleType? subclass)
         {
+            var report = l.NewLocal("__report", RuntimeRefs.Types.Exception);
             ImmutableArray<EmitExpr> all = instance is null ? p : [instance(), .. p];
-            var found = l.Call(RuntimeRefs.MethodLinks.Invoke, Missing(), l.Constant(Int, n), l.Constant(Str, owner), l.Constant(Str, method), l.Constant(Str, target.Name),
+            var found = l.Call(RuntimeRefs.MethodLinks.Invoke, null, l.TypeOf(Links), l.Constant(Int, n), l.Constant(Str, owner), l.Constant(Str, method), l.Constant(Str, target.Name),
                 subclass is null ? l.Constant(RuntimeRefs.Types.Type, null) : l.TypeOf(subclass),
                 l.ArrayInit(Object, [.. all.Select(a => l.Convert(a, Object, IsValue(a.Type) ? ConversionKind.Box : ConversionKind.Reference))]));
-            return [l.If(l.Call(RuntimeRefs.MethodLinks.Lacks, Missing(), l.Constant(Int, n)), l.Block(EmitTypeText.Is(call.Type, Primitive.Void)
-                    ? [l.Do(found), l.Return()]
-                    : [l.Return(l.Convert(found, call.Type, IsValue(call.Type) ? ConversionKind.Unbox : ConversionKind.Reference))])),
-                .. Result(l, l.Call(link, instance?.Invoke(), p))];
+            return [l.Try(l.Block(Result(l, l.Call(link, instance?.Invoke(), p))),
+                [l.Catch(RuntimeRefs.Types.Exception, report, l.Call(RuntimeRefs.MethodLinks.Lacks, null, l.TypeOf(Links), l.Constant(Int, n), l.Load(l.LocalAt(report))),
+                    l.Block(EmitTypeText.Is(call.Type, Primitive.Void) ? l.Do(found) : l.Return(l.Convert(found, call.Type, IsValue(call.Type) ? ConversionKind.Unbox : ConversionKind.Reference))))])];
         }
     }
 
@@ -103,9 +95,6 @@ internal sealed class MethodLinkTable
         return new MethodRef(holder, name, types, returns, isStatic, 0);
     }
 
-    /// <summary>What <paramref name="call"/> returns, returned; a call of a method of no result ends the block it is in.</summary>
-    private static ImmutableArray<EmitStmt> Ending(EmitBuilder l, Call call) => EmitTypeText.Is(call.Type, Primitive.Void) ? [l.Do(call), l.Return()] : [l.Return(call)];
-
     private static ImmutableArray<EmitStmt> Result(EmitBuilder l, Call call) => EmitTypeText.Is(call.Type, Primitive.Void) ? [l.Do(call)] : [l.Return(call)];
 
     /// <summary>The receiver as the type that declares the member: an upcast is stated, because it stands as an argument (rule B2).</summary>
@@ -119,6 +108,6 @@ internal sealed class MethodLinkTable
         var b = new EmitBuilder();
         using var family = b.Family(EmitFamily.ObjectOrientedUnits);
         return b.Stamp(new TypeDecl(ModuleNamespace.MethodLinksClass, TypeDeclKind.StaticClass, Visibility.Internal, [],
-            [b.Stamp(new FieldDecl(MissingField, Answer, Nullability.Nullable, IsStatic: true, IsReadOnly: true, Visibility.Internal, [], b.Call(RuntimeRefs.MethodLinks.Missing, null, b.TypeOf(Links)))), .. _members], []));
+            [.. _members], []));
     }
 }

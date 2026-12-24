@@ -2304,6 +2304,5 @@ static WiseOwl.Cobol.Runtime.ReturnedCount.Deliver(WiseOwl.Cobol.Runtime.Occurre
 static WiseOwl.Cobol.Runtime.ReturnedCount.Receive() -> long
 static WiseOwl.Cobol.Runtime.CobolObject.Conforming<T>(object? reference) -> T!
 WiseOwl.Cobol.Runtime.MethodLinks
-static WiseOwl.Cobol.Runtime.MethodLinks.Missing(System.Type! owner) -> WiseOwl.Cobol.Runtime.MethodLinks?
-WiseOwl.Cobol.Runtime.MethodLinks.Lacks(int link) -> bool
-WiseOwl.Cobol.Runtime.MethodLinks.Invoke(int link, string! owner, string! method, string! name, System.Type? subclass, object?[]! args) -> object?
+static WiseOwl.Cobol.Runtime.MethodLinks.Lacks(System.Type! owner, int link, System.Exception! report) -> bool
+static WiseOwl.Cobol.Runtime.MethodLinks.Invoke(System.Type! links, int link, string! owner, string! method, string! name, System.Type? subclass, object?[]! args) -> object?
