@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.36.3-12, 2014-GR-14.9.36.3-13]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.36.3 GR12 (SORT statement). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
@@ -14,6 +13,11 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G12REL.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. SUITE-COMPUTER
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT SW ASSIGN TO "g12relw.tmp".

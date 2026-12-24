@@ -7,14 +7,18 @@
       *>---
       *> §2002:8.5.1.3 GR2: the high half and the low half of a
       *> four-octet UTF-16 sequence "are each treated as a single
-      *> character position". The ordinal numbers 55358 and 56833
-      *> of the alphabet UTF-16 are the code elements X"D83D" and
-      *> X"DE00", the two halves of one pair. Every operation
-      *> takes them as two characters: STRING moves its pointer
-      *> by two, INSPECT counts two, reference modification
-      *> selects each, REVERSE exchanges them, and a MOVE to an
-      *> item of one position keeps the first alone. An
-      *> implementation that takes a pair as one character fails.
+      *> character position". Where the code elements of the
+      *> alphabet UTF-16 are counted from one and the national
+      *> set is UTF-16, the ordinal numbers 55358 and 56833 are
+      *> X"D83D" and X"DE00", the two halves of one pair; with
+      *> any other correspondence they are two characters all the
+      *> same, so the output does not depend on it. Every
+      *> operation takes them as two characters: STRING moves its
+      *> pointer by two, INSPECT counts two, reference
+      *> modification selects each, REVERSE exchanges them, and a
+      *> MOVE to an item of one position keeps the first alone.
+      *> An implementation that takes a pair as one character
+      *> fails.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PAIRREL.
        ENVIRONMENT DIVISION.

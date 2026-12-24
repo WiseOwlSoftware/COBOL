@@ -3,25 +3,34 @@
       *> rules: [2002-RV-15.53-p2, 2014-RV-15.61-p2]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2002:15.53 p2 (Intrinsic functions). An output test: the
-      *> program must translate and run at 2002 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:15.53: "The type of the function is national." The
+      *> result is compared with a national literal, moved to a
+      *> national item and used as the argument of DISPLAY-OF, which
+      *> must be of class national (§2002:15.21.2 1); it holds ABC
+      *> each time.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. NATTYPE.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-N PIC N(3).
        PROCEDURE DIVISION.
-           MOVE FUNCTION NATIONAL-OF("ABC") TO WS-N
-           DISPLAY FUNCTION DISPLAY-OF(FUNCTION NATIONAL-OF("ABC"))
-           IF FUNCTION NATIONAL-OF("AB") = N"AB"
-               DISPLAY "EQUAL"
+       MAIN-P.
+           MOVE FUNCTION NATIONAL-OF ("ABC") TO WS-N
+           IF WS-N = N"ABC"
+               DISPLAY "NATIONAL ITEM OK"
            ELSE
-               DISPLAY "NOT EQUAL"
+               DISPLAY "NATIONAL ITEM WRONG"
            END-IF
-           DISPLAY FUNCTION DISPLAY-OF(WS-N)
+           IF FUNCTION NATIONAL-OF ("AB") = N"AB"
+               DISPLAY "NATIONAL LITERAL OK"
+           ELSE
+               DISPLAY "NATIONAL LITERAL WRONG"
+           END-IF
+           IF FUNCTION DISPLAY-OF (FUNCTION NATIONAL-OF ("ABC")) =
+                  "ABC"
+               DISPLAY "NATIONAL ARGUMENT OK"
+           ELSE
+               DISPLAY "NATIONAL ARGUMENT WRONG"
+           END-IF
            STOP RUN.

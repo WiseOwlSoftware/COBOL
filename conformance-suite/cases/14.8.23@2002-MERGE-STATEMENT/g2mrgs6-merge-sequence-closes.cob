@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.23.3-6]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.23.3 GR6 -- USING records out of KEY order: "the
       *> EC-SORT-MERGE-SEQUENCE exception condition is set to exist,
@@ -38,6 +37,11 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2MRGS6.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. SUITE-COMPUTER
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT M-A ASSIGN TO "g2mrgs6a.dat"

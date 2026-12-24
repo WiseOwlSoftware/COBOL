@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected Literal, expecting end of line", "cause": "gnucobol-nonconformance", "citation": "§2002:7.2.5.2 GR1", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: syntax error, unexpected Literal, expecting end of line"}}}
+{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected Literal, expecting end of line", "cause": "gnucobol-nonconformance", "citation": "§2002:7.2.5.2 GR1"}

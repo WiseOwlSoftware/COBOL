@@ -5,7 +5,6 @@
       *> accept: [2002, 2014]
       *> requires: [A.4.12]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:15.26.2 RV2 (EXCEPTION-LOCATION-N function). An output
       *> test: the program must translate and run at 2002 and DISPLAY
@@ -32,7 +31,11 @@
        PROCEDURE DIVISION.
            RAISE EXCEPTION EC-USER-LOC
            MOVE FUNCTION EXCEPTION-LOCATION-N TO WS-LOC
-           DISPLAY FUNCTION DISPLAY-OF(WS-LOC(1:8)) "|"
+           IF WS-LOC(1:8) = N"LOCA; ; "
+               DISPLAY "LOCA; ; |"
+           ELSE
+               DISPLAY "LOCA WRONG"
+           END-IF
            GOBACK.
        END PROGRAM LOCA.
        IDENTIFICATION DIVISION.
@@ -45,7 +48,11 @@
        SEC1 SECTION.
            RAISE EXCEPTION EC-USER-LOC
            MOVE FUNCTION EXCEPTION-LOCATION-N TO WS-LOC
-           DISPLAY FUNCTION DISPLAY-OF(WS-LOC(1:12)) "|"
+           IF WS-LOC(1:12) = N"LOCC; SEC1; "
+               DISPLAY "LOCC; SEC1; |"
+           ELSE
+               DISPLAY "LOCC WRONG"
+           END-IF
            GOBACK.
        END PROGRAM LOCC.
        >>PROPAGATE ON
@@ -60,7 +67,11 @@
            USE AFTER EXCEPTION CONDITION EC-SIZE.
        HP.
            MOVE FUNCTION EXCEPTION-LOCATION-N TO WS-LOC
-           DISPLAY FUNCTION DISPLAY-OF(WS-LOC(1:30)) "|"
+           IF WS-LOC(1:30) = N"CALLEE; CALLEE-P OF CALLEE-S; "
+               DISPLAY "CALLEE; CALLEE-P OF CALLEE-S; |"
+           ELSE
+               DISPLAY "CALLEE WRONG"
+           END-IF
            RESUME AT NEXT STATEMENT.
        END DECLARATIVES.
        MAIN-SEC SECTION.

@@ -1,0 +1,9 @@
+OPEN
+  USE PROCEDURE OF O1 38
+  O2 [AA    ]
+  O2 [BBbbbb]
+  O2 [CCcc  ]
+WRITE
+  USE PROCEDURE OF O3 2
+  O3 [AA    ]
+  O3 [CCcc  ]
