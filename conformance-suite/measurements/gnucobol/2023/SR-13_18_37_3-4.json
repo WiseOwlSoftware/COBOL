@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 13.18.37-NEXT-GROUP", "cause": "gnucobol-nonconformance", "citation": "§2023:13.18.35.4 GR5c", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 13.18.37-NEXT-GROUP"}}}
+{"verdict": "FAIL", "bucket": "output: 13.18.37-NEXT-GROUP", "cause": "gnucobol-nonconformance", "citation": "§2023:13.18.35.4 GR5c", "defects": ["PB8890"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 13.18.37-NEXT-GROUP"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 13.18.37-NEXT-GROUP"}}}

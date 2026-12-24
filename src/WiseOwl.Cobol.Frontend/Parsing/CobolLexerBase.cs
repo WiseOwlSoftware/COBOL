@@ -175,12 +175,16 @@ public closed class CobolLexerBase : Lexer
     }
 
     // THE LIST REGIONS (P7 Step 12). '(' after "FUNCTION functionName" is the function's argument-list
-    // paren (ISO §2023:8.4.3.2.3 SR6); '(' after a word that can name a data item is that reference's parenthesized tail —
+    // paren (ISO §2023:8.4.3.2.3 SR6), and '(' after `:: literal-1` the inline method invocation's (§2023:8.4.3.4.2);
+    // '(' after a word that can name a data item is that reference's parenthesized tail —
     // its subscripts (§2023:8.4.2.3.2), its reference modifier (§2023:8.4.3.3.2) or, for the keyword-omitted form name(args)
-    // (§2023:8.4.3.2.3 SR2, D2), its arguments. Both are LIST regions: the §2023:8.3.5 SR2 comma/semicolon separator survives
+    // (§2023:8.4.3.2.3 SR2, D2), its arguments. All three are LIST regions: the §2023:8.3.5 SR2 comma/semicolon separator survives
     // as FNARG_SEPARATOR and a sign touching its digits after a separator is a signed literal (SignedLiteralCanStart),
     // so juxtaposed operands stay apart. Every token inside either region is the DEFAULT-mode vocabulary. The paren
     // stack tracks what each OPEN paren is, so the matching ')' takes the same type and the region tests are exact.
+    // A list inside a list (`FUNCTION ABS (O :: "F" (N, S))`, a subscript that is such an invocation) is a region of its own,
+    // and every list of the grammar that can stand inside another is one: a parenthesis that is no region would leave its
+    // separators to the enclosing region, which keeps them as tokens its own rule must then take.
     private bool PreviousIsFunctionName() => _prevNonWsTokenType == FUNCTION && !_functionIsAddressOperand;
 
     // ⛔ THE FUNCTION OF `ADDRESS [OF] FUNCTION word` DOES NOT HEAD A FUNCTION-IDENTIFIER. §2023:8.4.3.12.2
@@ -191,6 +195,17 @@ public closed class CobolLexerBase : Lexer
     // `ADDRESS OF FUNCTION WS-NAME(2)` died COBOL0001. Set as each FUNCTION token is emitted (NextToken), from the
     // two tokens before it: ADDRESS, or ADDRESS OF (OF is optional — §2023:8.4.3.12.2 does not underline it).
     private bool _functionIsAddressOperand;
+
+    // ⛔ literal-1 OF AN INLINE METHOD INVOCATION (`identifier-1 :: literal-1 [ ( … ) ]`, §2023:8.4.3.4.2) IS WHOLE, so a '('
+    // here opens the invocation's argument list. literal-1 is a literal, the constant-name that spells one (§2023:13.10.3 SR2) or
+    // a concatenation of either (§2023:8.8.3.3 GR3), so it is one operand after the '::' and one more after each '&'. Kept as each
+    // token is emitted (NextToken): the name is open from the '::' until a token that continues it neither way.
+    private bool _inInvocationName;
+    private bool PreviousIsInvocationName() => _inInvocationName && _lastNonWsTokenType is not (COLONCOLON or AMPERSAND);
+
+    private void TrackInvocationName(int type) =>
+        _inInvocationName = type == COLONCOLON
+            || _inInvocationName && (type == AMPERSAND || _lastNonWsTokenType is COLONCOLON or AMPERSAND);
 
     private enum ParenRegion : byte { Group, Arguments, Reference }
     private readonly List<ParenRegion> _parenRegions = [];
@@ -346,13 +361,14 @@ public closed class CobolLexerBase : Lexer
         // word that stands there — so its '(' is the argument-list paren the written literal's '(' is, and `O :: K (X)`
         // lexes exactly as `O :: "M" (X)` does.
         if (!_primeDirectiveExpr && PreviousTokenCouldBeDataName() && !PreviousIsFunctionName()
-            && _prevNonWsTokenType != COLONCOLON && !IsReportSumClauseKeyword())
+            && !PreviousIsInvocationName() && !IsReportSumClauseKeyword())
         {
             OpenRegion(ParenRegion.Reference);
             Type = REF_LPAREN;   // subscripts / reference modifier / keyword-omitted arguments; its ')' is REF_RPAREN
             return;
         }
-        // Not a reference: record whether this paren opens a FUNCTION argument region, and publish it as the type.
+        // Not a reference: record whether this paren opens an argument region, a function's or an inline method
+        // invocation's, and publish it as the type.
         // ⚠ THE `&& PreviousTokenCouldBeDataName()` CONJUNCT THAT STOOD HERE IS GONE, and dropping it is part of
         // the fix rather than a tidy-up. SR6 keys on the '(' following an intrinsic-function-name — it says
         // nothing about whether that name's TOKEN happens to be one of the context-sensitive words that can also
@@ -360,7 +376,7 @@ public closed class CobolLexerBase : Lexer
         // the conjunct silently made `FUNCTION BIT(…)` the one function call whose parens were not an argument
         // region — a difference with no rule behind it, and exactly the sort of accidental exception a later
         // reader would preserve as intentional.
-        if (PreviousIsFunctionName())
+        if (PreviousIsFunctionName() || !_primeDirectiveExpr && PreviousIsInvocationName())
         {
             OpenRegion(ParenRegion.Arguments);
             Type = FNARG_LPAREN;
@@ -563,6 +579,7 @@ public closed class CobolLexerBase : Lexer
             if (token.Type == FUNCTION)       // before the shift too (see _functionIsAddressOperand)
                 _functionIsAddressOperand = _lastNonWsTokenType == ADDRESS
                     || (_lastNonWsTokenType == OF && _prevNonWsTokenType == ADDRESS);
+            TrackInvocationName(token.Type);  // and this
             _prevNonWsTokenType = _lastNonWsTokenType;
             _lastNonWsTokenType = token.Type;
         }

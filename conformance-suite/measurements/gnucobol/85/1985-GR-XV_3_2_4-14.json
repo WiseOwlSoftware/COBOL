@@ -1,1 +1,1 @@
-{"verdict": "NO VERDICT", "bucket": "abend: the compiler crashed", "cause": "gnucobol-nonconformance", "citation": "§1985:XV.3.2.4 GR14", "versions": {"3.3-dev r5825": {"verdict": "PASS"}, "4.0-early-dev r5825": {"verdict": "PASS"}}}
+{"verdict": "NO VERDICT", "bucket": "abend: the compiler crashed", "cause": "gnucobol-nonconformance", "citation": "§1985:XV.3.2.4 GR14", "defects": ["PB8955"], "versions": {"3.3-dev r5825": {"verdict": "PASS"}, "4.0-early-dev r5825": {"verdict": "PASS"}}}

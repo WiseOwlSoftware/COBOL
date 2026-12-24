@@ -8,22 +8,20 @@
       *> goes on and what the receiving operands hold are the
       *> implementor's. docs/conformance section 3, D-FATAL-UNCHECKED,
       *> states it, and the lines below are what it states.
-      *> EC-BOUND-SUBSCRIPT, which records are held as characters.
+      *> EC-BOUND-SUBSCRIPT, one outcome for every kind of record.
       *>   Each record holds xyz, the table abc and uvw. Occurrence 4
-      *>   of the 3 is read, and "#" is stored there.
-      *> Held as characters, the read gives the neighbour's u and
-      *>   the store changes it: a REDEFINES of the record, by either
+      *>   of the 3 is read, and "#" is stored there: the read gives
+      *>   nothing and the store is lost (kb/Work PB8251).
+      *> The records: one with a REDEFINES of the record, by either
       *>   name, or of a group that holds the table; a file with two
       *>   record descriptions; a file that shares a SAME RECORD
       *>   AREA; an EXTERNAL record and the record of an EXTERNAL
       *>   file; a BASED record; a record with an item in ADDRESS OF;
       *>   a record with an item that CALL passes BY REFERENCE; a
-      *>   formal parameter.
-      *> Not held as characters, the read gives nothing and the
-      *>   store is lost: a record with none of these; local-storage;
-      *>   a file with one record description; a REDEFINES of another
-      *>   part of the record; a GLOBAL record; a record that CALL
-      *>   passes BY CONTENT or names in RETURNING.
+      *>   formal parameter; and a record with none of these; local-
+      *>   storage; a file with one record description; a REDEFINES of
+      *>   another part of the record; a GLOBAL record; a record that
+      *>   CALL passes BY CONTENT or names in RETURNING.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. D14A63SR.
        ENVIRONMENT DIVISION.

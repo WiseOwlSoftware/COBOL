@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 6.5-Logical-conversion", "cause": "unclassified", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 6.5-Logical-conversion"}}}
+{"verdict": "FAIL", "bucket": "output: 6.5-Logical-conversion", "cause": "gnucobol-nonconformance", "citation": "§2023:6.5 GR8", "defects": ["PB8702"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 6.5-Logical-conversion"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 6.5-Logical-conversion"}}}

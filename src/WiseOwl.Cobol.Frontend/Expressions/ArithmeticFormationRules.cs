@@ -59,7 +59,7 @@ public static class ArithmeticFormationRules
         $"{edition.CiteRule("§1985:VI.6.2.3 SR3", "§2023:8.8.1.2 Table 3", y2002: "§2002:8.8.1.1 Table 4", y2014: "§2014:8.8.1.1 Table 4")} (combinations of symbols in arithmetic expressions): the pair "
         + "(unary '+' or '−', unary '+' or '−') is an invalid pair — a unary operator may not be immediately "
         + "followed by another unary operator. Note that a sign written ADJACENT to the digits is part of the "
-        + $"numeric literal ({edition.Cite("§1985:IV.4.2.2.2.2 SR2", "§2023:8.3.3.3.2 rule 2", y2002: "§2002:8.3.1.2.2.1 SR2", y2014: "§2014:8.3.1.2.2.1 item 2")}), so '- -2' is the permissible (unary, literal) pair; only a "
+        + $"numeric literal ({edition.Cite("§1985:IV.4.2.2.2.2 SR2", "§2023:8.3.3.3.2 SR2", y2002: "§2002:8.3.1.2.2.1 SR2", y2014: "§2014:8.3.1.2.2.1 SR2")}), so '- -2' is the permissible (unary, literal) pair; only a "
         + "SEPARATED second sign is a second unary operator";
 
     /// <summary>The §2023:8.8.2 Table 4 message — the boolean counterpart of the same cell, as the edition numbers the

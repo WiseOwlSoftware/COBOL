@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: LOCK clause invalid here", "cause": "unclassified", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: LOCK clause invalid here"}}}
+{"verdict": "FAIL", "bucket": "compile: LOCK clause invalid here", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.51.4 GR11", "defects": ["PB9053"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: LOCK clause invalid here"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "compile: LOCK clause invalid here"}}}

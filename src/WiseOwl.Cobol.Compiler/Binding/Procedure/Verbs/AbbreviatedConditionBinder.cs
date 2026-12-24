@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
+using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Editions.Diagnostics;
@@ -320,7 +321,8 @@ internal sealed class AbbreviatedConditionBinder(BinderContext ctx, StatementBin
     /// <see cref="NegatedAbbreviationForms.Of"/>'s, the one the edition gate asks; under --permissive a shape gated out
     /// keeps the meaning of the last edition that had it.</summary>
     internal BoundCondition BindNegatedAbbreviatedRelation(Core.NegatedAbbreviatedRelationContext nar, AbbrevCarry carry) =>
-        ctx.Edition.Edition.Has(2002) && NegatedAbbreviationForms.Of(nar) == NegatedAbbreviationForm.IsLedSimpleOperator
+        DialectBehaviors.IsActive(DialectBehavior.NotBeforeIsLedOperatorJoinsIt, ctx.Edition.DialectLevel)
+            && NegatedAbbreviationForms.Of(nar) == NegatedAbbreviationForm.IsLedSimpleOperator
             ? BindAbbreviatedRelation(nar.abbreviatedRelation(), carry, negateOperator: true, out _)
             : new BoundNot(BindAbbreviatedRelation(nar.abbreviatedRelation(), carry));
 

@@ -1,1 +1,1 @@
-{"verdict": "NO VERDICT", "bucket": "abend: the compiler crashed", "cause": "unclassified", "versions": {"3.3-dev r5825": {"verdict": "NO VERDICT", "bucket": "abend: the compiler crashed"}}}
+{"verdict": "NO VERDICT", "bucket": "abend: the compiler crashed", "cause": "gnucobol-nonconformance", "citation": "§2002:8.4.2.3.2 SR4", "defects": ["PB8873"], "versions": {"3.3-dev r5825": {"verdict": "NO VERDICT", "bucket": "abend: the compiler crashed"}, "4.0-early-dev r5825": {"verdict": "PASS"}}}

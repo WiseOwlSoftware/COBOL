@@ -198,8 +198,8 @@ internal sealed class VersionConformancePass
                 WalkStatement(stmt);
         // The SORT / MERGE / COMMIT / ROLLBACK placement syntax rules are COBOL-2023's (ProcedureRangeRules.GateSortMergeProcedures); the
         // two range rules are COBOL-85's, replaced from COBOL-2002 by the run-time EC-SORT-MERGE-RELEASE / -RETURN and EC-FLOW-REPORT.
-        _procedureRanges.GateSortMergeProcedures(prog, placementRulesApply: _edition.Year >= 2023);
-        if (_edition.Year < 2002)
+        _procedureRanges.GateSortMergeProcedures(prog, placementRulesApply: _edition.SortMergePlacementIsRestricted);
+        if (_edition.ProcedureRangesAreCheckedAtCompileTime)
         {
             _procedureRanges.GateReleaseReturnRange(prog);
             _procedureRanges.GateBeforeReportingPerformRange(prog);
@@ -240,7 +240,7 @@ internal sealed class VersionConformancePass
             case BoundSetObjectRef:
                 Check(Constructs.SetObjectReference2002, "the SET … TO object-reference statement (Format 5)"); break;
             case BoundSetPointerUpDown:
-                Check(Constructs.PointerArithmetic2002, $"SET pointer UP/DOWN BY ({_edition.CiteRuleFrom2002("§2002:14.8.35.1 Format 9", "§2023:14.9.39 Format 10", y2014: "§2014:14.9.35.1 Format 10")})"); break;
+                Check(Constructs.PointerArithmetic2002, $"SET pointer UP/DOWN BY ({_edition.CiteRuleFrom2002("§2002:14.8.35 Format 9", "§2023:14.9.39 Format 10", y2014: "§2014:14.9.35 Format 10")})"); break;
             // SET Format 8 (function-pointer-assignment, §2023:14.9.39.2) — a 2014 introduction.
             // BOUND arm for the SetObjectReference2002 reason: the PLAIN form has no grammar rule of its own.
             // `SET fp1 TO fp2` and `SET fp TO NULL` parse as setToStatement, the shape every SET … TO format shares,
@@ -464,8 +464,43 @@ internal sealed class VersionConformancePass
     {
         using var _ = _sink.At(item);   // the entry's own position, captured when it was bound
         string? id = DataDescriptionGates.Of(item.Pic, item.OwnUsage);
-        if (id is { } gate) Check(gate, where);
+        if (id is { } gate && !GatedAtItsGroup(item, gate)) Check(gate, where);
     }
+
+    /// <summary>Does <paramref name="item"/> take the usage <paramref name="gate"/> refuses from a group (§2023:13.18.60.4 GR1), writing neither that usage nor a
+    /// national or boolean PICTURE itself? The group's entry wrote the clause and has the one report (kb/Work PB8596).</summary>
+    private static bool GatedAtItsGroup(DataItem item, string gate)
+    {
+        if (item.Pic is { Clause: not null, Category: PicCategory.National or PicCategory.Boolean } || DataDescriptionGates.Of(null, item.OwnUsage) == gate) return false;
+        for (var group = item.Parent; group is not null; group = group.Parent)
+            if (DataDescriptionGates.Of(null, group.OwnUsage) == gate) return true;
+        return false;
+    }
+
+    /// <summary>True when <paramref name="ctx"/> stands where its format takes a SYSTEM-NAME (§2023:8.3.2.3.1): computer-name,
+    /// entry-convention-name, the device-, feature- or switch-name of a SPECIAL-NAMES entry, code-name, external-locale-name,
+    /// physical-structure-name, the device-name of ASSIGN, the feature-name of RECORD DELIMITER, and the 1985 implementor-name of
+    /// VALUE OF and RERUN. A word of a <c>&gt;&gt;COBOL-WORDS RESERVE</c> may stand there: "the content of literal-6 shall not be used as a
+    /// user-defined word" (§2023:7.3.10.4 GR5) bars it from no system-name, and §2023:7.3.10.1 tells the prohibition of a user-defined
+    /// name from the change of the reserved words. A word §2023:8.9 reserves, and a synonym of one (GR2, GR4), may not
+    /// (§2023:8.3.2.1 SR1).
+    /// <para>Two of the positions take a user-defined word too: a constant-name in the ALPHABET clause (§2023:13.10.3 SR2) and a
+    /// file-name in RERUN ON. The word is then refused where the program defines it. The other two system-names, text-name and library-name, reach no tree and are not asked of the directive
+    /// (<see cref="FlagCopyNameReservedWords"/>, GR6); the CALL-CONVENTION directive's call-convention-name is not either.</para></summary>
+    internal static bool IsSystemNamePosition(CobolParserCore.CobolWordContext ctx) => ctx.Parent switch
+    {
+        CobolParserCore.ComputerNameContext or CobolParserCore.EntryConventionNameContext
+            or CobolParserCore.AssignTargetContext or CobolParserCore.RecordDelimiterClauseContext
+            or CobolParserCore.DynamicLengthLayoutContext
+            or CobolParserCore.ValueOfEntryContext or CobolParserCore.RerunClauseContext => true,
+        // code-name-1 is an entry's first word; the word after THROUGH or ALSO is a constant-name.
+        CobolParserCore.AlphabetEntryContext entry => entry.refCobolWord1 == ctx,
+        // The entry's other words are the mnemonic-name and, below their own rules, the condition-names: user-defined words.
+        CobolParserCore.ImplementorSwitchEntryContext entry => entry.nnCobolWord1 == ctx,
+        // LOCALE locale-name-1 IS external-locale-name-1: the first is a user-defined word.
+        CobolParserCore.LocaleClauseContext clause => clause.nnCobolWord1 == ctx,
+        _ => false,
+    };
 
     /// <summary>
     /// Whether this <c>cobolWord</c> occurrence sits in a grammar position that is UNAMBIGUOUSLY a
@@ -2118,8 +2153,8 @@ internal sealed class VersionConformancePass
         {
             bool save = ctx.setLocaleSource() is null;   // F12 has no Format-11 TO operand
             Check(save ? Constructs.SetSaveLocale2002 : Constructs.SetLocale2002,
-                save ? $"SET … TO LOCALE (save-locale, {_p._edition.CiteFrom2002("§2002:14.8.35.1 Format 11", "§2023:14.9.39 Format 12", y2014: "§2014:14.9.35.1 Format 12")})"
-                     : $"SET LOCALE (set-locale, {_p._edition.CiteFrom2002("§2002:14.8.35.1 Format 10", "§2023:14.9.39 Format 11", y2014: "§2014:14.9.35.1 Format 11")})");
+                save ? $"SET … TO LOCALE (save-locale, {_p._edition.CiteFrom2002("§2002:14.8.35 Format 11", "§2023:14.9.39 Format 12", y2014: "§2014:14.9.35 Format 12")})"
+                     : $"SET LOCALE (set-locale, {_p._edition.CiteFrom2002("§2002:14.8.35 Format 10", "§2023:14.9.39 Format 11", y2014: "§2014:14.9.35 Format 11")})");
             return base.VisitChildren(ctx);
         }
 
@@ -2207,7 +2242,7 @@ internal sealed class VersionConformancePass
         /// §2023:8.3.2.3.1 keep the disjointness for device-name, feature-name and switch-name, and computer-name is not among them.</summary>
         private void GateComputerName(CobolParserCore.ComputerNameContext? name, string paragraph)
         {
-            if (_p._edition.Year >= 2002 || name is null) return;
+            if (!_p._edition.ComputerNameIsInADisjointSet || name is null) return;
             string word = name.GetText();
             if (ImplementorNameRegistry.Lookup(word) is not { } row) return;
             using var _ = Sink.At(name);
@@ -2405,7 +2440,7 @@ internal sealed class VersionConformancePass
         /// Format 7.</summary>
         public override object? VisitSetToStatement(CobolParserCore.SetToStatementContext ctx)
         {
-            if (ctx.SpellsAddressPhrase()) Check(Constructs.SetAddress2002, $"SET ADDRESS OF ({_p._edition.CiteRuleFrom2002("§2002:14.8.35.1 Format 7", "§2023:14.9.39 Format 7", y2014: "§2014:14.9.35.1 Format 7")})");
+            if (ctx.SpellsAddressPhrase()) Check(Constructs.SetAddress2002, $"SET ADDRESS OF ({_p._edition.CiteRuleFrom2002("§2002:14.8.35 Format 7", "§2023:14.9.39 Format 7", y2014: "§2014:14.9.35 Format 7")})");
             return base.VisitChildren(ctx);
         }
 
@@ -2929,7 +2964,7 @@ internal sealed class VersionConformancePass
 
         /// <summary>The RETRY phrase (ISO §2023:14.7.9) on OPEN/READ/WRITE/REWRITE/DELETE/DELETE-FILE — a COBOL-2002
         /// introduction. ONE grammar rule at six sites → one override; the phrase's very EXISTENCE is already
-        /// governed by the grammar (the OPEN site's <c>{is2002()||retryPhraseAhead()}?</c> forward-detect only
+        /// governed by the grammar (the OPEN site's <c>{editionHasRetryPhrase() || retryPhraseAhead()}?</c> forward-detect only
         /// enters the phrase on an unambiguous numeric tail), so presence IS the gate — matching the former
         /// GateRetryIntro (once per phrase).</summary>
         public override object? VisitRetryPhrase(CobolParserCore.RetryPhraseContext ctx)
@@ -3527,6 +3562,8 @@ internal sealed class VersionConformancePass
                 for (Antlr4.Runtime.RuleContext? a = ctx.Parent; a is not null; a = a.Parent)
                     if (a is CobolParserCore.StatementContext)
                         return base.VisitChildren(ctx);
+            // A RESERVE's word is barred from the user-defined words alone (§2023:7.3.10.4 GR5), so a system-name may be it.
+            if (IsSystemNamePosition(ctx) && _cobolWords.Reserved.Contains(word)) return base.VisitChildren(ctx);
             FlagReservedUserWord(word, ctx.Start);
             return base.VisitChildren(ctx);
         }

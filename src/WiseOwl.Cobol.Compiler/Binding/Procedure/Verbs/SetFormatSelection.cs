@@ -176,11 +176,11 @@ internal sealed class SetFormatSelection(BinderContext ctx, StatementBinder host
     private readonly record struct RowWording(string Brace, string Rule);
 
     /// <summary>The clause that prints the SET formats in the governing edition.</summary>
-    private string FormatsClause => ctx.Edition.Edition.Cite("§1985:VI.6.23.2", "ISO §2023:14.9.39.2", y2002: "ISO §2002:14.8.35.1", y2014: "ISO §2014:14.9.35.1");
+    private string FormatsClause => ctx.Edition.Edition.CiteRule("§1985:VI.6.23.2", "§2023:14.9.39.2", y2002: "§2002:14.8.35.1", y2014: "§2014:14.9.35.1");
 
     /// <summary>The row's format exists in the compiled edition: <see cref="Row.IntroducedIn"/> is the first edition
     /// whose general-format list prints it.</summary>
-    private bool InEdition(Row row) => ctx.Edition.Edition.Has(row.IntroducedIn);
+    private bool InEdition(Row row) => new EditionWindow(row.IntroducedIn).IsInForceAt(ctx.Edition.DialectLevel);
 
     /// <summary>The row's receiving brace in the governing edition's words. A row the edition lacks is never named
     /// in <see cref="ReportNoFormat"/>'s list, but <see cref="ReportNotAdmitted"/> and
@@ -324,6 +324,8 @@ internal sealed class SetFormatSelection(BinderContext ctx, StatementBinder host
             PicCategory.ProgramPointer => SetOperandKind.ProgramPointer,       // SR21
             PicCategory.FunctionPointer => SetOperandKind.FunctionPointer,     // SR20
             PicCategory.ObjectReference => SetOperandKind.ObjectReference,     // SR8
+            // A refused description says neither "integer" nor "not an integer": the entry's report is the one diagnostic (kb/Work PB8596).
+            _ when item.Pic is { IsRecovery: true } => SetOperandKind.Unclassified,
             _ => item.Pic is { IsIntegerDescription: true }
                 ? SetOperandKind.IntegerItem : SetOperandKind.OtherDataItem,  // SR1
         };

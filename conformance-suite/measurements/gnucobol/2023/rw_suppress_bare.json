@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: _unassigned", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.45.4 GR3", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: _unassigned"}}}
+{"verdict": "FAIL", "bucket": "output: _unassigned", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.45.4 GR3", "defects": ["PB8831"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: _unassigned"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: _unassigned"}}}

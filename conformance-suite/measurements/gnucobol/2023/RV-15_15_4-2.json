@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 15.15-CHAR-function", "cause": "gnucobol-nonconformance", "citation": "§2023:15.15.4 RV2", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 15.15-CHAR-function"}}}
+{"verdict": "FAIL", "bucket": "output: 15.15-CHAR-function", "cause": "gnucobol-nonconformance", "citation": "§2023:15.15.4 RV2", "defects": ["PB8710", "PB8711"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 15.15-CHAR-function"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 15.15-CHAR-function"}}}

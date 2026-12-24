@@ -3,9 +3,14 @@
       *> rules: [GR-14.9.35.4-15, GR-14.9.51.4-13, 2014-GR-14.9.33.3-15,
       *>    2014-GR-14.9.47.3-13]
       *> accept: [85, 2002, 2014]
+      *> portable: unverified
       *> requires: [A.3-32, A.3-35]
       *> source-format: fixed
       *>---
+      *> NOT PORTABLE: the bytes it shows past record-name-1 are
+      *> undefined (§2023:14.9.51.4 GR13, §2023:14.9.35.4 GR15), so
+      *> their value is WiseOwl's determination;
+      *> write_rewrite_past_record_defined_bytes shows the rest.
       *> kb/Work PB1907 - ISO 14.9.51.4 GR13 and 14.9.35.4 GR15 (Annex A.2
       *> items 64 and 49): when the number of bytes to be written is greater
       *> than the number of bytes in record-name-1, "the content of the bytes

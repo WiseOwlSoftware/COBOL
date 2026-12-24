@@ -69,8 +69,8 @@ public sealed class CobolContiguousLayout(int FixedTotal, int[] FixedAt, int[] U
     /// group's emitted layout field and a cell-backed group's layout (<c>StorageCell</c>) both call it, so the unit rule
     /// below exists once. <paramref name="runWidth"/> is the group's FIXED run, which holds an OCCURS DEPENDING table of
     /// fixed-image elements at its maximum. Component k sits at <paramref name="fixedAt"/>[k] of that run;
-    /// <paramref name="tableWidth"/>[k] is its element width when it is a dynamic-capacity table and 0 for a dynamic-length
-    /// item; <paramref name="maxSize"/>[k] is the table's maximum capacity or the item's maximum size in IMAGE characters
+    /// <paramref name="tableWidth"/>[k] is its element width when it is a dynamic-capacity table and
+    /// <see cref="CellGroupShape.DynamicLengthItem"/> for a dynamic-length item; <paramref name="maxSize"/>[k] is the table's maximum capacity or the item's maximum size in IMAGE characters
     /// (§2023:8.5.1.10.1: its maximum size in positions, each <see cref="CobolDynStructure.UnitOf"/> its layout code wide, two
     /// for a national item); <paramref name="layoutCodes"/>[k] is its layout code (<see cref="CobolDynStructure.Code"/>,
     /// or its unit alone, <see cref="CobolDynStructure.PlainCode"/>; ISO §2023:12.3.7.4 GR18/GR19).
@@ -95,9 +95,10 @@ public sealed class CobolContiguousLayout(int FixedTotal, int[] FixedAt, int[] U
         for (int k = 0; k < comps; k++)
         {
             at[k] = fixedAt[k];
-            int unit = tableWidth[k] > 0 ? tableWidth[k] : CobolDynStructure.UnitOf(layoutCodes[k]);
+            bool isTable = CellGroupShape.IsTable(tableWidth[k]);
+            int unit = isTable ? tableWidth[k] : CobolDynStructure.UnitOf(layoutCodes[k]);
             units[k] = unit;
-            max[k] = tableWidth[k] > 0 ? maxSize[k] : maxSize[k] / unit;
+            max[k] = isTable ? maxSize[k] : maxSize[k] / unit;
         }
         if (tableIsComponent) { at[comps] = runWidth - odo.Width; units[comps] = odo.RecordUnit; max[comps] = odo.RecordMaxUnits; }
         int[]? structure = null;

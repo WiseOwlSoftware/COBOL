@@ -20,9 +20,11 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 /// <para><paramref name="LayoutRecord"/> is the place of the key's record when a variable-length member precedes
 /// the key (docs/CONFORMANCE.md §3 D-KWV): <paramref name="Offset"/> is then the key's offset in
 /// that record's FIXED run, and the runtime locates it in each record through the record type's layout. Null for
-/// every key whose window is the same in every record.</para></summary>
+/// every key whose window is the same in every record.</para>
+/// <para><paramref name="Unit"/> is the bytes one character position of the key's usage occupies (<see cref="DataItem.ImageUnit"/>),
+/// whatever the key's class: a numeric key may be of usage national (§2023:13.18.60.4 GR8).</para></summary>
 public sealed record BoundSortMergeKey(
-    bool Descending, int Offset, int Length, CollatingClass Class, DataItem? Item, Place? LayoutRecord = null, Place? Written = null)
+    bool Descending, int Offset, int Length, int Unit, CollatingClass Class, DataItem? Item, Place? LayoutRecord = null, Place? Written = null)
     : IBoundImplicitOperands
 {
     /// <summary>The key data-name as the ASCENDING / DESCENDING KEY phrase wrote it (<see cref="Written"/>) is the statement's explicit

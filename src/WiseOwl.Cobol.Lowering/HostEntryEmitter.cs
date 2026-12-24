@@ -226,10 +226,6 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
     private sealed class CallBuilder(GroupAtomTable atoms, int editionYear, EmitBuilder b, BoundUnit unit, ModuleType classType, List<Item> formals, Item? returning)
     {
         private readonly Local _bad = b.NewLocal("__hbad", RuntimeRefs.Types.FormatException);
-        // The cells of the records holding references: the argument's carrier reads and writes each through a closure (OverField), so each is a captured variable of
-        // the body's one closure environment.
-        private readonly int _environment = b.NewEnvironment();
-        private readonly ImmutableArray<Local> _captured = [.. formals.Append(returning).OfType<Item>().Where(f => f.IsArea).Select(f => f.Cell)];
 
         /// <summary>A formal's <c>Call</c> parameter: BY VALUE by value, BY REFERENCE by <c>ref</c> (the variable the activated program's stores reach, ISO
         /// §2023:14.2.3 GR8), and nullable when the formal is OPTIONAL (null is the omitted argument, §2023:14.9.4.4 GR11).</summary>
@@ -237,10 +233,7 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
 
         private ParamPlace Param(Item f) => b.ParamAt(f.Position, f.Name, f.Variable);
 
-        /// <summary>The place of a cell: a captured variable of the closure environment, or a local.</summary>
-        private EmitPlace CellAt(Item f) => _captured.Contains(f.Cell) ? b.Captured(_environment, f.Cell) : b.LocalAt(f.Cell);
-
-        private EmitExpr Cell(Item f) => b.Load(CellAt(f));
+        private EmitExpr Cell(Item f) => b.Load(b.LocalAt(f.Cell));
 
         private EmitExpr S(string value) => b.Constant(Str, value);
 
@@ -341,14 +334,12 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
                 body.Add(b.Return(b.Load(b.LocalAt(result))));
             }
             else if (decodes) body.Add(ThrowFirstRefusal());
-            var block = _captured.IsEmpty ? b.Block([.. body]) : b.Block(b.DisplayClass(_environment, _captured, false, b.Block([.. body])));
             return b.Stamp(new MethodDecl("Call", [.. formals.Select(Parameter)], returning?.Host ?? Void,
-                returning?.NullableReference == true ? Nullability.Nullable : Nullability.Oblivious, IsStatic: true, Visibility.Public, block, []));
+                returning?.NullableReference == true ? Nullability.Nullable : Nullability.Oblivious, IsStatic: true, Visibility.Public, b.Block([.. body]), []));
         }
 
-        /// <summary>The cell's one store: a captured cell is stored through its environment, any other is a local declared with its value.</summary>
-        private EmitStmt Land(Item f, EmitExpr value) =>
-            _captured.Contains(f.Cell) ? b.Do(b.Store(CellAt(f), value)) : b.LocalDecl(f.Cell, value);
+        /// <summary>The cell's one store: its declaration.</summary>
+        private EmitStmt Land(Item f, EmitExpr value) => b.LocalDecl(f.Cell, value);
 
         /// <summary><c>ManagedPointer&lt;T&gt;.Cell(value)</c>.</summary>
         private EmitExpr NewCell(EmitType value, EmitExpr initial) => b.Call(RuntimeRefs.ManagedPointer_1.Cell.On(value), null, initial);
@@ -479,8 +470,8 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
             {
                 var value = b.Stamp(new ParameterDecl("__v", Str, Nullability.Oblivious, null));
                 carrier = b.Call(RuntimeRefs.ManagedPointer_1.OverField.On(Str), null,
-                    b.Lambda(_environment, [], b.Block(b.Return(b.Load(b.FieldAt(Cell(f), RuntimeRefs.StorageCell.Ref)))), new GenericInstance(RuntimeRefs.Types.Func_1, [Str]), isStatic: false),
-                    b.Lambda(_environment, [value], b.Block(b.Do(b.Store(b.FieldAt(Cell(f), RuntimeRefs.StorageCell.Ref), b.Load(b.ParamAt(0, "__v", Str))))),
+                    b.Lambda(null, [], b.Block(b.Return(b.Load(b.FieldAt(Cell(f), RuntimeRefs.StorageCell.Ref)))), new GenericInstance(RuntimeRefs.Types.Func_1, [Str]), isStatic: false),
+                    b.Lambda(null, [value], b.Block(b.Do(b.Store(b.FieldAt(Cell(f), RuntimeRefs.StorageCell.Ref), b.Load(b.ParamAt(0, "__v", Str))))),
                         new GenericInstance(RuntimeRefs.Types.Action_1, [Str]), isStatic: false));
                 // A record that also holds variable-length components states the group's §2023:8.5.1.12 atoms and its first component
                 // (ordinal 0 of its own cell), as a CALL's area of such a group does (CallEmitter.AreaOf): the formal of the

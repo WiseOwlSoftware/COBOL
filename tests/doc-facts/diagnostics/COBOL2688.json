@@ -5,8 +5,8 @@
       "source": "catalog",
       "id": "multiple-character-token-split",
       "severity": "error",
-      "title": "A continuation line completes a multiple-character separator or operator (==, ::, or an opening delimiter of a literal such as X\" or NX\", which ISO §2023:8.3.5 SR5 lists among the separators) begun at the end of the line it continues. ISO §2023:6.3.5 2): \"All characters composing any multiple-character separator or multiple-character indicator shall be specified on the same line. All characters forming an invocation operator shall be specified on the same line.\" Write all its characters on one line.",
-      "rule": "ISO §2023:6.3.5 2)",
+      "title": "A continuation line completes a multiple-character separator or operator (==, ::, or an opening delimiter of a literal such as X\" or NX\", which ISO §2023:8.3.5 SR5 lists among the separators) begun at the end of the line it continues. ISO §2023:6.3.5 p6: \"All characters composing any multiple-character separator or multiple-character indicator shall be specified on the same line. All characters forming an invocation operator shall be specified on the same line.\" Write all its characters on one line.",
+      "rule": "ISO §2023:6.3.5 p6",
       "rule1985": "§1985:IV.7.2.2"
     }
   ]

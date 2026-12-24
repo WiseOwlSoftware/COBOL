@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 14.9.25-MOVE", "cause": "unclassified", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.9.25-MOVE"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.9.25-MOVE"}}}
+{"verdict": "FAIL", "bucket": "output: 14.9.25-MOVE", "cause": "gnucobol-nonconformance", "citation": "§1985:VI.5.11.2", "defects": ["PB8815"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.9.25-MOVE"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.9.25-MOVE"}}}

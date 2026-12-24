@@ -104,8 +104,11 @@ internal sealed record OperationCondition(string Name, bool Fatal, Rule Rule)
     /// <summary>The rule that gives the condition to the phrase.</summary>
     public Rule? PhraseRule { get; init; }
 
-    /// <summary>The rule that ends the statement when neither a phrase nor a procedure takes the condition; null for a fatal condition.</summary>
+    /// <summary>The rule that ends the statement when neither a phrase nor a procedure takes the condition; null for a fatal condition, and for one of an argument.</summary>
     public Rule? EndRule { get; init; }
+
+    /// <summary>Whose rule decides what follows: <see cref="StatementRule.ByEdition"/> for a condition of the statement's operation, or the element whose argument met it.</summary>
+    public StatementRule Own { get; init; }
 }
 
 /// <summary>One step of a statement, in the order of the standard.</summary>
@@ -178,6 +181,9 @@ internal sealed record StatementForm(string Name, string Statement, params IRead
 
     /// <summary>The results the standard leaves open.</summary>
     public IReadOnlyList<OpenResult> Open { get; init; } = [];
+
+    /// <summary>Whether the rule of <paramref name="identify"/>'s position is the function's: it is an argument, and the statement has no rule for a report item without a value.</summary>
+    public StatementRule RuleOf(Step.Identify identify) => identify.Argument && Rule is not (StatementRule.Generate or StatementRule.Terminate) ? StatementRule.Argument : Rule;
 
     /// <summary>Whether the form has an ending cell for every handler.</summary>
     public bool EveryEnd { get; init; }

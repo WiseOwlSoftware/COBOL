@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 13.15-Report-group-description", "cause": "unclassified", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 13.15-Report-group-description"}}}
+{"verdict": "FAIL", "bucket": "output: 13.15-Report-group-description", "cause": "gnucobol-nonconformance", "citation": "§2002:13.16.51.3 GR3", "defects": ["PB8875"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 13.15-Report-group-description"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 13.15-Report-group-description"}}}

@@ -190,7 +190,7 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
                     + "itself a dynamic-capacity table: its capacity \"may vary during execution\" (ISO "
                     + binder.Edition.Edition.CiteFrom2014("§2014:8.5.1.6.3", "§2023:8.5.1.9.1")
                     + "), so it has no fixed area for the storage association "
-                    + binder.Edition.Edition.CiteFrom2014("§2014:13.18.44.3 GR1", "§2023:13.18.44.4 GR1")
+                    + binder.Edition.Edition.Cite("§2014:13.18.44.3 GR1", "§2023:13.18.44.4 GR1", y2002: "§2002:13.16.42.3 GR1", y2014: "§2014:13.18.44.3 GR1")
                     + " requires; it shall not be the subject of a REDEFINES");
                 binder.Edition.NoteEntryRefusalReported(dynSubject);
                 tier = RedefinesTier.Rejected;
@@ -250,7 +250,8 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
             // LOUD rather than let through. The reason names the rule the program DID use, never §2023:13.18.44.
             if (implicitArea)
             {
-                if (tier is RedefinesTier.Rejected)
+                // A record with a refused description was reported at that entry.
+                if (tier is RedefinesTier.Rejected && !DataItem.AreaHasRefusedDescription(cls.Members))
                 {
                     var rule = cls.Members.Any(m => m.RedefinesKind is RedefinitionKind.SameRecordArea)
                         ? "a record-area SAME clause makes its files' records an implicit redefinition of one area "

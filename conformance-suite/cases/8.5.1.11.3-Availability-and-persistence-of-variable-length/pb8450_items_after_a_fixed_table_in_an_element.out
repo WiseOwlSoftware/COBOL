@@ -1,0 +1,27 @@
+PLAIN
+1 abh
+2 abcdefh
+3 1234
+4 OK
+5 abxyh
+6 OK
+EXTERNAL
+1 abh
+2 abcdefh
+3 1234
+4 OK
+5 abxyh
+ADDRESS OF
+1 abh
+2 abcdefh
+3 1234
+4 OK
+5 abxyh
+6 OK
+BY REFERENCE
+1 abh
+2 abcdefh
+3 1234
+4 OK
+5 abxyh
+6 OK

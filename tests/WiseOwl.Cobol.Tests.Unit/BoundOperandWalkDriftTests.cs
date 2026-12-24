@@ -125,7 +125,7 @@ public sealed class BoundOperandWalkDriftTests
     public void AValueTupleElementIsAReferenceOfTheStatement()
     {
         var place = new MemberPlace(new AccessPath([]), (DataItem)RuntimeHelpers.GetUninitializedObject(typeof(DataItem)));
-        var cancel = new BoundCancel([(null, new BoundFieldOperand(place))], RefusesEveryActiveProgram: true);
+        var cancel = new BoundCancel([(null, new BoundFieldOperand(place), null)], RefusesEveryActiveProgram: true);
         Assert.Contains(BoundReferences.Of(cancel).Places, p => ReferenceEquals(p, place));
     }
 }

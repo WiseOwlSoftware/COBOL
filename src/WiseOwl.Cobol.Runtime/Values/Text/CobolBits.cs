@@ -43,10 +43,12 @@ public static class CobolBits
     /// <summary>Pack a run's <c>'0'</c>/<c>'1'</c> carrier into its record image — <c>ceil(count / 8)</c>
     /// characters, high-order bit first, trailing filler bits zero. Any character other than <c>'1'</c> reads as
     /// zero, which makes a space-padded or uninitialized carrier decode as the all-zero boolean value §2023:13.18.63
-    /// gives it rather than throwing.</summary>
+    /// gives it rather than throwing. A carrier with no position is a bit item of an occurrence out of range, which has no
+    /// character (<see cref="ReadWindow"/>).</summary>
     [GeneratedCodeCallable]
     public static string Pack(string bits, int count)
     {
+        if (bits.Length == 0) return "";
         // ⛔ ONE bit-order law, and no extra allocation to get it: the fresh image is all-zero, so blitting only
         // the '1' positions reproduces Pack's contract exactly ("any character other than '1' reads as zero",
         // trailing filler zero) while sharing the high-order-first arithmetic with WriteWindow. Going through
@@ -71,16 +73,18 @@ public static class CobolBits
     /// sufficient to contain the number of BITS required"). <see cref="Unpack"/> is the
     /// <paramref name="startBit"/> = 0 case.
     /// <para>A position past the end of the image yields <c>'0'</c>, the same benign decode a short record's
-    /// pad gets — §2023:13.18.63's all-zero boolean initial state rather than a throw.</para>
+    /// pad gets — §2023:13.18.63's all-zero boolean initial state rather than a throw. No storage
+    /// (<see cref="CobolString.Window"/>: a position below zero, a null image) is the empty value.</para>
     /// </summary>
     [GeneratedCodeCallable]
-    public static string ReadWindow(string image, int startBit, int count)
+    public static string ReadWindow(string? image, int startBit, int count)
     {
+        if (image is null || startBit < 0) return "";
         var bits = new char[count];
         for (int i = 0; i < count; i++)
         {
             int p = startBit + i, b = p / BitsPerByte;
-            bits[i] = b >= 0 && b < image.Length
+            bits[i] = b < image.Length
                       && (StorageByte.ImageByte(image[b]) & (1 << (BitsPerByte - 1 - p % BitsPerByte))) != 0 ? '1' : '0';
         }
         return new string(bits);
@@ -92,11 +96,13 @@ public static class CobolBits
     /// receiving twin of <see cref="ReadWindow"/>, and the reason a sub-byte bit item can share a byte with its
     /// siblings (§2023:8.5.1.6.3: "an elementary bit data item immediately following an elementary bit data item or
     /// bit group item of the same level" is placed "at the next bit position in storage"). A write that would
-    /// run past the image stops at its end — the same truncation a short window gets everywhere else.
+    /// run past the image stops at its end — the same truncation a short window gets everywhere else — and one into no
+    /// storage (<see cref="ReadWindow"/>) is lost.
     /// </summary>
     [GeneratedCodeCallable]
-    public static string WriteWindow(string image, int startBit, string bits)
+    public static string WriteWindow(string? image, int startBit, string bits)
     {
+        if (image is null || startBit < 0) return image ?? "";
         var edit = new ImageEdit(image);   // the one copy-on-write edit
         Blit(edit.Chars, startBit, bits, bits.Length);
         return edit.ToImage();
@@ -122,7 +128,6 @@ public static class CobolBits
         for (int i = 0; i < count; i++)
         {
             int p = startBit + i, b = p / BitsPerByte;
-            if (b < 0) continue;
             if (b >= buf.Length) break;
             int mask = 1 << (BitsPerByte - 1 - p % BitsPerByte);
             int bite = StorageByte.ImageByte(buf[b]);

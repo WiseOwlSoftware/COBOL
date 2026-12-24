@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 8.4.2.3-Subscripts", "cause": "non-portable-test", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 8.4.2.3-Subscripts"}}}
+{"verdict": "FAIL", "bucket": "output: 8.4.2.3-Subscripts", "cause": "non-portable-test", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 8.4.2.3-Subscripts"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "compile: initializer element is not constant"}}, "judged": {"compile: initializer element is not constant": {"cause": "non-portable-test"}}}

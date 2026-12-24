@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: TALLYING clause is incomplete", "cause": "unclassified", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: TALLYING clause is incomplete"}}}
+{"verdict": "FAIL", "bucket": "compile: TALLYING clause is incomplete", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.22.3 SR1", "defects": ["PB8744"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: TALLYING clause is incomplete"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "compile: TALLYING clause is incomplete"}}}

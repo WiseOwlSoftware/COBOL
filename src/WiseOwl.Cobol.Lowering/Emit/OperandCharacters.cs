@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
@@ -76,7 +77,7 @@ internal sealed class OperandCharacters(NumericRenderer num)
             // arithmetic expression at a character position: the value's text, in the same form.
             BoundComputedOperand { Expr: BoundBinary or BoundNegate or BoundPower or BoundHeldValue } sum => NumericValueText(sum.Expr, deSign),
             BoundFigurative f => b.New(StringOfFill, b.Constant(Char, MoveClassifier.FillFor(f, category ?? PicCategory.Alphanumeric)), b.Constant(Int, 1)),
-            BoundBoolOperand bo => bo.AtItemWidth ? BooleanRenderer.NodeAtItemWidth(bo.Expr, num, sending) : BooleanRenderer.Node(bo.Expr, num, sending),
+            BoundBoolOperand bo => BooleanRenderer.Node(bo.Expr, num, sending),
             BoundStringLiteral s => b.Constant(Text, s.Value),
             // A signed numeric literal de-signs as a signed numeric item does (§2023:14.9.25.4 GR6a); the image is the literal as written, its separator the program's.
             BoundNumericLiteral n => b.Constant(Text, deSign && n.Image is ['+' or '-', ..] ? n.Image[1..] : n.Image),
@@ -132,7 +133,7 @@ internal sealed class OperandCharacters(NumericRenderer num)
     public EmitExpr AsComparisonString(BoundOperand op, bool deSign, int dialectLevel)
     {
         deSign |= op is BoundNumericLiteral;
-        return dialectLevel < 2002 ? AsComparisonTemporary1985(op, deSign) : AsString(op, deSign);
+        return DialectBehaviors.IsActive(DialectBehavior.NumericComparandIsSizedInDigits, dialectLevel) ? AsString(op, deSign) : AsComparisonTemporary1985(op, deSign);
     }
 
     /// <summary>The characters of a boolean item <paramref name="p"/>: a bit group's boolean image (<see cref="FieldImage"/>), an elementary boolean item's own read.</summary>

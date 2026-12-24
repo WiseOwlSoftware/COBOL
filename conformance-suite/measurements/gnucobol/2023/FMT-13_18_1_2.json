@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 13.18.1-ALIGNED", "cause": "gnucobol-nonconformance", "citation": "§2023:13.18.60.4 GR5", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 13.18.1-ALIGNED"}}}
+{"verdict": "FAIL", "bucket": "output: 13.18.1-ALIGNED", "cause": "gnucobol-nonconformance", "citation": "§2023:13.18.60.4 GR5", "defects": ["PB3924"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 13.18.1-ALIGNED"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 13.18.1-ALIGNED"}}}

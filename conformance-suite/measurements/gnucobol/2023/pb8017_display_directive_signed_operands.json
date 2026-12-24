@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: # -#", "cause": "unclassified", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: # -#"}}}
+{"verdict": "FAIL", "bucket": "compile: # -#", "cause": "gnucobol-edition-unclaimed", "citation": "§2023:7.3.12.2", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: # -#"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "compile: # -#"}}}

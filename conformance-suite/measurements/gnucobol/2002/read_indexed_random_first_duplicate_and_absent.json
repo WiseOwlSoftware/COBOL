@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 14.9.30-READ", "cause": "unclassified", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.9.30-READ"}}}
+{"verdict": "FAIL", "bucket": "output: 14.9.30-READ", "cause": "gnucobol-nonconformance", "citation": "§2002:14.8.29.3 GR18a", "defects": ["PB4564"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.9.30-READ"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.9.30-READ"}}}

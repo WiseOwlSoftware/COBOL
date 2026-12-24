@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 13.8.6.2.3-Report-Items", "cause": "unclassified", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 13.8.6.2.3-Report-Items"}}}
+{"verdict": "FAIL", "bucket": "output: 13.8.6.2.3-Report-Items", "cause": "gnucobol-nonconformance", "citation": "§2023:13.8.6.2.3", "defects": ["PB4528"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 13.8.6.2.3-Report-Items"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 13.8.6.2.3-Report-Items"}}}

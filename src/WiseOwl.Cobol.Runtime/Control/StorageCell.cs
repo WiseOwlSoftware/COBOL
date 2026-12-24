@@ -82,6 +82,15 @@ public sealed class StorageCell
     [GeneratedCodeCallable]
     public void Received(long at, int width) => _received?.Mark([], at, width);
 
+    /// <summary><see cref="Received(long, int)"/> of a bit item: the <paramref name="bits"/> bits from bit <paramref name="at"/> of the area, for the
+    /// items of its byte that the store did not reach were not referenced (§2023:8.5.1.6.3).</summary>
+    [GeneratedCodeCallable]
+    public void ReceivedBits(long at, int bits) => _received?.MarkBits([], at, bits);
+
+    /// <summary><see cref="ReceivedBits(long, int)"/> in the element cell <paramref name="path"/> reaches.</summary>
+    [GeneratedCodeCallable]
+    public void ReceivedBits(ReadOnlySpan<long> path, long at, int bits) => _received?.MarkBits(path, at, bits);
+
     /// <summary>⛔ A STORE THROUGH A VIEW OF AN OCCURRENCE OF ONE OF THIS CELL'S DYNAMIC-CAPACITY TABLES:
     /// <see cref="Received(long, int)"/> in the element cell <paramref name="path"/> reaches (pairs of component ordinal and
     /// one-based occurrence number, outermost first, each ordinal in its own scope: an element cell numbers its components
@@ -207,15 +216,19 @@ public sealed class StorageCell
     private static int TableKey(int ordinal) => int.MinValue + ordinal;
 
     /// <summary>The current content of the area's <paramref name="ordinal"/>-th component, a dynamic-length item —
-    /// empty until one is stored — ISO §2023:8.6.4: "If no VALUE clause is specified, the length of that item in its initial state is zero".</summary>
+    /// empty until one is stored — ISO §2023:8.6.4: "If no VALUE clause is specified, the length of that item in its initial state is zero".
+    /// An ordinal below zero is an item of an occurrence out of range, no storage (<see cref="CobolString.Window"/>).</summary>
     [GeneratedCodeCallable]
-    public string DynAt(int ordinal) => SlotAt(DynKey(ordinal)) as string ?? "";
+    public string DynAt(int ordinal) => ordinal < 0 ? "" : SlotAt(DynKey(ordinal)) as string ?? "";
 
     /// <summary>Store the <paramref name="ordinal"/>-th dynamic-length item's new content. The caller has already
     /// applied §2023:8.5.1.10.4's receiving rule (<c>CobolDynString.Store</c>), exactly as it does for a declared
     /// field.</summary>
     [GeneratedCodeCallable]
-    public void SetDynAt(int ordinal, string content) => SetSlotAt(DynKey(ordinal), content);
+    public void SetDynAt(int ordinal, string content)
+    {
+        if (ordinal >= 0) SetSlotAt(DynKey(ordinal), content);   // a store into no storage is lost
+    }
 
     /// <summary>Seed a dynamic-length item's INITIAL content (its VALUE clause, §2023:8.6.4) and return this cell — the
     /// fluent form the generated cell initializers chain onto <c>new StorageCell { Ref = … }</c> and
@@ -240,10 +253,14 @@ public sealed class StorageCell
     /// The table disagrees when its current capacity is below the minimum or its elements are another width, and is
     /// not correctly formed when the area holds no table at this component at all; with checking enabled the fatal
     /// condition is raised, with it off the result is undefined (§2023:14.6.13.1.1) and the reference proceeds — on a table
-    /// built from this description when the area had none.</para></summary>
+    /// built from this description when the area had none.</para>
+    /// <para>An ordinal below zero is the table of an occurrence out of range, whose complement is the table's ordinal in occurrence 1
+    /// (<see cref="CobolTable.WindowPosition"/>): it has that table's description and no occurrence, and a store into it is lost with
+    /// it.</para></summary>
     [GeneratedCodeCallable]
     public CobolDynTable<StorageCell> DynTableAt(int ordinal, int min, int elementWidth)
     {
+        if (ordinal < 0) return DynTableAt(~ordinal, min, elementWidth).CopyOf(static e => e).WithoutOccurrences();
         if (SlotAt(TableKey(ordinal)) is CobolDynTable<StorageCell> table)
         {
             if (ExceptionState.DataIncompatibleChecking && Disagreement(table, min, elementWidth) is { } why)
@@ -290,13 +307,13 @@ public sealed class StorageCell
     };
 
     /// <summary>The current content of component <paramref name="ordinal"/>: a dynamic-length item's content, or a
-    /// table's occurrences at its current capacity (<paramref name="tableWidth"/> &gt; 0 is its element width) —
+    /// table's occurrences at its current capacity (<paramref name="tableWidth"/> is its element width, <see cref="CellGroupShape.DynamicLengthItem"/> for an item) —
     /// §2023:14.9.11.4 GR7's "every occurrence at its current capacity", the declared group's <c>CurrentImage</c> arm.
     /// A table whose ELEMENTS are variable-length groups (<paramref name="element"/>) contributes each
     /// occurrence at ITS current extent - the element cell composed with the element's own shape, exactly the
     /// declared table's <c>CurrentImage(static __e =&gt; __e.CurrentImage())</c>.</summary>
     private string ComponentAt(int ordinal, int tableWidth, CellGroupShape? element = null) =>
-        tableWidth > 0
+        CellGroupShape.IsTable(tableWidth)
             ? DynTableAt(ordinal, 0, tableWidth).CurrentImage(element is null ? ElementImage : e => e.ContiguousAt(element))
             : DynAt(ordinal);
 
@@ -318,7 +335,7 @@ public sealed class StorageCell
     private void StoreComponentAt(int ordinal, int tableWidth, int max, int layout, CobolVarGroup v, int k,
                                   CellGroupShape? element = null, bool storage = false)
     {
-        if (tableWidth == 0)
+        if (!CellGroupShape.IsTable(tableWidth))
         {
             SetDynAt(ordinal, v.ReceivedDyn(k, max, storage));
             return;
@@ -346,7 +363,7 @@ public sealed class StorageCell
     /// <paramref name="width"/> positions of <see cref="Ref"/> from <paramref name="fixedAt"/>, each table's
     /// reservation cut out) and its components from ordinal <paramref name="dynBase"/>, sitting at
     /// <paramref name="dynFixedAt"/> (relative to the group; <paramref name="dynTable"/> is each one's table element
-    /// width, 0 for a dynamic-length item) — the same carrier a declared group's generated <c>AsVarImage()</c>
+    /// width, <see cref="CellGroupShape.DynamicLengthItem"/> for a dynamic-length item) — the same carrier a declared group's generated <c>AsVarImage()</c>
     /// builds. A group that holds an OCCURS DEPENDING table (<paramref name="tail"/>) has it cut to
     /// <paramref name="count"/> occurrences: the table is the run's trailing storage (§2023:13.18.38.3 SR22), and the
     /// activation boundary passes the table's maximum count (§2023:14.8.2.2); the other helpers below take the same pair.
@@ -359,6 +376,13 @@ public sealed class StorageCell
                                     ReadOnlySpan<int> dynTable, OdoTail tail, int count, CellGroupShape?[]? elems = null,
                                     bool byReference = false)
     {
+        // an occurrence out of range is no storage: a group with no character, whose components are empty
+        if (fixedAt < 0)
+        {
+            var none = new VarComponent[dynFixedAt.Length];
+            for (int k = 0; k < none.Length; k++) none[k] = elems?[k] is null ? "" : new VarComponent("", Array.Empty<CobolVarGroup>());
+            return new CobolVarGroup("", none);
+        }
         // The occurrences beyond the OCCURS DEPENDING count carry no components: the table is the
         // group's trailing storage, so they are its last ones - the carrier a declared group builds
         // (CobolTable.ConcatVarImages) holds the first `count` occurrences' only.
@@ -372,7 +396,7 @@ public sealed class StorageCell
             // Storage states the element each INITIALIZED table creates: what a BY REFERENCE view shows
             // past the capacity, and what a store there creates (VarGroupConversion.Reshape / Overlay; ISO §2023:8.5.1.9.5). A table
             // without the phrase states none (CobolDynTable.CreatedAs), and then nothing is allocated for it.
-            if (byReference && dynTable[k] > 0
+            if (byReference && CellGroupShape.IsTable(dynTable[k])
                 && DynTableAt(dynBase + k, 0, dynTable[k])
                     .CreatedAs(elems?[k] is { } es ? ElementCarrier(es, byReference: true) : FixedElementCarrier) is { } creation)
                 components[k] = components[k] with { Created = creation };
@@ -408,6 +432,7 @@ public sealed class StorageCell
                                 OdoTail tail, int count,
                                 CobolVarGroup v, CellGroupShape?[]? elems = null, bool storage = false)
     {
+        if (fixedAt < 0) return;   // a store into an occurrence out of range is lost
         string run = v.Fixed;
         if (tail.Present && count < tail.Max)
         {
@@ -428,6 +453,7 @@ public sealed class StorageCell
                                ReadOnlySpan<int> dynTable, OdoTail tail, int count,
                                CellGroupShape?[]? elems = null)
     {
+        if (fixedAt < 0) return "";   // an occurrence out of range has no character
         string run = RunOf(fixedAt, width, dynFixedAt, dynTable);
         var pos = RunPositions(dynFixedAt, dynTable);
         var sb = new System.Text.StringBuilder(run.Length);
@@ -462,7 +488,8 @@ public sealed class StorageCell
         int comps = dynFixedAt.Length - tail.CutComponents(count);
         bool tableIsComponent = tail.Present && tail.Comps == 0;
         var lengths = new int[comps + (tableIsComponent ? 1 : 0)];
-        for (int k = 0; k < comps; k++) lengths[k] = ComponentAt(dynBase + k, dynTable[k]).Length;
+        // An occurrence out of range has no component: its base is below zero, which adding k could bring back.
+        for (int k = 0; k < comps && dynBase >= 0; k++) lengths[k] = ComponentAt(dynBase + k, dynTable[k]).Length;
         if (tableIsComponent) lengths[comps] = tail.Width - tail.CutAt(count);
         return layout.ExtentsFrom(lengths);
     }
@@ -473,7 +500,7 @@ public sealed class StorageCell
     /// <paramref name="dynStructure"/> are the constant data the compiler read off the same items.</summary>
     private static CobolContiguousLayout LayoutOf(int width, ReadOnlySpan<int> dynFixedAt, ReadOnlySpan<int> dynMax,
                                                   ReadOnlySpan<int> dynStructure, ReadOnlySpan<int> dynTable, OdoTail tail) =>
-        CobolContiguousLayout.Of(width - Reserved(dynTable), RunPositions(dynFixedAt, dynTable), dynMax, dynStructure, dynTable, tail);
+        CobolContiguousLayout.Of(width - VarGroupRunCodec.Reserved(dynTable), RunPositions(dynFixedAt, dynTable), dynMax, dynStructure, dynTable, tail);
 
     /// <summary>Make a contiguous image the group's content — the inverse of <see cref="ContiguousAt"/>, through the
     /// ONE decomposition (<see cref="CobolContiguousLayout.Decompose"/>, determination D-FRA): by the image's own
@@ -495,14 +522,6 @@ public sealed class StorageCell
         return layout.StatesCount(image, extents, fixedForm);
     }
 
-    /// <summary>The positions the tables reserve in a group's window — the window width less its fixed run.</summary>
-    private static int Reserved(ReadOnlySpan<int> dynTable)
-    {
-        int sum = 0;
-        foreach (int w in dynTable) sum += w;
-        return sum;
-    }
-
     /// <summary>Each component's position in the group's FIXED RUN: its position in the window less the
     /// reservations of the tables before it.</summary>
     private static int[] RunPositions(ReadOnlySpan<int> dynFixedAt, ReadOnlySpan<int> dynTable)
@@ -512,7 +531,7 @@ public sealed class StorageCell
         for (int k = 0; k < pos.Length; k++)
         {
             pos[k] = dynFixedAt[k] - cut;
-            cut += dynTable[k];
+            cut += CellGroupShape.Reserved(dynTable[k]);
         }
         return pos;
     }

@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Editions.Intrinsics;
 using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Runtime;
@@ -90,8 +91,8 @@ internal sealed class FunctionDeviceText(NumericRenderer num)
         lit.FoldedFunction is { } folded && !FoldsToLiteral(folded) && !IsFloatingPoint(lit.Text);
 
     /// <summary>Does GnuCOBOL fold this function's call into a literal, so that DISPLAY shows the literal (LENGTH, BYTE-LENGTH)?</summary>
-    private static bool FoldsToLiteral(string function) =>
-        IntrinsicCatalog.TryGet(function, out IntrinsicSig sig) && sig.DeviceForm == FunctionDeviceForm.Literal;
+    private static bool FoldsToLiteral(IntrinsicFunction function) =>
+        IntrinsicCatalog.Of(function).DeviceForm == FunctionDeviceForm.Literal;
 
     private bool Comma => num.UnitDecimalPointIsComma;
 
@@ -119,7 +120,7 @@ internal sealed class FunctionDeviceText(NumericRenderer num)
     private static bool Describes(BoundIntrinsicCall ic) => ic.Sig.DeviceForm switch
     {
         FunctionDeviceForm.FixedDigits => true,
-        FunctionDeviceForm.Argument => ic.Sig.Name != "MEAN" || SingleArgument(ic),
+        FunctionDeviceForm.Argument => ic.Sig.Id != IntrinsicFunction.Mean || SingleArgument(ic),
         _ => false,
     };
 
@@ -154,17 +155,17 @@ internal sealed class FunctionDeviceText(NumericRenderer num)
         if (Describes(ic))
         {
             // A MAX or MIN whose arguments are compared as strings has a string result and no numeric temporary.
-            switch (ic.Sig.DeviceForm, ic.ComparesStrings ? null : ic.Sig.Name)
+            switch (ic.Sig.DeviceForm, ic.ComparesStrings ? (IntrinsicFunction?)null : ic.Sig.Id)
             {
                 case (FunctionDeviceForm.FixedDigits, _):
                     return B.Call(RuntimeRefs.FunctionValueField.OfDigits, null, num.DecOperandNode(num.Render(ic, ReceiverContext.None)), Int(ic.Sig.DeviceDigits));
-                case (_, "ABS"): return B.Call(RuntimeRefs.FunctionValueField.Abs, Field(ic.Args[0]));
-                case (_, "MAX"): return new IntrinsicNodes(B).StaticUnfolded("FunctionValueField", nameof(FunctionValueField.Max), ArgumentList(ic));
-                case (_, "MIN"): return new IntrinsicNodes(B).StaticUnfolded("FunctionValueField", nameof(FunctionValueField.Min), ArgumentList(ic));
-                case (_, "MEDIAN"):
-                    return new IntrinsicNodes(B).StaticUnfolded("FunctionValueField", num.StandardDecimal ? nameof(FunctionValueField.MedianStandard) : nameof(FunctionValueField.Median),
-                        [num.IntermediateModeNode, .. ArgumentList(ic)]);
-                case (_, "MEAN"): return Field(ic.Args[0]);
+                case (_, IntrinsicFunction.Abs): return num.Arguments.Evaluated(ic, B.Call(RuntimeRefs.FunctionValueField.Abs, Field(ic.Args[0])));
+                case (_, IntrinsicFunction.Max): return num.Arguments.Evaluated(ic, new IntrinsicNodes(B).StaticUnfolded("FunctionValueField", nameof(FunctionValueField.Max), ArgumentList(ic)));
+                case (_, IntrinsicFunction.Min): return num.Arguments.Evaluated(ic, new IntrinsicNodes(B).StaticUnfolded("FunctionValueField", nameof(FunctionValueField.Min), ArgumentList(ic)));
+                case (_, IntrinsicFunction.Median):
+                    return num.Arguments.Evaluated(ic, new IntrinsicNodes(B).StaticUnfolded("FunctionValueField",
+                        num.StandardDecimal ? nameof(FunctionValueField.MedianStandard) : nameof(FunctionValueField.Median), [num.IntermediateModeNode, .. ArgumentList(ic)]));
+                case (_, IntrinsicFunction.Mean): return num.Arguments.Evaluated(ic, Field(ic.Args[0]));
             }
         }
         return ValueField(num.Render(ic, ReceiverContext.None, keepWide: true));

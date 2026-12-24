@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `literal-continuation-quote`
-- **Rule:** ISO [§2023:6.2.3.2 SR6](../../../standard/2023/clause-6/#6-2-3-2-sr6) / [§2023:6.3.5](../../../standard/2023/clause-6/#6-3-5) 2) / [§2023:6.4.2](../../../standard/2023/clause-6/#6-4-2)
+- **Rule:** ISO [§2023:6.2.3.2 SR6](../../../standard/2023/clause-6/#6-2-3-2-sr6) / [§2023:6.3.5 p4](../../../standard/2023/clause-6/#6-3-5-p4) / [§2023:6.4.2](../../../standard/2023/clause-6/#6-4-2)
 - **At `--std 85`:** [§1985:IV.7.2.2](../../../standard/1985/section-iv/#iv-7-2-2)
 
 The first nonblank character of a continuation line of a literal is not the quotation symbol used in the literal's opening delimiter, or the line has none: a hyphen in column 7 with nothing after it is a continuation line, not a blank line. ISO [§2023:6.2.3.2 SR6](../../../standard/2023/clause-6/#6-2-3-2-sr6): "the first nonblank character of each continuation line shall be the quotation symbol used in the opening delimiter of the literal". Begin the continuation line with the same quotation symbol (a quotation mark for a literal opened with one, an apostrophe for one opened with an apostrophe).

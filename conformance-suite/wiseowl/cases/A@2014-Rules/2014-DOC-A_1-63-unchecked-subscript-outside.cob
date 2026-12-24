@@ -8,20 +8,13 @@
       *> goes on and what the receiving operands hold are the
       *> implementor's. docs/conformance section 3, D-FATAL-UNCHECKED,
       *> states it, and the lines below are what it states.
-      *> EC-BOUND-SUBSCRIPT, a record held as characters and an
-      *>   occurrence that stands outside it.
-      *> Past the record every position is a space, X"20", whatever
-      *>   the usage: a DISPLAY number has no digit and is 0, two
-      *>   bytes of binary are X"2020" = 8224, two of packed decimal
-      *>   have the digits 202, a national item is spaces. A bit item
-      *>   is zeros.
-      *> Before the record an item reads the first characters of
-      *>   the record, but a national item reads spaces and a bit
-      *>   item zeros.
-      *> A character item that begins inside the record and ends
-      *>   past it reads its characters and then spaces, and a store
-      *>   there changes the part inside. A store that begins outside
-      *>   the record is lost.
+      *> EC-BOUND-SUBSCRIPT, a redefined record and an occurrence
+      *>   that would stand outside it, by the class of the item. A
+      *>   number is 0 in each usage, a bit item is zeros, a national
+      *>   or character item has no character, before the record and
+      *>   past it. An occurrence that would begin inside the record
+      *>   and end past it is no different, and a store is lost
+      *>   (kb/Work PB8251).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. D14A63SO.
        DATA DIVISION.

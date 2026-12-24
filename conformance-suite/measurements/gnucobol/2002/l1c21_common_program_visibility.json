@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 11.10-PROGRAM-ID", "cause": "gnucobol-nonconformance", "citation": "§2002:8.4.5.2 SR1", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 11.10-PROGRAM-ID"}}}
+{"verdict": "FAIL", "bucket": "output: 11.10-PROGRAM-ID", "cause": "gnucobol-nonconformance", "citation": "§2002:8.4.5.2 SR1", "defects": ["PB3876"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 11.10-PROGRAM-ID"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 11.10-PROGRAM-ID"}}}

@@ -7,12 +7,11 @@
       *> §2014:14.6.12.1.2 GR5 leaves the outcome of a fatal
       *> condition whose checking is off to the implementor;
       *> D-FATAL-UNCHECKED states it. An item inside an occurrence
-      *> that a REDEFINES clause redefines is held as its characters.
-      *> The subscript 4 of a table of 3 stands past their end: a
-      *> store is lost, a character or national item reads as spaces,
-      *> a USAGE BIT item as zeros, and PIC S9(4) COMP as the number
-      *> of two spaces, 8224. The table does not change (kb/Work
-      *> PB8256).
+      *> that a REDEFINES clause redefines is no storage when the
+      *> occurrence is out of range: the subscript 4 of a table of 3
+      *> gives no character, zeros for a USAGE BIT item and 0 for a
+      *> number, a store is lost and the table does not change
+      *> (kb/Work PB8251, PB8256).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. A63REDEF.
        DATA DIVISION.

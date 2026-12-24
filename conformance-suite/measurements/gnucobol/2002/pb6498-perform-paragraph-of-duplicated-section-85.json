@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: redefinition of 'N'", "cause": "gnucobol-nonconformance", "citation": "§2002:8.4.1.1 SR6", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: redefinition of 'N'"}}}
+{"verdict": "FAIL", "bucket": "compile: redefinition of 'N'", "cause": "gnucobol-nonconformance", "citation": "§2002:8.4.1.1 SR6", "defects": ["PB8689"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: redefinition of 'N'"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "compile: redefinition of 'N'"}}}

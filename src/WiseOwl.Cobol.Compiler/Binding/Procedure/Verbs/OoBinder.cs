@@ -909,7 +909,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         // describes BOTH of BASE's returning items with ACTIVE-CLASS, so neither is inline-invocable at 2014 and later.
         // §2002:8.4.2.4.2 SR4 bans ANY LENGTH alone, so below 2014 the inline form is legal and
         // delivers into a temporary described as the result (below).
-        if (site.ReturningImplicit && ctx.Edition.Edition.Has(2014))
+        if (site.ReturningImplicit && !ctx.Edition.Edition.InlineInvocationMayReturnActiveClass)
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InlineInvocationReturningShape,
                 $"the inline method invocation of \"{m.DisplayName}\": the returning item of the standard class BASE's "
                 + $"{m.DisplayName} ('{m.Binding!.Returning!.DisplayName}') is described with the ACTIVE-CLASS phrase (ISO §2023:16.2; "
@@ -1179,7 +1179,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                     + "RETURNING phrase of the invoked method's procedure division header shall not be "
                     + InlineReturningShapeRule(ctx.Edition.Edition));
             }
-            if (ctx.Edition.Edition.Has(2014) && retModel.Pic is { Category: PicCategory.ObjectReference, ObjectRef: { Kind: ObjectRefKind.ActiveClass } })
+            if (!ctx.Edition.Edition.InlineInvocationMayReturnActiveClass && retModel.Pic is { Category: PicCategory.ObjectReference, ObjectRef: { Kind: ObjectRefKind.ActiveClass } })
             {
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InlineInvocationReturningShape,
                     $"the inline method invocation of \"{m.DisplayName}\": the invoked method's RETURNING item is "
@@ -1817,8 +1817,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             case BoundStringLiteral { Category: PicCategory.Boolean } boolLit:
                 // A BOOLEAN literal (or a boolean concatenation expression, §2023:8.8.3.3 GR3) is a boolean VALUE with no
                 // storage, so it rides the boolean channel — Table 16's BOOLEAN row (§2023:14.8.2.3.3 rule 2d), the same
-                // receivers the boolean-expression arm takes, from the SAME rule. A LITERAL contributes no item width
-                // to §2023:8.8.2 GR10, so the value crosses at the formal's width (BooleanRenderer.RenderAtItemWidth).
+                // receivers the boolean-expression arm takes, from the SAME rule.
                 var boolLitVerdict = ContentArgumentVerdict(oof, LiteralArg(null) with { ContentBool = new BoundBoolLiteral(boolLit.Value) });
                 if (boolLitVerdict.Refusal is { } blErr)
                 {

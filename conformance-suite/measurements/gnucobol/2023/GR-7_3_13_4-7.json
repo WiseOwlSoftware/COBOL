@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 7.3.13-EVALUATE", "cause": "gnucobol-nonconformance", "citation": "§2023:7.3.13.4 GR7", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 7.3.13-EVALUATE"}}}
+{"verdict": "FAIL", "bucket": "output: 7.3.13-EVALUATE", "cause": "gnucobol-nonconformance", "citation": "§2023:7.3.13.4 GR7", "defects": ["PB8692"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 7.3.13-EVALUATE"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 7.3.13-EVALUATE"}}}

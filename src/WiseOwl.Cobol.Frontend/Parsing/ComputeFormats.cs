@@ -39,7 +39,7 @@ public static class ComputeFormats
     /// expressions (§2002:14.8.7 p1: the COMPUTE statement assigns the value of "an arithmetic or boolean expression"; §2002:14.8.7.1 Format 2), so below it a boolean-expression alternative is never Format 2
     ///.</summary>
     [EditionDerived]
-    public static bool PrintsBooleanFormat(EditionInfo edition) => edition.Has(2002);
+    public static bool PrintsBooleanFormat(EditionInfo edition) => ConstructRegistry.IsAvailable(edition, Constructs.BooleanData2002);
 
     /// <summary>The nonnumeric literal a parsed boolean right side consists of alone AND that is a Format 1 operand at
     /// <paramref name="edition"/>: a sole figurative ZERO at every edition, any sole nonnumeric literal below the editions

@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 14.9.41-START", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.41.4 GR17e.1", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.9.41-START"}}}
+{"verdict": "FAIL", "bucket": "output: 14.9.41-START", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.41.4 GR17e.1", "defects": ["PB8919"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.9.41-START"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.9.41-START"}}}

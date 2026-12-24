@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 14.9.51-WRITE", "cause": "gnucobol-nonconformance", "citation": "§2002:14.8.47.3 GR21", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.9.51-WRITE"}}}
+{"verdict": "FAIL", "bucket": "output: 14.9.51-WRITE", "cause": "gnucobol-nonconformance", "citation": "§2002:14.8.47.3 GR21", "defects": ["PB8969"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.9.51-WRITE"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.9.51-WRITE"}}}

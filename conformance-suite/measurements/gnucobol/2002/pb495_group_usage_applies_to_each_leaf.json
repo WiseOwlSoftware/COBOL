@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 13.18.60-USAGE", "cause": "non-portable-test", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 13.18.60-USAGE"}}}
+{"verdict": "FAIL", "bucket": "output: 13.18.60-USAGE", "cause": "non-portable-test", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 13.18.60-USAGE"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "compile: PICTURE clause required for 'N'"}}, "judged": {"compile: PICTURE clause required for 'N'": {"cause": "non-portable-test"}}}

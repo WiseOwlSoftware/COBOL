@@ -1,1 +1,1 @@
-{"verdict": "NO VERDICT", "bucket": "hang: the program exceeded the hang guard", "cause": "non-portable-test", "versions": {"3.3-dev r5825": {"verdict": "NO VERDICT", "bucket": "hang: the program exceeded the hang guard"}}}
+{"verdict": "NO VERDICT", "bucket": "hang: the program exceeded the hang guard", "cause": "non-portable-test", "versions": {"3.3-dev r5825": {"verdict": "NO VERDICT", "bucket": "hang: the program exceeded the hang guard"}, "4.0-early-dev r5825": {"verdict": "NO VERDICT", "bucket": "hang: the program exceeded the hang guard"}}}

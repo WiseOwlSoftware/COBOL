@@ -97,12 +97,17 @@ public sealed class ReferenceFormatMap
     /// <paramref name="lines"/> its physical lines, as the line-entry stage settled them (<see cref="PhysicalText"/>,
     /// <see cref="AreaAt"/>), and <paramref name="kinds"/> what the conversion decided each one is, one per line
     /// (<see cref="KindAt"/>), and <paramref name="discarded"/>, for a source listing, where it discarded a line's text as a
-    /// comment or a comment-entry (<see cref="DiscardedAt"/>).</summary>
+    /// comment or a comment-entry (<see cref="DiscardedAt"/>), and <paramref name="saved"/> the formats the text saved and
+    /// restored (<see cref="Saved"/>).</summary>
     public static ReferenceFormatMap Create(bool initialFixed, bool detected, IEnumerable<(int FromLine, bool Fixed)> changes,
         IEnumerable<int> directiveLines, ReadOnlySpan<PhysicalLine> lines, PhysicalLineKind[] kinds,
-        IReadOnlyDictionary<int, (int Column, SourceTextClass Class)>? discarded = null)
+        IReadOnlyDictionary<int, (int Column, SourceTextClass Class)>? discarded = null, SavedFormatWalk? saved = null)
         => new([(1, initialFixed, detected), .. changes.Select(c => (c.FromLine, c.Fixed, false))], [.. directiveLines],
-            lines, kinds, discarded);
+            lines, kinds, discarded) { Saved = saved };
+
+    /// <summary>The formats PUSH directives had saved at each line of this text, and what the text did to those saved before it;
+    /// null for a map made without the conversion.</summary>
+    public SavedFormatWalk? Saved { get; private init; }
 
     /// <summary>Where the §2023:6.5 logical conversion discarded the rest of the program text of 1-based physical
     /// <paramref name="line"/>, and as what: the 0-based physical column an inline comment (§2023:6.5 GR3) or the comment-entry of

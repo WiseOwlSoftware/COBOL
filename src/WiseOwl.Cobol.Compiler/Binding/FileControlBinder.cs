@@ -208,7 +208,7 @@ public sealed partial class FileControlBinder
                 else if (clauses.paddingCharacterClause() is { } pad)
                 {
                     file.Padding = CapturePadding(pad);
-                    file.Padding.InEdition = Edition.DialectLevel < 2014;   // deleted from 2014: PaddingCharacterRemoved2014
+                    file.Padding.InEdition = ConstructRegistry.IsAvailable(Edition.Edition, Constructs.PaddingCharacterRemoved2014);
                 }
                 // RESERVE clause (ISO §2023:12.4.5.14) — integer-1 is the connector's input-output area count
                 // (§2023:12.4.5.14.3 GR1, "If the RESERVE clause is specified, the number of input-output areas allocated

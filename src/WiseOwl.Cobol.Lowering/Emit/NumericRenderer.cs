@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Editions.Intrinsics;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Tree;
@@ -65,11 +66,14 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         return taken == SizeChecks.None ? null : K.Checks(taken);
     }
 
-    /// <summary>The intrinsic-function render dispatch (ISO §15; IntrinsicRenderer.cs) — created lazily because
-    /// the two renderers are mutually recursive (an intrinsic renders its numeric arguments through THIS).</summary>
     /// <summary>The unit context the renderer builds for, for the function renderers that read a place tree through it.</summary>
     internal EmitContext Context => ctx;
 
+    /// <summary>How the run time is told where a function's arguments are read.</summary>
+    internal ArgumentConditions Arguments => new(ctx, ecState);
+
+    /// <summary>The intrinsic-function render dispatch (ISO §15; IntrinsicRenderer.cs) — created lazily because
+    /// the two renderers are mutually recursive (an intrinsic renders its numeric arguments through THIS).</summary>
     internal IntrinsicRenderer Intrinsics => _intrinsics ??= new IntrinsicRenderer(ctx, this);
     private IntrinsicRenderer? _intrinsics;
 
@@ -629,7 +633,9 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     private NumX ValueOf(BoundIntrinsicCall n)
     {
         using var arithmetic = ctx.InOperationArithmetic(n);   // the returned value's SIDI is its own operation's (§2002:15.3.1)
-        return FunctionValue(Bounded(Intrinsics.RenderNum(n)));
+        var value = Intrinsics.RenderNum(n);
+        // a function of a string class reads its arguments where its characters are formed (IntrinsicRenderer.RenderStringNode)
+        return FunctionValue(Bounded(n.ResultCategory is PicCategory.Alphanumeric or PicCategory.National or PicCategory.Boolean ? value : Arguments.Evaluated(n, value)));
     }
 
     /// <summary>A function's scaled value whose body returns an <c>int</c> or a <c>long</c> (LENGTH, ORD, a position, a date) states that carrier's digit bound, so an
@@ -751,7 +757,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
             // A numeric-edited sender DE-EDITS to its numeric value at the mask's scale (ISO §2023:14.9.25.4 GR5 — the
             // COBOL-85 de-editing move; the runtime walks the image against the mask's digit positions).
             if (edited.LocaleEdit is not null || edited is { Category: PicCategory.NumericEdited, EditMask: not null })
-                return new(new(edited.LocaleEdit is not null ? edited.Scale : edited.ReceiverScale()), () =>
+                return new(new(NumValue.DeEditedScale(edited)), () =>
                 {
                     using (K.B.Family(EmitFamily.EditedData)) return NumValue.DeEdited(K.B, PlaceValue(p), p.Item);
                 });
@@ -1215,7 +1221,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
             using var scope = Numeric();
             if (!StandardIntermediate) return K.B.Call(RuntimeRefs.DecArithmetic.Sdidi, null, IntermediateModeNode);
             var roundingType = new GenericInstance(RuntimeRefs.Types.Nullable_1, [RuntimeRefs.Types.CobolRounding]);
-            EmitExpr rounding = IntrinsicCarrierRules.RoundsStandardArgument("INTEGER", ctx.Data.DialectLevel)
+            EmitExpr rounding = IntrinsicCarrierRules.RoundsStandardArgument(IntrinsicFunction.Integer, ctx.Data.DialectLevel)
                 ? K.B.New(RuntimeRefs.Nullable_1.New.On(RuntimeRefs.Types.CobolRounding), K.Mode(SidiRoundingOf))
                 : K.B.Default(roundingType);
             return K.B.Call(RuntimeRefs.DecArithmetic.Standard, null, IntermediateModeNode, rounding);

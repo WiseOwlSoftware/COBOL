@@ -74,7 +74,7 @@ public static partial class CobolNames
     /// is present).</summary>
     public static int Fold(int codePoint, int dialectLevel)
     {
-        if (dialectLevel >= 2023 || codePoint < 0x80) return Fold(codePoint);
+        if (!HasEditionSpelling(dialectLevel) || codePoint < 0x80) return Fold(codePoint);
         if (Tables.Own.TryGetValue(dialectLevel, out var own)) return own.TryGetValue(codePoint, out int mapped) ? mapped : codePoint;
         if (Tables.FoldedOnlyBefore2023.TryGetValue(codePoint, out int lower)) return lower;
         return Tables.AddedIn2023.Contains(codePoint) ? codePoint : Fold(codePoint);
@@ -182,7 +182,7 @@ public static partial class CobolNames
     /// edition below 2023 (Annex E.2 item 14 deleted the final-sigma mapping at 2023, and the dotless-i one the fold never applies). The single question
     /// the lexer's spelling, the bind-time literal formation and the emitted run-time name formation all ask.</summary>
     [EditionDerived]
-    public static bool HasEditionSpelling(int dialectLevel) => dialectLevel < 2023;
+    public static bool HasEditionSpelling(int dialectLevel) => !DialectBehaviors.IsActive(DialectBehavior.CaseMappingOf2023, dialectLevel);
 
     /// <summary>The spelling under which the ONE (2023) comparer answers as the edition <paramref name="dialectLevel"/>'s
     /// case mapping would: each character whose fold differs between the edition's table and 2023's is written as the key

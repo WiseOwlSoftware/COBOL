@@ -30,9 +30,9 @@ internal static partial class BooleanRenderer
     }
 
     /// <summary>Build a boolean expression whose value is taken at ISO §2023:14.9.8.4 GR3's width — "the number of
-    /// boolean positions in the largest boolean item referenced in the expression" — for every site that states
-    /// it: COMPUTE Format 2, and the BY CONTENT boolean-expression argument of CALL and INVOKE (§2023:8.8.2 GR10's
-    /// same width). ⛔ THE WIDTH IS A RUN-TIME QUANTITY, so it is carried at run time: each ITEM
+    /// boolean positions in the largest boolean item referenced in the expression" — which is the rule of COMPUTE
+    /// Format 2 alone. Everywhere else (an argument, a relation, an EVALUATE subject) the value has the length §2023:8.8.2 GR9 and GR10 give
+    /// it, a literal's positions counted (<see cref="Node"/>). ⛔ THE WIDTH IS A RUN-TIME QUANTITY, so it is carried at run time: each ITEM
     /// leaf is wrapped <c>CobolBool.Item</c> (its own positions), each literal <c>CobolBool.Literal</c> (none),
     /// the operators' <c>CobolBoolSized</c> overloads keep the max, and <c>CobolBool.ToItemWidth</c> applies it
     /// once at the root. The bind-time width it replaces read a ref-mod length only when it was an integer
@@ -72,7 +72,7 @@ internal static partial class BooleanRenderer
         public EmitExpr Visit(BoundBoolRef n)
         {
             EmitExpr read = new OperandCharacters(num).BooleanItemRead(n.Place);
-            return Item(sending.FixedPointChecked() ? B.Call(RuntimeRefs.CobolBool.Sending, null, read) : read);
+            return Item(sending.BooleanChecked() ? B.Call(RuntimeRefs.CobolBool.Sending, null, read) : read);
         }
 
         // A boolean FUNCTION's returned value lives in a fresh temporary (§2023:15.4), not a stored item a window could

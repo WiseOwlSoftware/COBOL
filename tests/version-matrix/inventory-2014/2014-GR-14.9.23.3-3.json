@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.9.23.3-3",
  "rule-digest": "04585200f7ce",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#BindMerge; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#mergeKeyPhrase; src/WiseOwl.Cobol.Runtime/IO/SortKeyColumns.cs#Compare",
- "test-ref": "conformance:cases/14.9.24-MERGE/l1c18_merge_key_order_ties",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#BindMerge; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#mergeKeyPhrase; src/WiseOwl.Cobol.Runtime/IO/SortKeyColumns.cs#Compare; src/WiseOwl.Cobol.Runtime/IO/SortKeyColumns.cs#Operand",
+ "test-ref": "conformance:cases/14.9.24-MERGE/l1c18_merge_key_order_ties; conformance:cases/14.9.40-SORT/pb8480_sort_merge_national_numeric_key; conformance:cases/14.6.13.2-Incompatible-data/pb8480_national_numeric_sort_key_checked",
  "notes": "§2014:14.9.23.3 GR3: major/minor order, ASCENDING and DESCENDING, transitivity across data-names and division into KEY phrases; breaking any changes the printed sequence."
 }

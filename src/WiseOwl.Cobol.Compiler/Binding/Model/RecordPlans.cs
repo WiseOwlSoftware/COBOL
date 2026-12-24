@@ -95,7 +95,7 @@ internal static class RecordPlans
             return $"holds the OCCURS DEPENDING ON table '{name}', whose DEPENDING ON data item '{countName}' is in a table";
         if (!Within(count, record))
             return OutsideCountRefusal(table, count, file);
-        if (KindOf(count) is not (RecordStepKind.Zoned or RecordStepKind.Numeric))
+        if (KindOf(count) is not (RecordStepKind.Zoned or RecordStepKind.NationalNumeric or RecordStepKind.Numeric))
             return $"holds the OCCURS DEPENDING ON table '{name}', whose DEPENDING ON data item '{countName}' has a usage the record's translation reads no value from";
         if (RecordLayout.OffsetInRootWithEveryIndexOne(count) is not { } countAt || RecordLayout.OffsetInRootWithEveryIndexOne(table) is not { } tableAt
             || countAt + count.ByteWidth > tableAt)

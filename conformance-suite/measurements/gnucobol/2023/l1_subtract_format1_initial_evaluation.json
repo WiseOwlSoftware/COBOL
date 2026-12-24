@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 14.9.44-SUBTRACT", "cause": "gnucobol-nonconformance", "citation": "§2023:14.7.7 GR4a", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.9.44-SUBTRACT"}}}
+{"verdict": "FAIL", "bucket": "output: 14.9.44-SUBTRACT", "cause": "gnucobol-nonconformance", "citation": "§2023:14.7.7 GR4a", "defects": ["PB8611"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.9.44-SUBTRACT"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.9.44-SUBTRACT"}}}

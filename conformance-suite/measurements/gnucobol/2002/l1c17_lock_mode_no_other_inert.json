@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 12.4.5.9-LOCK-MODE", "cause": "gnucobol-nonconformance", "citation": "§2002:9.1.12.7 GR1", "defects": ["PB8552"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 12.4.5.9-LOCK-MODE"}}}
+{"verdict": "FAIL", "bucket": "output: 12.4.5.9-LOCK-MODE", "cause": "gnucobol-nonconformance", "citation": "§2002:9.1.12.7 GR1", "defects": ["PB8552"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 12.4.5.9-LOCK-MODE"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 12.4.5.9-LOCK-MODE"}}}

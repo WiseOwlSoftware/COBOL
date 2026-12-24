@@ -12,7 +12,9 @@
       *> GR3), and each is 10 bytes on the file (RECORD CONTAINS 10). R1 holds "REC1-ABCDE"; R2 redefines its first four
       *> positions. WRITE FILE F FROM R2 therefore writes what WRITE R2 does: the record area's first 10 positions, which
       *> are "REC1-ABCDE" (the bytes past R2 are the area's content, §2023:14.9.51.4 GR13 leaves them to the implementor and
-      *> docs/conformance D-WRT1 states the area). EXPECTED: both records read back "REC1-ABCDE".
+      *> docs/conformance D-WRT1 states the area). EXPECTED: the first record reads
+      *> back with "REC1" in the positions of R2, the only ones shown; the area is filled again before the second WRITE,
+      *> because a WRITE leaves the record unavailable (§2023:14.9.51.4 GR4), and that record reads back "REC1-ABCDE".
       *> COBOL-2002 states the same rules: §2002:14.8.47.3 GR12 (WRITE)
       *> and §2002:14.8.33.3 GR15 (REWRITE), 2002 Annex B.2 items 68, 48.
        IDENTIFICATION DIVISION.
@@ -36,12 +38,13 @@
            MOVE "REC1-ABCDE" TO R1.
            WRITE FILE F FROM R2.
            DISPLAY "R2 " FS.
+           MOVE "REC1-ABCDE" TO R1.
            WRITE FILE F FROM R1.
            DISPLAY "R1 " FS.
            CLOSE F.
            OPEN INPUT F.
            READ F INTO BUF.
-           DISPLAY FS " [" BUF "]".
+           DISPLAY FS " [" BUF (1:4) "]".
            READ F INTO BUF.
            DISPLAY FS " [" BUF "]".
            CLOSE F.

@@ -226,7 +226,7 @@ invokeArgument
     // There is no bare `dataReference` arm: `arithmeticExpression` subsumes the identifier, which the binder recovers
     // from a sole-dataReference expression (InvocationArg.OfInvokeArgument's `Ref`, through SoleOperand.DataRef, the path BY CONTENT
     // already takes), so nothing wins the ambiguity over the greedy expression. The `literal` arm is guarded by
-    // `numericLiteralIsLeftOperand()` for the numeric literal the spine also subsumes (`5 + 1`). The address-identifier
+    // `numericExpressionAhead()` for the numeric literal the spine also subsumes (`5 + 1`). The address-identifier
     // (§2023:14.9.23.3 SR9 / SR19 — a sending operand whatever the mode) is the brace's first arm.
     | expressionArgument
     ;
@@ -329,6 +329,11 @@ inlineMethodInvocation
 // reference would swallow the argument list as a subscript. The binder reads the word through the ONE literal-alias
 // resolution (ExpressionBinder.LiteralAliasOf) and refuses a word that names no constant by the INVOKE statement's
 // literal-1 rule (§2023:8.4.3.4.3 SR3 makes the inline form that INVOKE; §2023:14.9.23.3 SR2).
+// ⛔ THE ARGUMENT-LIST PARENS ARE FNARG_LPAREN / FNARG_RPAREN, the function-identifier's: the lexer knows that the '('
+// after `:: literal-1` opens an argument list, never a grouping parenthesis (CobolLexerBase.PreviousIsInvocationName), and
+// only a list region keeps the separators and the signed literals of a list (§2023:8.3.5 SR1, SR2; §2023:8.3.3.3.2 SR2): as a
+// plain LPAREN, `O :: "F" (N, (A + B))` read N (A + B) and `O :: "F" (N -1)` one subtraction, and inside a function's
+// arguments or a subscript the comma was a token the list did not take.
 inlineInvocationSegment
-    : COLONCOLON (literal | refCobolWord1=cobolWord) (LPAREN argumentList RPAREN)?
+    : COLONCOLON (literal | refCobolWord1=cobolWord) (FNARG_LPAREN argumentList FNARG_RPAREN)?
     ;

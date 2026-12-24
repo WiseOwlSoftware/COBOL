@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 14.9.10-DELETE", "cause": "unclassified", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.9.10-DELETE"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.9.10-DELETE"}}}
+{"verdict": "FAIL", "bucket": "output: 14.9.10-DELETE", "cause": "gnucobol-nonconformance", "citation": "§1985:VIII.4.3.4 GR2", "defects": ["PB4595"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.9.10-DELETE"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.9.10-DELETE"}}}

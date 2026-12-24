@@ -333,7 +333,7 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
                 Edition.Error(DiagnosticCatalog.FloatingLiteral, $"{where}: the VALUE literal {raw} lies outside the range of the "
                     + $"item's {(pic.IsSingle ? "binary32" : "binary64")} ({UsageFamilies.UsageWord(pic.Usage)}) "
                     + "usage — a numeric VALUE shall be a permissible value within the range the USAGE indicates (ISO " + Edition.Edition.CiteFrom2002("§2002:13.16.61.2 SR2", "§2023:13.18.63.3 SR2", y2014: "§2014:13.18.63.2 SR2") + "; "
-                    + "the exponent range is implementor-defined, " + Edition.Edition.CiteFrom2002("§2002:8.3.1.2.2.2 SR3", "§2023:8.3.3.3.3 SR3", y2014: "§2014:8.3.1.2.2.2 item 3") + ")");
+                    + "the exponent range is implementor-defined, " + Edition.Edition.CiteFrom2002("§2002:8.3.1.2.2.2 SR3", "§2023:8.3.3.3.3 SR3", y2014: "§2014:8.3.1.2.2.2 SR3") + ")");
                 return raw;
             //    SR2's second sentence — "The values specified shall be representable exactly in the subject of the entry, without truncation of
             //    leading or trailing nonzero digits" — with exception b) for "a standard binary floating-point usage and the value is a noninteger
@@ -702,6 +702,46 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
         }
         foreach (var finding in hiLeft) Edition.Report(finding);
         return (lo, hi);
+    }
+
+    /// <summary>The literal screen for an item that has just taken a picture-less usage from a group (§2023:13.18.60.4 GR1): the literals of its
+    /// VALUE clause and of its condition-names met no description when their entries were bound, and §2023:13.18.63.3 SR2 holds them to "the
+    /// range indicated by the PICTURE clause or the USAGE clause" whichever entry writes the usage. A literal a copy carried is reported where it
+    /// is written; the copy takes the text the screen keeps, which <c>--permissive</c> may rewrite.</summary>
+    internal void ScreenLiteralsOfAcquiredDescription(DataItem item)
+    {
+        if (item.Pic is not { IsRecovery: false } pic) return;
+        string where = $"data item '{item.DisplayName}'";
+        using (Edition.At(item))
+            Report(item.ValueCopiedFrom is null, () =>
+            {
+                if (item.RawValue is { } raw)
+                    item.RawValue = ScreenValueLiteral(pic, raw, where,
+                        ValueSubject.ForElementary(pic, item.IsDynamicLength, item.IsAnyLength, item.PicIsValueImplied));
+                ScreenTableValueLiterals(item, where);
+            });
+
+        var conditionSubject = ValueSubject.ForConditionName(pic, Edition.Edition);
+        foreach (var cond in item.Own88s)
+        {
+            using var _ = Edition.At(cond.DeclaredAt);
+            string condWhere = $"condition-name '{cond.DisplayName}'";
+            Report(cond.ClonedFrom is null, () =>
+            {
+                for (int i = 0; i < cond.Values.Count; i++)
+                    cond.Values[i] = cond.Values[i] is { High: { } high, Low: var low }
+                        ? ScreenRangeLiterals(pic, low, high, condWhere, conditionSubject)
+                        : (ScreenValueLiteral(pic, cond.Values[i].Low, condWhere, conditionSubject), null);
+                if (cond.FalseValue is { } falseValue)
+                    cond.FalseValue = ScreenValueLiteral(pic, falseValue, condWhere + " (WHEN SET TO FALSE)", conditionSubject);
+            });
+        }
+
+        void Report(bool written, Action screen)
+        {
+            if (written) screen();
+            else Edition.Gather(screen);
+        }
     }
 
     /// <summary>The ALL-FORMATS literal screen a Format 2 (table) VALUE's occurrence-literals ride (ISO

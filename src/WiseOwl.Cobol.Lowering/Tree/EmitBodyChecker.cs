@@ -1163,7 +1163,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
 
     EmitType IEmitExprVisitor<EmitType>.Visit(PostIncrement n)
     {
-        if (n.Place is not (LocalPlace or CapturedPlace)) Report(n, $"an increment of a {n.Place.GetType().Name}, which is no local or captured variable");
+        if (n.Place is not (LocalPlace or ParamPlace or CapturedPlace)) Report(n, $"an increment of a {n.Place.GetType().Name}, which is no local, parameter or captured variable");
         var type = Place(n.Place, reading: true);
         if (!EmitTypeText.Is(type, Primitive.Int32) && !EmitTypeText.Is(type, Primitive.Int64)) Report(n, $"an increment of a variable of type {T(type)}, which is no int or long");
         return type;
@@ -1422,7 +1422,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         }
         if (!EmitTypeText.Same(callee.Decl.Function.Return, n.Function.Return) || callee.Decl.Function.Name != n.Function.Name)
             Report(n, $"B15: the call names the local function {n.Function.Id} as '{n.Function.Name}':{T(n.Function.Return)}, declared '{callee.Decl.Function.Name}':{T(callee.Decl.Function.Return)}");
-        Arguments(n, n.Function.Name, [.. callee.Decl.Parameters.Select(p => p.Type)], [], [], n.Args, isParams: false);
+        Arguments(n, n.Function.Name, [.. callee.Decl.Parameters.Select(p => p.SignatureType)], [], [], n.Args, isParams: false);
         if (_inFunction is { } caller && caller != callee) caller.Calls.Add(callee);
         else if (_inFunction is null) _calls.Add((n, callee, _flow.Dead ? [.. _declared] : [.. _flow.Assigned]));
         return n.Type;

@@ -207,7 +207,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
             // usage is described, so the decode must match the representation exactly — CobolSort's column
             // builder dispatches on the profile's ByteForm (a float key's raw big-endian IEEE bytes would
             // order every negative after every positive, so it takes the algebraic double lane).
-            keys.Add(new BoundSortMergeKey(descending, win.Offset, len, cls,
+            keys.Add(new BoundSortMergeKey(descending, win.Offset, len, item.ImageUnit, cls,
                 cls is CollatingClass.Numeric ? item : null,
                 win.FollowsVariable ? ctx.Refs.Places.ResolveItem(root) : null, kp));
         }
@@ -496,7 +496,6 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
         var statement = new List<FileModel> { sd };
         statement.AddRange(usingFiles.Concat(givingFiles).Where(f => !ReferenceEquals(f, sd)).Distinct().ToList());
         string verb = merge ? "MERGE" : "SORT";
-        bool held1985 = ctx.Edition.Edition.Year < 2002;
         string rule = merge ? ctx.Edition.Edition.Cite("§1985:XI.4.1.3 SR8", "ISO §2023:14.9.24.3 SR11", y2002: "ISO §2002:14.8.23.2 SR11", y2014: "ISO §2014:14.9.23.2 SR11") : ctx.Edition.Edition.Cite("§1985:XI.4.4.3 SR9", "ISO §2023:14.9.40.3 SR10", y2002: "ISO §2002:14.8.36.2 SR10", y2014: "ISO §2014:14.9.36.2 SR10");
         foreach (var clause in statement.SelectMany(f => f.SameClauses).Distinct())
         {
@@ -510,7 +509,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
                     "no pair of file-names in the MERGE statement may be specified in the same SAME AREA clause",
                 SameClauseKind.Area when named.Count(givingFiles.Contains) > 1 =>
                     "file-names associated with the GIVING phrase shall not be specified in the same SAME AREA clause",
-                SameClauseKind.RecordArea when !merge && held1985 && named.Count(givingFiles.Contains) > 1 =>
+                SameClauseKind.RecordArea when !merge && !ctx.Edition.Edition.SortGivingFilesMayShareRecordArea && named.Count(givingFiles.Contains) > 1 =>
                     "file-names associated with the GIVING phrase may not be specified in the same SAME clause",
                 SameClauseKind.RecordArea when merge && named.Any(f => !givingFiles.Contains(f)) =>
                     "the only file-names in a MERGE statement that may be specified in the same SAME RECORD AREA clause "

@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 13.9@2002-CONSTANT-ENTRY", "cause": "gnucobol-nonconformance", "citation": "§2002:13.9.3 GR6"}
+{"verdict": "FAIL", "bucket": "output: 13.9@2002-CONSTANT-ENTRY", "cause": "gnucobol-nonconformance", "citation": "§2002:13.9.3 GR6", "defects": ["PB8650"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 13.9@2002-CONSTANT-ENTRY"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 13.9@2002-CONSTANT-ENTRY"}}}

@@ -131,7 +131,7 @@ internal sealed partial class IntegerOperandConstants(EditionContext edition, Sy
                   "(§1985:III.2, \"integer must be a numeric literal which is an integer\"), and COBOL-85 has no constant-name to stand for one",
                   $"({edition.Edition.CiteRule("§2023:5.5", "§2023:5.5", y2002: "§2002:5.4", y2014: "§2014:5.5")} 1)), and COBOL-85 has no constant-name to stand for one",
                   y2002: "(ISO §2002:5.4 SR1), and COBOL-85 has no constant-name to stand for one",
-                  y2014: "(ISO §2014:5.5 item 1), and COBOL-85 has no constant-name to stand for one"));
+                  y2014: "(ISO §2014:5.5 SR1), and COBOL-85 has no constant-name to stand for one"));
         return null;
     }
 

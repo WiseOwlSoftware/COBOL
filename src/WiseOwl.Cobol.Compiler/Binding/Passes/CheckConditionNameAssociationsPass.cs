@@ -70,7 +70,7 @@ internal sealed class CheckConditionNameAssociationsPass : IBindPass
         var edition = binder.Edition;
         if (CheckGroupValueDeclarationsPass.Sr1SubjectShape(edition.Edition, group) is not { } shape) return;
         // COBOL-2002 has no variable-length group, so its SR1 names the strongly-typed group alone; the clause that makes one is refused there.
-        if (edition.Edition.Year < 2014 && !StrongTypeModel.IsStrongGroup(group)) return;
+        if (!edition.Edition.HasVariableLengthGroup && !StrongTypeModel.IsStrongGroup(group)) return;
         foreach (var condition in group.Own88s)
             if (condition.ClonedFrom is not null && Composed(condition) && ConditionalVariableExclusion(Written(condition).Parent) is null)
                 Refuse(condition, $"condition-name '{condition.Name}'");

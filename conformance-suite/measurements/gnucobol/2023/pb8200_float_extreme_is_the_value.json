@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 15.43.4-Returned-value-rules", "cause": "unclassified", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 15.43.4-Returned-value-rules"}}}
+{"verdict": "FAIL", "bucket": "output: 15.43.4-Returned-value-rules", "cause": "gnucobol-nonconformance", "citation": "§2023:15.43.4 RV2", "defects": ["PB8724"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 15.43.4-Returned-value-rules"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 15.43.4-Returned-value-rules"}}}
