@@ -3,7 +3,7 @@
 *> rules: [GR-14.6.13.1.3-p2, 2014-GR-14.6.12.1.2-p2,
 *>    AR-15.84.3-2, 2014-AR-15.78.2-2]
 *> accept: {from: 2002}
-*> requires: [A.4.12]
+*> requires: [A.3-46, A.4.12]
 *> source-format: free
 *>---
       *> Fatal exception conditions whose cause is written in the source

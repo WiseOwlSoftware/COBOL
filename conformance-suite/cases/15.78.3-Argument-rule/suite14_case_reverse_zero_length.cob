@@ -3,7 +3,7 @@
 *> rules: [AR-15.78.3-1, AR-15.97.3-1, AR-15.57.3-1,
 *>    2014-AR-15.53.2-1, 2014-AR-15.73.2-1, 2014-AR-15.90.2-1]
 *> accept: {from: 2014}
-*> requires: [A.4.12]
+*> requires: [A.3-46, A.4.12]
 *> source-format: free
 *>---
       *> Argument-1 of REVERSE, UPPER-CASE and LOWER-CASE has at least

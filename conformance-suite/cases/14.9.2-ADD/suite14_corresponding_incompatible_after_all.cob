@@ -3,7 +3,7 @@
 *> rules: [GR-14.9.2.4-6, 2014-GR-14.9.2.3-6, GR-14.7.6-p6,
 *>    2014-GR-14.7.5-p6]
 *> accept: {from: 2014}
-*> requires: [A.4.12]
+*> requires: [A.3-46, A.4.12]
 *> source-format: free
 *>---
       *> With CORRESPONDING, EC-DATA-INCOMPATIBLE is set to exist after

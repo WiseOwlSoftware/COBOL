@@ -4,7 +4,7 @@
       *>    2014-GR-13.18.11.3-2, 2014-GR-13.18.11.3-3,
       *>    2014-GR-13.18.11.3-4]
       *> accept: {from: 2002}
-      *> requires: [A.4.14]
+      *> requires: [A.3-46, A.4.14]
       *> source-format: fixed
       *>---
       *> The CLASS clause of a group is applied to each of its elementary

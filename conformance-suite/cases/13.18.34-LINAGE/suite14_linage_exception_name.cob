@@ -5,7 +5,7 @@
 *>    2014-GR-14.6.12.1.5-T14.41, 2002-GR-14.5.12.1.5-T14.31,
 *>    2014-GR-9.1.12.9-1]
 *> accept: {from: 2002}
-*> requires: [A.4.11, A.4.12]
+*> requires: [A.3-46, A.4.11, A.4.12]
 *> source-format: free
 *>---
       *> A LINAGE page size of zero sets EC-I-O-LINAGE at the OPEN and at
