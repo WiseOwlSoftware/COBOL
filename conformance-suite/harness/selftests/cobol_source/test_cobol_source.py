@@ -867,6 +867,44 @@ def case_a_source_format_directive_first_in_library_text_is_in_either_form(expec
                  [k.kind for k in cobol_text.read_lines(late, "fixed")][1] == "comment", False)
 
 
+def case_the_words_program_and_collating_are_optional_in_the_object_computer(expect):
+    """§2002:12.2.5.1."""
+    def found(clause):
+        return [i.operand for i in T.ordering_issues(_toks(
+            "       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "       ENVIRONMENT DIVISION.",
+            "       CONFIGURATION SECTION.", "       OBJECT-COMPUTER. X " + clause + ".",
+            "       SPECIAL-NAMES. ALPHABET AL IS 'C' 'B' 'A'", "           ALPHABET NL FOR NATIONAL IS N'C' N'B' N'A'.",
+            "       DATA DIVISION.", "       WORKING-STORAGE SECTION.", "       01 C PIC X VALUE 'A'.",
+            "       01 N PIC N VALUE N'A'.", "       PROCEDURE DIVISION.", "           IF C > 'B' DISPLAY 'Y' END-IF",
+            "           IF N > N'B' DISPLAY 'Y' END-IF", "           STOP RUN."))]
+    expect.equal("SEQUENCE alone, each class by its FOR phrase", found("SEQUENCE FOR NATIONAL NL FOR ALPHANUMERIC AL"), [])
+    expect.equal("the national order is the implementor's without its phrase", len(found("COLLATING SEQUENCE IS AL")), 1)
+
+
+def case_a_count_over_the_whole_character_set_reads_no_place(expect):
+    """§2002:12.2.6.3 GR6, GR9."""
+    def found(*shown):
+        return [i.operand for i in T.collating_issues(_toks(
+            "       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "       DATA DIVISION.",
+            "       WORKING-STORAGE SECTION.", "       01 C PIC X.", "       01 M PIC N.", "       01 I PIC 9(9).",
+            "       01 L PIC 9(9).", "       01 K PIC 9(5).", "       PROCEDURE DIVISION.",
+            *("           " + x for x in shown), "           STOP RUN."))]
+    head = ("COMPUTE L = FUNCTION ORD (HIGH-VALUE)", "PERFORM VARYING I FROM 1 BY 1 UNTIL I > L")
+    count = ("MOVE FUNCTION CHAR (I) TO C", "IF C IS ALPHABETIC", "ADD 1 TO K", "END-IF", "END-PERFORM")
+    expect.equal("a count of the characters of a class", found(*head, *count, "DISPLAY K"), [])
+    expect.equal("a count of the positions that are not their character's, over the national set", found(
+        "MOVE HIGH-VALUE TO M", "COMPUTE L = FUNCTION ORD (M)", head[1],
+        "IF FUNCTION ORD (FUNCTION CHAR-NATIONAL (I)) NOT = I", "ADD 1 TO K", "END-IF", "END-PERFORM"), [])
+    expect.equal("the number of positions is shown", found(*head, *count, "DISPLAY L"), ["FUNCTION ORD", "FUNCTION CHAR"])
+    expect.equal("the characters are shown in their order", found(
+        *head, "MOVE FUNCTION CHAR (I) TO C", "DISPLAY C", "END-PERFORM"), ["FUNCTION ORD", "FUNCTION CHAR"])
+    expect.equal("the walk ends at a place of the program's choice", found(
+        "MOVE 90 TO L", head[1], *count), ["FUNCTION CHAR"])
+    expect.equal("the position of LOW-VALUE is 1, of another character the implementor's", found(
+        "IF FUNCTION ORD (LOW-VALUE) = 1", "DISPLAY K", "END-IF", "MOVE LOW-VALUE TO M", "IF FUNCTION ORD (M) = 1",
+        "DISPLAY K", "END-IF", "MOVE 'A' TO C", "IF FUNCTION ORD (C) = 1", "DISPLAY K", "END-IF"), ["FUNCTION ORD"])
+
+
 def case_ord_of_char_national_of_one_reads_no_place(expect):
     """A national sequence holds a first position as the alphanumeric one does (§2002:15.14.2 AR2)."""
     def found(shown):

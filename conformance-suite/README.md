@@ -36,7 +36,8 @@ PB3160, PB4614); this folder is built slice by slice from its §13.
 
 ## A test
 
-A test is one COBOL program whose metadata block opens the file (design §3):
+A test is one COBOL program whose metadata block opens the file (design §3); only a SOURCE FORMAT directive may be the
+line before it, in a test of that directive:
 
 ```cobol
       *>--- conformance-case

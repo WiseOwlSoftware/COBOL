@@ -151,7 +151,9 @@ def _portability(program: Program, copies: list[cobol_text.CopyStatement], expan
                 r.refuse(path, number, f"program text past column {cobol_text.FIXED_TEXT_END}: margin R is "
                                        f"implementor-defined (ISO 6.3.1)")
     expanded = cobol.without_directives(expanded)
-    for issue in cobol.display_issues(expanded):
+    # A program refused at every edition shows nothing: only an accepted one's output and words are judged.
+    runs = program.accept or program.flag_line is not None
+    for issue in cobol.display_issues(expanded) if runs else ():
         r.refuse(issue.source or rel, issue.line, f"portability lint: DISPLAY {issue.operand}: "
                                                   f"{issue.why} (§3.3; ISO 14.9.11.4 GR 1 makes its device "
                                                   f"form the implementor's)")
@@ -159,7 +161,7 @@ def _portability(program: Program, copies: list[cobol_text.CopyStatement], expan
     for issue in (cobol.usage_issues(expanded, accept) + cobol.storage_issues(expanded)
                   + cobol.collating_issues(expanded) + cobol.ordering_issues(expanded)
                   + cobol.initialization_issues(expanded) + cobol.system_name_issues(expanded, accept)
-                  + cobol.relation_of_literals_issues(expanded, accept) + (cobol.extended_letter_issues(expanded) if accept else [])):
+                  + cobol.relation_of_literals_issues(expanded, accept) + (cobol.extended_letter_issues(expanded) if runs else [])):
         r.refuse(issue.source or rel, issue.line, f"portability lint: {issue.operand}: {issue.why} (§3.3)")
 
 

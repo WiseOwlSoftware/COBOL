@@ -6,13 +6,11 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
-      *> NOT PORTABLE: the second concurrent OPEN (FB while FA is open
-      *> on the same physical file) succeeds only on a device that
-      *> allows concurrent access, which the implementor specifies
-      *> (§2002:9.1.14 p4), and the status an OPEN gets on another
-      *> device is not fixed by the text; the rule has no observable
-      *> effect without a second concurrent connector, so no portable
-      *> rewrite keeps it.
+      *> The second concurrent OPEN (FB while FA is open on the same
+      *> physical file) needs a device that allows concurrent access,
+      *> which the implementor specifies (§2002:9.1.14 p4). An
+      *> implementation that claims the SHARING phrase (§2002:B.3 item
+      *> 24) has one, and the test is for those alone (`requires`).
       *> §2002:9.1.14 GR3 (Files). An output test: the program must
       *> translate and run at 2002 and DISPLAY exactly the lines its
       *> .out holds, the outcome the rule requires. Placed from written

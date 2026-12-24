@@ -23,26 +23,29 @@
       *>  1, B2 ALIGNED starts byte 2, trailing filler completes byte 2
       *>  -> LENGTH 2 (1 without ALIGNED).
       *>  TBLALIGN: each of the 3 occurrences of T starts a byte (GR2)
-      *>  -> LENGTH 3; TBLPLAIN packs 12 bits -> LENGTH 2.  A GR2 that
-      *>  aligned only the first occurrence would give 2.
-      *>  BGRP is a bit group (GROUP-USAGE BIT): BA 3 bits, filler to
-      *>  the byte boundary (5 bits), BSUB ALIGNED 2 bits, no filler at
-      *>  the end of a record that is entirely a bit group -> LENGTH 10
-      *>  boolean positions (3 + 2 = 5 without ALIGNED).
+      *>  -> LENGTH 3.  A GR2 that aligned only the first occurrence
+      *>  would give fewer.
+      *>  The bits of a byte are the implementor's number (§2002:8.1.1).
+      *>  ONEBYTE is a bit group of one bit and, on the next byte, one
+      *>  more, and has no filler at its end: its LENGTH in boolean
+      *>  positions is that number and 1.  BGRP: BA 3 bits, filler to
+      *>  the byte boundary, BSUB ALIGNED 2 bits: that number and 2, so
+      *>  one more than ONEBYTE (3 + 2 = 5 without ALIGNED, and 2 for
+      *>  ONEBYTE).
       *> The CD's records implicitly redefine one area (§2002:A.1.1.2),
       *> so each record is set and checked before the next is used.
       *> §2002:13.16.1.1 - the format ALIGNED is written in CD records
       *> (B2, T, BSUB) and accepted.  §2002:13.16.1.3 GR1 pins
-      *> ALIGNED=02 (B2 starts byte 2) and BITGROUP=10 (5 implicit
-      *> filler bits before BSUB).  §2002:13.16.1.3 GR3 - without
-      *> ALIGNED, bit items align per 8.5.1.5.3: B1 then U(1..3) at the
-      *> next bit position, NOTABLE=02 (12 bits padded to 16).
-      *> 8 bits per character position is the implementor choice.
+      *> ALIGNED=02 (B2 starts byte 2) and BITGROUP (implicit filler
+      *> bits before BSUB).  §2002:13.16.1.3 GR3 - without ALIGNED, bit
+      *> items align per 8.5.1.5.3, each at the next bit position: the
+      *> bit group TBLPLAIN has 12 boolean positions, no filler.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2ALG01.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  N2 PIC 99.
+       01  N3 PIC 99.
        01  N2-E PIC Z9.
        COMMUNICATION SECTION.
        CD  OUT-CD FOR OUTPUT
@@ -54,8 +57,11 @@
            05 B2 PIC 1(4) USAGE BIT ALIGNED.
        01  TBLALIGN.
            05 T PIC 1(4) USAGE BIT OCCURS 3 ALIGNED.
-       01  TBLPLAIN.
+       01  TBLPLAIN GROUP-USAGE IS BIT.
            05 U PIC 1(4) USAGE BIT OCCURS 3.
+       01  ONEBYTE GROUP-USAGE IS BIT.
+           05 OA PIC 1 USAGE BIT.
+           05 OB PIC 1 USAGE BIT ALIGNED.
        01  BGRP GROUP-USAGE IS BIT.
            05 BA PIC 1(3) USAGE BIT.
            05 BSUB ALIGNED.
@@ -72,8 +78,12 @@
            MOVE N2 TO N2-E
            DISPLAY "NOTABLE=" N2-E
            MOVE FUNCTION LENGTH(BGRP) TO N2
-           MOVE N2 TO N2-E
-           DISPLAY "BITGROUP=" N2-E
+           MOVE FUNCTION LENGTH(ONEBYTE) TO N3
+           IF N2 = N3 + 1 AND N3 > 5
+               DISPLAY "BITGROUP OK"
+           ELSE
+               DISPLAY "BITGROUP WRONG"
+           END-IF
            MOVE B"1100" TO B1
            MOVE B"0011" TO B2
            IF B1 = B"1100" AND B2 = B"0011"

@@ -1,0 +1,23 @@
+      *>--- conformance-case
+      *> id: character_outside_the_armenian_list
+      *> rules: [2002-GR-C.2.1-T1.4]
+      *> source-format: fixed
+      *>---
+      *> §2002:8.1.2.1 GR4: the extended letters are "characters
+      *> from the repertoire specified in Annex C", and the row
+      *> Armenian of §2002:C.2.1 lists those of its script by
+      *> ranges. U+0560 (armenian small letter turned ayb) is of
+      *> that script and in no range of the annex.
+      *> No implementation has it as an extended letter, so the
+      *> word that holds it is illegal in every one, whatever its
+      *> compile-time character set (§2002:8.3.1.1). A compiler
+      *> that takes every letter of the script accepts it.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OUTANNC.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  XՠY PIC X VALUE "A".
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           DISPLAY "ACCEPTED"
+           STOP RUN.

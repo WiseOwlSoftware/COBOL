@@ -42,6 +42,7 @@
        01  W2 PIC 9 VALUE 0.
        01  W3 PIC 9 VALUE 0.
        01  QUIET PIC 9 VALUE 0.
+       01  L PIC 99.
        01  N PIC 9 VALUE 0.
        01  N3 PIC 9.
        REPORT SECTION.
@@ -98,7 +99,13 @@
            MOVE 0 TO W2
            MOVE 1 TO W3
            DISPLAY "12 AND 9"
+           MOVE LINE-COUNTER TO L
            GENERATE D2
+           IF LINE-COUNTER = L + 1
+               DISPLAY "LINE PRINTED"
+           ELSE
+               DISPLAY "WRONG: LINE PRINTED"
+           END-IF
            MOVE 1 TO QUIET W2
            MOVE 0 TO N
            GENERATE D3

@@ -4,7 +4,14 @@
       *> accept: [2002]
       *> requires: [A.3-25]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: the implementor specifies the allowable
+      *> content of literal-4 and of literal-9 (§2002:12.2.6.3 GR5,
+      *> GR17), so a conforming implementation may refuse each
+      *> literal here. The refusal of a numeric literal is
+      *> portable: g2spn02-locale-literal-numeric and
+      *> g2spn03-order-table-literal-numeric.
       *> §2002:12.2.6.2 SR10 - literal-4 (LOCALE) and literal-9 (ORDER
       *> TABLE) of the classes the rule names are accepted and work.
       *>   cite.py --check "§2002:12.2.6.2 SR10" "Literal-4 and literal-9

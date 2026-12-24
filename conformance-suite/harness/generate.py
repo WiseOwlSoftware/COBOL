@@ -471,6 +471,7 @@ class Header:
     fields: dict[str, Any]
     lines: dict[str, int]
     source_format_seen: str  # the form the block itself is written in: "fixed" or "free"
+    led: bool  # a SOURCE FORMAT directive is the line before the block, so the text begins in either form
     end_line: int
 
 
@@ -486,17 +487,23 @@ def _block_line(raw: str) -> tuple[str | None, str]:
 
 
 def read_header(text: str) -> tuple[Header | None, list[tuple[int, str]]]:
-    """The metadata block that opens `text` (§3), and every problem with its form, as (line, message)."""
+    """The metadata block that opens `text` (§3), and every problem with its form, as (line, message). One line may stand
+    before it, a SOURCE FORMAT directive: a test of the rule that lets the directive be "the first line of a compilation
+    group" in either form (§2002:7.2.18.2 GR4) can have it nowhere else. The block is then in the form the directive gives."""
     problems: list[tuple[int, str]] = []
     lines = [line.rstrip("\r") for line in text.split("\n")]
-    seen, first = _block_line(lines[0])
+    opening = cobol_text.ReferenceFormat("fixed")
+    led = opening.directive(lines[0])
+    seen, first = _block_line(lines[1] if led and len(lines) > 1 else lines[0])
+    if led and seen not in (None, opening.name):
+        problems.append((2, f"the metadata block is in {seen} form after a directive that gives {opening.name} form"))
     if seen is None or first != OPEN_MARK:
         return None, [(1, f"the file does not open with the metadata block's first line `{OPEN_MARK}`, its `*>` in "
                           f"column 7 (fixed form) or column 1 (free form) (§3)")]
     fields: dict[str, Any] = {}
     where: dict[str, int] = {}
     entries: list[list[Any]] = []  # [key, value text, line] per field, a continuation line appended to its value
-    for number, raw in enumerate(lines[1:], start=2):
+    for number, raw in enumerate(lines[1 + led:], start=2 + led):
         form, line = _block_line(raw)
         if form is None:
             problems.append((number, f"the metadata block ends without its closing line `{CLOSE_MARK}`"))
@@ -511,7 +518,7 @@ def read_header(text: str) -> tuple[Header | None, list[tuple[int, str]]]:
                     where[key] = at
                 except HeaderValueError as e:
                     problems.append((at, f"{key}: {e}"))
-            return Header(fields, where, seen, number), problems
+            return Header(fields, where, seen, led, number), problems
         if body.startswith(CONTINUATION) and body.strip():
             # A long value continues on the lines after its field's, each indented past the field names (so a
             # fixed-form block stays inside margin R and a free-form line inside its 255 positions, ISO 6.1).
@@ -624,7 +631,7 @@ class Reader:
                                 "(§3.1)")
         elif declared not in SOURCE_FORMATS:
             self.refuse(rel, h.lines["source-format"], f"source-format is fixed or free, not {declared!r}")
-        elif fmt != h.source_format_seen:
+        elif fmt != h.source_format_seen and not h.led:
             self.refuse(rel, h.lines["source-format"], f"source-format is {fmt} but the metadata block is written in "
                                                        f"{h.source_format_seen} form")
         rules = tuple(self._shaped(rel, h, "rules", "list") or ())
@@ -2577,6 +2584,10 @@ def self_test() -> int:
         "format mismatch": ("cases/1.1.1-Rule/mismatch.cob",
                             _fixed(["id: mismatch", "rules: [GR-1.1.1-1]", "accept: [85]", "source-format: free"],
                                    _PROGRAM), "the metadata block is written in fixed form"),
+        "format after a directive": ("cases/1.1.1-Rule/led.cob",
+                                     ">>SOURCE FORMAT IS FREE\n" + _fixed(
+                                         ["id: led", "rules: [GR-1.1.1-1]", "accept: [2002]", "source-format: fixed"],
+                                         _PROGRAM), "in fixed form after a directive that gives free form"),
         "unknown field": ("cases/1.1.1-Rule/field.cob",
                           _fixed(["id: field", "rules: [GR-1.1.1-1]", "accept: [85]", "reject: [85]",
                                   "source-format: fixed"], _PROGRAM), "unknown field 'reject'"),

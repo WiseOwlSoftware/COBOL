@@ -3,7 +3,12 @@
       *> rules: [2002-GR-7.2.15.2-2, 2014-GR-7.3.16.2-1]
       *> accept: [2002, 2014]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: the default directive shows in a source
+      *> listing only, and "Whether the compiler produces a source
+      *> listing is implementor defined" (§2002:7.2.15.2 GR1). The
+      *> output of the run does not depend on the rule.
       *> §2002:7.2.15.2 GR2 (LISTING directive). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed

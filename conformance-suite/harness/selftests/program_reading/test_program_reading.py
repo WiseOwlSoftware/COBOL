@@ -57,6 +57,17 @@ def case_02_other_reader_code_finds_nothing(expect):
     second.close()
 
 
+def case_04_a_refused_program_shows_nothing(expect):
+    text = ("       IDENTIFICATION DIVISION.\n       PROGRAM-ID. P.\n       PROCEDURE DIVISION.\n"
+            "           DISPLAY 'A' UPON M.\n           STOP RUN.\n")
+    def refused(accept):
+        return [m for _, _, m in T.read(T.Program(
+            path="P.cob", text=text, source_format="fixed", header_end=0, flag_line=None, accept=accept, in_suite=True,
+            files=())).refusals if "UPON" in m]
+    expect.equal("an accepted program's DISPLAY UPON is refused", len(refused(("2002",))), 1)
+    expect.equal("a program refused at every edition is not judged by what it displays", refused(()), [])
+
+
 def case_03_an_unusable_store_changes_only_the_time(expect):
     path = scratch_dir("readings-") / "s.sqlite"
     path.write_bytes(b"this is no database, whatever its name says" * 40)

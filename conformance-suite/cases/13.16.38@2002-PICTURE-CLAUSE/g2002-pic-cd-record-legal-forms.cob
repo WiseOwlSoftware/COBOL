@@ -1,6 +1,9 @@
       *>--- conformance-case
       *> id: g2002-pic-cd-record-legal-forms
-      *> rules: [2002-SR-13.16.38.2-16, 2002-SR-13.16.38.2-17, 2002-SR-13.16.38.2-18, 2002-SR-13.16.38.2-26, 2002-SR-13.16.38.2-27, 2002-SR-13.16.38.2-28, 2002-SR-13.16.38.2-29, 2002-SR-13.16.38.2-30, 2002-SR-13.16.38.2-31]
+      *> rules: [2002-SR-13.16.38.2-16, 2002-SR-13.16.38.2-17,
+      *>    2002-SR-13.16.38.2-18, 2002-SR-13.16.38.2-26,
+      *>    2002-SR-13.16.38.2-27, 2002-SR-13.16.38.2-28,
+      *>    2002-SR-13.16.38.2-29, 2002-SR-13.16.38.2-30]
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
@@ -20,8 +23,8 @@
       *>       point; 1.5 edits to " $1.50" (§2002:13.16.38.4 GR6).
       *> F7    §2002:13.16.38.2 SR27 - N(3) USAGE NATIONAL, 3 national
       *>       character positions (§2002:15.39.3 RV2).
-      *> L1    §2002:13.16.38.2 SR28 and SR31 - ZZ9, a 'Z' and a '9',
-      *>       LOCALE IS FR declared in SPECIAL-NAMES.
+      *> L1    §2002:13.16.38.2 SR28 - ZZ9, a 'Z' and a '9'. The LOCALE
+      *>       phrases name no locale: the current one is used.
       *> L2    §2002:13.16.38.2 SR29 and SR30 - +$Z9.99, '+', '$' and
       *>       '.' once each, '+' and '$' left of the point.
       *> L3    §2002:13.16.38.4 GR10 - BLANK WHEN ZERO over locale
@@ -32,10 +35,6 @@
       *> same locale both ways, §2002:13.16.38.4 GR11).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2P3OK.
-       ENVIRONMENT DIVISION.
-       CONFIGURATION SECTION.
-       SPECIAL-NAMES.
-           LOCALE FR IS "fr-FR".
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  WBACK  PIC S99V99.
@@ -57,9 +56,9 @@
            05 F5 PIC ZZ9 BLANK WHEN ZERO.
            05 F6 PIC $$9.99.
            05 F7 PIC N(3) USAGE NATIONAL.
-           05 L1 PIC ZZ9 LOCALE IS FR SIZE IS 6.
-           05 L2 PIC +$Z9.99 LOCALE IS FR SIZE IS 12.
-           05 L3 PIC Z9.99 LOCALE IS FR SIZE IS 8 BLANK WHEN ZERO.
+           05 L1 PIC ZZ9 LOCALE SIZE IS 6.
+           05 L2 PIC +$Z9.99 LOCALE SIZE IS 12.
+           05 L3 PIC Z9.99 LOCALE SIZE IS 8 BLANK WHEN ZERO.
        PROCEDURE DIVISION.
            MOVE 1.5 TO F1
            MOVE F1 TO WSHOW
