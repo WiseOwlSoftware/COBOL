@@ -413,6 +413,7 @@ internal sealed class ExceptionPerformBinder(BinderContext ctx, StatementBinder 
             // Nested Format-3 PERFORMs contain the same directive line; the rule is about the DIRECTIVE, so it
             // is one violation and one warning, reported by whichever bind reaches it first.
             if (!ctx.EcState.ReportedDirectiveBans.Add(site.Line)) continue;
+            using var _ = ctx.Edition.At(site.Line, 0);   // the directive is what breaks the rule, not the PERFORM
             ctx.Edition.Warning(DiagnosticCatalog.DirectiveInExceptionCheckingPerform,
                 $"the >>{site.Word} directive on line {site.Line} is written within an exception-checking "
                 + $"(Format-3) PERFORM statement — \"{ban.Text}\" ({EditionInfo.Designated(ban.Clause)} {ban.Rule}). The program "
