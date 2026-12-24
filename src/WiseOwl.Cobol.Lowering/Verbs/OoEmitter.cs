@@ -35,31 +35,24 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
     ImportedTypes imported,
     ExpansionPlacements expansions)
 {
-    /// <summary>A <see cref="Place"/> over a METHOD BOUNDARY ROOT — the ONE thing that lets the OO boundary join
-    /// the group-image channel every other operand path already uses.
-    /// <para>A method's LINKAGE / LOCAL-STORAGE roots are C# LOCALS, not fields (§2023:8.6.4 — re-initialized each
-    /// activation), so a boundary site has no field <see cref="Place"/>; this one gives it the place builder's capability guard and
-    /// window arm. A root local is structurally an <see cref="AccessPath"/> of exactly one
-    /// <see cref="LocalRootSegment"/> over the root's identity (<see cref="DataItem.ActivationLocal"/>), so
-    /// building it here costs nothing and buys the ONE reader's whole arm list, including any arm added to it later.</para>
-    /// <para>⛔ NEVER used for a Tier-B REDEFINES canonical: that root's storage IS its string backing local
-    /// (<c>MethodRedefinesBackingDecl</c>), whose width is the CLASS width — a wider level-01 redefiner needs
-    /// the full backing (§2023:13.18.44.3 SR8) — not the canonical VIEW's width. Every caller tests
-    /// <c>MethodRedefinesBackingDecl</c> first and takes that arm, so the place built here is always a plain
-    /// struct root: never a <c>RedefViewPlace</c>, never an <c>OdoGroupPlace</c> (a method boundary carries the
-    /// FULL allocation, §2023:14.2.3 GR8, exactly as <c>CallArgumentNodes.BoundaryImage</c> derives for CALL).</para></summary>
-    private static Place MethodRootPlace(DataItem root) =>
-        new MemberPlace(new AccessPath([LocalRootSegment.ForField(ActivationLocalOf(root), root)]), root);
+    /// <summary>⛔ THE ONE PLACE OF A METHOD BOUNDARY ROOT, whichever storage the activation gives it, so the boundary's read and store
+    /// (<see cref="MethodBoundaryValue"/>, <see cref="MethodBoundaryStore"/>) ask the place, never the storage behind it.
+    /// <para>A root of a REDEFINES class's backing or of a cell is a window over that storage at the root's own extent and coding: the
+    /// place the statements of the method read and store it through. The backing itself is not the item: it holds the bytes of the whole class
+    /// (§2023:13.18.44.3 SR8 lets a level-01 redefinition be wider), two a national position and eight boolean positions a byte.</para>
+    /// <para>Any other root is a C# LOCAL of its own (§2023:8.6.4: a new one each activation), an <see cref="AccessPath"/> of one
+    /// <see cref="LocalRootSegment"/> over the root's identity (<see cref="DataItem.ActivationLocal"/>). It is never an
+    /// <c>OdoGroupPlace</c>: a method boundary carries the FULL allocation (§2023:14.2.3 GR8), as <c>CallArgumentNodes.BoundaryImage</c>
+    /// derives for CALL.</para></summary>
+    private Place MethodRootPlace(DataItem root) =>
+        root.Class is { Tier: RedefinesTier.StringCanonical }
+            ? Places.Of(root) ?? throw new InvalidOperationException($"OO method: the LINKAGE root '{root.CobolName}' resolved to no place")
+            : new MemberPlace(new AccessPath([LocalRootSegment.ForField(ActivationLocalOf(root), root)]), root);
 
     /// <summary>The declaration of the local a method activation holds one of its roots in (<see cref="PlaceTree.DeclareRoot"/>), so the places of the method's body that start
     /// at it build: <paramref name="init"/> is its initial value.</summary>
     private EmitStmt RootLocal(EmitBuilder b, LocalRootSegment root, EmitExpr init, string comment) =>
         b.Commented(b.LocalDecl(Ctx.Tree!.Places.DeclareRoot(root), init), comment);
-
-    /// <summary>The local of the activation that holds <paramref name="identity"/> (<see cref="RootLocal"/> declared it).</summary>
-    private Local ActivationLocal(MethodLocal identity) =>
-        Ctx.Tree!.Places.TryLocal(identity, out var local) ? local
-            : throw new InvalidOperationException($"OO method: the activation local {identity} is read before the method declares it");
 
     /// <summary>The local that holds a METHOD root's own storage, the identity <c>OoDataBinder.BindMethodData</c> gave it
     /// (ISO §2023:8.6.4). Its declaration and every read go through <see cref="PlaceTree.DeclareRoot"/>, so they cannot name two locals.</summary>
@@ -76,26 +69,37 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
                 : throw new InvalidOperationException($"OO method: the Tier-B canonical '{root.CobolName}' declares a backing local its class has no identity for")
             : null;
 
-    /// <summary>⛔ THE ONE VALUE A METHOD LINKAGE ROOT HANDS BACK ACROSS THE ACTIVATION BOUNDARY — the BY REFERENCE
-    /// copy-out (§2023:14.2.3 GR8) and the RETURNING delivery (§2023:14.9.23.4 GR8) both read it, so the storage arms
-    /// cannot drift between them: a Tier-B REDEFINES canonical's string backing local; an ADDRESS-OF-taken
-    /// root's addressable cell (<see cref="MethodCellFormalLoad"/>); a variable-length or fixed
-    /// group's image; else the root's own local.</summary>
-    private EmitExpr MethodBoundaryValue(DataEmitter fields, DataItem root, string what)
+    /// <summary>⛔ THE ONE VALUE A METHOD'S ITEM HANDS ACROSS THE ACTIVATION BOUNDARY: the RETURNING delivery (§2023:14.9.23.4 GR8, "the result of the
+    /// activated method"; §2023:14.6.5, "the content of the data item referenced by that RETURNING phrase"), the BY REFERENCE copy-out (§2023:14.2.3 GR8) and
+    /// a PROPERTY GET (§2023:13.18.42.4 GR1). It reads <paramref name="place"/>, the item's place, in the form the item's DESCRIPTION crosses in
+    /// (<see cref="OoSignatureNodes.CrossingType"/>), so a redefinition of the item, which changes its storage, changes nothing of what is delivered.
+    /// <para>A variable-length group is its §2023:8.5.1.12 component carrier; a strong group with no character image its leaf vector; a number its image
+    /// or its native carrier; every other item that crosses as characters the CALL boundary's ONE image, so the method ABI and the program ABI
+    /// cannot speak two alphabets; a reference (object, pointer) itself.</para></summary>
+    private EmitExpr MethodBoundaryValue(DataItem item, Place place, string what)
     {
-        var b = Ctx.Tree!.Builder;
         var places = Ctx.Tree!.Places;
-        if (MethodBackingDecl(fields, root) is { } bk) return NumericAs(root, b.Load(b.LocalAt(ActivationLocal(bk.Local))), OoSignatureNodes.CrossingType(root));
-        if (root.Class is { Tier: RedefinesTier.StringCanonical, IsCellBacked: true }) return MethodCellFormalLoad(root);
-        if (OoVarGroupCarried(root)) return places.VarGroupBoundaryImage(MethodRootPlace(root), what + " of");
-        // A bit / national group hands back its ELEMENTARY value, an alphanumeric group its image — the CALL boundary's ONE read, so the method ABI and the program ABI cannot
-        // speak two alphabets.
-        if (root.IsAsIfElementary) return U.Call.BoundaryImage(MethodRootPlace(root));
-        // A strong group with no character image hands back its leaf vector.
-        if (ActivationCrossing.LeafCarried(root)) return places.GroupLeaves(MethodRootPlace(root));
-        if (root.IsGroup) return places.GroupImage(MethodRootPlace(root), transfer: false, what);
-        return NumericAs(root, b.Load(b.LocalAt(ActivationLocal(ActivationLocalOf(root)))), OoSignatureNodes.CrossingType(root));
+        if (OoVarGroupCarried(item)) return places.VarGroupBoundaryImage(place, what + " of");
+        if (ActivationCrossing.LeafCarried(item)) return places.GroupLeaves(place);
+        return CrossesAsCharacters(item) && !IsNumericLeaf(item) ? U.Call.BoundaryImage(place)
+            : NumericAs(item, places.Read(place), OoSignatureNodes.CrossingType(item));
     }
+
+    /// <summary>The inverse of <see cref="MethodBoundaryValue"/>, arm for arm: a formal's copy-in, so a boundary copy that records no receiving reference
+    /// (<see cref="CallEmitter.BoundaryCopy"/>).</summary>
+    private EmitStmt MethodBoundaryStore(DataItem item, Place place, EmitExpr value)
+    {
+        var places = Ctx.Tree!.Places;
+        if (OoVarGroupCarried(item)) return places.WriteVarGroupImage(place, value, "OO method LINKAGE formal copy-in of", formalStorage: true);
+        if (ActivationCrossing.LeafCarried(item)) return places.WriteGroupLeaves(place, value);
+        return CrossesAsCharacters(item) && !IsNumericLeaf(item) ? U.Call.BoundaryCopy(place, value)
+            // An ACTIVE-CLASS formal crosses as the universal type and is viewed as the containing class: §2023:13.18.60.4 GR22 e) guarantees the invoker's class is that class
+            // or a subclass.
+            : places.Write(place, OoIsActiveClassFormal(item) ? Ctx.Tree!.Builder.Convert(value, item.ElementTreeType(), ConversionKind.Reference) : NumericAs(item, value, StoredType(item)));
+    }
+
+    /// <summary>An elementary item of category numeric, whose storage form and crossing form may differ (<see cref="NumericAs"/>).</summary>
+    private static bool IsNumericLeaf(DataItem item) => item is { IsGroup: false, Pic.Category: PicCategory.Numeric };
 
     /// <summary>⛔ THE ONE CONVERSION BETWEEN HOW A METHOD STORES A NUMERIC ITEM AND HOW THE ITEM CROSSES: <paramref name="value"/> as <paramref name="type"/>, the value itself
     /// unless one of the two is the item's image (<c>string</c>) and the other its native carrier. The storage form is the element's own decision (<c>StorageFormPass</c>) and the
@@ -104,7 +108,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
     private EmitExpr NumericAs(DataItem item, EmitExpr value, EmitType type, Func<EmitExpr>? profile = null)
     {
         bool characters = EmitTypeText.Is(type, Primitive.String);
-        if (item is not { IsGroup: false, Pic.Category: PicCategory.Numeric } || EmitTypeText.Is(value.Type, Primitive.String) == characters) return value;
+        if (!IsNumericLeaf(item) || EmitTypeText.Is(value.Type, Primitive.String) == characters) return value;
         var tree = Ctx.RequiredTree("OoEmitter: a method's boundary item");
         var described = profile is null ? tree.Places.Profile(item) : profile();
         return characters ? NumValue.ImageOfCarrier(tree.Builder, value, item, described) : NumValue.CarrierOfImage(tree.Builder, value, item, described);
@@ -113,39 +117,8 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
     /// <summary>The type <paramref name="item"/>'s own storage reads and stores a numeric value as: characters when it is stored as its image, else its native carrier.</summary>
     private static EmitType StoredType(DataItem item) => item.ElementTreeType();
 
-    /// <summary>An ADDRESS-OF-taken method LINKAGE root (method arm) lives in its per-activation
-    /// <c>StorageCell</c> (<see cref="ActivationPointerSeeds"/>), so its crossing value is read from that storage: a
-    /// root that crosses as characters (a group, or an elementary item stored as its image) is the cell's whole backing image, through the CALL boundary's ONE reader (a group's
-    /// image, a bit / national group's ELEMENTARY value — never the cell's raw backing, whose packed bits are not the crossing's alphabet); a variable-length group its
-    /// §2023:8.5.1.12 component carrier; a strong group with no character image its leaf vector; a typed crossing reads the item through its place (the window over the cell).</summary>
-    private EmitExpr MethodCellFormalLoad(DataItem root)
-    {
-        var places = Ctx.Tree!.Places;
-        var cell = MethodCellPlace(root);
-        if (CrossesAsCharacters(root)) return U.Call.BoundaryImage(cell);
-        if (OoVarGroupCarried(root)) return places.VarGroupBoundaryImage(cell, "OO method boundary value of");
-        if (ActivationCrossing.LeafCarried(root)) return places.GroupLeaves(cell);
-        return NumericAs(root, places.Read(cell), OoSignatureNodes.CrossingType(root));
-    }
-
-    /// <summary>The inverse of <see cref="MethodCellFormalLoad"/>: store the argument into the root's cell — a formal's copy-in, so a boundary copy that records no receiving
-    /// reference (<see cref="CallEmitter.BoundaryCopy"/>).</summary>
-    private EmitStmt MethodCellFormalStore(DataItem root, EmitExpr value)
-    {
-        var places = Ctx.Tree!.Places;
-        var cell = MethodCellPlace(root);
-        if (CrossesAsCharacters(root)) return U.Call.BoundaryCopy(cell, value);
-        if (OoVarGroupCarried(root)) return places.WriteVarGroupImage(cell, value, "OO method formal copy-in of", formalStorage: true);
-        if (ActivationCrossing.LeafCarried(root)) return places.WriteGroupLeaves(cell, value);
-        return places.Write(cell, NumericAs(root, value, StoredType(root)));
-    }
-
     /// <summary>Whether <paramref name="root"/> crosses the method boundary as characters (<see cref="OoSignatureNodes.CrossingType"/> <c>string</c>).</summary>
     private static bool CrossesAsCharacters(DataItem root) => EmitTypeText.Is(OoSignatureNodes.CrossingType(root), Primitive.String);
-
-    private Place MethodCellPlace(DataItem root) =>
-        Places.Of(root) ?? throw new InvalidOperationException(
-            $"OO method: the ADDRESS-OF-taken LINKAGE root '{root.CobolName}' resolved to no place");
 
     private UnitEmitters U => program.Current;
     private EmitContext Ctx => U.Ctx;
@@ -917,9 +890,9 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
             // is a window over the class backing.
             var checks = tree.Builder;   // the unit's builder, whose places the subject's read and write build
             using var family = checks.Family(EmitFamily.ObjectOrientedStatements);
-            var places = tree.Places;
-            places.DeclareParameters([]);   // an accessor reads its one formal itself, never a formal's presence or area
-            var subjPlace = Places.Of(subject);
+            tree.Places.DeclareParameters([]);   // an accessor reads its one formal itself, never a formal's presence or area
+            var subjPlace = Places.Of(subject)
+                ?? throw new InvalidOperationException($"OO method: the PROPERTY subject '{subject.CobolName}' resolved to no place");
             var parameters = OoSignatureNodes.Parameters(checks, m, record);
             var accessor = ImmutableArray.CreateBuilder<EmitStmt>();
             // An accessor is a method activation too (§2023:14.9.23.4 GR7d) — its external-item check precedes its body.
@@ -927,8 +900,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
             if (MethodExternalCheck(checks, m) is { } check) accessor.Add(checks.Do(check));
             if (m.Accessor == 'G')
                 // PROPERTY GET (§2023:13.18.42.4 GR1): the subject's value, in the form a method written with this returning item gives it
-                accessor.Add(checks.Return(NumericAs(subject, subjPlace is null ? checks.Load(places.MemberPlace(subject.ClrName, subject.ElementTreeType())) : places.Read(subjPlace),
-                    OoSignatureNodes.CrossingType(subject))));
+                accessor.Add(checks.Return(MethodBoundaryValue(subject, subjPlace, "PROPERTY GET")));
             else
             {
                 // The setter's one formal (§2023:11.7.3 SR7) crosses through the SAME signature builder as every method, so a PROPERTY SET that overrides or implements a written
@@ -936,10 +908,8 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
                 var formal = m.Binding!.Formals[0];
                 var crossing = OoSignatureNodes.FormalCrossingType(formal.Item);
                 EmitExpr value = checks.Call(RuntimeRefs.ManagedPointer_1.get_Value.On(crossing), checks.Load(checks.ParamAt(0, formal.ParamName, parameters[0].Type)));
-                // An ACTIVE-CLASS property's setter formal crosses as the universal type; the subject is the containing class's reference, so the store narrows it (GR22 e)).
-                value = OoIsActiveClassFormal(formal.Item) ? checks.Convert(value, subject.ElementTreeType(), ConversionKind.Reference) : NumericAs(subject, value, StoredType(subject));
                 // PROPERTY SET (GR2): the subject receives the formal's value, through the subject's place
-                accessor.Add(subjPlace is null ? checks.Do(checks.Store(places.MemberPlace(subject.ClrName, subject.ElementTreeType()), value)) : places.Write(subjPlace, value));
+                accessor.Add(MethodBoundaryStore(subject, subjPlace, value));
             }
             return Declared(checks, parameters, checks.Block(accessor.ToImmutable()));
         }
@@ -1086,7 +1056,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
                         $"LINKAGE formal {root.CobolName} — laid over the argument's area (§2023:14.2.3 GR8)"));
                     // no area to share: the fresh cell takes the argument's value (§2023:14.2.3 GR9 / GR10) …
                     var filled = ImmutableArray.CreateBuilder<EmitStmt>();
-                    filled.Add(MethodCellFormalStore(root, CarrierValue(formal)));
+                    filled.Add(MethodBoundaryStore(root, MethodRootPlace(root), CarrierValue(formal)));
                     // …and, BY REFERENCE, records from then on the receiving references made through it, which a view
                     // over storage a store can grow takes back at return (ManagedPointer.Watch).
                     if (!formal.ByValue) filled.Add(b.Do(b.Call(RuntimeRefs.ManagedPointer_1.Watch.On(crossing), Carrier(formal), b.Load(AreaPointer(formal)))));
@@ -1094,65 +1064,26 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
                         "no area to share: the fresh cell takes the argument's value (§2023:14.2.3 GR9 / GR10)"));
                     continue;
                 }
-                // A method Tier-B REDEFINES canonical's storage is its string backing, not the root struct (M2-OO-1h
-                // step 3) — emit that as the local; a LINKAGE formal seeds it from the caller's image, width-normalized
-                // to the class width (a wider redefiner needs the full backing — review D), else from the initializer.
+                // The root's storage: the one string backing of its REDEFINES class (declared with the class's canonical member; every other member is a window over it, for
+                // one §2023:13.18.44 storage area is one local); the per-activation cell ActivationPointerSeeds re-seeded with the initial image, declared there; else its own local.
                 if (MethodBackingDecl(fields, root) is { } backing)
+                    activation.Add(RootLocal(b, LocalRootSegment.ForCharacters(backing.Local, null), backing.Init, $"LINKAGE Tier-B REDEFINES backing for {root.CobolName}"));
+                else if (root.Class is not { Tier: RedefinesTier.StringCanonical })
                 {
-                    activation.Add(RootLocal(b, LocalRootSegment.ForCharacters(backing.Local, null),
-                        formal is null ? backing.Init : b.Conditional(Omitted(formal), backing.Init, StringStore(b, NumericAs(root, CarrierValue(formal), Str), b.Constant(Int, root.Class!.Width))),
-                        $"LINKAGE Tier-B REDEFINES backing for {root.CobolName}"));
-                    continue;
+                    var ownStorage = LocalRootSegment.ForField(ActivationLocalOf(root), root);
+                    if (formal is null && root is { IsAnyLength: true, Pic: { } anyPic })
+                        // An ANY LENGTH RETURNING item starts as n repetitions of its picture symbol, n being the activator's
+                        // receiver length (§2023:13.18.2.4 GR1b) — OoSignatureNodes's trailing parameter.
+                        activation.Add(RootLocal(b, ownStorage, b.New(RuntimeRefs.String.New_Char_Int32, b.Constant(new PrimitiveType(Primitive.Char), ActivatedFormalEmitter.AnyLengthFillChar(anyPic)),
+                                Trailing(RetLenParam)),
+                            $"LINKAGE {root.CobolName} (ANY LENGTH RETURNING — n is the activator's, §2023:13.18.2.4 GR1 b))"));
+                    else
+                        activation.Add(RootLocal(b, ownStorage, fields.RootDeclNode(root).Init, $"LINKAGE {root.CobolName} (§2023:14.2.3 GR6)"));
                 }
-                // A NON-canonical Tier-B member is a WINDOW over that backing, never a second storage — the same
-                // skip ProgramEmitter's LOCAL-STORAGE loop makes (one rule, three loops). Without it a method-scoped view root
-                // would declare its OWN local, splitting one §2023:13.18.44 storage area in two.
-                // An ADDRESS-OF-taken LINKAGE formal (method arm): its storage is the per-activation
-                // StorageCell ActivationPointerSeeds just re-seeded with the initial image (§2023:14.2.3 GR6 for the RETURNING
-                // item and an omitted formal), so a PRESENT formal copies the argument into that cell — the same
-                // boundary copy every other formal takes, into the one storage its ADDRESS OF names (§2023:8.4.3.11.4 GR1).
-                if (root.Class is { Tier: RedefinesTier.StringCanonical, IsCellBacked: true } cellCls && ReferenceEquals(cellCls.Canonical, root))
-                {
-                    if (formal is not null)
-                        activation.Add(b.Commented(b.If(Present(formal), b.Block(MethodCellFormalStore(root, CarrierValue(formal)))),
-                            $"LINKAGE formal {root.CobolName} (BY REFERENCE copy-in to its addressable cell, §2023:14.2.3 GR8)"));
-                    continue;
-                }
-                if (root.Class is { Tier: RedefinesTier.StringCanonical }) continue;
-                var (type, init) = fields.RootDeclNode(root);
-                var ownStorage = LocalRootSegment.ForField(ActivationLocalOf(root), root);   // the root's own storage
-                if (formal is null && root is { IsAnyLength: true, Pic: { } anyPic })
-                    // An ANY LENGTH RETURNING item starts as n repetitions of its picture symbol, n being the activator's
-                    // receiver length (§2023:13.18.2.4 GR1b) — OoSignatureNodes's trailing parameter.
-                    activation.Add(RootLocal(b, ownStorage, b.New(RuntimeRefs.String.New_Char_Int32, b.Constant(new PrimitiveType(Primitive.Char), ActivatedFormalEmitter.AnyLengthFillChar(anyPic)),
-                            Trailing(RetLenParam)),
-                        $"LINKAGE {root.CobolName} (ANY LENGTH RETURNING — n is the activator's, §2023:13.18.2.4 GR1 b))"));
-                else if (formal is null)
-                    activation.Add(RootLocal(b, ownStorage, init, $"LINKAGE {root.CobolName} (§2023:14.2.3 GR6)"));
-                else if (root.IsGroup)
-                {
-                    // The image crossing: construct (arrays allocated), then distribute the caller's image
-                    // through ⛔ THE ONE GROUP-IMAGE STORE (the capability-consulting store), never `FromImage` spelled directly: a method
-                    // DECLARING a group with a POINTER leaf as a formal has no image codec, and a merely-DECLARED method must still compile.
-                    activation.Add(RootLocal(b, ownStorage, init, $"LINKAGE formal {root.CobolName} (group — image crossing)"));
-                    var rootPlace = MethodRootPlace(root);
-                    var value = CarrierValue(formal);
-                    // §2023:8.5.1.12's component carrier — the variable-length twin of the image distribution, through the SAME ONE channel; a bit / national group receives its
-                    // ELEMENTARY value through the CALL boundary's ONE write (the twin of MethodBoundaryValue's arm); a strong group with no character image is rebuilt from its
-                    // leaf vector.
-                    var copyIn = OoVarGroupCarried(root) ? tree.Places.WriteVarGroupImage(rootPlace, value, "OO method LINKAGE formal copy-in of", formalStorage: true)
-                        : root.IsAsIfElementary ? U.Call.BoundaryStore(rootPlace, value)
-                        : ActivationCrossing.LeafCarried(root) ? tree.Places.WriteGroupLeaves(rootPlace, value)
-                        : tree.Places.WriteFullGroupImage(rootPlace, value, "OO method LINKAGE formal copy-in");
-                    activation.Add(b.If(Present(formal), b.Block(copyIn)));
-                }
-                else
-                    // An ACTIVE-CLASS formal crosses as the universal type and is viewed as the containing class here — GR22 e) guarantees the invoker's class is that class or
-                    // a subclass.
-                    activation.Add(RootLocal(b, ownStorage,
-                        b.Conditional(Omitted(formal), init, OoIsActiveClassFormal(root) ? b.Convert(CarrierValue(formal), type, ConversionKind.Reference)
-                            : NumericAs(root, CarrierValue(formal), type)),
-                        $"LINKAGE formal {root.CobolName} (BY REFERENCE copy-in; omitted → initial state)"));
+                // A present formal takes its argument's value into that storage, whichever it is; an omitted one keeps the initial state (§2023:14.9.23.4 GR9, GR10).
+                if (formal is not null)
+                    activation.Add(b.Commented(b.If(Present(formal), b.Block(MethodBoundaryStore(root, MethodRootPlace(root), CarrierValue(formal)))),
+                        $"LINKAGE formal {root.CobolName} (BY REFERENCE copy-in, §2023:14.2.3 GR8)"));
             }
             foreach (var root in m.Binding!.LocalRoots)
             {
@@ -1199,9 +1130,9 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
                 // An AREA formal laid over its argument's own cell has no copy; one that took a fresh cell stores it back.
                 // No copy-out for an omitted formal: there is no argument, and the caller's slot is a placeholder.
                 copyOut.Add(f.IsArea
-                    ? b.Commented(b.If(b.Logical(LogicalOp.AndAlso, Present(f), Fresh(f)), b.Block(StoreCarrier(f, MethodCellFormalLoad(f.Item)))),
+                    ? b.Commented(b.If(b.Logical(LogicalOp.AndAlso, Present(f), Fresh(f)), b.Block(StoreCarrier(f, MethodBoundaryValue(f.Item, MethodRootPlace(f.Item), "OO method BY REFERENCE copy-out")))),
                         "BY REFERENCE store-back of a fresh area (§2023:14.2.3 GR8)")
-                    : b.Commented(b.If(Present(f), b.Block(StoreCarrier(f, MethodBoundaryValue(fields, f.Item, "OO method BY REFERENCE copy-out")))),
+                    : b.Commented(b.If(Present(f), b.Block(StoreCarrier(f, MethodBoundaryValue(f.Item, MethodRootPlace(f.Item), "OO method BY REFERENCE copy-out")))),
                         "BY REFERENCE copy-out of a formal whose area no cell carries (see DataBinder.CellCanCarry)"));
             }
             if (m.Binding!.EntryPc <= m.Binding!.EndPc || mDecls.Count > 0)
@@ -1308,7 +1239,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
             // crossing type (an object reference of an overriding method, OoSignatureNodes.ReturnProjection) converts at the return.
             if (m.Binding!.Returning is { } r)
             {
-                var result = MethodBoundaryValue(fields, r, "OO method RETURNING delivery");
+                var result = MethodBoundaryValue(r, MethodRootPlace(r), "OO method RETURNING delivery");
                 var projected = OoSignatureNodes.ReturnProjection(m);
                 activation.AddRange(U.Call.AnswerLength(r, () => Trailing(OoSignatureNodes.ResultLengthParam)));
                 activation.Add(b.Commented(b.Return(EmitTypeText.Same(projected, OoSignatureNodes.CrossingType(r)) ? result : b.Convert(result, projected, ConversionKind.Reference)),
