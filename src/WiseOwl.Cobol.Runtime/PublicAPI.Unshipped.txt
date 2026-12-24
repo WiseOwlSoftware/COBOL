@@ -241,6 +241,8 @@ WiseOwl.Cobol.Runtime.AsyncMessaging
 WiseOwl.Cobol.Runtime.BASE.__SUPER_4_BASE___FactoryObject() -> WiseOwl.Cobol.Runtime.CobolObject?
 WiseOwl.Cobol.Runtime.CellPointer.Extent.get -> int?
 WiseOwl.Cobol.Runtime.CellPointer.Extent.init -> void
+WiseOwl.Cobol.Runtime.CobolArg.Asked.get -> WiseOwl.Cobol.Runtime.ResultLength?
+WiseOwl.Cobol.Runtime.CobolArg.Asked.init -> void
 WiseOwl.Cobol.Runtime.CobolDec.AdjustedExponent.get -> int
 WiseOwl.Cobol.Runtime.CobolDec.IsWithinSidiRange.get -> bool
 WiseOwl.Cobol.Runtime.CobolDec.ToSidi(WiseOwl.Cobol.Runtime.CobolRounding intermediate = WiseOwl.Cobol.Runtime.CobolRounding.Truncation) -> WiseOwl.Cobol.Runtime.CobolDec
@@ -676,6 +678,12 @@ WiseOwl.Cobol.Runtime.Globalization.LocaleTag.IsWellFormed.get -> bool
 WiseOwl.Cobol.Runtime.Globalization.LocaleTag.Language.get -> string!
 WiseOwl.Cobol.Runtime.Globalization.MonetaryFacts.GroupSizes.get -> System.Collections.Immutable.ImmutableArray<int>
 WiseOwl.Cobol.Runtime.GroupAtom.HoldsVariableElements.get -> bool
+WiseOwl.Cobol.Runtime.ResultLength
+WiseOwl.Cobol.Runtime.ResultLength.Answer(WiseOwl.Cobol.Runtime.Occurrence count, int minimum, int maximum, int elementBits) -> void
+WiseOwl.Cobol.Runtime.ResultLength.AnswerCapacity(long capacity) -> void
+WiseOwl.Cobol.Runtime.ResultLength.Occurrences(int minimum, int maximum, int elementBits) -> long
+WiseOwl.Cobol.Runtime.ResultLength.ResultLength() -> void
+static WiseOwl.Cobol.Runtime.CobolArgAdapt.AskedLength(WiseOwl.Cobol.Runtime.CobolArg? ret) -> WiseOwl.Cobol.Runtime.ResultLength?
 static WiseOwl.Cobol.Runtime.CobolArgAdapt.Selected(long position, WiseOwl.Cobol.Runtime.ManagedPointer<string!>! view, int width) -> WiseOwl.Cobol.Runtime.ManagedPointer<string!>!
 static WiseOwl.Cobol.Runtime.CobolArgAdapt.Selected<T>(long position, WiseOwl.Cobol.Runtime.ManagedPointer<T>! view) -> WiseOwl.Cobol.Runtime.ManagedPointer<T>!
 static WiseOwl.Cobol.Runtime.CobolBool.Selected(string! bits, int count) -> string!
@@ -2303,6 +2311,3 @@ WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.BeginArguments() -> int
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.EndArguments(int outer) -> void
 WiseOwl.Cobol.Runtime.IO.CobolReport.CodeInForce(int positions) -> string!
 static WiseOwl.Cobol.Runtime.ProgramRegistry.ModuleNotAvailable(int standIn) -> System.Exception!
-WiseOwl.Cobol.Runtime.ReturnedCount
-static WiseOwl.Cobol.Runtime.ReturnedCount.Deliver(WiseOwl.Cobol.Runtime.Occurrence count) -> void
-static WiseOwl.Cobol.Runtime.ReturnedCount.Receive() -> long

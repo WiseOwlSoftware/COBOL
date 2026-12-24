@@ -1308,7 +1308,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
             {
                 var result = MethodBoundaryValue(fields, r, "OO method RETURNING delivery");
                 var projected = OoSignatureNodes.ReturnProjection(m);
-                activation.AddRange(U.Call.DeliveredCount(r));
+                activation.AddRange(U.Call.AnswerLength(r, () => Parameter(OoSignatureNodes.ResultLengthIndex(m, parameters.Length))));
                 activation.Add(b.Commented(b.Return(EmitTypeText.Same(projected, OoSignatureNodes.CrossingType(r)) ? result : b.Convert(result, projected, ConversionKind.Reference)),
                     "the invocation result (§2023:14.9.23.4 GR8)"));
             }

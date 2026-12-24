@@ -51,7 +51,9 @@ internal sealed partial class CallEmitter(EmitContext ctx, PlaceTable places, Nu
         // §2023:14.9.4.3 SR5, SR9: receiving operands; the argument of a function is a sending one (docs/conformance D-DYNREF)
         stmts.AddRange(Tree.Places.ReferenceElements(receivers, c.IsFunction ? AccessDir.Sending : AccessDir.Receiving));
         // §2023:14.9.4.4 GR3d's ACTIVATING half: this statement's TURN state.
-        var invocation = b.Do(Invocation(c, argMismatchChecking: EnabledProgramNames().Contains("EC-PROGRAM-ARG-MISMATCH")));
+        var length = AskLength(c.Returning);
+        var invocation = b.Do(Invocation(c, argMismatchChecking: EnabledProgramNames().Contains("EC-PROGRAM-ARG-MISMATCH"), length?.Asked));
+        ImmutableArray<EmitStmt> activated = length is null ? [invocation] : [length.Declaration, invocation, length.Received];
         var ecProg = EnabledProgramNames();
         // ── §2023:14.9.4.4 GR3h/GR3i: the CALL statement's exception partition. ON EXCEPTION is the ONLY phrase that diverts a failed activation: GR3h item 1 names it,
         // and §2023:14.6.13.1.3 #1 admits only "a conditional phrase WITHOUT the NOT phrase", so a CALL with only NOT ON EXCEPTION behaves exactly like one with no phrase.
@@ -61,8 +63,7 @@ internal sealed partial class CallEmitter(EmitContext ctx, PlaceTable places, Nu
         if (!hasOn && ecProg.Count == 0 && ecOther.Count == 0)
         {
             // Nothing catches: the condition leaves the statement and takes §2023:14.6.13.1. A NOT ON phrase is reached only by a normal return (GR3i).
-            stmts.Add(invocation);
-            stmts.AddRange(ArrivedCount(c.Returning));
+            stmts.AddRange(activated);
             stmts.AddRange(ElementReturned());
             stmts.AddRange(brackets.Settle(receivers));
             stmts.AddRange(EmitActivationReturned(c, out var propagatedBare, reportRaised: c.NotOnException is not null));
@@ -77,7 +78,6 @@ internal sealed partial class CallEmitter(EmitContext ctx, PlaceTable places, Nu
         // §2023:14.6.13.1, never to ON EXCEPTION; so the SET is settled after the try, on a successful return only.
         Local? called = brackets.Settles(receivers) ? b.NewLocal(NameStems.CallSucceeded.At(id), Bool) : null;
         if (called is not null) stmts.Add(b.LocalDecl(called, b.Constant(Bool, false)));
-        ImmutableArray<EmitStmt> activated = [invocation, .. ArrivedCount(c.Returning)];
         var body = b.Block(called is null ? activated : [.. activated, b.Do(b.Store(b.LocalAt(called), b.Constant(Bool, true)))]);
         // The arms, in the ONE order that keeps each reachable (a narrower filter precedes a broader one): 1. enabled EC-PROGRAM-* / EC-EXTERNAL-* (status set, then the phrase,
         // item 1, or the declaratives, item 2); 2. enabled non-EC-PROGRAM carriers (status set, then the declaratives ALWAYS, item 2's second disjunct); 3. UNenabled
@@ -146,7 +146,7 @@ internal sealed partial class CallEmitter(EmitContext ctx, PlaceTable places, Nu
     /// EC-FUNCTION-NOT-FOUND; a name — a literal, an identifier's value at CALL time (GR3b, read once per GR3a), or a function-prototype's externalized name — through
     /// <c>ProgramRegistry.CallProgram</c>. ⛔ GR3d's activating half rides EVERY arm. A function-pointer activation states no program-specifiers and no EC-SIZE-TRUNCATION state:
     /// the function-pointer boundary takes neither (<c>ProgramRegistry.CallFunctionPointer</c>).</summary>
-    private EmitExpr Invocation(BoundCallProgram c, bool argMismatchChecking)
+    private EmitExpr Invocation(BoundCallProgram c, bool argMismatchChecking, Local? asked)
     {
         var tree = Tree;
         var b = tree.Builder;
@@ -162,7 +162,7 @@ internal sealed partial class CallEmitter(EmitContext ctx, PlaceTable places, Nu
         var callerPath = CallerPath(c.ScopePath);
         var args = ArgsArray(c, describe);
         var returning = c.Returning is { } rp
-            ? (EmitExpr)b.New(RuntimeRefs.Nullable_1.New.On(ArgType), ReturningArg(rp, describe ? c.ReturningDescription : null))
+            ? (EmitExpr)b.New(RuntimeRefs.Nullable_1.New.On(ArgType), ReturningArg(rp, describe ? c.ReturningDescription : null, asked))
             : b.Constant(NullableArg, null);
         bool landsAtRunTime = LandsAtRunTime(c);
         var siteArgMismatch = b.Constant(Bool, argMismatchChecking);
@@ -202,16 +202,17 @@ internal sealed partial class CallEmitter(EmitContext ctx, PlaceTable places, Nu
     /// receiver's fixed CHARACTER LENGTH (<see cref="BoundaryLength(Place)"/>), §2023:14.8.3.3's same-PICTURE rule for the one boundary fact a string carrier does not carry
     /// itself, and, at a site that describes its operands, the receiver's §2023:14.8.3 <paramref name="description"/>; a receiver whose values ride managed slots states its
     /// AREA, the storage §2023:14.6.5's delivery places the result in.</summary>
-    private EmitExpr ReturningArg(Place rp, ActivationDescription? description)
+    private EmitExpr ReturningArg(Place rp, ActivationDescription? description, Local? asked)
     {
         var b = B;
         var carrier = RefCarrier(rp);
         var (profile, atoms) = PlaceDescription(rp);
-        return b.New(RuntimeRefs.CobolArg.New, Mode(CobolPassMode.Reference), AsPointer(carrier), NullableProfileOf(profile), atoms ?? b.Constant(AtomArray, null),
+        var item = b.New(RuntimeRefs.CobolArg.New, Mode(CobolPassMode.Reference), AsPointer(carrier), NullableProfileOf(profile), atoms ?? b.Constant(AtomArray, null),
             b.Constant(Int, BoundaryLength(rp)),
             description is null ? b.Constant(RuntimeRefs.Types.ActivationDescription, null) : DescribedItem(rp, description),
             (rp.DescribedItem is { } g && ActivationCrossing.LeafCarried(g) ? ArgumentAreaNode(rp) : null) ?? b.Constant(RuntimeRefs.Types.CellPointer, null),
             b.Constant(NullableSending, null));
+        return asked is null ? item : b.CloneWith(item, b.PropertyInit(RuntimeRefs.CobolArg.Asked, b.Load(b.LocalAt(asked))));
     }
 
     /// <summary>⛔ THE DESCRIPTION OF AN ARGUMENT OR A RETURNING ITEM COMPARED AT RUN TIME (a CALL located by name, a universal INVOKE): <paramref name="description"/> as the
@@ -257,22 +258,51 @@ internal sealed partial class CallEmitter(EmitContext ctx, PlaceTable places, Nu
     /// <inheritdoc cref="EcEmitter.ElementReturned"/>
     public ImmutableArray<EmitStmt> ElementReturned() => ec.ElementReturned();
 
-    /// <summary>The activating half of a count delivered beside its result (<see cref="OdoModel.CountLeftBehind"/>; ISO §2023:14.6.5,
-    /// §2023:13.18.38.4 GR8 a): stored into the count item of the result's temporary, first thing after the activation, before another activation
-    /// can deliver one. Nothing for any other RETURNING operand.</summary>
-    internal ImmutableArray<EmitStmt> ArrivedCount(Place? returning) =>
-        returning is not null && OdoModel.ArrivingCount(returning.Item) is { } count
-            ? [Tree.Places.WriteCarrier(places.Of(count) ?? throw new InvalidOperationException($"the count item of the result '{returning.Item.DisplayName}' has no place"),
-                NumValue.Widened(B, B.Call(RuntimeRefs.ReturnedCount.Receive, null))!)]
-            : [];
+    /// <summary>⛔ THE ACTIVATING HALF OF A RESULT'S LENGTH: the question an activation passes when data-name-1 of its result's temporary is not in the content
+    /// (<see cref="OdoModel.ArrivingCount"/>; ISO §2023:14.6.5, §2023:13.18.38.4 GR8 a), or null for any other RETURNING operand. The question is a local of this activation,
+    /// so its answer is this activation's.</summary>
+    internal LengthQuestion? AskLength(Place? returning)
+    {
+        if (returning is null || OdoModel.ArrivingCount(returning.Item) is not { } count) return null;
+        var asked = B.NewLocal(ctx.Names.Next(NameStems.ResultLength), RuntimeRefs.Types.ResultLength);
+        return new(asked, B.LocalDecl(asked, B.New(RuntimeRefs.ResultLength.New)),
+            Tree.Places.WriteCarrier(places.Of(count) ?? throw new InvalidOperationException($"the count item of the result '{returning.Item.DisplayName}' has no place"),
+                NumValue.Widened(B, B.Call(RuntimeRefs.ResultLength.Occurrences, B.Load(B.LocalAt(asked)), TableBounds(OccursDepending(returning.Item))))!));
+    }
 
-    /// <summary>The activated half: data-name-1's value as the element ends, delivered beside the content of <paramref name="returning"/>, its RETURNING item,
-    /// when the item leaves it behind. The value is delivered as it is: whether it lies within the table's bounds is asked where the result is referenced
-    /// (§2023:13.18.38.4 GR7).</summary>
-    internal ImmutableArray<EmitStmt> DeliveredCount(DataItem returning) =>
-        !OdoModel.CountLeftBehind(returning) ? []
-        : places.Of(returning) is OdoGroupPlace group ? [B.Do(B.Call(RuntimeRefs.ReturnedCount.Deliver, null, Tree.Places.CountOf(group)))]
-        : throw new InvalidOperationException($"the RETURNING item '{returning.DisplayName}' has no place that reads its DEPENDING ON item");
+    /// <summary>One activation's question how much of its result is in use (<see cref="AskLength"/>).</summary>
+    /// <param name="Asked">The local that holds it, passed with the activation.</param>
+    /// <param name="Declaration">Its declaration, before the activation.</param>
+    /// <param name="Received">The store of the answer into data-name-1 of the result's temporary, after the activation.</param>
+    internal sealed record LengthQuestion(Local Asked, EmitStmt Declaration, EmitStmt Received);
+
+    /// <summary>⛔ THE ACTIVATED HALF: the element that ends with <paramref name="returning"/> as its RETURNING item answers the question <paramref name="asked"/> it was
+    /// handed, when one was. Every occurs-depending RETURNING item answers, wherever its data-name-1 is, because the activating element may see another description of it
+    /// (§2023:9.3.8.2.3). The count is read only for an answer, and stated as it is: whether it lies within the table's bounds is asked where the result is
+    /// referenced (§2023:13.18.38.4 GR7). An item that ends in a dynamic-capacity table answers with its capacity, the count of an occurs-depending table it corresponds to
+    /// (§2023:8.5.1.12.3). Any other item has one length and answers nothing.</summary>
+    internal ImmutableArray<EmitStmt> AnswerLength(DataItem returning, Func<EmitExpr> asked)
+    {
+        var question = B.NewLocal("__asked", RuntimeRefs.Types.ResultLength);
+        EmitExpr Question() => B.Load(B.LocalAt(question));
+        Call? answer = null;
+        if (DataItem.OdoTableBeneath(returning) is not null)
+        {
+            var group = OccursDepending(returning);
+            answer = B.Call(RuntimeRefs.ResultLength.Answer, Question(), [Tree.Places.CountOf(group), .. TableBounds(group)]);
+        }
+        else if (OdoModel.TrailingDynamicTable(returning) is { } dynamicTable)
+            answer = B.Call(RuntimeRefs.ResultLength.AnswerCapacity, Question(), Tree.Places.Read(places.CapacityOf(dynamicTable)
+                ?? throw new InvalidOperationException($"the dynamic-capacity table '{dynamicTable.DisplayName}' of a result has no place that reads its capacity")));
+        return answer is null ? [] : [B.LocalDecl(question, asked()), B.If(B.IsNull(Question(), negated: true), B.Block(B.Do(answer)))];
+    }
+
+    private OdoGroupPlace OccursDepending(DataItem group) => places.Of(group) as OdoGroupPlace
+        ?? throw new InvalidOperationException($"the result '{group.DisplayName}' has no place that reads its DEPENDING ON item");
+
+    /// <summary>The table's bounds and the bits of one occurrence, as both halves state them.</summary>
+    private ImmutableArray<EmitExpr> TableBounds(OdoGroupPlace group) =>
+        [B.Constant(Int, group.MinOccurs), B.Constant(Int, group.MaxOccurs), B.Constant(Int, group.ElemUnits * (BitLayout.BitsPerCharacter / group.PositionsPerCharacter))];
 
     // ── The activating statement's tail ────────────────────────────────────────────────────────
 
