@@ -3,7 +3,7 @@
  "rule-digest": "22b052922a63",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/CobolBool.cs#Sending",
- "test-ref": "conformance:cases/14.6.13.2-Incompatible-data/w70c_pb1117_item_identification_incompatible",
+ "derivation": "docs/CONFORMANCE.md#DRV-GR-A.2-p1",
  "editions": "2002,2014,2023",
- "notes": "Introduces the list of undefined elements; each effect is carried by the rows of the body rule the item references."
+ "notes": "CONFORMS on the informative derivation DRV-GR-A.2-p1 (docs/CONFORMANCE.md section 8). The sentence introduces the list of Annex A.2. Each undefined case is an item, with the rule it refers to. A program in such a case may have any outcome, so none can break the sentence. retired-witness: conformance:cases/14.6.13.2-Incompatible-data/w70c_pb1117_item_identification_incompatible (it shows another rule: this row states no obligation a program can observe)"
 }

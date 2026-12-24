@@ -278,6 +278,9 @@ public sealed class RefusalConsequenceTests
         const string data = "01 BO PIC 1(5).\n01 NU PIC 9(5).\n01 AN PIC X(5).";
         Reports("COBOL1627@10", Program(data, "    MOVE FUNCTION MAX(BO \"1\") TO AN."), 2002, 2014, 2023);
         Reports("COBOL1627@10 COBOL1639@10", Program(data, "    MOVE FUNCTION MAX(BO \"1\") TO AN NOWHERE."), 2002, 2014, 2023);
+        // No row of the table in §2023:15.59.1 is of class object or pointer either; each argument is a mistake of its own.
+        Reports("COBOL1627@9 COBOL1627@9", Program("01 OB USAGE OBJECT REFERENCE.\n01 PT USAGE POINTER.\n01 AN PIC X(5).", "").Replace("M0.\n", "M0. MOVE FUNCTION MAX(OB OB) TO AN.\n", StringComparison.Ordinal), 2002, 2014, 2023);
+        Reports("COBOL1627@9 COBOL1627@9", Program("01 OB USAGE OBJECT REFERENCE.\n01 PT USAGE POINTER.\n01 AN PIC X(5).", "").Replace("M0.\n", "M0. MOVE FUNCTION MIN(PT PT) TO AN.\n", StringComparison.Ordinal), 2002, 2014, 2023);
         // No argument here is of an excluded class, so the disagreement (AR2) is the mistake.
         Reports("COBOL1627@8", Program("01 NU PIC 9(5).\n01 AN PIC X(5).", "").Replace("M0.\n", "M0. MOVE FUNCTION MAX(NU \"1\") TO AN.\n", StringComparison.Ordinal), 85, 2002, 2014, 2023);
     }

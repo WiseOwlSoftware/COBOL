@@ -3,7 +3,7 @@
  "rule-digest": "9e402a1616b5",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Read",
- "test-ref": "conformance:cases/12.4.5.10-ORGANIZATION/pb327_national_line_sequential_fill",
+ "derivation": "docs/CONFORMANCE.md#DRV-GR-A.2-43",
  "editions": "2002,2014,2023",
- "notes": "Carried by §2023:14.9.30.4 GR14 (the annex cites General rule 17, which is stale; GR15 defines space padding for line sequential)."
+ "notes": "CONFORMS on the undefined-in-rule derivation DRV-GR-A.2-43 (docs/CONFORMANCE.md section 8). The part of the record area to the right of the last valid character is undefined, so no output can be required of a program that reads it. (The item cites General rule 17 of READ; the rule in the text is GR14, and GR15 defines the fill for a line sequential file, a row of its own.) The present witness, pb327_national_line_sequential_fill, shows GR15 and not this item. retired-witness: conformance:cases/12.4.5.10-ORGANIZATION/pb327_national_line_sequential_fill (it shows another rule: this row states no obligation a program can observe)"
 }
