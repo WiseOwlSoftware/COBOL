@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VII.4.4.4-2",
  "rule-digest": "4f07511cd1ed",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindRead; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindRead; src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundKeyedIo.cs#ReadKind",
  "test-ref": "conformance:cases/VII.4.4@1985-READ-STATEMENT/g85_f21_01",
+ "notes": "§1985:VII.4.4.4 GR2: READ NEXT accepted for a sequential file; without effect by the suite run. The code location is that of the linked rule (SR-14.9.30.3-8, GR-14.9.30.4-19).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

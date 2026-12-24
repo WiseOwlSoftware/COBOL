@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.21.4-3",
  "rule-digest": "453681a4439c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4",
  "test-ref": "conformance:cases/14.9.28-PERFORM/pb432_varying_brace_group; conformance:cases/14.9.28-PERFORM/pb440_perform_empty_range_85",
+ "notes": "§1985:VI.6.21.4 GR3: Definition of in-line and out-of-line PERFORM; both forms work.",
  "next": {
   "kind": "KEPT",
   "to": [

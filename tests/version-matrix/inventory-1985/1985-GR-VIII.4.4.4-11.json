@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VIII.4.4.4-11",
  "rule-digest": "11e913d6f5a4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#OpenCore; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#OpenCore; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Opened",
  "test-ref": "conformance:cases/VIII.4.4@1985-OPEN-STATEMENT/g85_bf21_04",
+ "notes": "§1985:VIII.4.4.4 GR11: \"When the EXTEND phrase is specified, the OPEN statement positions the file immediately after ...\" Observed at --std 85: EXTEND continued at 13 after 12, and at 11 after records 12 and 14 had been deleted: the highest currently existing record counts. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (GR-14.9.27.4-15).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

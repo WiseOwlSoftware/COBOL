@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.23.4-8",
  "rule-digest": "0426e34234d6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetConditionBinder.cs#BindSetCondition",
  "test-ref": "conformance:cases/VI.6.23@1985-SET-STATEMENT/g85_bf17_04",
+ "notes": "§1985:VI.6.23.4 GR8: Several condition-names are set in the order written; on one item the last wins.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

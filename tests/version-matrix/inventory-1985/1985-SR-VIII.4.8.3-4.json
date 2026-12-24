@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-VIII.4.8.3-4",
  "rule-digest": "524e352c4942",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#useStatement",
  "test-ref": "conformance:cases/VIII.4.8@1985-USE-STATEMENT/g85_bf27_05",
+ "notes": "§1985:VIII.4.8.3 SR4: \"The words ERROR and EXCEPTION are synonymous and may be used interchangeably.\" Observed at --std 85: ERROR and EXCEPTION are both accepted, with and without STANDARD, and gave the same behavior in one run. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (SR-14.9.49.3-6).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

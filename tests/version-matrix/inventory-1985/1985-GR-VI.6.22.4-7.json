@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.22.4-7",
  "rule-digest": "1efeaa06cbb8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SearchBinder.cs",
  "test-ref": "conformance:cases/14.9.37-SEARCH/l1_search_index_default; conformance:cases/14.9.37-SEARCH/l1_search_varying_index_data_item; conformance:cases/14.9.37-SEARCH/l1_search_varying_integer_item; conformance:cases/14.9.37-SEARCH/l1_search_varying_same_table_index; conformance:cases/14.9.37-SEARCH/l1_search_varying_other_table_index",
+ "notes": "§1985:VI.6.22.4 GR7: Without VARYING the first index-name is used and the others are unchanged.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

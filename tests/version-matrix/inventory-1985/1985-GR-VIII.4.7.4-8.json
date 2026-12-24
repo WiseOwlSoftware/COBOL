@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VIII.4.7.4-8",
  "rule-digest": "b3801416fe92",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#InvalidateFilePosition; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Unsuccessful; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#StartOpenModeGuard; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#StartFail; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#StartFail",
  "test-ref": "conformance:cases/14.9.30-READ/pb359_unsuccessful_read_start_position",
+ "notes": "§1985:VIII.4.7.4 GR8: \"Following the unsuccessful execution of a START statement, the file position indicator is set ...\" Observed at --std 85: READ NEXT after an unsuccessful START gave 46. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (GR-14.9.41.4-7).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

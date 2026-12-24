@@ -3775,7 +3775,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         {
             // Screen and fold EVERY operand (never short-circuit): a list with two bad operands draws two
             // diagnostics, the way the Format-1 multi-operand screen already does.
-            if (RawValueOperandText(op, where) is { } raw) raws.Add(raw);
+            if (RawValueOperandText(op, where, LiteralPosition.ReportValue) is { } raw) raws.Add(raw);
             else ok = false;
         }
         return ok ? raws : null;
@@ -3792,6 +3792,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         public static readonly LiteralPosition Value = new("the VALUE operand",
             "every format of the VALUE clause writes literal-n", "§1985:VI.5.15.2", "§2023:13.18.63.2", "§2002:13.16.61.1",
             "§2014:13.18.63.1");
+        /// <summary>The literal of a report group description entry's VALUE clause, whose format COBOL-85 prints in the Report Writer module.</summary>
+        public static readonly LiteralPosition ReportValue = Value with { Cite1985 = "§1985:XIII.3.22.2" };
         // The EDITING phrase and SUPPRESS WHEN begin at 2023: their one citation is the edition where each begins.
         public static readonly LiteralPosition Editing = new("the PICTURE EDITING operand",
             "the EDITING phrase writes literal-1, literal-2 and literal-3", "§2023:13.18.40.2 Format 1", "§2023:13.18.40.2 Format 1",

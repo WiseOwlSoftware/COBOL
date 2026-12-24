@@ -1,7 +1,10 @@
 {
  "rule-id": "1989-RV-A.2.46.3-1",
  "rule-digest": "b86ad5341dfa",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#Format21",
  "test-ref": "conformance:cases/A.2.46@1985-WHEN-COMPILED-FUNCTION/g85_f40_01",
+ "notes": "§1989:A.2.46.3 RV1 \"The character positions returned, numbered from left to right, are: ...\" 21 positions as the table says, offset right; the one departure is an offset beyond +13 or -12 hours, where the true offset is given outside the table range. That offset was not produced here (the clock pin does not reach the compiler). Documented: docs/conformance/9.1/1989-RV-A.2.46.3-1.md, docs/conformance/3/D-UTC-OFFSET.md (it covers WHEN-COMPILED at each edition). The linked RV-15.99.3-1 is itself DOCUMENTED-NON-SUPPORT and the sibling 1989-RV-A.2.11.3-1 is recorded so. Link right: the linked rule has the same effect on a 1985 program.",
  "next": {
   "kind": "KEPT",
   "to": [

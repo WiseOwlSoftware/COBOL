@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-IV.4.2.2.2.3-L2.1",
  "rule-digest": "0b347e335981",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundTree.cs#BoundAllLiteral; src/WiseOwl.Cobol.Runtime/Values/Text/CobolString.cs#SpliceInto; src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs#MoveEmitter; src/WiseOwl.Cobol.Lowering/Roslyn/PlaceTree.cs#WriteFill",
  "test-ref": "conformance:cases/8.3.3.6-Figurative-constant-values/pb1655_all_literal_refmod_receiver",
+ "notes": "§1985:IV.4.2.2.2.3 GRL2.1: \"When a figurative constant is specified in a VALUE clause, or when a figurative constant is associated with another data item (e.g., when ...\" Observed at --std 85: repeated and truncated right before JUSTIFIED (ALL \"ABC\" to a JUSTIFIED X(5) gives ABCAB, \"ABC\" gives two spaces and ABC), ALL \"XY\" to X(1) gives X. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (GR-8.3.3.6.4-2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

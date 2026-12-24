@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-VIII.4.3.3-1",
  "rule-digest": "79e2e6fd29c4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#ScreenForbiddenPhrase",
  "test-ref": "conformance:cases/14.9.10-DELETE/delete-record-invalid-key-sequential-access",
+ "notes": "§1985:VIII.4.3.3 SR1: \"The INVALID KEY and the NOT INVALID KEY phrases must not be specified for ...\" Observed at --std 85: each phrase is refused in sequential access (also when ACCESS is omitted) and accepted in random and dynamic access; DELETE without phrases is accepted. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (SR-14.9.10.3-2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

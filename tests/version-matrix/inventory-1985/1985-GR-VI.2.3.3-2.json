@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.2.3.3-2",
  "rule-digest": "0e350e6bebf9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SourceUnitShape.cs#Screen; src/WiseOwl.Cobol.Compiler/Validation/EndMarkerPass.cs#ScreenPrograms",
  "test-ref": "conformance:cases/VI.2.3@1985-STRUCTURE/g85_f05_01",
+ "notes": "§1985:VI.2.3.3 GR2: \"All separately compiled source programs in a sequence of programs must be terminated by an end program header except for the last program ...\" Observed at --std 85: separate programs with a header on all but the last compile; without the header on the first of two they are refused. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (SR-10.7.3-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

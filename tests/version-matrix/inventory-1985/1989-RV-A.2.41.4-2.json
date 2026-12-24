@@ -1,7 +1,10 @@
 {
  "rule-id": "1989-RV-A.2.41.4-2",
  "rule-digest": "2a2f5c4e0c3f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Dec.cs#StdDevDec; src/WiseOwl.Cobol.Lowering/Emit/FunctionRecipe.cs#Binary64Intake",
  "test-ref": "conformance:cases/15.74.4-Returned-value-rule/pb1565_variadic_exact_argument_list; conformance:cases/15.84.4-Returned-value-rules/float_intrinsic",
+ "notes": "§1989:A.2.41.4 RV2 \"The returned value is calculated as follows: a. The difference between each argument-1 value ...\" (1 2 3 4), the eight-value series = 2, one value 0, a DEPENDING table of one occurrence 0. Link right: the linked rule has the same effect on a 1985 program.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

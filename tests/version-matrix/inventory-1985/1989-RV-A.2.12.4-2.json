@@ -1,7 +1,10 @@
 {
  "rule-id": "1989-RV-A.2.12.4-2",
  "rule-digest": "490073a7d50f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#DateOfInteger; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#IntArg",
  "test-ref": "conformance:cases/15.22.4-Returned-value-rules/l1_date_of_integer_standard_form",
+ "notes": "§1989:A.2.12.4 RV2 \"The returned value is in the form (YYYYMMDD) where YYYY represents a year in ...\" 12 dates from 1601-01-01 to 9999-12-31 with leap and century years agree with an independent calendar; 3067672 gives 100000101. Link right: the linked rule has the same effect on a 1985 program.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

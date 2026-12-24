@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.11.4-8",
  "rule-digest": "9cce72409f6f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/DivideRemainderEmitter.cs#EmitDivideRemainder",
  "test-ref": "conformance:cases/VI.6.11@1985-DIVIDE-STATEMENT/g85_f04_04",
+ "notes": "§1985:VI.6.11.4 GR8: A size error on the quotient leaves both receivers unchanged; one on the remainder leaves only the remainder unchanged.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

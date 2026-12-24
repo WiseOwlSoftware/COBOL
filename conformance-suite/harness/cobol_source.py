@@ -2775,11 +2775,25 @@ def _class_ranges_of_characters(environment: list[Token]) -> list[Token]:
     return found
 
 
-def _search_all_reads(unit: SourceUnit, lookup: Callable[..., set[str] | None]) -> list[Token]:
-    """The SEARCH words of the SEARCH ALL statements of `unit` that name a table's nonnumeric key. Its results are
-    predictable only when "The data in the table is ordered in the same manner as described in the KEY IS phrase"
-    (§1985:VI.6.22.4 GR3a), and the order of a nonnumeric key is the program collating sequence's, so what the search
-    finds is the sequence's."""
+def _search_all_reads(unit: SourceUnit, lookup: Callable[..., set[str] | None], places: _Places,
+                      values: Callable[..., list[str] | None]) -> list[Token]:
+    """The SEARCH words of the SEARCH ALL statements of `unit` that name a table's nonnumeric key whose order the program
+    does not settle. Its results are predictable only when "The data in the table is ordered in the same manner as
+    described in the KEY IS phrase" (§1985:VI.6.22.4 GR3a), and the order of a nonnumeric key is the program collating
+    sequence's, so what the search finds is the sequence's. It is settled when the places the sequence fixes (`places`)
+    order every two values the occurrences of the key hold (`_literal_values`, `table`) and each of them against the
+    operand it is compared with."""
+    def settled(proc: list[Token], b: int) -> bool:
+        held = values(proc[b].upper, table=True)
+        if held is None or any(places.compare_values(x, y) is None for i, x in enumerate(held) for y in held[i + 1:]):
+            return False
+        k, _ = skip_parens(proc, b + 1)
+        while k < len(proc) and proc[k].text.upper() in ("IS", "EQUAL", "TO", "="):
+            k += 1
+        operand = _read_operand_starting(proc, k, lookup)
+        given = _operand_values(operand, values) if operand is not None else None
+        return given is not None and all(places.compare_values(x, y) is not None for x in held for y in given)
+
     keys = {name for sentence in _sentences(unit.data) for name, q in _key_names(sentence)
             if _is_nonnumeric_class(lookup(name, q))}
     proc = unit.procedure
@@ -2789,7 +2803,7 @@ def _search_all_reads(unit: SourceUnit, lookup: Callable[..., set[str] | None]) 
             end = j + 2
             while end < len(proc) and proc[end].kind != PERIOD and not (proc[end].kind == WORD and proc[end].upper == "END-SEARCH"):
                 end += 1
-            if any(b.kind == WORD and b.upper in keys for b in proc[j:end]):
+            if not all(settled(proc, b) for b in range(j, end) if proc[b].kind == WORD and proc[b].upper in keys):
                 found.append(t)
     return found
 
@@ -2864,7 +2878,7 @@ def ordering_issues(tokens: list[Token]) -> list[PortabilityIssue]:
                 elif level == 88:
                     reads += [(t, thru) for t in _thru_ranges_of_characters(
                         s, places, lambda j, o=owner: values(o) if o is not None else None)]
-            reads += [(t, "a SEARCH ALL of a nonnumeric key") for t in _search_all_reads(unit, lookup)]
+            reads += [(t, "a SEARCH ALL of a nonnumeric key") for t in _search_all_reads(unit, lookup, places, values)]
         for j, t in enumerate(proc):
             if t.kind == WORD and t.upper in ("SORT", "MERGE") and j + 1 < len(proc) and proc[j + 1].kind == WORD:
                 if _sort_reads_the_sequence(proc[j:_statement_after(proc, j)], lookup, environment, places, values):
@@ -3079,7 +3093,7 @@ def _fill(tokens: list[Token], width: int, justified: bool = False) -> str | Non
     return None
 
 
-def _literal_values(units: list[SourceUnit], k: int) -> Callable[[str], list[str] | None]:
+def _literal_values(units: list[SourceUnit], k: int) -> Callable[..., list[str] | None]:
     """A function giving, for a data-name of `units[k]`, every value the item can hold when the text of the program says so:
     its VALUE clause's and each literal MOVEd to it, each as the item's whole `width` characters (`_fill`); None for any
     other name. The item is an elementary alphanumeric (`X` or `A` picture) entry declared once in the unit, of the
@@ -3090,7 +3104,10 @@ def _literal_values(units: list[SourceUnit], k: int) -> Callable[[str], list[str
     of a group above it in the procedure division must be a read (`_moved_values`) or a MOVE of such a literal to it by its
     own name; any other statement may write it (ACCEPT, CALL USING, STRING, READ INTO, SET, ...). A sort file's item also
     needs every SORT and MERGE of the file to be a SORT with no USING, so the records released are the ones the program
-    builds. The values are all the item can hold; the order the statements run in is not followed."""
+    builds. The values are all the item can hold; the order the statements run in is not followed. With `table`, the item
+    is one of the occurrences of a table of one dimension and a fixed size instead (an OCCURS clause without DEPENDING on
+    it or on one group above it): each MOVE to it then names its occurrence by a literal, and with no VALUE clause every
+    occurrence has one, so none holds a value the program does not give."""
     unit = units[k]
     rows = _data_rows(unit)
     sentences = _sentences(unit.data)
@@ -3099,10 +3116,20 @@ def _literal_values(units: list[SourceUnit], k: int) -> Callable[[str], list[str
         declared[r.name] = declared.get(r.name, 0) + 1
     aliased = _aliased_names(units)
     proc = unit.procedure
-    cache: dict[str, list[str] | None] = {}
+    cache: dict[tuple[str, bool], list[str] | None] = {}
 
-    def clean(r: _Row) -> bool:
-        return not (_STORAGE_SHARING_WORDS & {t.upper for t in r.sentence}) and r.name not in aliased
+    def clean(r: _Row, table: bool) -> bool:
+        shares = _STORAGE_SHARING_WORDS - {"OCCURS"} if table else _STORAGE_SHARING_WORDS
+        return not (shares & {t.upper for t in r.sentence}) and r.name not in aliased
+
+    def occurrences(path: tuple[_Row, ...]) -> int | None:
+        """The number of occurrences of the one table on `path`, when its OCCURS clause fixes it, else None."""
+        tables = [r for r in path if any(t.kind == WORD and t.upper == "OCCURS" for t in r.sentence)]
+        if len(tables) != 1:
+            return None
+        words = [t.upper for t in tables[0].sentence]
+        size = words[words.index("OCCURS") + 1]
+        return int(size) if size.isdigit() and not {"DEPENDING", "TO"} & set(words) else None
 
     def sorts_build_their_records(file: str) -> bool:
         for j, t in enumerate(proc):
@@ -3111,9 +3138,13 @@ def _literal_values(units: list[SourceUnit], k: int) -> Callable[[str], list[str
                     return False
         return True
 
-    def of(name: str) -> list[str] | None:
+    def of(name: str, table: bool) -> list[str] | None:
         row = next((r for r in rows if r.name == name), None)
-        if row is None or declared[name] != 1 or not row.elementary or not all(clean(r) for r in (row, *row.groups)):
+        if row is None or declared[name] != 1 or not row.elementary or not all(
+                clean(r, table) for r in (row, *row.groups)):
+            return None
+        size = occurrences((row, *row.groups)) if table else 0
+        if size is None:
             return None
         sort_record = (row.section == "FILE" and row.file is not None
                        and sum(r.file == row.file and r.level == 1 for r in rows) == 1
@@ -3132,12 +3163,14 @@ def _literal_values(units: list[SourceUnit], k: int) -> Callable[[str], list[str
             if value:
                 return None
         else:
-            if len(value) != 1:
+            grouped = any(t.kind == WORD and t.upper == "VALUE" for g in row.groups for t in g.sentence)
+            if len(value) != 1 and not (table and not value and not grouped):
                 return None
-            at = value[0] + 1 + (words[value[0] + 1:value[0] + 2] == ["IS"])
-            if (filled := _fill(row.sentence[at:], width)) is None:
-                return None
-            initial.append(filled)
+            for v in value:
+                at = v + 1 + (words[v + 1:v + 2] == ["IS"])
+                if (filled := _fill(row.sentence[at:], width)) is None:
+                    return None
+                initial.append(filled)
         family = {name, *row.conditions} | {g.name for g in row.groups if g.name}
         owned = {r.at for r in (row, *row.groups)}
         owned |= {n for n, s in enumerate(sentences) if _level(s) == 88 and s[1].upper in row.conditions}
@@ -3145,25 +3178,31 @@ def _literal_values(units: list[SourceUnit], k: int) -> Callable[[str], list[str
                 t.kind == WORD and t.upper in family for n, s in enumerate(sentences) if n not in owned for t in s):
             return None
         justified = any(t.kind == WORD and t.upper in ("JUSTIFIED", "JUST") for t in row.sentence)
-        moved = _moved_values(proc, family, name, width, justified)
+        given: set[int] | None = set() if table else None
+        moved = _moved_values(proc, family, name, width, justified, given)
         if moved is None or (not initial and not moved):
+            return None
+        if given is not None and not initial and not given >= set(range(1, size + 1)):
             return None
         return list(dict.fromkeys(initial + moved))
 
-    def values(name: str) -> list[str] | None:
-        if name not in cache:
-            cache[name] = of(name)
-        return cache[name]
+    def values(name: str, table: bool = False) -> list[str] | None:
+        if (name, table) not in cache:
+            cache[name, table] = of(name, table)
+        return cache[name, table]
 
     return values
 
 
-def _moved_values(proc: list[Token], family: set[str], name: str, width: int, justified: bool) -> list[str] | None:
+def _moved_values(proc: list[Token], family: set[str], name: str, width: int, justified: bool,
+                  occurrences: set[int] | None = None) -> list[str] | None:
     """The values the statements of `proc` MOVE to the item `name` of `width` characters, `justified` when it has the
     JUSTIFIED clause (`_literal_values`, `_fill`), or None when
     a statement that mentions it, a condition-name of it or a group above it (`family`) is none of: a DISPLAY, IF,
     EVALUATE or SORT (which only read), a PERFORM without VARYING, a RELEASE with no FROM phrase or the sender of its
-    FROM phrase, or a MOVE that sends the mention or receives a literal into the item by its own name."""
+    FROM phrase, or a MOVE that sends the mention or receives a literal into the item by its own name. For a table's item
+    `occurrences` is given: a SEARCH without VARYING only reads it, each receiving mention has one integer literal as its
+    subscript, and the occurrences so filled are added to the set."""
     moved: list[str] = []
     for m, t in enumerate(proc):
         if not (t.kind == WORD and t.upper in family) or (m > 0 and proc[m - 1].kind == WORD and proc[m - 1].upper in ("OF", "IN")):
@@ -3178,6 +3217,8 @@ def _moved_values(proc: list[Token], family: set[str], name: str, width: int, ju
         words = [x.upper if x.kind == WORD else None for x in statement]
         if verb in ("DISPLAY", "IF", "EVALUATE", "SORT") or (verb == "PERFORM" and "VARYING" not in words):
             continue
+        if verb == "SEARCH" and occurrences is not None and "VARYING" not in words:
+            continue
         if verb == "RELEASE" and ("FROM" not in words or m - j > words.index("FROM")):
             continue
         if verb != "MOVE" or "TO" not in words:
@@ -3185,7 +3226,14 @@ def _moved_values(proc: list[Token], family: set[str], name: str, width: int, ju
         to = words.index("TO")
         if m - j < to:
             continue   # the sending operand is read
-        follows = proc[m + 1] if m + 1 < len(proc) else None
+        after = m + 1
+        if occurrences is not None:
+            subscript = [x.text for x in proc[after:after + 3]]
+            if len(subscript) != 3 or subscript[::2] != ["(", ")"] or not subscript[1].isdigit():
+                return None
+            occurrences.add(int(subscript[1]))
+            after += 3
+        follows = proc[after] if after < len(proc) else None
         if (t.upper != name or words[1] in ("CORRESPONDING", "CORR")
                 or (follows is not None and (follows.text == "(" or follows.upper in ("OF", "IN")))
                 or (value := _fill(statement[1:to], width, justified)) is None):

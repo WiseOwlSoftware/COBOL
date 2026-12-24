@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-XIII.4.5.4-15",
  "rule-digest": "cd2c67b6add9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseReelUnit; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseNoRewind; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Category",
  "derivation": "docs/CONFORMANCE.md#DRV-1985-GR-XIII.4.5.4-15",
+ "notes": "§1985:XIII.4.5.4 GR15 \"Upon successful execution of the OPEN statement, the current volume pointer is ...\". Observed at 85: a disk file has one volume; the observable part, writing at the end for EXTEND and at the start for OUTPUT, holds. Volume pointers need a reel device, which is documented as not provided. The code location is that of the linked rule (GR-14.9.27.4-19).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

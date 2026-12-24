@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-IX.4.4.4-4",
  "rule-digest": "50ce99c43360",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#Access; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Read; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindStart",
  "test-ref": "conformance:cases/IX.4.4@1985-OPEN-STATEMENT/g85_bf24_09",
+ "notes": "§1985:IX.4.4.4 GR4: statements in a mode that does not permit them give 47, 48 or 49; the permitted ones ran. The code location is that of the linked rule (GR-14.9.27.4-8).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

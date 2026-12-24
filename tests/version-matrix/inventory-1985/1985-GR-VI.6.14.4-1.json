@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.14.4-1",
  "rule-digest": "8d2eccd93bf3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ControlFlowBinder.cs#BindExit",
  "test-ref": "conformance:cases/14.9.14-EXIT/l1_exit_format1_common_endpoint",
+ "notes": "§1985:VI.6.14.4 GR1: EXIT has no effect at run time.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

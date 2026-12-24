@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.11.4-9",
  "rule-digest": "4065118918e1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/EcNameSetBinder.cs#EcWrap",
  "test-ref": "conformance:cases/VI.6.11@1985-DIVIDE-STATEMENT/g85_f04_05",
+ "notes": "§1985:VI.6.11.4 GR9: Pointer rule to the scope, ROUNDED, SIZE ERROR and arithmetic rules; each is exercised.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

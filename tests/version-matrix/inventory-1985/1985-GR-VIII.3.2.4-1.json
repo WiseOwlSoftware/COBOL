@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VIII.3.2.4-1",
  "rule-digest": "f5573691ab4a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindFileSection; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#Registration; src/WiseOwl.Cobol.Lowering/Verbs/FileRegistrationEmitter.cs#FileRegistration",
  "test-ref": "conformance:cases/VIII.3.2@1985-FILE-DESCRIPTION-ENTRY/g85_f17_05",
+ "notes": "§1985:VIII.3.2.4 GR1: \"A file description entry associates file-name-1 with a file connector.\" Observed at --std 85: each file description entry gave its file-name a connector; three FDs over one physical file kept separate positions and modes. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (GR-13.4.5.4-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

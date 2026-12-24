@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-VI.2.3.2-1",
  "rule-digest": "c6f61375a219",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SourceUnitShape.cs#Screen; src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#MakeUnit; src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#programUnit; src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#nestedProgram; src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#endProgramHeader; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIdentification.g4#commonProgramAttribute; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#methodDefinition",
  "test-ref": "conformance:cases/10.6-COBOL-compilation-group/pb1507-end-function-closes-program; conformance:cases/10.7-End-markers/pb988-function-definition-85",
+ "notes": "§1985:VI.2.3.2 SR1: \"The generic terms identification-division, environment-division, data-division, procedure-division, and end-program-header represent a ...\" Observed at --std 85: programs of two to four divisions with and without the header, nested and in sequence, compile and run. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (FMT-10.6.1, FMT-10.7.2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

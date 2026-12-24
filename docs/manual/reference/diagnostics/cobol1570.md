@@ -16,7 +16,7 @@ sidebar:
 - **Severity:** error
 - **Reported by:** the descriptor `value-numeric-edited-oversize`
 - **Rule:** ISO [§2023:13.18.63.3 SR4](../../../standard/2023/clause-13-18-63/#13-18-63-3-sr4)
-- **At `--std 85`:** [§1985:VI.5.15.3 SR3](../../../standard/1985/section-vi-5/#vi-5-15-3-sr3)
+- **At `--std 85`:** [§1985:VI.5.15.3 SR3](../../../standard/1985/section-vi-5/#vi-5-15-3-sr3) / [§1985:XIII.3.22.3 SR2](../../../standard/1985/section-xiii/#xiii-3-22-3-sr2)
 
 An alphanumeric edited-image literal in the VALUE clause of a numeric-edited item is checked against the PICTURE size, at every edition (ISO [§2023:13.18.63.3 SR4](../../../standard/2023/clause-13-18-63/#13-18-63-3-sr4): "Alphanumeric literals in the VALUE clause of an elementary item shall not exceed the size indicated by an explicit PICTURE clause"; a numeric-edited item of usage DISPLAY is of class alphanumeric) — a literal longer than the edited width is rejected. The national/alphanumeric class mismatch is the separate COBOL0898 check.
 <!-- /generated:summary -->

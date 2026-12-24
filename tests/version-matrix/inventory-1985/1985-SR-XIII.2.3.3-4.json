@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-XIII.2.3.3-4",
  "rule-digest": "b910692f3344",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlKeyRules.cs#Rules",
  "test-ref": "conformance:cases/12.4.5-File-control/pb773_legal_file_control_entries_85",
+ "notes": "§1985:XIII.2.3.3 SR4 \"The availability of specific clauses in the file control entry for a ...\". Observed at 85: the Sequential I-O clauses of the entry (RESERVE, ORGANIZATION, ACCESS, FILE STATUS) are accepted on a report file. The named suite cases were run at 85 and pass. The code location is that of the linked rule (SR-12.4.5.2-11).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

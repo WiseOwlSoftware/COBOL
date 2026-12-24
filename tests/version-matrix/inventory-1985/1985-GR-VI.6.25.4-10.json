@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.25.4-10",
  "rule-digest": "3f438fc696f1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#EmitString",
  "test-ref": "conformance:cases/VI.6.25@1985-STRING-STATEMENT/g85_bf02_04",
+ "notes": "§1985:VI.6.25.4 GR10: NOT ON OVERFLOW runs after a complete transfer; ON OVERFLOW is ignored.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

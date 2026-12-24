@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-IV.4.2.2.2.1.2-2",
  "rule-digest": "b0de0a0cd086",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#STR_BODY; src/WiseOwl.Cobol.Frontend/Common/CobolLiteral.cs#Decode; src/WiseOwl.Cobol.Frontend/Common/CobolLiteral.cs#SplitLiteral",
  "test-ref": "conformance:cases/IV.4.2.2.2.1@1985-Nonnumeric-Literals/g85_f03_03",
+ "notes": "§1985:IV.4.2.2.2.1.2 SR2: \"If character-1 is to represent the quotation mark, two contiguous quotation mark characters must be used to represent a single occurrence ...\" Observed at --std 85: \"A\"\"B\" and \"\"\"\" give one quotation mark for each pair; an apostrophe-delimited literal is refused at 85. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (SR-8.3.3.2.3-3, SR-8.3.3.2.3-4).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VIII.4.3.4-6",
  "rule-digest": "f84fc3eada64",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Delete; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#Delete",
  "test-ref": "conformance:cases/VIII.4.3@1985-DELETE-STATEMENT/g85_bf30_03",
+ "notes": "§1985:VIII.4.3.4 GR6: \"The file position indicator is not affected by the execution of a DELETE statement.\" Observed at --std 85: DELETE of the record START had selected, and of the last read one, left READ NEXT to return the next existing record. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (GR-14.9.10.4-9).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

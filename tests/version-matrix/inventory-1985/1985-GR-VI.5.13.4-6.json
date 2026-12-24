@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.5.13.4-6",
  "rule-digest": "995ba4f93651",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs",
  "test-ref": "conformance:cases/VI.5.13@1985-SYNCHRONIZED-CLAUSE/g85_bf12_01",
+ "notes": "§1985:VI.5.13.4 GR6: \"If the data description of an item contains an operational sign and any form of the SYNCHRONIZED clause, the sign of the item appears in ...\" Observed at --std 85: SIGN TRAILING SEPARATE SYNC shows 05- and SYNC LEFT keeps the sign fused in the last digit. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (GR-13.18.55.4-7).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-IX.4.8.3-6",
  "rule-digest": "e7f40e3136fa",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/UseStatementBinder.cs#DeclBindUse",
  "test-ref": "conformance:cases/IX.4.8@1985-USE-STATEMENT/g85_bf28_03",
+ "notes": "§1985:IX.4.8.3 SR6: \"The INPUT, OUTPUT, I-O, and EXTEND phrases may each be specified only once in ...\" Observed at --std 85: one USE for each mode beside a file USE is accepted; a second USE of any one mode, INPUT, OUTPUT, I-O or EXTEND, is refused. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (SR-14.9.49.3-7).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

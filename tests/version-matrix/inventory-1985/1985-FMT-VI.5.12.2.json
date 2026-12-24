@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-FMT-VI.5.12.2",
  "rule-digest": "c33a102180bb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#signClause; src/WiseOwl.Cobol.Frontend/Cst/ClauseCardinality.cs#ClauseCardinalities; src/WiseOwl.Cobol.Compiler/Validation/ClosedFormatPass.cs#ScreenClauseRepetition",
  "test-ref": "conformance:cases/13.18.52-SIGN/pb486-sign-written-twice; conformance:cases/13.16-Data-description/pb917-data-usage-twice; conformance:cases/13.18.52-SIGN/pb917-report-group-picture-twice; conformance:cases/VI.5.12@1985-SIGN-CLAUSE/1985-FMT-VI_5_12_2",
+ "notes": "§1985:VI.5.12.2 (general format). Observed at --std 85: LEADING/TRAILING with and without SIGN IS, SEPARATE and CHARACTER accepted; SIGN alone, SEPARATE alone and both positions refused. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (FMT-13.18.52.2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

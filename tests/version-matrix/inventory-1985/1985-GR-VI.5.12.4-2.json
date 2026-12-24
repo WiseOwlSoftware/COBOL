@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.5.12.4-2",
  "rule-digest": "695c01719bec",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.ReportItemDescription.cs#EnclosingReportItem; src/WiseOwl.Cobol.Compiler/Binding/DescriptionInheritance.cs#InheritSignWalk",
  "test-ref": "conformance:cases/VI.5.12@1985-SIGN-CLAUSE/g85_bf11_06",
+ "notes": "§1985:VI.5.12.4 GR2: \"If a SIGN clause is specified in a group item subordinate to a group item for which a SIGN clause is specified, the SIGN clause specified ...\" Observed at --std 85: the subordinate group's TRAILING SEPARATE, and a third-level LEADING, replace the outer clause. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (GR-13.18.52.4-2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

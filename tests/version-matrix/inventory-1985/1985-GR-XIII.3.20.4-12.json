@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-XIII.3.20.4-12",
  "rule-digest": "f205de3fbd6d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#AdvancePage; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#EvaluateCode; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#RepeatedLine; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PlaceAfterSavedNextGroup; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentBody; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#GenerateCore; src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#EmitGenerate",
  "test-ref": "conformance:cases/XIII.3.20@1985-TYPE-CLAUSE/g85_f29_06",
+ "notes": "§1985:XIII.3.20.4 GR12 \"When the report writer control system is processing a control heading, control ...\". Observed at 85: the independent whole-report model rw.py (560 random 1985 reports, printed lines, counters after each GENERATE and USE trace compared) agrees with the program: page footing and page heading come between the USE procedure of a body group and its lines. The named suite cases were run at 85 and pass. The code location is that of the linked rule (GR-14.9.16.4-6, GR-13.18.35.4-4, GR-14.9.16.4-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

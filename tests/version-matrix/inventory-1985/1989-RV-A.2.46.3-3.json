@@ -1,7 +1,10 @@
 {
  "rule-id": "1989-RV-A.2.46.3-3",
  "rule-digest": "955c6448152b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Backend.CSharp/RoslynBackend.cs#Compile",
  "test-ref": "conformance:wiseowl/cases/A.2.46@1985-WHEN-COMPILED-FUNCTION/pb5926_when_compiled_listing_heading_85",
+ "notes": "§1989:A.2.46.3 RV3 \"The returned value must denote the same time as the compilation date and time ...\" Function 02:43:52.34 -0800 against the listing heading 02:43:52 -08:00: the same time at another precision. Link right: the linked rule has the same effect on a 1985 program.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

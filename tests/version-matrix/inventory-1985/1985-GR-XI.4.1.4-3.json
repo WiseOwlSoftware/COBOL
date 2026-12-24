@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-XI.4.1.4-3",
  "rule-digest": "50322eff7727",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#BindMerge; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#mergeKeyPhrase; src/WiseOwl.Cobol.Runtime/IO/SortKeyColumns.cs#Compare; src/WiseOwl.Cobol.Runtime/IO/SortKeyCheck.cs#SortKeyCheck; src/WiseOwl.Cobol.Runtime/IO/SortKeyColumns.cs#Operand",
  "test-ref": "conformance:cases/14.9.24-MERGE/l1c18_merge_key_order_ties",
+ "notes": "§1985:XI.4.1.4 GR3: \"The data-names following the word KEY are listed from left to right in the MERGE statement in order of decreasing significance without ...\" Observed at --std 85: DESCENDING major with ASCENDING minor key gave B0 B1 A1 A2 A3; ASCENDING under the collating sequence of the statement. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (GR-14.9.24.4-3).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

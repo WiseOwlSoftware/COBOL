@@ -1,7 +1,10 @@
 {
  "rule-id": "1989-RV-A.2.19.4-1",
  "rule-digest": "ce8e8120380e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindLengthFold; src/WiseOwl.Cobol.Compiler/Binding/Model/ItemLength.cs#Positions",
  "test-ref": "conformance:cases/A.2.19@1985-LENGTH-FUNCTION/g85_bf05_04",
+ "notes": "§1989:A.2.19.4 RV1 \"If argument-1 is a nonnumeric literal or an elementary data item or argument-1 is ...\" Literal, edited, signed, COMP, alphanumeric, table element, group, reference-modified and function arguments give their length; a COMP S9(9) counts 4. Link right: the linked rule has the same effect on a 1985 program.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

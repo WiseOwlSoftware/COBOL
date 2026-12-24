@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.18.4-10",
  "rule-digest": "a96ad00518c4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Parsing/CobolParserCoreBase.cs#IsBareInspectOperand",
  "test-ref": "conformance:cases/VI.6.18@1985-INSPECT-STATEMENT/g85_bf16_01",
+ "notes": "§1985:VI.6.18.4 GR10: ALL carries over to the following literal-1 operands.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,
