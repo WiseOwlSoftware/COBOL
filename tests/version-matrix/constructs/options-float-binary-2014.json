@@ -1,12 +1,12 @@
 {
  "id": "options-float-binary-2014",
- "description": "The FLOAT-BINARY clause of the OPTIONS paragraph (§2023:11.9.8) — a 2014 clause of the 2002 paragraph (own introduction arm, P10 Step 12)",
+ "description": "The FLOAT-BINARY clause of the OPTIONS paragraph (§2023:11.9.8; §2014:11.9.7) — a 2014 clause of the 2002 paragraph (own introduction arm, P10 Step 12)",
  "display": "OPTIONS FLOAT-BINARY",
  "diagnosticCode": "COBOL0900",
  "expectDiagnostic": "COBOL0900",
  "citation": "ISO §2023:11.9.8",
  "introducedIn": 2014,
  "removedIn": null,
- "vcr": "2014 introduction (§2023:11.9.8)",
+ "vcr": "2014 introduction (§2023:11.9.8); 2014 edge: §2014:11.9.7 and §2014:11.9.1 (the OPTIONS paragraph of 2002 has the ARITHMETIC and ENTRY-CONVENTION clauses alone, §2002:11.8.1); processor-dependent at 2014, §2014:A.3 item 6",
  "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. OFBP10AS.\nOPTIONS.\n    FLOAT-BINARY IS HIGH-ORDER-LEFT.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 W PIC 9(3) VALUE 7.\nPROCEDURE DIVISION.\nMAIN.\n    DISPLAY W.\n    STOP RUN.\n"
 }

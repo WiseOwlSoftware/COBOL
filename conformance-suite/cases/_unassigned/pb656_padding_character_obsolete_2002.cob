@@ -9,9 +9,10 @@
       *> file control entry is accepted at COBOL-85, OBSOLETE at
       *> COBOL-2002 (the obsolete-element warning COBOL0903, never
       *> an error) and removed at 2014 (negative/pb300-padding-clause-
-      *> dataname). The repository holds no 2002/2014 text, so the
-      *> edges are GnuCOBOL 3.2's (cobol2002.conf: obsolete,
-      *> cobol2014.conf: unconformable), CLAUDE.md rule 1. With no
+      *> dataname). The edges are the edition texts': §2002:12.3.4.10
+      *> p1 ("The PADDING CHARACTER clause is an obsolete element in
+      *> this International Standard and is to be deleted") and
+      *> §2014:E.2 item 19, which lists the clause as removed. With no
       *> blocking model the clause pads nothing: the record written is
       *> the record read back.
 000100 IDENTIFICATION DIVISION.

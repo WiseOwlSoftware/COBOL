@@ -16,11 +16,10 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// claim is suppressed, and no diagnostic COBOL1518 exists.
 /// <para>
 /// ⛔ THE FORCING FUNCTION: the introduction years these gates
-/// assert are unverifiable from the 2023 text alone — §2023:8.11 lists intrinsic NAMES with no edition data, Annex E
-/// covers only 2014→2023, the repo holds no 2002/2014 text. The construct-gate rows carry the answer the
-/// catalog settled on: the LOCALE keyword and phrases ride the 2002 locale facility (Annex A.4.9's home
-/// edition), LOCALE-TIME-FROM-SECONDS the provisional 2014 window (kb/Work R28 — WG4 CD 1.2 Annex D.2), all
-/// marked provisional in the construct catalogue under ratified decision #1 (no further standards acquisition).
+/// assert are not in the 2023 text — §2023:8.11 lists intrinsic NAMES with no edition data and Annex E
+/// covers only 2014→2023 — so each is read from the older edition's own text. The construct-gate rows carry it:
+/// the LOCALE keyword and phrases ride the 2002 locale facility (Annex A.4.9's home
+/// edition), LOCALE-TIME-FROM-SECONDS the 2014 window (§2014:E.2 item 13 lists it among the new intrinsic function names).
 /// </para>
 /// </summary>
 public sealed class LocaleModuleNonSupportTests

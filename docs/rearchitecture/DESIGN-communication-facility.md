@@ -27,7 +27,7 @@ has one socket primitive (§6, "Shared with the 2023 facility").
 | 2014, 2023 | Removed | COBOL0902 at each construct; a warning under `--permissive`, and the program runs |
 
 The rows are `communication-facility-removed-2014` (obsolete 2002) and `communication-key-phrase-removed-2002`. The 2002 Annex A says the
-facility "is an obsolete element and is to be deleted from the next revision of standard COBOL", and the 2014 FCD has no such section.
+facility "is an obsolete element and is to be deleted from the next revision of standard COBOL", and the 2014 text removes it (§2014:E.2 item 19: "The following features that were classified as obsolete in the previous COBOL standard, have been removed from this International Standard", the communication facility first).
 Everything parses at every edition (the union grammar); the parse arm of `VersionConformancePass` gates each rule on recognition, so a
 statement is named even where no section declares its cd-name. §2023:8.9 already reserved the facility's words at 85 and 2002 only, so each
 new lexer token is a nameSlot row of `cobol-words.json`, gated by the reservation table, and is an ordinary user word from 2014

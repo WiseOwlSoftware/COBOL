@@ -11,10 +11,9 @@
       *> >>CALL-CONVENTION and the >>IF family all compiled CLEAN at --std 85 because the
       *> preprocessor held them in a flat name set with no edition column).
       *>
-      *> The 85 edge is DERIVED, not quoted (VCR Table 7's discipline): the repo holds no
-      *> 2002 text, so the derivation is the M2 post-85 feature catalog in
-      *> docs/ISO2023_CONFORMANCE_PLAN.md plus the landed leap-second-directive-2002 row.
-      *> Annex E covers only 2014->2023 and lists none of these, so they predate 2023.
+      *> The 85 edge is the 2002 text's: §2002:F.2 item 29 lists the facility as new
+      *> ("Compiler directives instruct the compiler to take specific actions during
+      *> compilation") and §2002:F.2 item 32 the conditional compilation directives.
       *>
       *> Directives sit at COLUMN 8 - column 7 is the fixed-form indicator area.
        >>LISTING ON

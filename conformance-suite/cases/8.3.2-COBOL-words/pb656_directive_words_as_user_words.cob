@@ -14,7 +14,7 @@
       *>   condition-name, a section-name and a paragraph-name - in the
       *>   same compilation as the directives that spell them. COBOL is
       *>   a reserved word at 85 only: neither the 2002 8.9 list nor the
-      *>   2009 draft's holds it (kb/Work PB4297; conformance:pb4297_
+      *>   2014 one (§2014:8.9) holds it (kb/Work PB4297; conformance:pb4297_
       *>   1985_words_user_defined_from_2002; docs/CONFORMANCE D-RW3).
        >>DEFINE PB656V AS 5
        >>TURN EC-SIZE CHECKING ON

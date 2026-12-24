@@ -10,8 +10,8 @@
       *> §1985:VI.6.18.4 GR8 (cite.py --check) b: BEFORE "participates only in those comparison cycles which
       *> involve that portion of the content of the data item referenced by identifier-1 from its leftmost
       *> character position" up to the first occurrence of literal-2; c: AFTER from the position right of the
-      *> first occurrence of its own literal-2. The operand participates where the two portions intersect (the
-      *> 2002 text and the 2014 FCD print the same words): the .out file, 85/2002/2014.
+      *> first occurrence of its own literal-2. The operand participates where the two portions intersect (§2002:14.8.21.3
+      *> GR8b and §2014:14.9.21.3 GR9b print the same words): the .out file, 85/2002/2014.
       *> §2023:14.9.22.4 GR9 b: "the first character position that is eligible to participate up to, but not
       *> including, the first occurrence encountered of literal-2", so from 2023 the BEFORE delimiter is looked
       *> for from the AFTER-derived position: the .2023.out file.

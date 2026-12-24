@@ -7,6 +7,6 @@
  "introducedIn": 2014,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",
- "vcr": "2014 introduction (§2023:13.18.60.2 endianness-phrase / encoding-phrase on the USAGE clause; arrives with the standard floating-point usages)",
+ "vcr": "2014 introduction (§2023:13.18.60.2 endianness-phrase / encoding-phrase on the USAGE clause; arrives with the standard floating-point usages); 2014 edge: §2014:13.18.60.1 prints the endianness-phrase and the encoding-phrase on the standard floating-point usages, which §2014:E.3 item 33 adds (the 2002 USAGE clause, §2002:13.16.58.1, has neither); processor-dependent at 2014, §2014:A.3 items 12, 14 and 15",
  "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. UFFP.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 F USAGE FLOAT-BINARY-32 HIGH-ORDER-RIGHT.\nPROCEDURE DIVISION.\nMAIN.\n    MOVE 1.5 TO F.\n    STOP RUN.\n"
 }
