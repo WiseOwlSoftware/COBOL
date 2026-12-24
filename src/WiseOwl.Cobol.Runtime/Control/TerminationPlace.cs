@@ -27,8 +27,15 @@ internal static class TerminationPlace
     /// (<c>NamingConvention.SuperTargetName</c>, part of the contract between modules: DESIGN-external-repository §6.2).</summary>
     private const string MethodBodyPrefix = "__SUPER_";
 
+    /// <summary>The names of the C# methods that hold a source element's statements, a program's or function's and a method's
+    /// (<c>DispatchEmitter</c>).</summary>
+    private const string Dispatcher = "__Dispatch", MethodDispatcher = "__MDispatch";
+
     /// <summary>One activation on the stack: the source element, and its running statement (null when no PDB gives it).</summary>
-    private readonly record struct Activation(string Element, string? Statement);
+    /// <param name="Element">The source element.</param>
+    /// <param name="Statement">The place of the statement.</param>
+    /// <param name="Encloses">The statement is a PERFORM, or another that executes procedures, and the one at work inside its range is not known.</param>
+    private readonly record struct Activation(string Element, string? Statement, bool Encloses);
 
     /// <summary>The lines that name the place where <paramref name="ending"/> was raised, each preceded by a line end; empty when the place is not
     /// known.</summary>
@@ -45,13 +52,12 @@ internal static class TerminationPlace
             var text = new System.Text.StringBuilder();
             for (int i = 0; i < activations.Count && i <= MostActivators; i++)
             {
-                var (element, statement) = activations[i];
-                string relation = i > 0 ? "called from" : statement is null ? "in" : "at";
-                text.Append(Environment.NewLine).Append("   ").Append(relation).Append(' ')
-                    .Append(statement is null ? element : $"{statement} in {element}");
+                var (element, statement, encloses) = activations[i];
+                string relation = i > 0 ? "called from" : statement is null || encloses ? "in" : "at";
+                text.Append(Environment.NewLine).Append("   ").Append(relation).Append(' ').Append(
+                    statement is null ? element : encloses ? $"{element}, in a procedure executed by {statement}" : $"{statement} in {element}");
             }
-            if (activations.Count - 1 - MostActivators is var more and > 0)
-                text.Append(Environment.NewLine).Append(CultureInfo.InvariantCulture, $"   and {more} more");
+            if (activations.Count - 1 > MostActivators) text.Append(Environment.NewLine).Append("   and others");
             return text.ToString();
         }
         catch (Exception) { return ""; }
@@ -59,7 +65,10 @@ internal static class TerminationPlace
 
     /// <summary>The activations of <paramref name="stack"/>, the innermost first. A source element's activation is a run of frames: a PERFORM of a
     /// procedure runs the element's dispatcher again, and the innermost frame is the statement at work. The run ends where another source
-    /// element's begins, at the runtime's activation of a program or function, and at the C# method that is a COBOL method's body.</summary>
+    /// element's begins, at the runtime's activation of a program or function, and at the C# method that is a COBOL method's body. At most one more than
+    /// the report lists is read: a recursion that used the whole stack has hundreds of thousands.
+    /// <para>The CLR's compiler does not record the place of every instruction of optimized code. A dispatcher's frame without a statement is such a one: its place is not
+    /// known, and the report says of the frame above it no more than that it executes the procedure.</para></summary>
     private static List<Activation> ActivationsOf(StackTrace stack, IEnumerable<ProgramNode> units)
     {
         var programs = new Dictionary<Type, ProgramNode>();
@@ -67,8 +76,10 @@ internal static class TerminationPlace
             if (unit.InstanceType is { } type) programs[type] = unit;
         var activations = new List<Activation>();
         Activation? running = null;
-        foreach (var frame in stack.GetFrames())
+        bool unplaced = false;
+        for (int i = 0; i < stack.FrameCount && activations.Count <= MostActivators + 1; i++)
         {
+            if (stack.GetFrame(i) is not { } frame) continue;
             if (MethodOf(frame) is not { DeclaringType: { } type } method) continue;
             if (type == typeof(ProgramTable))
             {
@@ -78,7 +89,11 @@ internal static class TerminationPlace
             string? statement = StatementOf(frame);
             if (ElementOf(type, method, written: statement is not null, programs, out bool ends) is not { } element) continue;
             if (running is { } r && r.Element != element) End();
-            running = new Activation(element, running?.Statement ?? statement);
+            if (running?.Statement is null)
+            {
+                running = new Activation(element, statement, Encloses: unplaced);
+                unplaced |= statement is null && IsDispatcher(method.Name);
+            }
             if (ends) End();
         }
         End();
@@ -88,8 +103,13 @@ internal static class TerminationPlace
         {
             if (running is { } r) activations.Add(r);
             running = null;
+            unplaced = false;
         }
     }
+
+    /// <summary>Whether <paramref name="member"/> is a method that holds a source element's statements; a method's is a local function, <c>&lt;OUTER&gt;g____MDispatch|0_0</c>.</summary>
+    private static bool IsDispatcher(string member) =>
+        member == Dispatcher || member.Contains($">g__{MethodDispatcher}|", StringComparison.Ordinal);
 
     /// <summary>The place of the COBOL statement <paramref name="frame"/> runs, as the compiler's messages write one, or null.</summary>
     private static string? StatementOf(StackFrame frame) =>
