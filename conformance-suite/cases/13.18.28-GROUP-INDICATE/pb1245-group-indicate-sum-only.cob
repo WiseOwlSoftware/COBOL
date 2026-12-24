@@ -1,8 +1,7 @@
 *>--- conformance-case
 *> id: pb1245-group-indicate-sum-only
-*> rules: [SR-13.18.28.3-1, 2014-SR-13.18.28.2-1]
+*> rules: [SR-13.18.28.3-1, 2014-SR-13.18.28.2-1, 2002-SR-13.16.26.2-1]
 *> source-format: free
-*> portable: unverified
 *>---
       *> GROUP INDICATE ON A SUM ENTRY WITH NO SOURCE OR VALUE (kb/Work PB1245 -- COBOL2519).
       *> ISO/IEC 1989:2023 §2023:13.18.28.3 SR1: "The GROUP INDICATE clause may be specified only within a

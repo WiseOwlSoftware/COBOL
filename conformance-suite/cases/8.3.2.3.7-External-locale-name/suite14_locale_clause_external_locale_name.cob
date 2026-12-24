@@ -3,7 +3,8 @@
       *> rules: [GR-8.3.2.3.7-p1, GR-8.3.2.2.14-p1, AR-15.3-12,
       *>    2014-GR-8.3.1.1.2.6-p1, 2014-GR-8.3.1.1.1.14-p1,
       *>    2014-AR-15.3-7, 2002-GR-8.3.1.1.2.6-p1,
-      *>    2002-GR-8.3.1.1.1.14-p1, 2002-AR-15.2-7]
+      *>    2002-GR-8.3.1.1.1.14-p1, 2002-AR-15.2-7,
+      *>    GR-12.3.7.4-5, 2014-GR-12.3.6.3-5, 2002-GR-12.2.6.3-5]
       *> accept: {from: 2002}
       *> requires: [A.4.9]
       *> source-format: fixed
@@ -16,6 +17,12 @@
       *> LN as argument writes the date as L1 does and not as L2 does,
       *> and so does LN as the current locale. The dates are the
       *> locales' and are not shown.
+      *> §2002:12.2.6.3 GR5: "locale-name-1 references a locale
+      *> identified by external-locale-name-1 or the value of
+      *> literal-4": LN is of the first form, L1 and L2 are of the
+      *> second.
+      *> Fails if a LOCALE clause is ignored and each name gives the
+      *> current locale: LN then writes the date of L2.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PLLOCNM.
        ENVIRONMENT DIVISION.

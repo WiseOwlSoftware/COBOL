@@ -1,8 +1,7 @@
 *>--- conformance-case
 *> id: pb64t1-locale-name-undeclared
-*> rules: [SR-14.9.39.3-26, 2014-SR-14.9.35.2-26]
+*> rules: [SR-14.9.39.3-26, 2014-SR-14.9.35.2-26, 2002-SR-14.8.35.2-25]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 14.9.39.3 SR26: "Locale-name-1 shall be specified in the LOCALE clause of the SPECIAL-NAMES paragraph."
       *> FR is neither a declared locale-name nor a data item - the ONE undeclared-locale-name diagnostic, naming the

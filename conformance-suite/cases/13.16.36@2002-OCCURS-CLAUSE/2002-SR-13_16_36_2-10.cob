@@ -5,6 +5,9 @@
       *> requires: [A.4.2]
       *> source-format: fixed
       *>---
+      *> NO COMPILER HAS CONFIRMED THIS TEST: WiseOwl COBOL does not
+      *> claim the screen facility, and GnuCOBOL refuses OCCURS there
+      *> (kb/Work PB9066). Its source is derived from the text alone.
       *> SR13 of §2002:13.16.33.2 (LINE) and of §2002:13.16.14.2
       *> (COLUMN) forbid PLUS on the first elementary item of a screen
       *> record, so an item with an absolute LINE and COLUMN comes

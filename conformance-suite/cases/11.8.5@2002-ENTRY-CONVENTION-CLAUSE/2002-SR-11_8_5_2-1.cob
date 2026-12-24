@@ -1,7 +1,6 @@
       *>--- conformance-case
       *> id: 2002-SR-11_8_5_2-1
-      *> rules: [2002-SR-11.8.5.2-1, 2002-FMT-11.8.5.1,
-      *>    2002-GR-8.3.1.1.2.5-p1]
+      *> rules: [2002-SR-11.8.5.2-1, 2002-FMT-11.8.5.1]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
@@ -10,14 +9,42 @@
       *> a function-prototype definition, an interface definition, a
       *> program prototype definition, or a program definition that is
       *> not contained within another program."
-      *> The clause stands in a function definition and in two program
-      *> definitions, neither contained in another. The harness
-      *> promises that the convention is one a COBOL program activates
-      *> a program or a function by, so the reference to the function
+      *> The clause stands in a definition of each of the six kinds.
+      *> The harness promises that the convention is one a COBOL
+      *> program activates a program or a function by, so the function
       *> gives its value and the CALL reaches the second program,
       *> which changes the argument passed by reference and leaves the
-      *> one passed by content. A program refused, or an activation
-      *> that the clause breaks, fails.
+      *> one passed by content.
+      *> What attributes the convention has is the implementor's and
+      *> is not shown. The refusal of the clause in a contained
+      *> program is pb232-entry-convention-contained.
+      *> Fails if the clause is refused in any of the six places, or
+      *> if it breaks an activation.
+       IDENTIFICATION DIVISION.
+       FUNCTION-ID. ECFP IS PROTOTYPE.
+       OPTIONS.
+           ENTRY-CONVENTION IS SUITE-ENTRY-CONVENTION.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 R PIC X(4).
+       PROCEDURE DIVISION RETURNING R.
+       END FUNCTION ECFP.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ECPP IS PROTOTYPE.
+       OPTIONS.
+           ENTRY-CONVENTION IS SUITE-ENTRY-CONVENTION.
+       PROCEDURE DIVISION.
+       END PROGRAM ECPP.
+       IDENTIFICATION DIVISION.
+       INTERFACE-ID. ECIF.
+       OPTIONS.
+           ENTRY-CONVENTION IS SUITE-ENTRY-CONVENTION.
+       END INTERFACE ECIF.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. ECCL.
+       OPTIONS.
+           ENTRY-CONVENTION IS SUITE-ENTRY-CONVENTION.
+       END CLASS ECCL.
        IDENTIFICATION DIVISION.
        FUNCTION-ID. ECFUNC.
        OPTIONS.

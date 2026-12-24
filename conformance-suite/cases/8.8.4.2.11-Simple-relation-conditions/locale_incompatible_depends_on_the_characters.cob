@@ -9,12 +9,14 @@
 *> EC-LOCALE-INCOMPATIBLE exception condition is set to exist." Which characters a locale covers is its own, but the rule names
 *> all characters of both operands, so whether the condition exists depends on nothing else: not on which operand holds a
 *> character, not on its position, not on a difference found before it.
-*> The program compares each 37th character of the national set with itself, which tells whether the locale covers it. Then it
-*> compares the character as the first operand, as the second operand, and after a first character that is unequal: the
-*> condition has to exist, or not, alike. (Each comparison but the first holds an "A" and a "B": with one of them outside the locale the condition exists each time.) A locale that covers
-*> every character passes too. Not shown, because it is the locale's: that any given character raises the condition.
+*> LP is a locale that, as the harness promises, orders A and B and does not order at least one of the characters CHAR-NATIONAL
+*> gives. ORDERED: no condition exists for A and B. EXISTS: the program compares each character of the national set with itself,
+*> and for one of them the condition exists. CONSISTENT: it compares each 37th character with itself, which tells whether LP
+*> orders it, then as the first operand, as the second operand and after a first character that is unequal; the condition has to
+*> exist, or not, alike. Not shown, because it is the locale's: which characters raise the condition.
 *> A space is left out, since trailing spaces are no part of the comparison (p1). NATCHAR gives the characters; it is a
 *> program of its own because it has no locale.
+*> Fails if EC-LOCALE-INCOMPATIBLE never exists, if it exists for every comparison, or if it depends on the place of a character.
 >>TURN EC-LOCALE-INCOMPATIBLE EC-ARGUMENT-FUNCTION CHECKING ON
 IDENTIFICATION DIVISION.
 PROGRAM-ID. LOCINC.
@@ -23,7 +25,8 @@ CONFIGURATION SECTION.
 OBJECT-COMPUTER. SUITE-COMPUTER
     PROGRAM COLLATING SEQUENCE FOR NATIONAL IS NAT-LOC.
 SPECIAL-NAMES.
-    ALPHABET NAT-LOC FOR NATIONAL IS LOCALE.
+    ALPHABET NAT-LOC FOR NATIONAL IS LOCALE LP
+    LOCALE LP IS SUITE-PARTIAL-LC-COLLATE.
 DATA DIVISION.
 WORKING-STORAGE SECTION.
 01 P PIC N(2) USAGE NATIONAL.
@@ -32,7 +35,6 @@ WORKING-STORAGE SECTION.
 01 N PIC 9(9) VALUE 1.
 01 PLACE PIC 9(9) VALUE 1.
 01 RAISED PIC 9.
-01 A-B-RAISED PIC 9.
 01 EXPECTED PIC 9.
 01 BAD PIC 9(9) VALUE 0.
 PROCEDURE DIVISION.
@@ -47,7 +49,16 @@ MAIN-S SECTION.
 M1.
     MOVE N"AB" TO P Q
     PERFORM CMP
-    MOVE RAISED TO A-B-RAISED
+    IF RAISED = 0 DISPLAY "ORDERED" ELSE DISPLAY "A AND B NOT ORDERED" END-IF
+    PERFORM UNTIL PLACE = 0 OR RAISED = 1
+        MOVE N TO PLACE
+        CALL "NATCHAR" USING PLACE C
+        MOVE C TO P Q
+        PERFORM CMP
+        ADD 1 TO N
+    END-PERFORM
+    IF RAISED = 1 DISPLAY "EXISTS" ELSE DISPLAY "NEVER EXISTS" END-IF
+    MOVE 1 TO N PLACE
     PERFORM UNTIL PLACE = 0
         MOVE N TO PLACE
         CALL "NATCHAR" USING PLACE C
@@ -60,7 +71,6 @@ ONE-CHAR.
     MOVE C TO P Q
     PERFORM CMP
     MOVE RAISED TO EXPECTED
-    IF A-B-RAISED = 1 MOVE 1 TO EXPECTED END-IF
     MOVE C TO P MOVE N"BA" TO Q
     PERFORM CHK
     MOVE N"BA" TO P MOVE C TO Q

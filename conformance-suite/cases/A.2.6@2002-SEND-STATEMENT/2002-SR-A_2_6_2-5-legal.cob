@@ -9,18 +9,22 @@
       *> name is associated with a feature-name specified by the
       *> implementor. Mnemonic-name-1 is defined in the SPECIAL-NAMES
       *> paragraph in the environment division." §2002:12.2.6.2 SR6
-      *> names SEND and WRITE as the statements that may hold it.
+      *> names SEND and WRITE as the statements that may hold it, and
+      *> lets the implementor restrict a feature-name to one of them;
+      *> the harness gives one that SEND accepts.
       *> The SEND statements, one with AFTER and one with BEFORE, are
       *> accepted. They are not executed, because which destinations
       *> the message control system knows is no part of the program;
       *> the program shows that it was translated and goes on past
       *> them. The refusal is 2002-SR-A_2_6_2-5.
+      *> Fails if SEND refuses the mnemonic-name of the feature, as it
+      *> does that of a device.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SENDMN.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        SPECIAL-NAMES.
-           SUITE-FEATURE IS TOP-LINE.
+           SUITE-SEND-FEATURE IS TOP-LINE.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 MSG     PIC X(5) VALUE "HELLO".

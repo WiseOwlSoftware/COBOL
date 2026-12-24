@@ -22,8 +22,9 @@
       *>   seconds of the time specified by argument-1 in the
       *>   culturally-appropriate format indicated in the locale by
       *>   locale field t_fmt": FORMAT, the two locales' texts of one
-      *>   time differ; TIME, one locale's texts of two times differ,
-      *>   since each contains its time; NATIONAL, a national argument
+      *>   time differ; HOUR, MINUTE and SECOND, one locale's texts of
+      *>   two times that differ in that part alone differ, since each
+      *>   contains its time; NATIONAL, a national argument
       *>   gives the text of the same time.
       *> §2002:15.42.3 RV1 - CURRENT and NAMED: without a locale-name
       *>   the current locale is used, with one the locale named, and
@@ -31,7 +32,11 @@
       *>   available: the EC-LOCALE-MISSING condition is set to exist.
       *> §2002:15.42.3 RV3 - LENGTH: the length the LENGTH function
       *>   gives is the number of characters STRING takes from the
-      *>   value, in both locales.
+      *>   value, in both locales; BY THE FORMAT, the text of L3 is
+      *>   longer than that of L1, as the harness promises, so the two
+      *>   values have two lengths.
+      *> Fails if the text leaves out the hours, the minutes or the
+      *> seconds, or if every value has one length, padded with spaces.
       *> §2002:15.42.2 AR3 - "The hours past midnight shall be 00
       *>   through 24" and "The seconds past the minutes shall be 00
       *>   through 99": 240000 and 235999 are valid and set no
@@ -47,6 +52,7 @@
        SPECIAL-NAMES.
            LOCALE L1 IS SUITE-LOCALE
            LOCALE L2 IS SUITE-OTHER-LC-TIME
+           LOCALE L3 IS SUITE-LONGER-LC-TIME
            LOCALE LX IS SUITE-LOCALE-MISSING.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
@@ -72,9 +78,17 @@
            MOVE FUNCTION LOCALE-TIME(T L2) TO S2
            IF S1 NOT = S2 DISPLAY "FORMAT BY THE LOCALE"
            ELSE DISPLAY "ONE FORMAT" END-IF
-           MOVE FUNCTION LOCALE-TIME("022130" L1) TO S
-           IF S NOT = S1 DISPLAY "TIME IN THE TEXT"
-           ELSE DISPLAY "TIME NOT IN THE TEXT" END-IF
+           MOVE FUNCTION LOCALE-TIME("134507" L1) TO S1
+           MOVE FUNCTION LOCALE-TIME("124507" L1) TO S
+           IF S NOT = S1 DISPLAY "HOUR IN THE TEXT"
+           ELSE DISPLAY "HOUR NOT IN THE TEXT" END-IF
+           MOVE FUNCTION LOCALE-TIME("134407" L1) TO S
+           IF S NOT = S1 DISPLAY "MINUTE IN THE TEXT"
+           ELSE DISPLAY "MINUTE NOT IN THE TEXT" END-IF
+           MOVE FUNCTION LOCALE-TIME("134506" L1) TO S
+           IF S NOT = S1 DISPLAY "SECOND IN THE TEXT"
+           ELSE DISPLAY "SECOND NOT IN THE TEXT" END-IF
+           MOVE FUNCTION LOCALE-TIME(T L1) TO S1
            MOVE FUNCTION LOCALE-TIME(TN L1) TO S
            IF S = S1 DISPLAY "NATIONAL THE SAME"
            ELSE DISPLAY "NATIONAL WRONG" END-IF
@@ -102,6 +116,10 @@
                INTO S WITH POINTER PTR
            IF PTR = LEN + 1 AND LEN > 0 DISPLAY "LENGTH L2"
            ELSE DISPLAY "LENGTH WRONG" END-IF
+           IF FUNCTION LENGTH(FUNCTION LOCALE-TIME(T L3)) >
+              FUNCTION LENGTH(FUNCTION LOCALE-TIME(T L1))
+               DISPLAY "LENGTH BY THE FORMAT"
+           ELSE DISPLAY "ONE LENGTH" END-IF
            DISPLAY "HOURS 24"
            MOVE FUNCTION LOCALE-TIME("240000" L1) TO S
            DISPLAY "SECONDS 99"

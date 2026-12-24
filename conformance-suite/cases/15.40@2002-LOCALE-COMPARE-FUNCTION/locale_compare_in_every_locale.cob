@@ -26,13 +26,21 @@
       *> §2002:15.40.3 RV2 - TRAIL: "trailing spaces are truncated
       *>   from the operands", so ab with three spaces equals ab.
       *>   SPACES: "an operand consisting of all spaces is truncated to
-      *>   a single space", so five spaces equal one.
+      *>   a single space", so five spaces equal one; ONE-SPACE: they
+      *>   do not equal a group of no occurrences, a zero-length item
+      *>   (§2002:8.5.4), in a locale where the harness promises that a
+      *>   single space does not.
       *> §2002:15.40.3 RV4 - "Argument-1 and argument-2 are compared
       *>   using the cultural ordering defined by the locale being
       *>   used": the harness promises that L1 and L2 put i and I in
       *>   different orders. ORDER: under one of them i is less, under
       *>   the other it is greater, and with the arguments exchanged
-      *>   each answer is the opposite one (RV5).
+      *>   each answer is the opposite one. Which answer is which is
+      *>   RV5's: "<" if argument-1 is less. RELATION: LCOMPREL
+      *>   compares the same two letters by a relation condition under
+      *>   ALPHABET IS LOCALE, which orders by LC_COLLATE of the
+      *>   current locale (§2002:12.2.5.3 GR11, GR12), and the function
+      *>   says "<" where the relation is less and ">" where greater.
       *> §2002:15.40.3 RV3 - CURRENT: after SET LOCALE the function
       *>   without a locale-name gives the answer of the locale set,
       *>   and NAMED: with a locale-name that of the locale named. LX
@@ -40,6 +48,9 @@
       *>   exception condition is set to exist", the declarative runs,
       *>   and RESUME goes on with the next statement.
       *> §2002:15.40.3 RV6 - LEN: the length of the result is 1.
+      *> Fails if "<" and ">" change places (RELATION), if an operand
+      *> of all spaces is truncated to nothing (ONE-SPACE), or if a
+      *> locale-name is ignored (ORDER).
        >>TURN EC-LOCALE-MISSING CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. LCOMPALL.
@@ -56,7 +67,11 @@
        01  A4     PIC A(4) VALUE "abc".
        01  N4     PIC N(4) VALUE N"abc".
        01  SP5    PIC X(5) VALUE SPACES.
+       01  N0     PIC 9 VALUE 0.
+       01  NOTHING.
+           05  T  OCCURS 0 TO 5 DEPENDING ON N0 PIC X.
        01  C      PIC X VALUE "?".
+       01  REL    PIC X.
        01  C1     PIC X.
        01  C2     PIC X.
        01  R1     PIC X.
@@ -84,6 +99,9 @@
            DISPLAY "TRAIL " C
            MOVE FUNCTION LOCALE-COMPARE(SP5 " " L2) TO C
            DISPLAY "SPACES " C
+           IF FUNCTION LOCALE-COMPARE(SP5 NOTHING L2) = "="
+               DISPLAY "ALL SPACES ARE NOTHING"
+           ELSE DISPLAY "ONE-SPACE" END-IF
            MOVE FUNCTION LOCALE-COMPARE("i" "I" L1) TO C1
            MOVE FUNCTION LOCALE-COMPARE("i" "I" L2) TO C2
            MOVE FUNCTION LOCALE-COMPARE("I" "i" L1) TO R1
@@ -98,6 +116,7 @@
            MOVE FUNCTION LOCALE-COMPARE("i" "I") TO C
            IF C = C1 DISPLAY "CURRENT L1"
            ELSE DISPLAY "CURRENT WRONG" END-IF
+           PERFORM RELATION
            MOVE FUNCTION LOCALE-COMPARE("i" "I" L2) TO C
            IF C = C2 DISPLAY "NAMED L2"
            ELSE DISPLAY "NAMED WRONG" END-IF
@@ -105,6 +124,7 @@
            MOVE FUNCTION LOCALE-COMPARE("i" "I") TO C
            IF C = C2 DISPLAY "CURRENT L2"
            ELSE DISPLAY "CURRENT WRONG" END-IF
+           PERFORM RELATION
            MOVE FUNCTION LENGTH(FUNCTION LOCALE-COMPARE(X6 X3))
                TO L-E
            DISPLAY "LEN " L-E
@@ -112,3 +132,34 @@
            MOVE FUNCTION LOCALE-COMPARE(X3 X3 LX) TO C
            DISPLAY "AFTER-MISSING"
            STOP RUN.
+       RELATION.
+           CALL "LCOMPREL" USING REL C
+           IF (C = "<" AND REL = "L") OR (C = ">" AND REL = "G")
+               DISPLAY "RELATION THE SAME"
+           ELSE
+               DISPLAY "RELATION " REL " FUNCTION " C
+           END-IF.
+       END PROGRAM LCOMPALL.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LCOMPREL.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER.
+           PROGRAM COLLATING SEQUENCE IS AL.
+       SPECIAL-NAMES.
+           ALPHABET AL IS LOCALE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  I-SMALL   PIC X VALUE "i".
+       01  I-CAPITAL PIC X VALUE "I".
+       LINKAGE SECTION.
+       01  REL       PIC X.
+       01  C         PIC X.
+       PROCEDURE DIVISION USING REL C.
+       MAIN-P.
+           MOVE "E" TO REL
+           IF I-SMALL < I-CAPITAL MOVE "L" TO REL END-IF
+           IF I-SMALL > I-CAPITAL MOVE "G" TO REL END-IF
+           MOVE FUNCTION LOCALE-COMPARE (I-SMALL I-CAPITAL) TO C
+           GOBACK.
+       END PROGRAM LCOMPREL.

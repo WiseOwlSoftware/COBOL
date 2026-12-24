@@ -26,7 +26,8 @@ from cobol_text import (ALPHANUMERIC, BOOLEAN, DIRECTIVE, FIXED_TEXT_END, NATION
                         SEQUENCE_AREA, Token, WORD, SOURCE_FORMAT, skip_parens)
 from implementor_names import (OTHER_LOCALES, PLACEHOLDERS, SUITE_ACCEPT_DEVICE, SUITE_COMPUTER, SUITE_DISPLAY_DEVICE,
                                SUITE_ENTRY_CONVENTION, SUITE_FEATURE, SUITE_LOCALE, SUITE_LOCALE_MISSING, SUITE_LOCALE_NAME,
-                               SUITE_ORDER_TABLE, SUITE_RECORD_DELIMITER, SUITE_SWITCH,
+                               SUITE_LOCALE_NATIONAL, SUITE_ORDER_TABLE, SUITE_ORDER_TABLE_NATIONAL, SUITE_PARTIAL_LC_COLLATE,
+                               SUITE_RECORD_DELIMITER, SUITE_SEND_FEATURE, SUITE_SWITCH,
                                SYSTEM_NAME)
 
 # ── the names a program defines ──────────────────────────────────────────────────────────────────────────────────────
@@ -2178,8 +2179,8 @@ def system_name_issues(tokens: list[Token], editions: Iterable[str], requires: I
     - a computer-name in a SOURCE-COMPUTER or OBJECT-COMPUTER paragraph other than SUITE_COMPUTER, the placeholder the
       harness replaces with each compiler's own name (§1985:C.2 item 8, item 9);
     - a SPECIAL-NAMES entry `implementor-name IS mnemonic-name`, or its ON STATUS and OFF STATUS form, other than of the
-      placeholders SUITE_SWITCH, SUITE_FEATURE, SUITE_DISPLAY_DEVICE and SUITE_ACCEPT_DEVICE (§1985:C.2 item 12), and an ALPHABET clause naming an implementor-name
-      (§1985:C.2 item 14);
+      placeholders SUITE_SWITCH, SUITE_FEATURE, SUITE_SEND_FEATURE, SUITE_DISPLAY_DEVICE and SUITE_ACCEPT_DEVICE (§1985:C.2 item
+      12), and an ALPHABET clause naming an implementor-name (§1985:C.2 item 14);
     - a placeholder in a library text, which the harness does not substitute, and a placeholder anywhere but in the one
       place of the general format that holds its name, since every whole word of it is replaced (`implementor_names.py`);
       from 2002 a program that writes a system-name's placeholder there may also use the word as its own (§2002:8.3.1.1 SR4).
@@ -2271,9 +2272,11 @@ def system_name_issues(tokens: list[Token], editions: Iterable[str], requires: I
 
 #: What a SPECIAL-NAMES entry holds a name of, with the placeholders a portable test writes there.
 _ENTRY, _SWITCH_ENTRY, _CODE_NAME, _LOCALE_OPERAND, _ORDER_OPERAND = "entry", "switch entry", "code-name", "LOCALE", "ORDER TABLE"
-_PLACEHOLDERS_OF = {_ENTRY: (SUITE_SWITCH, SUITE_FEATURE, SUITE_DISPLAY_DEVICE, SUITE_ACCEPT_DEVICE), _SWITCH_ENTRY: (SUITE_SWITCH,),
-                    _LOCALE_OPERAND: (SUITE_LOCALE, *OTHER_LOCALES, SUITE_LOCALE_NAME, SUITE_LOCALE_MISSING),
-                    _ORDER_OPERAND: (SUITE_ORDER_TABLE,)}
+_PLACEHOLDERS_OF = {_ENTRY: (SUITE_SWITCH, SUITE_FEATURE, SUITE_SEND_FEATURE, SUITE_DISPLAY_DEVICE, SUITE_ACCEPT_DEVICE),
+                    _SWITCH_ENTRY: (SUITE_SWITCH,),
+                    _LOCALE_OPERAND: (SUITE_LOCALE, *OTHER_LOCALES, SUITE_PARTIAL_LC_COLLATE, SUITE_LOCALE_NATIONAL, SUITE_LOCALE_NAME,
+                                      SUITE_LOCALE_MISSING),
+                    _ORDER_OPERAND: (SUITE_ORDER_TABLE, SUITE_ORDER_TABLE_NATIONAL)}
 
 #: The text of an alphanumeric or national literal of no characters.
 _NO_CHARACTERS = re.compile(r"""^[A-Za-z]*(?:""|'')$""")

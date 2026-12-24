@@ -1,14 +1,13 @@
 *>--- conformance-case
 *> id: pb232-entry-convention-contained
-*> rules: [SR-11.9.7.3-1, 2014-SR-11.9.6.2-1]
+*> rules: [SR-11.9.7.3-1, 2014-SR-11.9.6.2-1, 2002-SR-11.8.5.2-1]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO/IEC 1989:2023 §2023:11.9.7.3 SR1: "The ENTRY-CONVENTION clause may be specified only in a class
       *> definition, a function definition, a function-prototype definition, an interface definition, a program
       *> prototype definition, or a program definition that is not contained within another program." Here it
-      *> is written in a CONTAINED program, even with the one convention provided (COBOL), so the placement rule
-      *> alone refuses it: COBOL2385 (kb/Work PB232). Below 2014 the COBOL alternative is itself a later edition's (COBOL0900, kb/Work PB4611).
+      *> is written in a CONTAINED program (kb/Work PB232), and §2002:11.8.5.2 SR1 is the same rule. The harness gives a
+      *> name the clause accepts, so the placement alone is illegal. WiseOwl COBOL's code is COBOL2385.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. W56ECCN.
        PROCEDURE DIVISION.
@@ -17,7 +16,7 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. W56ECCI.
        OPTIONS.
-           ENTRY-CONVENTION IS COBOL.
+           ENTRY-CONVENTION IS SUITE-ENTRY-CONVENTION.
        PROCEDURE DIVISION.
            DISPLAY "UNREACHED"
            GOBACK.
