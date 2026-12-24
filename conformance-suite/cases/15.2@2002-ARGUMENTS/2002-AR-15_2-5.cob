@@ -14,6 +14,8 @@
       *> or a numeric data item shall be specified. The value of the
       *> arithmetic expression is used": ABS of 1.5 - 4 is 2.5 and
       *> INTEGER of the item -1.5 is -2.
+      *> Under native arithmetic a function's value is an
+      *> approximation (§2002:15.3.1), so each is stored ROUNDED.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. ARGINT.
        DATA DIVISION.
@@ -24,19 +26,19 @@
        01 R-E PIC -(5)9.9.
        PROCEDURE DIVISION.
        MAIN-P.
-           COMPUTE R = FUNCTION FACTORIAL (2 + 3)
+           COMPUTE R ROUNDED = FUNCTION FACTORIAL (2 + 3)
            MOVE R TO R-E
            DISPLAY "FACTORIAL " R-E
-           COMPUTE R = FUNCTION MOD (I, 5)
+           COMPUTE R ROUNDED = FUNCTION MOD (I, 5)
            MOVE R TO R-E
            DISPLAY "MOD ITEM  " R-E
-           COMPUTE R = FUNCTION MOD (I - 20, 5)
+           COMPUTE R ROUNDED = FUNCTION MOD (I - 20, 5)
            MOVE R TO R-E
            DISPLAY "MOD MINUS " R-E
-           COMPUTE R = FUNCTION ABS (1.5 - 4)
+           COMPUTE R ROUNDED = FUNCTION ABS (1.5 - 4)
            MOVE R TO R-E
            DISPLAY "ABS       " R-E
-           COMPUTE R = FUNCTION INTEGER (N)
+           COMPUTE R ROUNDED = FUNCTION INTEGER (N)
            MOVE R TO R-E
            DISPLAY "INTEGER   " R-E
            STOP RUN.

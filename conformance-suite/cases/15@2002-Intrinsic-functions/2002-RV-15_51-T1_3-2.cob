@@ -1,14 +1,18 @@
       *>--- conformance-case
       *> id: 2002-RV-15_51-T1_3-2
-      *> rules: [2002-RV-15.51-T1.3, 2014-RV-15.59-T1.3]
+      *> rules: [2002-RV-15.51-T1.3, 2014-RV-15.59-T1.3,
+      *>    2002-RV-15.5-T22.46]
       *> accept: [2002, 2014]
       *> source-format: fixed
+      *> portable: unverified
       *>---
-      *> §2002:15.51 Table 1 row 3 (Intrinsic functions). An output
-      *> test: the program must translate and run at 2002 and DISPLAY
-      *> exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from written and run by inventory-2002 w4 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:15.51, table of types: index arguments, an index
+      *> result. The implementor gives the value of an index for an
+      *> occurrence number (§2002:13.16.58.3 GR9), so which of the
+      *> two is the greater is not known here: the relation W1 > W2
+      *> tells it, and the function, which compares by the rules of
+      *> simple conditions, must agree with it. Both orders of the
+      *> arguments are given.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MINIDX.
        ENVIRONMENT DIVISION.
@@ -19,20 +23,35 @@
            ALPHABET ISO-SEQ IS STANDARD-1.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 T VALUE "XYZW".
-          05 E PIC X OCCURS 4 INDEXED BY X1.
-       01 IX1 USAGE INDEX.
-       01 IX2 USAGE INDEX.
-       01 IX3 USAGE INDEX.
+       01 TBL VALUE "ABCDE".
+          05 ELT PIC X OCCURS 5 TIMES INDEXED BY IX.
+       01 W1 USAGE INDEX.
+       01 W2 USAGE INDEX.
+       01 HI-E PIC X.
+       01 LO-E PIC X.
        PROCEDURE DIVISION.
-           SET X1 TO 4.
-           SET IX1 TO X1.
-           SET X1 TO 2.
-           SET IX2 TO X1.
-           SET IX3 TO FUNCTION MIN(IX1 IX2).
-           SET X1 TO IX3.
-           DISPLAY E(X1).
-           SET IX3 TO FUNCTION MIN(IX2 IX1).
-           SET X1 TO IX3.
-           DISPLAY E(X1).
+       MAIN-P.
+           SET IX TO 2
+           SET W1 TO IX
+           SET IX TO 4
+           SET W2 TO IX
+           IF W1 > W2
+               MOVE "B" TO HI-E
+               MOVE "D" TO LO-E
+           ELSE
+               MOVE "D" TO HI-E
+               MOVE "B" TO LO-E
+           END-IF
+           SET IX TO FUNCTION MIN (W1 W2)
+           IF ELT (IX) = LO-E
+               DISPLAY "MIN FIRST ORDER OK"
+           ELSE
+               DISPLAY "MIN FIRST ORDER WRONG"
+           END-IF
+           SET IX TO FUNCTION MIN (W2 W1)
+           IF ELT (IX) = LO-E
+               DISPLAY "MIN OTHER ORDER OK"
+           ELSE
+               DISPLAY "MIN OTHER ORDER WRONG"
+           END-IF
            STOP RUN.
