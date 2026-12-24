@@ -2562,7 +2562,7 @@ def self_test() -> int:
             "cases/1.1.1-Rule/unstated.cob",
             _fixed(["id: unstated", "rules: [GR-1.1.1-1]", "accept: [2002, 2014]", "source-format: fixed"],
                    _PROGRAM[:9] + ["           RESUME AT NEXT STATEMENT"] + _PROGRAM[9:]),
-            "the program uses A.4.12, optional or processor-dependent at an edition of the test"),
+            "the program uses A.4.12, optional, processor-dependent or (`A.1-<n>`) the implementor's to define at an edition of the test"),
         "checking enabled, the detection not named": (
             "cases/1.1.1-Rule/checks.cob",
             _fixed(["id: checks", "rules: [GR-1.1.1-4]", "accept: {from: 2023}", "source-format: fixed"],
