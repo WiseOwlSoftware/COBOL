@@ -9330,11 +9330,39 @@
    "refuter": "—"
   },
   {
+   "key": "DRV-GR-A.1-p1",
+   "arm": "informative",
+   "names": "describes the standard's list of implementor-defined elements: \"These terms have the following meaning\"",
+   "signature": "claude: 2026-12-24",
+   "refuter": "tests/version-matrix/derivation-refutations/suite-2023-annex-dd.jsonl"
+  },
+  {
+   "key": "DRV-GR-A.1-p2",
+   "arm": "informative",
+   "names": "describes the standard's editorial form of the Annex A.1 items: \"provide a paraphrase of the normative detailed specification\"",
+   "signature": "claude: 2026-12-24",
+   "refuter": "tests/version-matrix/derivation-refutations/suite-2023-annex-dd.jsonl"
+  },
+  {
+   "key": "DRV-GR-A.2-32",
+   "arm": "undefined-in-rule",
+   "names": "\"The results of the execution of a MOVE statement are undefined\"",
+   "signature": "claude: 2026-12-24",
+   "refuter": "tests/version-matrix/derivation-refutations/suite-2023-annex-dd.jsonl"
+  },
+  {
    "key": "DRV-GR-A.2-41",
    "arm": "undefined-in-rule",
    "names": "\"are undefined at the completion of the execution of the READ statement\"",
    "signature": "claude: 2026-12-22",
    "refuter": "tests/version-matrix/derivation-refutations/inventory-2023-lane-g.jsonl"
+  },
+  {
+   "key": "DRV-GR-A.2-43",
+   "arm": "undefined-in-rule",
+   "names": "\"is undefined when the number of bytes in the record that is read is less than the minimum size\"",
+   "signature": "claude: 2026-12-24",
+   "refuter": "tests/version-matrix/derivation-refutations/suite-2023-annex-dd.jsonl"
   },
   {
    "key": "DRV-GR-A.2-46",
@@ -9344,11 +9372,53 @@
    "refuter": "tests/version-matrix/derivation-refutations/inventory-2023-lane-g.jsonl"
   },
   {
+   "key": "DRV-GR-A.2-p1",
+   "arm": "informative",
+   "names": "describes the standard's list of undefined elements: \"a list of the COBOL language elements\"",
+   "signature": "claude: 2026-12-24",
+   "refuter": "tests/version-matrix/derivation-refutations/suite-2023-annex-dd.jsonl"
+  },
+  {
    "key": "DRV-GR-A.3-p1",
    "arm": "informative",
    "names": "describes the standard's term processor: \"hardware and associated software used to translate\"",
    "signature": "claude: 2026-12-22",
    "refuter": "tests/version-matrix/derivation-refutations/inventory-2023-lane-g.jsonl"
+  },
+  {
+   "key": "DRV-GR-A.3-p2",
+   "arm": "informative",
+   "names": "describes the standard's list of processor-dependent elements: \"The following is a list of the COBOL language elements\"",
+   "signature": "claude: 2026-12-24",
+   "refuter": "tests/version-matrix/derivation-refutations/suite-2023-annex-dd.jsonl"
+  },
+  {
+   "key": "DRV-GR-A.4.1-p2",
+   "arm": "informative",
+   "names": "describes the standard's statement of how far optionality reaches: \"syntax rules, general rules, other rules, exception conditions\"",
+   "signature": "claude: 2026-12-24",
+   "refuter": "tests/version-matrix/derivation-refutations/suite-2023-annex-dd.jsonl"
+  },
+  {
+   "key": "DRV-GR-A.4.1-p4",
+   "arm": "informative",
+   "names": "describes the standard's application of Annex A.1 to optional elements: \"apply for all supported optional language elements\"",
+   "signature": "claude: 2026-12-24",
+   "refuter": "tests/version-matrix/derivation-refutations/suite-2023-annex-dd.jsonl"
+  },
+  {
+   "key": "DRV-GR-B.2-p1",
+   "arm": "informative",
+   "names": "describes the standard's notation for code values and ranges: \"A range of characters is specified in the form\"",
+   "signature": "claude: 2026-12-24",
+   "refuter": "tests/version-matrix/derivation-refutations/suite-2023-annex-dd.jsonl"
+  },
+  {
+   "key": "DRV-GR-C.1-p2",
+   "arm": "informative",
+   "names": "describes the standard's notation for a case-mapping pair: \"denotes a mapping of an uppercase letter\"",
+   "signature": "claude: 2026-12-24",
+   "refuter": "tests/version-matrix/derivation-refutations/suite-2023-annex-dd.jsonl"
   },
   {
    "key": "DRV-RV-15.50.4-9",

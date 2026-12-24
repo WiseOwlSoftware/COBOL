@@ -3,7 +3,7 @@
  "rule-digest": "51f62953d4cd",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Editions/CobolCharacterRepertoire.cs#Violation",
- "test-ref": "unit:AnnexBCDriftTests.AnnexCLists_EqualTheSpec",
+ "derivation": "docs/CONFORMANCE.md#DRV-GR-C.1-p2",
  "editions": "2002,2014,2023",
- "notes": "Notation of the C.2 list; carried by GR-C.2-p1 (unit AnnexBCDriftTests.AnnexCLists_EqualTheSpec)."
+ "notes": "CONFORMS on the informative derivation DRV-GR-C.1-p2 (docs/CONFORMANCE.md section 8). The paragraph explains the notation (xxxx,yyyy). The pairs are C.2, whose row GR-C.2-p1 has a test of the pairs (c2_uppercase_folds_to_lowercase). retired-witness: unit:AnnexBCDriftTests.AnnexCLists_EqualTheSpec (it shows another rule: this row states no obligation a program can observe)"
 }

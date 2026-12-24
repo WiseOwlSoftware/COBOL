@@ -3,7 +3,7 @@
  "rule-digest": "4de778b57723",
  "verdict": "CONFORMS",
  "code-location": "docs/CONFORMANCE.md#A.4; src/WiseOwl.Cobol.Editions/Diagnostics/DiagnosticCatalog.cs#DiagnosticCatalog",
- "test-ref": "unit:DeclinedFacilityAnnexDriftTests.EveryDeclinedDescriptor_AgreesWithTheConformanceRegisters",
+ "derivation": "docs/CONFORMANCE.md#DRV-GR-A.4.1-p2",
  "editions": "2014,2023",
- "notes": "Scopes optionality (associated rules are optional too); carried by the rows of each A.4 element."
+ "notes": "CONFORMS on the informative derivation DRV-GR-A.4.1-p2 (docs/CONFORMANCE.md section 8). The paragraph says how far optionality reaches. What a program can see is required by GR-A.4.1-p1 and by the rows of each listed element. retired-witness: unit:DeclinedFacilityAnnexDriftTests.EveryDeclinedDescriptor_AgreesWithTheConformanceRegisters (it shows another rule: this row states no obligation a program can observe)"
 }
