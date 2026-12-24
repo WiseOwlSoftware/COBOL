@@ -14,7 +14,6 @@
 *> accept: {from: 2002}
 *> requires: [A.3-32, A.3-34, A.3-35, A.3-39, A.4.13]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:14.9.35.4 GR25 is the same rule in 2023. Fails if a
 *> REWRITE with a changed, absent or duplicate key reports

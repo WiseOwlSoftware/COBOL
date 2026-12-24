@@ -5,7 +5,6 @@
       *> accept: {from: 2002}
       *> requires: [A.3-32, A.3-35]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.35.4 GR1 is the same rule in 2023. Fails if REWRITE
       *> leaves the 99 that the program put in the FILE STATUS item.
