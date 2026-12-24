@@ -3,6 +3,7 @@
       *> rules: [2002-RV-15.45.3-4, 2014-RV-15.53.3-6,
       *>    RV-15.57.4-6]
       *> accept: {from: 2002}
+      *> requires: [A.4.9]
       *> source-format: fixed
       *>---
       *> §2002:15.45.3 4): "If there is no corresponding lowercase
