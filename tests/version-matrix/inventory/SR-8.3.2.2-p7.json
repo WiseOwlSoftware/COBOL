@@ -3,7 +3,7 @@
  "rule-digest": "c30473cb94bb",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Control/ExternalizedNames.cs#ExternalizedNames",
- "test-ref": "conformance:wiseowl/cases/8.3.2.2-User-defined-words/SR-8_3_2_2-p7",
+ "test-ref": "conformance:wiseowl/cases/8.3.2.2-User-defined-words/SR-8_3_2_2-p7; conformance:cases/8.3.2.2-User-defined-words/external-names-in-two-cases",
  "editions": "2002,2014,2023",
  "notes": "§2023:8.3.2.2 p7. Extended letters in externalized names are provided (DOC-A.1-219); CALL resolves in either case.",
  "restricts": "no",
