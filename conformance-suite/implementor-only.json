@@ -2105,6 +2105,114 @@
       "quote": "The attributes of screen items are set as specified in the screen description entry",
       "argument": "The attributes show on the terminal alone, also those that a SET statement changes (its format 6: BELL, BLINK, HIGHLIGHT, LOWLIGHT, REVERSE-VIDEO, UNDERLINE) and that the initial state restores. No statement returns an attribute: an ACCEPT screen returns the values of the TO and USING items, the CRT status and the cursor locator, and a DISPLAY screen whether it was successful (§2002:14.8.10.3 GR18), and none of them depends on an attribute.",
       "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-3.jsonl"
+    },
+    "2014-GR-7.3.16.2-2": {
+      "citation": "§2014:7.3.16.2 GR1",
+      "quote": "Whether the compiler produces a source listing is implementor-defined",
+      "argument": "The rule gives the default of a directive whose one effect is on the source listing (GR3 to GR5). A compiler that produces no listing ignores the directive (GR1), and the standard defines neither the content nor the layout of a listing (the NOTE of §2014:7.3.16), so no text says how a listed line is recognized. The run units are the same.",
+      "refuted": "conformance-suite/implementor-only-refutations/2014-suites-100.jsonl"
+    },
+    "2014-GR-7.3.16.2-3": {
+      "citation": "§2014:7.3.16.2 GR1",
+      "quote": "Whether the compiler produces a source listing is implementor-defined",
+      "argument": "The one effect is a line of the listing, which need not exist and has no defined form; without a listing the directive is ignored.",
+      "refuted": "conformance-suite/implementor-only-refutations/2014-suites-100.jsonl"
+    },
+    "2014-GR-7.3.17.3-2": {
+      "citation": "§2014:7.3.16.2 GR1",
+      "quote": "Whether the compiler produces a source listing is implementor-defined",
+      "argument": "The page ejection is in the listing only, and what an ejection looks like has no form in the text; without a listing the PAGE directive has no effect (§2014:7.3.17.3 GR3).",
+      "refuted": "conformance-suite/implementor-only-refutations/2014-suites-100.jsonl"
+    },
+    "2014-GR-8.1.2.1-2": {
+      "citation": "§2014:8.1.2.1 GR2",
+      "quote": "the implementor shall specify the control functions or other mechanism for distinguishing alphanumeric characters from national characters",
+      "argument": "The rule applies only where the implementor maps the repertoire to mixed sets or several encodings, and then it is a duty to specify control functions, which are his. Whether they are part of the syntax is again his to say: the last sentence ends 'unless otherwise specified by the implementor'.",
+      "refuted": "conformance-suite/implementor-only-refutations/2014-suites-100.jsonl"
+    },
+    "2014-GR-8.5.1.5.4-p5": {
+      "citation": "§2014:8.5.1.5.4",
+      "quote": "Each implementor who provides for special types of alignment shall specify the precise interpretations that are to be made",
+      "argument": "The paragraph applies only to an implementor who provides special alignment, and asks him to describe it. An implementation may provide none; what a group with such items holds is what he describes, and every size and content of the implicit FILLER conforms. The value of a synchronized item is shown by 2014-GR-8.5.1.5.4-1.",
+      "refuted": "conformance-suite/implementor-only-refutations/2014-suites-100.jsonl"
+    },
+    "2014-GR-8.13-p4": {
+      "citation": "§2014:8.13",
+      "quote": "The implementor shall provide a mechanism that allows the user to specify whether to flag differences in prototypes and definitions",
+      "argument": "The mechanism is outside the source text and is not named; with it off a difference may pass, with it on it is reported, so neither outcome can be asked of a program. The effect needs an earlier compilation that updated the repository, and how one compilation finds the information of another is also the implementor's. The siblings 2014-GR-8.13-p3 and 2002-GR-8.13-p5 are ruled alike.",
+      "refuted": "conformance-suite/implementor-only-refutations/2014-suites-100.jsonl"
+    },
+    "2014-GR-9.1.12-T1.6": {
+      "citation": "§2014:9.1.12.9 GR1",
+      "quote": "The value of x is defined by the implementor",
+      "argument": "The row ties EC-I-O-IMP to status 9x. When such a status arises, and which one, is the implementor's; an implementation may have none (§2014:A.1 item 101). A RAISE of EC-I-O-IMP shows the name of Table 14, not the tie of the status to it. The sibling 2014-GR-9.1.12-9 is ruled.",
+      "refuted": "conformance-suite/implementor-only-refutations/2014-suites-100.jsonl"
+    },
+    "2014-GR-9.1.12.5-2": {
+      "citation": "§2014:12.4.4.3 GR4",
+      "quote": "The consistency rules, if any, that apply between the content of the data item referenced by data-name-1 and either the specification of device-name-1 or the value of literal-1 are defined by the implementor",
+      "argument": "Status 31 arises when the content of the USING item is not consistent with the ASSIGN operand; the consistency rules, if any, are the implementor's, so no content is inconsistent on every implementation, and none is consistent on every one.",
+      "refuted": "conformance-suite/implementor-only-refutations/2014-suites-100.jsonl"
+    },
+    "2014-GR-9.1.14-p4": {
+      "citation": "§2014:9.1.14",
+      "quote": "The implementor shall specify which devices allow concurrent access to a physical file",
+      "argument": "A program cannot name a device that has the property or one that lacks it, and the text gives no status or refusal for one that lacks it. That two connectors hold one file is shown by the rows of the sharing modes.",
+      "refuted": "conformance-suite/implementor-only-refutations/2014-suites-100.jsonl"
+    },
+    "2014-GR-12.3.6.3-4": {
+      "citation": "§2014:12.3.6.3 GR4",
+      "quote": "The implementor defines the scope (program, run unit, etc.) of each external switch and any facility external to COBOL that may be used to modify the status of an external switch",
+      "argument": "The rule is the implementor's duty alone. SUITE-SWITCH supplies a name, but a scope of the program and a scope of the run unit both conform, so a program that shows the scope of one switch shows the implementor's choice. That a switch keeps its state within one program is GR3.",
+      "refuted": "conformance-suite/implementor-only-refutations/2014-suites-100.jsonl"
+    },
+    "2014-GR-13.4.4.3-4": {
+      "citation": "§2014:13.4.4.3 GR4",
+      "quote": "The report writer logical record structure of the file associated with file-name-1 is defined by the implementor",
+      "argument": "The rule itself gives the structure to the implementor. A test that reads the report back assumes the form its header names (A.1-159) and shows other rules by it; no structure breaks this one.",
+      "refuted": "conformance-suite/implementor-only-refutations/2014-suites-100.jsonl"
+    },
+    "2014-GR-13.18.24.3-10": {
+      "citation": "§2014:13.18.24.3 GR10",
+      "quote": "The implementor shall specify the representation produced as a result of processing the FORMAT clause",
+      "argument": "A duty to document. The representation may be the internal one, by the rule's second sentence, so nothing a program reads is excluded; the round trip a program can see is GR11.",
+      "refuted": "conformance-suite/implementor-only-refutations/2014-suites-100.jsonl"
+    },
+    "2014-GR-14.6.1-p5": {
+      "citation": "§2014:14.6.1",
+      "quote": "the requirements for the relationship and interaction between the COBOL and the non-COBOL modules are defined by the implementor",
+      "argument": "The rule needs a module of another language, which no portable suite supplies and no declared name stands for, and gives its relationship to the COBOL modules to the implementor.",
+      "refuted": "conformance-suite/implementor-only-refutations/2014-suites-100.jsonl"
+    },
+    "2014-GR-14.6.12.1.2-5": {
+      "citation": "§2014:14.6.12.1.2 GR5",
+      "quote": "the implementor defines whether or not execution will continue, how it will continue, and how any receiving operands are affected",
+      "argument": "All that a program could look at is given to the implementor (whether execution continues, how, and what the receiving operands hold), so no output separates a conforming compiler from another. That no declarative runs is §2014:14.6.12.1, another row.",
+      "refuted": "conformance-suite/implementor-only-refutations/2014-suites-100.jsonl"
+    },
+    "2014-GR-14.9.13.3-4": {
+      "citation": "§2014:14.9.13.3 GR4",
+      "quote": "execution continues in the activating element in an implementor-defined fashion",
+      "argument": "The rule applies to a caller that is not COBOL and lets the implementor say what follows. In a main program EXIT PROGRAM is a CONTINUE (GR5), so the operating system is not such a caller.",
+      "refuted": "conformance-suite/implementor-only-refutations/2014-suites-100.jsonl"
+    },
+    "2014-GR-14.9.38.3-5": {
+      "citation": "§2014:14.9.38.3 GR5",
+      "quote": "Any constraints on the value of literal-1 or the contents of the data item referenced by identifier-1 are defined by the implementor",
+      "argument": "Which values are allowed is the implementor's, the text names none, and it does not say how the operating system shows the value it was passed. A test's declared termination (normal or error) says nothing of the value.",
+      "refuted": "conformance-suite/implementor-only-refutations/2014-suites-100.jsonl"
+    },
+    "2014-GR-14.9.47.3-16": {
+      "citation": "§2014:14.9.47.3 GR16",
+      "quote": "for the case where resources needed to write a record are locked by another run unit",
+      "argument": "The phrase acts only on a lock held by another run unit, and no COBOL statement starts a second run unit; a second connector of the same run unit is not the case named. The text does not say which resources a WRITE needs. The sibling 2002-GR-14.8.47.3-15 is ruled on the same words.",
+      "refuted": "conformance-suite/implementor-only-refutations/2014-suites-100.jsonl"
+    },
+    "2014-GR-14.9.47.3-20": {
+      "citation": "§2014:9.1.12.5 GR3",
+      "quote": "The implementor specifies the manner in which these boundaries are defined",
+      "argument": "Status 34 needs a sequential file at its boundary, and where the boundary lies, or that there is one below the capacity of the machine, is the implementor's. A loop that writes until 34 has no portable end. The sibling 2002-GR-14.8.47.3-19 is ruled.",
+      "refuted": "conformance-suite/implementor-only-refutations/2014-suites-100.jsonl"
     }
   }
 }
