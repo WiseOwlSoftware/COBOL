@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-8_4_5_4-p2-legal
-      *> rules: [2002-SR-8.4.5.4-p2, 2014-SR-8.4.5.4-p2]
-      *> accept: [2002, 2014]
+      *> rules: [2002-SR-8.4.5.4-p2, 2014-SR-8.4.5.4-p2, SR-8.4.6.5-p2]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:8.4.5.4 p2 (Scope of names). An output test: the program
@@ -9,6 +9,8 @@
       *> its .out holds, the outcome the rule requires. Placed from the
       *> confirmation pass's redraft (WRONG original) by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:8.4.6.5 p2 is the same rule. Fails if one of the methods
+      *> is refused, or another one is invoked.
        IDENTIFICATION DIVISION.
        CLASS-ID. ANIMAL INHERITS FROM BASE.
        ENVIRONMENT DIVISION.

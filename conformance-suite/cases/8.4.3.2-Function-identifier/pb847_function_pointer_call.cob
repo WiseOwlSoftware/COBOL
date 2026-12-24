@@ -1,10 +1,8 @@
 *>--- conformance-case
 *> id: pb847_function_pointer_call
-*> rules: [SR-8.4.3.2.3-4, SR-8.4.3.2.3-5, GR-8.4.3.2.4-4,
-*>    2014-GR-8.4.2.2.3-1, 2014-GR-8.4.2.2.3-4, 2014-GR-8.4.2.2.3-6,
-*>    2014-GR-14.6.12.1.5-T14.33, 2014-SR-8.4.2.2.2-5,
-*>    2014-SR-8.4.2.2.2-4]
-*> accept: [2014]
+*> rules: [SR-8.4.3.2.3-4, SR-8.4.3.2.3-5, GR-8.4.3.2.4-4, 2014-GR-8.4.2.2.3-1, 2014-GR-8.4.2.2.3-4, 2014-GR-8.4.2.2.3-6,
+*>    2014-GR-14.6.12.1.5-T14.33, 2014-SR-8.4.2.2.2-5, 2014-SR-8.4.2.2.2-4]
+*> accept: {from: 2014}
 *> requires: [A.3-46, A.4.12]
 *> source-format: free
 *>---
@@ -35,6 +33,7 @@
       *>                declarative associated with it runs (GR6f), reporting it through EXCEPTION-STATUS …
       *>   AFTER        … and RESUME AT NEXT STATEMENT continues after the statement that raised it (§2023:14.9.33.4
       *>                GR2 a) 2.).
+*> Fails if another function than the one that the pointer holds is activated, or its result is read by another prototype.
        IDENTIFICATION DIVISION.
        FUNCTION-ID. PBDBP.
        DATA DIVISION.
