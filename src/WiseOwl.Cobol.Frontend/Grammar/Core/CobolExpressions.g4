@@ -1108,13 +1108,20 @@ dataReference
     // current line within the page body of a LINAGE file, optionally qualified by file-name when more
     // than one LINAGE file exists. Listed first so the distinct LINAGE_COUNTER token is recognized as
     // the register rather than a data name.
-    : LINAGE_COUNTER ((OF | IN) qualCobolWord1=cobolWord)?
+    : LINAGE_COUNTER counterQualifier?
     // LINE-COUNTER / PAGE-COUNTER special registers (ISO §2023:8.4.3.15/§13.x): read-only counters the Report
     // Writer Control System maintains per report, optionally qualified by report-name. Listed before the
     // generic data-name alternative so the distinct tokens are recognized as registers, not data names.
-    | LINE_COUNTER ((OF | IN) qualCobolWord2=cobolWord)?
-    | PAGE_COUNTER ((OF | IN) qualCobolWord3=cobolWord)?
+    | LINE_COUNTER counterQualifier?
+    | PAGE_COUNTER counterQualifier?
     | refCobolWord1=cobolWord dataReferenceSuffix*
+    ;
+
+// The file-name or report-name that qualifies a counter register (ISO §2023:8.4.2.2.2 Formats 7 and 8). A rule of its own, so
+// that a dataReference's cobolWord is the data word it names and nothing else: a register names no word, and a reader that
+// asks what the word is declared as cannot be handed the qualifier.
+counterQualifier
+    : (OF | IN) qualCobolWord1=cobolWord
     ;
 
 // ⚠ THE SUFFIX ORDER IS A SUPERSET PARSE (kb/Work PB1455, PB1426). The standard prints every qualifier BEFORE the

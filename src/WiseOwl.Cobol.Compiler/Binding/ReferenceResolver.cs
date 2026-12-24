@@ -625,13 +625,10 @@ public sealed class ReferenceResolver
 
     /// <summary>The user-defined word a <c>dataReference</c> names, as written — or null for the LINAGE-COUNTER,
     /// LINE-COUNTER and PAGE-COUNTER special-register alternatives (§2023:8.4.3.14; §2023:8.4.2.2.2 Format 8, the
-    /// qualified-report-counter), which name a register, not a word. ⛔ In those alternatives <c>dref.cobolWord()</c> is the QUALIFIER (<c>LINAGE-COUNTER OF F</c> gives
-    /// F, the file-name) or absent, never the referenced name, so a query of what the word is declared as asks this
-    /// (<c>SET LINAGE-COUNTER TO TRUE</c> has no word to read).</summary>
+    /// qualified-report-counter), which name a register, not a word: their file-name or report-name is the grammar's
+    /// <c>counterQualifier</c>, never the reference's <c>cobolWord</c>.</summary>
     internal static string? WrittenWordOf(Core.DataReferenceContext dref) =>
-        dref.LINAGE_COUNTER() is null && dref.LINE_COUNTER() is null && dref.PAGE_COUNTER() is null
-            ? dref.cobolWord().Name()
-            : null;
+        dref.cobolWord()?.Name();
 
     /// <summary>A reference written where a general format prints a <b>table</b> operand, resolved and read: the
     /// <see cref="DataItem"/> the qualifiers single out, plus the two facts the statement's own syntax rules are
@@ -663,7 +660,7 @@ public sealed class ReferenceResolver
     /// it is the statement's own operand rule, written in the one check catalog.</para></summary>
     public TableOperand? ResolveTableOperand(Core.DataReferenceContext dref)
     {
-        if (dref.Register() != SpecialRegister.None || dref.cobolWord() is null) return null;
+        if (dref.cobolWord() is null) return null;
         var written = ReadWritten(dref);
         var named = WrittenQualifiedName.OfRead(dref, written.Qualifiers);
         if (Names.FindReportedItem(dref, named) is not { } item) return null;
