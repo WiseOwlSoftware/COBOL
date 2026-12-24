@@ -7,6 +7,7 @@
       *> accept: {from: 2002}
       *> requires: [A.3-15, A.3-16, A.3-22, A.3-23, A.4.8]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> §2023:13.18.24.4 GR8: each item selected is formatted "for
       *> output in external media format. Output formatting does not
@@ -17,9 +18,11 @@
       *> The files are read again with no FORMAT clause, so what stands
       *> on the medium is seen, and each sign is looked for: the last
       *> sign before the digits of an item is the sign of that item.
-      *> Nothing else of the medium is asked, since the rest of the
-      *> representation is the implementor's (GR10); so the classes
-      *> that have no sign are not shown here.
+      *> NOT PORTABLE: GR10 leaves the representation to the
+      *> implementor, and "This representation may be the same as
+      *> internal representation". This test pins WiseOwl's choice
+      *> (docs/conformance/7/DOC-A.1-84.md): a selected number is its
+      *> sign and its digits as text.
       *> §2014:13.18.24.3 and §2002:13.16.22.3 GR4, GR6 and GR8 are the
       *> same rules in the same words.
       *> Fails if an item is not selected, if its sign is not a
