@@ -2,7 +2,7 @@
 *> id: pb393_move_group_to_dynlen
 *> rules: [GR-14.9.25.4-8, 2014-GR-14.9.24.3-8]
 *> accept: [2014]
-*> requires: [2014-A.4.4]
+*> requires: [A.4.5]
 *> source-format: free
 *> portable: unverified
 *>---

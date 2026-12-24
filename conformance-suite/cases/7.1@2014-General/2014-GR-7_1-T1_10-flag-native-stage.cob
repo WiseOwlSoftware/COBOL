@@ -2,7 +2,7 @@
 *> id: 2014-GR-7_1-T1_10-flag-native-stage
 *> rules: [2014-GR-7.1-T1.10, 2014-GR-7.1-p2]
 *> accept: [2014]
-*> requires: [2014-A.3-10, 2014-A.4.2]
+*> requires: [A.3-16, arithmetic-standard-2002]
 *> source-format: free
 *>---
 *> Table 1 row 10 (§2014:7.1) gives FLAG-NATIVE-ARITHMETIC the compilation stage. The statement below exists only after REPLACE, a

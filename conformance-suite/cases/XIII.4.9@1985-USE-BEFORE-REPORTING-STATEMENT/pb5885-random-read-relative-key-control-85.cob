@@ -2,6 +2,7 @@
       *> id: pb5885-random-read-relative-key-control-85
       *> rules: [1985-SR-XIII.4.9.3-4]
       *> accept: [85, 2002]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §1985:XIII.4.9.3 SR4: "A USE BEFORE REPORTING procedure must

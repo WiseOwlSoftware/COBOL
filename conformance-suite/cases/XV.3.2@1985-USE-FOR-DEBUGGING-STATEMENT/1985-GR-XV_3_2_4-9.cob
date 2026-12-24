@@ -2,6 +2,7 @@
       *> id: 1985-GR-XV_3_2_4-9
       *> rules: [1985-GR-XV.3.2.4-9]
       *> accept: [85]
+      *> requires: [use-for-debugging-removed-2002]
       *> source-format: fixed
       *>---
       *> §1985:XV.3.2.4 GR9 (THE USE FOR DEBUGGING STATEMENT). An output

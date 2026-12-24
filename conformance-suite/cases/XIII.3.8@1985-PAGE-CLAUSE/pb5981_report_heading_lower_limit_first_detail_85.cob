@@ -2,6 +2,7 @@
       *> id: pb5981_report_heading_lower_limit_first_detail_85
       *> rules: [1985-SR-XIII.3.8.3-8, 1985-GR-XIII.3.10.6-2]
       *> accept: [85]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> At 85 a report heading that is not on a page by itself may

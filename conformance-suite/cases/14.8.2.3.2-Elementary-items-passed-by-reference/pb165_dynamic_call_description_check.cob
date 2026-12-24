@@ -4,7 +4,7 @@
       *>    GR-14.9.4.4-3, 2014-SR-14.8.1.1-1, 2014-SR-14.8.1.2.1-L2.1,
       *>    2014-SR-14.8.1.2.2-L2.1, 2014-SR-14.8.1-p2, 2014-GR-14.8-p2]
       *> accept: [2002, 2014]
-      *> requires: [2014-A.3-40]
+      *> requires: [A.3-46]
       *> source-format: fixed
       *>---
       *> kb/Work PB165 - the DYNAMIC Format-1 CALL checks an argument

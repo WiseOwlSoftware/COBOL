@@ -2,6 +2,7 @@
       *> id: pb8201_function_argument_at_1985
       *> rules: [1985-GR-VI.6.4.2-2, 1985-GR-VI.6.4.2-p3]
       *> accept: [85]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> kb/Work PB8201. COBOL-85 has no item identification and

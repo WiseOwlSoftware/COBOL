@@ -4,7 +4,7 @@
 *>    2014-GR-14.9.35.3-35, 2014-SR-8.10-T1.27, 2014-GR-14.9.24.3-6,
 *>    2014-DOC-A.1-157]
 *> accept: [2014]
-*> requires: [2014-A.3-10, 2014-A.3-11, 2014-A.3-12]
+*> requires: [A.3-16, A.3-17, A.3-18]
 *> source-format: free
 *> portable: unverified
 *>---

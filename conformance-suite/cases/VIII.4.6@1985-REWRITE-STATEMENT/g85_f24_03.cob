@@ -2,6 +2,7 @@
       *> id: g85_f24_03
       *> rules: [1985-GR-VIII.4.6.4-2]
       *> accept: [85]
+      *> requires: [A.3-32, A.3-35]
       *> source-format: fixed
       *>---
       *> §1985:VIII.4.6.4 GR2 - in sequential access, a REWRITE that

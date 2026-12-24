@@ -2,6 +2,7 @@
       *> id: pb7034_io_control_and_select_forms_85
       *> rules: [1985-SR-XIII.1.2.4-p1, 1985-SR-XIII.2.4.3-1]
       *> accept: [85]
+      *> requires: [A.4.11, multiple-file-tape-removed-2002, padding-character-removed-2014]
       *> source-format: fixed
       *>---
       *> clause XIII.1.2.4 p1 - the SOURCE clauses of the Report

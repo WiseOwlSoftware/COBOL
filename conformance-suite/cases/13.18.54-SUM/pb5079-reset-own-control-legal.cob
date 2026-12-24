@@ -2,6 +2,7 @@
       *> id: pb5079-reset-own-control-legal
       *> rules: [SR-13.18.54.3-8]
       *> accept: [85]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> kb/Work PB5079 review R1-2 - RESET ON the control of the footing that holds the SUM: legal at COBOL-85 (1985:XIII.3.19.3 SR4 refuses

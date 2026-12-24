@@ -2,6 +2,7 @@
       *> id: g85_f13_03
       *> rules: [1985-GR-VI.6.18.4-9]
       *> accept: [85, 2002]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> §1985:VI.6.18.4 GR9 - in Format 1 (TALLYING) identifier-1 is a

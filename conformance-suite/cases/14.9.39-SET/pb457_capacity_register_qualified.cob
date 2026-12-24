@@ -2,7 +2,7 @@
 *> id: pb457_capacity_register_qualified
 *> rules: [SR-14.9.39.3-29, 2014-SR-13.18.38.2-30, 2014-SR-14.9.35.2-29]
 *> accept: [2014]
-*> requires: [2014-A.4.3]
+*> requires: [A.4.4]
 *> source-format: free
 *>---
       *> kb/Work PB457 - a QUALIFIED reference to an OCCURS DYNAMIC CAPACITY register.

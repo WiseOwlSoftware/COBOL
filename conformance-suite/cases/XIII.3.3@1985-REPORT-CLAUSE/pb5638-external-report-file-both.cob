@@ -2,7 +2,7 @@
       *> id: pb5638-external-report-file-both
       *> rules: [1985-GR-XIII.3.3.4-3, 2014-FMT-13.4.4.1]
       *> accept: [85, 2002, 2014]
-      *> requires: [2014-A.4.10]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> kb/Work PB5638, the control of the report-file refusal.

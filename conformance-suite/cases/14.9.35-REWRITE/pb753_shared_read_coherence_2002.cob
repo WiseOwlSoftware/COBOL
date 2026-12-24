@@ -2,7 +2,7 @@
 *> id: pb753_shared_read_coherence_2002
 *> rules: [GR-14.9.35.4-4]
 *> accept: [2002]
-*> requires: [2002-B.3-16, 2002-B.3-18, 2002-B.3-19, 2002-B.3-24, 2002-B.3-28]
+*> requires: [A.3-32, A.3-34, A.3-35, A.4.7]
 *> source-format: free
 *>---
        IDENTIFICATION DIVISION.

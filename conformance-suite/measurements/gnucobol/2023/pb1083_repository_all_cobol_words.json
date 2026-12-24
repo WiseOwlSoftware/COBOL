@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: 'N' is not a reserved word, so cannot be removed", "cause": "gnucobol-nonconformance", "citation": "§2023:7.3.10.3 SR3"}
+{"verdict": "FAIL", "bucket": "compile: 'N' is not a reserved word, so cannot be removed", "cause": "gnucobol-edition-unclaimed", "citation": "§2023:7.3.10.3 SR3", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: 'N' is not a reserved word, so cannot be removed"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "compile: 'N' is not a reserved word, so cannot be removed"}}}

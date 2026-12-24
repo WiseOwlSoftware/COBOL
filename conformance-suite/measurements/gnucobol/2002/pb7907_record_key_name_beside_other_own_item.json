@@ -1,1 +1,1 @@
-{"verdict": "NOT APPLICABLE"}
+{"verdict": "FAIL", "bucket": "compile: 'N' is not defined", "cause": "gnucobol-nonconformance", "citation": "§2002:8.4.5.1.3", "defects": ["PB9004"]}

@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 13.16.60@2002-VALIDATE-STATUS-clause", "cause": "gnucobol-nonconformance", "citation": "§2002:13.16.60.3 GR7"}
+{"verdict": "FAIL", "bucket": "output: 13.16.60@2002-VALIDATE-STATUS-clause", "cause": "gnucobol-nonconformance", "citation": "§2002:13.16.60.3 GR7", "defects": ["PB8961"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 13.16.60@2002-VALIDATE-STATUS-clause"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 13.16.60@2002-VALIDATE-STATUS-clause"}}}

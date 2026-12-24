@@ -2,7 +2,7 @@
       *> id: 2002-GR-8_2-p1
       *> rules: [2002-GR-8.2-p1, 2014-FMT-14.9.35.1]
       *> accept: [2002, 2014]
-      *> requires: [2014-A.4.8]
+      *> requires: [A.4.9]
       *> source-format: fixed
       *>---
       *> §2002:8.2 p1 (Language fundamentals). An output test: the

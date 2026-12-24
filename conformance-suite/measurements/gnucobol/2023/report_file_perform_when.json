@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: PERFORM statement not terminated by END-PERFORM", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "compile: PERFORM statement not terminated by END-PERFORM", "cause": "gnucobol-edition-unclaimed", "citation": "§2023:13.18.46.3 SR3", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: PERFORM statement not terminated by END-PERFORM"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "compile: PERFORM statement not terminated by END-PERFORM"}}}

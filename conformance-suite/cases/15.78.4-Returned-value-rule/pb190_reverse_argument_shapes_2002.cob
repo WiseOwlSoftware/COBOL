@@ -2,7 +2,7 @@
       *> id: pb190_reverse_argument_shapes_2002
       *> rules: [RV-15.78.4-1]
       *> accept: [2002]
-      *> requires: [2002-B.3-3]
+      *> requires: [A.3-15]
       *> source-format: fixed
       *> portable: unverified
       *>---

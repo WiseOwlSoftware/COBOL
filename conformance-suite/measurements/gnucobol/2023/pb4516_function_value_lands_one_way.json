@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 15.35.4-Returned-value-rule", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "output: 15.35.4-Returned-value-rule", "cause": "gnucobol-nonconformance", "citation": "§2023:15.35.4 RV1", "defects": ["PB8620"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 15.35.4-Returned-value-rule"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 15.35.4-Returned-value-rule"}}}

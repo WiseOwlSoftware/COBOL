@@ -3,7 +3,7 @@
       *> rules: [2002-GR-13.16.60.3-4, 2014-GR-13.18.62.3-4,
       *>    2014-SR-13.18.62.2-1, 2014-FMT-13.18.62.1]
       *> accept: [2002, 2014]
-      *> requires: [2014-A.4.13]
+      *> requires: [A.4.14]
       *> source-format: fixed
       *>---
       *> §2002:13.16.60.3 GR4 (VALIDATE-STATUS clause). An output test:

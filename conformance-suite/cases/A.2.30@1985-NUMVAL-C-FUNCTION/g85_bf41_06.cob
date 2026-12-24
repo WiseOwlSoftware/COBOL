@@ -2,6 +2,7 @@
       *> id: g85_bf41_06
       *> rules: [1989-AR-A.2.30.3-5]
       *> accept: [85, 2002]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> §1989:A.2.30.3 AR5 - "If argument-2 is not specified, the

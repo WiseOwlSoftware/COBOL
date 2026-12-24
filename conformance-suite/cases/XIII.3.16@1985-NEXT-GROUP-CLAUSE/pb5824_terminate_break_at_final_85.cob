@@ -2,6 +2,7 @@
       *> id: pb5824_terminate_break_at_final_85
       *> rules: [1985-GR-XIII.3.16.4-3]
       *> accept: [85, 2002]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> kb/Work PB5824. §1985:XIII.3.16.4 GR3: NEXT GROUP is ignored on

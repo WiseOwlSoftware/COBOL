@@ -2,7 +2,7 @@
       *> id: l1c08_data_not_finite_standard_float
       *> rules: [GR-14.6.13.2-3, 2014-FMT-13.18.60.1]
       *> accept: [2014]
-      *> requires: [2014-A.3-11, 2014-A.3-12, 2014-A.4.11]
+      *> requires: [A.3-17, A.3-18, A.4.12]
       *> source-format: fixed
       *> portable: unverified
       *>---

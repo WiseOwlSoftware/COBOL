@@ -2,6 +2,7 @@
       *> id: 1985-GR-XIII_2_4_1-p1
       *> rules: [1985-GR-XIII.2.4.1-p1]
       *> accept: [85]
+      *> requires: [A.4.11, multiple-file-tape-removed-2002]
       *> source-format: fixed
       *>---
       *> §1985:XIII.2.4.1 p1 (THE I-O-CONTROL PARAGRAPH). An output

@@ -2,7 +2,7 @@
       *> id: g2002_open_sharing_all_lock_mode
       *> rules: [2002-SR-14.8.26.2-6, 2014-SR-14.9.26.2-6]
       *> accept: [2002, 2014]
-      *> requires: [2002-B.3-24, 2002-B.3-28, 2014-A.4.6]
+      *> requires: [A.4.7]
       *> source-format: fixed
       *>---
       *> §2002:14.8.26.2 SR6 - "If the SHARING phrase is omitted from the

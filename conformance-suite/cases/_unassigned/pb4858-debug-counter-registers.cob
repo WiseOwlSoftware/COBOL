@@ -2,6 +2,7 @@
       *> id: pb4858-debug-counter-registers
       *> rules: []
       *> accept: [85]
+      *> requires: [A.3-37, A.4.11, use-for-debugging-removed-2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB4858. X3.23-1985 USE FOR DEBUGGING general format:

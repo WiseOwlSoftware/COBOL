@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 13.18.40.5-Editing-rules", "cause": "gnucobol-nonconformance", "citation": "§2002:13.16.38.4 GR6b"}
+{"verdict": "FAIL", "bucket": "output: 13.18.40.5-Editing-rules", "cause": "gnucobol-nonconformance", "citation": "§2002:13.16.38.4 GR6b", "defects": ["PB3899"], "versions": {"3.3-dev r5825": {"verdict": "PASS"}, "4.0-early-dev r5825": {"verdict": "PASS"}}}

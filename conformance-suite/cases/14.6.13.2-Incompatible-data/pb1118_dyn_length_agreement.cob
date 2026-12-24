@@ -2,7 +2,7 @@
 *> id: pb1118_dyn_length_agreement
 *> rules: [GR-14.6.13.2-5, 2014-GR-14.6.12.2-5]
 *> accept: [2014]
-*> requires: [2014-A.3-40, 2014-A.4.4, 2014-A.4.11]
+*> requires: [A.3-46, A.4.5, A.4.12]
 *> source-format: free
 *>---
       *> kb/Work PB1118 - ISO 14.6.13.2 rule 5: "When the internal format of a dynamic-length

@@ -39,8 +39,8 @@
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        REPOSITORY.
-           CLASS S12CB
-           FUNCTION S12FB.
+           CLASS S12CB AS "LITC"
+           FUNCTION S12FB AS "LITFN".
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT XF ASSIGN TO "extuse.dat".

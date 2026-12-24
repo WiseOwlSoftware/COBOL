@@ -2,6 +2,7 @@
       *> id: pb5161_numval_c_currency_content_85
       *> rules: [1989-AR-A.2.30.3-1, 1989-AR-A.2.30.3-4]
       *> accept: [85]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> kb/Work PB5161 - the 1989 intrinsic function module puts no

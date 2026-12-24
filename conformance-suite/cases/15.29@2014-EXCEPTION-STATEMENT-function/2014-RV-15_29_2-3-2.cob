@@ -2,7 +2,7 @@
       *> id: 2014-RV-15_29_2-3-2
       *> rules: [2014-RV-15.29.2-3]
       *> accept: [2014]
-      *> requires: [2014-A.3-25, 2014-A.3-29, 2014-A.4.11]
+      *> requires: [A.3-31, A.3-35, A.4.12]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -2,6 +2,7 @@
       *> id: wavef_dbg_proc
       *> rules: []
       *> accept: [85]
+      *> requires: [use-for-debugging-removed-2002]
       *> source-format: fixed
       *>---
       *> X3.23-1985 USE FOR DEBUGGING + the DEBUG-ITEM special register at --std 85 (VCR Table 7 row 7.17).

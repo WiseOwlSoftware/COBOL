@@ -2,7 +2,7 @@
       *> id: 2002-FMT-13_16_49_1
       *> rules: [2002-FMT-13.16.49.1, 2014-FMT-13.18.51.1]
       *> accept: [2002, 2014]
-      *> requires: [2014-A.4.7]
+      *> requires: [A.4.8]
       *> source-format: fixed
       *>---
       *> §2002:13.16.49.1 (SELECT WHEN clause). An output test: the

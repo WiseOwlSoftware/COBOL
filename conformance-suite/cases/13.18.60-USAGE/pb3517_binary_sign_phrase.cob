@@ -2,7 +2,7 @@
       *> id: pb3517_binary_sign_phrase
       *> rules: [FMT-13.18.60.2, GR-13.18.60.4-12]
       *> accept: [2002]
-      *> requires: [2002-B.3-4]
+      *> requires: [A.3-16]
       *> source-format: fixed
       *>---
       *> ISO 13.18.60.2 general format (the printed page, rendered):

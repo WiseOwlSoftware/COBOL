@@ -2,7 +2,7 @@
       *> id: 2014-SR-13_16_2-14-2
       *> rules: [2014-SR-13.16.2-14]
       *> accept: [2014]
-      *> requires: [2014-A.4.13]
+      *> requires: [A.4.14]
       *> source-format: fixed
       *>---
       *> §2014:13.16.2 SR14 (Data description entry). An output test:

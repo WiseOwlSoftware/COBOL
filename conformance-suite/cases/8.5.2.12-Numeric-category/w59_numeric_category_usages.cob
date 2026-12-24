@@ -2,7 +2,7 @@
 *> id: w59_numeric_category_usages
 *> rules: [GR-8.5.2.12-2, 2014-FMT-13.18.60.1, 2014-GR-8.5.2.10-2]
 *> accept: [2014]
-*> requires: [2014-A.3-10, 2014-A.3-11, 2014-A.3-16]
+*> requires: [A.3-16, A.3-17, A.3-22]
 *> source-format: free
 *>---
       *> ISO §2023:8.5.2.12 GR2 (kb/Work R43 / PB579, the LIVE part of GR-8.5.2.12-2): an elementary data item

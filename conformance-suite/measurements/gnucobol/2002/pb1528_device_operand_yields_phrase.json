@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 14.5.3.3-Implicit-scope-termination", "cause": "gnucobol-nonconformance", "citation": "§2002:5.1.5.3"}
+{"verdict": "FAIL", "bucket": "output: 14.5.3.3-Implicit-scope-termination", "cause": "gnucobol-nonconformance", "citation": "§2002:5.1.5.3", "defects": ["PB3876"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.5.3.3-Implicit-scope-termination"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.5.3.3-Implicit-scope-termination"}}}

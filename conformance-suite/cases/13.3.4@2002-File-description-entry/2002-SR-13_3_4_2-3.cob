@@ -2,7 +2,7 @@
       *> id: 2002-SR-13_3_4_2-3
       *> rules: [2002-SR-13.3.4.2-3, 2014-SR-13.4.4.2-3]
       *> accept: [2002, 2014]
-      *> requires: [2014-A.4.12]
+      *> requires: [A.4.13]
       *> source-format: fixed
       *>---
       *> §2002:13.3.4.2 SR3 (File description entry). An output test:

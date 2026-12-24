@@ -4,6 +4,7 @@
       *>     1985-SR-VII.2.12.3-2, 1985-SR-VII.2.12.3-3,
       *>     1985-SR-VII.2.12.3-4]
       *> accept: [85]
+      *> requires: [A.3-28]
       *> source-format: fixed
       *>---
       *> §1985:VII.2.12.2 and §1985:VII.2.12.3 SR1 to SR4 (THE RERUN

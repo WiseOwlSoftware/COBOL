@@ -3,7 +3,7 @@
       *> rules: [2002-RV-15.45.3-4, 2014-DOC-A.1-33, 2014-RV-15.53.3-3,
       *>    2014-RV-15.53.3-6, 2014-RV-15.53.3-4]
       *> accept: [2002, 2014]
-      *> requires: [2014-A.4.8]
+      *> requires: [A.4.9]
       *> source-format: fixed
       *> portable: unverified
       *>---

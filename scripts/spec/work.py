@@ -26,7 +26,8 @@ discarded. The views of the register are the subcommands below (kb/Work PB3799);
     python scripts/spec/work.py blocked    # open notes waiting on an open blocker, or held (owner, blocked)
     python scripts/spec/work.py unharmed   # open notes with no harm flag: deferred on purpose, never forgotten
     python scripts/spec/work.py analyses   # every analysis note;  landed: finished defects and the rows each closed
-    python scripts/spec/work.py upstream   # records of another project's defects (every view takes --json and --top N)
+    python scripts/spec/work.py upstream   # records of another project's defects, the tests that show each, and the summary
+                                           # (every view takes --json and --top N)
     python scripts/spec/work.py stats      # counts by kind/status/harm
     python scripts/spec/work.py backfill-editions [--write]             # seed `editions:` where a non-terminal note lacks it
     python scripts/spec/work.py set-editions --from <file.json> [--write]  # a recorded judgment: the value and its reason
@@ -69,7 +70,8 @@ the check, the seed and the narrowing are `work_editions.py`; `declared_editions
 departures from ISO and its defects, found by our differentials, are kept as notes carrying a minimal repro, the exact
 command, the observed result, a checked ISO citation and a draft report, so an issue or a patch can be filed later.
 :func:`upstream_problems` holds each to that bar and keeps it OUT of every list of our work (`process_only`, no
-cluster or tier); its cases (scripts/selftests/spec/work/test_work.py) hold each way of failing that bar.
+cluster or tier). A failure the conformance suite measured names the records it shows, and each record names the versions that
+have the defect (`work_upstream.py`, the checks and the counts of both); its cases (scripts/selftests/spec/work/test_work.py) hold each way of failing that bar.
 
 ⛔ AND THE READER ITSELF IS A GATE: `parse_frontmatter` is THE reader of the register — there is no second one — and
 its cases (scripts/selftests/spec/work/test_work.py) hold it to `tests/version-matrix/work-frontmatter-cases.json`, the
@@ -626,7 +628,7 @@ UPSTREAM_EDITIONS = tuple(str(y) for y in EDITIONS)
 #: that claims an older `-std` (item 4 of the bar).
 UPSTREAM_FEATURE_EDITION = "2023"
 UPSTREAM_KEYS = ("upstream_project", "upstream_version", "upstream_class", "upstream_status", "upstream_edition",
-                 "upstream_ref")
+                 "upstream_ref", "upstream_in", "upstream_not_in")
 #: The body sections that carry the bar's eight items, by the words each `## ` heading opens with. The class (item 5)
 #: is `upstream_class`, and the checked citation (item 4) is also `spec_refs`.
 UPSTREAM_SECTIONS = ("Minimal test case", "Environment", "Observed result", "Expected result", "Our compiler",
@@ -764,6 +766,10 @@ def upstream_problems(it: dict) -> list[str]:
         need(f"claims edition {UPSTREAM_FEATURE_EDITION} with class {it.get('upstream_class')!r}: a behaviour only the "
              f"newest edition requires is a feature request (class `feature-missing`), never a bug against a release "
              f"that claims an older -std")
+    import work_upstream  # noqa: PLC0415  (this directory's; it imports this module)
+
+    for why in work_upstream.version_problems(it):
+        need(why)
     refs = it.get("spec_refs")
     if not isinstance(refs, list) or not refs or not all(isinstance(r, str) and _SPEC_REF.match(r) for r in refs):
         need(f"has `spec_refs` {refs!r}: it names the ISO clause(s) the expected result rests on, as clause numbers "
@@ -807,7 +813,7 @@ def upstream_problems(it: dict) -> list[str]:
 def register_problems(work_dir: pathlib.Path = WORK) -> tuple[list[dict], list[str]]:
     """`(the notes under work_dir, every problem of the register)`: the unreadable notes (read_notes), each note's own
     schema, the topology and the site blocks, duplicate ids and, for the repository's OWN register only, the audits
-    that compare it with the rest of the tree (the inventory, the closed departures, the R3 program, the edges file): a
+    that compare it with the rest of the tree (the inventory, the closed departures, the R3 program, the measured failures): a
     fixture directory (`--work`, this module's cases) has none of those to be compared with."""
     items, bad = read_notes(work_dir)
     for it in items:
@@ -872,6 +878,9 @@ def register_problems(work_dir: pathlib.Path = WORK) -> tuple[list[dict], list[s
         bad += work_inventory.live_problems(items, TERMINAL_STATUSES)
         bad += closed_departure_problems(items, REPO / "conformance-suite" / "closed-departures.json")
         bad += r3_program_problems(items)
+        import work_upstream  # noqa: PLC0415  (this directory's; it imports this module)
+
+        bad += work_upstream.live_problems(items)
     return items, bad
 
 
@@ -1074,11 +1083,21 @@ def view_row(it: dict, by_id: dict[str, dict]) -> dict:
     return row
 
 
-def print_view(items: list[dict], view: str, as_json: bool, top: int | None = None) -> int:
+def print_view(items: list[dict], view: str, as_json: bool, top: int | None = None,
+               measured: dict[str, dict] | None = None) -> int:
+    """Print one of VIEWS. `measured` is the second compilers' measured failures (`work_upstream.measured_failures`), which the
+    `upstream` view counts against its records; a fixture register is counted against none."""
     by_id = {i.get("id"): i for i in items}
     rows = [view_row(i, by_id) for i in view_notes(items, view)]
+    summaries: list[dict] = []
+    if view == "upstream":
+        import work_upstream  # noqa: PLC0415  (this directory's; it imports this module)
+
+        shown, summaries = work_upstream.shown_by(measured or {}), work_upstream.summary(items, measured or {})
+        for r in rows:
+            r["tests"] = shown.get(r["id"], [])
     if as_json:
-        print(json.dumps({"view": view, "notes": rows}, ensure_ascii=False))
+        print(json.dumps({"view": view, "notes": rows, **({"summary": summaries} if summaries else {})}, ensure_ascii=False))
         return 0
     print(f"{view}: {len(rows)} note(s) — {VIEWS[view][0]}")
     for r in rows[:top]:
@@ -1086,9 +1105,13 @@ def print_view(items: list[dict], view: str, as_json: bool, top: int | None = No
         if view == "landed":
             detail = f"closes {len(r['closes_rows'])} row(s)" if r["closes_rows"] else "closes none"
         if view == "upstream":
-            detail = f"{r.get('upstream_status')} · {r.get('upstream_class')} · {r.get('upstream_project')}"
+            print(f"  {r['id']:8} {str(r.get('upstream_status')):14} {str(r.get('upstream_class')):27} "
+                  f"{len(r['tests']):4} test(s)  {r['title'][:110]}".rstrip())
+            continue
         print(f"  {r['id']:8} {str(r['kind']):10} {str(r['status']):7} {str(r['severity']):6} {str(r['area'])[:22]:22} "
               f"{r['harm'][:20]:20} {detail}  {r['title'][:80]}".rstrip())
+    if view == "upstream":
+        work_upstream.print_summary(summaries)
     return 0
 
 
@@ -1943,7 +1966,14 @@ def main() -> int:
         ap.error("--cluster goes with next")
     items = load(pathlib.Path(a.work))
     if a.cmd in VIEWS:
-        return print_view(items, a.cmd, a.json, a.top)
+        measured = None
+        if a.cmd == "upstream" and pathlib.Path(a.work).resolve() == WORK.resolve():
+            import work_upstream  # noqa: PLC0415  (this directory's; it imports this module)
+
+            measured, unread = work_upstream.measured_failures()
+            if unread:
+                raise SystemExit("⛔ " + "\n   ".join(unread))
+        return print_view(items, a.cmd, a.json, a.top, measured)
     if a.cmd == "next" and a.cluster:
         return print_cluster(cluster_order(items, a.cluster), a.json)
     if a.cmd == "next":

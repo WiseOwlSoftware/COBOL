@@ -3,7 +3,7 @@
       *> rules: [GR-14.6.13.1.4-4, 2014-GR-14.6.12.1.3-p1,
       *>    2014-GR-14.6.12.1.3-3]
       *> accept: [2002, 2014]
-      *> requires: [2014-A.3-40]
+      *> requires: [A.3-46]
       *> source-format: fixed
       *>---
       *> ISO §2023:14.6.13.1.4 GR4 — an ENABLED nonfatal condition with no

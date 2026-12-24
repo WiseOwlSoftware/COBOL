@@ -2,7 +2,7 @@
 *> id: pb1226_constant_length_report_item
 *> rules: [SR-13.10.3-11, 2014-SR-13.10.2-11]
 *> accept: [2002, 2014]
-*> requires: [2014-A.4.10]
+*> requires: [A.4.11]
 *> source-format: free
 *>---
       *> kb/Work PB1226 - 13.10.3 SR11: "Data-name-1 and data-name-2, if defined in the report section, shall

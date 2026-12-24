@@ -2,6 +2,7 @@
       *> id: pb5345_power_failopen_shapes
       *> rules: [AR-15.3-6]
       *> accept: {from: 85}
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> kb/Work PB5345, PB5886 - the complement of the literal-base

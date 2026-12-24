@@ -2,7 +2,7 @@
       *> id: suite14_standard_arithmetic_underflow
       *> rules: [2014-GR-14.7.4-6, 2002-GR-14.6.4-4]
       *> accept: [2002, 2014]
-      *> requires: [2014-A.4.2]
+      *> requires: [arithmetic-standard-2002]
       *> source-format: fixed
       *>---
       *> §2014:14.7.4 GR6: "when an arithmetic operation on the

@@ -2,7 +2,7 @@
       *> id: 2002-SR-14_8_33_2-11
       *> rules: [2002-SR-14.8.33.2-11]
       *> accept: [2002]
-      *> requires: [2002-B.3-16, 2002-B.3-19]
+      *> requires: [A.3-32, A.3-35]
       *> source-format: fixed
       *>---
       *> §2002:14.8.33.2 SR11 (REWRITE statement). An output test: the

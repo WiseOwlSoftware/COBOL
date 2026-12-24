@@ -3,7 +3,7 @@
       *> rules: [2002-GR-14.8.46.3-8, 2014-SR-14.9.46.2-1,
       *>    2014-GR-14.9.46.3-8]
       *> accept: [2002, 2014]
-      *> requires: [2014-A.4.13]
+      *> requires: [A.4.14]
       *> source-format: fixed
       *>---
       *> §2002:14.8.46.3 GR8 (VALIDATE statement). An output test: the

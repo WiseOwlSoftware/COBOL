@@ -2,6 +2,7 @@
       *> id: 2002-GR-14_5_6-3
       *> rules: [2002-GR-14.5.6-3]
       *> accept: [2002, 2014]
+      *> requires: [A.4.9]
       *> source-format: fixed
       *>---
       *> §2002:14.5.6 GR3 (Execution). An output test: the program must

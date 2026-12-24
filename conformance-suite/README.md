@@ -14,25 +14,23 @@ PB3160, PB4614); this folder is built slice by slice from its §13.
 | `wiseowl/diagnostics/<id>.json` | WiseOwl COBOL's refusals, one file per refused test: the editions at which it refuses the program and the code or text it reports |
 | `wiseowl/options/<id>.json` | The WiseOwl compile options of a WiseOwl test, one file per test (`<id>.<step file>.json` for one build step or one `servers` file of a multi-unit test) |
 | `implementor-defined.json` | The Annex A.1 items whose values the standard enumerates, and those values |
-| `annex-elements.json` | Each processor-dependent or optional element of an older edition's own lists (§2002:B.3, §2014:A.3, §2014:A.4) and the 2023 element it is, or null where 2023 lists none |
 | `harness/generate.py` | The one reader of the test headers: refuses a malformed test (and a malformed adapter, profile or baseline), writes the suites, reports completeness |
-| `harness/annex_elements.py` | The names `requires` and a profile may use for the elements of the four lists: `A.4.<n>` and `A.3-<n>` of 2023, `2014-A.3-<n>`, `2014-A.4.<n>` and `2002-B.3-<n>` of an older edition (design §3.1) |
-| `harness/requires.py` | The optional and processor-dependent elements a program text uses that its header does not name (`--edition E [--all] [--apply]`), and the checking for exception conditions a test enables. `generate.py` refuses a cleared test that does not name them (design §3.1) |
-| `harness/requires-baseline.json` | The cleared tests that do not name every element yet, with the names omitted. It only shrinks: `requires.py --prune-baseline` takes out what the tests name by now, and with `--apply` writes the names into the headers first (design §3.1) |
+| `harness/requires.py` | The optional and processor-dependent elements a program text uses, at which editions each applies and by which item of the edition's text (`ANNEX`), and those a header omits (`[--edition E] [--apply]`); and the checking for exception conditions a test enables. `generate.py` refuses a test of `cases/` that does not name them (design §3.1) |
 | `harness/conditions-not-detected.json` | The tests that enable that checking and whose expected result needs no condition to be detected, by reason (design §3.1) |
 | `harness/run.py` | The harness: runs the suites against a compiler through its adapter and reports a verdict per test |
 | `harness/reformat.py` | Converts a free-form test (and the library text it copies) to fixed form in place, in the 1985 layout, refusing what it cannot convert with certainty: a test that must witness a row before 2002 is fixed form (kb/Work PB5754; design §3.6) |
 | `harness/obligations.py` | The 1985 (and each held edition's) catalog rows by what witnesses them: a cleared test, an uncleared accepted test, a refusal only, or none; `--repair-headers` names an omitted row in its test's header |
-| `harness/measurements.py` | Records a second compiler's verdicts over the tests an edition's catalog rows name, with each failure's bucket and cause, and counts what is still unrecorded or unclassified; a run of some tests re-measures only those and keeps the rest |
+| `harness/measurements.py` | Records a second compiler's verdicts over the tests an edition's catalog rows name, with each failure's bucket, its cause and the upstream records it shows, and counts what is still unrecorded, unclassified or unlinked (`owed`; `judge` writes causes and links); a run of some tests re-measures only those and keeps the rest |
+| `harness/measure_version.py` | Measures another version of a second compiler (`--version "3.3-dev r5751" --install DIR`) beside the recorded one, whole or in parts that resume (`--edition`, `--tests N`) |
 | `harness/crosswalk.py` | The NIST-85 crosswalk: each CCVS85 unit (a paragraph-name test or an expected flag) and its mechanical map to the 1985 catalog's rows through NIST's own ANSI references, written to `tests/nist/crosswalk/<program>.json` (`--build` keeps every adjudicated entry verbatim and reports one the program no longer supports); `--check` audits the files, and `unmet(85)` is the status line's NIST term |
 | `harness/suite_status.py` | One edition's status line: the rows, points, NIST, second-compiler and transcription terms, `COMPLETE` only when all are zero |
 | `harness/config.py` | The formats of the adapters, profiles and baselines, and their one loader; the one rule, reader and writer of a record of one file per test |
 | `harness/normalization-fixture.json` | The output normalization's cases: each input and the text both runners' normalizations make of it |
 | `harness/computer-name-fixture.json` | The computer-name placeholder's cases: each source and what a substitution of `SUITE-COMPUTER` makes of it |
-| `adapters/<compiler>.json` | How the harness drives a compiler: its compile, run and flag-mode commands, its edition map, the computer-name it accepts (written over a test's `SUITE-COMPUTER`), how a diagnostic's line is read, file-name limits, crash codes |
-| `profiles/<compiler>.json` | What a compiler claims: its editions, the optional and processor-dependent elements it supports, 2023's and those an older edition alone lists (with the evidence), its Annex A.1 values, the words it reserves beyond the standard |
+| `adapters/<compiler>.json` | How the harness drives a compiler: its compile, run and flag-mode commands, its edition map, the options and environment variables that turn on what an edition requires, the computer-name it accepts (written over a test's `SUITE-COMPUTER`), how a diagnostic's line is read, file-name limits, crash codes |
+| `profiles/<compiler>.json` | What a compiler claims: its editions, the Annex A.4 modules and A.3 elements it supports (with the evidence; `versions` adds what another version of it provides), its Annex A.1 values, the words it reserves beyond the standard |
 | `baselines/<compiler>/<edition>/<test id>.json` | A compiler's recorded verdict of one test, against which a run reports its changes |
-| `measurements/<compiler>/<edition>/<test id>.json` | A compiler's verdict of one test an edition's catalog rows name (cleared or not), a failure with its bucket and cause; `measurements/<compiler>/record.json` holds the compiler's version line and the editions whose record is complete |
+| `measurements/<compiler>/<edition>/<test id>.json` | A compiler's verdict of one test an edition's catalog rows name (cleared or not), a failure with its bucket, cause and upstream records (`defects`), and its verdict on each other version measured; `measurements/<compiler>/record.json` holds the compiler's version line, the editions whose record is complete, and per version the editions whose first measurement is complete and per edition the most failures with no cause or no link |
 | `measurements/wiseowl/<edition>/<test id>.json` | A test WiseOwl FAILs or has NO VERDICT on (a passing test has no file), with its bucket (`refused-legal:`, `output-differs:`, `accepted-must-reject:`, `abend:`, `hang:`) and cause (`unclassified`, `test-defect`, `wiseowl-defect` with its kb/Work `note`); written by `measurements.py record --compiler wiseowl --edition 85 results.json`, checked against a run by `measurements.py verify` (kb/Work PB7195) |
 | `wiseowl/status-reads/<edition>/<test id>.json` | Whether a portable test that declares a file goes on past a critical I-O status (design §3.3), as WiseOwl's run of it read it |
 | `suites/` | Build output, never committed: `suites/<edition>/manifest.json`, `suites/wiseowl/manifest.json`, `completeness.json` |
@@ -117,6 +115,9 @@ the tests pin.
   WiseOwl behaviour is a warning needs this file and no refusal (kb/Work PB5461).
 - **A WiseOwl compile option** a WiseOwl test needs is its file `wiseowl/options/<id>.json`, `{"<option>": "<value>"}` (`sign-encoding`:
   `ibm` · `ascii`; `numeric-display`: `decimal` · `digits`; `flag-extensions`: `on` · `off`; `repository-update`: `on` · `off`; `repository-definitions`: `on` · `off`; `conformance-checking`: `on` · `off`; `listing`: `on` · `off`, the text listing written beside the program's assembly as `<id>.lst` in its run directory, where the program may read it, kb/Work PB5926); the generator refuses one for a test of `cases/`. A build step (`wiseowl/options/<id>.<step file>.json`) may also name `std`, an edition (`85` · `2002` · `2014` · `2023`): the edition that unit compiles at, where the test's source and every other unit compile at the edition the test runs at (a program of an older edition called through a newer one's prototype); a whole test never names it.
+- **An optional or processor-dependent element.** A program that uses one, also incidentally, states it in `requires` (design
+  §3.1): `requires: [A.4.12]` for RESUME. The generator refuses a test that does not, and names the element;
+  `python conformance-suite/harness/requires.py --apply` writes the names into the headers.
 - **A second compiler's verdict.** A test that accepts at a held edition and names a row of that
   edition's catalog is in the second compiler's population (`harness/measurements.py`); at an edition of
   `measurements.WHOLE_POPULATION` (2002, 2023) the population is every test accepted or flagged there, a catalog row or not, so a 1985
@@ -127,7 +128,11 @@ the tests pin.
   test; put them in a manifest that `run.py --suites` reads (a test of
   `portable: unverified` is in no suite, so take its entry from `suites/wiseowl/manifest.json`), run `run.py --compiler gnucobol --editions 85 --suites DIR`,
   and `measurements.py record --compiler gnucobol --edition 85 --version "cobc (GnuCOBOL) 3.2.0" results.json`. A FAIL or
-  NO VERDICT then takes its cause (design §5), each from its own diff read against the rule the test names.
+  NO VERDICT then takes its cause (design §5), each from its own diff read against the rule the test names, and one that is
+  the compiler's names the `kb/Work` upstream notes it shows: `measurements.py judge --compiler gnucobol --from FILE.json`, a list
+  of `{"edition", "test", "cause", "citation", "defects": ["PB<number>"]}`. A new failure without both is refused, because the
+  counts of `measurements/gnucobol/record.json` only fall. A facility of an edition the compiler does not claim is
+  `gnucobol-edition-unclaimed`, a request counted apart from the nonconformances.
   `python conformance-suite/harness/bring_current.py --scratch DIR` does these steps, and re-reads the status readings
   (design §3.3) at each edition a changed case runs at, in one run on a built tree, ending with `generate.py --check`'s
   verdict; `lineage_reads.py widen --apply` ends with it (kb/Work PB7511).
@@ -189,7 +194,9 @@ windows picked by the commit's first-parent count, so every test runs that way w
 ### Writing an adapter for another compiler
 
 An adapter is configuration (`harness/config.py` documents every field). Its command templates fill `{source}`,
-`{program}`, `{work}`, `{std}`, `{source-format}`, `{python}` and the adapter's own `variables`. The shapes for two
+`{program}`, `{work}`, `{std}`, `{source-format}`, `{python}` and the adapter's own `variables`; `{edition-options}` stands
+for the arguments `edition-options` lists for the test's edition. An adapter turns on what an edition requires and its
+compiler leaves off, never what relaxes a check. The shapes for two
 compilers this repository cannot run, unverified:
 
 - **IBM Enterprise COBOL** (z/OS, Python for z/OS): the warning mechanism is the `FLAGSTD` compiler option, the

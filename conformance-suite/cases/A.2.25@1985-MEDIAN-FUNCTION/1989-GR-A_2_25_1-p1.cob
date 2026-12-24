@@ -2,6 +2,7 @@
       *> id: 1989-GR-A_2_25_1-p1
       *> rules: [1989-GR-A.2.25.1-p1, 2014-RV-15.6-T22.51]
       *> accept: [85, 2002, 2014]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> §1989:A.2.25.1 p1 (THE MEDIAN FUNCTION). An output test: the

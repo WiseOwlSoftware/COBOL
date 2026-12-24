@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 14.9.5-CANCEL", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.5.4 GR9"}
+{"verdict": "FAIL", "bucket": "output: 14.9.5-CANCEL", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.5.4 GR9", "defects": ["PB8630"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.9.5-CANCEL"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.9.5-CANCEL"}}}

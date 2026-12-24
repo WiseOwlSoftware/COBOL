@@ -2,6 +2,7 @@
       *> id: pb5924-seq-update-in-place-use-85
       *> rules: [1985-GR-VII.1.3.1-p2]
       *> accept: [85]
+      *> requires: [A.3-32, A.3-35]
       *> source-format: fixed
       *>---
       *> §1985:VII.1.3.5: "the implementor determines what action is

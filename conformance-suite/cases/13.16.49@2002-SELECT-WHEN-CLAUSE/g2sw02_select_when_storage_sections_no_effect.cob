@@ -3,7 +3,7 @@
       *> rules: [2002-GR-13.16.49.3-2, 2014-SR-13.18.51.2-1,
       *>    2014-FMT-13.18.51.1]
       *> accept: [2002, 2014]
-      *> requires: [2014-A.4.7, 2014-A.4.12]
+      *> requires: [A.4.8, A.4.13]
       *> source-format: fixed
       *>---
       *> §2002:13.16.49.3 GR2 - "SELECT WHEN clauses of record

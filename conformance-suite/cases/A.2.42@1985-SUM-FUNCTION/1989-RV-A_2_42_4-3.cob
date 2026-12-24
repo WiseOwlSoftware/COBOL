@@ -2,6 +2,7 @@
       *> id: 1989-RV-A_2_42_4-3
       *> rules: [1989-RV-A.2.42.4-3]
       *> accept: [85, 2002, 2014]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> §1989:A.2.42.4 RV3 (THE SUM FUNCTION). An output test: the

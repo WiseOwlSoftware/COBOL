@@ -2,7 +2,7 @@
       *> id: 2002-GR-12_3_4_10-p1
       *> rules: [2002-GR-12.3.4.10-p1]
       *> accept: [2002]
-      *> requires: [2002-B.3-9]
+      *> requires: [padding-character-removed-2014]
       *> source-format: fixed
       *>---
       *> §2002:12.3.4.10 p1 (File control entry). An output test: the

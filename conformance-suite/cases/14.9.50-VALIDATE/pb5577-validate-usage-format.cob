@@ -8,6 +8,9 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: which contents of a BINARY or PACKED-DECIMAL item
+      *> are invalid on format is implementor-defined (§2023:13.18.60.4
+      *> GR3, §2002:13.16.58.3 GR3), and every flag shown rests on it.
       *> ISO §2023:13.18.60.4 GR3: "Rules for compatibility are
       *> implementor-defined. Failure of this check results in the setting
       *> of the data item's internal indicator to invalid on format."

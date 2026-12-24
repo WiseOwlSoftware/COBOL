@@ -1931,9 +1931,9 @@ _LITERAL_PHRASE_WORDS = frozenset({"THRU", "THROUGH", "ALSO"})
 _STANDARD_ALPHABETS = frozenset({"STANDARD-1", "STANDARD-2", "NATIVE", "LOCALE", "UCS-4", "UTF-8", "UTF-16"})
 
 
-#: The processor-dependent element STANDARD-1 of the RECORD DELIMITER clause is, by the names a test's `requires` may give it
-#: (annex_elements.py): §2023:A.3 item 26, §2014:A.3 item 20, §2002:B.3 item 10.
-TAPE_DELIMITER_ELEMENT = frozenset({"A.3-26", "2014-A.3-20", "2002-B.3-10"})
+#: The processor-dependent element STANDARD-1 of the RECORD DELIMITER clause is (requires.py): §2023:A.3 item 26, §2014:A.3 item 20,
+#: §2002:B.3 item 10.
+TAPE_DELIMITER_ELEMENT = "A.3-26"
 
 
 def system_name_issues(tokens: list[Token], editions: Iterable[str], requires: Iterable[str] = ()) -> list[PortabilityIssue]:
@@ -1959,7 +1959,7 @@ def system_name_issues(tokens: list[Token], editions: Iterable[str], requires: I
         return []
     year, formation, tape = _SYSTEM_NAME_RULES[held[0]]
     at85 = held[0] == "85"
-    tape_required = not at85 and not TAPE_DELIMITER_ELEMENT.isdisjoint(requires)
+    tape_required = not at85 and TAPE_DELIMITER_ELEMENT in set(requires)
 
     def cite(item: int) -> str:
         return f"§1985:C.2 item {item}; {formation}" if at85 else formation

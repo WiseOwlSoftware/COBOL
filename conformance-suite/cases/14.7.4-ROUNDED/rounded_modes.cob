@@ -7,7 +7,7 @@
 *>    2014-GR-14.7.3.2-8, 2014-GR-14.7.3.2-9, 2014-GR-14.7.3.2-10,
 *>    2014-SR-14.9.7.2-1, 2014-GR-14.9.7.3-2]
 *> accept: [2014]
-*> requires: [2014-A.3-8]
+*> requires: [A.3-14]
 *> source-format: free
 *>---
       *> ISO §2023:14.7.4 — ROUNDED MODE (COBOL-2002), all eight modes + the bare-ROUNDED default.

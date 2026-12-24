@@ -2,6 +2,7 @@
       *> id: pb4858-debug-sum-counter-target
       *> rules: []
       *> accept: [85]
+      *> requires: [A.4.11, use-for-debugging-removed-2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB4858. X3.23-1985 USE FOR DEBUGGING syntax rule 9:

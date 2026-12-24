@@ -2,7 +2,7 @@
       *> id: 2002-FMT-A_2_6_1-legal
       *> rules: [2002-FMT-A.2.6.1]
       *> accept: [2002]
-      *> requires: [2002-B.3-22, communication-facility-removed-2014]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *>---
       *> §2002:A.2.6.1 (SEND statement). An output test: the program

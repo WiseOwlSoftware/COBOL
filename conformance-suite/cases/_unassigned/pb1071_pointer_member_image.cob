@@ -2,7 +2,7 @@
 *> id: pb1071_pointer_member_image
 *> rules: []
 *> accept: [2002]
-*> requires: [2002-B.3-4]
+*> requires: [A.3-16]
 *> source-format: free
 *> portable: unverified
 *>---

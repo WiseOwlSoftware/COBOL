@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 14.9.51-WRITE", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.51.4 GR29b"}
+{"verdict": "FAIL", "bucket": "output: 14.9.51-WRITE", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.51.4 GR29b", "defects": ["PB8811"]}

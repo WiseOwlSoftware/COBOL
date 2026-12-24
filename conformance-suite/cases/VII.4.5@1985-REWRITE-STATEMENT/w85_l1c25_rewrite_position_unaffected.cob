@@ -2,7 +2,7 @@
       *> id: w85_l1c25_rewrite_position_unaffected
       *> rules: [1985-GR-VII.4.5.4-6, 1985-GR-VIII.4.6.4-7]
       *> accept: [85, 2002]
-      *> requires: [2002-B.3-16, 2002-B.3-19]
+      *> requires: [A.3-32, A.3-35]
       *> source-format: fixed
       *>---
       *> 85-only witness (kb/Work PB4696): the program and its

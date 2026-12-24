@@ -2,7 +2,7 @@
 *> id: start-length-standard-sdidi-amount
 *> rules: [GR-14.9.41.4-14, 2014-GR-14.9.37.3-14]
 *> accept: [2002, 2014]
-*> requires: [2014-A.4.2]
+*> requires: [arithmetic-standard-2002]
 *> source-format: free
 *>---
       *> START WITH LENGTH arithmetic-expression-1 under ARITHMETIC IS

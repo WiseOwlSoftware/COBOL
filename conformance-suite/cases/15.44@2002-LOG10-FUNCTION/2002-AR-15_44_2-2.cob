@@ -2,7 +2,7 @@
       *> id: 2002-AR-15_44_2-2
       *> rules: [2002-AR-15.44.2-2, 2014-AR-15.52.2-2]
       *> accept: [2002, 2014]
-      *> requires: [2014-A.3-40]
+      *> requires: [A.3-46]
       *> source-format: fixed
       *>---
       *> §2002:15.44.2 AR2 (LOG10 function). An output test: the program

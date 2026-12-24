@@ -3,6 +3,7 @@
       *> rules: [1985-GR-VII.4.2.4-2, 1985-SR-VII.4.3.3-1,
       *>    1985-GR-VII.1.3.5-L2.5]
       *> accept: [85]
+      *> requires: [open-reversed-removed-2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB7024. Each line below holds in every file category

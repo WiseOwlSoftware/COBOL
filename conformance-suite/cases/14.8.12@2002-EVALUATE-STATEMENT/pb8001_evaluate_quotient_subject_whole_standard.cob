@@ -3,7 +3,7 @@
 *> rules: [2002-GR-14.8.12.3-3, 2002-GR-14.8.12.3-4, 2002-GR-8.4.2.2.3-2,
 *>    2014-GR-14.9.12.3-3, 2014-GR-14.9.12.3-4, 2014-GR-8.4.2.2.3-2]
 *> accept: [2002, 2014]
-*> requires: [2014-A.4.2]
+*> requires: [arithmetic-standard-2002]
 *> source-format: free
 *> portable: unverified
 *>---

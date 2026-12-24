@@ -2,6 +2,7 @@
       *> id: pb6752-seq-write-rewrite-status-use-85
       *> rules: [1985-SR-VII.4.5.3-2, 1985-GR-III.2-p110]
       *> accept: [85]
+      *> requires: [A.3-32, A.3-35]
       *> source-format: fixed
       *>---
       *> §1985:VII.1.3.5: "the implementor determines what action is

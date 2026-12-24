@@ -2,7 +2,7 @@
       *> id: 2002-SR-14_8_29_2-5
       *> rules: [2002-SR-14.8.29.2-5]
       *> accept: [2002]
-      *> requires: [2002-B.3-28]
+      *> requires: [A.4.7]
       *> source-format: fixed
       *>---
       *> §2002:14.8.29.2 SR5 (READ statement). An output test: the

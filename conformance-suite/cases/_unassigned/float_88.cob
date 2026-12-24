@@ -2,7 +2,7 @@
 *> id: float_88
 *> rules: []
 *> accept: [2002]
-*> requires: [2002-B.3-5]
+*> requires: [A.3-22]
 *> source-format: free
 *> portable: unverified
 *>---

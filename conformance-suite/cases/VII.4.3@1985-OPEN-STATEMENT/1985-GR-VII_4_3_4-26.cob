@@ -2,6 +2,7 @@
       *> id: 1985-GR-VII_4_3_4-26
       *> rules: [1985-GR-VII.4.3.4-26]
       *> accept: [85]
+      *> requires: [A.3-34]
       *> source-format: fixed
       *> portable: unverified
       *>---

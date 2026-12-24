@@ -1,1 +1,1 @@
-{"verdict": "NOT APPLICABLE"}
+{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected WITH", "cause": "gnucobol-nonconformance", "citation": "§2002:14.8.47.1", "defects": ["PB9006"]}

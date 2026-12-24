@@ -2,6 +2,7 @@
       *> id: pb5910_reset_plain_qualified_control_85
       *> rules: [1985-FMT-XIII.3.19.2, 1985-SR-XIII.3.19.3-2, 1985-SR-XIII.3.19.3-4, 1985-SR-XIII.4.3.3-1]
       *> accept: [85]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> kb/Work PB5910 (review R1-1). The 1985 report-writer references that MAY be

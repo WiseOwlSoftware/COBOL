@@ -5,6 +5,7 @@
       *>     1985-SR-VII.4.7.3-1, 1985-GR-VII.4.7.4-3,
       *>     1985-GR-VII.4.7.4-4]
       *> accept: [85]
+      *> requires: [A.3-32, A.3-35]
       *> source-format: fixed
       *>---
       *> §1985:VII.4.4.3 SR1, SR2, §1985:VII.4.5.3 SR1,

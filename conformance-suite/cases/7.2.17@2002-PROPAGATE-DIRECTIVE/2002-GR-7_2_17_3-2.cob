@@ -2,7 +2,7 @@
       *> id: 2002-GR-7_2_17_3-2
       *> rules: [2002-GR-7.2.17.3-2, 2014-GR-7.3.18.3-2]
       *> accept: [2002, 2014]
-      *> requires: [2014-A.3-40]
+      *> requires: [A.3-46]
       *> source-format: fixed
       *>---
       *> §2002:7.2.17.3 GR2 (PROPAGATE directive). An output test: the

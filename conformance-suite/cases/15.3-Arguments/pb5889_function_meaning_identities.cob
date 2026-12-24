@@ -2,6 +2,7 @@
       *> id: pb5889_function_meaning_identities
       *> rules: [AR-15.3-6]
       *> accept: {from: 85}
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> kb/Work PB5889 - an integer argument that is an integer

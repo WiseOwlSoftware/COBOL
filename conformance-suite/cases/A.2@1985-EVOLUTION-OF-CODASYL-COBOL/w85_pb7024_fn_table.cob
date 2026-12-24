@@ -2,6 +2,7 @@
       *> id: w85_pb7024_fn_table
       *> rules: [1989-GR-A.2.4-p1, 1989-GR-A.2.4-p2, 1989-GR-A.2.4-p3]
       *> accept: [85]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> §1989:A.2.4 p1 "Table 1 on pages A-30 through A-32 summarizes

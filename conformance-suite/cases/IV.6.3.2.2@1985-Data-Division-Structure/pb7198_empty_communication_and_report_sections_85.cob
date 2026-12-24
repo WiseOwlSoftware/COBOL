@@ -2,7 +2,7 @@
       *> id: pb7198_empty_communication_and_report_sections_85
       *> rules: [1985-FMT-IV.6.3.2.2.1]
       *> accept: [85]
-      *> requires: [communication-facility-removed-2014]
+      *> requires: [A.4.11, communication-facility-removed-2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB7198: the general format of the Data Division

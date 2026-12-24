@@ -2,7 +2,7 @@
       *> id: 2014-RV-15_68_2-2
       *> rules: [2014-RV-15.68.2-2, 2014-RV-15.4.1-p3]
       *> accept: [2014]
-      *> requires: [2014-A.4.2]
+      *> requires: [arithmetic-standard-2002]
       *> source-format: fixed
       *>---
       *> §2014:15.68.2 RV2 (PI function). An output test: the program

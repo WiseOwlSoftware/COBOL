@@ -4,6 +4,7 @@
       *>    RV-15.6-T21.16, 2014-AR-15.19.2-1, 2014-RV-15.19.3-1,
       *>    2014-RV-15.19.3-2, 2014-FMT-15.19.1]
       *> accept: {from: 85}
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> ISO §2023:15.22.4 RV1/r2 — DATE-OF-INTEGER's returned value IS the standard

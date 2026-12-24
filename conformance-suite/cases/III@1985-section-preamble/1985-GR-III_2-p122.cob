@@ -2,6 +2,7 @@
       *> id: 1985-GR-III_2-p122
       *> rules: [1985-GR-III.2-p122, 1985-GR-III.2-p92]
       *> accept: [85]
+      *> requires: [A.3-32, A.3-34, A.3-35]
       *> source-format: fixed
       *> portable: unverified
       *>---

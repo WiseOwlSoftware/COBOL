@@ -2,6 +2,7 @@
       *> id: g85_f33_05
       *> rules: [1989-AR-A.2.33.3-1]
       *> accept: [85, 2002]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *> portable: unverified
       *>---

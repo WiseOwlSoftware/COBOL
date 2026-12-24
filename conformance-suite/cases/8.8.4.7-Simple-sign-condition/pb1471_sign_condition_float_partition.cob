@@ -4,7 +4,7 @@
 *>    GR-8.8.4.7.4-2, 2014-SR-8.8.4.1.6.2-1, 2014-GR-8.8.4.1.6.3-2,
 *>    2014-SR-8.8.4.1.6.2-L2.1]
 *> accept: [2014]
-*> requires: [2014-A.3-11, 2014-A.3-16]
+*> requires: [A.3-17, A.3-22]
 *> source-format: free
 *>---
       *> kb/Work PB1471 — the Format 1 / Format 2 partition of the simple sign condition is keyed

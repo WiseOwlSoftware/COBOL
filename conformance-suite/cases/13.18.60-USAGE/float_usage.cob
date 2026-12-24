@@ -3,7 +3,7 @@
 *> rules: [GR-13.18.60.4-13, 2014-DOC-A.3-16, 2014-FMT-13.18.60.1,
 *>    2014-GR-14.6.8.2-1]
 *> accept: [2002, 2014]
-*> requires: [2002-B.3-5, 2014-A.3-16]
+*> requires: [A.3-22]
 *> source-format: free
 *>---
       *> ISO 13.18 — the usages FLOAT-SHORT, FLOAT-LONG and FLOAT-EXTENDED, whose size and range are the

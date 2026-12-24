@@ -2,6 +2,7 @@
       *> id: 1985-GR-XV_3_2_4-1
       *> rules: [1985-GR-XV.3.2.4-1, 1985-SR-XV.3.2.3-2]
       *> accept: [85]
+      *> requires: [use-for-debugging-removed-2002]
       *> source-format: fixed
       *> portable: unverified
       *>---

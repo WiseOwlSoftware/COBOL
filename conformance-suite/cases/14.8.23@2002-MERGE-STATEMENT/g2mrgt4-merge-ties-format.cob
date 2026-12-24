@@ -2,7 +2,7 @@
       *> id: g2mrgt4-merge-ties-format
       *> rules: [2002-GR-14.8.23.3-4, 2014-GR-14.9.23.3-4]
       *> accept: [2002, 2014]
-      *> requires: [2014-A.4.7]
+      *> requires: [A.4.8]
       *> source-format: fixed
       *> portable: unverified
       *>---

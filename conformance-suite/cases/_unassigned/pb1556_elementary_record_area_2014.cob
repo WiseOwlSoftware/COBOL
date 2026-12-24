@@ -2,7 +2,7 @@
 *> id: pb1556_elementary_record_area_2014
 *> rules: []
 *> accept: [2014]
-*> requires: [2014-A.3-16]
+*> requires: [A.3-22]
 *> source-format: free
 *> portable: unverified
 *>---

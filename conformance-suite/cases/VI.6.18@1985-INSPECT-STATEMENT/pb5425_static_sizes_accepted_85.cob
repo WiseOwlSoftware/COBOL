@@ -3,6 +3,7 @@
       *> rules: [1985-SR-VI.6.18.3-7, 1985-SR-VI.6.18.3-8,
       *>     1985-SR-VI.6.18.3-9]
       *> accept: [85]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> kb/Work PB5425: the controls of the six refusals beside it;

@@ -2,6 +2,7 @@
       *> id: 1985-GR-IV_4_2_2_1_1-1
       *> rules: [1985-GR-IV.4.2.2.1.1-1, 1985-GR-IV.4.2.2.1.1-11, 1985-GR-IV.4.2.2.1.1-12, 1985-GR-IV.4.2.2.1.1-13, 1985-GR-IV.4.2.2.1.1-16, 1985-GR-IV.4.2.2.1.1-17, 1985-GR-IV.4.2.2.1.1-18, 1985-GR-IV.4.2.2.1.1-3, 1985-GR-IV.4.2.2.1.1-4, 1985-GR-IV.4.2.2.1.1-5, 1985-GR-IV.4.2.2.1.1-6, 1985-GR-IV.4.2.2.1.1-7, 1985-GR-IV.4.2.2.1.1-8]
       *> accept: [85]
+      *> requires: [segment-numbers-removed-2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB6904 (review R1-4): the native character set is

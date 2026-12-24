@@ -2,7 +2,7 @@
       *> id: 2014-SR-13_18_39_2-3-legal
       *> rules: [2014-SR-13.18.39.2-3]
       *> accept: [2014]
-      *> requires: [2014-A.4.10]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §2014:13.18.39.2 SR3 (PAGE clause). An output test: the program

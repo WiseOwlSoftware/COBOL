@@ -2,6 +2,7 @@
       *> id: pb5240_call_cancel_function_identifier
       *> rules: [SR-14.9.5.3-1, SR-14.9.4.3-1]
       *> accept: {from: 85}
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> A function-identifier is an identifier (ISO 8.4.3.1.2 Format

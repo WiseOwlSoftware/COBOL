@@ -2,7 +2,7 @@
       *> id: 2002-GR-13_16_48_2-4
       *> rules: [2002-GR-13.16.48.2-4]
       *> accept: [2002]
-      *> requires: [2002-B.3-1]
+      *> requires: [A.4.2]
       *> source-format: fixed
       *>---
       *> §2002:13.16.48.2 GR4 (SECURE clause). An output test: the

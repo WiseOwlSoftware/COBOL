@@ -3,7 +3,7 @@
       *> rules: [2014-GR-13.18.40.4-13]
       *> accept: [2014]
       *> portable: unverified
-      *> requires: [2014-A.4.8]
+      *> requires: [A.4.9]
       *> source-format: fixed
       *>---
       *> §2014:13.18.40.4 GR13 (PICTURE clause). An output test: the

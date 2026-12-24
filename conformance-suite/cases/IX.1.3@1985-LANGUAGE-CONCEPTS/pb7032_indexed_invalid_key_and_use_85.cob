@@ -7,6 +7,7 @@
       *>     1985-GR-IX.4.7.4-8, 1985-SR-IX.4.8.3-1, 1985-SR-IX.4.8.3-3,
       *>     1985-GR-IX.4.8.4-3, 1985-SR-IX.4.9.3-3, 1985-GR-IX.4.9.4-6]
       *> accept: [85]
+      *> requires: [A.3-31, A.3-32, A.3-35]
       *> source-format: fixed
       *>---
       *> §1985:IX.1.3.5 (The Invalid Key Condition), GR2 and GRL2.2.

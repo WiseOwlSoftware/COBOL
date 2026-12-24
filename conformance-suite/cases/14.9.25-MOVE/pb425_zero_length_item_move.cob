@@ -2,7 +2,7 @@
 *> id: pb425_zero_length_item_move
 *> rules: [GR-14.9.25.4-2, 2014-GR-8.5.4-6, 2014-GR-8.5.4-8]
 *> accept: [2014]
-*> requires: [2014-A.4.4]
+*> requires: [A.4.5]
 *> source-format: free
 *> portable: unverified
 *>---

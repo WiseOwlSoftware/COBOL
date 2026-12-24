@@ -3,6 +3,7 @@
       *> rules: [1985-GR-VI.4.5.4-7, 2014-GR-8.3.1.2.5.3-6,
       *>    2014-GR-8.3.1.2.5.3-5]
       *> accept: [85, 2002, 2014]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *> portable: unverified
       *>---

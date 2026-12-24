@@ -2,7 +2,7 @@
 *> id: pb129_store_discipline
 *> rules: [GR-8.8.1.2-1, GR-14.9.12.4-4, GR-14.9.12.4-5, GR-14.9.12.4-6]
 *> accept: [2014]
-*> requires: [2014-A.3-8]
+*> requires: [A.3-14]
 *> source-format: free
 *> portable: unverified
 *>---

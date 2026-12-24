@@ -2,7 +2,7 @@
       *> id: 2014-GR-8_8_1_5_1-p2
       *> rules: [2014-GR-8.8.1.5.1-p2]
       *> accept: [2014]
-      *> requires: [2014-A.3-1, 2014-A.3-3]
+      *> requires: [A.3-1, A.3-3]
       *> source-format: fixed
       *>---
       *> §2014:8.8.1.5.1 p2 (Standard-decimal arithmetic). An output

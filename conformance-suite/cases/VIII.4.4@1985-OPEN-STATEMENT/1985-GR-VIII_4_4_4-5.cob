@@ -2,6 +2,7 @@
       *> id: 1985-GR-VIII_4_4_4-5
       *> rules: [1985-GR-VIII.4.4.4-5]
       *> accept: [85]
+      *> requires: [A.3-32, A.3-34, A.3-35]
       *> source-format: fixed
       *>---
       *> §1985:VIII.4.4.4 GR5 (THE OPEN STATEMENT). An output test: the

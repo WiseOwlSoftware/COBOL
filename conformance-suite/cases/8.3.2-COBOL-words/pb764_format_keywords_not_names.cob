@@ -2,7 +2,7 @@
 *> id: pb764_format_keywords_not_names
 *> rules: [SR-8.3.2.1-1]
 *> accept: [2014]
-*> requires: [2014-A.4.8]
+*> requires: [A.4.9]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -2,6 +2,7 @@
       *> id: pb3390_integer_lists_beside_the_residue
       *> rules: [FMT-12.3.6.2, FMT-12.3.7.2, FMT-12.4.5.1]
       *> accept: [85]
+      *> requires: [segment-limit-removed-2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB3390 - outside the data division the closed formats' error

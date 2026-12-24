@@ -2,7 +2,7 @@
 *> id: pb2690_fixed_table_formal_grows_dynamic_argument_invoke
 *> rules: []
 *> accept: [2014]
-*> requires: [2014-A.4.3]
+*> requires: [A.4.4]
 *> source-format: free
 *> portable: unverified
 *>---

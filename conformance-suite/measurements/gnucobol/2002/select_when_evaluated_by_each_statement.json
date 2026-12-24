@@ -1,1 +1,1 @@
-{"verdict": "NOT APPLICABLE"}
+{"verdict": "FAIL", "bucket": "compile: SELECT WHEN is not implemented [-Wpending]", "cause": "unclassified"}

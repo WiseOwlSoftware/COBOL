@@ -4,7 +4,7 @@
 *>    GR-14.9.39.4-35, DOC-A.1-176, 2014-GR-14.9.35.3-33,
 *>    2014-DOC-A.1-157, 2014-FMT-14.9.35.1, 2014-SR-14.9.35.2-32]
 *> accept: [2014]
-*> requires: [2014-A.3-11]
+*> requires: [A.3-17]
 *> source-format: free
 *>---
       *> ISO 1989:2023 14.9.39.2 Format 15 (numeric-content), general rules 33, 34 and 35 - the three non-finite

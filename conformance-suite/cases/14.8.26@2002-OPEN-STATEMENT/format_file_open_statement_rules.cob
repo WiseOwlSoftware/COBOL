@@ -4,7 +4,7 @@
 *>    2014-SR-14.9.26.2-7, 2014-GR-14.9.26.3-1]
 *> accept: [2002, 2014]
 *> constructs: [format-clause-2002]
-*> requires: [2014-A.4.7]
+*> requires: [A.4.8]
 *> source-format: free
 *> portable: unverified
 *>---

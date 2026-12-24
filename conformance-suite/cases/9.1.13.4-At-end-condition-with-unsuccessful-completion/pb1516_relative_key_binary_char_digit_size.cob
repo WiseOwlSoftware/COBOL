@@ -2,7 +2,7 @@
 *> id: pb1516_relative_key_binary_char_digit_size
 *> rules: [GR-9.1.13.4-2]
 *> accept: [2002]
-*> requires: [2002-B.3-4]
+*> requires: [A.3-16]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -2,6 +2,7 @@
       *> id: pb5495_group_indicate_only_line_85
       *> rules: [1985-GR-XIII.3.13.4-1]
       *> accept: [85]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> A LINE that holds one GROUP INDICATE entry keeps its line at the

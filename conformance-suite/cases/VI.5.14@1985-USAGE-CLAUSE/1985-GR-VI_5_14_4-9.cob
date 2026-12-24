@@ -2,6 +2,7 @@
       *> id: 1985-GR-VI_5_14_4-9
       *> rules: [1985-GR-VI.5.14.4-9]
       *> accept: [85]
+      *> requires: [A.3-23]
       *> source-format: fixed
       *>---
       *> §1985:VI.5.14.4 GR9 (THE USAGE CLAUSE). An output test: the

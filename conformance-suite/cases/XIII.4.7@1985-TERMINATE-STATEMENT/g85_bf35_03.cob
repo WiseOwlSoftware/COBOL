@@ -2,6 +2,7 @@
       *> id: g85_bf35_03
       *> rules: [1985-GR-XIII.4.7.4-1]
       *> accept: [85]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §1985:XIII.4.7.4 GR1 - TERMINATE produces every control

@@ -2,6 +2,7 @@
       *> id: pb7007_linage_violation_then_advancing_page_85
       *> rules: [1985-GR-VII.1.3.5-5, 1985-GR-VII.3.7.4-7]
       *> accept: [85]
+      *> requires: [A.3-37]
       *> source-format: fixed
       *> portable: unverified
       *>---

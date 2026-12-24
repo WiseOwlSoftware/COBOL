@@ -2,7 +2,7 @@
       *> id: 2014-AR-15_16_2-1
       *> rules: [2014-AR-15.16.2-1]
       *> accept: [2014]
-      *> requires: [2014-A.3-40, 2014-A.4.11]
+      *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
       *>---
       *> §2014:15.16.2 AR1 (COMBINED-DATETIME function). An output test:

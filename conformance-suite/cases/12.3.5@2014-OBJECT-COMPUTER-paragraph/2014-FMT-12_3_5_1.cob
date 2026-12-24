@@ -2,7 +2,7 @@
       *> id: 2014-FMT-12_3_5_1
       *> rules: [2014-FMT-12.3.5.1]
       *> accept: [2014]
-      *> requires: [2014-A.4.8]
+      *> requires: [A.4.9]
       *> source-format: fixed
       *>---
       *> §2014:12.3.5.1 (OBJECT-COMPUTER paragraph). An output test: the

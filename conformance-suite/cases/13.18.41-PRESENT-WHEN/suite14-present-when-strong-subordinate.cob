@@ -4,7 +4,7 @@
       *>    2002-SR-13.16.39.2-1]
       *> flag: {kind: syntax, at: [2002, 2014]}
       *> control: suite14_strong_type_no_present_when
-      *> requires: [2014-A.4.13]
+      *> requires: [A.4.14]
       *> source-format: fixed
       *>---
       *> §2014:13.18.41.2 SR1: "The PRESENT WHEN clause shall not be

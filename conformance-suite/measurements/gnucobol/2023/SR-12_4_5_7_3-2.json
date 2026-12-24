@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 12.4.5.7-COLLATING-SEQUENCE", "cause": "gnucobol-nonconformance", "citation": "§2023:12.3.6.4 GR11"}
+{"verdict": "FAIL", "bucket": "output: 12.4.5.7-COLLATING-SEQUENCE", "cause": "gnucobol-nonconformance", "citation": "§2023:12.3.6.4 GR11", "defects": ["PB8769"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 12.4.5.7-COLLATING-SEQUENCE"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 12.4.5.7-COLLATING-SEQUENCE"}}}

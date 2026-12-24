@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 14.8.28@2002-RAISE-STATEMENT", "cause": "gnucobol-nonconformance", "citation": "§2002:14.8.28.2 SR1"}
+{"verdict": "FAIL", "bucket": "output: 14.8.28@2002-RAISE-STATEMENT", "cause": "gnucobol-nonconformance", "citation": "§2002:14.8.28.2 SR1", "defects": ["PB8539"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.8.28@2002-RAISE-STATEMENT"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.8.28@2002-RAISE-STATEMENT"}}}

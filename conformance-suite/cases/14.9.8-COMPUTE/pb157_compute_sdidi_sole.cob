@@ -2,7 +2,7 @@
       *> id: pb157_compute_sdidi_sole
       *> rules: [GR-14.9.8.4-1, 2014-GR-14.9.7.3-1]
       *> accept: [2014]
-      *> requires: [2014-A.3-3]
+      *> requires: [A.3-3]
       *> source-format: fixed
       *>---
        IDENTIFICATION DIVISION.

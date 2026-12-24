@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 14.7.1@2002-Parameters", "cause": "gnucobol-nonconformance", "citation": "§2002:14.1.3 GR9"}
+{"verdict": "FAIL", "bucket": "output: 14.7.1@2002-Parameters", "cause": "gnucobol-nonconformance", "citation": "§2002:14.1.3 GR9", "defects": ["PB8621"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.7.1@2002-Parameters"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.7.1@2002-Parameters"}}}

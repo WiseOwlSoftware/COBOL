@@ -2,7 +2,7 @@
       *> id: pb3766-contained-capacity-register-beside-global
       *> rules: [SR-13.18.38.3-30, GR-13.18.27.4-2]
       *> accept: [2014]
-      *> requires: [2014-A.4.3]
+      *> requires: [A.4.4]
       *> source-format: fixed
       *> portable: unverified
       *>---

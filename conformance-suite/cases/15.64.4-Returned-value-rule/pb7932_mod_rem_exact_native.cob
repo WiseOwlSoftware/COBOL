@@ -5,6 +5,8 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: how native arithmetic forms 10 ** 34 is the
+      *> implementor's (§2023:8.8.1.3), and so is its remainder.
       *> kb/Work PB7932 - under native arithmetic MOD and REM are the
       *> exact remainder of the exact arguments (DOC-A.1-123, the
       *> implementor's method of §2023:8.8.1.3), the control of the

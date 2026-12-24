@@ -9,6 +9,10 @@
       *> DISPLAY exactly the lines its .out holds, the outcome the rule
       *> requires. Placed from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> The literals are hexadecimal, so the test does not rest on how
+      *> the source file encodes a character: NX"0065" is e and
+      *> NX"0301" the combining acute accent, together one composite
+      *> sequence and two character positions.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. COMBSEQ.
        DATA DIVISION.
@@ -18,22 +22,22 @@
        01 WS-LEN PIC 9.
        01  WS-LEN-E PIC X.
        PROCEDURE DIVISION.
-           MOVE N"é" TO WS-TWO
-           MOVE FUNCTION LENGTH(N"é") TO WS-LEN
+           MOVE NX"00650301" TO WS-TWO
+           MOVE FUNCTION LENGTH(NX"00650301") TO WS-LEN
            MOVE WS-LEN TO WS-LEN-E
            DISPLAY "LEN " WS-LEN-E
-           IF WS-TWO(1:1) = N"e"
+           IF WS-TWO(1:1) = NX"0065"
                DISPLAY "POS1 BASE"
            ELSE
                DISPLAY "POS1 OTHER"
            END-IF
-           IF WS-TWO(2:1) = N"́"
+           IF WS-TWO(2:1) = NX"0301"
                DISPLAY "POS2 COMBINING"
            ELSE
                DISPLAY "POS2 OTHER"
            END-IF
-           MOVE N"é" TO WS-ONE
-           IF WS-ONE = N"e"
+           MOVE NX"00650301" TO WS-ONE
+           IF WS-ONE = NX"0065"
                DISPLAY "ONE BASE"
            ELSE
                DISPLAY "ONE OTHER"

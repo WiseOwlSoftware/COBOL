@@ -5,6 +5,7 @@
       *>     1985-SR-XIII.3.20.3-6, 1985-SR-XIII.4.3.3-2,
       *>     1985-GR-XIII.4.3.4-1, 1985-GR-XIII.4.7.4-5]
       *> accept: [85]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> clause XIII.3.20.3 SR1 - the abbreviations RH, PH, CH, DE,

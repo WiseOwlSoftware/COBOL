@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: INVALID KEY clause invalid with this file type", "cause": "gnucobol-nonconformance", "citation": "§2023:14.5.3.3"}
+{"verdict": "FAIL", "bucket": "compile: INVALID KEY clause invalid with this file type", "cause": "gnucobol-nonconformance", "citation": "§2023:14.5.3.3", "defects": ["PB8774"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: INVALID KEY clause invalid with this file type"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "compile: INVALID KEY clause invalid with this file type"}}}

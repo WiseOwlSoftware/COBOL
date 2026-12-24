@@ -824,14 +824,11 @@ def case_a_test_that_requires_the_tape_element_may_write_standard_1(expect):
             "           SELECT F ASSIGN TO \"F\" RECORD DELIMITER IS STANDARD-1.",
             "           SELECT G ASSIGN TO \"G\" RECORD DELIMITER BINARY-SEQUENTIAL.", requires=requires)]
     name, tape = "RECORD DELIMITER BINARY-SEQUENTIAL", "RECORD DELIMITER STANDARD-1"
-    expect.equal("STANDARD-1 passes from 2002 by each name of the element, an implementor-name never does",
-                 [found(("2002", "2014", "2023"), "A.3-26"), found(("2014",), "2014-A.3-20"), found(("2002",), "2002-B.3-10")],
+    expect.equal("STANDARD-1 passes from 2002 by the name of the element, an implementor-name never does",
+                 [found(("2002", "2014", "2023"), "A.3-26"), found(("2014",), "A.3-26"), found(("2002",), "A.3-26")],
                  [[name], [name], [name]])
     expect.equal("another element does not name it", found(("2002", "2014", "2023"), "A.3-25"), [tape, name])
     expect.equal("1985 has no list of processor-dependent elements", found(("85", "2002"), "A.3-26"), [tape, name])
-    listed = json.loads((Path(T.__file__).resolve().parents[1] / "annex-elements.json").read_text(encoding="utf-8"))
-    names = {"A.3-26", *(f"{ed}-{older}" for ed in ("2002", "2014") for older, new in listed[ed].items() if new == "A.3-26")}
-    expect.equal("the names are the ones annex-elements.json gives the element", set(T.TAPE_DELIMITER_ELEMENT), names)
 
 
 def case_renames_takes_the_class_of_what_it_renames(expect):

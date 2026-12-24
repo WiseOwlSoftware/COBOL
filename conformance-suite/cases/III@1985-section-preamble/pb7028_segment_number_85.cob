@@ -2,6 +2,7 @@
       *> id: pb7028_segment_number_85
       *> rules: [1985-SR-III.2-p279]
       *> accept: [85]
+      *> requires: [segment-numbers-removed-2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB7028: §1985:III.2 p279 (cite.py: OK):

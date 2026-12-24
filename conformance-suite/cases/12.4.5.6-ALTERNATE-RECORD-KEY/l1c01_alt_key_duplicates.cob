@@ -2,7 +2,7 @@
       *> id: l1c01_alt_key_duplicates
       *> rules: [GR-12.4.5.6.4-4, 2014-GR-12.4.4.5.3-4]
       *> accept: [85, 2002, 2014]
-      *> requires: [2002-B.3-16, 2002-B.3-19, 2014-A.3-26, 2014-A.3-29]
+      *> requires: [A.3-32, A.3-35]
       *> source-format: fixed
       *>---
       *> ISO §2023:12.4.5.6.4 GR4 — alternate key without/with DUPLICATES

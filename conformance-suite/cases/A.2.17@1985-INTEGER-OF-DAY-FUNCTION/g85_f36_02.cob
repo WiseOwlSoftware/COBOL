@@ -2,6 +2,7 @@
       *> id: g85_f36_02
       *> rules: [1989-FMT-A.2.17.2, 1989-AR-A.2.17.3-1, 1989-RV-A.2.17.4-1]
       *> accept: [85]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> §1989:A.2.17.2 - the format FUNCTION INTEGER-OF-DAY

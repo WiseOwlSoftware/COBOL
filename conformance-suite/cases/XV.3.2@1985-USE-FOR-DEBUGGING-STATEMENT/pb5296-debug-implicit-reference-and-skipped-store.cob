@@ -2,6 +2,7 @@
       *> id: pb5296-debug-implicit-reference-and-skipped-store
       *> rules: [1985-GR-XV.3.2.4-5, 1985-GR-XV.3.2.4-6]
       *> accept: [85]
+      *> requires: [use-for-debugging-removed-2002]
       *> source-format: fixed
       *> portable: unverified
       *>---

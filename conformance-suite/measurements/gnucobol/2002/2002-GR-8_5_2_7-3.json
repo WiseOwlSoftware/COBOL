@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 8.5.2@2002-Class-and-category-of-data-items", "cause": "gnucobol-nonconformance", "citation": "§2002:8.5.2.7 GR3"}
+{"verdict": "FAIL", "bucket": "output: 8.5.2@2002-Class-and-category-of-data-items", "cause": "gnucobol-nonconformance", "citation": "§2002:8.5.2.7 GR3", "defects": ["PB3937"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 8.5.2@2002-Class-and-category-of-data-items"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 8.5.2@2002-Class-and-category-of-data-items"}}}

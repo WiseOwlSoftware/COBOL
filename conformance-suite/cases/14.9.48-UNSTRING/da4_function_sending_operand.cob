@@ -3,6 +3,7 @@
       *> rules: [SR-14.9.48.3-8, GR-14.9.48.4-3, 2014-SR-14.9.44.2-8,
       *>    2014-GR-14.9.44.3-3]
       *> accept: {from: 85}
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
        IDENTIFICATION DIVISION.

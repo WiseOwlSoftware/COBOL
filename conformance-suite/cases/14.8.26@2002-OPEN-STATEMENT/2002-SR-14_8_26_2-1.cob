@@ -2,6 +2,7 @@
       *> id: 2002-SR-14_8_26_2-1
       *> rules: [2002-SR-14.8.26.2-1]
       *> accept: [2002, 2014]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §2002:14.8.26.2 SR1 (OPEN statement). An output test: the

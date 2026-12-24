@@ -2,7 +2,7 @@
       *> id: suite14_function_argument_nearest_even
       *> rules: [2014-GR-8.8.1.3.1.3.2-2]
       *> accept: [2014]
-      *> requires: [2014-A.3-5, 2014-A.4.2]
+      *> requires: [A.3-10, arithmetic-standard-2002]
       *> source-format: fixed
       *>---
       *> §2014:8.8.1.3.1.3.2 GR2: under INTERMEDIATE ROUNDING IS

@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 8.3.2.2-User-defined-words", "cause": "gnucobol-nonconformance", "citation": "§2002:14.8.4.3 GR4"}
+{"verdict": "FAIL", "bucket": "output: 8.3.2.2-User-defined-words", "cause": "gnucobol-nonconformance", "citation": "§2002:14.8.4.3 GR4", "defects": ["PB3878"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 8.3.2.2-User-defined-words"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 8.3.2.2-User-defined-words"}}}
