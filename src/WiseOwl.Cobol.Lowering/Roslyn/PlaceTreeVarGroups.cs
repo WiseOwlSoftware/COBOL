@@ -49,8 +49,8 @@ internal sealed partial class PlaceTree
                 _b.Constant(Bool, byReference)),
             VarGroupComposition.Loud { Item: var item } => Loud(RuntimeRefs.Types.CobolVarGroup, TierCIsland.Reason(item, context)),
             // a statement's read asks a LINKAGE dynamic-length member to agree with its clause (agree); the boundary's own copy-out references nothing
-            VarGroupComposition.Struct { Inner: var inner, Odo: var odo } => StructCall(inner, AccessDir.Sending, t => RecordStructMembers.AsVarImage(t, odo is not OdoCount.NoTable),
-                [.. StructCount(odo), _b.Constant(Bool, agree), _b.Constant(Bool, byReference)]),
+            VarGroupComposition.Struct { Inner: var inner, Odo: var odo } => Selected(inner, StructCall(inner, AccessDir.Sending, t => RecordStructMembers.AsVarImage(t, odo is not OdoCount.NoTable),
+                [.. StructCount(odo), _b.Constant(Bool, agree), _b.Constant(Bool, byReference)])),
         };
 
     /// <summary>⛔ A VARIABLE-LENGTH GROUP'S CONTIGUOUS IMAGE AT ITS CURRENT EXTENT (§2023:8.5.1.11.2: "a variable-length data item behaves in all respects as though it were in
@@ -64,7 +64,7 @@ internal sealed partial class PlaceTree
             VarGroupComposition.Cell { View: var v, Window: var g, Count: var count } => CellContiguous(v, g, CellCount(count), transfer),
             VarGroupComposition.Loud { Item: var item } => Loud(Text, TierCIsland.Reason(item, context)),
             VarGroupComposition.Struct { Inner: var inner, Odo: var odo } =>
-                StructCall(inner, AccessDir.Sending, t => RecordStructMembers.CurrentImage(t, odo is not OdoCount.NoTable), [.. StructCount(odo)]),
+                Selected(inner, StructCall(inner, AccessDir.Sending, t => RecordStructMembers.CurrentImage(t, odo is not OdoCount.NoTable), [.. StructCount(odo)])),
         };
 
     /// <summary>The contiguous image of a cell-backed variable-length group view, <c>StorageCell.ContiguousAt</c>, behind the same capability a declared group's composer is gated on:

@@ -52,7 +52,7 @@ internal static class NonCobolElement
             .ToList();
         var compilation = CSharpCompilation.Create(assemblyName, [CSharpSyntaxTree.ParseText(source)], refs,
             new CSharpCompilationOptions(runtimeConfigOf is null ? OutputKind.DynamicallyLinkedLibrary : OutputKind.ConsoleApplication,
-                nullableContextOptions: NullableContextOptions.Enable));
+                allowUnsafe: true, nullableContextOptions: NullableContextOptions.Enable));
         var emit = compilation.Emit(Path.Combine(dir, assemblyName + ".dll"));
         Assert.True(emit.Success, string.Join("\n", emit.Diagnostics));
         if (runtimeConfigOf is not null)

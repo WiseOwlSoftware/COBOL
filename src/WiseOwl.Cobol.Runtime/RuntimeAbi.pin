@@ -8,6 +8,6 @@
 # Two branches that both changed this file conflict in plain git (kb/Work PB5110): take main's file, re-apply this
 # branch's own bump (the commands above) and let the test measure the merged tree; never merge the hashes by hand.
 runtime-major 55
-runtime-hash 6A01E319BA205112
+runtime-hash B72F21BE9A86AAD5
 call-abi 9
 boundary-hash 8EA6EEE505EFB67A

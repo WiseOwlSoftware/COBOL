@@ -1,9 +1,9 @@
-0 [z] 3
--2 [x] 1
-6 [w] 9
--4 [x] 1
-7 [ ] 0
+0 [] 0
+-2 [] 0
+6 [] 0
+-4 [] 0
+7 [] 0
 OUTSIDE xyzABCuvw 123456789
-INSIDE xy#ABC#vw 120456089
-ARGUMENT [v]
-CALL xy#ABC#Sw
+INSIDE xyzABCuvw 123456789
+ARGUMENT [ ]
+CALL xyzABCuvw
