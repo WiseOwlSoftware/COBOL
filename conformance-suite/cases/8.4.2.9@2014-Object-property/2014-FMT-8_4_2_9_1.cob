@@ -3,7 +3,6 @@
       *> rules: [2014-FMT-8.4.2.9.1]
       *> accept: [2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:8.4.2.9.1 (Object property). An output test: the program
       *> must translate and run at 2014 and DISPLAY exactly the lines

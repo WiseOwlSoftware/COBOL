@@ -11,7 +11,6 @@
 *>    2014-FMT-10.7.1, 2014-FMT-11.5.1, 2014-FMT-14.2.1]
 *> accept: [2002, 2014]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB988 -- every end-marker alternative of ISO 10.7.2,
       *> each written the way 10.7.3 permits.  The names are COBOL words,
@@ -76,6 +75,7 @@
        01 O USAGE OBJECT REFERENCE PB988C.
        01 R PIC 99.
        01  R-E PIC Z9.
+       01  V-E1 PIC X.
        PROCEDURE DIVISION.
        MAIN.
            CALL "PB988N".
@@ -83,7 +83,8 @@
            MOVE R TO R-E
            DISPLAY "F=" R-E.
            INVOKE PB988C "MAKE" RETURNING O.
-           DISPLAY "V=" V OF O.
+           MOVE V OF O TO V-E1
+           DISPLAY "V=" V-E1.
            CALL "PB988L".
            STOP RUN.
        IDENTIFICATION DIVISION.

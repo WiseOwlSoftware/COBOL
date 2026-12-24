@@ -7,7 +7,6 @@
       *> accept: [2002, 2014]
       *> requires: [2002-B.3-16, 2002-B.3-19, 2002-B.3-24, 2002-B.3-28, 2014-A.3-26, 2014-A.3-29, 2014-A.4.6]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.35.4 GR12 — REWRITE record-lock release/set rules
       *> (single locking a) 1. and a) 2., multiple locking b), c)).

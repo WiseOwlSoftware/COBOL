@@ -5,9 +5,9 @@
       *>    GR-9.1.14-p1, GR-9.1.14-p3, 2014-GR-14.9.9.3-11,
       *>    2014-GR-9.1.13-L2.1, 2014-GR-9.1.13-L2.2, 2014-GR-9.1.13-2]
       *> accept: {from: 85}
+      *> portable: unverified
       *> requires: [A.3-31, A.3-32]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 14.9.10.4 GR11 - transfer of control after a DELETE RECORD
       *> depends on the presence or absence of the optional INVALID KEY

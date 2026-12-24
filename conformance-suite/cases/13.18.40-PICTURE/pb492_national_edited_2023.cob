@@ -5,7 +5,6 @@
 *>    2014-GR-13.18.40.3-10, 2014-SR-13.18.60.2-12, GR-8.5.2.11-p2]
 *> accept: {from: 2014}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB492 - CATEGORY NATIONAL-EDITED (ISO 1989:2023 8.5.2.11, 13.18.40.4 GR10).
       *>
@@ -85,6 +84,12 @@
        01 NESH     PIC NNBNN.
        01 N-SRC    PIC N(4) VALUE N"ABCD".
        01 NEV      PIC NNBNN VALUE N"AB CD".
+       01  NEB-E PIC X(5).
+       01  NE0-E PIC X(5).
+       01  NESL-E PIC X(3).
+       01  NEMIX-E PIC X(7).
+       01  NESH-E PIC X(5).
+       01  NEV-E PIC X(5).
        PROCEDURE DIVISION.
        MAIN.
            MOVE N"ABCD" TO NEB
@@ -92,22 +97,67 @@
            MOVE N"AB" TO NESL
            MOVE N"ABCD" TO NEMIX
            MOVE N"AB" TO NESH
-           DISPLAY "NEB=[" NEB "]"
-           DISPLAY "NE0=[" NE0 "]"
-           DISPLAY "NESL=[" NESL "]"
-           DISPLAY "NEMIX=[" NEMIX "]"
-           DISPLAY "NESH=[" NESH "]"
+           IF NEB = N"AB CD"
+               MOVE "AB CD" TO NEB-E
+           ELSE
+               MOVE ALL "?" TO NEB-E
+           END-IF
+           DISPLAY "NEB=[" NEB-E "]"
+           IF NE0 = N"AB0CD"
+               MOVE "AB0CD" TO NE0-E
+           ELSE
+               MOVE ALL "?" TO NE0-E
+           END-IF
+           DISPLAY "NE0=[" NE0-E "]"
+           IF NESL = N"A/B"
+               MOVE "A/B" TO NESL-E
+           ELSE
+               MOVE ALL "?" TO NESL-E
+           END-IF
+           DISPLAY "NESL=[" NESL-E "]"
+           IF NEMIX = N"AB 0/CD"
+               MOVE "AB 0/CD" TO NEMIX-E
+           ELSE
+               MOVE ALL "?" TO NEMIX-E
+           END-IF
+           DISPLAY "NEMIX=[" NEMIX-E "]"
+           IF NESH = N"AB"
+               MOVE "AB" TO NESH-E
+           ELSE
+               MOVE ALL "?" TO NESH-E
+           END-IF
+           DISPLAY "NESH=[" NESH-E "]"
       *> Field-to-field: a category-national sending ITEM into a national-edited receiver.
            MOVE N-SRC TO NEB
-           DISPLAY "FLD=[" NEB "]"
+           IF NEB = N"AB CD"
+               MOVE "AB CD" TO NEB-E
+           ELSE
+               MOVE ALL "?" TO NEB-E
+           END-IF
+           DISPLAY "FLD=[" NEB-E "]"
       *> INITIALIZE - national SPACES into the data positions; the insertion positions keep their own
       *> characters, so NE0 still shows its zero.
            INITIALIZE NEB
            INITIALIZE NE0
-           DISPLAY "INITB=[" NEB "]"
-           DISPLAY "INIT0=[" NE0 "]"
+           IF NEB = SPACES
+               MOVE SPACES TO NEB-E
+           ELSE
+               MOVE ALL "?" TO NEB-E
+           END-IF
+           DISPLAY "INITB=[" NEB-E "]"
+           IF NE0 = N"  0"
+               MOVE "  0" TO NE0-E
+           ELSE
+               MOVE ALL "?" TO NE0-E
+           END-IF
+           DISPLAY "INIT0=[" NE0-E "]"
       *> Class national (8.5.2.1 Table 2) - the edited image compares against a national literal.
            MOVE N"ABCD" TO NEB
-           DISPLAY "VAL=[" NEV "]"
+           IF NEV = N"AB CD"
+               MOVE "AB CD" TO NEV-E
+           ELSE
+               MOVE ALL "?" TO NEV-E
+           END-IF
+           DISPLAY "VAL=[" NEV-E "]"
            IF NEB = N"AB CD" THEN DISPLAY "EQ=YES" ELSE DISPLAY "EQ=NO"
            STOP RUN.

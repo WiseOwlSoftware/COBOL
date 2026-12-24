@@ -6,7 +6,6 @@
       *> accept: {from: 2014}
       *> requires: [A.4.4]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB7865. The conforming side of the pb7865 refusals.
       *> SET IX TO IY and SET IX TO IDX send index-name-2 and
@@ -25,6 +24,7 @@
        01 IDX USAGE INDEX.
        01 N PIC 9.
        01 R PIC 9.
+       01  R-E PIC X.
        PROCEDURE DIVISION.
        MAIN-P.
            SET IY TO 4
@@ -40,11 +40,14 @@
            PERFORM SHOW-IX
            SET CAP TO N
            MOVE CAP TO R
-           DISPLAY R
+           MOVE R TO R-E
+           DISPLAY R-E
            SET CAP UP BY N + 1
            MOVE CAP TO R
-           DISPLAY R
+           MOVE R TO R-E
+           DISPLAY R-E
            STOP RUN.
        SHOW-IX.
            SET R TO IX
-           DISPLAY R.
+           MOVE R TO R-E
+           DISPLAY R-E.

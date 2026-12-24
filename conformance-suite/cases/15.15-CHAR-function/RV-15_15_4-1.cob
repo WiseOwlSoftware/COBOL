@@ -5,7 +5,6 @@
       *>    2014-RV-15.14.3-1]
       *> accept: {from: 2014}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:15.15.4 RV1 (CHAR function). An output test: the program
       *> must translate and run at 2023 and DISPLAY exactly the lines
@@ -16,7 +15,7 @@
        PROGRAM-ID. CHARTEST.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       OBJECT-COMPUTER. TESTCOMP
+       OBJECT-COMPUTER. SUITE-COMPUTER
            PROGRAM COLLATING SEQUENCE IS MY-ALPHA.
        SPECIAL-NAMES.
            ALPHABET MY-ALPHA IS "Z" "Y" "X".

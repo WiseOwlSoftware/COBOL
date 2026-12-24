@@ -4,7 +4,6 @@
       *>    2014-GR-13.18.58.3-1]
       *> accept: {from: 2014}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.58.4 GR1 (TYPEDEF clause). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -24,6 +23,7 @@
        01  Y-COORD-E1 PIC Z9.
        01  X-COORD-E2 PIC Z9.
        01  Y-COORD-E2 PIC Z9.
+       01  P2-E PIC X(4).
        PROCEDURE DIVISION.
            MOVE 12 TO X-COORD OF P1
            MOVE 34 TO Y-COORD OF P1
@@ -35,5 +35,6 @@
            MOVE X-COORD OF P2 TO X-COORD-E2
            MOVE Y-COORD OF P2 TO Y-COORD-E2
            DISPLAY X-COORD-E2 Y-COORD-E2
-           DISPLAY P2
+           MOVE P2 TO P2-E
+           DISPLAY P2-E
            STOP RUN.

@@ -3,9 +3,9 @@
       *> rules: [2014-GR-12.3.5.3-5, 2014-AR-15.3-8,
       *>    2014-FMT-13.18.57.1]
       *> accept: [2014]
+      *> portable: unverified
       *> requires: [2014-A.4.8]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:12.3.5.3 GR5 (OBJECT-COMPUTER paragraph). An output test:
       *> the program must translate and run at 2014 and DISPLAY exactly

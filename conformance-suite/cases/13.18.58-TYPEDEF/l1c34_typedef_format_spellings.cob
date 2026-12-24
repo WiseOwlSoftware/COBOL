@@ -4,7 +4,6 @@
       *>    2002-FMT-13.16.56.1, 2014-FMT-13.18.58.1]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:13.18.58.2 format — IS TYPEDEF [STRONG]: every spelling
       *> General format: "IS TYPEDEF [ STRONG ]" (TYPEDEF and STRONG
@@ -50,14 +49,22 @@
        01  V2 TYPE T2.
        01  V3 TYPE T3.
        01  V4 TYPE T4.
+       01  V1-E PIC X.
+       01  V2-E PIC X(3).
+       01  V3-E PIC X(3).
+       01  V4-E PIC X(2).
        PROCEDURE DIVISION.
            MOVE 7 TO V1.
            MOVE "ABC" TO V2.
            MOVE 42 TO F OF V3.
            MOVE "Z" TO H OF V3.
            MOVE "QR" TO G OF V4.
-           DISPLAY "V1=" V1.
-           DISPLAY "V2=" V2.
-           DISPLAY "V3=" V3.
-           DISPLAY "V4=" V4.
+           MOVE V1 TO V1-E
+           DISPLAY "V1=" V1-E.
+           MOVE V2 TO V2-E
+           DISPLAY "V2=" V2-E.
+           MOVE V3 TO V3-E
+           DISPLAY "V3=" V3-E.
+           MOVE V4 TO V4-E
+           DISPLAY "V4=" V4-E.
            STOP RUN.

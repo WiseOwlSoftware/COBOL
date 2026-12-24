@@ -4,7 +4,6 @@
       *> accept: [2014]
       *> files: [WD65535.cpy]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:7.2.2.2 SR11: a text-word of 65,535 characters in
       *> pseudo-text and in library text is accepted and replaced.

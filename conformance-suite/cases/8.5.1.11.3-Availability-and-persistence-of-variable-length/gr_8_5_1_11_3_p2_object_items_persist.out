@@ -1,5 +1,5 @@
-03 003 init+ 05
-01 000 init 04
-01 000 init 04
-40 040 init+ 05
-01 000 init 04
+ 3   3 init+  5
+ 1   0 init  4
+ 1   0 init  4
+40  40 init+  5
+ 1   0 init  4

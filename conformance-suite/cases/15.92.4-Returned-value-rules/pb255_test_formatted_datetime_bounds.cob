@@ -6,7 +6,6 @@
 *>    2014-AR-15.85.2-2]
 *> accept: {from: 2014}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB255 - FUNCTION TEST-FORMATTED-DATETIME, ISO 15.92.4 r1: "If no format problems or range
       *> problems occur during the evaluation of argument-2 according to the format in argument-1, the value
@@ -52,18 +51,23 @@
        01 D-OFF0 PIC X(11) VALUE "121500+0530".
        01 D-SHRT PIC X(7)  VALUE "2005121".
        01 W-R    PIC 9(3).
+       01  W-R-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE W-R =
                FUNCTION TEST-FORMATTED-DATETIME("hhmmss+hhmm" D-OFFH)
-           DISPLAY "OFFH=" W-R
+           MOVE W-R TO W-R-E
+           DISPLAY "OFFH=" W-R-E
            COMPUTE W-R =
                FUNCTION TEST-FORMATTED-DATETIME("hhmmss+hhmm" D-OFFM)
-           DISPLAY "OFFM=" W-R
+           MOVE W-R TO W-R-E
+           DISPLAY "OFFM=" W-R-E
            COMPUTE W-R =
                FUNCTION TEST-FORMATTED-DATETIME("hhmmss+hhmm" D-OFF0)
-           DISPLAY "OFF0=" W-R
+           MOVE W-R TO W-R-E
+           DISPLAY "OFF0=" W-R-E
            COMPUTE W-R =
                FUNCTION TEST-FORMATTED-DATETIME("YYYYMMDD" D-SHRT)
-           DISPLAY "SHRT=" W-R
+           MOVE W-R TO W-R-E
+           DISPLAY "SHRT=" W-R-E
            STOP RUN.

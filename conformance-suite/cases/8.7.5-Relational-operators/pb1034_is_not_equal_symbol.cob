@@ -4,7 +4,6 @@
 *>    2014-GR-8.7.5-p1]
 *> accept: [2014]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1034 (the `<>` half of 85/pb1034_printed_relational_operator_set), moved to its introducing
       *> edition: `<>` is a COBOL-2014 relational operator (VCR row 7.26, kb/Work PB1459, PB3604; COBOL0900 below

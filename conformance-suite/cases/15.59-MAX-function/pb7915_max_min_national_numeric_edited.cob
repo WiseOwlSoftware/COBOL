@@ -5,7 +5,6 @@
       *> accept: {from: 2002}
       *> requires: [A.4.12]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB7915. The type of MAX and of MIN "depends upon the
       *> argument types", and Table 1 gives National for National
@@ -25,6 +24,13 @@
       *> The pictures of CR1 and CR2 give "7CR" and "9  ": MAX "9  ".
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB7915NATED.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+      *> The sequence is named, so no order rests on the native one.
+       OBJECT-COMPUTER.
+           PROGRAM COLLATING SEQUENCE IS SUITE-SEQUENCE.
+       SPECIAL-NAMES.
+           ALPHABET SUITE-SEQUENCE IS STANDARD-1.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 E1 PIC Z9 USAGE NATIONAL.
@@ -36,6 +42,7 @@
        01 N1 PIC N(2) VALUE N"AB".
        01 X PIC X(4).
        01 L PIC 9.
+       01  L-E PIC X.
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE 7 TO E1
@@ -61,5 +68,6 @@
              (FUNCTION MIN (FUNCTION MAX (E1 E2) N1)) TO X
            DISPLAY "NESTED [" X "]"
            COMPUTE L = FUNCTION LENGTH (FUNCTION MAX (E1 E2))
-           DISPLAY "LENGTH " L
+           MOVE L TO L-E
+           DISPLAY "LENGTH " L-E
            STOP RUN.

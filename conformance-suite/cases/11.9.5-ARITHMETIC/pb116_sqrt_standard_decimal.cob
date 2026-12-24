@@ -6,7 +6,6 @@
 *> accept: [2014]
 *> requires: [2014-A.3-3]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB116 — SQRT under ARITHMETIC IS STANDARD-DECIMAL (ISO 15.84.4 r2: "computed to 34 digits, and
       *> the result rounded to 34 digits according to the rules for standard-decimal arithmetic" — the ONE
@@ -25,24 +24,28 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 R PIC 9V9(30).
+       01  R-E PIC 9.999999999999999999999999999999.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE R = FUNCTION SQRT(2)
            IF R = 1.414213562373095048801688724209
                DISPLAY "SQRT2 OK"
            ELSE
-               DISPLAY "SQRT2 BAD " R
+               MOVE R TO R-E
+               DISPLAY "SQRT2 BAD " R-E
            END-IF
            COMPUTE R = FUNCTION SQRT(1.21)
            IF R = 1.1
                DISPLAY "EXACT OK"
            ELSE
-               DISPLAY "EXACT BAD " R
+               MOVE R TO R-E
+               DISPLAY "EXACT BAD " R-E
            END-IF
            COMPUTE R = FUNCTION STANDARD-DEVIATION(1 2 3 4)
            IF R = 1.118033988749894848204586834365
                DISPLAY "STDDEV OK"
            ELSE
-               DISPLAY "STDDEV BAD " R
+               MOVE R TO R-E
+               DISPLAY "STDDEV BAD " R-E
            END-IF
            STOP RUN.

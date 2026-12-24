@@ -176,6 +176,14 @@ def case_collating_constants_exclude_items_the_input_output_statements_write(exp
     expect.equal("a FILE STATUS item is not", found(" FILE STATUS IS FS."), ["FUNCTION ORD-MAX"])
 
 
+def case_an_invalid_key_phrase_after_a_display_is_no_operand(expect):
+    got = [i.operand for i in T.display_issues(_toks(
+        "       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P1.", "       PROCEDURE DIVISION.",
+        "           WRITE R NOT INVALID KEY DISPLAY 'NOT'", "               INVALID KEY DISPLAY 'INV' END-WRITE.",
+        "           STOP RUN."))]
+    expect.equal("the phrases in either order (§2023:14.9.51.2)", got, [])
+
+
 def case_collating_functions_are_portable_only_under_a_fixed_sequence(expect):
     # R2-2: ORD, CHAR, and ORD-MAX, ORD-MIN, MAX, MIN of arguments not all numeric read the program collating sequence,
     # the native one unless the program fixes it (§1985:VI.4.4.4 GR6; §1985:C.2 item 83; §1989:A.2.31.4 RV1).
@@ -512,6 +520,11 @@ def case_initialization_reads_of_an_item_nothing_sets_are_refused(expect):
          "       01 D PIC X(2).", "       01 E1 PIC X.", "       01 E2 PIC X.", "       66 E-ALL RENAMES E1 THRU E2."],
         "DISPLAY A", "MOVE 'X' TO B", "DISPLAY B", "SET C-ON TO TRUE", "DISPLAY C", "DISPLAY FS",
         "MOVE FUNCTION LENGTH (D) TO FS", "MOVE 'Z' TO E-ALL", "DISPLAY E1"), [])
+    expect.equal("a constant entry is no data item, a constant record's content is the standard's, a type declaration has no "
+                 "storage and VALIDATE writes a VALIDATE-STATUS item (§2014:13.18.15.3 GR1, 13.18.58.3 GR2, 13.18.62.3 GR4)", found(
+        ["       01 K CONSTANT AS 5.", "       01 CR CONSTANT RECORD.", "          05 C1 PIC ZZ9.", "       01 T TYPEDEF.",
+         "          05 T1 PIC X.", "       01 S PIC X VALIDATE-STATUS 'E' WHEN ERROR FOR FS.", "       01 W PIC X."],
+        "DISPLAY K", "DISPLAY C1", "DISPLAY T1", "DISPLAY S", "DISPLAY W"), ["W"])
     expect.equal("a group's VALUE covers the items below it, a group's write too", found(
         ["       01 G VALUE 'AB'.", "          05 G1 PIC X.", "          05 G2 PIC X.", "       01 H.",
          "          05 H1 PIC X."], "DISPLAY G1", "MOVE SPACE TO H", "DISPLAY H1"), [])

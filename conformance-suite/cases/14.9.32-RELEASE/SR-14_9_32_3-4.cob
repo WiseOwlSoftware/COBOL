@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.32.3-4, 2014-SR-14.9.30.2-4]
       *> accept: {from: 2014}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.32.3 SR4 (RELEASE statement). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -13,6 +12,12 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RELLIT.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+      *> The sequence is named, so no order rests on the native one.
+       OBJECT-COMPUTER.
+           PROGRAM COLLATING SEQUENCE IS SUITE-SEQUENCE.
+       SPECIAL-NAMES.
+           ALPHABET SUITE-SEQUENCE IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT SORT-FILE ASSIGN TO "SORTWK".

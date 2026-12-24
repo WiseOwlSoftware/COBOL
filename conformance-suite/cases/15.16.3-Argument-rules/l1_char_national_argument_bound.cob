@@ -3,7 +3,6 @@
 *> rules: [AR-15.16.3-2, DOC-A.1-90, 2014-AR-15.15.2-2]
 *> accept: [2002, 2014]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:15.16.3 AR2 FUNCTION CHAR-NATIONAL - "The value of argument-1 shall be greater than zero and less
       *> than or equal to the number of positions in the national program collating sequence." This is the
@@ -43,36 +42,50 @@
       *>         equal to the number of positions in the national program collating sequence".
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1CNBND.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+*> The sequence is named, so no order rests on the native one.
+OBJECT-COMPUTER.
+    PROGRAM COLLATING SEQUENCE IS SUITE-SEQUENCE.
+SPECIAL-NAMES.
+    ALPHABET SUITE-SEQUENCE IS STANDARD-1.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 P      PIC 9(18) VALUE 184467440737096171.
        01 N-X    PIC N.
        01 A-X    PIC X.
        01 ORD-R  PIC 9(5).
+       01  ORD-R-E PIC ZZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            MOVE FUNCTION CHAR-NATIONAL(1) TO N-X.
            MOVE FUNCTION DISPLAY-OF(N-X) TO A-X.
            COMPUTE ORD-R = FUNCTION ORD(A-X).
-           DISPLAY "LOW1=" ORD-R.
+           MOVE ORD-R TO ORD-R-E
+           DISPLAY "LOW1=" ORD-R-E.
            MOVE FUNCTION CHAR-NATIONAL(66) TO N-X.
            MOVE FUNCTION DISPLAY-OF(N-X) TO A-X.
            COMPUTE ORD-R = FUNCTION ORD(A-X).
-           DISPLAY "MID66=" ORD-R.
+           MOVE ORD-R TO ORD-R-E
+           DISPLAY "MID66=" ORD-R-E.
            MOVE FUNCTION CHAR-NATIONAL(65536) TO N-X.
            MOVE FUNCTION DISPLAY-OF(N-X) TO A-X.
            COMPUTE ORD-R = FUNCTION ORD(A-X).
-           DISPLAY "HIGH=" ORD-R.
+           MOVE ORD-R TO ORD-R-E
+           DISPLAY "HIGH=" ORD-R-E.
            MOVE FUNCTION CHAR-NATIONAL(65537) TO N-X.
            MOVE FUNCTION DISPLAY-OF(N-X) TO A-X.
            COMPUTE ORD-R = FUNCTION ORD(A-X).
-           DISPLAY "OVER=" ORD-R.
+           MOVE ORD-R TO ORD-R-E
+           DISPLAY "OVER=" ORD-R-E.
            MOVE FUNCTION CHAR-NATIONAL(0) TO N-X.
            MOVE FUNCTION DISPLAY-OF(N-X) TO A-X.
            COMPUTE ORD-R = FUNCTION ORD(A-X).
-           DISPLAY "ZERO=" ORD-R.
+           MOVE ORD-R TO ORD-R-E
+           DISPLAY "ZERO=" ORD-R-E.
            MOVE FUNCTION CHAR-NATIONAL(P * 100 + 52) TO N-X.
            MOVE FUNCTION DISPLAY-OF(N-X) TO A-X.
            COMPUTE ORD-R = FUNCTION ORD(A-X).
-           DISPLAY "WRAP=" ORD-R.
+           MOVE ORD-R TO ORD-R-E
+           DISPLAY "WRAP=" ORD-R-E.
            STOP RUN.

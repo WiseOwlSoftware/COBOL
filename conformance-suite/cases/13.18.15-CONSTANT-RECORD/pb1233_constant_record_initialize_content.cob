@@ -3,7 +3,6 @@
 *> rules: [GR-13.18.15.4-1, 2014-GR-13.18.15.3-1]
 *> accept: {from: 2014}
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO/IEC 1989:2023 13.18.15.4 GR1 (kb/Work PB1233): the content of a record described with the CONSTANT
       *> RECORD clause is as though the clause had been omitted and the record had been the subject of
@@ -40,10 +39,12 @@
            05 FILLER PIC X(2).
            05 G-E1 PIC ZZ9.99.
            05 G-V1 PIC X(2) VALUE "OK".
+       01  C1-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN.
            DISPLAY "E1=[" E1 "]"
-           DISPLAY "C1=[" C1 "]"
+           MOVE C1 TO C1-E
+           DISPLAY "C1=[" C1-E "]"
            DISPLAY "V1=[" V1 "]"
            DISPLAY "GV=[" GV "]"
            DISPLAY "T=[" T(1) T(2) "]"

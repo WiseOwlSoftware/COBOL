@@ -6,7 +6,6 @@
       *>    2014-SR-14.9.7.2-2]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB157CB.
@@ -49,26 +48,41 @@
        01 B3 PIC 1(3) USAGE BIT VALUE B"111".
        01 B8 PIC 1(8) USAGE BIT.
        01 A3 PIC 1(3) USAGE BIT VALUE B"010".
+       01  H-E PIC X(6).
+       01  B6-E PIC X(6).
+       01  B3-E PIC X(3).
+       01  B8-E PIC X(8).
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE H = G B-AND B6
-           DISPLAY "H1=[" H "]"
+           MOVE H TO H-E
+           DISPLAY "H1=[" H-E "]"
            COMPUTE H = ZERO
-           DISPLAY "HZ=[" H "]"
+           MOVE H TO H-E
+           DISPLAY "HZ=[" H-E "]"
            COMPUTE H = G
-           DISPLAY "H2=[" H "]"
+           MOVE H TO H-E
+           DISPLAY "H2=[" H-E "]"
            COMPUTE B6 H = G B-XOR G END-COMPUTE
-           DISPLAY "M1=[" B6 "] M2=[" H "]"
+           MOVE H TO H-E
+           MOVE B6 TO B6-E
+           DISPLAY "M1=[" B6-E "] M2=[" H-E "]"
            COMPUTE B3 = G B-OR B"000111"
-           DISPLAY "B3=[" B3 "]"
+           MOVE B3 TO B3-E
+           DISPLAY "B3=[" B3-E "]"
            COMPUTE B8 = G B-OR B"000111"
-           DISPLAY "B8=[" B8 "]"
+           MOVE B8 TO B8-E
+           DISPLAY "B8=[" B8-E "]"
            COMPUTE B8 = G B-OR A3
-           DISPLAY "W8=[" B8 "]"
+           MOVE B8 TO B8-E
+           DISPLAY "W8=[" B8-E "]"
            COMPUTE H = ALL ZERO
-           DISPLAY "AZ=[" H "]"
+           MOVE H TO H-E
+           DISPLAY "AZ=[" H-E "]"
            COMPUTE H = B-NOT ZERO
-           DISPLAY "NZ=[" H "]"
+           MOVE H TO H-E
+           DISPLAY "NZ=[" H-E "]"
            COMPUTE H = ZERO B-AND G
-           DISPLAY "ZB=[" H "]"
+           MOVE H TO H-E
+           DISPLAY "ZB=[" H-E "]"
            STOP RUN.

@@ -6,7 +6,6 @@
       *> accept: [2014]
       *> requires: [2014-A.3-3]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.26.4 GR3 — MULTIPLY under STANDARD-DECIMAL: product =
       *>   expression
@@ -67,6 +66,7 @@
        01 C1 PIC V9(12) VALUE .5.
        01 C2 PIC 9(10) VALUE 2.
        01 C3 PIC 9(20).
+       01  C3-E PIC ZZZZZZZZZZZZZZZZZZZ9.
        PROCEDURE DIVISION.
            MULTIPLY A BY B GIVING R1
            DISPLAY "P1=" R1
@@ -82,5 +82,6 @@
            MOVE S TO E
            DISPLAY "NEG=" E
            MULTIPLY C1 BY C2 GIVING C3
-           DISPLAY "CAP=" C3
+           MOVE C3 TO C3-E
+           DISPLAY "CAP=" C3-E
            STOP RUN.

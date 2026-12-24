@@ -3,7 +3,6 @@
 *> rules: [FMT-8.4.3.12.2, 2014-FMT-8.4.2.12.1]
 *> accept: [2014]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1416 - ADDRESS OF FUNCTION identifier-1 with a SUBSCRIPTED or REFERENCE-MODIFIED identifier-1.
       *>

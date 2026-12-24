@@ -6,7 +6,6 @@
 *> accept: [2014]
 *> requires: [2014-A.3-11, 2014-A.3-16]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1471 — the Format 1 / Format 2 partition of the simple sign condition is keyed
       *> on the STANDARD floating-point usages, not on "any float":

@@ -4,7 +4,6 @@
       *> accept: [2014]
       *> requires: [2014-A.4.13]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:13.16.2 SR14 (Data description entry). An output test:
       *> the program must translate and run at 2014 and DISPLAY exactly

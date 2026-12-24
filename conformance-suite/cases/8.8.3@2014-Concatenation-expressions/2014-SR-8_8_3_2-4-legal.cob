@@ -3,7 +3,6 @@
       *> rules: [2014-SR-8.8.3.2-4]
       *> accept: [2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:8.8.3.2 SR4 (Concatenation expressions). An output test:
       *> the program must translate and run at 2014 and DISPLAY exactly
@@ -223,5 +222,9 @@
            N"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" &
            N"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
            TO W.
-           DISPLAY W(1:1)
+           IF W(1:1) = N"A"
+               DISPLAY "A"
+           ELSE
+               DISPLAY "?"
+           END-IF
            STOP RUN.

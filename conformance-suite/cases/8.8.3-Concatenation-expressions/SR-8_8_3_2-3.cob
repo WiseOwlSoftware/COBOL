@@ -3,7 +3,6 @@
       *> rules: [SR-8.8.3.2-3, 2014-SR-8.8.3.2-3]
       *> accept: {from: 2014}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.8.3.2 SR3 (Concatenation expressions). An output test:
       *> the program must translate and run at 2023 and DISPLAY exactly
@@ -61,6 +60,14 @@
                & BX"0123456789ABCDEF0123456789ABCDE"
                & B"101".
        PROCEDURE DIVISION.
-           DISPLAY B1(1:8)
-           DISPLAY B1(8185:7)
+           IF B1(1:8) = B"00000001"
+               DISPLAY "00000001"
+           ELSE
+               DISPLAY "?"
+           END-IF
+           IF B1(8185:7) = B"1110101"
+               DISPLAY "1110101"
+           ELSE
+               DISPLAY "?"
+           END-IF
            STOP RUN.

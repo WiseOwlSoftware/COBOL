@@ -5,7 +5,6 @@
       *> accept: [2014]
       *> requires: [2014-A.4.10]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> A PARENTHESISED-FIRST SUM ADDEND (kb/Work PB924).  ISO 13.18.54.3
       *> SR9: "Within a report description entry, if the keyword SUM is

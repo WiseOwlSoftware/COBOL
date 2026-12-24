@@ -4,7 +4,6 @@
       *> accept: [2014]
       *> requires: [2014-A.4.3]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:8.5.1.6.3.5.3 p1 (Operations on entire tables). An output
       *> test: the program must translate and run at 2014 and DISPLAY
@@ -24,6 +23,7 @@
           05 WA PIC X(2).
           05 WT PIC X(3) OCCURS DYNAMIC CAPACITY IN WC.
        01 N PIC 9.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        MAIN.
            MOVE "111" TO VT(1) MOVE "555" TO VT(5)
@@ -31,7 +31,9 @@
            MOVE S TO V
            MOVE S TO V0
            MOVE VC TO N
-           DISPLAY N "[" VA "][" VT(1) "][" VT(5) "]"
+           MOVE N TO N-E
+           DISPLAY N-E "[" VA "][" VT(1) "][" VT(5) "]"
            MOVE WC TO N
-           DISPLAY N "[" WA "][" WT(1) "][" WT(3) "]"
+           MOVE N TO N-E
+           DISPLAY N-E "[" WA "][" WT(1) "][" WT(3) "]"
            STOP RUN.

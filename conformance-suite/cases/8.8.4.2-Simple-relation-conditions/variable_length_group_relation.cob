@@ -10,7 +10,6 @@
 *> accept: {from: 2014}
 *> requires: [A.4.4, A.4.5]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 8.8.4.2.17 (kb/Work PB1467): "A comparison of two compatible groups, one or both of which is a
       *> variable-length group, proceeds from left to right as described under 8.8.4.2.7, Comparison of
@@ -21,6 +20,13 @@
       *> member") - a variable-length group has no single image.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. VARIABLE-LENGTH-GROUP-RELATION.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+*> The sequence is named, so no order rests on the native one.
+OBJECT-COMPUTER.
+    PROGRAM COLLATING SEQUENCE IS SUITE-SEQUENCE.
+SPECIAL-NAMES.
+    ALPHABET SUITE-SEQUENCE IS STANDARD-1.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 G1.

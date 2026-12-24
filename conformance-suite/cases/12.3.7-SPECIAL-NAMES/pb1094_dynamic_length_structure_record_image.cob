@@ -7,7 +7,6 @@
       *> accept: {from: 2014}
       *> requires: [A.4.5]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1094 - the DYNAMIC LENGTH STRUCTURE of a
       *> dynamic-length item is the item's physical form in the record a
@@ -47,7 +46,11 @@
        PROGRAM-ID. PB1094-IMAGE.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
+      *> The sequence is named, so no order rests on the native one.
+       OBJECT-COMPUTER.
+           PROGRAM COLLATING SEQUENCE IS SUITE-SEQUENCE.
        SPECIAL-NAMES.
+           ALPHABET SUITE-SEQUENCE IS STANDARD-1
            DYNAMIC LENGTH STRUCTURE DS-DELIM IS DELIMITED
            DYNAMIC LENGTH STRUCTURE DS-SHORT IS SHORT PREFIXED
            DYNAMIC LENGTH STRUCTURE DS-BOTH IS DELIMITED PREFIXED
@@ -78,6 +81,14 @@
        01 N   PIC 999.
        01 CODE-VALUE PIC 9(4).
        01 LINE-LEN PIC 9(4).
+       01  LINE-LEN-E PIC ZZZ9.
+       01  N-E PIC ZZ9.
+       01  FN-LENGTH-E1 PIC ZZZZZZZZ9.
+       01  FN-LENGTH-E2 PIC ZZZZZZZZ9.
+       01  FN-LENGTH-E3 PIC ZZZZZZZZ9.
+       01  FN-LENGTH-E4 PIC ZZZZZZZZ9.
+       01  FN-LENGTH-E5 PIC ZZZZZZZZ9.
+       01  FN-LENGTH-E6 PIC ZZZZZZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT TYPED-FILE.
@@ -119,16 +130,24 @@
            STOP RUN.
        SHOW-CODES.
            MOVE FUNCTION LENGTH(RAW) TO LINE-LEN.
-           DISPLAY "LEN " LINE-LEN " CODES" WITH NO ADVANCING.
+           MOVE LINE-LEN TO LINE-LEN-E
+           DISPLAY "LEN " LINE-LEN-E " CODES" WITH NO ADVANCING.
            PERFORM VARYING I FROM 1 BY 1 UNTIL I > LINE-LEN
                COMPUTE CODE-VALUE = FUNCTION ORD(RAW(I:1)) - 1
                MOVE CODE-VALUE TO N
-               DISPLAY " " N WITH NO ADVANCING
+               MOVE N TO N-E
+               DISPLAY " " N-E WITH NO ADVANCING
            END-PERFORM.
            DISPLAY " ".
        SHOW-TYPED.
+           MOVE FUNCTION LENGTH (TA) TO FN-LENGTH-E1
+           MOVE FUNCTION LENGTH (TB) TO FN-LENGTH-E2
+           MOVE FUNCTION LENGTH (TC) TO FN-LENGTH-E3
+           MOVE FUNCTION LENGTH (TD) TO FN-LENGTH-E4
+           MOVE FUNCTION LENGTH (TE) TO FN-LENGTH-E5
+           MOVE FUNCTION LENGTH (TG) TO FN-LENGTH-E6
            DISPLAY TK "[" TA "][" TB "][" TC "][" TD "][" TE "]["
-               TG "]" TZ " " FUNCTION LENGTH(TA) "/"
-               FUNCTION LENGTH(TB) "/" FUNCTION LENGTH(TC) "/"
-               FUNCTION LENGTH(TD) "/" FUNCTION LENGTH(TE) "/"
-               FUNCTION LENGTH(TG).
+               TG "]" TZ " " FN-LENGTH-E1 "/"
+               FN-LENGTH-E2 "/" FN-LENGTH-E3 "/"
+               FN-LENGTH-E4 "/" FN-LENGTH-E5 "/"
+               FN-LENGTH-E6.

@@ -6,7 +6,6 @@
       *> accept: [2014]
       *> requires: [2014-A.3-5, 2014-A.4.2]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:8.8.1.3.1.3.3 p1 (Standard intermediate data item). An
       *> output test: the program must translate and run at 2014 and

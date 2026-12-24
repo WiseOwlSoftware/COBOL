@@ -3,7 +3,6 @@
       *> rules: [2014-SR-12.3.5.2-2]
       *> accept: [2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:12.3.5.2 SR2 (OBJECT-COMPUTER paragraph). An output test:
       *> the program must translate and run at 2014 and DISPLAY exactly

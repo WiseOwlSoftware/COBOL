@@ -4,7 +4,6 @@
 *>    2014-SR-13.18.27.2-1]
 *> accept: [2002, 2014]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1045 - ISO §2023:13.18.27.3 SR4 bars the GLOBAL clause in a factory, instance or method
       *> definition, and ONLY there: the screen is per definition, never per compilation group.
@@ -41,8 +40,12 @@
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1045N.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  KG-E PIC X.
        PROCEDURE DIVISION.
-           DISPLAY "NESTED " KG.
+           MOVE KG TO KG-E
+           DISPLAY "NESTED " KG-E.
            GOBACK.
        END PROGRAM PB1045N.
        END PROGRAM PB1045P.
@@ -63,8 +66,12 @@
        DATA DIVISION.
        LOCAL-STORAGE SECTION.
        01 KM CONSTANT AS 3.
+       01  KO-E PIC X.
+       01  KM-E PIC X.
        PROCEDURE DIVISION.
-           DISPLAY "OBJECT " KO " " KM.
+           MOVE KO TO KO-E
+           MOVE KM TO KM-E
+           DISPLAY "OBJECT " KO-E " " KM-E.
        END METHOD SHOW.
        END OBJECT.
        END CLASS PB1045C.

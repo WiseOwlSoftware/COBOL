@@ -5,9 +5,9 @@
       *>    2014-GR-12.4.4.8.3-7, 2014-GR-12.4.4.8.3-8,
       *>    2014-GR-14.9.29.3-16]
       *> accept: {from: 2002}
+      *> portable: unverified
       *> requires: [A.3-32, A.4.7]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:12.4.5.9.4 GR7 — "The implementor shall specify the
       *> maximum number of record locks that may be held by a file

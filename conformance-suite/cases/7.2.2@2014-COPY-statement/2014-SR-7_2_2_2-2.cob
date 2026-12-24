@@ -4,7 +4,6 @@
       *> accept: [2014]
       *> files: [FIRSTHD.cpy]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:7.2.2.2 SR2 (COPY statement). An output test: the program
       *> must translate and run at 2014 and DISPLAY exactly the lines

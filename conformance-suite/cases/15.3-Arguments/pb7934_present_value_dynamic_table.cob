@@ -5,7 +5,6 @@
 *> accept: {from: 2014}
 *> requires: [A.4.4]
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB7934 - "If the subscript ALL is specified for a
 *> dynamic-capacity table, the range of values of the subscript is from 1

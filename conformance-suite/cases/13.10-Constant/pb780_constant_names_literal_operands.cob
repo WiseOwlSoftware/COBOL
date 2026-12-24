@@ -3,7 +3,6 @@
 *> rules: [SR-13.10.3-2, 2014-SR-13.10.2-2, 2014-SR-13.18.63.2-18]
 *> accept: [2002, 2014]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB780 - a constant-name stands where the GRAMMAR used to spell a literal-only operand: the Format-2
       *> VALUE clause's subscript-1 / subscript-2 (13.18.63.2) and an inline method invocation's literal-1 (8.4.3.4.2).

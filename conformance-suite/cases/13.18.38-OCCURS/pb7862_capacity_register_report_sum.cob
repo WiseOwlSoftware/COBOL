@@ -5,7 +5,6 @@
       *> accept: {from: 2014}
       *> requires: [A.4.4, A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB7862. The addend of a SUM clause may be "a numeric
       *> data item not defined in the report section" (2014 13.18.54.2
