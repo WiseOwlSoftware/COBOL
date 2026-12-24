@@ -28,9 +28,14 @@ from cobol_text import FIXED_TEXT_END, SEQUENCE_AREA, SOURCE_FORMAT
 SUITE_COMPUTER = "SUITE-COMPUTER"
 SUITE_SWITCH = "SUITE-SWITCH"
 SUITE_FEATURE = "SUITE-FEATURE"
-SUITE_DEVICE = "SUITE-DEVICE"
+SUITE_DISPLAY_DEVICE = "SUITE-DISPLAY-DEVICE"
+SUITE_ACCEPT_DEVICE = "SUITE-ACCEPT-DEVICE"
 SUITE_LOCALE = "SUITE-LOCALE"
 SUITE_LOCALE_2 = "SUITE-LOCALE-2"
+SUITE_OTHER_LC_TIME = "SUITE-OTHER-LC-TIME"
+SUITE_OTHER_LC_COLLATE = "SUITE-OTHER-LC-COLLATE"
+SUITE_OTHER_LC_CTYPE = "SUITE-OTHER-LC-CTYPE"
+SUITE_OTHER_LC_MONETARY = "SUITE-OTHER-LC-MONETARY"
 SUITE_LOCALE_NAME = "SUITE-LOCALE-NAME"
 SUITE_LOCALE_MISSING = "SUITE-LOCALE-MISSING"
 SUITE_ORDER_TABLE = "SUITE-ORDER-TABLE"
@@ -56,11 +61,20 @@ PLACEHOLDERS: dict[str, Placeholder] = {
     SUITE_COMPUTER: Placeholder(SYSTEM_NAME, "a computer-name the compiler accepts in SOURCE-COMPUTER and OBJECT-COMPUTER"),
     SUITE_SWITCH: Placeholder(SYSTEM_NAME, "a switch-name of an external switch that a SET statement may reference"),
     SUITE_FEATURE: Placeholder(SYSTEM_NAME, "a feature-name whose mnemonic-name WRITE ADVANCING accepts for a sequential file"),
-    SUITE_DEVICE: Placeholder(SYSTEM_NAME, "a device-name of the standard devices: DISPLAY UPON its mnemonic-name writes where "
-                                           "DISPLAY without UPON does, and ACCEPT FROM it reads where ACCEPT without FROM does"),
+    SUITE_DISPLAY_DEVICE: Placeholder(SYSTEM_NAME, "a device-name of the standard display device: DISPLAY UPON its mnemonic-name "
+                                                   "writes where DISPLAY without UPON does"),
+    SUITE_ACCEPT_DEVICE: Placeholder(SYSTEM_NAME, "a device-name of the standard input device: ACCEPT FROM its mnemonic-name reads "
+                                                  "where ACCEPT without FROM does"),
     SUITE_LOCALE: Placeholder(LITERAL, "a literal the LOCALE clause accepts, of a locale available when the program runs"),
-    SUITE_LOCALE_2: Placeholder(LITERAL, "the same for another locale, one that differs from the first in as many categories as "
-                                         "the compiler offers, so a test that compares the two tells them apart"),
+    SUITE_LOCALE_2: Placeholder(LITERAL, "the same for another locale; that a result differs between the two is not promised"),
+    SUITE_OTHER_LC_TIME: Placeholder(LITERAL, "the same for a locale that writes the date 2002-12-31 (LOCALE-DATE) and the time "
+                                              "13:45:07 (LOCALE-TIME, LOCALE-TIME-FROM-SECONDS) in another way than SUITE-LOCALE's"),
+    SUITE_OTHER_LC_COLLATE: Placeholder(LITERAL, "the same for a locale that puts the letters i and I in the other order than "
+                                                 "SUITE-LOCALE's (LOCALE-COMPARE)"),
+    SUITE_OTHER_LC_CTYPE: Placeholder(LITERAL, "the same for a locale that maps the basic letters A to Z, a to z in another way than "
+                                               "SUITE-LOCALE's, both in UPPER-CASE and in LOWER-CASE"),
+    SUITE_OTHER_LC_MONETARY: Placeholder(LITERAL, "the same for a locale that edits the amount 12 by the picture $Z9 in another way "
+                                                  "than SUITE-LOCALE's, and gives TEST-NUMVAL-C another result for 1,234.50"),
     SUITE_LOCALE_NAME: Placeholder(SYSTEM_NAME, "an external-locale-name, a word, of the locale SUITE-LOCALE gives"),
     SUITE_LOCALE_MISSING: Placeholder(LITERAL, "a literal the LOCALE clause accepts though no locale of it is available when the "
                                                "program runs"),
@@ -72,6 +86,10 @@ PLACEHOLDERS: dict[str, Placeholder] = {
 _WORD_CHARACTERS = frozenset("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_")
 #: The width of the fixed-form program-text area, columns 8 through FIXED_TEXT_END.
 _FIXED_AREA_WIDTH = FIXED_TEXT_END - SEQUENCE_AREA - 1
+
+
+#: The placeholders that promise another locale than SUITE-LOCALE's.
+OTHER_LOCALES = (SUITE_LOCALE_2, SUITE_OTHER_LC_TIME, SUITE_OTHER_LC_COLLATE, SUITE_OTHER_LC_CTYPE, SUITE_OTHER_LC_MONETARY)
 
 
 def problems(names: object) -> list[str]:
@@ -86,8 +104,10 @@ def problems(names: object) -> list[str]:
                     if PLACEHOLDERS[k].form is SYSTEM_NAME else
                     "an alphanumeric literal with its quotation marks, of 1 to 40 printing characters")
             out.append(f"implementor-names: {k} is {PLACEHOLDERS[k].promise} ({form}), not {names[k]!r}")
-    if {SUITE_LOCALE, SUITE_LOCALE_2} <= set(names) and names[SUITE_LOCALE][1:-1].casefold() == names[SUITE_LOCALE_2][1:-1].casefold():
-        out.append(f"implementor-names: {SUITE_LOCALE} and {SUITE_LOCALE_2} name two different locales")
+    first = names.get(SUITE_LOCALE)
+    for k in OTHER_LOCALES:
+        if first is not None and k in names and first[1:-1].casefold() == names[k][1:-1].casefold():
+            out.append(f"implementor-names: {SUITE_LOCALE} and {k} name two different locales")
     return out
 
 

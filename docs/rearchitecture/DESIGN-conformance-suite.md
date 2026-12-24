@@ -473,8 +473,14 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   | `SUITE-COMPUTER` | a computer-name the compiler accepts in SOURCE-COMPUTER and OBJECT-COMPUTER |
   | `SUITE-SWITCH` | a switch-name of an external switch that a SET statement may reference |
   | `SUITE-FEATURE` | a feature-name whose mnemonic-name WRITE ADVANCING accepts for a sequential file |
-  | `SUITE-DEVICE` | a device-name of the standard devices: DISPLAY UPON its mnemonic-name writes where DISPLAY without UPON does, and ACCEPT FROM it reads where ACCEPT without FROM does |
-  | `SUITE-LOCALE`, `SUITE-LOCALE-2` | two literals the LOCALE clause accepts, of two different locales available when the program runs, which differ in as many categories as the compiler offers |
+  | `SUITE-DISPLAY-DEVICE` | a device-name of the standard display device: DISPLAY UPON its mnemonic-name writes where DISPLAY without UPON does |
+  | `SUITE-ACCEPT-DEVICE` | a device-name of the standard input device: ACCEPT FROM its mnemonic-name reads where ACCEPT without FROM does |
+  | `SUITE-LOCALE` | a literal the LOCALE clause accepts, of a locale available when the program runs |
+  | `SUITE-LOCALE-2` | the same for another locale; that a result differs between the two is not promised |
+  | `SUITE-OTHER-LC-TIME` | the same for a locale that writes the date 2002-12-31 (LOCALE-DATE) and the time 13:45:07 (LOCALE-TIME, LOCALE-TIME-FROM-SECONDS) in another way than `SUITE-LOCALE`'s |
+  | `SUITE-OTHER-LC-COLLATE` | the same for a locale that puts the letters i and I in the other order than `SUITE-LOCALE`'s (LOCALE-COMPARE) |
+  | `SUITE-OTHER-LC-CTYPE` | the same for a locale that maps the basic letters in another way than `SUITE-LOCALE`'s, both in UPPER-CASE and in LOWER-CASE |
+  | `SUITE-OTHER-LC-MONETARY` | the same for a locale that edits the amount 12 by the picture `$Z9` in another way than `SUITE-LOCALE`'s, and gives TEST-NUMVAL-C another result for `1,234.50` |
   | `SUITE-LOCALE-NAME` | an external-locale-name (a word) of the locale `SUITE-LOCALE` gives |
   | `SUITE-LOCALE-MISSING` | a literal the LOCALE clause accepts though no locale of it is available when the program runs |
   | `SUITE-ORDER-TABLE` | a literal the ORDER TABLE clause accepts, of an ordering table available when the program runs |
@@ -485,7 +491,9 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   what the text says of any such name, never on what the implementation's own name stands for**: a date, an amount or a
   letter in a locale is compared with the same operation under the same locale reached another way (a locale-name argument
   against the current locale), never written into the expected output, and an ordering table is asked only what holds in
-  every table. Before a compile, both runners stage the test's source with every whole word of
+  every table. Such a comparison alone also passes on a compiler that ignores the locale altogether, so the test writes a
+  `SUITE-OTHER-LC-` placeholder and shows first that the two results differ, which is what the adapter promises of it. No edition
+  requires two locales that differ in a category, so a compiler that has none leaves that name out (GnuCOBOL's `C` and `C.UTF-8`). Before a compile, both runners stage the test's source with every whole word of
   its program text that is a placeholder (case ignored; never part of a longer word, a literal, a comment line or a floating
   comment) replaced by the adapter's name: `run.py`'s `stage` through `implementor_names.substitute`, on the bytes read as
   Latin-1 so no other byte changes, and `ConformanceSuiteRunner`'s `Stage` through `SuiteImplementorNames.Substitute`. The fixed form's

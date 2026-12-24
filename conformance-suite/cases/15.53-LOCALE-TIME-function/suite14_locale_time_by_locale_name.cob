@@ -11,14 +11,17 @@
       *> locale-name-1; otherwise, the current locale is used." D1 and
       *> D2 are the results with L1 and L2 as the current locale. With
       *> the other locale current, the locale-name as argument gives
-      *> the same results. They are the locales' and are not shown.
+      *> the same results. They are the locales' and are not shown;
+      *> the harness promises that the two locales differ here, so a
+      *> compiler that ignores the SET statement and the argument
+      *> alike shows THE LOCALES AGREE.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PLLTIME.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        SPECIAL-NAMES.
            LOCALE L1 IS SUITE-LOCALE
-           LOCALE L2 IS SUITE-LOCALE-2.
+           LOCALE L2 IS SUITE-OTHER-LC-TIME.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 D1 PIC X(40).
@@ -32,6 +35,8 @@
            SET LOCALE LC_TIME TO L2
            MOVE FUNCTION LOCALE-TIME
                ("134507") TO D2
+           IF D1 NOT = D2 DISPLAY "THE LOCALES DIFFER"
+           ELSE DISPLAY "THE LOCALES AGREE" END-IF
            MOVE FUNCTION LOCALE-TIME
                ("134507" L1) TO X
            IF X = D1 DISPLAY "L1 AS NAMED"

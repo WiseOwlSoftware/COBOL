@@ -10,26 +10,35 @@
       *>---
       *> §2014:8.3.1.1.2.6: "An external-locale-name identifies a
       *> locale that specifies a set of cultural elements. This locale
-      *> is provided in the operating environment." The LOCALE clause
-      *> names the locale by a word; it is the current locale after
-      *> SET LOCALE, so a date is written as it is with the
-      *> locale-name as argument. The date itself is the locale's and
-      *> is not shown.
+      *> is provided in the operating environment." The word of LN
+      *> identifies the same locale as the literal of L1 (the harness
+      *> promises it), another than L2: with L2 as the current locale,
+      *> LN as argument writes the date as L1 does and not as L2 does,
+      *> and so does LN as the current locale. The dates are the
+      *> locales' and are not shown.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PLLOCNM.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        SPECIAL-NAMES.
-           LOCALE L1 IS SUITE-LOCALE-NAME.
+           LOCALE LN IS SUITE-LOCALE-NAME
+           LOCALE L1 IS SUITE-LOCALE
+           LOCALE L2 IS SUITE-OTHER-LC-TIME.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 A PIC X(40).
-       01 B PIC X(40).
+       01 D1 PIC X(40).
+       01 D2 PIC X(40).
+       01 X PIC X(40).
        PROCEDURE DIVISION.
        MAIN-P.
-           SET LOCALE LC_TIME TO L1
-           MOVE FUNCTION LOCALE-DATE("20021231") TO A
-           MOVE FUNCTION LOCALE-DATE("20021231" L1) TO B
-           IF A = B DISPLAY "THE LOCALE NAMED"
+           MOVE FUNCTION LOCALE-DATE("20021231" L1) TO D1
+           SET LOCALE LC_TIME TO L2
+           MOVE FUNCTION LOCALE-DATE("20021231") TO D2
+           MOVE FUNCTION LOCALE-DATE("20021231" LN) TO X
+           IF X = D1 AND X NOT = D2 DISPLAY "THE LOCALE NAMED"
+           ELSE DISPLAY "ANOTHER LOCALE" END-IF
+           SET LOCALE LC_TIME TO LN
+           MOVE FUNCTION LOCALE-DATE("20021231") TO X
+           IF X = D1 AND X NOT = D2 DISPLAY "THE LOCALE SET"
            ELSE DISPLAY "ANOTHER LOCALE" END-IF
            STOP RUN.

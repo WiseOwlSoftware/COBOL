@@ -31,6 +31,7 @@ def case_an_adapter_names_known_placeholders_in_their_form(expect):
             ("a word where a literal is promised", {T.SUITE_LOCALE: "C"}, "an alphanumeric literal"),
             ("a literal where a word is promised", {T.SUITE_SWITCH: '"SWITCH-1"'}, "a COBOL word"),
             ("one locale for the two", {T.SUITE_LOCALE: '"C"', T.SUITE_LOCALE_2: '"c"'}, "two different locales"),
+            ("one locale for the two of a difference", {T.SUITE_LOCALE: '"C"', T.SUITE_OTHER_LC_TIME: '"C"'}, "two different locales"),
             ("no table at all", ["SUITE-COMPUTER"], "maps each placeholder")):
         got = T.problems(names)
         expect(why + " is refused", len(got) == 1 and said in got[0], got)

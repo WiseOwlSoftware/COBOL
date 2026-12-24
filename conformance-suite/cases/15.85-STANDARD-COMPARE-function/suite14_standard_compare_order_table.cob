@@ -18,7 +18,10 @@
       *> of all spaces is truncated to a single space" (RV4), so AB
       *> equals AB with spaces and spaces equal one space; the
       *> returned value is =, < or >, and < one way is > the other
-      *> (RV6); its length is 1 (RV7).
+      *> (RV6); its length is 1 (RV7). That the table is the one
+      *> literal-9 identifies is not shown: the literal and so the
+      *> table are the implementor's, and no line that holds in every
+      *> table can tell one from another.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PLORDER.
        ENVIRONMENT DIVISION.
