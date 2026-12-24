@@ -1,14 +1,16 @@
       *>--- conformance-case
       *> id: national_items_between_alphanumeric_items
-      *> rules: [GR-8.5.1.6.2-p1]
+      *> rules: [GR-8.4.3.3.4-1]
       *> accept: {from: 2023}
       *> source-format: fixed
       *>---
       *> §2023:8.5.1.6.2: "Alignment of data items of usage national is
       *> at a natural national character boundary." The boundary is the
-      *> implementor's and is not shown. Each national item of the
+      *> implementor's and is not shown: no program can show it, and the
+      *> row is ruled so. Each national item of the
       *> group begins after an odd number of alphanumeric characters.
       *> Wherever the boundary is, an item occupies its own characters
+      *> (§2023:8.4.3.3.4 GR1: the leftmost position is a national one)
       *> and shares none with the item before it or after it: each item
       *> keeps its value when its neighbours change, and reference
       *> modification finds its three characters one after the other
