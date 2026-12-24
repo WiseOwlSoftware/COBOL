@@ -5,6 +5,7 @@
       *> accept: [2002, 2014]
       *> requires: [A.4.11]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> NOT PORTABLE: it reads the report file back, and the report
       *>   writer logical record structure of that file is defined by
