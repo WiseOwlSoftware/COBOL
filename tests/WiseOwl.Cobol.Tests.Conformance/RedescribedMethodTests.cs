@@ -11,7 +11,8 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// ⛔ A METHOD THAT IS STILL THERE AND IS DESCRIBED OTHERWISE. An invocation binds a method that matches it (ISO §2023:9.3.6): a parameter passed by reference
 /// "has the same ALIGNED, ANY LENGTH, BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE, SIGN, and USAGE clauses" (match rule 3 e)), and the object references are described with the same
 /// class-name, FACTORY and ONLY phrases (3 d)); "otherwise, the EC-OO-METHOD exception condition is set to exist" (6)). A module compiled against the other description finds no such method, whatever
-/// the .NET types of the two are. Two descriptions that conform (§2023:9.3.8.2.3) are one method: the case, spelling and repetition of a character-string, the names, and an alphanumeric group for the item
+/// the .NET types of the two are. A returning item need only be one that a MOVE admits (7)), but the client converts the value from the description it was compiled with, so a method that returns another is not
+/// available to it, which is the same condition (§2023:14.9.23.4 GR7b, DOC-A.1-102). Two descriptions that conform (§2023:9.3.8.2.3) are one method: the case, spelling and repetition of a character-string, the names, and an alphanumeric group for the item
 /// <c>PIC X(n)</c> of its length. Every case compiles class K, a client and class K again; the client is not compiled again (DESIGN-external-repository §15.4).
 /// </summary>
 public sealed class RedescribedMethodTests
@@ -56,6 +57,12 @@ public sealed class RedescribedMethodTests
         ["national"] = Other("PIC X(4)", "PIC N(4)"),
         ["JUSTIFIED"] = Other("PIC X(4)", "PIC X(4) JUSTIFIED RIGHT"),
         ["the length of a group"] = Other(".\n    02 B PIC X(4)", ".\n    02 B PIC X(5)"),
+        ["ANY LENGTH"] = Other("PIC X(4)", "PIC X ANY LENGTH"),
+        ["DYNAMIC LENGTH"] = Other("PIC X(4)", "PIC X DYNAMIC LENGTH LIMIT IS 8"),
+        // §2023:9.3.8.2.3: variable-length groups conform when they are compatible, which §2023:8.5.1.12 asks of the places of their variable-length items.
+        ["what follows the variable-length item of a group"] = Same(".\n    02 B PIC X DYNAMIC LENGTH LIMIT IS 8.\n    02 C PIC X(2)", ".\n    02 B PIC X DYNAMIC LENGTH LIMIT IS 8.\n    02 C PIC 9(2)"),
+        ["the place of the variable-length item of a group"] = Other(".\n    02 B PIC X DYNAMIC LENGTH LIMIT IS 8.\n    02 C PIC X(2)", ".\n    02 C PIC X(2).\n    02 B PIC X DYNAMIC LENGTH LIMIT IS 8"),
+
         ["the class of an object reference"] = new("OBJECT REFERENCE K", "OBJECT REFERENCE BASE", false, false),
         ["the FACTORY phrase"] = new("OBJECT REFERENCE K", "OBJECT REFERENCE FACTORY OF K", false, false),
         ["the ONLY phrase"] = new("OBJECT REFERENCE K", "OBJECT REFERENCE K ONLY", false, null),
@@ -96,7 +103,8 @@ public sealed class RedescribedMethodTests
         foreach (var (name, row) in Rows)
         {
             runs.Add(name, 2023, BackendId.CSharp);
-            if (!row.Before.Contains("PIC N", StringComparison.Ordinal)) runs.Add(name, 2002, BackendId.CilCecil);
+            // The DYNAMIC LENGTH clause is of COBOL-2014.
+            if (!(row.Before + row.After).Contains("DYNAMIC", StringComparison.Ordinal)) runs.Add(name, 2002, BackendId.CilCecil);
             runs.Add(name, 2014, BackendId.CilSrm);
         }
         return runs;
