@@ -2,7 +2,7 @@
 *> id: pb133-arg-conformance
 *> rules: [SR-13.7.3-3, GR-14.8.2.3.2-L2.2, SR-14.9.4.3-25,
 *>    GR-14.8.1-p1, 2014-SR-13.7.2-3, 2002-SR-13.6.2-3]
-*> flag: {kind: syntax, at: {from: 2002}}
+*> flag: {kind: syntax, at: {from: 2002}, why: "the descriptions of the argument and of the formal parameter are both in the source text of the compilation group"}
 *> control: pb133-arg-conformance-ok
 *> source-format: free
 *>---
