@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 7.3.15-FLAG-14", "cause": "gnucobol-edition-unclaimed", "citation": "§2023:13.18.63.3 SR6", "defects": ["PB9000"]}
+{"verdict": "FAIL", "bucket": "output: 7.3.15-FLAG-14", "cause": "gnucobol-edition-unclaimed", "citation": "§2023:13.18.63.3 SR6", "defects": ["PB9000"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 7.3.15-FLAG-14"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 7.3.15-FLAG-14"}}}

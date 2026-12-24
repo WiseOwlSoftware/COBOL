@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 8.1.5-Collating-sequences", "cause": "gnucobol-nonconformance", "citation": "§2023:12.3.6.4 GR13", "defects": ["PB8768", "PB8769"]}
+{"verdict": "FAIL", "bucket": "output: 8.1.5-Collating-sequences", "cause": "gnucobol-nonconformance", "citation": "§2023:12.3.6.4 GR13", "defects": ["PB8768", "PB8769"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 8.1.5-Collating-sequences"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 8.1.5-Collating-sequences"}}}

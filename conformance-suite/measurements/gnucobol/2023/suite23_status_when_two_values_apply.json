@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 9.1.13-I-O-status", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.51.4 GR42c", "defects": ["PB9423"]}
+{"verdict": "FAIL", "bucket": "output: 9.1.13-I-O-status", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.51.4 GR42c", "defects": ["PB9423"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 9.1.13-I-O-status"}, "4.0-early-dev r5825": {"verdict": "PASS"}}}

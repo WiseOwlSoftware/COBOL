@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 14.7.9-RETRY", "cause": "gnucobol-nonconformance", "citation": "§2023:14.7.9.3 GR4a", "defects": ["PB8552", "PB9005"]}
+{"verdict": "FAIL", "bucket": "output: 14.7.9-RETRY", "cause": "gnucobol-nonconformance", "citation": "§2023:14.7.9.3 GR4a", "defects": ["PB8552", "PB9005"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.7.9-RETRY"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.7.9-RETRY"}}}

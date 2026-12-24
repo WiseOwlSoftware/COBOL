@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 12.3.6-OBJECT-COMPUTER", "cause": "gnucobol-nonconformance", "citation": "§2023:12.3.6.4 GR1", "defects": ["PB4594"]}
+{"verdict": "FAIL", "bucket": "output: 12.3.6-OBJECT-COMPUTER", "cause": "gnucobol-nonconformance", "citation": "§2023:12.3.6.4 GR1", "defects": ["PB4594"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 12.3.6-OBJECT-COMPUTER"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 12.3.6-OBJECT-COMPUTER"}}}

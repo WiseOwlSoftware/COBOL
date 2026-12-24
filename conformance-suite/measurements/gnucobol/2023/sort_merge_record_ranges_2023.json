@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 14.9.24-MERGE", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.40.4 GR15b", "defects": ["PB8914"]}
+{"verdict": "FAIL", "bucket": "output: 14.9.24-MERGE", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.40.4 GR15b", "defects": ["PB8914"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.9.24-MERGE"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.9.24-MERGE"}}}
