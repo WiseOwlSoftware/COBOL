@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.3-28, A.3-32, A.3-34]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.27.4 GR19: OPEN INPUT and OPEN I-O set the current
       *> volume pointer to the first or only unit, OPEN EXTEND to the

@@ -2,7 +2,6 @@
       *> id: l1_open_status_updated_2023
       *> rules: [GR-14.9.27.4-1, GR-14.9.27.1-p1]
       *> accept: {from: 2023}
-      *> portable: unverified
       *> requires: [A.4.12]
       *> source-format: fixed
       *>---

@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-31, A.3-32, A.3-35]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:14.9.27.4 GR16: "If the I-O phrase is specified, the file shall support the input and output statements that are
 *> permitted for the organization of that file when opened in the I-O mode." and "The successful execution of an OPEN statement

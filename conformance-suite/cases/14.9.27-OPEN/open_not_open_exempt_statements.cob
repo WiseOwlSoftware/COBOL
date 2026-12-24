@@ -5,7 +5,6 @@
 *> requires: [A.3-6, A.3-31, A.4.3,
 *>    A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
 *> Fails if one of the exempt statements needs an open file, or another one is accepted without it.
 *> 14.9.27.4 GR6: when a file connector is not open no statement shall reference the file "except for a MERGE or SORT

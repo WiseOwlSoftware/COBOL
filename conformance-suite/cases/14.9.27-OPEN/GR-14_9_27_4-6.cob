@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.27.4-6, GR-14.9.27.1-p1]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> Fails if SORT needs the files opened, or does not write the
       *> sorted records.
