@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.20.4-3",
  "rule-digest": "cf5941430cfb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.cs#Divide",
  "test-ref": "conformance:cases/VI.6.20@1985-MULTIPLY-STATEMENT/g85_bf14_05",
+ "notes": "§1985:VI.6.20.4 GR3: Pointer rule; the referenced phrases are exercised.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

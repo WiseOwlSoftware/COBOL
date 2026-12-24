@@ -1,8 +1,10 @@
 {
  "rule-id": "1985-GR-XIII.3.19.4-12",
  "rule-digest": "2fa21cb643a2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#ProcessControlFootings; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Initiate; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#BeginGroup; src/WiseOwl.Cobol.Runtime/IO/SumCounters.cs#EndOfGroupSumReset",
  "test-ref": "conformance:cases/XIII.3.19@1985-SUM-CLAUSE/g85_bf09_09",
- "notes": "Ruled 2026-11-17 (kb/Work/PB5683/2026-11-17-rulings-pb5789-folios.md) against the printed folios transcribed from the GovInfo scan (kb/Work PB5789). g85_bf09_09 (85) witnesses all three arms: INITIATE zeroing, reset after the counter's own control footing, and RESET ON FINAL.",
+ "notes": "§1985:XIII.3.19.4 GR12 \"In the absence of an explicit RESET phrase, the report writer control ...\". Observed at 85: the independent whole-report model rw.py (560 random 1985 reports, printed lines, counters after each GENERATE and USE trace compared) agrees with the program: counters reset after their footing or at the RESET level, also when that level has no footing or it is suppressed; INITIATE zeroes them (r1.py t1). The named suite cases were run at 85 and pass. The code location is that of the linked rule (GR-13.18.54.4-2). Ruled 2026-11-17 (kb/Work/PB5683/2026-11-17-rulings-pb5789-folios.md) against the printed folios transcribed from the GovInfo scan (kb/Work PB5789). g85_bf09_09 (85) witnesses all three arms: INITIATE zeroing, reset after the counter's own control footing, and RESET ON FINAL.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

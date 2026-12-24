@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-X.4.6.4-2",
  "rule-digest": "5d1c8aec1f32",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#BindUnitData; src/WiseOwl.Cobol.Compiler/Binding/NameTables/DataNames.cs#NearestDeclaring",
  "test-ref": "conformance:cases/8.4.6.2-Local-and-global-names/pb1047_nearest_declaring_element",
+ "notes": "§1985:X.4.6.4 GR2: \"A statement in a program contained directly or indirectly within a program which describes a global name may reference that name without ...\" Observed at --std 85: global items were referenced one and two levels down without a description. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (GR-13.18.27.4-2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

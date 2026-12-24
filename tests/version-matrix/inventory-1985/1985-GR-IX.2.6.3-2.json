@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-IX.2.6.3-2",
  "rule-digest": "c86fceb695bb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#ReadRandom; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs; src/WiseOwl.Cobol.Runtime/IO/KeyedStore.cs; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#MapOrganization",
  "test-ref": "conformance:wiseowl/cases/12.4.5.10-ORGANIZATION/pb1098_organization_permanence_85",
+ "notes": "§1985:IX.2.6.3 GR2: records are identified by prime and alternate key values, also after CLOSE and OPEN. The code location is that of the linked rule (GR-12.4.5.10.3-5).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

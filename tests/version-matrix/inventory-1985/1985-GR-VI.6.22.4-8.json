@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.22.4-8",
  "rule-digest": "1cca15029a1e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SearchBinder.cs",
  "test-ref": "conformance:cases/VI.6.22@1985-SEARCH-STATEMENT/g85_bf15_07",
+ "notes": "§1985:VI.6.22.4 GR8: VARYING an index of the same table uses it; another table's index, an index data item or an integer item steps in parallel with the first index.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

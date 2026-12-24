@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VII.4.5.4-10",
  "rule-digest": "b2457f0cc8ca",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#RewriteRecordSequential; src/WiseOwl.Cobol.Lowering/Verbs/WriteEmitter.cs#RewriteLengthArg; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#NotSizeOfReplaced; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#RewriteLine",
  "test-ref": "conformance:cases/9.1.13.7-Logic-error-condition-with-unsuccessful-completion/pb1168_rs_rewrite_size_gr16; conformance:cases/14.9.35-REWRITE/pb6966_rewrite_fixed_file_shorter_description",
+ "notes": "§1985:VII.4.5.4 GR10: REWRITE with another size: 44, the record on the file unchanged. The code location is that of the linked rule (GR-14.9.35.4-16, GR-14.9.35.4-14).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

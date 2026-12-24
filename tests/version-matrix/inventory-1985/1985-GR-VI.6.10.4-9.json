@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.10.4-9",
  "rule-digest": "7e248790bc4c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/AcceptDisplayEmitter.cs#EmitDisplay",
  "test-ref": "conformance:cases/VI.6.10@1985-DISPLAY-STATEMENT/g85_bf13_03",
+ "notes": "§1985:VI.6.10.4 GR9: Without the phrase the next DISPLAY starts a new line.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

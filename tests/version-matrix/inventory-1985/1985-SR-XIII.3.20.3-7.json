@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-XIII.3.20.3-7",
  "rule-digest": "b7f27262ca4f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportLayoutScreens.cs#ScreenReportGroupCensus",
  "test-ref": "conformance:cases/13.18.57-TYPE/pb1299_report_summary_control_footing_only; conformance:cases/13.18.57-TYPE/pb1299_report_group_census_legal",
+ "notes": "§1985:XIII.3.20.3 SR7 \"The description of a report must include at least one body group. ...\". Observed at 85: a report of headings and footings alone refused; one CF or one CH accepted. The named suite cases were run at 85 and pass. The code location is that of the linked rule (SR-13.18.57.3-15).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

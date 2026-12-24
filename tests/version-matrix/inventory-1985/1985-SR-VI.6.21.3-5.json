@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-VI.6.21.3-5",
  "rule-digest": "2b319819897b",
- "test-ref": "conformance:cases/14.9.28-PERFORM/pb432_varying_brace_group",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4",
+ "test-ref": "conformance:cases/14.9.28-PERFORM/pb432_varying_brace_group; conformance:cases/14.9.28-PERFORM/suite14-perform-varying-from-nonnumeric; conformance:cases/14.9.28-PERFORM/suite14-perform-varying-by-nonnumeric; conformance:cases/14.9.28-PERFORM/suite14-perform-after-from-nonnumeric; conformance:cases/14.9.28-PERFORM/suite14-perform-after-by-nonnumeric",
+ "notes": "§1985:VI.6.21.3 SR5: Nonnumeric literals rejected.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

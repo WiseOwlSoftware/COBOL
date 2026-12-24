@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.27.4-4",
  "rule-digest": "88d7f4fc94fc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#BindUnstring",
  "test-ref": "conformance:cases/14.9.48-UNSTRING/da4_function_sending_operand",
+ "notes": "§1985:VI.6.27.4 GR4: Literal and identifier delimiters both work.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

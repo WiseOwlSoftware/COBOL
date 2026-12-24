@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-XIII.3.15.3-6",
  "rule-digest": "e7f3021ce83e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryScreens.cs#ScreenReportLineClauses; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#MultipleLineOperands",
  "test-ref": "conformance:cases/XIII.3.15@1985-LINE-NUMBER-CLAUSE/g85_f30_04",
+ "notes": "§1985:XIII.3.15.3 SR6 \"Within a given report group description entry a NEXT PAGE phrase may ...\". Observed at 85: NEXT PAGE twice and in the second LINE refused, in the first accepted. The named suite cases were run at 85 and pass. The code location is that of the linked rule (SR-13.18.35.3-7).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

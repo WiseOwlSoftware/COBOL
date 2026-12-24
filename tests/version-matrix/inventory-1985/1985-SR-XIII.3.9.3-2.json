@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-XIII.3.9.3-2",
  "rule-digest": "5115b953f180",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportGroupEntry; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#dataName",
  "test-ref": "conformance:cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/g85_bf09_04",
+ "notes": "§1985:XIII.3.9.3 SR2 \"Except for the data-name clause, which when present must immediately follow the ...\". Observed at 85: clauses in unusual orders accepted, a data-name after a clause refused. The named suite cases were run at 85 and pass. The code location is that of the linked rule (SR-13.15.3-2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

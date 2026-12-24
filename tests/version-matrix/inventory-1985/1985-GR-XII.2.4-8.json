@@ -1,8 +1,10 @@
 {
  "rule-id": "1985-GR-XII.2.4-8",
  "rule-digest": "0b2e58f8a250",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/TextWord.cs#TextWordScanner; src/WiseOwl.Cobol.Frontend/Preprocessor/TextWord.cs#EndsCharacterString",
  "test-ref": "conformance:cases/7.2.2.5-Text-words/pb1350_text_words_85; conformance:cases/XII.2@1985-COPY-STATEMENT/pb5732-copy-replacing-produces-comment-entry",
- "notes": "retired-witness: conformance:cases/XII.2@1985-COPY-STATEMENT/pb5732-copy-replacing-leaves-nested-copy-refused (the case cites 1985-GR-XII.2.4-12 (a nested COPY left by REPLACING), not this rule; the row keeps its two witnesses (kb/Work PB6067: a witness cites the row it witnesses))",
+ "notes": "§1985:XII.2.4 GR8: \"The syntactic correctness of the library text cannot be independently determined. Except for COPY and REPLACE statements, the syntactic ...\" Observed at --std 85: library text that is no valid COBOL alone (:TAG:-X, a lone clause) compiled after replacement. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (GR-7.2.2.5-3). retired-witness: conformance:cases/XII.2@1985-COPY-STATEMENT/pb5732-copy-replacing-leaves-nested-copy-refused (the case cites 1985-GR-XII.2.4-12 (a nested COPY left by REPLACING), not this rule; the row keeps its two witnesses (kb/Work PB6067: a witness cites the row it witnesses))",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

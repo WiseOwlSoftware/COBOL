@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-VI.5.8.3-3",
  "rule-digest": "2d67e577d0b5",
- "test-ref": "conformance:cases/13.18.38-OCCURS/pb1018_occurs_key_qualified",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/OccursKeyResolvePass.cs#OccursKeyResolvePass",
+ "test-ref": "conformance:cases/13.18.38-OCCURS/pb1018_occurs_key_qualified; conformance:cases/13.18.38-OCCURS/pb1018-occurs-key-not-within-table",
+ "notes": "§1985:VI.5.8.3 SR3: \"The first specification of data-name-2 must be the name of either the entry containing the OCCURS clause or an entry subordinate to the ...\" Observed at --std 85: a key outside the table, and the table entry as second key, refused. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (SR-13.18.38.3-3).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

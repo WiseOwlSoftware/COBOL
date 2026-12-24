@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-XI.4.1.3-10",
  "rule-digest": "66656fe088aa",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#ScreenIndexedGivingKey; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#SortMapIoFiles",
  "test-ref": "conformance:cases/14.9.24-MERGE/pb994-merge-giving-indexed-first-key-descending",
+ "notes": "§1985:XI.4.1.3 SR10: \"If file-name-4 references an indexed file, the first specification of data-name-1 must be associated with an ASCENDING phrase and the data ...\" Observed at --std 85: the refusal of a DESCENDING first key for an indexed GIVING file is the test-ref's; the twin SORT with a key at another position is refused. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (SR-14.9.24.3-10).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

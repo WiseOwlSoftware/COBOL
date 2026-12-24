@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-VI.6.6.3-4",
  "rule-digest": "cf21659b98fd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs#BindAddCorresponding",
  "test-ref": "conformance:cases/VI.6.6@1985-ADD-STATEMENT/g85_bf04_06",
+ "notes": "§1985:VI.6.6.3 SR4: CORR and CORRESPONDING accepted alike.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

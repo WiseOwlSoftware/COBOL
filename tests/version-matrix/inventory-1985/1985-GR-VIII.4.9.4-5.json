@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VIII.4.9.4-5",
  "rule-digest": "f9eda5730f43",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Write",
  "test-ref": "conformance:cases/14.9.51-WRITE/l1c37_write_keeps_fpi",
+ "notes": "§1985:VIII.4.9.4 GR5: \"The file position indicator is not affected by the execution of a WRITE statement.\" Observed at --std 85: records written between START and READ NEXT left the position as START had set it. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (GR-14.9.51.4-2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-IX.4.3.4-4",
  "rule-digest": "461293e81777",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/StoreTable.cs; src/WiseOwl.Cobol.Runtime/IO/KeyedStore.cs; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#Attach",
  "test-ref": "conformance:cases/IX.4.3@1985-DELETE-STATEMENT/g85_bf31_02",
+ "notes": "§1985:IX.4.3.4 GR4: the deleted record cannot be read again (23) and READ NEXT passes over it. The code location is that of the linked rule (GR-14.9.10.4-5).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

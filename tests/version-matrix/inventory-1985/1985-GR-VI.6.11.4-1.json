@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.11.4-1",
  "rule-digest": "8f3be215c8cf",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/SizeErrorScope.cs#GuardedStore",
  "test-ref": "conformance:cases/VI.6.11@1985-DIVIDE-STATEMENT/g85_bf14_04",
+ "notes": "§1985:VI.6.11.4 GR1: DIVIDE INTO evaluates the divisor once, then divides left to right, a subscripted receiver included.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

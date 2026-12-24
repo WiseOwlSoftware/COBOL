@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VII.2.8.4-1",
  "rule-digest": "cc1ed48da0bc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Read; src/WiseOwl.Cobol.Runtime/IO/RecordFraming.cs#EncodeFrameHead; src/WiseOwl.Cobol.Runtime/IO/RecordFraming.cs#ReadFrame; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#NextFrame",
  "test-ref": "conformance:cases/12.4.5.11-RECORD-DELIMITER/pb292_record_delimiter_witness; conformance:cases/VII.4.4@1985-READ-STATEMENT/pb5903_line_delimited_length_conflict_85; conformance:cases/VII.2.8@1985-RECORD-DELIMITER/w85_pb7142_rd_absent_lengths_read_back",
+ "notes": "§1985:VII.2.8.4 GR1: variable records come back with the length written; nothing of the method is in the record area or the DEPENDING item. The code location is that of the linked rule (GR-12.4.5.11.4-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

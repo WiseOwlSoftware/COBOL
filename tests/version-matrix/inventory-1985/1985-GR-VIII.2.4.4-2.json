@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VIII.2.4.4-2",
  "rule-digest": "90e267768c6d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs",
  "test-ref": "conformance:cases/VIII.2.4@1985-ACCESS-MODE-CLAUSE/g85_bf19_06",
+ "notes": "§1985:VIII.2.4.4 GR2: \"If the access mode is sequential, records in the file are accessed in the ...\" Observed at --std 85: a relative file without ACCESS MODE was read in ascending order of the existing record numbers. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (GR-12.4.5.5.3-2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

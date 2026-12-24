@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-FMT-XIII.4.7.2",
  "rule-digest": "65b27eda1505",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#terminateStatement; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#BindTerminate",
  "test-ref": "conformance:cases/14.9.46-TERMINATE/l1c33_terminate_multi_order_no_close",
+ "notes": "§1985:XIII.4.7.2 general format. Observed at 85: a list accepted, no operand refused. The named suite cases were run at 85 and pass. The code location is that of the linked rule (FMT-14.9.46.2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

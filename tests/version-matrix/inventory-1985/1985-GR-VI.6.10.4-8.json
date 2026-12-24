@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.10.4-8",
  "rule-digest": "6a4709694bdb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/AcceptDisplayEmitter.cs#EmitDisplay",
  "test-ref": "conformance:cases/14.9.11-DISPLAY/l1_display_no_advancing",
+ "notes": "§1985:VI.6.10.4 GR8: NO ADVANCING leaves the position after the last character: three statements give PQR on one line.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

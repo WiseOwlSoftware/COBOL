@@ -1,7 +1,10 @@
 {
  "rule-id": "1989-FMT-A.2.14.2",
  "rule-digest": "52e7424c795c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#functionCall; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindIntrinsicCore; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs",
  "test-ref": "conformance:cases/A.2.14@1985-FACTORIAL-FUNCTION/g85_f35_04",
+ "notes": "§1989:A.2.14.2 \"FUNCTION FACTORIAL ( argument-1 )\" Written as printed it compiles and runs; 20 further illegal forms with FACTORIAL (no list, \"()\", too many or too few arguments, wrong operands) are refused and 3 legal ones accepted. Link right: the linked rule has the same effect on a 1985 program.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

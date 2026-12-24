@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-IV.4.3.8.2.4-4",
  "rule-digest": "bb9c984476ba",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/CobolPosition.cs#Scaled; src/WiseOwl.Cobol.Compiler/Binding/PositionBinder.cs#ResolveSubscriptName; src/WiseOwl.Cobol.Compiler/Binding/PositionBinder.cs#PositionRead; src/WiseOwl.Cobol.Compiler/Binding/PositionBinder.cs#MaterializePosition",
  "test-ref": "conformance:cases/8.4.2.3-Subscripts/index_name_r7_windows",
+ "notes": "§1985:IV.4.3.8.2.4 GR4: \"If integer-2 or integer-3 is specified, the value of the subscript is determined by incrementing by the value of integer-2 or integer-3 ...\" Observed at --std 85: U(K1 + 1, K2 + 2), U(2, K2 - 1), D(N + 1 N) selected the occurrences the rule computes. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (GR-8.4.2.3.4-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.4.3-1",
  "rule-digest": "b0f0a12b42f1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs#CorrMatch",
  "test-ref": "conformance:cases/14.7.6-CORRESPONDING/pb229_corresponding_filler_group_rule4",
+ "notes": "§1985:VI.6.4.3 GR1: Pairing is by data-name and qualifiers; FILLER does not pair.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

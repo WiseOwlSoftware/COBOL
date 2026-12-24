@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.6.4-2",
  "rule-digest": "801ea6f97b5d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ArithmeticBinder.cs#BindAdd",
  "test-ref": "conformance:cases/VI.6.6@1985-ADD-STATEMENT/g85_bf14_03",
+ "notes": "§1985:VI.6.6.4 GR2: ADD GIVING stores the sum in each receiver without reading it.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

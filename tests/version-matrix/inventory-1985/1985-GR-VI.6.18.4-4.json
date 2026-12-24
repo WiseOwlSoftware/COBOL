@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.18.4-4",
  "rule-digest": "3bc8f40c9131",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InspectBinder.cs#InspectCharOperandOf",
  "test-ref": "conformance:cases/VI.6.18@1985-INSPECT-STATEMENT/g85_bf16_01",
+ "notes": "§1985:VI.6.18.4 GR4: Identifiers and literals are treated alike. My probes use mainly literals; the suite test covers identifiers.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-FMT-X.5.6.2",
  "rule-digest": "ba1aef36fa06",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#useStatement; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#useOnTarget; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportGroupReference; src/WiseOwl.Cobol.Compiler/Binding/ReportGroupResolution.cs#Resolve; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#exceptionSelectionOperand; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#openMode; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExceptionSelectionOperands.cs#Resolve; src/WiseOwl.Cobol.Compiler/Binding/Procedure/UseStatementBinder.cs#DeclBindUse",
  "test-ref": "conformance:cases/14.9.49-USE/pb332-use-format1-needs-exception-or-error; conformance:cases/13.18.27-GLOBAL/pb369_global_report_use_selection",
+ "notes": "§1985:X.5.6.2 (general format). Observed at --std 85: USE GLOBAL BEFORE REPORTING FB and USE BEFORE REPORTING FA OF RR both ran at their report groups. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (FMT-14.9.49.2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

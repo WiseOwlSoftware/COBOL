@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-XIII.3.8.4-2",
  "rule-digest": "376ae6ddb89f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportDescriptionBinder.cs#BindReportDescriptionClauses",
  "test-ref": "conformance:cases/13.18.39-PAGE/l1c20_page_clause_defaults",
+ "notes": "§1985:XIII.3.8.4 GR2 \"If the PAGE clause is specified the following implicit values are assumed ...\". Observed at 85: the independent whole-report model rw.py (560 random 1985 reports, printed lines, counters after each GENERATE and USE trace compared) agrees with the program: HEADING, FIRST DETAIL and FOOTING omitted; the defaults of LAST DETAIL and FOOTING are the suite case. The named suite cases were run at 85 and pass. The code location is that of the linked rule (GR-13.18.39.4-3).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

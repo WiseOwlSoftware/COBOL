@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.24.4-2",
  "rule-digest": "9c54d6875d0d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#RunMain",
  "test-ref": "conformance:cases/VI.6.24@1985-STOP-STATEMENT/g85_z07",
+ "notes": "§1985:VI.6.24.4 GR2: A file left open by the calling program is closed by STOP RUN in the subprogram: its record is on disk.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

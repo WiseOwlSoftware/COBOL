@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.17.4-6",
  "rule-digest": "66d978b7163c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InitializeBinder.cs#Bind",
  "test-ref": "conformance:cases/VI.6.17@1985-INITIALIZE-STATEMENT/g85_bf13_04",
+ "notes": "§1985:VI.6.17.4 GR6: All receivers and all group members are set. The left-to-right order is shown by the suite test (INITIALIZE N4 X4 and X4 N4 on shared storage).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

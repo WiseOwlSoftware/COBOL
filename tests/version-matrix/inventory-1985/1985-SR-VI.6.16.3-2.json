@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-VI.6.16.3-2",
  "rule-digest": "69d388fc3695",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4",
  "test-ref": "conformance:cases/14.9.19-IF/l1_if_else_next_sentence_omissible",
+ "notes": "§1985:VI.6.16.3 SR2: ELSE NEXT SENTENCE before the period may be left out.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

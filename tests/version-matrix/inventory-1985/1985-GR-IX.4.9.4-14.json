@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-IX.4.9.4-14",
  "rule-digest": "da8667f97271",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#OpenCore; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Opened; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#OrderOf; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#AlternateValue; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.Resolve.cs#KeySuppressionOf; src/WiseOwl.Cobol.Runtime/IO/WeightedKeyOrder.cs#WeightedKeyOrder",
  "test-ref": "conformance:cases/IX.4.9@1985-WRITE-STATEMENT/g85_f25_05",
+ "notes": "§1985:IX.4.9.4 GR14: sequential access: a key not above the previous one gives 21; in extend mode also against the highest key in the file. The code location is that of the linked rule (GR-14.9.51.4-38, GR-14.9.51.4-35).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

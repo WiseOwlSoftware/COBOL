@@ -253,6 +253,14 @@ def case_05b_one_rule_at_every_older_edition(expect):
     expect("a unit test is no own witness at an older edition",
            any("runs at no older edition" in e for e in R.stored_errors(
                e85, [dict(kept, **{"test-ref": "unit:T.M"})], [], w, lin85)))
+    host = "conformance-test:PermanentErrorAt1985WitnessTests." \
+           "APermanentErrorOfASequentialFile_StaysInEffect_AndRunsTheUseProcedure_UntilTheClose"
+    expect("a KEPT row with a verdict of its own may name a host test that runs at its edition, and no other",
+           R.stored_errors(e85, [dict(kept, verdict="CONFORMS", **{"test-ref": host})], [], w, lin85) == []
+           and any("does not name 85" in e for e in R.stored_errors(
+               e85, [dict(kept, verdict="CONFORMS", **{"test-ref": "unit:T.M"})], [], w, lin85))
+           and any("runs at no older edition" in e for e in R.stored_errors(
+               e85, [dict(kept, **{"test-ref": host})], [], w, lin85)))
     found, problems = R.kept_witnesses(e85, rid, [t], None, lin85, w)
     expect("the WRITER keeps the whole test at 1985: the 1985 pairing is empty (word-identical text), so a new KEPT record "
            "is refused there, though the evidence part finds its witness",

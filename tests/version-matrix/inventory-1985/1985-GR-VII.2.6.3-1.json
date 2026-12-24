@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VII.2.6.3-1",
  "rule-digest": "46c442b5a481",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#FixedAttributeConflict; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#FixedAttributeConflict; src/WiseOwl.Cobol.Runtime/IO/FixedFileAttributes.cs#Conflicts; src/WiseOwl.Cobol.Runtime/IO/Store/MetaPage.cs#Describes; src/WiseOwl.Cobol.Runtime/IO/Store/MetaPage.cs#Encode; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#MapOrganization",
  "test-ref": "conformance:cases/9.1.13.6-Permanent-error-condition-with-unsuccessful-completion/open_fixed_attribute_conflict; conformance:wiseowl/cases/12.4.5.10-ORGANIZATION/pb1098_organization_permanence_85",
+ "notes": "§1985:VII.2.6.3 GR1: the organization is fixed at creation: 39 when opened through another organization (DOC-A.1-129). The code location is that of the linked rule (GR-12.4.5.10.3-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

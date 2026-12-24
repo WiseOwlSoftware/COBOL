@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.26.4-1",
  "rule-digest": "9b7e265b2de4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ArithmeticBinder.cs#BindSubtract",
  "test-ref": "conformance:cases/14.9.44-SUBTRACT/l1_subtract_format1_initial_evaluation; conformance:cases/14.7.7-Arithmetic-statements/l1c04_arith_multiple_receivers; conformance:cases/14.7.7-Arithmetic-statements/pb5386_arith_receiver_identified_at_store",
+ "notes": "§1985:VI.6.26.4 GR1: The sum is formed first, then subtracted left to right; a receiver's subscript uses the item changed before it.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

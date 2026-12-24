@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.4.2-2",
  "rule-digest": "9770456771a2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.cs#Divide",
  "test-ref": "conformance:cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/g85_bf14_02; conformance:cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/pb8201_function_argument_at_1985",
+ "notes": "§1985:VI.6.4.2 GR2: A zero divisor in DIVIDE and COMPUTE raises the size error condition; receivers unchanged.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -263,9 +263,9 @@ class ChangeKind:
 class ChangeRecord:
     """The shape of an older edition's change record, the schema's `next` (DESIGN-spec-conformance-review.md section
     10.2): the keys it may carry, the fields that state a verdict and its evidence, and its kinds. Exactly
-    one kind is `chained` (KEPT): its record carries none of `verdict_fields` (a verdict and the code read behind it), and
-    its rule is judged by its chain; its own-edition evidence, a `test-ref` or a `derivation` of its own, is not among
-    them (kb/Work PB5675)."""
+    one kind is `chained` (KEPT): a row of that kind may hold a verdict of its own, which then judges it; without one its
+    rule is judged by its chain and it carries none of `verdict_fields` (a verdict and the code read behind it). Its
+    own-edition evidence, a `test-ref` or a `derivation` of its own, is not among them (kb/Work PB5675)."""
     keys: frozenset[str]
     verdict_fields: tuple[str, ...]
     kinds: Mapping[str, ChangeKind]
@@ -555,15 +555,15 @@ def statement_losses(before: dict[str, Any], after: dict[str, Any], schema: "Sch
     not be re-adjudicated at all (the derivation is refused when kept, this rule refused when dropped). Nothing
     else is excused: a statement that changed is not a loss, one that went blank is.
 
-    A CHAINED (KEPT) ROW'S DERIVATION goes by the same rule (kb/Work PB5822): it holds no verdict of its own, so the
+    THE DERIVATION OF A ROW THAT RESTS ON ITS CHAIN (`lineage.rests_on_chain`) goes by the same rule (kb/Work PB5822): the
     verdict it is judged under is its chain's, and the caller that holds the next edition's rows passes `chain_closed`
     (`lineage.chain_of`; None for every other row). Without it the row's empty verdict would excuse every loss.
 
-    A ROW THAT BECOMES CHAINED gives its verdict to its chain: an own verdict recorded while the rule had
-    no candidate pair (`own-verdict-from-pointer`) must be emptied when a KEPT record carries it into its pair, because a
-    chained row holds none of `next.verdict_fields` (`lineage.next_errors`). So a verdict field going empty is no loss
-    when `after` is chained (`chain_closed` is not None): the statement moved to the chain's newest rule; the row's
-    `notes` must still say why (it is not excused).
+    A ROW THAT BECOMES CHAINED may give its verdict to its chain: an own verdict recorded while the rule had
+    no candidate pair (`own-verdict-from-pointer`) is emptied when a KEPT record carries it into its pair. So a verdict
+    field going empty is no loss when `before` had no change record and `after` rests on its chain (`chain_closed` is not
+    None): the statement moved to the chain's newest rule; the row's `notes` must still say why (it is not excused). The
+    verdict of a row that was chained already is its own adjudication, and emptying it is a loss.
     """
     out: list[StatementLoss] = []
     # A row field is no statement: its cited words go empty exactly when a decision turns to `no`
@@ -573,7 +573,7 @@ def statement_losses(before: dict[str, Any], after: dict[str, Any], schema: "Sch
             continue
         if field == schema.derivation_field and schema.derivation_superseded(after, chain_closed):
             continue
-        if chain_closed is not None and field in schema.next.verdict_fields:
+        if chain_closed is not None and not before.get("next") and field in schema.next.verdict_fields:
             continue
         out.append(StatementLoss(before.get("rule-id", ""), field, len(was)))
     return out
@@ -1466,8 +1466,8 @@ class Schema:
         return self.derivation.field if self.derivation is not None else None
 
     def judged_verdict_resolves(self, row: dict[str, Any], chain_closed: bool | None = None) -> bool:
-        """Does the verdict `row` is judged under resolve? Its own verdict's, when `chain_closed` is None; for a chained
-        (KEPT) row of an older edition, which holds no verdict of its own (its verdict is its chain's), `chain_closed`
+        """Does the verdict `row` is judged under resolve? Its own verdict's, when `chain_closed` is None; for a
+        KEPT row of an older edition that holds no verdict of its own (its verdict is its chain's), `chain_closed`
         itself: whether every rule it carries into is OK at the next held edition with a band that names its edition
         (`lineage.chain_closed`, kb/Work PB5822). The caller that knows the next edition's rows decides which."""
         return (row.get("verdict") or "") in self.resolving if chain_closed is None else chain_closed

@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-IX.4.5.3-6",
  "rule-digest": "42b53f2115d4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindRead; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindRead; src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundKeyedIo.cs#ReadKind",
  "test-ref": "conformance:cases/IX.4.5@1985-READ-STATEMENT/g85_f21_05; conformance:cases/IX.4.5@1985-READ-STATEMENT/g85_f21_10",
+ "notes": "§1985:IX.4.5.3 SR6: \"Format 2 is used for files in random access mode or for files in ...\" Observed at --std 85: format 2 is accepted for random and dynamic access; NEXT, AT END and NOT AT END are refused in random access, and AT END without NEXT in dynamic access. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (SR-14.9.30.3-6, GR-14.9.30.4-19, SR-14.9.30.3-9).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

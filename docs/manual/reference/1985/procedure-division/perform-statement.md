@@ -344,7 +344,7 @@ BODIES 6 A 4 B 4
 ## Proven by
 
 <!-- generated:proven-by -->
-30 conformance-suite test(s) name a rule of this entry in their header:
+43 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.17-GO-TO/pb3491_go_to_depending_out_of_perform_range`
 - `conformance-suite/cases/14.9.28-PERFORM/pb432_varying_brace_group`
@@ -372,6 +372,19 @@ BODIES 6 A 4 B 4
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/g85_bf17_02`
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/g85_bf17_03`
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/pb7030_perform_through_test_forms_85`
+- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-in-line-without-statement`
+- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-paragraph-of-contained-program`
+- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-paragraph-of-containing-program`
+- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-procedure-name-with-end-perform`
+- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-range-out-of-declaratives`
+- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-range-over-two-declarative-sections`
+- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-varying-from-index-by-literal`
+- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-varying-from-index-by-not-integer`
+- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-varying-index-by-not-integer`
+- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-varying-index-from-not-integer`
+- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-varying-index-from-zero`
+- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-varying-not-integer-from-index`
+- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85_perform_range_reaches_another_program_by_call`
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/w85_1985-SR-VI_6_21_3-legal`
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/w85_l1_perform_test_before_default`
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/w85_l1_perform_thru_through_equivalent`

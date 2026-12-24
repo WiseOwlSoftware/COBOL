@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-XIII.3.19.4-6",
  "rule-digest": "2f5a259c3f22",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#SetSumImage",
  "test-ref": "conformance:cases/13.8.6.2.3-Report-Items/pb882_report_sum_counter_identity",
+ "notes": "§1985:XIII.3.19.4 GR6 \"It is permissible for Procedure Division statements to alter the contents of ...\". Observed at 85: ADD to a counter in the main procedure and in a USE procedure is printed. The named suite cases were run at 85 and pass. The code location is that of the linked rule (GR-13.18.54.4-12).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,
