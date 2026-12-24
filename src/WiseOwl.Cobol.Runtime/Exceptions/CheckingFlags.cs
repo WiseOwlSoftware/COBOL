@@ -217,7 +217,8 @@ public struct CheckingFlags
 
     /// <summary>EC-FLOW-APPLY-COMMIT — a runtime element containing an APPLY COMMIT clause activated under the control
     /// of a recursive runtime element or a file SORT or MERGE (§2023:12.4.6.3.4 GR3/GR4, which spell the name
-    /// "EC-FLOW-APPLY"; Table 13's EC-FLOW-APPLY-COMMIT row is the one that describes it).</summary>
+    /// "EC-FLOW-APPLY"; Table 13's EC-FLOW-APPLY-COMMIT row is the one that describes it), or the address changed of a data item
+    /// that contains an item subject to such a clause (GR6).</summary>
     public bool FlowApplyCommit;
 
     /// <summary>EC-FLOW-RETURN — a RETURN executed other than within the range of an output procedure being

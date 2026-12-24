@@ -31,7 +31,7 @@
   | EC-EXTERNAL-DATA-MISMATCH | 2023 | goes on | The activation proceeds. |
   | EC-EXTERNAL-FILE-MISMATCH | 2023 | goes on | The activation proceeds, and both elements use the one file connector as the first described it. |
   | EC-EXTERNAL-FORMAT-CONFLICT | 2023 | goes on | The activation proceeds, and each element sees the one storage area through its own description. |
-  | EC-FLOW-APPLY-COMMIT | 2023 | goes on | The activation proceeds with the APPLY COMMIT clause inactive (section 5, A.4.3). |
+  | EC-FLOW-APPLY-COMMIT | 2023 | goes on | The activation proceeds with the APPLY COMMIT clause inactive, and a SET or ALLOCATE statement gives the based item its new address (section 5, A.4.3). |
   | EC-FLOW-COMMIT | 2023 | goes on | The COMMIT is not executed (section 5, A.4.3). |
   | EC-FLOW-GLOBAL-EXIT | all | goes on | The EXIT returns to the activating element. No rule sets the condition at 2023 (D-GLOBAL-EXIT). |
   | EC-FLOW-GLOBAL-GOBACK | all | goes on | The GOBACK returns to the activating element. |

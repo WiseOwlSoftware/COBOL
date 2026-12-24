@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-GR-14_8_47_3-19
-      *> rules: [2002-GR-14.8.47.3-19]
-      *> accept: [2002, 2014]
+      *> rules: [2002-GR-14.8.47.3-19, 2002-GR-9.1.12.5-3,
+      *>    2014-GR-9.1.12.5-3, GR-9.1.13.6-3]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---
@@ -10,14 +11,15 @@
       *> execution of the WRITE statement is unsuccessful and the I-O
       *> status value of the write file connector is set to '34'."
       *> §2002:9.1.12.5 GR3: "The implementor specifies the manner in
-      *> which these boundaries are defined". WiseOwl COBOL's
+      *> which these boundaries are defined" (§2014:9.1.12.5
+      *> GR3 and §2023:9.1.13.6 GR3 likewise). WiseOwl COBOL's
       *> determination (docs/CONFORMANCE.md 2002-DOC-B.1-84): the
       *> boundary is the capacity of the medium, so no number of
       *> records is a boundary of its own. The test
       *> AWriteBeyondTheBoundary_SetsTheBoundaryStatus_RunsTheUseDeclarative_AndLeavesTheRecordAreaAlone
       *> sets a medium that is full and reads 34. Here two records are
       *> written below the boundary with status 00 and read back. The
-      *> row is ruled implementor-only
+      *> rows are ruled implementor-only
       *> (conformance-suite/implementor-only.json); this test pins the
       *> choice.
        IDENTIFICATION DIVISION.

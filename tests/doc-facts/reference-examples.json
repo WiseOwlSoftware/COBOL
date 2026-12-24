@@ -9386,6 +9386,15 @@
       "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. GOODUSE.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT PRINT-FILE ASSIGN TO \"SALES.RPT\".\n       DATA DIVISION.\n       FILE SECTION.\n       FD  PRINT-FILE\n           REPORT IS SALES-REPORT.\n       WORKING-STORAGE SECTION.\n       01  REGION          PIC X(5).\n       01  LINE-COUNT      PIC 9 VALUE 0.\n       REPORT SECTION.\n       RD  SALES-REPORT\n           CONTROL IS REGION.\n       01  DETAIL-LINE TYPE IS DETAIL.\n           05  LINE NUMBER IS PLUS 1.\n               10  COLUMN 3 PIC X(5) VALUE \"SALE\".\n       PROCEDURE DIVISION.\n       DECLARATIVES.\n       DETAIL-PROC SECTION.\n           USE BEFORE REPORTING DETAIL-LINE.\n       DETAIL-PARA.\n           PERFORM COUNT-LINE.\n       FILE-PROC SECTION.\n           USE AFTER ERROR PROCEDURE ON PRINT-FILE.\n       COUNT-LINE.\n           ADD 1 TO LINE-COUNT.\n       END DECLARATIVES.\n       MAIN-SECTION SECTION.\n       MAIN-PARAGRAPH.\n           OPEN OUTPUT PRINT-FILE\n           INITIATE SALES-REPORT\n           MOVE \"EAST\" TO REGION\n           GENERATE DETAIL-LINE\n           GENERATE DETAIL-LINE\n           TERMINATE SALES-REPORT\n           CLOSE PRINT-FILE\n           DISPLAY \"LINES \" LINE-COUNT\n           STOP RUN.\n",
       "expected": "LINES 2\n",
       "clean": true
+    },
+    {
+      "name": "reference_diagnostics_cobol9770_1",
+      "page": "docs/manual/reference/diagnostics/cobol9770.md",
+      "edition": 2023,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. GOODASG.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT NOTES-FILE ASSIGN TO \"SWITCH-1\".\n       DATA DIVISION.\n       FILE SECTION.\n       FD  NOTES-FILE.\n       01  NOTE-LINE      PIC X(10).\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           OPEN OUTPUT NOTES-FILE\n           MOVE \"FIRST\" TO NOTE-LINE\n           WRITE NOTE-LINE\n           CLOSE NOTES-FILE\n           DISPLAY \"WRITTEN\"\n           STOP RUN.\n",
+      "expected": "WRITTEN\n",
+      "clean": true
     }
   ],
   "diagnostic_examples": [
@@ -20730,6 +20739,19 @@
         {
           "code": "COBOL9760",
           "severity": "warning"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol9770_0",
+      "page": "docs/manual/reference/diagnostics/cobol9770.md",
+      "edition": 2023,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. BADASG.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT NOTES-FILE ASSIGN TO SWITCH-1.\n       DATA DIVISION.\n       FILE SECTION.\n       FD  NOTES-FILE.\n       01  NOTE-LINE      PIC X(10).\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           OPEN OUTPUT NOTES-FILE\n           MOVE \"FIRST\" TO NOTE-LINE\n           WRITE NOTE-LINE\n           CLOSE NOTES-FILE\n           DISPLAY \"WRITTEN\"\n           STOP RUN.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL9770",
+          "severity": "error"
         }
       ]
     }

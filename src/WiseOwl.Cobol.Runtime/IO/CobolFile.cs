@@ -373,6 +373,11 @@ public static class CobolFile
     [GeneratedCodeCallable]
     public static void RetireApplyCommit(object owner) => _txn.Retire(owner);
 
+    /// <summary>The address <paramref name="to"/> for the based item now at <paramref name="from"/>, where checking for EC-FLOW-APPLY-COMMIT is
+    /// enabled (§2023:12.4.6.3.4 GR6) — see <see cref="TransactionControl.ChangeAddress"/>.</summary>
+    [GeneratedCodeCallable]
+    public static ManagedPointer ChangeAddress(ManagedPointer? from, int width, ManagedPointer to) => _txn.ChangeAddress(from, width, to);
+
     /// <summary>The COMMIT statement (§2023:14.9.7) — see <see cref="TransactionControl.Commit"/>.</summary>
     [GeneratedCodeCallable]
     public static string? Commit() => _txn.Commit();
