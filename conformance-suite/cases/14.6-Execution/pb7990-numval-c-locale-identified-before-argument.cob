@@ -23,8 +23,8 @@
       *> gives P2, and the one after it, in L1, gives P1. When P2 is 0,
       *> an amount in L2, NUMVAL-C gives its value in L2 too.
       *> WHY IT CAN FAIL. A locale read after the argument is evaluated
-      *> is L1, which gives P1 for P2 where the two differ (kb/Work
-      *> PB7990).
+      *> is L1, which gives P1 for P2: the harness promises that the two
+      *> differ (kb/Work PB7990).
        IDENTIFICATION DIVISION.
        FUNCTION-ID. P7990SW.
        ENVIRONMENT DIVISION.
@@ -45,7 +45,7 @@
        CONFIGURATION SECTION.
        SPECIAL-NAMES.
            LOCALE L1 IS SUITE-LOCALE
-           LOCALE L2 IS SUITE-LOCALE-2.
+           LOCALE L2 IS SUITE-OTHER-LC-MONETARY.
        REPOSITORY.
            FUNCTION P7990SW.
        DATA DIVISION.
@@ -59,6 +59,8 @@
        M-P.
            MOVE FUNCTION TEST-NUMVAL-C("1,234.50" LOCALE L1) TO P1
            MOVE FUNCTION TEST-NUMVAL-C("1,234.50" LOCALE L2) TO P2
+           IF P1 NOT = P2 DISPLAY "THE LOCALES DIFFER"
+           ELSE DISPLAY "THE LOCALES AGREE" END-IF
            SET LOCALE LC_MONETARY TO L2
            MOVE FUNCTION TEST-NUMVAL-C(FUNCTION P7990SW LOCALE) TO T
            IF T = P2

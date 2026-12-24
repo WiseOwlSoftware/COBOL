@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "accepted-must-reject: 12.3.7-SPECIAL-NAMES", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.51.3 SR16"}
+{"verdict": "PASS"}

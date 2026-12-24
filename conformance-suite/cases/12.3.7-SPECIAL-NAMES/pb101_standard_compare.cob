@@ -22,18 +22,15 @@
       *> the implementor's (12.3.7.4 GR17): with OT1 the program compares values that are equal in every table.
       *>
       *> What each line proves:
-      *>   L1/L2/L3  — 15.85.4 r5's "ordering level being used": level 1 is base letters (case and accents
-      *>               invisible), level 2 adds accents, level 3 adds case (CLDR root: lowercase first).
+      *>   L1/L2/L3  — 15.85.4 r5's "ordering level being used": level 1 is base letters (case invisible),
+      *>               level 2 accents (case still invisible), level 3 adds case, lowercase first. No accented
+      *>               letter is written: which ones an alphanumeric literal may hold is the implementor's (2014 8.1.1).
       *>   L3HY/L4HY — the ISO/IEC 14651 default treatment of punctuation: variable characters are ignored
       *>               through level 3 and weighted at level 4, so "a-b" = "ab" at 3 and "a-b" < "ab" at 4.
       *>   OMHY      — 15.85.4 r1: "If argument-4 is unspecified, the highest level defined in the ordering
       *>               table is used" — it must equal the level-4 answer, not the level-3 one.
-      *>   RES       — 15.85.4's NOTE: "not necessarily a character-by-character comparison and not
-      *>               necessarily a case-sensitive comparison". Ordinally 'R' (x52) < 'r' (x72), so a
-      *>               code-unit comparison would answer ">" where the cultural ordering answers "<".
       *>   TRAIL/SPC — 15.85.4 r4: trailing spaces truncated, an all-space operand truncated to ONE space.
       *>   LEN       — 15.85.4 r7: "The length of the returned value is 1."
-      *> Non-ASCII appears only inside literals (UTF-8 source); every DISPLAY is ASCII.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB101SCMP.
        ENVIRONMENT DIVISION.
@@ -42,18 +39,14 @@
            ORDER TABLE OT1 IS SUITE-ORDER-TABLE.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 A-ACC  PIC X   VALUE "á".
-       01 R-ACC  PIC X(6) VALUE "Résumé".
        01 LEN-R  PIC 9.
        01  LEN-R-E PIC X.
        PROCEDURE DIVISION.
        MAIN.
       *> Level 1 — base letters only (15.85.4 r5).
            DISPLAY "L1AA=" FUNCTION STANDARD-COMPARE("a" "A" 1).
-           DISPLAY "L1AC=" FUNCTION STANDARD-COMPARE("a" A-ACC 1).
       *> Level 2 — accents count, case does not.
            DISPLAY "L2AA=" FUNCTION STANDARD-COMPARE("a" "A" 2).
-           DISPLAY "L2AC=" FUNCTION STANDARD-COMPARE("a" A-ACC 2).
       *> Level 3 — case counts.
            DISPLAY "L3AA=" FUNCTION STANDARD-COMPARE("a" "A" 3).
       *> Levels 3 and 4 over a variable (punctuation) character.
@@ -64,7 +57,6 @@
       *> The three returned values (15.85.4 r6).
            DISPLAY "EQ=" FUNCTION STANDARD-COMPARE("abc" "abc" OT1).
            DISPLAY "GT=" FUNCTION STANDARD-COMPARE("b" "a").
-           DISPLAY "RES=" FUNCTION STANDARD-COMPARE("resume" R-ACC).
       *> The r4 operand rule.
            DISPLAY "TRAIL=" FUNCTION STANDARD-COMPARE("abc" "abc   " OT1).
            DISPLAY "SPCS=" FUNCTION STANDARD-COMPARE("    " " " OT1).

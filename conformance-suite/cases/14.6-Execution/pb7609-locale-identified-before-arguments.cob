@@ -24,7 +24,7 @@
       *> themselves are the locales' and are not shown.
       *> WHY IT CAN FAIL. A function that reads the current locale
       *> after its arguments are evaluated formats B in L1, so B is
-      *> not A where the two dates differ (kb/Work PB7609).
+      *> not A: the harness promises two dates (kb/Work PB7609).
        IDENTIFICATION DIVISION.
        FUNCTION-ID. SWLOC.
        ENVIRONMENT DIVISION.
@@ -46,7 +46,7 @@
        CONFIGURATION SECTION.
        SPECIAL-NAMES.
            LOCALE L1 IS SUITE-LOCALE
-           LOCALE L2 IS SUITE-LOCALE-2.
+           LOCALE L2 IS SUITE-OTHER-LC-TIME.
        REPOSITORY.
            FUNCTION SWLOC.
        DATA DIVISION.
@@ -62,6 +62,8 @@
            MOVE FUNCTION LOCALE-DATE (FUNCTION SWLOC) TO B
            MOVE FUNCTION LOCALE-DATE ("20021231") TO C
            MOVE FUNCTION LOCALE-DATE ("20021231" L1) TO D
+           IF A NOT = D DISPLAY "THE LOCALES DIFFER"
+           ELSE DISPLAY "THE LOCALES AGREE" END-IF
            IF B = A
                DISPLAY "B IN THE LOCALE BEFORE THE ARGUMENT"
            ELSE
