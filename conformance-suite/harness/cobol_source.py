@@ -3489,10 +3489,23 @@ def _range_settled(places: _Places, low: str, high: str, held: list[str] | None)
     return True
 
 
+def _range_settled_for_any_value(places: _Places, low: str, high: str, width: int | None) -> bool:
+    """Whether the places `places` stand for say of every value of an item of `width` characters that it is in the THRU range
+    from `low` to `high` or that it is not, whatever the program puts in the item. They do when each character of the two
+    bounds, extended with spaces to the item's size, has a fixed place: a listed character compares with it by the clause,
+    and an unlisted one is "greater than any of the explicitly specified characters" (§1985:VI.4.5.4 GR4d.3;
+    §2023:12.3.7.4 GR7k3). A character the clause lists twice (`unsure`) has no place a value could be held to."""
+    if width is None or places.unsure:
+        return False
+    size = max(width, len(low), len(high))
+    return all(places.place(c) is not None for c in low.ljust(size) + high.ljust(size))
+
+
 def _thru_ranges_of_characters(tokens: list[Token], bounds: _Sequences, held: Callable[[int], list[str] | None],
-                               environment: list[Token]) -> list[_SequenceRead]:
+                               width: Callable[[int], int | None], environment: list[Token]) -> list[_SequenceRead]:
     """The reads at the THRU and THROUGH words of `tokens` between two different alphanumeric or national literals whose range is not
-    settled (`_range_settled`) for the values `held` gives for the word at an index: the values they bound are the
+    settled for the values `held` gives for the word at an index (`_range_settled`), nor for every value of an item of the size
+    `width` gives for it (`_range_settled_for_any_value`): the values they bound are the
     characters between the two in the sequence of the operands' class among `bounds`, or
     of the alphabet an IN phrase after the range names (§2002:14.8.13.1; §2002:13.16.61.1)."""
     def unsettled(j: int) -> _Places | None:
@@ -3500,7 +3513,8 @@ def _thru_ranges_of_characters(tokens: list[Token], bounds: _Sequences, held: Ca
         fixed = bounds.of(tokens[j - 1].kind == NATIONAL)
         if (own := _sequence_named(tokens[j + 2:j + 4], environment)) is not None:
             fixed = alphabet_places(environment, own)
-        settled = fixed is None or low is not None and high is not None and _range_settled(fixed, low, high, held(j))
+        settled = fixed is None or low is not None and high is not None and (
+            _range_settled(fixed, low, high, held(j)) or _range_settled_for_any_value(fixed, low, high, width(j)))
         return None if settled else fixed
 
     return [_SequenceRead(t, "a THRU range of nonnumeric literals", sequence) for j, t in enumerate(tokens)
@@ -3517,10 +3531,9 @@ def _sequence_named(sentence: list[Token], environment: list[Token]) -> str | No
     return named if named is not None and _alphabet_start(environment, named) is not None else None
 
 
-def _evaluate_subject_values(proc: list[Token], j: int,
-                             values: Callable[[str], list[str] | None]) -> list[str] | None:
-    """The values the one subject of the EVALUATE statement that holds `proc[j]` can hold (`_literal_values`), or None for
-    a statement of several subjects (an ALSO phrase before `j`), a subject that is not one unqualified data-name, or a
+def _of_evaluate_subject[T](proc: list[Token], j: int, known: Callable[[str], T | None]) -> T | None:
+    """What `known` says of the one subject of the EVALUATE statement that holds `proc[j]`, by its data-name (the values it can
+    hold, `_literal_values`; its size, `_character_sizes`), or None for a statement of several subjects (an ALSO phrase before `j`), a subject that is not one unqualified data-name, or a
     word outside an EVALUATE."""
     depth = 0
     for e in range(j - 1, -1, -1):
@@ -3537,7 +3550,7 @@ def _evaluate_subject_values(proc: list[Token], j: int,
             if when is None or when != e + 2 or any(proc[k].kind == WORD and proc[k].upper == "ALSO" for k in range(e, j)):
                 return None
             subject = proc[e + 1]
-            return values(subject.upper) if subject.kind == WORD and subject.upper not in ("TRUE", "FALSE") else None
+            return known(subject.upper) if subject.kind == WORD and subject.upper not in ("TRUE", "FALSE") else None
     return None
 
 
@@ -3695,7 +3708,9 @@ def ordering_issues(tokens: list[Token], editions: Iterable[str] = ()) -> list[P
         contents = lru_cache(maxsize=1)(partial(_RecordContents, run))
         reads = _ordering_relations(proc, lookup, program, values)
         reads += _function_reads(proc, lookup, program, values, _constant_values(units, k))
-        reads += _thru_ranges_of_characters(proc, bounds, lambda j: _evaluate_subject_values(proc, j, values), environment)
+        size = _character_sizes(unit)
+        reads += _thru_ranges_of_characters(proc, bounds, lambda j: _of_evaluate_subject(proc, j, values),
+                                            lambda j: _of_evaluate_subject(proc, j, size), environment)
         owner: str | None = None
         for s in _sentences(unit.data):
             if (level := _level(s)) is not None and level != 88:
@@ -3704,7 +3719,8 @@ def ordering_issues(tokens: list[Token], editions: Iterable[str] = ()) -> list[P
                 own = _sequence_named(s, environment)
                 of_name = _Sequences(*(alphabet_places(environment, own),) * 2) if own else bounds
                 reads += _thru_ranges_of_characters(
-                    s, of_name, lambda j, o=owner: values(o) if o is not None else None, environment)
+                    s, of_name, lambda j, o=owner: values(o) if o is not None else None,
+                    lambda j, o=owner: size(o) if o is not None else None, environment)
         reads += _search_all_reads(run, lookup, program, values)
         for j, t in enumerate(proc):
             if t.kind == WORD and t.upper in ("SORT", "MERGE") and j + 1 < len(proc) and proc[j + 1].kind == WORD:
@@ -3905,6 +3921,30 @@ def _fill(tokens: list[Token], width: int, justified: bool = False) -> str | Non
     return None
 
 
+def _character_picture(row: _Row) -> str | None:
+    """The picture of the entry `row` with its repetitions written out when it describes characters alone (`X` and `A`, or
+    `N`), else None."""
+    picture = next((t.text for t in row.sentence if t.kind == PICTURE), "")
+    expanded = re.sub(r"(.)\((\d+)\)", lambda m: m.group(1) * int(m.group(2)), picture.upper())
+    return expanded if expanded and (not set(expanded) - {"X", "A"} or set(expanded) == {"N"}) else None
+
+
+def _character_sizes(unit: SourceUnit) -> Callable[[str], int | None]:
+    """A function giving, for a data-name of `unit`, the size in characters of the one elementary item it names whose picture
+    describes characters alone (`_character_picture`); None for any other name."""
+    named: dict[str, list[_Row]] = {}
+    for row in _data_rows(unit):
+        if row.name is not None:
+            named.setdefault(row.name, []).append(row)
+
+    def size(name: str) -> int | None:
+        rows = named.get(name, [])
+        picture = _character_picture(rows[0]) if len(rows) == 1 and rows[0].elementary else None
+        return len(picture) if picture is not None else None
+
+    return size
+
+
 def _literal_values(units: list[SourceUnit], k: int) -> Callable[..., list[str] | None]:
     """A function giving, for a data-name of `units[k]`, every value the item can hold when the text of the program says so:
     its VALUE clause's and each literal MOVEd to it, each as the item's whole `width` characters (`_fill`); None for any
@@ -3963,11 +4003,9 @@ def _literal_values(units: list[SourceUnit], k: int) -> Callable[..., list[str] 
                        and sorts_build_their_records(row.file))
         if row.section != "WORKING-STORAGE" and not sort_record:
             return None
-        picture = next((t.text for t in row.sentence if t.kind == PICTURE), "")
-        expanded = re.sub(r"(.)\((\d+)\)", lambda m: m.group(1) * int(m.group(2)), picture.upper())
-        if not expanded or set(expanded) - {"X", "A"} and set(expanded) != {"N"}:
+        if (picture := _character_picture(row)) is None:
             return None
-        width = len(expanded)
+        width = len(picture)
         words = [t.upper for t in row.sentence]
         value = [i for i, w in enumerate(words) if w == "VALUE"]
         initial: list[str] = []
