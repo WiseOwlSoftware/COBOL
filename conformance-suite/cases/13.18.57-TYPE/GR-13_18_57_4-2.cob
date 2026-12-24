@@ -4,13 +4,14 @@
       *>    SR-8.3.2.2.25-p1, GR-8.3.2.2.30-p1]
       *> accept: {from: 2014}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.57.4 GR2 (TYPE clause). An output test: the program
       *> must translate and run at 2023 and DISPLAY exactly the lines
       *> its .out holds, the outcome the rule requires. Placed from the
       *> audit's draft, confirmed by scripts/spec/place_witnesses.py
       *> (kb/Work PB4995).
+      *> Fails if an item of the type lacks a subordinate item of it,
+      *> or gives one another size.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. TYPETEST.
        DATA DIVISION.

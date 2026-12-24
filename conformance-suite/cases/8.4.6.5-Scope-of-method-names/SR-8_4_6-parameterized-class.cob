@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.4.10]
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB759 -- PARAMETERIZED classes and interfaces, and their EXPANSION.  ISO 11.3.2 and 11.6.2
 *> print `[ USING { parameter-name-1 } ... ]` on the CLASS-ID and INTERFACE-ID paragraphs, and 12.3.8.2
@@ -31,6 +30,7 @@
       *> `INTERFACE PB759IPUT-BOX EXPANDS PB759IPUT-N USING PB759BOX-N` specifiers (PB759PUTTER-N's and PB759M-N's)
       *> name "the same interface instance", so the PB759PUTTER-N object that IMPLEMENTS the one is a valid
       *> value of P, typed by the other -> "PUTTER PUT" / "BOX 042".
+*> Fails if the name of the parameterized class or of its parameter is unknown inside it, or stands for another class.
        IDENTIFICATION DIVISION.
        CLASS-ID. PB759BOX-N INHERITS FROM BASE.
        ENVIRONMENT DIVISION.

@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-GR-8_3_1_1_1_30-p1
-      *> rules: [2002-GR-8.3.1.1.1.30-p1, 2014-GR-8.3.1.1.1.30-p1]
-      *> accept: [2002, 2014]
+      *> rules: [2002-GR-8.3.1.1.1.30-p1, 2014-GR-8.3.1.1.1.30-p1,
+      *>    GR-8.3.2.2.31-p1]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:8.3.1.1.1.30 p1 (User-defined words). An output test: the
@@ -9,6 +10,8 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:8.3.2.2.31 is the same rule. Fails if a name does not
+      *> identify its own function: 42 and 63 are then other numbers.
        IDENTIFICATION DIVISION.
        FUNCTION-ID. DOUBLER.
        DATA DIVISION.

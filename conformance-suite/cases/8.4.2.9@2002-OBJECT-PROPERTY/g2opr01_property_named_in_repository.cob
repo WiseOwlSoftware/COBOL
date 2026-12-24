@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2opr01_property_named_in_repository
-      *> rules: [2002-SR-8.4.2.9.2-1, 2014-SR-8.4.2.9.2-1]
-      *> accept: [2002, 2014]
+      *> rules: [2002-SR-8.4.2.9.2-1, 2014-SR-8.4.2.9.2-1,
+      *>    SR-8.4.3.9.3-1]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:8.4.2.9.2 SR1 - "Property-name-1 shall be an object
@@ -16,6 +17,9 @@
       *>   get method (§2002:8.4.2.9.3 GR1) -> "BAL=1234".
       *> The sibling g2opr02-property-not-in-repository omits PROPERTY
       *> BAL and is refused.
+      *> §2023:8.4.3.9.3 SR1 is the same rule. Fails if the property
+      *> that the paragraph names is refused, or its value is not the
+      *> one stored.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2OPR01.
        ENVIRONMENT DIVISION.

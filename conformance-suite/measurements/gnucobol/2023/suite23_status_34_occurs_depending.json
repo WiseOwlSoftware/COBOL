@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "output: 9.1.13.6-Permanent-error-condition-with-unsuccessful-completion", "cause": "gnucobol-edition-unclaimed", "citation": "§2023:9.1.13.6 GR4b", "defects": ["PB9115"]}

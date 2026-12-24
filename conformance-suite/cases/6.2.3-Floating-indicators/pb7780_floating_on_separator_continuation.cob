@@ -3,7 +3,6 @@
       *> rules: [SR-6.2.3.2-5, 2002-SR-6.1.2.1-5, 2014-SR-6.2.2.1-5]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> 6.2.3.2 SR5: 'A floating literal continuation indicator shall
       *> not be specified on a line that contains a fixed literal

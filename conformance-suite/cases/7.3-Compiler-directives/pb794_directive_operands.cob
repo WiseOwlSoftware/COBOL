@@ -5,8 +5,11 @@
 *>    FMT-7.3.22.2, FMT-7.3.24.2]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
+      *> Fails if a directive with a space after its indicator, with an
+      *> inline comment or with an optional word left out is refused,
+      *> or if the comment is read as an operand, or if a SOURCE FORMAT
+      *> directive does not switch the form of the lines after it.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB794P23.
       *> kb/Work PB794 - the CONFORMING half of the compiler-directive operand rule, so the
@@ -26,7 +29,7 @@
       *>   7.3.18.2 - LISTING's ON is NOT underlined, so per 5.2.3 the ON alternative may be
       *>     selected with the word omitted: a bare >>LISTING is conforming (7.3.18.3 GR4/GR5
       *>     call this "specifying or implying the ON phrase"). 7.3.18.3 GR1 then makes the
-      *>     directive a no-op here, because this compiler produces no source listing.
+      *>     directive govern a listing only, which no statement of the program sees.
       *>   7.3.23.2 - likewise for REF-MOD-ZERO-LENGTH's ON. No reference modification is
       *>     written, so the implied ON changes nothing observable.
       *>   7.3.22.2 / 7.3.20.2 - PUSH and POP take { directive-name | ALL }; LISTING is a
@@ -41,14 +44,14 @@
       *> EXPECTED OUTPUT, DERIVED FROM THE SPEC: every directive above is defined to have no
       *> effect on run-unit data or on the display device, so the three DISPLAYs report the
       *> unchanged W-N, one from each reference-format segment:
-      *>   A=5   fixed-form segment (the file's initial format)
+      *>   A=5   free-form text, the format the test begins in
       *>   B=5   free-form segment, entered by the first >>SOURCE FORMAT switch
-      *>   C=5   fixed-form again, after the second switch
-      *> Directives sit at COLUMN 8 in the fixed segments (column 7 is the indicator area)
-      *> and at column 1 in the free segment.
+      *>   C=5   fixed-form text, after the second switch
+      *> Directives sit at COLUMN 8 (column 7 is the indicator area of fixed form)
+      *> and at column 1 before and after the segment B.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 W-N PIC 9 VALUE 5.
+       01 W-N PIC X VALUE "5".
        PROCEDURE DIVISION.
        MAIN.
        >>LISTING *> the ON phrase implied - 7.3.18.2 leaves ON un-underlined
@@ -60,6 +63,7 @@
        >>SOURCE FORMAT FREE *> switch the following segment to free form
 DISPLAY "B=" W-N
 >> SOURCE FORMAT IS FIXED *> 7.3.3 SR5: the space after >> is optional
+      * a comment line of fixed form: the switch took effect
        >>REF-MOD-ZERO-LENGTH *> the ON phrase implied - 7.3.23.2 leaves ON un-underlined
            DISPLAY "C=" W-N
            STOP RUN.

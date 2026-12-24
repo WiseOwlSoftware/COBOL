@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.3-16]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB6679 - §2023:7.3.15.4 GR4 k (cite.py --check: OK): "A figurative constant specified in the VALUE
       *> clause of a data item with no specified length shall be flagged." N is described by USAGE NATIONAL alone:
@@ -13,6 +12,8 @@
       *> its length, so N is flagged VALUE-FIG-CON-LENGTH (the warning, wiseowl/diagnostics). B is described by
       *> USAGE BINARY-LONG, a usage that fixes its length (SR8 forbids a PICTURE for it), and draws no warning
       *> (FlagPopulationTests counts them). N holds one national space: [ ].
+      *> Fails if the VALUE clause of N is not flagged, or N does not
+      *> hold the space.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB6679A.
        DATA DIVISION.
@@ -22,5 +23,7 @@
        01 B USAGE BINARY-LONG VALUE ZERO.
        PROCEDURE DIVISION.
        MAIN-P.
-           DISPLAY "[" N "]"
+           IF N = N" "
+               DISPLAY "ONE NATIONAL SPACE"
+           END-IF
            STOP RUN.

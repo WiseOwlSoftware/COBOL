@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: g2-subscript-all-function-and-sort
       *> rules: [2002-SR-8.4.1.2.2-6, 2014-AR-15.3-p8,
-      *>    2014-SR-8.4.1.2.2-6, 2014-FMT-8.4.1.2.1]
-      *> accept: [2002, 2014]
+      *>    2014-SR-8.4.1.2.2-6, 2014-FMT-8.4.1.2.1, SR-8.4.2.3.3-6]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:8.4.1.2.2 SR6 - "The subscript ALL may be used only when
@@ -32,6 +32,8 @@
       *> Each leg can fail: a refused ALL fails the compile; ALL
       *> expanded to one element or in the wrong order changes SUM,
       *> ORD-MAX or ORD-MIN; a SORT over the wrong row changes M.
+      *> §2023:8.4.2.3.3 SR6 is the same rule. Fails if ALL is refused
+      *> in one of the two contexts, or stands for other elements.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2SUB10.
        ENVIRONMENT DIVISION.

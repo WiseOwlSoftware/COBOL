@@ -1,6 +1,8 @@
       *>--- conformance-case
       *> id: record_delimiter_of_a_feature_name
       *> rules: [FMT-12.4.5.11.2, SR-12.4.5.11.3-1,
+      *>    SR-12.4.5.11.3-2, 2014-SR-12.4.4.10.2-2,
+      *>    2002-SR-12.3.4.11.2-2,
       *>    GR-12.4.5.11.4-1, 2014-FMT-12.4.4.10.1,
       *>    2014-SR-12.4.4.10.2-1, 2014-GR-12.4.4.10.3-1,
       *>    2002-FMT-12.3.4.11.1, 2002-SR-12.3.4.11.2-1,
@@ -16,8 +18,13 @@
       *> "Any method used shall not be reflected in the record area or
       *> the record size used within the function, method, or program"
       *> (GR1). So each record comes back with the characters and the
-      *> size it was written with: 3, 8 and 5. A program refused, or a
-      *> record that shows its delimiter, fails.
+      *> size it was written with: 3, 8 and 5.
+      *> "The implementor shall specify the names available for use as
+      *> feature-name-1" (§2002:12.3.4.11.2 SR2): the harness writes one
+      *> of them, which the clause has to accept. Not shown: which
+      *> other names there are, and that a document lists them.
+      *> A program refused, or a record that shows its delimiter,
+      *> fails.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RDFEAT.
        ENVIRONMENT DIVISION.

@@ -5,7 +5,6 @@
       *> constructs: [apply-commit-clause-2023]
       *> requires: [A.3-6, A.4.3]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB7770 - the spellings two independent groups give.
       *> §2023:12.4.6.2 prints "I-O-CONTROL . [ [ apply-commit-clause]
