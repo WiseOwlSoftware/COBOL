@@ -286,7 +286,7 @@ leaves CODE-X and the FILLER alone
 ## Proven by
 
 <!-- generated:proven-by -->
-21 conformance-suite test(s) name a rule of this entry in their header:
+22 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.25-MOVE/pb421_move_general_formats`
 - `conformance-suite/cases/14.9.25-MOVE/pb6096-move-corr-two-receivers`
