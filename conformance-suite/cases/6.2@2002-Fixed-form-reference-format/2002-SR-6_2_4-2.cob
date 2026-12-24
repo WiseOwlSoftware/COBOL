@@ -3,7 +3,6 @@
       *> rules: [2002-SR-6.2.4-2, 2014-SR-6.3.4-2]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:6.2.4 SR2 (Fixed-form reference format). An output test:
       *> the program must translate and run at 2002 and DISPLAY exactly

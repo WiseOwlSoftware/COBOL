@@ -4,16 +4,17 @@
       *>    2014-SR-14.5.2.1-p1]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.1.1 - the general formats of the ACCEPT statement.
       *> Format 1 (hardware): "ACCEPT identifier-1 [ FROM
       *> mnemonic-name-1 ] [ END-ACCEPT ]"; Format 2 (chronological):
       *> "ACCEPT identifier-2 FROM" DATE [YYYYMMDD] | DAY [YYYYDDD] |
       *> DAY-OF-WEEK | TIME "[ END-ACCEPT ]".
-      *> Every arm of both formats is written below, with and without
-      *> END-ACCEPT, so that the program translates is the first
-      *> assertion: a grammar missing any arm refuses it.
+      *> Every arm of both formats but FROM mnemonic-name-1 is written
+      *> below, with and without END-ACCEPT, so that the program
+      *> translates is the first assertion: a grammar missing one
+      *> refuses it. A mnemonic-name needs a device-name, and those are
+      *> the implementor's, so no portable program has that arm.
       *> Format 1's device input is not deterministic in a run whose
       *> input is closed (§2002:14.8.1.3 GR1: "Any conversion of data
       *> required between the hardware device and the data item
@@ -40,10 +41,6 @@
       *> and WiseOwl declines them at 2002 under §2002:3.1.5.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2ACC04.
-       ENVIRONMENT DIVISION.
-       CONFIGURATION SECTION.
-       SPECIAL-NAMES.
-           SYSIN IS IN-DEV.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 NEVER PIC 9 VALUE 0.
@@ -78,8 +75,6 @@
            IF NEVER = 1
                ACCEPT X5
                ACCEPT X5 END-ACCEPT
-               ACCEPT X5 FROM IN-DEV
-               ACCEPT X5 FROM IN-DEV END-ACCEPT
            END-IF.
            ACCEPT D6 FROM DATE.
            ACCEPT D8 FROM DATE YYYYMMDD END-ACCEPT.
@@ -91,26 +86,26 @@
               AND D6-DD <= 31
                DISPLAY "DATE OK"
            ELSE
-               DISPLAY "DATE BAD " D6.
+               DISPLAY "DATE BAD".
            IF D8-MM >= 1 AND D8-MM <= 12 AND D8-DD >= 1
               AND D8-DD <= 31 AND D8-YYYY >= 1000
                DISPLAY "DATE8 OK"
            ELSE
-               DISPLAY "DATE8 BAD " D8.
+               DISPLAY "DATE8 BAD".
            IF J5-DDD >= 1 AND J5-DDD <= 366
                DISPLAY "DAY OK"
            ELSE
-               DISPLAY "DAY BAD " J5.
+               DISPLAY "DAY BAD".
            IF J7-DDD >= 1 AND J7-DDD <= 366 AND J7-YYYY >= 1000
                DISPLAY "DAY7 OK"
            ELSE
-               DISPLAY "DAY7 BAD " J7.
+               DISPLAY "DAY7 BAD".
            IF W1 >= 1 AND W1 <= 7
                DISPLAY "DOW OK"
            ELSE
-               DISPLAY "DOW BAD " W1.
+               DISPLAY "DOW BAD".
            IF T8-HH <= 23 AND T8-MI <= 59 AND T8-SS <= 59
                DISPLAY "TIME OK"
            ELSE
-               DISPLAY "TIME BAD " T8.
+               DISPLAY "TIME BAD".
            STOP RUN.

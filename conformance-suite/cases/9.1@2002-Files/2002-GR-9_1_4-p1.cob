@@ -5,20 +5,15 @@
       *> requires: [A.3-34]
       *> source-format: fixed
       *>---
-      *> §2002:9.1.4 p1 (Files). An output test: the program must
-      *> translate and run at 2002 and DISPLAY exactly the lines its
-      *> .out holds, the outcome the rule requires. Placed from written
-      *> and run by the review pass of the suite-2002 stage 1 (kb/Work
-      *> PB7257), its verdict on the earlier test IMPLEMENTOR: 9.1.12
-      *> p3: status values beginning with 3 or 4 indicate fatal
-      *> exception conditions. The test's every expected line follows a
-      *> 41 or 42 status from a second OPEN or CLOSE; what the text
-      *> leaves to the implementor, which this test does not show:
-      *> 9.1.12 p3: 'the implementor determines what action is taken ...
-      *> The implementor may either continue or terminate the execution
-      *> of the run unit.' After 41 a compiler may stop, so no DISPLAY
-      *> is portable; by scripts/spec/place_witnesses.py (kb/Work
-      *> PB4995).
+      *> §2002:9.1.4 p1: "A file connector is open when its open mode
+      *> is either input, output, i-o, or extend. When a file connector
+      *> is open, it is the linkage between the logical file and the
+      *> physical file." A record is written in the output mode and one
+      *> in the extend mode, and both come back in the input mode, in
+      *> that order, before the at end condition. A file connector that
+      *> does not link the logical file to the one physical file, or
+      *> that loses the record of the extend mode, prints other lines.
+      *> The i-o mode is not used.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. FCTEST.
        ENVIRONMENT DIVISION.

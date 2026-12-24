@@ -6,6 +6,10 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> SR13 of §2002:13.16.33.2 (LINE) and of §2002:13.16.14.2
+      *> (COLUMN) forbid PLUS on the first elementary item of a
+      *> screen record, so an item with an absolute LINE and COLUMN
+      *> comes first.
       *> §2002:13.16.36.2 SR10 (OCCURS clause). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
@@ -17,16 +21,17 @@
       *> text leaves to the implementor, which this test does not show:
       *> B.3 item 1: 'the screen section ... dependent on the
       *> functionality of the processor' leaves open whether a processor
-      *> supports screen entries at all. Also DISPLAY WS-COUNT shows an
-      *> unedited numeric item, whose form the implementor picks
-      *> (WiseOwl COBOL's determination: docs/CONFORMANCE.md row
-      *> 2002-DOC-B.3-1); by scripts/spec/place_witnesses.py (kb/Work
-      *> PB4995).
+      *> supports screen entries at all. The earlier test also
+      *> displayed an unedited numeric item, whose form the
+      *> implementor picks (WiseOwl COBOL's determination:
+      *> docs/CONFORMANCE.md row 2002-DOC-B.3-1); by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
 000100 IDENTIFICATION DIVISION.
 000200 PROGRAM-ID. SCROCC.
 000300 DATA DIVISION.
 000400 SCREEN SECTION.
 000500 01 S1.
+000550    05 LINE 1 COLUMN 1 VALUE "H".
 000600    05 S-ROW OCCURS 3 TIMES.
 000700       10 LINE PLUS 1 COLUMN 1 VALUE "ROW".
 000800 PROCEDURE DIVISION.

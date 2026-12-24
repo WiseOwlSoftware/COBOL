@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.42.3 GR1, GR2 and the accepted forms of
       *> §2002:13.16.42.2 SR9, SR10 and SR15, in a record description under an
@@ -38,6 +37,8 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  N PIC 99.
+       01  N-E PIC Z9.
+       01  DC-E PIC ZZZ9.
        COMMUNICATION SECTION.
        CD  CDOUT FOR OUTPUT
            DESTINATION COUNT IS DC
@@ -63,11 +64,14 @@
            DISPLAY "C1=" C1
            DISPLAY "C1S=" C1S
            MOVE FUNCTION LENGTH(C1) TO N
-           DISPLAY "LEN-C1=" N
+           MOVE N TO N-E
+           DISPLAY "LEN-C1=" N-E
            MOVE FUNCTION LENGTH(C1S) TO N
-           DISPLAY "LEN-C1S=" N
+           MOVE N TO N-E
+           DISPLAY "LEN-C1S=" N-E
            DISPLAY "CDREC2=" CDREC2
-           DISPLAY "DC=" DC
+           MOVE DC TO DC-E
+           DISPLAY "DC=" DC-E
            MOVE "XY" TO C1S
            DISPLAY "C1=" C1
            IF C3-CD

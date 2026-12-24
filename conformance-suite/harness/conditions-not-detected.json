@@ -1,5 +1,6 @@
 {
  "no condition exists where its checks cover it": [
+  "2002-GR-13_15_3-2",
   "2002-GR-14_5_12_1_5-T14_106",
   "2002-GR-14_5_12_1_5-T14_113",
   "2002-GR-14_5_12_1_5-T14_12",
@@ -7,7 +8,6 @@
   "2002-GR-14_5_12_1_5-T14_18",
   "2002-GR-14_5_12_1_5-T14_2",
   "2002-GR-14_5_12_1_5-T14_37",
-  "2002-GR-14_5_12_1_5-T14_42",
   "2002-GR-14_5_12_1_5-T14_43",
   "2002-GR-14_5_12_1_5-T14_50",
   "2002-GR-14_5_12_1_5-T14_52",
@@ -77,6 +77,7 @@
   "SR-14_9_29_3-4",
   "exit_paragraph_in_perform_when",
   "exit_section_in_perform_when",
+  "g2-sort-placement-permitted",
   "goback_initial_raising_after_cancel",
   "pb438_f3_when_other_nonfatal_resumes_in_place",
   "pb442_f3_when_activation_scope",

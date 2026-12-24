@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [A.3-15, A.3-23, communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.35.2 SR1 (format 1) - "Identifier-1 shall
       *>   reference a data item of class index or an integer data
@@ -38,6 +37,8 @@
        01  W-IXD  USAGE INDEX.
        01  W-IXD2 USAGE INDEX.
        01  W-OUT PIC 9(3).
+       01  W-D-E PIC ZZ9.
+       01  W-OUT-E PIC ZZ9.
        COMMUNICATION SECTION.
        CD  CDIN FOR INPUT
            MESSAGE COUNT IS IN-COUNT.
@@ -47,15 +48,20 @@
            MOVE 0 TO IN-COUNT
            SET IX TO 3
            SET W-D W-B W-P W-NU IN-COUNT TO IX
-           DISPLAY "INT-D=" W-D
+           MOVE W-D TO W-D-E
+           DISPLAY "INT-D=" W-D-E
            MOVE W-B TO W-OUT
-           DISPLAY "INT-B=" W-OUT
+           MOVE W-OUT TO W-OUT-E
+           DISPLAY "INT-B=" W-OUT-E
            MOVE W-P TO W-OUT
-           DISPLAY "INT-P=" W-OUT
+           MOVE W-OUT TO W-OUT-E
+           DISPLAY "INT-P=" W-OUT-E
            MOVE W-NU TO W-OUT
-           DISPLAY "INT-N=" W-OUT
+           MOVE W-OUT TO W-OUT-E
+           DISPLAY "INT-N=" W-OUT-E
            MOVE IN-COUNT TO W-OUT
-           DISPLAY "INT-CD=" W-OUT
+           MOVE W-OUT TO W-OUT-E
+           DISPLAY "INT-CD=" W-OUT-E
            SET W-IXD TO IX
            SET W-IXD2 TO W-IXD
            SET IX TO 1
@@ -63,5 +69,6 @@
            DISPLAY "IDX-E=" TE (IX)
            MOVE 0 TO W-D
            SET W-D TO IX
-           DISPLAY "IDX-D=" W-D
+           MOVE W-D TO W-D-E
+           DISPLAY "IDX-D=" W-D-E
            STOP RUN.

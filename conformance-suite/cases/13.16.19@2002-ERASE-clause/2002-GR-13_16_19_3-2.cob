@@ -21,6 +21,7 @@
        WORKING-STORAGE SECTION.
        01 WS-NAME PIC X(10) VALUE "ERASE-SKIP".
        01 WS-FLAG PIC 9 VALUE 0.
+       01 RESULT-GAP PIC X(60) VALUE ALL "*".
        SCREEN SECTION.
        01 SCR-IN.
           05 LINE 1 COLUMN 1 ERASE EOL PIC X(10) USING WS-NAME.
@@ -29,6 +30,8 @@
            IF WS-FLAG = 1
               ACCEPT SCR-IN
            END-IF
+           DISPLAY RESULT-GAP
            DISPLAY WS-NAME
+           DISPLAY RESULT-GAP
            DISPLAY "ERASE CLAUSE ACCEPTED"
            STOP RUN.

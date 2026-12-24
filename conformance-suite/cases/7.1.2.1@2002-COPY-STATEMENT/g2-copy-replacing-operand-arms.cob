@@ -4,7 +4,6 @@
       *> accept: [2002, 2014]
       *> files: [G2CPF.cpy]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:7.1.2.1 - the 2002 REPLACING operand is {==pseudo-text-1==
       *> | text-1 | literal-3 | word-1} BY {==pseudo-text-2== | text-2 |

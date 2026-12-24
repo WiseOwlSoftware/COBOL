@@ -28,7 +28,8 @@ branches others use. A Mythos or Fable dispatch needs the owner's approval for t
    choices. Consider aligning with GnuCOBOL; it is no absolute rule. Record choice and reason in `docs/conformance/`.
 2. **Fix the root cause**, completely, and look for its siblings. No workarounds, and never change valid COBOL to avoid
    a compiler bug. There is no backward compatibility to keep: a rename changes every caller.
-3. **Prefer the design that stays supportable**, and re-design when the work shows it is needed. The architectural
+3. **Prefer the design that stays supportable**, and re-design when the work shows it is needed. Minimize special cases: when one
+   rule or implementation covers every path, use it, not a flag, branch or method for one path. The architectural
    commitments are in `PROMPT.md`; the subsystem designs in `docs/DESIGN.md` and `docs/rearchitecture/DESIGN-*.md`.
    Keep a design doc true when you change what it describes.
 4. **Tests prove behavior.** A fix carries a test of what the compiled program does or what the compiler diagnoses,

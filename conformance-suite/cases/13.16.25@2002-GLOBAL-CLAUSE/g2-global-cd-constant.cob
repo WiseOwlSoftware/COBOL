@@ -5,7 +5,6 @@
       *> accept: [2002, 2014]
       *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.25.2 SR1 - "The GLOBAL clause may be specified
       *> only in the following entries": a) a constant entry (KCONST),

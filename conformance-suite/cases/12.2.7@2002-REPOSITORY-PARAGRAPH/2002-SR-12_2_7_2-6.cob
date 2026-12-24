@@ -4,22 +4,19 @@
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
-      *> §2002:12.2.7.2 SR6 (REPOSITORY paragraph). An output test: the
-      *> program must translate and run at 2002 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by the review pass of the suite-2002 stage
-      *> 1 (kb/Work PB7257), its verdict on the earlier test
-      *> IMPLEMENTOR: SR6 b): 'there shall be information in the
-      *> external repository for the class class-name-1'; also DISPLAY
-      *> of unedited numeric WS-N breaks the portability rules; what the
-      *> text leaves to the implementor, which this test does not show:
-      *> GR6: 'It is implementor-defined how the information in the
-      *> class specifier and the external repository are used to
-      *> determine which class is used.' Whether Counter, defined
-      *> earlier in the group, is in the repository is left open
-      *> (WiseOwl COBOL's determination: docs/CONFORMANCE.md row
-      *> 2002-DOC-B.1-128); by scripts/spec/place_witnesses.py (kb/Work
-      *> PB4995).
+      *> §2002:12.2.7.2 SR6: "If the CLASS phrase is specified without
+      *> the EXPANDS phrase: a) If literal-1 is specified, there shall
+      *> be information in the external repository for the class
+      *> literal-1. b) If literal-1 is not specified, there shall be
+      *> information in the external repository for the class
+      *> class-name-1." The class-name of the CLASS phrase, without
+      *> literal-1, names a class defined before the program in the
+      *> same compilation group; the program invokes its factory
+      *> method, and the value 42 shows that this class is used. A
+      *> compiler that has no information for a class compiled just
+      *> before refuses the program. The test
+      *> pb7833-class-literal-names-nothing holds the refusal: a
+      *> literal for which there is no information.
        IDENTIFICATION DIVISION.
        CLASS-ID. Counter.
        ENVIRONMENT DIVISION.

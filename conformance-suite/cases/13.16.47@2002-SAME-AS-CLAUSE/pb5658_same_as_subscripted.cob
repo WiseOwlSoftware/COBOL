@@ -6,7 +6,6 @@
       *>     2002-SR-8.4.1.2.2-5]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5658 - at COBOL-2002 SAME AS data-name-1 takes a
       *> subscript: its rule says only "Data-name-1 may be qualified."
@@ -39,10 +38,15 @@
        01 C1 SAME AS TA (2).
        01 D1 SAME AS TB OF TE (1).
        01 LEN PIC 9.
+       01  D1-E PIC Z9.
+       01  LEN-E PIC X.
        PROCEDURE DIVISION.
-           DISPLAY "[" D1 "]"
+           MOVE D1 TO D1-E
+           DISPLAY "[" D1-E "]"
            MOVE "ABCD" TO C1
            MOVE 123 TO D1
            MOVE FUNCTION LENGTH (C1) TO LEN
-           DISPLAY "[" C1 "] [" D1 "] " LEN
+           MOVE D1 TO D1-E
+           MOVE LEN TO LEN-E
+           DISPLAY "[" C1 "] [" D1-E "] " LEN-E
            STOP RUN.

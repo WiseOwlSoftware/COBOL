@@ -283,6 +283,20 @@ def case_09_the_list_of_the_tests_that_need_no_detection(expect):
         expect.equal("a test listed twice is refused", twice, True)
 
 
+def case_10_the_screen_format_of_accept_or_display_chooses_the_comparison(expect):
+    screen = "DATA DIVISION. WORKING-STORAGE SECTION. 01 W PIC X. SCREEN SECTION. 01 S-A. 05 S-B LINE 1 COL 1 TO W. PROCEDURE DIVISION. "
+    expect.equal("a DISPLAY or an ACCEPT of a name of the SCREEN SECTION is compared by result lines, a subordinate name's too",
+                 [T.comparison(_stream(screen + st)) for st in ("DISPLAY S-A.", "ACCEPT S-A.", "MOVE 1 TO W ACCEPT S-B AT LINE 3.")],
+                 [T.RESULT_LINES] * 3)
+    expect.equal("a program with a SCREEN SECTION that shows no screen, and one with none, are compared exactly",
+                 [T.comparison(_stream(code)) for code in (screen + 'DISPLAY W. DISPLAY "S-A".', screen + "ACCEPT W FROM DATE.",
+                                                           "DATA DIVISION. WORKING-STORAGE SECTION. 01 S-A PIC X. PROCEDURE DIVISION. DISPLAY S-A.")],
+                 [T.EXACT] * 3)
+    expect.equal("a contained program's screen is read after its containing program's procedure division",
+                 T.comparison(_stream("PROCEDURE DIVISION. DISPLAY W. IDENTIFICATION DIVISION. PROGRAM-ID. I. DATA DIVISION. SCREEN SECTION. "
+                                      "01 S-I. 05 LINE 1 VALUE SPACE. PROCEDURE DIVISION. DISPLAY S-I. END PROGRAM I.")), T.RESULT_LINES)
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))

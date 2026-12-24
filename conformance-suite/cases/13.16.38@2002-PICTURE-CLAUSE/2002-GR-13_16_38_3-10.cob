@@ -3,7 +3,6 @@
       *> rules: [2002-GR-13.16.38.3-10, 2014-GR-13.18.40.3-10]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.38.3 GR10 (PICTURE clause). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
@@ -17,5 +16,9 @@
        01 WS-NE PIC NNBNN/N0.
        PROCEDURE DIVISION.
            MOVE N"ABCDE" TO WS-NE
-           DISPLAY WS-NE
+           IF WS-NE = N"AB CD/E0"
+               DISPLAY "AB CD/E0"
+           ELSE
+               DISPLAY "NOT AB CD/E0"
+           END-IF
            STOP RUN.

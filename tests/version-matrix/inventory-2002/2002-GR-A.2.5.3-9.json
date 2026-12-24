@@ -3,6 +3,6 @@
  "rule-digest": "45836f4e8a66",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Communication/MessageControlSession.cs#MessageControlSession.Transfer; src/WiseOwl.Cobol.Runtime/Communication/MessageControlSession.cs#PendingReceive.Next",
- "test-ref": "conformance:cases/A.2.5@2002-RECEIVE-STATEMENT/2002-GR-A_2_5_3-9-2",
- "notes": "§2002:A.2.5.3 GR9 with GR8d and §2002:A.1.2.3 GR12b: RECEIVE SEGMENT INTO a 10-position area from segments of 12, 3, 10 (ESI), 3 (EMI) and 3 (EGI) positions: [ABCDEFGHIJ] end 0, remainder [KLCDEFGHIJ] end 1, [XYZDEFGHIJ] 1, [0123456789] 1, EMI-ended 2, EGI-ended 3. The cited case never executes RECEIVE. Transfer and PendingReceive.Next implement the remainder and the implied indicators."
+ "test-ref": "conformance:wiseowl/cases/A.2.5@2002-RECEIVE-STATEMENT/2002-GR-A_2_5_3-9-2",
+ "notes": "§2002:A.2.5.3 GR9 with GR8d and §2002:A.1.2.3 GR12b: RECEIVE SEGMENT INTO a 10-position area from segments of 12, 3, 10 (ESI), 3 (EMI) and 3 (EGI) positions: [ABCDEFGHIJ] end 0, remainder [KLCDEFGHIJ] end 1, [XYZDEFGHIJ] 1, [0123456789] 1, EMI-ended 2, EGI-ended 3. The cited case never executes RECEIVE. Transfer and PendingReceive.Next implement the remainder and the implied indicators. retired-witness: conformance:cases/A.2.5@2002-RECEIVE-STATEMENT/2002-GR-A_2_5_3-9-2 (the test moved to the wiseowl tree, as its result is the implementor's)"
 }

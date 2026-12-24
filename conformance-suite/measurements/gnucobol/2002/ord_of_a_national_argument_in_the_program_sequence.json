@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "output: 15.57@2002-ORD-FUNCTION", "cause": "gnucobol-nonconformance", "citation": "§2002:15.57.3 RV2", "defects": ["PB3891", "PB8769"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 15.57@2002-ORD-FUNCTION"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 15.57@2002-ORD-FUNCTION"}}}

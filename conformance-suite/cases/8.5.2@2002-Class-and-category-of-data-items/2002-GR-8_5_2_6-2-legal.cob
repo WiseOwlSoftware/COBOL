@@ -3,7 +3,6 @@
       *> rules: [2002-GR-8.5.2.6-2, 2014-GR-8.5.2.7-2]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.5.2.6 GR2 (Class and category of data items and
       *> literals): "An index function" is a data item of category

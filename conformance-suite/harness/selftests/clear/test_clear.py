@@ -140,6 +140,15 @@ def case_03_a_refusal_it_cannot_place_fails_loudly(expect):
         expect("a refusal outside cases/ is an error that names it, never a half-reported GREEN", "a.json" in str(e))
 
 
+def case_03a_a_second_compilers_verdict_another_test_owes_holds_nothing_back(expect):
+    root = _suite({"cases/F/a.cob": HEAD.format(id="a", accept="[2002]")})
+    owed = ("  REFUSED measurements/gnucobol/2002/new.json:1: 2002 new: no recorded verdict, and the 2002 record is "
+            "complete: run the test\n")
+    a = root / "cases/F/a.cob"
+    cleared, reasons = T.clear([a], root, lambda: owed)
+    expect.equal("a new test's missing verdict is no refusal of a cleared one", (cleared, reasons), ([a], {}))
+
+
 def case_03b_an_owed_status_reading_is_recorded_inside_the_loop(expect):
     root = _suite({
         "cases/F/io.cob": HEAD.format(id="io", accept="[2002]") + "SELECT F\n",

@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.16.2 SR2 - "If a GO TO statement represented by
       *>   format 1 appears in a consecutive sequence of imperative
@@ -37,6 +36,7 @@
        WORKING-STORAGE SECTION.
        01  X     PIC X(4) VALUE SPACES.
        01  WS-N  PIC 9    VALUE 1.
+       01  WS-X  PIC X.
        COMMUNICATION SECTION.
        CD  CDIN FOR INPUT
            SYMBOLIC QUEUE IS SQ
@@ -55,5 +55,6 @@
        P3.
            DISPLAY "P3" MOVE 2 TO WS-N GO TO P4.
        P4.
-           DISPLAY "P4 " WS-N.
+           MOVE WS-N TO WS-X
+           DISPLAY "P4 " WS-X.
            STOP RUN.

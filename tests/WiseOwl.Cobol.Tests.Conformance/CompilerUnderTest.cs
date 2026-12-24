@@ -20,7 +20,7 @@ internal static class CutRunner
     /// reads all of them as line ends). The committed differential goldens
     /// (<c>tests/differential/**/*.out</c>) and the conformance suite's expected outputs are compared on this basis;
     /// <c>conformance-suite/harness/run.py</c>'s <c>normalize()</c> is the same rule, both held to
-    /// <c>conformance-suite/harness/normalization-fixture.json</c> (ConformanceSuiteRunnerDriftTests). WiseOwl COBOL
+    /// <c>conformance-suite/harness/normalization-fixture.json</c> (<see cref="OutputComparisonTests"/>). WiseOwl COBOL
     /// itself DISPLAYs the full field (ISO §2023:14.9.11.4 GR1); a case whose meaning depends on <i>internal</i>
     /// trailing spaces (e.g. <c>DISPLAY WS-X "]"</c>) is pinned to its spec-derived value, which keeps the spaces
     /// before the bracket. A NIST report is compared on its own basis, <see cref="NistRunner.Normalize"/>.

@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.43.2 SR1 - "Any number of RENAMES entries may be
       *> written for a record": three 66 entries follow one working-
@@ -48,6 +47,7 @@
        66  WAL RENAMES WG1 THRU WG3.
        66  WR12 RENAMES WA1 THROUGH WB1.
        66  WRB2 RENAMES WB1 THRU WC2.
+       01  L2-E PIC Z9.
        COMMUNICATION SECTION.
        CD  CDOUT FOR OUTPUT
            DESTINATION COUNT IS DC
@@ -73,22 +73,28 @@
            MOVE "AB" TO WA1 MOVE 12 TO WA2 MOVE "BBB" TO WB1
            MOVE "CC" TO WC1 MOVE "DD" TO WC2
            MOVE FUNCTION LENGTH(WAL) TO L2
-           DISPLAY "WAL=[" WAL "] L=" L2
+           MOVE L2 TO L2-E
+           DISPLAY "WAL=[" WAL "] L=" L2-E
            MOVE FUNCTION LENGTH(WR12) TO L2
-           DISPLAY "WR12=[" WR12 "] L=" L2
+           MOVE L2 TO L2-E
+           DISPLAY "WR12=[" WR12 "] L=" L2-E
            MOVE FUNCTION LENGTH(WRB2) TO L2
-           DISPLAY "WRB2=[" WRB2 "] L=" L2
+           MOVE L2 TO L2-E
+           DISPLAY "WRB2=[" WRB2 "] L=" L2-E
            MOVE "XY" TO WAL
            DISPLAY "WREC=[" WREC "]"
            MOVE ALL "*" TO CDREC
            MOVE "AB" TO A1 MOVE 12 TO A2 MOVE "BBB" TO B1
            MOVE "CC" TO C1 MOVE "DD" TO C2
            MOVE FUNCTION LENGTH(AL) TO L2
-           DISPLAY "AL=[" AL IN CDOUT "] L=" L2
+           MOVE L2 TO L2-E
+           DISPLAY "AL=[" AL IN CDOUT "] L=" L2-E
            MOVE FUNCTION LENGTH(R12) TO L2
-           DISPLAY "R12=[" R12 "] L=" L2
+           MOVE L2 TO L2-E
+           DISPLAY "R12=[" R12 "] L=" L2-E
            MOVE FUNCTION LENGTH(RB2) TO L2
-           DISPLAY "RB2=[" RB2 "] L=" L2
+           MOVE L2 TO L2-E
+           DISPLAY "RB2=[" RB2 "] L=" L2-E
            MOVE "XY" TO AL
            DISPLAY "CDREC=[" CDREC "]"
            STOP RUN.

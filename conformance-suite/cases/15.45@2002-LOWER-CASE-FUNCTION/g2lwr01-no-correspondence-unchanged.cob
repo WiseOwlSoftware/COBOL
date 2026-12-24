@@ -7,6 +7,9 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: it names the locale tr-TR (§2002:12.2.6.3
+      *> GR5) and reads code points with ORD. The portable form is
+      *> 2002-RV-15_45_3-4.
       *> §2002:15.45.3 RV4 - "If there is no corresponding lowercase letter
       *>   for a given uppercase letter, that letter is unchanged in the
       *>   returned value; when a locale is in effect for character

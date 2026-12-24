@@ -7,6 +7,9 @@
 *> source-format: free
 *> portable: unverified
 *>---
+      *> NOT PORTABLE: it names an EBCDIC code and reads the layout
+      *> of a binary item. The portable forms are
+      *> select_when_selects_record_2002 and 2002-GR-13_16_49_3-4.
 *> kb/Work PB7771 - a WRITE REC-A (record-name-1, no FILE phrase) of a CODE-SET file whose entries carry SELECT WHEN clauses, for a record whose tag B
 *> the conditions give to the OTHER entry. REC-A is five display characters; REC-B is one display character and a four-byte binary item, which the alphabet
 *> does not convert (§2023:13.18.13.4 GR4: "each data item described with usage display in the selected record description entry").

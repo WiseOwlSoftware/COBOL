@@ -4,20 +4,12 @@
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
-      *> §2002:15.53.1 (NATIONAL-OF function). An output test: the
-      *> program must translate and run at 2002 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by the review pass of the suite-2002 stage
-      *> 1 (kb/Work PB7257), its verdict on the earlier test
-      *> IMPLEMENTOR: 15.53.3 RV1: each alphanumeric character in
-      *> argument-1 is converted to its corresponding national coded
-      *> character set representation; what the text leaves to the
-      *> implementor, which this test does not show: RV1: 'The
-      *> implementor defines the correspondence of characters.' So
-      *> whether NATIONAL-OF("ABC") equals N"ABC", and what DISPLAY-OF
-      *> gives back, is the implementor's choice. Only acceptance of the
-      *> format and a non-empty result are portable; by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:15.53.1: the function with argument-1 alone, and with
+      *> argument-1 and argument-2. Which national characters it
+      *> returns is the implementor's (§2002:15.53.3 RV1), so the
+      *> program looks at the length of each result only.
+      *> A compiler that refuses one of the two forms does not compile
+      *> the program. One that returns no character displays EMPTY.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. NATOF.
        PROCEDURE DIVISION.

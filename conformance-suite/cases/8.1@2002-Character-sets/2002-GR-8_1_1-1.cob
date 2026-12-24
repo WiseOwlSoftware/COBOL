@@ -4,20 +4,16 @@
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
-      *> §2002:8.1.1 GR1 (Character sets). An output test: the program
-      *> must translate and run at 2002 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. Placed from
-      *> written and run by the review pass of the suite-2002 stage 1
-      *> (kb/Work PB7257), its verdict on the earlier test IMPLEMENTOR:
-      *> 8.1.1 GR1: bytes to represent characters in the alphanumeric
-      *> coded character set shall be the same for all characters in
-      *> that coded character set; what the text leaves to the
-      *> implementor, which this test does not show: 8.1.1 p2 lets
-      *> literals hold characters 'consistent with the characters the
-      *> implementor allows'; the coded character set and its byte width
-      *> are the implementor's. '%' is not in Table 2, so only
-      *> repertoire characters are portable; by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:8.1.1 GR1: "The number of bytes used in the memory of
+      *> the computer to represent characters in the alphanumeric coded
+      *> character set shall be the same for all characters in that
+      *> coded character set; the number of bytes shall be determined
+      *> at compile time." How many bytes that is is the implementor's.
+      *> The letter A and the asterisk have the same number, and the
+      *> three characters A, asterisk and Z have three times as many.
+      *> A compiler whose BYTE-LENGTH function gives two of these
+      *> characters different numbers displays DIFFERENT BYTES or NOT
+      *> PROPORTIONAL. A difference in other characters is not seen.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CHARSZ2.
        DATA DIVISION.

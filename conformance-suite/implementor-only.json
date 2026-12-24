@@ -903,6 +903,18 @@
       "argument": "SR4: \"When the mnemonic-name phrase is used, the name is identified with a particular feature specified by the implementor. The mnemonic-name is defined in the SPECIAL-NAMES paragraph\". The only way to define such a mnemonic-name is the SPECIAL-NAMES entry 'implementor-name IS mnemonic-name', and an implementor-name is a system-name: \"Rules for the formation of a system-name are defined by the implementor\" (§1985:IV.4.2.2.1.2), and which implementor-names exist and what feature each names is the implementor's. So every program that writes the phrase names an implementor-name (C01 in the existing test is WiseOwl's/IBM's, not the standard's): a compiler without that name rightly refuses even the compilation, and the run-time effect (the feature) is the implementor's too. No program text reaches the rule without an implementor's choice, at compile time or run time.",
       "refuted": "conformance-suite/implementor-only-refutations/pb7024.jsonl"
     },
+    "1985-GR-VI.5.13.4-10": {
+      "citation": "§1985:VI.5.13.4 GR10",
+      "quote": "Any rules for synchronization of the records of a data file, as this affects the synchronization of elementary items, will be specified by the implementor",
+      "argument": "The rule fixes no effect: it says only who states the rules, if there are any. Whether a file's records get slack, and so their size and content on the medium, are the implementor's (§1985:VI.5.13.4 GR8a). A program that writes and reads through one description shows READ and WRITE, and one that reads through a second description assumes a layout.",
+      "refuted": "conformance-suite/implementor-only-refutations/1985-sync-records.jsonl"
+    },
+    "1985-GR-VII.2.12.4-2": {
+      "citation": "§1985:VII.2.12.4 GR2",
+      "quote": "The implementor must provide at least one of the specified forms of the RERUN clause",
+      "argument": "Which of the seven forms exist, and the device name that some of them need, are the implementor's, so no RERUN clause must be accepted by every conforming implementation. A program cannot see a rerun point: the text gives no restart and no inquiry. A clause that breaks what the rule says of a form need not be diagnosed, since the results of violating a rule are undefined (§1985:I.1.6).",
+      "refuted": "conformance-suite/implementor-only-refutations/1985-rerun.jsonl"
+    },
     "1989-RV-A.2.46.3-3": {
       "citation": "§1989:A.2.46.3 RV3",
       "quote": "if provided in the listing of the source program and in the generated object code for the source program",
@@ -921,12 +933,6 @@
       "argument": "Status 31 arises when the content of the USING data item 'is not consistent with the specification of a filename'; what a file name is, and how the USING content maps to one, are the implementor's (B.1 item 54, from 12.3.4 GR4). No content is inconsistent on every implementation, so no program can portably provoke the status, and a program that does not provoke it shows nothing of the rule.",
       "refuted": "conformance-suite/implementor-only-refutations/2002-stage2-r1.jsonl"
     },
-    "2002-GR-9.1.14-3": {
-      "citation": "§2002:9.1.14 p4",
-      "quote": "The implementor shall specify which devices allow concurrent access to a physical file",
-      "argument": "The rule is the effect of sharing with all other: other file connectors may open the physical file concurrently. A second concurrent open succeeds only on a device the implementor says allows concurrent access (p4), and a file the suite's adapter maps an ASSIGN name to is on no device the text names; on a device without concurrent access the text fixes no status. Every program that shows the effect depends on that choice.",
-      "refuted": "conformance-suite/implementor-only-refutations/2002-stage2-r1.jsonl"
-    },
     "2002-GR-C.2.1-T1.21": {
       "citation": "§2002:8.1.2.1 GR4a",
       "quote": "A character in Annex C is included in the set of extended letters if it exists in the implementor-defined compile-time coded character set",
@@ -936,8 +942,11 @@
     "2002-SR-8.3.1.2.4.2-4": {
       "citation": "§2002:8.3.1.2.4.2 SR5",
       "quote": "Each hex-character-sequence-1 shall consist of the number of hexadecimal digits that the implementor has specified as the number of hexadecimal digits that map to a national character",
-      "argument": "The row owes an accepted test of the legal form NX\"...\" of hexadecimal digits. Whether a given NX literal is legal at all depends on the implementor's digit count (SR5): a sequence of 8 digits is legal at a count of 2, 4 or 8 and illegal at 3, 5, 6 or 7, and no length is a multiple of every count, so no NX literal is a legal form on every implementation.",
-      "refuted": "conformance-suite/implementor-only-refutations/2002-stage2-r1.jsonl"
+      "argument": "(a) The row owes an accepted test of the legal form NX\"...\" of hexadecimal digits. Whether a given NX literal is legal at all depends on the implementor's digit count (SR5): a sequence of 8 digits is legal at a count of 1, 2, 4 or 8 and illegal at 3, 5, 6 or 7, and no length is a multiple of every count, so no NX literal is a legal form on every implementation. (b) A literal of the letter G is refused whatever the count of digits is, since each character shall be a hexadecimal digit; the named test shows that.",
+      "refusal": [
+        "hexadecimal_national_literal_of_the_letter_g"
+      ],
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-27.jsonl"
     },
     "2002-GR-A.1.2.3-4": {
       "citation": "§2002:A.1.2.3 GR4",
@@ -1058,6 +1067,1227 @@
       "quote": "the content of the bytes that extend outside the end of record-name-1 are undefined",
       "argument": "The rule has one effect: when more bytes are to be written than record-name-1 has, what the bytes beyond its end hold is undefined (§2014:A.2 item 48). Every content that a program could read back from those bytes is one the text allows, so no output separates an implementation that keeps the rule from one that does not. The condition 'if the number of bytes to be written is greater' does not itself promise that such a statement is executed. What a program with such a REWRITE does show belongs to other rules: how many bytes are written to the RECORD clause (§2014:13.18.43.3 GR13), the success to GR17 and GR19, and the bytes within record-name-1 to GR3 and GR20; an implementation without this rule would owe the same lines.",
       "refuted": "conformance-suite/implementor-only-refutations/2014-stage2-r2.jsonl"
+    },
+    "2002-GR-C.2.1-T1.2": {
+      "citation": "§2002:8.1.2.1 GR4a",
+      "quote": "A character in Annex C is included in the set of extended letters if it exists in the implementor-defined compile-time coded character set",
+      "argument": "(a) The row lists characters of one script as permitted in user-defined words. Such a character is an extended letter only if it exists in the implementor-defined compile-time coded character set (GR4a), so whether a program spelling a user-defined word with one translates is the implementor's; a program that avoids them shows nothing of the row. (b) The row is a list with bounds. A character of the script that no range of Annex C holds is made an extended letter by the text in no implementation (GR4: the set \"consists of characters from the repertoire specified in Annex C\"), so a word that holds one is illegal in all, and an implementation that takes one does so by an extension (§2002:3.1.8); the named test shows that.",
+      "refusal": [
+        "character_outside_the_greek_list"
+      ],
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-27.jsonl"
+    },
+    "2002-GR-C.2.1-T1.3": {
+      "citation": "§2002:8.1.2.1 GR4a",
+      "quote": "A character in Annex C is included in the set of extended letters if it exists in the implementor-defined compile-time coded character set",
+      "argument": "(a) The row lists characters of one script as permitted in user-defined words. Such a character is an extended letter only if it exists in the implementor-defined compile-time coded character set (GR4a), so whether a program spelling a user-defined word with one translates is the implementor's; a program that avoids them shows nothing of the row. (b) The row is a list with bounds. A character of the script that no range of Annex C holds is made an extended letter by the text in no implementation (GR4: the set \"consists of characters from the repertoire specified in Annex C\"), so a word that holds one is illegal in all, and an implementation that takes one does so by an extension (§2002:3.1.8); the named test shows that.",
+      "refusal": [
+        "character_outside_the_cyrillic_list"
+      ],
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-27.jsonl"
+    },
+    "2002-GR-C.2.1-T1.4": {
+      "citation": "§2002:8.1.2.1 GR4a",
+      "quote": "A character in Annex C is included in the set of extended letters if it exists in the implementor-defined compile-time coded character set",
+      "argument": "(a) The row lists characters of one script as permitted in user-defined words. Such a character is an extended letter only if it exists in the implementor-defined compile-time coded character set (GR4a), so whether a program spelling a user-defined word with one translates is the implementor's; a program that avoids them shows nothing of the row. (b) The row is a list with bounds. A character of the script that no range of Annex C holds is made an extended letter by the text in no implementation (GR4: the set \"consists of characters from the repertoire specified in Annex C\"), so a word that holds one is illegal in all, and an implementation that takes one does so by an extension (§2002:3.1.8); the named test shows that.",
+      "refusal": [
+        "character_outside_the_armenian_list"
+      ],
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-27.jsonl"
+    },
+    "2002-GR-C.2.1-T1.6": {
+      "citation": "§2002:8.1.2.1 GR4a",
+      "quote": "A character in Annex C is included in the set of extended letters if it exists in the implementor-defined compile-time coded character set",
+      "argument": "(a) The row lists characters of one script as permitted in user-defined words. Such a character is an extended letter only if it exists in the implementor-defined compile-time coded character set (GR4a), so whether a program spelling a user-defined word with one translates is the implementor's; a program that avoids them shows nothing of the row. (b) The row is a list with bounds. A character of the script that no range of Annex C holds is made an extended letter by the text in no implementation (GR4: the set \"consists of characters from the repertoire specified in Annex C\"), so a word that holds one is illegal in all, and an implementation that takes one does so by an extension (§2002:3.1.8); the named test shows that.",
+      "refusal": [
+        "character_outside_the_arabic_list"
+      ],
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-27.jsonl"
+    },
+    "2002-GR-C.2.1-T1.7": {
+      "citation": "§2002:8.1.2.1 GR4a",
+      "quote": "A character in Annex C is included in the set of extended letters if it exists in the implementor-defined compile-time coded character set",
+      "argument": "(a) The row lists characters of one script as permitted in user-defined words. Such a character is an extended letter only if it exists in the implementor-defined compile-time coded character set (GR4a), so whether a program spelling a user-defined word with one translates is the implementor's; a program that avoids them shows nothing of the row. (b) The row is a list with bounds. A character of the script that no range of Annex C holds is made an extended letter by the text in no implementation (GR4: the set \"consists of characters from the repertoire specified in Annex C\"), so a word that holds one is illegal in all, and an implementation that takes one does so by an extension (§2002:3.1.8); the named test shows that.",
+      "refusal": [
+        "character_outside_the_devanagari_list"
+      ],
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-27.jsonl"
+    },
+    "2002-GR-C.2.1-T1.8": {
+      "citation": "§2002:8.1.2.1 GR4a",
+      "quote": "A character in Annex C is included in the set of extended letters if it exists in the implementor-defined compile-time coded character set",
+      "argument": "(a) The row lists characters of one script as permitted in user-defined words. Such a character is an extended letter only if it exists in the implementor-defined compile-time coded character set (GR4a), so whether a program spelling a user-defined word with one translates is the implementor's; a program that avoids them shows nothing of the row. (b) The row is a list with bounds. A character of the script that no range of Annex C holds is made an extended letter by the text in no implementation (GR4: the set \"consists of characters from the repertoire specified in Annex C\"), so a word that holds one is illegal in all, and an implementation that takes one does so by an extension (§2002:3.1.8); the named test shows that.",
+      "refusal": [
+        "character_outside_the_bengali_list"
+      ],
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-27.jsonl"
+    },
+    "2002-GR-C.2.1-T1.9": {
+      "citation": "§2002:8.1.2.1 GR4a",
+      "quote": "A character in Annex C is included in the set of extended letters if it exists in the implementor-defined compile-time coded character set",
+      "argument": "(a) The row lists characters of one script as permitted in user-defined words. Such a character is an extended letter only if it exists in the implementor-defined compile-time coded character set (GR4a), so whether a program spelling a user-defined word with one translates is the implementor's; a program that avoids them shows nothing of the row. (b) The row is a list with bounds. A character of the script that no range of Annex C holds is made an extended letter by the text in no implementation (GR4: the set \"consists of characters from the repertoire specified in Annex C\"), so a word that holds one is illegal in all, and an implementation that takes one does so by an extension (§2002:3.1.8); the named test shows that.",
+      "refusal": [
+        "character_outside_the_gurmukhi_list"
+      ],
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-27.jsonl"
+    },
+    "2002-GR-C.2.1-T1.10": {
+      "citation": "§2002:8.1.2.1 GR4a",
+      "quote": "A character in Annex C is included in the set of extended letters if it exists in the implementor-defined compile-time coded character set",
+      "argument": "(a) The row lists characters of one script as permitted in user-defined words. Such a character is an extended letter only if it exists in the implementor-defined compile-time coded character set (GR4a), so whether a program spelling a user-defined word with one translates is the implementor's; a program that avoids them shows nothing of the row. (b) The row is a list with bounds. A character of the script that no range of Annex C holds is made an extended letter by the text in no implementation (GR4: the set \"consists of characters from the repertoire specified in Annex C\"), so a word that holds one is illegal in all, and an implementation that takes one does so by an extension (§2002:3.1.8); the named test shows that.",
+      "refusal": [
+        "character_outside_the_gujarati_list"
+      ],
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-27.jsonl"
+    },
+    "2002-GR-C.2.1-T1.12": {
+      "citation": "§2002:8.1.2.1 GR4a",
+      "quote": "A character in Annex C is included in the set of extended letters if it exists in the implementor-defined compile-time coded character set",
+      "argument": "(a) The row lists characters of one script as permitted in user-defined words. Such a character is an extended letter only if it exists in the implementor-defined compile-time coded character set (GR4a), so whether a program spelling a user-defined word with one translates is the implementor's; a program that avoids them shows nothing of the row. (b) The row is a list with bounds. A character of the script that no range of Annex C holds is made an extended letter by the text in no implementation (GR4: the set \"consists of characters from the repertoire specified in Annex C\"), so a word that holds one is illegal in all, and an implementation that takes one does so by an extension (§2002:3.1.8); the named test shows that.",
+      "refusal": [
+        "character_outside_the_tamil_list"
+      ],
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-27.jsonl"
+    },
+    "2002-GR-C.2.1-T1.13": {
+      "citation": "§2002:8.1.2.1 GR4a",
+      "quote": "A character in Annex C is included in the set of extended letters if it exists in the implementor-defined compile-time coded character set",
+      "argument": "(a) The row lists characters of one script as permitted in user-defined words. Such a character is an extended letter only if it exists in the implementor-defined compile-time coded character set (GR4a), so whether a program spelling a user-defined word with one translates is the implementor's; a program that avoids them shows nothing of the row. (b) The row is a list with bounds. A character of the script that no range of Annex C holds is made an extended letter by the text in no implementation (GR4: the set \"consists of characters from the repertoire specified in Annex C\"), so a word that holds one is illegal in all, and an implementation that takes one does so by an extension (§2002:3.1.8); the named test shows that.",
+      "refusal": [
+        "character_outside_the_telugu_list"
+      ],
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-27.jsonl"
+    },
+    "2002-GR-C.2.1-T1.14": {
+      "citation": "§2002:8.1.2.1 GR4a",
+      "quote": "A character in Annex C is included in the set of extended letters if it exists in the implementor-defined compile-time coded character set",
+      "argument": "(a) The row lists characters of one script as permitted in user-defined words. Such a character is an extended letter only if it exists in the implementor-defined compile-time coded character set (GR4a), so whether a program spelling a user-defined word with one translates is the implementor's; a program that avoids them shows nothing of the row. (b) The row is a list with bounds. A character of the script that no range of Annex C holds is made an extended letter by the text in no implementation (GR4: the set \"consists of characters from the repertoire specified in Annex C\"), so a word that holds one is illegal in all, and an implementation that takes one does so by an extension (§2002:3.1.8); the named test shows that.",
+      "refusal": [
+        "character_outside_the_kannada_list"
+      ],
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-27.jsonl"
+    },
+    "2002-GR-C.2.1-T1.15": {
+      "citation": "§2002:8.1.2.1 GR4a",
+      "quote": "A character in Annex C is included in the set of extended letters if it exists in the implementor-defined compile-time coded character set",
+      "argument": "(a) The row lists characters of one script as permitted in user-defined words. Such a character is an extended letter only if it exists in the implementor-defined compile-time coded character set (GR4a), so whether a program spelling a user-defined word with one translates is the implementor's; a program that avoids them shows nothing of the row. (b) The row is a list with bounds. A character of the script that no range of Annex C holds is made an extended letter by the text in no implementation (GR4: the set \"consists of characters from the repertoire specified in Annex C\"), so a word that holds one is illegal in all, and an implementation that takes one does so by an extension (§2002:3.1.8); the named test shows that.",
+      "refusal": [
+        "character_outside_the_malayalam_list"
+      ],
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-27.jsonl"
+    },
+    "2002-GR-C.2.1-T1.16": {
+      "citation": "§2002:8.1.2.1 GR4a",
+      "quote": "A character in Annex C is included in the set of extended letters if it exists in the implementor-defined compile-time coded character set",
+      "argument": "(a) The row lists characters of one script as permitted in user-defined words. Such a character is an extended letter only if it exists in the implementor-defined compile-time coded character set (GR4a), so whether a program spelling a user-defined word with one translates is the implementor's; a program that avoids them shows nothing of the row. (b) The row is a list with bounds. A character of the script that no range of Annex C holds is made an extended letter by the text in no implementation (GR4: the set \"consists of characters from the repertoire specified in Annex C\"), so a word that holds one is illegal in all, and an implementation that takes one does so by an extension (§2002:3.1.8); the named test shows that.",
+      "refusal": [
+        "character_outside_the_thai_list"
+      ],
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-27.jsonl"
+    },
+    "2002-GR-C.2.1-T1.17": {
+      "citation": "§2002:8.1.2.1 GR4a",
+      "quote": "A character in Annex C is included in the set of extended letters if it exists in the implementor-defined compile-time coded character set",
+      "argument": "(a) The row lists characters of one script as permitted in user-defined words. Such a character is an extended letter only if it exists in the implementor-defined compile-time coded character set (GR4a), so whether a program spelling a user-defined word with one translates is the implementor's; a program that avoids them shows nothing of the row. (b) The row is a list with bounds. A character of the script that no range of Annex C holds is made an extended letter by the text in no implementation (GR4: the set \"consists of characters from the repertoire specified in Annex C\"), so a word that holds one is illegal in all, and an implementation that takes one does so by an extension (§2002:3.1.8); the named test shows that.",
+      "refusal": [
+        "character_outside_the_lao_list"
+      ],
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-27.jsonl"
+    },
+    "2002-GR-C.2.1-T1.18": {
+      "citation": "§2002:8.1.2.1 GR4a",
+      "quote": "A character in Annex C is included in the set of extended letters if it exists in the implementor-defined compile-time coded character set",
+      "argument": "(a) The row lists characters of one script as permitted in user-defined words. Such a character is an extended letter only if it exists in the implementor-defined compile-time coded character set (GR4a), so whether a program spelling a user-defined word with one translates is the implementor's; a program that avoids them shows nothing of the row. (b) The row is a list with bounds. A character of the script that no range of Annex C holds is made an extended letter by the text in no implementation (GR4: the set \"consists of characters from the repertoire specified in Annex C\"), so a word that holds one is illegal in all, and an implementation that takes one does so by an extension (§2002:3.1.8); the named test shows that.",
+      "refusal": [
+        "character_outside_the_tibetan_list"
+      ],
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-27.jsonl"
+    },
+    "2002-GR-C.2.1-T1.20": {
+      "citation": "§2002:8.1.2.1 GR4a",
+      "quote": "A character in Annex C is included in the set of extended letters if it exists in the implementor-defined compile-time coded character set",
+      "argument": "(a) The row lists characters of one script as permitted in user-defined words. Such a character is an extended letter only if it exists in the implementor-defined compile-time coded character set (GR4a), so whether a program spelling a user-defined word with one translates is the implementor's; a program that avoids them shows nothing of the row. (b) The row is a list with bounds. A character of the script that no range of Annex C holds is made an extended letter by the text in no implementation (GR4: the set \"consists of characters from the repertoire specified in Annex C\"), so a word that holds one is illegal in all, and an implementation that takes one does so by an extension (§2002:3.1.8); the named test shows that.",
+      "refusal": [
+        "character_outside_the_hiragana_list"
+      ],
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-27.jsonl"
+    },
+    "2002-GR-C.2.1-T1.22": {
+      "citation": "§2002:8.1.2.1 GR4a",
+      "quote": "A character in Annex C is included in the set of extended letters if it exists in the implementor-defined compile-time coded character set",
+      "argument": "(a) The row lists characters of one script as permitted in user-defined words. Such a character is an extended letter only if it exists in the implementor-defined compile-time coded character set (GR4a), so whether a program spelling a user-defined word with one translates is the implementor's; a program that avoids them shows nothing of the row. (b) The row is a list with bounds. A character of the script that no range of Annex C holds is made an extended letter by the text in no implementation (GR4: the set \"consists of characters from the repertoire specified in Annex C\"), so a word that holds one is illegal in all, and an implementation that takes one does so by an extension (§2002:3.1.8); the named test shows that.",
+      "refusal": [
+        "character_outside_the_bopomofo_list"
+      ],
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-27.jsonl"
+    },
+    "2002-GR-C.2.1-T1.23": {
+      "citation": "§2002:8.1.2.1 GR4a",
+      "quote": "A character in Annex C is included in the set of extended letters if it exists in the implementor-defined compile-time coded character set",
+      "argument": "(a) The row lists characters of one script as permitted in user-defined words. Such a character is an extended letter only if it exists in the implementor-defined compile-time coded character set (GR4a), so whether a program spelling a user-defined word with one translates is the implementor's; a program that avoids them shows nothing of the row. (b) The row is a list with bounds. A character of the script that no range of Annex C holds is made an extended letter by the text in no implementation (GR4: the set \"consists of characters from the repertoire specified in Annex C\"), so a word that holds one is illegal in all, and an implementation that takes one does so by an extension (§2002:3.1.8); the named test shows that.",
+      "refusal": [
+        "character_outside_the_cjk_list"
+      ],
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-27.jsonl"
+    },
+    "2002-SR-C-p2": {
+      "citation": "§2002:8.1.2.1 GR4a",
+      "quote": "A character in Annex C is included in the set of extended letters if it exists in the implementor-defined compile-time coded character set",
+      "argument": "The paragraph adds the middle dot to the repertoire of user-defined words. Whether a word may hold it depends on the implementor-defined compile-time coded character set (GR4a); a word that ends in it is illegal either way, which shows the rule of special characters and not this one.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-approve-a.jsonl"
+    },
+    "2002-GR-8.8.4.1.1.8.2-p3": {
+      "citation": "§2002:8.2",
+      "quote": "The implementor shall specify the manner in which the user default locale is defined and shall provide at least one user default locale",
+      "argument": "The exception exists when the locale does not order every character of the operands. Which characters the default locale orders is the implementor's, no portable program can name another locale (§2002:12.2.6.3 GR5), and an implementation whose locales order every character never sets it.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-approve-a.jsonl"
+    },
+    "2002-GR-12.2.6.3-5": {
+      "citation": "§2002:12.2.6.3 GR5",
+      "quote": "The implementor specifies the allowable external-locale-names and the allowable content of literal-4",
+      "argument": "The rule gives the external-locale-names and the content of literal-4 to the implementor, who may allow none, so every program with a LOCALE clause depends on that choice.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-approve-a.jsonl"
+    },
+    "2002-SR-12.3.4.2-6": {
+      "citation": "§2002:12.3.4.2 SR6",
+      "quote": "The allowable and required syntactical combinations of data-name-1 with device-name-1 and of data-name-1 with literal-1 are defined by the implementor",
+      "argument": "The rule gives the allowed and the required combinations of data-name-1 with device-name-1 or literal-1 to the implementor, so no combination is legal or illegal in every implementation.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-approve-a.jsonl"
+    },
+    "2002-SR-12.3.4.11.2-1": {
+      "citation": "§2002:12.3.4.11.2 SR2",
+      "quote": "The implementor shall specify the names available for use as feature-name-1",
+      "argument": "(a) The accepted form needs a delimiter: STANDARD-1 is for magnetic tape files and processor-dependent, and the feature-names are the implementor's. (b) The clause on a file of fixed-length records is illegal in every implementation, and one that does not support STANDARD-1 flags the clause as unsupported (§2002:3.1.5, §2002:B.3 item 10); the named test shows that.",
+      "refusal": [
+        "record_delimiter_on_a_file_of_fixed_length_records"
+      ],
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-27.jsonl"
+    },
+    "2002-SR-12.2.6.2-5": {
+      "citation": "§2002:12.2.6.2 SR8",
+      "quote": "The implementor shall specify the names that are available for switch-name-1, feature-name-1, and device-name-1",
+      "argument": "(a) The accepted form, a SET of mnemonic-name-1, needs a switch-name, which is the implementor's and optional. (b) One mnemonic-name in both a SET and a DISPLAY UPON breaks SR5 or SR7 whatever kind of name it stands for, and where the name is not available the program is refused for that; so every implementation refuses the named test.",
+      "refusal": [
+        "mnemonic_name_set_and_displayed_upon",
+        "mnemonic_name_set_and_advanced_by"
+      ],
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-27.jsonl"
+    },
+    "2002-SR-12.2.6.2-6": {
+      "citation": "§2002:12.2.6.2 SR8",
+      "quote": "The implementor shall specify the names that are available for switch-name-1, feature-name-1, and device-name-1",
+      "argument": "(a) The accepted form, a SEND or WRITE with mnemonic-name-2, needs a feature-name, which is the implementor's and optional. (b) One mnemonic-name in both an ADVANCING phrase and a DISPLAY UPON breaks SR6 or SR7 whatever kind of name it stands for, and where the name is not available the program is refused for that; so every implementation refuses the named test.",
+      "refusal": [
+        "mnemonic_name_of_c01_advanced_and_displayed_upon",
+        "mnemonic_name_of_c01_advanced_and_set"
+      ],
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-27.jsonl"
+    },
+    "2002-SR-12.2.6.2-7": {
+      "citation": "§2002:12.2.6.2 SR8",
+      "quote": "The implementor shall specify the names that are available for switch-name-1, feature-name-1, and device-name-1",
+      "argument": "(a) The accepted form, an ACCEPT or DISPLAY with mnemonic-name-3, needs a device-name, which is the implementor's and optional. (b) One mnemonic-name in both an ADVANCING phrase and a DISPLAY UPON breaks SR6 or SR7 whatever kind of name it stands for, and where the name is not available the program is refused for that; so every implementation refuses the named test.",
+      "refusal": [
+        "mnemonic_name_of_console_advanced_and_displayed_upon",
+        "mnemonic_name_of_console_displayed_upon_and_set"
+      ],
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-27.jsonl"
+    },
+    "2002-GR-12.2.6.3-2": {
+      "citation": "§2002:12.2.6.3 GR2",
+      "quote": "Switch-name-1 identifies an implementor-defined external switch",
+      "argument": "Every program that shows an external switch writes a switch-name, which the implementor defines and may leave out.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-approve-a.jsonl"
+    },
+    "2002-GR-9.1.12-9": {
+      "citation": "§2002:9.1.12 GR9",
+      "quote": "The input-output statement was unsuccessfully executed as a result of a condition that is specified by the implementor",
+      "argument": "The status 9x is for conditions the implementor defines, and the text names no condition that gives one.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-approve-a.jsonl"
+    },
+    "2002-SR-12.3.4.11.2-2": {
+      "citation": "§2002:12.3.4.11.2 SR2",
+      "quote": "The implementor shall specify the names available for use as feature-name-1",
+      "argument": "The rule gives the names for feature-name-1 to the implementor. No program can show which names are specified without being that implementation's.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-approve-a.jsonl"
+    },
+    "2002-GR-12.3.4.11.3-6": {
+      "citation": "§2002:12.3.4.11.3 GR4",
+      "quote": "the method used for determining the length of a variable-length record is that associated with feature-name-1 by the implementor",
+      "argument": "The effect needs a RECORD DELIMITER clause, so STANDARD-1 (magnetic tape) or a feature-name of the implementor, and GR1 hides the method from the record area and the record size.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-approve-a.jsonl"
+    },
+    "2002-SR-12.2.6.2-21": {
+      "citation": "§2002:12.2.6.3 GR5",
+      "quote": "The implementor specifies the allowable external-locale-names and the allowable content of literal-4",
+      "argument": "(a) The accepted form needs a LOCALE clause to define locale-name-2, whose external-locale-name or literal is the implementor's and optional. (b) A locale-name-2 that no LOCALE clause defines is refused by every implementation; the named test shows that.",
+      "refusal": [
+        "alphabet_of_an_undefined_locale_name"
+      ],
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-27.jsonl"
+    },
+    "2002-GR-C.2.1-T1.26": {
+      "citation": "§2002:8.1.2.1 GR4a",
+      "quote": "A character in Annex C is included in the set of extended letters if it exists in the implementor-defined compile-time coded character set",
+      "argument": "(a) An accepted program shows the row only by holding one of its characters in a word, and that word is legal only where the compile-time set has the character; in a comment, a literal or omitted text the row has no effect. (b) Xµ is illegal both ways: with U+00B5 in the set GR4b forbids it as the last character, without it the word has a character outside the repertoire (§2002:8.3.1.1). An implementation that takes U+00B5 for an ordinary letter accepts it. Limits: one of the row's characters is shown, so a table that lacks other members passes; and GR4b is a general rule, so the diagnostic is due because the violation is syntactically distinguishable (§2002:3.1.1).",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-beside-refusal.jsonl",
+      "refusal": [
+        "special_character_at_the_end_of_a_word"
+      ]
+    },
+    "2002-GR-D.2.1-2": {
+      "citation": "§2002:8.1.2.1 GR4a",
+      "quote": "A character in Annex C is included in the set of extended letters if it exists in the implementor-defined compile-time coded character set",
+      "argument": "(a) Each accepted form needs both letters in the compile-time set, which is the implementor's; LOWER-CASE applies to data and does not cite Annex D. (b) With both letters in the set the names are one name (GR4c) and the reference cannot be made unique (§2002:8.4.1); without either letter its word is illegal (§2002:8.3.1.1). An implementation that has the letters but not the mapping accepts two items. Limit: one pair of the row's list is shown, so a table that lacks another pair passes; every other pair has a program of the same shape.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-beside-refusal.jsonl",
+      "refusal": [
+        "one_word_in_both_cases_greek"
+      ]
+    },
+    "2002-GR-D.2.1-3": {
+      "citation": "§2002:8.1.2.1 GR4a",
+      "quote": "A character in Annex C is included in the set of extended letters if it exists in the implementor-defined compile-time coded character set",
+      "argument": "(a) Each accepted form needs both letters in the compile-time set, which is the implementor's; LOWER-CASE applies to data and does not cite Annex D. (b) With both letters in the set the names are one name (GR4c) and the reference cannot be made unique (§2002:8.4.1); without either letter its word is illegal (§2002:8.3.1.1). An implementation that has the letters but not the mapping accepts two items. Limit: one pair of the row's list is shown, so a table that lacks another pair passes; every other pair has a program of the same shape.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-beside-refusal.jsonl",
+      "refusal": [
+        "one_word_in_both_cases_cyrillic"
+      ]
+    },
+    "2002-GR-D.2.1-4": {
+      "citation": "§2002:8.1.2.1 GR4a",
+      "quote": "A character in Annex C is included in the set of extended letters if it exists in the implementor-defined compile-time coded character set",
+      "argument": "(a) Each accepted form needs both letters in the compile-time set, which is the implementor's; LOWER-CASE applies to data and does not cite Annex D. (b) With both letters in the set the names are one name (GR4c) and the reference cannot be made unique (§2002:8.4.1); without either letter its word is illegal (§2002:8.3.1.1). An implementation that has the letters but not the mapping accepts two items. Limit: one pair of the row's list is shown, so a table that lacks another pair passes; every other pair has a program of the same shape.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-beside-refusal.jsonl",
+      "refusal": [
+        "one_word_in_both_cases_armenian"
+      ]
+    },
+    "2002-SR-8.3.1.2.4.2-5": {
+      "citation": "§2002:8.3.1.2.4.2 SR5",
+      "quote": "the number of hexadecimal digits that the implementor has specified as the number of hexadecimal digits that map to a national character",
+      "argument": "(a) Whether an NX literal is legal depends on k. (b) k = 1: both literals exceed 160 positions (SR1). k = 163 or 167: the other literal is not whole groups. Every other k divides neither. So the program is illegal at every k, for this rule at every k above 1; at k = 1 the rule cannot be broken. An implementation that pads or drops the incomplete group (41 or 42 characters at k = 4) accepts it.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-beside-refusal.jsonl",
+      "refusal": [
+        "hexadecimal_literals_of_163_and_167_digits"
+      ]
+    },
+    "2002-GR-8.3.1.2.4.3-4": {
+      "citation": "§2002:8.3.1.2.4.2 SR5",
+      "quote": "the number of hexadecimal digits that the implementor has specified as the number of hexadecimal digits that map to a national character",
+      "argument": "(a) The value cannot be shown without an NX literal, whose legality depends on k, and the bit configuration depends on the national set. (b) A is legal only at k = 1, 2 or 4, where B has 648, 324 or 162 sequences, each mapped to one national character, over the 160 of SR1. The loophole fails: SR1 measures the literal, and the rule's first sentence still requires one character for each occurrence. An implementation that makes one character of two sequences accepts B. The bit configuration itself has no portable test. Optional strengthening: a second test with 0041 written 162 times closes the loophole outright, since dropping one repeated sequence leaves 0 or at least 162 characters.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-beside-refusal.jsonl",
+      "refusal": [
+        "one_character_for_each_group_of_digits"
+      ]
+    },
+    "2002-SR-8.8.4.1.5-p1": {
+      "citation": "§2002:12.2.6.2 SR8",
+      "quote": "The implementor shall specify the names that are available for switch-name-1, feature-name-1, and device-name-1",
+      "argument": "(a) The relations hold for every switch, but each program must write a switch-name in SPECIAL-NAMES, and the format has no switch entry without one. (b) C-ON is declared nowhere, so the condition is illegal whatever switches exist. An implementation that takes an undeclared name as a switch condition accepts it. Limit: an implementation with no switches also refuses it, as an undefined name (§2002:8.4.1); any program that does name a switch is the implementor's, so nothing sharper is portable.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-beside-refusal.jsonl",
+      "refusal": [
+        "switch_condition_without_its_declaration"
+      ]
+    },
+    "2002-FMT-12.3.4.11.1": {
+      "citation": "§2002:12.3.4.11.2 SR2",
+      "quote": "The implementor shall specify the names available for use as feature-name-1",
+      "argument": "(a) feature-name-1 is the implementor's (SR2), and STANDARD-1 depends on a reel device (§2002:B.3 item 10) that need not be supported (§2002:3.1.5). (b) STANDARD-2 is a reserved word, so no implementor can make it a feature-name (§2002:8.3.1.1.3), and it is not the format's other operand. An implementation that takes any standard name there accepts it. The leave of §2002:3.1.5 not to diagnose syntax errors covers the STANDARD-1 phrase only, and its use still draws a warning. Limit: the test shows the choice of operand; the required words RECORD and DELIMITER and the missing operand are further portable refusals of the same format.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-beside-refusal.jsonl",
+      "refusal": [
+        "record_delimiter_of_another_standard"
+      ]
+    },
+    "2002-GR-8.1.2.1-4": {
+      "citation": "§2002:8.1.2.1 GR4a",
+      "quote": "A character in Annex C is included in the set of extended letters if it exists in the implementor-defined compile-time coded character set",
+      "argument": "(a) Every accepted form needs an extended letter in the compile-time set, which item a leaves to the implementor. (b) Each program is illegal with its characters in the set, by the rule shown, and without them, since a word may hold only characters of the repertoire (§2002:8.3.1.1); U+00D7 is in no row of Annex C, so its word is illegal in every set. Together they show the main rule (character outside Annex C), item b for both kinds of character at both ends, item c (Greek pair) and item d (32 counted, 17 if a base and its point were one). Item a has no violation of its own to refuse. The quotations in the comments are the text's. Limits: each arm is shown by one character; the comments state that U+05B0 is a combining character on Annex C and §2002:4.41, as ISO/IEC TR 10176 is not held; and the violations are of a general rule, so a diagnostic is due only because they are syntactically distinguishable (§2002:3.1.1).",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-beside-refusal.jsonl",
+      "refusal": [
+        "special_character_at_the_start_of_a_word",
+        "special_character_at_the_end_of_a_word",
+        "combining_character_at_the_start_of_a_word",
+        "combining_character_at_the_end_of_a_word",
+        "combining_characters_count_in_the_length_of_a_word",
+        "character_outside_annex_c_in_a_word",
+        "one_word_in_both_cases_greek"
+      ]
+    },
+    "2002-GR-14.8.1.3-5": {
+      "citation": "§2002:14.8.1.3 GR5",
+      "quote": "The implementor shall specify the device that is used if the FROM option is not specified",
+      "argument": "The rule lays a duty on the implementor alone (§2002:B.1 item 2): to say which device an ACCEPT without FROM reads. The device is no value a program can read, and what the program receives is what the device holds; a program that reads the input the suite gives it shows the implementor's choice of that input and nothing of the duty.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-suite-approve-b14.jsonl"
+    },
+    "2002-GR-14.8.35.3-19": {
+      "citation": "§2002:12.2.6.3 GR5",
+      "quote": "The implementor specifies the allowable external-locale-names and the allowable content of literal-4",
+      "argument": "SET LOCALE USER-DEFAULT TO shows only when the locale set differs from the one that was the user default. A program names a locale by a LOCALE clause, whose external-locale-name or literal is the implementor's to allow, or takes SYSTEM-DEFAULT, which the implementor may make the same locale as the user default (§2002:B.1 item 91). No program without such a name shows a difference.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-suite-approve-b14.jsonl"
+    },
+    "2002-GR-14.8.35.3-20": {
+      "citation": "§2002:12.2.6.3 GR5",
+      "quote": "The implementor specifies the allowable external-locale-names and the allowable content of literal-4",
+      "argument": "As for 2002-GR-14.8.35.3-19: arm a) needs a locale-name, whose external name or literal is the implementor's to allow; b) and c) take the user and the system default, which may be one locale (§2002:B.1 item 91), so the three arms cannot be told apart by a portable program.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-suite-approve-b14.jsonl"
+    },
+    "2002-GR-14.8.35.3-21": {
+      "citation": "§2002:12.2.6.3 GR5",
+      "quote": "The implementor specifies the allowable external-locale-names and the allowable content of literal-4",
+      "argument": "The condition arises for a locale-name whose locale is not available. The LOCALE clause must first name it, by an external-locale-name or a literal of which the implementor says what is allowed, so a processor may refuse at translation every name of a locale it does not have; then no program runs in which locale-name-1 references an unavailable locale.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-suite-approve-b14.jsonl"
+    },
+    "2002-GR-14.8.35.3-22": {
+      "citation": "§2002:12.2.6.3 GR5",
+      "quote": "The implementor specifies the allowable external-locale-names and the allowable content of literal-4",
+      "argument": "How long a category set by SET stays in effect shows only when it differs from the default it replaced, and two locales that differ need a name the implementor allows (as for 2002-GR-14.8.35.3-19); the defaults may be one locale (§2002:B.1 item 91).",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-suite-approve-b14.jsonl"
+    },
+    "2002-SR-14.8.10.2-2": {
+      "citation": "§2002:12.2.6.2 SR8",
+      "quote": "The implementor shall specify the names that are available for switch-name-1, feature-name-1, and device-name-1",
+      "argument": "(a) A mnemonic-name gets its device only from an entry device-name-1 IS mnemonic-name-3, and the device-names are the implementor's and optional (§2002:B.1 item 152). (b) The format has only a mnemonic-name after UPON, the program declares none and has no containing source unit, so SR2 is broken whatever names exist; nothing else in the program is illegal. Limit: a mnemonic-name of a switch or a feature is not shown. The draft says that this needs a name of the implementor; it does, but it has a portable refusal: SET M TO ON or WRITE ADVANCING M beside DISPLAY UPON M is illegal for every type of the name (mnemonic_name_set_and_displayed_upon and mnemonic_name_of_c01_advanced_and_displayed_upon, 2002-SR-12.2.6.2-5 and -6). The header still says portable: unverified.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-b2.jsonl",
+      "refusal": [
+        "2002-SR-14_8_10_2-2"
+      ]
+    },
+    "2002-AR-15.2-7": {
+      "citation": "§2002:12.2.6.3 GR5",
+      "quote": "The implementor specifies the allowable external-locale-names and the allowable content of literal-4",
+      "argument": "(a) Only a LOCALE clause defines a locale-name, and what it may name is the implementor's and optional (§2002:B.1 item 144). (b) The second argument of LOCALE-DATE can only be a locale-name (§2002:15.41.1), and no SPECIAL-NAMES paragraph defines WS-L, so the program breaks AR7 whatever locales exist. The first argument is eight characters and a valid date, and the argument count is right, so nothing else is illegal. The same program breaks §2002:15.41.2 AR3, the function's own statement of this rule, which is not foreign to it. The second sentence of the rule only permits a use of the locale and has no violation. Limits: one function of those with a locale-name is shown; the header still says portable: unverified.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-b2.jsonl",
+      "refusal": [
+        "2002-AR-15_2-7"
+      ]
+    },
+    "2002-SR-12.2.6.2-10": {
+      "citation": "§2002:12.2.6.3 GR5",
+      "quote": "The implementor specifies the allowable external-locale-names and the allowable content of literal-4",
+      "argument": "(a) The accepted form needs a literal-4 or a literal-9 whose content the implementor allows (GR5; GR17 says the same of literal-9), so an alphanumeric or national literal may be refused for its content. (b) A numeric literal in either place is refused by every implementation; the named tests show that, the first with 1.5, which cannot be read as an external-locale-name.",
+      "refusal": [
+        "g2spn02-locale-literal-numeric",
+        "g2spn03-order-table-literal-numeric",
+        "locale_literal_boolean",
+        "order_table_literal_boolean"
+      ],
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-27.jsonl"
+    },
+    "2002-SR-13.16.38.2-31": {
+      "citation": "§2002:12.2.6.3 GR5",
+      "quote": "The implementor specifies the allowable external-locale-names and the allowable content of literal-4",
+      "argument": "(a) The accepted form, a PICTURE clause with LOCALE and a locale-name, needs a LOCALE clause that defines the name, whose external-locale-name or literal is the implementor's. (b) A locale-name that no LOCALE clause defines is refused by every implementation; the named test shows that.",
+      "refusal": [
+        "picture_of_an_undefined_locale_name"
+      ],
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-27.jsonl"
+    },
+    "2002-GR-7.2.15.2-2": {
+      "citation": "§2002:7.2.15.2 GR1",
+      "quote": "Whether the compiler produces a source listing is implementor defined",
+      "argument": "The rule gives the default of a directive whose one effect is on the source listing: GR3, GR4 and GR5 say which lines are listed. No output of the run unit depends on it, a compiler that produces no listing ignores the directive (GR1), and no text gives the form of a listing.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-27.jsonl"
+    },
+    "2002-AR-15.76.2-3": {
+      "citation": "§2002:12.2.6.3 GR5",
+      "quote": "The implementor specifies the allowable external-locale-names and the allowable content of literal-4",
+      "argument": "The missing locale: a program must name a locale in SPECIAL-NAMES, and which names or literals are allowed there, and so whether a locale is absent at run time or the clause is refused, is the implementor's. The user and system default locales always exist, so they raise nothing. The refusal side is portable and is covered: a locale-name-1 that SPECIAL-NAMES does not declare is illegal whatever locales exist.",
+      "refusal": [
+        "2002-AR-15_76_2-3-2"
+      ],
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-FMT-11.8.5.1": {
+      "citation": "§2002:11.8.5.3 GR2",
+      "quote": "The meaning of the entry convention specified by entry-convention-name-1 is implementor-defined",
+      "argument": "The format has no form without an entry-convention-name, and the text gives no name, so no legal use can be written portably. The refusal side is portable: the clause without a name, and the clause with a literal for the name, fit no format whatever names exist.",
+      "refusal": [
+        "entry_convention_without_a_name"
+      ],
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-FMT-8.8.4.1.5.1": {
+      "citation": "§2002:12.2.6.2 SR8",
+      "quote": "The implementor shall specify the names that are available for switch-name-1, feature-name-1, and device-name-1",
+      "argument": "The condition-name of a switch-status condition exists only through a switch-name in SPECIAL-NAMES, and the names are the implementor's (as in the ruling of 2002-SR-8.8.4.1.5-p1). The refusal side is portable: a condition-name declared nowhere is refused whatever switches exist.",
+      "refusal": [
+        "switch_condition_without_its_declaration"
+      ],
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-11.8.5.3-1": {
+      "citation": "§2002:11.8.5.3 GR2",
+      "quote": "The meaning of the entry convention specified by entry-convention-name-1 is implementor-defined",
+      "argument": "The rule says what the clause specifies, and every use of the clause must write a name the implementor defines. No name is common to two implementations. The refusal of a clause without a name belongs to the format (2002-FMT-11.8.5.1); a violation of this rule cannot be written, as it states a meaning.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-12.2.5.3-2": {
+      "citation": "§2002:12.2.5.3 GR2",
+      "quote": "Computer-name-1 may provide a means for identifying equipment configuration, in which case computer-name-1 and its implied configuration are specified by each implementor",
+      "argument": "The rule permits the implementor to attach a configuration to a computer-name. A computer-name without one and a computer-name with one both conform, and no statement reads the configuration. No rule of the text makes a computer-name illegal: how a system-name is formed may be restricted by the implementor (§2002:8.3.1.1.2), so there is nothing to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-12.2.6.3-15": {
+      "citation": "§2002:9.2.5",
+      "quote": "the position of the visible cursor at the time the operator presses the terminator key or a function key",
+      "argument": "The initial position shows on the screen only, and the update takes place on a successful ACCEPT, which an operator ends; after an unsuccessful one the locator is undefined (same paragraph), so the ACCEPT that ends by itself with CRT status 8000 shows nothing either. A program without an operator cannot reach the effect. The rule states run-time behavior, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-12.2.6.3-3": {
+      "citation": "§2002:12.2.6.3 GR3",
+      "quote": "The implementor defines which external switches may be referenced by the SET statement",
+      "argument": "Every use names a switch the implementor defines and a switch that SET may change, and an implementor may allow none. SET of a mnemonic-name declared nowhere is refused everywhere, but by 14.8.35.2 SR5, not by this rule.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-12.2.6.3-4": {
+      "citation": "§2002:12.2.6.3 GR4",
+      "quote": "The implementor defines the scope (program, run unit, etc.) of each external switch and any facility external to COBOL that may be used to modify the status of an external switch",
+      "argument": "The rule is the implementor's duty alone. A program that shows the scope of one switch shows the implementor's choice, and it needs a switch-name to be written. Nothing in the rule can be violated in source text.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-12.3.4.11.3-4": {
+      "citation": "§2002:12.3.4.11.3 GR4",
+      "quote": "that associated with feature-name-1 by the implementor",
+      "argument": "Any use writes a feature-name the implementor defines, and by GR1 the method is not reflected in the record area or the record size, so even with a name the program sees nothing. A name the implementor does not define is unknown to a portable program, so no refusal can be stated.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-13.16.12.3-1": {
+      "citation": "§2002:13.3.4.3 GR4",
+      "quote": "The report writer logical record structure of the file associated with file-name-1 is defined by the implementor",
+      "argument": "The CODE characters stand on the report medium only. A program that reads the report file back must describe records whose structure (control characters, length, delimiters) the implementor defines, so the characters it finds first are not fixed by the text. The effects a program sees without the medium are the subject of GR2 and GR3, which have tests of their own. The rule states what is written, so there is no violation to refuse. The annex says the same of reading the file by a second description: \"If your system allows reading of the report file\" (§2002:E.18.2.3).",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-13.16.22.3-10": {
+      "citation": "§2002:13.16.22.3 GR10",
+      "quote": "The implementor shall specify the representation produced as a result of processing the FORMAT clause",
+      "argument": "A duty on the implementor to document. The representation may even be the internal one, so nothing a program reads is excluded; the round trip a program can see is GR11, a row of its own. No source text violates it.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-13.16.32.3-8": {
+      "citation": "§2002:13.16.32.3 GR1",
+      "quote": "There is not necessarily any relationship between the size of the logical page and the size of a physical page",
+      "argument": "The spacing between logical pages is on the printed medium only. LINAGE-COUNTER restarts at 1 on each page and holds nothing of lines between pages, and no statement reads the medium's pages. The rule states a layout, so no source text violates it.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-13.3.4.3-4": {
+      "citation": "§2002:13.3.4.3 GR4",
+      "quote": "The report writer logical record structure of the file associated with file-name-1 is defined by the implementor",
+      "argument": "The rule itself gives the structure to the implementor. A test that reads the report back shows the choice. Nothing in source text can violate it.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-14.1.3-13": {
+      "citation": "§2002:14.1.3 GR13",
+      "quote": "the implementor shall specify the restrictions and mechanisms for all supported language products",
+      "argument": "The rule applies to a runtime element that is not COBOL. No portable program contains one, and an implementation need support no other language. There is nothing to refuse, since the compiler does not see the other element.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-14.1.3-7": {
+      "citation": "§2002:14.1.3 GR7",
+      "quote": "The initial value of the returning item, data-name-2, is undefined",
+      "argument": "The value before the first store is undefined. Any output a program printed would be one of the results the text allows, so no output separates a conforming compiler from another. Reading it is not a violation of a syntax rule, so there is nothing to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-14.5.1-p5": {
+      "citation": "§2002:14.5.1 p5",
+      "quote": "the requirements for the relationship and interaction between the COBOL and the non-COBOL modules are defined by the implementor",
+      "argument": "The rule needs a module of another language, which no portable suite can supply, and gives its behavior to the implementor.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-14.5.10-2": {
+      "citation": "§2002:A.1.2.3 GR4",
+      "quote": "shall have been previously defined to the message control system (MCS)",
+      "argument": "The effect is in the queues after the run unit has ended. A queue exists only if it was defined to the message control system outside COBOL, and a second run unit is needed to look at it; a program without a defined queue gets a status that says so and transfers no message. The rule states run-time behavior, so there is nothing to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-14.5.11-p2": {
+      "citation": "§2002:14.5.11 p2",
+      "quote": "if such a capability exists within the operating system",
+      "argument": "The indication goes to the operating system after the last statement of the run unit, it is conditional on a capability, and its form is not given. No program sees its own termination code.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-14.5.12.1-p6": {
+      "citation": "§2002:14.5.12.1 p6",
+      "quote": "The implementor defines the action to be taken, the fatality, and when the exception is raised",
+      "argument": "No EC-IMP name exists until an implementor makes one, so none can be written portably. The refusal side is portable: an exception-name that does not start with EC-IMP- or EC-USER- and is not in table 14 cannot be an implementor's name, so >>TURN EC-WIDGET is illegal on every implementation (7.2.19.2 SR2).",
+      "refusal": [
+        "exception_name_of_no_standard_and_no_implementor_form"
+      ],
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-14.5.12.1.2-5": {
+      "citation": "§2002:14.5.12.1.2 GR5",
+      "quote": "the implementor defines whether or not execution will continue, how it will continue, and how any receiving operands are affected",
+      "argument": "The three things a program could look at, that it goes on, where, and the receiving items, are each given to the implementor. Any output a program printed would be one of the results the text allows, so no output separates a conforming compiler from another. Not enabling the check is legal, so there is nothing to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-14.5.12.1.2-p2": {
+      "citation": "§2002:14.5.12.1.2 p2",
+      "quote": "the implementor is not required to produce executable code",
+      "argument": "The rule permits a compiler to refuse such a program and permits it to compile it. Both outcomes conform, so neither acceptance nor refusal can be asked for.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-14.5.8-2": {
+      "citation": "§2002:14.5.8 GR2",
+      "quote": "the alignment of the data is specified by the implementor",
+      "argument": "A program sees the value of a floating-point item and never its alignment, and MOVE of an exact value gives the value under every alignment. The rule fixes nothing beyond the duty, so nothing violates it.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-14.8.10.3-10": {
+      "citation": "§2002:14.8.10.3 GR7",
+      "quote": "the implementor's standard display device is used",
+      "argument": "Whether vertical positioning applies depends on the device, and which device DISPLAY uses is the implementor's. What the device does with positioning is no value the program reads. The rule tells the device handling what to ignore, so there is nothing to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-14.8.13.3-4": {
+      "citation": "§2002:14.8.13.3 GR4",
+      "quote": "execution continues in the activating element in an implementor-defined fashion",
+      "argument": "The rule applies to a caller that is not COBOL and lets the implementor say what follows.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-14.8.27.3-11": {
+      "citation": "§2002:14.8.27.3 GR11",
+      "quote": "The results of executing the following sequence of PERFORM statements are undefined",
+      "argument": "The program that does this has undefined results, which can include no output at all; the clause that no exception condition is set cannot be asked for, since nothing after the sequence is defined, not even that a later statement runs. Any output a program printed would be one of the results the text allows, so no output separates a conforming compiler from another. The sequence is not a syntax error, so nothing requires a refusal.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-14.8.30.3-6": {
+      "citation": "§2002:14.8.30.3 GR6",
+      "quote": "the content of the bytes that extend beyond the end of record-name-1 are undefined",
+      "argument": "The rule is about the bytes beyond record-name-1 only, and they are undefined. Any output a program printed would be one of the results the text allows, so no output separates a conforming compiler from another. The bytes within the record come back by the rules of RELEASE and RETURN, which are rows of their own.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-14.8.33.3-15": {
+      "citation": "§2002:14.8.33.3 GR15",
+      "quote": "the content of the bytes that extend beyond the end of record-name-1 are undefined",
+      "argument": "The rule is about the bytes beyond record-name-1 only, and they are undefined. Any output a program printed would be one of the results the text allows, so no output separates a conforming compiler from another. The number of bytes written is the matter of the RECORD clause rules.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-14.8.35.3-4": {
+      "citation": "§2002:12.2.6.2 SR8",
+      "quote": "The implementor shall specify the names that are available for switch-name-1, feature-name-1, and device-name-1",
+      "argument": "Changing a switch and reading it back needs a switch-name in SPECIAL-NAMES, which only the implementor can give, and 12.2.6.3 GR3 lets the implementor say which switches SET may reference. The refusal side belongs to 14.8.35.2 SR5: a mnemonic-name declared nowhere (our compiler: COBOL1757).",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-14.8.36.3-4": {
+      "citation": "§2002:14.8.36.3 GR4",
+      "quote": "the order of return of these records or the relative order of the contents of these table elements is undefined",
+      "argument": "A program can print the records of equal keys, but both orders conform. That all of them return is a rule of the sort operation, not of this one. Any output a program printed would be one of the results the text allows, so no output separates a conforming compiler from another. Leaving DUPLICATES out is legal.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-14.8.38.3-2": {
+      "citation": "§2002:14.8.38.3 GR2",
+      "quote": "if such a capability exists within the operating system",
+      "argument": "As for 2002-GR-14.5.11-p2: the indication follows the end of the run unit, depends on a capability of the operating system, and has no form in the text. That the ERROR phrase is accepted belongs to the format.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-14.8.38.3-4": {
+      "citation": "§2002:14.8.38.3 GR4",
+      "quote": "if such a capability exists within the operating system unless error termination has been indicated by an implementor-defined mechanism",
+      "argument": "The indication follows the end of the run unit, depends on the operating system and on a mechanism of the implementor, and no statement can read it.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-14.8.38.3-5": {
+      "citation": "§2002:14.8.38.3 GR5",
+      "quote": "Any constraints on the value of literal-1 or the contents of the data item referenced by identifier-1 are defined by the implementor",
+      "argument": "The value is received by the operating system after the run unit has ended; no program reads it, and which values are allowed is the implementor's, so even the choice of a legal literal is not portable. A literal with decimals and an identifier of another description are illegal everywhere, but by §2002:14.8.38.2 SR2 and SR3, which have rows of their own.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-14.8.44.3-18": {
+      "citation": "§2002:14.8.44.3 GR18",
+      "quote": "the result of the execution of this statement is undefined, even if they are defined by the same data description entry",
+      "argument": "The overlapping operands make the whole result undefined. Any output a program printed would be one of the results the text allows, so no output separates a conforming compiler from another. The text makes it a matter of execution, not a syntax error, so a compiler may accept it.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-14.8.47.3-12": {
+      "citation": "§2002:14.8.47.3 GR12",
+      "quote": "the content of the bytes that extend beyond the end of record-name-1 are undefined",
+      "argument": "The rule is about the bytes beyond record-name-1 only, and they are undefined. Any output a program printed would be one of the results the text allows, so no output separates a conforming compiler from another. The size of the record written is tested under 2002-GR-13.16.41.3-2.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-14.8.47.3-15": {
+      "citation": "§2002:14.8.47.3 GR15",
+      "quote": "for the case where resources needed to write a record are locked by another run unit",
+      "argument": "The phrase acts only on a lock held by another run unit, and no COBOL statement starts a second run unit; a second file connector of the same run unit is not the case named. A WRITE with RETRY that meets no lock behaves as one without the phrase. The RETRY rules themselves are observed through READ and REWRITE, where a second connector can hold the lock.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-14.8.47.3-19": {
+      "citation": "§2002:9.1.12.5 GR3",
+      "quote": "The implementor specifies the manner in which these boundaries are defined",
+      "argument": "Status 34 needs a sequential file at its boundary, and where the boundary lies, or that there is one below the capacity of the machine, is the implementor's. A loop that writes until 34 has no portable end. (The relative key case is status 24, another rule.)",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-14.8.5.3-10": {
+      "citation": "§2002:14.8.5.3 GR10",
+      "quote": "the effects of the CANCEL statement are implementor-defined",
+      "argument": "The rule needs a program that is not COBOL and gives the effect to the implementor.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-3.1.8-1": {
+      "citation": "§2002:3.1.8 GR1",
+      "quote": "documented language elements not defined in this International Standard",
+      "argument": "The item says what a nonstandard extension is. An implementation may have none, and the text does not say that an undocumented or documented extension must be accepted or refused by any given program, so neither can be asked for. The duty is on the documentation.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-3.1.8-2": {
+      "citation": "§2002:3.1.8 GR2",
+      "quote": "standard support for that element is not claimed by the implementor",
+      "argument": "The item classes the different behavior of an optional element as an extension when support is not claimed. The claim is a statement in the documentation, and with and without it a program may behave differently and conform.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-3.1.8-3": {
+      "citation": "§2002:3.1.8 GR3",
+      "quote": "an implementor-defined mechanism exists for selection of the nonstandard behavior",
+      "argument": "The item is a condition on the implementor's documentation and options. The mechanism is outside the source text, and an implementation with no such behavior has none. That the standard behavior is present is what every other row of the suite asks.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-7-p6": {
+      "citation": "§2002:7 p6",
+      "quote": "The implementor defines the stage during which actions associated with listings, if any, take place",
+      "argument": "The rule is about the stage of listing, and there may be no listing. The compiled program is the same for every stage.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-7.2.15.2-3": {
+      "citation": "§2002:7.2.15.2 GR1",
+      "quote": "Whether the compiler produces a source listing is implementor defined",
+      "argument": "The effect is a line of the listing, which need not exist and which no program reads; without a listing the directive shall be ignored.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-7.2.16.3-2": {
+      "citation": "§2002:7.2.15.2 GR1",
+      "quote": "Whether the compiler produces a source listing is implementor defined",
+      "argument": "The page ejection is in the listing only. Without a listing the PAGE directive has no effect (7.2.16.3 GR3), which leaves the compiled program the same in both cases.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-7.2.8.2-3": {
+      "citation": "§2002:7.2.8.2 GR3",
+      "quote": "may also be used by the implementor to determine other details needed to interact with a function, method, or program",
+      "argument": "The rule is a permission. A compiler that uses the directive for further details and one that does not both conform, and the details are not named.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-8.1.1-p5": {
+      "citation": "§2002:8.1.1 p5",
+      "quote": "an implementor may recognize a combination of characters from the computer's alphanumeric coded character set and the computer's national coded character set",
+      "argument": "A permission, with rules the implementor states. An alphanumeric item holding such data and one that does not recognize it both conform.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-8.1.2.1-2": {
+      "citation": "§2002:8.1.2.1 GR2",
+      "quote": "the implementor shall specify the control functions or other mechanism for distinguishing alphanumeric characters from national characters",
+      "argument": "The rule applies only where the implementor maps the repertoire to mixed sets, and then it is a duty to document the control functions, which are not part of the syntax.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-8.1.2.1-5": {
+      "citation": "§2002:8.1.2.1 GR5",
+      "quote": "substitute graphics may be specified by the implementor to replace the characters not represented",
+      "argument": "A permission for an implementation that lacks a graphic. The substitute is the implementor's, and an implementation with all graphics has none, so no source text can use one or be refused for it.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-8.13-p5": {
+      "citation": "§2002:8.13 p5",
+      "quote": "The implementor shall provide a mechanism that allows the user to specify whether to flag differences in prototypes and definitions",
+      "argument": "The mechanism is outside the source text and is not named, and the user chooses whether it flags. With the flagging off a difference may pass and with it on it is reported, so neither outcome can be asked of a program.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-8.2-p11": {
+      "citation": "§2002:12.2.6.3 GR5",
+      "quote": "The implementor specifies the allowable external-locale-names and the allowable content of literal-4",
+      "argument": "A locale that is not found, or whose content is invalid, can be reached only through a name or literal the implementor allows and through the state of the machine; for any literal a compiler may refuse the clause instead. The default locales a portable program can use are found.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-8.2-p14": {
+      "citation": "§2002:8.2 p14",
+      "quote": "may include categories and cultural elements not used by COBOL",
+      "argument": "A permission about elements COBOL does not use, so by its own words no COBOL statement shows them. That LC_ALL sets the categories COBOL uses is shown by the rows of SET.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-8.2.1-p1": {
+      "citation": "§2002:8.2.1 p1",
+      "quote": "These and other relevant locale fields are defined in ISO/IEC 9945-2",
+      "argument": "The paragraph names the fields so that other rules can refer to them. Their values are those of a locale, whose names the implementor allows (12.2.6.3 GR5), and their use is stated by the rules of editing and of LOCALE-DATE and LOCALE-TIME, which have rows of their own. A program cannot name a field.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-8.3.1.1.1.16-p1": {
+      "citation": "§2002:12.2.6.2 SR8",
+      "quote": "The implementor shall specify the names that are available for switch-name-1, feature-name-1, and device-name-1",
+      "argument": "A legal mnemonic-name needs a device-name, feature-name or switch-name of the implementor. The refusal side is portable: a mnemonic-name that no SPECIAL-NAMES entry establishes is illegal whatever names exist.",
+      "refusal": [
+        "display_upon_an_undeclared_mnemonic_name"
+      ],
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-8.3.1.1.2-p3": {
+      "citation": "§2002:12.2.6.2 SR8",
+      "quote": "The implementor shall specify the names that are available for switch-name-1, feature-name-1, and device-name-1",
+      "argument": "The rule binds the implementor's own lists of names: one name shall not be in two of them. The names are not in the text, so no program can write one in two roles, and a program that did would name something undefined on most implementations.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-8.3.1.1.2.1-p1": {
+      "citation": "§2002:7.2.8.2 GR2b",
+      "quote": "in a manner defined by the implementor",
+      "argument": "The names and the mapping are the implementor's. The only convention the text names is COBOL, which is not a call-convention-name-1. Which other word an implementation does not know cannot be said portably, so no refusal can be stated.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-8.3.1.1.2.4-p1": {
+      "citation": "§2002:12.2.6.2 SR8",
+      "quote": "The implementor shall specify the names that are available for switch-name-1, feature-name-1, and device-name-1",
+      "argument": "The paragraph is a definition, and each use needs a device-name the implementor gives. The text names none, and a word unknown on every implementation cannot be stated.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-8.3.1.1.2.5-p1": {
+      "citation": "§2002:11.8.5.3 GR2",
+      "quote": "The meaning of the entry convention specified by entry-convention-name-1 is implementor-defined",
+      "argument": "A definition of a kind of name whose members and meaning are the implementor's. No name can be written portably, and none can be called undefined on every implementation. The clause without a name is refused under 2002-FMT-11.8.5.1.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-8.3.1.1.2.7-p1": {
+      "citation": "§2002:12.2.6.2 SR8",
+      "quote": "The implementor shall specify the names that are available for switch-name-1, feature-name-1, and device-name-1",
+      "argument": "The paragraph is a definition, and each use needs a feature-name the implementor gives. The text names none, and a word unknown on every implementation cannot be stated.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-8.5.1.5.4-p2": {
+      "citation": "§2002:8.5.1.5.4",
+      "quote": "certain uses of data in such constructs as arithmetic operations or subscripting may be facilitated if the data is stored so as to be aligned on these natural boundaries",
+      "argument": "(a) The paragraph says that some uses \"may be facilitated\" by alignment and that \"additional machine operations might be required\" without it: a cost, never a result. Which boundaries are natural, and how many machine operations an access takes, is the implementor's; COBOL gives no statement that reads an address boundary or counts operations. What SYNCHRONIZED does to a value that a program can see is stated by the rules of that clause and has its own rows. (b) The text defines a term and forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-8.5.1.5.4-p3": {
+      "citation": "§2002:8.5.1.5.4",
+      "quote": "Data items that are aligned on these natural boundaries in such a way as to avoid such additional machine operations are defined to be synchronized",
+      "argument": "(a) The paragraph defines the word \"synchronized\" by the machine operations avoided. Which boundaries are natural, and how many machine operations an access takes, is the implementor's; COBOL gives no statement that reads an address boundary or counts operations. What SYNCHRONIZED does to a value that a program can see is stated by the rules of that clause and has its own rows. (b) The text defines a term and forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-8.5.1.5.4-p5": {
+      "citation": "§2002:8.5.1.5.4",
+      "quote": "Each implementor who provides for special types of alignment shall specify the precise interpretations that are to be made",
+      "argument": "(a) The paragraph applies only to an implementor \"who provides for special types of alignment\" and asks him to describe them. An implementation may provide none, and what a group with such items then holds is what he describes. Which boundaries are natural, and how many machine operations an access takes, is the implementor's; COBOL gives no statement that reads an address boundary or counts operations. What SYNCHRONIZED does to a value that a program can see is stated by the rules of that clause and has its own rows. (b) The text defines a term and forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-8.8.4.1.1.6.2-p4": {
+      "citation": "§2002:12.2.6.3 GR5",
+      "quote": "The implementor specifies the allowable external-locale-names and the allowable content of literal-4",
+      "argument": "(a) The exception exists only when the locale does not define a collating sequence for all characters of the operands. The standard defines no locale and no character that a locale lacks; the default locale and every named one are the implementor's. A program can therefore not write operands for which the condition must exist, nor operands for which it must not. (b) The condition depends on a locale at run time; it forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-9.1.12-T1.7": {
+      "citation": "§2002:9.1.12.9 GR1",
+      "quote": "The value of x is defined by the implementor",
+      "argument": "(a) The row ties EC-I-O-IMP to status 9x. When such a status arises, and which one, is the implementor's; an implementation may have none. No program can cause the condition on every implementation. (b) The rule is a table of values and forbids no source text, so there is no violation to refuse. A program may write EC-I-O-IMP in a USE or TURN; that the name is accepted belongs to the exception-name table's own row.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-9.1.14-p3": {
+      "citation": "§2002:9.1.14",
+      "quote": "their interaction with COBOL file sharing is defined by the implementor",
+      "argument": "(a) The paragraph is about facilities outside COBOL (a job control language, another programming language). A COBOL program cannot use one portably, and what follows if one is used is the implementor's. (b) It states a permission about something that is not source text, so no source program violates it and there is nothing to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-9.1.14-p4": {
+      "citation": "§2002:9.1.14",
+      "quote": "The implementor shall specify which devices allow concurrent access to a physical file",
+      "argument": "(a) The requirement is on where the physical file resides. The device behind an ASSIGN operand is the implementor's, and so is the list of devices that allow concurrent access. A program cannot name a device that has the property, or one that lacks it. That two connectors can hold the file on a device that has it is shown by the rows of the sharing modes. (b) The violation, a shared file on another device, is not visible in source text, so no compiler can be required to refuse it; and what the OPEN then reports is not stated.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-A-p1": {
+      "citation": "§2002:A",
+      "quote": "It provides the ability to communicate through a message control system (MCS) with communication devices",
+      "argument": "(a) The paragraph says what the facility is for. That messages can be accessed, processed and created is what the entries and statements of A.1 and A.2 do, and each has its own rows. A message that arrives, or is delivered, needs a queue, a source or a destination known to the MCS, which the implementor's environment provides. (b) It forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-A.1.2.3-1": {
+      "citation": "§2002:A.1.2.3 GR1",
+      "quote": "This information does not come from the terminal as part of the message",
+      "argument": "(a) The rule says what the information in the CD is and between whom it passes. What a program can see of it, the record area, the keys and their values, is stated by the general rules that define the area and by tables A.1 and A.2, which have their own rows. That a value did not come from the terminal is not visible in the value. (b) The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-A.1.2.3-10": {
+      "citation": "§2002:A.2.5.3 GR5",
+      "quote": "The conditions under which data is not made available are defined by the implementor",
+      "argument": "(a) The symbolic source is provided when a message is transferred. Whether a queue is known, holds a message, and who sent it, is the MCS's environment. A program cannot put a message in a queue portably: the names and the way a destination feeds a queue are not in the standard. A program that tests the source only when data came would pass on every implementation, right or wrong, on which none comes. (b) The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-A.1.2.3-15": {
+      "citation": "§2002:A.1.2.3 GR15",
+      "quote": "The nature of the output CD information is such that it is not sent to the terminal",
+      "argument": "(a) The rule says what the information in the CD is and between whom it passes. What a program can see of it, the record area, the keys and their values, is stated by the general rules that define the area and by tables A.1 and A.2, which have their own rows. That a value did not come from the terminal is not visible in the value. That it is not sent to the terminal could be seen only at the terminal. (b) The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-A.1.2.3-23": {
+      "citation": "§2002:A.1.2.3 GR23",
+      "quote": "The input-output CD information constitutes the communication between the MCS and the program about the message being handled",
+      "argument": "(a) The rule says what the information in the CD is and between whom it passes. What a program can see of it, the record area, the keys and their values, is stated by the general rules that define the area and by tables A.1 and A.2, which have their own rows. That a value did not come from the terminal is not visible in the value. (b) The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-A.1.2.3-30": {
+      "citation": "§2002:A.1.2.3 GR30",
+      "quote": "When the INITIAL clause is specified for an input-output CD and the program is scheduled by the MCS",
+      "argument": "(a) Scheduling is an act of the MCS's environment: the standard gives a program no means to be scheduled, and a program that is started in another way is under GR31, which has its own row and tests. (b) The violation is a change of the terminal name during a scheduled run, not source text; a compiler cannot know how the program will be started, so it cannot be required to refuse it.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-A.1.2.3-7": {
+      "citation": "§2002:A.1.2.3 GR7",
+      "quote": "If the MCS attempts to schedule a program lacking an INITIAL clause, the results are undefined",
+      "argument": "(a) The results are undefined, and the attempt is an act of the MCS's environment that no program can cause. (b) A program without the INITIAL clause is legal, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-A.2.5.3-3": {
+      "citation": "§2002:A.2.5.3 GR5",
+      "quote": "The conditions under which data is not made available are defined by the implementor",
+      "argument": "(a) The rule tells how a message is placed in the receiving area. Whether a queue is known and holds a message is the MCS's environment, and the standard gives a program no portable way to put a message in a queue. A program that looks at the area only when data came passes on every implementation on which none comes. The rule says nothing of the area when no data is made available. (b) The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-A.2.5.3-9": {
+      "citation": "§2002:A.2.5.3 GR5",
+      "quote": "The conditions under which data is not made available are defined by the implementor",
+      "argument": "(a) The rule tells how a segment is placed in the receiving area. Whether a queue is known and holds a message is the MCS's environment, and the standard gives a program no portable way to put a message in a queue. A program that looks at the area only when data came passes on every implementation on which none comes. The rule says nothing of the area when no data is made available. (b) The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-A.2.6-p1": {
+      "citation": "§2002:A.2.6",
+      "quote": "to be released to one or more output queues maintained by the message control system (MCS)",
+      "argument": "(a) The queues are maintained by the MCS. A program has no statement that looks at an output queue: ACCEPT MESSAGE COUNT and RECEIVE look at input queues, and how a destination is tied to one is not in the standard. The status that a SEND reports has its own rows (A.1.2.3 GR21, A.2.6.3 GR4). (b) The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-A.2.6.3-10": {
+      "citation": "§2002:A.2.6.3 GR10",
+      "quote": "The MCS will recognize these indications and establish whatever is necessary to maintain segment, message, or group control",
+      "argument": "(a) EGI, EMI and ESI tell the MCS that a group, a message or a segment is complete. A program would see it in the END KEY of a RECEIVE, or in the keys of a PURGE (error key 4, status 70), and both need a queue or a destination known to the MCS, which the text does not give. \"Whatever is necessary\" is left to the MCS. (b) The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-A.2.6.3-13": {
+      "citation": "§2002:A.2.6.3 GR13",
+      "quote": "the ADVANCING phrase and the REPLACING phrase, if specified, are ignored by the MCS",
+      "argument": "(a) The two phrases act on the lines of a device only. What a communication device shows is outside every program: the statement returns only the status and error keys, whose values are in tables A.1 and A.2, and no key depends on this rule. A SEND in which they are ignored and one in which they are obeyed return the same keys. (b) The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-A.2.6.3-14": {
+      "citation": "§2002:A.2.6.3 GR14",
+      "quote": "automatic advancing will be provided by the implementor to act as if the user had specified AFTER ADVANCING 1 LINE",
+      "argument": "(a) The advancing happens on a device where vertical positioning is applicable; whether a destination is one is not known to a program. What a communication device shows is outside every program: the statement returns only the status and error keys, whose values are in tables A.1 and A.2, and no key depends on this rule. (b) The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-A.2.6.3-15": {
+      "citation": "§2002:A.2.6.3 GR15a",
+      "quote": "characters transmitted to the communication device are repositioned vertically downward",
+      "argument": "(a) Items a) to f) say where characters stand on a device; b) is undefined and c) is the implementor's. What a communication device shows is outside every program: the statement returns only the status and error keys, whose values are in tables A.1 and A.2, and no key depends on this rule. (b) The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-A.2.6.3-17": {
+      "citation": "§2002:A.2.6.3 GR17",
+      "quote": "When a receiving communication device does not support the replacement of characters",
+      "argument": "(a) The effect is how characters look on a line of such a device, and which devices are such is not known to a program. What a communication device shows is outside every program: the statement returns only the status and error keys, whose values are in tables A.1 and A.2, and no key depends on this rule. (b) The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-A.2.6.3-2": {
+      "citation": "§2002:A.2.6.3 GR2",
+      "quote": "each message or message segment will begin on the next available character position of the communication device",
+      "argument": "(a) The effect is a position on a device for variable-length messages, and which devices are such is not known to a program. What a communication device shows is outside every program: the statement returns only the status and error keys, whose values are in tables A.1 and A.2, and no key depends on this rule. (b) The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-A.2.6.3-5": {
+      "citation": "§2002:A.2.6.3 GR5",
+      "quote": "The effect of having special control characters within the content of the data item referenced by identifier-1 is undefined",
+      "argument": "(a) The effect is undefined, and which characters are special to a device is not stated. (b) The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-A.2.6.3-7": {
+      "citation": "§2002:A.2.6.3 GR7",
+      "quote": "the disposition of a portion of a message that is not terminated by an EMI or EGI or that has not been eliminated by the execution of a PURGE statement is undefined",
+      "argument": "(a) The first sentence is undefined. The second says that the message \"shall not be sent to a destination\": that it did not arrive can be seen only at the destination, which is not a part of the program; no status key reports the sending. A PURGE reports whether a partial message exists (status 70, error key 4), by its own rules and for a destination known to the MCS only. (b) The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-A.2.6.3-8": {
+      "citation": "§2002:A.2.6.3 GR8",
+      "quote": "only subsequent execution of SEND statements in the same run unit shall cause the remaining portion of the message to be released",
+      "argument": "(a) To break the rule another run unit must complete the message, and that it did must be seen in what a destination received. A program can neither start a second run unit portably nor look at a destination. That a later SEND of the same run unit can go on with the message changes no key. (b) The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-B.1-p1": {
+      "citation": "§2002:B.1",
+      "quote": "The following is a list of the language elements within this International Standard that depend on implementor definition to complete the specification of the elements",
+      "argument": "(a) The paragraph introduces a list and defines \"required\", \"optional\" and \"conditionally required\" for it. The duty is on the implementor's definition and documentation, not on a program's result; each element of the list has its own row at the rule that leaves it open. (b) It forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-B.3-7": {
+      "citation": "§2002:B.3",
+      "quote": "If positioning is not applicable on the hardware device, the operating system will ignore the positioning specified or implied by the DISPLAY statement",
+      "argument": "(a) Whether positioning is applicable on the device that a DISPLAY goes to is the device's, and what is ignored is a position on it. DISPLAY returns nothing to the program. (b) The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-B.3-p2": {
+      "citation": "§2002:B.3",
+      "quote": "A processor-dependent element may relate to capability or functionality of hardware or of software, or both",
+      "argument": "(a) The paragraph introduces the list and says what \"processor-dependent\" means. It states no result of any element; each element has its own rows. (b) It forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-C.2.1-T1.11": {
+      "citation": "§2002:8.1.2.1 GR4a",
+      "quote": "A character in Annex C is included in the set of extended letters if it exists in the implementor-defined compile-time coded character set",
+      "argument": "(a) The row lists the Oriya characters permitted in user-defined words. Such a character is an extended letter only if it exists in the implementor-defined compile-time coded character set, so a program that uses one compiles only where the set has it. (b) U+0B70 (isshar) is a character of the script and is in no range of Annex C, so it is an extended letter on no implementation and a word that holds it is illegal everywhere, whatever the character set. The refusal program shows it.",
+      "refusal": [
+        "2002-GR-C_2_1-T1_11-3"
+      ],
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-C.2.1-T1.19": {
+      "citation": "§2002:8.1.2.1 GR4a",
+      "quote": "A character in Annex C is included in the set of extended letters if it exists in the implementor-defined compile-time coded character set",
+      "argument": "(a) The row lists the Georgian characters permitted in user-defined words. Such a character is an extended letter only if it exists in the implementor-defined compile-time coded character set, so a program that uses one compiles only where the set has it. (b) U+10FB (paragraph separator) is a character of the script and is in no range of Annex C, so it is an extended letter on no implementation and a word that holds it is illegal everywhere, whatever the character set. The refusal program shows it.",
+      "refusal": [
+        "2002-GR-C_2_1-T1_19-3"
+      ],
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-C.2.1-T1.24": {
+      "citation": "§2002:8.1.2.1 GR4a",
+      "quote": "A character in Annex C is included in the set of extended letters if it exists in the implementor-defined compile-time coded character set",
+      "argument": "(a) The row lists the Hangul characters permitted in user-defined words. Such a character is an extended letter only if it exists in the implementor-defined compile-time coded character set, so a program that uses one compiles only where the set has it. (b) U+3131 (compatibility letter kiyeok) is a character of the script and is in no range of Annex C, so it is an extended letter on no implementation and a word that holds it is illegal everywhere, whatever the character set. The refusal program shows it.",
+      "refusal": [
+        "2002-GR-C_2_1-T1_24-3"
+      ],
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-C.2.1-T1.5": {
+      "citation": "§2002:8.1.2.1 GR4a",
+      "quote": "A character in Annex C is included in the set of extended letters if it exists in the implementor-defined compile-time coded character set",
+      "argument": "(a) The row lists the Hebrew characters permitted in user-defined words. Such a character is an extended letter only if it exists in the implementor-defined compile-time coded character set, so a program that uses one compiles only where the set has it. (b) U+05F3 (geresh) is a character of the script and is in no range of Annex C, so it is an extended letter on no implementation and a word that holds it is illegal everywhere, whatever the character set. The refusal program shows it.",
+      "refusal": [
+        "2002-GR-C_2_1-T1_5-3"
+      ],
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-RV-15.3.1-2": {
+      "citation": "§2002:15.3.1",
+      "quote": "the result of an equivalent arithmetic expression is implementor-defined if one or more of the following apply",
+      "argument": "(a) The rule lists the cases in which standard arithmetic does not fix the result: an argument, a part of the expression or the returned value is itself implementor-defined. It gives a program no value to expect. The other case, in which the value equals the expression, is rule 1 and has its own row. (b) It forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-RV-15.3.1-p4": {
+      "citation": "§2002:15.3.1",
+      "quote": "the characteristics and representation of the returned value are defined by the implementor",
+      "argument": "(a) How many digits the temporary item has and how it is held is the implementor's under native arithmetic. A program can see only the value, and that is the paragraph that follows (an approximation) or the rule of the function. (b) It forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-RV-15.3.1-p7": {
+      "citation": "§2002:15.3.1",
+      "quote": "its returned value is implementor-defined unless otherwise specified in the function definition",
+      "argument": "(a) Where a function's own definition fixes the value, that definition is the rule and has its own row; where it does not, the value is the implementor's. This paragraph adds no value of its own. (b) It forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-13.16.19.3-1": {
+      "citation": "§2002:13.16.19.3 GR1",
+      "quote": "When the ERASE clause is specified, a portion of the screen is cleared during the execution of a DISPLAY screen statement before data is transferred to the screen item",
+      "argument": "(a) The rule says only how the screen looks or sounds. §2002:B.3 item 1 makes the screen facility depend on the functionality of the processor, and nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen returns only the values of the TO and USING items, the CRT status and the cursor locator, and a DISPLAY screen returns only whether it was successful. The conditions that make a DISPLAY unsuccessful (§2002:14.8.10.3 GR18) concern the line, the column, the length and an overlap, and this rule changes none of them. A program that runs on an implementation that breaks the rule therefore gets the same values. (b) It is a general rule about the effect of a clause that the format allows; it forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-13.16.21.3-3": {
+      "citation": "§2002:13.16.21.3 GR3",
+      "quote": "A FOREGROUND-COLOR clause specified at the group level applies to each elementary screen item in that group",
+      "argument": "(a) The rule says only how the screen looks or sounds. §2002:B.3 item 1 makes the screen facility depend on the functionality of the processor, and nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen returns only the values of the TO and USING items, the CRT status and the cursor locator, and a DISPLAY screen returns only whether it was successful. The conditions that make a DISPLAY unsuccessful (§2002:14.8.10.3 GR18) concern the line, the column, the length and an overlap, and this rule changes none of them. A program that runs on an implementation that breaks the rule therefore gets the same values. (b) It is a general rule about the effect of a clause that the format allows; it forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-13.16.24.2-3": {
+      "citation": "§2002:13.16.24.2 GR3",
+      "quote": "The effect of the FULL clause is to reject the normal termination key unless that clause is satisfied",
+      "argument": "(a) The rule acts only while an operator keys data into an input field: it decides when a key ends the ACCEPT, what may be keyed, or what is transferred. A program has no portable way to supply keys; how a terminal is connected, and whether redirected input reaches a screen at all, belongs to the processor (§2002:B.3 item 1). The one ACCEPT screen that ends with no operator is the one with no input item at a valid position (CRT status 8000, §2002:9.2.3), and there the rule does not act. (b) It is a general rule about execution; it forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-13.16.24.2-4": {
+      "citation": "§2002:13.16.24.2 GR4",
+      "quote": "For fields that are both input and output, the FULL clause may be satisfied by the contents of the literal or identifier referenced in the FROM or USING clause, as well as operator keyed data",
+      "argument": "(a) The rule acts only while an operator keys data into an input field: it decides when a key ends the ACCEPT, what may be keyed, or what is transferred. A program has no portable way to supply keys; how a terminal is connected, and whether redirected input reaches a screen at all, belongs to the processor (§2002:B.3 item 1). The one ACCEPT screen that ends with no operator is the one with no input item at a valid position (CRT status 8000, §2002:9.2.3), and there the rule does not act. (b) It is a general rule about execution; it forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-13.16.24.2-6": {
+      "citation": "§2002:13.16.24.2 GR6",
+      "quote": "The specification of the FULL and REQUIRED clauses together requires that the field be entirely filled before the normal termination key has any effect",
+      "argument": "(a) The rule acts only while an operator keys data into an input field: it decides when a key ends the ACCEPT, what may be keyed, or what is transferred. A program has no portable way to supply keys; how a terminal is connected, and whether redirected input reaches a screen at all, belongs to the processor (§2002:B.3 item 1). The one ACCEPT screen that ends with no operator is the one with no input item at a valid position (CRT status 8000, §2002:9.2.3), and there the rule does not act. (b) It is a general rule about execution; it forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-13.16.28.2-1": {
+      "citation": "§2002:13.16.28.2 GR1",
+      "quote": "A HIGHLIGHT clause specified at the group level applies to each elementary screen item in that group",
+      "argument": "(a) The rule says only how the screen looks or sounds. §2002:B.3 item 1 makes the screen facility depend on the functionality of the processor, and nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen returns only the values of the TO and USING items, the CRT status and the cursor locator, and a DISPLAY screen returns only whether it was successful. The conditions that make a DISPLAY unsuccessful (§2002:14.8.10.3 GR18) concern the line, the column, the length and an overlap, and this rule changes none of them. A program that runs on an implementation that breaks the rule therefore gets the same values. (b) It is a general rule about the effect of a clause that the format allows; it forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-13.16.28.2-2": {
+      "citation": "§2002:13.16.28.2 GR2",
+      "quote": "When the HIGHLIGHT clause is specified, the characters that constitute the screen item will be displayed in the foreground color at the highest intensity when the screen item is referenced in an ACCEPT screen or a DISPLAY screen statement",
+      "argument": "(a) The rule says only how the screen looks or sounds. §2002:B.3 item 1 makes the screen facility depend on the functionality of the processor, and nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen returns only the values of the TO and USING items, the CRT status and the cursor locator, and a DISPLAY screen returns only whether it was successful. The conditions that make a DISPLAY unsuccessful (§2002:14.8.10.3 GR18) concern the line, the column, the length and an overlap, and this rule changes none of them. A program that runs on an implementation that breaks the rule therefore gets the same values. (b) It is a general rule about the effect of a clause that the format allows; it forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-13.16.3.2-1": {
+      "citation": "§2002:13.16.3.2 GR1",
+      "quote": "An AUTO clause specified at the group level applies to each input screen item in that group",
+      "argument": "(a) The rule acts only while an operator keys data into an input field: it decides when a key ends the ACCEPT, what may be keyed, or what is transferred. A program has no portable way to supply keys; how a terminal is connected, and whether redirected input reaches a screen at all, belongs to the processor (§2002:B.3 item 1). The one ACCEPT screen that ends with no operator is the one with no input item at a valid position (CRT status 8000, §2002:9.2.3), and there the rule does not act. (b) It is a general rule about execution; it forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-13.16.3.2-3": {
+      "citation": "§2002:13.16.3.2 GR3",
+      "quote": "The AUTO clause takes effect during the execution of an ACCEPT screen statement that references the screen item for which the AUTO clause is specified",
+      "argument": "(a) The rule acts only while an operator keys data into an input field: it decides when a key ends the ACCEPT, what may be keyed, or what is transferred. A program has no portable way to supply keys; how a terminal is connected, and whether redirected input reaches a screen at all, belongs to the processor (§2002:B.3 item 1). The one ACCEPT screen that ends with no operator is the one with no input item at a valid position (CRT status 8000, §2002:9.2.3), and there the rule does not act. (b) It is a general rule about execution; it forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-13.16.34.2-1": {
+      "citation": "§2002:13.16.34.2 GR1",
+      "quote": "A LOWLIGHT clause specified at the group level applies to each elementary screen item in that group",
+      "argument": "(a) The rule says only how the screen looks or sounds. §2002:B.3 item 1 makes the screen facility depend on the functionality of the processor, and nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen returns only the values of the TO and USING items, the CRT status and the cursor locator, and a DISPLAY screen returns only whether it was successful. The conditions that make a DISPLAY unsuccessful (§2002:14.8.10.3 GR18) concern the line, the column, the length and an overlap, and this rule changes none of them. A program that runs on an implementation that breaks the rule therefore gets the same values. (b) It is a general rule about the effect of a clause that the format allows; it forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-13.16.34.2-2": {
+      "citation": "§2002:13.16.34.2 GR2",
+      "quote": "When the LOWLIGHT clause is specified, the characters that constitute the screen item will be displayed in the foreground color at the lowest intensity when the screen item is referenced in an ACCEPT screen or a DISPLAY screen statement",
+      "argument": "(a) The rule says only how the screen looks or sounds. §2002:B.3 item 1 makes the screen facility depend on the functionality of the processor, and nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen returns only the values of the TO and USING items, the CRT status and the cursor locator, and a DISPLAY screen returns only whether it was successful. The conditions that make a DISPLAY unsuccessful (§2002:14.8.10.3 GR18) concern the line, the column, the length and an overlap, and this rule changes none of them. A program that runs on an implementation that breaks the rule therefore gets the same values. (b) It is a general rule about the effect of a clause that the format allows; it forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-13.16.4.3-3": {
+      "citation": "§2002:13.16.4.3 GR3",
+      "quote": "A BACKGROUND-COLOR clause specified at the group level applies to each elementary screen item in that group",
+      "argument": "(a) The rule says only how the screen looks or sounds. §2002:B.3 item 1 makes the screen facility depend on the functionality of the processor, and nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen returns only the values of the TO and USING items, the CRT status and the cursor locator, and a DISPLAY screen returns only whether it was successful. The conditions that make a DISPLAY unsuccessful (§2002:14.8.10.3 GR18) concern the line, the column, the length and an overlap, and this rule changes none of them. A program that runs on an implementation that breaks the rule therefore gets the same values. (b) It is a general rule about the effect of a clause that the format allows; it forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-13.16.45.2-4": {
+      "citation": "§2002:13.16.45.2 GR4",
+      "quote": "For fields that are both input and output, the REQUIRED clause may be satisfied by the contents of the identifier or literal referenced in the FROM or USING clause, as well as data keyed by the terminal operator",
+      "argument": "(a) The rule acts only while an operator keys data into an input field: it decides when a key ends the ACCEPT, what may be keyed, or what is transferred. A program has no portable way to supply keys; how a terminal is connected, and whether redirected input reaches a screen at all, belongs to the processor (§2002:B.3 item 1). The one ACCEPT screen that ends with no operator is the one with no input item at a valid position (CRT status 8000, §2002:9.2.3), and there the rule does not act. (b) It is a general rule about execution; it forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-13.16.45.2-6": {
+      "citation": "§2002:13.16.45.2 GR6",
+      "quote": "The specification of the FULL and REQUIRED clauses together requires that the field be filled entirely before the normal termination key has any effect",
+      "argument": "(a) The rule acts only while an operator keys data into an input field: it decides when a key ends the ACCEPT, what may be keyed, or what is transferred. A program has no portable way to supply keys; how a terminal is connected, and whether redirected input reaches a screen at all, belongs to the processor (§2002:B.3 item 1). The one ACCEPT screen that ends with no operator is the one with no input item at a valid position (CRT status 8000, §2002:9.2.3), and there the rule does not act. (b) It is a general rule about execution; it forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-13.16.45.2-7": {
+      "citation": "§2002:13.16.45.2 GR7",
+      "quote": "If a REQUIRED clause is specified in a group screen item, it applies to each elementary input screen item in that group",
+      "argument": "(a) The rule acts only while an operator keys data into an input field: it decides when a key ends the ACCEPT, what may be keyed, or what is transferred. A program has no portable way to supply keys; how a terminal is connected, and whether redirected input reaches a screen at all, belongs to the processor (§2002:B.3 item 1). The one ACCEPT screen that ends with no operator is the one with no input item at a valid position (CRT status 8000, §2002:9.2.3), and there the rule does not act. (b) It is a general rule about execution; it forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-13.16.46.2-1": {
+      "citation": "§2002:13.16.46.2 GR1",
+      "quote": "If the REVERSE-VIDEO clause is specified at group level, it applies to each elementary screen item in that group",
+      "argument": "(a) The rule says only how the screen looks or sounds. §2002:B.3 item 1 makes the screen facility depend on the functionality of the processor, and nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen returns only the values of the TO and USING items, the CRT status and the cursor locator, and a DISPLAY screen returns only whether it was successful. The conditions that make a DISPLAY unsuccessful (§2002:14.8.10.3 GR18) concern the line, the column, the length and an overlap, and this rule changes none of them. A program that runs on an implementation that breaks the rule therefore gets the same values. (b) It is a general rule about the effect of a clause that the format allows; it forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-13.16.46.2-2": {
+      "citation": "§2002:13.16.46.2 GR2",
+      "quote": "When the REVERSE-VIDEO clause is specified, the screen item will be displayed so that the characters that constitute the screen item will be shown with the foreground and background colors being exchanged when the screen item is referenced in an ACCEPT screen or a DISPLAY screen statement",
+      "argument": "(a) The rule says only how the screen looks or sounds. §2002:B.3 item 1 makes the screen facility depend on the functionality of the processor, and nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen returns only the values of the TO and USING items, the CRT status and the cursor locator, and a DISPLAY screen returns only whether it was successful. The conditions that make a DISPLAY unsuccessful (§2002:14.8.10.3 GR18) concern the line, the column, the length and an overlap, and this rule changes none of them. A program that runs on an implementation that breaks the rule therefore gets the same values. (b) It is a general rule about the effect of a clause that the format allows; it forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-13.16.48.2-1": {
+      "citation": "§2002:13.16.48.2 GR1",
+      "quote": "If a SECURE clause is specified at the group level, it applies to each elementary input screen item in that group",
+      "argument": "(a) The rule says only how the screen looks or sounds. §2002:B.3 item 1 makes the screen facility depend on the functionality of the processor, and nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen returns only the values of the TO and USING items, the CRT status and the cursor locator, and a DISPLAY screen returns only whether it was successful. The conditions that make a DISPLAY unsuccessful (§2002:14.8.10.3 GR18) concern the line, the column, the length and an overlap, and this rule changes none of them. A program that runs on an implementation that breaks the rule therefore gets the same values. (b) It is a general rule about the effect of a clause that the format allows; it forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-13.16.48.2-3": {
+      "citation": "§2002:13.16.48.2 GR3",
+      "quote": "The effect of the SECURE clause is to prevent data corresponding to a screen item that has been specified with the SECURE clause from being displayed on the screen",
+      "argument": "(a) The rule says only how the screen looks or sounds. §2002:B.3 item 1 makes the screen facility depend on the functionality of the processor, and nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen returns only the values of the TO and USING items, the CRT status and the cursor locator, and a DISPLAY screen returns only whether it was successful. The conditions that make a DISPLAY unsuccessful (§2002:14.8.10.3 GR18) concern the line, the column, the length and an overlap, and this rule changes none of them. A program that runs on an implementation that breaks the rule therefore gets the same values. (b) It is a general rule about the effect of a clause that the format allows; it forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-13.16.48.2-4": {
+      "citation": "§2002:13.16.48.2 GR4",
+      "quote": "It is implementor-defined whether the cursor moves as data is entered into a field for which the SECURE clause is specified",
+      "argument": "It is implementor-defined whether the cursor moves, so an implementation where it moves and one where it does not both conform. The movement shows to no program: data is entered only by an operator, and a program has no portable way to supply keys (§2002:B.3 item 1). The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-13.16.57.2-1": {
+      "citation": "§2002:13.16.57.2 GR1",
+      "quote": "If the UNDERLINE clause is specified at group level, it applies to each elementary screen item in that group",
+      "argument": "(a) The rule says only how the screen looks or sounds. §2002:B.3 item 1 makes the screen facility depend on the functionality of the processor, and nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen returns only the values of the TO and USING items, the CRT status and the cursor locator, and a DISPLAY screen returns only whether it was successful. The conditions that make a DISPLAY unsuccessful (§2002:14.8.10.3 GR18) concern the line, the column, the length and an overlap, and this rule changes none of them. A program that runs on an implementation that breaks the rule therefore gets the same values. (b) It is a general rule about the effect of a clause that the format allows; it forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-13.16.57.2-2": {
+      "citation": "§2002:13.16.57.2 GR2",
+      "quote": "When the UNDERLINE clause is specified, the screen item will be displayed so that the characters that constitute the screen item are underlined when the screen item is referenced in an ACCEPT screen or a DISPLAY screen statement",
+      "argument": "(a) The rule says only how the screen looks or sounds. §2002:B.3 item 1 makes the screen facility depend on the functionality of the processor, and nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen returns only the values of the TO and USING items, the CRT status and the cursor locator, and a DISPLAY screen returns only whether it was successful. The conditions that make a DISPLAY unsuccessful (§2002:14.8.10.3 GR18) concern the line, the column, the length and an overlap, and this rule changes none of them. A program that runs on an implementation that breaks the rule therefore gets the same values. (b) It is a general rule about the effect of a clause that the format allows; it forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-13.16.6.2-1": {
+      "citation": "§2002:13.16.6.2 GR1",
+      "quote": "The use of this clause results in the audio tone sounding when the screen item in which it is specified is processed during the execution of a DISPLAY screen statement",
+      "argument": "(a) The rule says only how the screen looks or sounds. §2002:B.3 item 1 makes the screen facility depend on the functionality of the processor, and nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen returns only the values of the TO and USING items, the CRT status and the cursor locator, and a DISPLAY screen returns only whether it was successful. The conditions that make a DISPLAY unsuccessful (§2002:14.8.10.3 GR18) concern the line, the column, the length and an overlap, and this rule changes none of them. A program that runs on an implementation that breaks the rule therefore gets the same values. (b) It is a general rule about the effect of a clause that the format allows; it forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-13.16.6.2-2": {
+      "citation": "§2002:13.16.6.2 GR2",
+      "quote": "A BELL clause specified at the group level applies to each elementary screen item in that group",
+      "argument": "(a) The rule says only how the screen looks or sounds. §2002:B.3 item 1 makes the screen facility depend on the functionality of the processor, and nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen returns only the values of the TO and USING items, the CRT status and the cursor locator, and a DISPLAY screen returns only whether it was successful. The conditions that make a DISPLAY unsuccessful (§2002:14.8.10.3 GR18) concern the line, the column, the length and an overlap, and this rule changes none of them. A program that runs on an implementation that breaks the rule therefore gets the same values. (b) It is a general rule about the effect of a clause that the format allows; it forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-13.16.7.2-1": {
+      "citation": "§2002:13.16.7.2 GR1",
+      "quote": "When the BLANK LINE clause is specified, the entire line specified for the screen item that is the subject of the entry, columns 1 through the end of the line, is cleared during the execution of a DISPLAY screen statement before data is transferred to the screen item",
+      "argument": "(a) The rule says only how the screen looks or sounds. §2002:B.3 item 1 makes the screen facility depend on the functionality of the processor, and nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen returns only the values of the TO and USING items, the CRT status and the cursor locator, and a DISPLAY screen returns only whether it was successful. The conditions that make a DISPLAY unsuccessful (§2002:14.8.10.3 GR18) concern the line, the column, the length and an overlap, and this rule changes none of them. A program that runs on an implementation that breaks the rule therefore gets the same values. (b) It is a general rule about the effect of a clause that the format allows; it forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-13.16.7.2-2": {
+      "citation": "§2002:13.16.7.2 GR2",
+      "quote": "When the BLANK SCREEN clause is specified, the screen is cleared and the cursor is placed at line 1, column 1 during the execution of a DISPLAY screen statement before data is transferred to the screen item",
+      "argument": "(a) The rule says only how the screen looks or sounds. §2002:B.3 item 1 makes the screen facility depend on the functionality of the processor, and nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen returns only the values of the TO and USING items, the CRT status and the cursor locator, and a DISPLAY screen returns only whether it was successful. The conditions that make a DISPLAY unsuccessful (§2002:14.8.10.3 GR18) concern the line, the column, the length and an overlap, and this rule changes none of them. A program that runs on an implementation that breaks the rule therefore gets the same values. (b) It is a general rule about the effect of a clause that the format allows; it forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-13.16.7.2-3": {
+      "citation": "§2002:13.16.7.2 GR3",
+      "quote": "The BLANK SCREEN clause in combination with the BACKGROUND-COLOR clause for the same screen item, or for a screen item to which it is subordinate, establishes the default background color to be used until the same combination is encountered specifying another background color",
+      "argument": "(a) The rule says only how the screen looks or sounds. §2002:B.3 item 1 makes the screen facility depend on the functionality of the processor, and nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen returns only the values of the TO and USING items, the CRT status and the cursor locator, and a DISPLAY screen returns only whether it was successful. The conditions that make a DISPLAY unsuccessful (§2002:14.8.10.3 GR18) concern the line, the column, the length and an overlap, and this rule changes none of them. A program that runs on an implementation that breaks the rule therefore gets the same values. (b) It is a general rule about the effect of a clause that the format allows; it forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-13.16.7.2-4": {
+      "citation": "§2002:13.16.7.2 GR4",
+      "quote": "The BLANK SCREEN clause in combination with the FOREGROUND-COLOR clause for the same screen item, or for a screen item to which it is subordinate, establishes the default foreground color to be used until the same combination is encountered specifying another foreground color",
+      "argument": "(a) The rule says only how the screen looks or sounds. §2002:B.3 item 1 makes the screen facility depend on the functionality of the processor, and nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen returns only the values of the TO and USING items, the CRT status and the cursor locator, and a DISPLAY screen returns only whether it was successful. The conditions that make a DISPLAY unsuccessful (§2002:14.8.10.3 GR18) concern the line, the column, the length and an overlap, and this rule changes none of them. A program that runs on an implementation that breaks the rule therefore gets the same values. (b) It is a general rule about the effect of a clause that the format allows; it forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-13.16.7.2-5": {
+      "citation": "§2002:13.16.7.2 GR5",
+      "quote": "The BLANK clause is ignored during all phases of the execution of an ACCEPT screen statement",
+      "argument": "(a) The rule says only how the screen looks or sounds. §2002:B.3 item 1 makes the screen facility depend on the functionality of the processor, and nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen returns only the values of the TO and USING items, the CRT status and the cursor locator, and a DISPLAY screen returns only whether it was successful. The conditions that make a DISPLAY unsuccessful (§2002:14.8.10.3 GR18) concern the line, the column, the length and an overlap, and this rule changes none of them. A program that runs on an implementation that breaks the rule therefore gets the same values. (b) It is a general rule about the effect of a clause that the format allows; it forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-13.16.9.2-1": {
+      "citation": "§2002:13.16.9.2 GR1",
+      "quote": "A BLINK clause specified at the group level applies to each elementary screen item in that group",
+      "argument": "(a) The rule says only how the screen looks or sounds. §2002:B.3 item 1 makes the screen facility depend on the functionality of the processor, and nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen returns only the values of the TO and USING items, the CRT status and the cursor locator, and a DISPLAY screen returns only whether it was successful. The conditions that make a DISPLAY unsuccessful (§2002:14.8.10.3 GR18) concern the line, the column, the length and an overlap, and this rule changes none of them. A program that runs on an implementation that breaks the rule therefore gets the same values. (b) It is a general rule about the effect of a clause that the format allows; it forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-14.8.1.3-14": {
+      "citation": "§2002:14.8.1.3 GR14",
+      "quote": "Any conversion of data required between the hardware device and the data items referenced in screen-name-1 is defined by the implementor",
+      "argument": "(a) The rule acts only while an operator keys data into an input field: it decides when a key ends the ACCEPT, what may be keyed, or what is transferred. A program has no portable way to supply keys; how a terminal is connected, and whether redirected input reaches a screen at all, belongs to the processor (§2002:B.3 item 1). The one ACCEPT screen that ends with no operator is the one with no input item at a valid position (CRT status 8000, §2002:9.2.3), and there the rule does not act. (b) It is a general rule about execution; it forbids no source text, so there is no violation to refuse. The rule itself also leaves the conversion to the implementor.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-14.8.1.3-19": {
+      "citation": "§2002:14.8.1.3 GR19",
+      "quote": "During the period while the operator is able to modify each elementary screen item, each screen item is displayed on the terminal screen in accordance with any attributes specified in its screen description entry",
+      "argument": "(a) The rule says only how the screen looks or sounds. §2002:B.3 item 1 makes the screen facility depend on the functionality of the processor, and nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen returns only the values of the TO and USING items, the CRT status and the cursor locator, and a DISPLAY screen returns only whether it was successful. The conditions that make a DISPLAY unsuccessful (§2002:14.8.10.3 GR18) concern the line, the column, the length and an overlap, and this rule changes none of them. A program that runs on an implementation that breaks the rule therefore gets the same values. (b) It is a general rule about the effect of a clause that the format allows; it forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-14.8.1.3-20": {
+      "citation": "§2002:14.8.1.3 GR20",
+      "quote": "Data entered by the terminal operator in the current screen item shall be consistent with the PICTURE clause of that item",
+      "argument": "(a) The rule acts only while an operator keys data into an input field: it decides when a key ends the ACCEPT, what may be keyed, or what is transferred. A program has no portable way to supply keys; how a terminal is connected, and whether redirected input reaches a screen at all, belongs to the processor (§2002:B.3 item 1). The one ACCEPT screen that ends with no operator is the one with no input item at a valid position (CRT status 8000, §2002:9.2.3), and there the rule does not act. (b) It is a general rule about execution; it forbids no source text, so there is no violation to refuse. The rule leaves both the time and the result of the verification to the implementor.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-14.8.1.3-23": {
+      "citation": "§2002:14.8.1.3 GR23",
+      "quote": "If the CURSOR clause is specified in the special-names paragraph, the data item referenced in the CURSOR clause shall be updated during the execution of an ACCEPT screen statement and prior to the execution of any imperative statement associated with any ON EXCEPTION or NOT ON EXCEPTION clauses for that ACCEPT statement",
+      "argument": "(a) The rule acts only while an operator keys data into an input field: it decides when a key ends the ACCEPT, what may be keyed, or what is transferred. A program has no portable way to supply keys; how a terminal is connected, and whether redirected input reaches a screen at all, belongs to the processor (§2002:B.3 item 1). The one ACCEPT screen that ends with no operator is the one with no input item at a valid position (CRT status 8000, §2002:9.2.3), and there the rule does not act. (b) It is a general rule about execution; it forbids no source text, so there is no violation to refuse. The unsuccessful ACCEPT does not help: §2002:9.2.5 says 'If the execution of the ACCEPT statement was unsuccessful, the value of the cursor locator is undefined.'",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-14.8.35.3-10": {
+      "citation": "§2002:14.8.35.3 GR10",
+      "quote": "When the SET statement is executed, the settings of the specified attributes of the screen item referenced by screen-name-1 are turned on or off as specified",
+      "argument": "(a) The rule says only how the screen looks or sounds. §2002:B.3 item 1 makes the screen facility depend on the functionality of the processor, and nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen returns only the values of the TO and USING items, the CRT status and the cursor locator, and a DISPLAY screen returns only whether it was successful. The conditions that make a DISPLAY unsuccessful (§2002:14.8.10.3 GR18) concern the line, the column, the length and an overlap, and this rule changes none of them. A program that runs on an implementation that breaks the rule therefore gets the same values. (b) It is a general rule about the effect of a clause that the format allows; it forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-13.16.10.3-4": {
+      "citation": "§2002:9.1.1",
+      "quote": "The size of a physical record is hardware dependent and bears no direct relationship to the size of the file of information contained on a device",
+      "argument": "GR4 says what the two integers are: the minimum and the maximum size of the physical record, or its exact size. The size is a fixed file attribute (§2002:9.1.6), but which attributes an OPEN validates is the implementor's (§2002:14.8.26.3 GR8), so the statuses 39 and 00 both conform for sizes that differ. No statement returns the size, and the logical records are the same whatever it is. The rule forbids no source text; a pair in the wrong order is refused by syntax rule 1, which has its own row.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
     }
   }
 }

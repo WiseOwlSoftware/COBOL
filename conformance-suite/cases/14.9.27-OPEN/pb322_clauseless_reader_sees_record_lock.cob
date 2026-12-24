@@ -8,6 +8,10 @@
 *> source-format: free
 *> portable: unverified
 *>---
+      *> NOT PORTABLE: the sharing mode of a file with no SHARING
+      *> clause or phrase is the implementor's (§2002:14.8.26.3
+      *> GR22). Portable for the rules: 2002-GR-14_8_26_3-16,
+      *> 2002-GR-14_8_26_3-22.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB322CLR.
       *> kb/Work PB322 determination A with PB669. A connector with NO

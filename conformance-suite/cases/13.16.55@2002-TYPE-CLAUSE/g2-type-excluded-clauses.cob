@@ -4,7 +4,6 @@
       *> accept: [2002, 2014]
       *> requires: [A.4.8]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.55.3 GR1 - "The effect of the TYPE clause is as
       *> though the data description identified by type-name-1 had been
@@ -61,18 +60,23 @@
            05  R-E TYPE E.
        01  V TYPE T.
        01  WS-LEN PIC 99.
+       01  R-E-E PIC ZZ9.
+       01  WS-LEN-E PIC Z9.
        PROCEDURE DIVISION.
            DISPLAY "REC=" REC.
+           MOVE R-E TO R-E-E
            DISPLAY "TAG=" T-TAG OF R-SUB " VAL=" T-VAL OF R-SUB
-                   " E=" R-E.
+                   " E=" R-E-E.
            MOVE FUNCTION LENGTH(REC) TO WS-LEN.
-           DISPLAY "LEN=" WS-LEN.
+           MOVE WS-LEN TO WS-LEN-E
+           DISPLAY "LEN=" WS-LEN-E.
            MOVE "BXYZ" TO V.
            DISPLAY "V=" V.
            IF IS-A OF V DISPLAY "V IS-A" ELSE DISPLAY "V NOT IS-A".
            MOVE "QBCDE007" TO REC.
+           MOVE R-E TO R-E-E
            DISPLAY "TAG=" T-TAG OF R-SUB " VAL=" T-VAL OF R-SUB
-                   " E=" R-E.
+                   " E=" R-E-E.
            CALL "G2TYX01I".
            STOP RUN.
        IDENTIFICATION DIVISION.
@@ -81,7 +85,11 @@
        WORKING-STORAGE SECTION.
        01  W TYPE T.
        PROCEDURE DIVISION.
-           DISPLAY "W=" W.
+           IF W = "ATTT"
+               DISPLAY "W=ATTT"
+           ELSE
+               DISPLAY "W NOT ATTT"
+           END-IF.
            GOBACK.
        END PROGRAM G2TYX01I.
        END PROGRAM G2TYX01.

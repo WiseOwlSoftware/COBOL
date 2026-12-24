@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "output: 12.3.4@2002-FILE-CONTROL-ENTRY", "cause": "gnucobol-nonconformance", "citation": "§2002:12.3.4.1", "defects": ["PB4529"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 12.3.4@2002-FILE-CONTROL-ENTRY"}, "4.0-early-dev r5825": {"verdict": "PASS"}}}

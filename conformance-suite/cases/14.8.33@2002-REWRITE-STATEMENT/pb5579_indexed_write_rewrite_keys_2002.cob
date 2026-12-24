@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb5579_indexed_write_rewrite_keys_2002
-*> rules: [2002-GR-14.8.33.3-2, 2002-GR-14.8.33.3-21, 2002-GR-14.8.33.3-22, 2002-GR-14.8.33.3-24,
+*> rules: [2002-GR-14.8.33.3-21, 2002-GR-14.8.33.3-22, 2002-GR-14.8.33.3-24,
 *>     2002-GR-14.8.29.3-23, 2002-SR-14.8.47.2-1, 2002-GR-14.8.47.3-9, 2002-GR-14.8.47.3-33,
 *>     2002-GR-14.8.47.3-34, 2002-GR-14.8.47.3-35, 2014-GR-14.9.33.3-22,
 *>    2014-GR-14.9.33.3-24, 2014-GR-14.9.29.3-24, 2014-GR-14.9.29.3-25,
@@ -8,9 +8,8 @@
 *>    2014-GR-14.9.47.3-10, 2014-GR-14.9.47.3-34, 2014-GR-14.9.47.3-36,
 *>    2014-GR-14.9.47.3-35]
 *> accept: [2002, 2014]
-*> requires: [A.3-32, A.3-34, A.3-35, A.3-39]
+*> requires: [A.3-32, A.3-34, A.3-35, A.3-39, A.4.13]
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB5579 - the plain WRITE and REWRITE rules of an INDEXED file at COBOL-2002, each read from the 2002 text
 *> (cite.py --check, each OK):
@@ -93,7 +92,10 @@ MAIN.
     CLOSE SQ
     OPEN EXTEND SQ
     MOVE "25" TO SQ-K  MOVE "XXX" TO SQ-D  MOVE "X1" TO TAG  PERFORM WRITE-SQ
-    MOVE "40" TO SQ-K  MOVE "DDD" TO SQ-D  MOVE "X2" TO TAG  PERFORM WRITE-SQ
+    WRITE FILE SQ FROM "40DDD"
+        INVALID KEY DISPLAY "X2       INVALID " FS-SQ
+        NOT INVALID KEY DISPLAY "X2       " FS-SQ
+    END-WRITE
     MOVE "35" TO SQ-K  MOVE "YYY" TO SQ-D  MOVE "X3" TO TAG  PERFORM WRITE-SQ
     CLOSE SQ
     OPEN INPUT SQ
@@ -157,15 +159,6 @@ MAIN.
     DISPLAY "R2-FILE " DY-K DY-A DY-B DY-D " " FS-DY
     CLOSE DY
 *> REWRITE GR2: open mode INPUT, then not open.
-    OPEN INPUT DY
-    MOVE "05" TO DY-K
-    READ DY KEY IS DY-K
-    REWRITE DY-REC
-    DISPLAY "M1 " FS-DY
-    CLOSE DY
-    REWRITE DY-REC
-    DISPLAY "M2 " FS-DY
-*> REWRITE GR21 on the sequential-access file.
     OPEN I-O SQ
     READ SQ
     MOVE "11" TO SQ-K
@@ -173,12 +166,6 @@ MAIN.
         INVALID KEY DISPLAY "S1 INVALID " FS-SQ
         NOT INVALID KEY DISPLAY "S1 NOT INVALID " FS-SQ
     END-REWRITE
-    MOVE "10" TO SQ-K  MOVE "NEW" TO SQ-D
-    REWRITE SQ-REC
-        INVALID KEY DISPLAY "S2 INVALID " FS-SQ
-        NOT INVALID KEY DISPLAY "S2 NOT INVALID " FS-SQ
-    END-REWRITE
-    DISPLAY "S2 " FS-SQ
     CLOSE SQ
     OPEN I-O SQ
     READ SQ

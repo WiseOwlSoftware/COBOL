@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.22.2 SR20 - "Identifier-5 and any identifier
       *>   specified in arithmetic-expression-1 or boolean-expression-1
@@ -44,6 +43,9 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 O  USAGE OBJECT REFERENCE G2CS20.
+       01  RN-E PIC ZZZ9.
+       01  RB-X PIC X(4).
+       01  TL-E PIC ZZZ9.
        COMMUNICATION SECTION.
        CD  CDOUT FOR OUTPUT
            TEXT LENGTH IS TL.
@@ -60,17 +62,21 @@
            DISPLAY "R4=" R4
            MOVE 7 TO RN
            INVOKE O "SETV" USING BY VALUE RN
-           DISPLAY "RN=" RN
+           MOVE RN TO RN-E
+           DISPLAY "RN=" RN-E
            INVOKE O "SETV" USING BY VALUE RN * 2
            INVOKE O "SETN" USING BY CONTENT RN + 3
-           DISPLAY "RN=" RN
+           MOVE RN TO RN-E
+           DISPLAY "RN=" RN-E
            MOVE B"1010" TO RB
            INVOKE O "SETB" USING BY CONTENT RB B-AND B"0110"
-           DISPLAY "RB=" RB
+           MOVE RB TO RB-X
+           DISPLAY "RB=" RB-X
            MOVE 5 TO TL
            INVOKE O "SETN" USING BY CONTENT TL + 1
            INVOKE O "SETV" USING BY VALUE TL
-           DISPLAY "TL=" TL
+           MOVE TL TO TL-E
+           DISPLAY "TL=" TL-E
            SET CDOBJ TO O
            INVOKE O "TAKE" USING BY VALUE CDOBJ
            IF CDOBJ = O
@@ -100,26 +106,35 @@
        END METHOD SETX.
        METHOD-ID. SETV.
        DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01  LK-V-E PIC ZZZ9.
        LINKAGE SECTION.
        01 LK-V PIC 9(4).
        PROCEDURE DIVISION USING BY VALUE LK-V.
-           DISPLAY "SETV GOT " LK-V
+           MOVE LK-V TO LK-V-E
+           DISPLAY "SETV GOT " LK-V-E
            ADD 1 TO LK-V.
        END METHOD SETV.
        METHOD-ID. SETN.
        DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01  LK-N-E PIC ZZZ9.
        LINKAGE SECTION.
        01 LK-N PIC 9(4).
        PROCEDURE DIVISION USING LK-N.
-           DISPLAY "SETN GOT " LK-N
+           MOVE LK-N TO LK-N-E
+           DISPLAY "SETN GOT " LK-N-E
            ADD 1 TO LK-N.
        END METHOD SETN.
        METHOD-ID. SETB.
        DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01  LK-B-X PIC X(4).
        LINKAGE SECTION.
        01 LK-B PIC 1(4).
        PROCEDURE DIVISION USING LK-B.
-           DISPLAY "SETB GOT " LK-B
+           MOVE LK-B TO LK-B-X
+           DISPLAY "SETB GOT " LK-B-X
            MOVE B"1111" TO LK-B.
        END METHOD SETB.
        METHOD-ID. TAKE.

@@ -77,6 +77,9 @@
        01  O           PIC 999.
        01  O2          PIC 999.
        01  O3          PIC 999.
+       01  O-E PIC ZZ9.
+       01  O2-E PIC ZZ9.
+       01  O3-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-P.
            OPEN OUTPUT FC.
@@ -92,19 +95,23 @@
            OPEN INPUT FR.
            READ FR AT END CONTINUE END-READ.
            MOVE FUNCTION ORD(RR(1:1)) TO O.
-           DISPLAY "A KEY " O.
+           MOVE O TO O-E
+           DISPLAY "A KEY " O-E.
            IF RR(2:2) = WN-X
                DISPLAY "A NUM RAW SAME"
            ELSE
                DISPLAY "A NUM RAW DIFF"
            END-IF.
            MOVE FUNCTION ORD(RR(4:1)) TO O.
-           DISPLAY "A TEXT " O.
+           MOVE O TO O-E
+           DISPLAY "A TEXT " O-E.
            READ FR AT END CONTINUE END-READ.
            MOVE FUNCTION ORD(RR(1:1)) TO O.
-           DISPLAY "B KEY " O.
+           MOVE O TO O-E
+           DISPLAY "B KEY " O-E.
            MOVE FUNCTION ORD(RR(2:1)) TO O.
-           DISPLAY "B TEXT " O.
+           MOVE O TO O-E
+           DISPLAY "B TEXT " O-E.
            CLOSE FR.
            OPEN OUTPUT FW.
            WRITE FILE FW FROM W.
@@ -114,6 +121,9 @@
            MOVE FUNCTION ORD(RV(1:1)) TO O.
            MOVE FUNCTION ORD(RV(2:1)) TO O2.
            MOVE FUNCTION ORD(RV(3:1)) TO O3.
-           DISPLAY "W " O " " O2 " " O3.
+           MOVE O TO O-E
+           MOVE O2 TO O2-E
+           MOVE O3 TO O3-E
+           DISPLAY "W " O-E " " O2-E " " O3-E.
            CLOSE FV.
            STOP RUN.

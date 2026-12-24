@@ -53,6 +53,10 @@ STATUS_RECORD = re.compile(r"^wiseowl/status-reads/([^/]+)")
 UNASSIGNED = "_unassigned"   # generate.UNASSIGNED: a test of no clause joins no suite, so clearing it changes nothing
 
 
+#: What the check says of a test the second compiler's complete record lacks (measurements.py).
+NO_VERDICT = "no recorded verdict"
+
+
 def candidates(cases: Iterable[Any], edition: str, folders: list[str] | None = None) -> list[Any]:
     """The marked tests of `cases/` (generate.py's Case) accepted at `edition`, of `folders` when named, in path order."""
     return sorted((c for c in cases
@@ -125,8 +129,10 @@ def clear(files: list[Path], suite: Path, check: Callable[[], str],
         # A cleared test whose recorded verdict the baseline lacks is reported against its baseline file as an out-of-date
         # record, not a refusal of the test (measurements.unbaselined_verdicts): `measurements.py record` (bring_current.py)
         # writes a cleared test's verdict into the baseline, and it can only do so once the test is cleared, so the check
-        # must not hold the clearing back for it.
-        found = [r for r in refusals(out) if not r[0].startswith("baselines/")]
+        # must not hold the clearing back for it. Nor must a second compiler's verdict a test of the suite still owes
+        # (`NO_VERDICT`): `held_back` keeps such a test out of the candidates before the first check.
+        found = [r for r in refusals(out) if not r[0].startswith("baselines/")
+                 and not (r[0].startswith("measurements/") and NO_VERDICT in r[2])]
         if not found:
             return [p for p in files if cleared[p]], reasons
         if measure is not None and (owed := status_owed(found) - measured):

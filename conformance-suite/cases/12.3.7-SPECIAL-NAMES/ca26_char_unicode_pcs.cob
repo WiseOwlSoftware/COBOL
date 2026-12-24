@@ -7,6 +7,9 @@
 *> source-format: free
 *> portable: unverified
 *>---
+      *> NOT PORTABLE: CHAR (257) needs more than 256 characters in
+      *> the alphanumeric set, whose size is the implementor's. The
+      *> portable form is 2002-RV-15_13_3-1.
       *> CA26 (CONFORMANCE-FIX-QUEUE): the native alphanumeric REPERTOIRE is Unicode (UTF-16 code units) — the
       *> established design — so the alphanumeric program collating sequence has up to 0xFFFF positions (ISO §2023:15.15.3
       *> r1). Under a non-native PROGRAM COLLATING SEQUENCE the ALPHABET remaps only its Latin-1 domain (256 code

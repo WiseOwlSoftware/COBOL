@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> Every item under test sits in a record description entry
       *> written after an OUTPUT CD entry, which implicitly redefines
@@ -55,6 +54,7 @@
        01  WE4   PIC 99.99.
        01  WE5   PIC 9.999.
        01  WZ5   PIC ZZZZ9.
+       01  WLEN-E PIC Z9.
        COMMUNICATION SECTION.
        CD  CDOUT FOR OUTPUT
            DESTINATION COUNT IS CDDC
@@ -95,13 +95,17 @@
            05 FC2  PIC 999U.
        PROCEDURE DIVISION.
            MOVE FUNCTION LENGTH(RA) TO WLEN
-           DISPLAY "REP RA=" WLEN WITH NO ADVANCING
+           MOVE WLEN TO WLEN-E
+           DISPLAY "REP RA=" WLEN-E WITH NO ADVANCING
            MOVE FUNCTION LENGTH(RK) TO WLEN
-           DISPLAY " RK=" WLEN WITH NO ADVANCING
+           MOVE WLEN TO WLEN-E
+           DISPLAY " RK=" WLEN-E WITH NO ADVANCING
            MOVE FUNCTION LENGTH(RKN) TO WLEN
-           DISPLAY " RKN=" WLEN WITH NO ADVANCING
+           MOVE WLEN TO WLEN-E
+           DISPLAY " RKN=" WLEN-E WITH NO ADVANCING
            MOVE FUNCTION LENGTH(RLONG) TO WLEN
-           DISPLAY " RLONG=" WLEN
+           MOVE WLEN TO WLEN-E
+           DISPLAY " RLONG=" WLEN-E
            MOVE "XYZ" TO RA
            MOVE "ABCD" TO RK
            DISPLAY "REP [" RA "][" RK "]"
@@ -110,9 +114,11 @@
            MOVE N"ABCDEF" TO NE1
            MOVE FUNCTION LENGTH(NE1) TO WLEN
            IF NE1 = N"AB CD/E0F"
-               DISPLAY "NE EDITED OK LEN=" WLEN
+               MOVE WLEN TO WLEN-E
+               DISPLAY "NE EDITED OK LEN=" WLEN-E
            ELSE
-               DISPLAY "NE BAD LEN=" WLEN
+               MOVE WLEN TO WLEN-E
+               DISPLAY "NE BAD LEN=" WLEN-E
            END-IF
            MOVE -7 TO NS1
            ADD 3 TO NS1
@@ -143,39 +149,56 @@
            MOVE WSUM TO WE5
            DISPLAY "NP2 ADD " WE5
            MOVE FUNCTION LENGTH(NS1) TO WLEN
-           DISPLAY "SIZ NS1=" WLEN WITH NO ADVANCING
+           MOVE WLEN TO WLEN-E
+           DISPLAY "SIZ NS1=" WLEN-E WITH NO ADVANCING
            MOVE FUNCTION LENGTH(NS2) TO WLEN
-           DISPLAY " NS2=" WLEN WITH NO ADVANCING
+           MOVE WLEN TO WLEN-E
+           DISPLAY " NS2=" WLEN-E WITH NO ADVANCING
            MOVE FUNCTION LENGTH(NV) TO WLEN
-           DISPLAY " NV=" WLEN WITH NO ADVANCING
+           MOVE WLEN TO WLEN-E
+           DISPLAY " NV=" WLEN-E WITH NO ADVANCING
            MOVE FUNCTION LENGTH(NP1) TO WLEN
-           DISPLAY " NP1=" WLEN WITH NO ADVANCING
+           MOVE WLEN TO WLEN-E
+           DISPLAY " NP1=" WLEN-E WITH NO ADVANCING
            MOVE FUNCTION LENGTH(NP2) TO WLEN
-           DISPLAY " NP2=" WLEN
+           MOVE WLEN TO WLEN-E
+           DISPLAY " NP2=" WLEN-E
            MOVE FUNCTION LENGTH(SBO) TO WLEN
-           DISPLAY "SIZ SBO=" WLEN WITH NO ADVANCING
+           MOVE WLEN TO WLEN-E
+           DISPLAY "SIZ SBO=" WLEN-E WITH NO ADVANCING
            MOVE FUNCTION LENGTH(SB) TO WLEN
-           DISPLAY " SB=" WLEN WITH NO ADVANCING
+           MOVE WLEN TO WLEN-E
+           DISPLAY " SB=" WLEN-E WITH NO ADVANCING
            MOVE FUNCTION LENGTH(SZR) TO WLEN
-           DISPLAY " SZR=" WLEN WITH NO ADVANCING
+           MOVE WLEN TO WLEN-E
+           DISPLAY " SZR=" WLEN-E WITH NO ADVANCING
            MOVE FUNCTION LENGTH(SSL) TO WLEN
-           DISPLAY " SSL=" WLEN WITH NO ADVANCING
+           MOVE WLEN TO WLEN-E
+           DISPLAY " SSL=" WLEN-E WITH NO ADVANCING
            MOVE FUNCTION LENGTH(SZ) TO WLEN
-           DISPLAY " SZ=" WLEN WITH NO ADVANCING
+           MOVE WLEN TO WLEN-E
+           DISPLAY " SZ=" WLEN-E WITH NO ADVANCING
            MOVE FUNCTION LENGTH(SST) TO WLEN
-           DISPLAY " SST=" WLEN
+           MOVE WLEN TO WLEN-E
+           DISPLAY " SST=" WLEN-E
            MOVE FUNCTION LENGTH(SFE) TO WLEN
-           DISPLAY "SIZ SFE=" WLEN WITH NO ADVANCING
+           MOVE WLEN TO WLEN-E
+           DISPLAY "SIZ SFE=" WLEN-E WITH NO ADVANCING
            MOVE FUNCTION LENGTH(FP1) TO WLEN
-           DISPLAY " FP1=" WLEN WITH NO ADVANCING
+           MOVE WLEN TO WLEN-E
+           DISPLAY " FP1=" WLEN-E WITH NO ADVANCING
            MOVE FUNCTION LENGTH(FCR) TO WLEN
-           DISPLAY " FCR=" WLEN WITH NO ADVANCING
+           MOVE WLEN TO WLEN-E
+           DISPLAY " FCR=" WLEN-E WITH NO ADVANCING
            MOVE FUNCTION LENGTH(FDB) TO WLEN
-           DISPLAY " FDB=" WLEN WITH NO ADVANCING
+           MOVE WLEN TO WLEN-E
+           DISPLAY " FDB=" WLEN-E WITH NO ADVANCING
            MOVE FUNCTION LENGTH(FC1) TO WLEN
-           DISPLAY " FC1=" WLEN WITH NO ADVANCING
+           MOVE WLEN TO WLEN-E
+           DISPLAY " FC1=" WLEN-E WITH NO ADVANCING
            MOVE FUNCTION LENGTH(SC2) TO WLEN
-           DISPLAY " SC2=" WLEN
+           MOVE WLEN TO WLEN-E
+           DISPLAY " SC2=" WLEN-E
            MOVE B"1010" TO SBO
            IF SBO = B"1010"
                DISPLAY "SBO 1010 OK"

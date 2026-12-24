@@ -4,7 +4,6 @@
       *> accept: [2002, 2014]
       *> files: [PB8212.cpy]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB8212. Without LEADING or TRAILING each operand is
       *> chosen for itself: pseudo-text-1, text-1, literal-3 or word-1

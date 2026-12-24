@@ -5,7 +5,6 @@
       *> accept: {from: 85}
       *> requires: [A.3-31, A.3-32]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.10.4 GR2 (§2014:14.9.9.3 GR2, §2002:14.8.9.3 GR2,
       *> §1985:VIII.4.3.4 GR2, §1985:IX.4.3.4 GR2), sequential access:

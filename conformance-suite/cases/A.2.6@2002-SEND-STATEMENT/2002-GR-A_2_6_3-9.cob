@@ -1,46 +1,47 @@
-      *>--- conformance-case
-      *> id: 2002-GR-A_2_6_3-9
-      *> rules: [2002-GR-A.2.6.3-9]
-      *> accept: [2002]
-      *> requires: [communication-facility-removed-2014]
-      *> source-format: fixed
-      *>---
-      *> §2002:A.2.6.3 GR9 (SEND statement). An output test: the program
-      *> must translate and run at 2002 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. Placed from
-      *> written and run by the review pass of the suite-2002 stage 1
-      *> (kb/Work PB7257), its verdict on the earlier test IMPLEMENTOR:
-      *> GR9: content other than 1, 2, or 3 and identifier-1 not
-      *> specified: an error is indicated by the value in the status key
-      *> data item ... and no data is transferred; what the text leaves
-      *> to the implementor, which this test does not show: SEND and the
-      *> CD belong to the Annex A communication facility, which an
-      *> implementation may omit. Where present, the MCS, its
-      *> destinations and the status values it sets depend on the
-      *> implementation. Also, any failure such as an unknown
-      *> destination TERM1 would print ERROR anyway; by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
-000100 IDENTIFICATION DIVISION.
-000200 PROGRAM-ID. SENDIND.
-000300 DATA DIVISION.
-000400 WORKING-STORAGE SECTION.
-000500 01 WS-IND PIC 9 VALUE 0.
-000600 01 WS-GO  PIC 9 VALUE 0.
-000700 COMMUNICATION SECTION.
-000800 CD OUT-CD FOR OUTPUT
-000900     DESTINATION COUNT IS OUT-DC
-001000     TEXT LENGTH IS OUT-TL
-001100     STATUS KEY IS OUT-SK
-001200     DESTINATION TABLE OCCURS 1 TIMES
-001300     ERROR KEY IS OUT-EK
-001400     SYMBOLIC DESTINATION IS OUT-SD.
-001500 PROCEDURE DIVISION.
-001600 MAIN-PARA.
-001700     IF WS-GO = 1
-001800         MOVE 1 TO OUT-DC
-001900         MOVE 0 TO OUT-TL
-002000         MOVE "TERM1" TO OUT-SD (1)
-002100         SEND OUT-CD WITH WS-IND
-002200     END-IF
-002300     DISPLAY "COMPILED"
-002400     STOP RUN.
+*>--- conformance-case
+*> id: 2002-GR-A_2_6_3-9
+*> rules: [2002-GR-A.2.6.3-9]
+*> accept: [2002]
+*> requires: [communication-facility-removed-2014]
+*> source-format: free
+*>---
+*> §2002:A.2.6.3 GR9: "If the content of the data item referenced by identifier-2 is other than 1, 2, or 3, and
+*> identifier-1 is not specified, then an error is indicated by the value in the status key" The SEND has no FROM
+*> phrase. With 0 in identifier-2, and with 7, which is interpreted as 0, the status key gives an error, whatever
+*> destinations are known. A run time that takes 7 as an indicator, or that reports success for a SEND with neither data
+*> nor indicator, prints 00.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. NOIDENT.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01  IND PIC 9.
+COMMUNICATION SECTION.
+CD  OCD FOR OUTPUT
+    DESTINATION COUNT IS O-CNT
+    TEXT LENGTH IS O-LEN
+    STATUS KEY IS O-STAT
+    DESTINATION TABLE OCCURS 1 TIMES
+    ERROR KEY IS O-ERR
+    SYMBOLIC DESTINATION IS O-DEST.
+PROCEDURE DIVISION.
+MAIN-PARA.
+    MOVE 1 TO O-CNT
+    MOVE 0 TO O-LEN
+    MOVE "D1" TO O-DEST (1)
+    MOVE "ZZ" TO O-STAT
+    MOVE 0 TO IND
+    SEND OCD WITH IND
+    IF O-STAT = "00" OR "ZZ"
+        DISPLAY "INDICATOR 0 " O-STAT
+    ELSE
+        DISPLAY "INDICATOR 0 IS AN ERROR"
+    END-IF
+    MOVE "ZZ" TO O-STAT
+    MOVE 7 TO IND
+    SEND OCD WITH IND
+    IF O-STAT = "00" OR "ZZ"
+        DISPLAY "INDICATOR 7 " O-STAT
+    ELSE
+        DISPLAY "INDICATOR 7 IS AN ERROR"
+    END-IF
+    STOP RUN.

@@ -5,7 +5,6 @@
       *> accept: [2002, 2014]
       *> requires: [A.3-32, A.3-35]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.33.3 GR16 (REWRITE statement). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
@@ -33,7 +32,8 @@
        IO-ERR SECTION.
            USE AFTER STANDARD ERROR PROCEDURE ON TFILE.
        IO-ERR-P.
-           CONTINUE.
+           DISPLAY WS-STAT
+           STOP RUN.
        END DECLARATIVES.
        MAIN-LOGIC SECTION.
        MAIN-P.
@@ -43,12 +43,9 @@
            CLOSE TFILE
            OPEN I-O TFILE
            READ TFILE
+           DISPLAY REC-SHORT
            MOVE ALL "X" TO REC-LONG
            REWRITE REC-LONG
-           DISPLAY WS-STAT
-           CLOSE TFILE
-           OPEN INPUT TFILE
-           READ TFILE
-           DISPLAY REC-SHORT
+           DISPLAY "REWRITE ACCEPTED"
            CLOSE TFILE
            STOP RUN.

@@ -3,7 +3,6 @@
       *> rules: [2002-SR-6.1.2.1-1, 2002-SR-6.1.2.1-2, 2002-SR-6.1.2.1-4]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> Floating indicators on 2002 debugging lines, WITH DEBUGGING
       *> MODE. A debugging line's program-text area may hold comments
@@ -29,7 +28,7 @@
        PROGRAM-ID. G2FI01.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       SOURCE-COMPUTER. X WITH DEBUGGING MODE.
+       SOURCE-COMPUTER. SUITE-COMPUTER WITH DEBUGGING MODE.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WN PIC N(4) VALUE N"NATL".

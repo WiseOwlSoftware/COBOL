@@ -5,20 +5,12 @@
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *>---
-      *> §2002:A.2.6.2 SR4 (SEND statement). An output test: the program
-      *> must translate and run at 2002 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. Placed from
-      *> written and run by the review pass of the suite-2002 stage 1
-      *> (kb/Work PB7257), its verdict on the earlier test IMPLEMENTOR:
-      *> SR4: "Identifier-3 shall reference an integer data item." Only
-      *> acceptance of an integer identifier in ADVANCING is portable;
-      *> the test also DISPLAYs unedited numeric LINE-CT; what the text
-      *> leaves to the implementor, which this test does not show: The
-      *> SEND statement belongs to the communication facility of Annex
-      *> A, an optional element an implementation may omit. Whether SEND
-      *> ... ADVANCING identifier-3 is accepted at all is the
-      *> implementor's choice; by scripts/spec/place_witnesses.py
-      *> (kb/Work PB4995).
+      *> §2002:A.2.6.2 SR4: "Identifier-3 shall reference an integer
+      *> data item." The legal side: SEND AFTER ADVANCING an item
+      *> described PIC 9(2) is accepted. The statement is not executed,
+      *> since a destination is the implementor's to define. A compiler
+      *> that refuses it fails. The test 2002-SR-A_2_6_2-4-2 holds the
+      *> refusal of an item that is not an integer.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SENDINT.
        DATA DIVISION.

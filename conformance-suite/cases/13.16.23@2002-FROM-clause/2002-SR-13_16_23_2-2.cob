@@ -5,21 +5,13 @@
       *> requires: [A.4.2]
       *> source-format: fixed
       *>---
-      *> §2002:13.16.23.2 SR2 (FROM clause). An output test: the program
-      *> must translate and run at 2002 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. Placed from
-      *> written and run by the review pass of the suite-2002 stage 1
-      *> (kb/Work PB7257), its verdict on the earlier test IMPLEMENTOR:
-      *> SR2: FROM's sending category must be MOVE-permissible to the
-      *> subject's PICTURE; numeric WS-NUM to PIC 9(3) and "ABC" to PIC
-      *> X(5) are permitted; what the text leaves to the implementor,
-      *> which this test does not show: B.3 item 1: "the screen section
-      *> ... dependent on the functionality of the processor" leaves the
-      *> screen section to the processor. The test also DISPLAYs
-      *> unedited numeric WS-R1, whose form 14.9.11.4 GR1 leaves open
-      *> (WiseOwl COBOL's determination: docs/CONFORMANCE.md row
-      *> 2002-DOC-B.3-1); by scripts/spec/place_witnesses.py (kb/Work
-      *> PB4995).
+      *> §2002:13.16.23.2 SR2: "The category of identifier-1 and
+      *> literal-1 shall be a permissible category as a sending operand
+      *> in a MOVE statement where the receiving operand has the same
+      *> PICTURE clause as the subject of the entry." The legal side:
+      *> an integer item is sent to a numeric screen item and an
+      *> alphanumeric literal to an alphanumeric one, as MOVE allows.
+      *> The test 2002-SR-13_16_23_2-2-2 holds the refusal.
 000100 IDENTIFICATION DIVISION.
 000200 PROGRAM-ID. FROMCAT.
 000300 DATA DIVISION.

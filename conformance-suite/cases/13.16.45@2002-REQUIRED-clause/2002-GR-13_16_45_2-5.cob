@@ -20,6 +20,7 @@
        WORKING-STORAGE SECTION.
        01 WS-NAME PIC X(5) VALUE "ABCDE".
        01 WS-FLAG PIC X VALUE "N".
+       01 RESULT-GAP PIC X(60) VALUE ALL "*".
        SCREEN SECTION.
        01 SCR.
           05 LINE 1 COLUMN 1 PIC X(5) USING WS-NAME REQUIRED.
@@ -27,6 +28,8 @@
            IF WS-FLAG = "Y"
                ACCEPT SCR
            END-IF
+           DISPLAY RESULT-GAP
            DISPLAY WS-NAME
+           DISPLAY RESULT-GAP
            DISPLAY "DONE"
            STOP RUN.

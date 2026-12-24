@@ -1,11 +1,10 @@
 *>--- conformance-case
 *> id: pb5575-rt-std-arith-32-digit-truncation
-*> rules: [2002-GR-8.8.1.3.1.3-1, 2002-GR-8.8.1.3.1.3-3, 2002-GR-8.8.4.1.6.2-1, 2002-GR-14.1.3-10, 2002-SR-14.8.34.2-4,
-*>    2002-GR-14.8.34.3-2, 2002-GR-14.8.45.3-11, 2002-RV-15.6.3-1, 2002-RV-15.49.3-2, 2002-RV-15.50.3-1,
-*>    2002-RV-15.63.3-1, 2002-RV-15.64.3-1]
+*> rules: [2002-GR-8.8.1.3.1.3-1, 2002-GR-8.8.1.3.1.3-3,
+*>    2002-GR-8.8.4.1.6.2-1, 2002-GR-14.1.3-10,
+*>    2002-GR-14.8.45.3-11, 2002-RV-15.50.3-1]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB5575, the run-time arm. ARITHMETIC IS STANDARD runs on the standard intermediate data item: "a precision of
 *> 32 decimal digits" in the range 10^-999 through 10^1000 - 10^968 (§2002:8.8.1.3.1.1), every sum, product and
@@ -50,9 +49,9 @@ WORKING-STORAGE SECTION.
 01 EP PIC 9(3).9(28).
 01 EP2 PIC 9(3).9(28).
 01 EXB PIC .9(31).
->>TURN EC-SIZE CHECKING ON
 01  A-E PIC ZZZZZZZ9.
 01  X-E PIC ZZZZ9.
+>>TURN EC-SIZE CHECKING ON
 PROCEDURE DIVISION.
 DECLARATIVES.
 SEC1 SECTION.

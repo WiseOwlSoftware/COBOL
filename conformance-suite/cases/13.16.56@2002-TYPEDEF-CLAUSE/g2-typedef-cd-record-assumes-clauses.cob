@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [A.3-23, communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.56.3 GR3 - "The GLOBAL clause applies to the scope
       *> of the type-name. All other data description clauses and
@@ -47,6 +46,7 @@
            05  H3 PIC X(2) VALUE "VV".
        01  LEN-CR PIC 99.
        01  LEN-HW PIC 99.
+       01  G1-X PIC X(4).
        COMMUNICATION SECTION.
        CD  CDOUT FOR OUTPUT
            TEXT LENGTH IS CO-LEN
@@ -56,13 +56,14 @@
            DISPLAY "G3=" G3 OF CR.
            MOVE 1234 TO G1 OF CR.
            MOVE "AB" TO G2 OF CR.
-           DISPLAY "G1=" G1 OF CR " G2=[" G2 OF CR "]".
+           MOVE G1 OF CR TO G1-X.
+           DISPLAY "G1=" G1-X " G2=[" G2 OF CR "]".
            MOVE FUNCTION LENGTH(CR) TO LEN-CR.
            MOVE FUNCTION LENGTH(HW) TO LEN-HW.
            IF LEN-CR = LEN-HW
                DISPLAY "CR LEN SAME AS HAND-CODED"
            ELSE
-               DISPLAY "CR LEN " LEN-CR " HW LEN " LEN-HW
+               DISPLAY "CR LEN NOT THAT OF HAND-CODED"
            END-IF.
            CALL "G2TDF06N".
            STOP RUN.
@@ -71,10 +72,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  NW TYPE GT.
+       01  NG1-X PIC X(4).
        PROCEDURE DIVISION.
            MOVE 56 TO G1 OF NW.
            MOVE "C" TO G2 OF NW.
-           DISPLAY "NG1=" G1 OF NW " NG2=[" G2 OF NW "] NG3=" G3 OF NW.
+           MOVE G1 OF NW TO NG1-X.
+           DISPLAY "NG1=" NG1-X " NG2=[" G2 OF NW "] NG3=" G3 OF NW.
            GOBACK.
        END PROGRAM G2TDF06N.
        END PROGRAM G2TDF06.

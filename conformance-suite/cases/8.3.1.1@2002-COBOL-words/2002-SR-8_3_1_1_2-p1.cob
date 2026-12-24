@@ -4,19 +4,15 @@
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
-      *> §2002:8.3.1.1.2 p1 (COBOL words). An output test: the program
-      *> must translate and run at 2002 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. Placed from
-      *> written and run by the review pass of the suite-2002 stage 1
-      *> (kb/Work PB7257), its verdict on the earlier test IMPLEMENTOR:
-      *> A system-name is used to communicate with the operating
-      *> environment. The implementor may define rules for the formation
-      *> of a system-name that add restrictions; what the text leaves to
-      *> the implementor, which this test does not show: "The
-      *> implementor may define rules for the formation of a system-name
-      *> that add restrictions to the rules for formation of a COBOL
-      *> word": which computer-names (GENERIC-COMPUTER) are accepted is
-      *> open; by scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:8.3.1.1.2 p1: "A system-name is used to communicate with
+      *> the operating environment. The implementor may define rules
+      *> for the formation of a system-name that add restrictions to
+      *> the rules for formation of a COBOL word." The legal side: a
+      *> computer-name that is a COBOL word is accepted in the
+      *> SOURCE-COMPUTER and OBJECT-COMPUTER paragraphs. The name
+      *> SUITE-COMPUTER stands for one of the implementor. A compiler
+      *> that refuses it fails. The test 2002-SR-8_3_1_1_2-p1-2 holds
+      *> the refusal of a name that is not a COBOL word.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SYSNAME1.
        ENVIRONMENT DIVISION.

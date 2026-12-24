@@ -1,24 +1,21 @@
-      *>--- conformance-case
-      *> id: 2002-SR-13_16_38_5-T12_4-2
-      *> rules: [2002-SR-13.16.38.5-T12.4, 2014-SR-13.18.40.5-T12.4]
-      *> source-format: fixed
-      *> portable: unverified
-      *>---
-      *> §2002:13.16.38.5 Table 12 row 4 (PICTURE clause). A refusal:
-      *> the rule forbids line 9 of the program below, and WiseOwl
-      *> refuses it at 2002 with COBOL1673 there; a compiler that
-      *> accepts it fails. Placed from written and run by inventory-2002
-      *> w3 by scripts/spec/place_witnesses.py (kb/Work PB4995).
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. T12R.
-       ENVIRONMENT DIVISION.
-       CONFIGURATION SECTION.
-       SPECIAL-NAMES.
-           LOCALE US IS "en-US".
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01  R   PIC Z+9 LOCALE IS US SIZE IS 6.
-       PROCEDURE DIVISION.
-           MOVE 5 TO R
-           DISPLAY "[" R "]"
-           STOP RUN.
+*>--- conformance-case
+*> id: 2002-SR-13_16_38_5-T12_4-2
+*> rules: [2002-SR-13.16.38.5-T12.4, 2014-SR-13.18.40.5-T12.4, SR-13.18.40.6-T11.4]
+*> source-format: free
+*> portable: unverified
+*>---
+*> §2002:13.16.38.5 Table 12 row 4: "+ | | | | |" §2002:13.16.38.5 p9: "An 'x' at an intersection indicates that the
+*> symbol at the top of the column may precede (but not necessarily immediately) in character-string-1 the symbol at the
+*> left of the row." The row of + has no x, so no symbol may precede it. A refusal: the picture 9+9 with the LOCALE
+*> phrase has a 9 before +. A compiler that accepts it fails. No locale-name is used, so the program cannot be refused
+*> for a locale that an implementation does not have.
+*> The later texts have the same rule: §2014:13.18.40.5 Table 12 row 4, §2023:13.18.40.6 Table 11 row 4.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. PICLOC2.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01  ED1 PIC 9+9 LOCALE SIZE 6.
+PROCEDURE DIVISION.
+MAIN-PARA.
+    DISPLAY "ACCEPTED"
+    STOP RUN.

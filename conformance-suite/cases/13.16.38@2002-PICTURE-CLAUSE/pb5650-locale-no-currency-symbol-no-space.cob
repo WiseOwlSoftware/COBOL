@@ -7,6 +7,10 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: the content of de-DE, pt-BR and nl-NL is not
+      *> the standard's (§2002:8.2), nor are the names
+      *> (§2002:12.2.6.3 GR5). Portable for GR13:
+      *> edited_sign_conforms_to_the_locale.
       *> §2002:13.16.38.3 GR17 - a currency string is included only when
       *>   the picture carries the currency symbol; a locale-edited
       *>   picture with none has no currency-to-value separation, so

@@ -10,8 +10,9 @@
       *> offset 0, to fail with '39'. The key position is a fixed file
       *> attribute (§2002:9.1.7.3 p4), but which fixed file attributes
       *> OPEN validates is implementor-defined (§2002:14.8.26.3 GR8), so
-      *> GnuCOBOL's '00' is a permitted outcome and the expected 39 is
-      *> not portable.
+      *> GnuCOBOL's '00' is a permitted outcome and the expected 39
+      *> is not portable. The portable test is
+      *> a_later_open_leaves_the_keys_of_the_file.
       *> §2002:9.1.7.3 p4 (Organization). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines
       *> its .out holds, the outcome the rule requires. Placed from the

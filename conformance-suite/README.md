@@ -25,7 +25,7 @@ PB3160, PB4614); this folder is built slice by slice from its §13.
 | `harness/crosswalk.py` | The NIST-85 crosswalk: each CCVS85 unit (a paragraph-name test or an expected flag) and its mechanical map to the 1985 catalog's rows through NIST's own ANSI references, written to `tests/nist/crosswalk/<program>.json` (`--build` keeps every adjudicated entry verbatim and reports one the program no longer supports); `--check` audits the files, and `unmet(85)` is the status line's NIST term |
 | `harness/suite_status.py` | One edition's status line: the rows, points, NIST, second-compiler and transcription terms, `COMPLETE` only when all are zero |
 | `harness/config.py` | The formats of the adapters, profiles and baselines, and their one loader; the one rule, reader and writer of a record of one file per test |
-| `harness/normalization-fixture.json` | The output normalization's cases: each input and the text both runners' normalizations make of it |
+| `harness/normalization-fixture.json` | The cases of the output normalization (each input and the text both runners make of it) and of the comparison (what both runners answer, exactly and by result lines) |
 | `harness/implementor_names.py` | The placeholders a portable test writes for the names an implementor supplies (`SUITE-COMPUTER`, `SUITE-SWITCH`, `SUITE-FEATURE`, `SUITE-DISPLAY-DEVICE`, `SUITE-ACCEPT-DEVICE`, `SUITE-LOCALE`, `SUITE-LOCALE-2`, `SUITE-OTHER-LC-TIME`, `SUITE-OTHER-LC-COLLATE`, `SUITE-OTHER-LC-CTYPE`, `SUITE-OTHER-LC-MONETARY`, `SUITE-LOCALE-NAME`, `SUITE-LOCALE-MISSING`, `SUITE-ORDER-TABLE`), what an adapter promises of each, and their substitution (design §3.3) |
 | `harness/implementor-names-fixture.json` | The placeholders' cases: each source and what the substitution makes of it with an adapter's names |
 | `harness/implementor-names-baseline.json` | The tests in a suite that still write a LOCALE or ORDER TABLE operand out; the list only shrinks |
@@ -40,7 +40,8 @@ PB3160, PB4614); this folder is built slice by slice from its §13.
 
 ## A test
 
-A test is one COBOL program whose metadata block opens the file (design §3):
+A test is one COBOL program whose metadata block opens the file (design §3); only a SOURCE FORMAT directive may be the
+line before it, in a test of that directive:
 
 ```cobol
       *>--- conformance-case
@@ -84,7 +85,9 @@ the tests pin.
   implementor determination), never copied from a run. `PROGRAM-ID`s are unique across both trees (.NET would serve a
   stale same-named assembly). UTF-8, no BOM, LF (`.gitattributes`); a library text may carry a UTF-16 or UTF-32 mark.
 - **The expectation.** An accepted test's `<id>.out` is its exact standard output, compared through
-  `CutRunner.Normalize` / `run.py`'s `normalize()` (LF, per-line trailing-space trim, no trailing newline); a test that
+  `CutRunner.Normalize` / `run.py`'s `normalize()` (LF, per-line trailing-space trim, no trailing newline); the `.out` of a
+  test that shows or accepts a screen holds its result lines, each found in order among the terminal's controls, and the
+  program writes each as ONE operand directly after `DISPLAY RESULT-GAP` (DESIGN-conformance-suite.md §3.3); a test that
   only proves translation ends in `STOP RUN` with an empty `.out`.
 - **A standard input and an output file.** A test is run with its standard input closed (end of input) and judged on its
   standard output alone, so a rule that needs data from the input device, or whose effect shows only after the run unit

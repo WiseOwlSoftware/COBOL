@@ -3,7 +3,6 @@
 *> rules: [RV-15.77.4-1, 2002-RV-15.64.3-1]
 *> accept: {from: 2002}
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB7933 - REM of a 31-digit integer by a divisor with fraction
 *> digits. 15.77.4 RV1 (2002: 15.64.3 RV1; 2014: 15.72.3 RV1):

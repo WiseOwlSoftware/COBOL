@@ -33,6 +33,8 @@
        01 WS-CUR  PIC 9(4) VALUE 0.
        01 WS-CUR-E PIC Z(3)9.
        01 WS-FLAG PIC 9 VALUE 0.
+       01 RESULT-LINE PIC X(60).
+       01 RESULT-GAP PIC X(60) VALUE ALL "*".
        SCREEN SECTION.
        01 SCR.
           05 LINE 1 COLUMN 1 VALUE "NAME:".
@@ -41,13 +43,24 @@
            IF WS-FLAG = 1
                ACCEPT SCR
                    ON EXCEPTION
+                       DISPLAY RESULT-GAP
                        DISPLAY "EXC"
                    NOT ON EXCEPTION
+                       DISPLAY RESULT-GAP
                        DISPLAY "OK"
                END-ACCEPT
            END-IF
            MOVE WS-CUR TO WS-CUR-E
-           DISPLAY "NAME=" WS-NAME "."
-           DISPLAY "CUR=" WS-CUR-E
+           MOVE SPACES TO RESULT-LINE
+           STRING "NAME=" WS-NAME "." DELIMITED BY SIZE
+               INTO RESULT-LINE
+           DISPLAY RESULT-GAP
+           DISPLAY RESULT-LINE
+           MOVE SPACES TO RESULT-LINE
+           STRING "CUR=" WS-CUR-E DELIMITED BY SIZE
+               INTO RESULT-LINE
+           DISPLAY RESULT-GAP
+           DISPLAY RESULT-LINE
+           DISPLAY RESULT-GAP
            DISPLAY "DONE"
            STOP RUN.

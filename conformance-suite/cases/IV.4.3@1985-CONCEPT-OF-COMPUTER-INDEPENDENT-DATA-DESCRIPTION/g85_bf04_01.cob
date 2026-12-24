@@ -54,9 +54,7 @@
            05 R5B PIC S9(4) COMP.
            05 R5C PIC X VALUE "C".
        01 W-NUM PIC S9(4) SIGN LEADING SEPARATE.
-       01 W-LEN PIC 9(4).
        01  W-NUM-E PIC +9999.
-       01  W-LEN-E PIC ZZZ9.
        PROCEDURE DIVISION.
        P1.
            MOVE 12345 TO R1B.
@@ -79,22 +77,34 @@
            MOVE R5B TO W-NUM.
            MOVE W-NUM TO W-NUM-E
            DISPLAY "R5=" R5A " " W-NUM-E " " R5C.
-           COMPUTE W-LEN = FUNCTION LENGTH (R1B).
-           MOVE W-LEN TO W-LEN-E
-           DISPLAY "ITEM=" W-LEN-E.
-           COMPUTE W-LEN = FUNCTION LENGTH (R1).
-           MOVE W-LEN TO W-LEN-E
-           DISPLAY "LEN1=" W-LEN-E.
-           COMPUTE W-LEN = FUNCTION LENGTH (R2).
-           MOVE W-LEN TO W-LEN-E
-           DISPLAY "LEN2=" W-LEN-E.
-           COMPUTE W-LEN = FUNCTION LENGTH (R3).
-           MOVE W-LEN TO W-LEN-E
-           DISPLAY "LEN3=" W-LEN-E.
-           COMPUTE W-LEN = FUNCTION LENGTH (R4).
-           MOVE W-LEN TO W-LEN-E
-           DISPLAY "LEN4=" W-LEN-E.
-           COMPUTE W-LEN = FUNCTION LENGTH (R5).
-           MOVE W-LEN TO W-LEN-E
-           DISPLAY "LEN5=" W-LEN-E.
+           IF FUNCTION LENGTH (R1) < FUNCTION LENGTH (R1A)
+               + FUNCTION LENGTH (R1B) + FUNCTION LENGTH (R1C)
+               DISPLAY "LEN1=SHORT"
+           ELSE
+               DISPLAY "LEN1=HOLDS ITS ITEMS"
+           END-IF.
+           IF FUNCTION LENGTH (R2) < FUNCTION LENGTH (R2A)
+               + FUNCTION LENGTH (R2B) + FUNCTION LENGTH (R2C)
+               DISPLAY "LEN2=SHORT"
+           ELSE
+               DISPLAY "LEN2=HOLDS ITS ITEMS"
+           END-IF.
+           IF FUNCTION LENGTH (R3) < FUNCTION LENGTH (R3A)
+               + FUNCTION LENGTH (R3B) + FUNCTION LENGTH (R3C)
+               DISPLAY "LEN3=SHORT"
+           ELSE
+               DISPLAY "LEN3=HOLDS ITS ITEMS"
+           END-IF.
+           IF FUNCTION LENGTH (R4) < FUNCTION LENGTH (R4A)
+               + FUNCTION LENGTH (R4B) + FUNCTION LENGTH (R4C)
+               DISPLAY "LEN4=SHORT"
+           ELSE
+               DISPLAY "LEN4=HOLDS ITS ITEMS"
+           END-IF.
+           IF FUNCTION LENGTH (R5) < FUNCTION LENGTH (R5A)
+               + FUNCTION LENGTH (R5B) + FUNCTION LENGTH (R5C)
+               DISPLAY "LEN5=SHORT"
+           ELSE
+               DISPLAY "LEN5=HOLDS ITS ITEMS"
+           END-IF.
            STOP RUN.

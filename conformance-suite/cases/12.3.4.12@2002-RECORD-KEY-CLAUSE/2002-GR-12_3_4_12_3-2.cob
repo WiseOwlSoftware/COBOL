@@ -5,28 +5,21 @@
       *> requires: [A.3-40]
       *> source-format: fixed
       *>---
-      *> §2002:12.3.4.12.3 GR2 (RECORD KEY clause). An output test: the
-      *> program must translate and run at 2002 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by the review pass of the suite-2002 stage
-      *> 1 (kb/Work PB7257), its verdict on the earlier test
-      *> IMPLEMENTOR: GR2: Record-key-name-1 defines a record key
+      *> §2002:12.3.4.12.3 GR2: "Record-key-name-1 defines a record key
       *> consisting of the concatenation of all occurrences of
-      *> data-name-2 in the order specified. Keys are KB||KA: B1, A2,
-      *> C3; what the text leaves to the implementor, which this test
-      *> does not show: B.3 item 26: 'The capability of specifying the
-      *> SOURCE phrase of the RECORD KEY clause is dependent on an
-      *> operating environment that supports this capability.' Support
-      *> for the whole form is left open. Key order also reads the
-      *> native sequence (WiseOwl COBOL's determination:
-      *> docs/CONFORMANCE.md row 2002-DOC-B.3-26); by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
-      *> COLLATING SEQUENCE IS STD1 in the file control entry: with
+      *> data-name-2 in the order specified." The key is KB and then
+      *> KA, which are described in the other order. The keys of the
+      *> three records are B1, A2 and C3, and the records are read in
+      *> the sequence of the key: TWO, ONE, SIX.
+      *> A compiler that concatenates the items in the order of their
+      *> description, or takes KA alone, reads ONE, TWO, SIX.
+      *> COLLATING SEQUENCE IS STD1 is in the file control entry: with
       *> none the native alphanumeric collating sequence, which is the
       *> implementor's, orders the key (§2002:12.3.4.6.3 GR4);
-      *> STANDARD-1 orders it A < B < C (GR2). The PROGRAM COLLATING SEQUENCE does
-      *> not govern record keys. SOURCE is a processor-dependent claim
-      *> (§2002:B.3 item 26), hence requires A.3-40.
+      *> STANDARD-1 orders it A, B, C (GR2). The PROGRAM COLLATING
+      *> SEQUENCE does not govern record keys. The SOURCE phrase
+      *> depends on the processor (§2002:B.3 item 26), hence requires
+      *> A.3-40.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SPLITKEY.
        ENVIRONMENT DIVISION.
