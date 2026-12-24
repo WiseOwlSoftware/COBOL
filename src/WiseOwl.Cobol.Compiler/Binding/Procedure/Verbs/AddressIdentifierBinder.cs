@@ -181,19 +181,11 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBinder
                     idName.Place, null, null)
                 : null;
         // The IDENTIFIER arm (§2023:8.4.3.12.3 SR1): "Identifier-1 shall be of category alphanumeric or national."
-        // A DEFERRED shape is the resolver's to announce; only a word that identifies nothing earns SR2's reading.
-        if (host.Expr.ResolveSending(operand!) is var nameAnswer && nameAnswer.Place is not { } namePlace)
+        // A reference with no place has its message already, or is a shape the caller's statement is unsupported for.
+        var nameAnswer = host.Expr.ResolveSending(operand!);
+        if (nameAnswer.Place is not { } namePlace)
         {
-            if (nameAnswer.Outcome == RefOutcome.Deferred)
-            {
-                unbuilt = nameAnswer;
-                return null;
-            }
-            ctx.Edition.Error(DiagnosticCatalog.FunctionAddressOperand,
-                $"{site} ADDRESS OF FUNCTION {wordWritten}: '{wordWritten}' is neither a function-prototype-name declared in "
-                + $"the REPOSITORY paragraph ({ctx.Edition.Edition.CiteRuleFrom2014("§2014:8.4.2.12.2 SR2", "§2023:8.4.3.12.3 SR2")} / "
-                + $"{ctx.Edition.Edition.Cite("§2014:8.4.5.5", "§2023:8.4.6.6", y2002: "§2002:8.4.5.5", y2014: "§2014:8.4.5.5")}) nor a resolvable identifier "
-                + $"({ctx.Edition.Edition.CiteFrom2014("§2014:8.4.2.12.2 SR1", "§2023:8.4.3.12.3 SR1")})");
+            if (nameAnswer.Outcome == RefOutcome.Deferred) unbuilt = nameAnswer;
             return null;
         }
         if (!ScreenAddressName(namePlace, $"{site} ADDRESS OF FUNCTION {wordWritten}", wordWritten,

@@ -41,7 +41,10 @@ internal sealed class SetIndexBinder(BinderContext ctx, StatementBinder host, Se
         {
             // With no receiver left the format is not known to be this one (`SET P TO PTR` with P refused can be Format 7), so a sender that is a
             // data reference is asked only what every format asks of it: that it identifies an item.
-            if (targets.Count == 0 && sender.Ref is { } reference) _ = host.Expr.ResolveSending(reference);
+            if (targets.Count == 0 && sender.Ref is { } reference)
+            {
+                if (alternative is not IndexAssignmentSender.IndexName) _ = host.Expr.ResolveSending(reference);
+            }
             else _ = FormatOneValueOf(sender, amount);
             return unresolved;
         }
