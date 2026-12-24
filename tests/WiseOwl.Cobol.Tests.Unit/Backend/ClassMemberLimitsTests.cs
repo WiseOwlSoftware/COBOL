@@ -1,8 +1,11 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Reflection;
-using System.Reflection.Emit;
+using System.Reflection.Metadata;
+using System.Reflection.Metadata.Ecma335;
+using System.Reflection.PortableExecutable;
 using System.Runtime.CompilerServices;
+using System.Runtime.Loader;
 using WiseOwl.Cobol.Backend.Cil.Cecil;
 using WiseOwl.Cobol.Backend.Cil.Srm;
 using WiseOwl.Cobol.Backend.CSharp;
@@ -95,19 +98,19 @@ public sealed class ClassMemberLimitsTests
         {
             Assert.Empty(Compile(directory, backEnd, 2023, ClassMemberLimits.Runtime).Errors);
             using var image = File.OpenRead(Path.Combine(directory, "members.dll"));
-            Assert.Null(ClassMemberLimits.Runtime.FirstExcess(image));
+            Assert.Null(ClassMemberLimits.Runtime.FirstExcess(image, []));
             foreach (var kind in Enum.GetValues<ClassMemberKind>())
             {
                 // the count of the class with the most members of the kind: raise the limit to each class found until none is
                 int most = 0;
-                while (With(kind, most).FirstExcess(image) is { } more)
+                while (With(kind, most).FirstExcess(image, []) is { } more)
                 {
                     Assert.Equal((kind, most), (more.Kind, more.Limit));
                     Assert.True(more.Count > most);
                     most = more.Count;
                 }
                 Assert.True(most >= (kind == ClassMemberKind.Method ? 120 : 80), $"{kind}: {most}");
-                Assert.Equal(most, With(kind, most - 1).FirstExcess(image)!.Count);
+                Assert.Equal(most, With(kind, most - 1).FirstExcess(image, [])!.Count);
             }
         }
         finally { ScratchDirectory.Remove(directory); }
@@ -120,30 +123,181 @@ public sealed class ClassMemberLimitsTests
         };
     }
 
-    /// <summary>The numbers are the runtime's: it loads a class of exactly so many members, and none of one more.</summary>
-    [Fact]
-    public void TheRuntime_LoadsAClassAtEachLimit_AndNotOnePastIt()
+    /// <summary>Three classes, each the superclass of the next: ACLS and BCLS with 50 object items that have the PROPERTY clause (an instance field, two virtual methods and two that are not virtual each) and 50 factory items,
+    /// CCLS with none. A numeric item also has a static field.</summary>
+    private static string[] Lineage()
     {
-        var limits = ClassMemberLimits.Runtime;
-        Assert.True(Loads(limits.Methods, 0, 0));
-        Assert.False(Loads(limits.Methods + 1, 0, 0));
-        Assert.True(Loads(0, limits.InstanceFields, limits.StaticFields));
-        Assert.False(Loads(0, limits.InstanceFields + 1, 0));
-        Assert.False(Loads(0, 0, limits.StaticFields + 1));
+        static string Class(string name, string superclass, int items)
+        {
+            string Data(string prefix, string clause) => items == 0 ? "" : "DATA DIVISION.\nWORKING-STORAGE SECTION.\n"
+                + string.Concat(Enumerable.Range(1, items).Select(i => $"77 {name}{prefix}{i} PIC 9(4){clause}.\n"));
+            return $"IDENTIFICATION DIVISION.\nCLASS-ID. {name} INHERITS FROM {superclass}.\nENVIRONMENT DIVISION.\nCONFIGURATION SECTION.\nREPOSITORY.\nCLASS {superclass}.\n"
+                + $"IDENTIFICATION DIVISION.\nFACTORY.\n{Data("F", "")}END FACTORY.\nIDENTIFICATION DIVISION.\nOBJECT.\n{Data("O", " PROPERTY")}END OBJECT.\nEND CLASS {name}.\n";
+        }
+        return [Class("ACLS", "BASE", 50), Class("BCLS", "ACLS", 50), Class("CCLS", "BCLS", 0)];
     }
 
-    private static bool Loads(int methods, int instanceFields, int staticFields)
+    /// <summary>The runtime counts a class's inherited instance fields and virtual methods with its own, in whichever module the superclass is, and no inherited static field.</summary>
+    [Theory]
+    [InlineData("csharp", false)]
+    [InlineData("srm", false)]
+    [InlineData("cecil", false)]
+    [InlineData("csharp", true)]
+    [InlineData("srm", true)]
+    [InlineData("cecil", true)]
+    public void AClassWhoseInheritedMembersPassALimit_IsRefused(string backEnd, bool modules)
     {
-        var type = AssemblyBuilder.DefineDynamicAssembly(new AssemblyName("members"), AssemblyBuilderAccess.RunAndCollect).DefineDynamicModule("members").DefineType("Members", TypeAttributes.Public);
-        if (methods > 0) type.DefineDefaultConstructor(MethodAttributes.Public);   // one of the methods, which the builder would add
-        for (int i = 1; i < methods; i++) type.DefineMethod("m", MethodAttributes.Public | MethodAttributes.Static, typeof(void), null).GetILGenerator().Emit(OpCodes.Ret);
-        for (int i = 0; i < instanceFields; i++) type.DefineField("f", typeof(int), FieldAttributes.Public);
-        for (int i = 0; i < staticFields; i++) type.DefineField("s", typeof(int), FieldAttributes.Public | FieldAttributes.Static);
+        string directory = ScratchDirectory.Create("members-");
         try
         {
-            RuntimeHelpers.GetUninitializedObject(type.CreateType());
+            string[] classes = Lineage();
+            // each superclass in a module of the external repository, which is the output directory, or the three in one group
+            if (modules)
+            {
+                Assert.Empty(CompileText("acls", classes[0], ClassMemberLimits.Runtime).Errors);
+                Assert.Empty(CompileText("bcls", classes[1], ClassMemberLimits.Runtime).Errors);
+            }
+            // CCLS alone declares next to nothing and inherits 100 fields and 200 virtual methods; BCLS declares 50 fields and 200 methods, as ACLS does, and inherits 50 fields and 100 virtual methods; each has 150 static fields
+            (string name, string text, string refused, int methods) = modules ? ("ccls", classes[2], "CCLS", 199) : ("group", string.Concat(classes), "BCLS", 299);
+
+            Refused(ClassMemberLimits.Runtime with { InstanceFields = 99 }, " data fields in one generated .NET class (");
+            Refused(ClassMemberLimits.Runtime with { Methods = methods }, " methods in one generated .NET class (");
+            Assert.Empty(CompileText(name, text, ClassMemberLimits.Runtime with { StaticFields = 199 }).Errors);
+
+            void Refused(ClassMemberLimits limits, string members)
+            {
+                var result = CompileText(name, text, limits);
+                string error = Assert.Single(result.Errors);
+                Assert.Contains("COBOL9741", error, StringComparison.Ordinal);
+                Assert.Contains($"the class {refused} needs ", error, StringComparison.Ordinal);
+                Assert.Contains(members, error, StringComparison.Ordinal);
+                Assert.Contains(" of them inherited), ", error, StringComparison.Ordinal);
+                Assert.False(File.Exists(Path.Combine(directory, name + ".dll")));
+            }
+        }
+        finally { ScratchDirectory.Remove(directory); }
+
+        CompilerDriver.Result CompileText(string name, string text, ClassMemberLimits limits)
+        {
+            string path = Path.Combine(directory, name + ".cob");
+            File.WriteAllText(path, text);
+            return CompilerDriver.Compile(new CompilerDriver.Options(path, EditionInfo.Of(2023), Path.Combine(directory, name + ".dll"), SourceFormat: InitialReferenceFormat.Free), BackEnd(backEnd, limits));
+        }
+    }
+
+    /// <summary>What one class of <see cref="Image"/> declares.</summary>
+    private readonly record struct Shape(int StaticMethods = 0, int NewVirtuals = 0, int Overrides = 0, int InstanceFields = 0, int StaticFields = 0, int Constants = 0);
+
+    public static TheoryData<string> Shapes() => ["methods", "instance fields", "static fields", "constants", "inherited instance fields", "inherited static fields", "inherited methods",
+        "inherited virtual methods", "overrides", "virtual methods of a value type"];
+
+    /// <summary>The numbers and the rule of what counts are the runtime's: it loads the derived class of an image exactly when no excess is found in it, at a limit and one past it.</summary>
+    [Theory]
+    [MemberData(nameof(Shapes))]
+    public void TheRuntime_LoadsAClassAtALimit_AndNotOnePastIt(string shape)
+    {
+        var (methods, instance, statics) = ClassMemberLimits.Runtime;
+        (Shape Superclass, Func<int, Shape> Derived, int Most, bool IsLimit) tried = shape switch
+        {
+            "methods" => (default, n => new Shape(StaticMethods: n), methods, true),
+            "instance fields" => (default, n => new Shape(InstanceFields: n, StaticFields: statics), instance, true),
+            "static fields" => (default, n => new Shape(StaticFields: n, InstanceFields: instance), statics, true),
+            "constants" => (default, n => new Shape(Constants: n), statics, false),
+            "inherited instance fields" => (new Shape(InstanceFields: 40_000), n => new Shape(InstanceFields: n), instance - 40_000, true),
+            "inherited static fields" => (new Shape(StaticFields: 40_000), n => new Shape(StaticFields: n), statics - 40_000, false),
+            "inherited methods" => (new Shape(StaticMethods: 40_000), n => new Shape(StaticMethods: n), methods - 40_000, false),
+            "inherited virtual methods" => (new Shape(NewVirtuals: 40_000), n => new Shape(StaticMethods: n), methods - 40_000, true),
+            "overrides" => (new Shape(NewVirtuals: 20_000), n => new Shape(StaticMethods: n, Overrides: 20_000), methods - 20_000, true),
+            _ => (default, n => new Shape(StaticMethods: n, NewVirtuals: 10), methods - 20, true),
+        };
+        bool isValueType = shape == "virtual methods of a value type";
+        Check(tried.Most, loads: true);
+        Check(tried.Most + 1, loads: !tried.IsLimit);
+
+        void Check(int count, bool loads)
+        {
+            byte[] image = Image(tried.Superclass, tried.Derived(count), isValueType);
+            Assert.Equal(loads, Loads(image));
+            using var stream = new MemoryStream(image);
+            Assert.Equal(loads, ClassMemberLimits.Runtime.FirstExcess(stream, []) is null);
+        }
+    }
+
+    private static bool Loads(byte[] image)
+    {
+        var context = new AssemblyLoadContext("members", isCollectible: true);
+        try
+        {
+            using var stream = new MemoryStream(image);
+            RuntimeHelpers.GetUninitializedObject(context.LoadFromStream(stream).GetType("Derived", throwOnError: true)!);
             return true;
         }
         catch (TypeLoadException) { return false; }
+        finally { context.Unload(); }
+    }
+
+    /// <summary>An assembly of the class Superclass and the class Derived, whose superclass it is; or of a Derived that is a value type.</summary>
+    private static byte[] Image(Shape superclass, Shape derived, bool isValueType)
+    {
+        var metadata = new MetadataBuilder();
+        metadata.AddModule(0, metadata.GetOrAddString("members.dll"), metadata.GetOrAddGuid(Guid.NewGuid()), default, default);
+        metadata.AddAssembly(metadata.GetOrAddString("members"), new Version(1, 0, 0, 0), default, default, default, AssemblyHashAlgorithm.None);
+        AssemblyName core = AssemblyName.GetAssemblyName(AssemblyPackager.ReferenceAssemblyPaths.Single(p => Path.GetFileNameWithoutExtension(p) == "System.Runtime"));
+        var runtime = metadata.AddAssemblyReference(metadata.GetOrAddString(core.Name!), core.Version!, default, metadata.GetOrAddBlob(core.GetPublicKeyToken()!), default, default);
+        TypeReferenceHandle Core(string name) => metadata.AddTypeReference(runtime, metadata.GetOrAddString("System"), metadata.GetOrAddString(name));
+
+        var code = new BlobBuilder();
+        var bodies = new MethodBodyStreamEncoder(code);
+        var ret = new InstructionEncoder(new BlobBuilder());
+        ret.OpCode(ILOpCode.Ret);
+        int body = bodies.AddMethodBody(ret);
+        BlobHandle Signature(Action<BlobEncoder> write)
+        {
+            var blob = new BlobBuilder();
+            write(new BlobEncoder(blob));
+            return metadata.GetOrAddBlob(blob);
+        }
+        var integer = Signature(e => e.Field().Type().Int32());
+        var nothing = Signature(e => e.MethodSignature().Parameters(0, r => r.Void(), _ => { }));
+        var nothingOfThis = Signature(e => e.MethodSignature(isInstanceMethod: true).Parameters(0, r => r.Void(), _ => { }));
+
+        metadata.AddTypeDefinition(default, default, metadata.GetOrAddString("<Module>"), default, MetadataTokens.FieldDefinitionHandle(1), MetadataTokens.MethodDefinitionHandle(1));
+        EntityHandle up = Core(isValueType ? "ValueType" : "Object");
+        if (!isValueType) up = Define("Superclass", up, superclass);
+        Define("Derived", up, derived);
+
+        var root = new MetadataRootBuilder(metadata);
+        var pe = new BlobBuilder();
+        new ManagedPEBuilder(new PEHeaderBuilder(imageCharacteristics: Characteristics.Dll | Characteristics.ExecutableImage), root, code).Serialize(pe);
+        return pe.ToArray();
+
+        TypeDefinitionHandle Define(string name, EntityHandle superclass, Shape shape)
+        {
+            var fields = MetadataTokens.FieldDefinitionHandle(metadata.GetRowCount(TableIndex.Field) + 1);
+            var methods = MetadataTokens.MethodDefinitionHandle(metadata.GetRowCount(TableIndex.MethodDef) + 1);
+            Fields(shape.InstanceFields, FieldAttributes.Public);
+            Fields(shape.StaticFields, FieldAttributes.Public | FieldAttributes.Static);
+            Fields(shape.Constants, FieldAttributes.Public | FieldAttributes.Static | FieldAttributes.Literal | FieldAttributes.HasDefault);
+            Methods(shape.StaticMethods, "s", MethodAttributes.Public | MethodAttributes.Static, nothing);
+            Methods(shape.NewVirtuals, "v", MethodAttributes.Public | MethodAttributes.Virtual | MethodAttributes.NewSlot | MethodAttributes.HideBySig, nothingOfThis);
+            Methods(shape.Overrides, "v", MethodAttributes.Public | MethodAttributes.Virtual | MethodAttributes.HideBySig, nothingOfThis);
+            var kind = isValueType ? TypeAttributes.Public | TypeAttributes.Sealed | TypeAttributes.SequentialLayout : TypeAttributes.Public;
+            return metadata.AddTypeDefinition(kind, default, metadata.GetOrAddString(name), superclass, fields, methods);
+        }
+
+        void Fields(int count, FieldAttributes attributes)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                var field = metadata.AddFieldDefinition(attributes, metadata.GetOrAddString("f"), integer);
+                if ((attributes & FieldAttributes.Literal) != 0) metadata.AddConstant(field, 0);
+            }
+        }
+
+        void Methods(int count, string name, MethodAttributes attributes, BlobHandle signature)
+        {
+            for (int i = 0; i < count; i++)
+                metadata.AddMethodDefinition(attributes, MethodImplAttributes.IL, metadata.GetOrAddString(name + i), signature, body, MetadataTokens.ParameterHandle(1));
+        }
     }
 }
