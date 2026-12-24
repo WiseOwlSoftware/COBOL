@@ -2,7 +2,7 @@
 *> id: pb6017_dyn_table_external_2023
 *> rules: [GR-14.6.13.2-6]
 *> accept: {from: 2023}
-*> requires: [A.4.4, A.4.12]
+*> requires: [A.3-46, A.4.4, A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---
@@ -28,12 +28,14 @@
        01 PB6017XG EXTERNAL.
           05 GH PIC X(2).
           05 GT PIC X(2) OCCURS DYNAMIC CAPACITY IN GC.
+       01 GC-E PIC Z9.
        PROCEDURE DIVISION.
            MOVE "AB" TO GT(1)
            MOVE "CD" TO GT(2)
            CALL "PB6017GC"
            CALL "PB6017GD"
-           DISPLAY "MAIN-AFTER " GC
+           MOVE GC TO GC-E
+           DISPLAY "MAIN-AFTER " GC-E
            STOP RUN.
        END PROGRAM PB6017GA.
        IDENTIFICATION DIVISION.
