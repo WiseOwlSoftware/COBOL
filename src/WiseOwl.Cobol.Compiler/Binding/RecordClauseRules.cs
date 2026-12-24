@@ -268,7 +268,7 @@ internal static class RecordClauseRules
         new("SR-13.18.43.3-6", "13.18.43.3", "ISO §2023:13.18.43.3 SR6",
             "elementary unsigned integer",
             RecordClauseFormat.Varying, RecordRuleSubject.DependingOperand, 85,
-            (_, s) => s.Depending is { IsElementary: true } d && d.Pic is not { IsIntegerDescription: true, Signed: false },
+            (_, s) => s.Depending is { IsElementary: true } d && d.Pic is not ({ IsPlaceholder: true } or { IsIntegerDescription: true, Signed: false }),
             (f, _, s, ed) => $"{f.EntryFace} '{f.DisplayName}': the RECORD clause's DEPENDING ON '{s.Depending?.DisplayName}' "
                 + $"is not an unsigned integer; {Sr6Sentence(ed)}",
             DiagnosticCatalog.RecordDependingOperand)

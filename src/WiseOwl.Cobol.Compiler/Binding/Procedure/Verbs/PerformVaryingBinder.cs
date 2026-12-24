@@ -31,15 +31,15 @@ internal sealed class PerformVaryingBinder(BinderContext ctx, StatementBinder ho
     internal BoundPerformControl BindVarying(Core.PerformVaryingContext v)
     {
         var levels = new List<VaryingLevel>();
-        if (BindVaryingLevel(v.receivingIdentifier(), v.valueOperand(), v.performUntilTarget(), firstLevel: true) is not { } head)
-            return Unsupported($"PERFORM VARYING induction variable '{WrittenSource.Of(v.receivingIdentifier())}'");
-        levels.Add(head);
+        BoundPerformControl? refusal = null;   // a refused induction variable refuses the phrase; every level is bound first
+        if (BindVaryingLevel(v.receivingIdentifier(), v.valueOperand(), v.performUntilTarget(), firstLevel: true) is { } head) levels.Add(head);
+        else refusal = Unsupported($"PERFORM VARYING induction variable '{WrittenSource.Of(v.receivingIdentifier())}'");
         foreach (var a in v.performVaryingAfter())
         {
-            if (BindVaryingLevel(a.receivingIdentifier(), a.valueOperand(), a.performUntilTarget(), firstLevel: false) is not { } level)
-                return Unsupported($"PERFORM VARYING AFTER induction variable '{WrittenSource.Of(a.receivingIdentifier())}'");
-            levels.Add(level);
+            if (BindVaryingLevel(a.receivingIdentifier(), a.valueOperand(), a.performUntilTarget(), firstLevel: false) is { } level) levels.Add(level);
+            else refusal ??= Unsupported($"PERFORM VARYING AFTER induction variable '{WrittenSource.Of(a.receivingIdentifier())}'");
         }
+        if (refusal is not null) return refusal;
         // §2023:14.9.28.4 GR3: an index-name varied/AFTER from an IDENTIFIER FROM whose value is non-positive raises
         // the fatal EC-RANGE-PERFORM-VARYING. Capture the enable flag NOW (F10/V3 template) so the emitter keeps
         // the directive-free output byte-identical (no check emitted when off).
@@ -125,7 +125,7 @@ internal sealed class PerformVaryingBinder(BinderContext ctx, StatementBinder ho
             _ = host.Expr.ResolveReceiving(varied);
             return null;
         }
-        if (host.Expr.SetTargetOf(dref) is not { } var) return null;
+        var var = host.Expr.SetTargetOf(dref);   // null when it was refused: FROM, BY and UNTIL are bound all the same, so each reports its own fault
         // §2023:14.9.28.4 GR12: "Item identification for identifier-2, identifier-5, index-name-1, or index-name-3 is done each
         // time the content of the data item referenced by the identifier ... is set or augmented", so ControlFlowEmitter
         // places an object-property induction variable's accessors around each setting and augmenting store, where the
@@ -139,7 +139,7 @@ internal sealed class PerformVaryingBinder(BinderContext ctx, StatementBinder ho
             OperandClassScreen.Screen(ctx.Edition, OperandPositions.PerformVaryingIdentifier, vp, WrittenSource.Of(dref));
         var from = BindVaryingOperand(ops[0], firstLevel ? VaryingSlot.FirstFrom : VaryingSlot.AfterFrom);
         var by = ops.Length > 1 ? BindVaryingOperand(ops[1], VaryingSlot.By) : OmittedBy;
-        CheckVaryingOperandRules(dref, var, from, by);
+        if (var is not null) CheckVaryingOperandRules(dref, var, from, by);
         var untilMark = host.Window.Mark;
         // The varying-phrase prints `UNTIL condition-1` / `UNTIL condition-2`: an EXIT here is the superset
         // spelling CheckUntilExitPlacement has already refused under §2023:14.9.28.3 SR8 (COBOL2954), so the level
@@ -147,7 +147,7 @@ internal sealed class PerformVaryingBinder(BinderContext ctx, StatementBinder ho
         var cond = until.condition() is { } c
             ? host.Cond.BindCondition(c)
             : BoundFailure.Refused<BoundConditionError>(ctx.Edition, "an UNTIL EXIT in the varying-phrase (ISO §2023:14.9.28.3 SR8)");
-        return new VaryingLevel(var, from.Expr, by.Expr, host.Window.AttachPerEvaluation(cond, untilMark), from.Kind);
+        return var is null ? null : new VaryingLevel(var, from.Expr, by.Expr, host.Window.AttachPerEvaluation(cond, untilMark), from.Kind);
     }
 
     /// <summary>Bind ONE operand of the varying phrase and classify it against the brace group §2023:14.9.28.2 prints.

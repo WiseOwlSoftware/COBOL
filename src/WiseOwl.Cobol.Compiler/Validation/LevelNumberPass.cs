@@ -184,6 +184,12 @@ internal static class LevelNumberRules
     }
 
 
+    /// <summary>Is <paramref name="entry"/> written in a format its level-number <paramref name="level"/> does not identify (COBOL1747): RENAMES at
+    /// a level other than 66, or no RENAMES at 66 (§2023:13.18.33.4 GR2b), or something other than a value clause at 88 (GR2c)? Which of the two
+    /// the program meant cannot be told, so the binder gives such an entry neither format's meaning.</summary>
+    internal static bool IsOfAnotherFormat(CobolParserCore.DataDescriptionEntryContext entry, int level) => (BodyForm(entry), level) is
+        (EntryBodyForm.Renames, not 66) or (EntryBodyForm.DataDescription or EntryBodyForm.ValueOnly, 66) or (EntryBodyForm.DataDescription or EntryBodyForm.Renames, 88);
+
     /// <summary>The NAME obligation of the §2023:13.16.2 format this entry is written in — the requirement text when
     /// the entry's name slot breaks it, <see langword="null"/> when it does not. The ONE place the rule lives:
     /// every format is read off its printed figure (§2023:13.16.2, PDF p394 rendered), so a new

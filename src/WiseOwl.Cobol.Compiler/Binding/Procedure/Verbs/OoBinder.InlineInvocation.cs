@@ -391,7 +391,7 @@ internal sealed partial class OoBinder
         if (term?.dataReference() is not { } dref) return null;
         if (ctx.Refs.ObjectProperties.QualifiedSuperClass(dref) is { } qualifier)
             return ProbedPredefinedRoster(isSuper: true, dref.dataReferenceSuffix()[0].propertyObject().SUPER().Symbol, qualifier);
-        if (ctx.Refs.Probe(dref) is { } probed) return ProbedRoster(probed.Item);
+        if (ctx.Refs.NamedItem(dref) is { } named) return ProbedRoster(named);
         return host.OoClasses?.Names.Lookup(dref, dref, Compiler.Oo.OoNameWant.Class).Class
             is { } cls ? MethodRoster.Of(cls, factory: true) : null;
     }

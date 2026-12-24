@@ -177,6 +177,9 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         // ── Target: literal (static) or identifier (dynamic, resolved at run time — GR3b) ──
         string? literalName = null;
         BoundOperand? dynamicName = null;
+        // A refused identifier-1, argument or RETURNING item refuses the statement, after the operands beside it and the
+        // exception phrases are bound: each reports its own fault.
+        BoundStatement? operandRefusal = null;
         string? scopePath = null;   // where the program a program-prototype-name identifies is located (§2023:12.3.8.4 GR10)
         bool isPointerTarget = false;   // identifier-1 is a PROGRAM-POINTER item (§2023:14.9.4.3 SR1; P10 Step 7)
         if (literal1 is { } lit)
@@ -200,7 +203,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
             // prototype only supplies the characteristics (GR7) — hence the `prototype is null` guard. Below the edition
             // that has program-prototype-names neither arm is taken: the word is identifier-1, and one
             // that names no data item is refused by the resolver as undefined (§2023:14.9.4.3 SR1, §2023:8.4.2.1).
-            var protoWord = dref is not null && prototype is null && ProgramPrototypeNamesExist && ctx.Refs.Probe(dref) is null
+            var protoWord = dref is not null && prototype is null && ProgramPrototypeNamesExist && ctx.Refs.NamedItem(dref) is null
                 ? BarePrototypeWord(dref) : null;
             if (protoWord is { } bareWord
                 && ctx.Symbols.Identify(bareWord, NameClasses.ProgramPrototype, report: true)?.Symbol is { } bareProto)
@@ -227,10 +230,10 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                 {
                     if (dref is null) return BoundRejected.Reported(ctx.Edition);
                     if (host.Expr.ResolveSending(dref) is var calleeAnswer && calleeAnswer.Place is not { } place)
-                        return calleeAnswer.Refusal(ctx.Edition);   // the resolver's answer picks the node
-                    dynamicName = new BoundFieldOperand(place);
+                        operandRefusal = calleeAnswer.Refusal(ctx.Edition);   // the resolver's answer picks the node
+                    else dynamicName = new BoundFieldOperand(place);
                 }
-                if (Identifier1Screen(dynamicName, WrittenSource.Of(identifier1), prototype, out isPointerTarget) is { } refused)
+                if (dynamicName is not null && Identifier1Screen(dynamicName, WrittenSource.Of(identifier1), prototype, out isPointerTarget) is { } refused)
                     return refused;
             }
         }
@@ -313,6 +316,12 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
             }
             beforeArg = host.Window.Mark;
         }
+        // A refused argument keeps its place in the list, because the corresponding formal parameter is found by position.
+        void RefusedArgument(BoundStatement refusal)
+        {
+            operandRefusal ??= refusal;
+            args.Add(new BoundCallArg(CobolPassMode.Content, null, null));
+        }
         foreach (var a in call.callUsingPhrase()?.callArgument() ?? [])
         {
             StateArgument();
@@ -366,8 +375,8 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                 {
                     // §2023:14.9.4.3 SR3/SR4 — an address-identifier BY REFERENCE is still a SENDING operand, so it
                     // never meets the receiving chokepoint below.
-                    if (AddressArg(refAddr, CobolPassMode.Reference) is not { } ra) return BoundRejected.Reported(ctx.Edition);
-                    args.Add(ra);
+                    if (AddressArg(refAddr, CobolPassMode.Reference) is { } ra) args.Add(ra);
+                    else RefusedArgument(BoundRejected.Reported(ctx.Edition));
                     continue;
                 }
                 // §2023:14.9.4.3 SR3 — BY REFERENCE passes identifier-2, "an address-identifier or a data item defined in
@@ -397,7 +406,10 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                 // structured constant be silently overwritten by the callee (and a CAPACITY register reach
                 // PlaceTree.Write's internal throw — an unhandled compiler exception).
                 if (host.Expr.ResolveReceiving(byRefDref) is not { } p)
-                    return OperandUnresolved(byRefDref, "USING argument");
+                {
+                    RefusedArgument(OperandUnresolved(byRefDref, "USING argument"));
+                    continue;
+                }
                 ScreenCallOperand(p, byRefDref, CobolPassMode.Reference, formatTwo, isReturning: false);
                 args.Add(new BoundCallArg(CobolPassMode.Reference, p, null));
             }
@@ -406,8 +418,8 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                 // Format 1's `{ identifier-2 } …` includes the address-identifier SR3 names.
                 if (byContent.expressionArgument().addressIdentifier() is { } contentAddr)
                 {
-                    if (AddressArg(contentAddr, CobolPassMode.Content) is not { } ca) return BoundRejected.Reported(ctx.Edition);
-                    args.Add(ca);
+                    if (AddressArg(contentAddr, CobolPassMode.Content) is { } ca) args.Add(ca);
+                    else RefusedArgument(BoundRejected.Reported(ctx.Edition));
                     continue;
                 }
                 // ── ONE OPERAND, THREE CHANNELS — normalized once, by the reduction OoBindInvocationArg asks ──
@@ -435,11 +447,15 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                     if (!formatTwo) ScreenNoSection(SectionDataItem.CounterKind(ctx.Edition.Edition, cDref.Register()), WrittenSource.Of(cDref));
                     args.Add(OperandArg(cRegister, CobolPassMode.Content));   // a counter's value: no program storage holds it
                 }
-                else if (cDref is not null && ctx.Refs.Probe(cDref) is not null)
+                else if (cDref is not null && ctx.Refs.NamedItem(cDref) is not null)
                 {
                     // Discriminated as identifier-2: the committed answer decides, never a fall-through to the
                     // expression arms.
-                    if (host.Expr.ResolveSending(cDref) is var cr && cr.Place is not { } cp) return cr.Refusal(ctx.Edition);
+                    if (host.Expr.ResolveSending(cDref) is var cr && cr.Place is not { } cp)
+                    {
+                        RefusedArgument(cr.Refusal(ctx.Edition));
+                        continue;
+                    }
                     ScreenCallOperand(cp, cDref, CobolPassMode.Content, formatTwo, isReturning: false);
                     args.Add(new BoundCallArg(CobolPassMode.Content, cp, null));
                 }
@@ -469,8 +485,8 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                 // §2023:8.4.3.11.4 GR1 / §2023:8.4.3.13.4 GR1 make each arm "a unique data item of class pointer".
                 if (byValue.addressIdentifier() is { } valueAddr)
                 {
-                    if (AddressArg(valueAddr, CobolPassMode.Value) is not { } va) return BoundRejected.Reported(ctx.Edition);
-                    args.Add(va);
+                    if (AddressArg(valueAddr, CobolPassMode.Value) is { } va) args.Add(va);
+                    else RefusedArgument(BoundRejected.Reported(ctx.Edition));
                     continue;
                 }
                 // ── §2023:14.9.4.4 GR8 APPLIES HERE TOO ────────────────────────────────────────────────────────
@@ -510,9 +526,13 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                 }
                 else if (vDref is not null && host.Expr.SendingRegisterOperand(vDref) is { } vRegister)
                     args.Add(OperandArg(vRegister, CobolPassMode.Value));   // class numeric, so SR22 admits it
-                else if (vDref is { } vdref && ctx.Refs.Probe(vdref) is not null)
+                else if (vDref is { } vdref && ctx.Refs.NamedItem(vdref) is not null)
                 {
-                    if (host.Expr.ResolveSending(vdref) is var vr && vr.Place is not { } vp) return vr.Refusal(ctx.Edition);
+                    if (host.Expr.ResolveSending(vdref) is var vr && vr.Place is not { } vp)
+                    {
+                        RefusedArgument(vr.Refusal(ctx.Edition));
+                        continue;
+                    }
                     // identifier-4 — a SENDING operand (SR17), crossing on ITS OWN carrier and its own
                     // Digits/Scale through the Place arm of CallEmitter.ArgText, exactly as the BY CONTENT
                     // identifier does. Probe-to-discriminate then Resolve-to-commit.
@@ -564,8 +584,8 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                 // address-identifier explicitly — and GR9 b) BY VALUE when the corresponding formal is BY VALUE.
                 CobolPassMode addrMode = CallArgumentModes.KeywordLessIdentifier(formatTwo, mode,
                     CallArgumentModes.FormalIsByValue(calleeFormals, args.Count));
-                if (AddressArg(bareAddr, addrMode) is not { } ba) return BoundRejected.Reported(ctx.Edition);
-                args.Add(ba);
+                if (AddressArg(bareAddr, addrMode) is { } ba) args.Add(ba);
+                else RefusedArgument(BoundRejected.Reported(ctx.Edition));
             }
             else if (bareArg.Reference is { } bare)
             {
@@ -633,12 +653,18 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                         continue;
                     }
                     if (host.Expr.ResolveSending(bare) is var br && (bp = br.Place) is null)
-                        return OperandUnresolved(bare, "USING argument", br);
+                    {
+                        RefusedArgument(OperandUnresolved(bare, "USING argument", br));
+                        continue;
+                    }
                     if (contentAssumed && !ctx.Refs.ObjectProperties.IsObjectPropertyReference(bare) && host.Expr.PermitsReceiving(bare, bp))
                         ReportOmittedContent(bare);
                 }
                 else if ((bp = host.Expr.ResolveReceiving(bare)) is null)
-                    return OperandUnresolved(bare, "USING argument");
+                {
+                    RefusedArgument(OperandUnresolved(bare, "USING argument"));
+                    continue;
+                }
                 ScreenCallOperand(bp, bare, bareMode, formatTwo, isReturning: false);
                 // §2023:14.9.4.3 SR22's OTHER arm: "identifier-4 OR ITS CORRESPONDING FORMAL
                 // PARAMETER is specified with a BY VALUE phrase" — the formal-derived Value mode (GR9 b))
@@ -717,8 +743,25 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         StateArgument();
         // An argument the up-front judgement refused was skipped above, so the rest bound and reported their own faults;
         // the statement itself is refused.
-        if (refusedUpFront.Count > 0)
-            return BoundRejected.Reported(ctx.Edition);
+        if (refusedUpFront.Count > 0) operandRefusal ??= BoundRejected.Reported(ctx.Edition);
+        if (operandRefusal is not null)
+        {
+            if (call.callReturningPhrase()?.receivingIdentifier() is { } besideId && host.Expr.ResolveReceiving(besideId) is { } beside
+                && besideId.dataReference() is { } besideRef)
+                ScreenReturningItem(beside, besideRef);
+            BindExceptionPhrases();
+            return operandRefusal;
+        }
+        void ScreenReturningItem(Place item, Core.DataReferenceContext written)
+        {
+            ScreenCallOperand(item, written, CobolPassMode.Reference, formatTwo, isReturning: true);
+            ProcedureHeaderScreen.ReturningIndexItem(ctx.Edition, item.Item, $"CALL RETURNING item '{WrittenSource.Of(written)}'");
+        }
+        void BindExceptionPhrases()
+        {
+            _ = PhraseBlocks.Bind(call.conditionalPhrases(), ConditionalPhraseFamily.Exception, b => host.BindBlocks([b]));
+            _ = PhraseBlocks.Bind(call.conditionalPhrases(), ConditionalPhraseFamily.Overflow, b => host.BindBlocks([b]));
+        }
 
         // ⛔ ONE BOOLEAN VALUE CHANNEL for the CALL side, mirroring BoundInvokeArg.ContentBool exactly
         // (the INVOKE half is the same channel). §2023:14.9.4.3 SR17 makes every
@@ -875,9 +918,11 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                 return BoundRejected.Reported(ctx.Edition);
             }
             if (host.Expr.ResolveReceiving(rpRef) is not { } rpl)
+            {
+                BindExceptionPhrases();
                 return OperandUnresolved(rpRef, "RETURNING item");
-            ScreenCallOperand(rpl, rpRef, CobolPassMode.Reference, formatTwo, isReturning: true);
-            ProcedureHeaderScreen.ReturningIndexItem(ctx.Edition, rpl.Item, $"CALL RETURNING item '{WrittenSource.Of(rpRef)}'");
+            }
+            ScreenReturningItem(rpl, rpRef);
             returning = rpl;
         }
         // §2023:14.9.4.3 SR25 → §2023:14.8.3, RETURNING ITEMS — the half that had NO home at all. SR25
@@ -1304,7 +1349,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         }
         // Spelling (b): a bare word that is no constant-name and names no data item.
         return ProgramPrototypeNamesExist && target?.sendingIdentifier()?.dataReference() is { } dref && BarePrototypeWord(dref) is { } word
-            && host.Expr.LiteralAliasOf(dref) is null && ctx.Refs.Probe(dref) is null
+            && host.Expr.LiteralAliasOf(dref) is null && ctx.Refs.NamedItem(dref) is null
             ? (ctx.Symbols.Identify(word, NameClasses.ProgramPrototype, report: false)?.Symbol)?.Signature
             : null;
     }
@@ -1351,7 +1396,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                 // the same bound shape literal-1 produces (GR1 b)); the run-time locate is GR2's. Below the edition that
                 // has program-prototype-names the alternative does not exist (the CALL twin's spelling
                 // (b)): the word is identifier-1, and the resolver refuses one that names no data item (§2023:8.4.2.1).
-                var cWord = dref is not null && ProgramPrototypeNamesExist && ctx.Refs.Probe(dref) is null ? BarePrototypeWord(dref) : null;
+                var cWord = dref is not null && ProgramPrototypeNamesExist && ctx.Refs.NamedItem(dref) is null ? BarePrototypeWord(dref) : null;
                 if (cWord is not null)
                 {
                     if (ctx.Symbols.Identify(cWord, NameClasses.ProgramPrototype, report: true)?.Symbol is { } cProto)
@@ -1750,7 +1795,8 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                 + $"or file section of a factory or an instance object ({CallSyntaxRules.Rule(ctx.Edition.Edition, 3)})");
 
         // SR10 (Format 1, BY REFERENCE specified or implied).
-        if (!isReturning && !formatTwo && mode is CobolPassMode.Reference)
+        // The kinds it names are COBOL-2002's: below it the clause that gives an operand one is refused at its entry, and that is the one report.
+        if (!isReturning && !formatTwo && mode is CobolPassMode.Reference && ProgramPrototypeNamesExist)
         {
             string? kind =
                 StrongTypeModel.IsStrongGroup(item) ? "a strongly-typed group item"

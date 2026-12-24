@@ -154,6 +154,30 @@ public enum IntrinsicResultRule
 /// </remarks>
 internal static class IntrinsicResultType
 {
+    /// <summary>⛔ WHAT IS STILL KNOWN OF THE TYPE OF A CALL WHOSE ARGUMENTS WERE REFUSED (kb/Work PB9125). The §15.x.1 result-type tables read the
+    /// arguments, so an argument list the compiler refused selects no row: <c>MAX(B "1")</c> over a boolean item is neither alphanumeric nor
+    /// numeric. Null means no type is known, and the reference is a refused operand. Otherwise the type every admitted
+    /// argument list agrees on: the row's own for a function that has one type, argument-1's where argument-1 is of an admitted category, and
+    /// Integer where the table's rows are Integer and Numeric (each rule that tells the two apart admits an integer).</summary>
+    public static IntrinsicType? KnownWithRefusedArguments(IntrinsicSig sig, IReadOnlyList<BoundOperand> args, ArithmeticMode arithmetic) => sig.Result switch
+    {
+        IntrinsicResultRule.Fixed or IntrinsicResultRule.FollowsDestinationFormat => Resolve(sig, args, arithmetic),
+        IntrinsicResultRule.IntegerFollowsArgument1 or IntrinsicResultRule.IntegerFollowsAllArguments => IntrinsicType.Integer,
+        IntrinsicResultRule.FollowsArgument1 when args.Count > 0 && OperandCategory(args[0]) is PicCategory.Alphanumeric or PicCategory.National =>
+            Resolve(sig, args, arithmetic),
+        // One class of argument, whatever other rule refused the list: §2023:15.59.3 AR2 / §2023:15.63.3 AR2 ask no more for a row of the table.
+        IntrinsicResultRule.FollowsUniformArguments when UniformClass(args) is not (null or CobolClass.Boolean) => Resolve(sig, args, arithmetic),
+        IntrinsicResultRule.FollowsArgument1 or IntrinsicResultRule.FollowsUniformArguments or IntrinsicResultRule.FollowsConcatArguments => null,
+        var rule => throw new ArgumentOutOfRangeException(nameof(sig), rule, "a result rule with no reading for refused arguments"),
+    };
+
+    /// <summary>The §2023:8.5.2.1 Table 2 class every argument is of, or null where two differ or one has none.</summary>
+    private static CobolClass? UniformClass(IReadOnlyList<BoundOperand> args)
+    {
+        var classes = args.Select(static a => IntrinsicArgumentRules.ClassOf(a) is { } c ? IntrinsicArgumentRules.TableTwoClass(c) : (CobolClass?)null).Distinct().ToList();
+        return classes is [{ } one] ? one : null;
+    }
+
     /// <summary>⛔ THE CATALOG FACTS OF A CALL THAT DECIDE ITS CARRIER: the function, its resolved type, and, for the arguments written, which positions are §2023:15.3 type 6
     /// (integer) positions (its argument schema). The bound layer's carrier rules read them as data
     /// (<see cref="IntrinsicCarrierFacts"/>, on <see cref="BoundIntrinsicCall.CarrierFacts"/>), decided once with the call's type.</summary>

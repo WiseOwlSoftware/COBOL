@@ -26,7 +26,7 @@ internal sealed class ReportEntryScreens(DataBinder host, ReportScope scope) : R
     /// cut is made, for the flat screens and for <see cref="BindReportSectionEntries"/> alike. ISO §2023:13.8.2 prints the
     /// entries after a report description entry as <c>{ constant-entry | report-group-description-entry } …</c>, and a
     /// constant is a level-01 entry (§2023:13.10.2), so it ends the report group before it. Each run is the index range
-    /// [Start, End) of <c>rd.reportGroupEntry()</c> and the constant entry that ends it (null for the last run).
+    /// [Start, End) of <see cref="LevelNumberCst.ReportGroupEntries"/> and the constant entry that ends it (null for the last run).
     /// Before the cut the screens read across a constant: `03 LINE PLUS 1. 01 K CONSTANT AS 3. 05 LINE PLUS 1.` drew a
     /// spurious §2023:13.18.35.3 SR4 diagnostic, as if the second LINE entry were subordinate to the first.</summary>
     internal static List<(int Start, int End, Core.ConstantEntryContext? Constant)> ReportEntryRuns(
@@ -36,7 +36,7 @@ internal sealed class ReportEntryScreens(DataBinder host, ReportScope scope) : R
         int start = 0, seen = 0;
         foreach (var child in rd.children)
         {
-            if (child is Core.ReportGroupEntryContext) { seen++; continue; }
+            if (child is Core.ReportGroupEntryContext group) { if (group.IsReportGroupEntry()) seen++; continue; }
             if (child is not Core.ConstantEntryContext constant) continue;
             runs.Add((start, seen, constant));
             start = seen;
@@ -54,15 +54,13 @@ internal sealed class ReportEntryScreens(DataBinder host, ReportScope scope) : R
     /// (the <see cref="ScreenReportLineNesting"/> shape): a §2023:13.18.38 Format 3 subtree replay in
     /// <c>BindReportEntry</c> would report it once per repetition. A first entry that is not
     /// level 1 is <see cref="DiagnosticCatalog.ReportGroupBefore01"/>'s, reported by the walk. An entry whose
-    /// level-number is outside 1 through 49 (an 88, 66 or 77 written in an RD) is no report group description entry
-    /// (§2023:13.18.33.3 SR4, COBOL1746 from <c>LevelNumberPass</c>), so it takes no place in the hierarchy: counting it
-    /// made `01 DT TYPE DETAIL. 88 D-ON VALUE "X". 05 LINE 1.` report the 05 as unequal to the 88.</summary>
+    /// level-number is outside 1 through 49 is not in the run (<see cref="LevelNumberCst.ReportGroupEntries"/>).</summary>
     internal void ScreenReportLevelNumbers(Core.ReportGroupEntryContext[] run, ReportModel model)
     {
         var open = new List<(int Level, string Name, int? MemberLevel)>();
         foreach (var ge in run)
         {
-            if (ge.levelNumber().Value() is not { } level || level is < 1 or > 49) continue;
+            if (ge.levelNumber().Value() is not { } level) continue;
             while (open.Count > 0 && open[^1].Level >= level) open.RemoveAt(open.Count - 1);
             string name = ge.dataName().NameOrNull() ?? "FILLER";
             if (open.Count > 0)
@@ -580,7 +578,7 @@ internal sealed class ReportEntryScreens(DataBinder host, ReportScope scope) : R
                 childBound = childLevel;
                 formatThreeChild = entries[j].reportGroupBody().reportGroupClause().Any(c => c.pictureClause() is not null);
             }
-            if (!formatThreeChild)
+            if (!formatThreeChild && !entries[self].HasRefusedEntryBelow())
                 Edition.Error(DiagnosticCatalog.ReportEntryClausePresence, $"{where} is a format 2 entry with no format 3 entry "
                     + "immediately subordinate to it; at least one format 3 entry must be immediately subordinate to a format 2 "
                     + "entry (§1985:XIII.3.9.3 SR4 c)");
@@ -602,7 +600,7 @@ internal sealed class ReportEntryScreens(DataBinder host, ReportScope scope) : R
                 if (entries[j].levelNumber().Value() is not { } below || below <= level) break;
                 printableBelow = entries[j].reportGroupBody().reportGroupClause().Any(c => c.reportColumnClause() is not null);
             }
-            if (!printableBelow)
+            if (!printableBelow && !entries[self].HasRefusedEntryBelow())
                 Edition.Error(DiagnosticCatalog.ReportEntryClausePresence, $"{where} writes a USAGE clause in a format "
                     + $"{(level == 1 ? "1" : "2")} entry with no subordinate entry that defines a printable item; if the USAGE "
                     + "clause appears in a format 1 or format 2 entry, at least one subordinate entry must define a printable "

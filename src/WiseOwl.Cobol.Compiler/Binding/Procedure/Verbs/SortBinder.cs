@@ -570,11 +570,12 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
         // RETURN ... INTO is an IMPLICIT MOVE and is bound as one (ISO §2023:14.9.34.4 GR5b) -
         // THE SAME call READ ... INTO makes, because GR5 b) and §2023:14.9.30.4 GR4b are the same sentence.
         BoundMove? into = null;
+        bool intoRefused = false;   // the phrases are bound all the same, so each of their statements reports its own faults
         if (r.INTO() is not null)
         {
-            if (r.receivingIdentifier() is not { } d || host.Expr.ResolveReceivingAtStore(d) is not { } ip)   // identified after the record is returned (§1985:XI.4.3.4 GR6b)
-                return BoundRejected.Reported(ctx.Edition);   // the receiving chokepoint reported it — not a deferral
-            into = host.Move.BindIntoPhrase(file, area, ip, IntoPhraseRules.Return);
+            if (r.receivingIdentifier() is { } d && host.Expr.ResolveReceivingAtStore(d) is { } ip)   // identified after the record is returned (§1985:XI.4.3.4 GR6b)
+                into = host.Move.BindIntoPhrase(file, area, ip, IntoPhraseRules.Return);
+            else intoRefused = true;   // the receiving chokepoint reported it — not a deferral
         }
         // §2023:14.9.34.3 SR4 — the phrases may be written in reversed order; PhraseBlocks binds each by its role.
         var (atEnd, notAtEnd) = PhraseBlocks.Bind(r.conditionalPhrases(), ConditionalPhraseFamily.AtEnd, b => host.BindBlocks([b]));
@@ -592,6 +593,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
             + "the only defined destination for control when no next logical record exists — without it a "
             + "RETURN at end of data falls through onto a record area the same rule leaves undefined",
             ctx.Edition.Edition.CiteRule("§1985:XI.4.3.2", "§2023:14.9.34.2", y2002: "§2002:14.8.32.1", y2014: "§2014:14.9.32.1"));
+        if (intoRefused) return BoundRejected.Reported(ctx.Edition);
         return new BoundReturn(file, area, into, atEnd, notAtEnd, _phrases.SortVaryingOf(file));
     }
 

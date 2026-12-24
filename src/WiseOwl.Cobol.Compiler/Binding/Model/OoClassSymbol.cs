@@ -120,7 +120,22 @@ public sealed class OoClassSymbol
 
     /// <summary>Drop every superclass link — a class on an INHERITS cycle (§2023:11.3.3 SR4), whose links the table CUTS so
     /// every walk stays finite.</summary>
-    internal void CutSuperclasses() => _superclasses.Clear();
+    internal void CutSuperclasses()
+    {
+        _superclasses.Clear();
+        NoteInheritanceRefused();
+    }
+
+    /// <summary>A name in the INHERITS clause was refused (it names no class this source element may reference, or it closes a cycle), so what this
+    /// class inherits from it is not known (<see cref="LineageUndecided"/>).</summary>
+    internal void NoteInheritanceRefused() => _inheritanceRefused = true;
+    private bool _inheritanceRefused;
+
+    /// <summary>⛔ DOES THIS CLASS OR A CLASS IT INHERITS FROM HAVE A REFUSED INHERITS CLAUSE? A method, a property or an interface such a class
+    /// lacks may be one the refused superclass has, so no rule may say that the class does not have it, and none may say that the class has no
+    /// INHERITS clause: the refusal at that clause is the one diagnostic (kb/Work PB9124). Every asker of "is it inherited?" that would refuse
+    /// a No asks this first.</summary>
+    public bool LineageUndecided => Lineage().Any(static c => c._inheritanceRefused);
 
     /// <summary>The FIRST superclass the INHERITS clause names (null for a root class): the superclass of a class that has one,
     /// and where an unqualified SUPER search starts (§2023:8.4.3.8.4 GR3). Every superclass reaches the class through

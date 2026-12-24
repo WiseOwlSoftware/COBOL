@@ -424,6 +424,15 @@ public sealed record PicInfo(
     /// (<see cref="RefusingGate"/>); both bind this one profile.</summary>
     public bool IsRecovery { get; init; }
 
+    /// <summary>The refused description tells nothing about the item: its PICTURE, TYPE or SAME AS clause gave no usable
+    /// description, so the category, usage and length of this profile are placeholders (<see cref="Recovery"/>). A description refused
+    /// only by its edition gate, or only because the usage is not provided, is NOT one: the program said what the item is
+    /// (<see cref="RefusedByGate(PicInfo, string)"/>, <see cref="NotProvided"/>), so a statement that breaks a rule for such an item breaks it at
+    /// any edition and is a second mistake. A reference to an item whose description is a placeholder answers "refused, already
+    /// reported" to every statement (<c>ReferenceResolver</c>, <c>RefResolution.DescriptionRefused</c>), so no statement ever reads it.
+    /// Implies <see cref="IsRecovery"/>.</summary>
+    public bool IsPlaceholder { get; private init; }
+
     /// <summary>The construct whose edition gate refused this description (<see cref="RefusedByGate(PicInfo, string)"/>), or
     /// null. Below the edition that introduced a data construct — a national or boolean PICTURE, the floating-point edited
     /// PICTURE, a 2002 usage — the construct is no description of the targeted edition, so the description binds as a
@@ -1357,7 +1366,7 @@ public sealed record PicInfo(
     /// explicit <c>DataItem.Pending</c> adjudication mark (P5.11c).</summary>
     public static PicInfo Recovery(int length = 1) =>
         new(PicCategory.Alphanumeric, Usage.Display, Length: Math.Max(1, length), Digits: 0, Scale: 0, Signed: false)
-        { IsRecovery = true };
+        { IsRecovery = true, IsPlaceholder = true };
 
     /// <summary>The profile of a description its edition gate refuses (<see cref="RefusingGate"/>; kb/Work PB7430): the
     /// analysed profile <paramref name="analysed"/>, marked refused, so every later screen reads it as no category and no

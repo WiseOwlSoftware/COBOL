@@ -149,8 +149,7 @@ public static class ActivationDescriptions
             Positions = p.Length,
             LocaleExternal = p.LocaleEdit?.Locale.Named?.External,
             LocaleFromLiteral = p.LocaleEdit?.Locale.Named?.FromLiteral ?? false,
-            // An index item is class index (§2023:8.5.2.1 Table 2), which SR1 keeps out of every MOVE, so it has no heading.
-            Table16 = p.Usage is Usage.Index ? Table16Category.None : Table16Operand.Of(item).Heading,
+            Table16 = Table16Operand.Of(item).Heading,
             BinaryWidth = MoveTable16.IsBinaryWidth(item),
         };
     }
@@ -284,6 +283,27 @@ public static class ActivationDescriptions
     /// <summary>The class facts of a description as it carries them: folded, as <see cref="ActivationDescription.ObjectName"/>
     /// is, so a rendered description spells one name one way.</summary>
     private static string[]? Folded(IReadOnlyList<string>? names) => names?.Select(CobolNames.Fold).ToArray();
+
+    /// <summary>⛔ NO CONFORMANCE QUESTION IS ASKED OF A REFUSED DESCRIPTION. Every conformance rule of ISO §2023:14.8 and §2023:9.3.8.2.3
+    /// compares the clauses two items are described with, and an item the compiler refused (<see cref="DataItem.HasRefusedDescription"/>: itself,
+    /// or an entry subordinate to it) has a recovery profile in place of a clause its program wrote. A pair with such a side therefore conforms
+    /// for the compile-time lanes: the refusal at the entry is the one diagnostic (kb/Work PB9121). Every lane asks this before it describes
+    /// either side.</summary>
+    public static bool EitherRefused(DataItem? first, DataItem? second) =>
+        first is not null && DataItem.HasRefusedDescription(first) || second is not null && DataItem.HasRefusedDescription(second)
+        || first is not null && second is not null && (LengthUndecided(first, second) || ClassUndecided(first, second));
+
+    /// <summary>Two items of one category, one with a refused ANY LENGTH or DYNAMIC LENGTH clause: what separates them is a length the program did
+    /// not give. A difference of category is told all the same.</summary>
+    private static bool LengthUndecided(DataItem first, DataItem second) =>
+        (first.LengthClauseRefused || second.LengthClauseRefused)
+        && first.Pic is { } p && second.Pic is { } q && ItemCategory.CategoryName(p) == ItemCategory.CategoryName(q);
+
+    /// <summary>Two object references, one of a class or interface whose name was refused. An object reference and an item of another class
+    /// are told apart all the same.</summary>
+    private static bool ClassUndecided(DataItem first, DataItem second) =>
+        first.Pic is { Category: PicCategory.ObjectReference } p && second.Pic is { Category: PicCategory.ObjectReference } q
+        && (p.ObjectRef is { NameRefused: true } || q.ObjectRef is { NameRefused: true });
 
     /// <summary>Why <paramref name="item"/> has no description (<see cref="Of"/> answered null), for the refusal of a
     /// bind-time lane that asks a relation of it: a group with no crossing form names its Tier-C leaf

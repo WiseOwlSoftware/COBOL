@@ -87,7 +87,8 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
         var identificationMark = host.Window.Mark;
         // Both groups are identified once, left to right (§2023:14.7.6, §2023:14.6.4 GR7); the values of their items are read by the pairs.
         var order = host.OperandOrder.Operands();
-        Place src;
+        Place? src;
+        BoundStatement? refusal = null;   // a refused operand refuses the statement, after the other one is judged
         if (host.SendingId.Temporary(sending, $"{verbName} CORRESPONDING") is { } computed)
         {
             // An identifier that references a temporary item: a function's or a method's result is the group when its RETURNING item is
@@ -104,13 +105,12 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
         }
         else
         {
-            if (host.Expr.ResolveSending(sending.dataReference()) is var srcR && srcR.Place is not { } resolved)
-                return srcR.Refusal(ctx.Edition);
-            src = resolved;
+            if (host.Expr.ResolveSending(sending.dataReference()) is var srcR && (src = srcR.Place) is null)
+                refusal = srcR.Refusal(ctx.Edition);
         }
-        order.Identified(identificationMark, src);
-        if (order.Receiving(() => host.Expr.ResolveReceiving(receiving)) is not { } dst)
-            return BoundRejected.Reported(ctx.Edition);   // the receiving chokepoint reported it — not a deferral
+        if (src is not null) order.Identified(identificationMark, src);
+        var dst = order.Receiving(() => host.Expr.ResolveReceiving(receiving));
+        if (dst is null) refusal ??= BoundRejected.Reported(ctx.Edition);   // the receiving chokepoint reported it — not a deferral
         // ⛔ BOTH OPERANDS SHALL BE GROUP ITEMS, AND THAT IS A SYNTAX RULE, SO IT IS DECIDED AT BIND TIME
         // (row SR-14.9.2.3-6). MOVE §2023:14.9.25.3 SR12 — "Identifier-3 and identifier-4 shall
         // specify group data items and shall not be reference-modified" — and ADD §2023:14.9.2.3 SR6 / SUBTRACT
@@ -137,9 +137,10 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
         // PLACE, decorations intact, which is the only level at which a reference modifier is visible.
         // Both operands are screened before the verdict — a statement with two bad operands reports two
         // diagnostics, not the first one only (a short-circuit here would hide the second).
-        bool srcOk = ctx.Validation.CheckCorrespondingGroupOperand(src, WrittenSource.Of(sending), rule);
-        bool dstOk = ctx.Validation.CheckCorrespondingGroupOperand(dst, WrittenSource.Of(receiving), rule);
-        if (!srcOk || !dstOk) return BoundRejected.Reported(ctx.Edition);
+        bool srcOk = src is not null && ctx.Validation.CheckCorrespondingGroupOperand(src, WrittenSource.Of(sending), rule);
+        bool dstOk = dst is not null && ctx.Validation.CheckCorrespondingGroupOperand(dst, WrittenSource.Of(receiving), rule);
+        if (refusal is not null) return refusal;
+        if (src is null || dst is null || !srcOk || !dstOk) return BoundRejected.Reported(ctx.Edition);
 
         // A per-pair MOVE re-runs the identification steps the two group operands registered while they resolved (a subscript
         // the direct walk cannot read, here a data-name in a redefined record, becomes a statement pre-op that stores a

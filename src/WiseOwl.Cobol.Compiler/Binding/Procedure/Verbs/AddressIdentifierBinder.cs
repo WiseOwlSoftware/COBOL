@@ -181,19 +181,11 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBinder
                     idName.Place, null, null)
                 : null;
         // The IDENTIFIER arm (§2023:8.4.3.12.3 SR1): "Identifier-1 shall be of category alphanumeric or national."
-        // A DEFERRED shape is the resolver's to announce; only a word that identifies nothing earns SR2's reading.
-        if (host.Expr.ResolveSending(operand!) is var nameAnswer && nameAnswer.Place is not { } namePlace)
+        // A reference with no place has its message already, or is a shape the caller's statement is unsupported for.
+        var nameAnswer = host.Expr.ResolveSending(operand!);
+        if (nameAnswer.Place is not { } namePlace)
         {
-            if (nameAnswer.Outcome == RefOutcome.Deferred)
-            {
-                unbuilt = nameAnswer;
-                return null;
-            }
-            ctx.Edition.Error(DiagnosticCatalog.FunctionAddressOperand,
-                $"{site} ADDRESS OF FUNCTION {wordWritten}: '{wordWritten}' is neither a function-prototype-name declared in "
-                + $"the REPOSITORY paragraph ({ctx.Edition.Edition.CiteRuleFrom2014("§2014:8.4.2.12.2 SR2", "§2023:8.4.3.12.3 SR2")} / "
-                + $"{ctx.Edition.Edition.Cite("§2014:8.4.5.5", "§2023:8.4.6.6", y2002: "§2002:8.4.5.5", y2014: "§2014:8.4.5.5")}) nor a resolvable identifier "
-                + $"({ctx.Edition.Edition.CiteFrom2014("§2014:8.4.2.12.2 SR1", "§2023:8.4.3.12.3 SR1")})");
+            if (nameAnswer.Outcome == RefOutcome.Deferred) unbuilt = nameAnswer;
             return null;
         }
         if (!ScreenAddressName(namePlace, $"{site} ADDRESS OF FUNCTION {wordWritten}", wordWritten,
@@ -260,7 +252,7 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBinder
         // ── A word a PROGRAM specifier declares that names no data item has no prototype: the sentence names the route
         //    (the one CALL and CANCEL give), and the resolver, which would add its own COBOL1639 "no
         //    declaration gives the name" to a word that IS declared, is not asked. ──
-        if (ctx.Refs.Probe(operandRef!) is null && ctx.Symbols.Prototypes.DeclaresProgramSpecifier(word))
+        if (ctx.Refs.NamedItem(operandRef!) is null && ctx.Symbols.Prototypes.DeclaresProgramSpecifier(word))
         {
             if (ctx.Edition.NoteCauseReportedAtEntry(ctx.Symbols.Prototypes.LiteralRefusedProgramSpecifier(word))) return null;   // reported at the specifier
             ctx.Edition.Error(DiagnosticCatalog.ProgramAddressOperand,
@@ -273,6 +265,7 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBinder
         if (host.Expr.ResolveSending(operandRef!) is var nameAnswer && nameAnswer.Place is not { } namePlace)
         {
             if (nameAnswer.Outcome == RefOutcome.Deferred) { nameAnswer.PlaceOrReported(ctx.Edition); return null; }   // 0899, reported
+            if (nameAnswer.DescriptionRefused is not null) return null;   // it names an identifier; the entry's refusal is the one report
             ctx.Edition.Error(DiagnosticCatalog.ProgramAddressOperand,
                 $"{site} ADDRESS OF PROGRAM {wordWritten}: '{wordWritten}' is neither a program-prototype-name declared in "
                 + $"the REPOSITORY paragraph ({ProgramAddressRule3}) nor a resolvable identifier (SR1)");
