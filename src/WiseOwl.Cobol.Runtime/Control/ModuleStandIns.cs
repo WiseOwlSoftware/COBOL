@@ -3,6 +3,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using System.Reflection.Metadata;
+using System.Reflection.Metadata.Ecma335;
 using System.Runtime.Loader;
 
 namespace WiseOwl.Cobol.Runtime;
@@ -93,10 +94,69 @@ internal static class ModuleStandIns
         }
     }
 
-    [RequiresUnreferencedCode("Loads an assembly.")]
-    private static Assembly Load(AssemblyLoadContext context, AssemblyName name, string problem, DeployedModules modules)
+    /// <summary>Load a stand-in in the context apart for each deployed module that lacks a type the module <paramref name="requirer"/> names, of which <paramref name="report"/> is
+    /// the CLR's report: a class that is gone, or an assembly of the name that is no COBOL module. What the deployed module does have is reached through the stand-in. Returns null, or
+    /// why it cannot be done.</summary>
+    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "Behind RuntimeFeatures.DynamicProbe; the types resolved are the ones an untrimmed module deployed beside the application names (DESIGN-external-repository §15.5).")]
+    public static string? Replace(Assembly requirer, TypeLoadException report)
     {
-        var standIn = new ModuleStandIn(Loaded.Count, name);
+        lock (Gate)
+        {
+            using var modules = new DeployedModules();
+            var lacking = Lacking(requirer);
+            if (lacking.Count == 0) return CodeLoadFaults.FaultText(report);
+            foreach (var name in lacking)
+            {
+                s_apart ??= new ApartContext();
+                if (s_apart.StandInOf(name) is { } made)
+                {
+                    int known = Loaded.FindIndex(s => s.Assembly == made);
+                    if (!Serves(known, requirer, modules)) return Unserved(known);
+                    continue;
+                }
+                s_apart.Add(Load(s_apart, name, $"the module '{name.Name}' that is deployed is not the one its users were compiled with ({CodeLoadFaults.FaultText(report)})", modules, TypesOf(name)));
+            }
+            return null;
+        }
+    }
+
+    /// <summary>The modules that lack a type <paramref name="user"/> names of them.</summary>
+    [RequiresUnreferencedCode("Resolves the types an assembly names.")]
+    private static List<AssemblyName> Lacking(Assembly user)
+    {
+        var lacking = new Dictionary<AssemblyReferenceHandle, AssemblyName>();
+        if (DeployedModules.Of(user) is not { } module) return [];
+        foreach (var h in module.TypeReferences)
+        {
+            if (module.GetTypeReference(h).ResolutionScope is not { Kind: HandleKind.AssemblyReference } scope || lacking.ContainsKey((AssemblyReferenceHandle)scope)) continue;
+            try { user.ManifestModule.ResolveType(MetadataTokens.GetToken(h)); }
+            catch (TypeLoadException) { lacking.Add((AssemblyReferenceHandle)scope, module.GetAssemblyReference((AssemblyReferenceHandle)scope).GetAssemblyName()); }
+            catch (Exception e) when (e is FileNotFoundException or FileLoadException or BadImageFormatException) { }   // a module that cannot be loaded has its stand-in already
+        }
+        return [.. lacking.Values];
+    }
+
+    /// <summary>The public types of the deployed assembly <paramref name="name"/> that the CLR can load.</summary>
+    [RequiresUnreferencedCode("Resolves the types of an assembly.")]
+    private static HashSet<(string, string)> TypesOf(AssemblyName name)
+    {
+        var types = new HashSet<(string, string)>();
+        var deployed = AssemblyLoadContext.Default.LoadFromAssemblyName(name);
+        if (DeployedModules.Of(deployed) is not { } module) return types;
+        foreach (var h in module.TypeDefinitions)
+        {
+            var type = module.GetTypeDefinition(h);
+            if ((type.Attributes & TypeAttributes.VisibilityMask) != TypeAttributes.Public) continue;
+            try { deployed.ManifestModule.ResolveType(MetadataTokens.GetToken(h)); types.Add((module.GetString(type.Namespace), module.GetString(type.Name))); }
+            catch (Exception e) when (CodeLoadFaults.IsCodeLoadFailure(e)) { }
+        }
+        return types;
+    }
+
+    [RequiresUnreferencedCode("Loads an assembly.")]
+    private static Assembly Load(AssemblyLoadContext context, AssemblyName name, string problem, DeployedModules modules, IReadOnlySet<(string, string)>? deployed = null)
+    {
+        var standIn = new ModuleStandIn(Loaded.Count, name, deployed ?? new HashSet<(string, string)>());
         // Every module's needs, not those of the module that met it alone: an assembly is bound once, and a module loaded later must find in it what it names.
         foreach (var module in modules.All) standIn.Read(module, modules.Find);
         var assembly = context.LoadFromStream(standIn.Image());
@@ -164,6 +224,7 @@ internal static class ModuleStandIns
         {
             lock (Gate)
             {
+                if (assemblyName.Version == ModuleStandIn.DeployedVersion) return Default.LoadFromAssemblyName(new AssemblyName(assemblyName.Name!));   // a type a stand-in forwards
                 if (StandInOf(assemblyName) is { } standIn) return standIn;
                 using var modules = new DeployedModules();
                 return modules.Find(assemblyName.Name!) is { } module && NamesStandIn(module, modules, []) && FileOf(assemblyName) is { } file ? LoadFromAssemblyPath(file) : null;

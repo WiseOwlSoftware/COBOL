@@ -36,6 +36,8 @@ internal sealed class ProgramCatalog(RunUnit owner)
     {
         public HashSet<string> Modules { get; } = new(StringComparer.Ordinal);
         public List<(System.Reflection.Assembly Requirer, Exception Report)> Missing { get; } = [];
+        /// <summary>What names the types each module's code names in another module, to be called when every absent module has its stand-in: a type may derive from an absent one.</summary>
+        public List<Action> Types { get; } = [];
     }
     /// <summary>The module <see cref="RegisterModule"/> is registering now, and the nodes its registrar has
     /// registered so far: committed together, or not at all.</summary>
@@ -112,28 +114,27 @@ internal sealed class ProgramCatalog(RunUnit owner)
     /// available for execution at that time") and every later one by the CALL rule that sets EC-PROGRAM-NOT-FOUND.</summary>
     private string NotLocatedRule => owner.Exceptions.EditionRule("§1985:X.5.2.4 GR3", "ISO §2023:14.9.4.4 GR3b — EC-PROGRAM-NOT-FOUND");
 
-    /// <inheritdoc cref="ProgramTable.RegisterModule(string, string, int, Action, Action[])"/>
-    public void RegisterModule(string registrar, string runtimeVersion, int callAbi, Action register, Action[] references)
+    /// <inheritdoc cref="ProgramTable.RegisterModule(string, string, int, Action, Action[], Action[])"/>
+    public void RegisterModule(string registrar, string runtimeVersion, int callAbi, Action register, Action[] references, Action[] types)
     {
         if (_admitting is { } running)
         {
-            Admit(running, registrar, runtimeVersion, callAbi, references);
+            Admit(running, registrar, runtimeVersion, callAbi, references, types);
             return;
         }
         if (_modules.Contains(registrar)) return;
         // The walk's modules are admitted together, when it ends: modules may name each other's classes, so one that was
         // accepted on the way to a refused one is not accepted yet.
         var walk = _admitting = new AdmissionWalk();
-        try { Admit(walk, registrar, runtimeVersion, callAbi, references); }
+        try { Admit(walk, registrar, runtimeVersion, callAbi, references, types); }
         finally { _admitting = null; }
         // A module that is not deployed, or cannot be loaded, has no version to refuse, and only a statement that executes one of its methods needs it
         // (ISO §2023:14.9.23.4 GR7b): from here on the CLR finds its stand-in. An application that composes its run unit itself
         // was linked with every module it names (DESIGN-external-repository §15.5), and the switch removes this code from it.
-        if (RuntimeFeatures.DynamicProbe && walk.Missing.Count > 0)
+        if (RuntimeFeatures.DynamicProbe)
         {
-            var module = register.Method.Module.Assembly;
-            string? problem = ModuleStandIns.Supply(walk.Missing, out bool apart);
-            if (problem is null && apart) problem = ModuleStandIns.RegisterApart(module, registrar);
+            string? problem = Unusable(walk, out bool apart);
+            if (problem is null && apart) problem = ModuleStandIns.RegisterApart(register.Method.Module.Assembly, registrar);
             if (problem is not null)
                 throw new CobolCallException($"module {registrar} cannot run in this run unit: {problem} ({NotLocatedRule})", "EC-PROGRAM-NOT-FOUND");
             if (apart) return;   // the same module, registered in the load context that has what it needs
@@ -156,17 +157,38 @@ internal sealed class ProgramCatalog(RunUnit owner)
         }
     }
 
+    /// <summary>Supply what the modules of <paramref name="walk"/> name and the application does not have (<see cref="ModuleStandIns"/>). Returns null, or why it cannot be
+    /// done; <paramref name="apart"/> says whether the module being registered has to run in the load context apart.</summary>
+    private static string? Unusable(AdmissionWalk walk, out bool apart)
+    {
+        apart = false;
+        if (walk.Missing.Count > 0 && ModuleStandIns.Supply(walk.Missing, out apart) is { } problem) return problem;
+        foreach (var types in walk.Types)
+        {
+            try { types(); }
+            catch (TypeLoadException e)
+            {
+                if (ModuleStandIns.Replace(types.Method.Module.Assembly, e) is { } unserved) return unserved;
+                apart = true;
+            }
+            // The module has its stand-in in the context apart already.
+            catch (Exception e) when (apart && (e is System.IO.FileNotFoundException or System.IO.FileLoadException or BadImageFormatException)) { }
+        }
+        return null;
+    }
+
     /// <summary>Accept the version of a module and of every module its code names a type of, whatever it names there (a class, a
     /// factory, an interface, a method, an exception object): the CLR binds such a reference with no run-unit step of its own, so
     /// a module compiled for another layout would run unchecked (DESIGN-external-repository §15.4). Each of
     /// <paramref name="references"/> is that module's own registration member, which states the versions it was compiled with
     /// and, while the walk runs, registers nothing.</summary>
-    private void Admit(AdmissionWalk walk, string registrar, string runtimeVersion, int callAbi, Action[] references)
+    private void Admit(AdmissionWalk walk, string registrar, string runtimeVersion, int callAbi, Action[] references, Action[] types)
     {
         if (_admitted.Contains(registrar) || !walk.Modules.Add(registrar)) return;
         if (RuntimeAbi.Skew(runtimeVersion, callAbi) is { } skew)
             throw new CobolCallException($"module {registrar} cannot run in this run unit: {skew} ({NotLocatedRule})",
                 "EC-PROGRAM-NOT-FOUND");
+        walk.Types.AddRange(types);
         foreach (var reference in references)
         {
             try { reference(); }
@@ -177,6 +199,7 @@ internal sealed class ProgramCatalog(RunUnit owner)
                 if (ModuleStandIns.Refusal(e.Id, reference.Method.Module.Assembly) is { } unserved)
                     throw new CobolCallException($"module {registrar} cannot run in this run unit: {unserved} ({NotLocatedRule})", "EC-PROGRAM-NOT-FOUND");
             }
+            catch (TypeLoadException) when (RuntimeFeatures.DynamicProbe) { walk.Types.Insert(0, reference); }   // the assembly there is another one, with no registrar
             catch (Exception e) when (CodeLoadFaults.IsCodeLoadFailure(e))
             {
                 throw new CobolCallException($"module {registrar} cannot run in this run unit: a module whose type it names has no "

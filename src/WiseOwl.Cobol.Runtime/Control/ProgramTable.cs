@@ -134,7 +134,7 @@ public sealed class ProgramTable
     /// <param name="register">The module's private registrar body: one <see cref="Register"/> per unit, containers
     /// before containees.</param>
     public void RegisterModule(string registrar, string runtimeVersion, int callAbi, Action register) =>
-        RegisterModule(registrar, runtimeVersion, callAbi, register, []);
+        RegisterModule(registrar, runtimeVersion, callAbi, register, [], []);
 
     /// <summary>Register one compiled module whose code names a type of other modules (a class or an interface imported from the
     /// external repository, or an expansion written to an assembly of its own), as
@@ -147,8 +147,10 @@ public sealed class ProgramTable
     /// <param name="callAbi">The call ABI the module was compiled for.</param>
     /// <param name="register">The module's private registrar body.</param>
     /// <param name="references">The registration member (<c>__CobolModule.EnsureRegistered</c>) of each module whose types the code names.</param>
-    public void RegisterModule(string registrar, string runtimeVersion, int callAbi, Action register, Action[] references) =>
-        _catalog.RegisterModule(registrar, runtimeVersion, callAbi, register, references);
+    /// <param name="types">For each of those modules, a method that names the types the module's own code names there, outside its links (<see cref="MethodLink"/>). The CLR compiles it
+    /// when it is called, and reports a type the deployed module does not have.</param>
+    public void RegisterModule(string registrar, string runtimeVersion, int callAbi, Action register, Action[] references, Action[] types) =>
+        _catalog.RegisterModule(registrar, runtimeVersion, callAbi, register, references, types);
 
     /// <inheritdoc cref="ProgramCatalog.ModuleNotAvailable"/>
     internal Exception ModuleNotAvailable(int standIn) => _catalog.ModuleNotAvailable(standIn);
