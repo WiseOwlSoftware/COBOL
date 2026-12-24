@@ -1366,8 +1366,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
     /// the §2023:14.8.2.2 rule-1 group-prefix allowance); BY CONTENT — explicit, the §2023:14.9.23.3 SR 10 object-data
     /// auto-CONTENT, and every literal — takes §2023:14.8.2.3.3: COMPUTE rules for a numeric formal (any numeric
     /// argument), SET rules for an object-reference formal (widening), MOVE rules otherwise. A
-    /// reference-modified argument conforms by its EFFECTIVE description (a unique elementary alphanumeric
-    /// item of the window length, §2023:8.4.3.3.4 GR6). Null on a diagnostic.</summary>
+    /// reference-modified argument conforms by the description of the unique data item it is (docs/conformance D-RM1). Null on a diagnostic.</summary>
     private BoundInvokeArg? OoBindInvocationArg(InvocationArg arg, OoFormal oof, string methodName,
                                                 string verb, ObjectRefDescriptor invokedWith)
     {
@@ -1389,7 +1388,11 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                     : $"does not match formal parameter '{formal.DisplayName}' (its conformance is not checked: "
                       + "--conformance-checking off, ISO §2023:4.2.2)")
                 + $", {NothingLocated(verdict.OfOtherKind is not MethodMatch.None)} "
-                + $"({ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.22.3 GR7b", "§2023:14.9.23.4 GR7b; §2023:9.3.6 6)", y2014: "§2014:14.9.22.3 GR7b; §2014:9.3.6 6)")}): {noMatch}");
+                + $"({ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.22.3 GR7b", "§2023:14.9.23.4 GR7b; §2023:9.3.6 6)", y2014: "§2014:14.9.22.3 GR7b; §2014:9.3.6 6)")}): {noMatch}"
+                + (!bound.WriteBack ? ""
+                    : formal.IsPlainGroup ? $" — '{formal.DisplayName}' is a group: describe it as the elementary item the argument is or with the ANY LENGTH "
+                        + "clause, or pass the argument BY CONTENT"
+                    : " — describe the argument and the formal parameter alike, or pass the argument BY CONTENT"));
             return bound with { NoMatch = noMatch };
         }
 
@@ -1727,7 +1730,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 return null;
             // ⛔ BY REFERENCE: THE UNIVERSAL SWITCH'S TWO RELATIONS, ASKED AT COMPILE TIME (decision PB3098;
             // OO_DESIGN D6 item 6). A reference-modified operand is the unique data item §2023:8.4.3.3.4 GR5 / GR6
-            // create — no PICTURE clause — so it is described as itself (ActivationDescriptions.OfPlace), never as the
+            // create, so it is described as itself (ActivationDescriptions.OfPlace), never as the
             // item it windows, and there is no second comparator for it here.
             if (byReference)
             {
@@ -1741,13 +1744,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 {
                     Err($"USING argument '{argText}' does not conform to formal parameter "
                         + $"'{formal.DisplayName}' BY REFERENCE: {why}"
-                        + (place is RefModPlace && !formal.IsGroup
-                            ? " — a reference-modified argument has no PICTURE clause (ISO "
-                              + ctx.Edition.Edition.CiteFrom2002("§2002:8.4.2.3.3 GR6", "§2023:8.4.3.3.4 GR6",
-                                  y2014: "§2014:8.4.2.3.3 GR6") + "), so BY "
-                              + "REFERENCE it conforms only to an alphanumeric group formal of no more bytes, or to a bit or national group formal of the same number of positions; pass it BY "
-                              + "CONTENT (ISO §2023:9.3.6 match rule 4 d)) or describe the formal as a group"
-                            : ""));
+                        + (place is RefModPlace && !formal.IsGroup ? " — pass it BY CONTENT" : ""));
                     return null;
                 }
                 return Located(new BoundInvokeArg(formal, place, null, null, WriteBack: true),
