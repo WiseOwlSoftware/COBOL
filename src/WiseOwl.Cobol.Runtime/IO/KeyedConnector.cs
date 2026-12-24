@@ -594,6 +594,7 @@ public abstract class KeyedConnector : FileConnector
                 ? store.Create(DeclaredAttributes, Coherent, HoldingsOrder)
                 : store.Open(StoreHandleWritable, Coherent, DeclaredAttributes, HoldingsOrder);
             if (status != StoreStatus.Ok) return status;
+            if (store.OpenedAnOlderState) LostRecords.ReportOlderState(HostPath);
             // R6 step 5, the DEAD-OWNER step of a writable OPEN (2.2.1.6, 2.2.1.10): after the adoption and its fence. It
             // never touches this run unit's own transaction.
             if (StoreHandleWritable && (status = store.RollBackDeadOwners(_storeHandle!.Regions, Restoring)) != StoreStatus.Ok)

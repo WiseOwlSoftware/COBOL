@@ -22,7 +22,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// derivation rather than by exclusion (<c>SequentialConnector.FixedAttributeConflict</c>): §2023:9.1.7.2 makes those
 /// lengths a property of the data and of the reading program, and §2023:9.1.13.2 GR3 answers a disagreement with a
 /// successful '04' rather than a refused OPEN. The one exception is OPEN EXTEND, whose first record must follow a last one
-/// (§2023:14.9.51.4 GR18): a file that ends in part of a record is refused there ('39') with this notice beside the status.
+/// (§2023:14.9.51.4 GR18): a fixed-length file that ends in part of a record is refused there ('39') with this notice beside the status.
 /// GR10 covers the disagreements a format DOES record and a re-read cannot recover from (a keyed store's header,
 /// a varying file's unparseable record-length prefix); this notice covers the one nothing records. One job, one
 /// mechanism, on either side of that line.
