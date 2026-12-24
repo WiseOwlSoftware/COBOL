@@ -96,23 +96,21 @@ internal sealed partial class IntegerOperandConstants(EditionContext edition, Sy
                         WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.BeyondLimitMessage(where, $"{what} '{word}', the integer {it},", edition.DialectLevel));
                     return null;
                 }
-                // §2023:5.5 SR1 — "unsigned": a negative literal is not an integer-n, so a constant that is one is not the
-                // literal this position names; "nonzero unless otherwise specified in the associated rules" — the
+                // §2023:5.5 SR1 — "unsigned": a signed literal is not an integer-n, so a constant that is one is not the
+                // literal this position names, +5 as little as -5; "nonzero unless otherwise specified in the associated rules" — the
                 // clause's own exception is the ONE table IntegerOperandPass asks of a written literal.
-                if (kv < 0)
+                if (k.IsSigned)
                 {
-                    edition.Error(DiagnosticCatalog.ConstantEntryRule, $"{where}: {what} '{word}' is the negative integer "
-                        + $"{it}: an integer-n shall be unsigned ({edition.Edition.CiteRule("§2023:5.5", "§2023:5.5", y2002: "§2002:5.4", y2014: "§2014:5.5")} 1), with {edition.Edition.Cite("§2023:13.10.4 GR1", "§2023:13.10.4 GR1", y2002: "§2002:13.9.3 GR1", y2014: "§2014:13.10.3 GR1")}'s substitution as if the "
+                    edition.Error(DiagnosticCatalog.ConstantEntryRule, $"{where}: {what} '{word}' stands for the signed literal "
+                        + $"{k.Text}: an integer-n shall be unsigned ({edition.Edition.CiteRule("§2023:5.5", "§2023:5.5", y2002: "§2002:5.4", y2014: "§2014:5.5")} 1), with {edition.Edition.Cite("§2023:13.10.4 GR1", "§2023:13.10.4 GR1", y2002: "§2002:13.9.3 GR1", y2014: "§2014:13.10.3 GR1")}'s substitution as if the "
                         + "literal were written)");
                     return null;
                 }
                 if (kv == 0 && WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.Classify(operand, edition.DialectLevel).Kind
                         == WiseOwl.Cobol.Compiler.Validation.IntegerSlotKind.NonZero)
                 {
-                    edition.Error(DiagnosticCatalog.IntegerOperandZero, $"{where}: {what} '{word}' is the integer 0, and "
-                        + "the integer operand shall be nonzero — ISO §2023:5.5 1): an integer-n \"shall be unsigned and "
-                        + "nonzero unless otherwise specified in the associated rules\", and no rule of this format "
-                        + "permits zero here (§2023:13.10.4 GR1: the constant stands as if its literal were written)");
+                    edition.Error(DiagnosticCatalog.IntegerOperandZero, WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.ZeroMessage(
+                        where, $"{what} '{word}', which stands for the integer 0,", edition.DialectLevel));
                     return null;
                 }
                 return it;
@@ -160,7 +158,8 @@ internal sealed partial class IntegerOperandConstants(EditionContext edition, Sy
                 var repetition = new WrittenWord(picture, m.Groups[1].Index, m.Groups[1].Length);
                 if (symbols.Identify(repetition, NameClasses.Constant, report: diagnose)?.Symbol is { } k)
                 {
-                    if (k is { Category: PicCategory.Numeric, IntegerText: { } it }) return "(" + it + ")";
+                    // A signed literal keeps its sign, so X(K) with K AS +5 is refused as X(+5) is (§2023:13.10.4 GR1).
+                    if (k is { Category: PicCategory.Numeric, IntegerText: { } it }) return "(" + (k.IsSigned ? k.Text : it) + ")";
                     if (diagnose)
                         edition.Error(DiagnosticCatalog.ConstantEntryRule, $"{where}: '{word}' in the PICTURE "
                             + $"repetition position shall be an INTEGER constant-name ({edition.Edition.CiteRule("§2023:13.10.3 SR2", "§2023:13.10.3 SR2", y2002: "§2002:13.9.2 SR2", y2014: "§2014:13.10.2 SR2")})");
