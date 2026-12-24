@@ -4,7 +4,7 @@
       *>    2002-SR-12.3.4.6.2-2, 2002-GR-12.3.4.6.3-3,
       *>    2014-SR-12.4.4.6.2-2, 2014-GR-12.4.4.6.3-3]
       *> accept: {from: 2002}
-      *> requires: [A.3-41]
+      *> requires: [A.3-41, A.3-42]
       *> source-format: fixed
       *>---
       *> §2014:12.4.4.6.2 SR2: "Alphabet-name-2 shall reference an
