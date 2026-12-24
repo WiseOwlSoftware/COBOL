@@ -5,6 +5,7 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> Fails if records with equal keys are not returned in the order they were released.
       *> kb/Work PB704 - `SORT ... WITH DUPLICATES IN ORDER` (ISO 14.9.40.2). ORDER is the phrase's own
       *> word, not a name, and every edition reserves it (8.9), so the grammar reads it as its own token:
       *> the phrase parses at every edition and `01 ORDER PIC X.` draws COBOL0901 at every edition. The
@@ -23,6 +24,11 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB704DUP23.
        ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+OBJECT-COMPUTER.
+    PROGRAM COLLATING SEQUENCE IS SUITE-SEQUENCE.
+SPECIAL-NAMES.
+    ALPHABET SUITE-SEQUENCE IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT S-FILE ASSIGN TO "pb704dup23.tmp".

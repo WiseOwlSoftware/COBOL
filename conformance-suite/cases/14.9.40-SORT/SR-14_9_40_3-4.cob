@@ -5,14 +5,19 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
-      *> §2023:14.9.40.3 SR4 (SORT statement). An output test: the
-      *> program must translate and run at 2023 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:14.9.40.3 SR4: "File-name-1 shall be described in a sort-merge
+      *> file description entry in the data division." SORT-FILE has an SD
+      *> entry.
+      *> Fails if the compiler refuses the SORT of a file described by an SD
+      *> entry, or returns the records unsorted.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SRTPGM.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER.
+           PROGRAM COLLATING SEQUENCE IS SUITE-SEQUENCE.
+       SPECIAL-NAMES.
+           ALPHABET SUITE-SEQUENCE IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT SORT-FILE ASSIGN TO "SORTWK".

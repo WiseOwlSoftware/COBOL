@@ -5,14 +5,22 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
-      *> §2023:14.9.40.3 SR9 (SORT statement). An output test: the
-      *> program must translate and run at 2023 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:14.9.40.3 SR9: for an indexed file-name-3 "the first
+      *> specification of data-name-1 shall be associated with an ASCENDING
+      *> phrase and the data item referenced by that data-name-1 shall begin
+      *> at the same byte location within its record and occupy the same
+      *> number of bytes as the prime record key for that file." S-KEY and
+      *> I-KEY are both the first three bytes of their records.
+      *> Fails if the compiler refuses the indexed file, or does not write
+      *> the three records to it in key order.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SRTIDX.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER.
+           PROGRAM COLLATING SEQUENCE IS SUITE-SEQUENCE.
+       SPECIAL-NAMES.
+           ALPHABET SUITE-SEQUENCE IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT SORT-FILE ASSIGN TO "SRTWORK".
