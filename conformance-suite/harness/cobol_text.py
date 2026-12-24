@@ -31,9 +31,9 @@ SEQUENCE_AREA = 6
 
 #: A token: its kind, its text (a literal's text includes its prefix and quotes), the physical line it starts on and the
 #: library text it came from (None for the test's own file), so a refusal names the file that holds the line.
-WORD, ALPHANUMERIC, NATIONAL, BOOLEAN, NUMBER, PICTURE, PERIOD, PUNCT, DIRECTIVE = (
+WORD, ALPHANUMERIC, NATIONAL, BOOLEAN, NUMBER, PICTURE, PERIOD, PUNCT, DIRECTIVE, COMMENT_TEXT = (
     "word", "alphanumeric-literal", "national-literal", "boolean-literal", "numeric-literal", "picture", "period",
-    "punct", "directive")
+    "punct", "directive", "comment-text")
 
 
 @dataclass(frozen=True)
@@ -45,8 +45,9 @@ class Token:
 
     @cached_property
     def upper(self) -> str:
-        """The text in upper case, computed once: every reader asks it of every token, many times over."""
-        return self.text.upper()
+        """The text in upper case, computed once: every reader asks it of every token, many times over. A comment-text is no
+        word whatever it spells, so it gives none."""
+        return "" if self.kind == COMMENT_TEXT else self.text.upper()
 
 
 @dataclass(frozen=True)
@@ -434,7 +435,7 @@ def _join(lines: Iterable[SourceLine]) -> list[tuple[int, str]]:
 def tokenize(lines: Iterable[SourceLine], source: str | None = None) -> list[Token]:
     """The tokens of the program text, in order, each naming `source` (the library text they come from, or None). A
     PICTURE character-string after PIC/PICTURE [IS] is one token. The rest of a PAGE directive's line is comment-text, which
-    "shall serve only as documentation" (§2023:7.3.19.4 GR1), so no word of it is a token."""
+    "shall serve only as documentation" (§2023:7.3.19.4 GR1), so it is one token of its own kind and no word of it is one."""
     tokens: list[Token] = []
     for number, text in _join(lines):
         i = 0
@@ -467,7 +468,11 @@ def tokenize(lines: Iterable[SourceLine], source: str | None = None) -> list[Tok
                     continue
             if m := _DIRECTIVE.match(text, i):
                 tokens.append(Token(DIRECTIVE, m.group(1).upper(), number))
-                i = len(text) if tokens[-1].text == "PAGE" else m.end()
+                i = m.end()
+                if tokens[-1].text == "PAGE":
+                    if comment := text[i:].strip():
+                        tokens.append(Token(COMMENT_TEXT, comment, number))
+                    i = len(text)
                 continue
             if m := _LITERAL.match(text, i):
                 prefix = (m.group(1) or "").upper()
