@@ -9,7 +9,7 @@
 *> an APPLY COMMIT clause, the EC-FLOW-APPLY-COMMIT exception condition is set to exist. The ability to detect this is
 *> processor dependent." The case is that of its NOTE 1: a program with no APPLY COMMIT clause passes a data item to a
 *> program whose clause names the linkage item, and then changes the address.
-*> The based group G holds the argument G-ARG. The declarative counts the condition, which is fatal, and RESUME goes on
+*> The based group G holds the argument G-ARG. The declarative notes the condition, which is fatal, and RESUME goes on
 *> with the next statement.
 *>   BEFORE  SET ADDRESS OF G before the CALL: no clause is active yet, so no condition.
 *>   SET     SET ADDRESS OF G after the CALL: G contains the item of the clause, which stays active (GR5), so the condition.
@@ -20,7 +20,7 @@ IDENTIFICATION DIVISION.
 PROGRAM-ID. S23CADDR.
 DATA DIVISION.
 WORKING-STORAGE SECTION.
-01 SEEN PIC 9 VALUE 0.
+01 SEEN PIC X(3) VALUE "NO".
 01 W1.
     05 W1-A PIC X(4) VALUE "AAAA".
     05 W1-B PIC X(4) VALUE "BBBB".
@@ -36,7 +36,7 @@ DECLARATIVES.
 CHANGED SECTION.
     USE AFTER EXCEPTION CONDITION EC-FLOW-APPLY-COMMIT.
 CHANGED-P.
-    ADD 1 TO SEEN
+    MOVE "YES" TO SEEN
     RESUME AT NEXT STATEMENT.
 END DECLARATIVES.
 MAIN-S SECTION.
@@ -46,13 +46,13 @@ MAIN-P.
     SET ADDRESS OF G TO ADDRESS OF W2.
     DISPLAY "BEFORE " SEEN.
     CALL "S23CADDS" USING G-ARG.
-    MOVE 0 TO SEEN.
+    MOVE "NO" TO SEEN.
     SET ADDRESS OF G TO ADDRESS OF W1.
     DISPLAY "SET " SEEN.
-    MOVE 0 TO SEEN.
+    MOVE "NO" TO SEEN.
     ALLOCATE G.
     DISPLAY "ALLOCATE " SEEN.
-    MOVE 0 TO SEEN.
+    MOVE "NO" TO SEEN.
     SET ADDRESS OF H TO ADDRESS OF W1.
     SET ADDRESS OF H TO ADDRESS OF W2.
     DISPLAY "OTHER " SEEN.
