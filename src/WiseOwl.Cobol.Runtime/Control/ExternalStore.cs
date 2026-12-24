@@ -4,16 +4,12 @@ namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
 /// The static facade over the run unit's <see cref="ExternalTable"/> (the emitted surface — generated programs
-/// call <c>ExternalStore.Cell(name, image)</c>; kept name-stable pre-G8). Forwards to
+/// call <c>ExternalStore.Cell(name, create)</c>; kept name-stable pre-G8). Forwards to
 /// <c>RunUnit.Current.External</c>.
 /// </summary>
 [GeneratedCodeCallable]
 public static class ExternalStore
 {
-    /// <inheritdoc cref="ExternalTable.Cell(string, string)"/>
-    [GeneratedCodeCallable]
-    public static StorageCell Cell(string name, string initialImage) => RunUnit.Current.External.Cell(name, initialImage);
-
     /// <inheritdoc cref="ExternalTable.Cell(string, Func{StorageCell})"/>
     [GeneratedCodeCallable]
     public static StorageCell Cell(string name, Func<StorageCell> create) => RunUnit.Current.External.Cell(name, create);

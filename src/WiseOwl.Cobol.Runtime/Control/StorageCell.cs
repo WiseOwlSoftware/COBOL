@@ -7,18 +7,98 @@ namespace WiseOwl.Cobol.Runtime;
 /// <summary>
 /// One shared, aliasable character-storage cell (the Tier-B string-canonical backing lifted onto the heap —
 /// never a byte substrate): EXTERNAL records, ADDRESS-OF-taken items, and ALLOCATEd areas all live in one of
-/// these; <see cref="Ref"/> is a FIELD so the generated <c>ref</c>-returning bridge property can alias it.
+/// these.
+/// <para>⛔ A REFERENCE THROUGH A VIEW COSTS THE VIEW, NEVER THE AREA. The area is held as characters a store writes in
+/// place (<see cref="StoreWindow"/>, <see cref="StoreBitWindow"/>, <see cref="StoreNationalWindow"/>), and a view's read copies
+/// its own positions alone, so a loop over the elements of a table is linear in the table. The area's whole image as a string
+/// (<see cref="Ref"/>) is composed when something asks for it and kept until the next store.</para>
 /// </summary>
 [GeneratedCodeCallable]
 public sealed class StorageCell
 {
-    /// <summary>The parameterless constructor generated code calls (kb/Work PB6850).</summary>
-    [GeneratedCodeCallable]
+    /// <summary>A cell with no character.</summary>
     public StorageCell() { }
 
-    /// <summary>The storage's character image (its full width; every view windows it).</summary>
+    /// <summary>A cell whose area holds <paramref name="image"/>.</summary>
     [GeneratedCodeCallable]
-    public string Ref = "";
+    public StorageCell(string image) => _image = image;
+
+    /// <summary>The area's image as a string, null while <see cref="_chars"/> holds a later content. One of the two always holds the area; when both do, they are equal.</summary>
+    private string? _image = "";
+
+    /// <summary>The area's characters a store writes in place, null until the first store through a view.</summary>
+    private char[]? _chars;
+
+    /// <summary>The storage's character image (its full width; every view windows it). The string is a value: a later store into the area leaves it as it is.</summary>
+    [GeneratedCodeCallable]
+    public string Ref
+    {
+        get
+        {
+            if (_image is { } image) return image;
+            AreaCopies++;
+            return _image = new string(_chars!);
+        }
+        set
+        {
+            _image = value;
+            _chars = null;
+        }
+    }
+
+    /// <summary>The number of character positions of the area.</summary>
+    internal int Length => _image?.Length ?? _chars!.Length;
+
+    /// <summary>How many times this cell copied its whole area, to compose <see cref="Ref"/> or to make the area writable. What a test counts: references through views
+    /// alone copy the area at most once.</summary>
+    internal int AreaCopies { get; private set; }
+
+    /// <summary>The area's characters, to read.</summary>
+    private ReadOnlySpan<char> Characters => _image is { } image ? image : _chars;
+
+    /// <summary>The area's characters, to store into: from here on <see cref="_image"/> is composed again when it is asked for.</summary>
+    private Span<char> Writable()
+    {
+        if (_chars is null)
+        {
+            AreaCopies++;
+            _chars = _image!.ToCharArray();
+        }
+        _image = null;
+        return _chars;
+    }
+
+    /// <summary>The characters of a view: <paramref name="length"/> positions from 1-based <paramref name="leftmost"/>, by the window rule
+    /// (<see cref="CobolString.Window(string?, int, int)"/>).</summary>
+    [GeneratedCodeCallable]
+    public string Window(int leftmost, int length) =>
+        leftmost == 1 && length == Length ? Ref : CobolString.Window(Characters, leftmost, length);   // the whole area is its image, composed once
+
+    /// <summary>Store <paramref name="slice"/> through a view, by the store rule of a window (<see cref="CobolString.WindowInto"/>): every position outside the view keeps
+    /// its content (ISO §2023:13.18.44.4 GR1).</summary>
+    [GeneratedCodeCallable]
+    public void StoreWindow(int leftmost, int length, string? slice)
+    {
+        if (leftmost == 1 && length == Length && slice?.Length == length) Ref = slice;
+        else CobolString.StoreWindow(Writable(), leftmost, length, slice, ' ');
+    }
+
+    /// <summary>The boolean positions of a bit view (<see cref="CobolBits.ReadWindow(string?, int, int)"/>).</summary>
+    [GeneratedCodeCallable]
+    public string BitWindow(int startBit, int count) => CobolBits.ReadWindow(Characters, startBit, count);
+
+    /// <summary>Store <paramref name="bits"/> through a bit view; every other bit of the area keeps its value (<see cref="CobolBits.WriteWindow"/>, ISO §2023:8.5.1.6.3).</summary>
+    [GeneratedCodeCallable]
+    public void StoreBitWindow(int startBit, string bits) => CobolBits.StoreWindow(Writable(), startBit, bits);
+
+    /// <summary>The national characters of a national view (<see cref="NationalImage.ReadWindow(string?, int, int)"/>).</summary>
+    [GeneratedCodeCallable]
+    public string NationalWindow(int startByte, int positions) => NationalImage.ReadWindow(Characters, startByte, positions);
+
+    /// <summary>Store <paramref name="value"/> through a national view (<see cref="NationalImage.WriteWindow"/>).</summary>
+    [GeneratedCodeCallable]
+    public void StoreNationalWindow(int startByte, int positions, string value) =>
+        NationalImage.StoreWindow(Writable(), startByte, positions, value);
 
     /// <summary>True for a cell obtained by ALLOCATE (ISO §2023:14.9.3) — the only cells FREE releases (§2023:14.9.15.4 GR1a).</summary>
     public bool Allocated;
@@ -101,7 +181,7 @@ public sealed class StorageCell
 
     /// <summary>Start recording the receiving references made through this cell's views (<see cref="Received(long, int)"/>)
     /// — the boundary calls it once the fresh area is filled from the argument, so the filling itself is no reference.</summary>
-    internal void WatchReceiving() => _received = new ReceivingReferences.Scope(Ref.Length);
+    internal void WatchReceiving() => _received = new ReceivingReferences.Scope(Length);
 
     /// <summary>The receiving references recorded since <see cref="WatchReceiving"/>, in the STORAGE positions of the formal
     /// whose area starts at <paramref name="offset"/> and whose first component is this cell's component
@@ -134,7 +214,7 @@ public sealed class StorageCell
     public StorageCell CopyArea(long offset, int width, int dynBase = 0, int components = 0)
     {
         int at = checked((int)offset);
-        var copy = new StorageCell { Ref = Ref.Substring(at, width) };
+        var copy = new StorageCell(new string(Characters.Slice(at, width)));
         if (_slots is { } m)
             foreach (var (key, value) in m)
                 if (key >= at && key < at + width) copy.SetSlotAt(key - at, value);
@@ -147,7 +227,7 @@ public sealed class StorageCell
     /// table is a scope of its own (its components numbered from zero), so its copy is this one.</summary>
     internal StorageCell CopyWhole()
     {
-        var copy = new StorageCell { Ref = Ref };
+        var copy = new StorageCell(Ref);
         if (_slots is { } m)
             foreach (var (key, value) in m)
                 copy.SetSlotAt(key, value is CobolDynTable<StorageCell> table ? table.CopyOf(static e => e.CopyWhole()) : value);
@@ -177,8 +257,8 @@ public sealed class StorageCell
     /// <see cref="CopyArea"/> made, which this cell takes over).</summary>
     public void StoreArea(long offset, StorageCell source, int dynBase = 0, int components = 0)
     {
-        int at = checked((int)offset), width = source.Ref.Length;
-        Ref = string.Concat(Ref.AsSpan(0, at), source.Ref, Ref.AsSpan(at + width));
+        int at = checked((int)offset), width = source.Length;
+        source.Characters.CopyTo(Writable().Slice(at, width));
         if (_slots is { } m)
             foreach (int key in m.Keys.Where(k => k >= at && k < at + width).ToList()) m.Remove(key);
         if (source._slots is { } s)
@@ -231,7 +311,7 @@ public sealed class StorageCell
     }
 
     /// <summary>Seed a dynamic-length item's INITIAL content (its VALUE clause, §2023:8.6.4) and return this cell — the
-    /// fluent form the generated cell initializers chain onto <c>new StorageCell { Ref = … }</c> and
+    /// fluent form the generated cell initializers chain onto <c>new StorageCell(…)</c> and
     /// <see cref="Reinitialize"/>.</summary>
     [GeneratedCodeCallable]
     public StorageCell SeedDyn(int ordinal, string content)
@@ -271,7 +351,7 @@ public sealed class StorageCell
             ExceptionState.DataIncompatibleError(
                 $"the storage area holds no dynamic-capacity table at component {ordinal}: the area was created by a "
                 + "description that does not agree with this one (ISO §2023:14.6.13.2 GR6)");
-        var formed = new CobolDynTable<StorageCell>(() => new StorageCell { Ref = new string(' ', elementWidth) }, min, null, initialized: false);
+        var formed = new CobolDynTable<StorageCell>(() => new StorageCell(new string(' ', elementWidth)), min, null, initialized: false);
         SetSlotAt(TableKey(ordinal), formed);
         return formed;
     }
@@ -280,8 +360,8 @@ public sealed class StorageCell
     /// element width <paramref name="elementWidth"/>, or null when it agrees.</summary>
     private static string? Disagreement(CobolDynTable<StorageCell> table, int min, int elementWidth) =>
         table.Capacity < min ? $"has a current capacity of {table.Capacity}, below the OCCURS clause's minimum {min}"
-        : table.Capacity > 0 && table.RefSending(1).Ref.Length != elementWidth
-            ? $"has elements of {table.RefSending(1).Ref.Length} positions, and the OCCURS clause's element is {elementWidth}"
+        : table.Capacity > 0 && table.RefSending(1).Length != elementWidth
+            ? $"has elements of {table.RefSending(1).Length} positions, and the OCCURS clause's element is {elementWidth}"
         : null;
 
     /// <summary>Seed the area's <paramref name="ordinal"/>-th component with its dynamic-capacity table and return
@@ -545,12 +625,10 @@ public sealed class StorageCell
     /// (<see cref="VarGroupRunCodec.WindowOf"/>): padded or truncated to the run's width and laid around the tables'
     /// reservations, which keep their placeholder positions.</summary>
     private void StoreRun(int fixedAt, int width, ReadOnlySpan<int> dynFixedAt, ReadOnlySpan<int> dynTable, string run) =>
-        Ref = CobolString.WindowInto(Ref, fixedAt + 1, width,
-            VarGroupRunCodec.WindowOf(run, FixedRun(fixedAt, width), dynFixedAt, dynTable));
+        StoreWindow(fixedAt + 1, width, VarGroupRunCodec.WindowOf(run, FixedRun(fixedAt, width), dynFixedAt, dynTable));
 
     private string FixedRun(int fixedAt, int fixedWidth) =>
-        CobolString.Store(fixedAt >= Ref.Length ? "" : Ref.Substring(fixedAt, Math.Min(fixedWidth, Ref.Length - fixedAt)),
-            fixedWidth);
+        CobolString.Window(Characters, fixedAt + 1, fixedWidth);
 
     /// <summary>Drop every managed slot — FREE (§2023:14.9.15.4 GR1a, "the contents of any data items located
     /// within the released storage area become undefined"): the byte image and the managed slots are one

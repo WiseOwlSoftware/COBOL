@@ -209,14 +209,18 @@ public static class CobolString
     /// <para>A position below 1 is an occurrence out of range (<see cref="CobolTable.WindowPosition"/>), and a null image is the area of
     /// an item inside one: neither is storage, and the window is the empty value.</para></summary>
     [GeneratedCodeCallable]
-    public static string Window(string? s, int leftmost, int length)
+    public static string Window(string? s, int leftmost, int length) => s is null ? "" : Window(s.AsSpan(), leftmost, length);
+
+    /// <summary>The window rule of <see cref="Window(string?, int, int)"/> over the characters <paramref name="image"/>, whatever holds them: a string, or the area of a
+    /// <see cref="StorageCell"/>. It copies the window's characters and reads no other.</summary>
+    internal static string Window(ReadOnlySpan<char> image, int leftmost, int length)
     {
-        if (s is null || leftmost < 1) return "";
+        if (leftmost < 1) return "";
         int start = leftmost - 1;
-        int avail = Math.Max(0, s.Length - start);
+        int avail = Math.Max(0, image.Length - start);
         int len = length == OmittedRefModLength || length < 0 ? avail : length;
         if (len <= 0) return "";
-        string slice = start < s.Length ? s.Substring(start, Math.Min(len, avail)) : "";
+        string slice = start < image.Length ? new string(image.Slice(start, Math.Min(len, avail))) : "";
         return slice.Length < len ? slice.PadRight(len) : slice;
     }
 
@@ -227,15 +231,31 @@ public static class CobolString
     [GeneratedCodeCallable]
     public static string WindowInto(string? dst, int leftmost, int length, string? slice, char pad = ' ')
     {
-        dst ??= ""; slice ??= "";
-        int start = leftmost - 1;
-        if (start < 0 || start >= dst.Length) return dst;
-        int len = length == OmittedRefModLength || length < 0 ? dst.Length - start : Math.Min(length, dst.Length - start);
-        if (len <= 0) return dst;
+        dst ??= "";
+        if (WindowExtent(dst.Length, leftmost, length) == 0) return dst;
         var edit = new ImageEdit(dst);   // the one copy-on-write edit
-        var arr = edit.Buffer;
-        for (int i = 0; i < len; i++) arr[start + i] = i < slice.Length ? slice[i] : pad;
+        StoreWindow(edit.Chars, leftmost, length, slice, pad);
         return edit.ToImage();
+    }
+
+    /// <summary>The store rule of <see cref="WindowInto"/>, made in place in the characters <paramref name="image"/>: the window's positions take <paramref name="slice"/>,
+    /// and no other position is read or written.</summary>
+    internal static void StoreWindow(Span<char> image, int leftmost, int length, ReadOnlySpan<char> slice, char pad)
+    {
+        int len = WindowExtent(image.Length, leftmost, length);
+        if (len == 0) return;
+        var window = image.Slice(leftmost - 1, len);
+        int copied = Math.Min(len, slice.Length);
+        slice[..copied].CopyTo(window);
+        window[copied..].Fill(pad);
+    }
+
+    /// <summary>The positions of an image of <paramref name="size"/> characters that a store through a window reaches: none for a window beyond the image, or one of no
+    /// storage (<see cref="Window(string?, int, int)"/>).</summary>
+    private static int WindowExtent(int size, int leftmost, int length)
+    {
+        int avail = leftmost < 1 ? 0 : Math.Max(0, size - (leftmost - 1));
+        return length == OmittedRefModLength || length < 0 ? avail : Math.Min(length, avail);
     }
 
     /// <summary>

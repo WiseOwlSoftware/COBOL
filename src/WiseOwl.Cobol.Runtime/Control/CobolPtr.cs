@@ -54,17 +54,17 @@ public static class CobolPtr
             throw ExceptionState.BoundPtrViolation(ended);
         }
         // ⛔ THE SUBTRACTION IS ON THE CELL SIDE, and that is the whole point. The obvious
-        // `w.Offset + classWidth > w.Cell.Ref.Length` WRAPS at 2^63 — and an offset that high is now a REACHABLE
+        // `w.Offset + classWidth > w.Cell.Length` WRAPS at 2^63 — and an offset that high is now a REACHABLE
         // pointer value, because DOC-A.1-216 makes every representable address a legal data-pointer VALUE and
         // defers the failure to exactly this test. Measured before the fix: two `SET P UP BY 9223372036854775807`s
         // produced a window that passed this bound and read position 0 of a 4-character cell. Written this way the
         // test is exact for EVERY `long` offset with no wide arithmetic on a path every based read takes:
-        // `Ref.Length` is an `int` and `classWidth` a non-negative class width, so their difference cannot
+        // `Length` is an `int` and `classWidth` a non-negative class width, so their difference cannot
         // overflow `long`, and a negative difference correctly fails every offset.
-        if (w.Offset < 0 || w.Offset > (long)w.Cell.Ref.Length - classWidth)
+        if (w.Offset < 0 || w.Offset > (long)w.Cell.Length - classWidth)
         {
             string oob = $"reference to a based item outside its addressed storage (offset {w.Offset} + width "
-                + $"{classWidth} over {w.Cell.Ref.Length} positions — ISO §2023:13.18.5.4 GR4)";
+                + $"{classWidth} over {w.Cell.Length} positions — ISO §2023:13.18.5.4 GR4)";
             throw ExceptionState.BoundPtrViolation(oob);
         }
         return w.Cell;
@@ -257,7 +257,7 @@ public static class CobolPtr
         if (size > int.MaxValue) { notAvail = true; return ManagedPointer.Null; }
         try
         {
-            var cell = new StorageCell { Ref = Seeded((int)size, fill, nullImageAt), Allocated = true };
+            var cell = new StorageCell(Seeded((int)size, fill, nullImageAt)) { Allocated = true };
             return new CellPointer(cell, 0);
         }
         catch (OutOfMemoryException) { notAvail = true; return ManagedPointer.Null; }
@@ -366,15 +366,6 @@ public static class CobolPtr
     {
         if (byteOffset < 0) return;   // a store into no storage is lost (CobolString.Window)
         cell.SetSlotAt(byteOffset, value);
-        if (PointerImage.OfSlot(value) is { } image) cell.Ref = Spliced(cell.Ref, byteOffset, image);
+        if (PointerImage.OfSlot(value) is { } image) cell.StoreWindow(byteOffset + 1, image.Length, image);
     }
-
-    /// <summary>The image <paramref name="at"/> positions into <paramref name="area"/> replaced by
-    /// <paramref name="image"/> — the cell's string is immutable, so the store builds the new one.</summary>
-    private static string Spliced(string area, int at, string image) =>
-        string.Create(area.Length, (area, at, image), static (span, s) =>
-        {
-            s.area.AsSpan().CopyTo(span);
-            s.image.AsSpan().CopyTo(span[s.at..]);
-        });
 }
