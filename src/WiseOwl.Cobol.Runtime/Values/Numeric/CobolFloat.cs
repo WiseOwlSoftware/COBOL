@@ -499,6 +499,19 @@ public static class CobolFloat
         return r;
     }
 
+    /// <summary>⛔ AN EXACT VALUE THAT ENTERS A CHECKED BINARY64 OPERATION: the conversion makes the intermediate, so a value outside
+    /// binary64's range is the size error condition here (<see cref="InBinary64Range"/>), where every checked operation after it would
+    /// take the infinity for an operand that already held one. <c>COMPUTE F = 1.0E+400 * H</c> of a FLOAT-LONG F stored Infinity with
+    /// NOT ON SIZE ERROR taken. <paramref name="taken"/>: see <see cref="InBinary64Range"/>.</summary>
+    [GeneratedCodeCallable]
+    public static double OperandChecked(CobolDec value, SizeChecks taken) =>
+        value.IsNonFinite ? value.ToDouble() : InBinary64Range(value.ToDouble(), value.Sig != 0, "an operand", taken);
+
+    /// <inheritdoc cref="OperandChecked(CobolDec, SizeChecks)"/>
+    [GeneratedCodeCallable]
+    public static double OperandChecked(CobolExact value, SizeChecks taken) =>
+        value.IsNonFinite(out double content) ? content : InBinary64Range(value.ToDouble(), value.Sign != 0, "an operand", taken);
+
     /// <summary>The CHECKED native binary64 sum — emitted where a range condition's checking is enabled (an ON SIZE
     /// ERROR phrase, EC-SIZE-OVERFLOW checking), the twin of <see cref="CobolWide.InIntermediateRange"/> on the scaled carrier. A sum of
     /// finite binary64 values that is nonzero is never rounded to zero (every such sum is a multiple of the smallest
