@@ -33,7 +33,9 @@
       *>     or boolean item's device form is the implementor's) (lines
       *>     A); S8 is
       *>     ABCABCAB
-      *>     (line B);
+      *>     (line B); ALL N"X" & N"Y" in N5 is XYXYX and ALL B"1" &
+      *>     B"10" in BB 11011, two more concatenation expressions of
+      *>     SR2 (lines C);
       *>  c) other than ALL literal-1 it is one character: SPACE,
       *>     QUOTE, ZERO in DISPLAY and STRING are each one character
       *>     (ALL SPACES is not displayed: the lint leaves the device
@@ -59,6 +61,7 @@
            01 S8 PIC X(8).
            01 X6 PIC X(6).
            01 N4 PIC N(4).
+           01 N5 PIC N(5).
            01 BB PIC 1(5).
        PROCEDURE DIVISION.
            DISPLAY "1[" C3 "]"
@@ -97,4 +100,16 @@
            END-IF
            MOVE ALL "A" & "BC" TO S8
            DISPLAY "B[" S8 "]"
+           MOVE ALL N"X" & N"Y" TO N5
+           MOVE ALL B"1" & B"10" TO BB
+           IF N5 = N"XYXYX"
+               DISPLAY "C[NAT-EQ]"
+           ELSE
+               DISPLAY "C[NAT-NE]"
+           END-IF
+           IF BB = B"11011"
+               DISPLAY "C[BIT-EQ]"
+           ELSE
+               DISPLAY "C[BIT-NE]"
+           END-IF
            STOP RUN.

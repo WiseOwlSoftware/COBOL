@@ -4,9 +4,9 @@
 *> accept: {from: 2014}
 *> source-format: free
 *>---
-*> §2023:8.4.3.2.4 GR4, §2014:8.4.2.2.3 GR4: "the function prototype specified in the TO phrase of the USAGE clause in the definition
-*> of function-pointer-name-1 is used to determine the characteristics of the activated element"; by GR1 the result has the
-*> description of the RETURNING item of that prototype.
+*> §2023:8.4.3.2.4 GR4, §2014:8.4.2.2.3 GR4: the function prototype of the TO "phrase of the USAGE clause in the definition of
+*> function-pointer-name-1 is used to determine the characteristics of the activated element"; by GR1 the result has the description of
+*> the RETURNING item of that prototype.
 *> PT is a pointer TO FTEXT, which returns PIC X(5), and PN one TO FNUM, which returns PIC S9(3)V99 with the value -12.34.
 *>  TEXT     PT() is five characters: [HELLO], and LENGTH(PT()) is 5.
 *>  NUMBER   PN() is numeric, with its sign and its decimal point: moved to an edited item it is -12.34, and PN() + 1 is -11.34.
