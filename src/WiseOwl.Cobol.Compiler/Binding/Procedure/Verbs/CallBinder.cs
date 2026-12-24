@@ -965,7 +965,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
              if ((a.Place ?? (a.Value as BoundFieldOperand)?.Place) is { } content) identification.Test(content);
              return a;
          })],
-         identification.IdentifyOptional(returning));
+         identification.IdentifyResult(returning));
 
     /// <summary>⛔ ONE ARGUMENT, DESCRIBED FOR §2023:14.9.4.4 GR3d's RUN-TIME CHECK: <paramref name="arg"/>
     /// with its §2023:14.8.2 description (<see cref="ActivationDescriptions.OfCallArgument"/>, the builder a universal INVOKE's
