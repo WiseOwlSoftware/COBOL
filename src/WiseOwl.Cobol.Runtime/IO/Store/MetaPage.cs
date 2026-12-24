@@ -25,8 +25,8 @@ internal enum StoreFormat
     Foreign,
 
     /// <summary>A paged store (docs/rearchitecture/DESIGN-runtime-library.md §2.2.1.4) one of whose three meta pages
-    /// carries this format's magic but neither COMMITTED slot validates: the store's own format, damaged beyond what it
-    /// can repair. It is not a fixed-attribute conflict ('39'); the adoption rule answers it with §2023:9.1.13.6 GR1's
+    /// carries this format's magic but whose meta pages name no state (<see cref="MetaSlots.Basis"/>): the store's own format,
+    /// damaged beyond what it can repair. It is not a fixed-attribute conflict ('39'); the adoption rule answers it with §2023:9.1.13.6 GR1's
     /// '30' (2.2.1.6 R6 step 1).</summary>
     Damaged,
 
@@ -125,6 +125,11 @@ internal sealed record MetaPage(
         PagePointer.None, PagePointer.None, PagePointer.None, PagePointer.None,
         CommittedGeneration: 0, StampMint: 0, Promoting: false, Committing: 0, PagePointer.None,
         Enumerable.Repeat(PagePointer.None, kind.AlternateKeyCount).ToArray());
+
+    /// <summary>Whether this is the meta of a store no statement has changed since its creation: no tree, and no page past the
+    /// meta pages.</summary>
+    public bool IsEmptyStore => PageCount == MetaPages && PrimeRoot.IsNone && FreeRoot.IsNone && LedgerRoot.IsNone
+        && TransactionsRoot.IsNone && HoldingsRoot.IsNone && AlternateRoots.All(root => root.IsNone);
 
     /// <summary>Whether the attributes' key descriptors fit the meta page. A declaration past the page's capacity is
     /// refused at the OPEN with '39' (2.2.1.4; DOC-A.1-129).</summary>
@@ -254,9 +259,9 @@ internal sealed record MetaPage(
 
     /// <summary>The §2023:9.1.6 fixed file attributes the paged store read through <paramref name="fs"/> records — the read half
     /// of §2023:14.9.27.4 GR10 (<i>"The implementor defines which of the fixed-file attributes are validated during the execution
-    /// of the OPEN statement"</i>). It reads the three meta pages and takes the valid committed slot with the higher generation;
-    /// a file with no bytes is <see cref="StoreFormat.Empty"/>, one whose meta pages carry this format's magic but whose
-    /// committed slots both fail is <see cref="StoreFormat.Damaged"/> (the adoption rule's '30'), a committed message store is
+    /// of the OPEN statement"</i>). It reads the three meta pages and takes the state the adoption rule takes
+    /// (<see cref="MetaSlots.Basis"/>); a file with no bytes is <see cref="StoreFormat.Empty"/>, one whose meta pages carry this
+    /// format's magic but name no state is <see cref="StoreFormat.Damaged"/> (the adoption rule's '30'), a committed message store is
     /// <see cref="StoreFormat.Message"/>, and anything else is <see cref="StoreFormat.Foreign"/> ('39') — a whole-store file of
     /// format 5 included. The caller opened the stream and answers its own I/O failures (<c>FileConnector.StoreFormatAt</c>):
     /// the page layer names no host.</summary>
@@ -271,15 +276,25 @@ internal sealed record MetaPage(
             fs.Position = (long)p * PageHeader.PageSize;
             fs.ReadAtLeast(pages[p], PageHeader.PageSize, throwOnEndOfStream: false);
         }
-        if (Committed(Decode(pages[SlotA], SlotA), Decode(pages[SlotB], SlotB)) is { } committed)
+        if (MetaSlots.Of(pages).Basis(() => HoldsStorePages(fs), out _) is { } state)
         {
             // The message store is no file of §2023:9.1.6's organizations: a keyed OPEN of it is GR10's conflict ('39') and
             // a sequential I-O or EXTEND OPEN of it is the same conflict, never a misread (DESIGN-communication-facility.md §8).
-            if (committed.Meta.Kind.IsMessage) return StoreFormat.Message;
-            attributes = committed.Meta.Kind.RequireAttributes();
+            if (state.Kind.IsMessage) return StoreFormat.Message;
+            attributes = state.Kind.RequireAttributes();
             return StoreFormat.Described;
         }
         return pages.Any(p => CarriesMagic(p)) ? StoreFormat.Damaged : StoreFormat.Foreign;
+    }
+
+    /// <summary>Whether any whole page of <paramref name="fs"/> past the meta pages is a store page (<see cref="MetaSlots.IsStorePage"/>).</summary>
+    private static bool HoldsStorePages(Stream fs)
+    {
+        var page = new byte[PageHeader.PageSize];
+        fs.Position = MetaPages * (long)PageHeader.PageSize;
+        for (uint p = MetaPages; fs.ReadAtLeast(page, page.Length, throwOnEndOfStream: false) == page.Length; p++)
+            if (MetaSlots.IsStorePage(page, p)) return true;
+        return false;
     }
 
     /// <summary>The bytes the key descriptors (and the alternate roots) of <paramref name="attributes"/> occupy, measured

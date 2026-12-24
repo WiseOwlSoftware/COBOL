@@ -321,10 +321,10 @@ public sealed class SharingFacilityEditionTests
     }
 
     /// <summary>The COST side at COBOL-85: with no sibling possible in the run unit and no other run unit
-    /// promised its records (§2023:A.4.1), a writer keeps its records in its input-output areas until the CLOSE
-    /// (§2023:14.9.51.4 GR12 releases a record to the operating environment), and a sibling's refused OPEN takes none of them.</summary>
+    /// promised its records (§2023:A.4.1), a writer keeps its records in its input-output areas until they fill, the CLOSE, or
+    /// another OPEN of the run unit (docs/conformance/7/DOC-A.1-164.md): a sibling's refused OPEN sends what waited, and the writer buffers on.</summary>
     [Fact]
-    public void AtCobol85_AWriterBuffers_AndARefusedSiblingReleasesNothing()
+    public void AtCobol85_AWriterBuffers_AndASiblingsOpenSendsWhatWaits()
     {
         string host = FileHarness.Tmp("pb6161-lazy");
         try
@@ -338,8 +338,9 @@ public sealed class SharingFacilityEditionTests
             Assert.Equal(0, new FileInfo(host).Length);                 // buffered, no syscall per record
             FileHarness.Open(reg, "B", FileOpenMode.Input);
             Assert.Equal(FileStatusCode.FileAlreadyOpen, reg.Status("B"));
-            Assert.Equal(0, new FileInfo(host).Length);
+            Assert.Equal(record, new FileInfo(host).Length);
             Assert.Equal("00", FileHarness.Write(reg, "A", FileOrg.Sequential, 2, "BBBB"));
+            Assert.Equal(record, new FileInfo(host).Length);            // buffered again
             reg.Close("A");
             Assert.Equal("00", reg.Status("A"));
             Assert.Equal(2 * record, new FileInfo(host).Length);        // CLOSE releases them
@@ -347,7 +348,7 @@ public sealed class SharingFacilityEditionTests
         finally { FileHarness.TryDelete(host); }
     }
 
-    /// <summary>The controls of <see cref="AtCobol85_AWriterBuffers_AndARefusedSiblingReleasesNothing"/>: from
+    /// <summary>The controls of <see cref="AtCobol85_AWriterBuffers_AndASiblingsOpenSendsWhatWaits"/>: from
     /// 2002 the posture is fixed at OPEN by the sharing mode, so a clause-less OUTPUT (NO OTHER) buffers whether or not a sibling
     /// could exist, and SHARING WITH ALL OTHER releases every record at once, alone or not.</summary>
     [Theory]
