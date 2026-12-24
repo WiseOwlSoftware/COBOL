@@ -63,6 +63,7 @@ REPO = HARNESS.parents[1]
 sys.path.insert(0, str(HARNESS))
 import cobol_source as cobol  # noqa: E402  (this directory's: the data descriptions the lint itself reads)
 import cobol_text  # noqa: E402  (this directory's: the reference format, tokens, COPY and REPLACE text)
+import implementor_names  # noqa: E402  (this directory's: the suite's computer-name placeholder)
 sys.path.append(str(REPO / "scripts" / "orchestrator"))
 import run_probe  # noqa: E402  (the one way a probe runs, and where a checkout's compiler is)
 NAME = r"[A-Z0-9][A-Z0-9-]*"
@@ -588,7 +589,7 @@ SECTION_AFTER_LS = r"(LINKAGE|COMMUNICATION|REPORT|SCREEN)\s+SECTION|PROCEDURE\s
 
 def suite_computer(lines: list[str], form: Form = FIXED) -> tuple[list[str], bool]:
     """`lines` with each computer-name of a SOURCE-COMPUTER or OBJECT-COMPUTER paragraph written as the suite's placeholder
-    (`cobol_source.SUITE_COMPUTER`), and whether any was: the formation of a computer-name is the implementor's (§1985:C.2
+    (`implementor_names.SUITE_COMPUTER`), and whether any was: the formation of a computer-name is the implementor's (§1985:C.2
     items 8 and 9; §2002:8.3.1.1.2 p1; `cobol_source.system_name_issues`), so a portable test writes the placeholder,
     which the harness replaces with each compiler's declared name. The names are read as the lint reads them (the word after the
     paragraph's period that is no word of the paragraph that follows). A name the program also writes elsewhere, and a
@@ -597,7 +598,7 @@ def suite_computer(lines: list[str], form: Form = FIXED) -> tuple[list[str], boo
     names = [tokens[i + 2] for i, t in enumerate(tokens[:-2])
              if t.kind == cobol_text.WORD and t.upper in ("SOURCE-COMPUTER", "OBJECT-COMPUTER")
              and tokens[i + 1].kind == cobol_text.PERIOD and tokens[i + 2].kind == cobol_text.WORD
-             and tokens[i + 2].upper not in cobol.NOT_COMPUTER_NAMES and tokens[i + 2].upper != cobol.SUITE_COMPUTER]
+             and tokens[i + 2].upper not in cobol.NOT_COMPUTER_NAMES and tokens[i + 2].upper != implementor_names.SUITE_COMPUTER]
     if not names:
         return lines, False
     out = list(lines)
@@ -612,7 +613,7 @@ def suite_computer(lines: list[str], form: Form = FIXED) -> tuple[list[str], boo
             m = re.search(r"(?<![A-Za-z0-9_-])" + re.escape(name.text) + r"(?![A-Za-z0-9_-])", piece, re.I)
             if m:
                 lo = at + m.start()
-                new = body[:lo] + cobol.SUITE_COMPUTER + body[lo + len(name.text):]
+                new = body[:lo] + implementor_names.SUITE_COMPUTER + body[lo + len(name.text):]
                 break
         if new is None:
             raise Skip(f"the computer-name {name.text} is not on its token's line")

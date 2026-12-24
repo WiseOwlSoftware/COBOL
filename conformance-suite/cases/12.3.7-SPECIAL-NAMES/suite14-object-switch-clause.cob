@@ -1,14 +1,15 @@
       *>--- conformance-case
       *> id: suite14-object-switch-clause
       *> rules: [SR-12.3.7.3-2, 2014-SR-12.3.6.2-2, 2002-SR-12.2.6.2-2]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: suite14_special_names_empty_in_object
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:12.3.6.2 SR2: "In a factory definition or instance
       *> definition, the only clauses that may be specified are the
       *> CURSOR and CRT STATUS clauses."
       *> The SPECIAL-NAMES paragraph of an instance definition names an
-      *> external switch. SWITCH-1 is this implementor's switch-name.
+      *> external switch.
        IDENTIFICATION DIVISION.
        CLASS-ID. W18723MWK INHERITS FROM BASE.
        ENVIRONMENT DIVISION.
@@ -20,7 +21,7 @@
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        SPECIAL-NAMES.
-           SWITCH-1 IS SW ON STATUS IS SW-ON.
+<<         SUITE-SWITCH IS SW ON STATUS IS SW-ON.
        PROCEDURE DIVISION.
        IDENTIFICATION DIVISION.
        METHOD-ID. SHOW-IT.

@@ -13,11 +13,10 @@
       *> record". The USING file U1 has a national and an
       *> alphanumeric record description and no SELECT WHEN clause,
       *> so c) applies: "the record is space filled with alphanumeric
-      *> space characters". Its records are 2 and 4 bytes, the record
-      *> area 6, the sort record 8: every byte after the record is
-      *> 032, none is 000. MERGE GR2 (2002 14.8.23.3 GR2, 2014
-      *> 14.9.23.3 GR2) is the same rule. Each byte is shown as its
-      *> ordinal position less 1.
+      *> space characters". Its records are the letters AB and CDEF, the
+      *> sort record has 8 positions: after the letters each is shown
+      *> as spaces. MERGE GR2 (2002 14.8.23.3 GR2, 2014 14.9.23.3 GR2)
+      *> is the same rule.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB8124FM.
        ENVIRONMENT DIVISION.
@@ -47,17 +46,14 @@
        WORKING-STORAGE SECTION.
        01 L PIC 9.
        01 E PIC X.
-       01 I PIC 99.
-       01 B PIC 999.
-       01  B-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-1.
            OPEN OUTPUT W
            MOVE 2 TO L
-           MOVE X"0031" TO WR
+           MOVE "AB" TO WR
            WRITE WR
            MOVE 4 TO L
-           MOVE X"00320033" TO WR
+           MOVE "CDEF" TO WR
            WRITE WR
            CLOSE W
            OPEN OUTPUT U2
@@ -76,13 +72,6 @@
            PERFORM UNTIL E = "Y"
                RETURN SW
                    AT END MOVE "Y" TO E
-                   NOT AT END PERFORM BYTES-1
+                   NOT AT END DISPLAY "[" SR "]"
                END-RETURN
            END-PERFORM.
-       BYTES-1.
-           PERFORM VARYING I FROM 1 BY 1 UNTIL I > 8
-               COMPUTE B = FUNCTION ORD (SR (I:1)) - 1
-               MOVE B TO B-E
-               DISPLAY B-E " " WITH NO ADVANCING
-           END-PERFORM
-           DISPLAY ".".

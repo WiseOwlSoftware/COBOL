@@ -9,20 +9,21 @@
       *> §2014:12.3.6.2 SR9: "Ordering-name-1 may be specified only in
       *> the STANDARD-COMPARE intrinsic function."
       *> The ordering-name is written in STANDARD-COMPARE, the only
-      *> place the rule admits: A collates before B. The control of the
-      *> cases that write it elsewhere.
+      *> place the rule admits. The order of the table is its own, so
+      *> two equal values are compared. The control of the cases that
+      *> write it elsewhere.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. W1XUT66O.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        SPECIAL-NAMES.
-           ORDER TABLE OT IS "ISO14651_2010_TABLE1".
+           ORDER TABLE OT IS SUITE-ORDER-TABLE.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 X PIC X VALUE "A".
        01 R PIC X.
        PROCEDURE DIVISION.
        MAIN-P.
-           MOVE FUNCTION STANDARD-COMPARE(X "B" OT) TO R
+           MOVE FUNCTION STANDARD-COMPARE(X "A" OT) TO R
            DISPLAY R
            STOP RUN.

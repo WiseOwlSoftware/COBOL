@@ -79,8 +79,8 @@ HARNESS = Path(__file__).resolve().parent
 SUITE = HARNESS.parent
 sys.path.insert(0, str(HARNESS))
 
-import cobol_source  # noqa: E402  (this directory's: the reference-format reader, for the computer-name placeholder)
 import config  # noqa: E402  (this directory's: the adapter, profile and baseline formats)
+import implementor_names  # noqa: E402  (this directory's: the placeholders of the names only the implementor gives)
 from config import FAIL, NO_VERDICT, NOT_APPLICABLE, PASS, VERDICTS, Step, StepContext  # noqa: E402
 sys.path.append(str(Path(__file__).resolve().parents[2] / "scripts"))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
@@ -443,16 +443,16 @@ class Run:
 
     def stage(self, entry: dict[str, Any], work: Path) -> tuple[str, str]:
         """Put a test's source and declared files in `work`; return the source file's and the program's names. The
-        source is staged with every SUITE-COMPUTER of its program text replaced by the adapter's computer-name (§3.3),
+        source is staged with every placeholder of its program text replaced by the adapter's name (§3.3, implementor_names.py),
         read byte for byte (Latin-1) so no other byte of it changes; a declared file is copied as it is."""
         name = entry["id"] if self.adapter.name_limit is None else entry["id"][:self.adapter.name_limit]
         source = name + self.adapter.source_extension
         work.mkdir(parents=True)
         text = (self.root / entry["source"]).read_bytes().decode("latin-1")
         try:
-            staged_text = cobol_source.substitute_computer_name(text, entry["source-format"], self.adapter.computer_name)
+            staged_text = implementor_names.substitute(text, entry["source-format"], self.adapter.implementor_names)
         except ValueError as e:
-            raise HarnessError(f"its source cannot name the computer-name {self.adapter.computer_name}: {e}") from None
+            raise HarnessError(f"its source cannot hold the adapter's implementor-names: {e}") from None
         (work / source).write_bytes(staged_text.encode("latin-1"))
         for declared in entry["files"]:
             staged = self.staged(entry, declared)
@@ -557,6 +557,9 @@ class Run:
         missing = [r for r in entry["requires"] if not self.profile.claims(r)]
         if missing:
             return f"it requires {', '.join(missing)}, which the profile does not claim"
+        unnamed = implementor_names.missing(entry.get("implementor-names", ()), self.adapter.implementor_names)
+        if unnamed:
+            return f"it writes {', '.join(unnamed)}, for which the adapter supplies no name of the compiler's (§3.3)"
         reserved = sorted(set(entry.get("words", ())) & self.profile.extra_reserved_words.get(edition, frozenset()))
         if reserved:
             return f"it uses {', '.join(reserved)}, which the compiler reserves beyond the standard (ISO 4.2.10)"
@@ -1138,7 +1141,7 @@ def compile(ctx):
 def _stub_adapter(name: str, stub: Path, **extra: Any) -> dict[str, Any]:
     adapter = {
         "compiler": name, "profile": "stub", "editions": {"85": "85", "2002": "2002", "2023": "2023"},
-        "source-formats": {"fixed": "fixed", "free": "free"}, "computer-name": "SUITE-COMPUTER",
+        "source-formats": {"fixed": "fixed", "free": "free"}, "implementor-names": {"SUITE-COMPUTER": "SUITE-COMPUTER"},
         "variables": {"stub": str(stub)}, "compile": ["{python}", "{stub}", "compile", "{source}", "{program}"],
         "run": ["{python}", "{stub}", "run", "{program}"],
         "flag": ["{python}", "{stub}", "flag", "{source}", "{program}"],

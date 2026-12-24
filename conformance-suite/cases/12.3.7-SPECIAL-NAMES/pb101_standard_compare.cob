@@ -13,16 +13,13 @@
 *> requires: [2002-B.3-8, 2014-A.3-19, 2014-A.4.8]
 *> source-format: free
 *>---
-      *> ISO 15.85 STANDARD-COMPARE + the SPECIAL-NAMES ORDER TABLE clause (12.3.7.2) — increment T7 of
-      *> docs/rearchitecture/DESIGN-locale-facility.md 4.9 (kb/Work PB101; owner decision Q4, 2026-08-18).
-      *> WiseOwl COBOL claims Annex A.3 item 25: "Implements collation behavior consistent with ISO/IEC 14651
-      *> through derived tables and CLDR/UCA data."
-      *>
+      *> ISO 15.85 STANDARD-COMPARE and the SPECIAL-NAMES ORDER TABLE clause (12.3.7.2; kb/Work PB101).
       *> The general format (15.85.2) is
       *>     FUNCTION STANDARD-COMPARE ( argument-1 argument-2 [ ordering-name-1 ] [ argument-4 ] )
-      *> ORDER TABLE is bracketed WITHOUT an ellipsis in 12.3.7.2, so ONE clause per paragraph; OT1 names the
-      *> default table 15.85.3 r5 spells 'ISO 14651_2020_TABLE1' (12.3.7.4 NOTE 5 spells the same table
-      *> 'ISO_14651_2020_TABLE1'; both resolve).
+      *> Without ordering-name-1 "the default ordering table 'ISO14651_2010_TABLE1' ... shall be used" (2014
+      *> 15.79.2 AR5; 2002 15.69.2 AR4 names that of its own edition of ISO/IEC 14651), so the lines that show an
+      *> order read the default table. Which literals the ORDER TABLE clause accepts, and so what table OT1 is, is
+      *> the implementor's (12.3.7.4 GR17): with OT1 the program compares values that are equal in every table.
       *>
       *> What each line proves:
       *>   L1/L2/L3  — 15.85.4 r5's "ordering level being used": level 1 is base letters (case and accents
@@ -42,7 +39,7 @@
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        SPECIAL-NAMES.
-           ORDER TABLE OT1 IS "ISO 14651_2020_TABLE1".
+           ORDER TABLE OT1 IS SUITE-ORDER-TABLE.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 A-ACC  PIC X   VALUE "á".
@@ -52,22 +49,22 @@
        PROCEDURE DIVISION.
        MAIN.
       *> Level 1 — base letters only (15.85.4 r5).
-           DISPLAY "L1AA=" FUNCTION STANDARD-COMPARE("a" "A" OT1 1).
-           DISPLAY "L1AC=" FUNCTION STANDARD-COMPARE("a" A-ACC OT1 1).
+           DISPLAY "L1AA=" FUNCTION STANDARD-COMPARE("a" "A" 1).
+           DISPLAY "L1AC=" FUNCTION STANDARD-COMPARE("a" A-ACC 1).
       *> Level 2 — accents count, case does not.
-           DISPLAY "L2AA=" FUNCTION STANDARD-COMPARE("a" "A" OT1 2).
-           DISPLAY "L2AC=" FUNCTION STANDARD-COMPARE("a" A-ACC OT1 2).
+           DISPLAY "L2AA=" FUNCTION STANDARD-COMPARE("a" "A" 2).
+           DISPLAY "L2AC=" FUNCTION STANDARD-COMPARE("a" A-ACC 2).
       *> Level 3 — case counts.
-           DISPLAY "L3AA=" FUNCTION STANDARD-COMPARE("a" "A" OT1 3).
+           DISPLAY "L3AA=" FUNCTION STANDARD-COMPARE("a" "A" 3).
       *> Levels 3 and 4 over a variable (punctuation) character.
-           DISPLAY "L3HY=" FUNCTION STANDARD-COMPARE("a-b" "ab" OT1 3).
-           DISPLAY "L4HY=" FUNCTION STANDARD-COMPARE("a-b" "ab" OT1 4).
+           DISPLAY "L3HY=" FUNCTION STANDARD-COMPARE("a-b" "ab" 3).
+           DISPLAY "L4HY=" FUNCTION STANDARD-COMPARE("a-b" "ab" 4).
       *> argument-4 omitted = the highest level defined (15.85.4 r1).
-           DISPLAY "OMHY=" FUNCTION STANDARD-COMPARE("a-b" "ab" OT1).
+           DISPLAY "OMHY=" FUNCTION STANDARD-COMPARE("a-b" "ab").
       *> The three returned values (15.85.4 r6).
            DISPLAY "EQ=" FUNCTION STANDARD-COMPARE("abc" "abc" OT1).
-           DISPLAY "GT=" FUNCTION STANDARD-COMPARE("b" "a" OT1).
-           DISPLAY "RES=" FUNCTION STANDARD-COMPARE("resume" R-ACC OT1).
+           DISPLAY "GT=" FUNCTION STANDARD-COMPARE("b" "a").
+           DISPLAY "RES=" FUNCTION STANDARD-COMPARE("resume" R-ACC).
       *> The r4 operand rule.
            DISPLAY "TRAIL=" FUNCTION STANDARD-COMPARE("abc" "abc   " OT1).
            DISPLAY "SPCS=" FUNCTION STANDARD-COMPARE("    " " " OT1).
@@ -75,6 +72,7 @@
            MOVE FUNCTION LENGTH(FUNCTION STANDARD-COMPARE("a" "b" OT1)) TO LEN-R.
            MOVE LEN-R TO LEN-R-E
            DISPLAY "LEN=" LEN-R-E.
-      *> The ordering-name is optional: the same comparison against the default table (15.85.3 r5).
-           DISPLAY "DEF=" FUNCTION STANDARD-COMPARE("a" "A" 3).
+      *> Each form of the format with the ordering-name: equal values are equal at the highest level and at level 1.
+           DISPLAY "NAMED=" FUNCTION STANDARD-COMPARE("a" "a" OT1)
+               FUNCTION STANDARD-COMPARE("a" "a" OT1 1).
            STOP RUN.

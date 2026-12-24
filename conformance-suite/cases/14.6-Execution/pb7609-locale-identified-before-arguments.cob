@@ -15,27 +15,28 @@
       *> step." LOCALE-DATE without locale-name-1 uses the current
       *> locale (§2002:15.41.3 RV1), which locale identification, step
       *> 1, identifies before step 2 evaluates the function and its
-      *> argument FUNCTION SWLOC, which sets LC_TIME to de-DE.
-      *> DERIVATION. LC_TIME is en-US. A is LOCALE-DATE of 20021231 in
-      *> en-US. B is LOCALE-DATE (FUNCTION SWLOC): its locale is
+      *> argument FUNCTION SWLOC, which sets LC_TIME to locale L1.
+      *> DERIVATION. LC_TIME is L2. A is LOCALE-DATE of 20021231 in
+      *> L2. B is LOCALE-DATE (FUNCTION SWLOC): its locale is
       *> identified before SWLOC runs, so B = A. C is LOCALE-DATE of
-      *> 20021231 after SWLOC has switched LC_TIME, in de-DE, so C is
-      *> not A (the control: the switch took effect).
+      *> 20021231 after SWLOC has switched LC_TIME, so C is the date
+      *> LOCALE-DATE gives with L1 as its argument. The dates
+      *> themselves are the locales' and are not shown.
       *> WHY IT CAN FAIL. A function that reads the current locale
-      *> after its arguments are evaluated formats B in de-DE, so B is
-      *> not A (kb/Work PB7609).
+      *> after its arguments are evaluated formats B in L1, so B is
+      *> not A where the two dates differ (kb/Work PB7609).
        IDENTIFICATION DIVISION.
        FUNCTION-ID. SWLOC.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        SPECIAL-NAMES.
-           LOCALE DE-LOC IS "de-DE".
+           LOCALE L1 IS SUITE-LOCALE.
        DATA DIVISION.
        LINKAGE SECTION.
        01 RES PIC X(8).
        PROCEDURE DIVISION RETURNING RES.
        SW-PARA.
-           SET LOCALE LC_TIME TO DE-LOC
+           SET LOCALE LC_TIME TO L1
            MOVE "20021231" TO RES
            GOBACK.
        END FUNCTION SWLOC.
@@ -44,7 +45,8 @@
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        SPECIAL-NAMES.
-           LOCALE EN-LOC IS "en-US".
+           LOCALE L1 IS SUITE-LOCALE
+           LOCALE L2 IS SUITE-LOCALE-2.
        REPOSITORY.
            FUNCTION SWLOC.
        DATA DIVISION.
@@ -52,21 +54,23 @@
        01 A PIC X(40).
        01 B PIC X(40).
        01 C PIC X(40).
+       01 D PIC X(40).
        PROCEDURE DIVISION.
        MAIN-PARA.
-           SET LOCALE LC_TIME TO EN-LOC
+           SET LOCALE LC_TIME TO L2
            MOVE FUNCTION LOCALE-DATE ("20021231") TO A
            MOVE FUNCTION LOCALE-DATE (FUNCTION SWLOC) TO B
            MOVE FUNCTION LOCALE-DATE ("20021231") TO C
+           MOVE FUNCTION LOCALE-DATE ("20021231" L1) TO D
            IF B = A
                DISPLAY "B IN THE LOCALE BEFORE THE ARGUMENT"
            ELSE
                DISPLAY "B IN THE LOCALE THE ARGUMENT SET"
            END-IF
-           IF C = A
-               DISPLAY "C IN THE LOCALE BEFORE THE ARGUMENT"
-           ELSE
+           IF C = D
                DISPLAY "C IN THE LOCALE THE ARGUMENT SET"
+           ELSE
+               DISPLAY "C IN ANOTHER LOCALE"
            END-IF
            STOP RUN.
        END PROGRAM LOCIDARG.

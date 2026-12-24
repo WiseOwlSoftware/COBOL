@@ -20,7 +20,7 @@
        SPECIAL-NAMES.
            ALPHABET AL IS STANDARD-1
            ALPHABET NL FOR NATIONAL IS UCS-4
-           LOCALE L1 IS "en-US".
+           LOCALE L1 IS SUITE-LOCALE.
        PROCEDURE DIVISION.
            DISPLAY "OK".
            STOP RUN.
