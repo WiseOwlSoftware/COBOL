@@ -15,11 +15,14 @@
       *> 101 and 544 is 1000100000 in binary: 5 in eight positions
       *> gets five zeros on the left, 544 in six positions keeps its
       *> last six digits, and 256 in eight positions is all zeros.
+      *> "The returned value is a boolean item of usage bit": eight
+      *> positions take as many bytes as an item PIC 1(8) USAGE BIT.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. BOIVAL.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 I PIC 9(3) VALUE 544.
+       01 BB PIC 1(8) USAGE BIT.
        PROCEDURE DIVISION.
        MAIN-P.
            IF FUNCTION BOOLEAN-OF-INTEGER (5 8) = B"00000101" AND
@@ -45,5 +48,12 @@
                DISPLAY "EXACT OK"
            ELSE
                DISPLAY "EXACT WRONG"
+           END-IF
+           IF FUNCTION BYTE-LENGTH 
+              (FUNCTION BOOLEAN-OF-INTEGER (5 8)) =
+              FUNCTION BYTE-LENGTH (BB)
+               DISPLAY "USAGE BIT OK"
+           ELSE
+               DISPLAY "USAGE BIT WRONG"
            END-IF
            STOP RUN.

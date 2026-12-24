@@ -14,6 +14,9 @@
       *> days, so 2000366 is day 146097. The year 1600, day 0, and
       *> day 366 of 2001 are not allowed, and a function argument
       *> that is not raises EC-ARGUMENT-FUNCTION (§2002:15.2).
+      *> 2001365 is 365 days after 2000366, day 146462. Day 367 is
+      *> not allowed even in a leap year, nor is the year 10000
+      *> (10000001).
            >>TURN EC-ARGUMENT-FUNCTION CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. IODARG.
@@ -21,6 +24,7 @@
        WORKING-STORAGE SECTION.
        01 R PIC 9(7) VALUE 0.
        01 R-E PIC Z(6)9.
+       01 D PIC 9(8).
        PROCEDURE DIVISION.
        DECLARATIVES.
        H SECTION.
@@ -45,4 +49,12 @@
            COMPUTE R = FUNCTION INTEGER-OF-DAY (2001366)
            DISPLAY "2001365"
            COMPUTE R = FUNCTION INTEGER-OF-DAY (2001365)
+           MOVE R TO R-E
+           DISPLAY "        " R-E
+           DISPLAY "2000367"
+           COMPUTE R = FUNCTION INTEGER-OF-DAY (2000367)
+           DISPLAY "10000001"
+           MOVE 10000001 TO D
+           COMPUTE R = FUNCTION INTEGER-OF-DAY (D)
+           DISPLAY "END"
            STOP RUN.

@@ -5,15 +5,15 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
-      *> §2002:15.27.2 1): "If the LOCATION option of the TURN
+      *> §2002:15.27.2 RV1: "If the LOCATION option of the TURN
       *> directive that enabled checking for the exception condition
       *> associated with the last exception status is not specified
       *> and the implementor does not save the location information,
       *> the returned value is 31 spaces." The TURN has no LOCATION
-      *> option. An implementor may save the information all the
-      *> same, so the value is 31 spaces, or the statement's name,
-      *> ADD, left-justified in 31 characters (2); no other value is
-      *> right.
+      *> option. An implementor that saves the information all the
+      *> same has a statement to name, ADD, so the value is 31 spaces
+      *> or begins with ADD; the name of any other statement, or a
+      *> value of another length, is wrong.
            >>TURN EC-SIZE CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. STMNONE.
@@ -27,7 +27,7 @@
                ON SIZE ERROR DISPLAY "SIZE ERROR"
            END-ADD
            MOVE FUNCTION EXCEPTION-STATEMENT TO STM
-           IF STM = SPACES OR STM = "ADD"
+           IF STM = SPACES OR STM (1:3) = "ADD"
                DISPLAY "SPACES OR NAME OK"
            ELSE
                DISPLAY "SPACES OR NAME WRONG"

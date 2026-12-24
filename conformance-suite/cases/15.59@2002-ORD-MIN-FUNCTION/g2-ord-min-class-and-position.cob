@@ -3,10 +3,11 @@
       *> rules: [2002-AR-15.59.2-2, 2002-RV-15.59.3-1,
       *>    2002-RV-15.59.3-3, 2014-RV-15.6-T22.61, 2014-RV-15.67.3-1,
       *>    2014-RV-15.67.3-3, 2014-AR-15.67.2-3, 2014-RV-15.67.3-2,
-      *>    2014-FMT-15.67.1]
+      *>    2014-FMT-15.67.1, 2002-RV-15.5-T22.54]
       *> accept: [2002, 2014]
       *> requires: [A.3-23]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> §2002:15.59.2 AR2 - "All arguments shall be of the same class
       *>   with the exception that mixing of arguments of alphabetic
@@ -38,14 +39,18 @@
       *> A leg fails if a legal class combination is refused, if the
       *> comparison is not the simple-condition one (sign, scale,
       *> padding, national), or if a tie does not take the leftmost.
+      *> The order of the national characters is not the text's, so
+      *> an alphabet of literals puts N"A", N"B" and N"C" in that
+      *> order.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2OMN01.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        OBJECT-COMPUTER. SUITE-COMPUTER
-           PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ NAT-SEQ.
        SPECIAL-NAMES.
-           ALPHABET ISO-SEQ IS STANDARD-1.
+           ALPHABET ISO-SEQ IS STANDARD-1
+           ALPHABET NAT-SEQ FOR NATIONAL IS N"A" N"B" N"C".
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  W-S   PIC S9(3) VALUE -1.

@@ -1,12 +1,11 @@
       *>--- conformance-case
       *> id: g2-exception-statement-31
-      *> rules: [2002-RV-15.27.2-1, 2002-RV-15.27.2-2,
-      *>    2014-RV-15.29.2-2, 2014-RV-15.29.2-3]
+      *> rules: [2002-RV-15.27.2-2, 2014-RV-15.29.2-2,
+      *>    2014-RV-15.29.2-3]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
-      *> §2002:15.27.2 RV1 - "the returned value is 31 spaces" (no
-      *> exception raised, so no location was saved); RV2 - "the returned
+      *> §2002:15.27.2 RV2 - "the returned
       *> value is a 31-character alphanumeric character-string that is
       *> the name of the statement that caused the exception condition to
       *> be raised in uppercase letters, left-justified and
@@ -14,7 +13,7 @@
       *> LOCATION). §2014:15.29.2 RV1/RV2 say the same 31. The harness
       *> trims trailing spaces, so the width is shown through FUNCTION
       *> LENGTH and a closing bracket after the function's value.
-      *>   N-TL  RV1, before any exception  -> 31
+      *>   N-TL  before any exception       -> 31
       *>   A-TL  RV2, after the STRING overflow -> 31
       *>   A-T   the name STRING, then spaces to column 31, then "]"
        >>TURN EC-OVERFLOW-STRING CHECKING ON WITH LOCATION

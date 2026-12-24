@@ -5,15 +5,16 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
-      *> §2002:15.26.2 1): "If the LOCATION option of the TURN
+      *> §2002:15.26.2 RV1: "If the LOCATION option of the TURN
       *> directive that enabled checking for the exception condition
       *> associated with the last exception status is not specified
       *> and the implementor does not save the location information,
       *> the returned value is one national space character." The
-      *> TURN has no LOCATION option. An implementor may save the
-      *> information all the same, so the value is one national
-      *> space, or a location that begins with the program's name and
-      *> "; " (2 b); no other value is right.
+      *> TURN has no LOCATION option. For an implementor that saves
+      *> the information all the same the text gives no form, so the
+      *> value is one national space, or a longer value that is not
+      *> all spaces; two or more spaces, or no character at all, is
+      *> wrong.
            >>TURN EC-SIZE CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. LOCNONE.
@@ -21,16 +22,18 @@
        WORKING-STORAGE SECTION.
        01 X PIC 9 VALUE 9.
        01 LOC PIC N(80).
+       01 LEN PIC 9(4).
        PROCEDURE DIVISION.
        MAIN-P.
            ADD 1 TO X
                ON SIZE ERROR DISPLAY "SIZE ERROR"
            END-ADD
            MOVE FUNCTION EXCEPTION-LOCATION-N TO LOC
-           IF (FUNCTION LENGTH (FUNCTION EXCEPTION-LOCATION-N) = 1
-                  AND LOC (1:1) = N" ") OR LOC (1:9) = N"LOCNONE; "
-               DISPLAY "SPACE OR LOCATION OK"
+           MOVE FUNCTION LENGTH (FUNCTION EXCEPTION-LOCATION-N) TO LEN
+           IF (LEN = 1 AND LOC = SPACES) OR (LEN > 1 AND LOC NOT =
+                  SPACES)
+               DISPLAY "ONE SPACE OR A SAVED LOCATION OK"
            ELSE
-               DISPLAY "SPACE OR LOCATION WRONG"
+               DISPLAY "ONE SPACE OR A SAVED LOCATION WRONG"
            END-IF
            STOP RUN.
