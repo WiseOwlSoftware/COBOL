@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-9_4-p1
       *> rules: [2002-GR-9.4-p1]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:9.4 p1 (I-O, objects, and user-defined functions). An

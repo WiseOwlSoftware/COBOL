@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-13_16_52_3-7
       *> rules: [2002-GR-13.16.52.3-7]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:13.16.52.3 GR7 (SUM clause). An output test: the program

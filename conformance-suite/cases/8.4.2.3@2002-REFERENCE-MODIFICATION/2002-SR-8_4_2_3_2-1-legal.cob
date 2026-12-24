@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-8_4_2_3_2-1-legal
       *> rules: [2002-SR-8.4.2.3.2-1]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:8.4.2.3.2 SR1 (Reference-modification). An output test:

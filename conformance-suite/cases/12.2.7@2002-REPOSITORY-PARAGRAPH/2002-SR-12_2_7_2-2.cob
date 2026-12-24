@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-12_2_7_2-2
       *> rules: [2002-SR-12.2.7.2-2]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:12.2.7.2 SR2 (REPOSITORY paragraph). An output test: the
