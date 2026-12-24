@@ -17,7 +17,7 @@ internal static class RuntimeFeatures
 
     /// <summary>Whether the run unit may LOCATE a program the registered modules do not carry by loading a sibling module
     /// from the application directory (<c>ProgramTable.ProbeSiblingModule</c>, DESIGN-external-repository §11.2), and stand in for a
-    /// module the code names and the application does not have (<see cref="ModuleStandIns"/>, §15.4): the reflection the runtime holds (<c>AssemblyLoadContext.LoadFromAssemblyPath</c>, <c>LoadFromStream</c>, <c>Assembly.GetType(string)</c> and the
+    /// module the code names and the application does not have (<see cref="ModuleStandIns"/>, §15.4) and the search beside the application for one the CLR does not find (<see cref="SiblingAssemblies"/>): the reflection the runtime holds (<c>AssemblyLoadContext.LoadFromAssemblyPath</c>, <c>LoadFromStream</c>, <c>Assembly.GetType(string)</c> and the
     /// <c>EnsureRegistered</c> member's lookup are the trim analyzer's IL2026 and IL2075 sites), and so the one thing a trimmed
     /// or native-AOT application removes. On unless the application switches it off: a trimmed publish that keeps it roots
     /// the whole runtime (a callee found at run time may use any member of it); an application that publishes trimmed or

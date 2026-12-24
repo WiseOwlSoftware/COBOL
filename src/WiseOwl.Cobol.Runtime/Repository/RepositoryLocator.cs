@@ -316,6 +316,26 @@ public static class RepositoryLocator
     public static IReadOnlyList<string> ReferencersOf(string directory, string assemblyName, string? excluding = null) =>
         [.. Listing(directory).Where(path => !SameFile(path, excluding) && ReferencesIn(path, assemblyName))];
 
+    /// <summary>The path of the COBOL module of <paramref name="directory"/> whose assembly has the simple name <paramref name="assemblyName"/>, or null: the file of that name when
+    /// it is one, as <see cref="Find"/> reads the file named after a unit first, else the first in ordinal path order. A module of another schema is one too: it is deployed, and its registration refuses it.</summary>
+    /// <param name="directory">The repository directory.</param>
+    /// <param name="assemblyName">The assembly's simple name.</param>
+    /// <param name="collision">The path of a second, different assembly of the name, or null.</param>
+    internal static string? FindAssembly(string directory, string assemblyName, out string? collision)
+    {
+        collision = null;
+        bool Has(FileFacts file) => file.Problem is null && string.Equals(file.AssemblyName, assemblyName, StringComparison.OrdinalIgnoreCase);   // not a COBOL word: an assembly simple name, which the CLR compares ignoring case
+        if (FactsOf(NamedFile(directory, assemblyName)) is { } named && Has(named)) return named.Path;
+        FileFacts? first = null;
+        foreach (string path in Listing(directory))
+        {
+            if (FactsOf(path) is not { } facts || !Has(facts)) continue;
+            if (first is null) first = facts;
+            else if (first.Mvid != facts.Mvid) { collision = facts.Path; break; }
+        }
+        return first?.Path;
+    }
+
     /// <summary><see cref="ReferencersOf"/> over ONE named assembly file (the compiler's <c>--reference</c>).</summary>
     /// <param name="path">The assembly file.</param>
     /// <param name="assemblyName">The referenced assembly's simple name.</param>
