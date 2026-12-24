@@ -3,13 +3,13 @@
 *> rules: [GR-7.3.15.4-4, GR-13.10.4-1]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:7.3.15.4 GR4 e: "A reference to a data item specified in a FILE STATUS clause that tests for '04' shall be
 *> flagged." A constant-name is as if its literal were written (§2023:13.10.4 GR1), the integer literal 04 is
 *> compared as its digits (§2023:8.8.4.2.5), a pair of an EVALUATE statement is one relation whichever side the item
 *> is (§2023:14.9.13.4 GR4), and a condition-name of the item tests for its value as a selection subject too. Each is
 *> true of FS = "04" and is flagged (COBOL1621); unit FlagPopulationTests counts them.
+*> Fails if one of the four conditions is false; the warning is judged beside the output.
 identification division.
 program-id. PB8023A.
 environment division.

@@ -170,10 +170,13 @@ def _portability(program: Program, copies: list[cobol_text.CopyStatement], expan
                                                   f"{issue.why} (§3.3; ISO 14.9.11.4 GR 1 makes its device "
                                                   f"form the implementor's)")
     accept = program.accept
+    # The marked line of a flagged test owes a diagnostic from every implementation, and one without the letter gives it there.
+    letters = [i for i in cobol.extended_letter_issues(expanded) if (i.source or rel, i.line) != (rel, r.marked_line)] if (
+        runs and "A.4.6" not in program.requires) else []
     for issue in (cobol.usage_issues(expanded, accept) + cobol.storage_issues(expanded)
                   + cobol.collating_issues(expanded) + cobol.ordering_issues(expanded, accept)
                   + cobol.initialization_issues(expanded) + cobol.system_name_issues(expanded, accept, program.requires)
-                  + cobol.relation_of_literals_issues(expanded, accept) + (cobol.extended_letter_issues(expanded) if runs and "A.4.6" not in program.requires else [])):
+                  + cobol.relation_of_literals_issues(expanded, accept) + letters):
         r.refuse(issue.source or rel, issue.line, f"portability lint: {issue.operand}: {issue.why} (§3.3)")
     r.written_out = [(issue.source or rel, issue.line, f"portability lint: {issue.operand}: {issue.why} (§3.3)")
                      for issue in cobol.written_out_names(expanded)]

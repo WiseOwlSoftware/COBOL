@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: g2002_figurative_all_literal_length
       *> rules: [2002-SR-8.3.1.2.5.2-2, 2002-GR-8.3.1.2.5.3-2,
-      *>    2014-GR-8.3.1.2.5.3-2]
-      *> accept: [2002, 2014]
+      *>    2014-GR-8.3.1.2.5.3-2, SR-8.3.3.6.3-2]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:8.3.1.2.5.2 SR2 - "Literal-1 shall be an alphanumeric,
@@ -43,6 +43,9 @@
       *>  d) otherwise its length is that of literal-1: DISPLAY ALL "AB"
       *>     is
       *>     AB (line 9).
+      *> §2023:8.3.3.6.3 SR2 and §2023:8.3.3.6.4 GR2, GR3 are the same
+      *> rules. Fails if one of the literals is refused after ALL, or a
+      *> length is another one.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2FIG04.
        DATA DIVISION.

@@ -4,11 +4,12 @@
       *>     SR-8.8.4.11.3-T5.3, SR-8.8.4.11.3-T5.4, SR-8.8.4.11.3-T5.5]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.8.4.11.3. The permitted pairs of Table 5, XOR included.
       *> An output test: the program must translate and run at 2023 and
       *> DISPLAY exactly the lines its .out holds.
+      *> Fails if a pair of elements that Table 5 permits is refused,
+      *> or a permitted pair is read with another meaning.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. TBL5.
        DATA DIVISION.

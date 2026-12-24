@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1m7_implicit_qualifier_odo
       *> rules: [SR-8.4.2.2.1-5, 2014-SR-8.4.1.1-5]
-      *> accept: [2002, 2014]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> ISO §2023:8.4.2.2.1 SR5 — implicit qualifiers for a data-name
@@ -35,6 +35,8 @@
       *>          to both are B and H, so CNT means CNT OF B OF H (1);
       *>          H.A.CNT shares only H and is excluded.  Length
       *>          1+1+1=3: "31A".  (H.A.CNT would give "31ABC".)
+      *> Fails if a CNT without its groups is refused as ambiguous, or
+      *> is another one.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1M7IQO.
        DATA DIVISION.

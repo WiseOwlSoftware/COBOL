@@ -3,7 +3,6 @@
       *> rules: [GR-8.5.3.2-p1]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.5.3.2 (GR-8.5.3.2-p1): "Weakly-typed items have the
       *> characteristics of their corresponding type declarations.
@@ -11,6 +10,7 @@
       *> on ..."
       *> The type carries its SIGN clause: a type without it would
       *> read the minus as trailing or invalid.
+      *> Fails if the typed item loses the SIGN clause of its type.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. WEAKTYP-F2.
        DATA DIVISION.

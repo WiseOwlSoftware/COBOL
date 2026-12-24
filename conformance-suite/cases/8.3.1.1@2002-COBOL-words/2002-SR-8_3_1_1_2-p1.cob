@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-SR-8_3_1_1_2-p1
-      *> rules: [2002-SR-8.3.1.1.2-p1]
-      *> accept: [2002, 2014]
+      *> rules: [2002-SR-8.3.1.1.2-p1, SR-8.3.2.3.1-p1,
+      *>    GR-8.3.2.3.4-p1]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:8.3.1.1.2 p1: "A system-name is used to communicate with
@@ -13,6 +14,8 @@
       *> SUITE-COMPUTER stands for one of the implementor. A compiler
       *> that refuses it fails. The test 2002-SR-8_3_1_1_2-p1-2 holds
       *> the refusal of a name that is not a COBOL word.
+      *> §2023:8.3.2.3.1 p1 and §2023:8.3.2.3.4 are the same rules.
+      *> Fails if the computer-name of the implementor is refused.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SYSNAME1.
        ENVIRONMENT DIVISION.

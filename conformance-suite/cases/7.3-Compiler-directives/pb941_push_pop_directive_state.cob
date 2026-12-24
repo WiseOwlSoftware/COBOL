@@ -4,8 +4,8 @@
 *>    GR-7.3.20.4-3, SR-7.3.22.3-3, GR-7.3.22.4-1, GR-7.3.22.4-2,
 *>    GR-7.3.22.4-3, GR-7.3.1-p1]
 *> accept: {from: 2023}
+*> requires: [A.3-46]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB941 - >>PUSH (7.3.22) and >>POP (7.3.20) SAVE AND RESTORE directive
       *> state. Before PB941 both were parsed, screened and discarded, so every leg below
@@ -52,13 +52,17 @@
       *> Directives sit at COLUMN 8 (column 7 is the fixed-form indicator area). Every
       *> PUSH ALL / POP ALL stands between statements in the procedure division
       *> (7.3.20.3 SR3 / 7.3.22.3 SR3).
+      *> Fails if PUSH saves nothing or POP restores nothing (the state
+      *> written in the pushed region stays), or POP takes another
+      *> state than the last one saved (L3).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB941PP23.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-D PIC X(3).
        01 OVF PIC 9 VALUE 0.
-       01 T-IN PIC 9.
+       01 T-IN PIC X.
+       01 T-OUT PIC X.
        PROCEDURE DIVISION.
        DECLARATIVES.
        D-OVF SECTION.
@@ -76,7 +80,8 @@
            MOVE OVF TO T-IN
        >>POP ALL
            STRING "ABCDEFG" DELIMITED BY SIZE INTO WS-D
-           DISPLAY "L1 IN=" T-IN " OUT=" OVF
+           MOVE OVF TO T-OUT
+           DISPLAY "L1 IN=" T-IN " OUT=" T-OUT
       *> L2 - the mirror: an enclosing OFF survives a region that turns it ON.
        >>TURN EC-OVERFLOW-STRING CHECKING OFF
        >>PUSH ALL
@@ -85,7 +90,8 @@
            MOVE OVF TO T-IN
        >>POP ALL
            STRING "ABCDEFG" DELIMITED BY SIZE INTO WS-D
-           DISPLAY "L2 IN=" T-IN " OUT=" OVF
+           MOVE OVF TO T-OUT
+           DISPLAY "L2 IN=" T-IN " OUT=" T-OUT
       *> L3 - nesting: each POP removes the most recent save.
        >>TURN EC-OVERFLOW-STRING CHECKING ON
        >>PUSH TURN
@@ -97,11 +103,13 @@
            MOVE OVF TO T-IN
        >>POP ALL
            STRING "ABCDEFG" DELIMITED BY SIZE INTO WS-D
-           DISPLAY "L3 A=" T-IN " B=" OVF
+           MOVE OVF TO T-OUT
+           DISPLAY "L3 A=" T-IN " B=" T-OUT
       *> L4 - an unsuccessful POP restores nothing.
        >>POP TURN
            STRING "ABCDEFG" DELIMITED BY SIZE INTO WS-D
-           DISPLAY "L4 C=" OVF
+           MOVE OVF TO T-OUT
+           DISPLAY "L4 C=" T-OUT
       *> L5 - DEFINE: the compilation variable is restored.
        >>DEFINE V AS 1
        >>PUSH DEFINE

@@ -39,6 +39,22 @@ def _data(*lines):
                                             "       DATA DIVISION.", "       WORKING-STORAGE SECTION.", *lines)) for t in u.data]
 
 
+
+def case_char_reads_the_characters_a_placeholder_promises(expect):
+    """A program that writes a placeholder whose promise is about the characters CHAR gives reads them by CHAR; ORD there, and CHAR
+    beside any other placeholder, read a place the program does not fix."""
+    def found(placeholder, statement):
+        return [i.operand for i in T.collating_issues(_toks(
+            "       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "       ENVIRONMENT DIVISION.",
+            "       CONFIGURATION SECTION.", "       SPECIAL-NAMES.", f"           LOCALE LP IS {placeholder}.", "       DATA DIVISION.",
+            "       WORKING-STORAGE SECTION.", "       01 C PIC X.", "       01 R PIC 9(9).", "       PROCEDURE DIVISION.",
+            f"           {statement}.", "           STOP RUN."))]
+    expect.equal("CHAR beside the placeholder, ORD beside it, and CHAR beside another",
+                 [found("SUITE-PARTIAL-LC-COLLATE", "MOVE FUNCTION CHAR (R) TO C"),
+                  found("SUITE-PARTIAL-LC-COLLATE", "MOVE FUNCTION ORD (C) TO R"),
+                  found("SUITE-LOCALE", "MOVE FUNCTION CHAR (R) TO C")], [[], ["FUNCTION ORD"], ["FUNCTION CHAR"]])
+
+
 def case_a_concatenation_expression_is_judged_operand_by_operand(expect):
     data = ("       WORKING-STORAGE SECTION.", "       01 X PIC X.")
     expect.equal("alphanumeric operands and figurative constants pass", _issues(data, '"A" & "B" & SPACE X.', 'N"A" & N"B".'),
@@ -1207,6 +1223,37 @@ def case_special_names_implementor_names_are_refused_and_standard_clauses_are_no
     expect.equal("an ALPHABET clause naming an implementor's code is refused",
                  _system_issues(("85",), _CONFIGURATION, "       SPECIAL-NAMES.", "           ALPHABET A1 IS EBCDIC."),
                  [("ALPHABET IS EBCDIC", 6)])
+    expect.equal("SUITE-CODE-NAME stands for a code-name of an alphanumeric alphabet", [_system_issues(
+        ("2002",), _CONFIGURATION, "       SPECIAL-NAMES.", f"           ALPHABET A1 {phrase}SUITE-CODE-NAME.")
+        for phrase in ("IS ", "", "FOR ALPHANUMERIC IS ")], [[], [], []])
+    expect.equal("and for none of a national one, nor for an alphabet-name", [_system_issues(
+        ("2002",), _CONFIGURATION, "       SPECIAL-NAMES.", clause) for clause in (
+            "           ALPHABET A1 FOR NATIONAL IS SUITE-CODE-NAME.", "           ALPHABET SUITE-CODE-NAME IS NATIVE.")],
+        [[("ALPHABET IS SUITE-CODE-NAME", 6), ("SUITE-CODE-NAME", 6)], [("SUITE-CODE-NAME", 6)]])
+
+
+def case_the_order_of_a_code_name_is_judged_by_the_native_one(expect):
+    def reads(*body, letter="A", computer="C"):
+        return [i.operand for i in T.ordering_issues(_toks(
+            "       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "       ENVIRONMENT DIVISION.",
+            "       CONFIGURATION SECTION.", f"       OBJECT-COMPUTER. PROGRAM COLLATING SEQUENCE IS {computer}.", "       SPECIAL-NAMES.",
+            "           ALPHABET C IS SUITE-CODE-NAME", "           ALPHABET N IS NATIVE.",
+            "       DATA DIVISION.", "       FILE SECTION.", "       SD SF.", "       01 SR PIC X.", "       WORKING-STORAGE SECTION.",
+            f"       01 A PIC X VALUE \"{letter}\".", "       01 D PIC X VALUE \"0\".", "       01 L PIC X VALUE SPACE.",
+            "       PROCEDURE DIVISION.", "       M.", *(f"           {b}" for b in body), "           STOP RUN.",
+            "       FEED.", "           MOVE A TO SR RELEASE SR MOVE D TO SR RELEASE SR.",
+            "       TAKE.", "           RETURN SF AT END CONTINUE END-RETURN."), ("2002",))]
+
+    by = "SORT SF ON ASCENDING KEY SR SEQUENCE IS {} INPUT PROCEDURE IS FEED OUTPUT PROCEDURE IS TAKE"
+    both = (by.format("C"), by.format("N"))
+    silent = "IF A < D MOVE A TO L ELSE MOVE D TO L END-IF"
+    sort, relation = "a SORT on a nonnumeric key", "an ordering relation condition"
+    expect.equal("sorts of A and 0 by the code-name and by NATIVE judge each other, and a silent relation by either",
+                 [reads(*both), reads(*both, silent), reads(*both, silent, computer="N")], [[], [], []])
+    expect.equal("one of the two sorts shows an order no adapter promises", [reads(both[0], silent), reads(both[1])],
+                 [[relation, sort], [sort]])
+    expect.equal("a relation that displays the order is refused", reads(*both, "IF A < D DISPLAY \"LESS\" END-IF"), [relation])
+    expect.equal("other characters than the promised two are refused", reads(*both, silent, letter="B"), [relation, sort, sort])
 
 
 def case_entry_convention_and_record_delimiter_names_are_placeholders(expect):
