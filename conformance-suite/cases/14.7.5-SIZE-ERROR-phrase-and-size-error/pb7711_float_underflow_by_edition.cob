@@ -5,6 +5,7 @@
       *> accept: {from: 2014}
       *> requires: [A.3-22, A.3-46, A.4.12]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> A nonzero result that a resultant with an exponent can only
       *> hold as zero, under native arithmetic, at each edition.

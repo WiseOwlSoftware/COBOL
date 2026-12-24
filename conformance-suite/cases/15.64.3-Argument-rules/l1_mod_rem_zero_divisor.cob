@@ -3,7 +3,7 @@
 *> rules: [AR-15.64.3-2, AR-15.77.3-2, 2014-AR-15.72.2-2,
 *>    2014-AR-15.60.2-2]
 *> accept: {from: 2014}
-*> requires: [A.3-3, A.3-46, A.4.12]
+*> requires: [A.3-3, A.3-22, A.3-46, A.4.12]
 *> source-format: free
 *>---
       *> ISO §2023:15.64.3 AR2 (MOD) and §2023:15.77.3 AR2 (REM) — "The value of argument-2 shall not be zero."

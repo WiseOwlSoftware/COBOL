@@ -3,6 +3,7 @@
       *> rules: [2002-GR-8.5.2-T3.6, 2014-GR-8.5.2-T3.6,
       *>    GR-8.5.2.1-T2.7]
       *> accept: {from: 2002}
+      *> requires: [A.3-15, A.3-22, A.3-23]
       *> source-format: fixed
       *>---
       *> §2014:8.5.2 Table 3 (§2002:8.5.2 Table 3, §2023:8.5.2.1 Table

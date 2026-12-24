@@ -4,6 +4,7 @@
       *> accept: {from: 2014}
       *> requires: [A.3-1, A.3-17, A.3-22, A.3-46, A.4.12]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> PB8250. An infinity is farther from zero than any PICTURE of a
       *> floating-point numeric-edited item permits.

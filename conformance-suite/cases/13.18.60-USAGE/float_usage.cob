@@ -6,8 +6,8 @@
 *> requires: [2002-B.3-5, 2014-A.3-16]
 *> source-format: free
 *>---
-      *> ISO 13.18 — standard floating-point USAGE FLOAT-SHORT (IEEE-754 single = COMP-1), FLOAT-LONG
-      *> (IEEE-754 double = COMP-2), and FLOAT-EXTENDED (mapped to double — .NET has no native quad).
+      *> ISO 13.18 — the usages FLOAT-SHORT, FLOAT-LONG and FLOAT-EXTENDED, whose size and range are the
+      *> implementor's. The values are exact in a binary, decimal or hexadecimal format.
       *> 10.5*2 = 21, 100.25*4 = 401, 250.5*2 = 501.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. FLTEST.
