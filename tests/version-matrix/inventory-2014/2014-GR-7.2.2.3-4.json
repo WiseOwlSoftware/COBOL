@@ -3,6 +3,6 @@
  "rule-digest": "143cf48b8053",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ParseCopyStatement; src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ResolveOneCopy; src/WiseOwl.Cobol.Compiler/Listing/DirectiveEffectsBuilder.cs#Build; src/WiseOwl.Cobol.Compiler/Listing/ListingVisibility.cs#Apply; src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#GateCopyPhrase",
- "test-ref": "conformance-test:Listing2014Tests.CopySuppress_ListsTheCopyStatement_ButNotTheLibraryText",
+ "test-ref": "conformance-test:Listing2014Tests.CopySuppress_ListsTheCopyStatement_ButNotTheLibraryText; conformance:wiseowl/cases/7.2.3-COPY/copy_suppress_in_the_listing",
  "notes": "§2014:7.2.2.3 GR4. Arms: library text not listed; COPY statement listed. The test asserts both (the IN-COPY lines would be listed if SUPPRESS were dropped) and passed against the 2014 compiler build (dotnet vstest). The output case 2002-GR-7_1_2_3-4 cannot fail on the listing and is not cited."
 }

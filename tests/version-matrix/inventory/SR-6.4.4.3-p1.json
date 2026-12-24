@@ -3,9 +3,9 @@
  "rule-digest": "d46972e0dfef",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#Add; src/WiseOwl.Cobol.Frontend/Preprocessor/ReferenceFormatDiagnostics.cs#OnCommentAfterFloatingContinuation",
- "test-ref": "conformance:cases/6.2.3-Floating-indicators/pb1493_floating_comment_free; conformance:cases/_unassigned/pb1359-floating-continuation-inline-comment",
+ "test-ref": "conformance:cases/6.2.3-Floating-indicators/pb1493_floating_comment_free; conformance:cases/6.4-Free-form-reference-format/pb1359-floating-continuation-inline-comment",
  "editions": "2002,2014,2023",
- "notes": "§2023:6.4.4.3 p1. Inline comments accepted (pb1493 free); one on a floating-continuation line refused COBOL2689 (pb1359 inline comment).",
+ "notes": "§2023:6.4.4.3 p1. Inline comments accepted (pb1493 free); one on a floating-continuation line refused COBOL2689 (pb1359 inline comment). retired-witness: conformance:cases/_unassigned/pb1359-floating-continuation-inline-comment (The test has moved to the folder of the clause of its rules.)",
  "restricts": "yes",
  "restricts-by": "except",
  "identified-as": "syntax-rule"
