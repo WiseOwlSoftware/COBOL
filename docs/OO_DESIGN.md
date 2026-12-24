@@ -68,7 +68,12 @@ per-binder configuration set by `OoDriver` at construction. P9's feature closes:
 (all three unit-kind legs; `IsAnyLength` + the runtime-length store/LENGTH channels + the `CobolArgAdapt.Text`
 width −1 full-string mode; the RETURNING leg takes n from the INVOKE receiver through the
 method's trailing `__retLen` parameter, which `OoSignatureNodes` appends for exactly the methods whose RETURNING
-item is ANY LENGTH: the class method, the interface member and the covariant adapter all read the one builder); the §2023:4.2.2 interface conformance leg proven
+item is ANY LENGTH: the class method, the interface member and the covariant adapter all read the one builder); the length of a
+result only part of which can be in use (§2023:14.6.5, §2023:13.18.38.4 GR8 a) is asked through the optional parameter
+`ResultLength? __resultLength`, which the same builder appends for every method whose result crosses in a form a group can cross in
+(`OoSignatureNodes.TakesResultLength`), an occurs-depending group or not, because a method and the interface method or overridden
+method it is reached through share one CLR signature and the conformance rules do not compare their OCCURS clauses
+(§2023:9.3.8.2.3; INTERPROGRAM_DESIGN, "The length of a result is asked, never inferred"); the §2023:4.2.2 interface conformance leg proven
 (`oo_interface_conformance` + the 0828 lossy-projection negative); and the class-level ENVIRONMENT DIVISION
 scoping fixed (the DEVLOG-738 latent bug: a half's own env shadowed the class env; `oo_class_env` witnesses
 CURRENCY-through-shadow). The class definition is a source element of its own (§2023:10.5), and so are its factory and
