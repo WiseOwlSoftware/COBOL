@@ -3,10 +3,10 @@
 *> rules: [GR-13.18.51.4-4, GR-9.1.13.7-5, GR-13.18.51.4-1,
 *>    2014-DOC-A.4.7-2, 2014-GR-9.1.12.6-5, 2014-GR-13.18.51.3-4]
 *> accept: {from: 2002}
+*> portable: unverified
 *> constructs: [format-clause-2002, select-when-clause-2002]
 *> requires: [A.4.8]
 *> source-format: free
-*> portable: unverified
 *>---
 *> ISO/IEC 1989:2023 13.18.51.4 GR4 (ISO/IEC 1989:2002 13.16.49.3 GR4): "If no record description entry is selected, the input-output operation is
 *> unsuccessful and the I-O status is set to a value indicating a record identification failure." That value is 45 (9.1.13.7). One physical file is

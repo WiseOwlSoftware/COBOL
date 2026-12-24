@@ -6,7 +6,6 @@
 *> accept: {from: 2014}
 *> requires: [A.4.5]
 *> source-format: free
-*> portable: unverified
 *>---
       *> DYNAMIC LENGTH figurative + count-1 PICTURE (P12 adversarial-review
       *> fixes). A figurative constant OTHER THAN `ALL literal` sends ONE
@@ -21,17 +20,22 @@
        01 WS-D PIC X(01) DYNAMIC LENGTH LIMIT IS 10.
        01 WS-V PIC X DYNAMIC LENGTH VALUE SPACE.
        01 WS-N PIC 9(2).
+       01  WS-N-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN.
            MOVE SPACES TO WS-D.
            MOVE FUNCTION LENGTH(WS-D) TO WS-N.
-           DISPLAY "SP=" WS-N "[" WS-D "]".
+           MOVE WS-N TO WS-N-E
+           DISPLAY "SP=" WS-N-E "[" WS-D "]".
            MOVE ZERO TO WS-D.
            MOVE FUNCTION LENGTH(WS-D) TO WS-N.
-           DISPLAY "ZE=" WS-N "[" WS-D "]".
+           MOVE WS-N TO WS-N-E
+           DISPLAY "ZE=" WS-N-E "[" WS-D "]".
            MOVE FUNCTION LENGTH(WS-V) TO WS-N.
-           DISPLAY "VS=" WS-N "[" WS-V "]".
+           MOVE WS-N TO WS-N-E
+           DISPLAY "VS=" WS-N-E "[" WS-V "]".
            MOVE "" TO WS-D.
            MOVE FUNCTION LENGTH(WS-D) TO WS-N.
-           DISPLAY "EM=" WS-N "[" WS-D "]".
+           MOVE WS-N TO WS-N-E
+           DISPLAY "EM=" WS-N-E "[" WS-D "]".
            STOP RUN.

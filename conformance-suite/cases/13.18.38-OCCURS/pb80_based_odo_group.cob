@@ -5,7 +5,6 @@
 *>    2014-GR-14.9.3.3-3, 2014-AR-15.46.2-1, 2014-RV-15.46.3-4]
 *> accept: {from: 2014}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB80. ISO §2023:13.18.38.4 GR8: when a group containing an
       *> occurs-depending table is a sending or receiving operand and
@@ -36,9 +35,11 @@
           05 BT OCCURS 1 TO 5 DEPENDING ON NN PIC X(3).
        01 OUT PIC X(20).
        01 L PIC 9(4).
+       01  L-E PIC ZZZ9.
        PROCEDURE DIVISION.
            COMPUTE L = FUNCTION LENGTH(BODO).
-           DISPLAY "T0 LENGTH unassociated=" L.
+           MOVE L TO L-E
+           DISPLAY "T0 LENGTH unassociated=" L-E.
            ALLOCATE BODO.
            MOVE "AB" TO BF1.
            MOVE "ccc" TO WT(1) BT(1).
@@ -51,9 +52,11 @@
            MOVE BODO TO OUT.
            DISPLAY "T2 B sends [" OUT "]".
            COMPUTE L = FUNCTION LENGTH(BODO).
-           DISPLAY "T3 LENGTH associated=" L.
+           MOVE L TO L-E
+           DISPLAY "T3 LENGTH associated=" L-E.
            COMPUTE L = FUNCTION LENGTH(WODO).
-           DISPLAY "T4 LENGTH W=" L.
+           MOVE L TO L-E
+           DISPLAY "T4 LENGTH W=" L-E.
            MOVE "XYZ12345678" TO BODO.
            DISPLAY "T5 B receives [" BF1 BT(1) BT(2) BT(3) "]".
            IF BODO = "XYZ12345" DISPLAY "T6 B compares its current part"
@@ -65,5 +68,6 @@
            DISPLAY "T8 B sends 3 [" OUT "]".
            SET ADDRESS OF BODO TO NULL.
            COMPUTE L = FUNCTION LENGTH(BODO).
-           DISPLAY "T9 LENGTH after SET NULL=" L.
+           MOVE L TO L-E
+           DISPLAY "T9 LENGTH after SET NULL=" L-E.
            STOP RUN.

@@ -8,7 +8,6 @@
 *> accept: {from: 2014}
 *> requires: [A.4.4]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB393. ISO 1989:2023 14.9.25.4 GR9a's table half - "Where two tables correspond, as specified
       *> in 8.5.1.12.2, Positional correspondence, the table in the sending group is moved to the corresponding

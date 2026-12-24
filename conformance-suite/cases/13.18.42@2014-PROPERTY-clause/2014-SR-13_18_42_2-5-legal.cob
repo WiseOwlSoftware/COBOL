@@ -3,7 +3,6 @@
       *> rules: [2014-SR-13.18.42.2-5]
       *> accept: [2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:13.18.42.2 SR5 (PROPERTY clause). An output test: the
       *> program must translate and run at 2014 and DISPLAY exactly the

@@ -4,9 +4,9 @@
       *>    2014-GR-14.7.7-2, GR-13.18.51.4-3,
       *>    2002-GR-13.16.49.3-3, 2014-GR-13.18.51.3-3]
       *> accept: {from: 2002}
+      *> portable: unverified
       *> requires: [A.3-34, A.4.8, A.4.9, A.4.13]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.7.8 GR2 (§2002:14.6.7 GR2, §2014:14.7.7 GR2):
       *> "When the value of literal-1 is greater than the value
@@ -33,7 +33,11 @@
        PROGRAM-ID. PB8000A.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
+      *> The sequence is named, so no order rests on the native one.
+       OBJECT-COMPUTER.
+           PROGRAM COLLATING SEQUENCE IS SUITE-SEQUENCE.
        SPECIAL-NAMES.
+           ALPHABET SUITE-SEQUENCE IS STANDARD-1
            ALPHABET US IS LOCALE XX
            LOCALE XX IS "en-US".
        INPUT-OUTPUT SECTION.

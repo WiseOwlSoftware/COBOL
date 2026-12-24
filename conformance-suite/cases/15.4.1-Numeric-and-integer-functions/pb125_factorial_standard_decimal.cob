@@ -5,7 +5,6 @@
 *> accept: {from: 2014}
 *> requires: [A.3-3]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB125 — FACTORIAL under ARITHMETIC IS STANDARD-DECIMAL. ISO 15.36.4 r1c's equivalent
       *> arithmetic expression n * (n-1) * ... * 1 evaluates on the SDIDI (8.8.1.5.2), whose 34-digit range
@@ -23,6 +22,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 R PIC S9(18).
+       01  R-E PIC +999999999999999999.
        PROCEDURE DIVISION.
        MAIN.
            IF FUNCTION FACTORIAL(34) / FUNCTION FACTORIAL(33) = 34
@@ -34,6 +34,8 @@
                DISPLAY "ZERO OK" ELSE DISPLAY "ZERO BAD" END-IF
            COMPUTE R = FUNCTION FACTORIAL(9999)
                ON SIZE ERROR DISPLAY "SIZE OK"
-               NOT ON SIZE ERROR DISPLAY "SIZE BAD " R
+               NOT ON SIZE ERROR
+               MOVE R TO R-E
+               DISPLAY "SIZE BAD " R-E
            END-COMPUTE
            STOP RUN.

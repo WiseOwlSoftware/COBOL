@@ -5,7 +5,6 @@
       *>    2014-RV-15.85.3-1]
       *> accept: [2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:15.3.1.2.4.1 GR3 (Offset time formats). An output test:
       *> the program must translate and run at 2014 and DISPLAY exactly
@@ -17,18 +16,23 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 R PIC 9(4).
+       01  R-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            MOVE FUNCTION TEST-FORMATTED-DATETIME("hhmmss+hhmm"
                "12345600000") TO R
-           DISPLAY "ZERO-SIGN-0000=" R
+           MOVE R TO R-E
+           DISPLAY "ZERO-SIGN-0000=" R-E
            MOVE FUNCTION TEST-FORMATTED-DATETIME("hhmmss+hhmm"
                "12345600100") TO R
-           DISPLAY "ZERO-SIGN-0100=" R
+           MOVE R TO R-E
+           DISPLAY "ZERO-SIGN-0100=" R-E
            MOVE FUNCTION TEST-FORMATTED-DATETIME("hhmmss+hhmm"
                "12345600001") TO R
-           DISPLAY "ZERO-SIGN-0001=" R
+           MOVE R TO R-E
+           DISPLAY "ZERO-SIGN-0001=" R-E
            MOVE FUNCTION TEST-FORMATTED-DATETIME("hh:mm:ss+hh:mm"
                "12:34:56000:00") TO R
-           DISPLAY "EXT-ZERO-SIGN=" R
+           MOVE R TO R-E
+           DISPLAY "EXT-ZERO-SIGN=" R-E
            STOP RUN.

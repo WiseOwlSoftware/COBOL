@@ -4,7 +4,6 @@
       *>    2014-SR-13.10.2-8]
       *> accept: {from: 2014}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.10.3 SR8 (Constant entry). An output test: the program
       *> must translate and run at 2023 and DISPLAY exactly the lines
@@ -17,6 +16,8 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 GREETING CONSTANT FROM MYVAR.
+       01  GREETING-E PIC X(5).
        PROCEDURE DIVISION.
-           DISPLAY GREETING
+           MOVE GREETING TO GREETING-E
+           DISPLAY GREETING-E
            STOP RUN.

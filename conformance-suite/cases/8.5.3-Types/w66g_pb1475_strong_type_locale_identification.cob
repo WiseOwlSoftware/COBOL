@@ -5,7 +5,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.9]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1475 -- §2023:8.5.3.1 type-declaration equivalence reads
       *> the LOCALE phrase by its EXTERNAL IDENTIFICATION, never by the

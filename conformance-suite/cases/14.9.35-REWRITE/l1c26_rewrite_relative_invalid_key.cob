@@ -7,9 +7,9 @@
       *>    2014-GR-14.9.33.3-20, 2014-GR-14.9.33.3-14,
       *>    2014-GR-14.9.33-p1]
       *> accept: [85, 2002, 2014]
+      *> portable: unverified
       *> requires: [2002-B.3-16, 2002-B.3-19, 2014-A.3-26, 2014-A.3-29]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.35.4 GR19 GR20 GR21 — relative REWRITE: key, size
       *> GR19: "Transfer of control following the successful or

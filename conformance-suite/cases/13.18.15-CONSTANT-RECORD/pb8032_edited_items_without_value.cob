@@ -5,7 +5,6 @@
 *> accept: {from: 2014}
 *> requires: [A.4.4]
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB8032. A constant record (§2023:13.18.15.4 GR1; §2014:13.18.15.3 GR1) and an
 *> element created in an INITIALIZED table (§2023:8.5.1.9.5; §2014:8.5.1.6.3.4) hold what
@@ -35,6 +34,8 @@ WORKING-STORAGE SECTION.
    05 D OCCURS DYNAMIC FROM 1 TO 9 INITIALIZED.
       10 D1 PIC XX/XX.
       10 D2 PIC 9.
+01  N1-E PIC X(5).
+01  N2-E PIC X(5).
 LOCAL-STORAGE SECTION.
 01 L CONSTANT RECORD.
    05 L1 PIC XX/XX.
@@ -44,7 +45,17 @@ PROCEDURE DIVISION.
     DISPLAY "CONSTANT=[" C1 "][" C2 "][" C3 "][" C4 "][" C5(2) "]".
     MOVE C TO CR.
     DISPLAY "RECORD=[" CR1 "]".
-    DISPLAY "NATIONAL=[" N1 "][" N2 "]".
+    IF N1 = N"  /"
+        MOVE "  /" TO N1-E
+    ELSE
+        MOVE ALL "?" TO N1-E
+    END-IF
+    IF N2 = N"  0"
+        MOVE "  0" TO N2-E
+    ELSE
+        MOVE ALL "?" TO N2-E
+    END-IF
+    DISPLAY "NATIONAL=[" N1-E "][" N2-E "]".
     MOVE 5 TO D2(3).
     DISPLAY "NEW=[" D1(2) "]".
     DISPLAY "LOCAL=[" L1 "]".

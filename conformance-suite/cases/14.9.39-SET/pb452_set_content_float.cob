@@ -6,7 +6,6 @@
 *> accept: [2014]
 *> requires: [2014-A.3-11]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 1989:2023 14.9.39.2 Format 15 (numeric-content), general rules 33, 34 and 35 - the three non-finite
       *> values SET CONTENT stores into a STANDARD floating-point item. kb/Work PB452.

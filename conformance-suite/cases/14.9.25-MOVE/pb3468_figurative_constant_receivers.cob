@@ -5,7 +5,6 @@
 *>    2014-SR-14.9.24.2-7]
 *> accept: [2002, 2014]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB3468 - MOVE of a figurative constant to an alphanumeric, alphanumeric-edited, national,
       *> national-edited or boolean item. The expected lines are DERIVED from the rule text, never from a run.
@@ -57,22 +56,70 @@ WORKING-STORAGE SECTION.
 01 NE PIC N(2)BN(2).
 01 B  PIC 1(5).
 01 BU PIC 1(5) USAGE BIT.
+01  B-E PIC X(5).
+01  BU-E PIC X(5).
+01  N-E PIC X(5).
+01  NE-E PIC X(5).
 PROCEDURE DIVISION.
 MAIN-PARA.
     MOVE ZERO TO X XE XS N NE B BU.
-    DISPLAY "ZERO X=[" X "] XE=[" XE "] XS=[" XS "] B=[" B "] BU=[" BU "]".
-    DISPLAY "ZERO N=[" N "] NE=[" NE "]".
+    MOVE B TO B-E
+    MOVE BU TO BU-E
+    DISPLAY "ZERO X=[" X "] XE=[" XE "] XS=[" XS "] B=[" B-E "] BU=[" BU-E "]".
+    IF N = N"00000"
+        MOVE "00000" TO N-E
+    ELSE
+        MOVE ALL "?" TO N-E
+    END-IF
+    IF NE = N"00 00"
+        MOVE "00 00" TO NE-E
+    ELSE
+        MOVE ALL "?" TO NE-E
+    END-IF
+    DISPLAY "ZERO N=[" N-E "] NE=[" NE-E "]".
     MOVE SPACE TO X XE XS N NE.
     DISPLAY "SPACE X=[" X "] XE=[" XE "] XS=[" XS "]".
-    DISPLAY "SPACE N=[" N "] NE=[" NE "]".
+    IF N = SPACES
+        MOVE SPACES TO N-E
+    ELSE
+        MOVE ALL "?" TO N-E
+    END-IF
+    IF NE = SPACES
+        MOVE SPACES TO NE-E
+    ELSE
+        MOVE ALL "?" TO NE-E
+    END-IF
+    DISPLAY "SPACE N=[" N-E "] NE=[" NE-E "]".
     MOVE QUOTE TO X XE XS N NE.
     DISPLAY "QUOTE X=[" X "] XE=[" XE "] XS=[" XS "]".
-    DISPLAY "QUOTE N=[" N "] NE=[" NE "]".
+    IF N = N""""""""""""
+        MOVE """""""""""" TO N-E
+    ELSE
+        MOVE ALL "?" TO N-E
+    END-IF
+    IF NE = N""""" """""
+        MOVE """"" """"" TO NE-E
+    ELSE
+        MOVE ALL "?" TO NE-E
+    END-IF
+    DISPLAY "QUOTE N=[" N-E "] NE=[" NE-E "]".
     MOVE ALL "AB" TO X XE XS N NE.
     DISPLAY "ALL-AB X=[" X "] XE=[" XE "] XS=[" XS "]".
-    DISPLAY "ALL-AB N=[" N "] NE=[" NE "]".
+    IF N = N"ABABA"
+        MOVE "ABABA" TO N-E
+    ELSE
+        MOVE ALL "?" TO N-E
+    END-IF
+    IF NE = N"AB AB"
+        MOVE "AB AB" TO NE-E
+    ELSE
+        MOVE ALL "?" TO NE-E
+    END-IF
+    DISPLAY "ALL-AB N=[" N-E "] NE=[" NE-E "]".
     MOVE ALL B"10" TO B BU.
-    DISPLAY "ALL-B10 B=[" B "] BU=[" BU "]".
+    MOVE B TO B-E
+    MOVE BU TO BU-E
+    DISPLAY "ALL-B10 B=[" B-E "] BU=[" BU-E "]".
     MOVE HIGH-VALUE TO X XE XS N.
     IF X = HIGH-VALUE
         DISPLAY "HIGH-VALUE X=filled"

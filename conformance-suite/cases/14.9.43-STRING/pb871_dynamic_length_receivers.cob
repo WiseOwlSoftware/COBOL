@@ -6,7 +6,6 @@
 *> accept: {from: 2014}
 *> requires: [A.4.5]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB871 - a DYNAMIC-LENGTH elementary item as the RECEIVING operand of every verb
       *> that transfers "according to the rules for the MOVE statement", not only MOVE.
@@ -48,38 +47,51 @@
        01 L  PIC 99.
        01 L2 PIC 99.
        01 P  PIC 99.
+       01  L-E PIC Z9.
+       01  L2-E PIC Z9.
+       01  P-E PIC Z9.
        PROCEDURE DIVISION.
            UNSTRING WS-S DELIMITED BY "," INTO D1 DELIMITER IN D2
            MOVE FUNCTION LENGTH(D1) TO L
            MOVE FUNCTION LENGTH(D2) TO L2
-           DISPLAY "UNS  [" D1 "] " L " [" D2 "] " L2
+           MOVE L TO L-E
+           MOVE L2 TO L2-E
+           DISPLAY "UNS  [" D1 "] " L-E " [" D2 "] " L2-E
            MOVE "ABCDEFGHIJ" TO WS-S
            UNSTRING WS-S INTO D3
            MOVE FUNCTION LENGTH(D3) TO L
-           DISPLAY "UNS2 [" D3 "] " L
+           MOVE L TO L-E
+           DISPLAY "UNS2 [" D3 "] " L-E
            ACCEPT D4 FROM DAY-OF-WEEK
            MOVE FUNCTION LENGTH(D4) TO L
-           DISPLAY "ACC  " L
+           MOVE L TO L-E
+           DISPLAY "ACC  " L-E
            ACCEPT D4 FROM DATE
            MOVE FUNCTION LENGTH(D4) TO L
-           DISPLAY "ACC  " L
+           MOVE L TO L-E
+           DISPLAY "ACC  " L-E
            MOVE "ABCDEFGH" TO D5
            STRING "XY" DELIMITED BY SIZE INTO D5
            MOVE FUNCTION LENGTH(D5) TO L
-           DISPLAY "STR1 [" D5 "] " L
+           MOVE L TO L-E
+           DISPLAY "STR1 [" D5 "] " L-E
            STRING "XYZ" DELIMITED BY SIZE INTO D6
              ON OVERFLOW DISPLAY "STR2 OVERFLOW"
            END-STRING
            MOVE FUNCTION LENGTH(D6) TO L
-           DISPLAY "STR2 [" D6 "] " L
+           MOVE L TO L-E
+           DISPLAY "STR2 [" D6 "] " L-E
            MOVE 5 TO P
            STRING "Q" DELIMITED BY SIZE INTO D6 WITH POINTER P
            MOVE FUNCTION LENGTH(D6) TO L
-           DISPLAY "STR3 [" D6 "] " L " " P
+           MOVE L TO L-E
+           MOVE P TO P-E
+           DISPLAY "STR3 [" D6 "] " L-E " " P-E
            MOVE "12345" TO D6
            STRING "ABCDEFGHIJKL" DELIMITED BY SIZE INTO D6
              ON OVERFLOW DISPLAY "STR4 OVERFLOW"
            END-STRING
            MOVE FUNCTION LENGTH(D6) TO L
-           DISPLAY "STR4 [" D6 "] " L
+           MOVE L TO L-E
+           DISPLAY "STR4 [" D6 "] " L-E
            STOP RUN.

@@ -136,8 +136,8 @@ public sealed class DataBindState
     /// <summary>The numeric stores through the rules of the MOVE statement whose receiver is a SIGN HOLDER and whose sender may
     /// be negative (<see cref="Bound.SendersSignStore"/>), appended at UsageCollected by
     /// <see cref="Passes.UsageCollectionPass"/> from every <see cref="Bound.BoundMove"/> and INITIALIZE store, and read whole by
-    /// <c>StorageFormPass</c>, which at 1985 and 2002 promotes to its image each receiver such a store can hand a negative zero
-    /// (§1985:VI.6.19.4 GR4b.1 places the sign of the SENDING OPERAND, and a native carrier holds only a value).</summary>
+    /// <c>StorageFormPass</c>, which promotes to its image each receiver such a store can hand a negative zero
+    /// (the store keeps the SENDER's sign, §2023:14.9.25.4 GR6d.2.a, and a native carrier holds only a value).</summary>
     public FactSet<Bound.NumericStore> NumericStores { get; }
 
     /// <summary>The parse nodes (and subscript tokens) the binder RESOLVED to a function activation or an object-property

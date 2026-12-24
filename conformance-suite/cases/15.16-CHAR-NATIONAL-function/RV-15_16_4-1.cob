@@ -4,7 +4,6 @@
       *>    2014-RV-15.6-T22.9, 2014-RV-15.15.3-1]
       *> accept: {from: 2014}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:15.16.4 RV1 (CHAR-NATIONAL function). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -15,7 +14,7 @@
        PROGRAM-ID. CHARNAT.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       OBJECT-COMPUTER. X
+       OBJECT-COMPUTER. SUITE-COMPUTER
            PROGRAM COLLATING SEQUENCE FOR NATIONAL IS MYNAT.
        SPECIAL-NAMES.
            ALPHABET MYNAT FOR NATIONAL IS N"Q" N"R".

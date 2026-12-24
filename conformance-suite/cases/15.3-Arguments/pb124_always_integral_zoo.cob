@@ -3,7 +3,6 @@
 *> rules: [AR-15.3-6, 2014-AR-15.3-5]
 *> accept: {from: 2014}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB124, PB5886 (AR-15.3-6) — always-integral shapes the 15.3 type-6 screen admits, pinned compiling
       *> AND running: a quotient by 2 is the product by 0.5 (its reciprocal terminates), so (I/2)*2 nets I's
@@ -15,6 +14,13 @@
       *> 1.5*10 + 50 = 65; 1.5 - 1.5 + 66 = 66.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB124ZO.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+*> The sequence is named, so no order rests on the native one.
+OBJECT-COMPUTER.
+    PROGRAM COLLATING SEQUENCE IS SUITE-SEQUENCE.
+SPECIAL-NAMES.
+    ALPHABET SUITE-SEQUENCE IS STANDARD-1.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 I PIC 9(4) VALUE 6.

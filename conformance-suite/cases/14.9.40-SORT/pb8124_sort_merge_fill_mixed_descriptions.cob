@@ -5,7 +5,6 @@
       *>    2014-GR-14.9.23.3-2]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB8124. ISO 14.9.40.4 GR7 (2002 14.8.36.3 GR6, 2014
       *> 14.9.36.3 GR7): a record with fewer character positions than
@@ -22,6 +21,12 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB8124FM.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+      *> The sequence is named, so no order rests on the native one.
+       OBJECT-COMPUTER.
+           PROGRAM COLLATING SEQUENCE IS SUITE-SEQUENCE.
+       SPECIAL-NAMES.
+           ALPHABET SUITE-SEQUENCE IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT SW ASSIGN TO "PB8124SW.TMP".
@@ -44,6 +49,7 @@
        01 E PIC X.
        01 I PIC 99.
        01 B PIC 999.
+       01  B-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-1.
            OPEN OUTPUT W
@@ -76,6 +82,7 @@
        BYTES-1.
            PERFORM VARYING I FROM 1 BY 1 UNTIL I > 8
                COMPUTE B = FUNCTION ORD (SR (I:1)) - 1
-               DISPLAY B " " WITH NO ADVANCING
+               MOVE B TO B-E
+               DISPLAY B-E " " WITH NO ADVANCING
            END-PERFORM
            DISPLAY ".".

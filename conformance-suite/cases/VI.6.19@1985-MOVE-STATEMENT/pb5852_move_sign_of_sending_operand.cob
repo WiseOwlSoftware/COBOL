@@ -5,44 +5,42 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
-      *> kb/Work PB6842: NOT PORTABLE. The test observes the sign of a negative zero ("the sign of the sending operand is
-      *> placed in the receiving item", §1985:VI.6.19.4 GR4b.1). The sign position and representation of a signed item
-      *> are the implementor's (§1985:VI.5.12.4 GR4), and an edited view of a zero shows the value alone, so no portable
-      *> program observes the expected lines.
+      *> kb/Work PB6842: NOT PORTABLE in two respects. S3->P shows an over-punched sign, whose position and
+      *> representation are the implementor's (§1985:VI.5.12.4 GR4), and most lines DISPLAY
+      *> a signed item elementary. The FILE line is portable: a group of SIGN SEPARATE items, whose position and
+      *> characters '+' and '-' §1985:VI.5.12.4 GR6 fixes.
       *>
       *> kb/Work PB5852 - the sign of a MOVE whose result truncates to
       *> zero. §1985:VI.6.19.4 GR4b.1 (cite.py: OK): "When a signed
       *> numeric item is the receiving item, the sign of the sending
       *> operand is placed in the receiving item", so at 85 a negative
       *> sender whose digits all truncate away stores a NEGATIVE zero.
-      *> §2023:14.9.25.4 GR6d.2.a (cite.py: OK): "the sign of the
-      *> numeric value shall be represented in the receiving operand",
-      *> the value after truncation, zero: at 2023 the zero is positive,
-      *> which the twin test 14.9.25-MOVE/
-      *> pb5852_move_sign_of_numeric_value_2023 pins. DERIVATION, line by
-      *> line (2023's in parentheses):
+      *> The later editions keep the rule (their cases:
+      *> 14.8.24@2002, 14.9.24@2014, 14.9.25). DERIVATION, line by
+      *> line:
       *>  LIT->L, S3->L: -100 into S99 SIGN LEADING SEPARATE keeps the
-      *>   digits 00 and, at 85, the sender's minus: -00 (2023: +00).
-      *>  S3->T: the trailing separate sign: 00- (2023: 00+).
+      *>   digits 00 and the sender's minus: -00.
+      *>  S3->T: the trailing separate sign: 00-.
       *>  S3->P: a plain S99 over-punches its last digit (the default
-      *>   IBM convention, DOC-A.1-177): negative zero is 0} (2023: 0{),
+      *>   IBM convention, DOC-A.1-177): negative zero is 0},
       *>   shown through the REDEFINES X as characters.
-      *>  S1->L: -1 is not truncated: -01 at both editions.
+      *>  S1->L: -1 is not truncated: -01.
       *>  L->L4: L holds -00; moved on, the SENDING OPERAND is negative,
-      *>   so L4 is -00 at 85 (the value is zero: +00 at 2023).
-      *>  LOW->L3: -0.4 truncates on the right (GR4b alignment): -00 at
-      *>   85, +00 at 2023.
+      *>   so L4 is -00.
+      *>  LOW->L3: -0.4 truncates on the right (GR4b alignment): -00.
       *>  S3->U: an unsigned receiver takes "the absolute value of the
-      *>   sending operand" and no sign (GR4b2): 00 at both.
-      *>  POS->L5: a positive sender truncated to zero: +00 at both.
-      *>  LIT-0: a literal is its value, "the algebraic quantity
-      *>   represented by the characters" (§1985:IV.4.2.2.2.2 GR4,
-      *>   cite.py: OK), and zero has no sign to place: +00 at both.
+      *>   sending operand" and no sign (GR4b2): 00.
+      *>  POS->L5: a positive sender truncated to zero: +00.
+      *>  LIT-0: operational signs "are associated with signed numeric
+      *>   data items and signed numeric literals to indicate their
+      *>   algebraic properties" (§1985:IV.4.3.5, cite.py: OK), so
+      *>   the sending operand -0 has the sign it is written with, and
+      *>   GR4b.1 places it: -00.
       *>  INIT: INITIALIZE REPLACING moves -100 by "an implicit MOVE
-      *>   statement" (§1985:VI.6.17.4 GR2b, cite.py: OK): -00 at 85.
+      *>   statement" (§1985:VI.6.17.4 GR2b, cite.py: OK): -00.
       *>  FILE: a group holding -00 and 00- is written and read back as
-      *>   characters (a group move, GR5): -0000- at 85, +0000+ at 2023;
-      *>   FILE->L5 moves the read field on: -00 at 85.
+      *>   characters (a group move, GR5): -0000-; FILE->L5 moves
+      *>   the read field on: -00.
       *>  A negative zero's VALUE is zero: "Zero is considered a unique
       *>   value regardless of the sign" (§1985:VI.6.3.1.1.1, cite.py:
       *>   OK), so L = 0 holds; the sign condition calls an operand
@@ -50,7 +48,7 @@
       *>   cite.py: OK), so L is ZERO and neither NEGATIVE nor POSITIVE.
       *>  COMPUTE C = L stores "the value of the arithmetic expression"
       *>   (§1985:VI.6.8.4 GR2, cite.py: OK), zero, whose sign is
-      *>   positive: +00; ADD 1 TO L adds 1 to zero: +01. Both editions.
+      *>   positive: +00; ADD 1 TO L adds 1 to zero: +01.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5852MV.
        ENVIRONMENT DIVISION.

@@ -9,7 +9,6 @@
 *> accept: {from: 2014}
 *> requires: [A.4.5]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB829 (finisher) - the SPECIAL-NAMES dynamic-length-structure-clause, ISO 12.3.7.2:
       *>   DYNAMIC LENGTH [STRUCTURE] dynamic-length-structure-name-1 [IS]
@@ -43,19 +42,25 @@
        01 D-BOTH  PIC X DYNAMIC LENGTH DS-BOTH.
        01 D-LIM   PIC X DYNAMIC LENGTH DS-SHORT LIMIT IS 10.
        01 N-OUT   PIC 9(5).
+       01  N-OUT-E PIC ZZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE BIG TO D-SHORT D-SS D-DELIM D-BOTH D-LIM.
            MOVE FUNCTION LENGTH(D-SHORT) TO N-OUT.
-           DISPLAY "SHORT PREFIXED        " N-OUT.
+           MOVE N-OUT TO N-OUT-E
+           DISPLAY "SHORT PREFIXED        " N-OUT-E.
            MOVE FUNCTION LENGTH(D-SS) TO N-OUT.
-           DISPLAY "SIGNED SHORT PREFIXED " N-OUT.
+           MOVE N-OUT TO N-OUT-E
+           DISPLAY "SIGNED SHORT PREFIXED " N-OUT-E.
            MOVE FUNCTION LENGTH(D-DELIM) TO N-OUT.
-           DISPLAY "DELIMITED             " N-OUT.
+           MOVE N-OUT TO N-OUT-E
+           DISPLAY "DELIMITED             " N-OUT-E.
            MOVE FUNCTION LENGTH(D-BOTH) TO N-OUT.
-           DISPLAY "PREFIXED DELIMITED    " N-OUT.
+           MOVE N-OUT TO N-OUT-E
+           DISPLAY "PREFIXED DELIMITED    " N-OUT-E.
            MOVE FUNCTION LENGTH(D-LIM) TO N-OUT.
-           DISPLAY "LIMIT 10              " N-OUT " [" D-LIM "]".
+           MOVE N-OUT TO N-OUT-E
+           DISPLAY "LIMIT 10              " N-OUT-E " [" D-LIM "]".
            CALL "PB829DLN".
            STOP RUN.
        IDENTIFICATION DIVISION.
@@ -65,10 +70,12 @@
        01 N-BIG   PIC X(40000) VALUE ALL "Q".
        01 N-D     PIC X DYNAMIC LENGTH DS-SS.
        01 N-OUT   PIC 9(5).
+       01  N-OUT-E PIC ZZZZ9.
        PROCEDURE DIVISION.
            MOVE N-BIG TO N-D.
            MOVE FUNCTION LENGTH(N-D) TO N-OUT.
-           DISPLAY "CONTAINED DS-SS       " N-OUT.
+           MOVE N-OUT TO N-OUT-E
+           DISPLAY "CONTAINED DS-SS       " N-OUT-E.
            GOBACK.
        END PROGRAM PB829DLN.
        END PROGRAM PB829DL.

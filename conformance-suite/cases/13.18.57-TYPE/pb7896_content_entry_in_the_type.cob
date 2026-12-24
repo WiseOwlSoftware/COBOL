@@ -6,7 +6,6 @@
       *> accept: {from: 2002}
       *> requires: [A.4.14]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB7896. The control of pb7896-content-entry-after-type
       *> and pb7896-content-entry-after-same-as: the level 88 entry

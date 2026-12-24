@@ -4,7 +4,6 @@
       *> accept: [2014]
       *> requires: [2014-A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:15.93.2 AR4 (YEAR-TO-YYYY function). An output test: the
       *> program must translate and run at 2014 and DISPLAY exactly the

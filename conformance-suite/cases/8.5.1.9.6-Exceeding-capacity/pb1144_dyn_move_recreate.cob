@@ -6,7 +6,6 @@
 *> accept: [2014]
 *> requires: [2014-A.4.3]
 *> source-format: free
-*> portable: unverified
 *>---
       >>TURN EC-BOUND-OVERFLOW CHECKING ON
       >>TURN EC-BOUND-SET CHECKING ON
@@ -39,6 +38,9 @@
           05 SE PIC 9(3) OCCURS DYNAMIC CAPACITY IN SC.
        01 R.
           05 RE PIC 9(3) OCCURS DYNAMIC CAPACITY IN RC FROM 1 TO 4.
+       01  CM-E PIC Z9.
+       01  RE-E1 PIC ZZ9.
+       01  RC-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE "AAA" TO ST (1).
@@ -48,21 +50,26 @@
            MOVE "OL4" TO MT (4).
            SET CA TO 1.
            MOVE GS TO GM.
-           DISPLAY "A=" CM "[" MT (1) "][" MT (2) "][" MT (3) "]".
+           MOVE CM TO CM-E
+           DISPLAY "A=" CM-E "[" MT (1) "][" MT (2) "][" MT (3) "]".
            MOVE "B02" TO ST (2).
            MOVE "B03" TO ST (3).
            MOVE "B04" TO ST (4).
            MOVE "B05" TO ST (5).
            MOVE GS TO GM.
-           DISPLAY "B1=" CM "[" MT (5) "]".
+           MOVE CM TO CM-E
+           DISPLAY "B1=" CM-E "[" MT (5) "]".
            SET CA TO 2.
            MOVE GS TO GM.
-           DISPLAY "B2=" CM "[" MT (1) "][" MT (2) "][" MT (3) "]".
+           MOVE CM TO CM-E
+           DISPLAY "B2=" CM-E "[" MT (1) "][" MT (2) "][" MT (3) "]".
            MOVE 7 TO SE (6).
            SET LAST EXCEPTION TO OFF.
            MOVE S TO R.
            DISPLAY "C1=[" FUNCTION EXCEPTION-STATUS "]".
-           DISPLAY "C2=" RC " " RE (6).
+           MOVE RE (6) TO RE-E1
+           MOVE RC TO RC-E
+           DISPLAY "C2=" RC-E " " RE-E1.
            SET LAST EXCEPTION TO OFF.
            MOVE S TO R.
            DISPLAY "C3=[" FUNCTION EXCEPTION-STATUS "]".

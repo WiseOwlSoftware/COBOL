@@ -6,7 +6,6 @@
 *> accept: [2014]
 *> requires: [2014-A.4.3]
 *> source-format: free
-*> portable: unverified
 *>---
       *> EC-BOUND-OVERFLOW (ISO §2023:8.5.1.9.6 GR1; Table 13 Nonfatal): a dynamic-capacity
       *> table (OCCURS DYNAMIC, §2023:8.5.1.9 — COBOL-2014) whose IMPLICIT growth (a receiving

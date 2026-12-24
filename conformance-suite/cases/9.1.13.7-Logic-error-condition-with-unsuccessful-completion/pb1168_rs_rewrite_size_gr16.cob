@@ -35,13 +35,11 @@
       *> Before PB1168 the equality test ran only for a VARYING file,
       *> so both R1 and G1 were padded and replaced the record with
       *> '00'.
-      *> AT 85 (pb1168_rs_rewrite_size_gr16.85.out; kb/Work PB6966):
-      *> §1985:VII.4.5.4 GR10 compares the character positions of the
-      *> record, and §1985:II.2.1.4.1 makes every record of a fixed
-      *> length file the one size (integer-1; for F the largest record,
-      *> §1985:II.2.1.4.3), so R1 and G1 release records equal to the
-      *> ones replaced: '00'.  The record area is shared, so REC2 is
-      *> R1's ten X over the area's tail of B, and GREC the new G1.
+      *> AT 85 the same (kb/Work PB8561): §1985:VII.4.5.4 GR10 compares
+      *> "the number of character positions specified in the record
+      *> referenced by record-name-1" (cite.py: OK), 10 for R1 and 8 for
+      *> G1, with the 20 and the 12 of the record replaced, and "the
+      *> updating operation does not take place".
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1168RS.
        ENVIRONMENT DIVISION.

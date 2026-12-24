@@ -5,7 +5,6 @@
       *>    GR-8.8.4.2.16-p1]
       *> accept: {from: 2014}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.60.4 GR26 (USAGE clause). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -33,6 +32,7 @@
        WORKING-STORAGE SECTION.
        01 FP1 USAGE FUNCTION-POINTER TO DBL.
        01 FP2 USAGE FUNCTION-POINTER TO DBL.
+       01  FN-DBL-E1 PIC X(4).
        PROCEDURE DIVISION.
            SET FP1 TO ADDRESS OF FUNCTION DBL
            IF FP1 = NULL
@@ -46,6 +46,7 @@
            ELSE
                DISPLAY "NOT EQUAL"
            END-IF
-           DISPLAY FUNCTION DBL(21)
+           MOVE FUNCTION DBL (21) TO FN-DBL-E1
+           DISPLAY FN-DBL-E1
            STOP RUN.
        END PROGRAM FPTEST.

@@ -345,7 +345,8 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
     /// number in the save location, unless this will result in some line of this body group being printed
     /// beyond its lower permitted limit. In the latter case, a second page advance takes place, resulting in a
     /// page devoid of body groups, and the next body group is printed on the following page with no reference to
-    /// the save location" (GR4a 3). An OR PAGE heading the advance reprinted may itself have printed past the save location, on that
+    /// the save location" (GR4a 3). The group is the one the page was advanced for, and not the OR PAGE heading the advance reprints, a
+    /// choice between two readings (docs/conformance/3/D-RW-OR-PAGE-REPEATED-HEADING.md, c). An OR PAGE heading the advance reprinted may itself have printed past the save location, on that
     /// very line; the group then follows it by the ordinary rule (§2023:13.18.35.4 GR5b 3), within the upper limit of §2023:13.18.57.4
     /// GR7 d). A heading that ends on the save location leaves the line free, and where its own NEXT GROUP clause left LINE-COUNTER
     /// does not matter: GR4a 3 places the line from the save location alone.</item>

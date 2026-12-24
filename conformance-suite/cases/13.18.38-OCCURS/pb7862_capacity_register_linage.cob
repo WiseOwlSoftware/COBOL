@@ -5,7 +5,6 @@
       *> accept: {from: 2014}
       *> requires: [A.3-37, A.4.4, A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB7862. LINAGE reads its data-names, each an
       *> elementary unsigned integer, and the CAPACITY register is one

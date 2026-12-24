@@ -6,7 +6,6 @@
 *>    2014-GR-14.9.32.3-4, 2014-SR-14.9.32.2-2]
 *> accept: [2014]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 1989:2023 14.9.30.3 syntax rule 1 (READ) and 14.9.34.3 syntax rule 2 (RETURN) admit the
       *> INTO phrase on two grounds: a) "If no record description entry or only one record
@@ -49,6 +48,12 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB337P3.
        ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+*> The sequence is named, so no order rests on the native one.
+OBJECT-COMPUTER.
+    PROGRAM COLLATING SEQUENCE IS SUITE-SEQUENCE.
+SPECIAL-NAMES.
+    ALPHABET SUITE-SEQUENCE IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT F1 ASSIGN TO "pb337p3f1.dat"
@@ -83,6 +88,7 @@
        01 T1 TYPEDEF STRONG.
           05 T1-A PIC X(8).
        01 WS-STRONG TYPE T1.
+       01  WS-NUM-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            OPEN OUTPUT F1
@@ -91,7 +97,8 @@
            CLOSE F1
            OPEN INPUT F1
            READ F1 INTO WS-NUM AT END CONTINUE END-READ
-           DISPLAY "A=" WS-NUM
+           MOVE WS-NUM TO WS-NUM-E
+           DISPLAY "A=" WS-NUM-E
            CLOSE F1
            OPEN OUTPUT F2
            MOVE WS-SEND TO A-1

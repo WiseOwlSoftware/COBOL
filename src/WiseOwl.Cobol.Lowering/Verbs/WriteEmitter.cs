@@ -141,10 +141,9 @@ internal sealed class WriteEmitter(EmitContext ctx, NumericRenderer num, MoveEmi
     /// is the size it occupies in the fixed form — every member at its maximum, <see cref="RecordLayout.MaxRecordSize"/>
     /// (the sum §2023:13.18.43.4 GR8b states) — never <see cref="RecordLayout.PhysicalWidth"/>, which is only the record's FIXED run:
     /// a REWRITE of a record that exactly fills the file's integer-1 bytes would be refused '44' as "3 bytes".</para>
-    /// <para>⛔ BEFORE 2002 A FIXED-LENGTH FILE'S RECORD IS integer-1 POSITIONS WHATEVER ITS DESCRIPTION (<see cref="DialectBehavior.FixedFileRewriteCountsFileRecordSize"/>, determination D-FIXED-REWRITE-SIZE): §1985:II.2.1.4.1
-    /// lets the file process only its one record size, so §1985:VII.4.5.4 GR10's equality holds for a shorter description and the
-    /// length is the runtime's −1, the file's fixed record width, which pads the image as WRITE does; from 2002 a record is its
-    /// description's size (§2002:13.16.41.3 GR3) and the length is that size.</para>
+    /// <para>⛔ A RECORD DESCRIPTION SHORTER THAN A FIXED-LENGTH FILE'S RECORD IS REFUSED '44' AT EVERY EDITION (determination D-FIXED-REWRITE-SIZE): the
+    /// size compared is "the number of character positions specified in the record referenced by record-name-1" (§1985:VII.4.5.4 GR10; §2002:14.8.33.3
+    /// GR16), the description's own.</para>
     /// <para>⛔ THE FILE PHRASE'S IMPLICIT RECORD IS NEVER SIZED AS A RECORD OF THE FILE (<see cref="ReleasedRecordEmitter.IsImplicitRecord"/>).
     /// §2023:14.9.35.4 GR9 makes <c>REWRITE FILE file-name-1 FROM x</c> the REWRITE of implicit-record-1, which has the description of
     /// identifier-1, the class, category, usage and length of a function's returned value (GR9 a)) or literal-1's (GR9 c)); its size
@@ -156,8 +155,7 @@ internal sealed class WriteEmitter(EmitContext ctx, NumericRenderer num, MoveEmi
     /// apart from the file: sized so, a function's carrier would count its 32 767-position limit.</para></summary>
     private EmitExpr RewriteLengthArg(EmitBuilder b, BoundRewrite rw) =>
         io.VaryingLength(b, rw.File)
-        ?? b.Constant(Int, rw.File.RecordSizeVaries || ReleasedRecordEmitter.IsImplicitRecord(rw.File, rw.Record)
-                || !DialectBehaviors.IsActive(DialectBehavior.FixedFileRewriteCountsFileRecordSize, ctx.Data.DialectLevel) ? -1
+        ?? b.Constant(Int, rw.File.RecordSizeVaries || ReleasedRecordEmitter.IsImplicitRecord(rw.File, rw.Record) ? -1
             : RecordLayout.IsVariableLengthRecord(rw.Record.Item) ? RecordLayout.MaxRecordSize(rw.Record.Item)
             : RecordLayout.PhysicalWidth(rw.Record.Item));
 

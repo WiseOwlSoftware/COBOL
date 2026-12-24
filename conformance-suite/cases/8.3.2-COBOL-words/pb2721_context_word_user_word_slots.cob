@@ -4,7 +4,6 @@
       *>    2014-SR-8.10-T1.11, 2014-SR-8.3.1.1.4-p1]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB2721 + PB2732 - a user-defined word that is a
       *> context-sensitive word with a lexer token is the same word
@@ -56,11 +55,17 @@
        01 V PIC 9 VALUE 3.
        01 G.
           05 TB PIC X OCCURS 3 INDEXED BY FOREVER, I2 VALUE "Z".
+       01  T7-E PIC X(3).
+       01  T4-E PIC X(4).
+       01  FN-CAPACITY-E1 PIC X.
        PROCEDURE DIVISION.
            MOVE 7 TO T7
            MOVE "WXYZ" TO T4
-           DISPLAY "TYPE=" T7 " " T4
-           DISPLAY "FN=" FUNCTION CAPACITY(V)
+           MOVE T7 TO T7-E
+           MOVE T4 TO T4-E
+           DISPLAY "TYPE=" T7-E " " T4-E
+           MOVE FUNCTION CAPACITY (V) TO FN-CAPACITY-E1
+           DISPLAY "FN=" FN-CAPACITY-E1
            SET FOREVER TO 2
            SET I2 TO FOREVER
            MOVE "Q" TO TB (I2)

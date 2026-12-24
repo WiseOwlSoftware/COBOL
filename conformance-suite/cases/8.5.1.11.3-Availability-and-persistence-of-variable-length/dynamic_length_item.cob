@@ -9,7 +9,6 @@
 *> accept: {from: 2014}
 *> requires: [A.4.5]
 *> source-format: free
-*> portable: unverified
 *>---
       *> DYNAMIC LENGTH elementary items (ISO 8.5.1.10 / 13.18.19, COBOL-2014):
       *> a variable-length, minimum-length-zero PIC X string. The current
@@ -25,22 +24,27 @@
        01 WS-D  PIC X DYNAMIC LENGTH LIMIT IS 30.
        01 WS-S  PIC X(10) VALUE "ABCDEFGHIJ".
        01 WS-N  PIC 9(2).
+       01  WS-N-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE "HI" TO WS-D.
            DISPLAY "1[" WS-D "]".
            MOVE FUNCTION LENGTH(WS-D) TO WS-N.
-           DISPLAY "1LEN=" WS-N.
+           MOVE WS-N TO WS-N-E
+           DISPLAY "1LEN=" WS-N-E.
            MOVE "A LONGER VALUE" TO WS-D.
            DISPLAY "2[" WS-D "]".
            MOVE FUNCTION LENGTH(WS-D) TO WS-N.
-           DISPLAY "2LEN=" WS-N.
+           MOVE WS-N TO WS-N-E
+           DISPLAY "2LEN=" WS-N-E.
            MOVE WS-S TO WS-D.
            DISPLAY "3[" WS-D "]".
            MOVE FUNCTION LENGTH(WS-D) TO WS-N.
-           DISPLAY "3LEN=" WS-N.
+           MOVE WS-N TO WS-N-E
+           DISPLAY "3LEN=" WS-N-E.
            MOVE "" TO WS-D.
            DISPLAY "4[" WS-D "]".
            MOVE FUNCTION LENGTH(WS-D) TO WS-N.
-           DISPLAY "4LEN=" WS-N.
+           MOVE WS-N TO WS-N-E
+           DISPLAY "4LEN=" WS-N-E.
            STOP RUN.

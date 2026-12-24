@@ -3,7 +3,6 @@
 *> rules: [SR-12.3.7.3-28, 2014-SR-12.3.6.2-28]
 *> accept: [2002, 2014]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1089 - 12.3.7.3 SR28's CONFORMING pairings. "If literal-7 is of class alphanumeric, the associated
       *> currency symbol may be used only to define a numeric-edited item with usage display. If literal-7 is of
@@ -28,7 +27,13 @@
        01 EN PIC #9.99 USAGE NATIONAL.
        01 UD PIC U9.99.
        01 DD PIC $9.99.
+       01  EN-E PIC X(7).
        PROCEDURE DIVISION.
            MOVE 1.5 TO EN UD DD.
-           DISPLAY "EN=[" EN "] UD=[" UD "] DD=[" DD "]".
+           IF EN = N"EUR1.50"
+               MOVE "EUR1.50" TO EN-E
+           ELSE
+               MOVE ALL "?" TO EN-E
+           END-IF
+           DISPLAY "EN=[" EN-E "] UD=[" UD "] DD=[" DD "]".
            STOP RUN.

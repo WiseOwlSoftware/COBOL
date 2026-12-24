@@ -1055,7 +1055,7 @@ _OPERANDS_END = frozenset({"INVALID", "FROM", "INTO", "BY", "TALLYING", "REPLACI
                            "KEY", "NEXT", "RECORD", "TO", "GIVING", "CORRESPONDING", "CORR"})
 #: The words of `_DISPLAY_STOP` that are phrases of a statement, not the start of the next one.
 _PHRASE_WORDS = frozenset({"UPON", "WITH", "NO", "ON", "NOT", "AT", "LINE", "COLUMN", "COL", "WHEN", "FINALLY", "THEN", "OTHER",
-                           "ALSO"})
+                           "ALSO", "INVALID"})
 
 
 @dataclass(frozen=True)
@@ -1538,6 +1538,7 @@ _DISPLAY_STOP = frozenset({
     "READ", "RECEIVE", "RELEASE", "RESUME", "RETURN", "REWRITE", "ROLLBACK", "SEARCH", "SEND", "SET", "SORT", "START",
     "STOP", "STRING", "SUBTRACT", "SUPPRESS", "TERMINATE", "UNLOCK", "UNSTRING", "USE", "VALIDATE", "WRITE", "ELSE",
     "WHEN", "FINALLY", "THEN", "OTHER", "ALSO",
+    "INVALID",   # INVALID KEY after a DISPLAY in the NOT INVALID KEY phrase before it
 })
 #: Figurative constants DISPLAY shows as their alphanumeric representation (ISO 14.9.11.4 GR 3).
 _FIGURATIVES = frozenset({"SPACE", "SPACES", "QUOTE", "QUOTES", "HIGH-VALUE", "HIGH-VALUES", "LOW-VALUE",
@@ -1642,14 +1643,22 @@ def _lookups(units: list[SourceUnit]) -> list[tuple[Callable[..., set[str] | Non
     return found
 
 
+#: The clauses of an entry whose content no read finds undefined, or whose storage another description may write: VALUE;
+#: REDEFINES, EXTERNAL, OCCURS and GLOBAL; CONSTANT, a constant entry, which is no data item, or a constant record, whose
+#: content "is as though the clause had been omitted and the record had been the subject of an INITIALIZE statement"
+#: (§2014:13.18.15.3 GR1); TYPEDEF, since "A type declaration has no storage associated with it" (§2014:13.18.58.3 GR2); and
+#: VALIDATE-STATUS, whose item the VALIDATE statement sets "by executing an implicit MOVE statement" (§2014:13.18.62.3 GR4).
+_CONTENT_CLAUSES = frozenset({"VALUE", "REDEFINES", "EXTERNAL", "OCCURS", "GLOBAL", "CONSTANT", "TYPEDEF", "VALIDATE-STATUS",
+                              "VAL-STATUS"})
+
+
 def initialization_issues(tokens: list[Token]) -> list[PortabilityIssue]:
     """Every elementary WORKING-STORAGE item of the compilation group `tokens` (COPY already expanded) that the program
     reads and never writes, though no VALUE clause gives it, or a group above it, an initial value: its content is the
     implementor's: "The initial value of any index data item or any data item not associated with a VALUE clause is
     undefined" (§1985:VI.5.2.4 p1). A read is an operand of a DISPLAY or the sending operand of a MOVE; any other mention of the item,
     or of a group that holds it, may write it (a receiver, an argument, an INITIALIZE, a READ INTO) and is not judged. An
-    item an entry redefines, or that redefines, or that an EXTERNAL or an OCCURS clause describes, is another description's
-    storage and is not judged. The statements are read in text order only for the reads and writes they hold, not their
+    item an entry redefines, or that redefines, or that a clause of `_CONTENT_CLAUSES` describes, is not judged. The statements are read in text order only for the reads and writes they hold, not their
     run order: an item written only in a paragraph that runs after the read is not caught."""
     issues: list[PortabilityIssue] = []
     for unit in source_units(tokens):
@@ -1701,7 +1710,7 @@ def initialization_issues(tokens: list[Token]) -> list[PortabilityIssue]:
             while stack and stack[-1][0] >= level:
                 stack.pop()
             name = words[1] if len(sentence) > 1 and sentence[1].kind == WORD and words[1] != "FILLER" else None
-            other = (bool({"VALUE", "REDEFINES", "EXTERNAL", "OCCURS", "GLOBAL"} & set(words))
+            other = (bool(_CONTENT_CLAUSES & set(words))
                      or (name is not None and name in redefined) or any(o for _, _, o in stack))
             stack.append((level, name, other))
             following = next((x for x in sentences[n + 1:] if _level(x) is not None), None)

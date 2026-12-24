@@ -4,7 +4,6 @@
 *>    AR-15.50.3-1, 2002-AR-15.39.2-1, 2014-SR-8.4.2.2.2-10]
 *> accept: [2002, 2014]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1060 - an ADDRESS-IDENTIFIER (ISO/IEC 1989:2023 8.4.3.1.2
       *> identifier Format 9) is an identifier in two more operand positions:
@@ -72,6 +71,7 @@
        01 N2 PIC 9.
        01  N1-E PIC X.
        01  N2-E PIC X.
+       01  FN-PB1060F-E1 PIC X(4).
        PROCEDURE DIVISION.
            SET P TO ADDRESS OF B
            SET Q TO ADDRESS OF A
@@ -99,6 +99,7 @@
            MOVE N1 TO N1-E
            MOVE N2 TO N2-E
            DISPLAY "E " N1-E " " N2-E
-           DISPLAY "F " FUNCTION PB1060F(ADDRESS OF WX)
+           MOVE FUNCTION PB1060F (ADDRESS OF WX) TO FN-PB1060F-E1
+           DISPLAY "F " FN-PB1060F-E1
            STOP RUN.
        END PROGRAM PB1060M.

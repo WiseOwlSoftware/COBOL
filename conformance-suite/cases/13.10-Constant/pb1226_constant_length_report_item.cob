@@ -4,7 +4,6 @@
 *> accept: [2002, 2014]
 *> requires: [2014-A.4.10]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1226 - 13.10.3 SR11: "Data-name-1 and data-name-2, if defined in the report section, shall
       *> reference elementary report items" (ISO 13.10, 2002) - so a constant's LENGTH OF / BYTE-LENGTH OF may
@@ -27,6 +26,10 @@
        WORKING-STORAGE SECTION.
        01  KW CONSTANT AS LENGTH OF EL.
        01  KN CONSTANT AS BYTE-LENGTH OF EN OF DL.
+       01  KL-E PIC X.
+       01  KW-E PIC X.
+       01  KN-E PIC X.
+       01  KF-E PIC X.
        REPORT SECTION.
        RD  RP PAGE LIMIT IS 10 LINES.
        01  KF CONSTANT AS LENGTH OF EF.
@@ -36,5 +39,9 @@
            03  EF COLUMN 11 PIC X(KL) VALUE "QQQQQ".
        01  KL CONSTANT AS LENGTH OF EL IN RP.
        PROCEDURE DIVISION.
-           DISPLAY "KL=" KL " KW=" KW " KN=" KN " KF=" KF
+           MOVE KL TO KL-E
+           MOVE KW TO KW-E
+           MOVE KN TO KN-E
+           MOVE KF TO KF-E
+           DISPLAY "KL=" KL-E " KW=" KW-E " KN=" KN-E " KF=" KF-E
            STOP RUN.

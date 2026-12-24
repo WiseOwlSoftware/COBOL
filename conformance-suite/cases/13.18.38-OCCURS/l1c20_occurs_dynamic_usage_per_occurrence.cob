@@ -5,7 +5,6 @@
       *> accept: {from: 2014}
       *> requires: [A.3-15, A.3-23, A.4.4]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:13.18.38.4 GR1 — the USAGE clause of an OCCURS DYNAMIC
       *> (format 4) entry applies to each occurrence: every element of
@@ -55,6 +54,18 @@
        01 G3.
           05 D  PIC 9(3) OCCURS DYNAMIC FROM 3 TO 9.
        01 E     PIC -999.
+       01  FN-BYTE-LENGTH-E1 PIC X.
+       01  FN-BYTE-LENGTH-E2 PIC X.
+       01  FN-BYTE-LENGTH-E3 PIC X.
+       01  FN-BYTE-LENGTH-E4 PIC X.
+       01  FN-BYTE-LENGTH-E5 PIC X.
+       01  FN-BYTE-LENGTH-E6 PIC X.
+       01  D-E1 PIC ZZ9.
+       01  D-E2 PIC ZZ9.
+       01  D-E3 PIC ZZ9.
+       01  FN-BYTE-LENGTH-E7 PIC X.
+       01  FN-BYTE-LENGTH-E8 PIC X.
+       01  FN-BYTE-LENGTH-E9 PIC X.
        PROCEDURE DIVISION.
        MAIN.
            MOVE -5 TO P (1).
@@ -65,23 +76,35 @@
            DISPLAY "P3=[" E "]".
            MOVE P (2) TO E.
            DISPLAY "P2=[" E "]".
-           DISPLAY "PL=" FUNCTION BYTE-LENGTH(P (1))
-              " " FUNCTION BYTE-LENGTH(P (2))
-              " " FUNCTION BYTE-LENGTH(P (3)).
+           MOVE FUNCTION BYTE-LENGTH (P (1)) TO FN-BYTE-LENGTH-E1
+           MOVE FUNCTION BYTE-LENGTH (P (2)) TO FN-BYTE-LENGTH-E2
+           MOVE FUNCTION BYTE-LENGTH (P (3)) TO FN-BYTE-LENGTH-E3
+           DISPLAY "PL=" FN-BYTE-LENGTH-E1
+              " " FN-BYTE-LENGTH-E2
+              " " FN-BYTE-LENGTH-E3.
            MOVE -300 TO B (1).
            MOVE 1234 TO B (2).
            MOVE -1 TO B (3).
            SUBTRACT B (1) FROM B (3).
            MOVE B (3) TO E.
            DISPLAY "B3=[" E "]".
-           DISPLAY "BL=" FUNCTION BYTE-LENGTH(B (1))
-              " " FUNCTION BYTE-LENGTH(B (2))
-              " " FUNCTION BYTE-LENGTH(B (3)).
+           MOVE FUNCTION BYTE-LENGTH (B (1)) TO FN-BYTE-LENGTH-E4
+           MOVE FUNCTION BYTE-LENGTH (B (2)) TO FN-BYTE-LENGTH-E5
+           MOVE FUNCTION BYTE-LENGTH (B (3)) TO FN-BYTE-LENGTH-E6
+           DISPLAY "BL=" FN-BYTE-LENGTH-E4
+              " " FN-BYTE-LENGTH-E5
+              " " FN-BYTE-LENGTH-E6.
            MOVE 1 TO D (1).
            MOVE 2 TO D (2).
            MOVE 3 TO D (3).
-           DISPLAY "D=[" D (1) "][" D (2) "][" D (3) "]".
-           DISPLAY "DL=" FUNCTION BYTE-LENGTH(D (1))
-              " " FUNCTION BYTE-LENGTH(D (2))
-              " " FUNCTION BYTE-LENGTH(D (3)).
+           MOVE D (1) TO D-E1
+           MOVE D (2) TO D-E2
+           MOVE D (3) TO D-E3
+           DISPLAY "D=[" D-E1 "][" D-E2 "][" D-E3 "]".
+           MOVE FUNCTION BYTE-LENGTH (D (1)) TO FN-BYTE-LENGTH-E7
+           MOVE FUNCTION BYTE-LENGTH (D (2)) TO FN-BYTE-LENGTH-E8
+           MOVE FUNCTION BYTE-LENGTH (D (3)) TO FN-BYTE-LENGTH-E9
+           DISPLAY "DL=" FN-BYTE-LENGTH-E7
+              " " FN-BYTE-LENGTH-E8
+              " " FN-BYTE-LENGTH-E9.
            STOP RUN.

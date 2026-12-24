@@ -3532,37 +3532,6 @@
    ]
   },
   {
-   "id": "VCR-7.143",
-   "sources": [
-    "VCR-7.143"
-   ],
-   "verdict": "variant",
-   "change": "alters",
-   "title": "A sequential REWRITE of a record description shorter than the file's fixed record size: its record is integer-1 positions at 1985, the description's own size from 2002",
-   "rows-older": [
-    "1985-GR-VII.4.5.4-10"
-   ],
-   "rows-newer": [
-    "2002-GR-13.16.41.3-3"
-   ],
-   "quotes-older": [
-    [
-     "§1985:VII.4.5.4 GR10",
-     "the record referenced by record-name-1"
-    ],
-    [
-     "§1985:II.2.1.4.1",
-     "All input-output operations on the file can process only this one record size"
-    ]
-   ],
-   "quotes-newer": [
-    [
-     "§2002:13.16.41.3 GR3",
-     "The size of a record is determined by the sum of the number of bytes in all fixed length elementary items"
-    ]
-   ]
-  },
-  {
    "id": "VCR-7.144",
    "sources": [
     "VCR-7.144"
@@ -4646,7 +4615,6 @@
     "VCR-7.79",
     "VCR-7.81",
     "VCR-7.83",
-    "VCR-7.85",
     "VCR-7.88",
     "VCR-7.116",
     "VCR-7.117",
@@ -4690,7 +4658,9 @@
    "id": "VCR-not-an-edition-delta",
    "sources": [
     "VCR-7.14",
-    "VCR-7.41"
+    "VCR-7.41",
+    "VCR-7.85",
+    "VCR-7.143"
    ],
    "verdict": "not-variant",
    "class": "not-an-edition-delta",

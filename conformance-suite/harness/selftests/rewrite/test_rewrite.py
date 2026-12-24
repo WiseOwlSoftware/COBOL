@@ -218,6 +218,26 @@ def case_09a_a_free_form_program_is_read_and_written_in_free_form(expect):
            fixed_free)
 
 
+def case_09b_a_listing_shows_an_item_the_reader_cannot_class(expect):
+    program = _free(["01  K CONSTANT AS 7.", "01  B PIC 1(4)."], ['DISPLAY "K=" K.', "DISPLAY B.", "STOP RUN."])
+    given = T.given_items("t1 K X\nt1 B X(4)\n\nt2 K Z9\n")
+    expect.equal("a listing is read by test", sorted((t, n, v.picture) for t, g in given.items() for n, v in g.items()),
+                 [("t1", "B", "X(4)"), ("t1", "K", "X"), ("t2", "K", "Z9")])
+    got = T.rewrite(program, given=given["t1"])
+    expect("each listed item goes through its item", all(x in got for x in (
+        "MOVE K TO K-E", 'DISPLAY "K=" K-E.', "MOVE B TO B-E", "DISPLAY B-E.", "01  K-E PIC X.", "01  B-E PIC X(4).")), got)
+    shown = T.rewrite(_free(["01  N PIC 9."], ['DISPLAY "D=" FUNCTION DBL (N) FUNCTION OTHER (N).', "STOP RUN."]),
+                      given=T.given_items("t3 FUNCTION.DBL Z9\n")["t3"])
+    expect("a listed function's result goes through its item, another function stays", "MOVE FUNCTION DBL (N) TO FN-DBL-E1" in shown
+           and 'DISPLAY "D=" FN-DBL-E1 FUNCTION OTHER (N).' in shown and "FN-DBL-E1 PIC Z9." in shown, shown)
+    try:
+        T.given_items("t1 K\n")
+        said = None
+    except ValueError as e:
+        said = str(e)
+    expect("a line of another shape is refused by its number", said is not None and "line 1" in said, said)
+
+
 def _free(data, proc):
     """A free-form program: its header names the format, its text starts in column 1."""
     return ("*> source-format: free\nIDENTIFICATION DIVISION.\nPROGRAM-ID. P1.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n"
@@ -299,8 +319,8 @@ def case_09b_a_refusing_run_probe_is_reported_by_its_own_reason(expect):
     echo.write_text("OUT, ERR, CODE = ' '.join(__import__('sys').argv[1:]), '', 0\n" + maker, encoding="utf-8", newline="\n")
     free_program = root / "f.cob"
     free_program.write_text("*> source-format: free\nx", encoding="utf-8", newline="")
-    expect("a free-form program is compiled as free form", T.probe_runner(work, echo)(free_program, "2002", [], None)
-           .endswith("f.cob -- --source-format free"), T.probe_runner(work, echo)(free_program, "2002", [], None))
+    expect("a free-form program's form is left to run_probe, which reads it from the header", T.probe_runner(work, echo)(free_program, "2002", [], None)
+           .endswith("f.cob"), T.probe_runner(work, echo)(free_program, "2002", [], None))
     expect("a fixed-form program is compiled as the compiler's default, fixed form",
            T.probe_runner(work, echo)(program, "85", [], None).endswith("t.cob"),
            T.probe_runner(work, echo)(program, "85", [], None))
