@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// scope of the declarative", the second condition at COBOL-2023 only (§2014:14.6.12.1.1 GR1, §2002:14.5.12.1.1 GR1). The emitted <c>__RunUse</c> opens a record with <c>EnterDeclarative</c>, asks
 /// <c>DeclarativeNotNormal</c> when the range falls off its end, and closes it in a <c>finally</c>; the fatal raise
 /// funnel (<c>Set(…, fatal: true)</c>) and an executed RESUME (<c>MarkDeclarativesNotNormal</c>) are the two marks. These drive the engine directly, because the golden
-/// <c>2002/pb1122_declarative_fatal_in_scope_merge</c> can only show the consumer's end of it.
+/// <c>conformance:cases/14.6.13.1.2-Normal-completion-of-a-declarative-procedure/pb1122_declarative_fatal_in_scope_merge</c> can only show the consumer's end of it.
 /// </summary>
 public sealed class DeclarativeActivationRecordTests
 {

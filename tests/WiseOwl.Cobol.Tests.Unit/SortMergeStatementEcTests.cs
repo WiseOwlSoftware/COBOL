@@ -14,7 +14,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>the EC-SORT-MERGE statement conditions at their <see cref="CobolSort"/> raise sites,
-/// the runtime half the golden <c>2002/pb1036_sort_merge_statement_ec</c> cannot isolate: which condition wins when
+/// the runtime half the golden <c>conformance:cases/13.18.43-RECORD/pb1036_sort_merge_statement_ec</c> cannot isolate: which condition wins when
 /// two are detected by one statement (docs/CONFORMANCE.md §3 D-SMA), that a raise leaves the statement's action
 /// undone, and that checking off keeps the lenient behaviour byte for byte. Each test uses its own sort-merge
 /// file name — the store is keyed by name — and restores every flag it sets.</summary>

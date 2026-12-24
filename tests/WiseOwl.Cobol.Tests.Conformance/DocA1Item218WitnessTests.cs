@@ -22,7 +22,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// abnormally" (after a format 1 USE procedure, which names no exception-name, so rule 5 does not select it,
 /// and there is no PROPAGATE directive for rule 6).</item>
 /// </list>
-/// <para>The unchecked arm (continue) is pinned by conformance:{85,2002,2014,2023}/pb344_use_mode_read_exception.
+/// <para>The unchecked arm (continue) is pinned by conformance:cases/14.9.49-USE/pb344_use_mode_read_exception_85 and conformance:cases/14.9.49-USE/pb344_use_mode_read_exception_2002 and conformance:cases/14.9.49-USE/pb344_use_mode_read_exception_2014 and conformance:cases/14.9.49-USE/pb344_use_mode_read_exception_2023.
 /// A checked declarative that ends in RESUME witnesses nothing of this item: its continuation is fixed for every
 /// implementation by §2023:14.9.33.4 GR2a and rule 5 NOTE 2, and control never returns to the input-output control
 /// system, which is where the §2023:9.1.13.1 implementor choice is made.</para>

@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// <summary>
 /// The standard class BASE (ISO/IEC 1989:2023 §16). The end-to-end run over New and
 /// FactoryObject through every receiver form (class-name, FACTORY OF reference, SELF in an inherited factory
-/// method, a reference described BASE, a universal reference) is the golden <c>2002/pb1548_standard_class_base</c>;
+/// method, a reference described BASE, a universal reference) is the golden <c>conformance:cases/16.2.1-New-method/pb1548_standard_class_base</c>;
 /// the class-name refusal and the inline refusal are the negatives <c>pb1548-new-without-base</c> and
 /// <c>pb1548-inline-new-active-class</c>. These cases pin the arms the goldens do not reach: New refused through
 /// each OTHER §2023:14.9.23.3 receiver rule, the REPOSITORY requirement, the §2023:12.3.8.4 GR6 precedence of a group-defined

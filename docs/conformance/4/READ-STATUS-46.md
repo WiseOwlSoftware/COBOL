@@ -14,4 +14,4 @@ order: 25
 > §2023:9.1.12's input-output exception processing (a USE declarative, then the end of the READ). GnuCOBOL and IBM
 > Enterprise COBOL take the AT END phrase for the at end condition only. The status→condition table is written
 > once, in `CodeGen/Verbs/IoStatusClass.cs` (guarded by `IoStatusClassDriftTests`), and the determination is
-> pinned on all three organizations — both emitter arms — by `85/pb810_read_46_takes_no_at_end`.
+> pinned on all three organizations — both emitter arms — by `conformance:cases/14.9.30-READ/pb810_read_46_takes_no_at_end`.

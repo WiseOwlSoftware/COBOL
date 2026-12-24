@@ -28,6 +28,6 @@ order: 15
 > golden printing **six** footing lines reading LINAGE-COUNTER 45, 46, 47, 48, 49 and **50**. Under the literal
 > reading the fifth of those writes would overflow and reset the counter, and the sixth would report 1 against a
 > required 50. That golden is `tests/nist/valid/SQ201M.txt` and it is green in this tree. Pinned by
-> `2023/pb686_linage_gr26_boundary` and its `85/pb686_linage_gr26_boundary_85` edition twin (the discriminating
+> `conformance:cases/13.18.34-LINAGE/pb686_linage_gr26_boundary` and its `conformance:cases/13.18.34-LINAGE/pb686_linage_gr26_boundary_85` edition twin (the discriminating
 > lines are `F3 EOP / LC=004` and `N3 NO-EOP / LC=004`), and by
 > `LinageConformanceTests.Gr26ab_CounterEqualsBody_IsFootingEopNotOverflow`.

@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// shall be of the same length as the corresponding argument" for a program the activating element has no
 /// program-specifier for, rule 2 for one it has; §2023:14.8.2.2's group rules, the object-reference and class-pointer rules on
 /// both lanes) and <see cref="BoundaryItem.ReturningViolation"/> for a RETURNING pair (§2023:14.8.3). The corpus goldens
-/// <c>2002/pb165_dynamic_call_description_check</c> (rule 1) and <c>2002/pb165_repository_prototype_description_check</c>
+/// <c>conformance:cases/14.8.2.3.2-Elementary-items-passed-by-reference/pb165_dynamic_call_description_check</c> (rule 1) and <c>conformance:cases/14.8.2.3.2-Elementary-items-passed-by-reference/pb165_repository_prototype_description_check</c>
 /// (rule 2) witness the same tables end to end; this pins each row where a regression names it.
 /// </summary>
 public sealed class BoundaryItemConformanceTests

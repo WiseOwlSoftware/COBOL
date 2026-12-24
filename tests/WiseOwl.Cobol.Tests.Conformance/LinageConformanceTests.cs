@@ -445,7 +445,7 @@ public sealed class LinageConformanceTests
              // end-of-page (counter stays), and overflow (GR26a) fires only when the positioning actually PASSES
              // the body (counter then resets to 1, GR7c4). ⛔ THIS EXPECTATION IS A DETERMINATION, NOT A LITERAL
              // RULE — if it ever goes red, read the determination before touching the connector. The corpus twin
-             // 2023/pb686_linage_gr26_boundary (+ its 85 edition twin) covers the same boundary on the OTHER arm
+             // conformance:cases/13.18.34-LINAGE/pb686_linage_gr26_boundary (+ its 85 edition twin) covers the same boundary on the OTHER arm
              // of the FOOTING dispatch, where no FOOTING phrase is present at all.
     public void Gr26ab_CounterEqualsBody_IsFootingEopNotOverflow()
         => AssertSpec(Program("LINAGE IS 5 LINES WITH FOOTING AT 4", "", """

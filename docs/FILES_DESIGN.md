@@ -294,7 +294,7 @@ temporary's picture `9(n)V9(m)` and the **maximum meaningful value** of arithmet
 period, GR4b's "attempts as specified in General rule 2" performs none, and the closing paragraph lands the
 conflict's own status — the same answer GR4a gives for a zero or negative expression. `RETRY FOR 0 SECONDS` and
 `RETRY FOR 30 SECONDS` are thus correct **by one rule** rather than by a special case, which is the observable form
-of the determination and is exercised as such in `2023/delete_file_sharing` (`DELSC0` / `DELSC30`). ⚠ The value's
+of the determination and is exercised as such in `conformance:cases/9.1.13.9-File-sharing-conflict-condition-with-unsuccessful/delete_file_sharing` (`DELSC0` / `DELSC30`). ⚠ The value's
 original ground was that no holder can release during a wait. That holds for the run unit's own connectors only, as
 the paragraph above shows. The value itself is letter-legal and is kept, and revising it is the owner's decision.
 Until then SECONDS is the one form that does not wait for an outside holder. The determinations are
@@ -873,7 +873,7 @@ paragraph (an APPLY COMMIT clause may follow the SAME clause), SR7 in `BindOpen`
 `FileLockBinder.ScreenLockPhraseAgainstAutomatic` (the one screen every lock phrase passes) and UNLOCK in
 `BindUnlock`. §2023:12.4.6.4.4 GR3, the family's seventh member, is a general rule about an ACTIVE clause's sharing at run
 time, and no APPLY COMMIT clause is ever active here in either lane. Witness: `ApplyCommitSubjectRuleTests`, which
-compiles each `negative/apply-commit-*` fixture under `--permissive`.
+compiles each `conformance:cases/*/apply-commit-*` fixture under `--permissive`.
 ### D14. ISO §2023:14.9.27.4 Table 19 is a STRUCTURE, and it arbitrates EVERY OPEN — not only the connectors that declared a SHARING clause.
 
 **The rule.** §2023:9.1.15 puts the gate on the physical file, not on the connectors that opted in: *"Before access
@@ -1121,8 +1121,8 @@ SUPPLIED §2023:14.9.30.3 SR3: `FileLockBinder.CheckRecordLockPhrase`'s summary 
 WITH LOCK are mutually exclusive" while its body tested only SR4's automatic-locking condition, so the
 forbidden pair was rejected by the collapse and by nothing else. Splitting the brackets without landing a real
 SR3 check in the same change set would have opened that hole; `CheckIgnoringLock` -> COBOL1818 is the check,
-and `negative/pb331-read-ignoring-with-lock` is its witness, paired with the permitted-pair positive
-`2002/pb331_read_lock_brackets`. ⚠ SR3's "the LOCK phrase" is WITH LOCK and NOT WITH NO LOCK: §2023:14.9.30.4 GR11b
+and `conformance:cases/14.9.30-READ/pb331-read-ignoring-with-lock` is its witness, paired with the permitted-pair positive
+`conformance:cases/14.9.30-READ/pb331_read_lock_brackets`. ⚠ SR3's "the LOCK phrase" is WITH LOCK and NOT WITH NO LOCK: §2023:14.9.30.4 GR11b
 names "the NO LOCK phrase" and GR11 d) "the LOCK phrase" as different phrases in the same statement.
 
 **One optional word came with the measurement.** Page 722 underlines ADVANCING and LOCK and NOT ON
@@ -1477,7 +1477,7 @@ the rest of that method and splitting a guard from its report would leave the re
 has already refused; its citation was §2023:12.4.5.7.1, the clause's descriptive General paragraph, and is now SR8.
 The traceability row `SR-12.4.5.2-8` names both sites.
 
-`conformance:negative/pb699-*`, `pb742-*` and `pb743-*` pin each rule on an OPEN/CLOSE-only program at all four
+`conformance:cases/*/pb699-*`, `pb742-*` and `pb743-*` pin each rule on an OPEN/CLOSE-only program at all four
 editions; `conformance:wiseowl/cases/_unassigned/pb699_legal_key_clauses` and `pb742_legal_entry_formats_85` are the over-rejection twins
 (the second adds a plain sequential file with no key clause, and a LEGAL Format-4 sort-merge entry, which the
 absence of an `if (file.IsSortMerge) return;` guard protects by construction) (a GROUP prime key reached through an `IN`
@@ -1777,7 +1777,7 @@ unsuccessful WRITE inside its loop and ends the file's processing on the boundar
 MERGE GR12 paragraph names (*"On the first attempt to write outside the externally defined boundaries of the
 file … the processing of the file is terminated"*). One hook after the CLOSE, the former shape, read the
 CLOSE's status for all three and ran no declarative for a failed retrieval whose CLOSE succeeded. Witness:
-`2023/pb837_sort_implicit_io_status` ('61' → '47' for SORT and MERGE USING, where the fatal '47' ends the
+`conformance:cases/14.9.24-MERGE/pb837_sort_implicit_io_status` ('61' → '47' for SORT and MERGE USING, where the fatal '47' ends the
 statement; one '71' for a LINE SEQUENTIAL GIVING file, which ends the SORT too).
 
 **Each hook is followed by its DISPOSITION — one table, `SortEmitter.RuleFor`.** A hook alone
@@ -1801,7 +1801,7 @@ normally (GR7 a), GR12 b)) are 2002 text with no 1985 counterpart, so at `--std 
 closed as if by CLOSE (§1985:XI.4.1.4 GR11c; `DialectBehavior.MergeTerminatesOnUnhandledNonfatalTransfer`, VCR row
 7.139; D-SORT-IMPLICIT-TRANSFERS (e)).
 The hook is reached from ONE place in the emitter. Witness:
-`2002/pb993_sort_merge_transfer_termination` (nine legs, one per cell family).
+`conformance:cases/14.9.40-SORT/pb993_sort_merge_transfer_termination` (nine legs, one per cell family).
 
 **Before the table, the question every explicit I-O statement asks (DOC-A.1-103).** The table is what
 a CONTINUED run unit does with the SORT/MERGE; whether the run unit continues is §2023:9.1.13.1's implementor choice, and
@@ -1817,7 +1817,7 @@ EC-I-O checking the `__IoCheckEc` hook's `__verbRule` keeps the enabled-and-unha
 (§2023:14.6.13.1.3 GR2), so the returned condition also requires the raised condition's mask bit to be clear.
 A hook that suppressed the question for every as-if statement would let `SORT … USING` a missing file
 skip its output procedure and the program carry on. Witnesses: `DocA1Item103WitnessTests` (SORT USING, MERGE
-USING, SORT GIVING; the checked control) and `85/pb2700_sort_merge_missing_using_covered` (the covered arms).
+USING, SORT GIVING; the checked control) and `conformance:cases/14.9.24-MERGE/pb2700_sort_merge_missing_using_covered` (the covered arms).
 
 **A SUCCESSFUL as-if READ or WRITE is a READ or WRITE too: it stores its status and offers EC-I-O-WARNING**
 §2023:9.1.13.1 sets the I-O status *"during the execution of a CLOSE, DELETE, OPEN, READ, REWRITE, START, UNLOCK
@@ -1831,7 +1831,7 @@ halves for the retrieval and the write: the store is emitted per record only for
 (`EcEmitter.IoMaskFor`, the predicate `EmitUseHook`'s own `successArm` asks, so the guard and the hook cannot
 disagree), behind one `IoStatusClass.Warning` test, so a clean transfer of a file with no EC-I-O checking pays one
 status assignment per record at most and no hook call. The plain `USE AFTER EXCEPTION` declarative still runs only
-on an unsuccessful status (§2023:14.9.49.4 GR6). Witness: `2023/pb749_sort_implicit_statement_status` (a LINE SEQUENTIAL
+on an unsuccessful status (§2023:14.9.49.4 GR6). Witness: `conformance:cases/12.4.5.8-FILE-STATUS/pb749_sort_implicit_statement_status` (a LINE SEQUENTIAL
 USING file whose as-if READ is '06': the declarative runs during the SORT, once, and sees `06` in the FILE STATUS
 item). The GIVING WRITE arm emits the same two halves but no runtime in this compiler produces a nonzero successful
 WRITE status for a sequential file; the keyed '02' case is not produced (keyed USING/GIVING is refused today).
@@ -1851,7 +1851,7 @@ record size varies (nothing fixed to fill to), it is LINE SEQUENTIAL (§2023:14.
 so the connector's own fit-and-trim owns its shape), or the returned record carries an extent table (a
 variable-length group, whose D-FRA (vi) fixed form pads each member itself). The printed SORT GR16 a) / b) say
 file-name-2 where the rule's lead-in names the GIVING file (file-name-3; the MERGE twin names file-name-4): a slip of
-the standard, read against the GIVING file. Witness: `2002/pb1140_sort_merge_short_record_fill`.
+the standard, read against the GIVING file. Witness: `conformance:cases/14.9.24-MERGE/pb1140_sort_merge_short_record_fill`.
 
 ### D23. The implicit MOVE of a `… FROM` / `… INTO` phrase is BOUND by the MOVE binder, as a sub-statement of the I-O node — never synthesized in the emitter.
 
@@ -2824,7 +2824,7 @@ A process-wide registry keyed by external name (with an Area discriminator for r
 - Record length mismatch on READ (a fixed file whose physical record differs from the FD size) gives status 04; add for conformance since the legacy pads silently.
 - LINE SEQUENTIAL: newline-framed, TrimEnd on WRITE, pad or truncate on READ (from 2023; before it a line-framed file keeps the record rules: the RECORD DELIMITER paragraph above), LastRecordLength is the line length; status **06 and 09 are both implemented** — 06 is the GR15 over-length truncation (the file position indicator keeps the unread remainder, NOTE 3), 09 the GR16 character-set warning below. LINE SEQUENTIAL itself is a COBOL-2023 introduction; see Per-edition gating.
 - **The LINE SEQUENTIAL CHARACTER SET is ONE set behind FOUR rules** (`LineSequentialCharacterSet`). Annex A.1 item 115 makes the set a REQUIRED, documented determination and the standard names it from four places: 14.9.30.4 GR16 / 9.1.13.2 item 7 (a SUCCESSFUL READ whose record area holds a non-member ⇒ '09', the record still delivered), 14.9.51.4 GR23 (WRITE ⇒ unsuccessful, '71'), 14.9.35.4 GR17 d) (REWRITE ⇒ unsuccessful, '71') and 9.1.13.10 item 1 (both write directions leave the record area — and the medium — unchanged). **The determination is: every character at code point U+0020 or above is a member; the C0 controls below it are not** (derivation and the GnuCOBOL survey at `docs/CONFORMANCE.md` DOC-A.1-115). Design consequences: (a) the set lives in ONE type and the connector reaches it through ONE predicate, `SequentialConnector.RecordAreaOutsideLineCharacterSet`, so the read arm and both write entry points (`Write`, `WriteAdvancing`) cannot diverge — a private CR/LF test on one entry point would leave the others without an arm; (b) the subject is the RECORD AREA, tested CHARACTER-wise, so a national record area is read two bytes at a time as UTF-16BE exactly as `FitRecord`/`TrimRecordEnd` pad and trim it (a byte-wise test would refuse every national line sequential record); (c) GR16 is stated after GR15 and asks only that the read be successful, so '09' is the status that lands even on a truncated ('06') read.
-- **The RECORD-AREA CATEGORY flag (`NationalRecordArea`) is set from ANY of the FD's record descriptions, not from the widest one.** 13.18.33.4 GR3 — "Multiple level 1 entries subordinate to a FD or SD entry represent implicit redefinitions of the same area" — makes them all descriptions of ONE area, and 14.9.51.4 GR21/GR22 key the trailing-space rule on *record-name-1*, so a WRITE naming the national record must shed national spaces whatever a sibling description says. Keying on the widest description alone would silently answer "alphanumeric" for `01 R PIC N(4). 01 B PIC X(8).`, so that FD's WRITE would shed one 0x20 with `string.TrimEnd` and leave a seven-byte line ending in half a national position; the READ then re-padded alphanumerically to the same eight bytes, so the golden that was meant to pin the national fill never exercised it. ⛔ The flag is the AREA's category only (`FileModel.RecordAreaIsNational`, §2023:14.9.30.4 GR15), never a WRITE's: GR21/GR22 (14.9.51.4) and GR17 c) (14.9.35.4) key on *record-name-1*, so the statement carries its own category (`FileModel.IsNationalRecord` of the record it names, rendered as `nationalRecord: true` on `CobolFile.WriteShared` / `RewriteShared`) and the connector's trailing-space strip (`TrimRecordEnd`, which GR22's DEPENDING phrase also disables), space fill, character-set screen and on-medium encoding of a written record take that parameter and never read the flag. An FD carrying both a national and an alphanumeric record description therefore writes each as what it is (golden `2023/pb1191_line_sequential_record_category`); `IsNationalRecord` is the one answer to "is this record description national?" behind the SORT fill, the area flag and the statement's category.
+- **The RECORD-AREA CATEGORY flag (`NationalRecordArea`) is set from ANY of the FD's record descriptions, not from the widest one.** 13.18.33.4 GR3 — "Multiple level 1 entries subordinate to a FD or SD entry represent implicit redefinitions of the same area" — makes them all descriptions of ONE area, and 14.9.51.4 GR21/GR22 key the trailing-space rule on *record-name-1*, so a WRITE naming the national record must shed national spaces whatever a sibling description says. Keying on the widest description alone would silently answer "alphanumeric" for `01 R PIC N(4). 01 B PIC X(8).`, so that FD's WRITE would shed one 0x20 with `string.TrimEnd` and leave a seven-byte line ending in half a national position; the READ then re-padded alphanumerically to the same eight bytes, so the golden that was meant to pin the national fill never exercised it. ⛔ The flag is the AREA's category only (`FileModel.RecordAreaIsNational`, §2023:14.9.30.4 GR15), never a WRITE's: GR21/GR22 (14.9.51.4) and GR17 c) (14.9.35.4) key on *record-name-1*, so the statement carries its own category (`FileModel.IsNationalRecord` of the record it names, rendered as `nationalRecord: true` on `CobolFile.WriteShared` / `RewriteShared`) and the connector's trailing-space strip (`TrimRecordEnd`, which GR22's DEPENDING phrase also disables), space fill, character-set screen and on-medium encoding of a written record take that parameter and never read the flag. An FD carrying both a national and an alphanumeric record description therefore writes each as what it is (golden `conformance:cases/14.9.51-WRITE/pb1191_line_sequential_record_category`); `IsNationalRecord` is the one answer to "is this record description national?" behind the SORT fill, the area flag and the statement's category.
 - CODE-SET translates only character (alphanumeric and DISPLAY-numeric digit) bytes, not COMP or COMP-3 binary fields (13.18.13); the default is the native ASCII set.
 - LINAGE:
   - **⛔ A LOGICAL PAGE IS A PHYSICAL LAYOUT, NOT A COUNTER**. 13.18.34.4 GR1 — "the logical page size is the sum of the values referenced by each phrase except the FOOTING phrase" — makes the logical page *top margin + page body + bottom margin*; GR4 and GR5 name those margins as lines OF that page; GR8 — "each logical page is contiguous to the next with no additional spacing provided" — lays the pages end to end on the medium. GR8 forbids spacing ADDITIONAL to the logical page; it does not delete the margins the page is defined to contain, and reading it that way would leave GR4 and GR5 with no content at all, make GR1's "sum … except the FOOTING phrase" a sum of one term, and made 14.9.51.4 GR25 g) / GR26 a) — "the device is repositioned to the first line that may be written on the next logical page" — a bare `\f` or a one-line advance.
@@ -2840,7 +2840,7 @@ A process-wide registry keyed by external name (with an Area discriminator for r
     **The absent FOOTING phrase is ABSENT in the model, not zero.** `LinagePage.Footing` is `int?` and `SequentialIoEmitter.LinageOpExpr` renders `null` for an omitted phrase; TOP and BOTTOM stay `int` because GR1 says their values ARE zero when absent, so only FOOTING had two facts in one slot. With 0 encoding "absent", GR6 b) 2 could never be applied and a specified `WITH FOOTING AT` holding 0 silently took GR1's no-end-of-page reading — the program ran to completion printing NO-EOP where the footing area was written into. The `_footing > 0` guard on the GR26 b) arm is now `_footing is { } f`, a test of PRESENCE.
     **A violation is an exception condition, not a process kill.** GR6 b) 2 spells out three consequences and all three are realized: LINAGE-COUNTER is set to 0, the page model is discarded, and a latch (`LinageControl.Broken`) holds until CLOSE so *"all subsequent WRITE statements referencing the file cause the EC-I-O-LINAGE exception condition to continue to exist"* — a latched WRITE returns before the record reaches the medium and before GR12's release. The latch is a SEPARATE bit from `HasLogicalPage`: read off the zeroed page model, every later write would take the no-LINAGE print-stream arm and SUCCEED. Both WRITE entries carry the check, because a plain WRITE on a LINE SEQUENTIAL LINAGE file does not route through `WriteAdvancing` (the two-arm dispatch this connector has been bitten by twice). The statement is ABANDONED where GR6 b) 2 abandons it — *"it continues with the statement following the WRITE statement"* — so an AFTER write never presents its record and a BEFORE write keeps the line it had already presented on the page whose values were still valid (GR25 e) puts the presentation first) but does not release it.
     **The raise itself is NOT made in the connector.** The connector reports an unsuccessful I-O status `'90'` (§2023:9.1.13.11's implementor-defined value; docs/CONFORMANCE.md §7 **DOC-A.1-110**) together with the exception-NAME GR6 b) 2 gives it, through `FileConnector.SetIoCondition` — and the ONE EC-I-O channel every other I-O condition already uses, the emitted `__IoCheckEc` hook after the verb, owns the USE format-1 and format-3 tiers, the exception-checking PERFORM frames and the fatal default. **The name has to travel beside the status** because §2023:9.1.13.1's status→EC correspondence has no entry for EC-I-O-LINAGE and would read a `'9x'` as EC-I-O-IMP; `FileConnector.IoConditionName` carries it, the one `Status` setter clears it so it cannot outlive its operation, and `FileRegistry.IoConditionName` is the one place the named condition and the correspondence are combined. `ExceptionCatalog.IoMaskNames` gained EC-I-O-LINAGE (append-only — the mask is a compile-time integer) so `>>TURN EC-I-O-LINAGE CHECKING ON` reaches a statement's mask.
-    **The OPEN stays open from 2002; at `--std 85` it is refused and the file is not open** (`DialectBehavior.LinageViolatingOpenLeavesFileOpen`, VCR row 7.84). From 2002 a violation at the OPEN OUTPUT completion replaces the OPEN's STATUS only: GR6 b) 2's *"until the file is closed"* and *"all subsequent WRITE statements referencing the file"* both presuppose an open file connector, and the CLOSE is what ends the regime (`LinageControl.EndLinagePage` clears the latch with the page). §1985:VII.3.7.4 GR2 and GR3 have only the value rules, the implementor's '90' is a 9x of §1985:VII.1.3.5 GR5 (an unsuccessful statement) and §1985:VII.4.3.4 GR1 makes only a successful OPEN put the file in an open mode, so at 85 `FileRegistry.SharedOpenAttempt` asks `SequentialConnector.RefuseOpenForLinage` (the same `LinageControl.LinageValuesConform` predicate `LinageControl.EvaluateLinage` applies) BEFORE the connector's OPEN body: nothing is opened, created or truncated, the OPEN answers '90' with EC-I-O-LINAGE, a second OPEN of the file meets the same violation ('90', never '41'), a WRITE answers '48' and a CLOSE '42'. The '90' of an OPEN is the only 9x the connector's OPEN answers, on a sequential file's OPEN OUTPUT ('91' is a WRITE or REWRITE's, `FileStatusCode.CharacterWithoutByteImage`; '9A' a record statement's whose key a locale sequence does not order, `FileStatusCode.KeyOutsideLocaleSequence`; '9B' that of any statement an operand's condition ended before the connector was called, `FileStatusCode.OperandCondition`). Goldens `2023/pb526_linage_ec_condition` (2002 and 2023: the continuation, reachable with no construct newer than 1985 since the status and the format-1 declarative carry it), `85/pb526_linage_ec_condition_85` and `VII.4.3@1985-OPEN-STATEMENT/pb5845_linage_open_refused_85` (the 85 arm) and `2023/pb526_linage_ec_checking` (the `>>TURN` path, where FUNCTION EXCEPTION-STATUS proves the name is EC-I-O-LINAGE and not EC-I-O-IMP).
+    **The OPEN stays open from 2002; at `--std 85` it is refused and the file is not open** (`DialectBehavior.LinageViolatingOpenLeavesFileOpen`, VCR row 7.84). From 2002 a violation at the OPEN OUTPUT completion replaces the OPEN's STATUS only: GR6 b) 2's *"until the file is closed"* and *"all subsequent WRITE statements referencing the file"* both presuppose an open file connector, and the CLOSE is what ends the regime (`LinageControl.EndLinagePage` clears the latch with the page). §1985:VII.3.7.4 GR2 and GR3 have only the value rules, the implementor's '90' is a 9x of §1985:VII.1.3.5 GR5 (an unsuccessful statement) and §1985:VII.4.3.4 GR1 makes only a successful OPEN put the file in an open mode, so at 85 `FileRegistry.SharedOpenAttempt` asks `SequentialConnector.RefuseOpenForLinage` (the same `LinageControl.LinageValuesConform` predicate `LinageControl.EvaluateLinage` applies) BEFORE the connector's OPEN body: nothing is opened, created or truncated, the OPEN answers '90' with EC-I-O-LINAGE, a second OPEN of the file meets the same violation ('90', never '41'), a WRITE answers '48' and a CLOSE '42'. The '90' of an OPEN is the only 9x the connector's OPEN answers, on a sequential file's OPEN OUTPUT ('91' is a WRITE or REWRITE's, `FileStatusCode.CharacterWithoutByteImage`; '9A' a record statement's whose key a locale sequence does not order, `FileStatusCode.KeyOutsideLocaleSequence`; '9B' that of any statement an operand's condition ended before the connector was called, `FileStatusCode.OperandCondition`). Goldens `conformance:cases/9.1.13.11-Implementor-defined-condition-with-unsuccessful-completion/pb526_linage_ec_condition` (2002 and 2023: the continuation, reachable with no construct newer than 1985 since the status and the format-1 declarative carry it), `conformance:cases/13.18.34-LINAGE/pb526_linage_ec_condition_85` and `VII.4.3@1985-OPEN-STATEMENT/pb5845_linage_open_refused_85` (the 85 arm) and `conformance:cases/13.18.34-LINAGE/pb526_linage_ec_checking` (the `>>TURN` path, where FUNCTION EXCEPTION-STATUS proves the name is EC-I-O-LINAGE and not EC-I-O-IMP).
   - Conformance net: `LinageConformanceTests.cs` (per-GR: GR7c1–c4/GR7d, GR26a/b discrimination incl. c==B, GR6b1/2/3 timing, GR1 no-footing, qualified/ambiguous register, ADVANCING 0, SR13/18/19) — **plus the `Bytes_*` group, which reads the produced FILE** through `WiseOwlCobolCompiler.CompileRunAndReadFile` (margins + overflow, the zero-margin identity, AFTER and BEFORE ADVANCING PAGE, the BEFORE-phrase overflow ordering, and the LINE SEQUENTIAL arm). ⛔ That group exists because the rest of the class can only see stdout, and a rule about WHERE ON THE MEDIUM a record lands is invisible there — so a wrong margin placement stays green in the class. The corpus twins are `conformance-suite/cases/13.18.34-LINAGE/pb523_linage_margins_on_the_medium.cob` (writes two files, reads them back AS LINE SEQUENTIAL so each DISPLAYed index is a physical line number) and `conformance-suite/cases/13.18.34-LINAGE/pb523_linage_margins_on_the_medium_85.cob` (LINE SEQUENTIAL is 2023-only, so the 85 twin reads the medium one character at a time and checks the file length and each record's byte offset).
 - On-disk framing: a fixed record-sequential file is contiguous; a variable record-sequential file uses a 4-byte little-endian length prefix per record; a relative or indexed file is the keyed store engine's paged store, each record the same framed value under its key in a B+ tree (an empty relative record number is no entry).
 - DELETE FILE statement (14.9.10 Format 2): delete the host path and reset the in-memory map. A present file that is deleted gives 00 and an absent file gives 05 — BOTH successful (14.9.10 GR14/GR20); the error paths are 41 (the connector is still open, GR13), 62 (the physical file is open by another connector, GR15), and 37 (insufficient authority or the storage medium forbids deletion, GR16/GR17). A missing file is NEVER 35 — 35 is an OPEN-only status.
@@ -2893,7 +2893,7 @@ A process-wide registry keyed by external name (with an Area discriminator for r
   itself the rule**: the absent-OPTIONAL arm is an unsuccessful READ that arms the '46' poison, which is exactly
   what makes '10' apply only to a READ "attempted for the first time" — write the arms the other way and the
   '46' branch below is unreachable for the life of the open mode. Three private copies of this chain, all three
-  in the wrong order, is the defect shape; the goldens are `tests/conformance/{2023,85}/pb336_optional_absent_read_46*`.
+  in the wrong order, is the defect shape; the goldens are `conformance:cases/*/pb336_optional_absent_read_46*`.
   The random-side guard is deliberately NOT the
   sequential one: GR21 opens "For a sequential READ statement" so a random READ never yields '46', and item 3 b)
   has no "first time" qualifier so every random READ on an absent optional file is '23' — but the failed random
@@ -2956,8 +2956,8 @@ rows; derive 85↔2002 gating from the 2002 standard / the ISO2023_CONFORMANCE_P
   RelativeReadPreviousAfterOpenComparesFpi, Edition)` (VCR row 7.123) and below 2023 seeks the last
   record at most the indicator, so a file whose lowest record is RRN 5 is at end ('10') for the PREVIOUS that follows
   the OPEN, while a START's indicator names an existing record and PREVIOUS still returns it. Both legs are asserted —
-  `conformance:{2002,2014,2023}/pb334_read_previous_sequential` and
-  `conformance:{2002,2014,2023}/pb343_read_previous_relative`; the relative golden's SPARSE-file
+  `conformance:cases/14.9.30-READ/pb334_read_previous_sequential_2002 and conformance:cases/14.9.30-READ/pb334_read_previous_sequential_2014 and conformance:cases/14.9.30-READ/pb334_read_previous_sequential_2023` and
+  `conformance:cases/14.9.30-READ/pb343_read_previous_relative_2002 and conformance:cases/14.9.30-READ/pb343_read_previous_relative_2014 and conformance:cases/14.9.30-READ/pb343_read_previous_relative_2023`; the relative golden's SPARSE-file
   phase (S1) is where the editions differ.
   ⚠ **The INDEXED leg IS gated, and the `<=2014` answer is the ordinary comparison, not the first record**
   . `IndexedConnector.SelectSequentialRecord` asks
@@ -2970,7 +2970,7 @@ rows; derive 85↔2002 gating from the 2002 standard / the ISO2023_CONFORMANCE_P
   unless a record's key IS that lowest value, which the standard's own NOTE records ("normally get an at end
   condition for indexed"). Deriving the rule from Annex E.2 item 22's justification alone, before
   the 2002 and 2014 text, would answer the first existing record. Asserted by
-  `conformance:{2002,2014,2023}/pb344_read_previous_indexed` (P5, the LOW-VALUES key, differs by edition; P1 is
+  `conformance:cases/14.9.30-READ/pb344_read_previous_indexed_2002 and conformance:cases/14.9.30-READ/pb344_read_previous_indexed_2014 and conformance:cases/14.9.30-READ/pb344_read_previous_indexed_2023` (P5, the LOW-VALUES key, differs by edition; P1 is
   at end at all three; P2/P3/P4 are the controls).
 - ⛔ **The OPEN-MODE USE-declarative tier is EDITION-INVARIANT — and that is a DETERMINATION, not an
   omission** (`VERSION_CHANGE_REFERENCE` rows 25 and 26; Annex E.2 item 19 a)/b)). §2023:14.9.49.4
@@ -2989,7 +2989,7 @@ rows; derive 85↔2002 gating from the 2002 standard / the ISO2023_CONFORMANCE_P
   "INPUT DECLARATIVE NOT EXECUTED" against ANSI X3.23-1985 VII-2 1.3.5 / VII-51 4.6.4(5) — and the guard made
   those five programs RED on CI while every local gate was green. Both tiers therefore
   run at every edition, the generated selector carries no edition condition, and the USE hook takes no
-  which-verb argument. Asserted by `conformance:{85,2002,2014,2023}/pb344_use_mode_invalid_key` and
+  which-verb argument. Asserted by `conformance:cases/14.9.30-READ/pb344_use_mode_invalid_key_85 and conformance:cases/14.9.30-READ/pb344_use_mode_invalid_key_2002 and conformance:cases/14.9.30-READ/pb344_use_mode_invalid_key_2014 and conformance:cases/9.1.13.5-Invalid-key-condition-with-unsuccessful-completion/pb344_use_mode_invalid_key_2023` and
   `…/pb344_use_mode_read_exception`, whose four copies are byte-identical BY DESIGN — that identity is the
   assertion — plus `conformance:cases/9.1.12-Input-output-exception-processing/pb344_use_f3_perform_preempt` for GR6's leading exception-checking-PERFORM
   clause.
@@ -3082,7 +3082,7 @@ wrong answer. Compiling them inert is a **wrong answer**, not a missing facility
 no edition prints `READ FILE file-name-1`, so it is not an Annex A.4.13 element and `readStatement` carries no
 `FILE fileName` arm: `READ FILE F1` is a syntax error (`COBOL0001: unexpected 'FILE'`) at every `--std`. The
 rule once copied WRITE's and REWRITE's two-arm head with no binder refusing the third copy, so that spelling
-compiled clean and ran as a plain READ (witness `negative/pb2728-read-file-unprinted`). In a
+compiled clean and ran as a plain READ (witness `conformance:cases/14.9.30-READ/pb2728-read-file-unprinted`). In a
 statement head, FILE before a file-name belongs only to WRITE, REWRITE and DELETE FILE (§2023:14.9.10.2 Format 2).
 
 **One mechanism.** Every A.3/A.4 decline — accept-inert and refuse alike — routes through
@@ -3201,7 +3201,7 @@ nothing already has COBOL1639 (§2023:8.4.2.1) from the resolver and stays a def
 but is not a logical record is refused at bind.
 
 **Edition posture.** Edition-INVARIANT — the rule is written identically in 1985, 2002 and 2014, so there is no
-gate and no `constructs/` row. Witnesses: `tests/conformance/negative/pb347-*` (seven cases, three verbs ×
+gate and no `constructs/` row. Witnesses: `conformance:cases/*/pb347-*` (seven cases, three verbs ×
 the subordinate / reference-modified / not-a-file-record faults, each `*> reject-at: 85 2002 2014 2023`) and
 the acceptance twins `conformance-suite/cases/14.9.32-RELEASE/pb347_record_name_identity` and
 `conformance-suite/cases/14.9.32-RELEASE/pb347_record_name_identity_85`, which pin that the qualified `OF` form still binds at all
@@ -3229,7 +3229,7 @@ open a file named `AOFB`, while SORT and MERGE would take the base word and drop
 that may hold either a file-name or a data-name decides by the BASE WORD first and asks the shape only of the file
 reading: the SORT subject (a table's data-name-2 may be qualified), and the I-O-CONTROL APPLY COMMIT operand list
 (§2023:12.4.6.3.2's `[file-name-1][identifier-1]`, where a qualified operand is simply identifier-1). Witnesses:
-`tests/conformance/negative/pb2040-*` (`*> reject-at: 85 2002 2014 2023`).
+`conformance:cases/8.4.2.2-Qualification/pb2040-*` (`*> reject-at: 85 2002 2014 2023`).
 
 ## An SD's records in an input-output statement — §2023:13.4.6.3 SR3 and SR4, two rules, two screens
 

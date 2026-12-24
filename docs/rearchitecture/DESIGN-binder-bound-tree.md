@@ -697,7 +697,7 @@ well (`MoveBinder.ReceiverOpensAtRunTime` asks both bracket kinds). An OBJECT-PR
 bracket (`OoPendingPropertyOp.Prelude`), which `ReceiverBracketEmitter.Receive` opens just before the store, together
 with identifier-3's evaluation into the identified-object temporary and the GET of a part store, so
 `MoveBinder.ReceiverOpensAtRunTime` asks whether that bracket evaluates anything and the binder freezes on it too
-(`MOVE X (1:L) TO P OF R (I)` raised R's EC-BOUND-SUBSCRIPT first; golden `2002/pb370_move_property_receiver_order`).
+(`MOVE X (1:L) TO P OF R (I)` raised R's EC-BOUND-SUBSCRIPT first; golden `conformance:cases/_unassigned/pb370_move_property_receiver_order`).
 The bracket's steps and that question read the same `OoPendingPropertyOp` members (`IdentifiedReceiver`,
 `GetsBefore`). The freeze is placed on the pending list at the point the sender finished binding
 (`SendingValueTemp.Positioned`, the one placement `OperandOrder` uses for a function argument too - a scalar argument through
