@@ -1,14 +1,18 @@
 *>--- conformance-case
 *> id: pb1224-report-column-without-line
 *> rules: [SR-13.15.3-9, SR-13.18.14.3-3, 2014-SR-13.15.2-9,
-*>    2014-SR-13.18.14.2-3]
+*>    2014-SR-13.18.14.2-3, 2002-SR-13.16.14.2-3]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb1224-report-column-without-line-ok
+*> requires: [A.4.11]
 *> source-format: free
-*> portable: unverified
 *>---
-      *> kb/Work PB1224 - ISO 13.15.3 SR9: "Every elementary entry with a COLUMN clause but no LINE clause shall be subordinate
-      *> to an entry with a LINE clause."   cite.py: OK  13.15.3 9)  (Syntax rules)
-      *> No entry of the group has a LINE clause. This case was refused before, but on the shared COBOL0899 "recognized but not
-      *> implemented" code citing 13.18.14; it is now the rule's own COBOL2247, and had no witness.
+      *> §2023:13.18.14.3 SR3: "The COLUMN clause may be specified only in
+      *> an elementary entry. The entry shall also contain a LINE clause or
+      *> shall be subordinate to an entry containing a LINE clause."
+      *> (§2002:13.16.14.2 SR3 and §2014:13.18.14.2 SR3 say the same.)
+      *> This leg: the entry neither contains a LINE clause nor is
+      *> subordinate to one that does.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. W11EPB1224REPORTCOLUMNWI.
        ENVIRONMENT DIVISION.
@@ -26,7 +30,7 @@
        REPORT SECTION.
        RD  R1 PAGE LIMIT IS 20 LINES.
        01  D1 TYPE DE.
-           03  COLUMN 10 PIC X VALUE "B".
+           03  COLUMN 10 PIC X VALUE "B". *> <<
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT RPT.
@@ -34,4 +38,5 @@
            GENERATE D1.
            TERMINATE R1.
            CLOSE RPT.
+           DISPLAY "DONE".
            STOP RUN.
