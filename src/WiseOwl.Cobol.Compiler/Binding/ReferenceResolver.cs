@@ -374,7 +374,7 @@ public sealed class ReferenceResolver
     /// <summary>The entries whose reported refusal leaves <paramref name="refused"/> without a place: for a view of a
     /// rejected REDEFINES class, every entry of the class's members (a clause screen reports at the redefining entry,
     /// COBOL0855 at the area, a placement screen at the leaf the area cannot carry); otherwise the entry itself.</summary>
-    private static IEnumerable<object> RefusalEntriesOf(DataItem refused) =>
+    internal static IEnumerable<object> RefusalEntriesOf(DataItem refused) =>
         refused.Class is { Tier: RedefinesTier.Rejected } cls ? cls.Members.SelectMany(DataItem.SelfAndDescendantsOf) : [refused];
 
     /// <summary>What <see cref="Identify"/> concluded about a written data reference: EITHER a final

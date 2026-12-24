@@ -404,6 +404,81 @@ public sealed class DiagnosticPositionTests : IDisposable
         Assert.Contains(lines, d => d.Contains("r7.cob(8,41): error COBOL5506"));
     }
 
+    /// <summary>Text a REPLACE statement or a REPLACING phrase places is at no column of the user's line: whatever word of it a diagnostic is about,
+    /// the position is the replaced word's in the source and the message names the word of the replacement. The text here is longer than the line it
+    /// lands on, so a column counted along it would lie beyond the line's end.</summary>
+    [Theory]
+    [InlineData(InitialReferenceFormat.Fixed)]
+    [InlineData(InitialReferenceFormat.Free)]
+    public void PlacedText_StandsAtTheReplacedWord(InitialReferenceFormat format)
+    {
+        const string text = "MOVE NOSUCH-A TO W MOVE NOSUCH-B TO W";
+        Write("pr.cob", Head + "       PROCEDURE DIVISION.\n           REPLACE ==XX1== BY ==" + text + "==.\n           XX1\n           MOVE NOSUCH-C TO W.\n           STOP RUN.\n");
+        var (ok, lines) = Compile("pr.cob", format: format);
+        Assert.False(ok);
+        Assert.Contains(lines, d => d.Contains("pr.cob(8,12): error COBOL1639: 'NOSUCH-A'"));
+        Assert.Contains(lines, d => d.Contains("pr.cob(8,12): error COBOL1639: 'NOSUCH-B'"));   // two mistakes at one position are two diagnostics
+        Assert.Contains(lines, d => d.Contains("pr.cob(9,17): error COBOL1639: 'NOSUCH-C'"));
+
+        // COPY REPLACING: the replaced word is in the library text, so the position is there.
+        Write("pl.cpy", "           XX1 DISPLAY NOSUCH-C.\n");
+        Write("pc.cob", Head + "       PROCEDURE DIVISION.\n           COPY \"pl.cpy\"\n           REPLACING ==XX1== BY\n           ==" + text + "==.\n           STOP RUN.\n");
+        (ok, lines) = Compile("pc.cob", format: format);
+        Assert.False(ok);
+        Assert.Contains(lines, d => d.Contains("pl.cpy(1,12): error COBOL1639: 'NOSUCH-A'"));
+        Assert.Contains(lines, d => d.Contains("pl.cpy(1,12): error COBOL1639: 'NOSUCH-B'"));
+        Assert.Contains(lines, d => d.Contains("pl.cpy(1,24): error COBOL1639: 'NOSUCH-C'"));
+    }
+
+    /// <summary>A replacement of a part of a word (REPLACE LEADING) keeps the word's own position, and the words the user wrote keep their columns.</summary>
+    [Fact]
+    public void PlacedPartOfAWord_StandsAtTheWord()
+    {
+        Write("pw.cob", Head + "       PROCEDURE DIVISION.\n           REPLACE LEADING ==AB== BY ==LONGER-NAME==.\n           DISPLAY AB-X NOSUCH.\n           STOP RUN.\n");
+        var (ok, lines) = Compile("pw.cob");
+        Assert.False(ok);
+        Assert.Contains(lines, d => d.Contains("pw.cob(8,20): error COBOL1639: 'LONGER-NAME-X'"));
+        Assert.Contains(lines, d => d.Contains("pw.cob(8,25): error COBOL1639: 'NOSUCH'"));
+    }
+
+    /// <summary>One mistake, one diagnostic: a record of a CD whose description is refused leaves the CD's area without a place, and the
+    /// communication statements that use the CD report nothing more.</summary>
+    [Theory]
+    [InlineData("INPUT", "RECEIVE C MESSAGE INTO W. ENABLE INPUT C. DISABLE INPUT C. ACCEPT C MESSAGE COUNT.")]
+    [InlineData("OUTPUT", "SEND C FROM W WITH EMI. PURGE C. ENABLE OUTPUT C. DISABLE OUTPUT C.")]
+    [InlineData("I-O", "SEND C FROM W WITH EMI. RECEIVE C SEGMENT INTO W. PURGE C. ENABLE I-O TERMINAL C.")]
+    public void CommunicationStatementOverARefusedRecord_DrawsTheEntrysDiagnosticAlone(string mode, string statements)
+    {
+        foreach (int edition in (int[])[85, 2002])
+        {
+            Write("cd.cob", Head + "       COMMUNICATION SECTION.\n       CD C FOR " + mode + ".\n       01 R FLOAT-DECIMAL-16.\n       PROCEDURE DIVISION.\n       P0.\n           "
+                + statements.Replace(". ", ".\n           ") + "\n           STOP RUN.\n");
+            var (ok, lines) = Compile("cd.cob", edition);
+            Assert.False(ok);
+            Assert.Contains("cd.cob(8,8): error COBOL1564", Assert.Single(lines, d => d.Contains("): error ")));
+        }
+    }
+
+    /// <summary>One mistake, one diagnostic: an ALPHABET clause that is refused is reported there, and a SORT or MERGE whose COLLATING SEQUENCE
+    /// phrase names the alphabet reports nothing more.</summary>
+    [Theory]
+    [InlineData("SORT SF ASCENDING SR SEQUENCE SWE USING GF GIVING GF")]
+    [InlineData("MERGE SF ASCENDING SR SEQUENCE SWE USING GF G2 GIVING G3")]
+    public void SortOverARefusedAlphabet_DrawsTheClausesDiagnosticAlone(string statement)
+    {
+        foreach (int edition in (int[])[85, 2002, 2014, 2023])
+        {
+            Write("al.cob", "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. PB9179A.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       SPECIAL-NAMES.\n"
+                + "           ALPHABET SWE IS SV.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT SF ASSIGN \"S\".\n           SELECT GF ASSIGN \"G\".\n"
+                + "           SELECT G2 ASSIGN \"H\".\n           SELECT G3 ASSIGN \"I\".\n       DATA DIVISION.\n       FILE SECTION.\n       SD SF.\n       01 SR PIC X(5).\n"
+                + "       FD GF.\n       01 GR PIC X(5).\n       FD G2.\n       01 GS PIC X(5).\n       FD G3.\n       01 GT PIC X(5).\n       PROCEDURE DIVISION.\n       P0.\n"
+                + "           " + statement + ".\n           STOP RUN.\n");
+            var (ok, lines) = Compile("al.cob", edition);
+            Assert.False(ok);
+            Assert.Contains("al.cob(6,12): error COBOL1907", Assert.Single(lines, d => d.Contains("): error ")));
+        }
+    }
+
     /// <summary>The --nist CCVS placeholder substitution is a MAPPED stage: a placeholder and its
     /// substitute differ in length, and every token to the right of one keeps the column the programmer wrote it at. Each
     /// arm of the stage is pinned with a ')' (a stray token the parser reports) written after the placeholder: the
@@ -510,24 +585,22 @@ public sealed class DiagnosticPositionTests : IDisposable
         Assert.Contains(lines, d => d.Contains("sup.cpy(1,24): error COBOL1941"));
     }
 
-    /// <summary>Text a stage WRITES is counted in character positions too (ISO §2023:6.1 GR1a, §2023:6.3.1): a
-    /// REPLACE replacement (§2023:7.2.4.4 GR2) and COPY ... REPLACING text (§2023:7.2.3.4 GR8) holding supplementary-plane letters is
-    /// two units per letter, one position per letter, so the parser's error at a word after them names the position the
-    /// programmer counts. The replacement ends in a second TO, which the parser rejects: the word "X" stands at position
-    /// 17 of its line, the two letters, a blank, TO and a blank fill positions 17-22, and the second TO stands at 23.</summary>
+    /// <summary>A REPLACE replacement (§2023:7.2.4.4 GR2) and COPY ... REPLACING text (§2023:7.2.3.4 GR8) holding supplementary-plane letters stands
+    /// whole at the word it replaces, whatever its units: the replacement ends in a second TO, which the parser rejects, and the word "X" stands at
+    /// position 17 of its line.</summary>
     [Fact]
-    public void ReplaceAndCopyReplacing_WrittenSupplementaryCharacters_NameTheirPosition()
+    public void ReplaceAndCopyReplacing_WrittenSupplementaryCharacters_StandAtTheReplacedWord()
     {
         Write("srep.cob", Head + $"       PROCEDURE DIVISION.\n       REPLACE ==X== BY =={Wide} TO TO==.\n           MOVE X.\n           STOP RUN.\n");
         var (ok, lines) = Compile("srep.cob", format: InitialReferenceFormat.Fixed);
         Assert.False(ok);
-        Assert.Contains(lines, d => d.Contains("srep.cob(8,23): error COBOL5506"));
+        Assert.Contains(lines, d => d.Contains("srep.cob(8,17): error COBOL5506"));
 
         Write("srepl.cpy", "           MOVE X.\n");
         Write("srepl.cob", Head + $"       PROCEDURE DIVISION.\n       COPY \"srepl.cpy\" REPLACING ==X== BY =={Wide} TO TO==.\n           STOP RUN.\n");
         (ok, lines) = Compile("srepl.cob", format: InitialReferenceFormat.Fixed);
         Assert.False(ok);
-        Assert.Contains(lines, d => d.Contains("srepl.cpy(1,23): error COBOL5506"));
+        Assert.Contains(lines, d => d.Contains("srepl.cpy(1,17): error COBOL5506"));
     }
 
     /// <summary>The indicator-column gates name column 7, and column 7 IS the physical column of the
