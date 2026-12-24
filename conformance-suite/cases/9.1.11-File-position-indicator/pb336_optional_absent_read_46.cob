@@ -5,6 +5,7 @@
       *>    2014-GR-9.1.11-1, 2014-GR-9.1.11-2, 2014-GR-9.1.12.3-1,
       *>    2014-GR-9.1.12.6-6, 2014-GR-9.1.11-p2, 2014-GR-14.7.1-p1]
       *> accept: {from: 85}
+      *> portable: unverified
       *> source-format: fixed
       *>---
       *> ISO 14.9.30.4 GR21 first sentence -- "For a sequential READ statement, if the

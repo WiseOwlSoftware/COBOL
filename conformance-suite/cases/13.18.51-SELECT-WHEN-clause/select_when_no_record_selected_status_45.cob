@@ -3,6 +3,7 @@
 *> rules: [GR-13.18.51.4-4, GR-9.1.13.7-5, GR-13.18.51.4-1,
 *>    2014-DOC-A.4.7-2, 2014-GR-9.1.12.6-5, 2014-GR-13.18.51.3-4]
 *> accept: {from: 2002}
+*> portable: unverified
 *> constructs: [format-clause-2002, select-when-clause-2002]
 *> requires: [A.4.8]
 *> source-format: free

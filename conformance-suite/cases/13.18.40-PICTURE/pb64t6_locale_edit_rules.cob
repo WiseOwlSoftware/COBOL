@@ -7,6 +7,7 @@
 *>    GR-8.2.1-p2, GR-8.2.2-p1, GR-8.2.2-T1, 2014-GR-13.18.40.4-15,
 *>    2014-GR-13.18.40.4-13, 2014-SR-13.18.40.2-33]
 *> accept: {from: 2002}
+*> portable: unverified
 *> requires: [A.4.9]
 *> source-format: free
 *>---

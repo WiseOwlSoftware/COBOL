@@ -2,6 +2,7 @@
       *> id: 2014-GR-14_9_36_3-13-2
       *> rules: [2014-GR-14.9.36.3-13]
       *> accept: [2014]
+      *> portable: unverified
       *> source-format: fixed
       *>---
       *> §2014:14.9.36.3 GR13 (SORT statement). An output test: the

@@ -6,6 +6,7 @@
       *>    1985-GR-IX.4.9.4-8, 2014-GR-9.1.12-6, 2014-GR-9.1.12.6-4,
       *>    2014-GR-14.9.47.3-15]
       *> accept: [85, 2002, 2014]
+      *> portable: unverified
       *> requires: [2002-B.3-21, 2014-A.3-31]
       *> source-format: fixed
       *>---
