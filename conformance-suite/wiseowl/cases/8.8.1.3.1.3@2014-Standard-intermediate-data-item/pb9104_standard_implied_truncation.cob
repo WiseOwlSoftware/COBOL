@@ -9,17 +9,18 @@
       *> kb/Work PB9104, determination
       *> D-STANDARD-INTERMEDIATE-ROUNDING: with no INTERMEDIATE
       *> ROUNDING clause, INTERMEDIATE ROUNDING IS TRUNCATION is
-      *> implied for standard arithmetic. Then a value moved without
-      *> the ROUNDED phrase, or compared, is rounded to 31 digits "as
-      *> described for the ROUNDED phrase" (§2014:8.8.1.3.1.3.4), so
-      *> by the DEFAULT ROUNDED MODE clause (§2014:14.7.3.2 GR1).
-      *> The value is 1...02.5, 32 digits.
-      *> UNIT 1, NEAREST-EVEN: down to ...002. UNIT 2, TRUNCATION:
-      *> ...002. UNIT 3, no DEFAULT ROUNDED clause:
-      *> NEAREST-AWAY-FROM-ZERO (§2014:11.9.5.2 GR2), so up to
-      *> ...003.
-      *> If NEAREST-AWAY-FROM-ZERO were implied, units 1 and 2 would
-      *> show ...003 and COMPARED UP.
+      *> implied for standard arithmetic. A value moved without the
+      *> ROUNDED phrase, or compared, is rounded to 31 digits "as
+      *> described for the ROUNDED phrase" (§2014:8.8.1.3.1.3.4), the
+      *> sentence of COBOL-2002, so to the nearest value, half away
+      *> from zero. The DEFAULT ROUNDED clause applies "to any
+      *> explicit ROUNDED phrase that does not include an explicit
+      *> MODE phrase" (§2014:11.9.5.2 GR1), and none is written here.
+      *> The value is 1...02.5, 32 digits, so each unit shows ...003
+      *> and COMPARED UP: UNIT 1 with DEFAULT ROUNDED MODE IS
+      *> NEAREST-EVEN, UNIT 2 with TRUNCATION, UNIT 3 without the
+      *> clause. A compiler that took the mode from the clause would
+      *> show ...002 and COMPARED DOWN in units 1 and 2.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB9104A.
        OPTIONS.
