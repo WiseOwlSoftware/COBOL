@@ -25,5 +25,6 @@
        01  D2 TYPE DE.
            02  LINE PLUS 1 COLUMN 1 PIC X VALUE "B".
        PROCEDURE DIVISION.
+       MAIN-P.
            DISPLAY "OK"
            STOP RUN.

@@ -26,6 +26,8 @@
        01  DET TYPE DE.
            02  LINE PLUS 1.
                03  COLUMN 1 PIC 9 SOURCE N.
+               03  COLUMN 3 PIC X VALUE "B".
        PROCEDURE DIVISION.
+       MAIN-P.
            DISPLAY "OK"
            STOP RUN.

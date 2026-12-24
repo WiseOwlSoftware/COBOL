@@ -23,5 +23,6 @@
            02  LINE PLUS 1.
 <<             03  LINE PLUS 1 COLUMN 1 PIC X VALUE "A".
        PROCEDURE DIVISION.
+       MAIN-P.
            DISPLAY "OK"
            STOP RUN.

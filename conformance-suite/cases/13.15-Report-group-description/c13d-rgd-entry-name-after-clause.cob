@@ -7,8 +7,8 @@
       *> source-format: fixed
       *>---
       *> §2023:13.15.3 SR2: the entry-name clause shall immediately
-      *> follow the level-number. FILLER is written after the COLUMN
-      *> clause.
+      *> follow the level-number. The data-name RI is written after the
+      *> PICTURE clause.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. C13D452.
        ENVIRONMENT DIVISION.
@@ -22,7 +22,8 @@
        RD  R1 PAGE LIMIT 30 LINES.
        01  DET TYPE DE.
            02  LINE PLUS 1.
-<<             03  COLUMN 1 FILLER PIC X VALUE "A".
+<<             03  COLUMN 1 PIC X RI VALUE "A".
        PROCEDURE DIVISION.
+       MAIN-P.
            DISPLAY "OK"
            STOP RUN.

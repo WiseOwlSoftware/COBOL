@@ -14,5 +14,6 @@
        01  A.
            05 B PIC X OCCURS 3 TIMES.
        PROCEDURE DIVISION.
+       MAIN-P.
            DISPLAY "OK"
            STOP RUN.

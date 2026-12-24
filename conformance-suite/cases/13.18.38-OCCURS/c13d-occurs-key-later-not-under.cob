@@ -19,5 +19,6 @@
               10 K PIC X.
               10 J PIC X.
        PROCEDURE DIVISION.
+       MAIN-P.
            DISPLAY "OK"
            STOP RUN.

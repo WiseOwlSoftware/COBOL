@@ -18,5 +18,6 @@
 <<         05 T OCCURS 3 ASCENDING KEY IS K (1).
               10 K PIC X.
        PROCEDURE DIVISION.
+       MAIN-P.
            DISPLAY "OK"
            STOP RUN.

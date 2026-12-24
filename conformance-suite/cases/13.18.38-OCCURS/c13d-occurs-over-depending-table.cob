@@ -19,5 +19,6 @@
        01  R.
 <<         05 G OCCURS 2. 10 E PIC X OCCURS 1 TO 3 DEPENDING N.
        PROCEDURE DIVISION.
+       MAIN-P.
            DISPLAY "OK"
            STOP RUN.

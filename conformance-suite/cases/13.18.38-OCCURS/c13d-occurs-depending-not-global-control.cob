@@ -17,5 +17,6 @@
        01  R GLOBAL.
            05 T PIC X OCCURS 1 TO 3 DEPENDING ON M.
        PROCEDURE DIVISION.
+       MAIN-P.
            DISPLAY "OK"
            STOP RUN.

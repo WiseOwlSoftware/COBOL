@@ -18,5 +18,6 @@
 <<         05 T OCCURS 3 ASCENDING KEY K. 10 G OCCURS 2.
                     15 K PIC X.
        PROCEDURE DIVISION.
+       MAIN-P.
            DISPLAY "OK"
            STOP RUN.

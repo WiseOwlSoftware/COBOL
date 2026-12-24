@@ -28,5 +28,6 @@
        WORKING-STORAGE SECTION.
        01  M PIC 9 VALUE 2.
        PROCEDURE DIVISION.
+       MAIN-P.
            DISPLAY "OK"
            STOP RUN.

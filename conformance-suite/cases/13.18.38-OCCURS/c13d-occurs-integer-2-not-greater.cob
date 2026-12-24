@@ -16,5 +16,6 @@
        01  R.
 <<         05 T PIC X OCCURS 3 TO 3 DEPENDING ON N.
        PROCEDURE DIVISION.
+       MAIN-P.
            DISPLAY "OK"
            STOP RUN.
