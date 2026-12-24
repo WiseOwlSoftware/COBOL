@@ -30,5 +30,6 @@
 <<        02 LINE PLUS 1 GROUP INDICATE.
              03 COLUMN 1 PIC X SOURCE WA.
        PROCEDURE DIVISION.
+       MAIN-P0.
            DISPLAY "OK"
            STOP RUN.

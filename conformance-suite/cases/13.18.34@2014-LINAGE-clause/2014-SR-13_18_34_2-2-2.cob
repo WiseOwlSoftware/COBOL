@@ -27,6 +27,7 @@
        WORKING-STORAGE SECTION.
        01  W PIC 9V9 VALUE 1.
        PROCEDURE DIVISION.
+       MAIN-P0.
            OPEN OUTPUT LPF
            CLOSE LPF
            STOP RUN.

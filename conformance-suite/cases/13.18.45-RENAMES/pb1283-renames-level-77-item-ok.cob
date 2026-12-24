@@ -1,12 +1,12 @@
-*>--- conformance-case
-*> id: pb1283-renames-level-77-item-ok
-*> rules: [SR-13.18.45.3-5, 2014-SR-13.18.45.2-5,
-*>    2002-SR-13.16.43.2-5]
-*> accept: {from: 2002}
-*> source-format: free
-*>---
-      *> The control of pb1283-renames-level-77-item: the same program
-      *> without the violation, accepted.
+      *>--- conformance-case
+      *> id: pb1283-renames-level-77-item-ok
+      *> rules: [SR-13.18.45.3-5, 2014-SR-13.18.45.2-5,
+      *>    2002-SR-13.16.43.2-5]
+      *> accept: {from: 2002}
+      *> source-format: fixed
+      *>---
+      * The control of pb1283-renames-level-77-item: the same program
+      * without the violation, accepted.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. C2BF979216.
        DATA DIVISION.
@@ -15,5 +15,6 @@
           05 Z PIC X(2) VALUE "ZZ".
        66 X1 RENAMES Z.
        PROCEDURE DIVISION.
+       MAIN-P0.
            DISPLAY "DONE"
            STOP RUN.

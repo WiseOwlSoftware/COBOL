@@ -1,12 +1,12 @@
-*>--- conformance-case
-*> id: pb1284-renames-odo-in-range-ok
-*> rules: [SR-13.18.45.3-8, 2014-SR-13.18.45.2-8,
-*>    2002-SR-13.16.43.2-7]
-*> accept: {from: 2002}
-*> source-format: free
-*>---
-      *> The control of pb1284-renames-odo-in-range: the same program
-      *> without the violation, accepted.
+      *>--- conformance-case
+      *> id: pb1284-renames-odo-in-range-ok
+      *> rules: [SR-13.18.45.3-8, 2014-SR-13.18.45.2-8,
+      *>    2002-SR-13.16.43.2-7]
+      *> accept: {from: 2002}
+      *> source-format: fixed
+      *>---
+      * The control of pb1284-renames-odo-in-range: the same program
+      * without the violation, accepted.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. C21453A481.
        DATA DIVISION.
@@ -18,5 +18,6 @@
              10 T PIC X OCCURS 3.
        66 X2 RENAMES A THRU G.
        PROCEDURE DIVISION.
+       MAIN-P0.
            DISPLAY "DONE".
            STOP RUN.

@@ -1,19 +1,19 @@
-*>--- conformance-case
-*> id: pb1222-column-out-of-order
-*> rules: [SR-13.18.14.3-7, 2014-SR-13.18.14.2-7,
-*>    2002-SR-13.16.14.2-7]
-*> flag: {kind: syntax, at: {from: 2002}}
-*> control: pb1222-column-out-of-order-ok
-*> requires: [A.4.11]
-*> source-format: free
-*>---
-      *> §2023:13.18.14.3 SR7: "Within a given report line, any two or more
-      *> absolute items defined using column numbers that are not in
-      *> increasing numerical order shall be subject to a different PRESENT
-      *> WHEN clause." (§2002:13.16.14.2 SR7 and §2014:13.18.14.2 SR7 say
-      *> the same.)
-      *> Column 10 follows column 20 in one report line and neither has a
-      *> PRESENT WHEN clause.
+      *>--- conformance-case
+      *> id: pb1222-column-out-of-order
+      *> rules: [SR-13.18.14.3-7, 2014-SR-13.18.14.2-7,
+      *>    2002-SR-13.16.14.2-7]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: pb1222-column-out-of-order-ok
+      *> requires: [A.4.11]
+      *> source-format: fixed
+      *>---
+      * §2023:13.18.14.3 SR7: "Within a given report line, any two or more
+      * absolute items defined using column numbers that are not in
+      * increasing numerical order shall be subject to a different PRESENT
+      * WHEN clause." (§2002:13.16.14.2 SR7 and §2014:13.18.14.2 SR7 say
+      * the same.)
+      * Column 10 follows column 20 in one report line and neither has a
+      * PRESENT WHEN clause.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. W11EPB1222COLUMNOUTOFORD.
        ENVIRONMENT DIVISION.
@@ -32,7 +32,7 @@
        RD  R1 PAGE LIMIT IS 20 LINES.
        01  D1 TYPE DE LINE PLUS 1.
            03  COLUMN 20 PIC X VALUE "A".
-           03  COLUMN 10 PIC X VALUE "B". *> <<
+<<         03  COLUMN 10 PIC X VALUE "B".
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT RPT.

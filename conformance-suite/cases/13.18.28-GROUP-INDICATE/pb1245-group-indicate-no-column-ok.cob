@@ -1,13 +1,13 @@
-*>--- conformance-case
-*> id: pb1245-group-indicate-no-column-ok
-*> rules: [SR-13.18.28.3-1, 2014-SR-13.18.28.2-1,
-*>    2002-SR-13.16.26.2-1]
-*> accept: {from: 2002}
-*> requires: [A.4.11]
-*> source-format: free
-*>---
-      *> The control of pb1245-group-indicate-no-column: the same program
-      *> without the violation, accepted.
+      *>--- conformance-case
+      *> id: pb1245-group-indicate-no-column-ok
+      *> rules: [SR-13.18.28.3-1, 2014-SR-13.18.28.2-1,
+      *>    2002-SR-13.16.26.2-1]
+      *> accept: {from: 2002}
+      *> requires: [A.4.11]
+      *> source-format: fixed
+      *>---
+      * The control of pb1245-group-indicate-no-column: the same program
+      * without the violation, accepted.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. C2028BAF45.
        ENVIRONMENT DIVISION.
@@ -26,6 +26,7 @@
            03 WX COLUMN 1 PIC X(5) SOURCE WA GROUP INDICATE.
            03 COLUMN 10 PIC X(5) SOURCE WB.
        PROCEDURE DIVISION.
+       MAIN-P0.
            OPEN OUTPUT RPT-FILE. INITIATE R.
            GENERATE DA.
            TERMINATE R. CLOSE RPT-FILE. STOP RUN.

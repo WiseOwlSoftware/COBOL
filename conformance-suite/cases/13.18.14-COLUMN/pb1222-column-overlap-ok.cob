@@ -1,13 +1,13 @@
-*>--- conformance-case
-*> id: pb1222-column-overlap-ok
-*> rules: [SR-13.18.14.3-8, 2014-SR-13.18.14.2-8,
-*>    2002-SR-13.16.14.2-8]
-*> accept: {from: 2002}
-*> requires: [A.4.11]
-*> source-format: free
-*>---
-      *> The control of pb1222-column-overlap: the same program without the
-      *> violation, accepted.
+      *>--- conformance-case
+      *> id: pb1222-column-overlap-ok
+      *> rules: [SR-13.18.14.3-8, 2014-SR-13.18.14.2-8,
+      *>    2002-SR-13.16.14.2-8]
+      *> accept: {from: 2002}
+      *> requires: [A.4.11]
+      *> source-format: fixed
+      *>---
+      * The control of pb1222-column-overlap: the same program without the
+      * violation, accepted.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. C2628BB8BF.
        ENVIRONMENT DIVISION.

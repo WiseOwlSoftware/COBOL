@@ -1,12 +1,12 @@
-*>--- conformance-case
-*> id: pb184-group-value-subordinate-value-ok
-*> rules: [SR-13.18.63.3-13, 2002-SR-13.16.61.2-11,
-*>    2014-SR-13.18.63.2-12]
-*> accept: {from: 2002}
-*> source-format: free
-*>---
-      *> The control of pb184-group-value-subordinate-value: the same
-      *> program without the violation, accepted.
+      *>--- conformance-case
+      *> id: pb184-group-value-subordinate-value-ok
+      *> rules: [SR-13.18.63.3-13, 2002-SR-13.16.61.2-11,
+      *>    2014-SR-13.18.63.2-12]
+      *> accept: {from: 2002}
+      *> source-format: fixed
+      *>---
+      * The control of pb184-group-value-subordinate-value: the same
+      * program without the violation, accepted.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. C25E32E63B.
        DATA DIVISION.

@@ -24,6 +24,7 @@
        01  PAGE-LINES PIC S9(3) VALUE 60.
        01  PAGE-LINES-U PIC 9(3) VALUE 60.
        PROCEDURE DIVISION.
+       MAIN-P0.
            OPEN OUTPUT PRT-FILE
            CLOSE PRT-FILE
            DISPLAY "OK"

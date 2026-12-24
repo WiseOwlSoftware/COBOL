@@ -1,13 +1,13 @@
-*>--- conformance-case
-*> id: pb1222-column-out-of-order-ok
-*> rules: [SR-13.18.14.3-7, 2014-SR-13.18.14.2-7,
-*>    2002-SR-13.16.14.2-7]
-*> accept: {from: 2002}
-*> requires: [A.4.11]
-*> source-format: free
-*>---
-      *> The control of pb1222-column-out-of-order: the same program
-      *> without the violation, accepted.
+      *>--- conformance-case
+      *> id: pb1222-column-out-of-order-ok
+      *> rules: [SR-13.18.14.3-7, 2014-SR-13.18.14.2-7,
+      *>    2002-SR-13.16.14.2-7]
+      *> accept: {from: 2002}
+      *> requires: [A.4.11]
+      *> source-format: fixed
+      *>---
+      * The control of pb1222-column-out-of-order: the same program
+      * without the violation, accepted.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. C20815A991.
        ENVIRONMENT DIVISION.

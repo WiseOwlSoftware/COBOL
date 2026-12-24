@@ -27,6 +27,7 @@
        01  W.
            02  W1 PIC 99 VALUE 1.
        PROCEDURE DIVISION.
+       MAIN-P0.
            OPEN OUTPUT LPF
            CLOSE LPF
            STOP RUN.

@@ -1,13 +1,13 @@
-*>--- conformance-case
-*> id: pb482-sum-addend-not-numeric-ok
-*> rules: [SR-13.18.54.3-5, 2014-SR-13.18.54.2-5,
-*>    2002-SR-13.16.52.2-4]
-*> accept: {from: 2002}
-*> requires: [A.4.11]
-*> source-format: free
-*>---
-      *> The control of pb482-sum-addend-not-numeric: the same program
-      *> without the violation, accepted.
+      *>--- conformance-case
+      *> id: pb482-sum-addend-not-numeric-ok
+      *> rules: [SR-13.18.54.3-5, 2014-SR-13.18.54.2-5,
+      *>    2002-SR-13.16.52.2-4]
+      *> accept: {from: 2002}
+      *> requires: [A.4.11]
+      *> source-format: fixed
+      *>---
+      * The control of pb482-sum-addend-not-numeric: the same program
+      * without the violation, accepted.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. C28517E124.
        ENVIRONMENT DIVISION.

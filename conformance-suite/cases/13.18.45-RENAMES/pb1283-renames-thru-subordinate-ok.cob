@@ -1,12 +1,12 @@
-*>--- conformance-case
-*> id: pb1283-renames-thru-subordinate-ok
-*> rules: [SR-13.18.45.3-11, 2014-SR-13.18.45.2-11,
-*>    2002-SR-13.16.43.2-10]
-*> accept: {from: 2002}
-*> source-format: free
-*>---
-      *> The control of pb1283-renames-thru-subordinate: the same program
-      *> without the violation, accepted.
+      *>--- conformance-case
+      *> id: pb1283-renames-thru-subordinate-ok
+      *> rules: [SR-13.18.45.3-11, 2014-SR-13.18.45.2-11,
+      *>    2002-SR-13.16.43.2-10]
+      *> accept: {from: 2002}
+      *> source-format: fixed
+      *>---
+      * The control of pb1283-renames-thru-subordinate: the same program
+      * without the violation, accepted.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. C217D588C9.
        DATA DIVISION.
@@ -18,5 +18,6 @@
           05 C PIC X(2) VALUE "EF".
        66 X1 RENAMES G THRU C.
        PROCEDURE DIVISION.
+       MAIN-P0.
            DISPLAY "DONE"
            STOP RUN.

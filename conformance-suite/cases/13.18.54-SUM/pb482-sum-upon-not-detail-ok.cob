@@ -1,13 +1,13 @@
-*>--- conformance-case
-*> id: pb482-sum-upon-not-detail-ok
-*> rules: [SR-13.18.54.3-7, 2014-SR-13.18.54.2-7,
-*>    2002-SR-13.16.52.2-6]
-*> accept: {from: 2002}
-*> requires: [A.4.11]
-*> source-format: free
-*>---
-      *> The control of pb482-sum-upon-not-detail: the same program without
-      *> the violation, accepted.
+      *>--- conformance-case
+      *> id: pb482-sum-upon-not-detail-ok
+      *> rules: [SR-13.18.54.3-7, 2014-SR-13.18.54.2-7,
+      *>    2002-SR-13.16.52.2-6]
+      *> accept: {from: 2002}
+      *> requires: [A.4.11]
+      *> source-format: fixed
+      *>---
+      * The control of pb482-sum-upon-not-detail: the same program without
+      * the violation, accepted.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. C2CAFD0C52.
        ENVIRONMENT DIVISION.
