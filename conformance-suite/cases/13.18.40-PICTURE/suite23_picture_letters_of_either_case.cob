@@ -5,11 +5,11 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
-      *> §2023:13.18.40.3 SR3: the picture symbols follow §2023:8.1.3
-      *> GR3, by which a basic letter outside a literal is "treated in
-      *> a case-insensitive manner", and a currency symbol that is in
-      *> the COBOL character repertoire does too (§2023:12.3.7.3
-      *> SR20).
+      *> §2023:13.18.40.3 SR3: the picture symbols follow §2023:8.1.3,
+      *> by which a basic letter outside a literal is "treated in a
+      *> case-insensitive manner" (§2023:8.1.3.2 GR3a), and a currency
+      *> symbol that is in the COBOL character repertoire does too
+      *> (§2023:12.3.7.3 SR20).
       *> Every letter that is a picture symbol is written in lower
       *> case: a, b, cr, db, e, n, p, s, v, x and z. The currency
       *> symbol U is written u and U in one floating string, which has
