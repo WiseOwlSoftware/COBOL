@@ -4,6 +4,7 @@
  "display": "CURRENCY SIGN WITH PICTURE SYMBOL",
  "diagnosticCode": "COBOL0893",
  "citation": "§2002:12.2.6.2 SR20; §2002:12.2.6.2 SR19; §2002:F.2 item 44; §2014:12.3.6.2 SR23; §2023:12.3.7.3 SR23",
+ "citation2002": "§2002:12.2.6.2 SR20; §2002:12.2.6.2 SR19; §2002:F.2 item 44",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0893",

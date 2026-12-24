@@ -4,6 +4,7 @@
  "display": "USAGE FLOAT-BINARY-32 HIGH-ORDER-RIGHT (the endianness-phrase)",
  "diagnosticCode": "COBOL0900",
  "citation": "ISO §2023:13.18.60.2 general format / §2023:13.18.60.4 GR19a-d, GR20; §2023:11.9.8.3 SR2/SR3; Annex A.3 item 18",
+ "citation2014": "ISO §2014:13.18.60.1; §2014:E.3 item 33",
  "introducedIn": 2014,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

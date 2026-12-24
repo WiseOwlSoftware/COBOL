@@ -5,6 +5,7 @@
  "display": "an interface definition (INTERFACE-ID compilation unit)",
  "diagnosticCode": "COBOL0900",
  "citation": "ISO §2023:11.5/§2023:11.6 (OO); §2023:10.6.2 SR4 (prototype LINKAGE); §2023:11.8.4 GR2; §2023:9.3.8.2.3",
+ "citation2002": "ISO §2002:11.4; §2002:11.5; §2002:10.5.2; §2002:11.7.3; §2002:9.3.7.1.2",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

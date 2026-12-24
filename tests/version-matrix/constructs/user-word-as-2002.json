@@ -5,6 +5,8 @@
  "display": "the word AS as a user-defined word",
  "diagnosticCode": "COBOL0901",
  "citation": "§2023:8.9: a user-defined word at COBOL-85, reserved from COBOL-2002",
+ "citation2014": "§2014:8.9: a user-defined word at COBOL-85, reserved from COBOL-2002",
+ "citation2002": "§2002:8.9: a user-defined word at COBOL-85, reserved from COBOL-2002",
  "introducedIn": 85,
  "removedIn": 2002,
  "expectDiagnostic": "COBOL0901",

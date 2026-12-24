@@ -4,6 +4,8 @@
  "display": "a conditional phrase written after a phrase its general format prints after it",
  "diagnosticCode": "COBOL0900",
  "citation": "§1985:IV.2.1; §2002:F.2; §2023:5.2.6.4; §2023:14.9.34.3 SR4",
+ "rule1985": "§1985:IV.2.1",
+ "citation2002": "§2002:F.2",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

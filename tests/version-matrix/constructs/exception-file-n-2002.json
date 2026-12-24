@@ -5,6 +5,7 @@
  "display": "FUNCTION EXCEPTION-FILE-N / EXCEPTION-LOCATION-N (the national EC twins)",
  "diagnosticCode": "COBOL1502",
  "citation": "§2002:15.24; §2002:15.26; §2002:F.2 item 78; §2014:15.26; §2014:15.28; §2023:15.29.1; §2023:15.31.1; §2023:E.3.3 item 26",
+ "citation2002": "§2002:15.24; §2002:15.26; §2002:F.2 item 78",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL1502",

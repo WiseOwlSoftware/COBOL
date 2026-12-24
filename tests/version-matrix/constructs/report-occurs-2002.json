@@ -5,6 +5,7 @@
  "display": "OCCURS (report group description — a repeating entry)",
  "diagnosticCode": "COBOL0900",
  "citation": "ISO §2023:13.18.38.2 format 3 / §2023:13.18.38.3 SR10/SR16/SR24–SR27 / §2023:13.18.38.4 GR10–GR13",
+ "citation2002": "ISO §2002:13.16.36.1; §2002:13.16.36.2; §2002:13.16.36.3 GR10",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

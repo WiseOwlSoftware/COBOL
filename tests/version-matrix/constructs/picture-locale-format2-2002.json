@@ -4,6 +4,7 @@
  "display": "the PICTURE LOCALE phrase (format 2)",
  "diagnosticCode": "COBOL0900",
  "citation": "ISO §2023:13.18.40.2 format 2; §2023:13.18.40.3 SR32-SR37; §2023:13.18.40.4 GR16-GR18",
+ "citation2002": "ISO §2002:13.16.38.1; §2002:13.16.38.2; §2002:13.16.38.3",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

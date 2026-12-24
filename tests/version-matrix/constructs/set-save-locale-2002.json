@@ -4,6 +4,7 @@
  "display": "SET TO LOCALE (save-locale, Format 12)",
  "diagnosticCode": "COBOL0900",
  "citation": "ISO §2023:14.9.39.2 Format 12; §2023:14.9.39.3 SR28; §2023:14.9.39.4 GR26/GR27",
+ "citation2002": "ISO §2002:14.8.35.1; §2002:14.8.35.2; §2002:14.8.35.3 GR23",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

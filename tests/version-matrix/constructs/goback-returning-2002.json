@@ -4,6 +4,7 @@
  "display": "GOBACK RETURNING",
  "diagnosticCode": "COBOL0900",
  "citation": "NOT ISO — an extension of §2023:14.9.18.2's general format; the 2002 edge is GOBACK's: §2002:14.8.17; §2002:14.8.17.2 SR1; §2002:F.2 item 62; §2014:14.9.17; §2023:14.9.18.1",
+ "citation2002": "§2002:14.8.17; §2002:14.8.17.2 SR1; §2002:F.2 item 62",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

@@ -5,6 +5,7 @@
  "display": "a user-defined function reference (FUNCTION function-prototype-name)",
  "diagnosticCode": "COBOL0900",
  "citation": "ISO §2023:8.4.3.2 function-identifier / §2023:9.4 user-defined functions / §2023:12.3.8.4 GR12; §2023:8.4.3.2.4 GR1",
+ "citation2002": "ISO §2002:8.4.2.2; §2002:9.4; §2002:12.2.7.3 GR12; §2002:8.4.2.2.3",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

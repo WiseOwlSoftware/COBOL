@@ -5,6 +5,7 @@
  "display": "the EXIT FUNCTION statement",
  "diagnosticCode": "COBOL0902",
  "citation": "introduced by ISO/IEC 1989:2002 with user-defined functions and deleted by ISO/IEC 1989:2023 (Annex E)",
+ "citation2002": "ISO §2002:14.8.13.1 Format 4",
  "introducedIn": 2002,
  "removedIn": 2023,
  "expectDiagnostic": "COBOL0902",

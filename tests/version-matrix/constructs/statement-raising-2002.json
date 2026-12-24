@@ -4,6 +4,7 @@
  "display": "the GOBACK / EXIT ... RAISING phrase",
  "diagnosticCode": "COBOL0879",
  "citation": "ISO §2023:14.9.18.2 / §2023:14.9.14.2 Format 2 (exception propagation; the EC model is 2002+)",
+ "citation2002": "ISO §2002:14.8.17.1; §2002:14.8.13.1",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0879",

@@ -80,7 +80,9 @@ internal sealed record FromPhraseRules(
             + "national function.\"",
             Iso2014: "ISO §2014:14.9.30.2 SR2 — \"If identifier-1 is a function-identifier, it shall reference an alphanumeric or "
             + "national function.\""),
+        // The zero-length literal begins in COBOL-2014: at COBOL-2002 its edition gate refuses it, and this message names 2014's rule.
         new("ISO §2023:14.9.32.3 SR4 — \"Literal-1 shall not be a zero-length literal.\"",
+            Iso2002: "ISO §2014:14.9.30.2 SR4 — \"Literal-1 shall not be a zero-length literal.\"",
             Iso2014: "ISO §2014:14.9.30.2 SR4 — \"Literal-1 shall not be a zero-length literal.\""),
         RecordAreaVerb.Release);
 

@@ -4,6 +4,7 @@
  "display": "the START KEY … WITH LENGTH phrase",
  "diagnosticCode": "COBOL0900",
  "citation": "§2002:14.8.37.2 SR8; §2002:14.8.37.3 GR13; §2002:F.1 item 2; §2014:14.9.37.2 SR8; §2014:14.9.37.3 GR13; §2023:14.9.41.3 SR8; §2023:14.9.41.4 GR13",
+ "citation2002": "§2002:14.8.37.2 SR8; §2002:14.8.37.3 GR13; §2002:F.1 item 2",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

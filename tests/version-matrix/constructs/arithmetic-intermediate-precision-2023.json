@@ -5,6 +5,7 @@
  "display": "compile-time arithmetic / intermediate-result mode",
  "diagnosticCode": "COBOL0900",
  "citation": "ISO §2023:7.3.6.3 GR2; Annex E.2 items 6 and 21 (compile-time arithmetic implementor-defined from 2023; standard arithmetic before)",
+ "citation2002": "ISO §2002:7.2.5.2 GR1",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

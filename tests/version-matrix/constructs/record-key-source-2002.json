@@ -4,6 +4,8 @@
  "display": "the SOURCE phrase of the RECORD KEY or ALTERNATE RECORD KEY clause",
  "diagnosticCode": "COBOL0900",
  "citation": "§1985:IX.2.7.2; §1985:IX.2.5.2; §1985:IX.2.7.3 SR2; §2002:12.3.4.12.3 GR2; §2002:12.3.4.5.3 GR2; §2002:12.3.4.12.2 SR5; §2002:F.2 item 110; §2014:12.4.4.11.3 GR2; §2014:12.4.4.5.3 GR2; §2023:12.4.5.12.4 GR2; §2023:12.4.5.6.4 GR2",
+ "rule1985": "§1985:IX.2.7.2; §1985:IX.2.5.2; §1985:IX.2.7.3 SR2",
+ "citation2002": "§2002:12.3.4.12.3 GR2; §2002:12.3.4.5.3 GR2; §2002:12.3.4.12.2 SR5; §2002:F.2 item 110",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",
