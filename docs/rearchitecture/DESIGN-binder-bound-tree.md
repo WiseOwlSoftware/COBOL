@@ -1108,7 +1108,7 @@ no place the step could hold: written before an operand whose bounds the step te
 operators are performed after every operand of the unit. Inside one unit the lowering keeps that order (`OperandUnit`,
 docs/conformance/3/D-OPERAND-ORDER.md): an operand the tree would evaluate after an operator that can fail is held in a local first. The numeric subjects of
 an EVALUATE are one unit in several steps, so each has a step for its operands and one for its operators (`HoldPart`). A test is emitted where the
-statement checks its condition, and a compilation group that enables none of the three states none (`UnitChecking.OperandBoundsChecking`).
+statement checks its condition, and a compilation group that enables none of the three states none (`CheckingReach.OperandBounds`, asked of the statement; `GroupChecking` owns the question for a group).
 
 **The value of a sending operand is part of its evaluation.** §2023:14.9.4.4 GR3a sets "evaluated" (identifier-2, whose value is passed)
 apart from "item identification is done" (identifier-3, passed by reference), and a function's value "is determined when the function is

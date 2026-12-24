@@ -75,7 +75,8 @@ public static class FragmentParse
             var flag = new SyntaxErrorFlag();
             var (tokens, _) = CobolTokenStream.Prepare(text, edition, retypes, () => flag, CobolTokenStream.HideDebuggingLines,
                 rewriteZero, CobolTokenStream.Retype.Slice, prime);
-            var tree = rule(CobolTokenStream.Parser(tokens, edition, retypes.CobolWords, flag));
+            var tree = WithinLimits(rule, CobolTokenStream.Parser(tokens, edition, retypes.CobolWords, flag));
+            if (tree is null) return null;
             if (trailingSeparatorIsError && EndsWithHiddenSemicolon(tokens)) return null;
             if (!flag.HasError) return tree;
             if (wordsFreeAt is not { } free) return null;
@@ -85,6 +86,13 @@ public static class FragmentParse
                 return null;
             retypes = retypes with { FreedReservedWords = freed };
         }
+    }
+
+    /// <summary>What <paramref name="rule"/> reads, or null for a fragment past a limit of the compiler (<see cref="SourceLimits"/>).</summary>
+    private static T? WithinLimits<T>(System.Func<CobolParserCore, T> rule, CobolParserCore parser) where T : class
+    {
+        try { return rule(parser); }
+        catch (SourceLimitException) { return null; }
     }
 
     /// <summary>The last token before the end of the text is the lexer's hidden <c>SEMICOLON</c> (see
@@ -111,7 +119,7 @@ public static class FragmentParse
         System.Func<CobolParserCore, T> rule) where T : class
     {
         var flag = new SyntaxErrorFlag();
-        var tree = rule(CobolTokenStream.Parser(new CommonTokenStream(new ListTokenSource(tokens)), edition, words, flag));
+        var tree = WithinLimits(rule, CobolTokenStream.Parser(new CommonTokenStream(new ListTokenSource(tokens)), edition, words, flag));
         return flag.HasError ? null : tree;
     }
 
@@ -120,7 +128,7 @@ public static class FragmentParse
     /// (DESIGN-external-repository §10.5). It is the whole-group parse of the frontend in miniature: the lexer is
     /// primed with the <c>&gt;&gt;COBOL-WORDS</c> decisions, the figurative ZERO next to a sign is settled, and the §2023:8.9 reservation
     /// gate and the ZERO-sign round run to their fixpoint (<see cref="ReservationGateRewriter.ParseToFixpoint"/>, whose every round is the
-    /// group's own pass, <see cref="CobolTokenStream.ParsePass"/>: the same recovery, so the same offenders free the same words), after which the
+    /// group's own pass, <see cref="CobolTokenStream.ParseWithinLimits"/>: the same recovery, so the same offenders free the same words), after which the
     /// text is lexed again if the declarations the parse found change which '(' open a subscript (<see cref="TokenRetypes.LexesDifferentlyFrom"/>)
     /// — so the tokens are the ones the defining group's parse produced. Null on any lexical or syntax error: a recorded skeleton
     /// parsed once, so a failure here is a damaged record, which the caller reports.</summary>
