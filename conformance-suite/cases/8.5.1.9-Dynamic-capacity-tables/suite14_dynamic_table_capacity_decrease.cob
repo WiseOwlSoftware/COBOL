@@ -3,6 +3,7 @@
       *> rules: [2014-GR-8.5.1.6.3.3-p1, GR-8.5.1.9.4-p1,
       *>    2014-GR-8.5.1.6.3.4-p1, GR-8.5.1.9.5-p1]
       *> accept: {from: 2014}
+      *> requires: [A.4.4]
       *> source-format: fixed
       *>---
       *> §2014:8.5.1.6.3.3 (§2023:8.5.1.9.4): a decrease of the

@@ -4,6 +4,7 @@
       *>    2014-GR-8.5.1.6.3-p1, GR-8.5.1.9.1-p1, 2014-GR-8.6.3-p12,
       *>    GR-8.6.4-p12]
       *> accept: {from: 2014}
+      *> requires: [A.4.5, A.4.4]
       *> source-format: fixed
       *>---
       *> §2014:8.6.3 (§2023:8.6.4): "The persistence of a

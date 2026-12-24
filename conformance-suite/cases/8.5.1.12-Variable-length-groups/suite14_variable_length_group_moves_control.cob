@@ -4,6 +4,7 @@
       *>    SR-8.5.1.12.1-p2, SR-14.9.25.3-9, 2014-SR-14.9.47.2-6,
       *>    SR-14.9.51.3-6]
       *> accept: {from: 2014}
+      *> requires: [A.4.5]
       *> source-format: fixed
       *>---
       *> Control of the suite14-variable-length-group tests.

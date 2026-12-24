@@ -5,12 +5,16 @@
       *> flag: {kind: syntax, at: {from: 2002}}
       *> control: suite14_integer_comparison_control
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> §2014:8.8.4.1.1.4 (§2002:8.8.4.1.1.4, §2023:8.8.4.2.5): "The
       *> numeric integer operand shall be an integer literal or an
       *> integer numeric data item of usage display or national." The
       *> numeric operand of the marked relation is a
-      *> function-identifier of an integer function.
+      *> function-identifier of an integer function. Not portable: the
+      *> representation of the value of an integer function under native
+      *> arithmetic is the implementor's (§2023:15.4.1), and a compiler
+      *> may define it as usage display.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. W7BB5C0F.
        DATA DIVISION.

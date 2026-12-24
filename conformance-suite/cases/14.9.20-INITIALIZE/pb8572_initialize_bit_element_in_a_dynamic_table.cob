@@ -2,6 +2,7 @@
 *> id: pb8572_initialize_bit_element_in_a_dynamic_table
 *> rules: [GR-14.9.20.4-4, GR-14.9.20.4-10, GR-8.5.1.6.3-p1]
 *> accept: {from: 2014}
+*> requires: [A.4.4]
 *> source-format: free
 *> portable: unverified
 *>---

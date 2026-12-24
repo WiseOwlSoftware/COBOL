@@ -45,8 +45,7 @@
            CLOSE I1 I2
            MERGE SW
                ON ASCENDING KEY SW-K
-<<             INPUT PROCEDURE IS FEED-P
-               GIVING OU
+<<             INPUT PROCEDURE IS FEED-P GIVING OU
            OPEN INPUT OU
            PERFORM UNTIL AT-END = "Y"
                READ OU

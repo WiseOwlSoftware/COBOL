@@ -3,6 +3,7 @@
       *> rules: [2014-SR-8.5.1.6.3-3, SR-8.5.1.9.1-3,
       *>    2014-GR-8.5.1.6.3-p1, GR-8.5.1.9.1-p1]
       *> accept: {from: 2014}
+      *> requires: [A.4.4]
       *> source-format: fixed
       *>---
       *> §2014:8.5.1.6.3 (§2023:8.5.1.9.1) item 3: a dynamic-capacity
