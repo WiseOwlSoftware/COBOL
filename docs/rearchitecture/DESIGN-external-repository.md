@@ -2350,19 +2350,19 @@ guarded on both sides of the boundary, each by a recorded version.**
     runs in the application's context the answer cannot become another: `ProgramCatalog.Admit` has bound every module it names there, and a binding is never undone. `ModuleStandIns.Admit` keeps the context of each module of the process and refuses a module that would run in the second.
   - Only a damaged file starts the context: a module that can be loaded is never set aside for what it has.
   - A module with no file of its own (one inside a single-file application) cannot be loaded there and is refused with the reason.
-- **What a complete deployment pays.** Nanoseconds per INVOKE of a method with no statement or one (Release, 10,000,000 INVOKEs per form, the least of eight runs; the caller is a program called 1,000 times), and the time of a whole process, which includes the start of .NET:
+- **What a complete deployment pays.** Nanoseconds per INVOKE of a method with no statement or one (Release, 10,000,000 INVOKEs per form, the least of eight runs; the caller is a program called 1,000 times), and the least time of 21 runs of a whole process, which includes the start of .NET and varies by more than the 4 ms of the first of them:
   | | without links | with links |
   |---|---|---|
-  | factory method, no operand | @F0 | @F1 |
-  | object method, no operand | @O0 | @O1 |
-  | factory method, BY CONTENT and RETURNING | @C0 | @C1 |
-  | object method, BY REFERENCE | @R0 | @R1 |
-  | through an interface | @I0 | @I1 |
-  | an override that invokes SUPER in another module | @S0 | @S1 |
-  | a program that invokes 3 methods of another module, the process | @P0 ms | @P1 ms |
-  | a program that invokes 401 methods of another module once each, the process | @Q0 ms | @Q1 ms |
+  | factory method, no operand | 26 | 26 |
+  | object method, no operand | 20 | 19 |
+  | factory method, BY CONTENT and RETURNING | 92 | 87 |
+  | object method, BY REFERENCE | 93 | 90 |
+  | through an interface | 19 | 20 |
+  | an override that invokes SUPER in another module | 51 | 53 |
+  | a program that invokes 3 methods of another module, the process | 56 ms | 60 ms |
+  | a program that invokes 401 methods of another module once each, the process | 67 ms | 80 ms |
 
-  The first INVOKE of each method has two small methods more to compile, about @U ms. After that the JIT expands them in the statement. An INVOKE whose method moved goes through the CLR's report each time, about @M microseconds, until the program is compiled again.
+  The first INVOKE of each method has two small methods more to compile, about 0.03 ms, and twice that on a machine that is busy with other work. After that the JIT expands them in the statement. An INVOKE whose method moved goes through the CLR's report each time, about 80 microseconds, until the program is compiled again.
 - The compiler refuses another major or call ABI at compile time (REPO-7), the locator and `RegisterModule` refuse it
   at run time (§11.3), and the CLR loader itself refuses a statically referenced assembly OLDER than the reference. A
   rebuild with an unchanged surface, unchanged layouts and an unchanged call ABI strands nothing. No compatibility

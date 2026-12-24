@@ -332,6 +332,14 @@ public sealed class RecompiledModuleTests
                 INVOKE Y "SHOW".
             """), "C|END 0001", [("P8495D", C(false))], "START"), "the class 'C' of the deployed module 'P8495D' does not inherit from or implement 'I' of the module 'P8495I'"),
 
+        ["the superclass of a class of the client's module no longer inherits from its superclass"] = (new([("P8495K", ClassK), ("P8495S", ClassS)],
+            Client("CLASS K CLASS T", "01 X OBJECT REFERENCE T.\n01 Y OBJECT REFERENCE K.", """
+                INVOKE T "NEW" RETURNING X.
+                SET Y TO X.
+                INVOKE Y "SHOW".
+            """, Class("T", "S", "CLASS S", "", Method("OWN", "DISPLAY \"T\"."))), "K|S|END 0001", [("P8495S", S("BASE", "CLASS BASE", Method("SHOW", "DISPLAY \"S\".")))], ""),
+            "in type 'Cobol.P8495C."),
+
         // Nothing the client does rests on the interface, so its methods are executed.
         ["the class no longer inherits from the superclass"] = (new([("P8495K", ClassK), ("P8495S", ClassS)], Client("CLASS K CLASS S", "01 X OBJECT REFERENCE S.\n01 Y OBJECT REFERENCE K.", """
                 INVOKE S "NEW" RETURNING X.
