@@ -921,7 +921,7 @@ public static class DiagnosticCatalog
         + "one of the following types of system-names: device-name, feature-name, and switch-name.\" The words are the "
         + "switch-names and feature-names of the SPECIAL-NAMES paragraph and the names of the RECORD DELIMITER clause.",
         "ISO §2023:8.3.2.3.1 / §2023:12.4.5.1",
-        No1985Rule: "The three types are COBOL-2002's (§2002:8.3.1.1.2): §1985:IV.4.2.2.1.2 has one type, implementor-name, for a device, a feature and a switch, and EditionInfo.SystemNameTypesAreDisjoint is false at COBOL-85, so the word is admitted there.");
+        No1985Rule: "The three types are COBOL-2002's (§2002:8.3.1.1.2): §1985:IV.4.2.2.1.2 has one type, implementor-name, for a device, a feature and a switch, so the word is admitted there.");
 
     /// <summary>COBOL2644 — an OO definition's environment division carries a part its kind may not.
     /// ONE code for the one placement table, <c>OoEnvironmentRules.Screen</c>, its only reporter.</summary>

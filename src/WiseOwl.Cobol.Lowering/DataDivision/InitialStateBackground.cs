@@ -43,7 +43,9 @@ namespace WiseOwl.Cobol.Lowering.DataDivision;
 /// <list type="bullet">
 ///   <item><b>Class object / message-tag / pointer take NULL, never the fill.</b> §2023:13.18.63.4 GR4c states this
 ///     as a positive requirement — those items "are initialized to null" — in the same sentence that leaves
-///     every other item undefined. A rule beats a background.</item>
+///     every other item undefined. A rule beats a background. ALLOCATE without INITIALIZED has a rule of its own
+    ///     (§2023:14.9.3.4 GR9), which names class object and class pointer alone, so an allocated message tag takes the
+    ///     fill (<see cref="AllocateFillIsSpecified"/>).</item>
 ///   <item><b>USAGE BIT keeps its packed zero seed</b> (D19). Its storage is ceil(n/8) PACKED
 ///     bytes laid out by the §2023:8.5.1.6.3 walk, not a run of character positions, so a character fill has no
 ///     position to occupy. A DISPLAY-form boolean item DOES take the fill: under D-B1 its storage is one
@@ -175,4 +177,8 @@ internal sealed class InitialStateBackground(EmitContext ctx)
     /// does NOT govern here; the CONFORMANCE.md GR8 determination records that. No clause ⇒ the space, which
     /// GR8's "the content is undefined" admits.</summary>
     public char AllocateFill() => ClauseFillChar() ?? ' ';
+
+    /// <summary>Whether an INITIALIZE clause specifies <see cref="AllocateFill"/>, so that §2023:14.9.3.4 GR9 gives it to every data item that is not of
+    /// class object or class pointer, a message tag included.</summary>
+    public bool AllocateFillIsSpecified => ClauseFillChar() is not null;
 }
