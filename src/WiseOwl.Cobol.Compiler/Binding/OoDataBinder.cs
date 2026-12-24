@@ -478,6 +478,9 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
             // is none to read, so the reference is refused as a consequence of THIS report (ObjectPropertyResolver).
             Edition.NoteEntryRefusalReported(m);
         }
+        // The same of a header whose clauses are the ones the rule asks for and whose RETURNING item or one parameter the header
+        // binding refused (a name no linkage entry declares, a type declaration): that report, at the header, is the one.
+        else if (get ? b.Returning is null : b.Formals.Count != 1) Edition.NoteEntryRefusalReported(m);
 
         static bool IsActiveClassReference(DataItem? item) => item?.Pic?.ObjectRef is { Kind: ObjectRefKind.ActiveClass };
     }

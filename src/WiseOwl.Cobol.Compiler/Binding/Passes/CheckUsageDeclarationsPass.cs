@@ -226,8 +226,7 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
         // (Screened before arm B so the group's own header, which sheds its synthesized profile in
         // ResolveIndexItems, is not silently skipped by a Pic test that cannot see the usage.)
         // A usage the edition lacks is refused by its gate alone (DataDescriptionGates.UsageRefused; kb/Work PB7430).
-        if (!item.ClausesAreCopied && !Sr14Elementary(item) && ItemCategory.Sr14PhraseOf(item.OwnUsage) is { } phraseA
-            && !DataDescriptionGates.UsageRefused(item.OwnUsage!.Value, binder.Edition))
+        if (GroupPhrase(item) is { } phraseA && !item.FaultIsOfCopySource(d => GroupPhrase(d) is not null))
         {
             binder.Edition.Error(DiagnosticCatalog.UsageDeclarationPlacement, $"data item '{name}' is a GROUP item "
                 + $"described with USAGE {phraseA} — that usage applies to each elementary item in the "
@@ -245,6 +244,9 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
         // declined non-support — binds a recovery profile with no class, so a class-keyed arm B never saw
         // `05 A USAGE MESSAGE-TAG.` inside an ordinary group while arm A reported its group spelling.
         ScreenSr14ElementaryPlacement(binder, item, name);
+
+        string? GroupPhrase(DataItem d) => !Sr14Elementary(d) && ItemCategory.Sr14PhraseOf(d.OwnUsage) is { } phrase
+            && !DataDescriptionGates.UsageRefused(d.OwnUsage!.Value, binder.Edition) ? phrase : null;
     }
 
     /// <summary>The second loop of <see cref="Run"/> for one entry that DIRECTLY carries a TYPE clause.</summary>
@@ -258,7 +260,9 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
         if (ScreenBasedClassObjectItem(binder, item, name)) return;
         if (ScreenBasedSubjectShape(binder, item, name)) return;
         if (written) ScreenSr14ElementaryPlacement(binder, item, name);
-    }    /// <summary>Run <paramref name="screen"/> over <paramref name="item"/> and, when it reported, put the entry on the refusal ledger
+    }
+
+    /// <summary>Run <paramref name="screen"/> over <paramref name="item"/> and, when it reported, put the entry on the refusal ledger
     /// (<see cref="EditionContext.NoteEntryRefusalReported"/>): a REDEFINES view whose class this refusal leaves unlaid
     /// (ClassifyRedefinesClassesPass, a pointer-class leaf the byte-window area cannot carry) is then the one report's
     /// consequence at every reference (kb/Work PB7440).</summary>
@@ -379,7 +383,7 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
     /// violation. A source legal under a strong type (<c>01 SV TYPE ST</c>) is copied with its TYPE identity,
     /// so its copy is pruned like any TYPE composition and stays legal. The SUBJECT of the SAME AS entry is a written entry
     /// and is still screened at its own placement, which is arm B's question; arm A's fault, a group that writes the phrase, lies in
-    /// the clause and is its source's alone (<see cref="DataItem.ClausesAreCopied"/>).</summary>
+    /// the clause, so the copy has it with its source (<see cref="DataItem.FaultIsOfCopySource"/>).</summary>
     private static bool Sr14CopiedMember(DataItem d) => d.ClonedFrom is not null;
 
     /// <summary>Whether the USAGE clause that reaches <paramref name="d"/> from the groups it is subordinate to, the nearest one's

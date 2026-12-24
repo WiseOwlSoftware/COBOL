@@ -112,6 +112,7 @@ internal sealed class SetPointerBinder(BinderContext ctx, StatementBinder host)
                 + "SELF and SUPER belong to Format 5, the object-reference assignment)");
         }
         var targets = new List<Place>(targetRefs.Count);
+        var written = new List<Core.DataReferenceContext>(targetRefs.Count);   // the reference of each target
         bool unresolved = false;
         foreach (var t in targetRefs)
         {
@@ -128,6 +129,7 @@ internal sealed class SetPointerBinder(BinderContext ctx, StatementBinder host)
                     + $"data-pointer ({DataPointerSetRule()})");
             }
             targets.Add(tp);
+            written.Add(t);
         }
         Place? source = null;
         if (!toNull)
@@ -174,7 +176,7 @@ internal sealed class SetPointerBinder(BinderContext ctx, StatementBinder host)
             var senderRestriction = StrongTypeModel.PointerRestriction(sp.Item);
             for (int i = 0; i < targets.Count; i++)
             {
-                if (!host.PointerStore.ScreenPointerReceiverRestriction(targets[i], WrittenSource.Of(targetRefs[i]),
+                if (!host.PointerStore.ScreenPointerReceiverRestriction(targets[i], WrittenSource.Of(written[i]),
                         senderRestriction, sender.Text, addressSender: false))
                     return BoundRejected.Reported(ctx.Edition);
             }
