@@ -210,6 +210,7 @@ internal sealed class ActivatedFormalEmitter
         {
             using var family = b.Family(EmitFamily.ParametersAndLinkage);
             body.Add(b.Do(ReturningDelivery(b, tree, call, ret)));
+            body.AddRange(call.DeliveredCount(ret.Item));
         }
         return b.Stamp(new MethodDecl("Call",
             [b.Stamp(new ParameterDecl("__args", ArgArray, Nullability.Oblivious, null)), b.Stamp(new ParameterDecl("__ret", NullableArg, Nullability.Oblivious, null))],

@@ -2299,3 +2299,6 @@ WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.BeginArguments() -> int
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.EndArguments(int outer) -> void
 WiseOwl.Cobol.Runtime.IO.CobolReport.CodeInForce(int positions) -> string!
 static WiseOwl.Cobol.Runtime.ProgramRegistry.ModuleNotAvailable(int standIn) -> System.Exception!
+WiseOwl.Cobol.Runtime.ReturnedCount
+static WiseOwl.Cobol.Runtime.ReturnedCount.Deliver(WiseOwl.Cobol.Runtime.Occurrence count) -> void
+static WiseOwl.Cobol.Runtime.ReturnedCount.Receive() -> long

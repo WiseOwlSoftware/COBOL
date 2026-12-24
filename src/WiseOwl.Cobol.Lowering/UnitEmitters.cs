@@ -127,7 +127,7 @@ internal sealed class UnitEmitters
         ControlFlow = new ControlFlowEmitter(Ctx, Num, Cond, dispatchState, Set, Brackets, Statements, Debug, Ec);
         ExceptionPerform = new ExceptionPerformEmitter(Ctx, dispatchState, Statements);
         Search = new SearchEmitter(Ctx, Cond, Set, Brackets, Statements, Debug, Ec, dispatchState);   // SEARCH with EC-RANGE checking and no AT END dispatches through the one EcEmitter selection (CA36)
-        Call = new CallEmitter(Ctx, Num, ecState, Ec, Move, Records, dispatchState, Ptr, Brackets, Statements, Debug);
+        Call = new CallEmitter(Ctx, Places, Num, ecState, Ec, Move, Records, dispatchState, Ptr, Brackets, Statements, Debug);
         Transactions = new TransactionEmitter(Ctx, Places, SeqIo, Call);   // APPLY COMMIT, COMMIT, ROLLBACK; an item's area is the activation boundary's
         ReportSection = new ReportSectionEmitter(Ctx, Num, Places, Converter, Cond, ecState, Call);   // the REPORT SECTION's engines, over the activation boundary's image pair
         ClauseSubscripts = new ClauseSubscriptMembers(Ctx, Statements, clauseSubscriptMembers);   // a clause operand's evaluated subscript, a member of the class

@@ -77,6 +77,11 @@ internal sealed class OperandIdentification(DataBinder data) : IIdentificationHo
     /// <summary>The optional place with its run-time fragments identified; null stays null.</summary>
     public Place? IdentifyOptional(Place? place) => place is null ? null : Identify(place);
 
+    /// <summary>The operand an activation places its result in, identified; null when there is none. The temporary of a function-identifier or an
+    /// inline invocation (<c>CompilerTemps</c>) is no operand the statement references before the result is in it, so nothing of it is tested:
+    /// its bounds are those of the result, and the operand that references the result tests them.</summary>
+    public Place? IdentifyResult(Place? returning) => returning is { Item.Root.IsCompilerTemp: true } ? returning : IdentifyOptional(returning);
+
     /// <summary>The operand with its data reference identified; a literal, a figurative or a function result has no run-time address of its own and is
     /// returned unchanged (a function result is not thereby identified: only a function-bearing subscript was hoisted at bind time).</summary>
     public BoundOperand Identify(BoundOperand op) =>
