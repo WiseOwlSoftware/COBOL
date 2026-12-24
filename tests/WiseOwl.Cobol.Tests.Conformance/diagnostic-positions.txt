@@ -40,9 +40,7 @@ COBOL0898 data item _
 COBOL0901 _
 COBOL1504 _
 COBOL1511 a boolean _ receiver takes a boolean expression, not _
-COBOL1511 operand _
 COBOL1511 the receiver _
-COBOL1514 _: argument-_ names the type declaration _
 COBOL1523 _
 COBOL1526 _ on _
 COBOL1530 _
@@ -53,7 +51,6 @@ COBOL1542 data item _
 COBOL1547 _ (_): the integer operand _
 COBOL1547 _ clause (_): the integer operand _
 COBOL1547 constant entry _
-COBOL1548 _
 COBOL1553 _ formal parameter _
 COBOL1556 _
 COBOL1557 _
@@ -63,7 +60,6 @@ COBOL1563 data item _
 COBOL1568 _
 COBOL1572 _
 COBOL1573 external file _
-COBOL1574 _ argument _
 COBOL1575 external relative file _
 COBOL1618 >>_: compilation variable _
 COBOL1619 >>_
@@ -74,13 +70,10 @@ COBOL1624 external file _
 COBOL1626 _
 COBOL1626 _ identifier-_
 COBOL1626 _ sending operand _
-COBOL1627 _ argument-_ (_
-COBOL1627 _: the type declaration _
 COBOL1628 _ operand _
 COBOL1632 _ identifier-_ is the function-identifier _
 COBOL1632 _ identifier-_ is the inline method invocation _
 COBOL1634 the selection subject is a literal and the selection object _
-COBOL1637 _
 COBOL1637 _ receiver _
 COBOL1637 the index-name _
 COBOL1639 _
@@ -88,7 +81,6 @@ COBOL1639 _ references the _name _
 COBOL1639 _: the condition-name _
 COBOL1639 class condition _
 COBOL1639 the condition-name _
-COBOL1645 _ argument _
 COBOL1646 _ count _
 COBOL1648 _
 COBOL1649 class-name _
@@ -98,13 +90,11 @@ COBOL1649 object-class-name _
 COBOL1649 symbolic-character _
 COBOL1651 _
 COBOL1651 _ delimiter _
-COBOL1651 _ identifier-_
 COBOL1651 _ sender _
 COBOL1651 _ sending operand _
 COBOL1651 _: the delimiter _
 COBOL1653 data item _
 COBOL1657 data item _
-COBOL1663 _ argument-_
 COBOL1664 _
 COBOL1664 _ LC_COLLATE _
 COBOL1664 data item _
@@ -171,7 +161,6 @@ COBOL1941 _
 COBOL1958 data item _
 COBOL1959 _
 COBOL1960 _
-COBOL1961 _
 COBOL1964 _
 COBOL1965 _
 COBOL1966 _
@@ -193,7 +182,6 @@ COBOL2107 the two operands of the range-expression _
 COBOL2112 _
 COBOL2113 _
 COBOL2119 _
-COBOL2120 _ / _ the varied identifier _
 COBOL2120 the _ operand _
 COBOL2121 _
 COBOL2122 _
@@ -206,7 +194,6 @@ COBOL2210 _
 COBOL2211 _
 COBOL2213 _ data item _
 COBOL2213 property _
-COBOL2234 _
 COBOL2239 _
 COBOL2240 _
 COBOL2240 _ class _
@@ -218,13 +205,10 @@ COBOL2269 _
 COBOL2270 _
 COBOL2274 _
 COBOL2306 _
-COBOL2324 _ identifier-_
 COBOL2325 _ identifier-_
 COBOL2326 _
-COBOL2326 _ (Format _, index-assignment) identifier-_
 COBOL2333 data item _
 COBOL2353 _
-COBOL2365 _ identifier-_
 COBOL2371 _
 COBOL2372 _
 COBOL2376 _
@@ -237,8 +221,6 @@ COBOL2452 _ argument _
 COBOL2452 _ item _
 COBOL2453 _ argument _
 COBOL2453 _ item _
-COBOL2470 _ argument _ (_
-COBOL2471 _ argument _
 COBOL2473 _
 COBOL2474 _
 COBOL2492 _
@@ -272,9 +254,6 @@ COBOL2746 _
 COBOL2755 program _
 COBOL2771 _
 COBOL2777 _
-COBOL2784 _
-COBOL2785 _
-COBOL2786 _
 COBOL2787 _
 COBOL2788 _
 COBOL2791 class _
@@ -296,7 +275,6 @@ COBOL4268 _ (the symbolic-character _
 COBOL4269 _: the _ argument _
 COBOL4709 _
 COBOL4777 _
-COBOL4778 _ identifier-_
 COBOL4779 _
 COBOL5092 _
 COBOL5701 indexed file _
@@ -346,5 +324,4 @@ COBOL7735 record _
 COBOL7736 _
 COBOL9097 _
 COBOL9098 _
-COBOL9510 _
 COBOL9511 _ argument _
