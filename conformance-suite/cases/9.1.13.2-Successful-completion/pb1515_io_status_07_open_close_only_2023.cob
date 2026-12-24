@@ -9,7 +9,6 @@
       *> requires: [A.3-28, A.3-29, A.3-30, A.3-33,
       *>    A.4.12]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> Fails if a phrase of reel or unit gives another status on a
       *> file that has none, or changes a later statement.

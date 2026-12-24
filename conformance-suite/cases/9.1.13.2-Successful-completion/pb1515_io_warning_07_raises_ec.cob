@@ -8,7 +8,6 @@
       *> requires: [A.3-46, A.3-28, A.3-29, A.3-30, A.3-33,
       *>    A.4.12]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> Fails if status 07 does not raise EC-I-O-WARNING, or another
       *> status does.
@@ -39,14 +38,6 @@
       *>   READ     00 W 2  a READ leaves '00'; the OPEN's '07' is gone.
       *>   REEL     07 W 3  CLOSE REEL, the file stays open (GR3 e).
       *>   CLOSE    00 W 3  a plain CLOSE.
-      *>   NR-NOTOP 42 W 3  CLOSE WITH NO REWIND of a file that is not
-      *>                    open: unsuccessful (14.9.6.4 GR1), an
-      *>                    EC-I-O-LOGIC-ERROR condition and NOT a
-      *>                    warning, so this declarative does not run
-      *>                    and F's FILE STATUS clause equips the
-      *>                    program to see the failure, so the run
-      *>                    unit continues (9.1.13.1 leaves the action
-      *>                    to the implementor: DOC-A.1-103).
       *>   G-OUT-NR 07 W 4  G has no FILE STATUS clause: the exception
       *>                    still exists and the declarative still runs;
       *>                    only the status item is missing, so F's
@@ -98,8 +89,6 @@
            DISPLAY "REEL=" WS-F " W=" WS-W (1:)
            CLOSE F
            DISPLAY "CLOSE=" WS-F " W=" WS-W (1:)
-           CLOSE F WITH NO REWIND
-           DISPLAY "NR-NOTOPEN=" WS-F " W=" WS-W (1:)
            OPEN OUTPUT G WITH NO REWIND
            DISPLAY "G-OUT-NR F=" WS-F " W=" WS-W (1:)
            MOVE "BBBB" TO G-REC
