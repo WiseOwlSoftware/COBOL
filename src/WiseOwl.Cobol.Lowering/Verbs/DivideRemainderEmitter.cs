@@ -58,8 +58,9 @@ internal sealed class DivideRemainderEmitter(EmitContext ctx, NumericRenderer nu
             Quotients quotients;
             if (num.StandardDecimal || shape.Form != SubsidiaryForm.FixedPoint)
             {
-                run.Add(arith.Snapshot(num.Render(d.Dividend, rcv, keepWide: true), out var heldDividend));
-                run.Add(arith.Snapshot(num.Render(d.Divisor, rcv, keepWide: true), out var heldDivisor));
+                run.AddRange(arith.DivideOperands(d.Dividend, d.Divisor, d.DivisorFirst, rcv, out var heldDividend, out var heldDivisor));
+                run.Add(arith.Snapshot(heldDividend, out heldDividend));
+                run.Add(arith.Snapshot(heldDivisor, out heldDivisor));
                 run.AddRange(CarriedSubsidiaryQuotient(d, heldDividend, heldDivisor, ise, shape, out quotients));
             }
             else run.AddRange(NativeSubsidiaryQuotient(d, rcv, ise, shape, out quotients));
@@ -156,12 +157,12 @@ internal sealed class DivideRemainderEmitter(EmitContext ctx, NumericRenderer nu
         // ⛔ A SENDER THAT IS AN EXACT WIDE VALUE (a FUNCTION whose value passed the Int128 carrier) keeps every
         // digit and goes to the carried arm with the SDIDI and binary64 senders: the quotient is the final transfer's, the
         // exact quotient (NumericRenderer.ExactFinalQuotient), and the remainder is formed from the exact back-multiply.
-        NumX dividendX = num.Render(d.Dividend, rcv, keepWide: true), divisorX = num.Render(d.Divisor, rcv, keepWide: true);
+        var steps = arith.DivideOperands(d.Dividend, d.Divisor, d.DivisorFirst, rcv, out var dividendX, out var divisorX);
         if (dividendX.Real || dividendX.Dec || dividendX.Wide || dividendX.Exact || divisorX.Real || divisorX.Dec || divisorX.Wide || divisorX.Exact)
         {
             var heldDividend = arith.Snapshot(dividendX, out var carriedDividend);
             var heldDivisor = arith.Snapshot(divisorX, out var carriedDivisor);
-            return [heldDividend, heldDivisor, .. CarriedSubsidiaryQuotient(d, carriedDividend, carriedDivisor, ise, shape, out quotients)];
+            return [.. steps, heldDividend, heldDivisor, .. CarriedSubsidiaryQuotient(d, carriedDividend, carriedDivisor, ise, shape, out quotients)];
         }
         var dividendHeld = arith.Snapshot(NumericRenderer.DeU(dividendX), out var dividend);
         var divisorHeld = arith.Snapshot(NumericRenderer.DeU(divisorX), out var divisor);
@@ -175,7 +176,7 @@ internal sealed class DivideRemainderEmitter(EmitContext ctx, NumericRenderer nu
         quotients = new Quotients(dividend, divisor, new NumX(Load(qt), qs, Digits: qDigits), mode => mode == CobolRounding.Truncation
             ? new NumX(Load(qt), qs)
             : new NumX(Quotient(mode), qs));
-        return [dividendHeld, divisorHeld, truncated];
+        return [.. steps, dividendHeld, divisorHeld, truncated];
     }
 
     /// <summary>The quotient of <see cref="EmitDivideRemainder"/> for the STANDARD-DECIMAL lane, for a

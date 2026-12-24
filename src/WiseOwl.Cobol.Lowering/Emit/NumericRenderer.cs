@@ -176,6 +176,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         var saved = _rcv;
         var savedEx = _sending;
         var savedOut = _outermost;
+        using var unit = OpenUnit();
         _rcv = rcv;
         _sending = sending;
         _outermost = outermost;
@@ -183,7 +184,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         {
             NumX x = e.Accept(this);
             if (outermost) x = Delivered(x, e, rcv);
-            return keepWide ? x : Settle(x, rcv, outermost);
+            return unit.Evaluated(keepWide ? x : Settle(x, rcv, outermost));
         }
         finally { _rcv = saved; _sending = savedEx; _outermost = savedOut; }
     }
@@ -397,13 +398,14 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         var saved = _rcv;
         var savedEx = _sending;
         var savedOut = _outermost;
+        using var unit = OpenUnit();
         _rcv = rcv;
         _sending = sending;
         _outermost = outermost;
         try
         {
             NumX x = op.Accept(this);
-            return keepWide ? x : Settle(x, rcv, outermost);
+            return unit.Evaluated(keepWide ? x : Settle(x, rcv, outermost));
         }
         finally { _rcv = saved; _sending = savedEx; _outermost = savedOut; }
     }
@@ -617,9 +619,11 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     /// final transfer (<see cref="Outermost"/>). Its value past its carrier is a size error whichever names the line enables (<c>SizeErrorScope.Identified</c> disposes of it).</summary>
     public NumX Visit(BoundIntrinsicCall n)
     {
-        if (ecState.SizeScope is not { Identification: { } phase } shape) return ValueOf(n);
+        if (ecState.SizeScope is not { Identification: { } phase } shape) return FunctionOperand(n);
         var saved = _rcv;
         bool outer = _outermost;
+        _unit?.IdentifyWritten(phase.Hold);   // what is written before the function is evaluated before it
+        using var arguments = OutsideUnit();
         return phase.Hold(n, _rcv, () =>
         {
             ecState.SizeScope = null;
@@ -725,7 +729,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     {
         using var scope = Numeric();
         var read = ReadOf(p, _sending, deEdits: true);
-        return read.Shape.Of(read.Value());
+        return read.Shape.Of(ItemOperand(read.Value));
     }
 
     /// <summary>⛔ THE FACTS OF <see cref="FieldNum"/>'S READ OF <paramref name="p"/>, WITHOUT ITS VALUE: the question a predicate asks of a table(ALL) argument
@@ -944,7 +948,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         _outermost = outermost;
         try
         {
-            NumX x = CombineCore(a, op, b);
+            NumX x = Operator(CombineCore(a, op, b));
             return keepWide ? x : Settle(x, rcv, outermost);
         }
         finally { _rcv = saved; _outermost = savedOut; }
@@ -1079,6 +1083,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     /// not a lane of the expression.</summary>
     private NumX AssertLane(BoundExpr node, NumX x, bool outermost, string operands = "")
     {
+        Operator(x);
         if (outermost) return x;
         var expected = NumericLanes.LaneOf(node, CurrentLaneContext);
         var got = LaneOf(x);

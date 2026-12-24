@@ -128,6 +128,10 @@ internal sealed partial class OoEmitter
             answered = b.NewLocal(NameStems.InvokeInvocation.At(id), RuntimeRefs.Types.MethodInvocation);
             body.Add(b.LocalDecl(answered, b.Call(RuntimeRefs.MethodInvocation.ForOneCall, Invocation())));
         }
+        // The detached cells are one unit of evaluation: the statement states no order of its own for its arguments, so the operands of every one are evaluated before the
+        // operators of any (OperandUnit).
+        using var unit = Num.OpenUnit();
+        var cells = new List<(Local Cell, EmitExpr Value)>();
         for (int i = 0; i < args.Count; i++)
         {
             var a = args[i];
@@ -148,7 +152,9 @@ internal sealed partial class OoEmitter
             var forwarded = a.Source is { } fsrc ? Ctx.Element.WholeFormalProbe(fsrc) : null;
             EmitExpr Presence() => forwarded is { } probe ? U.Call.Omitted(probe) : b.Constant(Bool, false);
             var profile = OwnerProfile(b, inv, a.Formal);
-            var value = ArgumentValue(b, tree, a, crossing, profile);
+            EmitExpr value;
+            if (a.ContentExpr is not null || a.ContentBool is not null) value = Num.Operator(ArgumentValue(b, tree, a, crossing, profile));
+            else using (Num.OutsideUnit()) value = ArgumentValue(b, tree, a, crossing, profile);
             if (a.WriteBack && a.Source is { } src)
             {
                 argList.Add(ArgumentView(b, tree, a, src, crossing, value));
@@ -157,7 +163,8 @@ internal sealed partial class OoEmitter
                 continue;
             }
             var tmp = b.NewLocal(NameStems.InvokeArgument.At(id, i), crossing);
-            body.Add(b.LocalDecl(tmp, forwarded is null ? value : b.Conditional(Presence(), b.Default(crossing), value)));
+            cells.Add((tmp, forwarded is null ? value : b.Conditional(Presence(), b.Default(crossing), value)));
+            using var convertedAgain = Num.OutsideUnit();
             argList.Add(answered is not null && a.ConvertedForOtherKind is { } other
                 ? b.Call(RuntimeRefs.MethodInvocation.Content, b.Load(b.LocalAt(answered)), b.Constant(Int, i), b.Load(b.LocalAt(tmp)),
                     b.Constant(new PrimitiveType(Primitive.Char), other.IsGroup ? MethodInvocation.GroupKind : MethodInvocation.ElementaryKind),
@@ -166,6 +173,10 @@ internal sealed partial class OoEmitter
             argList.Add(NoArea(b));
             argList.Add(Presence());
         }
+
+        EmitExpr[] values = [.. cells.Select(c => c.Value)];
+        body.AddRange(unit.Steps(values));
+        for (int i = 0; i < values.Length; i++) body.Add(b.LocalDecl(cells[i].Cell, values[i]));
 
         // The trailing __retLen of an ANY LENGTH RETURNING item (OoSignatureNodes; §2023:13.18.2.4 GR1b): the length of the item the result is delivered to — and, when the
         // statement has no RETURNING phrase, GR1 is silent, so the declared PICTURE length (docs/CONFORMANCE.md; the program ABI's CobolArgAdapt.ReturningSeed agrees).
