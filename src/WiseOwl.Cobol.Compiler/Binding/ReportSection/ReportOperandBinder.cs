@@ -368,8 +368,7 @@ internal sealed class ReportOperandBinder(DataBinder host, ReportScope scope, Re
         {
             Edition.Error(DiagnosticCatalog.ReportSumAddendNotNumeric, $"RD '{model.DisplayName}': SUM addend '{written}' is reference-modified. "
                 + $"The addend shall specify a numeric data item ({Edition.Edition.CiteRule("§1985:XIII.3.19.3 SR1", "§2023:13.18.54.3 SR5", y2002: "§2002:13.16.52.2 SR4", y2014: "§2014:13.18.54.2 SR5")}), and reference "
-                + "modification creates a data item of class and category alphanumeric unless the usage is "
-                + $"national ({Edition.Edition.Cite("§1985:IV.4.3.8.4.4 GR5", "§2023:8.4.3.3.4 GR6c", y2002: "§2002:8.4.2.3.3 GR6c", y2014: "§2014:8.4.2.3.3 GR6c")}), so a reference-modified addend is never numeric.");
+                + $"modification creates a data item of class and category alphanumeric{Edition.Edition.Choose("", " unless the usage is national")} ({Edition.Edition.Cite("§1985:IV.4.3.8.4.4 GR5", "§2023:8.4.3.3.4 GR6c", y2002: "§2002:8.4.2.3.3 GR6c", y2014: "§2014:8.4.2.3.3 GR6c")}), so a reference-modified addend is never numeric.");
             addend.Rejected = true;
         }
         return addend;
@@ -434,7 +433,10 @@ internal sealed class ReportOperandBinder(DataBinder host, ReportScope scope, Re
     /// than the repeating entry." The admissible counts are therefore the PREFIX PRODUCTS of
     /// <paramref name="repChain"/> — a non-repeating frame contributes a factor of 1, so the set is the same
     /// whether or not the non-repeating frames are filtered out — and sentence 1 is exactly "the full product is
-    /// greater than 1". A single-operand clause is unconstrained by either sentence.</summary>
+    /// greater than 1". A single-operand clause is unconstrained by either sentence.
+    /// <para>COBOL-85 has no repeating entry, and its formats give each clause one operand (VALUE §1985:XIII.3.22.2, SOURCE
+    /// §1985:XIII.3.18.2), so that is what is said there. Operands whose number matches a repetition are left to the edition gate that
+    /// refuses the repetition.</para></summary>
     internal void ScreenRepeatingOperandCount(int written, List<int> repChain, string where, string clause,
         DiagnosticDescriptor code, string rule)
     {
@@ -442,19 +444,24 @@ internal sealed class ReportOperandBinder(DataBinder host, ReportScope scope, Re
         int product = 1;
         var admissible = new List<int>(repChain.Count);
         foreach (int r in repChain) { product *= r; admissible.Add(product); }
+        if (product > 1 && admissible.Contains(written)) return;
+        if (!Edition.Edition.ReportEntryMayRepeat)
+        {
+            Edition.Error(code, $"{where}: the {clause} clause of a report group description entry names one operand ({written} written) ({rule})");
+            return;
+        }
         if (product <= 1)
         {
             Edition.Error(code, $"{where}: a {clause} clause with more than one operand ({written} written) requires "
                 + $"the entry to be a repeating entry or to be subordinate to a repeating entry ({rule}); this entry "
                 + "has no repetition — a multiple COLUMN clause, a multiple LINE clause or an OCCURS clause "
-                + "(ISO §2023:13.15.4 GR3)");
+                + $"({Edition.Edition.CiteRuleFrom2002("§2002:13.13.3 GR3", "§2023:13.15.4 GR3", y2014: "§2014:13.15.3 GR3")})");
             return;
         }
-        if (!admissible.Contains(written))
-            Edition.Error(code, $"{where}: a {clause} clause with more than one operand shall have as many operands "
-                + $"as the entry has repetitions, or that number multiplied by the repetitions of successive higher "
-                + $"repeating entries ({rule}) — {written} operands against "
-                + $"{string.Join(" / ", admissible.Distinct())} admissible");
+        Edition.Error(code, $"{where}: a {clause} clause with more than one operand shall have as many operands "
+            + $"as the entry has repetitions, or that number multiplied by the repetitions of successive higher "
+            + $"repeating entries ({rule}) — {written} operands against "
+            + $"{string.Join(" / ", admissible.Distinct())} admissible");
     }
 
     /// <summary>THE §2023:13.15.4 GR3 REPETITION COUNT of one report group description entry: "An entry that contains

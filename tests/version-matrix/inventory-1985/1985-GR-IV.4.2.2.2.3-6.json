@@ -1,7 +1,7 @@
 {
  "rule-id": "1985-GR-IV.4.2.2.2.3-6",
  "rule-digest": "a93b0fedec35",
- "test-ref": "conformance:cases/IV.4.2.2.2@1985-Literals/g85_bf03_09",
+ "test-ref": "conformance:cases/IV.4.2.2.2@1985-Literals/g85_bf03_09; conformance:cases/IV.4.2.2.2.3@1985-Figurative-Constant-Values/pb9231-all-numeric-literal-85; conformance:cases/IV.4.2.2.2.3@1985-Figurative-Constant-Values/pb9231-all-of-an-all-literal-85",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

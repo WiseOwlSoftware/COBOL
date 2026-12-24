@@ -167,14 +167,14 @@ ABABA
 - [COBOL1762](../../../../reference/diagnostics/cobol1762/) (error): A CALL … USING literal argument is passed BY VALUE but is not a numeric literal.
 - [COBOL1902](../../../../reference/diagnostics/cobol1902/) (error): A VALUE clause operand is not a literal.
 - [COBOL2418](../../../../reference/diagnostics/cobol2418/) (error): A figurative-constant spelling was written where the general format names a different spelling as its keyword.
-- [COBOL2491](../../../../reference/diagnostics/cobol2491/) (error): The literal-1 of the figurative constant ALL literal-1 is a constant-name that stands for a numeric literal.
+- [COBOL2491](../../../../reference/diagnostics/cobol2491/) (error): The literal-1 of the figurative constant ALL literal-1 is a numeric literal, a constant-name that stands for one, or…
 - [COBOL7558](../../../../reference/diagnostics/cobol7558/) (error): STOP is followed by a word that is not RUN and names no symbolic-character.
 <!-- /generated:diagnostics -->
 
 ## Proven by
 
 <!-- generated:proven-by -->
-26 conformance-suite test(s) name a rule of this entry in their header:
+28 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/8.3.3.6-Figurative-constant-values/l1c10_figurative_space_quote_zero_chars`
 - `conformance-suite/cases/8.3.3.6-Figurative-constant-values/pb1415_all_zero_numeric_85`
@@ -182,6 +182,8 @@ ABABA
 - `conformance-suite/cases/8.3.3.6-Figurative-constant-values/pb8240_long_all_literal`
 - `conformance-suite/cases/8.3.3.6-Figurative-constant-values/pb8240_many_all_literals`
 - `conformance-suite/cases/IV.4.2.2.2.3@1985-Figurative-Constant-Values/pb7005_all_literal_opposite_literal_85`
+- `conformance-suite/cases/IV.4.2.2.2.3@1985-Figurative-Constant-Values/pb9231-all-numeric-literal-85`
+- `conformance-suite/cases/IV.4.2.2.2.3@1985-Figurative-Constant-Values/pb9231-all-of-an-all-literal-85`
 - `conformance-suite/cases/IV.4.2.2.2.3@1985-Figurative-Constant-Values/suite02-all-literal-removed-flagged`
 - `conformance-suite/cases/IV.4.2.2.2.3@1985-Figurative-Constant-Values/w85_pb7024_fig_space_quote`
 - `conformance-suite/cases/IV.4.2.2.2@1985-Literals/1985-GR-IV_4_2_2_2_3-1`

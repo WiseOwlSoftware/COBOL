@@ -135,7 +135,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
     {
         var truthWord = literal.GetText().ToUpperInvariant();
         ReportNotACondition(truthWord, $"the word {truthWord}, which is written only as an EVALUATE selection subject or "
-            + "selection object (ISO §2023:14.9.13.3 SR7b)");
+            + $"selection object ({ctx.Edition.Edition.CiteRule("§1985:VI.6.13.3 SR6b", "§2023:14.9.13.3 SR7b", y2002: "§2002:14.8.12.2 SR7b", y2014: "§2014:14.9.12.2 SR7b")})");
         return truthWord;
     }
 

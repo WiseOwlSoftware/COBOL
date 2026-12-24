@@ -1666,10 +1666,9 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         if (dref.cobolWord() is { } screenWord && ctx.Data.Symbols.DataNames.DeclaresScreenName(screenWord.GetText()))
         {
             string text = WrittenSource.Of(dref);
+            var sections = role.StartsWith("RETURNING") ? StorageSectionRule.CallReturning(ctx.Edition.Edition) : StorageSectionRule.CallUsing(ctx.Edition.Edition);
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.CallOperandSection,
-                $"CALL {role} '{text}' names a SCREEN SECTION entry; ISO §2023:14.9.4.3 "
-                + (role.StartsWith("RETURNING") ? "SR7" : "SR3")
-                + " requires a data item defined in the file, working-storage, local-storage, or linkage section");
+                $"CALL {role} '{text}' names a SCREEN SECTION entry; {EditionInfo.Designated(sections.Clause)} requires {sections.Sections}");
         }
         return answer?.Refusal(ctx.Edition) ?? BoundRejected.Reported(ctx.Edition);
     }

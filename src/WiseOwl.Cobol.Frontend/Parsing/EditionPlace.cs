@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using Antlr4.Runtime.Misc;
 using WiseOwl.Cobol.Editions;
 
 namespace WiseOwl.Cobol.Frontend.Parsing;
@@ -11,7 +12,8 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// COBOL-85 POINTER is the word of STRING and UNSTRING, and no usage. A diagnostic that names what is expected therefore asks
 /// for the place as well as the word.
 /// </summary>
-/// <param name="Rule">The grammar rule that writes the element.</param>
+/// <param name="Rule">The grammar rule that writes the element, or <see cref="AnyRule"/> for a token that is one element wherever it is written
+/// (a class of literal, a separator).</param>
 /// <param name="Token">The token of that rule, or <see cref="AnyToken"/> for everything that enters the rule.</param>
 /// <param name="Construct">The construct whose edition window says which editions print the place; null when no edition does
 /// (the grammar parses it so that a later phase can refuse it by name).</param>
@@ -22,13 +24,22 @@ internal readonly record struct EditionPlace(int Rule, int Token, string? Constr
     /// <summary>Every token by which the rule is entered.</summary>
     public const int AnyToken = 0;
 
-    /// <summary>No enclosing rule is asked.</summary>
+    /// <summary>No rule is asked: as <c>Rule</c>, the token alone names the place; as <c>Under</c>, no enclosing rule is.</summary>
     public const int AnyRule = -1;
 
     /// <summary>The places whose words some edition reserves without printing them there. A place whose words are all words
     /// the edition lacks needs no row: the reservation test leaves them out.</summary>
     private static readonly EditionPlace[] All =
     [
+        // The rule reads a word the edition reserves where a user-defined word stands, for COBOL0901 to refuse it by name.
+        new(CobolParserCore.RULE_reservedGatedWord, AnyToken, null),
+        // The classes of literal and the operators a later edition added: no word, so the reservation test does not ask them.
+        new(AnyRule, CobolLexer.NATLIT, Constructs.NationalLiteral2002),
+        new(AnyRule, CobolLexer.BOOLLIT, Constructs.BooleanLiteral2002),
+        new(AnyRule, CobolLexer.FLOATLIT, Constructs.FloatingPointLiteral2002),
+        new(AnyRule, CobolLexer.COMMA_FLOATLIT, Constructs.FloatingPointLiteral2002),
+        new(AnyRule, CobolLexer.AMPERSAND, Constructs.ConcatOperator2002),
+        new(AnyRule, CobolLexer.COLONCOLON, Constructs.InlineMethodInvocation2002),
         new(CobolParserCore.RULE_dataPointerUsage, AnyToken, Constructs.UsagePointer2002),
         new(CobolParserCore.RULE_occursClause, CobolLexer.DYNAMIC, Constructs.OccursDynamic2014),
         // CALL ... USING prints identifiers alone in 1985 (§1985:X.5.2.2); the parse takes one as an expression.
@@ -68,6 +79,9 @@ internal readonly record struct EditionPlace(int Rule, int Token, string? Constr
         new(CobolParserCore.RULE_inspectCountPhrase, CobolLexer.TRAILING, null),
         new(CobolParserCore.RULE_inspectReplacingItem, CobolLexer.TRAILING, null),
     ];
+
+    /// <summary>The classes of literal among them. A position that takes every other literal takes "a literal" in the terms of an edition without them.</summary>
+    public static readonly IntervalSet LiteralClasses = new([CobolLexer.NATLIT, CobolLexer.BOOLLIT, CobolLexer.FLOATLIT, CobolLexer.COMMA_FLOATLIT]);
 
     /// <summary>The places <paramref name="edition"/> prints nothing at.</summary>
     public static EditionPlace[] LackedBy(EditionInfo edition) =>

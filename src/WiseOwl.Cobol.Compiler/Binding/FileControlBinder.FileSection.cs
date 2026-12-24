@@ -470,7 +470,7 @@ public sealed partial class FileControlBinder
                 if (integer2 <= integer1)
                     Edition.Error(DiagnosticCatalog.FileClauseSizeRange, $"file '{fileName}': the BLOCK CONTAINS clause states "
                         + $"{integer1} TO {integer2}; integer-2 shall be greater than integer-1 ("
-                        + Edition.Edition.CiteRuleByChain("§2023:13.18.10.3 SR1", y2002: "§2002:13.16.10.2 SR1", y2014: "§2014:13.18.10.2 SR1") + ")");
+                        + Edition.Edition.CiteRuleFrom2002("§2002:13.16.10.2 SR1", "§2023:13.18.10.3 SR1", y2014: "§2014:13.18.10.2 SR1") + ")");
             }
             else if (integer2 < integer1)
                 Edition.Error(DiagnosticCatalog.FileClauseSizeRange, $"file '{fileName}': the BLOCK CONTAINS clause states "
