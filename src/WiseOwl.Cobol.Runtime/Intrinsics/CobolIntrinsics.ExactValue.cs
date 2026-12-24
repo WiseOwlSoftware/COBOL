@@ -85,11 +85,12 @@ public static partial class CobolIntrinsics
     /// (§2023:15.4.1: "an implementor-defined approximation of the value of that expression"), as the float lane evaluates it for a
     /// list whose kinds the binder knows, by <paramref name="real"/> over each argument's binary64. The value is a binary64 of the
     /// kind its arguments have (<see cref="CobolExact.OfBinary64Result"/>). False, with nothing evaluated, when every argument is
-    /// fixed-point: the body is then exact. SUM, MEAN, RANGE, MIDRANGE and MEDIAN share this one reading.
+    /// fixed-point: the body is then exact. A fixed-point argument outside binary64's range is the size error condition
+    /// (<see cref="InBinary64Range"/>), as the body's own result outside it is. SUM, MEAN, RANGE, MIDRANGE and MEDIAN share this one reading.
     /// <para><paramref name="floatFamily"/> is true for a function of the §2023:15.4.1 floating-math family (VARIANCE, STANDARD-DEVIATION,
     /// PRESENT-VALUE, ANNUITY: <c>IntrinsicCarrierRules.Binary64ResultIsApproximation</c>): its binary64 value is always an
     /// engine approximation and lands by its shortest round-trip decimal, never a float item's content that lands by its exact expansion.</para></summary>
-    private static bool TryBinary64Args(ReadOnlySpan<CobolExact> xs, out double[] doubles, out bool floatContent)
+    private static bool TryBinary64Args(ReadOnlySpan<CobolExact> xs, string function, out double[] doubles, out bool floatContent)
     {
         bool binary64 = false;
         floatContent = false;
@@ -97,7 +98,7 @@ public static partial class CobolIntrinsics
         doubles = [];
         if (!binary64) return false;
         doubles = new double[xs.Length];
-        for (int i = 0; i < xs.Length; i++) doubles[i] = xs[i].AsBinary64();
+        for (int i = 0; i < xs.Length; i++) doubles[i] = xs[i].IsNonFinite(out double content) ? content : InBinary64Range(xs[i].AsBinary64(), xs[i].Sign != 0, function);
         return true;
     }
 
@@ -117,7 +118,7 @@ public static partial class CobolIntrinsics
 
     private static CobolExact Midrange(ReadOnlySpan<CobolExact> xs, CobolRounding? sdidi)
     {
-        if (xs.Length > 0 && TryBinary64Args(xs, out double[] doubles, out bool floatContent)) return Binary64Result(MidrangeReal(doubles), floatContent);
+        if (xs.Length > 0 && TryBinary64Args(xs, "MIDRANGE", out double[] doubles, out bool floatContent)) return Binary64Result(MidrangeReal(doubles), floatContent);
         CobolExact mean = HalfSum(xs[ExtremeIndex(new ExactOrder(xs), true, "MIDRANGE")], xs[ExtremeIndex(new ExactOrder(xs), false, "MIDRANGE")]);
         return sdidi is { } mode ? CobolExact.FromDec(mean.ToDecRounded(mode)) : mean;
     }
@@ -148,7 +149,7 @@ public static partial class CobolIntrinsics
     private static CobolExact Sum(ReadOnlySpan<CobolExact> xs, CobolRounding? sdidi)
     {
         IntrinsicArguments.RequireArguments(xs.Length, "SUM");
-        if (TryBinary64Args(xs, out double[] doubles, out bool floatContent)) return Binary64Result(SumReal(doubles), floatContent);
+        if (TryBinary64Args(xs, "SUM", out double[] doubles, out bool floatContent)) return Binary64Result(SumReal(doubles), floatContent);
         CobolExact total = Total(xs);
         return sdidi is { } mode ? CobolExact.FromDec(total.ToDecRounded(mode)) : total;
     }
@@ -164,7 +165,7 @@ public static partial class CobolIntrinsics
 
     private static CobolExact Range(ReadOnlySpan<CobolExact> xs, CobolRounding? sdidi)
     {
-        if (xs.Length > 0 && TryBinary64Args(xs, out double[] doubles, out bool floatContent)) return Binary64Result(RangeReal(doubles), floatContent);
+        if (xs.Length > 0 && TryBinary64Args(xs, "RANGE", out double[] doubles, out bool floatContent)) return Binary64Result(RangeReal(doubles), floatContent);
         CobolExact max = xs[ExtremeIndex(new ExactOrder(xs), true, "RANGE")], min = xs[ExtremeIndex(new ExactOrder(xs), false, "RANGE")];
         CobolExact difference = CobolExact.Sub(max, min);
         return sdidi is { } mode ? CobolExact.FromDec(difference.ToDecRounded(mode)) : difference;
@@ -177,7 +178,7 @@ public static partial class CobolIntrinsics
     public static CobolExact MeanExact(CobolRounding mode, params ReadOnlySpan<CobolExact> xs)
     {
         IntrinsicArguments.RequireArguments(xs.Length, "MEAN");
-        return TryBinary64Args(xs, out double[] doubles, out bool floatContent)
+        return TryBinary64Args(xs, "MEAN", out double[] doubles, out bool floatContent)
             ? Binary64Result(MeanReal(doubles), floatContent)
             : CobolExact.FromDec(CobolExact.Quotient(Total(xs), CobolExact.From(xs.Length, 0), mode, jam: false));
     }
@@ -252,7 +253,7 @@ public static partial class CobolIntrinsics
     public static CobolExact VarianceExact(CobolRounding mode, params ReadOnlySpan<CobolExact> xs)
     {
         IntrinsicArguments.RequireArguments(xs.Length, "VARIANCE");            // §2023:15.3 — at least one argument
-        return TryBinary64Args(xs, out double[] doubles, out bool floatContent) ? Binary64Result(Variance(doubles), floatContent, floatFamily: true) : CobolExact.FromDec(VarianceOfExact(xs, mode));
+        return TryBinary64Args(xs, "VARIANCE", out double[] doubles, out bool floatContent) ? Binary64Result(Variance(doubles), floatContent, floatFamily: true) : CobolExact.FromDec(VarianceOfExact(xs, mode));
     }
 
     /// <summary>The variance of arguments that are all fixed-point, exactly and rounded once (<see cref="VarianceExact"/>'s fixed-point arm).</summary>
@@ -304,7 +305,7 @@ public static partial class CobolIntrinsics
     public static CobolExact StdDevExact(CobolRounding mode, params ReadOnlySpan<CobolExact> xs)
     {
         IntrinsicArguments.RequireArguments(xs.Length, "STANDARD-DEVIATION");
-        return TryBinary64Args(xs, out double[] doubles, out bool floatContent)
+        return TryBinary64Args(xs, "STANDARD-DEVIATION", out double[] doubles, out bool floatContent)
             ? Binary64Result(StandardDeviation(doubles), floatContent, floatFamily: true)
             : CobolExact.FromDec(SqrtDec(DecArithmetic.Sdidi(mode), VarianceOfExact(xs, mode)));
     }
@@ -325,7 +326,7 @@ public static partial class CobolIntrinsics
         IntrinsicArguments.RequireArguments(amounts.Length, "PRESENT-VALUE");
         CobolExact discount = CobolExact.Add(CobolExact.From(1, 0), rate);   // 1 + rate, exact
         if (discount.Sign <= 0) return CobolExact.From(PresentValueDomain(rate.Image.ToDouble()), 0);   // §2023:15.74.3 AR2
-        if (TryBinary64Args([rate, .. amounts], out double[] doubles, out bool floatContent)) return Binary64Result(PresentValue(discount.AsBinary64(), doubles.AsSpan(1)), floatContent, floatFamily: true);
+        if (TryBinary64Args([rate, .. amounts], "PRESENT-VALUE", out double[] doubles, out bool floatContent)) return Binary64Result(PresentValue(discount.AsBinary64(), doubles.AsSpan(1)), floatContent, floatFamily: true);
         return CobolExact.FromDec(TryPresentValue(rate, amounts, mode, out CobolDec value) ? value : PresentValueBig(discount, amounts, mode));
     }
 
