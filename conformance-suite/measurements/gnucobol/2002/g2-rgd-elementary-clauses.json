@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 13.13@2002-REPORT-GROUP-DESCRIPTION-ENTRY", "cause": "non-portable-test"}
+{"verdict": "FAIL", "bucket": "output: 13.13@2002-REPORT-GROUP-DESCRIPTION-ENTRY", "cause": "gnucobol-nonconformance", "citation": "§2002:13.13.2 SR1", "defects": ["PB4528", "PB8887"]}

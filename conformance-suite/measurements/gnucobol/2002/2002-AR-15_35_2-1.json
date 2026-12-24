@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 15.35@2002-INTEGER-OF-BOOLEAN-FUNCTION", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "output: 15.35@2002-INTEGER-OF-BOOLEAN-FUNCTION", "cause": "gnucobol-nonconformance", "citation": "§2002:15.35.2 AR1", "defects": ["PB3879", "PB3883", "PB3924"]}

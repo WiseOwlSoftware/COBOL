@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 15@2002-Intrinsic-functions", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "output: 15@2002-Intrinsic-functions", "cause": "gnucobol-nonconformance", "citation": "§2002:15.65 Table 1 row 3", "defects": ["PB3895"]}

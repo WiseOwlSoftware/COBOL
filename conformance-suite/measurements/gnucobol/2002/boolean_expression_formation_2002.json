@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: A should be COMP-X/COMP-# for logical operator", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "compile: A should be COMP-X/COMP-# for logical operator", "cause": "gnucobol-nonconformance", "citation": "§2002:8.8.2 SR1", "defects": ["PB3921", "PB8603"]}
