@@ -624,7 +624,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
         }
     }
 
-    /// <summary>Route a method-scoped Tier-B REDEFINES class's ONE string backing to its method LOCAL (M2-OO-1h
+    /// <summary>Route a method-scoped Tier-B REDEFINES class's ONE character area to its method LOCAL (M2-OO-1h
     /// step 3): a method LOCAL-STORAGE / LINKAGE canonical → a method LOCAL (suppressed from the class-level field
     /// loop via <see cref="LinkageBinder.SuppressedRootFields"/>, emitted in <c>OoEmitMethod</c>). A method owns no
     /// WORKING-STORAGE (§2023:13.5.3 SR1 — COBOL1519), so there is no static arm. Runs after

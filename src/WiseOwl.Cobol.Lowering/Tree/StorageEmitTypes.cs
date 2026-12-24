@@ -83,6 +83,7 @@ internal static class StorageTypes
         StorageType.Array a => new ArrayType(Of(a.Element)),
         StorageType.DynTable d => new GenericInstance(RuntimeRefs.Types.CobolDynTable_1, [Of(d.Element)]),
         StorageType.Cell => RuntimeRefs.Types.StorageCell,
+        StorageType.Area => RuntimeRefs.Types.CharacterArea,
         StorageType.CarrierPointer p => new GenericInstance(RuntimeRefs.Types.ManagedPointer_1, [Of(p.Value)]),
     };
 }
