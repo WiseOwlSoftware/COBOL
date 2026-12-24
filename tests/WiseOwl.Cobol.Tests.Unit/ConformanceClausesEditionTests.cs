@@ -231,7 +231,7 @@ public sealed class ConformanceClausesEditionTests
     [Fact]
     public void ACompile_At2002_CitesTheChapterOf2002()
     {
-        var r = CompilerDriver.Compile(new CompilerDriver.Options(TestRepo.SuiteCase("oo-interface-arg-mismatch"), EditionInfo.Of(2002),
+        var r = CompilerDriver.Compile(new CompilerDriver.Options(SuiteSource.PathOf(SuiteManifest.Manifest.Refusals["oo-interface-arg-mismatch"]), EditionInfo.Of(2002),
             Path.Combine(Path.GetTempPath(), "WiseOwlCobol_PB6717_" + Guid.NewGuid().ToString("N")[..8] + ".dll"), CheckOnly: true,
             SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
         string[] refusals = [.. r.Errors.Where(e => e.Contains("COBOL0828", StringComparison.Ordinal)

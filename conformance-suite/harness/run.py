@@ -448,12 +448,12 @@ class Run:
         name = entry["id"] if self.adapter.name_limit is None else entry["id"][:self.adapter.name_limit]
         source = name + self.adapter.source_extension
         work.mkdir(parents=True)
-        text = (self.root / entry["source"]).read_bytes().decode("latin-1")
         try:
-            staged_text = implementor_names.substitute(text, entry["source-format"], self.adapter.implementor_names)
+            staged_source = implementor_names.staged((self.root / entry["source"]).read_bytes(), entry["source-format"],
+                                                     self.adapter.implementor_names)
         except ValueError as e:
             raise HarnessError(f"its source cannot hold the adapter's implementor-names: {e}") from None
-        (work / source).write_bytes(staged_text.encode("latin-1"))
+        (work / source).write_bytes(staged_source)
         for declared in entry["files"]:
             staged = self.staged(entry, declared)
             if staged == source:

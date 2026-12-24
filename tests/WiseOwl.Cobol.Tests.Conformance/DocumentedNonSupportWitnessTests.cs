@@ -45,7 +45,7 @@ public sealed class DocumentedNonSupportWitnessTests
     private const string FloatDecimalClauseNonSupport = "COBOL2424"; // OPTIONS FLOAT-DECIMAL — A.3 items 13, 19
 
     /// <summary>The conformance-suite test's source text — the witness and the suite run the SAME file.</summary>
-    private static string Golden(string id) => File.ReadAllText(TestRepo.SuiteCase(id));
+    private static string Golden(string id) => SuiteSource.Text(id);
 
     /// <summary>The recognize-and-warn contract: at every named edition the source COMPILES (the facility is
     /// declined ACCEPT-INERT, not refused) and the NAMED non-support diagnostic rides the non-failing

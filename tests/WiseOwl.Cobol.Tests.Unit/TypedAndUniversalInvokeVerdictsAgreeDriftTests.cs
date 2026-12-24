@@ -266,7 +266,7 @@ public sealed class TypedAndUniversalInvokeVerdictsAgreeDriftTests
         "the argument is described with PICTURE 9(6) where the formal parameter is described with PICTURE 9(4)")]
     public void ARefusal_SpellsItsClauses_NeverAnIdentityKey(string negative, string argument, string difference)
     {
-        var r = CompilerDriver.Compile(new CompilerDriver.Options(TestRepo.SuiteCase(Path.GetFileNameWithoutExtension(negative)), EditionInfo.Of(2023),
+        var r = CompilerDriver.Compile(new CompilerDriver.Options(SuiteSource.PathOf(SuiteManifest.Manifest.Refusals[Path.GetFileNameWithoutExtension(negative)]), EditionInfo.Of(2023),
             Path.Combine(Path.GetTempPath(), "WiseOwlCobol_PB2077_" + Guid.NewGuid().ToString("N")[..8] + ".dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
         var refusals = r.Errors.Where(e => e.Contains("COBOL0828", StringComparison.Ordinal)
             && e.Contains("BY REFERENCE", StringComparison.Ordinal)).ToArray();

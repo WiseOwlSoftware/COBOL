@@ -3,7 +3,7 @@
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace WiseOwl.Cobol.Tests.Conformance;
+namespace WiseOwl.Cobol.Tests.Shared;
 
 /// <summary>
 /// The names only the implementor gives, as a portable test writes them (DESIGN-conformance-suite.md §3.3): a test writes a
@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// that is one replaced by the name the compiler's adapter supplies (<c>implementor-names</c>, §5). The table and what each
 /// name promises stand in <c>harness/implementor_names.py</c>. The rule exists in two languages by nature:
 /// <c>implementor_names.substitute</c>, which <c>run.py</c>'s <c>stage</c> calls, and this class, which
-/// <see cref="ConformanceSuiteRunner"/>'s <c>Stage</c> calls. The harness's self-test and <c>SuiteImplementorNamesTests</c>
+/// <see cref="SuiteSource"/>, the one reader of a test's program, calls. The harness's self-test and <c>SuiteImplementorNamesTests</c>
 /// hold both to the one shared fixture (<c>conformance-suite/harness/implementor-names-fixture.json</c>).
 /// </summary>
 internal static partial class SuiteImplementorNames
