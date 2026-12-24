@@ -364,8 +364,8 @@ internal sealed class VaryingRecordCodec(RecordCodec.IConnector connector) : Blo
         _lastTableCount = -1;
     }
 
-    /// <summary>A torn tail, a gap word or a head this writer cannot have produced ends the data here exactly where it ends
-    /// the record count and the backward-READ index (CountFrames, FrameIndex), so a forward READ and a backward READ see
+    /// <summary>A torn frame is a <see cref="TornRecordException"/> here exactly where it is one for the record count and the
+    /// backward-READ index (CountFrames, FrameIndex), so a forward READ and a backward READ see
     /// the same records. The read offset stays at the frame's start, so a re-anchoring reader reads the frame whole once
     /// another run unit's WRITE has completed it.</summary>
     internal override string? ReadPhysicalRecord(StreamReader reader, out long frameStart, out RecordExtents? extents)
@@ -429,6 +429,8 @@ internal sealed class VaryingRecordCodec(RecordCodec.IConnector connector) : Blo
             _taken += into.Length;
             return true;
         }
+
+        public readonly bool AtEnd => reader.Peek() < 0;
 
         public bool TakePayload(int length)
         {

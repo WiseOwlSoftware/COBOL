@@ -5,6 +5,7 @@ using Antlr4.Runtime.Tree;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
+using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
 using WiseOwl.Cobol.Compiler.Validation;
 using Xunit;
@@ -85,18 +86,20 @@ public sealed class FormatWordDriftTests
         }
     }
 
-    private static (CobolParserCore.CompilationUnitContext? Tree, FrontendResult Fe) Parse(string path, int edition)
+    private static (CobolParserCore.CompilationUnitContext? Tree, FrontendResult Fe) Parse(string path, int edition, InitialReferenceFormat format)
     {
-        var fe = new FrontendDriver(new FrontendOptions { InitialFormat = TestSourceFormat.Inline, DialectLevel = edition,
+        var fe = new FrontendDriver(new FrontendOptions { InitialFormat = format, DialectLevel = edition,
             CopySearchPaths = [Path.GetDirectoryName(path)!] });
         var parsed = fe.Parse(path, new DiagnosticBag());
         return (parsed.Tree, parsed);
     }
 
-    /// <summary>The conformance-suite tests accepted at <paramref name="edition"/>: (id, source path).</summary>
-    private static List<(string Name, string Path)> EnabledPositives(string edition) =>
+    /// <summary>The conformance-suite tests accepted at <paramref name="edition"/>: (id, a file of its program, its reference format).</summary>
+    private static List<(string Name, string Path, InitialReferenceFormat Format)> EnabledPositives(string edition) =>
         [.. SuiteManifest.Manifest.Editions[edition].Values.Where(t => t.Expect == "accept" && t.Translates)
-            .OrderBy(t => t.Id, StringComparer.Ordinal).Select(t => (t.Id, Path.Combine(SuiteManifest.Root, t.Source)))];
+            .OrderBy(t => t.Id, StringComparer.Ordinal).Select(t => (t.Id, SuiteSource.PathOf(t),
+                InitialReferenceFormatOption.TryParse(t.SourceFormat, out var format) ? format
+                    : throw new InvalidOperationException($"{t.Id}: source-format '{t.SourceFormat}'")))];
 
     /// <summary>⛔ THE OBLIGATION. In every ENABLED positive golden that writes a tokenless §2023:8.9-reserved word, each
     /// occurrence at an edition that reserves it is a <c>formatWord</c> (a keyword) — never a <c>cobolWord</c> —
@@ -112,20 +115,20 @@ public sealed class FormatWordDriftTests
                 + "(or the word gained a lexer token: then its keyword slots are tokens and it leaves this guard)");
         // The prefilter only decides which goldens are worth a parse: the words the edition reserves, in source text
         // with the comments removed (a `*>` tail or a fixed-form column-7 `*` line) — the parse decides the rest.
-        var candidates = new List<(string Ed, int Edition, string Name, string Path)>();
+        var candidates = new List<(string Ed, int Edition, string Name, string Path, InitialReferenceFormat Format)>();
         foreach (string ed in Editions)
         {
             int edition = int.Parse(ed);
             var reservedHere = words.Where(w => ReservedWordSet.Default.RejectsAt(w, edition)).ToList();
             var wordPattern = new Regex(@"(?<![A-Z0-9-])(" + string.Join("|", reservedHere.Select(Regex.Escape)) + @")(?![A-Z0-9-])",
                 RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
-            foreach (var (name, path) in EnabledPositives(ed))
+            foreach (var (name, path, format) in EnabledPositives(ed))
             {
                 string code = string.Join('\n', File.ReadLines(path)
                     .Where(l => !(l.Length > 6 && l[6] is '*' or '/'))
                     .Select(l => l.IndexOf("*>", StringComparison.Ordinal) is int c and >= 0 ? l[..c] : l)
                     .Select(l => Literal.Replace(l, "")));
-                if (wordPattern.IsMatch(code)) candidates.Add((ed, edition, name, path));
+                if (wordPattern.IsMatch(code)) candidates.Add((ed, edition, name, path, format));
             }
         }
 
@@ -134,7 +137,7 @@ public sealed class FormatWordDriftTests
         int parsed = 0, keywordCount = 0;
         Parallel.ForEach(candidates, c =>
         {
-            var (tree, fe) = Parse(c.Path, c.Edition);
+            var (tree, fe) = Parse(c.Path, c.Edition, c.Format);
             if (tree is null) return;
             Interlocked.Increment(ref parsed);
             foreach (string v in Violations(tree, fe, c.Edition, words, $"{c.Ed}/{c.Name}")) violations.Add(v);

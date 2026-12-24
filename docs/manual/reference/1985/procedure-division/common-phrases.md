@@ -158,6 +158,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 
 - **D-DEBUG-STORE** (determination): a program's store into DEBUG-ITEM or a member
 - **D-INTEGER-CARRIERS** (determination): Integer operands and host carriers ([§2023:4.5](../../../../standard/2023/clause-4/#4-5) / [§2023:4.6](../../../../standard/2023/clause-4/#4-6) — the limits of an implementation)
+- **D-OPERAND-ORDER** (determination): the operands of an evaluation are evaluated from left to right, each completely, before an operator of it is performed (COBOL-2002, 2014 and 2023)
 - **D-RD-CODE-REFMOD** (determination): RD CODE reference modification ([§2023:13.18.12.3 SR2](../../../../standard/2023/clause-13-18-12/#13-18-12-3-sr2), [§2023:13.18.12.4 GR2](../../../../standard/2023/clause-13-18-12/#13-18-12-4-gr2))
 - **D-OVL2** (Annex A.2, undefined): an overlapping MOVE writes its receiver while it reads its sender: GnuCOBOL's order
 - **DOC-A.1-123** (Annex A.1, implementor-defined): Native arithmetic — techniques used, intermediate data item

@@ -295,7 +295,7 @@ the physical file"*, arbitrated by §2023:14.9.27.4's Table 19 — never on the 
 therefore SPENT here and DERIVED in `FileLockPosture` (below).
 `OpenConnectorStream(path, mode, access, share, options)` is a sequential connector's own long-lived read or
 read-write stream, and `OpenConnectorWriteStream(path, mode, share)` its write stream; BOTH are UNBUFFERED in every
-posture, because the connector above keeps exactly one buffer — its `StreamReader`'s or `StreamWriter`'s — and can
+posture, because the connector above keeps exactly one buffer — its `StreamReader`'s or its `RecordWriter`'s — and can
 invalidate or release only the one it owns (below). **That one buffer IS the connector's input-output
 areas** (ISO §2023:12.4.5.14.3 GR1): `FileConnector.InputOutputAreas` (the RESERVE clause's integer-1,
 registered by `CobolFile.RegisterReserve`, else `IoAreaSizing.ImplementorInputOutputAreas` = 1) × `IoAreaSizing.InputOutputAreaBytes`
@@ -304,7 +304,24 @@ other connector (`SHARING WITH NO OTHER`) releases its records to the medium as 
 admits a reader or a writer (`AdmitsAnotherRunUnit`: READ ONLY or ALL OTHER) releases at every WRITE / REWRITE
 (`SequentialConnector.ReleaseRecord`: GR12 puts the record in the physical file at the statement, and
 §2023:9.1.15 GR2 admits the INPUT connector beside a READ ONLY writer), so the posture decides WHEN the areas are emptied,
-never WHETHER they exist (the areas are one buffer owned by the connector, so RESERVE has one place to land). `OpenConnectorStore(path, mode, access, share)` is a
+never WHETHER they exist (the areas are one buffer owned by the connector, so RESERVE has one place to land).
+**Only whole records leave the areas** (`RecordWriter`). A WRITE appends the pieces of its record (an advance, a frame head, the
+data, a delimiter) and `ReleaseRecord` marks it whole; a record that would pass the areas' size first sends the whole records
+before it, in one host write, and one as large as the areas goes out in one write of its own. So a process that dies leaves a
+file that ends at a record boundary. A write the host refuses is cut off again where no other writer can be on the file, the
+record of that WRITE is withdrawn, and the records promised before it stay for the CLOSE. **They leave** when the areas are
+full, at a release another connector may observe, at COMMIT and CLOSE (every end of the run unit closes), and at
+`FileRegistry.ReleaseWaitingRecords`: before every OPEN of the run unit, an ACCEPT from the console, a CONTINUE AFTER and a
+RECEIVE that waits. A process that ends without unwinding (SIGINT, SIGTERM, SIGHUP, SIGQUIT or their Windows console events, an
+exception no one handles) sends them through `RecordWriter.ReleaseAll`, from the signal's thread; what a kill or a crash of the
+process takes is the records still in the areas (docs/conformance/7/DOC-A.1-164.md). **The other end of the rule is OPEN
+EXTEND** (§2023:14.9.51.4 GR18, the first record written is the successor of the last): a fixed-length file that is no whole
+number of records and a RECORD VARYING file with a torn frame anywhere are refused, '39', before the writer exists
+(`SequentialConnector.ExtendsAFraction`), and a line sequential file whose last line has no delimiter gets it from the first
+WRITE (`EndTheLineTheFileEndsIn`). **A torn frame is no end of file**: `RecordFraming.ReadStreamFrame` answers a record, the end
+of the data at a frame boundary, or `TornRecordException`, which every reader's medium-boundary catch makes '30'
+(§2023:9.1.13.4 GR1 keeps '10' for "no next or prior logical record exists"); beside a writer of another run unit the reader
+first reads it again for about a second, because that writer's append may be partly visible. `OpenConnectorStore(path, mode, access, share)` is a
 RELATIVE or INDEXED connector's long-lived store handle (below), UNBUFFERED: the store is read and
 written positionally, one 4,096-byte page per call, and every page passes through the run unit's
 page cache for the physical file, whose capacity the OPEN that attaches the connector raises to at least the
@@ -406,7 +423,7 @@ path (WiseOwl's mapping, §1985:VII.2.3.3 SR3). Toward OTHER run units 85 promis
 (`ImplementorDefaultSharing(mode, edition)`) is ALL OTHER, whose host share mode refuses no handle, `FileConnector.Open` takes no
 `RunUnitFileLock`, and a host refusal by a process outside the run unit answers `'30'` (§2023:9.1.13.6 GR1), `'61'` being a status
 the 1985 edition does not define. Since no sibling of the run unit can be open beside a connector, a COBOL-85 sequential writer
-keeps its records in its input-output areas until the area fills or the CLOSE (`FileConnector.OtherConnectorsMayShare` is false
+keeps its records in its input-output areas until the area fills, the CLOSE or a waiting point (`FileConnector.OtherConnectorsMayShare` is false
 at 85; GR12 releases to the operating environment, as the 2002 clause-less OUTPUT does), and its reader compares only the release
 generation. The keyed `StoreTable.AttachCreated` keeps its loud guard at every edition: an OPEN OUTPUT beside a holder of
 the run unit is refused before it (Table 19 from 2002, 41 at 85).
@@ -993,8 +1010,8 @@ PAGE (4 096 bytes; every page)
 
 META (page 0 and page 1 = the two COMMITTED slots, written alternately; page 2 = the WORK slot; 2.2.1.6)
   32   8  magic "CBNFSTR" + format version 6          (the whole-store header is version 5 with its magic at offset 0, so it is
-                                                     Foreign here; a page carrying this magic and version whose committed
-                                                     slots both fail is `StoreFormat.Damaged`: R6's '30', not GR10's '39')
+                                                     Foreign here; a page carrying this magic and version over meta pages that
+                                                     name no state (R6 step 1) is `StoreFormat.Damaged`: '30', not GR10's '39')
   40   1  organization  'R' relative · 'I' indexed · 'M' the message store (2.2.1.19)
   41   1  record type   'F' fixed · 'V' varying ('F' for 'M')
   42   4  minimum logical record size · 46 4 maximum logical record size   (§2023:9.1.6, as the whole-store header; 0 for 'M')
@@ -1203,7 +1220,8 @@ FREE (F)       body: unused (a free page keeps its header so a stale read is rec
   (and kept); the empty meta is given the generation N = the fence's bound over every meta page that decodes
   (max(generation + 4 097, `stamp mint` + 1), 0 when none does), so the new store never reissues a stamp the previous one
   wrote (R3) — written into the slot that does NOT hold the previous store's committed meta, and SYNCED (the commit point);
-  then page 2, the other slot, `RandomAccess.SetLength` to three pages — the one truncation (the deleted whole-store `Persist`'s truncation,
+  then page 2 — synced before the next write when the file is longer than three pages, so an interruption leaves at most one
+  meta page unreadable (R6 step 1) — the other slot, `RandomAccess.SetLength` to three pages — the one truncation (the deleted whole-store `Persist`'s truncation,
   moved) — and a sync. Until the commit write is handed over the previous file is whole; after it the empty store is the
   committed meta. A REFUSAL at any point but the last sync is §2023:14.9.27.4 GR25's unsuccessful OPEN, *"the file is not
   affected"*: the meta pages written so far get their previous bytes back, newest first, a file shorter than three pages its
@@ -1359,8 +1377,18 @@ finding's evidence is under the rule that answers it (R1, R2, R3, R5, R6 and 2.2
   writable handle, shared through a reader's) at the run unit's first OPEN of the physical file (a later connector of the same
   run unit attaches to the open store, 2.2.1.7, and runs none of this). Read pages 0, 1 and 2 (three reads; the whole of what
   an OPEN reads besides the verification below) and validate each checksum; then:
-  1. the COMMITTED meta C is the valid committed slot with the higher generation G; if neither validates, the OPEN is
-     unsuccessful with '30' (§2023:9.1.13.6 GR1): the file is damaged beyond what the format can repair, and nothing is written;
+  1. the COMMITTED meta C is the valid committed slot with the higher generation G (`MetaSlots.Basis`), and the three pages
+     say when that slot is NOT the newest: every protocol that writes two meta pages syncs the first before the second, so an
+     interruption leaves at most ONE of them unreadable, and a page 2 whose base is above both slots' generations descends from a
+     promotion whose slot was durable and is lost — damaged, or never kept by the medium. The other slot is then an OLDER STATE (the
+     empty store, for a file loaded and closed once), and is never adopted: page 2 is a whole state of its own on the lost base
+     and STANDS IN for the slot, its ledger and `fresh` pages verified as step 3 verifies a DESCENDANT's, and the fence writes
+     the lost slot again. (An EMPTY page 2 over two sound slots is the refused creation whose undo was refused page 2, 2.2.1.16: the
+     slots are the file.) The OPEN is unsuccessful with '30' (§2023:9.1.13.6 GR1), and nothing is written, when no state can be named
+     without risking an older one: neither slot validates; one slot and page 2 do not (unless the lone slot is the empty store and no
+     page past the meta pages is a store page: an interrupted first creation); or the page 2 that stands in does not verify. So ONE
+     damaged meta page loses nothing, and two are '30'. One case is not told apart from a power loss and gives the last sync point
+     (2.2.1.2's contract): a file its run unit never closed whose page 2 alone is damaged;
   2. the WORK slot W is classified by its base (`committed generation`) and its generation against G:
      - a DESCENDANT: W validates and its base equals G — the last completed statement of the history built on C;
      - the PROMOTION SOURCE: W validates, its base is below G and its generation equals G — the promotion copied W into C and
@@ -2470,7 +2498,7 @@ writer no reader expects, is a design defect.
 
 | Structure | Written by | Read by |
 |---|---|---|
-| **Committed slots, pages 0 and 1** (one is the committed meta C, the other the slot the next promotion takes) | R5 only: every promotion — CLOSE, `CloseAll`, COMMIT, the checkpoint (R2's ceiling or 1 024 ledger pages), R6's fence — writes the slot that does NOT hold C, after a data sync and before a second sync; an ordinary promotion copies the work meta with `committed generation` := its generation, the fence copies the ADOPTED meta with generation and `committed generation` := G + 4 097. Under the exclusive mutex for a coherent connector; a NO OTHER connector has nobody to exclude. | R6 at OPEN (the higher valid generation is C; `MetaPage.Describes` for the fixed attributes reads the same two pages); 2.2.1.7 never (a live statement reads page 2 only). Readers rely on: a slot that validates names a tree whose every page is durable (R5's first sync) and untouched since (R1, R4). |
+| **Committed slots, pages 0 and 1** (one is the committed meta C, the other the slot the next promotion takes) | R5 only: every promotion — CLOSE, `CloseAll`, COMMIT, the checkpoint (R2's ceiling or 1 024 ledger pages), R6's fence — writes the slot that does NOT hold C, after a data sync and before a second sync; an ordinary promotion copies the work meta with `committed generation` := its generation, the fence copies the ADOPTED meta with generation and `committed generation` := G + 4 097. Under the exclusive mutex for a coherent connector; a NO OTHER connector has nobody to exclude. | R6 at OPEN (the higher valid generation is C, unless page 2 stands in for a lost newer slot; `MetaPage.Describes` for the fixed attributes takes the same decision, `MetaSlots.Basis`); 2.2.1.7 never (a live statement reads page 2 only). Readers rely on: a slot that validates names a tree whose every page is durable (R5's first sync) and untouched since (R1, R4). |
 | **Work slot, page 2** | Every statement that changes the file (the retirement included), TWICE under the mutex: the CLAIM before its first page write (`stamp mint` := its generation, the other mints advanced past what it will mint, everything else as read; a promotion's claim also sets PROMOTING, a COMMIT's sets `committing`, and the fence's claim rewrites page 2 to the adopted meta at generation F) and the completion LAST, after its data, FREE-tree and ledger pages, with generation := its claim and `committed generation` := its base (PROMOTING clear); a NO OTHER connector writes only the completion; `OPEN OUTPUT`/creation writes the initial three pages. Under the exclusive mutex (coherent) or none (NO OTHER). Never by a promotion's slot write itself and never by an INPUT connector. | R6 at OPEN (classified DESCENDANT / PROMOTION SOURCE / FOREIGN by base and generation against C's G; the mint and the flag play no part); 2.2.1.7 at every coherent statement (one read; the roots adopted when `generation` differs from the one last seen, the next claim raised when `stamp mint` is above it, the promotion completed when PROMOTING is set). Readers rely on: a page 2 written while the mutex was held names a complete tree (a claim changes no root; a completion's pages landed first), and a torn page 2 fails its checksum. |
 | **`generation`** (in page 2 and the slots) | Each completed statement: its claim; the fence: G + 4 097; a promotion copies it. | 2.2.1.7's comparison with the generation last seen; R6's classification; R3's stamps are drawn from it. Relies on: R2's ceiling (no history claims above its base + 4 096) and the fence (every history starts above the superseded one), so no (page, generation) pair repeats. |
 | **`stamp mint`** (page 2 only) | The claim of every changing statement under the mutex, before its first page write: one above the highest of the generation last seen, the mint and the store's own last claim (a NO OTHER connector's claim is the memory alone); the completion and every promotion copy the claimed value. | 2.2.1.7 at every coherent writer's entry (a mint above the generation last seen means a dead or refused attempt stamped pages under it; the next claim goes above). Relies on: the claim landing before any page carries its stamp (the write order within one statement, under the mutex), and the memory keeping a refused claim for the connector that made it. |
@@ -2526,7 +2554,7 @@ of 2.2.1.12's matrix or of its R-tests; a row with none would be a design defect
 | | after its page 2 | the records are as at the last COMMIT, the entry and its holdings gone; the READ locks go with the handle | none | the state is a completed statement's |
 | ROLLBACK on a file marked UNACKNOWLEDGED: the reversal if page 2 still carries t, then a promotion | at any point | as the reversal rows above | as the reversal rows above | the answer was not yet given; whichever state the medium keeps is one the owner was never told the opposite of |
 | A transaction's first change (the byte taken, then one statement: the entry, the UNDO tree, the record) | before page 2 | no entry; the byte went with the handle | nothing | the change is invisible; an entry is never visible without its byte having been taken first |
-| `OPEN OUTPUT` (creation, 2.2.1.4: the empty meta at N into the slot not holding the previous committed meta → sync → page 2 → the other slot → `SetLength` to three pages → sync) | before the commit slot's write was handed over (the reads included) | the previous file, untouched | the next OPEN finds the previous store (or, over a file with no store, answers '30'); OPEN OUTPUT recreates | the creating OPEN never began to change the file |
+| `OPEN OUTPUT` (creation, 2.2.1.4: the empty meta at N into the slot not holding the previous committed meta → sync → page 2 (→ sync, over a file longer than three pages) → the other slot → `SetLength` to three pages → sync) | before the commit slot's write was handed over (the reads included) | the previous file, untouched | the next OPEN finds the previous store (or, over a file with no store, answers '30'); OPEN OUTPUT recreates | the creating OPEN never began to change the file |
 | | after the commit slot's write, at any later point | the commit slot holds the empty store at N, the higher generation; page 2, the other slot and the length as far as the creation got (an old page 2 is FOREIGN: its base is not N) | the next OPEN adopts the EMPTY store and fences it; power loss before the commit's sync: the slot lost → the previous file; after it: the empty store | §2023:14.9.27.4 GR18's file "contains no records"; the previous store's pages past three are reached by nothing and carry stamps below N |
 | Growth (a write at `page count`) | between the write and page 2 | the file is longer than `page count` | the next growth writes the same pages | pages past `page count` are reached by nothing |
 | Every sync point, power loss between two | — | the unsynced statements, or some of them | R3 refuses a lost or torn page at its read; R6 falls back to C when W fails | 2.2.1.2's contract: at most the statements since the last sync are lost, and never a torn state |

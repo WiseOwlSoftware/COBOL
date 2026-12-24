@@ -36,6 +36,12 @@ internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespac
     private PatternPrinter? _patterns;
     private MemberInitPrinter? _memberInits;
 
+    /// <summary>What it prints stands before the file's imports (the assembly attributes): the types an attribute argument names, an enum constant's and an array's
+    /// element, are spelled in full.</summary>
+    public bool BeforeImports { get; init; }
+
+    private string ArgumentType(EmitType type) => BeforeImports ? CSharpTypeText.BeforeImports(type) : CSharpTypeText.Of(type);
+
     /// <summary>The printer of code that stands in no type (a unit with no <see cref="EmitUnit.SelfType"/>).</summary>
     public static CSharpExprPrinter OutsideAnyType => new(null);
 
@@ -145,7 +151,7 @@ internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespac
 
     // ── expressions ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-    string IEmitExprVisitor<string>.Visit(Constant n) => ConstantText.Of(n);
+    string IEmitExprVisitor<string>.Visit(Constant n) => ConstantText.Of(n, ArgumentType);
 
     string IEmitExprVisitor<string>.Visit(DefaultValue n) => $"default({CSharpTypeText.Of(n.ValueType)})";
 
@@ -291,7 +297,7 @@ internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespac
     string IEmitExprVisitor<string>.Visit(SpanInit n) => $"[{string.Join(", ", n.Elements.Select(Target))}]";
 
     string IEmitExprVisitor<string>.Visit(ArrayInit n) =>
-        $"new {CSharpTypeText.Of(n.Element)}[] {{ {string.Join(", ", n.Elements.Select(Target))} }}";
+        $"new {ArgumentType(n.Element)}[] {{ {string.Join(", ", n.Elements.Select(Target))} }}";
 
     /// <summary><c>new T { Member = value, … }</c>: a construction with no arguments prints without its parentheses, as C# source states an initializer; one with arguments keeps them.</summary>
     string IEmitExprVisitor<string>.Visit(ObjectInit n)
@@ -473,12 +479,15 @@ internal static class ConstantText
         return f.ToString("R", CultureInfo.InvariantCulture) + "f";
     }
 
-    public static string Of(Constant n)
+    public static string Of(Constant n) => Of(n, CSharpTypeText.Of);
+
+    /// <summary><paramref name="n"/> with the type of an enum constant spelled by <paramref name="typeOf"/>.</summary>
+    public static string Of(Constant n, Func<EmitType, string> typeOf)
     {
         if (n.Value is null) return "null";
         if (n.ConstantType is RuntimeType enumType)
         {
-            string typeText = CSharpTypeText.Of(enumType);
+            string typeText = typeOf(enumType);
             return string.Join(" | ", RuntimeEnumNames.Members(enumType.Type, n.Value).Select(member => typeText + "." + member));
         }
         return n.Value switch

@@ -233,12 +233,14 @@ public static partial class CobolIntrinsics
     /// <summary>§2023:15.84 SQRT of an SDIDI argument under NATIVE arithmetic (§2023:15.84.4 RV4; the standard modes take
     /// <see cref="SqrtDec"/>). Off the normal binary64 range the root is taken on the exact carrier
     /// (<see cref="CobolDec.Sqrt"/>) and only THEN narrowed — SQRT(10^−400) is the representable 10^−200, not the
-    /// root of an underflowed +0.0. <c>null</c> = rejected by §2023:15.84.3 r2.</summary>
+    /// root of an underflowed +0.0 - and a root outside binary64's own range is the size error condition
+    /// (<see cref="InBinary64Range"/>), as EXP's value is. <c>null</c> = rejected by §2023:15.84.3 r2.</summary>
     [GeneratedCodeCallable, CorrectlyRounded]
     public static double Sqrt(CobolDec? x) =>
         x is not { } v ? double.NaN
         : v.ToDouble() is var d && (v.Sig == 0 || double.IsNormal(d)) ? Sqrt(d)
-        : CobolDec.Sqrt(v, CobolRounding.NearestEven).ToDouble();
+        : v.IsNonFinite ? Sqrt(v.ToDouble())
+        : InBinary64Range(CobolDec.Sqrt(v, CobolRounding.NearestEven).ToDouble(), nonzero: true, "SQRT");
 
     /// <summary>§2023:15.8 ACOS of an exact argument: past |x| = ½ it is 2·asin(√((1 − |x|)/2)) (π minus that for a
     /// negative x) over the EXACT 1 − |x| — at ±1 the arccosine is ill-conditioned, and ACOS(1 − 10^−26) is

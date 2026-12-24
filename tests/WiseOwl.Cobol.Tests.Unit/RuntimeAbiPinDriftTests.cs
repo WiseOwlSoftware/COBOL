@@ -190,7 +190,8 @@ public sealed class RuntimeAbiPinDriftTests
     {
         string cs = EmitFixture();
         Assert.Contains($"({WiseOwl.Cobol.Runtime.Repository.CobolRepositoryAttribute.CurrentSchemaVersion}, \"{RuntimeAbi.Version}\", {RuntimeAbi.CallAbi}, Registrar = \"Cobol.ABIFIXTURE.__CobolModule\"", cs, StringComparison.Ordinal);
-        Assert.Contains($"RegisterModule(\"Cobol.ABIFIXTURE.__CobolModule\", \"{RuntimeAbi.Version}\", {RuntimeAbi.CallAbi}, Register)", cs, StringComparison.Ordinal);
+        Assert.Contains($"RegisterModule(\"Cobol.ABIFIXTURE.__CobolModule\", \"{RuntimeAbi.Version}\", {RuntimeAbi.CallAbi}, Register, new global::System.Action[] {{  }}, SignEncoding.Ibm)", cs, StringComparison.Ordinal);
+        Assert.Contains("SignEncoding = global::WiseOwl.Cobol.Runtime.SignEncoding.Ibm", cs, StringComparison.Ordinal);   // the fixture holds a signed DISPLAY item (ModuleRepresentation)
     }
 
     /// <summary>The runtime half: the shipped public surface, and the codecs' image of sample values for every byte

@@ -1,9 +1,9 @@
 {
-  "code": "CBL3620",
+  "code": "COBOL3620",
   "entries": [
     {
       "source": "parser",
-      "id": "CBL3620",
+      "id": "COBOL3620",
       "severity": "error",
       "title": "COPY copybook '{0}' not found. Searched: {1}"
     }

@@ -58,14 +58,14 @@
           ]
         },
         "backend": {
-          "description": "The back end that produced the assembly when a composite back end (auto) chose one, by the name --backend spells; null when none chose (kb/Work PB6855).",
+          "description": "The back end that produced (or refused) the assembly, by the name --backend spells: the one auto chose, else the one the command line named; null when the compilation stopped before a back end ran.",
           "type": [
             "string",
             "null"
           ]
         },
         "backendReason": {
-          "description": "Why auto did not choose the IL writer (a declined admission is a reason, never a diagnostic); null when it chose IL or did not decline.",
+          "description": "Why auto did not choose the IL writer (a declined admission is a reason, never a diagnostic); null when it chose IL or did not choose.",
           "type": [
             "string",
             "null"

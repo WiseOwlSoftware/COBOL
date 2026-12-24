@@ -30,6 +30,9 @@ nothing.
                 runner's does; a program with no such line takes the compiler's default (kb/Work PB7511: a free-form
                 case run without it failed to compile, and agents copied cases to add `>>SOURCE FORMAT IS FREE`).
 --timeout       seconds before the whole process tree (compiler and program) is killed (exit 124).
+A conformance case (a program whose header states its `source-format`) is compiled as the suite runner compiles it: each
+placeholder of a name only the implementor gives (conformance-suite/harness/implementor_names.py) is replaced by the name the
+WiseOwl adapter supplies.
 The run's environment is this process's with the suite's WiseOwl adapter's `environment` over it
 (conformance-suite/adapters/wiseowl.json: the USER and SYSTEM locales pinned, the message-control directory the run
 directory), so a MATCH here is what the suite runner would compare.
@@ -65,6 +68,7 @@ SUITE = REPO / "conformance-suite"
 sys.path.insert(0, str(REPO / "scripts"))  # host_os, process_job, standard_streams
 sys.path.insert(0, str(SUITE / "harness"))  # the suite runner's adapter reader and its output rule
 import config as suite_config  # noqa: E402
+import implementor_names  # noqa: E402  (the placeholders a portable case writes)
 import run as suite_run  # noqa: E402
 import toolchain  # noqa: E402  (THE target framework, read from Directory.Build.props: kb/Work PB5971)
 from host_os import open_shared_log  # noqa: E402  (the one opener of a log this tool shares with the tree it runs)
@@ -112,13 +116,18 @@ def fresh_directory(root: pathlib.Path, stem: str) -> pathlib.Path:
             n += 1
 
 
-def suite_environment(run: pathlib.Path) -> dict[str, str]:
-    """This process's environment with the suite adapter's `environment` over it, `{work}` being the run directory.
-    An adapter that does not load stops the run (SystemExit naming its problems): a probe never runs under a guessed
-    environment."""
+def suite_adapter() -> suite_config.Adapter:
+    """The suite's WiseOwl adapter. One that does not load stops the run (SystemExit naming its problems): a probe never
+    runs under a guessed environment or name."""
     adapter, problems = suite_config.load_adapter(ADAPTER)
     if adapter is None:
         raise SystemExit(f"run_probe: the suite adapter {ADAPTER} does not load: " + "; ".join(problems))
+    return adapter
+
+
+def suite_environment(run: pathlib.Path) -> dict[str, str]:
+    """This process's environment with the suite adapter's `environment` over it, `{work}` being the run directory."""
+    adapter = suite_adapter()
     return {**os.environ, **{k: suite_run.fill(v, {"work": str(run)}) for k, v in adapter.environment.items()}}
 
 
@@ -211,11 +220,15 @@ def main(argv: list[str]) -> int:
         return EXIT_REFUSED
     program: pathlib.Path = got["program"]
     run = fresh_directory(got["root"].resolve(), program.stem)
-    shutil.copy2(program, run / program.name)
+    if (stated := declared_format(program)) is None:
+        shutil.copy2(program, run / program.name)
+    else:
+        (run / program.name).write_bytes(
+            implementor_names.staged(program.read_bytes(), stated, suite_adapter().implementor_names))
     for at, f in got["beside"]:
         (run / at).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(f, run / at)
-    fmt = a.source_format or declared_format(program)
+    fmt = a.source_format or stated
     cmd = [str(got["exe"]), program.name, "--std", a.std, *(["--source-format", fmt] if fmt else []),
            *([] if a.compile_only else ["--run"]), *extra]
     out_file, err_file = run / "stdout.txt", run / "stderr.txt"

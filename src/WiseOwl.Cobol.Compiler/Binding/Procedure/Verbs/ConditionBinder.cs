@@ -256,9 +256,14 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
                     y2002: "(ISO §2002:8.8.4.1.5; its format is condition-name-1)",
                     y2014: "(ISO §2014:8.8.4.1.5; its format is condition-name-1)");
         else if (dref is { } dd && ctx.Refs.Probe(dd) is { } probe)
+        {
+            // An entry whose level-number was refused may be the condition-name entry the condition needs.
+            if (probe.Item.LevelRefused && ctx.Edition.NoteCauseReportedAtEntry(probe.Item))
+                return BoundFailure.Refused<BoundConditionError>(ctx.Edition, $"condition '{text}'");
             what = $"data item '{probe.Item.WrittenName ?? probe.Item.CobolName ?? text}'"
                 + (probe.OperandCategory is null ? ""
                     : $" of category {(probe.Item.OperandPic is { } pic ? ItemCategory.CategoryName(pic) : ItemCategory.CategoryName(probe.OperandCategory.Value))}");
+        }
         else if (dref is { } undefined && !host.SendingId.NamesTemporary(undefined))   // a function without the word FUNCTION is a function reference
         {
             // A word that names nothing is the resolver's own diagnostic (COBOL1639), not a second one here —

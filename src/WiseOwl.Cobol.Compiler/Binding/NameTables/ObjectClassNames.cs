@@ -161,15 +161,16 @@ internal sealed class ObjectClassNames
     /// one symbol per identity; and, when no program defines a class BASE, the standard class for that name (§2023:16.1), after every
     /// definition, so a unit means the same class compiled with its superclass or apart from it. Null when nothing answers; the importer has
     /// reported a finding of its own when it refused one. Each identity is asked of the importer once (a refusal is remembered), and a table
-    /// with no importer has nothing to ask.</summary>
-    internal OoClassSymbol? ImportClass(string identity) =>
-        FindByExternalizedName(identity) ?? ImportedClass(identity) ?? StandardClassNamed(NameKeys.Key(identity));
+    /// with no importer has nothing to ask. <paramref name="specifier"/> is the REPOSITORY entry that names it, where the importer's findings stand
+    /// whichever reference asks first; null for a class only another import names.</summary>
+    internal OoClassSymbol? ImportClass(string identity, Core.RepositoryEntryContext? specifier = null) =>
+        FindByExternalizedName(identity) ?? ImportedClass(identity, specifier) ?? StandardClassNamed(NameKeys.Key(identity));
 
-    private OoClassSymbol? ImportedClass(string identity)
+    private OoClassSymbol? ImportedClass(string identity, Core.RepositoryEntryContext? specifier)
     {
         if (_table.Importer is not { } importer || !_classImportsAsked.Add(NameKeys.Key(identity))) return null;
         if (StandardClassNamed(NameKeys.Key(identity)) is not null && !importer.Publishes(identity, isInterface: false)) return null;
-        if (importer.Class(identity, _table) is not { } found) return null;
+        if (importer.Class(identity, _table, specifier) is not { } found) return null;
         // Registered BEFORE it is completed: a method of the class that takes the class itself, or a class that takes it,
         // names this identity, which must answer with the symbol under construction rather than ask again.
         var symbol = found.Symbol;
@@ -185,14 +186,14 @@ internal sealed class ObjectClassNames
     /// <summary>The interface twin of <see cref="ImportClass"/> (ISO §2023:12.3.8.3 SR9; DESIGN-external-repository §10.6),
     /// registered here by identity and BEFORE it is completed (its INHERITS list and its prototypes name other interfaces, and
     /// a prototype may name its own). A standard interface (§2023:16.2) answers its name after the repository, as BASE does.</summary>
-    internal OoInterfaceSymbol? ImportInterface(string identity) =>
-        FindInterfaceByExternalizedName(identity) ?? ImportedInterface(identity) ?? StandardInterfaceNamed(NameKeys.Key(identity));
+    internal OoInterfaceSymbol? ImportInterface(string identity, Core.RepositoryEntryContext? specifier = null) =>
+        FindInterfaceByExternalizedName(identity) ?? ImportedInterface(identity, specifier) ?? StandardInterfaceNamed(NameKeys.Key(identity));
 
-    private OoInterfaceSymbol? ImportedInterface(string identity)
+    private OoInterfaceSymbol? ImportedInterface(string identity, Core.RepositoryEntryContext? specifier)
     {
         if (_table.Importer is not { } importer || !_interfaceImportsAsked.Add(NameKeys.Key(identity))) return null;
         if (StandardInterfaceNamed(NameKeys.Key(identity)) is not null && !importer.Publishes(identity, isInterface: true)) return null;
-        if (importer.Interface(identity, _table) is not { } found) return null;
+        if (importer.Interface(identity, _table, specifier) is not { } found) return null;
         var symbol = found.Symbol;
         _elements.Entries.Enter(null, NameClass.Interface, symbol.Name, default, symbol);
         _importedInterfaces[NameKeys.Key(symbol.ExternalizedName)] = symbol;
@@ -307,10 +308,10 @@ internal sealed class ObjectClassNames
                 || want is OoNameWant.Interface or OoNameWant.Either && scope.DeclaresInterface(name)))
             return new OoNameResult(null, null, IsFormal: true);
         if (want is OoNameWant.Class or OoNameWant.Either && scope.ClassTarget(name, out var clsExt)
-            && ClassSpecified(key, clsExt) is { } cls)
+            && ClassSpecified(key, clsExt, scope.SpecifierEntry(name, interfaceSpecifier: false)) is { } cls)
             return new OoNameResult(cls, null);
         if (want is OoNameWant.Interface or OoNameWant.Either && scope.InterfaceTarget(name, out var ifcExt)
-            && InterfaceSpecified(key, ifcExt) is { } ifc)
+            && InterfaceSpecified(key, ifcExt, scope.SpecifierEntry(name, interfaceSpecifier: true)) is { } ifc)
             return new OoNameResult(null, ifc);
         return default;
     }
@@ -325,16 +326,16 @@ internal sealed class ObjectClassNames
     /// Null when nothing answers. Every asker asks this, and keeps only its own question: <see cref="Find"/> (a reference) and
     /// <see cref="ResolveSpecifier"/> (the specifier itself), which the §2023:12.3.8.3 SR6 and SR9 screens, the SR16 property check
     /// and the expansion placement ask.</summary>
-    private OoClassSymbol? ClassSpecified(CobolName word, string? externalized) =>
-        externalized is null ? ClassKeyed(word.Word) ?? ImportClass(word.Word)
-            : FindByExternalizedName(externalized) ?? ImportClass(externalized);
+    private OoClassSymbol? ClassSpecified(CobolName word, string? externalized, Core.RepositoryEntryContext? specifier) =>
+        externalized is null ? ClassKeyed(word.Word) ?? ImportClass(word.Word, specifier)
+            : FindByExternalizedName(externalized) ?? ImportClass(externalized, specifier);
 
     /// <summary>The interface twin of <see cref="ClassSpecified"/>: with the AS phrase (literal-2) the interface whose externalized
     /// name is the literal, else the group's interface of that name, then the external repository's and the standard class
     /// BASE's (§2023:16.2; <see cref="ImportInterface"/>).</summary>
-    private OoInterfaceSymbol? InterfaceSpecified(CobolName word, string? externalized) =>
-        externalized is null ? InterfaceKeyed(word.Word) ?? ImportInterface(word.Word)
-            : FindInterfaceByExternalizedName(externalized) ?? ImportInterface(externalized);
+    private OoInterfaceSymbol? InterfaceSpecified(CobolName word, string? externalized, Core.RepositoryEntryContext? specifier) =>
+        externalized is null ? InterfaceKeyed(word.Word) ?? ImportInterface(word.Word, specifier)
+            : FindInterfaceByExternalizedName(externalized) ?? ImportInterface(externalized, specifier);
 
     /// <summary>The class or interface a class-specifier or interface-specifier <paramref name="entry"/> stands for in its own
     /// scope — what its identity (<c>literal-1 ?? word</c>, ISO §2023:12.3.8.4 GR2) names in the group, the standard class or
@@ -358,13 +359,13 @@ internal sealed class ObjectClassNames
         {
             string word = cn.GetText();
             if (scope.IsFormal(word) || !scope.ClassTarget(word, out var ext)) return default;
-            return (ClassSpecified(NameKeys.Key(word), ext), null);
+            return (ClassSpecified(NameKeys.Key(word), ext, entry), null);
         }
         if (entry.interfaceName() is { } inm)
         {
             string word = inm.GetText();
             if (scope.IsFormal(word) || !scope.InterfaceTarget(word, out var ext)) return default;
-            return (null, InterfaceSpecified(NameKeys.Key(word), ext));
+            return (null, InterfaceSpecified(NameKeys.Key(word), ext, entry));
         }
         return default;
     }

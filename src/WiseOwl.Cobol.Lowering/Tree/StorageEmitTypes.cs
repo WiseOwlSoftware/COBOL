@@ -69,7 +69,8 @@ internal static class StorageTypes
     /// <summary>The tree type of <paramref name="item"/>'s field: a DYNAMIC table is a <c>CobolDynTable&lt;T&gt;</c> of its element, a fixed OCCURS table an array of it,
     /// any other item its element type (<see cref="ElementTreeType"/>).</summary>
     public static EmitType FieldTreeType(this DataItem item) =>
-        item.IsDynamicTable ? new GenericInstance(RuntimeRefs.Types.CobolDynTable_1, [item.ElementTreeType()])
+        item.ResidentCarrier is FormalCarrier.Result ? new GenericInstance(RuntimeRefs.Types.ManagedPointer_1, [item.ElementTreeType()])   // a function result's storage is its carrier
+        : item.IsDynamicTable ? new GenericInstance(RuntimeRefs.Types.CobolDynTable_1, [item.ElementTreeType()])
         : item.Occurs is not null ? new ArrayType(item.ElementTreeType())
         : item.ElementTreeType();
 

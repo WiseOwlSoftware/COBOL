@@ -10,9 +10,6 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 
 | Code | Severity | What it reports |
 |---|---|---|
-| [CBL3620](cbl3620/) | error | COPY copybook '{0}' not found. |
-| [CBL3621](cbl3621/) | error | Circular COPY: copybook '{0}' is already being included |
-| [CBL3622](cbl3622/) | error | COPY nesting too deep (limit {0}); possible recursive include |
 | [COBOL0001](cobol0001/) | error | A syntax error the parser reports. |
 | [COBOL0100](cobol0100/) | error | {0} KEY is out of place: the OCCURS clause writes its ASCENDING and DESCENDING KEY phrases before its INDEXED BY phrase… |
 | [COBOL0305](cobol0305/) | error | Unexpected token in SPECIAL-NAMES. |
@@ -656,12 +653,17 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL2987](cobol2987/) | error | A clause or paragraph is written ahead of one its general format prints before it. |
 | [COBOL2993](cobol2993/) | error | An arithmetic operator (+ - * / **), a concatenation operator (&amp;) or an invocation operator (::) is not immediately… |
 | [COBOL2994](cobol2994/) | error | An inline method invocation is written with an empty parenthesis pair; the parentheses, when written, hold at least one… |
+| [COBOL2995](cobol2995/) | error | A right parenthesis closes no left parenthesis. |
+| [COBOL2996](cobol2996/) | error | An inline PERFORM statement is written without END-PERFORM. |
 | [COBOL3146](cobol3146/) | warning | Both operands of a relation condition are literals. |
 | [COBOL3317](cobol3317/) | error | A condition-name is written with a reference modifier. |
 | [COBOL3318](cobol3318/) | error | The subject of a class condition is an expression or a literal. |
 | [COBOL3407](cobol3407/) | error | A separator period is written between two entries of an I-O-CONTROL, SPECIAL-NAMES or REPOSITORY paragraph, or an… |
 | [COBOL3408](cobol3408/) | error | An I-O-CONTROL, SPECIAL-NAMES, REPOSITORY, SOURCE-COMPUTER or OBJECT-COMPUTER paragraph that holds entries ends without… |
 | [COBOL3473](cobol3473/) | error | A debugging line (indicator D or &gt;&gt;D) stands between the parts of a continued literal. |
+| [COBOL3620](cobol3620/) | error | COPY copybook '{0}' not found. |
+| [COBOL3621](cobol3621/) | error | Circular COPY: copybook '{0}' is already being included |
+| [COBOL3622](cobol3622/) | error | COPY nesting too deep (limit {0}); possible recursive include |
 | [COBOL3710](cobol3710/) | error | NOT is written before ANY, TRUE or FALSE in an EVALUATE selection object. |
 | [COBOL3734](cobol3734/) | error | COBOL-85 fixed-form reference format places a division, section or paragraph header, a level indicator, level-number 01… |
 | [COBOL3735](cobol3735/) | error | COBOL-85 fixed-form reference format reserves area A (character positions 8-11) for division, section and paragraph… |
@@ -847,3 +849,4 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL9700](cobol9700/) | error | The VALUE clause of a report group description entry is written in a format of another entry. |
 | [COBOL9740](cobol9740/) | error | IMPLEMENTOR-DEFINED LIMIT. |
 | [COBOL9741](cobol9741/) | error | IMPLEMENTOR-DEFINED LIMIT. |
+| [COBOL9742](cobol9742/) | error | A repository entry was compiled with another --sign-encoding than this compilation, and both hold a signed item of… |

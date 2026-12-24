@@ -379,7 +379,7 @@ public static partial class CobolIntrinsics
     /// <remarks>
     /// §2023:15.67.3 AR3/r4 (NUMVAL), §2023:15.68.3 AR6/r7 (NUMVAL-C) and §2023:15.69.3 AR2/r3 (NUMVAL-F) all cap argument-1 at
     /// <b>31 digits under native arithmetic, 34 under standard-decimal</b> (35 standard-binary, unreachable —
-    /// that mode is loudly refused). ⚠ NUMVAL-F counts the digits of the <b>significand</b>, not of the whole
+    /// that mode is loudly refused). At COBOL-85 the cap of the first two is 18 (§1989:A.2.29.3 AR2, §1989:A.2.30.3 AR3). ⚠ NUMVAL-F counts the digits of the <b>significand</b>, not of the whole
     /// literal, which is why the check sits on each body's own count rather than on a shared scan.
     /// <para><b>THE THREE VALIDATORS ENFORCE IT AND THE THREE VALUE PRODUCERS MUST TOO</b> — the same
     /// validating-twin-fixed asymmetry as MOD's, three times over. Without the cap, at <c>--std 2023</c> under
@@ -391,8 +391,7 @@ public static partial class CobolIntrinsics
     /// </remarks>
     internal static Int128 DigitCapExceeded(string fn, int digits, int cap, string clause) =>
         Exceptions.ExceptionState.ArgumentError(
-            $"{fn}: argument-1 has more than {cap} digits ({digits} so far), which the arithmetic mode in "
-            + $"effect does not permit ({clause})");
+            $"{fn}: argument-1 has more than {cap} digits ({digits} so far), the most it may have ({clause})");
 
     /// <summary>The §2023:15.67 reject projection of a non-conforming scan — ONE message per family, shared by the
     /// native (Int128) and standard-decimal (<see cref="NumvalDec"/>) value projections so the two arithmetic
@@ -431,7 +430,7 @@ public static partial class CobolIntrinsics
     //
     // ⛔ ONE digitCap CONVENTION FOR THE WHOLE FAMILY: the omitted default is the NATIVE cap 31 (§2023:15.67.3 AR3), and
     // the emitter NAMES the cap exactly when the mode's cap differs (IntrinsicRenderer.DigitCapFlag, keyed on
-    // ArithmeticModes.NumvalDigitCap against its DefaultDigitCap = 31). These four bodies default to 31, as
+    // ArithmeticModes.NumvalDigitCap and the edition, against its DefaultDigitCap = 31). These four bodies default to 31, as
     // every Int128 body and every TEST- validator do;
     // a default of 34 would admit 34 digits silently under native arithmetic.
 

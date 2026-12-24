@@ -359,14 +359,14 @@ internal sealed class OperandOrder(BinderContext ctx, SendingValueTemp temps, Op
 
         /// <summary>An arithmetic expression with each item it reads held. A function is held by holding its arguments, so that its value keeps
         /// every digit; FUNCTION RANDOM, a function without arguments and one that reads the current locale depend on when they are evaluated, and are held as
-        /// values.</summary>
+        /// values, and so is every function where a condition of its evaluation can be told: the later operand is not evaluated when it is raised.</summary>
         internal BoundExpr Expr(BoundExpr expr) => expr switch
         {
             BoundNumRef r => r with { Place = Item(r.Place) },
             BoundBinary b => b with { Left = Expr(b.Left), Right = Expr(b.Right) },
             BoundNegate n => n with { Operand = Expr(n.Operand) },
             BoundPower p => p with { Base = Expr(p.Base), Exp = Expr(p.Exp) },
-            BoundIntrinsicCall { Args.Count: > 0, Sig.Id: not IntrinsicFunction.Random, CurrentLocaleCategory: null } call => Arguments(call),
+            BoundIntrinsicCall { Args.Count: > 0, Sig.Id: not IntrinsicFunction.Random, CurrentLocaleCategory: null } call when !owner._data.FunctionChecking => Arguments(call),
             // The length of an occurs-depending group (FUNCTION LENGTH, BYTE-LENGTH) reads data-name-1, so the count is what is held; the count of a based
             // group is read only when the group has an address, so its length is held as the value it is.
             BoundOdoExtent { BasedAddress: null } extent => extent with { Depending = Item(extent.Depending) },
@@ -384,10 +384,20 @@ internal sealed class OperandOrder(BinderContext ctx, SendingValueTemp temps, Op
             BoundBoolBinary b => b with { Left = Boolean(b.Left), Right = Boolean(b.Right) },
             BoundBoolNot n => n with { Operand = Boolean(n.Operand) },
             BoundBoolShift s => s with { Operand = Boolean(s.Operand), Count = Expr(s.Count) },
-            BoundBoolCall c => c with { Call = Arguments(c.Call) },
+            BoundBoolCall c => BooleanFunction(c),
             BoundBoolLiteral or BoundBoolAll or BoundBoolError => expr,
             _ => throw new InvalidOperationException($"OperandOrder: {expr.GetType().Name} has no statement of how it is held against a later operand"),
         };
+
+        /// <summary>A boolean function, held as a numeric one is (<see cref="Expr"/>): as its value where a condition of its evaluation can be told, unless its length is known at
+        /// run time alone.</summary>
+        private BoundBoolExpr BooleanFunction(BoundBoolCall function)
+        {
+            if (!owner._data.FunctionChecking || owner.StoreAt(new BoundBoolOperand(function), at + Added, out int added) is not BoundFieldOperand { Place: var place })
+                return function with { Call = Arguments(function.Call) };
+            Added += added;
+            return new BoundBoolRef(place);
+        }
 
         private BoundExpr Value(BoundExpr expr)
         {

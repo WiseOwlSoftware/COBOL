@@ -83,6 +83,7 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
 - **D-B2** (determination): the figurative constant SPACE against a BOOLEAN receiving operand is the boolean character '0'
+- **D-COMPUTE-BOOLEAN-LENGTH** (determination): in a boolean COMPUTE a literal counts toward the length of the value
 - **D-DL1** (determination): [§2023:14.9.20.4 GR7](../../../../standard/2023/clause-14-9-20/#14-9-20-4-gr7)'s length-zeroing is the GR6c arm's rule, not a post-pass over all three sending-operand arms
 - **D-FIGURATIVE-UNSPECIFIED-LENGTH** (determination): Figurative constant on an unspecified-length item ([§2023:8.3.3.6.4 GR3b](../../../../standard/2023/clause-8-3/#8-3-3-6-4-gr3)/c; E.2 item 11)
 - **D-RELCLASS** (determination): a relation outside [§2023:8.8.4.2.1](../../../../standard/2023/clause-8-8/#8-8-4-2-1)'s "Comparisons are defined for the following:" list is refused

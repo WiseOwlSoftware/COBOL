@@ -274,9 +274,10 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
                 ctx.Edition.Error(DiagnosticCatalog.CollatingSequenceAlphabetKind, SpecialNamesBinder.CollatingAlphabetViolation("SORT/MERGE COLLATING SEQUENCE",
                     alnumAlphabet.Name, national: false, fault, clauses.Alphanumeric));
             // A FOR NATIONAL alphabet in the slot leaves the statement bindable (the alphanumeric keys fall to the
-            // native order); any other word is no alphabet at all and the statement is rejected.
+            // native order); any other word is no alphabet at all and the statement is rejected. A name whose ALPHABET clause was refused
+            // is reported there, and the statement adds nothing.
             if (alnumAlphabet.National is not null) return (new SortCollation(null, nat), null);
-            return (SortCollation.Native, BoundRejected.Reported(ctx.Edition));
+            return (SortCollation.Native, alnumAlphabet.DeclarationRefused ? BoundRejected.OnRefusedClause(ctx.Edition) : BoundRejected.Reported(ctx.Edition));
         }
         // GR5a — the statement's own sequences (an identity alphabet ⇒ native, no carrier emitted).
         return (new SortCollation(alnumDef.NonIdentity, nat), null);
@@ -445,7 +446,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
                     + $"({(merge ? ctx.Edition.Edition.Cite("", "ISO §2023:14.9.24.4 GR7b, GR12b", y2002: "ISO §2002:14.8.23.3 GR7b, GR12b", y2014: "ISO §2014:14.9.23.3 GR7b, GR12b") : ctx.Edition.Edition.Cite("", "ISO §2023:14.9.40.4 GR12b, GR15b", y2002: "ISO §2002:14.8.36.3 GR11b, GR14b", y2014: "ISO §2014:14.9.36.3 GR12b, GR15b"))}): describe the records of the file");
                 return false;
             }
-            if (sd.Records.Count == 0 || other.Records.Count == 0) continue;
+            if (sd.Records.Count == 0 || other.Records.Count == 0 || sd.RecordClauseRefused || other.RecordClauseRefused) continue;
             // The file whose description BOUNDS the other: the sort-merge file for USING, the GIVING file for GIVING.
             var (bound, measured) = giving ? (other, sd) : (sd, other);
             var (lo, hi) = bound.RecordSizeRange;

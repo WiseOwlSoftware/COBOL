@@ -59,7 +59,7 @@ internal sealed class DataEmitter
 
     /// <summary>The local that holds <paramref name="temporary"/>, declared to the places built from here on (<see cref="Roslyn.PlaceTree.DeclareRoot"/>).</summary>
     public Local TemporaryLocal(DataItem temporary) =>
-        _ctx.RequiredTree("a compiler temporary's local").Places.DeclareRoot(LocalRootSegment.ForField(temporary.ActivationLocal
+        _ctx.RequiredTree("a compiler temporary's local").Places.DeclareRoot(temporary.ResidentCarrier?.Root(null, temporary) as LocalRootSegment ?? LocalRootSegment.ForField(temporary.ActivationLocal
             ?? throw new InvalidOperationException($"the compiler temporary '{temporary.ClrName}' has an owner and no local's identity (CompilerTemps.Create gives both)"), temporary));
 
     /// <summary><see cref="RecordStructEmitter.MethodRedefinesBackingDecl"/>: the backing's name and its initial image as a node, or null.</summary>

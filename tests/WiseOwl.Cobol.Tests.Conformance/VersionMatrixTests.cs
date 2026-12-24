@@ -184,7 +184,7 @@ internal static class VersionMatrixCatalogue
                 e.TryGetProperty("obsoleteIn", out var o) && o.ValueKind != JsonValueKind.Null ? o.GetInt32() : null,
                 e.TryGetProperty("expectDiagnosticBelow", out var db) ? db.GetString() : null,
                 // A row whose program COPYs library text carries that text (file name -> content): it is staged
-                // beside the program and named as a --copy directory (a missing text is CBL3620).
+                // beside the program and named as a --copy directory (a missing text is COBOL3620).
                 e.TryGetProperty("copybooks", out var cb)
                     ? cb.EnumerateObject().ToDictionary(p => p.Name, p => p.Value.GetString()!, StringComparer.Ordinal)
                     : null,

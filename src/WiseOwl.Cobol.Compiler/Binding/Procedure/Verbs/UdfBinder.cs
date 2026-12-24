@@ -282,8 +282,9 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
         // specified in the RETURNING phrase"), declared like any other item via the Roots pipeline. A GROUP
         // model deep-clones its subtree (CompilerTemps.Create's group leg) so the FieldEmitter declares the
         // struct with its AsImage/FromImage codec — the CALL boundary's group crossing form.
+        bool calleeCompiledHere = pointer is null && fn.DefinitionCompiledHere;
         var temp = ctx.Data.Temps.ForFunction(fn.Returning, name,
-            $"FUNCTION {name}" + (argCtxs.Count == 0 ? "" : $"({string.Join(" ", argCtxs.Select(static a => WrittenSource.Of(a)))})"));
+            $"FUNCTION {name}" + (argCtxs.Count == 0 ? "" : $"({string.Join(" ", argCtxs.Select(static a => WrittenSource.Of(a)))})"), calleeCompiledHere);
         if (ctx.Refs.Places.ResolveItem(temp) is not { } tempPlace)
             return BoundFailure.Unbuilt<BoundExprError>(ctx.Edition, $"FUNCTION {name} result temporary");
 
@@ -295,7 +296,6 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
         // function is a definition this compilation group compiles (§2023:12.3.8.4 GR11a, or §2023:8.4.6.6's own definition), it
         // may have been recompiled with another signature since §2023:8.4.3.2.3 SR13 checked it here, so every operand is
         // described for §2023:14.9.4.4 GR3d's run-time check — through a function-pointer always (GR6c: whatever it holds).
-        bool calleeCompiledHere = pointer is null && fn.DefinitionCompiledHere;
         if (!calleeCompiledHere)
             for (int i = 0; i < callArgs.Count; i++)
                 callArgs[i] = CallBinder.Described(host, ctx.Symbols, callArgs[i], ctx.Edition.Edition);

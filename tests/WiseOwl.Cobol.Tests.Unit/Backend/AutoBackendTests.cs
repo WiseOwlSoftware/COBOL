@@ -50,13 +50,13 @@ public sealed class AutoBackendTests
             Assert.Equal("no construct family is lowered to IL yet", result.BackendReason);
             Assert.True(File.Exists(Path.ChangeExtension(result.OutputDll, ".g.cs")), "auto always prints the .g.cs");
             Assert.Equal(0, constructed);
-            Assert.Equal("back end: csharp (auto: no construct family is lowered to IL yet)", Program.BackendLine(result));
+            Assert.Equal("back end: csharp (auto: no construct family is lowered to IL yet)", Program.BackendLine(BackendId.Auto, result));
         }
         finally { ScratchDirectory.Remove(dir); }
     }
 
     [Fact]
-    public void TheListingHeader_NamesTheBackEndAutoChose_AndWhy()
+    public void TheListing_NamesTheBackEndUsed_AndWhyAutoChoseIt()
     {
         string dir = ScratchDirectory.Create("auto-listing-");
         try
@@ -68,7 +68,16 @@ public sealed class AutoBackendTests
             CompilerDriver.Result result = CompilerDriver.Compile(options, Backends.Create(BackendId.Auto));
             Assert.Equal("csharp", result.Listing!.Header.Backend);
             Assert.Equal("no construct family is lowered to IL yet", result.Listing.Header.BackendReason);
-            Assert.Null(CompilerDriver.Compile(options, Backends.Create(BackendId.CSharp)).Listing!.Header.Backend);
+            Assert.Equal("csharp (auto: no construct family is lowered to IL yet)", BackendOption(result));
+            Assert.Matches(@"(?m)^--backend +default +csharp \(auto: no construct family is lowered to IL yet\)", File.ReadAllText(Path.Combine(dir, "lst.lst")));
+            // A back end the user named is named by itself.
+            result = CompilerDriver.Compile(options, Backends.Create(BackendId.CSharp));
+            Assert.Equal("csharp", result.Listing!.Header.Backend);
+            Assert.Null(result.Listing.Header.BackendReason);
+            Assert.Equal("csharp", BackendOption(result));
+
+            static string BackendOption(CompilerDriver.Result compiled) =>
+                Assert.Single(compiled.Listing!.Options, o => o.Name == "--backend").Value;
         }
         finally { ScratchDirectory.Remove(dir); }
     }
