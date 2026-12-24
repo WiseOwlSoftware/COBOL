@@ -5,7 +5,6 @@
 *> accept: {from: 2014}
 *> requires: [A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
 *> Fails if the implicit CLOSE at EXIT PROGRAM or GOBACK of an initial program does not set the status, or leaves the file
 *> open.
