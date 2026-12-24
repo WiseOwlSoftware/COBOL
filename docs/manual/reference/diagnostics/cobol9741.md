@@ -18,7 +18,7 @@ sidebar:
 - **Rule:** ISO [§2023:4.5](../../../standard/2023/clause-4/#4-5)
 - **At `--std 85`:** [§1985:I.1.7](../../../standard/1985/section-i/#i-1-7)
 
-IMPLEMENTOR-DEFINED LIMIT. A program, function or class of the compilation group needs more members in its generated .NET class than the .NET runtime loads: 65,521 methods, 65,535 instance fields and 65,535 static fields. A data item of level 1 or 77 is a field, the description of a numeric item is a static field, and each reference to a user-defined function takes two methods, a field for its result and a field for the result's description. ISO [§2023:4.5](../../../standard/2023/clause-4/#4-5): 'Translation may be unsuccessful due to factors other than lack of conformance of a compilation group', and its NOTE names 'the limits of an implementation'. The limit is documented in the conformance statement, section 3 D-PROGRAM-MEMBERS.
+IMPLEMENTOR-DEFINED LIMIT. A program, function or class of the compilation group needs more members in its generated .NET class than the .NET runtime loads: 65,521 methods, 65,535 instance fields and 65,535 static fields. A data item of level 1 or 77 is a field, the description of a numeric item is a static field, and each reference to a user-defined function takes two methods, a field for its result and a field for the result's description. The data items and the methods a class inherits count with its own. ISO [§2023:4.5](../../../standard/2023/clause-4/#4-5): 'Translation may be unsuccessful due to factors other than lack of conformance of a compilation group', and its NOTE names 'the limits of an implementation'. The limit is documented in the conformance statement, section 3 D-PROGRAM-MEMBERS.
 <!-- /generated:summary -->
 
 ## Cause and fix
@@ -33,9 +33,14 @@ The length of the procedure division does not count, nor do the arguments of a C
 - a data item of level 1 or 77 is one field;
 - the description of a numeric item, also of one in a group, is one static field;
 - a reference to a user-defined function takes up to two methods and one field, and one static field when its result is
-  numeric.
+  numeric;
+- a method of a class takes up to two methods, and a PROPERTY clause up to four.
 
 So one program can have about 65,000 numeric items, or about 32,000 references to user-defined functions.
+
+A class also has what it inherits. The data items of level 1 or 77 of all its superclasses count with its own, object
+items with object items and factory items with factory items, and so does each inherited method. The message then says
+how many of the members are inherited. The superclass may be in the same source or in a module that was compiled before.
 
 The standard lets an implementation have limits. [§1985:I.1.7](../../../standard/1985/section-i/#i-1-7): "It is
 recognized that these limits will vary from one implementation of Standard COBOL to another and may prevent the
@@ -44,7 +49,8 @@ successful translation of some programs that meet the requirements of Standard C
 than lack of conformance of a compilation group".
 
 To fix it, divide the program. A contained program and a called program each have a class of their own, with these
-numbers for themselves. If the source is generated, put items of one description in a table, and write a function
+numbers for themselves. A class with a superclass that has many items can hold an object of that class instead of
+inheriting from it. If the source is generated, put items of one description in a table, and write a function
 reference once in a loop.
 <!-- /hand:cause -->
 

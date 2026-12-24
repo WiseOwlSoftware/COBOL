@@ -221,7 +221,7 @@ public sealed class RoslynBackend : TreePrinterBackend
             {
                 using var pe = File.Create(temporary);
                 emit = compilation.Emit(pe);
-                return emit.Success && (found = limits.FirstExcess(pe)) is null;
+                return emit.Success && (found = limits.FirstExcess(pe, repositoryReferences)) is null;
             });
         else
             OutputFileProtocol.Replace(pdbPath, pdbTemporary => OutputFileProtocol.Replace(outputDllPath, temporary =>
@@ -230,7 +230,7 @@ public sealed class RoslynBackend : TreePrinterBackend
                 using var pdb = File.Create(pdbTemporary);
                 emit = compilation.Emit(pe, pdb, options: new EmitOptions(
                     debugInformationFormat: DebugInformationFormat.PortablePdb, pdbFilePath: Path.GetFileName(pdbPath)));
-                return emit.Success && (found = limits.FirstExcess(pe)) is null;
+                return emit.Success && (found = limits.FirstExcess(pe, repositoryReferences)) is null;
             }));
         excess = found;
         return new Result(emit!.Success && found is null, emit.Diagnostics);
