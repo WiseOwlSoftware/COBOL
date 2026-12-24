@@ -19,7 +19,9 @@
       *> program can show without them have portable tests:
       *> classification_for_national_leaves_alphanumeric,
       *> lower_case_of_basic_letters_keeps_the_length,
-      *> upper_case_of_basic_letters_keeps_the_length.
+      *> upper_case_of_basic_letters_keeps_the_length,
+      *> lower_case_changes_only_letters_of_the_locale,
+      *> upper_case_changes_only_letters_of_the_locale.
       *> ISO 12.3.6 OBJECT-COMPUTER CHARACTER CLASSIFICATION (Annex A.4.9 item 7) with its two consumers (12.3.6.4 GR7):
       *> the UPPER-CASE / LOWER-CASE case mapping (15.97.4 r3 / 15.57.4 r3 — without a LOCALE phrase, the classification
       *> locale's LC_CTYPE) and the ALPHABETIC / ALPHABETIC-UPPER / ALPHABETIC-LOWER class tests (8.8.4.4.4 GR3 b1/c1/d1)

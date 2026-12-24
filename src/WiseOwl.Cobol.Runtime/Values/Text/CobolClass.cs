@@ -56,8 +56,9 @@ public static class CobolClass
     }
 
     /// <summary>ALPHABETIC under a CHARACTER CLASSIFICATION locale (ISO §2023:8.8.4.4.4 GR3 b1 — "consists only of characters
-    /// identified as alphabetic in locale category LC_CTYPE"): a Unicode LETTER per the locale's
-    /// culture — the POSIX <c>alpha</c> class. ⚠ As the rule reads, the locale case names letters ONLY: space is not
+    /// identified as alphabetic in locale category LC_CTYPE"): a Unicode letter, or a
+    /// character of the locale's <c>upper</c> or <c>lower</c> class (<see cref="IsOfCase"/>) — the POSIX <c>alpha</c>
+    /// class, which holds both. ⚠ As the rule reads, the locale case names letters ONLY: space is not
     /// <c>alpha</c> (b2, the coded-character-set case, lists space explicitly; b1 does not) — documented in
     /// CONFORMANCE.md §4 item 5. <paramref name="facts"/> null (no classification, or the coded character set's) is the
     /// closed Latin set of <see cref="IsAlphabetic(string?)"/>.</summary>
@@ -67,13 +68,13 @@ public static class CobolClass
         facts = facts?.Require(LocaleCategory.Ctype, "class condition ALPHABETIC under the CHARACTER CLASSIFICATION", "ISO §2023:8.8.4.4.4 GR3 b1 / §2023:12.3.6.4 GR7b");
         if (facts is null || !facts.HasCultureData) return IsAlphabetic(s);
         if (string.IsNullOrEmpty(s)) return false;
-        foreach (var r in s.EnumerateRunes()) if (!System.Text.Rune.IsLetter(r)) return false;
+        foreach (var r in s.EnumerateRunes())
+            if (!System.Text.Rune.IsLetter(r) && !IsOfCase(r, facts, upper: true) && !IsOfCase(r, facts, upper: false)) return false;
         return true;
     }
 
     /// <summary>ALPHABETIC-UPPER under a classification locale (§2023:8.8.4.4.4 GR3 d1 — "uppercase alphabetic in LC_CTYPE",
-    /// the POSIX <c>upper</c> class): a letter that is uppercase, or a letter the locale's case mapping LOWERS to
-    /// something else (the round-trip test — Turkish dotted/dotless I under <c>tr</c>); null facts → the Latin set.</summary>
+    /// the POSIX <c>upper</c> class): every character <see cref="IsOfCase"/> finds uppercase; null facts → the Latin set.</summary>
     [GeneratedCodeCallable]
     public static bool IsAlphabeticUpper(string? s, Globalization.LocaleFacts? facts)
     {
@@ -81,8 +82,8 @@ public static class CobolClass
         return facts is null || !facts.HasCultureData ? IsAlphabeticUpper(s) : AreLettersOfCase(s, facts, upper: true);
     }
 
-    /// <summary>ALPHABETIC-LOWER under a classification locale (§2023:8.8.4.4.4 GR3 c1 — the POSIX <c>lower</c> class): a letter
-    /// that is lowercase, or one the locale's case mapping UPPERS to something else; null facts → the Latin set.</summary>
+    /// <summary>ALPHABETIC-LOWER under a classification locale (§2023:8.8.4.4.4 GR3 c1 — the POSIX <c>lower</c> class): every
+    /// character <see cref="IsOfCase"/> finds lowercase; null facts → the Latin set.</summary>
     [GeneratedCodeCallable]
     public static bool IsAlphabeticLower(string? s, Globalization.LocaleFacts? facts)
     {
@@ -92,21 +93,27 @@ public static class CobolClass
 
     /// <summary>The one membership rule of ALPHABETIC-UPPER and ALPHABETIC-LOWER under a classification locale (§2023:8.8.4.4.4
     /// GR3 d1 and c1, the POSIX <c>upper</c> and <c>lower</c> classes): <paramref name="s"/> is non-empty and every
-    /// character is a letter that is of the asked case, or one the locale's case mapping takes to something else in the
-    /// other direction (the round-trip test: Turkish dotted/dotless I under <c>tr</c>).</summary>
+    /// character is of the asked case.</summary>
     private static bool AreLettersOfCase(string? s, Globalization.LocaleFacts facts, bool upper)
     {
         if (string.IsNullOrEmpty(s)) return false;
         foreach (var r in s.EnumerateRunes())
-        {
-            if (!System.Text.Rune.IsLetter(r)) return false;
-            bool ofCase = upper ? System.Text.Rune.IsUpper(r) : System.Text.Rune.IsLower(r);
-            if (ofCase) continue;
-            if (!r.IsBmp) return false;
-            char c = (char)r.Value;
-            if ((upper ? facts.TextInfo.ToLower(c) : facts.TextInfo.ToUpper(c)) == c) return false;
-        }
+            if (!IsOfCase(r, facts, upper)) return false;
         return true;
+    }
+
+    /// <summary>Whether the locale's LC_CTYPE holds <paramref name="r"/> as uppercase (<paramref name="upper"/>) or as
+    /// lowercase: a Unicode uppercase (lowercase) letter, or a character LOWER-CASE (UPPER-CASE) changes under the locale.
+    /// The functions replace only "uppercase letters" (§2023:15.57.4 RV1; "lowercase letters", §2023:15.97.4 RV1), by the
+    /// correspondence of the same LC_CTYPE the class conditions read (§2023:12.3.6.4 GR7), so what they change is of that
+    /// case: the dotted and dotless I under <c>tr</c>, the Roman numerals U+2160 to U+217F, the circled letters U+24B6 to
+    /// U+24E9, which Unicode has as Uppercase or Lowercase though they are no letters.</summary>
+    private static bool IsOfCase(System.Text.Rune r, Globalization.LocaleFacts facts, bool upper)
+    {
+        if (upper ? System.Text.Rune.IsUpper(r) : System.Text.Rune.IsLower(r)) return true;
+        if (!r.IsBmp) return false;
+        char c = (char)r.Value;
+        return (upper ? facts.TextInfo.ToLower(c) : facts.TextInfo.ToUpper(c)) != c;
     }
 
     /// <summary>The runtime membership test of a class condition whose class is an ALPHABET-NAME (ISO §2023:8.8.4.4.4
