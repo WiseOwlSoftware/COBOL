@@ -3,6 +3,6 @@
  "rule-digest": "aa5b829ae357",
  "verdict": "CONFORMS",
  "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-105; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.cs#SpecialNamesBinder",
- "test-ref": "conformance:cases/15.69@2002-STANDARD-COMPARE-FUNCTION/pb5720-standard-compare-default-table-2002",
+ "test-ref": "conformance:wiseowl/cases/15.69@2002-STANDARD-COMPARE-FUNCTION/pb5720-standard-compare-default-table-2002",
  "notes": "§2002:12.2.6.3 GR17: ORDER TABLE makes ordering-name-1 reference the table literal-9 names, and the implementor specifies literal-9 (§2002:B.1 item 105). STANDARD-COMPARE through the ordering-name answers by the table, where the code-point order answers otherwise. That one later ordering table stands for ISO/IEC 14651:2001's is the determination of 2002-DOC-B.1-105."
 }

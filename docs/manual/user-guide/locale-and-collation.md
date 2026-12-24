@@ -13,8 +13,12 @@ current.
 
 Unless a program names another, text compares and sorts in code-unit order. The native character set is UTF-16, one code
 unit per character position, and a character's ordinal position is its code-unit value plus one: `"A"` is ordinal 66
-and X"FF" is ordinal 256 (Annex A.1 item 8, ISO/IEC 1989:2023 section 12.3.7.4 general rule 6). `FUNCTION ORD` and
+and `"ÿ"` (U+00FF) is ordinal 256 (Annex A.1 item 8, ISO/IEC 1989:2023 section 12.3.7.4 general rule 6). `FUNCTION ORD` and
 `FUNCTION CHAR` use these ordinals.
+
+The hexadecimal literal `X"FF"` is not `"ÿ"`. The byte FF stands for the highest character of the set, U+FFFF, which is also
+`HIGH-VALUE`, so `FUNCTION ORD(X"FF")` is 65536 (Annex A.1 items 31 and 95). Every other pair of digits is the character of
+that value: `FUNCTION ORD(X"FE")` is 255.
 
 Two consequences matter in practice: every uppercase ASCII letter sorts before every lowercase one, and `ñ` (U+00F1)
 sorts after `z`.
@@ -70,3 +74,6 @@ and Annex A.1 item 120 records that a switch by a non-COBOL runtime module is no
 `SET LOCALE LC_ALL TO USER-DEFAULT` after such a change still gives the user default the run unit began with. The next run unit starts from the culture then in effect.
 
 Where the machine has no culture data (the .NET invariant globalization mode), both defaults are the root locale.
+
+You can add your own collation files, and set how much memory the collation keys take, with the variables that
+[Environment variables](../environment-variables/#locale-and-collation) lists.

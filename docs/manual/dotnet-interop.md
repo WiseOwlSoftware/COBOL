@@ -158,6 +158,17 @@ The compiler builds a program against the framework's reference assemblies, the 
 against, so the emitted assembly refers to `System.Runtime` and a host project references it like any other library: a
 `Reference` item whose `HintPath` names the COBOL assembly, and one that names `WiseOwl.Cobol.Runtime.dll` beside it.
 
+The compiler writes the C# it generated (`.g.cs`) beside the assembly, and an SDK project compiles every `.cs` file under its own
+directory. When the COBOL output is in that directory, the host project compiles the program a second time: the build warns
+CS0436, and with a COBOL main program it stops with CS0017, two entry points. Write the COBOL output to a directory outside the
+host project, or leave the generated files out of the host's build:
+
+```xml
+<ItemGroup>
+  <Compile Remove="**/*.g.cs" />
+</ItemGroup>
+```
+
 ## Interaction with other COBOL implementations
 
 See [Migrating](../migrating/#interaction-between-cobol-implementations-clause-424).

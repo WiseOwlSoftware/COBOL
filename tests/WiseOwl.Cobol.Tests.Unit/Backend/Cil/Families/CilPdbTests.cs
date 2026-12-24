@@ -186,11 +186,12 @@ public sealed class CilPdbTests
         for (BoundStatement? s = Preorder(statement).FirstOrDefault(); s is not null; s = Preorder(s).Skip(1).FirstOrDefault()) yield return s;
     }
 
-    /// <summary><paramref name="statement"/> and the statements nested in its phrases, in the order written: each statement that has a span, and so a point; a
+    /// <summary><paramref name="statement"/> and the statements nested in its phrases, in the order written: each statement that has a span, and so a point
+    /// (CONTINUE and EXIT, <see cref="BoundNop"/>, have no code and so none); a
     /// statement list with none (an imperative statement's sequence) is the statements it holds.</summary>
     private static IEnumerable<BoundStatement> Preorder(BoundStatement statement)
     {
-        if (statement.Span is not null) yield return statement;
+        if (statement.Span is not null && statement is not BoundNop) yield return statement;
         // a SEARCH lays its WHEN statements out in the scan and its AT END statements after it (§2023:14.9.37.4 GR1), not in the order the phrases are written
         IEnumerable<BoundStatement> children = statement is BoundSearch search
             ? [.. search.Whens.SelectMany(w => w.Statements), .. search.AtEnd ?? []]

@@ -822,9 +822,20 @@ sum `OverStorageChildren` among them, and none re-filters `Children` by the clau
     fails there until it has a form.
   **The rules that compare two declarations stand down for a refused side.** Parameter, returning-item and override conformance ask `ActivationDescriptions` whether a side is refused
   (kb/Work PB9121), and RELATIVE KEY and RECORD DEPENDING ON ask the item (kb/Work PB9123). A SEARCH ALL reads no keys from a refused KEY phrase (kb/Work PB9126).
-  **An entry with a refused level-number is in no hierarchy** (kb/Work PB9120). `LevelNumberCst` holds the numbers §2023:13.18.33.3 admits. The binder binds such an entry beside the
-  record (`DataItem.LevelRefused`): its name is defined, its own clauses are judged, and the entry before it gains no subordinate. A clause whose placement depends on the level is not
-  judged. The report section does the same.
+  **An entry with a refused level-number keeps a place in its record** (kb/Work PB9120, PB9221). `LevelNumberCst` holds the numbers §2023:13.18.33.3 admits. The entry's name is defined and its
+  own clauses are judged (`DataItem.LevelRefused`), and `DataBinder.BindEntries` places it by what it is:
+  - An entry that describes an elementary item, or that has no entry below it, stands beside its neighbours: it opens no level and closes none, so the entry before it gains no subordinate.
+  - The header of subordinate entries stands where the entry written after it can be subordinate to it (`HeaderLevel`), so its subordinates keep their group, their table and their record.
+  - A record whose first entry is not at level 1 or 77 is reported once, at that entry (COBOL2771), and is read as a record.
+
+  A clause whose placement depends on the level is not judged. The report section places a refused elementary entry the same way.
+  **What a refused clause leaves undecided is asked at one place each** (kb/Work PB9221), and `EditionContext.IsEntryRefusalReported` answers for all of them:
+  - `DataItem.DescriptionRefused`: two clauses of an entry contradict each other (a PICTURE beside a usage that has none, a PICTURE and subordinate entries, a SIGN or JUSTIFIED clause the PICTURE has
+    no use for). `DataItem.IsUndescribed` joins it to the refused PICTURE, and no rule reads a category or a size of the item.
+  - `DataItem.OccursRefused`: the item is bound as no table, and how many subscripts a reference to it or to a subordinate has is not known (`OccurrencesUndecidedBy`).
+  - `FileModel.KindUndecided`: no file control entry specifies the file, or its clauses belong to entries of different organizations. A statement that names the file is rejected without a
+    report of its own.
+  - `FileModel.RecordClauseRefused`: no record description is compared with a size the clause does not state.
   **What a class inherits is undecided when its INHERITS clause was refused** (kb/Work PB9124). `OoClassSymbol.LineageUndecided` and `OoInterfaceSymbol.ClosureUndecided` answer for the
   class and for every one that inherits from it, and a rule that would report a method missing asks first.
   **A function whose type follows its arguments has none when they are refused** (kb/Work PB9125): `IntrinsicResultType.KnownWithRefusedArguments` states what is still known, and

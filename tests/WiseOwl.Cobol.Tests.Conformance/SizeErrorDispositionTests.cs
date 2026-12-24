@@ -391,6 +391,35 @@ public sealed class SizeErrorDispositionTests
         Assert.Contains("A=002 R=001", stdout);
     }
 
+    /// <summary>A COBOL-85 POWER WHOSE BASE IS NEARER TO ZERO THAN BINARY64 PERMITS IS THE POWER OF THAT BASE (docs/conformance DOC-A.1-179 (5)).
+    /// <c>R ** 200</c> is 1.0E-400, its square root 1.0E-200. <c>M ** 201</c> is -1.0E-402: its fifth root, -10 ** -80.4, times 1.0E+80 is
+    /// -0.3981, and it has no square root, the size error of §1985:VI.6.2.3 GR5c. Each was 0.</summary>
+    [Theory]
+    [InlineData("(R ** N) ** 0.5 * P ** 100", "+00001.0000")]
+    [InlineData("(M ** K) ** 0.2 * P ** 40", "-00000.3981")]
+    [InlineData("(M ** K) ** 0.5 * P ** 40", "SE")]
+    public void Cobol85_PowerOfABaseOutsideBinary64_IsOfItsOwnValue(string expression, string expected)
+    {
+        var (exit, stdout, stderr) = Run($"""
+            IDENTIFICATION DIVISION. PROGRAM-ID. PWR85.
+            DATA DIVISION. WORKING-STORAGE SECTION.
+            01 R PIC 9V99 VALUE 0.01.
+            01 M PIC S9V99 VALUE -0.01.
+            01 N PIC 9(3) VALUE 200.
+            01 K PIC 9(3) VALUE 201.
+            01 P PIC 9(3) VALUE 100.
+            01 D PIC S9(5)V9(4) SIGN LEADING SEPARATE.
+            PROCEDURE DIVISION.
+            MAIN-1.
+                COMPUTE D ROUNDED = {expression}
+                    ON SIZE ERROR DISPLAY "SE"
+                    NOT ON SIZE ERROR DISPLAY D.
+                STOP RUN.
+            """, dialectLevel: 85);
+        Assert.True(exit == 0, stderr);
+        Assert.Equal(expected, stdout.Trim());
+    }
+
     /// <summary>A COBOL-85 CONDITION WHOSE ARITHMETIC EXPRESSION RAISES A SIZE ERROR CONTINUES THE PROGRAM
     /// (§1985:B.2.2 item 45: "the program will continue"), and the leaf (a relation or a sign condition, its own NOT inside) is
     /// FALSE (the determination, DOC-A.1-70); a logical NOT outside it inverts that. The expression may be an operand or sit

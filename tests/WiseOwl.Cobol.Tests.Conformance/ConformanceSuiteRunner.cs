@@ -264,8 +264,8 @@ internal static partial class ConformanceSuiteRunner
     /// compiles from the same path every run; returns the source path to compile. The compile directory is the
     /// program's copy library. A declared file keeps its place beside the test: a WiseOwl test's library folder
     /// (<c>&lt;library&gt;/&lt;file&gt;</c>) is staged as that folder, and every file as its bytes (a library text in
-    /// UTF-16 is what a test of reading one witnesses). The source is staged with every SUITE-COMPUTER of its program
-    /// text replaced by the adapter's computer-name (<see cref="SuiteComputerName"/>, DESIGN-conformance-suite.md §3.3),
+    /// UTF-16 is what a test of reading one witnesses). The source is staged with every placeholder of its program
+    /// text replaced by the adapter's name (<see cref="SuiteSource"/>, DESIGN-conformance-suite.md §3.3),
     /// as <c>run.py</c>'s <c>stage</c> stages it.</summary>
     private static string Stage(string id, string source, string sourceFormat, IReadOnlyList<string> files, string work)
     {
@@ -289,12 +289,11 @@ internal static partial class ConformanceSuiteRunner
         string text;
         try
         {
-            text = SuiteComputerName.Substitute(File.ReadAllText(Path.Combine(SuiteManifest.Root, source)), sourceFormat,
-                ConformanceSuite.ComputerName);
+            text = SuiteSource.Text(source, sourceFormat);
         }
         catch (ArgumentException e)
         {
-            throw new SuiteHarnessException($"its source cannot name the computer-name {ConformanceSuite.ComputerName}: {e.Message}");
+            throw new SuiteHarnessException($"its source cannot hold the adapter's implementor-names: {e.Message}");
         }
         return CompiledProgramCache.StageSource(Path.Combine(compileDir, sourceName), text, companions);
     }

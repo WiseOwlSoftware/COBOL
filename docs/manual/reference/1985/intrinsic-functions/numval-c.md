@@ -71,6 +71,7 @@ is `-`, `CR` or `DB`, positive otherwise. The value has 18 digits ([§1989:A.2.3
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
 
+- **D-85-ARGUMENT-BREACH** (determination): an intrinsic function argument whose value breaks the function's argument rules at COBOL-85
 - **D-85-NUMVAL-C-CURRENCY-SPACES** (determination): the leading and trailing spaces of NUMVAL-C's argument-2 at COBOL-85
 <!-- /generated:specifics -->
 
@@ -143,7 +144,7 @@ currency sign is followed by spaces and the amount by `CR`, so the value is nega
 ## Proven by
 
 <!-- generated:proven-by -->
-13 conformance-suite test(s) name a rule of this entry in their header:
+14 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/A.2.30@1985-NUMVAL-C-FUNCTION/1989-AR-A_2_30_3-1`
 - `conformance-suite/cases/A.2.30@1985-NUMVAL-C-FUNCTION/1989-AR-A_2_30_3-3`
@@ -158,4 +159,5 @@ currency sign is followed by spaces and the amount by `CR`, so the value is nega
 - `conformance-suite/cases/A.2.30@1985-NUMVAL-C-FUNCTION/pb5161_numval_c_currency_content_85`
 - `conformance-suite/cases/A.2.30@1985-NUMVAL-C-FUNCTION/pb5344-numval-c-argument-2-edge-spaces-85`
 - `conformance-suite/cases/A.2.30@1985-NUMVAL-C-FUNCTION/pb8172-numval-c-numeric-item-85`
+- `conformance-suite/wiseowl/cases/15.68.3-Argument-rules/pb9203_numval_c_of_19_digits_at_85`
 <!-- /generated:proven-by -->

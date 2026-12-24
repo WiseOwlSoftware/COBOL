@@ -120,6 +120,25 @@ public abstract class CobolObject
         receiver ?? throw ExceptionState.OoNullViolation(
             "INVOKE: the object reference used as the receiver is null (ISO §2023:14.9.23.4 GR5)");
 
+    /// <summary>The object <paramref name="reference"/> of another module's class as the class or interface <typeparamref name="T"/> that its class conformed to when the module executing this was compiled
+    /// (ISO §2023:9.3.10, §2023:9.3.11). The class deployed may have been compiled again without it. No statement that converts a reference has an exception condition for that, so the run unit ends
+    /// with the reason, before the object is used as what it is not (DESIGN-external-repository §15.4).</summary>
+    [GeneratedCodeCallable]
+    public static T Conforming<T>(object? reference) where T : class =>
+        reference is null ? null! : reference as T ?? throw NotConforming(reference.GetType(), typeof(T));
+
+    private static CobolImplementorFatalException NotConforming(Type type, Type to) => new(
+        $"the class '{type.Name}' of the deployed module '{type.Assembly.GetName().Name}' does not inherit from or implement '{ClassOf(to.Name)}' of the module '{to.Assembly.GetName().Name}', "
+        + "as it did when this program was compiled: one of the modules was compiled again");
+
+    /// <summary>The class whose interface the generated type <paramref name="name"/> is, or the class or interface it is itself.</summary>
+    private static string ClassOf(string name)
+    {
+        foreach (string prefix in (ReadOnlySpan<string>)["__FACTORYIF_", "__CLASSIF_", "__FACTORY_"])
+            if (name.StartsWith(prefix, StringComparison.Ordinal)) return name[prefix.Length..];
+        return name;
+    }
+
     /// <summary>⛔ THE ACTIVE-CLASS RETURNING ITEM'S CONFORMANCE FOR A UNIVERSAL INVOCATION (ISO §2023:14.9.23.4 GR7c) with
     /// §2023:14.8.3.3 rule 2 b) 4.), asked BEFORE the bound method runs by every method whose returning item is
     /// described ACTIVE-CLASS — each emitted <c>__CobolInvoke</c> case that has one, and the standard class BASE's New and

@@ -74,6 +74,14 @@ internal sealed class LinkRedefinitionsPass : IBindPass
     /// <summary>The one diagnostic of a REDEFINES clause whose data-name-2 names no preceding entry of its scope.</summary>
     private static void ReportUnresolved(DataBinder binder, DataItem item, string tname)
     {
+        // The clause finds no entry because an entry's place was refused: the redefined entry is one whose level-number is, or this entry was written
+        // below an elementary one. That report is the one diagnostic (kb/Work PB9221).
+        if (item.Parent is { Pic: not null } or { DescriptionRefused: true }
+            || binder.UnplacedEntryNamed(item.RedefinesTargetName) is not null)
+        {
+            binder.Edition.NoteEntryRefusalReported(item);
+            return;
+        }
         using var _ = binder.Edition.At(item);
         // A method 01 REDEFINES whose target isn't in the method's own roots is a scope error (never a silent cross-scope bind
         // to an object/program item) — §2023:11.7.4 GR5. 1577, renumbered from a bare "COBOL1518" that collided with the

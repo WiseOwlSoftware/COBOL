@@ -192,15 +192,16 @@ internal sealed partial class OoEmitter
         if (selected is null || _frame is not { } frame || frame.Stack.SuperCallReaches(frame.Position, selected))
         {
             // the base call names the method of the type that defines what it reaches: the selected definition's (DeclaringTypeOf), or the declaring runtime type's
-            return b.BaseCall(self, selected is null || _frame is not { } at ? method : method with { DeclaringType = DeclaringTypeOf(at.Stack, selected) }, args);
+            return Linked(b, b.BaseCall(self, selected is null || _frame is not { } at ? method : method with { DeclaringType = DeclaringTypeOf(at.Stack, selected) }, args),
+                selected?.DisplayName ?? method.Name);
         }
         var (host, hostPosition) = frame.Stack.DefinitionSite(selected.Owner);
         if (host.Origin is OoSymbolOrigin.Source && !host.SuperTargets.Contains((hostPosition, selected)))
             throw new InvalidOperationException($"OoEmitter: SUPER selects '{selected.Owner.Name}'.'{selected.Name}', which no base call "
                 + $"of '{frame.Stack.Name}' reaches and no SUPER target renders (OoClassTable.ResolveSuperCalls)");
         var hostType = ClassNamed(DerivationTypeName(host, hostPosition, selected.IsFactory));
-        return b.Call(Named(hostType, NamingConvention.SuperTargetName(selected.Owner, selected.ClrName)),
-            b.Convert(b.Load(b.ThisAt(self)), hostType, ConversionKind.Reference, isImplicit: false), args);
+        return Linked(b, b.Call(Named(hostType, NamingConvention.SuperTargetName(selected.Owner, selected.ClrName)),
+            b.Convert(b.Load(b.ThisAt(self)), hostType, ConversionKind.Reference, isImplicit: false), args), selected.DisplayName);
     }
 
     /// <summary>The adapters (<see cref="AdapterPair"/>) of the IMPLEMENTS clause of <paramref name="listing"/>'s object or factory half (D-I1), in the type <paramref name="self"/> of
@@ -219,7 +220,7 @@ internal sealed partial class OoEmitter
                 (true, false) => PassThrough(b, parameters).RemoveAt(parameters.Length - 1),
                 _ => PassThrough(b, parameters),
             };
-            var call = b.Call(MethodRefOf(DeclaringTypeOf(stack, a.Impl), a.Impl.ClrName, a.Impl), b.Load(b.ThisAt(self)), arguments);
+            var call = Linked(b, b.Call(MethodRefOf(DeclaringTypeOf(stack, a.Impl), a.Impl.ClrName, a.Impl), b.Load(b.ThisAt(self)), arguments), a.Impl.DisplayName);
             return (EmitMember)b.Stamp(new MethodDecl(a.Proto.ClrName, parameters, returns, nullability, false, Visibility.Private, ForwardingBody(b, call, returns, cast: true), [],
                 CarrierTypes.OfInterface(a.Iface.ClrName)));
         })];
@@ -250,7 +251,7 @@ internal sealed partial class OoEmitter
                     || EmitTypeText.Same(ReturnTypeOf(root), ReturnTypeOf(typed))) continue;
                 var parameters = OoSignatureNodes.Parameters(b, member, null);
                 var (returns, nullability) = OoSignatureNodes.Return(typed);
-                var call = b.Call(MethodRefOf(DeclaringTypeOf(stack, slot), slot.ClrName, slot), b.Load(b.ThisAt(self)), PassThrough(b, parameters));
+                var call = Linked(b, b.Call(MethodRefOf(DeclaringTypeOf(stack, slot), slot.ClrName, slot), b.Load(b.ThisAt(self)), PassThrough(b, parameters)), slot.DisplayName);
                 adapters.Add(b.Stamp(new MethodDecl(member.ClrName, parameters, returns, nullability, false, Visibility.Private, ForwardingBody(b, call, returns, cast: true), [],
                     new ModuleType(iface))));
             }

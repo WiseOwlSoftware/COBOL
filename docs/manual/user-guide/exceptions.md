@@ -40,13 +40,14 @@ run unit abnormally (section 14.6.13.1.3, rules 4 to 7), the checked program pri
 and exits with status 1:
 
 ```text
-abnormal run-unit termination: EC-BOUND-SUBSCRIPT (fatal): subscript 5 is outside 1..3 (ISO 8.4.2.3.4 GR2)
+abnormal run-unit termination: EC-BOUND-SUBSCRIPT (fatal): subscript 5 is outside 1..3 (ISO §2023:8.4.2.3.4 GR2)
 ```
 
 ## Handle a condition with a declarative
 
 A `USE AFTER EXCEPTION CONDITION` declarative runs when its condition is raised and checking for it is enabled.
-`FUNCTION EXCEPTION-STATUS` names the condition that caused it:
+`FUNCTION EXCEPTION-STATUS` names the condition that caused it. In a procedure division with declaratives every statement is in a
+section, so the program's own statements now start with a section header:
 
 ```cobol
        PROCEDURE DIVISION.
@@ -57,6 +58,10 @@ A `USE AFTER EXCEPTION CONDITION` declarative runs when its condition is raised 
            DISPLAY "caught " FUNCTION EXCEPTION-STATUS
            .
        END DECLARATIVES.
+       MAIN SECTION.
+           DISPLAY ITEM(I)
+           DISPLAY "after"
+           STOP RUN.
 ```
 
 For a fatal condition, a declarative that ends normally is followed by the abnormal termination (section 14.6.13.1.3,
