@@ -3,7 +3,8 @@
       *> rules: [GR-13.18.24.4-4, GR-13.18.24.4-6, GR-13.18.24.4-8,
       *>    2002-GR-13.16.22.3-4, 2002-GR-13.16.22.3-6,
       *>    2002-GR-13.16.22.3-8, 2014-GR-13.18.24.3-4,
-      *>    2014-GR-13.18.24.3-6, 2014-GR-13.18.24.3-8]
+      *>    2014-GR-13.18.24.3-6, 2014-GR-13.18.24.3-8,
+      *>    2002-GR-9.1.1-p6, 2014-GR-9.1.1-p6]
       *> accept: {from: 2002}
       *> requires: [A.1-84, A.3-15, A.3-16, A.3-23, A.4.8]
       *> source-format: fixed
@@ -12,9 +13,10 @@
       *> output in external media format. Output formatting does not
       *> appear in the record area. Signs are presented as SIGN IS
       *> LEADING SEPARATE". GR4: CHARACTER selects a numeric item of
-      *> usage display. GR6: NUMERIC selects a numeric item of another
-      *> usage. None of the items has a separate sign of its own, and
-      *> an item not selected is transferred as it is (GR7).
+      *> usage display or national. GR6: NUMERIC selects a numeric
+      *> item of another usage. None of the items has a separate sign
+      *> of its own, and an item not selected is transferred as it is
+      *> (GR7).
       *> The files are read again with no FORMAT clause, so what stands
       *> on the medium is seen, and each sign is looked for: the last
       *> sign before the digit of an item is the sign of that item.
@@ -25,7 +27,10 @@
       *> the rest of the representation is the implementor's and "may
       *> be the same as internal representation" (GR10).
       *> §2014:13.18.24.3 and §2002:13.16.22.3 GR4, GR6 and GR8 are the
-      *> same rules in the same words.
+      *> same rules in the same words. §2014:9.1.1 and §2002:9.1.1:
+      *> "any translation required by the presence of a CODE-SET or
+      *> FORMAT clause is accomplished" when a record goes to a
+      *> physical unit.
       *> Fails if a signed item is not selected, if its sign is not a
       *> character ahead of the digits, or if the text for the medium
       *> is left in the record area.
@@ -49,6 +54,7 @@
        01  C-REC.
            05  C-NEG PIC S9(3).
            05  C-POS PIC S9(3).
+           05  C-NAT PIC S9(3) USAGE NATIONAL.
        FD  CB RECORD IS VARYING IN SIZE FROM 1 TO 80 CHARACTERS.
        01  CB-REC PIC X(80).
        FD  N RECORD IS VARYING IN SIZE FROM 1 TO 80 CHARACTERS
@@ -71,8 +77,9 @@
            OPEN OUTPUT C N.
            MOVE -1 TO C-NEG.
            MOVE 2 TO C-POS.
+           MOVE -3 TO C-NAT.
            WRITE C-REC.
-           IF C-NEG = -1 AND C-POS = 2
+           IF C-NEG = -1 AND C-POS = 2 AND C-NAT = -3
                DISPLAY "RECORD AREA AS IT WAS"
            ELSE
                DISPLAY "RECORD AREA CHANGED"
@@ -97,6 +104,9 @@
            PERFORM LOOK-P.
            MOVE "+" TO S.
            MOVE "2" TO D.
+           PERFORM LOOK-P.
+           MOVE "-" TO S.
+           MOVE "3" TO D.
            PERFORM LOOK-P.
            MOVE SPACES TO NB-REC.
            OPEN INPUT NB.
