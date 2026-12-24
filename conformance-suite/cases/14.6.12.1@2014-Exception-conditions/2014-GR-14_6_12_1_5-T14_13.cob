@@ -11,6 +11,13 @@
       *> DISPLAY exactly the lines its .out holds, the outcome the rule
       *> requires. Placed from written and run by inventory-2014
       *> repair-r2 by scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *>
+      *> The condition exists for "a value higher than the maximum
+      *> capacity of the table based on the resources available at
+      *> runtime". No computer holds 10 ** 31 occurrences, so the SET
+      *> raises it in every implementation: the capacity stays 1, the
+      *> USE procedure runs, and the condition, a fatal one, ends the
+      *> run unit before the last DISPLAY.
        >>TURN EC-BOUND-TABLE-LIMIT CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. TBLLIM.
@@ -29,6 +36,6 @@
        MAIN SECTION.
        M.
            DISPLAY "START".
-           SET CAP TO 3000000000.
+           SET CAP TO 9999999999999999999999999999999.
            DISPLAY "AFTER".
            STOP RUN.

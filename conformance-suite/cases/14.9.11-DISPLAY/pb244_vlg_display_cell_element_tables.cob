@@ -4,6 +4,7 @@
 *> accept: [2014]
 *> requires: [2014-A.4.3, 2014-A.4.4]
 *> source-format: free
+*> portable: unverified
 *>---
       *> kb/Work PB244 - DISPLAY and FUNCTION LENGTH of a VARIABLE-LENGTH GROUP that
       *> lives in a CELL (an EXTERNAL record, an ADDRESS-OF-taken record) and holds a

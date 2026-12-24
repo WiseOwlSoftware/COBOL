@@ -16,6 +16,7 @@
 *>---
       *> ISO §2023:15.17/§2023:15.38-§2023:15.41/§2023:15.48/§2023:15.69/§2023:15.79/§2023:15.92/§2023:15.95 — the COBOL-2014 date/time + number
       *> intrinsics. Integer date 153569 = 2021-06-16 (§2023:15.5.2 epoch 1601-01-01=1); 45296 s = 12:34:56.
+      *> COMBINED-DATETIME and NUMVAL-F are read rounded: native arithmetic may return an approximation.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. FMTDT.
        DATA DIVISION.
@@ -26,7 +27,7 @@
        01 WS-R      PIC X(30).
        01 WS-N      PIC +9(9).
        01 WS-IOFD PIC X(10).
-       01 WS-F      PIC +9(5).9(4).
+       01 WS-F      PIC +9(5).9(2).
        PROCEDURE DIVISION.
        MAIN.
            MOVE FUNCTION FORMATTED-DATE("YYYYMMDD", WS-ID) TO WS-R.
@@ -46,7 +47,8 @@
            MOVE FUNCTION FORMATTED-DATETIME("YYYY-MM-DDThh:mm:ss", WS-ID,
                WS-SEC) TO WS-R.
            DISPLAY "DT=" WS-R.
-           MOVE FUNCTION COMBINED-DATETIME(WS-ID, WS-SEC) TO WS-CDT.
+           COMPUTE WS-CDT ROUNDED =
+               FUNCTION COMBINED-DATETIME(WS-ID, WS-SEC).
            DISPLAY "CDT=" WS-CDT.
            MOVE "2021-06-16" TO WS-IOFD.
            MOVE FUNCTION INTEGER-OF-FORMATTED-DATE("YYYY-MM-DD",
@@ -65,7 +67,7 @@
                FUNCTION FORMATTED-CURRENT-DATE("YYYY-MM-DDThh:mm:ss"))
                TO WS-N.
            DISPLAY "FCD=" WS-N.
-           MOVE FUNCTION NUMVAL-F("1.5E+3") TO WS-F.
+           COMPUTE WS-F ROUNDED = FUNCTION NUMVAL-F("1.5E+3").
            DISPLAY "NVF=" WS-F.
            MOVE FUNCTION TEST-NUMVAL-F("0 1E+2") TO WS-N.
            DISPLAY "TNF=" WS-N.

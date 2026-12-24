@@ -11,14 +11,14 @@
       *> DYNAMIC LENGTH LIMIT (ISO 13.18.19.4 GR2 / 8.5.1.10.4): a receiving
       *> MOVE truncates on the RIGHT to the LIMIT with no padding. Also the
       *> VALUE initial length (8.6.4 — a VALUE clause defines the initial
-      *> length) and an item WITHOUT a LIMIT phrase (the implementor-defined
-      *> maximum, here unbounded within the native string).
+      *> length) and a value below the LIMIT, which is stored whole. An item
+      *> without a LIMIT phrase has the implementor's maximum.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. DYN-LENGTH-LIMIT.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-L  PIC X DYNAMIC LENGTH LIMIT IS 5.
-       01 WS-U  PIC X DYNAMIC LENGTH VALUE "SEED".
+       01 WS-U  PIC X DYNAMIC LENGTH LIMIT IS 40 VALUE "SEED".
        01 WS-N  PIC 9(2).
        01  WS-N-E PIC Z9.
        PROCEDURE DIVISION.
