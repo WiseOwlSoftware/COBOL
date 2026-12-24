@@ -254,8 +254,9 @@ OPEN AGAIN:  38
 ## Proven by
 
 <!-- generated:proven-by -->
-54 conformance-suite test(s) name a rule of this entry in their header:
+55 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/14.9.6-CLOSE/suite14_close_by_file_category`
 - `conformance-suite/cases/9.1.13.2-Successful-completion/pb141_close_forms`
 - `conformance-suite/cases/9.1.13.7-Logic-error-condition-with-unsuccessful-completion/pb140_close_status`
 - `conformance-suite/cases/IX.1.3@1985-LANGUAGE-CONCEPTS/pb5210_close_lock_locks_physical_file_85`
