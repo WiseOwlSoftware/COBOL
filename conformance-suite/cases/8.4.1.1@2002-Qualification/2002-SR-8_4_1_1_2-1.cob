@@ -2,7 +2,8 @@
       *> id: 2002-SR-8_4_1_1_2-1
       *> rules: [2002-SR-8.4.1.1.2-1, 2014-SR-8.4.1.1.2-1]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: [2002, 2014]}
+      *> control: 2002-SR-8_4_1_1_2-1-control
       *>---
       *> §2002:8.4.1.1.2 SR1 (Qualification). A refusal: the rule
       *> forbids line 10 of the program below, and WiseOwl refuses it at
@@ -18,5 +19,5 @@
        01 GRP-B.
            05 FLD PIC X(3) VALUE "BBB".
        PROCEDURE DIVISION.
-           DISPLAY FLD.
+<<         DISPLAY FLD.
            STOP RUN.

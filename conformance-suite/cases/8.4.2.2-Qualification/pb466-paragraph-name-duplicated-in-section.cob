@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: pb466-paragraph-name-duplicated-in-section
-*> rules: [SR-8.4.2.2.3-7, 2014-SR-8.4.1.1.2-7]
+*> rules: [SR-8.4.2.2.3-7, 2014-SR-8.4.1.1.2-7,
+*>    2002-SR-8.4.1.1.2-5]
 *> source-format: free
-*> portable: unverified
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb466-paragraph-name-duplicated-in-section-control
 *>---
 *> kb/Work PB466 - the OTHER uniqueness rule, and the one qualification cannot repair. ISO 8.4.2.2.3 SR7:
 *> "If explicitly referenced, a paragraph-name shall not be duplicated within a section. A paragraph-name need
@@ -21,7 +23,7 @@
        S-ONE SECTION.
        P-REF.
            DISPLAY "START".
-           GO TO DUP-P.
+           GO TO DUP-P.  *> <<
        DUP-P.
            DISPLAY "FIRST".
            STOP RUN.

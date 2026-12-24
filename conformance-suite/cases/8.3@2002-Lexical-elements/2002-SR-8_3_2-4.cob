@@ -2,7 +2,8 @@
       *> id: 2002-SR-8_3_2-4
       *> rules: [2002-SR-8.3.2-4]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: [2002]}
+      *> control: 2002-SR-8_3_2-4-control
       *>---
       *> §2002:8.3.2 SR4 (Lexical elements). A refusal: the rule forbids
       *> line 7 of the program below, and WiseOwl refuses it at 2002
@@ -15,6 +16,6 @@
        WORKING-STORAGE SECTION.
        01 X PIC 999 VALUE 0.
        PROCEDURE DIVISION.
-           COMPUTE X = (1 + 2.
-           DISPLAY X.
+<<         COMPUTE X = (1 + 2.
+           DISPLAY "OK".
            STOP RUN.

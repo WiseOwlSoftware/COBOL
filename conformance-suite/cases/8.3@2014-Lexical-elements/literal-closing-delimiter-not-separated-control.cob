@@ -1,0 +1,17 @@
+      *>--- conformance-case
+      *> id: literal-closing-delimiter-not-separated-control
+      *> rules: [2002-SR-8.3.2-5, 2014-SR-8.3.2-5]
+      *> accept: [2002, 2014]
+      *> source-format: fixed
+      *>---
+      *> The control of
+      *> literal-closing-delimiter-not-separated:
+      *> the same program with the violation removed.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CLGLUE-C.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 N PIC 9(3) VALUE 5.
+       PROCEDURE DIVISION.
+           DISPLAY "OK".
+           STOP RUN.

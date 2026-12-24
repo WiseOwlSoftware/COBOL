@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: 2002-SR-8_4_1_2_2-2
-      *> rules: [2002-SR-8.4.1.2.2-2]
+      *> rules: [2002-SR-8.4.1.2.2-2, 2014-SR-8.4.1.2.2-2,
+      *>    SR-8.4.2.3.3-2]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: 2002-SR-8_4_1_2_2-2-control
       *>---
       *> §2002:8.4.1.2.2 SR2 (Subscripts). A refusal: the rule forbids
       *> line 7 of the program below, and WiseOwl refuses it at 2002
@@ -15,5 +17,5 @@
        WORKING-STORAGE SECTION.
        01 WS-ITEM PIC X(3) VALUE "ABC".
        PROCEDURE DIVISION.
-           DISPLAY WS-ITEM (1).
+<<         DISPLAY WS-ITEM (1).
            STOP RUN.

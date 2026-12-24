@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: 2002-SR-8_4_2_2_2-8
       *> rules: [2002-SR-8.4.2.2.2-8]
+      *> requires: [A.3-15]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: [2002]}
+      *> control: 2002-SR-8_4_2_2_2-8-control
       *>---
       *> §2002:8.4.2.2.2 SR8 (Function-identifier). A refusal: the rule
       *> forbids line 22 of the program below, and WiseOwl refuses it at
@@ -30,7 +32,7 @@
        01 B PIC S9(4) BINARY VALUE 21.
        01 D PIC 9(4).
        PROCEDURE DIVISION.
-           MOVE FUNCTION TWICE(A) TO D.
-           DISPLAY D.
+<<         MOVE FUNCTION TWICE(A) TO D.
+           DISPLAY "OK".
            STOP RUN.
        END PROGRAM MAINP.

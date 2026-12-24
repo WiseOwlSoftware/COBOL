@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: 2002-SR-8_4_2_4_2-3
-      *> rules: [2002-SR-8.4.2.4.2-3, 2014-SR-8.4.2.4.2-3]
+      *> rules: [2002-SR-8.4.2.4.2-3]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: [2002]}
+      *> control: 2002-SR-8_4_2_4_2-3-control
       *>---
       *> §2002:8.4.2.4.2 SR3 (Inline method invocation). A refusal: the
       *> rule forbids line 33 of the program below, and WiseOwl refuses
@@ -41,7 +42,7 @@
        01 N PIC 9(4).
        PROCEDURE DIVISION.
            INVOKE CNT "NEW" RETURNING O
-           MOVE O :: "NOPE" TO N
-           DISPLAY N
+<<         MOVE O :: "NOPE" TO N
+           DISPLAY "OK"
            STOP RUN.
        END PROGRAM MAINP.

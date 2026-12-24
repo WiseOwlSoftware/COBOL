@@ -2,7 +2,8 @@
       *> id: g2002-alnum-literal-161-positions
       *> rules: [2002-SR-8.3.1.2.1.2-1]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: [2002]}
+      *> control: g2002-alnum-literal-161-positions-control
       *>---
       *> §2002:8.3.1.2.1.2 SR1 - the length "shall be greater than zero
       *> and less than or equal to 160 alphanumeric character
@@ -17,7 +18,7 @@
        WORKING-STORAGE SECTION.
            01 W PIC X(161).
        PROCEDURE DIVISION.
-           MOVE "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+<<         MOVE "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
       -    "AAAAAAAAAAAAAAAAAAAAAAAAABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
       -    "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
                TO W

@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: 2002-SR-8_4_1_1_2-4
-      *> rules: [2002-SR-8.4.1.1.2-4, 2014-SR-8.4.1.1.2-4]
+      *> rules: [2002-SR-8.4.1.1.2-4]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: [2002]}
+      *> control: 2002-SR-8_4_1_1_2-4-control
       *>---
       *> §2002:8.4.1.1.2 SR4 (Qualification). A refusal: the rule
       *> forbids line 9 of the program below, and WiseOwl refuses it at
@@ -17,5 +18,5 @@
           05 GRP-B.
              10 FLD PIC X VALUE "X".
        PROCEDURE DIVISION.
-           DISPLAY FLD OF GRP-A OF GRP-B.
+<<         DISPLAY FLD OF GRP-A OF GRP-B.
            STOP RUN.

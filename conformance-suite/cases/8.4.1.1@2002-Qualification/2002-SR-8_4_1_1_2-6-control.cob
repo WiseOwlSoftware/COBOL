@@ -1,0 +1,27 @@
+      *>--- conformance-case
+      *> id: 2002-SR-8_4_1_1_2-6-control
+      *> rules: [2002-SR-8.4.1.1.2-6]
+      *> accept: [2002]
+      *> source-format: fixed
+      *>---
+      *> The control of
+      *> 2002-SR-8_4_1_1_2-6:
+      *> the same program with the violation removed.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LCQUAL-C.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT F1 ASSIGN TO "F1OUT".
+           SELECT F2 ASSIGN TO "F2OUT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD F1 LINAGE IS 10 LINES.
+       01 R1 PIC X(10).
+       FD F2 LINAGE IS 20 LINES.
+       01 R2 PIC X(10).
+       PROCEDURE DIVISION.
+           OPEN OUTPUT F1 F2
+           IF LINAGE-COUNTER OF F1 = 1 DISPLAY "OK" END-IF
+           CLOSE F1 F2
+           STOP RUN.

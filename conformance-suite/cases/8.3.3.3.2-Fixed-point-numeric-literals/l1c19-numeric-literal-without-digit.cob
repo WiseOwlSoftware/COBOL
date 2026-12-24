@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: l1c19-numeric-literal-without-digit
-      *> rules: [SR-8.3.3.3.2-1, 2014-SR-8.3.1.2.2.1-1]
+      *> rules: [SR-8.3.3.3.2-1, 2014-SR-8.3.1.2.2.1-1,
+      *>    2002-SR-8.3.1.2.2.1-1]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: l1c19-numeric-literal-without-digit-control
       *>---
       *> ISO §2023:8.3.3.3.2 SR1 — a numeric literal shall contain at least
       *>   one digit
@@ -23,5 +25,5 @@
        01 N PIC S9(4) VALUE 1.
        PROCEDURE DIVISION.
            ADD +1 TO N
-           ADD + TO N
+<<         ADD + TO N
            STOP RUN.
