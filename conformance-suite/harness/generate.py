@@ -1758,14 +1758,6 @@ def repository_inputs() -> tuple[Inputs, list[Problem]]:
     problems += bad_diagnostics + bad_options
     measured, bad_measured = completeness.load_measured(SUITE / completeness.MEASURED_SCOPE, set(rows))
     problems += bad_measured
-    register: set[str] | None = None  # the register's row keys (§7, §10 and §11), read on first use: only the completeness report asks (kb/Work PB4453)
-
-    def determined(row: dict[str, Any]) -> bool:
-        nonlocal register
-        if register is None:
-            register = schema.register_items()
-        return schema.anchor_for(row) is not None and row.get("rule-id") in register
-
     catalog_text: dict[str, dict[str, str]] = {}
 
     def device_accept_rule(rule_id: str) -> bool:
@@ -1799,7 +1791,7 @@ def repository_inputs() -> tuple[Inputs, list[Problem]]:
         schema=schema, rows=rows, facilities=facility.Registry.from_repository(schema.editions),
         requirable=annex_names(spec) | frozenset(requires.ASSUMED) | frozenset(optional), optional=optional,
         implementor_defined=a1, diagnostics=diagnostics,
-        determined=determined, derived=derived, reserved=reserved_words(), keywords=standard_keywords(spec),
+        determined=schema.determined, derived=derived, reserved=reserved_words(), keywords=standard_keywords(spec),
         options=options, older=older, device_accept_rule=device_accept_rule, measured=measured,
         implementor_only=lambda row: row.get("rule-id") in implementor_only,
         refusal_beside=lambda row: implementor_only.get(row.get("rule-id", ""), ()),

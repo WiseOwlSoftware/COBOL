@@ -1207,6 +1207,8 @@ class Schema:
         self._catalogs: dict[int, dict[str, str]] = {}
         #: The §7 register, injectable — see `register_items`.
         self._register_items: set[str] | None = None
+        #: The anchor keys of §2's and §5's dispositions, injectable — see `determined`.
+        self._postures: set[str] | None = None
         self._determination_keys: set[str] | None = None
         self._register_leads: dict[str, str] | None = None
 
@@ -1349,6 +1351,17 @@ class Schema:
             extract = register_extract(self.tree)
             self._register_items = {r["key"] for r in (*extract["annexA1"], *extract.get("olderAnnexes", []))}
         return self._register_items
+
+    def determined(self, row: dict[str, Any]) -> bool:
+        """Does docs/CONFORMANCE.md state what this DOC row asks for? The row's own determination (`register_items`), or, for a
+        2023 row of Annex A.3 or A.4, the disposition its anchor names (`postures`: §2 by item, §5 by module), as the annex
+        registers of the older editions are read for theirs. A row of a kind without an anchor is never determined."""
+        anchor = self.anchor_for(row)
+        if anchor is None:
+            return False
+        if self._postures is None:
+            self._postures = set(register_extract(self.tree).get("postures", []))
+        return row.get("rule-id") in self.register_items() or anchor.partition("#")[2] in self._postures
 
     def determination_keys(self) -> set[str]:
         """The keys of docs/CONFORMANCE.md's section 3 and 3.1 determinations (`D-<NAME>`), as this tree's extract has
