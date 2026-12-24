@@ -49,7 +49,7 @@ push, no pull request). The lead merges what is ready into one round branch; wha
 a docs set and an edition's suite keep their own branch, one per conceptual chunk, never mixed. Never a branch or pull request
 per small fix, except for a red main or nightly that blocks others.
 
-Queue as soon as the local check above passes. A red merge group is read (`gh run view <id> --log-failed`), fixed at its root
+Queue as soon as the local check above passes, with `scripts/ci_watch.py` running (the `session-start` skill). A red merge group is read (`gh run view <id> --log-failed`), fixed at its root
 on the branch, and queued again.
 
 **The landing log**, `E:/COBOL-coord/scratch/landing-rounds.md`, is shared by the sessions: one line per pull request with the
