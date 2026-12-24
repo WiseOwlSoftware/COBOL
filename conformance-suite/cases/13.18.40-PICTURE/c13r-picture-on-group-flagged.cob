@@ -16,9 +16,6 @@
        WORKING-STORAGE SECTION.
 <<     01  G1 PIC X.
            05 G1A PIC X.
-       01  N31 PIC 9(31).
-       01  E31 PIC Z(30)9.
-       01  B1 PIC B/9.
        01  P1 PIC 99P.
        01  S1 PIC S99.
        01  V1 PIC 99PPV.
@@ -28,12 +25,10 @@
        01  F2 PIC +999.
        01  F3 PIC 999+.
        01  F4 PIC 999CR.
-       01  F5 PIC 99$.
+       01  F5 PIC $99.
        01  F6 PIC ZZ999.
        01  F7 PIC +$$$9.
        01  F8 PIC $$.99.
-       01  N1 PIC N(3) USAGE NATIONAL.
-       01  N2 PIC N(2) USAGE NATIONAL.
        PROCEDURE DIVISION.
        MAIN-P.
            DISPLAY "OK"
