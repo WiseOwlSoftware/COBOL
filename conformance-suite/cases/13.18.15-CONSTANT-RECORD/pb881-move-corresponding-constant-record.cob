@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb881-move-corresponding-constant-record
-*> rules: [GR-13.18.15.1-p1, SR-13.18.15.3-2, 2014-SR-13.18.15.2-2]
+*> rules: [GR-13.18.15.1-p1, SR-13.18.15.3-2, 2014-SR-13.18.15.2-2, 2014-GR-13.18.15-p1]
 *> flag: {kind: syntax, at: {from: 2014}, why: "the receiving operand of the MOVE statement is a constant record, which the source text shows"}
 *> control: pb881-move-corresponding-constant-record-ok
 *> source-format: free
