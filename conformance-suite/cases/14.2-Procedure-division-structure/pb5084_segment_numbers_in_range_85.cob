@@ -2,6 +2,7 @@
       *> id: pb5084_segment_numbers_in_range_85
       *> rules: [FMT-14.2.1]
       *> accept: [85]
+      *> requires: [segment-limit-removed-2002, segment-numbers-removed-2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB5084 - the X3.23-1985 Segmentation module ranges:

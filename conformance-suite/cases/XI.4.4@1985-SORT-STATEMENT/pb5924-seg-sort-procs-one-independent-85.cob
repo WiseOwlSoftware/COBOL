@@ -2,6 +2,7 @@
       *> id: pb5924-seg-sort-procs-one-independent-85
       *> rules: [1985-GR-XI.4.4.4-14]
       *> accept: [85]
+      *> requires: [segment-numbers-removed-2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB5924. §1985:XVI.3.3.4 (cite.py: OK): "If a SORT statement appears in a section that is not an independent segment"

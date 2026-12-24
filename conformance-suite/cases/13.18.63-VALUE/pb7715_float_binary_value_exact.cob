@@ -3,7 +3,7 @@
       *> rules: [SR-13.18.63.3-2, 2014-SR-13.18.63.2-2,
       *>    2014-GR-14.6.8.1-1]
       *> accept: {from: 2014}
-      *> requires: [A.3-17]
+      *> requires: [A.3-17, A.3-22]
       *> source-format: fixed
       *>---
       *> §2014:13.18.63.2 SR2 / §2023:13.18.63.3 SR2: "The values

@@ -2,7 +2,7 @@
       *> id: 2014-GR-14_9_24_3-3
       *> rules: [2014-GR-14.9.24.3-3]
       *> accept: [2014]
-      *> requires: [2014-A.4.4]
+      *> requires: [A.4.5]
       *> source-format: fixed
       *>---
       *> §2014:14.9.24.3 GR3 (MOVE statement). An output test: the

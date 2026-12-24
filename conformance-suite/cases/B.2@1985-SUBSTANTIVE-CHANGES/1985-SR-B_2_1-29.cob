@@ -2,8 +2,13 @@
       *> id: 1985-SR-B_2_1-29
       *> rules: [1985-SR-B.2.1-29]
       *> accept: [85]
+      *> requires: [A.3-28, multiple-file-tape-removed-2002]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: the implementor chooses which forms of the
+      *> RERUN clause exist (§1985:VII.2.12.4 GR2: "The implementor
+      *> must provide at least one of the specified forms").
       *> §1985:B.2.1 SR29 (SUBSTANTIVE CHANGES). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed

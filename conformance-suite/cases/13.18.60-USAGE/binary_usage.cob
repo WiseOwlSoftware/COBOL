@@ -2,7 +2,7 @@
 *> id: binary_usage
 *> rules: [GR-13.18.60.4-12, 2014-FMT-13.18.60.1]
 *> accept: [2002, 2014]
-*> requires: [2002-B.3-4, 2014-A.3-10]
+*> requires: [A.3-16]
 *> source-format: free
 *> portable: unverified
 *>---

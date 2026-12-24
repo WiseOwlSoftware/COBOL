@@ -2,6 +2,7 @@
       *> id: 1985-SR-XI_4_4_3-7
       *> rules: [1985-SR-XI.4.4.3-7]
       *> accept: [85]
+      *> requires: [multiple-file-tape-removed-2002]
       *> source-format: fixed
       *>---
       *> §1985:XI.4.4.3 SR7 (THE SORT STATEMENT). An output test: the

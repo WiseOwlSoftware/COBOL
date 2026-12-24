@@ -2,7 +2,7 @@
       *> id: 2002-SR-8_10-T1_49-2
       *> rules: [2002-SR-8.10-T1.49, 2014-SR-8.10-T1.67]
       *> accept: [2002, 2014]
-      *> requires: [2014-A.4.10]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *> portable: unverified
       *>---

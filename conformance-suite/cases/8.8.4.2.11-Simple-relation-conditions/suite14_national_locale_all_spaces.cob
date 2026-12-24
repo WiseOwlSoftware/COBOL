@@ -2,7 +2,7 @@
       *> id: suite14_national_locale_all_spaces
       *> rules: [2014-GR-8.8.4.1.1.8.2-p1, GR-8.8.4.2.11-p1]
       *> accept: {from: 2014}
-      *> requires: [A.4.9, A.4.5]
+      *> requires: [A.4.5, A.4.9]
       *> source-format: fixed
       *>---
       *> §2014:8.8.4.1.1.8.2 (§2023:8.8.4.2.11): "trailing spaces are

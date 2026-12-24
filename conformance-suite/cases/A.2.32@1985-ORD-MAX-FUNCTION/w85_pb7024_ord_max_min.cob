@@ -7,6 +7,7 @@
       *>    2014-RV-15.6-T22.60, 2014-RV-15.6-T22.61, 2014-RV-15.66.3-1,
       *>    2014-RV-15.66.3-3, 2014-RV-15.66.3-2]
       *> accept: [85, 2014]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> §1989:A.2.32.1 p1, §1989:A.2.33.1 p1: ORD-MAX and ORD-MIN

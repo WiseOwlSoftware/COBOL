@@ -2,6 +2,7 @@
       *> id: 1985-SR-VII_2_7_3-2
       *> rules: [1985-SR-VII.2.7.3-2]
       *> accept: [85]
+      *> requires: [padding-character-removed-2014]
       *> source-format: fixed
       *>---
       *> §1985:VII.2.7.3 SR2 (THE PADDING CHARACTER CLAUSE). An output

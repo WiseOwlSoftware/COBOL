@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: VIII.4.5@1985-READ-STATEMENT", "cause": "gnucobol-nonconformance", "citation": "§2002:9.1.12.6 GR6b"}
+{"verdict": "FAIL", "bucket": "output: VIII.4.5@1985-READ-STATEMENT", "cause": "gnucobol-nonconformance", "citation": "§2002:9.1.12.6 GR6b", "defects": ["PB8809"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: VIII.4.5@1985-READ-STATEMENT"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: VIII.4.5@1985-READ-STATEMENT"}}}

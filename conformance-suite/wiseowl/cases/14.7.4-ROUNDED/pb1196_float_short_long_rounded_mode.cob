@@ -2,7 +2,7 @@
       *> id: pb1196_float_short_long_rounded_mode
       *> rules: [GR-14.7.4.3-7, 2014-GR-14.7.3.2-7, DOC-A.1-70]
       *> accept: [2014]
-      *> requires: [2014-A.3-8, 2014-A.3-16]
+      *> requires: [A.3-14, A.3-22]
       *> source-format: fixed
       *>---
       *> FLOAT-SHORT and FLOAT-LONG are the implementor's formats

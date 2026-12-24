@@ -2,7 +2,7 @@
 *> id: dyn_capacity_read
 *> rules: [2014-DOC-A.4.3-2]
 *> accept: [2014]
-*> requires: [2014-A.4.3]
+*> requires: [A.4.4]
 *> source-format: free
 *> portable: unverified
 *>---

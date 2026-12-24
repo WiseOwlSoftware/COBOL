@@ -2,6 +2,7 @@
       *> id: pb5022_report_sum_crossfoot_same_group
       *> rules: [SR-13.18.54.3-4]
       *> accept: [85]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> kb/Work PB5022 - the LEGAL side of the COBOL-85 crossfoot: 1985:XIII.3.19.3 SR1 admits, in a SUM clause written without UPON, a

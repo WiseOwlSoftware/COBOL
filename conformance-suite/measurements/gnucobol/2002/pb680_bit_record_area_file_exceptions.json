@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 13.18.60-USAGE", "cause": "gnucobol-nonconformance", "citation": "§2002:14.8.33.3 GR20"}
+{"verdict": "FAIL", "bucket": "output: 13.18.60-USAGE", "cause": "gnucobol-nonconformance", "citation": "§2002:14.8.29.3 GR13", "defects": ["PB8901"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 13.18.60-USAGE"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 13.18.60-USAGE"}}}

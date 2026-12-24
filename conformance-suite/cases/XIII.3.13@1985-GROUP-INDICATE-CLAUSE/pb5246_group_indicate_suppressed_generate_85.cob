@@ -2,6 +2,7 @@
       *> id: pb5246_group_indicate_suppressed_generate_85
       *> rules: [1985-GR-XIII.3.13.4-1]
       *> accept: [85]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> kb/Work PB5246 - GROUP INDICATE after a GENERATE that SUPPRESS PRINTING kept from printing. Two editions, two rules:

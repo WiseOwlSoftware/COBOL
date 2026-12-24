@@ -2,6 +2,7 @@
       *> id: 1985-GR-IV_4_4_4-T1_1
       *> rules: [1985-GR-IV.4.4.4-T1.1, 1985-GR-IV.4.4.4-T1.2, 1985-GR-IV.4.4.4-T1.3, 1985-GR-IV.4.4.4-T1.4, 1985-GR-IV.4.4.4-T1.5, 1985-GR-IV.4.4.4-T1.6, 1985-GR-IV.4.4.4-T1.7, 1985-GR-IV.4.4.4-p1]
       *> accept: [85]
+      *> requires: [A.3-31, A.3-32, A.3-35]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -2,6 +2,7 @@
       *> id: 1989-RV-A_2_9_4-2
       *> rules: [1989-RV-A.2.9.4-2]
       *> accept: [85]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *> portable: unverified
       *>---

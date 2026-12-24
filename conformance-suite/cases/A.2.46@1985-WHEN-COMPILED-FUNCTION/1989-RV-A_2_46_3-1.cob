@@ -2,6 +2,7 @@
       *> id: 1989-RV-A_2_46_3-1
       *> rules: [1989-RV-A.2.46.3-1]
       *> accept: [85, 2002, 2014]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> §1989:A.2.46.3 RV1 (THE WHEN-COMPILED FUNCTION). An output

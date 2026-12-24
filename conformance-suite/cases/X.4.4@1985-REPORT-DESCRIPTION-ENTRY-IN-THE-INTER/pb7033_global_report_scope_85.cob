@@ -2,6 +2,7 @@
       *> id: pb7033_global_report_scope_85
       *> rules: [1985-GR-X.4.4.1-p1, 1985-GR-X.4.4.4-1]
       *> accept: [85]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §1985:X.4.4.1 p1: "the report description entry in the Report

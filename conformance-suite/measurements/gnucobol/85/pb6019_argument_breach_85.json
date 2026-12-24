@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: A.2.14@1985-FACTORIAL-FUNCTION", "cause": "non-portable-test"}
+{"verdict": "FAIL", "bucket": "output: A.2.14@1985-FACTORIAL-FUNCTION", "cause": "non-portable-test", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: A.2.14@1985-FACTORIAL-FUNCTION"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: A.2.14@1985-FACTORIAL-FUNCTION"}}}

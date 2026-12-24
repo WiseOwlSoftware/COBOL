@@ -2,6 +2,7 @@
       *> id: pb3133_object_computer_clauses_in_sequence_85
       *> rules: [FMT-12.3.6.2]
       *> accept: [85]
+      *> requires: [segment-limit-removed-2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB3133 - the COBOL-85 OBJECT-COMPUTER paragraph prints

@@ -2,6 +2,7 @@
       *> id: g85_z01
       *> rules: [1985-GR-XIII.3.11.4-3, 1985-GR-XIII.3.11.4-4]
       *> accept: [85]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §1985:XIII.3.11.4 GR3 - the RWCS supplies space characters

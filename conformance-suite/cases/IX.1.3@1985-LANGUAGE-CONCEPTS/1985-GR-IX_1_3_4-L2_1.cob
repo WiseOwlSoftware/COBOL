@@ -2,6 +2,7 @@
       *> id: 1985-GR-IX_1_3_4-L2_1
       *> rules: [1985-GR-IX.1.3.4-L2.1]
       *> accept: [85]
+      *> requires: [A.3-32]
       *> source-format: fixed
       *>---
       *> §1985:IX.1.3.4 GRL2.1 (LANGUAGE CONCEPTS). An output test: the

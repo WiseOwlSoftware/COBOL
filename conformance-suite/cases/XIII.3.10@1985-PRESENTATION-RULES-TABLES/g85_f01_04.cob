@@ -4,7 +4,7 @@
       *>    2014-GR-13.18.37.3-3, 2014-GR-13.18.37.3-5,
       *>    2014-SR-13.18.37.2-6, 2014-SR-13.18.37.2-7]
       *> accept: [85, 2002, 2014]
-      *> requires: [2014-A.4.10]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> Next group rules of the presentation rules tables, each in a

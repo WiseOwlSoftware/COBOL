@@ -2,6 +2,7 @@
       *> id: pb7031_linage_counter_size_85
       *> rules: [1985-GR-VII.1.3.7-p1]
       *> accept: [85]
+      *> requires: [A.3-37]
       *> source-format: fixed
       *>---
       *> §1985:VII.1.3.7 p1 (LANGUAGE CONCEPTS). "The implicit

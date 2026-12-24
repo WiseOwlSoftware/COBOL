@@ -2,6 +2,7 @@
       *> id: 2002-GR-8_5_3-p7
       *> rules: [2002-GR-8.5.3-p7]
       *> accept: [2002, 2014]
+      *> requires: [A.4.9]
       *> source-format: fixed
       *>---
       *> §2002:8.5.3 p7 (Data description and representation). An output

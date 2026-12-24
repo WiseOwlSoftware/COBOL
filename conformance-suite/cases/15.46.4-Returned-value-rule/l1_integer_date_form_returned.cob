@@ -5,6 +5,7 @@
       *>    2014-RV-15.5-p1, 2014-GR-15.5.1-p1, 2014-RV-15.6-T22.37,
       *>    2014-AR-15.42.2-1, 2014-RV-15.42.3-1, 2014-RV-15.43.3-1]
       *> accept: {from: 85}
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> ISO §2023:15.46.4 RV1 / §2023:15.47.4 RV1 — INTEGER-OF-DATE and INTEGER-OF-DAY each

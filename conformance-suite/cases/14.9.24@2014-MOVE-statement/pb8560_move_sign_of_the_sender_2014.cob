@@ -2,7 +2,7 @@
       *> id: pb8560_move_sign_of_the_sender_2014
       *> rules: [2014-GR-14.9.24.3-6]
       *> accept: [2014]
-      *> requires: [2014-A.3-9, 2014-A.3-17]
+      *> requires: [A.3-15, A.3-23]
       *> source-format: fixed
       *> portable: unverified
       *>---

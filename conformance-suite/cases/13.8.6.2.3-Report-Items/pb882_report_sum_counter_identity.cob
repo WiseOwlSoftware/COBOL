@@ -4,7 +4,7 @@
       *>    GR-13.18.54.4-12, 2014-SR-13.8.5.1.3-1,
       *>    2014-GR-13.18.54.3-5, 2014-GR-13.18.54.3-12]
       *> accept: [85, 2002, 2014]
-      *> requires: [2014-A.4.10]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> ⛔ A SUM COUNTER'S IDENTITY IS ITS ENTRY, AND ITS DATA-NAME IS A NAME THE PROCEDURE DIVISION MAY USE

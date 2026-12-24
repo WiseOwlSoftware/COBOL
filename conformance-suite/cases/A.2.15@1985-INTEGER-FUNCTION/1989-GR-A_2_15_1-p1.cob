@@ -2,6 +2,7 @@
       *> id: 1989-GR-A_2_15_1-p1
       *> rules: [1989-GR-A.2.15.1-p1]
       *> accept: [85, 2002]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> §1989:A.2.15.1 p1 (THE INTEGER FUNCTION). An output test: the

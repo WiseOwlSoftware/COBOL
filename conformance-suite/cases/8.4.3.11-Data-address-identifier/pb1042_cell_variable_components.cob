@@ -2,7 +2,7 @@
 *> id: pb1042_cell_variable_components
 *> rules: [GR-8.4.3.11.4-1, SR-8.5.1.9.1-3, 2014-GR-14.9.19.3-9]
 *> accept: [2014]
-*> requires: [2014-A.4.3, 2014-A.4.4]
+*> requires: [A.4.4, A.4.5]
 *> source-format: free
 *> portable: unverified
 *>---

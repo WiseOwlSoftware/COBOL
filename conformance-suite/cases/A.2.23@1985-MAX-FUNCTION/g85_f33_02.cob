@@ -3,6 +3,7 @@
       *> rules: [1989-AR-A.2.23.3-1, 1989-RV-A.2.23.4-3,
       *>    2014-AR-15.55.2-2]
       *> accept: [85, 2002, 2014]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> §1989:A.2.23.3 AR1 - more than one argument-1 of one class, with

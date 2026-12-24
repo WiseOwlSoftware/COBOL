@@ -2,6 +2,7 @@
       *> id: 1985-GR-XIII_4_7_4-6
       *> rules: [1985-GR-XIII.4.7.4-6]
       *> accept: [85]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §1985:XIII.4.7.4 GR6 (THE TERMINATE STATEMENT). An output test:

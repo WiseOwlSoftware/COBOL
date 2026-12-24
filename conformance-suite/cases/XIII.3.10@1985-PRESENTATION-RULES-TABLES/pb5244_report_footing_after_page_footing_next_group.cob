@@ -2,6 +2,7 @@
       *> id: pb5244_report_footing_after_page_footing_next_group
       *> rules: [1985-GR-XIII.3.10.10-1, 1985-GR-XIII.3.10.9-5]
       *> accept: [85]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> kb/Work PB5244. §1985:XIII.3.10.10 GR1 a.: after a page

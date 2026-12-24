@@ -2,6 +2,7 @@
       *> id: 1985-SR-XIII_4_5_3-2
       *> rules: [1985-SR-XIII.4.5.3-2]
       *> accept: [85]
+      *> requires: [A.3-34, A.4.11]
       *> source-format: fixed
       *>---
       *> §1985:XIII.4.5.3 SR2 (THE OPEN STATEMENT). An output test: the

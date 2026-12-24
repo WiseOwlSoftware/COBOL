@@ -2,6 +2,7 @@
       *> id: 1985-SR-IV_4_2_2_1_1-p4
       *> rules: [1985-SR-IV.4.2.2.1.1-p4, 1985-SR-IV.4.2.2.1.1-p5]
       *> accept: [85]
+      *> requires: [segment-numbers-removed-2002]
       *> source-format: fixed
       *>---
       *> §1985:IV.4.2.2.1.1 p4; §1985:IV.4.2.2.1.1 p5 (COBOL Words). An

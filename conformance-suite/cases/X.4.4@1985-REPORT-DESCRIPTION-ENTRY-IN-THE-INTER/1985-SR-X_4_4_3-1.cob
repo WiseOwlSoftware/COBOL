@@ -2,6 +2,7 @@
       *> id: 1985-SR-X_4_4_3-1
       *> rules: [1985-SR-X.4.4.3-1]
       *> accept: [85]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §1985:X.4.4.3 SR1 (THE REPORT DESCRIPTION ENTRY IN THE

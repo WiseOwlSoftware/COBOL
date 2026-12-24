@@ -2,6 +2,7 @@
       *> id: 1985-GR-VI_6_18_4-5
       *> rules: [1985-GR-VI.6.18.4-5]
       *> accept: [85]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> §1985:VI.6.18.4 GR5 (THE INSPECT STATEMENT). An output test:

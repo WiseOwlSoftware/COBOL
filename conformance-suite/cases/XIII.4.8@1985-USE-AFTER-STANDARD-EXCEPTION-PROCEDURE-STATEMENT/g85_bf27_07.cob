@@ -2,6 +2,7 @@
       *> id: g85_bf27_07
       *> rules: [1985-SR-XIII.4.8.3-4]
       *> accept: [85, 2002]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §1985:XIII.4.8.3 SR4 - "The words ERROR and EXCEPTION are

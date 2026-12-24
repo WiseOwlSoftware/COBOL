@@ -2,7 +2,7 @@
       *> id: pb693_unlock_after_periodless_move
       *> rules: []
       *> accept: [2002]
-      *> requires: [2002-B.3-28]
+      *> requires: [A.4.7]
       *> source-format: fixed
       *> portable: unverified
       *>---

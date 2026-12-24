@@ -2,6 +2,7 @@
       *> id: w85_pb7024_character_set
       *> rules: [1985-GR-III.2-p6, 1985-GR-III.2-p7]
       *> accept: [85]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> kb/Work PB7024. The program collating sequence is STANDARD-1,

@@ -2,7 +2,7 @@
       *> id: suite14_locale_exception_names
       *> rules: [2014-DOC-A.4.8-1]
       *> accept: [2014]
-      *> requires: [2014-A.3-19, 2014-A.4.8, 2014-A.4.11]
+      *> requires: [A.3-25, A.4.9, A.4.12]
       *> source-format: fixed
       *>---
       *> The exception-names EC-LOCALE and EC-ORDER-NOT-SUPPORTED in the

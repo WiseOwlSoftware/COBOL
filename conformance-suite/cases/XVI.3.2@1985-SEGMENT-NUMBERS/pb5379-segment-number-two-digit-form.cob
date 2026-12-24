@@ -2,6 +2,7 @@
       *> id: pb5379-segment-number-two-digit-form
       *> rules: [1985-FMT-XVI.3.2.2]
       *> accept: [85]
+      *> requires: [segment-limit-removed-2002, segment-numbers-removed-2002]
       *> source-format: fixed
       *>---
       *> §1985:III.2: "A segment-number may be expressed either as a one

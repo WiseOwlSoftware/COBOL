@@ -2,6 +2,7 @@
       *> id: pb5293-debug-contents-variable-length-group
       *> rules: [1985-GR-XV.3.2.4-11]
       *> accept: [85]
+      *> requires: [use-for-debugging-removed-2002]
       *> source-format: fixed
       *> portable: unverified
       *>---

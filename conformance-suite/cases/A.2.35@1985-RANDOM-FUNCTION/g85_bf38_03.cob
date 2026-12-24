@@ -2,6 +2,7 @@
       *> id: g85_bf38_03
       *> rules: [1989-AR-A.2.35.3-1, 1989-RV-A.2.35.4-1]
       *> accept: [85, 2002]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> §1989:A.2.35.3 AR1 - argument-1 zero (literal) and a positive

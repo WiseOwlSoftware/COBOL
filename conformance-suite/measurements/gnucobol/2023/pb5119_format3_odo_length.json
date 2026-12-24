@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 14.9.22-INSPECT", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.22.4 GR19"}
+{"verdict": "FAIL", "bucket": "output: 14.9.22-INSPECT", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.22.4 GR19", "defects": ["PB8745"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.9.22-INSPECT"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.9.22-INSPECT"}}}

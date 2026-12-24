@@ -2,7 +2,7 @@
 *> id: pb1900_nested_product_rounded_modes
 *> rules: []
 *> accept: [2014]
-*> requires: [2014-A.3-8]
+*> requires: [A.3-14]
 *> source-format: free
 *> portable: unverified
 *>---

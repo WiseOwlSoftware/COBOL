@@ -3,7 +3,7 @@
       *> rules: [1985-FMT-X.4.2.2, 2014-FMT-13.4.4.1,
       *>    2014-FMT-13.18.46.1, 2014-FMT-13.18.43.1]
       *> accept: [85, 2014]
-      *> requires: [2014-A.4.10]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §1985:X.4.2.2 prints the file description entry of a report

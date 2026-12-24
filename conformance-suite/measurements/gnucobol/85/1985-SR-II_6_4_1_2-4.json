@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: II.6.4.1@1985-Transfer-of-Control", "cause": "gnucobol-nonconformance", "citation": "§1985:II.6.4.1.2 SR4"}
+{"verdict": "FAIL", "bucket": "output: II.6.4.1@1985-Transfer-of-Control", "cause": "gnucobol-nonconformance", "citation": "§1985:II.6.4.1.2 SR4", "defects": ["PB3876"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: II.6.4.1@1985-Transfer-of-Control"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: II.6.4.1@1985-Transfer-of-Control"}}}

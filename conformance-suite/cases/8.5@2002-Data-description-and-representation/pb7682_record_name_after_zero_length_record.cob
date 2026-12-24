@@ -2,7 +2,7 @@
       *> id: pb7682_record_name_after_zero_length_record
       *> rules: [2002-GR-8.5.4-4]
       *> accept: [2002]
-      *> requires: [2002-B.3-30]
+      *> requires: [A.3-43]
       *> source-format: fixed
       *>---
       *> kb/Work PB7682, docs/conformance/3/D-ZERO-RECORD-NAME.

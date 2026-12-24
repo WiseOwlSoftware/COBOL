@@ -2,6 +2,7 @@
       *> id: 1985-GR-XI_4_1_4-13
       *> rules: [1985-GR-XI.4.1.4-13]
       *> accept: [85]
+      *> requires: [segment-numbers-removed-2002]
       *> source-format: fixed
       *>---
       *> §1985:XI.4.1.4 GR13 (THE MERGE STATEMENT). An output test: the

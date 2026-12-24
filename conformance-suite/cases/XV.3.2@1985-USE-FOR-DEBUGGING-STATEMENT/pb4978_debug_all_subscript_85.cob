@@ -2,6 +2,7 @@
       *> id: pb4978_debug_all_subscript_85
       *> rules: [1985-GR-XV.3.2.4-15]
       *> accept: [85]
+      *> requires: [intrinsic-function-module, use-for-debugging-removed-2002]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -2,7 +2,7 @@
       *> id: pb5580_base_through_an_ancestor
       *> rules: [2002-GR-11.2.3-2, 2002-GR-11.2.3-4, 2014-GR-11.3.3-2]
       *> accept: [2002, 2014]
-      *> requires: [2014-A.4.9]
+      *> requires: [A.4.10]
       *> source-format: fixed
       *>---
       *> kb/Work PB5580 - a class of two superclasses that reaches the

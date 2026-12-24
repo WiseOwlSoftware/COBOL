@@ -2,6 +2,7 @@
       *> id: 1985-SR-IV_4_2_2_1-p2
       *> rules: [1985-SR-IV.4.2.2.1-p2]
       *> accept: [85]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> §1985:IV.4.2.2.1 p2 (Character-Strings). An output test: the

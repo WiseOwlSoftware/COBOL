@@ -2,6 +2,7 @@
       *> id: 1985-GR-XIII_3_10_9-3
       *> rules: [1985-GR-XIII.3.10.9-3]
       *> accept: [85, 2002]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §1985:XIII.3.10.9 GR3 (PRESENTATION RULES TABLES). An output

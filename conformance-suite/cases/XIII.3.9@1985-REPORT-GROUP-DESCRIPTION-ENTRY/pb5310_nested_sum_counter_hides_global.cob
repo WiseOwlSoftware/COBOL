@@ -2,6 +2,7 @@
       *> id: pb5310_nested_sum_counter_hides_global
       *> rules: [1985-SR-XIII.3.9.3-10, 1985-GR-X.1.3.8.2-3]
       *> accept: [85]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> kb/Work PB5310 review R1-1 - a sum counter named as the OCCURS

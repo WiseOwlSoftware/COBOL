@@ -32,7 +32,7 @@
       *>   1B[SAME] the same store, compared against the sender: GR6b's sending-operand IS identifier-2, so the
       *>            receiver holds exactly SRC (§2023:8.4.3.10.4 makes two pointers equal when they address the same
       *>            item).
-      *>   2[SET]   the same for USAGE PROGRAM-POINTER, whose sender PPSRC was SET TO ENTRY "PB415SUB".
+      *>   2[SET]   the same for USAGE PROGRAM-POINTER, whose sender PPSRC was SET TO ADDRESS OF PROGRAM "PB415SUB".
       *>   3[SET]   the same for USAGE OBJECT REFERENCE (GR4's SET form covers object-reference too).
       *>   4[NULL]  CONTROL — ALL TO VALUE over the same receiver takes GR5c1a/GR6a1 instead and nulls it, so
       *>            line 1 is evidence about GR6b and not about the SET machinery in general.
@@ -66,7 +66,7 @@
            IF P1 = NULL THEN DISPLAY "1[NULL]" ELSE DISPLAY "1[SET]" END-IF
            IF P1 = SRC THEN DISPLAY "1B[SAME]" ELSE DISPLAY "1B[OTHER]" END-IF
 
-           SET PPSRC TO ENTRY "PB415SUB"
+           SET PPSRC TO ADDRESS OF PROGRAM "PB415SUB"
            SET PP TO NULL
            INITIALIZE PP REPLACING PROGRAM-POINTER DATA BY PPSRC
            IF PP = NULL THEN DISPLAY "2[NULL]" ELSE DISPLAY "2[SET]" END-IF

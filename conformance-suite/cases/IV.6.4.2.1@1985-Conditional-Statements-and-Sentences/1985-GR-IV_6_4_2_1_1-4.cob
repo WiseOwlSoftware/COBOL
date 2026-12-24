@@ -2,6 +2,7 @@
       *> id: 1985-GR-IV_6_4_2_1_1-4
       *> rules: [1985-GR-IV.6.4.2.1.1-4]
       *> accept: [85]
+      *> requires: [A.3-31, A.3-32]
       *> source-format: fixed
       *>---
       *> §1985:IV.6.4.2.1.1 GR4 (Conditional Statements and Sentences).

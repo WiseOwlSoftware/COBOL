@@ -2,6 +2,7 @@
       *> id: 1985-SR-XIII_4_2_3-2
       *> rules: [1985-SR-XIII.4.2.3-2]
       *> accept: [85]
+      *> requires: [A.3-30, A.4.11]
       *> source-format: fixed
       *>---
       *> §1985:XIII.4.2.3 SR2 (THE CLOSE STATEMENT). An output test: the

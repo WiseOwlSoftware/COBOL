@@ -2,6 +2,7 @@
       *> id: 1989-GR-A_2_19_1-p1
       *> rules: [1989-GR-A.2.19.1-p1]
       *> accept: [85]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> §1989:A.2.19.1 p1 (THE LENGTH FUNCTION). An output test: the

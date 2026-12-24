@@ -2,6 +2,7 @@
       *> id: l1_factorial_eae_native
       *> rules: [RV-15.36.4-1, 2014-RV-15.33.3-1]
       *> accept: [85, 2002, 2014]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> ISO §2023:15.36.4 RV1 — the same three lettered arms of FACTORIAL's equivalent arithmetic

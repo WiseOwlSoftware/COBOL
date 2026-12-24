@@ -2,6 +2,7 @@
       *> id: pb4363_debug_qualified_procedure
       *> rules: []
       *> accept: [85]
+      *> requires: [use-for-debugging-removed-2002]
       *> source-format: fixed
       *>---
       *> X3.23-1985 USE FOR DEBUGGING ON procedure-name (VCR Table 7 row 7.17; kb/Work PB4363). The

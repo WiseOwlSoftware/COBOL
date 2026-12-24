@@ -2,7 +2,7 @@
       *> id: pb2693_dup_orders_survive_close
       *> rules: [GR-14.9.30.4-26, GR-14.9.35.4-24]
       *> accept: [85, 2002]
-      *> requires: [2002-B.3-16, 2002-B.3-19]
+      *> requires: [A.3-32, A.3-35]
       *> source-format: fixed
       *>---
       *> kb/Work PB2693 (and PB701) - EVERY ALTERNATE KEY'S DUPLICATE ORDER

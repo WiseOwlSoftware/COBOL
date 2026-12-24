@@ -2,7 +2,7 @@
 *> id: pb480_universal_variable_length_shapes
 *> rules: []
 *> accept: [2014]
-*> requires: [2014-A.4.3, 2014-A.4.4, 2014-A.4.11]
+*> requires: [A.4.4, A.4.5, A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---

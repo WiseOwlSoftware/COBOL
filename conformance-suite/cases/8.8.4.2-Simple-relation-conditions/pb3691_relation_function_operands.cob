@@ -2,6 +2,7 @@
       *> id: pb3691_relation_function_operands
       *> rules: [GR-8.8.4.2.1-6, SR-8.8.4.2.5-p1, GR-8.8.4.2.5-p2]
       *> accept: {from: 85}
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> kb/Work PB3691 - THE POSITIVE CONTROL for the pb3691-* refusals: a

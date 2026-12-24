@@ -2,6 +2,7 @@
       *> id: 1985-GR-IX_4_4_4-14
       *> rules: [1985-GR-IX.4.4.4-14]
       *> accept: [85]
+      *> requires: [A.3-32, A.3-35]
       *> source-format: fixed
       *>---
       *> §1985:IX.4.4.4 GR14 (THE OPEN STATEMENT). An output test: the

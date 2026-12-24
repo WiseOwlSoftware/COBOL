@@ -2,6 +2,7 @@
       *> id: 1989-RV-A_2_40_4-1
       *> rules: [1989-RV-A.2.40.4-1]
       *> accept: [85]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> §1989:A.2.40.4 RV1 (THE SQRT FUNCTION). An output test: the

@@ -2,7 +2,7 @@
       *> id: g85_bf12_05
       *> rules: [1985-GR-VI.5.14.4-3, 2014-DOC-A.1-187]
       *> accept: [85, 2002, 2014]
-      *> requires: [2002-B.3-3, 2014-A.3-9]
+      *> requires: [A.3-15, intrinsic-function-module]
       *> source-format: fixed
       *> portable: unverified
       *>---

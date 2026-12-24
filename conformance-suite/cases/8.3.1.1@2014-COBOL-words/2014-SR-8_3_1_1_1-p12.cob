@@ -38,8 +38,8 @@
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        REPOSITORY.
-           CLASS S12CA
-           FUNCTION S12FA.
+           CLASS S12CA AS "LITC"
+           FUNCTION S12FA AS "LITFN".
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT XF ASSIGN TO "extuse.dat".

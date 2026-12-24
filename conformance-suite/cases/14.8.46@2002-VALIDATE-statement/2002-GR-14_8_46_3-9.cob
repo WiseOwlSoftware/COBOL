@@ -2,6 +2,7 @@
       *> id: 2002-GR-14_8_46_3-9
       *> rules: [2002-GR-14.8.46.3-9]
       *> accept: [2002, 2014]
+      *> requires: [A.4.14]
       *> source-format: fixed
       *>---
       *> §2002:14.8.46.3 GR9 (VALIDATE statement). An output test: the

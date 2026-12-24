@@ -2,6 +2,7 @@
       *> id: g85_bf37_03
       *> rules: [1985-GR-XIII.4.4.4-4]
       *> accept: [85, 2002]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §1985:XIII.4.4.4 GR4 - one INITIATE naming three reports acts

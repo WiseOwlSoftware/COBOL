@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: FUNCTION 'N' has wrong number of arguments", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "compile: FUNCTION 'N' has wrong number of arguments", "cause": "gnucobol-nonconformance", "citation": "§2002:8.4.2.2.2 SR4", "defects": ["PB8785"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: FUNCTION 'N' has wrong number of arguments"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "compile: FUNCTION 'N' has wrong number of arguments"}}}

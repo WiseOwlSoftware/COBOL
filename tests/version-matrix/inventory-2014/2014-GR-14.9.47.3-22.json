@@ -3,6 +3,6 @@
  "rule-digest": "4eb33b7dbfa0",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/WriteEmitter.cs#WriteEmitter.AdvanceArg; src/WiseOwl.Cobol.Lowering/Verbs/WriteEmitter.cs#WriteEmitter.EmitWrite",
- "test-ref": "conformance:cases/14.9.47@2014-WRITE-statement/2014-GR-14_9_47_3-22; conformance:cases/14.9.51-WRITE/pb1840_before_after_open_line; conformance:cases/14.9.51-WRITE/pb1023_write_advancing_count; conformance:cases/VII.4.7@1985-WRITE-STATEMENT/pb7031_write_advancing_forms_85; conformance:wiseowl/cases/VII.4.7@1985-WRITE-STATEMENT/w85_pb7151_pin_write_feature",
+ "test-ref": "conformance:cases/14.9.47@2014-WRITE-statement/2014-GR-14_9_47_3-22; conformance:cases/14.9.51-WRITE/pb1840_before_after_open_line; conformance:cases/14.9.51-WRITE/pb1023_write_advancing_count; conformance:cases/VII.4.7@1985-WRITE-STATEMENT/pb7031_write_advancing_forms_85; conformance:wiseowl/cases/VII.4.7@1985-WRITE-STATEMENT/w85_pb7151_pin_write_feature; conformance:cases/14.9.51-WRITE/write_before_after_line_counter",
  "notes": "§2014:14.9.47.3 GR22. AFTER PAGE with and without LINAGE: this case. BEFORE PAGE, default, positive, zero, BEFORE and AFTER n: pb1840; identifier-2 count: pb1023; AFTER PAGE with LINAGE also pb7031; mnemonic-name: w85_pb7151_pin_write_feature."
 }

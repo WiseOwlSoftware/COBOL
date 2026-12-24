@@ -2,6 +2,7 @@
       *> id: g85_f23_02
       *> rules: [1985-GR-VIII.4.3.4-2, 1985-GR-VIII.4.3.4-7]
       *> accept: [85]
+      *> requires: [A.3-31, A.3-32]
       *> source-format: fixed
       *>---
       *> §1985:VIII.4.3.4 GR2 - sequential access: a successful READ

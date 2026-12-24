@@ -3,7 +3,7 @@
       *> rules: [1985-GR-VII.4.3.4-23, 1985-GR-VII.4.7.4-6,
       *>     1985-SR-VII.4.3.3-3]
       *> accept: [85, 2002]
-      *> requires: [2002-B.3-18]
+      *> requires: [A.3-34]
       *> source-format: fixed
       *>---
       *> §1985:VII.4.3.4 GR23 and §1985:VII.4.7.4 GR6: "The execution

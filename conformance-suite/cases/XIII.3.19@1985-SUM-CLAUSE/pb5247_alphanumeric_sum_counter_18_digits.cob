@@ -2,6 +2,7 @@
       *> id: pb5247_alphanumeric_sum_counter_18_digits
       *> rules: [1985-GR-XIII.3.19.4-1]
       *> accept: [85]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> kb/Work PB5247. §1985:XIII.3.19.4 GR1 c.: "If the associated

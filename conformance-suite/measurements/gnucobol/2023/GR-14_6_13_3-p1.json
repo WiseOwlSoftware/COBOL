@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 14.6.13-Exception-condition-handling", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "output: 14.6.13-Exception-condition-handling", "cause": "gnucobol-edition-unclaimed", "citation": "§2023:14.6.13.3", "defects": ["PB9167"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.6.13-Exception-condition-handling"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.6.13-Exception-condition-handling"}}}

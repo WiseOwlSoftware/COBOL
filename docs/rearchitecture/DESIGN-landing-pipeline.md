@@ -197,8 +197,8 @@ two branches each raise `135` to `136`, git sees one identical edit, and the tru
   baseline (`conformance-suite/baselines/<compiler>/<edition>/<test id>.json`) and measurement
   (`measurements/<compiler>/<edition>/<test id>.json`) and WiseOwl's status reads
   (`wiseowl/status-reads/<edition>/<test id>.json`). What is no test's entry is the entry's own or a file no slice
-  rewrites: each status read names the reading that made it, and the measurement's version line and complete editions
-  are `measurements/<compiler>/record.json`, which `measurements.py record` rewrites only when either changes. Two slices
+  rewrites: each status read names the reading that made it, and the measurement's version line, complete editions and
+  falling counts are `measurements/<compiler>/record.json`, which `measurements.py` rewrites only when one of them changes. Two slices
   that record different tests merge with plain git; one test's entry changed on both sides conflicts on its file alone.
 - A document keeps no figure a command prints about the tree; it names the command. The NIST crosswalk's step log
   (DESIGN-conformance-suite.md, Stage 4), named in 3 of those 22, names each step by what it adjudicated, never by its

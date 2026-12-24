@@ -1,1 +1,1 @@
-{"verdict": "NOT APPLICABLE"}
+{"verdict": "FAIL", "bucket": "accepted-must-reject: 12.4.5-File-control", "cause": "non-portable-test"}

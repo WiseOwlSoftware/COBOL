@@ -2,7 +2,7 @@
 *> id: pb7740_standard_float_usage_stays_standard
 *> rules: [2014-GR-8.8.4.1.1.3-p3, 2014-GR-8.8.1.3-p1]
 *> accept: [2014]
-*> requires: [2014-A.3-11, 2014-A.3-16, 2014-A.4.2]
+*> requires: [A.3-17, A.3-22, arithmetic-standard-2002]
 *> source-format: free
 *> portable: unverified
 *>---

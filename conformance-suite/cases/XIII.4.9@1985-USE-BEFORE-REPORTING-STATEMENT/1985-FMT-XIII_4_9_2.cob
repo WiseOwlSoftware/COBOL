@@ -2,6 +2,7 @@
       *> id: 1985-FMT-XIII_4_9_2
       *> rules: [1985-FMT-XIII.4.9.2]
       *> accept: [85, 2002]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §1985:XIII.4.9.2 (THE USE BEFORE REPORTING STATEMENT). An

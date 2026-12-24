@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 8.4.6.2-Local-and-global-names", "cause": "gnucobol-nonconformance", "citation": "§2002:8.4.5.1 GR3b.1"}
+{"verdict": "FAIL", "bucket": "output: 8.4.6.2-Local-and-global-names", "cause": "gnucobol-nonconformance", "citation": "§2002:8.4.5.1 GR3b.1", "defects": ["PB8715"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 8.4.6.2-Local-and-global-names"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 8.4.6.2-Local-and-global-names"}}}

@@ -2,7 +2,7 @@
       *> id: pb2748_reopen_answers_41
       *> rules: []
       *> accept: [2002]
-      *> requires: [2002-B.3-16, 2002-B.3-18, 2002-B.3-24]
+      *> requires: [A.3-32, A.3-34, A.4.7]
       *> source-format: fixed
       *> portable: unverified
       *>---

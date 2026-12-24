@@ -2,6 +2,7 @@
       *> id: g85_bf10_07
       *> rules: [1985-SR-VII.3.7.3-2]
       *> accept: [85]
+      *> requires: [A.3-37]
       *> source-format: fixed
       *>---
       *> §1985:VII.3.7.3 SR2 - "Data-name-1, data-name-2, data-name-3,

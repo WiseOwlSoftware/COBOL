@@ -2,6 +2,7 @@
       *> id: g85_bf42_04
       *> rules: [1989-AR-A.2.35.3-4]
       *> accept: [85, 2002]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> §1989:A.2.35.3 AR4 - subsequent references without argument-1

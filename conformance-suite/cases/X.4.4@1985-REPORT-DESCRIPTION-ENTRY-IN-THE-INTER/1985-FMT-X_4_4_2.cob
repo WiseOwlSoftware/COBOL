@@ -2,6 +2,7 @@
       *> id: 1985-FMT-X_4_4_2
       *> rules: [1985-FMT-X.4.4.2]
       *> accept: [85]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §1985:X.4.4.2 (THE REPORT DESCRIPTION ENTRY IN THE

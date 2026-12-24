@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 7.3.25-TURN", "cause": "gnucobol-nonconformance", "citation": "§2023:7.3.25.4 GR8"}
+{"verdict": "FAIL", "bucket": "output: 7.3.25-TURN", "cause": "gnucobol-nonconformance", "citation": "§2023:7.3.25.4 GR8", "defects": ["PB3888"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 7.3.25-TURN"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 7.3.25-TURN"}}}

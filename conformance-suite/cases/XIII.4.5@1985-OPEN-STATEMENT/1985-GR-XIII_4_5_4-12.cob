@@ -2,6 +2,7 @@
       *> id: 1985-GR-XIII_4_5_4-12
       *> rules: [1985-GR-XIII.4.5.4-12]
       *> accept: [85]
+      *> requires: [A.4.11, multiple-file-tape-removed-2002]
       *> source-format: fixed
       *>---
       *> §1985:XIII.4.5.4 GR12 (THE OPEN STATEMENT, Report Writer):

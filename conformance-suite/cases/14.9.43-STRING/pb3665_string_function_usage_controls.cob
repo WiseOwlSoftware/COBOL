@@ -2,6 +2,7 @@
       *> id: pb3665_string_function_usage_controls
       *> rules: [SR-14.9.43.3-1]
       *> accept: {from: 85}
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> kb/Work PB3665 - THE POSITIVE CONTROL for the pb3665-string-*-function-* refusals. A refusal's failure

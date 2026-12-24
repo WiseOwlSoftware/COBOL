@@ -1,12 +1,12 @@
       *>--- conformance-case
       *> id: suite14-floating-continuation-other-symbol
-      *> rules: [SR-6.3.5-p4, 2014-GR-6.3.4-p5, 2002-GR-6.2.4-p5]
-      *> flag: {kind: syntax, at: {from: 2002}, why: "A requirement on
-      *>    the source text, stated among the general rules"}
+      *> rules: [SR-6.3.5-p4]
+      *> flag: {kind: syntax, at: {from: 2023}, why: "The two
+      *>    quotation symbols are read in the text"}
       *> control: suite14_floating_continuation_same_symbol
       *> source-format: fixed
       *>---
-      *> §2014:6.3.4 p5: "The first nonspace character in the
+      *> §2023:6.3.5 p4: "The first non-space character in the
       *> program-text area of the continuation line shall be a quotation
       *> symbol matching the quotation symbol used in the opening
       *> delimiter."

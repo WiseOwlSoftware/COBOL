@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "accepted-must-reject: 12.3.7-SPECIAL-NAMES", "cause": "gnucobol-nonconformance", "citation": "§2023:12.3.7.3 SR14"}
+{"verdict": "FAIL", "bucket": "accepted-must-reject: 12.3.7-SPECIAL-NAMES", "cause": "gnucobol-nonconformance", "citation": "§2023:12.3.7.3 SR14", "defects": ["PB9193"], "versions": {"3.3-dev r5825": {"verdict": "PASS"}, "4.0-early-dev r5825": {"verdict": "PASS"}}}
