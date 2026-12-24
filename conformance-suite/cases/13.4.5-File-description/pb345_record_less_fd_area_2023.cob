@@ -5,10 +5,12 @@
 *>    2014-GR-13.4.4.3-1, 2014-SR-13.4.4.2-6, 2014-SR-13.18.43.2-1,
 *>    2014-GR-14.9.29.3-6, 2014-GR-14.9.43.3-2, 2014-GR-14.9.43.3-3]
 *> accept: {from: 2002}
-*> portable: unverified
-*> requires: [A.3-32, A.4.7]
+*> requires: [A.3-32, A.4.7,
+*>    A.4.12]
 *> source-format: free
 *>---
+*> Fails if the area of the FD without a record description is not the record read, or UNLOCK and READ of the closed file
+*> do not set status 42 and 47.
       *> ISO/IEC 1989:2023 §2023:13.4.5.3 SR3 -- "When no record description entries are
       *> specified: a) a RECORD clause shall be specified in the file description entry,
       *> ... c) an INTO phrase shall be specified on all READ statements associated with
@@ -93,6 +95,14 @@
        01  RBUF   PIC X(5).
        01  NUMBUF-E PIC ZZZZ9.
        PROCEDURE DIVISION.
+       DECLARATIVES.
+       IO-USE SECTION.
+           USE AFTER STANDARD EXCEPTION PROCEDURE ON
+               FOUT FIN RLF.
+       IO-USE-P.
+           RESUME AT NEXT STATEMENT.
+       END DECLARATIVES.
+       IO-MAIN SECTION.
            OPEN OUTPUT FOUT
            MOVE "ABCDEFGHIJKLMNOPQRST" TO OREC
            WRITE OREC

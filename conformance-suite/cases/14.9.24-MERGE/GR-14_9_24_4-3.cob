@@ -1,18 +1,29 @@
       *>--- conformance-case
       *> id: GR-14_9_24_4-3
-      *> rules: [GR-14.9.24.4-3]
+      *> rules: [GR-14.9.24.4-3, GR-14.9.24.4-1]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2023:14.9.24.4 GR3 (MERGE statement). An output test: the
-      *> program must translate and run at 2023 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:14.9.24.4 GR3: the key data items are listed "in order of
+      *> decreasing significance without regard to how they are divided into
+      *> KEY phrases", ASCENDING orders from the lowest value and DESCENDING
+      *> from the highest, and the words "are transitive across all
+      *> occurrences of data-name-1 until another occurrence of the word
+      *> ASCENDING or DESCENDING is encountered."
+      *> MK1 is ascending; MK2 and MK3 are descending, MK3 by transitivity.
+      *> GR1: "The MERGE statement merges all records contained on the files
+      *> referenced by file-name-2 and file-name-3."
+      *> Fails if MK3 is taken as ascending, if MK2 and MK3 change places
+      *> (A1S would come first), if a phrase's direction is lost, or if one
+      *> of the six records is missing.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MRGKEY.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER.
+           PROGRAM COLLATING SEQUENCE IS SUITE-SEQUENCE.
+       SPECIAL-NAMES.
+           ALPHABET SUITE-SEQUENCE IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT IN1 ASSIGN TO "MRGIN1.DAT"
@@ -46,7 +57,7 @@
            OPEN OUTPUT IN2
            MOVE "A3R" TO IN2-REC
            WRITE IN2-REC
-           MOVE "A1N" TO IN2-REC
+           MOVE "A1S" TO IN2-REC
            WRITE IN2-REC
            MOVE "B2L" TO IN2-REC
            WRITE IN2-REC

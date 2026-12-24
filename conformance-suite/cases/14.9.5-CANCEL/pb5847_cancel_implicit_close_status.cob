@@ -4,9 +4,10 @@
 *>    2014-GR-8.6.3-p6, 2014-GR-14.9.5.3-4, 2014-GR-14.9.5.3-9,
 *>    2014-GR-9.1.4-p2]
 *> accept: {from: 2014}
+*> requires: [A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
+*> Fails if the implicit CLOSE of CANCEL does not set the status, or leaves the file open.
 *> kb/Work PB5847. During a CANCEL "an implicit CLOSE statement without
 *> any optional phrases is executed for each file-name associated with an
 *> internal file connector that is open" (14.9.5.4 GR9), and a CLOSE
@@ -52,6 +53,14 @@ FILE SECTION.
 FD QF.
 01 QR PIC X(4).
 PROCEDURE DIVISION.
+DECLARATIVES.
+IO-USE SECTION.
+    USE AFTER STANDARD EXCEPTION PROCEDURE ON
+        QF.
+IO-USE-P.
+    RESUME AT NEXT STATEMENT.
+END DECLARATIVES.
+IO-MAIN SECTION.
     OPEN OUTPUT QF
     DISPLAY "C " GST
     MOVE "QQQQ" TO QR
@@ -74,6 +83,14 @@ FILE SECTION.
 FD UF.
 01 UR PIC X(4).
 PROCEDURE DIVISION.
+DECLARATIVES.
+IO-USE2 SECTION.
+    USE AFTER STANDARD EXCEPTION PROCEDURE ON
+        UF.
+IO-USE-P2.
+    RESUME AT NEXT STATEMENT.
+END DECLARATIVES.
+IO-MAIN2 SECTION.
     OPEN OUTPUT UF
     CLOSE UF
     CLOSE UF
@@ -97,6 +114,14 @@ FILE SECTION.
 FD VF.
 01 VR PIC X(4).
 PROCEDURE DIVISION.
+DECLARATIVES.
+IO-USE3 SECTION.
+    USE AFTER STANDARD EXCEPTION PROCEDURE ON
+        VF.
+IO-USE-P3.
+    RESUME AT NEXT STATEMENT.
+END DECLARATIVES.
+IO-MAIN3 SECTION.
     OPEN OUTPUT VF
     MOVE "VVVV" TO VR
     WRITE VR

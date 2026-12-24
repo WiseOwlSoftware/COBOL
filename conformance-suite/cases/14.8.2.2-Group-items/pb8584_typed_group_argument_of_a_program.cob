@@ -4,8 +4,8 @@
 *> accept: {from: 2002}
 *> requires: [A.3-23]
 *> source-format: free
-*> portable: unverified
 *>---
+*> Fails if a typed group argument of the same type is refused, or the caller does not get what the callee stores.
 *> "If either the formal parameter or the corresponding argument is a strongly-typed group item, both shall be of the same type"
 *> (§2023:14.8.2.2, §2014:14.8.1.1, §2002:14.7.1.1), and the rule for the returning items is the same (§2023:14.8.3.2, §2014:14.8.2.1,
 *> §2002:14.7.2.1). Every operand here is, so each is passed to the program or function, its object reference with it: an object
@@ -130,6 +130,8 @@ WORKING-STORAGE SECTION.
 01 O USAGE OBJECT REFERENCE PB8584C.
 01 X TYPE GT.
 01 Y TYPE GT.
+01 X-S PIC X(3).
+01 Y-S PIC X(3).
 PROCEDURE DIVISION.
 MAIN-P.
     INVOKE PB8584C "NEW" RETURNING O
@@ -145,6 +147,6 @@ MAIN-P.
     INVOKE O "FORMAL" USING X RETURNING Y PERFORM SHOW-P
     GOBACK.
 SHOW-P.
-    IF G1 OF Y = O AND G1 OF X = O DISPLAY G3 OF Y " " G3 OF X ELSE DISPLAY "BAD" END-IF
+    IF G1 OF Y = O AND G1 OF X = O MOVE G3 OF Y TO Y-S MOVE G3 OF X TO X-S DISPLAY Y-S " " X-S ELSE DISPLAY "BAD" END-IF
     INITIALIZE Y.
 END PROGRAM PB8584M.

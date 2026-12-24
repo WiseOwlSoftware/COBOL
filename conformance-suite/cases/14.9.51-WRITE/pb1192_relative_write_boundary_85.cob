@@ -1,10 +1,13 @@
       *>--- conformance-case
       *> id: pb1192_relative_write_boundary_85
-      *> rules: [GR-14.9.51.4-29, GR-14.9.51.4-33, 2014-GR-14.9.47.3-26,
-      *>    2014-GR-14.9.47.3-30]
-      *> accept: [85, 2002, 2014]
+      *> rules: [GR-14.9.51.4-29, GR-14.9.51.4-33,
+      *>     2014-GR-14.9.47.3-26, 2014-GR-14.9.47.3-30]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
+      *> §2023:14.9.51.4 GR33 is the same rule in 2023. Fails if the
+      *> tenth record, whose number needs two digits, is written or
+      *> reported otherwise than with 24.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1192RB.
       *> ISO/IEC 1989:2023 §2023:14.9.51.4 GR29a / GR33 c) — the number a

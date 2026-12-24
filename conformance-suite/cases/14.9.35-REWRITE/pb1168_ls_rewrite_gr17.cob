@@ -3,10 +3,11 @@
 *> rules: [GR-14.9.35.4-14, GR-14.9.35.4-17, GR-9.1.7.2-p2,
 *>    GR-9.1.7.2-p3]
 *> accept: {from: 2023}
-*> requires: [A.3-32, A.3-35]
+*> requires: [A.3-32, A.3-35,
+*>    A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
+*> Fails if a shorter record is not extended with spaces, or a longer one is accepted.
       *> kb/Work PB1168 -- a REWRITE on a LINE sequential file compares
       *> the number of bytes in record-name-1, untrimmed, with the line.
       *>   python scripts/spec/cite.py --check 14.9.35.4 "is greater than
@@ -59,6 +60,14 @@
        01 WS-N   PIC 99.
        01 WS-TXT PIC X(20).
        PROCEDURE DIVISION.
+       DECLARATIVES.
+       IO-USE SECTION.
+           USE AFTER STANDARD EXCEPTION PROCEDURE ON
+               F G FB GB.
+       IO-USE-P.
+           RESUME AT NEXT STATEMENT.
+       END DECLARATIVES.
+       IO-MAIN SECTION.
        MAIN-PARA.
            OPEN OUTPUT F
            MOVE ALL "B" TO R2
@@ -87,7 +96,7 @@
            READ FB
            MOVE FB-REC (1:WS-N) TO WS-TXT
            CLOSE FB
-           DISPLAY "FLINE=" WS-TXT "|" WS-N
+           DISPLAY "FLINE=" WS-TXT "|" WS-N (1:)
            MOVE "N" TO WS-EOF
            MOVE 0 TO WS-N
            MOVE SPACES TO WS-TXT
@@ -95,5 +104,5 @@
            READ GB
            MOVE GB-REC (1:WS-N) TO WS-TXT
            CLOSE GB
-           DISPLAY "GLINE=" WS-TXT "|" WS-N
+           DISPLAY "GLINE=" WS-TXT "|" WS-N (1:)
            STOP RUN.

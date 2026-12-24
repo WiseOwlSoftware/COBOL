@@ -1,10 +1,13 @@
       *>--- conformance-case
       *> id: 2002-GR-14_8_33_3-13
-      *> rules: [2002-GR-14.8.33.3-13, 2014-GR-14.9.33.3-13]
-      *> accept: [2002, 2014]
+      *> rules: [GR-14.9.35.4-1, 2002-GR-14.8.33.3-13,
+      *>     2014-GR-14.9.33.3-13]
+      *> accept: {from: 2002}
       *> requires: [A.3-32, A.3-35]
       *> source-format: fixed
       *>---
+      *> §2023:14.9.35.4 GR1 is the same rule in 2023. Fails if REWRITE
+      *> leaves the 99 that the program put in the FILE STATUS item.
       *> §2002:14.8.33.3 GR13 (REWRITE statement). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed

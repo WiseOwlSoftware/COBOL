@@ -3,7 +3,6 @@
 *> rules: [FMT-14.9.23.2, FMT-8.4.3.4.2, FMT-14.9.4.2]
 *> accept: {from: 2002}
 *> source-format: free
-*> portable: unverified
 *>---
 *> An argument of INVOKE, of an inline method invocation and of CALL
 *> with the NESTED phrase may be arithmetic-expression-1

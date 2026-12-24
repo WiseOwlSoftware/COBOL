@@ -11,9 +11,11 @@
       *>    2014-GR-14.9.45.3-6, 2014-GR-9.1.12-p5, 2014-GR-9.1.13-p3]
       *> accept: {from: 2002}
       *> constructs: [start-first-last-2002]
+      *> requires: [A.4.12]
       *> source-format: fixed
-      *> portable: unverified
       *>---
+      *> Fails if START FIRST or LAST on an empty file does not set
+      *> the invalid key condition, or control goes elsewhere.
       *> kb/Work PB870 - START FIRST and START LAST on a RELATIVE file,
       *> the ABNORMAL and EXCEPTION arms. The sibling
       *> l1_start_first_last_relative walks the successful positions
@@ -113,14 +115,17 @@
            USE AFTER STANDARD EXCEPTION PROCEDURE ON FE.
        DSE1.
            DISPLAY "DECL-E " ST-E.
+           RESUME AT NEXT STATEMENT.
        DSW SECTION.
            USE AFTER STANDARD EXCEPTION PROCEDURE ON FW.
        DSW1.
            DISPLAY "DECL-W " ST-W.
+           RESUME AT NEXT STATEMENT.
        DSO SECTION.
            USE AFTER STANDARD EXCEPTION PROCEDURE ON FO.
        DSO1.
            DISPLAY "DECL-O " ST-O.
+           RESUME AT NEXT STATEMENT.
        END DECLARATIVES.
        MAIN SECTION.
        M1.

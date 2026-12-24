@@ -1,10 +1,10 @@
       *>--- conformance-case
       *> id: pb5276_sort_giving_same_record_area_2023
-      *> rules: [SR-14.9.40.3-10]
+      *> rules: [SR-14.9.40.3-10, GR-14.9.40.4-12]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
+      *> Fails if a legal SORT is refused, or a record is lost.
       *> kb/Work PB5276. §2023:14.9.40.3 SR10 bars the GIVING files of
       *>   one SORT only from the same SAME AREA clause ("File-names
       *>   associated with the GIVING phrase shall not be specified in
@@ -15,6 +15,11 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5276X.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER.
+           PROGRAM COLLATING SEQUENCE IS SUITE-SEQUENCE.
+       SPECIAL-NAMES.
+           ALPHABET SUITE-SEQUENCE IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT IN1 ASSIGN TO "P5276I1".
