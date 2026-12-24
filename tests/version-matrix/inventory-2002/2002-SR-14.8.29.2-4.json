@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-14.8.29.2-4",
  "rule-digest": "a07e552e4831",
- "test-ref": "conformance:cases/14.9.30-READ/pb331_read_lock_brackets",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/FileLockBinder.cs#CheckIgnoringLock",
+ "test-ref": "conformance:cases/14.9.30-READ/pb331_read_lock_brackets; conformance:cases/14.9.30-READ/pb331-read-ignoring-with-lock",
+ "notes": "§2002:14.8.29.2 SR4 \"The LOCK phrase shall not be specified in the same READ statement as the IGNORING LOCK ...\" Observed at 2002: IGNORING LOCK WITH LOCK is refused COBOL1818; NO LOCK is a phrase of its own and is accepted with it. Link right: SR-14.9.30.3-3 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

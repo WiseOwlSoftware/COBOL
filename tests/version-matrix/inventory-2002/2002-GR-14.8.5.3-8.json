@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.8.5.3-8",
  "rule-digest": "feb33d5f235e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/DataDivision/RecordStructEmitter.cs#StaticReset",
  "test-ref": "conformance:cases/13.18.22-EXTERNAL/l1_cancel_external_unchanged",
+ "notes": "§2002:14.8.5.3 GR8 \"The contents of data items in external data records described by a program are not changed ...\" Observed at 2002: the EXTERNAL counter kept its value over three CANCELs. Link right: GR-14.9.5.4-8 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

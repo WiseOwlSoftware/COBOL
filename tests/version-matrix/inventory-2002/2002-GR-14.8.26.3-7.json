@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.8.26.3-7",
  "rule-digest": "5d1aae6753b3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#OpenCore; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#OpenCore; src/WiseOwl.Cobol.Lowering/Verbs/OpenCloseEmitter.cs#EmitOpen",
  "test-ref": "conformance:cases/14.9.27-OPEN/l1_open_no_first_record",
+ "notes": "§2002:14.8.26.3 GR7 \"Execution of the OPEN statement does not obtain or release the first record.\" Observed at 2002: the record area and the relative key item were unchanged by OPEN. Link right: GR-14.9.27.4-9 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

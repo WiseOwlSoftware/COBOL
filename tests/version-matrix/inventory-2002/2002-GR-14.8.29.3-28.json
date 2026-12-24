@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.8.29.3-28",
  "rule-digest": "0b0c13c39e0b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindRead; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#ReadRandom",
  "test-ref": "conformance:cases/12.4.5.6-ALTERNATE-RECORD-KEY/l1_read_key_of_reference; conformance:cases/14.9.30-READ/read_indexed_random_first_duplicate_and_absent",
+ "notes": "§2002:14.8.29.3 GR28 \"For an indexed file accessed through a given file connector, if the KEY phrase is not ...\" Observed at 2002: a random READ with no KEY phrase returned to the prime key for the READ NEXT after it. Link right: GR-14.9.30.4-31 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

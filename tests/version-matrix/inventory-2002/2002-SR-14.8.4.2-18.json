@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-14.8.4.2-18",
  "rule-digest": "25406eb7e09c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CallBinder.cs#BindCall",
  "test-ref": "conformance:cases/14.9.4-CALL/pb133-arg-mode-value",
+ "notes": "§2002:14.8.4.2 SR18 \"If the BY VALUE phrase is specified for an argument, the BY VALUE phrase shall be ...\" Observed at 2002: BY VALUE for a formal that is not BY VALUE is refused COBOL1687. Link right: SR-14.9.4.3-21 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

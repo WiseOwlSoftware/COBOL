@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.8.44.3-10",
  "rule-digest": "bc53c66e242b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Verbs/CobolStringOps.cs#UnstringExtract",
  "test-ref": "conformance:cases/14.9.48-UNSTRING/l1c35_unstring_or_delimiter_sequence",
+ "notes": "§2002:14.8.44.3 GR10 \"When two or more delimiters are specified in the DELIMITED BY phrase, an OR condition exists ...\" Observed at 2002: \"a\" OR \"ab\" took \"a\" and \"ab\" OR \"a\" took \"ab\": each delimiter in the order written. Link right: GR-14.9.48.4-10 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

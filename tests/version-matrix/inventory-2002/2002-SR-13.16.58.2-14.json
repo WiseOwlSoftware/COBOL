@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-13.16.58.2-14",
  "rule-digest": "f27fdd64a4dd",
- "test-ref": "conformance:cases/13.18.60-USAGE/pb183-usage-objref-file-section",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckUsageDeclarationsPass.cs#CheckUsageDeclarationsPass; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#IsInFileSectionRecord; src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckUsageDeclarationsPass.cs",
+ "test-ref": "conformance:cases/13.18.60-USAGE/pb183-usage-objref-file-section; conformance:cases/13.16.58@2002-USAGE-CLAUSE/2002-SR-13_16_58_2-14",
+ "notes": "§2002:13.16.58.2 SR14: \"The USAGE OBJECT REFERENCE clause shall not be specified in the file section.\" Observed: the legal form compiles and runs in csnat2; 3 illegal form(s) refused (ufor, ufor2, ufor3; COBOL1724, COBOL1725).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

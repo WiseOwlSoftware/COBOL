@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-10.6.2-9",
  "rule-digest": "39b1e188fc3d",
- "test-ref": "conformance:cases/10.7-End-markers/pb988_end_markers",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Validation/EndMarkerPass.cs#ScreenPrograms",
+ "test-ref": "conformance:cases/10.7-End-markers/pb988_end_markers; conformance:cases/10.7-End-markers/pb988-end-function-prototype-name-mismatch",
+ "notes": "§2002:10.6.2 SR9: \"Function-prototype-name-1 shall be identical to the function-prototype-name declared in the corresponding FUNCTION-ID paragraph\". Observed at --std 2002: refused with COBOL2793, a name in another case is accepted. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (SR-10.7.3-9).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

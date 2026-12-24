@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-13.16.33.2-2",
  "rule-digest": "b47ec7b01604",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportLineClause; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitReportLineClause",
  "test-ref": "conformance:cases/13.18.14-COLUMN/pb1221_report_keyword_prefixes; conformance:cases/13.16.33@2002-LINE-CLAUSE/pb7608-report-synonym-spellings-2002; conformance:cases/13.18.35-LINE/pb1221-line-prefix-not-printed",
+ "notes": "§2002:13.16.33.2 SR2: \"LINE and LINES are synonyms.\" Observed: 9 legal form(s) accepted (linekw0, linekw1, linekw2, linekw3, linekw4, linekw5, linekw6, linekw7), 3 illegal form(s) refused (linekw10, linekw11, linekw13; COBOL0001, COBOL1547, COBOL7737). LINE ARE and LINES IS are accepted too: the synonym rule makes them LINES ARE and LINE IS; LINE NUMBERS IS is refused.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

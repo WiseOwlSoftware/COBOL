@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-7.2.10.2-11",
  "rule-digest": "a66007fa20f8",
- "test-ref": "conformance:cases/7.3.13-EVALUATE/pb1364-when-after-match-category-mismatch; conformance:cases/7.3.13-EVALUATE/pb1364-when-format2-after-match-malformed",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#Render; src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#MatchWhen",
+ "test-ref": "conformance:cases/7.3.13-EVALUATE/pb1364-when-after-match-category-mismatch; conformance:cases/7.3.13-EVALUATE/pb1364-when-format2-after-match-malformed; conformance:cases/7.2.10@2002-EVALUATE-DIRECTIVE/2002-SR-7_2_10_2-11",
+ "notes": "§2002:7.2.10.2 SR11: \"All operands of one EVALUATE directive shall be of the same category\". Observed at --std 2002: the illegal forms are refused with COBOL1619. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (SR-7.3.13.3-11).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

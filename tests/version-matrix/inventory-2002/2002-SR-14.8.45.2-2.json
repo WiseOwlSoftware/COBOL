@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-14.8.45.2-2",
  "rule-digest": "15ee19507191",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/UseStatementBinder.cs#DeclBindUse; src/WiseOwl.Cobol.Compiler/Binding/Procedure/UseStatementBinder.cs#DeclBindUseF3",
  "test-ref": "conformance:cases/14.9.49-USE/l1-use-format1-names-sort-file; conformance:cases/14.9.49-USE/l1-use-format3-names-sort-file",
+ "notes": "§2002:14.8.45.2 SR2 \"File-name-1 or file-name-2 shall not be a sort or a merge file.\" Observed at 2002: an SD file is refused COBOL0897 in formats 1 and 3. Link right: SR-14.9.49.3-2 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

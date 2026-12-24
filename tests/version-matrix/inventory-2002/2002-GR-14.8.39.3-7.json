@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.8.39.3-7",
  "rule-digest": "189aa1412ff1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Verbs/CobolStringOps.cs#StringTransfer; src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#EmitString; src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#WriteImage",
  "test-ref": "conformance:cases/14.9.43-STRING/pb1179_string_into_national_receiver",
+ "notes": "§2002:14.8.39.3 GR7 \"At the end of execution of the STRING statement, only the portion of the data item ...\" Observed at 2002: the positions not reached kept their old \"-\". Link right: GR-14.9.43.4-7 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

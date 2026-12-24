@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-8.4.2.11.3-1",
  "rule-digest": "2962a8aa9dae",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/StorageCell.cs#DynTableAt; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.Ptr.cs#ForceStringCanonical; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.Ptr.cs#AssignCellComponents",
  "test-ref": "conformance:cases/8.4.3.11-Data-address-identifier/address_of_qualified",
+ "notes": "§2002:8.4.2.11.3 GR1: \"Data-address-identifier creates a unique data item of class pointer and category data-pointer that contains the address of identifier-1\". Observed at --std 2002: addresses compare equal for one item and unequal for two. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (GR-8.4.3.11.4-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

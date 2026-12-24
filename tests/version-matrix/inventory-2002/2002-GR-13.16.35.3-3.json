@@ -1,8 +1,10 @@
 {
  "rule-id": "2002-GR-13.16.35.3-3",
  "rule-digest": "e9da71e5a808",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#ApplyNextGroup; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PageFeed",
  "test-ref": "conformance:cases/8.4.3.15-Report-counters/pb957_next_group_forms; conformance:cases/13.18.37-NEXT-GROUP/pb957_next_group_control",
- "notes": "retired-witness: conformance:cases/13.18.37-NEXT-GROUP/pb957_next_group_control (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form) retired-witness: conformance:cases/8.4.3.15-Report-counters/pb957_next_group_forms (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form)",
+ "notes": "§2002:13.16.35.3 GR3: \"If the report group is a report heading, the effect of the absolute and relative forms ...\" Observed: Report heading with 5, PLUS 2, NEXT PAGE, NEXT PAGE WITH RESET before a relative page heading, and unpaged before a detail: the next group on lines 6, 4, 1 of page 2 (page counter 2, with RESET 1), and 5. retired-witness: conformance:cases/13.18.37-NEXT-GROUP/pb957_next_group_control (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form) retired-witness: conformance:cases/8.4.3.15-Report-counters/pb957_next_group_forms (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

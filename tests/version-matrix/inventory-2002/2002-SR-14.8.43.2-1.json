@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-14.8.43.2-1",
  "rule-digest": "771213ccf9c1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/FileLockBinder.cs#BindUnlock",
  "test-ref": "conformance:cases/14.9.47-UNLOCK/unlock-sort-file",
+ "notes": "§2002:14.8.43.2 SR1 \"File-name-1 shall not refer to a sort file or a merge file.\" Observed at 2002: UNLOCK of an SD file is refused COBOL1692. Link right: SR-14.9.47.3-1 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

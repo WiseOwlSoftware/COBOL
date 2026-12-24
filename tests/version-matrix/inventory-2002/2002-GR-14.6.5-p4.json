@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs#CorrMatch; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs#NamesakeCounts",
  "test-ref": "conformance:cases/14.7.6-CORRESPONDING/pb1111_corresponding_unique_name_counts_ineligible_namesakes",
- "notes": "Own verdict from the read lineage-reads-2002/x-43.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer GR-14.7.6-6, witnessed at 2002 by the cases test-ref names. The read: 1985 VI.6.4.2 p5 restated; 'NOT SIZE ERROR ignored' is 1985's general rule for a size error with the phrase (VI.6.4.2 p2). Cited: §2002:14.6.5 p4."
+ "notes": "§2002:14.6.5 p4: the same requirement as GR-14.7.6-6, whose verdict holds here: the code location is where the compiler meets it, and the cases test-ref names show it at 2002 (lineage-reads-2002/x-43.json). 1985 VI.6.4.2 p5 restated; 'NOT SIZE ERROR ignored' is 1985's general rule for a size error with the phrase (VI.6.4.2 p2). Cited: §2002:14.6.5 p4."
 }

@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-14.8.42.2-2",
  "rule-digest": "721526fd0771",
- "test-ref": "conformance:cases/13.18.27-GLOBAL/pb369_global_report_use_selection",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#RejectContainedReportFile; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#BindTerminate",
+ "test-ref": "conformance:cases/13.18.27-GLOBAL/pb369_global_report_use_selection; conformance:cases/14.8.42@2002-TERMINATE-STATEMENT/r02-terminate-container-report-file-not-global; conformance:cases/14.8.42@2002-TERMINATE-STATEMENT/r02_terminate_container_report_file_global",
+ "notes": "§2002:14.8.42.2 SR2 \"If report-name-1 is defined in a containing program, the file description entry associated with report-name-1 shall ...\" Observed at 2002: TERMINATE of a container's report whose FD has no GLOBAL is refused COBOL2392. Link right: SR-14.9.46.3-2 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

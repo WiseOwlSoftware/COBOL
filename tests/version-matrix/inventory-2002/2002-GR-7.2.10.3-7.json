@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-7.2.10.3-7",
  "rule-digest": "2b22c006b3a2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Expressions/CtValue.cs#RelationalEquals; src/WiseOwl.Cobol.Frontend/Expressions/CompileTimeExpressionEvaluator.cs#NonNumericOperand",
  "test-ref": "conformance:cases/7.3.13-EVALUATE/l1c07_evaldir_alnum_equality",
+ "notes": "§2002:7.2.10.3 GR7: \"If literal-1 is an alphanumeric or national literal, a character by character comparison for equality based on the binary value of each character's encoding is used\". Observed at --std 2002: DEFINE variables read in IF, EVALUATE, a boolean expression and CONSTANT FROM, literal comparison by value and by length, and THRU beside THROUGH give the derived output. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (GR-7.3.13.4-7).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

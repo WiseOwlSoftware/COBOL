@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-14.8.36.2-5",
  "rule-digest": "d1cd878a502c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#RecordSizeRange; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#ScreenTransferRecordSizes",
  "test-ref": "conformance:cases/14.9.40-SORT/pb995-sort-record-size-using-giving",
+ "notes": "§2002:14.8.36.2 SR5 \"If the USING phrase is specified and the file description entry for file-name-1 describes variable-length records, ...\" Observed at 2002: a longer USING record for a fixed SD and one below a variable SD's minimum are refused COBOL1757; a shorter one for a fixed SD compiles. Link right: SR-14.9.40.3-5 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

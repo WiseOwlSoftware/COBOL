@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-14.8.29.2-8",
  "rule-digest": "68152f3c36d8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindRead",
  "test-ref": "conformance:cases/14.9.30-READ/pb340_advancing_on_lock_relative; conformance:cases/14.9.30-READ/pb340_advancing_on_lock_indexed",
+ "notes": "§2002:14.8.29.2 SR8 \"If neither the NEXT phrase nor the PREVIOUS phrase is specified and ACCESS MODE DYNAMIC is ...\" Observed at 2002: with dynamic access READ with AT END or NOT AT END read the next record, and READ alone or with INVALID KEY the record of the key. Link right: SR-14.9.30.3-9 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

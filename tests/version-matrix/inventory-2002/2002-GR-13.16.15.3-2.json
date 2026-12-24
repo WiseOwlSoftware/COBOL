@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-13.16.15.3-2",
  "rule-digest": "62bc0967d9f8",
- "test-ref": "conformance:cases/13.14-Report-description/pb483_control_final_first",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportDescriptionBinder.cs#BindReportDescriptionClauses; src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs; src/WiseOwl.Cobol.Runtime/IO/ReportControlBreaks.cs#DetectBreakLevel",
+ "test-ref": "conformance:cases/13.14-Report-description/pb483_control_final_first; conformance:cases/13.18.16-CONTROL/pb483-control-final-placement",
+ "notes": "§2002:13.16.15.3 GR2: \"Specifying FINAL is equivalent to specifying a data item whose value does not change throughout the ...\" Observed: FINAL footing only at TERMINATE and FINAL heading only at the first GENERATE, outside every other level; the same again after a second INITIATE.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

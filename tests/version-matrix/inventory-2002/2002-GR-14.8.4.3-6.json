@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.8.4.3-6",
  "rule-digest": "e20762577782",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CallBinder.cs#BindCall",
  "test-ref": "conformance:cases/14.9.4-CALL/pb46_call_format2_as_nested; conformance:cases/14.9.4-CALL/pb131_gr9_formal_mode; conformance:cases/14.9.4-CALL/pb165_content_conformance",
+ "notes": "§2002:14.8.4.3 GR6 \"If the NESTED phrase is specified, the common or contained program that has literal-1 specified in ...\" Observed at 2002: the contained or COMMON program's header set the conformance: a value was converted to its formal, a different picture by reference refused COBOL1688. Link right: GR-14.9.4.4-6 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

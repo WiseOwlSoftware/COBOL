@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-8.3.1.2.1.2-6",
  "rule-digest": "e6c0e2b977bc",
- "test-ref": "conformance:cases/8.3.3.2-Alphanumeric-literals/pb1393_hex_literal_positions",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Common/CobolLiteral.cs#HexGroupViolation; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#HEXLIT; src/WiseOwl.Cobol.Frontend/Parsing/LiteralScreen.cs; src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#ParseOperandFragment",
+ "test-ref": "conformance:cases/8.3.3.2-Alphanumeric-literals/pb1393_hex_literal_positions; conformance:cases/8.3.3.2-Alphanumeric-literals/pb1393-concat-operand-hex-grouping; conformance:cases/8.3.3.2-Alphanumeric-literals/pb1616-define-hex-odd",
+ "notes": "§2002:8.3.1.2.1.2 SR6: \"Each hex-character-sequence-1 shall consist of the number of hexadecimal digits that the implementor has specified as the number of hexadecimal digits that map to an alphanumeric character\". Observed at --std 2002: an odd number of hexadecimal digits is refused, legal forms run. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (SR-8.3.3.2.3-6).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.5.4-2",
  "rule-digest": "a7d41fc3d413",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs",
  "test-ref": "conformance:cases/14.6.4-Item-identification/l1c09_item_ident_func_subscript",
+ "notes": "§2002:14.5.4 GR2 \"function evaluation\" Observed at 2002: functions in subscript, position and length were evaluated once each, left to right, before the reference (ff s1, r2, l3, then \"bcd\"). Link right: GR-14.6.4-2 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

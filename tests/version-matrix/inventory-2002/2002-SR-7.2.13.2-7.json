@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-7.2.13.2-7",
  "rule-digest": "3b26943bcb86",
- "test-ref": "conformance:cases/7.3.16-IF/pb1363-if-opened-in-library-text; conformance:cases/7.3.16-IF/pb1363-else-without-if; conformance:cases/7.3.16-IF/pb1363-else-twice; conformance:cases/7.3.16-IF/pb1363-if-not-closed",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#Render; src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#PhraseFrame",
+ "test-ref": "conformance:cases/7.3.16-IF/pb1363-if-opened-in-library-text; conformance:cases/7.3.16-IF/pb1363-else-without-if; conformance:cases/7.3.16-IF/pb1363-else-twice; conformance:cases/7.3.16-IF/pb1363-if-not-closed; conformance:cases/7.2.13@2002-IF-DIRECTIVE/2002-SR-7_2_13_2-7",
+ "notes": "§2002:7.2.13.2 SR7: \"The phrases of a given IF directive shall be specified all in the same library text or all in source-text\". Observed at --std 2002: the illegal forms are refused and the legal nest runs. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (SR-7.3.16.3-7).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

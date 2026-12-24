@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-12.3.4.2-5",
  "rule-digest": "9f65daeef717",
- "test-ref": "conformance:cases/12.4.5-File-control/pb829_assign_device_class",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/AssignTargetRule.cs#Resolve; src/WiseOwl.Cobol.Runtime/IO/CobolFile.cs#ResolveHostPath",
+ "test-ref": "conformance:cases/12.4.5-File-control/pb829_assign_device_class; conformance:cases/12.4.5-File-control/pb6074_assign_to_null_first_of_two_operands",
+ "notes": "§2002:12.3.4.2 SR5: \"The meaning and rules for the allowable specification of device-name-1 and the value of literal-1 are defined by the implementor\". Observed at --std 2002: the documented operand shapes: two literals are refused with COBOL2256, one operand is accepted. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (SR-12.4.5.2-5).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

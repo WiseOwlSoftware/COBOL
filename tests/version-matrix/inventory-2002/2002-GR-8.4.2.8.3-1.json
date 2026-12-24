@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-8.4.2.8.3-1",
  "rule-digest": "4ca41aab5dfb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundOo.cs#InvokeForm; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindByReceiver",
  "test-ref": "conformance:cases/8.4.3.8-SELF-and-SUPER/l1c28_self_super_invoking_object",
+ "notes": "§2002:8.4.2.8.3 GR1: \"SELF and SUPER both reference the object that was used to invoke the method in which the reference to SELF or SUPER appears\". Observed at --std 2002: SELF equals the invoking object, SUPER runs the inherited method on it. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (GR-8.4.3.8.4-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

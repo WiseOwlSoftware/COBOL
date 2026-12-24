@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.8.39.3-2",
  "rule-digest": "67bcb1449751",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#WriteImage",
  "test-ref": "conformance:cases/14.9.43-STRING/pb1179_string_into_national_receiver",
+ "notes": "§2002:14.8.39.3 GR2 \"When a figurative constant is specified as literal-1 or literal-2, it refers to an implicit one ...\" Observed at 2002: SPACE and QUOTE were one character each, national for a national receiver. Link right: GR-14.9.43.4-2 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,
