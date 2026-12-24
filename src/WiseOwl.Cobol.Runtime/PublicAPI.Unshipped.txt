@@ -789,7 +789,6 @@ WiseOwl.Cobol.Runtime.IO.RecordFormat.RecordFormat(WiseOwl.Cobol.Runtime.IO.Reco
 WiseOwl.Cobol.Runtime.IO.RecordFormat.Select.get -> System.Func<string!, int>?
 WiseOwl.Cobol.Runtime.IO.RecordFormat.Select.set -> void
 WiseOwl.Cobol.Runtime.IO.RecordFormat.SelectedIsNational(string! internalImage) -> bool
-WiseOwl.Cobol.Runtime.IO.RecordFormat.ToExternal(string! internalImage, out string! external, int namedEntry = -1, string? operandEntry = null, int operandOutsideCount = 0) -> WiseOwl.Cobol.Runtime.IO.RecordFormat.Failure
 WiseOwl.Cobol.Runtime.IO.RecordFormat.ToInternal(string! external, out string! internalImage, string? operandEntry = null) -> WiseOwl.Cobol.Runtime.IO.RecordFormat.Failure
 WiseOwl.Cobol.Runtime.IO.RecordFormatKinds
 WiseOwl.Cobol.Runtime.IO.RecordFormatKinds.Bit = 1 -> WiseOwl.Cobol.Runtime.IO.RecordFormatKinds
