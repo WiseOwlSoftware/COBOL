@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-VI.6.17.3-1",
  "rule-digest": "a916a597dab8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InitializeBinder.cs#BindInitializeTarget",
  "test-ref": "conformance:cases/VI.6.17@1985-INITIALIZE-STATEMENT/g85_bf13_05",
+ "notes": "§1985:VI.6.17.3 SR1: The REPLACING value is the sender, identifier-1 the receiver.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

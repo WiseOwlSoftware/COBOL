@@ -5,22 +5,12 @@
       *> requires: [A.4.2]
       *> source-format: fixed
       *>---
-      *> §2002:13.16.14.2 SR12 (COLUMN clause). An output test: the
-      *> program must translate and run at 2002 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by the review pass of the suite-2002 stage
-      *> 1 (kb/Work PB7257), its verdict on the earlier test
-      *> IMPLEMENTOR: Format 1 (report-writer) admits only
-      *> integer-1/integer-2; identifier-1 is only in Format 2
-      *> (screen-item). SR12: identifier-1 ... elementary unsigned
-      *> integer data item; what the text leaves to the implementor,
-      *> which this test does not show: Identifier-1 exists only for
-      *> screen items. B.3 item 1: 'the screen section, the screen
-      *> format of the ACCEPT statement, and the screen format of the
-      *> DISPLAY statement are dependent on the functionality of the
-      *> processor' (WiseOwl COBOL's determination: docs/CONFORMANCE.md
-      *> row 2002-DOC-B.3-1); by scripts/spec/place_witnesses.py
-      *> (kb/Work PB4995).
+      *> §2002:13.16.14.2 SR12: "Identifier-1 shall be described in the
+      *> file, working-storage, local-storage, or linkage section as an
+      *> elementary unsigned integer data item." The legal side: an
+      *> unsigned integer item gives a column and an increment. The
+      *> tests 2002-SR-13_16_14_2-12-2, 2002-SR-13_16_14_2-12-3 and
+      *> 2002-SR-13_16_14_2-12-4 hold the refusals.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. COLID.
        DATA DIVISION.

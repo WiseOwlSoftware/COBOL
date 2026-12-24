@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-13.16.52.3-8",
  "rule-digest": "f082fc132252",
- "test-ref": "conformance:cases/13.18.54-SUM/pb1294_report_rolled_repeating; conformance:cases/13.18.54-SUM/pb1294_report_rolled_varying; conformance:cases/13.18.54-SUM/pb7873_rolled_total_common_repetition",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportSumResolver.cs#ResolveRolledAddend; src/WiseOwl.Cobol.Compiler/Binding/ReportModel.cs#CoordinatesOf; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportSumResolver.cs#CommonRepetitions",
+ "test-ref": "conformance:cases/13.18.54-SUM/pb1294_report_rolled_repeating; conformance:cases/13.18.54-SUM/pb1294_report_rolled_varying; conformance:cases/13.18.54-SUM/pb7873_rolled_total_common_repetition; conformance:cases/13.16.52@2002-SUM-CLAUSE/g2sum04_sum_absent_addend_present_when_odo; conformance:cases/13.18.54-SUM/pb8481_report_unprintable_varying_from",
+ "notes": "§2002:13.16.52.3 GR8: \"If the addend is data-name-1 and data-name-1 is a repeating item, repetitions of the addend are ...\" Observed: An addend repeated 2 by 3 summed into three occurrences gives the column totals 010 014 018, into a single counter 0042.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

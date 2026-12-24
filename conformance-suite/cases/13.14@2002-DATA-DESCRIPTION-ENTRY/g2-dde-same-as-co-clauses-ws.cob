@@ -3,7 +3,6 @@
       *> rules: [2002-SR-13.14.2-12, 2014-SR-13.16.2-12]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> Derived from g2-dde-same-as-co-clauses: its entries and
       *> statements, its record in WORKING-STORAGE in place of a
@@ -32,12 +31,14 @@
        01  CDREC.
            05 B1 SAME AS WT.
            05 B2 SAME AS WT OCCURS 2.
+       01  L-E PIC Z9.
        PROCEDURE DIVISION.
            MOVE "ABCD" TO B1
            MOVE "EF" TO B2(1)
            MOVE "GHIJ" TO B2(2)
            MOVE FUNCTION LENGTH(CDREC) TO L
-           DISPLAY "CDREC=[" CDREC "] LEN=" L
+           MOVE L TO L-E
+           DISPLAY "CDREC=[" CDREC "] LEN=" L-E
            MOVE "KL" TO WG
            MOVE "MN" TO WX
            DISPLAY "WG=[" WG "] WX=[" WX "]"

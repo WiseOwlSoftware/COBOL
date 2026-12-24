@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "output: 13.16.33@2002-LINE-CLAUSE", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.11.4 GR13", "defects": ["PB9085"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 13.16.33@2002-LINE-CLAUSE"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 13.16.33@2002-LINE-CLAUSE"}}}

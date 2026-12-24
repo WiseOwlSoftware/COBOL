@@ -3,6 +3,6 @@
  "rule-digest": "3612d129091d",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Communication/MessageControlSession.cs#MessageControlSession.Dialogue.Release",
- "test-ref": "conformance:cases/A.2.6@2002-SEND-STATEMENT/2002-GR-A_2_6_3-13-2",
- "notes": "Draft (.cob + .out) MATCHES on pin6: two portions sent with identifier-2 zero, ADVANCING and REPLACING LINE, then EMI, give one line HELLOWORLD. A compiler honouring REPLACING on a portion (WORLD only) or ADVANCING (blank lines or breaks) fails it. The r5 refuter's OVERTURNED objected that it does not separate GR13 from GR12; a witness only needs output that depends on the rule, and GR12 says nothing about REPLACING."
+ "test-ref": "conformance:wiseowl/cases/A.2.6@2002-SEND-STATEMENT/2002-GR-A_2_6_3-13-2",
+ "notes": "Draft (.cob + .out) MATCHES on pin6: two portions sent with identifier-2 zero, ADVANCING and REPLACING LINE, then EMI, give one line HELLOWORLD. A compiler honouring REPLACING on a portion (WORLD only) or ADVANCING (blank lines or breaks) fails it. The r5 refuter's OVERTURNED objected that it does not separate GR13 from GR12; a witness only needs output that depends on the rule, and GR12 says nothing about REPLACING. retired-witness: conformance:cases/A.2.6@2002-SEND-STATEMENT/2002-GR-A_2_6_3-13-2 (the test moved to the wiseowl tree, as its result is the implementor's)"
 }

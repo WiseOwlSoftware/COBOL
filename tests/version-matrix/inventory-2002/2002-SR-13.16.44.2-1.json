@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-13.16.44.2-1",
  "rule-digest": "4e322e825282",
- "test-ref": "conformance:cases/13.18.46-REPORT/pb1285-report-clause-undefined-name",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/Diagnostics/DiagnosticCatalog.cs#ReportClauseNameRule; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportResolver.cs#ScreenReportClauseNames",
+ "test-ref": "conformance:cases/13.18.46-REPORT/pb1285-report-clause-undefined-name; conformance:cases/13.16.44@2002-REPORT-CLAUSE/2002-SR-13_16_44_2-1",
+ "notes": "§2002:13.16.44.2 SR1: \"Each report-name-1 shall be the subject of a report description entry in the report section of ...\" Observed: 1 legal form(s) accepted (reporder), 1 illegal form(s) refused (repundef; COBOL2714).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -4,6 +4,7 @@ WiseOwl-only split, the polarity of what a row owes, and the rows a measuring sl
 import json
 import sys
 from dataclasses import dataclass
+from types import SimpleNamespace
 
 import selftest_cases
 from scratch_repo import scratch_dir
@@ -26,6 +27,9 @@ class Case:
     in_suite: bool = False
     tree: str = "cases"
     observes_at: object = None
+
+    def cleared_at(self, edition):
+        return self.in_suite and edition in self.accept
 
 
 def _kind_of(refs, tests, diagnostics=None, edition="2023"):
@@ -81,6 +85,29 @@ def case_04_an_exception_obligation_is_met_by_an_accepted_test_that_observes_one
     expect.equal("an accepted test that observes none", T.exception_of(owes, [plain], "2023"), "unobserved")
     expect.equal("an observing test of another edition", T.exception_of(owes, [observing], "2014"), "unobserved")
     expect.equal("a row that owes no such test", T.exception_of(("accepted",), [observing], "2023"), None)
+
+
+def case_05_an_older_editions_catalog_is_counted_as_the_status_line_counts_it(expect):
+    """A row of a held edition that continues a rule of the edition before it is met by the test of that older rule, as
+    `obligations.py --edition` counts it: the report reads the same facts, never a classification without the credit."""
+    rule = "2002-GR-1"
+    test = Case("t", ("1985-GR-1",), ("2002",), in_suite=True)
+    row = {"rule-id": rule, "kind": "GR", "verdict": "", "test-ref": ""}
+    schema = SimpleNamespace(test_ref_sep="", split=lambda text, sep: [])
+    inputs = SimpleNamespace(
+        editions=("2002",), measured={}, schema=schema, rows={rule: row}, older={rule: SimpleNamespace(spelling="2002")},
+        diagnostics={}, determined=lambda r: False, derived=lambda r: False, implementor_only=lambda r: False,
+        refusal_beside=lambda r: (), departure_closed=lambda r: False)
+    original = T.obligations.continuation
+    try:
+        T.obligations.continuation = lambda edition, given: lambda r: ["1985-GR-1"] if edition == "2002" else []
+        counted = T.build([test], inputs)["2002"]
+        T.obligations.continuation = lambda edition, given: lambda r: []
+        without = T.build([test], inputs)["2002"]
+    finally:
+        T.obligations.continuation = original
+    expect.equal("the continued rule's cleared test meets the row", (counted["suite"], counted["unmet"]), (1, 0))
+    expect.equal("a row that continues nothing stays unmet", (without["suite"], without["unmet"]), (0, 1))
 
 
 if __name__ == "__main__":

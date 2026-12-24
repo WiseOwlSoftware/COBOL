@@ -15,7 +15,12 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 /// </summary>
 internal sealed class EcBindState(int dialectLevel)
 {
-    /// <summary>The compilation group's source-ordered &gt;&gt;TURN fold (§2023:7.3.25), in the group's edition.</summary>
+    /// <summary>The compilation group's checking (<see cref="GroupChecking"/>), which the exception-checking PERFORM binder tells the state each of
+    /// its phrases is bound under; null for a binder no group configured.</summary>
+    public GroupChecking? Group { get; set; }
+
+    /// <summary>The checking state of the statements being bound: the compilation group's source-ordered &gt;&gt;TURN fold (§2023:7.3.25), in the group's
+    /// edition, and inside an exception-checking PERFORM that fold with the PERFORM's implicit TURN directives (§2023:14.9.28.4 GR14).</summary>
     public TurnState Turn { get; set; } = TurnState.None(dialectLevel);
 
     /// <summary>The compilation group's POSITION-RULED directive sites (ISO §2023:7.3.20.3 SR4, §2023:7.3.22.3 SR4,

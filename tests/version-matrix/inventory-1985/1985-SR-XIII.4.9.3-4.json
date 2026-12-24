@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-XIII.4.9.3-4",
  "rule-digest": "c7acdc68fa0a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#CheckControlDataStores; src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundStores.cs#StoresInto; src/WiseOwl.Cobol.Compiler/Binding/Model/PlaceBuilder.cs#ConnectorStores; src/WiseOwl.Cobol.Compiler/Binding/Model/StorageExtent.cs#SameStorageLine",
  "test-ref": "conformance:cases/14.9.49-USE/pb363_before_reporting_legal_store; conformance:cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/pb5885-read-control-record-area-85; conformance:cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/pb5885-random-read-relative-key-control-85; conformance:cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/pb5890_corresponding_initialize_keep_control_85; conformance:cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/pb9230_performed_other_item_altered_85; conformance:cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/pb9230_performed_control_item_altered_85",
+ "notes": "§1985:XIII.4.9.3 SR4: a statement of a USE BEFORE REPORTING procedure that stores into a control data item, or into storage it shares, is refused (COBOL2378). A paragraph outside the procedure that a PERFORM of it reaches is not part of the rule: SR3 names the range of a PERFORM statement and SR4 does not.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

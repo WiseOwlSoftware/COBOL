@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-XIII.3.10.9-3",
  "rule-digest": "aa6ecfacbded",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#FirstLineTarget; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentHeadingFooting; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentLine; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#LineCounter",
  "test-ref": "conformance:cases/13.18.35-LINE/pb484_report_line_placement; conformance:cases/8.4.3.15-Report-counters/pb1247_line_placement_unpaged_85",
+ "notes": "§1985:XIII.3.10.9 GR3 \"First print line position rules: a. The first print line of the ...\". Observed at 85: the independent whole-report model rw.py (560 random 1985 reports, printed lines, counters after each GENERATE and USE trace compared) agrees with the program: absolute page footings, presented and suppressed. The named suite cases were run at 85 and pass. The code location is that of the linked rule (GR-13.18.35.4-5, GR-13.18.35.4-6, GR-13.18.35.4-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

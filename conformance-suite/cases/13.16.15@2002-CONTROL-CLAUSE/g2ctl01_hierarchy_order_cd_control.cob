@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.15.3 GR1 - the order of the CONTROL operands sets
       *> the hierarchy: "The order of appearance of the operands of the
@@ -73,6 +72,7 @@
        01  WS-I    PIC 99    VALUE 0.
        01  WS-LN   PIC 99    VALUE 0.
        01  WS-LINE PIC X(20) VALUE SPACES.
+       01  WS-LN-E PIC Z9.
        COMMUNICATION SECTION.
        CD  CDIN FOR INPUT.
        01  CDIN-REC.
@@ -175,6 +175,7 @@
            END-EVALUATE.
        SHOW-LINE.
            ADD 1 TO WS-LN.
-           DISPLAY WS-TAG " " WS-LN " [" WS-LINE(1:4) "]".
+           MOVE WS-LN TO WS-LN-E
+           DISPLAY WS-TAG " " WS-LN-E " [" WS-LINE(1:4) "]".
            MOVE SPACES TO WS-LINE.
            MOVE 0 TO WS-I.

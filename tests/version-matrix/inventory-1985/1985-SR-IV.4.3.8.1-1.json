@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-IV.4.3.8.1-1",
  "rule-digest": "13d250da5b1b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/QualifiedNameClasses.cs#QualifiedNameClasses; src/WiseOwl.Cobol.Compiler/Binding/NameResolution.cs#ResolveIndexName; src/WiseOwl.Cobol.Compiler/Binding/NameTables/IndexNameTable.cs#IndexNameTable",
  "test-ref": "conformance:cases/8.4.2.2-Qualification/pb919-index-name-ambiguous; conformance:cases/IV.4.3.8@1985-Uniqueness-of-Reference/pb6497-switch-condition-record-item-85",
+ "notes": "§1985:IV.4.3.8.1 SR1: \"No other name has the identical spelling and hyphenation.\" Observed at --std 85: unique names need no qualifier; a name declared twice without one is refused. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (SR-8.4.2.2.1-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

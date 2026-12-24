@@ -3,7 +3,6 @@
       *> rules: [2002-RV-15.47.3-1, 2002-RV-15.47.3-2, 2002-RV-15.51.3-1, 2002-RV-15.51.3-2, 2014-RV-15.55.3-1, 2014-RV-15.55.3-2, 2014-RV-15.59.3-1, 2014-RV-15.59.3-2, RV-15.59.4-1, RV-15.59.4-2, RV-15.63.4-1, RV-15.63.4-2, 2002-GR-14.8.24.3-4, 2014-GR-14.9.24.3-6, GR-14.9.25.4-6]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB8560 - MAX and MIN return an argument's CONTENT, its
       *> sign included. §2023:15.59.4 RV1 (§2002:15.47.3 RV1 and

@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-12.2.7.3-12",
  "rule-digest": "1b6daa12bd84",
- "test-ref": "conformance:cases/8.4.3.2-Function-identifier/pb1100_class_repository_function_program",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindIntrinsicCore; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#KeywordOmittedFunction; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindDeclarations; src/WiseOwl.Cobol.Compiler/Oo/OoDriver.cs#BindClassBody; src/WiseOwl.Cobol.Compiler/Binding/ConfigurationStep.cs#Inherit; src/WiseOwl.Cobol.Compiler/Binding/RepositoryPrototypeBinder.cs#ResolveFunctions",
+ "test-ref": "conformance:cases/8.4.3.2-Function-identifier/pb1100_class_repository_function_program; conformance:cases/12.3.8-REPOSITORY/pb1100-class-repository-function-undefined",
+ "notes": "§2002:12.2.7.3 GR12: \"Within the scope of the containing environment division, a reference to function-prototype-name-1 is a reference to a user-defined function, and not to an intrinsic function of the same name\". Observed at --std 2002: FUNCTION MAX declared in REPOSITORY is the user function there and in a contained program, the intrinsic one in a separate program. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (GR-12.3.8.4-12).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

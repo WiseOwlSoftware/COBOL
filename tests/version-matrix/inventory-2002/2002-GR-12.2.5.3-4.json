@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-12.2.5.3-4",
  "rule-digest": "4f6ec8615492",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolEnvironment.g4#configurationParagraph",
  "test-ref": "conformance:cases/12.3.6-OBJECT-COMPUTER/pb77_move_past_the_carrier",
+ "notes": "§2002:12.2.5.3 GR4: \"When the OBJECT-COMPUTER paragraph is not specified and the source unit is not contained within a source unit including an OBJECT-COMPUTER paragraph, the object computer is defined by the implementor\". Observed at --std 2002: OBJECT-COMPUTER with, without a computer-name and absent all compile and run alike, no configuration is implied. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (GR-12.3.6.4-4).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

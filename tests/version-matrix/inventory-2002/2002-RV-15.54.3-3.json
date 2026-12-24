@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-RV-15.54.3-3",
  "rule-digest": "52cfff92b3e2",
- "test-ref": "conformance:cases/15.67.3-Argument-rules/pb60_numval_one_scan",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#NvScan",
+ "test-ref": "conformance:cases/15.67.3-Argument-rules/pb60_numval_one_scan; conformance:cases/15.54@2002-NUMVAL-FUNCTION/2002-RV-15_54_3-3; conformance:cases/15.67.3-Argument-rules/numval_national_and_mixed_case_signs",
+ "notes": "§2002:15.54.3 RV3: \"If argument-1 contains CR, DB, or the minus sign, the returned value is negative\". Observed at --std 2002: with DECIMAL-POINT IS COMMA the values, signs (CR, DB, minus) and embedded spaces are read as derived. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (RV-15.67.4-2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

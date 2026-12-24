@@ -3,7 +3,6 @@
       *> rules: [2002-SR-14.8.23.2-1, 2014-SR-14.9.23.2-1]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.23.2 SR1 - "A MERGE statement may appear anywhere in
       *> the procedure division except in the declaratives portion."
@@ -22,6 +21,11 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2MRG01.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. SUITE-COMPUTER
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT SW ASSIGN TO "g2mrg01w.tmp".

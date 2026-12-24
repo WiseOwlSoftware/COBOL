@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-IX.4.5.4-14",
  "rule-digest": "6c20b1ad603e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Rewrite; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Fill; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#SelectSequentialRecord; src/WiseOwl.Cobol.Runtime/IO/Store/KeyOrders.cs#CompositeKeyOrder; src/WiseOwl.Cobol.Runtime/IO/RecordFraming.cs#EncodeFrame; src/WiseOwl.Cobol.Runtime/IO/RecordFraming.cs#DecodeFrame; src/WiseOwl.Cobol.Runtime/IO/KeyedStore.cs#Release; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#ReleaseOrdinals; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#AlternateValue; src/WiseOwl.Cobol.Runtime/IO/KeyedStore.cs#Replace; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.Resolve.cs#KeySuppressionOf",
  "test-ref": "conformance:cases/14.9.30-READ/pb2693_dup_orders_survive_close; conformance:cases/14.9.51-WRITE/l1c38_write_alt_key_dup_order",
+ "notes": "§1985:IX.4.5.4 GR14: records with the same alternate key come in release order; a REWRITE that creates the duplicate puts it last. The code location is that of the linked rule (GR-14.9.30.4-26, GR-14.9.51.4-40, GR-14.9.35.4-24).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

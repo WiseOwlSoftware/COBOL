@@ -1,8 +1,10 @@
 {
  "rule-id": "2002-SR-7.1.3.2-7",
  "rule-digest": "5769f9c02112",
- "test-ref": "conformance:cases/7.2.3@2014-REPLACE-statement/2014-SR-7_2_3_2-7; conformance:cases/7.2.3@2014-REPLACE-statement/2014-SR-7_2_3_2-7-2; conformance:cases/7.2.3@2014-REPLACE-statement/2014-SR-7_2_3_2-7-3; conformance:cases/7.2.3@2014-REPLACE-statement/2014-SR-7_2_3_2-7-4; conformance:cases/7.2.3@2014-REPLACE-statement/2014-SR-7_2_3_2-7-5; conformance:cases/7.2.4-REPLACE/SR-7_2_4_3-7",
- "notes": "retired-witness: conformance:cases/7.2.4-REPLACE/replace-literal-partial-word (it writes a bare literal, which the general format refuses first (COBOL1641), so it cannot fail if this rule broke)",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingOperandReader.cs#ScreenOperandPair; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplaceStatementProcessor.cs#ApplyReplaceStatements",
+ "test-ref": "conformance:cases/7.2.3@2014-REPLACE-statement/2014-SR-7_2_3_2-7; conformance:cases/7.2.3@2014-REPLACE-statement/2014-SR-7_2_3_2-7-2; conformance:cases/7.2.3@2014-REPLACE-statement/2014-SR-7_2_3_2-7-3; conformance:cases/7.2.3@2014-REPLACE-statement/2014-SR-7_2_3_2-7-4; conformance:cases/7.2.3@2014-REPLACE-statement/2014-SR-7_2_3_2-7-5; conformance:cases/7.2.4-REPLACE/SR-7_2_4_3-7; conformance:cases/7.1.3@2002-REPLACE-STATEMENT/2002-SR-7_1_3_2-7",
+ "notes": "§2002:7.1.3.2 SR7: \"An alphanumeric, boolean, or national literal shall not be specified as partial-word-1 or partial-word-2\". Observed at --std 2002: the illegal forms are refused with COBOL2572, the legal one runs. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (SR-7.2.4.3-7). retired-witness: conformance:cases/7.2.4-REPLACE/replace-literal-partial-word (it writes a bare literal, which the general format refuses first (COBOL1641), so it cannot fail if this rule broke)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

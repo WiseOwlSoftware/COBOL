@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-XI.4.1.4-4",
  "rule-digest": "c4c667631064",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#Merge; src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#NextInput; src/WiseOwl.Cobol.Runtime/IO/SortWork.cs#NextStream; src/WiseOwl.Cobol.Runtime/IO/SortWork.cs#WriteStreamChunks; src/WiseOwl.Cobol.Runtime/IO/SortWork.cs#SequenceMerge; src/WiseOwl.Cobol.Runtime/IO/SortWork.cs#SortMergeCursor",
  "test-ref": "conformance:cases/14.9.24-MERGE/l1c18_merge_key_order_ties",
+ "notes": "§1985:XI.4.1.4 GR4: \"When, according to the rules for the comparison of operands in a relation condition, the contents of all the key data items of one data ...\" Observed at --std 85: equal keys came back by USING order: A1q first with F2 F1, A1p1 and A1p3 first with F1 F2. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (GR-14.9.24.4-4).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

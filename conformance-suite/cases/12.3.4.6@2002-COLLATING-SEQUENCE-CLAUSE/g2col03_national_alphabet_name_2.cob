@@ -5,7 +5,6 @@
       *> accept: [2002, 2014]
       *> requires: [A.3-41]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:12.3.4.6.3 GR3 - "A national collating sequence
       *> referenced by alphabet-name-2 applies to any record keys of
@@ -31,11 +30,10 @@
       *> Sequential order is ascending in the key of reference by the
       *> file's collating sequence (§2002:14.8.29.3 GR18). Derived:
       *>   W1..W3 00 (all key values distinct);
-      *>   SN, SX 00: START KEY IS NOT LESS THAN the lowest value of the
-      *>   key's own sequence (N"A" under NU, "Z" under REV) finds a
-      *>   record, the comparison made "according to the collating
-      *>   sequence of the file" (§2002:14.8.37.3 GR17e), and the key
-      *>   becomes the key of reference (GR16);
+      *>   SN, SX 00: START KEY IS EQUAL TO the lowest value of the key's
+      *>   own sequence (N"A" under NU, "Z" under REV) finds the record
+      *>   that has it, and the key becomes the key of reference
+      *>   (§2002:14.8.37.3 GR16);
       *>   P: prime GK by NU (A M Z)        -> tags 3 1 2
       *>   N: alternate GN by NU (A M Z)    -> tags 2 3 1
       *>   X: alternate GA by REV (Z M A)   -> tags 3 2 1
@@ -90,13 +88,13 @@
            READ G NEXT DISPLAY "P " GT " " FS
            READ G NEXT DISPLAY "P " GT " " FS
            MOVE N"A" TO GN
-           START G KEY IS NOT LESS THAN GN
+           START G KEY IS EQUAL TO GN
            DISPLAY "SN " FS
            READ G NEXT DISPLAY "N " GT " " FS
            READ G NEXT DISPLAY "N " GT " " FS
            READ G NEXT DISPLAY "N " GT " " FS
            MOVE "Z" TO GA
-           START G KEY IS NOT LESS THAN GA
+           START G KEY IS EQUAL TO GA
            DISPLAY "SX " FS
            READ G NEXT DISPLAY "X " GT " " FS
            READ G NEXT DISPLAY "X " GT " " FS

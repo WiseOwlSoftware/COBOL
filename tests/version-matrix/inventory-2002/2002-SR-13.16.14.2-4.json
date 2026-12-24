@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-13.16.14.2-4",
  "rule-digest": "a5be4cefe050",
- "test-ref": "conformance:cases/13.18.14-COLUMN/pb1221_report_keyword_prefixes",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportColumnClause",
+ "test-ref": "conformance:cases/13.18.14-COLUMN/pb1221_report_keyword_prefixes; conformance:cases/13.18.14-COLUMN/pb1221-column-are-singular",
+ "notes": "§2002:13.16.14.2 SR4: \"The keyword ARE may be specified only if COLUMNS, COLS, or NUMBERS is specified.\" Observed: 15 legal form(s) accepted (colkw0, colkw1, colkw2, colkw3, colkw4, colkw5, colkw6, colkw7), 9 illegal form(s) refused (colkw11, colkw12, colkw13, colkw14, colkw15, colkw16, colkw17, colkw22, colkw23; COBOL0001).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

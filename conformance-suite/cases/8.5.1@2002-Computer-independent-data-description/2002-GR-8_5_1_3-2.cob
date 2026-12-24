@@ -25,11 +25,15 @@
        01 WS-ONE  PIC N(1).
        01 WS-CNT  PIC 9(2) VALUE 0.
        01 WS-LEN  PIC 9(2) VALUE 0.
+       01  WS-CNT-E PIC Z9.
+       01  WS-LEN-E PIC Z9.
        PROCEDURE DIVISION.
            INSPECT WS-PAIR TALLYING WS-CNT FOR CHARACTERS.
-           DISPLAY WS-CNT.
+           MOVE WS-CNT TO WS-CNT-E
+           DISPLAY WS-CNT-E.
            MOVE FUNCTION LENGTH(WS-PAIR) TO WS-LEN.
-           DISPLAY WS-LEN.
+           MOVE WS-LEN TO WS-LEN-E
+           DISPLAY WS-LEN-E.
            MOVE WS-PAIR TO WS-ONE.
            IF WS-ONE = NX"D83D"
                DISPLAY "HIGH HALF KEPT"

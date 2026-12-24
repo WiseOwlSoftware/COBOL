@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.5.4-1",
  "rule-digest": "a117e37a34bd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/AcceptSource.cs#DeviceFloat",
  "test-ref": "conformance:cases/VI.6.5@1985-ACCEPT-STATEMENT/g85_z05",
+ "notes": "§1985:VI.6.5.4 GR1: Device data replaces the receiver; numeric conversion is implementor-defined and documented. The open note PB5868 concerns invalid text into decimal items of different USAGE, outside this rule's fixed part.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

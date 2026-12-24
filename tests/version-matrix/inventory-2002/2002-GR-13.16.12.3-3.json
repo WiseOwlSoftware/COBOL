@@ -1,8 +1,10 @@
 {
  "rule-id": "2002-GR-13.16.12.3-3",
  "rule-digest": "99163c753ad4",
- "test-ref": "conformance:cases/13.18.12-CODE/pb1129_rd_code_identifier",
- "notes": "retired-witness: conformance:cases/13.18.12-CODE/pb1129_rd_code_identifier (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form)",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#AdvancePage; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#EvaluateCode; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentBody",
+ "test-ref": "conformance:cases/13.18.12-CODE/pb1129_rd_code_identifier; conformance:cases/13.16.12@2002-CODE-clause/2002-GR-13_16_12_3-3; conformance:cases/13.18.12-CODE/pb7920-code-function-identifier",
+ "notes": "§2002:13.16.12.3 GR3: \"If identifier-1 is specified, it is evaluated at the start of the processing for each body ...\" Observed: The identifier changed between GENERATEs: a two-line body group is C2 throughout, the page footing printed by the next GENERATE still carries C2, the page heading and the group after the advance C3. retired-witness: conformance:cases/13.18.12-CODE/pb1129_rd_code_identifier (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

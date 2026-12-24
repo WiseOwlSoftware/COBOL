@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-14.1.2-11",
  "rule-digest": "51870388b15e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PrototypeUnitRules.cs#ScreenBody",
  "test-ref": "conformance:cases/14.2-Procedure-division-structure/l1c22-method-prototype-statement",
+ "notes": "§2002:14.1.2 SR11 \"A procedure division in a method prototype shall contain only a procedure division header.\" Observed at 2002: a statement in a method prototype is refused COBOL2272; the header alone compiles. Link right: SR-14.2.2-11 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

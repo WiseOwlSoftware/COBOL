@@ -4,10 +4,15 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2002:A p2: the communications facility "is an obsolete element".
-      *> An obsolete element is supported and its use warned (COBOL0903).
+      *> §2002:A p2: "it is an obsolete element and is to be deleted
+      *> from the next revision of standard COBOL" An implementation
+      *> that provides the facility supports it as an obsolete element:
+      *> the program is accepted and runs. A compiler that refuses it
+      *> because it is obsolete fails. The warning that §2002:3.1.11
+      *> asks for, "to indicate use of an obsolete element in a
+      *> compilation group", is recorded for WiseOwl in
+      *> conformance-suite/wiseowl/diagnostics.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CDOBS.
        DATA DIVISION.

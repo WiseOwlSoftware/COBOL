@@ -8,6 +8,10 @@
 *> source-format: free
 *> portable: unverified
 *>---
+      *> NOT PORTABLE: it names a locale and characters outside the
+      *> basic set, both the implementor's (§2002:12.2.6.3 GR5).
+      *> Portable for the clause:
+      *> object_computer_for_phrases_and_locale_forms.
       *> ISO 1989:2023 12.3.6.4 GR5 establishes TWO character classifications - a)-e) the ALPHANUMERIC one,
       *> f)-j) the NATIONAL one - and GR7 names their consumers: a) "the uppercase and lowercase mappings of
       *> characters for the UPPER-CASE and LOWER-CASE intrinsic functions" and b) the ALPHABETIC class tests. The

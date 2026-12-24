@@ -315,6 +315,24 @@ def _fraction_digits(literal: str) -> int:
     return len(m.group(1)) if m else 0
 
 
+#: How a runner compares an accepted test's output with its `.out` (DESIGN-conformance-suite.md §3.3, kb/Work PB9019): the whole text,
+#: or its lines among the controls of a terminal.
+EXACT, RESULT_LINES = "exact", "result-lines"
+#: A screen description entry's name: the user-defined word after its level-number.
+_SCREEN_NAME = re.compile(r"(?<![^ ])<#:0*(?:[1-9]|[1-4]\d)> ([A-Z0-9][^ ]*)(?= )")
+
+
+def comparison(stream: str) -> str:
+    """The comparison of a test whose program text is `stream`: RESULT_LINES where the program holds the screen format of the
+    ACCEPT or DISPLAY statement (its operand is a name of the SCREEN SECTION), since the standard display device a result line
+    goes to (§2002:14.8.10.3 GR7) may then be the terminal the screen is drawn on; EXACT for every other test."""
+    names: set[str] = set()
+    for section in re.findall(r"(?<![^ ])SCREEN SECTION \.(.*?)(?= (?:PROCEDURE DIVISION|END PROGRAM|IDENTIFICATION DIVISION)(?![^ ])|$)", stream):
+        names.update(_SCREEN_NAME.findall(section + " "))
+    words = _words(stream)
+    return RESULT_LINES if any(w in ("ACCEPT", "DISPLAY") and n in names for w, n in zip(words, words[1:])) else EXACT
+
+
 def needs(stream: str, edition: str, optional: Mapping[str, Iterable[str]], defined: frozenset[str] = frozenset()) -> list[str]:
     """The names of the elements the program text `stream` (a test's `Case.stream`) uses that are optional or
     processor-dependent at `edition`, in annex order. `defined` is the user-defined words the program defines."""

@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.8.36.3-20",
  "rule-digest": "d511448fe6c1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#SortBindTable",
  "test-ref": "conformance:cases/13.18.38-OCCURS/pb846_sort_table_occurs_keys",
+ "notes": "§2002:14.8.36.3 GR20 \"If the KEY phrase is not specified, the sequence is determined by the KEY phrase in ...\" Observed at 2002: SORT E with no KEY phrase used the ASCENDING K1 DESCENDING K2 of the OCCURS clause. Link right: GR-14.9.40.4-21 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-12.3.4.2-11",
  "rule-digest": "f2d735f4e5c8",
- "test-ref": "conformance:cases/12.4.5-File-control/pb699-relative-key-required-entry-only",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlKeyRules.cs#Rules",
+ "test-ref": "conformance:cases/12.4.5-File-control/pb699-relative-key-required-entry-only; conformance:cases/12.3.4@2002-FILE-CONTROL-ENTRY/2002-SR-12_3_4_2-11",
+ "notes": "§2002:12.3.4.2 SR11: \"The RELATIVE clause shall be specified if the DYNAMIC or RANDOM phrase of the ACCESS clause is specified\". Observed at --std 2002: DYNAMIC and RANDOM without RELATIVE KEY are refused with COBOL0863, SEQUENTIAL runs. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (SR-12.4.5.2-10).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

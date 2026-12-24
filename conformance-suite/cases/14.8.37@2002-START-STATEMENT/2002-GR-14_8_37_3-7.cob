@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.37.3-7]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.37.3 GR7 (START statement). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
@@ -32,7 +31,8 @@
        ERR-SEC SECTION.
            USE AFTER STANDARD ERROR PROCEDURE ON REL-FILE.
        ERR-PARA.
-           CONTINUE.
+           DISPLAY "READ " WS-STAT
+           STOP RUN.
        END DECLARATIVES.
        MAIN-SEC SECTION.
        MAIN-PARA.
@@ -54,6 +54,6 @@
            END-START
            DISPLAY "START " WS-STAT
            READ REL-FILE NEXT RECORD
-           DISPLAY "READ " WS-STAT
+           DISPLAY "RECORD READ"
            CLOSE REL-FILE
            STOP RUN.

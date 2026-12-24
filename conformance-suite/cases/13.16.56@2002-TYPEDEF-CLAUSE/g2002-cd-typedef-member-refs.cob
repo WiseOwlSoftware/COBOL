@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> At 2002 the record description entries after a CD entry are
       *> ordinary data description entries (§2002:A.1.1.2), and
@@ -38,6 +37,7 @@
        WORKING-STORAGE SECTION.
        01  TQ PIC X(4) VALUE "OTHR".
        01  W-LEN PIC 99.
+       01  W-LEN-E PIC Z9.
        COMMUNICATION SECTION.
        CD  CO FOR OUTPUT
            TEXT LENGTH IS CO-LEN
@@ -65,6 +65,7 @@
            END-IF
            DISPLAY "TQ=" TQ
            COMPUTE W-LEN = FUNCTION LENGTH(CR)
-           DISPLAY "CR LEN=" W-LEN
+           MOVE W-LEN TO W-LEN-E
+           DISPLAY "CR LEN=" W-LEN-E
            DISPLAY "CR=" CR
            STOP RUN.

@@ -20,6 +20,8 @@
        WORKING-STORAGE SECTION.
        01 WS-IN   PIC X(5) VALUE "ABCDE".
        01 WS-FLAG PIC 9 VALUE 0.
+       01 RESULT-LINE PIC X(60).
+       01 RESULT-GAP PIC X(60) VALUE ALL "*".
        SCREEN SECTION.
        01 SCR.
           05 LINE 2 COLUMN 1 PIC X(5) USING WS-IN.
@@ -28,6 +30,11 @@
            IF WS-FLAG = 1
                ACCEPT SCR
            END-IF
-           DISPLAY "WS-IN=" WS-IN
+           MOVE SPACES TO RESULT-LINE
+           STRING "WS-IN=" WS-IN DELIMITED BY SIZE
+               INTO RESULT-LINE
+           DISPLAY RESULT-GAP
+           DISPLAY RESULT-LINE
+           DISPLAY RESULT-GAP
            DISPLAY "DONE"
            STOP RUN.

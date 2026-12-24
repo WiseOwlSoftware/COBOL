@@ -1,1 +1,0 @@
-{"verdict": "FAIL", "bucket": "output: 14.8.33@2002-REWRITE-STATEMENT", "cause": "gnucobol-nonconformance", "citation": "§2002:15.12.3 RV1", "defects": ["PB3999"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.8.33@2002-REWRITE-STATEMENT"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.8.33@2002-REWRITE-STATEMENT"}}}

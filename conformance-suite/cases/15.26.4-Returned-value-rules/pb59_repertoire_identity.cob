@@ -10,6 +10,10 @@
 *> source-format: free
 *> portable: unverified
 *>---
+      *> NOT PORTABLE: it needs the letter S with caron as one
+      *> alphanumeric character, at the ordinal position 353.
+      *> Portable for the rules: 2002-FMT-15_21_1,
+      *> 2002-RV-15_21_3-3, 2002-RV-15_53_3-1, 2002-RV-15_53_3-3.
       *> PB59 / RV-15.26.4-1, RV-15.66.4-1..3, RV-15.19.4-1 — the Annex A.1 item-33 correspondence is
       *> the TOTAL UTF-16 IDENTITY, proved from BOTH sides of the declared boundary with ORD as the
       *> encoding-immune oracle. A PIC X item and FUNCTION DISPLAY-OF of the same wide character must

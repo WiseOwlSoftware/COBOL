@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-IV.4.2.2.2.1.3-2",
  "rule-digest": "ceeb351b84e7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Common/CobolLiteral.cs#Decode; src/WiseOwl.Cobol.Frontend/Common/CobolLiteral.cs#DecodeHex",
  "test-ref": "conformance:cases/IV.4.2.2.2.1@1985-Nonnumeric-Literals/g85_f03_03",
+ "notes": "§1985:IV.4.2.2.2.1.3 GR2: \"The separator quotation mark that delimits the nonnumeric literal is not part of the value of the nonnumeric literal.\" Observed at --std 85: \"A\"\"B\" and \" LEAD \" displayed without their delimiters, inner spaces kept. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (GR-8.3.3.2.4-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

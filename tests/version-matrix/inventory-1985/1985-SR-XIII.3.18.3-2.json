@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-XIII.3.18.3-2",
  "rule-digest": "085c2d921ea2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#ScreenSourceIdentifier; src/WiseOwl.Cobol.Compiler/Binding/MoveTable16.cs#Validity; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#BindReportClauses; src/WiseOwl.Cobol.Compiler/Binding/ReportModel.cs#FieldReferenceSource; src/WiseOwl.Cobol.Lowering/Verbs/ElementaryMoveConverter.cs#GroupSenderImage; src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.cs#FieldImage",
  "test-ref": "conformance:cases/13.18.53-SOURCE/pb1293-source-numeric-to-alphabetic; conformance:cases/13.18.53-SOURCE/pb1293-source-alphabetic-to-numeric; conformance:cases/13.18.53-SOURCE/pb5188-source-index-data-item; conformance:cases/13.18.53-SOURCE/pb1292_source_forms_85",
+ "notes": "§1985:XIII.3.18.3 SR2 \"Identifier-1 specifies the sending data item of the implicit MOVE statement that ...\". Observed at 85: alphabetic to numeric, numeric to alphabetic and noninteger to alphanumeric refused, legal moves accepted. The named suite cases were run at 85 and pass. The code location is that of the linked rule (SR-13.18.53.3-2, GR-13.18.53.4-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-XIII.3.16.4-2",
  "rule-digest": "865e6613f710",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#ApplyNextGroup; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PageFeed; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Terminate; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PlaceAfterSavedNextGroup; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentLine",
  "test-ref": "conformance:cases/XIII.3.16@1985-NEXT-GROUP-CLAUSE/g85_bf36_03",
+ "notes": "§1985:XIII.3.16.4 GR2 \"The report writer control system uses the vertical positioning information supplied by ...\". Observed at 85: the independent whole-report model rw.py (560 random 1985 reports, printed lines, counters after each GENERATE and USE trace compared) agrees with the program: the counter changes after the group presents, and the next body group, page heading or report footing moves. The named suite cases were run at 85 and pass. The code location is that of the linked rule (GR-13.18.37.4-2, GR-13.18.37.4-3, GR-13.18.37.4-4, GR-13.18.37.4-5, GR-8.4.3.15.4-4, GR-13.18.35.4-8).",
  "next": {
   "kind": "KEPT",
   "to": [

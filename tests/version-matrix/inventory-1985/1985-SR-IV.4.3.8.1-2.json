@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-IV.4.3.8.1-2",
  "rule-digest": "2bec33c30c4e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/ResolveRedefinesPass.cs#ResolveRedefinesPass",
  "test-ref": "conformance:cases/IV.4.3.8@1985-Uniqueness-of-Reference/g85_f04_06",
+ "notes": "§1985:IV.4.3.8.1 SR2: \"It is unique within the context of a REDEFINES clause. (See page VI-38, The REDEFINES Clause.)\" Observed at --std 85: REDEFINES A resolved to the preceding A although A occurs three times. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (SR-8.4.2.2.1-2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

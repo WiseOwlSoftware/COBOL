@@ -4,19 +4,12 @@
       *> accept: [2002]
       *> source-format: fixed
       *>---
-      *> §2002:C p1 (?). An output test: the program must translate and
-      *> run at 2002 and DISPLAY exactly the lines its .out holds, the
-      *> outcome the rule requires. Placed from written and run by the
-      *> review pass of the suite-2002 stage 1 (kb/Work PB7257), its
-      *> verdict on the earlier test IMPLEMENTOR: The repertoire
-      *> includes the basic letters, basic digits, and basic hyphen and
-      *> underscore; the remaining characters ... are referred to as
-      *> extended letters; what the text leaves to the implementor,
-      *> which this test does not show: "use of extended letters in
-      *> user-defined words can impact source code portability because
-      *> the full set of extended letters is not widely implemented":
-      *> which extended letters (É) a compiler supports is open; by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:C p1: "This annex presents the repertoire of characters
+      *> permitted in user-defined words" A user-defined word of basic
+      *> letters, a digit, a hyphen and an underscore is accepted and
+      *> names its item. A compiler that refuses one of these
+      *> characters in a word fails. The characters of the other
+      *> scripts are in the tests of C.2.1.
 000100 IDENTIFICATION DIVISION.
 000200 PROGRAM-ID. ANNEXC.
 000300 DATA DIVISION.

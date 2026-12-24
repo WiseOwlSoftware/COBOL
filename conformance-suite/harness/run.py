@@ -22,8 +22,8 @@ afterwards unless `--keep`. Tests run in parallel without sharing a file. A test
 
 THE VERDICTS (§5):
   PASS            an accepted test compiled, ran, and its standard output (normalized: line ends to LF, trailing
-                  spaces of each line and trailing empty lines dropped, exactly CutRunner.Normalize) equals the
-                  expected output for the profile's Annex A.1 values; a flagged test's control compiled and, with the
+                  spaces of each line and trailing empty lines dropped, exactly CutRunner.Normalize) agrees with the
+                  expected output for the profile's Annex A.1 values (`difference`, §3.3); a flagged test's control compiled and, with the
                   warning mechanism invoked (the adapter's `flag` command, ISO 4.2.2), a diagnostic was reported at
                   its marked line.
   FAIL            the output differs; an accepted test did not translate or did not run; a flagged test's control
@@ -63,6 +63,7 @@ import io
 import json
 import queue
 import os
+import re
 import shutil
 import subprocess
 import threading
@@ -79,6 +80,7 @@ HARNESS = Path(__file__).resolve().parent
 SUITE = HARNESS.parent
 sys.path.insert(0, str(HARNESS))
 
+import requires  # noqa: E402  (this directory's: the two comparisons a manifest entry names)
 import config  # noqa: E402  (this directory's: the adapter, profile and baseline formats)
 import implementor_names  # noqa: E402  (this directory's: the placeholders of the names only the implementor gives)
 from config import FAIL, NO_VERDICT, NOT_APPLICABLE, PASS, VERDICTS, Step, StepContext  # noqa: E402
@@ -111,6 +113,35 @@ def normalize(text: str) -> str:
     (CR LF, or LF) ends a line, each line's trailing spaces are dropped, trailing LFs are dropped. A lone CR, a form feed,
     NEL, LS and PS are what the program printed and stay (kb/Work PB5460)."""
     return "\n".join(line.rstrip(" ") for line in text.replace("\r\n", "\n").split("\n")).rstrip("\n")
+
+
+#: What ends a run of printed characters on a terminal: a control sequence (ISO/IEC 6429: ESC [ ... final byte, ESC ] ... BEL or
+#: ESC \\, ESC with its intermediate and final bytes) or a control character.
+TERMINAL_CONTROL = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]|\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)|\x1b[ -/]*[0-~]|[\x00-\x1f\x7f]")
+
+
+def difference(expected: str, actual: str, expected_path: str, comparison: str = requires.EXACT, what: str = "the output") -> str | None:
+    """How a normalized output fails the expected one, or None where it holds: the one comparison of the runner, the same as
+    ConformanceSuiteRunner.Difference (tests/WiseOwl.Cobol.Tests.Conformance/), both held to normalization-fixture.json.
+    `comparison` is the manifest entry's (`requires.comparison`): EXACT, the two texts are equal; RESULT_LINES, each line of
+    the expected output that is not blank is found, in the order of the file, as a whole run of printed characters between two
+    controls of the terminal, the spaces at its two ends apart (kb/Work PB9019)."""
+    want, got = expected.split("\n"), actual.split("\n")
+    if comparison == requires.RESULT_LINES:
+        runs = iter([run.strip(" ") for run in TERMINAL_CONTROL.split(actual)])
+        numbered = [(i, line) for i, line in enumerate(want) if line.strip(" ")]
+        if not numbered:
+            return f"{expected_path} holds no result line, so {what} cannot be judged"
+        for i, line in numbered:
+            if line.strip(" ") not in runs:   # `in` consumes the iterator up to the line found: the next is looked for after it
+                return f"{what} does not hold line {i + 1} of {expected_path} in its place: {line[:160]!r}"
+        return None
+    for i in range(max(len(want), len(got))):
+        w = want[i] if i < len(want) else "<end of output>"
+        g = got[i] if i < len(got) else "<end of output>"
+        if w != g:
+            return f"{what} differs from {expected_path} at line {i + 1}: expected {w[:160]!r}, got {g[:160]!r}"
+    return None
 
 
 # ── one process ─────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -595,8 +626,8 @@ class Run:
         # read_bytes, not read_text: text mode turns a lone CR into a line end before normalize sees it.
         expected = normalize((self.root / expected_path).read_bytes().decode("utf-8"))
         actual = normalize(ran.stdout.decode("utf-8", errors="replace"))
-        if actual != expected:
-            return FAIL, difference(expected, actual, expected_path) + how_it_ended(ran)
+        if (why := difference(expected, actual, expected_path, entry["comparison"])) is not None:
+            return FAIL, why + how_it_ended(ran)
         if "output-file" in entry:
             return self.output_file(entry["output-file"], work)
         return PASS, ""
@@ -614,9 +645,8 @@ class Run:
             return FAIL, f"the program left no output file {name} in its run directory (expected: {expected_path})"
         expected = normalize(expected_file.read_bytes().decode("utf-8"))
         actual = normalize(written.read_bytes().decode("utf-8", errors="replace"))
-        if actual == expected:
-            return PASS, ""
-        return FAIL, difference(expected, actual, expected_path, f"the output file {name}")
+        why = difference(expected, actual, expected_path, what=f"the output file {name}")
+        return (PASS, "") if why is None else (FAIL, why)
 
     def control_compile(self, edition: str, control: dict[str, Any], work: Path, source: str,
                         program: str) -> tuple[str | None, int | None]:
@@ -686,16 +716,6 @@ def how_it_ended(ran: Step) -> str:
         return ""
     status = f"exit {ran.returncode}" if ran.returncode is not None else "no exit status"
     return f"; the program ended with {status}" + (f", its standard error: {first_lines(said)}" if said else "")
-
-
-def difference(expected: str, actual: str, expected_path: str, what: str = "the output") -> str:
-    want, got = expected.split("\n"), actual.split("\n")
-    for i in range(max(len(want), len(got))):
-        w = want[i] if i < len(want) else "<end of output>"
-        g = got[i] if i < len(got) else "<end of output>"
-        if w != g:
-            return f"{what} differs from {expected_path} at line {i + 1}: expected {w[:160]!r}, got {g[:160]!r}"
-    return f"{what} differs from {expected_path}"
 
 
 # ── results ─────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -1148,14 +1168,16 @@ def _stub_adapter(name: str, stub: Path, **extra: Any) -> dict[str, Any]:
 def _entry(test_id: str, clause: str, expect: str = "accept", files: tuple[str, ...] = (), requires: tuple[str, ...] = (),
            words: tuple[str, ...] = (), outputs: dict[str, str] | None = None, items: tuple[int, ...] = (),
            line: int = 0, control: str = "", stdin: str | None = None,
-           output_file: tuple[str, str] | None = None, environment: dict[str, str] | None = None) -> dict[str, Any]:
+           output_file: tuple[str, str] | None = None, environment: dict[str, str] | None = None,
+           comparison: str = requires.EXACT) -> dict[str, Any]:
     entry: dict[str, Any] = {"id": test_id, "clause": clause, "source": f"cases/{clause}/{test_id}.cob",
                              "source-format": "fixed", "rules": ["GR-1.1.1-1"],
                              "files": [f"cases/{clause}/{f}" for f in files], "requires": list(requires),
                              "words": list(words)}
     if expect == "accept":
         entry.update({"expect": "accept", "implementor-defined": list(items),
-                      "expected-output": outputs if outputs is not None else {"": f"cases/{clause}/{test_id}.out"}})
+                      "expected-output": outputs if outputs is not None else {"": f"cases/{clause}/{test_id}.out"},
+                      "comparison": comparison})
         if stdin is not None:
             entry["stdin"] = f"cases/{clause}/{stdin}"
         if output_file is not None:
@@ -1189,6 +1211,12 @@ def _self_test(rc: int) -> int:
           "trailing spaces and trailing line ends go; inner spaces stay)",
           normalize("a  \r\nb\rc\u0085d \u000ce \n\n") == "a\nb\rc\u0085d \u000ce"
           and normalize(" x ] \n") == " x ]", normalize("a  \r\nb\rc\u0085d \u000ce \n\n"))
+    fixture = json.loads((HARNESS / "normalization-fixture.json").read_text(encoding="utf-8"))
+    wrong = [c["name"] for c in fixture["cases"] if normalize(c["input"]) != c["normalized"]]
+    check("arm: normalize makes of each case of the fixture the text it states", not wrong, wrong)
+    wrong = [f"{c['name']}, {kind}" for c in fixture["comparisons"] for kind in (requires.EXACT, requires.RESULT_LINES)
+             if (difference(normalize(c["expected"]), normalize(c["actual"]), "x.out", kind) is None) != c[kind]]
+    check("arm: difference judges each comparison of the fixture as it states, exactly and by result lines", not wrong, wrong)
     # kb/Work PB6825: the control a flag test names compiles once per (edition, control) for the whole run, from any thread, and a
     # control that does not compile refuses every flag test naming it alike from that one compile.
     class CountingRun(Run):
@@ -1248,6 +1276,9 @@ def _self_test(rc: int) -> int:
         "passes": (["run out-crlf HELLO", "run out WORLD  "], "HELLO\nWORLD\n", _entry("passes", c)),
         "differs": (["run out HELLO"], "GOODBYE\n", _entry("differs", c)),
         "differs-ended": (["run err EC-SIZE-OVERFLOW ended the run", "run exit 7"], "GOODBYE\n", _entry("differs-ended", c)),
+        # The entry's `comparison` reaches the judge (kb/Work PB9019): the same output, once by result lines and once exactly.
+        "screen": (["run out PROMPT", "run out HELLO"], "HELLO\n", _entry("screen", c, comparison=requires.RESULT_LINES)),
+        "no-screen": (["run out PROMPT", "run out HELLO"], "HELLO\n", _entry("no-screen", c)),
         "lower": (["run out hello"], "HELLO\n", _entry("lower", c)),
         "refused": (["refuse"], "x\n", _entry("refused", c)),
         "no-program": (["no-program"], "x\n", _entry("no-program", c)),
@@ -1316,7 +1347,7 @@ def _self_test(rc: int) -> int:
     }
     expected = {
         "passes": PASS, "differs": FAIL, "differs-ended": FAIL, "lower": FAIL, "refused": FAIL, "no-program": FAIL, "crashes": NO_VERDICT,
-        "stdin": PASS, "stdin-fed": PASS, "env-set": PASS, "env-unset": PASS, "env-compile-blind": FAIL, "of-pass": PASS, "of-differs": FAIL, "of-missing": FAIL, "of-no-expected": FAIL,
+        "screen": PASS, "no-screen": FAIL, "stdin": PASS, "stdin-fed": PASS, "env-set": PASS, "env-unset": PASS, "env-compile-blind": FAIL, "of-pass": PASS, "of-differs": FAIL, "of-missing": FAIL, "of-no-expected": FAIL,
         "of-stdout": FAIL, "staged": PASS, "staged-library": PASS, "leaves": PASS, "fresh": PASS,
         "exit-status": PASS, "valued": PASS, "needs-module": NOT_APPLICABLE, "needs-claimed": PASS,
         "reserved-word": NOT_APPLICABLE, "named": PASS, "unnamed": NOT_APPLICABLE, "a-very-long-test-identifier": PASS, "control": PASS, "flag-pass": PASS,

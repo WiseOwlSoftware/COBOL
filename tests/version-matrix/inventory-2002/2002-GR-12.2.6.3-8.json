@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-12.2.6.3-8",
  "rule-digest": "51f4dd9f3e04",
- "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb1093_alphabet_high_value_tail",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/CollatingModel.cs#Extremes",
+ "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb1093_alphabet_high_value_tail; conformance:cases/15.13@2002-CHAR-FUNCTION/pb7655_char_standard1_positions_2002; conformance:cases/12.3.7-SPECIAL-NAMES/suite14_high_value_of_shared_position",
+ "notes": "§2002:12.2.6.3 GR8: \"The character that has the highest ordinal position in the program collating sequence is associated with the figurative constant HIGH-VALUE, except when this figurative constant is specified as a literal in the SPECIAL-NAMES\". Observed at --std 2002: HIGH-VALUE, LOW-VALUE, relations and ORD follow the named sequence, the first character of a shared lowest position is LOW-VALUE and the class not named stays native. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (GR-12.3.7.4-8).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

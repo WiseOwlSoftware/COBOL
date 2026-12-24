@@ -962,8 +962,8 @@ class Witnesses:
         its grant, so it is reported only when no reference of the row is accepted there (a stored own verdict cites
         both). `host` is an own verdict's test of a host test (`host_test_runs_at`): a test method that names the edition
         among those it compiles or runs at witnesses there as a suite case does, and one that names none adds nothing and
-        takes nothing from another witness (kb/Work PB7883). Without `host` (a KEPT row, which inherits another
-        edition's verdict) only a suite case witnesses. Empty when every one witnesses."""
+        takes nothing from another witness (kb/Work PB7883). Without `host` (a KEPT row with no verdict of its own,
+        which rests on another edition's) only a suite case witnesses. Empty when every one witnesses."""
         sp, out = ed.spelling, []
         refs = list(refs)
         keys = [key.strip() for form, _, key in (r.partition(":") for r in refs) if form == lineage.SUITE_FORM]
@@ -1875,7 +1875,8 @@ def stored_errors(ed: Edition, rows: Iterable[dict[str, Any]], slices: list[Slic
     refuter UPHELD, the record is KEPT and carries into the read's rules. And at EVERY older edition (kb/Work PB5675: one
     rule, no edition key), every stored KEPT row's OWN witnesses (its `test-ref`, with `w`) are conformance-suite cases
     that run at the edition, of the kind its rule needs (`Witnesses.own_problems`; the licence is the read's when the
-    record came from one). A KEPT row with no witness of its own is no error here: its state is GAP (`lineage.state_of`).
+    record came from one). A KEPT row that holds a verdict of its own may name a host test that runs at the edition
+    (`host_test_runs_at`), as any own verdict may. A KEPT row with no witness of its own is no error here: its state is GAP (`lineage.state_of`).
     A witness whose band is later narrowed past the edition, or that moves, turns the audit red, naming row and case. And
     EVERY row's own conformance-suite witnesses, a verdict's of its own among them, are written in a reference format
     the edition defines (`format_problem`, kb/Work PB5754). A stored OWN verdict of a rule whose tracked read decides
@@ -1919,7 +1920,8 @@ def stored_errors(ed: Edition, rows: Iterable[dict[str, Any]], slices: list[Slic
             licence = read.licence
         if nxt["kind"] == KEPT and w is not None:
             errs += [f"{rid}: {NO_OWN_WITNESS}: {why}" for why in w.own_problems(
-                ed, lineage.own_witness_refs(r, schema), lin.diagnosable(rid), licence)]
+                ed, lineage.own_witness_refs(r, schema), lin.diagnosable(rid), licence,
+                None if lineage.rests_on_chain(r, schema) else lambda ref: host_test_runs_at(ref, ed, schema))]
     # an own verdict from a read meets the format test twice (`format_problems`, then `own_stored_errors`' own_problems)
     return list(dict.fromkeys(errs))
 

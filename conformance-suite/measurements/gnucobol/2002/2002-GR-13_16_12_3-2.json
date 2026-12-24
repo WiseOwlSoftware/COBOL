@@ -1,1 +1,1 @@
-{"verdict": "PASS", "versions": {"3.3-dev r5825": {"verdict": "PASS"}, "4.0-early-dev r5825": {"verdict": "PASS"}}}
+{"verdict": "FAIL", "bucket": "output: 13.16.12@2002-CODE-clause", "cause": "gnucobol-nonconformance", "citation": "§2002:13.16.14.3 GR5", "defects": ["PB8868", "PB8891"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 13.16.12@2002-CODE-clause"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 13.16.12@2002-CODE-clause"}}}

@@ -128,7 +128,7 @@ internal static class OperandPositions
         "PERFORM VARYING / AFTER with an index-name FROM", "the varied identifier", "§2023:14.9.28.3 SR5a",
         "an integer data item",
         OperandClasses.IntegerItem, DiagnosticCatalog.PerformVaryingOperandRule, Rule2002: "§2002:14.8.27.2 SR6a", Rule2014: "§2014:14.9.27.2 SR6a",
-        Rule1985: "§1985:VI.6.21.3 SR7a");
+        Rule1985: "§1985:VI.6.21.3 SR8a");
 
     /// <summary>ISO §2023:14.9.51.3 SR14 — WRITE … ADVANCING identifier-2. The brace's OTHER
     /// alternative, integer-1 (SR15 — "positive or zero"), is a literal and is screened beside this row by

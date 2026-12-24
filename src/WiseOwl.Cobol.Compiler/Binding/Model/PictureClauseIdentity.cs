@@ -87,13 +87,14 @@ public sealed record PictureClauseIdentity(string CharacterString, string? Curre
 
     /// <summary>The identity as a reader spells it, one phrase per fact (<c>ActivationDescription.ClausePhrases</c>,
     /// never compared — <see cref="Key"/> is): the PICTURE clause, a run of four or more of one symbol written with
-    /// its repetition count (<c>9(6)</c>, <c>X(10)</c>); the currency string the source element's CURRENCY SIGN clause
-    /// gives its currency symbol; DECIMAL-POINT IS COMMA when the clause is in effect for it; and the EDITING phrase.
-    /// Equal keys have equal phrases, so a refusal never names a difference the identity does not hold; two EDITING
-    /// phrases are named by presence only.</summary>
+    /// its repetition count (<c>9(6)</c>, <c>X(10)</c>), and a currency symbol written <c>$</c> and said to be one: two
+    /// clauses that write one currency string with two symbols are the same clause, so neither symbol can be the phrase's;
+    /// the currency string the source element's CURRENCY SIGN clause gives its currency symbol; DECIMAL-POINT IS COMMA when
+    /// the clause is in effect for it; and the EDITING phrase. Equal keys have equal phrases, so a refusal never names a
+    /// difference the identity does not hold; two EDITING phrases are named by presence only.</summary>
     public IEnumerable<string> Phrases()
     {
-        yield return "PICTURE " + Spelled(CharacterString);
+        yield return "PICTURE " + Spelled(CharacterString) + (CurrencyString is null ? "" : " ($ stands for the currency symbol)");
         if (CurrencyString is not null) yield return $"CURRENCY SIGN IS \"{CurrencyString}\"";
         if (DecimalPointIsComma is true) yield return "DECIMAL-POINT IS COMMA";
         if (Editing is not null) yield return "EDITING";

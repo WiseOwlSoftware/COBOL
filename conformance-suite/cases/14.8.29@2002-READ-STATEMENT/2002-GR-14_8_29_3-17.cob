@@ -1,62 +1,47 @@
-      *>--- conformance-case
-      *> id: 2002-GR-14_8_29_3-17
-      *> rules: [2002-GR-14.8.29.3-17]
-      *> accept: [2002]
-      *> requires: [A.3-39]
-      *> source-format: fixed
-      *>---
-      *> §2002:14.8.29.3 GR17 (READ statement). An output test: the
-      *> program must translate and run at 2002 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by the review pass of the suite-2002 stage
-      *> 1 (kb/Work PB7257), its verdict on the earlier test
-      *> IMPLEMENTOR: GR17: if PREVIOUS is specified the file shall be a
-      *> single reel/unit mass storage file; GR18d: PREVIOUS selects the
-      *> record less than the file position indicator; what the text
-      *> leaves to the implementor, which this test does not show: B.3
-      *> item 25: 'The PREVIOUS phrase of the READ statement ... are
-      *> dependent on the capability of the operating environment to
-      *> access records in a reverse order.' Whether READ PREVIOUS can
-      *> work at all is left to the processor (WiseOwl COBOL's
-      *> determination: docs/CONFORMANCE.md row 2002-DOC-B.3-25); by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. RDPREV.
-       ENVIRONMENT DIVISION.
-       INPUT-OUTPUT SECTION.
-       FILE-CONTROL.
-           SELECT RFILE ASSIGN TO "RDPREVF"
-               ORGANIZATION IS RELATIVE
-               ACCESS MODE IS DYNAMIC
-               RELATIVE KEY IS WS-KEY
-               FILE STATUS IS WS-STAT.
-       DATA DIVISION.
-       FILE SECTION.
-       FD  RFILE.
-       01  RREC PIC X(5).
-       WORKING-STORAGE SECTION.
-       01  WS-KEY  PIC 9(4).
-       01  WS-STAT PIC XX.
-       PROCEDURE DIVISION.
-       MAIN-PARA.
-           OPEN OUTPUT RFILE
-           MOVE 1 TO WS-KEY
-           MOVE "AAAAA" TO RREC
-           WRITE RREC
-           MOVE 2 TO WS-KEY
-           MOVE "BBBBB" TO RREC
-           WRITE RREC
-           MOVE 3 TO WS-KEY
-           MOVE "CCCCC" TO RREC
-           WRITE RREC
-           CLOSE RFILE
-           OPEN INPUT RFILE
-           READ RFILE NEXT
-           DISPLAY RREC
-           READ RFILE NEXT
-           DISPLAY RREC
-           READ RFILE PREVIOUS
-           END-READ
-           DISPLAY "PREVIOUS ACCEPTED"
-           CLOSE RFILE
-           STOP RUN.
+*>--- conformance-case
+*> id: 2002-GR-14_8_29_3-17
+*> rules: [2002-GR-14.8.29.3-17, 2014-GR-14.9.29.3-18, GR-14.9.30.4-20]
+*> accept: {from: 2002}
+*> requires: [A.3-39]
+*> source-format: free
+*>---
+*> §2002:14.8.29.3 GR17: "If the PREVIOUS phrase is specified, the physical file associated with the file connector
+*> referenced by file-name-1 shall be a single reel/unit mass storage file." The relative file of this program is such a
+*> file. After a random READ statement of record 3, READ PREVIOUS gives record 2, record 1 and then the at end
+*> condition, status 10. That a file of several reels or units, or one that is no mass storage file, may not be read so
+*> is a condition on the file, which no program sets up portably.
+*> A compiler that refuses the phrase for a file on one mass storage volume, reads forwards or gives the current record
+*> again displays other lines.
+*> The later texts have the same rule: §2014:14.9.29.3 GR18, §2023:14.9.30.4 GR20.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. PREVMS.
+ENVIRONMENT DIVISION.
+INPUT-OUTPUT SECTION.
+FILE-CONTROL.
+    SELECT RELF ASSIGN TO "PREVMS.DAT" ORGANIZATION IS RELATIVE
+        ACCESS MODE IS DYNAMIC RELATIVE KEY IS K FILE STATUS IS ST.
+DATA DIVISION.
+FILE SECTION.
+FD RELF.
+01 R PIC X(5).
+WORKING-STORAGE SECTION.
+01 K PIC 9(4).
+01 ST PIC XX.
+PROCEDURE DIVISION.
+MAIN-P.
+    OPEN OUTPUT RELF
+    MOVE 1 TO K MOVE "AAAAA" TO R WRITE R END-WRITE
+    MOVE 2 TO K MOVE "BBBBB" TO R WRITE R END-WRITE
+    MOVE 3 TO K MOVE "CCCCC" TO R WRITE R END-WRITE
+    CLOSE RELF
+    OPEN INPUT RELF
+    MOVE 3 TO K
+    READ RELF END-READ
+    DISPLAY "RANDOM   " ST " " R
+    READ RELF PREVIOUS RECORD END-READ
+    DISPLAY "PREVIOUS " ST " " R
+    READ RELF PREVIOUS RECORD END-READ
+    DISPLAY "PREVIOUS " ST " " R
+    READ RELF PREVIOUS RECORD AT END DISPLAY "AT END   " ST END-READ
+    CLOSE RELF
+    STOP RUN.

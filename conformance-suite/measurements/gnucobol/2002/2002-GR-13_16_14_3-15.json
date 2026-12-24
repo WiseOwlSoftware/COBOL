@@ -1,1 +1,1 @@
-{"verdict": "PASS", "versions": {"3.3-dev r5825": {"verdict": "PASS"}, "4.0-early-dev r5825": {"verdict": "PASS"}}}
+{"verdict": "FAIL", "bucket": "output: 13.16.14@2002-COLUMN-CLAUSE", "cause": "gnucobol-nonconformance", "citation": "§2002:14.8.10.3 GR12", "defects": ["PB9085"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 13.16.14@2002-COLUMN-CLAUSE"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 13.16.14@2002-COLUMN-CLAUSE"}}}

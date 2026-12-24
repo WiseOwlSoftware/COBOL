@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> Constant entries written in the COMMUNICATION SECTION after a
       *> CD entry, where the 2002 data division format places them
@@ -54,6 +53,7 @@
        01  W-7 PIC 99 VALUE 7.
        01  W-ABC PIC X(3) VALUE "ABC".
        01  KD CONSTANT AS 4.
+       01  W-N-E PIC Z9.
        COMMUNICATION SECTION.
        CD  CDOUT FOR OUTPUT
            DESTINATION COUNT IS DC
@@ -75,14 +75,16 @@
            03  EL COLUMN 1 PIC X(5) VALUE "ABCDE".
        PROCEDURE DIVISION.
            MOVE K1 TO W-N
-           DISPLAY "K1=" W-N
+           MOVE W-N TO W-N-E
+           DISPLAY "K1=" W-N-E
            IF W-7 = K1
                DISPLAY "K1-EQ-7"
            ELSE
                DISPLAY "K1-NE-7"
            END-IF
            MOVE FUNCTION LENGTH(CR-A) TO W-N
-           DISPLAY "LEN-CR-A=" W-N
+           MOVE W-N TO W-N-E
+           DISPLAY "LEN-CR-A=" W-N-E
            MOVE K6 TO W-X
            DISPLAY "K6=" W-X
            MOVE K4 TO W-C
@@ -93,7 +95,9 @@
                DISPLAY "K4-NE-ABC"
            END-IF
            MOVE KD TO W-N
-           DISPLAY "KD=" W-N
+           MOVE W-N TO W-N-E
+           DISPLAY "KD=" W-N-E
            MOVE KE TO W-N
-           DISPLAY "KE=" W-N
+           MOVE W-N TO W-N-E
+           DISPLAY "KE=" W-N-E
            STOP RUN.

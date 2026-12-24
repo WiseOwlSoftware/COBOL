@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-IV.4.4.4-1",
  "rule-digest": "8306ab139b35",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#sentence; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#statementBlock; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#statement; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#ifStatement; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#conditionalPhrases; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#searchStatement; src/WiseOwl.Cobol.Frontend/Parsing/ConditionalPhrases.cs#ConditionalPhraseAssociation",
  "test-ref": "conformance:cases/14.5.3.2-Explicit-scope-termination/l1c31_scope_termination; conformance:cases/14.5.3.2-Explicit-scope-termination/l1_if_nested_else_endif_match; conformance:cases/14.5.3.3-Implicit-scope-termination/pb3830_phrase_association; conformance:cases/14.5.3.3-Implicit-scope-termination/pb3830_phrase_format_selectors",
+ "notes": "§1985:IV.4.4.4 GR1: \"At the end of any sentence, the separator period which terminates the scope of all previous statements not yet terminated.\" Observed at --std 85: one period ended two open IF statements, the next sentence ran unconditionally. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (GR-14.5.3.3-1, GR-14.5.3.3-2, GR-14.5.3.3-3, GR-14.5.3.3-4).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

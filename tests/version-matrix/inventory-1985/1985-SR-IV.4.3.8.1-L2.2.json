@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-IV.4.3.8.1-L2.2",
  "rule-digest": "7515fa974d45",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/QualifierChains.cs#QualifierWalk; src/WiseOwl.Cobol.Compiler/Binding/CounterResolver.cs#SumCounterFor",
  "test-ref": "conformance:cases/8.4.2.2-Qualification/pb567_condition_name_qualification; conformance:cases/8.4.2.2-Qualification/qualified_unique_match",
+ "notes": "§1985:IV.4.3.8.1 SRL2.2: \"A name can be qualified even though it does not need qualification; if there is more than one combination of qualifiers that ensures ...\" Observed at --std 85: unneeded and partial qualifier sets gave the same items. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (SR-8.4.2.2.3-2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

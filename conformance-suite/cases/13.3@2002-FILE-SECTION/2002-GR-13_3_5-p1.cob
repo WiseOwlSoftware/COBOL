@@ -3,7 +3,6 @@
       *> rules: [2002-GR-13.3.5-p1, 2014-GR-13.4.5-p1]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.3.5 p1 (File section). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines
@@ -13,6 +12,11 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SDTEST2.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. SUITE-COMPUTER
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT SORT-FILE ASSIGN TO "SORTWK".

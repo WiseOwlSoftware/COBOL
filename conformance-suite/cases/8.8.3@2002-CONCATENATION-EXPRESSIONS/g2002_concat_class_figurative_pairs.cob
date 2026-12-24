@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.8.3.3 GR1 - the class of a concatenation is a) that of
       *> the other operand when one operand is a figurative constant, b)
@@ -44,9 +43,21 @@
        PROCEDURE DIVISION.
        MAIN-PARA.
            DISPLAY "C1=[" W-AC "]".
-           DISPLAY "C2=[" W-NC "]".
-           DISPLAY "A1=[" W-NQ "]".
-           DISPLAY "A2=[" W-QN "]".
+           IF W-NC = N"AB"
+               DISPLAY "C2=[AB]"
+           ELSE
+               DISPLAY "NOT C2=[AB]"
+           END-IF.
+           IF W-NQ = N"X"""
+               DISPLAY "A1=[X""]"
+           ELSE
+               DISPLAY "NOT A1=[X""]"
+           END-IF.
+           IF W-QN = N"""X"
+               DISPLAY "A2=[""X]"
+           ELSE
+               DISPLAY "NOT A2=[""X]"
+           END-IF.
            DISPLAY "A3=[" W-AZ "]".
            DISPLAY "B1=[" F-FF "]".
            DISPLAY "C3=[" F-NC "]".

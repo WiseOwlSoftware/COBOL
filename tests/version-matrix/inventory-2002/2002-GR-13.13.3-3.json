@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-13.13.3-3",
  "rule-digest": "56c62b78f18b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportOperandBinder.cs#EntryRepetitions; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportOperandBinder.cs#ScreenRepeatingOperandCount",
  "test-ref": "conformance:cases/13.15-Report-group-description/pb565_report_vertical_repetition; conformance:cases/13.15-Report-group-description/pb565_report_repeating_entry",
+ "notes": "§2002:13.13.3 GR3: \"An entry that contains either an OCCURS clause or a LINE or COLUMN clause with more ...\" Observed: OCCURS, multiple LINE and multiple COLUMN entries and their nesting printed integer-2 (or operand-count) repetitions; items below a repeating entry repeat with it.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

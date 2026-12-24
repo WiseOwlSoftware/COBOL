@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-XIII.4.7.3-1",
  "rule-digest": "acdbacb16e0b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#BindTerminate",
  "test-ref": "conformance:cases/XIII.4.7@1985-TERMINATE-STATEMENT/g85_f31_04",
+ "notes": "§1985:XIII.4.7.3 SR1 \"Report-name-1 must be defined by a report description entry in the Report ...\". Observed at 85: a detail name and a data item refused. The named suite cases were run at 85 and pass. The code location is that of the linked rule (SR-14.9.46.3-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

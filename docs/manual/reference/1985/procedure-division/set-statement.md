@@ -222,7 +222,7 @@ TRACE OFF
 ## Proven by
 
 <!-- generated:proven-by -->
-22 conformance-suite test(s) name a rule of this entry in their header:
+25 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.39-SET/pb6119-set-index-no-sending-operand`
 - `conformance-suite/cases/14.9.39-SET/pb8120_set_condition_name_order`
@@ -245,5 +245,8 @@ TRACE OFF
 - `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/pb5978-set-integer-item-cites-gr3c-85`
 - `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/pb7030_set_operand_kinds_85`
 - `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/pb7773-set-to-operand-due-85`
+- `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/r85-set-of-a-switch-by-its-implementor-name`
+- `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/r85-set-to-true-of-a-data-item`
+- `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/r85-set-to-true-of-a-switch-condition`
 - `conformance-suite/wiseowl/cases/VI.6.3.1.4@1985-Switch-status-condition/w85_pb7151_pin_switch_status`
 <!-- /generated:proven-by -->

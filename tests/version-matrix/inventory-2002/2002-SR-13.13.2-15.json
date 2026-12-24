@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-13.13.2-15",
  "rule-digest": "d4a9753242f3",
- "test-ref": "conformance:cases/13.15-Report-group-description/pb853-report-justified-without-column",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryScreens.cs#ScreenReportEntryClausePresence",
+ "test-ref": "conformance:cases/13.15-Report-group-description/pb853-report-justified-without-column; conformance:cases/13.13@2002-REPORT-GROUP-DESCRIPTION-ENTRY/suite02-justified-without-column-control; conformance:cases/13.13@2002-REPORT-GROUP-DESCRIPTION-ENTRY/suite02-justified-without-column-flagged",
+ "notes": "§2002:13.13.2 SR15: \"If BLANK WHEN ZERO or JUSTIFIED is specified, a COLUMN clause shall also be specified.\" Observed: 1 legal form(s) accepted (bwzcol), 2 illegal form(s) refused (bwznocol, justnocol; COBOL2247).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

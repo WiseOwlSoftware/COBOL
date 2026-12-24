@@ -1,8 +1,10 @@
 {
  "rule-id": "2002-GR-7.2.17.3-4",
  "rule-digest": "9e1b80626d2c",
- "test-ref": "conformance:cases/7.3.21-PROPAGATE/GR-7_3_21_4-4",
- "notes": "retired-witness: conformance:cases/7.3.21-PROPAGATE/l1c21_propagate_default_off (its condition is nonfatal and is propagated under neither state, so it cannot fail)",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/PropagateDirectiveProcessor.cs#Process; src/WiseOwl.Cobol.Lowering/EcEmitter.cs#EcEmitter",
+ "test-ref": "conformance:cases/7.3.21-PROPAGATE/GR-7_3_21_4-4; conformance:cases/7.3.21-PROPAGATE/l1c21_propagate_default_off",
+ "notes": "§2002:7.2.17.3 GR4: \"The default for a compilation group is PROPAGATE OFF\". Observed at --std 2002: after ON the caller handles the exception, after OFF and by default the run unit ends in the called program. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (GR-7.3.21.4-4). retired-witness: conformance:cases/7.3.21-PROPAGATE/l1c21_propagate_default_off (its condition is nonfatal and is propagated under neither state, so it cannot fail)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-12.2.5.2-1",
  "rule-digest": "ce36947e08d3",
- "test-ref": "conformance:cases/12.3.6-OBJECT-COMPUTER/pb1082-pcs-undeclared-alphabet; conformance:cases/12.3.6-OBJECT-COMPUTER/pb1082-pcs-class-name-is-no-alphabet",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.cs#ResolveProgramCollating; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.cs#BindSpecialNames; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Alphabets.cs#CollatingAlphabetFault",
+ "test-ref": "conformance:cases/12.3.6-OBJECT-COMPUTER/pb1082-pcs-undeclared-alphabet; conformance:cases/12.3.6-OBJECT-COMPUTER/pb1082-pcs-class-name-is-no-alphabet; conformance:cases/12.2.5@2002-OBJECT-COMPUTER-PARAGRAPH/2002-SR-12_2_5_2-1",
+ "notes": "§2002:12.2.5.2 SR1: \"Alphabet-name-1 shall reference an alphabet that defines an alphanumeric collating sequence\". Observed at --std 2002: a national alphabet is refused with COBOL5989. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (SR-12.3.6.3-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

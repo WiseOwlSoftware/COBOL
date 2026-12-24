@@ -6,7 +6,6 @@
 *> constructs: [format-clause-2002, select-when-clause-2002]
 *> requires: [A.3-23]
 *> source-format: free
-*> portable: unverified
 *>---
 *> ISO/IEC 1989:2023 13.18.51 (ISO/IEC 1989:2002 13.16.49) SELECT WHEN clause. "The condition-name condition specified in a SELECT WHEN clause is
 *> evaluated for each record description entry, in the order the record description entries are written, until the evaluation is true. When the

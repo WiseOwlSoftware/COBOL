@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.27.4-20",
  "rule-digest": "e125c0c7af62",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#EmitOverflow",
  "test-ref": "conformance:cases/14.9.48-UNSTRING/l1c35_unstring_not_on_overflow",
+ "notes": "§1985:VI.6.27.4 GR20: Without an overflow condition control goes to the end; the suite test shows NOT ON OVERFLOW taken.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,0 +1,27 @@
+---
+title: Limits of the compiler
+description: How long an expression may be and how deep statements may nest before the compiler refuses the source.
+sidebar:
+  order: 12
+---
+
+The standard sets no limit on the length of an expression or on the depth of nested statements. WiseOwl COBOL sets the
+limits below, on every back end and at every edition. They are far above what a person writes; a program that generates
+COBOL can reach them.
+
+| What | The most |
+|---|---|
+| Operators in one expression or condition, counting those inside its parentheses, subscripts and function arguments | 8,000 |
+| Operands written in one ADD or SUBTRACT statement | 8,000 |
+| Statements, conditions, expressions and signs nested inside each other | 4,000 |
+
+Each pair of parentheses round an expression or a condition is one level of nesting, and so is each statement that is
+written inside another one, such as an IF inside an IF or an ELSE IF. A sign before a parenthesis is a level of its own.
+
+A source that passes a limit is refused with [COBOL9743](../../reference/diagnostics/cobol9743/), which names the limit
+and the place where it is passed. The compiler reads nothing after that place, so it reports no other error of the source
+until this one is gone.
+
+To stay below a limit, divide the statement. A sum of 20,000 terms is three COMPUTE statements that each add to one
+item; nested statements go into a paragraph that is performed. An expression of thousands of operators also compiles
+slowly, so dividing it is worthwhile before the limit is reached.

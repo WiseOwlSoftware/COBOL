@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-14.8.27.2-7",
  "rule-digest": "47f8927a38ba",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/PerformVaryingBinder.cs#CheckVaryingOperandRules; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/PerformVaryingBinder.cs#ParseLiteral; src/WiseOwl.Cobol.Frontend/Expressions/CtNumeric.cs#TryParseLiteral",
  "test-ref": "conformance:cases/14.9.28-PERFORM/pb432-varying-operand-rules; conformance:cases/14.9.28-PERFORM/pb7980-varying-by-float-zero; conformance:cases/14.9.28-PERFORM/pb7980_varying_31_digit_literals",
+ "notes": "§2002:14.8.27.2 SR7 \"The literal in the BY phrase shall not be zero.\" Observed at 2002: BY 0, ZERO, -0.0 (in AFTER) and a zero constant are refused COBOL2120; an item of value 0 compiles. Link right: SR-14.9.28.3-6 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

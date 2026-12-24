@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-XI.4.4.3-10",
  "rule-digest": "dbb3519c53a1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#RecordSizeRange; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#ScreenTransferRecordSizes",
  "test-ref": "conformance:cases/14.9.24-MERGE/pb995_sort_merge_record_size_ranges",
+ "notes": "§1985:XI.4.4.3 SR10: \"If the GIVING phrase is specified and the file referenced by file-name-3 contains variable length records, the size of the records ...\" Observed at --std 85: a GIVING file with a large enough record accepted, a 4-character file for a 6-character sort record refused. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (SR-14.9.40.3-11).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

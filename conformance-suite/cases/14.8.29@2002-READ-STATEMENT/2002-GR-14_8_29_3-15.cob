@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.29.3-15]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.29.3 GR15 (READ statement). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
@@ -27,13 +26,14 @@
        WORKING-STORAGE SECTION.
        01  WS-KEY  PIC 9(4).
        01  WS-STAT PIC XX.
-       01  WS-ERR  PIC X VALUE "N".
        PROCEDURE DIVISION.
        DECLARATIVES.
        ERR-SEC SECTION.
            USE AFTER STANDARD EXCEPTION PROCEDURE ON RFILE.
        ERR-PARA.
-           MOVE "Y" TO WS-ERR.
+           DISPLAY WS-STAT
+           DISPLAY "USE PROCEDURE"
+           STOP RUN.
        END DECLARATIVES.
        MAIN-SEC SECTION.
        MAIN-PARA.
@@ -51,7 +51,6 @@
            DISPLAY WS-STAT
            READ RFILE NEXT RECORD
            END-READ
-           DISPLAY WS-STAT
-           DISPLAY WS-ERR
+           DISPLAY "RECORD READ"
            CLOSE RFILE
            STOP RUN.

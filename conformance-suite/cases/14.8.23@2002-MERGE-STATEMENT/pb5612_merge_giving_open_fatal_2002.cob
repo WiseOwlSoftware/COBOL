@@ -1,10 +1,10 @@
 *>--- conformance-case
 *> id: pb5612_merge_giving_open_fatal_2002
 *> rules: [2002-GR-14.8.23.3-12, 2014-GR-14.9.23.3-12,
-*>    2014-GR-14.6.12.1.5-T14.119]
+*>    2014-GR-14.6.12.1.5-T14.119, 2002-GR-14.5.12.1.5-T14.108]
 *> accept: [2002, 2014]
+*> requires: [A.3-46]
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB5612 (VCR row 7.133). §2002:14.8.23.3 GR12 (cite.py --check): "If the file is in an open mode, the EC-SORT-MERGE-FILE-OPEN exception condition is set to exist and the execution of the MERGE statement terminates".
 *> Here the MERGE names MO1, the GIVING file, while the program holds it open. EC-SORT-MERGE-FILE-OPEN is Fatal (Table 14) and
@@ -17,6 +17,11 @@
 IDENTIFICATION DIVISION.
 PROGRAM-ID. PB5612MG2.
 ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. SUITE-COMPUTER
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1.
 INPUT-OUTPUT SECTION.
 FILE-CONTROL.
     SELECT SW ASSIGN TO "pb5612_merge_giving_open_fatal_2002-w.srt".

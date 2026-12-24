@@ -5,20 +5,17 @@
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *>---
-      *> §2002:A.1.2.2 SR6 (Communication description entry). An output
-      *> test: the program must translate and run at 2002 and DISPLAY
-      *> exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from written and run by the review pass of the
-      *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
-      *> test IMPLEMENTOR: SR6: data-names shall be unique within the CD
-      *> entry; any data-name may be replaced by FILLER. The series maps
-      *> IN-QUEUE, IN-LEN and IN-STAT to X(12), 9(4) and XX; what the
-      *> text leaves to the implementor, which this test does not show:
-      *> The CD entry belongs to the communication facility of Annex A,
-      *> an optional element an implementation may omit, so its
-      *> acceptance is not required. DISPLAY of the unedited numeric
-      *> IN-LEN has an implementor-defined device form; by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:A.1.2.2 SR6: "Data-name-1, data-name-2, data-name-3,
+      *> data-name-4, data-name-5, data-name-6, data-name-7,
+      *> data-name-8, data-name-9, data-name-10, and data-name-11 shall
+      *> be unique within the CD entry. Within this series any
+      *> data-name may be replaced by the reserved word FILLER." The
+      *> legal side: the entry has three different data-names and
+      *> FILLER in the other eight places, and each item keeps its own
+      *> value. A compiler that refuses FILLER in the series, or that
+      *> gives two items the same position, fails or prints another
+      *> line. The test 2002-SR-A_1_2_2-6-2 holds the refusal of a
+      *> data-name used twice.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CDTEST.
        DATA DIVISION.

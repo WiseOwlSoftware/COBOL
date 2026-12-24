@@ -553,8 +553,7 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
                 for (int vr = 0; vr < valueRaws.Count; vr++)
                     valueRaws[vr] = _d.ValueLiterals.ScreenValueLiteral(pic, valueRaws[vr],
                         $"RD '{model.DisplayName}' entry '{entryName ?? "FILLER"}'",
-                        ValueSubject.ForElementary(pic, isDynamicLength: false, isAnyLength: false,
-                            implicitPicture: picText is null));
+                        ValueSubject.ForReportEntry(pic, implicitPicture: picText is null));
                 // §2023:13.18.53.3 SR3 — "If arithmetic-expression-1 or the ROUNDED phrase is specified, the entry
                 // shall define either a numeric data item or a numeric-edited data item." The receiving operand
                 // of GR2's implicit COMPUTE is this printable item.

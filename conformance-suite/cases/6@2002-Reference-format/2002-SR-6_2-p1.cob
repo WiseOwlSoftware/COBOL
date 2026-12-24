@@ -4,19 +4,14 @@
       *> accept: [2002]
       *> source-format: fixed
       *>---
-      *> §2002:6.2 p1 (Reference format). An output test: the program
-      *> must translate and run at 2002 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. Placed from
-      *> written and run by the review pass of the suite-2002 stage 1
-      *> (kb/Work PB7257), its verdict on the earlier test IMPLEMENTOR:
-      *> Figure 1: sequence number 1-6, indicator area 7, program-text
-      *> area from 8 to margin R; '*' in the indicator area makes a
-      *> comment line, discarded (6.4 GR2); what the text leaves to the
-      *> implementor, which this test does not show: 6.2 p5: 'The
-      *> rightmost character position of the program-text area is a
-      *> fixed position defined by the implementor.' Whether "BAD" in
-      *> column 73 is ignored or is program text, a syntax error, is
-      *> left open; by scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:6.2 p1: "The format of a fixed-form reference format
+      *> line is depicted in Figure 1 — Fixed-form reference format."
+      *> Each line of the program has a sequence number in columns 1 to
+      *> 6, the indicator in column 7, and its text from column 8 or
+      *> 12. The line with an asterisk in column 7 holds a DISPLAY
+      *> statement that is comment text. A compiler that reads the
+      *> sequence number area as text, or that does not take column 7
+      *> as the indicator, refuses the program or prints COMMENT.
 000100 IDENTIFICATION DIVISION.
 000200 PROGRAM-ID. REFFMT.
 000300 PROCEDURE DIVISION.

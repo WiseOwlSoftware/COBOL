@@ -3,27 +3,56 @@
       *> rules: [2002-GR-14.8.21.3-3]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2002:14.8.21.3 GR3 (INSPECT statement). An output test: the
-      *> program must translate and run at 2002 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:14.8.21.3 GR3 b): an unsigned numeric or
+      *> numeric-edited item "is inspected as though it had been
+      *> redefined as alphanumeric": 12021 holds two 2s, and 7.5 in
+      *> ZZ9.99 is two spaces, 7, a point, 50. GR3 d): a signed
+      *> numeric item "is inspected as though it had been moved to an
+      *> unsigned numeric data item with length equal to the length
+      *> of the signed item excluding any separate sign position", so
+      *> -1201 is the four characters 1201 whatever its sign's place:
+      *> two 1s, four characters, no hyphen. A compiler that inspects
+      *> the stored bytes counts the separate sign, or misses the
+      *> last 1 of the item whose sign is held in that digit.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. INSPGR3.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-NUM PIC 9(5) VALUE 12021.
-       01 WS-CNT PIC 9(2) VALUE 0.
+       01 WS-ED  PIC ZZ9.99.
        01 WS-S   PIC S9(4) VALUE -1201.
-       01 WS-E   PIC -9(4).
-       01  WS-CNT-E PIC Z9.
+       01 WS-L   PIC S9(4) SIGN LEADING SEPARATE VALUE -1201.
+       01 C1 PIC 9 VALUE 0.
+       01 C2 PIC 9 VALUE 0.
+       01 C3 PIC 9 VALUE 0.
+       01 E1 PIC X.
+       01 E2 PIC X.
+       01 E3 PIC X.
        PROCEDURE DIVISION.
-           INSPECT WS-NUM TALLYING WS-CNT FOR ALL "2".
-           MOVE WS-CNT TO WS-CNT-E
-           DISPLAY WS-CNT-E.
-           INSPECT WS-S REPLACING ALL "1" BY "3".
-           MOVE WS-S TO WS-E.
-           DISPLAY WS-E.
+       MAIN-PARA.
+           INSPECT WS-NUM TALLYING C1 FOR ALL "2"
+           MOVE C1 TO E1
+           DISPLAY "UNSIGNED " E1
+           MOVE 7.5 TO WS-ED
+           MOVE 0 TO C1
+           INSPECT WS-ED TALLYING C1 FOR ALL " " C2 FOR ALL "."
+           MOVE C1 TO E1
+           MOVE C2 TO E2
+           DISPLAY "EDITED " E1 " " E2
+           MOVE 0 TO C1 C2 C3
+           INSPECT WS-S TALLYING C1 FOR ALL "1"
+           INSPECT WS-S TALLYING C2 FOR CHARACTERS
+           INSPECT WS-S TALLYING C3 FOR ALL "-"
+           PERFORM SHOW
+           MOVE 0 TO C1 C2 C3
+           INSPECT WS-L TALLYING C1 FOR ALL "1"
+           INSPECT WS-L TALLYING C2 FOR CHARACTERS
+           INSPECT WS-L TALLYING C3 FOR ALL "-"
+           PERFORM SHOW
            STOP RUN.
+       SHOW.
+           MOVE C1 TO E1
+           MOVE C2 TO E2
+           MOVE C3 TO E3
+           DISPLAY "SIGNED " E1 " " E2 " " E3.

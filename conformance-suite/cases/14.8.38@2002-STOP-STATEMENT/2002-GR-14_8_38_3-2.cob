@@ -1,25 +1,14 @@
       *>--- conformance-case
       *> id: 2002-GR-14_8_38_3-2
-      *> rules: [2002-GR-14.8.38.3-2, 2014-FMT-14.9.38.1]
+      *> rules: [2002-FMT-14.8.38.1, 2014-FMT-14.9.38.1]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
-      *> §2002:14.8.38.3 GR2 (STOP statement). An output test: the
-      *> program must translate and run at 2002 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by the review pass of the suite-2002 stage
-      *> 1 (kb/Work PB7257), its verdict on the earlier test
-      *> IMPLEMENTOR: GR2: ERROR phrase means the OS 'will indicate an
-      *> error termination ... if such a capability exists'; GR6:
-      *> execution of the run unit terminates. DISPLAY can show only
-      *> GR6; what the text leaves to the implementor, which this test
-      *> does not show: 'if such a capability exists within the
-      *> operating system' leaves whether and how error termination is
-      *> indicated to the processor; GR5 makes constraints on the STATUS
-      *> value implementor-defined. The test also DISPLAYs unedited
-      *> numeric WS-COUNT (WiseOwl COBOL's determination:
-      *> docs/CONFORMANCE.md row 2002-DOC-B.3-31); by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:14.8.38.1, the STOP statement with the ERROR phrase and
+      *> no STATUS phrase. The program compiles, and the statement ends
+      *> the run unit: the paragraph after it does not run. A compiler
+      *> that refuses the phrase, or that goes on, fails. The later
+      *> text has the same format: §2014:14.9.38.1.
 000100 IDENTIFICATION DIVISION.
 000200 PROGRAM-ID. STOPERR.
 000300 PROCEDURE DIVISION.

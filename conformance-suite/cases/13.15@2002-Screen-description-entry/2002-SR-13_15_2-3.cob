@@ -5,21 +5,10 @@
       *> requires: [A.4.2]
       *> source-format: fixed
       *>---
-      *> §2002:13.15.2 SR3 (Screen description entry). An output test:
-      *> the program must translate and run at 2002 and DISPLAY exactly
-      *> the lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by the review pass of the suite-2002 stage
-      *> 1 (kb/Work PB7257), its verdict on the earlier test
-      *> IMPLEMENTOR: SR3 (group): 'Level-number shall be a number from
-      *> 1 through 48.' The test's 48 entries are elementary, under SR5;
-      *> and DISPLAY WS-B shows an unedited numeric item; what the text
-      *> leaves to the implementor, which this test does not show: B.3:
-      *> 'the screen section ... dependent on the functionality of the
-      *> processor.' Whether a SCREEN SECTION is supported at all is
-      *> left open, so only acceptance of a level-48 group screen entry
-      *> can be shown (WiseOwl COBOL's determination:
-      *> docs/CONFORMANCE.md row 2002-DOC-B.3-1); by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:13.15.2 SR3: "Level-number shall be a number from 1
+      *> through 48." The legal side: a group screen item has
+      *> level-number 48. The test 2002-SR-13_15_2-3-2 holds the
+      *> refusal.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SCRLVL.
        DATA DIVISION.

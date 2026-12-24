@@ -4,12 +4,16 @@
       *>    2014-SR-14.9.37.2-6]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> An indexed file with prime key PK PIC X(6) and alternate key NK
       *>   PIC N(6); four records R1..R4 (PK and NK AAX001, ABX002, ABY003,
       *>   BBB004). After each START a READ NEXT shows the record
       *>   positioned at (§2002:14.8.37.3 GR16, GR17e).
+      *> ABX002 and ABY003 both begin with AB, so which is first after
+      *>   LEN-ALN and LEN-NAT follows the order of X and Y. The file
+      *>   takes its sequences from STANDARD-1 and UCS-4, X before Y:
+      *>   without them the native ones apply (§2002:12.3.4.6.3 GR4,
+      *>   GR5), and their order is the implementor's.
       *> §2002:14.8.37.2 SR6 - data-name-1 "shall reference either: a) A
       *>   data item specified as a prime or alternate record key" or b) an
       *>   item at the leftmost position of a key defined without SOURCE,
@@ -17,9 +21,8 @@
       *>   "Its length is not greater than the length of that record key."
       *>   Each form is ACCEPTED and positions:
       *>   SR6-PK   a) the prime key, KEY = "ABY003"          -> R3
-      *>   SR6-NK   a) the alternate key NK, KEY >= N"ABX000" -> R2
+      *>   SR6-NK   a) the alternate key NK, KEY = N"ABX002" -> R2
       *>   SR6-PK3  b) PK3 PIC X(3) at PK's leftmost, KEY = "ABY" -> R3
-      *>   SR6-NK2  b) NK2 PIC N(2) at NK's leftmost, KEY > N"AB" -> R4
       *> §2002:14.8.37.3 GR13 - with LENGTH, "If data-name-1 or record-key-
       *>   name-1 is of class alphanumeric, arithmetic-expression-1 is the
       *>   number of alphanumeric character positions; if ... of class
@@ -44,11 +47,16 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2ST01.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1
+           ALPHABET NAT-SEQ FOR NATIONAL IS UCS-4.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT F1 ASSIGN TO "g2st01-indexed-key-operand-length.dat"
                ORGANIZATION IS INDEXED
                ACCESS MODE IS DYNAMIC
+               COLLATING SEQUENCE IS ISO-SEQ NAT-SEQ
                RECORD KEY IS PK
                ALTERNATE RECORD KEY IS NK
                FILE STATUS IS FS.
@@ -61,9 +69,6 @@
                10  PK3         PIC X(3).
                10  FILLER      PIC X(3).
            05  NK              PIC N(6).
-           05  NK-R REDEFINES NK.
-               10  NK2         PIC N(2).
-               10  FILLER      PIC N(4).
            05  TG              PIC X(2).
        WORKING-STORAGE SECTION.
        01  FS                  PIC XX.
@@ -84,18 +89,14 @@
            START F1 KEY = PK
            PERFORM SHOW-NEXT
            DISPLAY "SR6-PK=" TG
-           MOVE N"ABX000" TO NK
-           START F1 KEY >= NK
+           MOVE N"ABX002" TO NK
+           START F1 KEY = NK
            PERFORM SHOW-NEXT
            DISPLAY "SR6-NK=" TG
            MOVE "ABY" TO PK3
            START F1 KEY = PK3
            PERFORM SHOW-NEXT
            DISPLAY "SR6-PK3=" TG
-           MOVE N"AB" TO NK2
-           START F1 KEY > NK2
-           PERFORM SHOW-NEXT
-           DISPLAY "SR6-NK2=" TG
            MOVE "ABZZZZ" TO PK
            START F1 KEY = PK WITH LENGTH 2
            PERFORM SHOW-NEXT

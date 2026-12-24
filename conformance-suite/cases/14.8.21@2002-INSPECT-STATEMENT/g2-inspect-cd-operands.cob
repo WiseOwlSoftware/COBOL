@@ -70,6 +70,30 @@
        01 TB PIC X(12) VALUE "ABCABCABCXYZ".
        01 LB PIC X(5) VALUE "AABBC".
        01 UF PIC X(6) VALUE "AABAAC".
+       01  CT-E1 PIC Z9.
+       01  CT-E2 PIC Z9.
+       01  CT-E3 PIC Z9.
+       01  CT-E4 PIC Z9.
+       01  CT-E5 PIC Z9.
+       01  CT-E6 PIC Z9.
+       01  CT-E7 PIC Z9.
+       01  CT-E8 PIC Z9.
+       01  CT-E9 PIC Z9.
+       01  CT-E10 PIC Z9.
+       01  NU-E PIC ZZZZ9.
+       01  CT-E11 PIC Z9.
+       01  CT-E12 PIC Z9.
+       01  CT-E13 PIC Z9.
+       01  CT-E14 PIC Z9.
+       01  CT-E15 PIC Z9.
+       01  CT-E16 PIC Z9.
+       01  W-NN-E PIC ZZZ9.
+       01  K1-E PIC Z9.
+       01  K2-E PIC Z9.
+       01  K3-E PIC Z9.
+       01  K4-E PIC Z9.
+       01  K5-E PIC Z9.
+       01  K6-E PIC Z9.
        COMMUNICATION SECTION.
        CD CDO FOR OUTPUT.
        01 CR.
@@ -111,11 +135,18 @@
            INSPECT S1 TALLYING CT (4) FOR LEADING IA AFTER INITIAL IB
            INSPECT S1 TALLYING CT (5) FOR LEADING IB
            INSPECT S1 TALLYING CT (6) FOR ALL IA AFTER INITIAL IZ
-           DISPLAY "T1 " CT (1) " " CT (2) " " CT (3) " " CT (4) " "
-               CT (5) " " CT (6)
+           MOVE CT (1) TO CT-E1
+           MOVE CT (2) TO CT-E2
+           MOVE CT (3) TO CT-E3
+           MOVE CT (4) TO CT-E4
+           MOVE CT (5) TO CT-E5
+           MOVE CT (6) TO CT-E6
+           DISPLAY "T1 " CT-E1 " " CT-E2 " " CT-E3 " " CT-E4 " "
+               CT-E5 " " CT-E6
            INSPECT S9 TALLYING CT (7) FOR ALL IB
                REPLACING ALL IB BY ISTAR
-           DISPLAY "T2 " CT (7) " " S9
+           MOVE CT (7) TO CT-E7
+           DISPLAY "T2 " CT-E7 " " S9
            INSPECT S2 REPLACING FIRST IA BY IZ
            INSPECT S3 REPLACING CHARACTERS BY ISTAR BEFORE INITIAL IC
            INSPECT S4 CONVERTING I6 TO I7 AFTER INITIAL ID
@@ -132,7 +163,10 @@
            INSPECT NL TALLYING CT (10) FOR ALL "-"
            INSPECT NL REPLACING ALL "0" BY "9"
            MOVE NL TO W-NL
-           DISPLAY "N1 " CT (8) " " W-NS " " CT (9) " " CT (10) " "
+           MOVE CT (8) TO CT-E8
+           MOVE CT (9) TO CT-E9
+           MOVE CT (10) TO CT-E10
+           DISPLAY "N1 " CT-E8 " " W-NS " " CT-E9 " " CT-E10 " "
                W-NL
            MOVE 12.5 TO NE
            MOVE "ABCD" TO AE
@@ -140,29 +174,39 @@
            INSPECT NE TALLYING CT (11) FOR ALL " "
                REPLACING ALL "." BY ","
            INSPECT AE REPLACING ALL " " BY "-"
-           DISPLAY "N2 " NU " " CT (11) " [" NE "] [" AE "]"
+           MOVE NU TO NU-E
+           MOVE CT (11) TO CT-E11
+           DISPLAY "N2 " NU-E " " CT-E11 " [" NE "] [" AE "]"
            INSPECT AL TALLYING CT (12) FOR ALL "B"
            INSPECT BO TALLYING CT (13) FOR ALL B"1"
            INSPECT BO REPLACING ALL B"0" BY B"1"
            INSPECT NA TALLYING CT (14) FOR ALL N"B"
-           DISPLAY "A1 " CT (12) " " CT (13) " " BO " " CT (14)
+           MOVE CT (12) TO CT-E12
+           MOVE CT (13) TO CT-E13
+           MOVE CT (14) TO CT-E14
+           DISPLAY "A1 " CT-E12 " " CT-E13 " " BO " " CT-E14
            MOVE N"ABCD" TO NX
            INSPECT NX TALLYING CT (15) FOR ALL N" "
                REPLACING ALL N" " BY N"-"
            MOVE "NO" TO W-NX
            IF NX = N"AB-CD" MOVE "OK" TO W-NX END-IF
-           DISPLAY "A2 " CT (15) " " W-NX
+           MOVE CT (15) TO CT-E15
+           DISPLAY "A2 " CT-E15 " " W-NX
            INSPECT NN TALLYING CT (16) FOR ALL N1
            INSPECT NN REPLACING ALL N1 BY N7
            MOVE NN TO W-NN
            INSPECT SN REPLACING ALL N1 BY N7
            MOVE "NO" TO W-SN
            IF SN = -7207 MOVE "OK" TO W-SN END-IF
-           DISPLAY "A3 " CT (16) " " W-NN " " W-SN
+           MOVE CT (16) TO CT-E16
+           MOVE W-NN TO W-NN-E
+           DISPLAY "A3 " CT-E16 " " W-NN-E " " W-SN
            INSPECT T TALLYING K1 FOR ALL "ABC" BEFORE INITIAL "X"
                               K2 FOR CHARACTERS AFTER INITIAL "C"
                                      LEADING "A"
-           DISPLAY "F1 " K1 " " K2
+           MOVE K1 TO K1-E
+           MOVE K2 TO K2-E
+           DISPLAY "F1 " K1-E " " K2-E
            INSPECT T REPLACING CHARACTERS BY "-" AFTER INITIAL "Y"
                                ALL "A" BY "a"
                                LEADING "a" BY "b"
@@ -171,12 +215,15 @@
            MOVE 0 TO K1
            INSPECT T TALLYING K1 FOR ALL "B"
                      REPLACING ALL "B" BY "8"
-           DISPLAY "F3 " K1 " " T
+           MOVE K1 TO K1-E
+           DISPLAY "F3 " K1-E " " T
            INSPECT T CONVERTING "abc" TO "XYZ" BEFORE INITIAL "-"
            DISPLAY "F4 " T
            INSPECT U TALLYING K3 FOR ALL "B" "C"
                               K4 FOR LEADING "A" "D"
-           DISPLAY "F5 " K3 " " K4
+           MOVE K3 TO K3-E
+           MOVE K4 TO K4-E
+           DISPLAY "F5 " K3-E " " K4-E
            INSPECT U2 REPLACING ALL "A" BY "1" "B" BY "2"
                                 FIRST "C" BY "3" "D" BY "4"
            DISPLAY "F6 " U2
@@ -184,7 +231,9 @@
                                              BEFORE INITIAL "X"
                                K6 FOR CHARACTERS BEFORE INITIAL "B"
                                                  AFTER INITIAL "Y"
-           DISPLAY "F7 " K5 " " K6
+           MOVE K5 TO K5-E
+           MOVE K6 TO K6-E
+           DISPLAY "F7 " K5-E " " K6-E
            INSPECT LB REPLACING LEADING "A" BY "1" "B" BY "2"
            DISPLAY "F8 " LB
            INSPECT UF REPLACING FIRST "A" BY "1" "A" BY "2"

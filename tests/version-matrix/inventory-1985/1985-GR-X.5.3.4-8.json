@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-X.5.3.4-8",
  "rule-digest": "ac14d0c8c6b3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CancelNode",
  "test-ref": "conformance:cases/X.5.3@1985-CANCEL-STATEMENT/g85_f02_07",
+ "notes": "§1985:X.5.3.4 GR8: \"No action is taken when an explicit or implicit CANCEL statement is executed naming a program that has not been called in this run unit or has been\" Observed at --std 85: CANCEL of a never-called name and a second CANCEL of DUP did nothing and control went on. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (GR-14.9.5.4-7, GR-14.9.5.4-4).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

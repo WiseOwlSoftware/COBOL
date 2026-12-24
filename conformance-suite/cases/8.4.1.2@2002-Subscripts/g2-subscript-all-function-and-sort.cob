@@ -4,7 +4,6 @@
       *>    2014-SR-8.4.1.2.2-6, 2014-FMT-8.4.1.2.1]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.4.1.2.2 SR6 - "The subscript ALL may be used only when
       *> the subscripted identifier is used as an intrinsic function
@@ -35,6 +34,12 @@
       *> ORD-MAX or ORD-MIN; a SORT over the wrong row changes M.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2SUB10.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. SUITE-COMPUTER
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  G.

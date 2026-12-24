@@ -1,0 +1,1 @@
+{"queues": [{"name": "HOLD"}], "destinations": [{"name": "LOOP", "deliverTo": "HOLD"}]}

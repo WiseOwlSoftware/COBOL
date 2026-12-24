@@ -1,7 +1,10 @@
 {
  "rule-id": "1989-FMT-A.2.29.2",
  "rule-digest": "d0d48c375f42",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindIntrinsicCore",
  "test-ref": "conformance:cases/A.2.29@1985-NUMVAL-FUNCTION/g85_bf41_03",
+ "notes": "§1989:A.2.29.2 \"FUNCTION NUMVAL ( argument-1 )\" Written as printed it compiles and runs; 8 further illegal forms with NUMVAL (no list, \"()\", too many or too few arguments, wrong operands) are refused and 3 legal ones accepted. Link right: the linked rule has the same effect on a 1985 program.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

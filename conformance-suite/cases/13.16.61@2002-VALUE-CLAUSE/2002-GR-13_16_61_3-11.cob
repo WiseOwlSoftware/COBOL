@@ -1,33 +1,54 @@
-      *>--- conformance-case
-      *> id: 2002-GR-13_16_61_3-11
-      *> rules: [2002-GR-13.16.61.3-11]
-      *> accept: [2002]
-      *> requires: [A.4.2]
-      *> source-format: fixed
-      *>---
-      *> §2002:13.16.61.3 GR11 (VALUE clause). An output test: the
-      *> program must translate and run at 2002 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by the review pass of the suite-2002 stage
-      *> 1 (kb/Work PB7257), its verdict on the earlier test
-      *> IMPLEMENTOR: GR11: literal-1 specifies the value of the screen
-      *> item that is displayed on the screen when referenced by an
-      *> ACCEPT screen or DISPLAY screen statement; what the text leaves
-      *> to the implementor, which this test does not show: B.3 item 1:
-      *> 'the screen section ... and the screen format of the DISPLAY
-      *> statement are dependent on the functionality of the processor'.
-      *> How and where the screen item appears (terminal control, device
-      *> form) is left open, so the DISPLAYed output is not portable
-      *> (WiseOwl COBOL's determination: docs/CONFORMANCE.md row
-      *> 2002-DOC-B.3-1); by scripts/spec/place_witnesses.py (kb/Work
-      *> PB4995).
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. SCRVAL.
-       DATA DIVISION.
-       SCREEN SECTION.
-       01 S-SCR.
-          05 LINE 1 COLUMN 1 VALUE "HELLO SCREEN".
-       PROCEDURE DIVISION.
-       MAIN-PARA.
-           DISPLAY "SCREEN ITEM WITH VALUE ACCEPTED"
-           STOP RUN.
+*>--- conformance-case
+*> id: 2002-GR-13_16_61_3-11
+*> rules: [2002-GR-13.16.61.3-11, 2014-GR-13.18.63.3-11, GR-13.18.63.4-10]
+*> accept: {from: 2002}
+*> requires: [A.4.2, A.3-46]
+*> source-format: free
+*>---
+*> §2002:13.16.61.3 GR11: "If a VALUE clause is specified for a screen item, literal-1 specifies the value of the screen
+*> item that is displayed on the screen when directly or indirectly referenced by an ACCEPT screen statement or a
+*> DISPLAY screen statement." The literal has three characters from column 1. A second item is put beside the first or
+*> on it. §2002:14.8.10.3 GR12: "If two or more of these elementary screen items overlap, the EC-SCREEN-FIELD-OVERLAP
+*> exception condition is set to exist." The DISPLAY is then unsuccessful (GR18) and executes its ON EXCEPTION phrase,
+*> so the result tells which positions the item takes. Column 3 is taken and column 4 is free. A compiler that does not
+*> display the VALUE item, or gives it another size than that of the literal, prints another line. The characters
+*> themselves are seen on the terminal only.
+*> The later texts have the same rule: §2014:13.18.63.3 GR11, §2023:13.18.63.4 GR10.
+>>TURN EC-SCREEN CHECKING ON
+IDENTIFICATION DIVISION.
+PROGRAM-ID. VALEXT.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01  RESULTS.
+    05  R1 PIC X(4) VALUE "NONE".
+    05  R2 PIC X(4) VALUE "NONE".
+01  RESULT-LINE PIC X(60).
+01  RESULT-GAP PIC X(60) VALUE ALL "*".
+SCREEN SECTION.
+01  S1.
+    05  LINE 1 COLUMN 1 VALUE "ABC".
+    05  LINE 1 COLUMN 3 VALUE " ".
+01  S2.
+    05  LINE 1 COLUMN 1 VALUE "ABC".
+    05  LINE 1 COLUMN 4 VALUE " ".
+PROCEDURE DIVISION.
+MAIN-PARA.
+    DISPLAY S1
+        ON EXCEPTION MOVE "EXC" TO R1
+        NOT ON EXCEPTION MOVE "OK" TO R1
+    END-DISPLAY
+    DISPLAY S2
+        ON EXCEPTION MOVE "EXC" TO R2
+        NOT ON EXCEPTION MOVE "OK" TO R2
+    END-DISPLAY
+    MOVE SPACES TO RESULT-LINE
+    STRING "3 CHARACTERS AND 3 " R1 DELIMITED BY SIZE
+        INTO RESULT-LINE
+    DISPLAY RESULT-GAP
+    DISPLAY RESULT-LINE
+    MOVE SPACES TO RESULT-LINE
+    STRING "3 CHARACTERS AND 4 " R2 DELIMITED BY SIZE
+        INTO RESULT-LINE
+    DISPLAY RESULT-GAP
+    DISPLAY RESULT-LINE
+    STOP RUN.

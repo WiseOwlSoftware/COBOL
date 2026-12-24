@@ -3,7 +3,6 @@
       *> rules: [2002-SR-8.4.2.2.2-5]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.4.2.2.2 SR5 (Function-identifier). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
@@ -34,8 +33,11 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-A PIC X VALUE "A".
+       01 WS-R PIC X(7) VALUE SPACES.
        PROCEDURE DIVISION.
-           DISPLAY FUNCTION OMITFN(OMITTED)
-           DISPLAY FUNCTION OMITFN(WS-A)
+           MOVE FUNCTION OMITFN(OMITTED) TO WS-R
+           DISPLAY WS-R
+           MOVE FUNCTION OMITFN(WS-A) TO WS-R
+           DISPLAY WS-R
            STOP RUN.
        END PROGRAM OMITTST.

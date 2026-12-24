@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-XIII.3.3.4-1",
  "rule-digest": "45d5c15327fe",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportResolver.cs#ResolveReports; src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.Construction.cs#EmitReportConstruction",
  "test-ref": "conformance:cases/13.18.12-CODE/pb1050_reports_share_file",
+ "notes": "§1985:XIII.3.3.4 GR1 \"The presence of more than one report-name in a REPORT clause indicates ...\". Observed at 85: two reports interleave in one file. The named suite cases were run at 85 and pass. The code location is that of the linked rule (GR-13.18.46.4-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

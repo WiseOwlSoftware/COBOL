@@ -60,6 +60,7 @@
            05 LU  PIC $ZZ9.99 LOCALE IS US SIZE IS 7.
            05 LN1 PIC $9 LOCALE IS US SIZE IS 2.
            05 LC1 PIC $9 LOCALE SIZE IS 2.
+       01  FN-ORD-E1 PIC ZZZZZZZZ9.
        PROCEDURE DIVISION.
            MOVE 5.25 TO LZ
            DISPLAY "Z1=[" LZ "]"
@@ -84,7 +85,8 @@
            IF FUNCTION ORD(LC1(1:1)) = 165 AND LC1(2:1) = "1"
                DISPLAY "CURRENT LOCALE USED"
            ELSE
-               DISPLAY "CURRENT LOCALE WRONG " FUNCTION ORD(LC1(1:1))
+               MOVE FUNCTION ORD (LC1(1:1)) TO FN-ORD-E1
+               DISPLAY "CURRENT LOCALE WRONG " FN-ORD-E1
            END-IF
            MOVE LC1 TO WS
            MOVE WS TO WSHOW

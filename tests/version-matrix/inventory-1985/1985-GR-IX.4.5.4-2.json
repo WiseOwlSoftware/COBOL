@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-IX.4.5.4-2",
  "rule-digest": "c9ea4ae936fe",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindRead; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindRead; src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundKeyedIo.cs#ReadKind",
  "test-ref": "conformance:cases/IX.4.5@1985-READ-STATEMENT/g85_f25_02",
+ "notes": "§1985:IX.4.5.4 GR2: READ NEXT RECORD in sequential access accepted and the same as READ. The code location is that of the linked rule (SR-14.9.30.3-8, GR-14.9.30.4-19).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,3 +1,2 @@
-QUEUE-A     
-  42
-00
+CD-A QUEUE-A      AA
+CD-B QUEUE-B      BB

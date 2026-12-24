@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-11.6.2-2",
  "rule-digest": "7deb1760a24e",
- "test-ref": "conformance:cases/11.7-METHOD-ID/l1m7-method-prototype-override",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#Build",
+ "test-ref": "conformance:cases/11.7-METHOD-ID/l1m7-method-prototype-override; conformance:cases/11.6@2002-METHOD-ID-PARAGRAPH/2002-SR-11_6_2-2",
+ "notes": "§2002:11.6.2 SR2: \"The OVERRIDE phrase shall not be specified in a method prototype\". Observed at --std 2002: refused with COBOL4212. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (SR-11.7.3-2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

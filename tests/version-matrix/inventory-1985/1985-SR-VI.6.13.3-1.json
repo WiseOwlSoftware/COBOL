@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-VI.6.13.3-1",
  "rule-digest": "366353d14428",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#evaluateStatement",
  "test-ref": "conformance:cases/14.9.13-EVALUATE/pb396_required_imperative_85; conformance:cases/14.9.13-EVALUATE/pb2722_evaluate_object_not_ownership",
+ "notes": "§1985:VI.6.13.3 SR1: Definition of selection subjects; TRUE, FALSE, literals, expressions and conditions work as subjects.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

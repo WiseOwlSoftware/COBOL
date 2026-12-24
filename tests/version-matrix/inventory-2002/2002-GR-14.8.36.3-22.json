@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.8.36.3-22",
  "rule-digest": "237cfad48759",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#SortBindTable; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.Table.cs#TableCompare",
  "test-ref": "conformance:cases/14.9.40-SORT/sort_table_format2",
+ "notes": "§2002:14.8.36.3 GR22 \"If data-name-1 is omitted, the data item referenced by data-name-2 is the key data item.\" Observed at 2002: SORT UE ASCENDING and SORT G ASCENDING compared the whole element. Link right: GR-14.9.40.4-23 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

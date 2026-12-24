@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-XIII.3.11.3-1",
  "rule-digest": "ea202b7bc984",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryScreens.cs#ScreenReportEntryClausePresence; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportGroupRules.cs#SubordinateToLineClause",
  "test-ref": "conformance:cases/13.15-Report-group-description/pb1288_report_entry_placement",
+ "notes": "§1985:XIII.3.11.3 SR1 \"The COLUMN NUMBER clause can be specified only at the elementary level ...\". Observed at 85: COLUMN on a group entry and COLUMN without a LINE above refused, LINE and COLUMN in one entry accepted. The named suite cases were run at 85 and pass. The code location is that of the linked rule (SR-13.18.14.3-3).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

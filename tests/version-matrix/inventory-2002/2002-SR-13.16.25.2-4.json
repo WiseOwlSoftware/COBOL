@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-13.16.25.2-4",
  "rule-digest": "2ba710c1eb78",
- "test-ref": "conformance:cases/13.18.27-GLOBAL/pb1045_global_constant_beside_class",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OoDefinitionRules.cs#ScreenGlobalClauses; src/WiseOwl.Cobol.Compiler/Binding/OoDefinitionRules.cs#GlobalClauseSites",
+ "test-ref": "conformance:cases/13.18.27-GLOBAL/pb1045_global_constant_beside_class; conformance:cases/13.18.27-GLOBAL/pb1045-global-constant-in-object",
+ "notes": "§2002:13.16.25.2 SR4: \"The GLOBAL clause shall not be specified in a factory definition, an instance definition, or a ...\" Observed: 1 legal form(s) accepted (glpgm), 6 illegal form(s) refused (glinst, glconst, glfact, glmeth, glmethl, glinstfd; COBOL1520).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

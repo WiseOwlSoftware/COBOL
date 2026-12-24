@@ -4,7 +4,6 @@
       *>    2014-FMT-13.10.1]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.9.1 (Constant entry). An output test: the program must
       *> translate and run at 2002 and DISPLAY exactly the lines its
@@ -16,14 +15,22 @@
        >>DEFINE CV1 AS "XYZ"
        DATA DIVISION.
        WORKING-STORAGE SECTION.
+       01  K4-X PIC X(3).
+       01  K3-X PIC X.
+       01  K2-X PIC X.
+       01  K1-X PIC X.
        01 W PIC X(6).
        1 K1 CONSTANT AS 5.
        1 K2 CONSTANT IS GLOBAL 2 * 3 + 1.
        1 K3 CONSTANT BYTE-LENGTH W.
        1 K4 CONSTANT FROM CV1.
        PROCEDURE DIVISION.
-           DISPLAY K1
-           DISPLAY K2
-           DISPLAY K3
-           DISPLAY K4
+           MOVE K1 TO K1-X
+           DISPLAY K1-X
+           MOVE K2 TO K2-X
+           DISPLAY K2-X
+           MOVE K3 TO K3-X
+           DISPLAY K3-X
+           MOVE K4 TO K4-X
+           DISPLAY K4-X
            STOP RUN.

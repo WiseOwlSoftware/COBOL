@@ -4,7 +4,6 @@
       *>    2014-FMT-8.3.1.2.3.1]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.3.1.2.3.1 - format 1 B"..." / B'...' and format 2
       *> BX"..." / BX'...', each with one or more characters, accepted.
@@ -29,15 +28,26 @@
        PROGRAM-ID. G2BOL01.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
+       01  B4-X PIC X(8).
+       01  B3-X PIC X(8).
+       01  B2-X PIC X.
+       01  B1-X PIC X(4).
            01 B1 PIC 1(4) VALUE B"1010".
            01 B2 PIC 1(1) VALUE B'1'.
            01 B3 PIC 1(8) VALUE BX"A5".
            01 B4 PIC 1(8) VALUE BX'0F'.
            01 B160 PIC 1(160).
+           01 B160-X PIC X(160).
        PROCEDURE DIVISION.
-           DISPLAY "1[" B1 "][" B2 "]"
-           DISPLAY "2[" B3 "][" B4 "]"
+           MOVE B1 TO B1-X
+           MOVE B2 TO B2-X
+           DISPLAY "1[" B1-X "][" B2-X "]"
+           MOVE B3 TO B3-X
+           MOVE B4 TO B4-X
+           DISPLAY "2[" B3-X "][" B4-X "]"
            MOVE BX"FFFFFFFFFFFFFFFFFFFF0000000000000000000F"
                TO B160
-           DISPLAY "3[" B160(1:1) "][" B160(80:2) "][" B160(160:1) "]"
+           MOVE B160 TO B160-X
+           DISPLAY "3[" B160-X(1:1) "][" B160-X(80:2)
+               "][" B160-X(160:1) "]"
            STOP RUN.

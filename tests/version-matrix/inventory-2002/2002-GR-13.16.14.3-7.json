@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-13.16.14.3-7",
  "rule-digest": "2d0d656e194a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.cs#FieldPlacements; src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.cs#Compose",
  "test-ref": "conformance:cases/13.18.14-COLUMN/pb951_relative_sign_synonyms",
+ "notes": "§2002:13.16.14.3 GR7: \"Within any given report line, a horizontal counter, representing the rightmost occupied column, is maintained and ...\" Observed: COLUMN PLUS after LEFT, CENTER and RIGHT items starts from their rightmost column; the first relative item of a line starts at integer-2; an absent item leaves the counter alone.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-IX.4.2.4-6",
  "rule-digest": "39674770585b",
- "test-ref": "conformance:cases/9.1.13.7-Logic-error-condition-with-unsuccessful-completion/pb140_close_status",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Close",
+ "test-ref": "conformance:cases/9.1.13.7-Logic-error-condition-with-unsuccessful-completion/pb140_close_status; conformance:cases/IX.4.2@1985-CLOSE-STATEMENT/pb140_close_status-indexed-use-85",
+ "notes": "§1985:IX.4.2.4 GR6: after CLOSE a second CLOSE gives 42, READ on a file not open 47, and OPEN succeeds. The code location is that of the linked rule (GR-14.9.6.4-8).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

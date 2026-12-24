@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.23.3-6]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5612 (VCR row 7.133); the repro of the golden-2002-9
       *> integrator (the kb/Work PB5612 addendum of 2026-11-15).
@@ -25,6 +24,11 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5612MS2.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. SUITE-COMPUTER
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT M-A ASSIGN TO "pb5612ms2a.dat"

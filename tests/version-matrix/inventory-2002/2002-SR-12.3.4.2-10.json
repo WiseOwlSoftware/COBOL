@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-12.3.4.2-10",
  "rule-digest": "fd52bda0dde5",
- "test-ref": "conformance:wiseowl/cases/12.4.5-File-control/pb742_legal_entry_formats_85",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlKeyRules.cs#Rules",
+ "test-ref": "conformance:wiseowl/cases/12.4.5-File-control/pb742_legal_entry_formats_85; conformance:cases/12.4.5-File-control/pb742-relative-format-on-sort-merge-entry; conformance:cases/12.4.5-File-control/pb742-relative-key-on-sequential-file",
+ "notes": "§2002:12.3.4.2 SR10: \"Format 2 shall be specified only for a relative file\". Observed at --std 2002: a RELATIVE KEY on a sequential file and an SD are refused. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (SR-12.4.5.2-9).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

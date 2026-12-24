@@ -21,7 +21,9 @@ first witness kind that holds:
                          witness it: the row is ruled so in `implementor-only.json` (the 1985 citation that leaves the effect
                          to the implementor, the argument, and an UPHELD refuter record), and a test of either tree that
                          accepts it at the edition, or that WiseOwl refuses there, pins WiseOwl's own choice (a ruled row with no
-                         such test is refused: nothing would pin it)
+                         such test is refused: nothing would pin it). An entry that names tests in `refusal` rules the
+                         accepted form alone: those tests, programs illegal under every choice, show the rest of the rule,
+                         and each must name the row and be refused at the edition (kb/Work PB9010)
     accepted-uncleared   a `cases/` test that accepts at the edition names it, none of them cleared yet (Stage 2 clears them)
     wiseowl-tree-only    only accepted-at-the-edition tests of the `wiseowl/` tree name it: that tree joins no suite
                          (`generate.Case.in_suite`), so no clearing pass can witness the row; it needs a `cases/` test
@@ -146,6 +148,7 @@ def classify(rows: Iterable[dict[str, Any]], cases: Iterable[Any], *, diagnostic
              determined: Callable[[dict[str, Any]], bool], derived: Callable[[dict[str, Any]], bool],
              test_refs: Callable[[dict[str, Any]], list[str]], edition: str = "85",
              implementor_only: Callable[[dict[str, Any]], bool] = lambda row: False,
+             refusal_beside: Callable[[dict[str, Any]], Iterable[str]] = lambda row: (),
              departure_closed: Callable[[dict[str, Any]], bool] = lambda row: False,
              continues: Callable[[dict[str, Any]], Iterable[str]] = lambda row: ()) -> list[RowFacts]:
     """Every row of one edition's catalog with its obligation and its witness kind (the module docstring). A row ruled
@@ -185,6 +188,10 @@ def classify(rows: Iterable[dict[str, Any]], cases: Iterable[Any], *, diagnostic
             if not accepted and not any(refused_at(c, diagnostics, edition) for c in tests):
                 raise ValueError(f"{rule_id} is ruled implementor-only, but no test that accepts it at {edition}, or "
                                  f"that WiseOwl refuses there, names it to pin WiseOwl's choice")
+            refused = {c.test_id for c in tests if refused_at(c, diagnostics, edition)}
+            if lacking := [t for t in refusal_beside(row) if t not in refused]:
+                raise ValueError(f"{rule_id} is ruled implementor-only beside refusal tests, but no test {', '.join(lacking)} "
+                                 f"names the row and is refused at {edition}")
             witness = "implementor-only"
         elif any(c.tree == SUITE_TREE for c in accepted):
             witness = "accepted-uncleared"
@@ -294,6 +301,17 @@ def continuation(edition: str, inputs: Any) -> Callable[[dict[str, Any]], Iterab
     return lambda row: continues.get(row["rule-id"], ())
 
 
+def catalog_facts(rows: list[dict[str, Any]], cases: list[Any], inputs: Any, edition: str) -> list[RowFacts]:
+    """`rows`, the catalog of `edition`, classified by the generator's inputs: the one reading the status line and the
+    completeness report share, so the two count the same rows as unmet (the credit of a continued older rule among them)."""
+    schema = inputs.schema
+    return classify(rows, cases, diagnostics=inputs.diagnostics, determined=inputs.determined, derived=inputs.derived,
+                    implementor_only=inputs.implementor_only, refusal_beside=inputs.refusal_beside,
+                    departure_closed=inputs.departure_closed,
+                    continues=continuation(edition, inputs),
+                    test_refs=lambda row: schema.split(row.get("test-ref", ""), schema.test_ref_sep), edition=edition)
+
+
 def suite_edition(edition: str) -> str:
     """The suite's spelling of an edition, the one a header's `accept` writes: 85 for the 1985 standard (also read when
     spelled 1985), the year for each later one."""
@@ -317,13 +335,8 @@ def _facts_of_repository(edition: str = "85") -> tuple[list[RowFacts], list[Any]
     _, reader = g.generate(g.SUITE, inputs, problems, None, echo=False, report=False)
     if reader.refusals:   # a stale record (reader.stale) leaves every count true
         raise RuntimeError("generate.py refuses the tree; run `generate.py --check` and fix it first")
-    schema = inputs.schema
     year = int(edition) + 1900 if len(edition) == 2 else int(edition)
-    rows = inventory_view.inventory(year, schema)
-    facts = classify(rows, reader.cases, diagnostics=inputs.diagnostics, determined=inputs.determined,
-                     derived=inputs.derived, implementor_only=inputs.implementor_only,
-                     departure_closed=inputs.departure_closed, continues=continuation(edition, inputs),
-                     test_refs=lambda row: schema.split(row.get("test-ref", ""), schema.test_ref_sep), edition=edition)
+    facts = catalog_facts(inventory_view.inventory(year, inputs.schema), reader.cases, inputs, edition)
     return facts, reader.cases, inputs
 
 

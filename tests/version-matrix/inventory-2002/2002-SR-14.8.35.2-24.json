@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-14.8.35.2-24",
  "rule-digest": "7583957543c1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetLocaleBinder.cs#BindSetLocale",
  "test-ref": "conformance:cases/14.9.39-SET/pb64t1-set-locale-user-default-source",
+ "notes": "§2002:14.8.35.2 SR24 \"If USER-DEFAULT is specified as the first operand, identifier-10 or locale-name-1 shall be specified in the ...\" Observed at 2002: USER-DEFAULT TO SYSTEM-DEFAULT or USER-DEFAULT is refused COBOL1667; a locale-name and a pointer compile. Link right: SR-14.9.39.3-25 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

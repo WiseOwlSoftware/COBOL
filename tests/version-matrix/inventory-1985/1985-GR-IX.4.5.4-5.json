@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-IX.4.5.4-5",
  "rule-digest": "42ae1f92d0ac",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Read; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRead; src/WiseOwl.Cobol.Lowering/Verbs/ReadEmitter.cs#EmitRead",
  "test-ref": "conformance:cases/IX.4.5@1985-READ-STATEMENT/g85_f25_03",
+ "notes": "§1985:IX.4.5.4 GR5: the record is in the area when the NOT AT END branch or the next statement starts; the overlap itself is not visible. The code location is that of the linked rule (GR-14.9.30.4-17).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

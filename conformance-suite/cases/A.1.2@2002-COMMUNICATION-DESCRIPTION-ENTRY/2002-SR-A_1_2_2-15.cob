@@ -5,20 +5,15 @@
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *>---
-      *> §2002:A.1.2.2 SR15 (Communication description entry). An output
-      *> test: the program must translate and run at 2002 and DISPLAY
-      *> exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from written and run by the review pass of the
-      *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
-      *> test IMPLEMENTOR: SR15: data-names 1-6 shall be unique within
-      *> the CD entry; any may be replaced by FILLER. GR24: data-name-3
-      *> is at positions 15-26, data-name-6 at 32-33; what the text
-      *> leaves to the implementor, which this test does not show: The
-      *> CD entry belongs to the communication facility of Annex A, an
-      *> optional element an implementation may omit. Whether any
-      *> program using it compiles is left open. Separately, DISPLAY of
-      *> unedited TEXT-LEN gives an implementor-defined device form; by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:A.1.2.2 SR15: "Data-name-1, data-name-2, data-name-3,
+      *> data-name-4, data-name-5, and data-name-6 shall be unique
+      *> within the CD entry. Within this series, any data-name may be
+      *> replaced by the reserved word FILLER." The legal side: the
+      *> entry has three different data-names and FILLER in the other
+      *> three places, and is accepted. The record after the entry
+      *> shows that each item is at its own position. The tests
+      *> 2002-SR-A_1_2_2-15-2 and 2002-SR-A_1_2_2-15-3 hold the refusal
+      *> of a data-name used twice.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CDFILL.
        DATA DIVISION.

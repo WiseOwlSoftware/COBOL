@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-XIII.3.14.4-2",
  "rule-digest": "cb70901af2a8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/ClassifyRedefinesClassesPass.cs#Run; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#SetRedefinition; src/WiseOwl.Cobol.Compiler/Binding/Passes/ClassifyRedefinesClassesPass.cs#ClassifyRedefinesClassesPass; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#LinkImplicitRecordArea; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitRecordAreaStore; src/WiseOwl.Cobol.Compiler/Binding/Passes/LinkImplicitRecordAreasPass.cs#Run; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#LinkRecordAreas; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindFileSection; src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#IsOutOfLineRecord",
  "derivation": "docs/CONFORMANCE.md#DRV-1985-GR-XIII.3.14.4-2",
+ "notes": "§1985:XIII.3.14.4 GR2 \"Multiple level 01 entries subordinate to a report description entry having the ...\". Observed at 85: several 01 groups of one RD keep their own lines, counters and indications: no shared area is visible. The code location is that of the linked rule (GR-13.18.33.4-3).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

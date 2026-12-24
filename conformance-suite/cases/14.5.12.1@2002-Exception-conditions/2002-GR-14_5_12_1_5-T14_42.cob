@@ -1,40 +1,35 @@
-      *>--- conformance-case
-      *> id: 2002-GR-14_5_12_1_5-T14_42
-      *> rules: [2002-GR-14.5.12.1.5-T14.42]
-      *> accept: [2002, 2014]
-      *> requires: [A.4.9]
-      *> source-format: fixed
-      *>---
-      *> §2002:14.5.12.1.5 Table 14 row 42 (Exception conditions). An
-      *> output test: the program must translate and run at 2002 and
-      *> DISPLAY exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from written and run by the review pass of the
-      *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
-      *> test IMPLEMENTOR: Table 14 row 42: EC-LOCALE-MISSING | Fatal |
-      *> The specified locale is not available; what the text leaves to
-      *> the implementor, which this test does not show: "The specified
-      *> locale is not available": which locales exist, the system
-      *> default included, is left to the implementation and its
-      *> environment. No portable program can make a locale surely
-      *> missing, or surely present; by scripts/spec/place_witnesses.py
-      *> (kb/Work PB4995).
-       >>TURN EC-LOCALE-MISSING CHECKING ON
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. LOCMISS.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01  WS-FLAG PIC X VALUE "N".
-       PROCEDURE DIVISION.
-       DECLARATIVES.
-       LOC-ERR SECTION.
-           USE AFTER EXCEPTION CONDITION EC-LOCALE-MISSING.
-       LOC-ERR-PARA.
-           DISPLAY "LOCALE MISSING".
-       END DECLARATIVES.
-       MAIN-LOGIC SECTION.
-       MAIN-PARA.
-           IF WS-FLAG = "Y"
-               SET LOCALE LC_ALL TO SYSTEM-DEFAULT
-           END-IF
-           DISPLAY "DONE"
-           STOP RUN.
+*>--- conformance-case
+*> id: 2002-GR-14_5_12_1_5-T14_42
+*> rules: [2002-GR-14.5.12.1.5-T14.42, 2014-GR-14.6.12.1.5-T14.52, GR-14.6.13.1.6-T13.68]
+*> accept: {from: 2002}
+*> requires: [A.4.9]
+*> source-format: free
+*>---
+*> §2002:14.5.12.1.5 Table 14 row 42: EC-LOCALE-MISSING, category Fatal, "The specified locale is not available".
+*> §2002:14.8.28.3 GR1: "If exception-name-1 is specified, the associated exception condition is raised". RAISE raises
+*> the condition without a locale, so no locale of an implementation is named or used. The declarative for the name
+*> runs, and EXCEPTION-STATUS holds the name. The declarative ends normally, and because the condition is fatal the run
+*> unit then ends abnormally (§2002:14.5.12.1.2 GR2): the last DISPLAY does not run. A compiler that does not know the
+*> name, that gives another name, or that takes the condition as nonfatal and goes on, prints other lines. What the test
+*> does not show is the condition raised by a locale that is absent.
+*> The later texts have the same rule: §2014:14.6.12.1.5 Table 14 row 52, §2023:14.6.13.1.6 Table 13 row 68.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. LOCMISS2.
+PROCEDURE DIVISION.
+>>TURN EC-LOCALE-MISSING CHECKING ON
+DECLARATIVES.
+LOC-ERR SECTION.
+    USE AFTER EXCEPTION CONDITION EC-LOCALE-MISSING.
+LOC-ERR-PARA.
+    IF FUNCTION EXCEPTION-STATUS = "EC-LOCALE-MISSING"
+        DISPLAY "DECLARATIVE: EC-LOCALE-MISSING"
+    ELSE
+        DISPLAY "DECLARATIVE: ANOTHER STATUS"
+    END-IF.
+END DECLARATIVES.
+MAIN-LOGIC SECTION.
+MAIN-PARA.
+    DISPLAY "BEFORE"
+    RAISE EXCEPTION EC-LOCALE-MISSING
+    DISPLAY "CONTINUED: THE CONDITION WAS NOT FATAL"
+    STOP RUN.

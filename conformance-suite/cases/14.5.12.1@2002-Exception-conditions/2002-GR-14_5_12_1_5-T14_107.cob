@@ -3,8 +3,8 @@
       *> rules: [2002-GR-14.5.12.1.5-T14.107,
       *>    2014-GR-14.6.12.1.5-T14.118]
       *> accept: [2002, 2014]
+      *> requires: [A.3-46]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.5.12.1.5 Table 14 row 107 (Exception conditions). An
       *> output test: the program must translate and run at 2002 and
@@ -15,6 +15,11 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SMACT.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. SUITE-COMPUTER
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT S1 ASSIGN TO "S1".

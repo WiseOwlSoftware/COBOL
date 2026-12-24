@@ -66,6 +66,7 @@
        01  WS-LINE PIC X(20) VALUE SPACES.
        01  WS-K    PIC 9     VALUE 0.
        01  CTL     PIC X     VALUE "A".
+       01  WS-LN-E PIC Z9.
        REPORT SECTION.
        RD  R CONTROL IS CTL
            PAGE LIMIT IS 10 LINES
@@ -130,6 +131,7 @@
            END-EVALUATE.
        SHOW-LINE.
            ADD 1 TO WS-LN.
-           DISPLAY "LINE " WS-LN " [" WS-LINE(1:4) "]".
+           MOVE WS-LN TO WS-LN-E
+           DISPLAY "LINE " WS-LN-E " [" WS-LINE(1:4) "]".
            MOVE SPACES TO WS-LINE.
            MOVE 0 TO WS-I.

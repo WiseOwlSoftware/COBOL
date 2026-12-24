@@ -5,22 +5,10 @@
       *> requires: [A.4.2]
       *> source-format: fixed
       *>---
-      *> §2002:13.16.58.2 SR16 (USAGE clause). An output test: the
-      *> program must translate and run at 2002 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by the review pass of the suite-2002 stage
-      *> 1 (kb/Work PB7257), its verdict on the earlier test
-      *> IMPLEMENTOR: SR16: In a screen description entry, only DISPLAY
-      *> or NATIONAL may be specified. The permitted USAGE DISPLAY in
-      *> screen entries only has to be accepted; nothing is displayed
-      *> through it; what the text leaves to the implementor, which this
-      *> test does not show: B.3 item 1: 'the screen section ... are
-      *> dependent on the functionality of the processor'. Whether the
-      *> screen section, where SR16 applies, is supported is the
-      *> processor's. The test also DISPLAYs unedited numeric WS-N
-      *> (WiseOwl COBOL's determination: docs/CONFORMANCE.md row
-      *> 2002-DOC-B.3-1); by scripts/spec/place_witnesses.py (kb/Work
-      *> PB4995).
+      *> §2002:13.16.58.2 SR16: "In a screen description entry, only
+      *> DISPLAY or NATIONAL may be specified." The legal side: two
+      *> screen entries have USAGE DISPLAY. The test
+      *> 2002-SR-13_16_58_2-16-2 holds the refusal.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SCRUSE.
        DATA DIVISION.

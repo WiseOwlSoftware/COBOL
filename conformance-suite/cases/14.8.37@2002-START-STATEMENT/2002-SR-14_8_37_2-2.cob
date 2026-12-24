@@ -4,19 +4,16 @@
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
-      *> §2002:14.8.37.2 SR2 (START statement). An output test: the
-      *> program must translate and run at 2002 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by the review pass of the suite-2002 stage
-      *> 1 (kb/Work PB7257), its verdict on the earlier test
-      *> IMPLEMENTOR: SR2: for a sequential file FIRST or LAST shall be
-      *> specified. GR20: if FIRST is specified the file position
-      *> indicator is set to 1 if records exist; what the text leaves to
-      *> the implementor, which this test does not show: GR20: '...or
-      *> the physical file does not support the ability to position at
-      *> the first record, the I-O status ... is set to 23'. Whether the
-      *> file can be positioned is left to the processor, so 00 vs 23 is
-      *> open; by scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:14.8.37.2 SR2: "If the organization of the file
+      *> referenced by file-name-1 is sequential, either the FIRST or
+      *> the LAST phrase shall be specified." The legal side: a START
+      *> statement for a sequential file has the FIRST phrase and is
+      *> accepted. If it is successful, the next READ gives the first
+      *> record; if the physical file does not support it, the
+      *> statement gives status 23 and the invalid key condition
+      *> (§2002:14.8.37.3 GR20), and the same line is printed. The test
+      *> 2002-SR-14_8_37_2-2-2 holds the refusal of a START without
+      *> FIRST and LAST.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. STSEQ.
        ENVIRONMENT DIVISION.

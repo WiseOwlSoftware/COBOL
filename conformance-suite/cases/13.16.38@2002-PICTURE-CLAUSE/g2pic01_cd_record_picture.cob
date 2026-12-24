@@ -46,6 +46,16 @@
            LOCALE IDN IS "id-ID"
            LOCALE IND IS "en-IN".
        DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  FN-LENGTH-E1 PIC ZZZZZZZZ9.
+       01  FN-LENGTH-E2 PIC ZZZZZZZZ9.
+       01  FN-LENGTH-E3 PIC ZZZZZZZZ9.
+       01  FN-LENGTH-E4 PIC ZZZZZZZZ9.
+       01  FN-LENGTH-E5 PIC ZZZZZZZZ9.
+       01  FN-LENGTH-E6 PIC ZZZZZZZZ9.
+       01  FN-LENGTH-E7 PIC ZZZZZZZZ9.
+       01  FN-LENGTH-E8 PIC ZZZZZZZZ9.
+       01  K1-E PIC Z9.
        COMMUNICATION SECTION.
        CD  CDOUT FOR OUTPUT
            DESTINATION COUNT IS DC
@@ -71,14 +81,22 @@
            05 L5 PIC ZZZZZZ9.99 LOCALE IS IDN SIZE IS 14.
            05 L6 PIC ZZZZZZ9.99 LOCALE IS IND SIZE IS 14.
        PROCEDURE DIVISION.
-           DISPLAY "LEN A1 " FUNCTION LENGTH(A1)
-                   " X1 " FUNCTION LENGTH(X1)
-                   " B1 " FUNCTION LENGTH(B1)
-                   " N1 " FUNCTION LENGTH(N1)
-                   " S1 " FUNCTION LENGTH(S1)
-                   " C1 " FUNCTION LENGTH(C1)
-                   " E1 " FUNCTION LENGTH(E1)
-                   " F1 " FUNCTION LENGTH(F1)
+           MOVE FUNCTION LENGTH (A1) TO FN-LENGTH-E1
+           MOVE FUNCTION LENGTH (X1) TO FN-LENGTH-E2
+           MOVE FUNCTION LENGTH (B1) TO FN-LENGTH-E3
+           MOVE FUNCTION LENGTH (N1) TO FN-LENGTH-E4
+           MOVE FUNCTION LENGTH (S1) TO FN-LENGTH-E5
+           MOVE FUNCTION LENGTH (C1) TO FN-LENGTH-E6
+           MOVE FUNCTION LENGTH (E1) TO FN-LENGTH-E7
+           MOVE FUNCTION LENGTH (F1) TO FN-LENGTH-E8
+           DISPLAY "LEN A1 " FN-LENGTH-E1
+                   " X1 " FN-LENGTH-E2
+                   " B1 " FN-LENGTH-E3
+                   " N1 " FN-LENGTH-E4
+                   " S1 " FN-LENGTH-E5
+                   " C1 " FN-LENGTH-E6
+                   " E1 " FN-LENGTH-E7
+                   " F1 " FN-LENGTH-E8
            MOVE 0 TO F1
            MOVE -0.0 TO F2
            DISPLAY "F1=[" F1 "] F2=[" F2 "]"
@@ -99,7 +117,8 @@
                          BOOLEAN DATA BY B"010"
                          NATIONAL DATA BY N"QZ"
                          NUMERIC-EDITED DATA BY 7
+           MOVE K1 TO K1-E
            DISPLAY "A1=[" A1 "] X1=[" X1 "] B1=[" B1 "] N1=[" N1
-                   "] K1=[" K1 "]"
+                   "] K1=[" K1-E "]"
            DISPLAY "E1=[" E1 "] L4=[" L4 "]"
            STOP RUN.

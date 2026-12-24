@@ -5,21 +5,15 @@
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
-      *> §2002:12.3.4.6.1 (COLLATING SEQUENCE clause). An output test:
-      *> the program must translate and run at 2002 and DISPLAY exactly
-      *> the lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by the review pass of the suite-2002 stage
-      *> 1 (kb/Work PB7257), its verdict on the earlier test
-      *> IMPLEMENTOR: GR2: an alphanumeric collating sequence referenced
-      *> by alphabet-name-1 applies to any record keys of class
-      *> alphanumeric; what the text leaves to the implementor, which
-      *> this test does not show: B.3: specifying a collating sequence
-      *> for keys of an indexed file whose alphabet is defined 'with the
-      *> LOCALE phrase or with literals is dependent on a processor that
-      *> supports such alphabets for use with indexes'; MYSEQ is
-      *> literals (WiseOwl COBOL's determination: docs/CONFORMANCE.md
-      *> row 2002-DOC-B.3-27); by scripts/spec/place_witnesses.py
-      *> (kb/Work PB4995).
+      *> §2002:12.3.4.6.1, format 1, with one alphabet-name and neither
+      *> FOR ALPHANUMERIC nor FOR NATIONAL. The alphabet is STANDARD-1,
+      *> which places 1 before A before B. The records are written in
+      *> the order B, A, 1 and read in the sequence of the record key.
+      *> A compiler that refuses this form of the clause does not
+      *> compile the program. One that ignores it on a machine whose
+      *> native sequence is another one (the letters before the digits,
+      *> for example) displays the keys in that order. The FOR phrases,
+      *> a second alphabet-name and format 2 are not in this program.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. COLSEQ1.
        ENVIRONMENT DIVISION.

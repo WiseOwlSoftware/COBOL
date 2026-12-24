@@ -1,8 +1,10 @@
 {
  "rule-id": "2002-GR-13.16.35.3-1",
  "rule-digest": "0521be6b7ecc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Generate; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Terminate",
  "test-ref": "conformance:cases/13.18.37-NEXT-GROUP/pb957_next_group_control",
- "notes": "retired-witness: conformance:cases/13.18.37-NEXT-GROUP/pb957_next_group_control (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form)",
+ "notes": "§2002:13.16.35.3 GR1: \"The NEXT GROUP clause has no effect when it is specified in a control footing that ...\" Observed: A NEXT GROUP PLUS 3 in the minor footing moves the next detail at a minor break and has no effect at a major break or at TERMINATE. retired-witness: conformance:cases/13.18.37-NEXT-GROUP/pb957_next_group_control (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

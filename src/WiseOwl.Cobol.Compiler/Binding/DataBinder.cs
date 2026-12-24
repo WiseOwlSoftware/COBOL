@@ -324,20 +324,24 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     public bool IsImageBackedEarly(DataItem item) => State.ImageForcedItems.RecordedSoFar(item);
 
     /// <summary><see cref="IPlaceFacts"/>: whether the compilation group can enable EC-BOUND-ODO at all - the unit's checking
-    /// slice (<see cref="UnitChecking.OdoReferenceChecking"/>, written once by <see cref="CheckingFold"/>).</summary>
-    public bool OdoReferenceChecking => State.UnitChecking.OdoReferenceChecking;
+    /// slice (<see cref="CheckingReach.OdoReference"/>, written once by <see cref="CheckingFold"/>).</summary>
+    public bool OdoReferenceChecking => State.UnitChecking.Reach.OdoReference;
 
-    /// <summary>Whether the compilation group can enable a condition an operand's bounds set (<see cref="UnitChecking.OperandBoundsChecking"/>).</summary>
-    public bool OperandBoundsChecking => State.UnitChecking.OperandBoundsChecking;
+    /// <summary>Whether checking can be enabled here for a condition an operand's bounds set (<see cref="CheckingReach.OperandBounds"/>).</summary>
+    public bool OperandBoundsChecking => Reach.OperandBounds;
 
-    /// <summary>Whether the compilation group can enable a condition of a function's evaluation (<see cref="UnitChecking.FunctionChecking"/>).</summary>
-    public bool FunctionChecking => State.UnitChecking.FunctionChecking;
+    /// <summary>Whether checking can be enabled here for a condition of a function's evaluation (<see cref="CheckingReach.Function"/>).</summary>
+    public bool FunctionChecking => Reach.Function;
 
-    /// <summary>Whether the compilation group can enable a condition of an operand's evaluation (<see cref="UnitChecking.OperandChecking"/>).</summary>
-    public bool OperandChecking => State.UnitChecking.OperandChecking;
+    /// <summary>Whether checking can be enabled here for a condition of an operand's evaluation (<see cref="CheckingReach.Operand"/>).</summary>
+    public bool OperandChecking => Reach.Operand;
 
-    /// <summary>Whether the compilation group can enable the condition of a content with no one-byte image (<see cref="UnitChecking.DataConversionChecking"/>).</summary>
-    public bool DataConversionChecking => State.UnitChecking.DataConversionChecking;
+    /// <summary>Whether checking can be enabled here for the condition of a content with no one-byte image (<see cref="CheckingReach.DataConversion"/>).</summary>
+    public bool DataConversionChecking => Reach.DataConversion;
+
+    /// <summary>What checking can be enabled for where the binder stands: at the statement being bound (<see cref="ProcedureBindState.StatementReach"/>), and anywhere in
+    /// the group for a clause, whose evaluating statement is not known here.</summary>
+    private CheckingReach Reach => Procedure.StatementReach.Over(State.UnitChecking.Reach);
 
     /// <summary><see cref="IPlaceFacts"/>: the place of the non-repeating sum counter whose register <paramref name="item"/>
     /// is. A register is a level-49 item with no parent (<c>ReportOperandBinder.SumFamilyOf</c>), which no
@@ -3771,7 +3775,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         {
             // Screen and fold EVERY operand (never short-circuit): a list with two bad operands draws two
             // diagnostics, the way the Format-1 multi-operand screen already does.
-            if (RawValueOperandText(op, where) is { } raw) raws.Add(raw);
+            if (RawValueOperandText(op, where, LiteralPosition.ReportValue) is { } raw) raws.Add(raw);
             else ok = false;
         }
         return ok ? raws : null;
@@ -3788,6 +3792,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         public static readonly LiteralPosition Value = new("the VALUE operand",
             "every format of the VALUE clause writes literal-n", "§1985:VI.5.15.2", "§2023:13.18.63.2", "§2002:13.16.61.1",
             "§2014:13.18.63.1");
+        /// <summary>The literal of a report group description entry's VALUE clause, whose format COBOL-85 prints in the Report Writer module.</summary>
+        public static readonly LiteralPosition ReportValue = Value with { Cite1985 = "§1985:XIII.3.22.2" };
         // The EDITING phrase and SUPPRESS WHEN begin at 2023: their one citation is the edition where each begins.
         public static readonly LiteralPosition Editing = new("the PICTURE EDITING operand",
             "the EDITING phrase writes literal-1, literal-2 and literal-3", "§2023:13.18.40.2 Format 1", "§2023:13.18.40.2 Format 1",
