@@ -809,6 +809,15 @@ public sealed class ExternalRepositoryClassImportTests
             Assert.NotEqual(0, exit);
             Assert.DoesNotContain("A2", stdout, StringComparison.Ordinal);
             Assert.Contains("could not be initialized", stdout + stderr, StringComparison.Ordinal);
+            Assert.Contains("recompile the subclass's module", stdout + stderr, StringComparison.Ordinal);
+
+            // Without the module there is nothing to compare the copy with, and the class is as unavailable (kb/Work PB8494).
+            File.Delete(Path.Combine(dir, "P6969LIB.dll"));
+            (exit, stdout, stderr) = CutRunner.RunExit(Path.Combine(dir, "P6969M.dll"), dir);
+            Assert.NotEqual(0, exit);
+            Assert.DoesNotContain("Unhandled exception", stderr, StringComparison.Ordinal);
+            Assert.Contains("the module 'P6969LIB'", stderr, StringComparison.Ordinal);
+            Assert.Contains("is not deployed", stderr, StringComparison.Ordinal);
         });
     }
 
