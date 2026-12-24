@@ -14,21 +14,23 @@
 *> save location is moved to LINE-COUNTER and the page fit test is re-applied".
 *> §2023:13.18.57.4 GR7 d) 3.: the upper limit of a detail "is the line following the
 *> last line of the lowest-level control heading that has an OR PAGE phrase".
-*> DERIVATION. PAGE LIMIT 14, FIRST DETAIL 3, LAST DETAIL 10, FOOTING 12. The
-*> heading is on 3 and 4 of every page. D, LINE PLUS 1, is on 5 of page 1, which
-*> is not below its NEXT GROUP integer 3, 4 or 5: the integer is saved. Shown:
-*> PAGE-COUNTER and LINE-COUNTER after the second detail.
-*>   R1, saved 4, E is LINE PLUS 2. The heading ends ON the saved line: E on 5
-*>     (not 4 + 2), its upper limit too.
-*>   R2, saved 5, E is LINE PLUS 3. The heading ends one line before: E on 6
-*>     (not 4 + 3).
-*>   R3, saved 4, E is LINE 5: 5 is greater than 4, E on 5 of page 2.
-*>   R4, saved 5, E is LINE 5: 5 is not greater than 5, a second page advance,
-*>     E on 5 of page 3.
-*>   R5, saved 3, E is LINE 5. The heading ends one line past: E on 5 of page 2.
-*>   R6, saved 4, E has six lines: 5 to 10, the last ON LAST DETAIL: page 2.
-*>   R7, saved 5, the same six lines: 6 to 11 passes LAST DETAIL, a second page
-*>     advance, and "no reference to the save location": 5 to 10 of page 3.
+*> DERIVATION. The text does not say whether the repeated heading or the detail
+*> is the "next non-dummy body group" that the saved integer places. The reports
+*> here end alike in both readings: (a) the detail, the heading being on 3 and 4;
+*> (b) the heading, which then starts on the line after the saved integer.
+*> PAGE LIMIT 14, FIRST DETAIL 3, LAST DETAIL 10, FOOTING 12. The heading has
+*> two lines, on 3 and 4 of page 1. D, LINE PLUS 1, is on 5, which is not below
+*> its NEXT GROUP integer: the integer is saved. Shown: PAGE-COUNTER and
+*> LINE-COUNTER after the second detail.
+*>   R4, saved 5, E is LINE 5. (a) 5 is not greater than 5, the page fit test of
+*>     GR4 a) 1 fails: a second page advance. (b) The heading is on 6 and 7 of
+*>     page 2 and 5 is not greater than 7: the same. Page 3 has the heading on 3
+*>     and 4 and E on 5.
+*>   R7, saved 5, E has six lines. (a) 6 to 11 passes LAST DETAIL: a second page
+*>     advance. (b) The heading is on 6 and 7 and 8 to 13 passes it too. On page 3
+*>     there is "no reference to the save location": the heading on 3 and 4, E on 5
+*>     to 10.
+*> A compiler that lost the page fit test would print E on page 2.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. PB9110SR.
 ENVIRONMENT DIVISION.
@@ -37,7 +39,7 @@ FILE-CONTROL.
     SELECT PRT ASSIGN TO "PB9110SR.TXT".
 DATA DIVISION.
 FILE SECTION.
-FD PRT REPORTS ARE R1 R2 R3 R4 R5 R6 R7.
+FD PRT REPORTS ARE R4 R7.
 WORKING-STORAGE SECTION.
 01 K PIC 9 VALUE 1.
 01 PCN PIC 9.
@@ -45,27 +47,6 @@ WORKING-STORAGE SECTION.
 01 LCN PIC 99.
 01 LC REDEFINES LCN PIC XX.
 REPORT SECTION.
-RD R1 CONTROL IS K PAGE LIMIT 14 LINES HEADING 1
-    FIRST DETAIL 3 LAST DETAIL 10 FOOTING 12.
-01 TYPE CH K OR PAGE.
-   02 LINE PLUS 1 COLUMN 1 PIC X VALUE "H".
-   02 LINE PLUS 1 COLUMN 1 PIC X VALUE "H".
-01 D1 TYPE DE LINE PLUS 1 NEXT GROUP 4 COLUMN 1 PIC X VALUE "D".
-01 E1 TYPE DE LINE PLUS 2 COLUMN 1 PIC X VALUE "E".
-RD R2 CONTROL IS K PAGE LIMIT 14 LINES HEADING 1
-    FIRST DETAIL 3 LAST DETAIL 10 FOOTING 12.
-01 TYPE CH K OR PAGE.
-   02 LINE PLUS 1 COLUMN 1 PIC X VALUE "H".
-   02 LINE PLUS 1 COLUMN 1 PIC X VALUE "H".
-01 D2 TYPE DE LINE PLUS 1 NEXT GROUP 5 COLUMN 1 PIC X VALUE "D".
-01 E2 TYPE DE LINE PLUS 3 COLUMN 1 PIC X VALUE "E".
-RD R3 CONTROL IS K PAGE LIMIT 14 LINES HEADING 1
-    FIRST DETAIL 3 LAST DETAIL 10 FOOTING 12.
-01 TYPE CH K OR PAGE.
-   02 LINE PLUS 1 COLUMN 1 PIC X VALUE "H".
-   02 LINE PLUS 1 COLUMN 1 PIC X VALUE "H".
-01 D3 TYPE DE LINE PLUS 1 NEXT GROUP 4 COLUMN 1 PIC X VALUE "D".
-01 E3 TYPE DE LINE 5 COLUMN 1 PIC X VALUE "E".
 RD R4 CONTROL IS K PAGE LIMIT 14 LINES HEADING 1
     FIRST DETAIL 3 LAST DETAIL 10 FOOTING 12.
 01 TYPE CH K OR PAGE.
@@ -73,26 +54,6 @@ RD R4 CONTROL IS K PAGE LIMIT 14 LINES HEADING 1
    02 LINE PLUS 1 COLUMN 1 PIC X VALUE "H".
 01 D4 TYPE DE LINE PLUS 1 NEXT GROUP 5 COLUMN 1 PIC X VALUE "D".
 01 E4 TYPE DE LINE 5 COLUMN 1 PIC X VALUE "E".
-RD R5 CONTROL IS K PAGE LIMIT 14 LINES HEADING 1
-    FIRST DETAIL 3 LAST DETAIL 10 FOOTING 12.
-01 TYPE CH K OR PAGE.
-   02 LINE PLUS 1 COLUMN 1 PIC X VALUE "H".
-   02 LINE PLUS 1 COLUMN 1 PIC X VALUE "H".
-01 D5 TYPE DE LINE PLUS 1 NEXT GROUP 3 COLUMN 1 PIC X VALUE "D".
-01 E5 TYPE DE LINE 5 COLUMN 1 PIC X VALUE "E".
-RD R6 CONTROL IS K PAGE LIMIT 14 LINES HEADING 1
-    FIRST DETAIL 3 LAST DETAIL 10 FOOTING 12.
-01 TYPE CH K OR PAGE.
-   02 LINE PLUS 1 COLUMN 1 PIC X VALUE "H".
-   02 LINE PLUS 1 COLUMN 1 PIC X VALUE "H".
-01 D6 TYPE DE LINE PLUS 1 NEXT GROUP 4 COLUMN 1 PIC X VALUE "D".
-01 E6 TYPE DE.
-   02 LINE PLUS 1 COLUMN 1 PIC X VALUE "E".
-   02 LINE PLUS 1 COLUMN 1 PIC X VALUE "E".
-   02 LINE PLUS 1 COLUMN 1 PIC X VALUE "E".
-   02 LINE PLUS 1 COLUMN 1 PIC X VALUE "E".
-   02 LINE PLUS 1 COLUMN 1 PIC X VALUE "E".
-   02 LINE PLUS 1 COLUMN 1 PIC X VALUE "E".
 RD R7 CONTROL IS K PAGE LIMIT 14 LINES HEADING 1
     FIRST DETAIL 3 LAST DETAIL 10 FOOTING 12.
 01 TYPE CH K OR PAGE.
@@ -109,36 +70,11 @@ RD R7 CONTROL IS K PAGE LIMIT 14 LINES HEADING 1
 PROCEDURE DIVISION.
 P0.
     OPEN OUTPUT PRT.
-    INITIATE R1. GENERATE D1. GENERATE E1.
-    MOVE PAGE-COUNTER OF R1 TO PCN.
-    MOVE LINE-COUNTER OF R1 TO LCN.
-    DISPLAY "R1 " PC "/" LC.
-    TERMINATE R1.
-    INITIATE R2. GENERATE D2. GENERATE E2.
-    MOVE PAGE-COUNTER OF R2 TO PCN.
-    MOVE LINE-COUNTER OF R2 TO LCN.
-    DISPLAY "R2 " PC "/" LC.
-    TERMINATE R2.
-    INITIATE R3. GENERATE D3. GENERATE E3.
-    MOVE PAGE-COUNTER OF R3 TO PCN.
-    MOVE LINE-COUNTER OF R3 TO LCN.
-    DISPLAY "R3 " PC "/" LC.
-    TERMINATE R3.
     INITIATE R4. GENERATE D4. GENERATE E4.
     MOVE PAGE-COUNTER OF R4 TO PCN.
     MOVE LINE-COUNTER OF R4 TO LCN.
     DISPLAY "R4 " PC "/" LC.
     TERMINATE R4.
-    INITIATE R5. GENERATE D5. GENERATE E5.
-    MOVE PAGE-COUNTER OF R5 TO PCN.
-    MOVE LINE-COUNTER OF R5 TO LCN.
-    DISPLAY "R5 " PC "/" LC.
-    TERMINATE R5.
-    INITIATE R6. GENERATE D6. GENERATE E6.
-    MOVE PAGE-COUNTER OF R6 TO PCN.
-    MOVE LINE-COUNTER OF R6 TO LCN.
-    DISPLAY "R6 " PC "/" LC.
-    TERMINATE R6.
     INITIATE R7. GENERATE D7. GENERATE E7.
     MOVE PAGE-COUNTER OF R7 TO PCN.
     MOVE LINE-COUNTER OF R7 TO LCN.
