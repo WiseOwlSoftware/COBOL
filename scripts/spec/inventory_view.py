@@ -520,6 +520,14 @@ def self_test() -> int:
        and list(at_schema.derivation.register) == ["DRV-GR-4.2-1"]
        and set(at_schema.catalog) == {"GR-4.10-1", "GR-4.2-1", "DOC-A.1-1"},
        "a commit's schema reads that commit's register extract, Annex A.2 list and catalog, not the working tree's")
+    # Branch: one rule says a DOC row is determined, by its own determination or by the §2 or §5 disposition its anchor names.
+    stated = load_schema(schema.tree)
+    stated._register_items, stated._postures = {"DOC-A.1-1"}, {"DOC-A.3-1", "A.4.6"}
+    ok([stated.determined({"rule-id": r, "kind": k}) for r, k in (
+           ("DOC-A.1-1", "DOC"), ("DOC-A.3-1", "DOC"), ("DOC-A.4.6-2", "DOC"),
+           ("DOC-A.1-2", "DOC"), ("DOC-A.3-2", "DOC"), ("DOC-A.4.7-2", "DOC"), ("DOC-A.4.1-p3", "DOC"), ("GR-4.2-1", "GR"))]
+       == [True] * 3 + [False] * 5,
+       "a DOC row is determined by its own §7 row, its §2 item or its §5 module, and by nothing else")
     # branch: the refuter record file a §8 row names is an input of the view the schema does not
     # name, so a commit's read-ahead read it as absent and an UPHELD claude-signed argued row computed GAP at the commit.
     refute_rel = "adjudication/fixture/refute.jsonl"
