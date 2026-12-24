@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb5612_merge_using_open_fatal_2002
-*> rules: [2002-GR-14.8.23.3-7]
+*> rules: [2002-GR-14.8.23.3-7, 2002-GR-14.5.12.1.5-T14.108]
 *> accept: [2002]
 *> source-format: free
 *>---
