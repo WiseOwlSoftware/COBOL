@@ -1313,6 +1313,24 @@
       "quote": "The implementor specifies the allowable external-locale-names and the allowable content of literal-4",
       "argument": "How long a category set by SET stays in effect shows only when it differs from the default it replaced, and two locales that differ need a name the implementor allows (as for 2002-GR-14.8.35.3-19); the defaults may be one locale (§2002:B.1 item 91).",
       "refuted": "conformance-suite/implementor-only-refutations/2002-suite-approve-b14.jsonl"
+    },
+    "2002-SR-14.8.10.2-2": {
+      "citation": "§2002:12.2.6.2 SR8",
+      "quote": "The implementor shall specify the names that are available for switch-name-1, feature-name-1, and device-name-1",
+      "argument": "(a) A mnemonic-name gets its device only from an entry device-name-1 IS mnemonic-name-3, and the device-names are the implementor's and optional (§2002:B.1 item 152). (b) The format has only a mnemonic-name after UPON, the program declares none and has no containing source unit, so SR2 is broken whatever names exist; nothing else in the program is illegal. Limit: a mnemonic-name of a switch or a feature is not shown. The draft says that this needs a name of the implementor; it does, but it has a portable refusal: SET M TO ON or WRITE ADVANCING M beside DISPLAY UPON M is illegal for every type of the name (mnemonic_name_set_and_displayed_upon and mnemonic_name_of_c01_advanced_and_displayed_upon, 2002-SR-12.2.6.2-5 and -6). The header still says portable: unverified.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-b2.jsonl",
+      "refusal": [
+        "2002-SR-14_8_10_2-2"
+      ]
+    },
+    "2002-AR-15.2-7": {
+      "citation": "§2002:12.2.6.3 GR5",
+      "quote": "The implementor specifies the allowable external-locale-names and the allowable content of literal-4",
+      "argument": "(a) Only a LOCALE clause defines a locale-name, and what it may name is the implementor's and optional (§2002:B.1 item 144). (b) The second argument of LOCALE-DATE can only be a locale-name (§2002:15.41.1), and no SPECIAL-NAMES paragraph defines WS-L, so the program breaks AR7 whatever locales exist. The first argument is eight characters and a valid date, and the argument count is right, so nothing else is illegal. The same program breaks §2002:15.41.2 AR3, the function's own statement of this rule, which is not foreign to it. The second sentence of the rule only permits a use of the locale and has no violation. Limits: one function of those with a locale-name is shown; the header still says portable: unverified.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-b2.jsonl",
+      "refusal": [
+        "2002-AR-15_2-7"
+      ]
     }
   }
 }
