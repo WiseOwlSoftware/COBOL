@@ -86,6 +86,18 @@ public sealed class IoStatusTraceTests : IDisposable
         }
     }
 
+    /// <summary>The trace's flag marks the statuses after which the implementor determines what the run unit does (§1985:IX.1.3.4;
+    /// §2023:9.1.13.1): the critical ones, but not '9B', which reports a condition of an operand whose processing the standard
+    /// states (§2023:14.6.13.1.3 GR5).</summary>
+    [Theory]
+    [InlineData("00", false)]
+    [InlineData("23", false)]
+    [InlineData("30", true)]
+    [InlineData("47", true)]
+    [InlineData("9B", false)]
+    public void TheFlag_MarksTheStatusesAfterWhichTheImplementorDecides(string told, bool marked) =>
+        Assert.Equal(marked, IoStatusTrace.LeavesTheNextActionToTheImplementor(told));
+
     private static string ReadShared(string path)
     {
         using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);

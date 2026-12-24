@@ -17,6 +17,6 @@
   `CobolDynString.SetSize` has one overload per evaluation carrier (binary64, SDIDI, scaled `Int128`, unsigned-wide
   `UInt128`), and `SetEmitter.SetSizeCall` maps each `NumXCarrier` onto its own, so 2.99999999999999999 truncates to
   2 and not, through its binary64 image 3.0, to 3 — the same discipline CONTINUE AFTER already follows
-  (`StatementEmitter.ContinueAfterCall`). Goldens `2023/pb464_set_size_fraction_truncates` (2.7, 2.2,
+  (`StatementEmitter.ContinueAfterCall`). Goldens `conformance:cases/14.9.39-SET/pb464_set_size_fraction_truncates` (2.7, 2.2,
   2.5, 0.9, 8.9, the grow case, the 17-digit near-integer and the fractional amount above the maximum) and the
   refusal below 2023 `pb464-set-size-fraction-below-2023`.

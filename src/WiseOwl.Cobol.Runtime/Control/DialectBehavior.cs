@@ -924,12 +924,17 @@ public enum DialectBehavior
     /// §1985:VI.6.3.1.1.2 GR1 sizes that item as the numeric item "in terms of standard data format characters", which counts a separate sign (VCR row 7.158). The
     /// consumer is <c>OperandCharacters.AsComparisonString</c>.</summary>
     NumericComparandIsSizedInDigits = 105,
+    /// <summary>§2002:13.16.35.3 GR4a3 (§2023:13.18.37.4 the same) — after the page advance a saved NEXT GROUP integer forces, a body group of
+    /// relative lines "will be printed on the next line following the line number in the save location"; LINE-COUNTER is left alone.
+    /// §1985:XIII.3.10.8 GR3b moves "the saved next group integer into LINE-COUNTER" before the trial sum, so the page footing of a second page
+    /// advance reads it (VCR row 7.160). The consumer is <c>ReportGroupPresentation.PlaceAfterSavedNextGroup</c>.</summary>
+    RelativeGroupLeavesSavedNextGroupInPlace = 106,
 
     /// <summary>§2023:14.9.18.3 SR4c: a GOBACK RAISING identifier-1 described with ACTIVE-CLASS must agree with the RAISING phrase of the
     /// procedure division header on the presence or absence of the FACTORY phrase. COBOL-2014 asks that of EXIT alone
     /// (<see cref="ActiveClassRaisingAgreesOnFactory"/>); its GOBACK rule names the class and its superclasses and not the FACTORY phrase
     /// (§2014:14.9.17.2 SR4c), and the disagreement raises EC-OO-EXCEPTION at run time (§2014:14.6.12.1.4 item 1).</summary>
-    ActiveClassGobackRaisingAgreesOnFactory = 106,
+    ActiveClassGobackRaisingAgreesOnFactory = 107,
 }
 
 /// <summary>
@@ -1428,8 +1433,13 @@ public static class DialectBehaviors
             "7.158", "§2002:8.8.4.1.1.4 p2", "§1985:VI.6.3.1.1.2 GR1",
             "an integer compared with an alphanumeric operand is moved to an item as long as its digits only from COBOL-2002; at "
             + "COBOL-85 the item is as long as the numeric item, a separate sign included"),
+        new(DialectBehavior.RelativeGroupLeavesSavedNextGroupInPlace, "relative-group-leaves-saved-next-group-in-place", 2002,
+            "7.160", "§2002:13.16.35.3 GR4 a", "§1985:XIII.3.10.8 GR3 b",
+            "a body group of relative lines is placed after the integer an absolute NEXT GROUP saved without that integer going into "
+            + "LINE-COUNTER only from COBOL-2002; at COBOL-85 the integer is moved into LINE-COUNTER first, where a USE BEFORE REPORTING "
+            + "procedure or a SOURCE clause of the page footing of a second page advance reads it"),
         new(DialectBehavior.ActiveClassGobackRaisingAgreesOnFactory, "active-class-goback-raising-agrees-on-factory", 2023,
-            "7.159", "§2023:14.9.18.3 SR4c", "§2014:14.9.17.2 SR4c",
+            "7.161", "§2023:14.9.18.3 SR4c", "§2014:14.9.17.2 SR4c",
             "a GOBACK RAISING identifier-1 described with ACTIVE-CLASS must agree with the header's RAISING phrase on the FACTORY "
             + "phrase only from COBOL-2023; before, the disagreement is accepted and the statement raises EC-OO-EXCEPTION instead "
             + "of the object"),

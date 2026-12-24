@@ -49,6 +49,12 @@ internal static class UsageCollectionPass
             AddFormalChannels(ctx.Session.Binders.ObjectOf(cls).Data, cls.Symbol.Methods);
             AddFormalChannels(ctx.Session.Binders.FactoryOf(cls).Data, cls.Symbol.FactoryMethods);
         }
+        // An interface's prototypes describe formals as a class's methods do, and an argument is formed for either alike.
+        foreach (var (iface, data) in ctx.InterfaceData)
+        {
+            foreach (var group in OoFormalGroups(iface.Prototypes)) if (group.IsGroup) data.State.WholeGroupReferenced.Add(group);
+            AddFormalChannels(data, iface.Prototypes);
+        }
         foreach (var unit in ctx.Units) Collect(ctx.Session.Binders.Of(unit).Data, [unit.Bound]);
 
         static IEnumerable<DataItem> OoFormalGroups(IEnumerable<OoMethodSymbol> methods) =>
@@ -287,7 +293,7 @@ internal static class UsageCollectionPass
         }
         public bool Visit(BoundInvokeNull n) => false;   // §2023:14.9.23.4 GR5: nothing crosses, nothing is delivered
         public bool Visit(BoundGoToDepending n) { Op(n.Selector); return false; }
-        public bool Visit(BoundGoback n) { P(n.ReturningSource); return false; }   // GOBACK RETURNING group ≡ a whole-group MOVE source
+        public bool Visit(BoundGoback n) { Op(n.ReturningSource); return false; }   // GOBACK RETURNING group ≡ a whole-group MOVE source
         public bool Visit(BoundSetTo n) { foreach (var t in n.Targets) SetT(t); return false; }
         public bool Visit(BoundSetUpDown n) { foreach (var t in n.Targets) SetT(t); return false; }
 
@@ -326,6 +332,7 @@ internal static class UsageCollectionPass
         public bool Visit(BoundPositionValue n) => false;
         public bool Visit(BoundIdentify n) => false;
         public bool Visit(BoundHoldValue n) => false;
+        public bool Visit(BoundHoldContent n) => false;   // an elementary item into its own clone, whose storage form follows it (StorageFormPass)
         public bool Visit(BoundUnsupported n) => false;
         public bool Visit(BoundDeferredToExpansion n) => false;
         public bool Visit(BoundRejected n) => false;

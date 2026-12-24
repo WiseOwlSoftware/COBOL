@@ -91,6 +91,11 @@ public static class ObjectReferenceSet
     /// <summary>The SET statement's syntax-rules clause in COBOL-2002, whose rules SR8 to SR14 are numbered as COBOL-2023's.</summary>
     public const string Rules2002 = "§2002:14.8.35.2";
 
+    /// <summary>What the edition whose SET rules <paramref name="setRules"/> names calls the name of a class: class-name in COBOL-2002 and
+    /// COBOL-2014, object-class-name in COBOL-2023. A reason that cites an edition's rule names its operand as that edition does.</summary>
+    /// <param name="setRules">One of <see cref="Rules2002"/>, <see cref="Rules2014"/> and <see cref="Rules2023"/>.</param>
+    public static string ClassNameWord(string setRules) => setRules is Rules2002 or Rules2014 ? "class-name" : "object-class-name";
+
     /// <summary>Null when a SET of <paramref name="send"/> into <paramref name="recv"/> is valid by §2023:14.9.39.3 SR8 / SR10
     /// / SR12 / SR14, else the clause it violates. An operand whose class or interface was not resolved
     /// (<see cref="ObjectReferenceOperand.Classes"/> / <see cref="ObjectReferenceOperand.Interfaces"/> null where the rule
@@ -173,7 +178,7 @@ public static class ObjectReferenceSet
                             return send.Only && CobolNames.Same(send.Name, recv.Name)
                                 ? null
                                 : $"the receiver is described with the ONLY phrase, so the sender shall also be "
-                                  + $"described ONLY and with the same object-class-name '{recv.Written}' (the "
+                                  + $"described ONLY and with the same {ClassNameWord(setRules)} '{recv.Written}' (the "
                                   + $"sender is {send.Spelled}) (ISO {setRules} SR12a.1)";
                         // a)2. — otherwise the same class or a subclass.
                         if (send.Classes is null || recv.Classes is not [var receiverClass, ..])
@@ -203,9 +208,9 @@ public static class ObjectReferenceSet
                             : $"the class containing the ACTIVE-CLASS sender ({send.Written}) is not {recv.Written} or "
                               + $"one of its subclasses (ISO {setRules} SR12b.2)";
                     default:
-                        return $"{send.Spelled} does not conform to a receiver described with object-class-name "
-                               + $"'{recv.Written}' (ISO {setRules} SR12 — its closed list of senders is an "
-                               + "object-class-name reference, an ACTIVE-CLASS reference, SELF and NULL)";
+                        return $"{send.Spelled} does not conform to a receiver described with {ClassNameWord(setRules)} "
+                               + $"'{recv.Written}' (ISO {setRules} SR12 — its closed list of senders is a reference "
+                               + $"described with {ClassNameWord(setRules)}, an ACTIVE-CLASS reference, SELF and NULL)";
                 }
 
             // ── SR14: the receiver is described with an ACTIVE-CLASS phrase. ─────────────────────────────────

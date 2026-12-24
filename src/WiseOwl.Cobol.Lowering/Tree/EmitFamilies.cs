@@ -65,7 +65,7 @@ public static class EmitFamilies
         Row(EmitFamily.Arithmetic, "the arithmetic statements",
             [typeof(BoundAddTo), typeof(BoundAddGiving), typeof(BoundSubtractFrom), typeof(BoundSubtractGiving), typeof(BoundMultiplyBy), typeof(BoundMultiplyGiving),
              typeof(BoundDivideInto), typeof(BoundDivideGiving), typeof(BoundDivideRemainder), typeof(BoundCompute), typeof(BoundComputeBoolean),
-             typeof(BoundPositionValue), typeof(BoundHoldValue)]),
+             typeof(BoundPositionValue), typeof(BoundHoldValue), typeof(BoundHoldContent)]),
         Row(EmitFamily.Termination, "the STOP, GOBACK and EXIT PROGRAM statements",
             [typeof(BoundStop), typeof(BoundStopLiteral), typeof(BoundGoback), typeof(BoundExitProgram)]),
         Row(EmitFamily.IfAndEvaluate, "the IF and EVALUATE statements",

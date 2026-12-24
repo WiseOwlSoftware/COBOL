@@ -3,6 +3,6 @@
  "rule-digest": "0b3c97978fbc",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Currency.cs#SwitchBindCurrency",
- "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb791-currency-figurative-literal-8; conformance:cases/12.3.7-SPECIAL-NAMES/pb791-currency-hexadecimal-literal-8; conformance:cases/12.3.7-SPECIAL-NAMES/pb60_currency_sign_set",
- "notes": "§2014:12.3.6.2 SR26: figurative and hexadecimal literal-8 are refused (run at 2014). Probed multi-character, empty and numeric literal-8, refused COBOL0892."
+ "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb791-currency-figurative-literal-8; conformance:cases/12.3.7-SPECIAL-NAMES/pb791-currency-hexadecimal-literal-8; conformance:cases/12.3.7-SPECIAL-NAMES/pb60_currency_sign_set; conformance:cases/12.3.7-SPECIAL-NAMES/suite14_currency_strings_and_symbols; conformance:cases/12.3.7-SPECIAL-NAMES/suite14_currency_string_with_symbol; conformance:cases/12.3.7-SPECIAL-NAMES/suite14-currency-symbol-two-characters; conformance:cases/12.3.7-SPECIAL-NAMES/suite14-currency-symbol-numeric-literal; conformance:cases/12.3.7-SPECIAL-NAMES/suite14-currency-symbol-zero-length",
+ "notes": "§2014:12.3.6.2 SR26: figurative and hexadecimal literal-8 are refused (run at 2014). Multi-character, empty and numeric literal-8, refused COBOL0892: suite14_currency_strings_and_symbols, suite14_currency_string_with_symbol, suite14-currency-symbol-two-characters, suite14-currency-symbol-numeric-literal, suite14-currency-symbol-zero-length."
 }

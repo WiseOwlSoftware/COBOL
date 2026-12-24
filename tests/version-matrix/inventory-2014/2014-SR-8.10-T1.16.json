@@ -3,6 +3,6 @@
  "rule-digest": "fc708981caa3",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolWords.g4#cobolWord; src/WiseOwl.Cobol.Editions/ContextSensitiveWords.cs#ContextSensitiveWords.Find",
- "test-ref": "conformance:cases/8@2014-Language-fundamentals/2014-SR-8_10-T1_16; conformance:cases/_unassigned/pb301_screen_words_as_user_words_2014",
- "notes": "§2014:8.10 Table 1 (EOL). Arms: keyword in the ERASE clause of a screen description entry (this draft: COBOL1560 naming the ERASE clause; an unknown word there is not so named); user-defined word elsewhere (pb301_screen_words_as_user_words_2014 declares and displays EOL)."
+ "test-ref": "conformance:wiseowl/cases/8.10@2014-Context-sensitive-words/2014-SR-8_10-T1_16; conformance:cases/_unassigned/pb301_screen_words_as_user_words_2014; conformance:cases/8.10-Context-sensitive-words/suite14_context_sensitive_words_as_names",
+ "notes": "§2014:8.10 Table 1 (EOL). Arms: keyword in the ERASE clause of a screen description entry (this draft: COBOL1560 naming the ERASE clause; an unknown word there is not so named); user-defined word elsewhere (pb301_screen_words_as_user_words_2014 declares and displays EOL). Also suite14_context_sensitive_words_as_names. retired-witness: conformance:cases/8@2014-Language-fundamentals/2014-SR-8_10-T1_16 (the refusal of optional screen handling is of WiseOwl alone, so the test is in wiseowl/cases)"
 }

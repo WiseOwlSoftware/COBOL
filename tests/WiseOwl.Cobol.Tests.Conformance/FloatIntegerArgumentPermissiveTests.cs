@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// will always result in an integer value <b>or</b> an integer data item" (--check verified) and a floating-point
 /// item is neither — §2023:14.6.8.3 sets its content to "the algebraic value of the sending operand", so its DECLARED
 /// value set contains non-integers whatever a given reference holds. Strict rejects (COBOL1627), and the
-/// four <c>negative/pb248-*</c> fixtures pin that.
+/// four <c>conformance:cases/*/pb248-*</c> fixtures pin that.
 /// </para>
 /// <para>
 /// ⚠ WHAT THESE PROGRAMS GUARD AGAINST. One is a CRASH — a float operand at an integer position that would emit a call to a runtime member that

@@ -24,4 +24,4 @@ order: 19
 > `CobolString.Window` / `WindowInto` (built by `PlaceTree`), and keep their lenient
 > space-extending semantics. Pinned by
 > `RefModUncheckedTerminationTests`, `negative:pb1707-refmod-literal-out-of-range`, and the checked arm by
-> `2023/l1_fatal_ec_runtime_detection`.
+> `conformance:cases/A.1-Implementor-defined-language-element-list/l1_fatal_ec_runtime_detection`.

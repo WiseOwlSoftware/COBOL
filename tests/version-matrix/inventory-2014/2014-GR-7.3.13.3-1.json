@@ -3,6 +3,6 @@
  "rule-digest": "efd01de0497f",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Validation/FlagConformancePass.Flag85.cs#FlagNativeArithmetic",
- "test-ref": "conformance:cases/7.2.12@2002-FLAG-NATIVE-ARITHMETIC/pb5600-flag-native-arithmetic-onoff; conformance:cases/7.2.12@2002-FLAG-NATIVE-ARITHMETIC/pb5744-flag-native-arithmetic-compared-and-function",
- "notes": "§2014:7.3.13.3 GR1. Both cases lose COBOL7391 warnings if native use under ARITHMETIC IS STANDARD were not flagged (probed at --std 2014). The 'implied' arm (contained program inheriting the clause): probe only, warns."
+ "test-ref": "conformance:cases/7.2.12@2002-FLAG-NATIVE-ARITHMETIC/pb5600-flag-native-arithmetic-onoff; conformance:cases/7.2.12@2002-FLAG-NATIVE-ARITHMETIC/pb5744-flag-native-arithmetic-compared-and-function; conformance:cases/7.3.13@2014-FLAG-NATIVE-ARITHMETIC-directive/suite14_flag_native_arithmetic_contained_program",
+ "notes": "§2014:7.3.13.3 GR1. Both cases lose COBOL7391 warnings if native use under ARITHMETIC IS STANDARD were not flagged (probed at --std 2014). The 'implied' arm (contained program inheriting the clause): suite14_flag_native_arithmetic_contained_program, warns."
 }

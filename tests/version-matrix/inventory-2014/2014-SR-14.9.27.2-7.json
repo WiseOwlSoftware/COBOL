@@ -3,6 +3,6 @@
  "rule-digest": "47f8927a38ba",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/PerformVaryingBinder.cs#CheckVaryingOperandRules; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/PerformVaryingBinder.cs#PerformVaryingBinder.CheckVaryingOperandRules",
- "test-ref": "conformance:cases/14.9.27@2014-PERFORM-statement/2014-SR-14_9_27_2-7; conformance:cases/14.9.28-PERFORM/pb432-varying-operand-rules; conformance:cases/14.9.28-PERFORM/pb7980-varying-by-float-zero; conformance:cases/14.9.28-PERFORM/pb7980_varying_31_digit_literals",
- "notes": "Arm: BY 0 in a VARYING phrase with no index, refused COBOL2120 (SR7 is the only rule it breaks); ZERO, 0.0 and -0 were refused too (probe). AFTER position: probe only, same check (draft)."
+ "test-ref": "conformance:cases/14.9.27@2014-PERFORM-statement/2014-SR-14_9_27_2-7; conformance:cases/14.9.28-PERFORM/pb432-varying-operand-rules; conformance:cases/14.9.28-PERFORM/pb7980-varying-by-float-zero; conformance:cases/14.9.28-PERFORM/pb7980_varying_31_digit_literals; conformance:cases/14.9.28-PERFORM/suite14_perform_varying_literals_control; conformance:cases/14.9.28-PERFORM/suite14-perform-varying-by-zero; conformance:cases/14.9.28-PERFORM/suite14-perform-after-by-zero",
+ "notes": "Arm: BY 0 in a VARYING phrase with no index, refused COBOL2120 (SR7 is the only rule it breaks); ZERO, 0.0 and -0 are refused alike. AFTER position: suite14_perform_varying_literals_control, suite14-perform-varying-by-zero and suite14-perform-after-by-zero."
 }

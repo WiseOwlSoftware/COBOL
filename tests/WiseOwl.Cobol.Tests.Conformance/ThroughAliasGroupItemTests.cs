@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// the STRUCTURAL <c>IsGroup</c> instead and told the user "the sending operand is not a group item".
 /// <para>Every assertion is an EQUIVALENCE with the alias's STRUCTURAL TWIN — a plain group with the alias's
 /// layout — which is what GR2 requires, so no case pins a rendering this implementation merely happens to
-/// produce. The positive half is the corpus golden <c>2014/pb907_through_alias_vlg_move</c>.</para>
+/// produce. The positive half is the corpus golden <c>conformance:cases/13.18.45-RENAMES/pb907_through_alias_vlg_move</c>.</para>
 /// </summary>
 public sealed class ThroughAliasGroupItemTests
 {

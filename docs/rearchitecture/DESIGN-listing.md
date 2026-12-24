@@ -356,17 +356,17 @@ follows: one `TextStageTrace` per pass, created in `TextStages.Run` beside `pass
 `TextStageTrace.None`, whose methods do nothing.
 
 **Which pass is listed.** The listing takes EVERY fact from ONE pass, the pass whose diagnostics are the compilation's:
-the settled pass when the parse succeeds, and on a failed parse the pass `Frontend.Parse` already reports
-(`firstFailure ?? this pass`: the FIRST failing pass when a speculative re-run did no better, else the last). Each pass is
+the settled pass, whether its parse succeeds or fails, and when no pass settles the FIRST failing pass
+(`ImplicitOpFixedPoint.Run`'s `firstFailure`). Each pass is
 built as one `FrontendResult` (its `LineMap`, `Directives`, `Areas`, `CopyNames` and its `ListedPass`: `TextStageTrace`, format
 maps (`ReferenceFormatMap` per file), `SourceUnitFacts`, resultant text and text classes), the `firstFailure` pair holds that
 pass's diagnostics and result, and `FrontendDriver.Parse` returns the one record from every exit. So the
 line index, the inclusion ranges and the anchored diagnostics always describe one resultant frame. A test covers the
-failed case: the shape (a `>>SOURCE FORMAT` in an exception-checking PERFORM's WHEN phrase) plus a syntax error,
-which forces the speculative re-run, and the listing anchors each syntax error on the line `diagnostics` names. The test (`ListingOutcomeTests.AFailedParse_ListsThePassWhoseDiagnosticsAreReported`)
-checks the pass itself: the lines after the WHEN phrase's directive are listed in the form the REPORTED pass read them in (free;
-the speculative re-run reads them fixed from END-PERFORM on), and the line the reported error names is a listed line
-holding the offending word; listing the last pass instead turns it red. The same test asserts the anchoring: the
+failed case: a `>>SOURCE FORMAT` in an exception-checking PERFORM's WHEN phrase plus a syntax error after END-PERFORM,
+and the listing anchors each syntax error on the line `diagnostics` names. The test (`ListingOutcomeTests.AFailedParse_ListsThePassWhoseDiagnosticsAreReported`)
+checks the pass itself: the lines between the directive and END-PERFORM are listed as free form and every other line as fixed
+(§2023:14.9.28.4 GR14 restores the format immediately before END-PERFORM), and the line the reported error names is a
+listed line holding the offending word. The same test asserts the anchoring: the
 error naming the offending word is placed on its line at its column, and every reported error at the line and column its record
 names.
 
@@ -674,8 +674,8 @@ positions natively. A backend diagnostic with no COBOL position goes to the summ
 **As built (step 3), with the corrections the code proved:**
 
 - **ONE diagnostic record for every phase.** `WiseOwl.Cobol.Frontend.Diagnostics.Diagnostic(Code, Severity, Message,
-  Location, Span)` is it; `Location` is a `SourceLocation?` (null for a bind diagnostic reported with no cursor, a
-  diagnostic about the compilation unit as a whole, and for a backend diagnostic that names no position). The seam carries no
+  Location, Span)` is it; `Location` is a `SourceLocation?` (null only for a backend diagnostic that names no
+  position: the binder's sink locates a report made with no cursor at the start of the text, `DiagnosticCursor.StartOfText`). The seam carries no
   second record (rule 4): the backend reports the front end's `Diagnostic` (`BackendArtifact.Diagnostics`,
   `RoslynBackend.Neutral`), and no conversion at the driver exists, because there is nothing to convert.
 - **The binder's records.** `EditionContext.Records` holds every error and warning in report order, each made by the one

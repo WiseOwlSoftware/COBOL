@@ -388,5 +388,5 @@ TURN/…/COBOL-WORDS, the H3 baseline) is unchanged. There is no second, COPY-on
 - **Unit** `CopyConditionalProcessorTests` — copybook `>>IF` (both branches), copybook `>>DEFINE` visible to a
   later main `>>IF`, main `>>IF` gating COPY (taken/omitted), false-branch missing copybook (no error), nested
   COPY with directives, the `leave*` survival (a copybook `>>TURN` reaches the TURN stage).
-- **Conformance** `tests/conformance/2023/cc_in_copy_*.cob` (+ `.out`) — an observable end-to-end (a copybook
+- **Conformance** `conformance:cases/_unassigned/cc_in_copy` (+ `.out`) — an observable end-to-end (a copybook
   `>>IF` selecting a VALUE, printed).

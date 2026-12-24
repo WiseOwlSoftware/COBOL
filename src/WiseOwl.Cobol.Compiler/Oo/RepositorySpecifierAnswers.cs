@@ -89,8 +89,10 @@ internal sealed class RepositorySpecifierAnswers(OoClassTable table, SourceEleme
                 if (other.className() is { } formalClass && other.CLASS() is not null && scope.IsFormal(formalClass.GetText())
                     || other.interfaceName() is { } formalInterface && other.INTERFACE() is not null && scope.IsFormal(formalInterface.GetText()))
                     found = true;
+                // A class or interface that was refused, or whose INHERITS clause was, may be the one that has the property: the refusal is there.
                 else if ((other.CLASS() is not null || other.INTERFACE() is not null) && table.Names.ResolveSpecifier(other) is var (cls, ifc)
-                    && (cls is not null && ClassHasProperty(cls, identity)
+                    && (cls is null && ifc is null || cls is { LineageUndecided: true } || ifc is { ClosureUndecided: true }
+                        || cls is not null && ClassHasProperty(cls, identity)
                         || ifc is not null && ObjectClassNames.AccessorAmong(table.Names.AllPrototypes(ifc), identity) != '\0'))
                     found = true;
             }

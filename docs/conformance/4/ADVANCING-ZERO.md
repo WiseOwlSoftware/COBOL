@@ -25,8 +25,8 @@ order: 17
 > the only overlap a report may print is a relative line of integer-2 zero inside a report group (§2023:13.18.35.4 GR3),
 > and a zero advance is an overprint. `ReportGroupPresentation.PresentLine` therefore treats its empty page as "the device is at
 > page line 1" only while `CobolFile.DeviceOnOpenLine` is false; with the device on an open line it stands at line 0
-> and the first line travels to its own number. Pinned by `2023/pb1667_advancing_zero_overprint` and
-> `2002/pb1667_reinitiate_open_report_file`.
+> and the first line travels to its own number. Pinned by `conformance:cases/_unassigned/pb1667_advancing_zero_overprint` and
+> `conformance:cases/_unassigned/pb1667_reinitiate_open_report_file`.
 >
 > **A line presented onto an open line is the same overprint.** §2023:14.9.51.4 GR25e: a BEFORE
 > write's "line is presented before the representation of the printed page is advanced", and GR25 f): an AFTER write's

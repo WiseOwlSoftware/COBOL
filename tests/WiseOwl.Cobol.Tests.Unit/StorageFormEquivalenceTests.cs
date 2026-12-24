@@ -214,7 +214,7 @@ internal static class StorageFormEquivalence
 /// The StorageForm agreement gate (a prove-then-delete gate): every
 /// elementary item is classified and its <see cref="StorageForm"/> agrees with the one carrier decision
 /// (<see cref="StorageFormEquivalence"/>). Drives the FULL <c>BinderDriver.Bind</c> path (whose group tail runs
-/// <c>StorageFormPass</c>: the promotion, the classification and the OO crossing harmonize), NOT the bare
+/// <c>StorageFormPass</c>: the promotion and the classification), NOT the bare
 /// <c>DataBinder.Bind</c>, which skips the middle-end passes.
 /// <para>This class holds the CRAFTED cases only; the corpus-wide sweep is the partitioned
 /// <see cref="StorageFormNistEquivalenceTestsBase{TSlot}"/> below.</para>

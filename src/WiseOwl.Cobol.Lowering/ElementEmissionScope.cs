@@ -159,7 +159,7 @@ internal sealed record ElementEmissionScope(
             UnitHasF4 = bound.Declaratives?.Any(d => d.Eo is not null) ?? false,
             // §2023:7.3.21.4 GR1: this program or function's automatic propagation, read at its fatal default.
             Propagation = AutomaticPropagation.Of(data.UnitChecking.AutomaticPropagation, inMethod: false),
-            PdRaisingObjectCsTypes = EcState.RaisingObjectCsTypes(unit.RaisingObjects),
+            PdRaisingObjectCsTypes = EcState.RaisingObjectCsTypes(unit.Bound.Raising ?? []),
             SelfPath = unit.RegistryKey,
             ReturningPlace = data.Linkage.Returning is { } ret ? places.Of(ret) : null,
             Formals = formals,
@@ -211,7 +211,7 @@ internal sealed record ElementEmissionScope(
             GlobalDeclIds = GlobalIds(decls),
             DispatchName = MethodDispatch,
             Propagation = AutomaticPropagation.Of(m.Checking.AutomaticPropagation, inMethod: true),
-            PdRaisingObjectCsTypes = EcState.RaisingObjectCsTypes(m.Binding!.RaisingObjects),
+            PdRaisingObjectCsTypes = EcState.RaisingObjectCsTypes(m.Raising),
             MethodFormals = m.Binding!.Formals,
         };
         return !f3 && decls.Count == 0 ? method : method with

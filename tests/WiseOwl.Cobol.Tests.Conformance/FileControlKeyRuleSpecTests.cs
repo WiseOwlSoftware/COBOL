@@ -90,8 +90,9 @@ public sealed class FileControlKeyRuleSpecTests
     private static string Rule(string text) =>
         System.Text.RegularExpressions.Regex.Match(text, @"§2023:[0-9.]+ SR\d+").Value;
 
-    /// <summary>The citation of an OCCURS-ban row (§2023:12.4.5.12.3 SR1, §2023:12.4.5.6.3 SR1, §2023:12.4.5.13.3 SR1) at COBOL-2014: the 2014 key clauses say "shall not be subscripted" (§2014:12.4.4.11.2 SR1), so a key naming a table element is
-    /// §2014:8.4.1.2.2 SR5's unsubscripted table element reference; every other edition's citation is <see cref="CitationAt"/>'s.</summary>
+    /// <summary>The citation of an OCCURS-ban row (§2023:12.4.5.12.3 SR1, §2023:12.4.5.6.3 SR1, §2023:12.4.5.13.3 SR1) at COBOL-2014: the 2014 key clauses say "Data-name-1 and data-name-2 shall not be subscripted" (RECORD KEY and ALTERNATE RECORD
+    /// KEY, §2014:12.4.4.11.2 SR1) and "Data-name-1 shall not be subscripted" (RELATIVE KEY, §2014:12.4.4.12.2 SR1), so a key naming a
+    /// table element is §2014:8.4.1.2.2 SR5's unsubscripted table element reference; every other edition's citation is <see cref="CitationAt"/>'s.</summary>
     private static string OccursBanCitationAt(string citation2023, int edition) =>
         edition == 2014 ? "§2014:8.4.1.2.2 SR5" : CitationAt(citation2023, edition);
 

@@ -3,6 +3,6 @@
  "rule-digest": "5f68226a7bda",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Common/CompilerDirectiveWords.cs#CompilerDirectiveWords",
- "test-ref": "conformance:cases/7.3.11-DEFINE/pb5703_define_name_2014_exception_name",
- "notes": "§2014:8.12 p2. An exception-name is refused as a compiler-directive word: pb5703_define_name_2014_exception_name defines EC-FLOW-SEARCH, refused COBOL2650 at 2014. Every other exception-name of the 2014 table refused in >>DEFINE, and names only a later edition has accepted: probe only."
+ "test-ref": "conformance:cases/7.3.11-DEFINE/pb5703_define_name_2014_exception_name; conformance:cases/8.12@2014-Compiler-directive-words/suite14_exception_names_of_2023_as_variables; conformance:cases/8.12@2014-Compiler-directive-words/suite14-exception-name-as-variable",
+ "notes": "§2014:8.12 p2. An exception-name is refused as a compiler-directive word: pb5703_define_name_2014_exception_name defines EC-FLOW-SEARCH, refused COBOL2650 at 2014. Names that only the 2023 text has are accepted, and EC-FLOW-SEARCH is refused: suite14_exception_names_of_2023_as_variables and suite14-exception-name-as-variable. The other exception-names of the 2014 table are refused by the same check of one table."
 }

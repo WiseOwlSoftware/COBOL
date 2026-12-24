@@ -73,7 +73,7 @@ public static class LineSequentialCharacterSet
     /// OR as national. A national character occupies two bytes, UTF-16BE (§2023:13.18.60.4 GR8 / determination D-N1),
     /// so <c>N"CD"</c> occupies the bytes <c>00 43 00 44</c> — a byte-level test would read the 0x00 halves as
     /// control characters and refuse EVERY national line sequential record (it would have broken the standing
-    /// golden <c>2002/pb327_national_line_sequential_fill</c>). <paramref name="national"/> is the connector's
+    /// golden <c>conformance:cases/12.4.5.10-ORGANIZATION/pb327_national_line_sequential_fill</c>). <paramref name="national"/> is the connector's
     /// <c>NationalRecordArea</c>, the same flag <c>FitRecord</c>/<c>TrimRecordEnd</c> read, so the three
     /// record-area rules agree on what a character is. A trailing ODD byte is half a national position, whose
     /// content §2023:14.9.30.4 GR14/GR15 leave undefined; it forms no character and is not tested.</para>

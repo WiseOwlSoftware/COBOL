@@ -1315,16 +1315,17 @@ sendingIdentifier
 receivingIdentifier
     : refDataReference1=dataReference
     | nonReceivableIdentifier
-    | dataAddressIdentifier      // §2023:8.4.3.11.3 SR5 — every receiving position but SET's (setReceivingIdentifier)
+    | dataAddressIdentifier      // §2023:8.4.3.11.3 SR5
     ;
 
-// SET's receiving identifier — receivingIdentifier less the data-address-identifier. SET Format 7 prints `ADDRESS OF
-// data-name-1` as a receiver of its OWN (setToReceiver; Annex D: "the ADDRESS OF phrase in the receiving operand of
-// a SET statement is not considered a data-address-identifier"), and the formats that use this rule print no ADDRESS
-// receiver at all.
+// The receiving identifier of the SET formats that print no ADDRESS receiver (UP / DOWN BY, CONTENT OF, SIZE OF, TO LOCALE, TO
+// ENTRY and the two ADDRESS OF { FUNCTION | PROGRAM } senders). Format 7 alone prints `ADDRESS OF data-name-1` as a receiver, of its
+// OWN (setToReceiver; Annex D: "the ADDRESS OF phrase in the receiving operand of a SET statement is not considered a
+// data-address-identifier"), so in every other format the phrase is a data-address-identifier that SR5 refuses.
 setReceivingIdentifier
     : refDataReference1=dataReference
     | nonReceivableIdentifier
+    | dataAddressIdentifier      // §2023:8.4.3.11.3 SR5
     ;
 
 // The identifier formats that are never a receiving operand, as a receiving position writes them. An object-view of a

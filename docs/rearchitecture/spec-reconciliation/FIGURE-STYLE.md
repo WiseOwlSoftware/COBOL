@@ -288,6 +288,13 @@ x 130.6 and `SIZE` on the row below at 129.7 — 0.9 apart, which is exactly the
 (`FIRST`/`KEY`/`LAST`), so no tolerance can separate the two cases. Nothing needs to: those words are one
 phrase and belong together.
 
+### The outermost lines are flush
+
+A line outside every delimiter starts at the left margin, whatever indent the page gives it: the printed formats set
+a statement's later lines in from its first (ADD's `GIVING`, `ON SIZE ERROR` and `END-ADD`; the PAGE clause's
+`HEADING` and `LAST` lines under `PAGE`), and that indent carries no syntax. Only a continuation inside a delimiter
+keeps its indent (`CONTINUATION_INDENT`).
+
 ## Construction rules, for the generator
 
 - **Auto-size each group** to its widest row; never hand-place the closing delimiter.

@@ -38,8 +38,9 @@
   `0000000001`; `MOVE LINE-COUNTER TO` a `PIC X(4)` item stores the leftmost four of the 10 digits (§2023:14.9.25.4 GR6a);
   every register is an integer for `PERFORM … TIMES`. **Usage screens follow the description:** STRING's identifiers
   "shall be described … as usage display or national" (§2023:14.9.43.3 SR1) and §2023:8.8.4.2.5's numeric integer operand "shall
-  be … of usage display or national", so **LINAGE-COUNTER takes a STRING sender and an alphanumeric relation, and
-  PAGE-COUNTER / LINE-COUNTER are refused in both** (COBOL1626, COBOL2532), because those rules read the item's usage
+  be … of usage display or national", and INSPECT's identifier-1 and its identifier-3 to identifier-n shall be so described
+  (§2023:14.9.22.3 SR1 and SR2), so **LINAGE-COUNTER takes a STRING sender, an alphanumeric relation and every sending operand of
+  INSPECT, and PAGE-COUNTER / LINE-COUNTER are refused in all three** (COBOL1626, COBOL2532, COBOL0847), because those rules read the item's usage
   "described implicitly or explicitly" and the registers' implicit usage is binary. **§2023:14.9.25.3 SR8 does not reach the
   registers**: it keys on "a data item described with usage binary-char, binary-short, binary-long, or binary-double" —
   a USAGE clause a program wrote — and §2023:8.4.3.15.4 GR1 gives the counters no usage clause, only the category numeric and
@@ -50,6 +51,6 @@
   numeric register is not, so **all three registers are refused as an UNSTRING sender or delimiter** (COBOL1651: the register's image would otherwise be split). `AlgebraicRanges.CounterRegisterDigits` /
   `CounterRegisterByteLength` / `CounterRegisterIsUsageDisplay` / `IsCounterRegister` are the one reader every consumer
   asks (`OperandText.AsString`, `IntrinsicResultType.IsIntegerOperand`, `RelationComparability`, the STRING / UNSTRING
-  binder, the LENGTH / BYTE-LENGTH folds). Witnesses: `conformance:cases/8.4.3.14-LINAGE-COUNTER/pb1153_counter_register_character_image`,
+  and INSPECT binders, the LENGTH / BYTE-LENGTH folds). Witnesses: `conformance:cases/8.4.3.14-LINAGE-COUNTER/pb1153_counter_register_character_image`,
   `conformance:cases/_unassigned/algebraic_counter_registers`, `wiseowl:cases/8.4.3.15-Report-counters/pb1746_report_counter_description`,
-  `wiseowl:cases/8.4.3.15-Report-counters/pb1746_page_counter_advance_wraps` and the `pb1746-*` refusals.
+  `wiseowl:cases/8.4.3.15-Report-counters/pb1746_page_counter_advance_wraps` and the `pb1746-*` and `pb9101-*` refusals.

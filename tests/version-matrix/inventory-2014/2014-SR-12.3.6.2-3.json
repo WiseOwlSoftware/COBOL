@@ -3,6 +3,6 @@
  "rule-digest": "a449db5e2817",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OoEnvironmentRules.cs#Screen",
- "test-ref": "conformance:cases/12.2.6@2002-SPECIAL-NAMES-PARAGRAPH/2002-SR-12_2_6_2-3-2; conformance:cases/12.3.7-SPECIAL-NAMES/SR-12_3_7_3-3",
- "notes": "§2014:12.3.6.2 SR3: CLASS in an interface is refused and DECIMAL-POINT accepted (both run at 2014). Probed: dynamic-length-structure, ORDER TABLE, SYMBOLIC and switch refused; ALPHABET, LOCALE and CURRENCY accepted."
+ "test-ref": "conformance:cases/12.2.6@2002-SPECIAL-NAMES-PARAGRAPH/2002-SR-12_2_6_2-3-2; conformance:cases/12.3.7-SPECIAL-NAMES/SR-12_3_7_3-3; conformance:cases/12.3.7-SPECIAL-NAMES/suite14_special_names_of_an_interface; conformance:cases/12.3.7-SPECIAL-NAMES/suite14_locale_clause_of_an_interface; conformance:cases/12.3.7-SPECIAL-NAMES/suite14-interface-symbolic-characters-clause; conformance:cases/12.3.7-SPECIAL-NAMES/suite14-interface-order-table-clause; conformance:cases/12.3.7-SPECIAL-NAMES/suite14-interface-dynamic-structure-clause; conformance:cases/12.3.7-SPECIAL-NAMES/suite14-interface-switch-clause",
+ "notes": "§2014:12.3.6.2 SR3: CLASS in an interface is refused and DECIMAL-POINT accepted (both run at 2014). Dynamic-length-structure, ORDER TABLE, SYMBOLIC and switch refused; ALPHABET, LOCALE and CURRENCY accepted: suite14_special_names_of_an_interface, suite14_locale_clause_of_an_interface, suite14-interface-symbolic-characters-clause, suite14-interface-order-table-clause, suite14-interface-dynamic-structure-clause, suite14-interface-switch-clause."
 }

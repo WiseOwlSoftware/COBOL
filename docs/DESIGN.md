@@ -479,7 +479,7 @@ The grammar gives `dataReference : cobolWord dataReferenceSuffix*`, and subscrip
      and "the picture symbol determines the class" (§2023:13.18.19.4 GR1).
      Passing `pic.Length` there REJECTED LEGAL SOURCE — `01 UN PIC N DYNAMIC LENGTH VALUE
      N"SEED".` drew COBOL0898 while its alphanumeric twin compiled and ran (covered by
-     `2014/pb206_value_size_categories`).
+     `conformance:cases/13.18.63-VALUE/pb206_value_size_categories`).
   2. **The size belongs to the subject KIND, and there are THREE kinds, not two**. Those size
      sentences name an elementary item and a group item; the third subject §2023:13.18.63.3 addresses is a
      CONDITION-NAME (SR33 — "Formats 3 and 5 may be specified only when the level-number of the subject of the

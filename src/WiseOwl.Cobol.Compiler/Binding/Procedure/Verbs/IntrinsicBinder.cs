@@ -796,9 +796,10 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // case functions' LOCALE phrase, and NUMVAL-C / TEST-NUMVAL-C's LOCALE keyword
         // (BindNumvalCFamily's r5 arm — §2023:15.94.3 AR1 imports every §2023:15.68.3 rule). Nothing in §15 binds as
         // documented non-support.
-        if (BindByItsOwnFormat(sig, argCtxs) is { } own) return own;
+        if (BindByItsOwnFormat(sig, argCtxs) is { } own) return own is BoundIntrinsicCall phraseCall ? TypedCall(phraseCall, screened: false) : own;
 
         var args = BindIntrinsicArgs(sig, argCtxs);
+        int before = ctx.Edition.ErrorsRecorded;   // what follows are this function's own rules about the arguments
         // Arity over the arguments as WRITTEN, with a table(ALL) argument counted as the elements it stands for
         // when its ranges are fixed (the pre-expansion count would make `FUNCTION MOD(E(ALL) B)` read "takes 2
         // argument(s); 4 given" for a 3-element table, an incidental rejection about a count the user never wrote; the
@@ -968,13 +969,28 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         bool baseConvertIntegerSource = sig.Id is IntrinsicFunction.Baseconvert && args.Count > 0
             && IntrinsicArgumentRules.UnsignedIntegerItemOrLiteralViolation(args[0], ctx.Edition.Edition) is null;
 
-        return new BoundIntrinsicCall(sig, args, category, collate)
+        return TypedCall(new BoundIntrinsicCall(sig, args, category, collate)
         {
             Arithmetic = ctx.Options.Arithmetic, CollateNat = collateNat, CharPositions = charPositions, ComparesStrings = comparesStrings,
             ResultIsAlphabetic = alphabetic, IntegerDateFormUnbounded = integerDateUnbounded,
             BaseConvertIntegerSource = baseConvertIntegerSource,
-        };
+        }, screened: ctx.Edition.ErrorsRecorded != before);
     }
+
+    /// <summary>⛔ A CALL HAS A TYPE ONLY WHEN ITS ARGUMENTS GIVE IT ONE. When an argument of <paramref name="call"/> was refused (by a rule of the function
+    /// itself, <paramref name="screened"/>, or because the operand is itself a refusal), the call keeps the type its function has whatever the arguments are,
+    /// and is a refused operand where there is none (<see cref="IntrinsicResultType.KnownWithRefusedArguments"/>), so no statement judges a
+    /// category no argument list gave.</summary>
+    private BoundExpr TypedCall(BoundIntrinsicCall call, bool screened)
+    {
+        if (!screened && !call.Args.Any(IsRefusedOperand)) return call;
+        return IntrinsicResultType.KnownWithRefusedArguments(call.Sig, call.Args, call.Arithmetic) is not { } known
+            ? BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {call.Sig.Name} arguments")
+            : known == call.ResultType ? call
+            : call with { ResultType = known };
+    }
+
+    private static bool IsRefusedOperand(BoundOperand argument) => argument is BoundOperandError or BoundComputedOperand { Expr: BoundExprError };
 
     /// <summary>⛔ THE FUNCTIONS WHOSE GENERAL FORMAT IS NOT A LIST OF OPERANDS: a phrase word, a name of the SPECIAL-NAMES paragraph or a
     /// file-name stands in it, so each is bound by its own reading of the argument list. Null for a reference whose arguments are operands
@@ -2258,6 +2274,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // PER-POSITION. `schema.At(i)` is null for a position the clause does not describe —
         // UNSCREENED, never screened by whatever the previous position declared, which is exactly the mistake a
         // one-kind-per-function table forced on FIND-STRING and the FORMATTED-* family.
+        var refusedPositions = new HashSet<int>();
         for (int i = 0; i < args.Count; i++)
         {
             if (schema.At(i) is not { } rule) continue;
@@ -2294,11 +2311,12 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                 }
             if (notADataItem) continue;
             if (classViolation is not { } why) continue;
+            refusedPositions.Add(i);
             ReportClass($"FUNCTION {sig.Name} argument-{schema.NumberOf(i)} {why} ({IntrinsicCitations.Clause(ctx.Edition.Edition, sig.Id, rule.Clause)})", args[i]);
         }
 
         // CROSS-ARGUMENT — §2023:15.59.3 AR2 and its siblings, which no per-position check can see.
-        if (IntrinsicArgumentRules.CrossViolation(schema, args, ctx.Edition.Edition, sig.Id) is { } cross)
+        if (IntrinsicArgumentRules.CrossViolation(schema, args, refusedPositions, ctx.Edition.Edition, sig.Id) is { } cross)
             Report($"FUNCTION {sig.Name} {cross}");
 
         // CONCAT's USAGE halves: §2023:15.18.3 AR2 "If any argument is usage national, all arguments
@@ -2563,7 +2581,10 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             new BoundNumLiteral(regBytes.ToString(System.Globalization.CultureInfo.InvariantCulture)),
         // An argument that already failed to bind (a nested call the binder rejected) is already loud — no
         // second, misattributed report ("is a numeric literal") on top of it.
-        BoundOperandError e => BoundFailure.Carry<BoundExprError>(e.Feature, e.IsUnbuilt),
+        // The function's type is Integer whatever it is given, so the call stays one: only an operand WiseOwl COBOL has not built is carried.
+        BoundOperandError { IsUnbuilt: true } e => BoundFailure.Carry<BoundExprError>(e.Feature, e.IsUnbuilt),
+        BoundOperandError or BoundComputedOperand { Expr: BoundExprError { IsUnbuilt: false } } =>
+            new BoundIntrinsicCall(sig, args, PicCategory.Numeric) { Arithmetic = ctx.Options.Arithmetic },
         // A NUMERIC literal is still not a valid LENGTH argument — §2023:15.50.3 AR1 admits only "an alphanumeric,
         // national, or boolean literal" (a numeric *data item* is allowed as "a data item of any class or
         // category", handled by the BoundFieldOperand arm above).
@@ -3036,6 +3057,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// at the correct scale (BoundNumLiteral — the LENGTH-fold precedent).</summary>
     private BoundExpr BindAlgebraicFold(IntrinsicSig sig, List<BoundOperand> args)
     {
+        if (IsRefusedOperand(args[0])) return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} argument-1");
         // §2023:8.5.2.12 items 3/4/5 make the LINAGE-/LINE-/PAGE-COUNTER registers category-numeric DATA ITEMS, so
         // §2023:15.43.3/§2023:15.58.3/§2023:15.83.3 AR1 ADMITS them. Their
         // extremes are AlgebraicRanges.OfCounterRegister's — the ONE statement of the registers' capacity, which

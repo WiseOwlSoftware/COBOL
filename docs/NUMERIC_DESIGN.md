@@ -270,7 +270,8 @@ NUMERIC-EDITED formatting: PORT the proven two-pass legacy `PicRuntime.FormatByE
 >   2002 alone, `DialectBehavior.IntegerArgumentRoundedUnderStandardArithmetic`, VCR row 7.81). INTERMEDIATE ROUNDING IS
 >   PROHIBITED (2014) rounds nothing at 31 digits (`ToSidiRounded` returns the value unchanged) and makes an inexact
 >   result EC-SIZE-TRUNCATION; INTERMEDIATE ROUNDING IS TRUNCATION (2014) rounds to 31 digits by the DEFAULT ROUNDED mode
->   (§2014:8.8.1.3.1.3.4, "as described for the ROUNDED phrase"; `SidiRoundingOf`). A numeric function's returned value is a standard intermediate data item
+>   (§2014:8.8.1.3.1.3.4, "as described for the ROUNDED phrase"; `SidiRoundingOf`), and it is the phrase implied when
+>   none is written (determination D-STANDARD-INTERMEDIATE-ROUNDING). A numeric function's returned value is a standard intermediate data item
 >   (§2002:15.3.1; `NumericRenderer.FunctionValue`), and a function with an equivalent arithmetic expression evaluates it
 >   in the 32-digit model: every decimal body (`CobolIntrinsics.*Dec`) takes a `DecArithmetic`, the ONE parameter that
 >   is either the SDIDI (`DecArithmetic.Sdidi`, 34 digits, per-operation rounding) or the standard intermediate data
@@ -338,7 +339,7 @@ NUMERIC-EDITED formatting: PORT the proven two-pass legacy `PicRuntime.FormatByE
 - **Membership is EMBEDDED or to the immediate RIGHT, never LEFT.** Table 10 admits `B 0 /` and `,` before a `Z`, and such a symbol is *not* part of the string: `PIC 0ZZ9` MOVE 1 is `0  1`, `PIC ,ZZ9` MOVE 1 is `,  1`. §2023:13.18.40.4 GR15 states the same from the VALIDATE side ("the character zero if the symbol '0' is neither part of floating insertion editing nor of zero suppression with replacement editing; otherwise … the corresponding floating insertion character or replacement character"). Pass 2 therefore carries an `inString` flag set by the first Z / `*` / floating member.
 - **A PICTURE EDITING character-1's FORM decides, not its rendered characters.** `EditRule.SimpleInsertion` is the IS form (rule 3); the FOR form is FIXED insertion (rule 5: "When character-1 is used, and is not a simple insertion character, it represents literal-2, or literal-3 as the insertion characters"), so it is not absorbed by a suppression string beside it. A FOR phrase may name the same literal on both sides, which makes `Neg == Pos` an unsound proxy — hence the explicit flag, set at the one producer (`PictureAnalyzer.ValidateEditing`).
 
-The compiler's `PictureComposition.MarkFloating` reads the same `IsSimpleInsertionSymbol` for rule 6's adjacency walk (it adds rule 6 b's decimal point), so the compile-time floating-string detector and the runtime editor cannot disagree about what a string contains. Goldens `{85,2002,2014,2023}/pb490_simple_insertion_strings`, `2023/pb490_editing_simple_insertion` and `2023/pb490_simple_insertion_comma_mode` hold the rendered bytes.
+The compiler's `PictureComposition.MarkFloating` reads the same `IsSimpleInsertionSymbol` for rule 6's adjacency walk (it adds rule 6 b's decimal point), so the compile-time floating-string detector and the runtime editor cannot disagree about what a string contains. Goldens `conformance:cases/13.18.40-PICTURE/pb490_simple_insertion_strings_85 and conformance:cases/13.18.40.5-Editing-rules/pb490_simple_insertion_strings_2002 and conformance:cases/13.18.40.5-Editing-rules/pb490_simple_insertion_strings_2014 and conformance:cases/13.18.40.5-Editing-rules/pb490_simple_insertion_strings_2023`, `conformance:cases/13.18.40-PICTURE/pb490_editing_simple_insertion` and `conformance:cases/12.3.7-SPECIAL-NAMES/pb490_simple_insertion_comma_mode` hold the rendered bytes.
 
 **The ALPHANUMERIC-EDITED arm takes the same `EditRule[]` channel.** §2023:13.18.40.4 GR7 admits character-1 as an alphanumeric-edited constituent ("at least one symbol 'A' or one symbol 'X', and at least one instance of character-1 or one of the symbols from the set 'B', '0', '/'"), so `PIC XXTXX EDITING T IS ":"` renders `AB:CD`. The rules reach it because the one character-edited store, `ElementaryMoveConverter.CharacterStore`, passes `CobolEdit.FormatSimpleInsertion` the mask and the item's `PicInfo.EditingRules` (`NumericMove.EditRules`, the one rules argument the numeric edits pass too) together, so the mask LETTER never reaches the edited image.
 
@@ -768,11 +769,11 @@ function of the family lands through the one `FromDouble`. The goldens are
 whose nearest value lies above and below the bound, and a trailing-P receiver) and
 `15.10.4-Returned-value-rule/pb65_bounded_returned_value_landing` (its ROUNDED legs assert the rounded value past the bound).
 
-Goldens: `pb647_float_landing_mode` at 2002/2014/2023; `85/pb653_nested_float_operand` (the four channels agree
-on one binary64); `2014/pb653_nested_float_rounded_mode` (the eight modes over a nested-float expression, the
-exact-half tie, and PROHIBITED seeing the whole value); `2014/pb654_prohibited_gate_one_evaluation` (one
+Goldens: `pb647_float_landing_mode` at 2002/2014/2023; `conformance:cases/_unassigned/pb653_nested_float_operand` (the four channels agree
+on one binary64); `conformance:cases/_unassigned/pb653_nested_float_rounded_mode` (the eight modes over a nested-float expression, the
+exact-half tie, and PROHIBITED seeing the whole value); `conformance:cases/_unassigned/pb654_prohibited_gate_one_evaluation` (one
 initial evaluation, measured through RANDOM's sequence position; the gate over an edited resultant);
-`negative/pb653-nested-float-rounded-mode-below-2014` (COBOL0803).
+`conformance:cases/_unassigned/pb653-nested-float-rounded-mode-below-2014` (COBOL0803).
 
 ## C# mapping
 
@@ -1232,7 +1233,7 @@ context, so `A ** 2` was exact under `COMPUTE` and binary64 under `DISPLAY`/an `
 `FUNCTION MOD` to a DIFFERENT BODY and produced 930000008 against 930000007, making
 `IF FUNCTION MOD(A ** 2, B) = 930000007` evaluate FALSE. Testing the OPERANDS before the receiver restores §2023:15.4's
 rule that a function's value must not depend on the shape of its receiver. Covered by
-`2023/pb18_native_power_exact_and_rule6`.
+`conformance:cases/8.8.1.2-Native-standard-binary-and-standard-decimal/pb18_native_power_exact_and_rule6`.
 
 **(c) An INTEGER, scaled or SDIDI base to an INTEGER exponent is exact.** Part (a) was
 written for an integer base; a FRACTIONAL base (`A PIC 9V9(10)`) still took the binary64 approximation, so
@@ -1296,8 +1297,8 @@ UNSTRING INTO). It is the one reading in that class stated as an opt-IN, because
 context; every other reading there is now written as the standard's EXCLUSION list rather than as `r is Normal`,
 so a context added to the enum defaults to CHECKED.
 
-**Covered by** `85/pb426_alnum_sender_31_character_cap`, `2002/pb426_alnum_sender_31_digit_receiver`,
-`2002/pb426_alnum_sender_data_incompatible`, `negative/pb844-ec-data-incompatible-turn-below-2002`,
+**Covered by** `conformance:wiseowl/cases/14.9.25-MOVE/pb426_alnum_sender_31_character_cap`, `conformance:cases/14.9.25-MOVE/pb426_alnum_sender_31_digit_receiver`,
+`conformance:cases/14.9.25-MOVE/pb426_alnum_sender_data_incompatible`, `conformance:cases/14.9.25-MOVE/pb844-ec-data-incompatible-turn-below-2002`,
 and `MoveAlphanumericSenderTests`.
 
 ### D26. The native lane is chosen from FACTS about the operands — their DIGIT BOUNDS and whether a float ITEM owns the expression — never from the carrier's width or from where a binary64 came from. (rule 5 — the stated scope of each was "one clause", and the mechanism they share is this.)
@@ -1416,10 +1417,10 @@ unsigned-wide carrier funnels through `DeU` first (`IntegerIntake` is total over
 so the §2023:7.3.17.4 floor sees a negative value as negative; `CobolDate.TimeOfDay` is the one hh:mm:ss reading (86 400 under
 ON is 23:59:60 in FORMATTED-TIME, FORMATTED-DATETIME and LOCALE-TIME-FROM-SECONDS alike).
 
-**Covered by** `2023/pb1143_native_product_beyond_scaled_int128`, `2023/pb621_statistics_beyond_the_aligned_carrier`,
-`2002/pb252_native_carrier_boundary` (case 2 is now the VALUE), `2023/pb1641_function_result_beside_decimal_operands`,
-`2023/pb1510_intermediate_rounding_*`, `2023/pb1686_sum_counter_adds_like_add`,
-`2023/pb638_unsigned_wide_item_as_integer_argument`, `2023/pb1379_time_form_floor_float_carriers_*`, `CobolDecSignedTailTests`,
+**Covered by** `conformance:cases/14.9.26-MULTIPLY/pb1143_native_product_beyond_scaled_int128`, `conformance:cases/_unassigned/pb621_statistics_beyond_the_aligned_carrier`,
+`conformance:cases/15.76.4-Returned-value-rule/pb252_native_carrier_boundary` (case 2 is now the VALUE), `conformance:cases/_unassigned/pb1641_function_result_beside_decimal_operands`,
+`conformance:cases/11.9.11-INTERMEDIATE-ROUNDING/pb1510_intermediate_rounding_*`, `conformance:cases/_unassigned/pb1686_sum_counter_adds_like_add`,
+`conformance:cases/_unassigned/pb638_unsigned_wide_item_as_integer_argument`, `conformance:cases/7.3.17-LEAP-SECOND/pb1379_time_form_floor_float_carriers_*`, `CobolDecSignedTailTests`,
 `CobolNumDivideAlignmentTests` and `CobolDateSecondsLandingTests`.
 
 
@@ -1485,8 +1486,8 @@ The result lands the same way: an unsigned 16-byte BinaryCapacity receiver's con
 which `ToUnscaled` / `ToUnscaledChecked` (an `Int128` each) cannot carry, so `CobolNum.Store` / `TryStore(CobolDec, …)` take
 `CobolDec.ToUnscaledMagnitude` for it (a `UInt128`, the container's bits in the `Int128` the emitted store reads back), and
 only a magnitude past 2^128 is the §2023:14.7.5 case 3 size error (the signed twin's disposition). The Dec lane returns before the funnel.
-**Covered by** `2023/pb2918_sdidi_lift_of_wide_binary_container`, `2023/pb2918_sdidi_lift_prohibited`,
-`2023/pb2918_native_dec_lane_wide_binary_operand`, `2023/pb2966_sdidi_unsigned_wide_operand_and_landing`.
+**Covered by** `conformance:cases/_unassigned/pb2918_sdidi_lift_of_wide_binary_container`, `conformance:cases/_unassigned/pb2918_sdidi_lift_prohibited`,
+`conformance:cases/_unassigned/pb2918_native_dec_lane_wide_binary_operand`, `conformance:cases/_unassigned/pb2966_sdidi_unsigned_wide_operand_and_landing`.
 
 **The same question decides which function bodies a fixed-point-only call may use.** Whether a lift rounds
 is `NumericRenderer.LiftRounds`, the one predicate `DecOperand` acts on. Under STANDARD-DECIMAL a function whose returned
@@ -1510,5 +1511,5 @@ SDIDI body, and two arguments that differ only past the 34th digit are equal. **
 time, and `ArithmeticModes.ReturnedValueText` rounds the folded text (the NOTE of §2023:15.43.1 sends a program that wants the exact extreme to
 SET). The intrinsic renderer asks `LiftRounds` and never restates 34. Under native arithmetic the value is whole on every channel:
 `FunctionValueField.OfWideItem` copies an item of 39 digits.
-**Covered by** `2023/pb2965_sdidi_equivalent_expression_functions_round_wide_argument`, `pb7753_returned_value_held_in_sdidi`,
+**Covered by** `conformance:cases/_unassigned/pb2965_sdidi_equivalent_expression_functions_round_wide_argument`, `pb7753_returned_value_held_in_sdidi`,
 `pb7753_returned_value_held_in_sidi`, `pb7753_returned_value_native_whole`.

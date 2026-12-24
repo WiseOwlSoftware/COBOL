@@ -343,12 +343,19 @@ BODIES 6 A 4 B 4
 ## Proven by
 
 <!-- generated:proven-by -->
-22 conformance-suite test(s) name a rule of this entry in their header:
+29 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.17-GO-TO/pb3491_go_to_depending_out_of_perform_range`
 - `conformance-suite/cases/14.9.28-PERFORM/pb432_varying_brace_group`
 - `conformance-suite/cases/14.9.28-PERFORM/pb433_perform_range_one_declarative_section`
 - `conformance-suite/cases/14.9.28-PERFORM/pb440_perform_empty_range_85`
+- `conformance-suite/cases/14.9.28-PERFORM/suite14-perform-after-by-nonnumeric`
+- `conformance-suite/cases/14.9.28-PERFORM/suite14-perform-after-by-zero`
+- `conformance-suite/cases/14.9.28-PERFORM/suite14-perform-after-from-nonnumeric`
+- `conformance-suite/cases/14.9.28-PERFORM/suite14-perform-varying-by-nonnumeric`
+- `conformance-suite/cases/14.9.28-PERFORM/suite14-perform-varying-by-zero`
+- `conformance-suite/cases/14.9.28-PERFORM/suite14-perform-varying-from-nonnumeric`
+- `conformance-suite/cases/14.9.28-PERFORM/suite14_perform_varying_literals_control`
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/1985-FMT-VI_6_21_2`
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/1985-GR-VI_6_21_4-1`
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/1985-GR-VI_6_21_4-10`

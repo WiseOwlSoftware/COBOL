@@ -192,12 +192,13 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
         // the rule too and not just this file's sequential one (feedback_two_arm_dispatch).
         if (w.recordName()?.dataReference() is not { } rn)
             return new BoundUnsupported($"WRITE record '{WrittenSource.Of(w.recordName(), "")}' not resolvable to a file");
+        string rule = "record-name-1 \"is the name of a logical record in the file section of the data division and "
+            + "may be qualified\" ("
+            + ctx.Edition.Edition.CiteRule("§1985:VII.4.7.3 SR2, §1985:VIII.4.9.3 SR2, §1985:IX.4.9.3 SR2", "§2023:14.9.51.3 SR5", y2002: "§2002:14.8.47.2 SR5", y2014: "§2014:14.9.47.2 SR5") + ")";
+        if (ctx.Validation.RefuseCounterAsRecordName(rn, "WRITE", rule)) return BoundRejected.Reported(ctx.Edition);
         if (host.Expr.ResolveSending(rn) is var recordAnswer && recordAnswer.Place is not { } resolved)
             return recordAnswer.Refusal(ctx.Edition);   // the resolver's answer
-        if (!ctx.Validation.ResolveRecordName(rn, resolved, "WRITE",
-                "record-name-1 \"is the name of a logical record in the file section of the data division and "
-                + "may be qualified\" ("
-                + ctx.Edition.Edition.CiteRule("§1985:VII.4.7.3 SR2, §1985:VIII.4.9.3 SR2, §1985:IX.4.9.3 SR2", "§2023:14.9.51.3 SR5", y2002: "§2002:14.8.47.2 SR5", y2014: "§2014:14.9.47.2 SR5") + ")",
+        if (!ctx.Validation.ResolveRecordName(rn, resolved, "WRITE", rule,
                 "ISO §2023:14.9.51.3 SR21 — \"If record-name-1 is defined in a containing program and is referenced in a "
                 + "contained program, the file description entry for the file-name associated with record-name-1 shall "
                 + "contain a GLOBAL clause.\"", out file!))
@@ -370,12 +371,13 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
         // relative and indexed arms are under the rule too (feedback_two_arm_dispatch).
         if (rw.recordName()?.dataReference() is not { } rn)
             return new BoundUnsupported($"REWRITE record '{WrittenSource.Of(rw.recordName(), "")}' not resolvable to a file");
+        string rule = "record-name-1 \"is the name of a logical record in the file section of the data division and "
+            + "may be qualified\" ("
+            + ctx.Edition.Edition.CiteRule("§1985:VII.4.5.3 SR2, §1985:VIII.4.6.3 SR2, §1985:IX.4.6.3 SR2", "§2023:14.9.35.3 SR1", y2002: "§2002:14.8.33.2 SR2", y2014: "§2014:14.9.33.2 SR1") + ")";
+        if (ctx.Validation.RefuseCounterAsRecordName(rn, "REWRITE", rule)) return BoundRejected.Reported(ctx.Edition);
         if (host.Expr.ResolveSending(rn) is var recordAnswer && recordAnswer.Place is not { } resolved)
             return recordAnswer.Refusal(ctx.Edition);   // the resolver's answer
-        if (!ctx.Validation.ResolveRecordName(rn, resolved, "REWRITE",
-                "record-name-1 \"is the name of a logical record in the file section of the data division and "
-                + "may be qualified\" ("
-                + ctx.Edition.Edition.CiteRule("§1985:VII.4.5.3 SR2, §1985:VIII.4.6.3 SR2, §1985:IX.4.6.3 SR2", "§2023:14.9.35.3 SR1", y2002: "§2002:14.8.33.2 SR2", y2014: "§2014:14.9.33.2 SR1") + ")",
+        if (!ctx.Validation.ResolveRecordName(rn, resolved, "REWRITE", rule,
                 "ISO §2023:14.9.35.3 SR3 — \"If record-name-1 is defined in a containing program and is referenced in a "
                 + "contained program, the file description entry for the file associated with record-name-1 shall "
                 + "contain a GLOBAL clause.\"", out file!))

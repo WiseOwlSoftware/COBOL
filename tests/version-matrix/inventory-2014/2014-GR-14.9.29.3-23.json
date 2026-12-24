@@ -3,6 +3,6 @@
  "rule-digest": "b7f50ea6c256",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#LastSlot; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RelativeSlot; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRead",
- "test-ref": "conformance:cases/12.4.5.13-RELATIVE-KEY/l1_read_relative_key_moved; conformance:cases/14.9.30-READ/pb343_read_previous_relative_2014",
+ "test-ref": "conformance:cases/12.4.5.13-RELATIVE-KEY/l1_read_relative_key_moved; conformance:cases/14.9.30-READ/pb343_read_previous_relative_2014; conformance:cases/14.9.10-DELETE/pb4595_relative_sequential_delete_last_read",
  "notes": "The key item is set to 9999 before each READ; without the move it would not print 0001 to 0003, and the at-end READ leaves 9999. §2014:14.9.29.3 GR23."
 }

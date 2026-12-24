@@ -3,6 +3,6 @@
  "rule-digest": "0e8737ff88d4",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#ExceptionEngine; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolFloat.cs#Sending",
- "test-ref": "conformance:cases/14.6.13.1.3-Fatal-exception-conditions/ec_data_not_finite; conformance:cases/14.6.13.2-Incompatible-data/pb7742_standard_usage_nan_is_not_finite; conformance:cases/_unassigned/pb1684_implementor_float_is_not_checked_for_nonfinite",
- "notes": "§2014:14.6.12.1.5 Table 14 row 18. Arms: infinity (ec_data_not_finite CAUGHT three times); NaN (pb7742); only standard floating usages (pb1684); fatal category: probe only (a declarative that returns ends the run unit)."
+ "test-ref": "conformance:cases/14.6.13.1.3-Fatal-exception-conditions/ec_data_not_finite; conformance:cases/14.6.13.2-Incompatible-data/pb7742_standard_usage_nan_is_not_finite; conformance:cases/_unassigned/pb1684_implementor_float_is_not_checked_for_nonfinite; conformance:cases/14.6.13.1.6-Exception-names/suite14_ec_data_not_finite_is_fatal",
+ "notes": "§2014:14.6.12.1.5 Table 14 row 18. Arms: infinity (ec_data_not_finite CAUGHT three times); NaN (pb7742); only standard floating usages (pb1684); fatal category: suite14_ec_data_not_finite_is_fatal."
 }

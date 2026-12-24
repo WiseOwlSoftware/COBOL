@@ -746,7 +746,7 @@ public sealed class ExceptionConditionConformanceTests
              // EC-FUNCTION-PTR-NULL exception condition is set to exist, no function is activated" — Fatal per
              // Table 13, so with checking on and no declarative the run unit terminates and the statement carrying
              // the function-identifier never completes. The declarative arm is the corpus golden
-             // 2014/pb847_function_pointer_call.
+             // conformance:cases/8.4.3.2-Function-identifier/pb847_function_pointer_call.
     public void FunctionPointerNull_Enabled_NoHandler_FatalTerminates()
         => AssertFatal("""
             >>TURN EC-FUNCTION-PTR-NULL CHECKING ON

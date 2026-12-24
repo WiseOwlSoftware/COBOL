@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// declaring SHARING WITH ALL OTHER: a connector with no SHARING specification is SHARING WITH
 /// NO OTHER in every mode but INPUT, so Table 19 would refuse the second connector's OPEN (the defect itself
 /// needed no sharing mode, only two connectors that could be open at once). The end-to-end trace rides the
-/// 2002/pb143_shared_visibility golden.
+/// conformance:cases/14.9.10-DELETE/pb143_shared_visibility golden.
 /// </summary>
 public sealed class SharedRecordStoreTests
 {

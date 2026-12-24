@@ -29,7 +29,10 @@ Semantics (§2023:7.3.10.4 GRs):
   syntax requiring lit3 is unavailable.
 - **SUBSTITUTE lit4 BY lit5** (GR4): lit5 **takes over lit4's role** in the syntax; lit4 becomes a user word
   and is not reserved.
-- **RESERVE lit6** (GR5): lit6 **shall not be used as a user-defined word** (a new reserved word).
+- **RESERVE lit6** (GR5): lit6 **shall not be used as a user-defined word**. It stays usable as a system-name: GR5 bars the
+  user-defined words alone, and §2023:7.3.10.1 names the prohibition of "specified user-defined names" apart from the change of
+  the reserved words, whose rule (§2023:8.3.2.1 SR1) is the one that bars a system-name too. Annex D.12.5's "creates a new
+  reserved word" is informative (kb/Work PB8028).
 - GR6: `>>COBOL-WORDS` does **not** affect compiler-directing statements or directives. The directing statements are
   exactly COPY and REPLACE (§2023:7.2.2.2; `CobolWordsMap.CompilerDirectingStatementWords`, the one owner of the pair), and the
   stage order of §2023:7.2.1 agrees: COPY is found in Step 1, COPY REPLACING applies in Step 2, REPLACE in Step 3, and the
@@ -210,7 +213,9 @@ is the user-word token type.
   data-name-aware, as UNDEFINE); `IDENTIFIER("lit5")` → `T(lit4)`. If lit4 intrinsic-only: `substFn[lit5]=lit4`,
   `undefFn+=lit4`.
 - **RESERVE lit6.** lit6 added to the ReservedWordSet reserve overlay (high-confidence, reserved at the target
-  edition) ⇒ `VisitCobolWord`→`RejectsAt`→COBOL0901 at every user-word occurrence.
+  edition) ⇒ `VisitCobolWord`→`RejectsAt`→COBOL0901 at every user-word occurrence. A system-name position
+  (`VersionConformancePass.IsSystemNamePosition`, the one list of them) takes the word: GR5 bars it from the user-defined words
+  alone. A word §2023:8.9 reserves and a synonym of one are refused there (§2023:8.3.2.1 SR1).
 - **A synonym of a reserved word is reserved** (GR2, GR4 with §2023:8.3.2.1 SR1). The retype above makes a
   synonym its original's keyword token only where the original HAS a token; the §2023:8.9 words with none (COPY, REPLACE,
   LOCALE, NESTED, ANYCASE, SYSTEM-DEFAULT, USER-DEFAULT, EXCEPTION-OBJECT, COMMA, MINUS) left their synonym a plain
@@ -357,12 +362,12 @@ a no-op and output is byte-identical (the zero-overhead invariant).
 - **Unit** `tests/WiseOwl.Cobol.Tests.Unit/CobolWordsDirectiveTests.cs` — the directive parser (each option,
   malformed, SR1/2/5), the `CobolWordsMap` composition, `ReservedWordSet` overlay, and end-to-end via
   `CompilerDriver` (RESERVE→0901, EQUATE→resolves).
-- **Conformance positive** `tests/conformance/2023/cobol_words_*.cob` (+ `.out`) — EQUATE (SHOW→DISPLAY prints
+- **Conformance positive** `conformance:cases/*/cobol_words_*` (+ `.out`) — EQUATE (SHOW→DISPLAY prints
   `HI`), SUBSTITUTE, UNDEFINE, intrinsic-synonym — listed in `2023/manifest.json`.
-- **Conformance negative** `tests/conformance/negative/cobol_words_*.cob` (+ `.err`) — below-2023 (0900),
+- **Conformance negative** `conformance:cases/*/cobol_words_*` (+ `.err`) — below-2023 (0900),
   RESERVE-used-as-user-word (0901), SR violations (1623) — listed in `negative/manifest.json`.
 - **Version matrix** — the `cobol-words-directive-2023` row drives `VersionMatrixTests`.
-- **Conformance, the name-level half** `tests/conformance/2023/pb250_cobol_words_phrase_word_{equate,undefine}.cob`
+- **Conformance, the name-level half** `conformance:cases/15.94-TEST-NUMVAL-C/pb250_cobol_words_phrase_word_equate and conformance:cases/15.94-TEST-NUMVAL-C/pb250_cobol_words_phrase_word_undefine`
   (a §15 phrase word the lexer does not tokenize, both directions),
   `conformance-suite/cases/_unassigned/pb250_cobol_words_multi_spelling.cob` (UNDEFINE "ZERO" leaves ZEROS/ZEROES reserved),
   and `conformance-suite/cases/15.94-TEST-NUMVAL-C/pb250-cobol-words-undefined-keyword-syntax-withdrawn.cob` (GR3: the withdrawn

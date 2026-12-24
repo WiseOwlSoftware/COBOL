@@ -234,8 +234,9 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     public int SourceLineOf(int resultantLine) => OriginOf(resultantLine).Line;
 
     /// <summary>⛔ THE ONE RECORD OF A DIAGNOSTIC, for the current cursor (DESIGN-listing.md section 6.3): at the location the cursor
-    /// names (<see cref="LocationOf"/>, which keeps its resultant line), or none when no cursor is set — a diagnostic about the
-    /// compilation unit as a whole. A diagnostic about the text of a skeleton read from the repository
+    /// names (<see cref="LocationOf"/>, which keeps its resultant line), or at the start of the text
+    /// (<see cref="DiagnosticCursor.StartOfText"/>) when no cursor is set, so every record this context makes has a location and a new
+    /// producer cannot print one without a file and a line (kb/Work PB1011). A diagnostic about the text of a skeleton read from the repository
     /// (<see cref="DiagnosticRegion.IsRepositoryText"/>) is located at the EXPANDS entry and names the expansion after the message,
     /// exactly as the report of an expansion's own compilation is (<c>ExpansionAssemblies.AtTheEntry</c>), because the positions of
     /// its tokens are places in a text this compilation never read as a file. Its line is
@@ -244,10 +245,13 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     private Diagnostic Record(DiagnosticSeverity severity, string code, string message, EditionFlag? flag = null)
     {
         message = Edition.CitingInForce(message);   // its citations the edition in force's (PB7540)
-        return Cursor.Region is { IsRepositoryText: true } region
-            ? new Diagnostic(code, severity, $"{message} {DiagnosticRegion.InTheExpansion(region.Name)}",
-                LocationOf(region.ReportedAt.Line, region.ReportedAt.Column), default) { Flag = flag }
-            : new Diagnostic(code, severity, message, Cursor.IsSet ? LocationOf(Cursor.Line, Cursor.Column) : null, default) { Flag = flag };
+        var at = Cursor.IsSet ? Cursor : DiagnosticCursor.StartOfText;
+        if (at.Region is { IsRepositoryText: true } region)
+        {
+            message = $"{message} {DiagnosticRegion.InTheExpansion(region.Name)}";
+            at = region.ReportedAt;
+        }
+        return new Diagnostic(code, severity, message, LocationOf(at.Line, at.Column), default) { Flag = flag };
     }
 
     /// <summary>What makes two reports of <paramref name="line"/> one fact. The rendered line, except for the text of
@@ -414,11 +418,14 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
 
     /// <summary>Whether <paramref name="entry"/>'s refusal was reported, asked WITHOUT
     /// answering for anything: the question a probe asks (R30 purity — a probe records nothing). Two records say so: the ledger
-    /// (<see cref="NoteEntryRefusalReported"/>), and the marker of a refused description on the item itself, which the end of the group
-    /// bind holds to a report (<c>BinderDriver.Bind</c>). ⛔ BOTH ARE READ HERE, or a REDEFINES class that a refused description leaves
+    /// (<see cref="NoteEntryRefusalReported"/>), and the marker a refused declaration itself carries: a refused description on the item, which
+    /// the end of the group bind holds to a report (<c>BinderDriver.Bind</c>), a class or interface name of its USAGE clause that names
+    /// nothing, and a refused INHERITS clause on a class or interface. ⛔ BOTH ARE READ HERE, or a REDEFINES class that a refused description leaves
     /// without an area would answer each reference to its members with the internal-error net COBOL2362 (kb/Work PB8596).</summary>
     internal bool IsEntryRefusalReported(object entry) =>
-        _entryRefusalsReported.Contains(entry) || entry is Model.DataItem { Pic.IsRecovery: true };
+        _entryRefusalsReported.Contains(entry)
+        || entry is Model.DataItem { Pic.IsRecovery: true } or Model.DataItem { Pic.ObjectRef.NameRefused: true }
+            or Model.OoClassSymbol { LineageUndecided: true } or Model.OoInterfaceSymbol { ClosureUndecided: true };
 
     private readonly List<string> _unbuilt = [];
 

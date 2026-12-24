@@ -141,13 +141,16 @@ public static class EditionHarness
             $"expected a diagnostic containing '{expectedSubstring}'; got:\n{string.Join("\n", all.DefaultIfEmpty("(none)"))}");
     }
 
-    /// <summary>A diagnostic line with no <c>file(line,col): </c> prefix — it begins with its severity.</summary>
+    /// <summary>A diagnostic line whose producer named no construct: it has no <c>file(line,col): </c> prefix, or it is located at the
+    /// first character of the text (<see cref="DiagnosticCursor.StartOfText"/>), where the binder's sink puts a report made with no cursor.
+    /// No case of the suite has a construct there: each begins with its header comment. COBOL5434 and COBOL5435 are about the encoding
+    /// of the file, and its first character is their place.</summary>
     private static readonly System.Text.RegularExpressions.Regex UnpositionedDiagnostic =
-        new(@"^\s*(error|warning) COBOL\d{4}:", System.Text.RegularExpressions.RegexOptions.Compiled);
+        new(@"^\s*(.*\(1,1\): )?(error|warning) (?!COBOL543[45]:)COBOL\d{4}:", System.Text.RegularExpressions.RegexOptions.Compiled);
 
     /// <summary>⛔ EVERY DIAGNOSTIC OF A REFUSED PROGRAM NAMES THE FILE AND LINE THE USER EDITS (the cursor rule). A diagnostic is positioned by the cursor a walker sets
     /// (<c>edition.At(context)</c>); a producer that runs outside every walker — a group-level pass, a post-build
-    /// resolver — prints it BARE unless it sets the cursor itself, and nothing else notices: the type that carries
+    /// resolver — prints it at the start of the text unless it sets the cursor itself, and nothing else notices: the type that carries
     /// the diagnostic (<c>EditionDiagnostic</c>) cannot hold a location. This is the net that does: asked of every
     /// refusal of <c>conformance-suite/wiseowl/diagnostics.json</c> at every edition it names, so the next producer
     /// that forgets its position fails HERE, at the first program that exercises it.</summary>
@@ -155,7 +158,7 @@ public static class EditionHarness
     {
         var bare = diagnostics.Where(d => UnpositionedDiagnostic.IsMatch(d)).ToList();
         Assert.True(bare.Count == 0,
-            $"{subject}: {bare.Count} diagnostic(s) carry no file(line,col) — the producer runs outside every cursor-"
+            $"{subject}: {bare.Count} diagnostic(s) name no construct's file(line,col) — the producer runs outside every cursor-"
             + "setting walker and shall position the sink itself (edition.At(context)):\n" + string.Join("\n", bare));
     }
 

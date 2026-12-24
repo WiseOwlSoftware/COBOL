@@ -48,7 +48,7 @@ public static class CobolLocale
     /// through a MOVE (§2023:14.6.8.5 space-fills the receiver from a zero-length sender), so a MOVE golden cannot tell them apart;
     /// they differ under DISPLAY (§2023:14.9.11.4 GR1 transfers
     /// nothing for a zero-length operand) and under FUNCTION LENGTH (§2023:15.50.4 RV3), and
-    /// <c>2014/pb470_locale_argument_substitute</c> measures both.</para></summary>
+    /// <c>conformance:cases/A.1-Implementor-defined-language-element-list/pb470_locale_argument_substitute</c> measures both.</para></summary>
     private const int LocaleSubstitutePositions = 1;
 
     /// <summary>LOCALE-COMPARE (§2023:15.51): '&lt;' / '=' / '&gt;' (r5; length 1, r6) for argument-1 against argument-2

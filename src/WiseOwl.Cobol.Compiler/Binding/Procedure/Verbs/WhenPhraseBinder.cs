@@ -408,6 +408,13 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
         : BareOperand(item) is { } ovo ? host.Cond.AnalyzeBareOperand(ovo)
         : default;
 
+    /// <summary>§2023:14.9.13.3 SR5: the object's leftmost portion is a relational operator, a class condition without the identifier, or a sign condition without its
+    /// operand. The grammar decides it for the forms <c>partialExpression</c> spells; a bare class-name or alphabet-name, alone or leftmost in a <c>condition</c>, is
+    /// decided by its symbol. Pure: a statement's subjects ask it before any object is bound.</summary>
+    internal static bool IsPartialExpression(StatementBinder host, Core.EvaluateWhenItemContext item) =>
+        item.partialExpression() is not null
+        || (item.condition() is { } c ? host.Cond.LeadingBareClassWord(c) is not null : host.Cond.BareClassWord(BareOperand(item)) is not null);
+
     /// <summary>The object's Table-15 ROW before SR6, or null when the shape cannot be named with certainty.
     /// The object-only forms are grammatical (ANY, the words TRUE and FALSE, a THRU range, an explicit condition);
     /// everything else is the SHARED bare-operand classification.</summary>
@@ -573,7 +580,7 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
             var subjOp = slot.BareValueOperand;
             if (slot.Value is not { } subjValue || (subjOp is null && slot.OperatorBearingExpression is null))
                 return BoundFailure.Refused<BoundConditionError>(ctx.Edition, "EVALUATE TRUE/FALSE paired with a value WHEN object");
-            var content = slot.InPlaceValue is BoundFieldOperand inPlace ? inPlace : subjValue;
+            var content = slot.InPlaceValue is BoundFieldOperand inPlace && !HoldsContentOf(inPlace, subjValue) ? inPlace : subjValue;
             var spliced = new AbbreviatedConditionBinder.PartialSubjectOperand(subjOp, subjValue, content);
             var objMark = host.Window.Mark;
             var partialCond = item.partialExpression() is { } partial
@@ -757,6 +764,13 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
         (item.condition() is { } cond ? host.Cond.BindCondition(cond) : host.Cond.AsCondition(pair.ObjectBare)) is { } c
             ? host.Window.AttachPerEvaluation(c, classifyMark)
             : null;
+
+    /// <summary>Whether the subject's value is a temporary that holds the item's own content under the item's own description (<c>SendingValueTemp.HoldSubject</c>), so a
+    /// class condition tests it there: the content at the beginning of the statement (§2023:14.9.13.4 GR3). An edited or reference-modified item is held under another
+    /// description and is tested in place.</summary>
+    private static bool HoldsContentOf(BoundFieldOperand item, BoundOperand value) =>
+        value is BoundFieldOperand { Place.Item: { IsCompilerTemp: true, Pic: { } held } } && !ReferenceEquals(value, item)
+        && item.Place is not RefModPlace && ReferenceEquals(held, item.Place.Item.Pic);
 
     /// <summary>A pair whose truth value is known at bind time: the empty conjunction is true (it renders as the
     /// constant true), its negation false.</summary>

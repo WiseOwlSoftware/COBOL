@@ -41,7 +41,7 @@
   "dialectBehaviors": [
     {
       "id": "active-class-goback-raising-agrees-on-factory",
-      "vcrRow": "7.159",
+      "vcrRow": "7.161",
       "changedIn": 2023
     },
     {
@@ -402,6 +402,11 @@
     {
       "id": "relation-operand-not-a-literal",
       "vcrRow": "7.109",
+      "changedIn": 2002
+    },
+    {
+      "id": "relative-group-leaves-saved-next-group-in-place",
+      "vcrRow": "7.160",
       "changedIn": 2002
     },
     {

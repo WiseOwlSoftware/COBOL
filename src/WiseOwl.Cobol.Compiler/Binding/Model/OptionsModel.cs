@@ -39,9 +39,15 @@ public sealed record OptionsModel
     // OptionsBinder.DeclineFloatDecimal) because the standard decimal floating-point usages it configures are not
     // provided (Annex A.3 items 13 and 19).
 
-    /// <summary>INTERMEDIATE ROUNDING clause (§2023:11.9.11) — rounding for intermediate results under standard
-    /// arithmetic. Default <see cref="CobolRounding.NearestAwayFromZero"/> when absent (§2023:11.9.11.2 GR3a).</summary>
-    public CobolRounding IntermediateRounding { get; init; } = CobolRounding.NearestAwayFromZero;
+    /// <summary>The phrase the INTERMEDIATE ROUNDING clause (§2023:11.9.11) writes; null when the clause is absent.</summary>
+    public CobolRounding? WrittenIntermediateRounding { get; init; }
+
+    /// <summary>The INTERMEDIATE ROUNDING phrase in effect: the one written, else the one the mode of arithmetic implies.
+    /// NEAREST-AWAY-FROM-ZERO under standard-decimal arithmetic (§2023:11.9.11.2 GR3a). Under ARITHMETIC IS STANDARD the
+    /// 2014 rules say "specified or implied" of two phrases (§2014:8.8.1.3.1.3.1, §2014:8.8.1.3.1.3.4) and name neither as the
+    /// implied one: TRUNCATION, by the determination D-STANDARD-INTERMEDIATE-ROUNDING (docs/conformance/3).</summary>
+    public CobolRounding IntermediateRounding => WrittenIntermediateRounding
+        ?? (Arithmetic == ArithmeticMode.Standard ? CobolRounding.Truncation : CobolRounding.NearestAwayFromZero);
 
     /// <summary>INITIALIZE clause (§2023:11.9.10) — the section-background fill applied at allocation; null when absent.</summary>
     public OptionsInitialize? Initialize { get; init; }
