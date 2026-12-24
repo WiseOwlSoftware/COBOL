@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.1-159, A.4.11, A.4.14]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.63.2, each format with its words written and left
       *> out. 1: VALUE IS, VALUE. 2: VALUES ARE, two FROM phrases, one

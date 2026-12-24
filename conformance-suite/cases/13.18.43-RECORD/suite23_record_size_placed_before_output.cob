@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.3-32, A.3-35]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.43.4 GR11: the program places the number of bytes
       *> of the record in data-name-1 before a RELEASE, REWRITE or

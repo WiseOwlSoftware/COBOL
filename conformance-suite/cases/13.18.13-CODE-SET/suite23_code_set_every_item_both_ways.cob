@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.3-27, A.3-32, A.3-35]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.13.4 GR3: with no SELECT WHEN clause "the specified
       *> alphabet is used for code-set conversion of all data items in

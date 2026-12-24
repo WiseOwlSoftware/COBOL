@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.1-159, A.1-159-page, A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.39.4 GR4: a report heading or report footing on a
       *> page by itself may be anywhere from the HEADING integer to

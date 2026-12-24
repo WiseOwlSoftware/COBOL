@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.3-37, A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.34.4 GR1: the logical page size is the sum of the
       *> page size and the two margins, a margin not specified being

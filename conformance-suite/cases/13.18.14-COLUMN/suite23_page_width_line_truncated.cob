@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.1-159, A.3-46, A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.14.4 GR5: when the last printable item goes past
       *> the page width "the EC-REPORT-PAGE-WIDTH exception condition

@@ -5,7 +5,6 @@
       *> accept: {from: 2023}
       *> requires: [A.4.9]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.40.6 p10 and Table 11: a symbol may precede
       *> another in a format 2 picture where the table has an x. Every

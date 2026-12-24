@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.3-15, A.3-16, A.3-22, A.3-23, A.4.8]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.24.4 GR4 lists the items CHARACTER selects:
       *> alphabetic, alphanumeric, boolean of usage display, national,

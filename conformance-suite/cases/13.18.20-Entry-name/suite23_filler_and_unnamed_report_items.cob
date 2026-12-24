@@ -5,7 +5,6 @@
       *> accept: {from: 2023}
       *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.20.3 SR2: an entry with no entry-name clause is a
       *> FILLER; SR3: with the clause it has a data-name or FILLER;

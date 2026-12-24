@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.4.14]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.17.2: DEFAULT IS and a literal, an identifier or
       *> NONE; IS may be left out. §2023:13.18.18.2: DESTINATION IS

@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.63.3 SR34 gives a report item SR11 (a numeric
       *> literal is edited, one of an alphanumeric-edited item is not)

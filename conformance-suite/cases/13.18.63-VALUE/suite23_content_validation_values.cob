@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.4.14]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.63.3 SR36 gives the content validation entries
       *> SR10 (boolean literals for F), SR13 (literals of the category

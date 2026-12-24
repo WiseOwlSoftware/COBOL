@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.1-159, A.4.4, A.4.11, A.4.14]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.63.1 lists what the VALUE clause gives: the
       *> initial value of a working-storage and of a local-storage

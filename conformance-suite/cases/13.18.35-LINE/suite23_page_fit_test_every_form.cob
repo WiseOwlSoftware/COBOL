@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.35.4 GR4: the page fit test of a body group. The
       *> lower limit of a detail is LAST DETAIL, 10 here; the first

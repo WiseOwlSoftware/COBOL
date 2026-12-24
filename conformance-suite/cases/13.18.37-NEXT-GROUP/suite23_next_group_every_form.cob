@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.37.2: NEXT GROUP IS and an integer, PLUS or + and
       *> an integer, or NEXT PAGE, which may have WITH RESET; IS is

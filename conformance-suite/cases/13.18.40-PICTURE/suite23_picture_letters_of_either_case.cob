@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.40.3-3]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.40.3 SR3: the picture symbols follow §2023:8.1.3,
       *> by which a basic letter outside a literal is "treated in a

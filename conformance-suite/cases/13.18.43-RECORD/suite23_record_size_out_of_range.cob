@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.3-32, A.3-35, A.3-46, A.4.12]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.43.4 GR14: a number of bytes less than integer-2
       *> or greater than integer-3 raises EC-I-O-LOGIC-ERROR in a

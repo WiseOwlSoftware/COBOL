@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected FROM", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected FROM", "cause": "gnucobol-nonconformance", "citation": "§2023:13.18.63.3 SR18", "defects": ["PB3932"]}

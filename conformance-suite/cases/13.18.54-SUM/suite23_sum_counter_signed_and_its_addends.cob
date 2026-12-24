@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.54.4 GR1: each entry with a SUM clause has a sum
       *> counter of its own, signed even where the PICTURE is not,

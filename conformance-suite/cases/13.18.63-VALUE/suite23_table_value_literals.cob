@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.63.3-16, SR-13.18.63.3-18]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.63.3 SR16 applies the rules of format 1 to the
       *> literals of a table. SR10: a boolean table has boolean

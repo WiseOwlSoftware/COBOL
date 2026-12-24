@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.3-15]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.55.4 GR7: "If the data description of an item
       *> contains an operational sign and any form of the SYNCHRONIZED

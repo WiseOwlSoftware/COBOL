@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.43.4-9]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.43.4 GR9: without integer-2 the minimum number of
       *> bytes is the least number described for a record in the file.

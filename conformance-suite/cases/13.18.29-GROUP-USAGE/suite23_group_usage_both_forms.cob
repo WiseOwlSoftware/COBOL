@@ -3,7 +3,6 @@
       *> rules: [FMT-13.18.29.2, SR-13.18.29.3-2, SR-13.18.29.3-3]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.29.2: GROUP-USAGE IS BIT or NATIONAL, IS left out
       *> in one of each. §2023:13.18.29.3 SR2 and SR3: "USAGE BIT may

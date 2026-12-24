@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.40.3-9]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.40.3 SR9: the literals of the EDITING phrase are
       *> national where the item is USAGE NATIONAL or its picture has

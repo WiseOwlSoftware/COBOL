@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.39.2: every phrase of the PAGE clause, and each
       *> alternative of its words in one of the two reports: LIMIT IS

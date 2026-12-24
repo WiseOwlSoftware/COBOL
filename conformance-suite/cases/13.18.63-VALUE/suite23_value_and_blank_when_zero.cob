@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.63.3-8, GR-13.18.63.4-8]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.63.3 SR8 and §2023:13.18.63.4 GR8: with an
       *> alphanumeric or a national literal BLANK WHEN ZERO "has no
