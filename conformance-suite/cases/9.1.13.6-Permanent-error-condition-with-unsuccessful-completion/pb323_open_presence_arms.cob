@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb323_open_presence_arms
-*> rules: [GR-9.1.13.6-5, GR-12.4.5.3-2, GR-14.9.27.4-3]
+*> rules: [GR-9.1.13.6-5, GR-12.4.5.3-2]
 *> accept: {from: 2023}
 *> requires: [A.3-31, A.3-32, A.3-34,
 *>    A.4.12]
