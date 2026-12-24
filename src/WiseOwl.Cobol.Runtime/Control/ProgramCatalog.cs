@@ -133,8 +133,9 @@ internal sealed class ProgramCatalog(RunUnit owner)
         // was linked with every module it names (DESIGN-external-repository §15.5), and the switch removes this code from it.
         if (RuntimeFeatures.DynamicProbe)
         {
-            string? problem = Unusable(walk, out bool apart);
-            if (problem is null && apart) problem = ModuleStandIns.RegisterApart(register.Method.Module.Assembly, registrar);
+            var module = register.Method.Module.Assembly;
+            string? problem = Unusable(walk, module, out bool apart);
+            if (problem is null && apart) problem = ModuleStandIns.RegisterApart(module, registrar);
             if (problem is not null)
                 throw new CobolCallException($"module {registrar} cannot run in this run unit: {problem} ({NotLocatedRule})", "EC-PROGRAM-NOT-FOUND");
             if (apart) return;   // the same module, registered in the load context that has what it needs
@@ -158,22 +159,30 @@ internal sealed class ProgramCatalog(RunUnit owner)
     }
 
     /// <summary>Supply what the modules of <paramref name="walk"/> name and the application does not have (<see cref="ModuleStandIns"/>). Returns null, or why it cannot be
-    /// done; <paramref name="apart"/> says whether the module being registered has to run in the load context apart.</summary>
-    private static string? Unusable(AdmissionWalk walk, out bool apart)
+    /// done; <paramref name="apart"/> says whether <paramref name="module"/>, the one being registered, has to run in the load context apart, where it is not yet.</summary>
+    private static string? Unusable(AdmissionWalk walk, System.Reflection.Assembly module, out bool apart)
     {
         apart = false;
         if (walk.Missing.Count > 0 && ModuleStandIns.Supply(walk.Missing, out apart) is { } problem) return problem;
+        bool isApart = ModuleStandIns.IsApart(module);
+        var unloaded = new List<(System.Reflection.Assembly Module, TypeLoadException Report)>();
         foreach (var types in walk.Types)
         {
+            var user = types.Method.Module.Assembly;
             try { types(); }
-            catch (TypeLoadException e)
-            {
-                if (ModuleStandIns.Replace(types.Method.Module.Assembly, e) is { } unserved) return unserved;
-                apart = true;
-            }
-            // The module has its stand-in in the context apart already.
-            catch (Exception e) when (apart && (e is System.IO.FileNotFoundException or System.IO.FileLoadException or BadImageFormatException)) { }
+            // One of the application's own modules, reached from the context apart, where nothing needs what it lacks.
+            catch (Exception e) when (isApart && !ModuleStandIns.IsApart(user) && CodeLoadFaults.IsCodeLoadFailure(e)) { }
+            catch (TypeLoadException e) when (!isApart) { unloaded.Add((user, e)); }
+            // A module that cannot be loaded has its stand-in in the context apart.
+            catch (Exception e) when (apart && e is (System.IO.FileNotFoundException or System.IO.FileLoadException or BadImageFormatException)) { }
+            catch (Exception e) when (CodeLoadFaults.IsCodeLoadFailure(e)) { return CodeLoadFaults.FaultText(e); }
         }
+        if (unloaded.Count > 0)
+        {
+            if (ModuleStandIns.Replace(unloaded) is { } unserved) return unserved;
+            apart = true;
+        }
+        apart &= !isApart;
         return null;
     }
 

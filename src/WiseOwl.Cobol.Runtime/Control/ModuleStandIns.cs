@@ -94,43 +94,61 @@ internal static class ModuleStandIns
         }
     }
 
-    /// <summary>Load a stand-in in the context apart for each deployed module that lacks a type the module <paramref name="requirer"/> names, of which <paramref name="report"/> is
-    /// the CLR's report: a class that is gone, or an assembly of the name that is no COBOL module. What the deployed module does have is reached through the stand-in. Returns null, or
-    /// why it cannot be done.</summary>
+    /// <summary>Whether <paramref name="module"/> is a module of the context apart.</summary>
+    public static bool IsApart(Assembly module) => AssemblyLoadContext.GetLoadContext(module) is ApartContext;
+
+    /// <summary>Load a stand-in in the context apart for each deployed module that lacks a type one of <paramref name="users"/> names: a class that is gone, or an assembly of the name
+    /// that is no COBOL module. What the deployed module does have is reached through the stand-in. Returns null, or why it cannot be done.</summary>
+    /// <param name="users">The modules whose types the CLR could not load, each with its report.</param>
     [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "Behind RuntimeFeatures.DynamicProbe; the types resolved are the ones an untrimmed module deployed beside the application names (DESIGN-external-repository §15.5).")]
-    public static string? Replace(Assembly requirer, TypeLoadException report)
+    public static string? Replace(IReadOnlyList<(Assembly Module, TypeLoadException Report)> users)
     {
         lock (Gate)
         {
             using var modules = new DeployedModules();
-            var lacking = Lacking(requirer);
-            if (lacking.Count == 0) return CodeLoadFaults.FaultText(report);
-            foreach (var name in lacking)
-            {
-                s_apart ??= new ApartContext();
-                if (s_apart.StandInOf(name) is { } made)
-                {
-                    int known = Loaded.FindIndex(s => s.Assembly == made);
-                    if (!Serves(known, requirer, modules)) return Unserved(known);
-                    continue;
-                }
-                s_apart.Add(Load(s_apart, name, $"the module '{name.Name}' that is deployed is not the one its users were compiled with ({CodeLoadFaults.FaultText(report)})", modules, TypesOf(name)));
-            }
+            s_apart ??= new ApartContext();
+            // A type the module declares and the CLR cannot load may fail for a type that is gone from a third module. With the stand-in for that one it loads, in the
+            // context apart, so the types that are gone come first.
+            foreach (bool gone in (ReadOnlySpan<bool>)[true, false])
+                foreach (var (user, report) in users)
+                    foreach (var name in Lacking(user, gone, modules))
+                        if (StandBefore(name, user, report, modules) is { } problem) return problem;
             return null;
         }
     }
 
-    /// <summary>The modules that lack a type <paramref name="user"/> names of them.</summary>
+    [RequiresUnreferencedCode("Loads an assembly.")]
+    private static string? StandBefore(AssemblyName name, Assembly user, TypeLoadException report, DeployedModules modules)
+    {
+        if (s_apart!.StandInOf(name) is { } made)
+        {
+            int known = Loaded.FindIndex(s => s.Assembly == made);
+            return Serves(known, user, modules) ? null : Unserved(known);
+        }
+        s_apart.Add(Load(s_apart, name, $"the module '{name.Name}' that is deployed is not the one its users were compiled with ({CodeLoadFaults.FaultText(report)})", modules, TypesOf(name)));
+        return null;
+    }
+
+    /// <summary>The modules of which <paramref name="user"/> names a type that the module does not declare (<paramref name="gone"/>), or one that it declares and the CLR
+    /// cannot load, for a reason of its own.</summary>
     [RequiresUnreferencedCode("Resolves the types an assembly names.")]
-    private static List<AssemblyName> Lacking(Assembly user)
+    private static List<AssemblyName> Lacking(Assembly user, bool gone, DeployedModules modules)
     {
         var lacking = new Dictionary<AssemblyReferenceHandle, AssemblyName>();
         if (DeployedModules.Of(user) is not { } module) return [];
         foreach (var h in module.TypeReferences)
         {
-            if (module.GetTypeReference(h).ResolutionScope is not { Kind: HandleKind.AssemblyReference } scope || lacking.ContainsKey((AssemblyReferenceHandle)scope)) continue;
+            var type = module.GetTypeReference(h);
+            if (type.ResolutionScope is not { Kind: HandleKind.AssemblyReference } scope || lacking.ContainsKey((AssemblyReferenceHandle)scope)) continue;
             try { user.ManifestModule.ResolveType(MetadataTokens.GetToken(h)); }
-            catch (TypeLoadException) { lacking.Add((AssemblyReferenceHandle)scope, module.GetAssemblyReference((AssemblyReferenceHandle)scope).GetAssemblyName()); }
+            catch (TypeLoadException)
+            {
+                var name = module.GetAssemblyReference((AssemblyReferenceHandle)scope).GetAssemblyName();
+                string clrNamespace = module.GetString(type.Namespace), typeName = module.GetString(type.Name);
+                bool declared = modules.Find(name.Name!) is { } home && home.TypeDefinitions.Any(d => home.GetTypeDefinition(d) is var t
+                    && home.StringComparer.Equals(t.Name, typeName) && home.StringComparer.Equals(t.Namespace, clrNamespace));
+                if (declared != gone && (gone || !s_apart!.Needs(modules.Find(name.Name!)!, modules))) lacking.Add((AssemblyReferenceHandle)scope, name);
+            }
             catch (Exception e) when (e is FileNotFoundException or FileLoadException or BadImageFormatException) { }   // a module that cannot be loaded has its stand-in already
         }
         return [.. lacking.Values];
@@ -227,9 +245,12 @@ internal static class ModuleStandIns
                 if (assemblyName.Version == ModuleStandIn.DeployedVersion) return Default.LoadFromAssemblyName(new AssemblyName(assemblyName.Name!));   // a type a stand-in forwards
                 if (StandInOf(assemblyName) is { } standIn) return standIn;
                 using var modules = new DeployedModules();
-                return modules.Find(assemblyName.Name!) is { } module && NamesStandIn(module, modules, []) && FileOf(assemblyName) is { } file ? LoadFromAssemblyPath(file) : null;
+                return modules.Find(assemblyName.Name!) is { } module && Needs(module, modules) && FileOf(assemblyName) is { } file ? LoadFromAssemblyPath(file) : null;
             }
         }
+
+        /// <summary>Whether <paramref name="module"/> names a module stood in for here, directly or through another, so that it has to run here.</summary>
+        public bool Needs(MetadataReader module, DeployedModules modules) => NamesStandIn(module, modules, []);
 
         private bool NamesStandIn(MetadataReader module, DeployedModules modules, HashSet<string> asked) =>
             module.AssemblyReferences.Select(h => module.GetString(module.GetAssemblyReference(h).Name)).Any(name =>
