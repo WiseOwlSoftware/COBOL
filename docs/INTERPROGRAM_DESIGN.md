@@ -94,7 +94,10 @@ the standard gives it, and `ExternalizedNamespace` is the first of them:
 | the whole compilation group | §2023:8.3.2.2's own two-item list — OUTERMOST programs, functions, classes and interfaces (definitions, prototypes and REPOSITORY specifiers), method-names, property-names, and the data items and files described with EXTERNAL, by externalized name | §2023:8.3.2.2 — SAME-kind pairs by its “refer to the same instance” sentence, CROSS-kind pairs by its “same kind of entity or item” sentence | COBOL2213 |
 | ONE outermost program | its containment subtree, by declared `Name` | §2023:8.4.6.3 — *“The names assigned to programs that are contained directly or indirectly within the same outermost program shall be unique within that outermost program”* | COBOL2214 |
 | the compilation group | object-class / interface definitions, by `Name` | §2023:8.4.6.4 — its own explicit uniqueness sentences | COBOL0820 |
-| the compilation group | FUNCTION definitions, by declared WORD | §2023:8.4.6.7 — a REPOSITORY `FUNCTION word` entry names the user-function-NAME, so two definitions sharing a word are ambiguous even under different `AS` literals | COBOL1508 |
+
+Two OUTERMOST programs, or two functions, of one declared word and different `AS` literals are legal: no clause asks for unique
+words (§2023:8.4.6.3 speaks of contained programs, §2023:8.4.6.7 states no uniqueness). A REPOSITORY specifier that writes the word alone cannot
+say which is meant, and is refused there (COBOL1508, determination D-R3).
 
 All of these kinds are ONE namespace in the first row, not one each, because §2023:8.3.2.2's list
 externalizes all of them — which is why there is no function-only duplicate check in

@@ -83,6 +83,9 @@ semantics).
   the same map the parser listener, the directive stages' diagnostics, `EXCEPTION-LOCATION`'s line identifier and
   the bound tree's DEBUG-LINE `SourceLine` fields (`BinderContext.SourceLine`) consume. The `>>TURN` / `>>FLAG` /
   `>>REF-MOD-ZERO-LENGTH` anchors stay in resultant space by design (event lines compared with token lines).
+  **A rule asked of a bound operand stands at the operand** (`Binding/Bound/WrittenPositions.cs`): the binder of an operand gives the node it returns
+  the place it is written at (`WrittenAt`, which takes no part in the record's equality), and a method that judges the operand opens
+  `using var _ = edition.On(operand);`. `OpeningNamePositionTests` holds it, with the messages that do not follow it yet in `diagnostic-positions.txt`.
   A new walker positions the cursor once at its loop; a new line-count-changing preprocessing stage is written
   MAPPED (its string overload = the mapped one's `.Text`). Tests: `DiagnosticPositionTests`,
   `SourceLineMapTests`, `conformance:cases/15.30.3-Returned-value-rules/pb82_exception_location_source_line`.

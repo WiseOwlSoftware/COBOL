@@ -174,6 +174,10 @@ public static class CobolString
         return edit.ToImage();
     }
 
+    /// <summary><paramref name="image"/> with <paramref name="characters"/> in the positions from zero-based <paramref name="at"/> on, all of which it has.</summary>
+    internal static string Spliced(string image, int at, ReadOnlySpan<char> characters) =>
+        string.Concat(image.AsSpan(0, at), characters, image.AsSpan(at + characters.Length));
+
     /// <summary>⛔ THE ONE RANGE RULE OF A SLICE, sending and receiving: the 0-based start and the number of the positions that <paramref name="leftmost"/> and
     /// <paramref name="length"/> select in an item of <paramref name="size"/> positions. It raises EC-BOUND-REF-MOD when the slice is outside the item, which
     /// <paramref name="what"/> names in the message.</summary>

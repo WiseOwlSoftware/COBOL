@@ -9,6 +9,13 @@ namespace WiseOwl.Cobol.Compiler.Oo;
 
 using Core = CobolParserCore;
 
+/// <summary>How a class-specifier or interface-specifier fared: something answers it, nothing does, or the importer refused the question with a
+/// finding of its own (REPO-3 … REPO-8, REPO-6).</summary>
+internal enum SpecifierOutcome { Answered, Unanswered, Refused }
+
+/// <summary>What a class-specifier or interface-specifier names, and how it fared.</summary>
+internal sealed record SpecifierAnswer(SpecifiedUnit Unit, SpecifierOutcome Outcome);
+
 /// <summary>
 /// ⛔ THE §2023:12.3.8.3 SR6 / SR9 / SR16 ANSWERS FOR THE REPOSITORY SPECIFIERS OF A COMPILATION GROUP (DESIGN-external-repository §8.4,
 /// §8.5; docs/rearchitecture/DESIGN-architecture-review.md §8.3 (13)): whether a CLASS, INTERFACE or PROPERTY specifier
@@ -20,41 +27,28 @@ using Core = CobolParserCore;
 /// </summary>
 internal sealed class RepositorySpecifierAnswers(OoClassTable table, SourceElementScopes elements)
 {
-    /// <summary>⛔ ISO §2023:12.3.8.3 SR6 FOR ONE CLASS-SPECIFIER WITHOUT EXPANDS (DESIGN-external-repository §8.4): "there shall be
-    /// information in the external repository for the class" the specifier names — a class the group defines, the standard class
-    /// BASE (always there, §2023:16.1), a parameterized definition (an EXPANDS operand, or one the external repository publishes, expanded here or not), the formal of the definition the specifier lies
-    /// in, or a class the external repository publishes under the identity <c>literal-1 ?? word</c> (<see cref="ObjectClassNames.ImportClass"/>).
-    /// Null when one answers, or the importer refused the question with a finding of its own (REPO-3 … REPO-8, REPO-6); otherwise the
-    /// text REPO-1 says was searched. Asked once per specifier (<paramref name="specifier"/>, the entry), however many source elements
-    /// inherit it (§2023:12.3.4 GR1).</summary>
-    internal string? UnansweredClassSpecifier(Core.RepositoryEntryContext specifier, string word, string? externalized)
+    /// <summary>⛔ ISO §2023:12.3.8.3 SR6 AND SR9 FOR ONE CLASS-SPECIFIER OR INTERFACE-SPECIFIER WITHOUT EXPANDS (DESIGN-external-repository
+    /// §8.4): "there shall be information in the external repository for the class" (the interface) the specifier names — one the
+    /// group defines, the standard class BASE (always there, §2023:16.1), a parameterized definition of the group or of the repository
+    /// (an EXPANDS operand, expanded here or not), or one the external repository publishes (<see cref="ObjectClassNames.Specified"/>, the one answer).
+    /// Null when the specifier was asked before: it is answered once (<paramref name="specifier"/>, the entry), however many source
+    /// elements inherit it (§2023:12.3.4 GR1); and for the formal of the definition it lies in, which names what each expansion gives it.</summary>
+    internal SpecifierAnswer? Ask(Core.RepositoryEntryContext specifier, string word, string identity, bool isInterface)
     {
-        if (!_specifiersAsked.Add(specifier)) return null;
-        string identity = externalized ?? word;
-        // A parameterized definition or the formal answers before the import is asked; the class is the one the specifier names
-        // (ObjectClassNames.ResolveSpecifier, the one word-to-symbol rule).
-        if (table.SpecifiesParameterized(word, externalized) || elements.RepositoryScopeFor(specifier).IsFormal(word) || table.Names.ResolveSpecifier(specifier).Class is not null
-            || table.Importer?.Skeleton(identity, isInterface: false) is not null
-            || table.Importer?.Refused(identity, isInterface: false) == true)
-            return null;
-        return table.Importer?.Searched(identity, isInterface: false) ?? "no external repository is named";
+        if (!_specifiersAsked.Add(specifier) || elements.RepositoryScopeFor(specifier).IsFormal(word)) return null;
+        // The containing definition's own name: its specifier is ignored (§2023:12.3.8.3 SR5, SR8).
+        if (elements.RepositoryScopeFor(specifier).SpecifierEntry(word, isInterface) is null) return new SpecifierAnswer(SpecifiedUnit.None, SpecifierOutcome.Answered);
+        var named = table.Names.Specified(specifier);
+        var importer = table.Importer;
+        return new SpecifierAnswer(named.Unit,
+            named.IsParameterized || table.Names.ResolveSpecifier(specifier) is not (null, null) ? SpecifierOutcome.Answered
+            : importer is not null && (importer.Refused(identity, isInterface) || named.Unit.ExternalizedName is { } selected && importer.Refused(selected, isInterface))
+                ? SpecifierOutcome.Refused
+            : SpecifierOutcome.Unanswered);
     }
 
-    /// <summary>ISO §2023:12.3.8.3 SR9 for one interface-specifier without EXPANDS (the twin of
-    /// <see cref="UnansweredClassSpecifier"/>): "there shall be information in the external repository for the interface" — one the
-    /// group defines, a parameterized definition (an EXPANDS operand), the formal of the definition the specifier lies in, or one the
-    /// external repository publishes under <c>literal-2 ?? word</c>. Null when one answers or the importer has reported a finding of
-    /// its own; otherwise the text REPO-1 says was searched. Asked once per specifier.</summary>
-    internal string? UnansweredInterfaceSpecifier(Core.RepositoryEntryContext specifier, string word, string? externalized)
-    {
-        if (!_specifiersAsked.Add(specifier)) return null;
-        string identity = externalized ?? word;
-        if (table.SpecifiesParameterized(word, externalized) || elements.RepositoryScopeFor(specifier).IsFormal(word) || table.Names.ResolveSpecifier(specifier).Interface is not null
-            || table.Importer?.Skeleton(identity, isInterface: true) is not null
-            || table.Importer?.Refused(identity, isInterface: true) == true)
-            return null;
-        return table.Importer?.Searched(identity, isInterface: true) ?? "no external repository is named";
-    }
+    /// <summary>What REPO-1 says was searched for the class or interface <paramref name="identity"/>.</summary>
+    internal string Searched(string identity, bool isInterface) => table.Importer?.Searched(identity, isInterface) ?? "no external repository is named";
 
     private readonly HashSet<Antlr4.Runtime.ParserRuleContext> _specifiersAsked = new(ReferenceEqualityComparer.Instance);
 

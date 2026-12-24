@@ -129,8 +129,10 @@ public sealed class StringLiveReadDriftTests
         Assert.DoesNotMatch(Reread, cs);
     }
 
+    /// <summary>A receiver in an area is stored where it stands (kb/Work PB9245), so no working image is stored back: the sender that an earlier transfer can reach is read again from
+    /// the area after that transfer and before its own.</summary>
     [Fact]
-    public void RedefinesViewOfTheReceiver_Reads()
+    public void RedefinesViewOfTheReceiver_IsReadAgainBetweenTheTransfersInTheArea()
     {
         const string data = """
             01 R1   PIC X(12) VALUE "ABCDEFGHIJKL".
@@ -139,7 +141,9 @@ public sealed class StringLiveReadDriftTests
                05 V2 PIC X(9).
             """;
         string cs = EmitCSharp(Program(data, """STRING "XY" DELIMITED BY SIZE V2(1:2) DELIMITED BY SIZE INTO R1 END-STRING"""));
-        Assert.Equal(2, Stores(cs));
+        Assert.Equal(0, Stores(cs));
+        Assert.Matches(new Regex(@"\.StringTransfer\([^;]*;\s*__strSrc\d+_1 = [^;]*\.Slice\([^;]*;\s*\S+\.StringTransfer\([^;]*__strSrc\d+_1,"), cs);
+        Assert.Equal(2, Regex.Count(cs, @"\.StringTransfer\("));
     }
 
     [Fact]

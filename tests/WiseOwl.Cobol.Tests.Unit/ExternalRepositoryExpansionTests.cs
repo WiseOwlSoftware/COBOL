@@ -1262,7 +1262,7 @@ public sealed class ExternalRepositoryExpansionTests
             foreach (var r in new[] { apart, imported })
             {
                 Assert.True(r.Success, Codes(r));
-                Assert.StartsWith($"{at}5): warning COBOL3146:", Assert.Single(WithCode(r, "COBOL3146")), StringComparison.Ordinal);
+                Assert.StartsWith($"{at}8): warning COBOL3146:", Assert.Single(WithCode(r, "COBOL3146")), StringComparison.Ordinal);
                 Assert.StartsWith($"{at}14): warning COBOL0903:", Assert.Single(WithCode(r, "COBOL0903")), StringComparison.Ordinal);
                 Assert.DoesNotContain(r.Warnings, w => w.Contains("[in the expansion", StringComparison.Ordinal));
             }

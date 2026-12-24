@@ -128,7 +128,7 @@ ahead of every other unit, or compile it apart.
 
 | Code | Severity | When |
 |---|---|---|
-| COBOL5962 | error | A specifier names a program or function that neither the compilation group nor the repository holds; the message lists every place searched. |
+| COBOL5962 | error | A specifier names a program, function, class or interface that neither the compilation group nor the repository holds; the message lists every place searched. |
 | COBOL5963 | warning | A later entry in the search order publishes the same name from another build with a different signature; the first is used. |
 | COBOL5964 | error | The file named after the unit is not a readable .NET assembly. |
 | COBOL5965 | error | An entry's repository record is malformed or exceeds the reader's limits. |
@@ -140,8 +140,17 @@ ahead of every other unit, or compile it apart.
 | COBOL5971 | error | An entry's parameter is an object reference to a class or interface this compilation group does not have. |
 | COBOL5972 | warning | The previous build of the output was written for another schema, runtime major version or call ABI, so it is not compared. |
 
-A REPOSITORY `FUNCTION F` entry is satisfied, in order, by the function externalized `F` in the group, then in the
-repository, then by the function whose user-function-name is `F` (a definition `FUNCTION-ID. F AS "G"`), in the group
-and then in the repository. An entry with a literal, `FUNCTION F AS "X"`, is satisfied by the function externalized `X`
-alone; when there is none, COBOL5962 refuses it even if a function named `F` exists. When the externalized name selects one function and a different function carries the
-word, the externalized name is used and COBOL2969 names both (the conformance statement's D-R3).
+A REPOSITORY entry names its unit by one rule, whether it is a `PROGRAM`, `FUNCTION`, `CLASS` or `INTERFACE` entry. For
+`FUNCTION F`, the compiler looks for these in order:
+
+1. the function externalized `F`, in the compilation group and then in the repository;
+2. the function whose own name is `F` (a definition `FUNCTION-ID. F AS "G"`, or a prototype), in the group or in the
+   repository. When functions with different externalized names have the name `F`, nothing says which one is meant:
+   COBOL1508 refuses the entry and lists the literals to choose from, such as `FUNCTION F AS "G"`.
+
+An entry with a literal, `FUNCTION F AS "X"`, is satisfied by the function externalized `X` alone; when there is none,
+COBOL5962 refuses it even if a function named `F` exists. When the externalized name selects one unit and a different
+unit has the word as its name, the externalized name is used and COBOL2969 names both (the conformance statement's D-R3).
+
+A `CLASS` or `INTERFACE` entry is looked for among the parameterized definitions and the others together, and an `EXPANDS`
+phrase and every other reference use the one definition it names.
