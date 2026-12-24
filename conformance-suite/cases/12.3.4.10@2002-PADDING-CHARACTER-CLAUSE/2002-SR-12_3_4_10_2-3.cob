@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: 2002-SR-12_3_4_10_2-3
       *> rules: [2002-SR-12.3.4.10.2-3]
+      *> flag: {kind: syntax, at: [2002]}
+      *> control: 2002-SR-12_3_4_10_2-3-control
+      *> requires: [padding-character-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:12.3.4.10.2 SR3 (PADDING CHARACTER clause). A refusal:
       *> the rule forbids line 8 of the program below, and WiseOwl
@@ -17,7 +19,7 @@
        FILE-CONTROL.
            SELECT OUT-FILE ASSIGN TO "PADOUT.DAT"
                ORGANIZATION IS SEQUENTIAL
-               PADDING CHARACTER IS PAD-CHAR.
+<<             PADDING CHARACTER IS PAD-CHAR.
        DATA DIVISION.
        FILE SECTION.
        FD  OUT-FILE.

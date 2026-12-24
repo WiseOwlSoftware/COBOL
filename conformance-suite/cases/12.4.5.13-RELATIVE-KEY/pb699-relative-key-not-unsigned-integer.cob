@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: pb699-relative-key-not-unsigned-integer
-      *> rules: [SR-12.4.5.13.3-2, 2014-SR-12.4.4.12.2-2]
+      *> rules: [SR-12.4.5.13.3-2, 2014-SR-12.4.4.12.2-2,
+      *>    2002-SR-12.3.4.13.2-2]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: pb699-relative-key-not-unsigned-integer-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 1989:2023 12.4.5.13.3 SR2 - "Data-name-1 shall reference an unsigned integer data item whose
       *> description does not contain the picture symbol 'P'." A SIGNED item is not an unsigned one, and a
@@ -16,7 +18,7 @@
            SELECT RLF ASSIGN TO "p699lkn.dat"
                ORGANIZATION IS RELATIVE
                ACCESS MODE IS DYNAMIC
-               RELATIVE KEY IS WS-RK.
+<<             RELATIVE KEY IS WS-RK.
        DATA DIVISION.
        FILE SECTION.
        FD RLF.

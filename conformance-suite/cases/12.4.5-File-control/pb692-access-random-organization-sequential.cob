@@ -1,9 +1,12 @@
       *>--- conformance-case
       *> id: pb692-access-random-organization-sequential
       *> rules: [SR-12.4.5.5.2-2, GR-9.1.8.1-p2, 2014-FMT-12.4.4.1,
-      *>    2014-SR-12.4.4.4.2-2, 2014-GR-9.1.8-p2]
+      *>    2014-SR-12.4.4.4.2-2, 2014-GR-9.1.8-p2,
+      *>    2002-SR-12.3.4.4.2-2]
+      *> flag: {kind: syntax, at: {from: 2002},
+      *>    why: "the violation stands in the source text of the paragraph"}
+      *> control: pb692-access-random-organization-sequential-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 1989:2023 12.4.5.5.2 syntax rule 2: "The DYNAMIC and RANDOM phrases shall not be
       *> specified for a sequential file." F's ORGANIZATION clause says SEQUENTIAL, so the RANDOM
@@ -19,7 +22,7 @@
        FILE-CONTROL.
            SELECT F ASSIGN TO "pb692n1.dat"
                ORGANIZATION IS SEQUENTIAL
-               ACCESS MODE IS RANDOM.
+<<             ACCESS MODE IS RANDOM.
        DATA DIVISION.
        FILE SECTION.
        FD  F.

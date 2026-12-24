@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: pb743-record-key-numeric
-*> rules: [SR-12.4.5.12.3-2, 2014-SR-12.4.4.11.2-2]
+*> rules: [SR-12.4.5.12.3-2, 2014-SR-12.4.4.11.2-2,
+*>    2002-SR-12.3.4.12.2-2]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb743-record-key-numeric-control
 *> source-format: free
-*> portable: unverified
 *>---
 *> ISO 1989:2023 12.4.5.12.3 SR2, the CATEGORY arm - "Data-name-1 and data-name-2 shall reference a
 *> data item of category alphanumeric or category national within a record description entry
@@ -20,7 +22,7 @@ FILE-CONTROL.
     SELECT IXF ASSIGN TO "pb743rknum.dat"
         ORGANIZATION IS INDEXED
         ACCESS MODE IS RANDOM
-        RECORD KEY IS IX-KEY.
+        RECORD KEY IS IX-KEY. *> <<
 DATA DIVISION.
 FILE SECTION.
 FD IXF.

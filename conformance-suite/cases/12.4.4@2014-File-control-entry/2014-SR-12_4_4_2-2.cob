@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: 2014-SR-12_4_4_2-2
-      *> rules: [2014-SR-12.4.4.2-2]
+      *> rules: [2014-SR-12.4.4.2-2, 2002-SR-12.3.4.2-2, SR-12.4.5.2-2]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: 2014-SR-12_4_4_2-2-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:12.4.4.2 SR2 (File control entry). A refusal: the rule
       *> forbids line 13 of the program below, and WiseOwl refuses it at
@@ -21,7 +22,7 @@
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT F ASSIGN TO "s021f.dat".
-           SELECT F ASSIGN TO "s021f2.dat".
+<<         SELECT F ASSIGN TO "s021f2.dat".
        DATA DIVISION.
        FILE SECTION.
        FD F.

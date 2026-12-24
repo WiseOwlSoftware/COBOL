@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: g2fst02-status-item-in-cd-record
       *> rules: [2002-SR-12.3.4.7.2-2]
+      *> flag: {kind: syntax, at: [2002]}
+      *> control: g2fst02-status-item-in-cd-record-control
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:12.3.4.7.2 SR2 - "Data-name-1 shall be a two-character
       *> data item of the category alphanumeric, defined in the
@@ -19,7 +21,7 @@
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT F1 ASSIGN TO "G2FST02-ABSENT.DAT"
-               FILE STATUS IS CFS.
+<<             FILE STATUS IS CFS.
        DATA DIVISION.
        FILE SECTION.
        FD  F1.

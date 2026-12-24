@@ -2,8 +2,9 @@
       *> id: pb8551-program-literal-names-nothing
       *> rules: [SR-12.3.8.3-14, 2014-SR-12.3.7.2-14,
       *>    2002-SR-12.2.7.2-14]
+      *> flag: {kind: syntax, at: [2002, 2014]}
+      *> control: pb8551-program-literal-names-nothing-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB8551. §2023:12.3.8.3 SR14 (§2014:12.3.7.2,
       *> §2002:12.2.7.2, where the literal is literal-4):
@@ -23,7 +24,7 @@
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        REPOSITORY.
-           PROGRAM PB8551P1 AS "NOSUCH".
+<<         PROGRAM PB8551P1 AS "NOSUCH".
        PROCEDURE DIVISION.
            STOP RUN.
        END PROGRAM PB8551M1.

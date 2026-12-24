@@ -1,8 +1,11 @@
 *>--- conformance-case
 *> id: pb773-record-delimiter-on-indexed-file
-*> rules: [SR-12.4.5.2-11, 2014-FMT-12.4.4.1, 2014-SR-12.4.4.2-11]
+*> rules: [SR-12.4.5.2-11, 2014-FMT-12.4.4.1, 2014-SR-12.4.4.2-11,
+*>    2002-SR-12.3.4.2-12]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb773-record-delimiter-on-indexed-file-control
+*> requires: [A.3-26]
 *> source-format: free
-*> portable: unverified
 *>---
 *> ISO 1989:2023 12.4.5.2 SR11 sentence 1 - "Format 3 shall be specified only for a sequential file or
 *> a report file." The RECORD DELIMITER clause is printed in 12.4.5.1 Format 3 (sequential) ALONE
@@ -15,13 +18,13 @@ PROGRAM-ID. PB773IXRD.
 ENVIRONMENT DIVISION.
 INPUT-OUTPUT SECTION.
 FILE-CONTROL.
-    SELECT IXF ASSIGN TO "pb773ixrd.dat"
+    SELECT IXF ASSIGN TO "pb773ixrd.dat" *> <<
         ORGANIZATION IS INDEXED
         RECORD KEY IS IX-KEY
         RECORD DELIMITER IS STANDARD-1.
 DATA DIVISION.
 FILE SECTION.
-FD IXF.
+FD IXF RECORD IS VARYING IN SIZE FROM 5 TO 10.
 01 IX-REC.
    05 IX-KEY PIC X(5).
    05 IX-DATA PIC X(5).

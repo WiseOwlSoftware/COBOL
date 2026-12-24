@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: 2014-SR-12_3_7_2-1-3
-      *> rules: [2014-SR-12.3.7.2-1]
+      *> rules: [2014-SR-12.3.7.2-1, 2002-SR-12.2.7.2-1]
+      *> flag: {kind: syntax, at: [2002, 2014]}
+      *> control: 2014-SR-12_3_7_2-1-3-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:12.3.7.2 SR1 (REPOSITORY paragraph). A refusal: the rule
       *> forbids line 38 of the program below, and WiseOwl refuses it at
@@ -46,7 +47,7 @@
        CONFIGURATION SECTION.
        REPOSITORY.
            CLASS S021CTR
-           CLASS S021CTR AS "TWO".
+<<         CLASS S021CTR AS "TWO".
        PROCEDURE DIVISION.
            STOP RUN.
        END PROGRAM S021D.

@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb742-relative-format-on-sort-merge-entry
-*> rules: [SR-12.4.5.2-9, 2014-SR-12.4.4.2-9]
+*> rules: [SR-12.4.5.2-9, 2014-SR-12.4.4.2-9, 2002-SR-12.3.4.2-10]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb742-relative-format-on-sort-merge-entry-control
 *> source-format: free
-*> portable: unverified
 *>---
 *> ISO 1989:2023 12.4.5.2 SR9 sentence 2, and the case NO KEY-CLAUSE row could ever reach: this
 *> entry writes no key clause at all. It specifies 12.4.5.1's Format 2 solely by its ORGANIZATION
@@ -14,7 +15,7 @@ PROGRAM-ID. PB742SDREL.
 ENVIRONMENT DIVISION.
 INPUT-OUTPUT SECTION.
 FILE-CONTROL.
-    SELECT SRT ASSIGN TO "pb742sdrel.tmp"
+    SELECT SRT ASSIGN TO "pb742sdrel.tmp" *> <<
         ORGANIZATION IS RELATIVE.
 DATA DIVISION.
 FILE SECTION.

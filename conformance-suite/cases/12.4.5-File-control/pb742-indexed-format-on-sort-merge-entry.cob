@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: pb742-indexed-format-on-sort-merge-entry
-*> rules: [SR-12.4.5.2-8, 2014-FMT-12.4.4.1, 2014-SR-12.4.4.2-8]
+*> rules: [SR-12.4.5.2-8, 2014-FMT-12.4.4.1, 2014-SR-12.4.4.2-8,
+*>    2002-SR-12.3.4.2-9]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb742-indexed-format-on-sort-merge-entry-control
 *> source-format: free
-*> portable: unverified
 *>---
 *> ISO 1989:2023 12.4.5.2 SR8 sentence 2 - "The associated file description entry shall not be a
 *> sort-merge file description entry." The SECOND obligation of SR8, and the reason the rule is two
@@ -16,7 +18,7 @@ PROGRAM-ID. PB742SDIX.
 ENVIRONMENT DIVISION.
 INPUT-OUTPUT SECTION.
 FILE-CONTROL.
-    SELECT SRT ASSIGN TO "pb742sdix.tmp"
+    SELECT SRT ASSIGN TO "pb742sdix.tmp" *> <<
         RECORD KEY IS SR-KEY.
 DATA DIVISION.
 FILE SECTION.

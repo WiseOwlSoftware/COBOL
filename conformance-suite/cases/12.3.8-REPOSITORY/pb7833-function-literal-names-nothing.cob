@@ -2,8 +2,9 @@
       *> id: pb7833-function-literal-names-nothing
       *> rules: [SR-12.3.8.3-10, 2014-SR-12.3.7.2-10,
       *>    2002-SR-12.2.7.2-10]
+      *> flag: {kind: syntax, at: [2002, 2014]}
+      *> control: pb7833-function-literal-names-nothing-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB7833. §2023:12.3.8.3 SR10 (§2014:12.3.7.2,
       *> §2002:12.2.7.2, where the literal is literal-3): "Literal-5,
@@ -26,7 +27,7 @@
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        REPOSITORY.
-           FUNCTION PB7833F1 AS "NOSUCH".
+<<         FUNCTION PB7833F1 AS "NOSUCH".
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 FILLER PIC X.

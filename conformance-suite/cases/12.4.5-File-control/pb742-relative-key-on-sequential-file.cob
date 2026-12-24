@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb742-relative-key-on-sequential-file
-*> rules: [SR-12.4.5.2-9, 2014-SR-12.4.4.2-9]
+*> rules: [SR-12.4.5.2-9, 2014-SR-12.4.4.2-9, 2002-SR-12.3.4.2-10]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb742-relative-key-on-sequential-file-control
 *> source-format: free
-*> portable: unverified
 *>---
 *> ISO 1989:2023 12.4.5.2 SR9 sentence 1 - "Format 2 shall be specified only for a relative file."
 *> SR8's twin one format over: the RELATIVE KEY clause appears only in the 12.4.5.1 Format 2
@@ -16,7 +17,7 @@ INPUT-OUTPUT SECTION.
 FILE-CONTROL.
     SELECT RLF ASSIGN TO "pb742seqrl.dat"
         ORGANIZATION IS SEQUENTIAL
-        RELATIVE KEY IS WS-RK.
+        RELATIVE KEY IS WS-RK. *> <<
 DATA DIVISION.
 FILE SECTION.
 FD RLF.

@@ -1,9 +1,10 @@
       *>--- conformance-case
       *> id: pb994-sort-using-random-access
       *> rules: [SR-12.4.5.5.2-1, SR-14.9.40.3-12, 2014-SR-12.4.4.4.2-1,
-      *>    2014-SR-14.9.36.2-12]
+      *>    2014-SR-14.9.36.2-12, 2002-SR-12.3.4.4.2-1]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: pb994-sort-using-random-access-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB994 - A RELATIVE FILE DESCRIBED WITH ACCESS MODE RANDOM IS REFUSED AS A SORT USING FILE.
       *>   cite.py --check 12.4.5.5.2 "The RANDOM clause shall not be specified for file-names specified in the USING or
@@ -30,7 +31,7 @@
        FILE SECTION.
        SD SW.
        01 SR.
-          05 SK PIC XX.
+          05 SK PIC 99.
           05 SV PIC XX.
        FD F1.
        01 FR1.
@@ -47,5 +48,5 @@
        PROCEDURE DIVISION.
        MAIN SECTION.
        M1.
-           SORT SW ASCENDING KEY SK USING R1 GIVING F1
+<<         SORT SW ASCENDING KEY SK USING R1 GIVING F1
            STOP RUN.

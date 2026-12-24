@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: 2014-SR-12_4_4_2-7-2
-      *> rules: [2014-SR-12.4.4.2-7]
+      *> rules: [2014-SR-12.4.4.2-7, 2002-SR-12.3.4.2-7, SR-12.4.5.2-7]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: 2014-SR-12_4_4_2-7-2-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:12.4.4.2 SR7 (File control entry). A refusal: the rule
       *> forbids line 6 of the program below, and WiseOwl refuses it at
@@ -14,7 +15,7 @@
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT F ASSIGN USING WS-N
+<<         SELECT F ASSIGN USING WS-N
                FILE STATUS IS FS.
        DATA DIVISION.
        FILE SECTION.

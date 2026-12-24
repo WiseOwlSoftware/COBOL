@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb742-record-key-on-sequential-file
-*> rules: [SR-12.4.5.2-8, 2014-SR-12.4.4.2-8]
+*> rules: [SR-12.4.5.2-8, 2014-SR-12.4.4.2-8, 2002-SR-12.3.4.2-9]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb742-record-key-on-sequential-file-control
 *> source-format: free
-*> portable: unverified
 *>---
 *> ISO 1989:2023 12.4.5.2 SR8 sentence 1 - "Format 1 shall be specified only for an indexed file."
 *> The RECORD KEY clause appears ONLY in the 12.4.5.1 Format 1 (indexed) file control entry, so
@@ -19,7 +20,7 @@ INPUT-OUTPUT SECTION.
 FILE-CONTROL.
     SELECT SQF ASSIGN TO "pb742seqrk.dat"
         ORGANIZATION IS SEQUENTIAL
-        RECORD KEY IS SQ-KEY.
+        RECORD KEY IS SQ-KEY. *> <<
 DATA DIVISION.
 FILE SECTION.
 FD SQF.
