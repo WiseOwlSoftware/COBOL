@@ -92,7 +92,7 @@ internal static class OverrideResolver
             var baseM = MethodRoster.Of(sym, factory).FindInherited(m.RosterKey);   // the roster key, over the superclasses in Lineage order
             if (baseM is null)
             {
-                if (m.HasOverride)
+                if (m.HasOverride && !sym.LineageUndecided)   // the method may be the refused superclass's
                     edition.Error(DiagnosticCatalog.OverrideWithoutInheritedMethod,
                         $"class '{sym.DisplayName}': {kind}method '{m.SourceName}' specifies OVERRIDE but no "
                         + "superclass defines a method with that name"
@@ -163,6 +163,9 @@ internal static class OverrideResolver
             foreach (var m in sym.Methods.Concat(sym.FactoryMethods))
             {
                 if (m.OverrideOf is not { } inherited) continue;
+                // A signature with a refused description in it (§2023:9.3.5.3 6) compares the clauses) is neither the same as another nor
+                // different from it: whether this method overrides is not decided, and the refusal at the entry is the one diagnostic.
+                if (HasRefusedSignature(m) || HasRefusedSignature(inherited)) continue;
                 using var atMethod = edition.At(sources.Of(m));
                 var same = sym.Lineage().Skip(1).Select(c => c.OwnMethod(m.RosterKey, m.IsFactory))
                     .FirstOrDefault(b => b is not null && b.ResolutionSignature == m.ResolutionSignature);
@@ -179,6 +182,13 @@ internal static class OverrideResolver
             }
         }
     }
+
+    /// <summary>Was the description of a parameter or of the returning item of <paramref name="m"/> refused?</summary>
+    private static bool HasRefusedSignature(OoMethodSymbol m) =>
+        m.Binding is { } binding && (binding.Formals.Any(static f => Refused(f.Item)) || binding.Returning is { } returned && Refused(returned));
+
+    private static bool Refused(DataItem item) =>
+        DataItem.HasRefusedDescription(item) || item.LengthClauseRefused || item.Pic?.ObjectRef is { NameRefused: true };
 
     /// <summary>⛔ ONE C# MEMBER NAME PER METHOD SLOT, NEVER THE NAME OF A TYPE THAT DECLARES IT.
     /// Every method that C# requires to share one member name is one SLOT: an override and the method it overrides

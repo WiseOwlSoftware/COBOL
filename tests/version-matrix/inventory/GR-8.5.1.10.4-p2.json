@@ -3,7 +3,7 @@
  "rule-digest": "d826fd0788c6",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/CobolDynString.cs#Store",
- "test-ref": "conformance:cases/8.5.1.11.3-Availability-and-persistence-of-variable-length/dynamic_length_item; conformance:cases/14.9.25-MOVE/dynamic_length_figurative; conformance:cases/8.3.3.6-Figurative-constant-values/pb7201_figurative_national_dynamic_length; conformance:cases/8.5.1.10.4-Dynamic-length-elementary-items/GR-8_5_1_10_4-p2",
+ "test-ref": "conformance:cases/8.5.1.11.3-Availability-and-persistence-of-variable-length/dynamic_length_item; conformance:cases/14.9.25-MOVE/dynamic_length_figurative; conformance:cases/8.3.3.6-Figurative-constant-values/pb7201_figurative_national_dynamic_length; conformance:cases/8.5.1.10.4-Dynamic-length-elementary-items/GR-8_5_1_10_4-p2; conformance:cases/13.18.19-DYNAMIC-LENGTH/pb4545_dynamic_length_item",
  "editions": "2014,2023",
  "notes": "New content and length (dynamic_length_item 2[..] and 2LEN=14); zero-length sender gives 0 (4LEN=00, EM=00); a figurative constant sends one character (SP=01, ZE=01). ALL literal gives the literal's length and a reference-modified receiver keeps its length: probe only."
 }

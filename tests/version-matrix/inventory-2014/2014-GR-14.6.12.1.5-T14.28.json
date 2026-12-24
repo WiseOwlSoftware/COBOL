@@ -3,6 +3,6 @@
  "rule-digest": "867850b74401",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs#SetCapacity; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#FlowSearchError",
- "test-ref": "conformance:cases/14.9.39-SET/ec_flow_search_set_capacity",
- "notes": "§2014:14.6.12.1.5 Table 14 row 28. Witness: SET of capacity during SEARCH of that table runs the declarative and leaves the capacity unchanged; no raise would print CAP-CHANGED. Fatal category: probe only."
+ "test-ref": "conformance:cases/14.9.39-SET/ec_flow_search_set_capacity; conformance:cases/14.6.13.1.6-Exception-names/suite14_ec_flow_search_is_fatal",
+ "notes": "§2014:14.6.12.1.5 Table 14 row 28. Witness: SET of capacity during SEARCH of that table runs the declarative and leaves the capacity unchanged; no raise would print CAP-CHANGED. Fatal category: suite14_ec_flow_search_is_fatal."
 }

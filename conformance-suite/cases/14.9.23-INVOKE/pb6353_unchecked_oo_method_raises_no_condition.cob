@@ -2,6 +2,7 @@
 *> id: pb6353_unchecked_oo_method_raises_no_condition
 *> rules: [GR-14.9.23.4-7, DOC-A.1-102, GR-14.6.13.1.6-T13.84]
 *> accept: [2002, 2023]
+*> requires: [A.4.12]
 *> source-format: free
 *>---
       *> kb/Work PB6353 - an INVOKE of a method no class provides, whose EC-OO-METHOD checking is NOT

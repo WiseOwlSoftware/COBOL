@@ -555,7 +555,7 @@ interval encoding — `user-word-commit-2023` (intro 85 / removedIn 2023 / 0901)
 (intro 85 / removedIn 2002 / 0901), and `receive-as-user-word` (intro **2014** / removedIn 2023 / 0901 — encodes
 85/2002-reserved → 2014-free → 2023-re-reserved in one f(case,V) row).
 
-> **As built (deltas from the plan above).** Each reserved-word flag comes from its edition's own list (§1985:IV.8; §2002:8.9 as `reserved-words-2002.json`;
+> **As built (deltas from the plan above).** Each reserved-word flag comes from its edition's own list (§1985:IV.8; §2002:8.9;
 > §2014:8.9; §2023:8.9), GnuCOBOL's per-standard `config/*.words` for 85 and 2002 being cross-checks (curl disk-to-disk, gitignored
 > `.cache/`) and VCR row 32 the check of the 2014 to 2023 edge: the re-reservation set is THREE words incl. the END- scope terminator; the EC words are reserved since 2002
 > (not 2023-only); Annex E.2 item 25 decides only the 2014 edge (E.1 compares with the previous standard), where the §2014:8.9

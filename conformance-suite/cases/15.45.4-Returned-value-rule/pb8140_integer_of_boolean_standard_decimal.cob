@@ -2,6 +2,7 @@
       *> id: pb8140_integer_of_boolean_standard_decimal
       *> rules: [RV-15.45.4-1, 2014-RV-15.41.3-1, RV-15.4.1-1]
       *> accept: {from: 2014}
+      *> requires: [A.3-3]
       *> source-format: fixed
       *>---
       *> kb/Work PB8140 - under ARITHMETIC IS STANDARD-DECIMAL the value

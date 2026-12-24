@@ -5,6 +5,7 @@
       *>    2014-RV-15.66.3-3, 2014-AR-15.66.2-3, 2014-RV-15.66.3-2,
       *>    2014-FMT-15.66.1]
       *> accept: [2002, 2014]
+      *> requires: [2002-B.3-6, 2014-A.3-17]
       *> source-format: fixed
       *> portable: unverified
       *>---

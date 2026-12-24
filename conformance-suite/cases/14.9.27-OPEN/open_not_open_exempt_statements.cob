@@ -2,6 +2,7 @@
 *> id: open_not_open_exempt_statements
 *> rules: [GR-14.9.27.4-6]
 *> accept: {from: 2023}
+*> requires: [A.3-6, A.3-31, A.4.3]
 *> source-format: free
 *> portable: unverified
 *>---

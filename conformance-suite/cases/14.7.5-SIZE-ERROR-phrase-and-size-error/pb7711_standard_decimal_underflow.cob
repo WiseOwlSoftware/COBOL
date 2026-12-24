@@ -3,6 +3,7 @@
       *> rules: [GR-14.7.5-4, GR-14.7.5-L3.5, 2014-GR-14.7.4-5,
       *>    2014-GR-14.7.4-L3.6]
       *> accept: {from: 2014}
+      *> requires: [A.3-3, A.3-22, A.4.12]
       *> source-format: fixed
       *>---
       *> An underflow into FLOAT-SHORT and FLOAT-LONG under

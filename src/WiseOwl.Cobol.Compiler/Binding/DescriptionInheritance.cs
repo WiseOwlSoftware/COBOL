@@ -145,13 +145,13 @@ internal sealed class DescriptionInheritance(DataBinder data)
     /// a copy is a fact of the description it reproduces, which is screened where it is written: a TYPEDEF template by
     /// this very walk (<see cref="UsageInheritancePass.Run"/>), a SAME AS source as a storage entry. Repeating it at the
     /// copy would report one defect once per reference and name the subject for the declaration. True when the entry's
-    /// description IS a copy (it is one — <see cref="DataItem.ClonedFrom"/> — or it is the subject whose TYPE clause
+    /// description IS a copy (every clause of it — <see cref="DataItem.ClausesAreCopied"/> — or it is the subject whose TYPE clause
     /// composed it, which can write no USAGE or GROUP-USAGE of its own, §2023:13.16.3 SR14) and the clause reached it from
     /// nothing, or from an entry of the SAME copy (the subject or a member under it,
     /// <see cref="DataItem.ReferenceSite"/>). A clause that came from OUTSIDE the copy — a group the subject is
     /// subordinate to — is a fact of its PLACEMENT, and the copy reports it: the declaration is legal on its own.</summary>
     private static bool AnsweredByTypeDeclaration(DataItem item, DataItem? source) =>
-        (item.ClonedFrom is not null || item.TypeName is not null)
+        (item.ClausesAreCopied || item.TypeName is not null)
         && (source is null || ReferenceEquals(source.ReferenceSite, item.ReferenceSite));
 
     /// <summary>⛔ THE ONE "what an entry hands down" derivation of the §2023:13.18.60.4 GR1 walk: the entry's own (or

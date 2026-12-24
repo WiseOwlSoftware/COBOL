@@ -2,6 +2,7 @@
 *> id: pb9181_test_numval_c_locale_partly_matching_currency
 *> rules: [RV-15.94.4-1, 2014-RV-15.87.3-1, 2002-RV-15.76.3-1]
 *> accept: {from: 2002}
+*> requires: [A.4.9]
 *> source-format: free
 *>---
 *> §2023:15.94.4 RV1 (§2014:15.87.3 RV1, §2002:15.76.3 RV1) with the LOCALE phrase: the content shall be "in a format

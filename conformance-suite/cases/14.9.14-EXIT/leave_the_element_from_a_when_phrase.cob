@@ -2,6 +2,7 @@
 *> id: leave_the_element_from_a_when_phrase
 *> rules: [GR-14.9.14.4-3, GR-14.9.18.4-2, GR-14.9.33.4-2, GR-14.9.42.4-2]
 *> accept: {from: 2023}
+*> requires: [A.4.12]
 *> source-format: free
 *>---
 *> A WHEN phrase may end the element, or resume, from an inline PERFORM or an inner exception-checking

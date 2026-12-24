@@ -484,6 +484,32 @@ public sealed class BodyDivisionTests
         Assert.True(Parts(module).Count <= 8 * (whole / BodyDivision.DefaultBound + 1), $"{Parts(module).Count} parts for a weight of {whole}");
     }
 
+    /// <summary>The JIT's time to replace a running method grows with more than the square of its exception clauses (kb/Work PB9162), so a loop of twelve checked statements, a small body by every other
+    /// measure, is divided too, and no method of it holds more than 32.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void NoBody_OfALoopOfCheckedStatements_HoldsManyExceptionClauses(bool method)
+    {
+        string procedure = $"P-0.\nPERFORM 3 TIMES\n{string.Concat(Enumerable.Repeat("IF I > J ADD 1 TO E(I) END-IF\n", 12))}END-PERFORM.\n";
+        EmitModule whole = Module(method ? AsMethod(procedure) : AsProgram(procedure), int.MaxValue);
+        EmitModule module = Module(method ? AsMethod(procedure) : AsProgram(procedure), BodyDivision.DefaultBound);
+        Assert.True(Bodies(whole).Max(body => Clauses(body.Body)) > 32, "the undivided loop is within the limit: the test shows nothing");
+        Assert.All(Bodies(module), body => Assert.True(Clauses(body.Body) <= 32, $"{body.Name} holds {Clauses(body.Body)} exception clauses"));
+    }
+
+    /// <summary>The catch and finally clauses of <paramref name="body"/>, without those of the local functions in it, which are methods of their own.</summary>
+    private static int Clauses(Block body)
+    {
+        int clauses = 0;
+        EmitWalk.Walk(body, node =>
+        {
+            clauses += node switch { CatchClause => 1, Try { Finally: not null } => 1, _ => 0 };
+            return node is not LocalFunctionDecl;
+        });
+        return clauses;
+    }
+
     [Fact]
     public void ABodyWithinTheBound_IsLeftAsItWasBuilt()
     {

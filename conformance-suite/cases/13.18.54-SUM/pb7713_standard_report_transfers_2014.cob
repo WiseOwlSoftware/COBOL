@@ -3,6 +3,7 @@
       *> rules: [GR-13.18.54.4-3, GR-13.18.53.4-2, 2014-GR-11.9.4.2-2,
       *>    2014-FMT-13.18.53.1]
       *> accept: [2014]
+      *> requires: [2014-A.4.2, 2014-A.4.10]
       *> source-format: fixed
       *> output-file: {name: PB7713R4.TXT,
       *>    expected: pb7713_standard_report_transfers_2014.exp}

@@ -3,6 +3,7 @@
       *> rules: [GR-13.18.14.4-7, 2014-GR-13.18.14.3-7,
       *>    2014-GR-13.18.14.3-8]
       *> accept: {from: 2014}
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §2023:13.18.14.4 GR7 (COLUMN clause). An output test: the

@@ -3,6 +3,7 @@
       *> rules: [2002-GR-14.5.12.1.5-T14.21, 2014-DOC-A.4.10-25,
       *>    2014-GR-14.9.45.3-10, 2014-GR-14.6.12.1.5-T14.26]
       *> accept: [2002, 2014]
+      *> requires: [2014-A.4.10]
       *> source-format: fixed
       *>---
       *> §2002:14.5.12.1.5 Table 14 row 21 (Exception conditions). An

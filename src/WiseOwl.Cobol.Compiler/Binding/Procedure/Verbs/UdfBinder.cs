@@ -375,7 +375,7 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
     /// (<see cref="ExpressionBinder.PermitsReceiving"/>).</summary>
     private bool IsReferenceIdentifier(Core.FunctionArgumentContext a, Place place) =>
         WiseOwl.Cobol.Frontend.Expressions.SoleOperand.DataRef(a.arithmeticExpression()) is { } dref
-        && ctx.Refs.Probe(dref) is not null
+        && ctx.Refs.NamedItem(dref) is not null
         && !ctx.Refs.ObjectProperties.IsObjectPropertyReference(dref)
         && !ctx.Data.Oo.IsObjectData(place.Item)
         && host.Expr.PermitsReceiving(dref, place);

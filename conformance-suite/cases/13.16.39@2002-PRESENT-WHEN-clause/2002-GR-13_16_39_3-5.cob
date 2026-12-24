@@ -4,6 +4,7 @@
       *>    2014-GR-13.18.41.3-4, 2014-GR-13.18.41.3-5,
       *>    2014-FMT-13.18.41.1]
       *> accept: [2002, 2014]
+      *> requires: [2014-A.4.13]
       *> source-format: fixed
       *>---
       *> §2002:13.16.39.3 GR5 (PRESENT WHEN clause). An output test: the

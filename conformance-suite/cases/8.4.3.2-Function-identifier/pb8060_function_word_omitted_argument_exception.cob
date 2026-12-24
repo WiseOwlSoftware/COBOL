@@ -2,6 +2,7 @@
 *> id: pb8060_function_word_omitted_argument_exception
 *> rules: [GR-8.4.3.2.4-6, 2014-GR-8.4.2.2.3-6, 2002-GR-8.4.2.2.3-5]
 *> accept: {from: 2002}
+*> requires: [A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---

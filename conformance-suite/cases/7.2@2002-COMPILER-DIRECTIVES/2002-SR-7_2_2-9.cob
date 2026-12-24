@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-7_2_2-9
       *> rules: [2002-SR-7.2.2-9]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:7.2.2 SR9 (Compiler directives). An output test: the

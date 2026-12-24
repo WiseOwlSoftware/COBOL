@@ -2,6 +2,7 @@
 *> id: pb8024_flag14_value_in_the_report_section
 *> rules: [GR-7.3.15.4-4, SR-13.18.63.3-6]
 *> accept: {from: 2023}
+*> requires: [A.4.11]
 *> source-format: free
 *> portable: unverified
 *>---

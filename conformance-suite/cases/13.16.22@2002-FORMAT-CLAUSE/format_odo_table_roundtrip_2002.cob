@@ -4,6 +4,7 @@
 *>    2014-GR-13.18.24.3-3, 2014-FMT-13.18.24.1]
 *> accept: [2002, 2014]
 *> constructs: [format-clause-2002]
+*> requires: [2002-B.3-6, 2014-A.3-17, 2014-A.4.7]
 *> source-format: free
 *> portable: unverified
 *>---

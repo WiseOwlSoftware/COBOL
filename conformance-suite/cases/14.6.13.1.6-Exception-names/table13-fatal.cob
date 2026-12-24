@@ -34,6 +34,7 @@
       *>    GR-14.6.13.1.6-T13.144, GR-14.6.13.1.6-T13.148,
       *>    GR-14.6.13.1.6-T13.160]
       *> accept: {from: 2023}
+      *> requires: [A.3-6, A.3-25, A.4.3, A.4.4, A.4.9, A.4.11, A.4.12, A.4.14]
       *> source-format: fixed
       *> portable: unverified
       *>---

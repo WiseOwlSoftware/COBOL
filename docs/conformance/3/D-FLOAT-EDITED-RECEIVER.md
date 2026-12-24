@@ -24,11 +24,11 @@
   §2023:14.7.5 item 3 "after … any applicable rounding specifications"), and ROUNDED MODE IS PROHIBITED with a
   significand that cannot be held exactly is the size error condition with the receiver unchanged (§2023:14.7.4.3
   rule 7), whether or not checking is enabled and with or without a SIZE ERROR phrase, like every other resultant (A.1 item 70, §7); a value too far from zero is one the item cannot represent either, so under PROHIBITED it keeps the receiver too, an infinity included (`14.7.4-ROUNDED/pb8252_prohibited_past_the_receiver`). Pinned by
-  `2023/pb2638_float_edited_rounded_store`. A de-editing MOVE from content that is not a possible
+  `conformance:cases/14.6.8.4-Floating-point-numeric-edited-receiving-data/pb2638_float_edited_rounded_store`. A de-editing MOVE from content that is not a possible
   result of editing into the picture (§2023:14.6.13.2 GR4 — the result "is undefined") raises EC-DATA-INCOMPATIBLE
   (fatal) under checking with the receiver unchanged; with checking off the image is read digit-for-digit
   (a non-digit position contributes zero, a missing exponent sign reads positive). Pinned by
-  `2023/pb66_float_edited_picture` and `2023/pb66_float_edited_algebraic_and_checking`. The value of
+  `conformance:cases/13.18.40-PICTURE/pb66_float_edited_picture` and `conformance:cases/14.6.13.2-Incompatible-data/pb66_float_edited_algebraic_and_checking`. The value of
   `HIGHEST-ALGEBRAIC` / `LOWEST-ALGEBRAIC` of such an item is that same saturated extreme (§2023:15.43.4 / §2023:15.58.4 RV2 —
   zero for LOWEST of an unsigned picture); an entry whose extreme would fail IN-ARITHMETIC-RANGE for the arithmetic
   mode in effect (binary64 natively — an exponent of three or four digits — or decimal128 under STANDARD-DECIMAL)

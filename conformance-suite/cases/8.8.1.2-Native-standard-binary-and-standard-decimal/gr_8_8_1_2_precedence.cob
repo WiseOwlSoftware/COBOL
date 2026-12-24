@@ -2,6 +2,7 @@
 *> id: gr_8_8_1_2_precedence
 *> rules: [GR-8.8.1.2-1, GR-8.8.1.2-3, 2014-GR-8.8.1.1-1, 2014-GR-8.8.1.1-3, 2002-GR-8.8.1.1-1, 2002-GR-8.8.1.1-3]
 *> accept: {from: 2002}
+*> requires: [A.3-22, A.3-23]
 *> source-format: free
 *> portable: unverified
 *>---

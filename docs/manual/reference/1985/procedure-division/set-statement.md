@@ -222,7 +222,7 @@ TRACE OFF
 ## Proven by
 
 <!-- generated:proven-by -->
-21 conformance-suite test(s) name a rule of this entry in their header:
+22 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.39-SET/pb6119-set-index-no-sending-operand`
 - `conformance-suite/cases/14.9.39-SET/pb8120_set_condition_name_order`
@@ -238,6 +238,7 @@ TRACE OFF
 - `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/1985-SR-VI_6_23_3-4`
 - `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/g85_bf11_03`
 - `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/g85_bf17_04`
+- `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/pb4316_locale_is_a_user_word_85`
 - `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/pb4939-set-no-format-names-1985-clause-at-85`
 - `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/pb4939-set-not-admitted-cites-1985-rules-at-85`
 - `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/pb5978-set-index-data-item-cites-gr3b-85`

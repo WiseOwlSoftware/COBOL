@@ -3,6 +3,6 @@
  "rule-digest": "f185491aaae3",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderFormattedDatetime",
- "test-ref": "conformance:cases/15.40.3-Argument-rules/l1_fdt_argument2_integer_date_form; conformance:cases/_unassigned/l1_fdt_rules_2014",
- "notes": "§2014:15.36.2 AR3. 1 and 3067671 accepted (date lines); 0, -1 and 3067672 raise EC-ARGUMENT-FUNCTION (CAUGHT lines). Non-integer refused at compile time: probe only."
+ "test-ref": "conformance:cases/15.40.3-Argument-rules/l1_fdt_argument2_integer_date_form; conformance:cases/_unassigned/l1_fdt_rules_2014; conformance:cases/15.40.3-Argument-rules/suite14-formatted-datetime-noninteger-date",
+ "notes": "§2014:15.36.2 AR3. 1 and 3067671 accepted (date lines); 0, -1 and 3067672 raise EC-ARGUMENT-FUNCTION (CAUGHT lines). Non-integer refused at compile time: suite14-formatted-datetime-noninteger-date."
 }

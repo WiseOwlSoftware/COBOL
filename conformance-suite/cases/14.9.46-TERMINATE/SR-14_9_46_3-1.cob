@@ -2,6 +2,7 @@
       *> id: SR-14_9_46_3-1
       *> rules: [SR-14.9.46.3-1, 2014-SR-14.9.42.2-1]
       *> accept: {from: 2014}
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §2023:14.9.46.3 SR1 (TERMINATE statement). An output test: the

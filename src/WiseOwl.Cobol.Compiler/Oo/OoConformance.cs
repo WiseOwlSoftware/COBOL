@@ -191,7 +191,7 @@ public static class OoConformance
                         // A skeleton whose superclass is a parameter-name inherits the ACTUAL's methods, known only in an
                         // expansion (§2023:9.3.8.2.4): a prototype it does not define may be the actual's, so the missing-method
                         // question is each expansion's, as ResolveOverrides leaves the override question.
-                        if (cls.FormalBaseName is not null) continue;
+                        if (cls.FormalBaseName is not null || cls.LineageUndecided) continue;
                         using var atClass = edition.At(sources.Of(cls).classIdParagraph().className(0));
                         edition.Error(DiagnosticCatalog.InterfaceNotImplemented,
                             $"class '{cls.DisplayName}': the {side}interface '{iface.DisplayName}' requires a method "
@@ -279,7 +279,7 @@ public static class OoConformance
     {
         if (ReturningCircularity(table, m1, interface1, m2, interface2) is { } cerr)
             yield return $"RETURNING: {cerr} vs {counterpart}";
-        foreach (var rerr in RaisingMismatches(table, edition, m1, m2, counterpart))
+        foreach (var rerr in RaisingMismatches(edition, m1, m2, counterpart))
             yield return rerr;
         if (m1.Binding!.Formals.Count != m2.Binding!.Formals.Count)
         {
@@ -293,7 +293,7 @@ public static class OoConformance
                 yield return $"formal #{i + 1}: {(m1.Binding!.Formals[i].ByValue ? "BY VALUE" : "BY REFERENCE")} here but "
                     + $"{(m2.Binding!.Formals[i].ByValue ? "BY VALUE" : "BY REFERENCE")} on the corresponding parameter of "
                     + $"{counterpart} ({ConformanceRule(edition, "1")} — consistent BY REFERENCE and BY VALUE specifications)";
-            // Rules 2 / 3 / 7, which the C# projection cannot check: PIC 9(4) and PIC 9(8) both cross as a long.
+            // Rules 2 / 3 / 7, which the C# projection cannot check: PIC 9(4) and PIC 9(8) both cross as characters.
             if (InterfaceConformanceDifference(m1.Binding!.Formals[i].Item, m2.Binding!.Formals[i].Item, "formal parameter",
                     $"corresponding parameter of {counterpart}", edition) is { } err)
                 yield return $"formal #{i + 1}: {err}";
@@ -332,10 +332,10 @@ public static class OoConformance
     ///     interface" (the INHERITS closure, §2023:9.3.10).</item>
     /// </list>
     /// The direction matters: an interface-2 RAISING phrase with nothing in interface-1 conforms (interface-1 may
-    /// raise LESS). Every name here was scope-checked where it was written (<c>RaisingPhrase.Partition</c>, the
-    /// §2023:8.4.6.4 funnel), so the table lookups below are symbol lookups on validated names.
+    /// raise LESS). Every element holds the class or interface it was resolved to where it was written
+    /// (<see cref="RaisingTarget"/>), so the phrases of two source elements, or of one and an imported method, compare by it.
     /// </summary>
-    internal static IEnumerable<string> RaisingMismatches(OoClassTable table, EditionInfo edition, OoMethodSymbol m1, OoMethodSymbol m2,
+    internal static IEnumerable<string> RaisingMismatches(EditionInfo edition, OoMethodSymbol m1, OoMethodSymbol m2,
         string counterpart)
     {
         foreach (var t in m1.Raising)
@@ -344,8 +344,8 @@ public static class OoConformance
             {
                 RaisingTargetKind.ExceptionName => m2.Raising.Any(u => u.Kind is RaisingTargetKind.ExceptionName
                     && CobolNames.Same(u.Name, t.Name)) ? null : "a",
-                RaisingTargetKind.ObjectClass => ClassRaisingCovered(table, t, m2.Raising) ? null : "b",
-                _ => InterfaceRaisingCovered(table, t, m2.Raising) ? null : "c",
+                RaisingTargetKind.ObjectClass => ClassRaisingCovered(t, m2.Raising) ? null : "b",
+                _ => InterfaceRaisingCovered(t, m2.Raising) ? null : "c",
             };
             if (arm is null) continue;
             string need = arm switch
@@ -358,36 +358,28 @@ public static class OoConformance
             };
             yield return m2.Raising.Count == 0
                 ? $"RAISING {t.Spelled}: {counterpart} specifies no RAISING phrase, and it shall specify {need} "
-                    + $"({ConformanceRule(edition, "9" + arm)}))"
+                    + $"({ConformanceRule(edition, "9" + arm)})"
                 : $"RAISING {t.Spelled}: the RAISING phrase of {counterpart} "
                     + $"({string.Join(", ", m2.Raising.Select(u => u.Spelled))}) does not specify {need} "
-                    + $"({ConformanceRule(edition, "9" + arm)}))";
+                    + $"({ConformanceRule(edition, "9" + arm)})";
         }
     }
 
     /// <summary>Rule 9 b) for one object-class-name element <paramref name="t"/> of interface-1's phrase.</summary>
-    private static bool ClassRaisingCovered(OoClassTable table, RaisingTarget t, IReadOnlyList<RaisingTarget> other)
+    private static bool ClassRaisingCovered(RaisingTarget t, IReadOnlyList<RaisingTarget> other)
     {
-        var cls = table.Names.ClassOf(t);
-        foreach (var c in cls?.Lineage() ?? [])
-            if (other.Any(u => u.Kind is RaisingTargetKind.ObjectClass && u.Factory == t.Factory
-                    && CobolNames.Same(u.Name, c.Name)))
+        var cls = t.Class!;
+        foreach (var c in cls.Lineage())
+            if (other.Any(u => ReferenceEquals(u.Class, c) && u.Factory == t.Factory))
                 return true;
-        if (cls is null) return false;
+        if (cls.LineageUndecided) return true;   // it may inherit from the class, or implement the interface, the phrase lists
         var implemented = ObjectReferenceFacts.ImplementsClosure(cls, factory: t.Factory);
-        return other.Any(u => u.Kind is RaisingTargetKind.Interface
-            && implemented.Any(i => CobolNames.Same(i.Name, u.Name)));
+        return other.Any(u => u.Interface is { } listed && implemented.Any(i => ReferenceEquals(i, listed)));
     }
 
     /// <summary>Rule 9 c) for one interface-name element <paramref name="t"/> of interface-1's phrase.</summary>
-    private static bool InterfaceRaisingCovered(OoClassTable table, RaisingTarget t, IReadOnlyList<RaisingTarget> other)
-    {
-        var listed = other.Where(u => u.Kind is RaisingTargetKind.Interface).ToList();
-        if (listed.Count == 0) return false;
-        if (listed.Any(u => CobolNames.Same(u.Name, t.Name))) return true;
-        return table.Names.InterfaceOf(t) is { } iface
-            && iface.InheritedClosure(includeSelf: false).Any(b => listed.Any(u => CobolNames.Same(u.Name, b.Name)));
-    }
+    private static bool InterfaceRaisingCovered(RaisingTarget t, IReadOnlyList<RaisingTarget> other) =>
+        t.Interface!.InheritedClosure(includeSelf: true).Any(b => other.Any(u => ReferenceEquals(u.Interface, b)));
 
     /// <summary>
     /// ⛔ ISO §2023:9.3.8.2.3's CLOSING SENTENCE: "If the description of the returning item of a method in
@@ -497,6 +489,7 @@ public static class OoConformance
     /// by <paramref name="firstRole"/> and <paramref name="secondRole"/>.</summary>
     public static string? SignatureDifference(DataItem first, DataItem second, string firstRole, string secondRole, EditionInfo edition)
     {
+        if (ActivationDescriptions.EitherRefused(first, second)) return null;
         if (ActivationDescriptions.Of(first, classes: null, edition, everyClause: true) is not { } a)
             return ActivationDescriptions.NoDescriptionReason(first, firstRole);
         if (ActivationDescriptions.Of(second, classes: null, edition, everyClause: true) is not { } b)
@@ -521,6 +514,7 @@ public static class OoConformance
     /// false of such a group even against itself). Null when the two are the same.</summary>
     public static string? DescriptionDifference(DataItem first, DataItem second, string firstRole, string secondRole, EditionInfo edition)
     {
+        if (ActivationDescriptions.EitherRefused(first, second)) return null;
         if (SignatureDifference(first, second, firstRole, secondRole, edition) is { } difference) return difference;
         if (first.IsPlainGroup && second.IsPlainGroup)
             return StrongTypeModel.SameElementaryLayout(first, second, EditionInfo.Latest)
@@ -553,6 +547,7 @@ public static class OoConformance
     internal static string? InterfaceConformanceDifference(DataItem first, DataItem second, string firstRole, string secondRole,
         EditionInfo edition)
     {
+        if (ActivationDescriptions.EitherRefused(first, second)) return null;
         if (ActivationDescriptions.OfInterfaceConformance(first, edition) is not { } a)
             return ActivationDescriptions.NoDescriptionReason(first, firstRole);
         if (ActivationDescriptions.OfInterfaceConformance(second, edition) is not { } b)
@@ -603,6 +598,7 @@ public static class OoConformance
         WiseOwl.Cobol.Runtime.ConformanceClauses clauses)
     {
         string factory = formal.Factory ? "with" : "without";
+        string classWord = ObjectReferenceSet.ClassNameWord(setRules), aClassWord = (classWord[0] is 'o' ? "an " : "a ") + classWord;
         if (byReference)
         {
             if (arg.Kind is ObjectRefKind.ActiveClass && arg.Factory == formal.Factory
@@ -616,8 +612,8 @@ public static class OoConformance
             return $"the formal parameter is described ACTIVE-CLASS ({factory} FACTORY) and the argument is "
                 + $"{arg.Spelled}, invoked with {invokedWith.Spelled} — BY REFERENCE the argument shall be a) an "
                 + $"ACTIVE-CLASS reference {factory} FACTORY, with the method invoked with SELF, SUPER or an "
-                + $"ACTIVE-CLASS reference, or b) described with an object-class-name and ONLY, {factory} FACTORY, with "
-                + "the method invoked with that object-class-name or a reference described with it and ONLY "
+                + $"ACTIVE-CLASS reference, or b) described with {aClassWord} and ONLY, {factory} FACTORY, with "
+                + $"the method invoked with that {classWord} or a reference described with it and ONLY "
                 + $"(ISO {clauses.ByReference} rule 4)";
         }
         string? why1 = !InvokedThroughActiveClass(invokedWith)
@@ -626,7 +622,7 @@ public static class OoConformance
             : ObjectRefAssignmentMismatch(table, arg, ObjectRefDescriptor.ActiveClass(formal.Name, formal.Factory), setRules);
         if (why1 is null) return null;
         string? why2 = !InvokedThroughOnlyClass(invokedWith)
-            ? "the method is not invoked with an object-class-name or a reference described with one and ONLY"
+            ? $"the method is not invoked with {aClassWord} or a reference described with one and ONLY"
             : table is null ? null
             : ObjectRefAssignmentMismatch(table, arg,
                 ObjectRefDescriptor.ObjectClass(invokedWith.Name!, formal.Factory, only: true), setRules);
@@ -693,7 +689,17 @@ public static class OoConformance
     {
         // A formal side stands for the actual most favourable to the pair (ObjectReferenceFacts.SetOperands).
         var (s, r) = ObjectReferenceFacts.SetOperands(table, send, recv);
-        return ObjectReferenceSet.Refusal(s, r, setRules, activeClassSenderAdmitted);
+        return ObjectReferenceSet.Refusal(s, r, setRules, activeClassSenderAdmitted) is { } refusal && !Undecided(table, send, recv) ? refusal : null;
+    }
+
+    /// <summary>Can the relation of two object references not be told because a name one of them rests on was refused? The class or interface a
+    /// USAGE clause names is not defined (COBOL0813), or the sender's class or interface inherits from one that is not
+    /// (<see cref="OoClassSymbol.LineageUndecided"/>), which may be the receiver's or implement it.</summary>
+    private static bool Undecided(OoClassTable table, ObjectRefDescriptor send, ObjectRefDescriptor recv)
+    {
+        if (send.NameRefused || recv.NameRefused) return true;
+        return send.Kind is ObjectRefKind.Interface ? table.Names.InterfaceOf(send) is { ClosureUndecided: true }
+            : table.Names.ClassOf(send) is { LineageUndecided: true };
     }
 
     /// <summary>

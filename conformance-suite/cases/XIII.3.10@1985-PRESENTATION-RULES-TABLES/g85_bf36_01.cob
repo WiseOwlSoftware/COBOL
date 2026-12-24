@@ -5,6 +5,7 @@
       *>    1985-GR-XIII.3.10.7-p1, 2014-GR-13.18.35.3-5,
       *>    2014-GR-13.18.37.3-3]
       *> accept: [85, 2014]
+      *> requires: [2014-A.4.10]
       *> source-format: fixed
       *>---
       *  §1985:XIII.3.10.6 GR3 - report heading first print line: a.

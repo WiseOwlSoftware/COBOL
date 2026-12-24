@@ -21,11 +21,14 @@ internal static class OoSignatureNodes
     public static readonly EmitType Void = new PrimitiveType(Primitive.Void);
 
     /// <summary>⛔ THE ONE CROSSING TYPE of an OO boundary item — the dispatch every signature, property accessor, box lane and marshaling arm reads, so the forms cannot drift: the
-    /// variable-length group's §2023:8.5.1.12 carrier, the strong group's leaf vector, a character image or the item's own element type.</summary>
+    /// variable-length group's §2023:8.5.1.12 carrier, the strong group's leaf vector, characters (<see cref="ActivationCrossing.MethodCrossesAsCharacters"/>) or the native carrier
+    /// of the item's description. ⛔ A function of the DESCRIPTION alone, never of how an element stores the item: separately compiled classes, interfaces and invoking elements each
+    /// build this type from the description they hold, their own or the external repository's (§2023:8.13), and the CLR binds them by it.</summary>
     public static EmitType CrossingType(DataItem item) =>
         OoEmitter.OoVarGroupCarried(item) ? RuntimeRefs.Types.CobolVarGroup
         : ActivationCrossing.LeafCarried(item) ? new ArrayType(new NullableType(new PrimitiveType(Primitive.Object)))
-        : ActivationCrossing.StringCarried(item) ? Str
+        : ActivationCrossing.MethodCrossesAsCharacters(item) ? Str
+        : item.Pic is { Category: PicCategory.Numeric } numeric ? CarrierTypes.Of(numeric.Carrier)
         : item.ElementTreeType();
 
     /// <summary>⛔ THE CROSSING TYPE OF A METHOD FORMAL. An ACTIVE-CLASS formal names "the same class as the object that was used to invoke the method" (§2023:13.18.60.4 GR22e) —

@@ -2,7 +2,7 @@
       *> id: g2-fraction-part-class-numeric-operands
       *> rules: [2002-AR-15.32.2-1]
       *> accept: [2002]
-      *> requires: [communication-facility-removed-2014]
+      *> requires: [2002-B.3-4, 2002-B.3-5, 2002-B.3-6, communication-facility-removed-2014]
       *> source-format: fixed
       *>---
       *> §2002:15.32.2 AR1 - "Argument-1 shall be of the class

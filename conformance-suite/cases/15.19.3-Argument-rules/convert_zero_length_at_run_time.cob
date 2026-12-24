@@ -2,6 +2,7 @@
 *> id: convert_zero_length_at_run_time
 *> rules: [AR-15.19.3-1]
 *> accept: {from: 2023}
+*> requires: [A.4.5, A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---

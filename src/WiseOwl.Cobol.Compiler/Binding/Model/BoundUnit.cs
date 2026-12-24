@@ -87,9 +87,6 @@ internal sealed class BoundUnit
     /// storage (DESIGN-external-repository §4.3 "One storage for one variable passed twice"), and refuses it for any other pair.
     /// Written at the end of the bind for an entry unit (<see cref="BoundCompilation.EntryUnits"/>); empty for any other.</summary>
     public IReadOnlySet<(int Earlier, int Later)> FormalsOfOneDescription = new HashSet<(int, int)>();
-    /// <summary>The classes and interfaces of the unit's PROCEDURE DIVISION header RAISING phrase, resolved (ISO §2023:14.6.13.1.5
-    /// items 1 and 3; <see cref="RaisingObject"/>), written at the end of the bind; empty when the header names none.</summary>
-    public IReadOnlyList<RaisingObject> RaisingObjects = [];
 
     /// <summary>What this program, function or prototype unit is, as the repository records it (DESIGN-external-repository
     /// §2023:5.1). The one answer: the unit's record, the module's <c>Units</c> index and every <c>[CobolUnit]</c> read it.</summary>

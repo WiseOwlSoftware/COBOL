@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// associated, as well as any name by which that table may be qualified") for INDEX-NAMES. Two tables'
 /// <c>INDEXED BY IX</c> do not share one cell, a bare <c>IX</c> is refused, and <c>IX OF EA</c> is defined.
 /// The run-verified positive is the <c>pb919_index_name_qualified</c> golden; the ambiguous negative is
-/// <c>negative/pb919-index-name-ambiguous</c>. A qualified index-name is a COBOL-2002 relaxation (2002 Annex F.2 item
+/// <c>conformance:cases/8.4.2.2-Qualification/pb919-index-name-ambiguous</c>. A qualified index-name is a COBOL-2002 relaxation (2002 Annex F.2 item
 /// 108), so every case that writes one compiles at <see cref="Qualified"/>; the bare-reference SR1
 /// refusals stay at COBOL-85.</summary>
 public sealed class IndexNameUniquenessTests

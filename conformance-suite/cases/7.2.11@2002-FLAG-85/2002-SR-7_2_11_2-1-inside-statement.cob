@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: 2002-SR-7_2_11_2-1-inside-statement
 *> rules: [2002-SR-7.2.11.2-1]
-*> accept: [2002]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
 *> §2002:7.2.11.2 SR1: the FLAG-85 directive may be specified only

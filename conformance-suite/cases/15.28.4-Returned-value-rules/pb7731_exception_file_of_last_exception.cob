@@ -5,6 +5,7 @@
       *>    2014-GR-9.1.12-p1]
       *> accept: {from: 2002}
       *> portable: unverified
+      *> requires: [A.4.12]
       *> source-format: fixed
       *>---
       *> kb/Work PB7731. The exception condition of a failed OPEN, set

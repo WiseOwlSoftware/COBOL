@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: format_odo_table_count_outside_record_2002
 *> rules: [2002-GR-13.16.22.3-3, 2002-GR-13.16.22.3-9]
-*> accept: [2002]
+*> accept: [2002, 2014]
 *> constructs: [format-clause-2002]
 *> source-format: free
 *>---

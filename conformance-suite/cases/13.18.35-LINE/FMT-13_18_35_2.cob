@@ -2,6 +2,7 @@
       *> id: FMT-13_18_35_2
       *> rules: [FMT-13.18.35.2]
       *> accept: {from: 2023}
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §2023:13.18.35.2 (LINE clause). An output test: the program

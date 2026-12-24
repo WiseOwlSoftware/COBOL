@@ -2,6 +2,7 @@
       *> id: 2002-SR-13_16_29_2-1
       *> rules: [2002-SR-13.16.29.2-1, 2014-SR-13.18.31.2-1]
       *> accept: [2002, 2014]
+      *> requires: [2014-A.4.13]
       *> source-format: fixed
       *>---
       *> §2002:13.16.29.2 SR1 (INVALID clause). An output test: the

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-8_8_4_2_4_2-1
       *> rules: [2002-SR-8.8.4.2.4.2-1]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:8.8.4.2.4.2 SR1 (Abbreviated combined relation

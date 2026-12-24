@@ -7,8 +7,9 @@ Three records per compiler, each named for the compiler:
                              read, how an ASSIGN name reaches a file, any limit on the file names the harness chooses,
                              the exit codes that mean the compiler crashed, and optionally a Python hook that performs
                              an operation itself.
-  profiles/<compiler>.json   WHAT the compiler claims: the editions it supports, the Annex A.4 optional modules and
-                             Annex A.3 processor-dependent elements it claims (each with its evidence), its value of
+  profiles/<compiler>.json   WHAT the compiler claims: the editions it supports, the optional modules and
+                             processor-dependent elements of the editions' own lists it claims (annex_elements.py;
+                             each with its evidence), its value of
                              every Annex A.1 item whose values the standard enumerates, and the words it reserves
                              beyond the standard's (ISO 4.2.10 permits them), per edition.
   baselines/<compiler>/<edition>/<test id>.json
@@ -40,6 +41,8 @@ from pathlib import Path
 from types import ModuleType
 from typing import Any, Iterable
 
+import annex_elements  # this directory's: the names of the optional and processor-dependent elements
+
 #: The four verdicts of §5. NO VERDICT is counted on its own, never folded into PASS or FAIL.
 PASS, FAIL, NOT_APPLICABLE, NO_VERDICT = "PASS", "FAIL", "NOT APPLICABLE", "NO VERDICT"
 VERDICTS = (PASS, FAIL, NOT_APPLICABLE, NO_VERDICT)
@@ -56,7 +59,6 @@ BUILTIN_PLACEHOLDERS = frozenset({"source", "program", "work", "std", "source-fo
 #: The placeholders of an ASSIGN mapping, per declared file: its base name without the extension, and its path.
 ASSIGN_PLACEHOLDERS = frozenset({"name", "path"})
 NAME = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
-ANNEX_NAME = re.compile(r"^(?:A\.4\.[0-9]+|A\.3-[0-9]+)$")
 WORD = re.compile(r"^[A-Z0-9][A-Z0-9_-]*$")
 #: A computer-name an adapter declares (§3.3): a COBOL word of the basic letters, digits and hyphens, at most 30 long,
 #: neither beginning nor ending with a hyphen and holding a letter, the shape every edition gives a system-name before
@@ -129,12 +131,12 @@ class CompileServer:
 class Profile:
     compiler: str
     editions: tuple[str, ...]
-    #: Annex A.4 module (`A.4.11`) -> the evidence for the claim.
+    #: Optional module (`A.4.11`, or an older edition's that 2023 does not list, `2014-A.4.2`) -> the evidence for the claim.
     modules: dict[str, str]
-    #: Annex A.3 element (`A.3-15`) -> the evidence for the claim.
+    #: Processor-dependent element (`A.3-15`, or `2002-B.3-9`) -> the evidence for the claim.
     elements: dict[str, str]
-    #: Construct row (`communication-facility-removed-2014`) of an element some edition makes optional, which the 2023
-    #: annexes do not name -> the evidence for the claim (§3.1; generate.optional_constructs).
+    #: Construct row (`communication-facility-removed-2014`) of an element some edition makes optional, which no annex
+    #: list names -> the evidence for the claim (§3.1; generate.optional_constructs).
     constructs: dict[str, str]
     #: Annex A.1 item -> the compiler's value of it (one the standard enumerates; implementor-defined.json).
     implementor_defined: dict[int, str]
@@ -371,17 +373,20 @@ def load_profile(path: Path, editions: Iterable[str] | None = None, requirable: 
         if [e for e in known if e in eds] != eds:
             problems.append(f"{name}: editions are listed in ascending order")
     claims: dict[str, dict[str, str]] = {}
-    for key, prefix in (("modules", "A.4."), ("elements", "A.3-")):
+    for key, what, form in (("modules", "optional module", "A.4.<n> or 2014-A.4.<n>"),
+                            ("elements", "processor-dependent element", "A.3-<n>, 2014-A.3-<n> or 2002-B.3-<n>")):
         value = raw.get(key, {})
         if not _string_map(value):
             problems.append(f"{name}: {key} maps each claimed name to the evidence for the claim")
             value = {}
         for claim, why in value.items():
-            if not ANNEX_NAME.match(claim) or not claim.startswith(prefix):
-                problems.append(f"{name}: {key} names {prefix}<n>, not {claim!r}")
+            m = annex_elements.NAME.match(claim)
+            if m is None or (m.group("list") == annex_elements.MODULE_LIST) != (key == "modules"):
+                problems.append(f"{name}: {key} names {form}, not {claim!r}")
             elif requirable is not None and claim not in requirable:
-                problems.append(f"{name}: {claim} is not an {'Annex A.4 module' if prefix == 'A.4.' else 'Annex A.3 element'} "
-                                f"of the standard")
+                problems.append(f"{name}: {claim} is no {what} an edition's text lists, or is the same element as one of 2023, "
+                                f"whose name claims it" if m.group("edition") else
+                                f"{name}: {claim} is no {what} an edition's text lists")
             if not why.strip():
                 problems.append(f"{name}: the claim {claim} states its evidence")
         claims[key] = dict(value)

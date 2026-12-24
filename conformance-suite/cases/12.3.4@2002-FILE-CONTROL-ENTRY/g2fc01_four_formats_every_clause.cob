@@ -2,6 +2,7 @@
       *> id: g2fc01_four_formats_every_clause
       *> rules: [2002-FMT-12.3.4.1, 2002-FMT-12.3.4.10.1]
       *> accept: [2002]
+      *> requires: [2002-B.3-9, 2002-B.3-24, 2002-B.3-26, 2002-B.3-28]
       *> source-format: fixed
       *> portable: unverified
       *>---

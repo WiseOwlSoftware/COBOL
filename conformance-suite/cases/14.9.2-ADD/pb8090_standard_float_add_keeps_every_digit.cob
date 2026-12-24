@@ -2,6 +2,7 @@
       *> id: pb8090_standard_float_add_keeps_every_digit
       *> rules: [GR-14.9.2.4-4, 2014-GR-14.9.2.3-4]
       *> accept: {from: 2014}
+      *> requires: [A.3-14, A.3-17]
       *> source-format: fixed
       *>---
       *> 14.9.2.4 GR4 (2014: 14.9.2.3 GR4): "When native arithmetic

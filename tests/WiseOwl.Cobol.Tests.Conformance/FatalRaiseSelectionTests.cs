@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// place (<c>EcEmitter.EmitSelection</c>, fatality from Table 13 via <c>EcEmitter.EmitConditionRaise</c>). A corpus
 /// golden must exit 0, so the abnormal arms — observable only as the exit code, the stderr surface and the stdout
 /// that stops — are asserted here; the RESUME arms are golden
-/// <c>2002/pb1549_set_program_address_fatal_resume</c>.</para>
+/// <c>conformance:cases/8.4.3.13-Program-address-identifier/pb1549_set_program_address_fatal_resume</c>.</para>
 /// </summary>
 public sealed class FatalRaiseSelectionTests
 {
@@ -362,7 +362,7 @@ public sealed class FatalRaiseSelectionTests
     /// exception object no declarative takes "is as if EXCEPTION EC-OO-EXCEPTION were specified in the RAISING phrase",
     /// §2023:14.9.18.4 GR1b raises it in the activating element because EC-OO-EXCEPTION checking is enabled THERE, and
     /// §2023:14.6.13.1.3 GR7 terminates the run unit (Table 13: fatal). The checking-OFF twin continues, and is golden
-    /// <c>2002/pb1121_object_propagation_boundary</c>.</summary>
+    /// <c>conformance:cases/14.6.13.1.5-Exception-objects/pb1121_object_propagation_boundary</c>.</summary>
     [Fact]
     public void ObjectPropagation_ActivatorChecked_NoHandler_TerminatesAbnormally()
     {

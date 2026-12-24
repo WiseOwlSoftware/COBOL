@@ -3,6 +3,7 @@
 *> rules: [GR-13.18.62.4-3, 2014-GR-13.18.62.3-3, 2002-GR-13.16.60.3-3, GR-13.18.62.4-2,
 *>    2014-GR-13.18.62.3-2, 2002-GR-13.16.60.3-2]
 *> accept: {from: 2002}
+*> requires: [A.4.14]
 *> source-format: free
 *>---
 *> §2023:13.18.62.4 GR3 (§2014:13.18.62.3 GR3, §2002:13.16.60.3 GR3): the NO ERROR phrase takes effect "when the associated internal

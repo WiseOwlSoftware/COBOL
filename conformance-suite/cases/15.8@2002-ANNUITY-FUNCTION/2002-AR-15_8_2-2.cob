@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-AR-15_8_2-2
       *> rules: [2002-AR-15.8.2-2]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:15.8.2 AR2 (ANNUITY function). An output test: the

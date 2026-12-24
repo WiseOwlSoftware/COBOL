@@ -53,15 +53,30 @@ internal enum CrossingStorage
 /// which the backend may not name).</summary>
 public static class ActivationCrossing
 {
-    /// <summary>True when an item CROSSES the INVOKE boundary as a character string: groups (image crossing),
-    /// image-stored numerics, alphanumeric / numeric-edited items. Native numerics and object references cross
-    /// typed. The §2023:14.8.2 strict-conformance bind rules guarantee both sides agree on the crossing form's
-    /// WIDTH/description — which is what keeps the marshaling free of cross-class numeric profiles.
-    /// (THE one definition: the binder's storage-form harmonize and the emitter's signature and marshaling
-    /// renders both consult it; model data, so the backend reads it without the class table.)
-    /// A leaf crosses as characters exactly when it is string-carried — the ONE carrier decision
-    /// (<see cref="DataItem.IsStringCarrier"/>) — and a group adds its image crossing.</summary>
+    /// <summary>True when an item's own STORAGE is characters: a group (its image), an image-stored numeric, an
+    /// alphanumeric or edited item (<see cref="DataItem.IsStringCarrier"/>). It is what an operand of the element at hand is
+    /// read and stored as. What a METHOD's formal or returning item crosses as is
+    /// <see cref="MethodCrossesAsCharacters"/>, which no storage decision reaches.</summary>
     public static bool StringCarried(DataItem item) => item.IsGroup || item.IsStringCarrier;
+
+    /// <summary>⛔ WHETHER A METHOD'S FORMAL PARAMETER OR RETURNING ITEM CROSSES THE METHOD BOUNDARY AS CHARACTERS: a function of
+    /// the item's DESCRIPTION and of nothing else, so every compilation that has the description has the answer (ISO §2023:8.13:
+    /// the external repository holds the description of the parameters and the returning item). A method's C# signature is built
+    /// from it once (<c>OoSignatureNodes.CrossingType</c>), and the class that defines the method, a class that overrides it or
+    /// implements it, an interface that prototypes it and an element that invokes it each build the same one, whether they stand
+    /// in one compilation group or in separate ones. How a method stores the item is that method's own decision
+    /// (<c>StorageFormPass</c> reads its statements), so where the two differ the method converts at its boundary.
+    /// <para>A fixed-point numeric item crosses as its image, because the content the activating element passes or receives may
+    /// be one no numeric value represents (§2023:14.2.3 GR8, §2023:14.2.3 GR6) and a native carrier holds a value. A
+    /// floating-point or index item crosses on its native carrier, which holds every content of its usage.</para></summary>
+    public static bool MethodCrossesAsCharacters(DataItem item) =>
+        item.IsGroup || item.Pic is { IsStringCarrier: true } || HasFixedPointImage(item);
+
+    /// <summary>⛔ THE ONE "is this an elementary fixed-point numeric item with a pinned storage image" test (USAGE DISPLAY,
+    /// NATIONAL, BINARY, COMP-5, BINARY-CHAR to BINARY-DOUBLE, PACKED-DECIMAL): the item <c>StorageFormPass</c> may store as its
+    /// image, and the item a method boundary carries as one (<see cref="MethodCrossesAsCharacters"/>).</summary>
+    public static bool HasFixedPointImage(DataItem item) =>
+        !item.IsGroup && item.Pic is { Category: PicCategory.Numeric, IsFloat: false, HasImageByteForm: true, Usage: not Usage.Index };
 
     /// <summary>⛔ THE LEAF-VECTOR CROSSING FORM: a strongly-typed group with NO boundary character
     /// image — §2023:13.18.60.3 confines a subordinate object reference to a strong type declaration, so this is every

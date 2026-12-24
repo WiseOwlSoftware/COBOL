@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-13_16_38_4-9
       *> rules: [2002-GR-13.16.38.4-9]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:13.16.38.4 GR9 (PICTURE clause). An output test: the

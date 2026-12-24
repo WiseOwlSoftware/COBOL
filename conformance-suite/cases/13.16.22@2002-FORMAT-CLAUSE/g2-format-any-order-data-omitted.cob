@@ -3,6 +3,7 @@
       *> rules: [2002-FMT-13.16.22.1, 2014-FMT-13.4.4.1,
       *>    2014-FMT-13.18.24.1]
       *> accept: [2002, 2014]
+      *> requires: [2014-A.4.7]
       *> source-format: fixed
       *>---
       *> §2002:13.16.22.1 - the FORMAT general format encloses BIT,

@@ -3,6 +3,7 @@
       *> rules: [2002-SR-14.8.37.2-7, 2014-SR-14.9.37.2-7,
       *>    2014-FMT-14.9.37.1]
       *> accept: [2002, 2014]
+      *> requires: [2002-B.3-26, 2014-A.3-34]
       *> source-format: fixed
       *>---
       *> §2002:14.8.37.2 SR7 (START statement). An output test: the

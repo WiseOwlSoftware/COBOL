@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2-value-sr18-sr19-cd-legal-ws
       *> rules: [2002-SR-13.16.61.2-18, 2002-SR-13.16.61.2-19]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> Derived from g2-value-sr18-sr19-cd-legal: its entries and

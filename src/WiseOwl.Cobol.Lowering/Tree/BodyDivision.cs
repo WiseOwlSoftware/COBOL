@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Lowering.Tree;
 
 /// <summary>
 /// ⛔ HOW A LARGE BODY IS DIVIDED OVER SEVERAL METHODS (kb/Work PB8298; docs/CONTROL_FLOW_DESIGN.md D21). A procedure division is one dispatch method, and the time the JIT takes for a method grows
-/// with about the cube of its exception regions, of which every statement under enabled checking has several; a method also holds at most 65,534 locals. This pass over the finished module moves runs of
+/// with about the cube of its exception clauses, of which every statement under enabled checking has several; a method also holds at most 65,534 locals. This pass over the finished module moves runs of
 /// statements out of a body whose weight (<see cref="Weight"/>) is past <see cref="Bound"/> into PARTS, members beside it, until neither the body nor a part is past the bound.
 /// <para>A part is the statements themselves, moved (<see cref="DividedBody"/>): the pass reads no COBOL construct, so no transfer of control has a rule of its own here. What a run shares with the
 /// rest of its body is stated in the part's signature, and what leaves it in the part's result:</para>
@@ -26,8 +26,10 @@ internal sealed class BodyDivision
     /// <summary>⛔ THE BOUND, the one place it is stated: the greatest weight a body keeps, and the greatest a part is given. A body within it is emitted as it was built.</summary>
     public const int DefaultBound = 16_000;
 
-    /// <summary>The weight of one exception clause (a catch, or a finally), where a node weighs 1.</summary>
-    private const int ClauseWeight = 20;
+    /// <summary>The weight of one exception clause (a catch, or a finally), where a node weighs 1: a body keeps at most <see cref="DefaultBound"/> / this = 32 of them. The clauses decide the time the
+    /// JIT takes, above all when it replaces a running method because one of its loops is hot (on-stack replacement): it then compiles the whole method, whichever loop it is, and every dispatch method
+    /// is itself a loop.</summary>
+    private const int ClauseWeight = 500;
 
     /// <summary>The environment variable that replaces <see cref="DefaultBound"/>, for a test: under a small bound a small program runs divided.</summary>
     public const string BoundVariable = "WISEOWL_COBOL_BODY_BOUND";

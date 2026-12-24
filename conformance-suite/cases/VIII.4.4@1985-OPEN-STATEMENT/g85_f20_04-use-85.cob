@@ -2,6 +2,7 @@
       *> id: g85_f20_04-use-85
       *> rules: [1985-GR-VIII.4.4.4-4]
       *> accept: [85, 2002]
+      *> requires: [2002-B.3-15, 2002-B.3-16, 2002-B.3-18, 2002-B.3-19]
       *> source-format: fixed
       *>---
       *> kb/Work PB6888. The portable form of the sequential-access leg R of g85_f20_04. §1985:VIII.4.4.4 GR4: "An OPEN statement

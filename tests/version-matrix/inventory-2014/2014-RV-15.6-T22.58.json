@@ -3,6 +3,6 @@
  "rule-digest": "82031c45497e",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#NumvalFDec; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#NumvalFDouble",
- "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_51",
- "notes": "§2014:15.6 Table 22 row 58. Ignoring the exponent changes 150. Arms: value and alphanumeric argument: T22_51; national argument and numeric type: probe only."
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_51; conformance:cases/15.6-Summary-of-functions/suite14_numval_f_national_and_exponent_digits; conformance:cases/15.6-Summary-of-functions/suite14-numval-f-is-no-integer-function",
+ "notes": "§2014:15.6 Table 22 row 58. Ignoring the exponent changes 150. Arms: value and alphanumeric argument: T22_51; national argument and numeric type: suite14_numval_f_national_and_exponent_digits, suite14-numval-f-is-no-integer-function."
 }

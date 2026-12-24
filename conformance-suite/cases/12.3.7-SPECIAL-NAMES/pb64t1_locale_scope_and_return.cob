@@ -5,6 +5,7 @@
 *>    2014-GR-12.3.6.3-1, 2014-DOC-A.4.8-10, 2014-GR-14.6.6-9,
 *>    2014-GR-14.9.35.3-25, 2014-GR-8.2-p9, 2014-GR-8.8.4.1.1.6.2-p3]
 *> accept: {from: 2002}
+*> requires: [A.4.9]
 *> source-format: free
 *> portable: unverified
 *>---

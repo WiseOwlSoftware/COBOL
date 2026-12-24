@@ -284,7 +284,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
             // The funnel has already reported WHICH of the two failures this is (defined in the group but out
             // of scope vs. defined nowhere). Keep the name so every later diagnostic about this item still
             // says what the programmer wrote.
-            return ObjectRefDescriptor.ObjectClass(name, factory, only) with { DisplayName = nameWritten };
+            return ObjectRefDescriptor.ObjectClass(name, factory, only) with { DisplayName = nameWritten, NameRefused = true };
         if (isInterface)
             return ObjectRefDescriptor.Interface(resolved.Interface!.Name).Resolved(resolved.Interface.ExternalizedName,
                 resolved.Interface.DescribedClrName)

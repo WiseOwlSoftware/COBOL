@@ -114,6 +114,10 @@ internal sealed class CompilerTemps(DataBinder data)
     /// procedure has bound.</summary>
     internal List<(DataItem Temp, DataItem Model)> Clones { get; } = [];
 
+    /// <summary>The numeric temporaries that hold their model's CONTENT (<see cref="BoundHoldContent"/>), each with the model: <c>StorageFormPass</c> gives the temporary
+    /// the storage form it settled for the model.</summary>
+    internal List<(DataItem Temp, DataItem Model)> ContentClones { get; } = [];
+
     /// <summary>The ONE synthesized-compiler-temp constructor (property-reference temps, user-function result
     /// temps): a level-1 item cloned from <paramref name="model"/>'s description, appended to
     /// <see cref="ForestSlice.Roots"/> so the FieldEmitter declares it like any other item. A GROUP model deep-clones its

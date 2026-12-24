@@ -4,6 +4,7 @@
 *>    2014-GR-14.6.12.2-4, 2014-GR-14.6.12.2-p1, 2002-GR-14.5.12.2-2,
 *>    2002-GR-14.5.12.2-p1]
 *> accept: {from: 2002}
+*> requires: [A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---

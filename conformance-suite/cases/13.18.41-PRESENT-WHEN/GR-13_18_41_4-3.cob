@@ -2,6 +2,7 @@
       *> id: GR-13_18_41_4-3
       *> rules: [GR-13.18.41.4-3, DOC-A.4.11-14]
       *> accept: {from: 2023}
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §2023:13.18.41.4 GR3 (PRESENT WHEN clause). An output test: the

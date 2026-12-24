@@ -3,6 +3,7 @@
       *> rules: [GR-14.7.7-1, 2014-FMT-13.18.60.1, 2014-FMT-14.9.2.1,
       *>    2014-GR-14.7.6-1, GR-14.7.7-p1]
       *> accept: {from: 2014}
+      *> requires: [A.3-23]
       *> source-format: fixed
       *>---
       *> §2023:14.7.7 GR1 (Common phrases and features for statements).

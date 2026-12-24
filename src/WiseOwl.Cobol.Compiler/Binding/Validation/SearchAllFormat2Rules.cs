@@ -107,7 +107,7 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
         bool ok = true;
         foreach (var ce in conjuncts)
             ok &= CheckConjunct(ce, table, keys, keyItems, firstIndex, referenced);
-        ok &= CheckPrecedingKeys(table, keys, referenced);
+        ok &= CheckPrecedingKeys(table, keys, keyItems, referenced);
         return ok;
     }
 
@@ -228,7 +228,7 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
                         WhenOperandKeyRule, y2002: WhenOperandKeyRule, y2014: WhenOperandKeyRule)
                 + $" ({Rule("SR8")})");
 
-        var item = refs.Probe(dref)?.Item;
+        var item = refs.NamedItem(dref);
         int pos = KeyPositionOf(item, keyItems);
         // The next test asks EXISTENCE in the condition-name namespace — "is this spelling declared as a
         // condition-name at all", which chooses between two MESSAGES — and the base word is the right key for
@@ -251,7 +251,8 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
                 + "condition-name, and Format 2 prints condition-name-1 as an ALTERNATIVE to the whole "
                 + $"`data-name-1 IS EQUAL TO …` comparison, never as its receiving operand ({Format2}). "
                 + $"Write `WHEN {WrittenSource.Of(dref)}` alone, or compare the key data-name itself.");
-        if (pos < 0 && NamesUnidentifiedKey(dref, keys, keyItems)) return false;   // the OCCURS clause's own error, reported there
+        if (pos < 0 && (NamesUnidentifiedKey(dref, keys, keyItems) || MayBeRefusedKey(item, table, keyItems)))
+            return false;   // the OCCURS clause's own error, reported there
         if (pos < 0)
             return Key(table, $"'{WrittenSource.Of(dref)}' is not referenced in the KEY phrase of the OCCURS clause "
                 + $"associated with '{table.DisplayName}' — "
@@ -344,6 +345,7 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
         int pos = KeyPositionOf(cond.Parent, keyItems);
         if (pos < 0)
         {
+            if (MayBeRefusedKey(cond.Parent, table, keyItems)) return false;
             Key(table, $"the condition-name '{name}' is defined on '{cond.Parent.DisplayName}', which is not "
                 + $"specified in the KEY phrase of the OCCURS clause associated with '{table.DisplayName}' — "
                 + data.Edition.Edition.Cite("\"The data-name associated with a condition-name must appear in the KEY IS phrase in the OCCURS "
@@ -383,7 +385,7 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
         if (SoleOperand.DataRef(ae) is { } sole)
         {
             // ONE resolution for both rules on this operand — Probe is a full name resolution, not a field read.
-            var item = refs.Probe(sole)?.Item;
+            var item = refs.NamedItem(sole);
             bool ok = CheckSendingIdentifier(sole, item, table, keyItems, firstIndex,
                                              "identifier-3 and identifier-4");
             // SR12's identifier arm — only a SOLE identifier is identifier-3/-4; the identifiers INSIDE an
@@ -399,7 +401,7 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
         CollectDataReferences(ae, found);
         bool all = true;
         foreach (var d in found)
-            all &= CheckSendingIdentifier(d, refs.Probe(d)?.Item, table, keyItems, firstIndex,
+            all &= CheckSendingIdentifier(d, refs.NamedItem(d), table, keyItems, firstIndex,
                                           "identifiers specified in arithmetic-expression-1 and -2");
         return all;
     }
@@ -426,13 +428,13 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
     /// KEY phrase or their associated condition-names shall also be referenced." The KEY phrase's own order IS
     /// its order of significance (§2023:13.18.38.4 GR3), which is why <see cref="OccursSpec.Keys"/> is ONE ordered
     /// list rather than a list per direction word.</summary>
-    private bool CheckPrecedingKeys(DataItem table, IReadOnlyList<OccursKey> keys, bool[] referenced)
+    private bool CheckPrecedingKeys(DataItem table, IReadOnlyList<OccursKey> keys, IReadOnlyList<DataItem?> keyItems, bool[] referenced)
     {
         int last = -1;
         for (int i = keys.Count - 1; i >= 0; i--) if (referenced[i]) { last = i; break; }
         bool ok = true;
         for (int i = 0; i < last; i++)
-            if (!referenced[i])
+            if (!referenced[i] && keyItems[i] is not null)   // a key that names no item was reported at the OCCURS clause
                 ok &= Key(table, $"the WHEN phrase references the key '{keys[last].Written}' but not the more "
                     + $"significant key '{keys[i].Written}' that precedes it in the KEY phrase; when a key is referenced, "
                     + data.Edition.Edition.Cite("\"all preceding data-names in the KEY IS phrase in the OCCURS clause referenced by identifier-1 "
@@ -452,6 +454,12 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
             if (keyItems[i] is null && NameKeys.Key(keys[i].Operand.Name) == NameKeys.Key(written.Name)) return true;
         return false;
     }
+
+    /// <summary>Whether <paramref name="item"/>, an item of the table, may be what a refused data-name of the KEY phrase was meant to name: the
+    /// phrase has a data-name that identifies no item, reported at the OCCURS clause (COBOL2353), so which items are its keys is not known and
+    /// "not referenced in the KEY phrase" is that error's consequence (kb/Work PB9126).</summary>
+    private static bool MayBeRefusedKey(DataItem? item, DataItem table, IReadOnlyList<DataItem?> keyItems) =>
+        item is not null && keyItems.Contains(null) && DataBinder.IsWithinRegion(item, table);
 
     // ── Shared predicates over the model ─────────────────────────────────────────────────────────────────────
 

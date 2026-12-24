@@ -1,0 +1,68 @@
+*>--- conformance-case
+*> id: pb9160_evaluate_function_subject_content
+*> rules: [SR-14.9.13.3-8, GR-14.9.13.4-3, GR-14.6.13.2-2, 2002-SR-14.8.12.2-8, 2002-GR-14.8.12.3-3,
+*>    2002-GR-14.5.12.2-1, 2014-SR-14.9.12.2-8, 2014-GR-14.9.12.3-3, 2014-GR-14.6.12.2-2]
+*> accept: {from: 2002}
+*> requires: [A.4.12]
+*> source-format: free
+*>---
+*> The subject is a function-identifier whose result is not numeric. "At the beginning of the execution of the
+*> EVALUATE statement, each selection subject is evaluated" (§2023:14.9.13.4 GR3, §2014:14.9.12.3 GR3,
+*> §2002:14.8.12.3 GR3), so the function is activated once however many objects there are, and a class condition on
+*> its result raises nothing (§2023:14.6.13.2 GR2, §2014:14.6.12.2 GR2, §2002:14.5.12.2 GR1). A function subject
+*> that is a second subject is evaluated too when no pair reaches it. The declarative would display RAISED
+*> (kb/Work PB9160).
+*>
+*> EXPECTED VALUES: one CALLED line for each EVALUATE, then NOT NUMERIC (1), OTHER (2), RAISED (3, a relation).
+>>TURN EC-DATA-INCOMPATIBLE CHECKING ON
+IDENTIFICATION DIVISION.
+FUNCTION-ID. PB9160F.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 CNT PIC 9 VALUE 0.
+01 CNT-X REDEFINES CNT PIC X.
+LINKAGE SECTION.
+01 A PIC 9.
+01 RN PIC 9(3).
+01 RX REDEFINES RN PIC X(3).
+PROCEDURE DIVISION USING A RETURNING RN.
+    ADD 1 TO CNT.
+    DISPLAY "CALLED " CNT-X.
+    MOVE "1X3" TO RX.
+    GOBACK.
+END FUNCTION PB9160F.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. PB9160B.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY.
+    FUNCTION PB9160F.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 I PIC 9 VALUE 2.
+PROCEDURE DIVISION.
+DECLARATIVES.
+D SECTION.
+    USE AFTER EXCEPTION CONDITION EC-DATA-INCOMPATIBLE.
+D1.
+    DISPLAY "RAISED".
+    RESUME AT NEXT STATEMENT.
+END DECLARATIVES.
+S SECTION.
+M.
+    EVALUATE PB9160F(I)
+      WHEN NUMERIC DISPLAY "NUMERIC"
+      WHEN NOT NUMERIC DISPLAY "NOT NUMERIC"
+    END-EVALUATE.
+    EVALUATE I ALSO PB9160F(I)
+      WHEN 1 ALSO NUMERIC DISPLAY "NUMERIC"
+      WHEN 3 ALSO > 5 DISPLAY "GREATER"
+      WHEN OTHER DISPLAY "OTHER"
+    END-EVALUATE.
+    EVALUATE PB9160F(I)
+      WHEN NUMERIC DISPLAY "NUMERIC"
+      WHEN > 5 DISPLAY "GREATER"
+      WHEN OTHER DISPLAY "OTHER"
+    END-EVALUATE.
+    STOP RUN.
+END PROGRAM PB9160B.

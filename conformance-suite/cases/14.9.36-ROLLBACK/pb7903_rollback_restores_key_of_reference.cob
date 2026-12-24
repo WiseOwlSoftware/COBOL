@@ -2,7 +2,7 @@
 *> id: pb7903_rollback_restores_key_of_reference
 *> rules: [GR-14.9.36.4-3, GR-9.1.18.4-p1]
 *> accept: {from: 2023}
-*> requires: [A.3-6, A.4.3]
+*> requires: [A.3-6, A.3-32, A.4.3]
 *> source-format: free
 *>---
 *> kb/Work PB7903 - an INDEXED file open I-O at the COMMIT, positioned by a START on its alternate record key, closed after the

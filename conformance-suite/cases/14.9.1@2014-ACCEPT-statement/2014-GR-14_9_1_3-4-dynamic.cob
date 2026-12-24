@@ -2,6 +2,7 @@
       *> id: 2014-GR-14_9_1_3-4-dynamic
       *> rules: [2014-GR-14.9.1.3-4]
       *> accept: [2014]
+      *> requires: [2014-A.4.4]
       *> source-format: fixed
       *> portable: unverified
       *> stdin: 2014-GR-14_9_1_3-4-dynamic.in

@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb6888-report-close-forms-85
       *> rules: [1985-GR-XIII.4.2.4-1, 1985-GR-XIII.4.2.4-4, 1985-GR-XIII.4.2.4-6]
-      *> accept: [85, 2002]
+      *> accept: [85, 2002, 2014]
+      *> requires: [2002-B.3-12, 2002-B.3-14, 2002-B.3-17, 2002-B.3-18]
       *> source-format: fixed
       *>---
       *> kb/Work PB6888. The report-file form of the CLOSE legs of pb140_close_status and pb141_close_forms. Which storage medium

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-FMT-15_30_1
       *> rules: [2002-FMT-15.30.1]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:15.30.1 (EXP10 function). An output test: the program

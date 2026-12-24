@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-14_4_2_2-p2
       *> rules: [2002-GR-14.4.2.2-p2]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.4.2.2 p2 (Scope of statements). An output test: the

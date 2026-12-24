@@ -73,6 +73,7 @@ subscript ([§1985:XIII.1.2.4 p1](../../../../standard/1985/section-xiii/#xiii-1
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
 - **D-INTEGER-CARRIERS** (determination): Integer operands and host carriers ([§2023:4.5](../../../../standard/2023/clause-4/#4-5) / [§2023:4.6](../../../../standard/2023/clause-4/#4-6) — the limits of an implementation)
+- **D-RW-OR-PAGE-REPEATED-HEADING** (determination): Report Writer: what the repeated printing of an OR PAGE control heading does besides printing its lines, and where the next group goes when the heading's NEXT GROUP clause leaves it no room (2002…
 - **A.4.11** (Annex A.4, optional module): Report Writer
 <!-- /generated:specifics -->
 

@@ -3,6 +3,6 @@
  "rule-digest": "31e6a5079953",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#SequentialReadGuard; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#ReadSequential; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#ReadSequential",
- "test-ref": "conformance:cases/9.1.12@2002-I-O-status/2002-GR-9_1_12_6-6; conformance:cases/14.9.30-READ/pb359_unsuccessful_read_start_position; conformance:cases/9.1.11-File-position-indicator/pb336_optional_absent_read_46",
+ "test-ref": "conformance:cases/9.1.12@2002-I-O-status/2002-GR-9_1_12_6-6; conformance:cases/14.9.30-READ/pb359_unsuccessful_read_start_position; conformance:cases/9.1.11-File-position-indicator/pb336_optional_absent_read_46; conformance:cases/14.9.30-READ/pb4564_read_next_after_failed_read_46",
  "notes": "§2014:9.1.12.6 GR6 \"A sequential READ statement is attempted referencing\". After an unsuccessful START: pb359 X7=46 (after X6=23), pb336 REL-AFTER-START=46 and IDX-AFTER-START=46. After an unsuccessful READ: 2002-GR-9_1_12_6-6 (READ3 46)."
 }

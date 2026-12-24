@@ -2,13 +2,14 @@
       *> id: pb6744_sum_rolled_addend_other_report_native
       *> rules: [GR-11.9.5.2-4, 2014-FMT-13.18.38.1]
       *> accept: [2002, 2014]
+      *> requires: [2002-B.3-5, 2014-A.3-16, 2014-A.4.2, 2014-A.4.10]
       *> source-format: fixed
       *>---
-      *> kb/Work PB6744 - a SUM clause whose rolled addend is an entry of
-      *> ANOTHER report description (§2023:13.18.54.3 SR4g) whose SOURCE
-      *> names a FLOAT-LONG table element subscripted by that entry's
-      *> VARYING counter is still an operation of native arithmetic under
-      *> ARITHMETIC IS STANDARD:
+      *> kb/Work PB6744 - a SUM clause whose addend is a SOURCE entry of
+      *> ANOTHER report description (§2023:13.18.54.3 SR4g), one with no
+      *> SUM clause, whose SOURCE names a FLOAT-LONG table element
+      *> subscripted by that entry's VARYING counter, is still an
+      *> operation of native arithmetic under ARITHMETIC IS STANDARD:
       *> "Standard arithmetic is a standard method of evaluating an
       *> arithmetic expression, an arithmetic statement, the SUM clause,
       *> and certain integer and numeric functions"

@@ -2,6 +2,7 @@
       *> id: SR-13_18_39_3-2
       *> rules: [SR-13.18.39.3-2, 2014-SR-13.18.39.2-2]
       *> accept: {from: 2014}
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §2023:13.18.39.3 SR2 (PAGE clause). An output test: the program

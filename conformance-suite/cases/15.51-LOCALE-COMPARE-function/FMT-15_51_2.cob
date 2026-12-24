@@ -2,6 +2,7 @@
       *> id: FMT-15_51_2
       *> rules: [FMT-15.51.2, RV-15.51.1-p2]
       *> accept: {from: 2023}
+      *> requires: [A.4.9]
       *> source-format: fixed
       *>---
       *> §2023:15.51.2 (LOCALE-COMPARE function). An output test: the

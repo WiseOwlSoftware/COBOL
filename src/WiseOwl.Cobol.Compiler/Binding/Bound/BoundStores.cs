@@ -400,6 +400,7 @@ public static class BoundStores
         public StoreKind Visit(BoundPositionValue n) => Hit(n.Temp) ? StoreKind.Write : StoreKind.None;
         public StoreKind Visit(BoundIdentify n) => StoreKind.None;   // evaluates into statement locals; no data item is stored
         public StoreKind Visit(BoundHoldValue n) => StoreKind.None;   // as BoundIdentify
+        public StoreKind Visit(BoundHoldContent n) => Hit(n.Held) ? StoreKind.Write : StoreKind.None;
         // The operand view asks the receiving group the statement wrote; the storage view asks the receiving item of each corresponding pair,
         // the only items the statement stores (§1985:VI.6.19.4 GR1; ADD and SUBTRACT CORRESPONDING store their numeric pairs alike), so an item
         // of the group with no corresponding item keeps its value.

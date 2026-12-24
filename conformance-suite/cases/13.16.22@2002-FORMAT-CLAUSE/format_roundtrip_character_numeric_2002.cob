@@ -5,6 +5,7 @@
 *>    2002-FMT-13.3.4.1]
 *> accept: [2002]
 *> constructs: [format-clause-2002]
+*> requires: [2002-B.3-6]
 *> source-format: free
 *> portable: unverified
 *>---

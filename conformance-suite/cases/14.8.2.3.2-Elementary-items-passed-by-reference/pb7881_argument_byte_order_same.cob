@@ -2,6 +2,7 @@
       *> id: pb7881_argument_byte_order_same
       *> rules: [GR-14.8.2.3.2-L2.2]
       *> accept: {from: 2014}
+      *> requires: [A.3-17, A.3-18]
       *> source-format: fixed
       *> portable: unverified
       *>---

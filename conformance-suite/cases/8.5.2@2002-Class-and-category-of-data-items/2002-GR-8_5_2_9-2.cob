@@ -2,6 +2,7 @@
       *> id: 2002-GR-8_5_2_9-2
       *> rules: [2002-GR-8.5.2.9-2]
       *> accept: [2002]
+      *> requires: [2002-B.3-4, 2002-B.3-5]
       *> source-format: fixed
       *>---
       *> §2002:8.5.2.9 GR2 (Class and category of data items and

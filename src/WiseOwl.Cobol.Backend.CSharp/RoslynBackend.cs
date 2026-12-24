@@ -81,7 +81,9 @@ public sealed class RoslynBackend : TreePrinterBackend
         // DESIGN-listing.md section 6.9: the portable PDB beside the assembly holds each COBOL statement's sequence point.
         string? pdbPath = options.EmitPdb ? Path.ChangeExtension(options.OutputPath, ".pdb") : null;
         var result = Compile(csharp, options.OutputPath, pdbPath, options.AssemblyName,
-            library ? OutputKind.DynamicallyLinkedLibrary : OutputKind.ConsoleApplication, options.RepositoryReferences ?? []);
+            library ? OutputKind.DynamicallyLinkedLibrary : OutputKind.ConsoleApplication, options.RepositoryReferences ?? [], MemberLimits, out var excess);
+        if (excess is not null)
+            return MembersBeyondLimit(options, program, excess) with { GeneratedSourcePath = csPath, OutputFiles = written };
         // Roslyn writes strings of its own (a record struct's ToString names its members), which the lowered module's measure does not count.
         if (!result.Success && result.Diagnostics.Any(d => d.Id == TooManyUserStrings))
             return TextBeyondLimit(options, library) with { GeneratedSourcePath = csPath, OutputFiles = written };
@@ -168,7 +170,13 @@ public sealed class RoslynBackend : TreePrinterBackend
     /// <param name="repositoryReferences">The assemblies of the external repository the generated code names a type of
     /// (<see cref="BackendOptions.RepositoryReferences"/>): referenced beside the framework and the runtime.</param>
     public static Result Compile(string csharpSource, string outputDllPath, string? pdbPath, string assemblyName, OutputKind outputKind,
-        IReadOnlyList<string> repositoryReferences)
+        IReadOnlyList<string> repositoryReferences) =>
+        Compile(csharpSource, outputDllPath, pdbPath, assemblyName, outputKind, repositoryReferences, ClassMemberLimits.Runtime, out _);
+
+    /// <summary>The same, naming in <paramref name="excess"/> the class that has more members than <paramref name="limits"/> allow: the assembly is then not written, and the result is
+    /// a failure with no diagnostic of Roslyn's, for which the limit is none of the language's.</summary>
+    private static Result Compile(string csharpSource, string outputDllPath, string? pdbPath, string assemblyName, OutputKind outputKind,
+        IReadOnlyList<string> repositoryReferences, ClassMemberLimits limits, out ClassMemberExcess? excess)
     {
         var compileSpan = PhaseTimings.Begin(CompilePhase.RoslynCompile);
         var syntaxTree = CSharpSyntaxTree.ParseText(
@@ -207,8 +215,14 @@ public sealed class RoslynBackend : TreePrinterBackend
         compileSpan.Dispose();
         using var emitSpan = PhaseTimings.Begin(CompilePhase.RoslynEmit);
         EmitResult? emit = null;
+        ClassMemberExcess? found = null;
         if (pdbPath is null)
-            OutputFileProtocol.Replace(outputDllPath, temporary => (emit = compilation.Emit(temporary)).Success);
+            OutputFileProtocol.Replace(outputDllPath, temporary =>
+            {
+                using var pe = File.Create(temporary);
+                emit = compilation.Emit(pe);
+                return emit.Success && (found = limits.FirstExcess(pe)) is null;
+            });
         else
             OutputFileProtocol.Replace(pdbPath, pdbTemporary => OutputFileProtocol.Replace(outputDllPath, temporary =>
             {
@@ -216,9 +230,10 @@ public sealed class RoslynBackend : TreePrinterBackend
                 using var pdb = File.Create(pdbTemporary);
                 emit = compilation.Emit(pe, pdb, options: new EmitOptions(
                     debugInformationFormat: DebugInformationFormat.PortablePdb, pdbFilePath: Path.GetFileName(pdbPath)));
-                return emit.Success;
+                return emit.Success && (found = limits.FirstExcess(pe)) is null;
             }));
-        return new Result(emit!.Success, emit.Diagnostics);
+        excess = found;
+        return new Result(emit!.Success && found is null, emit.Diagnostics);
     }
 
     /// <summary>The generated source length above which Roslyn compiles the program's methods on several threads.

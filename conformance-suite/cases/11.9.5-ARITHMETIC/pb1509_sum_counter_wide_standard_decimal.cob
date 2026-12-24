@@ -2,6 +2,7 @@
       *> id: pb1509_sum_counter_wide_standard_decimal
       *> rules: [GR-11.9.5.2-3, 2014-GR-8.8.1.5-p1]
       *> accept: [2014]
+      *> requires: [2014-A.3-3, 2014-A.4.10]
       *> source-format: fixed
       *> portable: unverified
       *>---

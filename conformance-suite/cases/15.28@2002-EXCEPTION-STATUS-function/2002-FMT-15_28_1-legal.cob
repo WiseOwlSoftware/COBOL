@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-FMT-15_28_1-legal
       *> rules: [2002-FMT-15.28.1]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:15.28.1 (EXCEPTION-STATUS function). An output test: the

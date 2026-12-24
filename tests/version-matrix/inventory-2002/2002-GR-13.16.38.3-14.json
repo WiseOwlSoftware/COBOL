@@ -3,6 +3,6 @@
  "rule-digest": "fd9a115b1954",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#Visit; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolEdit.cs#ConformsToPicture; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolEdit.cs#SimpleInsertionConforms",
- "test-ref": "conformance:cases/13.16.38@2002-PICTURE-CLAUSE/2002-GR-13_16_38_3-14-2",
+ "test-ref": "conformance:cases/13.16.38@2002-PICTURE-CLAUSE/2002-GR-13_16_38_3-14-2; conformance:cases/13.18.40-PICTURE/pb9111-validate-mixed-alphanumeric-positions",
  "notes": "§2002:13.16.38.3 GR14. Exercises A, 9, S LEADING SEPARATE, B, /, comma, period, CR, *, $ and fixed +. ConditionRenderer.Visit (picture conformance) calls CobolEdit.ConformsToPicture / SimpleInsertionConforms. Usages other than display/national are implementor-defined and not drafted."
 }

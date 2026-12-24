@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-GR-14_8_47_3-8-2
       *> rules: [2002-GR-14.8.47.3-8]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
+      *> requires: [2002-B.3-16, 2002-B.3-28]
       *> source-format: fixed
       *>---
       *> §2002:14.8.47.3 GR8 (WRITE statement). An output test: the

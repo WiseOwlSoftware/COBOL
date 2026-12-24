@@ -2,6 +2,7 @@
 *> id: pb319_sr8_antecedent
 *> rules: [SR-14.9.27.3-8]
 *> accept: [2002]
+*> requires: [2002-B.3-24, 2002-B.3-28]
 *> source-format: free
 *> portable: unverified
 *>---

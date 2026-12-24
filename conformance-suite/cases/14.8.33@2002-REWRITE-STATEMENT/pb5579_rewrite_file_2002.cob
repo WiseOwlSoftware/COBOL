@@ -3,6 +3,7 @@
 *> rules: [2002-SR-14.8.33.2-10, 2002-GR-14.8.33.3-8,
 *>    2014-FMT-14.9.33.1]
 *> accept: [2002, 2014]
+*> requires: [2002-B.3-16, 2002-B.3-19, 2014-A.3-26, 2014-A.3-29, 2014-A.4.12]
 *> source-format: free
 *>---
 *> kb/Work PB5579 - (the 2002 twin of pb5579_rewrite_file: one program, the 2002 rules it witnesses) - REWRITE FILE file-name-1 [RECORD] FROM { identifier-1 | literal-1 }, the FILE alternative of the

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb140_close_status-relative-use-85
       *> rules: [1985-GR-VIII.4.2.4-1, 1985-GR-VIII.4.2.4-3, 1985-GR-VIII.4.2.4-4, 1985-GR-VIII.4.2.4-6]
-      *> accept: [85, 2002]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB6888. The portable form of pb140_close_status, for the 1985 rules of VIII.4.2.4, with S and G

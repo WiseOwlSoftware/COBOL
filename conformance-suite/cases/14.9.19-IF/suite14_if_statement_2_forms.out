@@ -1,0 +1,19 @@
+S1
+ NOT A
+ B
+S2
+ NOT A
+ NOT B
+S3
+ NOT A
+ SIZE
+S4
+ NOT A
+S5
+ B
+ NOT A
+S6
+ NOT B
+ NOT A
+S7
+ A

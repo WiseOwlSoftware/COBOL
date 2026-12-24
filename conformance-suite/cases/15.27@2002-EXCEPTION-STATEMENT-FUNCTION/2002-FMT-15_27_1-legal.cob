@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-FMT-15_27_1-legal
       *> rules: [2002-FMT-15.27.1]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:15.27.1 (EXCEPTION-STATEMENT function). An output test:

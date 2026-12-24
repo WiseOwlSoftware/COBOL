@@ -2,6 +2,7 @@
 *> id: pb420_initialize_float_value_default_2002
 *> rules: [GR-14.9.20.4-4, GR-14.9.20.4-6]
 *> accept: [2002]
+*> requires: [2002-B.3-5]
 *> source-format: free
 *> portable: unverified
 *>---

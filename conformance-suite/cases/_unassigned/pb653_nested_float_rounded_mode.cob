@@ -2,6 +2,7 @@
 *> id: pb653_nested_float_rounded_mode
 *> rules: []
 *> accept: [2014]
+*> requires: [2014-A.3-8]
 *> source-format: free
 *> portable: unverified
 *>---

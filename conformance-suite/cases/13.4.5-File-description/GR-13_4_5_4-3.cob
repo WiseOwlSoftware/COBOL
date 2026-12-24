@@ -3,6 +3,7 @@
       *> rules: [GR-13.4.5.4-3, GR-13.4.5.1-p2, GR-13.4.1-p1,
       *>    GR-13.4.5.1-p1, 2014-GR-13.4.4.3-3, 2014-GR-8.4.5.1.5-p1]
       *> accept: {from: 2014}
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §2023:13.4.5.4 GR3 (File description entry). An output test:

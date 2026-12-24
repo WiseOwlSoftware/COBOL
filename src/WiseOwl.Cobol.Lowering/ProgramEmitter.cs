@@ -201,8 +201,17 @@ internal sealed class ProgramEmitter
             Named(placement.LocalName!, new TypeRef(assembly, placement.ClrNamespace!, placement.TypeName!, 0));
             if (placement.LocalFactoryName is not null) Named(placement.LocalFactoryName, new TypeRef(assembly, placement.ClrNamespace!, placement.FactoryTypeName!, 0));
         }
+        // The registrar types of the modules whose types this one names: the homes of the types above, so no type can be named whose module the registration does not state
+        // (DESIGN-external-repository §15.4).
+        var references = new List<ModuleType>();
+        foreach (var (assembly, clrNamespace) in ooTypes.Values.Select(t => (t.Home.Assembly, t.Home.Namespace)).Distinct().ToList())
+        {
+            string registrar = NamingConvention.ImportedTypeName(new ModuleNamespace(clrNamespace), ModuleNamespace.RegistrarClass);
+            Named(registrar, new TypeRef(assembly, clrNamespace, ModuleNamespace.RegistrarClass, 0));
+            references.Add(new ModuleType(registrar));
+        }
         if (units.Count == 0)
-            Unit("module trailer", null, ModuleRegistrarEmitter.EmitEmptyEntry(ns));
+            Unit("module trailer", null, ModuleRegistrarEmitter.EmitEmptyEntry(ns, references));
         else
         {
             foreach (var unit in units)
@@ -218,7 +227,7 @@ internal sealed class ProgramEmitter
                 comp.Edition).Emit(comp.EntryUnits,
                 units.Where(u => u.Parent is null).Select(u => u.ClassName).Concat(oneScopeTypes).Concat(ModuleNamespace.ReservedTypeNames)));
             Unit("module trailer", null,
-                ModuleRegistrarEmitter.EmitEntryWrapper(units, comp.MainUnit, anyFiles, ns, units.Any(u => !u.IsPrototype) ? Current.Call : null));
+                ModuleRegistrarEmitter.EmitEntryWrapper(units, comp.MainUnit, anyFiles, ns, units.Any(u => !u.IsPrototype) ? Current.Call : null, references));
         }
         Unit("method resolution", null, _resolution.Emit());   // every invocation and returning description §2023:9.3.6 reads at run time, once, after the units that named them
         Unit("group atoms", null, _atoms.Emit());   // every §2023:8.5.1.12 atom array a unit named, once, after the declared registrar and entry, where the atoms always stood

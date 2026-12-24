@@ -2,6 +2,7 @@
 *> id: pb9189_validate_default_names_an_earlier_item
 *> rules: [GR-14.9.50.4-10, 2014-GR-14.9.46.3-10, 2002-GR-14.8.46.3-10]
 *> accept: {from: 2002}
+*> requires: [A.4.14]
 *> source-format: free
 *>---
 *> §2023:14.9.50.4 GR10 (§2014:14.9.46.3 GR10, §2002:14.8.46.3 GR10): the DEFAULT clause of B follows the description of A, the

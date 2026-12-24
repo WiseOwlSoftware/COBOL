@@ -2,6 +2,7 @@
       *> id: float_edited
       *> rules: [GR-14.9.8.4-2, 2014-SR-14.9.7.2-1, 2014-GR-14.9.7.3-2]
       *> accept: [2002, 2014]
+      *> requires: [2002-B.3-5, 2014-A.3-16]
       *> source-format: fixed
       *>---
        IDENTIFICATION DIVISION.

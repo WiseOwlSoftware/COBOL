@@ -22,7 +22,7 @@ internal enum LevelNumberArm
     FileRecord,
 
     /// <summary>ISO/IEC 1989:2002 13.16.31 SR2 — a data description entry subordinate to a CD entry (the rule's
-    /// subject list is "a CD, FD, or SD entry"; 2023 removed the communication facility, so §2023:13.18.33.3 SR2 names
+    /// subject list is "a CD, FD, or SD entry"; COBOL-2014 removed the communication facility, so §2023:13.18.33.3 SR2 names
     /// only FD and SD). Same permitted set as <see cref="FileRecord"/>, its own sentence and citation.</summary>
     CommunicationRecord,
 
@@ -73,11 +73,12 @@ internal enum EntryBodyForm
 /// </summary>
 internal static class LevelNumberRules
 {
-    /// <summary>One SECTION arm: the verbatim §2023:13.18.33.3 requirement sentence, its rule number, and the SPECIAL
-    /// level-numbers it admits on top of the universal 1–49 range (§2023:13.18.33.1).</summary>
+    /// <summary>One SECTION arm: its requirement sentence, its rule number, and the SPECIAL level-numbers it admits on
+    /// top of the universal 1–49 range (§2023:13.18.33.1).</summary>
     /// <param name="Citation">The rule's printed citation, edition-qualified, as the diagnostic quotes it.</param>
     /// <param name="Requirement">The rule sentence, verbatim from §2023:13.18.33.3 but for its leading capital — the
-    /// diagnostic quotes the standard rather than paraphrasing it.</param>
+    /// diagnostic quotes the standard rather than paraphrasing it. The communication-record arm, which 2023 does not
+    /// print, narrows the 2002 sentence's "a CD, FD, or SD entry" to the CD entry.</param>
     /// <param name="Specials">The special level-numbers this arm admits (§2023:13.18.33.4 GR2). 1–49 is universal.</param>
     /// <param name="Citation1985">The 1985 rule's printed citation ("§1985:VI.5.7.3 SR2"), the one a program compiled at
     /// <c>--std 85</c> reads (kb/Work PB4950); <see langword="null"/> when 1985 has no such arm (the screen).</param>
@@ -182,6 +183,12 @@ internal static class LevelNumberRules
             : EntryBodyForm.DataDescription;
     }
 
+
+    /// <summary>Is <paramref name="entry"/> written in a format its level-number <paramref name="level"/> does not identify (COBOL1747): RENAMES at
+    /// a level other than 66, or no RENAMES at 66 (§2023:13.18.33.4 GR2b), or something other than a value clause at 88 (GR2c)? Which of the two
+    /// the program meant cannot be told, so the binder gives such an entry neither format's meaning.</summary>
+    internal static bool IsOfAnotherFormat(CobolParserCore.DataDescriptionEntryContext entry, int level) => (BodyForm(entry), level) is
+        (EntryBodyForm.Renames, not 66) or (EntryBodyForm.DataDescription or EntryBodyForm.ValueOnly, 66) or (EntryBodyForm.DataDescription or EntryBodyForm.Renames, 88);
 
     /// <summary>The NAME obligation of the §2023:13.16.2 format this entry is written in — the requirement text when
     /// the entry's name slot breaks it, <see langword="null"/> when it does not. The ONE place the rule lives:

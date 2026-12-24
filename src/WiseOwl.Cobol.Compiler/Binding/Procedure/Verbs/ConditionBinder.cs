@@ -330,7 +330,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
         // wrong with it, such as a subscript on a scalar (§2023:8.4.2.3.3 SR2, COBOL2096). A constant-name,
         // index-name, CAPACITY register or file-name of a NEARER source element is the referenced item
         // the same way, and the value arm refuses it as the operand it is.
-        if (inner is { } mqx && SoleOperand.DataRef(mqx) is { } mqr && ctx.Refs.Probe(mqr) is null
+        if (inner is { } mqx && SoleOperand.DataRef(mqx) is { } mqr && ctx.Refs.NamedItem(mqr) is null
             && !NamesHidingDataItem(mqr) && HidingClassPhrase(mqr) is null && ReportMisqualifiedCondition(mqr))
             return BareOperandAnalysis.OfCondition(BareOperandForm.ConditionName,
                 BoundFailure.Refused<BoundConditionError>(ctx.Edition, $"condition-name '{WrittenSource.Of(mqr)}'"));

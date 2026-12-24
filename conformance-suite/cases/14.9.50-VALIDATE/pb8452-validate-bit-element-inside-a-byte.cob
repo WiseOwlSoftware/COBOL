@@ -2,6 +2,7 @@
       *> id: pb8452-validate-bit-element-inside-a-byte
       *> rules: [GR-14.9.50.4-7, GR-13.18.18.4-3, GR-8.5.1.6.3-p1]
       *> accept: {from: 2002}
+      *> requires: [A.4.14]
       *> source-format: fixed
       *> portable: unverified
       *>---

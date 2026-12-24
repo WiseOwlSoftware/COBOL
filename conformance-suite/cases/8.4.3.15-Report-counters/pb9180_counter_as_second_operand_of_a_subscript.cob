@@ -3,6 +3,7 @@
 *> rules: [SR-8.4.3.15.3-1, 2014-SR-8.4.2.15.2-1, 2002-SR-8.4.2.14.2-1, SR-8.4.3.14.3-1,
 *>    2014-SR-8.4.2.14.2-1, 2002-SR-8.4.2.13.2-1]
 *> accept: {from: 2002}
+*> requires: [A.4.11]
 *> source-format: free
 *>---
 *> §2023:8.4.3.15.3 SR1 (§2014:8.4.2.15.2 SR1, §2002:8.4.2.14.2 SR1): "In the procedure division, PAGE-COUNTER and

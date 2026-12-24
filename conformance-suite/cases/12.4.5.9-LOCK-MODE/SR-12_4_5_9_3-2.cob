@@ -3,6 +3,7 @@
       *> rules: [SR-12.4.5.9.3-2, 2014-FMT-12.4.4.1,
       *>    2014-SR-12.4.4.8.2-1]
       *> accept: {from: 2014}
+      *> requires: [A.4.7]
       *> source-format: fixed
       *>---
       *> §2023:12.4.5.9.3 SR2 (LOCK MODE clause). An output test: the

@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb7034_open_attribute_conflict_85
       *> rules: [1985-GR-XIII.4.5.4-6]
-      *> accept: [85, 2002]
+      *> accept: [85, 2002, 2014]
+      *> requires: [2002-B.3-18]
       *> source-format: fixed
       *>---
       *> clause XIII.4.5.4 GR6 - an OPEN whose file attributes

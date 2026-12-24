@@ -4,6 +4,7 @@
 *>    GR-14.9.39.4-25, GR-8.1.5-p2, GR-8.1.5-p3, GR-8.2.1-T1.1,
 *>    GR-8.2.1-p3, GR-8.2.1-p5, GR-8.2.1-p6, GR-8.2.1-p7, GR-8.2.1-p1]
 *> accept: {from: 2023}
+*> requires: [A.4.9]
 *> source-format: free
 *> portable: unverified
 *>---

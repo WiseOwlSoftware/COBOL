@@ -2,6 +2,7 @@
       *> id: pb5070_padding_constant_name_2002
       *> rules: []
       *> accept: [2002]
+      *> requires: [2002-B.3-9]
       *> source-format: fixed
       *> portable: unverified
       *>---

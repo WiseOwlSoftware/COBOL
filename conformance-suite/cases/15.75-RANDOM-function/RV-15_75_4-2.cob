@@ -2,6 +2,7 @@
       *> id: RV-15_75_4-2
       *> rules: [RV-15.75.4-2, RV-15.4.1-p3]
       *> accept: {from: 2023}
+      *> requires: [A.3-22]
       *> source-format: fixed
       *>---
       *> §2023:15.75.4 RV2 (RANDOM function). An output test: the

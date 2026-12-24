@@ -2,6 +2,7 @@
 *> id: pb576_float_value_occasions
 *> rules: [GR-13.7.4-5, GR-13.18.63.4-1, 2014-GR-13.18.63.3-1]
 *> accept: [2002, 2014]
+*> requires: [2002-B.3-5, 2014-A.3-16]
 *> source-format: free
 *> portable: unverified
 *>---

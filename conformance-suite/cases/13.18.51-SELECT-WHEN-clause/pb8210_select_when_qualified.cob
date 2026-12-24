@@ -4,7 +4,7 @@
 *>    SR-8.4.2.2.3-4, 2002-SR-8.4.1.1.2-4, 2014-SR-8.4.1.1.2-4]
 *> accept: {from: 2002}
 *> constructs: [format-clause-2002, select-when-clause-2002]
-*> requires: [A.4.8]
+*> requires: [A.3-23, A.4.8]
 *> source-format: free
 *> portable: unverified
 *>---

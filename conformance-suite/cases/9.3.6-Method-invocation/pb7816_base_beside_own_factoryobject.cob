@@ -2,6 +2,7 @@
       *> id: pb7816_base_beside_own_factoryobject
       *> rules: [2014-GR-9.3.6-L2.2, GR-9.3.6-L2.2]
       *> accept: {from: 2002}
+      *> requires: [A.4.10]
       *> source-format: fixed
       *>---
       *> kb/Work PB7816 - P7816B and P7816N inherit nothing: P7816B

@@ -2,6 +2,7 @@
 *> id: pb8583_typed_group_dynamic_table
 *> rules: [SR-14.9.25.3-2, GR-14.6.5-p1, 2014-SR-14.9.24.2-2, 2014-GR-14.6.5-p1]
 *> accept: {from: 2014}
+*> requires: [A.3-22, A.4.4]
 *> source-format: free
 *> portable: unverified
 *>---

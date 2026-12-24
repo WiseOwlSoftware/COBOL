@@ -3,6 +3,6 @@
  "rule-digest": "60b5eeb0db8d",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentControlHeadings; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentOrPageHeadings; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentPageHeading; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentPageFooting; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentClosingFootings",
- "test-ref": "conformance:cases/13.16.55@2002-TYPE-CLAUSE/2002-GR-13_16_55_3-6; conformance:cases/13.18.57-TYPE/pb1298_control_heading_or_page; conformance:cases/13.16.55@2002-TYPE-CLAUSE/g2-type-groups-print-in-generate-terminate",
+ "test-ref": "conformance:cases/13.16.55@2002-TYPE-CLAUSE/2002-GR-13_16_55_3-6; conformance:cases/13.18.57-TYPE/pb1298_control_heading_or_page; conformance:cases/13.16.55@2002-TYPE-CLAUSE/g2-type-groups-print-in-generate-terminate; conformance:cases/13.18.37-NEXT-GROUP/pb9110_or_page_heading_next_group; conformance:wiseowl/cases/13.18.54-SUM/pb9110_or_page_heading_sum_reset",
  "notes": "§2002:13.16.55.3 GR6: the cases show RH, CH, DE, CF and RF at their GENERATE and TERMINATE points, the control heading reprinted after a page advance (OR PAGE, c), and page heading and page footing (b, f)."
 }

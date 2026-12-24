@@ -234,6 +234,15 @@ def case_13_place_leaves_a_negative_test_and_a_test_whose_rules_miss_the_newer_e
         expect("the negative test is unchanged", "accept: [85]\n" in (root / "n.cob").read_text(encoding="utf-8"))
 
 
+def case_14_an_edge_with_no_reach_classes_a_test_by_the_rules_it_names(expect):
+    edge = V.Register("2002|2014", "2002", "2014", (_item("I-alters", "restricts", ["R-a"]), _item("I-relaxes", "widens", ["R-b"])), {})
+    changes = {"restricts": {"expression": "per-edition-out"}, "widens": {"expression": "relaxation"}}
+    older = {"R-a": {}, "R-b": {}, "R-c": {}}
+    got = {r: T.standing_by_rule([r], older, {}, edge, changes).klass for r in older}
+    expect.equal("a rule a variant alters holds the test back, a relaxed or unaltered one does not", got,
+                 {"R-a": "unresolved", "R-b": "unchanged", "R-c": "unchanged"})
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))

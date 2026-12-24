@@ -3,6 +3,7 @@
       *> rules: [GR-11.9.6.3-1, 2014-FMT-11.9.5.1, 2014-GR-11.9.5.2-1,
       *>    DOC-A.3-9]
       *> accept: {from: 2014}
+      *> requires: [A.3-9, A.3-14]
       *> source-format: fixed
       *>---
       *> §2023:11.9.6.3 GR1 (DEFAULT ROUNDED clause). An output test:

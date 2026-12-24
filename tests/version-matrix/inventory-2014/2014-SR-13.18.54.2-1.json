@@ -3,6 +3,6 @@
  "rule-digest": "7ab8d9e3cbca",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportSumClause; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportValueOperand; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportOperandBinder.cs#SumAddendRef; src/WiseOwl.Cobol.Frontend/Expressions/SoleOperand.cs#DataRef",
- "test-ref": "conformance:cases/13.16.52@2002-SUM-CLAUSE/2002-SR-13_16_52_2-1; conformance:cases/13.18.54-SUM/SR-13_18_54_3-1; conformance:cases/13.18.54-SUM/pb883_report_sum_expression; conformance:cases/13.18.53-SOURCE/pb1294_report_rolled_totals",
+ "test-ref": "conformance:cases/13.16.52@2002-SUM-CLAUSE/2002-SR-13_16_52_2-1; conformance:cases/13.18.54-SUM/SR-13_18_54_3-1; conformance:cases/13.18.54-SUM/pb883_report_sum_expression; conformance:cases/13.18.53-SOURCE/pb1294_report_rolled_totals; conformance:cases/13.18.54-SUM/pb4552_report_sum_upon_reset_rounded",
  "notes": "§2014:13.18.54.2 SR1. Arms: identifier-1 (2002-SR-13_16_52_2-1: total 33 would change); repeated SUM keyword in one clause (SR-13_18_54_3-1: TOTAL 33 would change); arithmetic-expression-1 (pb883: 0011 and 0040 would change); data-name-1 (pb1294: the T1 column would change)."
 }

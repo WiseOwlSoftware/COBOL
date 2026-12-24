@@ -3,6 +3,6 @@
  "rule-digest": "9aa7684d9b6f",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#IndexedConnector.IndexedReadStatus; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#IndexedConnector.Write; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#IndexedConnector.Rewrite; src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#FileStatusCode.DuplicateAlternateKey",
- "test-ref": "conformance:cases/9.1.12@2002-I-O-status/2002-GR-9_1_12_1-2; conformance:cases/9.1.13.2-Successful-completion/l1_read_alt_dup_walk; conformance:cases/9.1.13.2-Successful-completion/l1_rewrite_alt_key_order; conformance:cases/14.8.29@2002-READ-STATEMENT/2002-GR-14_8_29_3-24",
+ "test-ref": "conformance:cases/9.1.12@2002-I-O-status/2002-GR-9_1_12_1-2; conformance:cases/9.1.13.2-Successful-completion/l1_read_alt_dup_walk; conformance:cases/9.1.13.2-Successful-completion/l1_rewrite_alt_key_order; conformance:cases/14.8.29@2002-READ-STATEMENT/2002-GR-14_8_29_3-24; conformance:cases/9.1-Files/pb4529_indexed_duplicate_alternate_key_02",
  "notes": "§2014:9.1.12.1 GR2 \"The input-output statement is successfully executed but\". Arms: a) READ NEXT specified (2002-GR-9_1_12_1-2 'R1 0001 02') and implied (2002-GR-14_8_29_3-24 'READ1 A 02'); b) PREVIOUS (l1_read_alt_dup_walk B2=02); c) WRITE ('W2 02') and REWRITE (l1_rewrite_alt_key_order CW=02)."
 }

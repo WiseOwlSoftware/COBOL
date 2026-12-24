@@ -2,6 +2,7 @@
       *> id: 2002-FMT-13_16_11_1
       *> rules: [2002-FMT-13.16.11.1, 2014-GR-13.18.11.3-3]
       *> accept: [2002, 2014]
+      *> requires: [2014-A.4.13]
       *> source-format: fixed
       *>---
       *> §2002:13.16.11.1 (CLASS clause). An output test: the program

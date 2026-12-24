@@ -243,14 +243,7 @@ internal static class RepositoryCodec
         /// <summary>The identity of a RAISING element (§2023:6.4): an exception-name as written, a class or an interface by the
         /// externalized name it resolved to in the publishing element (the partition left out every element that did not
         /// resolve, COBOL0858).</summary>
-        public string Identity(RaisingTarget t) => t.Kind switch
-        {
-            RaisingTargetKind.ExceptionName => t.Name,
-            RaisingTargetKind.ObjectClass => classes?.Names.ClassOf(t)?.ExternalizedName
-                ?? throw new InvalidOperationException($"RepositoryCodec: the RAISING class '{t.Name}' resolves to no class of the group"),
-            _ => classes?.Names.InterfaceOf(t)?.ExternalizedName
-                ?? throw new InvalidOperationException($"RepositoryCodec: the RAISING interface '{t.Name}' resolves to no interface of the group"),
-        };
+        public static string Identity(RaisingTarget t) => t.Class?.ExternalizedName ?? t.Interface?.ExternalizedName ?? t.Name;
 
         /// <summary>The OCCURS clause. The DEPENDING ON object is the entry the binder resolved (<c>OccursSpec.Depending</c>),
         /// recorded by its preorder index in <paramref name="root"/>'s tree beside its word: a word alone would make the decoder

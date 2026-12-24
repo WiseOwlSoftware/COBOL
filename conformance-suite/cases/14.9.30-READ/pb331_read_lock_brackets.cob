@@ -4,7 +4,7 @@
 *>    2002-SR-14.8.29.2-4, 2002-SR-14.8.29.2-9, 2014-SR-14.9.29.2-3,
 *>    2014-FMT-14.9.29.1]
 *> accept: [2002, 2014]
-*> requires: [A.4.7]
+*> requires: [2002-B.3-16, 2002-B.3-28, 2014-A.3-26, 2014-A.4.6]
 *> source-format: free
 *>---
        IDENTIFICATION DIVISION.

@@ -5,6 +5,7 @@
       *>     2014-SR-13.18.53.2-5, 2014-SR-13.18.53.2-7,
       *>     2014-GR-13.18.53.3-2]
       *> accept: {from: 2002}
+      *> requires: [A.4.11]
       *> source-format: fixed
       *> portable: unverified
       *>---

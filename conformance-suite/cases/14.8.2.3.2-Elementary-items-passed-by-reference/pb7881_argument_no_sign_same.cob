@@ -2,6 +2,7 @@
       *> id: pb7881_argument_no_sign_same
       *> rules: [GR-14.8.2.3.2-L2.2]
       *> accept: {from: 2023}
+      *> requires: [A.3-23]
       *> source-format: fixed
       *> portable: unverified
       *>---

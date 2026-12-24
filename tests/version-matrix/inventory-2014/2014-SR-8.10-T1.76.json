@@ -3,6 +3,6 @@
  "rule-digest": "1ef16a47b355",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Editions/ContextSensitiveWords.cs#ContextSensitiveWords.Find; src/WiseOwl.Cobol.Editions/ReservedWords.cs#ReservedWords.AdmitsAsKeyword; src/WiseOwl.Cobol.Frontend/Parsing/SourceTextClassifier.cs#SourceTextClassifier.WordClass",
- "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-SR-8_10-T1_54",
- "notes": "§2014:8.10: a context-sensitive word is a keyword where the general format permits it, otherwise a user-defined word. Arms: user word (01 UNSIGNED prints ABC); keyword in USAGE BINARY-CHAR UNSIGNED (prints 200)."
+ "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-SR-8_10-T1_54; conformance:cases/8.10-Context-sensitive-words/suite14_context_sensitive_words_as_names",
+ "notes": "§2014:8.10: a context-sensitive word is a keyword where the general format permits it, otherwise a user-defined word. Arms: user word (01 UNSIGNED prints ABC); keyword in USAGE BINARY-CHAR UNSIGNED (prints 200). Also suite14_context_sensitive_words_as_names."
 }

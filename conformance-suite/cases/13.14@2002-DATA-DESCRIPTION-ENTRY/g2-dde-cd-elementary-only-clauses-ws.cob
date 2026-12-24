@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2-dde-cd-elementary-only-clauses-ws
       *> rules: [2002-SR-13.14.2-11]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> Derived from g2-dde-cd-elementary-only-clauses: its entries and

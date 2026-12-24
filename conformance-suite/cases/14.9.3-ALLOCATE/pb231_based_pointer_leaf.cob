@@ -3,6 +3,7 @@
       *> rules: [GR-14.9.3.4-3, GR-14.9.3.4-4, GR-14.9.3.4-7,
       *>    2002-GR-14.8.3.3-4, 2014-GR-14.9.3.3-3, 2014-GR-14.9.3.3-7]
       *> accept: [2002, 2014]
+      *> requires: [2002-B.3-4, 2014-A.3-10]
       *> source-format: fixed
       *>---
        IDENTIFICATION DIVISION.

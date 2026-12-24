@@ -2,6 +2,7 @@
       *> id: g2rw09_from_user_defined_numeric_function
       *> rules: [2002-GR-14.8.33.3-6, 2002-SR-14.8.33.2-9]
       *> accept: [2002]
+      *> requires: [2002-B.3-16, 2002-B.3-19]
       *> source-format: fixed
       *>---
       *> kb/Work PB5645. §2002:14.8.33.2 SR9 - "If identifier-1

@@ -2,6 +2,7 @@
       *> id: close_forms_2023
       *> rules: [GR-14.9.6.1-p1]
       *> accept: {from: 2023}
+      *> requires: [A.3-28, A.3-29, A.3-30]
       *> source-format: fixed
       *> portable: unverified
       *>---

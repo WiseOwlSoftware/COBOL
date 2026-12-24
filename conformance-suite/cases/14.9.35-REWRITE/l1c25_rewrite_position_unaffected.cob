@@ -3,6 +3,7 @@
       *> rules: [GR-14.9.35.4-13, GR-9.1.11-p1, 2014-GR-14.9.33.3-12,
       *>    2014-GR-14.9.33.3-4, 2014-GR-9.1.11-p1]
       *> accept: {from: 85}
+      *> requires: [A.3-32, A.3-35]
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.35.4 GR13 — REWRITE leaves the file position

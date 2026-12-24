@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 1985-GR-XI_4_3_4-2
       *> rules: [1985-GR-XI.4.3.4-2]
-      *> accept: [85, 2002]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> §1985:XI.4.3.4 GR2 (THE RETURN STATEMENT). An output test: the

@@ -72,4 +72,4 @@
   The statements' own rules agree where they call the results undefined (SORT GR9, GR10 and GR13, MERGE GR6 and GR8).
   They do not all do so: an out-of-range RELEASE "is unsuccessful" (§2023:13.18.43.4 GR14b and GR19b) and a MERGE that meets
   an open file "terminates" (GR7, GR12), so for those two the general rule is the only ground. (golden
-  `2002/pb1036_sort_merge_statement_ec`.)
+  `conformance:cases/13.18.43-RECORD/pb1036_sort_merge_statement_ec`.)

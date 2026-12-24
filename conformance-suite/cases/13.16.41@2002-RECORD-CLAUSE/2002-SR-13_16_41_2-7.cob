@@ -2,6 +2,7 @@
       *> id: 2002-SR-13_16_41_2-7
       *> rules: [2002-SR-13.16.41.2-7]
       *> accept: [2002]
+      *> requires: [2002-B.3-30]
       *> source-format: fixed
       *>---
       *> §2002:13.16.41.2 SR7 (RECORD clause). An output test: the

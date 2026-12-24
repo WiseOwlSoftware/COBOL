@@ -2,6 +2,7 @@
 *> id: pb1566_exp_result_range
 *> rules: [RV-15.34.4-1, RV-15.35.4-1, DOC-A.1-179, 2014-RV-15.31.3-1]
 *> accept: [2002, 2014]
+*> requires: [2002-B.3-5, 2014-A.3-16]
 *> source-format: free
 *> portable: unverified
 *>---

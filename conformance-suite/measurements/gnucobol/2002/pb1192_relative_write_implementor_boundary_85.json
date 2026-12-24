@@ -1,1 +1,1 @@
-{"verdict": "PASS"}
+{"verdict": "NO VERDICT", "bucket": "runaway: the program wrote past the harness's output limit", "cause": "non-portable-test"}

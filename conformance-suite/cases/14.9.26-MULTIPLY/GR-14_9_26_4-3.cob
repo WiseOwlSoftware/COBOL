@@ -3,6 +3,7 @@
       *> rules: [GR-14.9.26.4-3, 2014-GR-14.9.25.3-3,
       *>    2014-FMT-14.9.25.1]
       *> accept: {from: 2014}
+      *> requires: [A.3-3]
       *> source-format: fixed
       *>---
       *> §2023:14.9.26.4 GR3 (MULTIPLY statement). An output test: the

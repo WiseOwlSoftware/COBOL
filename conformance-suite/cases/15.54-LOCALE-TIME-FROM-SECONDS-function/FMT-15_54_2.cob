@@ -2,6 +2,7 @@
       *> id: FMT-15_54_2
       *> rules: [FMT-15.54.2, 2014-FMT-15.50.1]
       *> accept: {from: 2014}
+      *> requires: [A.4.9]
       *> source-format: fixed
       *>---
       *> §2023:15.54.2 (LOCALE-TIME-FROM-SECONDS function). An output

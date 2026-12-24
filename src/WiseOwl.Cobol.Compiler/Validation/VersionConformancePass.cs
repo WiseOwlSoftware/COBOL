@@ -212,12 +212,17 @@ internal sealed class VersionConformancePass
     /// the statement's own <see cref="BoundStatement.At"/> — stamped by <c>StatementBinder.BindStatement</c> — so the
     /// edition gates of <see cref="GateStatement"/> (SET, MOVE, INITIALIZE) print <c>file(line,col)</c> like the
     /// parse-arm gates do, and a NEW gate over a bound statement cannot forget it. A nested statement positions itself and
-    /// restores this one on exit; a node the binder synthesised (an unset <c>At</c>) reports at the statement
-    /// enclosing it.</summary>
+    /// restores this one on exit; a node the binder synthesised inside a statement (an unset <c>At</c>: a wrapper, a member of an
+    /// implicit series) reports at the statement enclosing it.
+    /// <para>⛔ A STEP THE PROGRAM DID NOT WRITE IS NOT GATED AS A STATEMENT: the evaluation of an operand
+    /// (<see cref="BoundStatement.OperandEvaluation"/>) and the body of an implicit property accessor, which stands in no statement at all.
+    /// Each may be lowered to a SET or a CALL, and its gate would report a statement the source does not have; the construct that made it
+    /// (the address-identifier, the PROPERTY clause) has its own gate.</para></summary>
     private void WalkStatement(BoundStatement s)
     {
+        if (s.OperandEvaluation) return;
         using var _ = _sink.At(s.At);
-        GateStatement(s);
+        if (_sink.Cursor.IsSet) GateStatement(s);
         Recurse(s);
     }
 
@@ -402,10 +407,10 @@ internal sealed class VersionConformancePass
     // Genuinely SEMANTIC — identity is a RESOLVED DataItem attribute (its USAGE / PICTURE category), never parse
     // presence, so a bound-arm walk is the correct home. Fires ONCE per SOURCE declaration: DataBinder's
     // ConformanceForest excludes the post-bind TYPE-clones + compiler temps (which the binder never re-analyzed
-    // and so never gated), reproducing the former per-entry PictureAnalyzer.ParseUsage/Analyze gates byte-for-byte.
+    // and so never gated). An entry whose clauses a SAME AS clause copied is gated at the entry that wrote them (DataItem.ClausesAreCopied).
     private void GateData(DataBinder data)
     {
-        foreach (var item in data.ConformanceForest())
+        foreach (var item in data.ConformanceForest().Where(i => !i.ClausesAreCopied))
             GateDataItem(item, $"data item '{item.DisplayName}'");
         // Report printable items are SYNTHETIC DataItems in the RD model (off the forest) — their national/boolean
         // PICTURE gates fired in Analyze with the report where-string (ReportSectionBinder.cs); reproduce that here.
@@ -476,6 +481,31 @@ internal sealed class VersionConformancePass
             if (DataDescriptionGates.Of(null, group.OwnUsage) == gate) return true;
         return false;
     }
+
+    /// <summary>True when <paramref name="ctx"/> stands where its format takes a SYSTEM-NAME (§2023:8.3.2.3.1): computer-name,
+    /// entry-convention-name, the device-, feature- or switch-name of a SPECIAL-NAMES entry, code-name, external-locale-name,
+    /// physical-structure-name, the device-name of ASSIGN, the feature-name of RECORD DELIMITER, and the 1985 implementor-name of
+    /// VALUE OF and RERUN. A word of a <c>&gt;&gt;COBOL-WORDS RESERVE</c> may stand there: "the content of literal-6 shall not be used as a
+    /// user-defined word" (§2023:7.3.10.4 GR5) bars it from no system-name, and §2023:7.3.10.1 tells the prohibition of a user-defined
+    /// name from the change of the reserved words. A word §2023:8.9 reserves, and a synonym of one (GR2, GR4), may not
+    /// (§2023:8.3.2.1 SR1).
+    /// <para>Two of the positions take a user-defined word too: a constant-name in the ALPHABET clause (§2023:13.10.3 SR2) and a
+    /// file-name in RERUN ON. The word is then refused where the program defines it. The other two system-names, text-name and library-name, reach no tree and are not asked of the directive
+    /// (<see cref="FlagCopyNameReservedWords"/>, GR6); the CALL-CONVENTION directive's call-convention-name is not either.</para></summary>
+    internal static bool IsSystemNamePosition(CobolParserCore.CobolWordContext ctx) => ctx.Parent switch
+    {
+        CobolParserCore.ComputerNameContext or CobolParserCore.EntryConventionNameContext
+            or CobolParserCore.AssignTargetContext or CobolParserCore.RecordDelimiterClauseContext
+            or CobolParserCore.DynamicLengthLayoutContext
+            or CobolParserCore.ValueOfEntryContext or CobolParserCore.RerunClauseContext => true,
+        // code-name-1 is an entry's first word; the word after THROUGH or ALSO is a constant-name.
+        CobolParserCore.AlphabetEntryContext entry => entry.refCobolWord1 == ctx,
+        // The entry's other words are the mnemonic-name and, below their own rules, the condition-names: user-defined words.
+        CobolParserCore.ImplementorSwitchEntryContext entry => entry.nnCobolWord1 == ctx,
+        // LOCALE locale-name-1 IS external-locale-name-1: the first is a user-defined word.
+        CobolParserCore.LocaleClauseContext clause => clause.nnCobolWord1 == ctx,
+        _ => false,
+    };
 
     /// <summary>
     /// Whether this <c>cobolWord</c> occurrence sits in a grammar position that is UNAMBIGUOUSLY a
@@ -844,12 +874,16 @@ internal sealed class VersionConformancePass
         /// grammar tolerates it after any usageKeyword (the binder narrows — COBOL1716/1717/1718), so the
         /// resolved Usage enum cannot key it. A below-2014 program that writes it on a standard float usage draws
         /// this gate AND the usage keyword's own (usage-float-binary32-2014 etc.): two distinct 2014 language
-        /// elements were written, and Annex A.3 item 18 names the phrase separately from item 17's usages.</para></summary>
+        /// elements were written, and Annex A.3 item 18 names the phrase separately from item 17's usages.</para>
+        /// <para>⛔ EACH PHRASE IS GATED ON THE USAGES THAT PRINT IT ALONE. On any other usage no edition has the construct, so
+        /// "requires COBOL-2023" would be false of it; the binder's one screen refuses the phrase there by its own code
+        /// (<see cref="DataBinder.UsagePrints"/> asks that screen's table), and it is the one report.</para></summary>
         public override object? VisitUsageClause(CobolParserCore.UsageClauseContext ctx)
         {
-            if (ctx.noSignPhrase() is not null)
+            if (ctx.noSignPhrase() is not null && DataBinder.UsagePrints(ctx, UsagePhrase.NoSign))
                 Check(Constructs.UsagePackedNoSign2023, "USAGE PACKED-DECIMAL WITH NO SIGN");
-            if (ctx.floatFormatPhrase().Length > 0)
+            if (Array.Exists(ctx.floatFormatPhrase(), p =>
+                    DataBinder.UsagePrints(ctx, p.encodingPhrase() is null ? UsagePhrase.Endianness : UsagePhrase.Encoding)))
                 Check(Constructs.UsageFloatFormatPhrase2014,
                     "the USAGE clause's endianness-phrase / encoding-phrase");
             return base.VisitChildren(ctx);
@@ -3345,8 +3379,9 @@ internal sealed class VersionConformancePass
         /// SPECIAL-NAMES operands, statement operands, FUNCTION arguments), and no data-side gate covers the
         /// construct — recognition of the parse node IS the one funnel. One Check per concatenation
         /// expression; the &amp; token appears in no other rule, so recognition is exact. The §2023:8.8.3.2 SR
-        /// checks (same class / no ALL figurative / 8,191 cap) are the binder's ConcatFolder — edition-
-        /// invariant semantics, not gates.</summary>
+        /// checks are the binder's ConcatFolder, not gates: same class and no ALL figurative are edition-invariant,
+        /// and the length cap is the edition's (<c>ConcatFolder.ResultLengthViolation</c>: 160 character positions below
+        /// COBOL-2014, 8,191 from it).</summary>
         public override object? VisitConcatenationExpression(CobolParserCore.ConcatenationExpressionContext ctx)
         {
             Check(Constructs.ConcatOperator2002, "a concatenation expression (the & operator)");
@@ -3537,6 +3572,8 @@ internal sealed class VersionConformancePass
                 for (Antlr4.Runtime.RuleContext? a = ctx.Parent; a is not null; a = a.Parent)
                     if (a is CobolParserCore.StatementContext)
                         return base.VisitChildren(ctx);
+            // A RESERVE's word is barred from the user-defined words alone (§2023:7.3.10.4 GR5), so a system-name may be it.
+            if (IsSystemNamePosition(ctx) && _cobolWords.Reserved.Contains(word)) return base.VisitChildren(ctx);
             FlagReservedUserWord(word, ctx.Start);
             return base.VisitChildren(ctx);
         }

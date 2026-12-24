@@ -2,6 +2,7 @@
       *> id: pb7914_strong_group_table_positions
       *> rules: [GR-8.8.4.2.12-p2]
       *> accept: {from: 2014}
+      *> requires: [A.4.4]
       *> source-format: fixed
       *>---
       *> kb/Work PB7914. The comparison of

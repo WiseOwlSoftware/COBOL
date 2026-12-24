@@ -2,6 +2,7 @@
       *> id: pb7483_inherited_prototypes_override_2023
       *> rules: [SR-11.7.3-9, SR-9.3.9-p3, GR-14.1-p2, SR-8.4.6.4-p1]
       *> accept: {from: 2023}
+      *> requires: [A.4.10]
       *> source-format: fixed
       *>---
       *> kb/Work PB7483 - one method-name inherited from two

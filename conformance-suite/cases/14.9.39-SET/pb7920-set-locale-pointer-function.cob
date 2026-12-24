@@ -2,6 +2,7 @@
       *> id: pb7920-set-locale-pointer-function
       *> rules: [SR-14.9.39.3-27]
       *> accept: {from: 2002}
+      *> requires: [A.4.9]
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.39.3 SR27 (§2002:14.8.35.2 SR26):

@@ -2,6 +2,7 @@
       *> id: g2clo04_multi_file_with_lock
       *> rules: [2002-GR-14.8.6.3-10, 2014-GR-14.9.6.3-10]
       *> accept: [2002, 2014]
+      *> requires: [2014-A.4.11]
       *> source-format: fixed
       *> portable: unverified
       *>---

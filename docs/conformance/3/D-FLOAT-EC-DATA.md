@@ -13,8 +13,8 @@
   permits — §2023:14.9.25.4 GR6d.4.a verbatim: "If the algebraic value of the sending operand is farther from zero
   than is permitted by the usage specifications of the receiving data item, the EC-DATA-OVERFLOW exception
   condition is set to exist, and the content of the receiving data item is undefined." Both default OFF.
-  Goldens `2023/ec_data_not_finite`, `2023/ec_data_overflow`,
-  `2023/pb271_float_receiver_overflow`.
+  Goldens `conformance:cases/14.6.13.1.3-Fatal-exception-conditions/ec_data_not_finite`, `conformance:cases/14.9.25-MOVE/ec_data_overflow`,
+  `conformance:cases/_unassigned/pb271_float_receiver_overflow`.
   ⛔ **THAT TEST IS ON THE ALGEBRAIC VALUE, WHICH MEANS IT MUST HOLD THE DECIMAL SENDER**. It
   is not inferred from an IEEE cast: a single-precision receiver asking whether a FINITE double had become
   ±Infinity, or a double receiver as a bare cast on the premise that "a double receiver cannot overflow from
@@ -26,8 +26,8 @@
   ⚠ **What a DEFAULT build does is unchanged and is its own determination:** checking is off by default
   (§2023:14.6.13.1.1) and GR6 d)4.a makes the receiver's content undefined in the overflow case, so WiseOwl COBOL
   performs the ISO/IEC 60559 conversion and keeps its result — ±Infinity for an over-range value, zero for an
-  under-range one, which is not this EC in either direction. `2023/pb271_float_receiver_overflow` pins that
-  half; `2023/ec_data_overflow` pins the checking-ON half.
+  under-range one, which is not this EC in either direction. `conformance:cases/_unassigned/pb271_float_receiver_overflow` pins that
+  half; `conformance:cases/14.9.25-MOVE/ec_data_overflow` pins the checking-ON half.
   A floating-point NUMERIC-EDITED receiver raises the same condition, for an infinite sender too, and its unchecked content is the
   saturated image (D-FLOAT-EDITED-RECEIVER).
   **Documented gap:** a

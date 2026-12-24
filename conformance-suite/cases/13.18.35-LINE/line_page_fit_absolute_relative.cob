@@ -2,6 +2,7 @@
 *> id: line_page_fit_absolute_relative
 *> rules: [GR-13.18.35.4-4, 2002-GR-13.16.33.3-4, 2014-GR-13.18.35.3-4]
 *> accept: {from: 2002}
+*> requires: [A.4.11]
 *> source-format: free
 *> portable: unverified
 *>---

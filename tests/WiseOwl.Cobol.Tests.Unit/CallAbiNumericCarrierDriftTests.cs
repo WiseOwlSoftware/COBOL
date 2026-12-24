@@ -128,7 +128,7 @@ public sealed class CallAbiNumericCarrierDriftTests
     /// <para>PROVEN TO FAIL: reverting either <c>CobolArgAdapt.Land</c> call site to the bare
     /// <c>CobolNum.Rescale</c> / <c>CobolFloat.ToScaledUnchecked</c> makes the matching row red.</para></summary>
     [Theory]
-    // The 31-digit fixed-point argument (§2023:8.3.3.3.2 admits 1 through 31 digits) at scale 0. Aligned at the
+    // The 31-digit fixed-point argument (§2023:13.18.40.3 SR14 admits an item of 1 through 31 digit positions) at scale 0. Aligned at the
     // formal's scale 9 the result is 10^39; the formal's 18 digit positions keep its low-order 18 — all zero.
     [InlineData("Int128-10e30", 0L)]
     // The binary64 nearest 10^30 is exactly 1000000000000000019884624838656; at scale 9 that is

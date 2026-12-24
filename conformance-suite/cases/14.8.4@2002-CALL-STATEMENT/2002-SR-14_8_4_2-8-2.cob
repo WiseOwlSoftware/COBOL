@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-14_8_4_2-8-2
       *> rules: [2002-SR-14.8.4.2-8]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.8.4.2 SR8 (CALL statement). An output test: the

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2lk03_function_archaic_receivers_local
       *> rules: [2002-SR-13.6.2-5]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:13.6.2 SR5 - "A formal parameter of a function shall not

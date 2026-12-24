@@ -2,6 +2,7 @@
       *> id: files_9_1_2-p1-2
       *> rules: [GR-9.1.2-p1]
       *> accept: {from: 2023}
+      *> requires: [A.3-32, A.3-35]
       *> source-format: fixed
       *>---
       *> §2023:9.1.2 (Files): the record area of a file is the storage
