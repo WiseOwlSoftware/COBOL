@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 14.8.10@2002-DISPLAY-STATEMENT", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "output: 14.8.10@2002-DISPLAY-STATEMENT", "cause": "gnucobol-nonconformance", "citation": "§2002:14.8.10.3 GR12", "defects": ["PB9085"]}
