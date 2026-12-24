@@ -3,7 +3,6 @@
 *> rules: [SR-12.4.6.4.3-1]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:12.4.6.4.3 SR1: "SORT and SORT-MERGE are equivalent."
 *> Two clauses name two sort files each: one says SAME SORT AREA, the other SAME SORT-MERGE AREA. The same SORT statements

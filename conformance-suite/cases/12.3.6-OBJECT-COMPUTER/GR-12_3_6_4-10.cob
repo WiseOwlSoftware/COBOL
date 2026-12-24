@@ -3,7 +3,6 @@
 *> rules: [GR-12.3.6.4-10]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:12.3.6.4 GR10: "When the PROGRAM COLLATING SEQUENCE clause is not specified and the source unit is not contained within a
 *> source unit for which a PROGRAM COLLATING SEQUENCE clause is specified, the initial program collating sequences are

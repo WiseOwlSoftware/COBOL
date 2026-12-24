@@ -3,7 +3,6 @@
 *> rules: [GR-12.4.5.3-9, 2014-FMT-12.4.4.1, 2014-GR-12.4.4.3-9]
 *> accept: {from: 2014}
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:12.4.5.3 GR9 and §2014:12.4.4.3 GR9: "The sort-merge format defines a file connector for a sort-merge
 *> file."

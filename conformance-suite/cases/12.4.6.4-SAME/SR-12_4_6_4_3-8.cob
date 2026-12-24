@@ -3,7 +3,6 @@
 *> rules: [SR-12.4.6.4.3-8]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:12.4.6.4.3 SR8: "At least one file-name specified in a sort-merge-area format SAME clause shall represent a sort
 *> or merge file."

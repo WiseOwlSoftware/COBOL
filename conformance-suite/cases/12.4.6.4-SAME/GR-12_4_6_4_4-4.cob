@@ -4,7 +4,6 @@
 *> accept: {from: 2014}
 *> requires: [A.3-34]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:12.4.6.4.4 GR4, and §2014:12.4.6.3 GR3 in the same words but for the name of the format: "A sort-merge-area
 *> format SAME clause specifies that memory is shared as follows: a) Any storage area allocated for the sorting or

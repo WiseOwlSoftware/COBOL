@@ -3,7 +3,6 @@
 *> rules: [SR-12.3.3-3, 2014-SR-12.3.2-3]
 *> accept: {from: 2014}
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:12.3.3 SR3 and §2014:12.3.2 SR3: "The SOURCE-COMPUTER, OBJECT-COMPUTER, and REPOSITORY paragraphs shall not be
 *> specified in a factory definition or an instance definition."

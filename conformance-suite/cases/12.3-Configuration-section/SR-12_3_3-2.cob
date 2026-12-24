@@ -3,7 +3,6 @@
 *> rules: [SR-12.3.3-2]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:12.3.3 SR2: "The configuration section shall not be specified in a method definition."
 *> The section is specified in the class definition, and its entries apply to the methods that the class contains

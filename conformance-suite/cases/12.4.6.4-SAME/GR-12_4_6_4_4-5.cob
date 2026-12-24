@@ -3,7 +3,6 @@
 *> rules: [GR-12.4.6.4.4-5]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:12.4.6.4.4 GR5: "During the processing of a SORT or MERGE statement that refers to a sort or merge file named in a
 *> sort-merge-area format SAME clause, any non-sort and non-merge files associated with file-names specified in that

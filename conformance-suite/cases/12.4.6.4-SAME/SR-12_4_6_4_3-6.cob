@@ -3,7 +3,6 @@
 *> rules: [SR-12.4.6.4.3-6]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:12.4.6.4.3 SR6: "A given file-name that represents a sort or merge file may be specified in one record-area
 *> format SAME clause and in one sort-merge-area SAME clause, and shall not be specified in a file-area format SAME

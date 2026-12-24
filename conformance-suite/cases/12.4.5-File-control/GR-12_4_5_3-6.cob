@@ -3,7 +3,6 @@
 *> rules: [GR-12.4.5.3-6]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:12.4.5.3 GR6: "If no COLLATING SEQUENCE clause is specified: a) the collating sequence for alphanumeric
 *> record keys, both primary and alternate, is the native alphanumeric collating sequence; b) the collating

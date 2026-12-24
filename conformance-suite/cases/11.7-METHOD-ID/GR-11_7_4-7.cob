@@ -3,7 +3,6 @@
 *> rules: [GR-11.7.4-7, 2014-GR-11.7.3-7, 2014-FMT-12.3.7.1]
 *> accept: {from: 2014}
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:11.7.4 GR7 and §2014:11.7.3 GR7: "If the SET phrase is specified, this method is a set property method for
 *> property-name-1."

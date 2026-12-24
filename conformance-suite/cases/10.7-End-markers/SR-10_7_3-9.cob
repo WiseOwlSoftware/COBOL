@@ -3,7 +3,6 @@
 *> rules: [SR-10.7.3-9]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:10.7.3 SR9: "Function-prototype-name-1 shall be identical to the function-prototype-name declared in the
 *> corresponding FUNCTION-ID paragraph."

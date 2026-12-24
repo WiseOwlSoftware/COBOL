@@ -3,7 +3,6 @@
 *> rules: [SR-12.4.5.5.2-1, 2014-SR-12.4.4.4.2-1]
 *> accept: {from: 2014}
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:12.4.5.5.2 SR1 and §2014:12.4.4.4.2 SR1: "The RANDOM clause shall not be specified for file-names
 *> specified in the USING or GIVING phrase of a SORT or MERGE statement."

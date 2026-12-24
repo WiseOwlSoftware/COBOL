@@ -3,7 +3,6 @@
 *> rules: [SR-12.3.6.3-2, GR-8.8.4.2.9-p1, 2014-SR-12.3.5.2-2]
 *> accept: {from: 2014}
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:12.3.6.3 SR2 and §2014:12.3.5.2 SR2: "Alphabet-name-2 shall reference an alphabet that defines a national collating
 *> sequence."
