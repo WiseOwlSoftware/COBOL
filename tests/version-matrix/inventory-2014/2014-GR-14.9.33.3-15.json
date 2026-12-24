@@ -3,6 +3,6 @@
  "rule-digest": "950c3cb9a194",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Rewrite",
- "test-ref": "conformance:cases/14.9.35-REWRITE/pb1907_keyed_rewrite_past_record; conformance:cases/14.8.33@2002-REWRITE-STATEMENT/2002-GR-14_8_33_3-15; conformance:cases/14.9.35-REWRITE/write_rewrite_past_record_defined_bytes",
- "notes": "§2014:14.9.33.3 GR15. The content of the positions past record-name-1 is undefined by the text; the compiler documents what it writes (docs/conformance/3.1/D-WRT1.md). pb1907_keyed_rewrite_past_record shows that content; 2002-GR-14_8_33_3-15 shows that the statement succeeds at the DEPENDING ON length."
+ "test-ref": "conformance:cases/14.9.35-REWRITE/pb1907_keyed_rewrite_past_record; conformance:cases/14.9.35-REWRITE/write_rewrite_past_record_defined_bytes; conformance:cases/14.9.33@2014-REWRITE-statement/2014-GR-14_9_33_3-15",
+ "notes": "§2014:14.9.33.3 GR15. The content of the positions past record-name-1 is undefined by the text; the compiler documents what it writes (docs/conformance/3.1/D-WRT1.md). pb1907_keyed_rewrite_past_record shows that content; 2002-GR-14_8_33_3-15 shows that the statement succeeds at the DEPENDING ON length. retired-witness: conformance:cases/14.8.33@2002-REWRITE-STATEMENT/2002-GR-14_8_33_3-15 (the test is moved to the clause of this row)"
 }
