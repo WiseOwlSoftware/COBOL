@@ -13,7 +13,7 @@ internal static class StoreOpening
     /// the three meta pages are read (kept to undo a refusal) and the empty store's generation N is placed above every
     /// stamp the previous store can have issued (the fence's bound, R2); the empty meta at N is written into the slot that
     /// does NOT hold the previous store's committed meta and SYNCED — the commit point — then page 2 (synced too over a file longer
-    /// than the meta pages), the other slot, the one TRUNCATION to three pages, and a sync. A death before the commit write was handed over leaves the previous file;
+    /// than the meta pages), the other slot (in a file of no bytes: page 2, synced, then the slots), the one TRUNCATION to three pages, and a sync. A death before the commit write was handed over leaves the previous file;
     /// after it, the empty store. A REFUSAL is §2023:14.9.27.4 GR25's unsuccessful OPEN, <i>"the file is not affected"</i>: the
     /// pages written so far get their previous bytes back and the file its previous length IN BYTES — a previous file need
     /// not be a whole number of pages (a format-5 whole store, any foreign file) — then one more sync ('30').
@@ -49,13 +49,18 @@ internal static class StoreOpening
         uint target = MetaPage.Committed(previous[MetaPage.SlotA], previous[MetaPage.SlotB]) is { Slot: MetaPage.SlotA }
             ? MetaPage.SlotB : MetaPage.SlotA;
         var written = new List<uint>((int)MetaPage.MetaPages);
-        foreach (uint p in new[] { target, MetaPage.WorkSlot, target == MetaPage.SlotA ? MetaPage.SlotB : MetaPage.SlotA })
+        uint other = target == MetaPage.SlotA ? MetaPage.SlotB : MetaPage.SlotA;
+        // ⛔ IN A FILE OF NO BYTES PAGE 2 IS THE FIRST WRITE, AND THE COMMIT POINT: the file has the length of a store at once, and
+        // two blank slots before an empty page 2 are what no file cut short holds, so an interrupted creation is still the empty store
+        // (MetaSlots) where a file cut short is '30'.
+        uint[] order = length == 0 ? [MetaPage.WorkSlot, target, other] : [target, MetaPage.WorkSlot, other];
+        foreach (uint p in order)
         {
             if (!io.TryWrite(p, meta.Encode(p))) return UndoCreation(io, written, before, length, out replaced);
             written.Add(p);
             // The commit point; and over a file that holds more than the meta pages, page 2 before the other slot: an interruption
             // then leaves at most ONE meta page unreadable, which is what tells it from damage (MetaSlots).
-            bool settles = p == target || p == MetaPage.WorkSlot && length > MetaPage.MetaPages * (long)PageHeader.PageSize;
+            bool settles = p == order[0] || p == MetaPage.WorkSlot && length > MetaPage.MetaPages * (long)PageHeader.PageSize;
             if (settles && !io.TrySync()) return UndoCreation(io, written, before, length, out replaced);
         }
         if (!io.TrySetLength(MetaPage.MetaPages * (long)PageHeader.PageSize))
@@ -117,7 +122,7 @@ internal static class StoreOpening
         // and one with two of its three meta pages unreadable is '30'.
         var slots = MetaSlots.Of(pages);
         var work = slots.Work;
-        if (slots.Basis(io.MayHoldStorePages, out bool workStandsIn) is not { } committed) return StoreStatus.PermanentError;
+        if (slots.Basis(io.HoldsWorkAbove, out bool workStandsIn) is not { } committed) return StoreStatus.PermanentError;
         if (committed.Kind.IsMessage != messageStore) return StoreStatus.PermanentError;
         var opened = new PagedFile(io, writable, coherent, holdingsOrder, committed);
         ulong g = workStandsIn ? committed.CommittedGeneration : committed.Generation;
