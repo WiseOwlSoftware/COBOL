@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "accepted-must-reject: 7.1-General", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "accepted-must-reject: 7.1-General", "cause": "gnucobol-edition-unclaimed", "citation": "§2023:7.1", "defects": ["PB9421"]}
