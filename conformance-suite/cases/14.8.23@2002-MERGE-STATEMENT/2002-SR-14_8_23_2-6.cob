@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-14_8_23_2-6
-      *> rules: [2002-SR-14.8.23.2-6]
-      *> accept: [2002]
+      *> rules: [2002-SR-14.8.23.2-6, 2014-SR-14.9.23.2-6]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.8.23.2 SR6 (MERGE statement). An output test: the
@@ -9,6 +9,11 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> "Alphabet-name-2 shall reference an alphabet that defines a
+      *> national collating sequence" (§2014:14.9.23.2 SR6, the same
+      *> words). NAT-SEQ is one, and orders C before B before A, so
+      *> the merged records come out in that order: a compiler that
+      *> refuses the alphabet or merges by the native sequence fails.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MRGNAT.
        ENVIRONMENT DIVISION.

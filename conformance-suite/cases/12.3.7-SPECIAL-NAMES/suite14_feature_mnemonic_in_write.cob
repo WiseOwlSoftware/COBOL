@@ -2,7 +2,8 @@
       *> id: suite14_feature_mnemonic_in_write
       *> rules: [SR-12.3.7.3-6, GR-8.3.2.3.8-p1, GR-8.3.2.2.16-p1,
       *>    SR-14.9.51.3-16, 2014-SR-12.3.6.2-6, 2014-SR-14.9.47.2-16,
-      *>    2002-SR-12.2.6.2-6, 2002-SR-14.8.47.2-16]
+      *>    2002-SR-12.2.6.2-6, 2002-SR-14.8.47.2-16,
+      *>    2014-GR-8.3.1.1.2.7-p1]
       *> accept: {from: 2002}
       *> requires: [A.3-37]
       *> source-format: fixed
@@ -12,6 +13,9 @@
       *> the operand of ADVANCING; the statement is accepted and its
       *> record written. What the feature does to the page is the
       *> implementor's.
+      *> §2014:8.3.1.1.2.7: "A feature-name identifies a feature of an
+      *> input-output device." A compiler that takes the name for
+      *> another kind of system-name refuses the ADVANCING phrase.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PLFEAT.
        ENVIRONMENT DIVISION.
