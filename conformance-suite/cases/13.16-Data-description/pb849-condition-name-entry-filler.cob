@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: pb849-condition-name-entry-filler
-*> rules: [SR-13.16.3-24, FMT-13.16.2, 2014-SR-13.16.2-24]
+*> rules: [2002-SR-13.14.2-22, 2014-SR-13.16.2-24, SR-13.16.3-24,
+*>    FMT-13.16.2]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb849-condition-name-entry-filler-ok
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 13.16.2 formats 3 and 4 print the level-88 entries as
       *>     88 condition-name-1 value-clause .
@@ -18,7 +20,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 A PIC X VALUE "A".
-          88 FILLER VALUE "A".
+          88 FILLER VALUE "A".  *> <<
        PROCEDURE DIVISION.
            DISPLAY A
            STOP RUN.

@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb488-typedef-filler
-*> rules: [2002-SR-13.14.2-14, 2014-SR-13.16.2-15, SR-13.16.3-15]
+*> rules: [2002-SR-13.14.2-14, 2014-SR-13.16.2-15, SR-13.16.3-15,
+*>    2014-SR-13.16.2-4]
 *> flag: {kind: syntax, at: {from: 2002}}
 *> control: pb488-typedef-filler-ok
 *> source-format: free

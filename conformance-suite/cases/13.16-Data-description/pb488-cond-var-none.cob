@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb488-cond-var-none
-*> rules: [SR-13.16.3-24, 2014-SR-13.16.2-24]
+*> rules: [2002-SR-13.14.2-22, 2014-SR-13.16.2-24, SR-13.16.3-24]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb488-cond-var-none-ok
 *> source-format: free
-*> portable: unverified
 *>---
 *> ISO 1989:2023 13.16.3 syntax rule 24 - "The condition-name entries for a particular conditional variable
 *> shall immediately follow the entry describing the item with which the condition-name is associated."
@@ -15,8 +16,8 @@
        PROGRAM-ID. PB488-COND-VAR-NONE.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       88 ORPHAN VALUE "AB".
+       88 ORPHAN VALUE "AB".  *> <<
        01 A PIC X(2) VALUE "AB".
        PROCEDURE DIVISION.
-           IF ORPHAN DISPLAY "T" ELSE DISPLAY "F" END-IF
+           DISPLAY "OK"
            STOP RUN.

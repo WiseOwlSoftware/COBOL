@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb488-typedef-subordinate
-*> rules: [2002-SR-13.14.2-14, 2014-SR-13.16.2-15, SR-13.16.3-15]
-*> flag: {kind: syntax, at: {from: 2002}}
+*> rules: [2002-SR-13.14.2-14, 2014-SR-13.16.2-15, SR-13.16.3-15,
+*>    2014-GR-13.18.33.3-1]
+*> flag: {kind: syntax, at: {from: 2002}, why: "The level-number of the entry is written"}
 *> control: pb488-typedef-subordinate-ok
 *> source-format: free
 *>---

@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb488-cond-var-level-66
-*> rules: [SR-13.16.3-24, 2014-SR-13.16.2-24]
+*> rules: [2002-SR-13.14.2-22, 2014-SR-13.16.2-24, SR-13.16.3-24]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb488-cond-var-level-66-ok
 *> source-format: free
-*> portable: unverified
 *>---
 *> ISO 1989:2023 13.16.3 syntax rule 24 - "A condition-name may be associated with any data description
 *> entry that contains a level-number except the following: ... b) A level 66 entry."
@@ -21,7 +22,7 @@
           05 A PIC X(2) VALUE "AB".
           05 B PIC X(2) VALUE "CD".
        66 R1 RENAMES A THRU B.
-       88 COND-R VALUE "CD".
+       88 COND-R VALUE "CD".  *> <<
        PROCEDURE DIVISION.
-           IF COND-R DISPLAY "BOUND-TO-B" ELSE DISPLAY "NOT-B" END-IF
+           DISPLAY "OK"
            STOP RUN.

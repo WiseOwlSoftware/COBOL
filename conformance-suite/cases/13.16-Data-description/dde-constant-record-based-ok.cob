@@ -1,0 +1,16 @@
+      *>--- conformance-case
+      *> id: dde-constant-record-based-ok
+      *> rules: [2014-SR-13.16.2-13, SR-13.16.3-13]
+      *> accept: {from: 2014}
+      *> source-format: fixed
+      *>---
+      *> The control of dde-constant-record-based:
+      *> the same program with the violation removed.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DDECRB-C.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  C CONSTANT RECORD PIC X.
+       PROCEDURE DIVISION.
+           DISPLAY "OK"
+           STOP RUN.

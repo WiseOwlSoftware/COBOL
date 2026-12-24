@@ -2,8 +2,9 @@
       *> id: pb1280-redefines-after-picture
       *> rules: [SR-13.16.3-4, SR-13.18.44.3-1, 2014-SR-13.16.2-4,
       *>    2014-SR-13.18.44.2-1, 2014-FMT-13.18.44.1]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: pb1280-redefines-after-picture-ok
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1280 - SR1 - REDEFINES written after PICTURE.
       *>   cite.py --check 13.18.44.3 "The REDEFINES clause shall immediately follow the entry-name clause" -> OK
@@ -14,7 +15,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 A PIC X(4) VALUE "ABCD".
-       01 B PIC X(4) REDEFINES A.
+<<     01 B PIC X(4) REDEFINES A.
        PROCEDURE DIVISION.
-           DISPLAY "SHOULD NOT COMPILE"
+           DISPLAY "OK"
            STOP RUN.

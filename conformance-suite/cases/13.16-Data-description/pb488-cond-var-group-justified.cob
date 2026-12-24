@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb488-cond-var-group-justified
-*> rules: [SR-13.16.3-24, 2014-SR-13.16.2-24]
+*> rules: [2002-SR-13.14.2-22, 2014-SR-13.16.2-24, SR-13.16.3-24]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb488-cond-var-group-justified-ok
 *> source-format: free
-*> portable: unverified
 *>---
 *> ISO 1989:2023 13.16.3 syntax rule 24 - "A condition-name may be associated with any data description
 *> entry that contains a level-number except the following: ... d) A group containing items described with a
@@ -16,9 +17,9 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 G.
-       88 G-COND VALUE "ABCD".
+       88 G-COND VALUE "ABCD".  *> <<
           05 X PIC X(2) JUSTIFIED RIGHT.
           05 Y PIC X(2) VALUE "CD".
        PROCEDURE DIVISION.
-           IF G-COND DISPLAY "T" ELSE DISPLAY "F" END-IF
+           DISPLAY "OK"
            STOP RUN.
