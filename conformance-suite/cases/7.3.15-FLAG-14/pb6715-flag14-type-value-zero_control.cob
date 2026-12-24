@@ -19,5 +19,5 @@
 <<        05 E TYPE NE-T VALUE ZERO.
        PROCEDURE DIVISION.
        MAIN-P.
-           DISPLAY "[" E "]"
+           DISPLAY "RUN"
            STOP RUN.

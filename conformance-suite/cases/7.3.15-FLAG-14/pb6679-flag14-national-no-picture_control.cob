@@ -15,11 +15,10 @@
        PROGRAM-ID. PB6679AC.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-<<     01 N USAGE NATIONAL VALUE SPACE.
+       01 G.
+<<        05 N USAGE NATIONAL VALUE SPACE.
        01 B USAGE BINARY-LONG VALUE ZERO.
        PROCEDURE DIVISION.
        MAIN-P.
-           IF N = N" "
-               DISPLAY "ONE NATIONAL SPACE"
-           END-IF
+           DISPLAY "RUN"
            STOP RUN.

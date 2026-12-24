@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 8.4.3.3-Reference-modification", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "output: 8.4.3.3-Reference-modification", "cause": "gnucobol-nonconformance", "citation": "§2023:8.4.3.3.4 GR4", "defects": ["PB8770"]}

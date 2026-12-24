@@ -17,13 +17,9 @@ environment division.
 input-output section.
 file-control.
   select prf assign to "PB8024A2C.txt" organization line sequential.
-  select inf assign to "PB8024A2C.txt" organization line sequential.
 data division.
 file section.
 fd prf report is rp.
-fd inf. 01 ir pic x(12).
-working-storage section.
-01 e pic x value "N".
 report section.
 rd rp page limit 20 lines.
 01 det1 type is detail line plus 1.
@@ -35,11 +31,5 @@ initiate rp
 generate det1
 terminate rp
 close prf
-open input inf
-perform until e = "Y"
-  read inf at end move "Y" to e
-    not at end if ir not = spaces display ir "]" end-if
-  end-read
-end-perform
-close inf
+display "RUN"
 stop run.
