@@ -210,7 +210,8 @@ def case_05_each_annex_item_of_each_edition_states_the_element(expect):
                 found = re.search(lists[edition], specs[edition])
                 lead = rf"^\({n}\) " if edition == "85" else rf"^{n}\\\) "
                 text = re.search(rf"(?m){lead}(.*)$", found.group(0)) if found else None
-                about = ("format clause", "representation produced") if name == T.FORMATTED else ("record structure", "report file")
+                about = {T.FORMATTED: ("format clause", "representation produced"),
+                         T.CODE_SET: ("open statement", "validation of fixed file attributes")}.get(name, ("record structure", "report file"))
                 if text is None or any(a not in text.group(1).lower() for a in about):
                     wrong.append((name, edition, where))
             elif name.startswith("A.3-"):
@@ -231,7 +232,7 @@ def case_05_each_annex_item_of_each_edition_states_the_element(expect):
     expect.equal("the names are those the 2023 annexes give", set(T.ANNEX) - set(T.ASSUMED), set(generate.annex_names(specs["2023"])))
     expect.equal("each assumed form has its item in every edition, the FORMAT clause's from 2002, the first with the clause",
                  {n: sorted(T.ANNEX[n], key=int) for n in T.ASSUMED},
-                 {**dict.fromkeys(T.ASSUMED, ["85", "2002", "2014", "2023"]), T.FORMATTED: ["2002", "2014", "2023"]})
+                 {**dict.fromkeys(T.ASSUMED, ["85", "2002", "2014", "2023"]), T.FORMATTED: ["2002", "2014", "2023"], T.CODE_SET: ["2002", "2014", "2023"]})
     expect.equal("each construct row the tool finds records its editions, and each such row is found",
                  set(T.CONSTRUCTS), set(OPTIONAL))
 

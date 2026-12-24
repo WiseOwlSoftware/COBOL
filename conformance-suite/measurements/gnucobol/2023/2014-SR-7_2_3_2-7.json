@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "accepted-must-reject: 7.2.3@2014-REPLACE-statement", "cause": "unclassified", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "accepted-must-reject: 7.2.3@2014-REPLACE-statement"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "accepted-must-reject: 7.2.3@2014-REPLACE-statement"}}}
+{"verdict": "FAIL", "bucket": "accepted-must-reject: 7.2.3@2014-REPLACE-statement", "cause": "gnucobol-nonconformance", "citation": "§2023:7.2.4.3 SR7", "defects": ["PB9441"]}

@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "accepted-must-reject: 6.2.3-Floating-indicators", "cause": "unclassified", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "accepted-must-reject: 6.2.3-Floating-indicators"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "accepted-must-reject: 6.2.3-Floating-indicators"}}}
+{"verdict": "FAIL", "bucket": "accepted-must-reject: 6.2.3-Floating-indicators", "cause": "gnucobol-nonconformance", "citation": "§2023:6.2.3.2 SR2", "defects": ["PB9444"]}

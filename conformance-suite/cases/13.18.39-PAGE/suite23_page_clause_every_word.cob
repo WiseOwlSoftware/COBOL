@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: suite23_page_clause_every_word
-      *> rules: [FMT-13.18.39.2, SR-13.18.39.3-1]
-      *> accept: {from: 2023}
+      *> rules: [FMT-13.18.39.2, SR-13.18.39.3-1,
+      *>    2002-FMT-13.16.37.1, 2014-FMT-13.18.39.1]
+      *> accept: {from: 2002}
       *> requires: [A.4.11]
       *> source-format: fixed
       *>---
@@ -22,6 +23,7 @@
       *>   K 3: footing 5, heading 6, details 7 and 8. K 4: the
       *>   footing on 9 is not past 10 (FOOTING), the heading on 10
       *>   is past 6: page 4, heading 4, detail 5.
+      *> §2014:13.18.39.1 and §2002:13.16.37.1 have the same format.
       *> Fails if a spelling is refused or names another region.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S23PGWD.

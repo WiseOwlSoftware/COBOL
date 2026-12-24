@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "accepted-must-reject: 7.3.10-COBOL-WORDS", "cause": "unclassified", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "accepted-must-reject: 7.3.10-COBOL-WORDS"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "accepted-must-reject: 7.3.10-COBOL-WORDS"}}}
+{"verdict": "FAIL", "bucket": "accepted-must-reject: 7.3.10-COBOL-WORDS", "cause": "gnucobol-edition-unclaimed", "citation": "§2023:7.3.10.3 SR4", "defects": ["PB9450"]}

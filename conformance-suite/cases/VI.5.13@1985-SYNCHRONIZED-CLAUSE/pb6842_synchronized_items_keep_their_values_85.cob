@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb6842_synchronized_items_keep_their_values_85
-      *> rules: [1985-FMT-VI.5.13.2, 1985-GR-VI.5.13.4-1, 1985-GR-VI.5.13.4-2, 1985-GR-VI.5.13.4-8]
+      *> rules: [1985-FMT-VI.5.13.2, 1985-GR-VI.5.13.4-1, 1985-GR-VI.5.13.4-8]
       *> accept: [85, 2002]
       *> source-format: fixed
       *>---

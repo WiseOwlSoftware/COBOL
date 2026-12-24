@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: suite23_locale_picture_every_pair
       *> rules: [GR-13.18.40.4-18, GR-13.18.40.5-9, GR-13.18.40.5-12,
-      *>    SR-13.18.40.6-T11.1, SR-13.18.40.6-p10]
-      *> accept: {from: 2023}
+      *>    SR-13.18.40.6-T11.1, SR-13.18.40.6-p10,
+      *>    2002-GR-13.16.38.3-17, 2002-GR-13.16.38.4-9,
+      *>    2014-GR-13.18.40.3-17, 2014-GR-13.18.40.4-9]
+      *> accept: {from: 2002}
       *> requires: [A.4.9]
       *> source-format: fixed
       *>---
@@ -15,16 +17,21 @@
       *> decimal separator and the grouping separator are those of
       *> LC_MONETARY in the current locale, whatever they are there.
       *> NUMVAL-C and TEST-NUMVAL-C with LOCALE read the same category
-      *> of the same locale, so each edited form conforms
-      *> (TEST-NUMVAL-C returns 0) and has the value moved. The
-      *> values leave no zero to be suppressed.
+      *> of the same locale, with the place it gives the currency
+      *> string (p_cs_precedes, n_cs_precedes), so each edited form
+      *> conforms (TEST-NUMVAL-C returns 0) and has the value moved.
+      *> The values leave no zero to be suppressed.
       *> §2023:13.18.40.4 GR18: 9 is a digit position (N: 1234567.89,
       *> more digits than one group); . brings the decimal separator
       *> and the decimals, without it they are lost (O); + brings the
       *> sign, "If the symbol '+' is not specified, the item will be
       *> unsigned" (P); Z shows a leading zero as a space (Q).
+      *> §2014:13.18.40.3 GR17 and 13.18.40.4 GR9, §2002:13.16.38.3
+      *> GR17 and 13.16.38.4 GR9 are the same rules, and Table 12 of
+      *> both has the same x's.
       *> Fails if a pair is refused, a separator or a sign is not the
-      *> locale's, or a symbol has another meaning. A currency string
+      *> locale's, the currency string is at the wrong end, or a symbol
+      *> has another meaning. A currency string
       *> or grouping separator that is left out is not caught, since a
       *> locale may have none.
        IDENTIFICATION DIVISION.

@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: suite23_page_fit_test_every_form
-      *> rules: [GR-13.18.35.4-4]
-      *> accept: {from: 2023}
+      *> rules: [GR-13.18.35.4-4, 2002-GR-13.16.33.3-4,
+      *>    2014-GR-13.18.35.3-4]
+      *> accept: {from: 2002}
       *> requires: [A.4.11]
       *> source-format: fixed
       *>---
@@ -22,6 +23,8 @@
       *>   ALT   its first line is now LINE 9: 9 > 8, fits   4  9
       *>   ALT   its first line is now LINE 4: 4 < 9         5  4
       *>   ALT   LINE 9 again: 9 > 4, fits                   5  9
+      *> §2014:13.18.35.3 GR4 and §2002:13.16.33.3 GR4 are the same
+      *> rule.
       *> Fails if a form of the test gives the other answer, if a line
       *> that is not present is counted, or if the first LINE clause
       *> written is taken where another is the first present.

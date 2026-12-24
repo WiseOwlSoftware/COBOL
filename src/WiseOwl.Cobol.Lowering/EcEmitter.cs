@@ -128,6 +128,7 @@ internal sealed partial class EcEmitter(EmitContext ctx, EcState ecState, Dispat
         // is enabled at the statement), so there is no ambient flag — the row gives the statement its try/catch and
         // the condition its way to a declarative. SET … TO ENTRY and a CALL argument raise it through their own
         // shapes (EmitSetEntry's in-statement selection; CobolCallException), which this catch never sees.
+        ("EC-FUNCTION-PTR-INVALID", null),                      // §2023:14.9.39.4 GR14 — a function-pointer argument that is SET into its parameter's record (ProgramRegistry.SentFunctionPointer), the same shape
         ("EC-PROGRAM-NOT-FOUND", null),                         // §2023:8.4.3.13.4 GR4 — a program-address-identifier operand's locate miss
         // FLAGGED, as every condition whose raise site runs inside the guard: §2023:14.9.23.4 GR5 ("If identifier-1
         // is null, the EC-OO-NULL exception condition is set to exist and execution of the INVOKE statement is terminated") and

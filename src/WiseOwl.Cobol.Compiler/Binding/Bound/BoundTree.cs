@@ -2264,13 +2264,18 @@ public sealed record BoundSetEntry(IReadOnlyList<Place> Targets, string? NameLit
 /// <summary><c>SET function-pointer… TO {NULL | function-pointer}</c> (ISO §2023:14.9.39.2 Format 8; §2023:14.9.39.3 SR20
 /// — both sides category function-pointer and the associated function-prototypes of the same signature, checked
 /// at BIND; §2023:14.9.39.4 GR14 — "The address identified by identifier-13 is stored in each data item referenced by
-/// identifier-12 in the order specified"): a straight carrier copy, the Format-9 twin.
-/// <para>GR14's run-time EC-FUNCTION-PTR-INVALID screen is NOT emitted for this node, and that is derived rather
-/// than skipped: SR20 has already proven at compile time that the sender's prototype and every receiver's
-/// prototype have the same signature, and §2023:13.18.60.4 GR26 makes the sender's own content NULL-or-same-signature
-/// by construction, so the GR14 condition cannot arise on this shape. It CAN arise on
-/// <see cref="BoundSetFunctionAddress"/>, whose sender names a function at RUN time.</para></summary>
-public sealed record BoundSetFunctionPointer(IReadOnlyList<Place> Targets, Place? Source, bool ToNull) : BoundStatement;
+/// identifier-12 in the order specified"): the Format-9 twin with GR14's run-time screen, as <see cref="BoundSetFunctionAddress"/>
+/// has it: SR20 compares the prototypes of the two definitions, and the sender's CONTENT is storage that a program can write
+/// through a based item, a redefinition or a group, so it can be neither NULL nor the address of a function.</summary>
+public sealed record BoundSetFunctionPointer(IReadOnlyList<Place> Targets, Place? Source, bool ToNull) : BoundStatement
+{
+    /// <summary>Whether this is the compiler's own copy of a value it reads twice (<c>SendingValueTemp</c>), not a SET statement: no
+    /// general rule of SET speaks of it, and a comparison of the pointer raises nothing.</summary>
+    public bool IsInternalCopy { get; init; }
+
+    /// <summary>Whether §2023:14.9.39.4 GR14 screens the sender's address: a SET whose sender is a function-pointer.</summary>
+    public bool IsScreened => !ToNull && !IsInternalCopy;
+}
 
 /// <summary><c>SET message-tag TO {NULL | message-tag}</c> (ISO §2023:14.9.39.2 Format 17; SR35 — "Data-name-4 and
 /// data-name-5 shall be message-tag data items"): a straight carrier copy, the Format-9 twin over the

@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb4552_report_sum_upon_reset_rounded
 *> rules: [FMT-13.18.54.2, SR-13.18.54.3-1, SR-13.18.54.3-3, SR-13.18.54.3-8, GR-13.18.54.4-7, GR-13.18.54.4-2,
-*>    2014-SR-13.18.54.2-1, 2014-SR-13.18.54.2-3, 2014-SR-13.18.54.2-8, 2014-GR-13.18.54.3-7, 2014-GR-13.18.54.3-2]
-*> accept: {from: 2014}
+*>    2014-SR-13.18.54.2-1, 2014-SR-13.18.54.2-3, 2014-SR-13.18.54.2-8, 2014-GR-13.18.54.3-7, 2014-GR-13.18.54.3-2,
+*>    2014-FMT-13.18.54.1, 2002-FMT-13.16.52.1]
+*> accept: {from: 2002}
 *> output-file: {name: pb4552.txt, expected: pb4552_report_sum_upon_reset_rounded_file.txt}
 *> requires: [A.1-159, A.4.11]
 *> source-format: free
@@ -13,7 +14,7 @@
 *> 12; this sum counter is reset only at FINAL), then the final control footing `048 034 024` in columns 5, 9 and 13: 48 for
 *> the first item, because a detail named twice in UPON is added twice per GENERATE; (12 + 5) * 2 = 34 for the second; 24 for
 *> the third (ROUNDED changes nothing for integers). The SUM clause with UPON, RESET and a repeated SUM keyword is in COBOL
-*> 1985, and its ROUNDED phrase is in COBOL 2002.
+*> 1985, and its ROUNDED phrase is in COBOL 2002: §2014:13.18.54.1 and §2002:13.16.52.1 have the format of 2023.
 *> §2023:13.18.54.2: "[ UPON { data-name-2 } … ]"
 *> §2023:13.18.54.2: "RESET ON"
 *> §2023:13.18.54.3: "The whole clause is referred to as a SUM clause even though the SUM keyword may appear more than once"

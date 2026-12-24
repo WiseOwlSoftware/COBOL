@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "accepted-must-reject: 5.5-Integer-operands", "cause": "unclassified", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "accepted-must-reject: 5.5-Integer-operands"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "accepted-must-reject: 5.5-Integer-operands"}}}
+{"verdict": "FAIL", "bucket": "accepted-must-reject: 5.5-Integer-operands", "cause": "gnucobol-nonconformance", "citation": "§2023:5.5 SR1", "defects": ["PB9449"]}
