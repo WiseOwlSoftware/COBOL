@@ -3,7 +3,7 @@
       *> rules: [SR-13.18.64.3-3, GR-13.18.63.4-23,
       *>    2002-GR-13.16.62.3-4, 2002-GR-13.16.61.3-19]
       *> accept: {from: 2002}
-      *> requires: [A.1-159]
+      *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
       *>---
       *> §2002:13.16.62.3 GR4: "Each value of data-name-1,

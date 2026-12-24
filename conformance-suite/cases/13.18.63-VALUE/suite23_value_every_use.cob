@@ -2,7 +2,7 @@
       *> id: suite23_value_every_use
       *> rules: [GR-13.18.63.1-p1]
       *> accept: {from: 2023}
-      *> requires: [A.1-159, A.4.11, A.4.14]
+      *> requires: [A.1-159, A.4.4, A.4.11, A.4.14]
       *> source-format: fixed
       *> portable: unverified
       *>---

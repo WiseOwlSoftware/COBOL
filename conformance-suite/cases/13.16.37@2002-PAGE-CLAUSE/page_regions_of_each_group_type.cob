@@ -4,7 +4,7 @@
       *>    2002-SR-13.16.37.2-2, 2002-SR-13.16.37.2-3,
       *>    2002-GR-13.16.37.3-2]
       *> accept: {from: 2002}
-      *> requires: [A.1-159]
+      *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
       *>---
       *> §2002:13.16.37.3 GR2: the regions of the page, HEADING 2,

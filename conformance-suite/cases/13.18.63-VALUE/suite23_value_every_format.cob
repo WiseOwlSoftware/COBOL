@@ -11,11 +11,12 @@
       *> with TO; VALUE IS. 3: VALUES ARE with a literal and a THRU
       *> range, IN alphabet-name-1, WHEN SET TO FALSE IS; VALUE with
       *> THROUGH, no IN, FALSE alone. 4: VALUES ARE with three
-      *> literals, VALUE. 5: VALUES with a range IN an alphabet, ARE
-      *> VALID; VALUE, IS INVALID, WHEN.
+      *> literals, VALUE. 5: VALUES with a literal and a range, ARE
+      *> VALID; VALUE, IS INVALID, WHEN; the range IN an alphabet is
+      *> in suite23_content_validation_range_in_alphabet.
       *> T1 is a b, then x x (§2023:13.18.63.4 GR12, GR13).
       *> REV orders C B A before the rest: "B" is in the range C to A.
-      *> V1: A is allowed, D is not. V2: 7 is forbidden only while
+      *> V1: 2 is allowed, 6 is not. V2: 7 is forbidden only while
       *> W-ON is Y.
       *> Fails if a form is refused or its literals are not used.
        IDENTIFICATION DIVISION.
@@ -48,10 +49,12 @@
                WHEN SET TO FALSE IS "n".
        01  C2 PIC 9 VALUE 5.
            88  C2-ON VALUE 4 THROUGH 6 FALSE 0.
+       01  C3 PIC X VALUE "Z".
+           88  C3-ON VALUE "Z" WHEN SET TO FALSE IS "n".
        01  W-ON PIC X VALUE "Y".
        01  VR.
-           05  V1 PIC X.
-               88  VALUES "C" THRU "A" IN REV ARE VALID.
+           05  V1 PIC 9.
+               88  VALUES 1 THRU 3 5 ARE VALID.
            05  V2 PIC 9.
                88  VALUE 7 IS INVALID WHEN W-ON = "Y".
        01  ST.
@@ -78,10 +81,10 @@
            ELSE DISPLAY "3 NOT IN THE RANGE OF REV" END-IF.
            IF C2-ON DISPLAY "3 IN 4 TO 6"
            ELSE DISPLAY "3 NOT IN 4 TO 6" END-IF.
-           SET C1-ON TO FALSE.
+           SET C3-ON TO FALSE.
            SET C2-ON TO FALSE.
-           IF C2 = 0 DISPLAY "3 FALSE " C1 " ZERO"
-           ELSE DISPLAY "3 FALSE " C1 " NOT ZERO" END-IF.
+           IF C2 = 0 DISPLAY "3 FALSE " C3 " ZERO"
+           ELSE DISPLAY "3 FALSE " C3 " NOT ZERO" END-IF.
            OPEN OUTPUT PRT.
            INITIATE R.
            GENERATE D.
@@ -96,10 +99,10 @@
            END-PERFORM.
            CLOSE CHK.
            DISPLAY "4 " WS-LINE (1:8).
-           MOVE "A" TO V1. MOVE 7 TO V2.
+           MOVE 2 TO V1. MOVE 7 TO V2.
            VALIDATE VR.
            DISPLAY "5 " ST.
-           MOVE "D" TO V1.
+           MOVE 6 TO V1.
            MOVE "N" TO W-ON.
            VALIDATE VR.
            DISPLAY "5 " ST.

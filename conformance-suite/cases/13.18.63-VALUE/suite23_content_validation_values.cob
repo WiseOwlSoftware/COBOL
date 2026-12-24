@@ -9,12 +9,13 @@
       *> §2023:13.18.63.3 SR36 gives the content validation entries
       *> SR10 (boolean literals for F), SR13 (literals of the category
       *> of the group for G), SR17 (VALUE or VALUES), SR26 (the first
-      *> literal of a range is less, in REV "C" is less than "A"),
-      *> SR28 (THROUGH or THRU) and SR31 (an alphabet for the range).
+      *> literal of a range is less) and SR28 (THROUGH or THRU). SR31,
+      *> the alphabet of a range, is in
+      *> suite23_content_validation_range_in_alphabet.
       *> §2023:13.18.63.4 GR28: the entries with VALID of one item
       *> allow the union of their sets: A allows 1 to 5, 10, and 20
       *> to 25. GR29: those with INVALID forbid the union: B forbids
-      *> C, B, A and X.
+      *> A, B, C and X.
       *> Each line shows the indicator on content of A, B, F and G: N
       *> without an error, E with one.
       *>   3  D 01 AC   NNNN     15 B 11 AB   EEEE
@@ -24,10 +25,6 @@
       *> a value is on the wrong side.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S23VCON.
-       ENVIRONMENT DIVISION.
-       CONFIGURATION SECTION.
-       SPECIAL-NAMES.
-           ALPHABET REV IS "C" "B" "A" "D".
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  R.
@@ -35,7 +32,7 @@
                88  VALUES 1 THRU 5 10 ARE VALID.
                88  VALUE 20 THROUGH 25 IS VALID.
            05  B PIC X.
-               88  VALUES "C" THRU "A" IN REV ARE INVALID.
+               88  VALUES "C" "B" "A" ARE INVALID.
                88  VALUE "X" INVALID.
            05  F PIC 1(2).
                88  VALUES B"01" B"10" VALID.

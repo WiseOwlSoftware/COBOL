@@ -2,6 +2,7 @@
       *> id: 2002-FMT-13_16_52_1
       *> rules: [FMT-13.18.54.2, 2002-FMT-13.16.52.1]
       *> accept: {from: 2002}
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §2002:13.16.52.1 (SUM clause). An output test: the program must

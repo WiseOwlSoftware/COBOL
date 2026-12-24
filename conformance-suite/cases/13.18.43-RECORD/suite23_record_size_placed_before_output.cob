@@ -2,6 +2,7 @@
       *> id: suite23_record_size_placed_before_output
       *> rules: [GR-13.18.43.4-11]
       *> accept: {from: 2023}
+      *> requires: [A.3-32, A.3-35]
       *> source-format: fixed
       *> portable: unverified
       *>---

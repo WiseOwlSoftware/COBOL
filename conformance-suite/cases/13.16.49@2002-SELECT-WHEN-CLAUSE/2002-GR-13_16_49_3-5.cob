@@ -2,6 +2,7 @@
       *> id: 2002-GR-13_16_49_3-5
       *> rules: [GR-13.18.51.4-5, 2002-GR-13.16.49.3-5]
       *> accept: {from: 2002}
+      *> requires: [A.4.8]
       *> source-format: fixed
       *>---
       *> §2002:13.16.49.3 GR5 (SELECT WHEN clause). An output test: the

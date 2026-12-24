@@ -6,7 +6,7 @@
       *>    2002-GR-13.16.36.3-11, 2002-GR-13.16.36.3-12,
       *>    2002-GR-13.13.3-3]
       *> accept: {from: 2002}
-      *> requires: [A.1-159]
+      *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
       *>---
       *> §2002:13.16.36.3 GR10, GR11, GR12: the repetitions of a
