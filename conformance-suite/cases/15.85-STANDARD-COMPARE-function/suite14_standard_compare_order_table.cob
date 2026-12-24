@@ -12,7 +12,7 @@
       *>---
       *> The ORDER TABLE clause names an ordering table
       *> (§2014:12.3.6.3 GR17) and STANDARD-COMPARE reads it
-      *> (§2014:15.79). What order the table gives is its own, so the
+      *> (§2014:15.79.3). What order the table gives is its own, so the
       *> program shows what holds in each one: "trailing spaces are
       *> truncated from the operands except that an operand consisting
       *> of all spaces is truncated to a single space" (RV4), so AB
