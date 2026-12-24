@@ -1,0 +1,5 @@
+{"rule-digest": "3cc615f08675a59d",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "compiler_directive_words_as_names", "test-digest": "781ce62d483c6971", "shows": [], "how": "read", "reader": "refute-tests-a1-c8a"}]}

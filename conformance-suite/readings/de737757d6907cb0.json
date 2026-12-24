@@ -1,0 +1,5 @@
+{"rule-digest": "de737757d6907cb0",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "b3_item_1_characters", "test-digest": "2fe866cef74a1ee1", "shows": [], "how": "read", "reader": "refute-dd-clauses-3"}]}

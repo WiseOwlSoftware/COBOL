@@ -1,0 +1,5 @@
+{"rule-digest": "526aa4b4649ec6d6",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb794_directive_operands", "test-digest": "6b184187268484de", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c4-7"}]}

@@ -1,0 +1,5 @@
+{"rule-digest": "0a676ae0cc53df7a",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "figurative_in_national_context", "test-digest": "eef99ee196e3bec3", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c8a"}]}

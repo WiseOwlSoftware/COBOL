@@ -5,7 +5,7 @@
     python conformance-suite/harness/obligations.py --repair-headers   # add each omitted row to the header of its test
 
 §6.1 cut to a row of the edition's catalog (the examples read 1985; at 2002 the same cuts apply, the 2002 rows' ids `2002-<kind>-<clause>`): a GR, RV or AR row owes an accepted test whose output shows the rule's effect; an SR row owes an
-accepted test of the legal form (a violation test at 85 is a diagnosis-layer test, §8, and never meets the obligation);
+accepted test of the legal form (the refused program a restriction owes is `strength.py`'s count, §6.1.1, and opens no row here);
 an FMT row owes an accepted test and every coverage point (the points are PB6050's, so this module reports the
 accepted-test half and `suite_status.py` reads the points term from its own tool). Each row is counted ONCE, under the
 first witness kind that holds:
@@ -95,7 +95,7 @@ def owed(row: dict[str, Any], edition: str) -> tuple[str, ...]:
                       an edition that has EC-ARGUMENT-FUNCTION (from 2002: NO_ARGUMENT_EXCEPTION)
 
     A row of an older held edition's catalog has no row fields: its SR row owes an accepted test alone, its FMT row an
-    accepted test and its points (a violation test at 85 is a diagnosis-layer test, §8), and its AR row the accepted test
+    accepted test and its points (a restriction's refused program is `strength.py`'s count, §6.1.1), and its AR row the accepted test
     alone. A kind this lacks is refused."""
     kind = row.get("kind")
     if kind not in OBLIGATION:

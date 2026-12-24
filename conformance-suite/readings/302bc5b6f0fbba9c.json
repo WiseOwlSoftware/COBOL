@@ -1,0 +1,5 @@
+{"rule-digest": "302bc5b6f0fbba9c",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "currency_symbols_match_by_their_strings_2023", "test-digest": "376e82b1cf4b1d1f", "shows": [], "how": "read", "reader": "refute-tests-a1-c8b"}]}

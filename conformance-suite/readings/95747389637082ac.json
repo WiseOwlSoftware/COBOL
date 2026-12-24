@@ -1,0 +1,6 @@
+{"rule-digest": "95747389637082ac",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "locale-picture-without-z-or-9", "test-digest": "8063b4c1a796672b", "shows": ["rule"], "how": "read", "reader": "reread-A-verdicts"},
+  {"test": "locale_picture_symbols_and_their_order", "test-digest": "ef11e202b824deee", "shows": [], "how": "read", "reader": "refute-tests-a1-c4-7"}]}

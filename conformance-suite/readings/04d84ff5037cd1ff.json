@@ -1,0 +1,5 @@
+{"rule-digest": "04d84ff5037cd1ff",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb3974_expression_subject_frozen_past_carrier", "test-digest": "e2c5ee982f7d4d1c", "shows": ["rule"], "how": "read", "reader": "calibration: fable, opus and sonnet agree"}]}

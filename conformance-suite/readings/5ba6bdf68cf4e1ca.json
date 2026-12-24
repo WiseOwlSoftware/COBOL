@@ -1,0 +1,5 @@
+{"rule-digest": "5ba6bdf68cf4e1ca",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "integer_functions_in_integer_positions", "test-digest": "f1a1d3cec01e9147", "shows": ["rule"], "how": "read", "reader": "calibration: fable, opus and sonnet agree"}]}
