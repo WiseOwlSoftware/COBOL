@@ -11,8 +11,9 @@
       *> from written and run by inventory-2014 r14 by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
       *> draft for 2014-GR-13.18.53.3-4: operands are assigned to items suppressed by PRESENT WHEN (B goes to the absent 2nd item)
-      *> portable: unverified
       *> source-format: fixed
+      *> Fails if B goes to the next item printed, which then shows
+      *> [A   B C.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. B1.
        ENVIRONMENT DIVISION.

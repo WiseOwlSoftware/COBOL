@@ -1,16 +1,18 @@
 *>--- conformance-case
 *> id: format_roundtrip_bit
-*> rules: [GR-13.18.24.4-5, GR-13.18.24.4-7, DOC-A.1-85, FMT-13.18.24.2, GR-13.18.24.4-11,
+*> rules: [GR-13.18.24.4-7, DOC-A.1-85, FMT-13.18.24.2, GR-13.18.24.4-11,
 *>    2014-DOC-A.4.7-1, 2014-DOC-A.1-77, 2014-FMT-13.4.4.1,
-*>    2014-GR-13.18.24.3-11, 2014-DOC-A.1-78]
+*>    2014-GR-13.18.24.3-7, 2014-GR-13.18.24.3-11, 2014-DOC-A.1-78]
 *> accept: {from: 2002}
 *> constructs: [format-clause-2002]
 *> requires: [A.4.8]
 *> source-format: free
 *>---
-*> ISO/IEC 1989:2023 13.18.24.4 GR5 (ISO/IEC 1989:2002 13.16.22.3 GR5): "If BIT is specified, data items described with class boolean and usage bit
-*> are selected for formatting." Two usage bit items share a byte (8.5.1.6.3); both come back with their bits, and the data item of another class
-*> beside them is transferred as is (GR7). Why it can fail: a bit shifted into its neighbour's place, or the character item lost.
+*> A record with two usage bit items, which share a byte (8.5.1.6.3), and an item of another class is written and read with the
+*> clause FORMAT BIT. §2023:13.18.24.4 GR11: "Data items selected for formatting are restored to the same internal representation when
+*> read with the same FORMAT clause", and GR7: an item not selected "is transferred as is". Which items BIT selects (GR5) is not shown:
+*> the representation on the medium may be the internal one (GR10). §2014:13.18.24.3 and §2002:13.16.22.3 have the same rules. Fails if a bit
+*> is shifted into its neighbour's place, or if the character item is lost.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. FMTB23.
 ENVIRONMENT DIVISION.

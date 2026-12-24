@@ -11,7 +11,6 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from written and run by inventory-2014 r21 by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
-      * header: portable: unverified (record locking)
        IDENTIFICATION DIVISION.
        PROGRAM-ID. ULK.
        ENVIRONMENT DIVISION.

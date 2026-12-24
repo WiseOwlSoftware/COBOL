@@ -10,7 +10,6 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from written and run by inventory-2014 r18 by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
-      *> portable: unverified
        IDENTIFICATION DIVISION.
        PROGRAM-ID. INVSND2.
        ENVIRONMENT DIVISION.

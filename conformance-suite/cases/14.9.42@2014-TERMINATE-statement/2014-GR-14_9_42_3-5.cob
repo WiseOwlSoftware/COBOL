@@ -14,7 +14,6 @@
        >>TURN EC-REPORT-COLUMN-OVERLAP CHECKING ON
        >>TURN EC-REPORT-LINE-OVERLAP CHECKING ON
        >>TURN EC-REPORT-PAGE-WIDTH CHECKING ON
-      * header: portable: unverified (reads the report file back)
       * COLUMN GR4 and LINE GR3 leave the overlapping item and line
       * undefined, so only the item after the first overlap (column 6
       * of line 5) and the line after the second (Z) are shown.

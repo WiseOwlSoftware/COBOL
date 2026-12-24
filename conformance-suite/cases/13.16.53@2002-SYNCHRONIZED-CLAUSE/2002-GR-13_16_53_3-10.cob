@@ -1,28 +1,17 @@
       *>--- conformance-case
       *> id: 2002-GR-13_16_53_3-10
-      *> rules: [GR-13.18.55.4-11, 2002-GR-13.16.53.3-10]
+      *> rules: [GR-13.18.55.4-2, 2002-GR-13.16.53.3-1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---
-      *> §2002:13.16.53.3 GR10 (SYNCHRONIZED clause). An output test:
-      *> the program must translate and run at 2002 and DISPLAY exactly
-      *> the lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by the review pass of the suite-2002 stage
-      *> 1 (kb/Work PB7257), its verdict on the earlier test
-      *> IMPLEMENTOR: GR10: Any rules for synchronization of the records
-      *> of a file, as this affects the synchronization of elementary
-      *> items, will be specified by the implementor; what the text
-      *> leaves to the implementor, which this test does not show: GR10
-      *> and GR8 leave the record layout to the implementor: 'will be
-      *> specified by the implementor'; 'The effect of this clause is
-      *> defined by the implementor'. Slack bytes and file format are
-      *> open, so only acceptance and a value round-trip are portable
-      *> (WiseOwl COBOL's determination: docs/CONFORMANCE.md row
-      *> 2002-DOC-B.1-161); by scripts/spec/place_witnesses.py (kb/Work
-      *> PB4995).
-      *> §2023:13.18.55.4 GR11. Fails if the alignment of the record on
-      *> the medium is another than that of the record area it is read
-      *> into.
+      *> §2023:13.18.55.4 GR2 and §2002:13.16.53.3 GR1: "no other data
+      *> item occupies any of the byte positions between the leftmost
+      *> and rightmost natural boundaries delimiting this data item".
+      *> F1-B is synchronized between two other items; each of the
+      *> three keeps its value, in the record and through the file.
+      *> Where the record is aligned on the medium is the implementor's
+      *> (§2023:13.18.55.4 GR11) and is not shown.
+      *> Fails if an item beside F1-B shares a position with it.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SYNCF.
        ENVIRONMENT DIVISION.

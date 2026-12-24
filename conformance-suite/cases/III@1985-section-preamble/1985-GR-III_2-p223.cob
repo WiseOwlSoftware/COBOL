@@ -14,7 +14,6 @@
       *> id: pb5806-group-indicate-no-column-85
       *> rules: [1985-SR-XIII.3.13.3-1]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5806. §1985:XIII.3.13.3 SR1: "The GROUP INDICATE clause
       *> must only be specified in a detail report group entry that defines

@@ -12,7 +12,7 @@
       *> from written and run by inventory-2014 r12 by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
       *> control: absolute COLUMN, no LINE above the entry, relative LINE below:
-      *> none of a)-d) holds, so STEP is optional. portable: unverified
+      *> none of a)-d) holds, so STEP is optional.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RPT1.
        ENVIRONMENT DIVISION.

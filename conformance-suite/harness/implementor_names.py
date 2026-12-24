@@ -110,7 +110,9 @@ PLACEHOLDERS: dict[str, Placeholder] = {
     SUITE_ORDER_TABLE_NATIONAL: Placeholder(NATIONAL_LITERAL, "a national literal the ORDER TABLE clause accepts, of the table "
                                                               "SUITE-ORDER-TABLE names"),
     SUITE_CODE_NAME: Placeholder(SYSTEM_NAME, "a code-name the ALPHABET clause accepts for an alphanumeric alphabet, whose collating "
-                                              "sequence puts the letter A and the digit 0 in the other order than NATIVE does"),
+                                              "sequence puts the letter A and the digit 0 in the other order than NATIVE does, and whose "
+                                              "coded character set represents each of A, B, 1 to 4, + and - by another character code "
+                                              "than the native set"),
 }
 
 #: The placeholders whose promise is about the characters CHAR gives under the native sequence. A program that writes one may read

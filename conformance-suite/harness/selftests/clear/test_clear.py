@@ -140,6 +140,46 @@ def case_03_a_refusal_it_cannot_place_fails_loudly(expect):
         expect("a refusal outside cases/ is an error that names it, never a half-reported GREEN", "a.json" in str(e))
 
 
+def case_03c_a_run_that_stops_leaves_the_tree_as_it_was_and_still_reports(expect):
+    root = _suite({
+        "cases/F/ok.cob": HEAD.format(id="ok", accept="[2002]") + "ok\n",
+        "cases/F/bad.cob": HEAD.format(id="bad", accept="[2002]") + "bad\n",
+        "wiseowl/diagnostics/ok.json": '["(9,1)"]\n',
+        "wiseowl/status-reads/2002/old.json": "old\n",
+    })
+    files = sorted((root / "cases/F").glob("*.cob"))
+    tree = lambda: {p.relative_to(root).as_posix(): p.read_bytes() for p in root.rglob("*") if p.is_file()}  # noqa: E731
+    before = tree()
+    rounds = iter([
+        "  REFUSED cases/F/ok.cob:1: ok has no current status reading at 2002 (wiseowl/status-reads/2002/); run x",
+        "  REFUSED cases/F/bad.cob:9: portability lint: DISPLAY N",
+        "  REFUSED measurements/gnucobol/record.json:1: 2023: 13 failure(s) with no cause"])
+    changed = []
+
+    def measure(edition):
+        (root / "wiseowl/status-reads/2002/ok.json").write_text("new\n", encoding="utf-8")
+        (root / "wiseowl/status-reads/2002/old.json").write_text("changed\n", encoding="utf-8")
+
+    def check():
+        changed.append(sum(tree().get(path) != text for path, text in before.items()))
+        return next(rounds)
+
+    try:
+        T.clear(files, root, check, measure)
+        expect("a refusal of no test of the run stops it", False)
+    except T.Stopped as e:
+        expect.equal("the two tests, the moved sidecar and then the status reading were changed, the refused test was put back, "
+                     "and at the end every file is as it was, the new reading gone",
+                     [changed, tree() == before], [[3, 4, 3], True])
+        T.write_report(root / "report", root, [], e.reasons)
+        expect.equal("the report names no cleared test, the lint's reason for the test it refused, and the stopping refusal for "
+                     "the other", [(root / "report/cleared.txt").read_text(encoding="utf-8"),
+                                   (root / "report/refused.txt").read_text(encoding="utf-8").split("\n")],
+                     ["", ["cases/F/bad.cob\tportability lint: DISPLAY N",
+                           "cases/F/ok.cob\tthe run stopped on a refusal of no test it cleared: "
+                           "measurements/gnucobol/record.json:1: 2023: 13 failure(s) with no cause"]])
+
+
 def case_03a_a_second_compilers_verdict_another_test_owes_holds_nothing_back(expect):
     root = _suite({"cases/F/a.cob": HEAD.format(id="a", accept="[2002]")})
     owed = ("  REFUSED measurements/gnucobol/2002/new.json:1: 2002 new: no recorded verdict, and the 2002 record is "

@@ -12,7 +12,6 @@
       *> written and run by inventory-2014 r14 by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
       *> draft for 2014-GR-13.18.54.3-4: a counter with its indicator set raises EC-REPORT-SUM-SIZE when presented
-      *> portable: unverified
       *> source-format: fixed
        IDENTIFICATION DIVISION.
        PROGRAM-ID. D3.

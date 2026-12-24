@@ -11,7 +11,9 @@
       *> from written and run by inventory-2014 r11 by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
       *> Output formatting does not appear in the record area.
-      *> portable: unverified
+      *> F shares its record area with H, so the record is still there
+      *> after the WRITE. Fails if the area then holds the formatted
+      *> text: a sign apart, or the binary number as digits.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. D8AREA.
        ENVIRONMENT DIVISION.

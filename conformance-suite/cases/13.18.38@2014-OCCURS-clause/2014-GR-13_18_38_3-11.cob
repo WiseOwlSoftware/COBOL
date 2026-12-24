@@ -11,7 +11,13 @@
       *> from written and run by inventory-2014 r12 by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
       *> PICTURE, VALUE, BLANK WHEN ZERO, SIGN, JUSTIFIED, PRESENT WHEN, GROUP
-      *> INDICATE, USAGE and SUM act alike on each repetition. portable: unverified
+      *> INDICATE, USAGE and SUM act alike on each repetition.
+      *> The last line has the VARYING clause: the SOURCE then gives each
+      *> repetition a value of its own. Without it one value stands in
+      *> both. An item of usage national is not shown: how its characters
+      *> stand in the columns is the implementor's (§2014:13.18.14.3 GR2).
+      *> Fails if a clause acts on the first repetition only, or VARYING
+      *> does not change the counter.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RPT1.
        ENVIRONMENT DIVISION.
@@ -51,10 +57,13 @@
        01  DET3 TYPE DE LINE PLUS 1.
            02  COLUMN 1 PIC X(3) OCCURS 2 TIMES STEP 4 SOURCE WS-A
                GROUP INDICATE.
-           02  COLUMN 10 PIC 999 USAGE NATIONAL OCCURS 2 TIMES STEP 4
+           02  COLUMN 10 PIC 999 USAGE DISPLAY OCCURS 2 TIMES STEP 4
                VALUE 5.
        01  DET4 TYPE DE LINE PLUS 1.
            02  COLUMN 1 PIC 99 OCCURS 2 TIMES STEP 3 SUM WS-S.
+       01  DET5 TYPE DE LINE PLUS 1.
+           02  COLUMN 1 PIC 9 OCCURS 3 TIMES STEP 2 VARYING WS-U
+               SOURCE WS-U.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT PRT.
@@ -66,6 +75,7 @@
            MOVE "N" TO WS-F.
            GENERATE DET2.
            GENERATE DET4.
+           GENERATE DET5.
            TERMINATE R.
            CLOSE PRT.
            OPEN INPUT CHK.

@@ -10,7 +10,10 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from written and run by inventory-2014 r14 by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
-      *> portable: unverified (reads the report file back)
+      *> Six literals: the three repetitions of the entry times the two
+      *> of the repeating entry above it, "the same number multiplied by
+      *> the number of repetitions" (SR29). Fails if that number is
+      *> refused, or the second line begins again at "A".
        IDENTIFICATION DIVISION.
        PROGRAM-ID. D4329A.
        ENVIRONMENT DIVISION.
