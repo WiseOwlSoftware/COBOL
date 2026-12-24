@@ -158,6 +158,12 @@ public sealed class OoClassTable
 
     /// <summary><see cref="ExpansionNames.SpecifiesParameterized"/>, for the answers a REPOSITORY specifier has.</summary>
     internal bool SpecifiesParameterized(string word, string? externalized) => _expansionNames.SpecifiesParameterized(word, externalized);
+
+    /// <summary><see cref="ExpansionNames.SkeletonExternalized"/>, for the same answers.</summary>
+    internal OoExpansion.Skeleton? SkeletonExternalized(string identity) => _expansionNames.SkeletonExternalized(identity);
+
+    /// <summary><see cref="ExpansionNames.SkeletonOfWord"/>, for the same answers.</summary>
+    internal OoExpansion.Skeleton? SkeletonOfWord(string word) => _expansionNames.SkeletonOfWord(word);
     private readonly ExpansionNames _expansionNames;
 
     /// <summary>The method symbol <paramref name="md"/> declares: a class's instance or factory method, or an interface's method

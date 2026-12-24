@@ -1,0 +1,10 @@
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. D3RDW AS "D3RDX".
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 N PIC 9(3).
+       PROCEDURE DIVISION USING N.
+           ADD 7 TO N
+           DISPLAY "LIB"
+           GOBACK.
+       END PROGRAM D3RDW.

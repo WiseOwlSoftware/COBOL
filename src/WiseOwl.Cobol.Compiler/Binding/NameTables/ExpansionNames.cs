@@ -72,7 +72,10 @@ internal sealed class ExpansionNames
     internal OoExpansion.Skeleton? SpecifiedSkeleton(string word, string? externalized) =>
         _skeletons.Count == 0 ? null
         : RepositoryNameRule.Answer(externalized is not null, () => SkeletonExternalized(externalized ?? word),
-            () => _skeletons.GetValueOrDefault(NameKeys.Key(word)));
+            () => SkeletonOfWord(word));
+
+    /// <summary>The written parameterized definition whose CLASS-ID or INTERFACE-ID declares <paramref name="word"/>, or null.</summary>
+    internal OoExpansion.Skeleton? SkeletonOfWord(string word) => _skeletons.GetValueOrDefault(NameKeys.Key(word));
 
     /// <summary>Whether a specifier of <paramref name="word"/>, writing the literal <paramref name="externalized"/> or none, names a
     /// written parameterized definition (<see cref="SpecifiedSkeleton"/>). One of the external repository is the importer's answer
