@@ -316,6 +316,10 @@ public struct CheckingFlags
     /// exception-name's checking: a fact of the statement, kept with its checking state because it has the same scope.</summary>
     public bool IdentificationEndsStatement;
 
+    /// <summary>How many functions and methods have arguments under evaluation where EC-DATA-CONVERSION is checked (<see cref="ExceptionEngine.BeginArguments"/>). Zero at the
+    /// start of every statement, as every fact of this value is.</summary>
+    internal int ArgumentDepth;
+
     /// <summary>The executing statement's checking state for the activations its clauses make (<see cref="ExceptionEngine.ClauseChecking"/>); null when it enables nothing. A string
     /// because the name such an activation propagates is chosen at run time.</summary>
     internal string? ClauseChecking;

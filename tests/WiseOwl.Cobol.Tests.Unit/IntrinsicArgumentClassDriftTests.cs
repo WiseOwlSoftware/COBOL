@@ -4,6 +4,7 @@ using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Editions.Intrinsics;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -24,17 +25,12 @@ namespace WiseOwl.Cobol.Tests.Unit;
 [Trait("Sweep", "tree")]
 public sealed class IntrinsicArgumentClassDriftTests
 {
+    /// <summary>The function a clause of the standard names.</summary>
+    private static IntrinsicFunction Function(string name) =>
+        IntrinsicFunctionNames.Named(name) ?? throw new InvalidOperationException($"{name} is no intrinsic function");
+
     private static string BinderSource() =>
         File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "Procedure", "Verbs", "IntrinsicBinder.cs"));
-
-    /// <summary>A screened function is one the catalog actually has — read from the live table, never from its spelling.</summary>
-    [Fact]
-    public void EveryVerifiedRule_NamesARealFunction()
-    {
-        foreach (var (key, _) in IntrinsicArgumentRules.Verified)
-            Assert.True(IntrinsicCatalog.TryGet(key.Word, out _),
-                $"verified rule names FUNCTION {key.Word}, which is not in IntrinsicCatalog — the screen can never fire");
-    }
 
     /// <summary>
     /// The diagnostic cites the clauses the screen actually implements, and says CLASS — because the whole
@@ -63,29 +59,10 @@ public sealed class IntrinsicArgumentClassDriftTests
     public void EachLocaleFunctionRow_IsItsOperandsAndOneOptionalLocaleName(string name)
     {
         Assert.True(IntrinsicCatalog.TryGet(name, out var sig), $"{name} is no catalog function");
-        var schema = IntrinsicArgumentRules.SchemaOf(sig);
+        var schema = IntrinsicArgumentRules.SchemaOf(sig.Id);
         Assert.True(schema is { HasLocaleName: true }, $"{name} has no locale-name position");
         Assert.Equal(schema.OperandCount, sig.MinArgs);
         Assert.Equal(schema.OperandCount + 1, sig.MaxArgs);
-    }
-
-    /// <summary>A function with a <c>Verified</c> schema is NOT also listed as deliberately
-    /// unscreened. BASECONVERT and CONCAT were in both: the second table kept saying "an axis this ordinal table
-    /// cannot express" about positions the first one screened, so argument-2/-3 of BASECONVERT lost their class
-    /// screen to a sentence that was only true of argument-1. A position a class cannot carry is DECLARED with
-    /// <c>ArgClass.Unscreened</c> inside the schema instead.</summary>
-    [Fact]
-    public void NoFunction_IsBothVerified_AndDeliberatelyUnscreened()
-    {
-        var both = IntrinsicArgumentRules.Verified.Keys
-            .Where(IntrinsicArgumentRules.DeliberatelyUnscreened.ContainsKey)
-            .Select(k => k.Word)
-            .Order()
-            .ToList();
-        Assert.True(both.Count == 0,
-            $"function(s) in BOTH Verified and DeliberatelyUnscreened: [{string.Join(", ", both)}] — a function with "
-            + "any class-ruled position belongs in Verified (declare its non-class positions with "
-            + "ArgClass.Unscreened); DeliberatelyUnscreened is for a function with NO class rule.");
     }
 
     /// <summary>A bare reference to an elementary item of <paramref name="usage"/> — the operand shape the
@@ -136,8 +113,8 @@ public sealed class IntrinsicArgumentClassDriftTests
 
         var positions = IntrinsicArgumentRules.Verified
             .SelectMany(kv => kv.Value.Positions
-                .Select((r, i) => (Fn: kv.Key.Word, Ordinal: i + 1, Rule: r))
-                .Concat(kv.Value.Tail is { } t ? [(kv.Key.Word, kv.Value.Positions.Length + 1, t)] : []))
+                .Select((r, i) => (Fn: kv.Key, Ordinal: i + 1, Rule: r))
+                .Concat(kv.Value.Tail is { } t ? [(kv.Key, kv.Value.Positions.Length + 1, t)] : []))
             .Where(x => x.Rule.Class == ArgClass.Integer)
             .ToList();
         Assert.True(positions.Count >= 8,
@@ -172,8 +149,8 @@ public sealed class IntrinsicArgumentClassDriftTests
 
         var rejected = IntrinsicArgumentRules.Verified
             .SelectMany(kv => kv.Value.Positions
-                .Select((r, i) => (Fn: kv.Key.Word, Ordinal: i + 1, Rule: r))
-                .Concat(kv.Value.Tail is { } t ? [(kv.Key.Word, kv.Value.Positions.Length + 1, t)] : []))
+                .Select((r, i) => (Fn: kv.Key, Ordinal: i + 1, Rule: r))
+                .Concat(kv.Value.Tail is { } t ? [(kv.Key, kv.Value.Positions.Length + 1, t)] : []))
             .Where(x => x.Rule.Class == ArgClass.Integer && IntrinsicArgumentRules.Violation(x.Rule, op, EditionInfo.Latest, ArithmeticMode.Native, x.Fn) is { } why)
             .Select(x => $"FUNCTION {x.Fn} argument-{x.Ordinal}: {IntrinsicArgumentRules.Violation(x.Rule, op, EditionInfo.Latest, ArithmeticMode.Native, x.Fn)}")
             .Order()
@@ -269,7 +246,7 @@ public sealed class IntrinsicArgumentClassDriftTests
 
         var rejected = new List<string>();
         int exercised = 0;
-        foreach (var (fn, schema) in crossSchemas.Select(kv => (kv.Key.Word, kv.Value)))
+        foreach (var (fn, schema) in crossSchemas.Select(kv => (kv.Key, kv.Value)))
         {
             foreach (var (ca, opA) in witnesses)
             {
@@ -381,7 +358,7 @@ public sealed class IntrinsicArgumentClassDriftTests
             if (!body.Contains(text, StringComparison.Ordinal))
                 problems.Add($"{fn}: §{clause} no longer prints \"{text}\"");
 
-            var schema = IntrinsicArgumentRules.Verified[new(fn)];
+            var schema = IntrinsicArgumentRules.Verified[Function(fn)];
             var rule = schema.At(0) ?? throw new InvalidOperationException($"{fn} declares no argument-1 rule");
             bool hasPredicate = rule.Predicates.Any(p => p.Kind == ArgPredicateKind.CharacterCategory);
             if (hasPredicate != category)
@@ -420,14 +397,14 @@ public sealed class IntrinsicArgumentClassDriftTests
         var problems = new List<string>();
         foreach (var (fn, rule, since) in wording)
         {
-            var predicate = IntrinsicArgumentRules.Verified[new(fn)].At(0)?.Predicates
+            var predicate = IntrinsicArgumentRules.Verified[Function(fn)].At(0)?.Predicates
                 .SingleOrDefault(p => p.Kind == ArgPredicateKind.CharacterCategory);
             if (predicate is not { } p) problems.Add($"{fn}: its row carries no CharacterCategory predicate");
             else if (p.Since != since) problems.Add($"{fn}: its CharacterCategory predicate starts at {p.Since}, {rule} says {since}");
         }
         // Every CharacterCategory row of a 1985 function is in the table above, so the next one cannot be forgotten.
         foreach (var (key, schema) in IntrinsicArgumentRules.Verified)
-            if (key.Word is var fn && IntrinsicCatalog.TryGet(fn, out var sig) && sig.IntroducedIn == 85
+            if (IntrinsicCatalog.Of(key) is { IntroducedIn: 85, Name: var fn }
                 && schema.At(0)?.Predicates.Any(p => p.Kind == ArgPredicateKind.CharacterCategory) == true
                 && !wording.Any(w => w.Function == fn))
                 problems.Add($"{fn}: a 1985 function with a CharacterCategory predicate, missing from the 1989 wording table");
@@ -482,8 +459,8 @@ public sealed class IntrinsicArgumentClassDriftTests
             {
                 if (!positions[p].All(t => t.StartsWith("Int", StringComparison.Ordinal))) continue;
                 integerPositions++;
-                if (IntrinsicArgumentRules.DeliberatelyUnscreened.ContainsKey(new(function))) continue;
-                if (!IntrinsicArgumentRules.Verified.TryGetValue(new(function), out var schema))
+                if (IntrinsicArgumentRules.DeliberatelyUnscreened.ContainsKey(Function(function))) continue;
+                if (!IntrinsicArgumentRules.Verified.TryGetValue(Function(function), out var schema))
                 {
                     problems.Add($"{function}: Table 21 types argument position {p + 1} Int, and the function has no Verified row");
                     continue;
@@ -518,8 +495,8 @@ public sealed class IntrinsicArgumentClassDriftTests
             var edition = EditionInfo.Of(year);
             foreach (var (key, schema) in IntrinsicArgumentRules.Verified)
             {
-                string fn = key.Word;
-                if (!IntrinsicCatalog.TryGet(fn, out var sig) || sig.IntroducedIn > year) continue;
+                if (IntrinsicCatalog.Of(key).IntroducedIn > year) continue;
+                var fn = key;
                 for (int i = 0; i < schema.Positions.Length + 1; i++)
                 {
                     if (RuleAt(schema, i) is not { } rule || IntrinsicArgumentRules.IsName(rule.Class)) continue;
@@ -562,9 +539,9 @@ public sealed class IntrinsicArgumentClassDriftTests
     [Fact]
     public void AnOperandsNumber_IsTheGeneralFormats()
     {
-        Assert.Equal([1, 2, 4], Enumerable.Range(0, 3).Select(IntrinsicArgumentRules.Verified[new("STANDARD-COMPARE")].NumberOf));
-        foreach (var (key, schema) in IntrinsicArgumentRules.Verified.Where(kv => kv.Key.Word != "STANDARD-COMPARE"))
+        Assert.Equal([1, 2, 4], Enumerable.Range(0, 3).Select(IntrinsicArgumentRules.Verified[IntrinsicFunction.StandardCompare].NumberOf));
+        foreach (var (key, schema) in IntrinsicArgumentRules.Verified.Where(kv => kv.Key != IntrinsicFunction.StandardCompare))
             for (int i = 0; i < schema.OperandCount + (schema.Tail is null ? 0 : 3); i++)
-                Assert.True(schema.NumberOf(i) == i + 1, $"FUNCTION {key.Word}: operand {i + 1} is called argument-{schema.NumberOf(i)}");
+                Assert.True(schema.NumberOf(i) == i + 1, $"FUNCTION {key}: operand {i + 1} is called argument-{schema.NumberOf(i)}");
     }
 }

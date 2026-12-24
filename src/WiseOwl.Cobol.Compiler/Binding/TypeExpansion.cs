@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// clauses share, one screen per restriction (<c>CompositionClause</c>).
 /// <para>It composes over the forest its <see cref="DataBinder"/> owns, so it takes that binder as <see cref="LinkageBinder"/>
 /// does: the edition, the name tables, the uid band and the entry registration stay the binder's, and the description copy
-/// itself is the binder's ONE <c>CopyEntryDescription</c>. Reached as <see cref="DataBinder.Expansion"/>; the
+/// itself is the one <see cref="DescriptionCopier"/>. Reached as <see cref="DataBinder.Expansion"/>; the
 /// <c>ExpandTypes</c> pass and the description completion drive it.</para>
 /// </summary>
 internal sealed class TypeExpansion(DataBinder data)
@@ -64,7 +64,7 @@ internal sealed class TypeExpansion(DataBinder data)
         // §2023:13.18.55.4 GR1 is part of the declaration's description: its group-level SYNCHRONIZED clause is "instead"
         // the clause of its subordinate elementary items, which a TYPE subject copies even though §2023:13.18.57.4 GR1
         // excludes the declaration's own alignment (DataBinder.SynchronizedClause.cs).
-        data.InheritSynchronized(template);
+        data.CompleteSynchronized(template);
         _templateComplete[template] = true;
         return true;
     }
@@ -170,7 +170,7 @@ internal sealed class TypeExpansion(DataBinder data)
         // "shall not be specified for ... a strongly-typed group item"): it reaches an entry that writes the clause and not the record
         // of an EXTERNAL file, whose data is external by §2002:13.16.20.3 GR2b and may be strongly typed.
         bool screenExternalRecord = !DataBinder.InTypeDeclaration(item)
-            && (data.Edition.Edition.Has(2023) ? item.HasExternalAttribute : item.HasExternalClause);
+            && (data.Edition.Edition.StrongTypeRuleReachesEveryExternalRecord ? item.HasExternalAttribute : item.Writes(DataClauseKind.External));
         // VCR 16, the STRENGTH half (§2023:13.16.3 SR13 ¶2; Annex E.2 item 10; the P13 review finding C9): "If the
         // CONSTANT RECORD clause is specified with the EXTERNAL clause, there shall also be a TYPE clause that
         // specifies a STRONGLY typed definition." The declaration-site check (BindEntry) can verify only TYPE
@@ -195,13 +195,13 @@ internal sealed class TypeExpansion(DataBinder data)
 
         // Clone the template's structure in (children / the entry description / the type's root-level 88s)
         // AFTER the flags above. The entry-description copy (§2023:13.18.58.4 GR3 — "all other data description
-        // clauses ... are assumed by data defined using the type-name") shares CopyEntryDescription with the
+        // clauses ... are assumed by data defined using the type-name") shares DescriptionCopier with the
         // SAME AS expansion; scope TypeSubject — §2023:13.18.57.4 GR1 EXCLUDES alignment (contrast §2023:13.18.49.4 GR1,
         // which copies it). The subject's own VALUE wins (§2023:13.18.57.4 GR3 — RawValue ??=).
         if (template.HasSubordinates)
             foreach (var child in template.Children)
                 item.AddMember(CloneItem(child, item));
-        CopyComposedDescription(template, item, DescriptionCopyScope.TypeSubject, $"TYPE '{typeName}'");
+        CopyComposedDescription(template, item, DescriptionReceiver.TypeSubject, $"TYPE '{typeName}'");
         if (screenExternalRecord) ScreenExternalRecordTypes(item);
         // §2023:13.18.57.4 GR3 — "If a VALUE clause is specified in the data description of the subject of the entry,
         // the content of the literal associated with that VALUE clause is used for the initial value associated
@@ -221,7 +221,7 @@ internal sealed class TypeExpansion(DataBinder data)
             // §2023:13.16.3 SR10 — "The VALUE clause shall not be specified for data items of class index, message-tag, object, or
             // pointer": the class is the type declaration's, whose USAGE clause the TYPE clause codes in place.
             if (item.OwnUsage is { } composedUsage && UsageFamilies.AdmitsNoValueLiteral(composedUsage)
-                && data.State.Clauses.ValueClauseWritten.Contains(item))
+                && item.Writes(DataClauseKind.Value))
             {
                 data.Edition.Error(DiagnosticCatalog.ValueOnNonLiteralUsage, $"{valueWhere}: the VALUE clause shall not be specified with "
                     + $"USAGE {UsageFamilies.UsageWord(composedUsage)}, the usage of its type '{typeName}' ({UsageFamilies.NoValueClauseRule(composedUsage, data.Edition.Edition)}; "
@@ -329,7 +329,7 @@ internal sealed class TypeExpansion(DataBinder data)
     /// item 10).</summary>
     private void ScreenExternalConstantRecord(DataItem item, string subject)
     {
-        if (!item.IsConstantRecord || !item.IsDescribedExternal || item.StrongType || data.Edition.DialectLevel < 2023) return;
+        if (!item.IsConstantRecord || !item.IsDescribedExternal || item.StrongType || !data.Edition.Edition.ExternalConstantRecordNeedsStrongType) return;
         data.Edition.Error(DiagnosticCatalog.ConstantRecordRule, $"'{subject}': a CONSTANT RECORD clause specified "
             + "with the EXTERNAL clause requires a TYPE clause naming a STRONGLY typed definition — "
             + (item.TypeName is { } typeName ? $"'{typeName}' is a weak (non-STRONG) typedef" : "the copied description has no TYPE clause")
@@ -374,7 +374,7 @@ internal sealed class TypeExpansion(DataBinder data)
     /// a BASED clause the copy brought in owes (<see cref="ScreenComposedBased"/>); <paramref name="via"/> names the clause. A validation clause
     /// both the subject and the source write is the clause twice in the composed entry, which the general format has once (§2023:13.16.2):
     /// §2023:13.18.57.4 GR3 and GR4 let the subject's own win for VALUE and BASED alone.</summary>
-    private void CopyComposedDescription(DataItem source, DataItem item, DescriptionCopyScope scope, string via)
+    private void CopyComposedDescription(DataItem source, DataItem item, DescriptionReceiver receiver, string via)
     {
         bool wroteBased = item.IsBased;
         if (item.Validation is { } own && source.Validation is { } copied && own.ConflictWith(copied) is { } twice)
@@ -384,7 +384,7 @@ internal sealed class TypeExpansion(DataBinder data)
                 $"the clause '{WrittenSource.Of(twice)}'",
                 data.Edition.Edition.CiteRuleFrom2002("§2002:13.14.1", "§2023:13.16.2", y2014: "§2014:13.16.1"), orderFree: true);
         }
-        data.CopyClauseDescription(source, item, scope);
+        data.CopyClauseDescription(source, item, receiver);
         if (!wroteBased && item.IsBased) ScreenComposedBased(item, via);
     }
 
@@ -460,7 +460,7 @@ internal sealed class TypeExpansion(DataBinder data)
             : subject.Property is not null
                 ? "the PROPERTY clause shall not be specified in the same data description entry as a BASED clause "
                   + $"({data.Edition.Edition.CiteRuleFrom2002("§2002:13.14.2 SR19a", "§2023:13.16.3 SR21a", y2014: "§2014:13.16.2 SR21a")})"
-            : subject.HasExternalClause
+            : subject.Writes(DataClauseKind.External)
                 ? "the EXTERNAL clause shall not be specified in the same data description entry as the BASED "
                   + $"clause ({data.Edition.Edition.CiteRuleFrom2002("§2002:13.14.2 SR5", "§2023:13.16.3 SR5", y2014: "§2014:13.16.2 SR5")})"
             : subject.IsConstantRecord
@@ -489,35 +489,18 @@ internal sealed class TypeExpansion(DataBinder data)
     /// splices a level-1 description under an arbitrary-level subject, and the adjusted levels may exceed 49,
     /// GR2c; TYPE expansion passes 0 — its templates clone level-verbatim, byte-stable).
     ///
-    /// <para>⛔ THE CLAUSES ARE NOT LISTED HERE. This initializer carries only what is NOT a data description
-    /// clause — identity (a fresh Uid, a re-uniquified ClrName), the renumbered level, and the
-    /// <see cref="DescriptionCopyKind.MemberOnly"/> fields the two ENTRY-copy GR-1s exclude but §2023:13.18.58.4 GR1
-    /// reproduces on a subordinate (the name, OCCURS, REDEFINES, a nested TYPE / SAME AS reference, the
-    /// declaration cursor). Every actual clause goes through <c>DataBinder.CopyEntryDescription</c>, the ONE copy,
-    /// so a clause cannot be present in one copier and absent from the other — which is precisely how
-    /// GROUP-USAGE, SYNCHRONIZED and ALIGNED were lost from this one. Scope <c>Entry</c>:
-    /// only §2023:13.18.57.4 GR1's TYPE SUBJECT excludes alignment; a reproduced subordinate carries its own entry's
-    /// clauses whole.</para></summary>
+    /// <para>No clause is listed here. The clauses go through the one <see cref="DescriptionCopier"/>, for a
+    /// <see cref="DescriptionReceiver.Member"/>; the name, the position and OCCURS through its
+    /// <see cref="DescriptionCopier.NewMember"/>; REDEFINES and the INDEXED BY names, which are structure of the copy
+    /// (<see cref="ClauseCarry.Composed"/>), are given below.</para></summary>
     private DataItem CloneItem(DataItem src, DataItem newParent, int levelDelta = 0)
     {
         System.Diagnostics.Debug.Assert(src.TypeRefName is null && src.SameAs is null,
             $"CloneItem: '{src.DisplayName}' still carries a pending TYPE / SAME AS reference — its description was copied before it was complete");
-        var clone = new DataItem
-        {
-            Level = src.Level + levelDelta,
-            DeclaredAt = src.DeclaredAt,
-            CobolName = src.CobolName,
-            WrittenName = src.WrittenName,
-            ClrName = src.ClrName,   // the base name: newParent.AddMember allocates it among the NEW siblings
-            Occurs = src.Occurs,
-            // Clone the OccursSpec — never SHARE it: its Depending / CapacityRegister are RESOLVED per-clone by the
-            // post-build OdoResolve / DynamicResolve, so a shared object would let two clones of the same group type
-            // collide on those fields (D17 risk #1). Copy the declared fields; leave the resolved ones null.
-            OccursSpec = src.OccursSpec is { } os ? DataBinder.CloneOccursSpec(os) : null,
-        };
+        var clone = DescriptionCopier.NewMember(src, src.Level + levelDelta);
         // Every data description CLAUSE of the member's own entry — §2023:13.18.58.4 GR1 ("the subordinate entries
         // are part of the type") / §2023:13.18.49.4 GR2a ("the same names, DESCRIPTIONS, and hierarchy").
-        data.CopyClauseDescription(src, clone, DescriptionCopyScope.Entry);
+        data.CopyClauseDescription(src, clone, DescriptionReceiver.Member);
         clone.RedefinesTargetName = src.RedefinesTargetName;   // a member's REDEFINES is part of the type
         clone.ClonedFrom = src;                                // §2023:8.4.2.2.1 SR4: the definition this copy reproduces
         clone.Uid = data.TakeUid();
@@ -577,7 +560,7 @@ internal sealed class TypeExpansion(DataBinder data)
     /// ordinary (optionally OF/IN-qualified) data-name, enforce the §2023:13.18.49.3 syntax rules, then copy its
     /// data description onto <paramref name="item"/> — the subject "as though the data description identified
     /// by data-name-1 had been coded in place of the SAME AS clause" (GR1), via the ONE
-    /// <c>DataBinder.CopyEntryDescription</c>/<see cref="CloneItem"/> machinery TYPE expansion uses
+    /// <see cref="DescriptionCopier"/> and <see cref="CloneItem"/> machinery TYPE expansion uses
     /// (feedback_one_mechanism_per_job; SAME AS is structurally the TYPE expansion with a DATA-NAME source).
     /// Excluded from the copy per GR1: data-name-1's level-number, name, CONSTANT RECORD, EXTERNAL, GLOBAL,
     /// REDEFINES, and SELECT WHEN (not modeled). Subordinate levels renumber relative to the subject (GR2b/c —
@@ -603,7 +586,7 @@ internal sealed class TypeExpansion(DataBinder data)
     {
         using var _ = data.Edition.At(item);
         var operand = item.SameAs!.Value;
-        var written = data.State.Clauses.SameAsWritten(item);
+        var written = item.Written?.Get<WrittenSameAsClause>()?.DataName1;
         item.SameAs = null;
         // An operand the capture refused (a special register, a reference-modifier, a subscript the edition's own rule refuses)
         // was reported there, before this expansion counted errors; one fault, one verdict: the subject copies nothing and binds as
@@ -757,13 +740,15 @@ internal sealed class TypeExpansion(DataBinder data)
         // ── GR1/GR2: the copy. ──────────────────────────────────────────────────────────────────────────────
         // The entry description (PICTURE/USAGE/SIGN/VALUE/JUSTIFIED/BLANK WHEN ZERO/SYNCHRONIZED + the carried
         // TYPE identity; scope Entry — §2023:13.18.49.4 GR1 does NOT exclude alignment, unlike §2023:13.18.57.4 GR1).
-        // The source as the pipeline has it by now — its §2023:13.16.3 SR9 implied PICTUREs given, its TYPE clauses expanded.
-        // Both hold already inside the pipeline (no-ops there); a subject expanded AHEAD of it for a constant's length
-        // phrase (CompleteDescriptionAhead) may copy a source the pipeline has not reached.
+        // The source's description complete but for what a group hands down as USAGE, GROUP-USAGE and SIGN (GR3 to GR5 below): its
+        // §2023:13.16.3 SR9 implied PICTUREs given, its TYPE clauses expanded, and the SYNCHRONIZED clause of a group it is subordinate to,
+        // which §2023:13.18.55.4 GR1 makes its own. The first two hold already inside the pipeline (no-ops there); a subject expanded
+        // AHEAD of it for a constant's length phrase (CompleteDescriptionAhead) may copy a source the pipeline has not reached.
         SynthesizeImpliedPicturesPass.SynthesizeImpliedPicturesUnder(data, target);
         foreach (var pending in DataItem.SelfAndDescendantsOf(target).Where(t => t.TypeRefName is not null).ToList()) ExpandType(pending);
+        DataBinder.InheritSynchronizedFromGroups(target);
         // §2023:13.16.3 SR12 admits no BASED beside SAME AS; the copy's BASED screen is an error-recovery guard here.
-        CopyComposedDescription(target, item, DescriptionCopyScope.Entry, $"SAME AS '{targetName}'");
+        CopyComposedDescription(target, item, DescriptionReceiver.SameAsSubject, $"SAME AS '{targetName}'");
         data.ScreenComposedLengthClause(item, targetName);
         // GR3/GR5: a USAGE / SIGN clause of a group containing data-name-1 takes effect as though specified
         // for the SUBJECT (nearest enclosing clause, the §2023:13.18.60.4 GR1 discipline; only an ELEMENTARY target
@@ -782,6 +767,7 @@ internal sealed class TypeExpansion(DataBinder data)
                     && (ItemCategory.GroupKindsOf(p) & (GroupKinds.Alphanumeric | GroupKinds.StronglyTyped)) != 0)
                 {
                     item.OwnUsage = au;
+                    DescriptionInheritance.WithdrawImpliedPicture(item, au);
                     // ⛔ THE SAME transform §2023:13.18.60.4 GR1 applies to a subordinate leaf — one method, so this
                     // third acquisition route cannot drift from the other two (a private
                     // copy of the `Binary or Packed or Comp5` hand-list would silently drop every other usage).
@@ -793,7 +779,10 @@ internal sealed class TypeExpansion(DataBinder data)
                     // the walk (it completes only an item with no usage of its own) never repairs.
                     if (item.Pic is null && data.Demand.PictureAsWrittenOf(p) is var groupProfile
                         && (groupProfile.UsageSynthesized || groupProfile.Pending is not PicPending.None))
+                    {
                         groupProfile.GiveTo(item);
+                        data.ValueLiterals.ScreenLiteralsOfAcquiredDescription(item);
+                    }
                     // The clause travels WHOLE: its WITH NO SIGN phrase (§2023:13.18.60.2) is not a separate clause,
                     // so GR3's "as though specified for the subject" carries it too. Recorded, not applied — the
                     // ONE adjudication site (ApplyEffectiveNoSign, from UsageInheritancePass) runs later in the

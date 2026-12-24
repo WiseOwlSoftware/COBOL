@@ -246,7 +246,7 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
         // (§1985:X.1.3.8.2 GR3b.1: "The object in program A if the name is declared in program A"; the GLOBAL file's counter is a
         // global name, §1985:X.4.2.4 GR1, so the nearer program's object is the one referenced), as ReportOf does through
         // Reports.NearestInScope. That nearest program's own count then decides the qualification.
-        if (!data.Edition.Edition.Has(2014))
+        if (!data.Edition.Edition.LinageCounterCountsEveryVisibleFile)
         {
             var own = data.Symbols.Files.OwnFiles.Where(f => f.Linage is not null).Distinct().ToList();
             linageFiles = own.Count > 0 ? own : NearestContainerLevel(linageFiles);

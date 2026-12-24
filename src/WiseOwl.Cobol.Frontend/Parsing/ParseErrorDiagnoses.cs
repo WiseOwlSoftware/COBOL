@@ -449,7 +449,8 @@ internal static class ParseErrorDiagnoses
                 or CobolLexer.GT or CobolLexer.EQUAL or CobolLexer.GREATER or CobolLexer.LESS or CobolLexer.IS or CobolLexer.NOT
                 or CobolLexer.AND or CobolLexer.OR
             && !HasStructuralHint(hints)
-            && ExpressionSymbolPairs.OpenParenthesisAround(fault.Stream, fault.Token) is { Type: CobolLexer.FNARG_LPAREN })
+            && ExpressionSymbolPairs.OpenParenthesisAround(fault.Stream, fault.Token) is { Type: CobolLexer.FNARG_LPAREN } open
+            && !IsInlineArgumentList(fault.Stream, open))
         {
             string later = "A function argument shall be an identifier, a literal, a boolean expression, or an arithmetic expression ({0}), and "
                 + $"'{WrittenSource.Of(fault.Token)}' makes this one a condition";
@@ -1003,20 +1004,27 @@ internal static class ParseErrorDiagnoses
     /// <summary>Whether the failure is at the empty parenthesis pair of an inline method invocation segment —
     /// <c>:: literal-1 ( )</c> (§2023:8.4.3.4.2), with <paramref name="token"/> its '(' or its ')'. The §2023:8.7.4 operator has
     /// no other role (§2023:8.3.5 SR7 makes '::' one lexical unit), so the four default-channel tokens are this format and
-    /// nothing else. literal-1 is a literal token or the constant-name word that spells it (§2023:13.10.3 SR2).
-    /// GROUPING-PAREN-ONLY: a '(' after literal-1 is always the plain token — the lexer retypes a '(' to
-    /// FNARG_LPAREN only after <c>FUNCTION</c> function-name (§2023:8.4.3.2.3 SR6) and to REF_LPAREN only after a word that
-    /// could name a data item and does not follow '::' (<c>OnDefaultLParen</c>), and literal-1 is neither (the same
-    /// reasoning as <c>InvocationSite.OfInlineSegment</c>).</summary>
+    /// nothing else. The '(' after literal-1 is the argument-list parenthesis FNARG_LPAREN (<c>CobolLexerBase.OnDefaultLParen</c>).</summary>
     private static bool IsEmptyInlineArgumentList(ITokenStream stream, IToken token)
     {
-        var open = token.Type == CobolLexer.LPAREN ? token
-            : token.Type == CobolLexer.RPAREN ? TokenSpan.PreviousDefault(stream, token.TokenIndex) : null;
-        if (open?.Type != CobolLexer.LPAREN || TokenSpan.NextDefault(stream, open.TokenIndex)?.Type != CobolLexer.RPAREN)
-            return false;
+        var open = token.Type == CobolLexer.FNARG_LPAREN ? token
+            : token.Type == CobolLexer.FNARG_RPAREN ? TokenSpan.PreviousDefault(stream, token.TokenIndex) : null;
+        return open?.Type == CobolLexer.FNARG_LPAREN && TokenSpan.NextDefault(stream, open.TokenIndex)?.Type == CobolLexer.FNARG_RPAREN
+            && IsInlineArgumentList(stream, open);
+    }
+
+    /// <summary>Whether the argument-list parenthesis <paramref name="open"/> is an inline method invocation's and not a function's: before it stands literal-1, a
+    /// literal token or the constant-name word that spells one (§2023:13.10.3 SR2), or a concatenation of those (§2023:8.8.3), and before that the '::'.</summary>
+    private static bool IsInlineArgumentList(ITokenStream stream, IToken open)
+    {
         var name = TokenSpan.PreviousDefault(stream, open.TokenIndex);
-        return name is not null && name.Type is not (CobolLexer.LPAREN or CobolLexer.RPAREN)
-            && TokenSpan.PreviousDefault(stream, name.TokenIndex)?.Type == CobolLexer.COLONCOLON;
+        while (name is not null)
+        {
+            var before = TokenSpan.PreviousDefault(stream, name.TokenIndex);
+            if (before?.Type != CobolLexer.AMPERSAND) return before?.Type == CobolLexer.COLONCOLON;
+            name = TokenSpan.PreviousDefault(stream, before.TokenIndex);
+        }
+        return false;
     }
 
     // ── The CORRESPONDING formats' one receiving item ──

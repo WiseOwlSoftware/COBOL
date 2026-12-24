@@ -27,7 +27,7 @@ internal static class StatementForms
     /// <summary>Every form, in the order of the test list.</summary>
     public static readonly IReadOnlyList<StatementForm> All =
     [
-        .. Moves(), .. Arithmetic(), .. SizeErrors(), .. Strings(), .. Sets(), .. Control(), .. Arguments(), .. Activations(), .. Storage(), .. SequentialFiles(), .. RelativeFiles(), .. OpenAndClose(),
+        .. Moves(), .. Arithmetic(), .. SizeErrors(), .. Strings(), .. Sets(), .. Control(), .. Arguments(), .. ArgumentContents(), .. Activations(), .. Storage(), .. SequentialFiles(), .. RelativeFiles(), .. OpenAndClose(),
         .. Sorts(), .. Reports(),
     ];
 
@@ -197,6 +197,34 @@ internal static class StatementForms
         new("INVOKE-IN-LINE", "MOVE CLS :: \"N\" (TR(1)) TO A", Arg(1), Shows("in-N1"), Num("A", 1)),
     ];
 
+    /// <summary>An argument whose own content meets the condition: <c>BN</c> is the byte of a character that has none in the operation's cells, and 2 in the others. No function is in the
+    /// argument, so the run time alone knows the condition.</summary>
+    private static IEnumerable<StatementForm> ArgumentContents()
+    {
+        static Step Content(StatementRule own) => new Meets(new("EC-DATA-CONVERSION", Fatal: false, Rules.DataConversion) { Own = own }, static _ => { });
+        Step content = Content(StatementRule.Argument);
+        const string provoke = "MOVE \"€\" TO BX";
+        return
+        [
+            new("MOVE-CONTENT-ARGUMENT", "MOVE TR(BN + 1) TO A B(TR(1))", content, F(3, Rules.MoveSender), Num("A", 3), Sub(1, Rules.MoveReceiver), Num("B1", 3)) { Provoke = provoke },
+            new("COMPUTE-CONTENT-ARGUMENT-INTRINSIC", "COMPUTE A = FUNCTION ABS(BN) + TR(1)", content, F(1, Rules.InitialEvaluation), Num("A", 3)) { Provoke = provoke },
+            new("COMPUTE-CONTENT-ARGUMENT-SIZE-ERROR", "COMPUTE A = FUNCTION ABS(BN) + 1 ON SIZE ERROR DISPLAY \"SE\" NOT ON SIZE ERROR DISPLAY \"NSE\" END-COMPUTE",
+                content, Num("A", 3), new NotPhrase("NSE")) { Provoke = provoke, Rule = StatementRule.SizeErrorPhrase },
+            new("STRING-CONTENT-ARGUMENT", "STRING \"s\" FUNCTION CHAR(BN + 64) DELIMITED BY SIZE INTO S ON OVERFLOW DISPLAY \"OV\" NOT ON OVERFLOW DISPLAY \"NOV\" END-STRING",
+                content, Set("S", "sA------"), new NotPhrase("NOV")) { Provoke = provoke },
+            new("DISPLAY-CONTENT-ARGUMENT", "DISPLAY \"d\" FUNCTION CHAR(BN + 64)", content, Shows("dA")) { Provoke = provoke },
+            new("IF-CONTENT-ARGUMENT", "IF FUNCTION ABS(BN) = 2 DISPLAY \"THEN\" ELSE DISPLAY \"ELSE\" END-IF", content, Shows("THEN")) { Provoke = provoke },
+            new("EVALUATE-CONTENT-ARGUMENT", "EVALUATE FUNCTION ABS(BN) WHEN 2 DISPLAY \"W2\" WHEN OTHER DISPLAY \"WO\" END-EVALUATE", content, Shows("W2")) { Provoke = provoke },
+            new("PERFORM-UNTIL-CONTENT-ARGUMENT", "PERFORM UNTIL FUNCTION ABS(BN) > A DISPLAY \"body\" MOVE 1 TO A END-PERFORM",
+                new Until([content], w => w.Number("A") < 2, [Shows("body"), Num("A", 1)])) { Provoke = provoke },
+            new("INVOKE-IN-LINE-CONTENT", "MOVE CLS :: \"N\" (BN + 1) TO A", content, Shows("in-N3"), Num("A", 3)) { Provoke = provoke },
+            new("CALL-CONTENT", "CALL \"SUBP\" USING BY CONTENT E(BN) BY REFERENCE B(TR(2)) NOT ON EXCEPTION DISPLAY \"NOE\" END-CALL",
+                Content(StatementRule.Call), Sub(2, Rules.CallArguments), Shows("in-SUBP2"), Add("B2", 1), new NotPhrase("NOE")) { Rule = StatementRule.Call, Provoke = provoke },
+            new("INVOKE-CONTENT", "INVOKE CLS \"M\" USING E(BN) B(TR(2))",
+                Content(StatementRule.Invoke), Sub(2, Rules.InvokeArguments), Shows("in-M2"), Add("B2", 1)) { Rule = StatementRule.Invoke, Provoke = provoke },
+        ];
+    }
+
     private static IEnumerable<StatementForm> Activations()
     {
         static OperationCondition NotFound(string? phrase) => new("EC-PROGRAM-NOT-FOUND", Fatal: true, Rules.ProgramNotFound) { Phrase = phrase, PhraseRule = Rules.CallExceptionPhrase };
@@ -345,8 +373,22 @@ internal static class StatementForms
                 $"the {verb} statement's rule goes on with the next report item after a nonfatal condition, and the rules of RESUME and of a WHEN phrase leave the statement"),
             new(_ => true, "whether the line of an interrupted item is presented is not said", ["LC"]),
         ];
+        // The function whose argument meets the condition has no value, so its item is not presented. Of one that meets a condition itself the value stands, and whether the item is presented is not said.
+        static OpenResult Value(int position, string item) => new(c => c.Point == new Point(PointKind.Raises, position), "whether an item is presented whose operand's function met the condition is not said", [item]);
+        const string count = "MOVE LINE-COUNTER OF RS TO LC MOVE CNT TO C TERMINATE RS CLOSE RSF";
+        (string, Action<World>) sum = ("OPEN OUTPUT RSF INITIATE RS", static w => w["C"] = "00");
         return
         [
+            new("GENERATE-ARGUMENTS", "GENERATE DTS",
+                new ReportItem([Arg(1), F(2, Rules.PresentWhen), Add("LC", 1)]), Add("LC", 1), new ReportItem([Arg(3), F(4, Rules.LeftToRight)]), new ReportItem([F(5, Rules.LeftToRight)]))
+            {
+                Rule = StatementRule.Generate, Open = [Open("GENERATE")[0], Value(2, "LC")], Arrange = sum, Settle = (count, static _ => { }),
+            },
+            new("GENERATE-SUM-ARGUMENT", "GENERATE DTT",
+                new ReportItem([Arg(1), F(2, Rules.SumAddends), Add("C", 2)]), Add("C", 10), Add("LC", 1))
+            {
+                Rule = StatementRule.Generate, Open = [Open("GENERATE")[0], Value(2, "C")], Arrange = sum, Settle = (count, static _ => { }),
+            },
             new("GENERATE", "GENERATE DTL", new ReportItem([Sub(1, Rules.LeftToRight)]), new ReportItem([Sub(2, Rules.LeftToRight)]))
             {
                 Rule = StatementRule.Generate, Open = Open("GENERATE"), Arrange = ("OPEN OUTPUT RPF INITIATE RP", static _ => { }), Settle = ("TERMINATE RP CLOSE RPF", static _ => { }),

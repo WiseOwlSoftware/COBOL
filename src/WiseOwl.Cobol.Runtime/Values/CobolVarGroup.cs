@@ -69,6 +69,18 @@ public sealed record CobolVarGroup([property: GeneratedCodeCallable] string Fixe
     /// zero-length component string; only this tells them apart.</summary>
     public bool HasDyn(int i) => (uint)i < (uint)Components.Length && !Components[i].Absent;
 
+    /// <summary>The occurrences in use of the group's OCCURS DEPENDING table, stated when its occurrences share bytes
+    /// (<see cref="GroupAtom.Packed"/>), for the length of the image then does not tell them (one occurrence and two of 4 bits are one byte each); null
+    /// otherwise.</summary>
+    internal int? TableOccurrences { get; private init; }
+
+    /// <summary>This carrier, the DEPENDING operand's value stated (§2023:14.6.9.1).</summary>
+    [GeneratedCodeCallable]
+    public CobolVarGroup WithOccurrences(int occurrences) => this with { TableOccurrences = occurrences };
+
+    /// <summary>The space-filled element of the receiving table at component <paramref name="i"/> (<see cref="VarComponent.Blank"/>), or null.</summary>
+    private CobolVarGroup? BlankAt(int i) => (uint)i < (uint)Components.Length ? Components[i].Blank : null;
+
     /// <summary>Component <paramref name="i"/>'s occurrence carriers when it is a NESTED component — a carried
     /// dynamic-capacity table of variable-length group elements — else null.</summary>
     public CobolVarGroup[]? ElementsAt(int i) => HasDyn(i) ? Components[i].Elements : null;
@@ -132,27 +144,31 @@ public sealed record CobolVarGroup([property: GeneratedCodeCallable] string Fixe
     /// §2023:8.5.1.12.3 matches corresponding tables only "when the byte length of their elements is equal"). A component
     /// the sender did not carry is in the receiving group's EXCESS part: §2023:14.9.25.4 GR9b sends it to
     /// §2023:14.6.9.4, where "the current capacity of the dynamic table is unaffected, and each element of the dynamic
-    /// table is space-filled" — in the element's own <paramref name="unit"/>, so a NATIONAL element holds the national
+    /// table is space-filled". Those elements and the ones a recreation adds up to the minimum capacity are filled
+    /// in the element's own <paramref name="unit"/>, so a NATIONAL element holds the national
     /// space (the pair 00, 20), never the byte 0x20 twice, which is U+2020. <paramref name="store"/>
     /// distributes one occurrence's image into a freshly seeded element.</summary>
     [GeneratedCodeCallable]
     public void StoreTableComponent<T>(int i, CobolDynTable<T> table, int elementWidth, int unit, Func<T, string, T> store)
     {
-        if (HasDyn(i)) table.FromCurrentImage(Dyn(i), elementWidth, store);
-        else table.SpaceFillElements(NationalImage.SpacesFor(elementWidth, unit), store);
+        string blank = BlankAt(i)?.Fixed ?? NationalImage.SpacesFor(elementWidth, unit);
+        if (HasDyn(i)) table.FromCurrentImage(Dyn(i), elementWidth, blank, store);
+        else table.SpaceFillElements(blank, store);
     }
 
     /// <summary>Store component <paramref name="i"/> — a NESTED component, a table whose elements are variable-length
     /// groups — into <paramref name="table"/>: carried, the table is RECREATED from the sender's
     /// occurrence carriers, each stored into its element by <paramref name="store"/> (§2023:14.6.9.2: "Correspondingly
-    /// numbered elements are moved according to the rules of the MOVE statement"), the FROM minimum filled from the empty
-    /// carrier; not carried, it is in the GR9b excess part and §2023:14.6.9.4 space-fills each element at an unaffected
-    /// capacity — the empty carrier, which GR9b's own steps space-fill.</summary>
+    /// numbered elements are moved according to the rules of the MOVE statement"), the FROM minimum filled from the space-filled
+    /// element; not carried, it is in the GR9b excess part and §2023:14.6.9.4 space-fills each element at an unaffected
+    /// capacity. The space-filled element is <see cref="VarComponent.Blank"/>, or the empty carrier, every position of which is
+    /// stored as a space.</summary>
     [GeneratedCodeCallable]
     public void StoreGroupTableComponent<T>(int i, CobolDynTable<T> table, Func<T, CobolVarGroup, T> store)
     {
-        if (HasDyn(i)) table.Recreate(ElementCarriersAt(i), Empty, store);
-        else table.SpaceFillElements(Empty, store);
+        var blank = BlankAt(i) ?? Empty;
+        if (HasDyn(i)) table.Recreate(ElementCarriersAt(i), blank, store);
+        else table.SpaceFillElements(blank, store);
     }
 
     /// <summary><see cref="StoreGroupTableComponent{T}"/> with the state the store needs handed to it, so the emitted store is a static lambda that captures nothing (a record
@@ -160,8 +176,9 @@ public sealed record CobolVarGroup([property: GeneratedCodeCallable] string Fixe
     [GeneratedCodeCallable]
     public void StoreGroupTableComponent<T, TState>(int i, CobolDynTable<T> table, TState state, Func<T, CobolVarGroup, TState, T> store)
     {
-        if (HasDyn(i)) table.Recreate(ElementCarriersAt(i), Empty, (element, carrier) => store(element, carrier, state));
-        else table.SpaceFillElements(Empty, (element, carrier) => store(element, carrier, state));
+        var blank = BlankAt(i) ?? Empty;
+        if (HasDyn(i)) table.Recreate(ElementCarriersAt(i), blank, (element, carrier) => store(element, carrier, state));
+        else table.SpaceFillElements(blank, (element, carrier) => store(element, carrier, state));
     }
 
     /// <summary>The window a NESTED variable-length group occupies inside this carrier:

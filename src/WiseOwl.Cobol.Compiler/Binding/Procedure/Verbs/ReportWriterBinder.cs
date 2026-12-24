@@ -140,24 +140,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
                 foreach (var f in ln.Fields)
                 {
                     BindPresentWhen(f.PresentWhenCtxs, f.PresentWhen, f.PresentCounters, Bind);
-                    // §2023:13.18.64.2 writes FROM/BY as plain arithmetic-expression-1/-2, and the RW VARYING is on NEITHER
-                    // index clause's list (§2023:13.18.38.3 SR7 names only PERFORM's and SEARCH's VARYING; §2023:13.18.60.3 SR10
-                    // names no VARYING) — so both screens apply. A counter's expressions may name the
-                    // counters of the entries above it, and its BY the counters of its own entry (§2023:13.18.64.3 SR3),
-                    // so each binds with exactly those in scope — once, whichever field reaches the counter first.
-                    foreach (var use in f.Varyings)
-                    {
-                        var v = use.Counter;
-                        if (v.Bound) continue;
-                        v.Bound = true;
-                        using var at = ctx.Edition.At(v.Entry);
-                        // (A FROM naming a counter of its own clause is §2023:13.18.64.3 SR3's prohibition, reported ONCE per
-                        // written entry by ScreenReportVaryingClauses; it binds in the same scope so the refusal is
-                        // not followed by a second, misleading "not defined".)
-                        ctx.Refs.VaryingScope = ScopeOf(v.Enclosing.Concat(v.Group));
-                        if (v.FromCtx is { } fc) v.From = PerEvaluation(() => host.Expr.BindExpr(fc));
-                        if (v.ByCtx is { } bc) v.By = PerEvaluation(() => host.Expr.BindExpr(bc));
-                    }
+                    BindCounters(f.Varyings);
                     // The field's operands see every counter in scope at the field (SR2).
                     ctx.Refs.VaryingScope = ScopeOf(f.Varyings.Select(u => u.Counter));
                     BindSourceOperands(r, f.Sources, f.PrintItem);
@@ -173,6 +156,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
         {
             if (o.Sum is not null) continue;
             BindPresentWhen(o.PresentWhenCtxs, o.PresentWhen, o.PresentCounters, Bind);
+            BindCounters(o.Varyings);
             ctx.Refs.VaryingScope = ScopeOf(o.Varyings.Select(u => u.Counter));
             if (o.Source is not null) BindSourceOperands(r, [o.Source]);
             ctx.Refs.VaryingScope = null;
@@ -180,6 +164,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
         foreach (var s in r.Sums)
         {
             BindPresentWhen(s.PresentWhenCtxs, s.PresentWhen, s.PresentCounters, Bind);
+            BindCounters(s.Varyings);
             // SUM addends (§2023:13.18.54.3 SR5). An addend written as identifier-1 is an
             // ORDINARY IDENTIFIER (§2023:8.4.3.1.2 Format 2, qualified-data-name-with-subscripts), so its VALUE
             // is bound HERE, through the same `BindExpr` a procedure-division reference takes — which is
@@ -187,6 +172,9 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
             // subscript may be an arithmetic expression or an index-name, and neither has a value at data
             // bind. A REJECTED addend is skipped: its rule has already been named, and re-binding it would
             // report the same words twice under a second clause.
+            // A subscript of an addend sees every counter in scope at the entry (§2023:13.18.64.3 SR2, §2023:13.18.64.4 GR4). An addend
+            // that is a counter, or computes with one, is refused already (ReportSumResolver: §2023:13.18.54.3 SR5, SR6).
+            ctx.Refs.VaryingScope = ScopeOf(s.Varyings.Select(u => u.Counter));
             // ⛔ THE CLAUSE IS ONE OPERATION OF NATIVE OR STANDARD ARITHMETIC (§2002:8.8.1.3 names "the SUM clause"): decided
             // over every addend, the rolled ones' source operands included, before any binds, so the addends bind and the emitter's
             // addition renders under the one arithmetic.
@@ -207,11 +195,35 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
                         using var at = ctx.Edition.At(a.Ctx);
                         a.Value = PerEvaluation(() => host.Expr.BindExpr(a.Ctx));
                     }
+            ctx.Refs.VaryingScope = null;
             // The SUM clause's own ROUNDED phrase (§2023:13.18.54.2's trailing rounded-phrase) — §2023:13.18.54.4 GR4
             // computes the counter's delivery to the printable item "according to the general rules for the
             // COMPUTE statement with the ROUNDED phrase". Same §2023:14.7.4 reader as SOURCE's.
             s.Rounding = host.Expr.RoundingOf(s.Rounded);
         }
+    }
+
+    /// <summary>Bind the FROM and BY of the counters among <paramref name="uses"/> that nothing has bound yet: each counter once,
+    /// whichever reader of it comes first (a printable field, an unprintable entry's occurrence, a sum counter or a PRESENT WHEN
+    /// chain). §2023:13.18.64.2 writes them as plain arithmetic-expression-1 and -2, and the report writer's VARYING is on neither
+    /// index clause's list (§2023:13.18.38.3 SR7 names only PERFORM's and SEARCH's VARYING; §2023:13.18.60.3 SR10 names no VARYING),
+    /// so both screens apply. They may name the counters of the entries above, and a BY those of its own entry
+    /// (§2023:13.18.64.3 SR3), so each binds with exactly those in scope. The scope is left empty.</summary>
+    private void BindCounters(IEnumerable<ReportVaryingUse> uses)
+    {
+        foreach (var v in uses.Select(u => u.Counter))
+        {
+            if (v.Bound) continue;
+            v.Bound = true;
+            using var at = ctx.Edition.At(v.Entry);
+            // (A FROM naming a counter of its own clause is §2023:13.18.64.3 SR3's prohibition, reported ONCE per written entry by
+            // ScreenReportVaryingClauses; it binds in the same scope so the refusal is not followed by a second, misleading
+            // "not defined".)
+            ctx.Refs.VaryingScope = ScopeOf(v.Enclosing.Concat(v.Group));
+            if (v.FromCtx is { } fc) v.From = PerEvaluation(() => host.Expr.BindExpr(fc));
+            if (v.ByCtx is { } bc) v.By = PerEvaluation(() => host.Expr.BindExpr(bc));
+        }
+        ctx.Refs.VaryingScope = null;
     }
 
     /// <summary>Bind a PRESENT WHEN chain (§2023:13.18.41.2 Format 1), each condition with the VARYING counters it may name:
@@ -221,6 +233,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
     private void BindPresentWhen(List<Core.ConditionContext> ctxs, List<BoundCondition> bound,
         IReadOnlyList<ReportVaryingUse> counters, Func<Core.ConditionContext, BoundCondition> Bind)
     {
+        BindCounters(counters);
         foreach (var c in ctxs)
         {
             var written = WrittenOn(c);
@@ -642,7 +655,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
     /// <para>The message cites the rule of the edition compiled: <paramref name="rule"/> holds the verb's
     /// rule in each edition that has it.</para></summary>
     private BoundStatement? RejectContainedReportFile(ReportModel report, string where, ContainedReportRule rule) =>
-        ctx.Edition.Edition.Has(2002) && ctx.Data.State.Reports.Depth(report) > 0 && report.File is { IsGlobal: false } file
+        ctx.Edition.Edition.ContainedReportNeedsGlobalFile && ctx.Data.State.Reports.Depth(report) > 0 && report.File is { IsGlobal: false } file
             ? BoundRejected.Report(ctx.Edition, DiagnosticCatalog.ContainedReportFileNotGlobal,
                 $"{where}: report '{report.DisplayName}' is defined in a containing program and its file description entry "
                 + $"'{file.DisplayName}' does not contain a GLOBAL clause; the file description entry associated with a "
@@ -660,7 +673,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
         public static readonly ContainedReportRule GenerateGroup = new("§2002:14.8.15.2 SR3", "§2014:14.9.15.2 SR3", "§2023:14.9.16.3 SR3");
 
         /// <summary>The rule's citation in <paramref name="edition"/> as a message prints it (<c>EditionInfo.CiteRule</c>), from COBOL-2002 on (the check runs from 2002 alone).</summary>
-        public string In(WiseOwl.Cobol.Editions.EditionInfo edition) => edition.Has(2002)
+        public string In(WiseOwl.Cobol.Editions.EditionInfo edition) => edition.ContainedReportNeedsGlobalFile
             ? edition.CiteRule(Y2002, Y2023, Y2002, Y2014)
             : throw new InvalidOperationException("the contained-report file rule begins at COBOL-2002 (kb/Work PB5080)");
     }

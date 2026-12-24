@@ -251,7 +251,7 @@ internal sealed class ReportNames(ElementEntries entries, ReportScope reports, A
     internal List<ReportSumFamily> SumCounterOperand85(WrittenDataName operand)
     {
         var (name, qualifiers) = operand;
-        return dialectLevel < 2002 && SumCountersNamed(name, qualifiers, null) is { } matches ? matches.ConvertAll(m => m.Family) : [];
+        return !DialectBehaviors.IsActive(DialectBehavior.SumDataNameRules, dialectLevel) && SumCountersNamed(name, qualifiers, null) is { } matches ? matches.ConvertAll(m => m.Family) : [];
     }
 
     /// <summary>The VARYING counter in scope the word names (ISO §2023:13.18.64.4 GR3/GR4 — "this allows data-name-1 to be used as a

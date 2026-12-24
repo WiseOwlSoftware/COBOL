@@ -53,6 +53,9 @@ public sealed class ReceivingReferences
     /// from where this record starts, was referenced as a receiving item.</summary>
     public bool Within(int from, int to) => _scope.Within(_base + from, _base + to);
 
+    /// <summary><see cref="Within"/> for the bits [<paramref name="from"/>, <paramref name="to"/>), of an item that shares its bytes.</summary>
+    internal bool WithinBits(int from, int to) => _scope.WithinBits(_base * (long)Scope.BitsPerPosition + from, _base * (long)Scope.BitsPerPosition + to);
+
     /// <summary>This record from storage position <paramref name="offset"/> of the formal on: the positions of one of its
     /// fixed-length tables or table elements, whose own storage starts there (fixed material: no component of its own).</summary>
     public ReceivingReferences From(int offset) => offset == 0 ? this : new(_scope, _base + offset, NoComponents);
@@ -80,7 +83,13 @@ public sealed class ReceivingReferences
     /// number.</summary>
     internal sealed class Scope
     {
+        internal const int BitsPerPosition = 8;
+
         private bool[] _marks;
+
+        /// <summary>The bits the stores into bit items reached, null until there is one: such a store does not reach the other items of its byte
+        /// (§2023:8.5.1.6.3).</summary>
+        private bool[]? _bits;
         private Dictionary<(long Ordinal, long Occurrence), Scope>? _elements;
 
         internal Scope(int width) => _marks = new bool[width];
@@ -88,7 +97,17 @@ public sealed class ReceivingReferences
         /// <summary>Record a receiving reference to the <paramref name="width"/> positions from <paramref name="at"/> of
         /// the scope <paramref name="path"/> leads to: pairs of (component ordinal, one-based occurrence number), outermost
         /// first; empty for this scope itself.</summary>
-        internal void Mark(ReadOnlySpan<long> path, long at, int width)
+        internal void Mark(ReadOnlySpan<long> path, long at, int width) => Mark(ref Reached(path)._marks, at, width);
+
+        /// <summary><see cref="Mark(ReadOnlySpan{long}, long, int)"/> of a bit item: the <paramref name="bits"/> bits from bit <paramref name="at"/>.</summary>
+        internal void MarkBits(ReadOnlySpan<long> path, long at, int bits)
+        {
+            var scope = Reached(path);
+            scope._bits ??= [];
+            Mark(ref scope._bits, at, bits);
+        }
+
+        private Scope Reached(ReadOnlySpan<long> path)
         {
             var scope = this;
             for (int i = 0; i + 1 < path.Length; i += 2)
@@ -98,21 +117,30 @@ public sealed class ReceivingReferences
                 if (!elements.TryGetValue(key, out var inner)) elements[key] = inner = new Scope(0);
                 scope = inner;
             }
-            scope.Mark(at, width);
+            return scope;
         }
 
-        private void Mark(long at, int width)
+        private static void Mark(ref bool[] marks, long at, int width)
         {
             long lo = Math.Max(0, at), hi = at + width;
             if (lo >= hi) return;
-            if (hi > _marks.Length) Array.Resize(ref _marks, (int)hi);
-            _marks.AsSpan((int)lo, (int)(hi - lo)).Fill(true);
+            if (hi > marks.Length) Array.Resize(ref marks, (int)hi);
+            marks.AsSpan((int)lo, (int)(hi - lo)).Fill(true);
         }
 
-        internal bool Within(int from, int to)
+        /// <summary>A store reached one of the positions [<paramref name="from"/>, <paramref name="to"/>) or a bit in them.</summary>
+        internal bool Within(long from, long to) =>
+            Marked(_marks, from, to) || Marked(_bits, from * BitsPerPosition, to * BitsPerPosition);
+
+        /// <summary>A store reached one of the bits [<paramref name="from"/>, <paramref name="to"/>) or a whole position that holds one.</summary>
+        internal bool WithinBits(long from, long to) =>
+            Marked(_bits, from, to) || Marked(_marks, from / BitsPerPosition, (to + BitsPerPosition - 1) / BitsPerPosition);
+
+        private static bool Marked(bool[]? marks, long from, long to)
         {
-            int lo = Math.Max(0, from), hi = Math.Min(_marks.Length, to);
-            return lo < hi && _marks.AsSpan(lo, hi - lo).Contains(true);
+            if (marks is null) return false;
+            long lo = Math.Max(0, from), hi = Math.Min(marks.Length, to);
+            return lo < hi && marks.AsSpan((int)lo, (int)(hi - lo)).Contains(true);
         }
 
         internal bool AnyElementOf(int from, int to)

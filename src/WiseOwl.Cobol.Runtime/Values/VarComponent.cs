@@ -34,6 +34,11 @@ public readonly record struct VarComponent(string Content, CobolVarGroup[]? Elem
     /// §2023:14.6.9.4 space-fills at an unaffected capacity.</summary>
     internal static readonly VarComponent NotCarried = new("") { Absent = true };
 
+    /// <summary>The space-filled element of a receiving table whose elements are groups that hold national items, as a carrier in the element's
+    /// shape, else null. The conversion that builds a carrier in the receiver's shape states it (<see cref="VarGroupGeometry.Blanks"/>),
+    /// because the receiving store knows an element's width and not where its national positions are.</summary>
+    internal CobolVarGroup? Blank { get; init; }
+
     /// <summary>True for <see cref="NotCarried"/>.</summary>
     internal bool Absent { get; init; }
 

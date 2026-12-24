@@ -3,6 +3,6 @@
  "rule-digest": "134f7890caae",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Lowering/Emit/SendingRef.cs#SendingRefRules; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#NumericRenderer",
- "test-ref": "conformance:cases/14.5.12@2002-Condition-handling/2002-GR-14_5_12_2-2; conformance:cases/14.6.13.2-Incompatible-data/pb66_float_edited_algebraic_and_checking; conformance:cases/14.6.13.2-Incompatible-data/pb835_numvalc_locale_grouping",
+ "test-ref": "conformance:cases/14.5.12@2002-Condition-handling/2002-GR-14_5_12_2-2; conformance:cases/14.6.13.2-Incompatible-data/pb66_float_edited_algebraic_and_checking; conformance:cases/14.6.13.2-Incompatible-data/pb835_numvalc_locale_grouping; conformance:cases/14.6.13.2-Incompatible-data/pb8597_by_content_edited_argument",
  "notes": "§2014:14.6.12.2 GR4. A de-editing MOVE of content no editing could produce raises EC-DATA-INCOMPATIBLE (CAUGHT in 2002-GR-14_5_12_2-2), fixed and floating-point forms (pb66)."
 }

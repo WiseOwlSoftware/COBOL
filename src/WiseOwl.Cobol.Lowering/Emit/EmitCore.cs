@@ -260,6 +260,14 @@ internal readonly record struct NumX(EmitExpr Node, int Scale, bool Dec = false,
             "an exact intermediate (NumX.Wide, NumX.Exact) is settled inside NumericRenderer and is not a carrier a consumer dispatches on (kb/Work PB1900, PB4575)")
         : U ? NumXCarrier.UnsignedWide : Dec ? NumXCarrier.Sdidi : Real ? NumXCarrier.Binary64 : NumXCarrier.Scaled;
 
+    /// <summary>The value read from the local <paramref name="hold"/> keeps its node in. One carried with its operands' precision (<see cref="WithPrecision"/>) is kept as that pair.</summary>
+    public NumX Held(EmitBuilder b, Func<EmitExpr, EmitExpr> hold)
+    {
+        if (WithPrecision is not { } pair) return this with { Node = hold(NumValue.Held(b, this)) };
+        var both = hold(pair);
+        return this with { Node = NumNodes.Shared.DecWithPrecisionValue(both), WithPrecision = both };
+    }
+
     /// <summary>The value's facts without its node (<see cref="NumShape"/>).</summary>
     public NumShape Shape => new(Scale, Dec, Real, U, Approximate, Digits, Wide, Precision, Exact);
 }

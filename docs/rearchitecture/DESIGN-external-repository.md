@@ -1488,6 +1488,11 @@ IS the externalized name under `ExternalizedNames`' fold (DOC-A.1-68).
 4. None → REPO-1; the prototype is not registered (a CALL, CANCEL or CALL … AS through it is COBOL1760, whose sentence says the word is declared but unanswered — `CallBinder.ResolvePrototype` — not that it is undeclared).
 `ProgramPrototype.Signature` is non-nullable (every prototype is resolved with a signature, c) included). The CALL it
 binds is the existing one (§4.2), describing its operands when the callee is compiled elsewhere.
+A CALL or CANCEL through the prototype locates that ONE program, not its name in the scope of the calling program: it passes
+`ProgramPrototype.ScopePath`, the path of the program that directly contains the named one, as the run-time table's `callerPath`. The path is
+empty for an outermost program, so a contained or COMMON program of the same name is never reached (GR10 a), and it is the container's path for
+a containing definition that is itself contained (§2023:8.4.6.8). `CALL literal-1 AS program-prototype-name-1` calls the program the LITERAL reaches
+(§2023:14.9.4.4 GR3b); the call counts as one of the prototype's own definition only when `BinderDriver.ProgramVisibleFrom` reaches that definition.
 
 ### 8.3 Function specifier (SR10, GR11) — determination D-R3
 GR11 reads literally, keyed by EXTERNALIZED NAME: a) "if the externalized name of the function prototype is the
@@ -1581,7 +1586,8 @@ definition, §6.4) and are not built.
 Unchanged: a REPOSITORY paragraph lives only in an outermost program, a function, a class or an interface
 (§2023:12.3.3), and §2023:12.3.4 GR1 makes its entries "apply to each directly or indirectly contained source unit". Resolution
 runs once per paragraph in the outermost element's bind; contained units inherit the RESOLVED prototypes. `AS NESTED`
-never consults the repository (§2023:14.9.4.3 SR15); the run-time scope rules 1–3 are untouched. Contained programs are not
+never consults the repository (§2023:14.9.4.3 SR15); the run-time scope rules 1–3 answer a name the statement writes, and a prototype states its own
+scope (§8.2). Contained programs are not
 externalized (§2023:8.3.2.2) and have no host entry.
 
 ---

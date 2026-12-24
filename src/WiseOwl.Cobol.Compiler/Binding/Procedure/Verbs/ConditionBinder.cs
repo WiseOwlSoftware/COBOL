@@ -240,14 +240,14 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
                   // condition at all and the prefix says so; the later editions' class condition does take an alphabet-name.
                   + ctx.Edition.Edition.Cite(", which is no class-name, and the class condition is written identifier IS [NOT] class-name (§1985:VI.6.3.1.2)",
                       ", which forms a class condition only after the identifier it tests — \"identifier-1 IS [NOT] alphabet-name-1\" (ISO §2023:8.8.4.4.2)",
-                      y2002: ", which forms a class condition only after the identifier it tests — \"identifier-1 IS [NOT] alphabet-name-1\" (ISO §2002:8.8.4.1.3)",
-                      y2014: ", which forms a class condition only after the identifier it tests — \"identifier-1 IS [NOT] alphabet-name-1\" (ISO §2014:8.8.4.1.3)")
+                      y2002: ", which forms a class condition only after the identifier it tests — \"identifier-1 IS [NOT] alphabet-name-1\" (ISO §2002:8.8.4.1.3.1)",
+                      y2014: ", which forms a class condition only after the identifier it tests — \"identifier-1 IS [NOT] alphabet-name-1\" (ISO §2014:8.8.4.1.3.1)")
                 : $"class-name '{classWord}', which forms a class condition only after the identifier it tests — "
                   // COBOL-85's class condition format writes "identifier IS [NOT] ... class-name" (§1985:VI.6.3.1.2, a brace figure).
                   + ctx.Edition.Edition.Cite("the class condition is written identifier IS [NOT] class-name (§1985:VI.6.3.1.2)",
                       "\"identifier-1 IS [NOT] class-name-1\" (ISO §2023:8.8.4.4.2)",
-                      y2002: "\"identifier-1 IS [NOT] class-name-1\" (ISO §2002:8.8.4.1.3)",
-                      y2014: "\"identifier-1 IS [NOT] class-name-1\" (ISO §2014:8.8.4.1.3)");
+                      y2002: "\"identifier-1 IS [NOT] class-name-1\" (ISO §2002:8.8.4.1.3.1)",
+                      y2014: "\"identifier-1 IS [NOT] class-name-1\" (ISO §2014:8.8.4.1.3.1)");
         else if (dref is { } d && d.dataReferenceSuffix().Length == 0 && ReferenceResolver.WrittenWordOf(d) is { } word
                  && ctx.Mnemonics.TryPeek(d.cobolWord(), out var mnemonicRow) && mnemonicRow.Kind == SystemNameKind.Switch)
             what = $"the mnemonic-name '{word}' of a switch; a switch-status condition is written with a condition-name "

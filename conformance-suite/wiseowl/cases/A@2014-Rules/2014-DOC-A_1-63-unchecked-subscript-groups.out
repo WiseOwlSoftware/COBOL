@@ -1,0 +1,44 @@
+-0001
+ALONE [][]
+ALONE [00000000][   ]
+ALONE EMPTY
+AGAIN [][]
+AGAIN [00000000][   ]
+AGAIN EMPTY
+S1 TO S1 NULL [  ][000][  ][0000][    ]
+S1 TO S2 NULL [  ][000][  ][0000][    ]
+S2 TO S1 NULL [  ][000][  ][0000][    ]
+S2 TO S2 NULL [  ][000][  ][0000][    ]
++0000
+ALONE [][]
+ALONE [00000000][   ]
+ALONE EMPTY
+AGAIN [][]
+AGAIN [00000000][   ]
+AGAIN EMPTY
+S1 TO S1 NULL [  ][000][  ][0000][    ]
+S1 TO S2 NULL [  ][000][  ][0000][    ]
+S2 TO S1 NULL [  ][000][  ][0000][    ]
+S2 TO S2 NULL [  ][000][  ][0000][    ]
++0003
+ALONE [][]
+ALONE [00000000][   ]
+ALONE EMPTY
+AGAIN [][]
+AGAIN [00000000][   ]
+AGAIN EMPTY
+S1 TO S1 NULL [  ][000][  ][0000][    ]
+S1 TO S2 NULL [  ][000][  ][0000][    ]
+S2 TO S1 NULL [  ][000][  ][0000][    ]
+S2 TO S2 NULL [  ][000][  ][0000][    ]
++0004
+ALONE [][]
+ALONE [00000000][   ]
+ALONE EMPTY
+AGAIN [][]
+AGAIN [00000000][   ]
+AGAIN EMPTY
+S1 TO S1 NULL [  ][000][  ][0000][    ]
+S1 TO S2 NULL [  ][000][  ][0000][    ]
+S2 TO S1 NULL [  ][000][  ][0000][    ]
+S2 TO S2 NULL [  ][000][  ][0000][    ]

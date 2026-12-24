@@ -353,7 +353,7 @@ public static class ExceptionCatalog
     {
         if (CobolNames.Same(directiveName, level3)) return true;
         if (CobolNames.Same(level3, "EC-I-O-WARNING")) return false;   // explicit only (GR4)
-        if (!TryGet(level3, out var named) || named.IntroducedIn > dialectLevel) return false;   // not a name of this edition
+        if (!TryGet(level3, out var named) || !DialectBehaviors.HasBegun(named.IntroducedIn, dialectLevel)) return false;   // not a name of this edition
         if (CobolNames.Same(directiveName, EcAll)) return true;        // GR2
         return TryGet(directiveName, out var info) && info.Level == 2
             && UnderLevel2(level3, directiveName);                                               // GR3

@@ -43,8 +43,8 @@ internal sealed class ProcedureRangeRules
     {
         _edition = edition;
         _sink = sink;
-        _calledFromRange = edition.Year < 2002 ? CalledFromRange(units) : [];
-        _mergeOnlyFiles = edition.Year < 2002 ? [] : MergeOnlyFiles(programs);
+        _calledFromRange = edition.ProcedureRangesAreCheckedAtCompileTime ? CalledFromRange(units) : [];
+        _mergeOnlyFiles = edition.ReleaseIsBarredFromMergeFile ? MergeOnlyFiles(programs) : [];
     }
 
     /// <summary>⛔ §2023:9.1.20 p2 — A RELEASE STATEMENT DOES NOT REFERENCE A MERGE FILE (COBOL7681, from COBOL-2002): "The only statements that

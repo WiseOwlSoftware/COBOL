@@ -217,6 +217,12 @@ public static class UsageFamilies
     /// <summary>ISO §2023:3.167 — the standard DECIMAL floating-point usages.</summary>
     public static bool IsStandardDecimalFloat(Usage u) => u is Usage.FloatDecimal16 or Usage.FloatDecimal34;
 
+    /// <summary>⛔ THE USAGES THIS IMPLEMENTATION DOES NOT PROVIDE: FLOAT-BINARY-128 (Annex A.3 item 17) and the standard decimal
+    /// floating-point usages (item 19), processor-dependent elements whose formats §2023:13.18.60.4 GR16 to GR18 pin and .NET has no type
+    /// for. <c>PictureAnalyzer.ParseUsage</c> refuses each where it is written (COBOL1564), and an item of one binds as a refused description
+    /// (<c>DataDescriptionGates.RefuseIfUnavailable</c>), so nothing that reads the item reports again.</summary>
+    public static bool IsNotProvided(Usage u) => u is Usage.FloatBinary128 || IsStandardDecimalFloat(u);
+
     /// <summary>The union — every usage the §2023:13.18.60.2 general format prints an endianness-phrase on (and the
     /// only usages §2023:13.18.60.4 GR19c/d give an implied phrase). The implementor-defined float usages
     /// (COMP-1/COMP-2/FLOAT-SHORT/-LONG/-EXTENDED) are deliberately OUTSIDE it: GR13/GR21 leave their
@@ -437,6 +443,19 @@ public sealed record PicInfo(
     public bool BlankWhenZeroSigned =>
         !IsRecovery && Category is PicCategory.NumericEdited && Clause is { } clause
         && clause.CharacterString.AsSpan().IndexOfAny('S', 's') >= 0;
+
+    /// <summary>Whether BLANK WHEN ZERO made this item numeric-edited (ISO §2023:13.18.8.4 GR2; §1985:VI.5.4.4 GR2): its PICTURE
+    /// character-string describes a numeric item, for it holds no symbol but '9', 'S', 'V' and 'P' and their repetition counts
+    /// (§2023:13.18.40.4 GR11). Read from the recorded PICTURE as <see cref="BlankWhenZeroSigned"/> is.</summary>
+    public bool IsBlankWhenZeroPromotion() =>
+        !IsRecovery && Category is PicCategory.NumericEdited && Clause is { } clause
+        && clause.CharacterString.AsSpan().IndexOfAnyExcept("9SVPsvp()0123456789") < 0;
+
+    /// <summary>The numeric profile <see cref="IsBlankWhenZeroPromotion()"/> was made from.</summary>
+    public PicInfo WithoutBlankWhenZeroPromotion() => this with
+    {
+        Category = PicCategory.Numeric, EditMask = null, EditingRules = null, Signed = BlankWhenZeroSigned, Length = Digits,
+    };
 
     /// <summary>Whether the PICTURE character-string describes a signed numeric item — category numeric with an 'S', or a
     /// COBOL-85 BLANK WHEN ZERO promotion of one (<see cref="BlankWhenZeroSigned"/>). The ONE question every SIGN clause
@@ -1219,11 +1238,12 @@ public sealed record PicInfo(
     /// (<see cref="NumericTruncation"/>). Orthogonal to <see cref="ByteForm"/>, which is the byte
     /// representation: BINARY truncates by PICTURE digit count exactly as DISPLAY does, while COMP-5 and the
     /// fixed-width binary usages hold the native two's-complement range of their byte width (ISO §2023:13.18.60.4
-    /// GR12), and PACKED-DECIMAL's capacity follows its BCD nibbles.</summary>
+    /// GR12), and PACKED-DECIMAL's capacity follows its BCD nibbles. An index data item has no PICTURE, so no digit count bounds it: its
+    /// capacity is its 8-byte container's (§2023:13.18.60.4 GR10, DOC-A.1-211). By digit count its capacity was 10^0, which admits zero alone.</summary>
     public NumericTruncation Truncation => UsageFamilies.Representation(Usage) switch
     {
         Usage.Packed => NumericTruncation.PackedDecimal,
-        Usage.Comp5 or Usage.BinaryChar or Usage.BinaryShort or Usage.BinaryLong or Usage.BinaryDouble
+        Usage.Comp5 or Usage.BinaryChar or Usage.BinaryShort or Usage.BinaryLong or Usage.BinaryDouble or Usage.Index
             => NumericTruncation.BinaryCapacity,
         _ => NumericTruncation.DigitCount,
     };
@@ -1346,6 +1366,10 @@ public sealed record PicInfo(
     /// introduction gate (COBOL0900, <c>VersionConformancePass.GateDataItem</c>) is the description's one report.</summary>
     public static PicInfo RefusedByGate(PicInfo analysed, string construct) =>
         analysed with { IsRecovery = true, RefusingGate = construct };
+
+    /// <summary>The profile of a description whose usage this implementation does not provide (<see cref="UsageFamilies.IsNotProvided"/>):
+    /// marked refused, naming no gate, because COBOL1564 at the USAGE clause is its one report (kb/Work PB8596).</summary>
+    public static PicInfo NotProvided(PicInfo analysed) => analysed with { IsRecovery = true };
 
     /// <summary>The <see cref="Recovery"/> shape for a description its edition gate refuses before any profile could be
     /// analysed (a floating-point edited PICTURE below COBOL-2002, whose shape is not checked).</summary>

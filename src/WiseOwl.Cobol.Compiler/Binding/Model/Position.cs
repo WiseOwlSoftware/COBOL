@@ -42,6 +42,11 @@ public closed record Position
         _ => null,
     };
 
+    /// <summary>Whether the compiler knows this subscript to select an occurrence of a table of <paramref name="highest"/> occurrences: a constant, or an
+    /// expression of constants, of 1 through <paramref name="highest"/> (ISO §2023:8.4.2.3.4 GR2). A run-time value is not known to, and a constant
+    /// outside the range does not.</summary>
+    public bool IsOccurrenceOf(int highest) => ConstantValue is { } value && value >= 1 && value <= highest;
+
     /// <summary>What this position is written with when that is numeric literals alone and no exponentiation operator, whether or not its
     /// value is known (<see cref="ConstantValue"/>); null when a term is read from storage. The question of the rules that
     /// place a bit data item (<c>BitAlignmentRule.Admits</c>).</summary>
@@ -219,7 +224,11 @@ public sealed record PositionNegate(Position Operand) : Position;
 /// step is an operand evaluation of the statement that reads the position, which carries a <c>BoundActivationSite</c>.
 /// Rendered as a call of a generated member whose body runs the steps and returns the value
 /// (<c>Lowering.Roslyn.PlaceTree.PositionOf</c>).</summary>
-public sealed record PositionEvaluated(IReadOnlyList<Bound.BoundStatement> Steps, Position Value) : Position;
+/// <param name="Steps">The steps, in execution order.</param>
+/// <param name="Value">The read of the temporary they store.</param>
+/// <param name="Temporaries">The temporaries of the clause operand's steps, each a local of the member that runs them: an activation in a step may
+/// lead to another evaluation of the same position (a method that references the same table), which holds its own values.</param>
+public sealed record PositionEvaluated(IReadOnlyList<Bound.BoundStatement> Steps, Position Value, IReadOnlyList<DataItem> Temporaries) : Position;
 
 /// <summary>The operands of an expression written with numeric literals alone.</summary>
 public enum LiteralOperands

@@ -572,7 +572,7 @@ public sealed class EmitDeclarationRulesTests
             var x = b.NewLocal("x", Int);
             var own = b.NewLocal("x", Int);
             var lambda = Closures.Lambda(b, [own], [b.Return(b.Load(b.LocalAt(x)))], FuncOfIntToInt, isStatic: false);
-            return b.Block(Closures.Convert(b, [b.LocalDecl(x, K(b, 5)), b.Return(lambda)]));
+            return Closures.Convert(b.Block(b.LocalDecl(x, K(b, 5)), b.Return(lambda)));
         }, ret: FuncOfIntToInt),
         // two statements of one block print among its statements, so their locals share its declaration space
         "B22e" => Wrap(b => b.Block(
@@ -660,7 +660,7 @@ public sealed class EmitDeclarationRulesTests
         Assert.Empty(CSharpErrors(text));
     }
 
-    /// <summary>⛔ A lambda's own parameter read by a lambda nested in it (kb/Work PB7251, rule B21; ECMA-334 §12.21.6.2): <see cref="Closures.Lambda"/> captures it in the outer body's
+    /// <summary>⛔ A lambda's own parameter read by a lambda nested in it (kb/Work PB7251, rule B21; ECMA-334 §12.21.6.2): the conversion captures it in the outer body's
     /// environment and reads every other parameter as itself, and the scope the outer lambda is made in captures its local and <c>this</c> for both. The checker admits the result and
     /// the C# it prints is the source an author writes, which Roslyn compiles.</summary>
     [Fact]
@@ -681,9 +681,9 @@ public sealed class EmitDeclarationRulesTests
             // z, the outer lambda's second parameter, is read only by the outer body: it stays the parameter
             var outer = Closures.Lambda(b, [x, z], [b.Do(b.Store(b.LocalAt(x), b.Binary(BinaryOp.Add, b.Load(b.LocalAt(x)), b.Load(b.LocalAt(z))))), b.Return(inner)],
                 new GenericInstance(new RuntimeType(new TypeRef("System.Runtime", "System", "Func`3", 3)), [Int, Int, funcOfIntInt]), isStatic: false);
-            var scope = Closures.Convert(b, [b.LocalDecl(bias, K(b, 5)), b.Return(outer)]);
-            held = (DisplayClassDecl)((Block)((Lambda)((Return)((DisplayClassDecl)scope.Single()).Scope.Statements[1]).Value!).Body).Statements.Single();
-            return b.Block(scope);
+            var scope = Closures.Convert(b.Block(b.LocalDecl(bias, K(b, 5)), b.Return(outer)));
+            held = (DisplayClassDecl)((Lambda)((Return)((DisplayClassDecl)scope.Statements.Single()).Scope.Statements[1]).Value!).Body.Statements.Single();
+            return scope;
         }, ret: new GenericInstance(new RuntimeType(new TypeRef("System.Runtime", "System", "Func`3", 3)), [Int, Int, funcOfIntInt]), fields: b => [FieldOf(b, "n", Int)]);
         Assert.Equal([0], held!.Parameters.Select(p => p.Index));   // x captured; z read as the parameter
         Assert.Empty(EmitTreeChecker.Check(module));
@@ -702,7 +702,7 @@ public sealed class EmitDeclarationRulesTests
             var x = b.NewLocal("x", Int);
             var own = b.NewLocal("x", Int);
             var lambda = Closures.Lambda(b, [own], [b.Return(b.Load(b.LocalAt(own)))], FuncOfIntToInt, isStatic: true);
-            return b.Block(Closures.Convert(b, [b.LocalDecl(x, K(b, 5)), b.Return(lambda)]));
+            return Closures.Convert(b.Block(b.LocalDecl(x, K(b, 5)), b.Return(lambda)));
         }, ret: FuncOfIntToInt);
         Assert.Empty(EmitTreeChecker.Check(module));
         Assert.Empty(CSharpErrors(PrintDeclared(module)));

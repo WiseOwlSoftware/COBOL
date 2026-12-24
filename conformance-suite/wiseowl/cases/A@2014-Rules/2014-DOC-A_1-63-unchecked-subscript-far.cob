@@ -4,11 +4,10 @@
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---
-      *> D-FATAL-UNCHECKED (docs/conformance section 3): in a record
-      *> held as its characters, a store by a subscript out of range
-      *> whose place is outside the record is lost, however far the
-      *> place is. A read past the end gives spaces, one before the
-      *> start the first characters, and a USAGE BIT item zeros.
+      *> D-FATAL-UNCHECKED (docs/conformance section 3): a subscript
+      *> out of range names no storage, however far out it is. A read
+      *> gives no character, and zeros for a USAGE BIT item, and a
+      *> store is lost.
       *> Each subscript below but the longest stands on occurrence
       *> 1 or 2 when its place is cut to 32 bits (kb/Work PB8320).
        IDENTIFICATION DIVISION.
@@ -49,9 +48,8 @@
            END-PERFORM.
            DISPLAY R9 " " S9 " " Q9.
       *> Two subscripts far off on opposite sides do not cancel:
-      *> the places are 35 thousand million characters before the
-      *> record, 8 thousand million past it, and farther on either
-      *> side.
+      *> the reference has no place, whatever the sum of the two
+      *> would be (kb/Work PB8251).
            MOVE 536870913 TO I. MOVE -9999999999 TO J.
            DISPLAY "[" P (I J) "]". MOVE "****" TO P (I J).
            MOVE 2147483649 TO I. MOVE -2147483647 TO J.

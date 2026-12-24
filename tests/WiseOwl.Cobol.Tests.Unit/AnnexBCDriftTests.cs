@@ -272,9 +272,7 @@ public sealed class AnnexBCDriftTests
     [Fact]
     public void EveryKeywordPopulation_IsBasicCharactersOnly()
     {
-        var intrinsics = ((System.Collections.IDictionary)typeof(IntrinsicCatalog)
-            .GetField("Table", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)!.GetValue(null)!)
-            .Keys.Cast<StandardWord>().Select(k => k.Word);
+        var intrinsics = IntrinsicCatalog.All.Select(sig => sig.Name);
         var populations = new (string Name, IEnumerable<string> Words)[]
         {
             ("reserved words (§2023:8.9)", ReservedWords.Entries.Select(e => e.Word)),

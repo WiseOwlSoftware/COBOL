@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
+using WiseOwl.Cobol.Editions.Intrinsics;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 
@@ -365,7 +366,7 @@ internal sealed class OperandOrder(BinderContext ctx, SendingValueTemp temps, Op
             BoundBinary b => b with { Left = Expr(b.Left), Right = Expr(b.Right) },
             BoundNegate n => n with { Operand = Expr(n.Operand) },
             BoundPower p => p with { Base = Expr(p.Base), Exp = Expr(p.Exp) },
-            BoundIntrinsicCall { Args.Count: > 0, Sig.Name: not "RANDOM", CurrentLocaleCategory: null } call => Arguments(call),
+            BoundIntrinsicCall { Args.Count: > 0, Sig.Id: not IntrinsicFunction.Random, CurrentLocaleCategory: null } call => Arguments(call),
             BoundIntrinsicCall or BoundIndexRef or BoundLinageCounterRef or BoundReportCounterRef => Value(expr),
             // A literal, a refused operand and a value already held change with nothing; an expression that carries its own activations evaluates them
             // with it, and a report's VARYING counter or a position the compiler holds is written by no operand.
@@ -399,7 +400,13 @@ internal sealed class OperandOrder(BinderContext ctx, SendingValueTemp temps, Op
         }
 
         // `with` keeps the call's ResultType, which the arguments as written gave.
-        private BoundIntrinsicCall Arguments(BoundIntrinsicCall call) => call with { Args = [.. call.Args.Select(Operand)] };
+        private BoundIntrinsicCall Arguments(BoundIntrinsicCall call)
+        {
+            int first = Added;
+            var held = call with { Args = [.. call.Args.Select(Operand)] };
+            owner._window.MarkHeldArguments(at + first, Added - first);
+            return held;
+        }
     }
 
     private static bool IsStable(BoundOperand operand) =>
@@ -458,6 +465,7 @@ internal sealed class OperandOrder(BinderContext ctx, SendingValueTemp temps, Op
             }
             else args.Add(arg);
         }
+        _window.MarkHeldArguments(index, added);
         // ResultType stays the one the arguments as written gave: `with` copies it.
         return changed ? computed with { Expr = call with { Args = args } } : null;
     }

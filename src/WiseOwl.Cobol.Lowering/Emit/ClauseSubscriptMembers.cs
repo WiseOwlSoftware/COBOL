@@ -2,7 +2,9 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Collections.Immutable;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Lowering.DataDivision;
 using WiseOwl.Cobol.Lowering.Tree;
+using WiseOwl.Cobol.Lowering.Verbs;
 
 namespace WiseOwl.Cobol.Lowering.Emit;
 
@@ -19,7 +21,7 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 /// <para>A program class's members are taken once its statements are emitted (<see cref="TakeMembers"/>); the body of one may name
 /// another (a step's own place under an evaluated occurs-depending table), so the take emits until none is left. Inside an OO method
 /// (<see cref="EnterMethod"/>) the position is a LOCAL FUNCTION of the method instead, because its steps may read the method's own
-/// LOCAL-STORAGE and temporaries, which are locals of the activation; the method body places the functions after its locals
+/// LOCAL-STORAGE, which are locals of the activation; the method body places the functions after its locals
 /// (<see cref="TakeMethodFunctions"/>).</para>
 /// </summary>
 /// <param name="ctx">The unit's emission context.</param>
@@ -32,6 +34,8 @@ internal sealed class ClauseSubscriptMembers(EmitContext ctx, StatementEmitter s
     private readonly Queue<PositionEvaluated> _unemitted = new();
     private Dictionary<PositionEvaluated, LocalFunction>? _functions;   // an OO method's, while its statements are emitted
     private readonly Queue<PositionEvaluated> _unemittedFunctions = new();
+    private DataEmitter Data => _data ??= new DataEmitter(ctx);
+    private DataEmitter? _data;
 
     /// <summary>The call of <paramref name="position"/>'s member, the member named on first use.</summary>
     public EmitExpr Call(PositionEvaluated position)
@@ -42,7 +46,7 @@ internal sealed class ClauseSubscriptMembers(EmitContext ctx, StatementEmitter s
         {
             if (!functions.TryGetValue(position, out var function))
             {
-                functions[position] = function = b.NewLocalFunction($"__ClauseSubscript_{functions.Count}", tree.Places.PositionOf(position.Value).Type);
+                functions[position] = function = b.NewLocalFunction($"__ClauseSubscript_{functions.Count}", TypeOf(tree, position));
                 _unemittedFunctions.Enqueue(position);
             }
             return b.CallLocal(function);
@@ -51,12 +55,18 @@ internal sealed class ClauseSubscriptMembers(EmitContext ctx, StatementEmitter s
         if (declared.TryGetValue(position, out var container)) return tree.Places.CallOnContainer(container);
         if (!_members.TryGetValue(position, out var member))
         {
-            // the member returns what the value's read is: its type is the rendered read's
-            var type = tree.Places.PositionOf(position.Value).Type;
-            _members[position] = member = new MethodRef(tree.Self, $"__ClauseSubscript_{_members.Count}", [], type, false, 0);
+            _members[position] = member = new MethodRef(tree.Self, $"__ClauseSubscript_{_members.Count}", [], TypeOf(tree, position), false, 0);
             _unemitted.Enqueue(position);
         }
         return b.Call(member, b.Load(b.ThisAt(tree.Self)));
+    }
+
+    /// <summary>What the member of <paramref name="position"/> returns: the type of its value's read, which names a temporary the member itself declares
+    /// (<see cref="Body"/>), so the temporaries are made known to the read first.</summary>
+    private EmitType TypeOf(TreeEmission tree, PositionEvaluated position)
+    {
+        foreach (var temporary in position.Temporaries.Where(DataEmitter.HasOwnLocal)) Data.TemporaryLocal(temporary);
+        return tree.Places.PositionOf(position.Value).Type;
     }
 
     /// <summary>Begin an OO method's statements: the positions they evaluate are local functions of the method.</summary>
@@ -76,13 +86,14 @@ internal sealed class ClauseSubscriptMembers(EmitContext ctx, StatementEmitter s
         return declarations.ToImmutable();
     }
 
-    /// <summary>The steps of <paramref name="position"/>, through the ONE statement emitter, then the return of its value.</summary>
+    /// <summary>The temporaries of <paramref name="position"/>'s steps as locals (one in a cell: the cell saved and restored around them), the steps, through the ONE statement emitter, then the return of its value.</summary>
     private List<EmitStmt> Body(EmitBuilder b, TreeEmission tree, PositionEvaluated position)
     {
-        var body = new List<EmitStmt>();
+        var body = new List<EmitStmt>(Data.TemporaryLocals(position.Temporaries));
         foreach (var step in position.Steps) body.AddRange(statements.EmitStatement(step).Statements);
         body.Add(b.Return(tree.Places.PositionOf(position.Value)));
-        return body;
+        var (entry, exit) = ActivationPointerSeed.Around(b, [.. OoEmitter.ActivationPointerSeeds(ctx, b, tree.Self, ctx.Data, position.Temporaries)]);
+        return entry.IsEmpty ? body : [.. entry, b.Try(b.Block([.. body]), [], b.Block(exit))];
     }
 
     /// <summary>Name the members of the program's clause operands that its contained programs read (<see cref="GlobalClauseOccurrences"/>), which

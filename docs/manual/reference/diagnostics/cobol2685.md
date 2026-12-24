@@ -15,10 +15,10 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `national-literal-fixed-continuation`
-- **Rule:** ISO [§2023:6.3.5](../../../standard/2023/clause-6/#6-3-5) 2)
+- **Rule:** ISO [§2023:6.3.5 p5](../../../standard/2023/clause-6/#6-3-5-p5)
 - **At `--std 85`:** National data (USAGE NATIONAL, national literals, the national character set and its conversions) is not in ANSI X3.23-1985, so the 1985 text has no rule of it.
 
-A national literal is continued with the fixed continuation indicator (a hyphen in column 7). ISO [§2023:6.3.5](../../../standard/2023/clause-6/#6-3-5) 2): "National literals may be continued only with a floating literal continuation indicator." End the continued line with the literal's quotation symbol followed by a hyphen, and begin the continuation line with the quotation symbol.
+A national literal is continued with the fixed continuation indicator (a hyphen in column 7). ISO [§2023:6.3.5 p5](../../../standard/2023/clause-6/#6-3-5-p5): "National literals may be continued only with a floating literal continuation indicator." End the continued line with the literal's quotation symbol followed by a hyphen, and begin the continuation line with the quotation symbol.
 <!-- /generated:summary -->
 
 ## Cause and fix

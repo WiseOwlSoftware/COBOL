@@ -5,6 +5,7 @@ using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Emit;
+using WiseOwl.Cobol.Lowering.Verbs;
 
 namespace WiseOwl.Cobol.Lowering.DataDivision;
 
@@ -43,6 +44,23 @@ internal sealed class DataEmitter
 
     /// <summary><see cref="RecordStructEmitter.RootDecl"/>: the root field's type and its composed initializer as a node.</summary>
     public (EmitType Type, EmitExpr Init) RootDeclNode(DataItem item) => _structs.RootDecl(item);
+
+    /// <summary>⛔ THE ONE DECLARATION OF COMPILER TEMPORARIES THAT ARE LOCALS (a method's, <see cref="OoMethodBinding.Temporaries"/>; a clause operand's steps',
+    /// <see cref="PositionEvaluated.Temporaries"/>): each starts at the initial state its field would have, so a store into a part of one meets a whole item. A temporary
+    /// whose storage is a cell is not among them: its cell is saved and restored around the code (<see cref="ActivationPointerSeed.Around"/>).</summary>
+    public IEnumerable<EmitStmt> TemporaryLocals(IEnumerable<DataItem> temporaries)
+    {
+        foreach (var temporary in temporaries.Where(HasOwnLocal))
+            yield return _ctx.RequiredTree("a compiler temporary's local").Builder.LocalDecl(TemporaryLocal(temporary), RootDeclNode(temporary).Init);
+    }
+
+    /// <summary>Whether the storage of <paramref name="temporary"/> is a local of its own, and not a cell (<see cref="RedefinesClass.IsCellBacked"/>).</summary>
+    public static bool HasOwnLocal(DataItem temporary) => temporary.Class is not { IsCellBacked: true };
+
+    /// <summary>The local that holds <paramref name="temporary"/>, declared to the places built from here on (<see cref="Roslyn.PlaceTree.DeclareRoot"/>).</summary>
+    public Local TemporaryLocal(DataItem temporary) =>
+        _ctx.RequiredTree("a compiler temporary's local").Places.DeclareRoot(LocalRootSegment.ForField(temporary.ActivationLocal
+            ?? throw new InvalidOperationException($"the compiler temporary '{temporary.ClrName}' has an owner and no local's identity (CompilerTemps.Create gives both)"), temporary));
 
     /// <summary><see cref="RecordStructEmitter.MethodRedefinesBackingDecl"/>: the backing's name and its initial image as a node, or null.</summary>
     public (string Name, EmitExpr Init)? MethodRedefinesBackingDeclNode(DataItem root) => _structs.MethodRedefinesBackingDecl(root);

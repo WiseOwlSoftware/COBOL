@@ -20,7 +20,7 @@ public static class VarGroupComparison
     /// (<see cref="GroupCompatibility.Walk"/>, the same walk that decided the pair compatible) gives the corresponding
     /// items. The material between two of them lies at the same relative positions in both groups, so it is compared
     /// stretch by stretch; each corresponding pair is then compared as one §2023:8.8.4.2.7 comparison, the shorter side
-    /// extended with spaces — exactly both "except" clauses for a dynamic-length item (§2023:8.5.1.10.4, "treated as a
+    /// extended with the spaces a MOVE would fill the longer one with — exactly both "except" clauses for a dynamic-length item (§2023:8.5.1.10.4, "treated as a
     /// fixed-length data item whose length is the dynamic-length elementary item's current length") and for two tables
     /// of elementary or fixed-length elements, whose element-by-element comparison "until … the last element of the
     /// table with the smallest current capacity has been compared", then "each successive remaining element of the
@@ -42,16 +42,21 @@ public static class VarGroupComparison
         int prevA = 0, prevB = 0;
         foreach (var (pa, pb) in pairs)
         {
-            int c = CompareRun(ga.FixedSlice(a, prevA, pa), gb.FixedSlice(b, prevB, pb), collation);
+            string ra = ga.FixedSlice(a, prevA, pa), rb = gb.FixedSlice(b, prevB, pb);
+            int c = CompareRun(ra.Length < rb.Length ? gb.Extending(ra, rb.Length, prevB) : ra,
+                rb.Length < ra.Length ? ga.Extending(rb, ra.Length, prevA) : rb, collation);
             if (c != 0) return c;
             c = VarGroupGeometry.ByElement(first[pa], second[pb])
                 ? CompareElements(ga.Occurrences(a, pa) ?? [], VarGroupGeometry.ElementShape(first[pa]),
                                   gb.Occurrences(b, pb) ?? [], VarGroupGeometry.ElementShape(second[pb]), collation)
-                : CompareRun(ga.Content(a, pa) ?? "", gb.Content(b, pb) ?? "", collation);
+                : CompareContent(ga.Content(a, pa) ?? "", first[pa], gb.Content(b, pb) ?? "", second[pb], collation);
             if (c != 0) return c;
             (prevA, prevB) = (pa + 1, pb + 1);
         }
-        return CompareRun(ga.Contiguous(a, prevA), gb.Contiguous(b, prevB), collation);
+        string ta = ga.Contiguous(a, prevA), tb = gb.Contiguous(b, prevB);
+        if (ta.Length < tb.Length) ta += gb.ContiguousSpaces(b, prevB)[ta.Length..];
+        else if (tb.Length < ta.Length) tb += ga.ContiguousSpaces(a, prevA)[tb.Length..];
+        return CompareRun(ta, tb, collation);
     }
 
     /// <summary>§2023:14.6.9.3 over two tables of which at least one holds VARIABLE-LENGTH elements: correspondingly
@@ -68,6 +73,15 @@ public static class VarGroupComparison
             if (c != 0) return c;
         }
         return 0;
+    }
+
+    /// <summary>Two corresponding tables of fixed-length elements, or two dynamic-length items: what only the longer one has is
+    /// compared with spaces (§2023:14.6.9.3, §2023:8.8.4.2.7), those a MOVE fills it with (<see cref="VarGroupGeometry.SpaceFill"/>).</summary>
+    private static int CompareContent(string a, GroupAtom aItem, string b, GroupAtom bItem, CobolCollation? collation)
+    {
+        if (a.Length < b.Length) a += VarGroupGeometry.SpaceFill(bItem, a.Length, b.Length);
+        else if (b.Length < a.Length) b += VarGroupGeometry.SpaceFill(aItem, b.Length, a.Length);
+        return CompareRun(a, b, collation);
     }
 
     private static int CompareRun(string a, string b, CobolCollation? collation) =>
