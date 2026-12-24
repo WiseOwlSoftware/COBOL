@@ -3,6 +3,6 @@
  "rule-digest": "cb2ef4c96485",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Editions/ContextSensitiveWords.cs#ContextSensitiveWords.Find; src/WiseOwl.Cobol.Editions/ReservedWords.cs#ReservedWords.AdmitsAsKeyword; src/WiseOwl.Cobol.Frontend/Parsing/SourceTextClassifier.cs#SourceTextClassifier.WordClass",
- "test-ref": "conformance:cases/8@2014-Language-fundamentals/2014-SR-8_10-T1_9; conformance:wiseowl/cases/13.18.9-BLINK/a42-screen-blink; conformance:cases/_unassigned/pb301_screen_words_as_user_words_2014",
+ "test-ref": "conformance:wiseowl/cases/8.10@2014-Context-sensitive-words/2014-SR-8_10-T1_9; conformance:wiseowl/cases/13.18.9-BLINK/a42-screen-blink; conformance:cases/_unassigned/pb301_screen_words_as_user_words_2014",
  "notes": "§2014:8.10 Table 1 (BLINK). Arms: keyword in SET format 6 (this draft: refused COBOL1707 on the SET line, the screen section refusal being unavoidable); keyword in a screen description entry (a42-screen-blink: COBOL1560 naming the BLINK clause); user-defined word elsewhere (pb301_screen_words_as_user_words_2014 declares and displays BLINK)."
 }
