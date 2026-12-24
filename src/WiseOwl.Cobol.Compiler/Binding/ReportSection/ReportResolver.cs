@@ -464,9 +464,12 @@ internal sealed class ReportResolver(DataBinder host, ReportScope scope) : Repor
                 else if (sum.ResetOperand is { } rn)
                     sum.ResetLevel = ControlLevelOf(model, rn);
                 if ((sum.ResetFinal || sum.ResetOperand is not null) && sum.ResetLevel < 0)
+                {
+                    using var at = Edition.At(sum.ResetAt);   // the RESET phrase that names the operand
                     Edition.Error(DiagnosticCatalog.ReportResetNotControlOperand, $"RD '{model.DisplayName}': RESET ON '{sum.ResetOperand?.ToString() ?? "FINAL"}' is "
                         + "not an operand of the CONTROL clause ("
                         + Edition.Edition.CiteRule("§1985:XIII.3.19.3 SR4", "§2023:13.18.54.3 SR8", y2002: "§2002:13.16.52.2 SR7", y2014: "§2014:13.18.54.2 SR8") + ")");
+                }
                 else if (sum.ResetLevel >= 0 && sum.PrintedIn is { Kind: ReportGroupKindModel.ControlFooting, ControlLevel: >= 0 } footing)
                     Sums.ScreenResetLevel(model, sum, footing);
             }
