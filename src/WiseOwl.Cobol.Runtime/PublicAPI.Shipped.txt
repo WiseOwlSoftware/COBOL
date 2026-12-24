@@ -3193,7 +3193,7 @@ static WiseOwl.Cobol.Runtime.ExternalDescriptor.operator ==(WiseOwl.Cobol.Runtim
 static WiseOwl.Cobol.Runtime.ExternalStore.Cell(string! name, System.Func<WiseOwl.Cobol.Runtime.StorageCell!>! create) -> WiseOwl.Cobol.Runtime.StorageCell!
 static WiseOwl.Cobol.Runtime.ExternalStore.Cell(string! name, string! initialImage) -> WiseOwl.Cobol.Runtime.StorageCell!
 static WiseOwl.Cobol.Runtime.ExternalStore.Describe(string! describer, string! name, WiseOwl.Cobol.Runtime.ExternalDescriptor! desc, int selfMask) -> void
-static WiseOwl.Cobol.Runtime.ExternalStore.DescribeAtMethodActivation(System.Action<int>! describe, int selfMask) -> void
+static WiseOwl.Cobol.Runtime.ExternalStore.DescribeAtMethodActivation(string! describer, System.Action<int>! describe, int selfMask) -> void
 static WiseOwl.Cobol.Runtime.ExternalSwitches.Get(string! implementorName) -> bool
 static WiseOwl.Cobol.Runtime.ExternalSwitches.Set(string! implementorName, bool isOn) -> void
 static WiseOwl.Cobol.Runtime.ExternalizedNames.Comparer.get -> System.StringComparer!

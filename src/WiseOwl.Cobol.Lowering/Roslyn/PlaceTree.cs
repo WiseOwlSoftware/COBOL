@@ -390,6 +390,10 @@ internal sealed partial class PlaceTree
         _ => new PrimitiveType(Primitive.String),
     };
 
+    /// <summary>The carrier that is the storage of the function result <paramref name="result"/> (<see cref="Compiler.Binding.Model.FormalCarrier.Result"/>): its path without the step
+    /// from the carrier to the image.</summary>
+    public EmitExpr ResultCarrier(MemberPlace result) => PathValue(new AccessPath([result.Path.Segments[0]]), AccessDir.Sending);
+
     /// <summary>The place <paramref name="path"/> designates for a reference of direction <paramref name="dir"/>. A path that ends in the value
     /// of a carrier designates a property, which is no place: it is read with <see cref="Read"/> and written with <see cref="Write"/>.</summary>
     public EmitPlace PathPlace(AccessPath path, AccessDir dir) =>

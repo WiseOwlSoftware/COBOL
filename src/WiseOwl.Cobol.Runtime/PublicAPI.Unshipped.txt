@@ -2331,3 +2331,9 @@ WiseOwl.Cobol.Runtime.SliceMeasure.MaximumExtent = 2 -> WiseOwl.Cobol.Runtime.Sl
 WiseOwl.Cobol.Runtime.SliceMeasure.None = 0 -> WiseOwl.Cobol.Runtime.SliceMeasure
 static WiseOwl.Cobol.Runtime.CobolFloat.OperandChecked(WiseOwl.Cobol.Runtime.CobolDec value, WiseOwl.Cobol.Runtime.SizeChecks taken) -> double
 static WiseOwl.Cobol.Runtime.CobolFloat.OperandChecked(WiseOwl.Cobol.Runtime.CobolExact value, WiseOwl.Cobol.Runtime.SizeChecks taken) -> double
+WiseOwl.Cobol.Runtime.FunctionResult
+static WiseOwl.Cobol.Runtime.FunctionResult.Carrier(in WiseOwl.Cobol.Runtime.NumProfile item) -> WiseOwl.Cobol.Runtime.ManagedPointer<string!>!
+static WiseOwl.Cobol.Runtime.FunctionResult.IsNegative(WiseOwl.Cobol.Runtime.ManagedPointer<string!>! carrier, in WiseOwl.Cobol.Runtime.NumProfile item) -> bool
+static WiseOwl.Cobol.Runtime.FunctionResult.Parse(WiseOwl.Cobol.Runtime.ManagedPointer<string!>! carrier, in WiseOwl.Cobol.Runtime.NumProfile item) -> System.Int128
+static WiseOwl.Cobol.Runtime.FunctionResult.ParseSelector(WiseOwl.Cobol.Runtime.ManagedPointer<string!>! carrier, in WiseOwl.Cobol.Runtime.NumProfile item) -> System.Int128
+static WiseOwl.Cobol.Runtime.FunctionResult.ParseSending(WiseOwl.Cobol.Runtime.ManagedPointer<string!>! carrier, in WiseOwl.Cobol.Runtime.NumProfile item) -> System.Int128
