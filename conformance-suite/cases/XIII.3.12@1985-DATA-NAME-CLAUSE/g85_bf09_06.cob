@@ -2,7 +2,7 @@
       *> id: g85_bf09_06
       *> rules: [1985-SR-XIII.3.12.3-1, 1985-GR-XIII.3.12.4-1]
       *> accept: [85]
-      *> requires: [A.4.11]
+      *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
       *>---
       *> §1985:XIII.3.12.3 SR1 - in the Report Section data-name-1 need

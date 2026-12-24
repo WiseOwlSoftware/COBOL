@@ -2,7 +2,7 @@
       *> id: pb5243_table1_permitted_rows
       *> rules: [1985-SR-XIII.3.9.3-11]
       *> accept: [85]
-      *> requires: [A.4.11]
+      *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
       *>---
       *> kb/Work PB5243 - §1985:XIII.3.9.3 SR11 Table 1 (cite.py: OK), "Permissible Clause Combinations in Format 3 Entries": every row, as

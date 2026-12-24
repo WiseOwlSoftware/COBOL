@@ -25,7 +25,9 @@
       *> characters for DDDD and as alphanumeric ones for CCCC, each
       *> in a sort file (SL, SX), or a file that reads what FG wrote
       *> (RG, RX), of its own. The national sequence is an alphabet
-      *> of literals that puts D before C.
+      *> of literals that puts D before C. FN has the two
+      *> descriptions of FU and holds DDDD alone, so SL holds no
+      *> record filled otherwise.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SRTSELW.
        ENVIRONMENT DIVISION.
@@ -39,6 +41,8 @@
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT FU ASSIGN TO "srtselwu.dat"
+               ORGANIZATION IS SEQUENTIAL.
+           SELECT FN ASSIGN TO "srtselwn.dat"
                ORGANIZATION IS SEQUENTIAL.
            SELECT FG ASSIGN TO "srtselwg.dat"
                ORGANIZATION IS SEQUENTIAL.
@@ -56,6 +60,11 @@
           88 IS-NAT VALUE N"DDDD".
        01 FU-G SELECT WHEN OTHER.
           05 FU-K PIC N(4).
+       FD FN CODE-SET IS OWN-SET.
+       01 FN-N PIC N(4) SELECT WHEN FN-NAT.
+          88 FN-NAT VALUE N"DDDD".
+       01 FN-G SELECT WHEN OTHER.
+          05 FN-K PIC N(4).
        FD FG CODE-SET IS OWN-SET.
        01 FG-N GROUP-USAGE IS NATIONAL SELECT WHEN IS-GN.
           05 GN-K PIC N(4).
@@ -98,9 +107,12 @@
            WRITE FILE FU FROM W-G
            WRITE FILE FU FROM W-N
            CLOSE FU
+           OPEN OUTPUT FN
+           WRITE FN-N FROM W-N
+           CLOSE FN
            DISPLAY "RELEASED, NATIONAL VIEW"
            SORT SL ON ASCENDING KEY SL-K
-               USING FU
+               USING FN
                OUTPUT PROCEDURE IS SHOW-SL
            DISPLAY "RELEASED, ALPHANUMERIC VIEW"
            SORT SX ON ASCENDING KEY SX-K

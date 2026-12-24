@@ -2,6 +2,7 @@
       *> id: pb7601_terminate_series_resume
       *> rules: [2002-GR-14.8.42.3-4, 2002-GR-14.8.31.3-2]
       *> accept: [2002]
+      *> requires: [A.1-159]
       *> source-format: fixed
       *> output-file: {name: rsmbr3a.txt,
       *>    expected: pb7601_terminate_series_resume.exp}

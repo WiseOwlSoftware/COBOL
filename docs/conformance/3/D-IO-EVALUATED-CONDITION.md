@@ -15,6 +15,9 @@
     activates): the operation has not begun, and the status is the implementor-defined **'9B'** (DOC-A.1-110). It is not a permanent
     error, so the next statement on the file is executed. A READ or START leaves no valid record position, as every unsuccessful one does
     (§2023:14.9.30.4 GR18, §2023:14.9.41.4 GR7).
+  - **The DEPENDING ON item of the record a FORMAT clause formats**, when it is outside the record description entry (WRITE; the as-if WRITE of a SORT or
+    MERGE), is such an operand too: the status is **'9B'** and the file is unchanged. It is not '45', which says that "no record description entry was selected"
+    (§2023:9.1.13.7 GR5; §2002:9.1.12.6 GR5; §2014:9.1.12.6 GR5): an entry is selected before the item is read.
 
   The I-O status is not changed by **the FROM phrase**: a WRITE or REWRITE with it is a MOVE statement followed by the same
   statement without it (§2023:14.9.51.4 GR5 and GR8, §2023:14.9.35.4 GR7 and GR9), and a condition of the MOVE ends the statement before the WRITE or REWRITE
@@ -23,8 +26,8 @@
   processed where it occurs, and the evaluation then goes on ("upon completion of any exception processing, execution proceeds as if
   the range of values were empty", §2023:14.7.8 GR2): the statement has no outcome while the procedure runs, so its FILE STATUS item still
   holds the earlier value there, and the statement's own status is stored when the procedure completes, or as above when it executes a
-  RESUME. Witnesses: `conformance:cases/9.1.13-I-O-status/pb7912_operand_condition_status`, `pb7912_function_operand_condition_status`,
+  RESUME. Witnesses: `conformance:cases/9.1.13-I-O-status/pb7912_operand_condition_status`, `pb7912_function_operand_condition_status`, `pb7912_outside_count_condition_status`,
   `conformance:cases/13.18.34-LINAGE/pb7912_linage_operand_condition`, `pb7912_linage_condition_sort_and_open_series`,
   `conformance:cases/13.18.51-SELECT-WHEN-clause/pb7912_select_when_condition`,
-  `conformance:wiseowl/cases/9.1.13.11-Implementor-defined-condition/pb7912_condition_status_values`,
+  `conformance:wiseowl/cases/9.1.13.11-Implementor-defined-condition/pb7912_condition_status_values`, `pb7912_outside_count_status_value`,
   `conformance:cases/14.9.51-WRITE/file_phrase_operand_condition_leaves_status`, `unit:EvaluatedConditionIoStatusTests`.

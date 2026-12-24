@@ -4,7 +4,7 @@
       *>     2002-SR-13.16.44.2-2, 1985-SR-XIII.3.3.3-2,
       *>    2014-SR-13.18.46.2-2]
       *> accept: {from: 85}
-      *> requires: [A.4.11]
+      *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
       *> portable: unverified
       *>---

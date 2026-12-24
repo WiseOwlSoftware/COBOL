@@ -2,6 +2,7 @@
 *> id: pb1947_report_constant_operands
 *> rules: [SR-13.10.3-2]
 *> accept: [2002]
+*> requires: [A.1-159]
 *> source-format: free
 *> portable: unverified
 *>---

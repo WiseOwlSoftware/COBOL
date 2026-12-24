@@ -16,8 +16,10 @@
       *> DECIMAL-POINT IS COMMA, and one closing period. CURSOR and CRT
       *> STATUS are left out: they depend on the processor's screen
       *> functionality (§2002:B.3 item 1). So are the switch-name,
-      *> feature-name and device-name entries and LOCALE: their names
-      *> (SWITCH-1, C01, CONSOLE, a locale) are the implementor's.
+      *> feature-name and device-name entries and LOCALE, whose names
+      *> are the implementor's and have tests of their own. The
+      *> ordering table's name is the implementor's too, and the
+      *> harness gives the compiler's own.
       *> Each line can fail: the program must compile with every clause
       *> in that order, and each DISPLAY shows a clause took effect.
       *> AMT: currency string EUR (literal-7) under picture symbol U
@@ -37,7 +39,7 @@
            ALPHABET NATIV IS NATIVE
            SYMBOLIC CHARACTERS FOR ALPHANUMERIC BEL IS 8 IN STD1
            SYMBOLIC CHARACTERS STAR ARE 43 IN STD1
-           ORDER TABLE ORD1 IS "ISO14651_2001_TABLE1"
+           ORDER TABLE ORD1 IS SUITE-ORDER-TABLE
            CLASS HEXD FOR ALPHANUMERIC IS "0" THRU "9" "A" THRU "F"
            CLASS NATD FOR NATIONAL IS N"0" THRU N"9"
            CLASS DIGX IS 49 THRU 58 IN STD1

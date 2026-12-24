@@ -2,6 +2,7 @@
 *> id: pb4109-level-01-multiple-line
 *> rules: [GR-13.15.4-3, SR-13.18.35.3-10, GR-13.18.35.4-9]
 *> accept: [2002]
+*> requires: [A.1-159]
 *> source-format: free
 *> portable: unverified
 *>---

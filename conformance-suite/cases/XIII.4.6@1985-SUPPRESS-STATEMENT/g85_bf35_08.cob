@@ -2,7 +2,7 @@
       *> id: g85_bf35_08
       *> rules: [1985-FMT-XIII.4.6.2]
       *> accept: [85]
-      *> requires: [A.4.11]
+      *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
       *>---
       *> §1985:XIII.4.6.2 - the general format SUPPRESS PRINTING,

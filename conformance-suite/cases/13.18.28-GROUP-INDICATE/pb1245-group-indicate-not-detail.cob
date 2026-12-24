@@ -1,8 +1,7 @@
       *>--- conformance-case
       *> id: pb1245-group-indicate-not-detail
-      *> rules: [SR-13.18.28.3-1, 2014-SR-13.18.28.2-1]
+      *> rules: [SR-13.18.28.3-1, 2014-SR-13.18.28.2-1, 2002-SR-13.16.26.2-1]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> GROUP INDICATE OUTSIDE A DETAIL REPORT GROUP (kb/Work PB1245 -- COBOL2519).
       *> ISO/IEC 1989:2023 §2023:13.18.28.3 SR1: "The GROUP INDICATE clause may be specified only within a
@@ -11,6 +10,7 @@
       *>   cite.py --check 13.18.28.3 "may be specified only within a detail report group description"
       *>     -> OK  §2023:13.18.28.3 SR1  (Syntax rule)
       *> The indicated item below is in a CONTROL HEADING group; it compiled and ran exit 0.
+      *> Fails if the program is translated.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1245ND.
        ENVIRONMENT DIVISION.

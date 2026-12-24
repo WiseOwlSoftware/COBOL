@@ -2,7 +2,7 @@
 *> id: pb1880_report_file_optional_open_extend
 *> rules: [GR-14.9.27.4-7, GR-9.1.13.2-4, GR-9.1.13.6-5]
 *> accept: {from: 2023}
-*> requires: [A.3-34, A.4.11]
+*> requires: [A.1-159, A.3-34, A.4.11]
 *> source-format: free
 *> portable: unverified
 *>---

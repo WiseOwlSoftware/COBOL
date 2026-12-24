@@ -3,7 +3,7 @@
 *> rules: [SR-13.18.46.3-1, 2014-SR-13.18.46.2-1]
 *> accept: {from: 2014}
 *> output-file: {name: pb4553.txt, expected: pb4553_reports_are_file.txt}
-*> requires: [A.4.11]
+*> requires: [A.1-159, A.4.11]
 *> source-format: free
 *> portable: unverified
 *>---

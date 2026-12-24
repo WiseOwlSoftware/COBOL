@@ -2,6 +2,7 @@
       *> id: pb7496_sum_function_after_addend
       *> rules: [2002-SR-13.16.52.2-1, 2002-GR-12.2.7.3-13]
       *> accept: [2002]
+      *> requires: [A.1-159]
       *> source-format: fixed
       *> portable: unverified
       *>---

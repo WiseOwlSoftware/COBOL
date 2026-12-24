@@ -119,7 +119,7 @@
            DISPLAY "S4 " FS
 
            MOVE "MM" TO IX-B
-           MOVE "??" TO IX-A
+           MOVE "99" TO IX-A
            START IXF KEY IS = IX-PK WITH LENGTH 2
                INVALID KEY CONTINUE END-START
            READ IXF NEXT AT END CONTINUE END-READ

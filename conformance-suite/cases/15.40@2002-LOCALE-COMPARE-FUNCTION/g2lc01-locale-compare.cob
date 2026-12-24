@@ -9,7 +9,12 @@
       *> accept: [2002, 2014]
       *> requires: [A.3-46, A.4.9, A.4.12]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: the lines LT, GT, SPACES-ONE, CULT-aB and those of
+      *> aa and z are the orders of two locales, en-US and da-DK, and no
+      *> clause names a locale an implementation has (§2002:12.2.6.3 GR5).
+      *> locale_compare_in_every_locale is the portable test.
       *> §2002:15.40 LOCALE-COMPARE, judged on the 2002 text at --std 2002.
       *> §2002:15.40.2 AR4 - USA, DAN and XX are locale-names associated
       *>   with locales by SPECIAL-NAMES LOCALE clauses (§2002:12.2.6.3 GR5)

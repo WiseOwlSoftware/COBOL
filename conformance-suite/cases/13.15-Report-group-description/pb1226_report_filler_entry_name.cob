@@ -6,7 +6,7 @@
       *>    2014-SR-13.18.20.2-2, 2014-SR-13.18.20.2-3,
       *>    2014-GR-13.18.20.3-1]
       *> accept: {from: 2002}
-      *> requires: [A.4.11]
+      *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
       *> portable: unverified
       *>---

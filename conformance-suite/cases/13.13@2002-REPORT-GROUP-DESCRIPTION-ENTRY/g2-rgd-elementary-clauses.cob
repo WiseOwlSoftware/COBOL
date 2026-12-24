@@ -4,7 +4,7 @@
       *>    2014-SR-13.15.2-7, 2014-SR-13.15.2-10, 2014-SR-13.15.2-11,
       *>    2014-SR-13.15.2-8, 2014-FMT-13.18.28.1]
       *> accept: [2002, 2014]
-      *> requires: [A.4.11]
+      *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
       *>---
       *> §2002:13.13.2 SR1 - "Report group description entries may

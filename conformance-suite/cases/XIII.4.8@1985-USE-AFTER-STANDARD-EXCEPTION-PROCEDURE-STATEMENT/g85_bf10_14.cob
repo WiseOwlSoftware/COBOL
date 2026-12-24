@@ -2,7 +2,7 @@
       *> id: g85_bf10_14
       *> rules: [1985-GR-XIII.4.8.4-1]
       *> accept: [85]
-      *> requires: [A.4.11]
+      *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
       *> portable: unverified
       *>---

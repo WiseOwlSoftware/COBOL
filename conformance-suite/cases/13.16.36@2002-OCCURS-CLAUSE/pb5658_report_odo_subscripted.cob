@@ -4,6 +4,7 @@
       *>     2002-GR-13.16.36.3-7,
       *>     2002-SR-8.4.1.2.2-5]
       *> accept: [2002]
+      *> requires: [A.1-159]
       *> source-format: fixed
       *> output-file: {name: P5658R1.TXT,
       *>    expected: pb5658_report_odo_subscripted.exp}

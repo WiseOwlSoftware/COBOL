@@ -2,6 +2,7 @@
       *> id: pb6123-report-code-alphabetic-2002
       *> rules: [2002-SR-13.16.12.2-2, 2002-GR-13.16.12.3-1]
       *> accept: [2002]
+      *> requires: [A.1-159]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -2,7 +2,7 @@
       *> id: w85_l1c12_generate_detail_and_summary
       *> rules: [1985-FMT-XIII.4.3.2, 1985-GR-XIII.3.15.4-1]
       *> accept: [85]
-      *> requires: [A.4.11]
+      *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
       *>---
       *> 85-only witness (kb/Work PB4696): the program and its

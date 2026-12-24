@@ -2,6 +2,7 @@
       *> id: 2002-SR-13_16_62_2-2
       *> rules: [2002-SR-13.16.62.2-2]
       *> accept: [2002]
+      *> requires: [A.1-159]
       *> source-format: fixed
       *>---
       *> §2002:13.16.62.2 SR2 (VARYING clause). An output test: the

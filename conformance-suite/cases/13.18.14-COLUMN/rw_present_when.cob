@@ -4,7 +4,7 @@
 *>    GR-13.18.41.4-2, FMT-13.18.41.2, DOC-A.4.11-14, GR-13.8.5-p1,
 *>    SR-13.8.5-p2]
 *> accept: {from: 2023}
-*> requires: [A.4.11]
+*> requires: [A.1-159, A.4.11]
 *> source-format: free
 *>---
       *> ISO §2023:13.18.41 Format 1 (report-group PRESENT WHEN, 2002) +

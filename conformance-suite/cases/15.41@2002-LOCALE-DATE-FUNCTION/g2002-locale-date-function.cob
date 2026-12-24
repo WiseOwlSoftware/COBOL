@@ -6,7 +6,12 @@
       *> accept: [2002, 2014]
       *> requires: [A.3-46, A.4.9, A.4.12]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: the dates and their lengths are the d_fmt of three
+      *> locales, fr-FR, de-DE and en-US, and no clause names a locale an
+      *> implementation has (§2002:12.2.6.3 GR5).
+      *> locale_date_in_every_locale is the portable test.
       *> §2002:15.41.2 AR3 - locale-name-1 is associated with a locale in
       *>   SPECIAL-NAMES (FR, GER, USA, XX); each use below is ACCEPTED
       *>   and runs. A compiler that refused a declared name fails to

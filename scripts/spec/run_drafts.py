@@ -42,6 +42,7 @@ from typing import Any
 REPO = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 sys.path.insert(0, str(REPO / "conformance-suite" / "harness"))
+import cobol_source  # noqa: E402  (what a run can execute)
 import cobol_text  # noqa: E402  (the conformance harness's reader of a program's text)
 import config  # noqa: E402  (the conformance harness's adapter and profile formats)
 import reach  # noqa: E402  (the program as one line of words)
@@ -87,7 +88,7 @@ def tests_of(root: pathlib.Path, rule_id: str, draft: dict[str, Any]) -> list[di
     def test(test_id: str, program: str, **shape: Any) -> dict[str, Any]:
         source = f"{folder}/{test_id}.cob"
         (root / source).write_text(program.rstrip("\n") + "\n", encoding="utf-8", newline="\n")
-        stream = reach.stream(cobol_text.tokenize(cobol_text.read_lines(program, "fixed")))
+        stream = reach.stream(cobol_source.executed(cobol_text.tokenize(cobol_text.read_lines(program, "fixed"))))
         return {"id": test_id, "clause": "drafts", "source": source, "source-format": "fixed", "rules": [rule_id],
                 "comparison": requires.comparison(stream),
                 "files": declared, "requires": [], "words": [], **shape}

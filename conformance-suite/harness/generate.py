@@ -233,6 +233,8 @@ class Case:
     stream: str = ""
     #: The same program before its REPLACE statements act (`reach.stream`): the REPLACE statement itself is among its words.
     written: str = ""
+    #: How a runner compares its output (`requires.comparison`, of the statements a run can execute).
+    comparison: str = requires.EXACT
     #: A WiseOwl test's compilation steps (§3.1 `build`, DESIGN-external-repository §17.1): in order, each `(declared file,
     #: output base name)`, the test's own source as `(None, None)`; None for a test that is one compilation.
     build: tuple[tuple[str | None, str | None], ...] | None = None
@@ -950,7 +952,7 @@ class Reader:
         case.written_out = r.written_out
         case.marked_line = r.marked_line
         case.words, case.defined = frozenset(r.words), frozenset(r.defined)
-        case.stream, case.written = r.stream, r.written
+        case.stream, case.written, case.comparison = r.stream, r.written, r.comparison
         case.observes_at, case.device_accept_at = r.observes_at, r.device_accept_at
         case.format_line = h.lines.get("source-format", 1)
 
@@ -1159,13 +1161,14 @@ def check_cases(reader: Reader) -> None:
             if name not in inputs.requirable:
                 reader.refuse(rel, 1, f"requires names {name!r}, not an Annex A.4 module `A.4.<n>` or an Annex A.3 "
                                       f"element `A.3-<n>` of the standard, nor a construct row whose `optionalIn` "
-                                      f"records the editions where its element is optional")
+                                      f"records the editions where its element is optional, nor a form of an implementor-defined "
+                                      f"item that a test may assume ({', '.join(requires.ASSUMED)})")
             elif placed and not any(requires.applies(name, e, inputs.optional) for e in placed):
                 reader.refuse(rel, 1, f"requires names {name!r}, an element optional or processor-dependent at none of the "
                                       f"test's editions ({', '.join(placed)}): a compiler has no choice to decline it there")
         if case.tree == "cases" and (missing := requires.omitted(case, inputs.optional)):
-            reader.refuse(rel, 1, f"the program uses {', '.join(missing)}, optional or processor-dependent at an edition of "
-                                  f"the test, and requires does not name {'it' if len(missing) == 1 else 'them'}: a compiler "
+            reader.refuse(rel, 1, f"the program uses {', '.join(missing)}, optional, processor-dependent or (`A.1-<n>`) "
+                                  f"the implementor's to define at an edition of the test, and requires does not name {'it' if len(missing) == 1 else 'them'}: a compiler "
                                   f"that does not claim the element would fail the test (harness/requires.py --apply writes "
                                   f"the names)")
         _check_outputs(reader, case)
@@ -1466,7 +1469,7 @@ def entry_for(case: Case, edition: str, inputs: Inputs) -> dict[str, Any]:
             path = case.outputs.get((edition, key)) or case.outputs[(None, key)]
             expected[".".join(f"{i}={v}" for i, v in key)] = _posix(path)
         entry.update({"expect": "accept", "implementor-defined": list(case.implementor_defined),
-                      "expected-output": expected, "comparison": requires.comparison(case.stream)})
+                      "expected-output": expected, "comparison": case.comparison})
         # What a runner feeds and reads back beyond the standard output (§3.1): present only for a test that declares it,
         # so every other entry keeps its shape.
         folder = case.path.parent
@@ -1794,7 +1797,7 @@ def repository_inputs() -> tuple[Inputs, list[Problem]]:
     optional = optional_constructs()
     inputs = Inputs(
         schema=schema, rows=rows, facilities=facility.Registry.from_repository(schema.editions),
-        requirable=annex_names(spec) | frozenset(optional), optional=optional,
+        requirable=annex_names(spec) | frozenset(requires.ASSUMED) | frozenset(optional), optional=optional,
         implementor_defined=a1, diagnostics=diagnostics,
         determined=determined, derived=derived, reserved=reserved_words(), keywords=standard_keywords(spec),
         options=options, older=older, device_accept_rule=device_accept_rule, measured=measured,
@@ -2559,7 +2562,7 @@ def self_test() -> int:
             "cases/1.1.1-Rule/unstated.cob",
             _fixed(["id: unstated", "rules: [GR-1.1.1-1]", "accept: [2002, 2014]", "source-format: fixed"],
                    _PROGRAM[:9] + ["           RESUME AT NEXT STATEMENT"] + _PROGRAM[9:]),
-            "the program uses A.4.12, optional or processor-dependent at an edition of the test"),
+            "the program uses A.4.12, optional, processor-dependent or (`A.1-<n>`) the implementor's to define at an edition of the test"),
         "checking enabled, the detection not named": (
             "cases/1.1.1-Rule/checks.cob",
             _fixed(["id: checks", "rules: [GR-1.1.1-4]", "accept: {from: 2023}", "source-format: fixed"],
@@ -3104,7 +3107,7 @@ def self_test() -> int:
               "A": {cobol.NUMERIC_COMPUTATIONAL_CLASS}, "B": {cobol.ALPHANUMERIC_CLASS},
               "C": {cobol.NUMERIC_EDITED_CLASS}, "G": {cobol.ALPHANUMERIC_CLASS}, "G1": {cobol.ALPHANUMERIC_CLASS},
               "G2": {cobol.NUMERIC_DISPLAY_CLASS}, "N1": {cobol.NATIONAL_CLASS}, "K": {cobol.NUMERIC_DISPLAY_CLASS},
-              "TX": {cobol.INDEX_CLASS}, "T": {cobol.ALPHANUMERIC_CLASS}}, classes)
+              "TX": {cobol.INDEX_NAME_CLASS}, "T": {cobol.ALPHANUMERIC_CLASS}}, classes)
     proc = fixed_tokens("       DATA DIVISION.", *data, "       PROCEDURE DIVISION.",
                         "           DISPLAY \"X\" G G2 (1:1) A (1:2) SPACE B *> a floating comment DISPLAY C",
                         "           IF B = SPACE DISPLAY C END-IF.")

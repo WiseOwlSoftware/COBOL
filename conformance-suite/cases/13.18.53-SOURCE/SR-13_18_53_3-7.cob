@@ -2,7 +2,7 @@
       *> id: SR-13_18_53_3-7
       *> rules: [SR-13.18.53.3-7, 2014-FMT-13.18.53.1]
       *> accept: {from: 2014}
-      *> requires: [A.4.11]
+      *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
       *> portable: unverified
       *>---

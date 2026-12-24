@@ -2,6 +2,7 @@
 *> id: pb6341_report_rolled_value_decimal_point_comma
 *> rules: [GR-13.18.54.4-6, GR-12.3.7.4-14]
 *> accept: [2002]
+*> requires: [A.1-159]
 *> source-format: free
 *> portable: unverified
 *>---
