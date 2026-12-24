@@ -61,6 +61,14 @@ public sealed class StorageCell
     public void StringTransfer(int leftmost, int size, string? source, string? delimiter, ref long pointer, ref bool overflow) =>
         _area.StringTransfer(leftmost, size, source, delimiter, ref pointer, ref overflow);
 
+    /// <summary>A view as identifier-1 of an UNSTRING (<see cref="CharacterArea.UnstringFrom"/>).</summary>
+    [GeneratedCodeCallable]
+    public UnstringSender UnstringFrom(int view, int length) => _area.UnstringFrom(view, length);
+
+    /// <summary>A national view as identifier-1 of an UNSTRING (<see cref="CharacterArea.NationalUnstringFrom"/>).</summary>
+    [GeneratedCodeCallable]
+    public UnstringSender NationalUnstringFrom(int startByte, int positions) => _area.NationalUnstringFrom(startByte, positions);
+
     /// <summary>The carrier of a BY REFERENCE argument that is <paramref name="width"/> characters of this cell from 1-based <paramref name="view"/> (ISO §2023:14.2.3 GR8). It
     /// knows the characters it is, so a slice of a formal over it is read and stored in the cell (<see cref="TextViews"/>).</summary>
     [GeneratedCodeCallable]

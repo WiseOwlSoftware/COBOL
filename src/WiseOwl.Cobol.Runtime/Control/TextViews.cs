@@ -26,6 +26,8 @@ internal sealed record CellCharacters(StorageCell Cell, int View, int Width, boo
         else Cell.StoreSlice(View, Width, leftmost, length, slice, pad, allowZeroLength, repeat);
     }
 
+    public UnstringSender UnstringFrom() => National ? Cell.NationalUnstringFrom(View, Width) : Cell.UnstringFrom(View, Width);
+
     public void StringTransfer(int leftmost, int size, string? source, string? delimiter, ref long pointer, ref bool overflow)
     {
         if (National) Cell.NationalStringTransfer(View + NationalImage.BytesPerNational * (leftmost - 1), size, source, delimiter, ref pointer, ref overflow);
@@ -46,7 +48,7 @@ internal sealed record CellCharacters(StorageCell Cell, int View, int Width, boo
 /// <c>min(w, a, w1, length of B)</c> characters into B; a window of a window is one window over B with
 /// <c>Trunc = min(a, w1)</c>.</para>
 /// <para>⛔ A SLICE OF A FORMAL COSTS THE SLICE. A view whose characters are a cell's (<see cref="ManagedPointer{T}.Characters"/>: the ordinary BY REFERENCE argument, whose
-/// storage is a cell) is read, stored and strung into there. Any other carrier composes its value and stores it back.</para>
+/// storage is a cell) is read, stored, strung into and unstrung there. Any other carrier composes its value and stores it back.</para>
 /// </summary>
 [GeneratedCodeCallable]
 public static class TextViews
@@ -119,6 +121,10 @@ public static class TextViews
     /// <summary>The number of positions of the formal: its description's, or, described ANY LENGTH, its argument's (ISO §2023:13.18.2.4 GR1).</summary>
     [GeneratedCodeCallable]
     public static int Positions(ManagedPointer<string> formal) => formal.Characters is { } c ? c.Width : formal.Value?.Length ?? 0;
+
+    /// <summary>The formal as identifier-1 of an UNSTRING, examined where its argument's characters stand.</summary>
+    [GeneratedCodeCallable]
+    public static UnstringSender UnstringFrom(ManagedPointer<string> formal) => formal.Characters?.UnstringFrom() ?? new UnstringSender(formal.Value);
 
     /// <summary>Move one sending operand of a STRING into the <paramref name="size"/> positions of the formal from 1-based <paramref name="leftmost"/>
     /// (<see cref="CobolStringOps.StringTransfer"/>).</summary>

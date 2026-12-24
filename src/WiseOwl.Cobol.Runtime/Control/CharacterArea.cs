@@ -139,6 +139,15 @@ public struct CharacterArea
         moved[..Math.Min(moved.Length, area.Length - from)].CopyTo(area[from..]);
     }
 
+    /// <summary>A view as identifier-1 of an UNSTRING, examined where it stands (ISO §2023:14.9.48.4 GR11). A view that its area does not hold in full is its
+    /// <see cref="Window"/>.</summary>
+    [GeneratedCodeCallable]
+    public readonly UnstringSender UnstringFrom(int view, int length) => view >= 1 && length <= Length - (view - 1)
+        ? new(Held.Slice(view - 1, length), national: false) : new(IsNoStorage ? "" : CobolString.Window(Characters, view, length));
+
+    /// <summary>The area's characters, to hold on to: a later store in place is seen through them.</summary>
+    private readonly ReadOnlyMemory<char> Held => _image is { } image ? image.AsMemory() : _chars;
+
     /// <summary>The boolean positions of a bit view (<see cref="CobolBits.ReadWindow(string?, int, int)"/>).</summary>
     [GeneratedCodeCallable]
     public readonly string BitWindow(int startBit, int count) => IsNoStorage ? "" : CobolBits.ReadWindow(Characters, startBit, count);
@@ -189,4 +198,9 @@ public struct CharacterArea
         var moved = CobolStringOps.Moved(startByte < 0 || IsNoStorage ? 0 : size, source, delimiter, ref pointer, ref overflow, out int at);
         if (!moved.IsEmpty) NationalImage.StoreCharacters(Writable(), startByte + NationalImage.BytesPerNational * at, moved);
     }
+
+    /// <summary><see cref="UnstringFrom"/> of a national view.</summary>
+    [GeneratedCodeCallable]
+    public readonly UnstringSender NationalUnstringFrom(int startByte, int positions) => startByte >= 0 && positions <= (Length - startByte) / NationalImage.BytesPerNational
+        ? new(Held.Slice(startByte, positions * NationalImage.BytesPerNational), national: true) : new(NationalWindow(startByte, positions));
 }

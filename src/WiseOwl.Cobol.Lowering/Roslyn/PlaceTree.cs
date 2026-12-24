@@ -571,7 +571,7 @@ internal sealed partial class PlaceTree
     }
 
     /// <summary>⛔ WHOSE CHARACTERS A PART IS READ FROM AND STORED INTO WHERE IT STANDS, by this view of an area or by the carrier of a formal (<see cref="FormalInPlace"/>), for a
-    /// slice (§2023:8.4.3.3.4 GR5) and for the receiver of a STRING (§2023:14.9.43.4 GR7) alike: <paramref name="p"/> as a view of characters or of national positions, or null when
+    /// slice (§2023:8.4.3.3.4 GR5), for the receiver of a STRING (§2023:14.9.43.4 GR7) and for the sender of an UNSTRING (§2023:14.9.48.4 GR11) alike: <paramref name="p"/> as a view of characters or of national positions, or null when
     /// it is none. A numeric or boolean item is not one: with no occurrence selected its read is its zeros (<see cref="Read"/>), which no area holds.</summary>
     private PartwiseView? ViewInPlace(Place p) => p switch
     {
@@ -587,15 +587,17 @@ internal sealed partial class PlaceTree
     private readonly record struct AreaKernel(MethodRef OfCell, MethodRef OfArea);
 
     /// <summary>The operations on part of a view, and the carrier of a view of a cell, for one kind of position.</summary>
-    private sealed record PartKernels(AreaKernel Slice, AreaKernel StoreSlice, AreaKernel SliceAt, AreaKernel StringTransfer, MethodRef Carrier);
+    private sealed record PartKernels(AreaKernel Slice, AreaKernel StoreSlice, AreaKernel SliceAt, AreaKernel StringTransfer, AreaKernel UnstringFrom, MethodRef Carrier);
 
     private static readonly PartKernels CharacterKernels = new(new(RuntimeRefs.StorageCell.Slice, RuntimeRefs.CharacterArea.Slice),
         new(RuntimeRefs.StorageCell.StoreSlice, RuntimeRefs.CharacterArea.StoreSlice), new(RuntimeRefs.StorageCell.SliceAt, RuntimeRefs.CharacterArea.SliceAt),
-        new(RuntimeRefs.StorageCell.StringTransfer, RuntimeRefs.CharacterArea.StringTransfer), RuntimeRefs.StorageCell.Carrier);
+        new(RuntimeRefs.StorageCell.StringTransfer, RuntimeRefs.CharacterArea.StringTransfer), new(RuntimeRefs.StorageCell.UnstringFrom, RuntimeRefs.CharacterArea.UnstringFrom),
+        RuntimeRefs.StorageCell.Carrier);
 
     private static readonly PartKernels NationalKernels = new(new(RuntimeRefs.StorageCell.NationalSlice, RuntimeRefs.CharacterArea.NationalSlice),
         new(RuntimeRefs.StorageCell.StoreNationalSlice, RuntimeRefs.CharacterArea.StoreNationalSlice), new(RuntimeRefs.StorageCell.NationalSliceAt, RuntimeRefs.CharacterArea.NationalSliceAt),
-        new(RuntimeRefs.StorageCell.NationalStringTransfer, RuntimeRefs.CharacterArea.NationalStringTransfer), RuntimeRefs.StorageCell.NationalCarrier);
+        new(RuntimeRefs.StorageCell.NationalStringTransfer, RuntimeRefs.CharacterArea.NationalStringTransfer),
+        new(RuntimeRefs.StorageCell.NationalUnstringFrom, RuntimeRefs.CharacterArea.NationalUnstringFrom), RuntimeRefs.StorageCell.NationalCarrier);
 
     /// <summary>Whether <paramref name="m"/> is a formal parameter read and stored through its carrier (<c>ManagedPointer&lt;string&gt;</c>), whose characters
     /// <c>TextViews</c> reaches in the argument's cell: the other of the two forms of <see cref="ViewInPlace"/>. A dynamic-length one has no fixed positions.</summary>
@@ -643,6 +645,12 @@ internal sealed partial class PlaceTree
     /// <summary>A receiver of a STRING stored in place (<see cref="StringReceiver"/>): the locals that locate it, its size in positions, and the statement that moves one sending
     /// operand, from the operand's characters, its delimiter, and the addresses of the pointer and the overflow flag.</summary>
     internal sealed record StringTarget(ImmutableArray<EmitStmt> Declared, EmitExpr Size, Func<ImmutableArray<EmitExpr>, EmitStmt> Transfer);
+
+    /// <summary>⛔ THE SENDER OF AN UNSTRING EXAMINED WHERE IT STANDS (the runtime's <c>UnstringSender</c>), or null when <paramref name="from"/> has no such storage
+    /// (<see cref="ViewInPlace"/>, <see cref="FormalInPlace"/>), whose characters the statement then reads as a string.</summary>
+    public EmitExpr? UnstringSender(Place from) =>
+        ViewInPlace(from) is { } v ? AreaCall(v.View, AccessDir.Sending, v.Kernels.UnstringFrom, [v.At, v.Size])
+            : from is MemberPlace m && FormalInPlace(m) ? _b.Call(RuntimeRefs.TextViews.UnstringFrom, null, FormalCarrier(m)) : null;
 
     /// <summary>The carrier of a BY REFERENCE argument that is a view of characters of a cell (<c>StorageCell.Carrier</c>), which knows the characters it is; null when
     /// <paramref name="p"/> is another place, or one whose stores the activation records (<see cref="Received"/>).</summary>
