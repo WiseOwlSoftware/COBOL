@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-RV-15_27_2-1
-      *> rules: [2002-RV-15.27.2-1]
-      *> accept: [2002]
+      *> rules: [2002-RV-15.27.2-1, 2014-RV-15.29.2-1]
+      *> accept: [2002, 2014]
+      *> requires: [A.3-46]
       *> source-format: fixed
       *>---
       *> §2002:15.27.2 RV1: "If the LOCATION option of the TURN
@@ -13,6 +14,7 @@
       *> same has a statement to name, ADD, so the value is 31 spaces
       *> or begins with ADD; the name of any other statement, or a
       *> value of another length, is wrong.
+      *> §2014:15.29.2 RV1 is the same rule.
            >>TURN EC-SIZE CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. STMNONE.

@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-RV-15_78_3-4
-      *> rules: [2002-RV-15.78.3-4]
-      *> accept: [2002]
+      *> rules: [2002-RV-15.78.3-4, 2014-RV-15.90.3-6]
+      *> accept: [2002, 2014]
+      *> requires: [A.4.9]
       *> source-format: fixed
       *>---
       *> §2002:15.78.3 4): "If there is no corresponding uppercase
@@ -22,6 +23,8 @@
       *> characters appear in ISO/IEC 10646-1" (§2002:12.2.6.3 GR7f).
       *> Every code position up to U+0138 is taken, so its position
       *> is its code, 312, and one.
+      *> §2014:15.90.3 RV6 is the same rule, and §2014:12.3.6.3 GR7
+      *> gives the UCS-4 sequence.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. UPNONE.
        ENVIRONMENT DIVISION.
