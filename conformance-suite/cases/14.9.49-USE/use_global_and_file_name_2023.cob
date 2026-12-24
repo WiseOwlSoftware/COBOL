@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.49.4-4, GR-14.9.49.4-5]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:14.9.49.4 GR4: the declarative is "a) the qualifying declarative in the source element that contains the statement that
 *> caused the condition to exist, b) a qualifying declarative with the GLOBAL attribute in the next inclusive directly
