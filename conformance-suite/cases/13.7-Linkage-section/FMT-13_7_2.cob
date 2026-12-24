@@ -3,6 +3,7 @@
       *> rules: [FMT-13.7.2, 2014-FMT-13.7.1]
       *> accept: {from: 2014}
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> §2023:13.7.2 (§2014:13.7.1): the linkage section of SUBP has a
       *> constant entry, a type declaration, a 77-level entry and a

@@ -3,6 +3,7 @@
       *> rules: [SR-13.4.6.3-2, GR-13.4.6.1-p1, 2014-SR-13.4.5.2-2]
       *> accept: {from: 2014}
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> §2023:13.4.6.3 SR2 (§2014:13.4.5.2 SR2): one or more record
       *> description entries belong to the SD. This one has two, and

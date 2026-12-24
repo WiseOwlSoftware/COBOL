@@ -3,6 +3,7 @@
       *> rules: [SR-13.16.3-21]
       *> accept: {from: 2023}
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> §2023:13.16.3 SR21: the PROPERTY clause shall not be in one
       *> entry with BASED or TYPEDEF. The entry of Amount has PICTURE,

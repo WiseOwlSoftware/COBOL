@@ -5,6 +5,7 @@
 *> accept: {from: 2023}
 *> requires: [A.4.6]
 *> source-format: free
+*> portable: unverified
 *>---
       *> kb/Work PB1402 - the COBOL 2023 Annex B and Annex C (ISO 8.1.3.2 GR4; 8.3.2.1). U+0131 and
       *> U+03C2 no longer fold (Annex E.2 item 14), so each names a word of its own; E.3.3 items 5 and 6

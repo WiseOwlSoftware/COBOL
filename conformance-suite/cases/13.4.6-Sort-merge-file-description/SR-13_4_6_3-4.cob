@@ -3,6 +3,7 @@
       *> rules: [SR-13.4.6.3-4, 2014-SR-13.4.5.2-4]
       *> accept: {from: 2014}
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> §2023:13.4.6.3 SR4 (§2014:13.4.5.2 SR4): a record of the SD
       *> stands in an input-output statement only after FROM or INTO.

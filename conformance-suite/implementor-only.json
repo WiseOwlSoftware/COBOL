@@ -2105,6 +2105,12 @@
       "quote": "The attributes of screen items are set as specified in the screen description entry",
       "argument": "The attributes show on the terminal alone, also those that a SET statement changes (its format 6: BELL, BLINK, HIGHLIGHT, LOWLIGHT, REVERSE-VIDEO, UNDERLINE) and that the initial state restores. No statement returns an attribute: an ACCEPT screen returns the values of the TO and USING items, the CRT status and the cursor locator, and a DISPLAY screen whether it was successful (§2002:14.8.10.3 GR18), and none of them depends on an attribute.",
       "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-3.jsonl"
+    },
+    "GR-13.4.5.4-4": {
+      "citation": "§2023:13.4.5.4 GR4",
+      "quote": "The report writer logical record structure of the file associated with file-name-1 is defined by the implementor",
+      "argument": "The rule gives the structure to the implementor and asks nothing of it. The documented item is §2023:A.1 item 159, a DOC row of its own. The structure shows only in the bytes of the report file, which has no record description and which a program can read only through a second file description. No rule states that two reports with the same lines have the same bytes. The rows 2002-GR-13.3.4.3-4 and 1985-GR-XIII.3.2.4-2 are the same rule.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-annex-dd.jsonl"
     }
   }
 }

@@ -4,6 +4,7 @@
       *> accept: {from: 2023}
       *> requires: [A.4.11]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> §2023:13.10.3 SR11: data-name-1 defined in the report section
       *> shall be an elementary report item. R-NAME is PIC X(5) and

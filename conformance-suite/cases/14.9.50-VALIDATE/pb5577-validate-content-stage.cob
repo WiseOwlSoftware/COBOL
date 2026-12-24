@@ -17,6 +17,7 @@
       *> accept: {from: 2002}
       *> requires: [A.3-46, A.4.14]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> ISO §2023:14.9.50 VALIDATE (§2002:14.8.46, a required element
       *> at 2002), its CONTENT VALIDATION stage: the CLASS clause
@@ -48,6 +49,8 @@
       *>  5 "Z" is in the INVALID set: CONTENT.
       *>  6 R-G2 "G" is no HEXDIG character: CONTENT.
       *>  7 R-TAB (3) "D" is outside "A" THRU "C": CONTENT.
+      *>    (The program collating sequence is STANDARD-1, so the range
+      *>    holds these three letters on every computer.)
       *>  8 R-FLAG "Q" with STRICT = 1: CONTENT; with STRICT = 0 the entry is
       *>    ignored, so no set is defined and nothing is raised.
       *>  9 R-DEF all spaces takes its default "OK": valid; "NO": CONTENT.
@@ -61,8 +64,11 @@
        PROGRAM-ID. PB5577C.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
+       OBJECT-COMPUTER.
+           PROGRAM COLLATING SEQUENCE IS ISO-ORDER.
        SPECIAL-NAMES.
-           CLASS HEXDIG IS "0" THRU "9" "A" THRU "F".
+           ALPHABET ISO-ORDER IS STANDARD-1
+           CLASS HEXDIG IS "0" THRU "9" "A" "B" "C" "D" "E" "F".
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  STRICT        PIC 9 VALUE 1.

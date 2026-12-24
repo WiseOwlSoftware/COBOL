@@ -3,7 +3,7 @@
  "rule-digest": "3abfede60a1e",
  "verdict": "CONFORMS",
  "code-location": "docs/CONFORMANCE.md#DOC-A.1-1",
- "test-ref": "conformance-test:AcceptDifferentialTests.Device_FloatReceiver_ReadsTheDisplayImage",
+ "derivation": "docs/CONFORMANCE.md#DRV-GR-A.1-p1",
  "editions": "2002,2014,2023",
- "notes": "Terms of the list; the documentation obligation is carried by the DOC-A.1-n rows, item by item (§2023:A.1)."
+ "notes": "CONFORMS on the informative derivation DRV-GR-A.1-p1 (docs/CONFORMANCE.md section 8). The sentences introduce the list of Annex A.1 and say what Required, Optional, Conditionally required and Documentation required mean in it. Each element, and what is asked of it, is an item of the list, a DOC-A.1 row of its own. A witness against the paragraph alone would be an element that is not provided or not documented, which breaks its DOC-A.1 row. retired-witness: conformance-test:AcceptDifferentialTests.Device_FloatReceiver_ReadsTheDisplayImage (it shows another rule: this row states no obligation a program can observe)"
 }

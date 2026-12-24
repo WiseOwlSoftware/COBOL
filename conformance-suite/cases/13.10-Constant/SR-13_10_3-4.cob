@@ -3,6 +3,7 @@
       *> rules: [SR-13.10.3-4]
       *> accept: {from: 2023}
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> §2023:13.10.3 SR4: the length of data-name-1 shall not depend
       *> on constant-name-1. WS-ITEM is described without C-LEN, so

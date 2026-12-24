@@ -2,6 +2,7 @@
       *> id: fd_two_formats_each_its_own_file
       *> rules: [SR-13.4.5.3-5, SR-13.4.5.3-7, GR-13.4.5.4-1]
       *> accept: {from: 2023}
+      *> requires: [A.3-37, A.4.11]
       *> source-format: fixed
       *> portable: unverified
       *>---

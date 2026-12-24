@@ -2,7 +2,7 @@
       *> id: close_for_removal
       *> rules: [DOC-A.3-29]
       *> accept: {from: 2023}
-      *> requires: [A.3-28, A.3-29]
+      *> requires: [A.3-28, A.3-29, A.3-34]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -3,6 +3,7 @@
       *> rules: [FMT-13.5.2, 2014-FMT-13.5.1]
       *> accept: {from: 2014}
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> §2023:13.5.2 (§2014:13.5.1): a 77-level entry, a constant
       *> entry, a type declaration, a record and a second 77-level

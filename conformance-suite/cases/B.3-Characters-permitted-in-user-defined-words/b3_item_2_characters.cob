@@ -21,7 +21,7 @@
 *>---
       *> A character of Annex B is an extended letter "if it exists in the implementor-defined compile-time
       *>   coded character set" (§2023:8.1.3.2 GR4a): the optional element of A.4.6, named in requires.
-      *> §2023:B.3 item 2: its characters are permitted anywhere but first. Each line names one row of the
+      *> §2023:B.3 SR2: its characters are permitted anywhere but first. Each line names one row of the
       *>   list. The data-names of a row hold each of its characters after a letter.
       *> Fails if a character is refused where it stands, as an inner or the last character of a word: a row
       *>   has data-names of its own, so the program is refused at the lines of that row.

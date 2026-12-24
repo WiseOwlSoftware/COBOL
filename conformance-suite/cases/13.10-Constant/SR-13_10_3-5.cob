@@ -3,6 +3,7 @@
       *> rules: [SR-13.10.3-5]
       *> accept: {from: 2023}
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> §2023:13.10.3 SR5: no literal of arithmetic-expression-1 shall
       *> depend on the constant's own value. C-NEXT is made of C-BASE,

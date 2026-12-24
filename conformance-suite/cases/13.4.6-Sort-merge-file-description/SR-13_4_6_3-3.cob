@@ -3,6 +3,7 @@
       *> rules: [SR-13.4.6.3-3]
       *> accept: {from: 2023}
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> §2023:13.4.6.3 SR3: file-name-1 of an SD shall not be in an
       *> input-output statement. SORT and RETURN are none, so the file
