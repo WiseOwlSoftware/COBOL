@@ -2,6 +2,7 @@
       *> id: g2-set-last-exception-off
       *> rules: [2002-GR-14.8.35.3-25, 2014-GR-14.9.35.3-28]
       *> accept: [2002, 2014]
+      *> requires: [2014-A.3-40]
       *> source-format: fixed
       *>---
       *> §2002:14.8.35.3 GR25 (Format 12, SET LAST EXCEPTION TO OFF) -

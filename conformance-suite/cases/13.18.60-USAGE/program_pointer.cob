@@ -10,7 +10,7 @@
       *>    2014-GR-8.5.2.13-p1, 2014-GR-8.4.2.10-p1,
       *>    2014-GR-8.8.4.1.1.12-p1, 2014-GR-14.9.35.3-16]
       *> accept: [2002, 2014]
-      *> requires: [2014-A.4.11]
+      *> requires: [2014-A.3-40, 2014-A.4.11]
       *> source-format: fixed
       *>---
       *> USAGE PROGRAM-POINTER (2002): a data item that may contain the

@@ -2,7 +2,7 @@
       *> id: 2002-GR-14_6_4-L3_1-2
       *> rules: [2002-GR-14.6.4-L3.1, 2014-GR-14.7.4-L3.1]
       *> accept: [2002, 2014]
-      *> requires: [2014-A.4.11]
+      *> requires: [2014-A.3-40, 2014-A.4.11]
       *> source-format: fixed
       *>---
       *> §2002:14.6.4 GRL3.1 (Common phrases and features for

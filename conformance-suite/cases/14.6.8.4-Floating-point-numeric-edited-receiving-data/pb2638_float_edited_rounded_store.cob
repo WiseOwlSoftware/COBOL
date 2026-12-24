@@ -8,7 +8,7 @@
       *>    2014-GR-14.7.3.2-8, 2014-GR-14.7.3.2-9, 2014-GR-14.7.3.2-10,
       *>    2014-GR-14.7.4-3, 2014-GR-14.6.8.3-2]
       *> accept: {from: 2014}
-      *> requires: [A.3-14]
+      *> requires: [A.3-14, A.3-46]
       *> source-format: fixed
       *>---
       *> kb/Work PB2638 - an ARITHMETIC store into a FLOATING-POINT

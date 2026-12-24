@@ -80,6 +80,7 @@ import measurements  # noqa: E402  (this directory's: the second compiler's reco
 import program_reading  # noqa: E402  (this directory's: what the text of one test states, and the store of it)
 import placement  # noqa: E402  (this directory's: the facilities a test stands on and their windows)
 import reach  # noqa: E402  (this directory's: what reaches a content variant in a program)
+import requires  # noqa: E402  (this directory's: the elements a program text uses)
 import critical_status  # noqa: E402  (this directory's: whether a portable test goes on past a critical I-O status, kb/Work PB6883)
 import generated_output  # noqa: E402  (the one way a generator clears the directory it writes: never wholesale)
 import inventory_schema  # noqa: E402  (the inventory's one schema: its editions, its evidence predicates)
@@ -329,6 +330,9 @@ class Inputs:
     #: The tests already accepted on both sides across a variant when the register arrived (placement.BASELINE): a ratchet the
     #: 2002 writing wave empties, never one a new test joins.
     variant_baseline: frozenset[str] = frozenset()
+    #: The tests that enable checking for an exception condition and whose expected result needs none detected, with the reason
+    #: (requires.py, `load_not_detected`): each other cleared test that enables it names A.3-46.
+    not_detected: dict[str, str] = field(default_factory=dict)
     #: What reaches each variant of the edge in a program (reach.py), and the format points each test credits at the older edition.
     reach: Any = reach.EMPTY
     credited: Any = field(default_factory=dict)
@@ -1151,6 +1155,8 @@ def check_cases(reader: Reader) -> None:
                       f"{test_id!r} is in the baseline of tests placed across a variant but no longer is one (it is not "
                       f"accepted on both sides of the edge, no variant reaches its rules, or it holds the per-edition output): "
                       f"remove it")
+    for case, problem in requires.detection_problems(reader.cases, inputs.elements, inputs.not_detected):
+        reader.refuse((case.path if case is not None else requires.NOT_DETECTED.relative_to(SUITE)).as_posix(), 1, problem)
     _check_store_witnesses(reader)
     # wiseowl/diagnostics/ (§9): one file per refused test.
     for test_id, entry in inputs.diagnostics.items():
@@ -1738,7 +1744,7 @@ def repository_inputs() -> tuple[Inputs, list[Problem]]:
         implementor_only=lambda row: row.get("rule-id") in implementor_only,
         departure_closed=lambda row: row.get("rule-id") in departure_closed,
         edge_register=edge, edge_credits=edge_credits(schema, by_year), successors=placement.successors(rows, older),
-        variant_baseline=placement.load_baseline(), reach=(edge_reach := reach.load("85|2002")),
+        variant_baseline=placement.load_baseline(), not_detected=requires.load_not_detected(), reach=(edge_reach := reach.load("85|2002")),
         credited=reach.credited("85") if any(s.points for s in edge_reach.specs.values()) else {})
     return inputs, problems
 
@@ -2471,6 +2477,11 @@ def self_test() -> int:
             "cases/1.1.1-Rule/needs-row.cob",
             _fixed(["id: needs-row", "rules: [GR-1.1.1-2]", "accept: [2002]", "requires: [c-old]",
                     "source-format: fixed"], _PROGRAM), "an element optional at 85 only, but the test is accepted at 2002"),
+        "checking enabled, the detection not named": (
+            "cases/1.1.1-Rule/checks.cob",
+            _fixed(["id: checks", "rules: [GR-1.1.1-4]", "accept: {from: 2023}", "source-format: fixed"],
+                   ["       >>TURN EC-BOUND-SUBSCRIPT CHECKING ON"] + _PROGRAM),
+            "it enables checking for EC-BOUND-SUBSCRIPT: name A.3-46 in requires"),
         "misfiled": ("cases/1.1.1-Rule/misfiled.cob",
                      _fixed(["id: misfiled", "rules: [RV-2.2.2-1]", "accept: [85]", "source-format: fixed"], _PROGRAM),
                      "filed under clause 1.1.1, which none of its rules belongs to"),

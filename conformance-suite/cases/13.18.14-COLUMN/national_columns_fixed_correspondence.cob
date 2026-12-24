@@ -4,7 +4,7 @@
       *>    2002-GR-13.16.14.3-2, 2014-GR-13.18.14.3-2,
       *>    2014-SR-13.18.60.2-7]
       *> accept: {from: 2002}
-      *> requires: [A.4.11]
+      *> requires: [A.3-46, A.4.11]
       *> source-format: fixed
       *>---
       *> §2014:13.18.14.3 GR2: "There is a fixed correspondence,

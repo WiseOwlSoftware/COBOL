@@ -2,6 +2,7 @@
       *> id: GR-14_9_18_4-6
       *> rules: [GR-14.9.18.4-6, 2014-GR-14.9.17.3-5]
       *> accept: {from: 2014}
+      *> requires: [A.3-46]
       *> source-format: fixed
       *>---
       *> §2023:14.9.18.4 GR6 (GOBACK statement). An output test: the

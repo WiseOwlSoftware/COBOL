@@ -2,7 +2,7 @@
       *> id: pb7235-group-class-non-character-subordinate
       *> rules: [GR-13.18.11.4-2, GR-13.18.11.4-3, GR-13.18.11.4-4]
       *> accept: {from: 2002}
-      *> requires: [A.3-15, A.4.14]
+      *> requires: [A.3-15, A.3-46, A.4.14]
       *> source-format: fixed
       *>---
       *> ISO §2023:13.18.11.4 GR4 applies GR2 and GR3 to each subordinate

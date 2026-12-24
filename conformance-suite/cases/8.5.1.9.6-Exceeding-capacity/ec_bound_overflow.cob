@@ -4,7 +4,7 @@
 *>    2014-GR-8.5.1.6.3.6-1, 2014-GR-14.6.12.1.5-T14.8,
 *>    2014-DOC-A.4.3-1, 2014-FMT-14.9.35.1]
 *> accept: [2014]
-*> requires: [2014-A.4.3]
+*> requires: [2014-A.3-40, 2014-A.4.3]
 *> source-format: free
 *>---
       *> EC-BOUND-OVERFLOW (ISO §2023:8.5.1.9.6 GR1; Table 13 Nonfatal): a dynamic-capacity

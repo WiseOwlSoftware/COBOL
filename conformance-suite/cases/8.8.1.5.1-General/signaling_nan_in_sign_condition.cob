@@ -2,7 +2,7 @@
 *> id: signaling_nan_in_sign_condition
 *> rules: [GR-8.8.1.5.1-p3, 2014-GR-8.8.1.5-p3]
 *> accept: {from: 2014}
-*> requires: [A.3-3, A.3-17, A.4.12]
+*> requires: [A.3-3, A.3-17, A.3-46, A.4.12]
 *> source-format: free
 *>---
 *> §2014:8.8.1.5 p3: "Unless specified otherwise in the rules, the EC-DATA-INCOMPATIBLE exception condition is set to exist

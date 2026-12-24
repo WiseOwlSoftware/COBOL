@@ -6,7 +6,7 @@
       *>    2014-DOC-A.4.13-5, 2014-GR-13.18.44.3-3,
       *>    2014-GR-13.18.41.3-5]
       *> accept: {from: 2002}
-      *> requires: [A.4.14]
+      *> requires: [A.3-46, A.4.14]
       *> source-format: fixed
       *>---
       *> ISO §2023:13.18.41 PRESENT WHEN, format 2 (§2002:13.16.39),

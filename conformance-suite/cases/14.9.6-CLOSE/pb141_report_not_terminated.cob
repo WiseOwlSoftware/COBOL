@@ -2,7 +2,7 @@
 *> id: pb141_report_not_terminated
 *> rules: [GR-14.9.6.4-5, 2014-GR-14.9.6.3-5]
 *> accept: {from: 2014}
-*> requires: [A.4.11]
+*> requires: [A.3-46, A.4.11]
 *> source-format: free
 *>---
        >>TURN EC-REPORT-NOT-TERMINATED CHECKING ON

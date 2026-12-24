@@ -3,7 +3,7 @@
       *> rules: [2002-GR-14.8.35.3-2, 2014-GR-14.9.35.3-2,
       *>    GR-14.9.39.4-2]
       *> accept: {from: 2002}
-      *> requires: [A.4.12]
+      *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
       *>---
       *> §2014:14.9.35.3 GR2 a 1 a: when arithmetic-expression-1 does

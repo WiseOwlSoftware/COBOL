@@ -3,7 +3,7 @@
       *> rules: [2014-RV-15.6-T22.58, RV-15.6-T21.63, 2014-AR-15.64.2-1,
       *>    AR-15.69.3-1]
       *> accept: {from: 2014}
-      *> requires: [A.4.12]
+      *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
       *>---
       *> §2014:15.6 Table 22 row 58: "NUMVAL-F | Anum1 or Nat1 | Num"

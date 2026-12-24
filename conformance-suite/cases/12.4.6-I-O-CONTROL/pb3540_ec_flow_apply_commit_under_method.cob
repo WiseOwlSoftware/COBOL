@@ -3,7 +3,7 @@
 *> rules: [GR-12.4.6.3.4-3, GR-9.1.18.7-p1, SR-9.1.18.6-p1,
 *>    GR-14.6.13.1.6-T13.31]
 *> accept: {from: 2023}
-*> requires: [A.3-6, A.4.3, A.4.12]
+*> requires: [A.3-6, A.3-46, A.4.3, A.4.12]
 *> source-format: free
 *>---
 *> kb/Work PB3540 - the activation arm of 12.4.6.3.4 GR3 for a METHOD: "If a runtime element that contains an APPLY

@@ -3,7 +3,7 @@
       *> rules: [GR-14.7.5-4, GR-14.7.5-L3.5, 2014-GR-14.7.4-4,
       *>    2014-GR-14.7.4-L3.5, 2014-GR-14.9.24.3-6]
       *> accept: {from: 2014}
-      *> requires: [A.3-22, A.4.12]
+      *> requires: [A.3-22, A.3-46, A.4.12]
       *> source-format: fixed
       *>---
       *> A nonzero result that a resultant with an exponent can only

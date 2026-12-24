@@ -2,7 +2,7 @@
       *> id: 2014-RV-15_28_2-1
       *> rules: [2014-RV-15.28.2-1, 2014-FMT-15.28.1]
       *> accept: [2014]
-      *> requires: [2014-A.4.11]
+      *> requires: [2014-A.3-40, 2014-A.4.11]
       *> source-format: fixed
       *>---
       *> §2014:15.28.2 RV1 (EXCEPTION-LOCATION-N function). An output

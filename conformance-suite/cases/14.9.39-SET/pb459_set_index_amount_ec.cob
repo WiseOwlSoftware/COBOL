@@ -5,7 +5,7 @@
 *>    2014-GR-14.6.12.1.5-T14.84, 2014-DOC-A.1-117,
 *>    2014-GR-13.18.38.3-2]
 *> accept: {from: 2014}
-*> requires: [A.4.12]
+*> requires: [A.3-46, A.4.12]
 *> source-format: free
 *>---
       *> kb/Work PB459 - the CHECKING-ON twin of pb459_set_index_amount_guards: the two conditions the SET

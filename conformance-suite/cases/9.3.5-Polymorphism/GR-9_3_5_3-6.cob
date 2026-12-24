@@ -2,7 +2,7 @@
       *> id: GR-9_3_5_3-6
       *> rules: [GR-9.3.5.3-6, 2014-GR-9.3.5.2-6]
       *> accept: {from: 2014}
-      *> requires: [A.4.10]
+      *> requires: [A.3-46, A.4.10]
       *> source-format: fixed
       *>---
       *> §2023:9.3.5.3 GR6 (Polymorphism). An output test: the program

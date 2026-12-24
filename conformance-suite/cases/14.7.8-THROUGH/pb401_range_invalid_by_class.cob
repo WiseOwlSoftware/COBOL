@@ -3,6 +3,7 @@
 *> rules: [GR-14.7.8-1, GR-14.7.8-2, GR-14.9.13.4-2, 2014-GR-14.7.7-2,
 *>    2014-GR-14.9.12.3-2, 2014-GR-14.7.7-p1]
 *> accept: [2002, 2014]
+*> requires: [2014-A.3-40]
 *> source-format: free
 *>---
       *> EC-RANGE-INVALID IS KEYED ON A THROUGH RANGE'S CLASS, NOT ON ITS OPERANDS' WRITTEN FORM.

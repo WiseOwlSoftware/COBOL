@@ -3,7 +3,7 @@
       *> rules: [2002-GR-14.8.23.3-12, 2014-GR-14.9.23.3-12,
       *>    GR-14.9.24.4-12]
       *> accept: {from: 2002}
-      *> requires: [A.4.12]
+      *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
       *>---
       *> §2014:14.9.23.3 GR12: "If the file is in an open mode, the

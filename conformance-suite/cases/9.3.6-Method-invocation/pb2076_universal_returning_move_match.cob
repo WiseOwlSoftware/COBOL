@@ -3,7 +3,7 @@
 *> rules: [GR-9.3.6-L2.6, GR-9.3.6-L3.6, GR-9.3.6-L3.7, SR-14.9.25.3-10,
 *>    2014-GR-9.3.6-L3.7, 2014-GR-9.3.6-L3.6]
 *> accept: {from: 2014}
-*> requires: [A.3-16, A.4.12]
+*> requires: [A.3-16, A.3-46, A.4.12]
 *> source-format: free
 *>---
       *> kb/Work PB2076 - 9.3.6 match rules 6 and 7 for the RETURNING

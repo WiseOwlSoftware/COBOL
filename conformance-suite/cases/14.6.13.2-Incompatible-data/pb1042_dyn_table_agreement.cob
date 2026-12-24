@@ -2,7 +2,7 @@
 *> id: pb1042_dyn_table_agreement
 *> rules: [GR-14.6.13.2-6, 2014-GR-14.6.12.2-6]
 *> accept: [2014]
-*> requires: [2014-A.4.3, 2014-A.4.11]
+*> requires: [2014-A.3-40, 2014-A.4.3, 2014-A.4.11]
 *> source-format: free
 *>---
       *> kb/Work PB1042 - ISO 14.6.13.2 rule 6: "When the internal format of a dynamic-capacity

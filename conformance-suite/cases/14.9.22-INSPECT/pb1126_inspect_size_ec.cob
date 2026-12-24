@@ -5,7 +5,7 @@
 *>    2014-GR-14.9.21.3-15, 2014-GR-14.9.21.3-22,
 *>    2014-GR-14.6.12.1.5-T14.85]
 *> accept: [2002, 2014]
-*> requires: [2014-A.4.11]
+*> requires: [2014-A.3-40, 2014-A.4.11]
 *> source-format: free
 *>---
       *> kb/Work PB1126 - ISO 14.9.22.4 GR14, GR15 and GR22 SET EC-RANGE-INSPECT-SIZE.

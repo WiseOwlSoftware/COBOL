@@ -2,7 +2,7 @@
       *> id: l1_log_domain_ec
       *> rules: [AR-15.55.3-2, 2014-AR-15.51.2-2]
       *> accept: {from: 2014}
-      *> requires: [A.4.12]
+      *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
       *>---
       *> ISO §2023:15.55.3 AR2 — LOG's argument-VALUE rule, both branches

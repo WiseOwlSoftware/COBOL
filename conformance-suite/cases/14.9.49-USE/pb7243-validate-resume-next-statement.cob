@@ -3,7 +3,7 @@
       *> rules: [GR-14.9.33.4-2, GR-14.9.50.4-3, GR-14.9.49.4-11,
       *>    2014-GR-14.9.46.3-3]
       *> accept: {from: 2002}
-      *> requires: [A.4.12, A.4.14]
+      *> requires: [A.3-46, A.4.12, A.4.14]
       *> source-format: fixed
       *>---
       *> A RESUME AT NEXT STATEMENT in the declarative stage five of

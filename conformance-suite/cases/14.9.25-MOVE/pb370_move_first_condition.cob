@@ -3,7 +3,7 @@
 *> rules: [GR-14.9.25.4-1, GR-14.9.49.4-11, GR-14.6.13.1.6-T13.2,
 *>    2014-GR-14.9.45.3-11, 2014-GR-14.6.12.1.5-T14.2]
 *> accept: {from: 2002}
-*> requires: [A.4.12]
+*> requires: [A.3-46, A.4.12]
 *> source-format: free
 *>---
       *> ISO §2023:14.9.49.4 GR11: "The exception condition that is used to

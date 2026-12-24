@@ -3,6 +3,7 @@
       *> rules: [GR-14.6.13.1.6-T13.109, 2014-GR-14.6.12.1.5-T14.84,
       *>    2002-GR-14.5.12.1.5-T14.73]
       *> accept: {from: 2002}
+      *> requires: [A.3-46]
       *> source-format: fixed
       *>---
       *> §2014:14.6.12.1.5 Table 14 row 84: "EC-RANGE-INDEX | Fatal |

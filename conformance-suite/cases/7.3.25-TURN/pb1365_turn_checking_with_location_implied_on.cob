@@ -3,7 +3,7 @@
 *> rules: [GR-7.3.25.4-6, FMT-7.3.25.2,
 *>    2014-FMT-7.3.20.1]
 *> accept: {from: 2014}
-*> requires: [A.4.12]
+*> requires: [A.3-46, A.4.12]
 *> source-format: free
 *>---
       *> ISO/IEC 1989:2023 7.3.25.2 general format, printed diagram (PDF page 115, rendered): CHECKING { ON [ WITH LOCATION ] | OFF } with

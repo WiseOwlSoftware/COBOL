@@ -3,7 +3,7 @@
 *> rules: [GR-14.9.21.4-3, SR-14.9.27.3-1, GR-14.9.27.4-7,
 *>    GR-14.9.46.4-1, SR-13.8.4-p2]
 *> accept: {from: 2023}
-*> requires: [A.3-34, A.4.11, A.4.12]
+*> requires: [A.3-34, A.3-46, A.4.11, A.4.12]
 *> source-format: free
 *>---
       *> ISO §2023:14.9.21.4 GR3: "The INITIATE statement does not open any file connector with which report-name-1

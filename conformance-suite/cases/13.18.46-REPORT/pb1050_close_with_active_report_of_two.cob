@@ -2,7 +2,7 @@
 *> id: pb1050_close_with_active_report_of_two
 *> rules: [GR-13.18.46.4-2, 2014-GR-13.18.46.3-2]
 *> accept: {from: 2014}
-*> requires: [A.4.11]
+*> requires: [A.3-46, A.4.11]
 *> source-format: free
 *>---
        >>TURN EC-REPORT-NOT-TERMINATED CHECKING ON

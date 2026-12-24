@@ -2,7 +2,7 @@
 *> id: pb419_initialize_resume_boundary
 *> rules: [GR-14.9.20.4-3, 2014-GR-14.9.19.3-3]
 *> accept: [2002, 2014]
-*> requires: [2014-A.4.11]
+*> requires: [2014-A.3-40, 2014-A.4.11]
 *> source-format: free
 *>---
       *> kb/Work PB419 - the PER-IMPLICIT-STATEMENT RESUMPTION BOUNDARY of a multi-operand INITIALIZE.

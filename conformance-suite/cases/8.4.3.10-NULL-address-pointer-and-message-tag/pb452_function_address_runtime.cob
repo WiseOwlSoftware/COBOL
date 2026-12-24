@@ -9,7 +9,7 @@
 *>    2014-GR-8.4.2.12.3-2, 2014-GR-8.4.2.10-p1, 2014-GR-8.4.2.12.3-1,
 *>    2014-GR-14.9.35.3-14, 2014-DOC-A.1-193]
 *> accept: {from: 2014}
-*> requires: [A.4.12]
+*> requires: [A.3-46, A.4.12]
 *> source-format: free
 *>---
       *> ISO/IEC 1989:2023 §2023:8.4.3.12.4 GR1a — the ADDRESS OF FUNCTION *identifier-1* form, whose operand's

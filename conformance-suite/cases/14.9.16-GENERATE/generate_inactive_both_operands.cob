@@ -2,7 +2,7 @@
 *> id: generate_inactive_both_operands
 *> rules: [GR-14.9.16.4-7]
 *> accept: {from: 2023}
-*> requires: [A.4.11, A.4.12]
+*> requires: [A.3-46, A.4.11, A.4.12]
 *> source-format: free
 *>---
 *> §2023:14.9.16.4 GR7: GENERATE data-name-1 and GENERATE report-name-1 on a report never INITIATEd, then after

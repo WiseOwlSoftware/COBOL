@@ -2,6 +2,7 @@
       *> id: 2002-SR-7_2_19_2-1
       *> rules: [2002-SR-7.2.19.2-1, 2014-SR-7.3.20.2-1]
       *> accept: [2002, 2014]
+      *> requires: [2014-A.3-40]
       *> source-format: fixed
       *>---
       *> §2002:7.2.19.2 SR1 (TURN directive). An output test: the

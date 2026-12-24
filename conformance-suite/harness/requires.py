@@ -20,7 +20,14 @@ them into the names the header of a test judged at the given editions holds. Eac
 word or a phrase that belongs to the element alone, read in the statement or the division that gives it the element's
 meaning (LOCK in a CLOSE statement is the core CLOSE ... WITH LOCK phrase, not record locking; DYNAMIC after ACCESS MODE is
 the access mode), and never a word the program defines as its own name. An element no syntax shows (A.3-5, -11, -24, -38,
--42, -44 to -46: an I-O status a program receives, a device's behaviour) is not read; the test's author names it.
+-42, -44, -45: an I-O status a program receives, a device's behaviour) is not read; the test's author names it.
+
+THE DETECTION OF EXCEPTION CONDITIONS (A.3-46; §2014:A.3 item 40) is "The ability to detect any specific level-3 exception
+condition". The text shows only that a test enables checking (`checked`), not that a condition then exists. A test that
+enables checking for a condition of the element's scope is therefore taken to need the element, unless
+conditions-not-detected.json lists it with the reason why its expected result needs no detection. The 2002 list has no such
+item, so a test judged at 2002 alone names nothing. generate.py refuses a cleared test that neither names the element nor is
+listed, and a listed test that need not be (`detection_problems`).
 
 By default the tool reads the tests an edition accepts that are not yet cleared (`portable: unverified`, clear.py's
 candidates), and with `--all` every test of `cases/` it accepts. It prints each test whose header omits an element its text
@@ -125,6 +132,19 @@ PHRASES: tuple[tuple[str, tuple[str, ...]], ...] = (
     (r"ARITHMETIC (?:IS )?STANDARD", ("2014-A.4.2",)),
 )
 _PHRASES = [(re.compile(r"(?<![^ ])" + p + r"(?![^ ])"), ids) for p, ids in PHRASES]
+
+
+#: The ability to detect a level-3 exception condition (§2023:A.3 item 46, §2014:A.3 item 40).
+DETECTION = "A.3-46"
+#: The conditions "raised based on the resulting I-O status value" (§2023:14.6.13.1.1): every implementation sets the I-O
+#: status, so they are no matter of detection. §2023:9.1.13 gives each its first digit.
+FROM_IO_STATUS = frozenset("EC-I-O-" + n for n in (
+    "AT-END", "FILE-SHARING", "IMP", "INVALID-KEY", "LOGIC-ERROR", "PERMANENT-ERROR", "RECORD-CONTENT", "RECORD-OPERATION", "WARNING"))
+#: The EC-I-O conditions no I-O status gives. They exist only for a file with a LINAGE clause.
+OF_LINAGE = frozenset(("EC-I-O-EOP", "EC-I-O-EOP-OVERFLOW", "EC-I-O-LINAGE"))
+_ENABLED = re.compile(r"(?<![^ ])<D:TURN> ([^<]*?)CHECKING(?: (OFF)(?![^ ]))?(?![^ ])")
+_WHEN = re.compile(r"(?<![^ ])WHEN ((?:EC-[A-Z0-9-]+ )+)")
+_RAISED = re.compile(r"(?<![^ ])(?:RAISE|RAISING) EXCEPTION (EC-[A-Z0-9-]+)")
 
 
 def _words(stream: str) -> list[str]:
@@ -266,6 +286,72 @@ def needs(stream: str, defined: frozenset[str] = frozenset()) -> list[str]:
     return sorted(found, key=annex_elements.order)
 
 
+def checked(stream: str, defined: frozenset[str] = frozenset()) -> set[str]:
+    """The exception-names the program text enables checking for, by a TURN directive or a WHEN phrase of an exception-checking
+    PERFORM (§2023:14.9.28.4 GR14), that are in the scope of `DETECTION`. Not in it:
+      - a name a RAISE statement or a RAISING phrase of the program raises, and EC-OO-EXCEPTION (an exception object no RAISING
+        phrase announces is raised "as if EXCEPTION EC-OO-EXCEPTION were specified in the RAISING phrase", §2023:14.6.13.1.5);
+      - EC-USER, which "may be raised only by" those statements (§2023:14.6.13.1.1), and the implementor's own conditions
+        (EC-IMP and each -IMP name), which no portable test can cause;
+      - the conditions an I-O status gives (`FROM_IO_STATUS`): EC-I-O counts only in a program with a LINAGE clause."""
+    padded = stream + " "
+    names = {w.rstrip(",;") for m in _ENABLED.finditer(padded) if m.group(2) is None for w in m.group(1).split()}
+    names |= {w for m in _WHEN.finditer(padded) for w in m.group(1).split()}
+    names = {w for w in names if w.startswith("EC-") and w not in defined}
+    if "LINAGE" not in _words(stream):
+        names -= OF_LINAGE | {"EC-I-O"}
+    return {w for w in names - FROM_IO_STATUS - set(_RAISED.findall(padded)) - {"EC-OO-EXCEPTION"}
+            if not w.startswith(("EC-USER", "EC-IMP")) and not w.endswith("-IMP")}
+
+
+def detection_names(case: Any, elements: annex_elements.Elements) -> list[str]:
+    """The names by which `case` would name `DETECTION`: none unless it enables checking for a condition in its scope and runs
+    at an edition whose list has the element."""
+    runs = [e for e in case.accept if e == annex_elements.NEWEST or (e in elements.older and elements.at(DETECTION, e))]
+    if case.tree != "cases" or not runs or case.stream is None or not checked(case.stream, case.defined):
+        return []
+    return named([DETECTION], judged_at(case), elements)
+
+
+#: The tests that enable checking and whose expected result needs no condition to be detected: {reason: [test id, ...]}.
+NOT_DETECTED = HERE / "conditions-not-detected.json"
+
+
+def load_not_detected(path: Path = NOT_DETECTED) -> dict[str, str]:
+    """`NOT_DETECTED` as test id to reason. ValueError on a test listed twice."""
+    out: dict[str, str] = {}
+    for reason, ids in json.loads(path.read_text(encoding="utf-8")).items():
+        for i in ids:
+            if i in out:
+                raise ValueError(f"{path.name} lists {i!r} twice")
+            out[i] = reason
+    return out
+
+
+def detection_problems(cases: Iterable[Any], elements: annex_elements.Elements,
+                       listed: dict[str, str]) -> list[tuple[Any, str]]:
+    """Each cleared test of `cases/` that enables checking for a condition in the scope of `DETECTION`, does not name the
+    element and is not `listed` (`load_not_detected`), and each listed test whose entry is wrong. The case is None for a listed
+    test that does not exist."""
+    out: list[tuple[Any, str]] = []
+    seen = set()
+    for c in cases:
+        seen.add(c.test_id)
+        names = detection_names(c, elements)
+        has = [n for n in names if n in c.requires]
+        if c.test_id in listed:
+            if not names:
+                out.append((c, f"{NOT_DETECTED.name} lists this test, which needs no entry: it enables checking for no condition in "
+                               f"the scope of {DETECTION}, or runs at no edition that lists the element"))
+            elif has:
+                out.append((c, f"requires names {has[0]}, but {NOT_DETECTED.name} says that its result needs no condition detected"))
+        elif c.portable and names and not has:
+            out.append((c, f"it enables checking for {', '.join(sorted(checked(c.stream, c.defined)))}: name {names[0]} in requires "
+                           f"(§2023:A.3 item 46, §2014:A.3 item 40) if its expected result needs the condition to be detected, "
+                           f"else list the test in {NOT_DETECTED.name} under the reason"))
+    return out + [(None, f"{i!r} is listed but is no test") for i in sorted(set(listed) - seen)]
+
+
 def named(found: Iterable[str], judged: Iterable[str], elements: annex_elements.Elements) -> list[str]:
     """The names the header of a test judged at `judged` holds for the elements `found` (`needs`), in order: at 2023 each 2023
     element by its 2023 name; at no 2023 each by the lists of the test's own editions; and at either an element 2023 does not
@@ -369,14 +455,17 @@ def judged_at(case: Any) -> list[str]:
 
 
 def omissions(cases: Iterable[Any], edition: str, elements: annex_elements.Elements,
-              every: bool = False) -> list[tuple[Any, list[str]]]:
+              every: bool = False, not_detected: Iterable[str] = ()) -> list[tuple[Any, list[str]]]:
     """Each test of `cases/` accepted at `edition` (only the marked ones unless `every`) whose program text uses an element
-    its header's `requires` does not name, with the names it omits."""
+    its header's `requires` does not name, with the names it omits. A test of `not_detected` does not omit `DETECTION`."""
     out: list[tuple[Any, list[str]]] = []
     for c in cases:
         if c.tree != "cases" or edition not in c.accept or (c.portable and not every) or c.stream is None:
             continue
-        missing = [n for n in named(needs(c.stream, c.defined), judged_at(c), elements) if n not in c.requires]
+        names = named(needs(c.stream, c.defined), judged_at(c), elements)
+        if c.test_id not in not_detected:
+            names = sorted({*names, *detection_names(c, elements)}, key=annex_elements.order)
+        missing = [n for n in names if n not in c.requires]
         if missing:
             out.append((c, missing))
     return sorted(out, key=lambda cm: Path(cm[0].path).as_posix())
@@ -399,7 +488,7 @@ def main(argv: list[str] | None = None, repository: Callable[[], tuple[list[Any]
     args = ap.parse_args(argv)
     suite = suite or Path(".").resolve() / "conformance-suite"
     cases, elements = repository()
-    found = omissions(cases, args.edition, elements, args.all)
+    found = omissions(cases, args.edition, elements, args.all, load_not_detected())
     tally: dict[str, int] = {}
     for c, missing in found:
         print(f"{Path(c.path).as_posix()}: requires omits {', '.join(missing)}")
