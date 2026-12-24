@@ -298,9 +298,10 @@ public sealed record ActivationDescription
     [GeneratedCodeCallable]
     public bool BinaryWidth { get; init; }
 
-    /// <summary>A typed group's type identity under its compilation's edition — its type-name, from COBOL-2023 its STRONG and
-    /// EXTERNAL presence (§2023:8.5.3.1; §2002:8.5.3 p6 and §2014:8.5.3 do not compare them), and the position, length and
-    /// clauses of every elementary item — so two descriptions name "the same type" exactly when these are equal
+    /// <summary>A typed group's type identity (<see cref="TypeIdentityText"/>), the same text whatever edition compiled its unit: its
+    /// type-name, the position, length and clauses of every elementary item, and a digest of the whole, STRONG and EXTERNAL included. Two
+    /// descriptions name "the same type" when they agree in what the edition of the asking statement compares: from COBOL-2023 all of it
+    /// (§2023:8.5.3.1), before it all but the digest (§2002:8.5.3 p6 and §2014:8.5.3 do not compare STRONG and EXTERNAL)
     /// (§2023:14.8.2.2 / §2023:14.8.3.2: "both shall be of the same type"). A strongly-typed group always carries it; a
     /// weakly-typed group carries it too, because the sentences that need only one side strongly typed ask it of the other
     /// side, and below COBOL-2023 a weak declaration and a STRONG one of one type-name and layout are one type. Null for an
