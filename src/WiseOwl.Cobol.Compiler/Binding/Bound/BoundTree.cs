@@ -440,6 +440,12 @@ public sealed record BoundReportCounterRef(ReportModel Report, bool IsPage, int 
 /// SR2).</summary>
 public sealed record BoundVaryingCounterRef(MethodLocal Counter) : BoundExpr;
 
+/// <summary>The value of one position of the place model (<see cref="Position"/>: a subscript's occurrence number, a cell table's component
+/// ordinal, a window's byte offset), as the place's own access evaluates it: a scale-0 integer. The VALIDATE statement compares a condition's
+/// reference with the occurrence of a table identifier-1 names through it (<see cref="StorageExtent.WithinAtRunTime"/>), so a reference to an
+/// occurrence inside the operand reads the default value established for it and one outside reads the content (§2023:13.18.17.4 GR1).</summary>
+public sealed record BoundPositionRead(Position Value) : BoundExpr;
+
 /// <summary>An OCCURS DEPENDING table's CURRENT extent (ISO §2023:13.18.38.4 GR8 — "the rules of the OCCURS clause for a
 /// sending data item", which §2023:15.50.4 RV4b / §2023:15.14.4 RV2b invoke): <paramref name="FixedWidth"/> plus
 /// data-name-1's value × <paramref name="ElemWidth"/>, the value clamped to [<paramref name="MinOccurs"/>,
@@ -454,12 +460,6 @@ public sealed record BoundVaryingCounterRef(MethodLocal Counter) : BoundExpr;
 /// the table's LAST occurrence that its <paramref name="ElemWidth"/> stride counts and its extent does not (a bit table's
 /// with an ALIGNED subject or member, §2023:13.18.1.4 GR2; <c>BitLayout.TrailingFillerBits</c>): given back once an occurrence exists, so the
 /// answer is the one the same table fixed at that many occurrences has.</summary>
-/// <summary>The value of one position of the place model (<see cref="Position"/>: a subscript's occurrence number, a cell table's component
-/// ordinal, a window's byte offset), as the place's own access evaluates it: a scale-0 integer. The VALIDATE statement compares a condition's
-/// reference with the occurrence of a table identifier-1 names through it (<see cref="StorageExtent.WithinAtRunTime"/>), so a reference to an
-/// occurrence inside the operand reads the default value established for it and one outside reads the content (§2023:13.18.17.4 GR1).</summary>
-public sealed record BoundPositionRead(Position Value) : BoundExpr;
-
 public sealed record BoundOdoExtent(Place Depending, int MinOccurs, int MaxOccurs, int FixedWidth, int ElemWidth,
     int TrailingWidth, int PositionsPerCharacter = 1) : BoundExpr
 {

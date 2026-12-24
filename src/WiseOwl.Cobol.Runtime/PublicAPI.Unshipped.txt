@@ -416,6 +416,7 @@ WiseOwl.Cobol.Runtime.DecArithmetic.Pow(WiseOwl.Cobol.Runtime.CobolDec b, WiseOw
 WiseOwl.Cobol.Runtime.DecArithmetic.Sqrt(WiseOwl.Cobol.Runtime.CobolDec v) -> WiseOwl.Cobol.Runtime.CobolDec
 WiseOwl.Cobol.Runtime.DecArithmetic.StandardIntermediate.get -> bool
 WiseOwl.Cobol.Runtime.DecArithmetic.Sub(WiseOwl.Cobol.Runtime.CobolDec a, WiseOwl.Cobol.Runtime.CobolDec b) -> WiseOwl.Cobol.Runtime.CobolDec
+WiseOwl.Cobol.Runtime.DialectBehavior.ActiveClassGobackRaisingAgreesOnFactory = 107 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.ActiveClassRaisingAgreesOnFactory = 79 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.AddressOfSubordinateStrongGroupNeedsNoOwnTypeClause = 69 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.AlgebraicArgumentInArithmeticRange = 86 -> WiseOwl.Cobol.Runtime.DialectBehavior
@@ -2299,3 +2300,6 @@ WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.BeginArguments() -> int
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.EndArguments(int outer) -> void
 WiseOwl.Cobol.Runtime.IO.CobolReport.CodeInForce(int positions) -> string!
 static WiseOwl.Cobol.Runtime.ProgramRegistry.ModuleNotAvailable(int standIn) -> System.Exception!
+WiseOwl.Cobol.Runtime.ReturnedCount
+static WiseOwl.Cobol.Runtime.ReturnedCount.Deliver(WiseOwl.Cobol.Runtime.Occurrence count) -> void
+static WiseOwl.Cobol.Runtime.ReturnedCount.Receive() -> long

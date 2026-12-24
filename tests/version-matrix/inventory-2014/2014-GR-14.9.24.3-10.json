@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs#Emit; src/WiseOwl.Cobol.Lowering/Roslyn/PlaceTree.cs#Write",
  "test-ref": "conformance:cases/14.9.25-MOVE/l1_move_overlap_same_entry",
- "notes": "Pointer to §2014:14.6.9. Self-moves of one data description give the no-overlap result (rule 2); a receiver cleared before reading would change ELEM=[ABCDE]. Rule 1 leaves results undefined. Widen header to 2014."
+ "notes": "Pointer to §2014:14.6.9. Self-moves of one data description give the no-overlap result (rule 2); a receiver cleared before reading would change ELEM=[ABCDE]. Rule 1 leaves results undefined."
 }

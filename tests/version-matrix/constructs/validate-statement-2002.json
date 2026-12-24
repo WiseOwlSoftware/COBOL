@@ -4,6 +4,7 @@
  "display": "the VALIDATE statement",
  "diagnosticCode": "COBOL0900",
  "citation": "§2002:14.8.46; §2002:F.1 item 6; §2002:F.2 item 143; §2014:14.9.46; §2023:14.9.50.1 (VALIDATE statement; Annex A.4.14); obsolete 2023 (§2023:F.2 item 5)",
+ "citation2002": "§2002:14.8.46; §2002:F.1 item 6; §2002:F.2 item 143",
  "introducedIn": 2002,
  "removedIn": null,
  "obsoleteIn": 2023,

@@ -5,6 +5,7 @@
  "display": "the REPOSITORY PROGRAM entry",
  "diagnosticCode": "COBOL0900",
  "citation": "ISO §2023:12.3.8.2 (program-specifier); §2023:14.9.4.3 SR16; §2023:14.9.5.3 SR3",
+ "citation2002": "ISO §2002:12.2.7.1; §2002:14.8.4.2 SR14; §2002:14.8.5.2 SR3",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

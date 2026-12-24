@@ -4,6 +4,7 @@
  "display": "SET LAST EXCEPTION TO OFF",
  "diagnosticCode": "COBOL0879",
  "citation": "ISO §2023:14.9.39 Format 13 (the saved-exception form; the EC model is 2002+); §2023:14.9.39.4 GR28",
+ "citation2002": "ISO §2002:14.8.35; §2002:14.8.35.3",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0879",

@@ -4,6 +4,7 @@
  "display": "START FIRST/LAST",
  "diagnosticCode": "COBOL0900",
  "citation": "§2002:14.8.37.2 SR2; §2002:14.8.37.3 GR11; §2002:14.8.37.3 GR18; §2002:14.8.37.3 GR20; §2002:F.2 item 129; §2002:F.2 item 130; §2014:14.9.37.2 SR2; §2014:14.9.37.3 GR11; §2023:14.9.41.3 SR2; §2023:14.9.41.4 GR11",
+ "citation2002": "§2002:14.8.37.2 SR2; §2002:14.8.37.3 GR11; §2002:14.8.37.3 GR18; §2002:14.8.37.3 GR20; §2002:F.2 item 129; §2002:F.2 item 130",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

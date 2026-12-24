@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportDescriptionBinder.cs#BindReportDescriptionClauses",
  "test-ref": "conformance:cases/13.18.39@2014-PAGE-clause/2014-SR-13_18_39_2-3; conformance:cases/13.18.39-PAGE/pb1059-page-phrase-without-limit; conformance:cases/13.16.37@2002-PAGE-CLAUSE/g2002-page-phrase-without-limit; conformance:cases/13.16.37@2002-PAGE-CLAUSE/g2002-page-phrases-with-limit; conformance:cases/13.18.39@2014-PAGE-clause/2014-SR-13_18_39_2-3-2; conformance:cases/13.18.39@2014-PAGE-clause/2014-SR-13_18_39_2-3-3; conformance:cases/13.18.39@2014-PAGE-clause/2014-SR-13_18_39_2-3-legal",
- "notes": "§2014:13.18.39.2 SR3. HEADING and FOOTING without integer-1 are refused (pb1059-page-phrase-without-limit, and g2002-page-phrase-without-limit to be widened), FIRST DETAIL, LAST CONTROL HEADING and LAST DETAIL too (placed cases, COBOL2709); with integer-1 all five are accepted (g2002-page-phrases-with-limit and the placed control)."
+ "notes": "§2014:13.18.39.2 SR3. HEADING and FOOTING without integer-1 are refused (pb1059-page-phrase-without-limit, and g2002-page-phrase-without-limit), FIRST DETAIL, LAST CONTROL HEADING and LAST DETAIL too (placed cases, COBOL2709); with integer-1 all five are accepted (g2002-page-phrases-with-limit and the placed control)."
 }

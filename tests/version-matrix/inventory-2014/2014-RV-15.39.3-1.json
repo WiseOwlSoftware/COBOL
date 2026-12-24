@@ -3,6 +3,6 @@
  "rule-digest": "1bf0dc44105d",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#IntrinsicBinder.BindAlgebraicFold",
- "test-ref": "conformance:cases/15.43.4-Returned-value-rules/pb66-algebraic-float-edited-range; conformance:cases/_unassigned/pb194_standard_mode_algebraic_range",
- "notes": "Without the range test pb66 would compile instead of failing with COBOL1660; pb194 is the in-range control."
+ "test-ref": "conformance:cases/15.43.4-Returned-value-rules/pb66-algebraic-float-edited-range; conformance:cases/15.39@2014-HIGHEST-ALGEBRAIC-function/pb9182_standard_mode_algebraic_range; conformance:cases/15.39@2014-HIGHEST-ALGEBRAIC-function/pb9182-standard-mode-range-highest; conformance:cases/15.39@2014-HIGHEST-ALGEBRAIC-function/pb9182-standard-mode-range-highest-by-one-digit",
+ "notes": "§2014:15.39.3 RV1. Native arithmetic: pb66-algebraic-float-edited-range is refused (COBOL1660). ARITHMETIC IS STANDARD: the range is that of the standard intermediate data item, 10^1000 - 10^968 (§2014:8.8.1.3.1.1); its own largest value and 9E+999 are accepted (pb9182_standard_mode_algebraic_range), 33 nines and 99999.9 at E+999 are refused (kb/Work PB9182). retired-witness: conformance:cases/_unassigned/pb194_standard_mode_algebraic_range (the entry of its program is beyond the range of the standard intermediate data item and is refused)"
 }

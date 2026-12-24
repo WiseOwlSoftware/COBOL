@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/TurnDirectiveProcessor.cs#ParseTurn",
  "test-ref": "conformance:cases/7.2.19@2002-TURN-DIRECTIVE/g2tn04_file_name_needs_ec_i_o; conformance:cases/7.2.19@2002-TURN-DIRECTIVE/g2tn03_file_name_after_ec_i_o",
- "notes": "EC-SIZE F1 is refused (COBOL0719, the same at 2014); EC-I-O and EC-I-O-AT-END with files are accepted. Widen g2tn03 and the g2tn04 record to 2014."
+ "notes": "EC-SIZE F1 is refused (COBOL0719, the same at 2014); EC-I-O and EC-I-O-AT-END with files are accepted."
 }

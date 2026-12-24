@@ -4,6 +4,8 @@
  "display": "the DATA RECORDS clause (FD/SD)",
  "diagnosticCode": "COBOL0873",
  "citation": "an obsolete element of COBOL-85 (§1985:VII.3.5.2) that ISO/IEC 1989:2002 deleted (§2023:13.4.6 admits only the record clause); obsolete element (§1985:p.XVII-84 (obsolete list item 9))",
+ "citation2014": "an obsolete element of COBOL-85 (§1985:VII.3.5.2) that ISO/IEC 1989:2002 deleted (§2014:13.4.5 admits only the record clause); obsolete element (§1985:p.XVII-84 (obsolete list item 9))",
+ "citation2002": "an obsolete element of COBOL-85 (§1985:VII.3.5.2) that ISO/IEC 1989:2002 deleted (§2002:13.3.5 admits only the record clause); obsolete element (§1985:p.XVII-84 (obsolete list item 9))",
  "introducedIn": 85,
  "removedIn": 2002,
  "obsoleteIn": 85,

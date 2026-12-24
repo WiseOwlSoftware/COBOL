@@ -4,6 +4,7 @@
  "display": "INITIALIZE category-name (2002 words)",
  "diagnosticCode": "COBOL0900",
  "citation": "ISO §2023:14.9.20.2 (category-name) / §2023:8.9 (reserved from 2002); §2023:14.9.20.3 SR3",
+ "citation2002": "ISO §2002:14.8.19.1; §2002:8.9; §2002:14.8.19.2",
  "introducedIn": 2002,
  "removedIn": null,
  "status": "active",

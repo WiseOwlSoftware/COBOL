@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#SortRange",
  "test-ref": "conformance:cases/14.9.40-SORT/l1c29_sort_through_thru_equivalent; conformance:cases/14.9.40-SORT/SR-14_9_40_3-7",
- "notes": "Both spellings, in input and output ranges: a spelling that bound a different range would drop released records or output lines of l1c29_sort_through_thru_equivalent. Widen to 2014: l1c29_sort_through_thru_equivalent, SR-14_9_40_3-7."
+ "notes": "Both spellings, in input and output ranges: a spelling that bound a different range would drop released records or output lines of l1c29_sort_through_thru_equivalent."
 }

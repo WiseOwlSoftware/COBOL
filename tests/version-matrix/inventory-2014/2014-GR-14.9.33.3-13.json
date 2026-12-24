@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RewriteShared; src/WiseOwl.Cobol.Lowering/Verbs/WriteEmitter.cs#EmitRewrite",
  "test-ref": "conformance:cases/14.8.33@2002-REWRITE-STATEMENT/2002-GR-14_8_33_3-13; conformance:cases/14.8.33@2002-REWRITE-STATEMENT/2002-GR-14_8_33_3-16",
- "notes": "A preset status 99 becomes 00 and 44 (widen)."
+ "notes": "A preset status 99 becomes 00 and 44 ."
 }

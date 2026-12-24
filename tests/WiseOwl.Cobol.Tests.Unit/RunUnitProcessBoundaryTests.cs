@@ -709,7 +709,7 @@ public sealed class RunUnitProcessBoundaryTests : IClassFixture<RunUnitProcessBo
     /// locked resource and complete the requested input-output operation", and an expression that is no integer "is rounded up to the next
     /// whole number"; GR4 a): a zero or negative one makes no further attempt. The compiled OPEN asks for a file this process holds
     /// through a registry of its own, another run unit to the program. The runtime waits one interval before each further attempt
-    /// (docs/CONFORMANCE.md DOC-A.1-165), and the seam that reports the waits counts them. A holder that never lets go leaves '61'
+    /// (docs/CONFORMANCE.md 2014-DOC-A.1-146), and the seam that reports the waits counts them. A holder that never lets go leaves '61'
     /// (§2002:9.1.12.8 GR1) after exactly <paramref name="attempts"/> of them, and one that lets go before the last attempt has it
     /// "complete the requested input-output operation", so the last attempt is really made.</summary>
     [Theory]

@@ -5,6 +5,7 @@
  "display": "USAGE OBJECT REFERENCE FACTORY OF",
  "diagnosticCode": "COBOL0900",
  "citation": "§2002:13.16.58.1; §2002:13.16.58.3 GR14d.1.a; §2002:F.1 item 6; §2002:F.2 item 82; §2014:13.18.60.1; §2014:13.18.60.3 GR21d.1.a; §2023:13.18.60.2; §2023:13.18.60.4 GR22d.1.a",
+ "citation2002": "§2002:13.16.58.1; §2002:13.16.58.3 GR14d; §2002:F.1 item 6; §2002:F.2 item 82",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

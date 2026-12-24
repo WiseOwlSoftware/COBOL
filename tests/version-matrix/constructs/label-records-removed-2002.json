@@ -4,6 +4,8 @@
  "display": "the LABEL RECORDS clause",
  "diagnosticCode": "COBOL0902",
  "citation": "an obsolete file description clause of COBOL-85 that ISO/IEC 1989:2002 deleted; the 2023 FD clause set (§2023:13.18) has no LABEL clause; §1985:VII.3.6.2; obsolete element (§1985:p.XVII-83 (obsolete list item 7))",
+ "citation2014": "an obsolete file description clause of COBOL-85 that ISO/IEC 1989:2002 deleted; the 2014 FD clause set (§2014:13.18) has no LABEL clause; §1985:VII.3.6.2; obsolete element (§1985:p.XVII-83 (obsolete list item 7))",
+ "citation2002": "an obsolete file description clause of COBOL-85 that ISO/IEC 1989:2002 deleted; the 2002 FD clause set (§2002:13.16) has no LABEL clause; §1985:VII.3.6.2; obsolete element (§1985:p.XVII-83 (obsolete list item 7))",
  "introducedIn": 85,
  "removedIn": 2002,
  "obsoleteIn": 85,

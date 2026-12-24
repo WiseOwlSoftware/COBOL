@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#EmitString; src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#WriteImage; src/WiseOwl.Cobol.Runtime/Verbs/CobolStringOps.cs#StringTransfer",
  "test-ref": "conformance:cases/14.8.39@2002-STRING-STATEMENT/2002-GR-14_8_39_3-3; conformance:cases/14.8.39@2002-STRING-STATEMENT/2002-GR-14_8_39_3-3-2; conformance:cases/14.9.43-STRING/pb1179_string_into_national_receiver",
- "notes": "a) no space fill and national-to-national (pb1179 national), zero-length identifier-1 ignored (A line); b) stops at the delimiter, which is not moved (R1, R4); c) SIZE and zero-length identifier-2 move everything (C line) to receiver end (R2); repeated for every sender. The two 2002-GR cases ran MATCH at 2014 and need widening. §2014:14.9.39.3 GR3."
+ "notes": "a) no space fill and national-to-national (pb1179 national), zero-length identifier-1 ignored (A line); b) stops at the delimiter, which is not moved (R1, R4); c) SIZE and zero-length identifier-2 move everything (C line) to receiver end (R2); repeated for every sender. §2014:14.9.39.3 GR3."
 }

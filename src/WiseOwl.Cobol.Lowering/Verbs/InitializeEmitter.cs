@@ -44,6 +44,8 @@ internal sealed class InitializeEmitter(EmitContext ctx, MoveEmitter move, Debug
         // identifier-1s before it stored — so a debugging section that describes it reads that identification, not the written
         // statement's start (§1985:XV.3.2.4 GR14, GR24c).
         if (ini.Written is { } written) body.AddRange(debug.IdentifyAgain(written));
+        // The group is referenced (§2023:13.18.38.4 GR7), and the stores into its elementary items read no count when data-name-1 is one of them.
+        if (ini.Written is { } group && Places.ReceivingTest(group) is { } test) body.Add(test);
         foreach (var action in ini.Actions) body.AddRange(EmitAction(action));
         return body.ToImmutable();
     }

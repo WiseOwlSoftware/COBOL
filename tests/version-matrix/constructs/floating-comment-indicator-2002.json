@@ -4,6 +4,7 @@
  "display": "the floating comment indicator *>",
  "diagnosticCode": "COBOL0900",
  "citation": "§2002:6.1.2; §2002:F.2 item 68; §2002:F.2 item 58; §2014:6.2.2; §2023:6.2.3.1",
+ "citation2002": "§2002:6.1.2; §2002:F.2 item 68; §2002:F.2 item 58",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

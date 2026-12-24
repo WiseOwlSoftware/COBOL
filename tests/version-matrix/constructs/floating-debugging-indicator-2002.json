@@ -4,7 +4,7 @@
  "display": "the floating debugging indicator >>D",
  "diagnosticCode": "COBOL0902",
  "citation": "ISO/IEC 1989:2002 6.1.2, 6.3.4; ISO 2023 6.2.3.1 (floating indicators, both reference formats; no debugging indicator at 2023); obsolete in COBOL-2002, removed in COBOL-2014",
- "citation2002": "ISO/IEC 1989:2002 6.1.2, 6.3.4; obsolete in COBOL-2002, removed in COBOL-2014",
+ "citation2002": "ISO §2002:6.1.2, §2002:6.3.4; obsolete in COBOL-2002, removed in COBOL-2014",
  "introducedIn": 2002,
  "removedIn": 2014,
  "obsoleteIn": 2002,

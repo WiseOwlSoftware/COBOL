@@ -4,6 +4,7 @@
  "display": "INITIALIZE TO VALUE",
  "diagnosticCode": "COBOL0831",
  "citation": "§2002:14.8.19.1; §2002:14.8.19.3 GR2; §2002:F.2 item 73; §2014:14.9.19.1; §2014:14.9.19.3 GR2; §2023:14.9.20.2; §2023:14.9.20.4 GR2; §2023:14.9.20.4 GR5",
+ "citation2002": "§2002:14.8.19.1; §2002:14.8.19.3 GR2; §2002:F.2 item 73",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0831",

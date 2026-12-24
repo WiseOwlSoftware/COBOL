@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CallBinder.cs#BindCall",
  "test-ref": "conformance:cases/14.2-Procedure-division-structure/pb133-omitted-not-optional; conformance:cases/14.2-Procedure-division-structure/pb133_omitted_args",
- "notes": "§2014:14.9.4.2 SR24. OMITTED for a formal without OPTIONAL is refused; with OPTIONAL it runs. Widen pb133-omitted-not-optional (refuse-at 2002 and 2023)."
+ "notes": "§2014:14.9.4.2 SR24. OMITTED for a formal without OPTIONAL is refused; with OPTIONAL it runs."
 }

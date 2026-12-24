@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4; src/WiseOwl.Cobol.Lowering/Verbs/ControlFlowEmitter.cs#ControlFlowEmitter.Varying",
  "test-ref": "conformance:cases/14.9.28-PERFORM/l1_perform_varying_six_after",
- "notes": "Arm: six AFTER phrases compile and run (128 executions, final tuple 3111111); a limit of five refuses it. Widen to 2014."
+ "notes": "Arm: six AFTER phrases compile and run (128 executions, final tuple 3111111); a limit of five refuses it."
 }

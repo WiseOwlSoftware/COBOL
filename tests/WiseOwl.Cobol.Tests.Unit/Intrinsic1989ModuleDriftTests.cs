@@ -70,7 +70,7 @@ public sealed class Intrinsic1989ModuleDriftTests
         Assert.Equal("§1989:A.2.40.3", IntrinsicCitations.Clause(at85, IntrinsicFunction.Sqrt, "§2023:15.84.3 r1"));
         string later = IntrinsicCitations.Clause(at85, IntrinsicFunction.Abs, "§2023:15.7.3 r1");
         Assert.Contains("(targeting COBOL-85)", later);
-        Assert.StartsWith("§2023:15.7.3 r1", later);
+        Assert.StartsWith("§2002:15.6.2 AR1", later);
         Assert.Equal("§2002:15.68.2 AR1", IntrinsicCitations.Clause(EditionInfo.Of(2002), IntrinsicFunction.Sqrt, "§2023:15.84.3 AR1"));
         Assert.Equal("§2014:15.78.2 AR1", IntrinsicCitations.Clause(EditionInfo.Of(2014), IntrinsicFunction.Sqrt, "§2023:15.84.3 AR1"));
         Assert.Equal("§2023:15.84.3 AR1", IntrinsicCitations.Clause(EditionInfo.Of(2023), IntrinsicFunction.Sqrt, "§2023:15.84.3 AR1"));

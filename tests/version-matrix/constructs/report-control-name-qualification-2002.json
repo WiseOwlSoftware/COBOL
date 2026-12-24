@@ -5,6 +5,8 @@
  "display": "a qualified control name in the TYPE clause or the SUM clause's RESET phrase (report group description)",
  "diagnosticCode": "COBOL0900",
  "citation": "ISO §2023:13.18.57.3 SR10, §2023:13.18.54.3 SR8; §2014:13.18.57.2 SR10, §2014:13.18.54.2 SR8; §2002:13.16.55.2 SR10, §2002:13.16.52.2 SR7; §1985:III.2, §1985:XIII.3.20.3 SR4, §1985:XIII.3.19.3 SR4 and §1985:XIII.3.7.3 SR1 (the CONTROL clause only)",
+ "rule1985": "§1985:III.2, §1985:XIII.3.20.3 SR4, §1985:XIII.3.19.3 SR4 and §1985:XIII.3.7.3 SR1 (the CONTROL clause only)",
+ "citation2002": "ISO §2002:13.16.55.2 SR10; §2002:13.16.52.2 SR7",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

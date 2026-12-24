@@ -17,7 +17,7 @@
   | Exception-name | Editions | Unchecked | How, and the receiving operands |
   | --- | --- | --- | --- |
   | EC-ARGUMENT-FUNCTION | all | goes on, except without an argument | The function returns the value of A.1 item 90 (§7). An ALL subscript that selects no occurrence gives the function no argument, and the run unit **ends** (section 4, "a table(ALL) intrinsic argument that ranges over NO occurrence"). |
-  | EC-BOUND-ODO | all | goes on | The table has the number of occurrences the DEPENDING ON item holds, limited to 0 through the maximum. The DEPENDING ON item keeps its value. |
+  | EC-BOUND-ODO | all | goes on | The table has the number of occurrences the DEPENDING ON item holds, limited to 0 through the maximum. The DEPENDING ON item keeps its value. A receiving group that holds the item is used at its maximum length, as with a valid value (D-ODO-RECEIVING), and the item takes what is stored. |
   | EC-BOUND-PTR | all | **ends** | A based item whose address is not the address of allocated storage is not read or stored. |
   | EC-BOUND-REF-MOD | all | **ends** | Section 4, "an unchecked out-of-range reference modification ends the run unit". |
   | EC-BOUND-SUBSCRIPT: a value that is not an integer | all | goes on | The fraction is dropped, and the integer is the occurrence number. |

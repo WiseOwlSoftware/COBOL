@@ -4,6 +4,7 @@
  "display": "TYPEDEF clause (a type declaration)",
  "diagnosticCode": "COBOL0900",
  "citation": "§2002:13.16.56; §2002:F.1 item 6; §2002:F.2 item 137; §2014:13.18.58; §2023:13.18.58.1",
+ "citation2002": "§2002:13.16.56; §2002:F.1 item 6; §2002:F.2 item 137",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

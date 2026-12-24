@@ -4,6 +4,7 @@
  "display": "the PHYSICAL phrase of FUNCTION LENGTH / BYTE-LENGTH",
  "diagnosticCode": "COBOL0900",
  "citation": "ISO §2023:15.50.2 / §2023:15.14.2 (argument-1 [ PHYSICAL ]); §2023:15.50.4 r8 / §2023:15.14.4 r7",
+ "citation2014": "ISO §2014:15.46.1 (argument-1 [ PHYSICAL ])",
  "introducedIn": 2014,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

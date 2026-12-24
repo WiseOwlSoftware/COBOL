@@ -280,7 +280,7 @@ internal sealed class EvaluateSubjectBinder(BinderContext ctx, StatementBinder h
         {
             if (BareOperand(subject) is not { } vo) return null;
             if (slot.Bare.Form is BareOperandForm.ConditionName or BareOperandForm.SwitchStatus) return null;
-            value = inPlace = EvaluateOperands.BindValueOperand(host, vo);
+            value = inPlace = EvaluateOperands.BindValueOperand(host, vo, slot.Bare);
         }
         PlacePropertyGets(slot);
         // ⛔ NeedsIntermediate, NOT `Uses > 1`. The §2023:14.9.25.4 GR1 argument this slot already

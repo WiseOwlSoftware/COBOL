@@ -147,9 +147,9 @@ public sealed class IntrinsicEditionClausesDriftTests
         // A rule the edition lacks is the whole arguments subclause; the general format is the clause's first subclause.
         Assert.Equal("§2002:15.47.2", IntrinsicCitations.Clause(at2002, IntrinsicFunction.Max, "§2023:15.59.3 AR3"));
         Assert.Equal("§2002:15.12.1", IntrinsicCitations.Clause(at2002, IntrinsicFunction.ByteLength, "§2023:15.14.2"));
-        // A function the edition lacks keeps the 2023 clause and says so with the edition gate's phrase.
+        // A function the edition lacks cites the edition that introduces it and says so with the edition gate's phrase.
         string lacks = IntrinsicCitations.Clause(at2002, IntrinsicFunction.Trim, "§2023:15.96.3 AR2");
-        Assert.StartsWith("§2023:15.96.3 AR2", lacks);
+        Assert.StartsWith("§2014:15.89.2", lacks);
         Assert.Contains("(targeting COBOL-2002)", lacks);
         // The argument types and the integer type.
         Assert.Equal("§2002:15.2", IntrinsicCitations.ArgumentTypes(at2002));
