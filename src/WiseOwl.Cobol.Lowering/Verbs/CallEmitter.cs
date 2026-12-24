@@ -223,7 +223,8 @@ internal sealed partial class CallEmitter(EmitContext ctx, PlaceTable places, Nu
     {
         var built = ActivationDescriptionTree.Of(description);
         return operand is RefModPlace slice
-            ? B.CloneWith(built, B.PropertyInit(RuntimeRefs.ActivationDescription.Positions, Tree.Places.SlicePositions(slice)))
+            ? B.CloneWith(built, B.PropertyInit(RuntimeRefs.ActivationDescription.Positions, Tree.Places.SlicePositions(slice)),
+                B.PropertyInit(RuntimeRefs.ActivationDescription.Slice, B.Constant(RuntimeRefs.Types.SliceMeasure, (int)SliceMeasure.Evaluated)))
             : built;
     }
 

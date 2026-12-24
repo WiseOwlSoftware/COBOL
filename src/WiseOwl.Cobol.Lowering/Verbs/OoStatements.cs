@@ -121,7 +121,15 @@ internal sealed partial class OoEmitter
         // What the invocation tells the class of the object (§2023:9.3.6). An argument whose value depends on the kind of the parameter the object's method has waits in the
         // carrier for the answer, which the invocation then records: that one is this call's own.
         var presented = inv.Presented ?? m;
-        EmitExpr Invocation() => inv.Invocation is { } stated ? resolution.Invocation(b, stated) : NoInvocation(b);
+        EmitExpr Invocation() => inv.Invocation is { } stated
+            ? args.Index().Aggregate(resolution.Invocation(b, stated), (told, a) => a.Item is { MatchingLength: { } matching, Source: RefModPlace slice }
+                ? b.Call(RuntimeRefs.MethodInvocation.ForSlice, told, b.Constant(Int, a.Index), tree.Places.SlicePositions(slice), b.Constant(Int, matching)) : told)
+            : NoInvocation(b);
+        if (inv.Invocation is null)
+            foreach (var a in args)
+                if (a is { MatchingLength: { } matching, Source: RefModPlace slice })
+                    body.Add(b.Commented(b.Do(b.Call(RuntimeRefs.ActivationMatch.RequireSlice, null, b.Constant(Str, m.DisplayName), tree.Places.SlicePositions(slice),
+                        b.Constant(Int, matching))), "§2023:9.3.6 GRL3.3e — the evaluated length decides the match"));
         Local? answered = null;
         if (inv.Invocation is not null && args.Any(a => a.ConvertedForOtherKind is not null))
         {

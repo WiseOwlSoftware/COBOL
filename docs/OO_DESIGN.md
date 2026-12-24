@@ -357,12 +357,13 @@ The procedure-division header's BY phrases parse and CARRY on a method: `OoDataB
    §2023:14.8.2.3.3's MOVE rules like any operand (§2023:9.3.6 4 d)). This item is the INVOKE step of item 7, whose pair mode
    (override, implements, property, RETURNING) asks `ActivationSignature.InterfaceDifference` or `SignatureDifference` (item 7) over the same
    descriptions. What the one relation settles by
-   construction: a reference-modified argument is §2023:8.4.3.3.4 GR6's PICTURE-less elementary item
-   (`OfReferenceModification`), so BY REFERENCE it matches an alphanumeric group formal of no more bytes and never an
-   elementary one (3 e)), and it conforms to a bit or national group formal of its own number of positions without matching it (kb/Work PB8112: legal source,
-   EC-OO-METHOD at run time) — the typed lane refuses `X(1:5)` into `PIC X(5)` (§2023:14.8.2.3.2 rule 2: no PICTURE clause); a whole
-   `PIC X(n)` into a group formal of no more bytes conforms (§2023:14.8.2.2 SR1) and does not match (3 e)), so it raises
-   EC-OO-METHOD on both lanes (golden `9.3.6-Method-invocation/pb7491_typed_group_argument_no_match`); a bit / national group is "described with PICTURE 1(m) / N(m)" (§2023:13.18.29.4 GR1b /
+   construction: a reference-modified argument is §2023:8.4.3.3.4 GR6's elementary item, described as a whole item `PIC X(n)`, `N(n)`, `A(n)` or
+   `1(n)` of its category, usage and length n is and with no other clause (`OfReferenceModification`, `ActivationDescription.Slice`; docs/conformance D-RM1). So `X(1:5)` matches a
+   `PIC X(5)` and a `PIC X ANY LENGTH` formal, a bit or national slice matches a bit or national group of its number of positions, and a slice opposite an
+   alphanumeric group is the next pair; a slice whose length is a run-time value has no length at compile time, so the typed lane refuses it into a formal of a fixed length
+   (`ActivationClauses.HasLength` is the one answer for every rule that asks for the same length) and the universal lane compares its evaluated length. A whole
+   `PIC X(n)`, or a slice, into a group formal of no more bytes conforms (§2023:14.8.2.2 SR1) and does not match (3 e)), so it raises
+   EC-OO-METHOD on both lanes (golden `9.3.6-Method-invocation/pb7491_typed_group_argument_no_match`) and COBOL9508 says at compile time what to do; a bit / national group is "described with PICTURE 1(m) / N(m)" (§2023:13.18.29.4 GR1b /
    GR2 b)), so its description carries that picture's clauses: it matches an elementary bit / national item of its
    length (§2023:14.8.2.3.2 "Additionally" b) / c)) on both lanes, and no group of another length (EC-OO-METHOD, not
    EC-OO-UNIVERSAL); a slice whose length is a run-time value takes
@@ -378,8 +379,7 @@ The procedure-division header's BY phrases parse and CARRY on a method: `OoDataB
    slice, truncated to it; the 3 e) ANY LENGTH item is read through §2023:14.8.2.3.2
    "Additionally" d)/e) on BOTH lanes (`ActivationDescription.AnyLengthClauses`: the argument compared as if it were
    described with ANY LENGTH — only the length is relaxed), so a `PIC X(4)` argument matches a `PIC X ANY LENGTH` formal
-   and, through a universal receiver, is then refused by GR7 c) (EC-OO-UNIVERSAL), while a slice matches no ANY LENGTH
-   formal (EC-OO-METHOD; a compile-time refusal on the typed lane, §2023:14.8.2.3.2 rule 2). The CALL lane's §2023:14.8.2.3.2 rule 2 d) and §2023:14.8.3.3
+   and, through a universal receiver, is then refused by GR7 c) (EC-OO-UNIVERSAL), and so does a slice. The CALL lane's §2023:14.8.2.3.2 rule 2 d) and §2023:14.8.3.3
    5) arms read the same any-length form (`SameClausesAtFormalLength`), so an ANY LENGTH formal or
    sending item relaxes the length and nothing else on every lane. Both lanes
    quote the relation's refusal, so a refusal spells each description as its entry does and never as its identity key:
@@ -388,12 +388,12 @@ The procedure-division header's BY phrases parse and CARRY on a method: `OoDataB
    `ActivationDescriptions.ElementaryClauses`, and `ActivationClauses.ClauseDifference` names the phrases one side has
    and the other lacks. `OoBinder` holds no comparator of its own: its BY REFERENCE entry asks the two relations
    and names no `RefModPlace`, and no `if` of `OoBindInvocationArg` branches on one, so the binder's entry
-   and the relation agree over every elementary, reference-modified and ANY LENGTH pair; PB3098's rows compile to their
+   and the relation agree over every elementary, reference-modified and ANY LENGTH pair; the rows for slices compile to their
    verdicts, and a refusal carries no identity key. Goldens:
    `conformance:cases/_unassigned/pb2077_refmod_argument_both_lanes`,
    `conformance:cases/9.3.6-Method-invocation/pb7491_typed_group_argument_no_match` (and its COBOL-2002 twin
    `14.8.22@2002-INVOKE-STATEMENT/pb7491_typed_group_argument_by_name`) and the negatives
-   `pb2077-refmod-into-elementary-by-reference`, `pb2077-refmod-shorter-than-group-formal`.
+   `pb9146-invoke-slice-of-run-time-length`, `pb2077-refmod-shorter-than-group-formal`.
 
 7. **The relation family is the ONLY conformance comparator, at bind time as at run time (CALL, function, typed and universal INVOKE).** The standard writes the description identity once — §2023:9.3.5.3's eight clauses — and asks it from five
    places: the method match (§2023:9.3.6 3 e)), prototyped activations (§2023:14.8.2.3.2 rule 2, imported by §2023:14.9.4.3 SR25,
@@ -506,8 +506,8 @@ The procedure-division header's BY phrases parse and CARRY on a method: `OoDataB
    carry, so the pair-mode relation compares two fixed groups by length, and only §2023:13.7.3 SR2,
    whose "match the description" a group's subordinate entries answer, asks the layout.
    Goldens: `conformance:cases/_unassigned/pb3101_activation_lanes_one_relation`, `conformance:cases/14.8.2.3.3-Elementary-items-passed-by-content-or/pb3101_content_one_relation`,
-   `conformance:cases/_unassigned/pb3101_pair_mode_one_relation`; negatives `pb3101-prototype-call-refmod-by-reference`,
-   `pb3101-function-refmod-by-reference`, `pb3101-nested-refmod-into-any-length`, `pb3127-nested-any-length-clause-differs`,
+   `conformance:cases/_unassigned/pb3101_pair_mode_one_relation`; negatives `pb9146-prototype-slice-of-numeric-into-numeric`,
+   `pb9146-function-slice-of-run-time-length`, `pb9146-nested-slice-of-other-length`, `pb3127-nested-any-length-clause-differs`,
    `pb3101-content-zero-into-alphabetic`, `pb3101-content-space-into-boolean`,
    `pb3101-property-accessors-group-and-elementary`; for the reduction, `conformance:cases/14.9.4-CALL/pb613_gr8_one_reduction` and
    negative `pb613-bare-literal-by-value-formal`.
@@ -893,8 +893,8 @@ survives), §2023:8.5.1.12's fixed / variable-length pair (through the pair's tw
 carrier in the formal's shape segment by segment of the walk's correspondence and keeps the whole of the argument's last fixed run, because
 an override of the method bound may describe a longer group than that method does; `VarGroupConversion.Overlay` stores the
 formal's back over the argument's storage, keeping what the formal does not reach — the typed INVOKE lane uses the same
-pair, `OoEmitter.VarGroupShapes`). A REFERENCE-MODIFIED argument is the §2023:8.4.3.3.4 GR6 unique data item — no PICTURE, so it matches
-only a group formal of its class. The relation's match is the typed comparator's identity over every elementary picture,
+pair, `OoEmitter.VarGroupShapes`). A REFERENCE-MODIFIED argument is the §2023:8.4.3.3.4 GR6 unique data item, described as a whole item of its category, usage and
+evaluated length is (docs/conformance D-RM1), so it matches an elementary formal of that description and no alphanumeric group. The relation's match is the typed comparator's identity over every elementary picture,
 national / boolean / numeric-edited included; the goldens `conformance:cases/9.3.6-Method-invocation/pb480_universal_match_relations`,
 `conformance:cases/9.3.6-Method-invocation/pb1112_active_class_universal`, `conformance:cases/14.9.23-INVOKE/pb480_universal_variable_length` and
 `conformance:cases/_unassigned/pb480_universal_variable_length_shapes` witness each arm, and

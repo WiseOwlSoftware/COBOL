@@ -245,31 +245,54 @@ public static class ActivationDescriptions
         };
     }
 
-    /// <summary>The description of a REFERENCE-MODIFIED argument — the unique data item ISO §2023:8.4.3.3.4 GR5 creates, which
+    /// <summary>The number of positions at which <paramref name="argument"/>, a slice whose length is a run-time value, matches <paramref name="formal"/>
+    /// (§2023:9.3.6 match rule 3), or null when it matches at none it can have or is no such slice.</summary>
+    public static int? MatchingLength(ActivationDescription argument, ActivationDescription formal, ConformanceClauses clauses) =>
+        argument.Slice is SliceMeasure.MaximumExtent && argument.Positions >= formal.Positions
+        && ActivationMatch.MatchViolation(argument with { Slice = SliceMeasure.Evaluated, Positions = formal.Positions }, formal, clauses) is null
+            ? formal.Positions : null;
+
+    /// <summary>⛔ THE DESCRIPTION OF A REFERENCE-MODIFIED OPERAND — the unique data item ISO §2023:8.4.3.3.4 GR5 creates, which
     /// GR6 makes "an elementary data item without the JUSTIFIED clause" of identifier-1's class, category and usage
     /// (alphanumeric- and national-edited, numeric and numeric-edited read as alphanumeric or national; alphabetic and
-    /// boolean kept — the ONE GR6 reader, <see cref="ItemCategory.CategoryName(Place)"/>). It is described by no PICTURE
-    /// clause and none of §2023:9.3.6 match rule 3 e)'s other clauses, so it matches only a formal that has
-    /// none of them either — a group of its class — and §2023:14.8.2.2 SR1 then compares its length. At run time that is
-    /// the EVALUATED length (GR5 c)), which the universal call site sets from the slice it boxes
-    /// (<see cref="CobolInvokeArg.ReferenceModified"/>). At compile time it is the length when that is static
+    /// boolean kept — the ONE GR6 reader, <see cref="ItemCategory.CategoryName(Place)"/>). It is described as the elementary item of
+    /// that category, usage and length is (docs/conformance D-RM1): the symbol of the category once a position, and none of the other
+    /// clauses §2023:14.8.2.3.2 lists. Its length is stated apart from the clauses (<see cref="ActivationDescription.Slice"/>), because at
+    /// run time it is the EVALUATED length (GR5 c)), which the activating site sets. At compile time it is the length when that is static
     /// (<see cref="RefModPlace.StaticLength"/>), otherwise the slice's MAXIMUM extent — identifier-1's positions from a
     /// static leftmost position on, or all of them — the measure §2023:14.8.2.2 gives the other argument whose length moves
-    /// at run time, "the maximum length is used" for an occurs-depending group (docs/CONFORMANCE.md D-RM1 a).
-    /// identifier-1's positions are the ONE readers' (<see cref="RefModPlace.StaticInnerPositions"/> for the
+    /// at run time, "the maximum length is used" for an occurs-depending group; it answers rule 1 of an alphanumeric group formal and is
+    /// known to be the length of no elementary one. identifier-1's positions are the ONE readers' (<see cref="RefModPlace.StaticInnerPositions"/> for the
     /// exact length, <see cref="RefModPlace.MaximumInnerPositions"/> for the bound), so a slice of an alphanumeric group,
     /// whose length is static, is measured too, and so is a slice of an item whose own length is a run-time value: a
     /// DYNAMIC LENGTH item's slice by its §2023:8.5.1.10.1 maximum size, an ANY LENGTH item's by the carrier's ceiling, which
     /// every group formal fits (§2023:13.18.2.4 GR1b — its length is the argument's).</summary>
-    public static ActivationDescription OfReferenceModification(RefModPlace r) => new()
+    public static ActivationDescription OfReferenceModification(RefModPlace r)
     {
-        Shape = ActivationShape.Elementary,
-        Category = ItemCategory.CategoryName(r)!,
-        Usage = r.Inner.Item.OperandPic is { } inner ? UsageFamilies.Representation(inner.Usage).ToString() : "",
-        Positions = r.StaticLength(r.StaticInnerPositions) ?? MaximumExtent(r),
-        // GR6's category, with the alphabetic rider the ONE ref-mod Table-16 reader keeps (kb/Work PB73).
-        Table16 = Table16Operand.Of(r).Heading,
-    };
+        int? length = r.StaticLength(r.StaticInnerPositions);
+        int positions = length ?? MaximumExtent(r);
+        // An alphanumeric group has usage display (§2002:8.4.2.3.3 GR6 d)).
+        var asIf = new PicInfo(r.Category, r.Inner.Item.OperandPic?.Usage ?? Usage.Display, positions, Digits: 0, Scale: 0, Signed: false);
+        string category = ItemCategory.CategoryName(r)!;
+        string symbol = r.Category switch
+        {
+            PicCategory.National => "N",
+            PicCategory.Boolean => "1",
+            _ => category == "alphabetic" ? "A" : "X",
+        };
+        return new()
+        {
+            Shape = ActivationShape.Elementary,
+            Slice = length is null ? SliceMeasure.MaximumExtent : SliceMeasure.Evaluated,
+            Category = category,
+            Usage = UsageFamilies.Representation(asIf.Usage).ToString(),
+            AnyLengthClauses = ClausesAtAnyLength(null, asIf, symbol),
+            ClausePhrases = PhrasesOf(null, asIf, [], AlignedIdentity.Absent),
+            Positions = positions,
+            // GR6's category, with the alphabetic rider the ONE ref-mod Table-16 reader keeps (kb/Work PB73).
+            Table16 = Table16Operand.Of(r).Heading,
+        };
+    }
 
     /// <summary>The most positions a slice whose length is a run-time value can have: identifier-1's
     /// <see cref="RefModPlace.MaximumInnerPositions"/> from a static leftmost position to the end (§2023:8.4.3.3.4 GR5b) /
@@ -532,22 +555,22 @@ public static class ActivationDescriptions
             ? ClausesAtAnyLength(item, pic, cs[..1])
             : null;
 
-    private static string ClausesAtAnyLength(DataItem item, PicInfo p, string symbol) => ClausesOf(item, p, "*" + symbol, "*");
+    private static string ClausesAtAnyLength(DataItem? item, PicInfo p, string symbol) => ClausesOf(item, p, "*" + symbol, "*");
 
     /// <summary>The one spelling of ISO §2023:9.3.6 match rule 3 e)'s clause identity of <paramref name="item"/> described
     /// by <paramref name="p"/> (its own PICTURE, or a bit / national group's as-if one), given the PICTURE and LENGTH
     /// texts. ⛔ Invariant culture throughout: the key is compiled into the program and compared ordinally with a key
     /// another compilation built, and a negative <see cref="PicInfo.Scale"/> (<c>PIC 99P</c>) printed U+2212 under sv-SE
     ///.</summary>
-    private static string ClausesOf(DataItem item, PicInfo p, string picture, string length)
+    private static string ClausesOf(DataItem? item, PicInfo p, string picture, string length)
     {
         string locale = p.LocaleEdit is { } le
             ? string.Create(CultureInfo.InvariantCulture, $"|LOCALE {(le.Locale.IsCurrent ? "-" : "N")} SIZE {le.Size} {le.Picture}") : "";
-        string dynamic = item.IsDynamicLength
+        string dynamic = item is { IsDynamicLength: true }
             ? string.Create(CultureInfo.InvariantCulture, $"|DYNAMIC LENGTH {item.DynMaxSize} {DynamicLengthStructure.KeyOf(item.DynStructure)}") : "";
         return string.Create(CultureInfo.InvariantCulture,
             $"USAGE {UsageSpecification.Of(p).Key}|SIGN {(p.Signed ? "S" : "U")} {p.SignKind}|DIGITS {p.Digits}.{p.Scale}|LENGTH {length}"
-            + $"|{(item.BlankWhenZero ? "BLANK WHEN ZERO" : "-")}|{(item.Justified ? "JUSTIFIED" : "-")}"
+            + $"|{(item is { BlankWhenZero: true } ? "BLANK WHEN ZERO" : "-")}|{(item is { Justified: true } ? "JUSTIFIED" : "-")}"
             + $"{dynamic}|PICTURE {picture}{locale}");
     }
 
@@ -559,16 +582,16 @@ public static class ActivationDescriptions
     /// facts are named by presence only: an EDITING phrase's rules and a LOCALE phrase's own picture, so a pair that
     /// differs only there names no clause and its refusal cites the rule alone. Built beside the key from the same
     /// item, never parsed back out of it.</summary>
-    private static string[] PhrasesOf(DataItem item, PicInfo p, IEnumerable<string> picture, AlignedIdentity aligned)
+    private static string[] PhrasesOf(DataItem? item, PicInfo p, IEnumerable<string> picture, AlignedIdentity aligned)
     {
         List<string> phrases = [.. picture];
-        if (item.IsAnyLength) phrases.Add("ANY LENGTH");
+        if (item is { IsAnyLength: true }) phrases.Add("ANY LENGTH");
         phrases.Add("USAGE " + UsageFamilies.UsageWord(p.Usage) + UsageSpecification.Of(p).PhraseWords);
         if (p.Signed && SignPhrase(p.SignKind) is { } sign) phrases.Add(sign);
-        if (item.BlankWhenZero) phrases.Add("BLANK WHEN ZERO");
-        if (item.Justified) phrases.Add("JUSTIFIED");
+        if (item is { BlankWhenZero: true }) phrases.Add("BLANK WHEN ZERO");
+        if (item is { Justified: true }) phrases.Add("JUSTIFIED");
         if (aligned is AlignedIdentity.Specified) phrases.Add("ALIGNED");
-        if (item.IsDynamicLength)
+        if (item is { IsDynamicLength: true })
             phrases.Add("DYNAMIC LENGTH" + (item.DynStructure?.Name is { } structure ? " " + structure : "")
                 + (item.DynMaxSize != CobolDynString.MaxLength ? " LIMIT " + Invariant(item.DynMaxSize) : ""));
         if (p.LocaleEdit is { } le)

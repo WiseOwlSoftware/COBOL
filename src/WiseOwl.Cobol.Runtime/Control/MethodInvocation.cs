@@ -54,6 +54,13 @@ public sealed class MethodInvocation(string elementary, string group, Activation
     [GeneratedCodeCallable]
     public MethodInvocation ForOneCall() => new(_elementary, _group, _returning, _noMatch) { _records = true };
 
+    /// <summary>This invocation when its <paramref name="parameter"/>-th argument, a reference-modified item whose length is a run-time value, has the
+    /// <paramref name="matching"/> positions at which it matches an elementary parameter (§2023:9.3.6 match rule 3 e)); else one whose argument matches none.</summary>
+    [GeneratedCodeCallable]
+    public MethodInvocation ForSlice(int parameter, int positions, int matching) => positions == matching ? this
+        : new(string.Concat(_elementary.AsSpan(0, parameter), [NoMatch], _elementary.AsSpan(parameter + 1)), _group, _returning,
+            _noMatch ?? ActivationMatch.SliceDifference(positions, matching)) { _records = _records };
+
     /// <summary>The carrier of a BY CONTENT argument whose value the kind of the parameter decides (§2023:14.2.3 GR9: the record the activating element
     /// allocates is the activated method's parameter's): <paramref name="other"/> when the bound method's <paramref name="parameter"/>-th
     /// parameter is of the kind <paramref name="otherKind"/>, else <paramref name="described"/>.</summary>
