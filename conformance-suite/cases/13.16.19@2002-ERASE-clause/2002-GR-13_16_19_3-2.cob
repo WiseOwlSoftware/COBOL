@@ -9,11 +9,11 @@
 *> §2002:13.16.19.3 GR2: "The ERASE clause is ignored during all phases of the execution of an ACCEPT screen
 *> statement." The second input item is above the first and has ERASE END OF SCREEN, so clearing from its position
 *> would clear the first one. The enter key alone ends the first ACCEPT, and the first item keeps its initial value.
-*> In the second ACCEPT the first item is keyed before the cursor enters the second, and it keeps the keyed data.
-*> ACCEPT transfers the data "from each elementary screen item" (§2002:14.8.1.3 GR22). A compiler that clears the
-*> screen when it shows the second item, or when the cursor enters it, and reads the items from the screen gives
-*> spaces. One that clears the picture alone is not shown. The standard input holds the keys of the operator; a line
-*> end is the enter key.
+*> In the second ACCEPT both items start as spaces, the first item is keyed before the cursor enters the second, and
+*> it keeps the keyed data. ACCEPT transfers the data "from each elementary screen item" (§2002:14.8.1.3 GR22). A
+*> compiler that clears the screen when it shows the second item, or when the cursor enters it, and reads the items
+*> from the screen gives spaces. One that clears the picture alone is not shown. The standard input holds the keys of
+*> the operator; a line end is the enter key.
 *> The later texts have the same rule: §2014:13.18.21.3 GR2, §2023:13.18.21.4 GR2.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. ERASEACC.
@@ -32,6 +32,7 @@ PROCEDURE DIVISION.
 MAIN-PARA.
     ACCEPT S1 END-ACCEPT
     MOVE WS-A TO WS-A1
+    MOVE SPACES TO WS-A WS-B
     ACCEPT S1 END-ACCEPT
     MOVE SPACES TO RESULT-LINE
     STRING "INITIAL VALUE KEPT=" WS-A1 "." DELIMITED BY SIZE
