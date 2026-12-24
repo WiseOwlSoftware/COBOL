@@ -4,6 +4,7 @@
  "display": "FUNCTION LOCALE-COMPARE / LOCALE-DATE / LOCALE-TIME",
  "diagnosticCode": "COBOL1502",
  "citation": "§2002:15.40; §2002:15.41; §2002:15.42; §2002:F.2 item 78; §2002:F.2 item 42; §2014:15.47; §2014:15.48; §2014:15.49; §2014:E.2 item 23; §2023:15.51.1; §2023:15.52.1; §2023:15.53.1",
+ "citation2002": "§2002:15.40; §2002:15.41; §2002:15.42; §2002:F.2 item 78; §2002:F.2 item 42",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL1502",

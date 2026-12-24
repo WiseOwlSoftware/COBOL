@@ -5,6 +5,7 @@
  "display": "concatenation expression (&)",
  "diagnosticCode": "COBOL0900",
  "citation": "§2002:8.7.3; §2002:8.8.3; §2002:F.1 item 6; §2002:F.2 item 31; §2014:8.8.3; §2023:8.8.3",
+ "citation2002": "§2002:8.7.3; §2002:8.8.3; §2002:F.1 item 6; §2002:F.2 item 31",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

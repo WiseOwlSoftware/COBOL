@@ -327,7 +327,8 @@ the edition in force has no such rule, the message cites the edition where the r
   Table number, an annex item), is left whole, so it is never half in one edition's numbers. Such a message chooses its words with
   `Cite` at its site (below), and the conformance suite's citation net (`EditionCitationNet`, below) refuses it at 2002 and 2014.
 - **An edition with no such rule** (kb/Work PB6488, PB7495). A message never cites a clause the edition in force does not have, and
-  never another edition's clause in its place. (a) The construct is absent from the edition: its edition gate refuses it, and a
+  never another edition's clause in its place. (a) The construct is absent from the edition: its edition gate refuses it, citing the
+  edition that introduces it (`citation2002` or `citation2014` of the construct row, `ConstructDialectStatus.CitationAt`), and a
   message that also speaks there cites the introducing edition's rule (`CiteRuleFrom2002`, `CiteRuleFrom2014`, below). (b) One of
   the constructs a sentence names is absent: that edition's arm names only the ones it has (the WHEN OTHER sentence cites EVALUATE's
   format alone at 2002 and 2014, since PERFORM's exception-checking format, the other WHEN OTHER, is 2023's). (c) The construct exists

@@ -5,6 +5,7 @@
  "display": "VARYING (report group description)",
  "diagnosticCode": "COBOL0900",
  "citation": "§2002:13.16.62.2 SR1; §2002:13.16.62.3 GR3a; §2002:F.2 item 146; §2002:F.2 item 115; §2014:13.18.64.3 GR3a; §2023:13.18.64.3 SR1; §2023:13.18.64.4 GR3a; §2023:13.15",
+ "citation2002": "§2002:13.16.62.2 SR1; §2002:13.16.62.3 GR3a; §2002:F.2 item 146; §2002:F.2 item 115",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

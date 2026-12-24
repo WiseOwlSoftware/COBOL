@@ -4,6 +4,8 @@
  "display": "library text that contains a COPY statement",
  "diagnosticCode": "COBOL0900",
  "citation": "§2002:7.1.2.3 GR14; §1985:XII.2.4 GR12",
+ "rule1985": "§1985:XII.2.4 GR12",
+ "citation2002": "§2002:7.1.2.3 GR14",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

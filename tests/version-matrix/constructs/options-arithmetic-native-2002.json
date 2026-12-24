@@ -4,6 +4,7 @@
  "display": "OPTIONS paragraph / ARITHMETIC IS NATIVE",
  "diagnosticCode": "COBOL0900",
  "citation": "§2002:11.8.1; §2002:11.8.4.2 GR1; §2002:F.2 item 4; §2002:F.1 item 6; §2014:11.9.4.2 GR1; §2023:11.9.2; §2023:11.9.5.2 GR1",
+ "citation2002": "§2002:11.8.1; §2002:11.8.4.2 GR1; §2002:F.2 item 4; §2002:F.1 item 6",
  "introducedIn": 2002,
  "removedIn": null,
  "vcr": "2002 introduction (§2002:11.8.4 / §2002:F.2 item 4; the edge quoted from the edition texts, kb/Work PB3965)",

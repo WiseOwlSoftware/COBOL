@@ -5,6 +5,7 @@
  "display": "a character Annex B permitted in this position before COBOL-2023",
  "diagnosticCode": "COBOL0902",
  "citation": "ISO §2023:8.3.2.1; Annex B.3 items 2 and 3; for 037A (deleted) and 30FB (made medial) Annex E.2 item 4",
+ "citation2002": "ISO §2002:8.3.1.1; §2002:B.3",
  "introducedIn": 2002,
  "removedIn": 2023,
  "expectDiagnostic": "COBOL0902",

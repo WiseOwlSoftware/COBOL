@@ -4,6 +4,8 @@
  "display": "the THROUGH range's IN alphabet-name phrase",
  "diagnosticCode": "COBOL0900",
  "citation": "§1985:VI.6.13.4 GR1g; §1985:VI.6.13.3 SR4; §1985:VI.5.15.5 GR2; §2002:14.6.7; §2002:F.2 item 136; §2014:14.7.7; §2023:14.7.8 GR2; ISO §2023:14.9.13.2 (range-expression) / §2023:13.18.63.2 formats 3 and 5",
+ "rule1985": "§1985:VI.6.13.4 GR1g; §1985:VI.6.13.3 SR4; §1985:VI.5.15.5 GR2",
+ "citation2002": "§2002:14.6.7; §2002:F.2 item 136",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

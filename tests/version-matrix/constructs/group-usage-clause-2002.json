@@ -4,6 +4,7 @@
  "display": "GROUP-USAGE clause",
  "diagnosticCode": "COBOL0900",
  "citation": "§2002:13.16.27; §2002:F.1 item 6; §2002:F.2 item 8; §2002:F.2 item 81; §2014:13.18.29; §2023:13.18.29.1; §2023:13.18.29",
+ "citation2002": "§2002:13.16.27; §2002:F.1 item 6; §2002:F.2 item 8; §2002:F.2 item 81",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

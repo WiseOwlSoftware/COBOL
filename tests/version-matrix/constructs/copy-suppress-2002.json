@@ -4,6 +4,8 @@
  "display": "the SUPPRESS phrase of the COPY statement",
  "diagnosticCode": "COBOL0900",
  "citation": "§1985:XII.2.2; §1985:XII.2.3 SR2; §2002:7.1.2.3 GR4; §2002:F.2; §2014:7.2.2.3 GR4; §2023:7.2.3.4 GR4",
+ "rule1985": "§1985:XII.2.2; §1985:XII.2.3 SR2",
+ "citation2002": "§2002:7.1.2.3 GR4",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

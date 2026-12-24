@@ -4,6 +4,8 @@
  "display": "a partial expression as an EVALUATE selection object",
  "diagnosticCode": "COBOL0900",
  "citation": "ISO §2023:14.9.13.3 SR5; §1985:VI.6.13.2 (the selection objects); ISO/IEC 1989:2002 Annex F.2 item 48",
+ "rule1985": "§1985:VI.6.13.2 (the selection objects)",
+ "citation2002": "ISO §2002:14.8.12.2 SR5; §2002:F.2 item 48",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

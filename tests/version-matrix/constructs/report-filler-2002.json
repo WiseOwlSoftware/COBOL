@@ -5,6 +5,7 @@
  "display": "the word FILLER as the entry name of a report group description entry",
  "diagnosticCode": "COBOL0900",
  "citation": "ISO/IEC 1989:2002 Annex F.2 (substantive changes not affecting existing programs), item 53; ISO §2023:13.18.20.3 SR3, §2023:13.18.20.4 GR1 (2023 text)",
+ "citation2002": "ISO §2002:13.16.18.2; §2002:F.2 item 53",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

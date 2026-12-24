@@ -5,6 +5,7 @@
  "display": "ARITHMETIC IS STANDARD-BINARY",
  "diagnosticCode": "COBOL0900",
  "citation": "ISO §2023:11.9.5 / §2023:8.8.1.4; obsolete §2023:8.8.1.4.1 NOTE 1 / Annex F.2 item 3",
+ "citation2014": "ISO §2014:11.9.4.1 / §2014:8.8.1.4",
  "introducedIn": 2014,
  "removedIn": null,
  "obsoleteIn": 2023,

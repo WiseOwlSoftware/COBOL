@@ -4,6 +4,8 @@
  "display": "the word RECORD after the record-name of a REWRITE statement",
  "diagnosticCode": "COBOL0900",
  "citation": "ISO §2023:14.9.35.2; §1985:VII.4.5.2 and §1985:IX.4.6.2 print no word RECORD; the ISO/IEC 1989:2002 text 14.8.33.1 does",
+ "rule1985": "§1985:VII.4.5.2 and §1985:IX.4.6.2 print no word RECORD",
+ "citation2002": "ISO §2002:14.8.33.1",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

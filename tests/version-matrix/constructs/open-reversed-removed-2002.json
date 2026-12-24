@@ -4,6 +4,8 @@
  "display": "the OPEN REVERSED phrase",
  "diagnosticCode": "COBOL0902",
  "citation": "an obsolete COBOL-85 tape phrase (§1985:VII.4.3.3 SR1) that ISO/IEC 1989:2002 deleted; NO REWIND remains (§2023:14.9.27); obsolete element (§1985:p.XVII-85 (obsolete list item 15))",
+ "citation2014": "an obsolete COBOL-85 tape phrase (§1985:VII.4.3.3 SR1) that ISO/IEC 1989:2002 deleted; NO REWIND remains (§2014:14.9.26); obsolete element (§1985:p.XVII-85 (obsolete list item 15))",
+ "citation2002": "an obsolete COBOL-85 tape phrase (§1985:VII.4.3.3 SR1) that ISO/IEC 1989:2002 deleted; NO REWIND remains (§2002:14.8.26); obsolete element (§1985:p.XVII-85 (obsolete list item 15))",
  "introducedIn": 85,
  "removedIn": 2002,
  "obsoleteIn": 85,
