@@ -735,7 +735,7 @@
   },
   {
    "key": "DOC-A.1-193",
-   "lead": "Not provided.** No implementor-defined mechanism can mark a run "
+   "lead": "Provided, for one event: records lost at the end of the run unit"
   },
   {
    "key": "DOC-A.1-194",
@@ -3787,7 +3787,7 @@
    "shares": [
     "DOC-A.1-193"
    ],
-   "lead": "Not provided** at `--std 2014`. **Shared with A.1 item 193** (§7"
+   "lead": "Provided, for records lost at the end of the run unit,** at `--s"
   },
   {
    "key": "2014-DOC-A.1-175",

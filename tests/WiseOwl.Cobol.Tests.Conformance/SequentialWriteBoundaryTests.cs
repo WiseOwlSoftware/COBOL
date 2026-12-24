@@ -58,19 +58,21 @@ public sealed class SequentialWriteBoundaryTests
                    WRITE REC.
         """;
 
-    /// <summary>The write that meets the full medium ends with status 34, runs the file's USE procedure once, and leaves the record area as the program set it.</summary>
+    /// <summary>The write that meets the full medium ends with status 34, runs the file's USE procedure once, and leaves the record area as the program set it. The records before it, whose
+    /// WRITEs were '00', wait in the input-output areas and are lost with the refused one, so the run unit ends in error (docs/conformance/7/DOC-A.1-164.md).</summary>
     [FullMediumTheory]
     [InlineData(85)]
     [InlineData(2002)]
     [InlineData(2014)]
     public void AWriteBeyondTheBoundary_SetsTheBoundaryStatus_RunsTheUseDeclarative_AndLeavesTheRecordAreaAlone(int edition)
     {
-        var (ok, stdout, detail) = new WiseOwlCobolCompiler(edition, InitialReferenceFormat.Fixed).CompileAndRun(Source);
-        Assert.True(ok, $"WiseOwl COBOL failed: {detail}");
+        var (exit, stdout, detail) = new WiseOwlCobolCompiler(edition, InitialReferenceFormat.Fixed).CompileAndRunExit(Source);
+        Assert.True(exit == 1, $"exit {exit}: {detail}");
         Assert.Equal("OPEN FS=00 USE=0\nWRITE FS=34 USE=1\nRECORD AREA UNAFFECTED", stdout.ReplaceLineEndings("\n").TrimEnd('\n'));
     }
 
-    /// <summary>The write past the largest file of a Windows volume, by a connector that shares the file with no other and, from COBOL-2002 on, by one that shares it with all.</summary>
+    /// <summary>The write past the largest file of a Windows volume, by a connector that shares the file with no other and, from COBOL-2002 on, by one that shares it with all, whose
+    /// every WRITE reaches the file, so that no record waits and none is lost at the end.</summary>
     [LargestFileTheory]
     [InlineData(85, false)]
     [InlineData(2002, false)]
@@ -84,9 +86,80 @@ public sealed class SequentialWriteBoundaryTests
         using var file = new LargestFile();
         string assign = $"SELECT F ASSIGN TO\n                   \"{file.Path}\"\n                   ORGANIZATION IS SEQUENTIAL" + (shared ? "\n                   SHARING WITH ALL OTHER LOCK MODE IS AUTOMATIC" : "");
         string source = Source.Replace("SELECT F ASSIGN TO \"/dev/full\" ORGANIZATION IS SEQUENTIAL", assign, StringComparison.Ordinal).Replace("OPEN OUTPUT F", "OPEN EXTEND F", StringComparison.Ordinal);
-        var (ok, stdout, detail) = new WiseOwlCobolCompiler(edition, InitialReferenceFormat.Free).CompileAndRun(source);
-        Assert.True(ok, $"WiseOwl COBOL failed: {detail}");
+        var (exit, stdout, detail) = new WiseOwlCobolCompiler(edition, InitialReferenceFormat.Free).CompileAndRunExit(source);
+        Assert.True(exit == (shared ? 0 : 1), $"exit {exit}: {detail}");
         Assert.Equal("OPEN FS=00 USE=0\nWRITE FS=34 USE=1\nRECORD AREA UNAFFECTED", stdout.ReplaceLineEndings("\n").TrimEnd('\n'));
         Assert.Equal(LargestFile.Bytes, new FileInfo(file.Path).Length);
+    }
+
+    // ── A record the medium refuses when no statement is left to say so ─────────────────────────────────────────────────
+
+    /// <summary>One record is written with '00' and waits in the input-output areas (docs/conformance/7/DOC-A.1-164.md); the medium refuses it when the areas are written.</summary>
+    private const string OneRecord = """
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. PB9215L.
+        ENVIRONMENT DIVISION.
+        INPUT-OUTPUT SECTION.
+        FILE-CONTROL.
+            SELECT F ASSIGN TO "@FILE@"
+                ORGANIZATION IS SEQUENTIAL FILE STATUS IS FS.
+        DATA DIVISION.
+        FILE SECTION.
+        FD  F.
+        01  REC PIC X(512).
+        WORKING-STORAGE SECTION.
+        01  FS PIC XX.
+        01  W PIC X.
+        PROCEDURE DIVISION.
+        M1.
+            OPEN @MODE@ F.
+            MOVE ALL "X" TO REC.
+            WRITE REC.
+            DISPLAY "WRITE " FS.
+            @END@
+        """;
+
+    /// <summary>Every way a run unit ends, with the status its process then has. §2023:14.9.42.4 GR4 (GOBACK: §2023:14.9.18.4 GR9) lets an implementor-defined
+    /// mechanism indicate an error termination where the statement says neither ERROR nor NORMAL, and lost records are WiseOwl COBOL's (docs/CONFORMANCE.md DOC-A.1-193); a
+    /// statement that says how the run unit ends is obeyed (GR2, GR3, GR5).</summary>
+    public static TheoryData<int, string, int> Endings() => new()
+    {
+        { 85, "STOP RUN.", 1 },
+        { 2002, "STOP RUN.", 1 },
+        { 2002, "GOBACK.", 1 },
+        { 2014, "STOP RUN.", 1 },
+        { 2023, "STOP RUN.", 1 },
+        { 2023, "GOBACK.", 1 },
+        { 2023, "STOP RUN WITH NORMAL.", 0 },
+        { 2023, "STOP RUN WITH NORMAL STATUS 7.", 7 },
+        { 2023, "GOBACK WITH NORMAL.", 0 },
+        { 2023, "STOP RUN WITH ERROR STATUS 24.", 24 },
+        { 2023, "ACCEPT W. DISPLAY \"ACCEPT \" FS. STOP RUN.", 1 },   // the ACCEPT writes the areas, is refused, and is no I-O statement
+        { 2023, "CLOSE F. DISPLAY \"CLOSE \" FS. STOP RUN.", 0 },     // the CLOSE told the program
+    };
+
+    [FullMediumTheory]
+    [MemberData(nameof(Endings))]
+    public void ARecordTheEndOfTheRunUnitCannotWrite_IsReported_AndTheTerminationIsAnError(int edition, string ending, int status) =>
+        EndsWithARefusedRecord(edition, ending, status, "/dev/full", "OUTPUT");
+
+    [LargestFileTheory]
+    [MemberData(nameof(Endings))]
+    public void ARecordPastTheLargestFile_IsReportedAtTheEnd_AndTheTerminationIsAnError(int edition, string ending, int status)
+    {
+        using var file = new LargestFile(below: LargestFile.Bytes % 512);   // whole records, and room for no other
+        EndsWithARefusedRecord(edition, ending, status, file.Path, "EXTEND");
+        Assert.Equal(LargestFile.Bytes - LargestFile.Bytes % 512, new FileInfo(file.Path).Length);
+    }
+
+    private static void EndsWithARefusedRecord(int edition, string ending, int status, string path, string mode)
+    {
+        string source = OneRecord.Replace("@FILE@", path, StringComparison.Ordinal).Replace("@MODE@", mode, StringComparison.Ordinal).Replace("@END@", ending, StringComparison.Ordinal);
+        var (exit, stdout, errors) = new WiseOwlCobolCompiler(edition).CompileAndRunExit(source);
+        bool closed = ending.StartsWith("CLOSE", StringComparison.Ordinal);
+        Assert.Equal("WRITE 00" + (closed ? "\nCLOSE 30" : ending.StartsWith("ACCEPT", StringComparison.Ordinal) ? "\nACCEPT 00" : ""), stdout.ReplaceLineEndings("\n").TrimEnd('\n'));
+        if (closed) Assert.Equal("", errors.Trim());
+        else Assert.StartsWith($"WiseOwl COBOL: the implicit CLOSE of file F ('{path}') failed with I-O status 30: ", errors, StringComparison.Ordinal);
+        Assert.Equal(status, exit);
     }
 }

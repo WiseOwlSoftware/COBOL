@@ -114,8 +114,8 @@ public sealed class StopGobackExitCodeTests
         Assert.Equal(expectedExit, exit);
     }
 
-    /// <summary>§2002:14.8.38.3 GR4 leaves room for an error termination "indicated by an implementor-defined mechanism". None is provided
-    /// (docs/CONFORMANCE.md 2002-DOC-B.1-157, DOC-A.1-193): after a size error a STOP RUN with neither phrase is still a normal termination, and there is
+    /// <summary>§2002:14.8.38.3 GR4 leaves room for an error termination "indicated by an implementor-defined mechanism". The one provided is records lost at the end of
+    /// the run unit (docs/CONFORMANCE.md 2002-DOC-B.1-157, DOC-A.1-193; <see cref="SequentialWriteBoundaryTests"/>): after a size error a STOP RUN with neither phrase is still a normal termination, and there is
     /// no RETURN-CODE register to set. §2014:14.9.38.3 GR4 has the same words (docs/CONFORMANCE.md 2014-DOC-A.1-174).</summary>
     [Theory]
     [InlineData(2002)]
