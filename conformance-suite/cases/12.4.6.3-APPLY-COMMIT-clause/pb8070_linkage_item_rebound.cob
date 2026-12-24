@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb8070_linkage_item_rebound
-*> rules: [GR-12.4.6.3.4-6, GR-14.9.36.4-3, DOC-A.4.3-1]
+*> rules: [GR-12.4.6.3.4-1, GR-14.9.36.4-3, DOC-A.4.3-1]
 *> accept: {from: 2023}
 *> requires: [A.3-6, A.4.3, A.4.5]
 *> source-format: free
