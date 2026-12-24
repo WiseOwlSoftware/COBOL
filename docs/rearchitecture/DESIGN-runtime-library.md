@@ -2251,7 +2251,10 @@ have the effect of a CONTINUE statement (§2023:14.9.7.4 GR1 / §2023:14.9.36.4 
   effect by a runtime element for which commit and rollback is not permitted"*) is the ACTIVATING element's: the CALL
   declares it, its guard sets the flag, `ProgramTable.CallProgram` latches it before the callee's checking scope opens
   (`ExceptionEngine.ActivatorFlowApplyCommit`), and the activation raises under the latch. With checking off a
-  forbidden statement is not executed and a forbidden activation leaves the clause inactive. Witnesses:
+  forbidden statement is not executed and a forbidden activation leaves the clause inactive. The condition's other cause, a changed
+  address (§2023:12.4.6.3.4 GR6), is the SET ADDRESS OF or ALLOCATE statement's own: where its checking is enabled the address
+  passes through `TransactionControl.ChangeAddress`, which raises when the based item is or contains an argument that a linkage
+  item of an active clause stands for (`SavedDataItems.HoldsArgument`). Witnesses:
   `TransactionControlTests` (the refusing medium at every operation of a COMMIT, two files, item 8, the flow
   conditions, retirement), `CommitRollbackRefusalWitnessTests` (the same refusals through a COMPILED program: the
   own-file and foreign-file arms in every combination of a USE procedure, a FILE STATUS clause and EC-I-O checking,

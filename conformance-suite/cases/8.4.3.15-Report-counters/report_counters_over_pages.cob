@@ -22,7 +22,9 @@
 *>  ONE                                        next page, whose number is 1: line 3
 *>  NXT   LINE PLUS 1, NEXT PAGE               line 4: 15
 *>  ONE                                        page 2, line 3
-*> Fails if a counter is not changed by the page advance, the reset or the NEXT GROUP clause, or is changed at another time.
+*> After TERMINATE, with other values in both counters, a second INITIATE statement sets PAGE-COUNTER to 1 and (GR3) LINE-COUNTER to 0
+*> again: the last line of the first part. No line is printed for that initiation (§2023:14.9.46.4).
+*> Fails if a counter has its first value from the start of the program and not from INITIATE, if it is not changed by the page advance, the reset or the NEXT GROUP clause, or is changed at another time.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. S23C8RPC.
 ENVIRONMENT DIVISION.
@@ -99,6 +101,9 @@ MAIN-P.
     GENERATE NXT
     PERFORM SHOW-COUNTERS
     GENERATE ONE
+    PERFORM SHOW-COUNTERS
+    TERMINATE RPT
+    INITIATE RPT
     PERFORM SHOW-COUNTERS
     TERMINATE RPT
     CLOSE RPT-FILE

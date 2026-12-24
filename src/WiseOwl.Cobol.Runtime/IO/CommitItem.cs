@@ -27,11 +27,15 @@ public readonly record struct CommitItem
     /// <summary>The item is a GLOBAL item of a containing program, so its storage outlives a CANCEL of the element whose clause names it.</summary>
     internal bool OfContainer { get; private init; }
 
+    /// <summary>The item is described by the linkage section, so its address is its argument's (§2023:14.2.3 GR8): the one kind of subject item whose
+    /// address a statement can change (§2023:12.4.6.3.4 GR6).</summary>
+    internal bool OfArgument { get; private init; }
+
     /// <summary>The item at <paramref name="offset"/> positions, and <paramref name="component"/> components, into the area <paramref name="at"/>: a
     /// record of the element or of a containing program, an area formal, or an item subordinate to one. An omitted argument's formal, and an item whose
     /// storage has ended, occupies nothing.</summary>
     [GeneratedCodeCallable]
-    public static CommitItem Area(CellPointer? at, int offset, int width, int component, int components, bool ofContainer)
+    public static CommitItem Area(CellPointer? at, int offset, int width, int component, int components, bool ofContainer, bool ofArgument)
     {
         if (at is null || at.IsNull || at.Generation != at.Cell.Generation) return default;
         int start = checked((int)at.Offset + offset);
@@ -41,6 +45,7 @@ public readonly record struct CommitItem
             Cell = at.Cell,
             Extent = new CommitExtent(start, width, at.DynBase + component, components),
             OfContainer = ofContainer,
+            OfArgument = ofArgument,
         };
     }
 
@@ -51,8 +56,8 @@ public readonly record struct CommitItem
     {
         if (carrier.IsNull) return default;
         return at is not null && width + components > 0
-            ? Area(at, 0, width, 0, components, ofContainer: false)
-            : new CommitItem { Carrier = carrier, Cell = at?.Cell, Extent = new CommitExtent((int)(at?.Offset ?? 0), 0, 0, 0) };
+            ? Area(at, 0, width, 0, components, ofContainer: false, ofArgument: true)
+            : new CommitItem { Carrier = carrier, OfArgument = true, Cell = at?.Cell, Extent = new CommitExtent((int)(at?.Offset ?? 0), 0, 0, 0) };
     }
 
     /// <summary>A formal parameter described with the ANY LENGTH clause (§2023:13.18.2): its length is its argument's.</summary>

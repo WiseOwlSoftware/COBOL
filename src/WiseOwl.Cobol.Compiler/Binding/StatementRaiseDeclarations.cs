@@ -301,6 +301,8 @@ internal static class StatementRaiseDeclarations
         // checking (§2023:12.4.6.3.4 GR3/GR4; Table 13: "Invocation … by a runtime element for which commit and rollback is
         // not permitted").
         new(s => s is BoundCallProgram, [.. ProgramNames, .. ExternalConditions.Names, "EC-PROGRAM-RESOURCES", "EC-FLOW-APPLY-COMMIT"]),
+        // The same condition's other cause (§2023:12.4.6.3.4 GR6): the two statements that give a based item another address.
+        new(s => s is BoundSetPointer p && p.Receivers.Any(r => r.Based is not null) || s is BoundAllocate { Based: not null }, ["EC-FLOW-APPLY-COMMIT"]),
         // A USER-FUNCTION activation is a DIFFERENT raise: a locate miss is EC-FUNCTION-NOT-FOUND (§2023:8.4.3.2.4 GR6b).
         new(s => s is BoundCallProgram { IsFunction: true }, FunctionActivationNames),
         // PRECISE: only an activation THROUGH a function-pointer can find the pointer NULL (§2023:8.4.3.2.4 GR6c).

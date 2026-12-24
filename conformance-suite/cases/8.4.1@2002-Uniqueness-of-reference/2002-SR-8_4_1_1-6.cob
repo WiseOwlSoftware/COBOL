@@ -1,14 +1,19 @@
       *>--- conformance-case
       *> id: 2002-SR-8_4_1_1-6
-      *> rules: [2002-SR-8.4.1.1-6, 2014-SR-8.4.1-p1]
+      *> rules: [2002-SR-8.4.1.1-6, 2014-SR-8.4.1-p1, 2002-SR-8.4.1-p1,
+      *>    SR-8.4.2.1-p1]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: 2002-SR-8_4_1_1-6-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2002:8.4.1.1 SR6 (Uniqueness of reference). A refusal: the
-      *> rule forbids line 10 of the program below, and WiseOwl refuses
-      *> it at 2002 with COBOL1639 there; a compiler that accepts it
-      *> fails. Placed from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:8.4.1 p1, §2014:8.4.1 p1, §2023:8.4.2.1 p1: "In order
+      *> to use a resource, a statement shall contain a reference
+      *> that uniquely identifies that resource."
+      *> Two groups have an item FLD each, and the marked statement
+      *> names FLD without a qualifier, so the reference identifies
+      *> neither.
+      *> Fails if a compiler takes one of the two items, the first or
+      *> the last one described.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. QUALTEST.
        DATA DIVISION.
@@ -18,5 +23,6 @@
        01 GRP-B.
            05 FLD PIC X(3) VALUE "BBB".
        PROCEDURE DIVISION.
-           DISPLAY FLD.
+       MAIN-P.
+<<         DISPLAY FLD.
            STOP RUN.
