@@ -2,6 +2,7 @@
       *> id: 1985-GR-XIII_4_9_4-5
       *> rules: [1985-GR-XIII.4.9.4-5]
       *> accept: [85]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §1985:XIII.4.9.4 GR5 (THE USE BEFORE REPORTING STATEMENT). An

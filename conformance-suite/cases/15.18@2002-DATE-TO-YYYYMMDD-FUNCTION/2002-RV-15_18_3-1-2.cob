@@ -2,7 +2,7 @@
       *> id: 2002-RV-15_18_3-1-2
       *> rules: [2002-RV-15.18.3-1, 2014-RV-15.20.3-1]
       *> accept: [2002, 2014]
-      *> requires: [2014-A.4.2]
+      *> requires: [arithmetic-standard-2002]
       *> source-format: fixed
       *>---
       *> §2002:15.18.3 RV1 (DATE-TO-YYYYMMDD function). An output test:

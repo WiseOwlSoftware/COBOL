@@ -13,14 +13,10 @@
        FUNCTION-ID. N5669GF.
        DATA DIVISION.
        LINKAGE SECTION.
-       01 L-G GROUP-USAGE BIT.
-          05 L-H PIC 1(4).
-          05 L-T PIC 1(4).
-       01 L-R PIC X(9).
+       01 L-G PIC 1 USAGE BIT ANY LENGTH.
+       01 L-R PIC 1(8).
        PROCEDURE DIVISION USING BY REFERENCE L-G RETURNING L-R.
-           MOVE SPACES TO L-R
-           MOVE L-H TO L-R (1:4)
-           MOVE L-T TO L-R (6:4)
+           MOVE L-G TO L-R
            GOBACK.
        END FUNCTION N5669GF.
        IDENTIFICATION DIVISION.
@@ -34,10 +30,14 @@
        01 L PIC 9(2) VALUE 8.
        01 BG.
           05 B16 PIC 1(16) USAGE BIT VALUE B"1111000010100011".
-       01 WR PIC X(9).
+       01 WR PIC 1(8).
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE FUNCTION N5669GF (B16 (9:L)) TO WR
-           DISPLAY "R=" WR
+           IF WR = B"10100011"
+              DISPLAY "R=SECOND BYTE"
+           ELSE
+              DISPLAY "R=OTHER"
+           END-IF
            STOP RUN.
        END PROGRAM N5669GM.

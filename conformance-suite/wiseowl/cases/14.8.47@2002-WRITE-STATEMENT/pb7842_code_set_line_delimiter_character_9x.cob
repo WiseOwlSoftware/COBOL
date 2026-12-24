@@ -2,7 +2,7 @@
       *> id: pb7842_code_set_line_delimiter_character_9x
       *> rules: [2002-GR-14.8.47.3-10, 2002-GR-14.8.33.3-13, 2014-DOC-A.1-101]
       *> accept: [2002, 2014]
-      *> requires: [2002-B.3-11, 2014-A.3-21]
+      *> requires: [A.3-27]
       *> source-format: fixed
       *>---
       *> F is a sequential file whose records the implementor-name LINE-SEQUENTIAL ends with a line delimiter (kb/Work PB5844), and

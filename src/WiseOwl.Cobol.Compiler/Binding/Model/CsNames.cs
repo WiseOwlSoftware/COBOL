@@ -210,10 +210,14 @@ public sealed record ModuleNamespace(string ClrName)
     /// like <see cref="GroupAtomsClass"/>.</summary>
     public const string MethodResolutionClass = "__MethodResolution";
 
+    /// <summary>The static class a back end may add for the links to the members of other modules (<c>MethodLinkTable</c>), a name no COBOL word spells,
+    /// like <see cref="GroupAtomsClass"/>.</summary>
+    public const string MethodLinksClass = "__MethodLinks";
+
     /// <summary>⛔ THE TYPE NAMES EVERY BACK END RESERVES IN A MODULE'S NAMESPACE, whether
     /// or not it emits each: a program of one of these names is published under the same allocated name by every back
     /// end, so the names a host binds to do not depend on the back end that compiled the module.</summary>
-    public static readonly IReadOnlyList<string> ReservedTypeNames = [RegistrarClass, MainClass, GroupAtomsClass, MethodResolutionClass];
+    public static readonly IReadOnlyList<string> ReservedTypeNames = [RegistrarClass, MainClass, GroupAtomsClass, MethodResolutionClass, MethodLinksClass];
 }
 
 /// <summary>One CLR name scope (the members of one record struct, or of one program class): the names already

@@ -113,8 +113,8 @@ public sealed class PictureClauseIdentityDriftTests
         foreach (var formal in items)
             foreach (var arg in items)
             {
-                var df = ActivationDescriptions.Of(formal, classes: null, EditionInfo.Latest)!;
-                var da = ActivationDescriptions.Of(arg, classes: null, EditionInfo.Latest)!;
+                var df = ActivationDescriptions.Of(formal, classes: null)!;
+                var da = ActivationDescriptions.Of(arg, classes: null)!;
                 pairs++;
                 bool same = Difference(formal, arg) is null;
                 bool matches = ActivationMatch.Matches(da, null, df, null!)

@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: numeric field cannot be larger than # digits", "cause": "gnucobol-nonconformance", "citation": "§2002:8.3.1.2.3.2 SR1"}
+{"verdict": "FAIL", "bucket": "compile: numeric field cannot be larger than # digits", "cause": "gnucobol-nonconformance", "citation": "§2002:8.3.1.2.3.2 SR1", "defects": ["PB8503"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: numeric field cannot be larger than # digits"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "compile: numeric field cannot be larger than # digits"}}}

@@ -2,7 +2,7 @@
       *> id: pb5240_source_function_identifier
       *> rules: [FMT-13.18.53.2, GR-13.18.53.4-1]
       *> accept: [85, 2014, 2023]
-      *> requires: [A.4.11]
+      *> requires: [A.4.11, intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> kb/Work PB5240 - a function-identifier written as the whole

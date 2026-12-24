@@ -2,7 +2,7 @@
       *> id: 2014-GR-13_18_24_3-8
       *> rules: [2014-GR-13.18.24.3-8]
       *> accept: [2014]
-      *> requires: [2014-A.4.7]
+      *> requires: [A.4.8]
       *> source-format: fixed
       *>---
       *> §2014:13.18.24.3 GR8 (FORMAT clause). An output test: the

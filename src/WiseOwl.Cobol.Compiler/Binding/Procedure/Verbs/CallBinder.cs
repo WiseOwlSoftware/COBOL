@@ -993,7 +993,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
             ScopePath = scopePath,
             CalleeSignatureKnown = callee is not null,
             CalleeCompiledHere = calleeCompiledHere,
-            ReturningDescription = !calleeCompiledHere && returning is { } described ? ActivationDescriptions.OfPlace(described, host.OoClasses, ctx.Edition.Edition) : null,
+            ReturningDescription = !calleeCompiledHere && returning is { } described ? ActivationDescriptions.OfPlace(described, host.OoClasses) : null,
         };
     }
 
@@ -1020,7 +1020,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
     /// this compilation group compiles (<see cref="BoundCallProgram.CalleeCompiledHere"/>).</summary>
     internal static BoundCallArg Described(StatementBinder host, SymbolTable symbols, BoundCallArg arg, EditionInfo edition) => arg with
     {
-        Description = ActivationDescriptions.OfCallArgument(arg, symbols.Prototypes.ProgramRestrictionOf(arg.ProgramAddress), host.OoClasses, edition),
+        Description = ActivationDescriptions.OfCallArgument(arg, symbols.Prototypes.ProgramRestrictionOf(arg.ProgramAddress), host.OoClasses),
     };
 
     /// <summary>Bind ONE address-identifier argument (ISO §2023:8.4.3.1.2 identifier Format 9; §2023:14.9.4.3 SR3/SR4)
@@ -1666,10 +1666,9 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         if (dref.cobolWord() is { } screenWord && ctx.Data.Symbols.DataNames.DeclaresScreenName(screenWord.GetText()))
         {
             string text = WrittenSource.Of(dref);
+            var sections = role.StartsWith("RETURNING") ? StorageSectionRule.CallReturning(ctx.Edition.Edition) : StorageSectionRule.CallUsing(ctx.Edition.Edition);
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.CallOperandSection,
-                $"CALL {role} '{text}' names a SCREEN SECTION entry; ISO §2023:14.9.4.3 "
-                + (role.StartsWith("RETURNING") ? "SR7" : "SR3")
-                + " requires a data item defined in the file, working-storage, local-storage, or linkage section");
+                $"CALL {role} '{text}' names a SCREEN SECTION entry; {EditionInfo.Designated(sections.Clause)} requires {sections.Sections}");
         }
         return answer?.Refusal(ctx.Edition) ?? BoundRejected.Reported(ctx.Edition);
     }
@@ -1784,7 +1783,8 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         // (DialectBehavior.CallAnyLengthOperandRuleByFormat).
         bool byFormat = DialectBehaviors.IsActive(DialectBehavior.CallAnyLengthOperandRuleByFormat, ctx.Edition.DialectLevel);
         bool anyLengthBanned = !byFormat || !formatTwo || (!isReturning && mode is CobolPassMode.Content or CobolPassMode.Value);
-        if (item.IsAnyLength && anyLengthBanned)
+        // The rule asks the description of the argument, and the item a reference modifier makes has no ANY LENGTH clause (D-RM1).
+        if (p.DescribedItem is { IsAnyLength: true } && anyLengthBanned)
             ctx.Edition.Error(DiagnosticCatalog.AnyLengthCallArgument, $"CALL {role} '{name}' is described with the ANY LENGTH clause ("
                 // COBOL-85 has no ANY LENGTH clause; the first edition to state the rule is cited there.
                 + ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.4.2 SR10", formatTwo ? "§2023:14.9.4.3 SR18" : "§2023:14.9.4.3 SR11", y2014: formatTwo ? "§2014:14.9.4.2 SR18" : "§2014:14.9.4.2 SR11") + ")");

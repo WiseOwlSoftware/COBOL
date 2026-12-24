@@ -2,6 +2,7 @@
       *> id: 1985-FMT-VII_4_7_2-end-of-page-pair
       *> rules: [1985-FMT-VII.4.7.2]
       *> accept: [85]
+      *> requires: [A.3-37]
       *> source-format: fixed
       *>---
       *> §1985:VII.4.7.2: WRITE record-name-1 [ FROM identifier-1 ]

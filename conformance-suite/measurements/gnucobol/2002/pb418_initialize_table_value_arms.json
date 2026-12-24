@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 14.9.20-INITIALIZE", "cause": "gnucobol-nonconformance", "citation": "§2002:13.16.61.3 GR12"}
+{"verdict": "FAIL", "bucket": "output: 14.9.20-INITIALIZE", "cause": "gnucobol-nonconformance", "citation": "§2002:13.16.61.3 GR12", "defects": ["PB3933"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.9.20-INITIALIZE"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.9.20-INITIALIZE"}}}

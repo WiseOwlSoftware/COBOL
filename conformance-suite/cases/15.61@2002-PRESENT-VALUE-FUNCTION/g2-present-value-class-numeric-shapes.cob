@@ -2,7 +2,7 @@
       *> id: g2-present-value-class-numeric-shapes
       *> rules: [2002-AR-15.61.2-1]
       *> accept: [2002]
-      *> requires: [2002-B.3-6, communication-facility-removed-2014]
+      *> requires: [A.3-23, communication-facility-removed-2014]
       *> source-format: fixed
       *>---
       *> §2002:15.61.2 AR1 - "Argument-1 and argument-2 shall be of

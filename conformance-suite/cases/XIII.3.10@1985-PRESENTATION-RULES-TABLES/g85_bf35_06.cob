@@ -2,6 +2,7 @@
       *> id: g85_bf35_06
       *> rules: [1985-GR-XIII.3.10.10-3]
       *> accept: [85]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §1985:XIII.3.10.10 GR3 - first print line position of the

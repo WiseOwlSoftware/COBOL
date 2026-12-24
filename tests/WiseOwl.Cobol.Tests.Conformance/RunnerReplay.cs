@@ -4,7 +4,6 @@ using System.Collections;
 using System.Globalization;
 using System.Reflection;
 using System.Security.Cryptography;
-using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using WiseOwl.Cobol.Cli;
@@ -316,14 +315,12 @@ internal static class RunnerReplay
             yield break;
         }
         // The source itself: run.py stages it with the adapter's names written over the placeholders (DESIGN-conformance-suite.md §3.3), byte for
-        // byte otherwise; the in-process runner stages it through SuiteImplementorNames. Both read the same bytes, so the hash
-        // run.py's staged source has is the one SuiteImplementorNames gives them.
+        // byte otherwise; the in-process runner stages it through SuiteSource. Both read the same bytes, so the hash
+        // run.py's staged source has is the one SuiteSource gives them.
         string? staged;
         try
         {
-            staged = Hash(Encoding.Latin1.GetBytes(SuiteImplementorNames.Substitute(
-                Encoding.Latin1.GetString(File.ReadAllBytes(Path.Combine(SuiteManifest.Root, test.Source))), test.SourceFormat,
-                ConformanceSuite.ImplementorNames)));
+            staged = Hash(SuiteSource.Bytes(test.Source, test.SourceFormat));
         }
         catch (ArgumentException)
         {
@@ -331,7 +328,7 @@ internal static class RunnerReplay
         }
         if (source != staged)
             yield return $"  {at}: run.py stages the source {op.Id}.cob "
-                + (staged is null ? "though SuiteImplementorNames refuses it" : "other than SuiteImplementorNames stages it")
+                + (staged is null ? "though SuiteSource refuses it" : "other than SuiteSource stages it")
                 + " (DESIGN-conformance-suite.md §3.3)";
     }
 

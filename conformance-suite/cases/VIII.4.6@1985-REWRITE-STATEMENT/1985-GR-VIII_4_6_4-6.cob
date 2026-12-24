@@ -2,6 +2,7 @@
       *> id: 1985-GR-VIII_4_6_4-6
       *> rules: [1985-GR-VIII.4.6.4-6]
       *> accept: [85]
+      *> requires: [A.3-32, A.3-35]
       *> source-format: fixed
       *>---
       *> §1985:VIII.4.6.4 GR6 (THE REWRITE STATEMENT). An output test:

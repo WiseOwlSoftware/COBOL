@@ -2,6 +2,7 @@
       *> id: 1985-GR-VII_2_7_4-1
       *> rules: [1985-GR-VII.2.7.4-1]
       *> accept: [85]
+      *> requires: [padding-character-removed-2014]
       *> source-format: fixed
       *>---
       *> §1985:VII.2.7.4 GR1 (THE PADDING CHARACTER CLAUSE). An output

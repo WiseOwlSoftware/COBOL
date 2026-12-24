@@ -4,7 +4,7 @@
 *>    2002-GR-14.8.35.3-21, 2014-DOC-A.4.8-1, 2014-GR-14.9.35.3-24,
 *>    2014-GR-14.6.12.1.5-T14.52]
 *> accept: [2002, 2014]
-*> requires: [2014-A.4.8, 2014-A.4.11]
+*> requires: [A.4.9, A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---

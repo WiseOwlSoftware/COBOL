@@ -2,7 +2,7 @@
 *> id: pb1073_dynamic_length_member_not_a_key_2014
 *> rules: [SR-12.4.5.6.3-3, SR-12.4.5.12.3-3]
 *> accept: [2014]
-*> requires: [2014-A.4.4]
+*> requires: [A.4.5]
 *> source-format: free
 *> portable: unverified
 *>---

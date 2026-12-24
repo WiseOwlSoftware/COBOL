@@ -2,6 +2,7 @@
       *> id: 1985-GR-VII_1_3_1-p1
       *> rules: [1985-GR-VII.1.3.1-p1]
       *> accept: [85]
+      *> requires: [A.3-34]
       *> source-format: fixed
       *>---
       *> §1985:VII.1.3.1 p1 (LANGUAGE CONCEPTS). An output test: the

@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: VI.6.3@1985-CONDITIONAL-EXPRESSIONS", "cause": "gnucobol-nonconformance", "citation": "§1985:VI.6.3.3 GRL2.2"}
+{"verdict": "FAIL", "bucket": "output: VI.6.3@1985-CONDITIONAL-EXPRESSIONS", "cause": "gnucobol-nonconformance", "citation": "§1985:VI.6.3.3 GRL2.2", "defects": ["PB8600"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: VI.6.3@1985-CONDITIONAL-EXPRESSIONS"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: VI.6.3@1985-CONDITIONAL-EXPRESSIONS"}}}

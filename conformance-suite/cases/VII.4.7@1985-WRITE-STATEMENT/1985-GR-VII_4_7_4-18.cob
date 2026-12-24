@@ -2,6 +2,7 @@
       *> id: 1985-GR-VII_4_7_4-18
       *> rules: [1985-GR-VII.4.7.4-18]
       *> accept: [85]
+      *> requires: [A.3-37]
       *> source-format: fixed
       *>---
       *> §1985:VII.4.7.4 GR18 (THE WRITE STATEMENT). An output test: the

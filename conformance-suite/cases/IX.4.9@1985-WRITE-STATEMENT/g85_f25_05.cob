@@ -2,6 +2,7 @@
       *> id: g85_f25_05
       *> rules: [1985-GR-IX.4.9.4-14]
       *> accept: [85]
+      *> requires: [A.3-34]
       *> source-format: fixed
       *>---
       *> §1985:IX.4.9.4 GR14 - in sequential access mode records are

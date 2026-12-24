@@ -2,6 +2,7 @@
       *> id: 1989-RV-A_2_36_1-T1_1
       *> rules: [1989-RV-A.2.36.1-T1.1]
       *> accept: [85, 2002]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> §1989:A.2.36.1 Table 1 row 1 (THE RANGE FUNCTION). An output

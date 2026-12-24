@@ -3,7 +3,7 @@
       *> rules: [2014-GR-12.3.5.3-7]
       *> accept: [2014]
       *> portable: unverified
-      *> requires: [2014-A.4.8]
+      *> requires: [A.4.9]
       *> source-format: fixed
       *>---
       *> §2014:12.3.5.3 GR7 (OBJECT-COMPUTER paragraph). An output test:

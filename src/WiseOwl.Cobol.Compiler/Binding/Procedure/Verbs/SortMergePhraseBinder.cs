@@ -274,9 +274,10 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
                 ctx.Edition.Error(DiagnosticCatalog.CollatingSequenceAlphabetKind, SpecialNamesBinder.CollatingAlphabetViolation("SORT/MERGE COLLATING SEQUENCE",
                     alnumAlphabet.Name, national: false, fault, clauses.Alphanumeric));
             // A FOR NATIONAL alphabet in the slot leaves the statement bindable (the alphanumeric keys fall to the
-            // native order); any other word is no alphabet at all and the statement is rejected.
+            // native order); any other word is no alphabet at all and the statement is rejected. A name whose ALPHABET clause was refused
+            // is reported there, and the statement adds nothing.
             if (alnumAlphabet.National is not null) return (new SortCollation(null, nat), null);
-            return (SortCollation.Native, BoundRejected.Reported(ctx.Edition));
+            return (SortCollation.Native, alnumAlphabet.DeclarationRefused ? BoundRejected.OnRefusedClause(ctx.Edition) : BoundRejected.Reported(ctx.Edition));
         }
         // GR5a — the statement's own sequences (an identity alphabet ⇒ native, no carrier emitted).
         return (new SortCollation(alnumDef.NonIdentity, nat), null);

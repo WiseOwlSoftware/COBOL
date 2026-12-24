@@ -3,6 +3,7 @@
       *> rules: [1985-GR-XIII.1.2.3-p1, 1985-GR-XIII.3.10.2-p5,
       *>    1985-GR-XIII.3.10.2-p7]
       *> accept: [85]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> kb/Work PB5924. §1985:XIII.1.2.3 (cite.py: OK): "representing a range of values from 0 through 999999"

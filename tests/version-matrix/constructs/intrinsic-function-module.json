@@ -1,0 +1,14 @@
+{
+ "id": "intrinsic-function-module",
+ "description": "A function-identifier naming a function of the 1985 Intrinsic Function module (Amendment 1, ANSI X3.23a-1989): valid at every edition. `optionalIn` lists 85: the Intrinsic Function module is one of the five optional modules of 1985 (§1985:I.1.5.1); a conformance-suite test that uses it names this row in `requires` (DESIGN-conformance-suite.md §3.1).",
+ "display": "the intrinsic functions of the 1985 Intrinsic Function module",
+ "diagnosticCode": "COBOL0900",
+ "citation": "§1985:I.1.5.1 (an optional module); required from ISO/IEC 1989:2002 (§2002:15)",
+ "introducedIn": 85,
+ "removedIn": null,
+ "optionalIn": [
+  85
+ ],
+ "vcr": "baseline (no row: valid at every edition)",
+ "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. IFM.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 W PIC 9(4).\nPROCEDURE DIVISION.\nMAIN.\n    COMPUTE W = FUNCTION MAX (1 2 3).\n    DISPLAY W.\n    STOP RUN.\n"
+}

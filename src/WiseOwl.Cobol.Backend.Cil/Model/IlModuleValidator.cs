@@ -30,8 +30,13 @@ namespace WiseOwl.Cobol.Backend.Cil.Model;
 public static class IlModuleValidator
 {
     /// <summary>Throw <see cref="IlModelException"/> naming the first rule <paramref name="module"/> breaks.
-    /// <see cref="IlModule.Finish"/> is its one caller.</summary>
-    internal static void Validate(IlModule module) => new Walk(module).Run();
+    /// <see cref="IlModule.Finish"/> is its one caller, and states the documents this returns (<see cref="IlFinishedModule.Documents"/>).</summary>
+    internal static IReadOnlyList<IlDocument> Validate(IlModule module)
+    {
+        var walk = new Walk(module);
+        walk.Run();
+        return walk.Pointed;
+    }
 
     private sealed class Walk(IlModule module)
     {
@@ -98,13 +103,12 @@ public static class IlModuleValidator
                     foreach (IlImport import in scope.Imports)
                         ImportOf(import);
 
-            foreach (IlDocument document in module.Documents)
-                if (!_pointed.Contains(document))
-                    throw new IlModelException($"the document {document.Name} is named by no sequence point");
-
             // last, over definitions and references the walk has checked: whether the runtime would load each type (kb/Work PB7483)
             IlTypeLoadRules.Check(module);
         }
+
+        /// <summary>The documents the checked points name, in the module's order.</summary>
+        public IReadOnlyList<IlDocument> Pointed => [.. module.Documents.Where(_pointed.Contains)];
 
         /// <summary>An import of an import scope: a namespace by a name, an alias by a name and a type the PE names by a token
         /// (Portable PDB v1.0, Imports blob: <c>AliasType</c> names a TypeDefOrRefOrSpec).</summary>

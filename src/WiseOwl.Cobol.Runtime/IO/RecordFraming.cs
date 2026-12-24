@@ -49,11 +49,22 @@ internal interface IFrameMedium
     /// it again here: on a stream every ask is a file-length query.</summary>
     bool TakePayload(int length);
 
+    /// <summary>Does the data end at the current position? Asked at a frame boundary: data that ends anywhere else ends inside a
+    /// frame.</summary>
+    bool AtEnd { get; }
+
     /// <summary>Can <paramref name="bytes"/> more bytes still follow the current position? Asked BEFORE storage sized
     /// by a count read from the medium is allocated, so a corrupt length word or table count ends the data instead of
     /// allocating what no file holds. A medium that cannot say answers true and relies on the short read.</summary>
     bool Holds(long bytes);
 }
+
+/// <summary>A sequential file of length-framed records does not hold the whole of a record it says it holds: the bytes after the last
+/// whole record are not the end of the file, so no reader answers the at end condition for them (§2023:9.1.13.4 GR1: '10' only when
+/// <i>"no next or prior logical record exists in the physical file"</i>). An <see cref="IOException"/>, so every statement that reads the
+/// medium answers it as the permanent error it is (§2023:9.1.13.6 GR1, '30').</summary>
+internal sealed class TornRecordException()
+    : IOException("a record of the file is damaged or incomplete: the file ends before the record does");
 
 /// <summary>
 /// The ONE record FRAME shared by every organization (DESIGN-runtime-library §2.2): a 4-byte little-endian length word
@@ -86,8 +97,8 @@ internal interface IFrameMedium
 /// a line sequential file being plain text, which is the interchange property those shapes exist for.</item>
 /// </list>
 /// <para>⛔ ONE ENCODER AND ONE DECODER OF A FRAME HEAD, for both media: <see cref="EncodeFrameHead"/>
-/// writes it and <see cref="ReadFrame"/> reads it, through an <see cref="IFrameMedium"/>. The decoder alone says that a
-/// torn tail ends the data, so the record count, the backward-READ index, the forward READ and the OPEN's framing check
+/// writes it and <see cref="ReadFrame"/> reads it, through an <see cref="IFrameMedium"/>. The decoder alone says where the
+/// data ends and that a frame is torn, so the record count, the backward-READ index, the forward READ and the OPEN's framing check
 /// cannot disagree about which records a file holds (<c>FrameDecoderDriftTests</c>).</para>
 /// <para>⛔ A FRAME MAY CARRY ITS RECORD'S EXTENT TABLE (determination D-FRA (v)), on both media and
 /// in the same way. A variable-length group record is sent as its contiguous image (§2023:8.5.1.11.2), and with two or
@@ -188,6 +199,8 @@ internal static class RecordFraming
         }
 
         public readonly bool Holds(long bytes) => bytes <= value.Length - At;
+
+        public readonly bool AtEnd => At >= value.Length;
     }
 
     // ── A stream-level file ───────────────────────────────────────────────────────────────────────────────────
@@ -206,7 +219,7 @@ internal static class RecordFraming
     /// auxiliary stream, because it runs where the connector's own handle is a writer.</para>
     /// <para><paramref name="from"/> and <paramref name="to"/> bound the walk to the frames that START in
     /// [<paramref name="from"/>, <paramref name="to"/>): <paramref name="from"/> shall be a frame boundary (the count of only the frames another run unit
-    /// appended since the last count starts at such a boundary).</para></summary>
+    /// appended since the last count starts at such a boundary). A torn frame has no count: <see cref="TornRecordException"/>.</para></summary>
     public static long CountFrames(Stream fs, long from = 0, long to = long.MaxValue)
     {
         fs.Seek(from, SeekOrigin.Begin);
@@ -230,24 +243,116 @@ internal static class RecordFraming
     /// statement is successfully executed but the physical record from the file is shorter than or longer than the
     /// minimum or maximum length of records allowed for the fixed file attributes for that file" — a SUCCESSFUL
     /// completion that a '39' at the OPEN would make unreachable.</para>
-    /// <para>Only the FIRST frame is tested, and that is the rule rather than a shortcut: a torn or ragged TAIL
-    /// already ends the data for every reader, so a full walk would answer a question the framing has already settled,
-    /// at a cost proportional to the file. It is also what the surveyed implementation does. A file shorter than one
-    /// length word states nothing and is not a conflict. An I/O failure likewise answers "no conflict" — the authority
+    /// <para>Only the FIRST frame is tested of a file that is read: a torn frame further on is the permanent error of the READ
+    /// that meets it ('30', <see cref="TornRecordException"/>), and a full walk would cost every OPEN a pass over the file. It is
+    /// also what the surveyed implementation does. A file shorter than one length word states nothing and is not a conflict.
+    /// What an OPEN EXTEND asks besides is <see cref="EndsInsideAFrame"/>. An I/O failure likewise answers "no conflict" — the authority
     /// statuses are the connector's own stream's to raise.</para></summary>
-    public static bool StreamFramingParses(string path)
+    public static bool StreamFramingParses(string path) => Answered(path, whenRefused: true, static fs =>
+    {
+        var first = new StreamMedium(fs);
+        return !first.Holds(4) || ReadStreamFrame(ref first, out _);   // fewer than a length word: nothing is claimed
+    });
+
+    /// <summary>Does the framed file at <paramref name="path"/> END INSIDE A RECORD? An OPEN EXTEND asks: the records it adds are the
+    /// successors of the last record (§2023:14.9.51.4 GR18), and appended after a fraction they would be read as part of it, unreachable.
+    /// <para>⛔ THE COST IS THE TAIL'S WHERE THE TAIL SAYS IT (<see cref="TailEndsAtAFrame"/>), whatever the size of the file; the format
+    /// holds no frame's end, so where the tail can be read in more than one way the whole file is walked, through one buffer. A head damaged
+    /// further forward is not this question's: the READ that meets it is the permanent error (<see cref="TornRecordException"/>).</para></summary>
+    /// <param name="path">The physical file.</param>
+    /// <param name="largestRecord">The largest record the connector describes.</param>
+    public static bool EndsInsideAFrame(string path, int largestRecord) => !Answered(path, whenRefused: true, fs =>
+    {
+        long largestFrame = largestRecord + (long)HeadAllowance;
+        long window = Math.Max(FramingWalkBuffer, 4 * largestFrame);
+        if (fs.Length > window && window <= LargestTailWindow)
+        {
+            var tail = new byte[window];
+            fs.Seek(-window, SeekOrigin.End);
+            if (FillExactly(fs, tail) && TailEndsAtAFrame(tail, (int)largestFrame)) return true;
+            fs.Seek(0, SeekOrigin.Begin);
+        }
+        using var walked = new BufferedStream(fs, FramingWalkBuffer);
+        var medium = new StreamMedium(walked);
+        while (ReadStreamFrame(ref medium, out _)) { }
+        return true;
+    });
+
+    /// <summary>Whether the last bytes of a framed file, <paramref name="tail"/>, show that it ends at a frame's end. A frame of at most
+    /// <paramref name="largestFrame"/> bytes starts somewhere in the first that many of them, and which offset it is, the bytes do not say; so
+    /// the frames are followed from every offset. The answer is yes when some offset leads exactly to the end and none leads into a frame of
+    /// a possible size that the file ends inside: in a file cut short the true offset is such a one, because the tail is longer than
+    /// two frames. Text and most numbers read as a length word are larger than any frame, so an offset inside a record
+    /// leads nowhere. Anything else is no answer (false).</summary>
+    private static bool TailEndsAtAFrame(byte[] tail, int largestFrame)
+    {
+        const byte nowhere = 0, whole = 1, cut = 2;
+        var leadsTo = new byte[tail.Length + 1];
+        leadsTo[tail.Length] = whole;
+        for (int at = tail.Length - 1; at >= 0; at--)
+        {
+            var medium = new TailMedium(tail, at);
+            leadsTo[at] = ReadFrame(ref medium, ordinalSlots: 0, out _) ? leadsTo[medium.At] : medium.Asked <= largestFrame ? cut : nowhere;
+        }
+        var starts = leadsTo.AsSpan(0, largestFrame + 1);
+        return starts.Contains(whole) && !starts.Contains(cut);
+    }
+
+    /// <summary>The tail of a framed file as a frame medium: a payload is passed over, and <see cref="Asked"/> is the size last asked for, which of a
+    /// frame that is none is what the data did not hold.</summary>
+    private struct TailMedium(byte[] tail, int at) : IFrameMedium
+    {
+        public int At = at;
+
+        public long Asked;
+
+        public bool Fill(Span<byte> into)
+        {
+            if (!Holds(into.Length)) return false;
+            tail.AsSpan(At, into.Length).CopyTo(into);
+            At += into.Length;
+            return true;
+        }
+
+        public bool TakePayload(int length)
+        {
+            At += length;
+            return true;
+        }
+
+        public bool Holds(long bytes)
+        {
+            Asked = bytes;
+            return bytes <= tail.Length - At;
+        }
+
+        public readonly bool AtEnd => At >= tail.Length;
+    }
+
+    /// <summary>What <paramref name="question"/> answers about the framed file at <paramref name="path"/>: false when it meets a torn frame,
+    /// <paramref name="whenRefused"/> when the host refuses the file.</summary>
+    private static bool Answered(string path, bool whenRefused, Func<Stream, bool> question)
     {
         try
         {
             using var fs = HostFile.OpenAuxiliary(path, FileMode.Open, FileAccess.Read);
-            var medium = new StreamMedium(fs);
-            return !medium.Holds(4) || ReadStreamFrame(ref medium, out _);   // fewer than a length word: nothing is claimed
+            return question(fs);
         }
-        catch (IOException) { return true; }
-        catch (UnauthorizedAccessException) { return true; }
-        catch (ArgumentException) { return true; }
-        catch (NotSupportedException) { return true; }
+        catch (TornRecordException) { return false; }
+        catch (IOException) { return whenRefused; }
+        catch (UnauthorizedAccessException) { return whenRefused; }
+        catch (ArgumentException) { return whenRefused; }
+        catch (NotSupportedException) { return whenRefused; }
     }
+
+    /// <summary>The largest frame head the tail's reading allows for: a length word and the extent table of 127 components.</summary>
+    private const int HeadAllowance = 1024;
+
+    /// <summary>The largest tail read at once; a description of larger records has the whole file walked.</summary>
+    private const int LargestTailWindow = 16 * 1024 * 1024;
+
+    /// <summary>The bytes the walk of a whole file reads at a time.</summary>
+    private const int FramingWalkBuffer = 64 * 1024;
 
     /// <summary>A stream-level framed file walked from its current position as a frame medium: the heads are read
     /// and each payload is SEEKED over, never materialized.
@@ -272,6 +377,8 @@ internal static class RecordFraming
         }
 
         public bool Holds(long bytes) => bytes <= _end - fs.Position;
+
+        public bool AtEnd => fs.Position >= _end;
     }
 
     private static bool FillExactly(Stream s, Span<byte> buf) =>
@@ -283,10 +390,10 @@ internal static class RecordFraming
     /// its EXTENT TABLE when bit 31 says one follows, <paramref name="ordinalSlots"/> release ordinals, and its
     /// payload — and answers true for a record's frame. It alone decides what a damaged file means, so no reader can
     /// answer it differently: a frame the data ends inside — or whose head this writer cannot have
-    /// produced (a table component of negative length) — is the END of the data, false: a torn tail ends the data. A
+    /// produced (a table component of negative length) — is no frame, false. A
     /// count or a length is checked against what the medium still holds (<see cref="IFrameMedium.Holds"/>) BEFORE
-    /// anything is sized by it. ⛔ THE FRAMED DATA ENDS HERE, for every reader of every medium: the record count, the
-    /// backward-READ index, the forward READ and the OPEN's framing check all stop at this frame.
+    /// anything is sized by it. ⛔ THE FRAMED DATA IS JUDGED HERE, for every reader of every medium: the record count, the
+    /// backward-READ index, the forward READ and the OPEN's framing check all meet the same torn frame.
     /// The framing is the §2023:9.1.7.2 information "the implementor may add to the record on the physical storage medium";
     /// none of it reaches the record area (§2023:12.4.5.11.4 GR1).</summary>
     public static bool ReadFrame<TMedium>(ref TMedium medium, int ordinalSlots, out FrameHead head)
@@ -315,11 +422,18 @@ internal static class RecordFraming
     }
 
     /// <summary><see cref="ReadFrame"/> over a STREAM-LEVEL file, whose frames carry no release ordinals: true for a
-    /// record's frame. The one answer for the forward READ (<see cref="VaryingRecordCodec.ReadPhysicalRecord"/>), the record count and
+    /// record's frame, false at the end of the data, and <see cref="TornRecordException"/> for bytes that are neither. The one answer for the forward READ (<see cref="VaryingRecordCodec.ReadPhysicalRecord"/>), the record count and
     /// the backward-READ index (<see cref="FrameIndex"/>) and the OPEN's framing check (<see cref="StreamFramingParses"/>).</summary>
     public static bool ReadStreamFrame<TMedium>(ref TMedium medium, out FrameHead head)
-        where TMedium : struct, IFrameMedium =>
-        ReadFrame(ref medium, ordinalSlots: 0, out head);
+        where TMedium : struct, IFrameMedium
+    {
+        if (medium.AtEnd)
+        {
+            head = default;
+            return false;
+        }
+        return ReadFrame(ref medium, ordinalSlots: 0, out head) ? true : throw new TornRecordException();
+    }
 
     /// <summary>The extent table that follows a length word: its count, then (fixed-run offset, length) per
     /// component. Null when the data ends inside it or a length is negative (a table this writer cannot have

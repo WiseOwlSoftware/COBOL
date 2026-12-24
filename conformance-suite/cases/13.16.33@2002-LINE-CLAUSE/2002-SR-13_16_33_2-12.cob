@@ -2,7 +2,7 @@
       *> id: 2002-SR-13_16_33_2-12
       *> rules: [2002-SR-13.16.33.2-12]
       *> accept: [2002]
-      *> requires: [2002-B.3-1]
+      *> requires: [A.4.2]
       *> source-format: fixed
       *>---
       *> §2002:13.16.33.2 SR12 (LINE clause). An output test: the

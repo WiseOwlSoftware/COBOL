@@ -22,7 +22,7 @@
       *> after it: NX = "NAT". KG is 0.25, so KG * 4 = 1: "Q=1". MULTIPLY's literal-2 BY operand (14.9.26.2
       *> Format 2) is KN, 7: 2 * 7 = 14, "M=14". The factory method CAT joins its two arguments,
       *> K1 and K2: "R=AAAAAA". CALL ... AS NESTED passes KN, 7, BY VALUE to PB780WV, whose LV PIC 9(4) shows it:
-      *> "LV=0007". SET PP TO ENTRY KE addresses the outermost program PB780WE, so CALL PP shows "IN ENTRY". The
+      *> "LV=0007". SET PP TO ADDRESS OF PROGRAM KE addresses the outermost program PB780WE, so CALL PP shows "IN ENTRY". The
       *> run ends with STOP RUN WITH NORMAL STATUS KZ, KZ being 0. The program's own AS phrase names KP2, which
       *> is AS KP1, the alphanumeric "PB780WS" (11.10.2 literal-1).
        IDENTIFICATION DIVISION.
@@ -73,7 +73,7 @@
            MOVE PB780WC :: "CAT" (K1 K2) TO R.
            DISPLAY "R=" R.
            CALL "PB780WV" AS NESTED USING BY VALUE KN.
-           SET PP TO ENTRY KE.
+           SET PP TO ADDRESS OF PROGRAM KE.
            CALL PP.
            STOP RUN WITH NORMAL STATUS KZ.
        IDENTIFICATION DIVISION.

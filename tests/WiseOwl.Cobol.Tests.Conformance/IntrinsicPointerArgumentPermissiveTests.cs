@@ -19,7 +19,7 @@ public sealed class IntrinsicPointerArgumentPermissiveTests
 {
     /// <summary>A negative fixture's program text without its <c>*&gt;</c> header comment lines.</summary>
     private static string Fixture(string name) =>
-        string.Join('\n', File.ReadAllText(TestRepo.SuiteCase(name)).Split('\n')
+        string.Join('\n', SuiteSource.Text(name).Split('\n')
             .Where(line => !line.TrimStart().StartsWith("*>", StringComparison.Ordinal)));
 
     /// <summary>A pointer argument is refused under <c>--permissive</c>, and no diagnostic about it claims the mode

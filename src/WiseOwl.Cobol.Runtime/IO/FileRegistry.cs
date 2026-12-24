@@ -149,11 +149,11 @@ public sealed class FileRegistry
             .ToString(System.Globalization.CultureInfo.InvariantCulture);
 
     /// <summary>Close and remove a per-object instance-file connector (M2-OO-1i, ISO §2023:9.1.4 — the implicit CLOSE
-    /// executed when the owning object is deleted). Reuses <see cref="Close"/> for the spec-required close, then
+    /// executed when the owning object is deleted). Reuses <see cref="CloseIfOpen"/> for the spec-required close, then
     /// drops the connector from the registry.</summary>
     public void CloseAndDrop(string key)
     {
-        Close(key);                     // deregisters from the physical-file table (SharedClose) while _files still holds it
+        CloseIfOpen(key);               // deregisters from the physical-file table (SharedClose) while _files still holds it
         Transactions.Retire(key, _files.GetValueOrDefault(key));   // what a CLOSE under commit control kept stays the COMMIT's and the ROLLBACK's
         _files.Remove(key);
         ForgetConnectorState(key);
@@ -500,12 +500,18 @@ public sealed class FileRegistry
     /// <summary>The run-unit IMPLICIT close surface (§2023:14.6.11 GR2)'s "each file that is in the open mode" through
     /// <see cref="CloseAll"/>, and a displaced registration's), where no program's FILE STATUS item outlives the close: an
     /// open connector gets the plain CLOSE; a closed one is skipped — no '42' stamp, no shared-close
-    /// bookkeeping — and so is a name the registry does not hold (<see cref="IsOpen"/>). A CANCEL's and an INITIAL
+    /// bookkeeping — and so is a name the registry does not hold (<see cref="IsOpen"/>). A CLOSE that fails is reported
+    /// (<see cref="LostRecords"/>) and noted (<see cref="LostRecordsAtTheEnd"/>), because nothing else says so. A CANCEL's and an INITIAL
     /// program's implicit CLOSE do not come here: a program's FILE STATUS item can outlive it, so the program emits the
     /// explicit CLOSE's own sequence behind <see cref="IsOpen"/>.</summary>
     public void CloseIfOpen(string name)
     {
-        if (IsOpen(name)) Close(name);
+        if (!IsOpen(name)) return;
+        var connector = _files[name];
+        Close(name);
+        if (connector.Status[0] == '0') return;
+        LostRecords.ReportClose(connector.SelectName ?? KeyTail(name), connector.HostPath, connector.Status);
+        LostRecordsAtTheEnd = true;
     }
 
     /// <summary>Whether <paramref name="name"/> is a registered connector in an open mode (§2023:9.1.4) — false, not a
@@ -565,6 +571,10 @@ public sealed class FileRegistry
     /// kind, never a plain CLOSE that would report '00').</summary>
     public void CloseNoRewind(string name) => CloseByFormat(name, CloseFormat.NoRewind);
 
+    /// <summary>Whether an implicit CLOSE (<see cref="CloseIfOpen"/>) or the implicit commit of <see cref="CloseAll"/> failed: the run unit's end is then an error
+    /// termination (<c>RunUnit.Terminate</c>).</summary>
+    internal bool LostRecordsAtTheEnd { get; private set; }
+
     /// <summary>⛔ RUN-UNIT TERMINATION'S IMPLICIT CLOSE, ISO §2023:14.6.11 GR2: <i>"An implicit CLOSE statement without any
     /// phrases is executed for each file that is in the open mode. These implicit close statements shall be executed
     /// for all open files in the run unit, even when an error occurs during the execution of one or more of the CLOSE
@@ -576,7 +586,7 @@ public sealed class FileRegistry
     /// loop does not call each connector's own <c>Close</c>, which would stamp '42' on every closed sequential file). No
     /// exception procedure runs: the emitted CLOSE statement selects USE declaratives, this does not.</para>
     /// <para>"Even when an error occurs": a close whose failure is an I-O status ('30') is an ordinary completed
-    /// CLOSE. A failure no status describes is a runtime defect, and it must neither stop the closes after it nor
+    /// CLOSE, and no program is left to look at the status, so <see cref="CloseIfOpen"/> reports it. A failure no status describes is a runtime defect, and it must neither stop the closes after it nor
     /// vanish: every file is closed first, then the failure is rethrown (several as one
     /// <see cref="AggregateException"/>). Idempotent: a second call finds nothing open.</para></summary>
     public void CloseAll()
@@ -588,7 +598,14 @@ public sealed class FileRegistry
         // commit control kept, ReleaseCommitLocks) is collected like every close's below: it must not skip a single implicit
         // CLOSE.
         List<Exception>? failures = null;
-        try { Transactions.EndTransactions(abnormal: false); }
+        try
+        {
+            if (Transactions.EndTransactions(abnormal: false) is { } refused)
+            {
+                LostRecords.ReportCommit(refused);
+                LostRecordsAtTheEnd = true;
+            }
+        }
         catch (Exception failure) { (failures ??= []).Add(failure); }
         // §2023:9.1.4's deletion-time closes the GC requested and the mutator has not yet performed: each object's file is
         // closed and dropped as at its deletion. One that fails stays registered, out of its open mode.
@@ -610,6 +627,17 @@ public sealed class FileRegistry
         if (failures is not null)
             throw new AggregateException("the run unit's implicit CLOSE failed for more than one file "
                 + $"({Exceptions.ExceptionState.EditionRule("§1985:VI.6.24.4 GR2", "ISO §2023:14.6.11 GR2")})", failures);
+    }
+
+    /// <summary>⛔ SEND THE WHOLE RECORDS THAT WAIT IN THE INPUT-OUTPUT AREAS OF THE RUN UNIT'S SEQUENTIAL WRITERS to the operating
+    /// environment (<see cref="RecordWriter"/>; docs/conformance/7/DOC-A.1-164.md): at the points where the run unit waits for something
+    /// outside itself — an ACCEPT from the console, a CONTINUE AFTER, a RECEIVE with nothing to receive — and before another file
+    /// connector opens a file. A write the host refuses here is no failure of the statement in execution: the records stay in the
+    /// areas, and the WRITE or the CLOSE that next sends them reports it.</summary>
+    internal void ReleaseWaitingRecords()
+    {
+        foreach (var connector in _files.Values)
+            if (connector is SequentialConnector sequential) sequential.SendWaitingRecords();
     }
 
     // ── Sequential-surface verbs (keyed connectors are reached via the keyed entries below) ─────────────────
@@ -1577,6 +1605,7 @@ public sealed class FileRegistry
         Func<LinagePage>? page)
     {
         if (RefusedAsAlreadyOpen(name, mode)) return;   // §2023:14.9.27.4 GR2 — before anything below touches the connector
+        ReleaseWaitingRecords();   // the file this OPEN reads or adds to may be one another connector is writing
         // §2023:14.9.27.4 GR26 → §2023:12.4.5.3 GR3, and BEFORE the Table-19 arbitration: a sharing conflict is defined
         // over "another file connector" holding THE PHYSICAL FILE this OPEN names (§2023:9.1.13.9), so the association
         // this statement establishes has to stand before the physical-file table is consulted. OUTSIDE the RETRY

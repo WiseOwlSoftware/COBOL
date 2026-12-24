@@ -2,6 +2,7 @@
       *> id: g85_f35_03
       *> rules: [1989-RV-A.2.13.4-1, 1989-RV-A.2.13.4-2]
       *> accept: [85, 2002]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> §1989:A.2.13.4 RV1 - "The returned value represents the Julian

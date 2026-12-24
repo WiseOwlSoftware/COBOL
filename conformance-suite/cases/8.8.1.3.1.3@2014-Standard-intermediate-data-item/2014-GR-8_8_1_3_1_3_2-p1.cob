@@ -4,7 +4,7 @@
       *>    2014-GR-8.8.1.3.1-1,
       *>    2014-GR-8.8.1.3.1.3.2-2, 2014-GR-8.8.1.3.1.3.2-1]
       *> accept: [2014]
-      *> requires: [2014-A.3-5, 2014-A.4.2]
+      *> requires: [A.3-10, arithmetic-standard-2002]
       *> source-format: fixed
       *>---
       *> §2014:8.8.1.3.1.3.2 p1: "If INTERMEDIATE ROUNDING IS

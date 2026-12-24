@@ -2,7 +2,7 @@
       *> id: l1c34_report_type_abbreviations
       *> rules: [SR-13.18.57.3-9, 2014-SR-13.18.57.2-9]
       *> accept: [85, 2002, 2014]
-      *> requires: [2014-A.4.10]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> ISO §2023:13.18.57.3 SR9 — RH/PH/CH/DE/CF/PF/RF abbreviate the

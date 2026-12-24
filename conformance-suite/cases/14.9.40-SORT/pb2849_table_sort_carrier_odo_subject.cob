@@ -2,7 +2,7 @@
 *> id: pb2849_table_sort_carrier_odo_subject
 *> rules: [GR-14.9.40.4-18, GR-14.9.40.4-20, GR-14.9.40.4-24, GR-13.18.38.4-7]
 *> accept: [2014]
-*> requires: [2014-A.4.3, 2014-A.4.4, 2014-A.4.11]
+*> requires: [A.4.4, A.4.5, A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---

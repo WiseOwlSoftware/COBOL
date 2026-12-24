@@ -2,7 +2,7 @@
 *> id: pb2840_literal_names_edition_spelled
 *> rules: [2014-DOC-A.1-61]
 *> accept: [2002, 2014]
-*> requires: [2014-A.4.5]
+*> requires: [A.4.6]
 *> source-format: free
 *> portable: unverified
 *>---

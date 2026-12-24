@@ -2,7 +2,7 @@
       *> id: 2002-SR-13_7_4-p2-legal
       *> rules: [2002-SR-13.7.4-p2, 2014-SR-13.8.4-p2]
       *> accept: [2002, 2014]
-      *> requires: [2014-A.4.10]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §2002:13.7.4 p2 (Report section). An output test: the program

@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: XIII.3.8@1985-PAGE-CLAUSE", "cause": "gnucobol-nonconformance", "citation": "§1985:XIII.3.8.4 GR3"}
+{"verdict": "FAIL", "bucket": "output: XIII.3.8@1985-PAGE-CLAUSE", "cause": "gnucobol-nonconformance", "citation": "§1985:XIII.3.8.4 GR3", "defects": ["PB8890"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: XIII.3.8@1985-PAGE-CLAUSE"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: XIII.3.8@1985-PAGE-CLAUSE"}}}

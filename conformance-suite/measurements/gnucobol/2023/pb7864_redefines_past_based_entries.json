@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: illegal combination of TYPE TO with other clauses", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "compile: illegal combination of TYPE TO with other clauses", "cause": "gnucobol-nonconformance", "citation": "§2023:13.18.44.3 SR10", "defects": ["PB8940"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: illegal combination of TYPE TO with other clauses"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "compile: illegal combination of TYPE TO with other clauses"}}}

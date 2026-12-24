@@ -2,6 +2,7 @@
       *> id: g85_bf40_01
       *> rules: [1989-RV-A.2.23.4-1]
       *> accept: [85, 2002]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> §1989:A.2.23.4 RV1 - MAX returns the content of the greatest

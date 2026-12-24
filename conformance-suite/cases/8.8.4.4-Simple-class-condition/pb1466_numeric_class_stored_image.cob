@@ -2,7 +2,7 @@
 *> id: pb1466_numeric_class_stored_image
 *> rules: [GR-8.8.4.4.4-3, 2014-GR-8.8.4.1.3.3-3]
 *> accept: [2002, 2014]
-*> requires: [2002-B.3-3, 2002-B.3-6, 2014-A.3-9, 2014-A.3-17]
+*> requires: [A.3-15, A.3-23]
 *> source-format: free
 *> portable: unverified
 *>---

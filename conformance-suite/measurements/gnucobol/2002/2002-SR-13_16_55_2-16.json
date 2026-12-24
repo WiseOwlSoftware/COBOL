@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 13.16.55@2002-TYPE-CLAUSE", "cause": "gnucobol-nonconformance", "citation": "§2002:13.16.55.2 SR16"}
+{"verdict": "FAIL", "bucket": "output: 13.16.55@2002-TYPE-CLAUSE", "cause": "gnucobol-nonconformance", "citation": "§2002:13.16.55.2 SR16", "defects": ["PB8838"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 13.16.55@2002-TYPE-CLAUSE"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 13.16.55@2002-TYPE-CLAUSE"}}}

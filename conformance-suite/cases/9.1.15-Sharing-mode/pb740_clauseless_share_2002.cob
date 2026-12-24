@@ -2,7 +2,7 @@
 *> id: pb740_clauseless_share_2002
 *> rules: [GR-9.1.15-1, GR-9.1.15-3, GR-14.9.27.4-4]
 *> accept: [2002]
-*> requires: [2002-B.3-18, 2002-B.3-24, 2002-B.3-28]
+*> requires: [A.3-34, A.4.7]
 *> source-format: free
 *> portable: unverified
 *>---

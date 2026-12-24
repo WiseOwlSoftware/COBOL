@@ -2,6 +2,7 @@
       *> id: 1989-GR-A_2_21_1-p1
       *> rules: [1989-GR-A.2.21.1-p1, 1989-FMT-A.2.21.2]
       *> accept: [85, 2002]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> Also the accepted witness of §1989:A.2.21.2, the general format

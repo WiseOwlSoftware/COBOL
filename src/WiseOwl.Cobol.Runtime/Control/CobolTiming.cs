@@ -131,6 +131,7 @@ public static class CobolTiming
         }
         if (interval == 0) return false;                            // GR1 - no suspension for a zero interval
         int ms = (int)interval;                                     // at most MaxMilliseconds, inside an int
+        RunUnit.Current.Files.ReleaseWaitingRecords();
         if (SuspensionObserver.Value is { } observe) { observe(ms); return false; }
         System.Threading.Thread.Sleep(ms);
         return false;

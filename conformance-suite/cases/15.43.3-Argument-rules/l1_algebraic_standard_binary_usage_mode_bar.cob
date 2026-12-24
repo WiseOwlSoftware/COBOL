@@ -2,7 +2,7 @@
 *> id: l1_algebraic_standard_binary_usage_mode_bar
 *> rules: [AR-15.43.3-2, 2014-AR-15.39.2-3, 2014-AR-15.54.2-3]
 *> accept: [2014]
-*> requires: [2014-A.3-11]
+*> requires: [A.3-17]
 *> source-format: free
 *>---
       *> ISO §2023:15.43.3 AR2 — the ADMIT arm of HIGHEST-ALGEBRAIC's standard-binary usage bar.

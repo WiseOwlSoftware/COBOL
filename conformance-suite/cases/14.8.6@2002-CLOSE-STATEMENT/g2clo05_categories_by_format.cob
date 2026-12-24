@@ -2,7 +2,7 @@
       *> id: g2clo05_categories_by_format
       *> rules: [2002-GR-14.8.6.3-2, 2014-GR-14.9.6.3-2]
       *> accept: [2002, 2014]
-      *> requires: [2002-B.3-12, 2002-B.3-13, 2002-B.3-14, 2002-B.3-16, 2014-A.3-22, 2014-A.3-23, 2014-A.3-24, 2014-A.3-26]
+      *> requires: [A.3-28, A.3-29, A.3-30, A.3-32]
       *> source-format: fixed
       *> portable: unverified
       *>---

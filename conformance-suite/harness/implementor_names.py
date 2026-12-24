@@ -11,8 +11,8 @@ APPLICABLE to that compiler (`missing`), as a test of an optional element the pr
 What a test may expect of a name is what the edition's text says of EVERY such name, and what `PLACEHOLDERS` says the adapter
 promises of its value; never the content of one locale or one ordering table.
 
-The substitution exists in two languages by nature: `substitute` here, which run.py's `stage` calls, and SuiteImplementorNames in
-tests/WiseOwl.Cobol.Tests.Conformance, which ConformanceSuiteRunner's `Stage` calls. Both are held to
+The substitution exists in two languages by nature: `substitute` here, which every script that compiles a test calls through
+`staged` (run.py's `stage` first), and SuiteImplementorNames in tests/_shared, which SuiteSource, the one reader of a test's program there, calls. Both are held to
 implementor-names-fixture.json.
 
 Standard library only: the harness runs wherever Python 3 does (§5).
@@ -166,6 +166,12 @@ def _replace(code: str, quote: str | None, names: Mapping[str, str]) -> tuple[st
         out.append(ch)
         i += 1
     return "".join(out), quote
+
+
+def staged(source: bytes, source_format: str, names: Mapping[str, str]) -> bytes:
+    """The bytes a compiler is given for a test's program: `substitute` over the file read byte for byte (Latin-1), so no
+    other byte of it changes. ValueError as `substitute`."""
+    return substitute(source.decode("latin-1"), source_format, names).encode("latin-1")
 
 
 def substitute(text: str, source_format: str, names: Mapping[str, str]) -> str:

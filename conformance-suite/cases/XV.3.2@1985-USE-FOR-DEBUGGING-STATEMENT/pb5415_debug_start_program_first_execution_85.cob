@@ -2,6 +2,7 @@
       *> id: pb5415_debug_start_program_first_execution_85
       *> rules: [1985-GR-XV.3.2.4-16]
       *> accept: [85]
+      *> requires: [use-for-debugging-removed-2002]
       *> source-format: fixed
       *> portable: unverified
       *>---

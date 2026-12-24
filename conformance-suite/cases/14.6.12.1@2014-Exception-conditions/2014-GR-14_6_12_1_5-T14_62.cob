@@ -2,7 +2,7 @@
       *> id: 2014-GR-14_6_12_1_5-T14_62
       *> rules: [2014-GR-14.6.12.1.5-T14.62]
       *> accept: [2014]
-      *> requires: [2014-A.3-40]
+      *> requires: [A.3-46]
       *> source-format: fixed
       *>---
       *> §2014:14.6.12.1.5 Table 14 row 62 (Exception conditions). An

@@ -2,7 +2,7 @@
 *> id: oo_crossing_byte_form_window
 *> rules: []
 *> accept: [2014]
-*> requires: [2014-A.3-9, 2014-A.3-16]
+*> requires: [A.3-15, A.3-22]
 *> source-format: free
 *> portable: unverified
 *>---

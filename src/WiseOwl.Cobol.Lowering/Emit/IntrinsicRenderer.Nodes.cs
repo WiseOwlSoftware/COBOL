@@ -77,7 +77,7 @@ internal sealed partial class IntrinsicRenderer
             ? [new Named("classification", Classification(ic.Args[0]))] : [];
 
     private IEnumerable<Named> DigitCapFlag =>
-        ArithmeticModes.NumvalDigitCap(ctx.CurrentOptions.Arithmetic) is var cap && cap != ArithmeticModes.DefaultDigitCap
+        ArithmeticModes.NumvalDigitCap(ctx.CurrentOptions.Arithmetic, ctx.Data.DialectLevel) is var cap && cap != ArithmeticModes.DefaultDigitCap
             ? [new Named("digitCap", Int(cap))] : [];
 
     /// <summary>NUMVAL's embedded-space rule (<see cref="DialectBehavior.NumvalSpacesBeforeFirstDigitIgnored"/>): named only at 85 and

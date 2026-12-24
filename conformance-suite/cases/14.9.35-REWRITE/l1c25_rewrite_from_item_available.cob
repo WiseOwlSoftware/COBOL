@@ -2,7 +2,7 @@
       *> id: l1c25_rewrite_from_item_available
       *> rules: [GR-14.9.35.4-10]
       *> accept: [2014]
-      *> requires: [2014-A.3-26, 2014-A.3-29]
+      *> requires: [A.3-32, A.3-35]
       *> source-format: fixed
       *> portable: unverified
       *>---

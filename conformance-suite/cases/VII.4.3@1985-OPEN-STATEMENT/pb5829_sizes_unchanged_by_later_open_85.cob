@@ -2,7 +2,7 @@
       *> id: pb5829_sizes_unchanged_by_later_open_85
       *> rules: [1985-GR-VII.4.3.4-25]
       *> accept: [85, 2002, 2014]
-      *> requires: [2002-B.3-18]
+      *> requires: [A.3-34]
       *> source-format: fixed
       *>---
       *> kb/Work PB5829's lead: the witness of the SECOND half of
@@ -16,20 +16,21 @@
       *  sizes at such an OPEN prints what it expects. This one does.
       *  F-A creates the file at 10/10 (GR21: "The successful
       *  execution of an OPEN statement with the OUTPUT phrase creates
-      *  the file"). OPEN EXTEND through F-B, whose records are 15
+      *  the file"). OPEN EXTEND through F-B, whose records are 20
       *  characters, is no creation, so the sizes stay 10/10; which
       *  fixed file attributes an OPEN validates is the implementor's
       *  (GR8: "The implementor defines which of the fixed file
       *  attributes are validated"; DOC-A.1-129: a fixed-length
-      *  sequential file encodes none, so the OPEN is 00, and nothing
-      *  is written). Read back through F-A, each record conforms to
+      *  sequential file encodes none, and its 20 characters are a
+      *  whole number of F-B's records, so the OPEN is 00, and
+      *  nothing is written). Read back through F-A, each record conforms to
       *  the attributes of the creation, so each READ is 00, not the
       *  04 of §1985:VII.1.3.5 GRL2.1b ("the length of the record
       *  being processed does not conform to the fixed file
       *  attributes for that file"), then 10 at the end.
       *  A compiler that records the sizes in the file and takes them
       *  again from the description at a later OPEN breaks the rule:
-      *  after the EXTEND it holds 15/15 and READs the 10-character
+      *  after the EXTEND it holds 20/20 and READs the 10-character
       *  records 04, so it fails S3; one that re-frames the records
       *  at the EXTEND fails the record areas.
        IDENTIFICATION DIVISION.
@@ -49,8 +50,8 @@
            RECORD CONTAINS 10 CHARACTERS.
        01  A-REC PIC X(10).
        FD  F-B
-           RECORD CONTAINS 15 CHARACTERS.
-       01  B-REC PIC X(15).
+           RECORD CONTAINS 20 CHARACTERS.
+       01  B-REC PIC X(20).
        WORKING-STORAGE SECTION.
        01  A-ST PIC XX.
        01  B-ST PIC XX.
@@ -66,7 +67,7 @@
            WRITE A-REC.
            CLOSE F-A.
            OPEN EXTEND F-B.
-           DISPLAY "S2-EXTEND-15=" B-ST.
+           DISPLAY "S2-EXTEND-20=" B-ST.
            CLOSE F-B.
            OPEN INPUT F-A.
            PERFORM READ-A 3 TIMES.

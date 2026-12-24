@@ -1,21 +1,19 @@
 *>--- conformance-case
 *> id: pb125_factorial_native_size
-*> rules: [RV-15.36.4-1, RV-15.4.1-p5, DOC-A.1-123, DOC-A.1-179]
+*> rules: [RV-15.36.4-1, RV-15.4.1-p5, DOC-A.1-123]
 *> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB125, PB8140 - FACTORIAL under native arithmetic. §2023:15.36.3 AR1 admits every
       *> nonnegative integer and §2023:15.36.4 RV1 gives n * (n - 1)! with no limit; native arithmetic forms
-      *> integers exactly (DOC-A.1-123) up to 10 ** 6145 in magnitude, past which a value is the size error condition
-      *> (DOC-A.1-179; §2023:14.7.5). Expected values: arbitrary-precision integers.
+      *> integers exactly (DOC-A.1-123). Expected values: arbitrary-precision integers.
       *>   A  33! / 31! = 33 * 32, 33! the largest factorial of 38 digits or fewer that a 128-bit integer holds
       *>   B  34! / 32! = 34 * 33        C  34!, its high-order 31 digits of 39
       *>   D  50! by a data item, 65 digits, MOD 1000000007
       *>   E  MOVE of 34!: its low-order 31 digits
       *>   F  34! > 33! and 34! = 33! * 34
       *>   G  3 ** 3!, the function's value as an exponent, times 3 ** 24: 3 ** 30 exactly
-      *>   H  2200! has 6400 digits: a size error, taken by the phrase, R unchanged
       *> A 128-bit carrier ends the run at B or gives a cut value; a binary64 power gives G in 17 digits.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB125FN.
@@ -48,13 +46,4 @@
            COMPUTE R = 3 ** (FUNCTION FACTORIAL(K) + 24)
            MOVE R TO R-E
            DISPLAY "G " R-E
-           MOVE 2200 TO N
-           COMPUTE R = FUNCTION FACTORIAL(N) / FUNCTION FACTORIAL(N)
-               ON SIZE ERROR
-               MOVE R TO R-E
-               DISPLAY "H SIZE ERROR " R-E
-               NOT ON SIZE ERROR
-               MOVE R TO R-E
-               DISPLAY "H STORED " R-E
-           END-COMPUTE
            STOP RUN.

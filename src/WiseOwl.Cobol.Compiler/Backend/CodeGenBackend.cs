@@ -37,6 +37,15 @@ public static class BackendNames
         _ => throw new ArgumentOutOfRangeException(nameof(backend), backend, "a back end with no name"),
     };
 
+    /// <summary>⛔ THE ONE SENTENCE that says which back end a compilation used (the <c>--timings</c> line and the listing's options
+    /// section): the name of the one <paramref name="used"/>; when <c>auto</c> chose it, that <c>auto</c> did and, when it is not an IL
+    /// writer, the <paramref name="reason"/>: <c>csharp (auto: no construct family is lowered to IL yet)</c>. A compilation that
+    /// stopped before its back end ran used none, so it says the one <paramref name="selected"/>.</summary>
+    public static string Describe(BackendId selected, BackendId? used, string? reason) =>
+        used is not { } ran || ran == selected ? Of(selected)
+        : reason is null ? $"{Of(ran)} ({Of(selected)})"
+        : $"{Of(ran)} ({Of(selected)}: {reason})";
+
     /// <summary>Every back end's name, in <see cref="BackendId"/> order.</summary>
     public static IReadOnlyList<string> All { get; } = [.. Enum.GetValues<BackendId>().Select(Of)];
 
@@ -110,7 +119,7 @@ public sealed record BackendArtifact(bool Success, IReadOnlyList<Diagnostic> Dia
     public bool BeyondLimit { get; init; }
 
     /// <summary>The back end that produced (or refused) the artifact, when a composite chose one (<c>auto</c>, kb/Work PB6855): <see cref="BackendId.CSharp"/>, or the IL writer.
-    /// Null for a back end that is no composite. Reported by <c>--timings</c> and the listing.</summary>
+    /// Null for a back end that is no composite.</summary>
     public BackendId? Chosen { get; init; }
 
     /// <summary>Why <c>auto</c> chose <see cref="Chosen"/> and not the IL writer, in a few words; null when no composite chose or it chose IL.

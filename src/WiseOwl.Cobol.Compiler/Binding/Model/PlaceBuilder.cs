@@ -392,9 +392,11 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
     /// DYNAMIC table is reached the same way: the path's <see cref="DynTableSegment"/> renders its
     /// accessor from the direction <c>PlaceTree</c> reaches the backing in — <c>RefSending</c> on a read,
     /// <c>RefReceiving</c> (grow-and-seed, §2023:8.5.1.9.3) on a store into the window. A METHOD's top-level class backing is a
-    /// local of the method (<see cref="RedefinesClass.BackingLocal"/>), the root of its path by identity.</summary>
+    /// local of the method (<see cref="RedefinesClass.BackingLocal"/>), the root of its path by identity. A CELL-BACKED class
+    /// has no such member: its backing is the image of its cell (<see cref="CellBackingSegment"/>).</summary>
     private AccessPath? BuildBackingPath(RedefinesClass cls, IReadOnlyList<Position> outerIndexExprs)
     {
+        if (BuildCellPath(cls) is { } cell) return cell.Add(CellBackingSegment.Instance);
         if (cls.Canonical.Parent is not { } parent)
             return new AccessPath([BackingRoot(cls, OmittedFormalGuard.Of(cls.Canonical))]);
         // The enclosing element carries the same §2023:13.18.38.4 GR7 OCCURS DEPENDING check every other element path does.

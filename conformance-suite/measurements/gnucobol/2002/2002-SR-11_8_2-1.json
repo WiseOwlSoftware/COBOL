@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: optional period used", "cause": "gnucobol-nonconformance", "citation": "§2002:11.8.2 SR1"}
+{"verdict": "FAIL", "bucket": "compile: optional period used", "cause": "gnucobol-nonconformance", "citation": "§2002:11.8.2 SR1", "defects": ["PB8783"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: optional period used"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "compile: optional period used"}}}

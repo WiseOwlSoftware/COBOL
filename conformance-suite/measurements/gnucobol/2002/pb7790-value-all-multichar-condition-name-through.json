@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "accepted-must-reject: 8.3.3.6-Figurative-constant-values", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "accepted-must-reject: 8.3.3.6-Figurative-constant-values", "cause": "gnucobol-nonconformance", "citation": "§2002:8.3.1.2.5.2 SR3", "defects": ["PB8962"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "accepted-must-reject: 8.3.3.6-Figurative-constant-values"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "accepted-must-reject: 8.3.3.6-Figurative-constant-values"}}}

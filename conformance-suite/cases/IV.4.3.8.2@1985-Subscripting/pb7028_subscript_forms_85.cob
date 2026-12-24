@@ -3,6 +3,7 @@
       *> rules: [1985-FMT-IV.4.3.8.2.2, 1985-GR-IV.4.3.8.2.4-1,
       *>    1985-GR-IV.4.3.8.2.4-4, 1985-SR-IV.4.3.8.2.3-7]
       *> accept: [85]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> kb/Work PB7028: every alternative of the general format of

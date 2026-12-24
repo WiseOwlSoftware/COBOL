@@ -2,6 +2,7 @@
       *> id: 1985-GR-VII_4_3_4-20
       *> rules: [1985-GR-VII.4.3.4-20]
       *> accept: [85]
+      *> requires: [multiple-file-tape-removed-2002]
       *> source-format: fixed
       *>---
       *> §1985:VII.4.3.4 GR20 (THE OPEN STATEMENT). An output test: the

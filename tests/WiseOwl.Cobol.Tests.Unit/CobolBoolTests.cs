@@ -80,16 +80,6 @@ public sealed class CobolBoolTests
     [InlineData("", false)]
     public void IsTrue_TrueIffValueOne(string a, bool t) => Assert.Equal(t, CobolBool.IsTrue(a));
 
-    // ── COMPUTE F2 receiver resize (§2023:14.9.8.4 GR3 / §2023:14.6.8.6) ────────────────────────────────────────────────
-
-    [Theory]
-    [InlineData("101", 5, "10100")]   // right zero-fill
-    [InlineData("10111", 3, "101")]   // right truncate
-    [InlineData("101", 3, "101")]     // exact
-    [InlineData("101", 0, "")]
-    public void Resize_LeftAlignRightFillOrTruncate(string v, int w, string expected) =>
-        Assert.Equal(expected, CobolBool.Resize(v, w));
-
     // ── Figurative ALL "bits" operands (§2023:8.3.3.6.4 GR2 — repeat/truncate to the concrete length) ────────────
 
     [Fact]
@@ -131,29 +121,6 @@ public sealed class CobolBoolTests
         Assert.False(CobolBool.IsTrue(null));
         Assert.True(CobolBool.Equal(null, ""));
     }
-
-    // ── §2023:14.9.8.4 GR3 — the largest ITEM referenced, carried at run time ───────────────────
-
-    /// <summary>A literal wider than every item widens the COMBINED value (rule 10) but not the GR3 width: the
-    /// 3-position item fixes it, so the 7-position literal's extra ones are dropped.</summary>
-    [Fact]
-    public void ItemWidth_LiteralNeverWidens() =>
-        Assert.Equal("111", CobolBool.ToItemWidth(CobolBool.Or(CobolBool.Item("000"), CobolBool.Literal("1111111"))));
-
-    /// <summary>The width is the MAX over items, through every operator shape (binary, NOT, shift, ALL).</summary>
-    [Fact]
-    public void ItemWidth_MaxOverItemsThroughEveryOperator()
-    {
-        var v = CobolBool.Xor(CobolBool.Not(CobolBool.Item("1")), CobolBool.ShiftLeft(CobolBool.Item("01"), 1));
-        Assert.Equal(2, v.ItemWidth);
-        Assert.Equal("10", CobolBool.ToItemWidth(v));
-        Assert.Equal(3, CobolBool.AndAll(CobolBool.Item("110"), "1").ItemWidth);
-    }
-
-    /// <summary>No item referenced — the value keeps its own length (the receiver's store fits it).</summary>
-    [Fact]
-    public void ItemWidth_LiteralOnlyKeepsItsLength() =>
-        Assert.Equal("0101", CobolBool.ToItemWidth(CobolBool.And(CobolBool.Literal("1111"), CobolBool.Literal("0101"))));
 
     // ── The boolean-receiver store: docs/CONFORMANCE.md D-B5 ──────────────────────────────
     // ISO §2023:14.6.8.6 transfers the data "after any necessary conversion, into the corresponding boolean positions

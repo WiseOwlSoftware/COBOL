@@ -106,7 +106,7 @@ public sealed class PlaceTreeTests
     {
         var b = new EmitBuilder();
         var scope = b.Family(EmitFamily.Move);
-        return (new PlaceTree(b, new NameAllocator(NameLifetime.Unit), "P", new HashSet<string>(staticRoots).Contains, profileOwners, new HashSet<string>(), new Dictionary<string, bool>(), new Dictionary<string, bool>(), [], new Dictionary<string, bool>()), b, new CSharpExprPrinter("P"), scope);
+        return (new PlaceTree(b, new NameAllocator(NameLifetime.Unit), "P", new HashSet<string>(staticRoots).Contains, profileOwners, new HashSet<string>(), new Dictionary<string, bool>(), [], new Dictionary<string, bool>()), b, new CSharpExprPrinter("P"), scope);
     }
 
     /// <summary>⛔ A CONTAINED PROGRAM'S GLOBAL BRIDGE IS A BY-REFERENCE PROPERTY, NEVER A FIELD (kb/Work PB6902; §2023:13.18.27.4 GR2: the storage stays the container's): a member
@@ -116,7 +116,7 @@ public sealed class PlaceTreeTests
     {
         var b = new EmitBuilder();
         using var scope = b.Family(EmitFamily.Set);
-        var tree = new PlaceTree(b, new NameAllocator(NameLifetime.Unit), "P", None.Contains, NoProfiles, new HashSet<string> { "_IX_2" }, new Dictionary<string, bool>(), new Dictionary<string, bool>(), [], new Dictionary<string, bool>());
+        var tree = new PlaceTree(b, new NameAllocator(NameLifetime.Unit), "P", None.Contains, NoProfiles, new HashSet<string> { "_IX_2" }, new Dictionary<string, bool>(), [], new Dictionary<string, bool>());
         var bridged = Assert.IsType<DerefPlace>(tree.IndexCellPlace("_IX_2"));
         var getter = Assert.IsType<MethodRef>(Assert.IsType<Call>(bridged.ByRef).Target);
         Assert.Equal(("get__IX_2", MethodRole.Getter, false), (getter.Name, getter.Role, getter.IsStatic));
@@ -126,23 +126,36 @@ public sealed class PlaceTreeTests
         Assert.Equal(("_IX_2", "_IX_3"), (printer.Print(bridged), printer.Print(tree.IndexCellPlace("_IX_3"))));
     }
 
-    /// <summary>⛔ A CELL-BACKED CLASS'S BACKING IS A BY-REFERENCE PROPERTY OVER ITS CELL, NEVER A FIELD (kb/Work PB6878): the root a REDEFINES view's window reads is the variable
-    /// the bridge's getter returns, static where the bridge is (<c>OoEmitter.CellBackingBridges</c>), and both print as the member's name, as a field of the class does.</summary>
-    [Fact]
-    public void ACellBackingIsTheVariableItsBridgeReturns_StaticOrNotAsTheBridgeIsDeclared()
+    /// <summary>⛔ A VIEW OF A CELL-BACKED AREA READS AND STORES ITS OWN POSITIONS THROUGH THE CELL (kb/Work PB9227; §2023:13.18.44.4 GR1): the statement names the cell
+    /// and the window, never the area's whole image, in each coding a window has. A REDEFINES class with no cell keeps its string field, spliced and stored back.</summary>
+    [Theory]
+    [InlineData(PicCategory.Alphanumeric, "_scell_A.Window(3, 2)", "_scell_A.StoreWindow(3, 2, \"XY\");",
+        "CobolString.Window(_redef_A, 3, 2)", "_redef_A = CobolString.WindowInto(_redef_A, 3, 2, \"XY\");")]
+    [InlineData(PicCategory.National, "_scell_A.NationalWindow(2, 1)", "_scell_A.StoreNationalWindow(2, 1, \"XY\");",
+        "NationalImage.ReadWindow(_redef_A, 2, 1)", "_redef_A = NationalImage.WriteWindow(_redef_A, 2, 1, \"XY\");")]
+    [InlineData(PicCategory.Boolean, "_scell_A.BitWindow(16, 3)", "_scell_A.StoreBitWindow(16, CobolBool.Store(\"XY\", 3, false));",
+        "CobolBits.ReadWindow(_redef_A, 16, 3)", "_redef_A = CobolBits.WriteWindow(_redef_A, 16, CobolBool.Store(\"XY\", 3, false));")]
+    public void AViewOfACell_ReadsAndStoresItsWindowThroughTheCell(PicCategory category, string cellRead, string cellStore, string fieldRead, string fieldStore)
     {
-        var b = new EmitBuilder();
-        using var scope = b.Family(EmitFamily.Move);
-        var tree = new PlaceTree(b, new NameAllocator(NameLifetime.Unit), "P", None.Contains, NoProfiles, new HashSet<string>(), new Dictionary<string, bool> { ["_redef_A"] = false, ["_redef_S"] = true }, new Dictionary<string, bool>(), [], new Dictionary<string, bool>());
-        var printer = new CSharpExprPrinter("P");
-        foreach (var (name, isStatic) in new[] { ("_redef_A", false), ("_redef_S", true) })
+        var (tree, b, printer, scope) = Make();
+        using var family = scope;
+        var usage = category switch { PicCategory.National => Usage.National, PicCategory.Boolean => Usage.Bit, _ => Usage.Display };
+        int length = category switch { PicCategory.National => 1, PicCategory.Boolean => 3, _ => 2 };
+        var item = new DataItem { Level = 5, CobolName = "E", ClrName = "E", Pic = new PicInfo(category, usage, Length: length, Digits: 0, Scale: 0, Signed: false) };
+        WindowCoding? coding = category switch
         {
-            var place = tree.PathPlace(new AccessPath([TestSegments.RootField(name, StorageType.Characters)]), AccessDir.Sending);
-            var getter = Assert.IsType<MethodRef>(Assert.IsType<Call>(Assert.IsType<DerefPlace>(place).ByRef).Target);
-            Assert.Equal(("get_" + name, MethodRole.Getter, isStatic), (getter.Name, getter.Role, getter.IsStatic));
-            Assert.Equal(name, printer.Print(place));
-        }
-        Assert.IsType<FieldPlace>(tree.PathPlace(new AccessPath([TestSegments.RootField("_redef_F", StorageType.Characters)]), AccessDir.Sending));
+            PicCategory.National => new NationalWindow(1),
+            PicCategory.Boolean => new BitWindow(new PositionConstant(16), 3),
+            _ => null,
+        };
+        var cell = new AccessPath([TestSegments.RootField("_scell_A", new StorageType.Cell())]);
+        var ofCell = new RedefViewPlace(cell.Add(CellBackingSegment.Instance), new PositionConstant(2), 2, item) { Coding = coding, Cell = cell };
+        var ofField = new RedefViewPlace(new AccessPath([TestSegments.RootField("_redef_A", StorageType.Characters)]), new PositionConstant(2), 2, item) { Coding = coding };
+        // the positions print with the conversions of their long arithmetic, which this test does not judge
+        string Plain(string text) => text.Replace("2 + 1", "3").Replace("(int)((long)(2))", "2").Replace("(int)((long)(16))", "16");
+        string Stored(Place place) => Plain(CSharpStmtPrinter.OneLine(tree.Write(place, b.Constant(new PrimitiveType(Primitive.String), "XY")), printer));
+        Assert.Equal((cellRead, cellStore), (Plain(printer.Print(tree.Read(ofCell))), Stored(ofCell)));
+        Assert.Equal((fieldRead, fieldStore), (Plain(printer.Print(tree.Read(ofField))), Stored(ofField)));
     }
 
     /// <summary>A reference-modified slice of an alphanumeric item reads as <c>CobolString.RefMod</c> of the item's characters at the leftmost position and length its
@@ -217,7 +230,7 @@ public sealed class PlaceTreeTests
                 new CellTableSegment(new PositionConstant(2), 1, 8),
                 TestSegments.DynTable(new PositionConstant(5), new StorageType.Cell()),
                 CellBackingSegment.Instance]);
-            Assert.Equal(dir == AccessDir.Sending ? "__corr3s.DynTableAt((int)((long)(2)), 1, 8).RefSending((Occurrence)((long)(5))).Ref" : "__corr3s.DynTableAt((int)((long)(2)), 1, 8).RefReceiving((Occurrence)((long)(5))).Ref", printer.Print(tree.PathPlace(path, dir)));
+            Assert.Equal(dir == AccessDir.Sending ? "__corr3s.DynTableAt((int)((long)(2)), 1, 8).RefSending((Occurrence)((long)(5))).Ref" : "__corr3s.DynTableAt((int)((long)(2)), 1, 8).RefReceiving((Occurrence)((long)(5))).Ref", printer.Print(tree.PathValue(path, dir)));
         }
     }
 
@@ -273,7 +286,7 @@ public sealed class PlaceTreeTests
     {
         var b = new EmitBuilder();
         using var scope = b.Family(EmitFamily.Move);
-        var tree = new PlaceTree(b, new NameAllocator(NameLifetime.Unit), "P", None.Contains, NoProfiles, new HashSet<string>(), new Dictionary<string, bool>(), new Dictionary<string, bool>(), [],
+        var tree = new PlaceTree(b, new NameAllocator(NameLifetime.Unit), "P", None.Contains, NoProfiles, new HashSet<string>(), new Dictionary<string, bool>(), [],
             new Dictionary<string, bool> { ["_ptr"] = false, ["_sptr"] = true });
         var printer = new CSharpExprPrinter("P");
         Assert.Equal("CobolPtr.OffsetOf(_ptr)", printer.Print(tree.PositionOf(new PositionPointerOffset("_ptr"))));

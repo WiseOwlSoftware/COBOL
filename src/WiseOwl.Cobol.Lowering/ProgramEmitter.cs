@@ -32,6 +32,7 @@ internal sealed class ProgramEmitter
     private readonly NameAllocator _names = new(NameLifetime.RunUnit);
     private readonly GroupAtomTable _atoms = new();   // ONE per run unit, like _names
     private readonly MethodResolutionTable _resolution = new();   // ONE per run unit, like _atoms
+    private readonly MethodLinkTable _links = new();   // ONE per run unit, like _atoms
     private readonly DispatchState _dispatchState = new();
     private readonly EcState _ecState = new();
     private OoEmitter _oo = null!;
@@ -102,7 +103,7 @@ internal sealed class ProgramEmitter
     internal EmitModule Emit(BoundCompilation comp, string assemblySimpleName)
     {
         _ecState.Active = comp.EcActive;
-        _oo = new OoEmitter(_dispatchState, _ecState, this, _resolution, comp.InterfaceData, comp.InterfaceRecords, comp.OoAdapters,
+        _oo = new OoEmitter(_dispatchState, _ecState, this, _resolution, _links, comp.InterfaceData, comp.InterfaceRecords, comp.OoAdapters,
             comp.Imported, comp.Expansions);
         _programClasses = new ProgramClassEmitter(this, _dispatchState, _ecState, _oo,
             new ActivatedFormalEmitter(_atoms));
@@ -138,13 +139,8 @@ internal sealed class ProgramEmitter
         // An expansion that lives in another assembly (imported, or written to one of its own; DESIGN-external-repository §10.5) is named by its simple name,
         // as one of this module's classes is, so the code bound against it needs no second spelling.
         foreach (var placement in comp.Expansions.All.Where(e => e.Where is not ExpansionWhere.InGroup))
-        {
-            imports.Add(b.Stamp(new ImportDecl(placement.ClrNamespace!, placement.LocalName, placement.TypeName)));
-            if (placement.LocalFactoryName is not null)
-                imports.Add(b.Stamp(new ImportDecl(placement.ClrNamespace!, placement.LocalFactoryName, placement.FactoryTypeName)));
-        }
-        var attribute = RepositoryAttributeNodes.Node(b, RepositoryAttributes.ModuleAttribute(ns.RegistrarClrName,
-            RepositoryAttributes.IndexOf(comp.Interfaces, classes, comp.Expansions, comp.EntryUnits), comp.Edition, comp.PublishesSignatures));
+            foreach (var type in placement.Types!)
+                imports.Add(b.Stamp(new ImportDecl(placement.ClrNamespace!, type.LocalName, type.HomeName)));
 
         // ⛔ THE MODULE'S UNITS, IN THE ORDER THE PROGRAM IS WRITTEN (EmitModule.Units): each one an empty body at the module's top level and the types it declares, which
         // the printers print in that order. The module's types are the units' declared types, in that order.
@@ -180,7 +176,7 @@ internal sealed class ProgramEmitter
             .Concat(comp.Interfaces.Select(i => i.ClrName))
             .Concat(comp.Expansions.Skeletons.Select(s => s.ClrName)).ToList();
         // ⛔ THE OBJECT TYPES THE MODULE NAMES AND DOES NOT DECLARE (EmitModule.OoTypes), each with the metadata identity of its home (DESIGN-external-repository §10.1,
-        // §10.5): the instance and factory types, class interfaces and copy types of every imported class (OoClassSymbol.ReferenceClrNames, CopiedSuperclasses), each in the
+        // §10.5): the instance and factory types, class interfaces and copy types of every imported class (OoClassSymbol.ClrNamesAs), each in the
         // namespace of the module it was imported from; every imported interface; and an expansion written apart, by the local name it is imported under, in the assembly that
         // holds it. The module's own class halves, class interfaces and skeletons are its TypeDecls, so they are no entry (an expansion this module emits is one). The standard class BASE is no entry either: a reference
         // to it is the runtime's type (CarrierTypes), so a ModuleType naming BASE that no group class declares is refused.
@@ -192,14 +188,13 @@ internal sealed class ProgramEmitter
             ooTypes[name] = new OoType(name, home);
         }
         foreach (var c in comp.Imported.Classes)
-            foreach (var name in c.ReferenceClrNames.Concat(ImportedCopyTypes(c)))
+            foreach (var name in c.ClrNamesAs(c.ClrName))
                 Named(name, ImportedHome(name, c.Imported!));
         foreach (var i in comp.Imported.Interfaces) Named(i.ClrName, ImportedHome(i.ClrName, i.Imported!));
         foreach (var placement in comp.Expansions.All.Where(e => e.Where is not ExpansionWhere.InGroup))
         {
             string assembly = Path.GetFileNameWithoutExtension(placement.HoldingFile!);   // the file of an expansion is named for its assembly (ExpansionPlacementPass's HomeOf)
-            Named(placement.LocalName!, new TypeRef(assembly, placement.ClrNamespace!, placement.TypeName!, 0));
-            if (placement.LocalFactoryName is not null) Named(placement.LocalFactoryName, new TypeRef(assembly, placement.ClrNamespace!, placement.FactoryTypeName!, 0));
+            foreach (var type in placement.Types!) Named(type.LocalName, new TypeRef(assembly, placement.ClrNamespace!, type.HomeName, 0));
         }
         // The registrar types of the modules whose types this one names: the homes of the types above, so no type can be named whose module the registration does not state
         // (DESIGN-external-repository §15.4).
@@ -210,8 +205,14 @@ internal sealed class ProgramEmitter
             Named(registrar, new TypeRef(assembly, clrNamespace, ModuleNamespace.RegistrarClass, 0));
             references.Add(new ModuleType(registrar));
         }
+        // The representation the module states where it registers and in its record, of every type that holds code or data: the trailer below
+        // adds only the profiles of the units' formals and returning items, which their own classes and host entries hold.
+        SignEncoding? signEncoding = null;
         if (units.Count == 0)
-            Unit("module trailer", null, ModuleRegistrarEmitter.EmitEmptyEntry(ns, references));
+        {
+            signEncoding = ModuleSignEncoding.Of(types, comp.SignEncoding);
+            Unit("module trailer", null, ModuleRegistrarEmitter.EmitEmptyEntry(ns, references, signEncoding));
+        }
         else
         {
             foreach (var unit in units)
@@ -226,16 +227,21 @@ internal sealed class ProgramEmitter
                     TreeEmission.OfHostEntry(entryClass, profiled))),
                 comp.Edition).Emit(comp.EntryUnits,
                 units.Where(u => u.Parent is null).Select(u => u.ClassName).Concat(oneScopeTypes).Concat(ModuleNamespace.ReservedTypeNames)));
+            signEncoding = ModuleSignEncoding.Of(types, comp.SignEncoding);
             Unit("module trailer", null,
-                ModuleRegistrarEmitter.EmitEntryWrapper(units, comp.MainUnit, anyFiles, ns, units.Any(u => !u.IsPrototype) ? Current.Call : null, references));
+                ModuleRegistrarEmitter.EmitEntryWrapper(units, comp.MainUnit, anyFiles, ns, units.Any(u => !u.IsPrototype) ? Current.Call : null, references, signEncoding));
         }
         Unit("method resolution", null, _resolution.Emit());   // every invocation and returning description §2023:9.3.6 reads at run time, once, after the units that named them
+        Unit("method links", null, _links.Emit());   // every member of another module a statement names, once, after the units that named them
         Unit("group atoms", null, _atoms.Emit());   // every §2023:8.5.1.12 atom array a unit named, once, after the declared registrar and entry, where the atoms always stood
-        return new EmitModule(emitted, b.Stamp(new ModuleDecl(assemblySimpleName, types.ToImmutable(), [attribute])
+        var attribute = RepositoryAttributeNodes.Node(b, RepositoryAttributes.ModuleAttribute(ns.RegistrarClrName,
+            RepositoryAttributes.IndexOf(comp.Interfaces, classes, comp.Expansions, comp.EntryUnits), comp.Edition, comp.PublishesSignatures, signEncoding));
+        var declaration = b.Stamp(new ModuleDecl(assemblySimpleName, types.ToImmutable(), [attribute])
         {
             Namespace = ns.ClrName,
             Imports = imports.ToImmutable(),
-        }), [.. ooTypes.Values.Where(t => !types.Any(d => d.Name == t.Name))]);
+        });
+        return new EmitModule(emitted, ooTypes.Count == 0 ? declaration : ForeignConversions.Asked(declaration, ooTypes.ContainsKey), [.. ooTypes.Values.Where(t => !types.Any(d => d.Name == t.Name))]);
     }
 
     /// <summary>The home of <paramref name="name"/>, a type of the module <paramref name="from"/> names (<see cref="NamingConvention.ImportedTypeName"/>): its type name in that
@@ -247,12 +253,6 @@ internal sealed class ProgramEmitter
             ? new TypeRef(from.AssemblyName, from.ClrNamespace, name[prefix.Length..], 0)
             : throw new InvalidOperationException($"the imported type {name} is no type of the module {from.ClrNamespace} it was imported from");
     }
-
-    /// <summary>The copy types of an imported class's derivation (<see cref="OoClassSymbol.CopiedSuperclasses"/>, §2002:9.3.9 NOTE), both halves of each, which its library
-    /// declares: a SUPER call or an override in this module names the copy that defines the method it reaches.</summary>
-    private static IEnumerable<string> ImportedCopyTypes(OoClassSymbol imported) =>
-        Enumerable.Range(1, imported.CopiedSuperclasses().Count).Select(k => NamingConvention.CopyClassName(imported.ClrName, k))
-            .SelectMany(copy => new[] { copy, NamingConvention.FactoryClassName(copy) });
 
     /// <summary>Every program unit of the compilation — the top-level units and, recursively, their contained
     /// programs (the walk the usings header needs: a CHARACTER CLASSIFICATION clause on any unit, including an

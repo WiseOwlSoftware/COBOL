@@ -35,8 +35,8 @@ internal static class BackendAnswers
             // GR3 d)'s activated half); a host entry's arguments always state them (DESIGN-external-repository §4.3).
             if (entry || !unit.IsPrototype && unit.Data.UnitChecking.ArgMismatchChecking)
             {
-                unit.FormalDescriptions = [.. unit.Data.Linkage.Formals.Select(f => ActivationDescriptions.Of(f.Item, table, edition))];
-                unit.ReturningDescription = unit.Data.Linkage.Returning is { } returning ? ActivationDescriptions.Of(returning, table, edition) : null;
+                unit.FormalDescriptions = [.. unit.Data.Linkage.Formals.Select(f => ActivationDescriptions.Of(f.Item, table))];
+                unit.ReturningDescription = unit.Data.Linkage.Returning is { } returning ? ActivationDescriptions.Of(returning, table) : null;
             }
             if (entry) unit.FormalsOfOneDescription = OneDescriptionPairs(unit.Data.Linkage.Formals, edition);
         }
@@ -59,12 +59,12 @@ internal static class BackendAnswers
             if (method.Binding is { FormalDescriptions: null } binding) Describe(binding);
         foreach (var files in units.Select(static u => u.Data.Files).Concat(classes.SelectMany(static c => new[] { c.Data.Files, c.FactoryData.Files })))
             foreach (var file in files.Declared)
-                if (file.IsExternal) file.SelectFingerprint = FileEntryIdentity.Of(file, edition);
+                if (file.IsExternal) file.SelectFingerprint = FileEntryIdentity.Of(file);
 
         void Describe(OoMethodBinding binding)
         {
-            binding.FormalDescriptions = [.. binding.Formals.Select(f => ActivationDescriptions.OfFormal(f, table, edition))];
-            binding.ReturningDescription = binding.Returning is { } returning ? ActivationDescriptions.Of(returning, table, edition) : null;
+            binding.FormalDescriptions = [.. binding.Formals.Select(f => ActivationDescriptions.OfFormal(f, table))];
+            binding.ReturningDescription = binding.Returning is { } returning ? ActivationDescriptions.Of(returning, table) : null;
         }
     }
 

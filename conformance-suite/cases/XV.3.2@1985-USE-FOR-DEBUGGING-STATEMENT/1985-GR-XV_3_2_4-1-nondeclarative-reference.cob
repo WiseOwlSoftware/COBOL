@@ -3,6 +3,7 @@
       *> rules: [1985-SR-XV.3.2.3-2]
       *> flag: {kind: syntax, at: [85]}
       *> control: 1985-GR-XV_3_2_4-1
+      *> requires: [use-for-debugging-removed-2002]
       *> source-format: fixed
       *> portable: unverified
       *>---

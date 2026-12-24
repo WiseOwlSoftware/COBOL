@@ -101,6 +101,10 @@ public readonly partial record struct EditionInfo
     /// that lists the classes a rule admits asks it, so that it offers none the edition does not have.</summary>
     public bool HasClassNational => Year >= 2002;
 
+    /// <summary>Whether a report group description entry may repeat (§2002:13.13.3 GR3: several operands in its COLUMN or LINE clause, or an
+    /// OCCURS clause): only a repeating entry may give its SOURCE or VALUE clause several operands, so COBOL-85's clauses name one.</summary>
+    public bool ReportEntryMayRepeat => Year >= 2002;
+
     /// <summary>⛔ WHETHER A CONTROL OPERAND MAY BE AN INDEX DATA ITEM: COBOL-85 provides for that control
     /// ("If the control data item is an index data item, the relation test is for the comparison of two index data items",
     /// §1985:XIII.3.7.4 GR3b) and limits explicit references to an index data item to Procedure Division statements

@@ -43,7 +43,7 @@
            SET ADDRESS OF AX TO CP.
            MOVE "ABCDEFGH" TO AXC.
            DISPLAY "AX=" AXC.
-           SET PP TO ENTRY "PB5604S".
+           SET PP TO ADDRESS OF PROGRAM "PB5604S".
            CALL PP.
            INVOKE PB5604K "NEW" RETURNING OR1.
            SET TARGET-OBJ TO OR1.

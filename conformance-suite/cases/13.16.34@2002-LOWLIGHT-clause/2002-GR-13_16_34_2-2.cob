@@ -2,7 +2,7 @@
       *> id: 2002-GR-13_16_34_2-2
       *> rules: [2002-GR-13.16.34.2-2]
       *> accept: [2002]
-      *> requires: [2002-B.3-1, 2002-B.3-2]
+      *> requires: [A.4.2]
       *> source-format: fixed
       *>---
       *> §2002:13.16.34.2 GR2 (LOWLIGHT clause). An output test: the

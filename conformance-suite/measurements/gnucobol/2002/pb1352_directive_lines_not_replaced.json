@@ -1,1 +1,1 @@
-{"verdict": "PASS"}
+{"verdict": "PASS", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: invalid symbol 'N' - skipping word"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "compile: invalid symbol 'N' - skipping word"}}, "judged": {"compile: invalid symbol 'N' - skipping word": {"cause": "gnucobol-nonconformance", "citation": "§2002:7.1.3.3 GR8c.5", "defects": ["PB8977"]}}}

@@ -2,6 +2,7 @@
       *> id: float_intrinsic
       *> rules: [RV-15.84.4-4]
       *> accept: [85]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *> portable: unverified
       *>---

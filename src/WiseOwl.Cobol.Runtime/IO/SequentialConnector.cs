@@ -19,7 +19,7 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     private readonly bool _lineSequential;
 
     private StreamReader? _reader;
-    private StreamWriter? _writer;
+    private RecordWriter? _writer;
     // ⛔ TWO QUESTIONS, TWO FIELDS. One flag answering both would give a file
     // whose last WRITE carried a BEFORE phrase — whose own advance had already ended the line — one more
     // line terminator at CLOSE, a blank line the program never wrote.
@@ -236,9 +236,11 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     {
         bool anotherWriter = FileLockPosture.AdmitsAnotherWriter(HostShare);
         bool released = OtherConnectorsMayShare;   // a READER or a writer may be open beside this one
+        if (released) _writer!.Flush();            // GR12 — released, not merely buffered
+        else _writer!.EndRecord();                 // whole: it leaves the areas with the records before it, never in part
+        _lineEndWritten = false;
         if (released)
         {
-            _writer!.Flush();                      // GR12 — released, not merely buffered
             NoteRelease();                         // …and now visible, so no sibling's read-ahead may hide it
         }
         if (SharedPhysical is not { } shared) return;
@@ -248,6 +250,10 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
             ? PhysicalOrdinalOfRelease((SharedAppendStream)_writer!.BaseStream)   // §2023:9.1.16 identity, off the medium
             : ++shared.ReleasedOrdinal;                                           // …or the only writer's mint
     }
+
+    /// <summary>Send the whole records in this connector's input-output areas to the operating environment
+    /// (<c>FileRegistry.ReleaseWaitingRecords</c>); a refusal leaves them there.</summary>
+    internal void SendWaitingRecords() => _writer?.TrySendWholeRecords();
 
     /// <summary>The records counted so far of the physical file a sharing writer appends to: the ones that START
     /// before <see cref="_countedTo"/>, which is always a record boundary (the start of this connector's previous
@@ -325,13 +331,15 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
         if (Physical is not { } physical) return;
         // At COBOL-85 no other run unit is owed (OtherConnectorsMayShare) and no sibling connector of this run unit can be open
         // on the file beside this one (§1985:VII.1.3.5's '41'), so the generation is all this reader compares.
-        bool anotherRunUnitMayWrite = SharingFacilityInEffect && FileLockPosture.AdmitsAnotherWriter(HostShare);
-        if (!anotherRunUnitMayWrite && physical.ReleaseGeneration == _coherentAt) return;
+        if (!AnotherRunUnitMayWrite && physical.ReleaseGeneration == _coherentAt) return;
         _coherentAt = physical.ReleaseGeneration;
         if (_reader is not { BaseStream.CanSeek: true } reader) return;
         reader.BaseStream.Seek(_codec.ReadPosition, SeekOrigin.Begin);
         reader.DiscardBufferedData();
     }
+
+    /// <summary>Whether a run unit this one never hears of can be appending to the file or rewriting it.</summary>
+    private bool AnotherRunUnitMayWrite => SharingFacilityInEffect && FileLockPosture.AdmitsAnotherWriter(HostShare);
 
     /// <summary>⛔ THE ONE SPELLING OF THIS CONNECTOR'S READ HANDLE — the INPUT and I-O arms of
     /// <see cref="OpenCore"/> are the same stream, and a second
@@ -386,7 +394,7 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     /// connector that admits no other connector (<c>SHARING WITH NO OTHER</c>) releases its records to the medium as
     /// each area set fills, and one that may share the file with a reader or a writer at every release
     /// (<see cref="ReleaseRecord"/>).</summary>
-    private StreamWriter OpenWriter(FileMode mode)
+    private RecordWriter OpenWriter(FileMode mode)
     {
         // The file coded character set's STRICT encoding: every write arm refuses a record holding
         // a character with no byte image before it reaches this writer ('91' / '71'), so the exception fallback is
@@ -407,11 +415,11 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
             access = FileLockPosture.AccessOf(Modes.Mode);
             stream = Medium.OpenConnectorWriteStream(HostPath, mode, access, HostShare);
         }
-        StreamWriter w;
+        RecordWriter w;
         try
         {
-            w = new StreamWriter(stream, FileCharacterSet.Medium, IoAreaSizing.InputOutputAreaBuffer(InputOutputAreas), leaveOpen: CommitControlled)
-                { NewLine = _lineEnd };
+            w = new RecordWriter(stream, FileCharacterSet.Medium, IoAreaSizing.InputOutputAreaBuffer(InputOutputAreas),
+                alone: !FileLockPosture.AdmitsAnotherWriter(HostShare), leaveOpen: CommitControlled);
         }
         catch
         {
@@ -831,7 +839,8 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     /// <c>KeyedConnector.FixedAttributeConflict</c> takes, paid only by the two writing modes.</para></remarks>
     protected override bool FixedAttributeConflict() =>
         (Area.IsVarying && !_lineSequential && !RecordFraming.StreamFramingParses(HostPath))
-        || (Modes.Mode is FileOpenMode.IO or FileOpenMode.Extend && IsKeyedStore(HostPath));
+        || (Modes.Mode is FileOpenMode.IO or FileOpenMode.Extend && IsKeyedStore(HostPath))
+        || (Modes.Mode is FileOpenMode.Extend && !Area.IsVarying && EndsInsideARecord());
 
     /// <summary>Whether <paramref name="path"/> holds a paged store of the engine (a RELATIVE or INDEXED file, or the message
     /// control system's store): the paged store of the keyed store engine, whose meta pages say what the file is, damaged or not (<see cref="FileConnector.StoreFormatAt"/>). A file of
@@ -857,6 +866,7 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     {
         _printControl = false;
         _device = DeviceLine.Fresh;
+        _lineEndOwed = _lineEndWritten = false;
         _lineEnd = SelectLineEnd();   // the registry told HasLinageClause before this OPEN's body ran
         _codec.Open();   // at the start of THIS open's physical file, a RECORD VARYING file's frame index new
         _readOrdinal = 0;
@@ -931,10 +941,11 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
 
                 case FileOpenMode.Extend:
                     if (!exists && !IsOptional) return FileStatusCode.FileNotFound;
-                    // EXTEND is checked for the SAME arithmetic reason as INPUT, and the stakes are higher: a
-                    // program that APPENDS to a file whose existing layout disagrees writes a file interleaving
-                    // two record layouts, which is permanent corruption rather than a wrong computation.
-                    NoticeIfLayoutDisagrees();
+                    // A fixed-length file that is no whole number of records was refused before this body (FixedAttributeConflict). A RECORD
+                    // VARYING file whose framing agrees with the description and that ends inside a record is damaged: the permanent error
+                    // its READ answers (§2023:9.1.13.6 GR1).
+                    if (exists && Area.IsVarying && !_lineSequential && EndsInsideARecord()) return FileStatusCode.PermanentError;
+                    _lineEndOwed = exists && _lineSequential && WithCountingStream(EndsInAnOpenLine);   // before the writer's handle, as the count below
                     // ⛔ THE WRITE-ORDINAL BASE IS MEASURED HERE, BEFORE THE WRITER HANDLE EXISTS. §2023:14.9.51.4 GR19 — "the added records follow the records present in the physical
                     // file when it was opened" — is what makes this point the right one, and an OPEN EXTEND
                     // writes nothing, so the count is the same number the completed OPEN would have seen. See
@@ -1047,18 +1058,26 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     /// record by construction; only EXTEND reaches the question for one, INPUT and I-O being '37'.</summary>
     private void NoticeIfLayoutDisagrees()
     {
-        if (_lineSequential || Area.IsVarying || !_recordDescribed || IsRecordSequentialPrintFile) return;
+        if (LayoutDisagrees(out long length)) RecordLayoutNotice.Report(HostPath, length, Area.Width);
+    }
+
+    /// <summary>The question <see cref="NoticeIfLayoutDisagrees"/> reports and an OPEN EXTEND is refused for.</summary>
+    private bool LayoutDisagrees(out long length)
+    {
+        length = 0;
+        if (_lineSequential || Area.IsVarying || !_recordDescribed || IsRecordSequentialPrintFile) return false;
         try
         {
             // No existence test at all — not FileInfo.Exists (which swallows an access error into "no file"
             // exactly as File.Exists does) and not HostFile.Probe (a second syscall for an
-            // answer the very next one already gives). FileInfo.Length raises FileNotFoundException for an
+            // answer the very next one already gives). HostFile.LengthOf raises FileNotFoundException for an
             // absent file and UnauthorizedAccessException for a refused one, and BOTH catches below mean the
             // same thing here: no notice. A notice is never worth failing an OPEN over.
-            RecordLayoutNotice.CheckFixedLengthFile(HostPath, new FileInfo(HostPath).Length, Area.Width);
+            length = HostFile.LengthOf(HostPath);
+            return Area.Width > 0 && length % Area.Width != 0;
         }
-        catch (IOException) { }              // absent, or unreadable — either way, nothing to report
-        catch (UnauthorizedAccessException) { }
+        catch (IOException) { return false; }              // absent, or unreadable — either way, nothing to report
+        catch (UnauthorizedAccessException) { return false; }
     }
 
     /// <summary>The sequential CLOSE body (ISO §2023:14.9.6). A print stream whose last line is still unterminated —
@@ -1284,17 +1303,29 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     /// carried by no other shape (a line has no frame).</param>
     public string Write(string image, int length, Func<LinagePage>? page, RecordExtents? extents = null, bool nationalRecord = false)
     {
+        _deviceBefore = _device;
         try { return RecordProcessed(WriteRecord(image, length, page, extents, nationalRecord)); }
-        catch (IOException refused) { return Status = StatusOfRefusedWrite(refused); }   // '34' / '30'
+        catch (IOException refused) { return Status = WriteRefused(refused); }   // '34' / '30'
     }
 
-    /// <summary>The I-O status of a write the host refused with <paramref name="refused"/> (<see cref="HostFaultClassifier.WriteStatus(IOException)"/>). The writer hands the host at most one
-    /// input-output area at a time, and the position of a refused one stays where it began, so the write ended within an area of it. A REWRITE replaces bytes inside the file and has no
-    /// writer: it can reach no size limit.</summary>
+    /// <summary>A WRITE the host refused: the record is withdrawn from the input-output areas, the records before it, whose WRITE was
+    /// successful, wait there for the next attempt (<see cref="RecordWriter"/>), and the device stands where it stood.</summary>
+    private string WriteRefused(IOException refused)
+    {
+        string status = StatusOfRefusedWrite(refused);
+        if (_writer is null || !_writer.Withdraw()) return status;
+        _device = _deviceBefore;
+        if (_lineEndWritten) (_lineEndOwed, _lineEndWritten) = (true, false);
+        return status;
+    }
+
+    /// <summary>The I-O status of a write the host refused with <paramref name="refused"/> (<see cref="HostFaultClassifier.WriteStatus(IOException)"/>). The position of a
+    /// refused write stays where it began, and the writer says how long it was (<see cref="RecordWriter.RefusedBytes"/>). A REWRITE replaces
+    /// bytes inside the file and has no writer: it can reach no size limit.</summary>
     private string StatusOfRefusedWrite(IOException refused)
     {
         if (_writer is null || HostFile.FileOf(_writer.BaseStream) is not { CanSeek: true } file) return HostFaultClassifier.WriteStatus(refused);
-        return HostFaultClassifier.WriteStatus(refused, new RefusedWrite(file.SafeFileHandle, file.Position + IoAreaSizing.InputOutputAreaBuffer(InputOutputAreas)));
+        return HostFaultClassifier.WriteStatus(refused, new RefusedWrite(file.SafeFileHandle, file.Position + _writer.RefusedBytes));
     }
 
     /// <summary>⛔ THE WRITE-SIDE MEDIUM BOUNDARY'S ONE CATCH SHAPE, written at each of the three
@@ -1390,7 +1421,45 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
             return Status = FileStatusCode.CharacterWithoutByteImage;   // '91' §2023:9.1.13.11 (DOC-A.1-110)
         if (RefusedAtCommit() is { } lockRefused) return Status = lockRefused;   // '54' / '53': the lock request is the last check
         // '51': another transaction holds the end (2.2.2.3; 2.2.2.10: the print stream is covered); R3 written
-        return JournalAppend(out releaseStep) is { } held ? Status = held : null;
+        if (JournalAppend(out releaseStep) is { } held) return Status = held;
+        EndTheLineTheFileEndsIn();
+        return null;
+    }
+
+    /// <summary>Where the device stood when the WRITE in execution began (<see cref="WriteRefused"/>).</summary>
+    private DeviceLine _deviceBefore;
+
+    /// <summary>The file this OPEN EXTEND found ends in a line with no delimiter: the first WRITE ends it. <see cref="_lineEndWritten"/> while
+    /// that WRITE has not released its record.</summary>
+    private bool _lineEndOwed, _lineEndWritten;
+
+    /// <summary>⛔ THE LAST LINE OF AN EXTENDED LINE SEQUENTIAL FILE IS ENDED BEFORE A RECORD FOLLOWS IT. §2023:9.1.7.2 makes the
+    /// characters after the last delimiter a record of the file (<i>"or the end of file if no line delimiter is present"</i>), and
+    /// §2023:14.9.51.4 GR18 the first record written its successor, so without the delimiter two records would become one. Written by
+    /// the first WRITE and not by the OPEN: an OPEN EXTEND and CLOSE leave the file as it was.</summary>
+    private void EndTheLineTheFileEndsIn()
+    {
+        if (!_lineEndOwed) return;
+        _lineEndOwed = false;
+        bool anotherWriter = FileLockPosture.AdmitsAnotherWriter(HostShare);
+        if (anotherWriter && !WithCountingStream(EndsInAnOpenLine)) return;   // another connector's WRITE ended it since the OPEN
+        _writer!.Write(_lineEnd);
+        _lineEndWritten = true;
+        if (!anotherWriter) return;
+        // The record's place is counted from its own first byte (PhysicalOrdinalOfRelease), which the delimiter is not.
+        _writer.Flush();
+        _lineEndWritten = false;
+        ((SharedAppendStream)_writer.BaseStream).NextRelease();
+    }
+
+    /// <summary>Whether the last byte of <paramref name="file"/> is part of a line: neither a delimiter's nor, on a file with print
+    /// controls, the form feed an ADVANCING PAGE left the device after.</summary>
+    private bool EndsInAnOpenLine(Stream file)
+    {
+        if (file.Length == 0) return false;
+        file.Seek(-1, SeekOrigin.End);
+        int last = file.ReadByte();
+        return last != '\n' && !(last == '\f' && (AdvancingDeclared || HasLinageClause));
     }
 
     /// <summary>⛔ DOES THIS FILE SUPPORT VERTICAL POSITIONING — the question §2023:14.9.51.4 GR25 asks before it says
@@ -1442,8 +1511,9 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     public string WriteAdvancing(string image, int lines, bool before, Func<LinagePage>? page, int length = -1, bool nationalRecord = false,
         RecordExtents? extents = null)
     {
+        _deviceBefore = _device;
         try { return RecordProcessed(WriteAdvancingRecord(image, length, lines, before, page, nationalRecord, extents)); }
-        catch (IOException refused) { return Status = StatusOfRefusedWrite(refused); }   // '34' / '30' — see Write
+        catch (IOException refused) { return Status = WriteRefused(refused); }   // '34' / '30' — see Write
     }
 
     /// <summary>The body of <see cref="WriteAdvancing"/>, inside its medium-boundary catch — and the one
@@ -1529,7 +1599,8 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     /// <summary>— and the line sequential twin: the record's data converted, its delimiter native.</summary>
     private void EmitRecordLine(string data, bool national)
     {
-        _writer!.WriteLine(MediumData(data, national));
+        _writer!.Write(MediumData(data, national));
+        _writer.Write(_lineEnd);
         _device = DeviceLine.Fresh;   // the record's own delimiter ended the line
     }
 
@@ -1774,8 +1845,36 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     /// every other frame.</param>
     private string? NextFrame(out long frameStart, out RecordExtents? extents)
     {
-        EnsureReaderCoherent();   // a sibling's release since the buffer was filled
-        return _codec.ReadPhysicalRecord(_reader!, out frameStart, out extents);
+        for (int wait = 1; ; wait *= 2)
+        {
+            EnsureReaderCoherent();   // a sibling's release since the buffer was filled
+            try { return _codec.ReadPhysicalRecord(_reader!, out frameStart, out extents); }
+            // ⛔ BESIDE A WRITER OF ANOTHER RUN UNIT A RECORD MAY BE SEEN IN PART while the host completes the one write that brings it
+            // (RecordWriter): the frame is read again from its start, for about a second in all, before it is called torn.
+            catch (TornRecordException) when (AnotherRunUnitMayWrite && wait <= LongestTornFrameWait) { Thread.Sleep(wait); }
+        }
+    }
+
+    /// <summary>The last and longest of the doubling waits for another run unit's append to be whole, in milliseconds.</summary>
+    private const int LongestTornFrameWait = 512;
+
+    /// <summary>Whether an OPEN EXTEND finds the file ending inside a record: a fixed-length file that is no whole number of records, whose
+    /// attributes then conflict with the description ('39'; DOC-A.1-129), or a RECORD VARYING file that ends in a torn frame ('30'). The records it adds are the successors of the last record (§2023:14.9.51.4 GR18);
+    /// after a fraction every one of them would be read shifted, or not at all. Beside a writer of another run unit an append in
+    /// progress is waited for, as <see cref="NextFrame"/> waits.</summary>
+    private bool EndsInsideARecord()
+    {
+        for (int wait = 1; ; wait *= 2)
+        {
+            bool fraction = Area.IsVarying && !_lineSequential
+                ? RecordFraming.EndsInsideAFrame(HostPath, Area.VaryMax)
+                : LayoutDisagrees(out _);
+            if (!fraction) return false;
+            if (!AnotherRunUnitMayWrite || wait > LongestTornFrameWait) break;
+            Thread.Sleep(wait);
+        }
+        NoticeIfLayoutDisagrees();
+        return true;
     }
 
     string RecordCodec.IConnector.FromMedium(string mediumImage) => FromMedium(mediumImage);
@@ -1786,7 +1885,7 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
 
     long RecordCodec.IConnector.CountThrough(Func<Stream, long> count) => WithCountingStream(count);
 
-    long RecordCodec.IConnector.FileLength => new FileInfo(HostPath).Length;
+    long RecordCodec.IConnector.FileLength => HostFile.LengthOf(HostPath);
 
     // ── REWRITE ──────────────────────────────────────────────────────────────────────────────────────────────
 

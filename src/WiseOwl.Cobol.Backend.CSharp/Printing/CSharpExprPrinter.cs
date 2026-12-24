@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Backend.CSharp.Printing;
 /// <para>A node kind no converted family builds yet throws <see cref="NotSupportedException"/> naming the package that adds its arm, so a family that starts building one fails its
 /// own test at once, never prints something else.</para>
 /// </summary>
-internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespace = null, IReadOnlySet<string>? importedNamespaces = null)
+internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespace = null, IReadOnlySet<string>? importedNamespaces = null, IReadOnlyDictionary<string, string>? importedTypes = null)
     : IEmitExprVisitor<string>, IEmitPlaceVisitor<string>
 {
     /// <summary>⛔ THE SPELLING OF AN EXPLICIT INTERFACE SPECIFIER (kb/Work PB6902): C# names the method that implements an interface member explicitly by the
@@ -36,13 +36,19 @@ internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespac
     private PatternPrinter? _patterns;
     private MemberInitPrinter? _memberInits;
 
+    /// <summary>What it prints stands before the file's imports (the assembly attributes): the types an attribute argument names, an enum constant's and an array's
+    /// element, are spelled in full.</summary>
+    public bool BeforeImports { get; init; }
+
+    private string ArgumentType(EmitType type) => BeforeImports ? CSharpTypeText.BeforeImports(type) : CSharpTypeText.Of(type);
+
     /// <summary>The printer of code that stands in no type (a unit with no <see cref="EmitUnit.SelfType"/>).</summary>
     public static CSharpExprPrinter OutsideAnyType => new(null);
 
     /// <summary>⛔ THE PRINTER OF A NESTED TYPE'S MEMBERS (kb/Work PB6902): the same module, with the nested type <paramref name="name"/> of this printer's type as the type being
     /// printed. A bare name inside a nested type binds to the nested type's member first, so a static member is bare only when it is the nested type's own: a static member of
     /// the type that contains it (a RECURSIVE program's static data, read by a contained program's GLOBAL bridge of the same name) is qualified, never captured by the bridge.</summary>
-    public CSharpExprPrinter Nested(string name) => new(selfType is null ? name : selfType + "." + name, moduleNamespace, importedNamespaces);
+    public CSharpExprPrinter Nested(string name) => new(selfType is null ? name : selfType + "." + name, moduleNamespace, importedNamespaces, importedTypes);
 
     /// <summary>The C# text of <paramref name="expression"/>.</summary>
     public string Print(EmitExpr expression) => expression.Accept(this);
@@ -116,11 +122,11 @@ internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespac
     /// class would capture <c>Host</c> and the call would not bind. The same capture reaches a top-level type's static named from INSIDE a nested type
     /// (<see cref="Nested"/>): the nested type's member spelled like the outer class hides it, so that qualifier is rooted too. A type in a type context (a declaration,
     /// <c>new</c>, a cast) finds only types and stays as written. A type of another module is already rooted (<c>NamingConvention.ImportedTypeName</c>: <c>global::Cobol.LIB.LEDGER</c>)
-    /// and stays as written too.</summary>
+    /// and stays as written too; one that the module imports under an alias (an expansion in an assembly of its own) is rooted at the namespace it is imported from.</summary>
     private string StaticQualifier(EmitType declaring) =>
         moduleNamespace is not null && declaring is ModuleType { QualifiedName: var name } && !name.StartsWith("global::", StringComparison.Ordinal)
         && (name.Contains('.', StringComparison.Ordinal) || selfType?.Contains('.', StringComparison.Ordinal) == true)
-            ? $"global::{moduleNamespace}.{name}"
+            ? importedTypes?.GetValueOrDefault(name) ?? $"global::{moduleNamespace}.{name}"
             : CSharpTypeText.Of(declaring);
 
     /// <summary>The receiver of a member access: a struct's address (<see cref="AddressOf"/>, which the IL emitter takes as <c>ldflda</c>) is the struct's place, since C# reaches a member of a
@@ -145,7 +151,7 @@ internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespac
 
     // ── expressions ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-    string IEmitExprVisitor<string>.Visit(Constant n) => ConstantText.Of(n);
+    string IEmitExprVisitor<string>.Visit(Constant n) => ConstantText.Of(n, ArgumentType);
 
     string IEmitExprVisitor<string>.Visit(DefaultValue n) => $"default({CSharpTypeText.Of(n.ValueType)})";
 
@@ -291,7 +297,7 @@ internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespac
     string IEmitExprVisitor<string>.Visit(SpanInit n) => $"[{string.Join(", ", n.Elements.Select(Target))}]";
 
     string IEmitExprVisitor<string>.Visit(ArrayInit n) =>
-        $"new {CSharpTypeText.Of(n.Element)}[] {{ {string.Join(", ", n.Elements.Select(Target))} }}";
+        $"new {ArgumentType(n.Element)}[] {{ {string.Join(", ", n.Elements.Select(Target))} }}";
 
     /// <summary><c>new T { Member = value, … }</c>: a construction with no arguments prints without its parentheses, as C# source states an initializer; one with arguments keeps them.</summary>
     string IEmitExprVisitor<string>.Visit(ObjectInit n)
@@ -473,12 +479,15 @@ internal static class ConstantText
         return f.ToString("R", CultureInfo.InvariantCulture) + "f";
     }
 
-    public static string Of(Constant n)
+    public static string Of(Constant n) => Of(n, CSharpTypeText.Of);
+
+    /// <summary><paramref name="n"/> with the type of an enum constant spelled by <paramref name="typeOf"/>.</summary>
+    public static string Of(Constant n, Func<EmitType, string> typeOf)
     {
         if (n.Value is null) return "null";
         if (n.ConstantType is RuntimeType enumType)
         {
-            string typeText = CSharpTypeText.Of(enumType);
+            string typeText = typeOf(enumType);
             return string.Join(" | ", RuntimeEnumNames.Members(enumType.Type, n.Value).Select(member => typeText + "." + member));
         }
         return n.Value switch

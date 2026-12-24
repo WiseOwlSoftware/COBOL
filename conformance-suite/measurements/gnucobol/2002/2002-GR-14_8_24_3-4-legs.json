@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 14.8.24@2002-MOVE-STATEMENT", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "output: 14.8.24@2002-MOVE-STATEMENT", "cause": "gnucobol-nonconformance", "citation": "§2002:14.8.24.3 GR4", "defects": ["PB3913"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.8.24@2002-MOVE-STATEMENT"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.8.24@2002-MOVE-STATEMENT"}}}

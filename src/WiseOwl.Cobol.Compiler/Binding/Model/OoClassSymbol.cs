@@ -66,7 +66,7 @@ public sealed class OoClassSymbol
     public string DeclaredName { get => field ?? Name; init; }
 
     /// <summary><see cref="DeclaredName"/> as the declaring token wrote it (<c>CobolWordRule.WrittenSpelling</c>) for a definition of this group; null
-    /// for a standard or imported class, which no word of this group declares.</summary>
+    /// for an imported class, which no word of this group declares; for the standard one the name ISO §2023:16.1 prints.</summary>
     public string? WrittenName { get; init; }
 
     /// <summary>The name a diagnostic prints: <see cref="WrittenName"/> when the declaring token wrote the word otherwise than its
@@ -394,7 +394,7 @@ public sealed class OoClassSymbol
 
     /// <summary>The CLR type name an object-reference description of this class carries (<see cref="ObjectRefDescriptor.ClrName"/>): null
     /// for a class of the group whose type name is the one its table name gives, which an expansion's need not be.</summary>
-    internal string? DescribedClrName => Origin is OoSymbolOrigin.Imported
+    internal string? DescribedClrName => Origin is OoSymbolOrigin.Imported or OoSymbolOrigin.Standard
         || Origin is OoSymbolOrigin.Source && CopyOf is null && ClrName != DataItem.WordIdentifier(Name) ? ClrName : null;
 
     /// <summary>⛔ THE description of a reference to this class — <c>USAGE OBJECT REFERENCE [FACTORY OF] class-name [ONLY]</c>
@@ -416,7 +416,7 @@ public sealed class OoClassSymbol
         var described = CopyOf ?? this;
         return ObjectRefDescriptor.ActiveClass(described.Name, factory) with
         {
-            ClrName = described.DescribedClrName, Carried = described.IsCarried, DisplayName = DisplayName,
+            ClrName = described.DescribedClrName, Carried = described.IsCarried, Standard = Origin is OoSymbolOrigin.Standard, DisplayName = DisplayName,
         };
     }
 
@@ -428,6 +428,18 @@ public sealed class OoClassSymbol
     public IReadOnlyList<string> ReferenceClrNames => IsCarried
         ? [ClrName, FactoryClrName, NamingConvention.ClassInterfaceName(ClrName), NamingConvention.FactoryInterfaceName(ClrName)]
         : FactoryOrInstanceClrNames;
+
+    /// <summary>Every CLR type another module may name of this class, as they are named when the class itself is <paramref name="name"/>: those a reference to it
+    /// may be typed by (<see cref="ReferenceClrNames"/>) and both halves of the copy types of its derivation (<see cref="CopiedSuperclasses"/>,
+    /// §2002:9.3.9 NOTE), which a SUPER call or an override names to reach the method a copy defines. The order is the same for every
+    /// <paramref name="name"/>.</summary>
+    public IReadOnlyList<string> ClrNamesAs(string name)
+    {
+        string[] halves = [name, NamingConvention.FactoryClassName(name)];
+        string[] interfaces = IsCarried ? [NamingConvention.ClassInterfaceName(name), NamingConvention.FactoryInterfaceName(name)] : [];
+        return [.. halves, .. interfaces, .. Enumerable.Range(1, CopiedSuperclasses().Count).Select(k => NamingConvention.CopyClassName(name, k))
+            .SelectMany(copy => new[] { copy, NamingConvention.FactoryClassName(copy) })];
+    }
 
     private readonly Dictionary<ExternalizedMethodName, OoMethodSymbol> _factoryMethods = [];
 

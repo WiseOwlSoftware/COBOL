@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected LINE-COUNTER", "cause": "gnucobol-nonconformance", "citation": "§1985:XIII.3.5.6 SR2"}
+{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected LINE-COUNTER", "cause": "gnucobol-nonconformance", "citation": "§1985:XIII.3.5.6 SR2", "defects": ["PB8746"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: syntax error, unexpected LINE-COUNTER"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "compile: syntax error, unexpected LINE-COUNTER"}}}

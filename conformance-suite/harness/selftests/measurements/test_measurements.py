@@ -99,9 +99,9 @@ def case_04_a_recorded_measurement_loads_feeds_the_baseline_and_is_counted(expec
                  (_entry(root, "85", "a"), _entry(root, "85", "b")),
                  ({"verdict": "PASS"}, {"verdict": "FAIL", "bucket": T.bucket_of(_res("b", "FAIL", COMPILE_FAIL)),
                                         "cause": T.UNCLASSIFIED}))
-    expect.equal("and the header holds the version and the editions complete, nothing else",
+    expect.equal("and the header holds the version, the editions complete and the owed count, which the first record sets",
                  json.loads((T.path_of(root, "stub") / T.HEADER).read_text(encoding="utf-8")),
-                 {"version": "stub 1", "complete": []})
+                 {"version": "stub 1", "complete": [], "owed": {"85": 1}})
     baseline = T.config.load_baseline(root, "stub")[0]
     expect("the cleared test's verdict reaches the baseline, and no other", written == 1 and baseline == {"85": {"a": "PASS"}},
            str(baseline))
@@ -151,10 +151,16 @@ def case_06_a_malformed_measurement_is_refused(expect):
         ("a failure with no bucket", "b", {"verdict": "FAIL"}),
         ("a bucket for a test that did not fail", "a", dict(a, bucket="output: x", cause=T.UNCLASSIFIED)),
         ("a field no entry holds", "a", dict(a, compiler="stub")),
-        ("a cause outside the three", "b", dict(b, cause="bad luck")),
+        ("a cause outside the vocabulary", "b", dict(b, cause="bad luck")),
         ("a citation without the conformance cause", "b", dict(b, citation="§1985:I.1")),
         ("a conformance cause without a citation", "b", dict(b, cause="gnucobol-nonconformance")),
-        ("a citation of no edition", "b", dict(b, cause="gnucobol-nonconformance", citation="p. 3")))
+        ("a citation of no edition", "b", dict(b, cause="gnucobol-nonconformance", citation="p. 3")),
+        ("an unclaimed edition's facility without a citation", "b", dict(b, cause=T.EDITION_UNCLAIMED)),
+        ("a link on a failure with no cause", "b", dict(b, defects=["PB1"])),
+        ("a link that is no list", "b", dict(b, cause=T.NONCONFORMANCE, citation="§1985:II.1", defects="PB1")),
+        ("an empty list of links", "b", dict(b, cause=T.NONCONFORMANCE, citation="§1985:II.1", defects=[])),
+        ("a link that is no kb/Work id", "b", dict(b, cause=T.NONCONFORMANCE, citation="§1985:II.1", defects=["bug 7"])),
+        ("links out of number order", "b", dict(b, cause=T.NONCONFORMANCE, citation="§1985:II.1", defects=["PB10", "PB9"])))
     for what, test, entry in cases:
         _plant(root, "85", test, entry)
         problems = T.load(root, "stub")[1]
@@ -178,7 +184,10 @@ def case_06_a_malformed_measurement_is_refused(expect):
     _plant(root, "85", "b", b)
     header = T.path_of(root, "stub") / T.HEADER
     for what, text in (("a header that is not JSON", "{"), ("a header with no version", '{"complete": []}'),
-                       ("a header naming an edition the record does not hold", '{"version": "stub 1", "complete": ["2014"]}')):
+                       ("a header naming an edition the record does not hold", '{"version": "stub 1", "complete": ["2014"]}'),
+                       ("a header whose owed count is no number", '{"version": "stub 1", "complete": [], "owed": {"85": "2"}}'),
+                       ("a header owing for an edition the record does not hold",
+                        '{"version": "stub 1", "complete": [], "owed": {"2014": 2}}')):
         header.write_text(text + "\n", encoding="utf-8", newline="\n")
         problems = T.load(root, "stub")[1]
         expect(f"{what} is refused, at the header", bool(problems) and {p for p, _ in problems} == {"measurements/stub/record.json"},
@@ -220,7 +229,7 @@ def case_08_a_complete_record_reports_a_test_added_without_a_verdict(expect):
     whole, _, _ = T.record(root, "stub", "85", "stub 1", [results], {"a", "b"}, set())
     expect("a record that covers the population is complete", whole.get(T.COMPLETE) is True, str(whole))
     expect.equal("and says so in its header", json.loads(header.read_text(encoding="utf-8")),
-                 {"version": "stub 1", "complete": ["85"]})
+                 {"version": "stub 1", "complete": ["85"], "owed": {"85": 0}})
     expect("and loads clean", T.load(root, "stub")[1] == [], str(T.load(root, "stub")[1]))
     measured = T.load_all(root)
     expect.equal("a complete record over its population holds no unrecorded test",
@@ -489,6 +498,208 @@ def case_18_the_second_compiler_is_measured_at_every_held_edition_the_newest_inc
                  sorted(pops), ["2002", "2023", "85"])
     expect.equal("at 2023 every test judged there, as at 2002 (WHOLE_POPULATION): an 85 test placed through 2023 is owed a "
                  "verdict there", sorted(pops["2023"]), ["from85", "new23"])
+
+
+LINKED = {"cause": "gnucobol-nonconformance", "citation": "§1985:II.1", "defects": ["PB9", "PB10"]}
+
+
+def _recorded(name, *tests):
+    """A stub's first measurement at 85, of `tests`."""
+    root = scratch_dir(name)
+    (root / "baselines").mkdir()
+    _again(root, *tests)
+    return root
+
+
+def _again(root, *tests):
+    """The stub's measurement at 85 with `tests` measured again, or for the first time."""
+    results = root / "results.json"
+    results.write_text(json.dumps({"tests": list(tests)}), encoding="utf-8", newline="\n")
+    T.record(root, "stub", "85", "stub 1", [results], {"a", "b", "c", *(t["id"] for t in tests)}, set())
+
+
+def case_19_a_link_follows_its_cause_and_goes_when_the_bucket_moves(expect):
+    root = _recorded("measure-link-", _res("a", "PASS"), _res("b", "FAIL", COMPILE_FAIL))
+    changed = T.judge(root, "stub", [{"edition": "85", "test": "b", **LINKED}])
+    expect.equal("a judgement writes the cause, the citation and the links",
+                 (changed, {k: _entry(root, "85", "b").get(k) for k in LINKED}), (1, LINKED))
+    _again(root, _res("b", "FAIL", COMPILE_FAIL))
+    expect.equal("a re-measure in the same bucket keeps the link", _entry(root, "85", "b").get("defects"), ["PB9", "PB10"])
+    _again(root, _res("b", "FAIL", "the output differs", "Z"))
+    expect.equal("a failure of another bucket is another failure: unclassified, no link",
+                 (_entry(root, "85", "b")["cause"], "defects" in _entry(root, "85", "b")), (T.UNCLASSIFIED, False))
+    _again(root, _res("b", "PASS"))
+    expect.equal("a test that passes shows no defect", _entry(root, "85", "b"), {"verdict": "PASS"})
+
+
+def case_20_a_judgement_that_does_not_fit_the_record_writes_nothing(expect):
+    root = _recorded("measure-judge-", _res("a", "PASS"), _res("b", "FAIL", COMPILE_FAIL), _res("c", "FAIL", COMPILE_FAIL))
+    good = {"edition": "85", "test": "c", **LINKED}
+    for what, bad in (("a test that did not fail", {"edition": "85", "test": "a", **LINKED}),
+                      ("another bucket than the recorded one", {"edition": "85", "test": "b", "bucket": "output: Z", **LINKED}),
+                      ("a cause that lacks its citation", {"edition": "85", "test": "b", "cause": T.NONCONFORMANCE}),
+                      ("links on a failure left with no cause", {"edition": "85", "test": "b", "defects": ["PB9"]}),
+                      ("a field no judgement holds", {"edition": "85", "test": "b", "defect": "PB9"}),
+                      ("one test twice", good)):
+        expect(f"{what} is refused", _raises(lambda: T.judge(root, "stub", [good, bad])))
+        expect.equal(f"{what}: the judgement beside it is not written either", _entry(root, "85", "c")["cause"], T.UNCLASSIFIED)
+    T.judge(root, "stub", [good])
+    T.judge(root, "stub", [{"edition": "85", "test": "c", "defects": ["PB9"]}])
+    expect.equal("a judgement that states links alone keeps the cause and the citation",
+                 {k: _entry(root, "85", "c").get(k) for k in LINKED}, {**LINKED, "defects": ["PB9"]})
+    T.judge(root, "stub", [{"edition": "85", "test": "c", "cause": "non-portable-test"}])
+    expect.equal("a judgement that states a cause replaces the whole adjudication",
+                 set(_entry(root, "85", "c")), {"verdict", "bucket", "cause"})
+
+
+def case_21_the_owed_failures_may_only_fall(expect):
+    root = _recorded("measure-owed-", _res("a", "FAIL", COMPILE_FAIL), _res("b", "FAIL", COMPILE_FAIL))
+
+    def count():
+        return json.loads((T.path_of(root, "stub") / T.HEADER).read_text(encoding="utf-8")).get("owed")
+
+    def owed():
+        return T.owed(T.load(root, "stub")[0]["editions"]["85"])
+
+    T.judge(root, "stub", [{"edition": "85", "test": "a", "cause": T.NONCONFORMANCE, "citation": "§1985:II.1"}])
+    expect.equal("a failure with no cause and one with no link are both owed", owed(), (["b"], ["a"]))
+    expect.equal("within the stored count nothing is reported", (T.over_ceiling(T.load_all(root)), count()), ([], {"85": 2}))
+    _again(root, _res("c", "FAIL", COMPILE_FAIL))
+    over = T.over_ceiling(T.load_all(root))
+    expect("a new failure recorded with no cause passes the count, which `record` does not raise",
+           [p for p, _ in over] == ["measurements/stub/record.json"] and count() == {"85": 2}, str(over))
+    expect.equal("and `lower` does not raise it either", (T.lower(root, "stub"), count()), ({"85": (2, 2)}, {"85": 2}))
+    T.judge(root, "stub", [{"edition": "85", "test": t, **LINKED} for t in ("a", "c")])
+    expect("with the new failure and an old one linked the record is under its count, and says so",
+           not T.over_ceiling(T.load_all(root)) and len(T.below_ceiling(T.load_all(root))) == 1)
+    expect.equal("`lower` takes the room away", (T.lower(root, "stub"), count(), T.below_ceiling(T.load_all(root))),
+                 ({"85": (2, 1)}, {"85": 1}, []))
+    T.judge(root, "stub", [{"edition": "85", "test": "b", "cause": T.EDITION_UNCLAIMED, "citation": "§1985:II.1"}])
+    expect.equal("a facility of an unclaimed edition is owed its link too", owed(), ([], ["b"]))
+    T.judge(root, "stub", [{"edition": "85", "test": "b", "cause": "non-portable-test"}])
+    expect.equal("a fault of the test is owed none", owed(), ([], []))
+    T.config.write_entry(T.path_of(root, "stub") / T.HEADER, {"version": "stub 1", "complete": []})
+    expect("a header that names no count allows none", not T.over_ceiling(T.load_all(root)))
+    T.judge(root, "stub", [{"edition": "85", "test": "b", "cause": T.UNCLASSIFIED}])
+    expect("so one owed failure is over it", len(T.over_ceiling(T.load_all(root))) == 1)
+
+
+DEV, TRUNK = "3.3-dev r5751", "4.0-dev r5800"
+
+
+def case_22_another_version_stands_beside_the_record_and_shares_its_judgements(expect):
+    """One file holds a test's result on every version; a failure judged on one version is judged on each that fails alike."""
+    root, ids = scratch_dir("measure-versions-"), {"a", "b", "c", "d"}
+    (root / "baselines").mkdir()
+    T.record(root, "stub", "85", "stub 1", [_results(root, _res("a", "FAIL", COMPILE_FAIL), _res("b", "FAIL", COMPILE_FAIL),
+                                                     _res("c", "PASS"), _res("d", "PASS"))], ids, set())
+    T.judge(root, "stub", [{"edition": "85", "test": t, "cause": T.NONCONFORMANCE, "citation": "§1985:II.1", "defects": ["PB1"]}
+                           for t in "ab"])
+    differs = "the output differs from x"
+    run = _results(root, _res("a", "FAIL", COMPILE_FAIL), _res("b", "PASS"), _res("c", "FAIL", differs, "k"), _res("zz", "PASS"))
+    body, aside = T.record_version(root, "stub", "85", DEV, [run])
+    expect("a result of a test the record does not hold is set aside", aside == 1 and "zz" not in body["verdicts"], str(body))
+    expect.equal("the same failure is written once and stays judged", _entry(root, "85", "a"),
+                 {"verdict": "FAIL", "bucket": T.bucket_of(_res("a", "FAIL", COMPILE_FAIL)), "cause": T.NONCONFORMANCE,
+                  "citation": "§1985:II.1", "defects": ["PB1"],
+                  "versions": {DEV: {"verdict": "FAIL", "bucket": T.bucket_of(_res("a", "FAIL", COMPILE_FAIL))}}})
+    expect.equal("a test fixed there says so", _entry(root, "85", "b")["versions"], {DEV: {"verdict": "PASS"}})
+    expect.equal("a failure of that version alone has its own judgement", _entry(root, "85", "c"),
+                 {"verdict": "PASS", "versions": {DEV: {"verdict": "FAIL", "bucket": "output: k"}},
+                  "judged": {"output: k": {"cause": "unclassified"}}})
+    expect("a test the version was not run on has no entry for it", "versions" not in _entry(root, "85", "d"))
+    header = json.loads((T.path_of(root, "stub") / T.HEADER).read_text(encoding="utf-8"))
+    expect.equal("each version has its own count and its state: test d has no result there, so its first measurement goes on",
+                 (header["owed"], header["versions"]), ({"85": 2}, {DEV: {"complete": [], "owed": {"85": 1}}}))
+    T.record_version(root, "stub", "85", TRUNK, [_results(root, _res("c", "FAIL", differs, "k"), _res("a", "FAIL", differs, "z"))])
+    T.judge(root, "stub", [{"edition": "85", "test": "c", "bucket": "output: k", "cause": T.NONCONFORMANCE, "citation": "§1985:II.1",
+                            "defects": ["PB2"]}])
+    raw = T.readable(root, "stub")
+    expect("a judgement of a bucket reaches every version that shows it, and no other",
+           all(raw["versions"][v]["85"]["failures"]["c"]["defects"] == ["PB2"] for v in (DEV, TRUNK))
+           and raw["versions"][TRUNK]["85"]["failures"]["a"]["cause"] == T.UNCLASSIFIED
+           and raw["editions"]["85"]["failures"]["a"]["defects"] == ["PB1"], str(raw))
+    expect.equal("the counts fall for each version by itself", T.lower(root, "stub"),
+                 {"85": (2, 0), f"{DEV} at 85": (1, 0), f"{TRUNK} at 85": (2, 1)})
+    T.judge(root, "stub", [{"edition": "85", "test": "a", "bucket": "output: z", "cause": "non-portable-test"}])
+    expect("nothing is over its count", T.over_ceiling(T.load_all(root)) == [], str(T.over_ceiling(T.load_all(root))))
+    # the record's own version moves into the bucket trunk has: the judgement is there already, and the old one stays with DEV
+    T.record(root, "stub", "85", "stub 1", [_results(root, _res("a", "FAIL", differs, "z"))], ids, set())
+    moved = _entry(root, "85", "a")
+    expect("a bucket judged on another version arrives judged, and the judgement that version keeps moves beside it",
+           moved["cause"] == "non-portable-test" and moved["judged"] == {moved["versions"][DEV]["bucket"]: {
+               "cause": T.NONCONFORMANCE, "citation": "§1985:II.1", "defects": ["PB1"]}}, str(moved))
+    T.record(root, "stub", "85", "stub 1", [_results(root, _res("a", "PASS"))], ids, set(), replaced=True)
+    expect.equal("a changed program is not measured on the other versions any more", _entry(root, "85", "a"), {"verdict": "PASS"})
+    expect("a name that is no one build is refused", _raises(lambda: T.record_version(root, "stub", "85", "3.3-dev", [run])))
+    expect("a judgement of a bucket no version has is refused", _raises(lambda: T.judge(
+        root, "stub", [{"edition": "85", "test": "c", "bucket": "output: q", "cause": "non-portable-test"}])))
+
+
+def case_23_a_malformed_entry_of_another_version_is_refused(expect):
+    fail = {"verdict": "FAIL", "bucket": "output: k"}
+    for what, versions, judged in (("a version the header does not name", {"9.9.9": {"verdict": "PASS"}}, {}),
+                                   ("a failure with no judgement", {DEV: fail}, {}),
+                                   ("a pass with a bucket", {DEV: {**fail, "verdict": "PASS"}}, {}),
+                                   ("a judgement of no version's bucket", {DEV: {"verdict": "PASS"}}, {"output: k": {"cause": "unclassified"}}),
+                                   ("a cause of no known kind", {DEV: fail}, {"output: k": {"cause": "x"}}),
+                                   ("", {DEV: fail}, {"output: k": {"cause": "unclassified"}})):
+        root = _recorded("measure-versions-bad-", _res("c", "PASS"))
+        T.record_version(root, "stub", "85", DEV, [_results(root, _res("c", "PASS"))])
+        _plant(root, "85", "c", {"verdict": "PASS", "versions": versions, **({"judged": judged} if judged else {})})
+        problems = T.load(root, "stub")[1]
+        expect(f"{what or 'a judged failure'}: {'refused' if what else 'loads'}", bool(problems) == bool(what), str(problems))
+
+
+def case_24_a_versions_count_may_rise_until_its_first_measurement_is_complete(expect):
+    root, ids = scratch_dir("measure-states-"), {"a", "b", "c"}
+    (root / "baselines").mkdir()
+    T.record(root, "stub", "85", "stub 1", [_results(root, *(_res(t, "PASS") for t in sorted(ids)))], ids, set())
+
+    def part(*results):
+        T.record_version(root, "stub", "85", DEV, [_results(root, *results)])
+        return json.loads((T.path_of(root, "stub") / T.HEADER).read_text(encoding="utf-8"))["versions"][DEV]
+
+    expect.equal("a part of the first measurement writes what it owes",
+                 part(_res("a", "FAIL", COMPILE_FAIL), _res("b", "PASS")), {"complete": [], "owed": {"85": 1}})
+    expect.equal("the part that measures the last test completes it, and adds what that test owes",
+                 part(_res("c", "FAIL", COMPILE_FAIL)), {"complete": ["85"], "owed": {"85": 2}})
+    expect("nothing is over the count", T.over_ceiling(T.load_all(root)) == [], str(T.over_ceiling(T.load_all(root))))
+    expect.equal("after that a new failure does not raise it", part(_res("b", "FAIL", COMPILE_FAIL)),
+                 {"complete": ["85"], "owed": {"85": 2}})
+    expect("and is over the count", [p for p, _ in T.over_ceiling(T.load_all(root))] == ["measurements/stub/record.json"])
+    T.record(root, "stub", "85", "stub 1", [_results(root, _res("d", "PASS"))], ids | {"d"}, set())
+    expect.equal("nor does a failure of a test that landed later", part(_res("d", "FAIL", COMPILE_FAIL)),
+                 {"complete": ["85"], "owed": {"85": 2}})
+    T.lower(root, "stub")
+    T.judge(root, "stub", [{"edition": "85", "test": t, "cause": "non-portable-test"} for t in "abcd"])
+    expect.equal("`lower` takes it down", T.lower(root, "stub")[f"{DEV} at 85"], (2, 0))
+    for what, header in (("no state", {"owed": {"85": 0}}), ("a complete edition with no count", {"complete": ["85"], "owed": {}}),
+                         ("counts alone", {"85": 0})):
+        T.config.write_entry(T.path_of(root, "stub") / T.HEADER, {"version": "stub 1", "complete": ["85"], "versions": {DEV: header}})
+        expect(f"a version's header with {what} is refused", bool(T.load(root, "stub")[1]))
+
+
+def case_25_a_verdict_that_disagrees_with_the_profile_is_reported(expect):
+    """`requires` and the profile decide whether a test applies, so a change of either makes a recorded verdict wrong."""
+    root = _recorded("measure-applies-", _res("a", "PASS"), _res("b", "NOT APPLICABLE"), _res("c", "NOT APPLICABLE"), _res("d", "PASS"),
+                     _res("e", "NOT APPLICABLE"), _res("f", "PASS"), _res("g", "PASS"))
+    profile = T.config.Profile("stub", ("85",), {"A.4.11": "x"}, {}, {}, {}, {"85": frozenset({"EXTRA"})}, root)
+    entries = {"85": [{"id": "a", "requires": ["A.4.12"], "words": []}, {"id": "b", "requires": ["A.4.11"], "words": []},
+                      {"id": "c", "requires": [], "words": ["EXTRA"]}, {"id": "d", "requires": ["A.4.11"], "words": []},
+                      {"id": "e", "requires": [], "words": [], "flagged": True},
+                      {"id": "f", "requires": [], "words": [], "implementor-names": ["SUITE-LOCALE"]},
+                      {"id": "g", "requires": [], "words": [], "implementor-names": ["SUITE-SWITCH"]}]}
+    entries["85"] = [{"flagged": False, **entry} for entry in entries["85"]]
+    found = T.misapplied(T.load_all(root), {"stub": profile}, {"stub": {"SUITE-SWITCH": "SW1"}}, entries)
+    expect.equal("a PASS of a test the profile declines or whose name the adapter lacks, and a NOT APPLICABLE of one that applies, but not "
+                 "of a flagged one",
+                 [p for p, _ in found], ["measurements/stub/85/a.json", "measurements/stub/85/b.json", "measurements/stub/85/f.json"])
+    later = T.config.replace(profile, versions={"3.3": {"A.4.12": "measured"}})
+    expect.equal("a claim of a release line is one of its builds and releases, and of no other version",
+                 [later.at(v).claims("A.4.12") for v in ("3.3-dev r5825", "3.3.0", "3.30.1", "4.0-early-dev r5825", "")],
+                 [True, True, False, False, False])
+    expect("each says why", "requires A.4.12, which the profile does not claim" in found[0][1] and "applies" in found[1][1], str(found))
 
 
 if __name__ == "__main__":

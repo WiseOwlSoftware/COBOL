@@ -2,6 +2,7 @@
       *> id: pb5420-padding-symbolic-character
       *> rules: [1985-SR-VII.2.7.3-1]
       *> accept: [85]
+      *> requires: [padding-character-removed-2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB5420. §1985:VII.2.7.3 SR1: "Literal-1 must be a

@@ -2,7 +2,7 @@
       *> id: pb230_class_numeric_image
       *> rules: []
       *> accept: [2002]
-      *> requires: [2002-B.3-3, 2002-B.3-6]
+      *> requires: [A.3-15, A.3-23]
       *> source-format: fixed
       *> portable: unverified
       *>---

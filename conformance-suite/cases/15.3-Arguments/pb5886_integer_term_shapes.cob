@@ -3,6 +3,7 @@
       *> rules: [AR-15.3-6, RV-15.64.1-p2, RV-15.70.1-p2,
       *>    2014-FMT-15.59.1]
       *> accept: {from: 85}
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *> portable: unverified
       *>---

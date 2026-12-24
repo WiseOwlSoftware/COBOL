@@ -6,15 +6,15 @@
   "kind": "KEPT",
   "to": [
    "GR-8.8.4.2.7-2",
-   "GR-8.8.4.2.1-13"
+   "GR-8.8.4.2.1-p5"
   ],
-  "reason": "1985: unequal-size operands are compared 'as though the shorter operand were extended on the right by sufficient spaces'. §2023:8.8.4.2.7 GR2: 'comparison proceeds as though the shorter operand were extended on the right by sufficient alphanumeric spaces', applied to group and alphabetic operands through §2023:8.8.4.2.1 GR13. Trailing-space truncation and EC-LOCALE-INCOMPATIBLE apply only to locale-based comparison, used only when the program collating sequence is locale based (§2023:8.8.4.2.7), which a 1985 program cannot specify; the national-space rule covers a 2023-only class. Same results.",
+  "reason": "1985: unequal-size operands are compared 'as though the shorter operand were extended on the right by sufficient spaces'. §2023:8.8.4.2.7 GR2: 'comparison proceeds as though the shorter operand were extended on the right by sufficient alphanumeric spaces', applied to group and alphabetic operands through §2023:8.8.4.2.1 p5. Trailing-space truncation and EC-LOCALE-INCOMPATIBLE apply only to locale-based comparison, used only when the program collating sequence is locale based (§2023:8.8.4.2.7), which a 1985 program cannot specify; the national-space rule covers a 2023-only class. Same results.",
   "edition": 2023,
   "bridge": true,
-  "source": "adjudicate-712/slice-13",
+  "source": "assist/85-VI-b",
   "digests": {
    "GR-8.8.4.2.7-2": "f8884af79620",
-   "GR-8.8.4.2.1-13": "f18f1ad84d9f"
+   "GR-8.8.4.2.1-p5": "bc2d1e342505"
   }
  }
 }

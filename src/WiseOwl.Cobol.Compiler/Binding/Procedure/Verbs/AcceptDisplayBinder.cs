@@ -76,7 +76,7 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
         // temporal sender is an untyped integer), so both formats screen it.
         var rItem = target.Item;
         string? excluded =
-            rItem.Pic is { Usage: Usage.Index } ? "an index data item (class index)"
+            rItem.Pic is { Usage: Usage.Index } ? ctx.Edition.Edition.Choose("an index data item", "an index data item (class index)")
             : rItem.Pic?.Category is PicCategory.ObjectReference ? "a data item of class object"
             : rItem.Pic?.Category is PicCategory.MessageTag ? "a data item of class message-tag"
             : rItem.Pic?.Category is PicCategory.Pointer or PicCategory.ProgramPointer

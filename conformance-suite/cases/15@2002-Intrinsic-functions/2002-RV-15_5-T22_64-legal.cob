@@ -2,7 +2,7 @@
       *> id: 2002-RV-15_5-T22_64-legal
       *> rules: [2002-RV-15.5-T22.64]
       *> accept: [2002]
-      *> requires: [2002-B.3-8]
+      *> requires: [A.3-25]
       *> source-format: fixed
       *>---
       *> §2002:15.5 Table 22 row 64 (Intrinsic functions). An output

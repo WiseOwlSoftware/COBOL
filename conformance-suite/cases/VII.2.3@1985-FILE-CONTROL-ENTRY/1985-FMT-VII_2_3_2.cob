@@ -2,6 +2,7 @@
       *> id: 1985-FMT-VII_2_3_2
       *> rules: [1985-FMT-VII.2.3.2]
       *> accept: [85]
+      *> requires: [padding-character-removed-2014]
       *> source-format: fixed
       *>---
       *> §1985:VII.2.3.2 (THE FILE CONTROL ENTRY). An output test: the

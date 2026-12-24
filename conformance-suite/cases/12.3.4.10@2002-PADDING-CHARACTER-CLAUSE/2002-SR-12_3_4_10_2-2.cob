@@ -2,7 +2,7 @@
       *> id: 2002-SR-12_3_4_10_2-2
       *> rules: [2002-SR-12.3.4.10.2-2]
       *> accept: [2002]
-      *> requires: [2002-B.3-9]
+      *> requires: [padding-character-removed-2014]
       *> source-format: fixed
       *>---
       *> §2002:12.3.4.10.2 SR2 (PADDING CHARACTER clause). An output

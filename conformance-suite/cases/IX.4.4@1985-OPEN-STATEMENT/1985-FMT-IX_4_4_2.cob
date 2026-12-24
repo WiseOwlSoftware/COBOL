@@ -2,6 +2,7 @@
       *> id: 1985-FMT-IX_4_4_2
       *> rules: [1985-FMT-IX.4.4.2]
       *> accept: [85]
+      *> requires: [A.3-32]
       *> source-format: fixed
       *>---
       *> §1985:IX.4.4.2 (THE OPEN STATEMENT). An output test: the

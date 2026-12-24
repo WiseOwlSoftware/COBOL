@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 13.18.14-COLUMN", "cause": "gnucobol-nonconformance", "citation": "§2002:13.16.37.3 GR2a"}
+{"verdict": "FAIL", "bucket": "output: 13.18.14-COLUMN", "cause": "gnucobol-nonconformance", "citation": "§2002:13.16.37.3 GR2a", "defects": ["PB8855"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 13.18.14-COLUMN"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 13.18.14-COLUMN"}}}

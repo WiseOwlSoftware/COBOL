@@ -3,7 +3,7 @@
 *> rules: [RV-15.4.1-1, AR-15.17.3-2, RV-15.17.4-1, 2014-RV-15.4.1-p3,
 *>    2014-RV-15.16.3-1, 2014-RV-15.4.1-1, 2014-RV-15.16-p2]
 *> accept: [2014]
-*> requires: [2014-A.3-3, 2014-A.3-40, 2014-A.4.11]
+*> requires: [A.3-3, A.3-46, A.4.12]
 *> source-format: free
 *>---
       *> kb/Work PB620 — ISO §2023:15.17 COMBINED-DATETIME under a STANDARD arithmetic mode: the function EQUALS

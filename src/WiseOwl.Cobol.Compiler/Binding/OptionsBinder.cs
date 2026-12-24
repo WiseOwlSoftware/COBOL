@@ -199,7 +199,10 @@ internal static class OptionsBinder
     /// states implies a phrase for "any data item described with a standard decimal floating-point usage"
     /// (§2023:11.9.9.3 SR1-SR6), and no such item can exist, so the model records NOTHING: a field this method
     /// filled would be read by nobody, which is what an inert clause's model looks like when it
-    /// is honest about it.</summary>
+    /// is honest about it. The general format is still the clause's: §2023:11.9.9.2 encloses encoding-phrase and
+    /// endianness-phrase in choice indicators, so each is written at most once, a contradictory pair
+    /// (<c>BINARY-ENCODING DECIMAL-ENCODING</c>) being one alternative written twice (COBOL2104,
+    /// <see cref="ChoiceIndicators.AtMostOnce{T}"/>).</summary>
     private static OptionsModel DeclineFloatDecimal(OptionsModel m, Core.FloatDecimalClauseContext clause,
         EditionContext? edition)
     {
@@ -208,9 +211,20 @@ internal static class OptionsBinder
         // (StatementBinder.BindDeclinedMcs is the precedent).
         if (edition is null || !ConstructRegistry.IsAvailable(edition.Edition, Constructs.OptionsFloatDecimal2014))
             return m;
+        AtMostOnce("encoding-phrase", p => p.encodingPhrase() is not null);
+        AtMostOnce("endianness-phrase", p => p.endiannessPhrase() is not null);
         using var _ = edition.At(clause);
         edition.Declined(DiagnosticCatalog.FloatDecimalClauseUnsupported);
         return m;
+
+        void AtMostOnce(string alternative, Func<Core.FloatFormatPhraseContext, bool> isAlternative)
+        {
+            var occurrences = clause.floatFormatPhrase().Where(isAlternative).ToArray();
+            if (occurrences.Length == 0) return;
+            using var _ = edition.At(occurrences.Length > 1 ? occurrences[1] : occurrences[0]);   // the repeat, as ClosedFormatPass reports
+            ChoiceIndicators.AtMostOnce(edition, occurrences, "the FLOAT-DECIMAL clause of the OPTIONS paragraph", alternative,
+                "11.9.9.2", clause2014: "11.9.8.1", clause2002: null, clause1985: null, ConstructRegistry.Row(Constructs.OptionsFloatDecimal2014));
+        }
     }
 
     private static OptionsInitialize InitializeOf(Core.OptionsInitializeClauseContext init, EditionContext? edition,

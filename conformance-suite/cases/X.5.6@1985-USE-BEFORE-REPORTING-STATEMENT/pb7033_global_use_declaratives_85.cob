@@ -2,6 +2,7 @@
       *> id: pb7033_global_use_declaratives_85
       *> rules: [1985-FMT-X.5.6.2, 1985-GR-X.5.6.4-1]
       *> accept: [85]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §1985:X.5.6.2 prints USE [GLOBAL] BEFORE REPORTING

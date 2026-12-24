@@ -2,7 +2,7 @@
 *> id: pb5575-rt-std-arith-prohibited-exact-32-digits
 *> rules: [GR-8.8.1.5.2-1, 2014-GR-8.8.1.3.1.3.3-p1, 2014-GR-11.9.9.2-2]
 *> accept: [2014]
-*> requires: [2014-A.3-5, 2014-A.4.2]
+*> requires: [A.3-10, arithmetic-standard-2002]
 *> source-format: free
 *>---
 *> kb/Work PB5575 review finding R2-1. Under INTERMEDIATE ROUNDING IS PROHIBITED (§2014:8.8.1.3.1.3.3) no 31-digit rounding

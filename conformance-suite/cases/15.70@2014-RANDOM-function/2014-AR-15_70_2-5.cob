@@ -2,7 +2,7 @@
       *> id: 2014-AR-15_70_2-5
       *> rules: [2014-AR-15.70.2-5]
       *> accept: [2014]
-      *> requires: [2014-A.3-16]
+      *> requires: [A.3-22]
       *> source-format: fixed
       *> portable: unverified
       *>---

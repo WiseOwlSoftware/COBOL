@@ -2,6 +2,7 @@
       *> id: 2002-GR-13_14_3-4
       *> rules: [2002-GR-13.14.3-4, 2014-GR-13.16.3-4]
       *> accept: [2002, 2014]
+      *> requires: [A.4.14]
       *> source-format: fixed
       *>---
       *> §2002:13.14.3 GR4 (Data description entry). An output test: the

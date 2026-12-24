@@ -2,7 +2,7 @@
       *> id: pb4713-debug-cd-name
       *> rules: []
       *> accept: [85]
-      *> requires: [communication-facility-removed-2014]
+      *> requires: [communication-facility-removed-2014, use-for-debugging-removed-2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB4713, PB4759. X3.23-1985 USE FOR DEBUGGING names a cd-name as a debug target (CCVS DB205A writes

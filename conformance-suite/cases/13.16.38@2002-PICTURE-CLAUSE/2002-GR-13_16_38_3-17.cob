@@ -2,7 +2,7 @@
       *> id: 2002-GR-13_16_38_3-17
       *> rules: [2002-GR-13.16.38.3-17, 2014-DOC-A.4.8-8]
       *> accept: [2002, 2014]
-      *> requires: [2014-A.4.8]
+      *> requires: [A.4.9]
       *> source-format: fixed
       *>---
       *> §2002:13.16.38.3 GR17 (PICTURE clause). An output test: the

@@ -2,6 +2,7 @@
       *> id: 1985-GR-XIII_3_12_4-1
       *> rules: [1985-GR-XIII.3.12.4-1]
       *> accept: [85, 2002]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §1985:XIII.3.12.4 GR1 (THE DATA-NAME CLAUSE). An output test:

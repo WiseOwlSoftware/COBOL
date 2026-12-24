@@ -2,6 +2,7 @@
       *> id: pb527_picture_placement
       *> rules: [SR-13.18.40.3-1, 2014-SR-13.18.40.2-1]
       *> accept: [85, 2002, 2014]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> ISO 13.18.40.3 SR1 (ALL FORMATS, 85-era and unchanged in all four editions) — "The PICTURE clause may be

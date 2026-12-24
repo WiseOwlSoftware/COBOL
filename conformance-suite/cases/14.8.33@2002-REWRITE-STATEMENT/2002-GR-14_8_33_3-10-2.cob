@@ -2,7 +2,7 @@
       *> id: 2002-GR-14_8_33_3-10-2
       *> rules: [2002-GR-14.8.33.3-10]
       *> accept: [2002]
-      *> requires: [2002-B.3-16, 2002-B.3-19]
+      *> requires: [A.3-32, A.3-35]
       *> source-format: fixed
       *>---
       *> §2002:14.8.33.3 GR10 (REWRITE statement). An output test: the

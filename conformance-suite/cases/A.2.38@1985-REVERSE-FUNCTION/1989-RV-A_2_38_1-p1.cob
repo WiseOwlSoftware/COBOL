@@ -2,6 +2,7 @@
       *> id: 1989-RV-A_2_38_1-p1
       *> rules: [1989-RV-A.2.38.1-p1]
       *> accept: [85]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> §1989:A.2.38.1 p1 (THE REVERSE FUNCTION). An output test: the

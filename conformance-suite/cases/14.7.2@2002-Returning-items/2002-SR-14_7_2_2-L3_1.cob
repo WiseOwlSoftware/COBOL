@@ -2,7 +2,7 @@
       *> id: 2002-SR-14_7_2_2-L3_1
       *> rules: [2002-SR-14.7.2.2-L3.1, 2014-SR-14.8.2.2-p2]
       *> accept: [2002, 2014]
-      *> requires: [2014-A.4.8]
+      *> requires: [A.4.9]
       *> source-format: fixed
       *>---
       *> §2002:14.7.2.2 SRL3.1 (Returning items). An output test: the

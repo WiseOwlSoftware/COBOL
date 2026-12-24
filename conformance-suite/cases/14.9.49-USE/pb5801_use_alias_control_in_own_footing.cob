@@ -2,6 +2,7 @@
       *> id: pb5801_use_alias_control_in_own_footing
       *> rules: [SR-14.9.49.3-11]
       *> accept: [85]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> kb/Work PB5801 review R1-1 - the legal side. §1985:XIII.3.20.3 SR5 bars

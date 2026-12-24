@@ -194,11 +194,13 @@ internal static class NumericMove
             case BoundNumericLiteral literal:   // SenderMayBeNegative admitted it: it is written with a minus sign
                 return Literal(b, literal.Text) is { } value ? Store(value, b.Constant(Bool, true)) : null;
             case BoundFieldOperand { Place: not TableAllPlace and var place } when SendersSignStore.HoldsNegativeZero(place.Item):
-                if (!NumValue.IsImagePlace(place) || place.Item is not { StoreAsImage: true, Pic: { } pic } held
+                if (!NumValue.IsImagePlace(place) || place.Item is not { StoreAsImage: true, Pic: not null } held
                     || !places.TryRead(place, out var image) || image.Type is not PrimitiveType { Kind: Primitive.String }
                     || !places.TryProfile(held, out var senderProfile)) return null;
+                if (NumValue.ResultCarrier(image, held) is { } result)   // reading a function's result changes nothing, so its value and its sign are read one after the other
+                    return Store(NumValue.Decoded(b, image, held, senderProfile, SendingRef.MoveToNumeric), b.Call(RuntimeRefs.FunctionResult.IsNegative, null, result, senderProfile));
                 return Captured(image, Text, h =>
-                    Store(NumValue.Decoded(b, h, pic, senderProfile, SendingRef.MoveToNumeric), b.Call(RuntimeRefs.CobolNum.ImageIsNegative, null, h, senderProfile)));
+                    Store(NumValue.Decoded(b, h, held, senderProfile, SendingRef.MoveToNumeric), b.Call(RuntimeRefs.CobolNum.ImageIsNegative, null, h, senderProfile)));
             default:
                 if (Sent(ctx, b, places, sender, target) is not { } sent || IsNegativeOf(sent.Unscaled.Type) is not { } isNegative) return null;
                 return Captured(sent.Unscaled, (PrimitiveType)sent.Unscaled.Type, h => Store(sent with { Unscaled = h }, b.Call(isNegative, null, h)));

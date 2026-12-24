@@ -221,7 +221,7 @@ internal sealed partial class PlaceTree
     /// <c>PointerImage</c>'s decode of its kind.</summary>
     private EmitExpr SlotFromImage(RedefViewPlace v)
     {
-        var image = _b.Call(Window, null, Value(Walk(v.Backing, AccessDir.Sending)), WindowStart(v), _b.Constant(Int, v.Width));
+        var image = WindowRead(v, v.Width);
         return v.ViewItem.Pic!.Category switch
         {
             PicCategory.MessageTag => _b.Call(RuntimeRefs.MessageTagImage.TagOf, null, image),

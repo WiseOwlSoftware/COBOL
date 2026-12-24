@@ -2,7 +2,7 @@
       *> id: 2002-AR-15_55_2-6
       *> rules: [2002-AR-15.55.2-6, 2014-AR-15.63.2-6]
       *> accept: [2002, 2014]
-      *> requires: [2014-A.4.8]
+      *> requires: [A.4.9]
       *> source-format: fixed
       *>---
       *> §2002:15.55.2 AR6 (NUMVAL-C function). An output test: the

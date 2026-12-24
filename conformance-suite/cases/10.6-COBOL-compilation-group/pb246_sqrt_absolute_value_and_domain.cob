@@ -2,7 +2,7 @@
 *> id: pb246_sqrt_absolute_value_and_domain
 *> rules: [SR-10.6.2-5, AR-15.84.3-2, RV-15.84.4-4, 2014-RV-15.78.3-5]
 *> accept: [2002, 2014]
-*> requires: [2014-A.3-40, 2014-A.4.2, 2014-A.4.11]
+*> requires: [A.3-46, A.4.12, arithmetic-standard-2002]
 *> source-format: free
 *>---
       *> kb/Work PB246 - FUNCTION SQRT: its returned value and its argument domain at 2002.

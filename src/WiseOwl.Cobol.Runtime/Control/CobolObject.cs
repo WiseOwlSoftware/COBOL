@@ -41,11 +41,11 @@ public abstract class CobolObject
     /// condition raised (<see cref="ExceptionEngine.OoMethodViolation"/>).</para>
     /// <para>COBOL-2002 resolves by the method-name alone (<see cref="DialectBehavior.MethodResolutionBySignatureMatch"/>), so
     /// there reaching this root means no class of the hierarchy defines a method of that name at all (§2002:9.3.5 GRL2.2;
-    /// §2002:14.8.22.3 GR7b); the run-time class's <see cref="__Edition"/> says which rule the message names.</para>
+    /// §2002:14.8.22.3 GR7b). The edition of the element that contains the INVOKE says which (<see cref="UniversalInvocation"/>).</para>
     [GeneratedCodeCallable]
     public virtual void __CobolInvoke(string name, string written, CobolInvokeArg[] args, CobolInvokeArg? returning) =>
         throw ExceptionState.OoMethodViolation(
-            DialectBehaviors.IsActive(DialectBehavior.MethodResolutionBySignatureMatch, __Edition)
+            !UniversalInvocation.ByName
                 ? $"INVOKE: {ClassOf(this)} implements no method named '{written.Trim()}' that matches "
                   + "the invocation (ISO §2023:9.3.6 GRL2.6; §2023:14.9.23.4 GR7b)"
                 : $"INVOKE: {ClassOf(this)} implements no method named '{written.Trim()}' "
@@ -73,16 +73,6 @@ public abstract class CobolObject
             : null);
 
     private const string FactoryPrefix = "__FACTORY_";
-
-    /// <summary>The ISO edition (85, 2002, 2014 or 2023: the year <see cref="DialectBehaviors.IsActive"/> takes) the object's
-    /// RUN-TIME class was compiled for — overridden by both halves of every emitted class, so the most-derived override is
-    /// the run-time class's. A generated class's universal dispatch decides by its own compile's edition whether a method is
-    /// bound by its name alone (§2002:9.3.5) or only when the invocation matches it (§2023:9.3.6); the standard class BASE's
-    /// New and FactoryObject (§2023:16.2), which the runtime implements and every BASE-derived class inherits, ask the same
-    /// question of the class they are invoked through (<see cref="StandardMethodCrossing.Binds"/>). An object of no compiled
-    /// class — a plain BASE object, or BASE's own factory — answers the newest edition.</summary>
-    [GeneratedCodeCallable]
-    protected internal virtual int __Edition => 2023;
 
     /// <summary>The FACTORY type of the class this INSTANCE object belongs to — overridden by every emitted instance class,
     /// so the most-derived override is the object's run-time class's. Null for a factory object (whose own type is
@@ -129,49 +119,23 @@ public abstract class CobolObject
         receiver ?? throw ExceptionState.OoNullViolation(
             "INVOKE: the object reference used as the receiver is null (ISO §2023:14.9.23.4 GR5)");
 
-    /// <summary>⛔ THE ACTIVE-CLASS RETURNING ITEM'S CONFORMANCE FOR A UNIVERSAL INVOCATION (ISO §2023:14.9.23.4 GR7c) with
-    /// §2023:14.8.3.3 rule 2 b) 4.), asked BEFORE the bound method runs by every method whose returning item is
-    /// described ACTIVE-CLASS — each emitted <c>__CobolInvoke</c> case that has one, and the standard class BASE's New and
-    /// FactoryObject (§2023:16.2). The method was invoked through a universal reference, so its ACTIVE-CLASS item is sent as a
-    /// universal object reference (<see cref="ReturningConformance.ActiveClassReturningViolation"/>) and a receiving item
-    /// described with a class, an interface or ACTIVE-CLASS does not conform, whichever class the returned object has.
-    /// EC-OO-UNIVERSAL is set to exist "if checking for it is enabled in both the activated method and the activating
-    /// runtime element" (<paramref name="enabledInMethod"/> is the method's half, a property of its source; the standard
-    /// class has none, so BASE passes true), the invocation is not successful and the method does not run. Unchecked,
-    /// nothing is set and the invocation proceeds: the delivery narrows the object to the receiving item
-    /// (<see cref="NarrowUniversal{T}"/>), so a typed field still never holds an object it cannot.</summary>
-    /// <param name="enabledInMethod">Checking for EC-OO-UNIVERSAL is enabled in the activated method.</param>
-    /// <param name="what">The INVOKE and method, for the message.</param>
-    /// <param name="receiving">The invocation's returning item.</param>
-    /// <param name="sending">The method's returning item.</param>
+    /// <summary>The object <paramref name="reference"/> of another module's class as the class or interface <typeparamref name="T"/> that its class conformed to when the module executing this was compiled
+    /// (ISO §2023:9.3.10, §2023:9.3.11). The class deployed may have been compiled again without it. No statement that converts a reference has an exception condition for that, so the run unit ends
+    /// with the reason, before the object is used as what it is not (DESIGN-external-repository §15.4).</summary>
     [GeneratedCodeCallable]
-    public static void CheckActiveClassReturning(bool enabledInMethod, string what, ActivationDescription receiving,
-                                                 ActivationDescription sending)
-    {
-        if (!enabledInMethod || !ExceptionState.OoUniversalChecking) return;
-        if (ReturningConformance.ActiveClassReturningViolation(receiving, sending) is { } why)
-            throw new CobolFatalException("EC-OO-UNIVERSAL", $"{what}: {why} (ISO §2023:14.9.23.4 GR7c)");
-    }
+    public static T Conforming<T>(object? reference) where T : class =>
+        reference is null ? null! : reference as T ?? throw NotConforming(reference.GetType(), typeof(T));
 
-    /// <summary>⛔ THE ACTIVE-CLASS FORMAL'S CONFORMANCE FOR A UNIVERSAL INVOCATION (ISO §2023:14.9.23.4 GR7c) with §2023:14.8.2.3.2
-    /// rule 4) — the formal half of <see cref="CheckActiveClassReturning"/>, asked by each emitted
-    /// <c>__CobolInvoke</c> case for each of its ACTIVE-CLASS formals, after §2023:9.3.6's match bound the method and before
-    /// it runs. The method was invoked through a universal reference, which rule 4 a) / b) do not admit, so the argument
-    /// supplied for an ACTIVE-CLASS formal does not conform (<see cref="ArgumentConformance.ActiveClassFormalViolation"/>).
-    /// EC-OO-UNIVERSAL is set to exist "if checking for it is enabled in both the activated method and the activating
-    /// runtime element", the invocation is not successful and the method does not run; unchecked, nothing is set and the
-    /// invocation proceeds (the match already required an object of the class the method runs on).</summary>
-    /// <param name="enabledInMethod">Checking for EC-OO-UNIVERSAL is enabled in the activated method.</param>
-    /// <param name="what">The INVOKE and method, for the message.</param>
-    /// <param name="argument">The argument supplied for the formal.</param>
-    /// <param name="formal">The method's formal parameter.</param>
-    [GeneratedCodeCallable]
-    public static void CheckActiveClassFormal(bool enabledInMethod, string what, ActivationDescription argument,
-                                              ActivationDescription formal)
+    private static CobolImplementorFatalException NotConforming(Type type, Type to) => new(
+        $"the class '{type.Name}' of the deployed module '{type.Assembly.GetName().Name}' does not inherit from or implement '{ClassOf(to.Name)}' of the module '{to.Assembly.GetName().Name}', "
+        + "as it did when this program was compiled: one of the modules was compiled again");
+
+    /// <summary>The class whose interface the generated type <paramref name="name"/> is, or the class or interface it is itself.</summary>
+    private static string ClassOf(string name)
     {
-        if (!enabledInMethod || !ExceptionState.OoUniversalChecking) return;
-        if (ArgumentConformance.ActiveClassFormalViolation(argument, formal) is { } why)
-            throw new CobolFatalException("EC-OO-UNIVERSAL", $"{what}: {why} (ISO §2023:14.9.23.4 GR7c)");
+        foreach (string prefix in (ReadOnlySpan<string>)["__FACTORYIF_", "__CLASSIF_", "__FACTORY_"])
+            if (name.StartsWith(prefix, StringComparison.Ordinal)) return name[prefix.Length..];
+        return name;
     }
 
     /// <summary>Deliver an object reference that crossed a UNIVERSAL invocation (D10) into a receiving item of type
@@ -182,7 +146,7 @@ public abstract class CobolObject
     /// ACTIVE-CLASS — the standard class BASE's New and FactoryObject among them (§2023:16.2) — references an object of the
     /// class the method was invoked on (§2023:13.18.60.4 GR22e), which only the object can answer. This is the FLOOR under
     /// the conformance rules, never the rule: §2023:14.8.3.3 rule 2 conformance of an ACTIVE-CLASS item is decided by how the
-    /// method was invoked, before the method runs (<see cref="CheckActiveClassReturning"/>), and this
+    /// method was invoked, before the method runs (<see cref="UniversalInvocation.Binds"/>), and this
     /// delivery runs for the invocation that proceeds because no checking was enabled. A non-conforming object
     /// is §2023:14.9.23.4 GR7c's EC-OO-UNIVERSAL when the activator checks for it,
     /// and otherwise still cannot proceed into typed code (<see cref="CobolImplementorFatalException"/>) — never an

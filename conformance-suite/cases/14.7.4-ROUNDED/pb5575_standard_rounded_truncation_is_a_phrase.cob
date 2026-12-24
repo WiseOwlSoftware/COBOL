@@ -4,7 +4,7 @@
       *>    2014-GR-8.8.1.3.1.3.4-3, 2014-GR-8.8.1.3.1.3.4-p1,
       *>    2014-DOC-A.3-4, 2014-DOC-A.4.2-1, 2014-GR-8.8.1.3.1.3.1-p2]
       *> accept: [2014]
-      *> requires: [2014-A.3-4, 2014-A.3-8, 2014-A.4.2]
+      *> requires: [A.3-9, A.3-14, arithmetic-standard-2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB5575 - under ARITHMETIC IS STANDARD (2014) the 31-digit

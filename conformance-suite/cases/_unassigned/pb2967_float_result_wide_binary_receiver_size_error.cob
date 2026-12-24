@@ -2,7 +2,7 @@
 *> id: pb2967_float_result_wide_binary_receiver_size_error
 *> rules: []
 *> accept: [2002]
-*> requires: [2002-B.3-3, 2002-B.3-5]
+*> requires: [A.3-15, A.3-22]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 9@2002-I-O-objects-and-user-defined", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "output: 9@2002-I-O-objects-and-user-defined", "cause": "gnucobol-nonconformance", "citation": "§2002:9.4 p1", "defects": ["PB8960"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 9@2002-I-O-objects-and-user-defined"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 9@2002-I-O-objects-and-user-defined"}}}

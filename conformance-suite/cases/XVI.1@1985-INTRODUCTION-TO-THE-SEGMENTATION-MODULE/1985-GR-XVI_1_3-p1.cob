@@ -2,6 +2,7 @@
       *> id: 1985-GR-XVI_1_3-p1
       *> rules: [1985-GR-XVI.1.3-p1]
       *> accept: [85]
+      *> requires: [segment-numbers-removed-2002]
       *> source-format: fixed
       *>---
       *> §1985:XVI.1.3 p1 (INTRODUCTION TO THE SEGMENTATION MODULE). An

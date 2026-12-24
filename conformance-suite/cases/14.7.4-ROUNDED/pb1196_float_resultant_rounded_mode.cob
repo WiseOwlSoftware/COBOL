@@ -8,7 +8,7 @@
       *>    2014-GR-14.7.3.2-8, 2014-GR-14.7.3.2-9, 2014-GR-14.7.3.2-10,
       *>    2014-GR-14.7.4-3]
       *> accept: [2014]
-      *> requires: [2014-A.3-8, 2014-A.3-11, 2014-A.3-40]
+      *> requires: [A.3-14, A.3-17, A.3-22, A.3-46]
       *> source-format: fixed
       *>---
       *> kb/Work PB1196 + PB1147 - the ROUNDED phrase and the size error

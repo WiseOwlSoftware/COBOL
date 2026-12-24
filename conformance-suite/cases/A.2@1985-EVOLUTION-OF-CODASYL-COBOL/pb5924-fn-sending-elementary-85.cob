@@ -2,6 +2,7 @@
       *> id: pb5924-fn-sending-elementary-85
       *> rules: [1989-GR-A.2.3-p1]
       *> accept: [85]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> kb/Work PB5924. §1989:A.2.3 (cite.py: OK): "Data item functions are treated as elementary data items and can not be receiving operands"

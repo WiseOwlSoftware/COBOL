@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 15.3.3.2-Common-time-formats-fractional-seconds", "cause": "gnucobol-nonconformance", "citation": "§2023:15.3.3.2 p1"}
+{"verdict": "FAIL", "bucket": "output: 15.3.3.2-Common-time-formats-fractional-seconds", "cause": "gnucobol-nonconformance", "citation": "§2023:15.3.3.2 p1", "defects": ["PB4523"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 15.3.3.2-Common-time-formats-fractional-seconds"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 15.3.3.2-Common-time-formats-fractional-seconds"}}}

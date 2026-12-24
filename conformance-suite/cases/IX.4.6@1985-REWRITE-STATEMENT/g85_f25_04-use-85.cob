@@ -2,6 +2,7 @@
       *> id: g85_f25_04-use-85
       *> rules: [1985-GR-IX.4.6.4-2]
       *> accept: [85]
+      *> requires: [A.3-32, A.3-35]
       *> source-format: fixed
       *>---
       *> §1985:IX.4.6.4 GR2: "the last input-output statement executed

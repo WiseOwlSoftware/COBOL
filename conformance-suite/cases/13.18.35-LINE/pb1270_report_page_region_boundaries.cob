@@ -10,7 +10,7 @@
       *>    2014-GR-13.18.35.3-7, 2014-GR-13.18.57.3-8,
       *>    2014-SR-13.18.35.2-6]
       *> accept: [85, 2014]
-      *> requires: [2014-A.4.10]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> kb/Work PB1270 + PB1222 - the LEGAL side of ISO 13.18.39.3 SR5/SR6 and 13.18.35.3 SR6 c): every group on the boundary of

@@ -12,10 +12,10 @@ namespace WiseOwl.Cobol.Runtime;
 /// is specified by the symbol 'S'. The implementor shall specify the position and representation of the operational
 /// sign." — and GR5 b) — "The implementor defines what constitutes valid signs for data items." SEPARATE CHARACTER
 /// carries NO latitude (GR6 b) pins '+' and '-'), so no member of this enum reaches a SEPARATE item.</para>
-/// <para>⛔ The convention is a property of the COMPILED PROGRAM, never of the process: it is baked into every
-/// emitted <see cref="NumProfile"/> and into the class-condition call the emitter renders, so two programs of one
-/// run unit compiled under different options interoperate exactly as two vendors' programs do — each reads storage
-/// by its own convention. A data file's convention is whatever wrote it.</para>
+/// <para>⛔ The convention is a property of the COMPILED MODULE, never of the process: it is baked into every
+/// emitted <see cref="NumProfile"/>. The modules of a run unit read each other's storage, so a run unit has one: a
+/// module that holds such a sign states its convention where it registers, and a second convention is refused
+/// (<see cref="ModuleRepresentation"/>). A data file's convention is whatever wrote it.</para>
 /// </summary>
 [GeneratedCodeCallable]
 public enum SignEncoding
@@ -114,6 +114,9 @@ public static class ZonedSign
     /// names lower-cased, so a convention added to <see cref="SignEncoding"/> brings its spelling, its help text and
     /// its acceptance with it rather than needing three hand-kept lists.</summary>
     public static IReadOnlyList<string> OptionSpellings { get; } = BuildSpellings();
+
+    /// <summary>The spelling of <paramref name="encoding"/> on the command line.</summary>
+    internal static string OptionSpelling(SignEncoding encoding) => OptionSpellings[(int)encoding];
 
     private static string[] BuildSpellings()
     {

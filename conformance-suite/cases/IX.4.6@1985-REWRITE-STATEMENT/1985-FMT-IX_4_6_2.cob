@@ -2,6 +2,7 @@
       *> id: 1985-FMT-IX_4_6_2
       *> rules: [1985-FMT-IX.4.6.2]
       *> accept: [85]
+      *> requires: [A.3-32, A.3-35]
       *> source-format: fixed
       *>---
       *> §1985:IX.4.6.2 (THE REWRITE STATEMENT). An output test: the

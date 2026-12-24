@@ -2,7 +2,7 @@
       *> id: 2002-GR-14_8_26_3-20
       *> rules: [2002-GR-14.8.26.3-20, 2014-SR-8.10-T1.50]
       *> accept: [2002, 2014]
-      *> requires: [2002-B.3-24, 2014-A.4.6]
+      *> requires: [A.4.7]
       *> source-format: fixed
       *>---
       *> §2002:14.8.26.3 GR20 (OPEN statement). An output test: the

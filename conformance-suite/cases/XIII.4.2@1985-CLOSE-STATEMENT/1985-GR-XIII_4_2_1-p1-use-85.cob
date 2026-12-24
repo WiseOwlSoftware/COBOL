@@ -2,6 +2,7 @@
       *> id: 1985-GR-XIII_4_2_1-p1-use-85
       *> rules: [1985-GR-XIII.4.2.1-p1, 1985-GR-XIII.4.2.4-p1]
       *> accept: [85]
+      *> requires: [A.3-28, A.3-29, A.3-30, A.3-34, A.4.11]
       *> source-format: fixed
       *>---
       *> kb/Work PB6888. The portable form of 1985-GR-XIII_4_2_1-p1: the one critical status of the run (38, the OPEN of a

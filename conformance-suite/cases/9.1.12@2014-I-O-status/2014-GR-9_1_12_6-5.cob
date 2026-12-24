@@ -4,7 +4,7 @@
       *>    2014-GR-13.18.51.3-4]
       *> accept: [2014]
       *> portable: unverified
-      *> requires: [2014-A.3-21, 2014-A.4.7, 2014-A.4.12]
+      *> requires: [A.3-27, A.4.8, A.4.13]
       *> source-format: fixed
       *>---
       *> §2014:9.1.12.6 GR5 (I-O status). An output test: the program

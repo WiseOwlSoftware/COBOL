@@ -2,7 +2,7 @@
       *> id: 2002-GR-13_16_33_3-12
       *> rules: [2002-GR-13.16.33.3-12]
       *> accept: [2002]
-      *> requires: [2002-B.3-1]
+      *> requires: [A.4.2]
       *> source-format: fixed
       *>---
       *> §2002:13.16.33.3 GR12 (LINE clause). An output test: the

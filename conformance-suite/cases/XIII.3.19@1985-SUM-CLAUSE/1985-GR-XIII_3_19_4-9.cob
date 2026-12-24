@@ -2,6 +2,7 @@
       *> id: 1985-GR-XIII_3_19_4-9
       *> rules: [1985-GR-XIII.3.19.4-9]
       *> accept: [85]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §1985:XIII.3.19.4 GR9 (THE SUM CLAUSE). An output test: the

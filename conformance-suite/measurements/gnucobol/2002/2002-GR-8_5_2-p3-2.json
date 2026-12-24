@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: STRING item 'N' must be USAGE DISPLAY or NATIONAL", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "compile: STRING item 'N' must be USAGE DISPLAY or NATIONAL", "cause": "gnucobol-nonconformance", "citation": "§2002:8.5.2 p3", "defects": ["PB8925"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: STRING item 'N' must be USAGE DISPLAY or NATIONAL"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "compile: STRING item 'N' must be USAGE DISPLAY or NATIONAL"}}}

@@ -87,8 +87,8 @@ public sealed record BoundInvoke(
     /// (<c>OoClassSymbol.DefinitionSite</c>): a class that carries its superclass as a copy declares the copy's methods in a type of its own.</summary>
     public OoClassSymbol? ReceiverClass { get; init; }
 
-    /// <summary>The interface the method was resolved in (§2023:14.9.23.3 SR4e): the receiver's interface for an INVOKE through a reference described with an interface-name, null
-    /// otherwise. The interface that declares the method's C# member is the one that presents it (<c>OoInterfaceSymbol.Presenting</c>).</summary>
+    /// <summary>The interface the method was resolved in (§2023:14.9.23.3 SR4e): the receiver's interface for an INVOKE of a method, or of a property's
+    /// accessor, through a reference described with an interface-name, null otherwise. The interface that declares the method's C# member is the one that presents it (<c>OoInterfaceSymbol.Presenting</c>).</summary>
     public OoInterfaceSymbol? ReceiverInterface { get; init; }
 
     /// <summary>Why the invocation as a whole does not match the method the binder selected under §2023:9.3.6 match rules 1, 6 or 7 — the argument
@@ -203,6 +203,11 @@ public sealed record BoundInvokeArg(
     /// an alphanumeric group for an elementary <see cref="Formal"/>, an elementary item for a group. <see cref="MethodMatch.None"/> for a formal
     /// of one kind.</summary>
     public MethodMatch OfOtherKind { get; init; }
+
+    /// <summary>For a reference-modified argument passed by reference whose length is a run-time value, the number of positions it has to have to match an elementary
+    /// parameter (§2023:9.3.6 match rule 3 e); docs/conformance D-RM1), <see cref="Formal"/> or the one of the other kind: the evaluated length decides when the
+    /// statement runs. Null for every other argument, and for a slice that matches at no length or at every one.</summary>
+    public int? MatchingLength { get; init; }
 
     /// <summary>For a BY CONTENT argument whose value differs between the two kinds of parameter, an item described as the other kind, which the value for a method of
     /// that kind is converted to: the activating element allocates the record the method it activates describes (§2023:14.2.3 GR9), and

@@ -2,6 +2,7 @@
       *> id: pb5208_power_integral_exponents
       *> rules: [AR-15.3-6]
       *> accept: {from: 85}
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> kb/Work PB5208 - the complement of the power arm of the

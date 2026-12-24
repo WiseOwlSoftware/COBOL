@@ -3,6 +3,7 @@
       *> rules: [1985-GR-XIII.4.8.4-2]
       *> flag: {kind: syntax, at: [85], why: "the reference to a nondeclarative procedure is found from the names of the program alone"}
       *> control: 1985-GR-XIII_4_8_4-2
+      *> requires: [A.3-34, A.4.11]
       *> source-format: fixed
       *> portable: unverified
       *>---

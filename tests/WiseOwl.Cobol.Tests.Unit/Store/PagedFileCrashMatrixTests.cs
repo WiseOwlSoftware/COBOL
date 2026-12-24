@@ -195,7 +195,7 @@ public sealed class PagedFileCrashMatrixTests
     }
 
     /// <summary>2.2.1.16 "OPEN OUTPUT (creation)" over a previous store, at EVERY operation — the commit slot's write,
-    /// its sync, page 2, the other slot, the truncation, the last sync. The one durable write decides (§2023:14.9.27.4 GR18,
+    /// its sync, page 2, its sync (the file holds more than the meta pages), the other slot, the truncation, the last sync. The one durable write decides (§2023:14.9.27.4 GR18,
     /// <i>"After the creation of the file, the file contains no records"</i>): a death before the commit slot was handed
     /// over leaves the previous store whole, after it the EMPTY store, and a power loss keeps the empty store only once the
     /// commit's sync ran. A REFUSAL is GR25's unsuccessful OPEN, <i>"the file is not affected"</i>: '30' with the previous
@@ -210,9 +210,9 @@ public sealed class PagedFileCrashMatrixTests
         Assert.Equal(StoreStatus.Ok, PagedFile.Create(ph, StoreKind.Of(StoreKit.Relative), true, HoldingsKeyOrder.RecordNumbers, out _, out bool landed));
         Assert.True(landed, "a creation that landed replaced the file");
         var ops = ph.Operations.ToList();
-        Assert.Equal(6, ops.Count);
-        Assert.Equal(new[] { "S", "W2", $"T{MetaPage.MetaPages * PageHeader.PageSize}", "S" }, new[] { ops[1], ops[2], ops[4], ops[5] });
-        Assert.NotEqual(ops[0], ops[3]);
+        Assert.Equal(7, ops.Count);
+        Assert.Equal(new[] { "S", "W2", "S", $"T{MetaPage.MetaPages * PageHeader.PageSize}", "S" }, new[] { ops[1], ops[2], ops[3], ops[5], ops[6] });
+        Assert.NotEqual(ops[0], ops[4]);
         for (int n = 1; n <= ops.Count; n++)
             foreach (var fault in new[] { Fault.Death, Fault.DeathAfter, Fault.Refuse })
                 foreach (var continuation in new[] { "open", "power-loss" })
@@ -253,22 +253,24 @@ public sealed class PagedFileCrashMatrixTests
     /// <summary>2.2.1.16's OPEN OUTPUT row at a refusal whose UNDO the medium refuses too:
     /// GR25's <i>"the file is not affected"</i> is then out of the creation's reach, so <see cref="PagedFile.Create"/> answers
     /// '30' with the file REPORTED REPLACED — the one fact a caller that keeps state over the previous store (a CLOSE under
-    /// commit control's) ends it by — and R6 decides what the next OPEN adopts. The operations are the creation's six (the
-    /// commit slot's write, its sync, page 2, the other slot, the truncation, the last sync) and then the undo's, newest page
+    /// commit control's) ends it by — and R6 decides what the next OPEN adopts. The operations are the creation's seven (the
+    /// commit slot's write, its sync, page 2, its sync, the other slot, the truncation, the last sync) and then the undo's, newest page
     /// first; <c>refused</c> names the ones the medium refuses, 1-based. A refusal of the commit slot's own write (op 1)
     /// wrote nothing and reports the file kept; every later refusal whose undo is refused reports it replaced. The undo goes on
     /// past a refused page: with page 2's restore refused and the commit slot's landed, the previous committed store is the
     /// file's again (the work slot is foreign to it), while a commit slot left holding the empty meta at N makes the file the
     /// empty store.</summary>
     [Theory]
-    [InlineData(new[] { 1, 2, 3, 4, 5, 6, 7, 8, 9 }, false, "1=old;2=older;")]   // op 1 refused: nothing written, nothing to undo
-    [InlineData(new[] { 2, 3, 4, 5, 6, 7, 8, 9 }, true, "")]                     // sync 1, then the commit slot's restore
-    [InlineData(new[] { 3, 4, 5, 6, 7, 8, 9 }, true, "")]                        // page 2, then the commit slot's restore
-    [InlineData(new[] { 4, 5, 6, 7, 8, 9 }, true, "")]                           // the other slot, then every restore
-    [InlineData(new[] { 5, 6, 7, 8, 9 }, true, "")]                              // the truncation, then every restore
-    [InlineData(new[] { 6 }, true, "")]                                         // the last sync: nothing left to undo
-    [InlineData(new[] { 4, 5 }, true, "1=old;2=older;")]                        // page 2's restore refused, the commit slot's landed
-    [InlineData(new[] { 5, 6 }, true, "")]                                      // the previous commit slot's restore refused
+    [InlineData(new[] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 }, false, "1=old;2=older;")]   // op 1 refused: nothing written, nothing to undo
+    [InlineData(new[] { 2, 3, 4, 5, 6, 7, 8, 9, 10 }, true, "")]                 // sync 1, then the commit slot's restore
+    [InlineData(new[] { 3, 4, 5, 6, 7, 8, 9, 10 }, true, "")]                    // page 2, then the commit slot's restore
+    [InlineData(new[] { 4 }, false, "1=old;2=older;")]                          // page 2's sync, its undo landed
+    [InlineData(new[] { 4, 5, 6, 7, 8, 9, 10 }, true, "")]                       // page 2's sync, then every restore
+    [InlineData(new[] { 5, 6, 7, 8, 9, 10 }, true, "")]                          // the other slot, then every restore
+    [InlineData(new[] { 6, 7, 8, 9, 10 }, true, "")]                             // the truncation, then every restore
+    [InlineData(new[] { 7 }, true, "")]                                         // the last sync: nothing left to undo
+    [InlineData(new[] { 5, 6 }, true, "1=old;2=older;")]                        // page 2's restore refused, the commit slot's landed
+    [InlineData(new[] { 6, 7 }, true, "")]                                      // the previous commit slot's restore refused
     public void A_creation_whose_undo_is_refused_reports_the_file_replaced(int[] refused, bool expectReplaced, string expectNext)
     {
         var medium = StoreKit.ClosedStore("1=old", "2=older");
@@ -304,7 +306,7 @@ public sealed class PagedFileCrashMatrixTests
     public void Every_point_of_creation_over_a_file_with_no_store_leaves_it_byte_for_byte_or_the_empty_store(int length)
     {
         var previous = Enumerable.Range(0, length).Select(i => (byte)(i * 7 + 3)).ToArray();
-        int ops = 6;
+        int ops = length > MetaPage.MetaPages * PageHeader.PageSize ? 7 : 6;   // page 2's sync, over a file longer than the meta pages
         for (int n = 1; n <= ops; n++)
             foreach (var fault in new[] { Fault.Death, Fault.DeathAfter, Fault.Refuse })
             {
@@ -318,14 +320,17 @@ public sealed class PagedFileCrashMatrixTests
                 Assert.Equal(fault != Fault.Refuse, died);
                 if (fault == Fault.Refuse) Assert.True((n == ops) == replaced, $"{where}: replaced {replaced}");
                 bool created = fault == Fault.Refuse ? n == ops : fault == Fault.DeathAfter || n > 1;
+                // Once the store's file is as long as its meta pages, or was empty (page 2 is then the first write), the created store is read;
+                // a death before that leaves one readable meta page beside bytes of the previous file: '30', never the empty store of a file cut short.
+                bool readable = created && (length == 0 || fault == Fault.Refuse || (fault == Fault.DeathAfter ? n : n - 1) >= 3);
                 if (!created)
                 {
                     Assert.True(length == medium.Length, $"{where}: length {medium.Length}");
                     Assert.True(previous.AsSpan().SequenceEqual(medium.Contents()), $"{where}: the bytes differ");
                 }
                 var (_, status, c) = StoreKit.OpenAs(medium, "C");
-                Assert.True((created ? StoreStatus.Ok : StoreStatus.PermanentError) == status, where);
-                if (created) Assert.Equal("", StoreKit.Show(c!));
+                Assert.True((readable ? StoreStatus.Ok : StoreStatus.PermanentError) == status, where);
+                if (readable) Assert.Equal("", StoreKit.Show(c!));
             }
     }
 
@@ -561,10 +566,11 @@ public sealed class PagedFileCrashMatrixTests
         }
     }
 
-    /// <summary>A torn fresh page and a torn work slot: the committed meta, with the rejected ledger's pages returned to
+    /// <summary>A torn work slot over a completed statement's pages is '30': the committed meta is the state before a statement that was answered
+    /// (<see cref="MetaSlots"/>). A torn fresh page: the committed meta, with the rejected ledger's pages returned to
     /// the FREE set by the fence.</summary>
     [Fact]
-    public void Matrix_a_torn_fresh_page_or_a_torn_work_slot_adopts_the_committed_meta()
+    public void Matrix_a_torn_fresh_page_adopts_the_committed_meta_and_a_torn_work_slot_is_30()
     {
         foreach (bool tearWork in new[] { false, true })
         {
@@ -573,15 +579,15 @@ public sealed class PagedFileCrashMatrixTests
             var fresh = s.A.LedgerEntries.Where(e => e.Value.State == LedgerState.Fresh).Select(e => e.Key).ToList();
             s.Medium.Tear(tearWork ? MetaPage.WorkSlot : fresh[0]);
             var (_, status, c) = StoreKit.OpenAs(s.Medium, "C");
-            Assert.Equal(StoreStatus.Ok, status);
-            Assert.Equal(tearWork ? WorkSlotClass.Foreign : WorkSlotClass.Descendant, c!.Adoption.WorkSlot);
+            Assert.Equal(tearWork ? StoreStatus.PermanentError : StoreStatus.Ok, status);
+            if (tearWork) continue;
+            Assert.Equal(WorkSlotClass.Descendant, c!.Adoption.WorkSlot);
             Assert.False(c.Adoption.WorkAdopted);
             Assert.Equal(Base, StoreKit.Show(c));
             // The rejected history's never-committed pages are reclaimed: each is in the FREE set, or taken by the
             // fence's own retirement, or past the committed page count (reached by nothing; the next growth reuses it).
-            if (!tearWork)
-                Assert.All(fresh, p => Assert.True(c.FreePages.Contains(p) || c.LedgerEntries.ContainsKey(p) || p >= c.Meta.PageCount,
-                    $"rejected page {p} leaked"));
+            Assert.All(fresh, p => Assert.True(c.FreePages.Contains(p) || c.LedgerEntries.ContainsKey(p) || p >= c.Meta.PageCount,
+                $"rejected page {p} leaked"));
             StoreKit.AssertSlotsAndWorkAgree(s.Medium);
             StoreKit.AssertR2(s.Medium);
         }

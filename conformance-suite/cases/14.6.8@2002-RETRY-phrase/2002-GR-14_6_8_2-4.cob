@@ -2,7 +2,7 @@
       *> id: 2002-GR-14_6_8_2-4
       *> rules: [2002-GR-14.6.8.2-4, 2014-GR-14.7.8.2-4]
       *> accept: [2002, 2014]
-      *> requires: [2002-B.3-24, 2002-B.3-28, 2014-A.4.6]
+      *> requires: [A.4.7]
       *> source-format: fixed
       *>---
       *> §2002:14.6.8.2 GR4 (RETRY phrase). An output test: the program

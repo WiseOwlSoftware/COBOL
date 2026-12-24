@@ -1055,9 +1055,14 @@ signedIntegerLiteral
 // operand rule here refused `ALL "A" & SPACE` and `ALL "A" & K`). Greedy: the ALL binds the WHOLE concatenation
 // (kb/Work PB71). A constant-name literal-1 written ALONE is the figurativeConstant `ALL cobolWord` arm below (the
 // parse cannot tell it from a symbolic-character); ConcatFolder.FoldAllLiteral is the one reader of both shapes.
+// A numeric literal is no literal-1 at any edition (§1985:IV.4.2.2.2.3 GR6: "The literal must be a nonnumeric literal"): the arm parses
+// it so that ConcatFolder.FoldAllLiteral refuses it by that rule, and the parse does not call it an unfinished concatenation.
+// So is the figurative constant of the ALL arm (GR6: "The literal must not be a figurative constant."; §2023:8.3.3.6.3 SR2).
 allLiteral
     : concatenationExpression
     | quotedLiteral
+    | numericLiteral
+    | ALL (figurativeConstant | quotedLiteral | numericLiteral)
     ;
 
 // §2023:8.3.3.6.2 formats 1–5: the figurative spellings a format's braces make INTERCHANGEABLE — and only here

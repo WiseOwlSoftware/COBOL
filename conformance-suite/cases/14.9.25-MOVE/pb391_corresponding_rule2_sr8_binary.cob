@@ -2,7 +2,7 @@
 *> id: pb391_corresponding_rule2_sr8_binary
 *> rules: [SR-14.9.25.3-13, GR-14.9.25.4-11, 2014-GR-14.7.5-2]
 *> accept: [2002, 2014]
-*> requires: [2002-B.3-4, 2014-A.3-10]
+*> requires: [A.3-16]
 *> source-format: free
 *> portable: unverified
 *>---

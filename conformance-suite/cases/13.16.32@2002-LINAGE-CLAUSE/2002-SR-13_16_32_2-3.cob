@@ -2,7 +2,7 @@
       *> id: 2002-SR-13_16_32_2-3
       *> rules: [2002-SR-13.16.32.2-3]
       *> accept: [2002]
-      *> requires: [2002-B.3-21]
+      *> requires: [A.3-37]
       *> source-format: fixed
       *>---
       *> §2002:13.16.32.2 SR3 (LINAGE clause). An output test: the

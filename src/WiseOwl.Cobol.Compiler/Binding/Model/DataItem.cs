@@ -902,15 +902,15 @@ public sealed class DataItem
     /// GR8, §2023:14.9.23.4 GR10). Every access path rooted here carries it; null otherwise.</summary>
     public OmittedFormalGuard? OmittedGuard { get; set; }
 
-    /// <summary>⛔ The <c>ManagedPointer&lt;T&gt;</c> CARRIER through which a CARRIER-RESIDENT formal parameter's storage
-    /// is reached on every access — the program class's carrier member (<see cref="FormalCarrier.Member"/>,
+    /// <summary>⛔ The <c>ManagedPointer&lt;T&gt;</c> CARRIER through which a CARRIER-RESIDENT formal parameter's storage, or a function result's
+    /// (<see cref="FormalCarrier.Result"/>), is reached on every access — the program class's carrier member (<see cref="FormalCarrier.Member"/>,
     /// <c>LinkageFormal.CarrierField</c>) or the method's carrier local (<see cref="FormalCarrier.Local"/>,
     /// <c>OoFormal.Carrier</c>) — and null for every other item. ISO §2023:14.2.3 GR8: "the activated runtime element operates
     /// as if the formal parameter occupies the same storage area as the argument", so the item has no storage member of
     /// its own. Every access path rooted here starts at the carrier's root and steps through
     /// <see cref="CarrierValueSegment"/> (<c>PlaceBuilder.AddRoot</c>), so the access is structure,
-    /// <see cref="ClrName"/> stays a name and no C# local's name sits on the model (DESIGN-backend-abstraction §1.3 L7, L8). Set by <c>LinkageBinder.CallBindLinkage</c> and
-    /// <c>OoDataBinder.BindMethodData</c>.</summary>
+    /// <see cref="ClrName"/> stays a name and no C# local's name sits on the model (DESIGN-backend-abstraction §1.3 L7, L8). Set by <c>LinkageBinder.CallBindLinkage</c>,
+    /// <c>OoDataBinder.BindMethodData</c> and <c>CompilerTemps.ForFunction</c>.</summary>
     public FormalCarrier? ResidentCarrier { get; set; }
 
     /// <summary>⛔ The LOCAL OF THE GENERATED METHOD that holds a METHOD's level-1 data root's own storage

@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: invalid SYMBOLIC clause", "cause": "non-portable-test"}
+{"verdict": "FAIL", "bucket": "compile: invalid SYMBOLIC clause", "cause": "non-portable-test", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: invalid SYMBOLIC clause"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "compile: invalid SYMBOLIC clause"}}}

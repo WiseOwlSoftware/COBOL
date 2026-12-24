@@ -2,7 +2,7 @@
 *> id: pb1422_function_argument_exception_no_activation
 *> rules: [GR-8.4.3.2.4-6, 2014-GR-8.4.2.2.3-6]
 *> accept: [2002, 2014]
-*> requires: [2014-A.3-40, 2014-A.4.11]
+*> requires: [A.3-46, A.4.12]
 *> source-format: free
 *>---
       *> kb/Work PB1422 - the evaluation of a user-defined function's

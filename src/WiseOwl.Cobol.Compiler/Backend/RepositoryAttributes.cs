@@ -59,13 +59,14 @@ internal static class RepositoryAttributes
     /// <param name="units">The index rows (<see cref="IndexOf"/>).</param>
     /// <param name="edition">The ISO edition the group was bound under (<c>EditionContext.DialectLevel</c>).</param>
     /// <param name="hasSignatures">Whether the module carries the signature attributes (<c>--repository-update on</c>).</param>
-    internal static AttributeApplication ModuleAttribute(string registrarClrName, IReadOnlyList<RepositoryUnitRow> units, int edition, bool hasSignatures)
+    internal static AttributeApplication ModuleAttribute(string registrarClrName, IReadOnlyList<RepositoryUnitRow> units, int edition, bool hasSignatures, SignEncoding? signEncoding = null)
     {
         var named = new Arguments();
         named.Text(nameof(CobolRepositoryAttribute.Registrar), registrarClrName);
         named.Text(nameof(CobolRepositoryAttribute.CompilerVersion), CompilerVersion);
         named.Number(nameof(CobolRepositoryAttribute.Edition), edition);
         named.Flag(nameof(CobolRepositoryAttribute.HasSignatures), hasSignatures);
+        if (signEncoding is { } encoding) named.Always(nameof(CobolRepositoryAttribute.SignEncoding), Defined(encoding));
         if (units.Count > 0)
             named.Texts(nameof(CobolRepositoryAttribute.Units), units.Select(u => RepositoryIndex.EncodeUnit(u.Kind, u.ExternalizedName, u.Word)));
         return Application(typeof(CobolRepositoryAttribute), named, (nameof(CobolRepositoryAttribute.SchemaVersion), CobolRepositoryAttribute.CurrentSchemaVersion),

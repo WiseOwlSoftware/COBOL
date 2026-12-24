@@ -2,6 +2,7 @@
       *> id: g85_bf04_01
       *> rules: [1985-GR-IV.4.3.7-1, 1985-GR-IV.4.3.7-2]
       *> accept: [85]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> §1985:IV.4.3.7 GR1 - synchronization by the SYNCHRONIZED clause

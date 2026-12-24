@@ -2,6 +2,7 @@
       *> id: 1985-GR-XIII_1_1-p1
       *> rules: [1985-GR-XIII.1.1-p1, 1985-GR-XIII.1.1-p2, 1985-GR-XIII.1.2.1-p2, 1985-GR-XIII.2.3.1-p1, 1985-GR-XIII.3.2.1-p1, 1985-GR-XIII.3.4.1-p1]
       *> accept: [85]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §1985:XIII.1.1 p1; §1985:XIII.1.1 p2; §1985:XIII.1.2.1 p2;

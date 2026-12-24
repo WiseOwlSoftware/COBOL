@@ -2,6 +2,7 @@
       *> id: pb5083-debug-perform-loop
       *> rules: []
       *> accept: [85]
+      *> requires: [use-for-debugging-removed-2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB5083. X3.23-1985 USE FOR DEBUGGING general rule 20: "If

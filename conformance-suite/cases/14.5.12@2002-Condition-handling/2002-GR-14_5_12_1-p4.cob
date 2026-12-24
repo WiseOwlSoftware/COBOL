@@ -4,7 +4,7 @@
       *>    2014-GR-14.7.4-2, 2014-GR-14.7.4-L3.2,
       *>    2014-GR-14.6.12.1.5-T14.116]
       *> accept: [2002, 2014]
-      *> requires: [2014-A.3-40]
+      *> requires: [A.3-46]
       *> source-format: fixed
       *>---
       *> §2002:14.5.12.1 p4 (Condition handling). An output test: the

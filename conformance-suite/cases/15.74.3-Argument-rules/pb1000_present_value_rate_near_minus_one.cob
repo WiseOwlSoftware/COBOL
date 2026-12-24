@@ -3,6 +3,7 @@
       *> rules: [AR-15.74.3-2, RV-15.74.4-1, 1989-AR-A.2.34.3-2,
       *>    1989-RV-A.2.34.4-1]
       *> accept: [85, 2002]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> kb/Work PB1000 - PRESENT-VALUE of a LEGAL rate whose binary64 image is the ILLEGAL -1.

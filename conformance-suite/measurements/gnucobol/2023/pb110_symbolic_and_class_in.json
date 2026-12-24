@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 8.3.3.6-Figurative-constant-values", "cause": "gnucobol-nonconformance", "citation": "§2023:12.3.7.4 GR12a"}
+{"verdict": "FAIL", "bucket": "output: 8.3.3.6-Figurative-constant-values", "cause": "gnucobol-nonconformance", "citation": "§2023:12.3.7.4 GR12a", "defects": ["PB8635"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 8.3.3.6-Figurative-constant-values"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 8.3.3.6-Figurative-constant-values"}}}

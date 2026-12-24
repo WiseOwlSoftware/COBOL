@@ -2,7 +2,7 @@
       *> id: 2002-SR-14_8_35_2-15
       *> rules: [2002-SR-14.8.35.2-15]
       *> accept: [2002]
-      *> requires: [2002-B.3-1, 2002-B.3-2]
+      *> requires: [A.4.2]
       *> source-format: fixed
       *>---
       *> §2002:14.8.35.2 SR15 (SET statement). An output test: the

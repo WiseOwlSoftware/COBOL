@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: duplicate VALUE clause", "cause": "gnucobol-nonconformance", "citation": "§2002:13.16.55.3 GR3"}
+{"verdict": "FAIL", "bucket": "compile: duplicate VALUE clause", "cause": "gnucobol-nonconformance", "citation": "§2002:13.16.55.3 GR3", "defects": ["PB8939"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: duplicate VALUE clause"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "compile: duplicate VALUE clause"}}}

@@ -1713,7 +1713,7 @@ generated visitor. The façade is for the *binder*.
 The frontend already has the good pieces: `Diagnostics/DiagnosticDescriptor` (a typed
 `{Code, MessageTemplate}` record whose `Format` is the one composition of its message; every frontend descriptor is an
 error, so it declares no severity) and `DiagnosticDescriptors` (a registry:
-`COBOL0310`, `COBOL2072`, `CBL3620`, …) — `Diagnostics/DiagnosticDescriptors.cs`. This is exactly the
+`COBOL0310`, `COBOL2072`, `COBOL3620`, …) — `Diagnostics/DiagnosticDescriptors.cs`. This is exactly the
 model the *compiler* side lacks (its 163 codes are bare strings — the understandability-critique HIGH). The
 target:
 

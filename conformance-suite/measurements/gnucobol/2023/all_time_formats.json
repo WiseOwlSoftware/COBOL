@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 15.3.2-Time-formats", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "output: 15.3.2-Time-formats", "cause": "gnucobol-nonconformance", "citation": "§2023:15.3.2", "defects": ["PB4523"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 15.3.2-Time-formats"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 15.3.2-Time-formats"}}}

@@ -5,6 +5,7 @@
       *>     1985-SR-IX.4.5.3-5, 1985-SR-IX.4.6.3-1, 1985-SR-IX.4.9.3-1,
       *>     1985-GR-IX.4.9.4-2]
       *> accept: [85]
+      *> requires: [A.3-31, A.3-32, A.3-34, A.3-35, intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> §1985:IX.4.4.3 SR1 (the EXTEND phrase only for a file in the

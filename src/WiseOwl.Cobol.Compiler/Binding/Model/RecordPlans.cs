@@ -62,7 +62,7 @@ internal static class RecordPlans
     public static string? UnplaceableReason(DataItem record) =>
         !IsWholeItem(record) && (RecordLayout.IsVariableLengthRecord(record)
             || DataItem.SelfAndDescendantsOf(record).Any(d => d.OccursSpec is { IsDynamic: true } || d.IsDynamicTable))
-            ? "holds a dynamic-length item or a dynamic-capacity table, whose items have no fixed place in the record" : null;
+            ? "holds an item whose length or number of occurrences varies as the program runs, so its items have no fixed place in the record" : null;
 
     /// <summary>Whether every elementary item of the entry is described with usage display, so that an alphabet converting "each data item described with
     /// usage display" (§2023:13.18.13.4 GR4) converts the record whole.</summary>

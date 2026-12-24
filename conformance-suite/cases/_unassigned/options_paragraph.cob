@@ -2,7 +2,7 @@
 *> id: options_paragraph
 *> rules: []
 *> accept: [2014]
-*> requires: [2014-A.3-4, 2014-A.4.2]
+*> requires: [A.3-9, arithmetic-standard-2002]
 *> source-format: free
 *> portable: unverified
 *>---
