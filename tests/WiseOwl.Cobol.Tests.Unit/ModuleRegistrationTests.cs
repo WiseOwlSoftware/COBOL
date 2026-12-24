@@ -145,15 +145,16 @@ public sealed class ModuleRegistrationTests
         Assert.False(Located(table, "P8493B"));
     }
 
-    [Fact]   // A module that is not deployed is left to the statement that needs it; one whose registration cannot be read is refused.
-    public void AReferenceThatCannotBeLoaded_IsLeftToItsStatement_AndOneWithNoReadableRegistrationIsRefused()
+    [Theory]   // The report of a missing assembly is a module's absence only when it is an assembly the module's own code names (ModuleNotDeployedTests); any other fault of the reference refuses the module.
+    [InlineData(true)]
+    [InlineData(false)]
+    public void AReferenceWhoseModuleCannotBeAsked_RefusesTheModule_AndSaysWhy(bool missing)
     {
         var table = new RunUnit().Programs;
-        table.RegisterModule("Cobol.RM.__CobolModule", Current, RuntimeAbi.CallAbi, Registrar(table, null, ("P8493M", false)), [() => throw new FileNotFoundException("K")]);
-        Assert.True(Located(table, "P8493M"));
+        Action reference = missing ? static () => throw new FileNotFoundException("no such file", "Elsewhere") : static () => throw new MissingMethodException("no such member");
         var e = Assert.Throws<CobolCallException>(() => table.RegisterModule("Cobol.RN.__CobolModule", Current, RuntimeAbi.CallAbi,
-            Registrar(table, null, ("P8493N", false)), [() => throw new MissingMethodException("no such member")]));
-        Assert.Contains("no such member", e.Message, StringComparison.Ordinal);
+            Registrar(table, null, ("P8493N", false)), [reference]));
+        Assert.Contains(missing ? "no such file" : "no such member", e.Message, StringComparison.Ordinal);
         Assert.False(Located(table, "P8493N"));
     }
 

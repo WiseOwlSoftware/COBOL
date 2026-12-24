@@ -26,9 +26,17 @@ internal sealed class ProgramCatalog(RunUnit owner)
     /// type of (<see cref="Admit"/>): a registered module, and one reached only through its classes and interfaces, which is
     /// never registered.</summary>
     private readonly HashSet<string> _admitted = new(StringComparer.Ordinal);
-    /// <summary>The modules the running <see cref="Admit"/> walk has reached, or null when none runs: while it is not null, a
-    /// module's <see cref="RegisterModule"/> asks for its admission alone.</summary>
-    private HashSet<string>? _admitting;
+    /// <summary>The running <see cref="Admit"/> walk, or null when none runs: while it is not null, a module's
+    /// <see cref="RegisterModule"/> asks for its admission alone.</summary>
+    private AdmissionWalk? _admitting;
+
+    /// <summary>One walk over a module and the modules whose types it names, in turn: the registrar full names it has reached, and
+    /// each module that is not found, with the module that names it.</summary>
+    private sealed class AdmissionWalk
+    {
+        public HashSet<string> Modules { get; } = new(StringComparer.Ordinal);
+        public List<(System.Reflection.Assembly Requirer, System.IO.FileNotFoundException Report)> Missing { get; } = [];
+    }
     /// <summary>The module <see cref="RegisterModule"/> is registering now, and the nodes its registrar has
     /// registered so far: committed together, or not at all.</summary>
     private (string Module, List<ProgramNode> Nodes, Dictionary<string, ProgramNode> ByPath)? _staging;
@@ -115,10 +123,15 @@ internal sealed class ProgramCatalog(RunUnit owner)
         if (_modules.Contains(registrar)) return;
         // The walk's modules are admitted together, when it ends: modules may name each other's classes, so one that was
         // accepted on the way to a refused one is not accepted yet.
-        var walk = _admitting = new HashSet<string>(StringComparer.Ordinal);
+        var walk = _admitting = new AdmissionWalk();
         try { Admit(walk, registrar, runtimeVersion, callAbi, references); }
         finally { _admitting = null; }
-        _admitted.UnionWith(walk);
+        // A module that is not deployed has no version to refuse, and only a statement that executes one of its methods needs it
+        // (ISO §2023:14.9.23.4 GR7b): from here on the CLR finds its stand-in. An application that composes its run unit itself
+        // was linked with every module it names (DESIGN-external-repository §15.5), and the switch removes this code from it.
+        if (RuntimeFeatures.DynamicProbe && walk.Missing.Count > 0 && ModuleStandIns.Supply(walk.Missing) is { } problem)
+            throw new CobolCallException($"module {registrar} cannot run in this run unit: {problem} ({NotLocatedRule})", "EC-PROGRAM-NOT-FOUND");
+        _admitted.UnionWith(walk.Modules);
         if (_staging is { } busy)
             throw new InvalidOperationException(
                 $"module {registrar} registered while module {busy.Module} is registering: a registrar registers only its own units");
@@ -141,18 +154,22 @@ internal sealed class ProgramCatalog(RunUnit owner)
     /// a module compiled for another layout would run unchecked (DESIGN-external-repository §15.4). Each of
     /// <paramref name="references"/> is that module's own registration member, which states the versions it was compiled with
     /// and, while the walk runs, registers nothing.</summary>
-    private void Admit(HashSet<string> walk, string registrar, string runtimeVersion, int callAbi, Action[] references)
+    private void Admit(AdmissionWalk walk, string registrar, string runtimeVersion, int callAbi, Action[] references)
     {
-        if (_admitted.Contains(registrar) || !walk.Add(registrar)) return;
+        if (_admitted.Contains(registrar) || !walk.Modules.Add(registrar)) return;
         if (RuntimeAbi.Skew(runtimeVersion, callAbi) is { } skew)
             throw new CobolCallException($"module {registrar} cannot run in this run unit: {skew} ({NotLocatedRule})",
                 "EC-PROGRAM-NOT-FOUND");
         foreach (var reference in references)
         {
             try { reference(); }
-            // A module that is not deployed has no version to refuse, and nothing of it can run: the statement that needs it
-            // reports that it is not available, if one is executed (ISO §2023:14.9.23.4 GR7b).
-            catch (System.IO.FileNotFoundException) { }
+            catch (System.IO.FileNotFoundException e) { walk.Missing.Add((reference.Method.Module.Assembly, e)); }
+            // An earlier registration in this process met the absent module, and its stand-in holds what every module deployed then names.
+            catch (ModuleStandIns.ReachedException e)
+            {
+                if (ModuleStandIns.Refusal(e.Id, reference.Method.Module.Assembly) is { } unserved)
+                    throw new CobolCallException($"module {registrar} cannot run in this run unit: {unserved} ({NotLocatedRule})", "EC-PROGRAM-NOT-FOUND");
+            }
             catch (Exception e) when (CodeLoadFaults.IsCodeLoadFailure(e))
             {
                 throw new CobolCallException($"module {registrar} cannot run in this run unit: a module whose type it names has no "
@@ -160,6 +177,14 @@ internal sealed class ProgramCatalog(RunUnit owner)
             }
         }
     }
+
+    /// <summary>What a member of the stand-in <paramref name="standIn"/> throws (<see cref="ModuleStandIn"/>). While a walk runs it is the module's
+    /// registration member that is asked, and the answer is that the module is absent. Otherwise a statement executes a method of the module,
+    /// or creates an object of a class derived from one of its classes: "If the method is not found or the resources necessary to execute the
+    /// method are not available, the EC-OO-METHOD exception condition is set to exist" (ISO §2023:14.9.23.4 GR7b).</summary>
+    public Exception ModuleNotAvailable(int standIn) => _admitting is not null
+        ? new ModuleStandIns.ReachedException(standIn)
+        : owner.Exceptions.OoMethodViolation($"{ModuleStandIns.NotAvailable(standIn)}, so no method and no object of its classes is available (ISO §2023:14.9.23.4 GR7b)");
 
     /// <summary>Run the module's registrar into a staging list: the units it registers, committed together or not at all.</summary>
     private List<ProgramNode> Stage(string registrar, Action register)
