@@ -29,7 +29,8 @@ back end. Do not repeat that run locally. Before a push, on the built merged tre
 2. **Changed suite cases** on `csharp`, `cecil` and `srm` (`WISEOWL_COBOL_BACKEND`), when the change touches code generation,
    the runtime or the cases.
 3. **The static checks**, side by side: `python conformance-suite/harness/generate.py --check`, `python scripts/doc_audits.py
-   --check`, `python scripts/spec/work.py check`, `python scripts/spec/audit_witness_loss.py --check`. CI's merge queue does not
+   --check`, `python scripts/spec/work.py check`, `python scripts/spec/audit_witness_loss.py --check`. When a file of
+   `conformance-suite/harness/` changed, also `python conformance-suite/harness/generate.py --self-test`. CI's merge queue does not
    run `doc_audits.py` or `work.py check`, so these are the only run of those two.
 
 A change that can move many programs at once (the grammar, the preprocessor, a shared lowering) takes a wider filter: every
