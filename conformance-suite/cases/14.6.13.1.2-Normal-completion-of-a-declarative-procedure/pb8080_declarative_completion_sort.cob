@@ -3,6 +3,7 @@
 *> rules: [GR-14.6.13.1.2-1, GR-14.9.40.4-17, 2014-GR-14.6.12.1.1-1,
 *>    2014-GR-14.9.36.3-17, 2002-GR-14.5.12.1.1-1, 2002-GR-14.8.36.3-16]
 *> accept: {from: 2002}
+*> requires: [A.3-46]
 *> source-format: free
 *> portable: unverified
 *>---
@@ -42,6 +43,9 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB8080S.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT S ASSIGN TO "PB8080S.TMP".
@@ -51,6 +55,7 @@
        01 SR PIC X.
        WORKING-STORAGE SECTION.
        01 LEG PIC 9.
+       01 LEG-X PIC X.
        01 N PIC 9 VALUE 9.
        01 E PIC X.
        >>TURN EC-USER-PLAIN EC-USER-SIZE EC-USER-CALL EC-USER-OFF EC-SIZE-TRUNCATION CHECKING ON
@@ -59,36 +64,38 @@
        D-PLAIN SECTION.
            USE AFTER EXCEPTION CONDITION EC-USER-PLAIN.
        D-PLAIN-1.
-           DISPLAY "L" LEG " USE".
+           DISPLAY "L" LEG-X " USE".
        D-SIZE SECTION.
            USE AFTER EXCEPTION CONDITION EC-USER-SIZE.
        D-SIZE-1.
            ADD 1 TO N
-               ON SIZE ERROR DISPLAY "L" LEG " SIZE ERROR PHRASE"
+               ON SIZE ERROR DISPLAY "L" LEG-X " SIZE ERROR PHRASE"
            END-ADD.
-           DISPLAY "L" LEG " USE END".
+           DISPLAY "L" LEG-X " USE END".
        D-CALL SECTION.
            USE AFTER EXCEPTION CONDITION EC-USER-CALL.
        D-CALL-1.
            CALL "PB8080SUB".
-           DISPLAY "L" LEG " USE END".
+           DISPLAY "L" LEG-X " USE END".
        >>TURN EC-SIZE-TRUNCATION CHECKING OFF
        D-OFF SECTION.
            USE AFTER EXCEPTION CONDITION EC-USER-OFF.
        D-OFF-1.
            ADD 1 TO N
-               ON SIZE ERROR DISPLAY "L" LEG " SIZE ERROR PHRASE"
+               ON SIZE ERROR DISPLAY "L" LEG-X " SIZE ERROR PHRASE"
            END-ADD.
-           DISPLAY "L" LEG " USE END".
+           DISPLAY "L" LEG-X " USE END".
        END DECLARATIVES.
        M SECTION.
        M-1.
            PERFORM VARYING LEG FROM 1 BY 1 UNTIL LEG > 4
+               MOVE LEG TO LEG-X
                MOVE "N" TO E
                SORT S ON ASCENDING KEY SR
+                   COLLATING SEQUENCE IS ISO-SEQ
                    INPUT PROCEDURE IS INP
                    OUTPUT PROCEDURE IS OUTP
-               DISPLAY "L" LEG " AFTER SORT"
+               DISPLAY "L" LEG-X " AFTER SORT"
            END-PERFORM.
            STOP RUN.
        INP SECTION.
@@ -101,7 +108,7 @@
                WHEN 3 RAISE EXCEPTION EC-USER-CALL
                WHEN 4 RAISE EXCEPTION EC-USER-OFF
            END-EVALUATE.
-           DISPLAY "L" LEG " INPUT GOES ON".
+           DISPLAY "L" LEG-X " INPUT GOES ON".
            MOVE "A" TO SR.
            RELEASE SR.
        OUTP SECTION.
@@ -109,7 +116,7 @@
            PERFORM UNTIL E = "Y"
                RETURN S
                    AT END MOVE "Y" TO E
-                   NOT AT END DISPLAY "L" LEG " RECORD " SR
+                   NOT AT END DISPLAY "L" LEG-X " RECORD " SR
                END-RETURN
            END-PERFORM.
        END PROGRAM PB8080S.

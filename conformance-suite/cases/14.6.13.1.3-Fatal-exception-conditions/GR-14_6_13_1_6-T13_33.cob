@@ -3,7 +3,6 @@
       *> rules: [GR-14.6.13.1.3-5, GR-14.6.13.1.6-T13.33]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.6.13.1.3. EC-FLOW-GLOBAL-EXIT is fatal: its
       *> declarative completes and the run unit ends. An output test:

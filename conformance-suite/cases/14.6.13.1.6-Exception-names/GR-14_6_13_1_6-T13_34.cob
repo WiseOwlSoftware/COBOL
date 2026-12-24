@@ -2,6 +2,7 @@
       *> id: GR-14_6_13_1_6-T13_34
       *> rules: [GR-14.6.13.1.6-T13.34]
       *> accept: {from: 2023}
+      *> requires: [A.3-46]
       *> source-format: fixed
       *> portable: unverified
       *>---
@@ -9,7 +10,10 @@
       *> GOBACK | Fatal | GOBACK in a global declarative"
       *> A GOBACK out of a GLOBAL declarative sets the fatal
       *> condition: its declarative runs and the run ends before NOT
-      *> REACHED and BACK IN MAIN.
+      *> REACHED and BACK IN MAIN. The global declarative runs for the
+      *> at end condition (I-O status 10) of a file that holds no
+      *> record. Fails if the GOBACK returns: BACK IN MAIN prints and
+      *> CAUGHT does not.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MAIN18-F2.
        PROCEDURE DIVISION.
@@ -52,6 +56,9 @@
        MAIN SECTION.
        M1.
            DISPLAY "START"
+           OPEN OUTPUT F1
+           CLOSE F1
+           OPEN INPUT F1
            READ F1
            DISPLAY "NOT REACHED"
            GOBACK.
