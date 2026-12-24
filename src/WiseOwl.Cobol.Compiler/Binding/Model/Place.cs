@@ -349,14 +349,14 @@ public sealed record RedefViewPlace(AccessPath Backing, Position Offset, int Wid
     /// <see cref="WindowScope.ViewOf"/>, and CORRESPONDING walks that cursor.
     /// <para>The law: a member's window starts at <paramref name="byteOffset"/> characters into the class
     /// backing, or — when the member is a bit item, whose positions §2023:13.18.44.4 GR1 and §2023:8.5.1.6.3 both count in
-    /// BITS — at <c>8 × (the caller's RUNTIME byte displacement) + <see cref="DataItem.ClassBitOffset"/> +
+    /// BITS — at <c>the caller's RUNTIME displacement in bits + <see cref="DataItem.ClassBitOffset"/> +
     /// Σ (index − 1) × the per-occurrence bit extent</c>. The displacement is passed separately from the byte
     /// expression because the item's own in-class position is already carried in bits by
     /// <see cref="DataItem.ClassBitOffset"/> — re-deriving it from the byte expression would round a sub-byte
     /// member down to its containing byte.</para></summary>
-    /// <param name="runtimeByteDisplacement">The part of <paramref name="byteOffset"/> that is NOT the item's
-    /// own static in-class offset — a BASED class's pointer displacement, or an enclosing cursor's hoisted
-    /// offset. Null when the window is at a compile-time-known position.</param>
+    /// <param name="runtimeBitDisplacement">How many bits past its static in-class position the window lies, apart from
+    /// <paramref name="occursBitTerms"/> — a BASED class's pointer displacement (<see cref="BitsOfBytes"/>), or what the window a group
+    /// cursor was entered at is displaced by (<see cref="FirstBit"/>). Null when there is none.</param>
     /// <param name="occursBitTerms">The <c>(index − 1) × bits</c> terms for each OCCURS level crossed WITHIN
     /// the class, already in bit units (<see cref="BitLayout.StrideBits"/> per level). Null or empty when none.</param>
     /// <param name="cell">The structural path to the class's backing <c>StorageCell</c> — supplied only by the
@@ -369,7 +369,7 @@ public sealed record RedefViewPlace(AccessPath Backing, Position Offset, int Wid
     /// variable-length group's first component are numbered by. Null when no table level displaces it: the
     /// item's own <see cref="DataItem.ClassDynOrdinal"/>.</param>
     public static RedefViewPlace For(AccessPath backing, DataItem item, Position byteOffset,
-                                     Position? runtimeByteDisplacement = null, IReadOnlyList<OffsetTerm>? occursBitTerms = null,
+                                     Position? runtimeBitDisplacement = null, IReadOnlyList<OffsetTerm>? occursBitTerms = null,
                                      AccessPath? cell = null, Position? dynOrdinal = null)
     {
         // ⛔ THE WINDOW IS THE MEMBER'S STORAGE EXTENT, NOT ITS CHARACTER-POSITION COUNT.
@@ -415,18 +415,15 @@ public sealed record RedefViewPlace(AccessPath Backing, Position Offset, int Wid
         if (NationalWindow.WindowPositionsOf(item) is { } positions)
             return window with { Coding = new NationalWindow(positions) };
         if (!BitLayout.IsBitItem(item)) return window;
-        // 8 × (the runtime byte displacement) + the member's static in-class bit offset, then the in-class levels.
+        // The runtime displacement + the member's static in-class bit offset, then the in-class levels.
         // A dynamic-capacity table referenced by its subscript IS its element, at offset zero of the element cell -
         // the same law ReferenceResolver gives the BYTE origin (`item.IsDynamicTable ? 0 : item.ClassOffset`); the bit
         // arm lacked it, so a table of USAGE BIT elements beside other members of a cell-backed (EXTERNAL / BASED)
         // group was read and written at its reservation's bit in the PARENT scope, past its own one-byte cell.
         Position classBit = new PositionConstant(item.IsDynamicTable ? 0 : item.ClassBitOffset);
-        Position at = runtimeByteDisplacement is null
+        Position at = runtimeBitDisplacement is null
             ? classBit
-            : new PositionBinary(
-                new PositionBinary(new PositionConstant(BitLayout.BitsPerCharacter), PositionOperator.Multiply,
-                                   new PositionGroup(runtimeByteDisplacement)),
-                PositionOperator.Add, classBit);
+            : new PositionBinary(runtimeBitDisplacement, PositionOperator.Add, classBit);
         occursBitTerms ??= [];
         return window with
         {
@@ -436,6 +433,18 @@ public sealed record RedefViewPlace(AccessPath Backing, Position Offset, int Wid
             },
         };
     }
+
+    /// <summary>⛔ THE ONE ANSWER TO "AT WHICH BIT OF THE BACKING DOES THIS WINDOW START": a bit window's own position, else the first bit of the
+    /// byte the window starts at. The byte <see cref="Offset"/> of a bit window cannot say, for its table levels stride whole bytes and the
+    /// occurrences of a bit item follow one another at the next bit position (§2023:8.5.1.6.3).</summary>
+    public Position FirstBit => Bit?.Offset ?? BitsOfBytes(Offset);
+
+    /// <summary>The bits the window covers from <see cref="FirstBit"/>.</summary>
+    public int BitExtent => Bit?.Bits ?? Width * BitLayout.BitsPerCharacter;
+
+    /// <summary>A position or displacement counted in bytes, counted in bits.</summary>
+    public static Position BitsOfBytes(Position bytes) =>
+        new PositionBinary(new PositionConstant(BitLayout.BitsPerCharacter), PositionOperator.Multiply, new PositionGroup(bytes));
 
     /// <inheritdoc/>
     public override PicInfo? Pic => ViewItem.Pic;
@@ -635,6 +644,11 @@ public static class CellComponents
     /// <summary>True when <paramref name="item"/> is a component of its scope.</summary>
     public static bool IsComponent(DataItem item) => DynSlotWindow.CarriedBySlot(item) || item.IsDynamicTable;
 
+    /// <summary>⛔ THE ONE STATEMENT OF WHAT A COMPONENT IS TO THE RUN TIME: the storage width of a dynamic-capacity table's element, zero
+    /// when each of its items is of variable length, and <c>CellGroupShape.DynamicLengthItem</c> for a dynamic-length item.</summary>
+    public static int TableWidthOf(DataItem component) =>
+        component.IsDynamicTable ? component.ByteWidth : CellGroupShape.DynamicLengthItem;
+
     /// <summary>How many components ONE occurrence of <paramref name="item"/> holds in its scope — the stride a
     /// subscript of a fixed table level displaces a component ordinal by. A component counts one (a table's own
     /// elements hold theirs in the element cells); a group, the sum over its storage children, each times its
@@ -666,7 +680,7 @@ public static class CellComponents
     /// <summary>⛔ THE ONE CONSTRUCTION OF A SCOPE'S WINDOW SHAPE (<c>CellGroupShape</c>): the fixed
     /// run's width, and for each component of <paramref name="group"/> — enumerated by <paramref name="walk"/>, <see cref="Of"/>
     /// for an item a storage class holds or <see cref="InLayout"/> for a description none holds — its position, its table
-    /// element width (0 for a dynamic-length item), its maximum, its layout code and, for a dynamic-capacity table whose elements are
+    /// element width (<see cref="TableWidthOf"/>), its maximum, its layout code and, for a dynamic-capacity table whose elements are
     /// themselves variable-length groups, the element's own shape one scope down. Null for a scope with no component.</summary>
     public static CellGroupShape? ShapeOf(DataItem group,
         Func<DataItem, IEnumerable<(DataItem Item, int At, Subscripts Fixed)>> walk)
@@ -674,7 +688,7 @@ public static class CellComponents
         var parts = walk(group).ToList();
         return parts.Count == 0 ? null
             : new CellGroupShape(group.ByteWidth, parts.Select(p => p.At).ToArray(),
-                parts.Select(p => p.Item.IsDynamicTable ? p.Item.ByteWidth : 0).ToArray(),
+                parts.Select(p => TableWidthOf(p.Item)).ToArray(),
                 parts.Select(p => p.Item.SlotMaxSize).ToArray(),
                 parts.Select(p => RecordLayout.LayoutCodeOf(p.Item)).ToArray(),
                 parts.Select(p => p.Item.IsDynamicTable && p.Item.IsGroup ? ShapeOf(p.Item, walk) : null).ToArray());
@@ -710,7 +724,7 @@ public static class CellComponents
 /// CELL-BACKED class with variable-length components under it (<see cref="CellComponents"/>). Its window is
 /// <see cref="RedefViewPlace.Width"/> bytes of its scope's backing from the window's offset, in which each component
 /// sits at <paramref name="DynFixedAt"/> (relative to the group): a dynamic-length item occupying nothing, a
-/// dynamic-capacity table reserving its one-element extent <paramref name="DynTable"/> (0 for a dynamic-length item).
+/// dynamic-capacity table reserving its one-element extent <paramref name="DynTable"/> (<see cref="CellComponents.TableWidthOf"/>).
 /// The components are the cell's slots <paramref name="DynBase"/> onward (a typed position, the
 /// first ordinal), with maximum sizes <paramref name="DynMax"/> (a table's in occurrences, a dynamic-length item's in
 /// the image characters of its slot: <c>DataItem.SlotMaxSize</c>, twice its LIMIT for a national item), each laid out in
@@ -750,7 +764,7 @@ public sealed record VarGroupWindow(AccessPath Cell, Position DynBase, IReadOnly
                 parts.Select(p => p.At).ToList(),
                 parts.Select(p => p.Item.SlotMaxSize).ToList(),
                 parts.Select(p => RecordLayout.LayoutCodeOf(p.Item)).ToList(),
-                parts.Select(p => p.Item.IsDynamicTable ? p.Item.ByteWidth : 0).ToList(),
+                parts.Select(p => CellComponents.TableWidthOf(p.Item)).ToList(),
                 OdoOf(group),
                 parts.Select(p => p.Item.IsDynamicTable ? ElementShapeOf(p.Item) : null).ToList());
     }

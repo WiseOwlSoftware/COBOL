@@ -37,7 +37,7 @@ internal static class ValueClauseImage
         if (pic.LocaleEdit is not null) return null;
         if (raw.StartsWith('"') || raw.StartsWith('\'')) return null;
         bool zeroFigurative = FigurativeConstants.Classify(raw).Kind == 'Z';
-        if (zeroFigurative && dialectLevel < 2023) return null;
+        if (zeroFigurative && !DialectBehaviors.IsActive(DialectBehavior.NumericEditedValueZeroIsEdited, dialectLevel)) return null;
         if (pic.IsFloatEdited)
         {
             // ONE parse of the literal: its significand and power of ten are the operands.

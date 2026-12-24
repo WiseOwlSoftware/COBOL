@@ -1,7 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using System.Text.RegularExpressions;
-using WiseOwl.Cobol.Tests.Shared;
+using WiseOwl.Cobol.Compiler.Binding;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
@@ -23,19 +22,6 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// </summary>
 public sealed class FunctionRefModSr6SweepTests
 {
-    private static readonly Regex Row = new(
-        "Add\\(new\\(\"(?<n>[A-Z0-9-]+)\",\\s*IntrinsicType\\.\\w+,\\s*IntrinsicArity\\.\\w+,"
-        + "\\s*(?<min>[-\\w]+),\\s*(?<max>[-\\w]+),",
-        RegexOptions.Compiled);
-
-    private static List<(string Name, int Min, string Max)> CatalogRows()
-    {
-        string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "IntrinsicCatalog.cs"));
-        var rows = Row.Matches(src).Select(m => (m.Groups["n"].Value, int.Parse(m.Groups["min"].Value), m.Groups["max"].Value)).ToList();
-        Assert.True(rows.Count >= 79, $"only {rows.Count} catalog rows parsed — the Add(new(...)) shape changed; fix the regex.");
-        return rows;
-    }
-
     private static string Program(string pid, string repository, string statement) => $$"""
                IDENTIFICATION DIVISION.
                PROGRAM-ID. {{pid}}.
@@ -53,10 +39,10 @@ public sealed class FunctionRefModSr6SweepTests
         """;
 
     public static IEnumerable<object[]> ArgumentPermittingFunctions() =>
-        CatalogRows().Where(r => r.Max != "0").Select(r => new object[] { r.Name });
+        IntrinsicCatalog.All.Where(sig => sig.MaxArgs != 0).Select(sig => new object[] { sig.Name });
 
     public static IEnumerable<object[]> ZeroArgumentFunctions() =>
-        CatalogRows().Where(r => r.Max == "0").Select(r => new object[] { r.Name });
+        IntrinsicCatalog.All.Where(sig => sig.MaxArgs == 0).Select(sig => new object[] { sig.Name });
 
     /// <summary>The FUNCTION-keyword form: <c>MOVE FUNCTION name (1:4) TO T4</c> — SR6/SR8, COBOL1543, and NOT
     /// the arity error (1504) that a bind-before-SR6 ordering produces.</summary>

@@ -148,12 +148,10 @@ public sealed class ListingOutcomeTests : IDisposable
 
     /// <summary>
     /// The listed pass of a failed parse (DESIGN-listing.md section 4.4): a <c>&gt;&gt;SOURCE FORMAT IS
-    /// FREE</c> in an exception-checking PERFORM's WHEN phrase and a syntax error after END-PERFORM. The first pass reads the
-    /// lines after the directive in free form and fails; its recovered tree places §2023:14.9.28.4 GR14's implicit POP before
-    /// END-PERFORM, so the front end re-runs speculatively with the fixed form restored there, fails again on the program's own
-    /// error, and reports the FIRST pass's diagnostics. The listing describes that same pass: the lines after the directive are
-    /// listed in the form the reported pass read them in (free), not the re-run's (fixed from END-PERFORM on), and the line the
-    /// reported syntax error names is a listed line holding the offending word.
+    /// FREE</c> in an exception-checking PERFORM's WHEN phrase and a syntax error after END-PERFORM. §2023:14.9.28.4 GR14 places an
+    /// implicit POP ALL immediately before the END-PERFORM phrase, so only the lines between the directive and END-PERFORM are free
+    /// form. The pass that reads them so is the one whose diagnostics are reported, and the listing describes that same pass: the
+    /// line the reported syntax error names is a listed line holding the offending word.
     /// </summary>
     [Fact]
     public void AFailedParse_ListsThePassWhoseDiagnosticsAreReported()
@@ -175,15 +173,16 @@ public sealed class ListingOutcomeTests : IDisposable
         string source = Source(string.Join("\n", lines));
         var result = Compile(new CompilerDriver.Options(source, EditionInfo.Latest, Path.Combine(_dir, "outcome.dll"), Listing: new ListingRequest()));
         Assert.Equal(CompilerDriver.Outcome.FrontendError, result.Status);
-        // The reported diagnostics are the first pass's: the program's own error, named.
+        // The reported diagnostics name the program's own error.
         Assert.Contains(result.Errors, e => e.Contains("'FOO'", StringComparison.Ordinal));
 
         var listing = Assert.IsType<ListingDocument>(result.Listing);
         Assert.Equal(ListingOutcome.FrontendError, listing.Header.Outcome);
         Assert.Equal(lines.Length, listing.Lines.Count);
         int directive = Array.FindIndex(lines, l => l.Contains(">>SOURCE", StringComparison.Ordinal)) + 1;   // 1-based
+        int endPerform = Array.FindIndex(lines, l => l.Contains("END-PERFORM", StringComparison.Ordinal)) + 1;
         foreach (var line in listing.Lines)
-            Assert.Equal(line.FileLine > directive ? ListingLineForm.Free : ListingLineForm.Fixed, line.Form);
+            Assert.Equal(line.FileLine > directive && line.FileLine < endPerform ? ListingLineForm.Free : ListingLineForm.Fixed, line.Form);
         int foo = Array.FindIndex(lines, l => l.Contains("FOO", StringComparison.Ordinal)) + 1;
         Assert.Contains(result.Errors, e => e.Contains($"outcome.cob({foo},", StringComparison.Ordinal) && e.Contains("'FOO'", StringComparison.Ordinal));
         var fooLine = listing.Lines.Single(l => l.FileLine == foo);

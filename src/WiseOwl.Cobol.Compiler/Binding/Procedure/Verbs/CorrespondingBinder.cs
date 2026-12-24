@@ -83,7 +83,7 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
         // §1985:IV.4.3.8 as amended governs them: "any subscripting and reference modification are evaluated only once as the
         // first operation of the execution of that statement" (docs/conformance/3/D-CORR85.md). From 2002 every verb is
         // identified once, at the start (§2023:14.9.25.4 GR11, §2023:14.7.6).
-        bool perPair = verb is CorrVerb.Move && ctx.Edition.DialectLevel < 2002;
+        bool perPair = verb is CorrVerb.Move && !DialectBehaviors.IsActive(DialectBehavior.CorrespondingMoveIdentifiesOnce, ctx.Edition.DialectLevel);
         var identificationMark = host.Window.Mark;
         // Both groups are identified once, left to right (§2023:14.7.6, §2023:14.6.4 GR7); the values of their items are read by the pairs.
         var order = host.OperandOrder.Operands();

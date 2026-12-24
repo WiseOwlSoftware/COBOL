@@ -176,7 +176,7 @@ public sealed class LogicalLineBuilderTests
         Assert.DoesNotContain("COBOL2687", Codes(Normalize(open + "\n000200-    \"CD\".\n", InitialReferenceFormat.Fixed, 2002).Bag));
     }
 
-    [Theory] // §2023:6.3.5 SR2: "National literals may be continued only with a floating literal continuation indicator."
+    [Theory] // §2023:6.3.5 p5: "National literals may be continued only with a floating literal continuation indicator."
     [InlineData("N\"", true)]
     [InlineData("NX\"", true)]
     [InlineData("\"", false)]
@@ -190,7 +190,7 @@ public sealed class LogicalLineBuilderTests
         Assert.Equal(diagnosed, Codes(bag).Contains("COBOL2685"));
     }
 
-    [Theory] // §2023:6.3.5 SR2: the join must not SPELL a multiple-character separator, invocation operator or indicator.
+    [Theory] // §2023:6.3.5 p6: the join must not SPELL a multiple-character separator, invocation operator or indicator.
     [InlineData("000100     REPLACE =\n000200-    =A== BY ==B==.\n", "COBOL2688")]
     [InlineData("000100     INVOKE X :\n000200-    :M.\n", "COBOL2688")]
     [InlineData("000100     MOVE A TO X *\n000200-    > c\n", "COBOL2496")]
@@ -642,7 +642,7 @@ public sealed class LogicalLineBuilderTests
     private static string ToMarginR(string sequence, string indicator, string prefix, char fill)
         => sequence + indicator + prefix + new string(fill, 65 - prefix.Length);
 
-    [Fact] // §2023:6.3.5 SR2 "Comment lines and blank lines may be interspersed among lines containing the parts of a literal": a
+    [Fact] // §2023:6.3.5 p7 "Comment lines and blank lines may be interspersed among lines containing the parts of a literal": a
            // debugging line is a comment line unless the program says WITH DEBUGGING MODE, so the continuation line after it
            // continues the literal the line BEFORE it left open (GnuCOBOL: the same, without -fdebugging-line).
     public void DebuggingLine_BetweenTheParts_OfAContinuedLiteral_LeavesTheContinuationToTheLiteral()
@@ -721,7 +721,7 @@ public sealed class LogicalLineBuilderTests
 
     [Theory] // the walk cannot know whether the debugging line is a comment (no WITH DEBUGGING MODE) or
              // source, so it NOTES the line it passed over, and the line is diagnosed (COBOL3473) only when the rewriter
-             // reports it as source - a source line is outside §2023:6.3.5 SR2: only comment lines and blank lines may be there.
+             // reports it as source - a source line is outside §2023:6.3.5 p7: only comment lines and blank lines may be there.
     [InlineData(false, false)]
     [InlineData(true, true)]
     public void DebuggingLine_PassedOverInALiteral_IsDiagnosedOnlyWhenItIsSource(bool isSource, bool diagnosed)

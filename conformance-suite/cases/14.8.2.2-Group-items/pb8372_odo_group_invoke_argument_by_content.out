@@ -1,0 +1,8 @@
+MX x2 12
+MB b2 110110
+MV dg2 12
+MF [dg12   ]
+MX x5 15
+MB b5 110110
+MV dg5 15
+MF [dg12345]

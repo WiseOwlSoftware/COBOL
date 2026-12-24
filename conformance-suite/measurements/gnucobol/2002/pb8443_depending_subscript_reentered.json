@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "compile: TYPEDEF STRONG is not implemented [-Wpending]", "cause": "unclassified"}

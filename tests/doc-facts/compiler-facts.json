@@ -85,6 +85,11 @@
       "changedIn": 2002
     },
     {
+      "id": "case-mapping-of-2023",
+      "vcrRow": "20",
+      "changedIn": 2023
+    },
+    {
       "id": "close-with-lock-locks-file-connector",
       "vcrRow": "7.70",
       "changedIn": 2002
@@ -107,6 +112,11 @@
     {
       "id": "control-footing-page-groups-see-prior-values",
       "vcrRow": "7.54",
+      "changedIn": 2002
+    },
+    {
+      "id": "corresponding-move-identifies-once",
+      "vcrRow": "7.155",
       "changedIn": 2002
     },
     {
@@ -142,6 +152,11 @@
     {
       "id": "exception-statement-is-63-characters",
       "vcrRow": "7.117",
+      "changedIn": 2023
+    },
+    {
+      "id": "fatal-exception-ends-declarative-abnormally",
+      "vcrRow": "7.157",
       "changedIn": 2023
     },
     {
@@ -310,6 +325,21 @@
       "changedIn": 2023
     },
     {
+      "id": "not-before-is-led-operator-joins-it",
+      "vcrRow": "7.74",
+      "changedIn": 2002
+    },
+    {
+      "id": "numeric-comparand-is-sized-in-digits",
+      "vcrRow": "7.158",
+      "changedIn": 2002
+    },
+    {
+      "id": "numeric-edited-value-zero-is-edited",
+      "vcrRow": "35",
+      "changedIn": 2023
+    },
+    {
       "id": "numval-c-currency-content-rules",
       "vcrRow": "7.62",
       "changedIn": 2002
@@ -323,6 +353,11 @@
       "id": "numval-spaces-before-first-digit-ignored",
       "vcrRow": "7.147",
       "changedIn": 2014
+    },
+    {
+      "id": "odo-record-past-maximum-is-unsuccessful",
+      "vcrRow": "7.156",
+      "changedIn": 2023
     },
     {
       "id": "page-footing-first-line-absolute",

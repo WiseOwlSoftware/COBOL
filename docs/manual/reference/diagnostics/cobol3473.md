@@ -15,10 +15,10 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `debugging-line-between-literal-parts`
-- **Rule:** ISO [§2023:6.3.5](../../../standard/2023/clause-6/#6-3-5) 2)
+- **Rule:** ISO [§2023:6.3.5 p7](../../../standard/2023/clause-6/#6-3-5-p7)
 - **At `--std 85`:** [§1985:IV.7.2.2](../../../standard/1985/section-iv/#iv-7-2-2)
 
-A debugging line (indicator D or &gt;&gt;D) stands between the parts of a continued literal. ISO [§2023:6.3.5](../../../standard/2023/clause-6/#6-3-5) 2): "Comment lines and blank lines may be interspersed among lines containing the parts of a literal" - a debugging line may not: under WITH DEBUGGING MODE it is source, and from COBOL-2002 on the parts of a literal are joined before a debugging line without that clause has the characteristics of a comment line. Move the debugging line out of the literal.
+A debugging line (indicator D or &gt;&gt;D) stands between the parts of a continued literal. ISO [§2023:6.3.5 p7](../../../standard/2023/clause-6/#6-3-5-p7): "Comment lines and blank lines may be interspersed among lines containing the parts of a literal" - a debugging line may not: under WITH DEBUGGING MODE it is source, and from COBOL-2002 on the parts of a literal are joined before a debugging line without that clause has the characteristics of a comment line. Move the debugging line out of the literal.
 <!-- /generated:summary -->
 
 ## Cause and fix

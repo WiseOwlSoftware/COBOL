@@ -3,6 +3,8 @@
 
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Editions.Intrinsics;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -13,10 +15,10 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// ⛔ WHICH FUNCTION ARGUMENTS ARITHMETIC IS STANDARD ROUNDS TO 31 DIGITS IS READ FROM THE STANDARD, NOT REMEMBERED.
 /// §2002:8.8.1.3.1.3 situation 2 (and §2014:8.8.1.3.1.3.1) rounds a standard intermediate data item that is the argument of a function
 /// "and there is no equivalent arithmetic expression defined for the rules of the function", so
-/// <see cref="IntrinsicCarrierRules.StandardArgumentKeepsAllDigits"/> must hold exactly the functions whose 2002 or 2014 definition
+/// <see cref="StandardArgument.KeepsAllDigits"/> must be the row of exactly the functions whose 2002 or 2014 definition
 /// gives one, plus the stated exceptions (SQRT's "argument-1 is not rounded", and situation 1's comparison among the arguments: MAX,
 /// MIN, ORD-MAX, ORD-MIN). This test reads chapter 15 of both editions' text and fails when a function gains or loses an equivalent
-/// arithmetic expression without the set following it.
+/// arithmetic expression without its row following it.
 /// </summary>
 [Trait("Sweep", "tree")]
 public sealed class StandardArgumentRoundingDriftTests
@@ -54,7 +56,8 @@ public sealed class StandardArgumentRoundingDriftTests
         Assert.True(eae02.Count > 20 && eae14.Count > 20, $"the chapter-15 reader found {eae02.Count} and {eae14.Count} functions");
         // SQRT's text names the equivalent arithmetic expression only to say it has none; it is an exception, not an EAE member.
         var expected = new SortedSet<string>(eae02.Union(eae14).Union(Exceptions), StringComparer.Ordinal);
-        Assert.Equal(expected, new SortedSet<string>(IntrinsicCarrierRules.StandardArgumentKeepsAllDigits, StringComparer.Ordinal));
+        Assert.Equal(expected, new SortedSet<string>(FunctionTable<NumericProfile?>.Functions
+            .Where(f => NumericProfiles.Of(f)?.StandardArgument is StandardArgument.KeepsAllDigits).Select(IntrinsicFunctionNames.NameOf), StringComparer.Ordinal));
         // The stated "not rounded" functions: SQRT in both editions, and INTEGER in 2002 alone, the one edition edge.
         Assert.Equal(["INTEGER", "SQRT"], notRounded02.Order(StringComparer.Ordinal));
         Assert.Equal(["SQRT"], notRounded14.Order(StringComparer.Ordinal));
@@ -63,10 +66,10 @@ public sealed class StandardArgumentRoundingDriftTests
     [Fact]
     public void IntegerKeepsItsArgumentAt2002_AndRoundsItFrom2014()
     {
-        Assert.False(IntrinsicCarrierRules.RoundsStandardArgument("INTEGER", 2002));
-        Assert.True(IntrinsicCarrierRules.RoundsStandardArgument("INTEGER", 2014));
+        Assert.False(IntrinsicCarrierRules.RoundsStandardArgument(IntrinsicFunction.Integer, 2002));
+        Assert.True(IntrinsicCarrierRules.RoundsStandardArgument(IntrinsicFunction.Integer, 2014));
         Assert.True(DialectBehaviors.IsActive(DialectBehavior.IntegerArgumentRoundedUnderStandardArithmetic, 2014));
-        Assert.True(IntrinsicCarrierRules.RoundsStandardArgument("DATE-OF-INTEGER", 2002));
-        Assert.False(IntrinsicCarrierRules.RoundsStandardArgument("INTEGER-PART", 2002));
+        Assert.True(IntrinsicCarrierRules.RoundsStandardArgument(IntrinsicFunction.DateOfInteger, 2002));
+        Assert.False(IntrinsicCarrierRules.RoundsStandardArgument(IntrinsicFunction.IntegerPart, 2002));
     }
 }

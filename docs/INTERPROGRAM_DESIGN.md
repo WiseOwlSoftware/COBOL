@@ -283,7 +283,7 @@ boundary carries three forms, not two:
 | any fixed-window character storage, a group included | `ManagedPointer<string>` — the record image | `CallArgumentNodes.BoundaryImage`/`BoundaryStore` |
 | a VARIABLE-LENGTH group | `ManagedPointer<CobolVarGroup>` | `PlaceTree.VarGroupImage`/`WriteVarGroupImage` |
 | a MANAGED SLOT — class pointer (data / program / function) or class object-reference | `ManagedPointer<ManagedPointer\|ProgramPointer\|FunctionPointer\|«class»?>` — the item's own `PicInfo.Carrier` | `PlaceTree.Read`/`Write` |
-| a boolean-expression-1 VALUE (§2023:14.9.4.2 Format 2 BY CONTENT) | `ManagedPointer<string>` — the §2023:8.8.2 bit-string value, taken at the largest boolean ITEM referenced (carried at run time — a slice or a function result can have a run-time length) | `BooleanRenderer.RenderAtItemWidth` (no place; `BoundCallArg.ContentBool`) |
+| a boolean-expression-1 VALUE (§2023:14.9.4.2 Format 2 BY CONTENT) | `ManagedPointer<string>` — the bit-string value, of the length §2023:8.8.2 gives the expression, a literal's positions counted (the item width of §2023:14.9.8.4 GR3 is COMPUTE's alone) | `BooleanRenderer.Node` (no place; `BoundCallArg.ContentBool`) |
 | an ADDRESS-IDENTIFIER argument (§2023:8.4.3.1.2 Format 9; §2023:14.9.4.3 SR3/SR4), in EVERY mode | `ManagedPointer<ManagedPointer>` (data arm, §2023:8.4.3.11) / `ManagedPointer<ProgramPointer>` (program arm, §2023:8.4.3.13) — a detached CELL holding the pointer value, never an accessor | `PtrEmitter.AddressOfText` / `ProgramRegistry.EntryOfArgument` (no place; `BoundCallArg.DataAddress` / `ProgramAddress`) |
 
 **THE ADDRESS-IDENTIFIER ARGUMENT.** §2023:14.9.4.3 SR3 admits "an address-identifier" as identifier-2
@@ -742,7 +742,12 @@ described as an occurs-depending group item passed by reference, the maximum len
 group item passed by content, the length of the argument is determined by the rules of the OCCURS clause for a
 sending data item." BY REFERENCE reads `CallArgumentNodes.BoundaryImage` (the whole allocation); BY CONTENT reads
 `CallArgumentNodes.ContentImage` — the §2023:13.18.38.4 GR8 current extent through `PlaceTree.SendingGroupImage` — at the
-CALL snapshot and at the INVOKE BY CONTENT arm alike. Golden `2002/pb965_odo_group_argument_length`.
+CALL snapshot and at the INVOKE BY CONTENT arm alike. Golden `2002/pb965_odo_group_argument_length`. A variable-length
+group that ends in such a table has the same two lengths: `PlaceTree.VarGroupBoundaryImage` by reference,
+`PlaceTree.VarGroupContentImage` by content (`pb8371_variable_group_odo_argument_by_content`,
+`pb8372_odo_group_invoke_argument_by_content`). The length of an image does not tell the count of occurrences that share
+bytes, so a BY CONTENT argument with a packed bit table states it (`CobolArg.Occurrences`, `CobolVarGroup.WithOccurrences`;
+`pb8334_packed_bit_table_argument_by_content`).
 
 `CobolVarGroup` is `(string Fixed, VarComponent[] Components)` and is the §2023:8.5.1.12 model itself, not an encoding:
 `Fixed` is the group's image with every variable-length component collapsed to nothing — the exact accounting
@@ -780,7 +785,7 @@ Tier-C loud rather than crossing. (A runtime-length item inside a DYNAMIC-CAPACI
 as a nested component; a FIXED-length group opposite it at the boundary converts through the pair's two shapes
 like any other, element by element; goldens `2014/pb2690_fixed_group_vlg_element_tables_call` and
 `_invoke`.) (An OCCURS DEPENDING table BESIDE a dynamic member, and a runtime-length item inside a FIXED-OCCURS
-element, cross: the former rides the carrier's fixed run at its **maximum** — §2023:14.8.2.2, "the
+element, cross: the former rides the carrier's fixed run, BY REFERENCE at its **maximum** — §2023:14.8.2.2, "the
 maximum length is used" — through `PlaceTree.VarGroupBoundaryImage`, the latter flattens `Occurs` times in place,
 `VarPartKind.NestedTable`; so does an OCCURS DEPENDING table whose ELEMENTS hold runtime-length items,
 `VarPartKind.OdoTable`: all `Max` occurrences' carriers flatten in place at a boundary, and the formal's atoms unroll

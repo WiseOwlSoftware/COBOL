@@ -26,6 +26,7 @@ public sealed class CopyProcessor(
     bool ccvsIndicators = false,   // the --nist column-7 conventions for library text too
     ImplicitFormatOps? implicitFormatOps = null,   // §2023:14.9.28.4 GR14's implicit PUSH/POP ALL written in library text
     ReferenceFormatDiagnostics? referenceFormatGates = null,   // the compilation's ONE reference-format diagnostics, shared with the main source; none builds the processor's own
+    SavedFormatFlow? savedFormats = null,   // the reference formats saved across COPY statements, as the previous run found them
     CommentEntryPins? commentEntryPins = null,   // the comment-entry candidates a previous run of the text stages proved to be program text
     TextStageTrace? trace = null)   // the run's trace for the source listing, or none (DESIGN-listing.md section 4.4)
 {
@@ -107,17 +108,32 @@ public sealed class CopyProcessor(
     /// <see cref="CommentEntryPins.SourceText"/>.</summary>
     private int _inclusions = CommentEntryPins.SourceText;
 
+    /// <summary>The number of the inclusion each library text was last brought in as, by file, beside
+    /// <see cref="_referenceFormats"/>; a file it does not name is the source text.</summary>
+    private readonly Dictionary<string, int> _inclusionOf = new(StringComparer.Ordinal);
+
+    private readonly SavedFormatFlow.Recorder _savedFormats = new();
+
+    /// <summary>What this run found of the reference formats saved across its COPY statements: the next run's input.</summary>
+    public SavedFormatFlow FoundSavedFormats => _savedFormats.Found();
+
     /// <summary>Record the reference format <paramref name="file"/> was read in — the normalizer's
     /// <see cref="ReferenceFormatMap"/> for the compilation group — so library text copied from it starts in the format
     /// in effect for its COPY statement (§2023:7.3.24.3 GR3)). A text with no registered map (a caller that normalized
     /// without one) has its library text's initial format detected, as the compilation group's is.</summary>
-    public void RegisterReferenceFormat(string file, ReferenceFormatMap formats) => _referenceFormats[file] = formats;
+    public void RegisterReferenceFormat(string file, ReferenceFormatMap formats) =>
+        _referenceFormats[file] = _inclusionFormats[CommentEntryPins.SourceText] = formats;
 
     /// <summary>The reference format map of EVERY text read so far — the compilation group's and each library text's —
-    /// by file: where each text's written format directives are (<see cref="ReferenceFormatMap.DirectiveLines"/>), which
-    /// decides whether a §2023:14.9.28.4 GR14 implicit PUSH ALL / POP ALL bracket can change the format at all
-    /// (<see cref="ImplicitFormatOps.Place"/>).</summary>
+    /// by file.</summary>
     public IReadOnlyDictionary<string, ReferenceFormatMap> ReferenceFormats => _referenceFormats;
+
+    private readonly Dictionary<int, ReferenceFormatMap> _inclusionFormats = [];
+
+    /// <summary>The reference format map of the source text and of every inclusion of a library text, by inclusion
+    /// (<see cref="CommentEntryPin.Inclusion"/>): a text that two COPY statements bring in may be read in fixed form the one time and
+    /// in free form the other.</summary>
+    public IReadOnlyDictionary<int, ReferenceFormatMap> InclusionFormats => _inclusionFormats;
 
     private readonly List<CopyNameUse> _copyNames = [];
 
@@ -143,8 +159,10 @@ public sealed class CopyProcessor(
     /// <param name="LibraryName">The library-name or literal of the statement's OF / IN phrase, or null.</param>
     /// <param name="Suppress">The statement writes the SUPPRESS phrase (§2023:7.2.3.4 GR4: its library text is not listed).</param>
     /// <param name="Replacements">The operands of the REPLACING phrase; empty when the statement has none.</param>
+    /// <param name="Inclusion">The number of the library text among the run's (<see cref="CommentEntryPin.Inclusion"/>).</param>
     internal readonly record struct OneCopyResult(CopyOutcome Outcome, string Note, string? CopybookPath, MappedText? LibraryText = null,
-        string? TextName = null, string? LibraryName = null, bool Suppress = false, IReadOnlyList<Replacement>? Replacements = null)
+        string? TextName = null, string? LibraryName = null, bool Suppress = false, IReadOnlyList<Replacement>? Replacements = null,
+        int Inclusion = CommentEntryPins.SourceText)
     {
         /// <summary>Whether the statement's replacing action can change the library text.</summary>
         public bool Replaces => Replacements is { Count: > 0 };
@@ -183,7 +201,7 @@ public sealed class CopyProcessor(
         // (GR10, the outer-REPLACING arm of the same rule, is checked below once the library text is read).
         // Not at COBOL-85, where no COPY statement may stand in library text at all (§1985:XII.2.4 GR12): the outer statement's
         // edition gate (CopyNestedLibraryText2002, below) is that refusal, and a second one would cite a 2023 rule.
-        if (inLibraryText && statement.ReplacingSpecified && EditionInfo.Of(dialectLevel, permissive).Has(2002))
+        if (inLibraryText && statement.ReplacingSpecified && ConstructRegistry.IsAvailable(EditionInfo.Of(dialectLevel, permissive), Constructs.CopyNestedLibraryText2002))
             _diagnostics?.ReportError(Editions.Diagnostics.DiagnosticCatalog.CopyReplacingNestedCopy.Code,
                 $"COPY {libraryName} REPLACING is written inside library text — ISO " + EditionInfo.Of(dialectLevel, permissive).CiteFrom2002("§2002:7.1.2.3 GR14", "§2023:7.2.3.4 GR12", y2014: "§2014:7.2.2.3 GR13") + $": \"If the REPLACING "
                 + "phrase is not specified, the library text may contain a COPY statement that does not include a "
@@ -226,6 +244,11 @@ public sealed class CopyProcessor(
         var edition = EditionInfo.Of(dialectLevel, permissive);
         var normalizedMapped = NormalizeCopybookMapped(libraryText, copybookPath, copyFixed, standsInIdentificationDivision,
             ParagraphWordAsReplaced(statement.Replacements, edition));
+        // What the text saved and restored, for the text after the COPY statement: the stack is the compilation group's.
+        var copyEnd = mapped.PointAt(Math.Max(afterCopy - 1, copyIdx)).Origin;
+        _savedFormats.Add(_inclusionOf.GetValueOrDefault(copyLine.File, CommentEntryPins.SourceText), copyFormats?.Saved, copyLine.Line,
+            copyEnd.File == copyLine.File ? copyEnd.Line : copyLine.Line, _referenceFormats[copybookPath].Saved!);
+        _inclusionOf[copybookPath] = _inclusions;
         string normalized = normalizedMapped.Text;
         // §2023:7.2.3.3 SR9: "The length of a text-word within pseudo-text and within library text shall be from 1 through
         // 65,535 character positions" (§2002:7.1.2.2 SR11: 322) — the library-text half (the pseudo-text half is
@@ -253,7 +276,7 @@ public sealed class CopyProcessor(
         // COPY is no text-word to match), but it can make a word the head of a comment-entry paragraph, whose COPY is part
         // of the comment-entry (§1985:XII.2.3 SR10), and the conversion above read the entries of the replaced text
         // (ParagraphWordAsReplaced).
-        if (libraryHoldsCopy && !edition.Has(2002))
+        if (libraryHoldsCopy && !ConstructRegistry.IsAvailable(edition, Constructs.CopyNestedLibraryText2002))
         {
             if (_diagnostics is not null)
                 ConstructRegistry.Check(edition, new BagSink(_diagnostics, at), Constructs.CopyNestedLibraryText2002,
@@ -269,7 +292,7 @@ public sealed class CopyProcessor(
                 + "). Flatten the copybook, or drop the REPLACING phrase.",
                 at, default);
         return new OneCopyResult(CopyOutcome.Found, "", copybookPath, normalizedMapped, libraryName, statement.LibraryName,
-            statement.Suppress, statement.Replacements);
+            statement.Suppress, statement.Replacements, _inclusions);
     }
 
     /// <summary>The replacing action of the COPY statement that <paramref name="copy"/> resolved (§2023:7.2.3.4 GR9), applied to
@@ -539,7 +562,7 @@ public sealed class CopyProcessor(
                 y2014: NumericLiteralOperand("§2014:8.3.1.2.2.1", "§2014:7.2.2.2 SR5")));
             name = null;
         }
-        else if (dialectLevel < 2002 && !w.Value.Any(CobolCharacterRepertoire.IsLetter))
+        else if (EditionInfo.Of(dialectLevel).CopyNamesAreUserDefinedWords && !w.Value.Any(CobolCharacterRepertoire.IsLetter))
         {
             // At COBOL-85 text-name-1 and library-name-1 are user-defined words (§1985:IV.4.2.2.1.1 lists both), so one with no
             // letter is none. From COBOL-2002 both are system-names, COBOL words with no letter rule (§2023:8.3.2.3.1).
@@ -689,6 +712,9 @@ public sealed class CopyProcessor(
             }
             if (traced) Trace.EndInclusion();
             pos = afterCopy;
+            // Nothing follows the statement in this block (a directive line comes next): the empty rest of its line is the
+            // statement's own line, not the library text's last.
+            if (pos == text.Length) w.AppendSlice(mapped, pos, 0);
         }
         division.Finish(text);
         return w.Finish();
@@ -763,13 +789,14 @@ public sealed class CopyProcessor(
         // line, so a rule broken in a copybook is reported as it is in the main source.
         var mapped = LogicalLineConverter.NormalizeToFreeFormMapped(text, _referenceFormatGates,
             copybookPath, copyFixed, out var formats, ccvsIndicators,
-            implicitOps: implicitFormatOps?.For(copybookPath),   // GR14's implicit ops written IN this library text
+            implicitOps: implicitFormatOps?.In(_inclusions + 1),   // GR14's implicit ops written IN this inclusion of the text
+            savedFormats: savedFormats,
             startsInIdentificationDivision: inIdentificationDivision,
             pins: commentEntryPins,   // a candidate of this library text a previous run proved to be program text
             inclusion: ++_inclusions,   // … in THIS inclusion of it
             recordsDiscarded: Trace.Records,   // the comments and comment-entries it discards, for the listing
             paragraphWordAsReplaced: paragraphWordAsReplaced);
-        _referenceFormats[copybookPath] = formats;
+        _referenceFormats[copybookPath] = _inclusionFormats[_inclusions] = formats;
         return mapped;
     }
 

@@ -3,6 +3,8 @@
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Editions.Intrinsics;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Runtime;
 using Xunit;
@@ -70,20 +72,19 @@ public sealed class FunctionCarrierLawTests
 
     private static readonly ArithmeticMode[] Modes = [ArithmeticMode.Native, ArithmeticMode.Standard, ArithmeticMode.StandardDecimal];
 
-    /// <summary>Every numeric function the renderer evaluates (LENGTH and the ALGEBRAIC family measure or describe their argument), with each value of the facts of a call the arguments' carriers do not give.</summary>
+    /// <summary>Every numeric function the renderer evaluates (the ALGEBRAIC family is folded in every call; LENGTH and BYTE-LENGTH fold where the length is known when the program is compiled), with each value of the facts of a call the arguments' carriers do not give.</summary>
     private static IEnumerable<CarrierProfile> Functions(int count)
     {
         foreach (var sig in IntrinsicCatalog.All)
         {
-            bool numeric = sig.Type is IntrinsicType.Numeric or IntrinsicType.Integer || IntrinsicCarrierRules.SelectionFunctions.Contains(sig.Name);
-            if (!numeric || sig.Bind != IntrinsicBind.Runtime || count < sig.MinArgs || (sig.MaxArgs >= 0 && count > sig.MaxArgs)) continue;
-            bool outgrows = sig.Name is "FACTORIAL" or "INTEGER-OF-BOOLEAN";
+            bool numeric = sig.Type is IntrinsicType.Numeric or IntrinsicType.Integer || (NumericProfiles.Of(sig.Id)?.Shape.Selects() ?? false);
+            if (!numeric || (sig.Bind != IntrinsicBind.Runtime && sig.Id is not (IntrinsicFunction.Length or IntrinsicFunction.ByteLength)) || count < sig.MinArgs || (sig.MaxArgs >= 0 && count > sig.MaxArgs)) continue;
+            bool outgrows = sig.Id is IntrinsicFunction.Factorial or IntrinsicFunction.IntegerOfBoolean;
             foreach (bool mayLeave in outgrows ? new[] { false, true } : [false])
-                foreach (bool strings in sig.Name is "ORD-MAX" or "ORD-MIN" ? new[] { false, true } : [false])
-                    foreach (bool mean in sig.Name is "MEDIAN" ? new[] { false, true } : [false])
-                        yield return new(new IntrinsicCarrierFacts(sig.Name, sig.Float, sig.Type is IntrinsicType.Integer,
-                            [.. Enumerable.Range(0, count).Select(i => IntrinsicArgumentRules.IsIntegerPosition(sig.Name, i))],
-                            IntrinsicArgumentRules.ArgumentRunIsAllNumeric(sig.Name, count), mayLeave), strings, mean);
+                foreach (bool strings in sig.Id is IntrinsicFunction.OrdMax or IntrinsicFunction.OrdMin ? new[] { false, true } : [false])
+                    foreach (bool mean in sig.Id is IntrinsicFunction.Median ? new[] { false, true } : [false])
+                        yield return new(new IntrinsicCarrierFacts(sig.Id, sig.Type is IntrinsicType.Integer,
+                            [.. Enumerable.Range(0, count).Select(i => IntrinsicArgumentRules.IsIntegerPosition(sig.Id, i))], mayLeave), strings, mean);
         }
     }
 
@@ -122,7 +123,7 @@ public sealed class FunctionCarrierLawTests
     };
 
     private static string Describe(CarrierProfile function, IEnumerable<ArgumentCarrier> arguments, ArithmeticMode mode, CarrierChoice choice) =>
-        $"{function.Name} ({string.Join(", ", arguments)}) under {mode} is {choice}";
+        $"{IntrinsicFunctionNames.NameOf(function.Id)} ({string.Join(", ", arguments)}) under {mode} is {choice}";
 
     /// <summary>⛔ THE RENDERED CARRIER LIES IN THE PREDICTED ONES (the invariant of DESIGN-intrinsic-functions.md §5.4), and the two askers give
     /// one answer to whether the call is a binary64, and of which kind.</summary>
@@ -161,19 +162,19 @@ public sealed class FunctionCarrierLawTests
     [Fact]
     public void EveryDeclaredColumn_AndNoOther_IsReached()
     {
-        var declared = new SortedDictionary<string, CarrierColumns>(StringComparer.Ordinal);
-        var reached = new SortedDictionary<string, CarrierColumns>(StringComparer.Ordinal);
+        var declared = new SortedDictionary<IntrinsicFunction, CarrierColumns>();
+        var reached = new SortedDictionary<IntrinsicFunction, CarrierColumns>();
         for (int count = 0; count <= 2; count++)
             foreach (var function in Functions(count))
             {
-                declared[function.Name] = declared.GetValueOrDefault(function.Name) | function.Columns;
+                declared[function.Id] = declared.GetValueOrDefault(function.Id) | function.Columns;
                 foreach (var list in Lists(function))
                     foreach (var rendered in Rendered(list))
                         foreach (var mode in Modes)
                         {
                             var choice = FunctionCarrierLaw.Decide(function, rendered, mode, ReceiverFacts.Unknown, checksIntermediateRange: false);
                             Assert.True(function.Has(ColumnOf(choice)), Describe(function, rendered, mode, choice) + $", which declares {function.Columns}");
-                            reached[function.Name] = reached.GetValueOrDefault(function.Name) | ColumnOf(choice);
+                            reached[function.Id] = reached.GetValueOrDefault(function.Id) | ColumnOf(choice);
                         }
             }
         Assert.Equal(declared, reached);
@@ -188,7 +189,7 @@ public sealed class FunctionCarrierLawTests
     public void AnExactCarrier_HoldsEveryDigitOfItsArguments()
     {
         for (int count = 1; count <= 2; count++)
-            foreach (var function in Functions(count).Where(f => f.Has(CarrierColumns.NativeSdidi) && f.Facts.ArgumentRunAllNumeric))
+            foreach (var function in Functions(count).Where(f => f.Has(CarrierColumns.NativeSdidi) && f.Function.Bound is not ValueBound.ByBooleanPositions))
                 foreach (var list in Lists(function))
                     foreach (var rendered in Rendered(list))
                     {
@@ -216,13 +217,13 @@ public sealed class FunctionCarrierLawTests
     [Fact]
     public void AValueThatMayPassTheCarrier_IsHeldUnlessItsRangeIsChecked()
     {
-        var grown = new SortedSet<string>(StringComparer.Ordinal);
+        var grown = new SortedSet<IntrinsicFunction>();
         for (int count = 1; count <= 2; count++)
-            foreach (var function in Functions(count).Where(f => f.Has(CarrierColumns.NativeSdidi) && f.Facts.ArgumentRunAllNumeric && !f.ComparesStrings))
+            foreach (var function in Functions(count).Where(f => f.Has(CarrierColumns.NativeSdidi) && f.Function.Bound is not ValueBound.ByBooleanPositions && !f.ComparesStrings))
                 foreach (var list in Lists(function))
                     foreach (var rendered in Rendered(list).Where(r => r.All(a => a is { Held: NumericLane.Scaled, Lane: NumericLane.Scaled, Stated: not null })))
                     {
-                        bool passes = IntrinsicCarrierRules.ValueMayPassTheLane(function.Name, [.. rendered.Select(a =>
+                        bool passes = IntrinsicCarrierRules.ValueMayPassTheLane(function.Shape, [.. rendered.Select(a =>
                             new IntrinsicCarrierRules.WideArgument(a.Stated!.Value.Scale,
                                 NumericLanes.DigitBound(new ExactFacts(NumericLane.Scaled, a.Stated!.Value.Scale, a.Stated!.Value.Digits, null)), a.Stated!.Value.TableAll))]);
                         var free = FunctionCarrierLaw.Decide(function, rendered, ArithmeticMode.Native, ReceiverFacts.Unknown, checksIntermediateRange: false);
@@ -230,11 +231,11 @@ public sealed class FunctionCarrierLawTests
                         if (passes) Assert.True(free is OnWide or OnPastWide or OnWholeAligned, Describe(function, rendered, ArithmeticMode.Native, free));
                         if (free == held) continue;
                         Assert.True(passes && held is OnScaled, Describe(function, rendered, ArithmeticMode.Native, held) + $" and {free} unchecked");
-                        grown.Add(function.Name);
+                        grown.Add(function.Id);
                         ArgumentCarrier[] unsigned = [.. rendered.Select(a => a with { Unsigned = true })];
                         Assert.Equal(held, FunctionCarrierLaw.Decide(function, unsigned, ArithmeticMode.Native, ReceiverFacts.Unknown, checksIntermediateRange: false));
                     }
-        Assert.Equal(["ABS", "INTEGER", "INTEGER-PART", "MEDIAN", "MIDRANGE", "RANGE", "SUM"], grown);
+        Assert.Equal([IntrinsicFunction.Abs, IntrinsicFunction.Integer, IntrinsicFunction.IntegerPart, IntrinsicFunction.Median, IntrinsicFunction.Midrange, IntrinsicFunction.Range, IntrinsicFunction.Sum], grown);
     }
 
     /// <summary>The argument states above cover every lane there is, so a lane added to <see cref="NumericLane"/> fails here until the law is
@@ -247,24 +248,16 @@ public sealed class FunctionCarrierLawTests
             Assert.Subset(argument.Lanes.ToHashSet(), argument.Rendered.Select(r => r.Held).ToHashSet());
     }
 
-    /// <summary>⛔ THE COLUMNS THE LAW CHOOSES FROM ARE THE BODIES THE LOWERING HAS: each function's declared columns are its row of
-    /// <c>IntrinsicCarrierBodies.Rows</c>, and it declares binary64 only with a row in <c>IntrinsicRenderer.Binary64Bodies</c>.</summary>
+    /// <summary>⛔ THE COLUMNS THE LAW CHOOSES FROM ARE THE BODIES THE LOWERING HAS: the recipe table is built, which refuses a recipe whose
+    /// bodies are not the columns its function's <see cref="NumericProfile"/> declares (<see cref="FunctionRecipe.Checked"/>), and a recipe
+    /// that lacks one is refused.</summary>
     [Fact]
-    public void TheDeclaredColumns_AreTheLoweringsBodies()
+    public void ARecipe_HasABodyForEachColumnItsProfileDeclares()
     {
-        const CarrierColumns table = CarrierColumns.Wide | CarrierColumns.WholeAligned | CarrierColumns.ExactUnary
-            | CarrierColumns.NativeSdidi | CarrierColumns.StandardSdidi;
-        var functions = Enumerable.Range(0, 3).SelectMany(Functions).Where(f => !f.ComparesStrings).DistinctBy(f => f.Name).ToDictionary(f => f.Name);
-        Assert.Empty(IntrinsicCarrierBodies.Rows.Keys.Except(functions.Keys));
-        foreach (var (name, function) in functions)
-        {
-            var row = IntrinsicCarrierBodies.Of(name);
-            var bodies = (row?.Wide is null ? 0 : CarrierColumns.Wide) | (row?.WholeAligned is null ? 0 : CarrierColumns.WholeAligned)
-                | (row?.Exact is null ? 0 : CarrierColumns.ExactUnary) | (row?.SdidiFor(standard: false) is null ? 0 : CarrierColumns.NativeSdidi)
-                | (row?.SdidiFor(standard: true) is null ? 0 : CarrierColumns.StandardSdidi);
-            Assert.True(bodies == (function.Columns & table), $"FUNCTION {name} declares {function.Columns & table} and has bodies on {bodies}");
-            if (function.Has(CarrierColumns.Binary64))
-                Assert.True(IntrinsicRenderer.Binary64Bodies.ContainsKey(name), $"FUNCTION {name} declares binary64 and has no binary64 body");
-        }
+        foreach (var function in FunctionTable<FunctionRecipe>.Functions)
+            Assert.Equal(NumericProfiles.Of(function) is not null, IntrinsicRenderer.Recipe(function) is NumericRecipe or FoldedRecipe);
+        var sum = (NumericRecipe)IntrinsicRenderer.Recipe(IntrinsicFunction.Sum);
+        Assert.Throws<System.Diagnostics.UnreachableException>(() => FunctionRecipe.Checked(IntrinsicFunction.Sum, sum with { Wide = null }));
+        Assert.Throws<System.Diagnostics.UnreachableException>(() => FunctionRecipe.Checked(IntrinsicFunction.UpperCase, sum));
     }
 }

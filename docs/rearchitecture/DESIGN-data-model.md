@@ -536,7 +536,7 @@ points and nothing else:
   SYNCHRONIZED / USAGE clauses. The STRONG / EXTERNAL conjunct is COBOL-2023's: §2002:8.5.3 p6 and §2014:8.5.3 state the
   equivalence without it, so the relation takes the edition and asks `IdentityPhrases`, the conjunct's one home, which
   `TypeIdentityKey` (the run-time identity of an activation description) asks too (kb/Work PB7660). It takes a declaration in EITHER form the model holds one: a TYPE-clause SUBJECT
-  (whose subtree `ExpandType` cloned through the ONE `CopyEntryDescription`, so it IS the declaration) or a
+  (whose subtree `ExpandType` cloned through the ONE `DescriptionCopier`, so it IS the declaration) or a
   `TypeDecls` TEMPLATE (also fully expanded — `ExpandTypes` completes every declaration first). Geometry comes from
   `BitLayout.StartBitWithin`, the ONE §2023:8.5.1.6.3 cursor walk; the clause list is §2023:8.5.3.1's own, one conjunct each;
   the PICTURE/SIGN/USAGE conjunct is `PicInfo`'s record equality (so a later analysis axis is included by
@@ -687,7 +687,7 @@ Ordered, with the **data-model dependency chain made explicit**:
 The pipeline asserts at startup that no pass reads a fact before its producing pass (a `PassPhase` enum guards
 width/offset/form reads). This is where "implicit pass-ordering" — the prime smell — is structurally killed.
 
-#### 2.5.1 The ONE data-description copy — a CLASSIFIED field set, never a hand list (landed)
+#### 2.5.1 The one data-description copy, driven by a closed rule set
 
 ⛔ **Both GR-1s state an EXCLUSION list, so the default is "carried".** ISO §2023:13.18.57.4 GR1 — the TYPE clause's
 effect "is as though the data description identified by type-name-1 had been coded in place of the TYPE clause,
@@ -695,43 +695,32 @@ effect "is as though the data description identified by type-name-1 had been cod
 §2023:13.18.49.4 GR1, the same sentence for SAME AS excluding only the level-number, name, CONSTANT RECORD, EXTERNAL,
 GLOBAL, REDEFINES and SELECT WHEN. §2023:13.18.58.4 GR1 then reproduces a type declaration's SUBORDINATE entries whole.
 
-**The shape that failed.** `ExpandTypesPass` had TWO copiers — `CopyEntryDescription` (the entry copy onto a
-subject) and `CloneItem` (the per-node subordinate clone) — and each spelled its own field list in an object
-initializer. That inverts the standard's default: a clause absent from a list is not a decision, it is an
-omission, with no diagnostic and no site at which it can be read. `DataItem.GroupUsage` — the one field that
-makes an item a bit or national group — was in NEITHER, so `01 R TYPE T` over a `GROUP-USAGE NATIONAL` template
-bound as an ordinary alphanumeric group: wrong class, wrong category, `FUNCTION LENGTH` in alphanumeric instead
-of national positions (§2023:15.50.4 RV2 vs r3), and — because §2023:13.16.4 GR1/GR2 imply the clause for every
-SUBORDINATE group — a false antecedent that silently re-categorized the whole subtree. SYNCHRONIZED (§2023:13.18.55),
-ALIGNED (§2023:13.18.1), ANY LENGTH (§2023:13.18.2) and DYNAMIC LENGTH (§2023:13.18.19) were lost the same way.
+**Why no copier lists its fields.** A list of fields in an object initializer inverts that default: a clause absent from
+it is lost with no diagnostic and no site where the loss can be read. A copier that forgets `DataItem.GroupUsage` binds
+`01 R TYPE T` over a `GROUP-USAGE NATIONAL` template as an alphanumeric group, with the wrong class and category and
+`FUNCTION LENGTH` in the wrong unit (§2023:15.50.4 RV2 vs r3), and through §2023:13.16.4 GR1/GR2 re-categorizes every
+group under it.
 
-**The shape now.**
+**The shape.**
 
-1. **One copy.** `DataBinder.CopyEntryDescription(from, to, scope)` is the only place a clause travels, for
-   all five carriers: the TYPE subject, the SAME AS subject, `CloneItem`'s reproduced subordinate, and the
-   compiler temporary's root and subtree (`CompilerTemps.Create` / `CompilerTemps.CloneNode`). Each copier's
-   initializer carries nothing but identity, the level and the `MemberOnly` fields. `scope` is a
-   `DescriptionCopyScope` — `TypeSubject` · `Entry` · `CompilerTemp` — the one axis on which the rules make the
-   copies differ: §2023:13.18.57.4 GR1 is the ONLY GR-1 that excludes "alignment" (its GR2d re-aligns the subject "as
-   though it were a level 1 item"), and that word names both alignment clauses, SYNCHRONIZED *and* ALIGNED, so
-   only `TypeSubject` leaves them behind; a compiler temporary (§2023:8.4.3.2.4 GR1 "the description, class, and
-   category", §2023:8.4.3.4.4 GR1, §2023:14.9.25.4 GR1's intermediate) takes the whole description except the
-   `EntryOnly` clauses.
-2. **The classification lives on the field.** Every stored `DataItem` property carries
-   `[DescriptionCopy(DescriptionCopyKind.…, "<the §/GR, or the pass that owns the fact>")]` —
-   `Clause` (travels) · `Alignment` (travels except onto a TYPE subject) · `EntryOnly` (travels with every entry
-   copy but not onto a compiler temporary — VALUE, which a temp stored by its pre-op before any read cannot
-   observe and whose Format-2 FROM subscripts would address an OCCURS a temp's root never reproduces, ANY
-   LENGTH, §2023:13.18.2.3 SR2's linkage-section parameter shape, and BASED — in neither GR-1 exclusion list, so a
-   TYPE / SAME AS subject of a based description is based, §2023:13.18.57.4 GR4 only deciding whose clause applies;
-   a composed BASED is placement-screened at the copy site by `ScreenComposedBased`, COBOL2510) · `MemberOnly` (a reproduced subordinate
-   only — the name, OCCURS, REDEFINES, a nested TYPE/SAME AS reference, the declaration cursor) · `CopyWritten`
-   (the copy derives it: `ValueCopiedFrom`, `ExternalFromType`) · `None` (excluded by a named rule, or owned by a
-   post-build pass). Adding a field to `DataItem` is therefore a CHOICE made where the field is declared.
-3. **The classification is behaviourally true.** A `Clause`/`Alignment` field is transferred by the copy and a
-   `None`/`MemberOnly` field is not, once per `DescriptionCopyScope`. `CloneItem`, `CompilerTemps.Create` and
-   `CompilerTemps.CloneNode` re-spell no clause of their own, and no site outside the one copy hand-copies two or more
-   clause fields from one source (`X = src.X`).
+1. **The rules.** `DescriptionRuleSet` says what becomes of each clause of the general format (`DataClauseKind`) for each
+   receiver of a description (`DescriptionReceiver`: `TypeSubject`, `SameAsSubject`, `Member`, `Temporary`): `Carried`,
+   `Excluded`, or `Composed` (given by the code that makes the receiver: the OCCURS and REDEFINES of a subordinate, and
+   EXTERNAL through a type). Each receiver has one `switch` expression with an arm for every clause and no discard arm, so
+   a clause added to the general format does not compile until each receiver answers (CS8509 as an error). The receivers
+   differ in alignment (§2023:13.18.57.4 GR1 is the only GR-1 that excludes it, and the word names SYNCHRONIZED and
+   ALIGNED) and in what a temporary leaves behind: VALUE, which the statement stores over before anything reads it, ANY
+   LENGTH, BASED, PROPERTY and the validation-clauses, which say what the model is in its program.
+2. **The copy.** `DescriptionCopier.Copy(from, to, receiver)` is the only place a clause travels, for all five carriers:
+   the TYPE subject, the SAME AS subject, `CloneItem`'s reproduced subordinate, and the compiler temporary's root and
+   subtree (`CompilerTemps.Create` / `CompilerTemps.CloneNode`). It asks the rule set about each clause and calls the
+   copier of each carried one, which names the properties of `DataItem` that hold the clause. `DescriptionCopier.NewMember`
+   makes a subordinate with its name, position and OCCURS clause.
+3. **A property that no clause sets is not copied.** The identity of the item, its place in the tree, and what a pass
+   resolves or computes are the copy's own.
+
+A composed BASED clause is placement-screened at the copy site by `ScreenComposedBased` (COBOL2510); §2023:13.18.57.4 GR4
+decides only whose clause applies.
 
 `conformance:cases/8.5.2.5-Boolean-category/pb522_group_usage_travels_with_the_description` measures the clauses that exist today, each
 against a byte-identical inline control.
@@ -900,8 +889,8 @@ usage — its own clause, else the nearest enclosing one (a `GROUP-USAGE` clause
    ⛔ **A phrase is part of the USAGE clause, not a clause of its own**, so GR1 hands it down with the word and
    the SAME site adjudicates both spellings: §2023:13.18.40.3 SR31's `'S'` prohibition (`COBOL1566`) and
    §2023:13.18.60.4 GR11's sign-free width (`PicInfo.PackedNoSign`). It runs AFTER `ApplyEffectiveUsage`, because its
-   subject is the representation the item really takes. The phrase reaches it on `DataItem.OwnNoSign` — a
-   `DescriptionCopyKind.Clause` field, so the TYPE / SAME AS copy carries it and the §2023:13.18.49.4 GR3 ancestor
+   subject is the representation the item really takes. The phrase reaches it on `DataItem.OwnNoSign` — copied with
+   the USAGE clause (`DescriptionCopier.CopyUsage`), so the TYPE / SAME AS copy carries it and the §2023:13.18.49.4 GR3 ancestor
    transform records it rather than applying it (one adjudication, in this pass, not two). Only the
    GENERAL-FORMAT half stays at entry bind: which usage WORD the phrase may be written on (`COBOL1565`),
    which is a fact about the written clause and needs no forest, decided with the clause's other optional phrases

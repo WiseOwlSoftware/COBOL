@@ -86,7 +86,7 @@ public static class CobolWordRule
     /// <summary>The §2023:8.3.2.1 maximum COBOL-word length for a targeted edition.</summary>
     [EditionDerived]
     public static int MaxLength(int dialectLevel) =>
-        dialectLevel >= 2023 ? 63 : dialectLevel >= 2002 ? 31 : 30;
+        EditionInfo.Of(dialectLevel).MaxWordLength;
 
     /// <summary>The COBOL1567 message when <paramref name="word"/> exceeds the ceiling; null when legal.
     /// One text for every reporting channel — the tree funnel and the directive stages. The length is counted in
@@ -117,7 +117,7 @@ public static class CobolWordRule
     /// (<see cref="CobolCharacterRepertoire.ViolationAtEveryEdition"/>).</summary>
     public static string? CharacterViolation(string word, int dialectLevel) =>
         CobolCharacterRepertoire.SeparatorPositionViolation(word, dialectLevel)
-        ?? (dialectLevel >= 2002
+        ?? (ConstructRegistry.IsAvailable(EditionInfo.Of(dialectLevel), Constructs.UserWordExtendedLetter2002)
             ? CobolCharacterRepertoire.Violation(word, dialectLevel)
             : CobolCharacterRepertoire.ViolationAtEveryEdition(word, dialectLevel));
 
@@ -149,7 +149,8 @@ public static class CobolWordRule
     /// rule under <c>--permissive</c>) rather than COBOL2773. A hyphen or underscore at an edge is no 2023 removal: the
     /// 2014 rule is violated too, so it asks <see cref="CharacterViolation"/> at 2014, not the Annex B table alone.</summary>
     public static bool RemovedAt2023(string word, int dialectLevel) =>
-        dialectLevel >= 2023 && CharacterViolation(word, 2014) is null;
+        ConstructRegistry.VerdictAt(EditionInfo.Of(dialectLevel), Constructs.UserWordCharacterRemoved2023) is { Availability: ConstructAvailability.Removed }
+        && CharacterViolation(word, 2014) is null;
 
     /// <summary>Every §2023:8.3.2.1 violation of a DIRECTIVE-carried word (a <c>&gt;&gt;DEFINE</c> name, a <c>&gt;&gt;TURN</c>
     /// operand), whatever kind of word it is — the length and the Annex B characters — as (code, message), for the directive stages to report on

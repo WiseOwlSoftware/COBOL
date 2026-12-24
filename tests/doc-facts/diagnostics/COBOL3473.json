@@ -5,8 +5,8 @@
       "source": "catalog",
       "id": "debugging-line-between-literal-parts",
       "severity": "error",
-      "title": "A debugging line (indicator D or >>D) stands between the parts of a continued literal. ISO §2023:6.3.5 2): \"Comment lines and blank lines may be interspersed among lines containing the parts of a literal\" - a debugging line may not: under WITH DEBUGGING MODE it is source, and from COBOL-2002 on the parts of a literal are joined before a debugging line without that clause has the characteristics of a comment line. Move the debugging line out of the literal.",
-      "rule": "ISO §2023:6.3.5 2)",
+      "title": "A debugging line (indicator D or >>D) stands between the parts of a continued literal. ISO §2023:6.3.5 p7: \"Comment lines and blank lines may be interspersed among lines containing the parts of a literal\" - a debugging line may not: under WITH DEBUGGING MODE it is source, and from COBOL-2002 on the parts of a literal are joined before a debugging line without that clause has the characteristics of a comment line. Move the debugging line out of the literal.",
+      "rule": "ISO §2023:6.3.5 p7",
       "rule1985": "§1985:IV.7.2.2"
     }
   ]
