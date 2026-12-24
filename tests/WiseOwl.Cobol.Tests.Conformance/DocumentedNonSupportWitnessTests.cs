@@ -219,6 +219,37 @@ public sealed class DocumentedNonSupportWitnessTests
         AssertRecognizedAndNamed(source, FloatDecimalClauseNonSupport, 2014, 2023);
     }
 
+    /// <summary>The declined clause keeps its general format: §2023:11.9.9.2 (§2014:11.9.8.1) encloses encoding-phrase and
+    /// endianness-phrase in choice indicators, and "any single alternative shall be specified only once" (§2023:5.2.6.4,
+    /// §2014:5.2.5.3). A phrase written twice and a contradictory pair are both one alternative written twice, wherever the other
+    /// phrase stands. Each repeated alternative draws one error, and COBOL-2002, which has no such clause, reports only that.</summary>
+    [Theory]
+    [InlineData("HIGH-ORDER-LEFT HIGH-ORDER-LEFT", "endianness-phrase")]
+    [InlineData("HIGH-ORDER-LEFT HIGH-ORDER-RIGHT", "endianness-phrase")]
+    [InlineData("DECIMAL-ENCODING DECIMAL-ENCODING", "encoding-phrase")]
+    [InlineData("BINARY-ENCODING DECIMAL-ENCODING", "encoding-phrase")]
+    [InlineData("BINARY-ENCODING HIGH-ORDER-LEFT DECIMAL-ENCODING", "encoding-phrase")]
+    [InlineData("HIGH-ORDER-LEFT BINARY-ENCODING HIGH-ORDER-RIGHT", "endianness-phrase")]
+    [InlineData("HIGH-ORDER-LEFT BINARY-ENCODING HIGH-ORDER-LEFT BINARY-ENCODING", "encoding-phrase", "endianness-phrase")]
+    public void FloatDecimalClause_AnAlternativeWrittenTwice_IsRefused(string phrases, params string[] repeated)
+    {
+        string source = Golden("w59_float_decimal_clause_witness")
+            .Replace("BINARY-ENCODING HIGH-ORDER-RIGHT.", "\n           " + phrases + ".", StringComparison.Ordinal);   // within column 72
+        Assert.Contains(phrases, source, StringComparison.Ordinal);
+        foreach (int edition in new[] { 2014, 2023 })
+        {
+            var (ok, errors, _) = EditionHarness.CompileFull(source, edition, format: TestSourceFormat.OfSuiteCase(source));
+            Assert.False(ok);
+            Assert.Equal(repeated.Length, errors.Count(e => e.Contains("COBOL2104", StringComparison.Ordinal)));
+            foreach (string alternative in repeated)
+                Assert.Contains(errors, e => e.Contains("COBOL2104", StringComparison.Ordinal)
+                    && e.Contains($"{alternative} is specified 2 times", StringComparison.Ordinal));
+        }
+        var (_, at2002, _) = EditionHarness.CompileFull(source, 2002, format: TestSourceFormat.OfSuiteCase(source));
+        EditionHarness.AssertHasDiagnostic(at2002, "OPTIONS FLOAT-DECIMAL requires COBOL-2014");
+        EditionHarness.AssertNoDiagnostic(at2002, "COBOL2104");
+    }
+
     /// <summary>One arm of the RECORD DELIMITER decline, at one edition: the source COMPILES (accept-inert) and
     /// a COBOL1778 warning quotes back <paramref name="armSpelling"/>. Reads the corpus golden, so the
     /// inertness half and the decline half never diverge.</summary>
