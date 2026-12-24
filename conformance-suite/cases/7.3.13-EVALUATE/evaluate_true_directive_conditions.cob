@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: evaluate_true_directive_conditions
-      *> rules: [SR-7.3.13.3-16]
+      *> rules: [SR-7.3.13.3-16, 2014-SR-7.3.10.2-16,
+      *>    2002-SR-7.2.10.2-16]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

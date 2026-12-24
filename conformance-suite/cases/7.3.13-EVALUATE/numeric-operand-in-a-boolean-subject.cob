@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: numeric-operand-in-a-boolean-subject
-      *> rules: [SR-7.3.13.3-15]
+      *> rules: [SR-7.3.13.3-15, 2014-SR-7.3.10.2-15,
+      *>    2002-SR-7.2.10.2-15]
       *> flag: {kind: syntax, at: {from: 2002}}
       *> control: evaluate_directive_boolean_operands
       *> source-format: fixed

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: turn-unknown-exception-name
-      *> rules: [SR-7.3.25.3-2]
+      *> rules: [SR-7.3.25.3-2, 2014-SR-7.3.20.2-2, 2002-SR-7.2.19.2-2]
       *> flag: {kind: syntax, at: {from: 2002}}
       *> control: turn_directives_well_formed
       *> requires: [A.3-46]

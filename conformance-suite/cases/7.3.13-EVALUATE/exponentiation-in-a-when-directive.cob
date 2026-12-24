@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: exponentiation-in-a-when-directive
-      *> rules: [SR-7.3.13.3-14]
+      *> rules: [SR-7.3.13.3-14, 2014-SR-7.3.10.2-14,
+      *>    2002-SR-7.2.10.2-14]
       *> flag: {kind: syntax, at: {from: 2002}}
       *> control: evaluate_directive_each_phrase_on_its_line
       *> source-format: fixed

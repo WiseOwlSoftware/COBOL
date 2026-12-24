@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c05-cce-arith-exponentiation
-      *> rules: [SR-7.3.8.2-2, 2014-SR-7.3.7.1-2]
+      *> rules: [SR-7.3.8.2-2, 2014-SR-7.3.7.1-2, 2002-SR-7.2.7.1-2]
       *> flag: {kind: syntax, at: {from: 2002}}
       *> control: cce_relations_well_formed
       *> source-format: fixed

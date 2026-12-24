@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: when-directive-condition-of-two-categories
-      *> rules: [SR-7.3.13.3-16]
+      *> rules: [SR-7.3.13.3-16, 2014-SR-7.3.10.2-16,
+      *>    2002-SR-7.2.10.2-16]
       *> flag: {kind: syntax, at: {from: 2002}}
       *> control: evaluate_true_directive_conditions
       *> source-format: fixed
