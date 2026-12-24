@@ -1,16 +1,24 @@
 *>--- conformance-case
 *> id: pb5579_indexed_write_rewrite_keys_2002
-*> rules: [2002-GR-14.8.33.3-21, 2002-GR-14.8.33.3-22, 2002-GR-14.8.33.3-24,
-*>     2002-GR-14.8.29.3-23, 2002-SR-14.8.47.2-1, 2002-GR-14.8.47.3-9, 2002-GR-14.8.47.3-33,
-*>     2002-GR-14.8.47.3-34, 2002-GR-14.8.47.3-35, 2014-GR-14.9.33.3-22,
-*>    2014-GR-14.9.33.3-24, 2014-GR-14.9.29.3-24, 2014-GR-14.9.29.3-25,
-*>    2014-GR-14.9.33.3-2, 2014-GR-14.9.33.3-21, 2014-GR-14.9.33.3-4,
-*>    2014-GR-14.9.47.3-10, 2014-GR-14.9.47.3-34, 2014-GR-14.9.47.3-36,
-*>    2014-GR-14.9.47.3-35]
-*> accept: [2002, 2014]
+*> rules: [GR-14.9.35.4-25, 2002-GR-14.8.33.3-21,
+*>     2002-GR-14.8.33.3-22, 2002-GR-14.8.33.3-24,
+*>     2002-GR-14.8.29.3-23, 2002-SR-14.8.47.2-1,
+*>     2002-GR-14.8.47.3-9, 2002-GR-14.8.47.3-33,
+*>     2002-GR-14.8.47.3-34, 2002-GR-14.8.47.3-35,
+*>     2014-GR-14.9.33.3-22, 2014-GR-14.9.33.3-24,
+*>     2014-GR-14.9.29.3-24, 2014-GR-14.9.29.3-25,
+*>     2014-GR-14.9.33.3-2, 2014-GR-14.9.33.3-21,
+*>     2014-GR-14.9.33.3-4, 2014-GR-14.9.47.3-10,
+*>     2014-GR-14.9.47.3-34, 2014-GR-14.9.47.3-36,
+*>     2014-GR-14.9.47.3-35]
+*> accept: {from: 2002}
 *> requires: [A.3-32, A.3-34, A.3-35, A.3-39, A.4.13]
 *> source-format: free
+*> portable: unverified
 *>---
+*> §2023:14.9.35.4 GR25 is the same rule in 2023. Fails if a
+*> REWRITE with a changed, absent or duplicate key reports
+*> another status than 21, 23 or 22.
 *> kb/Work PB5579 - the plain WRITE and REWRITE rules of an INDEXED file at COBOL-2002, each read from the 2002 text
 *> (cite.py --check, each OK):
 *>   §2002:14.8.47.2 SR1 "The write file is the file referenced by file-name-1 or by the file-name associated with
