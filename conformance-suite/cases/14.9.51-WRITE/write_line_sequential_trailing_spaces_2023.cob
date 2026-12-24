@@ -11,6 +11,8 @@
 *> For the national record "a space is defined to be the national space character": NA writes two characters and six spaces to
 *> one file, NB the two characters alone from a record of two to another, and the sizes read back are the same, whatever the
 *> size of a national character is in the file.
+*> The characters of a line sequential file are the implementor's (Annex A.1 item 115). Where his do not include the national
+*> ones, the first WRITE of NA has the status 71 of §2023:14.9.51.4 GR23, and no national record shows this rule.
 *> Fails if a space on the right is written, or if one within the text is lost.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. WRLSTRAIL23.
@@ -19,7 +21,7 @@ INPUT-OUTPUT SECTION.
 FILE-CONTROL.
     SELECT A ASSIGN TO "wrlstra.txt" ORGANIZATION IS LINE SEQUENTIAL.
     SELECT V ASSIGN TO "wrlstra.txt" ORGANIZATION IS LINE SEQUENTIAL.
-    SELECT NA ASSIGN TO "wrlstrn.txt" ORGANIZATION IS LINE SEQUENTIAL.
+    SELECT NA ASSIGN TO "wrlstrn.txt" ORGANIZATION IS LINE SEQUENTIAL FILE STATUS IS NST.
     SELECT NB ASSIGN TO "wrlstrm.txt" ORGANIZATION IS LINE SEQUENTIAL.
     SELECT VN ASSIGN TO "wrlstrn.txt" ORGANIZATION IS LINE SEQUENTIAL.
     SELECT VM ASSIGN TO "wrlstrm.txt" ORGANIZATION IS LINE SEQUENTIAL.
@@ -42,6 +44,7 @@ WORKING-STORAGE SECTION.
 01 LN PIC 99.
 01 LM PIC 99.
 01 L-E PIC Z9.
+01 NST PIC XX.
 PROCEDURE DIVISION.
 MAIN-P.
     OPEN OUTPUT A
@@ -58,6 +61,11 @@ MAIN-P.
     CLOSE V
     OPEN OUTPUT NA
     MOVE N"AB" TO NA-REC WRITE NA-REC
+    IF NST = "71"
+        CLOSE NA
+        DISPLAY "NATIONAL SPACES NOT WRITTEN"
+        STOP RUN
+    END-IF
     CLOSE NA
     OPEN OUTPUT NB
     MOVE N"AB" TO NB-REC WRITE NB-REC
@@ -68,5 +76,5 @@ MAIN-P.
     OPEN INPUT VM
     READ VM
     CLOSE VM
-    IF LN = LM DISPLAY "NATIONAL SAME SIZE" ELSE DISPLAY "NATIONAL SPACES WRITTEN" END-IF
+    IF LN = LM DISPLAY "NATIONAL SPACES NOT WRITTEN" ELSE DISPLAY "NATIONAL SPACES WRITTEN" END-IF
     STOP RUN.
