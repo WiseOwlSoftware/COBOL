@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "docs/CONFORMANCE.md#2014-DOC-A.3-31; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#SequentialConnector.WriteAdvancing",
  "test-ref": "conformance:cases/14.9.51-WRITE/pb1840_before_after_open_line; conformance:cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/pb7029-feature-mnemonic-write-85",
- "notes": "§2014:A.3 item 31. BEFORE or AFTER ADVANCING: pb1840 shows both. Mnemonic-name arm: pb7029 shows the form accepted and the WRITE succeeding; where the line lands is probe only."
+ "notes": "§2014:A.3 item 31. BEFORE or AFTER ADVANCING: pb1840 shows both. Mnemonic-name arm: pb7029 shows the form accepted and the WRITE succeeding; where the line lands is what the implementor gives the feature-name (§2014:12.3.6.3), so no program of the suite can require a place."
 }

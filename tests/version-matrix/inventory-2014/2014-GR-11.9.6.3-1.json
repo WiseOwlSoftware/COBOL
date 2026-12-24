@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OptionsBinder.cs#ScreenEntryConvention",
  "test-ref": "conformance:cases/11.9.7-ENTRY-CONVENTION/pb232_entry_convention_cobol; conformance:cases/11.9.7-ENTRY-CONVENTION/GR-11_9_7_4-1; conformance:cases/11.9.7-ENTRY-CONVENTION/pb232-entry-convention-name",
- "notes": "§2014:11.9.6.3 GR1. A convention the implementation does not define is refused (pb232-entry-convention-name); the accept side of the COBOL convention: pb232_entry_convention_cobol and GR-11_9_7_4-1, whose output does not by itself show the clause was read."
+ "notes": "§2014:11.9.6.3 GR1. A convention the implementation does not define is refused (pb232-entry-convention-name); the accept side of the COBOL convention: pb232_entry_convention_cobol and GR-11_9_7_4-1, whose output does not by itself show the clause was read; no program can show it, because COBOL is the only convention the implementation defines, and it is also the default."
 }
