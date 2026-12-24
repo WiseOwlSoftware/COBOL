@@ -39,7 +39,7 @@ internal sealed class SetBinder(BinderContext ctx, StatementBinder host)
     /// <summary>⛔ THE ONE CLASSIFIER OF A `SET … TO` SENDER: a data reference, a
     /// function-identifier, an inline method invocation, or none of them — read once, so every format asks its own
     /// syntax rule of the same <see cref="SetSender"/>.</summary>
-    private readonly SetSenders _senders = new(host);
+    private readonly SetSenders _senders = new(ctx, host);
 
     // ⛔ ONE BINDER PER SET FORMAT FAMILY (DESIGN-architecture-review §8.3): this type selects the
     // format and each family's binder binds it. SetBinderFamilyDriftTests keeps the dispatch the only thing bound here.

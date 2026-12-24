@@ -3,6 +3,6 @@
  "rule-digest": "e4a440c61ffa",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindSetObjectRef; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetSender.cs#IsSuper; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetBinder.cs#BindSetTo",
- "test-ref": "conformance:cases/14.9.39-SET/pb456-set-object-ref-literal-sender; conformance:cases/14.9.39-SET/pb4652-set-super-position",
+ "test-ref": "conformance:cases/14.9.39-SET/pb456-set-object-ref-literal-sender; conformance:cases/14.9.39-SET/pb4652-set-super-position; conformance:cases/14.9.39-SET/pb9184-set-to-qualified-super",
  "notes": "§2002:14.8.35.2 SR9 (checked). At --std 2002: pb456-set-object-ref-literal-sender (refuse-at 2002) SET U TO 5 refused COBOL0867 citing §2002 SR9; pb4652-set-super-position (refuse-at 2002) SET O TO SUPER refused COBOL0867 at (18,21) citing §2002:14.8.35.2 SR9. OoBindSetObjectRef refuses senderSuper and non-object senders. The refuter's overturn (output-CD OBJECT REFERENCE record refused COBOL0899) no longer holds after kb/Work PB5604 landed: draft E:/Temp/claude/s/683612971199/scratchpad/inv2002/waves/w1/drafts/w1s10/cd-obj5.cob (SET COB TO WOB; SET WO2 TO COB with COB under CD FOR OUTPUT, §2002:A.1.2.2 SR9) compiles and MATCHes 'SR9-OK' at 2002."
 }
