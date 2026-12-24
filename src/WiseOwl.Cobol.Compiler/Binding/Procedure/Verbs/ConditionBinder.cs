@@ -107,6 +107,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
 
     internal BoundCondition BindPrimary(Core.PrimaryConditionContext p, AbbrevCarry carry)
     {
+        using var _ = ctx.Edition.At(p);   // a rule of a simple condition stands at the condition, not at the statement that holds it
         // COBOL-2002 boolean forms (the boolRelationAhead()-gated primaryCondition alt) — a boolean relation
         // (§2023:8.8.4.2.2) or a simple boolean condition (§2023:8.8.4.3).
         if (p.booleanExpression() is { Length: > 0 } be) return Boolean.BindPrimaryBoolean(be, p.comparisonOperator(), carry);

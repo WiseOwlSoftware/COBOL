@@ -742,10 +742,10 @@ internal sealed class BinderDriver
         // is nonconforming source, and the search silently keeps the first definition and drops the
         // second — the shape §2023:8.3.2.2 exists to forbid.
         CheckDefinitionNameUniqueness(units, classes, session);
-        // The group tier's function units by word (§2023:8.4.6.7), the symbol table's (docs/rearchitecture/DESIGN-listing.md
+        // The group tier's program and function units by word (§2023:12.3.8.3 SR10, SR14), the symbol table's (docs/rearchitecture/DESIGN-listing.md
         // section 6.7.1, "Step 6b, remainder slice 5"): the same-word screen and the repository's word search both ask it.
-        var unitNames = new FunctionUnitNames(units);
-        CheckFunctionUnits(units, unitNames, session.Sources, session.Edition, session.Binders);
+        var unitNames = new ProcedureUnitNames(units);
+        CheckFunctionUnits(units, session.Sources, session.Edition, session.Binders);
         // The compilation group's program and function units, the search space
         // §2023:12.3.8.4 GR10 / GR11 a) and b) name. Built once; each source element searches it AS OF ITS OWN POSITION.
         // c) is the external repository's: it reads nothing until a specifier the group cannot answer.
@@ -962,17 +962,22 @@ internal sealed class BinderDriver
     /// both a program definition and a program prototype definition with the same externalized name, the
     /// signatures of these two compilation units shall be the same" (SR2), and its function twin (SR3). ONE check
     /// for both, over the two halves of what §2023:8.13 calls the signature: the formals and the returning item
-    /// (<see cref="PrototypeSignatures.FirstDifference"/>), and the unit's other facts (<see cref="UnitSignatureFacts"/>).</summary>
+    /// (<see cref="PrototypeSignatures.FirstDifference"/>), and the unit's other facts (<see cref="UnitSignatureFacts"/>). Two prototypes of
+    /// one externalized name without a definition "refer to the same instance" (§2023:8.3.2.2), which has one signature, so they are
+    /// asked the same.</summary>
     private static void CheckPrototypeSignaturePairs(IReadOnlyList<BoundUnit> units, SourceMap sources, EditionContext edition,
         ElementBinders binders)
     {
         bool raising = !edition.HasErrors;
         foreach (var proto in units)
         {
-            if (!proto.IsPrototype) continue;
-            var definition = units.FirstOrDefault(d => d is { IsPrototype: false, Parent: null }
-                && d.IsFunction == proto.IsFunction && WiseOwl.Cobol.Runtime.ExternalizedNames.Same(d.ExternalizedName, proto.ExternalizedName));
-            if (definition is null) continue;
+            // A prototype written inside a program is refused where it stands (§2023:10.6.1); it is no compilation unit to pair.
+            if (!proto.IsPrototype || proto.Parent is not null) continue;
+            // The definition, else the group's first prototype of the same externalized name, which may be this one.
+            var definition = units.Where(d => d.Parent is null && d.IsFunction == proto.IsFunction
+                    && WiseOwl.Cobol.Runtime.ExternalizedNames.Same(d.ExternalizedName, proto.ExternalizedName))
+                .OrderBy(static d => d.IsPrototype).First();
+            if (ReferenceEquals(definition, proto)) continue;
             string? difference = PrototypeSignatures.FirstDifference(binders.SignatureOf(proto), binders.SignatureOf(definition))
                 ?? UnitSignatureFacts.FirstDifference(RepositoryCodec.SignatureFactsOf(proto, binders.Of(proto).Data),
                     RepositoryCodec.SignatureFactsOf(definition, binders.Of(definition).Data), raising);
@@ -980,7 +985,7 @@ internal sealed class BinderDriver
             string kind = proto.IsFunction ? "function" : "program";
             using var _ = edition.At(sources.NameOf(proto));
             edition.Error(DiagnosticCatalog.PrototypeDefinitionSignatureMismatch,
-                $"{kind} prototype '{proto.Name}' and the {kind} definition '{definition.Name}' share the "
+                $"{kind} prototype '{proto.Name}' and the {kind} {(definition.IsPrototype ? "prototype" : "definition")} '{definition.Name}' share the "
                 + $"externalized name \"{proto.ExternalizedName}\" but not a signature: they differ first in {difference}; "
                 + "the signatures of these two compilation units shall be the same (ISO "
                 + $"§2023:10.6.2 {(proto.IsFunction ? "SR3" : "SR2")}; §2023:8.13; §2023:13.7.3 SR2)");
@@ -1024,14 +1029,12 @@ internal sealed class BinderDriver
     /// group (<see cref="GroupRepositoryProvider"/> is the search, and
     /// <see cref="GroupRepositoryProvider.FunctionsVisibleAt"/> is its table). The §2023:14.2 procedure-division-header rule "The RETURNING phrase
     /// shall be specified in a function definition" (:23666) is checked HERE, once per unit — even an uncalled
-    /// function without RETURNING is ill-formed — and so is the same-word duplicate (COBOL1508).</summary>
-    private static void CheckFunctionUnits(IReadOnlyList<BoundUnit> units, FunctionUnitNames unitNames, SourceMap sources,
+    /// function without RETURNING is ill-formed. Two functions of one name are legal: a REPOSITORY entry of the name that cannot tell
+    /// them apart is refused (<see cref="RepositoryNameRule"/>, COBOL1508), and two definitions of one externalized name are
+    /// <see cref="CheckDefinitionNameUniqueness"/>'s.</summary>
+    private static void CheckFunctionUnits(IReadOnlyList<BoundUnit> units, SourceMap sources,
         EditionContext edition, ElementBinders binders)
     {
-        // The group's FUNCTION-ID units by name are DEFINITIONS (a real body) and PROTOTYPES (signature-only, §2023:11.5
-        // Format 2), each kind compared only with its own (FunctionUnitNames.EarlierOfSameWord). A prototype precedes all
-        // other units (§2023:10.6.2 SR1), so comparing across the kinds would false-report the FOLLOWING same-name definition as
-        // a duplicate (1508).
         foreach (var u in units)
         {
             if (!u.IsFunction) continue;
@@ -1043,25 +1046,6 @@ internal sealed class BinderDriver
                     + "(" + edition.Edition.CiteRuleFrom2002("§2002:14.1.2 SR3", "§2023:14.2.2 SR3", "§2014:14.2.2 SR3") + ") — the function cannot deliver a result without it");
                 // Every activation of the function is this refusal's cascade (UdfBinder.UdfActivate).
                 edition.NoteEntryRefusalReported(u);
-            }
-            // No duplicate report keys on the WORD or cites §2023:8.4.6.6,
-            // which is the scope of function-prototype-NAMES and says nothing about uniqueness — a real
-            // clause answering a different question. Two function DEFINITIONS collide because they
-            // externalize one name (§2023:8.3.2.2), the same sentence two outermost PROGRAM definitions
-            // collide under, so ONE check reports both: CheckDefinitionNameUniqueness, run before this.
-            // COBOL1508 survives for the clash §2023:8.4.6.7 does own — a REPOSITORY `FUNCTION word` entry
-            // names the user-function-NAME, so two definitions sharing a word are ambiguous even when
-            // their AS literals differ — and for PROTOTYPE units, which the externalized check excludes
-            // (§2023:10.6.2 SR3 pairs a function prototype with a same-name definition on purpose).
-            if (unitNames.EarlierOfSameWord(u) is { } firstSameWord)
-            {
-                if (u.IsPrototype || !WiseOwl.Cobol.Runtime.ExternalizedNames.Same(u.ExternalizedName, firstSameWord.ExternalizedName))
-                    edition.Error(DiagnosticCatalog.FunctionIdDuplicated,
-                        $"duplicate FUNCTION-ID '{u.WrittenName}' in the compilation group — two function "
-                        + $"{(u.IsPrototype ? "prototypes" : "definitions")} share one user-function-name, which "
-                        + "a REPOSITORY paragraph entry can no longer name unambiguously (ISO §2023:8.4.6.7: \"A "
-                        + "user-function-name may be referenced in the REPOSITORY paragraph of any source element "
-                        + "that follows that function definition within the compilation group\")");
             }
         }
     }

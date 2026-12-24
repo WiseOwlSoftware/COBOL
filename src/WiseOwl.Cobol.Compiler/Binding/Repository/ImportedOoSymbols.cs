@@ -5,6 +5,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Oo;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Repository;
 using Core = WiseOwl.Cobol.Frontend.Parsing.CobolParserCore;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Repository;
@@ -52,13 +53,23 @@ internal sealed class ImportedOoSymbols(RepositoryIndexCache cache) : IOoImporte
     }
 
     /// <inheritdoc/>
-    public bool Refused(string identity, bool isInterface) =>
-        _cache.RefusedByName(isInterface ? RepositoryFamily.Interface : RepositoryFamily.Class, identity)
-        || _cache.RefusedByName(isInterface ? RepositoryFamily.ParameterizedInterface : RepositoryFamily.ParameterizedClass, identity);
+    public RepositoryUnitKind? Published(string identity, bool isInterface, Core.RepositoryEntryContext specifier)
+    {
+        using var _ = _cache.Edition.At(specifier);
+        return _cache.ByName(FamilyOf(isInterface), identity)?.Record.Kind;
+    }
+
+    /// <inheritdoc/>
+    public IEnumerable<NamedUnit> Declaring(string word, bool isInterface) => _cache.Declaring(FamilyOf(isInterface), word);
+
+    /// <inheritdoc/>
+    public bool Refused(string identity, bool isInterface) => _cache.Refused(FamilyOf(isInterface), identity);
+
+    private static RepositoryFamily FamilyOf(bool isInterface) => isInterface ? RepositoryFamily.Interface : RepositoryFamily.Class;
 
     /// <inheritdoc/>
     public string Searched(string identity, bool isInterface) =>
-        _cache.Searched(isInterface ? RepositoryFamily.Interface : RepositoryFamily.Class, identity);
+        _cache.Searched(FamilyOf(isInterface), identity);
 
     /// <inheritdoc/>
     public bool Publishes(string identity, bool isInterface) =>
@@ -67,8 +78,8 @@ internal sealed class ImportedOoSymbols(RepositoryIndexCache cache) : IOoImporte
     /// <inheritdoc/>
     public ImportedSkeleton? Skeleton(string identity, bool isInterface)
     {
-        if (_cache.ByName(isInterface ? RepositoryFamily.ParameterizedInterface : RepositoryFamily.ParameterizedClass, identity) is not { } hit) return null;
-        return new ImportedSkeleton(hit.Record.Skeleton!, new ImportedFrom(hit.Origin.Path, hit.Origin.Mvid, "", hit.Origin.AssemblyName));
+        if (_cache.ByName(FamilyOf(isInterface), identity) is not { Record.Skeleton: { } skeleton } hit) return null;
+        return new ImportedSkeleton(skeleton, new ImportedFrom(hit.Origin.Path, hit.Origin.Mvid, "", hit.Origin.AssemblyName));
     }
 
     /// <summary>⛔ THE INTERFACE IMPORT (ISO §2023:12.3.8.3 SR9, §2023:12.3.8.4 GR9; DESIGN-external-repository §10.6): the twin of
@@ -100,7 +111,8 @@ internal sealed class ImportedOoSymbols(RepositoryIndexCache cache) : IOoImporte
     private (RepositoryIndexCache.Hit Hit, ModuleNamespace Module)? Locate(RepositoryFamily family, string identity, OoClassTable table)
     {
         _cache.UseClassTable(table);
-        if (_cache.ByName(family, identity) is not { } hit) return null;
+        // A parameterized definition is a skeleton, never a class or interface (§2023:9.3.12, §2023:9.3.13): Skeleton answers it.
+        if (_cache.ByName(family, identity) is not { Record.Skeleton: null } hit) return null;
         string kind = RepositoryIndexCache.KindWord(family);
         if (ModuleNamespace.OfRegistrar(hit.Registrar) is not { } module)
         {

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1_random_unseeded_first_reference
       *> rules: [AR-15.75.3-4, RV-15.6-T21.69, RV-15.75.1-p1,
-      *>    2014-AR-15.70.2-4, 2014-AR-15.70.2-5]
+      *>    2014-AR-15.70.2-4, 2014-AR-15.70.2-5, 2014-RV-15.6-T22.64]
       *> accept: {from: 85}
       *> requires: [intrinsic-function-module]
       *> source-format: fixed
@@ -64,6 +64,10 @@
       *> pin a number here: docs/CONFORMANCE.md DOC-A.1-144 records the
       *> r4 determination as per-process OS entropy, so a sequence is
       *> reproducible only from an explicit FUNCTION RANDOM(seed).
+      *> The 2014 text: §2014:15.6 Table 22, RANDOM | Int1 | Num |
+      *> "Random number; optional argument-1 specifies seed value": the
+      *> program writes the function with argument-1 and without it, and
+      *> a numeric item receives each value.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1RND01.
        DATA DIVISION.

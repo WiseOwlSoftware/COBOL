@@ -76,8 +76,8 @@ internal sealed class ObjectClassNames
         }
     }
 
-    /// <summary>The standard class BASE when <paramref name="name"/> is the name §2023:16.1 gives it: what a specifier that states that name means
-    /// when neither the group nor the external repository defines a class of it (<see cref="ImportClass"/>).</summary>
+    /// <summary>The standard class BASE when <paramref name="name"/> is the name §2023:16.1 gives it: what a word no specifier declares would mean
+    /// (<see cref="WhyUnresolved"/>). What a specifier of that name means is <see cref="ExpansionNames.Specified"/>'s answer.</summary>
     private OoClassSymbol? StandardClassNamed(CobolName name) =>
         name == NameKeys.Key(_table.StandardBase.DisplayName) ? StandardBase : null;
 
@@ -156,20 +156,18 @@ internal sealed class ObjectClassNames
     }
 
     /// <summary>⛔ THE IMPORT (DESIGN-external-repository §8.4 step 3; DESIGN-external-repository §10.1): the class whose EXTERNALIZED name is
-    /// <paramref name="identity"/> — the group's own definition, else one already imported —
+    /// <paramref name="identity"/> — the group's own definition, the standard class by its identity, else one already imported —
     /// and otherwise the one the external repository publishes, registered here by that identity so the whole group shares
-    /// one symbol per identity; and, when no program defines a class BASE, the standard class for that name (§2023:16.1), after every
-    /// definition, so a unit means the same class compiled with its superclass or apart from it. Null when nothing answers; the importer has
+    /// one symbol per identity. Null when nothing answers; the importer has
     /// reported a finding of its own when it refused one. Each identity is asked of the importer once (a refusal is remembered), and a table
     /// with no importer has nothing to ask. <paramref name="specifier"/> is the REPOSITORY entry that names it, where the importer's findings stand
     /// whichever reference asks first; null for a class only another import names.</summary>
     internal OoClassSymbol? ImportClass(string identity, Core.RepositoryEntryContext? specifier = null) =>
-        FindByExternalizedName(identity) ?? ImportedClass(identity, specifier) ?? StandardClassNamed(NameKeys.Key(identity));
+        FindByExternalizedName(identity) ?? ImportedClass(identity, specifier);
 
     private OoClassSymbol? ImportedClass(string identity, Core.RepositoryEntryContext? specifier)
     {
         if (_table.Importer is not { } importer || !_classImportsAsked.Add(NameKeys.Key(identity))) return null;
-        if (StandardClassNamed(NameKeys.Key(identity)) is not null && !importer.Publishes(identity, isInterface: false)) return null;
         if (importer.Class(identity, _table, specifier) is not { } found) return null;
         // Registered BEFORE it is completed: a method of the class that takes the class itself, or a class that takes it,
         // names this identity, which must answer with the symbol under construction rather than ask again.
@@ -185,14 +183,13 @@ internal sealed class ObjectClassNames
 
     /// <summary>The interface twin of <see cref="ImportClass"/> (ISO §2023:12.3.8.3 SR9; DESIGN-external-repository §10.6),
     /// registered here by identity and BEFORE it is completed (its INHERITS list and its prototypes name other interfaces, and
-    /// a prototype may name its own). A standard interface (§2023:16.2) answers its name after the repository, as BASE does.</summary>
+    /// a prototype may name its own).</summary>
     internal OoInterfaceSymbol? ImportInterface(string identity, Core.RepositoryEntryContext? specifier = null) =>
-        FindInterfaceByExternalizedName(identity) ?? ImportedInterface(identity, specifier) ?? StandardInterfaceNamed(NameKeys.Key(identity));
+        FindInterfaceByExternalizedName(identity) ?? ImportedInterface(identity, specifier);
 
     private OoInterfaceSymbol? ImportedInterface(string identity, Core.RepositoryEntryContext? specifier)
     {
         if (_table.Importer is not { } importer || !_interfaceImportsAsked.Add(NameKeys.Key(identity))) return null;
-        if (StandardInterfaceNamed(NameKeys.Key(identity)) is not null && !importer.Publishes(identity, isInterface: true)) return null;
         if (importer.Interface(identity, _table, specifier) is not { } found) return null;
         var symbol = found.Symbol;
         _elements.Entries.Enter(null, NameClass.Interface, symbol.Name, default, symbol);
@@ -223,15 +220,27 @@ internal sealed class ObjectClassNames
     /// at COBOL-2002, whose text gives an unexpanded name no meaning (§2002:9.3.12, §2002:9.3.13), the refusal is the
     /// determination D-PARAMETERIZED-UNEXPANDED (<c>docs/conformance/3/</c>). Every reference site asks it: the funnel
     /// (<see cref="Compiler.Oo.OoNameResolution.Resolve"/>) and the INVOKE receiver's class-name-1 reading.</summary>
+    /// <param name="site">The reference: the specifier in force there says what the word names.</param>
     /// <param name="ruleCitation">The referencing construct's own rule, or null when the ground alone is cited.</param>
-    internal string? ParameterizedGround(EditionInfo edition, string name, string nameWritten, string? ruleCitation) =>
-        !_table.IsParameterized(name) ? null
+    internal string? ParameterizedGround(EditionInfo edition, RuleContext? site, string name, string nameWritten, string? ruleCitation) =>
+        !NamesParameterized(site, name) ? null
         : $"'{nameWritten}' is a parameterized class or interface (its CLASS-ID / INTERFACE-ID paragraph has a USING clause), "
           + "which may be specified only in the REPOSITORY paragraph — reference an expansion of it, declared with the EXPANDS "
           + $"phrase ({(ruleCitation is null ? "" : ruleCitation + "; ")}"
           + EditionInfo.Designated(edition.CiteFrom2002("§2002:9.3.12; §2002:9.3.13; determination D-PARAMETERIZED-UNEXPANDED", "§2023:12.3.8.4 GR1/GR7",
               "§2014:12.3.7.3 GR1/GR7"))
           + ")";
+
+    /// <summary>Whether <paramref name="name"/> at <paramref name="site"/> names a parameterized definition: the one its specifier in force there
+    /// names (<see cref="Specified"/>), else, with no specifier, the one of the group that declares the word.</summary>
+    private bool NamesParameterized(RuleContext? site, string name)
+    {
+        var scope = _elements.RepositoryScopeFor(site);
+        var cls = scope.SpecifierEntry(name, interfaceSpecifier: false);
+        var ifc = scope.SpecifierEntry(name, interfaceSpecifier: true);
+        return cls is null && ifc is null ? _table.DeclaresParameterized(name)
+            : cls is not null && Specified(cls).IsParameterized || ifc is not null && Specified(ifc).IsParameterized;
+    }
 
     /// <summary>WHY a written <paramref name="name"/> that <see cref="Lookup"/> did not resolve and that names no parameterized
     /// definition (<see cref="ParameterizedGround"/>) is refused (§2023:8.4.6.4): the standard class not declared in the REPOSITORY
@@ -307,41 +316,45 @@ internal sealed class ObjectClassNames
             && (want is OoNameWant.Class or OoNameWant.Either && scope.DeclaresClass(name)
                 || want is OoNameWant.Interface or OoNameWant.Either && scope.DeclaresInterface(name)))
             return new OoNameResult(null, null, IsFormal: true);
-        if (want is OoNameWant.Class or OoNameWant.Either && scope.ClassTarget(name, out var clsExt)
-            && ClassSpecified(key, clsExt, scope.SpecifierEntry(name, interfaceSpecifier: false)) is { } cls)
+        if (want is OoNameWant.Class or OoNameWant.Either && scope.ClassTarget(name, out _)
+            && ClassSpecified(key, scope.SpecifierEntry(name, interfaceSpecifier: false)) is { } cls)
             return new OoNameResult(cls, null);
-        if (want is OoNameWant.Interface or OoNameWant.Either && scope.InterfaceTarget(name, out var ifcExt)
-            && InterfaceSpecified(key, ifcExt, scope.SpecifierEntry(name, interfaceSpecifier: true)) is { } ifc)
+        if (want is OoNameWant.Interface or OoNameWant.Either && scope.InterfaceTarget(name, out _)
+            && InterfaceSpecified(key, scope.SpecifierEntry(name, interfaceSpecifier: true)) is { } ifc)
             return new OoNameResult(null, ifc);
         return default;
     }
 
     /// <summary>⛔ THE ONE WORD-TO-SYMBOL RULE OF A REPOSITORY SPECIFIER: the class a class-specifier declaring
-    /// <paramref name="word"/> names (<see cref="InterfaceSpecified"/> is its interface twin, the same rule over the interfaces). With the AS phrase
-    /// (<paramref name="externalized"/>, its literal-1 or literal-2) it is the definition whose EXTERNALIZED name is the literal
-    /// (§2023:12.3.8.4 GR2: "literal-1, literal-2 … is the externalized name by which the class, interface … is known to the
-    /// operating environment"); without it, the group's definition of that name. Either way the external repository
-    /// and then the standard class BASE answer an identity the group does not define (<see cref="ImportClass"/>,
-    /// <see cref="ImportInterface"/>; the group's definition wins a tie with the repository, DESIGN-external-repository §8.4).
-    /// Null when nothing answers. Every asker asks this, and keeps only its own question: <see cref="Find"/> (a reference) and
-    /// <see cref="ResolveSpecifier"/> (the specifier itself), which the §2023:12.3.8.3 SR6 and SR9 screens, the SR16 property check
-    /// and the expansion placement ask.</summary>
-    private OoClassSymbol? ClassSpecified(CobolName word, string? externalized, Core.RepositoryEntryContext? specifier) =>
-        externalized is null ? ClassKeyed(word.Word) ?? ImportClass(word.Word, specifier)
-            : FindByExternalizedName(externalized) ?? ImportClass(externalized, specifier);
+    /// <paramref name="word"/> names (<see cref="InterfaceSpecified"/> is its interface twin, the same rule over the interfaces): the class
+    /// externalized as determination D-R3 selects (<see cref="Specified"/>), of the group, the external repository, or the standard class
+    /// BASE (<see cref="ImportClass"/>; the group's definition wins a tie with the repository, DESIGN-external-repository §8.4). A
+    /// <paramref name="specifier"/> of null is the containing definition's own name, whose own specifier "is ignored" (§2023:12.3.8.3 SR5,
+    /// SR8): it is that definition's, whatever else is externalized so. Null when nothing answers, or a parameterized definition does,
+    /// which is no class (§2023:12.3.8.4 GR1; <see cref="ParameterizedGround"/>). Every asker asks this, and keeps only its own
+    /// question: <see cref="Find"/> (a reference) and <see cref="ResolveSpecifier"/> (the specifier itself), which the §2023:12.3.8.3 SR6
+    /// and SR9 screens, the SR16 property check and the expansion placement ask.</summary>
+    private OoClassSymbol? ClassSpecified(CobolName word, Core.RepositoryEntryContext? specifier) =>
+        specifier is null ? ClassKeyed(word.Word)
+        : Specified(specifier) is { IsParameterized: false, Unit.ExternalizedName: { } identity } ? ImportClass(identity, specifier) : null;
 
-    /// <summary>The interface twin of <see cref="ClassSpecified"/>: with the AS phrase (literal-2) the interface whose externalized
-    /// name is the literal, else the group's interface of that name, then the external repository's and the standard class
-    /// BASE's (§2023:16.2; <see cref="ImportInterface"/>).</summary>
-    private OoInterfaceSymbol? InterfaceSpecified(CobolName word, string? externalized, Core.RepositoryEntryContext? specifier) =>
-        externalized is null ? InterfaceKeyed(word.Word) ?? ImportInterface(word.Word, specifier)
-            : FindInterfaceByExternalizedName(externalized) ?? ImportInterface(externalized, specifier);
+    /// <summary>The interface twin of <see cref="ClassSpecified"/>, over the group's interfaces, the external repository's and the
+    /// standard class BASE's (§2023:16.2).</summary>
+    private OoInterfaceSymbol? InterfaceSpecified(CobolName word, Core.RepositoryEntryContext? specifier) =>
+        specifier is null ? InterfaceKeyed(word.Word)
+        : Specified(specifier) is { IsParameterized: false, Unit.ExternalizedName: { } identity } ? ImportInterface(identity, specifier) : null;
 
-    /// <summary>The class or interface a class-specifier or interface-specifier <paramref name="entry"/> stands for in its own
-    /// scope — what its identity (<c>literal-1 ?? word</c>, ISO §2023:12.3.8.4 GR2) names in the group, the standard class or
-    /// the external repository — without recording a use of the word (the NON-diagnosing, census-free half of
-    /// <see cref="Lookup"/>). Neither when nothing answers or the word is a formal parameter-name of the definition it lies
-    /// in.</summary>
+    /// <summary>What the class-specifier or interface-specifier <paramref name="specifier"/> names (<see cref="ExpansionNames.Specified"/>).</summary>
+    internal ExpansionNames.SpecifiedClass Specified(Core.RepositoryEntryContext specifier)
+    {
+        bool isInterface = specifier.INTERFACE() is not null;
+        string word = (isInterface ? (ParserRuleContext)specifier.interfaceName() : specifier.className()).GetText();
+        var scope = _elements.RepositoryScopeFor(specifier);
+        string? literal;
+        if (isInterface) scope.InterfaceTarget(word, out literal); else scope.ClassTarget(word, out literal);
+        return _table.Specified(specifier, word, literal);
+    }
+
     /// <summary>The REPOSITORY entries of the specifiers in force at <paramref name="site"/> that declare <paramref name="word"/> as
     /// <paramref name="want"/> asks (a class-specifier, an interface-specifier, or either): the declarations a reference that
     /// resolves to nothing answers through on the refusal ledger (<see cref="EditionContext.NoteCauseReportedAtEntry(IEnumerable{object})"/>).</summary>
@@ -352,20 +365,24 @@ internal sealed class ObjectClassNames
         if (want is OoNameWant.Interface or OoNameWant.Either && scope.SpecifierEntry(word, interfaceSpecifier: true) is { } ifc) yield return ifc;
     }
 
+    /// <summary>The class or interface a class-specifier or interface-specifier <paramref name="entry"/> stands for in its own
+    /// scope — what <see cref="ClassSpecified"/> answers for it — without recording a use of the word (the NON-diagnosing, census-free half of
+    /// <see cref="Lookup"/>). Neither when nothing answers or the word is a formal parameter-name of the definition it lies
+    /// in.</summary>
     internal (OoClassSymbol? Class, OoInterfaceSymbol? Interface) ResolveSpecifier(Core.RepositoryEntryContext entry)
     {
         var scope = _elements.RepositoryScopeFor(entry);
         if (entry.className() is { } cn)
         {
             string word = cn.GetText();
-            if (scope.IsFormal(word) || !scope.ClassTarget(word, out var ext)) return default;
-            return (ClassSpecified(NameKeys.Key(word), ext, entry), null);
+            if (scope.IsFormal(word) || !scope.ClassTarget(word, out _)) return default;
+            return (ClassSpecified(NameKeys.Key(word), scope.SpecifierEntry(word, interfaceSpecifier: false)), null);
         }
         if (entry.interfaceName() is { } inm)
         {
             string word = inm.GetText();
-            if (scope.IsFormal(word) || !scope.InterfaceTarget(word, out var ext)) return default;
-            return (null, InterfaceSpecified(NameKeys.Key(word), ext, entry));
+            if (scope.IsFormal(word) || !scope.InterfaceTarget(word, out _)) return default;
+            return (null, InterfaceSpecified(NameKeys.Key(word), scope.SpecifierEntry(word, interfaceSpecifier: true)));
         }
         return default;
     }
@@ -393,7 +410,7 @@ internal sealed class ObjectClassNames
             : null;
 
     /// <summary>A class of the group or an imported one by its table key, or the standard class BASE (ISO §2023:16.1) by its own, which is no word's
-    /// (<see cref="OoStandardClasses.BaseIdentity"/>): what the WORD means is <see cref="ImportClass"/>'s question, after the repository's.</summary>
+    /// (<see cref="OoStandardClasses.BaseIdentity"/>): what the WORD means is its specifier's question (<see cref="Specified"/>).</summary>
     private OoClassSymbol? ClassKeyed(string name)
     {
         var key = NameKeys.Key(name);
