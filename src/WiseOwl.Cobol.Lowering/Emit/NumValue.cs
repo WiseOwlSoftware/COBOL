@@ -148,7 +148,7 @@ internal readonly record struct NumValue(EmitExpr Unscaled, int Scale)
     /// fixed-point numeric item stored as its character image (<see cref="DataItem.StoreAsImage"/>), its image decoded through the item's own profile at its picture's
     /// scale. An unsigned 16-byte binary item decodes onto its <c>UInt128</c> lane (<c>CobolNum.ParseImageU128</c>), every other onto the signed <c>Int128</c> one
     /// (<c>CobolNum.ParseImage</c>); where <paramref name="sending"/> is not exempt from §2023:14.6.13.2 GR2 ("the content of that sending operand would evaluate to false in
-    /// a numeric class condition"), the decode is the checked one (<c>ParseImageSending</c>, <c>ParseImageU128Sending</c>). Null, and the caller keeps its text, for a
+    /// a numeric class condition"), the decode is the checked one (<c>ParseImageSending</c>, <c>ParseImageU128Sending</c>). An index data item, which is no numeric sending item, always takes the unchecked one. Null, and the caller keeps its text, for a
     /// floating-point item (its IEEE window bytes, <see cref="NumericRenderer.WindowedNode"/>'s floating-point lane), a place no windowed reader decodes (<see cref="IsImagePlace"/>: a coded window, a byte view)
     /// and a profile the unit's class chain does not declare.</summary>
     public static NumValue? OfImage(EmitBuilder b, PlaceTree places, Place p, SendingRef sending)
@@ -165,7 +165,7 @@ internal readonly record struct NumValue(EmitExpr Unscaled, int Scale)
     /// own there (§2023:8.8.4.4.4 GR3 n) 1. c.). The store into a sign holder that keeps its sender's sign decodes its sender's captured image here (<c>NumericMove.SendersSignStored</c>).</summary>
     public static NumValue Decoded(EmitBuilder b, EmitExpr image, PicInfo pic, EmitExpr profile, SendingRef sending)
     {
-        bool check = sending.FixedPointChecked();
+        bool check = sending.FixedPointChecked(pic);
         var decode = pic.IsUnsignedWideBinary
             ? check ? RuntimeRefs.CobolNum.ParseImageU128Sending : RuntimeRefs.CobolNum.ParseImageU128
             : sending.IncompatibleSelectsNothing() ? RuntimeRefs.CobolNum.ParseImageSelector
@@ -206,4 +206,16 @@ internal readonly record struct NumValue(EmitExpr Unscaled, int Scale)
         return b.Call(RuntimeRefs.CobolEdit.DeEditFloat, null, image, b.Constant(Text, pic.EditMask!), b.Constant(Flag, pic.DecimalPointIsComma), NumericMove.EditRules(b, pic),
             b.Constant(Flag, item.BlankWhenZero));
     }
+
+    /// <summary>The de-editing of any numeric-edited item's image to its exact value, a <c>CobolDec</c>: <see cref="DeEditedFloat"/>'s, or <see cref="DeEdited"/>'s at the
+    /// picture's scale.</summary>
+    public static EmitExpr DeEditedExact(EmitBuilder b, EmitExpr image, DataItem item)
+    {
+        var pic = item.Pic!;
+        return pic.IsFloatEdited ? DeEditedFloat(b, image, item)
+            : b.Call(RuntimeRefs.CobolDec.From, null, DeEdited(b, image, item), b.Constant(new PrimitiveType(Primitive.Int32), DeEditedScale(pic)));
+    }
+
+    /// <summary>The scale of <see cref="DeEdited"/>'s value: a LOCALE picture's own, a mask's <see cref="PicInfo.ReceiverScale"/>.</summary>
+    public static int DeEditedScale(PicInfo pic) => pic.LocaleEdit is not null ? pic.Scale : pic.ReceiverScale();
 }

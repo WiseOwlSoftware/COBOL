@@ -493,7 +493,9 @@ adapter's character copy), and ONE receiving half fills it (`ElementaryMoveConve
   group — §2023:12.3.8.4 GR10a takes the details only from a definition *"specified previously"*): the activating
   element states the SENDING half of the MOVE for each BY CONTENT argument (`CobolArg.Sending`, a `MoveSending`
   rendered by `CallEmitter.WithMoveSending` from the argument's description — its characters as a MOVE sends them,
-  the group / figurative-fill flags and the algebraic value a numeric-edited receiver edits; an evaluated expression
+  the group / figurative-fill flags and the algebraic value a numeric-edited receiver edits, which a numeric-edited
+  argument states as its de-edit, `MoveSending.DeEdit`, performed only where the record reads the value, because only a
+  de-editing MOVE sets EC-DATA-INCOMPATIBLE (§2023:14.6.13.2 GR4); an evaluated expression
   is read back from its cell, `CobolArgAdapt.WithValueSending`; and, for a sender of usage national or bit — an
   item, a national literal, a national or boolean function — its REPRESENTATION beside its characters,
   `MoveSending.StorageImage`: an elementary formal reads the characters, but a plain-group formal's record is

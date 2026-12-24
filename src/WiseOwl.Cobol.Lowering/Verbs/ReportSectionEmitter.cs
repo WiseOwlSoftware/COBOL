@@ -238,7 +238,7 @@ internal sealed partial class ReportSectionEmitter(
                         before = ecState.ArgumentEvaluations;
                         at.AddRange(WhereValued(valued.Of(named.Select(u => u.Counter)),
                             WithoutValue(before, [b.Do(b.Store(b.LocalAt(answer), PresentTest(condition)))], EntryWithoutValue)));
-                        body.Add(b.Commented(b.Block(Closures.Convert(b, [.. at])), $"VARYING counters at occurrence {rep + 1} (§2023:13.18.64.3 SR2)", CommentPlacement.OwnLine));
+                        body.Add(b.Commented(b.Block([.. at]), $"VARYING counters at occurrence {rep + 1} (§2023:13.18.64.3 SR2)", CommentPlacement.OwnLine));
                     }
                 }
                 tests.Add(b.Load(b.LocalAt(answer)));
@@ -303,7 +303,7 @@ internal sealed partial class ReportSectionEmitter(
             body.AddRange(FieldPlacements(r, gi, PresencePlan.SlotOf(PlanOf(r, group).Fields, f), f, locals));
         // the buffer's characters: ReportLineImage's override of Object.ToString, called through the declaration it overrides (ECMA-335 III.4.2 callvirt), so the receiver is the object
         body.Add(b.Return(b.Call(RuntimeRefs.Object.ToString_, b.Convert(b.Load(b.LocalAt(ln)), new PrimitiveType(Primitive.Object), ConversionKind.Reference, isImplicit: false))));
-        return b.Stamp(new MethodDecl($"__RPT_C_{r.CsIndex}_{gi}_{li}", [], Str, Nullability.Oblivious, false, Visibility.Private, b.Block(Closures.Convert(b, [.. body])), [])) with
+        return b.Stamp(new MethodDecl($"__RPT_C_{r.CsIndex}_{gi}_{li}", [], Str, Nullability.Oblivious, false, Visibility.Private, b.Block([.. body]), [])) with
         {
             Comments = [b.Stamp(new Comment($"{r.Name} {group.Kind} line {li + 1}", CommentPlacement.OwnLine))],
         };
@@ -424,7 +424,7 @@ internal sealed partial class ReportSectionEmitter(
             else occurrence.AddRange(placement);
             occurrence = WithoutValue(evaluated, occurrence, ItemWithoutValue);
             if (f.Varyings.Count > 0)
-                guarded.Add(b.Commented(b.Block(Closures.Convert(b, [.. occurrence])), $"VARYING counters at placement {rep + 1} (§2023:13.18.64.4 GR3)", CommentPlacement.OwnLine));
+                guarded.Add(b.Commented(b.Block([.. occurrence]), $"VARYING counters at placement {rep + 1} (§2023:13.18.64.4 GR3)", CommentPlacement.OwnLine));
             else guarded.AddRange(occurrence);
         }
         if (tests.Count > 0)
@@ -634,7 +634,7 @@ internal sealed partial class ReportSectionEmitter(
         if (counters.IsEmpty) return evaluation;
         var b = B;
         var test = counters.Length == 1 ? Read(counters[0]) : b.Chain(LogicalOp.AndAlso, [.. counters.Select(Read)]);
-        return [b.If(test, b.Block(Closures.Convert(b, [.. evaluation])), otherwise.IsEmpty ? null : b.Block(otherwise))];
+        return [b.If(test, b.Block([.. evaluation]), otherwise.IsEmpty ? null : b.Block(otherwise))];
     }
 
     /// <summary>A VARYING FROM/BY value as an <see cref="Int128"/> integer (ISO §2023:13.18.64.4 GR3a/GR3b; absent ⇒ 1). The value lands in its OWN lane — fixed point
@@ -696,7 +696,7 @@ internal sealed partial class ReportSectionEmitter(
         var b = B;
         var signal = b.NewLocal(ctx.Names.Next(NameStems.ActivationResume), RuntimeRefs.Types.RaiseResumeSignal);
         var noValue = b.Binary(BinaryOp.Equal, b.Call(RuntimeRefs.RaiseResumeSignal.get_TargetPc, Read(signal)), I(DispatchResult.NoValue));
-        return [b.Commented(b.Try(b.Block(Closures.Convert(b, [.. evaluation])), [b.Catch(RuntimeRefs.Types.RaiseResumeSignal, signal, noValue, b.Block(otherwise))]), comment)];
+        return [b.Commented(b.Try(b.Block([.. evaluation]), [b.Catch(RuntimeRefs.Types.RaiseResumeSignal, signal, noValue, b.Block(otherwise))]), comment)];
     }
 
     /// <summary>The steps an expression carrier holds (<see cref="Steps"/>), or null.</summary>

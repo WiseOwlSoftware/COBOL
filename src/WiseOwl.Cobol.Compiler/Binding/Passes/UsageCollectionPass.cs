@@ -68,9 +68,10 @@ internal static class UsageCollectionPass
     /// the subject of a PROPERTY clause. A sign holder can be handed a negative zero (§2023:14.9.25.4 GR6d.2.a) by the other side of
     /// the boundary, a caller of the implicit "MOVE LS-data-name TO data-name" (§2023:13.18.42.4 GR2) or an implementation of an
     /// interface's method, which another compilation may hold, so its form is a function of its description alone. Any other returning
-    /// item or property subject (a direct field body, OoEmitter.EmitMethod's PropertySubject arm) crosses as a value.</summary>
+    /// item or property subject (a direct field body, OoEmitter.EmitMethod's PropertySubject arm) crosses as a value. The importing side reads the form
+    /// from the published signature (<c>StorageFormPass.ClassifyImportedMethod</c>).</summary>
     private static IEnumerable<DataItem> MethodFormalChannels(IEnumerable<OoMethodSymbol> methods) =>
-        methods.SelectMany(m => m.Binding!.Formals.Select(f => f.Item).Where(i => m.PropertySubject is null || SendersSignStore.IsSignHolder(i))
+        methods.Where(m => m.Binding is not null).SelectMany(m => m.Binding!.Formals.Select(f => f.Item).Where(i => m.PropertySubject is null || SendersSignStore.IsSignHolder(i))
             .Concat(m.Binding!.Returning is { } returning && SendersSignStore.IsSignHolder(returning) ? [returning] : []))
             .Where(i => !i.IsGroup);
 
@@ -279,7 +280,7 @@ internal static class UsageCollectionPass
             if (!n.IsFunction) Channel(n.Returning);
             return false;
         }
-        public bool Visit(BoundCancel n) { foreach (var (_, dn) in n.Targets) Op(dn); return false; }
+        public bool Visit(BoundCancel n) { foreach (var (_, dn, _) in n.Targets) Op(dn); return false; }
         // ⛔ THE INVOKE TWINS OF BoundCallProgram's CHANNELS: a
         // method is an activated runtime element like a program, so §2023:14.2.3 GR8's shared storage makes a BY REFERENCE
         // argument's characters the formal's, and §2023:14.9.23.4 GR8 places the RETURNING content into identifier-4.

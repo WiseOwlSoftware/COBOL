@@ -107,7 +107,7 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
     /// function-pointer item; the §2023:8.4.3.2.3 SR4 category test was made by the caller.</summary>
     internal BoundExpr UdfBindPointerCall(Place pointer, IReadOnlyList<Core.FunctionArgumentContext> argCtxs)
     {
-        string name = pointer.Item.CobolName ?? "function-pointer";
+        string name = pointer.Item.WrittenName ?? pointer.Item.CobolName ?? "function-pointer";
         // The same RECOGNITION gate as the prototype form (the FUNCTION-POINTER usage is itself 2014-gated at its
         // declaration, so below 2002 this reference is already one edition violation deep).
         ConstructRegistry.Check(ctx.Edition.Edition, ctx.Edition, Constructs.UserFunctionInvocation2002,
@@ -284,8 +284,6 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
         // struct with its AsImage/FromImage codec — the CALL boundary's group crossing form.
         var temp = ctx.Data.Temps.Create(fn.Returning, "__FNRES-", "__fnres", name,
             $"FUNCTION {name}" + (argCtxs.Count == 0 ? "" : $"({string.Join(" ", argCtxs.Select(static a => WrittenSource.Of(a)))})"));
-        // A result whose values ride managed slots is delivered into the temporary's AREA.
-        ctx.Data.ClaimTemporarySlotCarriedCell(temp, "FUNCTION result temporary");
         if (ctx.Refs.Places.ResolveItem(temp) is not { } tempPlace)
             return BoundFailure.Unbuilt<BoundExprError>(ctx.Edition, $"FUNCTION {name} result temporary");
 

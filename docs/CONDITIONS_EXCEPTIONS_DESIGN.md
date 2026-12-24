@@ -240,7 +240,9 @@ propagation slot + the EC-ARGUMENT-FUNCTION ambient gate), `EcFunctions` (§2023
   and each carries its own list of contexts in which the reference is exempt. `SendingRef` names the context ONCE
   at the reference site (`Normal` · `ClassCondition` · `SignCondition` · `SameUsageMove` · `Validate`, and `NotReferenced` for a read that references
   no content, which every rule exempts) and each
-  rule reads its own list off it: `FixedPointChecked()` is rule 2's TWO exemptions (class condition, VALIDATE),
+  rule reads its own list off it: `FixedPointChecked(pic)` is rule 2's TWO exemptions (class condition, VALIDATE), asked
+  only of an item of class numeric that is not floating-point (an index data item shares the byte-stored binary decode, but
+  its class is index and no rule of the clause names it), `BooleanChecked()` is rule 1's same two,
   `FloatChecked()` is rule 3's FOUR (those two plus a sign condition and a same-usage MOVE). **A boolean could not
   carry both**, which is why the retired `floatCheck` / `floatSendingExempt` pair could only ever serve rule 3 —
   and did, leaving rule 2 with no wiring at all until it was wired. The asymmetry is the standard's own:

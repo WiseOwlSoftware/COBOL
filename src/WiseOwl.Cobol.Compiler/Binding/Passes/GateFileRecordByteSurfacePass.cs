@@ -49,7 +49,7 @@ internal sealed class GateFileRecordByteSurfacePass : IBindPass
     public void Run(DataBinder binder)
     {
         foreach (var f in binder.State.Files.Declared)
-            foreach (var rec in f.Records)
+            foreach (var rec in f.Records.Where(static r => !DataItem.HasRefusedDescription(r)))   // that entry was reported
                 foreach (var leaf in DataItem.LeavesOf(rec))
                     if (DataBinder.ByteWindowResidueOf(leaf) is { } residue)
                         binder.Edition.Error(DiagnosticCatalog.NationalData, $"a file record cannot be laid out — record "
