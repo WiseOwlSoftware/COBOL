@@ -386,6 +386,7 @@ internal sealed partial class OoEmitter
             return a.Formal.Pic is { Category: PicCategory.ObjectReference } ? b.Constant(crossing, null) : SeedNodes.DefaultOf(b, a.Formal.Pic!, a.Formal.Carrier);
         // SELF (§2023:8.4.3.8) — the object the containing method runs on, the SET F5 rendering.
         if (a.SelfObject) return ReferenceAs(b, b.Load(b.ThisAt(tree.Self)), crossing, cast: false);
+        if (a.IsSetFunctionPointer) return U.Ptr.SentFunctionPointer(a.Source!, a.Formal, places.Read(a.Source!));   // §2023:14.2.3 GR9: a SET, which screens the address
         if (a.Formal.Pic is { Category: PicCategory.ObjectReference or PicCategory.Pointer or PicCategory.ProgramPointer or PicCategory.FunctionPointer })
             // a universal crossing of an interface-typed reference is a cast: C# converts an interface to a class only explicitly
             return ReferenceAs(b, places.Read(a.Source!), crossing,

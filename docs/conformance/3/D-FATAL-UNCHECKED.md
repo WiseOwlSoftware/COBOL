@@ -43,7 +43,7 @@
   | EC-FLOW-USE | all | goes on | The active USE procedure is not entered again. The statement inside it that met the condition ends with its I-O status stored, and the USE procedure goes on after it. |
   | EC-FUNCTION-ARG-OMITTED | 2023 | goes on | As EC-PROGRAM-ARG-OMITTED. |
   | EC-FUNCTION-NOT-FOUND | 2014, 2023 | **ends**, except in ADDRESS OF | A function-identifier has no function to activate. `ADDRESS OF FUNCTION` goes on, and its value is NULL (D-ADDRNF). |
-  | EC-FUNCTION-PTR-INVALID | 2014, 2023 | goes on | The SET is ended, and no receiving pointer changes (D-ADDRNF). |
+  | EC-FUNCTION-PTR-INVALID | 2014, 2023 | goes on | The SET is ended, and no receiving pointer changes. A parameter whose argument is such a function-pointer, BY CONTENT or BY VALUE, holds NULL (D-ADDRNF). |
   | EC-FUNCTION-PTR-NULL | 2014, 2023 | **ends** | There is no function to activate. |
   | EC-I-O-LINAGE | all | by the I-O status | The OPEN or WRITE has I-O status 90 (A.1 item 110, §7) and the action of EC-I-O-LOGIC-ERROR. |
   | EC-I-O-LOGIC-ERROR, EC-I-O-PERMANENT-ERROR | all | by the I-O status | Goes on if the file has a FILE STATUS clause or a USE procedure applies, with the status stored; otherwise **ends** (A.1 item 103, §7). |

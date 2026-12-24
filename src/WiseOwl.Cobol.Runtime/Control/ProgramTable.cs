@@ -698,19 +698,21 @@ public sealed class ProgramTable
     /// function-pointer shall contain only the predefined address NULL or the address of a function with the same
     /// signature as that identified by the specified function-prototype-name-1"), enforced statement by statement
     /// by §2023:14.9.39.4 GR14: true when <paramref name="p"/> is NULL (GR26's first alternative) or addresses a
-    /// registered function whose declared formal count is <paramref name="expectedFormals"/>.
+    /// registered function whose declared formal count is <paramref name="expectedFormals"/>, or any registered function
+    /// when that is negative (no signature is known).
     /// <para>⛔ GRANULARITY, STATED: the compare is ARITY-ONLY, because a registered unit carries
     /// <c>FormalCount</c>/<c>RequiredCount</c> and nothing finer. Both compile-time compares are richer, because each
     /// has the two bound <c>CalleeSignature</c>s: the COBOL1513 prototype-vs-definition check
-    /// (<c>BinderDriver.CheckPrototypeSignaturePairs</c>, the full signature comparison) and the §2023:14.9.39.3 SR20 compare in <c>SetBinder</c>. This site exists for the one case SR20
-    /// cannot reach — a sender resolved from a run-time NAME (§2023:8.4.3.12.4 GR1a, the identifier-1 form).</para>
+    /// (<c>BinderDriver.CheckPrototypeSignaturePairs</c>, the full signature comparison) and the §2023:14.9.39.3 SR20 compare in <c>SetBinder</c>. This site exists for what SR20
+    /// cannot reach: a sender resolved from a run-time NAME (§2023:8.4.3.12.4 GR1a, the identifier-1 form), and the CONTENT of a
+    /// function-pointer, whose positions a program can write as storage.</para>
     /// <para><c>Math.Max(FormalCount, 0)</c> is LOAD-BEARING, not defensive: <c>ModuleRegistrarEmitter.EmitEntryWrapper</c>
     /// omits the <c>formalCount:</c> argument entirely when the unit has no formals, so a ZERO-formal function
     /// registers with the "not registered" sentinel −1.</para></summary>
     public bool FunctionSignatureMatches(FunctionPointer p, int expectedFormals)
     {
         if (p.IsNull) return true;   // §2023:13.18.60.4 GR26 — NULL is always an admissible content
-        return _catalog.Outermost(p.Name!, function: true) is { } n && Math.Max(n.FormalCount, 0) == expectedFormals;   // an address no registration backs is not "the address of a function … with the same signature"
+        return _catalog.Outermost(p.Name!, function: true) is { } n && (expectedFormals < 0 || Math.Max(n.FormalCount, 0) == expectedFormals);   // an address no registration backs is not "the address of a function … with the same signature"
     }
 
     /// <summary>Execute a CALL through a program-pointer (ISO §2023:14.9.4.3 SR1 — identifier-1 references a

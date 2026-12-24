@@ -158,7 +158,7 @@ internal sealed partial class CallEmitter
                 CallCrossing.Text => Cell(Text, WholeContent(p, ContentImage(p))),
                 // Native and Managed both snapshot the storage's own value into a detached cell of its own carrier — GR9/GR10's allocated record, whose filling is "a COMPUTE
                 // statement without the ROUNDED phrase" for a numeric formal and "a SET statement" for one of class object or pointer.
-                _ => Cell(p.Item.ElementTreeType(), CarrierRead(p)),
+                _ => Cell(p.Item.ElementTreeType(), a.IsSetFunctionPointer ? ptr.SentFunctionPointer(p, a.Formal, CarrierRead(p)) : CarrierRead(p)),
             };
         var argument = NewArg(a.Mode, Forwarded(probe, snapshot), profile, atoms, contentRecord);
         // an OCCURS DEPENDING group's length by content is its current one (§2023:14.8.2.2), which the image of packed occurrences does not tell

@@ -81,12 +81,12 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, NumericSt
         ptr.EmitHandleCopy(PtrEmitter.HandleKind.ProgramPointer, [.. s.Targets.Select(t => new PtrEmitter.HandleReceiver(t, null))], s.ToNull ? null : new BoundFieldOperand(s.Source!));
 
     /// <summary><c>SET function-pointer… TO {NULL | function-pointer}</c> (ISO §2023:14.9.39.2 Format 8; GR14 — the
-    /// address is stored in each receiver in the order specified): the Format-9 twin, a carrier copy. The GR14
-    /// EC-FUNCTION-PTR-INVALID screen belongs to the ADDRESS OF FUNCTION sender, not here — §2023:14.9.39.3 SR20 has
-    /// already proven the two prototypes' signatures equal at bind and §2023:13.18.60.4 GR26 makes the sender's
-    /// content NULL-or-same-signature by construction.</summary>
-    public ImmutableArray<EmitStmt> EmitSetFunctionPointer(BoundSetFunctionPointer s) =>
-        ptr.EmitHandleCopy(PtrEmitter.HandleKind.FunctionPointer, [.. s.Targets.Select(t => new PtrEmitter.HandleReceiver(t, null))], s.ToNull ? null : new BoundFieldOperand(s.Source!));
+    /// address is stored in each receiver in the order specified): the Format-9 twin, with GR14's
+    /// EC-FUNCTION-PTR-INVALID screen over the sender's address (<see cref="PtrEmitter.EmitFunctionPointerCopy"/>).
+    /// NULL, and the copy the compiler makes for itself, need none.</summary>
+    public ImmutableArray<EmitStmt> EmitSetFunctionPointer(BoundSetFunctionPointer s) => s.IsScreened
+        ? ptr.EmitFunctionPointerCopy(s.Targets, s.Source!)
+        : ptr.EmitHandleCopy(PtrEmitter.HandleKind.FunctionPointer, [.. s.Targets.Select(t => new PtrEmitter.HandleReceiver(t, null))], s.ToNull ? null : new BoundFieldOperand(s.Source!));
 
     /// <summary><c>SET message-tag TO {NULL | message-tag}</c> (ISO §2023:14.9.39.2 Format 17; GR40, GR41 read as D-SET17
     /// has it — data-name-4 is the receiver): a carrier copy, the Format-9 twin. The general rules' "Item

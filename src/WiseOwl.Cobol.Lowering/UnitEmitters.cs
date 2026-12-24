@@ -110,7 +110,7 @@ internal sealed class UnitEmitters
         SetSwitches = new SetSwitchesEmitter(Ctx);
         AcceptDisplay = new AcceptDisplayEmitter(Ctx, Num, Move);
         Evaluate = new EvaluateEmitter(Cond, Statements, Debug, dispatchState);
-        Initialize = new InitializeEmitter(Ctx, Move, Debug, dispatchState);
+        Initialize = new InitializeEmitter(Ctx, Move, Ptr, Debug, dispatchState);
         Corresponding = new CorrespondingEmitter(Ctx, Num, Move, Arith, SizeErrorScope, Ec, Statements);
         Characters = new OperandCharacters(Num);
         Inspect = new InspectEmitter(Ctx, NumericStore, Characters);
