@@ -262,8 +262,8 @@ internal sealed partial class CallEmitter(EmitContext ctx, PlaceTable places, Nu
     /// can deliver one. Nothing for any other RETURNING operand.</summary>
     internal ImmutableArray<EmitStmt> ArrivedCount(Place? returning) =>
         returning is not null && OdoModel.ArrivingCount(returning.Item) is { } count
-            ? [Tree.Places.Write(places.Of(count) ?? throw new InvalidOperationException($"the count item of the result '{returning.Item.DisplayName}' has no place"),
-                B.Call(RuntimeRefs.ReturnedCount.Receive, null))]
+            ? [Tree.Places.WriteCarrier(places.Of(count) ?? throw new InvalidOperationException($"the count item of the result '{returning.Item.DisplayName}' has no place"),
+                NumValue.Widened(B, B.Call(RuntimeRefs.ReturnedCount.Receive, null))!)]
             : [];
 
     /// <summary>The activated half: data-name-1's value as the element ends, delivered beside the content of <paramref name="returning"/>, its RETURNING item,
