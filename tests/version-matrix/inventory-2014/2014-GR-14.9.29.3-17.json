@@ -3,6 +3,6 @@
  "rule-digest": "6bacaf590a7e",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindRead; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindRead; src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundKeyedIo.cs#ReadKind",
- "test-ref": "conformance:cases/14.8.29@2002-READ-STATEMENT/g2_read_record_available; conformance:cases/14.8.29@2002-READ-STATEMENT/g2_read_selection_fpi; conformance:cases/14.9.30-READ/pb334_read_previous_sequential_2014; conformance:cases/14.9.30-READ/pb5102_dynamic_at_end_implies_next",
+ "test-ref": "conformance:cases/14.8.29@2002-READ-STATEMENT/g2_read_record_available; conformance:cases/14.8.29@2002-READ-STATEMENT/g2_read_selection_fpi; conformance:cases/14.9.30-READ/pb334_read_previous_sequential_2014; conformance:cases/14.9.30-READ/pb5102_dynamic_at_end_implies_next; conformance:cases/14.9.30-READ/pb4564_read_next_after_failed_read_46",
  "notes": "Arms: explicit NEXT, implicit NEXT and PREVIOUS read sequentially; a READ with none under dynamic access is random (a sequential bind would deliver the neighbouring record). §2014:14.9.29.3 GR17."
 }

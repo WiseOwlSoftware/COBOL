@@ -3,6 +3,6 @@
  "rule-digest": "0f646b7b6392",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetBinder.cs#SetBinder; src/WiseOwl.Cobol.Runtime/Values/Tables/CobolIndex.cs#CobolIndex.TryAmount; src/WiseOwl.Cobol.Lowering/Verbs/SetEmitter.cs#SetEmitter",
- "test-ref": "conformance:cases/14.9.39-SET/l1_set_format1_once_and_itemid; conformance:cases/VI.6.23@1985-SET-STATEMENT/1985-GR-VI_6_23_4-3; conformance:cases/14.9.39-SET/pb459_set_index_amount_guards; conformance:cases/14.9.39-SET/pb5386_set_receiver_identified_at_store; conformance:cases/14.6.13.2-Incompatible-data/pb8595_index_content_is_not_numeric",
+ "test-ref": "conformance:cases/14.9.39-SET/l1_set_format1_once_and_itemid; conformance:cases/VI.6.23@1985-SET-STATEMENT/1985-GR-VI_6_23_4-3; conformance:cases/14.9.39-SET/pb459_set_index_amount_guards; conformance:cases/14.9.39-SET/pb5386_set_receiver_identified_at_store; conformance:cases/14.6.13.2-Incompatible-data/pb8595_index_content_is_not_numeric; conformance:cases/14.9.39-SET/pb4555_set_index_to_expression",
  "notes": "§2014:14.9.35.3 GR2. Arms: once-only sender and late identification: l1 ONCE/ITEMID; a1a unsuccessful for non-integer: guards TO-FRAC; a1c occurrence outside the table: guards NEGOCC; a3c other table, b) index data item, c) numeric item: 1985-GR-VI_6_23_4-3; a1a EC-BOUND-SUBSCRIPT and a1b/a2 EC-RANGE-INDEX with content unchanged, a3a same table: probe only (draft)."
 }

@@ -3,6 +3,6 @@
  "rule-digest": "18ff685dfc11",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SearchBinder.cs; src/WiseOwl.Cobol.Lowering/Verbs/SearchEmitter.cs#SerialScan",
- "test-ref": "conformance:cases/14.9.37-SEARCH/l1_search_index_default; conformance:cases/14.9.37-SEARCH/l1_search_varying_index_data_item; conformance:cases/14.9.37-SEARCH/l1_search_varying_integer_item; conformance:cases/14.9.37-SEARCH/l1_search_varying_same_table_index; conformance:cases/14.9.37-SEARCH/l1_search_varying_other_table_index",
+ "test-ref": "conformance:cases/14.9.37-SEARCH/l1_search_index_default; conformance:cases/14.9.37-SEARCH/l1_search_varying_index_data_item; conformance:cases/14.9.37-SEARCH/l1_search_varying_integer_item; conformance:cases/14.9.37-SEARCH/l1_search_varying_same_table_index; conformance:cases/14.9.37-SEARCH/l1_search_varying_other_table_index; conformance:cases/14.9.37-SEARCH/pb4531_search_varying_integer_incremented",
  "notes": "§2014:14.9.34.3 GR3 a), b)1, b)2, c)1, c)2: one case per arm, and each prints the index or data item values that a wrong search-index choice would change."
 }

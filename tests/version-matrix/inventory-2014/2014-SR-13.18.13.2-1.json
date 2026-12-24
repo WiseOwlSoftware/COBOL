@@ -3,6 +3,6 @@
  "rule-digest": "8b76e584f510",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindCodeSetClause",
- "test-ref": "conformance:cases/13.18.13@2014-CODE-SET-clause/2014-SR-13_18_13_2-1; conformance:cases/13.18.13-CODE-SET/pb793_code_set_ebcdic; conformance:cases/13.18.13-CODE-SET/pb110-code-set-locale-alphabet",
+ "test-ref": "conformance:cases/13.18.13@2014-CODE-SET-clause/2014-SR-13_18_13_2-1; conformance:cases/13.18.13-CODE-SET/pb793_code_set_ebcdic; conformance:cases/13.18.13-CODE-SET/pb110-code-set-locale-alphabet; conformance:cases/13.18.13-CODE-SET/pb4544_code_set_for_alphanumeric",
  "notes": "§2014:13.18.13.2 SR1. An alphanumeric alphabet accepted as alphabet-name-1 (pb793_code_set_ebcdic); a locale alphabet refused (pb110-code-set-locale-alphabet); a FOR NATIONAL alphabet refused as alphabet-name-1 (the placed program, COBOL1672)."
 }
