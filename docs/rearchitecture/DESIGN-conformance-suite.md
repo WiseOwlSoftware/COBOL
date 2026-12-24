@@ -1260,7 +1260,7 @@ kb/Conformance burn-down, whose ledger page is the owner's, so a new section the
   the rows `docs/CONFORMANCE.md` §5 and §2 dispose Claimed or Partial, held there and its A.1 values to §7 by DOC AUDITS
   (`scripts/docchecks/register.py`); GnuCOBOL's were measured on cobc 3.2.0 and S3 verifies them. What only another version
   of the compiler provides stands under its release line in `versions` (cobc 3.3 and 4.0 order an indexed file by a key's
-  COLLATING SEQUENCE, 3.2.0 does not), and `run.py --version` and `measurements.misapplied` read it for that version. A profile's
+  COLLATING SEQUENCE, 3.2.0 does not), and `run.py --version` and `measurements.owed_runs` read it for that version. A profile's
   `constructs` claims the optional construct rows (§3.1 `requires`) with the same evidence: WiseOwl claims the
   communication facility (kb/Work PB4677) and every other row; GnuCOBOL claims the rows cobc 3.2.0 translates and runs (the
   Segmentation, Debug and Intrinsic Function modules, MULTIPLE FILE TAPE, PADDING CHARACTER) and not the communication
@@ -1336,19 +1336,35 @@ kb/Conformance burn-down, whose ledger page is the owner's, so a new section the
   record of this compiler, is withdrawn, or does not have the defect in a version that shows the failure. A failure with no cause,
   or the compiler's with no link, is OWED. `record.json` holds for each edition the most that may be owed: `generate.py --check`
   refuses more, so a new failure arrives categorized and linked, and only `measurements.py owed --lower` changes the count, down.
-  A recorded verdict that disagrees with the test's header and the profile on whether the test applies is out of date
-  (`measurements.misapplied`): the tree is RED until the test is run again.
   `work.py upstream` gives for each record the tests that show it, and in one line how many defects are known and how many
   are not reported.
-  **Several versions of one compiler.** The record's own version is the release every change is measured on. Another version
-  (`3.3-dev r5751`, `4.0-dev r<revision>`) is measured with `measure_version.py --version V --install DIR`, whole or in parts,
-  and stands in the same files: `"versions": {V: {"verdict", "bucket"}}`. A judgement belongs to a test and a bucket, so versions
-  that fail alike share it and it is made once; `"judged"` holds that of a bucket the record's own version does not show. The
-  header holds for each version its counts and the editions it is completely measured at (`complete`): until its first
+  **Several versions of one compiler.** The record's own version is the release every machine installs. Another version
+  (`3.3-dev r5751`, `4.0-early-dev r<revision>`) stands beside it in the same files: `"versions": {V: {"verdict", "bucket"}}`. A judgement
+  belongs to a test and a bucket, so versions that fail alike share it and it is made once; `"judged"` holds that of a bucket the
+  record's own version does not show; and it stands when the test is measured again and fails in the same bucket on any version.
+  The header holds for each version its counts and the editions it is completely measured at (`complete`): until its first
   measurement of an edition is complete, a part that measures more tests adds what they owe, and from then on the count only
-  falls. `work.py upstream` says which versions are not complete. A test with no entry was not measured on that version; `bring_current.py` drops the entries of a test whose program changed. Each
+  falls. `work.py upstream` says which versions are not complete. Each
   version has its own counts, and `work.py upstream` answers for each how many defects are still there and unreported. An
   upstream record names the versions with and without its defect (`upstream_in`, `upstream_not_in`).
+  **A verdict names the program it is of.** Each entry holds `"program"`, the digest of what a run of the test at that edition depends on
+  (`generate.program_digest`): the program text without its header, the files it names, its input and its expected output by
+  content, a flagged test's control, and every other field of its manifest entry but the ones no run reads (`generate.NOT_RUN`). The
+  generator writes it into the manifest, `run.py` copies it to its results, and `measurements.record` stores it, so it is of
+  what ran and not of the tree at the time of recording. An entry of another version states its own only when it differs from the record's own.
+  A header that gains a rule, an edition or a clearing leaves the verdict standing. The alternative was to compare a record and its
+  program with each merge parent. It needs no digest, but it answers only while the merge is at hand, it takes the parent's word that its
+  own record was current, `generate.py --check` cannot ask it (CI has no such history), and a rebase or a squash loses the answer. The digest
+  cost one change of every record (16,584 files); a branch that edits one of them takes either side and measures the test again.
+  **One rule says what is owed, for every version the header names** (`measurements.owed_runs`; kb/Work PB9079). A run is owed for a
+  test of an edition the version is `complete` at that has no verdict, for a verdict of another program than the test's, and for a
+  verdict that disagrees with the test's header and the profile on whether the test applies. `generate.py --check` leaves the tree RED for each, naming
+  the test, the versions and the command. That command, `bring_current.py`, runs exactly those tests on every version, at the same
+  time, and writes them with one call of `measurements.record`; the record's own version takes the same path as the others. So after
+  a merge a test whose program and record came unchanged from a parent is not measured again, and nothing drops a verdict but a
+  test's leaving the population. Each version runs on a build of its own, found by what it prints and, for a development line, by the revision its
+  folder names (`~/opt/gnucobol-3.3-dev-r5825`); a version with no build on the host stops the tool before it measures anything.
+  `bring_current.py --version V` measures a version the header does not name yet, whole or in parts.
   **Judging in bulk.** `python scripts/spec/upstream_verdicts.py DIR` applies the verdict files of several judges together: it
   sets causes and links and writes one record for each new defect, or refuses the whole set and names every gap.
   A population is wider than the edition's suite: a test clears into the suite only once its verdict is recorded (§8
@@ -1357,8 +1373,7 @@ kb/Conformance burn-down, whose ledger page is the owner's, so a new section the
   **No test is added unmeasured:** the first `record` that covers an edition's whole population names the edition in the
   record's `complete` list (`measurements/<compiler>/record.json`, beside the compiler's version line; `record` keeps it and
   nothing writes it by hand), and from then on
-  `generate.py --check` reports each test of the population with no recorded verdict (`measurements.unrecorded_verdicts`),
-  naming the test and the command: like a stale record it leaves the tree RED but the generator still writes the suites,
+  `generate.py --check` reports each test of the population with no recorded verdict (`measurements.owed_runs`, above): like a stale record it leaves the tree RED but the generator still writes the suites,
   because `run.py` needs the new test's suite to measure it (a refusal would stop the suites and make the test unmeasurable). The verdict is therefore recorded by the one who adds the test, in the change that adds it,
   at the same step as its golden (conformance-suite/README.md, 'Adding a test'); a host with no `cobc` records nothing and
   its test is refused until a host that has one does (the Windows host runs `cobc` under WSL; CI only reads the record). Two
@@ -1367,8 +1382,7 @@ kb/Conformance burn-down, whose ledger page is the owner's, so a new section the
   from `run.py`'s `results.json` (a whole run is fine: `select` takes the edition's population out of it and counts the rest as set aside; keeping a cause already adjudicated for the same bucket) and the cleared tests' verdicts
   into the baseline; `generate.py --check` reports a measurement naming a test of no population as stale (`measurements.stale_records`, as a baseline's), and a suite test whose recorded verdict its baseline does not carry (no entry, or another verdict: `measurements.unbaselined_verdicts`) as stale against the baseline file, and refuses a failure with no bucket
   or cause, a cause outside the list above and a citation off its own edition's text. An edition's records may join runs over
-  an unchanged tree: the 85 records hold one whole run's 1,624 tests and a run of the 138 tests the header repair added
-  to the population; a changed test's record is stale until `record` is run again. A run of some
+  an unchanged tree: each verdict names the program that ran; a changed test's record is stale until its run is recorded again. A run of some
   tests re-measures those and keeps every other recorded verdict (a test that left the population goes), so a clearing that
   rewrote a test re-measures it with a run of that test alone.
 - **WiseOwl's own failures are recorded the same way, failures only** (kb/Work PB7194): `measurements/wiseowl/<edition>/<test id>.json`

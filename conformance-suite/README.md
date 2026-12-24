@@ -21,7 +21,7 @@ PB3160, PB4614); this folder is built slice by slice from its §13.
 | `harness/reformat.py` | Converts a free-form test (and the library text it copies) to fixed form in place, in the 1985 layout, refusing what it cannot convert with certainty: a test that must witness a row before 2002 is fixed form (kb/Work PB5754; design §3.6) |
 | `harness/obligations.py` | The 1985 (and each held edition's) catalog rows by what witnesses them: a cleared test, an uncleared accepted test, a refusal only, or none; `--repair-headers` names an omitted row in its test's header |
 | `harness/measurements.py` | Records a second compiler's verdicts over the tests an edition's catalog rows name, with each failure's bucket, its cause and the upstream records it shows, and counts what is still unrecorded, unclassified or unlinked (`owed`; `judge` writes causes and links); a run of some tests re-measures only those and keeps the rest |
-| `harness/measure_version.py` | Measures another version of a second compiler (`--version "3.3-dev r5751" --install DIR`) beside the recorded one, whole or in parts that resume (`--edition`, `--tests N`) |
+| `harness/bring_current.py` | Brings the measured records up to date after cases changed or a merge: the status readings, and the runs every version of the second compiler owes; `--version V` measures one the record does not name yet, whole or in parts that resume (`--edition`, `--tests N`) |
 | `harness/crosswalk.py` | The NIST-85 crosswalk: each CCVS85 unit (a paragraph-name test or an expected flag) and its mechanical map to the 1985 catalog's rows through NIST's own ANSI references, written to `tests/nist/crosswalk/<program>.json` (`--build` keeps every adjudicated entry verbatim and reports one the program no longer supports); `--check` audits the files, and `unmet(85)` is the status line's NIST term |
 | `harness/suite_status.py` | One edition's status line: the rows, points, NIST, second-compiler and transcription terms, `COMPLETE` only when all are zero |
 | `harness/config.py` | The formats of the adapters, profiles and baselines, and their one loader; the one rule, reader and writer of a record of one file per test |
@@ -129,18 +129,22 @@ the tests pin.
   test placed at 2002 is measured there too. GnuCOBOL has no 2023 dialect: its adapter runs 2023 at `-std=cobol2014`. Once an edition's record is
   `complete` the generator reports every test of the population with no recorded verdict as an out-of-date record, which leaves
   the tree RED (the suites are still written, so the test can be run).
-  To record one, on the host that has `cobc` (on Windows, under WSL): `generate.py --check` names each unrecorded
-  test; put them in a manifest that `run.py --suites` reads (a test of
-  `portable: unverified` is in no suite, so take its entry from `suites/wiseowl/manifest.json`), run `run.py --compiler gnucobol --editions 85 --suites DIR`,
-  and `measurements.py record --compiler gnucobol --edition 85 --version "cobc (GnuCOBOL) 3.2.0" results.json`. A FAIL or
+  Each recorded verdict names the program that ran (`program`, a digest), and the record's header names the versions of the compiler that
+  are measured. On every one of them that is complete at the edition, `generate.py --check` refuses a test with no verdict, a verdict of another program than the
+  test's, and one that disagrees with the profile on whether the test applies; it names the test, the versions and the command.
+  `python conformance-suite/harness/bring_current.py --scratch DIR` is that command, after a change of a case and after a merge alike. It runs the owed tests on
+  every version at the same time (on Windows, under WSL), records them, re-reads the status readings
+  (design §3.3) at each edition a changed case runs at, on a built tree, and ends with `generate.py --check`'s verdict;
+  `lineage_reads.py widen --apply` ends with it (kb/Work PB7511). `--dry-run` says what is owed.
+  Each version needs its build on the host: the release as the `cobc` on the path, and a development line under a folder of
+  `~/opt` whose name ends with its revision (`~/opt/gnucobol-3.3-dev-r5825`, `~/opt/gnucobol-trunk-r5825`: the source of that revision,
+  configured with `--prefix` of that folder and installed there), or anywhere with `--install PREFIX`.
+  A FAIL or
   NO VERDICT then takes its cause (design §5), each from its own diff read against the rule the test names, and one that is
   the compiler's names the `kb/Work` upstream notes it shows: `measurements.py judge --compiler gnucobol --from FILE.json`, a list
-  of `{"edition", "test", "cause", "citation", "defects": ["PB<number>"]}`. A new failure without both is refused, because the
+  of `{"edition", "test", "cause", "citation", "defects": ["PB<number>"]}`; a judgement stands while the test fails in the same bucket. A new failure without both is refused, because the
   counts of `measurements/gnucobol/record.json` only fall. A facility of an edition the compiler does not claim is
   `gnucobol-edition-unclaimed`, a request counted apart from the nonconformances.
-  `python conformance-suite/harness/bring_current.py --scratch DIR` does these steps, and re-reads the status readings
-  (design §3.3) at each edition a changed case runs at, in one run on a built tree, ending with `generate.py --check`'s
-  verdict; `lineage_reads.py widen --apply` ends with it (kb/Work PB7511).
 - **Migrated tests.** The programs of the former `tests/conformance/` corpus (design §6 step 1, kb/Work PB3177)
   carry `portable: unverified`, are accepted at the edition their old directory named, and wait for their clause
   pass; one no inventory row cited is in `cases/_unassigned/`.
@@ -158,7 +162,7 @@ python conformance-suite/harness/generate.py --self-test
 python conformance-suite/harness/suite_status.py --edition 85    # how far the 85 suite is from complete, term by term
 python conformance-suite/harness/obligations.py [--edition 2002] # one edition's catalog rows by witness kind (default 85)
 python conformance-suite/harness/crosswalk.py --check            # the NIST-85 crosswalk files against the programs and the catalog
-python conformance-suite/harness/measurements.py record --compiler gnucobol --edition 85 --version "<cobc --version line>" results.json
+python conformance-suite/harness/bring_current.py --scratch DIR   # measure what changed on every version of the second compiler
 ```
 
 `--check` refuses a malformed test, adapter, profile or baseline in seconds, writing nothing.

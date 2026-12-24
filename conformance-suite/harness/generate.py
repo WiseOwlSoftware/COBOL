@@ -2110,6 +2110,38 @@ def _plant(root: Path, files: dict[str, str]) -> None:
         p.write_text(text, encoding="utf-8", newline="\n")
 
 
+def _digest_arms(check: Callable[..., None]) -> None:
+    """What `program_digest` is a digest of: every input of the run, and nothing of a header that no run reads."""
+    with tempfile.TemporaryDirectory() as scratch:
+        root = Path(scratch)
+        header = "      *>--- conformance-case\n      *> id: t\n      *> accept: [2002]\n      *>---\n"
+        body = "       PROGRAM-ID. T.\n           DISPLAY 1.\n"
+        files = {"c/t.cob": header + body, "c/t.out": "1\n", "c/u.out": "2\n", "c/LIB.cpy": "X\n", "c/t.in": "in\n", "c/t.exp": "f\n",
+                 "c/k.cob": header + body}
+        entry = {"id": "t", "clause": "c", "source": "c/t.cob", "source-format": "fixed", "rules": ["R-1"], "files": ["c/LIB.cpy"],
+                 "requires": [], "words": ["T"], "expect": "accept", "expected-output": {"": "c/t.out"}, "stdin": "c/t.in",
+                 "output-file": {"name": "F", "expected": "c/t.exp"}}
+        flagged = {**{k: v for k, v in entry.items() if k not in ("expected-output", "stdin", "output-file")},
+                   "expect": "flag", "line": 6, "control": "k"}
+        control = Case("cases", "c", Path("c/k.cob"), "k", "fixed", (), ("2002",), None, None, (), (), (), (), True, None)
+
+        def of(said: dict[str, Any], changed: dict[str, str] | None = None) -> str:
+            _plant(root, {**files, **(changed or {})})
+            return program_digest(root, said, control if "control" in said else None, {})
+
+        longer = header.replace("[2002]\n", "[2002, 2023]\n      *> rules: [R-1, R-2]\n")
+        check("arm: a header that gains an edition, a rule or a line leaves the program what it was, a flagged test's marked line and its "
+              "control's header included", of(entry) == of({**entry, "rules": ["R-1", "R-2"], "requires": ["A.4.12"]}, {"c/t.cob": longer + body})
+              and of(flagged) == of({**flagged, "line": 7}, {"c/t.cob": longer + body, "c/k.cob": longer + body}))
+        differ = {what: of(entry, {path: "other\n"}) for what, path in (("a library text", "c/LIB.cpy"), ("the expected output", "c/t.out"),
+                                                                       ("the input", "c/t.in"), ("the expected file", "c/t.exp"))}
+        differ |= {"the program": of(entry, {"c/t.cob": header + body + "\n"}), "the format": of({**entry, "source-format": "free"}),
+                   "the folder a bucket names": of({**entry, "clause": "d"}), "the marked line": of({**flagged, "line": 5}),
+                   "the control": of(flagged, {"c/k.cob": header + body + "\n"}), "as it was": of(entry), "flagged": of(flagged)}
+        check("arm: any input of the run makes another program", len(set(differ.values())) == len(differ), str(differ))
+        check("arm: a source with no header is its text", of(entry, {"c/t.cob": body}) == of(entry))
+
+
 def self_test() -> int:
     sys.path.insert(0, str(REPO / "scripts"))
     from scratch_repo import remove_tree  # noqa: PLC0415  (scripts/: the one scratch fixture)
@@ -2121,6 +2153,7 @@ def self_test() -> int:
         rc |= 0 if ok else 1
 
     print("=== generate.py --self-test ===")
+    _digest_arms(check)
     table = (REPO / "src" / "WiseOwl.Cobol.Editions" / "ImplementorNames.cs").read_text(encoding="utf-8")
     table_inputs = set(re.findall(r'new\("([A-Z0-9-]+)",\s*SystemNameKind\.Device,\s*DeviceCapability\.Input', table))
     check("arm: the device-names the ACCEPT check reads as standard input are the compiler's input devices "
@@ -2409,6 +2442,36 @@ def self_test() -> int:
             ceilings[ceiling] = (len(owed_reader.refusals), [r.path for r in owed_reader.stale if "upstream note" in r.message])
         check("arm: a failure linked to no upstream note beyond the edition's stored count is reported at the header, one within it is not",
               ceilings == {0: (0, ["measurements/stub/record.json"]), 1: (0, [])}, str(ceilings))
+        shutil.rmtree(root / "measurements")
+        # A version of a second compiler that is complete at an edition owes a verdict of every test of the population, of its program (§5):
+        # one rule for every version the header names. Without it a version could lose its verdicts and the tree stay GREEN (kb/Work PB9079).
+        version, held = "9.1.0", generate(root, inputs, [], None, echo=False)[1].programs["2002"]
+        state = {"complete": ["2002"], "owed": {"2002": 0}}
+        _plant(root, {"measurements/stub/record.json": json.dumps({"version": "stub 1", **state, "versions": {version: state}}),
+                      **{f"measurements/stub/2002/{t}.json": json.dumps({"verdict": "PASS", "program": d, "versions": {version: {"verdict": "PASS"}}})
+                         for t, d in held.items()}})
+
+        def owes() -> list[str]:   # beside the baseline this record has none of, which the arms below plant
+            _, r = generate(root, inputs, [], None, echo=False)
+            return [x.message for x in r.refusals + r.stale if not x.path.startswith("baselines/")]
+
+        check("arm: a record whose every version has a verdict of each test's program is out of date for no test", bool(held) and owes() == [], str(owes()))
+        one = root / "measurements/stub/2002/accepted.json"
+        whole = one.read_text(encoding="utf-8")
+        _plant(root, {"measurements/stub/2002/accepted.json": json.dumps({"verdict": "PASS", "program": held["accepted"]})})
+        lost = owes()
+        check("arm: a test with no verdict of a version complete at the edition leaves the tree RED, by its name, the version's and the "
+              "command that measures it", len(lost) == 1 and lost[0].startswith(f"2002 accepted: no recorded verdict (stub {version}): ")
+              and measurements.REMEDY in lost[0], str(lost))
+        one.write_text(whole, encoding="utf-8", newline="\n")
+        source = next(root.glob("cases/*/accepted.cob"))
+        text = source.read_text(encoding="utf-8")
+        source.write_text(text + "      *> another line\n", encoding="utf-8", newline="\n")
+        changed = owes()
+        check("arm: a changed program leaves the tree RED on every version, its record untouched",
+              any(m.startswith(f"2002 accepted: a verdict of another program (stub 1, {version})") for m in changed), str(changed))
+        source.write_text(text, encoding="utf-8", newline="\n")
+        check("arm: ... and the program's return makes the verdict its own again", owes() == [], str(owes()))
         shutil.rmtree(root / "measurements")
         # WiseOwl's own recorded failure reaches the wiseowl manifest as `recorded-failure` on that test's entry at that edition, and
         # on no other entry: the one place a runner reads it (§5).

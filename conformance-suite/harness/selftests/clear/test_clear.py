@@ -142,8 +142,8 @@ def case_03_a_refusal_it_cannot_place_fails_loudly(expect):
 
 def case_03a_a_second_compilers_verdict_another_test_owes_holds_nothing_back(expect):
     root = _suite({"cases/F/a.cob": HEAD.format(id="a", accept="[2002]")})
-    owed = ("  REFUSED measurements/gnucobol/2002/new.json:1: 2002 new: no recorded verdict, and the 2002 record is "
-            "complete: run the test\n")
+    owed = ("  REFUSED measurements/gnucobol/2002/new.json:1: 2002 new: no recorded verdict (gnucobol 3.2.0): "
+            "`python conformance-suite/harness/bring_current.py --scratch DIR` measures it (§5)\n")
     a = root / "cases/F/a.cob"
     cleared, reasons = T.clear([a], root, lambda: owed)
     expect.equal("a new test's missing verdict is no refusal of a cleared one", (cleared, reasons), ([a], {}))
