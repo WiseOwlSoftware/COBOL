@@ -2,6 +2,7 @@
       *> id: rv_locale_functions_national_argument
       *> rules: [RV-15.52.1-p2, RV-15.53.1-p2]
       *> accept: {from: 2023}
+      *> requires: [A.4.9]
       *> source-format: fixed
       *>---
       *> ISO/IEC 1989:2023 15.52.1, 15.53.1: LOCALE-DATE and LOCALE-

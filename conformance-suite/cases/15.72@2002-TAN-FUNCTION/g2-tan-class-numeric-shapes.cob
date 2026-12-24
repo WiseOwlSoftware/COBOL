@@ -2,7 +2,7 @@
       *> id: g2-tan-class-numeric-shapes
       *> rules: [2002-AR-15.72.2-1]
       *> accept: [2002]
-      *> requires: [communication-facility-removed-2014]
+      *> requires: [2002-B.3-6, communication-facility-removed-2014]
       *> source-format: fixed
       *>---
       *> §2002:15.72.2 AR1 - "Argument-1 shall be of class numeric."

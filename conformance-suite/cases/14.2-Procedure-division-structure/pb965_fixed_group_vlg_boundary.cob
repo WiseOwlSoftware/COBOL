@@ -2,6 +2,7 @@
 *> id: pb965_fixed_group_vlg_boundary
 *> rules: [GR-14.2.3-8, SR-14.8.2.2-2, GR-14.9.4.4-4]
 *> accept: [2014]
+*> requires: [2014-A.4.3]
 *> source-format: free
 *> portable: unverified
 *>---

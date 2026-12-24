@@ -4,6 +4,7 @@
 *>    2014-GR-14.6.2.1.2.1-L2.5, 2014-GR-8.5.1.6.3.4-p1,
 *>    2014-GR-14.9.19.3-9]
 *> accept: {from: 2014}
+*> requires: [A.4.4]
 *> source-format: free
 *>---
 *> kb/Work PB8031. §2023:14.6.2.3.2 GRL2.6 (§2014:14.6.2.1.2.1 GRL2.5): the capacity is set to

@@ -2,6 +2,7 @@
 *> id: pb886_refmod_dynamic_length_positions
 *> rules: [GR-14.9.25.4-1, GR-8.5.1.10.4-p1]
 *> accept: {from: 2014}
+*> requires: [A.4.5]
 *> source-format: free
 *> portable: unverified
 *>---

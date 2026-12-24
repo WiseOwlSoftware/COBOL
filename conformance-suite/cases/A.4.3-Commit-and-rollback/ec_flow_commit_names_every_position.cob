@@ -2,6 +2,7 @@
       *> id: ec_flow_commit_names_every_position
       *> rules: [DOC-A.4.3-3]
       *> accept: {from: 2023}
+      *> requires: [A.3-6, A.4.3, A.4.12]
       *> source-format: fixed
       *>---
       *> ISO/IEC 1989:2023 Annex A.4.3: the commit and rollback exception names.

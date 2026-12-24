@@ -4,7 +4,7 @@
       *>     2002-SR-13.16.22.2-3]
       *> accept: {from: 2002}
       *> constructs: [format-clause-2002]
-      *> requires: [A.4.8]
+      *> requires: [A.4.8, A.4.13]
       *> source-format: fixed
       *> portable: unverified
       *>---

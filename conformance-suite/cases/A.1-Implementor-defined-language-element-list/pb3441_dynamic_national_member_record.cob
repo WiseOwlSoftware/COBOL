@@ -2,6 +2,7 @@
 *> id: pb3441_dynamic_national_member_record
 *> rules: [DOC-A.1-63, 2014-DOC-A.1-55, 2014-GR-14.9.24.3-2]
 *> accept: [2014]
+*> requires: [2014-A.4.4]
 *> source-format: free
 *> portable: unverified
 *>---

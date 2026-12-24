@@ -2,6 +2,7 @@
       *> id: pb639_store_landing_low_order_digits_2002
       *> rules: [GR-14.7.5-L3.4]
       *> accept: [2002]
+      *> requires: [2002-B.3-3]
       *> source-format: fixed
       *>---
       *> PB639 - a store whose alignment to the receiver's scale passes

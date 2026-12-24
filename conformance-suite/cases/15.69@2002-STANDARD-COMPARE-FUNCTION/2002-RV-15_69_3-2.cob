@@ -2,6 +2,7 @@
       *> id: 2002-RV-15_69_3-2
       *> rules: [2002-RV-15.69.3-2]
       *> accept: [2002]
+      *> requires: [2002-B.3-8]
       *> source-format: fixed
       *>---
       *> §2002:15.69.3 RV2 (STANDARD-COMPARE function). An output test:

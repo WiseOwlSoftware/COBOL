@@ -2,6 +2,7 @@
 *> id: pb2087_vlg_returning_cell_receiver
 *> rules: []
 *> accept: [2014]
+*> requires: [2014-A.4.3]
 *> source-format: free
 *> portable: unverified
 *>---

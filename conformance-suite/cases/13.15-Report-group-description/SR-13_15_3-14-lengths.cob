@@ -2,6 +2,7 @@
 *> id: SR-13_15_3-14-lengths
 *> rules: [SR-13.15.3-14]
 *> accept: {from: 2023}
+*> requires: [A.4.11]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -2,6 +2,7 @@
       *> id: indexed_key_components_fixed
       *> rules: [GR-9.1.7.4-p4]
       *> accept: {from: 2023}
+      *> requires: [A.3-40]
       *> source-format: fixed
       *> portable: unverified
       *>---

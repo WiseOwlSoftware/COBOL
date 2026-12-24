@@ -2,6 +2,7 @@
       *> id: GR-7_1-p7-expansion
       *> rules: [GR-7.1-p7]
       *> accept: {from: 2023}
+      *> requires: [A.4.10]
       *> source-format: fixed
       *>---
       *> §2023:7.1: a parameterized class is expanded after the text

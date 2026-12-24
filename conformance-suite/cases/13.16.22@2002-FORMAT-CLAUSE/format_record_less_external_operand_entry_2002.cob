@@ -3,6 +3,7 @@
 *> rules: [2002-GR-13.16.22.3-2]
 *> accept: [2002]
 *> constructs: [format-clause-2002]
+*> requires: [2002-B.3-6]
 *> source-format: free
 *> portable: unverified
 *>---

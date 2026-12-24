@@ -2,6 +2,7 @@
 *> id: pb2519_record_varying_bounds_line
 *> rules: [2014-FMT-13.18.12.1]
 *> accept: [2002, 2014]
+*> requires: [2014-A.4.10]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -3,6 +3,7 @@
       *> rules: [GR-12.4.5.7.4-1, GR-8.1.4-p1, 2014-GR-14.9.29.3-19,
       *>    2014-FMT-12.4.4.1]
       *> accept: {from: 2014}
+      *> requires: [A.3-41]
       *> source-format: fixed
       *>---
       *> §2023:12.4.5.7.4 GR1 (COLLATING SEQUENCE clause). An output

@@ -26,14 +26,8 @@
 *> line takes two class-numeric arguments) and must keep compiling: this screen
 *> may only ever reject what §2023:15.60.3 AR1 excludes.
 *>
-*> ⛔ THE EDITION WINDOW IS 2014 2023 AND MUST NOT BE WIDENED BACK. AR-15.60.3-1's
-*> own adjudication records the wider "85, 2002, 2014, 2023" as REFUTED, because
-*> it was taken from the CODE UNDER REVIEW — IntrinsicCatalog's `Add(new("MEAN",
-*> ..., 85))` row plus `--std` probes of this compiler — and the 2023 standard
-*> cannot establish when MEAN became available. Annex E covers only 2014→2023,
-*> §2023:8.11 lists intrinsic NAMES without edition data, and the repo holds no 2002
-*> or 2014 text (ratified decision #1; docs/VERSION_CHANGE_REFERENCE.md row 7.19).
-*> An 85 or 2002 leg here would freeze the catalog's own window as conformance.
+*> THE RULE HOLDS AT EVERY EDITION: §1989:A.2.24.3 AR1, §2002:15.48.2 AR1 and
+*> §2014:15.56.2 AR1 state it of MEAN as §2023:15.60.3 AR1 does.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. L1MEAN01.
 DATA DIVISION.

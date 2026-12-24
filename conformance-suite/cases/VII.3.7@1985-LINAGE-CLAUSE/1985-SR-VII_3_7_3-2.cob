@@ -2,6 +2,7 @@
       *> id: 1985-SR-VII_3_7_3-2
       *> rules: [1985-SR-VII.3.7.3-2]
       *> accept: [85, 2002]
+      *> requires: [2002-B.3-21]
       *> source-format: fixed
       *>---
       *> §1985:VII.3.7.3 SR2 (THE LINAGE CLAUSE). An output test: the

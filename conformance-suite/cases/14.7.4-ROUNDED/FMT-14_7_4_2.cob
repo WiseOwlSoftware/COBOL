@@ -6,6 +6,7 @@
       *>    2014-SR-8.10-T1.71, 2014-SR-8.10-T1.72, 2014-SR-8.10-T1.73,
       *>    2014-FMT-14.7.3.1, GR-14.7.4.1-p1, DOC-A.3-14]
       *> accept: {from: 2014}
+      *> requires: [A.3-14]
       *> source-format: fixed
       *>---
       *> §2023:14.7.4.2 (ROUNDED phrase). An output test: the program

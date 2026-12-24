@@ -4,6 +4,7 @@
       *>     1985-SR-VII.4.7.3-8, 2014-GR-14.9.47.3-22,
       *>    2014-FMT-14.9.47.1]
       *> accept: [85, 2002, 2014]
+      *> requires: [2002-B.3-21, 2014-A.3-31, 2014-A.4.10]
       *> source-format: fixed
       *>---
       *> §1985:VII.4.7.3 SR5, SR7 and SR8 (THE WRITE STATEMENT), the legal

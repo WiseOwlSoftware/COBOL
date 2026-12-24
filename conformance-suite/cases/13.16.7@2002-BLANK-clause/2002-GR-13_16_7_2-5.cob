@@ -2,7 +2,7 @@
       *> id: 2002-GR-13_16_7_2-5
       *> rules: [2002-GR-13.16.7.2-5]
       *> accept: [2002]
-      *> requires: [A.4.2]
+      *> requires: [2002-B.3-1]
       *> source-format: fixed
       *>---
       *> §2002:13.16.7.2 GR5 (BLANK clause). An output test: the program

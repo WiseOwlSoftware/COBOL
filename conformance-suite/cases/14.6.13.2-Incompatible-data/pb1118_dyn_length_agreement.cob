@@ -2,6 +2,7 @@
 *> id: pb1118_dyn_length_agreement
 *> rules: [GR-14.6.13.2-5, 2014-GR-14.6.12.2-5]
 *> accept: [2014]
+*> requires: [2014-A.4.4, 2014-A.4.11]
 *> source-format: free
 *> portable: unverified
 *>---

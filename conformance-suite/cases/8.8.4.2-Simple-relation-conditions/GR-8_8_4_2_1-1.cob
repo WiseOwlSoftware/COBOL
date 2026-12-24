@@ -2,6 +2,7 @@
       *> id: GR-8_8_4_2_1-1
       *> rules: [GR-8.8.4.2.1-1, GR-8.8.4.2.1-p1, GR-8.8.4.2.4-p1]
       *> accept: {from: 2023}
+      *> requires: [A.3-23]
       *> source-format: fixed
       *>---
       *> §2023:8.8.4.2.1 GR1 (Simple relation conditions). An output

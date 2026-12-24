@@ -2,6 +2,7 @@
       *> id: 2002-GR-12_3_4_8_3-8
       *> rules: [2002-GR-12.3.4.8.3-8]
       *> accept: [2002, 2014]
+      *> requires: [2002-B.3-16, 2002-B.3-19, 2002-B.3-28]
       *> source-format: fixed
       *>---
       *> §2002:12.3.4.8.3 GR8 (LOCK MODE clause). An output test: the

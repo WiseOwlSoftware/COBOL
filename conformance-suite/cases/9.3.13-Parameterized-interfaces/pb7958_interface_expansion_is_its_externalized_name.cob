@@ -2,6 +2,7 @@
       *> id: pb7958_interface_expansion_is_its_externalized_name
       *> rules: [GR-9.3.13-p4, 2002-GR-9.3.13-p4, 2014-GR-9.3.13-p4]
       *> accept: {from: 2002}
+      *> requires: [A.4.10]
       *> source-format: fixed
       *>---
       *> kb/Work PB7958. "Within a run unit, two interfaces with the

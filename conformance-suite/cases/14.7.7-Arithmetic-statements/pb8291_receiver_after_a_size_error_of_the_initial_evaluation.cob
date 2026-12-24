@@ -2,6 +2,7 @@
 *> id: pb8291_receiver_after_a_size_error_of_the_initial_evaluation
 *> rules: [GR-14.7.7-4, 2014-GR-14.7.6-4, 2002-GR-14.6.6-4]
 *> accept: {from: 2002}
+*> requires: [A.3-22]
 *> source-format: free
 *>---
 *> kb/Work PB8291. 2023:14.7.7 rule 4 (2014:14.7.6, 2002:14.6.6): the initial

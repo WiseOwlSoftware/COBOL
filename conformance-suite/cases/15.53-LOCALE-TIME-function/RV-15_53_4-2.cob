@@ -2,6 +2,7 @@
       *> id: RV-15_53_4-2
       *> rules: [RV-15.53.4-2, DOC-A.4.9-4, RV-15.6-T21.47]
       *> accept: {from: 2023}
+      *> requires: [A.4.9]
       *> source-format: fixed
       *>---
       *> §2023:15.53.4 RV2 (LOCALE-TIME function). An output test: the

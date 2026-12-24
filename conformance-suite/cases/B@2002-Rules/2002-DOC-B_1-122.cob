@@ -2,6 +2,7 @@
       *> id: 2002-DOC-B_1-122
       *> rules: [2002-DOC-B.1-122]
       *> accept: [2002]
+      *> requires: [2002-B.3-16, 2002-B.3-19, 2002-B.3-24, 2002-B.3-28]
       *> source-format: fixed
       *>---
       *> §2002:B.1 (Record locks (maximum number allowed for a file

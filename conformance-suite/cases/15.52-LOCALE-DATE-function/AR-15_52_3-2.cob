@@ -2,6 +2,7 @@
       *> id: AR-15_52_3-2
       *> rules: [AR-15.52.3-2, 2014-AR-15.48.2-2]
       *> accept: {from: 2014}
+      *> requires: [A.4.9]
       *> source-format: fixed
       *>---
       *> §2023:15.52.3 AR2 (LOCALE-DATE function). An output test: the

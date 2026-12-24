@@ -2,6 +2,7 @@
       *> id: 2002-SR-13_16_52_2-1
       *> rules: [2002-SR-13.16.52.2-1, 2014-SR-13.18.54.2-1]
       *> accept: [2002, 2014]
+      *> requires: [2014-A.4.10]
       *> source-format: fixed
       *>---
       *> §2002:13.16.52.2 SR1 (SUM clause). An output test: the program

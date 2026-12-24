@@ -8,6 +8,7 @@
       *>    2014-SR-11.9.8.2-2, 2014-SR-11.9.8.2-3, 2014-SR-11.9.8.2-4,
       *>    2014-SR-11.9.8.2-5, 2014-SR-11.9.8.2-6]
       *> accept: {from: 2014}
+      *> requires: [A.3-13, A.3-17]
       *> source-format: fixed
       *> portable: unverified
       *>---

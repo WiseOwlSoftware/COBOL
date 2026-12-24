@@ -4,6 +4,7 @@
       *>    1985-GR-VII.2.8.4-4, 1985-GR-VII.2.8.4-5,
       *>    2014-FMT-12.4.4.10.1]
       *> accept: [85, 2002, 2014]
+      *> requires: [2002-B.3-10, 2014-A.3-20]
       *> source-format: fixed
       *> portable: unverified
       *>---

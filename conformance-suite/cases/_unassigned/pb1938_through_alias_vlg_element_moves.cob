@@ -2,6 +2,7 @@
 *> id: pb1938_through_alias_vlg_element_moves
 *> rules: []
 *> accept: [2014]
+*> requires: [2014-A.4.3]
 *> source-format: free
 *> portable: unverified
 *>---

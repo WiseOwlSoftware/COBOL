@@ -2,6 +2,7 @@
       *> id: pb970_image_carried_packed_returning_invoke
       *> rules: [GR-14.2.3-8, 2014-GR-14.2.3-11]
       *> accept: [2002, 2014]
+      *> requires: [2002-B.3-6, 2014-A.3-17]
       *> source-format: fixed
       *> portable: unverified
       *>---

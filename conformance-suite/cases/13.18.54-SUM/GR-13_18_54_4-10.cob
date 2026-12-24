@@ -2,6 +2,7 @@
       *> id: GR-13_18_54_4-10
       *> rules: [GR-13.18.54.4-10, 2014-GR-13.18.54.3-10]
       *> accept: {from: 2014}
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §2023:13.18.54.4 GR10 (SUM clause). An output test: the program

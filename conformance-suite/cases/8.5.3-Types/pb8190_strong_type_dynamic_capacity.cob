@@ -2,6 +2,7 @@
       *> id: pb8190_strong_type_dynamic_capacity
       *> rules: [GR-8.5.3.1-p6, 2014-GR-8.5.3-p6]
       *> accept: {from: 2014}
+      *> requires: [A.4.4]
       *> source-format: fixed
       *> portable: unverified
       *>---

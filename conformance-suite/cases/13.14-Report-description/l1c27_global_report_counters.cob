@@ -4,6 +4,7 @@
       *>    2014-GR-8.4.5.1.1-p1, 2014-GR-13.14.3-1,
       *>    2014-FMT-8.4.2.15.1, 2014-GR-8.4.5.1.4-p1]
       *> accept: {from: 85}
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> ISO §2023:13.14.4 GR1 — a GLOBAL report's groups and counters are

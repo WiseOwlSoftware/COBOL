@@ -5,6 +5,7 @@
       *>    2014-RV-15.6-T22.19, 2014-RV-15.6-T22.20]
       *> accept: {from: 2014}
       *> portable: unverified
+      *> requires: [A.4.12]
       *> source-format: fixed
       *>---
       *> kb/Work PB7731. The control of

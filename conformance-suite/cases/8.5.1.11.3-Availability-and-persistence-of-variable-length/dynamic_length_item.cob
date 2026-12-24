@@ -7,6 +7,7 @@
 *>    GR-8.5.1.10.4-p1, GR-8.5.1.10.4-p2, SR-8.5.1.11.3-p1,
 *>    GR-8.5.1.10.3-p1, GR-8.5.1.11.1-p1, GR-8.5.1.11.1-p2]
 *> accept: {from: 2014}
+*> requires: [A.4.5]
 *> source-format: free
 *> portable: unverified
 *>---

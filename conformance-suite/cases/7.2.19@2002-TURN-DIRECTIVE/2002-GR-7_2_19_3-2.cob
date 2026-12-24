@@ -2,6 +2,7 @@
       *> id: 2002-GR-7_2_19_3-2
       *> rules: [2002-GR-7.2.19.3-2, 2014-GR-7.3.20.3-2]
       *> accept: [2002, 2014]
+      *> requires: [2014-A.4.11]
       *> source-format: fixed
       *>---
       *> §2002:7.2.19.3 GR2 (TURN directive). An output test: the

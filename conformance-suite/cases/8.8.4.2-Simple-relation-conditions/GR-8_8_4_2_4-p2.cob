@@ -2,6 +2,7 @@
       *> id: GR-8_8_4_2_4-p2
       *> rules: [GR-8.8.4.2.4-p2]
       *> accept: {from: 2014}
+      *> requires: [A.3-22]
       *> source-format: fixed
       *>---
       *> §2023:8.8.4.2.4. Numeric comparison under standard-decimal arithmetic.

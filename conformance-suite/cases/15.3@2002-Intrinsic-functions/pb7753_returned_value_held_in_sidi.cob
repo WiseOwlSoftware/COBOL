@@ -2,7 +2,7 @@
 *> id: pb7753_returned_value_held_in_sidi
 *> rules: [2002-RV-15.3.1-p3, 2014-RV-15.4.1-p3]
 *> accept: [2002, 2014]
-*> requires: [A.3-3]
+*> requires: [2014-A.3-3, 2014-A.4.2]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -2,7 +2,7 @@
 *> id: pb8070_every_category
 *> rules: [GR-14.9.36.4-3, GR-14.9.7.4-5, GR-12.4.6.3.4-1]
 *> accept: {from: 2023}
-*> requires: [A.3-6, A.4.3]
+*> requires: [A.3-6, A.3-22, A.4.3, A.4.5]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -2,6 +2,7 @@
       *> id: pb1556_elementary_record_area_85
       *> rules: []
       *> accept: [85, 2002]
+      *> requires: [2002-B.3-3, 2002-B.3-6, 2002-B.3-16, 2002-B.3-19]
       *> source-format: fixed
       *>---
       *> kb/Work PB1556 - a record description entry that is ONE

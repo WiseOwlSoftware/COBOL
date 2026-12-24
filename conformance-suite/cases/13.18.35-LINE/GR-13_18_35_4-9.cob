@@ -3,6 +3,7 @@
       *> rules: [GR-13.18.35.4-9, 2014-GR-13.18.35.3-1,
       *>    2014-GR-13.18.35.3-9]
       *> accept: {from: 2014}
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §2023:13.18.35.4 GR9 (LINE clause). An output test: the program

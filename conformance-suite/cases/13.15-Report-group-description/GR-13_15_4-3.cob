@@ -2,6 +2,7 @@
       *> id: GR-13_15_4-3
       *> rules: [GR-13.15.4-3, GR-13.8.6.2.3-p1, GR-13.8.5-p1]
       *> accept: {from: 2023}
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §2023:13.15.4 GR3 (Report group description entry). An output

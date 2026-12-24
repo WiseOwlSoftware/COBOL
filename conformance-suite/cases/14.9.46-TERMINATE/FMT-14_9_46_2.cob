@@ -2,6 +2,7 @@
       *> id: FMT-14_9_46_2
       *> rules: [FMT-14.9.46.2, DOC-A.4.11-24]
       *> accept: {from: 2023}
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §2023:14.9.46.2 (TERMINATE statement). An output test: the

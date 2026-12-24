@@ -2,6 +2,7 @@
       *> id: pb7899_dynamic_value_passed_by_reference
       *> rules: [GR-14.6.2.3.2-L2.2, GR-14.2.3-8, GR-13.18.49.4-1]
       *> accept: {from: 2014}
+      *> requires: [A.4.5]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -2,6 +2,7 @@
       *> id: pb5270_from_into_own_record_area_2014
       *> rules: [GR-14.9.30.4-4, GR-14.9.51.4-5, GR-14.9.35.4-7, GR-14.9.32.4-4, GR-14.9.34.4-5]
       *> accept: [2014]
+      *> requires: [2014-A.3-26, 2014-A.3-29]
       *> source-format: fixed
       *> portable: unverified
       *>---

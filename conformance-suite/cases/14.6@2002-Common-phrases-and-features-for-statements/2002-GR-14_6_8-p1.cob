@@ -2,6 +2,7 @@
       *> id: 2002-GR-14_6_8-p1
       *> rules: [2002-GR-14.6.8-p1]
       *> accept: [2002]
+      *> requires: [2002-B.3-24, 2002-B.3-28]
       *> source-format: fixed
       *>---
       *> §2002:14.6.8 p1 (Common phrases and features for statements).

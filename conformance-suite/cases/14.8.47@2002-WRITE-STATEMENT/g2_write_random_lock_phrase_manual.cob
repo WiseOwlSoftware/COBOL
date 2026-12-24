@@ -3,6 +3,7 @@
       *> rules: [2002-SR-14.8.47.2-21, 2014-FMT-14.9.47.1,
       *>    2014-SR-14.9.47.2-21]
       *> accept: [2002, 2014]
+      *> requires: [2002-B.3-28, 2014-A.4.6]
       *> source-format: fixed
       *>---
       *> §2002:14.8.47.2 SR21 - "If automatic locking has been specified

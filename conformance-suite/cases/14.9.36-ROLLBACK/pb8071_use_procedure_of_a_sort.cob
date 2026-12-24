@@ -2,7 +2,7 @@
 *> id: pb8071_use_procedure_of_a_sort
 *> rules: [GR-14.9.36.4-2, GR-14.9.7.4-2, GR-12.4.6.3.4-4]
 *> accept: {from: 2023}
-*> requires: [A.3-6, A.4.3]
+*> requires: [A.3-6, A.4.3, A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---

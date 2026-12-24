@@ -2,6 +2,7 @@
       *> id: GR-14_6_8_3-1
       *> rules: [GR-14.6.8.3-1, 2014-GR-14.6.8.2-1, GR-14.6.8.3-p1]
       *> accept: {from: 2014}
+      *> requires: [A.3-22]
       *> source-format: fixed
       *>---
       *> §2023:14.6.8.3 GR1 (Alignment and transfer of data into data

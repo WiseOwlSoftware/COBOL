@@ -2,6 +2,7 @@
 *> id: report_type_every_spelling
 *> rules: [FMT-13.18.57.2, 2002-FMT-13.16.55.1]
 *> accept: {from: 2002}
+*> requires: [A.4.11]
 *> source-format: free
 *> portable: unverified
 *>---

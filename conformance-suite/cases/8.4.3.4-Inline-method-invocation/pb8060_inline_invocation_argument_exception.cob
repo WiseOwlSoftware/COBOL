@@ -2,6 +2,7 @@
 *> id: pb8060_inline_invocation_argument_exception
 *> rules: [GR-8.4.3.4.4-1, 2014-GR-8.4.2.4.3-1, 2002-GR-8.4.2.4.3-1]
 *> accept: {from: 2002}
+*> requires: [A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---

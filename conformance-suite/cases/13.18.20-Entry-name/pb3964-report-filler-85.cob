@@ -5,7 +5,7 @@
 *> portable: unverified
 *>---
       *> kb/Work PB3964 - ANSI X3.23-1985's report group description entry is "level-number [data-name-1]": an
-      *> unnamed entry omits the name. ISO/IEC 1989:2002 Annex F.2 item 53 (post-ballot text v200112.txt line 44025):
+      *> unnamed entry omits the name. §2002:F.2 item 53:
       *> "FILLER. FILLER is allowed in the report section." The entry 02 FILLER below names a report item with the
       *> word FILLER, so at --std 85 it is refused with COBOL0900 (construct report-filler-2002, VCR row 7.45). The
       *> 2023 text, 13.18.20.3 SR3 (cite.py: OK 13.18.20.3 3)), makes the entry name "either data-name-1 or FILLER";

@@ -2,6 +2,7 @@
       *> id: pb7955_factorial_standard_decimal_left_to_right
       *> rules: [RV-15.36.4-1, RV-15.4.1-1, 2014-RV-15.33.3-1]
       *> accept: {from: 2014}
+      *> requires: [A.3-3]
       *> source-format: fixed
       *>---
       *> kb/Work PB7955. FACTORIAL (n) is n * (n - 1) * ... * 1

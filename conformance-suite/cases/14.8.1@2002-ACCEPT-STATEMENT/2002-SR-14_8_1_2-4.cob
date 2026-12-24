@@ -2,7 +2,7 @@
       *> id: 2002-SR-14_8_1_2-4
       *> rules: [2002-SR-14.8.1.2-4]
       *> accept: [2002]
-      *> requires: [A.4.2]
+      *> requires: [2002-B.3-1]
       *> source-format: fixed
       *>---
       *> §2002:14.8.1.2 SR4 (ACCEPT statement). An output test: the

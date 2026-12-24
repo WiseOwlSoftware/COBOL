@@ -4,6 +4,7 @@
       *>    2014-FMT-14.9.47.1, 2014-SR-14.9.47.2-19,
       *>    2014-GR-14.9.47.3-25]
       *> accept: [85, 2002, 2014]
+      *> requires: [2014-A.4.10]
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.51.3 SR20 — EOP and END-OF-PAGE are equivalent

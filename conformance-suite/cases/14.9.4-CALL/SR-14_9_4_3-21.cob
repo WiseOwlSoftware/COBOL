@@ -2,6 +2,7 @@
       *> id: SR-14_9_4_3-21
       *> rules: [SR-14.9.4.3-21, 2014-SR-14.9.4.2-21]
       *> accept: {from: 2014}
+      *> requires: [A.3-16]
       *> source-format: fixed
       *>---
       *> §2023:14.9.4.3 SR21 (CALL statement). An output test: the

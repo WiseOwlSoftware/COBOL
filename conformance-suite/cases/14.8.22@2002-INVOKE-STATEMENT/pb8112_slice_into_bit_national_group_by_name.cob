@@ -2,7 +2,6 @@
 *> id: pb8112_slice_into_bit_national_group_by_name
 *> rules: [2002-SR-14.7.1.2.1-L2.2, 2002-SR-14.8.22.2-5]
 *> accept: [2002]
-*> requires: [A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---

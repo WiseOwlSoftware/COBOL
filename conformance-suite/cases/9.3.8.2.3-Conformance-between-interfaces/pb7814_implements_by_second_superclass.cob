@@ -3,6 +3,7 @@
       *> rules: [2014-GR-9.3.8.1.2-5, GR-9.3.8.2.3-5,
       *>    2014-GR-9.3.6-p1]
       *> accept: {from: 2014}
+      *> requires: [A.4.10, A.4.12]
       *> source-format: fixed
       *>---
       *> kb/Work PB7814 - the interface of a class holds every

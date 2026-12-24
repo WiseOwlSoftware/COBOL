@@ -4,6 +4,7 @@
       *>    GR-14.9.51.4-5, GR-14.9.30.4-18,
       *>    GR-14.9.41.4-7]
       *> accept: {from: 2002}
+      *> requires: [A.3-31, A.3-32, A.3-35, A.4.12]
       *> source-format: fixed
       *> portable: unverified
       *>---

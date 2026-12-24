@@ -2,6 +2,7 @@
       *> id: GR-8_8_4_2_9-p2
       *> rules: [GR-8.8.4.2.9-p2]
       *> accept: {from: 2023}
+      *> requires: [A.4.9]
       *> source-format: fixed
       *> portable: unverified
       *>---

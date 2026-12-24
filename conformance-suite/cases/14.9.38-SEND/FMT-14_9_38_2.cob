@@ -2,6 +2,7 @@
       *> id: FMT-14_9_38_2
       *> rules: [FMT-14.9.38.2]
       *> accept: {from: 2023}
+      *> requires: [A.3-4]
       *> source-format: fixed
       *>---
       *> §2023:14.9.38.2 (SEND statement). An output test: the program

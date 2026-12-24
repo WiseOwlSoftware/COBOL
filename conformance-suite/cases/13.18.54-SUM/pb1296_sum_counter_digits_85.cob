@@ -3,6 +3,7 @@
       *> rules: [GR-13.18.54.4-1, GR-13.18.54.4-4, 2014-GR-13.18.54.3-1,
       *>    2014-GR-13.18.54.3-4]
       *> accept: [85, 2002, 2014]
+      *> requires: [2014-A.4.10]
       *> source-format: fixed
       *>---
       *> kb/Work PB1296 - a sum counter's capacity is the digit count of

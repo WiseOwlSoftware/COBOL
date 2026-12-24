@@ -3,6 +3,7 @@
 *> rules: [GR-13.18.5.4-4, 2014-GR-13.18.5.3-4, GR-8.6.5-p3,
 *>    2014-GR-8.6.4-p2]
 *> accept: {from: 2002}
+*> requires: [A.4.12]
 *> source-format: free
 *>---
       *> kb/Work PB1216 - a data pointer into storage whose life has

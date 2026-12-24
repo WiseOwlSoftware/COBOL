@@ -2,6 +2,7 @@
       *> id: pb7993_locale_function_left_of_locale_switch
       *> rules: [GR-14.6.4-1, GR-14.6.4-7, 2014-GR-14.6.4-1]
       *> accept: {from: 2002}
+      *> requires: [A.4.9]
       *> source-format: fixed
       *>---
       *> ISO §2023:14.6.4 (§2002:14.5.4, §2014:14.6.4): locale
