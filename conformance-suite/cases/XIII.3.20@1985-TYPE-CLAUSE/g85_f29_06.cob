@@ -6,7 +6,6 @@
       *> accept: {from: 85}
       *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.16.4 GR6 is the same rule in 2023. Fails if the
       *> page footing, the page heading and the detail come in another
