@@ -5,9 +5,11 @@
       *>    2014-GR-14.9.33.3-16]
       *> accept: {from: 2002}
       *> portable: unverified
-      *> requires: [A.3-32, A.3-35, A.4.13]
+      *> requires: [A.3-32, A.3-35, A.4.13,
+      *>    A.4.12]
       *> source-format: fixed
       *>---
+      *> Fails if the size is not that of the operand at run time.
       *> kb/Work PB7263 - the length of the implicit record of REWRITE
       *> FILE file-name-1 FROM an operand whose length is known only at
       *> run time: a reference-modified identifier-1 and a character
@@ -68,6 +70,14 @@
        01  N PIC 99 VALUE 10.
        01  NREC-E PIC X(4).
        PROCEDURE DIVISION.
+       DECLARATIVES.
+       IO-USE SECTION.
+           USE AFTER STANDARD EXCEPTION PROCEDURE ON
+               TFILE NFILE.
+       IO-USE-P.
+           RESUME AT NEXT STATEMENT.
+       END DECLARATIVES.
+       IO-MAIN SECTION.
        MAIN-PARA.
            OPEN OUTPUT TFILE
            MOVE "0123456789" TO TREC

@@ -4,9 +4,11 @@
 *>    2014-GR-14.9.33.3-20, 2014-GR-14.9.33.3-14, 2014-GR-14.9.33.3-4]
 *> accept: {from: 2002}
 *> portable: unverified
-*> requires: [A.3-32, A.3-35]
+*> requires: [A.3-32, A.3-35,
+*>    A.4.12]
 *> source-format: free
 *>---
+*> Fails if an unsuccessful REWRITE changes the file or the record area.
       *> AT 2002 (the same program and .out, judged on the 2002 text):
       *>   §2002:14.8.33.3 GR14 "If the execution of the REWRITE
       *>   statement is unsuccessful, no logical record updating takes
@@ -133,6 +135,14 @@
        01 W1    PIC X(6).
        01 W2    PIC X(6).
        PROCEDURE DIVISION.
+       DECLARATIVES.
+       IO-USE SECTION.
+           USE AFTER STANDARD EXCEPTION PROCEDURE ON
+               S R X Y Z.
+       IO-USE-P.
+           RESUME AT NEXT STATEMENT.
+       END DECLARATIVES.
+       IO-MAIN SECTION.
        MAIN-PARA.
            OPEN OUTPUT S.
            MOVE "AAAAAA" TO S-REC. WRITE S-REC.

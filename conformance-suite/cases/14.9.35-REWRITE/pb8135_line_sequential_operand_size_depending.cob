@@ -2,10 +2,13 @@
       *> id: pb8135_line_sequential_operand_size_depending
       *> rules: [GR-14.9.35.4-17, GR-14.9.51.4-14, GR-14.9.51.4-22]
       *> accept: {from: 2023}
-      *> requires: [A.3-32, A.3-35, A.4.13]
+      *> requires: [A.3-32, A.3-35, A.4.13,
+      *>    A.4.12]
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> Fails if the size compared is not that of the operand of
+      *> FROM.
       *> kb/Work PB8135 - WRITE FILE and REWRITE FILE FROM an operand
       *> whose size and the DEPENDING ON item's differ, on a line
       *> sequential file (an organization of 2023 alone).
@@ -62,6 +65,14 @@
        01 W5 PIC X(5) VALUE "ABCDE".
        01 W7 PIC X(7) VALUE "ABCDEFG".
        PROCEDURE DIVISION.
+       DECLARATIVES.
+       IO-USE SECTION.
+           USE AFTER STANDARD EXCEPTION PROCEDURE ON
+               F.
+       IO-USE-P.
+           RESUME AT NEXT STATEMENT.
+       END DECLARATIVES.
+       IO-MAIN SECTION.
        MAIN.
            OPEN OUTPUT F
            WRITE FILE F FROM W7
@@ -76,7 +87,7 @@
            CLOSE F
            OPEN INPUT F
            READ F
-           DISPLAY L " [" R (1:L) "]"
+           DISPLAY L (1:) " [" R (1:L) "]"
            CLOSE F
            OPEN I-O F
            READ F
@@ -106,7 +117,7 @@
                    AT END
                        DISPLAY "END"
                    NOT AT END
-                       DISPLAY L " [" R (1:L) "]"
+                       DISPLAY L (1:) " [" R (1:L) "]"
                END-READ
            END-PERFORM
            CLOSE F
