@@ -1996,7 +1996,8 @@ def extended_letter_issues(tokens: list[Token]) -> list[PortabilityIssue]:
     included in the set of extended letters if it exists in the implementor-defined compile-time coded character set"
     (§2002:8.1.2.1 GR4a), so an implementation without the character refuses the program. The test names the optional element A.4.6 in
     `requires` where an edition has it (§2023:A.4.6, §2014:A.4.5) and is not read then. Only an accepted program is judged:
-    one every implementation refuses is refused without the character too."""
+    one every implementation refuses is refused without the character too, and the marked line of a flagged test is diagnosed
+    without it too (`program_reading`)."""
     first: dict[str, Token] = {}
     for t in tokens:
         if t.kind == WORD and not t.text.isascii():
