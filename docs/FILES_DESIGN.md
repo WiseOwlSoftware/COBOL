@@ -52,7 +52,7 @@ stored image of a record. Neither sets an I-O status nor reaches the medium: the
 > **Realization:** the shared area is realized as a synthesized REDEFINES class over the 01s (the
 > REDEFINES deep-dive's tiers), not a separate wrapper type — the file edge and REDEFINES share ONE overlay
 > mechanism (singular-pattern). With a fixed-point BINARY/PACKED leaf among the records (ST134A's SAME RECORD AREA
-> pair) the class is Tier B: one string backing IS the record area (§2023:12.4.6.4.4 GR2 — "an implicit redefinition of
+> pair) the class is Tier B: one character area IS the record area (§2023:12.4.6.4.4 GR2 — "an implicit redefinition of
 > the area, with records aligned on the leftmost byte position"), each record/leaf a window accessor, binary leaves
 > image-stored with the overpunch profile rewrite (REDEFINES deep-dive D10).
 >
@@ -2384,7 +2384,7 @@ struct a second generated image (`AsMedium`/`FromMedium`) whose alphanumeric lea
 reasoning that a connector-wide map cannot tell a text 0xFF from a binary 0xFF. Measurement showed three things
 (step 0): (1) every in-memory byte-form DECODER already truncates a character to its low byte, so
 the direction "0xFF -> U+FFFF" costs a numeric view nothing; (2) the record areas that matter most have no leaves to
-dispatch on — a multi-01 FD's shared area and every Tier-B REDEFINES backing are string backings, and an elementary
+dispatch on — a multi-01 FD's shared area and every Tier-B REDEFINES backing are character areas, and an elementary
 record has no struct; (3) the real collision is between two CHARACTERS and one BYTE, and it bites IN MEMORY first:
 with HIGH-VALUE = U+FFFF and binary bytes imaged as U+00bb, `MOVE HIGH-VALUES TO REC` then `IF REC = HIGH-VALUES`
 turns FALSE for any record with a COMP field, because storing the group through the binary leaf re-images FF FF as

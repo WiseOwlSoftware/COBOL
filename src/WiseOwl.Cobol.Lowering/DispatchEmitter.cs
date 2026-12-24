@@ -251,7 +251,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
             loop.Add(b.If(b.Binary(BinaryOp.NotEqual, SegmentOf(b, self!, Pc(), implicitly: false), b.Load(Field(b, self!, "__seg", Int))),
                 b.Block(b.Do(b.Call(enter, b.Load(b.ThisAt(self!)), SegmentOf(b, self!, Pc(), implicitly: false))))));
         }
-        loop.Add(b.Commented(b.LocalDecl(atExit, b.Binary(BinaryOp.Equal, Pc(), ExitPc())), "captured before the body overwrites __pc"));
+        loop.Add(b.Commented(b.LocalDecl(atExit, b.Binary(BinaryOp.Equal, Pc(), ExitPc())) with { HeldAcrossStatements = true }, "captured before the body overwrites __pc"));
         loop.Add(b.Switch(Pc(), sections.ToImmutable(), b.Block(Set(b, b.LocalAt(pc), b.Constant(Int, count)))));
         // The ONE dispatcher exit: every statement that transfers control out of a
         // paragraph body sets __pc and jumps HERE, so no lowered C# container (an inline PERFORM's loop,

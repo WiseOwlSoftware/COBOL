@@ -61,7 +61,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
         root.ActivationLocal ?? throw new InvalidOperationException(
             $"OO method: the data root '{root.CobolName}' carries no activation local (OoDataBinder.BindMethodData sets one on every method root)");
 
-    /// <summary>The declaration of a METHOD Tier-B REDEFINES canonical's string backing local, or null when <paramref name="root"/> is no such canonical
+    /// <summary>The declaration of a METHOD Tier-B REDEFINES canonical's character area local, or null when <paramref name="root"/> is no such canonical
     /// (<see cref="DataEmitter.MethodRedefinesBackingDeclNode"/>): the class's local identity (<see cref="RedefinesClass.BackingLocal"/>), the identity every access path to the
     /// backing starts at, and its initial image.</summary>
     private static (MethodLocal Local, EmitExpr Init)? MethodBackingDecl(DataEmitter fields, DataItem root) =>
@@ -143,7 +143,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
             // §2023:13.18.63.4 GR4a: a PLAIN external item's VALUE takes effect only during INITIALIZE, so its cell seeds
             // with the category-DEFAULT initial image. §2023:11.9.10.4 GR7: a CONSTANT RECORD is the ONE external item
             // initialized at initial state, so its cell seeds with the VALUE-composed image. ⛔ ONE SEEDER, ONE FLAG
-            // (ImageInitializer.ImageInitOf, what RecordStructEmitter uses for every other string backing): two seeders
+            // (ImageInitializer.ImageInitOf, what RecordStructEmitter uses for every other character area): two seeders
             // composing different bytes for one cell is how a COMP-5, float or INDEX leaf once seeded with ASCII '0'
             // characters where its own codec writes the zero ENCODING. ISO mandates no initial value for a plain EXTERNAL
             // item (§2023:14.6.2.3.3 leaves it undefined), so this is consistency, not a corrected answer.
@@ -1027,10 +1027,10 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
                         "no area to share: the fresh cell takes the argument's value (§2023:14.2.3 GR9 / GR10)"));
                     continue;
                 }
-                // The root's storage: the one string backing of its REDEFINES class (declared with the class's canonical member; every other member is a window over it, for
+                // The root's storage: the one character area of its REDEFINES class (declared with the class's canonical member; every other member is a window over it, for
                 // one §2023:13.18.44 storage area is one local); the per-activation cell ActivationPointerSeeds re-seeded with the initial image, declared there; else its own local.
                 if (MethodBackingDecl(fields, root) is { } backing)
-                    activation.Add(RootLocal(b, LocalRootSegment.ForCharacters(backing.Local, null), backing.Init, $"LINKAGE Tier-B REDEFINES backing for {root.CobolName}"));
+                    activation.Add(RootLocal(b, LocalRootSegment.ForArea(backing.Local, null), SeedNodes.Area(b, backing.Init), $"LINKAGE Tier-B REDEFINES backing for {root.CobolName}"));
                 else if (root.Class is not { Tier: RedefinesTier.StringCanonical })
                 {
                     var ownStorage = LocalRootSegment.ForField(ActivationLocalOf(root), root);
@@ -1051,9 +1051,9 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
             foreach (var root in m.Binding!.LocalRoots)
             {
                 if (root.IsAliasView) continue;   // Tier-A view → no local (review C)
-                if (MethodBackingDecl(fields, root) is { } backing)   // Tier-B canonical → the string backing local (M2-OO-1h step 3)
+                if (MethodBackingDecl(fields, root) is { } backing)   // Tier-B canonical → the character area local (M2-OO-1h step 3)
                 {
-                    activation.Add(RootLocal(b, LocalRootSegment.ForCharacters(backing.Local, null), backing.Init,
+                    activation.Add(RootLocal(b, LocalRootSegment.ForArea(backing.Local, null), SeedNodes.Area(b, backing.Init),
                         $"LOCAL-STORAGE Tier-B REDEFINES backing for {root.CobolName} (§2023:8.6.4)"));
                     continue;
                 }
@@ -1081,7 +1081,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
             var mDecls = boundMethod.Declaratives;
             bool methodF3 = m.Binding!.HandlerCount > 0;
             bool methodSelects = methodF3 || mDecls.Count > 0;
-            // BY REFERENCE copy-out (§2023:14.2.3 GR8). A Tier-B REDEFINES canonical's storage IS its string backing (a
+            // BY REFERENCE copy-out (§2023:14.2.3 GR8). A Tier-B REDEFINES canonical's storage IS its character area (a
             // width-correct image), not the suppressed root struct — MethodBoundaryValue reads that.
             var copyOut = new List<EmitStmt>();
             foreach (var f in m.Binding!.Formals)
@@ -1198,7 +1198,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
             methodOptions?.Dispose();
             // A method with no statements to run has no dispatch, so its copy-out is the plain store-back here.
             activation.AddRange(copyOut);
-            // RETURNING (§2023:14.9.23.4 GR8) — a Tier-B REDEFINES canonical returns its string backing, as above. A method whose C# return type is not its RETURNING item's
+            // RETURNING (§2023:14.9.23.4 GR8) — a Tier-B REDEFINES canonical returns its character area, as above. A method whose C# return type is not its RETURNING item's
             // crossing type (an object reference of an overriding method, OoSignatureNodes.ReturnProjection) converts at the return.
             if (m.Binding!.Returning is { } r)
             {

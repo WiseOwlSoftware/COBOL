@@ -115,7 +115,7 @@ RUN](../user-guide/run-units/) describes what a `STOP RUN` in the program does t
 |---|---|
 | `ArgumentException`, before the program runs | a value would lose anything on the way in (a digit at either end, a sign, or characters beyond the item's length, which is the subclass `ArgumentOutOfRangeException`); a non-OPTIONAL parameter is `null`; you pass one variable to two `ref` parameters whose COBOL descriptions differ (to two parameters of one description, the program gets one storage for both) |
 | `CobolCallException`, with the exception-name in `EcName` | the program cannot be activated, or a condition propagates out of it |
-| `RunUnitEndedException` | the program executes `STOP RUN`, or a fatal condition ends the run unit; the run unit's files are closed and your process continues |
+| `RunUnitEndedException` | the program executes `STOP RUN`, or a fatal condition ends the run unit; the run unit's files are closed and your process continues. For a fatal condition the message names it, and the COBOL statement with its source file and line when the program's `.pdb` file is deployed |
 | `FormatException` | the program leaves a numeric item holding characters that are not a number of its description; that variable is left as it was |
 
 A program that cannot be located, because its assembly is missing, does not load, is of another runtime version or fails

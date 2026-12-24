@@ -1,0 +1,136 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+namespace WiseOwl.Cobol.Runtime;
+
+/// <summary>
+/// ⛔ THE ONE FORM OF A STORAGE AREA SEVERAL DESCRIPTIONS SHARE: the characters every view of the area windows (ISO §2023:13.18.44.4 GR1). A class of
+/// REDEFINES entries declares one as its field, in its record or its program, and a <see cref="StorageCell"/> holds one for storage that is reached from
+/// elsewhere (EXTERNAL, BASED, ADDRESS OF, a BY REFERENCE argument).
+/// <para>⛔ A REFERENCE THROUGH A VIEW COSTS THE VIEW, NEVER THE AREA. A store writes its own positions in place (<see cref="StoreWindow"/>,
+/// <see cref="StoreBitWindow"/>, <see cref="StoreNationalWindow"/>) and a view's read copies its own positions alone, so a loop over the elements of a table
+/// is linear in the table. The whole area as a string (<see cref="Image"/>) is composed when something asks for it and kept until the next store, and a store
+/// of the whole area keeps the string it is given.</para>
+/// <para>⛔ A COPY OF THIS VALUE SHARES THE CHARACTERS WITH THE ORIGINAL, as a copy of a record struct shares the array of a table, so a record's content is
+/// copied through its image or its leaves and never by copying the struct.</para>
+/// </summary>
+[GeneratedCodeCallable]
+public struct CharacterArea
+{
+    /// <summary>The area's image, null while <see cref="_chars"/> holds a later content; when both are set they are equal. Both are null in the default value, an area of
+    /// no position, which an occurrence out of range reads.</summary>
+    private string? _image;
+
+    /// <summary>The characters a store writes in place, null until the first store of a part of the area.</summary>
+    private char[]? _chars;
+
+    /// <summary>An area that holds <paramref name="image"/>.</summary>
+    [GeneratedCodeCallable]
+    public CharacterArea(string image) => _image = image;
+
+    /// <summary>How many times this thread copied a whole area, to compose an image or to make an area writable. What a test counts: references through views alone copy an
+    /// area at most once.</summary>
+    [ThreadStatic]
+    internal static long AreaCopies;
+
+    /// <summary>The whole area. The string is a value: a later store into the area leaves it as it is.</summary>
+    [GeneratedCodeCallable]
+    public string Image
+    {
+        get => _image ??= Composed();
+        set
+        {
+            _image = value;
+            _chars = null;
+        }
+    }
+
+    /// <summary>The whole area, for a member that does not change its record: <see cref="Image"/>, which it reads when it is composed already and otherwise does not keep.</summary>
+    [GeneratedCodeCallable]
+    public readonly string ToImage() => _image ?? Composed();
+
+    private readonly string Composed()
+    {
+        if (_chars is null) return "";
+        AreaCopies++;
+        return new string(_chars);
+    }
+
+    /// <summary>Whether the area is the default value, storage that does not exist: every view of it is the empty value and not a window of spaces
+    /// (<see cref="CobolString.Window(string?, int, int)"/> of a null image).</summary>
+    private readonly bool IsNoStorage => _image is null && _chars is null;
+
+    /// <summary>The number of character positions of the area.</summary>
+    internal readonly int Length => _image?.Length ?? _chars?.Length ?? 0;
+
+    /// <summary>The area's characters, to read.</summary>
+    internal readonly ReadOnlySpan<char> Characters => _image is { } image ? image : _chars;
+
+    /// <summary>The area's characters, to store into: from here on <see cref="_image"/> is composed again when it is asked for.</summary>
+    internal Span<char> Writable()
+    {
+        if (_chars is null)
+        {
+            AreaCopies++;
+            string image = _image ?? "";
+            _chars = GC.AllocateUninitializedArray<char>(image.Length);
+            image.CopyTo(_chars);
+        }
+        _image = null;
+        return _chars;
+    }
+
+    /// <summary>The characters of a view: <paramref name="length"/> positions from 1-based <paramref name="leftmost"/>, by the window rule
+    /// (<see cref="CobolString.Window(string?, int, int)"/>).</summary>
+    [GeneratedCodeCallable]
+    public string Window(int leftmost, int length) =>
+        leftmost == 1 && length == Length ? Image : IsNoStorage ? "" : CobolString.Window(Characters, leftmost, length);   // the whole area is its image, composed once
+
+    /// <summary>Store <paramref name="slice"/> through a view, by the store rule of a window (<see cref="CobolString.WindowInto"/>): every position outside the view keeps
+    /// its content (ISO §2023:13.18.44.4 GR1).</summary>
+    [GeneratedCodeCallable]
+    public void StoreWindow(int leftmost, int length, string? slice)
+    {
+        if (leftmost == 1 && slice?.Length == length && length == Length) Image = slice;
+        else CobolString.StoreWindow(Writable(), leftmost, length, slice, ' ');
+    }
+
+    /// <summary>The reference-modified part of a view, by the rule of <see cref="CobolString.RefMod"/>: the slice of <paramref name="leftmost"/> and
+    /// <paramref name="length"/> of the <paramref name="viewLength"/> positions from 1-based <paramref name="view"/> (ISO §2023:8.4.3.3.4 GR5).</summary>
+    [GeneratedCodeCallable]
+    public readonly string Slice(int view, int viewLength, Occurrence leftmost, Occurrence length, bool allowZeroLength)
+    {
+        var (start, count) = CobolString.SliceOf(leftmost, length, view < 1 || IsNoStorage ? 0 : viewLength, allowZeroLength, "item");
+        return count == 0 ? "" : CobolString.Window(Characters, view + start, count);
+    }
+
+    /// <summary>Store <paramref name="slice"/> into a reference-modified part of a view, by the rule of <see cref="CobolString.SpliceInto"/>: the slice of
+    /// <paramref name="leftmost"/> and <paramref name="length"/> lies in the <paramref name="viewLength"/> positions from 1-based <paramref name="view"/>
+    /// (ISO §2023:8.4.3.3.4 GR5), and every position outside it keeps its content.</summary>
+    [GeneratedCodeCallable]
+    public void StoreSlice(int view, int viewLength, Occurrence leftmost, Occurrence length, string? slice, char pad, bool allowZeroLength, bool repeat)
+    {
+        var (start, count) = CobolString.SliceOf(leftmost, length, view < 1 || IsNoStorage ? 0 : viewLength, allowZeroLength, "receiver");
+        if (count == 0) return;
+        var area = Writable();
+        // a view may be longer than what its area holds (CobolString.Window): the positions past the end are not storage
+        int from = Math.Min(area.Length, view - 1 + start);
+        int held = Math.Min(count, area.Length - from);
+        CobolString.StoreSlice(area.Slice(from, held), slice, pad, repeat);
+    }
+
+    /// <summary>The boolean positions of a bit view (<see cref="CobolBits.ReadWindow(string?, int, int)"/>).</summary>
+    [GeneratedCodeCallable]
+    public readonly string BitWindow(int startBit, int count) => IsNoStorage ? "" : CobolBits.ReadWindow(Characters, startBit, count);
+
+    /// <summary>Store <paramref name="bits"/> through a bit view; every other bit of the area keeps its value (<see cref="CobolBits.WriteWindow"/>, ISO §2023:8.5.1.6.3).</summary>
+    [GeneratedCodeCallable]
+    public void StoreBitWindow(int startBit, string bits) => CobolBits.StoreWindow(Writable(), startBit, bits);
+
+    /// <summary>The national characters of a national view (<see cref="NationalImage.ReadWindow(string?, int, int)"/>).</summary>
+    [GeneratedCodeCallable]
+    public readonly string NationalWindow(int startByte, int positions) => IsNoStorage ? "" : NationalImage.ReadWindow(Characters, startByte, positions);
+
+    /// <summary>Store <paramref name="value"/> through a national view (<see cref="NationalImage.WriteWindow"/>).</summary>
+    [GeneratedCodeCallable]
+    public void StoreNationalWindow(int startByte, int positions, string value) => NationalImage.StoreWindow(Writable(), startByte, positions, value);
+}

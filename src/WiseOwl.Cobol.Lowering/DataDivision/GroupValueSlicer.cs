@@ -60,7 +60,7 @@ internal sealed class GroupValueSlicer(EmitContext ctx, ImageInitializer images)
     private (string Field, EmitExpr Init) MemberFromSlice(EmitBuilder b, DataItem c, GroupArea slice, Func<DataItem, GroupArea, EmitExpr> sliceGroup)
     {
         if (c.Class is { Tier: RedefinesTier.StringCanonical } cls)
-            return (cls.BackingClrName, SeedNodes.StrStore(b, images.BackingSeedOver(c, slice), cls.Width));
+            return (cls.BackingClrName, SeedNodes.Area(b, SeedNodes.StrStore(b, images.BackingSeedOver(c, slice), cls.Width)));
         if (c.IsGroup) return (c.ClrName, sliceGroup(c, slice));
         if (!c.StoreAsImage && c.Pic is { IsCharacterFormNumeric: true })
             return (c.ClrName, SeedNodes.FromInt128(b, b.Call(RuntimeRefs.CobolNum.ParseDisplay, null, SeedNodes.Text(b, slice.Text), ctx.RequiredTree("a seed\'s profile").Places.Profile(c, b.Current)), c.ElementTreeType()));
