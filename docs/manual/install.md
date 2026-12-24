@@ -34,7 +34,8 @@ Each compile writes the program's assembly, its debugging symbols (`.pdb`), its 
 none), a copy of the COBOL runtime library `WiseOwl.Cobol.Runtime.dll` and, under the default back end (`auto`) or
 `--backend csharp`, the C# the compiler generated (`.g.cs`) beside the output file. On Windows and Linux x64 the
 runtime library copied is the precompiled (ReadyToRun) image for that platform; on any other platform it is the
-portable runtime. The set of files is everything a machine with the .NET 11 runtime needs to run the program; the `.pdb` and
+portable runtime. The set of files is everything a machine of the same platform with the .NET 11 runtime needs to run the program
+([another platform](../getting-started/#what-the-compiler-produced) needs its own copy of the runtime library); the `.pdb` and
 `.g.cs` files are for you, and the program runs without them.
 
 The runtime library contains tables derived from Unicode data, whose licence requires its notice with every copy. When you
