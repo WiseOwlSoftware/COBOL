@@ -835,10 +835,12 @@ intrinsicKeywordName
     | SUM
     ;
 
-// The in-line method invocation's arguments (CobolOO.g4) — juxtaposed like every COBOL argument list; the comma
-// is the optional separator (the same `SEPARATOR?` shape functionArgList uses). Swept with classValueSet.
+// The in-line method invocation's arguments (CobolOO.g4) — juxtaposed like every COBOL argument list. Its parentheses
+// are a list region of the lexer (FNARG_LPAREN / FNARG_RPAREN), so the §2023:8.3.5 SR2 separator arrives as
+// FNARG_SEPARATOR, alone and inside another list alike, exactly as in functionArgList; a bare COMMA (no space after
+// it, so no separator) parses so SeparatorRule names it (COBOL2631), as in subscriptList.
 argumentList
-    : argument (COMMA? argument)*
+    : argument ((FNARG_SEPARATOR | COMMA)? argument)*
     ;
 
 // ⛔ THE FIVE ARGUMENT FORMS ARE THE PRINTED ONES, AND THREE OF THEM WERE MISSING (kb/Work PB428). §2023:8.4.3.4.2's

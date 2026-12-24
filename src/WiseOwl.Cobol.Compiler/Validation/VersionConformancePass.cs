@@ -464,7 +464,17 @@ internal sealed class VersionConformancePass
     {
         using var _ = _sink.At(item);   // the entry's own position, captured when it was bound
         string? id = DataDescriptionGates.Of(item.Pic, item.OwnUsage);
-        if (id is { } gate) Check(gate, where);
+        if (id is { } gate && !GatedAtItsGroup(item, gate)) Check(gate, where);
+    }
+
+    /// <summary>Does <paramref name="item"/> take the usage <paramref name="gate"/> refuses from a group (§2023:13.18.60.4 GR1), writing neither that usage nor a
+    /// national or boolean PICTURE itself? The group's entry wrote the clause and has the one report (kb/Work PB8596).</summary>
+    private static bool GatedAtItsGroup(DataItem item, string gate)
+    {
+        if (item.Pic is { Clause: not null, Category: PicCategory.National or PicCategory.Boolean } || DataDescriptionGates.Of(null, item.OwnUsage) == gate) return false;
+        for (var group = item.Parent; group is not null; group = group.Parent)
+            if (DataDescriptionGates.Of(null, group.OwnUsage) == gate) return true;
+        return false;
     }
 
     /// <summary>True when <paramref name="ctx"/> stands where its format takes a SYSTEM-NAME (§2023:8.3.2.3.1): computer-name,

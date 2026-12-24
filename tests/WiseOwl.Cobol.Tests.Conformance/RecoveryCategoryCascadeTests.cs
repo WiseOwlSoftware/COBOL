@@ -166,6 +166,136 @@ public sealed class RecoveryCategoryCascadeTests
         Assert.All(diags, d => Assert.Contains(code, d));
     }
 
+    /// <summary>kb/Work PB8596 — a refused description leaves its storage area without a layout, so nothing that needs the area may
+    /// report a second time: not the area's own report (a file's shared record area, a file record, an EXTERNAL record's or a
+    /// BASED item's cell), and not a statement that names the item, its group or a redefinition of it. The statements below are
+    /// legal for a numeric item of each usage, so the entry's own rule is the program's one diagnostic: COBOL1564 for a usage
+    /// WiseOwl does not provide (§2023:A.3 item 19), COBOL0900 for one the edition lacks, the PICTURE rule for the others.</summary>
+    [Theory]
+    [InlineData(2014, "USAGE FLOAT-DECIMAL-16", "COBOL1564")]
+    [InlineData(2023, "USAGE FLOAT-DECIMAL-16", "COBOL1564")]
+    [InlineData(2023, "USAGE FLOAT-DECIMAL-34", "COBOL1564")]
+    [InlineData(2023, "USAGE FLOAT-BINARY-128", "COBOL1564")]
+    [InlineData(2002, "USAGE FLOAT-BINARY-32", "COBOL0900")]
+    [InlineData(85, "USAGE FLOAT-SHORT", "COBOL0900")]
+    [InlineData(85, "PIC 9V9V9", "COBOL1934")]
+    [InlineData(2023, "PIC 9V9V9", "COBOL1934")]
+    [InlineData(2023, "PIC X(0)", "COBOL2147")]
+    public void RefusedDescription_IsTheOneDiagnosticInEveryStorageArea(int edition, string description, string code)
+    {
+        const string Redefined = """
+                   01 W-G.
+                      05 W-BAD {0}.
+                   01 W-R REDEFINES W-G PIC X.
+            """;
+        const string Member = """
+                   01 W-G.
+                      05 W-BAD {0}.
+                      05 W-R REDEFINES W-BAD PIC X.
+            """;
+        const string Clause = """
+                   01 W-G {1}.
+                      05 W-BAD {0}.
+                      05 W-R PIC X.
+            """;
+        var areas = new List<(string File, string Working)>
+        {
+            ("", string.Format(Redefined, description)),
+            ("", string.Format(Member, description)),
+            ("", string.Format(Clause, description, "EXTERNAL")),
+            (string.Format(Clause, description, "") + "\n       01 W-S PIC X.", ""),
+        };
+        if (edition >= 2002) areas.Add(("", string.Format(Clause, description, "BASED")));
+        foreach (var (file, working) in areas)
+        {
+            string source = $"""
+                       IDENTIFICATION DIVISION.
+                       PROGRAM-ID. PB8596.
+                       ENVIRONMENT DIVISION.
+                       INPUT-OUTPUT SECTION.
+                       FILE-CONTROL.
+                           SELECT F ASSIGN TO "F".
+                       DATA DIVISION.
+                       FILE SECTION.
+                       FD F.
+                {(file.Length > 0 ? file : "       01 F-R PIC X.")}
+                       WORKING-STORAGE SECTION.
+                {working}
+                       01 W-N PIC 9(4).
+                       01 W-X PIC X(8).
+                       PROCEDURE DIVISION.
+                       MAIN.
+                           MOVE 1 TO W-BAD.
+                           MOVE W-BAD TO W-N.
+                           ADD 1 TO W-BAD.
+                           COMPUTE W-N = W-BAD + 1.
+                           IF W-BAD > 1 DISPLAY W-BAD.
+                           IF W-BAD IS NUMERIC DISPLAY "N".
+                           INITIALIZE W-BAD.
+                           CALL "P" USING W-G.
+                           MOVE W-G TO W-X.
+                           MOVE SPACES TO W-G.
+                           DISPLAY W-G.
+                           MOVE W-R TO W-X.
+                           MOVE "A" TO W-R.
+                           STOP RUN.
+                """;
+            var diags = EditionHarness.GetDiagnostics(source, edition);
+            Assert.True(diags.Count == 1 && diags[0].Contains(code), $"{file}{working}\n{string.Join("\n", diags)}");
+        }
+    }
+
+    /// <summary>kb/Work PB8596 — a refused PICTURE says neither that the item is an integer nor that it is not, so SET ... UP BY
+    /// (§2023:14.9.39.2, which admits an index-name, a data-pointer or a capacity register) does not name the item's kind.</summary>
+    [Theory]
+    [InlineData(85)]
+    [InlineData(2002)]
+    [InlineData(2023)]
+    public void RefusedPicture_IsNoKindASetStatementMayName(int edition)
+    {
+        const string Source = """
+                   IDENTIFICATION DIVISION.
+                   PROGRAM-ID. PB8596S.
+                   DATA DIVISION.
+                   WORKING-STORAGE SECTION.
+                   01 W-BAD PIC 9V9V9.
+                   PROCEDURE DIVISION.
+                   MAIN.
+                       SET W-BAD UP BY 1.
+                       STOP RUN.
+            """;
+        Assert.Contains("COBOL1934", Assert.Single(EditionHarness.GetDiagnostics(Source, edition)));
+    }
+
+    /// <summary>kb/Work PB8596 — a group's USAGE clause "applies only to each elementary item in the group" (§2023:13.18.60.4 GR1), so where the
+    /// edition lacks the usage the group's entry, which wrote the clause, has the one report. A member that writes the usage, or a
+    /// national or boolean PICTURE, itself is a mistake of its own.</summary>
+    [Theory]
+    [InlineData(85, "USAGE POINTER", "", 1)]
+    [InlineData(85, "USAGE FLOAT-LONG", "", 1)]
+    [InlineData(85, "USAGE NATIONAL", "PIC 9(3)", 1)]
+    [InlineData(2002, "USAGE FLOAT-BINARY-64", "", 1)]
+    [InlineData(85, "USAGE NATIONAL", "PIC N(3)", 2)]
+    [InlineData(85, "USAGE FLOAT-LONG", "USAGE FLOAT-LONG", 2)]
+    public void GroupUsageTheEditionLacks_IsReportedWhereItIsWritten(int edition, string group, string member, int reports)
+    {
+        string source = $"""
+                   IDENTIFICATION DIVISION.
+                   PROGRAM-ID. PB8596G.
+                   DATA DIVISION.
+                   WORKING-STORAGE SECTION.
+                   01 W-G {group}.
+                      05 W-M {member}.
+                   PROCEDURE DIVISION.
+                   MAIN.
+                       STOP RUN.
+            """;
+        var diags = EditionHarness.GetDiagnostics(source, edition);
+        Assert.Equal(reports, diags.Count);
+        Assert.All(diags, d => Assert.Contains("COBOL0900", d));
+        Assert.Contains("'W-G'", diags[0]);
+    }
+
     /// <summary>⛔ THE EDITION GATE BEFORE THE USAGE SCREEN. COBOL-85 has no PICTURE symbol 'N' or '1' (§1985:VI.5.9.3 SR2)
     /// and no USAGE NATIONAL or BIT, so at <c>--std 85</c> each of these entries is one fault, national or boolean data
     /// before COBOL-2002, and the introduction gate COBOL0900 is its one diagnostic. The usage × picture rules

@@ -72,7 +72,7 @@ internal static partial class BooleanRenderer
         public EmitExpr Visit(BoundBoolRef n)
         {
             EmitExpr read = new OperandCharacters(num).BooleanItemRead(n.Place);
-            return Item(sending.FixedPointChecked() ? B.Call(RuntimeRefs.CobolBool.Sending, null, read) : read);
+            return Item(sending.BooleanChecked() ? B.Call(RuntimeRefs.CobolBool.Sending, null, read) : read);
         }
 
         // A boolean FUNCTION's returned value lives in a fresh temporary (§2023:15.4), not a stored item a window could

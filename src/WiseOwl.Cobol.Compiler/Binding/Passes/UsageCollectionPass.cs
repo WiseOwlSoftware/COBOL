@@ -61,11 +61,11 @@ internal static class UsageCollectionPass
     }
 
     /// <summary>The elementary formals of <paramref name="methods"/>: each is a character channel's far end (see
-    /// <see cref="Run"/>). A PROPERTY-clause accessor (§2023:13.18.42) has no LINKAGE formal of its own — its "formal" IS the object's
-    /// property subject, a direct field body (OoEmitter.EmitMethod's PropertySubject arm), never a boundary. The ONE statement of
+    /// <see cref="Run"/>). A PROPERTY-clause accessor (§2023:13.18.42) has no LINKAGE formal of its own
+    /// (<see cref="OoMethodSymbol.LinkageFormals"/>): it is a direct field body (OoEmitter.EmitMethod's PropertySubject arm), never a boundary. The ONE statement of
     /// the rule: the class forests above and an imported method's items (<c>StorageFormPass.ClassifyImportedMethod</c>) read it.</summary>
     internal static IEnumerable<DataItem> MethodFormalChannels(IEnumerable<OoMethodSymbol> methods) =>
-        methods.Where(m => m.PropertySubject is null).SelectMany(m => m.Binding!.Formals).Select(f => f.Item).Where(i => !i.IsGroup);
+        methods.SelectMany(m => m.LinkageFormals).Select(f => f.Item).Where(i => !i.IsGroup);
 
     /// <summary>Fill <paramref name="data"/>'s <see cref="DataBindState.WholeGroupReferenced"/> from the whole-group
     /// operands of the bound <paramref name="programs"/> + the boundary-copied program/OO formals
@@ -261,7 +261,7 @@ internal static class UsageCollectionPass
             if (!n.IsFunction) Channel(n.Returning);
             return false;
         }
-        public bool Visit(BoundCancel n) { foreach (var (_, dn) in n.Targets) Op(dn); return false; }
+        public bool Visit(BoundCancel n) { foreach (var (_, dn, _) in n.Targets) Op(dn); return false; }
         // ⛔ THE INVOKE TWINS OF BoundCallProgram's CHANNELS: a
         // method is an activated runtime element like a program, so §2023:14.2.3 GR8's shared storage makes a BY REFERENCE
         // argument's characters the formal's, and §2023:14.9.23.4 GR8 places the RETURNING content into identifier-4.

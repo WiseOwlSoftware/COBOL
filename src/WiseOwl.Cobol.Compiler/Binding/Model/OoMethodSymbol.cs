@@ -158,12 +158,10 @@ public sealed record OoMethodSymbol
     /// GET/SET PROPERTY methods (they carry real bodies).</summary>
     public DataItem? PropertySubject { get; set; }
 
-
-
-
-
-
-
+    /// <summary>⛔ THE FORMALS THE METHOD HAS A LINKAGE ENTRY FOR: every formal of a written method, and none of a PROPERTY clause's accessor (<see cref="PropertySubject"/>), whose
+    /// one formal carries the object's own property subject as its description and is no parameter of a body. A fact of a formal PARAMETER put on a formal's item (its
+    /// omitted-argument guard, its character channel) is put on these: on the subject it would be a fact of the object's data, read wherever the class names that item.</summary>
+    public IEnumerable<OoFormal> LinkageFormals => PropertySubject is null && Binding is { } b ? b.Formals : [];
     /// <summary>The AFTER-DATA-BIND half of the description (P9 R7 — phase-explicit): attached by
     /// <c>OoDataBinder.BindMethodData</c> once this method's data has bound; the pc range is stamped into it
     /// later still by <c>StatementBinder.BindClassBody</c>. Reading it before attach is a null-deref — the

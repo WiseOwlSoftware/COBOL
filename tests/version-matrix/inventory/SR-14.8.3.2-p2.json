@@ -3,7 +3,7 @@
  "rule-digest": "8b01b4889e60",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ParameterConformance.cs#ReturningConformanceViolation",
- "test-ref": "conformance:cases/14.8.3-Returning-items/SR-14_8_3_2-p2; conformance:cases/14.8.3-Returning-items/SR-14_8_3_2-p2-same-type",
+ "test-ref": "conformance:cases/14.8.3-Returning-items/SR-14_8_3_2-p2; conformance:cases/14.8.3-Returning-items/SR-14_8_3_2-p2-same-type; conformance:cases/14.8.2.2-Group-items/pb8584_typed_group_argument_of_a_program",
  "editions": "2002,2014,2023",
  "notes": "§2023:14.8.3.2: a strongly typed returning operand needs the same type on the other side.",
  "restricts": "yes",
