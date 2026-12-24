@@ -320,8 +320,8 @@ class Inputs:
     #: Is the row ruled implementor-only (implementor-only.json, `load_implementor_only`): every effect a program can show
     #: of it is the implementor's choice, so no portable test can witness it (obligations.py)?
     implementor_only: Callable[[dict[str, Any]], bool] = lambda row: False
-    #: The refusal test a ruled row's entry names (`refusal`), None for a row ruled without one.
-    refusal_beside: Callable[[dict[str, Any]], str | None] = lambda row: None
+    #: The refusal tests a ruled row's entry names (`refusal`), none for a row ruled without them.
+    refusal_beside: Callable[[dict[str, Any]], tuple[str, ...]] = lambda row: ()
     #: Is the row a DOCUMENTED-NON-SUPPORT row whose departure a landed owner decision closes for good
     #: (closed-departures.json, `load_closed_departures`)? Nothing will implement it, so no unit waits on it (obligations.py)
     departure_closed: Callable[[dict[str, Any]], bool] = lambda row: False
@@ -1573,14 +1573,14 @@ def load_implementor_defined(path: Path, rows: dict[str, dict[str, Any]]) -> tup
 IMPLEMENTOR_ONLY_FIELDS = ("citation", "quote", "argument", "refuted")
 IMPLEMENTOR_ONLY_RULING = "implementor-only"
 #: The question attacked when the entry names a refusal test (`refusal`): the ACCEPTED form of the row is wholly the
-#: implementor's, and the named program, illegal under every choice, shows what is left of the rule (kb/Work PB9010).
+#: implementor's, and the named programs, illegal under every choice, show what is left of the rule (kb/Work PB9010).
 BESIDE_REFUSAL_RULING = "implementor-only-beside-refusal"
 UPHELD = "UPHELD"
 
 
 def load_implementor_only(path: Path, rows: dict[str, dict[str, Any]], older: dict[str, Any], root: Path = REPO,
-                          ) -> tuple[dict[str, str | None], list[Problem]]:
-    """The ruled rows of implementor-only.json, each with the id of its refusal test or None, and the problems. The rows of an older held edition whose every effect a program can show is the implementor's
+                          ) -> tuple[dict[str, tuple[str, ...]], list[Problem]]:
+    """The ruled rows of implementor-only.json, each with the ids of its refusal tests, and the problems. The rows of an older held edition whose every effect a program can show is the implementor's
     choice (DESIGN-conformance-suite.md section 6.1), and its problems. An entry is refused unless its row is a row of an
     older held edition (`older`); it states every field of IMPLEMENTOR_ONLY_FIELDS; its citation names the document the row's
     own citation names (`§1985:`, or `§1989:` for a row of the 1989 amendment), whose rule must hold its quote (checked
@@ -1588,13 +1588,13 @@ def load_implementor_only(path: Path, rows: dict[str, dict[str, Any]], older: di
     this question (`ruling` IMPLEMENTOR_ONLY_RULING) and whose outcome is UPHELD: a ruling that no portable program can show
     the row stands only after an independent refuter tried to write one and failed. A record of another question (a
     derivation's refutation, an adjudication's) is no such record, though it names the row and says UPHELD. An entry with
-    `refusal`, the id of a test refused at the edition, answers another question, BESIDE_REFUSAL_RULING, and needs that
-    question's record; obligations.py refuses it unless that test names the row and is refused at the edition."""
+    `refusal`, a list of ids of tests refused at the edition, answers another question, BESIDE_REFUSAL_RULING, and needs that
+    question's record; obligations.py refuses it unless each of them names the row and is refused at the edition."""
     problems: list[Problem] = []
     inside = (root / SUITE.name).resolve()
     raw = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {"rows": {}}
     records: dict[str, dict[tuple[str, str], str]] = {}
-    ruled: dict[str, str | None] = {}
+    ruled: dict[str, tuple[str, ...]] = {}
     for rule_id, entry in raw.get("rows", {}).items():
         if rule_id.startswith("$"):
             continue
@@ -1607,6 +1607,10 @@ def load_implementor_only(path: Path, rows: dict[str, dict[str, Any]], older: di
         document = str(rows[rule_id].get("citation", "")).partition(":")[0]
         if not entry["citation"].startswith(f"{document}:"):
             problems.append((path.name, f"{rule_id}: its citation cites the row's own document, {document}:<clause>"))
+            continue
+        if "refusal" in entry and not (isinstance(entry["refusal"], list) and entry["refusal"]
+                                       and all(isinstance(t, str) and t for t in entry["refusal"])):
+            problems.append((path.name, f"{rule_id}: refusal is a list of one test id or more"))
             continue
         ref = entry["refuted"]
         file = (root / ref).resolve()
@@ -1621,7 +1625,7 @@ def load_implementor_only(path: Path, rows: dict[str, dict[str, Any]], older: di
         if records[ref].get((rule_id, question)) != UPHELD:
             problems.append((path.name, f"{rule_id}: {ref} holds no {UPHELD} record of it whose ruling is {question}"))
             continue
-        ruled[rule_id] = entry.get("refusal")
+        ruled[rule_id] = tuple(entry.get("refusal", ()))
     return ruled, problems
 
 
@@ -1770,7 +1774,7 @@ def repository_inputs() -> tuple[Inputs, list[Problem]]:
         determined=determined, derived=derived, reserved=reserved_words(), keywords=standard_keywords(spec),
         options=options, older=older, device_accept_rule=device_accept_rule, measured=measured,
         implementor_only=lambda row: row.get("rule-id") in implementor_only,
-        refusal_beside=lambda row: implementor_only.get(row.get("rule-id", "")),
+        refusal_beside=lambda row: implementor_only.get(row.get("rule-id", ""), ()),
         departure_closed=lambda row: row.get("rule-id") in departure_closed,
         edge_register=edge, read_credit=read_credit, successors=placement.successors(rows, older),
         variant_baseline=placement.load_baseline(), reach=(edge_reach := reach.load("85|2002")),
@@ -2963,15 +2967,18 @@ def self_test() -> int:
             "1985-GR-X.1-3": ruling | {"argument": " "},
             "1989-GR-A.1-1": ruling,
             "1985-GR-X.1-4": ruling,
-            "1985-GR-X.1-8": ruling | {"refusal": "t-refused"},
-            "1985-GR-X.1-9": ruling | {"refusal": "t-refused"},
+            "1985-GR-X.1-8": ruling | {"refusal": ["t-refused", "t-2"]},
+            "1985-GR-X.1-9": ruling | {"refusal": ["t-refused"]},
+            "1985-GR-X.1-5": ruling | {"refusal": "t-refused"},
             "1985-GR-X.1-6": ruling | {"refuted": "../outside.jsonl"},
             "1985-GR-X.1-7": ruling | {"refuted": str(root / SUITE.name / "refuted.jsonl")},
             "GR-1.1-1": ruling | {"citation": "§2023:1.1 GR1"}}}), encoding="utf-8", newline="\n")
         ruled, bad = load_implementor_only(root / "only.json", planted_rows, planted_older, root)
         reasons = {r: m for r, m in ((m.split(":")[0].split(" ")[0], m) for _, m in bad)}
         check("arm: an implementor-only ruling with every field, its own document cited and an "
-              "UPHELD refuter record of the implementor-only question stands", ruled == {"1985-GR-X.1-1": None, "1985-GR-X.1-8": "t-refused"}, ruled)
+              "UPHELD refuter record of the implementor-only question stands", ruled == {"1985-GR-X.1-1": (), "1985-GR-X.1-8": ("t-refused", "t-2")}, ruled)
+        check("arm: ... refused: a refusal that is no list of test ids",
+              "refusal is a list" in reasons.get("1985-GR-X.1-5", ""), reasons.get("1985-GR-X.1-5"))
         check("arm: ... an entry that names a refusal test needs an UPHELD record of its own question",
               "whose ruling is implementor-only-beside-refusal" in reasons.get("1985-GR-X.1-9", ""), reasons.get("1985-GR-X.1-9"))
         check("arm: ... refused: a record refuted other than UPHELD, a missing field, another document cited, a row of no "

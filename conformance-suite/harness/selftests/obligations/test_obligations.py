@@ -39,7 +39,7 @@ def _classify(rows, cases, diagnostics=None, determined=(), derived=(), implemen
         rows, cases, diagnostics=diagnostics or {}, determined=lambda r: r["rule-id"] in determined,
         derived=lambda r: r["rule-id"] in derived, test_refs=lambda r: [r["test-ref"]] if r["test-ref"] else [],
         implementor_only=lambda r: r["rule-id"] in implementor_only,
-        refusal_beside=lambda r: (beside or {}).get(r["rule-id"]),
+        refusal_beside=lambda r: (beside or {}).get(r["rule-id"], ()),
         departure_closed=lambda r: r["rule-id"] in departure_closed)}
 
 
@@ -220,13 +220,15 @@ def case_12_a_row_ruled_implementor_only_owes_no_suite_test_beside_the_test_that
 def case_12b_a_ruling_beside_a_refusal_test_needs_that_test_refused_at_the_edition(expect):
     """The accepted form is the implementor's; the named program, illegal under every choice, shows the rest (PB9010)."""
     refused = {"t-ref": {"refuse-at": ["85"]}}
-    rows, ruled, beside = [_row("R-io")], {"R-io"}, {"R-io": "t-ref"}
+    rows, ruled, beside = [_row("R-io")], {"R-io"}, {"R-io": ("t-ref",)}
     pin = Case("t-pin", ("R-io",), ("85",), tree="wiseowl")
     got = _classify(rows, [pin, Case("t-ref", ("R-io",), ())], refused, implementor_only=ruled, beside=beside)
     expect.equal("the refused test that names the row stands beside the ruling", got["R-io"].witness, "implementor-only")
     for label, cases, diagnostics in (("is not refused at the edition", [pin, Case("t-ref", ("R-io",), ())], {}),
                                       ("does not name the row", [pin, Case("t-ref", ("R-x",), ())], refused),
-                                      ("does not exist", [pin], refused)):
+                                      ("does not exist", [pin], refused),
+                                      ("is one of two and lacks", [pin, Case("t-other", ("R-io",), ())],
+                                       {"t-other": {"refuse-at": ["85"]}})):
         try:
             _classify(rows, cases, diagnostics, implementor_only=ruled, beside=beside)
             expect(f"a refusal test that {label} is refused", False, "no error")

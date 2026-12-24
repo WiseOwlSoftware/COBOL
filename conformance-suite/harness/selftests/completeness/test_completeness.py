@@ -97,7 +97,7 @@ def case_05_an_older_editions_catalog_is_counted_as_the_status_line_counts_it(ex
     inputs = SimpleNamespace(
         editions=("2002",), measured={}, schema=schema, rows={rule: row}, older={rule: SimpleNamespace(spelling="2002")},
         diagnostics={}, determined=lambda r: False, derived=lambda r: False, implementor_only=lambda r: False,
-        refusal_beside=lambda r: None, departure_closed=lambda r: False)
+        refusal_beside=lambda r: (), departure_closed=lambda r: False)
     original = T.obligations.continuation
     try:
         T.obligations.continuation = lambda edition, rows, given: lambda r: ["1985-GR-1"] if edition == "2002" else []

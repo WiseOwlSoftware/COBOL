@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: special_character_at_the_end_of_a_word
-      *> rules: [2002-GR-C.2.1-T1.26]
+      *> rules: [2002-GR-C.2.1-T1.26, 2002-GR-8.1.2.1-4]
       *> source-format: fixed
       *>---
       *> §2002:C.2.1 lists U+00B5, the micro sign, as a special

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: one_word_in_both_cases_greek
-      *> rules: [2002-GR-D.2.1-2]
+      *> rules: [2002-GR-D.2.1-2, 2002-GR-8.1.2.1-4]
       *> source-format: fixed
       *>---
       *> §2002:8.1.2.1 GR4c with Annex D: the capital letter U+03A9

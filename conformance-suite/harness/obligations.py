@@ -21,9 +21,9 @@ first witness kind that holds:
                          witness it: the row is ruled so in `implementor-only.json` (the 1985 citation that leaves the effect
                          to the implementor, the argument, and an UPHELD refuter record), and a test of either tree that
                          accepts it at the edition, or that WiseOwl refuses there, pins WiseOwl's own choice (a ruled row with no
-                         such test is refused: nothing would pin it). An entry that names a test in `refusal` rules the
-                         accepted form alone: that test, a program illegal under every choice, shows the rest of the rule
-                         and must name the row and be refused at the edition (kb/Work PB9010)
+                         such test is refused: nothing would pin it). An entry that names tests in `refusal` rules the
+                         accepted form alone: those tests, programs illegal under every choice, show the rest of the rule,
+                         and each must name the row and be refused at the edition (kb/Work PB9010)
     accepted-uncleared   a `cases/` test that accepts at the edition names it, none of them cleared yet (Stage 2 clears them)
     wiseowl-tree-only    only accepted-at-the-edition tests of the `wiseowl/` tree name it: that tree joins no suite
                          (`generate.Case.in_suite`), so no clearing pass can witness the row; it needs a `cases/` test
@@ -147,7 +147,7 @@ def classify(rows: Iterable[dict[str, Any]], cases: Iterable[Any], *, diagnostic
              determined: Callable[[dict[str, Any]], bool], derived: Callable[[dict[str, Any]], bool],
              test_refs: Callable[[dict[str, Any]], list[str]], edition: str = "85",
              implementor_only: Callable[[dict[str, Any]], bool] = lambda row: False,
-             refusal_beside: Callable[[dict[str, Any]], str | None] = lambda row: None,
+             refusal_beside: Callable[[dict[str, Any]], Iterable[str]] = lambda row: (),
              departure_closed: Callable[[dict[str, Any]], bool] = lambda row: False,
              continues: Callable[[dict[str, Any]], Iterable[str]] = lambda row: ()) -> list[RowFacts]:
     """Every row of one edition's catalog with its obligation and its witness kind (the module docstring). A row ruled
@@ -186,10 +186,10 @@ def classify(rows: Iterable[dict[str, Any]], cases: Iterable[Any], *, diagnostic
             if not accepted and not any(refused_at(c, diagnostics, edition) for c in tests):
                 raise ValueError(f"{rule_id} is ruled implementor-only, but no test that accepts it at {edition}, or "
                                  f"that WiseOwl refuses there, names it to pin WiseOwl's choice")
-            if (beside := refusal_beside(row)) is not None and not any(
-                    c.test_id == beside and refused_at(c, diagnostics, edition) for c in tests):
-                raise ValueError(f"{rule_id} is ruled implementor-only beside the refusal test {beside}, but no test of that "
-                                 f"id names the row and is refused at {edition}")
+            refused = {c.test_id for c in tests if refused_at(c, diagnostics, edition)}
+            if lacking := [t for t in refusal_beside(row) if t not in refused]:
+                raise ValueError(f"{rule_id} is ruled implementor-only beside refusal tests, but no test {', '.join(lacking)} "
+                                 f"names the row and is refused at {edition}")
             witness = "implementor-only"
         elif any(c.tree == SUITE_TREE for c in accepted):
             witness = "accepted-uncleared"
