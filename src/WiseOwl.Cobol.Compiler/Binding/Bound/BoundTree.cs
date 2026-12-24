@@ -333,6 +333,9 @@ public closed record BoundExpr
     /// decision (<c>BinderContext.OperationArithmetic</c>); the numeric and intrinsic renderers push it, so a statement whose
     /// operations disagree evaluates each by its own arithmetic.</summary>
     public bool? NativeArithmeticOperation { get; init; }
+
+    /// <summary>Where the source writes it (<see cref="WrittenPositions"/>); unset for a node the compiler made.</summary>
+    public WrittenAt WrittenAt { get; init; }
 }
 
 /// <summary>A numeric literal, kept as raw source text (e.g. <c>"3.5"</c>, <c>"-12"</c>); the backend scales it.
@@ -843,6 +846,9 @@ public closed record BoundOperand
     /// <c>RelationConditionBinder.CompoundOperand</c>, <c>BooleanExpressionBinder.EnclosedBooleanOperand</c> and EVALUATE's boolean-expression
     /// subject (<c>EvaluateSubjectBinder.BindSubjectValue</c>), the wrappers of an expression operand.</summary>
     public bool ExpressionAsWritten { get; init; }
+
+    /// <summary>Where the source writes it (<see cref="WrittenPositions"/>); unset for a node the compiler made.</summary>
+    public WrittenAt WrittenAt { get; init; }
 }
 
 /// <summary>A non-numeric literal, already decoded to its character value. <paramref name="Category"/> carries
@@ -1104,7 +1110,11 @@ public sealed record BoundOperandError : BoundOperand, IBoundErrorNode<BoundOper
 
 /// <summary>A bound boolean expression (DESIGN §11 / ISO §2023:8.8.2).</summary>
 [BoundNode]
-public closed record BoundBoolExpr;
+public closed record BoundBoolExpr
+{
+    /// <summary>Where the source writes it (<see cref="WrittenPositions"/>); unset for a node the compiler made.</summary>
+    public WrittenAt WrittenAt { get; init; }
+}
 
 /// <summary>A boolean literal <c>B"1010"</c>, decoded to its '0'/'1' bit string.</summary>
 public sealed record BoundBoolLiteral(string Bits) : BoundBoolExpr;
