@@ -139,15 +139,6 @@ WiseOwl.Cobol.Runtime.CobolArg.Sending.init -> void
 WiseOwl.Cobol.Runtime.CobolArgAdapt
 WiseOwl.Cobol.Runtime.CobolBits
 WiseOwl.Cobol.Runtime.CobolBool
-WiseOwl.Cobol.Runtime.CobolBoolSized
-WiseOwl.Cobol.Runtime.CobolBoolSized.Bits.get -> string!
-WiseOwl.Cobol.Runtime.CobolBoolSized.Bits.init -> void
-WiseOwl.Cobol.Runtime.CobolBoolSized.CobolBoolSized() -> void
-WiseOwl.Cobol.Runtime.CobolBoolSized.CobolBoolSized(string! Bits, int ItemWidth) -> void
-WiseOwl.Cobol.Runtime.CobolBoolSized.Deconstruct(out string! Bits, out int ItemWidth) -> void
-WiseOwl.Cobol.Runtime.CobolBoolSized.Equals(WiseOwl.Cobol.Runtime.CobolBoolSized other) -> bool
-WiseOwl.Cobol.Runtime.CobolBoolSized.ItemWidth.get -> int
-WiseOwl.Cobol.Runtime.CobolBoolSized.ItemWidth.init -> void
 WiseOwl.Cobol.Runtime.CobolCallException
 WiseOwl.Cobol.Runtime.CobolCallException.CobolCallException(string! message, string! ecName = "EC-PROGRAM-IMP") -> void
 WiseOwl.Cobol.Runtime.CobolCallException.ControlTransferred.get -> bool
@@ -2204,7 +2195,6 @@ override WiseOwl.Cobol.Runtime.CellGroupShape.GetHashCode() -> int
 override WiseOwl.Cobol.Runtime.CellGroupShape.ToString() -> string!
 override WiseOwl.Cobol.Runtime.CellPointer.IsNull.get -> bool
 override WiseOwl.Cobol.Runtime.CobolArg.GetHashCode() -> int
-override WiseOwl.Cobol.Runtime.CobolBoolSized.GetHashCode() -> int
 override WiseOwl.Cobol.Runtime.CobolDec.GetHashCode() -> int
 override WiseOwl.Cobol.Runtime.CobolEdit.EditRule.GetHashCode() -> int
 override WiseOwl.Cobol.Runtime.CobolEdit.FloatMask.GetHashCode() -> int
@@ -2414,38 +2404,21 @@ static WiseOwl.Cobol.Runtime.CobolBits.ReadWindow(string? image, int startBit, i
 static WiseOwl.Cobol.Runtime.CobolBits.Slice(string! carrier, int offset, int count) -> string!
 static WiseOwl.Cobol.Runtime.CobolBits.Unpack(string! image, int count) -> string!
 static WiseOwl.Cobol.Runtime.CobolBits.WriteWindow(string? image, int startBit, string! bits) -> string!
-static WiseOwl.Cobol.Runtime.CobolBool.And(WiseOwl.Cobol.Runtime.CobolBoolSized a, WiseOwl.Cobol.Runtime.CobolBoolSized b) -> WiseOwl.Cobol.Runtime.CobolBoolSized
 static WiseOwl.Cobol.Runtime.CobolBool.And(string? a, string? b) -> string!
-static WiseOwl.Cobol.Runtime.CobolBool.AndAll(WiseOwl.Cobol.Runtime.CobolBoolSized concrete, string! bits) -> WiseOwl.Cobol.Runtime.CobolBoolSized
 static WiseOwl.Cobol.Runtime.CobolBool.AndAll(string? concrete, string! bits) -> string!
 static WiseOwl.Cobol.Runtime.CobolBool.Equal(string? a, string? b) -> bool
 static WiseOwl.Cobol.Runtime.CobolBool.EqualAll(string? concrete, string! bits) -> bool
 static WiseOwl.Cobol.Runtime.CobolBool.IsTrue(string? a) -> bool
-static WiseOwl.Cobol.Runtime.CobolBool.Item(string? v) -> WiseOwl.Cobol.Runtime.CobolBoolSized
-static WiseOwl.Cobol.Runtime.CobolBool.Literal(string? v) -> WiseOwl.Cobol.Runtime.CobolBoolSized
-static WiseOwl.Cobol.Runtime.CobolBool.Not(WiseOwl.Cobol.Runtime.CobolBoolSized a) -> WiseOwl.Cobol.Runtime.CobolBoolSized
 static WiseOwl.Cobol.Runtime.CobolBool.Not(string? a) -> string!
-static WiseOwl.Cobol.Runtime.CobolBool.Or(WiseOwl.Cobol.Runtime.CobolBoolSized a, WiseOwl.Cobol.Runtime.CobolBoolSized b) -> WiseOwl.Cobol.Runtime.CobolBoolSized
 static WiseOwl.Cobol.Runtime.CobolBool.Or(string? a, string? b) -> string!
-static WiseOwl.Cobol.Runtime.CobolBool.OrAll(WiseOwl.Cobol.Runtime.CobolBoolSized concrete, string! bits) -> WiseOwl.Cobol.Runtime.CobolBoolSized
 static WiseOwl.Cobol.Runtime.CobolBool.OrAll(string? concrete, string! bits) -> string!
-static WiseOwl.Cobol.Runtime.CobolBool.Resize(string? v, int width) -> string!
 static WiseOwl.Cobol.Runtime.CobolBool.Sending(string? v) -> string!
-static WiseOwl.Cobol.Runtime.CobolBool.ShiftLeft(WiseOwl.Cobol.Runtime.CobolBoolSized v, long k) -> WiseOwl.Cobol.Runtime.CobolBoolSized
 static WiseOwl.Cobol.Runtime.CobolBool.ShiftLeft(string? v, long k) -> string!
-static WiseOwl.Cobol.Runtime.CobolBool.ShiftLeftCircular(WiseOwl.Cobol.Runtime.CobolBoolSized v, long k) -> WiseOwl.Cobol.Runtime.CobolBoolSized
 static WiseOwl.Cobol.Runtime.CobolBool.ShiftLeftCircular(string? v, long k) -> string!
-static WiseOwl.Cobol.Runtime.CobolBool.ShiftRight(WiseOwl.Cobol.Runtime.CobolBoolSized v, long k) -> WiseOwl.Cobol.Runtime.CobolBoolSized
 static WiseOwl.Cobol.Runtime.CobolBool.ShiftRight(string? v, long k) -> string!
-static WiseOwl.Cobol.Runtime.CobolBool.ShiftRightCircular(WiseOwl.Cobol.Runtime.CobolBoolSized v, long k) -> WiseOwl.Cobol.Runtime.CobolBoolSized
 static WiseOwl.Cobol.Runtime.CobolBool.ShiftRightCircular(string? v, long k) -> string!
-static WiseOwl.Cobol.Runtime.CobolBool.ToItemWidth(WiseOwl.Cobol.Runtime.CobolBoolSized v) -> string!
-static WiseOwl.Cobol.Runtime.CobolBool.Xor(WiseOwl.Cobol.Runtime.CobolBoolSized a, WiseOwl.Cobol.Runtime.CobolBoolSized b) -> WiseOwl.Cobol.Runtime.CobolBoolSized
 static WiseOwl.Cobol.Runtime.CobolBool.Xor(string? a, string? b) -> string!
-static WiseOwl.Cobol.Runtime.CobolBool.XorAll(WiseOwl.Cobol.Runtime.CobolBoolSized concrete, string! bits) -> WiseOwl.Cobol.Runtime.CobolBoolSized
 static WiseOwl.Cobol.Runtime.CobolBool.XorAll(string? concrete, string! bits) -> string!
-static WiseOwl.Cobol.Runtime.CobolBoolSized.operator !=(WiseOwl.Cobol.Runtime.CobolBoolSized left, WiseOwl.Cobol.Runtime.CobolBoolSized right) -> bool
-static WiseOwl.Cobol.Runtime.CobolBoolSized.operator ==(WiseOwl.Cobol.Runtime.CobolBoolSized left, WiseOwl.Cobol.Runtime.CobolBoolSized right) -> bool
 static WiseOwl.Cobol.Runtime.CobolCallException.CanCarry(string! ec) -> bool
 static WiseOwl.Cobol.Runtime.CobolCallException.IsProgramOrExternal(string! ec) -> bool
 static WiseOwl.Cobol.Runtime.CobolClass.HasNonBooleanPosition(string? s) -> bool
@@ -3548,8 +3521,6 @@ virtual WiseOwl.Cobol.Runtime.ManagedPointer.IsNull.get -> bool
 ~override WiseOwl.Cobol.Runtime.BoundaryItem.ToString() -> string
 ~override WiseOwl.Cobol.Runtime.CobolArg.Equals(object obj) -> bool
 ~override WiseOwl.Cobol.Runtime.CobolArg.ToString() -> string
-~override WiseOwl.Cobol.Runtime.CobolBoolSized.Equals(object obj) -> bool
-~override WiseOwl.Cobol.Runtime.CobolBoolSized.ToString() -> string
 ~override WiseOwl.Cobol.Runtime.CobolDec.Equals(object obj) -> bool
 ~override WiseOwl.Cobol.Runtime.CobolDec.ToString() -> string
 ~override WiseOwl.Cobol.Runtime.CobolEdit.EditRule.Equals(object obj) -> bool

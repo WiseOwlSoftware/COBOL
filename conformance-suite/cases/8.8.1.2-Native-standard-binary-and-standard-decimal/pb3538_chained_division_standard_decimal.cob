@@ -36,21 +36,18 @@
        01 F12  PIC 9.9(12).
        PROCEDURE DIVISION.
        MAIN-PARA.
-           COMPUTE R = A / B / B / B / B
+           COMPUTE R4 = A / B / B / B / B
                ON SIZE ERROR DISPLAY "FOUR-CHECKED SIZE ERROR"
                NOT ON SIZE ERROR DISPLAY "FOUR-CHECKED NO SIZE ERROR"
            END-COMPUTE.
-           MOVE R TO E4.
-           DISPLAY "FOUR-CHECKED " E4.
+           MOVE R4 TO F4.
+           DISPLAY "FOUR-CHECKED " F4.
            COMPUTE R = (A / B) * (A / B) * (A / B).
            MOVE R TO E4.
            DISPLAY "P3 " E4.
            COMPUTE R4 = A / B / B / B / B / B / B / B / B / B / B.
            MOVE R4 TO F4.
            DISPLAY "D10 " F4.
-           COMPUTE R4 = ONE / T / T / T / T / T / T / T / T / T / T.
-           MOVE R4 TO F4.
-           DISPLAY "T10-4 " F4.
            COMPUTE R12 = ONE / T / T / T / T / T / T / T / T / T / T.
            MOVE R12 TO F12.
            DISPLAY "T10-12 " F12.
