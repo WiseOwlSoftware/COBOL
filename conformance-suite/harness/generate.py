@@ -1444,7 +1444,7 @@ def entry_for(case: Case, edition: str, inputs: Inputs) -> dict[str, Any]:
             path = case.outputs.get((edition, key)) or case.outputs[(None, key)]
             expected[".".join(f"{i}={v}" for i, v in key)] = _posix(path)
         entry.update({"expect": "accept", "implementor-defined": list(case.implementor_defined),
-                      "expected-output": expected})
+                      "expected-output": expected, "comparison": requires.comparison(case.stream)})
         # What a runner feeds and reads back beyond the standard output (§3.1): present only for a test that declares it,
         # so every other entry keeps its shape.
         folder = case.path.parent

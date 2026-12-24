@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Globalization;
+using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Preprocessor;
@@ -51,7 +52,7 @@ internal readonly record struct SuiteResult(string Verdict, string Reason, Failu
 /// <para><b>A test that names servers</b> (its header's <c>servers</c>, DESIGN-message-control.md §0 Q9) has each server's unit compiled like a build step and started as a
 /// concurrent run unit serving its name, in the same working directory (the test's MCS directory), before the test runs; <see cref="RunningServers"/> ends them with the test.</para>
 /// </remarks>
-internal static class ConformanceSuiteRunner
+internal static partial class ConformanceSuiteRunner
 {
     internal const string Pass = "PASS";
     internal const string Fail = "FAIL";
@@ -198,7 +199,7 @@ internal static class ConformanceSuiteRunner
         if (!test.ExpectedOutput.TryGetValue(key, out string? expectedPath))
             throw new SuiteHarnessException($"the manifest has no expected output for {(key.Length == 0 ? "no A.1 value" : key)}");
         string expected = CutRunner.Normalize(File.ReadAllText(Path.Combine(SuiteManifest.Root, expectedPath)));
-        if (stdout != expected) return new(Fail, Difference(expected, stdout, expectedPath), FailureKind.OutputDiffers);
+        if (Difference(expected, stdout, expectedPath, test.Comparison) is { } why) return new(Fail, why, FailureKind.OutputDiffers);
         return test.OutputFile is null ? new(Pass, "") : OutputFileVerdict(test.OutputFile, work);
     }
 
@@ -218,8 +219,8 @@ internal static class ConformanceSuiteRunner
         var utf8 = new System.Text.UTF8Encoding(false);
         string expected = CutRunner.Normalize(utf8.GetString(File.ReadAllBytes(expectedFile)));
         string actual = CutRunner.Normalize(utf8.GetString(File.ReadAllBytes(written)));
-        return actual == expected ? new(Pass, "")
-            : new(Fail, Difference(expected, actual, declared.Expected, $"the output file {declared.Name}"), FailureKind.OutputDiffers);
+        return Difference(expected, actual, declared.Expected, what: $"the output file {declared.Name}") is { } why
+            ? new(Fail, why, FailureKind.OutputDiffers) : new(Pass, "");
     }
 
     private static SuiteResult Flagged(string edition, SuiteTest test, string work, SuiteObservation seen)
@@ -397,9 +398,36 @@ internal static class ConformanceSuiteRunner
         return joined.Length == 0 ? "no output" : joined[..Math.Min(joined.Length, 400)];
     }
 
-    private static string Difference(string expected, string actual, string expectedPath, string what = "the output")
+    /// <summary>What ends a run of printed characters on a terminal: a control sequence (ISO/IEC 6429) or a control character.</summary>
+    [GeneratedRegex(@"\x1b\[[0-?]*[ -/]*[@-~]|\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)|\x1b[ -/]*[0-~]|[\x00-\x1f\x7f]")]
+    private static partial Regex TerminalControl();
+
+    /// <summary>How a normalized output fails the expected one, or null where it holds: the one comparison of the runner, the same as
+    /// <c>run.py</c>'s <c>difference()</c>, both held to <c>conformance-suite/harness/normalization-fixture.json</c>
+    /// (<see cref="OutputComparisonTests"/>). <see cref="OutputComparison.Exact"/>: the two texts are equal.
+    /// <see cref="OutputComparison.ResultLines"/>: each line of the expected output that is not blank is found, in the order of the
+    /// file, as a whole run of printed characters between two controls of the terminal, the spaces at its two ends apart
+    /// (kb/Work PB9019).</summary>
+    internal static string? Difference(string expected, string actual, string expectedPath,
+        OutputComparison comparison = OutputComparison.Exact, string what = "the output")
     {
         string[] want = expected.Split('\n'), got = actual.Split('\n');
+        if (comparison == OutputComparison.ResultLines)
+        {
+            string[] runs = [.. TerminalControl().Split(actual).Select(run => run.Trim(' '))];
+            int next = 0;
+            bool judged = false;
+            for (int i = 0; i < want.Length; i++)
+            {
+                string line = want[i].Trim(' ');
+                if (line.Length == 0) continue;
+                judged = true;
+                int at = Array.IndexOf(runs, line, next);
+                if (at < 0) return $"{what} does not hold line {i + 1} of {expectedPath} in its place: '{Clip(want[i])}'";
+                next = at + 1;
+            }
+            return judged ? null : $"{expectedPath} holds no result line, so {what} cannot be judged";
+        }
         for (int i = 0; i < Math.Max(want.Length, got.Length); i++)
         {
             string w = i < want.Length ? want[i] : "<end of output>";
@@ -407,7 +435,7 @@ internal static class ConformanceSuiteRunner
             if (w != g)
                 return $"{what} differs from {expectedPath} at line {i + 1}: expected '{Clip(w)}', got '{Clip(g)}'";
         }
-        return $"{what} differs from {expectedPath}";
+        return null;
 
         static string Clip(string s) => s.Length <= 160 ? s : s[..160];
     }
