@@ -68,7 +68,7 @@ internal sealed partial class PlaceTree
     {
         EmitExpr Leaf(Place p) => slotsFromPositions && p is RedefViewPlace { Coding: SlotWindow } v && SlotWindow.CarriesTokenImage(v.ViewItem)
             ? SlotFromImage(v)
-            : LeafCarrierRead(p);
+            : WholeLeaf(p, LeafCarrierRead(p));
         var parts = new List<EmitExpr>();
         foreach (var c in LeafFieldsOf(cur.Item))
         {
@@ -81,13 +81,13 @@ internal sealed partial class PlaceTree
                 var table = CellTable(at);
                 var count = _b.Convert(_b.Call(Instance(DynTableCapacity, (GenericInstance)table.Type), table), Int, ConversionKind.NumericNarrowUnchecked);
                 parts.Add(Occurrences(k, count, NullableObject,
-                    () => c.IsGroup ? Boxed(CellLeaves(element, depth + 1, slotsFromPositions)) : Boxed(As(Leaf(element.ToPlace()), c.ElementTreeType()))));
+                    () => c.IsGroup ? Boxed(CellLeaves(element, depth + 1, slotsFromPositions)) : Boxed(As(Leaf(element.ToPlace()), VectorType(c)))));
             }
             else if (c.Occurs is int n)
             {
                 parts.Add(c.IsGroup
                     ? Occurrences(k, _b.Constant(Int, n), NullableObject, () => Boxed(CellLeaves(at.Indexed(CSharpLocal.Position(k)), depth + 1, slotsFromPositions)))
-                    : Occurrences(k, _b.Constant(Int, n), c.ElementTreeType(), () => As(Leaf(at.Indexed(CSharpLocal.Position(k)).ToPlace()), c.ElementTreeType())));
+                    : Occurrences(k, _b.Constant(Int, n), VectorType(c), () => As(Leaf(at.Indexed(CSharpLocal.Position(k)).ToPlace()), VectorType(c))));
             }
             else parts.Add(c.IsGroup ? CellLeaves(at, depth + 1, slotsFromPositions) : Boxed(Leaf(at.ToPlace())));
         }
@@ -149,11 +149,11 @@ internal sealed partial class PlaceTree
                 var indexed = at.Indexed(CSharpLocal.Position(occurrence.Name));
                 var body = c.IsGroup
                     ? CellLeavesStore(indexed, _b.Load(_b.ElementAt(_b.Convert(slot, LeafVector, ConversionKind.Reference), index)), depth + 1)
-                    : [LeafCarrierWrite(indexed.ToPlace(), _b.Load(_b.ElementAt(_b.Convert(slot, new ArrayType(c.ElementTreeType()), ConversionKind.Reference), index)))];
+                    : [LeafCarrierWrite(indexed.ToPlace(), _b.Load(_b.ElementAt(_b.Convert(slot, new ArrayType(VectorType(c)), ConversionKind.Reference), index)))];
                 statements.Add(_b.For([_b.LocalDecl(occurrence, _b.Constant(Int, 1))], _b.Binary(BinaryOp.LessOrEqual, k, _b.Constant(Int, n)), _b.PostIncrement(occurrence),
                     _b.Block(body)));
             }
-            else statements.Add(c.IsGroup ? _b.Block(CellLeavesStore(at, slot, depth + 1)) : LeafCarrierWrite(at.ToPlace(), Unboxed(slot, c.ElementTreeType())));
+            else statements.Add(c.IsGroup ? _b.Block(CellLeavesStore(at, slot, depth + 1)) : LeafCarrierWrite(at.ToPlace(), Unboxed(slot, VectorType(c))));
         }
         // the inverse of the filler entries CellLeaves appends: a table's pad takes its gaps from the entry in turn
         foreach (var filler in BitLayout.WindowFillersOf(cur.Item))
@@ -187,7 +187,7 @@ internal sealed partial class PlaceTree
         using (Bind(new CSharpLocal(cell.Name), _b.LocalAt(cell)))
         {
             var element = ViewCursor.AtElementCell(c, new CSharpLocal(cell.Name));
-            store = c.IsGroup ? CellLeavesStore(element, partValue, depth + 1) : [LeafCarrierWrite(element.ToPlace(), Unboxed(partValue, c.ElementTreeType()))];
+            store = c.IsGroup ? CellLeavesStore(element, partValue, depth + 1) : [LeafCarrierWrite(element.ToPlace(), Unboxed(partValue, VectorType(c)))];
         }
         var lambda = Closures.Lambda(_b, [cell, part], [_b.If(_b.IsNull(partValue, negated: true), _b.Block(store), null), _b.Return(_b.Load(_b.LocalAt(cell)))],
             new GenericInstance(RuntimeRefs.Types.Func_3, [cellType, NullableObject, cellType]), isStatic: false);
@@ -209,6 +209,15 @@ internal sealed partial class PlaceTree
     private EmitExpr CellTable(PlaceCursor at) =>
         Value(Walk(at.StoragePath ?? throw new InvalidOperationException($"no table path reaches '{at.Item.CobolName}' (kb/Work PB3139)"), AccessDir.Sending));
 
+    /// <summary>The characters <paramref name="leaf"/> of the item at <paramref name="p"/> at the item's own number of positions, which a window has unless a subscript can select no
+    /// occurrence: the twin of the record struct's own leaf (<c>RecordStructEmitter.WholeLeaf</c>), a number and a boolean item being whole as <see cref="Read"/> gives them.</summary>
+    private EmitExpr WholeLeaf(Place p, EmitExpr leaf) =>
+        EmitTypeText.Is(leaf.Type, Primitive.String) && CanSelectNone(p)
+            && p.Item is { IsDynamicLength: false, Pic: { Category: not (PicCategory.Numeric or PicCategory.Boolean) } pic }
+            ? _b.Call(RuntimeRefs.CobolString.Store, null, leaf, _b.Constant(Int, p.Item.ByteWidth / Math.Max(1, pic.BytesPerPosition)), _b.Constant(Bool, false),
+                _b.Constant(new PrimitiveType(Primitive.Char), ' '))
+            : leaf;
+
     /// <summary>An elementary member's value in its RECORD-STRUCT carrier form. A window over the cell's bytes reads a native fixed-point or floating-point member as its storage
     /// image, so it is decoded to the native carrier through the one crossing decode (<see cref="NumValue.CarrierOfImage"/>); every other member's window already reads its field's
     /// form (characters, a boolean string, a managed slot).</summary>
@@ -217,9 +226,19 @@ internal sealed partial class PlaceTree
     /// <summary>The inverse of <see cref="LeafCarrierRead"/>: a record-struct carrier value stored into the member.</summary>
     private EmitStmt LeafCarrierWrite(Place p, EmitExpr value) => IsNativeImageWindow(p) ? WriteCarrier(p, value) : Write(p, value);
 
-    /// <summary>True for an identity-coded cell window over a member whose record-struct field is a native numeric carrier (the <c>PhysicalModel</c> numeric-leaf test: not
-    /// string-stored, with an image byte form).</summary>
-    private static bool IsNativeImageWindow(Place p) => p is RedefViewPlace { Coding: null } && p.Item is { StoreAsImage: false, Pic.HasImageByteForm: true };
+    /// <summary>True for an identity-coded cell window over a member that a leaf vector carries as a native number: a numeric item with an image byte form whose record-struct
+    /// field is that number (the <c>PhysicalModel</c> numeric-leaf test, not string-stored), and one that is in a record struct whatever this record holds
+    /// (<see cref="NativeInEveryStruct"/>).</summary>
+    private static bool IsNativeImageWindow(Place p) =>
+        p is RedefViewPlace { Coding: null } && p.Item is { Pic.HasImageByteForm: true } && (!p.Item.StoreAsImage || NativeInEveryStruct(p.Item));
+
+    /// <summary>A floating-point or index item: the storage form pass gives it its image only as a member of a class that is held as characters, so of two groups of one type the
+    /// record struct has the number and the storage cell its image.</summary>
+    private static bool NativeInEveryStruct(DataItem item) => item.Pic is { IsFloat: true } or { Usage: Usage.Index };
+
+    /// <summary>The type a leaf vector carries the elementary member <paramref name="item"/> in: its record-struct field's, whichever of the two forms this record has.</summary>
+    private static EmitType VectorType(DataItem item) =>
+        item.StoreAsImage && NativeInEveryStruct(item) ? CarrierTypes.Of(item.Pic!.Carrier) : item.ElementTreeType();
 
     /// <summary>A token-carrying slot leaf decoded from the eight positions its window holds (DOC-A.1-212, DOC-A.1-216): a message tag by <c>MessageTagImage.TagOf</c>, a pointer by
     /// <c>PointerImage</c>'s decode of its kind.</summary>
