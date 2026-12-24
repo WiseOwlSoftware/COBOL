@@ -15,11 +15,18 @@ internal static class ModuleStandIns
 {
     private static readonly Lock Gate = new();
     private static readonly List<ModuleStandIn> Loaded = [];
+    private static readonly HashSet<Assembly> Assemblies = [];
 
     /// <summary>A member of the stand-in <paramref name="id"/> reached while a registration asks the modules for their versions: its module was found absent before.</summary>
     internal sealed class ReachedException(int id) : Exception
     {
         public int Id { get; } = id;
+    }
+
+    /// <summary>Whether <paramref name="assembly"/> stands in for a module that is not deployed.</summary>
+    public static bool IsStandIn(Assembly assembly)
+    {
+        lock (Gate) return Assemblies.Contains(assembly);
     }
 
     /// <summary>What is wrong with the module of the stand-in <paramref name="id"/>.</summary>
@@ -69,7 +76,7 @@ internal static class ModuleStandIns
                 {
                     // Every module's needs, not this one's alone: an assembly is bound once, and a module loaded later must find in it what it names.
                     foreach (var module in modules.All) standIn.Read(module, modules.Find);
-                    context.LoadFromStream(standIn.Image());
+                    Assemblies.Add(context.LoadFromStream(standIn.Image()));
                 }
                 // The CLR's own search precedes the image given to it, so a file of the name it cannot load is reported here.
                 catch (Exception e) when (e is BadImageFormatException or FileLoadException)
