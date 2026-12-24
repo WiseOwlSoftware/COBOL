@@ -876,6 +876,14 @@ public enum DialectBehavior
     /// numeric item, the SIGN phrase shall not be specified", so <c>--std 2014</c> refuses the phrase there. §2023:14.9.39.3 SR31 keeps only
     /// the two arms for a signed item, so from 2023 the phrase is admitted (VCR row 7.152). The consumer is <c>SetContentBinder.BindSetContent</c>.</summary>
     SetContentSignOfUnsignedAdmitted = 96,
+    /// <summary>§2002:8.8.4.1.1.4 p2 — an integer compared with an alphanumeric operand is moved to an item "of a length the same as the number of digits in the integer".
+    /// §1985:VI.6.3.1.1.2 GR1 sizes that item as the numeric item "in terms of standard data format characters", which counts a separate sign (VCR row 7.158). The
+    /// consumer is <c>OperandCharacters.AsComparisonString</c>.</summary>
+    NumericComparandIsSizedInDigits = 97,
+    /// <summary>§2023:14.6.13.1.2 GR1 — a declarative procedure does not complete normally when "a fatal exception occurs within the scope of the declarative".
+    /// §2002:14.5.12.1.1 GR1 and §2014:14.6.12.1.1 GR1 list only the statements that leave it (VCR row 7.157). The consumer is
+    /// <c>ExceptionEngine.EnterDeclarative</c>.</summary>
+    FatalExceptionEndsDeclarativeAbnormally = 98,
     /// <summary>§2023:13.18.63.3 SR6 with §2023:E.2 item 28 — the figurative constant ZERO in the VALUE clause of a numeric-edited item is the numeric literal zero,
     /// edited by the item's picture. Before, "the VALUE for an edited item must be specified in an edited form" (§1985:VI.5.15.4 GR1b), so the constant is not
     /// edited and the item is filled with zeros (VCR row 35). The
@@ -897,14 +905,6 @@ public enum DialectBehavior
     /// I-O status 34. The status 34 of the earlier editions (§2014:9.1.12.5 GR3) is of an attempt to write only, and §1985:IX.4.5.4 GR18 truncates a longer record, so there
     /// the READ is successful (VCR row 7.156). The consumer is <c>ReadEmitter.OdoRecordExceedsMaximum</c>.</summary>
     OdoRecordPastMaximumIsUnsuccessful = 103,
-    /// <summary>§2023:14.6.13.1.2 GR1 — a declarative procedure does not complete normally when "a fatal exception occurs within the scope of the declarative".
-    /// §2002:14.5.12.1.1 GR1 and §2014:14.6.12.1.1 GR1 list only the statements that leave it (VCR row 7.157). The consumer is
-    /// <c>ExceptionEngine.EnterDeclarative</c>.</summary>
-    FatalExceptionEndsDeclarativeAbnormally = 98,
-    /// <summary>§2002:8.8.4.1.1.4 p2 — an integer compared with an alphanumeric operand is moved to an item "of a length the same as the number of digits in the integer".
-    /// §1985:VI.6.3.1.1.2 GR1 sizes that item as the numeric item "in terms of standard data format characters", which counts a separate sign (VCR row 7.158). The
-    /// consumer is <c>OperandCharacters.AsComparisonString</c>.</summary>
-    NumericComparandIsSizedInDigits = 97,
 }
 
 /// <summary>
@@ -1366,6 +1366,13 @@ public static class DialectBehaviors
             "7.152", "§2023:14.9.39.3 SR31", "§2014:14.9.35.2 SR31a",
             "the SIGN phrase of SET CONTENT TO FARTHEST-FROM-ZERO or NEAREST-TO-ZERO is admitted for an unsigned item only from "
             + "COBOL-2023; COBOL-2014 forbids it"),
+        new(DialectBehavior.NumericComparandIsSizedInDigits, "numeric-comparand-is-sized-in-digits", 2002,
+            "7.158", "§2002:8.8.4.1.1.4 p2", "§1985:VI.6.3.1.1.2 GR1",
+            "an integer compared with an alphanumeric operand is moved to an item as long as its digits only from COBOL-2002; at "
+            + "COBOL-85 the item is as long as the numeric item, a separate sign included"),
+        new(DialectBehavior.FatalExceptionEndsDeclarativeAbnormally, "fatal-exception-ends-declarative-abnormally", 2023,
+            "7.157", "§2023:14.6.13.1.2 GR1", "§2014:14.6.12.1.1 GR1",
+            "a declarative procedure within whose scope a fatal exception occurs does not complete normally only from COBOL-2023"),
         new(DialectBehavior.NumericEditedValueZeroIsEdited, "numeric-edited-value-zero-is-edited", 2023,
             "35", "§2023:13.18.63.3 SR6", "§2023:E.2 item 28",
             "the figurative constant ZERO as the VALUE of a numeric-edited item is the numeric value zero, edited by its picture, "
@@ -1386,13 +1393,6 @@ public static class DialectBehaviors
             "7.156", "§2023:9.1.13.6 GR4b", "§1985:IX.4.5.4 GR18",
             "a READ of a record whose OCCURS DEPENDING ON count makes it longer than the file description allows is unsuccessful "
             + "with I-O status 34 only from COBOL-2023; before, it is successful"),
-        new(DialectBehavior.FatalExceptionEndsDeclarativeAbnormally, "fatal-exception-ends-declarative-abnormally", 2023,
-            "7.157", "§2023:14.6.13.1.2 GR1", "§2014:14.6.12.1.1 GR1",
-            "a declarative procedure within whose scope a fatal exception occurs does not complete normally only from COBOL-2023"),
-        new(DialectBehavior.NumericComparandIsSizedInDigits, "numeric-comparand-is-sized-in-digits", 2002,
-            "7.158", "§2002:8.8.4.1.1.4 p2", "§1985:VI.6.3.1.1.2 GR1",
-            "an integer compared with an alphanumeric operand is moved to an item as long as its digits only from COBOL-2002; at "
-            + "COBOL-85 the item is as long as the numeric item, a separate sign included"),
     ];
 
     static DialectBehaviors()
