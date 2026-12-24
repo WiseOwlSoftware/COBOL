@@ -81,8 +81,7 @@ public sealed class ScreenFacilityConstructDriftTests
     /// A name DECLARED in a refused SCREEN SECTION is not UNDEFINED: the program is rejected for the facility
     /// (COBOL1560 for the section, COBOL1707 for the screen DISPLAY), never with the §2023:8.4.2.1
     /// "is not defined" verdict (COBOL1639), which would send the user hunting a declaration that is right
-    /// there. <c>tests/conformance/2023/screen_section_reference.cob</c> must not assert
-    /// that the program COMPILES.</summary>
+    /// there.</summary>
     [Theory]
     [InlineData(85)]
     [InlineData(2002)]
@@ -298,9 +297,9 @@ public sealed class ScreenFacilityConstructDriftTests
     /// COBOL-85 user words.</para>
     /// <para>Both arms are asserted here, and the REJECTING arm asserts the DIAGNOSTIC, not merely the rejection:
     /// COBOL0901 names §2023:8.9, where the raw COBOL0001 "no viable alternative" this class of bug produces names
-    /// nothing. The corpus lanes are <c>85/pb301_screen_words_as_user_words</c>,
-    /// <c>2023/pb301_screen_words_as_user_words</c>, <c>negative/pb301-screen-words-reserved-from-2002</c> and
-    /// <c>negative/pb301-column-reserved-at-every-edition</c>; the SCREEN-position complement — the same words
+    /// nothing. The corpus lanes are <c>conformance:cases/_unassigned/pb301_screen_words_as_user_words_85</c>,
+    /// <c>conformance:cases/_unassigned/pb301_screen_words_as_user_words_2023</c>, <c>conformance:cases/8.3.2-COBOL-words/pb301-screen-words-reserved-from-2002</c> and
+    /// <c>conformance:cases/8.3.2-COBOL-words/pb301-column-reserved-at-every-edition</c>; the SCREEN-position complement — the same words
     /// still recognized in their own clause and refused BY NAME — is the <c>a42-screen-*</c> negative set.</para>
     /// </summary>
     [Theory]

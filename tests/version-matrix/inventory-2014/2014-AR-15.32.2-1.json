@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified",
  "test-ref": "conformance:cases/15.35.3-Argument-rule/l1-exp10-class-numeric; conformance:cases/15.35-EXP10-function/AR-15_35_3-1",
- "notes": "§2014:15.32.2 AR1. Refuse arm: alphanumeric item (COBOL1627). Accept arm: numeric item and literal (1000 and 100 lines; AR-15_35_3-1 header to widen)."
+ "notes": "§2014:15.32.2 AR1. Refuse arm: alphanumeric item (COBOL1627). Accept arm: numeric item and literal (1000 and 100 lines; AR-15_35_3-1)."
 }

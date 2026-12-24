@@ -3,6 +3,6 @@
  "rule-digest": "698049f6465e",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DateTimeFormatGrammar.cs#DateTimeFormatGrammar.IsCommonTime; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.Tokenize",
- "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/l1_time_fraction_max_digits",
- "notes": "§2014:15.3.1.2.1.2. Arms: ten-character minimum hh:mm:ss.s with colons and separator in the data - F1=[12:34:56.5]; separator with no digit refused - probe only (r-extnodigit.cob). The NOTE on fractions of hours or minutes is not normative."
+ "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/l1_time_fraction_max_digits; conformance:cases/15.3.3.2-Common-time-formats-fractional-seconds/suite14_time_format_fraction_shapes; conformance:cases/15.3.1.2.1@2014-Common-time-formats/suite14-time-format-extended-no-fraction-digit",
+ "notes": "§2014:15.3.1.2.1.2. Arms: ten-character minimum hh:mm:ss.s with colons and separator in the data - F1=[12:34:56.5]; separator with no digit refused - suite14_time_format_fraction_shapes, suite14-time-format-extended-no-fraction-digit. The NOTE on fractions of hours or minutes is not normative."
 }

@@ -5,6 +5,8 @@
  "display": "a numeric or integer function-identifier where an identifier is written (not in an arithmetic expression)",
  "diagnosticCode": "COBOL0900",
  "citation": "§1985:IV.4.3.8.3.3 SR4; §2002:F.2 (item 60); ISO §2023:15.2",
+ "rule1985": "§1985:IV.4.3.8.3.3 SR4",
+ "citation2002": "§2002:F.2 item 60",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

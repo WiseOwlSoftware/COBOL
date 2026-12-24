@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/GroupMove.cs#BuildToElementary; src/WiseOwl.Cobol.Lowering/Emit/OperandCharacters.cs#AsString; src/WiseOwl.Cobol.Lowering/Verbs/ElementaryMoveConverter.cs#Convert",
  "test-ref": "conformance:cases/14.9.25-MOVE/GR-14_9_25_4-8; conformance:cases/8.5.1.11.3-Availability-and-persistence-of-variable-length/dynamic_length_item; conformance:cases/14.9.25-MOVE/pb393_move_group_to_dynlen; conformance:cases/13.18.19-DYNAMIC-LENGTH/dynamic_length_limit; conformance:cases/8.5.1.7@2014-Dynamic-length-elementary-items/2014-GR-8_5_1_7_3-p1; conformance:cases/14.9.25-MOVE/dynamic_length_figurative",
- "notes": "Sending at current length (XYZW line), receiving takes the new length (2LEN=14), zero length (4LEN=00), truncation at maximum (L[ABCDE], B=[ABC]03), reference-modified receiver stays fixed (8_5_1_7_3-p1), figurative length (SP=01). Widen GR-14_9_25_4-8 to 2014."
+ "notes": "Sending at current length (XYZW line), receiving takes the new length (2LEN=14), zero length (4LEN=00), truncation at maximum (L[ABCDE], B=[ABC]03), reference-modified receiver stays fixed (8_5_1_7_3-p1), figurative length (SP=01)."
 }

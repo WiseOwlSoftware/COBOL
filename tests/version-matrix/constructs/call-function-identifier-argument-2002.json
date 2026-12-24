@@ -5,6 +5,8 @@
  "display": "a function-identifier as a CALL USING argument",
  "diagnosticCode": "COBOL0900",
  "citation": "§1985:X.5.2.3 SR4; §2023:14.9.4.2 Format 2; §2023:14.9.4.4 GR8",
+ "rule1985": "§1985:X.5.2.3 SR4",
+ "citation2002": "§2002:14.8.4.1; §2002:14.8.4.3",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

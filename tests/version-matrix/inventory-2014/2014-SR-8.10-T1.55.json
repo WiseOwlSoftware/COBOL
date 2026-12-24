@@ -3,6 +3,6 @@
  "rule-digest": "12ef5d6d9ca6",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolWords.g4#cobolWord; src/WiseOwl.Cobol.Editions/ContextSensitiveWords.Table.cs#ContextSensitiveWords",
- "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-SR-8_10-T1_41",
- "notes": "§2014:8.10: a context-sensitive word is a keyword where the general format permits it, otherwise a user-defined word. Arms: user word (01 RECURSIVE prints YES); keyword in PROGRAM-ID (CTXREC IS RECURSIVE must compile)."
+ "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-SR-8_10-T1_41; conformance:cases/8.10-Context-sensitive-words/suite14_context_sensitive_words_as_names",
+ "notes": "§2014:8.10: a context-sensitive word is a keyword where the general format permits it, otherwise a user-defined word. Arms: user word (01 RECURSIVE prints YES); keyword in PROGRAM-ID (CTXREC IS RECURSIVE must compile). Also suite14_context_sensitive_words_as_names."
 }

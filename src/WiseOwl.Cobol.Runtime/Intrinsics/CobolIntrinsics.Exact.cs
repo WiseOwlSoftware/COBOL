@@ -660,6 +660,20 @@ public static partial class CobolIntrinsics
     private static NvParse NvScan(string text, bool commaMode, string currency, bool anycase,
         int digitCap, bool allowGroup, LocaleFacts? classification = null, bool spacesBeforeFirstDigitIgnored = false)
     {
+        // The figure brackets the currency (§2023:15.68.3 AR4a), so the content is read with it and, when that reading fails,
+        // without it. The first character in error (§2023:15.94.4 RV1b) is the first one no conforming content could have there:
+        // the further of the two readings.
+        NvParse with = NvScanAs(text, commaMode, currency, anycase, digitCap, allowGroup, classification, spacesBeforeFirstDigitIgnored);
+        if (with.ErrPos == 0 || currency.Length == 0) return with;
+        NvParse without = NvScanAs(text, commaMode, "", false, digitCap, allowGroup, null, spacesBeforeFirstDigitIgnored);
+        return without.ErrPos == 0 || without.ErrPos > with.ErrPos ? without : with;
+    }
+
+    /// <summary>One reading of the content for <see cref="NvScan"/>: with the currency string where the text has it, or, given an
+    /// empty <paramref name="currency"/>, without one.</summary>
+    private static NvParse NvScanAs(string text, bool commaMode, string currency, bool anycase,
+        int digitCap, bool allowGroup, LocaleFacts? classification, bool spacesBeforeFirstDigitIgnored)
+    {
         char dec = commaMode ? ',' : '.';
         char group = commaMode ? '.' : ',';
         string cur = currency.Trim();                                 // r2 — argument-2's edge spaces are ignored
@@ -673,13 +687,16 @@ public static partial class CobolIntrinsics
         string matchCur = anycase ? CobolLocale.FoldLower(cur, classification) : cur;
         int n = text.Length, i = 0, digits = 0, frac = -1;
         Int128 unscaled = 0;
-        bool anyDigit = false, sawDot = false, leadSign = false, sawCur = false, neg = false, pendingGroup = false;
-        bool AtCurrency() => cur.Length > 0 && !sawCur
-            && i + cur.Length <= n && string.CompareOrdinal(matchText, i, matchCur, 0, cur.Length) == 0;
+        bool anyDigit = false, sawDot = false, leadSign = false, neg = false, pendingGroup = false;
         while (i < n && text[i] == ' ') i++;                          // leading space-string (§2023:15.67.3 AR2 — SPACE only)
         if (i < n && text[i] is '+' or '-') { leadSign = true; neg = text[i] == '-'; i++; }   // format-A sign, BEFORE the currency
         while (i < n && text[i] == ' ') i++;
-        if (AtCurrency()) { sawCur = true; i += cur.Length; }         // the at-most-once currency, AT ITS r4a POSITION
+        // The at-most-once currency, at its r4a position: "matching character for character the currency string", so of a partly
+        // matching string the characters that match conform, and the one that does not is the first in error ("EUX 5" with EUR → 3,
+        // as "12CX" → 4 below); text that ends inside it is valid but incomplete (r1c, LENGTH+1).
+        int matched = matchText.AsSpan(i).CommonPrefixLength(matchCur);
+        i += matched;
+        if (matched > 0 && matched < cur.Length) return new(i + 1, false, false, 0, 0);
         while (i < n && text[i] == ' ') i++;                          // spaces after the currency / before the first digit
         for (; i < n; i++)                                            // digit groups + one decimal separator
         {

@@ -105,7 +105,13 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
         // refuses LINE-COUNTER, §2023:13.10.4 GR1 refuses a constant-name, §2023:8.4.3.6.3 SR1 refuses EXCEPTION-OBJECT. The
         // sending resolver these sites used knew none of them.
         if (order.Receiving(() => host.Expr.ResolveReceiving(st.stringIntoPhrase().receivingIdentifier())) is not { } into)
-            return new BoundUnsupported("STRING INTO operand");   // the chokepoint reported it — not a deferral
+        {
+            // The chokepoint reported it — not a deferral. The POINTER phrase and the ON OVERFLOW statements report their own faults.
+            if (st.stringWithPointer()?.receivingIdentifier() is { } pointerBeside && host.Expr.ResolveReceiving(pointerBeside) is { } besidePlace)
+                _ = OperandClassScreen.Screen(ctx.Edition, OperandPositions.StringPointer, besidePlace, WrittenSource.Of(pointerBeside));
+            _ = PhraseBlocks.Bind(st.conditionalPhrases(), ConditionalPhraseFamily.Overflow, b => host.BindBlocks([b]));
+            return new BoundUnsupported("STRING INTO operand");
+        }
         string intoText = WrittenSource.Of(st.stringIntoPhrase().receivingIdentifier());
         // §2023:14.9.43.3 SR4–SR6, SR11 — bind-time rejections (each is refused at bind, not by a run-time loud stage on ILLEGAL
         // source: a statement that compiles clean would die when control reaches it).
@@ -147,7 +153,10 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
         if (st.stringWithPointer()?.receivingIdentifier() is { } pd)
         {
             if (order.Receiving(() => host.Expr.ResolveReceiving(pd)) is not { } pp)
+            {
+                _ = PhraseBlocks.Bind(st.conditionalPhrases(), ConditionalPhraseFamily.Overflow, b => host.BindBlocks([b]));
                 return new BoundUnsupported("STRING POINTER operand");   // identifier-4 is a receiver — the chokepoint reported it
+            }
             if (!OperandClassScreen.Screen(ctx.Edition, OperandPositions.StringPointer, pp, WrittenSource.Of(pd)))
                 return BoundRejected.Reported(ctx.Edition);
             if (PointerTooSmall(pp, into))
@@ -204,7 +213,8 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
         string senderText = WrittenSource.Of(un.sendingIdentifier());
         var order = host.OperandOrder.Operands(identificationStep: true);   // identifier-1 and the delimiters, as written (§2023:14.6.4 GR7)
         var source = order.Operand(() => StrUnstrSender(un.sendingIdentifier(), $"UNSTRING source '{senderText}'"));
-        if (source is BoundOperandError) return new BoundUnsupported($"UNSTRING source '{senderText}'");
+        // A refused operand refuses the statement, after the other operands are bound: each reports its own fault.
+        BoundStatement? refusal = source is BoundOperandError ? new BoundUnsupported($"UNSTRING source '{senderText}'") : null;
         // ⛔ identifier-1 IS AN IDENTIFIER, NOT A LITERAL SLOT. §2023:13.10.3 SR2 lets a constant-name stand
         // "anywhere that a format specifies a literal", and the UNSTRING format specifies identifier-1 only (SR8: "the
         // data item referenced by identifier-1 is the sending operand") — whereas STRING's identifier-1/literal-1 and
@@ -277,8 +287,8 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
         foreach (var t in un.unstringIntoPhrase().unstringIntoTarget())   // ONE INTO, then the receivers (§2023:14.9.48.2)
         {
             var drefs = t.receivingIdentifier();
-            if (order.Receiving(() => host.Expr.ResolveReceiving(drefs[0])) is not { } target)
-                return new BoundUnsupported("UNSTRING INTO operand");   // identifier-4 is a receiver — the chokepoint reported it
+            var target = order.Receiving(() => host.Expr.ResolveReceiving(drefs[0]));
+            if (target is null) refusal ??= new BoundUnsupported("UNSTRING INTO operand");   // identifier-4 is a receiver — the chokepoint reported it
             // SR4 — identifier-4 shall be (usage display + category alphabetic/alphanumeric/numeric) or (usage
             // national + category national/numeric). A fixed-length group (SR10) and a reference-modified slice
             // are alphanumeric-image receivers and are exempt; edited, COMP/packed/COMP-5, index, and float
@@ -290,7 +300,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
             // (V59) — but a BIT group is class and category boolean (§2023:13.18.29.4 GR1a) and a strongly-typed group's
             // category is its type-name (§2023:8.5.2.1), neither of which SR4's list admits (the receiver
             // arm does not exempt every group, as Sr2OffendingCategory's sender arm does not).
-            if (target.DenotedItem is not null
+            if (target?.DenotedItem is not null
                 && (target.Item.IsGroup
                     ? target.Item.GroupUsage is GroupUsage.Bit || StrongTypeModel.IsStrongGroup(target.Item)
                     : !UnstringReceiverAllowed(target.Item.Pic)))
@@ -308,34 +318,34 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
             if ((hasDelim || hasCount) && un.unstringDelimiterPhrase() is null)
                 return Reject("UNSTRING DELIMITER IN / COUNT IN: the DELIMITED BY phrase shall be specified when either "
                     + $"is written ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.48.3 SR7", y2002: "§2002:14.8.44.2 SR7", y2014: "§2014:14.9.44.2 SR7")})");
-            if (IsVariableLengthGroup(target))
+            if (target is not null && IsVariableLengthGroup(target))
                 return Reject($"UNSTRING INTO '{WrittenSource.Of(drefs[0])}' {UnstringVariableLengthOffence()}");
             int next = 1;
             Place? delimIn = null, countIn = null;
             if (hasDelim)
             {
-                if (order.Receiving(() => host.Expr.ResolveReceiving(drefs[next])) is not { } d5)
-                    return new BoundUnsupported("UNSTRING DELIMITER IN operand");   // identifier-5 is a receiver — the chokepoint reported it
+                var d5 = order.Receiving(() => host.Expr.ResolveReceiving(drefs[next]));
+                if (d5 is null) refusal ??= new BoundUnsupported("UNSTRING DELIMITER IN operand");   // identifier-5 is a receiver — the chokepoint reported it
                 // identifier-5 is SR2's fourth name — the delimiter RECEIVER shares the
                 // category rule, not SR4's receiver list.
-                if (Sr2OffendingCategory(d5) is { } badD5)
+                if (d5 is not null && Sr2OffendingCategory(d5) is { } badD5)
                     return Reject($"UNSTRING DELIMITER IN '{WrittenSource.Of(drefs[next])}' is category {badD5} "
                         + "(identifier-5 shall reference a data item of category alphanumeric or national, "
                         + $"{ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.48.3 SR2", y2002: "§2002:14.8.44.2 SR2", y2014: "§2014:14.9.44.2 SR2")})");
-                if (IsVariableLengthGroup(d5))
+                if (d5 is not null && IsVariableLengthGroup(d5))
                     return Reject($"UNSTRING DELIMITER IN '{WrittenSource.Of(drefs[next])}' {UnstringVariableLengthOffence()}");
                 delimIn = d5;
                 next++;
             }
             if (hasCount)
             {
-                if (order.Receiving(() => host.Expr.ResolveReceiving(drefs[next])) is not { } c6)
-                    return new BoundUnsupported("UNSTRING COUNT IN operand");   // identifier-6 is a receiver — the chokepoint reported it
-                if (!OperandClassScreen.Screen(ctx.Edition, OperandPositions.UnstringCountIn, c6, WrittenSource.Of(drefs[next])))
+                var c6 = order.Receiving(() => host.Expr.ResolveReceiving(drefs[next]));
+                if (c6 is null) refusal ??= new BoundUnsupported("UNSTRING COUNT IN operand");   // identifier-6 is a receiver — the chokepoint reported it
+                else if (!OperandClassScreen.Screen(ctx.Edition, OperandPositions.UnstringCountIn, c6, WrittenSource.Of(drefs[next])))
                     return BoundRejected.Reported(ctx.Edition);
                 countIn = c6;
             }
-            areas.Add((target, delimIn, countIn));
+            if (target is not null) areas.Add((target, delimIn, countIn));
         }
 
         // ⛔ SR3: "If any of identifier-1, identifier-2, identifier-3, identifier-4, identifier-5,
@@ -367,11 +377,11 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
         Place? pointer = null;
         if (un.unstringWithPointer()?.receivingIdentifier() is { } pd)
         {
-            if (order.Receiving(() => host.Expr.ResolveReceiving(pd)) is not { } pp)
-                return new BoundUnsupported("UNSTRING POINTER operand");   // identifier-7 is a receiver — the chokepoint reported it
-            if (!OperandClassScreen.Screen(ctx.Edition, OperandPositions.UnstringPointer, pp, WrittenSource.Of(pd)))
+            var pp = order.Receiving(() => host.Expr.ResolveReceiving(pd));
+            if (pp is null) refusal ??= new BoundUnsupported("UNSTRING POINTER operand");   // identifier-7 is a receiver — the chokepoint reported it
+            else if (!OperandClassScreen.Screen(ctx.Edition, OperandPositions.UnstringPointer, pp, WrittenSource.Of(pd)))
                 return BoundRejected.Reported(ctx.Edition);
-            if (source is BoundFieldOperand { Place: var sizedSender } && PointerTooSmall(pp, sizedSender))
+            if (pp is not null && source is BoundFieldOperand { Place: var sizedSender } && PointerTooSmall(pp, sizedSender))
                 return Reject($"UNSTRING WITH POINTER '{WrittenSource.Of(pd)}': identifier-7 is too small to contain 1 plus the size of "
                     + $"identifier-1 '{senderText}' ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.48.3 SR6", y2002: "§2002:14.8.44.2 SR6", y2014: "§2014:14.9.44.2 SR6")})");
             pointer = pp;
@@ -379,14 +389,15 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
         Place? tallying = null;
         if (un.unstringTallying()?.receivingIdentifier() is { } td)
         {
-            if (order.Receiving(() => host.Expr.ResolveReceiving(td)) is not { } tp)
-                return new BoundUnsupported("UNSTRING TALLYING operand");   // identifier-8 is a receiver — the chokepoint reported it
-            if (!OperandClassScreen.Screen(ctx.Edition, OperandPositions.UnstringTallying, tp, WrittenSource.Of(td)))
+            var tp = order.Receiving(() => host.Expr.ResolveReceiving(td));
+            if (tp is null) refusal ??= new BoundUnsupported("UNSTRING TALLYING operand");   // identifier-8 is a receiver — the chokepoint reported it
+            else if (!OperandClassScreen.Screen(ctx.Edition, OperandPositions.UnstringTallying, tp, WrittenSource.Of(td)))
                 return BoundRejected.Reported(ctx.Edition);
             tallying = tp;
         }
 
         var (onOvf, notOvf) = PhraseBlocks.Bind(un.conditionalPhrases(), ConditionalPhraseFamily.Overflow, b => host.BindBlocks([b]));
+        if (refusal is not null) return refusal;
 
         // ⛔ GR11 c) / d) ARE MOVES. "The characters examined … shall be treated as an elementary
         // national data item if identifier-1 is of category national, and otherwise as an elementary alphanumeric
@@ -541,9 +552,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
         // (AlgebraicRanges.CounterRegisterUsage), so SR1's "usage display or national" refuses them as it refuses a
         // declared BINARY item. The binder carries the register as a computed operand (it is runtime state), which
         // the field arm above never sees; LINAGE-COUNTER's PIC 9(d) is usage display and passes.
-        BoundComputedOperand { Expr: var register } when AlgebraicRanges.CounterRegisterIsUsageDisplay(register) is false =>
-            $"is a counter register, an unsigned integer item of USAGE {UsageFamilies.UsageWord(AlgebraicRanges.CounterRegisterUsage(register)!.Value)}, "
-            + "which has no character image; " + UsageRequirement(edition),
+        BoundComputedOperand when Validation.StatementValidation.CounterOutsideDisplay(op) is { } counter => counter + "; " + UsageRequirement(edition),
         _ => null,
     };
 

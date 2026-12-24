@@ -3,6 +3,6 @@
  "rule-digest": "c735b778133a",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Editions/ContextSensitiveWords.cs#ContextSensitiveWords.Find; src/WiseOwl.Cobol.Editions/ReservedWords.cs#ReservedWords.AdmitsAsKeyword; src/WiseOwl.Cobol.Frontend/Parsing/SourceTextClassifier.cs#SourceTextClassifier.WordClass",
- "test-ref": "conformance:cases/8@2014-Language-fundamentals/2014-SR-8_10-T1_75; conformance:wiseowl/cases/13.18.59-UNDERLINE/a42-screen-underline; conformance:cases/_unassigned/pb301_screen_words_as_user_words_2014",
- "notes": "§2014:8.10 Table 1 (UNDERLINE). Arms: keyword in SET format 6 (this draft: COBOL1707 on the SET line, the screen section refusal being unavoidable); keyword in a screen description entry (a42-screen-underline: COBOL1560 naming the UNDERLINE clause); user-defined word elsewhere (pb301_screen_words_as_user_words_2014)."
+ "test-ref": "conformance:wiseowl/cases/8.10@2014-Context-sensitive-words/2014-SR-8_10-T1_75; conformance:wiseowl/cases/13.18.59-UNDERLINE/a42-screen-underline; conformance:cases/_unassigned/pb301_screen_words_as_user_words_2014; conformance:cases/8.10-Context-sensitive-words/suite14_context_sensitive_words_as_names",
+ "notes": "§2014:8.10 Table 1 (UNDERLINE). Arms: keyword in SET format 6 (this draft: COBOL1707 on the SET line, the screen section refusal being unavoidable); keyword in a screen description entry (a42-screen-underline: COBOL1560 naming the UNDERLINE clause); user-defined word elsewhere (pb301_screen_words_as_user_words_2014). Also suite14_context_sensitive_words_as_names. retired-witness: conformance:cases/8@2014-Language-fundamentals/2014-SR-8_10-T1_75 (the refusal of optional screen handling is of WiseOwl alone, so the test is in wiseowl/cases)"
 }

@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#FileConnector.Open; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#FileConnector.SetStatus",
  "test-ref": "conformance:cases/14.9.27-OPEN/l1_open_status_updated; conformance:cases/14.8.26@2002-OPEN-STATEMENT/2002-GR-14_8_26_3-18",
- "notes": "Arms: a successful OPEN updates the status (2002-GR-14_8_26_3-18: XX then 00); unsuccessful and special successes update it too (l1_open_status_updated A-AGAIN=41, B-IN=35, C-IN=05). Widen 2002-GR-14_8_26_3-18 to 2014."
+ "notes": "Arms: a successful OPEN updates the status (2002-GR-14_8_26_3-18: XX then 00); unsuccessful and special successes update it too (l1_open_status_updated A-AGAIN=41, B-IN=35, C-IN=05)."
 }

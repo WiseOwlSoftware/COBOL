@@ -32,13 +32,10 @@ using Core = CobolParserCore;
 /// <c>UsageInheritancePass</c>. So the pass sits right after it, beside the §2023:13.18.1.3 SR1 ALIGNED screen for the
 /// same reason.</para>
 ///
-/// <para><b>Why the subject is the entry that WROTE the clause.</b> <see cref="DataItem.OwnSign"/> is also written
-/// by the description copies — a TYPE subject assumes its template's clause (§2023:13.18.57.4 GR1) and a SAME AS
-/// subject a group-level clause of data-name-1's ancestor (§2023:13.18.49.4 GR5) — and neither is a SIGN clause the
-/// subject's entry specifies. The template is screened once where it is declared; re-screening its copy would
-/// report one source entry once per reference site, and screening a GR5-assumed ancestor clause on an
-/// alphanumeric subject would refuse legal source. So only the entries whose own written clauses hold a SIGN clause
-/// (<see cref="DataItem.Written"/>) are screened.</para>
+/// <para><b>The subject is the entry that WRITES the clause.</b> <see cref="DataItem.OwnSign"/> also records the clause a description copy
+/// has: a TYPE subject its template's (§2023:13.18.57.4 GR1), and a SAME AS subject the one data-name-1 writes (§2023:13.18.49.4 GR1) or a group above
+/// data-name-1 writes (GR5). The entry that writes the clause is screened where it stands. A clause that is a group's applies to the items it can
+/// apply to (§2023:13.18.52.4 GR1), so that the copy of a legal item is legal (determination D-SAME-AS-GROUP-SIGN).</para>
 /// </summary>
 public sealed partial class DataBinder
 {
@@ -47,9 +44,9 @@ public sealed partial class DataBinder
     /// with SEPARATE CHARACTER optional (§2023:13.18.52.3 SR1 admits "a numeric report group description entry whose picture
     /// character-string contains the symbol 'S'" and §2023:13.18.52.4 GR5 gives the clause without SEPARATE an
     /// implementor-defined representation) and on a group entry ("an alphanumeric group item, national group item, or
-    /// strongly-typed group item"). ISO/IEC 1989:2002 Annex F.2 item 123 QUOTES both as COBOL-2002 introductions: "SIGN
+    /// strongly-typed group item"). §2002:F.2 item 123 QUOTES both as COBOL-2002 introductions: "SIGN
     /// clause in a report description entry. The SEPARATE phrase is no longer required in a report description entry
-    /// and the SIGN clause may be specified at the group level." (post-ballot text v200112.txt; item 115's bullet:
+    /// and the SIGN clause may be specified at the group level." (item 115's bullet:
     /// "SIGN clause does not require SEPARATE phrase in report section"). So at --std 85 an entry that writes a SIGN
     /// clause without SEPARATE, and a report group entry that is a GROUP and writes one, are each refused through its
     /// construct row. Asked ONCE per WRITTEN entry over the flat entry array (the <see cref="ReportEntryScreens.ScreenReportEntryClausePresence"/>

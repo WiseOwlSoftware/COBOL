@@ -3,6 +3,6 @@
  "rule-digest": "308ed3581a34",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryScreens.cs#ScreenReportColumnClauses",
- "test-ref": "conformance:cases/13.18.14@2014-COLUMN-clause/2014-SR-13_18_14_2-10; conformance:cases/13.18.14-COLUMN/pb1222-multiple-column-with-occurs; conformance:cases/13.18.14-COLUMN/pb1222-multiple-column-not-increasing; conformance:cases/13.18.14-COLUMN/SR-13_18_14_3-10; conformance:cases/13.18.14@2014-COLUMN-clause/2014-SR-13_18_14_2-10-2; conformance:cases/13.18.14@2014-COLUMN-clause/2014-SR-13_18_14_2-10-3",
+ "test-ref": "conformance:cases/13.18.14@2014-COLUMN-clause/2014-SR-13_18_14_2-10; conformance:cases/13.18.14-COLUMN/pb1222-multiple-column-with-occurs; conformance:cases/13.18.14-COLUMN/pb1222-multiple-column-not-increasing; conformance:cases/13.18.14-COLUMN/SR-13_18_14_3-10; conformance:cases/13.18.14@2014-COLUMN-clause/2014-SR-13_18_14_2-10-2; conformance:cases/13.18.14@2014-COLUMN-clause/2014-SR-13_18_14_2-10-3; conformance:cases/13.18.14-COLUMN/pb4557_column_absolute_and_relative",
  "notes": "§2014:13.18.14.2 SR10. a) several operands with OCCURS refused, absolute (pb1222-multiple-column-with-occurs) and relative (placed). b) integer-1 values increasing accepted (SR-13_18_14_3-10); descending (pb1222-multiple-column-not-increasing), equal, and descending with a relative operand between refused (placed)."
 }

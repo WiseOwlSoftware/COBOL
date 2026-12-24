@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#GenerateCore; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentBody; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentHeadingFooting",
  "test-ref": "conformance:cases/14.9.45-SUPPRESS/l1c31_suppress_inhibits_advance_nextgroup_lc; conformance:cases/14.9.45-SUPPRESS/pb1186_suppress_named_group_85; conformance:cases/XIII.3.20@1985-TYPE-CLAUSE/g85_f29_04",
- "notes": "§2014:14.9.41.3 GR3. Arms: a) printing: pb1186 (B4 absent), and a control heading in g85_f29_04; b) page advance: l1c31 G5 PC=1; c) NEXT GROUP: G2 LC=4; d) LINE-COUNTER: G2; e) control break still sensed: G6 CF and CH lines. All pass at 2014; widen."
+ "notes": "§2014:14.9.41.3 GR3. Arms: a) printing: pb1186 (B4 absent), and a control heading in g85_f29_04; b) page advance: l1c31 G5 PC=1; c) NEXT GROUP: G2 LC=4; d) LINE-COUNTER: G2; e) control break still sensed: G6 CF and CH lines. All pass at 2014."
 }

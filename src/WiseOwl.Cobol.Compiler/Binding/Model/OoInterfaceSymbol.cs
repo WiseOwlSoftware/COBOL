@@ -58,6 +58,14 @@ public sealed class OoInterfaceSymbol
 
     public List<OoInterfaceSymbol> Inherits { get; } = [];
 
+    /// <summary>A name in the INHERITS clause was refused, so what this interface inherits from it is not known.</summary>
+    internal void NoteInheritanceRefused() => _inheritanceRefused = true;
+    private bool _inheritanceRefused;
+
+    /// <summary>Does this interface or one it inherits from have a refused INHERITS clause? The twin of
+    /// <see cref="OoClassSymbol.LineageUndecided"/>: a prototype the interface lacks may be the refused one's.</summary>
+    public bool ClosureUndecided => InheritedClosure(includeSelf: true).Any(static i => i._inheritanceRefused);
+
     /// <summary>The emitted C# types a COBOL reference to THIS interface selects when the rule asks whether an
     /// object IMPLEMENTS it — ISO/IEC 1989:2023 §2023:14.9.49.4 GR14b: "the exception object that was raised is
     /// described with an IMPLEMENTS clause that references interface-name-1". The twin of

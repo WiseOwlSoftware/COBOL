@@ -4,6 +4,7 @@
  "display": "the retry or WITH LOCK phrase of a WRITE written before its END-OF-PAGE phrases",
  "diagnosticCode": "COBOL0900",
  "citation": "§2002:14.8.47.1 Format 1; §2014:14.9.47.1 Format 1; §2014:E.2 item 29; §2023:14.9.51.2 Format 1",
+ "citation2014": "§2014:14.9.47.1 Format 1; §2014:E.2 item 29",
  "introducedIn": 2014,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

@@ -5,6 +5,7 @@
  "display": "multiple LINE / the LINES, NUMBERS and ARE spellings (report group description)",
  "diagnosticCode": "COBOL0900",
  "citation": "ISO §2023:13.18.35 Format 1 (§2023:13.18.35.3 SR10 / §2023:13.18.35.4 GR9)",
+ "citation2002": "ISO §2002:13.16.33; §2002:13.16.33.2; §2002:13.16.33.3 GR9",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

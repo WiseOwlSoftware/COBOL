@@ -449,10 +449,11 @@ status is 23 ([§1985:IX.4.5.4 GR17](../../../../standard/1985/section-ix/#ix-4-
 ## Proven by
 
 <!-- generated:proven-by -->
-92 conformance-suite test(s) name a rule of this entry in their header:
+93 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.30-READ/pb344_use_mode_invalid_key_85`
 - `conformance-suite/cases/14.9.30-READ/pb810_read_46_takes_no_at_end`
+- `conformance-suite/cases/14.9.30-READ/suite14_read_into_converts`
 - `conformance-suite/cases/9.1.13.4-At-end-condition-with-unsuccessful-completion/pb336_optional_absent_read_46_85`
 - `conformance-suite/cases/IX.1.3@1985-LANGUAGE-CONCEPTS/pb7032_indexed_invalid_key_and_use_85`
 - `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/pb7032_indexed_sequential_statements_85`

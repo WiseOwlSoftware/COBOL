@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// GR4). These cases pin the directive's RECOGNITION and EDITION GATE (introduction gate, provisional COBOL-2002 per
 /// the roadmap decision-1 policy — §2023:7.3.21 is live in the 2023 spec, so the 2002-vs-2014 edge cannot be pinned
 /// in-repo); the propagation itself is <c>AutomaticPropagationTests</c> and the golden
-/// <c>2002/w73d2_pb1119_propagate_on</c>. Below 2002 it is the registry's
+/// <c>conformance:cases/7.3.21-PROPAGATE/w73d2_pb1119_propagate_on</c>. Below 2002 it is the registry's
 /// COBOL0900 — the ONE introduction band every compiler directive shares (§2023:7.3.21.2's { ON | OFF } is the row's
 /// directiveOperand column, checked by the one COBOL1911 producer; COBOL0883 is retired) —
 /// never a silent stray token; at 2002+ a well-formed <c>&gt;&gt;PROPAGATE ON|OFF</c> is recognized-and-consumed and

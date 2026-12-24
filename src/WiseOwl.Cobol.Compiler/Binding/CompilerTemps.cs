@@ -21,7 +21,7 @@ internal sealed class CompilerTemps(DataBinder data)
     /// check). One temp per REFERENCE (GR1 temp-1 / GR2 temp-2; GR3 reuses one — the caller decides). <paramref name="written"/> is
     /// the property as the source writes it, which a diagnostic about the temp names (<see cref="Create"/>).</summary>
     internal DataItem ForProperty(DataItem model, string prop, string written) =>
-        Create(model, "__PROP-TEMP-", "__prop", prop, written);
+        ForResult(model, "__PROP-TEMP-", "__prop", prop, written);
 
     /// <summary>Synthesize the §2023:8.4.3.4.4 GR1 b)/c) temporary of one INLINE METHOD INVOCATION:
     /// "temp-identifier has the same description, class, and category as the RETURNING parameter in
@@ -32,7 +32,29 @@ internal sealed class CompilerTemps(DataBinder data)
     /// The SAME <see cref="Create"/> the property and user-function temps use: one temp
     /// constructor, three clients.</summary>
     internal DataItem ForInvocation(DataItem model, string method, string written) =>
-        Create(model, "__INV-TEMP-", "__inv", method, written);
+        ForResult(model, "__INV-TEMP-", "__inv", method, written);
+
+    /// <summary>Synthesize the temporary a function-identifier references (§2023:8.4.3.2.4 GR1): "the description, class, and category of the
+    /// temporary data item is that specified by the description in the linkage section of the item specified in the RETURNING phrase".</summary>
+    internal DataItem ForFunction(DataItem model, string function, string written) =>
+        ForResult(model, "__FNRES-", "__fnres", function, written);
+
+    /// <summary>The temporary an activation places a result in. When the RETURNING item leaves its count behind
+    /// (<see cref="OdoModel.CountLeftBehind"/>), the temporary's table depends on a count item minted with it, which the activation
+    /// stores: every reader of the group's length then finds it where it finds a declared item's.</summary>
+    private DataItem ForResult(DataItem model, string cobolPrefix, string csPrefix, string tag, string written)
+    {
+        var temp = Create(model, cobolPrefix, csPrefix, tag, written);
+        if (OdoModel.CountLeftBehind(model) && DataItem.OdoTableBeneath(temp) is { OccursSpec: { } spec })
+        {
+            var count = new DataItem { Level = 1, CobolName = "__COUNT", ClrName = "__count", Pic = PicInfo.BinaryItem(Usage.BinaryDouble, signed: true) };
+            spec.Depending = Create(count, "__RESCNT-", "__rescnt", tag);
+            spec.DependingOccurrence = ClauseOccurrence.None;   // one scalar, whatever occurrence the activated element's data-name-1 is
+            spec.DependingWritten = null;
+            spec.CountArrivesWithResult = true;
+        }
+        return temp;
+    }
 
     /// <summary>The §2002:8.4.2.4.3 GR1 temporary of an inline invocation of the standard class BASE's New or FactoryObject
     /// below the 2014 ACTIVE-CLASS ban: described <paramref name="result"/>, the class view the method's
@@ -114,6 +136,10 @@ internal sealed class CompilerTemps(DataBinder data)
     /// procedure has bound.</summary>
     internal List<(DataItem Temp, DataItem Model)> Clones { get; } = [];
 
+    /// <summary>The numeric temporaries that hold their model's CONTENT (<see cref="BoundHoldContent"/>), each with the model: <c>StorageFormPass</c> gives the temporary
+    /// the storage form it settled for the model.</summary>
+    internal List<(DataItem Temp, DataItem Model)> ContentClones { get; } = [];
+
     /// <summary>The ONE synthesized-compiler-temp constructor (property-reference temps, user-function result
     /// temps): a level-1 item cloned from <paramref name="model"/>'s description, appended to
     /// <see cref="ForestSlice.Roots"/> so the FieldEmitter declares it like any other item. A GROUP model deep-clones its
@@ -159,7 +185,11 @@ internal sealed class CompilerTemps(DataBinder data)
             data.Linkage.SuppressRootField(t.ClrName);
             owner.Add(t);
         }
-        if (model.IsGroup) CloneSubordinates(model, t);
+        if (model.IsGroup)
+        {
+            CloneSubordinates(model, t);
+            LinkDepending(model, t, model, t);
+        }
         data.State.Forest.AddTemporaryRoot(t);
         // A value that rides managed slots crosses a program or function activation only as an AREA, delivered into the temporary
         // (a function's result) or passed from it (§2023:14.8.2.2), so its storage is a cell.
@@ -245,8 +275,35 @@ internal sealed class CompilerTemps(DataBinder data)
     /// subordinate of a temporary, so without it the temporary has the size and the content of the item it stands for.</summary>
     private void CloneSubordinates(DataItem src, DataItem clone)
     {
-        foreach (var child in src.Children)
-            if (child.RedefinesTargetName is null) AddClone(clone, CloneNode(child, clone));
+        foreach (var child in ClonedChildren(src))
+            AddClone(clone, CloneNode(child, clone));
+    }
+
+    /// <summary>The subordinates a temporary has of <paramref name="src"/>'s (<see cref="CloneSubordinates"/>), in order.</summary>
+    private static IEnumerable<DataItem> ClonedChildren(DataItem src) => src.Children.Where(static c => c.RedefinesTargetName is null);
+
+    /// <summary>⛔ AN OCCURS DEPENDING TABLE OF A TEMPORARY DEPENDS ON THE TEMPORARY'S OWN data-name-1. The temporary has the description of
+    /// <paramref name="model"/>, so where that description places data-name-1 in the group, the item the table depends on is the copy of it the
+    /// temporary holds, and the group's current length (§2023:13.18.38.4 GR8 b) is the count that came with its content. The link is the
+    /// resolved one (<see cref="OccursSpec.Depending"/>), which <see cref="DataBinder.CloneOccursSpec"/> leaves open because it is a fact of the
+    /// receiver's tree; every reader of the length (<c>PlaceBuilder.ResolveDepending</c>) reads it from there, as it does for a declared item.
+    /// A data-name-1 the temporary has no copy of leaves the link open for the client that knows its count (<see cref="ForResult"/>,
+    /// <c>SendingValueTemp.FreezeOdoExtent</c>).</summary>
+    private static void LinkDepending(DataItem src, DataItem clone, DataItem model, DataItem temp)
+    {
+        if (src.OccursSpec is { Depending: { } depending } && clone.OccursSpec is { } spec && CloneOf(depending, model, temp) is { } own)
+            spec.Depending = own;
+        foreach (var (child, copy) in ClonedChildren(src).Zip(clone.Children))
+            LinkDepending(child, copy, model, temp);
+    }
+
+    /// <summary>The item of <paramref name="temp"/> that stands for <paramref name="item"/> of its model, or null when the model does not hold
+    /// it or the temporary has no copy of it (<see cref="CloneSubordinates"/>).</summary>
+    private static DataItem? CloneOf(DataItem item, DataItem model, DataItem temp)
+    {
+        if (ReferenceEquals(item, model)) return temp;
+        return item.Parent is { } parent && CloneOf(parent, model, temp) is { } owner
+            ? ClonedChildren(parent).Zip(owner.Children).FirstOrDefault(pair => ReferenceEquals(pair.First, item)).Second : null;
     }
 
     /// <summary>Adds <paramref name="clone"/> to its place in a compiler temporary, and gives a dynamic-capacity table its CAPACITY

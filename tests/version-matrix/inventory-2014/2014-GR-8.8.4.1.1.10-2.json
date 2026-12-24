@@ -3,6 +3,6 @@
  "rule-digest": "bd5c553fed12",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/RelationComparability.cs#IndexNameAgainstNumeric",
- "test-ref": "conformance:wiseowl/cases/8.8.4.2-Simple-relation-conditions/pb1468_relation_defined_pairs; conformance:cases/8.8.4.1.1@2002-RELATION-CONDITIONS/g2_relation_formats; conformance:cases/8.8.4.2-Simple-relation-conditions/pb1468-relation-index-pair",
+ "test-ref": "conformance:wiseowl/cases/8.8.4.2-Simple-relation-conditions/pb1468_relation_defined_pairs; conformance:cases/8.8.4.1.1@2002-RELATION-CONDITIONS/g2_relation_formats; conformance:cases/8.8.4.2-Simple-relation-conditions/pb1468-relation-index-pair; conformance:cases/8.8.4.2-Simple-relation-conditions/pb4520_index_name_against_non_integer",
  "notes": "§2014:8.8.4.1.1.10 GR2: same words. Arms: index-name against a numeric literal (pb1468 line 09) and against a numeric data item (line 10), and with the index-name as object (g2_relation_formats R26); a displacement comparison changes line 09. The pairing restriction is refused by pb1468-relation-index-pair."
 }

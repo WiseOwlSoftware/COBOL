@@ -1,7 +1,7 @@
 {
  "rule-id": "2002-SR-11.7.2-2",
  "rule-digest": "6522c28ebfc7",
- "test-ref": "conformance:cases/8.4.3.4-Inline-method-invocation/pb1051_method_by_value",
+ "test-ref": "conformance:cases/8.4.3.4-Inline-method-invocation/pb1051_method_by_value; conformance:wiseowl/cases/9.3.8.2.3-Conformance-between-interfaces/pb8490_methods_of_another_group",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

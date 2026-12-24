@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Read; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Rewrite; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Close; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#Unlock; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#DeleteFile",
  "test-ref": "conformance:cases/14.8.26@2002-OPEN-STATEMENT/g2002_open_not_open_connector; conformance:cases/12.4.5-File-control/pb994-merge-using-random-access; conformance:cases/14.9.24-MERGE/pb714_merge_using_sharing_read_only",
- "notes": "Statements on a not-open connector fail with 42/47/48/49; SORT USING/GIVING and OPEN work (G1..F3 lines); MERGE USING a not-open file runs (pb714 merge). Widen the g2002 and pb714 merge cases to 2014."
+ "notes": "Statements on a not-open connector fail with 42/47/48/49; SORT USING/GIVING and OPEN work (G1..F3 lines); MERGE USING a not-open file runs (pb714 merge)."
 }

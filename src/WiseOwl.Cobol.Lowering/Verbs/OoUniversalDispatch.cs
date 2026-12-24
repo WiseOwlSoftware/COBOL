@@ -2,7 +2,6 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Collections.Immutable;
 using WiseOwl.Cobol.Compiler.Binding.Model;
-using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Runtime;
@@ -12,8 +11,8 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// <summary>
 /// ⛔ THE ACTIVATED HALF OF THE UNIVERSAL INVOKE (D10/D-U2/D-U4; the object-oriented units family): a class half's <c>__CobolInvoke</c> override and the method descriptions it asks
 /// the run-time relations of, as nodes. Its activating twin is <see cref="EmitUniversalInvoke"/>, which boxes each argument in its own canonical form; this half unboxes each box
-/// into the formal's crossing form and re-boxes what the method stores, by the same descriptor-decided box forms (<see cref="OoUnivImageBridged"/>,
-/// <see cref="OoUnivNativeBoxOverImage"/>, <see cref="OoUnivGroupCarried"/>).
+/// into the formal's crossing form and re-boxes what the method stores, by the same descriptor-decided box forms: every box holds the
+/// form in which the item crosses a method boundary (<see cref="OoSignatureNodes.CrossingType"/>), a group's its image or carrier (<see cref="OoUnivGroupCarried"/>).
 /// </summary>
 internal sealed partial class OoEmitter
 {
@@ -276,7 +275,7 @@ internal sealed partial class OoEmitter
             else
             {
                 unbox = UniversalUnbox(b, fi, u.ArgValue(i));
-                rebox = UniversalRebox(b, fi, written);
+                rebox = ToObject(b, written);
             }
             var store = b.Do(b.Call(RuntimeRefs.CobolInvokeArg.set_Value, u.Arg(i), rebox));
             var carrier = new GenericInstance(RuntimeRefs.Types.ManagedPointer_1, [crossing]);
@@ -287,6 +286,7 @@ internal sealed partial class OoEmitter
             callArgs.Add(b.Conditional(b.Load(b.LocalAt(omitted)), b.Constant(new NullableType(RuntimeRefs.Types.CellPointer), null), b.Call(RuntimeRefs.CobolInvokeArg.get_Area, u.Arg(i))));
             callArgs.Add(b.Load(b.LocalAt(omitted)));
         }
+        if (OoSignatureNodes.TakesResultLength(m)) callArgs.Add(NoQuestion(b));   // a universal INVOKE delivers into a declared item, which has its own count
         if (m.TakesInvocation) callArgs.Add(NoInvocation(b));   // bound here
         // The method on this object: by C# dispatch of its name, which runs the object's override, or its own body where another method of the name stands above it.
         // A copy, and a class for its own method, asks what the type itself declares.
@@ -299,7 +299,7 @@ internal sealed partial class OoEmitter
         {
             var result = b.NewLocal("__rv", call.Type);
             arm.Add(b.LocalDecl(result, call));
-            var reboxed = UniversalRebox(b, returning, b.Load(b.LocalAt(result)));
+            var reboxed = ToObject(b, b.Load(b.LocalAt(result)));
             // GR8 delivery in the receiving item's form
             arm.Add(b.Do(b.Call(RuntimeRefs.CobolInvokeArg.set_Value, u.Ret, OoUnivGroupCarried(returning) is not null
                 ? b.Call(RuntimeRefs.UniversalGroupCarrier.Deliver, null, reboxed, u.RetDescription, u.Case(c, -1))
@@ -330,43 +330,15 @@ internal sealed partial class OoEmitter
     }
 
     /// <summary>The callee-side unbox: the box <paramref name="box"/> as a value in the FORMAL's own crossing form (<see cref="OoSignatureNodes.FormalCrossingType"/>).</summary>
-    private EmitExpr UniversalUnbox(EmitBuilder b, DataItem item, EmitExpr box)
+    private static EmitExpr UniversalUnbox(EmitBuilder b, DataItem item, EmitExpr box)
     {
         // The variable-length carrier boxes and unboxes VERBATIM — it is already the crossing form, and its descriptor (V:…) is what the GR7c check compares.
         if (OoVarGroupCarried(item)) return FromObject(b, box, RuntimeRefs.Types.CobolVarGroup);
         // A strong group's leaf vector: the relations admit only an argument of the same type, which the caller boxes as the same vector (UniversalRead).
         if (ActivationCrossing.LeafCarried(item)) return FromObject(b, box, new ArrayType(NullableObject));
-        var profile = Ctx.RequiredTree("OoEmitter: a universal dispatch case").Places;
-        if (OoUnivNativeBoxOverImage(item)) return NumValue.ImageOfCarrier(b, FromObject(b, box, CarrierTypes.Of(item.Pic!.Carrier)), item, profile.Profile(item));
-        if (ActivationCrossing.StringCarried(item)) return FromObject(b, box, Str);
-        if (OoUnivImageBridged(item))
-        {
-            var native = item.ElementTreeType();
-            // the current value's type selects the conversion of the storage form (a 64-bit carrier's zero is a constant, a 128-bit one's its default)
-            EmitExpr current = native is PrimitiveType { Kind: Primitive.Int64 } ? b.Constant(native, 0L)
-                : native is PrimitiveType { Kind: Primitive.UInt64 } ? b.Constant(native, 0UL)
-                : b.Default(native);
-            return NumValue.CarrierOfDisplay(b, FromObject(b, box, Str), profile.Profile(item), current);
-        }
         // An ACTIVE-CLASS formal crosses as the universal type (OoSignatureNodes.FormalCrossingType); an object reference as its own type.
         if (OoIsActiveClassFormal(item)) return FromObject(b, box, new NullableType(RuntimeRefs.Types.CobolObject));
-        return FromObject(b, box, item.ElementTreeType());
-    }
-
-    /// <summary>The callee-side re-box: <paramref name="value"/>, in the item's crossing form, as the canonical box form.</summary>
-    private EmitExpr UniversalRebox(EmitBuilder b, DataItem item, EmitExpr value)
-    {
-        if (OoUnivImageBridged(item))
-        {
-            var profile = Ctx.RequiredTree("OoEmitter: a universal dispatch case").Places.Profile(item);
-            if (value.Type is PrimitiveType { Kind: Primitive.UInt128 }) return ToObject(b, b.Call(RuntimeRefs.CobolNum.FormatDisplayU, null, value, profile));
-            var unscaled = NumValue.Widened(b, value)
-                ?? throw new InvalidOperationException($"OoEmitter: the zoned universal item '{item.CobolName}' is carried as {EmitTypeText.Format(value.Type)}, which no CobolNum.FormatDisplay overload takes");
-            return ToObject(b, b.Call(RuntimeRefs.CobolNum.FormatDisplay_Int128_RefNumProfile, null, unscaled, profile));
-        }
-        if (OoUnivNativeBoxOverImage(item))
-            return ToObject(b, NumValue.CarrierOfImage(b, value, item, Ctx.RequiredTree("OoEmitter: a universal dispatch case").Places.Profile(item)));
-        return ToObject(b, value);
+        return FromObject(b, box, OoSignatureNodes.CrossingType(item));
     }
 
     /// <summary>The run-time conformance clauses of an edition's chapter (<see cref="ConformanceClauses.Field"/>), as the field the runtime declares them in.</summary>

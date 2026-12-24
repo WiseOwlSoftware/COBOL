@@ -23,7 +23,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// that over-withheld would pass the first half and fail the second, which is the [[two_arm_dispatch]] proof this
 /// file exists to keep standing. The runtime BEHAVIOUR the standard defines for an oversize condition-name literal
 /// (permanently false; <c>SET … TO TRUE</c> truncates to the right) is pinned by the corpus goldens
-/// <c>85/pb598_condition_name_value_size</c> and <c>2002/pb598_condition_name_value_size_national_bit</c>; this
+/// <c>conformance:cases/13.18.63-VALUE/pb598_condition_name_value_size</c> and <c>conformance:cases/13.18.63-VALUE/pb598_condition_name_value_size_national_bit</c>; this
 /// class pins the EDITION axis those two single-edition goldens cannot.</para>
 /// </summary>
 public sealed class ConditionNameValueSizeTests

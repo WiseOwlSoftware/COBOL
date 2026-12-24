@@ -3,6 +3,6 @@
  "rule-digest": "71eaee97e94b",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Editions/ContextSensitiveWords.cs#ContextSensitiveWords.Find; src/WiseOwl.Cobol.Editions/ReservedWords.cs#ReservedWords.AdmitsAsKeyword; src/WiseOwl.Cobol.Frontend/Parsing/SourceTextClassifier.cs#SourceTextClassifier.WordClass",
- "test-ref": "conformance:wiseowl/cases/13.18.47-REQUIRED/a42-screen-required; conformance:cases/_unassigned/pb301_screen_words_as_user_words_2014",
- "notes": "§2014:8.10 Table 1 (REQUIRED). Arms: keyword in a screen description entry (a42-screen-required: COBOL1560 naming the REQUIRED clause); user-defined word elsewhere (pb301_screen_words_as_user_words_2014 declares and displays REQUIRED; reserving it would refuse the case). Screen handling is optional under §2014:A.4.1 and not claimed."
+ "test-ref": "conformance:wiseowl/cases/13.18.47-REQUIRED/a42-screen-required; conformance:cases/_unassigned/pb301_screen_words_as_user_words_2014; conformance:cases/8.10-Context-sensitive-words/suite14_context_sensitive_words_as_names",
+ "notes": "§2014:8.10 Table 1 (REQUIRED). Arms: keyword in a screen description entry (a42-screen-required: COBOL1560 naming the REQUIRED clause); user-defined word elsewhere (pb301_screen_words_as_user_words_2014 declares and displays REQUIRED; reserving it would refuse the case). Screen handling is optional under §2014:A.4.1 and not claimed. Also suite14_context_sensitive_words_as_names."
 }

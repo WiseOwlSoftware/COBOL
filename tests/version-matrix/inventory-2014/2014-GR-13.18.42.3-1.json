@@ -3,6 +3,6 @@
  "rule-digest": "22dac7c2e2e9",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OoDataBinder.cs#BindPropertyClauses",
- "test-ref": "conformance:cases/13.16.40@2002-PROPERTY-CLAUSE/g2-property-implicit-accessor-arms; conformance:cases/13.18.42-PROPERTY/property_accessor_edited_items; conformance:cases/13.18.42-PROPERTY/pb8580_property_omitted_argument_checking",
+ "test-ref": "conformance:cases/13.16.40@2002-PROPERTY-CLAUSE/g2-property-implicit-accessor-arms; conformance:cases/13.18.42-PROPERTY/property_accessor_edited_items; conformance:cases/13.18.42-PROPERTY/pb8580_property_omitted_argument_checking; conformance:wiseowl/cases/13.18.42-PROPERTY/pb8490_property_of_another_group",
  "notes": "§2014:13.18.42.3 GR1 (GET). Arms: index, object, pointer (IX/OB/PT lines), alphanumeric-, national- and numeric-edited moved through (1:) (AE would print 'AB  C' if re-edited; NE, E), otherwise a plain MOVE (N=, FP=). LS description without REDEFINES: probe only; without PROPERTY and VALUE: not observable through the accessor."
 }

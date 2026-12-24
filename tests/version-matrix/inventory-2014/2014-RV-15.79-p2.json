@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/ArithmeticOperandRule.cs#ArithmeticOperandRule",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_69-p2-legal",
- "notes": "The result of STANDARD-COMPARE is reference-modified and moved to PIC X: a numeric type would be refused for the reference modification, a national type for the MOVE. Run at 2014, accepted with the expected line. Header to widen to 2014."
+ "notes": "The result of STANDARD-COMPARE is reference-modified and moved to PIC X: a numeric type would be refused for the reference modification, a national type for the MOVE. Run at 2014, accepted with the expected line."
 }

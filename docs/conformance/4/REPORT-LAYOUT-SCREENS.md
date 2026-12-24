@@ -11,7 +11,7 @@ order: 23
 > not — the entry's own or an enclosing entry's, or a GROUP INDICATE clause, which has "the same effect as a PRESENT
 > WHEN clause" (§2023:13.18.28.4 GR1). The standard does not require the clauses to exclude each other, and the
 > conditions of two different clauses may both hold: that is how a conforming program reaches the run-time
-> conditions above (`2002/pb1059_page_columns_width`, `2002/pb1188_report_nonfatal_raise`). The lines and items compared
+> conditions above (`conformance:cases/13.18.14-COLUMN/pb1059_page_columns_width`, `conformance:cases/13.18.14-COLUMN/pb1188_report_nonfatal_raise`). The lines and items compared
 > are the ones the description **defines**, in the order it defines them: every repetition of an OCCURS clause (§2023:13.18.38.4
 > GR10, "integer-2 distinct report items"), every operand of a multiple LINE clause (§2023:13.18.35.4 GR9) or COLUMN clause. So
 > after `LINE 3 OCCURS 3 TIMES STEP 2` (lines 3, 5 and 7) a `LINE 6` is out of order by SR6 a), though it falls between two
@@ -43,7 +43,7 @@ order: 23
 > or not after the FOOTING integer — in practice a `LINE PLUS 0` — and a relative page or report footing whose last line
 > is past the page limit are refused: they leave the region on every page. A report footing whose first LINE clause is
 > the bare `ON NEXT PAGE` is on a page by itself and starts at the HEADING integer (GR7 f), as the run-time engine
-> places it. Pinned by `negative/pb1270-*-relative-*`, `85/pb1270_report_relative_first_boundaries`,
-> `negative/pb1222-*`, `negative/pb1270-*`, `85/pb1270_report_page_region_boundaries`
-> and `2002/pb1222_report_arrangement_present_when`. The mechanism is in `docs/REPORT_WRITER_DESIGN.md` (the
+> places it. Pinned by `conformance:cases/*/pb1270-*-relative-*`, `conformance:cases/13.18.39-PAGE/pb1270_report_relative_first_boundaries`,
+> `conformance:cases/*/pb1222-*`, `conformance:cases/*/pb1270-*`, `conformance:cases/13.18.35-LINE/pb1270_report_page_region_boundaries`
+> and `conformance:cases/13.15-Report-group-description/pb1222_report_arrangement_present_when`. The mechanism is in `docs/REPORT_WRITER_DESIGN.md` (the
 > ARRANGEMENT rules bullet).

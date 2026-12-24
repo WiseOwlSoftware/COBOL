@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#Multiply",
  "test-ref": "conformance:cases/14.8.25@2002-MULTIPLY-STATEMENT/2002-GR-14_8_25_3-2",
- "notes": "identifier-1 and identifier-2 (A BY B) and literal-1 and literal-2 (3 BY 7), stored in each identifier-3 (60, 60), sources unchanged (5). Widen to 2014."
+ "notes": "identifier-1 and identifier-2 (A BY B) and literal-1 and literal-2 (3 BY 7), stored in each identifier-3 (60, 60), sources unchanged (5)."
 }

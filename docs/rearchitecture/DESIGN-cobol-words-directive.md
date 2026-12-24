@@ -362,12 +362,12 @@ a no-op and output is byte-identical (the zero-overhead invariant).
 - **Unit** `tests/WiseOwl.Cobol.Tests.Unit/CobolWordsDirectiveTests.cs` — the directive parser (each option,
   malformed, SR1/2/5), the `CobolWordsMap` composition, `ReservedWordSet` overlay, and end-to-end via
   `CompilerDriver` (RESERVE→0901, EQUATE→resolves).
-- **Conformance positive** `tests/conformance/2023/cobol_words_*.cob` (+ `.out`) — EQUATE (SHOW→DISPLAY prints
+- **Conformance positive** `conformance:cases/*/cobol_words_*` (+ `.out`) — EQUATE (SHOW→DISPLAY prints
   `HI`), SUBSTITUTE, UNDEFINE, intrinsic-synonym — listed in `2023/manifest.json`.
-- **Conformance negative** `tests/conformance/negative/cobol_words_*.cob` (+ `.err`) — below-2023 (0900),
+- **Conformance negative** `conformance:cases/*/cobol_words_*` (+ `.err`) — below-2023 (0900),
   RESERVE-used-as-user-word (0901), SR violations (1623) — listed in `negative/manifest.json`.
 - **Version matrix** — the `cobol-words-directive-2023` row drives `VersionMatrixTests`.
-- **Conformance, the name-level half** `tests/conformance/2023/pb250_cobol_words_phrase_word_{equate,undefine}.cob`
+- **Conformance, the name-level half** `conformance:cases/15.94-TEST-NUMVAL-C/pb250_cobol_words_phrase_word_equate and conformance:cases/15.94-TEST-NUMVAL-C/pb250_cobol_words_phrase_word_undefine`
   (a §15 phrase word the lexer does not tokenize, both directions),
   `conformance-suite/cases/_unassigned/pb250_cobol_words_multi_spelling.cob` (UNDEFINE "ZERO" leaves ZEROS/ZEROES reserved),
   and `conformance-suite/cases/15.94-TEST-NUMVAL-C/pb250-cobol-words-undefined-keyword-syntax-withdrawn.cob` (GR3: the withdrawn

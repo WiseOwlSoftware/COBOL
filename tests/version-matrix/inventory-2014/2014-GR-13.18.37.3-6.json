@@ -3,6 +3,6 @@
  "rule-digest": "bee8cd0c3915",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PageFeed; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#ApplyNextGroup",
- "test-ref": "conformance:cases/8.4.3.15-Report-counters/pb957_next_group_forms; conformance:cases/13.18.37-NEXT-GROUP/pb957_next_group_control; conformance:cases/13.16.35@2002-NEXT-GROUP-clause/2002-GR-13_16_35_3-6",
+ "test-ref": "conformance:cases/8.4.3.15-Report-counters/pb957_next_group_forms; conformance:cases/13.18.37-NEXT-GROUP/pb957_next_group_control; conformance:cases/13.16.35@2002-NEXT-GROUP-clause/2002-GR-13_16_35_3-6; conformance:cases/13.18.37-NEXT-GROUP/pb4561_next_page_with_reset",
  "notes": "WITH RESET sets PAGE-COUNTER to 1 at the next page feed, between footing and heading: forms PF 2 then PH 1 (body group), control case PH 1 after the report heading."
 }

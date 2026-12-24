@@ -489,8 +489,12 @@ public static partial class CobolNum
     /// significant first, one byte per char, written straight into the image string. The ONE place
     /// binary bytes are laid out — the signed lane reaches it after §2023:14.9.25.4 GR6d.2.b normalization, the unsigned
     /// carrier lanes directly.</summary>
-    private static string BinaryBytes(UInt128 raw, int n) =>
-        string.Create(n, raw, static (image, r) =>
+    private static string BinaryBytes(UInt128 raw, int n) => n <= sizeof(ulong)
+        ? string.Create(n, (ulong)raw, static (image, r) =>
+        {
+            for (int i = image.Length - 1; i >= 0; i--, r >>= 8) image[i] = StorageByte.ToChar((byte)r);
+        })
+        : string.Create(n, raw, static (image, r) =>
         {
             for (int i = image.Length - 1; i >= 0; i--, r >>= 8) image[i] = StorageByte.ToChar((byte)r);
         });
@@ -498,6 +502,13 @@ public static partial class CobolNum
     private static Int128 ParseBinaryImage(string image, in NumProfile item)
     {
         int n = Width(item);
+        if (n <= sizeof(ulong) && image is not null && image.Length >= n)
+        {
+            ulong word = 0;
+            for (int i = 0; i < n; i++) word = (word << 8) | StorageByte.ImageByte(image[i]);
+            int unused = 64 - 8 * n;
+            return item.Signed ? (long)(word << unused) >> unused : word;   // signed: the top bit of the pinned width is the sign
+        }
         UInt128 raw = 0;
         // A window shorter than the pinned width can only arrive from incompatible data (a short record's pad,
         // §2023:14.6.13.2 leaves it undefined): the bytes present are read as the LOW-order bytes, deterministically.
@@ -535,28 +546,32 @@ public static partial class CobolNum
     {
         int n = Width(item);
         bool hasSignNibble = item.ByteForm is NumericByteForm.Packed;
-        int digitNibbles = 2 * n - (hasSignNibble ? 1 : 0);
         bool negative = item.Signed && negativeValue;
         Int128 mag = unscaled < 0 ? -unscaled : unscaled;
         if (item.Digits > 0 && mag >= Pow10Wide(item.Digits)) mag %= Pow10Wide(item.Digits);   // the picture's digit capacity, as the zoned form does
         int sign = !hasSignNibble ? -1 : item.Signed ? (negative ? SignNegative : SignPositive) : SignUnsigned;
 
-        // Written straight into the image string, least significant nibble first: the last byte's
-        // low nibble is the sign when the form reserves one, and every other nibble takes the magnitude's next digit,
-        // so the digits fill the 2n - (sign ? 1 : 0) digit nibbles from the right and a leading pad nibble is zero.
-        // A magnitude of up to 19 digits divides in 64 bits, which arithmetic on an item stored as its image does at every store.
+        // 64-bit arithmetic is the processor's own, and 128-bit arithmetic a call for each digit.
         if (mag <= ulong.MaxValue)
             return string.Create(n, (Magnitude: (ulong)mag, Sign: sign), static (image, p) =>
             {
                 ulong m = p.Magnitude;
-                for (int i = image.Length - 1; i >= 0; i--)
+                int i = image.Length - 1;
+                if (p.Sign >= 0)
                 {
-                    int low = p.Sign;
-                    if (i != image.Length - 1 || low < 0) { (m, ulong digit) = Math.DivRem(m, 10); low = (int)digit; }
                     (m, ulong high) = Math.DivRem(m, 10);
-                    image[i] = StorageByte.ToChar((byte)((high << 4) | (uint)low));
+                    image[i--] = StorageByte.ToChar((byte)((high << 4) | (uint)p.Sign));
+                }
+                for (; i >= 0; i--)
+                {
+                    (m, ulong pair) = Math.DivRem(m, 100);
+                    image[i] = StorageByte.ToChar((byte)(pair + 6 * (pair / 10)));   // the tens digit in the high nibble: 16 * tens + ones
                 }
             });
+
+        // Written straight into the image string, least significant nibble first: the last byte's
+        // low nibble is the sign when the form reserves one, and every other nibble takes the magnitude's next digit,
+        // so the digits fill the 2n - (sign ? 1 : 0) digit nibbles from the right and a leading pad nibble is zero.
         return string.Create(n, (Magnitude: mag, Sign: sign), static (image, p) =>
         {
             Int128 m = p.Magnitude;

@@ -22,7 +22,7 @@ public sealed class ObjectReferenceSetDriftTests
         new(ObjectReferenceKind.ObjectClass, name, factory, only, classes ?? [name], interfaces ?? []);
 
     /// <summary>Each arm, from the facts alone — the same answers the compiler's SET screens give (the conformance goldens
-    /// <c>2002/pb2463_universal_returning_set_match</c> run them through a universal INVOKE).</summary>
+    /// <c>conformance:cases/_unassigned/pb2463_universal_returning_set_match</c> run them through a universal INVOKE).</summary>
     [Fact]
     public void TheTable_AnswersEachArmFromTheClassFacts()
     {

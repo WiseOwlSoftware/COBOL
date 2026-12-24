@@ -14,7 +14,7 @@ order: 25
 > §2023:9.1.12's input-output exception processing (a USE declarative, then the end of the READ). GnuCOBOL and IBM
 > Enterprise COBOL take the AT END phrase for the at end condition only. The status→condition table is written
 > once, in `CodeGen/Verbs/IoStatusClass.cs` (guarded by `IoStatusClassDriftTests`), and the determination is
-> pinned on all three organizations — both emitter arms — by `85/pb810_read_46_takes_no_at_end`.
+> pinned on all three organizations — both emitter arms — by `conformance:cases/14.9.30-READ/pb810_read_46_takes_no_at_end`.
 >
 > ⚖ **DETERMINATION — a sequential READ after a READ that a record lock refused is not given '46' (§2023:14.9.30.4 GR21
 > beside GR10 a)).** The 2023 text says in GR21 that after an unsuccessful READ or START the next sequential READ "is

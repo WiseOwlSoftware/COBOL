@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Editions;
 /// The diagnostic CURSOR: the RESULTANT-text position — the ANTLR token line (1-based) and column
 /// (0-based) — of the construct a walker is currently binding or validating. A sink that carries a cursor stamps
 /// it onto every diagnostic reported while it is set, so no report site passes a location and a new site cannot
-/// forget one. <see cref="Line"/> 0 is "no cursor" (a diagnostic about the compilation unit as a whole).
+/// forget one. <see cref="Line"/> 0 is "no cursor": a sink that prints positions reports there at <see cref="StartOfText"/>.
 /// The RESULTANT line is mapped to the user's source file and line by the sink (the compiler-side
 /// <c>EditionContext</c> consults the preprocessing chain's <c>SourceLineMap</c>), never by the reporter.
 /// </summary>
@@ -14,6 +14,11 @@ public readonly record struct DiagnosticCursor(int Line, int Column)
 {
     /// <summary>True when a position is set (a positive line).</summary>
     public bool IsSet => Line > 0;
+
+    /// <summary>The first character of the text being compiled: where a diagnostic is located when no construct is being processed, so
+    /// that no bind-stage diagnostic lacks a file and a line (kb/Work PB1011). A producer that reports there has not positioned the
+    /// sink: the refusal net of the conformance suite (<c>EditionHarness.AssertEveryDiagnosticPositioned</c>) fails on it.</summary>
+    public static DiagnosticCursor StartOfText => new(1, 0);
 
     /// <summary>The <see cref="DiagnosticRegion"/> the construct sits in, null for the user's own text. It travels
     /// with the position, so a diagnostic a post-build pass reports from a captured cursor is attributed exactly as one reported while
@@ -71,7 +76,7 @@ public readonly struct DiagnosticCursorScope(IDiagnosticSink sink, DiagnosticCur
 /// any moment is the INNERMOST construct being processed.</summary>
 public static class DiagnosticCursorExtensions
 {
-    /// <summary>Position <paramref name="sink"/> at RESULTANT <paramref name="line"/> (1-based; 0 = clear) and
+    /// <summary>Position <paramref name="sink"/> at RESULTANT <paramref name="line"/> (1-based; 0 = no construct) and
     /// <paramref name="column"/> (0-based) until the returned scope is disposed.</summary>
     public static DiagnosticCursorScope At(this IDiagnosticSink sink, int line, int column)
     {

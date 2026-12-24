@@ -143,6 +143,7 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
+- **D-EVALUATE-SUBJECT-REFERENCE** (determination): when an EVALUATE refers to the content of a selection subject ([§2023:14.9.13.4 GR3](../../../../standard/2023/clause-14-9-13/#14-9-13-4-gr3))
 - **D-RELLITERAL** (determination): a relation condition of two literals is a WARNING
 <!-- /generated:specifics -->
 
@@ -230,7 +231,7 @@ WHEN phrase and takes WHEN OTHER.
 ## Proven by
 
 <!-- generated:proven-by -->
-14 conformance-suite test(s) name a rule of this entry in their header:
+15 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.13-EVALUATE/pb396_required_imperative_85`
 - `conformance-suite/cases/14.9.13-EVALUATE/pb399_evaluate_selection_set_shapes`
@@ -246,4 +247,5 @@ WHEN phrase and takes WHEN OTHER.
 - `conformance-suite/cases/VI.6.13@1985-EVALUATE-STATEMENT/pb5796_range_figurative_class_refused`
 - `conformance-suite/cases/VI.6.13@1985-EVALUATE-STATEMENT/pb5796_range_figurative_high_value_refused`
 - `conformance-suite/cases/VI.6.13@1985-EVALUATE-STATEMENT/pb7030_evaluate_through_thru_85`
+- `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/pb9161_numeric_edited_content_copied_85`
 <!-- /generated:proven-by -->

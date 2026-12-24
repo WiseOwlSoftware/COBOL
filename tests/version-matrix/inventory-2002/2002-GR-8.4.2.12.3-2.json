@@ -3,6 +3,6 @@
  "rule-digest": "b2cd0e6e5244",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#ProgramTable.EntryOf",
- "test-ref": "conformance:cases/8.4.2.12@2002-PROGRAM-ADDRESS-IDENTIFIER/2002-GR-8_4_2_12_3-2-2",
+ "test-ref": "conformance:cases/8.4.2.12@2002-PROGRAM-ADDRESS-IDENTIFIER/2002-GR-8_4_2_12_3-2-2; conformance:cases/8.4.3.13-Program-address-identifier/pb8571_address_of_outermost_container; conformance:cases/8.4.3.13-Program-address-identifier/pb8571-address-of-contained-container; conformance:cases/8.4.3.13-Program-address-identifier/pb8571-address-of-contained-program-in-itself; conformance:cases/8.4.3.13-Program-address-identifier/pb8571-address-of-contained-container-specified",
  "notes": "§2002:8.4.2.12.3 GR2. Redrafted after the refuter doubted the first draft, whose reference sat in a program that directly contained a SUBX (§2002:8.4.5.2 lets that container name its contained program). Here the reference is in a sibling outermost program, so only the outermost SUBX can be meant; a compiler taking any program of that name could print CONTAINED. ProgramTable.EntryOf locates the outermost program of the externalized name. The sentence on non-COBOL programs is implementor-defined and not observable."
 }

@@ -19,6 +19,11 @@ public sealed class DataItem
     /// <summary>The COBOL level number (01, 05, 77, …). Levels 66/88 are not modeled in this slice.</summary>
     public required int Level { get; init; }
 
+    /// <summary>The entry was written with a number that is no level-number (<c>LevelNumberCst.IsLevelNumber</c>; COBOL1746), so
+    /// <see cref="Level"/> is the place <c>DataBinder.BindEntries</c> gave it and not one the program stated: no rule about level-numbers, and no
+    /// rule about the description the entry lacks, is asked of it (kb/Work PB9120).</summary>
+    public bool LevelRefused { get; init; }
+
     /// <summary>
     /// A globally-unique id assigned at bind time. It backs the collision-free names for an item's
     /// <c>record struct</c> type (<see cref="StructName"/>) and its numeric profile field (<see cref="ProfileName"/>)
@@ -284,6 +289,26 @@ public sealed class DataItem
     /// identity ISO §2023:8.4.2.2.1 SR4 asks about ("any other definition of the name"), so a reference to the one
     /// copy of a type member is not made ambiguous by the member's own declaration.</summary>
     public DataItem? ClonedFrom { get; set; }
+
+    /// <summary>The entry data-name-1 names, for the subject of a SAME AS clause whose description was copied
+    /// (<c>TypeExpansion.ExpandSameAs</c>); null for every other entry. The subject is a written entry with a name, a level-number
+    /// and a place of its own, and writes none of the description: "The effect of the SAME AS clause is as though the data
+    /// description identified by data-name-1 had been coded in place of the SAME AS clause" (ISO §2023:13.18.49.4 GR1).</summary>
+    public DataItem? SameAsSource { get; set; }
+
+    /// <summary>The item whose description clauses this item reproduces, each written in another entry of the program: the one a TYPE
+    /// or SAME AS clause copied this subordinate from (<see cref="ClonedFrom"/>), or the one a SAME AS clause names, for its subject
+    /// (<see cref="SameAsSource"/>). Null for an item that writes its own clauses, the subject of a TYPE clause among them: it may write VALUE,
+    /// BASED and PROPERTY beside the clause (§2023:13.16.3 SR14).</summary>
+    public DataItem? CopySource => ClonedFrom ?? SameAsSource;
+
+    /// <summary>⛔ ONE FAULT, ONE REPORT, AT THE ENTRY THAT WROTE IT: is a rule this item breaks one the item its clauses were copied
+    /// from breaks too (<paramref name="breaks"/>, the rule's own test)? The source answers for the fault then, and the copy says nothing.
+    /// <para>The question is always the rule's, never whether the item is a copy. A description is "as though ... coded in place"
+    /// (§2023:13.18.49.4 GR1), and the place counts: an elementary item that a GROUP-USAGE BIT group makes a bit item is none where a SAME AS
+    /// clause copies it, because only a USAGE clause travels from the groups above it (GR3), so the ALIGNED clause it hands over conforms at
+    /// the source and breaks §2023:13.18.1.3 SR1 at the copy, which is the only item that can report it.</para></summary>
+    public bool FaultIsOfCopySource(Func<DataItem, bool> breaks) => CopySource is { } source && breaks(source);
 
     /// <summary>The WRITTEN entry this item stands for: <see cref="ClonedFrom"/> followed to its end, or the item itself
     /// when it is no copy. Two TYPE / SAME AS expansions of one written entry share it — one definition reproduced
@@ -661,8 +686,7 @@ public sealed class DataItem
     /// of zoned digits) rather than a native <see cref="long"/> — a numeric-DISPLAY leaf under a group used as a
     /// whole operand (ISO/IEC 1989:2023 §2023:14.9.25.4 MOVE GR4 fills such a group "without consideration for the individual
     /// elementary items", so the leaf may receive non-numeric characters a native <c>long</c> cannot represent), a
-    /// Tier-B REDEFINES window, a figurative-fill / ref-mod-store receiver, a FILE-record or report print face, or
-    /// an OO crossing-form flip. Numeric <i>use</i> then goes through <c>CobolNum.ParseDisplay</c> (read) /
+    /// Tier-B REDEFINES window, a figurative-fill / ref-mod-store receiver, or a FILE-record or report print face. Numeric <i>use</i> then goes through <c>CobolNum.ParseDisplay</c> (read) /
     /// <c>CobolNum.FormatDisplay</c> (write); the common case stays a native <c>long</c> (locked invariant #2).
     /// <para>P5.7: a READ-ONLY projection of <see cref="Storage"/> — the mutable flag and its 9 cross-layer write
     /// sites are deleted; <c>StorageFormPass</c> computes the decision ONCE from the collected facts. NULL-Storage
@@ -927,6 +951,19 @@ public sealed class DataItem
     /// Emit-side: every width-sensitive render of the item uses the CARRIER's runtime length, never Pic.Length.</summary>
     public bool IsAnyLength { get; set; }
 
+    /// <summary>The ANY LENGTH or DYNAMIC LENGTH clause of the entry was refused, so the item binds as ordinary storage of its PICTURE's size,
+    /// which is not the length its program gave it: a rule that compares it with the length of another item stands down
+    /// (<c>ActivationDescriptions.EitherRefused</c>).</summary>
+    public bool LengthClauseRefused { get; private set; }
+
+    /// <summary>Drop the entry's ANY LENGTH or DYNAMIC LENGTH clause, which the caller has refused.</summary>
+    internal void RefuseLengthClause()
+    {
+        IsAnyLength = false;
+        IsDynamicLength = false;
+        LengthClauseRefused = true;
+    }
+
     /// <summary>The item is subject to an APPLY COMMIT clause of a source element bound so far: an identifier-1, or an item SR9 makes "automatically subject"
     /// (ISO §2023:12.4.6.3.3). A contained program's clause asks it of a container's GLOBAL item (SR8's "another APPLY COMMIT clause").</summary>
     public bool SubjectToApplyCommit { get; internal set; }
@@ -1081,7 +1118,7 @@ public sealed class DataItem
     /// <summary>The canonical storage representation of this ELEMENTARY item (null for a group — a group emits as a
     /// record struct and answers its image facts recursively over children). Computed ONCE by
     /// <see cref="Passes.StorageFormPass"/> after all facts are known (rearchitecture PHASE 05; DESIGN-data-model
-    /// §2.1); the pass (classification + the crossing-form harmonize) is the SOLE writer — the internal setter
+    /// §2.1); the pass is the SOLE writer — the internal setter
     /// documents the single-writer discipline. (The design's init-only shape is not expressible with the
     /// pass-assignment pattern; recorded as a P5.10 deviation. Reading before the group tail answers null — the
     /// <see cref="StoreAsImage"/> projection then answers false, the flag's early value.)</summary>

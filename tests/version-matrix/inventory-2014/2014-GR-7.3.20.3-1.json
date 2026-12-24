@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/TurnState.cs#None; src/WiseOwl.Cobol.Compiler/Binding/TurnState.cs#Enabled",
  "test-ref": "conformance:cases/7.2.19@2002-TURN-DIRECTIVE/g2tn01_default_checking_off",
- "notes": "A default of ON would run the declarative and set EXCEPTION-STATUS. Widen the header to 2014."
+ "notes": "A default of ON would run the declarative and set EXCEPTION-STATUS."
 }

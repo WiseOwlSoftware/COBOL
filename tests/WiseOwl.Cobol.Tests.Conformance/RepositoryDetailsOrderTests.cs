@@ -8,8 +8,8 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// ISO §2023:12.3.8.4 GR10 / GR11 — where a REPOSITORY prototype's details come from (DESIGN-external-
 /// repository §2023:8.2, §2023:8.3, slice 6): a definition "specified previously in the same compilation group" (a), else a
 /// prototype definition in it (b), else the external repository (c), the whole search keyed by EXTERNALIZED name and
-/// run AS OF the referencing source element's position. The goldens <c>2002/pb989_*</c> and
-/// <c>negative/pb989-*</c> carry the run-time and rejection witnesses; these tests carry what a golden cannot state: a
+/// run AS OF the referencing source element's position. The goldens <c>conformance:cases/11.5-FUNCTION-ID/pb989_*</c> and
+/// <c>conformance:cases/12.3.8-REPOSITORY/pb989-*</c> carry the run-time and rejection witnesses; these tests carry what a golden cannot state: a
 /// warning's presence and absence, a run-time failure's name, and the one arm (c) that a later slice replaces.
 /// </summary>
 public sealed class RepositoryDetailsOrderTests

@@ -1,12 +1,13 @@
 {
  "id": "options-float-decimal-2014",
- "description": "The FLOAT-DECIMAL clause of the OPTIONS paragraph (§2023:11.9.9) — a 2014 clause of the 2002 paragraph (own introduction arm, P10 Step 12)",
+ "description": "The FLOAT-DECIMAL clause of the OPTIONS paragraph (§2023:11.9.9; §2014:11.9.8) — a 2014 clause of the 2002 paragraph (own introduction arm, P10 Step 12)",
  "display": "OPTIONS FLOAT-DECIMAL",
  "diagnosticCode": "COBOL0900",
  "expectDiagnostic": "COBOL0900",
  "citation": "ISO §2023:11.9.9",
+ "citation2014": "ISO §2014:11.9.8",
  "introducedIn": 2014,
  "removedIn": null,
- "vcr": "2014 introduction (§2023:11.9.9)",
+ "vcr": "2014 introduction (§2023:11.9.9); 2014 edge: §2014:11.9.8 and §2014:11.9.1 (the OPTIONS paragraph of 2002 has the ARITHMETIC and ENTRY-CONVENTION clauses alone, §2002:11.8.1); processor-dependent at 2014, §2014:A.3 item 7",
  "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. OFDP10AS.\nOPTIONS.\n    FLOAT-DECIMAL IS DECIMAL-ENCODING.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 W PIC 9(3) VALUE 7.\nPROCEDURE DIVISION.\nMAIN.\n    DISPLAY W.\n    STOP RUN.\n"
 }

@@ -1230,13 +1230,12 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
 
     /// <summary>The rounding a standard intermediate data item takes where §2002:8.8.1.3.1.3 rounds it to 31 digits — "as described
     /// for the ROUNDED phrase", so NEAREST-AWAY-FROM-ZERO — or, in 2014, the INTERMEDIATE ROUNDING mode in effect
-    /// (§2014:8.8.1.3.1.3.1 to .4). ⛔ THE TRUNCATION ONE NAMES THE PHRASE ALONE: "the rounding shall occur as described for the ROUNDED
-    /// phrase" (§2014:8.8.1.3.1.3.4), without the "NEAREST-AWAY-FROM-ZERO clause of" its sibling has, and "If the MODE phrase is not
-    /// specified, the form of rounding is as described in 11.9.5, DEFAULT ROUNDED clause" (§2014:14.7.3.2 GR1): the DEFAULT ROUNDED mode,
-    /// NEAREST-AWAY-FROM-ZERO when the clause is absent (§2014:11.9.5.2 GR2). COBOL-2002 has neither clause, so both arms give its
-    /// one mode there.</summary>
+    /// (§2014:8.8.1.3.1.3.1 to .4). TRUNCATION, written or implied, keeps the 2002 sentence (§2014:8.8.1.3.1.3.4) and so the 2002 rounding: it
+    /// is the operations that TRUNCATION truncates. The DEFAULT ROUNDED clause has no part in it: it applies "to any explicit ROUNDED
+    /// phrase that does not include an explicit MODE phrase" (§2014:11.9.5.2 GR1), and none is written where an intermediate is compared, passed or
+    /// moved without one. Determination D-STANDARD-INTERMEDIATE-ROUNDING (docs/conformance/3).</summary>
     private CobolRounding SidiRoundingOf => ctx.CurrentOptions.IntermediateRounding == CobolRounding.Truncation
-        ? ctx.CurrentOptions.DefaultRounding
+        ? CobolRounding.NearestAwayFromZero
         : ctx.CurrentOptions.IntermediateRounding;
 
     /// <summary>The decimal text <paramref name="x"/> has where standard arithmetic ROUNDS a standard intermediate data item to

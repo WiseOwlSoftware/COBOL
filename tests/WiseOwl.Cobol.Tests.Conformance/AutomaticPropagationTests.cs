@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
 /// <c>&gt;&gt;PROPAGATE ON</c>'s automatic propagation on the arms the corpus golden
-/// <c>2002/w73d2_pb1119_propagate_on</c> cannot hold — a golden must exit 0, and two arms here end in abnormal
+/// <c>conformance:cases/7.3.21-PROPAGATE/w73d2_pb1119_propagate_on</c> cannot hold — a golden must exit 0, and two arms here end in abnormal
 /// termination — plus the METHOD, I-O and exception-OBJECT arms.
 /// <list type="bullet">
 /// <item>ISO §2023:14.6.13.1.3 GR6: "If checking for the exception condition is enabled, and the exception condition is

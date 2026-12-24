@@ -327,7 +327,8 @@ the edition in force has no such rule, the message cites the edition where the r
   Table number, an annex item), is left whole, so it is never half in one edition's numbers. Such a message chooses its words with
   `Cite` at its site (below), and the conformance suite's citation net (`EditionCitationNet`, below) refuses it at 2002 and 2014.
 - **An edition with no such rule** (kb/Work PB6488, PB7495). A message never cites a clause the edition in force does not have, and
-  never another edition's clause in its place. (a) The construct is absent from the edition: its edition gate refuses it, and a
+  never another edition's clause in its place. (a) The construct is absent from the edition: its edition gate refuses it, citing the
+  edition that introduces it (`citation2002` or `citation2014` of the construct row, `ConstructDialectStatus.CitationAt`), and a
   message that also speaks there cites the introducing edition's rule (`CiteRuleFrom2002`, `CiteRuleFrom2014`, below). (b) One of
   the constructs a sentence names is absent: that edition's arm names only the ones it has (the WHEN OTHER sentence cites EVALUATE's
   format alone at 2002 and 2014, since PERFORM's exception-checking format, the other WHEN OTHER, is 2023's). (c) The construct exists
@@ -554,7 +555,7 @@ interval encoding — `user-word-commit-2023` (intro 85 / removedIn 2023 / 0901)
 (intro 85 / removedIn 2002 / 0901), and `receive-as-user-word` (intro **2014** / removedIn 2023 / 0901 — encodes
 85/2002-reserved → 2014-free → 2023-re-reserved in one f(case,V) row).
 
-> **As built (deltas from the plan above).** Each reserved-word flag comes from its edition's own list (§1985:IV.8; §2002:8.9 as `reserved-words-2002.json`;
+> **As built (deltas from the plan above).** Each reserved-word flag comes from its edition's own list (§1985:IV.8; §2002:8.9;
 > §2014:8.9; §2023:8.9), GnuCOBOL's per-standard `config/*.words` for 85 and 2002 being cross-checks (curl disk-to-disk, gitignored
 > `.cache/`) and VCR row 32 the check of the 2014 to 2023 edge: the re-reservation set is THREE words incl. the END- scope terminator; the EC words are reserved since 2002
 > (not 2023-only); Annex E.2 item 25 decides only the 2014 edge (E.1 compares with the previous standard), where the §2014:8.9

@@ -14,13 +14,56 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </summary>
 public sealed class ConstructRegistryDriftTests
 {
+    /// <summary>A refusal that says a construct "requires COBOL-2002" or "requires COBOL-2014" cites the text of that edition, which is the
+    /// one a reader of the message opens: the clause numbers of COBOL-2023 are others (§2023:11.9.8 is the FLOAT-BINARY clause, which
+    /// §2014:11.9.7 prints; §2014:11.9.8 is the FLOAT-DECIMAL clause). At COBOL-85 a row that relaxes a 1985 rule cites that rule instead
+    /// (<see cref="EveryRelaxationRow_CitesIts1985RuleAt85"/>). Asked of every row, at every edition below its introduction.</summary>
+    [Fact]
+    public void EveryRefusalOfAnIntroduction_CitesTheIntroducingEdition()
+    {
+        var wrong = new List<string>();
+        int asked = 0;
+        foreach (var row in TestRepo.ConstructRows())
+        {
+            string id = row.GetProperty("id").GetString()!;
+            var e = ConstructRegistry.Find(id)!;
+            if (e.IntroducedIn is not (2002 or 2014)) continue;
+            foreach (int edition in new[] { 85, 2002 })
+            {
+                if (edition >= e.IntroducedIn || edition == 85 && e.Rule1985 is not null
+                    || e.Window.StatusAt(edition) != ConstructAvailability.NotYetIntroduced) continue;
+                asked++;
+                var below = new EditionContext(edition);
+                ConstructRegistry.Check(below.Edition, below, id, "the probe");
+                string message = Assert.Single(below.Diagnostics);
+                if (!message.Contains($"§{e.IntroducedIn}:", StringComparison.Ordinal)
+                    || message.Contains("§2023:", StringComparison.Ordinal))
+                    wrong.Add($"{id} at {edition}: {message}");
+            }
+        }
+        Assert.True(asked > 200, $"only {asked} refusals were asked");
+        Assert.True(wrong.Count == 0, "refusals that do not cite the edition that introduces the construct (write its clause as the row's "
+            + "citation2002 or citation2014, then scripts/gen-constructs.ps1):\n  " + string.Join("\n  ", wrong));
+    }
+
+    [Theory]
+    [InlineData("options-float-binary-2014", 2002, "§2014:11.9.7")]
+    [InlineData("options-float-binary-2014", 85, "§2014:11.9.7")]
+    [InlineData("allocate-2002", 85, "§2002:14.8.3")]
+    public void ARefusal_NamesTheClauseOfTheIntroducingEdition(string id, int edition, string clause)
+    {
+        var below = new EditionContext(edition);
+        ConstructRegistry.Check(below.Edition, below, id, "the probe");
+        Assert.Contains(clause, Assert.Single(below.Diagnostics));
+    }
+
     /// <summary>⛔ A RELAXATION ROW'S 85 REFUSAL CITES THE 1985 RULE (kb/Work PB4950). A row whose catalogue text says it
     /// relaxes a COBOL-85 restriction (its <c>vcr</c> or <c>description</c> names a relaxation or a restriction, or it is the areas
     /// row 7.35) is refused at 85 for breaking a rule the 1985 text HAS, so the edition gate's message there must cite that rule:
     /// through <c>rule1985</c> (<see cref="ConstructDialectStatus.Rule1985"/>) or a §1985 citation already in <c>citation</c>. The
     /// conformance net (<c>EditionCitationNet</c>) lets every edition gate through on its "(targeting COBOL-85)" words, which is how
     /// COBOL0900/3734/3735 cited only §2023 at 85; this is the check that names the row. And a <c>rule1985</c> is a 1985 citation
-    /// on a row refused at 85, and from 2002 the message cites the row's own <c>citation</c> unchanged.</summary>
+    /// on a row refused at 85, and from 2002 the message cites the edition that introduces the construct.</summary>
     [Fact]
     public void EveryRelaxationRow_CitesIts1985RuleAt85()
     {

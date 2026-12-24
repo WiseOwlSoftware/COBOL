@@ -39,9 +39,15 @@ public sealed record OptionsModel
     // OptionsBinder.DeclineFloatDecimal) because the standard decimal floating-point usages it configures are not
     // provided (Annex A.3 items 13 and 19).
 
-    /// <summary>INTERMEDIATE ROUNDING clause (§2023:11.9.11) — rounding for intermediate results under standard
-    /// arithmetic. Default <see cref="CobolRounding.NearestAwayFromZero"/> when absent (§2023:11.9.11.2 GR3a).</summary>
-    public CobolRounding IntermediateRounding { get; init; } = CobolRounding.NearestAwayFromZero;
+    /// <summary>The phrase the INTERMEDIATE ROUNDING clause (§2023:11.9.11) writes; null when the clause is absent.</summary>
+    public CobolRounding? WrittenIntermediateRounding { get; init; }
+
+    /// <summary>The INTERMEDIATE ROUNDING phrase in effect: the one written, else the one the mode of arithmetic implies.
+    /// NEAREST-AWAY-FROM-ZERO under standard-decimal arithmetic (§2023:11.9.11.2 GR3a). Under ARITHMETIC IS STANDARD the
+    /// 2014 rules say "specified or implied" of two phrases (§2014:8.8.1.3.1.3.1, §2014:8.8.1.3.1.3.4) and name neither as the
+    /// implied one: TRUNCATION, by the determination D-STANDARD-INTERMEDIATE-ROUNDING (docs/conformance/3).</summary>
+    public CobolRounding IntermediateRounding => WrittenIntermediateRounding
+        ?? (Arithmetic == ArithmeticMode.Standard ? CobolRounding.Truncation : CobolRounding.NearestAwayFromZero);
 
     /// <summary>INITIALIZE clause (§2023:11.9.10) — the section-background fill applied at allocation; null when absent.</summary>
     public OptionsInitialize? Initialize { get; init; }
@@ -190,11 +196,8 @@ public static class ArithmeticModes
     /// <c>DataBinder.BindDeclarations</c>), but not to its MODEL: its standard intermediate data item holds 32 digits,
     /// truncated per operation (§2002:8.8.1.3.1.1, §2002:8.8.1.3.2), which <c>NumericRenderer.StandardIntermediate</c>
     /// and <c>CobolDec.ToSidi</c> add over the carrier.
-    /// <para>The set has one home: a copy that names STANDARD-DECIMAL alone makes
-    /// <c>01 EA PIC 9(3)E+999.</c> under <c>OPTIONS. ARITHMETIC IS STANDARD.</c> (<c>--std 2014</c>) fail with
-    /// "COBOL1660 … outside the native (binary64) intermediate's range" although the identical entry under
-    /// STANDARD-DECIMAL compiles and prints <c>999E+999</c>: one arithmetic mode, two contradictory bounds.
-    /// <c>ArithmeticModeTableTests</c> holds the set to one home (and to this accessor by a drift test).</para></summary>
+    /// <para>The set has one home (<c>ArithmeticModeTableTests</c>): a copy that names STANDARD-DECIMAL alone gives one mode two
+    /// contradictory answers.</para></summary>
     public static bool IsDecimalEngine(ArithmeticMode mode) => mode switch
     {
         ArithmeticMode.Native => false,
@@ -204,88 +207,41 @@ public static class ArithmeticModes
         _ => throw new ArgumentOutOfRangeException(nameof(mode), mode, "no engine classification for this mode"),
     };
 
-    /// <summary>The DECIMAL EXPONENT bounds of the mode's intermediate data item, as the §2023:8.8.4.4.4 GR3 l
-    /// IN-ARITHMETIC-RANGE test (§2023:15.43.4 RV1 / §2023:15.58.4 RV1 / §2023:15.83.4 RV1) measures a data description's extremes
-    /// against them.
-    /// <para>⛔ <c>Farthest</c> IS A STRICT UPPER DECADE BOUND, NOT THE LARGEST MAGNITUDE'S OWN EXPONENT — it is
-    /// the largest f for which every magnitude the caller can present below 10^f is in range, which is what the
-    /// caller's own over-approximation (<c>intDigits + fm.MaxExp</c>, an "exponent the magnitude is strictly
-    /// below") needs to be compared against. That is why the SDIDI row reads 6145 and not 6144: decimal128's
-    /// maximum is (1 − 10⁻³⁴)·10^6145, i.e. 9.999…E+6144 with 34 nines, so the all-nines extremes this test
-    /// receives sit just under 10^6145. Binary64 reads 308 rather than 309 for the mirror reason — its maximum
-    /// leads with 1.797, so 9.99E+308 is NOT representable and a bound of 309 would admit it. This summary used
-    /// to say "the decimal exponent of the largest representable magnitude", which is a floor(log₁₀) rule the
-    /// SDIDI rows do not obey, and no single floor/ceil rule describes all four.</para>
-    /// <para>⚠ AND THE COLUMN IS READ UNDER TWO CONVENTIONS. <c>IntrinsicBinder</c>'s float-EDITED arm supplies
-    /// <c>intDigits + fm.MaxExp</c> (the strict upper bound above); its float-ITEM arm supplies the carrier's
-    /// EXACT magnitude exponent ({28, 38, 308}). Nothing separates them today — §2023:13.18.40.4 GR13 b caps the
-    /// exponent part at four digit positions and §2023:13.18.40.3 SR15 the significand at 36, so the edited arm's
-    /// reachable values are confined to [9,45] ∪ [99,135] ∪ [999,1035] ∪ [9999,10035] and 6144/6145 (and
-    /// 308/309) are behaviourally interchangeable. If the ITEM arm ever gains a TRUE decimal128 carrier row it
-    /// must be written 6144, its exact magnitude exponent, NOT 6145.</para>
-    /// <para><c>Closest</c> is the EXACT decimal exponent of the smallest nonzero magnitude — exact for every
-    /// row because that value is a power of ten in each format.</para>
+    /// <summary>⛔ THE EXTREME MAGNITUDES OF THE MODE'S INTERMEDIATE DATA ITEM, as exact decimal literal text: what "the form of an
+    /// intermediate data item appropriate to the mode of arithmetic in effect" permits (the IN-ARITHMETIC-RANGE class test,
+    /// §2023:8.8.4.4.4 GR3l), "the value farthest away from zero permitted by the specifications appropriate to the mode of
+    /// arithmetic" and its nearest-to-zero twin (SET Format 15, §2023:14.9.39.4 GR32b, GR36 b). HIGHEST-, LOWEST- and
+    /// SMALLEST-ALGEBRAIC screen a data description against them (§2023:15.43.4 RV1, §2023:15.58.4 RV1, §2023:15.83.4 RV1). They are
+    /// compared exactly (<c>AlgebraicRanges.CompareMagnitude</c>): two magnitudes of one decade can stand on both sides of a bound.
     /// <list type="bullet">
-    /// <item>NATIVE — the implementor-defined intermediate is IEEE binary64 (numeric design D16): 1.797E+308 down
-    /// to 4.94E−324.</item>
-    /// <item>STANDARD / STANDARD-DECIMAL — the SDIDI. §2023:8.8.1.5.2 NOTE 2: the range is ±9.999…E+6144 "with a maximum
-    /// precision of 34 decimal digits; the smallest positive nonzero value is 1.0E-6176".</item>
-    /// <item>STANDARD-BINARY — the SBIDI. §2023:8.8.1.4.2 NOTE 3: ±(2**16384 − 2**16271) ≈ 1.19E+4932, and "the smallest
-    /// positive nonzero value is 2**-16494" ≈ 6.5E−4966. UNREACHABLE (declined at bind), recorded anyway for the
-    /// same reason <see cref="NumvalDigitCap"/> records its 35: a table with a hole answers a question it has never
-    /// been asked, and the shape this replaced was a two-state ternary whose else-branch silently gave every
-    /// non-STANDARD-DECIMAL mode the NATIVE bounds.</item>
-    /// </list></summary>
-    public static (int Farthest, int Closest) IntermediateExponentRange(ArithmeticMode mode) => mode switch
-    {
-        ArithmeticMode.Native => (308, -324),           // binary64 (numeric design D16)
-        ArithmeticMode.Standard => (6145, -6176),       // the SDIDI — same engine as STANDARD-DECIMAL
-        ArithmeticMode.StandardBinary => (4932, -4966), // SBIDI, §2023:8.8.1.4.2 NOTE 3 — unreachable; declined at bind
-        ArithmeticMode.StandardDecimal => (6145, -6176),// SDIDI, §2023:8.8.1.5.2 NOTE 2
-        _ => throw new ArgumentOutOfRangeException(nameof(mode), mode, "no intermediate exponent range for this mode"),
-    };
-
-    /// <summary>The mode's intermediate data item's own extreme MAGNITUDES, as exact decimal literal text — "the
-    /// value farthest away from zero permitted by the specifications appropriate to the mode of arithmetic" and
-    /// its nearest-to-zero twin, which ISO §2023:14.9.39.4 GR32b and GR36 b) compare an item's extremes against for
-    /// the SET Format 15 IN-ARITHMETIC-RANGE phrase.
-    /// <para>⛔ DISTINCT FROM <see cref="IntermediateExponentRange"/>, and the pair must not be conflated: that
-    /// one is a strict DECADE BOUND for a well-formedness SCREEN (its SDIDI row reads 6145 precisely because no
-    /// representable value has that exponent), so using it as a VALUE would store 10^6145 — a magnitude the
-    /// intermediate cannot hold. These are the representable extremes themselves.</para>
-    /// <para>⚠ EVERY ROW IS CURRENTLY UNREACHABLE AS A CLAMP and is written anyway, exactly as
-    /// <see cref="NumvalDigitCap"/>'s standard-binary row is. GR32 b/GR36 b take whichever bound is closer to /
-    /// farther from zero, and for every data description WiseOwl COBOL can declare today the ITEM's bound wins or
-    /// ties: the widest declarable carrier is binary64, whose extremes ARE the native row below, and the
-    /// standard modes' SDIDI is wider still. The clamp bites the moment a wider carrier lands — a true IEEE
-    /// binary128 <c>FLOAT-BINARY-128</c> reaches 1.19E+4932, past the native intermediate — and then it bites
-    /// automatically rather than needing to be remembered.</para>
-    /// <list type="bullet">
-    /// <item>NATIVE — IEEE binary64 (numeric design D16): ±1.7976931348623157E+308, smallest nonzero (subnormal)
-    /// 4.94…E−324.</item>
-    /// <item>STANDARD / STANDARD-DECIMAL — the SDIDI, §2023:8.8.1.5.2 NOTE 2: ±9.999…E+6144 at 34 digits of precision,
-    /// smallest positive nonzero 1.0E−6176.</item>
-    /// <item>STANDARD-BINARY — the SBIDI, §2023:8.8.1.4.2 NOTE 3: ±(2**16384 − 2**16271), smallest positive nonzero
-    /// 2**−16494. Declined at bind (COBOL0806), recorded for the same reason as above.</item>
+    /// <item>NATIVE: IEEE binary64 (numeric design D16), ±1.7976931348623157E+308, smallest nonzero (subnormal) 4.94…E−324.</item>
+    /// <item>STANDARD: the standard intermediate data item, "10^–999 … through 10^1000 – 10^968 (9.999 999 999 999 999 999 999 999 999
+    /// 999 9E+999) inclusive" (§2014:8.8.1.3.1.1, §2002:8.8.1.3.1.1). The mode shares the carrier of STANDARD-DECIMAL
+    /// (<see cref="IsDecimalEngine"/>) and not its range, as it does not share its precision
+    /// (<see cref="IntermediateSignificantDigits"/>).</item>
+    /// <item>STANDARD-DECIMAL: the SDIDI, §2023:8.8.1.5.2 NOTE 2, ±9.999…E+6144 at 34 digits of precision, smallest positive
+    /// nonzero 1.0E−6176.</item>
+    /// <item>STANDARD-BINARY: the SBIDI, §2023:8.8.1.4.2 NOTE 3, ±(2**16384 − 2**16271), smallest positive nonzero 2**−16494.
+    /// Declined at bind (COBOL0806), stated so that the table has no hole.</item>
     /// </list></summary>
     public static (string Farthest, string Nearest) IntermediateExtremes(ArithmeticMode mode) => mode switch
     {
         ArithmeticMode.Native =>
             ("1.7976931348623157E+308", "4.940656458412465441765687928682214E-324"),
-        ArithmeticMode.Standard or ArithmeticMode.StandardDecimal =>
+        ArithmeticMode.Standard =>
+            ("9.9999999999999999999999999999999E+999", "1E-999"),
+        ArithmeticMode.StandardDecimal =>
             ("9.999999999999999999999999999999999E+6144", "1E-6176"),
         ArithmeticMode.StandardBinary =>
             ("1.189731495357231765085759326628007E+4932", "6.475175119438025110924438958227646E-4966"),
         _ => throw new ArgumentOutOfRangeException(nameof(mode), mode, "no intermediate extremes for this mode"),
     };
 
-    /// <summary>How a diagnostic NAMES the mode's intermediate data item. Beside the bounds so a message can never
-    /// describe a compilation as "native (binary64)" while screening it against the SDIDI's numbers, which is
-    /// exactly what the two drifted copies did.</summary>
+    /// <summary>How a diagnostic NAMES the mode's intermediate data item, beside the extremes it is screened against.</summary>
     public static string IntermediateName(ArithmeticMode mode) => mode switch
     {
         ArithmeticMode.Native => "native (binary64)",
-        ArithmeticMode.Standard => "standard-decimal",          // ARITHMETIC IS STANDARD routes to the SDIDI
+        ArithmeticMode.Standard => "standard",
         ArithmeticMode.StandardBinary => "standard-binary",
         ArithmeticMode.StandardDecimal => "standard-decimal",
         _ => throw new ArgumentOutOfRangeException(nameof(mode), mode, "no intermediate name for this mode"),

@@ -5,6 +5,7 @@
  "display": "boolean data (PICTURE symbol 1 / USAGE BIT)",
  "diagnosticCode": "COBOL0900",
  "citation": "ISO §2023:8.5.2.5 (Boolean category) / §2023:13.18.40 / §2023:13.18.60; one '0'/'1' char per position",
+ "citation2002": "ISO §2002:8.5.2.4; §2002:13.16.38; §2002:13.16.58",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog.Build; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicResultType.cs#IntrinsicResultType.Resolve",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_65-T1_3",
- "notes": "National argument gives a national function: DISPLAY-OF(FUNCTION REVERSE(N)) prints CBA and the byte lengths match; typed alphanumeric DISPLAY-OF would be refused. Run at 2014, expected output. Header to widen to 2014."
+ "notes": "National argument gives a national function: DISPLAY-OF(FUNCTION REVERSE(N)) prints CBA and the byte lengths match; typed alphanumeric DISPLAY-OF would be refused. Run at 2014, expected output."
 }

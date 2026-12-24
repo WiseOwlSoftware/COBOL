@@ -3,8 +3,6 @@
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 
-using WiseOwl.Cobol.Compiler.Oo;
-
 namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
 /// <summary>
@@ -27,7 +25,8 @@ internal static class StorageFormPass
 {
     /// <summary>The GROUP pass body (P6 Step 3 / P5 Step 7 — <c>BindPipeline.GroupTail</c>, Requires
     /// <c>UsageCollected</c>, Produces <c>StorageComputed</c>): compute <see cref="DataItem.Storage"/> from the
-    /// collected facts, then settle the OO crossing forms at the Storage level.</summary>
+    /// collected facts. A storage form is private to the element that holds the item: what a method's formal or returning item
+    /// crosses as is its description's (<see cref="ActivationCrossing.MethodCrossesAsCharacters"/>).</summary>
     public static void Run(GroupBindContext ctx)
     {
         // 1) The promoted-leaf union from the COLLECTED facts, in the legacy write order (P5.7 — the mutable
@@ -35,8 +34,7 @@ internal static class StorageFormPass
         var promoted = ComputePromotedSet(ctx);
 
         // 2) Classify: the canonical StorageForm from (Pic, tier, dynamic) + the promoted union — over the group
-        //    forests AND the interface prototype forests (both sides of an implements pair need Storage before
-        //    the storage-level harmonize below).
+        //    forests AND the interface prototype forests.
         foreach (var d in ctx.AllBindersAndInterfaces())
             Compute(d, promoted);
 
@@ -44,10 +42,12 @@ internal static class StorageFormPass
         //     storage forms just classified, so it follows the classification and re-classifies what it adds.
         PromoteNegativeZeroReceivers(ctx, promoted);
 
-        // 3) The STORAGE-level harmonize: the override/implements crossing-form fixed point, expressed as
-        //    NativeInt→CharImage Storage flips (proven equal to the legacy flag-level harmonize by the P5.7a
-        //    corpus parity gate before the flag was deleted).
-        HarmonizeStorageCrossings(ctx.Session.OoClasses);
+        // 3) A temporary that holds an item's CONTENT (BoundHoldContent) has the item's storage form, whichever step above decided it: a native
+        //    carrier cannot hold content that is no number.
+        foreach (var d in ctx.AllBindersAndInterfaces())
+            foreach (var (temp, model) in d.Temps.ContentClones)
+                if ((model.StoreAsImage || model.Storage is StorageForm.TierBWindow) && !temp.StoreAsImage)
+                    temp.Storage = new StorageForm.CharImage(temp.ImageWidth, PicCategory.Numeric);
     }
 
     /// <summary>The P5.7 promoted-leaf union — every elementary item whose storage is its CHARACTER IMAGE,
@@ -207,20 +207,17 @@ internal static class StorageFormPass
     }
 
     /// <summary>⛔ THE STORAGE FORM OF AN IMPORTED METHOD'S ITEMS (DESIGN-external-repository §10.1): the method's formals and
-    /// returning item, decoded from a record, classified exactly as the compilation that PUBLISHED them classified them — because the
-    /// storage form IS the method's crossing type in the CLR signature (<c>ManagedPointer&lt;string&gt;</c> against
-    /// <c>ManagedPointer&lt;long&gt;</c>, a <c>string</c> return against a <c>long</c>), and the importing group's argument and receiver are
-    /// built for the signature the assembly has. So an elementary item's form is READ from that signature
-    /// (<paramref name="crossing"/>): a returning item's and a property subject's depend on what the publishing class does with them, which
-    /// no description tells. A group formal or returning item is a whole-group operand (§2023:14.9.25.4 GR4). The override/implements fixed
-    /// point does not apply: it compares symbols of one group, and an imported signature is a fact of the assembly.</summary>
-    internal static void ClassifyImportedMethod(OoMethodSymbol method, Repository.MethodCrossing crossing)
+    /// returning item, decoded from a record, classified by the promotions a method's own items take from being formals
+    /// (<see cref="UsageCollectionPass.MethodFormalChannels"/>, ISO §2023:14.2.3 GR8; a group's leaves, §2023:14.9.25.4 GR4). The
+    /// element that activates the method forms an argument in the formal's description, so it reads the form as it reads that of a
+    /// method of its own group. It decides no signature: how the publishing compilation stores the items is not recorded and is
+    /// not needed (<see cref="ActivationCrossing.MethodCrossesAsCharacters"/>).</summary>
+    internal static void ClassifyImportedMethod(OoMethodSymbol method)
     {
         var binding = method.Binding!;
         var promoted = new HashSet<DataItem>(ReferenceEqualityComparer.Instance);
-        for (int i = 0; i < binding.Formals.Count; i++)
-            if (crossing.Formals[i] && IsImagePromotable(binding.Formals[i].Item)) promoted.Add(binding.Formals[i].Item);
-        if (crossing.Returning && binding.Returning is { } returned && IsImagePromotable(returned)) promoted.Add(returned);
+        foreach (var item in UsageCollectionPass.MethodFormalChannels([method]))
+            if (IsImagePromotable(item)) promoted.Add(item);
         foreach (var formal in binding.Formals)
             if (formal.Item.IsGroup) AddImagePromotableLeaves(formal.Item, promoted);
         if (binding.Returning is { IsGroup: true } returning) AddImagePromotableLeaves(returning, promoted);
@@ -252,68 +249,7 @@ internal static class StorageFormPass
     /// USAGE INDEX is class index, never a numeric operand of a class test, and keeps its IndexCell.
     /// Floating-point leaves keep their native carrier, which holds every IEEE bit pattern its usage can
     /// store.</para></summary>
-    private static bool IsImagePromotable(DataItem item) =>
-        !item.IsGroup && item.Pic is { Category: PicCategory.Numeric, IsFloat: false, HasImageByteForm: true } p
-        && p.Usage is not Usage.Index;
-
-    /// <summary>The override-chain + implements-pair crossing-form fixed point (P5.7): two signatures that must agree
-    /// cross each formal and the returning item in the form <see cref="ActivationCrossing.StringCarried"/> answers, the
-    /// ONE crossing predicate the emitter's signature and marshaling renders read too, and where the
-    /// two sides disagree the native side's Storage flips to <c>CharImage(Numeric)</c>. Runs AFTER
-    /// <see cref="Compute"/> so interface prototypes carry Storage too.</summary>
-    private static void HarmonizeStorageCrossings(OoClassTable classes)
-    {
-        bool changed = true;
-        while (changed)
-        {
-            changed = false;
-            foreach (var cls in classes.Classes)
-            {
-                foreach (var m in cls.Methods.Concat(cls.FactoryMethods))
-                {
-                    if (m.OverrideOf is not { } baseM) continue;
-                    changed |= UnifyPair(m, baseM);
-                }
-                foreach (bool factory in (ReadOnlySpan<bool>)[false, true])
-                    foreach (var iface in ObjectReferenceFacts.ImplementsClosure(cls, factory))
-                        foreach (var proto in classes.Names.AllPrototypes(iface))
-                            if (MethodRoster.Of(cls, factory).Find(proto.RosterKey) is { } impl)   // the roster key
-                                changed |= UnifyPair(impl, proto);
-            }
-        }
-
-        static bool UnifyPair(OoMethodSymbol a, OoMethodSymbol b)
-        {
-            bool changed = false;
-            for (int i = 0; i < Math.Min(a.Binding!.Formals.Count, b.Binding!.Formals.Count); i++)
-                changed |= UnifyCrossing(a.Binding!.Formals[i].Item, b.Binding!.Formals[i].Item);
-            if (a.Binding!.Returning is { } r && b.Binding!.Returning is { } br)
-                changed |= UnifyCrossing(r, br);
-            return changed;
-        }
-
-        // The crossing form is the emitter's own (ActivationCrossing.StringCarried, read live off the Storage being
-        // flipped): a formal or returning item is never a table, so its string-carriage is its CharImage form or its
-        // string category, and only a byte-form numeric side can be reconciled.
-        static bool UnifyCrossing(DataItem a, DataItem b)
-        {
-            if (ActivationCrossing.StringCarried(a) == ActivationCrossing.StringCarried(b)) return false;
-            var native = a.Storage is StorageForm.CharImage { Category: PicCategory.Numeric } ? b : a;
-            // ⛔ EVERY BYTE-FORM NUMERIC, not the DISPLAY pair alone. ComputeTier admits every
-            // float / COMP-5 / BINARY-* / INDEX leaf in a REDEFINES / EXTERNAL / BASED class, so a formal that is
-            // REDEFINED in its LINKAGE SECTION (§2023:14.2.2 NOTE 2 — the clause is on the redefiner, never on the
-            // formal) is CharImage(Numeric) while its prototype/override twin stays native, and returning false
-            // here would leave the two C# signatures disagreeing (`ref string` against `ref float`). Every
-            // HasImageByteForm item HAS a byte image, so the one reconciliation is "promote the native side to
-            // the image form". A NATIONAL-form numeric stays out: its carrier positions are half its storage
-            // (D-N1), a CARRIAGE question settled elsewhere.
-            if (native.Pic is not { HasImageByteForm: true } || native.Pic.Usage is Usage.National)
-                return false;
-            native.Storage = new StorageForm.CharImage(native.ImageWidth, PicCategory.Numeric);
-            return true;
-        }
-    }
-
+    private static bool IsImagePromotable(DataItem item) => ActivationCrossing.HasFixedPointImage(item);
 
     /// <summary>Assign <see cref="DataItem.Storage"/> to every ELEMENTARY item reachable from the binder's roots +
     /// report print items (a group carries no Storage — it emits as a record struct and answers its image facts
@@ -380,8 +316,7 @@ internal static class StorageFormPass
         // the reference resolver already refuses it (the runtime loud).
 
         // (3) Base classification, then the numeric-image promotion for a whole-group / figurative / ref-mod /
-        //     file-record / print-item leaf (the OO harmonize applies its flips AFTER classification, at the
-        //     Storage level).
+        //     file-record / print-item leaf.
         return Promoted(item, BaseElementary(item), promoted);
     }
 

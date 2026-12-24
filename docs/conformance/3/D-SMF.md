@@ -11,4 +11,4 @@
   so the connector's own fit-and-trim owns their shape and the rule's fill is applied to fixed-length files only. The
   test of arm a) is one function of the file's own record descriptions (`FileModel.ShortRecordFillNational`, emitted by `SortEmitter.ShortRecordFillNational`), never
   the connector's per-record-area national flag, which is §2023:14.9.30.4 GR15's READ fill. (golden
-  `2002/pb1140_sort_merge_short_record_fill`.)
+  `conformance:cases/14.9.24-MERGE/pb1140_sort_merge_short_record_fill`.)

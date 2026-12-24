@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#AnalyzeLocaleEdited",
  "test-ref": "conformance:wiseowl/cases/13.18.40@2014-PICTURE-clause/2014-SR-13_18_40_2-30-no-z-no-9; conformance:wiseowl/cases/13.18.40@2014-PICTURE-clause/2014-SR-13_18_40_2-30-control; conformance:cases/13.16.38@2002-PICTURE-CLAUSE/2002-SR-13_16_38_5-T12_1-2; conformance:cases/13.18.40-PICTURE/pb64t6-picture-locale-syntax",
- "notes": "§2014:13.18.40.2 SR30. A LOCALE PICTURE holds Z or 9: 9 alone and Z alone accepted (2002-SR-13_16_38_5-T12_1-2 items A and K, to be widened), neither refused (placed case, message pinned; pb64t6-picture-locale-syntax holds seven violations behind one code)."
+ "notes": "§2014:13.18.40.2 SR30. A LOCALE PICTURE holds Z or 9: 9 alone and Z alone accepted (2002-SR-13_16_38_5-T12_1-2 items A and K), neither refused (placed case, message pinned; pb64t6-picture-locale-syntax holds seven violations behind one code)."
 }

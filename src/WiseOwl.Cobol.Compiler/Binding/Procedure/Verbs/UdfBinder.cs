@@ -282,7 +282,7 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
         // specified in the RETURNING phrase"), declared like any other item via the Roots pipeline. A GROUP
         // model deep-clones its subtree (CompilerTemps.Create's group leg) so the FieldEmitter declares the
         // struct with its AsImage/FromImage codec — the CALL boundary's group crossing form.
-        var temp = ctx.Data.Temps.Create(fn.Returning, "__FNRES-", "__fnres", name,
+        var temp = ctx.Data.Temps.ForFunction(fn.Returning, name,
             $"FUNCTION {name}" + (argCtxs.Count == 0 ? "" : $"({string.Join(" ", argCtxs.Select(static a => WrittenSource.Of(a)))})"));
         if (ctx.Refs.Places.ResolveItem(temp) is not { } tempPlace)
             return BoundFailure.Unbuilt<BoundExprError>(ctx.Edition, $"FUNCTION {name} result temporary");
@@ -375,7 +375,7 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
     /// (<see cref="ExpressionBinder.PermitsReceiving"/>).</summary>
     private bool IsReferenceIdentifier(Core.FunctionArgumentContext a, Place place) =>
         WiseOwl.Cobol.Frontend.Expressions.SoleOperand.DataRef(a.arithmeticExpression()) is { } dref
-        && ctx.Refs.Probe(dref) is not null
+        && ctx.Refs.NamedItem(dref) is not null
         && !ctx.Refs.ObjectProperties.IsObjectPropertyReference(dref)
         && !ctx.Data.Oo.IsObjectData(place.Item)
         && host.Expr.PermitsReceiving(dref, place);

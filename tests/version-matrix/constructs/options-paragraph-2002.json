@@ -4,6 +4,7 @@
  "display": "the OPTIONS paragraph",
  "diagnosticCode": "COBOL0804",
  "citation": "§2002:11.8.1; §2002:11.8.3 GR1; §2002:F.1 item 6; §2014:11.9.1; §2023:11.9.2",
+ "citation2002": "§2002:11.8.1; §2002:11.8.3 GR1; §2002:F.1 item 6",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0804",

@@ -4,6 +4,7 @@
  "display": ">>FLAG-85 directive",
  "diagnosticCode": "COBOL0902",
  "citation": "§2002:7.2.11; §2002:F.2 item 56; §2014:7.3.12; §2014:F.2 item 1; §2023:E.2 item 21",
+ "citation2002": "§2002:7.2.11; §2002:F.2 item 56",
  "directiveWords": [
   "FLAG-85"
  ],

@@ -12,7 +12,7 @@ reallocated.
    > its editing/de-editing is the named-else-current locale's LC_MONETARY AT EACH operation (§2023:13.18.40.5 GR9–r15;
    > `CobolLocaleEdit`), EC-LOCALE-SIZE raised per r14 b (character-based — a truncated currency character,
    > separator or sign raises; a truncated zero or suppressed-zero space does not; golden
-   > `2002/pb64t6_locale_size_ec`); the NUMVAL-C family's LOCALE arm reads argument-1 under the same LC_MONETARY
+   > `conformance:cases/13.18.40.5-Editing-rules/pb64t6_locale_size_ec`); the NUMVAL-C family's LOCALE arm reads argument-1 under the same LC_MONETARY
    > model (`MonetaryFacts` — ONE snapshot for editing and recognition), §2023:15.94.4's error positions ordinal in the
    > original argument. **Determinations (documented per §2023:4.2.7):**
    > `currency_symbol` = the .NET culture's currency symbol and is what an EDIT emits (recognition also matches the
@@ -118,7 +118,7 @@ reallocated.
    > alphabetic under a classification locale** — §2023:8.8.4.4.4 GR3 b2 (no locale) lists "space" explicitly, b1 (a locale
    > in effect) names only the characters LC_CTYPE identifies as alphabetic, and POSIX `alpha` excludes space; so
    > `"ab cd" IS ALPHABETIC` is TRUE without a classification and FALSE under one (golden
-   > `2002/pb64t5_character_classification`). (c) **A class condition's alphabet-name-1 shall not be a LOCALE
+   > `conformance:cases/8.8.4.4-Simple-class-condition/pb64t5_character_classification`). (c) **A class condition's alphabet-name-1 shall not be a LOCALE
    > alphabet** (§2023:8.8.4.4.3 SR2 — COBOL1669 `locale-alphabet-not-a-charset`, for an alphabet of either class): a
    > LOCALE alphabet defines a collating sequence only (§2023:12.3.7.4 GR7 Table 6), so the "class test specifying an
    > alphabet-name that is associated with a locale" that GR7 b) mentions is a reference the standard's own SR2
@@ -126,7 +126,7 @@ reallocated.
    > availability is a run-time property) and every operation that requires it — a class test, a case function without
    > a phrase — raises **`EC-LOCALE-MISSING`** at use through the ONE §2023:8.2.1 gate (`LocaleFacts.Require`; an available
    > locale without culture data for LC_CTYPE raises `EC-LOCALE-INVALID` the same way), the coded character set's
-   > behavior standing when checking is off (§2023:14.6.13.1.3 #8 — golden `2002/pb64t5_classification_unavailable`);
+   > behavior standing when checking is off (§2023:14.6.13.1.3 #8 — golden `conformance:cases/8.8.4.4-Simple-class-condition/pb64t5_classification_unavailable`);
    > `EC-LOCALE-INVALID` checking therefore rides every statement of a module with a classification. The construct
    > rows `character-classification-2002` / `case-function-locale-phrase-2014` gate the clause at 2002 and the phrase at 2014 (the printed 2002 formats of UPPER-CASE / LOWER-CASE carry no phrase).
 
@@ -150,7 +150,7 @@ reallocated.
    > (GR21), `EC-LOCALE-INCOMPATIBLE` (§2023:8.8.4.2.11, L6) and `EC-LOCALE-INVALID` (§2023:8.2.1, the LOCALE functions)
    > — each checking-gated per §2023:14.6.13.1.1, fatal per §2023:14.6.13.1.6's table, observed by the goldens
    > the suite tests `pb64t1_*` / `pb64t4_*` (`conformance-suite/cases/`). `EC-LOCALE-SIZE` is RAISED (§2023:13.18.40.5 GR14 b — the ONE raise site is `CobolLocaleEdit.Format`,
-   > observed by `2002/pb64t6_locale_size_ec`, both silent arms pinned);
+   > observed by `conformance:cases/13.18.40.5-Editing-rules/pb64t6_locale_size_ec`, both silent arms pinned);
    > `EC-LOCALE-IMP` is reserved. The construct rows
    > `special-names-locale-2002`, `set-locale-2002`, `set-save-locale-2002` gate the three at the 2002 edition.
 

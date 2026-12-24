@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/IO/SortKeyColumns.cs#Compare; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#SortAddFileKeys; src/WiseOwl.Cobol.Runtime/IO/SortKeyColumns.cs#Operand",
  "test-ref": "conformance:cases/14.8.36@2002-SORT-STATEMENT/g2-sort-key-significance; conformance:cases/XI.4.4@1985-SORT-STATEMENT/g85_f27_04; conformance:cases/14.9.40-SORT/GR-14_9_40_4-8; conformance:cases/14.9.40-SORT/pb8480_sort_merge_national_numeric_key; conformance:cases/14.6.13.2-Incompatible-data/pb8480_national_numeric_sort_key_checked",
- "notes": "Arms a ascending lower first, b descending higher first, c tie goes to the next key: each changes the F1/F2 lines of g2-sort-key-significance; comparison as a relation condition (signed numeric, algebraic) in g85_f27_04. Widen to 2014: g2-sort-key-significance, g85_f27_04, GR-14_9_40_4-8."
+ "notes": "Arms a ascending lower first, b descending higher first, c tie goes to the next key: each changes the F1/F2 lines of g2-sort-key-significance; comparison as a relation condition (signed numeric, algebraic) in g85_f27_04."
 }

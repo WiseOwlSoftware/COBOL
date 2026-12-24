@@ -222,6 +222,7 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
+- **D-COUNTER-REGISTERS** (determination): The counter registers' declared description — LINAGE-COUNTER, PAGE-COUNTER, LINE-COUNTER
 - **D-FNUSE** (determination): a numeric, integer, index or boolean function-identifier is not "described … as usage display or national", so it is no STRING character operand, no INSPECT identifier-n and no numeric integer…
 - **D-INIT85** (determination): when INITIALIZE identifies identifier-1's subscripts and reference modifier
 - **D-INS1** (Annex A.2, undefined): an INSPECT TALLYING counter in the storage of identifier-1, a pattern or a delimiter ([§2023:14.9.22.4 GR13](../../../../standard/2023/clause-14-9-22/#14-9-22-4-gr13), [§2014:14.9.21.3 GR13](../../../../standard/2014/clause-14-9-21/#14-9-21-3-gr13), Annex A.2 item 21 d) in both editions)
@@ -369,12 +370,13 @@ AC"XEYXFYZX#AB"D
 ## Proven by
 
 <!-- generated:proven-by -->
-42 conformance-suite test(s) name a rule of this entry in their header:
+44 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.22-INSPECT/pb1907_inspect_converting_overlap`
 - `conformance-suite/cases/14.9.22-INSPECT/pb1907_inspect_replacing_overlap`
 - `conformance-suite/cases/14.9.22-INSPECT/pb8183_inspect_unsigned_as_alphanumeric`
 - `conformance-suite/cases/14.9.22-INSPECT/pb8184_inspect_signed_separate_characters`
+- `conformance-suite/cases/14.9.22-INSPECT/suite14_inspect_converting_signed_operand`
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/1985-FMT-VI_6_18_2`
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/1985-GR-VI_6_18_4-1`
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/1985-GR-VI_6_18_4-12`
@@ -412,5 +414,6 @@ AC"XEYXFYZX#AB"D
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/pb5859-inspect-tallying-whole-counter`
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/pb7030_inspect_tallying_replacing_85`
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/pb7198_inspect_replacing_before_and_after_85`
+- `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/suite85_inspect_shared_storage`
 - `conformance-suite/wiseowl/cases/14.9.22-INSPECT/pb8184_inspect_overpunched_sign`
 <!-- /generated:proven-by -->

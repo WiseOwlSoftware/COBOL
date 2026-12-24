@@ -3,6 +3,6 @@
  "rule-digest": "c4db1fec9704",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolWords.g4#cobolWord; src/WiseOwl.Cobol.Editions/ContextSensitiveWords.Table.cs#ContextSensitiveWords.Entries; src/WiseOwl.Cobol.Editions/ContextSensitiveWords.cs#ContextSensitiveWords.Find",
- "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-SR-8_10-T1_40-2",
- "notes": "§2014:8.10: a context-sensitive word is a keyword where the general format permits it, otherwise a user-defined word. Arms: user word (01 PREVIOUS; reserving it would refuse the declaration); keyword in READ (READ F1 PREVIOUS RECORD yields XA; losing the keyword breaks the compile)."
+ "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-SR-8_10-T1_40-2; conformance:cases/8.10-Context-sensitive-words/suite14_context_sensitive_words_as_names",
+ "notes": "§2014:8.10: a context-sensitive word is a keyword where the general format permits it, otherwise a user-defined word. Arms: user word (01 PREVIOUS; reserving it would refuse the declaration); keyword in READ (READ F1 PREVIOUS RECORD yields XA; losing the keyword breaks the compile). Also suite14_context_sensitive_words_as_names."
 }

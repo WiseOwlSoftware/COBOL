@@ -21,10 +21,6 @@
         "reason": "A numeric literal in the VALUE clause of a numeric-edited item is COBOL-2023's alone, so the rule has no number in an earlier edition; its own edition gate refuses it beside this message.",
         "witness": "pb97-value-edited-truncation"
       },
-      "COBOL1915": {
-        "reason": "The zero-length literal starts in COBOL-2014, so the rule has no number in COBOL-2002; the literal's own edition gate refuses it beside this message.",
-        "witness": "pb348-release-from-zero-length-literal"
-      },
       "COBOL1946": {
         "reason": "A table of dynamic capacity starts in COBOL-2014, so the rule has no number in COBOL-2002; the OCCURS DYNAMIC clause's own edition gate refuses it beside this message.",
         "witness": "pb505-table-value-dynamic-span-levels"

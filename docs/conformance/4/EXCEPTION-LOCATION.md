@@ -10,6 +10,6 @@ order: 26
 > COPY-incorporated library text it is the copybook's file name (no directory) followed by the line in parentheses
 > (`PB82LOC; ; pb82loc_proc.cpy(2)`), the same `file(line)` shape the compiler's own diagnostics print. The
 > clause's NOTE disclaims stability across compilations; WiseOwl COBOL's value is stable for one compiler version and
-> one set of source files. Pinned by `2023/pb63_exception_location_procedure_field` (no COPY) and
-> `2023/pb82_exception_location_source_line` (a COPY, a REPLACE and a continuation before each RAISE; a RAISE
+> one set of source files. Pinned by `conformance:cases/15.30.3-Returned-value-rules/pb63_exception_location_procedure_field` (no COPY) and
+> `conformance:cases/15.30.3-Returned-value-rules/pb82_exception_location_source_line` (a COPY, a REPLACE and a continuation before each RAISE; a RAISE
 > inside a procedure copybook).

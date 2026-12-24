@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Initiate; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#ReportFileModeError; src/WiseOwl.Cobol.Runtime/IO/OpenModeMachine.cs#OpenModeIfOpen",
  "test-ref": "conformance:cases/14.8.26@2002-OPEN-STATEMENT/g2002_open_report_before_initiate",
- "notes": "INITIATE before OPEN takes no action and raises EC-REPORT-FILE-MODE; after OPEN it succeeds. Widen to 2014."
+ "notes": "INITIATE before OPEN takes no action and raises EC-REPORT-FILE-MODE; after OPEN it succeeds."
 }

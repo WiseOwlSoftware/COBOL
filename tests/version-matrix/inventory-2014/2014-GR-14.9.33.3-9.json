@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/WriteEmitter.cs#EmitRewrite; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindRewrite",
  "test-ref": "conformance:cases/14.8.33@2002-REWRITE-STATEMENT/2002-GR-14_8_33_3-9",
- "notes": "identifier-1 still displays NEWDATA123 after REWRITE FROM (widen)."
+ "notes": "identifier-1 still displays NEWDATA123 after REWRITE FROM ."
 }

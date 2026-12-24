@@ -189,7 +189,7 @@ internal static class ProcedureHeaderBinder
                     continue;   // conformant — keep the flag. A RETURNING item (SR3b) takes the ACTIVATOR's receiver length at
                                 // activation entry (§2023:13.18.2.4 GR1b; ActivatedFormalEmitter.EmitCallMethod, OoSignatureNodes).
             }
-            root.IsAnyLength = false;
+            root.RefuseLengthClause();
         }
     }
 }

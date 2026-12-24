@@ -5,6 +5,7 @@
  "display": "the LOCAL-STORAGE SECTION",
  "diagnosticCode": "COBOL0900",
  "citation": "ISO §2023:13.6 / §2023:13.6.4 GR1 / §2023:14.6.2.3.2",
+ "citation2002": "ISO §2002:13.5; §2002:13.5.3 GR1; §2002:14.5.2.1.2.1",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

@@ -316,10 +316,30 @@ def defined_in(term: str, clauses: Clauses, skip: str) -> str | None:
     return None
 
 
+def definitions_lines(clauses: Clauses, clause: str) -> dict[str, str]:
+    """An ISO 2014-style definitions clause: a numbered entry per term, `<clause>.<n>` alone on its line, the term (and each
+    synonym, separated by semicolons) on the next, the definition the lines after it, its domain (if any) in angle brackets."""
+    out: dict[str, str] = {}
+    body = "\n".join(clauses.own[c] for c in clauses.order if c == clause or c.startswith(clause + "."))
+    lines = [html.unescape(ln).strip().rstrip("\\").strip() for ln in body.splitlines() if not ln.startswith("## Page")]
+    starts = [i for i, ln in enumerate(lines) if re.fullmatch(rf"{re.escape(clause)}\.\d+", ln)]
+    for i, end in zip(starts, [*starts[1:], len(lines)]):
+        names, rest = lines[i + 1], " ".join(lines[i + 2:end])
+        d = _DOMAIN_2023.match(rest)
+        for name in names.split(";"):
+            out.setdefault(term_key(name, d.group(1) if d else ""), term_words(d.group(2) if d else rest))
+    return out
+
+
+#: How a newer edition prints its definitions clause: the table's `definitions.newer-form` (absent: 2023's bold terms).
+DEFINITION_FORMS: dict[str, Callable[[Clauses, str], dict[str, str]]] = {"bold": definitions_newer, "numbered-lines": definitions_lines}
+
+
 def definition_map(older: Clauses, newer: Clauses, where: dict[str, str]) -> dict[str, Any]:
-    d_old, d_new = definitions_older(older, where["older"]), definitions_newer(newer, where["newer"])
-    changed = sorted(t for t in set(d_old) & set(d_new) if d_old[t] not in d_new[t] and d_new[t] not in d_old[t])
-    dropped = sorted(set(d_old) - set(d_new))
+    d_old, d_new = definitions_older(older, where["older"]), DEFINITION_FORMS[where.get("newer-form", "bold")](newer, where["newer"])
+    same = set(where.get("same", {}))   # the terms the table judges to mean the same in both wordings, each with its why
+    changed = sorted(t for t in set(d_old) & set(d_new) - same if d_old[t] not in d_new[t] and d_new[t] not in d_old[t])
+    dropped = sorted(set(d_old) - set(d_new) - same)
     return {"older-terms": len(d_old), "newer-terms": len(d_new),
             "changed": {t: {"older": d_old[t], "newer": d_new[t]} for t in changed},
             "dropped": {t: {"older": d_old[t], "defined-in": defined_in(base_of(t), newer, where["newer"])} for t in dropped}}
@@ -362,9 +382,18 @@ class Screen:
 
     @classmethod
     def of(cls, year: int, table: dict[str, Any] | None = None) -> "Screen":
+        """The screen of the lineage's pairs of `year`: its candidate pairs with the next linked held edition's rules."""
         ed = edition(year)
         if ed.next_held is None:
             raise SystemExit(f"lineage_screen: {year} is the newest held edition; it has no candidate pairs to screen")
+        return cls.between(year, ed.next_held, json.loads(lineage.candidates_path(year).read_text(encoding="utf-8"))["pairs"],
+                           table if table is not None else load_table(year), labels(year))
+
+    @classmethod
+    def between(cls, year: int, newer_year: int, pairs: list[dict[str, Any]], table: dict[str, Any],
+                labelled: dict[str, str] | None = None) -> "Screen":
+        """The screen of `pairs` between two held editions, each read from its own catalog and transcription."""
+        ed = edition(year)
         loaded: dict[int, Clauses] = {}
         texts: dict[int, str] = {}
 
@@ -382,12 +411,9 @@ class Screen:
             return texts[y]
 
         facts = json.loads((REPO / FACTS).read_text(encoding="utf-8"))["dialectBehaviors"]
-        return cls(year, ed.next_held, {r["id"]: r for r in ed.rules()},
-                   {r["id"]: r for r in edition(ed.next_held).rules()},
-                   json.loads(lineage.candidates_path(year).read_text(encoding="utf-8"))["pairs"],
-                   table if table is not None else load_table(year),
-                   [p.split(":", 1)[1] for p in ed.outside().get("pending-clauses", [])], clauses, transcription, facts,
-                   labels(year))
+        return cls(year, newer_year, {r["id"]: r for r in ed.rules()}, {r["id"]: r for r in edition(newer_year).rules()},
+                   pairs, table, [p.split(":", 1)[1] for p in ed.outside().get("pending-clauses", [])], clauses, transcription,
+                   facts, labelled or {})
 
 
 def load_table(year: int) -> dict[str, Any]:
@@ -444,13 +470,13 @@ def _absent_from(s: Screen, p: dict[str, Any]) -> Marks:
 
 def _definitions(s: Screen, p: dict[str, Any]) -> Marks:
     """The rule uses a term of the older definitions clause the newer one defines otherwise (`changed`) or not at all
-    (`dropped`, with where the newer text now defines it, if anywhere)."""
+    (`dropped`, with where the newer text now defines it, if anywhere). With `plurals`, a term in the plural is its use too."""
     terms = s.definitions[p["which"]]
     use = [t for t in terms if len(base_of(t)) > p.get("min-length", 3)]
     out = {}
     for x in s.pairs:
         text = f" {term_words(s.rules[x['rule-id']]['text'])} "
-        if hit := sorted(t for t in use if f" {base_of(t)} " in text):
+        if hit := sorted(t for t in use if f" {base_of(t)} " in text or p.get("plurals") and f" {base_of(t)}s " in text):
             if p["which"] == "dropped":
                 hit = [f"{t} (newer: {terms[t]['defined-in'] or 'undefined'})" for t in hit]
             out[x["rule-id"]] = "; ".join(hit)

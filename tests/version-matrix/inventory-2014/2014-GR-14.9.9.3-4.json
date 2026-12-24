@@ -3,6 +3,6 @@
  "rule-digest": "8250abbb467d",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#Delete",
- "test-ref": "conformance:cases/14.9.10-DELETE/GR-14_9_10_4-4; conformance:cases/14.8.9@2002-DELETE-STATEMENT/2002-GR-14_8_9_3-11; conformance:cases/14.8.9@2002-DELETE-STATEMENT/g2del01_record_format_phrases",
- "notes": "Arms: relative dynamic delete by relative key (DEL2 OK, READ2 MISSING), random access (g2del01 D9), absent record is invalid key (DEL5 INVALID, D10 INV 23). Widen to 2014: GR-14_9_10_4-4 (accept {from: 2023}); 2002-GR-14_8_9_3-11 (accept [2002])."
+ "test-ref": "conformance:cases/14.9.10-DELETE/GR-14_9_10_4-4; conformance:cases/14.8.9@2002-DELETE-STATEMENT/2002-GR-14_8_9_3-11; conformance:cases/14.8.9@2002-DELETE-STATEMENT/g2del01_record_format_phrases; conformance:cases/14.9.10-DELETE/pb4539_relative_delete_rewrite_empty_slot_23; conformance:cases/14.9.35-REWRITE/pb4597_relative_key_zero_23",
+ "notes": "Arms: relative dynamic delete by relative key (DEL2 OK, READ2 MISSING), random access (g2del01 D9), absent record is invalid key (DEL5 INVALID, D10 INV 23). 2002-GR-14_8_9_3-11 (accept [2002])."
 }

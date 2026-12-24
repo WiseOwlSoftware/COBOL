@@ -13,13 +13,13 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// the same five emit sites.
 ///
 /// <para>The SIZE half is measured by goldens at the editions where its receiver exists
-/// (85/pb426_alnum_sender_31_character_cap, 2002/pb426_alnum_sender_31_digit_receiver) and by the per-edition
+/// (conformance:wiseowl/cases/14.9.25-MOVE/pb426_alnum_sender_31_character_cap, conformance:cases/14.9.25-MOVE/pb426_alnum_sender_31_digit_receiver) and by the per-edition
 /// sweep below, which is what proves the rule is not accidentally gated — the standard states it identically at
 /// all four editions, and the wrap it replaced was measured at all four.</para>
 ///
 /// <para>The RAISE half can only live here: EC-DATA-INCOMPATIBLE is fatal (§2023:14.6.13.1.6 Table 13), so the run
 /// unit terminates abnormally and no <c>.out</c> file can record it. Its positive control — checking ON, all-digit
-/// content, nothing raised — is 2002/pb426_alnum_sender_data_incompatible, so the raise is never pinned by a test
+/// content, nothing raised — is conformance:cases/14.9.25-MOVE/pb426_alnum_sender_data_incompatible, so the raise is never pinned by a test
 /// that has only ever seen the failing case.</para>
 /// </summary>
 public sealed class MoveAlphanumericSenderTests

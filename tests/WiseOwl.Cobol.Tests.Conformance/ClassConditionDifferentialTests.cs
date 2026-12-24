@@ -44,7 +44,7 @@ public sealed class ClassConditionDifferentialTests
     // (CLAUDE.md rule 1), and the case now lives where a rejection belongs:
     // conformance-suite/cases/8.8.4.4-Simple-class-condition/pb571-class-alphabetic-on-numeric (COBOL0844, every edition).
     // The admission side — the same operand with an ALPHABET-NAME, which SR4 does NOT name — is
-    // 85/pb571_class_condition_one_table's F line.
+    // conformance:cases/8.8.4.4-Simple-class-condition/pb571_class_condition_one_table's F line.
     [InlineData("01 X PIC X(3) VALUE \"ABC\".", "    IF X IS ALPHABETIC-UPPER DISPLAY \"UP\" ELSE DISPLAY \"NO\" END-IF.")]
     [InlineData("01 X PIC X(3) VALUE \"abc\".", "    IF X IS ALPHABETIC-UPPER DISPLAY \"UP\" ELSE DISPLAY \"NO\" END-IF.")]
     [InlineData("01 X PIC X(3) VALUE \"abc\".", "    IF X IS ALPHABETIC-LOWER DISPLAY \"LO\" ELSE DISPLAY \"NO\" END-IF.")]

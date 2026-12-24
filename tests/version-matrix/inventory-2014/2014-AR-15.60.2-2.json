@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#ModScaled; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Dec.cs#ModDec",
  "test-ref": "conformance:cases/15.2@2002-ARGUMENTS/pb5575-std-arith-argument-rules; conformance:cases/15.64.3-Argument-rules/l1_mod_rem_zero_divisor",
- "notes": "§2014:15.60.2 AR2. Arms: zero argument-2 on the native and standard-decimal carriers raises EC-ARGUMENT-FUNCTION (l1_mod_rem_zero_divisor); zero computed in the 32-digit standard model (pb5575 RAISED). Widen l1_mod_rem_zero_divisor to 2014."
+ "notes": "§2014:15.60.2 AR2. Arms: zero argument-2 on the native and standard-decimal carriers raises EC-ARGUMENT-FUNCTION (l1_mod_rem_zero_divisor); zero computed in the 32-digit standard model (pb5575 RAISED)."
 }

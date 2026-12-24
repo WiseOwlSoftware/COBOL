@@ -41,7 +41,7 @@ internal sealed class ExpandTypesPass(Core.ProgramUnitContext program) : IDescri
     public void CompleteAhead(DataBinder binder, DataItem subtree)
     {
         foreach (var typed in DataItem.SelfAndDescendantsOf(subtree).Where(i => i.TypeRefName is not null).ToList()) binder.Expansion.ExpandType(typed);
-        foreach (var sameAs in DataItem.SelfAndDescendantsOf(subtree).Where(i => i.SameAs is not null).ToList()) binder.Expansion.ExpandSameAs(sameAs, []);
+        foreach (var sameAs in DataItem.SelfAndDescendantsOf(subtree).Where(i => i.SameAs is not null).ToList()) binder.Expansion.ExpandSameAs(sameAs);
         DataBinder.InheritSynchronizedFromGroups(subtree);
     }
 
@@ -80,7 +80,7 @@ internal sealed class ExpandTypesPass(Core.ProgramUnitContext program) : IDescri
         // data description identified by data-name-1 had been coded in place"). Chains (a target with its own
         // pending SAME AS) recurse inside ExpandSameAs; cycles are the §2023:13.18.49.3 SR3 rejection.
         foreach (var item in binder.AllItems().Where(i => i.SameAs is not null).ToList())
-            binder.Expansion.ExpandSameAs(item, []);
+            binder.Expansion.ExpandSameAs(item);
         // §2023:13.18.55.4 GR1 over the composed storage forest — a TYPE subject or SAME AS subject that writes the clause
         // reaches the leaves it copied (DataBinder.SynchronizedClause.cs; the templates took it in ExpandTemplate).
         foreach (var root in binder.State.Forest.Roots) binder.CompleteSynchronized(root);

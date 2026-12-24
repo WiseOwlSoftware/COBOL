@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/IO/StartKeyLength.cs#TryCompareLength; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Start; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitStart",
  "test-ref": "conformance:cases/14.9.41-START/GR-14_9_41_4-14; conformance:cases/9.1.13.5-Invalid-key-condition-with-unsuccessful-completion/pb357_start_length_not_integer; conformance:cases/14.9.41-START/start-length-standard-sdidi-amount",
- "notes": "Arms: zero and longer than the key (GR-14_9_41_4-14), non-integer and very large (pb357), negative (start-length-standard-sdidi-amount T4; accept 2002 only, ran MATCH at 2014, needs widening). §2014:14.9.37.3 GR14."
+ "notes": "Arms: zero and longer than the key (GR-14_9_41_4-14), non-integer and very large (pb357), negative (start-length-standard-sdidi-amount T4; accept 2002 only, ran MATCH at 2014). §2014:14.9.37.3 GR14."
 }
