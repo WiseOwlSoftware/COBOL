@@ -325,14 +325,19 @@ internal static class OoExpansion
             asPhrase is null ? word
             : ExternalizedName.Peek(asPhrase, k => PreBindConstants.Identify(k, inputs.Variables), edition.DialectLevel) ?? word;
 
-        // The externalized name the actual parameter `word` of an EXPANDS phrase stands for in the paragraph that declares it: its
-        // specifier's literal, else the externalized name of the group's definition of that name, else the word (an expansion's, or a class
-        // the external repository holds). An expansion's own word is never a definition's name.
+        // The externalized name the actual parameter `word` of an EXPANDS phrase stands for in the paragraph that declares it: the one its
+        // specifier states, when a class or interface has it, else that of the definition that declares the word, in the group or in the
+        // external repository (determination D-R3, RepositoryNameRule), else the word, which nothing answers. An expansion's own word is
+        // never a definition's name.
         string ActualIdentity(IReadOnlyList<Core.RepositoryEntryContext> paragraph, string word)
         {
             var specifier = ExpansionNames.SpecifierDeclaring(paragraph, word);
             if (specifier?.externalizedNamePhrase() is { } asPhrase) return SkeletonIdentity(asPhrase, word);
-            return specifier?.expandsPhrase() is null ? names.WrittenIdentity(word) ?? word : word;
+            if (specifier is null || specifier.expandsPhrase() is not null) return word;
+            var family = specifier.INTERFACE() is not null ? RepositoryFamily.Interface : RepositoryFamily.Class;
+            return RepositoryNameRule.Answer(byLiteral: false,
+                () => names.WritesIdentity(word) || importer?.Publishes(family, word, specifier) == true ? word : null,
+                () => names.WrittenIdentity(word) ?? importer?.IdentityOfWord(family, word, specifier)) ?? word;
         }
 
         // The parameterized definition an EXPANDS entry would give its own name to: the one that has the externalized name the entry
@@ -376,10 +381,18 @@ internal static class OoExpansion
                 }
 
             string gr = ExpandsCitations.Expansion(edition.Edition, isInterface);
-            // The target is the definition its own specifier names: by the specifier's literal when it writes one (GR2).
-            var targetAs = ExpansionNames.SpecifierDeclaring(paragraph, target, specifierOnly: true, isInterface: isInterface)?.externalizedNamePhrase();
-            var sk = names.SpecifiedSkeleton(target, targetAs is null ? null : SkeletonIdentity(targetAs, target));
-            var usable = sk is not null && sk.IsInterface == isInterface ? sk : ImportedSkeleton(targetWord, isInterface, paragraph);
+            // The target is the definition its own specifier names (determination D-R3, RepositoryNameRule), of the kind that expands it.
+            var targetSpecifier = ExpansionNames.SpecifierDeclaring(paragraph, target, specifierOnly: true, isInterface: isInterface);
+            var targetAs = targetSpecifier?.externalizedNamePhrase();
+            string targetIdentity = SkeletonIdentity(targetAs, target);
+            var sk = names.SpecifiedSkeleton(target, targetAs is null ? null : targetIdentity);
+            Skeleton? OfKind(Skeleton? found) => found is not null && found.IsInterface == isInterface ? found : null;
+            var usable = RepositoryNameRule.Answer(targetAs is not null,
+                () => OfKind(names.SkeletonExternalized(targetIdentity)) ?? ImportedSkeleton(targetWord, targetSpecifier, targetIdentity, isInterface),
+                () => OfKind(names.WrittenSkeleton(targetWord))
+                    ?? (targetSpecifier is not null && importer?.IdentityOfWord(isInterface ? RepositoryFamily.ParameterizedInterface : RepositoryFamily.ParameterizedClass,
+                            target, targetSpecifier) is { } identityOfWord
+                        ? ImportedSkeleton(targetWord, targetSpecifier, identityOfWord, isInterface) : null));
             if (usable is null)
             {
                 bool isPlain = names.DeclaresDefinition(target, isInterface);
@@ -390,7 +403,7 @@ internal static class OoExpansion
                           + $"{(isInterface ? "an interface-specifier expands a parameterized interface" : "a class-specifier expands a parameterized class")}"
                         : isPlain ? $"it has no USING clause, so there is no formal parameter to replace"
                         : targetAs is null ? "no definition of that name is in this compilation group"
-                        : $"its specifier names \"{SkeletonIdentity(targetAs, target)}\", and no parameterized definition of this compilation group has that externalized name")
+                        : $"its specifier names \"{targetIdentity}\", and no parameterized definition of this compilation group has that externalized name")
                     + $" ({gr})");
                 return null;
             }
@@ -439,16 +452,14 @@ internal static class OoExpansion
         }
 
         // A parameterized definition another group published (ISO §2023:12.3.8.3 SR4 / SR6 b): the class-specifier or interface-specifier
-        // of the EXPANDS target names it by identity, and a definition of this group wins a tie as everywhere (§2023:8.4). Re-lexed from the
+        // of the EXPANDS target names it, under the externalized name `identity`, and a definition of this group wins a tie as everywhere
+        // (DESIGN-external-repository §8.4). Re-lexed from the
         // text it recorded, under the edition and words map it recorded, so the expansion is made from the definition that was
         // published and not from this group's reading of the same words.
-        Skeleton? ImportedSkeleton(ParserRuleContext targetWord, bool isInterface, IReadOnlyList<Core.RepositoryEntryContext> paragraph)
+        Skeleton? ImportedSkeleton(ParserRuleContext targetWord, Core.RepositoryEntryContext? specifier, string identity, bool isInterface)
         {
             string target = targetWord.GetText();
-            if (importer is null || names.DeclaresDefinition(target, isInterface)) return null;
-            var specifier = ExpansionNames.SpecifierDeclaring(paragraph, target, specifierOnly: true, isInterface: isInterface);
-            if (specifier is null) return null;
-            string identity = SkeletonIdentity(specifier.externalizedNamePhrase(), target);
+            if (importer is null || specifier is null || names.DeclaresDefinition(target, isInterface)) return null;
             if (names.ImportedSkeleton(targetWord, identity) is { } known) return known.IsInterface == isInterface ? known : null;
             if (importer.Skeleton(identity, isInterface) is not { } found) return null;
             using var _ = edition.At(specifier);

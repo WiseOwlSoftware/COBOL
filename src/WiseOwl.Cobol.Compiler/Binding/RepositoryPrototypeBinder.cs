@@ -3,7 +3,6 @@
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Compiler.Binding.Repository;
-using WiseOwl.Cobol.Editions.Diagnostics;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
@@ -28,8 +27,9 @@ internal static class RepositoryPrototypeBinder
     /// <item>every §2023:12.3.8.2 program-specifier visible to the element (its own and its container's; for a CLASS's OBJECT or
     /// FACTORY forest, the class-level REPOSITORY, which §2023:12.3.4 GR1 applies to every method), resolved
     /// through GR10 by <paramref name="repository"/> AS OF <paramref name="position"/>: a definition specified LATER in the group
-    /// is not a) and takes the element down to b) / c), c) being the external repository's entry; a specifier
-    /// none answers is REPO-1 and is not registered;</item>
+    /// is not a) and takes the element down to b) / c), c) being the external repository's entry; a specifier without a literal that
+    /// none of the three answers names the program that declares its word (SR14; determination D-R3); one nothing
+    /// answers is REPO-1 and is not registered;</item>
     /// <item>for a program <paramref name="unit"/>, its own name and every containing program definition's name, which §2023:8.4.6.8
     /// admits with no specifier at all, and which is also exactly what §2023:12.3.8.3 SR15 means by "references to
     /// program-prototype-name-1 are to the named program definition and this program-specifier is ignored": a self- or
@@ -49,17 +49,21 @@ internal static class RepositoryPrototypeBinder
             // reference's target.
             if (table.Prototypes.NamesContainingDefinition(word, function: false)) continue;
             // GR10 a) / b): the in-group definition SPECIFIED PREVIOUSLY, else the in-group program PROTOTYPE definition,
-            // supplies the details; c) the external repository entry that publishes the externalized name. None
-            // is REPO-1 (SR14), at the specifier, and registers no prototype: a CALL through it is COBOL1760.
+            // supplies the details; c) the external repository entry that publishes the externalized name; else, without a literal, the
+            // program the word alone names, whose own externalized name is what is called. None is REPO-1 (SR14), at the specifier,
+            // and registers no prototype: a CALL through it is COBOL1760.
             using var _ = data.Edition.At(spec.At);
-            if (repository.ResolveProgram(spec.ExternalizedName, position) is { } details)
-                resolved.Add((word, new ProgramPrototype(spec.Name, spec.ExternalizedName, details), spec));
+            if (repository.ResolveProgram(spec.Name, spec.ExternalizedName, spec.ByLiteral, position) is { } found)
+            {
+                resolved.Add((word, new ProgramPrototype(spec.Name, found.Answer.ExternalizedName, found.Answer), spec));
+                WarnShadowed(found, RepositoryFamily.Program, spec.Name, data.Edition);
+            }
             else
             {
-                repository.ReportUnanswered(spec.At, function: false, spec.Name, spec.ExternalizedName, spec.ByLiteral, data.Edition);
+                repository.ReportUnanswered(spec.At, RepositoryFamily.Program, spec.Name, spec.ExternalizedName, spec.ByLiteral, data.Edition);
                 // The refusal's route, for the CALL / CANCEL sentence: the external repository's finding
                 // suppresses REPO-1, so no SR14 refusal exists to cite. The fact is position-independent.
-                if (repository.External.Refused(RepositoryFamily.Program, spec.Name, spec.ExternalizedName))
+                if (repository.External.Refused(RepositoryFamily.Program, spec.ByLiteral ? null : spec.Name, spec.ExternalizedName))
                     table.Prototypes.RefuseProgramSpecifier(word, ProgramSpecifierRefusal.RepositoryFinding, spec.At);
             }
         }
@@ -69,7 +73,7 @@ internal static class RepositoryPrototypeBinder
         foreach (var u in BinderDriver.ContainingDefinitions(unit))
             if (!u.IsFunction)
                 resolved.Add((u.Name, new ProgramPrototype(u.Name, u.ExternalizedName,
-                    new ProgramAnswer(binders.SignatureOf(u), new GroupUnitOrigin(u))), u));
+                    new ProgramAnswer(u.ExternalizedName, binders.SignatureOf(u), new GroupUnitOrigin(u))), u));
         table.Prototypes.ProgramPrototypesResolved(resolved);
     }
 
@@ -108,17 +112,11 @@ internal static class RepositoryPrototypeBinder
                 // None of SR10's three alternatives, nor §2023:8.4.6.7's word for an entry without a literal, holds: REPO-1 at the specifier
                 // (DESIGN-external-repository §8.3), and the name is no function of the element.
                 resolved.Add((name, null));
-                repository.ReportUnanswered(specifier.At, function: true, name, specifier.ExternalizedName, specifier.ByLiteral, data.Edition);
+                repository.ReportUnanswered(specifier.At, RepositoryFamily.Function, name, specifier.ExternalizedName, specifier.ByLiteral, data.Edition);
                 continue;
             }
-            resolved.Add((name, found.Signature));
-            if (found.Shadowed is { } shadowed)
-                data.Edition.Warning(DiagnosticCatalog.FunctionWordNamesAnotherFunction,
-                    $"FUNCTION {name} activates the function externalized \"{found.Signature.Externalized}\" "
-                    + $"({data.Edition.Edition.CiteRuleFrom2002("§2002:12.2.7.3 GR11", "§2023:12.3.8.4 GR11", y2014: "§2014:12.3.7.3 GR11")} takes the details by externalized name), but {shadowed.Origin.Describe("function")} "
-                    + $"also has the user-function-name {name}: it is reachable only through a REPOSITORY entry "
-                    + $"FUNCTION {name} AS \"{shadowed.Signature.Externalized}\" "
-                    + $"({data.Edition.Edition.CiteRuleFrom2002("§2002:8.4.5.6", "§2023:8.4.6.7", y2014: "§2014:8.4.5.6")})");
+            resolved.Add((name, found.Answer.Signature with { Name = name }));
+            WarnShadowed(found, RepositoryFamily.Function, name, data.Edition);
         }
         // §2023:8.4.6.6's no-specifier leg: the containing function definition, i.e. the element's own when it is one.
         foreach (var u in BinderDriver.ContainingDefinitions(unit).Where(static u => u.IsFunction))
@@ -128,5 +126,14 @@ internal static class RepositoryPrototypeBinder
                 DefinitionCompiledHere: true) { Definition = u }));   // §2023:8.4.6.6: the element's own definition
         }
         table.Prototypes.FunctionPrototypesResolved(groupFunctions, resolved);
+    }
+
+    /// <summary>D-R3 step 3 (<see cref="RepositoryNameRule.ReportShadowed"/>), at the edition's current position.</summary>
+    private static void WarnShadowed<T>(RepositoryResolution<T> found, RepositoryFamily family, string word, EditionContext edition)
+        where T : class, IRepositoryAnswer
+    {
+        if (found.Shadowed is { } other)
+            RepositoryNameRule.ReportShadowed(family, word, found.Answer.ExternalizedName,
+                other.Origin.Describe(RepositoryIndexCache.KindWord(family)), other.ExternalizedName, edition);
     }
 }

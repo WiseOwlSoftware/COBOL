@@ -25,9 +25,10 @@ namespace WiseOwl.Cobol.Compiler.Binding.Repository;
 /// <see cref="Refused"/> says so, so the resolver does not add REPO-1. Each finding is reported once, at the specifier that
 /// first asked (every answer is cached).</item>
 /// <item><b>Zero cost when unused (§16).</b> Nothing is listed or opened until the first question; a group whose specifiers the
-/// group answers asks none, except that a FUNCTION specifier the group answers still asks for a shadow (D-R3 step 3), which
-/// opens only an entry of ANOTHER externalized name and reports nothing of it. The first question marks the compilation's
-/// input record (<see cref="Frontend.Common.CompilationInputs.ReadsRepository"/>).</item>
+/// group answers asks none, except for the look for a shadow (D-R3 step 3), which opens only an entry of ANOTHER externalized
+/// name and reports nothing of it. A question marks the compilation's input record
+/// (<see cref="Frontend.Common.CompilationInputs.ReadsRepository"/>); a quiet look at the output directory, which stands in when no
+/// place is named, marks it only when an entry there answers (<see cref="ByWord"/>, <see cref="Publishing"/>).</item>
 /// </list>
 /// The repository has no source order, so <c>position</c> is ignored (§8.0).
 /// <para>This type is the search and its caches: the locations, the by-name, by-word and answer caches, the load with its re-locate
@@ -44,10 +45,11 @@ internal sealed class RepositoryIndexCache : IRepositoryProvider
     private bool _consulted;
     private readonly Dictionary<(string Path, Guid Mvid), Loaded?> _loaded = [];
     private readonly Dictionary<(RepositoryFamily Family, string Name), Hit?> _byName = [];
-    private readonly Dictionary<(string Word, string? OtherThan), IReadOnlyList<Hit>> _byWord = [];
+    private readonly Dictionary<(RepositoryFamily Family, string Word, string? OtherThan), IReadOnlyList<Hit>> _byWord = [];
+    private readonly Dictionary<Location, IReadOnlyList<RepositoryEntry>> _listed = [];
     private readonly Dictionary<(RepositoryFamily Family, string Name), IReadOnlyList<string>> _reasons = [];
     private readonly HashSet<(RepositoryFamily Family, string Name)> _refused = [];
-    private readonly HashSet<string> _refusedWords = new(StringComparer.Ordinal);
+    private readonly HashSet<(RepositoryFamily Family, string Word)> _refusedWords = [];
     private readonly Dictionary<(string Path, RepositoryUnitKind Kind, string Name), Hit?> _answers = [];
 
     /// <param name="space">The search space.</param>
@@ -85,9 +87,6 @@ internal sealed class RepositoryIndexCache : IRepositoryProvider
     {
         public RepositoryFind Find(RepositoryUnitKind kind, string name, string? excluding) =>
             IsDirectory ? RepositoryLocator.Find(Path, kind, name, excluding) : RepositoryLocator.FindInFile(Path, kind, name);
-
-        public RepositoryFind ByWord(string word, string? excluding) =>
-            IsDirectory ? RepositoryLocator.FunctionByWord(Path, word, excluding) : RepositoryLocator.FunctionByWordInFile(Path, word);
 
         public IReadOnlyList<RepositoryEntry> FindAll(RepositoryUnitKind kind, string name, string? excluding) =>
             IsDirectory ? RepositoryLocator.FindAll(Path, kind, name, excluding) : RepositoryLocator.FindAllInFile(Path, kind, name);
@@ -138,21 +137,25 @@ internal sealed class RepositoryIndexCache : IRepositoryProvider
 
     /// <inheritdoc/>
     public ProgramAnswer? Program(string externalizedName, int position) =>
-        ByName(RepositoryFamily.Program, externalizedName) is { } hit ? new ProgramAnswer(hit.Signature, hit.Origin) : null;
+        ByName(RepositoryFamily.Program, externalizedName) is { } hit ? ProgramAnswerOf(hit) : null;
 
     /// <inheritdoc/>
     public FunctionAnswer? Function(string externalizedName, int position) =>
         ByName(RepositoryFamily.Function, externalizedName) is { } hit ? FunctionAnswerOf(hit) : null;
 
     /// <inheritdoc/>
-    public IEnumerable<FunctionAnswer> FunctionsByWord(string userFunctionName, int position, string? otherThan) =>
-        ByWord(userFunctionName, otherThan).Select(FunctionAnswerOf);
+    public IEnumerable<ProgramAnswer> ProgramsByWord(string word, int position, string? otherThan) =>
+        ByWord(RepositoryFamily.Program, word, otherThan).Select(ProgramAnswerOf);
 
-    /// <summary>True when the questions for a specifier — <paramref name="externalizedName"/> by name (D-R3 step 1) and, for a
-    /// function that no literal names, <paramref name="word"/> by word (step 2; null when it was not asked) — drew a finding of their own (REPO-3, -4, -5, -7, -8, -10, -11), so
+    /// <inheritdoc/>
+    public IEnumerable<FunctionAnswer> FunctionsByWord(string word, int position, string? otherThan) =>
+        ByWord(RepositoryFamily.Function, word, otherThan).Select(FunctionAnswerOf);
+
+    /// <summary>True when the questions for a specifier — <paramref name="externalizedName"/> by name (D-R3 step 1) and, for one
+    /// that writes no literal, <paramref name="word"/> by word (step 2; null when it was not asked) — drew a finding of their own (REPO-3, -4, -5, -7, -8, -10, -11), so
     /// the resolver reports no REPO-1 beside it.</summary>
     public bool Refused(RepositoryFamily family, string? word, string externalizedName) =>
-        RefusedByName(family, externalizedName) || (family == RepositoryFamily.Function && word is not null && _refusedWords.Contains(CobolNames.Fold(word)));
+        RefusedByName(family, externalizedName) || word is not null && _refusedWords.Contains(Key(family, word));
 
     /// <summary>True when the by-name question for <paramref name="externalizedName"/> drew a finding of its own.</summary>
     internal bool RefusedByName(RepositoryFamily family, string externalizedName) => _refused.Contains(Key(family, externalizedName));
@@ -184,7 +187,7 @@ internal sealed class RepositoryIndexCache : IRepositoryProvider
         foreach (var location in _locations)
         {
             if (!location.IsDirectory || _space.DirectoriesNamed) Consult();
-            foreach (var entry in location.Entries(_output))
+            foreach (var entry in Listed(location))
             {
                 if (!wanted(entry.Unit)) continue;
                 Consult();
@@ -198,6 +201,8 @@ internal sealed class RepositoryIndexCache : IRepositoryProvider
     }
 
     private static (RepositoryFamily, string) Key(RepositoryFamily family, string name) => (family, CobolNames.Fold(name));
+
+    private static ProgramAnswer ProgramAnswerOf(Hit hit) => new(hit.Record.ExternalizedName, hit.Signature, hit.Origin);
 
     private static FunctionAnswer FunctionAnswerOf(Hit hit) =>
         new(new UserFunctionSignature(hit.Record.Name, hit.Record.ExternalizedName, hit.Decoded!.Returning, hit.Decoded.Formals,
@@ -286,36 +291,51 @@ internal sealed class RepositoryIndexCache : IRepositoryProvider
         }
     }
 
-    /// <summary>D-R3's repository arms (§2023:8.3): every function — definition or prototype — whose recorded WORD is
-    /// <paramref name="word"/>, in search order, decoded.
+    /// <summary>Every unit <paramref name="location"/> publishes, the build this compilation replaces excluded: one listing for the word
+    /// searches and the comparison of the group (<see cref="Publishing"/>) together.</summary>
+    private IReadOnlyList<RepositoryEntry> Listed(Location location) =>
+        _listed.TryGetValue(location, out var entries) ? entries : _listed[location] = location.Entries(_output);
+
+    /// <summary>D-R3's repository arms (DESIGN-external-repository §8.3): every unit of <paramref name="family"/> whose recorded
+    /// WORD, the one its identification division declares, is <paramref name="word"/>, in search order: place by place, a
+    /// definition before a prototype, as the search by name has it. An expansion has none: its word belongs to the REPOSITORY
+    /// paragraph that made it (§2023:9.3.12), so another paragraph reaches it by its externalized name alone.
     /// <list type="bullet">
-    /// <item><paramref name="otherThan"/> null — step 2. A word is how a later-compiled unit names a function (§2023:8.4.6.7), so
-    /// the entry is the specifier's answer and one that cannot be read here is reported as the by-name search reports it.</item>
-    /// <item><paramref name="otherThan"/> set — step 3's shadow look, after GR11 selected the function externalized
-    /// <paramref name="otherThan"/>. An entry externalized <paramref name="otherThan"/> is that function again (or a stale copy of
-    /// it) and is skipped BEFORE it is opened; the rest are decoded quietly, because GR11 b) ignores what the repository holds
-    /// for a function the group answered, and an unreadable entry that merely might shadow it is no fault of this compilation.</item>
+    /// <item><paramref name="otherThan"/> null — step 2. The word is how a specifier without a literal names a unit whose
+    /// externalized name it does not write, so the entry is the specifier's answer and one that cannot be read here is reported as
+    /// the by-name search reports it.</item>
+    /// <item><paramref name="otherThan"/> set — step 3's shadow look, after step 1 selected the unit externalized
+    /// <paramref name="otherThan"/>. An entry externalized <paramref name="otherThan"/> is that unit again (or a stale copy of
+    /// it) and is skipped BEFORE it is opened; the rest are decoded quietly, because GR10 b) and GR11 b) ignore what the repository
+    /// holds for a unit the group answered, and an unreadable entry that merely might shadow it is no fault of this compilation.</item>
     /// </list></summary>
-    private IReadOnlyList<Hit> ByWord(string word, string? otherThan)
+    internal IReadOnlyList<Hit> ByWord(RepositoryFamily family, string word, string? otherThan)
     {
-        var key = (CobolNames.Fold(word), otherThan);
+        var key = (family, CobolNames.Fold(word), otherThan is null ? null : CobolNames.Fold(otherThan));
         if (_byWord.TryGetValue(key, out var cached)) return cached;
-        if (_locations.Count == 0) return _byWord[key] = [];
-        Consult();
         bool report = otherThan is null;
         var hits = new List<Hit>();
-        var seen = new HashSet<Guid>();
+        var seen = new HashSet<(Guid, RepositoryUnitKind, string)>();
         bool asked = false;   // the first entry in search order is the specifier's answer, as in ByName: only its faults are the specifier's
         foreach (var location in _locations)
         {
-            var find = location.ByWord(word, _output);
-            foreach (var entry in new[] { find.Entry, find.Collision is { } c ? RepositoryLocator.FunctionByWordInFile(c, word).Entry : null })
+            if (report || !location.IsDirectory || _space.DirectoriesNamed) Consult();
+            foreach (var kind in KindsOf(family))
             {
-                if (entry is null || (!report && ExternalizedNames.Same(entry.Unit.ExternalizedName, otherThan!)) || !seen.Add(entry.Mvid)) continue;
-                bool answer = report && !asked;
-                asked = true;
-                if (Answer(entry, answer) is { } hit) hits.Add(hit);
-                else if (answer) _refusedWords.Add(CobolNames.Fold(word));
+                if (kind == RepositoryUnitKind.Expansion) continue;
+                foreach (var entry in Listed(location))
+                {
+                    var unit = entry.Unit;
+                    if (unit.Kind != kind || !ExternalizedNames.Same(unit.Word, word)
+                        || !report && ExternalizedNames.Same(unit.ExternalizedName, otherThan!)
+                        || !seen.Add((entry.Mvid, kind, CobolNames.Fold(unit.ExternalizedName))))
+                        continue;
+                    Consult();
+                    bool answer = report && !asked;
+                    asked = true;
+                    if (Answer(entry, answer) is { } hit) hits.Add(hit);
+                    else if (answer) _refusedWords.Add(Key(family, word));
+                }
             }
         }
         return _byWord[key] = hits;

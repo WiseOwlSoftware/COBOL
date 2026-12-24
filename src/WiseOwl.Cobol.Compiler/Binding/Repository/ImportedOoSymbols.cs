@@ -52,9 +52,33 @@ internal sealed class ImportedOoSymbols(RepositoryIndexCache cache) : IOoImporte
     }
 
     /// <inheritdoc/>
-    public bool Refused(string identity, bool isInterface) =>
-        _cache.RefusedByName(isInterface ? RepositoryFamily.Interface : RepositoryFamily.Class, identity)
-        || _cache.RefusedByName(isInterface ? RepositoryFamily.ParameterizedInterface : RepositoryFamily.ParameterizedClass, identity);
+    public bool Publishes(RepositoryFamily family, string identity, Core.RepositoryEntryContext specifier)
+    {
+        using var _ = _cache.Edition.At(specifier);
+        return _cache.ByName(family, identity) is not null;
+    }
+
+    /// <inheritdoc/>
+    public string? IdentityOfWord(RepositoryFamily family, string word, Core.RepositoryEntryContext specifier)
+    {
+        using var _ = _cache.Edition.At(specifier);
+        return _cache.ByWord(family, word, otherThan: null) is [var hit, ..] ? hit.Record.ExternalizedName : null;
+    }
+
+    /// <inheritdoc/>
+    public (string Identity, string Description)? ShadowOfWord(RepositoryFamily family, string word, string otherThan) =>
+        _cache.ByWord(family, word, otherThan) is [var hit, ..]
+            ? (hit.Record.ExternalizedName, hit.Origin.Describe(RepositoryIndexCache.KindWord(family))) : null;
+
+    /// <inheritdoc/>
+    public bool Refused(string identity, string? word, bool isInterface) =>
+        RefusedIn(isInterface ? RepositoryFamily.Interface : RepositoryFamily.Class, identity, word)
+        || RefusedIn(isInterface ? RepositoryFamily.ParameterizedInterface : RepositoryFamily.ParameterizedClass, identity, word);
+
+    /// <summary>A question by name, one by word, or the import of the identity the word gave drew a finding.</summary>
+    private bool RefusedIn(RepositoryFamily family, string identity, string? word) =>
+        _cache.Refused(family, word, identity)
+        || word is not null && _cache.ByWord(family, word, otherThan: null) is [var hit, ..] && _cache.RefusedByName(family, hit.Record.ExternalizedName);
 
     /// <inheritdoc/>
     public string Searched(string identity, bool isInterface) =>

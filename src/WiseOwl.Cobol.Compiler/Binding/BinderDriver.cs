@@ -736,9 +736,9 @@ internal sealed class BinderDriver
         // is nonconforming source, and the search silently keeps the first definition and drops the
         // second — the shape §2023:8.3.2.2 exists to forbid.
         CheckDefinitionNameUniqueness(units, classes, session);
-        // The group tier's function units by word (§2023:8.4.6.7), the symbol table's (docs/rearchitecture/DESIGN-listing.md
+        // The group tier's program and function units by word (§2023:12.3.8.3 SR10, SR14), the symbol table's (docs/rearchitecture/DESIGN-listing.md
         // section 6.7.1, "Step 6b, remainder slice 5"): the same-word screen and the repository's word search both ask it.
-        var unitNames = new FunctionUnitNames(units);
+        var unitNames = new ProcedureUnitNames(units);
         CheckFunctionUnits(units, unitNames, session.Sources, session.Edition, session.Binders);
         // The compilation group's program and function units, the search space
         // §2023:12.3.8.4 GR10 / GR11 a) and b) name. Built once; each source element searches it AS OF ITS OWN POSITION.
@@ -1019,11 +1019,11 @@ internal sealed class BinderDriver
     /// <see cref="GroupRepositoryProvider.FunctionsVisibleAt"/> is its table). The §2023:14.2 procedure-division-header rule "The RETURNING phrase
     /// shall be specified in a function definition" (:23666) is checked HERE, once per unit — even an uncalled
     /// function without RETURNING is ill-formed — and so is the same-word duplicate (COBOL1508).</summary>
-    private static void CheckFunctionUnits(IReadOnlyList<BoundUnit> units, FunctionUnitNames unitNames, SourceMap sources,
+    private static void CheckFunctionUnits(IReadOnlyList<BoundUnit> units, ProcedureUnitNames unitNames, SourceMap sources,
         EditionContext edition, ElementBinders binders)
     {
         // The group's FUNCTION-ID units by name are DEFINITIONS (a real body) and PROTOTYPES (signature-only, §2023:11.5
-        // Format 2), each kind compared only with its own (FunctionUnitNames.EarlierOfSameWord). A prototype precedes all
+        // Format 2), each kind compared only with its own (ProcedureUnitNames.EarlierOfSameWord). A prototype precedes all
         // other units (§2023:10.6.2 SR1), so comparing across the kinds would false-report the FOLLOWING same-name definition as
         // a duplicate (1508).
         foreach (var u in units)

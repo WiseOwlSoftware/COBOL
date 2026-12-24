@@ -155,20 +155,6 @@ public static class RepositoryLocator
         return Answer(directory, f => RowOf(f, kind, name), reason, failure, excluding);
     }
 
-    /// <summary>Locate the user-defined function — a definition or a function prototype — whose user-defined WORD is
-    /// <paramref name="word"/> (§2023:8.3, the D-R3 word step: a function is reached by the word its FUNCTION-ID declares as well
-    /// as by its externalized name) in the directory index. The word rows of the <c>Units</c> index answer it; there is no
-    /// named file to try, because a file is named for an externalized name.</summary>
-    /// <param name="directory">The repository directory.</param>
-    /// <param name="word">The function's word as declared (compared by the Annex C fold).</param>
-    /// <param name="excluding">A file the lookup never answers from (<see cref="Find"/>'s).</param>
-    public static RepositoryFind FunctionByWord(string directory, string word, string? excluding = null)
-    {
-        string wanted = ExternalizedNames.Form(word);
-        if (wanted.Length == 0) return RepositoryFind.Miss(null);
-        return Answer(directory, f => WordRowOf(f, wanted), null, RepositoryReadFailure.None, excluding);
-    }
-
     /// <summary><see cref="Find"/> over ONE named assembly file instead of a directory (the compiler's <c>--reference</c>,
     /// DESIGN-external-repository §8.6): the file's index answers, or the miss carries why the file is no answer.</summary>
     /// <param name="path">The assembly file.</param>
@@ -183,15 +169,6 @@ public static class RepositoryLocator
         string name = ExternalizedNames.Form(externalizedName);
         return name.Length == 0 ? RepositoryFind.Miss(null)
             : InFile(path, f => RowOf(f, kind, name), $"the {kind.Words()} {name}", replacedBuild);
-    }
-
-    /// <summary><see cref="FunctionByWord"/> over ONE named assembly file (the compiler's <c>--reference</c>).</summary>
-    /// <param name="path">The assembly file.</param>
-    /// <param name="word">The function's word as declared (compared by the Annex C fold).</param>
-    public static RepositoryFind FunctionByWordInFile(string path, string word)
-    {
-        string wanted = ExternalizedNames.Form(word);
-        return wanted.Length == 0 ? RepositoryFind.Miss(null) : InFile(path, f => WordRowOf(f, wanted), $"a function named {wanted}");
     }
 
     /// <summary>The <c>*.dll</c> files of <paramref name="directory"/> the directory index skips for exceeding
@@ -248,16 +225,6 @@ public static class RepositoryLocator
         return null;
     }
 
-    /// <summary>The first function row — a definition or a function prototype, each of which a later-compiled unit may name by
-    /// the word it declares (§2023:8.4.6.7) — whose word is <paramref name="word"/>.</summary>
-    private static RepositoryUnitRow? WordRowOf(FileFacts file, string word)
-    {
-        foreach (RepositoryUnitRow unit in file.Units)
-            if (unit.Kind is RepositoryUnitKind.Function or RepositoryUnitKind.FunctionPrototype && ExternalizedNames.Same(unit.Word, word))
-                return unit;
-        return null;
-    }
-
     private static RepositoryEntry EntryOf(FileFacts file, RepositoryUnitRow row) =>
         new(file.Path, file.Mvid, file.SchemaVersion, file.RuntimeVersion, file.CallAbi, file.Registrar, row, file.AssemblyName, file.SignEncoding);
 
@@ -292,8 +259,8 @@ public static class RepositoryLocator
     }
 
     /// <summary>EVERY unit every entry of <paramref name="directory"/> publishes, one listing for them all: what a comparison of a whole
-    /// compilation group with the directory asks (DESIGN-external-repository §9.2), where one <see cref="FindAll"/> per unit would list
-    /// it again for each. In ordinal path order, then the order of each file's <c>Units</c> index; the same build twice listed once.</summary>
+    /// compilation group with the directory asks (DESIGN-external-repository §9.2), and the compiler's search by a unit's user-defined
+    /// WORD (<see cref="RepositoryUnitRow.Word"/>, determination D-R3), where one listing per unit would list it again for each. In ordinal path order, then the order of each file's <c>Units</c> index; the same build twice listed once.</summary>
     /// <param name="directory">The repository directory.</param>
     /// <param name="excluding">A file the lookup never answers from (<see cref="Find"/>'s).</param>
     public static IReadOnlyList<RepositoryEntry> Entries(string directory, string? excluding = null)

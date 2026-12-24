@@ -32,21 +32,21 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// times). A table that merges a prototype with a definition of the same WORD would drop the
 /// prototype's <c>AS literal-1</c> (§2023:11.5.4 GR2: literal-1 "is the name of the function prototype that is
 /// externalized to the operating environment") whenever a definition happens to share its word. The WORD has one
-/// job, for functions only: the candidates <see cref="FunctionsByWord"/> lists for D-R3 steps 2 and 3 (§2023:8.4.6.7), the units the
-/// group tier of the symbol table keys under the word (<see cref="FunctionUnitNames.FunctionsNamed"/>), read here in the rule's
-/// order.</para>
+/// job: the candidates <see cref="ProgramsByWord"/> and <see cref="FunctionsByWord"/> list for D-R3 steps 2 and 3
+/// (§2023:12.3.8.3 SR14, SR10), the units the group tier of the symbol table keys under the word
+/// (<see cref="ProcedureUnitNames.Named"/>), read here in the rule's order.</para>
 /// </summary>
 internal sealed class GroupRepositoryProvider : IRepositoryProvider
 {
     private readonly List<BoundUnit> _functions = [];
     private readonly List<BoundUnit> _programs = [];
     private readonly ElementBinders _binders;   // each unit's signature is its binder's linkage facts
-    private readonly FunctionUnitNames _unitNames;   // the group tier's function units by word: the one answer to which carry a word
+    private readonly ProcedureUnitNames _unitNames;   // the group tier's units by word: the one answer to which carry a word
 
     /// <summary>The group's FUNCTION-ID units (definitions and prototypes — §2023:9.4 puts them in the function namespace)
     /// and its OUTERMOST PROGRAM-ID units (a contained program is part of its container's definition and is reachable
     /// only through §2023:14.9.4.3 SR15's AS NESTED, which has its own table), in source order.</summary>
-    public GroupRepositoryProvider(IReadOnlyList<BoundUnit> units, FunctionUnitNames unitNames, ElementBinders binders)
+    public GroupRepositoryProvider(IReadOnlyList<BoundUnit> units, ProcedureUnitNames unitNames, ElementBinders binders)
     {
         _binders = binders;
         _unitNames = unitNames;
@@ -60,7 +60,7 @@ internal sealed class GroupRepositoryProvider : IRepositoryProvider
     /// definition that starts strictly before the element, then every prototype definition, each in source order. The
     /// first is the unit that supplies the details (<see cref="Find"/>); none is c). The predicate is the
     /// externalized-name test for GR10 / GR11; for D-R3 steps 2 and 3, <paramref name="units"/> are already the units the symbol
-    /// table keys under the word (<see cref="FunctionUnitNames.FunctionsNamed"/>) and every one matches.</summary>
+    /// table keys under the word (<see cref="ProcedureUnitNames.Named"/>) and every one matches.</summary>
     private static IEnumerable<BoundUnit> Candidates(IReadOnlyList<BoundUnit> units, Func<BoundUnit, bool> matches, int position)
     {
         foreach (var u in units)
@@ -77,19 +77,23 @@ internal sealed class GroupRepositoryProvider : IRepositoryProvider
 
     /// <inheritdoc/>
     public ProgramAnswer? Program(string externalizedName, int position) =>
-        Find(_programs, Externalized(externalizedName), position) is { } u
-            ? new ProgramAnswer(_binders.SignatureOf(u), new GroupUnitOrigin(u))
-            : null;
+        Find(_programs, Externalized(externalizedName), position) is { } u ? ProgramAnswerOf(u) : null;
 
     /// <inheritdoc/>
     public FunctionAnswer? Function(string externalizedName, int position) =>
-        Find(_functions, Externalized(externalizedName), position) is { } u ? AnswerOf(u) : null;
+        Find(_functions, Externalized(externalizedName), position) is { } u ? FunctionAnswerOf(u) : null;
 
     /// <inheritdoc/>
-    public IEnumerable<FunctionAnswer> FunctionsByWord(string userFunctionName, int position, string? otherThan) =>
-        Candidates(_unitNames.FunctionsNamed(userFunctionName), static _ => true, position)
-            .Where(u => otherThan is null || !ExternalizedNames.Same(u.ExternalizedName, otherThan))   // D-R3 step 3: a DIFFERENT function
-            .Select(AnswerOf);
+    public IEnumerable<ProgramAnswer> ProgramsByWord(string word, int position, string? otherThan) =>
+        ByWord(word, functions: false, position, otherThan).Select(ProgramAnswerOf);
+
+    /// <inheritdoc/>
+    public IEnumerable<FunctionAnswer> FunctionsByWord(string word, int position, string? otherThan) =>
+        ByWord(word, functions: true, position, otherThan).Select(FunctionAnswerOf);
+
+    private IEnumerable<BoundUnit> ByWord(string word, bool functions, int position, string? otherThan) =>
+        Candidates(_unitNames.Named(word, functions), static _ => true, position)
+            .Where(u => otherThan is null || !ExternalizedNames.Same(u.ExternalizedName, otherThan));   // D-R3 step 3: a DIFFERENT unit
 
     /// <summary>The user-defined functions a source element at <paramref name="position"/> can see by WORD, without a
     /// REPOSITORY entry resolving them: every function unit that may supply details as of the element, in D-R3 step 2's order
@@ -99,11 +103,14 @@ internal sealed class GroupRepositoryProvider : IRepositoryProvider
     /// which function it could have meant. The group's alone: a later-compiled unit reaches a repository function only through a
     /// REPOSITORY specifier (§2023:8.4.6.7), so no other provider has a counterpart.</summary>
     public IEnumerable<FunctionAnswer> FunctionsVisibleAt(int position) =>
-        Candidates(_functions, static _ => true, position).Select(AnswerOf);
+        Candidates(_functions, static _ => true, position).Select(FunctionAnswerOf);
 
-    /// <summary>A function unit's answer: its signature under its own word (the resolver re-words it with the
+    /// <summary>A program unit's answer: its signature, its externalized name and its origin.</summary>
+    private ProgramAnswer ProgramAnswerOf(BoundUnit u) => new(u.ExternalizedName, _binders.SignatureOf(u), new GroupUnitOrigin(u));
+
+    /// <summary>A function unit's answer: its signature under its own word (<see cref="RepositoryPrototypeBinder"/> re-words it with the
     /// referencing entry's word) and its origin.</summary>
-    private FunctionAnswer AnswerOf(BoundUnit u)
+    private FunctionAnswer FunctionAnswerOf(BoundUnit u)
     {
         var origin = new GroupUnitOrigin(u);
         var signature = _binders.SignatureOf(u);
