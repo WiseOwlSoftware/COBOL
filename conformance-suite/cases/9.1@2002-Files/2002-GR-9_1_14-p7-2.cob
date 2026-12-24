@@ -6,11 +6,17 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
-      *> §2002:9.1.14 p7 (Files). An output test: the program must
-      *> translate and run at 2002 and DISPLAY exactly the lines its
-      *> .out holds, the outcome the rule requires. Placed from written
-      *> and run by inventory-2002 w1 by scripts/spec/place_witnesses.py
-      *> (kb/Work PB4995).
+      *> §2002:9.1.14 p7: "Multiple paths of access may exist in the
+      *> same runtime element, contained elements, separate runtime
+      *> elements within the same run unit, or runtime elements in
+      *> different run units." Two paths of access are open in one
+      *> runtime element, and others in a second program that the first
+      *> one calls. These are subject to the sharing mode of the first:
+      *> the OPEN with NO OTHER gives 61 while the first path is open
+      *> and 00 after it is closed. A compiler that refuses a second
+      *> path, or that does not see the paths of another program,
+      *> prints another line. Paths in different run units are not
+      *> shown.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PATHS.
        ENVIRONMENT DIVISION.

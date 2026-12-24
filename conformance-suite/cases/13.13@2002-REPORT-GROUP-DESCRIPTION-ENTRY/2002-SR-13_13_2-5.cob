@@ -4,15 +4,13 @@
       *> accept: [2002]
       *> source-format: fixed
       *>---
-      *> §2002:13.13.2 SR5 (Report group description entry). An output
-      *> test: the program must translate and run at 2002 and DISPLAY
-      *> exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from written and run by the review pass of the
-      *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
-      *> test WRONG: SR5: TYPE clause shall be specified in every level
-      *> 1 entry; the test DISPLAYs WS-CNT, an unedited numeric item,
-      *> and the output never shows how each group's TYPE is treated; by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:13.13.2 SR5: "The TYPE clause may be specified only in a
+      *> level 1 entry and shall be specified in every level 1 entry."
+      *> The legal side: each of the three level 1 entries has a TYPE
+      *> clause and no other entry has one. The declaratives show that
+      *> each group is a group of its type. The tests
+      *> 2002-SR-13_13_2-5-2 and 2002-SR-13_13_2-5-3 hold the two
+      *> refusals.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. TYPEL1.
        ENVIRONMENT DIVISION.

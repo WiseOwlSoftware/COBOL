@@ -6,20 +6,15 @@
       *> requires: [A.4.8]
       *> source-format: fixed
       *>---
-      *> §2002:13.16.22.2 SR1 (FORMAT clause). An output test: the
-      *> program must translate and run at 2002 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by the review pass of the suite-2002 stage
-      *> 1 (kb/Work PB7257), its verdict on the earlier test
-      *> IMPLEMENTOR: SR1: more than one record description entry with
-      *> FORMAT → each shall contain a SELECT WHEN clause; the test
-      *> meets this form, but its read-back output is not portable; what
-      *> the text leaves to the implementor, which this test does not
-      *> show: GR10: "The implementor shall specify the representation
-      *> produced"; GR11: restored "except for exclusions specified by
-      *> the implementor". What a READ returns is left open. DISPLAY
-      *> R2-NUM also shows an unedited numeric item; by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:13.16.22.2 SR1: "If more than one record description
+      *> entry is associated with a file description entry in which the
+      *> FORMAT clause is specified, each of these record description
+      *> entries shall contain a SELECT WHEN clause." The legal side:
+      *> the file has a FORMAT clause and two record description
+      *> entries, and each has a SELECT WHEN clause. The program is
+      *> accepted and writes a record of each. The test
+      *> 2002-SR-13_16_22_2-1-2 holds the refusal of two entries
+      *> without the clause.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. FMTSEL.
        ENVIRONMENT DIVISION.

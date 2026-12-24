@@ -6,22 +6,16 @@
       *> requires: [A.3-40]
       *> source-format: fixed
       *>---
-      *> §2002:14.8.37.2 SR7 (START statement). An output test: the
-      *> program must translate and run at 2002 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by the review pass of the suite-2002 stage
-      *> 1 (kb/Work PB7257), its verdict on the earlier test
-      *> IMPLEMENTOR: SR7: Record-key-name-1 shall be specified with the
-      *> SOURCE phrase in the RECORD KEY clause; GR17e compares the key
-      *> areas "according to the collating sequence of the file"; what
-      *> the text leaves to the implementor, which this test does not
-      *> show: B.3: "The capability of specifying the SOURCE phrase of
-      *> the RECORD KEY clause is dependent on an operating environment
-      *> that supports this capability." A compiler may lack SOURCE
-      *> keys. The >= ordering of AA02 vs AB01 also uses the native
-      *> sequence (WiseOwl COBOL's determination: docs/CONFORMANCE.md
-      *> row 2002-DOC-B.3-26); by scripts/spec/place_witnesses.py
-      *> (kb/Work PB4995).
+      *> §2002:14.8.37.2 SR7: "Record-key-name-1 shall be specified
+      *> with the SOURCE phrase in the RECORD KEY clause or in the
+      *> ALTERNATE RECORD KEY clause in the file control entry for
+      *> file-name-1." The key named in the START statement is the
+      *> record-key-name SPLIT-KEY, which the RECORD KEY clause
+      *> specifies with SOURCE IS K1 K2. The START finds the record
+      *> whose two parts are AA and 02. A compiler that refuses the
+      *> record-key-name, or that compares K1 alone, prints another
+      *> line. The test 2002-SR-14_8_37_2-7-other-file holds the
+      *> refusal: a record-key-name of another file.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. STSPLIT.
        ENVIRONMENT DIVISION.

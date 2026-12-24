@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: switch_condition_without_its_declaration
-      *> rules: [2002-SR-8.8.4.1.5-p1]
+      *> rules: [2002-SR-8.8.4.1.5-p1, 2002-FMT-8.8.4.1.5.1]
       *> source-format: fixed
       *>---
       *> §2002:8.8.4.1.5: the switch-name and the on or off value

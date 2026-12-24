@@ -4,19 +4,16 @@
       *> accept: [2002]
       *> source-format: fixed
       *>---
-      *> §2002:15.53.2 AR1 (NATIONAL-OF function). An output test: the
-      *> program must translate and run at 2002 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by the review pass of the suite-2002 stage
-      *> 1 (kb/Work PB7257), its verdict on the earlier test
-      *> IMPLEMENTOR: 15.53.2 AR1: Argument-1 shall be of class
-      *> alphabetic or class alphanumeric. Both a PIC A and a PIC X
-      *> argument are valid forms of the function; what the text leaves
-      *> to the implementor, which this test does not show: 15.53.3 RV1:
-      *> 'The implementor defines the correspondence of characters.'
-      *> Whether NATIONAL-OF("ABC") equals the national literal N"ABC"
-      *> depends on that implementor-defined mapping; by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:15.53.2 AR1: "Argument-1 shall be of class alphabetic or
+      *> class alphanumeric." A PIC A item and a PIC X item are
+      *> converted, and each result is compared with the conversion of
+      *> a literal of the same characters. The correspondence of the
+      *> characters is the implementor's (§2002:15.53.3 RV1), and the
+      *> comparison does not depend on it.
+      *> A compiler that refuses an alphabetic argument does not
+      *> compile the program. One that converts an item of one of the
+      *> classes in another way than the literal displays BAD on its
+      *> line.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. NATOF.
        DATA DIVISION.

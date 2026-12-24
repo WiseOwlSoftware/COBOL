@@ -1,45 +1,46 @@
-      *>--- conformance-case
-      *> id: 2002-GR-A_1_2_3-20
-      *> rules: [2002-GR-A.1.2.3-20]
-      *> accept: [2002]
-      *> requires: [communication-facility-removed-2014]
-      *> source-format: fixed
-      *>---
-      *> §2002:A.1.2.3 GR20 (Communication description entry). An output
-      *> test: the program must translate and run at 2002 and DISPLAY
-      *> exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from written and run by the review pass of the
-      *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
-      *> test IMPLEMENTOR: Each occurrence of the data item referenced
-      *> by data-name-5 contains a symbolic destination name previously
-      *> known to the MCS. These symbolic destination names shall follow
-      *> the rules for system-names; what the text leaves to the
-      *> implementor, which this test does not show: The communication
-      *> facility of Annex A is optional, so an implementation may omit
-      *> the CD entry. Which destination names are 'previously known to
-      *> the MCS' is set by the MCS, not the 2002 text. The original
-      *> also DISPLAYs unedited numeric DEST-CNT; by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. CDOUT5.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01 ED-CNT PIC Z(3)9.
-       COMMUNICATION SECTION.
-       CD OUT-CD FOR OUTPUT
-           DESTINATION COUNT IS DEST-CNT
-           TEXT LENGTH IS TXT-LEN
-           STATUS KEY IS STAT-KEY
-           DESTINATION TABLE OCCURS 2 TIMES
-           ERROR KEY IS ERR-KEY
-           SYMBOLIC DESTINATION IS SYM-DEST.
-       PROCEDURE DIVISION.
-       MAIN-PARA.
-           MOVE 2 TO DEST-CNT
-           MOVE "TERMA" TO SYM-DEST (1)
-           MOVE "TERMB" TO SYM-DEST (2)
-           DISPLAY "[" SYM-DEST (1) "]"
-           DISPLAY "[" SYM-DEST (2) "]"
-           MOVE DEST-CNT TO ED-CNT
-           DISPLAY ED-CNT
-           STOP RUN.
+*>--- conformance-case
+*> id: 2002-GR-A_1_2_3-20
+*> rules: [2002-GR-A.1.2.3-20]
+*> accept: [2002]
+*> requires: [communication-facility-removed-2014]
+*> source-format: free
+*> portable: unverified
+*>---
+*> §2002:A.1.2.3 GR20: "Each occurrence of the data item referenced by data-name-5 contains a symbolic destination name
+*> previously known to the MCS. These symbolic destination names shall follow the rules for the formation of
+*> system-names." A name of spaces follows no rule for the formation of a system-name, so it is a destination of no
+*> implementation. The SEND gives status 20 (one or more destinations unknown) and the error key 1, or a value that the
+*> implementor defines (9x, A to Z). A run time that takes any content as a destination gives 00, and one that does not
+*> set the error key leaves the 9.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. SPACEDST.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01  MSG PIC X(5) VALUE "HELLO".
+COMMUNICATION SECTION.
+CD  OCD FOR OUTPUT
+    DESTINATION COUNT IS O-CNT
+    TEXT LENGTH IS O-LEN
+    STATUS KEY IS O-STAT
+    DESTINATION TABLE OCCURS 1 TIMES
+    ERROR KEY IS O-ERR
+    SYMBOLIC DESTINATION IS O-DEST.
+PROCEDURE DIVISION.
+MAIN-PARA.
+    MOVE 1 TO O-CNT
+    MOVE 5 TO O-LEN
+    MOVE SPACES TO O-DEST (1)
+    MOVE "ZZ" TO O-STAT
+    MOVE "9" TO O-ERR (1)
+    SEND OCD FROM MSG WITH EMI
+    IF O-STAT = "20" OR O-STAT (1:1) = "9"
+        DISPLAY "NOT A DESTINATION"
+    ELSE
+        DISPLAY "STATUS " O-STAT
+    END-IF
+    IF O-ERR (1) = "1" OR (O-ERR (1) IS ALPHABETIC-UPPER AND O-ERR (1) NOT = SPACE)
+        DISPLAY "ERROR KEY SET"
+    ELSE
+        DISPLAY "ERROR KEY " O-ERR (1)
+    END-IF
+    STOP RUN.
