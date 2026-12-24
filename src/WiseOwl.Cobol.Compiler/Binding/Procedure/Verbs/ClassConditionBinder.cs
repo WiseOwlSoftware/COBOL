@@ -132,7 +132,7 @@ internal sealed class ClassConditionBinder(BinderContext ctx)
     /// <summary>The operand's COBOL spelling for a class-condition diagnostic, or a neutral phrase for an
     /// operand that is not a data-item reference (a function result — §2023:8.8.4.4.3 SR3's second sentence).</summary>
     private static string OperandName(BoundOperand op) =>
-        op is BoundFieldOperand f ? f.Place.Item.CobolName ?? "identifier-1" : "identifier-1";
+        op is BoundFieldOperand f ? f.Place.Item.WrittenName ?? f.Place.Item.CobolName ?? "identifier-1" : "identifier-1";
 
     /// <summary>⛔ THE ONE class-condition body (ISO §2023:8.8.4.4), over an operand the CALLER names. TWO callers
     /// ask the same question about different spellings of the same condition: <see cref="BindComparison"/> for

@@ -151,14 +151,56 @@ internal sealed class SendingValueTemp(BinderContext ctx)
                 return null;   // already diagnosed
             case BoundComputedOperand { Expr: not BoundIntrinsicCall { ResultCategory: not PicCategory.Numeric } } computed
                 when !AlgebraicRanges.IsCounterRegister(computed.Expr):
-                var state = ctx.Data.Procedure;
-                var held = new BoundHeldValue(computed.Expr, state.NextHeldValue(), state.ShowsValues.Over(false))
-                    { NativeArithmeticOperation = computed.Expr.NativeArithmeticOperation, KeepsSignificance = forFloatReceiver };
-                state.PendingPreOps.InsertAt(at ?? state.PendingPreOps.Mark(), new BoundHoldValue(held));
-                return computed with { Expr = held };
+                return computed with { Expr = HoldValue(computed.Expr, at, forFloatReceiver) };
             default:
                 return Materialize(op, tag, at) is { } place ? new BoundFieldOperand(place) : null;
         }
+    }
+
+    /// <summary>The step that evaluates <paramref name="value"/> into a local of the statement, registered at <paramref name="at"/> (as <see cref="Hold"/>'s), and the value it holds.</summary>
+    private BoundHeldValue HoldValue(BoundExpr value, int? at = null, bool forFloatReceiver = false)
+    {
+        var state = ctx.Data.Procedure;
+        var held = new BoundHeldValue(value, state.NextHeldValue(), state.ShowsValues.Over(false))
+            { NativeArithmeticOperation = value.NativeArithmeticOperation, KeepsSignificance = forFloatReceiver };
+        state.PendingPreOps.InsertAt(at ?? state.PendingPreOps.Mark(), new BoundHoldValue(held));
+        return held;
+    }
+
+    /// <summary>⛔ HOLD AN EVALUATE STATEMENT'S SELECTION SUBJECT (ISO §2023:14.9.13.4 GR3): <see cref="Hold"/>, but for an item whose content its description may not
+    /// admit, a numeric, boolean or numeric-edited one, which is held as its CONTENT (<see cref="BoundHoldContent"/>). Each WHEN phrase then refers to that content under
+    /// the rule of the condition it forms: a class condition tests it and is excepted from EC-DATA-INCOMPATIBLE (§2023:14.6.13.2 GR1, GR2), a relation or sign condition
+    /// refers to its value and sets the condition if the content is not valid, and only when it is evaluated ("If the content of a sending operand is not referenced by a
+    /// given execution of a statement, any incompatible data in that operand is not detected", §2023:14.6.13.2).
+    /// <para>⛔ <paramref name="assigned"/>: GR3a assigns identifier-1 "the value and class of the data item" at the beginning, a reference to its value whatever phrase is
+    /// selected later. It is false where every object paired with the subject is a partial expression (or ANY, which reads nothing): "the corresponding selection subject is
+    /// treated as though it were specified by the word TRUE" (§2023:14.9.13.3 SR8), and the subject is an operand of the conditions the objects stand for.</para></summary>
+    /// <param name="written">The subject as the source writes it, which a diagnostic about the held item names.</param>
+    /// <param name="checksContent">Checking for a condition the reference can set is enabled at the statement, so the reference GR3a makes is made.</param>
+    internal BoundOperand? HoldSubject(BoundOperand op, string written, bool assigned, bool checksContent)
+    {
+        if (op is BoundComputedOperand { EnclosedOperand: BoundFieldOperand enclosed } parenthesized && ContentMayBeInvalid(enclosed.Place))
+            return HoldContent(enclosed.Place, written, assigned, checksContent) is { } inside ? parenthesized with { Expr = new BoundNumRef(inside) } : null;
+        if (op is not BoundFieldOperand { Place: var item } || !ContentMayBeInvalid(item)) return Hold(op, SubjectTag);
+        return HoldContent(item, written, assigned, checksContent) is { } held ? new BoundFieldOperand(held) : null;
+    }
+
+    private const string SubjectTag = "evaluate";
+
+    /// <summary>An elementary item whose content the description of the item may not admit: §2023:14.6.13.2 GR1 to GR4 speak of a boolean, a numeric and a numeric-edited
+    /// item. A reference-modified item is of another category or is the slice of a boolean one, which a run-time-length item holds.</summary>
+    private static bool ContentMayBeInvalid(Place place) =>
+        place is not (RefModPlace or TableAllPlace) && place.Item is { IsGroup: false, IsAnyLength: false, IsDynamicLength: false }
+        && place.Item.Pic is { Category: PicCategory.Numeric or PicCategory.Boolean or PicCategory.NumericEdited, Usage: not Usage.Index };
+
+    private Place? HoldContent(Place item, string written, bool assigned, bool checksContent)
+    {
+        if (FreezeAs(new BoundFieldOperand(item), new TempModel(item.Item, DynLimit: 0), SubjectTag, written, content: true) is not { } held) return null;
+        if (!assigned || !checksContent) return held;
+        // The reference GR3a makes, under the check of the item's class. A numeric-edited item's value is referred to by a de-editing MOVE alone (§2023:14.6.13.2 GR4).
+        if (item.Item.Pic!.Category == PicCategory.Numeric) _ = HoldValue(new BoundNumRef(held));
+        else if (item.Item.Pic.Category == PicCategory.Boolean) _ = MaterializeBoolean(new BoundBoolRef(held), item.Item.Pic.Length, SubjectTag);
+        return held;
     }
 
     /// <summary>The body of <see cref="Materialize"/>: the intermediate and its stores, appended.</summary>
@@ -192,9 +234,11 @@ internal sealed class SendingValueTemp(BinderContext ctx)
     }
 
     /// <summary>The body of <see cref="Freeze"/> once the intermediate's description is known.</summary>
-    private Place? FreezeAs(BoundOperand op, TempModel model, string tag)
+    /// <param name="written">As <see cref="CompilerTemps.Create"/>'s.</param>
+    /// <param name="content">Hold the item's content, not its value (<see cref="BoundHoldContent"/>).</param>
+    private Place? FreezeAs(BoundOperand op, TempModel model, string tag, string? written = null, bool content = false)
     {
-        var temp = ctx.Data.Temps.Create(model.Item, "__SENDVAL-", "__sendval", tag);
+        var temp = ctx.Data.Temps.Create(model.Item, "__SENDVAL-", "__sendval", tag, written);
         // ⛔ GR1's OTHER sentence, for a group whose extent is decided at run time: "The length of the data item
         // referenced by identifier-1 is evaluated only once, immediately before the data is moved to the first of
         // the receiving operands", and the paragraph after it names the mechanism — "The evaluation of the length
@@ -221,7 +265,12 @@ internal sealed class SendingValueTemp(BinderContext ctx)
         // store — `EVALUATE IDA WHEN I2 WHEN I1` materialized its subject into an index clone through a MOVE and
         // then compared a value that never arrived, so it took WHEN OTHER. The identity copy of an index data item into
         // its own class-index clone is the SET it names.
-        ctx.Data.Procedure.PendingPreOps.Add(IdentityStore(op, model.Item, place));
+        if (content && op is BoundFieldOperand { Place: var source })
+        {
+            if (model.Item.Pic is { Category: PicCategory.Numeric }) ctx.Data.Temps.ContentClones.Add((temp, model.Item));
+            ctx.Data.Procedure.PendingPreOps.Add(new BoundHoldContent(source, place));
+        }
+        else ctx.Data.Procedure.PendingPreOps.Add(IdentityStore(op, model.Item, place));
         return place;
     }
 
@@ -243,7 +292,11 @@ internal sealed class SendingValueTemp(BinderContext ctx)
     }
 
     /// <summary>The identity copy of <paramref name="op"/> into its own clone <paramref name="place"/>: a MOVE for
-    /// every item MOVE can store, and the SET that names the copy for the classes MOVE does not store.
+    /// every item MOVE can store unchanged, and the SET that names the copy for the classes MOVE does not store.
+    /// <para>⛔ A NUMERIC-EDITED ITEM IS COPIED AS ITS CONTENT. A MOVE between two numeric-edited items de-edits and edits again
+    /// (§2023:14.9.25.4 GR5), which changes content its picture would not produce ("007" in a PIC ZZ9 item becomes "  7")
+    /// and sets EC-DATA-INCOMPATIBLE for it (§2023:14.6.13.2 GR4), although what reads the clone may refer to its characters alone. The
+    /// MOVE that de-edits the clone, if one does, is the one that refers to its value.</para>
     /// <para>⛔ A CLASS-POINTER OR OBJECT-REFERENCE ITEM IS STORED BY SET, NEVER BY MOVE — the index rule's
     /// sibling. A pointer, program-pointer, function-pointer or object reference is not a
     /// MOVE operand (§2023:14.9.25.3 SR1: "The class of identifier-1 or identifier-2 shall not be index, message-tag,
@@ -255,6 +308,7 @@ internal sealed class SendingValueTemp(BinderContext ctx)
     private static BoundStatement IdentityStore(BoundOperand op, DataItem model, Place place) =>
         (op, model.Pic?.Usage) switch
         {
+            (BoundFieldOperand { Place: var src }, _) when model is { IsGroup: false, Pic.Category: PicCategory.NumericEdited } => new BoundHoldContent(src, place),
             (BoundFieldOperand { Place: var src }, Usage.Index) =>
                 new BoundSetTo([new SetPlaceTarget(place)], new BoundNumRef(src), ValueIsArithmeticExpression: false),
             (BoundFieldOperand { Place: var src }, Usage.Pointer) =>
