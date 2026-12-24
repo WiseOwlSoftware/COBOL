@@ -3,8 +3,8 @@
 *> rules: [SR-13.18.13.3-1, SR-13.18.13.3-3, GR-13.18.13.4-2, FMT-13.18.13.2, 2014-SR-13.18.13.2-1, 2014-SR-13.18.13.2-3,
 *>    2014-GR-13.18.13.3-2]
 *> accept: {from: 2014}
+*> requires: [A.3-27]
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB4544, PB4613. Fails on the fault that record is of: CODE-SET FOR ALPHANUMERIC IS alphabet-name is refused
 *> ("syntax error, unexpected FOR").

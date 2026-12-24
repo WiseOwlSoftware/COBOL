@@ -1,12 +1,13 @@
       *>--- conformance-case
       *> id: SR-12_4_5_7_3-6
-      *> rules: [SR-12.4.5.7.3-6]
-      *> accept: {from: 2023}
+      *> rules: [SR-12.4.5.7.3-6, 2014-SR-12.4.4.6.2-6]
+      *> accept: {from: 2014}
       *> requires: [A.3-41]
       *> source-format: fixed
       *>---
+      *> The rule is §2014:12.4.4.6.2 SR6 at 2014.
       *> §2023:12.4.5.7.3 SR6 (COLLATING SEQUENCE clause). An output
-      *> test: the program must translate and run at 2023 and DISPLAY
+      *> test: the program must translate and run at 2014 and DISPLAY
       *> exactly the lines its .out holds, the outcome the rule
       *> requires. Placed from written and run by the 2023 hand audit of
       *> the WEAK drafts (checked against the 2023 text,
