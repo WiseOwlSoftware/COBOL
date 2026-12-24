@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [A.3-27]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.49.3 GR4 (SELECT WHEN clause). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the

@@ -4,7 +4,6 @@
       *>    2002-SR-13.16.14.2-8, 2002-SR-13.13.2-16,
       *>    2002-SR-13.16.33.2-6, 2002-GR-13.16.52.3-10]
       *> accept: [2002]
-      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §2002:13.16.39.3 GR2: an entry whose condition-1 is false
@@ -27,7 +26,7 @@
       *> The control footing's sum is absent at the first break of
       *> C and "is not reset to zero" (§2002:13.16.52.3 GR10): 1 +
       *> 2 is kept, and the second break prints it with 4: 07. The
-      *> footing's lines are 3 and 21.
+      *> two footings are on lines 23 and 25.
       *> Fails if an absent line leaves a blank one, if an item
       *> under an absent group is printed, or if the suppressed sum
       *> is reset.

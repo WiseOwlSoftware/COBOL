@@ -3,7 +3,6 @@
       *> rules: [2002-GR-13.16.14.3-2, 2002-GR-13.16.14.3-4,
       *>    2002-GR-13.16.14.3-5]
       *> accept: [2002]
-      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §2002:13.16.14.3: a violation of the rules for a printed

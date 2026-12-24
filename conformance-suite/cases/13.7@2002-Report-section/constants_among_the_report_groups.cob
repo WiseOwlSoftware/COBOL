@@ -2,7 +2,6 @@
       *> id: constants_among_the_report_groups
       *> rules: [2002-FMT-13.7.1, 2002-SR-13.16.58.2-6]
       *> accept: [2002]
-      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §2002:13.7.1: a report description entry is followed by

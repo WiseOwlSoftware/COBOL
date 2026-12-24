@@ -5,7 +5,6 @@
       *> accept: [2002, 2014]
       *> requires: [A.3-41]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:12.3.4.6.3 GR3 - "A national collating sequence
       *> referenced by alphabet-name-2 applies to any record keys of

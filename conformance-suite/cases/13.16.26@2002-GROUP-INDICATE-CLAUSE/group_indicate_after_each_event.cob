@@ -2,7 +2,6 @@
       *> id: group_indicate_after_each_event
       *> rules: [2002-FMT-13.16.26.1, 2002-GR-13.16.26.3-1]
       *> accept: [2002]
-      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §2002:13.16.26.3 GR1: the item is present "only on the

@@ -13,7 +13,7 @@
       *> its marker and a property method whose marker has no name
       *> (SR5, SR4), a contained and a containing program (SR2).
       *> Some names are written in the other case of letters, which
-      *> makes no difference to a COBOL word (§2002:8.1.2.1 GR2).
+      *> makes no difference to a COBOL word (§2002:8.1.2.1 GR3a).
       *> Each unit does one thing, in the order of the calls: the
       *> contained program, the function 7 times 2, the method, the
       *> property's value 5.

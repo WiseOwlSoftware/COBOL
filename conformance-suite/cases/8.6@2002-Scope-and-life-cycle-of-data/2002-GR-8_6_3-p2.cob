@@ -4,7 +4,6 @@
       *> accept: [2002, 2014]
       *> requires: [A.4.12]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.6.3 p2 (Scope and life cycle of data). An output test:
       *> the program must translate and run at 2002 and DISPLAY exactly

@@ -1,10 +1,8 @@
       *>--- conformance-case
       *> id: page_regions_of_each_group_type
       *> rules: [2002-FMT-13.16.37.1, 2002-SR-13.16.37.2-2,
-      *>    2002-SR-13.16.37.2-3,
       *>    2002-GR-13.16.37.3-2]
       *> accept: [2002]
-      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §2002:13.16.37.3 GR2: the regions of the page, HEADING 2,
@@ -23,11 +21,11 @@
       *> fifth would be at 9, past 8: page footing at 11.
       *> Page 3: heading 2, the detail at 4, the control footing of
       *> TERMINATE at 5 and the page footing at 11.
-      *> S has the page width alone (SR2): "the report consists of
-      *> a single page of indefinite length", so its three lines,
-      *> 200 apart, reach 600 on page 1. W has the line limit
-      *> alone: lines 1, 5 and 9, and then 13 is past 10: line 1 of
-      *> page 2.
+      *> S has the page width alone, so (§2002:13.16.37.3 GR2a)
+      *> "the report consists of a single page of indefinite
+      *> length", so its three lines, 200 apart, reach 600 on page
+      *> 1. W has the line limit alone: lines 1, 5 and 9, and then
+      *> 13 is past 10: line 1 of page 2.
       *> Fails if a phrase is not read, if a control heading or a
       *> detail runs into the region below its own, or if S is
       *> divided into pages.

@@ -2,7 +2,6 @@
       *> id: next_group_plus_forms
       *> rules: [2002-SR-13.16.35.2-2]
       *> accept: [2002]
-      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §2002:13.16.35.2 SR2: "PLUS and + are synonyms". The

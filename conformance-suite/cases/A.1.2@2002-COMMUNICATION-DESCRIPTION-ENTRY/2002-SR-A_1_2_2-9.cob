@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:A.1.2.2 SR9 - "Record description entries subordinate
       *> to an output CD entry implicitly redefine the record area

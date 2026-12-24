@@ -2,7 +2,7 @@
       *> id: classification_for_national_leaves_alphanumeric
       *> rules: [2002-GR-12.2.5.3-5]
       *> accept: [2002]
-      *> requires: [A.3-15, A.4.9]
+      *> requires: [A.3-15]
       *> source-format: fixed
       *> portable: unverified
       *>---

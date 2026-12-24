@@ -3,7 +3,6 @@
       *> rules: [2002-GR-13.16.38.4-11, 2002-GR-13.16.38.4-12,
       *>    2002-GR-13.16.38.3-15]
       *> accept: [2002]
-      *> requires: [A.4.9]
       *> source-format: fixed
       *>---
       *> §2002:13.16.38.4 GR12: the decimal separator, the grouping
