@@ -1,12 +1,16 @@
       *>--- conformance-case
       *> id: GR-9_3_5_3-6
-      *> rules: [GR-9.3.5.3-6]
-      *> accept: {from: 2023}
+      *> rules: [GR-9.3.5.3-6, 2014-GR-9.3.5.2-6]
+      *> accept: {from: 2014}
+      *> requires: [A.4.10]
       *> source-format: fixed
       *>---
       *> §2023:9.3.5.3 GR6 (Polymorphism). An output test: the program
-      *> must translate and run at 2023 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. Placed from
+      *> must translate and run and DISPLAY exactly the lines
+      *> its .out holds, the outcome the rule requires. §2014:9.3.5.2 GR6
+      *> gives the same description, the ALIGNED clause apart: a numeric
+      *> argument matches PIC 9(3), an alphanumeric one of the same size
+      *> does not (§2014:9.3.6, EC-OO-METHOD). Placed from
       *> written and run by the 2023 hand audit of the API drafts
       *> (corrected against the 2023 text, §2023:9.3.5.3 GR6) by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).

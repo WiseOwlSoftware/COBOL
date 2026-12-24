@@ -1,0 +1,57 @@
+*>--- conformance-case
+*> id: standard_float_class_conditions
+*> rules: [SR-8.8.4.4.3-7, GR-8.8.4.4.4-3, 2014-SR-8.8.4.1.3.2-7, 2014-GR-8.8.4.1.3.3-3]
+*> accept: {from: 2014}
+*> requires: [A.3-17]
+*> source-format: free
+*>---
+*> §2014:8.8.4.1.3.2 SR7: "If the FLOAT-INFINITY, FLOAT-NOT-A-NUMBER, FLOAT-NOT-A-NUMBER-QUIET, or
+*> FLOAT-NOT-A-NUMBER-SIGNALING phrase is specified, identifier-1 shall reference a data item described with a standard
+*> floating-point usage." F and G are FLOAT-BINARY-32 and FLOAT-BINARY-64.
+*> §2014:8.8.4.1.3.3 GR3: FLOAT-INFINITY is true for an infinity of either sign; FLOAT-NOT-A-NUMBER for a quiet and for a
+*> signaling NaN; the -QUIET and -SIGNALING phrases each for its own kind; NUMERIC "only if the content ... represents a
+*> finite numeric value". SET CONTENT stores each content by §2014:14.9.35.3 GR33 through GR35.
+*> Each line shows INFINITY, NaN, QUIET, SIGNALING and NUMERIC as Y or N, first for F and then for G.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. FLTCLASS.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 F USAGE FLOAT-BINARY-32.
+01 G USAGE FLOAT-BINARY-64.
+01 A PIC X(5).
+01 B PIC X(5).
+PROCEDURE DIVISION.
+M1.
+    MOVE 1.5 TO F G
+    PERFORM CLASSES
+    DISPLAY "FINITE    " A " " B
+    SET CONTENT OF F G TO FLOAT-INFINITY
+    PERFORM CLASSES
+    DISPLAY "INFINITY  " A " " B
+    SET CONTENT OF F G TO FLOAT-INFINITY SIGN NEGATIVE
+    PERFORM CLASSES
+    DISPLAY "-INFINITY " A " " B
+    SET CONTENT OF F G TO FLOAT-NOT-A-NUMBER
+    PERFORM CLASSES
+    DISPLAY "QUIET     " A " " B
+    SET CONTENT OF F G TO FLOAT-NOT-A-NUMBER-SIGNALING
+    PERFORM CLASSES
+    DISPLAY "SIGNALING " A " " B
+    IF F IS NOT FLOAT-NOT-A-NUMBER-QUIET AND G IS NOT FLOAT-INFINITY
+        DISPLAY "NOT REVERSES"
+    ELSE
+        DISPLAY "NOT IGNORED"
+    END-IF
+    STOP RUN.
+CLASSES.
+    MOVE "NNNNN" TO A B
+    IF F IS FLOAT-INFINITY MOVE "Y" TO A (1:1) END-IF
+    IF F IS FLOAT-NOT-A-NUMBER MOVE "Y" TO A (2:1) END-IF
+    IF F IS FLOAT-NOT-A-NUMBER-QUIET MOVE "Y" TO A (3:1) END-IF
+    IF F IS FLOAT-NOT-A-NUMBER-SIGNALING MOVE "Y" TO A (4:1) END-IF
+    IF F IS NUMERIC MOVE "Y" TO A (5:1) END-IF
+    IF G IS FLOAT-INFINITY MOVE "Y" TO B (1:1) END-IF
+    IF G IS FLOAT-NOT-A-NUMBER MOVE "Y" TO B (2:1) END-IF
+    IF G IS FLOAT-NOT-A-NUMBER-QUIET MOVE "Y" TO B (3:1) END-IF
+    IF G IS FLOAT-NOT-A-NUMBER-SIGNALING MOVE "Y" TO B (4:1) END-IF
+    IF G IS NUMERIC MOVE "Y" TO B (5:1) END-IF.
