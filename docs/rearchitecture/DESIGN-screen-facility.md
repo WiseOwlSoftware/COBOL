@@ -182,12 +182,44 @@ screen items with TO or USING clauses", SR4). The steps, in the order the genera
    the NUMVAL function", a numeric-edited item's to NUMVAL-C (GR20). "It is implementor-defined when the entered data is verified" and what
    inconsistent data does (GR20; rows I2 and I3).
 6. On a terminator or function key, transfer each participating input field to its TO or USING item: a numeric item by
-   `COMPUTE receiving-field = FUNCTION NUMVAL (screen-item)`, a numeric-edited one by NUMVAL-C, any other by MOVE (GR22). Fields with
+   `COMPUTE receiving-field = FUNCTION NUMVAL (screen-item)`, a numeric-edited one by NUMVAL-C, any other by MOVE (GR22). The argument of
+   NUMVAL and NUMVAL-C is the characters in the field (below). Fields with
    inconsistent data stay behind: "but the fields with inconsistent data are not transferred" (GR21).
 7. Set the CRT status and the cursor locator (GR23).
 8. Select the phrase (GR24, GR25): normal termination runs NOT ON EXCEPTION; an unsuccessful completion, a function key, or an EC-SCREEN
    condition that exists runs ON EXCEPTION, or without the phrase the PERFORM's WHEN phrase (2023 only), a USE declarative, or nothing.
    EC-DATA-INCOMPATIBLE with no handler is the one fatal case (GR25 c 1).
+
+**What NUMVAL is applied to.** The argument is the characters the field holds on the device, not a storage form of the screen item.
+Two texts decide it, alike in the three editions:
+
+- "If the screen item is numeric, the entered data shall be acceptable as an argument to the NUMVAL function." (§2023:14.9.1.4 GR20,
+  §2014:14.9.1.3 GR20, §2002:14.8.1.3 GR20). The rule names the entered data as the argument.
+- "Argument-1 shall be an alphanumeric or national literal or an alphanumeric or national data item whose content has one of the following two formats"
+  (§2023:15.67.3 AR1, §2014:15.62.2 AR1, §2002:15.54.2 AR1). An item of class numeric is not such an argument, and the two formats have a
+  written decimal separator and a written sign, which the standard data format of `9(3)V99` or `S9(3)` does not.
+
+So an operator who keys `12.5` or `-3` transfers 12.5 or -3 to the receiving item, whatever the PICTURE's assumed point or sign position.
+With DECIMAL-POINT IS COMMA the separator in the field is the comma: "the character comma shall be used in argument-1 instead of the character period to represent the decimal separator"
+(§2023:15.67.3 AR5, §2014:15.62.2 AR5, §2002:15.54.2 AR3); `12,5` is then 12.5 and `12.5` is inconsistent data.
+
+That leaves two things the text keeps apart, and the design keeps apart:
+
+- **The item's value.** FROM, USING and VALUE give it by MOVE: "the initial value is as if a MOVE statement were executed with the screen item as the receiving field"
+  (§2023:14.9.1.4 GR13). For `9(3)V99` it is a number with two decimal places, aligned and truncated as MOVE aligns and truncates.
+- **The field's characters.** How a value appears on the device is the implementor's: "Any conversion of data required between the hardware device and the data items referenced in screen-name-1 is defined by the implementor."
+  (§2023:14.9.1.4 GR14). Row I4 of section 2.14 defines it: a numeric item is shown in the form NUMVAL reads.
+
+**A field the operator did not change.** No data was entered in it, so GR20 tests nothing, and the transfer gives the receiving item the
+value the item was given by its MOVE, exactly: an untouched USING field `9(3)V99` holding 123.45 returns 123.45, and an untouched `S9(3)`
+holding -7 returns -7. This is the same rule, not a second one: the argument of NUMVAL for an untouched field is the item's whole device
+form (row I4), which NUMVAL reads back to the value it was made from. It holds even when the field's columns cannot show that form. The
+standard does not say what an untouched field transfers beyond GR22 itself; this is the design's reading of GR14 and GR22 together.
+
+**Rejected reading: NUMVAL over the item's standard data format.** Taking `screen-item` in GR22 as the stored characters of a numeric item
+makes the argument `12345` for 123.45 in `9(3)V99`, so every transfer loses the scale, and gives a signed item without SIGN SEPARATE an
+operational sign that is not one of the two formats. It contradicts GR20, which names the entered data, and AR1, which excludes a numeric
+item; and it would make an untouched USING field change its data item.
 
 ### 2.9 DISPLAY screen (§2023:14.9.11 format 2)
 
@@ -244,10 +276,10 @@ These are new diagnostics of the facility, each a warning because the program is
 
 - **Overlap known at compile time.** When every LINE and COLUMN operand of a screen record is an integer, the record's layout is constant
   and two items that overlap will raise EC-SCREEN-FIELD-OVERLAP at every execution.
-- **A numeric input item NUMVAL cannot read.** The transfer is `FUNCTION NUMVAL (screen-item)` over the item's characters (§2023:14.9.1.4
-  GR22), so an input item whose PICTURE has an assumed decimal point or a `P` loses its scale, and a signed one without `SIGN … SEPARATE`
-  shows an operational sign NUMVAL does not accept. The warning names the PICTURE and the rule and suggests a numeric-edited PICTURE or SIGN
-  SEPARATE (section 11, item L2).
+- **A numeric item whose field cannot show all its values.** The device form of a numeric item (row I4) writes the decimal separator and a
+  minus sign, and the field has only the character positions of the PICTURE. An item whose PICTURE has decimal places after an assumed
+  point, a `P`, or a sign without `SIGN … SEPARATE` therefore has values the field shows as asterisks. No value is lost (section 2.8); the
+  warning names the PICTURE and suggests a numeric-edited PICTURE, SIGN SEPARATE or more integer positions (section 11, item L2).
 - **A color operand out of range** is an error for an integer (§2023:13.18.4.3 SR2) and a run-time fact for an identifier.
 
 ### 2.14 Implementor-defined and undefined elements
@@ -261,7 +293,7 @@ practice recalled, not measured for this design, unless a kb/Work note is named;
 | I1 | Result of the transfer when input items overlap | §2023:A.1 item 3; §2023:14.9.1.4 GR22 | Each field keeps its own content; every participating input field is transferred, in declaration order. The screen shows the later field over the earlier. | Fields are separate buffers in the model, so no content is lost. GnuCOBOL raises no condition at all (kb/Work PB9085). |
 | I2 | When entered data is verified | §2023:A.1 item 4; §2023:14.9.1.4 GR20 | When the cursor is about to leave the field, and at a terminator or function key. | The earliest point at which a partial entry (`-`, `1.`) is complete. |
 | I3 | Behavior for inconsistent data | §2023:A.1 item 4; §2023:14.9.1.4 GR20 | With a keyboard, the key is refused (bell, the cursor stays) "until consistent data is entered". When the input ends with inconsistent data in a field (a scripted or redirected input), the data remains: EC-DATA-INCOMPATIBLE, CRT status 8001, the consistent fields transferred (GR21). | The operator is never sent back to the program with a field it cannot use; 8001 keeps its meaning for the one case where nobody can correct. |
-| I4 | Conversion between the device and the screen items | §2023:A.1 item 1; §2023:14.9.1.4 GR14 | None: the device shows the item's characters and the item receives the keyed characters, in the UTF-16 repertoire of `docs/conformance/7/DOC-A.1-1.md`. | One rule with the device ACCEPT. |
+| I4 | Conversion between the device and the screen items | §2023:A.1 item 1; §2023:14.9.1.4 GR14 | In the UTF-16 repertoire of `docs/conformance/7/DOC-A.1-1.md`. **To the device:** a numeric item appears as a NUMVAL argument: its digits, the program's decimal separator before the decimal places when the PICTURE has any, a leading `-` when the value is negative (wherever the PICTURE and SIGN clause put the sign), right-aligned in the field's character positions; leading zeros of the integer part are dropped only as far as the form needs to fit, and a form that still does not fit shows asterisks in every position. Every other item appears as its own characters, a numeric-edited item as the edited characters of its MOVE. **From the device:** the field's characters are the entered data (NUMVAL, NUMVAL-C or MOVE, section 2.8); a field the operator did not change stands for the whole device form of its value, which for a numeric-edited item is the numeric form of its de-edited value. | An unsigned integer item, the common case, appears exactly as its digits. The form is the one the transfer reads, so what the operator sees is what is transferred. Asterisks are refused by NUMVAL, so a value the field cannot show is never read back wrongly. |
 | I5 | Background and foreground color when unspecified or out of range | §2023:A.1 items 11 and 83 | The screen's default color: the one the last `BLANK SCREEN` with a color clause established (§2023:13.18.7.3 GR3, GR4), else the terminal's own default (SGR 49, SGR 39). | The terminal's default is the only color known to be readable. |
 | I6 | Monochrome terminal: mapping of colors | §2023:A.1 item 27; §2023:9.2.7 | Colors are omitted, not mapped; the other attributes stay. A terminal is monochrome when `NO_COLOR` is set or `TERM` is `dumb`. | Any mapping onto HIGHLIGHT or REVERSE would change attributes the program chose. |
 | I7 | CRT status 9xxx | §2023:A.1 item 41; §2023:9.2.3 | `9001`: the ACCEPT had no keyboard, or its input ended before a terminator. `9002`: the terminal could not be put in screen mode. Both set EC-SCREEN-IMP under checking. | Two conditions a program can act on; GnuCOBOL reports an empty input as 8001 (kb/Work PB9084), which the standard reserves for inconsistent data. |
@@ -292,12 +324,20 @@ per elementary item, two transfers the standard defines by existing statements:
 
 - into the item: "the transfer of data in accordance with the MOVE statement rules" (§2023:14.9.11.4 GR13) and "as if a MOVE statement were
   executed with the screen item as the receiving field" (§2023:14.9.1.4 GR13);
-- out of the item: `COMPUTE … = FUNCTION NUMVAL (screen-item)`, NUMVAL-C, or `MOVE screen-item TO receiving-field` (§2023:14.9.1.4 GR22).
+- out of the item: `COMPUTE … = FUNCTION NUMVAL (screen-item)`, NUMVAL-C, or `MOVE screen-item TO receiving-field` (§2023:14.9.1.4 GR22),
+  where the argument of NUMVAL and NUMVAL-C is the field's characters (section 2.8).
 
 The binder therefore gives each elementary item a **conceptual item**: a compiler temporary of the item's own description (PICTURE, USAGE,
 SIGN, JUSTIFIED, BLANK WHEN ZERO), and binds the two transfers through `MoveBinder.BindMoveOf` and the arithmetic binder exactly as the
 temporal ACCEPT binds its conceptual integer (`BoundAccept.Conceptual`, `BoundAccept.Store`) and the report writer its SOURCE ("the sending
-operand of an implicit MOVE statement", §2023:13.18.53.4 GR1). Editing, justification, sign position, de-editing by NUMVAL, national conversion, the legality
+operand of an implicit MOVE statement", §2023:13.18.53.4 GR1). The conceptual item is where the MOVE into the screen item lands; it is
+never NUMVAL's argument. A numeric item has a second temporary, its **device item**: a numeric-edited item the binder derives from the
+PICTURE (`-9(i).9(d)`, the point written as the program's decimal separator, no sign position for an unsigned item, no point without
+decimal places), and the device form of row I4 is the MOVE of the conceptual item to it. A numeric-edited item has a device item too,
+used only for the field the operator did not change: the MOVE of the conceptual item to it de-edits the value and writes it in the same
+numeric form. The store binds
+`COMPUTE receiving-field = FUNCTION NUMVAL (text)` over an alphanumeric temporary that holds the field's characters, or NUMVAL-C, or the
+MOVE. Editing, justification, the written point and sign, de-editing by NUMVAL, national conversion, the legality
 table (`MoveTable16.Validity`, which is §2023:13.18.25.3 SR2 and §2023:13.18.56.3 SR1) and every edition difference of MOVE arrive with no
 screen-specific copy. That is the one rule for all paths: a screen adds no conversion code to the compiler, the lowering or the runtime.
 
@@ -321,8 +361,8 @@ screen-specific copy. That is the one rule for all paths: a screen adds no conve
 
 - `ScreenItemModel`: the entry's tree. A group holds its children; an elementary item holds its `Fact`s after the hierarchy is resolved:
   position recipe, attribute set, behavior flags (AUTO, FULL, REQUIRED, SECURE), color operands, OCCURS chain (at most two counts),
-  category and size, the conceptual item, the bound load (`BoundMove` or a literal recipe) and the bound store (`BoundMove` or
-  `BoundCompute`).
+  category and size, the conceptual item, the device item of a numeric item, the bound load (`BoundMove`s or a literal recipe) and the
+  bound store (`BoundMove`, or `BoundCompute` over the field's characters).
 - `ScreenFieldRange(First, Count)` for every named item: the fields a statement on that name acts on.
 - An OCCURS item's transfers are bound once, against two occurrence-number temporaries that subscript the FROM, TO or USING operand
   (the shape `ValidateLoop` and `InitializeLoop` use), never once per occurrence.
@@ -358,9 +398,10 @@ calls back. The screen lowering has the same shape, in `Lowering/Verbs/ScreenSec
   from a constant layout table: one `ScreenFieldSpec` per elementary item (position recipe, size, category, attribute flags, behavior
   flags, OCCURS counts). Construction in `__Activate` is what puts the attributes back in the initial state (§2023:14.6.2.3.2);
 - per screen record two generated methods, the only screen code that touches COBOL data:
-  `string __SCR_n_Load(int item, int occurrence1, int occurrence2)` runs the item's bound load into its conceptual item and returns the
-  item's characters; `bool __SCR_n_Store(int item, int occurrence1, int occurrence2, string image)` puts the keyed characters in the
-  conceptual item and runs the bound store, answering false when the NUMVAL argument rule of the edition refuses them. Each is a `Switch` over
+  `ScreenFieldText __SCR_n_Load(int item, int occurrence1, int occurrence2)` runs the item's bound load and returns the item's device form
+  (row I4) whole, before it is fitted to the field; `bool __SCR_n_Store(int item, int occurrence1, int occurrence2, string text)` puts
+  the field's characters (for a field the operator did not change, the whole device form `Load` returned) in the store's alphanumeric
+  temporary and runs the bound store, answering false when the NUMVAL argument rule of the edition refuses them. Each is a `Switch` over
   the item ordinal whose arms are the MOVE emitter's and the arithmetic emitter's own nodes;
 - per screen record one method `long __SCR_n_Operand(int index)` for the identifier operands of LINE, COLUMN and the color clauses, read
   when the engine asks;
@@ -444,13 +485,15 @@ State: the layout (immutable), the attribute settings SET ATTRIBUTE changed (a s
 
 `Accept(first, count, line, column, cursorLocator)`:
 1. Placement as above. No participating input field in the range: return CRT status 8000, with the placement conditions.
-2. For each participating field of the range: `Load` for an output field, else the category's fill (§2023:14.9.1.4 GR13); draw it, except
-   that a SECURE field draws nothing new.
+2. For each participating field of the range: `Load` for an output field, else the category's fill (§2023:14.9.1.4 GR13); keep the whole
+   device form, fit it to the field's positions (row I4: drop leading integer zeros, else asterisks) and draw it, except that a SECURE
+   field draws nothing new. DISPLAY fits and draws the same way.
 3. Overlap test over the participating input fields.
 4. No keyboard: return 9001. Otherwise run the `FieldEditor` loop: `key = terminal.ReadKey()`; apply; present; until the editor answers
    with a termination. A null key is the end of the input: section 2.14 rows I3 and I7.
-5. For each participating input field in order, `Store(image)`; a false answer marks the field inconsistent (possible only when the input
-   ended, row I3).
+5. For each participating input field in order, `Store(text)`: the field's characters when the operator changed the field, else the whole
+   device form kept in step 2, so an untouched field returns its value even when the field showed asterisks. A false answer marks the field
+   inconsistent (possible only when the input ended, row I3).
 6. Return `ScreenOutcome(crtStatus, conditions, cursorLine, cursorColumn)`.
 
 `ScreenOutcome.Conditions` is the set of the five EC-SCREEN conditions and EC-DATA-INCOMPATIBLE that the events of the statement would
@@ -483,8 +526,14 @@ Leaving a field by any cursor-moving key first tests REQUIRED for that field (§
 test refuses the key. Consistency is the edition's own NUMVAL or NUMVAL-C argument rule, asked of the runtime function the transfer will
 call, so the editor and the transfer cannot disagree.
 
-Edited pictures need no editor support: the field shows the edited characters the MOVE produced, the operator edits characters, NUMVAL-C
-de-edits them. The editor never re-edits what the operator typed; the next DISPLAY or ACCEPT of the item does, through the MOVE.
+The editor works on characters alone and knows no PICTURE. A numeric field arrives as its device form (row I4), with a written separator
+and sign, and the operator edits it as text: over `  12.50` the operator may key `7`, `-3` or `123.45` as far as the positions allow, and
+what stands in the field at the terminator is NUMVAL's argument. A field showing asterisks is consistent while unchanged and must be keyed
+to a NUMVAL argument once changed. A numeric-edited field shows the edited characters the MOVE produced and NUMVAL-C de-edits what the
+operator leaves. The editor never re-edits what the operator typed; the next DISPLAY or ACCEPT of the item does, through the MOVE.
+
+The changed flag is what "entered" means in rule GR20: consistency is asked of changed fields only, and an unchanged field is transferred
+from its whole device form (section 2.8).
 
 JUSTIFIED shapes the MOVE into the item and nothing in the editor.
 
@@ -687,7 +736,7 @@ the three warnings of section 2.13. The grammar's screen rules lose the over-adm
 - `docs/conformance/7/`: determinations for `DOC-A.1-3`, `-4`, `-11`, `-27`, `-41`, `-45`, `-83`, `-91`, `-172`, `-199` (rows I1 to I11),
   and the screen halves of `DOC-A.1-1` and `DOC-A.1-59` (rows I4, I13). Rows I12 and U1 to U10 are section 3 determinations (`D-<KEY>`).
 - The user manual: a chapter on screens with the key table, the CRT status values, the three environment variables, the behavior with
-  redirected streams, and the NUMVAL consequence of section 2.13.
+  redirected streams, and how a numeric item appears and is keyed (section 2.8, row I4).
 - `docs/DESIGN.md` and `docs/DATA_MODEL_DESIGN.md`: the SCREEN SECTION stops being "the one data-division section that is deliberately
   not modelled"; they point here.
 - The traceability inventory: the module's rows at each edition move from documented non-support to their tests, by the kinds of 6.3.
@@ -731,7 +780,7 @@ About 15 to 17 bounded runs, almost all Opus.
 | The device layer misbehaves on a terminal nobody tested (a classic Windows console host, the macOS Terminal, a serial console, `screen`, `tmux`) | phase 3 | Only ECMA-48 sequences every such terminal implements; absolute positioning; the 6.4 set on each platform; `WISEOWL_COBOL_TERMINAL=none` as the user's way out. |
 | Replacing `Console.Out` and `Console.In` in screen mode disturbs a host or a library that also writes to the console | phase 3 | Only a process entry installs `ConsoleTerminal` (5.2); the replacement is undone on leaving; a host chooses its own terminal. |
 | `System.Console`'s key reading differs between .NET releases or platforms | phase 3, every .NET upgrade | Test 2 and 3 of 6.4 run on each platform at each upgrade; `ITerminal` confines the dependency to one class. |
-| The literal NUMVAL transfer surprises users of numeric items with an assumed decimal point (section 11, L2) | phase 5, user reports | The compile-time warning of 2.13; the manual; phase 0 measures what the others do. |
+| The device form of a numeric item (row I4) differs from another compiler's, or its asterisks surprise users (section 11, L2) | phase 0, phase 5, user reports | The form is one row of the implementor-defined table and one derived PICTURE; changing it changes no other layer. The compile-time warning of 2.13; the manual. |
 | Row U1 (a group's LINE and COLUMN) is read differently by existing programs | phase 0, phase 1 | Measured before `ScreenPlacement` is written; the choice is one function. |
 | The construction switch leaks into a shipped surface | phases 4 to 6 | It is internal, has one reader, and a test asserts the CLI and the options section expose no member for it; phase 7 deletes it. |
 | The suite's implementor-only screen tests assert our choices as if they were rules | phase 6 | Each such case cites its row of 2.14 and is filed as implementor-only, never as a conformance rule's test. |
@@ -762,6 +811,8 @@ One bare question each, with the design's recommendation.
 | A delegate per field | Cost grows with OCCURS; two methods with occurrence arguments do not | 3.4 |
 | Terminal calls in generated code | Freezes the device protocol into compiled programs | 3.4 |
 | Screen-specific editing and de-editing in the runtime | The standard defines both by MOVE and NUMVAL; a second copy is a second rule | 3.1, 4.4 |
+| NUMVAL over a numeric item's standard data format | Loses the scale and the sign; contradicts §2023:14.9.1.4 GR20 and §2023:15.67.3 AR1 | 2.8 |
+| A numeric field wider than its PICTURE, to hold the separator and sign | The item's character positions place the items after it; the conversion of GR14 is of data, not of layout | 2.8, row I4 |
 | A picture-driven field editor | A second implementation of numeric editing; can be added inside `FieldEditor` later | 4.4 |
 | `System.Console` alone for output | No attributes beyond color; throws when redirected on Windows; asks the terminal for its cursor on Unix | 5.1 |
 | Our own raw-mode input | Platform structures and signals `System.Console` already handles | 5.1 |
@@ -799,11 +850,13 @@ libraries of section 5.1; how `Console.ReadKey` and a replaced `Console.In` inte
 
 - **L1. A group's LINE and COLUMN (row U1).** The text says a LINE clause "establishes the starting coordinates for a screen item" (§2023:13.18.35.4 GR10), groups included, and gives one hierarchy rule, and the two readings
   place items differently. The design takes the reading under which `01 G LINE 5.` is usable; phase 0 measures what existing compilers do.
-- **L2. The NUMVAL transfer of a numeric item.** Read literally (§2023:14.9.1.4 GR22), a numeric item with an assumed decimal point loses its
-  scale on ACCEPT and a signed one without SIGN SEPARATE cannot be read back. The latitude of GR14 ("Any conversion of data required between
-  the hardware device and the data items referenced in screen-name-1 is defined by the implementor") could define a device form with a
-  visible point and sign, but the field's width is its PICTURE's, so the design stays literal and warns. If phase 0 finds every other
-  compiler transferring by MOVE, this is the first choice to revisit, with the owner, because it would be a departure from the text.
+- **L2. How a numeric item appears (row I4).** The transfer itself is settled by the text (section 2.8). The device form is the
+  implementor's, and this one is chosen, not measured: no other compiler's form was looked at. It has two costs: a `9(3)V99` item shows
+  `12.50` where its stored digits are `01250`, on DISPLAY as well as ACCEPT, and a value that fills the integer positions shows asterisks.
+  The alternatives are digits alone (then an edited field is read without its scale) and a wider field (then the layout is not the
+  PICTURE's). Phase 0 measures GnuCOBOL and Micro Focus on this point before phase 4 fixes the form. Two points here are not checked
+  against the text: that a numeric-edited PICTURE can hold characters NUMVAL-C refuses (which is why its unchanged field is transferred
+  from the de-edited value), and that NUMVAL-C reads every form the device item writes, in each of the three editions.
 - **L3. Replacing the console's writer and reader in screen mode (section 5.4).** It keeps one rule for device output, but it is the part
   with the most interaction with code we do not own, and it is not probed.
 - **L4. The cost of phase 3.** The device layer is small, but its tests need a pseudo-terminal harness on two or three systems, and that
