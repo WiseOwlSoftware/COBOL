@@ -3,7 +3,7 @@
 *> rules: [2002-GR-9.2.3-3, 2002-GR-9.2.3-L2.3, 2002-GR-14.8.1.3-25, 2014-GR-9.2.3-3, GR-9.2.3-3,
 *>     2014-GR-9.2.3-L2.3, 2014-GR-14.9.1.3-25, GR-14.9.1.4-25]
 *> accept: {from: 2002}
-*> requires: [A.4.2]
+*> requires: [A.4.2, A.3-46]
 *> stdin: 2002-GR-9_2_3-3.in
 *> source-format: free
 *>---
@@ -18,6 +18,7 @@
 *> (§2002:14.8.1.3 GR20). The standard input holds the keys of the operator; a line end is the enter key.
 *> The later texts have the same rules: §2014:9.2.3 GR3, §2023:9.2.3 GR3, §2014:9.2.3 L2.3, §2014:14.9.1.3 GR25,
 *> §2023:14.9.1.4 GR25.
+>>TURN EC-SCREEN CHECKING ON
 IDENTIFICATION DIVISION.
 PROGRAM-ID. CRTFAIL.
 ENVIRONMENT DIVISION.

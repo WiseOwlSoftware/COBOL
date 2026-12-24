@@ -233,7 +233,7 @@ public sealed class RedefinesClass
     /// pointer-deref bridge). Every view reads and stores through the cell, which holds the byte image and the
     /// MANAGED SLOTS (the pointer third) of the one storage area. It is
     /// <see cref="IsCellBacked"/> that says whether this name is emitted; a plain REDEFINES class's backing is a
-    /// stored string field with no cell behind it.</summary>
+    /// stored <c>CharacterArea</c> with no cell behind it.</summary>
     public string BackingCellClrName => "_scell_" + Canonical.ClrName;
 
     /// <summary>True once one of the three cell surfaces has claimed this class, i.e.
@@ -241,7 +241,7 @@ public sealed class RedefinesClass
     /// Set by <c>DataBinder.ForceStringCanonical</c>'s callers, which are the only sites that create a cell.</summary>
     public bool IsCellBacked { get; set; }
 
-    /// <summary>⛔ The LOCAL OF THE GENERATED METHOD that holds this class's one string backing
+    /// <summary>⛔ The LOCAL OF THE GENERATED METHOD that holds this class's one character area
     /// (<see cref="MethodRedefinesBackingLocal"/>) when the class is a METHOD's Tier-B class stored by the
     /// activation — its canonical a level-1 method root (<see cref="DataItem.ActivationLocal"/>) and no cell behind it — else
     /// null: the backing of a nested canonical is a member of its root's storage, and a cell-backed class's storage is its cell. A path to the backing then starts at a
@@ -271,7 +271,7 @@ public sealed class RedefinesClass
     public string? RejectReason { get; private set; }
 
     /// <summary>THE one verdict-application site (P5.11d — single-source the tier verdict, DESIGN-data-model §2.3):
-    /// exactly two callers exist. <c>ClassifyRedefinesClassesPass</c> applies the §2023:13.18.44 REDEFINES
+    /// exactly three callers exist. <c>ClassifyRedefinesClassesPass</c> applies the §2023:13.18.44 REDEFINES
     /// verdict once per class (its <c>ComputeTier</c> reason table carries the ISO citations — the 2-byte
     /// national overlay per D-N1/D-N2 and the dynamic-table reject per §2023:13.18.44.3 SR5; the float/COMP-5/BINARY-*/
     /// INDEX "Tier-C island" row is GONE, since every numeric usage now has a pinned §2023:13.18.60.4 byte form and a
@@ -279,8 +279,9 @@ public sealed class RedefinesClass
     /// <c>DataBinder.ForceStringCanonical</c> — the ONE cell-backing
     /// forcer — may RE-classify an already-classified class: EXTERNAL/BASED/ADDRESS-OF re-basing deliberately
     /// overrides the stored-member verdict with the cell-backed Tier-B form (§2023:13.18.22.4 GR5), or rejects when a
-    /// leaf has no single-byte character image. No other writer exists; a new tier decision goes through one of
-    /// those two, never a scattered assignment.</summary>
+    /// leaf has no single-byte character image. <c>SliceStoredAreas.Claim</c> gives a long item that statements store into by reference
+    /// modification a class of its own, whose one member it is. No other writer exists; a new tier decision goes through one of
+    /// those three, never a scattered assignment.</summary>
     internal void Classify(RedefinesTier tier, int width, string? rejectReason)
     {
         Tier = tier;

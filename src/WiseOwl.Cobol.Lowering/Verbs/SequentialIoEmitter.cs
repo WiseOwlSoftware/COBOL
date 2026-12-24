@@ -105,7 +105,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
         // The hook proper: every arm ends in its UseHookResult (the parameters are the method's own).
         UseHookResult Hook()
         {
-            if (successArm && ec.IoMaskFor(file) == 0) return default;
+            if (successArm && !ec.IoChecksFor(file).Any) return default;
             // sortMergeTransfer / verbDisposes / useCompletedVar — the SORT/MERGE implicit transfers only. sortMergeTransfer
             // defers the uncovered-fatal termination to the verb's own disposition (the GIVING WRITE boundary) and turns item 8 off;
             // verbDisposes (2023 only, EcEmitter.SortMergeDisposesFatalConditions)
@@ -129,10 +129,10 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
                     "the procedure did not complete normally (§2023:14.6.13.1.2 GR1) — the SORT/MERGE statement ends (§2023:14.9.33.4 GR2 a) 1.; §2023:14.9.24.4 GR7, GR12)"));
             }
             EmitExpr Is(Local result, int value) => b.Binary(BinaryOp.Equal, b.Load(b.LocalAt(result)), b.Constant(Int, value));
-            if (ec.IoMaskFor(file) is not 0 and var mask)
+            if (ec.IoChecksFor(file) is { Any: true } checks)
             {
-                body.AddRange(EmitIoCheckEc(b, key, file, mask, atEndHandled, invalidKeyHandled, onExceptionHandled,
-                    sortMergeTransfer, verbDisposes, successArm, out var result));
+                body.AddRange(EmitIoCheckEc(b, key, file, checks, atEndHandled, invalidKeyHandled, onExceptionHandled,
+                    sortMergeTransfer, verbDisposes, successArm, out var result, out var checkedNames));
                 NotNormal(result);
                 Completed(b.Logical(LogicalOp.OrElse, Is(result, Runtime.Exceptions.DispatchResult.Normal), Is(result, Runtime.Exceptions.DispatchResult.HandledNonfatal)));
                 // Checking enabled for THIS status's condition has already terminated (or dispatched) inside __IoCheckEc;
@@ -141,7 +141,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
                 // 2)), so a SORT/MERGE transfer adds the "not enabled" half an explicit statement gets from that throw.
                 var noHandler = Is(result, Runtime.Exceptions.DispatchResult.NoHandler);
                 return new UseHookResult(notNormalLabel is not null,
-                    Uncovered(verbDisposes ? b.Logical(LogicalOp.AndAlso, noHandler, b.Unary(UnaryOp.Not, CheckingEnabled(b, key, mask))) : noHandler));
+                    Uncovered(verbDisposes ? b.Logical(LogicalOp.AndAlso, noHandler, b.Unary(UnaryOp.Not, CheckingEnabled(b, key, checkedNames()))) : noHandler));
             }
             if (!ctx.Element.UseDecls)
             {
@@ -240,25 +240,38 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     /// the statement's own checking for the raised name, and its ROLLBACK runs after it, before the transfer
     /// (<see cref="Item8Applies"/>; <paramref name="file"/> null is another element's file, whose commit control only
     /// the runtime knows).</summary>
-    private ImmutableArray<EmitStmt> EmitIoCheckEc(EmitBuilder b, EmitExpr key, FileModel? file, int mask, bool atEnd, bool invalidKey, bool onException,
-        bool sortMergeTransfer, bool verbDisposes, bool successArm, out Local result)
+    private ImmutableArray<EmitStmt> EmitIoCheckEc(EmitBuilder b, EmitExpr key, FileModel? file, IoChecks checks, bool atEnd, bool invalidKey, bool onException,
+        bool sortMergeTransfer, bool verbDisposes, bool successArm, out Local result, out Func<EmitExpr> checkedNames)
     {
         var body = ImmutableArray.CreateBuilder<EmitStmt>();
+        // What an open mode enables is read here, where the condition is detected: a procedure the hook runs can close the file.
+        Func<EmitExpr> InForce(NameStem stem, int mask, Func<ModeChecks, int> ofMode)
+        {
+            if (!checks.InModes.Any(m => ofMode(m) != 0)) return () => b.Constant(Int, mask);
+            var value = checks.InModes.Where(m => ofMode(m) != 0)
+                .Select(m => b.Call(RuntimeRefs.CobolFile.CheckedInModes, null, key, b.Constant(Int, m.Modes), b.Constant(Int, ofMode(m))))
+                .Aggregate(mask == 0 ? null : (EmitExpr)b.Constant(Int, mask), (all, one) => all is null ? one : b.Binary(BinaryOp.Or, all, one));
+            var local = b.NewLocal(ctx.Names.Next(stem), Int);
+            body.Add(b.LocalDecl(local, value!));
+            return () => b.Load(b.LocalAt(local));
+        }
+        var names = InForce(NameStems.IoChecked, checks.Mask, m => m.Mask);
+        var located = InForce(NameStems.IoLocated, checks.LocMask, m => m.LocMask);
+        checkedNames = names;
         Local? item8 = null;
         if (Item8Applies(file, sortMergeTransfer, onException, successArm))
         {
-            body.AddRange(EmitItem8Question(b, key, CheckingEnabled(b, key, mask), out var due));
+            body.AddRange(EmitItem8Question(b, key, CheckingEnabled(b, key, names()), out var due));
             item8 = due;
         }
-        int locMask = ec.IoLocMaskFor(file);
-        var (stmt, loc) = locMask != 0
+        var (stmt, loc) = checks.AnyLocation
             ? (b.Constant(Str, ecState.Info!.StatementName), b.Constant(Str, ecState.Info!.Location))
             : (b.Constant(Str, null), b.Constant(Str, null));
         result = b.NewLocal(ctx.Names.Next(NameStems.IoResult), Int);
         // the class's __IoCheckEc, or an object's method's own local function (EcEmitter.EmitIoCheckEc)
         body.Add(b.LocalDecl(result, dispatch.UseMachineryCall(b, ctx.RequiredTree("SequentialIoEmitter: an input-output statement").Self, "__IoCheckEc",
             [Str, Flag, Flag, Flag, Int, Int, Str, Str, Flag], Int,
-            key, b.Constant(Flag, atEnd), b.Constant(Flag, invalidKey), b.Constant(Flag, onException), b.Constant(Int, mask), b.Constant(Int, locMask), stmt, loc,
+            key, b.Constant(Flag, atEnd), b.Constant(Flag, invalidKey), b.Constant(Flag, onException), names(), located(), stmt, loc,
             b.Constant(Flag, verbDisposes))));
         body.AddRange(EmitItem8Rollback(b, item8));
         body.Add(ResumeLanding(b, result));
@@ -297,10 +310,10 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
         return [b.Commented(b.LocalDecl(due, b.Call(RuntimeRefs.CobolFile.RollbackDueOnFatal, null, key, checkingEnabled)), "ISO §2023:14.6.13.1.3 item 8, asked at the raise")];
     }
 
-    /// <summary>The test that checking for the EC-I-O condition the file's last operation raised is enabled at this statement: the raised name's bit in the statement's
-    /// <paramref name="mask"/> for the file — the <c>__en</c> the generated <c>__IoCheckEc</c> computes for the same status.</summary>
-    private static EmitExpr CheckingEnabled(EmitBuilder b, EmitExpr key, int mask) =>
-        b.Binary(BinaryOp.NotEqual, b.Binary(BinaryOp.And, b.Constant(Int, mask),
+    /// <summary>The test that checking for the EC-I-O condition the file's last operation raised is enabled at this statement: the raised name's bit among the names
+    /// enabled for the file (<paramref name="names"/>) — the <c>__en</c> the generated <c>__IoCheckEc</c> computes for the same status.</summary>
+    private static EmitExpr CheckingEnabled(EmitBuilder b, EmitExpr key, EmitExpr names) =>
+        b.Binary(BinaryOp.NotEqual, b.Binary(BinaryOp.And, names,
             b.Call(RuntimeRefs.ExceptionCatalog.IoBit, null, b.Coalesce(b.Call(RuntimeRefs.CobolFile.IoConditionName, null, key), b.Constant(Str, "")))), b.Constant(Int, 0));
 
     /// <summary>Item 8's ROLLBACK (<see cref="Item8Applies"/>): after the declarative, before any transfer; nothing when
@@ -311,9 +324,9 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     /// <summary>⛔ A FATAL I-O STATUS ON A FILE THIS ELEMENT DOES NOT DESCRIBE:
     /// the file of another element's APPLY COMMIT clause whose COMMIT or ROLLBACK the medium refused, named at run
     /// time by <paramref name="key"/>. Its EC-I-O condition is raised through <c>__IoCheckEc</c> when checking for
-    /// it is enabled at the statement for it: by a directive that names no file (<see cref="EcEmitter.IoMaskFor"/> of no
+    /// it is enabled at the statement for it: by a directive that names no file (<see cref="EcEmitter.IoChecksFor"/> of no
     /// file) or, when this element can name the file (<paramref name="named"/>, a container's GLOBAL file), by the
-    /// directives that name it too (<see cref="EcEmitter.IoMaskFor"/> of the file; §2023:7.3.25.4 GR6/GR8: "if file-name-1 is
+    /// directives that name it too (<see cref="EcEmitter.IoChecksFor"/> of the file; §2023:7.3.25.4 GR6/GR8: "if file-name-1 is
     /// specified, checking is enabled only for exception conditions associated with that file-name"). Item 8's ROLLBACK
     /// is emitted in both arms (<see cref="Item8Applies"/>).
     /// <para>⛔ THIS ELEMENT'S FORMAT 1 DECLARATIVES APPLY TO THE FOREIGN FILE WITH OR WITHOUT CHECKING.
@@ -332,7 +345,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     {
         var b = ctx.RequiredTree("an input-output statement").Builder;
         using var family = b.Family(EmitFamily.FileInputOutput);
-        if (ec.IoMaskFor(named) is not (not 0 and var mask))
+        if (ec.IoChecksFor(named) is not { Any: true } checks)
         {
             var question = EmitItem8Question(b, key, b.Constant(Flag, false), out var item8);
             if (!ctx.Element.UseDecls)
@@ -344,8 +357,8 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
             noHandler = plain.Result is { } plainResult ? NoHandler(b, plainResult) : b.Unary(UnaryOp.Not, b.Load(b.LocalAt(plain.Ran!)));
             return [.. question, .. check];
         }
-        var raise = EmitIoCheckEc(b, key, named, mask, atEnd: false, invalidKey: false, onException: false,
-            sortMergeTransfer: false, verbDisposes: false, successArm: false, out var result);
+        var raise = EmitIoCheckEc(b, key, named, checks, atEnd: false, invalidKey: false, onException: false,
+            sortMergeTransfer: false, verbDisposes: false, successArm: false, out var result, out _);
         noHandler = NoHandler(b, result);
         return raise;
 
@@ -354,11 +367,11 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     }
 
     /// <summary>Does a directive that NAMES <paramref name="file"/> (a container's GLOBAL file this element can name) make
-    /// the checking of its refusal differ from the checking of an unnamed foreign file — a different EC-I-O mask or
-    /// WITH LOCATION mask at the statement (§2023:7.3.25.4 GR6/GR8)? Only then does the refusal of that file need its own arm
+    /// the checking of its refusal differ from the checking of an unnamed foreign file — different EC-I-O names or
+    /// WITH LOCATION names at the statement (§2023:7.3.25.4 GR6/GR8)? Only then does the refusal of that file need its own arm
     /// (<see cref="EmitForeignFileIoCheck"/> with <c>named</c>); otherwise the unnamed foreign arm is byte-identical.</summary>
     public bool ForeignFileCheckedApart(FileModel file) =>
-        ec.IoMaskFor(file) != ec.IoMaskFor(null) || ec.IoLocMaskFor(file) != ec.IoLocMaskFor(null);
+        !ec.IoChecksFor(file).SameAs(ec.IoChecksFor(null));
 
     /// <summary>⛔ THE ONE RENDERING OF DOC-A.1-103's ABNORMAL TERMINATION: a FATAL I-O status
     /// (§2023:9.1.13.1) on a file whose unsuccessful statement nothing covered ends the run unit through

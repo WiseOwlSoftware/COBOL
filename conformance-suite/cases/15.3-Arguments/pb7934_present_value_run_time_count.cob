@@ -5,7 +5,6 @@
       *> accept: {from: 85}
       *> requires: [intrinsic-function-module]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB7934 - PRESENT-VALUE whose whole argument list is a table with
       *> a run-time count. "When ALL is specified as a subscript, the effect is

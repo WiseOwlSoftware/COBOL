@@ -3,7 +3,6 @@
 *> rules: [RV-15.19.4-1, RV-15.19.4-5]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:15.19.4 RV1, RV5: the returned characters represent the value of the digits. X"FF" is the character whose
 *> hexadecimal value is FF, so CONVERT("FF" HEX ANUM) equals it, as CONVERT("FE" HEX ANUM) equals X"FE", and converting a

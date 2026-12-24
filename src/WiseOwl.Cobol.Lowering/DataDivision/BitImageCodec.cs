@@ -92,7 +92,7 @@ internal static class BitImageCodec
     /// they are the owner's STORED filler fields (<see cref="BitLayout.FillersOf"/>), because "the filler bit positions
     /// are implicitly described as a filler elementary bit data item" and so hold what the last move put there; on the
     /// seed's face (<see cref="BitAreaNode"/>) they are ZEROS, the boolean initial state §2023:13.18.63 gives a
-    /// position no VALUE reaches (the string backing the seed starts stores them itself).</para></summary>
+    /// position no VALUE reaches (the character area the seed starts stores them itself).</para></summary>
     private static EmitExpr BitArea(StructScope s, DataItem group)
     {
         var stored = BitLayout.FillersOf(group).Where(f => f.Kind is BitFillerKind.RunTail).ToDictionary(f => f.StartBit);
@@ -142,8 +142,7 @@ internal static class BitImageCodec
         // bit positions of the class backing, every other bit of it left as it was.
         if (BackingOf(m) is { } backing)
         {
-            var place = s.StringPlace(backing);
-            yield return s.Assign(place, b.Call(RuntimeRefs.CobolBits.WriteWindow, null, s.Read(place), s.I(0), b.Call(RuntimeRefs.CobolBits.Slice, null, carrier(), s.I(at), s.I(per))));
+            yield return b.Do(b.Call(RuntimeRefs.CharacterArea.StoreBitWindow, b.AddressOf(s.AreaPlace(backing)), s.I(0), b.Call(RuntimeRefs.CobolBits.Slice, null, carrier(), s.I(at), s.I(per))));
             yield break;
         }
         if (m.Occurs is { } o)
@@ -175,11 +174,11 @@ internal static class BitImageCodec
     private static EmitExpr BitCarrierOf(StructScope s, DataItem m)
     {
         var b = s.B;
-        // ⛔ A TIER-B CANONICAL HAS NO FIELD OF ITS OWN NAME, only its class's one string backing (§2023:13.18.44.4 GR1 — the
+        // ⛔ A TIER-B CANONICAL HAS NO FIELD OF ITS OWN NAME, only its class's one character area (§2023:13.18.44.4 GR1 — the
         // shared area is addressed through the backing; PhysicalModel.BuildPhysicals), so its carrier is its first
         // WidthBits bits unpacked from that backing. `m.ClrName` named a field that does not exist.
         if (BackingOf(m) is { } backing)
-            return b.Call(RuntimeRefs.CobolBits.ReadWindow, null, s.Read(s.StringPlace(backing)), s.I(0), s.I(BitLayout.WidthBits(m)));
+            return b.Call(RuntimeRefs.CharacterArea.BitWindow, b.AddressOf(s.AreaPlace(backing), EmitRefKind.In), s.I(0), s.I(BitLayout.WidthBits(m)));
         var field = s.Place(m.ClrName, m.FieldTreeType());
         if (m.Occurs is null) return m.IsGroup ? b.Call(RecordStructMembers.AsBits(StructScope.StructOf(m)), b.AddressOf(field, EmitRefKind.In)) : s.Read(field);
         EmitExpr occurrences = m.IsGroup
@@ -198,7 +197,7 @@ internal static class BitImageCodec
                     $"the strided bit table '{m.CobolName}' has no stored filler field (kb/Work PB3564)")).ClrName)));
     }
 
-    /// <summary>The C# name of the string backing that STORES bit member <paramref name="m"/> when it is the canonical of a
+    /// <summary>The C# name of the character area that STORES bit member <paramref name="m"/> when it is the canonical of a
     /// Tier-B REDEFINES class (<see cref="RedefinesTier.StringCanonical"/>), else null: such an item is no field of its
     /// own name, and every composer that reaches it as a §2023:8.5.1.6.3 run member or a bit-group member (the carrier
     /// face, the distributor, and <c>PhysicalModel.BuildPhysicals</c>' field) reads and writes the backing instead.
