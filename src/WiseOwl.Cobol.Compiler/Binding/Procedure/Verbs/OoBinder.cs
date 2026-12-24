@@ -5,6 +5,7 @@ using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions.Diagnostics;
+using WiseOwl.Cobol.Frontend.Cst;
 using WiseOwl.Cobol.Frontend.Parsing;
 
 using WiseOwl.Cobol.Compiler.Oo;
@@ -2146,14 +2147,15 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             // where index-name-1 may be written, and an index-name is not a data reference, so the resolver
             // cannot resolve one — `SET IX TO U` would produce a FALSE "'IX' is not defined" about a name the
             // program's INDEXED BY phrase declares.
-            bool indexName = host.Expr.IndexFieldOf(t) is not null;
-            var probe = indexName ? null : ctx.Refs.Probe(t);            // R30: the probe never diagnoses
-            if (!indexName && probe is null)
+            // A counter register is a numeric data item with no place to probe (§2023:8.4.3.15.4 GR1): SR8 is the rule it breaks too.
+            bool noPlace = t.Register() != SpecialRegister.None || host.Expr.IndexFieldOf(t) is not null;
+            var probe = noPlace ? null : ctx.Refs.Probe(t);            // R30: the probe never diagnoses
+            if (!noPlace && probe is null)
             {
                 host.Expr.ResolveReceiving(t);                                      // ISO §2023:8.4.2.1 — the resolver's own rule
                 return new BoundUnsupported("SET object-reference receiving operand");
             }
-            if (indexName || probe!.Value.Item.Pic is not { Category: PicCategory.ObjectReference })
+            if (noPlace || probe!.Value.Item.Pic is not { Category: PicCategory.ObjectReference })
             {
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.ObjectReferenceAssignmentNotConforming,
                     $"SET '{WrittenSource.Of(t)}': the receiving operand of an object-reference SET shall be a "
