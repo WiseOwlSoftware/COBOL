@@ -28,6 +28,6 @@
   own RESUME terminates the SORT there. **MERGE has no such rule** (§2023:14.9.24.4): a statement of a MERGE output
   procedure is its own applicable statement, and its USE procedure's RESUME AT NEXT STATEMENT continues the procedure
   and the MERGE. The ISO text controls; no GnuCOBOL latitude is taken. (goldens
-  `2002/pb1177_sort_procedure_use_not_normal`, `2002/pb1177_sort_called_use_not_normal`,
-  `2002/pb1177_invoke_sort_use_not_normal`, `2002/pb1177_sort_called_goback_ec_free`,
-  `2002/pb1177_invoke_self_new_raising`, `2002/pb3246_sort_terminated_after_raising_pickup`.)
+  `conformance:cases/14.9.40-SORT/pb1177_sort_procedure_use_not_normal`, `conformance:cases/14.9.40-SORT/pb1177_sort_called_use_not_normal`,
+  `conformance:cases/14.9.40-SORT/pb1177_invoke_sort_use_not_normal`, `conformance:cases/14.9.40-SORT/pb1177_sort_called_goback_ec_free`,
+  `conformance:cases/14.9.18-GOBACK/pb1177_invoke_self_new_raising`, `conformance:cases/14.9.40-SORT/pb3246_sort_terminated_after_raising_pickup`.)

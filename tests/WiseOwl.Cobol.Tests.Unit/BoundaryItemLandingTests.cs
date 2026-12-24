@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// its carrier (<see cref="BoundaryItem.Landing"/>) lands an argument by "a COMPUTE statement without the ROUNDED phrase"
 /// into "a data item with the same description and the same number of bytes as the formal parameter", the landing the
 /// activating element performs itself when it knows the formal (<see cref="CobolArgAdapt.LandForFormal{T}"/>). The golden
-/// <c>2002/pb2549_runtime_located_call_landing</c> witnesses the lane end to end; this pins the item's own contract.
+/// <c>conformance:cases/14.2-Procedure-division-structure/pb2549_runtime_located_call_landing</c> witnesses the lane end to end; this pins the item's own contract.
 /// <para>A non-numeric elementary formal registers its record builder instead (<see cref="MoveLanding"/>):
 /// GR9's "otherwise, a MOVE statement", applied to the sending operand the activating element states
 /// (<see cref="CobolArg.Sending"/>).</para>
@@ -63,7 +63,7 @@ public sealed class BoundaryItemLandingTests
         Assert.Equal(argument, new BoundaryItem(Zoned(3), 3).Land(argument, checking: false));
     }
 
-    // ── §2023:14.2.3 GR9's MOVE leg — golden 2002/pb2587_content_move_leg is the lane end to end ──
+    // ── §2023:14.2.3 GR9's MOVE leg — golden conformance:cases/14.2-Procedure-division-structure/pb2587_content_move_leg is the lane end to end ──
 
     /// <summary>A record builder standing in for the compiler's receiving half: X(6) JUSTIFIED RIGHT.</summary>
     private static readonly MoveLanding JustifiedSix = new(static s => s.Characters.PadLeft(6)[^6..]);

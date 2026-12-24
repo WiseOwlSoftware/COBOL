@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// refers to a fixed-point integer literal that shall be unsigned and nonzero unless otherwise specified in the
 /// associated rules" — enforced by the ONE screen, <c>Validation/IntegerOperandPass</c> (COBOL2386). The rejections sample the DEFAULT across divisions (a data clause, a file clause, a statement, a
 /// report clause); the acceptances are the positions whose own rule otherwise-specifies, each named by its rule.
-/// The goldens <c>85/pb859_integer_n_zero_permitted</c> and <c>negative/pb859-occurs-zero-times</c> run the rest.
+/// The goldens <c>conformance:cases/5.5-Integer-operands/pb859_integer_n_zero_permitted</c> and <c>conformance:cases/5.5-Integer-operands/pb859-occurs-zero-times</c> run the rest.
 /// </summary>
 public sealed class IntegerOperandZeroTests
 {

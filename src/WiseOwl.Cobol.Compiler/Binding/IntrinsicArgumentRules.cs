@@ -586,7 +586,7 @@ internal static partial class IntrinsicArgumentRules
         // corpus, not by reading. `BoundStringLiteral` carries `Category` (Alphanumeric by default, but National
         // for N"…" and BOOLEAN for B"…"), and returning a flat Alphanumeric made the brand-new §2023:15.45.3 AR1
         // boolean screen REJECT `FUNCTION INTEGER-OF-BOOLEAN(B"00000101")` — legal source, written in
-        // `2002/intrinsics_boolean_conv` and in a spec-derived unit test. A screen is only as good as its
+        // `conformance:cases/15.2-Types-of-functions/intrinsics_boolean_conv` and in a spec-derived unit test. A screen is only as good as its
         // classifier, and a classifier that flattens a category is how a correct rule rejects a correct program.
         BoundStringLiteral { IsRefused: true } => null,   // a literal its edition gate refuses (kb/Work PB7431)
         BoundStringLiteral sl => ClassOfCategory(sl.Category) ?? CobolClass.Alphanumeric,
@@ -864,7 +864,7 @@ internal static partial class IntrinsicArgumentRules
     /// </para>
     /// <para>
     /// The national half of GR6 c) is <see cref="CobolClass.NumericEditedNational"/> (a <c>PIC ZZ9 USAGE NATIONAL</c>
-    /// item, witnessed by <c>2002/pb876_national_value_no_editing_bwz_inert</c>);
+    /// item, witnessed by <c>conformance:cases/13.18.63-VALUE/pb876_national_value_no_editing_bwz_inert</c>);
     /// this projection un-refines it to <see cref="CobolClass.National"/> exactly as it un-refines its display twin.
     /// </para>
     /// </remarks>

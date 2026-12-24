@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// program: a program holding five offending statements is green while four of them compile clean. One compile per
 /// (statement, edition) states the pairing the finding made — the form, the rule that refuses it, and the diagnostic
 /// that names that rule — and fails on the form that regresses. The legal neighbours of every row are the positive
-/// controls <c>85/pb1181_string_unstring_screen_controls</c> and <c>2002/pb1182_constant_name_literal_positions</c>.</para>
+/// controls <c>conformance:cases/14.9.43-STRING/pb1181_string_unstring_screen_controls</c> and <c>conformance:cases/14.9.48-UNSTRING/pb1182_constant_name_literal_positions</c>.</para>
 /// </summary>
 public sealed class StringUnstringOperandScreenTests
 {

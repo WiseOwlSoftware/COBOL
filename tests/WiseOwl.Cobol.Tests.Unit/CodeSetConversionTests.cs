@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <see cref="CodeSetConversion"/>'s two separate answers: MEMBERSHIP, the one screen every
 /// WRITE and REWRITE asks ('91'; '71' / '09' on a line sequential file), and the channel ENCODING, a bijection so a
 /// store that re-persists every record at CLOSE rewrites a record it never changed byte-exactly. The goldens
-/// <c>85/pb1542_code_set_unrepresentable_85</c> and <c>2023/pb1542_code_set_line_sequential</c> drive the same rules
+/// <c>conformance:cases/A.1-Implementor-defined-language-element-list/pb1542_code_set_unrepresentable_85</c> and <c>conformance:cases/A.1-Implementor-defined-language-element-list/pb1542_code_set_line_sequential</c> drive the same rules
 /// through generated programs; these tests hold the type's contract where a golden cannot see it.
 /// </summary>
 public sealed class CodeSetConversionTests : IDisposable

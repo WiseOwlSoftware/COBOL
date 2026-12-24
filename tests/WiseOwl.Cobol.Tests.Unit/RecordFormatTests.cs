@@ -9,8 +9,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ISO §2023:13.18.24.4 GR4 - GR11 (the FORMAT clause) and §2023:13.18.51.4 GR3, GR4 (SELECT WHEN), pinned on
-/// <see cref="RecordFormat"/>, the engine every connector shares. The goldens <c>2002/format_clause_*</c> and
-/// <c>2002/select_when_*</c> drive the same rules through generated programs; these tests hold the engine's contract
+/// <see cref="RecordFormat"/>, the engine every connector shares. The goldens <c>conformance:wiseowl/cases/13.18.24-FORMAT-clause/format_clause_*</c> and
+/// <c>conformance:cases/*/select_when_*</c> drive the same rules through generated programs; these tests hold the engine's contract
 /// where a golden cannot see it: the exact external text of each item class, which record description entry a selector
 /// picks, and that reading restores what writing formatted (GR11).
 /// </summary>

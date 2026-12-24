@@ -5,7 +5,7 @@
     fixed-file attributes DELETE FILE validates; WiseOwl COBOL's definition is **the empty set** (§7, Annex A.1
     item 50 — see there for the full determination). GR19 nowhere requires the set to be non-empty, so with
     nothing validated GR18 has nothing to compare and its '39' is **unreachable by definition, not by
-    omission**. Golden `2023/delete_file_attribute_set_empty`: a DELETE FILE issued through a connector that
+    omission**. Golden `conformance:cases/9.1.13.6-Permanent-error-condition-with-unsuccessful-completion/delete_file_attribute_set_empty`: a DELETE FILE issued through a connector that
     contradicts the physical file in two §2023:9.1.6 attributes (organization and record size) still deletes, '00'.
   - **OPEN — CONFORMING, and its set is NOT empty.** §2023:14.9.27.4 GR10 delegates the validated set the same
     way GR19 does, but the two obligations are not the same question and WiseOwl COBOL answers them differently:
@@ -20,5 +20,5 @@
     data and in the reading program, and §2023:9.1.13.2 items 3, 5 and 7 answer a re-read disagreement with the
     successful '04', '06' and '09', so a '39' there would reject the legal write-then-read-back idiom. A file
     whose attributes are not recorded — an external tool's, or one written before the catalog existed —
-    supplies nothing to compare and opens normally. Goldens `85/open_fixed_attribute_conflict` and
-    `2023/open_fixed_attribute_conflict_ix`.
+    supplies nothing to compare and opens normally. Goldens `conformance:cases/9.1.13.6-Permanent-error-condition-with-unsuccessful-completion/open_fixed_attribute_conflict` and
+    `conformance:cases/9.1.13.6-Permanent-error-condition-with-unsuccessful-completion/open_fixed_attribute_conflict_ix`.

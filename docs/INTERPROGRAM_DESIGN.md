@@ -544,8 +544,8 @@ boolean value).
 same as for a COMPUTE statement"*), through `NumericRenderer.StoreNode(…, raiseOnSizeError:)`, whose raising kernel is
 `CobolNum.StoreOrRaise`, the primitive `LandForFormal`'s checked lane uses. The identifier, arithmetic-expression and
 numeric-LITERAL arms take that one store (`OoStatements.MethodNumericContent` for a literal-2 or an expression), the
-unsigned-wide lane included. Witnessed per edition by `{2002,2014,2023}/pb640_call_argument_landing_checked` and
-`{2002,2014,2023}/pb640_invoke_argument_landing_checked`. A FLOATING-POINT method
+unsigned-wide lane included. Witnessed per edition by `conformance:cases/14.2-Procedure-division-structure/pb640_call_argument_landing_checked_2002 and conformance:cases/14.2-Procedure-division-structure/pb640_call_argument_landing_checked_2014 and conformance:cases/14.2-Procedure-division-structure/pb640_call_argument_landing_checked_2023` and
+`conformance:cases/14.2-Procedure-division-structure/pb640_invoke_argument_landing_checked_2002 and conformance:cases/14.2-Procedure-division-structure/pb640_invoke_argument_landing_checked_2014 and conformance:cases/14.2-Procedure-division-structure/pb640_invoke_argument_landing_checked_2023`. A FLOATING-POINT method
 formal takes the same landing through `FloatResultant` in `OoStatements`' float arm (`IsFloatLanding`: a fixed-point
 or other-usage float identifier, a literal-2 or an arithmetic expression; a same-usage float identifier's value crosses
 unchanged, read as the COMPUTE's sending operand: `FloatContent`), raising under EC-SIZE checking through `NumNodes.FloatResultantStore`'s raising entry
@@ -585,7 +585,7 @@ landing has two halves, and each was independently missing somewhere before the 
 
 `NumValue` had half (2) and not (1); `Num` had neither, on both the Int128 and the float lane — the two-arm shape
 the shared helper exists to make unrepeatable, witnessed by the golden
-`2023/pb288_call_argument_scale_landing`, whose rows assert that the two arms and the equivalent inline
+`conformance:cases/14.2-Procedure-division-structure/pb288_call_argument_scale_landing`, whose rows assert that the two arms and the equivalent inline
 MOVE/COMPUTE all print the same characters. The write-back half of the GR8 view takes the same store-semantics
 widening; its receiving *capacity* stays the caller's own carrier discipline (`WriteNumericCell`), because
 the write-back lands in the caller's cell, whose own type is the capacity that applies there.
@@ -634,7 +634,7 @@ that through the same `CobolCallException` the GR3d count check and `StoreReturn
 activation boundary (`ProgramTable.CallProgram`) CONSUMES the mark instead of setting `ControlTransferred` — the
 failure is this CALL's GR3h (its ON EXCEPTION phrase runs), and a boundary further out, for which control had
 been transferred, marks it in the ordinary GR3i way. `Omitted<T>` is now reached only for a genuinely omitted
-argument. Golden `2002/pb615_unreadable_argument_carrier`.
+argument. Golden `conformance:cases/_unassigned/pb615_unreadable_argument_carrier`.
 
 **⛔ A FIXED-LENGTH GROUP OPPOSITE A VARIABLE-LENGTH ONE.** §2023:8.5.1.12.1 admits the pair ("only
 one of the operands may be a variable-length group") and §2023:14.8.2.2 / §2023:14.8.3.2 import it into every boundary. The
@@ -660,13 +660,13 @@ items lie): the formal sees the argument's carrier rebuilt in its own shape (`Va
 store overlays the argument's storage (`VarGroupConversion.Overlay`, §2023:14.2.3 GR8), so the argument material the formal does not
 describe survives; a RETURNING value is rebuilt in the receiver's shape. This is the conversion the INVOKE lanes
 (`UniversalGroupCarrier`, `OoEmitter.VarGroupShapes`) already made; an incompatible pair met at run time fails the
-activation with EC-PROGRAM-ARG-MISMATCH. Golden `2014/pb2280_call_variable_length_shapes`. The §2023:14.9.25.4 GR9 MOVE and
+activation with EC-PROGRAM-ARG-MISMATCH. Golden `conformance:cases/_unassigned/pb2280_call_variable_length_shapes`. The §2023:14.9.25.4 GR9 MOVE and
 the typed INVOKE know both descriptions at compile time and state the two shape arrays there
 (`VariableLengthCompatibility.GroupAtoms`; `OoEmitter.FixedArgumentShapes` / `VarPlaceShapes`). ⚠ DETERMINATION: a
 callee cannot grow a fixed-length argument's table past its fixed extent — that storage has no more occurrences —
 so the write-back fits each component to its table as §2023:14.6.9.2 fits a dynamic sending table into a non-dynamic
 receiving one ("superfluous elements are not moved"; missing ones are space filled). Goldens
-`2014/pb965_fixed_group_vlg_boundary`, `2014/pb965_fixed_group_vlg_invoke`; negative
+`conformance:cases/14.2-Procedure-division-structure/pb965_fixed_group_vlg_boundary`, `conformance:cases/14.2-Procedure-division-structure/pb965_fixed_group_vlg_invoke`; negative
 `pb965-fixed-table-off-position`; unit `BoundaryGroupCorrespondenceTests`.
 
 **⛔ THE REVERSE PAIR, AND THE SIZE RULE A VARIABLE-LENGTH PAIR TAKES (finisher).** A variable-length
@@ -690,7 +690,7 @@ the callee STORED INTO is created (§2023:8.5.1.9.3: a receiving reference "exce
 automatically created" and the capacity is raised to the subscript; `VarGroupConversion.OverlaidTable` / `GrownCount`
 take the store from the callee's recorded receiving references, below), one past the formal's count is
 untouched, and material past a prefix formal survives. Goldens
-`2014/pb965_vlg_into_fixed_boundary`, `2014/pb965_vlg_into_fixed_invoke`; negative
+`conformance:cases/14.2-Procedure-division-structure/pb965_vlg_into_fixed_boundary`, `conformance:cases/14.2-Procedure-division-structure/pb965_vlg_into_fixed_invoke`; negative
 `pb965-vlg-into-larger-fixed-formal`.
 
 **The STORAGE carrier: what a BY REFERENCE formal's fixed table sees and creates past the capacity.**
@@ -723,7 +723,7 @@ element touched, so recording them would make one store a reference to every occ
 reference-modified argument's view is written per store, so its write half is the activated element's receiving reference
 and records, and a RETURNING delivery is the statement's own store and records too; a store that reaches the area only so (a further activation's non-aliased copy) is still recognised by its
 effect, an occurrence whose image differs from the one the view showed. Goldens
-`2014/pb2690_store_of_shown_image_grows_capacity_call` and `_invoke`. ⛔ ONE SIGNAL, ON THE DATA: only a BY REFERENCE crossing's builder states it
+`conformance:cases/_unassigned/pb2690_store_of_shown_image_grows_capacity_call` and `_invoke`. ⛔ ONE SIGNAL, ON THE DATA: only a BY REFERENCE crossing's builder states it
 (the emitted `AsVarImage(__byReference: true)`, `StorageCell.VarGroupAt(byReference: true)`, reached through
 `PlaceTree.VarGroupBoundaryImage(…, byReference: true)` from `CallArgumentNodes.RefCarrier`, the typed INVOKE's write-back
 argument and copy-out, and the universal box), and the structural rebuilds of the same storage keep it (`Slice`, `Concat`,
@@ -735,7 +735,7 @@ nothing for it. A carrier that states a creation is therefore storage, and the c
 initialized") where a value's are the MOVE's space fill (§2023:14.6.9.2 GR2), and `Overlay` keeps the highest occurrence that
 differs from that image and builds each created one as the created element with the formal's stores over it
 (`OverlaidTable` for elements of fixed length, `OverlaidOccurrences` / `GrownCount` for variable-length ones). Goldens
-`2014/pb2690_initialized_created_occurrences_call` and `_invoke` (the typed and universal lanes, BY CONTENT, and a table
+`conformance:cases/_unassigned/pb2690_initialized_created_occurrences_call` and `_invoke` (the typed and universal lanes, BY CONTENT, and a table
 without INITIALIZED whose callee stores the element's VALUE); negative
 `pb2690-initialized-created-occurrences-below-2014`; unit `BoundaryGroupCorrespondenceTests`.
 
@@ -744,7 +744,7 @@ described as an occurs-depending group item passed by reference, the maximum len
 group item passed by content, the length of the argument is determined by the rules of the OCCURS clause for a
 sending data item." BY REFERENCE reads `CallArgumentNodes.BoundaryImage` (the whole allocation); BY CONTENT reads
 `CallArgumentNodes.ContentImage` — the §2023:13.18.38.4 GR8 current extent through `PlaceTree.SendingGroupImage` — at the
-CALL snapshot and at the INVOKE BY CONTENT arm alike. Golden `2002/pb965_odo_group_argument_length`. A variable-length
+CALL snapshot and at the INVOKE BY CONTENT arm alike. Golden `conformance:cases/14.8.2.2-Group-items/pb965_odo_group_argument_length`. A variable-length
 group that ends in such a table has the same two lengths: `PlaceTree.VarGroupBoundaryImage` by reference,
 `PlaceTree.VarGroupContentImage` by content (`pb8371_variable_group_odo_argument_by_content`,
 `pb8372_odo_group_invoke_argument_by_content`). The length of an image does not tell the count of occurrences that share
@@ -785,7 +785,7 @@ the argument, RETURNING and override/implements checks all read.
 or a variable-length shape outside the current-extent gate; `DataItem.BoundaryImageCapable`) stages the documented
 Tier-C loud rather than crossing. (A runtime-length item inside a DYNAMIC-CAPACITY table's element crosses since kb/Work
 as a nested component; a FIXED-length group opposite it at the boundary converts through the pair's two shapes
-like any other, element by element; goldens `2014/pb2690_fixed_group_vlg_element_tables_call` and
+like any other, element by element; goldens `conformance:cases/14.2-Procedure-division-structure/pb2690_fixed_group_vlg_element_tables_call` and
 `_invoke`.) (An OCCURS DEPENDING table BESIDE a dynamic member, and a runtime-length item inside a FIXED-OCCURS
 element, cross: the former rides the carrier's fixed run, BY REFERENCE at its **maximum** — §2023:14.8.2.2, "the
 maximum length is used" — through `PlaceTree.VarGroupBoundaryImage`, the latter flattens `Occurs` times in place,

@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// SPECIAL-NAMES literal is COBOL2474; a numeric constant-name and a figurative with no character value in the
 /// pair's class are SR1's COBOL1540; an ALL figurative operand stays COBOL1541.</item>
 /// </list>
-/// The positive VALUES are pinned by the <c>2014/pb1406_concat_word_operands</c> golden; this class pins the
+/// The positive VALUES are pinned by the <c>conformance:cases/8.8.3-Concatenation-expressions/pb1406_concat_word_operands</c> golden; this class pins the
 /// verdicts, one diagnostic per case.
 /// </summary>
 public sealed class ConcatOperandTests

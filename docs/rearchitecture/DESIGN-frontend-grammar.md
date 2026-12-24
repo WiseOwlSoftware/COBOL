@@ -3459,12 +3459,12 @@ substance of the owner's directive: "fully remove" is "remove the uninterpreted 
 the smallest lexer assist the spec compels.
 
 ### 9.5 The grammar as built
-- **D10.1** — §9.4 resolved above; the corpus is `85/pb2113_subscript_list_separators` (space / comma / semicolon lists,
+- **D10.1** — §9.4 resolved above; the corpus is `conformance:cases/_unassigned/pb2113_subscript_list_separators` (space / comma / semicolon lists,
   literals, qualified and relative subscripts, index-name ± integer, a list across a line end, ref-mod `(a:b)`/`(a:)`,
-  a subscript then a ref-mod, space-separated and sign-adjacent arguments), `2002/pb2113_subscript_expressions_and_arguments`
+  a subscript then a ref-mod, space-separated and sign-adjacent arguments), `conformance:cases/_unassigned/pb2113_subscript_expressions_and_arguments`
   (Annex D.3.5.3's two examples, sign adjacency in a subscript list, keyword-omitted arguments with all three separators,
   nested FUNCTION and keyword-omitted calls inside a subscript, a keyword-omitted result's ref-mod, `table(ALL)`) and
-  `negative/pb2113-keyword-omitted-arguments-85`.
+  `conformance:cases/_unassigned/pb2113-keyword-omitted-arguments-85`.
 - **D10.2** — `refModPart` takes `REF_LPAREN` (a ref-mod straight after a name) beside `LPAREN` / `FNARG_LPAREN`, and
   `refModSpec`'s leftmost position is optional so `X (:2)` still reaches its named refusal (COBOL2876). Each position is the
   superset `functionArgument`, the operand a subscript item takes, so a position that is not an arithmetic expression

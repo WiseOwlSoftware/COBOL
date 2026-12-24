@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// The relation's operand-PAIR classification: a same-type strongly-typed pair compares
 /// element by element (ISO §2023:8.8.4.2.12), a pair with a variable-length group is screened by §2023:8.5.1.12.1 and compares
 /// by §2023:8.8.4.2.17, everything else compares as one item each. The run-time VALUES of both shapes are the goldens
-/// <c>2002/strong_group_element_order</c> and <c>2014/variable_length_group_relation</c>; these are the screens and the
+/// <c>conformance:cases/8.8.4.2-Simple-relation-conditions/strong_group_element_order</c> and <c>conformance:cases/8.8.4.2-Simple-relation-conditions/variable_length_group_relation</c>; these are the screens and the
 /// shapes the goldens do not reach.
 /// </summary>
 public sealed class RelationPairShapeTests

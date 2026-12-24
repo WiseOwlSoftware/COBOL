@@ -72,7 +72,7 @@ public sealed class PointerAddressingTests
     /// AwayFromZero rescale), INITIALIZED with CHARACTERS (GR6 zero-fill), the form-2 RETURNING delivery
     /// (GR4b), the ≤0 NULL leg (GR2), and the based INITIALIZED GR7 lowering (the BoundSequence over the
     /// INITIALIZE expansion). Runtime observation of GR6/GR4b/GR7 is the ENABLED
-    /// <c>2002/allocate_initialized</c> golden (byte-compared .out).</summary>
+    /// <c>conformance:cases/14.9.3-ALLOCATE/allocate_initialized</c> golden (byte-compared .out).</summary>
     [Theory]
     [InlineData("    ALLOCATE 2.5 CHARACTERS RETURNING P.")]
     [InlineData("    ALLOCATE 8 CHARACTERS INITIALIZED RETURNING P.")]

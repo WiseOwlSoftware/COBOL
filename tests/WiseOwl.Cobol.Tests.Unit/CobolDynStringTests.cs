@@ -168,7 +168,7 @@ public sealed class CobolDynStringTests
     /// TOWARD ZERO, the reading the standard's own TRUNCATION rounding mode fixes (§2023:14.7.4.3 GR10 "rounded to the
     /// nearest value nearer to zero"): 2.7 gives 2 (a nearest-integer rounding would give 3), a half does not round
     /// away, and 0.9 gives 0 with NO condition (it is nonnegative). The unit twin of
-    /// 2023/pb464_set_size_fraction_truncates.</summary>
+    /// conformance:cases/14.9.39-SET/pb464_set_size_fraction_truncates.</summary>
     [Theory]
     [InlineData(2.7, "AB")]
     [InlineData(2.2, "AB")]

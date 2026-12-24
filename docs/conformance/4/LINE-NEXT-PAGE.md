@@ -17,8 +17,8 @@ order: 22
 > it says so (GR4a 3: "a second page advance takes place, resulting in a page devoid of body groups"). A second
 > advance here would leave a page with no report group on it. GnuCOBOL 3.2 parses the phrase but gives it no
 > run-time effect, so it offers no precedent (the rule 1 precedence falls through). Pinned by
-> `2002/pb1001_line_next_page` (R-BF's `RF2` on line 2 for (1); page 5's `N05` for (3)) and by
-> `negative/pb1002-unpaged-next-page` for (2). The mechanism is in
+> `conformance:cases/8.4.3.15-Report-counters/pb1001_line_next_page` (R-BF's `RF2` on line 2 for (1); page 5's `N05` for (3)) and by
+> `conformance:cases/13.18.35-LINE/pb1002-unpaged-next-page` for (2). The mechanism is in
 > `docs/REPORT_WRITER_DESIGN.md` (the LINE NEXT PAGE row).
 >
 > **An edition difference, not a determination (no latitude used).** A report footing whose first LINE
