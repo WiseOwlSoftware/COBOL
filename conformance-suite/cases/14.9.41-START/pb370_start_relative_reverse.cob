@@ -5,7 +5,6 @@
       *> accept: {from: 2002}
       *> requires: [A.3-39]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.41.4 GR9 is the same rule in 2023. Fails if an
       *> operator selects another record than the text's.

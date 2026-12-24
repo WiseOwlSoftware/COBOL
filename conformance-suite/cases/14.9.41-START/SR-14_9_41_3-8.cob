@@ -4,7 +4,6 @@
       *> accept: {from: 2014}
       *> requires: [A.3-41]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.41.3 SR8 (SR8 of 2014 also): "If the LENGTH phrase is
       *> specified, file-name-1 shall reference a file with indexed

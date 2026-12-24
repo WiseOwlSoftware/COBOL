@@ -13,7 +13,6 @@
       *> constructs: [start-first-last-2002]
       *> requires: [A.4.12]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> Fails if START FIRST or LAST on an empty file does not set
       *> the invalid key condition, or control goes elsewhere.
