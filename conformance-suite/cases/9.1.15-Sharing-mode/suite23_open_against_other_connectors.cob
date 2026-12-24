@@ -1,0 +1,100 @@
+*>--- conformance-case
+*> id: suite23_open_against_other_connectors
+*> rules: [GR-9.1.15-p5]
+*> accept: {from: 2023}
+*> requires: [A.3-32, A.4.7]
+*> source-format: free
+*> portable: unverified
+*>---
+*> §2023:9.1.15: "Before access to a shared physical file is allowed through an OPEN statement, the sharing mode
+*> and the open mode of that OPEN statement shall be allowed by all other file connectors that are currently
+*> associated with the physical file, as described in 9.1.13, I-O status; 14.9.27, OPEN statement; and Table 19,
+*> Opening available shared files that are currently open by another file connector."
+*> FA opens the file in the mode at the left, then FB in the mode at the right, and the line shows what Table 19
+*> gives for FB: 00 for a normal open, 61 for an unsuccessful one (§2023:9.1.13.9 item 1). In the last line FA
+*> would allow FB and FC does not: all the other connectors decide, not the first one or the last one.
+*> Fails if a conflict of the sharing modes, of a sharing mode with an open mode, or with one of several
+*> connectors is not found, or if one is found where the table has none.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. S23SHAR.
+ENVIRONMENT DIVISION.
+INPUT-OUTPUT SECTION.
+FILE-CONTROL.
+    SELECT FA ASSIGN TO "S23SHAR.DAT" ORGANIZATION IS SEQUENTIAL FILE STATUS IS ST-A
+        SHARING WITH ALL OTHER LOCK MODE IS MANUAL.
+    SELECT FB ASSIGN TO "S23SHAR.DAT" ORGANIZATION IS SEQUENTIAL FILE STATUS IS ST-B
+        SHARING WITH ALL OTHER LOCK MODE IS MANUAL.
+    SELECT FC ASSIGN TO "S23SHAR.DAT" ORGANIZATION IS SEQUENTIAL FILE STATUS IS ST-C
+        SHARING WITH ALL OTHER LOCK MODE IS MANUAL.
+DATA DIVISION.
+FILE SECTION.
+FD FA.
+01 A-REC PIC X(3).
+FD FB.
+01 B-REC PIC X(3).
+FD FC.
+01 C-REC PIC X(3).
+WORKING-STORAGE SECTION.
+01 ST-A PIC XX VALUE "??".
+01 ST-B PIC XX VALUE "??".
+01 ST-C PIC XX VALUE "??".
+01 WHAT PIC X(40) VALUE SPACES.
+PROCEDURE DIVISION.
+MAIN-P.
+    OPEN OUTPUT FA
+    MOVE "ONE" TO A-REC
+    WRITE A-REC
+    CLOSE FA
+    MOVE "NO OTHER INPUT, ALL OTHER INPUT" TO WHAT
+    OPEN INPUT SHARING WITH NO OTHER FA
+    OPEN INPUT SHARING WITH ALL OTHER FB
+    PERFORM SHOW-ST
+    MOVE "ALL OTHER INPUT, NO OTHER INPUT" TO WHAT
+    OPEN INPUT SHARING WITH ALL OTHER FA
+    OPEN INPUT SHARING WITH NO OTHER FB
+    PERFORM SHOW-ST
+    MOVE "READ ONLY INPUT, READ ONLY INPUT" TO WHAT
+    OPEN INPUT SHARING WITH READ ONLY FA
+    OPEN INPUT SHARING WITH READ ONLY FB
+    PERFORM SHOW-ST
+    MOVE "READ ONLY INPUT, ALL OTHER I-O" TO WHAT
+    OPEN INPUT SHARING WITH READ ONLY FA
+    OPEN I-O SHARING WITH ALL OTHER FB
+    PERFORM SHOW-ST
+    MOVE "READ ONLY I-O, ALL OTHER INPUT" TO WHAT
+    OPEN I-O SHARING WITH READ ONLY FA
+    OPEN INPUT SHARING WITH ALL OTHER FB
+    PERFORM SHOW-ST
+    MOVE "READ ONLY I-O, READ ONLY INPUT" TO WHAT
+    OPEN I-O SHARING WITH READ ONLY FA
+    OPEN INPUT SHARING WITH READ ONLY FB
+    PERFORM SHOW-ST
+    MOVE "ALL OTHER I-O, ALL OTHER I-O" TO WHAT
+    OPEN I-O SHARING WITH ALL OTHER FA
+    OPEN I-O SHARING WITH ALL OTHER FB
+    PERFORM SHOW-ST
+    MOVE "ALL OTHER I-O, READ ONLY INPUT" TO WHAT
+    OPEN I-O SHARING WITH ALL OTHER FA
+    OPEN INPUT SHARING WITH READ ONLY FB
+    PERFORM SHOW-ST
+    MOVE "ALL OTHER INPUT, READ ONLY I-O" TO WHAT
+    OPEN INPUT SHARING WITH ALL OTHER FA
+    OPEN I-O SHARING WITH READ ONLY FB
+    PERFORM SHOW-ST
+    MOVE "ALL OTHER INPUT, ALL OTHER OUTPUT" TO WHAT
+    OPEN INPUT SHARING WITH ALL OTHER FA
+    OPEN OUTPUT SHARING WITH ALL OTHER FB
+    PERFORM SHOW-ST
+    MOVE "ALL OTHER + READ ONLY, ALL OTHER I-O" TO WHAT
+    OPEN INPUT SHARING WITH ALL OTHER FA
+    OPEN INPUT SHARING WITH READ ONLY FC
+    OPEN I-O SHARING WITH ALL OTHER FB
+    PERFORM SHOW-ST
+    CLOSE FC
+    STOP RUN.
+SHOW-ST.
+    DISPLAY WHAT ST-B
+    IF ST-B = "00"
+        CLOSE FB
+    END-IF
+    CLOSE FA.
