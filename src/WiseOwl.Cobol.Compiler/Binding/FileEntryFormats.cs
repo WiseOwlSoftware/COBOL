@@ -89,7 +89,7 @@ internal static class FileEntryFormats
             f => f.HasSelect, f => f.AssignWritten),
         // The prime key of the indexed entry; an indexed file without an FD is the FD's own diagnostic. Either key
         // form (data-name-5, or record-key-name-2 SOURCE …) names the clause (kb/Work PB1099).
-        new("RECORD KEY", FileFormats.Format1, f => f.HasFd, f => f.RecordKeyOperand is not null),
+        new("RECORD KEY", FileFormats.Format1, f => f.HasFd, f => f.RecordKeyOperand is not null, FileKeyRole.PrimeRecordKey),
     ];
 
     // ⛔ THE CLAUSE LIST IS WRITTEN ONCE (EntryClauses). Each `…Marker` NAMES the first written clause of its kind — a
@@ -114,6 +114,10 @@ internal static class FileEntryFormats
     /// the clauses SR8, SR9 and SR11 cannot name a format for.</summary>
     internal static string? SharedClauseBeyondFormat4(FileModel f) =>
         WrittenClause(f, c => !c.HasFlag(FileFormats.Format4) && !System.Numerics.BitOperations.IsPow2((int)c));
+
+    /// <summary>Whether the entry specifies a format that is not a sort-merge file's (Format 4): the entry of an indexed, a relative or a sequential file.</summary>
+    internal static bool SpecifiesFormatOfAnotherFile(FileModel f) =>
+        SpecifiesIndexedFormat(f) || SpecifiesRelativeFormat(f) || SpecifiesSequentialFormat(f);
 
     internal static bool SpecifiesIndexedFormat(FileModel f) => IndexedFormatMarker(f) is not null;
 

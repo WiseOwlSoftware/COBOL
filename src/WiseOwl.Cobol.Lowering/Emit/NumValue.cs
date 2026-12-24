@@ -157,15 +157,25 @@ internal readonly record struct NumValue(EmitExpr Unscaled, int Scale)
             || p.Item is not { IsGroup: false, StoreAsImage: true, Pic: { Category: PicCategory.Numeric, IsFloat: false } pic }
             || !places.TryRead(p, out var image) || image.Type is not PrimitiveType { Kind: Primitive.String }
             || !places.TryProfile(p.Item, out var profile)) return null;
-        return Decoded(b, image, pic, profile, sending);
+        return Decoded(b, image, p.Item, profile, sending);
     }
 
+    /// <summary>The carrier of the function result whose image <paramref name="image"/> reads (<see cref="FormalCarrier.Result"/>), or null: <paramref name="item"/> is no such
+    /// result, or its image was read before and is held in a local.</summary>
+    public static EmitExpr? ResultCarrier(EmitExpr image, DataItem item) =>
+        item.ResidentCarrier is FormalCarrier.Result && image is Call { Receiver: { } carrier } ? carrier : null;
+
     /// <summary>The decode of <see cref="OfImage"/> over an image already read: <paramref name="image"/>, a string, decoded through <paramref name="profile"/> at
-    /// <paramref name="pic"/>'s scale. An unsigned 16-byte binary item has its container's range, so every content of it is numeric and a GO TO … DEPENDING selector needs no lane of its
+    /// <paramref name="item"/>'s scale. The image of a function's result is not made for it: the runtime's <c>FunctionResult</c> gives the same decode of what its carrier holds
+    /// (<see cref="ResultCarrier"/>). An unsigned 16-byte binary item has its container's range, so every content of it is numeric and a GO TO … DEPENDING selector needs no lane of its
     /// own there (§2023:8.8.4.4.4 GR3 n) 1. c.). The store into a sign holder that keeps its sender's sign decodes its sender's captured image here (<c>NumericMove.SendersSignStored</c>).</summary>
-    public static NumValue Decoded(EmitBuilder b, EmitExpr image, PicInfo pic, EmitExpr profile, SendingRef sending)
+    public static NumValue Decoded(EmitBuilder b, EmitExpr image, DataItem item, EmitExpr profile, SendingRef sending)
     {
+        var pic = item.Pic!;
         bool check = sending.FixedPointChecked(pic);
+        if (ResultCarrier(image, item) is { } carrier)
+            return new NumValue(b.Call(sending.IncompatibleSelectsNothing() ? RuntimeRefs.FunctionResult.ParseSelector
+                : check ? RuntimeRefs.FunctionResult.ParseSending : RuntimeRefs.FunctionResult.Parse, null, carrier, profile), pic.Scale);
         var decode = pic.IsUnsignedWideBinary
             ? check ? RuntimeRefs.CobolNum.ParseImageU128Sending : RuntimeRefs.CobolNum.ParseImageU128
             : sending.IncompatibleSelectsNothing() ? RuntimeRefs.CobolNum.ParseImageSelector

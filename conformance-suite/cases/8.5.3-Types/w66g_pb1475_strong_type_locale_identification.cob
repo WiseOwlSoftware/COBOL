@@ -18,7 +18,7 @@
       *>   corresponding argument is a strongly-typed group item, both
       *>   shall be of the same type" -> OK §2023:14.8.2.2 SR2
       *> The caller names its locale LA, the callee LB; both are bound
-      *> to the literal "fr_FR" and both pictures say SIZE 16, so the
+      *> to one literal and both pictures say SIZE 16, so the
       *> two T1 declarations are equivalent, A and L are of the same
       *> type and the CALL conforms. (The negative twin for the other
       *> half of the rule is negative/w66g-pb1475-strong-type-dpc-differs.)
@@ -33,7 +33,7 @@
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        SPECIAL-NAMES.
-           LOCALE LB IS "fr_FR".
+           LOCALE LB IS SUITE-LOCALE.
        DATA DIVISION.
        LINKAGE SECTION.
        01  T1 TYPEDEF STRONG.
@@ -47,7 +47,7 @@
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        SPECIAL-NAMES.
-           LOCALE LA IS "fr_FR".
+           LOCALE LA IS SUITE-LOCALE.
        REPOSITORY.
            PROGRAM W66GLS.
        DATA DIVISION.
@@ -69,7 +69,7 @@
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        SPECIAL-NAMES.
-           LOCALE LB IS "fr_FR".
+           LOCALE LB IS SUITE-LOCALE.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  T1 TYPEDEF STRONG.

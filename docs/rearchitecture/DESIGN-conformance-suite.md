@@ -489,23 +489,55 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   oldest edition the test is accepted at and applies at 2002, 2014 and 2023 as well. WiseOwl accepts such a relation as its own
   extension (docs/conformance/3/D-RELLITERAL.md), so a test of the extension lives in `wiseowl/cases/`, and every portable
   test holds the value in a data item.
-- **A system-name is the implementor's, so a portable test writes none but the suite's computer-name placeholder**
-  (`cobol_source.system_name_issues`; the placeholder `SUITE-COMPUTER`). "Computer-name is a system-name; thus the
+- **A name the implementor supplies is written as a placeholder, and the adapter supplies the compiler's own**
+  (`harness/implementor_names.py`, the one table; kb/Work PB9168). "Computer-name is a system-name; thus the
   formation of a computer-name is defined by the implementor" (§1985:C.2 item 8; item 9 for OBJECT-COMPUTER), and "Rules
   for the formation of a system-name are defined by the implementor" (§1985:IV.4.2.2.1.2 p1); the later editions keep it
   ("The implementor may define rules for the formation of a system-name that add restrictions", §2023:8.3.2.3.1 p1;
-  §2002:8.3.1.1.2 p1, §2014:8.3.1.1.2). So a conforming compiler may refuse any computer-name it does not define, and no
-  word is one every compiler defines. A portable test writes its computer-name as `SUITE-COMPUTER`, a word no edition
-  reserves and no WiseOwl registry names, and each adapter declares the computer-name its compiler accepts
-  (`computer-name`, §5). Before a compile, both runners stage the test's source with every whole word `SUITE-COMPUTER` of
-  its program text (case ignored; never part of a longer word, a literal, a comment line or a floating comment) replaced by
-  the adapter's name: `run.py`'s `stage` through `cobol_source.substitute_computer_name`, on the bytes read as Latin-1 so
-  no other byte changes, and `ConformanceSuiteRunner`'s `Stage` through `SuiteComputerName.Substitute`. The fixed form's
+  §2002:8.3.1.1.2 p1, §2014:8.3.1.1.2). "The implementor shall specify the names that are available for switch-name-1,
+  feature-name-1, and device-name-1" (§2023:12.3.7.3 SR8), "The implementor specifies the allowable external-locale-names
+  and the allowable content of literal-4", the LOCALE clause's (§2023:12.3.7.4 GR5), and the content of the ORDER TABLE
+  clause's literal (GR17). So a conforming compiler may refuse any one of these names, and none is one every compiler
+  accepts. A portable test writes a word no edition reserves and no WiseOwl registry names:
+
+  | Placeholder | What an adapter promises of the name it supplies |
+  |---|---|
+  | `SUITE-COMPUTER` | a computer-name the compiler accepts in SOURCE-COMPUTER and OBJECT-COMPUTER |
+  | `SUITE-SWITCH` | a switch-name of an external switch that a SET statement may reference |
+  | `SUITE-FEATURE` | a feature-name whose mnemonic-name WRITE ADVANCING accepts for a sequential file |
+  | `SUITE-DISPLAY-DEVICE` | a device-name of the standard display device: DISPLAY UPON its mnemonic-name writes where DISPLAY without UPON does |
+  | `SUITE-ACCEPT-DEVICE` | a device-name of the standard input device: ACCEPT FROM its mnemonic-name reads where ACCEPT without FROM does |
+  | `SUITE-LOCALE` | a literal the LOCALE clause accepts, of a locale available when the program runs |
+  | `SUITE-LOCALE-2` | the same for another locale; that a result differs between the two is not promised |
+  | `SUITE-OTHER-LC-TIME` | the same for a locale that writes the date 2002-12-31 (LOCALE-DATE) and the time 13:45:07 (LOCALE-TIME, LOCALE-TIME-FROM-SECONDS) in another way than `SUITE-LOCALE`'s |
+  | `SUITE-OTHER-LC-COLLATE` | the same for a locale that puts the letters i and I in the other order than `SUITE-LOCALE`'s (LOCALE-COMPARE) |
+  | `SUITE-OTHER-LC-CTYPE` | the same for a locale that maps the basic letters in another way than `SUITE-LOCALE`'s, both in UPPER-CASE and in LOWER-CASE |
+  | `SUITE-OTHER-LC-MONETARY` | the same for a locale that edits the amount 12 by the picture `$Z9` in another way than `SUITE-LOCALE`'s, and gives TEST-NUMVAL-C another result for `1,234.50` |
+  | `SUITE-LOCALE-NAME` | an external-locale-name (a word) of the locale `SUITE-LOCALE` gives |
+  | `SUITE-LOCALE-MISSING` | a literal the LOCALE clause accepts though no locale of it is available when the program runs |
+  | `SUITE-ORDER-TABLE` | a literal the ORDER TABLE clause accepts, of an ordering table available when the program runs |
+
+  Each adapter's `implementor-names` (§5) holds the names its compiler has. Every one is optional: a test whose program writes
+  a placeholder the adapter gives no name is NOT APPLICABLE for that compiler, the reason naming the placeholder (the
+  generator lists the placeholders a test writes in its entry's `implementor-names`). **A test relies on the promise and on
+  what the text says of any such name, never on what the implementation's own name stands for**: a date, an amount or a
+  letter in a locale is compared with the same operation under the same locale reached another way (a locale-name argument
+  against the current locale), never written into the expected output, and an ordering table is asked only what holds in
+  every table. Such a comparison alone also passes on a compiler that ignores the locale altogether, so the test writes a
+  `SUITE-OTHER-LC-` placeholder and shows first that the two results differ, which is what the adapter promises of it. No edition
+  requires two locales that differ in a category, so a compiler that has none leaves that name out (GnuCOBOL's `C` and `C.UTF-8`). Before a compile, both runners stage the test's source with every whole word of
+  its program text that is a placeholder (case ignored; never part of a longer word, a literal, a comment line or a floating
+  comment) replaced by the adapter's name: `run.py`'s `stage` through `implementor_names.staged`, on the bytes read as
+  Latin-1 so no other byte changes, and `ConformanceSuiteRunner`'s `Stage` through `SuiteSource` (`tests/_shared`), which substitutes the same way (`SuiteImplementorNames`).
+  Whatever else compiles or parses a test's program reads it through one of the two: a C# test through `SuiteSource`, a script (`run_probe.py`, `lineage_reads.py`) through `staged`. The fixed form's
   sequence number area, indicator area and the columns past 72 are kept, and a name that would carry program text past
   column 72 is the harness's refusal (NO VERDICT), never a moved margin; a declared name that is the placeholder stages the
-  bytes unchanged, as WiseOwl's and GnuCOBOL's adapters do. The rule exists in the two languages by nature, both reading one fixture (`harness/computer-name-fixture.json`). A library text is copied as it is, so the placeholder is
-  refused there and anywhere outside a SOURCE-COMPUTER or OBJECT-COMPUTER computer-name slot. The same lint refuses the
-  other system-names a test can write: a SPECIAL-NAMES implementor-name entry, `implementor-name IS mnemonic-name` or its
+  bytes unchanged, as WiseOwl's and GnuCOBOL's adapters do for `SUITE-COMPUTER`. The rule exists in the two languages by nature, both reading one fixture (`harness/implementor-names-fixture.json`). A library text is copied as it is, so a placeholder is
+  refused there and anywhere outside the place of its own kind of name. The portability lint refuses a name written out: a
+  LOCALE or ORDER TABLE operand (`cobol_source.written_out_names`, except the operand a syntax rule refuses everywhere: a
+  literal of another class, of no characters, a figurative constant), with the tests that still hold one listed in
+  `harness/implementor-names-baseline.json`, a list that only shrinks; and (`cobol_source.system_name_issues`) the
+  other system-names a test can write: a computer-name, a SPECIAL-NAMES implementor-name entry, `implementor-name IS mnemonic-name` or its
   ON STATUS and OFF STATUS phrases ("Implementor-name is a system-name; thus the formation of an implementor-name is
   defined by the implementor", §1985:C.2 item 12: a switch, a device or a feature reaches the program only through one);
   an ALPHABET clause naming an implementor's code set (§1985:C.2 item 14); and `RECORD DELIMITER IS` an implementor-name
@@ -516,9 +548,10 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   at every edition the test is accepted at**, judged at the oldest one and citing its clauses (Annex C at 85, the
   system-name formation rule of each later edition): every edition leaves the formation of a system-name to the
   implementor, and from 2002 a portable test can omit the computer-name altogether. A test that writes another
-  computer-name is rewritten to the placeholder; a test whose subject needs an implementor-name (an external switch, a
-  device mnemonic, a RERUN implementor-name, a spelling of a computer-name) is withdrawn (`portable: unverified` and its
-  `NOT PORTABLE` line, §3.1); one whose implementor-name is incidental is repaired by removing it.
+  computer-name, switch-name, feature-name or device-name is rewritten to the placeholder; a test whose subject needs an
+  implementor-name no placeholder stands for (a RERUN implementor-name, a spelling of a computer-name, the content of one
+  locale) is withdrawn (`portable: unverified` and its `NOT PORTABLE` line, §3.1); one whose implementor-name is incidental
+  is repaired by removing it.
 - **An implementor's file boundary is no portable expectation**. I-O status 24 for "an attempt ... to write
   beyond the externally defined boundaries of a relative file" comes with "The implementor specifies the manner in which these
   boundaries are defined" (§1985:VIII.1.3.4; §2002:9.1.12.4 GR4), so which record number, key size, file size or record count lies
@@ -1207,8 +1240,8 @@ kb/Conformance burn-down, whose ledger page is the owner's, so a new section the
 - **`harness/run.py`, Python 3 standard library only**, runs on Windows, Linux and z/OS, and executes manifests.
 - **An adapter is configuration**: command templates for compile, run, flag-mode and `conformance` (absent, the
   `conformance` tests are NOT APPLICABLE); how a diagnostic's file and line are read; ASSIGN mapping; file-name limits;
-  crash exit codes; the edition map; the computer-name its compiler accepts (`computer-name`, required: the word the
-  harness writes over a test's `SUITE-COMPUTER`, §3.3; WiseOwl and GnuCOBOL both declare `SUITE-COMPUTER` itself); how
+  crash exit codes; the edition map; the names the implementor supplies (`implementor-names`, required, each entry optional:
+  the name the harness writes over a test's placeholder, §3.3); how
   its compile command makes a group's driver the entry (§3; S3 verifies it on both compilers). GnuCOBOL: `cobc -std={std} -fformat={source-format} {edition-options} -x -I . -o {program} {source}`, `{85: cobol85,
   2002: cobol2002, 2014: cobol2014, 2023: cobol2014}` (cobc 3.2 has no 2023 dialect, so 2023 runs at the standard dialect
   nearest the 2023 text, and a 2023 facility cobc lacks is a measured FAIL whose cause cites the 2023 text), base names of at
@@ -1381,8 +1414,8 @@ kb/Conformance burn-down, whose ledger page is the owner's, so a new section the
   (which adds the cleared tests' verdicts of the population it measures): no verdict of it is edited by hand.
 - **In WiseOwl's pipeline** the xUnit runner in `WiseOwl.Cobol.Tests.Conformance` executes the same manifests
   in-process by the same three steps, one xUnit result per test; it checks `wiseowl/diagnostics/`; `wiseowl/points/` is a measurement
-  `coverage.py --record` writes and `coverage.unmet` checks against its inputs (§3.4). An accepted test compiles alone only when it must (at least 426 of 2,329, §3). Both output normalizations and both comparisons (§3.3) read `harness/normalization-fixture.json` and both computer-name
-  substitutions `harness/computer-name-fixture.json` (§3.3). The GnuCOBOL
+  `coverage.py --record` writes and `coverage.unmet` checks against its inputs (§3.4). An accepted test compiles alone only when it must (at least 426 of 2,329, §3). Both output normalizations and both comparisons (§3.3) read `harness/normalization-fixture.json` and both placeholder
+  substitutions `harness/implementor-names-fixture.json` (§3.3). The GnuCOBOL
   adapter does not replace `scripts/gnucobol_differential.py`, which runs the other direction.
 
 ## 6. Migration
@@ -1462,11 +1495,10 @@ point catalog (for the held editions' catalogs: the kind's obligation and the ro
   the implementor's, and the named programs are illegal under every choice and show the rest of the rule), and `obligations.py` refuses
   the entry unless each test names the row and is refused at the edition (kb/Work PB9010). The ruling is a suite datum, not an inventory field: the row's verdict and its WiseOwl witness
   are unchanged, only the portable suite's obligation is (decision: kb/Work PB7141).
-- a row whose portable witnesses the system-name lint withdrew (§3.3: they write an external switch, a device mnemonic-name
-  or a computer-name of their own) still owes its portable test. Where every program that shows the row's effect has to
-  write an implementor-name (an external switch is "defined and named by the implementor", §1985:C.2 item 5), the row is
-  a candidate for the implementor-only ruling above, made per row with its refuter like any other; until then it is an
-  unmet obligation, never met by the withdrawn test.
+- a row whose every witness writes a name the implementor supplies (an external switch is "defined and named by the
+  implementor", §1985:C.2 item 5) is no implementor-only row for that reason: its portable test writes the placeholder
+  (§3.3). Where no placeholder stands for the name, the row is a candidate for the implementor-only ruling above, made per
+  row with its refuter like any other; until then it is an unmet obligation, never met by a withdrawn test.
 
 **Three row fields are decided once, with a refuter, and the validator requires each**, since a row holds a
 `rule-digest`, not its text:

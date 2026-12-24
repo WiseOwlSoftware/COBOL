@@ -191,7 +191,7 @@ public static class CompilerDriver
         /// host loads it and calls its host entries, and nothing launches it.</summary>
         public bool Library { get; init; }
 
-        /// <summary>The back end that produced the assembly when a composite chose one (<c>auto</c>, kb/Work PB6855; <see cref="BackendArtifact.Chosen"/>); null when none did or no back end ran.</summary>
+        /// <summary>The back end that produced (or refused) the assembly: the one a composite chose (<c>auto</c>; <see cref="BackendArtifact.Chosen"/>), else the one the host composed. Null when no back end ran.</summary>
         public BackendId? Backend { get; init; }
 
         /// <summary>Why <c>auto</c> chose <see cref="Backend"/> and not the IL writer (<see cref="BackendArtifact.ChosenReason"/>); null when it did not decline.</summary>
@@ -243,14 +243,15 @@ public static class CompilerDriver
         if (options.Listing is not { } request) return CompileCore(options, backend, new Frontend.Common.CompilationInputs(), listing: null);
         var inputs = new Frontend.Common.CompilationInputs { DigestsFiles = true };
         var facts = new WiseOwl.Cobol.Compiler.Listing.ListingFacts(request, inputs, options.SourcePath, options.OutputDll(),
-            options.Edition, Frontend.Common.CompilationInputs.CompileClock,
-            request.Sections.Contains(WiseOwl.Cobol.Listing.ListingSection.Options) ? OptionsSectionBuilder.Build(options) : []);
+            options.Edition, Frontend.Common.CompilationInputs.CompileClock);
         var result = CompileCore(options, backend, inputs, facts);
         if (facts.Frontend is null) return result;   // no source text was read: nothing to list (DESIGN-listing.md section 4.6)
         facts.DepositDiagnostics(result.Diagnostics);   // every return carries them (DESIGN-listing.md section 6.3)
+        if (request.Sections.Contains(WiseOwl.Cobol.Listing.ListingSection.Options))
+            facts.DepositOptions(OptionsSectionBuilder.Build(options, backend.Id, result.Backend, result.BackendReason));
         using var listingSpan = WiseOwl.Cobol.Frontend.Diagnostics.PhaseTimings.Begin(WiseOwl.Cobol.Frontend.Diagnostics.CompilePhase.Listing);
         if (WiseOwl.Cobol.Compiler.Listing.ListingWriter.Write(facts, ListingOutcomeOf(result.Status),
-            result.Backend is { } chosen ? BackendNames.Of(chosen) : null, result.BackendReason) is not { } written) return result;
+            result.Backend is { } used ? BackendNames.Of(used) : null, result.BackendReason) is not { } written) return result;
         return result with
         {
             Listing = written.Document,
@@ -463,7 +464,7 @@ public static class CompilerDriver
                     {
                         Inputs = inputs, CompileOutput = diagnostics.CompileOutput, OutputFiles = [.. expansion.Files, .. artifact.OutputFiles],
                         Diagnostics = Reported([.. expansion.Diagnostics, .. artifact.Diagnostics.Where(d => d.IsError)]),
-                        Backend = artifact.Chosen, BackendReason = artifact.ChosenReason,
+                        Backend = artifact.Chosen ?? backend.Id, BackendReason = artifact.ChosenReason,
                     };
 
             // DESIGN-listing.md section 6.9: the listing's object-code map reads the assembly and its PDB, which the backend names.
@@ -472,7 +473,7 @@ public static class CompilerDriver
             {
                 Inputs = inputs, CompileOutput = diagnostics.CompileOutput, OutputFiles = [.. expansion.Files, .. artifact.OutputFiles],
                 Library = artifact.Library, Diagnostics = Reported(expansion.Diagnostics),
-                Backend = artifact.Chosen, BackendReason = artifact.ChosenReason,
+                Backend = artifact.Chosen ?? backend.Id, BackendReason = artifact.ChosenReason,
             };
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)

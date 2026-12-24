@@ -43,14 +43,14 @@ public static class ActivationMatch
             || ActiveClassValueMatches(value, formal.Factory, receiver));
 
     /// <summary>⛔ THE DESCRIPTION HALF OF ISO §2023:9.3.6 MATCH RULE 3 — the ONE copy both INVOKE lanes ask
-    /// (decision PB3098; OO_DESIGN D6 item 6): the universal switch at run time (<see cref="Matches"/>) and the
+    /// (OO_DESIGN D6 item 6): the universal switch at run time (<see cref="Matches"/>) and the
     /// typed binder at compile time, where every description is static (§2023:14.9.23.4 GR7b) locates the method by §2023:9.3.6
     /// for every INVOKE). Rules 3 a), 3 b), 3 c), 3 d) 1.–3. and 3 e); 3 d) 4./5. is the value half, which
     /// <see cref="Matches"/> asks of the run-time object and the typed lane answers by §2023:14.8.2.3.2 rule 4. Null when
     /// <paramref name="argument"/> matches <paramref name="formal"/>, else the reason.
-    /// <para>3 e) is a CLAUSE-LIST identity, so an item that has no PICTURE clause — a group, and the unique data item
-    /// reference modification creates (§2023:8.4.3.3.4 GR5 / GR6 give it a class, a category and a usage, never a PICTURE
-    /// clause) — matches only a formal that has none either, and never an elementary one. Its ANY LENGTH item is read
+    /// <para>3 e) is a CLAUSE-LIST identity, so a group, which has no PICTURE clause, matches only a formal that has none either, and
+    /// the unique data item reference modification creates, an elementary item of its category, usage and length
+    /// (docs/CONFORMANCE.md D-RM1), matches an elementary formal described as that item is and no alphanumeric group. Its ANY LENGTH item is read
     /// through §2023:14.8.2.3.2 "Additionally" d) / e) (docs/CONFORMANCE.md D-RM1 b)): an ANY LENGTH formal's length is
     /// considered to match the argument's, so the argument is compared as if it too were described with ANY LENGTH
     /// (<see cref="ActivationDescription.AnyLengthClauses"/>), and an ANY LENGTH argument needs an ANY LENGTH formal.</para></summary>
@@ -97,6 +97,19 @@ public static class ActivationMatch
     public static void NoMatchingMethod(string method, string reason) =>
         throw ExceptionState.OoMethodViolation(
             $"INVOKE \"{method}\": no method of that name matches the invocation (ISO §2023:9.3.6 GRL2.6; §2023:14.9.23.4 GR7b): {reason}");
+
+    /// <summary>⛔ THE MATCH OF A REFERENCE-MODIFIED ARGUMENT WHOSE LENGTH IS A RUN-TIME VALUE with a parameter that every method of the name describes alike
+    /// (§2023:9.3.6 match rule 3 e)): it matches when the slice has the <paramref name="matching"/> positions of the parameter, else no method does. Where the methods
+    /// can differ the object's class asks <see cref="MethodInvocation.ForSlice"/>. A pair whose length is unknown at compile time is refused there
+    /// (§2023:14.9.23.3 SR5c), so this runs only for source compiled with the conformance checking off.</summary>
+    [GeneratedCodeCallable]
+    public static void RequireSlice(string method, int positions, int matching)
+    {
+        if (positions != matching) NoMatchingMethod(method, SliceDifference(positions, matching));
+    }
+
+    internal static string SliceDifference(int positions, int matching) =>
+        $"the reference-modified argument has {positions} positions and the formal parameter has {matching}";
 
     /// <summary>ISO §2023:9.3.6 match rule 3 d) 4./5. evaluated on the argument's VALUE: the class "specified in the
     /// invocation" is the class of the object the method is invoked on (§2023:9.3.6: "it is the class of the actual object

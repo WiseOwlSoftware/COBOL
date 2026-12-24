@@ -17,8 +17,9 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// <param name="Applies">The entry-level precondition beyond the kind: a file control entry exists
 /// (<see cref="FileModel.HasSelect"/>), or the indexed file has the FD the key names a record of.</param>
 /// <param name="Written">Whether this entry wrote the clause, in either of its general-format forms.</param>
+/// <param name="Role">The key role of a required key clause, whose absence leaves the file with no such key; null for another clause.</param>
 internal readonly record struct RequiredClause(
-    string Face, FileFormats Printed, Func<FileModel, bool> Applies, Func<FileModel, bool> Written)
+    string Face, FileFormats Printed, Func<FileModel, bool> Applies, Func<FileModel, bool> Written, FileKeyRole? Role = null)
 {
     /// <summary>The kinds of file whose entry is in one of the <see cref="Printed"/> formats: Format 1 is the indexed
     /// file's, Format 2 the relative file's, Format 3 the sequential (record or line) file's, Format 4 the

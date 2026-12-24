@@ -8230,6 +8230,27 @@ public static class DiagnosticCatalog
         + "condition is not immediately preceded and followed by a separator space (COBOL-85).",
         "§1985:VI.6.3.1.1 · §1985:VI.6.3.2");
 
+    /// <summary>COBOL2995 — a right parenthesis that closes no left parenthesis of its sentence or entry. Found where the parse
+    /// refuses it (<c>UnbalancedParenthesisReading</c>), taken out of the text the parse reads, and reported once, so
+    /// the statements around it are read as written.</summary>
+    public static readonly DiagnosticDescriptor UnbalancedRightParenthesis = new(
+        "COBOL2995", "unbalanced-right-parenthesis", DiagnosticSeverity.Error,
+        "A right parenthesis closes no left parenthesis. Outside pseudo-text and PICTURE character-strings, parentheses are "
+        + "written in balanced pairs: delete the right parenthesis, or write the left parenthesis it closes.",
+        "ISO §2023:8.3.5 SR4",
+        Rule1985: "§1985:IV.4.2.1 SR4");
+
+    /// <summary>COBOL2996 — a statement whose general format prints its explicit scope terminator outside brackets (the inline
+    /// PERFORM's END-PERFORM) ends without it. The fault is reported at the statement that opened the scope, never at the
+    /// period or the enclosing statement's word that ends it.</summary>
+    public static readonly DiagnosticDescriptor RequiredScopeTerminatorMissing = new(
+        "COBOL2996", "required-scope-terminator-missing", DiagnosticSeverity.Error,
+        "An inline PERFORM statement is written without END-PERFORM. The general format prints the word outside brackets, so it "
+        + "cannot be omitted: write END-PERFORM after the last statement the PERFORM repeats. A separator period inside the "
+        + "PERFORM ends its sentence, so every statement before END-PERFORM is written without one.",
+        "ISO §2023:14.9.28.2 · §2023:5.2.6.2",
+        Rule1985: "§1985:VI.6.21.2 / §1985:IV.2.1.4");
+
     /// <summary>COBOL2994 — an inline method invocation written with an empty parenthesis pair, <c>O :: "M" ( )</c>.
     /// §2023:8.4.3.4.2 brackets the whole parenthesised group (so it may be omitted) but encloses the five
     /// argument forms in braces repeated by the ellipsis INSIDE the one pair, and §2023:5.2.6.3 requires one alternative
@@ -9884,12 +9905,14 @@ public static class DiagnosticCatalog
         + "parameter of the invocation that is passed by reference there shall be a corresponding parameter in the invoked "
         + "method that ... has the same ALIGNED, ANY LENGTH, BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE, SIGN, and "
         + "USAGE clauses\" (§2023:9.3.6 match rule 3 e)). An alphanumeric group has none of those clauses, so it never "
-        + "matches an elementary formal parameter, and an elementary argument never matches a group formal parameter. The "
+        + "matches an elementary formal parameter, and an elementary argument, a reference-modified one included, never matches an "
+        + "alphanumeric group formal parameter. The "
         + "method is located by those rules when the statement runs (§2023:14.9.23.4 GR7b), no method of that name matches, "
         + "and the EC-OO-METHOD exception condition is set to exist each time (§2023:9.3.6 resolution step 6). Through an "
         + "object reference described with an interface-name, the class of the object locates the method, so an argument that matches the prototype "
         + "may match no method of a class that implements the interface. Describe the "
-        + "argument and the formal parameter alike (both groups, or both elementary with the same clauses), or pass the "
+        + "argument and the formal parameter alike (both groups, or both elementary with the same clauses), describe the formal "
+        + "parameter with the ANY LENGTH clause for an elementary argument of any length, or pass the "
         + "argument BY CONTENT, whose match is a MOVE's validity (§2023:9.3.6 match rule 4 d)).",
         "ISO §2023:9.3.6; §2023:14.9.23.4 GR7b",
         No1985Rule: No1985Oo);
@@ -11352,6 +11375,19 @@ public static class DiagnosticCatalog
         + "limits of an implementation'. The limit is documented in the conformance statement, section 3 D-PROGRAM-MEMBERS.",
         "ISO §2023:4.5",
         Rule1985: "§1985:I.1.7");
+
+    /// <summary>COBOL9742 — REPO-14: a unit of the external repository, or an expansion compiled under its definition's state, stores the sign of
+    /// its items by the other <c>--sign-encoding</c> and the compilation holds such items too (<c>RepresentationCheck</c>;
+    /// DESIGN-external-repository §15.4). The run unit refuses the pair as well (<c>ModuleRepresentation</c>), which is all that a CALL
+    /// of a program no REPOSITORY paragraph names can have.</summary>
+    public static readonly DiagnosticDescriptor RepositoryEntryRepresentation = new(
+        "COBOL9742", "repository-entry-representation", DiagnosticSeverity.Error,
+        "A repository entry was compiled with another --sign-encoding than this compilation, and both hold a signed item of usage DISPLAY or "
+        + "NATIONAL whose sign is not SEPARATE. The option chooses the characters such a sign is stored in, which ISO §2023:13.18.52.4 GR4 leaves to "
+        + "the implementor, and the elements of a run unit read each other's storage, so each would read another value in the other's items. "
+        + "Compile both with one --sign-encoding.",
+        "ISO §2023:13.18.52.4 GR4; §2023:8.13",
+        No1985Rule: No1985Repository);
 
     /// <summary>Every descriptor declared above (reflected, so a new field is picked up automatically by the
     /// <c>docs/DIAGNOSTICS.md</c> generator and the drift test — no hand-maintained list to forget).</summary>

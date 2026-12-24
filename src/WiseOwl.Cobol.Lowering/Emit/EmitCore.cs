@@ -51,6 +51,9 @@ internal sealed class EmitContext(DataBindResult data, NameAllocator names, Grou
     /// run-time precision.</summary>
     public Dictionary<int, (Local Local, NumShape Shape, bool WithPrecision)> HeldValues { get; } = [];
 
+    /// <summary>The held values whose operands are evaluated and whose operators are not (<see cref="HoldPart.Operands"/>), by their ordinals.</summary>
+    public Dictionary<int, NumX> HeldOperands { get; } = [];
+
     /// <summary>The bound DATA DIVISION model.</summary>
     public DataBindResult Data { get; } = data;
 

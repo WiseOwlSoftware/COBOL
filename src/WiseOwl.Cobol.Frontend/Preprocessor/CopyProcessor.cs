@@ -217,14 +217,14 @@ public sealed class CopyProcessor(
             // provide access to the library text": text that cannot be located is an error at every edition and on
             // every path — never a silently omitted COPY.
             string named = statement.LibraryName is { } lib ? $"{libraryName} OF {lib}" : libraryName;
-            Report(DiagnosticDescriptors.CBL3620, at, named, string.Join("; ", _locator.LibraryPlaces()));
+            Report(DiagnosticDescriptors.COBOL3620, at, named, string.Join("; ", _locator.LibraryPlaces()));
             return new OneCopyResult(CopyOutcome.NotFound, $"{TextCarrier.CopyNote.Text}{named} — library text not found", null, TextName: libraryName, LibraryName: statement.LibraryName, Suppress: statement.Suppress);
         }
         if (!alreadyIncluded.Add(copybookPath))
         {
             // ISO §2023:7.2.3.4 GR12: "The library text being copied shall not cause the processing of a COPY statement
             // that directly or indirectly copies itself."
-            Report(DiagnosticDescriptors.CBL3621, at, libraryName);
+            Report(DiagnosticDescriptors.COBOL3621, at, libraryName);
             return new OneCopyResult(CopyOutcome.Circular, $"{TextCarrier.CopyNote.Text}{libraryName} — circular include skipped", null, TextName: libraryName, LibraryName: statement.LibraryName, Suppress: statement.Suppress);
         }
 
@@ -647,7 +647,7 @@ public sealed class CopyProcessor(
         string text = mapped.Text;
         if (depth > MaxCopyDepth)
         {
-            Report(DiagnosticDescriptors.CBL3622, mapped.LocateAt(0), MaxCopyDepth);
+            Report(DiagnosticDescriptors.COBOL3622, mapped.LocateAt(0), MaxCopyDepth);
             return mapped;
         }
         // A block of ONE EMPTY LINE (a blank line between two directives) holds no COPY statement, and the writer below,

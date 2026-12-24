@@ -788,7 +788,7 @@
      "default COBOL library and rules for locating library text by text-name-1 or literal-1 (alphanumeric literals, 2002 SR5)"
     ],
     "evidence-2002": {
-     "all": "covered by pb1355_library_text_located PASS, pb1355-library-text-not-found and pb1355-library-not-available refused CBL3620 (their diagnostics files list refuse-at 2002) at --std 2002 (E:/COBOL-coord/scratch/op-20261114/read-2002/out/probes-u-38/cases-2002-b.log)"
+     "all": "covered by pb1355_library_text_located PASS, pb1355-library-text-not-found and pb1355-library-not-available refused COBOL3620 (their diagnostics files list refuse-at 2002) at --std 2002 (E:/COBOL-coord/scratch/op-20261114/read-2002/out/probes-u-38/cases-2002-b.log)"
     },
     "citations": [
      {

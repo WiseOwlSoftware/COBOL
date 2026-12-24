@@ -131,7 +131,10 @@ public sealed partial class DataBinder
         string where = $"data item '{item.DisplayName}'";
         int? occurs = occ.integerOperand() is { Length: > 0 } bounds && IntegerOperands.IntegerOperandValue(bounds[^1], where) is { } n
             ? n : null;
-        item.BindTableBounds(occurs, OdoBindOccursSpec(occ, where, occurs));
+        var spec = OdoBindOccursSpec(occ, where, occurs);
+        // A table whose placement is refused, or whose number of occurrences is none, is no table, and a reference to it is judged by neither count.
+        if (occurs is null && occ.integerOperand() is { Length: > 0 } && spec is not { IsDynamic: true } || item.OccursRefused) item.RefuseTable();
+        else item.BindTableBounds(occurs, spec);
     }
 
     /// <summary>A CLAUSE copy (TYPE, SAME AS) of <paramref name="from"/>'s entry: <see cref="DescriptionCopier.Copy"/>, with

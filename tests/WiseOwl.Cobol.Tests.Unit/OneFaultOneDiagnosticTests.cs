@@ -184,7 +184,7 @@ public sealed partial class OneFaultOneDiagnosticTests
            STOP RUN.
 """ },
         // kb/Work PB7385 — §2023:7.2.3.3 SR5 / §1985:IV.4.2.2.1.1: a numeric literal names no library text, and nothing is
-        // searched for (it drew CBL3620 "copybook '123' not found").
+        // searched for (it drew COBOL3620 "copybook '123' not found").
         { "copy-numeric-literal", 85, "(5,17) COBOL2450", """
        IDENTIFICATION DIVISION.
        PROGRAM-ID. COPYNUM.

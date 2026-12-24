@@ -5,6 +5,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Oo;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Runtime;
+using Core = WiseOwl.Cobol.Frontend.Parsing.CobolParserCore;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Repository;
 
@@ -27,8 +28,9 @@ internal sealed class ImportedOoSymbols(RepositoryIndexCache cache) : IOoImporte
     /// <c>ActivationDescriptions.Of</c>, the universal <c>__CobolInvoke</c>, typed object references, override checks — reads the
     /// symbol as a source one. Null when nothing answers, or the entry cannot (REPO-3/-4/-5/-7/-8, REPO-6: its module's namespace
     /// is another imported module's or this compilation's own).</summary>
-    public ImportedClass? Class(string identity, OoClassTable table)
+    public ImportedClass? Class(string identity, OoClassTable table, Core.RepositoryEntryContext? specifier)
     {
+        using var _ = _cache.Edition.At(specifier);
         if (Locate(RepositoryFamily.Class, identity, table) is not { } located) return null;
         var (hit, module) = located;
         var facts = hit.Record.Class!;
@@ -42,7 +44,11 @@ internal sealed class ImportedOoSymbols(RepositoryIndexCache cache) : IOoImporte
             IsCarried = facts.Carried,
             Record = hit.Record,
         };
-        return new ImportedClass(symbol, () => Complete(symbol, hit, _cache.Table));
+        return new ImportedClass(symbol, () =>
+        {
+            using var _ = _cache.Edition.At(specifier);   // what completing it finds, its superclass's entry included, stands at the entry that asked
+            Complete(symbol, hit, _cache.Table);
+        });
     }
 
     /// <inheritdoc/>
@@ -64,8 +70,9 @@ internal sealed class ImportedOoSymbols(RepositoryIndexCache cache) : IOoImporte
     /// <summary>⛔ THE INTERFACE IMPORT (ISO §2023:12.3.8.3 SR9, §2023:12.3.8.4 GR9; DESIGN-external-repository §10.6): the twin of
     /// <see cref="Class"/> — <c>[CobolUnit(Kind = Interface)]</c> on the public CLR interface, its INHERITS list resolved by identity
     /// (transitively), one prototype per recorded method over the decoded forest.</summary>
-    public ImportedInterface? Interface(string identity, OoClassTable table)
+    public ImportedInterface? Interface(string identity, OoClassTable table, Core.RepositoryEntryContext? specifier)
     {
+        using var _ = _cache.Edition.At(specifier);
         if (Locate(RepositoryFamily.Interface, identity, table) is not { } located) return null;
         var (hit, module) = located;
         var symbol = new OoInterfaceSymbol(OoClassTable.ImportedInterfaceKey(identity),
@@ -75,7 +82,11 @@ internal sealed class ImportedOoSymbols(RepositoryIndexCache cache) : IOoImporte
             ExternalizedName = hit.Record.ExternalizedName,
             Record = hit.Record,
         };
-        return new ImportedInterface(symbol, () => Complete(symbol, hit, _cache.Table));
+        return new ImportedInterface(symbol, () =>
+        {
+            using var _ = _cache.Edition.At(specifier);   // what completing it finds, its superclass's entry included, stands at the entry that asked
+            Complete(symbol, hit, _cache.Table);
+        });
     }
 
     /// <summary>The first entry of the search space publishing the class or interface <paramref name="identity"/> (§2023:8.6) and the

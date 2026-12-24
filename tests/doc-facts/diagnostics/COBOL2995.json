@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2995",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "unbalanced-right-parenthesis",
+      "severity": "error",
+      "title": "A right parenthesis closes no left parenthesis. Outside pseudo-text and PICTURE character-strings, parentheses are written in balanced pairs: delete the right parenthesis, or write the left parenthesis it closes.",
+      "rule": "ISO §2023:8.3.5 SR4",
+      "rule1985": "§1985:IV.4.2.1 SR4"
+    }
+  ]
+}

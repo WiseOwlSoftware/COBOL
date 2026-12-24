@@ -1,21 +1,23 @@
       *>--- conformance-case
       *> id: GR-12_3_7_4-2
-      *> rules: [GR-12.3.7.4-2, GR-8.3.2.2.4-p1]
-      *> accept: {from: 2023}
+      *> rules: [GR-12.3.7.4-2, GR-8.3.2.2.4-p1, SR-8.8.4.6.1-p1,
+      *>    GR-8.4.4.1-p3, SR-8.4.4.3-1, 2014-GR-12.3.6.3-2,
+      *>    2014-SR-8.8.4.1.5-p1, 2002-GR-12.2.6.3-2,
+      *>    2002-SR-8.8.4.1.5-p1]
+      *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2023:12.3.7.4 GR2 (SPECIAL-NAMES paragraph). An output test:
-      *> the program must translate and run at 2023 and DISPLAY exactly
-      *> the lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:12.3.7.4 GR2: "The on status and the off status of an
+      *> external switch may each be associated with a
+      *> condition-name", by which the status is read. Which status
+      *> the switch has when the program begins is the implementor's;
+      *> it is one of the two, so exactly one condition-name is true.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SWSTAT.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        SPECIAL-NAMES.
-           SWITCH-1 IS SW-ONE
+           SUITE-SWITCH IS SW-ONE
                ON STATUS IS SW1-ON
                OFF STATUS IS SW1-OFF.
        DATA DIVISION.

@@ -178,9 +178,14 @@ internal sealed record ElementEmissionScope(
     }
 
     /// <summary>The facts of a class half (<paramref name="bound"/> is the class's one pc space): it owns no USE declaratives,
-    /// no USE FOR DEBUGGING facility and no program-ABI formals, and a method declarative's RESUME needs the PERFORM landing.</summary>
-    public static ElementEmissionScope OfClassHalf(BoundProgram bound) =>
-        None with { Kind = EmittedElementKind.ClassHalf, UnitHasResume = bound.Ec?.HasResume ?? false };
+    /// no USE FOR DEBUGGING facility and no program-ABI formals, and a method declarative's RESUME needs the PERFORM landing.
+    /// <paramref name="describer"/> is its <see cref="HalfDescriber"/>.</summary>
+    public static ElementEmissionScope OfClassHalf(BoundProgram bound, string describer) =>
+        None with { Kind = EmittedElementKind.ClassHalf, UnitHasResume = bound.Ec?.HasResume ?? false, HalfDescriber = describer };
+
+    /// <summary>The run-unit identity under which a class half registers its external descriptions (<see cref="OoClassSymbol.HalfKey"/>), read by
+    /// each of its methods' activations; null outside a class.</summary>
+    public string? HalfDescriber { get; init; }
 
     /// <summary>The facts the members a class half declares for all its methods are emitted under (design SSOT §9.10.1-C1): the
     /// class-member <c>__IoCheckEc</c>, which serves every method's I-O statements, and the <c>__EcPerform</c> raise-site funnel.

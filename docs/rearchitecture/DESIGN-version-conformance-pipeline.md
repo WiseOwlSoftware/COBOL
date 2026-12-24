@@ -201,6 +201,12 @@ parse-tree arm on the RETRY phrase's recognition (`VisitRetryPhrase` → `Check(
   identical — only the repository-resolved name set separates them — so it fires at bind, on recognition, before
   operand binding.
 
+- **The gate's message stands alone** (kb/Work PB9223). The binder binds a construct as the edition that has it does, so the rules of that edition are asked of it too. When every report of the group is
+  made, `EditionContext.WithdrawReportsBehindAGate` withdraws an error that cites only rules of other editions (`EditionInfo.CitesOnlyOtherEditions`) and stands in the same entry, statement or
+  sentence as a gate's error (`Diagnostic.RefusedByGate`). Three reports stand: one by a rule of the edition compiled, one that says WiseOwl COBOL does not provide a facility
+  (`Diagnostic.StatesNotProvided`), and every report of a removed construct that `--permissive` accepts, whose gate only warns. A new rule needs nothing for this but a citation of the editions that have it.
+  A function the edition lacks is asked none of its argument rules (`IntrinsicAvailability.Refuses`).
+
 #### 2.4.1 The SIBLING passes — what does NOT belong in VersionConformancePass
 
 `VersionConformancePass` owns **edition gating**, and its charter ("the two arms are disjoint: a `Check` for any one

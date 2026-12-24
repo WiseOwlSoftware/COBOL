@@ -225,6 +225,44 @@ public sealed class FloatResultantTests
         Assert.Equal(0.0, CobolPower.Binary64Checked(0, 2, SizeChecks.Range));
     }
 
+    /// <summary>§2023:14.7.5 case 5 is of the new value "an arithmetic operation" would cause, and the conversion of an exact operand to
+    /// binary64 is no operation (docs/conformance DOC-A.1-179 (5)): a value nearer to zero than binary64 permits enters a sum or a
+    /// function as zero, one farther from zero is the condition, and a product, a quotient and a power are judged by the operands' own
+    /// values. The size error of an operand's conversion made <c>SUM (H R ** N)</c> end the run unit.</summary>
+    [Fact]
+    public void AnExactOperandOutsideBinary64_IsJudgedByTheOperationItEnters()
+    {
+        CobolExact Exact(int exponent) => CobolExact.FromDec(new CobolDec(1, exponent));
+        CobolExact tiny = Exact(-400), huge = Exact(400), two = CobolExact.FromBinary64(2);
+        const SizeChecks range = SizeChecks.Range, none = SizeChecks.None;
+        Assert.Equal(0.0, CobolFloat.OperandChecked(tiny, range));
+        Assert.Equal(0.0, CobolFloat.OperandChecked(new CobolDec(1, -400), range));
+        Assert.Equal("EC-SIZE-OVERFLOW", Ec(() => CobolFloat.OperandChecked(huge, range)));
+        Assert.Equal(2.0, CobolIntrinsics.SumWhole(two, tiny).ToDouble());
+        Assert.Equal("EC-SIZE-OVERFLOW", Ec(() => CobolIntrinsics.SumWhole(two, huge)));
+
+        Assert.Equal("EC-SIZE-UNDERFLOW", Ec(() => CobolFloat.Multiply(2.0, tiny, range)));
+        Assert.Equal("EC-SIZE-UNDERFLOW", Ec(() => CobolFloat.Divide(tiny, 2.0, range)));
+        Assert.Equal("EC-SIZE-OVERFLOW", Ec(() => CobolFloat.Divide(2.0, tiny, range)));
+        Assert.Equal("EC-SIZE-UNDERFLOW", Ec(() => CobolFloat.Divide(2.0, huge, range)));
+        Assert.Equal("EC-SIZE-ZERO-DIVIDE", Ec(() => CobolFloat.Divide(tiny, 0.0, none)));
+        Assert.Equal(0.0, CobolFloat.Multiply(0.0, tiny, range));
+        Assert.Equal(0.0, CobolFloat.Divide(0.0, tiny, range));
+        Assert.Equal(1.0, CobolFloat.Multiply(tiny, huge, range));
+        Assert.Equal(1e-100, CobolFloat.Multiply(tiny, 1e300, range));
+        Assert.Equal(1e-200, CobolPower.Binary64(tiny, 0.5, range));
+        // §1985:VI.6.2.3 GR5c asks the base's own sign: the fifth root of -1.0E-400 is real, its square root is not.
+        CobolExact minusTiny = CobolExact.Negate(tiny), half = CobolExact.FromDec(new CobolDec(5, -1)), fifth = CobolExact.FromDec(new CobolDec(2, -1));
+        Assert.Equal(1e-200, CobolPower.Binary64(tiny, half, range));
+        Assert.Equal(-1e-80, CobolPower.Binary64(minusTiny, fifth, range));
+        Assert.Equal(-1e-80, CobolPower.Binary64(minusTiny, fifth, none));
+        Assert.Throws<CobolSizeError>(() => CobolPower.Binary64(minusTiny, half, none));
+        Assert.Equal(0.0, CobolFloat.Multiply(2.0, tiny, none));
+        Assert.Equal(double.PositiveInfinity, CobolFloat.Divide(2.0, tiny, none));
+        Assert.Equal(6.0, CobolFloat.Multiply(3.0, two, range));
+        Assert.Equal(double.PositiveInfinity, CobolFloat.Multiply(double.PositiveInfinity, two, range));
+    }
+
     /// <summary>§2023:14.6.13.1.1 raises a condition only "if checking for an exception condition is enabled":
     /// a checked operator raises the range conditions it is GIVEN and takes the not-enabled disposition (DOC-A.1-70, the
     /// IEEE value) for the rest. A zero divisor is not one of them: it is raised whatever is taken.</summary>

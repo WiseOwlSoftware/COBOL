@@ -233,6 +233,8 @@ WiseOwl.Cobol.Runtime.ActivationDescription.PointerType.get -> string?
 WiseOwl.Cobol.Runtime.ActivationDescription.PointerType.init -> void
 WiseOwl.Cobol.Runtime.ActivationMatch
 WiseOwl.Cobol.Runtime.ActivationSignature
+WiseOwl.Cobol.Runtime.ActivationDescription.Slice.get -> WiseOwl.Cobol.Runtime.SliceMeasure
+WiseOwl.Cobol.Runtime.ActivationDescription.Slice.init -> void
 WiseOwl.Cobol.Runtime.AlignedIdentity
 WiseOwl.Cobol.Runtime.AlignedIdentity.Absent = 0 -> WiseOwl.Cobol.Runtime.AlignedIdentity
 WiseOwl.Cobol.Runtime.AlignedIdentity.NotCompared = 2 -> WiseOwl.Cobol.Runtime.AlignedIdentity
@@ -931,6 +933,7 @@ WiseOwl.Cobol.Runtime.Messaging.MessagingSettings.Time.init -> void
 WiseOwl.Cobol.Runtime.MethodInvocation
 WiseOwl.Cobol.Runtime.MethodInvocation.Content(int parameter, string! described, char otherKind, string! other) -> WiseOwl.Cobol.Runtime.ManagedPointer<string!>!
 WiseOwl.Cobol.Runtime.MethodInvocation.ForOneCall() -> WiseOwl.Cobol.Runtime.MethodInvocation!
+WiseOwl.Cobol.Runtime.MethodInvocation.ForSlice(int parameter, int positions, int matching) -> WiseOwl.Cobol.Runtime.MethodInvocation!
 WiseOwl.Cobol.Runtime.MethodInvocation.MethodInvocation(string! elementary, string! group, WiseOwl.Cobol.Runtime.ActivationDescription? returning, string? noMatch) -> void
 WiseOwl.Cobol.Runtime.ModuleNameKeyword
 WiseOwl.Cobol.Runtime.ModuleNameKeyword.Activating = 1 -> WiseOwl.Cobol.Runtime.ModuleNameKeyword
@@ -1570,7 +1573,7 @@ const WiseOwl.Cobol.Runtime.ObjectReferenceSet.Rules2002 = "§2002:14.8.35.2" ->
 const WiseOwl.Cobol.Runtime.ObjectReferenceSet.Rules2014 = "§2014:14.9.35.2" -> string!
 const WiseOwl.Cobol.Runtime.ObjectReferenceSet.Rules2023 = "§2023:14.9.39.3" -> string!
 const WiseOwl.Cobol.Runtime.Repository.CobolPrototypeDescriptionAttribute.ReturningItem = -1 -> int
-const WiseOwl.Cobol.Runtime.Repository.CobolRepositoryAttribute.CurrentSchemaVersion = 6 -> int
+const WiseOwl.Cobol.Runtime.Repository.CobolRepositoryAttribute.CurrentSchemaVersion = 7 -> int
 const WiseOwl.Cobol.Runtime.Repository.RepositoryIndex.MaxUnits = 65536 -> int
 const WiseOwl.Cobol.Runtime.Repository.RepositoryLocator.MaxFileBytes = 268435456 -> long
 const WiseOwl.Cobol.Runtime.RunUnit.DebugSwitchVariable = "WISEOWL_COBOL_DEBUG" -> string!
@@ -1622,6 +1625,7 @@ static WiseOwl.Cobol.Runtime.ActivationCategory.OfFigurative(WiseOwl.Cobol.Runti
 static WiseOwl.Cobol.Runtime.ActivationMatch.ContentMatchViolation(WiseOwl.Cobol.Runtime.ActivationDescription! argument, WiseOwl.Cobol.Runtime.ActivationDescription! formal, WiseOwl.Cobol.Runtime.ConformanceClauses! clauses) -> string?
 static WiseOwl.Cobol.Runtime.ActivationMatch.MatchViolation(WiseOwl.Cobol.Runtime.ActivationDescription! argument, WiseOwl.Cobol.Runtime.ActivationDescription! formal, WiseOwl.Cobol.Runtime.ConformanceClauses! clauses) -> string?
 static WiseOwl.Cobol.Runtime.ActivationMatch.NoMatchingMethod(string! method, string! reason) -> void
+static WiseOwl.Cobol.Runtime.ActivationMatch.RequireSlice(string! method, int positions, int matching) -> void
 static WiseOwl.Cobol.Runtime.ActivationSignature.InterfaceDifference(WiseOwl.Cobol.Runtime.ActivationDescription! first, WiseOwl.Cobol.Runtime.ActivationDescription! second, WiseOwl.Cobol.Runtime.ConformanceClauses! clauses, string! firstRole = "item", string! secondRole = "corresponding item") -> string?
 static WiseOwl.Cobol.Runtime.ActivationSignature.SignatureDifference(WiseOwl.Cobol.Runtime.ActivationDescription! first, WiseOwl.Cobol.Runtime.ActivationDescription! second, WiseOwl.Cobol.Runtime.ConformanceClauses! clauses, string! firstRole = "item", string! secondRole = "corresponding item") -> string?
 static WiseOwl.Cobol.Runtime.ArgumentConformance.ActiveClassFormalViolation(WiseOwl.Cobol.Runtime.ActivationDescription! argument, WiseOwl.Cobol.Runtime.ActivationDescription! formal, WiseOwl.Cobol.Runtime.ConformanceClauses? clauses = null) -> string?
@@ -2312,4 +2316,37 @@ static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ArgumentsEvaluated<T>(int
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.BeginArguments() -> int
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.EndArguments(int outer) -> void
 WiseOwl.Cobol.Runtime.IO.CobolReport.CodeInForce(int positions) -> string!
+WiseOwl.Cobol.Runtime.ModuleRepresentation
+WiseOwl.Cobol.Runtime.ProgramTable.RegisterModule(string! registrar, string! runtimeVersion, int callAbi, System.Action! register, System.Action![]! references, WiseOwl.Cobol.Runtime.SignEncoding signEncoding) -> void
+WiseOwl.Cobol.Runtime.Repository.CobolRepositoryAttribute.SignEncoding.get -> WiseOwl.Cobol.Runtime.SignEncoding
+WiseOwl.Cobol.Runtime.Repository.CobolRepositoryAttribute.SignEncoding.set -> void
+WiseOwl.Cobol.Runtime.Repository.RepositoryEntry.SignEncoding.get -> WiseOwl.Cobol.Runtime.SignEncoding?
+WiseOwl.Cobol.Runtime.Repository.RepositoryIndex.SignEncoding.get -> WiseOwl.Cobol.Runtime.SignEncoding?
+static WiseOwl.Cobol.Runtime.ModuleRepresentation.Conflict(WiseOwl.Cobol.Runtime.SignEncoding encoding, string! other, WiseOwl.Cobol.Runtime.SignEncoding otherEncoding) -> string?
 static WiseOwl.Cobol.Runtime.ProgramRegistry.ModuleNotAvailable(int standIn) -> System.Exception!
+static WiseOwl.Cobol.Runtime.ProgramRegistry.RegisterModule(string! registrar, string! runtimeVersion, int callAbi, System.Action! register, System.Action![]! references, WiseOwl.Cobol.Runtime.SignEncoding signEncoding) -> void
+WiseOwl.Cobol.Runtime.SliceMeasure
+WiseOwl.Cobol.Runtime.SliceMeasure.Evaluated = 1 -> WiseOwl.Cobol.Runtime.SliceMeasure
+WiseOwl.Cobol.Runtime.SliceMeasure.MaximumExtent = 2 -> WiseOwl.Cobol.Runtime.SliceMeasure
+WiseOwl.Cobol.Runtime.SliceMeasure.None = 0 -> WiseOwl.Cobol.Runtime.SliceMeasure
+static WiseOwl.Cobol.Runtime.CobolFloat.OperandChecked(WiseOwl.Cobol.Runtime.CobolDec value, WiseOwl.Cobol.Runtime.SizeChecks taken) -> double
+static WiseOwl.Cobol.Runtime.CobolFloat.OperandChecked(WiseOwl.Cobol.Runtime.CobolExact value, WiseOwl.Cobol.Runtime.SizeChecks taken) -> double
+WiseOwl.Cobol.Runtime.FunctionResult
+static WiseOwl.Cobol.Runtime.FunctionResult.Carrier(in WiseOwl.Cobol.Runtime.NumProfile item) -> WiseOwl.Cobol.Runtime.ManagedPointer<string!>!
+static WiseOwl.Cobol.Runtime.FunctionResult.IsNegative(WiseOwl.Cobol.Runtime.ManagedPointer<string!>! carrier, in WiseOwl.Cobol.Runtime.NumProfile item) -> bool
+static WiseOwl.Cobol.Runtime.FunctionResult.Parse(WiseOwl.Cobol.Runtime.ManagedPointer<string!>! carrier, in WiseOwl.Cobol.Runtime.NumProfile item) -> System.Int128
+static WiseOwl.Cobol.Runtime.FunctionResult.ParseSelector(WiseOwl.Cobol.Runtime.ManagedPointer<string!>! carrier, in WiseOwl.Cobol.Runtime.NumProfile item) -> System.Int128
+static WiseOwl.Cobol.Runtime.FunctionResult.ParseSending(WiseOwl.Cobol.Runtime.ManagedPointer<string!>! carrier, in WiseOwl.Cobol.Runtime.NumProfile item) -> System.Int128
+static WiseOwl.Cobol.Runtime.CobolFloat.Multiply(WiseOwl.Cobol.Runtime.CobolExact a, WiseOwl.Cobol.Runtime.CobolExact b, WiseOwl.Cobol.Runtime.SizeChecks taken) -> double
+static WiseOwl.Cobol.Runtime.CobolFloat.Multiply(double a, WiseOwl.Cobol.Runtime.CobolExact b, WiseOwl.Cobol.Runtime.SizeChecks taken) -> double
+static WiseOwl.Cobol.Runtime.CobolFloat.Multiply(WiseOwl.Cobol.Runtime.CobolExact a, double b, WiseOwl.Cobol.Runtime.SizeChecks taken) -> double
+static WiseOwl.Cobol.Runtime.CobolFloat.Divide(WiseOwl.Cobol.Runtime.CobolExact a, WiseOwl.Cobol.Runtime.CobolExact b, WiseOwl.Cobol.Runtime.SizeChecks taken) -> double
+static WiseOwl.Cobol.Runtime.CobolFloat.Divide(double a, WiseOwl.Cobol.Runtime.CobolExact b, WiseOwl.Cobol.Runtime.SizeChecks taken) -> double
+static WiseOwl.Cobol.Runtime.CobolFloat.Divide(WiseOwl.Cobol.Runtime.CobolExact a, double b, WiseOwl.Cobol.Runtime.SizeChecks taken) -> double
+static WiseOwl.Cobol.Runtime.CobolPower.Binary64(WiseOwl.Cobol.Runtime.CobolExact b, double e, WiseOwl.Cobol.Runtime.SizeChecks taken) -> double
+static WiseOwl.Cobol.Runtime.CobolPower.Binary64(WiseOwl.Cobol.Runtime.CobolExact b, WiseOwl.Cobol.Runtime.CobolExact exponent, WiseOwl.Cobol.Runtime.SizeChecks taken) -> double
+static WiseOwl.Cobol.Runtime.CobolObject.Conforming<T>(object? reference) -> T!
+WiseOwl.Cobol.Runtime.MethodLinks
+static WiseOwl.Cobol.Runtime.MethodLinks.Lacks(System.Type! owner, int link, System.Exception! report) -> bool
+static WiseOwl.Cobol.Runtime.MethodLinks.Invoke(System.Type! links, int link, string! owner, string! method, string! name, System.Type? subclass, object?[]! args) -> object?
+static WiseOwl.Cobol.Runtime.MethodLinks.NotInClass(object! receiver, string! owner, string! method) -> System.Exception!

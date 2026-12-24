@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "accepted-must-reject: 12.4.5-File-control", "cause": "gnucobol-nonconformance", "citation": "§2023:12.4.5.3 GR1", "defects": ["PB9192"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "accepted-must-reject: 12.4.5-File-control"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "accepted-must-reject: 12.4.5-File-control"}}}
+{"verdict": "FAIL", "bucket": "accepted-must-reject: 12.4.5-File-control", "cause": "non-portable-test"}

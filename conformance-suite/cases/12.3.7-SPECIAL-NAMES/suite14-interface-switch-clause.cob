@@ -1,20 +1,21 @@
       *>--- conformance-case
       *> id: suite14-interface-switch-clause
       *> rules: [SR-12.3.7.3-3, 2014-SR-12.3.6.2-3, 2002-SR-12.2.6.2-3]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: suite14_special_names_of_an_interface
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:12.3.6.2 SR3: "In an interface definition, the ALPHABET
       *> clause, the CURRENCY clause, the DECIMAL-POINT clause, and the
       *> LOCALE clause are the only permitted clauses."
       *> The SPECIAL-NAMES paragraph of an interface names an external
-      *> switch. SWITCH-1 is this implementor's switch-name.
+      *> switch.
        IDENTIFICATION DIVISION.
        INTERFACE-ID. W1ALS2CGI.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        SPECIAL-NAMES.
-           SWITCH-1 IS SW ON STATUS IS SW-ON
+<<         SUITE-SWITCH IS SW ON STATUS IS SW-ON
            CURRENCY SIGN IS "EU" WITH PICTURE SYMBOL "U"
            DECIMAL-POINT IS COMMA.
        PROCEDURE DIVISION.

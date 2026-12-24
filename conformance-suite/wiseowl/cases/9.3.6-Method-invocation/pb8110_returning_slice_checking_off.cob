@@ -7,8 +7,8 @@
 *>---
       *> kb/Work PB8110 - under --conformance-checking off an elementary returning item reaches a reference-modified
       *> RETURNING item by the MOVE that WiseOwl's determination D-NONCONFORMING-ACTIVATION gives a pair that does not
-      *> conform and does match. With checking on each pair is refused (14.8.3.3: the slice has no PICTURE clause,
-      *> 8.4.3.3.4 GR5 and GR6). 9.3.6 match rule 7: the returning item "may be a sending item in a MOVE statement" with the
+      *> conform and does match. With checking on E1 to E4 are refused: the slice has another length than the result or
+      *> is not numeric (14.8.3.3; 8.4.3.3.4 GR5 and GR6). 9.3.6 match rule 7: the returning item "may be a sending item in a MOVE statement" with the
       *> invocation's as the receiver (cite.py --check "§2023:9.3.6 GRL3.7" -> OK); COBOL-2002 binds by name (§2002:9.3.5).
       *> THE MOVE. The receiver is the slice, so the characters are aligned at its leftmost position and "any excess
       *> characters are truncated" or the slice is space filled (14.6.8.5), and the positions outside it are untouched.

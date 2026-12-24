@@ -159,6 +159,7 @@ SHORT FORM
 - [COBOL2418](../../../../reference/diagnostics/cobol2418/) (error): A figurative-constant spelling was written where the general format names a different spelling as its keyword.
 - [COBOL2423](../../../../reference/diagnostics/cobol2423/) (error): A clause or phrase is written more than once where its general format admits it once.
 - [COBOL2987](../../../../reference/diagnostics/cobol2987/) (error): A clause or paragraph is written ahead of one its general format prints before it.
+- [COBOL2996](../../../../reference/diagnostics/cobol2996/) (error): An inline PERFORM statement is written without END-PERFORM.
 - [COBOL5506](../../../../reference/diagnostics/cobol5506/) (error): The element written is not of a kind expected at its position.
 - [COBOL7166](../../../../reference/diagnostics/cobol7166/) (error): §1985:III defines a paragraph header as "A reserved word, followed by the separator period", and §1985:IV.2.1.6 says…
 <!-- /generated:diagnostics -->

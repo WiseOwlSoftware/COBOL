@@ -43,16 +43,25 @@ public static class ExternalStore
     /// the condition leaves as a <see cref="Exceptions.CobolFatalException"/> carrying its Table 13 name, which the
     /// INVOKE statement's guard selects on exactly as it does EC-OO-METHOD and EC-OO-UNIVERSAL (an INVOKE has no
     /// ON EXCEPTION phrase, so the CALL boundary's <see cref="CobolCallException"/> partition does not apply).
+    /// <para>Where the pair enables nothing, the activation only registers, which the run unit needs once for each
+    /// <paramref name="describer"/> (<see cref="ExternalTable.IsDescribed"/>): the descriptions are constants of the
+    /// definition.</para>
     /// <para>⛔ The one activation fact set without a frame of its own: GR7d precedes GR7e, so the check runs
     /// BEFORE the method's frame is pushed (no module-stack frame exists for an activation that is not successful), and the
     /// activating half rides on the running context for the registrations alone and is handed back after them.</para></summary>
     [GeneratedCodeCallable]
-    public static void DescribeAtMethodActivation(Action<int> describe, int selfMask)
+    public static void DescribeAtMethodActivation(string describer, Action<int> describe, int selfMask)
     {
         var unit = RunUnit.Current;
+        int activatingMask = unit.Exceptions.ExternalActivatingMask;
+        if ((activatingMask & selfMask) == 0 && unit.External.IsDescribed(describer)) return;
         var invoker = unit.Modules.Running;
-        unit.Modules.Running = invoker with { ActivatorExternalMask = unit.Exceptions.ExternalActivatingMask };
-        try { describe(selfMask); }
+        unit.Modules.Running = invoker with { ActivatorExternalMask = activatingMask };
+        try
+        {
+            describe(selfMask);
+            unit.External.NoteDescribed(describer);
+        }
         catch (CobolCallException x) { throw new Exceptions.CobolFatalException(x.EcName, x.Message); }
         finally { unit.Modules.Running = invoker; }
     }

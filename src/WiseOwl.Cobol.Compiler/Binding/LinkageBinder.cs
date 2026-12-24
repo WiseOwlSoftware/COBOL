@@ -401,7 +401,7 @@ internal sealed class LinkageBinder(DataBinder data)
         }
         Returning = header.Returning;
 
-        SealLinkageRules(_roots, _formals.ConvertAll(f => f.Item), Returning, data.UnitIsFunction);
+        SealLinkageRules(_roots, _formals.ConvertAll(f => f.Item), Returning, data.UnitIsFunction, header.OperandRefused);
         // The ANY LENGTH placement sweep of this unit's forest, once its sections AND its header are bound but no method data
         // has (methods sweep in OoDataBinder.BindMethodData). This binder's own LINKAGE is a class's OBJECT/FACTORY
         // paragraph's, never a method's.
@@ -435,9 +435,11 @@ internal sealed class LinkageBinder(DataBinder data)
     /// header operand (a)), BASED ("a based data item may be referenced as described in 13.18.5"), or defined with a
     /// REDEFINES whose object is referenceable (c)); everything beneath it (b), d)), its RENAMES entries (c)) and its
     /// condition-names and index-names (e)) follow its record.</para>
+    /// <para>A header with a refused operand (<paramref name="headerRefused"/>) admits a record nobody can name, and a record whose level-number is
+    /// refused is not the one the header or the program names: SR4 finds neither wrong (kb/Work PB9221).</para>
     /// <para>SR5 bars a function's FORMAL PARAMETERS as receivers; its RETURNING item is not a formal parameter.</para></summary>
     internal void SealLinkageRules(IReadOnlyList<DataItem> roots, IReadOnlyList<DataItem> formalItems,
-        DataItem? returning, bool function)
+        DataItem? returning, bool function, bool headerRefused)
     {
         bool Satisfied(DataItem root) =>
             root.IsBased || ReferenceEquals(root, returning) || formalItems.Any(f => ReferenceEquals(f, root));
@@ -446,7 +448,7 @@ internal sealed class LinkageBinder(DataBinder data)
             // c): a REDEFINES whose object is a)-satisfying. The object is the ORIGINAL entry (§2023:13.18.44.3 SR11 refuses
             // a redefinition of a redefinition), so one step reaches it.
             bool viaObject = LinkageNames.RedefinedAmong(root, roots) is { } original && Satisfied(original);
-            if (!Satisfied(root) && !viaObject) _unreferenceableLinkageRoots.Add(root);
+            if (!Satisfied(root) && !viaObject && !headerRefused && !root.LevelRefused) _unreferenceableLinkageRoots.Add(root);
         }
         if (function)
             foreach (var formal in formalItems) _functionFormals.Add(formal);

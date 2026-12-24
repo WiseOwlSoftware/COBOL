@@ -48,11 +48,11 @@ public sealed class CobolInvokeArg(ActivationDescription description, object? va
     /// <summary>A REFERENCE-MODIFIED argument: the unique data item ISO §2023:8.4.3.3.4 GR5 creates, whose length is the
     /// EVALUATED length (GR5 c) "The evaluation of length specifies the number of bit positions or character positions
     /// of the data item"), so its description carries the evaluated slice's own positions — a non-literal reference
-    /// modifier's length is known only here, and §2023:14.8.2.2 SR1 compares it with the formal's.</summary>
+    /// modifier's length is known only here, and §2023:9.3.6 match rule 3 e) and §2023:14.8.2.2 SR1 compare it with the formal's.</summary>
     [GeneratedCodeCallable]
     public static CobolInvokeArg ReferenceModified(ActivationDescription description, Func<object?> get, Action<object?> set,
         CellPointer? area) =>
-        new(description with { Positions = ((string?)get())?.Length ?? 0 }, get, set, area);
+        new(description with { Positions = ((string?)get())?.Length ?? 0, Slice = SliceMeasure.Evaluated }, get, set, area);
 
     /// <summary>The caller's description of the operand.</summary>
     [GeneratedCodeCallable]

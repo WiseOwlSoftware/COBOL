@@ -63,7 +63,9 @@ is `-`, `CR` or `DB`, positive otherwise. The value has 18 digits ([§1989:A.2.2
 ## WiseOwl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement records no implementor-defined determination for this entry.
+The conformance statement records these entries for this entry's COBOL-85 rules:
+
+- **D-85-ARGUMENT-BREACH** (determination): an intrinsic function argument whose value breaks the function's argument rules at COBOL-85
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
@@ -129,7 +131,7 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-7 conformance-suite test(s) name a rule of this entry in their header:
+8 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/A.2.29@1985-NUMVAL-FUNCTION/1989-AR-A_2_29_3-1`
 - `conformance-suite/cases/A.2.29@1985-NUMVAL-FUNCTION/1989-AR-A_2_29_3-2`
@@ -138,4 +140,5 @@ No diagnostic's descriptor cites a rule of this entry.
 - `conformance-suite/cases/A.2.29@1985-NUMVAL-FUNCTION/g85_bf41_03`
 - `conformance-suite/cases/A.2.29@1985-NUMVAL-FUNCTION/g85_f38_04`
 - `conformance-suite/cases/A.2.29@1985-NUMVAL-FUNCTION/w85_pb7035_numval_decimal_point_comma`
+- `conformance-suite/wiseowl/cases/15.67.3-Argument-rules/pb9203_numval_of_19_digits_at_85`
 <!-- /generated:proven-by -->

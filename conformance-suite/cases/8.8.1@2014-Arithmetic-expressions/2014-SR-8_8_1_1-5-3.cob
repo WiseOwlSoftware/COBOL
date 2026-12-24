@@ -6,7 +6,7 @@
       *>---
       *> §2014:8.8.1.1 SR5 (Arithmetic expressions). A refusal: the rule
       *> forbids line 10 of the program below, and WiseOwl refuses it at
-      *> 2014 with COBOL2269 there; a compiler that accepts it fails.
+      *> 2014 with COBOL2995 there; a compiler that accepts it fails.
       *> Placed from written and run by inventory-2014 r7 by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.

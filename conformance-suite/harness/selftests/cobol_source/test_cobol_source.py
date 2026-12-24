@@ -1516,17 +1516,69 @@ def case_system_name_issues_cite_the_oldest_accepted_edition(expect):
     expect.equal("an edition the table does not hold refuses nothing", why(("2099",)), [])
 
 
-def case_the_computer_name_substitution_holds_the_shared_fixture(expect):
-    # The one fixture both runners' substitutions are held to (ConformanceSuiteRunnerDriftTests holds the C# one).
-    import json
-    from pathlib import Path
-    fixture = Path(T.__file__).resolve().parent / "computer-name-fixture.json"
-    for case in json.loads(fixture.read_text(encoding="utf-8"))["cases"]:
-        try:
-            got = T.substitute_computer_name(case["input"], case["source-format"], case["computer-name"])
-        except ValueError:
-            got = None
-        expect.equal(case["name"], got, None if case.get("refused") else case["output"])
+def _environment(*lines):
+    """The tokens of a one-unit program whose SPECIAL-NAMES paragraph holds `lines`."""
+    return _toks(*_SYSTEM_HEAD, _CONFIGURATION, "       SPECIAL-NAMES.", *("           " + x for x in lines),
+                 "       PROCEDURE DIVISION.", "           STOP RUN.")
+
+
+def case_a_placeholder_stands_for_a_name_of_its_own_kind_alone(expect):
+    # PB9168. "The implementor shall specify the names that are available for switch-name-1, feature-name-1, and device-name-1"
+    # (§2014:12.3.6.2 SR8), so an entry is portable only with the placeholder of its kind.
+    def system(*entries):
+        return [i.operand for i in T.system_name_issues(_environment(*entries), ("2014",), ())]
+    expect.equal("a switch, a feature and a device by their placeholders, in any case", system(
+        "SUITE-SWITCH IS SW ON STATUS IS SW-ON OFF STATUS IS SW-OFF", "suite-feature IS TOP-LINE", "SUITE-DISPLAY-DEVICE DEV",
+        "SUITE-ACCEPT-DEVICE IS KEYS."), [])
+    expect.equal("the placeholder of a device or a feature has no status", system(
+        "SUITE-DISPLAY-DEVICE IS DEV ON STATUS IS D-ON", "SUITE-FEATURE IS F OFF STATUS IS F-OFF."),
+        ["SPECIAL-NAMES SUITE-DISPLAY-DEVICE", "SPECIAL-NAMES SUITE-FEATURE", "SUITE-DISPLAY-DEVICE", "SUITE-FEATURE"])
+    expect.equal("a placeholder of a locale is refused where a switch-name stands", system("SUITE-LOCALE IS SW."),
+                 ["SPECIAL-NAMES SUITE-LOCALE", "SUITE-LOCALE"])
+    expect.equal("a placeholder used as a data-name is refused",
+                 _system_issues(("2014",), data=("       WORKING-STORAGE SECTION.", "       01 SUITE-SWITCH PIC X.")),
+                 [("SUITE-SWITCH", 6)])
+
+
+def case_a_locale_or_an_ordering_table_written_out_is_refused(expect):
+    # "The implementor specifies the allowable external-locale-names and the allowable content of literal-4"
+    # (§2023:12.3.7.4 GR5); "The implementor specifies the allowable content of literal-9" (GR17).
+    def written(*clauses):
+        return [i.operand for i in T.written_out_names(_environment(*clauses))]
+    expect.equal("the placeholders pass", written(
+        "LOCALE L1 IS SUITE-LOCALE", "LOCALE L2 SUITE-LOCALE-2", "LOCALE L3 IS SUITE-LOCALE-NAME",
+        "LOCALE L4 IS SUITE-LOCALE-MISSING", "ORDER TABLE OT IS SUITE-ORDER-TABLE."), [])
+    expect.equal("a literal, a national literal, a word and an ordering table's literal are refused", written(
+        'LOCALE L1 IS "en-US"', 'LOCALE L2 IS N"C"', "LOCALE L3 IS TR", 'ORDER TABLE OT IS "ISO14651_2010_TABLE1".'),
+        ['LOCALE IS "en-US"', 'LOCALE IS N"C"', "LOCALE IS TR", 'ORDER TABLE IS "ISO14651_2010_TABLE1"'])
+    expect.equal("the placeholder of the other clause is refused", written("LOCALE L1 IS SUITE-ORDER-TABLE."),
+                 ["LOCALE IS SUITE-ORDER-TABLE"])
+    expect.equal("what the syntax rules refuse everywhere is no written-out name (SR10, SR11)", written(
+        "LOCALE L1 IS 5", 'LOCALE L2 IS B"1"', 'LOCALE L3 IS ""', "ORDER TABLE OT IS SPACES."), [])
+
+
+def case_upon_the_mnemonic_name_of_a_placeholder(expect):
+    def upon(name, refused):
+        toks = _toks(*_SYSTEM_HEAD, _CONFIGURATION, "       SPECIAL-NAMES.", "           SUITE-DISPLAY-DEVICE IS DEV",
+                     "           SUITE-SWITCH SW", "           SUITE-ACCEPT-DEVICE IS KEYS", "           SUITE-FEATURE IS TOP-LINE.", "       PROCEDURE DIVISION.",
+                     f"           DISPLAY \"A\" UPON {name}.", "           STOP RUN.")
+        return [i.operand for i in T.display_issues(toks, refused)]
+    expect.equal("the placeholder's device is the standard display device, so any test may name it",
+                 [upon("DEV", False), upon("DEV", True)], [[], []])
+    names = ("SW", "TOP-LINE", "KEYS")
+    expect.equal("a switch, a feature or an input device is the violation of a flagged test and has no output in an accepted one",
+                 [[upon(n, refused) for n in names] for refused in (True, False)], [[[], [], []], [["UPON"], ["UPON"], ["UPON"]]])
+
+
+def case_a_numeric_sort_key_of_usage_national_is_numeric(expect):
+    # §2023:8.5.2.1 Table 2: an item of category numeric is of class numeric whatever its usage, so no collating sequence
+    # orders the key (§2014:14.9.36.3 GR4a: the rules for comparison of operands in a relation condition).
+    def reads(picture):
+        toks = _toks("       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "       DATA DIVISION.", "       FILE SECTION.",
+                     "       SD SW.", f"       01 K PIC {picture} USAGE NATIONAL.", "       PROCEDURE DIVISION.",
+                     "           SORT SW ASCENDING KEY K USING F GIVING G.", "           STOP RUN.")
+        return [i.operand for i in T.ordering_issues(toks)]
+    expect.equal("a digit item is no nonnumeric key, a character item is one", [reads("9"), len(reads("N"))], [[], 1])
 
 
 def case_the_free_form_part_of_a_fixed_form_text_has_no_margin(expect):

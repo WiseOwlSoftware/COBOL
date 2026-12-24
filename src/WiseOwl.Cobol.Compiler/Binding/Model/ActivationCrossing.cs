@@ -78,6 +78,11 @@ public static class ActivationCrossing
     public static bool HasFixedPointImage(DataItem item) =>
         !item.IsGroup && item.Pic is { Category: PicCategory.Numeric, IsFloat: false, HasImageByteForm: true, Usage: not Usage.Index };
 
+    /// <summary>Whether the storage of the elementary fixed-point item <paramref name="item"/> can hold content its numeric value does not tell: characters that are no digits, or a
+    /// zero with a minus sign (USAGE DISPLAY, NATIONAL and PACKED-DECIMAL). A binary item's value is its content.</summary>
+    public static bool HoldsAnyCharacters(DataItem item) =>
+        HasFixedPointImage(item) && item.Pic!.ByteForm is not WiseOwl.Cobol.Runtime.NumericByteForm.Binary;
+
     /// <summary>⛔ THE LEAF-VECTOR CROSSING FORM: a strongly-typed group with NO boundary character
     /// image — §2023:13.18.60.3 confines a subordinate object reference to a strong type declaration, so this is every
     /// strong group holding an object-reference (or class-pointer) leaf. It crosses an activation boundary as the

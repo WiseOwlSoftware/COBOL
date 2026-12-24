@@ -1,14 +1,17 @@
       *>--- conformance-case
       *> id: suite14_small_result_in_fixed_point_item
-      *> rules: [GR-14.7.5-4, 2014-GR-14.7.4-5, 2014-GR-14.7.4-L3.6]
+      *> rules: [GR-14.7.5-4]
       *> accept: {from: 2014}
       *> requires: [A.3-3]
       *> source-format: fixed
       *>---
-      *> §2014:14.7.4 GR5: "when the result of an arithmetic statement
-      *> after radix point alignment and any applicable rounding
-      *> specifications is nearer to zero than permitted for the
-      *> associated resultant data item"
+      *> NOT PORTABLE AT 2014: whether the test of §2014:14.7.4 GR5 comes
+      *>    before the truncation is a reading (D-FLOAT-UNDERFLOW of the
+      *>    conformance statement of WiseOwl COBOL).
+      *> §2023:14.7.5 GR4: "if the nonzero result of an arithmetic
+      *> statement after radix point alignment and any applicable
+      *> rounding specifications is nearer to zero than permitted for
+      *> the associated resultant data item"
       *> The result 0.004 becomes zero when it is aligned to the two
       *> decimal places of the resultant. Zero is a value the item
       *> permits, so there is no size error condition, with or without

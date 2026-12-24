@@ -612,6 +612,17 @@ public sealed class FileRegistry
                 + $"({Exceptions.ExceptionState.EditionRule("§1985:VI.6.24.4 GR2", "ISO §2023:14.6.11 GR2")})", failures);
     }
 
+    /// <summary>⛔ SEND THE WHOLE RECORDS THAT WAIT IN THE INPUT-OUTPUT AREAS OF THE RUN UNIT'S SEQUENTIAL WRITERS to the operating
+    /// environment (<see cref="RecordWriter"/>; docs/conformance/7/DOC-A.1-164.md): at the points where the run unit waits for something
+    /// outside itself — an ACCEPT from the console, a CONTINUE AFTER, a RECEIVE with nothing to receive — and before another file
+    /// connector opens a file. A write the host refuses here is no failure of the statement in execution: the records stay in the
+    /// areas, and the WRITE or the CLOSE that next sends them reports it.</summary>
+    internal void ReleaseWaitingRecords()
+    {
+        foreach (var connector in _files.Values)
+            if (connector is SequentialConnector sequential) sequential.SendWaitingRecords();
+    }
+
     // ── Sequential-surface verbs (keyed connectors are reached via the keyed entries below) ─────────────────
 
     /// <summary>Plain <c>WRITE record</c> (ISO §2023:14.9.51); <paramref name="length"/> is the varying-record length
@@ -1577,6 +1588,7 @@ public sealed class FileRegistry
         Func<LinagePage>? page)
     {
         if (RefusedAsAlreadyOpen(name, mode)) return;   // §2023:14.9.27.4 GR2 — before anything below touches the connector
+        ReleaseWaitingRecords();   // the file this OPEN reads or adds to may be one another connector is writing
         // §2023:14.9.27.4 GR26 → §2023:12.4.5.3 GR3, and BEFORE the Table-19 arbitration: a sharing conflict is defined
         // over "another file connector" holding THE PHYSICAL FILE this OPEN names (§2023:9.1.13.9), so the association
         // this statement establishes has to stand before the physical-file table is consulted. OUTSIDE the RETRY

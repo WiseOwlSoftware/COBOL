@@ -2,7 +2,6 @@
       *> id: 2014-FMT-12_3_5_1-2
       *> rules: [2014-FMT-12.3.5.1]
       *> accept: [2014]
-      *> requires: [A.4.9]
       *> source-format: fixed
       *>---
       *> §2014:12.3.5.1 (OBJECT-COMPUTER paragraph). An output test: the
@@ -19,8 +18,7 @@
              FOR ALPHANUMERIC IS AL.
        SPECIAL-NAMES.
            ALPHABET AL IS STANDARD-1
-           ALPHABET NL FOR NATIONAL IS UCS-4
-           LOCALE L1 IS "en-US".
+           ALPHABET NL FOR NATIONAL IS UCS-4.
        PROCEDURE DIVISION.
            DISPLAY "OK".
            STOP RUN.

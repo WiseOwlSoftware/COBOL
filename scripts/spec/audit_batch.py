@@ -301,8 +301,11 @@ A RIGHT test meets all four conditions:
     place in the native collating sequence (a relation between two different alphanumeric values, ORD, CHAR, ORD-MAX,
     ORD-MIN, MAX or MIN of alphanumeric arguments, a nonnumeric SORT or MERGE key) unless its OBJECT-COMPUTER paragraph
     names an alphabet that is STANDARD-1 as its PROGRAM COLLATING SEQUENCE; it reads no WORKING-STORAGE item without a
-    VALUE clause before writing it; it names no computer-name of its own (it writes SUITE-COMPUTER, which the harness
-    replaces with each compiler's name, or omits the paragraph) and no implementor-name (SWITCH-1, CONSOLE, SYSOUT, C01);
+    VALUE clause before writing it; it writes no name an implementor supplies (a computer-name, SWITCH-1, CONSOLE,
+    SYSOUT, C01, the literal of a LOCALE or ORDER TABLE clause) but the placeholder the harness replaces with each compiler's
+    own (conformance-suite/harness/implementor_names.py: SUITE-COMPUTER, SUITE-SWITCH, SUITE-FEATURE,
+    SUITE-DISPLAY-DEVICE, SUITE-ACCEPT-DEVICE, SUITE-LOCALE, SUITE-LOCALE-2, SUITE-OTHER-LC-TIME, SUITE-OTHER-LC-COLLATE,
+    SUITE-OTHER-LC-CTYPE, SUITE-OTHER-LC-MONETARY, SUITE-LOCALE-NAME, SUITE-LOCALE-MISSING, SUITE-ORDER-TABLE);
     it reads no item's bytes through another description
     (a REDEFINES of a binary, packed or signed item, a group holding numerics MOVEd and read back as characters); a file
     is ASSIGNed to an alphanumeric literal that names a file in the current directory.

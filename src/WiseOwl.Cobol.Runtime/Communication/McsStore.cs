@@ -197,7 +197,7 @@ internal sealed class McsStore : IDisposable
                 }
             }
             foreach (var device in defined.Where(d => !known.Contains(d)))
-                tables.SetDeviceEnd(device, File.Exists(DeviceFile(device)) ? new FileInfo(DeviceFile(device)).Length : 0);
+                tables.SetDeviceEnd(device, File.Exists(DeviceFile(device)) ? HostFile.LengthOf(DeviceFile(device)) : 0);
             tables.FlushMeta();
             if (StatementLanding.Complete(file, [new TreeChange(tables.Tree, TreeChange.PrimeRoot)]) != StoreStatus.Ok)
                 throw new McsRefusalException("the store did not land the seeding");
@@ -215,7 +215,7 @@ internal sealed class McsStore : IDisposable
         string path = DeviceFile(device);
         try
         {
-            if (!File.Exists(path) || new FileInfo(path).Length <= end) return;
+            if (!File.Exists(path) || HostFile.LengthOf(path) <= end) return;
             using var handle = File.OpenHandle(path, FileMode.Open, FileAccess.Write, FileShare.ReadWrite);
             RandomAccess.SetLength(handle, end);
         }
@@ -245,7 +245,7 @@ internal sealed class McsStore : IDisposable
                 .Select(t => string.Concat(t.Message.Segments) + Environment.NewLine)));
             string file = DeviceFile(device);
             bool existed = File.Exists(file);
-            long length = existed ? new FileInfo(file).Length : 0;
+            long length = existed ? HostFile.LengthOf(file) : 0;
             string? row = CommittedRow(tables, device);
             long end = Math.Min(row is null ? length : tables.DeviceEnd(row)!.Value, length);   // a file shorter than its committed end was changed outside the MCS; a device with no row (a run unit holding definitions a later seeding retired) keeps what its file holds, as seeding does
             written.Add(new Written(device, end, existed));
