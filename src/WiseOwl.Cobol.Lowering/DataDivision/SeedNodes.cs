@@ -121,6 +121,11 @@ internal static class SeedNodes
         return b.Call(method, null, number, ctx.RequiredTree("a seed's profile").Places.Profile(item, b.Current));
     }
 
+    /// <summary>The image of a sign holder whose VALUE is written <c>-0</c>: <c>CobolNum.FormatImageSendersSign(0, true, profile)</c>, the store of the same literal by MOVE.</summary>
+    public static EmitExpr NegativeZeroImage(EmitContext ctx, EmitBuilder b, DataItem item) =>
+        b.Call(RuntimeRefs.CobolNum.FormatImageSendersSign, null, ToInt128(b, b.Constant(LongType, 0L)), b.Constant(BoolType, true),
+            ctx.RequiredTree("a seed's profile").Places.Profile(item, b.Current));
+
     /// <summary>A COMP-1 / COMP-2 item's numeric VALUE literal as a constant of its carrier: a <c>float</c> for a short item, rounded from the decimal text itself and not through a <c>double</c>, else a <c>double</c>.</summary>
     public static EmitExpr FloatLiteral(EmitBuilder b, string raw, bool single)
     {

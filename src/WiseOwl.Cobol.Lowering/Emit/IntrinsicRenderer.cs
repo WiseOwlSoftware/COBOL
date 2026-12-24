@@ -772,6 +772,47 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
         return NumericRenderer.ExactOperandNode(num.AsNum(a, NumericArgument));
     }
 
+    /// <summary>⛔ THE CONTENT A SELECTION RETURNS, ITS SIGN OVER A ZERO INCLUDED: MAX, MIN and an odd MEDIAN return "the content of the
+    /// argument-1" they select (§2023:15.59.4 RV1, §2023:15.63.4 RV1, §2023:15.61.1), and a MOVE places the sign of that content in its
+    /// receiver (§2023:14.9.25.4 GR6d.2.a). The scaled lanes return a value, which has one zero, so a call some argument of which
+    /// can be a negative zero (<see cref="SendersSignStore.ReturnsNegativeZeroContent"/>) selects among exact values that keep the
+    /// sign (<c>CobolExact.FromContent</c>) and returns the selected one whole; every other argument enters as it does the exact lane
+    /// (<see cref="ExactValueOf"/>), a nested selection by this same rule. Null when no argument needs it: a list of floating-point
+    /// items returns the binary64 it selects, sign bit and all, on its own lane. MEDIAN of a number of arguments the compiler does not know
+    /// keeps its own lane under a standard mode, whose even mean is that arithmetic's.</summary>
+    internal NumX? SelectedContent(BoundIntrinsicCall ic)
+    {
+        if (!SelectsFixedNegativeZero(ic) || ic.Sig.Name is "MEDIAN" && ic.Args.Count % 2 == 0 && num.StandardDecimal) return null;
+        using var own = Own();
+        using var arithmetic = ctx.InOperationArithmetic(ic);
+        EmitExpr[] list = ArgArray(ic, 0, ExactType, a => ContentOf(ic, a)) is { } array ? [array] : [.. ic.Args.Select(a => ContentOf(ic, a))];
+        return new NumX(ic.Sig.Name switch
+        {
+            "MAX" => Body(IntrinsicBody.MaxExact, list),
+            "MIN" => Body(IntrinsicBody.MinExact, list),
+            _ => Body(IntrinsicBody.MedianExact, [Mode, .. list]),
+        }, 0, Exact: true);
+    }
+
+    private static bool SelectsFixedNegativeZero(BoundIntrinsicCall ic) =>
+        SendersSignStore.ReturnsNegativeZeroContent(ic) && ic.Args.Any(a => a switch
+        {
+            BoundFieldOperand f => SendersSignStore.HoldsNegativeZero(f.Place.Item),
+            BoundComputedOperand { Expr: BoundIntrinsicCall nested } => SelectsFixedNegativeZero(nested),
+            _ => SendersSignStore.CanSendNegativeZero(a),
+        });
+
+    /// <remarks>INTAKE(EXACT) — an argument of <see cref="SelectedContent"/>, its sign over a zero kept.</remarks>
+    private EmitExpr ContentOf(BoundIntrinsicCall ic, BoundOperand a) => a switch
+    {
+        BoundNumericLiteral literal when SendersSignStore.IsNegativeZero(literal.Text) => B.Call(RuntimeRefs.CobolExact.NegativeZero, null, Int(0)),
+        BoundFieldOperand { Place: not TableAllPlace and { DenotedItem: not null } place } when SendersSignStore.HoldsNegativeZero(place.Item) =>
+            B.Call(RuntimeRefs.CobolExact.FromContent, null, ctx.RequiredTree("IntrinsicRenderer").Places.Read(place), Int(place.Item.Pic!.Scale),
+                ctx.RequiredTree("IntrinsicRenderer").Places.Profile(place.Item)),
+        BoundComputedOperand { IsNumericFunctionValue: true, Expr: BoundIntrinsicCall nested } when SelectedContent(nested) is { } content => content.Node,
+        _ => ExactValueOf(ic, a),
+    };
+
     /// <summary>One operand as a C# double from its RAW carrier — the per-operand form of <see cref="Dbl"/>.</summary>
     /// <remarks>INTAKE(APPROXIMATED) — binary64 from the RAW carrier — exactness past 2^53 is surrendered. §2023:15.4.1's native latitude permits that for an equivalent-arithmetic-expression function; a standard mode and a value-fixing definition do not.</remarks>
     private EmitExpr DblOf(BoundOperand a) => NumericRenderer.RealOf(num.AsNum(a, NumericArgument));
