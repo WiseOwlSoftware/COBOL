@@ -1993,13 +1993,14 @@ Outermost nodes live in a per-kind dictionary keyed by `CallName` (`Externalized
 4, `EntryOf` and `FunctionAddressOf` are O(1). **One module-registration set per run unit, one registration member
 per module:** every assembly's `__CobolModule` has exactly one public registration member, `EnsureRegistered()`, whose
 body is `ProgramTable.RegisterModule(registrar, runtimeVersion, callAbi, Register)` with this module's compiled-against
-versions emitted as constants and its private `Register` as the action. The emitted `Main`, a host entry, a host
+versions emitted as constants and its private `Register` as the action, and, when its code names a type of another module, the
+registration members of those modules (§15.4). The emitted `Main`, a host entry, a host
 composing a run unit (§11.4) and the probe all reach a module through that member, so there is one way in.
 `RegisterModule`:
 1. returns at once when the registrar's full name is already in the run unit's set (a module a host registered is
    never registered again by a probe, and vice versa — a second `Register` would duplicate every node);
 2. refuses a module whose runtime major differs from the running runtime's or whose call ABI differs from the
-   runtime's (§11.3, §15.4);
+   runtime's, or whose code names a type of such a module (§11.3, §15.4);
 3. runs `Register` into a STAGING list and commits it only when none of the module's outermost names is already
    registered by another module, as a program or as a function: "Within a run unit, all instances of a given name that
    is externalized to the operating environment shall identify the same kind of entity or item", and two source
@@ -2285,6 +2286,15 @@ guarded on both sides of the boundary, each by a recorded version.**
   layout it adopts; the compiler emits it into every module's `[CobolRepository(callAbi)]` and `EnsureRegistered`;
   the compiler refuses an entry of another call ABI (REPO-7) and the probe and `RegisterModule` refuse such a module
   (§11.3). A change to the crossing of any item raises `CallAbi`; a change to a codec's image layout raises the runtime major.
+- **A reference to a type is a reference to its module.** A CALL and a function identifier reach another module by name, through
+  the probe. A class, a factory, an interface and an exception object are .NET type references, which the CLR binds with no
+  run-unit step, so the module that names one states the module it lives in: `EnsureRegistered` passes `RegisterModule` the
+  registration member of every module whose types its code names (`ProgramEmitter.Emit` takes them from the homes of
+  `EmitModule.OoTypes`, the one table through which a type of another module can be named). `RegisterModule` asks each of
+  them, and the modules they name in turn, for its versions (`ProgramCatalog.Admit`), and refuses the module when one is
+  refused, with that one's name and both versions. A module asked this way is not registered: naming a class makes no
+  program available. The check runs once per module of the run unit and costs a reference, an INVOKE or a CALL nothing. A module that is not deployed has no
+  version to refuse; the statement that needs it finds it missing.
 - The compiler refuses another major or call ABI at compile time (REPO-7), the locator and `RegisterModule` refuse it
   at run time (§11.3), and the CLR loader itself refuses a statically referenced assembly OLDER than the reference. A
   rebuild with an unchanged surface, unchanged layouts and an unchanged call ABI strands nothing. No compatibility
