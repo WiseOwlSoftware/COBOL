@@ -1,6 +1,6 @@
 ---
 title: "COBOL2491"
-description: "The literal-1 of the figurative constant ALL literal-1 is a constant-name that stands for a numeric literal."
+description: "The literal-1 of the figurative constant ALL literal-1 is a numeric literal, a constant-name that stands for one, or itself a figurative constant."
 sidebar:
   order: 512
 ---
@@ -16,19 +16,19 @@ sidebar:
 - **Severity:** error
 - **Reported by:** the descriptor `all-literal-class`
 - **Rule:** ISO [§2023:8.3.3.6.3 SR2](../../../standard/2023/clause-8-3/#8-3-3-6-3-sr2)
-- **At `--std 85`:** The refusal fires only for ALL constant-name, and constant-names are a COBOL-2002 construct refused at 85 by constant-entry-2002 (COBOL0900); the 1985 rule on ALL literal is in [§1985:IV.4.2.2.2.3 GR6](../../../standard/1985/section-iv/#iv-4-2-2-2-3-gr6) ('The literal must be a nonnumeric literal'), which a written literal, never a constant-name, can violate.
+- **At `--std 85`:** [§1985:IV.4.2.2.2.3 GR6](../../../standard/1985/section-iv/#iv-4-2-2-2-3-gr6)
 
-The literal-1 of the figurative constant ALL literal-1 is a constant-name that stands for a numeric literal. ISO [§2023:8.3.3.6.3 SR2](../../../standard/2023/clause-8-3/#8-3-3-6-3-sr2): "Literal-1 shall be an alphanumeric, boolean, or national literal, any of which may be a concatenation expression."
+The literal-1 of the figurative constant ALL literal-1 is a numeric literal, a constant-name that stands for one, or itself a figurative constant. ISO [§2023:8.3.3.6.3 SR2](../../../standard/2023/clause-8-3/#8-3-3-6-3-sr2): "Literal-1 shall be an alphanumeric, boolean, or national literal, any of which may be a concatenation expression. The literal shall be neither a figurative constant nor a zero-length literal."
 <!-- /generated:summary -->
 
 ## Cause and fix
 
 <!-- hand:cause -->
-The figurative constant ALL literal-1 is written with a constant-name that stands for a numeric literal. [§2023:8.3.3.6.3 SR2](../../../standard/2023/clause-8-3/#8-3-3-6-3-sr2): "Literal-1 shall be an alphanumeric, boolean, or national literal, any of which may be a concatenation expression." A constant entry declared `CONSTANT AS 7` stands for the numeric literal 7, so `ALL` cannot repeat it.
+The figurative constant ALL literal-1 is written with a numeric literal, with a constant-name that stands for one, or with a figurative constant. [§2023:8.3.3.6.3 SR2](../../../standard/2023/clause-8-3/#8-3-3-6-3-sr2): "Literal-1 shall be an alphanumeric, boolean, or national literal, any of which may be a concatenation expression. The literal shall be neither a figurative constant nor a zero-length literal." So `ALL 7` and `ALL ALL "7"` are refused. A constant entry declared `CONSTANT AS 7` stands for the numeric literal 7, so `ALL` cannot repeat it.
 
-The rule is the same at COBOL-85 for a written literal ([§1985:IV.4.2.2.2.3 GR6](../../../standard/1985/section-iv/#iv-4-2-2-2-3-gr6) requires a nonnumeric literal), but constant-names are COBOL-2002, so this code concerns them alone.
+The rule is the same at COBOL-85 ([§1985:IV.4.2.2.2.3 GR6](../../../standard/1985/section-iv/#iv-4-2-2-2-3-gr6)): "The literal must be a nonnumeric literal." Constant-names begin in COBOL-2002.
 
-To fix it, declare the constant with an alphanumeric literal (`CONSTANT AS "7"`), or write the literal after ALL directly.
+To fix it, write an alphanumeric literal after ALL (`ALL "7"`), or declare the constant with one (`CONSTANT AS "7"`).
 <!-- /hand:cause -->
 
 ## Example

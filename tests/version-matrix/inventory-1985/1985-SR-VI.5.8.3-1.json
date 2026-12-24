@@ -1,7 +1,7 @@
 {
  "rule-id": "1985-SR-VI.5.8.3-1",
  "rule-digest": "ba00bd62ec61",
- "test-ref": "conformance:cases/8.4.2.3-Subscripts/index_name_r7_windows; conformance:cases/VI.5.8@1985-OCCURS-CLAUSE/pb5993-nested-variable-table-cites-1985-85; conformance:cases/VI.5.8@1985-OCCURS-CLAUSE/r85-occurs-at-level-01; conformance:cases/VI.5.8@1985-OCCURS-CLAUSE/r85-occurs-at-level-77",
+ "test-ref": "conformance:cases/8.4.2.3-Subscripts/index_name_r7_windows; conformance:cases/VI.5.8@1985-OCCURS-CLAUSE/pb5993-nested-variable-table-cites-1985-85; conformance:cases/VI.5.8@1985-OCCURS-CLAUSE/pb9231-occurs-level-01-85; conformance:cases/VI.5.8@1985-OCCURS-CLAUSE/pb9231-occurs-level-66-85; conformance:cases/VI.5.8@1985-OCCURS-CLAUSE/pb9231-occurs-level-77-85; conformance:cases/VI.5.8@1985-OCCURS-CLAUSE/pb9231-occurs-level-88-85; conformance:cases/VI.5.8@1985-OCCURS-CLAUSE/pb9231-occurs-variable-subordinate-85",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

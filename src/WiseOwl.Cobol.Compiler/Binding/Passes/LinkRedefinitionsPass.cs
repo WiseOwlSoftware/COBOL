@@ -91,6 +91,11 @@ internal sealed class LinkRedefinitionsPass : IBindPass
                 $"REDEFINES target '{tname}' of method data item "
                 + $"'{item.DisplayName}' is not a preceding item in the same method scope "
                 + "(ISO §2023:13.18.44.3 — a method item may not redefine object or program data)");
+        else if (SeparatedTargetOf(binder, item) is { } separated)
+            binder.Edition.Error(DiagnosticCatalog.RedefinesTargetUnresolved,
+                $"'{item.DisplayName}' REDEFINES '{tname}': an entry with a level-number numerically lower than {separated.Level:00}, the level-number of "
+                + $"'{tname}', occurs between the two entries ("
+                + binder.Edition.Edition.CiteRule("§1985:VI.5.10.3 SR10", "§2023:13.18.44.3 SR4", "§2002:13.16.42.2 SR5", "§2014:13.18.44.2 SR4") + ")");
         else
             // A PROGRAM-scope miss is never silent: an item that kept RedefinesTargetName (so BitLayout /
             // ImageWidth / ByteWidth skip it as an overlay) against a null RedefinesTarget (so the emitter gives it its own
@@ -101,6 +106,20 @@ internal sealed class LinkRedefinitionsPass : IBindPass
                 + binder.Edition.Edition.CiteRule($"§1985:VI.5.10.3 SR11; {binder.Edition.Edition.Citation()}",
                     "§2023:13.18.44.3 SR4/SR7/SR10; §2023:8.4.2.1", "§2002:13.16.42.2 SR5/SR8/SR11; §2002:8.4.1",
                     "§2014:13.18.44.2 SR4/SR7/SR10; §2014:8.4.1") + ")");
+    }
+
+    /// <summary>The entry data-name-2 names that a lower level-number separates from the subject: one of the subject's level-number that precedes
+    /// it in the same record under another superordinate entry. Null when no such entry is written.</summary>
+    private static DataItem? SeparatedTargetOf(DataBinder binder, DataItem item)
+    {
+        for (var above = item.Parent; above?.Parent is { } record; above = record)
+            foreach (var sibling in record.Children)
+            {
+                if (ReferenceEquals(sibling, above)) break;
+                foreach (var d in DataItem.DescendantsOf(sibling).Where(d => d.Level == item.Level))
+                    if (binder.Symbols.RedefinitionCandidatesOf(item, [d]).Count > 0) return d;
+            }
+        return null;
     }
 
     /// <summary>

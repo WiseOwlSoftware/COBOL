@@ -1303,7 +1303,7 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
             Assert.Equal("00", Write(a, org, 7, "A007"));
             a.Close("F");
             int syncs = 0;
-            PageMediumObserver.Value = inner => new RefusingPageMedium(inner, sync: () => ++syncs == 2 ? new IOException("refused by the host") : null);
+            PageMediumObserver.Value = inner => new RefusingPageMedium(inner, sync: () => ++syncs == 3 ? new IOException("refused by the host") : null);   // the commit slot's, page 2's, the last
             try { a.OpenStatic("F", FileOpenMode.Output); }
             finally { PageMediumObserver.Value = null; }
             Assert.Equal("30", a.Status("F"));

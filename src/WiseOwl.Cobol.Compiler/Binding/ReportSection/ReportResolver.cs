@@ -154,7 +154,7 @@ internal sealed class ReportResolver(DataBinder host, ReportScope scope) : Repor
         edition.Error(DiagnosticCatalog.ReportCodeClauseRule, $"RD '{model.DisplayName}': the CODE clause names '{code.Written}', which {why}: identifier-1 "
             // COBOL-2002 words the rule otherwise.
             + edition.Edition.Choose("shall represent an alphanumeric data item and shall not be a variable-length data item",
-                from2014, y2014: from2014)
+                from2014, y2002: "shall represent an alphanumeric data item and shall not be a variable-length data item", y2014: from2014)
             + $" ({edition.Edition.CiteRuleFrom2002("§2002:13.16.12.2 SR2", "§2023:13.18.12.3 SR2", y2014: "§2014:13.18.12.2 SR2")})");
     }
 

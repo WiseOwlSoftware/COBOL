@@ -521,7 +521,7 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL2471](cobol2471/) | error | A bit data item passed as the argument of a function-identifier whose corresponding formal parameter is BY REFERENCE… |
 | [COBOL2473](cobol2473/) | error | An operand of a concatenation expression is a literal (ISO §2023:8.8.3.1 — literal-1 &amp; literal-2) or a figurative… |
 | [COBOL2474](cobol2474/) | error | ISO §2023:12.3.7.3 syntax rule 11: "Literal-1, literal-2, literal-3, literal-4, literal-5, literal-6, and literal-9… |
-| [COBOL2491](cobol2491/) | error | The literal-1 of the figurative constant ALL literal-1 is a constant-name that stands for a numeric literal. |
+| [COBOL2491](cobol2491/) | error | The literal-1 of the figurative constant ALL literal-1 is a numeric literal, a constant-name that stands for one, or… |
 | [COBOL2492](cobol2492/) | error | A relation compares a variable-length group (a group with a dynamic-length elementary item or a dynamic-capacity table… |
 | [COBOL2495](cobol2495/) | error | A floating comment indicator *&gt; is written directly after another character. |
 | [COBOL2496](cobol2496/) | error | A continuation line completes a floating indicator (*&gt; or &gt;&gt;) begun at the end of the line it continues. |
@@ -850,3 +850,4 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL9740](cobol9740/) | error | IMPLEMENTOR-DEFINED LIMIT. |
 | [COBOL9741](cobol9741/) | error | IMPLEMENTOR-DEFINED LIMIT. |
 | [COBOL9742](cobol9742/) | error | A repository entry was compiled with another --sign-encoding than this compilation, and both hold a signed item of… |
+| [COBOL9760](cobol9760/) | warning | The range of a PERFORM statement in a USE BEFORE REPORTING procedure stores into a control data item. |

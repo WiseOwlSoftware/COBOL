@@ -317,6 +317,7 @@ internal sealed class MessageControlSession(MessageStore? store = null, Action? 
             if (status != Ok) return new CommunicationReceipt(answered, into, DataAvailable: true);   // GR5 c): refused, control passes "as if data had been made available"
             if (filled is not null) return new CommunicationReceipt(answered, filled, DataAvailable: true);
             if (noDataPhrase) return new CommunicationReceipt(answered, into, DataAvailable: false);   // GR5 a): "terminated with the indication that action is complete"
+            RunUnit.Current.Files.ReleaseWaitingRecords();
             if (awaitData is not null) awaitData();   // GR5 b): another run unit, or a device, may yet make data available
             else Thread.Sleep(WaitInterval);
         }

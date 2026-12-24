@@ -155,7 +155,7 @@ internal sealed class OccursKeyResolvePass : IBindPass
         {
             // The message-tag class is COBOL-2023's; the earlier editions' rule does not name it.
             string classes = edition.Choose("boolean, object, or pointer", "boolean, message-tag, object, or pointer",
-                y2014: "boolean, object, or pointer");
+                y2002: "boolean, object, or pointer", y2014: "boolean, object, or pointer");
             return $"the key is a data item of class {classes} — \"The KEY phrase shall not be specified for a data item of "
                 + $"class {classes}\" ({edition.CiteRuleFrom2002("§2002:13.16.36.2 SR8", "§2023:13.18.38.3 SR8", y2014: "§2014:13.18.38.2 SR8")})";
         }

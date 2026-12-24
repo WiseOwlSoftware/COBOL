@@ -291,7 +291,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         if (category is not (PicCategory.Alphanumeric or PicCategory.National or PicCategory.Boolean))
         {
             ctx.Edition.Error(DiagnosticCatalog.RefModFunctionResultClass,
-                $"'{display}' is not an alphanumeric, boolean, or national function, so its result cannot be "
+                $"'{display}' is not an {ctx.Edition.Edition.Choose("alphanumeric function", "alphanumeric, boolean, or national function")}, so its result cannot be "
                 + $"reference-modified ({ctx.Edition.Edition.CiteRule("§1985:IV.4.3.8.3.3 SR2", "§2023:8.4.3.3.3 SR2", "§2002:8.4.2.3.2 SR2", "§2014:8.4.2.3.2 SR2")}).");
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"reference modification of {display}");
         }
@@ -648,7 +648,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         ctx.Edition.Error(DiagnosticCatalog.FunctionKeywordOrArgumentListForm,
             $"'{WrittenSource.Of(paren)}' follows '{WrittenBefore(paren)}', "
             + $"on which no subscript may be written ({ctx.Edition.Edition.CiteRule("§1985:IV.4.3.8.2.3 SR1", "§2023:8.4.2.3.3 SR2", "§2002:8.4.1.2.2 SR2", "§2014:8.4.1.2.2 SR2")}), so it begins the next argument — and an "
-            + $"argument written in parentheses is an arithmetic or a boolean expression, which this is not ({ctx.Edition.Edition.CiteRule("§1985:IV.4.3.8.3.3 SR1", "§2023:8.4.3.2.3 SR8", "§2002:8.4.2.2.2 SR6", "§2014:8.4.2.2.2 SR8")})");
+            + $"argument written in parentheses is an arithmetic {ctx.Edition.Edition.Choose("expression", "or a boolean expression")}, which this is not ({ctx.Edition.Edition.CiteRule("§1985:IV.4.3.8.3.3 SR1", "§2023:8.4.3.2.3 SR8", "§2002:8.4.2.2.2 SR6", "§2014:8.4.2.2.2 SR8")})");
         return false;
     }
 

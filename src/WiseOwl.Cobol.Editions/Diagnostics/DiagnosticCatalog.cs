@@ -3134,10 +3134,10 @@ public static class DiagnosticCatalog
         No1985Rule: No1985LineSequential);
     public static readonly DiagnosticDescriptor AllLiteralClass = new(
         "COBOL2491", "all-literal-class", DiagnosticSeverity.Error,
-        "The literal-1 of the figurative constant ALL literal-1 is a constant-name that stands for a numeric literal. "
+        "The literal-1 of the figurative constant ALL literal-1 is a numeric literal, a constant-name that stands for one, or itself a figurative constant. "
         + "ISO §2023:8.3.3.6.3 SR2: \"Literal-1 shall be an alphanumeric, boolean, or national literal, any of which may be "
-        + "a concatenation expression.\"", "ISO §2023:8.3.3.6.3 SR2",
-        No1985Rule: "The refusal fires only for ALL constant-name, and constant-names are a COBOL-2002 construct refused at 85 by constant-entry-2002 (COBOL0900); the 1985 rule on ALL literal is in §1985:IV.4.2.2.2.3 GR6 ('The literal must be a nonnumeric literal'), which a written literal, never a constant-name, can violate.");
+        + "a concatenation expression. The literal shall be neither a figurative constant nor a zero-length literal.\"", "ISO §2023:8.3.3.6.3 SR2",
+        Rule1985: "§1985:IV.4.2.2.2.3 GR6");
     // §2023:8.3.2.1 SR5 — an intrinsic-function-name "identified in a function-specifier in the REPOSITORY paragraph"
     // shall not be used as a user-defined word (FMT-15.43.2 / FMT-15.58.2): under `REPOSITORY. FUNCTION
     // HIGHEST-ALGEBRAIC INTRINSIC.` a table named HIGHEST-ALGEBRAIC compiled clean and `HIGHEST-ALGEBRAIC(A1)`
@@ -3866,7 +3866,7 @@ public static class DiagnosticCatalog
     /// <summary>COBOL7234 — a PERFORM in a USE BEFORE REPORTING procedure has a GENERATE, INITIATE or TERMINATE statement in its range.
     /// §1985:XIII.4.9.3 SR3: "A PERFORM statement in a USE BEFORE REPORTING procedure must not have GENERATE, INITIATE, or
     /// TERMINATE statements in its range." A COBOL-85 rule, reported at --std 85, asked of the bound program
-    /// (<c>VersionConformancePass.GateBeforeReportingPerformRange</c>); COBOL-2002 and later replace it by the run-time EC-FLOW-REPORT.</summary>
+    /// (<c>ProcedureRangeRules.GateBeforeReportingPerformRange</c>); COBOL-2002 and later replace it by the run-time EC-FLOW-REPORT.</summary>
     public static readonly DiagnosticDescriptor BeforeReportingPerformRange = new(
         "COBOL7234", "before-reporting-perform-range", DiagnosticSeverity.Error,
         "A PERFORM in a USE BEFORE REPORTING procedure has a GENERATE, INITIATE or TERMINATE statement in its range. \"A PERFORM statement in a "
@@ -5642,9 +5642,7 @@ public static class DiagnosticCatalog
         + "repeating entry or to be subordinate to a repeating entry, and its operand count shall equal the "
         + "entry's number of repetitions or that number multiplied by the repetitions of successive higher "
         + "repeating entries.", "ISO §2023:13.18.63.3 SR35 / §2023:13.15.4 GR3",
-        No1985Rule: "ANSI X3.23-1985 gives a report-section VALUE clause one literal (\"VALUE IS literal-1\", §1985:XIII.3.22.2) and "
-            + "has no repeating report entry (no multiple COLUMN clause, no OCCURS in a report group), so there is no operand "
-            + "count to match to repetitions.");
+        Rule1985: "§1985:XIII.3.22.2");
 
     /// <summary>COBOL2013 — the SOURCE clause twin of COBOL2012 (ISO §2023:13.18.53.3 SR6). The multi-operand
     /// SOURCE clause has its own grammar surface (`SOURCES ARE A B C` is conforming source, not a raw parse
@@ -5655,9 +5653,7 @@ public static class DiagnosticCatalog
         + "subordinate to a repeating entry, and its operand count shall equal the entry's number of "
         + "repetitions or that number multiplied by the repetitions of successive higher repeating entries.",
         "ISO §2023:13.18.53.3 SR6 / §2023:13.15.4 GR3",
-        No1985Rule: "A SOURCE clause with more than one operand is not in ANSI X3.23-1985, whose SOURCE clause names one identifier "
-            + "(SOURCE IS identifier-1, §1985:XIII.3.18.2), so there is no 1985 rule to cite (the multi-operand SOURCE clause "
-            + "begins in COBOL-2002).");
+        Rule1985: "§1985:XIII.3.18.2");
 
     // ── COBOL2009–2010 — the RECORD clause's own size syntax rules (ISO §2023:13.18.43.3) ────────────────
     // ⛔ TWO CODES, BECAUSE THE TWO KINDS OF VIOLATION HAVE DIFFERENT SUBJECTS AND DIFFERENT REMEDIES. SR5 and
@@ -7738,6 +7734,20 @@ public static class DiagnosticCatalog
         + "the report's control break detection has already read the control data items.",
         "ISO §2023:14.9.49.3 SR10 / SR11",
         Rule1985: "§1985:XIII.4.9.3 SR3 / §1985:XIII.4.9.3 SR4");
+
+    /// <summary>COBOL9760 — a PERFORM in a USE BEFORE REPORTING procedure whose range stores into a control data item. §2023:14.9.49.3 SR11
+    /// ("A USE BEFORE REPORTING procedure shall not alter the value of any control data item") is a rule about the procedure's own
+    /// statements: §1985:XIII.4.9.3 SR3 says of GENERATE, INITIATE and TERMINATE, in a sentence of its own, that a PERFORM of the
+    /// procedure must not have them in its range, and SR4 says no such thing of a store. The program is legal at every edition, so this is
+    /// an advisory, never a refusal: the store changes the value the control break test compares.</summary>
+    public static readonly DiagnosticDescriptor BeforeReportingPerformAltersControl = new(
+        "COBOL9760", "before-reporting-perform-alters-control", DiagnosticSeverity.Warning,
+        "The range of a PERFORM statement in a USE BEFORE REPORTING procedure stores into a control data item. The rule \"A USE BEFORE "
+        + "REPORTING procedure shall not alter the value of any control data item\" (ISO §2023:14.9.49.3 SR11) is about the statements of the "
+        + "procedure itself, so the program is legal, but the store has the effect the rule guards against: \"A control break occurs when a change of value is "
+        + "detected in a control data item during the execution of a GENERATE statement\" (§2023:13.8.6.3), and the changed value is the one "
+        + "the next GENERATE statement tests.",
+        "ISO §2023:14.9.49.3 SR11", Rule1985: "§1985:XIII.4.9.3 SR4");
 
     /// <summary>§2023:11.9.7 — an ENTRY-CONVENTION clause written where §2023:11.9.7.3 SR1 does not permit it, or naming an
     /// entry-convention-name-1, of which this implementation defines none (§2023:11.9.7.4 GR3; Annex A.1 item 64,
