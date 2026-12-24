@@ -45,7 +45,7 @@ internal sealed partial class EcEmitter
     /// abnormally", and with no handler at all "If checking for the exception condition is enabled, execution of the run unit is terminated abnormally as specified in 14.6.12". Only RESUME
     /// (NOTE 2: <c>ResumeNext</c>, or an <c>IsTransfer</c> result the landing already took) lets execution continue; a nonfatal condition continues in every case (§2023:14.6.13.1.4 3)/4)).
     /// <para>⛔ THIS IS THE ONE PLACE THE FATAL DEFAULT IS DECIDED. A raise site does not spell dispatch plus landing itself, so none is separately responsible for the termination after
-    /// it: were one to forget (the SET … ADDRESS OF PROGRAM / FUNCTION sites for the fatal EC-PROGRAM-NOT-FOUND, EC-FUNCTION-NOT-FOUND, EC-FUNCTION-PTR-INVALID), a failed SET with checking
+    /// it: were one to forget (the SET … ADDRESS OF PROGRAM / FUNCTION sites for the fatal EC-PROGRAM-NOT-FOUND, EC-FUNCTION-NOT-FOUND), a failed SET with checking
     /// on and no declarative would CONTINUE the run unit while the CALL arm of the same condition terminated it.</para>
     /// <para><paramref name="ecName"/> builds the raised level-3 exception-name wherever the selection reads it; <paramref name="terminate"/> builds the statement that terminates the run unit
     /// (normally <see cref="FatalTermination"/>), or is null for a NONFATAL condition (prefer <see cref="RaiseCondition"/>, which takes the fatality from Table 13);

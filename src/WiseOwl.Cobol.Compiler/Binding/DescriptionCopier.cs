@@ -85,11 +85,15 @@ internal static class DescriptionCopier
     }
 
     /// <summary>USAGE (§2023:13.18.60) with its WITH NO SIGN phrase, which the general format prints inside the clause
-    /// (§2023:13.18.60.2).</summary>
+    /// (§2023:13.18.60.2), and the prototype its TO phrase names with what that lets the pointer contain (GR25, GR26). The name is one of the
+    /// element that wrote the entry: a temporary made after it was resolved (a function's result, §2023:8.4.3.2.4 GR1) stands in an element whose own
+    /// REPOSITORY may give the word another prototype, or none. A copy made before has none to give, and is resolved with its forest.</summary>
     private static void CopyUsage(in Source from, DataItem to)
     {
         to.OwnUsage ??= from.Entry.OwnUsage;
         to.OwnNoSign |= from.Entry.OwnNoSign;
+        to.RestrictedPrototype ??= from.Entry.RestrictedPrototype;
+        to.PointerRestrictionIdentity ??= from.Entry.PointerRestrictionIdentity;
     }
 
     /// <summary>GROUP-USAGE (§2023:13.18.29), which makes the item a bit or a national group: its class, its category and the unit its length

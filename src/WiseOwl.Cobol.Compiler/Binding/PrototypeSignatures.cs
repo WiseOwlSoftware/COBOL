@@ -222,8 +222,9 @@ internal static class PrototypeSignatures
     /// <summary>Stamp each restricted program- or function-pointer of <paramref name="pointers"/> with what it may contain,
     /// the identity of the signature of the prototype it names (<see cref="DataItem.PointerRestrictionIdentity"/>, read by
     /// <see cref="SignatureRestriction"/>). Called once every pointer the identities read has its
-    /// <see cref="DataItem.RestrictedPrototype"/> — by <c>BinderDriver.ResolvePointerRestrictions</c> for the group's forests
-    /// and by <c>RepositoryCodec.Decode</c> for a decoded record's. The order the pointers are stamped in changes nothing:
+    /// <see cref="DataItem.RestrictedPrototype"/> — by <c>BinderDriver.ResolvePointerRestrictions</c> for the group's forests,
+    /// by <c>RepositoryCodec.Decode</c> for a decoded record's and by <c>CompilerTemps.ForAddress</c> for the temporary of an
+    /// ADDRESS OF PROGRAM; a temporary described as another item has that item's (<c>DescriptionCopier</c>). The order the pointers are stamped in changes nothing:
     /// an identity reads its signature's <see cref="SignatureKey"/>, which describes a pointer formal by its TO phrase and
     /// never by a stamp (<c>SignatureIdentityDriftTests</c>).</summary>
     public static void StampContentRestrictions(IEnumerable<DataItem> pointers)
