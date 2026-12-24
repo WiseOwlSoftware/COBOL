@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-32, A.4.7]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:14.7.9.3 GR1: "Arithmetic-expression-1 specifies the number of times after the initial failure that the mass storage
 *> control system shall attempt to gain access to the locked resource and complete the requested input-output operation."
