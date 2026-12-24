@@ -5,10 +5,13 @@
       *>    GR-14.6.13.1.6-T13.60, DOC-A.3-28, DOC-A.3-29,
       *>    DOC-A.3-30]
       *> accept: {from: 2023}
-      *> requires: [A.3-28, A.3-29, A.3-30, A.3-33]
+      *> requires: [A.3-46, A.3-28, A.3-29, A.3-30, A.3-33,
+      *>    A.4.12]
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> Fails if status 07 does not raise EC-I-O-WARNING, or another
+      *> status does.
        >>TURN EC-I-O-WARNING CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1515EW.
@@ -76,35 +79,36 @@
        WARN-P.
            ADD 1 TO WS-W.
            DISPLAY "DECL " FUNCTION EXCEPTION-STATUS.
+           RESUME AT NEXT STATEMENT.
        END DECLARATIVES.
        MAIN SECTION.
        M1.
            OPEN OUTPUT F
-           DISPLAY "OUT=" WS-F " W=" WS-W
+           DISPLAY "OUT=" WS-F " W=" WS-W (1:)
            MOVE "AAAA" TO F-REC
            WRITE F-REC
-           DISPLAY "WRITE=" WS-F " W=" WS-W
+           DISPLAY "WRITE=" WS-F " W=" WS-W (1:)
            CLOSE F WITH NO REWIND
-           DISPLAY "CLOSE-NR=" WS-F " W=" WS-W
+           DISPLAY "CLOSE-NR=" WS-F " W=" WS-W (1:)
            OPEN INPUT F WITH NO REWIND
-           DISPLAY "IN-NR=" WS-F " W=" WS-W
+           DISPLAY "IN-NR=" WS-F " W=" WS-W (1:)
            READ F
-           DISPLAY "READ=" WS-F " " F-REC " W=" WS-W
+           DISPLAY "READ=" WS-F " " F-REC " W=" WS-W (1:)
            CLOSE F REEL
-           DISPLAY "REEL=" WS-F " W=" WS-W
+           DISPLAY "REEL=" WS-F " W=" WS-W (1:)
            CLOSE F
-           DISPLAY "CLOSE=" WS-F " W=" WS-W
+           DISPLAY "CLOSE=" WS-F " W=" WS-W (1:)
            CLOSE F WITH NO REWIND
-           DISPLAY "NR-NOTOPEN=" WS-F " W=" WS-W
+           DISPLAY "NR-NOTOPEN=" WS-F " W=" WS-W (1:)
            OPEN OUTPUT G WITH NO REWIND
-           DISPLAY "G-OUT-NR F=" WS-F " W=" WS-W
+           DISPLAY "G-OUT-NR F=" WS-F " W=" WS-W (1:)
            MOVE "BBBB" TO G-REC
            WRITE G-REC
            CLOSE G UNIT FOR REMOVAL
-           DISPLAY "G-UNIT W=" WS-W
+           DISPLAY "G-UNIT W=" WS-W (1:)
            CLOSE G WITH NO REWIND
-           DISPLAY "G-CLOSE W=" WS-W
+           DISPLAY "G-CLOSE W=" WS-W (1:)
            OPEN INPUT G
            CLOSE G
-           DISPLAY "G-PLAIN W=" WS-W
+           DISPLAY "G-PLAIN W=" WS-W (1:)
            STOP RUN.
