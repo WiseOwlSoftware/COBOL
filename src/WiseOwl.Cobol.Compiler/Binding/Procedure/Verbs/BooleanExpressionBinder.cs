@@ -270,14 +270,12 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
             : FunctionWord.OfToken(written, ctx.CobolWords).Canonical is { } canonical
               && IntrinsicCatalog.TryGet(canonical, out var sig) && sig.Type == IntrinsicType.Boolean;
 
-    // ⚠ THREE LENGTH QUESTIONS RIDE THIS NODE SHAPE, AND THEY ARE THREE DIFFERENT RULES — do not fold them.
-    // §2023:14.9.8.4 GR3's COMPUTE store width counts ITEMS only and is a RUN-TIME quantity, so it is not answered
-    // here at all: BooleanRenderer.NodeAtItemWidth carries it beside the value (a bind-time width would count a
-    // run-time-length slice at its inner item's FULL length).
+    // ⚠ TWO STATIC LENGTH QUESTIONS RIDE THIS NODE SHAPE, AND THEY ARE TWO DIFFERENT RULES — do not fold them. The length a value HAS is
+    // that of the run-time string (BooleanRenderer.Node), in COMPUTE as elsewhere (§2023:14.9.8.4 GR3).
     // BoolResultLength is §2023:8.8.2 rules 9/10's RESULT length, which counts a literal's own positions (§2023:14.9.13.3
     // SR6's "results in one boolean character" turns on it). BoolExprAllLengthOne is §2023:8.8.4.3.3 SR1's "shall
     // reference only boolean items of length 1", a property of EVERY referenced item rather than of the result.
-    // The two static ones read an operand's length through ONE reader, StaticBoolRefLength.
+    // Both read an operand's length through ONE reader, StaticBoolRefLength.
 
     /// <summary>The static width of a boolean-result function reference — BOOLEAN-OF-INTEGER's argument-2 (§2023:15.13.4
     /// r1 "a boolean item of length argument-2") when it is a numeric literal; null when the length is a runtime
@@ -407,9 +405,7 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
     /// which materialize to the sibling's length — §2023:8.3.3.6.4 GR4) or is not statically known (a boolean
     /// function whose length argument is a run-time value).
     /// <para>This is the length §2023:14.9.13.3 SR6 turns on ("a boolean expression that results in one boolean
-    /// character"). It is a SIBLING of <see cref="Gr3Width"/>, not the same function: GR3's COMPUTE store width
-    /// counts ITEMS only and gives a literal 0, while a boolean literal's own length is exactly what SR6 needs
-    /// (<c>EVALUATE TRUE WHEN B"1"</c> vs <c>WHEN B"01"</c> differ on it, and the difference is a Table-15
+    /// character"): a boolean literal counts with its own length (<c>EVALUATE TRUE WHEN B"1"</c> vs <c>WHEN B"01"</c> differ on it, and the difference is a Table-15
     /// verdict).</para></summary>
     internal static int? BoolResultLength(BoundBoolExpr e) => e switch
     {
