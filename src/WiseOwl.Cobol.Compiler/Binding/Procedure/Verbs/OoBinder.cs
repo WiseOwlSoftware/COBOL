@@ -2220,18 +2220,20 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             // through ITS returned temporary, bound once by the sender classifier. Only a Ref is subject to the
             // register / class-name readings below, which are properties of a WRITTEN name.
             var senderRef = sender.Ref;
-            // ⛔ THE PREDEFINED REGISTER IS CLASSIFIED BEFORE THE GENERAL LOOKUP, and the ORDER is the rule
-            // (the same order SetFormatSelection.KindOf keeps on the receiving side). Below the
-            // resolved-sender arm, the general arm would claim EXCEPTION-OBJECT (§2023:8.4.3.6.3 SR2) and
-            // screen it against §2023:14.9.39.3 SR12's closed list, refusing `SET <typed> TO EXCEPTION-OBJECT` at
-            // COMPILE time. That is a rejection of legal source: the register is implicitly UNIVERSAL, and a
-            // typed receiver is answered by the RUN-TIME narrow check below, not by SR12.
+            // The predefined register has no data description entry to resolve, so it is asked before the general lookup (as SetFormatSelection.KindOf
+            // does on the receiving side). It is a data item "implicitly described … as a universal object reference" (§2023:8.4.3.6.3 SR2), so the
+            // receiver's rule screens it as it screens every universal sender: SR10, SR12 and SR14 name the senders of a receiver described with an
+            // interface-name, a class-name or ACTIVE-CLASS, and a universal object reference is none of them. "Conformance checking is done at compile
+            // time only", object views and invocations through a universal object reference excepted (§2023:9.3.8.1, NOTE), so no run-time check of the
+            // SET replaces the rule; `EXCEPTION-OBJECT AS class-name` is the conforming spelling.
             if (senderRef is not null && ctx.Refs.IsExceptionObjectRegister(senderRef))
-                // §2023:8.4.3.6 — the predefined register (ONE per run unit, GR2; implicitly universal SR2):
-                // a universal target copies the reference; a TYPED target gets the RUNTIME narrow check
-                // in the emitter (§2023:9.3.8.2 :12291 — EC-OO-UNIVERSAL on failure; the SR12 closed list is
-                // satisfied through the object-view-equivalent runtime conformance this register carries).
-                return new BoundSetObjectRef(targets, null, false, false) { FromExceptionObject = true };
+            {
+                var universal = PicInfo.ObjectReferenceItem(ObjectRefDescriptor.Universal);
+                bool conforms = true;
+                for (int i = 0; i < targets.Count; i++)
+                    conforms &= ScreenObjectRefAssignment(universal, targets[i].Item.Pic!, $"SET '{WrittenSource.Of(targetRefs[i])}' TO '{senderText}'");
+                return conforms ? new BoundSetObjectRef(targets, null, false, false) { FromExceptionObject = true } : BoundRejected.Reported(ctx.Edition);
+            }
             // Probe, then RESOLVE to commit, because a probe's Place is unscreened and must never enter the
             // bound tree. A function-identifier / invocation sender has no probe to take: its
             // temporary was committed when the classifier bound it, and that Place is what enters the tree.

@@ -2914,30 +2914,14 @@ public sealed class OoSpineTests
         Assert.Equal("AFTER", CutRunner.Normalize(stdout));
     }
 
-    /// <summary>SET typed TO EXCEPTION-OBJECT narrows at RUNTIME (EXCEPTION-OBJECT is a universal object reference): with
-    /// EC-OO-UNIVERSAL checking enabled at the SET, a wrong-class object raises EC-OO-UNIVERSAL (§2023:14.6.13.1.6 Table 13,
-    /// "A runtime type check failed").</summary>
-    [Fact]
-    public void SetTypedFromExceptionObject_WrongClass_Checked_EcOoUniversal()
-    {
-        var (ok, _, detail) = CompileAndRun(">>TURN EC-OO-UNIVERSAL CHECKING ON\n" + EcOoDriver("OOEC12", "",
-            "    RAISE E.\n    SET X2 TO EXCEPTION-OBJECT."));
-        Assert.False(ok);
-        Assert.Contains("EC-OO-UNIVERSAL", detail);
-    }
-
-    /// <summary>The unchecked twin: with EC-OO-UNIVERSAL checking off (the default), no condition is
-    /// raised (§2023:14.6.13.1.1), and a typed receiver cannot hold an object of another class, so the run unit ends with no
-    /// condition named.</summary>
-    [Fact]
-    public void SetTypedFromExceptionObject_WrongClass_Unchecked_EndsWithNoCondition()
-    {
-        var (ok, _, detail) = CompileAndRun(EcOoDriver("OOEC12U", "",
-            "    RAISE E.\n    SET X2 TO EXCEPTION-OBJECT."));
-        Assert.False(ok);
-        Assert.Contains("SET X2 TO EXCEPTION-OBJECT", detail);
-        Assert.DoesNotContain("EC-OO-UNIVERSAL", detail);
-    }
+    /// <summary>EXCEPTION-OBJECT is a universal object reference (§2023:8.4.3.6.3 SR2), which is none of the senders §2023:14.9.39.3 SR12 admits for a
+    /// receiver described with a class-name, whatever checking is enabled.</summary>
+    [Theory]
+    [InlineData("")]
+    [InlineData(">>TURN EC-OO-UNIVERSAL CHECKING ON\n")]
+    public void SetTypedFromExceptionObject_IsRefused(string directive)
+        => EditionHarness.AssertHasDiagnostic(
+            ErrorsOf(directive + EcOoDriver("OOEC12", "", "    RAISE E.\n    SET X2 TO EXCEPTION-OBJECT.")), "COBOL0867");
 
     /// <summary>The 0848 band: RAISE NULL (SR2), RAISE of a non-object item (SR2), and EXCEPTION-OBJECT as
     /// a receiving operand (§2023:8.4.3.6.3 SR1).</summary>

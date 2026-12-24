@@ -769,25 +769,10 @@ internal sealed partial class OoEmitter
         var str = new PrimitiveType(Primitive.String);
         if (s.FromExceptionObject)
         {
-            // §2023:8.4.3.6 — the register is implicitly UNIVERSAL: a universal target copies the reference;
-            // a TYPED target takes the runtime narrow check (conformance through a universal source is a RUNTIME
-            // question; failure = EC-OO-UNIVERSAL, Table 13 "A runtime type check failed"), through the one narrowing
-            // (CobolObject.NarrowUniversal): the condition is raised only when the SET enables it, and unchecked the
-            // run unit ends with none raised (§2023:14.6.13.1.1).
+            // The register is a universal object reference (§2023:8.4.3.6.3 SR2), so every receiver is one too (§2023:14.9.39.3 SR10, SR12 and SR14, screened by
+            // the binder) and takes a copy of the reference.
             foreach (var tp in s.Targets)
-            {
-                var register = b.Call(RuntimeRefs.ExceptionState.get_ExceptionObject, null);
-                var td = tp.Item.Pic!.ObjectRef ?? ObjectRefDescriptor.Universal;
-                if (td.IsUniversal)
-                {
-                    body.Add(b.Commented(tree.Places.Write(tp, AsObjectOf(b, register, tp)), "SET universal TO EXCEPTION-OBJECT (§2023:8.4.3.6)"));
-                    continue;
-                }
-                var narrowed = b.Call(new MethodInstance(RuntimeRefs.CobolObject.NarrowUniversal, [ObjectTypeOf(tp)]), null,
-                    b.Convert(register, new PrimitiveType(Primitive.Object), ConversionKind.Reference, isImplicit: false),
-                    b.Constant(str, $"SET {tp.Item.CobolName} TO EXCEPTION-OBJECT"), b.Constant(str, "ISO §2023:8.4.3.6.3 SR2; §2023:14.6.13.1.6 Table 13"));
-                body.Add(b.Commented(tree.Places.Write(tp, narrowed), "SET typed TO EXCEPTION-OBJECT (runtime-narrowed)"));
-            }
+                body.Add(b.Commented(tree.Places.Write(tp, AsObjectOf(b, b.Call(RuntimeRefs.ExceptionState.get_ExceptionObject, null), tp)), "SET universal TO EXCEPTION-OBJECT (§2023:8.4.3.6)"));
             return body.ToImmutable();
         }
         // §2023:14.9.39.4 GR9 — the reference is stored in each receiver "in the order specified", so the SENDER is
