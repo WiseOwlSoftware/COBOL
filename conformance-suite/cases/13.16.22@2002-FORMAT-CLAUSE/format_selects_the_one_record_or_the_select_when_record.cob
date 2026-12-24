@@ -16,12 +16,13 @@
       *> written and read. F2: a record of each description; H2 of
       *> the first is binary and lies where the second has letters,
       *> so a record written by one description and read by the
-      *> other is not given back.
+      *> other is not given back where the representation differs
+      *> from the internal one.
       *> The representation may be the internal one (GR10), so
       *> which description was selected shows only so far. Fails if
-      *> a WRITE and a READ of one record select different
-      *> descriptions, or if a value is not given back. A record
-      *> that no clause selects gets status 45:
+      *> a value is not given back, as when a WRITE and a READ
+      *> select different descriptions and the representations
+      *> differ. A record that no clause selects gets status 45:
       *> 2002-GR-13_16_49_3-4.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. FMTSEL.
