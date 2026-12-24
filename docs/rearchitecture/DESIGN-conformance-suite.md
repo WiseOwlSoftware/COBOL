@@ -417,7 +417,9 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   index data items is the implementor's: "The actual values are compared without conversion" (§2002:8.8.4.1.1.10 GR3), while two
   index-names compare by occurrence number (GR1). A read of the order of index data items is settled only when an ordering
   relation and a function read it of the same operands, so that one judges the other, and the relation's IF displays nothing
-  (`_judged_by_a_relation`), as LOCALE-COMPARE judges a locale's. A START with EQUAL reads an order when several keys of the file
+  (`_judged_by_a_relation`), as LOCALE-COMPARE judges a locale's. The order of `A` and `0` by a `SUITE-CODE-NAME` alphabet is settled
+  when the program sorts the two by it and by NATIVE, which differ by the adapter's promise, and shows neither order itself
+  (`_judged_by_the_code_name`). A START with EQUAL reads an order when several keys of the file
   are alike in the length it compares, for it selects "the first logical record whose key satisfies the comparison"
   (§2002:14.8.37.3 GR17e.1). The values come from one reading of every statement that stores (`_writes`): the
   literals, VALUE clauses and copies that reach an item (`_RecordContents`), the records of a USING file among them.
@@ -557,6 +559,7 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   | `SUITE-PARTIAL-LC-COLLATE` | a literal of a locale whose LC_COLLATE orders A and B and does not order at least one character CHAR-NATIONAL gives |
   | `SUITE-LOCALE-NATIONAL` | a national literal the LOCALE clause accepts, of the locale `SUITE-LOCALE` gives |
   | `SUITE-ORDER-TABLE-NATIONAL` | a national literal the ORDER TABLE clause accepts, of the table `SUITE-ORDER-TABLE` names |
+  | `SUITE-CODE-NAME` | a code-name the ALPHABET clause accepts for an alphanumeric alphabet, whose collating sequence puts the letter A and the digit 0 in the other order than NATIVE does (§2023:12.3.7.3 SR15) |
 
   Each adapter's `implementor-names` (§5) holds the names its compiler has. Every one is optional: a test whose program writes
   a placeholder the adapter gives no name is NOT APPLICABLE for that compiler, the reason naming the placeholder (the
@@ -581,7 +584,7 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   other system-names a test can write: a computer-name, a SPECIAL-NAMES implementor-name entry, `implementor-name IS mnemonic-name` or its
   ON STATUS and OFF STATUS phrases ("Implementor-name is a system-name; thus the formation of an implementor-name is
   defined by the implementor", §1985:C.2 item 12: a switch, a device or a feature reaches the program only through one);
-  an ALPHABET clause naming an implementor's code set (§1985:C.2 item 14); an ENTRY-CONVENTION clause of a name written
+  an ALPHABET clause naming an implementor's code set (§1985:C.2 item 14) other than by `SUITE-CODE-NAME`; an ENTRY-CONVENTION clause of a name written
   out (§2002:B.1 item 44; from 2014 COBOL is a word of the format); and `RECORD DELIMITER IS` an implementor-name
   (§1985:C.2 item 53) or STANDARD-1, which names a magnetic tape file's method (§1985:VII.2.8.3 SR2; §2023:12.4.5.11.4
   GR2), an element of a hardware component an implementation need not support (§1985:I.1.5.2.5.1). From 2002 that element
@@ -1515,15 +1518,15 @@ point catalog (for the held editions' catalogs: the kind's obligation and the ro
 - DOC: a test per value where `enumerates` names values, otherwise `docs/CONFORMANCE.md`'s determination;
 - `@<edition>` rows the same; a `construct:` facility its NIST units (§6.3); a standing derivation, or documented
   non-support until implemented: none.
-- a row of a held older edition whose every effect a program can show is the implementor's choice (the message control
+- a row of a held edition whose every effect a program can show is the implementor's choice (the message control
   system's queues, the object-time debugging switch, an ordinal position in the native character set, where margin R lies):
   no suite test, because any expected line would pin one implementor's choice as the standard's answer (§3.3). Such a row
-  is **implementor-only**, ruled per row (never per cause) in `conformance-suite/implementor-only.json`: the 1985 (or 1989
-  amendment) citation that leaves the effect to the implementor, its quotation (which the cited clause, or the rule when the citation names one, must hold: the
+  is **implementor-only**, ruled per row (never per cause) in `conformance-suite/implementor-only.json`: the citation of the row's
+  own document that leaves the effect to the implementor, its quotation (which the cited clause, or the rule when the citation names one, must hold: the
   PAIRS arm of `scripts/spec/audit_doc_citations.py`, `cite.py`'s ruling), the argument that every program showing the effect depends on that choice, and the repository file of an
   independent refuter pass that tried to write the portable witness and failed, whose record of the row attacked this
   question (`"ruling": "implementor-only"`) and is UPHELD (a record of another question, such as a derivation's refutation,
-  does not count). The generator refuses an entry that lacks any of these, names a row of no held older edition, or names a
+  does not count). The generator refuses an entry that lacks any of these, names a row of no held edition, or names a
   refuter file outside `conformance-suite/` (`generate.load_implementor_only`), and `obligations.py` refuses a ruled row that no test names at the edition,
   accepted there or refused by WiseOwl, since that test is what witnesses WiseOwl's own choice. The witness may be a test of
   either tree: a choice of the implementor's is WiseOwl's alone, so a `wiseowl/` test witnesses it as well as a `cases/` one,
