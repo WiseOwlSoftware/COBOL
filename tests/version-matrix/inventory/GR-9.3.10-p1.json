@@ -3,7 +3,7 @@
  "rule-digest": "0cf6030f2b2a",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#OoConformance.ValidateInterfaceInheritance; src/WiseOwl.Cobol.Compiler/Oo/OoClassTable.cs#OoClassTable.ResolveInheritedPrototypes",
- "test-ref": "conformance:cases/9.3.10-Interface-inheritance/interface_inherits_several_through_levels; conformance:cases/9.3.10-Interface-inheritance/interface_inherited_method_required; conformance:cases/11.6-INTERFACE-ID/GR-11_6_4-2; conformance:cases/11.6-INTERFACE-ID/pb1502-interface-inherits-conflicting-prototypes; conformance:cases/11.6-INTERFACE-ID/SR-11_6_3-3",
+ "test-ref": "conformance:cases/9.3.10-Interface-inheritance/interface_inherits_several_through_levels; conformance:cases/9.3.10-Interface-inheritance/interface_inherited_method_required; conformance:cases/11.6-INTERFACE-ID/GR-11_6_4-2; conformance:cases/11.6-INTERFACE-ID/pb1502-interface-inherits-conflicting-prototypes; conformance:cases/11.6-INTERFACE-ID/SR-11_6_3-3; conformance-test:ModuleNotDeployedTests.AnObjectKeepsTheInterfacesThatAnAbsentInterfaceInherits",
  "editions": "2002,2014,2023",
  "notes": "§2023:9.3.10: inherited specifications, several and through two levels (interface_inherits_several_through_levels); an added method beside an inherited one (SR-11_6_3-3); a missing inherited method refused COBOL0841; conflicting inherited prototypes refused (pb1502)."
 }

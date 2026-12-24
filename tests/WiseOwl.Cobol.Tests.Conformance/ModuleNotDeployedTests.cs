@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Backend;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Exceptions;
 using WiseOwl.Cobol.Tests.Shared;
@@ -353,6 +354,107 @@ public sealed class ModuleNotDeployedTests
         }
         finally { ScratchDirectory.Remove(dir); }
     }
+
+    [Theory]   // SET has no EC-OO-METHOD (§2023:14.9.39.4), so the checking the program turns on for it is none of this statement's, and the message does not ask for it.
+    [InlineData(2002)]
+    [InlineData(2014)]
+    [InlineData(2023)]
+    public void ASetOfTheClassesFactoryObject_EndsTheRunUnit_AndSaysThatSetHasNoSuchCondition(int edition)
+    {
+        string dir = ScratchDirectory.Create("absent-set");
+        try
+        {
+            NonCobolElement.CompileCobol(dir, "P8494K", ClassK, edition);
+            NonCobolElement.CompileCobol(dir, "P8494C", Client("CLASS K", "01 F OBJECT REFERENCE FACTORY OF K.", """
+                    SET F TO K. DISPLAY "SET".
+                """), edition);
+            Assert.Equal((0, "START\nSET\nEND 0001", ""), Run(dir));
+            File.Delete(Path.Combine(dir, "P8494K.dll"));
+            var (exit, stdout, stderr) = Run(dir);
+            Assert.NotEqual(0, exit);
+            Assert.Equal("START", stdout);
+            Assert.Contains("the module 'P8494K' is not deployed", stderr, StringComparison.Ordinal);
+            Assert.Contains("a SET statement has no such exception condition", stderr, StringComparison.Ordinal);
+        }
+        finally { ScratchDirectory.Remove(dir); }
+    }
+
+    [Theory]   // An object is described by every interface its class implements and every one those inherit (§2023:9.3.10), which the absence of one of them does not change.
+    [InlineData(BackendId.CSharp)]
+    [InlineData(BackendId.CilCecil)]
+    [InlineData(BackendId.CilSrm)]
+    [InlineData(BackendId.CilSrm, 2014)]
+    [InlineData(BackendId.CilCecil, 2002)]
+    public void AnObjectKeepsTheInterfacesThatAnAbsentInterfaceInherits(BackendId backend, int edition = 2023)
+    {
+        string dir = ScratchDirectory.Create("absent-interface");
+        try
+        {
+            NonCobolElement.CompileCobol(dir, "P8497A", InterfaceI, edition, backend: backend);
+            NonCobolElement.CompileCobol(dir, "P8497B", """
+                IDENTIFICATION DIVISION.
+                INTERFACE-ID. I2 INHERITS FROM I.
+                ENVIRONMENT DIVISION.
+                CONFIGURATION SECTION.
+                REPOSITORY.
+                    INTERFACE I.
+                PROCEDURE DIVISION.
+                METHOD-ID. SHOW2.
+                PROCEDURE DIVISION.
+                END METHOD SHOW2.
+                END INTERFACE I2.
+                """, edition, backend: backend);
+            // C implements the absent interface itself, and E through an interface of its own module.
+            NonCobolElement.CompileCobol(dir, "P8497C", Implementer("C", "I2", "INTERFACE I2") + "\n" + """
+                IDENTIFICATION DIVISION.
+                INTERFACE-ID. I3 INHERITS FROM I2.
+                ENVIRONMENT DIVISION.
+                CONFIGURATION SECTION.
+                REPOSITORY.
+                    INTERFACE I2.
+                PROCEDURE DIVISION.
+                END INTERFACE I3.
+                """ + "\n" + Implementer("E", "I3", "INTERFACE I3"), edition, backend: backend);
+            NonCobolElement.CompileCobol(dir, "P8494C", Client("CLASS C CLASS E INTERFACE I INTERFACE I2", """
+                01 C1 OBJECT REFERENCE C.
+                01 E1 OBJECT REFERENCE E.
+                01 X1 OBJECT REFERENCE I.
+                01 X2 OBJECT REFERENCE I2.
+                01 U OBJECT REFERENCE.
+                """, """
+                    INVOKE C "NEW" RETURNING C1. INVOKE E "NEW" RETURNING E1.
+                    SET X1 TO C1. INVOKE X1 "SHOW".
+                    SET X2 TO E1. SET X1 TO X2. INVOKE X1 "SHOW".
+                    SET U TO E1. SET X1 TO U AS I. INVOKE X1 "SHOW". INVOKE X2 "SHOW2".
+                """), edition, backend: backend);
+            const string expected = "START\nC\nE\nE\nE2\nEND 0001";
+            Assert.Equal((0, expected, ""), Run(dir));
+            File.Delete(Path.Combine(dir, "P8497B.dll"));
+            Assert.Equal((0, expected, ""), Run(dir));
+        }
+        finally { ScratchDirectory.Remove(dir); }
+    }
+
+    private static string Implementer(string name, string implemented, string repository) => $"""
+        IDENTIFICATION DIVISION.
+        CLASS-ID. {name} INHERITS FROM BASE.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        REPOSITORY.
+            CLASS BASE {repository}.
+        OBJECT. IMPLEMENTS {implemented}.
+        PROCEDURE DIVISION.
+        METHOD-ID. SHOW.
+        PROCEDURE DIVISION.
+            DISPLAY "{name}".
+        END METHOD SHOW.
+        METHOD-ID. SHOW2.
+        PROCEDURE DIVISION.
+            DISPLAY "{name}2".
+        END METHOD SHOW2.
+        END OBJECT.
+        END CLASS {name}.
+        """;
 
     /// <summary>A library with every form of signature the CLR has for a method another assembly names, and a client that names each: its registration, then
     /// each member in a method of its own, so one that the stand-in declares differently fails alone, by name.</summary>

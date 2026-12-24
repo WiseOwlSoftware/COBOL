@@ -294,6 +294,7 @@ public sealed class RefusedOperandSweepTests
         SET @ TO ADDRESS OF PROGRAM "Q"
         SET @ TO ENTRY "Q"
         SET @ TO LOCALE LC_ALL
+        SET ADDRESS OF @ UP BY 1
         SET LOCALE LC_ALL TO @
         MOVE @ TO AN NU NE
         MOVE AN TO @ A9 NA
