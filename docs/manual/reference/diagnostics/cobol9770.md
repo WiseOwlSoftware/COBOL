@@ -16,7 +16,7 @@ sidebar:
 - **Severity:** error
 - **Reported by:** the descriptor `assign-name-of-another-type`
 - **Rule:** ISO [§2023:8.3.2.3.1](../../../standard/2023/clause-8-3/#8-3-2-3-1) / [§2023:12.4.5.1](../../../standard/2023/clause-12/#12-4-5-1)
-- **At `--std 85`:** The three types are COBOL-2002's ([§2002:8.3.1.1.2](../../../standard/2002/clause-8/#8-3-1-1-2)): [§1985:IV.4.2.2.1.2](../../../standard/1985/section-iv/#iv-4-2-2-1-2) has one type, implementor-name, for a device, a feature and a switch, and EditionInfo.SystemNameTypesAreDisjoint is false at COBOL-85, so the word is admitted there.
+- **At `--std 85`:** The three types are COBOL-2002's ([§2002:8.3.1.1.2](../../../standard/2002/clause-8/#8-3-1-1-2)): [§1985:IV.4.2.2.1.2](../../../standard/1985/section-iv/#iv-4-2-2-1-2) has one type, implementor-name, for a device, a feature and a switch, so the word is admitted there.
 
 The ASSIGN clause names a feature-name or a switch-name of this implementation where the format has device-name-1 (ISO [§2023:12.4.5.1](../../../standard/2023/clause-12/#12-4-5-1)). ISO [§2023:8.3.2.3.1](../../../standard/2023/clause-8-3/#8-3-2-3-1): "Within an implementation, a given system-name shall not belong to more than one of the following types of system-names: device-name, feature-name, and switch-name." The words are the switch-names and feature-names of the SPECIAL-NAMES paragraph and the names of the RECORD DELIMITER clause.
 <!-- /generated:summary -->
