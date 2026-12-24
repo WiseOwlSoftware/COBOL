@@ -1,20 +1,18 @@
       *>--- conformance-case
       *> id: program_pointer
       *> rules: [SR-13.18.60.3-8, GR-13.18.60.4-24, SR-14.9.4.3-1,
-      *>     SR-14.9.39.3-21, GR-14.9.39.4-16, GR-14.9.39.4-17,
-      *>     DOC-A.1-175, DOC-A.1-217, 2002-GR-14.8.35.3-13,
-      *>     2002-GR-14.8.35.3-14, 2014-SR-14.9.35.2-21,
-      *>     2014-DOC-A.1-156, 2014-DOC-A.1-199,
-      *>     2014-SR-8.8.4.1.1-10, 2014-GR-13.18.60.3-23,
-      *>     2014-SR-13.18.60.2-8, 2014-SR-14.9.4.2-1,
-      *>     2014-GR-14.9.35.3-17, 2014-GR-8.5.2.13-p1,
-      *>     2014-GR-8.4.2.10-p1, 2014-GR-8.8.4.1.1.12-p1,
-      *>     2014-GR-14.9.35.3-16]
+      *>    SR-14.9.39.3-21, GR-14.9.39.4-16, DOC-A.1-217,
+      *>    2002-GR-14.8.35.3-13, 2014-SR-14.9.35.2-21,
+      *>    2014-DOC-A.1-199, 2014-SR-8.8.4.1.1-10,
+      *>    2014-GR-13.18.60.3-23, 2014-SR-13.18.60.2-8,
+      *>    2014-SR-14.9.4.2-1, 2014-GR-8.5.2.13-p1,
+      *>    2014-GR-8.4.2.10-p1, 2014-GR-8.8.4.1.1.12-p1,
+      *>    2014-GR-14.9.35.3-16]
       *> accept: {from: 2002}
       *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
       *>---
-      *> §2023:14.9.39.4 GR17 is the same rule in 2023. Fails if the
+      *> §2023:14.9.39.4 GR16 is the same rule in 2023. Fails if the
       *> SET statement calls the program or if the address cannot be
       *> used in a CALL statement.
       *> USAGE PROGRAM-POINTER (2002): a data item that may contain the

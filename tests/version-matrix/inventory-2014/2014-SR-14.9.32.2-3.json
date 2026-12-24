@@ -3,6 +3,6 @@
  "rule-digest": "fc57624905b1",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckIntoReceiver",
- "test-ref": "conformance:cases/14.9.32@2014-RETURN-statement/2014-SR-14_9_32_2-3; conformance:cases/14.9.34-RETURN/pb337-return-into-strong-record-areas; conformance:cases/14.9.34-RETURN/pb348-return-into-strong-group; conformance:cases/14.9.30-READ/pb337_into_receiver_admissible_2014",
- "notes": "§2014:14.9.32.2 SR3. A strongly-typed INTO of the same type is accepted: this case. More than one record area or a different type refused: pb337 and pb348 cases. Ordinary INTO receivers: pb337_into_receiver_admissible_2014."
+ "test-ref": "conformance:cases/14.9.32@2014-RETURN-statement/2014-SR-14_9_32_2-3; conformance:cases/14.9.34-RETURN/pb337-return-into-strong-record-areas; conformance:cases/14.9.34-RETURN/pb348-return-into-strong-group; conformance:cases/14.9.34-RETURN/return_into_strongly_typed_group",
+ "notes": "§2014:14.9.32.2 SR3. A strongly-typed INTO of the same type is accepted: this case. More than one record area or a different type refused: pb337 and pb348 cases. Ordinary INTO receivers: pb337_into_receiver_admissible_2014. retired-witness: conformance:cases/14.9.30-READ/pb337_into_receiver_admissible_2014 (its strongly typed receiver is that of a READ statement)"
 }

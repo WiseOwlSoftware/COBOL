@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: GR-14_9_10_4-17
-*> rules: [GR-14.9.10.4-17]
+*> rules: [GR-14.9.10.4-16, GR-14.9.10.4-17]
 *> accept: {from: 2023}
 *> requires: [A.3-31]
 *> source-format: free
@@ -8,8 +8,9 @@
 *>---
 *> §2023:14.9.10.4 GR17: "If the storage medium for the file does not allow file deletion", DELETE FILE is unsuccessful
 *> with status 37. Which media there are is the implementor's: WiseOwl COBOL's files are files of the host's file system, a
-*> medium that allows deletion, so the statement is successful for each organization. The row is ruled implementor-only
-*> (conformance-suite/implementor-only.json); this test pins the choice.
+*> medium that allows deletion, so the statement is successful for each organization. GR16 gives the same status when "insufficient authority exists to
+*> delete the file"; the operating system grants it to the run unit for the files that it wrote, and no COBOL source takes it away. Both
+*> rows are ruled implementor-only (conformance-suite/implementor-only.json); this test pins the choice.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. DELMED23.
 ENVIRONMENT DIVISION.
