@@ -2,7 +2,7 @@
       *> id: suite14_combining_character_word_length
       *> rules: [2014-GR-8.1.2.1-4]
       *> accept: [2014]
-      *> requires: [A.4.6]
+      *> requires: [2014-A.4.5]
       *> source-format: fixed
       *> portable: unverified
       *>---
