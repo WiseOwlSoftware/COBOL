@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitWrite; src/WiseOwl.Cobol.Lowering/Verbs/WriteEmitter.cs#EmitWrite",
  "test-ref": "conformance:cases/14.8.47@2002-WRITE-STATEMENT/g2_write_same_record_area; conformance:cases/14.9.51-WRITE/l1c37_write_same_record_area; conformance:cases/14.8.47@2002-WRITE-STATEMENT/2002-GR-14_8_47_3-6",
- "notes": "identifier-1 still shows its content after WRITE FROM (W2 SRC 12345678); a compiler that consumed or cleared it would change that line. Widen g2_write_same_record_area and 2002-GR-14_8_47_3-6."
+ "notes": "identifier-1 still shows its content after WRITE FROM (W2 SRC 12345678); a compiler that consumed or cleared it would change that line."
 }

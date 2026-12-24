@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/OpenCloseEmitter.cs#EmitClose",
  "test-ref": "conformance:cases/14.9.6-CLOSE/l1_close_multi_file; conformance:cases/14.8.6@2002-CLOSE-STATEMENT/g2clo04_multi_file_with_lock; conformance:cases/14.9.6-CLOSE/pb893_close_report_completes",
- "notes": "Arms: each file as a separate CLOSE (00/42/00) - l1_close_multi_file; in written order (F1 F1 gives 00 then 42); RESUME AT NEXT STATEMENT goes to the next file (ST3=00 after D2) - l1_close_multi_file, g2clo04. Widen to 2014: l1_close_multi_file (accept {from: 2023}); g2clo04_multi_file_with_lock (accept [2002])."
+ "notes": "Arms: each file as a separate CLOSE (00/42/00) - l1_close_multi_file; in written order (F1 F1 gives 00 then 42); RESUME AT NEXT STATEMENT goes to the next file (ST3=00 after D2) - l1_close_multi_file, g2clo04. g2clo04_multi_file_with_lock (accept [2002])."
 }

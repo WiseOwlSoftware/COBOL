@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/RaisingBinder.cs#RaisingBinder.BindRaise",
  "test-ref": "conformance:cases/14.9.29-RAISE/l1c23_raise_identifier_sending",
- "notes": "Arm: identifier-1 is only read: EXCEPTION-OBJECT, which may not receive, is accepted and unchanged (EO-STILL-SELF) and O keeps its value (O-INTACT). Widen to 2014."
+ "notes": "Arm: identifier-1 is only read: EXCEPTION-OBJECT, which may not receive, is accepted and unchanged (EO-STILL-SELF) and O keeps its value (O-INTACT)."
 }

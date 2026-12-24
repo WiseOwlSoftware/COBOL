@@ -4,6 +4,8 @@
  "display": "the CONTROL ARE / CONTROLS IS spelling of the CONTROL clause (report description)",
  "diagnosticCode": "COBOL0900",
  "citation": "ISO §2023:13.18.16.3 SR1 with §2023:5.3.2; §1985:XIII.3.7.2 prints {CONTROL IS | CONTROLS ARE} with no synonym rule",
+ "rule1985": "§1985:XIII.3.7.2 prints {CONTROL IS | CONTROLS ARE} with no synonym rule",
+ "citation2002": "ISO §2002:13.16.15.2; §2002:5.2.1",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

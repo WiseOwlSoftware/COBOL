@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Delete; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitDelete",
  "test-ref": "conformance:cases/14.9.10-DELETE/pb144_indexed_delete_record; conformance:cases/IX.4.3@1985-DELETE-STATEMENT/g85_bf30_04",
- "notes": "Record area unchanged (IXGR8=AREA-UNCHANGED, DDEL1 area) and the DEPENDING ON item unchanged (DDEL1 6, DDEL3 7, DDEL0 5) - g85_bf30_04. Widen to 2014: g85_bf30_04 (accept [85, 2002])."
+ "notes": "Record area unchanged (IXGR8=AREA-UNCHANGED, DDEL1 area) and the DEPENDING ON item unchanged (DDEL1 6, DDEL3 7, DDEL0 5) - g85_bf30_04."
 }

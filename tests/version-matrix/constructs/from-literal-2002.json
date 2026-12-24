@@ -4,6 +4,7 @@
  "display": "FROM literal-1",
  "diagnosticCode": "COBOL0871",
  "citation": "§2002:14.8.47.2 SR6; §2002:14.8.33.2 SR6; §2002:14.8.30.2 SR3; §2002:F.2 item 148; §2014:14.9.47.2 SR6; §2014:14.9.30.2 SR3; §2023:14.9.51.3 SR6; §2023:14.9.35.3 SR6; §2023:14.9.32.3 SR3",
+ "citation2002": "§2002:14.8.47.2 SR6; §2002:14.8.33.2 SR6; §2002:14.8.30.2 SR3; §2002:F.2 item 148",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0871",

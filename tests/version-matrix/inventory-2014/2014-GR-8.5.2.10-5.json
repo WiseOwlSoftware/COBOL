@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/AlgebraicRange.cs#OfCounterRegister; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolValueClass.cs; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ClassConditionBinder.cs#CheckClassConditionOperand; src/WiseOwl.Cobol.Lowering/Emit/ClassConditionRenderer.cs#Node; src/WiseOwl.Cobol.Lowering/Emit/ClassConditionRenderer.cs#ComputedNumericClass",
  "test-ref": "conformance:cases/8.5.2@2002-Class-and-category-of-data-items/2002-GR-8_5_2_9-5; conformance:cases/8.5.2.12-Numeric-category/pb1401_computed_numeric_class",
- "notes": "§2014:8.5.2.10 item 5: a PAGE-COUNTER is numeric. One arm: COMPUTE W = PAGE-COUNTER + 41 gives 42; a non-numeric register would be refused as an arithmetic operand. Widen 2002-GR-8_5_2_9-5 to 2014."
+ "notes": "§2014:8.5.2.10 item 5: a PAGE-COUNTER is numeric. One arm: COMPUTE W = PAGE-COUNTER + 41 gives 42; a non-numeric register would be refused as an arithmetic operand."
 }

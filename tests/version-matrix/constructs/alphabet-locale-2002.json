@@ -4,6 +4,7 @@
  "display": "the ALPHABET LOCALE phrase",
  "diagnosticCode": "COBOL0900",
  "citation": "ISO §2023:12.3.7.2 alphabet-name-clause (the LOCALE phrase, either branch); §2023:12.3.7.4 GR7e",
+ "citation2002": "ISO §2002:12.2.6.1; §2002:12.2.6.3",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

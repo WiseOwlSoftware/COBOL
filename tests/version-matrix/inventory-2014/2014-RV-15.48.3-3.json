@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolLocale.cs#Date",
  "test-ref": "conformance:cases/15.41@2002-LOCALE-DATE-FUNCTION/g2002-locale-date-function",
- "notes": "§2014:15.48.3 RV3. One arm: LEN-FR=10 and LEN-US= 9 would be equal if the length were fixed. Widen the case."
+ "notes": "§2014:15.48.3 RV3. One arm: LEN-FR=10 and LEN-US= 9 would be equal if the length were fixed."
 }

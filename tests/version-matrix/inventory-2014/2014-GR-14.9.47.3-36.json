@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Write",
  "test-ref": "conformance:cases/14.9.51-WRITE/l1c38_write_key_any_order; conformance:cases/14.8.33@2002-REWRITE-STATEMENT/pb5579_indexed_write_rewrite_keys_2002",
- "notes": "Random and dynamic access accept keys in any order with 00; an order check there would give 21. Widen l1c38."
+ "notes": "Random and dynamic access accept keys in any order with 00; an order check there would give 21."
 }

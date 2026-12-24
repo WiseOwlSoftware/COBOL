@@ -4,6 +4,7 @@
  "display": "the REPOSITORY CLASS entry",
  "diagnosticCode": "COBOL0900",
  "citation": "ISO §2023:12.3.8 (OO)",
+ "citation2002": "ISO §2002:12.2.7",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

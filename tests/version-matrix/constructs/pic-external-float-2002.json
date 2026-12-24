@@ -5,6 +5,7 @@
  "display": "a floating-point numeric-edited PICTURE (symbol E)",
  "diagnosticCode": "COBOL0900",
  "citation": "§2002:13.16.38.3 GR12b; §2002:F.2 item 99; §2002:F.2 item 7; §2014:13.18.40.3 GR12b; §2023:13.18.40.4 GR13b; §2023:13.18.40.6; §2023:14.6.8.4",
+ "citation2002": "§2002:13.16.38.3 GR12b; §2002:F.2 item 99; §2002:F.2 item 7",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

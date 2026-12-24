@@ -3126,36 +3126,6 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                     + $"({AlgebraicRule(sig, 3)})");
                 return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} float argument");
             }
-            // §2023:15.83.4 RV1 (the float-ITEM twin of the float-EDITED screen below): the entry
-            // shall be such that every value it permits passes an IN-ARITHMETIC-RANGE test — the carrier's
-            // extremes against the MODE's intermediate range (§2023:8.8.4.4.4 GR3l), which is
-            // ArithmeticModes.IntermediateExponentRange and nowhere else. Every carrier
-            // declarable today (binary32 ±38/−45, binary64 ±308/−324, decimal ±28) passes under every reachable
-            // mode, so this arm is LATENT: it fires only if a wider carrier (a true binary128, say) ever lands,
-            // and then automatically. Its sibling below — the float-EDITED arm, whose PICTURE can name any
-            // exponent width — is the one the mode-set drift was observable through.
-            {
-                var (farthestExp, closestExp) = pic.Usage switch
-                {
-                    Usage.Float or Usage.FloatShort or Usage.FloatBinary32 => (38, -45),
-                    Usage.FloatDecimal16 or Usage.FloatDecimal34 => (28, -28),
-                    _ => (308, -324),
-                };
-                // ⛔ THE MODE'S OWN BOUNDS, FROM THE ONE TABLE — testing
-                // `== StandardDecimal` alone would screen ARITHMETIC IS STANDARD against binary64 while its
-                // engine is the SDIDI. ArithmeticModes.IntermediateExponentRange is the single home.
-                var (modeFar, modeNear) = ArithmeticModes.IntermediateExponentRange(ctx.Options.Arithmetic);
-                if (farthestExp > modeFar || closestExp < modeNear)
-                {
-                    ctx.Edition.Error(DiagnosticCatalog.AlgebraicFloatEditedRange, $"FUNCTION {sig.Name}: "
-                        + $"argument-1's usage describes values as far from zero as 1E+{farthestExp} and as near "
-                        + $"as 1E{closestExp}, outside the {ArithmeticModes.IntermediateName(ctx.Options.Arithmetic)} "
-                        + "intermediate's range — the entry shall be such that its values pass an "
-                        + $"IN-ARITHMETIC-RANGE test ({AlgebraicRangeRule(sig)}; "
-                        + $"{ctx.Edition.Edition.CiteFrom2014("§2014:8.8.4.1.3.3 GR3l", "§2023:8.8.4.4.4 GR3l")})");
-                    return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} float argument");
-                }
-            }
             // SMALLEST — §2023:15.83.1/§2023:15.83.4 RV2: the smallest algebraic difference between two values the item
             // can represent = the CARRIER's smallest positive (subnormal) value — a property of the FORMAT,
             // like 10^(−scale) for fixed-point (not an "exponent-dependent" increment: that confuses ULP-of-a-value with the format
@@ -3170,31 +3140,31 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // extremes AlgebraicRanges computes.)
         // A FLOATING-POINT numeric-edited argument-1 (D21; §2023:15.43.4 RV1-r2 / §2023:15.58.4 RV1-r2): the extreme is the
         // all-nines significand at the maximum exponent (LOWEST = 0 for an unsigned mask, as the standard's own
-        // fixed-point NOTE table shows for `$**,**9.99`); r1 is a WELL-FORMEDNESS condition on the entry — its
-        // extreme shall pass an IN-ARITHMETIC-RANGE test, i.e. lie within the intermediate data item's range for the
-        // arithmetic mode in effect (§2023:8.8.4.4.4 GR3l): binary64 under NATIVE, decimal128 under STANDARD-DECIMAL.
-        // The screen is COBOL-2014's rule: COBOL-2002 has no IN-ARITHMETIC-RANGE test and returns the extreme with no condition on
-        // the entry (DialectBehavior.AlgebraicArgumentInArithmeticRange).
-        if (edited && pic.IsFloatEdited && DialectBehaviors.IsActive(DialectBehavior.AlgebraicArgumentInArithmeticRange, ctx.Edition.Edition.Year))
-        {
-            var fm = WiseOwl.Cobol.Runtime.CobolEdit.FloatMask.Parse(pic.EditMask!, pic.DecimalPointIsComma);
-            int intDigits = fm.SigDigits - fm.SigScale;
-            // farthest = (10^d − 1) × 10^(−f) × 10^maxExp  ≈ 10^(intDigits + maxExp); closest nonzero = 10^(intDigits − 1 − maxExp)
-            int farthestExp = intDigits + fm.MaxExp;             // the decimal exponent of the extreme's magnitude
-            int closestExp = intDigits - 1 - fm.MaxExp;
-            // ⛔ THE SAME ONE TABLE AS THE USAGE ARM ABOVE (the mode set lives in exactly one place).
-            var (modeFarthest, modeClosest) = ArithmeticModes.IntermediateExponentRange(ctx.Options.Arithmetic);
-            if (farthestExp > modeFarthest || closestExp < modeClosest)
-            {
-                ctx.Edition.Error(DiagnosticCatalog.AlgebraicFloatEditedRange, $"FUNCTION {sig.Name}: argument-1's picture "
-                    + $"{pic.EditMask} describes values as far from zero as 1E+{farthestExp} and as near as 1E{closestExp}, "
-                    + $"outside the {ArithmeticModes.IntermediateName(ctx.Options.Arithmetic)} intermediate's range — the entry "
-                    + "shall be such that its extreme passes an IN-ARITHMETIC-RANGE test (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.43.4 RV1") + " / " + IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.58.4 RV1") + "; "
-                    + ctx.Edition.Edition.CiteFrom2014("§2014:8.8.4.1.3.3 GR3l", "§2023:8.8.4.4.4 GR3l") + ")");
-                return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} floating-point edited argument");
-            }
-        }
+        // fixed-point NOTE table shows for `$**,**9.99`); FoldFrom screens it by r1.
         return FoldFrom(sig, pic, AlgebraicRanges.Of(pic));
+    }
+
+    /// <summary>⛔ RV1 OF THE ALGEBRAIC FUNCTIONS, a condition on the entry that describes argument-1: the extreme value of the
+    /// description that the intermediate data item of the mode in effect cannot hold (<see cref="ArithmeticModes.IntermediateExtremes"/>),
+    /// or null when the entry conforms. Each function names the values it asks of: HIGHEST-ALGEBRAIC "the positive value farthest from
+    /// zero" of a floating-point numeric-edited item (§2023:15.43.4 RV1), LOWEST-ALGEBRAIC the negative one of a signed such item
+    /// (§2023:15.58.4 RV1: the lowest value of an unsigned one is zero), SMALLEST-ALGEBRAIC "any value" of a floating-point numeric item
+    /// (§2023:15.83.4 RV1). The rule is COBOL-2014's: COBOL-2002 has no IN-ARITHMETIC-RANGE test
+    /// (<c>DialectBehavior.AlgebraicArgumentInArithmeticRange</c>).</summary>
+    private string? AlgebraicEntryOutOfRange(IntrinsicSig sig, PicInfo pic, AlgebraicRange range)
+    {
+        if (!DialectBehaviors.IsActive(DialectBehavior.AlgebraicArgumentInArithmeticRange, ctx.Edition.Edition.Year)) return null;
+        var (farthest, nearest) = ArithmeticModes.IntermediateExtremes(ctx.Options.Arithmetic);
+        string? asked = sig.Id switch
+        {
+            IntrinsicFunction.HighestAlgebraic when pic.IsFloatEdited => range.Farthest,
+            IntrinsicFunction.LowestAlgebraic when pic.IsFloatEdited => range.FarthestNegative,
+            IntrinsicFunction.SmallestAlgebraic when pic.IsFloat => range.Farthest,
+            _ => null,
+        };
+        if (asked is not null && AlgebraicRanges.CompareMagnitude(asked, farthest) > 0) return asked;
+        return sig.Id == IntrinsicFunction.SmallestAlgebraic && pic.IsFloat && range.Nearest is { } near
+            && AlgebraicRanges.CompareMagnitude(near, nearest) < 0 ? near : null;
     }
 
     /// <summary>Pick the §2023:15.43.4 / §2023:15.58.4 / §2023:15.83.4 RV2 value this FUNCTION names out of the description's
@@ -3204,6 +3174,15 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     private BoundExpr FoldFrom(IntrinsicSig sig, PicInfo pic, AlgebraicRange? range)
     {
         if (range is not { } r) return AlgebraicArgError(sig);   // no numeric capacity — screened above, belt and braces
+        if (AlgebraicEntryOutOfRange(sig, pic, r) is { } beyond)
+        {
+            ctx.Edition.Error(DiagnosticCatalog.AlgebraicFloatEditedRange, $"FUNCTION {sig.Name}: argument-1's "
+                + (pic.IsFloatEdited ? $"picture {pic.EditMask}" : "usage") + $" describes the value {beyond}, outside the "
+                + $"{ArithmeticModes.IntermediateName(ctx.Options.Arithmetic)} intermediate's range — the entry shall be such that it passes "
+                + $"an IN-ARITHMETIC-RANGE test ({AlgebraicRangeRule(sig)}; "
+                + $"{ctx.Edition.Edition.CiteFrom2014("§2014:8.8.4.1.3.3 GR3l", "§2023:8.8.4.4.4 GR3l")})");
+            return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} floating-point argument");
+        }
         // A BINARY float usage's extreme is a carrier value the text only images (BoundNumLiteral.Carrier): §2023:15.43.4 RV2's "represented in argument-1" is that exact binary32/binary64 value.
         var carrier = AlgebraicRanges.BinaryCarrierOf(pic);
         switch (sig.Id)

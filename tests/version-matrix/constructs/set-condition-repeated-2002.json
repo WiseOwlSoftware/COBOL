@@ -4,6 +4,8 @@
  "display": "a SET statement with more than one condition-name TO TRUE phrase",
  "diagnosticCode": "COBOL0900",
  "citation": "ISO §2023:14.9.39.2 Format 4; §1985:VI.6.23.2 Format 4 has no outer ellipsis; §2002:14.8.35.1 Format 4 adds it",
+ "rule1985": "§1985:VI.6.23.2 Format 4 has no outer ellipsis",
+ "citation2002": "ISO §2002:14.8.35.1",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

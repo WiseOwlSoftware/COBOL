@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Control/StorageCell.cs#Reinitialize; src/WiseOwl.Cobol.Compiler/Binding/Passes/RouteStaticUnitStoragePass.cs#RouteStaticRoot; src/WiseOwl.Cobol.Lowering/DataDivision/RecordStructEmitter.cs#StaticReset",
  "test-ref": "conformance:cases/14.8.5@2002-CANCEL-STATEMENT/2002-GR-14_8_5_3-3; conformance:cases/8.5.1.11.3-Availability-and-persistence-of-variable-length/pb154_cancel_initial; conformance:cases/14.9.5-CANCEL/pb234_recursive_address_of_static; conformance:cases/13.5-Working-storage-section/recursive_ws",
- "notes": "Arms: the next CALL finds the initial state (VALUE restored) - 2002-GR-14_8_5_3-3 third line 1 would be 3; variable-length items - pb154_cancel_initial; recursive static storage - recursive_ws, pb234. Widen to 2014: 2002-GR-14_8_5_3-3 (accept [2002]); pb234_recursive_address_of_static (accept [2002])."
+ "notes": "Arms: the next CALL finds the initial state (VALUE restored) - 2002-GR-14_8_5_3-3 third line 1 would be 3; variable-length items - pb154_cancel_initial; recursive static storage - recursive_ws, pb234. pb234_recursive_address_of_static (accept [2002])."
 }

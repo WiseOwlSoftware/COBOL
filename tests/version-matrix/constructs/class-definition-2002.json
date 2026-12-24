@@ -5,6 +5,7 @@
  "display": "a class definition (CLASS-ID compilation unit)",
  "diagnosticCode": "COBOL0900",
  "citation": "ISO §2023:11.2/§2023:11.3 (OO)",
+ "citation2002": "ISO §2002:11.1; §2002:11.2",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#Build; src/WiseOwl.Cobol.Compiler/Oo/OoNameResolution.cs#Resolve",
  "test-ref": "conformance:cases/11.4-FACTORY/l1c09-factory-implements-not-in-class-repository; conformance:cases/11.4-FACTORY/SR-11_4_3-1",
- "notes": "§2014:11.4.2 SR1. Arms: a factory IMPLEMENTS name missing from the class REPOSITORY refused (l1c09-factory-implements-not-in-class-repository, COBOL0840); one specified there accepted (SR-11_4_3-1). Widen to 2014: SR-11_4_3-1."
+ "notes": "§2014:11.4.2 SR1. Arms: a factory IMPLEMENTS name missing from the class REPOSITORY refused (l1c09-factory-implements-not-in-class-repository, COBOL0840); one specified there accepted (SR-11_4_3-1)."
 }

@@ -5,6 +5,7 @@
  "display": "SET pointer UP/DOWN BY (data-pointer arithmetic)",
  "diagnosticCode": "COBOL0900",
  "citation": "§2002:14.8.35.2 SR22; §2002:14.8.35.3 GR17; §2002:F.2 item 103; §2014:14.9.35.2 SR23; §2014:14.9.35.3 GR20; §2023:14.9.39.3 SR23; §2023:14.9.39.4 GR18; §2023:14.9.39.4 GR19; §2023:14.9.39.4 GR20",
+ "citation2002": "§2002:14.8.35.2 SR22; §2002:14.8.35.3 GR17; §2002:F.2 item 103",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

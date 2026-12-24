@@ -4,6 +4,8 @@
  "display": "a reverse-search START KEY operator (LESS, NOT GREATER, LESS OR EQUAL)",
  "diagnosticCode": "COBOL0900",
  "citation": "§1985:VIII.4.7.2; §1985:VIII.4.7.4 GR4a; §1985:IX.4.7.4 GR4a; §2002:14.8.37.3 GR9b; §2002:14.8.37.3 GR17d; §2002:F.2 item 129; §2014:14.9.37.3 GR9b; §2023:14.9.41.4 GR9b; §2023:14.9.41.4 GR17d; §2023:A.3 item 39 (READ PREVIOUS and the reverse START operators, one processor-dependent capability)",
+ "rule1985": "§1985:VIII.4.7.2; §1985:VIII.4.7.4 GR4a; §1985:IX.4.7.4 GR4a",
+ "citation2002": "§2002:14.8.37.3 GR9b; §2002:14.8.37.3 GR17d; §2002:F.2 item 129",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

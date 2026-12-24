@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#SuppressPrinting; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#RunBeforeReporting",
  "test-ref": "conformance:cases/14.9.45-SUPPRESS/pb1186_suppress_named_group_85; conformance:cases/14.9.45-SUPPRESS/GR-14_9_45_4-2",
- "notes": "§2014:14.9.41.3 GR2. A suppression that persisted would remove [B5] from pb1186 and leave LC2=0 in GR-14_9_45_4-2. Widen to 2014."
+ "notes": "§2014:14.9.41.3 GR2. A suppression that persisted would remove [B5] from pb1186 and leave LC2=0 in GR-14_9_45_4-2."
 }

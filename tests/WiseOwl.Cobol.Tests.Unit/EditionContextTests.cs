@@ -25,7 +25,7 @@ public sealed class EditionContextTests
         ed.Removed(EditionCodes.RemovedConstruct, "LABEL RECORDS clause removed in COBOL-2002");
         Assert.True(ed.HasErrors);
         Assert.Empty(ed.Warnings);
-        Assert.Contains(ed.Diagnostics, d => d.StartsWith("error COBOL0902", StringComparison.Ordinal));
+        Assert.Contains(ed.Diagnostics, d => d.StartsWith("<source>(1,1): error COBOL0902", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -34,7 +34,7 @@ public sealed class EditionContextTests
         var ed = new EditionContext(2023, permissive: true);   // the documented migration mode
         ed.Removed(EditionCodes.RemovedConstruct, "LABEL RECORDS clause removed in COBOL-2002");
         Assert.False(ed.HasErrors);                             // permissive must NOT fail the compile
-        Assert.Contains(ed.Warnings, w => w.StartsWith("warning COBOL0902", StringComparison.Ordinal));
+        Assert.Contains(ed.Warnings, w => w.StartsWith("<source>(1,1): warning COBOL0902", StringComparison.Ordinal));
     }
 
     [Fact]

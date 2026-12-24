@@ -5,6 +5,8 @@
  "display": "a group SIGN clause applying to a signed numeric item whose usage is not DISPLAY",
  "diagnosticCode": "COBOL0900",
  "citation": "§1985:VI.5.12.3 SR2; §2002:13.16.50.2 SR2; §2023:13.18.52.3 SR2",
+ "rule1985": "§1985:VI.5.12.3 SR2",
+ "citation2002": "§2002:13.16.50.2 SR2",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

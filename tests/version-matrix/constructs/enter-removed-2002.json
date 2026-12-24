@@ -4,6 +4,8 @@
  "display": "the ENTER statement",
  "diagnosticCode": "COBOL0902",
  "citation": "an obsolete COBOL-85 element that ISO/IEC 1989:2002 deleted (ENTER is not in the §2023:8.9 reserved-word list); not provided at COBOL-85 (§1985:I.1.5.2.5.5, the implementor's option)",
+ "citation2014": "an obsolete COBOL-85 element that ISO/IEC 1989:2002 deleted (ENTER is not in the §2014:8.9 reserved-word list); not provided at COBOL-85 (§1985:I.1.5.2.5.5, the implementor's option)",
+ "citation2002": "an obsolete COBOL-85 element that ISO/IEC 1989:2002 deleted (ENTER is not in the §2002:8.9 reserved-word list); not provided at COBOL-85 (§1985:I.1.5.2.5.5, the implementor's option)",
  "introducedIn": 85,
  "removedIn": 2002,
  "expectDiagnostic": "COBOL0902",

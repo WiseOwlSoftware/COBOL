@@ -190,7 +190,7 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
     }
 
     /// <summary>Resolve a LINAGE-COUNTER reference to its file (ISO §2023:8.4.3.14): in the grammar alternative
-    /// <c>LINAGE_COUNTER ((OF|IN) cobolWord)?</c> the cobolWord IS the file-name qualifier. Unqualified, the
+    /// <c>LINAGE_COUNTER counterQualifier?</c> the qualifier's word is the file-name. Unqualified, the
     /// register resolves only when exactly ONE file has a LINAGE clause — with several, qualification is
     /// required (§2023:8.4.2.2.3 SR8). Null (the caller binds a loud error) for no/an ambiguous match,
     /// with a bind-time diagnostic naming the rule.</summary>
@@ -206,7 +206,7 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
             DataBinder.ReportLinageCounterOutsideProcedure(data.Edition, dref, $"RD '{report.DisplayName}': clause operand", WrittenSource.Of(dref));
             return null;
         }
-        if (dref.cobolWord() is { } q)   // qualified: LINAGE-COUNTER OF/IN file-name
+        if (dref.counterQualifier()?.cobolWord() is { } q)   // qualified: LINAGE-COUNTER OF/IN file-name
         {
             // Two causes, two messages: a qualifier this program cannot see is a question of the name's
             // scope, never of a LINAGE clause the file may well have.
@@ -298,7 +298,7 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
     internal ReportModel? ReportOf(Core.DataReferenceContext dref)
     {
         string reg = dref.PAGE_COUNTER() is not null ? "PAGE-COUNTER" : "LINE-COUNTER";
-        if (dref.cobolWord() is { } q)   // qualified: COUNTER OF/IN report-name
+        if (dref.counterQualifier()?.cobolWord() is { } q)   // qualified: COUNTER OF/IN report-name
         {
             // The report-name is a QUALIFIER here: a nearer declaration of its spelling does not hide it (§1985:X.1.3.8.2 GR1, NameReach.Qualifier).
             if (data.Symbols.IdentifyReport(q, report: true, NameReach.Qualifier) is { } named) return named;

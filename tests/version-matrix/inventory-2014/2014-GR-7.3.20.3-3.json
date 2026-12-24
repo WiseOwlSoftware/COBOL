@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#DirectiveCovers; src/WiseOwl.Cobol.Compiler/Binding/TurnState.cs#Fold",
  "test-ref": "conformance:cases/7.3.25-TURN/pb7675_turn_level2_ec_data_overflow; conformance:cases/7.3.25-TURN/l1c33_turn_level2_file_name",
- "notes": "Arms: level-2 EC-DATA covers the 2014 name EC-DATA-OVERFLOW (the 2002 list would lose 'CAUGHT EC-DATA-OVERFLOW'); EC-I-O F1 enables the F1 READ only. Widen l1c33 (accept 2002) to 2014; the pb7675 leg is already from 2014."
+ "notes": "Arms: level-2 EC-DATA covers the 2014 name EC-DATA-OVERFLOW (the 2002 list would lose 'CAUGHT EC-DATA-OVERFLOW'); EC-I-O F1 enables the F1 READ only. the pb7675 leg is already from 2014."
 }

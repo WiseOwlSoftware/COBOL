@@ -4,6 +4,8 @@
  "display": "INITIALIZE of an item with or containing an OCCURS DEPENDING ON clause",
  "diagnosticCode": "COBOL0900",
  "citation": "ISO §2023:14.9.20.3; ISO/IEC 1989:2002 14.8.19.2; §1985:VI.6.17.3 SR4",
+ "rule1985": "§1985:VI.6.17.3 SR4",
+ "citation2002": "ISO §2002:14.8.19.2",
  "introducedIn": 2002,
  "removedIn": null,
  "status": "active",

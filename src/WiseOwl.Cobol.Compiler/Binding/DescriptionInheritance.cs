@@ -528,7 +528,9 @@ internal sealed class DescriptionInheritance(DataBinder data)
     private void ScreenNationalGroupSign(DataItem item, SignSpec? effective)
     {
         if (item.Parent is not { GroupUsage: GroupUsage.National } group
-            || item.Pic is not { Category: PicCategory.Numeric, Signed: true, IsRecovery: false }
+            // An item of another usage has no SIGN clause to write (§2023:13.18.52.3 SR2): what is wrong with it in a national group is its usage,
+            // which the usage walk reports.
+            || item.Pic is not { Category: PicCategory.Numeric, Signed: true, IsRecovery: false, Usage: Usage.Display or Usage.National }
             || effective is { Separate: true }
             // Before COBOL-2002 the clause's own edition gate (COBOL0900, group-usage-clause-2002) is the one refusal.
             || !ConstructRegistry.IsAvailable(data.Edition.Edition, Constructs.GroupUsageClause2002))

@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#CobolIntrinsics.PresentValueDomain",
  "test-ref": "conformance:cases/15.8.3-Argument-rules/pb952_argument_domain_bound_adjacent; conformance:cases/15.9.3-Argument-rules/pb65_domain_guards; conformance:cases/15.61@2002-PRESENT-VALUE-FUNCTION/2002-AR-15_61_2-2",
- "notes": "§2014:15.69.2 AR2: -1 raises (pb952 PRESENT-VALUE-MINUS-ONE and the ALL form), a value just above -1 does not (PRESENT-VALUE-INSIDE), -2 is rejected (pb65_domain_guards PV-NEG), -0.5 computes (2002-AR-15_61_2-2). All PASS at 2014; widen pb952 and pb65."
+ "notes": "§2014:15.69.2 AR2: -1 raises (pb952 PRESENT-VALUE-MINUS-ONE and the ALL form), a value just above -1 does not (PRESENT-VALUE-INSIDE), -2 is rejected (pb65_domain_guards PV-NEG), -0.5 computes (2002-AR-15_61_2-2). All PASS at 2014."
 }
