@@ -97,74 +97,7 @@ public static class CobolStringOps
         string? source, string[] delimiters, int receiverSize,
         ref long pointer, out string field, out string delimiter, out int matched, bool initiating)
     {
-        source ??= "";
-        field = "";
-        delimiter = "";
-        matched = -1;
-        int pos = (int)(pointer - 1);
-        if (pos >= source.Length)
-            // GR11g — sender exhausted: not acted upon. The INITIATING receiving area is the exception: §1985:VI.6.27.4 GR13 makes the
-            // transfer at initiation unconditional, so a sender of size 0 with no POINTER phrase (the one way the initiation
-            // reaches here; a written pointer past the end is the GR17a overflow, 2002+ ends at GR2) examines ZERO characters,
-            // delimited by the end of the sender, and the receiving area is acted upon with an empty field.
-            return initiating ? 0 : -1;
-
-        bool anyDelim = false;                                       // GR9 — all zero-length ⇒ as if DELIMITED absent
-        for (int d = 0; d < delimiters.Length; d++)
-            if (delimiters[d].Length > 0) { anyDelim = true; break; }
-
-        int extractLen;
-        int consumed = 0;
-        if (!anyDelim)
-        {
-            int size = receiverSize < 0 ? 0 : receiverSize;
-            extractLen = Math.Min(size, source.Length - pos);        // GR11b — size-bounded examination
-        }
-        else
-        {
-            var (best, bestIdx) = FirstDelimiter(source, delimiters, pos);
-            if (best >= 0)
-            {
-                extractLen = best - pos;
-                string del = delimiters[bestIdx];
-                delimiter = del;                                     // ONE occurrence for DELIMITER IN (GR7 / GR11d)
-                matched = bestIdx;
-                consumed = del.Length;                               // the ALL repeats are UnstringSkipRun's (GR7)
-            }
-            else
-                extractLen = source.Length - pos;                    // GR11b — sender end ends the examination
-        }
-
-        field = source.Substring(pos, extractLen);
-        pointer = pos + extractLen + consumed + 1;                    // GR13 — per character examined, delimiters included
-        return extractLen;                                            // GR11e / GR4 — delimiter characters excluded
-    }
-
-    /// <summary>The first occurrence of a delimiter in <paramref name="source"/> from <paramref name="from"/> on, and which one it is; at one position the first listed wins
-    /// (§2023:14.9.48.4 GR10), and a zero-length one never matches (GR9). −1 when none occurs. Each later delimiter is sought only up to where an earlier one was found, and
-    /// a window that doubles bounds the first, so one that is rare or absent does not cost every examination the rest of the sender.</summary>
-    private static (int Position, int Index) FirstDelimiter(string source, string[] delimiters, int from)
-    {
-        if (delimiters.Length == 1)
-        {
-            int only = source.IndexOf(delimiters[0], from, StringComparison.Ordinal);
-            return (only, only < 0 ? -1 : 0);
-        }
-        for (int window = 64; ; window *= 2)
-        {
-            bool whole = window <= 0 || window >= source.Length - from;   // the window reaches the end of the sender, or passed the largest int
-            int limit = whole ? source.Length - from : window;            // the positions a delimiter may start at
-            int best = -1, index = -1;
-            for (int d = 0; d < delimiters.Length; d++)
-            {
-                string delimiter = delimiters[d];
-                if (delimiter.Length == 0) continue;
-                int span = (int)Math.Min(source.Length - from, (long)limit + delimiter.Length - 1);
-                int found = source.AsSpan(from, span).IndexOf(delimiter);
-                if (found >= 0 && found < limit) { best = found; index = d; limit = found; }   // strictly earlier from here on: the first listed keeps a tie
-            }
-            if (best >= 0 || whole) return (best < 0 ? -1 : from + best, index);
-        }
+        return new UnstringSender(source).Extract(delimiters, receiverSize, ref pointer, out field, out delimiter, out matched, initiating);
     }
 
     /// <summary>
@@ -182,14 +115,6 @@ public static class CobolStringOps
     [GeneratedCodeCallable]
     public static void UnstringSkipRun(string? source, string[] delimiters, bool[] allFlags, int matched, ref long pointer)
     {
-        if (matched < 0 || !allFlags[matched]) return;
-        source ??= "";
-        string del = delimiters[matched];
-        if (del.Length == 0) return;
-        int skip = (int)(pointer - 1);
-        while (skip + del.Length <= source.Length
-               && string.CompareOrdinal(source, skip, del, 0, del.Length) == 0)
-            skip += del.Length;
-        pointer = skip + 1;
+        new UnstringSender(source).SkipRun(delimiters, allFlags, matched, ref pointer);
     }
 }

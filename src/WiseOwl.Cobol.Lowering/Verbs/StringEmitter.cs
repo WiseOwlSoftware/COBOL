@@ -283,9 +283,11 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Numeri
         // statement never reaches keeps its identification and is not SET.
         body.AddRange(brackets.Identify([.. s.Receivers.SelectMany(r => new[] { r.Target, r.DelimiterIn, r.CountIn }), s.Pointer, s.Tallying]));
         int id = ctx.Names.Ordinal(NameSequence.StringUnstring);
-        var src = b.NewLocal(NameStems.UnstringSending.At(id), Text);
+        // ⛔ A sender whose characters are in an area, or are a formal's, is examined where it stands: the statement costs what it examines (PlaceTree.UnstringSender). Any other
+        // sender is read as a string.
+        var src = b.NewLocal(NameStems.UnstringSending.At(id), SenderInPlace(s) is null ? Text : RuntimeRefs.Types.UnstringSender);
         // DA4: an operand (may be a function)
-        body.Add(b.LocalDecl(src, SenderText(s)));
+        body.Add(b.LocalDecl(src, SenderValue(s)));
         // §2023:14.9.48.4 GR2: "If the data item referenced by identifier-1 is a zero-length item, execution
         // of the UNSTRING statement terminates immediately." — BEFORE any initiation test, so the GR15 a) overflow
         // (a pointer of 1 is past a zero-length sender) is never evaluated, EC-OVERFLOW-UNSTRING is never set, and
@@ -297,7 +299,7 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Numeri
         // POINTER phrase from a sender of size 0 is no overflow and its first transfer happens (below).
         var rest = EmitUnstringBody(b, s, id, src);
         if (DialectBehaviors.IsActive(DialectBehavior.UnstringZeroLengthSenderTerminates, ctx.Data.DialectLevel))
-            body.Add(b.If(b.Binary(BinaryOp.NotEqual, b.Call(RuntimeRefs.String.get_Length, b.Load(b.LocalAt(src))), b.Constant(Int, 0)), b.Block(rest)));
+            body.Add(b.If(b.Binary(BinaryOp.NotEqual, SenderLength(b, src), b.Constant(Int, 0)), b.Block(rest)));
         else
             body.AddRange(rest);
         return body.ToImmutable();
@@ -316,8 +318,7 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Numeri
         var ovf = b.NewLocal(NameStems.UnstringOverflow.At(id), Bool);
         var nodes = new NumNodes(b);
         EmitExpr Load(Local l) => b.Load(b.LocalAt(l));
-        EmitExpr SourceLength() => b.Call(RuntimeRefs.String.get_Length, Load(src));
-        EmitExpr Length64() => b.Convert(SourceLength(), Long, ConversionKind.NumericWiden);
+        EmitExpr Length64() => b.Convert(SenderLength(b, src), Long, ConversionKind.NumericWiden);
         bool hasAll = s.Delimiters.Any(d => d.All);
         if (s.Delimiters.Count > 0)
         {
@@ -413,9 +414,10 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Numeri
         body.Add(b.LocalDecl(field));
         body.Add(b.LocalDecl(delimiter));
         body.Add(b.LocalDecl(matched));
-        body.Add(b.Do(b.Store(b.LocalAt(count), b.Convert(b.Call(RuntimeRefs.CobolStringOps.UnstringExtract, null, Load(src), Load(dels), size, b.AddressOf(b.LocalAt(ptr)),
-            b.AddressOf(b.LocalAt(field), EmitRefKind.Out), b.AddressOf(b.LocalAt(delimiter), EmitRefKind.Out), b.AddressOf(b.LocalAt(matched), EmitRefKind.Out),
-            b.Constant(Bool, k == 0)), Long, ConversionKind.NumericWiden, isImplicit: true))));
+        ImmutableArray<EmitExpr> examination = [Load(dels), size, b.AddressOf(b.LocalAt(ptr)), b.AddressOf(b.LocalAt(field), EmitRefKind.Out),
+            b.AddressOf(b.LocalAt(delimiter), EmitRefKind.Out), b.AddressOf(b.LocalAt(matched), EmitRefKind.Out), b.Constant(Bool, k == 0)];
+        body.Add(b.Do(b.Store(b.LocalAt(count), b.Convert(OnSender(b, src, RuntimeRefs.CobolStringOps.UnstringExtract, RuntimeRefs.UnstringSender.Extract, examination),
+            Long, ConversionKind.NumericWiden, isImplicit: true))));
         // −1: not acted upon (GR11g)
         ImmutableArray<EmitStmt> Acted()
         {
@@ -454,12 +456,21 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Numeri
         return body.ToImmutable();
     }
 
-    /// <summary>The sender's character image (GR11 — a field's raw image; DA4: an operand, which may be a function).
-    /// The ONE rendering of identifier-1, used at initiation and at every re-read.</summary>
-    private EmitExpr SenderText(BoundUnstringStmt s) => chars.AsString(s.Source);
+    /// <summary>The sender (GR11): where its characters stand when they can be examined there (<see cref="SenderInPlace"/>), else its character image (a field's raw image; DA4:
+    /// an operand, which may be a function). The ONE rendering of identifier-1, used at initiation and at every re-read.</summary>
+    private EmitExpr SenderValue(BoundUnstringStmt s) => SenderInPlace(s) ?? chars.AsString(s.Source);
 
+    private EmitExpr? SenderInPlace(BoundUnstringStmt s) => s.Source is BoundFieldOperand f ? Places.UnstringSender(f.Place) : null;
+
+    /// <summary>The size of the sender in the local <paramref name="src"/>, a string or an <c>UnstringSender</c>.</summary>
+    private static EmitExpr SenderLength(EmitBuilder b, Local src) =>
+        src.Type == Text ? b.Call(RuntimeRefs.String.get_Length, b.Load(b.LocalAt(src))) : b.Call(RuntimeRefs.UnstringSender.get_Length, b.AddressOf(b.LocalAt(src)));
+
+    /// <summary>The kernel of an examination over the sender in <paramref name="src"/>: <paramref name="ofString"/>, or the <c>UnstringSender</c>'s own.</summary>
+    private static EmitExpr OnSender(EmitBuilder b, Local src, MethodRef ofString, MethodRef inPlace, ImmutableArray<EmitExpr> arguments) =>
+        src.Type == Text ? b.Call(ofString, null, [b.Load(b.LocalAt(src)), .. arguments]) : b.Call(inPlace, b.AddressOf(b.LocalAt(src)), [.. arguments]);
     /// <summary>One delimiter's value (GR7 / GR9 / GR10): a figurative takes the program collating sequence of
-    /// identifier-1's category (§2023:8.3.3.6.4 GR6). The ONE rendering, as <see cref="SenderText"/>.</summary>
+    /// identifier-1's category (§2023:8.3.3.6.4 GR6). The ONE rendering, as <see cref="SenderValue"/>.</summary>
     private EmitExpr DelimiterText(BoundUnstringStmt s, BoundUnstringDelimiter d) => chars.AsString(d.Value, category: s.CharacterCategory);
 
     /// <summary>⛔ WHICH OPERANDS OF AN UNSTRING ARE READ AGAIN WHILE IT RUNS (kb/Work PB1907; ISO §2023:14.9.48.4 GR18,
@@ -492,7 +503,7 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Numeri
     private ImmutableArray<EmitStmt> EmitReread(EmitBuilder b, LiveReads live, BoundUnstringStmt s, Local src, Local dels)
     {
         var body = ImmutableArray.CreateBuilder<EmitStmt>();
-        if (live.Sender) body.Add(b.Do(b.Store(b.LocalAt(src), SenderText(s))));
+        if (live.Sender) body.Add(b.Do(b.Store(b.LocalAt(src), SenderValue(s))));
         foreach (int i in live.Delimiters) body.Add(b.Do(b.Store(DelimiterSlot(b, dels, i), DelimiterText(s, s.Delimiters[i]))));
         return body.ToImmutable();
     }
@@ -509,12 +520,12 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Numeri
     private ImmutableArray<EmitStmt> EmitAllRun(EmitBuilder b, LiveReads live, BoundUnstringStmt s, Local src, Local dels, Local alls, Local ptr, Local matched)
     {
         var body = ImmutableArray.CreateBuilder<EmitStmt>();
-        if (live.Sender) body.Add(b.Do(b.Store(b.LocalAt(src), SenderText(s))));
+        if (live.Sender) body.Add(b.Do(b.Store(b.LocalAt(src), SenderValue(s))));
         foreach (int i in live.Delimiters.Where(i => s.Delimiters[i].All))
             body.Add(b.If(b.Binary(BinaryOp.Equal, b.Load(b.LocalAt(matched)), b.Constant(Int, i)),
                 b.Block(b.Do(b.Store(DelimiterSlot(b, dels, i), DelimiterText(s, s.Delimiters[i]))))));
-        body.Add(b.Do(b.Call(RuntimeRefs.CobolStringOps.UnstringSkipRun, null, b.Load(b.LocalAt(src)), b.Load(b.LocalAt(dels)), b.Load(b.LocalAt(alls)),
-            b.Load(b.LocalAt(matched)), b.AddressOf(b.LocalAt(ptr)))));
+        body.Add(b.Do(OnSender(b, src, RuntimeRefs.CobolStringOps.UnstringSkipRun, RuntimeRefs.UnstringSender.SkipRun,
+            [b.Load(b.LocalAt(dels)), b.Load(b.LocalAt(alls)), b.Load(b.LocalAt(matched)), b.AddressOf(b.LocalAt(ptr))])));
         return body.ToImmutable();
     }
 
