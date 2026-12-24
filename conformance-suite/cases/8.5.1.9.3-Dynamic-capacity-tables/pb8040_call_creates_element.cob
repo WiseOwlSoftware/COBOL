@@ -6,6 +6,7 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> Fails if the reference does not create the element, or creates it without its initial value.
       *> kb/Work PB8040. An argument passed BY REFERENCE is a receiving operand: "Identifier-2 is a receiving operand"
       *> (2023:14.9.4.3 SR5; 2014:14.9.4.2 SR5), and "When a reference is made to a dynamic-capacity table as a receiving
       *> operand with a subscript that exceeds the current capacity of the table, a new element is automatically created"
@@ -28,16 +29,16 @@ WORKING-STORAGE SECTION.
 PROCEDURE DIVISION.
     CALL "PB8040EMP" USING BY REFERENCE N (3)
     MOVE UC TO L
-    DISPLAY "1 " L
+    DISPLAY "1 " L (1:)
     CALL "PB8040RDR" USING BY REFERENCE N (4)
     MOVE UC TO L
-    DISPLAY "2 " L
+    DISPLAY "2 " L (1:)
     CALL "PB8040EMG" USING BY REFERENCE G (2)
     MOVE VC TO L
-    DISPLAY "3 " L " " G (2)
+    DISPLAY "3 " L (1:) " " G (2)
     CALL "PB8040EMG" USING BY CONTENT G (2)
     MOVE VC TO L
-    DISPLAY "4 " L
+    DISPLAY "4 " L (1:)
     STOP RUN.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. PB8040EMP.
@@ -53,7 +54,7 @@ DATA DIVISION.
 LINKAGE SECTION.
 01 P PIC 9(3).
 PROCEDURE DIVISION USING P.
-    DISPLAY "P=" P
+    DISPLAY "P=" P (1:)
     GOBACK.
 END PROGRAM PB8040RDR.
 IDENTIFICATION DIVISION.
