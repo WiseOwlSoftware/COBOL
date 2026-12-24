@@ -2,6 +2,7 @@
       *> id: 2002-GR-15_3_1-p1
       *> rules: [2002-GR-15.3.1-p1, 2014-FMT-15.81.1]
       *> accept: [2002, 2014]
+      *> requires: [arithmetic-standard-2002]
       *> source-format: fixed
       *>---
       *> §2002:15.3.1 p1 (Intrinsic functions). An output test: the
