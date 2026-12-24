@@ -409,8 +409,8 @@ public interface ICobolProgram : INonfatalSelector
     /// GR3e precedes GR3g's "control is transferred to the called program", and a violation makes "the program
     /// call ... not successful" — so the activation boundary calls it BEFORE <see cref="Call"/>, which is what
     /// lets the boundary mark everything escaping <see cref="Call"/> as post-transfer (GR3i). A unit with no
-    /// external record or file connector, or with no enabling EC-EXTERNAL &gt;&gt;TURN in the group, emits no
-    /// override and takes this no-op (zero scaffolding).</summary>
+    /// external record or file connector emits no override and takes this no-op. One whose compilation group enables no
+    /// checking registers all the same: the element that checks can be another group's.</summary>
     void DescribeExternals() { }
 
     /// <summary>End the life of every data-pointer cell this INSTANCE owns, for <paramref name="reason"/> (ISO §2023:8.6.4 /
@@ -532,7 +532,7 @@ public static class CobolArgAdapt
     /// area to copy (an omitted formal forwarded on), so the formal takes a fresh one.</summary>
     [GeneratedCodeCallable]
     public static CellPointer? ContentRecord(CellPointer? area, int width, int components) =>
-        area is { } a && a.Generation == a.Cell.Generation && a.Offset >= 0 && a.Offset <= (long)a.Cell.Ref.Length - width
+        area is { } a && a.Generation == a.Cell.Generation && a.Offset >= 0 && a.Offset <= (long)a.Cell.Length - width
             ? new CellPointer(a.Cell.CopyArea(a.Offset, width, a.DynBase, components), 0) { Shape = a.Shape }
             : null;
 
@@ -551,7 +551,7 @@ public static class CobolArgAdapt
     {
         if (ret is not { } r || r.Carrier.IsNull) return;
         if (r.Area is { Offset: < 0 }) return;
-        if (r.Area is not { } a || a.Generation != a.Cell.Generation || a.Offset > (long)a.Cell.Ref.Length - width)
+        if (r.Area is not { } a || a.Generation != a.Cell.Generation || a.Offset > (long)a.Cell.Length - width)
             throw new CobolCallException(
                 "RETURNING delivery: the receiver of a strongly-typed group with an object-reference or pointer leaf states "
                 + "no storage area to hold its references — ISO §2023:14.6.5; §2023:14.9.4.4 GR3d — EC-PROGRAM-ARG-MISMATCH",
@@ -579,7 +579,7 @@ public static class CobolArgAdapt
     {
         if (!present)
             return new CellPointer(FreshArea(areaWidth, fresh), 0) { OmittedArgument = true, Shape = formalShape };
-        if (sharedArea is { } a && a.Generation == a.Cell.Generation && a.Offset >= 0 && a.Offset <= (long)a.Cell.Ref.Length - areaWidth
+        if (sharedArea is { } a && a.Generation == a.Cell.Generation && a.Offset >= 0 && a.Offset <= (long)a.Cell.Length - areaWidth
             && (a.Extent is not { } extent || areaWidth <= extent)
             && (a.Shape is { } shape ? formalShape is not null && GroupCompatibility.LaysOver(formalShape, shape) : formalShape is null))
             return a;
@@ -602,7 +602,7 @@ public static class CobolArgAdapt
     /// <summary>A fresh area of <paramref name="areaWidth"/> positions: the formal's own seeded cell when it states one,
     /// else a space-filled cell.</summary>
     private static StorageCell FreshArea(int areaWidth, Func<StorageCell>? fresh) =>
-        fresh?.Invoke() ?? new StorageCell { Ref = new string(' ', areaWidth) };
+        fresh?.Invoke() ?? new StorageCell(new string(' ', areaWidth));
 
     /// <summary>The storage area a CARRIER-RESIDENT formal occupies when argument <paramref name="i"/> is supplied BY
     /// REFERENCE from a cell — its <see cref="CobolArg.Area"/>, else null. ISO §2023:14.2.3 GR8 makes the
@@ -1508,7 +1508,12 @@ public static class CobolArgAdapt
     /// An image-carried receiver's string carrier speaks the item's STORAGE image (its write half stores it as
     /// it stands), which is <see cref="CobolNum.FormatImage(Int128, in NumProfile)"/>.</summary>
     [GeneratedCodeCallable]
-    public static void StoreReturn(CobolArg? ret, Int128 value, NumProfile sent) => StoreReturnNum(ret, value, sent);
+    public static void StoreReturn(CobolArg? ret, Int128 value, NumProfile sent)
+    {
+        // a function's result temporary takes the value as it stands, and its image is made if a reader asks for it (kb/Work PB9207)
+        if (ret is { Carrier: ManagedPointer<string> { Result: { } result } } && result.TryPlace(value, sent)) return;
+        StoreReturnNum(ret, value, sent);
+    }
 
     /// <inheritdoc cref="StoreReturn(CobolArg?, Int128, NumProfile)"/>
     [GeneratedCodeCallable]

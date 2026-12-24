@@ -119,6 +119,7 @@ internal sealed class CheckPictureRequiredPass : IBindPass
         foreach (var item in binder.CompositionForest())
         {
             if (!item.HasSubordinates) continue;
+            item.DescriptionRefused |= item.Pic is not null;   // an elementary item by its PICTURE, a group by its subordinates
             item.Pic = null;              // the entry becomes the group its hierarchy declares
             item.Justified = false;
             item.BlankWhenZero = false;

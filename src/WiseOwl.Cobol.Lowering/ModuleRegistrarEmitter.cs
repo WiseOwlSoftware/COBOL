@@ -22,20 +22,20 @@ internal static class ModuleRegistrarEmitter
     /// "The implementor shall document how a main program is identified"): here the group's first program; a library (<paramref name="mainUnit"/> null) names none,
     /// so it has no <c>Main</c>.
     /// </summary>
-    internal static ImmutableArray<TypeDecl> EmitEntryWrapper(IReadOnlyList<BoundUnit> units, BoundUnit? mainUnit, bool anyFiles, ModuleNamespace ns, CallEmitter? call, IReadOnlyList<ModuleType> references)
+    internal static ImmutableArray<TypeDecl> EmitEntryWrapper(IReadOnlyList<BoundUnit> units, BoundUnit? mainUnit, bool anyFiles, ModuleNamespace ns, CallEmitter? call, IReadOnlyList<ModuleType> references, SignEncoding? signEncoding)
     {
         var b = new EmitBuilder();
         using var shell = b.Family(EmitFamily.ProgramShell);
-        TypeDecl registrar = EmitModuleRegistrar(b, units, ns, call, references);
+        TypeDecl registrar = EmitModuleRegistrar(b, units, ns, call, references, signEncoding);
         return mainUnit is null ? [registrar] : [registrar, EmitMain(b, mainUnit, anyFiles)];
     }
 
     /// <summary>The registrar and the empty <c>Main</c> of a module that declares no program unit (a class-only or interface-only compilation unit, §2023:10.6), as declarations of the module.</summary>
-    internal static ImmutableArray<TypeDecl> EmitEmptyEntry(ModuleNamespace ns, IReadOnlyList<ModuleType> references)
+    internal static ImmutableArray<TypeDecl> EmitEmptyEntry(ModuleNamespace ns, IReadOnlyList<ModuleType> references, SignEncoding? signEncoding)
     {
         var b = new EmitBuilder();
         using var shell = b.Family(EmitFamily.ProgramShell);
-        return [EmitModuleRegistrar(b, [], ns, call: null, references),
+        return [EmitModuleRegistrar(b, [], ns, call: null, references, signEncoding),
             EmitMain(b, mainUnit: null, anyFiles: false)];
     }
 
@@ -52,21 +52,27 @@ internal static class ModuleRegistrarEmitter
     /// D2; DESIGN-external-repository §4.5, §11.2; the generated program classes are internal). Its one public member,
     /// <c>EnsureRegistered()</c>, is <c>ProgramRegistry.RegisterModule(registrar, runtimeVersion, callAbi, Register)</c>:
     /// it registers the module into the current run unit ONCE, refusing it when the runtime major or call ABI it was
-    /// compiled against differs from the running runtime's, or when another module already registered one of its
+    /// compiled against differs from the running runtime's, or when the module stores signs by another <c>--sign-encoding</c> than the run unit's
+    /// modules do (<paramref name="signEncoding"/>, <see cref="ModuleSignEncoding"/>), or when another module already registered one of its
     /// outermost names, or when a module whose types its code names was compiled so (<paramref name="references"/>, the registrar types of
     /// those modules). Every route reaches a module through it — the own run unit's <c>Main</c>, a CALLing run unit's
     /// sibling-assembly probe (the implementor-defined §2023:14.9.4.4 GR3b locate step; §2023:14.6.1: a run unit contains one or
     /// more runtime modules), and a host composing a run unit — so no path registers a module twice. The private
     /// <c>Register()</c> registers every program unit, containers before containees (kb/Work PB6902: a declared static class).</summary>
-    private static TypeDecl EmitModuleRegistrar(EmitBuilder b, IReadOnlyList<BoundUnit> units, ModuleNamespace ns, CallEmitter? call, IReadOnlyList<ModuleType> references)
+    private static TypeDecl EmitModuleRegistrar(EmitBuilder b, IReadOnlyList<BoundUnit> units, ModuleNamespace ns, CallEmitter? call, IReadOnlyList<ModuleType> references, SignEncoding? signEncoding)
     {
         var register = new MethodRef(Registrar, "Register", [], Void, true, 0);
         ImmutableArray<EmitExpr> module = [b.Constant(Str, ns.RegistrarClrName), b.Constant(Str, RuntimeAbi.Version.ToString()), b.Constant(Int, RuntimeAbi.CallAbi), b.MethodGroup(register, RuntimeRefs.Types.Action)];
         // each reference is a lambda, so the CLR resolves the other module when the runtime asks for it, never where this member is compiled
-        var registration = references.Count == 0
+        EmitExpr Named() => b.ArrayInit(RuntimeRefs.Types.Action,
+            [.. references.Select(r => b.Lambda(null, [], b.Block(b.Do(b.Call(new MethodRef(r, "EnsureRegistered", [], Void, true, 0), null))), RuntimeRefs.Types.Action, isStatic: true))]);
+        // a module that stores a sign by its --sign-encoding states the encoding too (ModuleRepresentation); one that stores none states none
+        var registration = signEncoding is { } encoding
+            ? b.Call(RuntimeRefs.ProgramRegistry.RegisterModule_String_String_Int32_Action_ActionArray_SignEncoding, null,
+                [.. module, Named(), b.Constant(RuntimeRefs.Types.SignEncoding, (int)encoding)])
+            : references.Count == 0
             ? b.Call(RuntimeRefs.ProgramRegistry.RegisterModule_String_String_Int32_Action, null, module)
-            : b.Call(RuntimeRefs.ProgramRegistry.RegisterModule_String_String_Int32_Action_ActionArray, null, module.Add(b.ArrayInit(RuntimeRefs.Types.Action,
-                [.. references.Select(r => b.Lambda(null, [], b.Block(b.Do(b.Call(new MethodRef(r, "EnsureRegistered", [], Void, true, 0), null))), RuntimeRefs.Types.Action, isStatic: true))])));
+            : b.Call(RuntimeRefs.ProgramRegistry.RegisterModule_String_String_Int32_Action_ActionArray, null, module.Add(Named()));
         var ensure = b.Stamp(new MethodDecl("EnsureRegistered", [], Void, Nullability.Oblivious, true, Visibility.Public, b.Block(b.Do(registration)), []));
         var body = ImmutableArray.CreateBuilder<EmitStmt>();
         foreach (var u in units)

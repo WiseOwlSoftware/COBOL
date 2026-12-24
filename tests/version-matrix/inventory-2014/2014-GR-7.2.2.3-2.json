@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/CopyTextLocator.cs#FindCopybook",
  "test-ref": "conformance:cases/7.2.2@2014-COPY-statement/2014-GR-7_2_2_3-2; conformance:wiseowl/cases/7.2.3-COPY/pb1355_library_text_located",
- "notes": "§2014:7.2.2.3 GR2. The library named by library-name-1 provides the text: pb1355_library_text_located prints [LIB] ([DFLT] if the name were ignored). A named library that does not hold the text is not replaced by the default one: the placed refusal (CBL3620) names a text the default library does hold."
+ "notes": "§2014:7.2.2.3 GR2. The library named by library-name-1 provides the text: pb1355_library_text_located prints [LIB] ([DFLT] if the name were ignored). A named library that does not hold the text is not replaced by the default one: the placed refusal (COBOL3620) names a text the default library does hold."
 }

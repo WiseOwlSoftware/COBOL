@@ -35,8 +35,9 @@ public sealed class CobolRepositoryAttribute(int schemaVersion, string runtimeVe
     /// FINAL also carries under <c>--repository-definitions on</c>, and every such class is <see cref="CobolUnitAttribute.Carried"/>
     /// (referenced through its class interfaces); no layer reads version 4. Version 6 records USAGE COMPUTATIONAL as its own
     /// <see cref="RepositoryUsage.Computational"/>, which version 5 recorded as <see cref="RepositoryUsage.Binary"/>; no layer
-    /// reads version 5.</summary>
-    public const int CurrentSchemaVersion = 6;
+    /// reads version 5. Version 7 records
+    /// <see cref="SignEncoding"/>, which version 6 did not say; no layer reads version 6.</summary>
+    public const int CurrentSchemaVersion = 7;
 
     /// <summary>The repository schema this record follows.</summary>
     public int SchemaVersion { get; } = schemaVersion;
@@ -62,6 +63,11 @@ public sealed class CobolRepositoryAttribute(int schemaVersion, string runtimeVe
     /// for a build with <c>--repository-update on</c>. A module without them still runs and is locatable by name through
     /// <see cref="Units"/>; no later compilation can bind against it (REPO-8).</summary>
     public bool HasSignatures { get; set; }
+
+    /// <summary>The over-punch convention the module was compiled with (<c>--sign-encoding</c>), written exactly when the module holds a
+    /// numeric item whose operational sign shares a character position with a digit (ISO §2023:13.18.52.4 GR4): a run unit has one
+    /// (<see cref="ModuleRepresentation"/>), so a compilation that holds such items under the other convention refuses the entry.</summary>
+    public SignEncoding SignEncoding { get; set; }
 
     /// <summary>The index of every unit the assembly publishes, one element per unit in the record order of §2023:6.5, each
     /// <c>&lt;kind&gt;:&lt;externalized name&gt;:&lt;word&gt;</c> (§2023:5.4 item 3; <see cref="RepositoryIndex.EncodeUnit"/> writes it and

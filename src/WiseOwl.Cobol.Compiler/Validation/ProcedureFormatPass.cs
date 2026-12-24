@@ -78,6 +78,8 @@ internal sealed class ProcedureFormatPass(IDiagnosticSink sink, EditionInfo edit
         string name = Table12StatementNames.NameOf(s);
         string owner = OwningStatementName(block);
         string phrase = PhraseWords(block);
+        // The inline PERFORM's imperative-statement-1 stands in no phrase: its words are the statement's own verb.
+        bool inAPhrase = phrase != owner;
         // §2023:14.5.3.3 decides whose phrase a [NOT] phrase is, and the reader who wrote `… ON SIZE ERROR ADD … NOT ON SIZE
         // ERROR …` meant it for the outer statement: when the inner statement's phrase is one the outer statement's
         // format also prints, the message says which statement the rule gave it to (kb/Work PB3830).
@@ -91,8 +93,8 @@ internal sealed class ProcedureFormatPass(IDiagnosticSink sink, EditionInfo edit
         using var _ = Sink.At(s);
         Sink.Report(new EditionDiagnostic(DiagnosticCatalog.ConditionalStatementAsImperative.Code,
             DiagnosticSeverity.Error, DiagnosticCatalog.ConditionalStatementAsImperative.Id,
-            $"{owner} {phrase}: this {name} statement is written without its explicit scope terminator END-{name}, "
-            + "so it is a conditional statement, and the operand of this phrase is an imperative-statement — "
+            $"{(inAPhrase ? $"{owner} {phrase}" : owner)}: this {name} statement is written without its explicit scope terminator END-{name}, "
+            + $"so it is a conditional statement, and {(inAPhrase ? "the operand of this phrase" : $"what {owner} holds here")} is an imperative-statement — "
             + edition.CiteRule(
                 $"§1985:IV.6.4.2.1.1 {ConditionalStatementRule1985(name)}: a {name} statement is one of the conditional statements; an "
                 + "imperative statement \"specifies an unconditional action to be taken by the object program or is a conditional "

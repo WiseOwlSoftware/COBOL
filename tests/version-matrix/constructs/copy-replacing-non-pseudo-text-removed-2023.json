@@ -1,6 +1,6 @@
 {
  "id": "copy-replacing-non-pseudo-text-removed-2023",
- "description": "Non-pseudo-text COPY REPLACING operands (identifier/literal/word forms) - permitted through 2014, REMOVED by ISO 2023 (Annex E.2 item 1 bullet 4; ==pseudo-text== is the only conforming shape). Emit site: CopyProcessor (frontend); the row's copybooks entry stages the library text beside the program (a missing text is CBL3620 at every edition since kb/Work PB1355).",
+ "description": "Non-pseudo-text COPY REPLACING operands (identifier/literal/word forms) - permitted through 2014, REMOVED by ISO 2023 (Annex E.2 item 1 bullet 4; ==pseudo-text== is the only conforming shape). Emit site: CopyProcessor (frontend); the row's copybooks entry stages the library text beside the program (a missing text is COBOL3620 at every edition since kb/Work PB1355).",
  "display": "a non-pseudo-text COPY REPLACING operand (identifier/literal/word)",
  "diagnosticCode": "COBOL0902",
  "citation": "Annex E.2 item 1 bullet 4; §1985:XII.2.3 SR6",

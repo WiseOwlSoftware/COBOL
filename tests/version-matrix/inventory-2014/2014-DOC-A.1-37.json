@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-37; src/WiseOwl.Cobol.Frontend/Preprocessor/CopyTextLocator.cs#FindCopybook; src/WiseOwl.Cobol.Frontend/Preprocessor/CopyTextLocator.cs#LocateInLibrary",
  "test-ref": "conformance:wiseowl/cases/7.2.3-COPY/pb1355_library_text_located; conformance:cases/7.2.3-COPY/pb1355-library-text-not-found; conformance:cases/7.2.3-COPY/pb1355-library-not-available",
- "notes": "§2014:A.1 item 37. pb1355 MATCHes at 2014 with its library files (another search or suffix order changes it); the two refusal records include 2014 (CBL3620)."
+ "notes": "§2014:A.1 item 37. pb1355 MATCHes at 2014 with its library files (another search or suffix order changes it); the two refusal records include 2014 (COBOL3620)."
 }

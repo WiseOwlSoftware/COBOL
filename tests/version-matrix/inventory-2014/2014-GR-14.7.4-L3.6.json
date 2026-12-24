@@ -3,6 +3,6 @@
  "rule-digest": "cb6a67408687",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/FloatResultant.cs#FloatResultant",
- "test-ref": "conformance:cases/14.7.5-SIZE-ERROR-phrase-and-size-error/pb7711_standard_decimal_underflow; conformance:cases/14.7.5-SIZE-ERROR-phrase-and-size-error/suite14_small_result_in_fixed_point_item; conformance:cases/14.7.4@2014-SIZE-ERROR-phrase-and-size-error-condition/suite14_float_underflow_ignores_not_size_error",
- "notes": "§2014:14.7.4 GRL3.6. Standard-decimal underflow sets EC-SIZE-TRUNCATION (S2, L2 lines would read NONE). NOT ON SIZE ERROR ignored with the item unchanged: suite14_float_underflow_ignores_not_size_error. A fixed-point resultant permits the rounded zero: suite14_small_result_in_fixed_point_item."
+ "test-ref": "conformance:cases/14.7.5-SIZE-ERROR-phrase-and-size-error/pb7711_standard_decimal_underflow; conformance:cases/14.7.4@2014-SIZE-ERROR-phrase-and-size-error-condition/suite14_float_underflow_ignores_not_size_error",
+ "notes": "§2014:14.7.4 GRL3.6. Standard-decimal underflow sets EC-SIZE-TRUNCATION (S2, L2 lines would read NONE). NOT ON SIZE ERROR ignored with the item unchanged: suite14_float_underflow_ignores_not_size_error. For a fixed-point resultant the reading of D-FLOAT-UNDERFLOW holds: the rounded zero is permitted. retired-witness: conformance:cases/14.7.5-SIZE-ERROR-phrase-and-size-error/suite14_small_result_in_fixed_point_item (its line at 2014 is a reading of the text (D-FLOAT-UNDERFLOW), so the test is not in the 2014 suite)"
 }

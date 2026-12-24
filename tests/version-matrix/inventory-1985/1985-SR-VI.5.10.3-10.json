@@ -1,7 +1,7 @@
 {
  "rule-id": "1985-SR-VI.5.10.3-10",
  "rule-digest": "d9c40aae776e",
- "test-ref": "conformance:cases/VI.5.10@1985-REDEFINES-CLAUSE/g85_f09_01",
+ "test-ref": "conformance:cases/VI.5.10@1985-REDEFINES-CLAUSE/g85_f09_01; conformance:cases/VI.5.10@1985-REDEFINES-CLAUSE/pb9231-redefines-across-lower-level-85",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

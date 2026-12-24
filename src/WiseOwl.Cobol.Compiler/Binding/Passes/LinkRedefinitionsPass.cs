@@ -74,6 +74,14 @@ internal sealed class LinkRedefinitionsPass : IBindPass
     /// <summary>The one diagnostic of a REDEFINES clause whose data-name-2 names no preceding entry of its scope.</summary>
     private static void ReportUnresolved(DataBinder binder, DataItem item, string tname)
     {
+        // The clause finds no entry because an entry's place was refused: the redefined entry is one whose level-number is, or this entry was written
+        // below an elementary one. That report is the one diagnostic (kb/Work PB9221).
+        if (item.Parent is { Pic: not null } or { DescriptionRefused: true }
+            || binder.UnplacedEntryNamed(item.RedefinesTargetName) is not null)
+        {
+            binder.Edition.NoteEntryRefusalReported(item);
+            return;
+        }
         using var _ = binder.Edition.At(item);
         // A method 01 REDEFINES whose target isn't in the method's own roots is a scope error (never a silent cross-scope bind
         // to an object/program item) — §2023:11.7.4 GR5. 1577, renumbered from a bare "COBOL1518" that collided with the
@@ -83,6 +91,11 @@ internal sealed class LinkRedefinitionsPass : IBindPass
                 $"REDEFINES target '{tname}' of method data item "
                 + $"'{item.DisplayName}' is not a preceding item in the same method scope "
                 + "(ISO §2023:13.18.44.3 — a method item may not redefine object or program data)");
+        else if (SeparatedTargetOf(binder, item) is { } separated)
+            binder.Edition.Error(DiagnosticCatalog.RedefinesTargetUnresolved,
+                $"'{item.DisplayName}' REDEFINES '{tname}': an entry with a level-number numerically lower than {separated.Level:00}, the level-number of "
+                + $"'{tname}', occurs between the two entries ("
+                + binder.Edition.Edition.CiteRule("§1985:VI.5.10.3 SR10", "§2023:13.18.44.3 SR4", "§2002:13.16.42.2 SR5", "§2014:13.18.44.2 SR4") + ")");
         else
             // A PROGRAM-scope miss is never silent: an item that kept RedefinesTargetName (so BitLayout /
             // ImageWidth / ByteWidth skip it as an overlay) against a null RedefinesTarget (so the emitter gives it its own
@@ -93,6 +106,20 @@ internal sealed class LinkRedefinitionsPass : IBindPass
                 + binder.Edition.Edition.CiteRule($"§1985:VI.5.10.3 SR11; {binder.Edition.Edition.Citation()}",
                     "§2023:13.18.44.3 SR4/SR7/SR10; §2023:8.4.2.1", "§2002:13.16.42.2 SR5/SR8/SR11; §2002:8.4.1",
                     "§2014:13.18.44.2 SR4/SR7/SR10; §2014:8.4.1") + ")");
+    }
+
+    /// <summary>The entry data-name-2 names that a lower level-number separates from the subject: one of the subject's level-number that precedes
+    /// it in the same record under another superordinate entry. Null when no such entry is written.</summary>
+    private static DataItem? SeparatedTargetOf(DataBinder binder, DataItem item)
+    {
+        for (var above = item.Parent; above?.Parent is { } record; above = record)
+            foreach (var sibling in record.Children)
+            {
+                if (ReferenceEquals(sibling, above)) break;
+                foreach (var d in DataItem.DescendantsOf(sibling).Where(d => d.Level == item.Level))
+                    if (binder.Symbols.RedefinitionCandidatesOf(item, [d]).Count > 0) return d;
+            }
+        return null;
     }
 
     /// <summary>

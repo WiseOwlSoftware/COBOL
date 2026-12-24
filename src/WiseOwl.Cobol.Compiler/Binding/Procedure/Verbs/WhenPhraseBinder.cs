@@ -358,7 +358,7 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
             ok = false;
             ctx.Edition.Error(DiagnosticCatalog.EvaluateRangeOperandInvalid,
                 $"the two operands of the range-expression '{WrittenSource.Of(range)}' are of class "
-                + $"{IntrinsicArgumentRules.DescribeClasses(lo)} and class {IntrinsicArgumentRules.DescribeClasses(hi)}, "
+                + $"{IntrinsicArgumentRules.DescribeClasses(lo, ctx.Edition.Edition)} and class {IntrinsicArgumentRules.DescribeClasses(hi, ctx.Edition.Edition)}, "
                 + "which share no class; "
                 + ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.13.3 SR4", y2002: "§2002:14.8.12.2 SR4", y2014: "§2014:14.9.12.2 SR4")
                 + " requires them to be of the same class (a figurative "
@@ -645,9 +645,9 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
                     host.Cond.Relation.CheckedRangeMembership(left, lo, hi, checkInvalid: ecApplies, collation,
                         highSteps: ecApplies ? null : host.Window.DrainPerEvaluation(highMark)),
                     objMark);
-            var atHigh = host.Window.AttachPerEvaluation(host.Cond.Relation.CheckedRelational(left, RelationalOperator.LessOrEqual, hi), highMark);
+            var atHigh = host.Window.AttachPerEvaluation(OfSubject(left, RelationalOperator.LessOrEqual, hi), highMark);
             return host.Window.AttachPerEvaluation(new BoundLogical(LogicalOperator.And,
-                [host.Cond.Relation.CheckedRelational(left, RelationalOperator.GreaterOrEqual, lo), atHigh]),
+                [OfSubject(left, RelationalOperator.GreaterOrEqual, lo), atHigh]),
                 objMark);
         }
         // boolean-expression-2 (§2023:14.9.13.4 GR4a.6): "selection-subject [NOT] = selection-object" with the object a
@@ -656,21 +656,26 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
         // ONCE, by the classification, so this reads that node.
         if (BooleanOperatorBearing(item) is not null && pair.ObjectBare.Boolean is { } objectBoolean)
             return host.Window.AttachPerEvaluation(
-                host.Cond.Relation.CheckedRelational(left, RelationalOperator.Equal, new BoundBoolOperand(objectBoolean)), classifyMark);
+                OfSubject(left, RelationalOperator.Equal, new BoundBoolOperand(objectBoolean)), classifyMark);
         // An address-identifier object: "selection-subject = selection-object" over two data
         // items of class pointer — §2023:8.8.4.2's pointer relation, screened by the ONE relation checkpoint.
         if (item.addressIdentifier() is { } oai)
         {
             var objMark = host.Window.Mark;
-            return host.Window.AttachPerEvaluation(host.Cond.Relation.CheckedRelational(left, RelationalOperator.Equal,
+            return host.Window.AttachPerEvaluation(OfSubject(left, RelationalOperator.Equal,
                 host.AddressId.AddressIdentifierOperand(oai, "an EVALUATE selection object")), objMark);
         }
         // The classification bound a boolean operand, so what the object activates is pending from before it.
         if (BareOperand(item) is { } v)
             return host.Window.AttachPerEvaluation(
-                host.Cond.Relation.CheckedRelational(left, RelationalOperator.Equal, EvaluateOperands.BindValueOperand(host, v, pair.ObjectBare)), classifyMark);
+                OfSubject(left, RelationalOperator.Equal, EvaluateOperands.BindValueOperand(host, v, pair.ObjectBare)), classifyMark);
         return BoundFailure.Refused<BoundConditionError>(ctx.Edition, $"EVALUATE WHEN object '{WrittenSource.Of(item)}'");
     }
+
+    /// <summary>The relation of a selection subject to an object, through the one relation checkpoint, with the subject evaluated first
+    /// (<see cref="BoundRelational.LeftIsSubject"/>).</summary>
+    private BoundCondition OfSubject(BoundOperand subject, RelationalOperator op, BoundOperand selectionObject) =>
+        host.Cond.Relation.CheckedRelational(subject, op, selectionObject) is var relation && relation is BoundRelational pair ? pair with { LeftIsSubject = true } : relation;
 
     /// <summary>A range-expression's two bound operands with the facts the rules below ask of the PAIR: its class and its
     /// <c>IN alphabet-name-1</c> collating sequence (null when absent or refused), and the mark past which what evaluating the

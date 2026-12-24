@@ -382,12 +382,11 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
         {
             var area = new Parameters(b, [Param("__parameter", Str)]);
             yield return b.Stamp(new MethodDecl("__Area", area.Declared, Cell, Nullability.Oblivious, false, Visibility.Internal, b.Block(
-                b.LocalDecl(cell, b.ObjectInit(b.New(RuntimeRefs.StorageCell.New), b.FieldInit(RuntimeRefs.StorageCell.Ref,
-                    b.Call(r.Land, This(self), area["__parameter"], S(""))))),
+                b.LocalDecl(cell, b.New(RuntimeRefs.StorageCell.New, b.Call(r.Land, This(self), area["__parameter"], S("")))),
                 b.Do(b.Call(r.PutSlots(false), This(self), Ld(cell), I(0))),
                 b.Return(Ld(cell))), []) { IsReadOnly = true });
             yield return b.Stamp(new MethodDecl("__TryGetArea", get.Declared, Bool, Nullability.Oblivious, true, Visibility.Internal, b.Block(
-                b.Return(b.Call(r.TryGet, null, [.. Back(b.Load(b.FieldAt(get["__c"], RuntimeRefs.StorageCell.Ref))), I(0), .. Tail()]))), []));
+                b.Return(b.Call(r.TryGet, null, [.. Back(b.Call(RuntimeRefs.StorageCell.get_Ref, get["__c"])), I(0), .. Tail()]))), []));
             yield break;
         }
         var shape = CellComponents.ShapeOf(group, CellComponents.InLayout)!;

@@ -801,7 +801,8 @@ a definition publish the same record shape from one `RepositoryRecord.Of(BoundUn
 1. `SchemaVersion`, the runtime ABI version (`RuntimeVersion`, the `AssemblyVersion` of `WiseOwl.Cobol.Runtime` the
    entry was compiled against; its MAJOR is compared) and the call-ABI version (`CallAbi`, the version of the
    compiler's boundary layout — each boundary item's crossing form, carrier type and width — that the entry was
-   emitted with; compared exactly) — all three compared: REPO-7, §11.3, §15.4.
+   emitted with; compared exactly) — all three compared: REPO-7, §11.3, §15.4. `SignEncoding`, the convention the module stores a
+   shared sign position by, stated only by a module that stores one: compared with the run unit's, REPO-14, §15.4.
 2. `CompilerVersion`, `Edition` — named in diagnostics; never compared.
 3. The per-assembly index: `Units` (kind-tagged externalized names of every unit the assembly publishes, each with its
    word) and `Registrar` (the `__CobolModule` full name) — the locator's answers. §17.4 asserts the index equals the
@@ -963,7 +964,7 @@ re-parse) and `>>FLAG-02` / `>>FLAG-14` (`FlagState`: they add warnings and chan
 ### 6.2 The attribute types
 | Attribute | Target | Constructor | Named properties |
 |---|---|---|---|
-| `CobolRepositoryAttribute` | assembly | `(int schemaVersion, string runtimeVersion, int callAbi)` | `CompilerVersion`, `Edition`, `Units`, `Registrar`, `HasSignatures` |
+| `CobolRepositoryAttribute` | assembly | `(int schemaVersion, string runtimeVersion, int callAbi)` | `CompilerVersion`, `Edition`, `Units`, `Registrar`, `HasSignatures`, `SignEncoding` (a `SignEncoding?` to its reader: absent in a module that stores no sign by it, written even when it is the zero member; schema version 7) |
 | `CobolUnitAttribute` | host-entry class (programs, functions, prototypes) / OO class / interface | `(RepositoryUnitKind, string name, string externalizedName)` | `EntryConvention`, `DecimalPointIsComma`, the currencies as `CurrencySymbol` / `CurrencyText` / `CurrencyClass` and the RAISING phrase as `RaisingKind` / `RaisingIdentity` / `RaisingFactory` (parallel arrays, rule 3), `Final`, `Superclasses`, `Carried` (schema version 3), `Implements`, `FactoryImplements`, `FactoryType` (landed), `ExpandsDefinition`, `ExpandsActuals`, `ExpansionKey`, `ExpansionParts`, `ExpansionHomes`, `ExpansionOwnAssembly` (slice 8, landed) |
 | `CobolSkeletonAttribute` | the `public static class` of a parameterized definition | `()` | `Formals`, `FormalIsInterface` (parallel arrays, rule 3) |
 | `CobolDefinitionAttribute` | a carried definition (`CarriedDefinition`): the skeleton's `public static class`, always; a published class's type that is not FINAL under `--repository-definitions on` (`ClassRecord.Definition`, schema 5) | `(string source)` | `ResolutionWord` / `ResolutionIsInterface` / `ResolutionIdentity` (parallel arrays, rule 3), `Edition`, `Permissive`, `SignEncoding`, `FlagExtensions`, `NumericDisplay`, `CobolWordsMap`, `DirectiveFolds`, `CompilationVariables` |
@@ -1267,8 +1268,8 @@ record of it: (1) every type of a published class's derivation (the class's own 
 for each method it defines, a public non-virtual SUPER TARGET `__SUPER_<n>_<OWNER>_<METHOD>` (`NamingConvention.SuperTargetName`,
 OWNER the class's externalized name in its one upper-case spelling, `CobolNames.UpperFold`, written by the injective
 `DataItem.IdentifierCharacters`: `NamingConvention.SuperClassKey`, never the C# type name, which two modules' classes on one
-lineage may share) that runs the method's body, and the runtime's BASE renders `__SUPER_4_BASE___New` and
-`__SUPER_4_BASE___FactoryObject`; (2) every class that is not FINAL declares, in the type that renders its definitions,
+lineage may share) that runs the method's body, and the runtime's BASE renders `__SUPER_44_WISEOWL_u002E_COBOL_u002E_RUNTIME_u002E_BASE___New` and
+`__SUPER_44_WISEOWL_u002E_COBOL_u002E_RUNTIME_u002E_BASE___FactoryObject`; (2) every class that is not FINAL declares, in the type that renders its definitions,
 a `protected virtual` SUPER ENTRY `__SUPERCALL_<n>_<CLASS>_<METHOD>` (`NamingConvention.SuperEntryName`, CLASS the class's `SuperClassKey`) for each name of
 its `SuperSearches` and `FactorySuperSearches`, whose default body reaches the method its superclass resolves the name
 to, and every unqualified SUPER of the class calls it. What an importer overrides: a subclass in another module, as the
@@ -1285,6 +1286,8 @@ COMPUTATIONAL (COMP) is its own usage (§2023:13.18.60.3 SR6, §2023:13.18.60.4 
 recorded it as `Binary`. Its representation is unchanged (WiseOwl COBOL represents COMPUTATIONAL as BINARY), and the clause
 identity an importer compares reads the representation, so a COMP formal still matches a BINARY argument. A version-5
 module is any other version, as above.
+**Version 6 → 7 (the module's sign encoding).** `[CobolRepository]` states `SignEncoding` in a module that stores a sign by it (§15.4). A module of version 6 cannot say
+whether it stores one, so it is any other version, and the call ABI rises with it (10) for the modules that are reached without their record.
 
 ---
 
@@ -1540,11 +1543,11 @@ conflict it answers, and on the word-only case it has nothing to follow and ISO 
    `F AS "G"` of … is reachable only through a prototype `F AS "G"` (§2023:8.4.6.7)"). The rule is one rule wherever the
    two functions live; `--repository-check` is not involved (two different functions, not one signature in two
    states).
-Legal source is never rejected, so the goldens that write `FUNCTION PB303FN` for `AS "PB303FNX"`
-(`conformance-suite/cases/8.3.2.2-User-defined-words/pb303_as_externalized_name` and `…_2014`) and `FUNCTION W59HFN`
-for a prototype `AS "WiseOwl.Cobol.Runtime"`
-(`conformance-suite/cases/A.1-Implementor-defined-language-element-list/w59h_non_cobol_names_not_found`) keep their
-source and their expectations; new goldens
+Legal source is never rejected: the word alone is legal (SR10), and it is tested as this determination in
+`conformance-suite/wiseowl/cases/12.3.8-REPOSITORY/`: `dr3_function_named_by_its_word` (a prototype and a definition of the
+group), `pb2103_function_word_in_repository` (a function of the repository) and `doc163_class_and_interface_named_by_word`
+(the class and interface forms, §2023:12.3.8.4 GR6 and GR9). A portable test writes the AS phrase (`FUNCTION PB303FN AS
+"PB303FNX"`), because GR11 gives no details for the word and another compiler may determine otherwise. Goldens
 check REPO-13 in one group (`FX AS "F"` and `F AS "G"` both preceding `FUNCTION F`), REPO-13 across the repository (a
 repository "F" beside `F AS "G"`), the word reaching a later-compiled unit (`F AS "G"` in a library, `FUNCTION F` in a
 program compiled against it), and the group-only word case. REPO-1 for a function specifier cites SR10 only when NONE
@@ -1554,9 +1557,15 @@ over both providers, §8.0). `docs/CONFORMANCE.md` §3 carries this determinatio
 the repository arms (§9.4); GR-12.3.8.4-11 is an inventory rule id, not a CONFORMANCE.md row.
 
 ### 8.4 Class and interface specifiers (SR6/SR9, GR6/GR9)
-1. EXPANDS → §10.5. 2. The group: `Find(word)` / `FindByExternalizedName(lit)`; BASE when no definition claims it.
+1. EXPANDS → §10.5. 2. The group: `Find(word)` / `FindByExternalizedName(lit)`.
 3. The repository by identity (`lit ?? word`), first match in the documented order (§8.6); a hit imports the symbol
-(§10.1) under the importer's word (§8.7). 4. `ClrTypeProvider` (§4.6). 5. None → REPO-1. The group wins a tie.
+(§10.1) under the importer's word (§8.7). 4. The standard class BASE, or one of its two interfaces, when the identity is the name §2023:16.1 or §2023:16.2
+gives it (`ObjectClassNames.ImportClass`, `ImportInterface`). 5. `ClrTypeProvider` (§4.6). 6. None → REPO-1. The group wins a tie.
+Step 4 follows step 3, so a program that defines a class BASE means it whether its units are compiled together or apart. The standard class's IDENTITY,
+which records and run-time descriptions name it by, is `WiseOwl.Cobol.Runtime.BASE` (`OoStandardClasses.BaseIdentity`) and never the word: no program's class can have
+it, because a CLASS-ID or INTERFACE-ID whose AS literal begins with `WiseOwl.Cobol.Runtime.` is refused (COBOL1794, DOC-A.1-68). A specifier that names a parameterized class
+or interface the repository publishes is answered by it (§2023:12.3.8.3 SR6: "there shall be information in the external repository for the class"), whether or
+not the source element expands it.
 
 ### 8.5 Property specifier (SR16, GR2 ¶2, GR15) — determination D-R5
 An accessor method's externalized name is its property's externalized name (`__GET_<P>`/`__SET_<P>` are CLR member
@@ -1716,11 +1725,12 @@ names no class of the expanding group, and into the group's assembly when it doe
 actual parameters with a different key is out of date: the compiler warns, naming it and every assembly built against
 it, which are recompiled as any out-of-date caller is." **DOC-A.1-161:**
 "Within the compilation group the specifier names the definition by its declared word, or by its externalized name
-when `AS literal-1` is written, and otherwise the standard class BASE; a group definition takes precedence. Outside it,
+when `AS literal-1` is written; a group definition takes precedence. Outside it,
 the class is the first entry in the documented search order whose externalized name equals the specifier's (the
 Annex C fold, DOC-A.1-68), imported under the specifier's word with its assembly referenced; a later differing entry
-warns (REPO-2); none is an error (REPO-1); an EXPANDS specifier first imports an existing expansion of the same name
-and identity and otherwise creates the class." **DOC-A.1-162:** the same for interfaces, with "there is no BASE step".
+warns (REPO-2); none is the standard class BASE for that name and otherwise an error (REPO-1); an EXPANDS specifier first imports an existing expansion of the same name
+and identity and otherwise creates the class." **DOC-A.1-162:** the same for interfaces, the standard's two
+(§2023:16.2) in the place of BASE.
 
 ---
 
@@ -1740,7 +1750,7 @@ checks — reads the symbol as a source one.
 `OoSymbolOrigin` is the class symbol's origin
 (`OoClassSymbol.Origin`; `Imported` carries `ImportedFrom(path, mvid, module namespace)`). The class table asks an
 `IOoImporter` (implemented by `ImportedOoSymbols` over `RepositoryIndexCache`, built by `BinderDriver.Bind` BEFORE the table and handed to
-`OoClassTableBuilder.Build`) for an identity no group definition, no BASE and no earlier import claims: `ImportClass` registers the
+`OoClassTableBuilder.Build`) for an identity no group definition and no earlier import claims: `ImportClass` registers the
 symbol before `Complete` decodes it (a method that takes its own class names the identity being imported), so the import
 is transitive and recursive-safe. The module namespace is the registrar type's (`Cobol.<S>.__CobolModule`, §4.5), the class's
 type name `ClassRecord.ClrName` (the TypeDef's metadata name, like `MethodRecord.ClrName`), so `ClrName` is
@@ -1749,7 +1759,9 @@ type name `ClassRecord.ClrName` (the TypeDef's metadata name, like `MethodRecord
 publisher used (`ActivationCrossing.MethodCrossesAsCharacters`, OO_DESIGN D6 item 4), which reads the description alone: the record
 holds no storage form, and none is needed. A class or interface a RAISING phrase of a record names is its symbol
 (`RaisingTarget.Class`/`Interface`), resolved by the recorded identity, so a rule never looks up the word another source element
-wrote. A class specifier no entry answers is REPO-1 at the specifier (§2023:12.3.8.3 SR6, `RepositorySpecifierAnswers.UnansweredClassSpecifier`;
+wrote. Every superclass and inherited interface of the record is linked in its order, and what the binder derives from a source class's records it derives
+from an imported one's (`OoClassTable.DescribeImports`): the resolution signature of each method, without which a method of the second superclass is not told from one of the first, and
+the prototype an interface presents of several it inherits (§2023:11.6.3 SR5). A class specifier no entry answers is REPO-1 at the specifier (§2023:12.3.8.3 SR6, `RepositorySpecifierAnswers.UnansweredClassSpecifier`;
 an interface specifier's twin is step 2's, with the interface import); REPO-6 is COBOL5976, two imports whose module
 namespaces coincide or one equal to the compilation's own output's. Interfaces an imported class implements are REPO-11
 until step 2 imports them.
@@ -1996,7 +2008,7 @@ the instance model, the §2023:8.4.6.3 scope, EC-PROGRAM-NOT-FOUND, GR3 d)'s run
 Outermost nodes live in a per-kind dictionary keyed by `CallName` (`ExternalizedNames.Comparer`) beside `_order`: rule
 4, `EntryOf` and `FunctionAddressOf` are O(1). **One module-registration set per run unit, one registration member
 per module:** every assembly's `__CobolModule` has exactly one public registration member, `EnsureRegistered()`, whose
-body is `ProgramTable.RegisterModule(registrar, runtimeVersion, callAbi, Register)` with this module's compiled-against
+body is `ProgramTable.RegisterModule(registrar, runtimeVersion, callAbi, Register, references, signEncoding)` with this module's compiled-against
 versions emitted as constants and its private `Register` as the action, and, when its code names a type of another module, the
 registration members of those modules (§15.4). The emitted `Main`, a host entry, a host
 composing a run unit (§11.4) and the probe all reach a module through that member, so there is one way in.
@@ -2230,7 +2242,8 @@ cannot rebuild) and REPO-7's (another schema, runtime major or call ABI) as type
 can report it. REPO-6 is **COBOL5976**, and REPO-11 covers imported bases, implemented interfaces and skeleton
 resolutions (the class arms: an imported class's superclass, its methods' object references and RAISING elements). REPO-13 is COBOL2969. REPO-1 COBOL5962, REPO-2
 COBOL5963, REPO-3 COBOL5964, REPO-4 COBOL5965, REPO-5 COBOL5966, REPO-7 COBOL5967, REPO-8 COBOL5968, REPO-9 COBOL5969,
-REPO-10 COBOL5970, REPO-11 COBOL5971, REPO-12 COBOL5972 (`DiagnosticCatalog`). REPO-12's "Info" is a warning: the compiler
+REPO-10 COBOL5970, REPO-11 COBOL5971, REPO-12 COBOL5972, REPO-14 COBOL9742 (`DiagnosticCatalog`). A finding about a class or an interface is reported at the
+REPOSITORY entry that names it, whichever reference asks for it first, and what completing it finds (its superclass's entry) at the same entry. REPO-12's "Info" is a warning: the compiler
 reports errors and warnings only, and a warning never fails a compilation. REPO-10 is reported before any source position,
 when the provider is built (an existence probe per named place, no listing).
 
@@ -2248,6 +2261,7 @@ when the provider is built (an existence probe per named place, no listing).
 | REPO-10 | Error | `--repository DIR` does not exist / cannot be enumerated | — |
 | REPO-11 | Error | an imported symbol's base, implemented interface or referenced identity is in no entry | §2023:12.3.8.4 GR6 |
 | REPO-12 | Info | the previous build of this output, or an own-assembly expansion target of the same name, carries another schema, runtime major or call ABI; not compared / overwritten (§10.5) | §2023:8.13 ¶4 |
+| REPO-14 | Error | the module of a definition an entry names (program, function, class, interface, expansion; never a prototype), or of an expansion compiled under its definition's state, stores signs by another `--sign-encoding` and the group's data descriptions hold such an item (§15.4) | §2023:13.18.52.4 GR4 |
 | REPO-13 (COBOL2969, slice 6) | Warning | a `FUNCTION F` specifier for which GR11 a), b) or c) selects the function externalized "F" while a different function whose user-function-name is F exists, in the compilation group or in the repository; the externalized name is used (D-R3) | §2023:12.3.8.4 GR11; §2023:8.4.6.7 |
 Existing codes keep their roles: 1761 (SR1/SR2), 1760, 1505, 0813/0821/0859 (unreachable for a declared name), 1513 (a
 definition vs a prototype in ONE compilation group, §2023:10.6.2 SR2/SR3), 2240 (expansion identity reuse; the §2023:9.3.12
@@ -2298,13 +2312,30 @@ guarded on both sides of the boundary, each by a recorded version.**
   them, and the modules they name in turn, for its versions (`ProgramCatalog.Admit`), and refuses the module when one is
   refused, with that one's name and both versions. A module asked this way is not registered: naming a class makes no
   program available. The check runs once per module of the run unit and costs a reference, an INVOKE or a CALL nothing.
+- **The representation the options chose.** `--sign-encoding` chooses the characters of an operational sign that shares a position with
+  a digit (§2023:13.18.52.4 GR4 leaves them to the implementor), and the modules of a run unit read each other's storage: an argument passed by reference and its
+  formal parameter, an external item, a record of a file, a group whose subordinate items neither side sees described. So a run unit has ONE convention. A module
+  that stores such a sign states its convention where it registers (`RegisterModule`'s `signEncoding`) and in its record; the first that states one fixes the run
+  unit's, and a module that states the other is refused as one of another call ABI is, with both options named (`ModuleRepresentation.Conflict`): a CALL gets
+  EC-PROGRAM-NOT-FOUND, and a program whose code names a type of such a module ends before it begins. The modules a module names are asked with it, before anything is registered,
+  and a refused registration fixes nothing.
+  - *Who states it.* `ModuleSignEncoding` reads the module's emitted tree: a `NumProfile` of a zoned item whose sign is fused, or a call that is handed the encoding. A
+    module without one (its signs are SEPARATE, binary, packed, or absent) reads nothing by the option and runs with either convention.
+  - *At compile time* the group is refused at the REPOSITORY entry (REPO-14, `RepresentationCheck`) when its data descriptions hold such an item: the same fact, told where it can
+    be corrected. A pair the descriptions do not show (a numeric literal argument) is refused by the registration. A prototype's module is not a module of the run unit, so its convention is not asked.
+  - *Why not convert.* A conversion at the boundary needs the description of every item that crosses. A group, a REDEFINES, a data-pointer and an EXTERNAL record carry characters whose
+    description one side does not have, and BY REFERENCE is one storage area, not two (§2023:14.2.3 GR8), so a conversion would be right for some items and silent for the others.
+  - *Cost.* One comparison per module registration, none per activation, and nothing where a module states none.
+  - *The other options.* `--sign-encoding` is the only one that changes what is stored; `CompileStateDriftTests` classifies every member of `CompilerDriver.Options`, so a new one that
+    does is added to the statement. Byte order, usage, national form, collating sequence and currency are the source's, and the conformance rules compare them (§6.3).
+  - *A file outlives the run unit* and records no convention: what wrote it decides, and the user's documentation says so (DOC-A.1-177).
 - **"Deployed" has one meaning.** A module is deployed when it is in the application or in `AppContext.BaseDirectory`, where the probe of a CALL looks
   (§11.2). The CLR's own search is narrower for an application with a `.deps.json` (a .NET host) and for a single-file one: it finds
   the assemblies the application was built with and no others. So before a module's references are asked for, `ProgramCatalog.Admit` has
   its load context ask `SiblingAssemblies` for what the CLR does not find (`AssemblyLoadContext.Resolving`), and the answer is the COBOL module of
   the directory whose assembly has the name (`RepositoryLocator.FindAssembly`: the file of that name first, then the directory's index, as for a
   program). It is loaded in the default context, where the probe loads it, so a class and a program of one module are of one
-  assembly. Two different builds of the name are refused. The assembly is a COBOL module or it is no answer, so a host's own optional assemblies are as absent as before.
+  assembly. Of two different builds of the name neither is used. The assembly is a COBOL module or it is no answer, so a host's own optional assemblies are as absent as before.
   The compiler's repository directories (`--repository`) say nothing at run time, and CANCEL unloads no assembly.
 - **A module that is not deployed is stood in for.** §2023:14.9.23.4 GR7b makes a method whose module is absent EC-OO-METHOD when
   the INVOKE is executed, and the CLR resolves a type where it compiles the .NET method that names it, which holds the whole
@@ -2319,32 +2350,81 @@ guarded on both sides of the boundary, each by a recorded version.**
     elsewhere and names something more is refused, with the reason (`ModuleStandIns.Refusal`), and a CALL of a program of a module that is deployed after
     its stand-in was made is EC-PROGRAM-NOT-FOUND with the reason (`ModuleStandIns.LateReason`).
   - *Class or interface.* A reference does not say which. A type that a module derives from or constructs is a class, of `BASE`'s
-    half its name tells; any other is an interface, whose methods have the body too, so a deployed class that implements an absent
-    interface loads and answers with its own methods. The stand-in cannot say what the absent interface inherits, and it need not: each back end
+    half its name tells; any other is an interface. A deployed class that implements an absent interface loads and answers with its own methods. The stand-in cannot say what the absent interface inherits, and it need not: each back end
     lists in a type every interface it has, the inherited ones too (ECMA-335 II.12.2; `IlReferences.InheritedInterfaces` for the IL back ends, as Roslyn does), so an object
     keeps the interfaces above the absent one (§2023:9.3.10).
   - *A statement with no such condition.* SET of the class's factory object has no exception condition for it (§2023:14.9.39.4). It ends the run unit whatever checking is on, and the
     message says that SET has none.
-  - *A deployed class whose superclass is absent.* The CLR loads it only when each method of its interfaces has an
-    implementation, so the absent superclass is given all of them (`ModuleStandIn.Inherited`). Its factory object cannot be created, because the
+  - *A deployed class whose superclass is absent.* The CLR loads it, because each method of an interface has a body (the next item). Its factory object cannot be created, because the
     inherited constructor is the absent module's, so each INVOKE of it, `New` included, is EC-OO-METHOD.
-  - *A module that is there and cannot be loaded* (a damaged file, a file that is no assembly) is found in the same place and cannot be stood
-    in for: the CLR's own search precedes an assembly given to it, and answers each reference with its failure. The module that
-    names it is refused with the file and the reason, so a CALL of one of its programs is EC-PROGRAM-NOT-FOUND and a main program does
-    not begin. A deployed module that no longer has the method is not found by this walk (kb/Work PB8495).
+- **Every method of a generated interface has a body, which raises EC-OO-METHOD.** An interface is a class's (`__CLASSIF_`, `__FACTORYIF_`) or an INTERFACE-ID's, and it states every method an object can be asked for, the inherited ones too, so a call through it costs the same wherever
+  the method is defined, and still finds a method that has moved to another class of the chain. The CLR loads a class only when each method of its interfaces has an implementation. The body is that implementation for a class whose superclass, in another module, is absent or was compiled again without the method, and for a class that
+  implements an interface that was compiled again with a method more. The class is loaded, everything it has can be used, and only the invocation of what it lacks is EC-OO-METHOD (`MethodLinks.NotInClass`, whose text names the superclass's module when that is absent). A class of a complete deployment implements every method, so the body is never executed there.
+- **A member that is gone is found at the statement that names it.** The deployed module may have been compiled again without the method, or with another description of it. The CLR resolves
+  every member a .NET method names when it compiles that method. So the call of a member another module declares is in a .NET method of its own, its LINK
+  (`MethodLinkTable`; `OoStatements.Linked` is the one way a statement, a SUPER call, an adapter or a universal dispatch makes such a call): the module's class `__MethodLinks` has the link `__Link<n>`, and the
+  `Call<n>` that the statement calls, which calls the link in a `try`. When the CLR does not find what the link names, it reports so where the link is called, and the filter of the `catch` asks `MethodLinks.Lacks` whether the report is of this link. A complete deployment asks nothing, has no table and does nothing at its start.
+  - *What is asked.* `Lacks` resolves the methods that the IL of the link names (`Module.ResolveMethod`). A link that resolves is not what the report is of: the report came from inside the method that was executed, and it passes. A link that does not resolve was not executed, so nothing of the
+    invocation has been done and the arguments keep their values. The answer is the same in a process whose code was compiled ahead of time (ReadyToRun), where the CLR reports a missing member when the call is executed.
+  - *A method that moved.* The search for a method begins in the class of the object (§2023:9.3.6), whichever class declared it when the program was compiled. So `MethodLinks.Invoke` looks for a method that a link does not find, by name and signature, in the class of the
+    receiver, a factory object's included, and for a SUPER in the class's superclasses (§2023:8.4.3.8.4 GR3). When there is none the invocation is EC-OO-METHOD.
+  - *One link per member and factory object.* Statements that name one member share its link; a factory method that two classes inherit has a link for each class named, because the link reads the class's factory object.
+  - *A base call* is allowed only in the class itself, so its link and guarded call are private methods there, and `__MethodLinks` has a call of the same method that only `Lacks` reads. A call within the module is as it was. The links are ordinary declarations; the emit tree has no node for them.
+- **The .NET name of a method states its description.** The CLR finds a method by its name and its .NET parameter types, and `PIC 9(4)` and `PIC 9(2)V99` are one .NET type. An invocation binds only a method whose parameters and returning item match it (§2023:9.3.6), so the name of a method that has any ends with a digest of
+  their descriptions, `SHOW_s1a2b3c4d5e6f7081` (`NamingConvention.DescribedMethodName`): the first sixteen hexadecimal digits (64 bits) of the SHA-256 of `MethodSignatureKey.Of`. A module compiled against another description names a method that does not exist, and that is the case of the member that is gone, above: found at the first use, looked for in the class of the object,
+  and otherwise EC-OO-METHOD. An INVOKE, an inline invocation, a property, SUPER and an override in another module are told in the one way, and a call that finds its method pays nothing.
+  - *Methods that conform have one digest.* An override and the method it overrides, and a method and the prototype it implements, are one .NET member, so the key is what the conformance between interfaces compares (§2023:9.3.8.2.3), made by the same function (`ActivationDescriptions.OfInterfaceConformance`): the number of parameters; for each, BY VALUE or BY REFERENCE,
+    OPTIONAL and the description. In a description the clauses are normalized (`PIC XX` is `PIC X(2)`, `COMP-3` is `PACKED-DECIMAL`), the currency string and the decimal point are resolved, names are left out, and an alphanumeric group is the item `PIC X(n)` of its length. A strongly-typed group is keyed by its type, a variable-length group by the place and kind of its variable-length items, an object
+    reference by its class or interface and the FACTORY and ONLY phrases. SYNCHRONIZED is not in the key, because the rules do not compare it. The clauses are described as the newest edition does at every edition, so a class compiled at another edition keeps its names.
+  - *A slot has one name.* `OverrideResolver.NameMethodSlots` names an override chain and the prototypes it implements together, so an override always has the name of what it overrides, also when that is a method of an imported class, whose name its module has fixed.
+  - *Overloads.* Methods of one name in a class differ in their parameters and so in their digests, except where one has a group and the other the item of its length; those differ in what `MethodSelector` asks, as before.
+  - *An expansion* (§2023:9.3.12) is described with its actual classes.
+  - *What is told more strictly than a new compilation would.* An argument passed BY CONTENT or BY VALUE need only be one that a MOVE admits, so must a returning item, and an OPTIONAL parameter at the end can be left out (§2023:9.3.6 match rules 1, 4, 5 and 7), so the statement could match the changed method if it were compiled again. The compiled program
+    converts to and from the description it was compiled with, which the method no longer has, so it cannot execute that method: the resources for it are not available (GR7b, DOC-A.1-102), and the condition is raised where a wrong value would be the alternative.
+  - *A returning object reference* of a class or an interface may be of a subclass in an override (§2023:9.3.8.2.3 rule 5 c), so its key says only that it is one; the .NET return type tells the class or interface, FACTORY and ONLY. ACTIVE-CLASS is in the key, with its FACTORY phrase, because rule 5 d) requires it of both methods and its .NET type is that of a class-name.
+  - *What is not told* is a change whose two descriptions have one digest. Nothing would report it, and the call would have the value of the other description. The probability that a given change is such a one is 1 in 2^64, about 5 in 10^20. Among n descriptions of one method that are all compared with each other it is about n^2 / 2^65, 3 in 10^14 for a thousand of them. The digest tells
+    of accidents: two descriptions made to collide can be searched for in about 2^32 trials, and nothing here is a defence against a module built to deceive.
+  - *Programs and functions* are not reached by links. A CALL and a function reference find the unit by name and compare the two descriptions when it is activated (§11): EC-PROGRAM-ARG-MISMATCH, where checking is on in both units (§2023:14.9.4.4 GR3 d).
+- **A class that is something else now ends the run unit with the reason.** Outside the links the code names types: an item's class, the target of a conversion, the superclass of a class of the module. No rule gives a statement a condition for a class
+  that is there and differs in this way; the resources that make a method unavailable are the implementor's to define (§2023:14.9.23.4 GR7b, DOC-A.1-102), and this implementation defines them as the module and the method.
+  - *A class that no longer inherits from, or implements, what an object of it is converted to.* The compiler proved the conversion, and a back end does not test what was proved. So each conversion of a reference of another module's type is `CobolObject.Conforming<T>` (`ForeignConversions`, one pass over a module that names
+    another's types), which returns a true conversion as it is and otherwise ends the run unit at that statement, with the names of the class and both modules. A conversion is asked of the object itself, so there is no list of conversions that could hold a false one.
+  - *A type that is gone or that the CLR cannot load* (a module compiled again without one of its classes, a superclass or an overridden method that is FINAL now). The CLR reports it when it compiles the paragraph range that names the type, before any statement of the range is executed. A program
+    that a CALL activates is then not located, EC-PROGRAM-NOT-FOUND, when none of its statements has been executed (`CodeLoadFaults.HasStatements`), as when its class cannot be loaded at all; otherwise the run unit ends with the CLR's text, which names the type and the module (`ProgramTable.EndingText`).
+  - *A file whose headers and metadata can be read and whose code cannot.* It is loaded like any other, and the CLR finds the damage where it compiles the damaged method. The run unit ends there with a message that says so (`ProgramTable.EndingText`). The exception has no name of the method or of the file, so it cannot be told apart from damage in the program itself.
+- **The stand-in for a damaged module is in a load context apart.** An assembly given to the application's context cannot take the place of a file that is there: the CLR's own search finds the file first, for each reference and for the assembly given to the context, and answers with
+  its failure; no event is raised in which another assembly could be named. A context of its own is therefore the only place for the stand-in of a file that is there and cannot be loaded (`ApartContext`), and a module that names it, directly or through another module, is loaded and registered there
+  (`ModuleStandIns.RegisterApart`). Every other assembly is the application's own, the runtime first of all.
+  - *No module runs in both contexts*, or a class would have two factory objects (§2023:8.6.4). A module runs apart when its metadata names a damaged module, directly or through others, which depends on the files alone and is decided before any of its code but the registrar runs. For a module that already
+    runs in the application's context the answer cannot become another: `ProgramCatalog.Admit` has bound every module it names there, and a binding is never undone. `ModuleStandIns.Admit` keeps the context of each module of the process and refuses a module that would run in the second.
+  - Only a damaged file starts the context: a module that can be loaded is never set aside for what it has.
+  - A module with no file of its own (one inside a single-file application) cannot be loaded there and is refused with the reason.
+- **What a complete deployment pays.** Nanoseconds per INVOKE of a method with no statement or one (Release, 10,000,000 INVOKEs per form, the least of eight runs; the caller is a program called 1,000 times), and the least time of 21 runs of a whole process, which includes the start of .NET and varies by more than the 4 ms of the first of them:
+  | | without links | with links |
+  |---|---|---|
+  | factory method, no operand | 26 | 26 |
+  | object method, no operand | 20 | 19 |
+  | factory method, BY CONTENT and RETURNING | 92 | 87 |
+  | object method, BY REFERENCE | 93 | 90 |
+  | through an interface | 19 | 20 |
+  | an override that invokes SUPER in another module | 51 | 53 |
+  | a program that invokes 3 methods of another module, the process | 56 ms | 60 ms |
+  | a program that invokes 401 methods of another module once each, the process | 67 ms | 80 ms |
+
+  The first INVOKE of each method has two small methods more to compile, about 0.03 ms, and twice that on a machine that is busy with other work. After that the JIT expands them in the statement. An INVOKE whose method moved goes through the CLR's report each time, about 80 microseconds, until the program is compiled again.
 - The compiler refuses another major or call ABI at compile time (REPO-7), the locator and `RegisterModule` refuse it
   at run time (§11.3), and the CLR loader itself refuses a statically referenced assembly OLDER than the reference. A
   rebuild with an unchanged surface, unchanged layouts and an unchanged call ABI strands nothing. No compatibility
   layer.
 
 ### 15.5 Trimming and AOT
-`WiseOwl.Cobol.Runtime` is `IsTrimmable` and analyzer-clean. The dynamic probe and the stand-in for an absent module (§15.4) are the ONLY reflection
+`WiseOwl.Cobol.Runtime` is `IsTrimmable` and analyzer-clean. The dynamic probe and the stand-in for a module (§15.4) are the ONLY reflection
 (`LoadFromAssemblyPath`, `LoadFromStream` and `Assembly.GetType(string)` are IL2026 sites; `GetMethod` on an unannotated `Type` is
 IL2075) and both sit behind the feature switch `WiseOwl.Cobol.Runtime.DynamicProbe` (`RuntimeFeatures.DynamicProbe`, a
 `[FeatureSwitchDefinition]` property whose value is the application's runtime-configuration setting, else ON). The default is NOT `RuntimeFeature.IsDynamicCodeSupported` (a trimmed self-contained application threw `TypeLoadException` on it), so a native-AOT application must set the switch off itself; one that does not reaches `LoadFromAssemblyPath`, whose `PlatformNotSupportedException` the probe classifies (`SiblingModuleProbe.ProbeFaultReason`) as EC-PROGRAM-NOT-FOUND with the reason to set the switch (a CALL with no sibling file in that application is the plain miss, with no reason). Also: the property cannot also be a `[FeatureGuard(typeof(RequiresUnreferencedCodeAttribute))]`: the analyzer (IL4000)
 accepts no body for a switch the application sets at run time, so `LocateSiblingModule` carries
-`[UnconditionalSuppressMessage]` for IL2026 and IL2075 whose justification is the switch, and `ModuleStandIns.Supply` and `SiblingAssemblies.Find` one each for IL2026 with the same; these three methods are the runtime's
-suppressions. An application with the switch OFF was linked with every module it names, so none can be absent.
+`[UnconditionalSuppressMessage]` for IL2026 and IL2075 whose justification is the switch, and `ModuleStandIns` (`Supply`, `RegisterApart` and its load context) and `SiblingAssemblies.Find` carry one each with the same; these are the runtime's
+suppressions. `MethodLinks` reads the IL of the links and looks for a method by its name behind the same switch. An application with the switch OFF was linked with every module it names, so none can be absent.
 With the switch ON (the default) the probe runs and a trimmed publish must root the
 runtime (`<TrimmerRootAssembly Include="WiseOwl.Cobol.Runtime" />`: **a dynamically located callee requires the WHOLE
 runtime**, since ILLink would remove members only the callee uses). With the switch OFF (an application sets it in its project with

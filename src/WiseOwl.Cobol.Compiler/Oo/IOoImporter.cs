@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using Core = WiseOwl.Cobol.Frontend.Parsing.CobolParserCore;
 
 namespace WiseOwl.Cobol.Compiler.Oo;
 
@@ -8,7 +9,7 @@ namespace WiseOwl.Cobol.Compiler.Oo;
 /// ⛔ WHERE A CLASS OR INTERFACE THE COMPILATION GROUP DOES NOT DEFINE COMES FROM (ISO §2023:12.3.8.3 SR6, SR9: "there shall be
 /// information in the external repository for the class" / "the interface"; DESIGN-external-repository §8.4 step 3, §2023:10.1, §2023:10.6).
 /// The class table asks it for an IDENTITY — the externalized name a class- or interface-specifier states (<c>lit ?? word</c>,
-/// §2023:12.3.8.4 GR2) — after the group's own definitions and the standard class BASE have not claimed it, and registers what it
+/// §2023:12.3.8.4 GR2) — after the group's own definitions have not claimed it and before the standard class BASE answers its name, and registers what it
 /// answers (<see cref="ObjectClassNames.ImportClass"/>, <see cref="ObjectClassNames.ImportInterface"/>). The one implementation is
 /// <c>ImportedOoSymbols</c>, which reads the compiled assemblies of the search space; it is an interface because the table
 /// (<c>Compiler.Oo</c>) is built before the provider's binder-side collaborators exist and must not depend on them.
@@ -18,11 +19,17 @@ internal interface IOoImporter
     /// <summary>The class published under <paramref name="identity"/>, or null when nothing in the search space answers (the
     /// provider has reported a finding of its own when it refused one). The class is returned as a registered-before-complete
     /// pair (<see cref="ImportedClass"/>): a method of the class may take the class itself, or one that takes it, so the table
-    /// registers the symbol before its methods are decoded.</summary>
-    ImportedClass? Class(string identity, OoClassTable table);
+    /// registers the symbol before its methods are decoded. A finding is reported at <paramref name="specifier"/>, the REPOSITORY entry
+    /// that names the class, when there is one.</summary>
+    ImportedClass? Class(string identity, OoClassTable table, Core.RepositoryEntryContext? specifier);
 
     /// <summary>The interface twin of <see cref="Class"/>.</summary>
-    ImportedInterface? Interface(string identity, OoClassTable table);
+    ImportedInterface? Interface(string identity, OoClassTable table, Core.RepositoryEntryContext? specifier);
+
+    /// <summary>Whether anything in the search space publishes a class (or, with <paramref name="isInterface"/>, an interface) under
+    /// <paramref name="identity"/>, a name the standard class BASE or one of its interfaces answers when nothing does: a look that refuses
+    /// nothing, and in the output directory, which stands in when no place is named, leaves no trace in the input record.</summary>
+    bool Publishes(string identity, bool isInterface);
 
     /// <summary>The parameterized class (or, with <paramref name="isInterface"/>, interface) published under <paramref name="identity"/>
     /// — its record and the assembly it came from — or null when nothing answers (the provider has reported a finding of its own when

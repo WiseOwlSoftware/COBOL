@@ -157,6 +157,10 @@ internal sealed class PageIo(IPageMedium medium, int cachePages)
     /// connector attached with a RESERVE clause (§2023:12.4.5.14.3 GR1, 2.2.1.13).</summary>
     public void ReserveCache(int pages) => _cache.Reserve(pages);
 
+    /// <summary><see cref="MetaSlots.HoldsWorkAbove"/> of this medium; true when it refuses to say how long it is.</summary>
+    public bool HoldsWorkAbove(ulong generation) =>
+        !TryLength(out long length) || MetaSlots.HoldsWorkAbove(generation, length, TryReadRaw);
+
     /// <summary>Read both committed meta slots (decoded; null for a slot that does not validate); false when the medium
     /// refused a read.</summary>
     public bool TryReadSlots(out MetaPage? a, out MetaPage? b)

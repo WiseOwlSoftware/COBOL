@@ -735,7 +735,7 @@
   },
   {
    "key": "DOC-A.1-193",
-   "lead": "Not provided.** No implementor-defined mechanism can mark a run "
+   "lead": "Provided, for one event: records lost at the end of the run unit"
   },
   {
    "key": "DOC-A.1-194",
@@ -3787,7 +3787,7 @@
    "shares": [
     "DOC-A.1-193"
    ],
-   "lead": "Not provided** at `--std 2014`. **Shared with A.1 item 193** (§7"
+   "lead": "Provided, for records lost at the end of the run unit,** at `--s"
   },
   {
    "key": "2014-DOC-A.1-175",
@@ -5131,6 +5131,7 @@
   "D-CLAUSE-SUBSCRIPT",
   "D-COLUMN-ALIGNMENT",
   "D-COMPUTE-BOOLEAN-LENGTH",
+  "D-CONVERT-NOTE-3",
   "D-CONVERT-TYPE1",
   "D-CORR66",
   "D-CORR85",
@@ -5160,6 +5161,7 @@
   "D-EDIT-SIGN-ZERO",
   "D-EVALUATE-DIRECTIVE-END",
   "D-EVALUATE-SUBJECT-REFERENCE",
+  "D-EXCEPTION-FILE-ARGUMENT",
   "D-EXIT-PERFORM-NESTED",
   "D-EXPECT",
   "D-EXTERNALIZED-KINDS",
@@ -5221,6 +5223,7 @@
   "D-NATIONAL-GROUP-TO-NUMERIC-EDITED",
   "D-NONCONFORMING-ACTIVATION",
   "D-NONFATAL-PROCEDURE-COMPLETION",
+  "D-NUMVAL-F-CAPACITY",
   "D-NUMVAL-F-EXPONENT-SIGN",
   "D-NUMVAL-F-EXPONENT-SPACE",
   "D-ODO1",
@@ -5230,6 +5233,7 @@
   "D-OMITTED-INTRINSIC",
   "D-OO-EXCEPTION-PROPAGATED",
   "D-OOCIRC",
+  "D-OPERAND-ORDER",
   "D-ORDERING-TABLES",
   "D-OVL1",
   "D-OVL2",
@@ -5298,6 +5302,7 @@
   "D-STR3",
   "D-STR4",
   "D-STRONG-TABLE-SPACES",
+  "D-SUBSTITUTE-LAST",
   "D-SUPER-RUNTIME-CLASS",
   "D-SWK",
   "D-TABLE-21-WIDER-ARGUMENTS",
@@ -9279,6 +9284,7 @@
    "COBOL1778",
    "COBOL1802",
    "COBOL1803",
+   "COBOL2104",
    "COBOL2386",
    "COBOL2424",
    "COBOL7599",

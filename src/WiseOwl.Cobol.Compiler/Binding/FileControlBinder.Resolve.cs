@@ -396,7 +396,7 @@ public sealed partial class FileControlBinder
                     + $"({LinageClauseRules.Operand.CitationAt(Edition, "ISO §2023:13.18.34.3 SR2", "ISO §2002:13.16.32.2 SR1", "ISO §2014:13.18.34.2 SR2")})");
         }
         // SR3 — both operands are literals, so the relation is known now and is a syntax rule.
-        if (lin.Body.Literal is int page && lin.Footing is { Literal: int footing } foot && footing > page)
+        if (lin.Body is { Literal: int page, Refused: false } && lin.Footing is { Literal: int footing, Refused: false } foot && footing > page)
         {
             using var _ = Edition.At(foot.At);
             Edition.Error(DiagnosticCatalog.LinageClauseOperandRule,
@@ -411,7 +411,7 @@ public sealed partial class FileControlBinder
     private static string? LinageOperandShapeFault(DataItem item, EditionInfo edition) =>
         item.IsGroup ? "a group item, not an elementary item"
         : item.Pic is not { Category: PicCategory.Numeric } pic ? $"{ItemCategory.Face(item, edition)}, not a numeric data item"
-        : pic.Usage is Usage.Index ? "an index data item (class index), not a numeric data item"
+        : pic.Usage is Usage.Index ? edition.Choose("an index data item, not", "an index data item (class index), not") + " a numeric data item"
         : !pic.IsIntegerDescription
             ? (pic.IsFloat ? "a floating-point numeric data item, not an integer data item"
                 : "a numeric data item with digits to the right of the decimal point, not an integer data item")

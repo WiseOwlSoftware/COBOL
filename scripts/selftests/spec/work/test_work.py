@@ -190,7 +190,7 @@ def _upstream_note(**changes: str | None) -> bytes:
     fm = {"id": "PB9100", "kind": "upstream", "status": "open", "area": "tooling/upstream", "wrong_answer": "true",
           "process_only": "true", "spec_refs": '["14.9.25"]', "upstream_project": "GnuCOBOL", "upstream_version": "3.2.0",
           "upstream_class": "wrong-output", "upstream_status": "unreported", "upstream_edition": "2014",
-          "upstream_ref": "", "cluster": "[]", "blocked_by": "[]", "inventory_rows": "[]", "editions": "[]"}
+          "upstream_ref": "", "upstream_in": '["3.2.0"]', "upstream_not_in": "[]", "cluster": "[]", "blocked_by": "[]", "inventory_rows": "[]", "editions": "[]"}
     fm = {k: v for k, v in {**fm, **{k: v for k, v in changes.items() if not k.startswith("section_")}}.items()
           if v is not None}
     lines = ["---", *(f"{k}: {v}" for k, v in fm.items()), "---", "", "# PB9100 — a record", ""]
@@ -215,6 +215,7 @@ def case_04_an_upstream_record_is_held_to_its_bar(expect):
         ("a claimed inventory row", {"inventory_rows": '["AR-1.1-1"]'}, "names `inventory_rows`"),
         ("a frontier model", {"frontier_model": "mythos"}, "names `frontier_model`"),
         ("no version", {"upstream_version": None}, "no `upstream_version`"),
+        ("no versions with the defect", {"upstream_in": None}, "has upstream_in None"),
         ("an unknown class", {"upstream_class": "bug"}, "upstream_class 'bug'"),
         ("an unknown status", {"upstream_status": "filed"}, "upstream_status 'filed'"),
         ("a 2023-only behaviour filed as a bug", {"upstream_edition": "2023"}, "feature request"),
@@ -227,6 +228,8 @@ def case_04_an_upstream_record_is_held_to_its_bar(expect):
         ("declined upstream and retired here", {"upstream_status": "declined", "upstream_ref": "t/2", "status": "retired"}, ""),
         ("withdrawn but open here", {"upstream_status": "withdrawn"}, "terminal exactly when"),
         ("withdrawn and retired here", {"upstream_status": "withdrawn", "status": "retired"}, ""),
+        ("fixed upstream in no named version", {"upstream_status": "fixed-upstream", "upstream_ref": "t/2", "status": "retired"},
+         "names no version without the defect"),
         ("withdrawn with a ticket", {"upstream_status": "withdrawn", "upstream_ref": "t/3", "status": "retired"},
          "is `withdrawn` but carries"),
         ("no observed result", {"section_2": None}, "no `## Observed result` section"),

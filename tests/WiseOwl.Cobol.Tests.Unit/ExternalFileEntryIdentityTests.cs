@@ -3,7 +3,6 @@
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding;
 using Xunit;
-using WiseOwl.Cobol.Editions;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -93,8 +92,8 @@ public sealed class ExternalFileEntryIdentityTests
     /// question the compile-time check asks of each pair and the run time asks of the fingerprint and the RECORD DELIMITER field.</summary>
     private static bool Agree(FileModel a, FileModel b)
     {
-        var x = FileEntryIdentity.Segments(a, EditionInfo.Latest);
-        var y = FileEntryIdentity.Segments(b, EditionInfo.Latest);
+        var x = FileEntryIdentity.Segments(a);
+        var y = FileEntryIdentity.Segments(b);
         return x.Count == y.Count && x.Zip(y).All(p => p.First.Agrees(p.Second));
     }
 
@@ -165,14 +164,14 @@ public sealed class ExternalFileEntryIdentityTests
     {
         var changed = Entry();
         change(changed);
-        Assert.True(FileEntryIdentity.Of(Entry(), EditionInfo.Latest) != FileEntryIdentity.Of(changed, EditionInfo.Latest),
-            $"§2023:12.4.5.3 GR1 {item}: an entry differing only in it has the same identity '{FileEntryIdentity.Of(changed, EditionInfo.Latest)}'");
+        Assert.True(FileEntryIdentity.Of(Entry()) != FileEntryIdentity.Of(changed),
+            $"§2023:12.4.5.3 GR1 {item}: an entry differing only in it has the same identity '{FileEntryIdentity.Of(changed)}'");
         Assert.False(Agree(Entry(), changed), $"§2023:12.4.5.3 GR1 {item}: an entry differing only in it agrees");
     }
 
     [Fact]
     public void Identical_entries_have_one_identity()
-        => Assert.Equal(FileEntryIdentity.Of(Entry(), EditionInfo.Latest), FileEntryIdentity.Of(Entry(), EditionInfo.Latest));
+        => Assert.Equal(FileEntryIdentity.Of(Entry()), FileEntryIdentity.Of(Entry()));
 
     [Fact]
     public void Key_level_collating_is_compared_by_key_position_not_clause_order()
@@ -181,7 +180,7 @@ public sealed class ExternalFileEntryIdentityTests
         // as two clauses in either order specify the same thing.
         var a = Entry(); a.KeyLevelCollating.Add(KeyClause("XK", "ALPHA1")); a.KeyLevelCollating.Add(KeyClause("XA", "ALPHA2"));
         var b = Entry(); b.KeyLevelCollating.Add(KeyClause("XA", "alpha2")); b.KeyLevelCollating.Add(KeyClause("XK", "alpha1"));
-        Assert.Equal(FileEntryIdentity.Of(a, EditionInfo.Latest), FileEntryIdentity.Of(b, EditionInfo.Latest));
+        Assert.Equal(FileEntryIdentity.Of(a), FileEntryIdentity.Of(b));
     }
 
     /// <summary>A SOURCE phrase as written, its operands unresolved (no record items in this model), so the
@@ -199,6 +198,6 @@ public sealed class ExternalFileEntryIdentityTests
         // specified (§2023:12.4.5.12.4 GR2), so XB XC and XC XB are different keys.
         var a = Entry(); a.RecordKeySource = Source("XK", "XB", "XC");
         var b = Entry(); b.RecordKeySource = Source("XK", "XC", "XB");
-        Assert.NotEqual(FileEntryIdentity.Of(a, EditionInfo.Latest), FileEntryIdentity.Of(b, EditionInfo.Latest));
+        Assert.NotEqual(FileEntryIdentity.Of(a), FileEntryIdentity.Of(b));
     }
 }

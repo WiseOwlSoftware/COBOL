@@ -32,13 +32,17 @@ internal static class CSharpTypeText
         _ => throw new InvalidOperationException($"the C# printer has no spelling for a {type.GetType().Name}"),
     };
 
-    private static string Runtime(TypeRef type)
+    /// <summary>The spelling of <paramref name="type"/> where no import is in force (the module's assembly attributes, which C# requires before the namespace that
+    /// holds the imports): a runtime or base-library type in full.</summary>
+    public static string BeforeImports(EmitType type) => type is RuntimeType r ? Runtime(r.Type, imported: false) : Of(type);
+
+    private static string Runtime(TypeRef type, bool imported = true)
     {
         string name = type.Name;
         int tick = name.IndexOf('`', StringComparison.Ordinal);
         if (tick >= 0) name = name[..tick];
         name = name.Replace('+', '.');
-        return type.Namespace == ImportedNamespace ? name : $"global::{(type.Namespace.Length == 0 ? "" : type.Namespace + ".")}{name}";
+        return imported && type.Namespace == ImportedNamespace ? name : $"global::{(type.Namespace.Length == 0 ? "" : type.Namespace + ".")}{name}";
     }
 
     private static string Generic(GenericInstance g)

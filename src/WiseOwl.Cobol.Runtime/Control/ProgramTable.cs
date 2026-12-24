@@ -148,7 +148,21 @@ public sealed class ProgramTable
     /// <param name="register">The module's private registrar body.</param>
     /// <param name="references">The registration member (<c>__CobolModule.EnsureRegistered</c>) of each module whose types the code names.</param>
     public void RegisterModule(string registrar, string runtimeVersion, int callAbi, Action register, Action[] references) =>
-        _catalog.RegisterModule(registrar, runtimeVersion, callAbi, register, references);
+        _catalog.RegisterModule(registrar, runtimeVersion, callAbi, register, references, signEncoding: null);
+
+    /// <summary>Register one compiled module that holds a numeric item whose operational sign shares a character position with a digit, as
+    /// <see cref="RegisterModule(string, string, int, Action, Action[])"/> does, once its sign encoding is the run unit's. The
+    /// items of one run unit are read in place by every element they reach (ISO §2023:14.2.3 GR8), so its modules store the sign in one
+    /// representation (<see cref="ModuleRepresentation"/>). A module that holds no such item registers without one and is
+    /// refused by none.</summary>
+    /// <param name="registrar">The module's registrar full name.</param>
+    /// <param name="runtimeVersion">The runtime version the module was compiled against.</param>
+    /// <param name="callAbi">The call ABI the module was compiled for.</param>
+    /// <param name="register">The module's private registrar body.</param>
+    /// <param name="references">The registration member of each module whose types the code names.</param>
+    /// <param name="signEncoding">The convention the module was compiled with (<c>--sign-encoding</c>).</param>
+    public void RegisterModule(string registrar, string runtimeVersion, int callAbi, Action register, Action[] references, SignEncoding signEncoding) =>
+        _catalog.RegisterModule(registrar, runtimeVersion, callAbi, register, references, signEncoding);
 
     /// <inheritdoc cref="ProgramCatalog.ModuleNotAvailable"/>
     internal Exception ModuleNotAvailable(int standIn) => _catalog.ModuleNotAvailable(standIn);
@@ -220,7 +234,7 @@ public sealed class ProgramTable
         // the run unit for and a host's boundary hands its activator (CallFromHost). Runtime-side so a fatal from ANY
         // runtime element reaches the surface, incl. a separately-compiled CALLed module (the settled SSOT §18.16
         // implementor choice).
-        catch (Exception e) when (EndsRunUnitAbnormally(e) || e is CobolCallException) { AbnormalTermination(e.Message); }
+        catch (Exception e) when (EndsRunUnitAbnormally(e) || e is CobolCallException) { AbnormalTermination(EndingText(e)); }
         finally
         {
             // §2023:14.6.11's runtime epilogue — item 2's implicit CLOSE of EVERY open file in the RUN UNIT (executed even
@@ -284,14 +298,8 @@ public sealed class ProgramTable
     private void AbnormalTermination(string message)
     {
         Console.Error.WriteLine(AbnormalTerminationReport(message));
-        _owner.ExitStatus = AbnormalTerminationStatus;
+        _owner.ExitStatus = RunUnit.ErrorTerminationStatus;
     }
-
-    /// <summary>The termination status of an abnormal run-unit termination (§2023:14.6.12): Annex A's ERROR ⇒ 1, the settled
-    /// §18.16 implementor choice — the run unit's <see cref="RunUnit.ExitStatus"/> (which <see cref="RunModule"/> delivers
-    /// as a standalone run unit's process exit code), and the
-    /// <see cref="RunUnitEndedException.ExitStatus"/> a host receives.</summary>
-    private const int AbnormalTerminationStatus = 1;
 
     /// <summary>The one wording of an abnormal run-unit termination's report, on stderr for a standalone run unit and as
     /// the <see cref="RunUnitEndedException"/> message for a host.</summary>
@@ -304,9 +312,17 @@ public sealed class ProgramTable
     /// unresumed fatal EC, §2023:14.6.13.1.3 GR7, or a runtime raise point such as a NULL BASED reference or an OO
     /// EC-OO-UNIVERSAL; <see cref="CobolImplementorFatalException"/> is an implementor-defined stop that raised NO
     /// exception condition (§2023:14.6.13.1.1 NOTE 3), which ends the run unit through the same boundary because a .NET stack
-    /// trace is not a diagnostic a COBOL programmer can act on. A <see cref="CobolCallException"/> is not one of them:
+    /// trace is not a diagnostic a COBOL programmer can act on. So does the CLR's report that code names what a deployed module does not have
+    /// (<see cref="CodeLoadFaults.IsAnotherVersion"/>). A <see cref="CobolCallException"/> is not one of them:
     /// each boundary decides it itself.</summary>
-    private static bool EndsRunUnitAbnormally(Exception e) => e is CobolFatalException or CobolImplementorFatalException;
+    private static bool EndsRunUnitAbnormally(Exception e) => e is CobolFatalException or CobolImplementorFatalException || CodeLoadFaults.IsAnotherVersion(e);
+
+    /// <summary>What the report of the ending <paramref name="e"/> says.</summary>
+    private static string EndingText(Exception e) => e is BadImageFormatException
+        ? $"the file of a module that is deployed is damaged, so its code cannot be executed ({CodeLoadFaults.FaultText(e)})"
+        : CodeLoadFaults.IsAnotherVersion(e)
+        ? $"a module that is deployed is not the one another module of the run unit was compiled with, so the code that names it cannot be executed ({CodeLoadFaults.FaultText(e)})"
+        : e.Message;
 
     /// <summary>
     /// Execute one CALL (ISO §2023:14.9.4.4): resolve <paramref name="name"/> from <paramref name="callerPath"/> per
@@ -396,11 +412,10 @@ public sealed class ProgramTable
         catch (Exception e) when (e is StopRun || EndsRunUnitAbnormally(e)) { ending = e; }
         if (ending is null) return;
         bool abnormal = ending is not StopRun;
-        long status = abnormal ? AbnormalTerminationStatus : _owner.ExitStatus;
         _owner.NoteEnding(ending);   // §2023:14.6.12's file-only ROLLBACK for an abnormal ending (RunUnit.Terminate)
         _owner.EndForHost();
-        throw new RunUnitEndedException(status, abnormal, abnormal
-            ? AbnormalTerminationReport(ending.Message)
+        throw new RunUnitEndedException(abnormal ? RunUnit.ErrorTerminationStatus : _owner.ExitStatus, abnormal, abnormal
+            ? AbnormalTerminationReport(EndingText(ending))
             : $"STOP RUN ended the run unit during the host's activation of '{ExternalizedNames.Form(name)}' (ISO §2023:14.9.42.4 GR6)");
     }
 
@@ -509,7 +524,13 @@ public sealed class ProgramTable
         bool transferred = false, returned = false, rangeTerminated = false;
         try
         {
-            inst.DescribeExternals();   // GR3e — pre-transfer; inside the try so the finally still balances
+            // GR3e — pre-transfer; inside the try so the finally still balances. An activating element that checks nothing leaves only the
+            // registration, which the run unit needs once: the descriptions are constants of the element.
+            if (activatingExternalMask != 0 || !n.ExternalsDescribed)
+            {
+                inst.DescribeExternals();
+                n.ExternalsDescribed = true;
+            }
             transferred = true;         // GR3g — control is transferred to the called program
             inst.Call(args, returning);
             returned = true;
@@ -521,6 +542,12 @@ public sealed class ProgramTable
             // here, the termination left before that pickup could run, and the staged condition was raised at the
             // activator's NEXT, unrelated activation. Every emitted activating site (CallEmitter.EmitActivationReturned, the one
             // tail of the CALL and INVOKE lanes) asks it after its pickup; the host boundary asks it below.
+        }
+        // The CLR compiles the program's statements where they are first executed, so what they name that a deployed module does not have is reported here, before the first of them:
+        // the program's code cannot be loaded, which is Create's answer.
+        catch (Exception e) when (transferred && CodeLoadFaults.IsAnotherVersion(e) && !CodeLoadFaults.HasStatements(inst.GetType()))
+        {
+            throw NotLoaded(n, e, notFoundEc, asFunction, rules);
         }
         // ⛔ A FILTER, NEVER A CATCH-AND-RETHROW. A catch block runs on top of the stack the condition
         // was thrown from, so a `throw;` inside it starts a NESTED dispatch there: a condition crossing N activation
@@ -573,16 +600,15 @@ public sealed class ProgramTable
     private static ICobolProgram Create(ProgramNode n, ICobolProgram? parent, string notFoundEc, bool function, CallSiteRules rules)
     {
         try { return n.Factory(parent); }
-        catch (Exception e) when (CodeLoadFaults.IsCodeLoadFailure(e))
-        {
-            throw new CobolCallException(
-                function
-                    ? $"FUNCTION '{n.Name}': the code of the user-defined function could not be loaded: {CodeLoadFaults.FaultText(e)} "
-                      + $"(ISO §2023:8.4.3.2.4 GR6b — {notFoundEc})"
-                    : $"CALL '{n.Name}': the code of the program could not be loaded: {CodeLoadFaults.FaultText(e)} ({rules.NotFound})",
-                notFoundEc);
-        }
+        catch (Exception e) when (CodeLoadFaults.IsCodeLoadFailure(e)) { throw NotLoaded(n, e, notFoundEc, function, rules); }
     }
+
+    private static CobolCallException NotLoaded(ProgramNode n, Exception e, string notFoundEc, bool function, CallSiteRules rules) => new(
+        function
+            ? $"FUNCTION '{n.Name}': the code of the user-defined function could not be loaded: {CodeLoadFaults.FaultText(e)} "
+              + $"(ISO §2023:8.4.3.2.4 GR6b — {notFoundEc})"
+            : $"CALL '{n.Name}': the code of the program could not be loaded: {CodeLoadFaults.FaultText(e)} ({rules.NotFound})",
+        notFoundEc);
 
     /// <summary>The end of an INITIAL program's activation — on return, or when the range of a terminated format 1 SORT
     /// that activated it ends (§2023:14.9.40.4 GR17) — whose activation always starts from a fresh instance,

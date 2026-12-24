@@ -23,8 +23,11 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// (§2023:8.4.6.4; §2023:11.3.3 SR2 for INHERITS): a class-specifier <c>CLASS BASE</c> requires "information in the
 /// external repository for the class" (§2023:12.3.8.3 SR6, and the implementation's own standard class is always
 /// there. How a specifier and that information choose the class "is implementor-defined" (§2023:12.3.8.4 GR6): a class
-/// DEFINED in the compilation group under the same name is the one the group's own specifiers mean, and the
-/// standard class answers only a name no definition of the group claims (<c>ObjectClassNames</c>).</para>
+/// DEFINED under the same name is the one the specifier means, whether the compilation group defines it or the external repository
+/// holds it, so a program means one class whether its units are compiled together or apart; the standard class answers only a name no
+/// program's definition claims (<c>ObjectClassNames</c>). Its IDENTITY, the externalized name a repository record and a run-time
+/// description name it by, is <see cref="BaseIdentity"/>, which no program's class can have (<see cref="ReservedIdentityPrefix"/>), so a
+/// record that names the standard class names it whatever class BASE a program defines beside it.</para>
 ///
 /// <para><b>What it is NOT.</b> It is never in <c>OoClassTable.Classes</c> — it has no source, binds no
 /// data and emits nothing — so every pass over the group's definitions is unaffected. It is reached only through
@@ -38,9 +41,18 @@ public static class OoStandardClasses
     /// <summary>The name of the standard class (§2023:16.1). Case-insensitive like every class-name (§2023:8.3.2.2).</summary>
     public const string BaseName = "BASE";
 
+    /// <summary>The namespace of the standard class's runtime types, which begins the externalized name of each of the standard's own class and
+    /// interfaces and of no other: the implementor defines "the formation and mapping rules" of an externalized name (§2023:8.3.2.2), and
+    /// this one's refuse the prefix to a CLASS-ID and an INTERFACE-ID (<c>OoClassTableBuilder</c>; DOC-A.1-68).</summary>
+    public const string ReservedIdentityPrefix = "WiseOwl.Cobol.Runtime.";
+
+    /// <summary>The standard class's identity (<see cref="OoClassSymbol.ExternalizedName"/>): what a class-specifier's
+    /// <c>AS "WiseOwl.Cobol.Runtime.BASE"</c>, a repository record and a run-time description name it by.</summary>
+    public const string BaseIdentity = ReservedIdentityPrefix + BaseName;
+
     /// <summary>The runtime type of BASE's objects by its full name, as an imported class's is (<c>NamingConvention.ImportedTypeName</c>):
     /// a class the group defines under the name BASE has the emitted name <c>BASE</c>, and is another type.</summary>
-    public const string BaseClrName = "global::WiseOwl.Cobol.Runtime." + BaseName;
+    public const string BaseClrName = "global::" + BaseIdentity;
 
     /// <summary>The runtime type of BASE's factory object, <c>WiseOwl.Cobol.Runtime.__FACTORY_BASE</c> — the emitted-type
     /// convention's name for <see cref="BaseClrName"/>, never a second spelling of it.</summary>
@@ -102,17 +114,21 @@ public static class OoStandardClasses
     /// and a symbol shared across compilations would carry one group's facts into the next.</summary>
     public static OoClassSymbol BuildBase()
     {
-        var cls = new OoClassSymbol(BaseName, BaseClrName, OoSymbolOrigin.Standard);
+        var cls = new OoClassSymbol(Oo.OoClassTable.ImportedKey(BaseIdentity), BaseClrName, OoSymbolOrigin.Standard)
+        {
+            WrittenName = BaseName,
+            ExternalizedName = BaseIdentity,
+        };
 
         // §2023:16.2 BaseFactoryInterface: `Method-id. New. … 01 outObject usage object reference active-class.
         // Procedure division returning outObject.` No formal parameters.
         cls.TryAddFactoryMethod(Standard(cls, NewMethodName, StandardMethod.New, factory: true,
-            returning: ObjectRefDescriptor.ActiveClass(BaseName, factory: false), returningName: "outObject"));
+            returning: cls.ActiveClass(factory: false), returningName: "outObject"));
 
         // §2023:16.2 BaseInterface: `Method-id. FactoryObject. … 01 outFactory usage object reference factory of
         // active-class. Procedure division returning outFactory.` No formal parameters.
         cls.TryAddMethod(Standard(cls, FactoryObjectMethodName, StandardMethod.FactoryObject, factory: false,
-            returning: ObjectRefDescriptor.ActiveClass(BaseName, factory: true), returningName: "outFactory"));
+            returning: cls.ActiveClass(factory: true), returningName: "outFactory"));
         cls.FactoryImplements.Add(BuildInterface(BaseFactoryInterfaceName, BaseFactoryInterfaceClrName, cls.FactoryMethods));
         cls.Implements.Add(BuildInterface(BaseInterfaceName, BaseInterfaceClrName, cls.Methods));
         return cls;
@@ -124,10 +140,11 @@ public static class OoStandardClasses
     /// never taken for it.</summary>
     private static OoInterfaceSymbol BuildInterface(string name, string clrName, IReadOnlyList<OoMethodSymbol> methods)
     {
-        var iface = new OoInterfaceSymbol(Oo.OoClassTable.ImportedInterfaceKey(name), clrName, OoSymbolOrigin.Standard)
+        string identity = ReservedIdentityPrefix + name;
+        var iface = new OoInterfaceSymbol(Oo.OoClassTable.ImportedInterfaceKey(identity), clrName, OoSymbolOrigin.Standard)
         {
             WrittenName = name,
-            ExternalizedName = name,
+            ExternalizedName = identity,
         };
         foreach (var m in methods)
             // A prototype has no owner and is no implementation: a call through the interface is an ordinary interface call.

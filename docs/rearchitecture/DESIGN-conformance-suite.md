@@ -57,7 +57,7 @@ version." And: "Fuzz generation is random and we want a comprehensive ISO spec t
 | 11 | NIST-85's 17 FIPS subset-flagging programs (177 "NON-CONFORMING STANDARD" flags; FIPS PUB 21-1, a US federal layer with no ISO text) are outside the suite: the NIST map lists them as excluded with that reason, and "subsumes NIST-85" means all of NIST's ISO-language tests | §6.3 |
 | 12 | WiseOwl implements the Communication facility at 85 and 2002 (NIST's CM module), so the suites can witness it; its current refusal gets a kb/Work note | §3.5, §6.3 |
 | 13 | Intake programs (fuzz, vetting and report repros) are committed as source material holding provenance only; their target rows and status live in their kb/Work notes | §6.2 |
-| 14 | The portable 2014 suite places the four 2014 edges the 2014 text decides: the PICTURE character-string of 63 characters (§2014:13.18.40.2 SR4; §2014:E.3 item 19), the endianness-phrase and encoding-phrase of the USAGE clause (§2014:13.18.60.1), the FLOAT-BINARY clause (§2014:11.9.7) and the FLOAT-DECIMAL clause (§2014:11.9.8) of the OPTIONS paragraph. The last three are processor-dependent at 2014 (§2014:A.3 items 6, 7, 12, 14 and 15), so a test of one names its element of that list in `requires`: `2014-A.3-6` (§3.1) | §3.5 |
+| 14 | The portable 2014 suite places the four 2014 edges the 2014 text decides: the PICTURE character-string of 63 characters (§2014:13.18.40.2 SR4; §2014:E.3 item 19), the endianness-phrase and encoding-phrase of the USAGE clause (§2014:13.18.60.1), the FLOAT-BINARY clause (§2014:11.9.7) and the FLOAT-DECIMAL clause (§2014:11.9.8) of the OPTIONS paragraph. The last three are processor-dependent at 2014 (§2014:A.3 items 6, 7, 12, 14 and 15), so a test of one names it in `requires` by its 2023 name: `A.3-12` for the FLOAT-BINARY clause (§3.1) | §3.5 |
 | 15 | The pilot (S3) runs after S5-S8 and before the coverage-point catalog, and sets its scope. **Superseded by revision 4** (kb/Work PB6046): the pilot runs after Stage 0's measurements, which include the 1985 point catalog | §8 |
 | 16 | The tool slices (generator, point extractor, NIST crosswalk) may start now as pilot work; the GAP rise they cause is reported as newly measured scope, not regression | §4.1, §8 |
 | 17 | Fewer files: "We should reduce the number of files in the test suites by colocating closely related COBOL features in the same source file." The unit of the tree is a case file holding the tests of closely related features | §3-§6, §9, §13 |
@@ -204,7 +204,7 @@ The file block holds one field, `source-format` (`fixed` or `free`, required; fi
 | `rules` | The inventory rows witnessed. A rule of an older HELD edition is its own catalog's id (`1985-GR-VI.6.18.4-3`), its band that edition alone, filed in its own clause (§3.5); a rule 2023 lacks of an edition not yet held has a qualified id (`GR-A.2.5.3-4@2002`); a facility no held text describes is `construct:<id>` (§3.5). `[]` only in `_unassigned/`. Format points are read from the parse, never written here (§3.4) |
 | `accept` | Editions at which the test compiles and runs with its section equal to its expected section. `{from: <edition>}` means that edition and every later one, so a new edition inherits the test |
 | `constructs` | The `constructs/` rows the test uses incidentally whose window is not every edition; each accepted edition lies inside each window. The constructs of its rules come from their facilities (§3.5) |
-| `requires` | Optional or processor-dependent elements needed. A name is one of three forms. (1) An element of the newest edition's lists: `A.4.<n>` for an optional module (§2023:A.4) or `A.3-<n>` for a processor-dependent element (§2023:A.3). It also stands for the same element at each older edition whose own list has it (`annex-elements.json` maps each older element to its 2023 one, or to none), so A.4.7 is file sharing and record locking at 2002 too; at an edition whose list lacks it nothing is required, because the element is mandatory there (RESUME at 2002). (2) An element of an older edition's own list, prefixed with the edition: `2014-A.3-<n>` and `2014-A.4.<n>` (§2014:A.3, §2014:A.4), `2002-B.3-<n>` (§2002:B.3; the 2002 text lists no optional modules). A test that no 2023 suite judges (neither accepted nor flagged there) names its editions' own elements, one name for each edition whose list has the element; an element 2023 does not list (`2014-A.4.2` ARITHMETIC IS STANDARD, `2002-B.3-9` PADDING CHARACTER, `2002-B.3-22` SEND ADVANCING) has no other name. `harness/annex_elements.py` reads the four lists from the transcriptions and is the one owner of the names; each edition's manifest carries the name a profile claims, the 2023 one where there is one. (3) The id of a `tests/version-matrix/constructs/` row whose `optionalIn` lists the editions where its element is optional, for an element the 2023 annexes do not name (`communication-facility-removed-2014`, `optionalIn` [85, 2002]: the 1985 Communication module and the 2002 communications facility, both optional). The generator refuses any other name, a 2023 name in a test no 2023 suite judges, an older edition's name in a test not judged at that edition or where the 2023 name is the one to write, and a construct row named by a test accepted at an edition outside its `optionalIn`. A profile not claiming the name (its `modules`, `elements` or `constructs`) gets NOT APPLICABLE. The detection of exception conditions, `A.3-46` (`2014-A.3-40`), has a rule of its own, below the table |
+| `requires` | Every optional or processor-dependent element the program uses, also one it uses only incidentally. An element has one name in every header: its 2023 annex name, `A.4.<n>` for an optional module or `A.3-<n>` for a processor-dependent element (`generate.annex_names`), or, for an element the 2023 annexes do not name, the id of its `tests/version-matrix/constructs/` row, whose `optionalIn` lists the editions where it is optional or hardware-dependent (`communication-facility-removed-2014`, `optionalIn` [85, 2002]). `requires.ANNEX` maps each 2023 name to the item of each older edition that makes the element optional or processor-dependent, `requires.OLDER_ONLY` gives the row of each 2002 and 2014 item 2023 does not have, and a name applies at those editions only: RESUME (A.4.12) is optional from 2014 and required at 2002, so a test accepted at both needs the claim at 2014 and none at 2002, and the manifest entry of an edition lists only the names that apply there. A profile not claiming such a name (its `modules`, `elements` or `constructs`) gets NOT APPLICABLE. `harness/requires.py` reads each element from the program's tokens, and `requires.py --apply` writes the missing names into the headers. The generator refuses a test that uses an element it does not state, a name that applies at none of the test's editions, and any other name. An element no syntax shows (A.3-5, -7, -11, -24, -38, -42, -44, -45) is the author's to state, and A.3-46 follows the rule below the table |
 | `implementor-defined` | A.1 items whose enumerated value the output depends on (§3.3) |
 | `files` | Copybooks, data files and other units the test needs, beside the case file |
 | `libraries` | `{<library-name>: [<text>, ...], ...}`: the named COBOL libraries a COPY statement's OF or IN phrase names (§1985:XII.2.2), each with the library texts it holds. Which libraries are available during a compilation is a specification outside the source program (§1985:I.1.5.2.4), the way the default library is the harness's, so a portable test declares them: the standard gives a library-name no implementor-defined meaning (§1985:XII.2.3 SR1 says when a text-name is qualified; the Implementor-Defined Language Element List, §1985:p.XVII-87, holds no COPY item). Each text lies in a folder of the library's name beside the test (`<library-name>/<text>`) and is a `files` entry of the test; every adapter maps a library to that folder of its working directory (the WiseOwl `COPY ... OF library` finds the library in the folder, and `cobc -I .` does likewise, measured on 3.2.0). A library-name is a word of letters, digits and hyphens, at most 30 characters; a text is a file name; a COPY whose OF or IN names a library the test does not declare, or whose text the named library does not hold, is refused, as is an unqualified COPY of a text only a named library holds |
@@ -218,7 +218,7 @@ The file block holds one field, `source-format` (`fixed` or `free`, required; fi
 
 A flagged test has no block of its own: it is one line of its file's `<file>.flagged.jsonl` (§3.2).
 
-**The detection of exception conditions** (`A.3-46`; `2014-A.3-40`; kb/Work PB9158). "The ability to detect any specific level-3
+**The detection of exception conditions** (`A.3-46`; kb/Work PB9158). "The ability to detect any specific level-3
 exception condition is dependent on the ability of the processor to detect that level-3 exception condition" (§2023:A.3 item 46,
 §2014:A.3 item 40), and no clause names a condition that every implementation detects. A portable test that runs at 2014 or 2023
 and whose expected result needs a condition to be detected through checking names the element. Checking is enabled by `>>TURN ...
@@ -239,18 +239,16 @@ These need no detection and are not named for:
 
 `requires.py` reads from the program text the conditions it enables checking for, without those of the first two items
 (`checked`). The text does not show whether a condition then exists, so `generate.py` refuses a cleared test that enables such
-checking and neither names the element nor stands in `conformance-suite/harness/conditions-not-detected.json`, which lists tests under
+checking, runs at 2014 or 2023, and neither names the element nor stands in `conformance-suite/harness/conditions-not-detected.json`, which lists tests under
 the reason why their result needs no detection. It refuses an entry of a test that names the element, enables no such checking,
 or does not exist.
 
-**A cleared test names each element its program text uses**, because "An implementation shall accept the syntax and provide the
+**A test names each element its program text uses**, because "An implementation shall accept the syntax and provide the
 functionality for an optional element only when support for that language element is claimed by the implementor" (§2023:A.4.1).
-`requires.py` finds an element by its syntax (`needs`), and `generate.py` refuses a cleared test of `cases/` that uses one it does not
+`requires.py` finds an element by its syntax (`needs`), and `generate.py` refuses a test of `cases/` that uses one it does not
 name. A flagged test names them too: "Any associated syntax rules, general rules, other rules, exception conditions, and I-O status
-values are also optional" (§2023:A.4.1), and a compiler without the element does not accept the test's control.
-`conformance-suite/harness/requires-baseline.json` lists the cleared tests that do not name every element yet, each with the names it
-omits. An entry that is not exactly what the test omits is refused, so the list only shrinks; `requires.py --prune-baseline` takes out
-what the tests name by now, and with `--apply` writes the names into the headers first. An element no syntax shows is the author's to name (`requires.py` lists them).
+values are also optional" (§2023:A.4.1), and a compiler without the element does not accept the test's control. A word the program
+defines is a name wherever it stands, never an element's word.
 
 ### 3.2 Tests a compiler must diagnose
 
@@ -495,8 +493,9 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   `SUITE-OTHER-LC-` placeholder and shows first that the two results differ, which is what the adapter promises of it. No edition
   requires two locales that differ in a category, so a compiler that has none leaves that name out (GnuCOBOL's `C` and `C.UTF-8`). Before a compile, both runners stage the test's source with every whole word of
   its program text that is a placeholder (case ignored; never part of a longer word, a literal, a comment line or a floating
-  comment) replaced by the adapter's name: `run.py`'s `stage` through `implementor_names.substitute`, on the bytes read as
-  Latin-1 so no other byte changes, and `ConformanceSuiteRunner`'s `Stage` through `SuiteImplementorNames.Substitute`. The fixed form's
+  comment) replaced by the adapter's name: `run.py`'s `stage` through `implementor_names.staged`, on the bytes read as
+  Latin-1 so no other byte changes, and `ConformanceSuiteRunner`'s `Stage` through `SuiteSource` (`tests/_shared`), which substitutes the same way (`SuiteImplementorNames`).
+  Whatever else compiles or parses a test's program reads it through one of the two: a C# test through `SuiteSource`, a script (`run_probe.py`, `lineage_reads.py`) through `staged`. The fixed form's
   sequence number area, indicator area and the columns past 72 are kept, and a name that would carry program text past
   column 72 is the harness's refusal (NO VERDICT), never a moved margin; a declared name that is the placeholder stages the
   bytes unchanged, as WiseOwl's and GnuCOBOL's adapters do for `SUITE-COMPUTER`. The rule exists in the two languages by nature, both reading one fixture (`harness/implementor-names-fixture.json`). A library text is copied as it is, so a placeholder is
@@ -1061,8 +1060,9 @@ conformance-suite/
   adapters/<compiler>.json      compile, run, flag and conformance commands, the driver as entry, edition map (§5)
   baselines/<compiler>/<edition>/<test id>.json     the compiler's recorded verdict of one test at one edition (§5)
   measurements/<compiler>/<edition>/<test id>.json  the compiler's verdict of one test an edition's catalog rows name, and a
-                                failure's bucket and cause (§5)
-  measurements/<compiler>/record.json  the version line of the compiler measured and the editions whose record is complete (§5)
+                                failure's bucket, cause and upstream records, for every version measured (§5)
+  measurements/<compiler>/record.json  the version line of the compiler measured, the editions whose record is complete, and
+                                per version and edition the most failures with no cause or no link (§5)
   harness/                      the generator, its sibling modules, the runner
   wiseowl/diagnostics/<file>.jsonl  WiseOwl's diagnoses, one line per test (§3.2)
   wiseowl/points/<test id>.json points WiseOwl's parse credits, per test and accepted edition, as catalog point numbers, with
@@ -1094,8 +1094,8 @@ tests/nist/crosswalk/<program>.json    each NIST-85 program's units and disposit
   that names a file, its one reader and its one writer are `config.py`'s (`sidecar_name`, `load_sidecars`,
   `write_sidecars`, and `load_editions` and `write_editions` for a record per edition); the writer rewrites a file only
   when its entry changes. What is not a test's entry is derived or kept apart: each status read names the reading that
-  made it (a merge cannot mix two readings unseen), and the measurement's version line and its complete editions are
-  `measurements/<compiler>/record.json`, which `record` rewrites only when either changes. A summary every slice rewrites
+  made it (a merge cannot mix two readings unseen), and the measurement's version line, its complete editions and its
+  falling counts (§5) are `measurements/<compiler>/record.json`, which is rewritten only when one of them changes. A summary every slice rewrites
   (a count, a digest of the whole) is no part of a record. Each record's
   directory is one object per file, and no JSON file under `conformance-suite/` but the generated suites holds the
   entries of two tests. A branch that still writes a record's single file meets its directory at its merge of main; §8
@@ -1135,8 +1135,8 @@ tests/nist/crosswalk/<program>.json    each NIST-85 program's units and disposit
   WiseOwl diagnosis; an accepted test that displays nothing; a literal beginning `*TEST `; an undeclared COPY (a COPY
   in an 85 comment-entry is part of the comment-entry, §1985:XII.2.3 SR10, and is none) or file,
   an output section naming no test of the file or equal to the section it narrows, an unknown field, a block in the
-  other form; a `requires` name that is no element of an edition's lists (§3.1) or optional construct row, a name of an edition the test is not judged at, or a construct row
-  named outside its `optionalIn`; a lint violation in a suite test or a
+  other form; an optional or processor-dependent element the program uses and `requires` does not state (`requires.omitted`),
+  a `requires` name that is no annex name or optional construct row, or one that applies at no edition of the test; a lint violation in a suite test or a
   driver; a `wiseowl/` line naming no test of its file, a code `DiagnosticCatalog` lacks, an accepted edition recorded
   without a warning severity, or a points entry naming an unknown point or edition; a file under the removed
   `tests/conformance/`.
@@ -1208,21 +1208,29 @@ kb/Conformance burn-down, whose ledger page is the owner's, so a new section the
   `conformance` tests are NOT APPLICABLE); how a diagnostic's file and line are read; ASSIGN mapping; file-name limits;
   crash exit codes; the edition map; the names the implementor supplies (`implementor-names`, required, each entry optional:
   the name the harness writes over a test's placeholder, §3.3); how
-  its compile command makes a group's driver the entry (§3; S3 verifies it on both compilers). GnuCOBOL: `cobc -std={std} -fformat={source-format} -x -I . -o {program} {source}`, `{85: cobol85,
+  its compile command makes a group's driver the entry (§3; S3 verifies it on both compilers). GnuCOBOL: `cobc -std={std} -fformat={source-format} {edition-options} -x -I . -o {program} {source}`, `{85: cobol85,
   2002: cobol2002, 2014: cobol2014, 2023: cobol2014}` (cobc 3.2 has no 2023 dialect, so 2023 runs at the standard dialect
   nearest the 2023 text, and a 2023 facility cobc lacks is a measured FAIL whose cause cites the 2023 text), base names of at
-  most 31 characters. Its flag command enables every mechanism
-  the kinds need: at `-std=cobol85 -fsyntax-only` cobc is silent on ALTER until its archaic and obsolete warnings are
-  on. A compiler needing more (IBM's batch jobs) supplies a Python hook with the same operations; a hook operation that
+  most 31 characters. Its flag command enables the
+  mechanism its tests need: `-Wall` without the archaic and obsolete warnings and without `-Wextra`, since every flagged test is
+  of a violation and a warning about legal source at the same line would pass for its report (a test of another kind needs
+  them: at `-std=cobol85` cobc is silent on ALTER until they are on). **A compiler gets the options the standard needs.** Where a facility an edition requires stays off until the
+  user asks for it, the adapter asks: with an environment variable (`environment`: cobc's object time switch of 1985,
+  `COB_SET_DEBUG`) or with arguments of that edition (`edition-options`, which replace the `{edition-options}` argument of the
+  compile and flag commands). It never sets one that relaxes a check, and its comment names each option, the clause that needs it
+  and that it is the user's choice, not part of `-std`. A compiler needing more (IBM's batch jobs) supplies a Python hook with the same operations; a hook operation that
   returns None declines that one operation, which the adapter's own command then performs. Shipped: WiseOwl and
   GnuCOBOL; IBM Enterprise COBOL and Rocket Visual COBOL documented. `harness/config.py` is the one loader and validator
   of adapters, profiles and baselines, and `generate.py --check` checks each against what only the repository knows.
-- **A profile is evidence, not assertion.** Each claimed A.4 module and A.3 element carries its evidence, under the name §3.1 gives it: the 2023 name, or the older edition's own for an element 2023 does not list. WiseOwl's are
+- **A profile is evidence, not assertion.** Each claimed A.4 module and A.3 element carries its evidence, under the name §3.1 gives it: the 2023 name, or the construct row (`constructs`) of an element 2023 does not list. WiseOwl's are
   the rows `docs/CONFORMANCE.md` §5 and §2 dispose Claimed or Partial, held there and its A.1 values to §7 by DOC AUDITS
-  (`scripts/docchecks/register.py`); GnuCOBOL's were measured on cobc 3.2.0 and S3 verifies them. A profile's
+  (`scripts/docchecks/register.py`); GnuCOBOL's were measured on cobc 3.2.0 and S3 verifies them. What only another version
+  of the compiler provides stands under its release line in `versions` (cobc 3.3 and 4.0 order an indexed file by a key's
+  COLLATING SEQUENCE, 3.2.0 does not), and `run.py --version` and `measurements.misapplied` read it for that version. A profile's
   `constructs` claims the optional construct rows (§3.1 `requires`) with the same evidence: WiseOwl claims the
-  communication facility (kb/Work PB4677); GnuCOBOL claims none, since cobc refuses a COMMUNICATION SECTION at
-  `-std=cobol85` ("not implemented") and at `-std=cobol2002`, so its tests are NOT APPLICABLE to it, not its failures. A profile states
+  communication facility (kb/Work PB4677) and every other row; GnuCOBOL claims the rows cobc 3.2.0 translates and runs (the
+  Segmentation, Debug and Intrinsic Function modules, MULTIPLE FILE TAPE, PADDING CHARACTER) and not the communication
+  facility, OPEN REVERSED or ARITHMETIC IS STANDARD, which it does not implement, so their tests are NOT APPLICABLE to it. A profile states
   each enumerating A.1 item's value and its extra reserved words per edition (GnuCOBOL's: what `cobc --list-reserved`
   lists beyond `reserved-words.json`).
 - **Each program runs in its own fresh directory** with its tests' declared files and stdin closed, or fed the file the
@@ -1281,10 +1289,34 @@ kb/Conformance burn-down, whose ledger page is the owner's, so a new section the
   that accepts the edition and whose header names a row of that edition's own text (at 2002 and 2023, every test of `cases/` accepted or flagged there, `measurements.WHOLE_POPULATION`: GnuCOBOL at 2002 is 3,205 tests; GnuCOBOL at 85: 2,150 tests, cobc 3.2.0, PASS 1,592, FAIL 535,
   NOT APPLICABLE 9, NO VERDICT 14) and, for each FAIL and NO VERDICT, a bucket and a cause. The bucket is mechanical (a
   compile failure's first diagnostic, an output difference's clause folder, a hang, a crash); the cause is the adjudication,
-  one of `gnucobol-nonconformance` (with its citation of the edition's own text: `§1985:` or `§1989:` at 85, `§2002:` at 2002, `§2023:` at 2023), `non-portable-test`, `wiseowl-expectation-defect`, or
+  one of `gnucobol-nonconformance` (with its citation of the edition's own text: `§1985:` or `§1989:` at 85, `§2002:` at 2002, `§2023:` at 2023), `gnucobol-edition-unclaimed` (cited alike: a facility new in 2023, which no mode of the compiler claims: a feature request and no defect), `non-portable-test`, `wiseowl-expectation-defect`, or
   `unclassified` until it is decided. A cause is set per test from that test's own diff, re-run on the compiler and read
   against the rule the test names; a `gnucobol-nonconformance` cites the rule the compiler's output breaks, checked with
-  `cite.py --check`. GnuCOBOL at 85 has none left unclassified, and none is a wiseowl-expectation-defect.
+  `cite.py --check`.
+  **The link to the upstream register.** A failure of either of the first two causes names the `kb/Work` notes of kind
+  `upstream` it shows, `"defects": ["PB<number>", ...]`: one note is one defect or missing feature of the compiler, and many
+  tests show it. A failure that shows a defect and a 2023 request is a nonconformance.
+  Failures of the second cause are counted apart from the nonconformances (`work.py upstream`). The link is part of the test's adjudication,
+  so a renamed test carries it and `record` keeps it while the bucket is the same. The generator reads no `kb/` file: it checks the
+  link's shape, and `work.py check` (`scripts/spec/work_upstream.py`) refuses a link to a note that does not exist, is no upstream
+  record of this compiler, is withdrawn, or does not have the defect in a version that shows the failure. A failure with no cause,
+  or the compiler's with no link, is OWED. `record.json` holds for each edition the most that may be owed: `generate.py --check`
+  refuses more, so a new failure arrives categorized and linked, and only `measurements.py owed --lower` changes the count, down.
+  A recorded verdict that disagrees with the test's header and the profile on whether the test applies is out of date
+  (`measurements.misapplied`): the tree is RED until the test is run again.
+  `work.py upstream` gives for each record the tests that show it, and in one line how many defects are known and how many
+  are not reported.
+  **Several versions of one compiler.** The record's own version is the release every change is measured on. Another version
+  (`3.3-dev r5751`, `4.0-dev r<revision>`) is measured with `measure_version.py --version V --install DIR`, whole or in parts,
+  and stands in the same files: `"versions": {V: {"verdict", "bucket"}}`. A judgement belongs to a test and a bucket, so versions
+  that fail alike share it and it is made once; `"judged"` holds that of a bucket the record's own version does not show. The
+  header holds for each version its counts and the editions it is completely measured at (`complete`): until its first
+  measurement of an edition is complete, a part that measures more tests adds what they owe, and from then on the count only
+  falls. `work.py upstream` says which versions are not complete. A test with no entry was not measured on that version; `bring_current.py` drops the entries of a test whose program changed. Each
+  version has its own counts, and `work.py upstream` answers for each how many defects are still there and unreported. An
+  upstream record names the versions with and without its defect (`upstream_in`, `upstream_not_in`).
+  **Judging in bulk.** `python scripts/spec/upstream_verdicts.py DIR` applies the verdict files of several judges together: it
+  sets causes and links and writes one record for each new defect, or refuses the whole set and names every gap.
   A population is wider than the edition's suite: a test clears into the suite only once its verdict is recorded (§8
   Stage 2). `run.py --population` runs every `cases/` test the wiseowl manifest holds at each chosen edition, cleared or
   not, and `record` keeps the population of what that run gives.
@@ -1300,7 +1332,7 @@ kb/Conformance burn-down, whose ledger page is the owner's, so a new section the
   which the later one resolves by re-running that test (§8). `harness/measurements.py record` writes the tests' files
   from `run.py`'s `results.json` (a whole run is fine: `select` takes the edition's population out of it and counts the rest as set aside; keeping a cause already adjudicated for the same bucket) and the cleared tests' verdicts
   into the baseline; `generate.py --check` reports a measurement naming a test of no population as stale (`measurements.stale_records`, as a baseline's), and a suite test whose recorded verdict its baseline does not carry (no entry, or another verdict: `measurements.unbaselined_verdicts`) as stale against the baseline file, and refuses a failure with no bucket
-  or cause, a cause outside the three and a citation off its own edition's text. An edition's records may join runs over
+  or cause, a cause outside the list above and a citation off its own edition's text. An edition's records may join runs over
   an unchanged tree: the 85 records hold one whole run's 1,624 tests and a run of the 138 tests the header repair added
   to the population; a changed test's record is stale until `record` is run again. A run of some
   tests re-measures those and keeps every other recorded verdict (a test that left the population goes), so a clearing that

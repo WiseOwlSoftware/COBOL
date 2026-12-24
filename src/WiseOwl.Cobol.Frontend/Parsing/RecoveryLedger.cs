@@ -49,12 +49,42 @@ internal sealed class RecoveryLedger
     {
         // Only a terminator no open statement owns (hint 13's test): one an open statement takes is that statement's, and
         // a fault reported at it (the empty block it ends, COBOL2072) is that statement's own.
-        if (_left.Count == 0 || ParseErrorDiagnoses.UnownedScopeTerminator(at.Token.Type, at.OpenRules()) is not { } terminator)
+        if ((_left.Count == 0 && _unclosed.Count == 0) || ParseErrorDiagnoses.UnownedScopeTerminator(at.Token.Type, at.OpenRules()) is not { } terminator)
             return false;
-        if (!TakenByALeftStatement(recognizer, at.Token, left => terminator.Statements.Contains(recognizer.RuleNames[left.Rule]), consume: true, out _))
+        if (!TakenByALeftStatement(recognizer, at.Token, left => terminator.Statements.Contains(recognizer.RuleNames[left.Rule]), consume: true, out _)
+            && !ClosesAStatementReportedUnclosed(recognizer, at.Token.Type))
             return false;
         SuppressedTerminator = at.Token.TokenIndex;
         return true;
+    }
+
+    /// <summary>The statements reported as not closed before the separator period that ends their sentence (COBOL2996): the terminator
+    /// each lacked, and the paragraph or section it stands in.</summary>
+    private readonly List<(int Terminator, RuleContext? Paragraph)> _unclosed = [];
+
+    /// <summary>Records that <paramref name="statement"/> was reported to lack the terminator <paramref name="word"/>.</summary>
+    public void NoteUnclosed(ParserRuleContext statement, string word)
+        => _unclosed.Add((ParserGrammarFacts.ScopeTerminators.First(t => t.Value.Word == word).Key, ParagraphAround(statement)));
+
+    /// <summary>Is a terminator of type <paramref name="terminator"/>, which no open statement owns, the one a statement of the same
+    /// paragraph was reported to lack? <c>PERFORM 3 TIMES ADD 1 TO A. DISPLAY A END-PERFORM.</c> has one fault, the period
+    /// inside the PERFORM; its END-PERFORM is written, after the period that ended the statement's scope
+    /// (§2023:14.5.3.3 GR1), and is no second fault.</summary>
+    private bool ClosesAStatementReportedUnclosed(Parser recognizer, int terminator)
+    {
+        int at = _unclosed.FindLastIndex(u => u.Terminator == terminator && ReferenceEquals(u.Paragraph, ParagraphAround(recognizer.Context)));
+        if (at < 0) return false;
+        _unclosed.RemoveAt(at);
+        return true;
+    }
+
+    /// <summary>The paragraph, section or procedure division that holds the sentence of <paramref name="context"/>.</summary>
+    private static RuleContext? ParagraphAround(RuleContext? context)
+    {
+        while (context is not null && context.RuleIndex is not (CobolParserCore.RULE_paragraphDefinition or CobolParserCore.RULE_sectionDefinition
+                   or CobolParserCore.RULE_declarativePart or CobolParserCore.RULE_procedureDivision))
+            context = context.Parent;
+        return context;
     }
 
     /// <summary>⛔ THE TERMINATOR OF A LEFT STATEMENT IS ITS OWN WHERE AN OLDER OPEN STATEMENT'S OPTIONAL TERMINATOR WOULD

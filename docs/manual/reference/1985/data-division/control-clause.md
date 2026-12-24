@@ -76,8 +76,12 @@ not a control break (**D-RW-NEXT-GROUP-SUM-SIZE-CONTROL**, item c).
 ## Editions
 
 <!-- generated:editions -->
-Of this entry's 8 rule(s), ISO/IEC 1989:2023 keeps 8 as they are, changes 0 and removes 0.
+Of this entry's 8 rule(s), ISO/IEC 1989:2023 keeps 7 as they are, changes 1 and removes 0.
 The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+
+### Changed in 2023
+
+- [§1985:XIII.3.7.3 SR2](../../../../standard/1985/section-xiii/#xiii-3-7-3-sr2): [§1985:XIII.3.7.3 SR2](../../../../standard/1985/section-xiii/#xiii-3-7-3-sr2): 'Each recurrence of data-name-1 must identify a different data item.' [§2023:13.18.16.3 SR6](../../../../standard/2023/clause-13-18-16/#13-18-16-3-sr6) asks that data-name-1 be unique in a CONTROL clause and lets two instances 'refer to the same physical data item or to overlapping data items'. So CONTROLS ARE WS-B R66 with 66 R66 RENAMES WS-B, two names of one data item, is refused at 85 and legal from 2002; one name written twice is refused by both. Now [§2023:13.18.16.3 SR6](../../../../standard/2023/clause-13-18-16/#13-18-16-3-sr6).
 <!-- /generated:editions -->
 
 ## Examples

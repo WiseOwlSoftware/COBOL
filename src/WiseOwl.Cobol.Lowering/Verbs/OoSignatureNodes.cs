@@ -57,17 +57,27 @@ internal static class OoSignatureNodes
     public static (EmitType Type, Nullability Nullability) Return(OoMethodSymbol m) =>
         ReturnProjection(m) is var type && type is NullableType nullable ? (nullable.Inner, Nullability.Nullable) : (type, Nullability.Oblivious);
 
-    /// <summary>The abstract slot of <paramref name="m"/> an interface states: the signature of <paramref name="typed"/> (the method itself, or the root of its override chain whose
-    /// return type the interface member takes), public, no body.</summary>
-    public static MethodDecl Abstract(EmitBuilder b, OoMethodSymbol m, OoMethodSymbol typed, MethodRecord? record, bool hides)
+    /// <summary>⛔ THE SLOT OF <paramref name="m"/> THAT THE INTERFACE <paramref name="face"/> STATES: the signature of <paramref name="typed"/> (the method itself, or the root of its override chain whose
+    /// return type the interface member takes), public. Every class that lists the interface implements it (rule D22), and its body answers when the module of the class or of a superclass has been
+    /// recompiled without the method, or is not deployed: EC-OO-METHOD at the invocation (ISO §2023:14.9.23.4 GR7b), where a slot with no body would leave a class the CLR refuses to load.</summary>
+    /// <param name="b">The builder.</param>
+    /// <param name="face">The interface.</param>
+    /// <param name="stated">The class or interface whose interface it is, as a user reads it.</param>
+    /// <param name="m">The method.</param>
+    /// <param name="typed">The method whose return type the slot has.</param>
+    /// <param name="record">The method's repository record, or null.</param>
+    /// <param name="hides">Whether the slot hides one of an interface it extends.</param>
+    public static MethodDecl Slot(EmitBuilder b, ModuleType face, string stated, OoMethodSymbol m, OoMethodSymbol typed, MethodRecord? record, bool hides)
     {
         var (type, nullability) = Return(typed);
-        return WithRecord(b, b.Stamp(new MethodDecl(m.ClrName, Parameters(b, m, record), type, nullability, IsStatic: false, Visibility.Public, b.Block(), [])
+        var body = b.Block(b.Throw(b.Call(RuntimeRefs.MethodLinks.NotInClass, null,
+            b.Convert(b.Load(b.ThisAt(face)), new PrimitiveType(Primitive.Object), ConversionKind.Reference), b.Constant(Str, stated), b.Constant(Str, m.DisplayName))));
+        return WithRecord(b, b.Stamp(new MethodDecl(m.ClrName, Parameters(b, m, record), type, nullability, IsStatic: false, Visibility.Public, body, [])
             { Slot = MethodSlot.Abstract, HidesInherited = hides }), record);
     }
 
     /// <summary>The trailing parameter in which an invocation states how it meets every method of the name the object's class can have (§2023:9.3.6;
-    /// <see cref="OoMethodSymbol.TakesInvocation"/>). Optional: a .NET caller binds by the name, as COBOL-2002 does.</summary>
+    /// <see cref="OoMethodSymbol.TakesInvocation"/>). Optional: a call that states nothing is met by the method it names, as at COBOL-2002.</summary>
     public const string InvocationParam = "__invocation";
 
     /// <summary>The trailing parameter in which an invocation asks how much of the result is in use (<c>ResultLength</c>; ISO §2023:14.6.5, §2023:13.18.38.4 GR8 a). Optional: an

@@ -59,6 +59,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
             members.AddRange(EmitUseMachinery(bound.Declaratives ?? [], bound.F3HandlerBasePc is int hb0 ? bound.Paragraphs.Count - hb0 : 0,
                 bound.Ec is { HasIoChecked: true }, bound.Ec is { HasF3Perform: true }));   // an F3 PERFORM needs __RunUse/__EcPerform even with no USE declaratives (§2023:14.9.28)
         if (ctx.Element.DebugActive) members.AddRange(debugRunner.Runner(b, self));
+        if (n == 0) return members.ToImmutable();   // nothing to dispatch: the activation has a prologue alone
         // The source element's paragraphs are [0..LastElementPc]; the unit's appended Format-3 handler pc-ranges
         // (above them, entered only through __RunUse) are the second case set.
         int last = LastElementPc(bound);
@@ -131,6 +132,8 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
                         Set(b, Field(b, self, DispatchState.DebugLineField, Int), b.Constant(Int, -1)),
                         Set(b, Field(b, self, DispatchState.DebugInSectionField, Bool), b.Constant(Bool, false)))));
             }
+            // A source element with no procedure has no statement to begin with (§2023:14.2.3 GR1), so its activation ends here.
+            if (n == 0) return b.Stamp(new MethodDecl("__Activate", [], Void, Nullability.Oblivious, false, Visibility.Public, b.Block([.. body]), []));
             // The top-level run is bounded at the source element's LAST paragraph (the last MAIN paragraph,
             // F3HandlerBasePc − 1, when the unit has appended Format-3 handler pc-ranges above it): its completion is
             // the activation's own return, taken by the at-exit test, so this one call never reaches the dispatcher's

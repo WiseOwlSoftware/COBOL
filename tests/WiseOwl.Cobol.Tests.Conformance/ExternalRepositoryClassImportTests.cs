@@ -1279,7 +1279,7 @@ public sealed class ExternalRepositoryClassImportTests
                 CONFIGURATION SECTION.
                 REPOSITORY.
                     CLASS P5583P
-                    CLASS P5583X.
+                    CLASS P5583X AS "P5583X-TWO".
                 OBJECT.
                 PROCEDURE DIVISION.
                 METHOD-ID. RUNX.

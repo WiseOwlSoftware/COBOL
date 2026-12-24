@@ -258,8 +258,11 @@ def case_05b_one_rule_at_every_older_edition(expect):
            "is refused there, though the evidence part finds its witness",
            [r for r, _ in problems] == [R.NOT_THE_PAIRING] and found == [f"conformance:cases/X/{t}"])
     real = R.Lineage.of(e85)
-    expect.equal("the repository's 1985 pairing pairs no rule: every new 1985 KEPT record is refused (1985 rows are "
-                 "recorded with their own verdicts)", len(real.pairs), 0)
+    digests = {i.stem: json.loads(i.read_text(encoding="utf-8"))["rule-digest"]
+               for i in (R.REPO / "tests/version-matrix").glob("inventory*/*.json")}
+    expect.equal("the repository's 1985 pairing pairs a rule only with one of the same words (the few there are: a new KEPT "
+                 "record of any other 1985 rule is refused)",
+                 [(o, n) for o, news in real.pairs.items() for n in news if digests[o] != digests[n]], [])
     paired = R.Lineage({rid: "SR"}, {rid: (t,)}, R.EvidenceTable.load(), {})
     expect.equal("with a pairing, the writer's search at 1985 returns the witness it records as the row's test-ref",
                  R.kept_witnesses(e85, rid, [t], None, paired, w), ([f"conformance:cases/X/{t}"], []))
@@ -502,6 +505,7 @@ def _planted_widening(root):
         cases[f"cases/X/{name}"] = R.CaseInfo(f"cases/X/{name}", root / f"{name}.cob", ("2023",), ("2023",), (),
                                               ("GR-1",), None)
     (root / "r.json").write_text('{"refuse-at": ["2023"], "expect": "COBOL0900"}', encoding="utf-8", newline="")
+    (root / "r.cob").write_text(text.format("r"), encoding="utf-8", newline="")
     cases["cases/X/r"] = R.CaseInfo("cases/X/r", root / "r.cob", ("2023",), (), (), ("SR-1",), None, ("2023",),
                                     root / "r.json", "COBOL0900")
     plan = {"cases": {"cases/X/p": {"status": R.WIDEN}, "cases/X/q": {"status": R.WIDEN},
@@ -589,6 +593,8 @@ def case_07b_a_refusal_drawn_only_with_a_diagnosis_the_case_does_not_expect_is_n
         compiled.append(sp)
         return F.completed(65, out[sp])
     (d / "r.json").write_text('{"refuse-at": ["2023"], "expect": "COBOL1535"}', encoding="utf-8", newline="")
+    for planted in ("r.cob", "g.cob"):
+        (d / planted).write_text("       IDENTIFICATION DIVISION.\n", encoding="utf-8", newline="")
     case = R.CaseInfo("cases/X/r", d / "r.cob", ("2023",), (), (), ("SR-1",), None, ("2023",), d / "r.json", "COBOL1535")
     w = R.Witnesses({"cases/X/r": case}, {}, {})
     got = R.widen_apply({"cases": {"cases/X/r": {"status": R.WIDEN_REFUSAL}}}, w, ED, d / "cobol", d / "scratch-1", run)

@@ -21,7 +21,8 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// — it is plain bytes, or plain text — so the §2023:14.9.27.4 GR10 validated set for that organization is empty by
 /// derivation rather than by exclusion (<c>SequentialConnector.FixedAttributeConflict</c>): §2023:9.1.7.2 makes those
 /// lengths a property of the data and of the reading program, and §2023:9.1.13.2 GR3 answers a disagreement with a
-/// successful '04' rather than a refused OPEN — so GR10's '39' never fires here and never preempts this notice.
+/// successful '04' rather than a refused OPEN. The one exception is OPEN EXTEND, whose first record must follow a last one
+/// (§2023:14.9.51.4 GR18): a fixed-length file that ends in part of a record is refused there ('39') with this notice beside the status.
 /// GR10 covers the disagreements a format DOES record and a re-read cannot recover from (a keyed store's header,
 /// a varying file's unparseable record-length prefix); this notice covers the one nothing records. One job, one
 /// mechanism, on either side of that line.
@@ -33,8 +34,8 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// on stderr that the byte count and the record description disagree.
 /// </para>
 /// <para>
-/// It is a NOTICE, not a status change: OPEN still succeeds and the I-O status is untouched, because the standard
-/// defines no OPEN condition for this and inventing one would be non-conforming. It goes to STANDARD ERROR so a
+/// It is a NOTICE, not a status change: an OPEN INPUT or I-O still succeeds and the I-O status is untouched, because the
+/// READ of the partial last record is the standard's '04'. It goes to STANDARD ERROR so a
 /// program's own output (which goldens compare) is never disturbed.
 /// </para>
 /// </summary>
@@ -46,10 +47,9 @@ internal static class RecordLayoutNotice
 
     /// <summary>Report a fixed-length record-sequential file whose byte length is not a whole multiple of its
     /// declared record length. <paramref name="hostPath"/> is the resolved host file — the name the ASSIGN clause
-    /// produced, which is what the user can act on. No-op when the lengths agree or the file is empty.</summary>
-    internal static void CheckFixedLengthFile(string hostPath, long byteLength, int recordLength)
+    /// produced, which is what the user can act on.</summary>
+    internal static void Report(string hostPath, long byteLength, int recordLength)
     {
-        if (recordLength <= 0 || byteLength <= 0 || byteLength % recordLength == 0) return;
         lock (Reported)
             if (!Reported.Add(hostPath)) return;
         long whole = byteLength / recordLength;

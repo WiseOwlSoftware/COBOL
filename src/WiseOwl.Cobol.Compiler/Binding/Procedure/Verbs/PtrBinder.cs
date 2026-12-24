@@ -498,6 +498,7 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
                 _ => host.Expr.ResolveReceivingAtStore(dref),
             } is not { } p) return null;
         if (p.Item.Pic?.Category is PicCategory.Pointer) return p;
+        if (p.Item.Pic is { ObjectRef.NameRefused: true } && ctx.Edition.NoteCauseReportedAtEntry(p.Item)) return null;   // no class or interface, so no known usage
         ctx.Edition.Error(DiagnosticCatalog.PointerOperandShape,
             $"'{WrittenSource.Of(dref)}': {what} shall be a USAGE POINTER data item");
         return null;

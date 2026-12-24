@@ -72,7 +72,9 @@ internal sealed class CommunicationBinder(BinderContext ctx, StatementBinder hos
     private string SendFormat => ctx.Edition.Edition.CiteRemoved2014("§1985:XIV.3.6.2", "§2002:A.2.6.1", "§2014:E.2 item 19");
 
     /// <summary>The cd-name a statement writes, or null after reporting it. A name that is no cd-name and a cd-name of the wrong format are the same code, each quoting the rule.</summary>
-    private CommunicationDescription? ResolveCommunicationCd(Core.CobolWordContext word, CdRule rule)
+    /// <returns>The CD and the place of its implicit description; null when the statement is refused: its cd-name is no such CD of the source element
+    /// (reported here), or the description of a record of the CD was refused, which leaves the area the records share without a place (reported at the entry).</returns>
+    private CdReference? ResolveCommunicationCd(Core.CobolWordContext word, CdRule rule)
     {
         using var _ = ctx.Edition.At(word);
         string name = word.GetText();
@@ -82,19 +84,23 @@ internal sealed class CommunicationBinder(BinderContext ctx, StatementBinder hos
                 + $"source element; {Citation(rule.Rule)}");
             return null;
         }
-        if (rule.Formats.Contains(cd.Format)) return cd;
+        if (rule.Formats.Contains(cd.Format))
+        {
+            if (ctx.Refs.Places.ResolveItem(cd.Area) is { } area) return new CdReference(cd, area);
+            ctx.Edition.NoteCauseReportedAtEntry(ReferenceResolver.RefusalEntriesOf(cd.Area));   // one mistake, one diagnostic: the statement reports nothing more
+            return null;
+        }
         ctx.Edition.Error(DiagnosticCatalog.CommunicationStatementCdName, $"{rule.Statement}: '{name}' is {CommunicationFormats.FormatWords(cd.Format)}; {Citation(rule.Rule)}");
         return null;
     }
 
-    /// <summary>The place of the CD's implicit description, which <see cref="CommunicationSectionBinder"/> always builds.</summary>
-    private Place CommunicationAreaOf(CommunicationDescription cd) =>
-        ctx.Refs.Places.ResolveItem(cd.Area) ?? throw new InvalidOperationException($"CD '{cd.DisplayName}' has no place for its record area");
+    /// <summary>A cd-name a statement references: its CD and the place of the CD's implicit description.</summary>
+    private sealed record CdReference(CommunicationDescription Cd, Place Area);
 
     /// <summary>A.2.1: <c>ACCEPT cd-name-1 MESSAGE COUNT</c>.</summary>
     internal BoundStatement BindAcceptMessageCount(Core.AcceptMessageCountStatementContext s) =>
         ResolveCommunicationCd(s.cobolWord(), AcceptRule) is { } cd
-            ? new BoundCommunicationStatement(CommunicationVerb.AcceptMessageCount, cd, CommunicationAreaOf(cd))
+            ? new BoundCommunicationStatement(CommunicationVerb.AcceptMessageCount, cd.Cd, cd.Area)
             : BoundRejected.Reported(ctx.Edition);
 
     /// <summary>A.2.3: the ENABLE statement.</summary>
@@ -115,7 +121,7 @@ internal sealed class CommunicationBinder(BinderContext ctx, StatementBinder hos
             : (written.TERMINAL() is not null ? CommunicationPath.InputTerminal : CommunicationPath.Input,
                new CdRule(statement, PathRule(clause, 1, "an input CD", "INPUT"), [CommunicationFormat.Input]));
         if (ResolveCommunicationCd(word, rule) is not { } cd) return BoundRejected.Reported(ctx.Edition);
-        if (key is null) return new BoundCommunicationStatement(verb, cd, CommunicationAreaOf(cd)) { Path = path };
+        if (key is null) return new BoundCommunicationStatement(verb, cd.Cd, cd.Area) { Path = path };
         var keyOperand = host.SendingId.Bind(key.sendingOperand(), $"{statement} KEY operand");
         // §1985:XIV.3.2.3 SR4 and §1985:XIV.3.3.3 SR4: "Literal-1 or the content of the data item referenced by identifier-1 must be defined as alphanumeric";
         // an alphanumeric function-identifier is an identifier there (§1985:IV.4.3.8.3.3 SR3). The phrase is 85's alone
@@ -124,7 +130,7 @@ internal sealed class CommunicationBinder(BinderContext ctx, StatementBinder hos
             using (ctx.Edition.At(key.sendingOperand()))
                 ctx.Edition.Error(DiagnosticCatalog.CommunicationStatementOperand, $"{statement} KEY {WrittenSource.Of(key.sendingOperand())}: the operand is not "
                     + $"alphanumeric; §1985:XIV.3.{clause}.3 SR4: \"Literal-1 or the content of the data item referenced by identifier-1 must be defined as alphanumeric.\"");
-        return new BoundCommunicationStatement(verb, cd, CommunicationAreaOf(cd)) { Path = path, Key = keyOperand };
+        return new BoundCommunicationStatement(verb, cd.Cd, cd.Area) { Path = path, Key = keyOperand };
     }
 
     /// <summary>SR4's "defined as alphanumeric": a reference of category alphanumeric (<see cref="ItemCategory.IsAlphanumeric(Place, EditionInfo)"/>), a nonnumeric literal
@@ -139,7 +145,7 @@ internal sealed class CommunicationBinder(BinderContext ctx, StatementBinder hos
     /// <summary>A.2.4: <c>PURGE cd-name-1</c>.</summary>
     internal BoundStatement BindPurge(Core.PurgeStatementContext s) =>
         ResolveCommunicationCd(s.cobolWord(), PurgeRule) is { } cd
-            ? new BoundCommunicationStatement(CommunicationVerb.Purge, cd, CommunicationAreaOf(cd))
+            ? new BoundCommunicationStatement(CommunicationVerb.Purge, cd.Cd, cd.Area)
             : BoundRejected.Reported(ctx.Edition);
 
     /// <summary>A.2.5: the RECEIVE statement. SR2: "Identifier-1 shall reference a data item of category alphanumeric", asked of the reference
@@ -160,7 +166,7 @@ internal sealed class CommunicationBinder(BinderContext ctx, StatementBinder hos
         var identification = new OperandIdentification(ctx.Data);
         var identifiedInto = identification.Identify(into);
         identification.Queue();
-        return new BoundCommunicationStatement(CommunicationVerb.Receive, cd, CommunicationAreaOf(cd))
+        return new BoundCommunicationStatement(CommunicationVerb.Receive, cd.Cd, cd.Area)
         {
             Segment = s.SEGMENT() is not null,
             Into = identifiedInto,
@@ -208,7 +214,7 @@ internal sealed class CommunicationBinder(BinderContext ctx, StatementBinder hos
         }
         if (s.sendAdvancingPhrase() is { } advancing) ScreenSendAdvancing(advancing);
         if (cd is null) return BoundRejected.Reported(ctx.Edition);
-        return new BoundCommunicationStatement(CommunicationVerb.Send, cd, CommunicationAreaOf(cd))
+        return new BoundCommunicationStatement(CommunicationVerb.Send, cd.Cd, cd.Area)
         {
             Text = order.Of(text),
             Indicator = indicator,

@@ -36,7 +36,7 @@ public static class ReturningConformance
         // sibling of §2023:14.8.2.3.2 "Additionally" d)). The sending item stands where the relaxed formal stands there.
         if (elementary && sending.AnyLength && !receiving.AnyLength)
             return string.Equals(receiving.Category, sending.Category, StringComparison.Ordinal)
-                   && ActivationClauses.SameClausesAtFormalLength(receiving, sending)
+                   && ActivationClauses.SameClausesAtFormalLength(receiving, sending, c)
                 ? null
                 : $"the returning item ({sending}) and the receiving item ({receiving}) are not described with the same "
                   + $"clauses (ISO {c.ReturningElementary}, \"Additionally\" 5))"
@@ -121,7 +121,7 @@ public static class ReturningConformance
         }
         if (receiving.Shape is ActivationShape.StrongGroup || sending.Shape is ActivationShape.StrongGroup)
             return receiving.StrongType is not null
-                   && TypeIdentityText.Same(receiving.StrongType, sending.StrongType)
+                   && TypeIdentityText.Same(receiving.StrongType, sending.StrongType, c)
                 ? null
                 : $"the returning items ({sending} / {receiving}) are not of the same type (ISO {c.ReturningGroups}; {c.TypeEquivalence})";
         if (receiving.Shape is ActivationShape.VariableLengthGroup || sending.Shape is ActivationShape.VariableLengthGroup)
@@ -133,17 +133,17 @@ public static class ReturningConformance
         if (receiving.Shape is ActivationShape.AlphanumericGroup || sending.Shape is ActivationShape.AlphanumericGroup)
         {
             bool alphanumeric = ActivationClauses.IsAlphanumericGroupPartner(receiving) && ActivationClauses.IsAlphanumericGroupPartner(sending);
-            return alphanumeric && (sending.AnyLength || receiving.Positions == sending.Positions)
+            return alphanumeric && (sending.AnyLength || ActivationClauses.HasLength(receiving, sending.Positions))
                 ? null
                 : $"the returning item ({sending}) and the receiving item ({receiving}) are not two alphanumeric items "
-                  + "of the same length" + (alphanumeric ? $": {sending.Positions} and {receiving.Positions} character positions" : "")
+                  + "of the same length" + (alphanumeric ? ActivationClauses.LengthDifference(receiving, sending, "receiving item", "returning item") : "")
                   + $" (ISO {c.ReturningGroups})";
         }
         // §2023:14.8.3.3 "Additionally" 2) / 3): a bit / national group matches a bit / national item of its positions.
         if (receiving.Shape is ActivationShape.AsIfElementaryGroup || sending.Shape is ActivationShape.AsIfElementaryGroup)
             return ActivationClauses.AsIfElementaryPartners(receiving, sending) ? null
                 : $"the returning item ({sending}) and the receiving item ({receiving}) do not match (ISO {c.ReturningElementary} "
-                  + "\"Additionally\" 2) / 3))";
+                  + "\"Additionally\" 2) / 3))" + ActivationClauses.LengthDifference(receiving, sending, "receiving item", "returning item");
         // §2023:14.8.3.3: "the receiving operand shall have the same ALIGN, BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED,
         // PICTURE, SIGN, and USAGE clauses". A class pointer's USAGE clause carries its TO phrase, compared by the
         // prototype or type it NAMES (ActivationDescription.Clauses): the standard lists the clause texts that match on
@@ -151,9 +151,9 @@ public static class ReturningConformance
         // prototypes of one signature — or of a signature only the run unit knows (§2023:12.3.8.4 GR10c) — are two USAGE
         // clauses. The signature relation is SET's (ActivationClauses.MaySet), which §2023:14.8.3.3 does not send this pair
         // to.
-        return ActivationClauses.SameElementaryClauses(receiving, sending)
+        return ActivationClauses.SameElementaryClauses(receiving, sending, c)
             ? null
             : $"the returning item ({sending}) and the receiving item ({receiving}) are not described with the same "
-              + $"clauses (ISO {c.ReturningElementary})";
+              + $"clauses (ISO {c.ReturningElementary})" + ActivationClauses.ClauseDifference(receiving, sending, c, "receiving item", "returning item");
     }
 }

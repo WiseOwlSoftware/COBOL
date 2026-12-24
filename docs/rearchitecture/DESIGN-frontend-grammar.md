@@ -1713,7 +1713,7 @@ generated visitor. The façade is for the *binder*.
 The frontend already has the good pieces: `Diagnostics/DiagnosticDescriptor` (a typed
 `{Code, MessageTemplate}` record whose `Format` is the one composition of its message; every frontend descriptor is an
 error, so it declares no severity) and `DiagnosticDescriptors` (a registry:
-`COBOL0310`, `COBOL2072`, `CBL3620`, …) — `Diagnostics/DiagnosticDescriptors.cs`. This is exactly the
+`COBOL0310`, `COBOL2072`, `COBOL3620`, …) — `Diagnostics/DiagnosticDescriptors.cs`. This is exactly the
 model the *compiler* side lacks (its 163 codes are bare strings — the understandability-critique HIGH). The
 target:
 
@@ -1812,6 +1812,13 @@ target:
   `SingleTokenDeletion` never deletes a '('. Once the reference paren became its own token the
   integer inside `05 A(1)` or `X(3)` resynced as a level-number and the orphaned ')' reported a second, spurious
   error.
+- ⛔ **A right parenthesis that closes nothing is taken out and the source is parsed again** (kb/Work PB9222). `UnbalancedParenthesisReading` takes a right parenthesis that a pass refused, and that has no
+  left parenthesis since the last period, off the default channel; `ReservationGateRewriter.ParseToFixpoint` parses again and reports each such parenthesis once (COBOL2995). Recovery from the error at the
+  parenthesis would lose the rest of the statement, and with it the terminators and the WHEN phrases of the statements around it.
+- ⛔ **A statement whose required scope terminator is missing is reported at its verb** (kb/Work PB9222). The arm `RequiredTerminatorMissing` of `ParseErrorDiagnoses` finds the innermost open statement whose
+  rule requires its END word at the fault, which is a period, a word of the statement around it, or the end of the source, and reports COBOL2996 at the verb (`DiagnosticHint.Unclosed`). It reads the
+  requirement from the ATN, so a statement whose terminator stands in brackets is never named. It stands down where the refused token opens a statement: the fault is then in that statement. An END word written
+  after the period, in the same paragraph, belongs to the statement already reported (`RecoveryLedger.ClosesAStatementReportedUnclosed`).
 - ⛔ **The token that ends an empty required block is never deleted** (ISO §2023:5.2.6.2, §2023:5.2.6.3).
   `SingleTokenDeletion` declines when `OffendingPosition.EmptyBlockOwner()` names an owner at the token (one statement
   written there would let it follow: the owner's END-x or next WHEN/FINALLY phrase). Deleting it because the token after

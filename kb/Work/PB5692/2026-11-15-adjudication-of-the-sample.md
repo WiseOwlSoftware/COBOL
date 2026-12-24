@@ -55,7 +55,7 @@ because a second probe needs no such reading:
 - Control `c4h/r4i.cob` writes the produced text directly (`AUTHOR. COPY ZZZ.`): `--std 85` prints `X=3`. So the
   compiler agrees that this text holds no COPY statement.
 - `r4h.cob` at `--std 85`: `error COBOL0900: library text that contains a COPY statement requires COBOL-2002
-  (targeting COBOL-85) — COPY AUTHZ — §1985:XII.2.4 GR12`, then `CBL3620: COPY copybook 'ZZZ' not found` (it also
+  (targeting COBOL-85) — COPY AUTHZ — §1985:XII.2.4 GR12`, then `COBOL3620: COPY copybook 'ZZZ' not found` (it also
   expands the inner COPY). Refuses legal source. At `--std 2002` and `--std 2023` the refusal is COBOL1640 on
   2002's library-text rule, which those editions do state.
 

@@ -243,10 +243,9 @@ internal sealed class ProgramClassEmitter
             // and TERMINATE statements hand the engine. Emitted BEFORE the dispatcher, which emits the statements.
             foreach (var selector in _owner.Current.ReportWriter.EmitBeforeReportingSelectors(unit)) members.Add(selector);
 
-            // the dispatcher's declarations (kb/Work PB6906), a blank line before them; a program with no paragraph has nothing to dispatch: its activation is an empty method
-            IReadOnlyList<EmitMember> dispatcher = unit.Bound.Paragraphs.Count > 0
-                ? _owner.Current.Dispatch.EmitDispatcher(unit.Bound)
-                : [b.Stamp(new MethodDecl("__Activate", [], VoidType, Nullability.Oblivious, false, Visibility.Public, b.Block(), []))];
+            // the dispatcher's declarations (kb/Work PB6906), a blank line before them. A program with no paragraph has them too: what its data division
+            // declares (a report's engine and its members, a file's registration) belongs to the class whether or not a statement uses it.
+            IReadOnlyList<EmitMember> dispatcher = _owner.Current.Dispatch.EmitDispatcher(unit.Bound);
             for (int i = 0; i < dispatcher.Count; i++) members.Add(i == 0 ? dispatcher[i] with { BlankLinesBefore = dispatcher[i].BlankLinesBefore + 1 } : dispatcher[i]);
             // the cached LINAGE readers the statements named (FileRegistrationEmitter.LinageArg)
             members.AddRange(_owner.Current.SeqIo.Registration.TakeLinageReaderFields(b));
@@ -307,25 +306,17 @@ internal sealed class ProgramClassEmitter
     /// a property of the contained program's class over the declaring program's member of the same name, reached through the bridge's anchor.
     /// Every member but a cell is aliased by reference, <c>private ref T X =&gt; ref anchor.X;</c>, so a store through the bridge stores the container's storage; a cell is a
     /// <c>StorageCell</c> object, aliased by value, <c>private StorageCell X =&gt; anchor.X;</c>, since an EXTERNAL or BASED item's cell is computed on every read. The declaring
-    /// program's member is a field or a property as the backing renderers declare it (<see cref="OoEmitter.BackingIsProperty"/>, <see cref="OoEmitter.CellIsProperty"/>): a field is
-    /// aliased by its address, a by-reference
-    /// property by the variable its getter returns, a cell property by its value.</summary>
+    /// program's member is a field or a property as the backing renderers declare it (<see cref="OoEmitter.CellIsProperty"/>): a field is
+    /// aliased by its address, a cell property by its value.</summary>
     private static PropertyDecl GlobalBridge(BoundUnit unit, CallBridge bridge, EmitBuilder b)
     {
         var (container, declaring, receiver) = Anchored(unit, bridge, b);
         string name = bridge.MemberClrName;
         bool isStatic = receiver is null;
-        // the container's member is a field, or a property where the backing renderers declare one
-        bool property = bridge.Kind switch
-        {
-            CallBridgeKind.Backing => OoEmitter.BackingIsProperty(bridge.Item!.Class!),
-            CallBridgeKind.Cell => OoEmitter.CellIsProperty(container.Data, bridge.Item!.Class!),
-            _ => false,
-        };
         if (bridge.Kind == CallBridgeKind.Cell)
         {
             var cell = RuntimeRefs.Types.StorageCell;
-            EmitExpr value = property
+            EmitExpr value = OoEmitter.CellIsProperty(container.Data, bridge.Item!.Class!)   // a property where the backing renderers declare one
                 ? b.Call(new MethodRef(declaring, "get_" + name, [], cell, isStatic, 0, MethodRole.Getter, [], false), receiver)
                 : b.Load(b.FieldAt(receiver, new FieldRef(declaring, name, cell, isStatic)));
             return b.Stamp(new PropertyDecl(name, cell, Nullability.Oblivious, false, Visibility.Private, b.Block(b.Return(value))));
@@ -344,9 +335,7 @@ internal sealed class ProgramClassEmitter
             _ => throw new InvalidOperationException($"the GLOBAL bridge '{name}' is of kind {bridge.Kind}, which no member form aliases by reference"),
         };
         var byRef = new ByRefType(type, EmitRefKind.Ref);
-        EmitPlace target = property
-            ? b.DerefAt(b.Call(new MethodRef(declaring, "get_" + name, [], byRef, isStatic, 0, MethodRole.Getter, [], false), receiver))
-            : b.FieldAt(receiver, new FieldRef(declaring, name, type, isStatic));
+        EmitPlace target = b.FieldAt(receiver, new FieldRef(declaring, name, type, isStatic));
         // a declaration carries a reference type's possibly-null annotation as its nullability, never inside its type (D10): an object-reference field (held as possibly null,
         // StorageTypes.ElementTreeType) is aliased as `ref T?` the way RecordStructEmitter declares the field itself
         var (declared, nullability) = type is NullableType { Inner: var reference } ? (new ByRefType(reference, EmitRefKind.Ref), Nullability.Nullable)
