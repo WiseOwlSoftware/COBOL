@@ -38,7 +38,7 @@ MAIN-PARA.
     ELSE
         DISPLAY "STATUS " O-STAT
     END-IF
-    IF O-ERR (1) = "1" OR (O-ERR (1) >= "A" AND <= "Z")
+    IF O-ERR (1) = "1" OR (O-ERR (1) IS ALPHABETIC-UPPER AND O-ERR (1) NOT = SPACE)
         DISPLAY "ERROR KEY SET"
     ELSE
         DISPLAY "ERROR KEY " O-ERR (1)

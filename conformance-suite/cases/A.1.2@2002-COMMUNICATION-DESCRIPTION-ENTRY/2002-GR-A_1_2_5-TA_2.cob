@@ -58,7 +58,7 @@ CHECK-KEY.
         END-IF
     ELSE
         IF O-ERR (1) = "1" OR "2" OR "4" OR "5" OR "6"
-            OR (O-ERR (1) >= "A" AND <= "Z")
+            OR (O-ERR (1) IS ALPHABETIC-UPPER AND O-ERR (1) NOT = SPACE)
             OR (O-STAT (1:1) = "9" AND O-ERR (1) = "0")
             DISPLAY STMT "KEY FITS THE STATUS"
         ELSE

@@ -22,6 +22,7 @@
        01 W-I      PIC 9(5).
        01 W-K      PIC 9(2).
        01 W-BAD    PIC 9(2) VALUE 0.
+       01 W-BAD-E  PIC Z9.
        01 W-TAB.
           05 W-BIN PIC 9(5) OCCURS 10 TIMES.
        PROCEDURE DIVISION.
@@ -41,6 +42,7 @@
            IF W-BAD = 0
                DISPLAY "RANDOM RECTANGULAR"
            ELSE
-               DISPLAY "RANDOM NOT RECTANGULAR " W-BAD
+               MOVE W-BAD TO W-BAD-E
+               DISPLAY "RANDOM NOT RECTANGULAR " W-BAD-E
            END-IF
            STOP RUN.
