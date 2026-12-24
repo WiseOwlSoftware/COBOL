@@ -1571,7 +1571,7 @@ internal static class CilWitnesses
             STOP RUN.
         """), "§2023:14.7.5, §2023:14.6.13.1.3 GR7 (DOC-A.1-70)", "BEFORE\n", ExitCode: 1)
     {
-        Stderr = "abnormal run-unit termination: EC-SIZE-TRUNCATION (fatal): size error and not resumed (ISO §2023:14.7.5; §2023:14.6.13.1.3 GR5/GR7)\n",
+        Stderr = "abnormal run-unit termination: EC-SIZE-TRUNCATION (fatal): size error and not resumed (ISO §2023:14.7.5; §2023:14.6.13.1.3 GR5/GR7)\n   at szfatal.cob(11,12) in program SZFATAL\n",
     };
 
     /// <summary>VALIDATE steps through T's occurrences with a captured counter, <c>__val0++</c> on a field of the closure environment whose lambda evaluates the WHEN condition.
