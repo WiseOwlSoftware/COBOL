@@ -2345,3 +2345,4 @@ static WiseOwl.Cobol.Runtime.CobolFloat.Divide(double a, WiseOwl.Cobol.Runtime.C
 static WiseOwl.Cobol.Runtime.CobolFloat.Divide(WiseOwl.Cobol.Runtime.CobolExact a, double b, WiseOwl.Cobol.Runtime.SizeChecks taken) -> double
 static WiseOwl.Cobol.Runtime.CobolPower.Binary64(WiseOwl.Cobol.Runtime.CobolExact b, double e, WiseOwl.Cobol.Runtime.SizeChecks taken) -> double
 static WiseOwl.Cobol.Runtime.CobolPower.Binary64(WiseOwl.Cobol.Runtime.CobolExact b, WiseOwl.Cobol.Runtime.CobolExact exponent, WiseOwl.Cobol.Runtime.SizeChecks taken) -> double
+static WiseOwl.Cobol.Runtime.IO.CobolFile.CheckedInModes(string! name, int modes, int mask) -> int
