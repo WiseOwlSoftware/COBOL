@@ -216,9 +216,8 @@ internal static class StorageFormPass
     {
         var binding = method.Binding!;
         var promoted = new HashSet<DataItem>(ReferenceEqualityComparer.Instance);
-        for (int i = 0; i < binding.Formals.Count; i++)
-            if (crossing.Formals[i] && IsImagePromotable(binding.Formals[i].Item)) promoted.Add(binding.Formals[i].Item);
-        if (crossing.Returning && binding.Returning is { } returned && IsImagePromotable(returned)) promoted.Add(returned);
+        foreach (var item in UsageCollectionPass.MethodFormalChannels([method]))
+            if (IsImagePromotable(item)) promoted.Add(item);
         foreach (var formal in binding.Formals)
             if (formal.Item.IsGroup) AddImagePromotableLeaves(formal.Item, promoted);
         if (binding.Returning is { IsGroup: true } returning) AddImagePromotableLeaves(returning, promoted);
