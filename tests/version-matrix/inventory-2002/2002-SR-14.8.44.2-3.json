@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-14.8.44.2-3",
  "rule-digest": "61d942af2955",
- "test-ref": "conformance:cases/14.9.48-UNSTRING/pb979_unstring_any_length_national",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#BindUnstring; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AllOrNothingClass.cs#Violated",
+ "test-ref": "conformance:cases/14.9.48-UNSTRING/pb979_unstring_any_length_national; conformance:cases/14.9.48-UNSTRING/pb980-unstring-national-mix",
+ "notes": "§2002:14.8.44.2 SR3 \"If any of identifier-1, identifier-2, identifier-3, identifier-4, identifier-5, literal-1, or literal-2 are of category national, then ...\" Observed at 2002: national mixed with alphanumeric in any position is refused COBOL2306; all national compiles. Link right: SR-14.9.48.3-3 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

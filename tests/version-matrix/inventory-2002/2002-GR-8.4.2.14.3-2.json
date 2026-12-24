@@ -1,8 +1,10 @@
 {
  "rule-id": "2002-GR-8.4.2.14.3-2",
  "rule-digest": "60f15f61ddfe",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Initiate; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PageFeed; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#ApplyNextGroup",
  "test-ref": "conformance:cases/8.4.3.15-Report-counters/pb957_next_group_forms",
- "notes": "retired-witness: conformance:cases/8.4.3.15-Report-counters/pb957_next_group_forms (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form)",
+ "notes": "§2002:8.4.2.14.3 GR2: \"The initial value of PAGE-COUNTER is set to 1 by the execution of an INITIATE statement for the corresponding report and its value is updated by 1 during each page advance\". Observed at --std 2002: PAGE-COUNTER is 1 and LINE-COUNTER 0 after INITIATE, LINE-COUNTER follows each printed line and restarts after a page advance, a dummy group changes neither, and NEXT GROUP NEXT PAGE WITH RESET leaves LINE-COUNTER at FOOTING and PAGE-COUNTER 1 on the next page (the moment §2002:13.16.35.3 GR6 fixes). The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (GR-8.4.3.15.4-2). retired-witness: conformance:cases/8.4.3.15-Report-counters/pb957_next_group_forms (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

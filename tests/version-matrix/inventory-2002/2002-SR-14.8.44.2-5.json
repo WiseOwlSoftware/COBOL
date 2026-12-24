@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-14.8.44.2-5",
  "rule-digest": "bc0a8c64f191",
- "test-ref": "conformance:cases/14.9.48-UNSTRING/pb88-unstring-count-without-delimited; conformance:cases/14.9.48-UNSTRING/pb5734-unstring-count-refmod; conformance:cases/14.9.48-UNSTRING/pb5734-unstring-tallying-refmod",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#Reject; src/WiseOwl.Cobol.Compiler/Binding/Procedure/OperandClassScreen.cs#UnstringCountIn; src/WiseOwl.Cobol.Compiler/Binding/Procedure/OperandClassScreen.cs#UnstringTallying; src/WiseOwl.Cobol.Compiler/Binding/Procedure/OperandClassScreen.cs#ClassesOf",
+ "test-ref": "conformance:cases/14.9.48-UNSTRING/pb88-unstring-count-without-delimited; conformance:cases/14.9.48-UNSTRING/pb5734-unstring-count-refmod; conformance:cases/14.9.48-UNSTRING/pb5734-unstring-tallying-refmod; conformance:cases/14.8.44@2002-UNSTRING-STATEMENT/r02-unstring-count-not-integer; conformance:cases/14.8.44@2002-UNSTRING-STATEMENT/r02-unstring-count-scaled; conformance:cases/14.8.44@2002-UNSTRING-STATEMENT/r02-unstring-tallying-not-integer; conformance:cases/14.8.44@2002-UNSTRING-STATEMENT/r02-unstring-tallying-scaled",
+ "notes": "§2002:14.8.44.2 SR5 \"Identifier-6 and identifier-8 shall reference integer data items. The symbol 'P' shall not be used in ...\" Observed at 2002: noninteger, P-scaled and alphanumeric COUNT or TALLYING items are refused COBOL1651. Link right: SR-14.9.48.3-5 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

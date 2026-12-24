@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-14.8.31.2-3",
  "rule-digest": "a9d3e14fed35",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/EcBinder.cs#BindResume",
  "test-ref": "conformance:cases/14.9.33-RESUME/l1c24-resume-at-declarative-paragraph; conformance:cases/14.9.33-RESUME/l1c24-resume-at-declarative-section",
+ "notes": "§2002:14.8.31.2 SR3 \"Procedure-name-1 shall be a procedure-name in the nondeclarative portion of the function, method, or program.\" Observed at 2002: RESUME AT a declarative paragraph is refused COBOL0714; a paragraph or section outside compiles and ran. Link right: SR-14.9.33.3-3 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

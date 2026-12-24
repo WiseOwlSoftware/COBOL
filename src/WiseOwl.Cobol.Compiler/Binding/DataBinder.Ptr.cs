@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// The data-pointer half of the data binder (Phase-4b increment 2 — ISO §2023:13.18.5 BASED / §2023:8.4.3.11 ADDRESS OF;
 /// INTERPROGRAM_DESIGN.md D1). Both jobs are instances of the ONE
 /// cell-backing mechanism (<see cref="ForceStringCanonical"/>, the factored EXTERNAL re-basing): a BASED 01/77
-/// becomes a storage TEMPLATE whose backing is a pointer-deref bridge (<c>ref CobolPtr.Deref(__addr_X, w).Ref</c>
+/// becomes a storage TEMPLATE whose cell is a pointer-deref bridge (<c>CobolPtr.Deref(__addr_X, w)</c>
 /// — every reference windows the ADDRESSED cell at the pointer's runtime offset); an ADDRESS-OF-taken item's
 /// record moves onto a per-instance <see cref="WiseOwl.Cobol.Runtime.StorageCell"/> so a
 /// <see cref="WiseOwl.Cobol.Runtime.CellPointer"/> can alias its storage with structural (§2023:8.8.4.2) equality.
@@ -90,7 +90,7 @@ public sealed partial class DataBinder
 
     /// <summary>The ONE cell-backing forcer (increment-2 factoring of the proven EXTERNAL re-basing —
     /// feedback_one_mechanism_per_job): make <paramref name="item"/>'s class Tier-B StringCanonical with NO stored
-    /// member, so a heap-cell-backed <c>ref</c>-property with the class's <see cref="RedefinesClass.BackingClrName"/>
+    /// member, so a heap cell with the class's <see cref="RedefinesClass.BackingCellClrName"/>
     /// can supply the storage (EXTERNAL records → the run-unit <c>ExternalStore</c> cell; ADDRESS-OF-taken items →
     /// a per-instance <c>StorageCell</c>; BASED items → the pointer-deref bridge). Every byte-form numeric
     /// leaf rides the cell since the Step D arm-1 dissolution (the gate reads THE ONE image predicate);

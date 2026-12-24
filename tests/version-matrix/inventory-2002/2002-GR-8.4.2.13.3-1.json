@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-8.4.2.13.3-1",
  "rule-digest": "086ddfb658c6",
- "test-ref": "conformance:cases/8.4.3.14-LINAGE-COUNTER/pb1153_counter_register_byte_length",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/AlgebraicRange.cs#CounterRegisterDigits; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicResultType.cs#IsIntegerOperand; src/WiseOwl.Cobol.Compiler/Binding/RelationComparability.cs#IsNumericIntegerOperand; src/WiseOwl.Cobol.Lowering/Emit/OperandCharacters.cs#AsString",
+ "test-ref": "conformance:cases/8.4.3.14-LINAGE-COUNTER/pb1153_counter_register_byte_length; conformance:cases/8.4.3.14-LINAGE-COUNTER/pb1153_counter_register_character_image; conformance:cases/8.4.3.14-LINAGE-COUNTER/pb7925-linage-counter-argument",
+ "notes": "§2002:8.4.2.13.3 GR1: \"LINAGE-COUNTER references a temporary unsigned integer data item of class and category numeric whose size is equal to the page size specified in the LINAGE clause\". Observed at --std 2002: LINAGE-COUNTER is a numeric unsigned item that runs from 1 to the page size and restarts. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (GR-8.4.3.14.4-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

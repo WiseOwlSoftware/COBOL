@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-8.4.2.3.2-2",
  "rule-digest": "7e50986b04d7",
- "test-ref": "conformance:cases/8.4.3.3-Reference-modification/pb8-refmod-numeric-function",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#ResultRefMod",
+ "test-ref": "conformance:cases/8.4.3.3-Reference-modification/pb8-refmod-numeric-function; conformance:cases/8.4.2.3@2002-REFERENCE-MODIFICATION/2002-SR-8_4_2_3_2-2",
+ "notes": "§2002:8.4.2.3.2 SR2: \"If identifier-1 is a function-identifier, it shall reference an alphanumeric, boolean, or national function\". Observed at --std 2002: a numeric function reference-modified is refused with COBOL1629. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (SR-8.4.3.3.3-2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

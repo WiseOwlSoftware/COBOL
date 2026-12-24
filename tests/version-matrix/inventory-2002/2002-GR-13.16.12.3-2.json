@@ -1,8 +1,10 @@
 {
  "rule-id": "2002-GR-13.16.12.3-2",
  "rule-digest": "4e7b136c18ad",
- "test-ref": "conformance:cases/13.18.12-CODE/pb1129_rd_code_literal; conformance:cases/13.18.12-CODE/pb5788_code_record_is_code_alone",
- "notes": "retired-witness: conformance:cases/13.18.12-CODE/pb1129_rd_code_literal (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form)",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportResolver.cs#ResolveReports; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportResolver.cs#ResolveReportCode",
+ "test-ref": "conformance:cases/13.18.12-CODE/pb1129_rd_code_literal; conformance:cases/13.18.12-CODE/pb5788_code_record_is_code_alone; conformance:cases/13.16.12@2002-CODE-clause/2002-GR-13_16_12_3-2; conformance:cases/13.18.12-CODE/pb5788-code-longer-than-record",
+ "notes": "§2002:13.16.12.3 GR2: \"The characters occupied by literal-1 or identifier-1 are not included in the descriptions of the lines ...\" Observed: COLUMN 1 of the line stands after the two code characters and the record is that much longer. retired-witness: conformance:cases/13.18.12-CODE/pb1129_rd_code_literal (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

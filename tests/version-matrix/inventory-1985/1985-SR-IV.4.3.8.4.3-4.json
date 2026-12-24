@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-IV.4.3.8.4.3-4",
  "rule-digest": "333334bc30f3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/RefModBinder.cs#ReadRefMod; src/WiseOwl.Cobol.Compiler/Binding/SubscriptBinder.cs#ScreenEmptyParentheses; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#refModPart; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#refModSpec; src/WiseOwl.Cobol.Compiler/Binding/ReferenceResolver.cs#Resolve; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindIntrinsic; src/WiseOwl.Cobol.Compiler/Binding/RefModBinder.cs#ScreenRefModCount; src/WiseOwl.Cobol.Compiler/Binding/RefModBinder.cs#RefModOf; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#FinishIntrinsic",
  "test-ref": "conformance:cases/IV.4.3.8.4@1985-Reference-Modification/g85_f04_09",
+ "notes": "§1985:IV.4.3.8.4.3 SR4: \"Data-name-1 may be qualified or subscripted.\" Observed at --std 85: TB OF GRP(IX - 1)(1:I) accepted and stored into the right place. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (FMT-8.4.3.3.2, SR-8.4.3.3.3-3).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

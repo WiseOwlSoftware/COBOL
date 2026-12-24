@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VIII.4.6.4-10",
  "rule-digest": "a5d247bcacb8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindRewrite; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRewrite; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitUseHook; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#InvalidPhrase",
  "test-ref": "conformance:cases/14.9.35-REWRITE/l1c26_rewrite_relative_invalid_key",
+ "notes": "§1985:VIII.4.6.4 GR10: \"Transfer of control following the successful or unsuccessful execution of the REWRITE operation depends ...\" Observed at --std 85: INVALID KEY was taken for the missing record, and without the phrase the USE procedure. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (GR-14.9.35.4-19).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

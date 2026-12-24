@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-VI.5.6.3-3",
  "rule-digest": "7926b8dca50c",
- "test-ref": "conformance:cases/13.16-Data-description/pb518_clause_placement_legal",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckClauseSubjectsPass.cs#CheckClauseSubjectsPass",
+ "test-ref": "conformance:cases/13.16-Data-description/pb518_clause_placement_legal; conformance:cases/VI.5.6@1985-JUSTIFIED-CLAUSE/pb9231-justified-numeric-85; conformance:cases/VI.5.6@1985-JUSTIFIED-CLAUSE/pb9231-justified-numeric-edited-85; conformance:cases/VI.5.6@1985-JUSTIFIED-CLAUSE/pb9231-justified-alphanumeric-edited-85; conformance:cases/VI.5.6@1985-JUSTIFIED-CLAUSE/pb9231-justified-blank-when-zero-85",
+ "notes": "§1985:VI.5.6.3 SR3: \"The JUSTIFIED clause cannot be specified for any data item described as numeric or for which editing is specified.\" Observed at --std 85: numeric, numeric edited, alphanumeric edited, and numeric with BLANK WHEN ZERO refused; X and A accepted. The row's test-ref shows the accepted half only. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (SR-13.18.32.3-3).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

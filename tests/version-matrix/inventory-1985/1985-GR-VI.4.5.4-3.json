@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.4.5.4-3",
  "rule-digest": "2a88da154f8c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetAlterBinder.cs#SwitchBindSet; docs/CONFORMANCE.md#DOC-A.1-191; src/WiseOwl.Cobol.Lowering/Verbs/AlterSwitchEmitter.cs",
  "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb862_implementor_names",
+ "notes": "§1985:VI.4.5.4 GR3: \"If implementor-name-1 references an external switch, the status of that switch may be altered by execution of a format 3 SET statement ...\" Observed at --std 85: SET mnemonic TO ON/OFF changes the status, also when a contained program does it. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (GR-12.3.7.4-3).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

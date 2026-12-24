@@ -596,3 +596,15 @@ public sealed class RecordFormatTests
         Assert.Equal(RecordFormat.Failure.NotRepresentable, format.ToInternal("1122334455", out _));   // more occurrences than the table's maximum
     }
 }
+
+/// <summary>The three steps of a WRITE's translation as <c>SequentialConnector.ExternalRecord</c> takes them.</summary>
+file static class WrittenRecord
+{
+    public static RecordFormat.Failure ToExternal(this RecordFormat format, string image, out string external, int namedEntry = RecordFormat.BySelectWhen,
+        string? operandEntry = null, int operandOutsideCount = 0)
+    {
+        external = "";
+        return format.EntryToWrite(image, namedEntry, operandEntry) is not { } entry ? RecordFormat.Failure.NoRecordSelected
+            : format.ToExternal(entry, image, RecordFormat.OutsideOccurrences(entry, operandOutsideCount), out external);
+    }
+}

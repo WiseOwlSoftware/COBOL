@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-7.2.10.2-12",
  "rule-digest": "9c7593ac62dd",
- "test-ref": "conformance:cases/7.3.13-EVALUATE/pb1364-when-after-match-through-non-numeric",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#Render; src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#MatchWhen",
+ "test-ref": "conformance:cases/7.3.13-EVALUATE/pb1364-when-after-match-through-non-numeric; conformance:cases/7.2.10@2002-EVALUATE-DIRECTIVE/2002-SR-7_2_10_2-12",
+ "notes": "§2002:7.2.10.2 SR12: \"If the THROUGH phrase is specified, all selection subjects and selection objects shall be of category numeric\". Observed at --std 2002: the illegal form is refused with COBOL1619. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (SR-7.3.13.3-12).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

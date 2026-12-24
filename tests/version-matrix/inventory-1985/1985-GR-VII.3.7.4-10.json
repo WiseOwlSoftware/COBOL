@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VII.3.7.4-10",
  "rule-digest": "69ac1858f512",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs",
  "test-ref": "conformance:cases/13.18.34-LINAGE/pb523_linage_margins_on_the_medium_85",
+ "notes": "§1985:VII.3.7.4 GR10: pages follow each other on the medium with no extra line. The code location is that of the linked rule (GR-13.18.34.4-8).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

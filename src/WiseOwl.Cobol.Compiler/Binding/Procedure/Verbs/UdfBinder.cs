@@ -299,7 +299,7 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
         if (!calleeCompiledHere)
             for (int i = 0; i < callArgs.Count; i++)
                 callArgs[i] = CallBinder.Described(host, ctx.Symbols, callArgs[i], ctx.Edition.Edition);
-        var returningDescription = calleeCompiledHere ? null : ActivationDescriptions.OfPlace(tempPlace, host.OoClasses, ctx.Edition.Edition);
+        var returningDescription = calleeCompiledHere ? null : ActivationDescriptions.OfPlace(tempPlace, host.OoClasses);
         // §2023:14.9.4.4 GR3a — the activation's aliasing operands are identified where it begins, as a CALL statement's are.
         var identification = new OperandIdentification(ctx.Data);
         var (identifiedArgs, identifiedReturning) = CallBinder.IdentifyAliasing(identification, callArgs, tempPlace);

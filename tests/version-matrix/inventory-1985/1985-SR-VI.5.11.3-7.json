@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-VI.5.11.3-7",
  "rule-digest": "d8079715d1cc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#renamesClause; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindRenames",
  "test-ref": "conformance:cases/13.16-Data-description/l1_renames_through_thru",
+ "notes": "§1985:VI.5.11.3 SR7: \"The words THROUGH and THRU are equivalent.\" Observed at --std 85: THRU and THROUGH act alike. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (SR-13.18.45.3-9).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

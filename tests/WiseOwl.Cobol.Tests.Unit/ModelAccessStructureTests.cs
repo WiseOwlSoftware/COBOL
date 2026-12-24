@@ -221,14 +221,14 @@ public sealed class ModelAccessStructureTests
             Assert.Equal(redef.BackingLocal, seg.Local);
         }
 
-        // The AREA formal's backing is the class's member bridge over the argument's cell, so its class
-        // has no backing local and its window starts at the member.
+        // The AREA formal's storage is the argument's cell, which the class's cell member dereferences, so its class
+        // has no backing local, and its window's backing is that cell's image.
         var area = roots.Single(r => r.CobolName == "L-F");
         Assert.True(area.Class!.IsCellBacked);
         Assert.Null(area.Class.BackingLocal);
         var areaView = Assert.IsType<RedefViewPlace>(cls.Places.Of(area));
-        Assert.Equal(area.Class.BackingClrName,
-            Assert.IsType<RootFieldSegment>(Assert.Single(areaView.Backing.Segments)).MemberClrName);
+        Assert.Equal([typeof(RootFieldSegment), typeof(CellBackingSegment)], areaView.Backing.Segments.Select(s => s.GetType()));
+        Assert.Equal(area.Class.BackingCellClrName, ((RootFieldSegment)areaView.Backing.Segments[0]).MemberClrName);
 
         // Object data is a member of the class, so it keeps its member root and carries no local.
         var objectRoot = cls.Data.Forest.Roots.Single(r => r.CobolName == "OBJ-N");

@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VIII.4.6.4-8",
  "rule-digest": "3142f6fcf630",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Rewrite; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#Rewrite; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Rewrite; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RewriteShared; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRewrite; src/WiseOwl.Cobol.Lowering/Verbs/WriteEmitter.cs#EmitRewrite; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindRewrite; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#ResolveRecordName; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindFileFormat",
  "test-ref": "conformance:cases/VIII.4.6@1985-REWRITE-STATEMENT/g85_bf26_03",
+ "notes": "§1985:VIII.4.6.4 GR8: \"The execution of the REWRITE statement causes the value of the I-O status of ...\" Observed at --std 85: REWRITE set 00, 23, 43, 44 and 49. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (GR-14.9.35.4-1, GR-14.9.35.4-2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

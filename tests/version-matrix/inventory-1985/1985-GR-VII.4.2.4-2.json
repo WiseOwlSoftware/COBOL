@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VII.4.2.4-2",
  "rule-digest": "bc108bccfa72",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/CloseTable14.cs#PhysicalFileCategory; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Category; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Category",
  "test-ref": "conformance:cases/9.1.13.2-Successful-completion/pb141_close_forms",
+ "notes": "§1985:VII.4.2.4 GR2: CLOSE, NO REWIND, REEL and UNIT act as the table asks for a non-reel file: 07, REEL/UNIT leave it open with its position. The reel categories do not exist here (D-MEDIUM-85). The code location is that of the linked rule (GR-14.9.6.4-2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

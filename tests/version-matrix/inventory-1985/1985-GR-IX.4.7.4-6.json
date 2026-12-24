@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-IX.4.7.4-6",
  "rule-digest": "663b2005d072",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#Start; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Start",
  "test-ref": "conformance:cases/IX.4.7@1985-START-STATEMENT/g85_f20_08",
+ "notes": "§1985:IX.4.7.4 GR6: START on an absent optional file: 23. The code location is that of the linked rule (GR-14.9.41.4-5).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

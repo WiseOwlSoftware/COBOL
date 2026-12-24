@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-13.16.35.2-4",
  "rule-digest": "85e60a9302fb",
- "test-ref": "conformance:cases/13.18.37-NEXT-GROUP/pb957-next-group-in-page-heading",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportNextGroupBinder.cs#BindNextGroupClauses",
+ "test-ref": "conformance:cases/13.18.37-NEXT-GROUP/pb957-next-group-in-page-heading; conformance:cases/13.16.35@2002-NEXT-GROUP-clause/2002-SR-13_16_35_2-4",
+ "notes": "§2002:13.16.35.2 SR4: \"The NEXT GROUP clause shall not be specified in a page heading or report footing.\" Observed: the legal form compiles and runs in ng_rel; 3 illegal form(s) refused (ngph, ngrf, ngrfnp; COBOL2284).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

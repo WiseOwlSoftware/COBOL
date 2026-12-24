@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-VI.6.21.3-6",
  "rule-digest": "da4b1e0548c8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4",
  "test-ref": "conformance:cases/14.9.28-PERFORM/l1_perform_thru_through_equivalent",
+ "notes": "§1985:VI.6.21.3 SR6: THRU and THROUGH alike.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

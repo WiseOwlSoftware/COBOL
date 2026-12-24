@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VIII.4.7.4-10",
  "rule-digest": "769661030ebd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindStart; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#Start; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitStart",
  "test-ref": "conformance:cases/VIII.4.7@1985-START-STATEMENT/g85_bf31_03",
+ "notes": "§1985:VIII.4.7.4 GR10: \"The comparison described in general rule 4 uses the data item referenced by the ...\" Observed at --std 85: START compared the RELATIVE KEY item with the record numbers, and without KEY meant EQUAL (23 for a missing number). The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (GR-14.9.41.4-10).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

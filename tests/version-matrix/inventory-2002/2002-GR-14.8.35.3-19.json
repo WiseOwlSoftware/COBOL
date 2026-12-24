@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.8.35.3-19",
  "rule-digest": "d634ecf90d30",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/LocaleState.cs#SetUserDefaultFromLocale; src/WiseOwl.Cobol.Runtime/Control/LocaleState.cs#SetUserDefaultFromSaved; src/WiseOwl.Cobol.Lowering/Verbs/SetEmitter.cs#EmitSetLocale",
  "test-ref": "conformance:cases/14.6.6-Locale-identification/pb64t1_set_locale_categories; conformance:cases/14.9.39-SET/pb64t1_save_restore_locale",
+ "notes": "§2002:14.8.35.3 GR19 \"If USER-DEFAULT immediately follows the keyword LOCALE, the user default locale is set to the locale ...\" Observed at 2002: SET LOCALE USER-DEFAULT TO TR changed what a later TO USER-DEFAULT set. Link right: GR-14.9.39.4-22 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

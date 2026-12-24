@@ -83,6 +83,8 @@ public abstract class ConformanceSuiteTestsBase<TSlot>
         // ⛔ AND AT --std 85 EVERY DIAGNOSTIC CITES THE 1985 RULE (kb/Work PB4950): the net under every producer that
         // spells a later edition's rule where the edition in force has its own.
         EditionCitationNet.AssertCitesTheEditionInForce([.. result.Errors, .. result.Warnings], edition, $"[{edition}/{id}]");
+        // ⛔ AND NONE NAMES A FACILITY THE EDITION DOES NOT HAVE (a national literal or a class index at 85, a dynamic-length item at 2002).
+        EditionCitationNet.AssertNamesOnlyWhatTheEditionHas([.. result.Errors, .. result.Warnings], edition, $"[{edition}/{id}]");
     }
 }
 

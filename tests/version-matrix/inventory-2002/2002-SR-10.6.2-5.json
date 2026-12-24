@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-10.6.2-5",
  "rule-digest": "c177e4c1344a",
- "test-ref": "conformance:cases/10.7-End-markers/pb988_end_markers",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Validation/EndMarkerPass.cs#ScreenMethod",
+ "test-ref": "conformance:cases/10.7-End-markers/pb988_end_markers; conformance:cases/10.7-End-markers/pb988-end-method-interface-mismatch; conformance:cases/10.7-End-markers/pb988-end-method-names-property-method",
+ "notes": "§2002:10.6.2 SR5: \"Method-name-1 shall be identical to the method-name declared in the corresponding METHOD-ID paragraph\". Observed at --std 2002: refused with COBOL2793. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (SR-10.7.3-5).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

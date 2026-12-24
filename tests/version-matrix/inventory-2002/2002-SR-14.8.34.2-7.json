@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-14.8.34.2-7",
  "rule-digest": "be9870a5d426",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/SearchAllFormat2Rules.cs#CheckConditionNameSide; src/WiseOwl.Cobol.Compiler/Binding/Validation/SearchAllFormat2Rules.cs#CheckKeySubscript; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#ConditionOf",
  "test-ref": "conformance:cases/14.9.37-SEARCH/pb445-search-all-condition-name-multivalue; conformance:cases/14.9.37-SEARCH/pb445-search-all-condition-name-not-key; conformance:cases/14.9.37-SEARCH/pb445-search-all-condition-name-index-plus",
+ "notes": "§2002:14.8.34.2 SR7 \"All referenced condition-names shall be defined as having only a single value and shall be subscripted ...\" Observed at 2002: two values, a range, another index, a literal subscript, an offset and a condition-name on no key are refused COBOL1965. Link right: SR-14.9.37.3-9 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.5.9.5-9",
  "rule-digest": "a019940d1542",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureComposition.cs#Precedence; src/WiseOwl.Cobol.Compiler/Binding/PictureComposition.cs#MarkFloating",
  "test-ref": "conformance:cases/13.18.40-PICTURE/pb530_picture_floating_anchor_85",
+ "notes": "§1985:VI.5.9.5 GR9: \"The symbols '+', '-', '\\*', 'Z', and the currency symbol, when used as floating replacement characters, are mutually exclusive within a ...\" Observed at --std 85: the pairs Z *, currency Z, + currency, + - and + * refused. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (SR-13.18.40.3-27).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

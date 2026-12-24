@@ -192,4 +192,60 @@ public static class EditionCitationNet
             $"{subject}: a diagnostic at --std 85 cites a 1985 rule under a code whose descriptor says 1985 has none (No1985Rule; "
             + "kb/Work PB5993): record the rule in the descriptor's Rule1985 instead:\n  " + string.Join("\n  ", contradicted));
     }
+
+    /// <summary>The words that name a facility an edition does not have, as a message writes them: COBOL-85 has the three classes alphabetic,
+    /// numeric and alphanumeric (§1985:IV.4.3.3), no pointers, objects, constant-names or validation, and an index data item is of no class;
+    /// COBOL-2002 has no dynamic-length item, no dynamic-capacity table, no message-tag or function-pointer, no CONSTANT RECORD clause and no
+    /// IEEE usage by name (each begins in COBOL-2014 or COBOL-2023).</summary>
+    private static readonly Dictionary<string, Regex> LaterWords = new(StringComparer.Ordinal)
+    {
+        ["85"] = new(@"\bnational\b|\bboolean\b|message-tag|constant-name|dynamic-length|dynamic-capacity|floating-point|object[- ]reference|"
+            + @"(function|data|program)-pointer|class index|class pointer|zero-length|validation format|bit item|user-defined function|strongly|"
+            + @"float-(short|long|extended|binary|decimal)|binary-(char|short|long|double)|local-storage|concatenation expression",
+            RegexOptions.Compiled | RegexOptions.IgnoreCase),
+        ["2002"] = new("message-tag|dynamic-length|dynamic-capacity|function-pointer|float-(binary|decimal)|constant record",
+            RegexOptions.Compiled | RegexOptions.IgnoreCase),
+    };
+
+    /// <summary>The codes whose message names a later facility and is right to, per edition: the program wrote that facility, or the message
+    /// says the edition does not have it.</summary>
+    public static IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> NamesALaterFacility { get; } =
+        new Dictionary<string, IReadOnlyDictionary<string, string>>(StringComparer.Ordinal)
+        {
+            ["85"] = new Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                ["COBOL0869"] = "SET ... TO ADDRESS OF PROGRAM is written, a format of COBOL-2002",
+                ["COBOL1544"] = "OMITTED is written as a function argument, a form of COBOL-2002",
+                ["COBOL1547"] = "the message says that COBOL-85 has no constant-name",
+                ["COBOL1627"] = "the operand is described with COMP-1 or COMP-2, which the message calls an extension at COBOL-85",
+                ["COBOL2685"] = "a national literal is written, a literal of COBOL-2002",
+            },
+            ["2002"] = new Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                ["COBOL1564"] = "a FLOAT-BINARY or FLOAT-DECIMAL usage is written, a usage of COBOL-2014",
+            },
+        };
+
+    private static readonly Regex Quoted = new("'[^']*'", RegexOptions.Compiled);
+
+    /// <summary>The source position, severity and code a diagnostic line begins with: the file's name is not the message's word.</summary>
+    private static readonly Regex BeforeMessage = new(@"^.*?\bCOBOL\d{4}:", RegexOptions.Compiled);
+
+    /// <summary>The lines that name a facility <paramref name="edition"/> does not have. A compilation in which an edition gate speaks is not
+    /// asked, for the program then holds a later facility and a message about it may name it; what the program wrote (between apostrophes)
+    /// is not the message's word.</summary>
+    public static IReadOnlyList<string> NamesALaterFacilityAt(IReadOnlyList<string> diagnostics, string edition) =>
+        !LaterWords.TryGetValue(edition, out var words) || diagnostics.Any(d => d.Contains($"(targeting COBOL-{edition})", StringComparison.Ordinal))
+            ? []
+            : [.. diagnostics.Where(d => words.IsMatch(Quoted.Replace(BeforeMessage.Replace(d, "", 1), ""))
+                && (CodeOf(d) is not { } code || !NamesALaterFacility[edition].ContainsKey(code)))];
+
+    /// <summary>Assert that no diagnostic of one refusal offers or explains a facility the edition in force does not have.</summary>
+    public static void AssertNamesOnlyWhatTheEditionHas(IReadOnlyList<string> diagnostics, string edition, string subject)
+    {
+        var later = NamesALaterFacilityAt(diagnostics, edition);
+        Assert.True(later.Count == 0,
+            $"{subject}: a diagnostic at --std {edition} names a facility COBOL-{edition} does not have: write the message through "
+            + "EditionInfo.Choose with the edition's own words, or record the code in NamesALaterFacility:\n  " + string.Join("\n  ", later));
+    }
 }

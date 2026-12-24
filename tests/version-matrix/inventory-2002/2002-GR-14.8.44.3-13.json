@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.8.44.3-13",
  "rule-digest": "692699d986a3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Verbs/CobolStringOps.cs#UnstringExtract; src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#EmitUnstring",
  "test-ref": "conformance:cases/14.9.48-UNSTRING/pb979_unstring_receiver_size",
+ "notes": "§2002:14.8.44.3 GR13 \"The content of the data item referenced by identifier-7 will be incremented by one for each ...\" Observed at 2002: the pointer ended at its start plus the characters examined (21, then 12). Link right: GR-14.9.48.4-13 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

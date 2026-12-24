@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.18.4-9",
  "rule-digest": "13931c1abc28",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InspectBinder.cs#Bind",
  "test-ref": "conformance:cases/VI.6.18@1985-INSPECT-STATEMENT/g85_f13_03",
+ "notes": "§1985:VI.6.18.4 GR9: Under INSPECT TALLYING the item is a sender: its length follows the current DEPENDING value.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

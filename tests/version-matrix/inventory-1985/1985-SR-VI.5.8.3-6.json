@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-VI.5.8.3-6",
  "rule-digest": "4910bdc7225a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/OdoResolvePass.cs#OdoResolvePass; src/WiseOwl.Cobol.Runtime/Values/CobolPosition.cs#Read; src/WiseOwl.Cobol.Lowering/Roslyn/PlaceTree.cs#PositionRead",
  "test-ref": "conformance:cases/13.18.38-OCCURS/pb201-odo-depending-not-integer",
+ "notes": "§1985:VI.5.8.3 SR6: \"Data-name-1 must describe an integer.\" Observed at --std 85: 9V9 and X refused; 99 accepted. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (SR-13.18.38.3-17).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.8.37.3-11",
  "rule-digest": "616b4096fe7a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#StartFirstLast; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitStart; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#StartFail",
  "test-ref": "conformance:cases/14.9.41-START/l1_start_first_last_relative; conformance:cases/14.9.41-START/pb870_start_first_last_relative_exceptions; conformance:cases/14.9.41-START/pb870_start_first_last_relative_ecio_checked; conformance:cases/14.9.41-START/pb870_start_first_last_relative_nofs_nouse",
+ "notes": "§2002:14.8.37.3 GR11 \"If FIRST is specified, the file position indicator is set to the relative record number of ...\" Observed at 2002: START FIRST on a relative file positioned at record 3, the first existing; on an empty file '23' and INVALID KEY. Link right: GR-14.9.41.4-11 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

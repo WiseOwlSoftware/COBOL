@@ -116,8 +116,9 @@ internal static class RepositoryReader
         if (parameterized != (skeleton is not null))
             throw new MalformedEntry($"the {kind} '{unitName}' {(skeleton is null ? "carries no [CobolSkeleton]" : "is no parameterized definition and carries a [CobolSkeleton]")}");
         // A skeleton always carries its definition (an expansion is made from it); a class carries one only when its module was compiled
-        // with --repository-definitions on; no other unit carries one.
-        if (parameterized ? definition is null : definition is not null && kind is not RepositoryUnitKind.Class)
+        // with --repository-definitions on, an expansion that is a class included; no other unit carries one.
+        if (parameterized ? definition is null : definition is not null && kind is not RepositoryUnitKind.Class
+            && !(kind is RepositoryUnitKind.Expansion && unit.Has(nameof(CobolUnitAttribute.FactoryType))))
             throw new MalformedEntry($"the {kind} '{unitName}' {(definition is null ? "carries no [CobolDefinition]" : "is no class or parameterized definition and carries a [CobolDefinition]")}");
         if ((kind is RepositoryUnitKind.Expansion) != unit.Has(nameof(CobolUnitAttribute.ExpansionKey)))
             throw new MalformedEntry($"the {kind} '{unitName}' {(kind is RepositoryUnitKind.Expansion ? "states no ExpansionKey" : "is no expansion and states an ExpansionKey")}");

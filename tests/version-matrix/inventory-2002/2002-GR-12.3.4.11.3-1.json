@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-12.3.4.11.3-1",
  "rule-digest": "b8b6fca57d01",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Read; src/WiseOwl.Cobol.Runtime/IO/RecordFraming.cs#EncodeFrameHead; src/WiseOwl.Cobol.Runtime/IO/RecordFraming.cs#ReadFrame; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#NextFrame",
  "test-ref": "conformance:cases/12.4.5.11-RECORD-DELIMITER/pb292_record_delimiter_witness",
+ "notes": "§2002:12.3.4.11.3 GR1: \"The RECORD DELIMITER clause indicates the method of determining the length of a variable-length record on the external medium\". Observed at --std 2002: records of 3 and 9 and of 4 and 1 characters read back with their own sizes, with and without the clause. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (GR-12.4.5.11.4-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

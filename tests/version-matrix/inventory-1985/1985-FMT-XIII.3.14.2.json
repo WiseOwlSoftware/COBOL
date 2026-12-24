@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-FMT-XIII.3.14.2",
  "rule-digest": "7450378d05c8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Validation/LevelNumberPass.cs#OnLevelNumber",
  "test-ref": "conformance:cases/13.18.33-Level-number/pb1246_level_hierarchy_legal",
+ "notes": "§1985:XIII.3.14.2 general format. Observed at 85: levels 1 and 49 accepted without a leading zero requirement. The named suite cases were run at 85 and pass. The code location is that of the linked rule (FMT-13.18.33.2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

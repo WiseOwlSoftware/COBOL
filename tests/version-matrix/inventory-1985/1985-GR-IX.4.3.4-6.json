@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-IX.4.3.4-6",
  "rule-digest": "f84fc3eada64",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Delete; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#Delete",
  "test-ref": "conformance:cases/IX.4.3@1985-DELETE-STATEMENT/g85_bf30_04",
+ "notes": "§1985:IX.4.3.4 GR6: READ NEXT after a random DELETE continues at the earlier position. The code location is that of the linked rule (GR-14.9.10.4-9).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

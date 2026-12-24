@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VIII.4.5.4-3",
  "rule-digest": "7d85ce08ba0b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Status; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#SequentialReadGuard; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#RandomReadAbsentOptionalGuard; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Read; src/WiseOwl.Cobol.Runtime/IO/LineSequentialCharacterSet.cs#HasCharacterOutside; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#ReadSequential; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#ReadSequential; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRead; src/WiseOwl.Cobol.Lowering/Verbs/ReadEmitter.cs#EmitRead",
  "test-ref": "conformance:cases/9.1.13.4-At-end-condition-with-unsuccessful-completion/pb336_optional_absent_read_46_85",
+ "notes": "§1985:VIII.4.5.4 GR3: \"The execution of the READ statement causes the value of the I-O status associated ...\" Observed at --std 85: READ set 00, 10, 14, 23, 46 and 47. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (GR-14.9.30.4-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

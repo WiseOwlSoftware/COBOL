@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-12.3.4.8.3-1",
  "rule-digest": "2eb2e733b8fd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RegisterSharing; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ShareOf; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ImplementorDefaultShare; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#LocksEffective; src/WiseOwl.Cobol.Lowering/Verbs/FileRegistrationEmitter.cs#SharingRegistration",
  "test-ref": "conformance:cases/12.4.5.9-LOCK-MODE/l1_lock_mode_omitted_sets_no_lock; conformance:cases/12.4.5.9-LOCK-MODE/gn1_lock_mode_omitted_implementor_default",
+ "notes": "§2002:12.3.4.8.3 GR1: \"If the LOCK MODE clause is omitted from a file control entry, a) If there is a SHARING clause in that file control entry, no record locks are set by the execution of I-O statements through the associated file connector\". Observed at --std 2002: MANUAL locks only on READ WITH LOCK, AUTOMATIC on READ (51 to the second connector). The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (GR-12.4.5.9.4-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

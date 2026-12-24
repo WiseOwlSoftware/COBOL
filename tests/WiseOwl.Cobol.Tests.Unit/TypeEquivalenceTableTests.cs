@@ -128,9 +128,10 @@ public sealed class TypeEquivalenceTableTests
             Assert.Equal(same, StrongTypeModel.SameType(b, a, edition));
             Assert.True(StrongTypeModel.SameType(a, a, edition) && StrongTypeModel.SameType(b, b, edition));
 
-            string keyA = StrongTypeModel.TypeIdentityKey(a, edition), keyB = StrongTypeModel.TypeIdentityKey(b, edition);
-            Assert.Equal(same, TypeIdentityText.Same(keyA, keyB));
-            Assert.Equal(same, TypeIdentityText.Same(keyB, keyA));
+            var clauses = ConformanceChapter.Of(edition);
+            string keyA = StrongTypeModel.TypeIdentityKey(a), keyB = StrongTypeModel.TypeIdentityKey(b);
+            Assert.Equal(same, TypeIdentityText.Same(keyA, keyB, clauses));
+            Assert.Equal(same, TypeIdentityText.Same(keyB, keyA, clauses));
         }
     }
 

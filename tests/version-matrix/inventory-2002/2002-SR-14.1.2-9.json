@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-14.1.2-9",
  "rule-digest": "456f49faec0b",
- "test-ref": "conformance:cases/14.2-Procedure-division-structure/pb815_raising_factory_interface; conformance:wiseowl/cases/14.9.18-GOBACK/pb8491_goback_raising_of_another_group; conformance:wiseowl/cases/14.9.14-EXIT/pb8491_exit_raising_of_another_group",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/RaisingPhrase.cs#Partition; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#raisingTarget",
+ "test-ref": "conformance:cases/14.2-Procedure-division-structure/pb815_raising_factory_interface; conformance:wiseowl/cases/14.9.18-GOBACK/pb8491_goback_raising_of_another_group; conformance:wiseowl/cases/14.9.14-EXIT/pb8491_exit_raising_of_another_group; conformance:cases/14.1@2002-PROCEDURE-DIVISION-STRUCTURE/r02-raising-interface-not-in-repository",
+ "notes": "§2002:14.1.2 SR9 \"Interface-name-1 shall be the name of an interface specified in the REPOSITORY paragraph.\" Observed at 2002: RAISING a name that is no REPOSITORY interface is refused COBOL0858; a listed interface compiles. Link right: SR-14.2.2-9 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.8.39.3-4",
  "rule-digest": "d248ee552efa",
- "test-ref": "conformance:cases/14.7.9-RETRY/pb1033_integer_operand_full_value",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Verbs/CobolStringOps.cs#StringTransfer; src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#EmitString; src/WiseOwl.Cobol.Lowering/Emit/NumNodes.cs#HostInt64",
+ "test-ref": "conformance:cases/14.7.9-RETRY/pb1033_integer_operand_full_value; conformance:cases/14.8.39@2002-STRING-STATEMENT/r02_string_pointer_not_above_zero",
+ "notes": "§2002:14.8.39.3 GR4 \"If the POINTER phrase is specified, the data item referenced by identifier-4 shall have a value ...\" Observed at 2002: a pointer of 0 took ON OVERFLOW with nothing moved; 3 and 9 started there. Link right: GR-14.9.43.4-4 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

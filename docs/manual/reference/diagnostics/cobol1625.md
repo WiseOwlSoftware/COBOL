@@ -16,7 +16,7 @@ sidebar:
 - **Severity:** error
 - **Reported by:** the descriptor `value-numeric-out-of-range`
 - **Rule:** ISO [§2023:13.18.63.3 SR2](../../../standard/2023/clause-13-18-63/#13-18-63-3-sr2)/SR3
-- **At `--std 85`:** [§1985:VI.5.15.3 SR2](../../../standard/1985/section-vi-5/#vi-5-15-3-sr2) / [§1985:VI.5.15.3 SR3](../../../standard/1985/section-vi-5/#vi-5-15-3-sr3)
+- **At `--std 85`:** [§1985:VI.5.15.3 SR2](../../../standard/1985/section-vi-5/#vi-5-15-3-sr2) / [§1985:VI.5.15.3 SR3](../../../standard/1985/section-vi-5/#vi-5-15-3-sr3) / [§1985:XIII.3.22.3 SR1](../../../standard/1985/section-xiii/#xiii-3-22-3-sr1), SR2
 
 A fixed-point numeric VALUE literal is not a permissible value in the range the PICTURE indicates: it is not representable in the subject without truncation of a leading or trailing nonzero digit (SR2; an integer literal in a FLOAT-BINARY-32 or FLOAT-BINARY-64 item included), or a signed literal (written with a '+' or a '-') seeds an unsigned subject (SR3). A syntax-rule violation, rejected at bind time rather than silently mis-stored as an out-of-range native value.
 <!-- /generated:summary -->

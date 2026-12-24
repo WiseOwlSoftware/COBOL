@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-IX.4.4.4-11",
  "rule-digest": "1e6217f5b048",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#OpenCore; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#OpenCore; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Opened",
  "test-ref": "conformance:cases/IX.4.4@1985-OPEN-STATEMENT/g85_bf21_06",
+ "notes": "§1985:IX.4.4.4 GR11: EXTEND: a key not above the highest existing prime key gives 21, a higher one is added. The code location is that of the linked rule (GR-14.9.27.4-15).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

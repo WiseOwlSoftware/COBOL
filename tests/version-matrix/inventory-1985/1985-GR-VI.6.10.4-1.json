@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.10.4-1",
  "rule-digest": "b77aa3b1d012",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#DOC-A.1-56",
  "test-ref": "conformance:cases/VI.6.10@1985-DISPLAY-STATEMENT/g85_bf13_03",
+ "notes": "§1985:VI.6.10.4 GR1: Operands are displayed in the order written.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-IX.4.9.4-6",
  "rule-digest": "edbaa8aeaeee",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#WriteAdvancing; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#WriteShared",
  "test-ref": "conformance:cases/14.9.27-OPEN/l1_open_not_open_statements",
+ "notes": "§1985:IX.4.9.4 GR6: WRITE sets 00, 02, 21, 22, 44 and 48. The code location is that of the linked rule (GR-14.9.51.4-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

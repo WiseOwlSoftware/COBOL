@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.8.37.3-2",
  "rule-digest": "eb3dcfad73e7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#StartFirstLast; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#SeekToRecord; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#StartAt; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Start; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitStart",
  "test-ref": "conformance:cases/9.1.13.5-Invalid-key-condition-with-unsuccessful-completion/pb352_start_sequential_first_last; conformance:cases/14.9.41-START/pb870_start_first_last_relative_exceptions",
+ "notes": "§2002:14.8.37.3 GR2 \"The execution of the START statement does not alter either the content of the record area ...\" Observed at 2002: START left the record area and the RECORD DEPENDING ON item (09) as they were. Link right: GR-14.9.41.4-2 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

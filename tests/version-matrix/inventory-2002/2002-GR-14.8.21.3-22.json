@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.8.21.3-22",
  "rule-digest": "cf0d2effc8a1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Verbs/CobolInspect.cs#Convert",
  "test-ref": "conformance:cases/14.9.22-INSPECT/l1c15_inspect_converting_duplicate_first",
+ "notes": "§2002:14.8.21.3 GR22 \"If the same character appears more than once in the data item referenced by identifier-6 or ...\" Observed at 2002: CONVERTING \"aba\" TO \"123\" used 1 for every \"a\". Link right: GR-14.9.22.4-23 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

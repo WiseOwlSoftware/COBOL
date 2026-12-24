@@ -1,8 +1,10 @@
 {
  "rule-id": "1985-GR-IV.4.2.2.2.3-7",
  "rule-digest": "0e85c7fe4eb4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#figurativeConstant; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Classes.cs#SwitchBindSymbolic",
  "test-ref": "conformance:wiseowl/cases/8.3.3.6-Figurative-constant-values/pb732_value_symbolic_character",
- "notes": "split-recheck:  carved 2026-11-21; the remaining text rechecked UPHELD by cobol-refuter pb5452 recheck (Tried to show the KEPT mapping or the symbolic-character witness depended on the carved lead-in about string length from context.)",
+ "notes": "§1985:IV.4.2.2.2.3 GR7: \"[ALL] symbolic-character Represents one or more of the character specified as the value of this symbolic-character in the SYMBOLIC ...\" Observed at --std 85: symbolic characters by ordinal and with IN alphabet, with and without ALL, in VALUE, STRING and DISPLAY. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (GR-8.3.3.6.4-10). split-recheck:  carved 2026-11-21; the remaining text rechecked UPHELD by cobol-refuter pb5452 recheck (Tried to show the KEPT mapping or the symbolic-character witness depended on the carved lead-in about string length from context.)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

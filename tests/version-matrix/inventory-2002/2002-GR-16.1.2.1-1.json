@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-16.1.2.1-1",
  "rule-digest": "d12c76170660",
- "test-ref": "conformance:cases/16.2.1-New-method/pb1548_standard_class_base",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/BASE.cs#FACTORYOBJECT; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindStandardInvoke; src/WiseOwl.Cobol.Compiler/Binding/Model/OoStandardClasses.cs#BuildBase; src/WiseOwl.Cobol.Lowering/Verbs/OoEmitter.cs#EmitClassUnit",
+ "test-ref": "conformance:cases/16.2.1-New-method/pb1548_standard_class_base; conformance:cases/16.1@2002-BASE-class/pb7676_factory_new_by_name; conformance:cases/16.1@2002-BASE-class/pb7676_standard_method_conformance_checked",
+ "notes": "§2002:16.1.2.1 GR1: \"When invoked on an instance object, the FactoryObject method determines the class of the object and returns a reference to the factory object associated with that class\". Observed at --std 2002: FactoryObject returns the factory of the object, through a universal and a FACTORY OF reference. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (GR-16.2.2.2-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

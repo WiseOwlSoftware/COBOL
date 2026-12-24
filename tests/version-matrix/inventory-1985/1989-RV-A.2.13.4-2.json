@@ -1,7 +1,10 @@
 {
  "rule-id": "1989-RV-A.2.13.4-2",
  "rule-digest": "a60bd50a7801",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#DayOfInteger",
  "test-ref": "conformance:cases/A.2.13@1985-DAY-OF-INTEGER-FUNCTION/g85_f35_03",
+ "notes": "§1989:A.2.13.4 RV2 \"The returned value is an integer of the form (YYYYDDD) where YYYY represents a ...\" 12 dates from 1601001 to 9999365 agree with an independent calendar. Link right: the linked rule has the same effect on a 1985 program.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

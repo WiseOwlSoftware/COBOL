@@ -1,7 +1,10 @@
 {
  "rule-id": "1989-AR-A.2.40.3-2",
  "rule-digest": "d94dded26481",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#Sqrt; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Dec.cs#SqrtDec",
  "test-ref": "conformance:cases/A.2.40@1985-SQRT-FUNCTION/g85_bf42_05",
+ "notes": "§1989:A.2.40.3 AR2 \"The value of argument-1 must be zero or positive.\" The bounds and values inside are accepted; a value outside terminates the run unit with this rule named (D-85-ARGUMENT-BREACH; the 1989 text leaves the result undefined). Link right: the linked rule has the same effect on a 1985 program.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

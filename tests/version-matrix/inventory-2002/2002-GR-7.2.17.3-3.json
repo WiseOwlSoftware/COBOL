@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-7.2.17.3-3",
  "rule-digest": "4ce698b13d4b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/PropagateDirectiveProcessor.cs#Process; src/WiseOwl.Cobol.Compiler/Binding/OnOffDirectiveState.cs#IsOnAt",
  "test-ref": "conformance:cases/7.3.21-PROPAGATE/w73d2_pb1119_propagate_on; conformance:cases/7.3.18@2014-PROPAGATE-directive/2014-GR-7_3_18_3-1-2",
+ "notes": "§2002:7.2.17.3 GR3: \"When the OFF phrase is specified, automatic propagation of exception conditions becomes disabled for functions, methods, and programs that follow in the compilation group until a PROPAGATE directive specifying the ON phrase is\". Observed at --std 2002: after ON the caller handles the exception, after OFF and by default the run unit ends in the called program. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (GR-7.3.21.4-3).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

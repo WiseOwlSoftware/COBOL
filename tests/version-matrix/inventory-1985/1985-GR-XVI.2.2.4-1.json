@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-XVI.2.2.4-1",
  "rule-digest": "fe846f88f9a5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.cs#BindSpecialNames",
  "test-ref": "conformance:cases/XVI.2.2@1985-OBJECT-COMPUTER-PARAGRAPH/g85_f06_03",
+ "notes": "§1985:XVI.2.2.4 GR1: \"All clauses of the OBJECT-COMPUTER paragraph apply to the program in which they are explicitly or implicitly specified and to any program ...\" Observed at --std 85: PROGRAM COLLATING SEQUENCE of the containing program governed comparisons and LOW-VALUE in the contained one. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (GR-12.3.6.4-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

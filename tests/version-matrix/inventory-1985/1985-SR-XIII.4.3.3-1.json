@@ -1,8 +1,10 @@
 {
  "rule-id": "1985-SR-XIII.4.3.3-1",
  "rule-digest": "0f06bc54059f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#BindGenerate; src/WiseOwl.Cobol.Compiler/Binding/ReportGroupResolution.cs#Resolve",
  "test-ref": "conformance:cases/XIII.4.3@1985-GENERATE-STATEMENT/g85_f31_01; conformance:cases/XIII.3.19@1985-SUM-CLAUSE/pb5910_reset_plain_qualified_control_85",
- "notes": "retired-witness: conformance:cases/XIII.4.3@1985-GENERATE-STATEMENT/pb5775-generate-homonym-85 (the case cites 1985-FMT-XIII.4.3.2 (the GENERATE homonym), not this rule; the row keeps its two witnesses (kb/Work PB6067: a witness cites the row it witnesses))",
+ "notes": "§1985:XIII.4.3.3 SR1 \"Data-name-1 must name a type detail report group and may be qualified ...\". Observed at 85: a control footing, a data item, a file-name and an ambiguous detail refused, a qualified one accepted. The named suite cases were run at 85 and pass. The code location is that of the linked rule (SR-14.9.16.3-1). retired-witness: conformance:cases/XIII.4.3@1985-GENERATE-STATEMENT/pb5775-generate-homonym-85 (the case cites 1985-FMT-XIII.4.3.2 (the GENERATE homonym), not this rule; the row keeps its two witnesses (kb/Work PB6067: a witness cites the row it witnesses))",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

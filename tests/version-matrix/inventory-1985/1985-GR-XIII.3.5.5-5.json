@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-XIII.3.5.5-5",
  "rule-digest": "1123e9a95b56",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Initiate; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PageFeed; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#ApplyNextGroup",
  "test-ref": "conformance:cases/XIII.3.5@1985-REPORT-DESCRIPTION-ENTRY/g85_bf35_07",
+ "notes": "§1985:XIII.3.5.5 GR5 \"PAGE-COUNTER is automatically incremented by one each time the report writer control ...\". Observed at 85: the independent whole-report model rw.py (560 random 1985 reports, printed lines, counters after each GENERATE and USE trace compared) agrees with the program: one more per page advance, also from a value the program stored. The named suite cases were run at 85 and pass. The code location is that of the linked rule (GR-8.4.3.15.4-2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

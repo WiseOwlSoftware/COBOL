@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VIII.4.2.4-4",
  "rule-digest": "37ed63b0ca80",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseReelUnit; src/WiseOwl.Cobol.Runtime/IO/OpenModeMachine.cs#IsOpen",
  "test-ref": "conformance:cases/9.1.13.7-Logic-error-condition-with-unsuccessful-completion/pb140_close_status",
+ "notes": "§1985:VIII.4.2.4 GR4: \"If an optional input file is not present, no end-of-file processing is performed for ...\" Observed at --std 85: CLOSE of the absent optional input file gave 00, and the file could be opened again (05). The unchanged position indicator cannot be observed: only OPEN follows a CLOSE. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (GR-14.9.6.4-6).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

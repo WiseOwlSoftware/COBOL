@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VII.4.2.4-7",
  "rule-digest": "66612d2377e8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Close",
  "test-ref": "conformance:cases/9.1.13.7-Logic-error-condition-with-unsuccessful-completion/pb140_close_status",
+ "notes": "§1985:VII.4.2.4 GR7: after CLOSE the file is out of the open mode: CLOSE 42, and OPEN succeeds. The code location is that of the linked rule (GR-14.9.6.4-8).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

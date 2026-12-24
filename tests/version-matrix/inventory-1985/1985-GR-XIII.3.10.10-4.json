@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-XIII.3.10.10-4",
  "rule-digest": "d3224b384c5a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentLine; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#ApplyNextGroup; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportNextGroupBinder.cs#BindNextGroupClauses; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#RunBeforeReporting; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentPageHeading; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentHeadingFooting; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentBody",
  "test-ref": "conformance:cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/g85_f29_03",
+ "notes": "§1985:XIII.3.10.10 GR4 \"Final LINE-COUNTER setting rules: a. The final LINE-COUNTER setting is the line ...\". Observed at 85: the independent whole-report model rw.py (560 random 1985 reports, printed lines, counters after each GENERATE and USE trace compared) agrees with the program: LINE-COUNTER after TERMINATE is the last report footing line, and stays put for a suppressed footing. The named suite cases were run at 85 and pass. The code location is that of the linked rule (GR-8.4.3.15.4-4, GR-13.18.35.4-8, SR-13.18.37.3-4, GR-8.4.3.15.4-5).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -3578,12 +3578,14 @@ def _search_all_reads(unit: SourceUnit, lookup: Callable[..., set[str] | None], 
     the sequence's. It is settled when the places the sequence of the key's class fixes order every two values the occurrences
     of the key hold (`_literal_values`, `table`) and each of them against the operand it is compared with."""
     proc = unit.procedure
-    keys = {name: program.of(_is_national(lookup(name, q))) for sentence in _sentences(unit.data)
-            for name, q in _key_names(sentence) if _is_nonnumeric_class(lookup(name, q))}
+    keys = {name for sentence in _sentences(unit.data) for name, q in _key_names(sentence)
+            if _is_nonnumeric_class(lookup(name, q))}
 
-    def settled(b: int, places: _Places | None) -> bool:
-        if places is None:
-            return True
+    def sequence(b: int) -> _Places | None:
+        key = _read_operand_starting(proc, b, lookup)
+        return program.of(key is not None and key.national)
+
+    def settled(b: int, places: _Places) -> bool:
         held = values(proc[b].upper, table=True)
         k, _ = skip_parens(proc, b + 1)
         while k < len(proc) and proc[k].text.upper() in ("IS", "EQUAL", "TO", "="):
@@ -3599,11 +3601,11 @@ def _search_all_reads(unit: SourceUnit, lookup: Callable[..., set[str] | None], 
             end = j + 2
             while end < len(proc) and proc[end].kind != PERIOD and not (proc[end].kind == WORD and proc[end].upper == "END-SEARCH"):
                 end += 1
-            unsettled = sorted({proc[b].upper for b in range(j, end)
-                                if proc[b].kind == WORD and proc[b].upper in keys and not settled(b, keys[proc[b].upper])})
+            unsettled = {name: places for b in range(j, end) if proc[b].kind == WORD and (name := proc[b].upper) in keys
+                         and (places := sequence(b)) is not None and not settled(b, places)}
             if unsettled:
-                found.append(_SequenceRead(t, "a SEARCH ALL of a nonnumeric key", keys[unsettled[0]],
-                                           tuple(frozenset({name}) for name in unsettled)))
+                found.append(_SequenceRead(t, "a SEARCH ALL of a nonnumeric key", next(iter(unsettled.values())),
+                                           tuple(frozenset({name}) for name in sorted(unsettled))))
     return found
 
 
