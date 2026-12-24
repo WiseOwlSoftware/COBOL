@@ -85,10 +85,6 @@ public sealed class RefResolution
 
     internal static RefResolution Resolved(Place place, string written) => new(RefOutcome.Place, place, default, written);
 
-    /// <summary>This answer with its place written at <paramref name="reference"/> (<see cref="WrittenPositions"/>).</summary>
-    internal RefResolution At(Antlr4.Runtime.ParserRuleContext reference) =>
-        Place is { } place ? new(Outcome, place.PlacedAt(reference), Shape, Written) : this;
-
     internal static RefResolution Refused(string written) => new(RefOutcome.Reported, null, default, written);
 
     /// <summary>The answer for a reference that is itself well formed and names an item whose description was refused.</summary>

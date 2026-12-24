@@ -29,10 +29,10 @@ internal static class WrittenPositions
     internal static BoundBoolExpr PlacedAt(this BoundBoolExpr expression, ParserRuleContext? written) =>
         Unplaced(CursorOf(expression), written) is { } at ? expression with { WrittenAt = at } : expression;
 
-    /// <summary><paramref name="place"/> as the reference <paramref name="written"/> names it. The place of an item with no subscript is one object
+    /// <summary><paramref name="place"/> as the reference that begins at <paramref name="head"/> names it. The place of an item with no subscript is one object
     /// for all its references (<see cref="PlaceTable"/>), so a reference always takes a copy of its own.</summary>
-    internal static Place PlacedAt(this Place place, ParserRuleContext written) =>
-        ExpansionToken.CursorOf(written.Start) is { IsSet: true } at ? place with { WrittenAt = new(at) } : place;
+    internal static T PlacedAt<T>(this T place, IToken head) where T : Place =>
+        ExpansionToken.CursorOf(head) is { IsSet: true } at ? (T)(place with { WrittenAt = new(at) }) : place;
 
     /// <summary><paramref name="replacement"/>, which stands for <paramref name="operand"/> from here on, at the position of that operand.</summary>
     internal static BoundOperand PlacedAs(this BoundOperand replacement, BoundOperand operand) =>
