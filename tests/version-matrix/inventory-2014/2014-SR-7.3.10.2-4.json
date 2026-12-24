@@ -3,6 +3,6 @@
  "rule-digest": "6d311a146838",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Parsing/FragmentParse.cs#Parse; src/WiseOwl.Cobol.Frontend/Parsing/DirectiveExpressionFragment.cs#Parse",
- "test-ref": "conformance:cases/7.3.13-EVALUATE/pb1364-when-after-match-text-on-line; conformance:cases/7.3.13-EVALUATE/directive_expressions",
- "notes": "§2014:7.3.10.2 SR4. Text-1 on the WHEN line is refused (pb1364, COBOL1619; format 1, after the match); on a new line it is accepted (directive_expressions MID). The matched WHEN and format 2 are probe only."
+ "test-ref": "conformance:cases/7.3.13-EVALUATE/pb1364-when-after-match-text-on-line; conformance:cases/7.3.13-EVALUATE/directive_expressions; conformance:cases/7.3.13-EVALUATE/suite14_evaluate_subject_text_on_new_line; conformance:cases/7.3.13-EVALUATE/suite14-evaluate-subject-text-on-when-line; conformance:cases/7.3.13-EVALUATE/suite14_evaluate_true_text_on_new_line; conformance:cases/7.3.13-EVALUATE/suite14-evaluate-true-text-on-when-line",
+ "notes": "§2014:7.3.10.2 SR4. Text-1 on the WHEN line is refused (pb1364, COBOL1619; format 1, after the match); on a new line it is accepted (directive_expressions MID). The matched WHEN and format 2 are suite14_evaluate_subject_text_on_new_line, suite14-evaluate-subject-text-on-when-line, suite14_evaluate_true_text_on_new_line, suite14-evaluate-true-text-on-when-line."
 }
