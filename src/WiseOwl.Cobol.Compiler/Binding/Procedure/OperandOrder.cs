@@ -166,7 +166,7 @@ internal sealed class OperandOrder(BinderContext ctx, SendingValueTemp temps, Op
                 if (!needs[i] || !wanted.Contains(operand) || IsStable(operand)) continue;
                 if (owner.Hold(operand, Entries[i].After + shift, describedValue, out int added) is not { } replacement) continue;
                 shift += added;
-                frozen[operand] = replacement;
+                frozen[operand] = replacement.PlacedAs(operand);
             }
             return frozen;
         }
@@ -339,7 +339,7 @@ internal sealed class OperandOrder(BinderContext ctx, SendingValueTemp temps, Op
             {
                 (_, null) => operand,
                 (BoundFieldOperand field, BoundFieldOperand { Place: var place }) => field with { Place = place },
-                _ => held with { ExpressionAsWritten = operand.ExpressionAsWritten },
+                _ => (held with { ExpressionAsWritten = operand.ExpressionAsWritten }).PlacedAs(operand),
             };
         }
 

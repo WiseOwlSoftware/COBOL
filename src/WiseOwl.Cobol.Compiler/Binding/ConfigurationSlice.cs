@@ -170,8 +170,8 @@ public sealed class ConfigurationSlice
 
     /// <summary>The configuration facts a backend reads (<see cref="ConfigurationFacts"/>), copied from this slice when the unit's
     /// <see cref="DataBindResult"/> is made (<c>DataBinder.Result</c>): the OPTIONS model, the CHARACTER
-    /// CLASSIFICATION, the two PROGRAM COLLATING SEQUENCEs, DECIMAL-POINT IS COMMA and the program-specifiers' externalized
-    /// names, in the order they were written (<paramref name="programSpecifierNames"/>, the symbol table's,
+    /// CLASSIFICATION, the two PROGRAM COLLATING SEQUENCEs, DECIMAL-POINT IS COMMA and the externalized names of the
+    /// programs the program-specifiers name, in the order they were written (<paramref name="programSpecifierNames"/>, the symbol table's,
     /// <see cref="PrototypeNames.ProgramSpecifierExternalizedNames"/>). The declaration tables and the name-use recorder stay with the binder.</summary>
     internal ConfigurationFacts Facts(IReadOnlyList<string> programSpecifierNames) =>
         new(Options, Classification, CollatingSequence, NationalCollating, DecimalPointIsComma, programSpecifierNames);

@@ -26,7 +26,7 @@ using Core = CobolParserCore;
 /// <para>⚠ §2023:11.3.3 SR1 (CLASS-ID) is the ONE deliberate asymmetry, verified against the PRINTED page (ISO PDF
 /// p.264): it reads <i>"Literal-1 shall be an alphanumeric literal or a national literal and shall not be a
 /// figurative constant"</i> — the zero-length exclusion the other five carry is ABSENT. It is honoured exactly,
-/// through <paramref name="rejectZeroLength"/>; nothing here may "tidy" the standard into symmetry.</para>
+/// through <see cref="AdmitsZeroLength"/>; nothing here may "tidy" the standard into symmetry.</para>
 ///
 /// <para>A hexadecimal literal IS §2023:8.3.3.2 Format 2 of an alphanumeric one (the determination on the CALL
 /// twin), and a §2023:8.8.3 concatenation expression folds FIRST because §2023:8.8.3.3 GR3 makes it "equivalent to a
@@ -56,7 +56,13 @@ internal static class ExternalizedName
     public static string? Peek(Core.ExternalizedNamePhraseContext phrase, Func<Core.CobolWordContext, ConstantReading> constants,
         int dialectLevel) =>
         Screen(phrase, constants, new EditionContext(dialectLevel), DiagnosticCatalog.ExternalizedNameLiteral, "", "", "",
-            LiteralEnvironment.Unscoped, rejectZeroLength: true);
+            LiteralEnvironment.Unscoped);
+
+    /// <summary>⛔ Whether the paragraph <paramref name="phrase"/> stands in admits a zero-length literal: the CLASS-ID paragraph's alone
+    /// (§2023:11.3.3 SR1, which omits the exclusion every other clause states). Read off the phrase, so <see cref="Screen"/> and
+    /// <see cref="Peek"/> give one name to one phrase: a class whose literal is zero-length is externalized as the zero-length name for
+    /// the class table and for the REPOSITORY specifiers that look it up.</summary>
+    private static bool AdmitsZeroLength(Core.ExternalizedNamePhraseContext phrase) => phrase.Parent is Core.ClassIdParagraphContext;
 
     /// <summary>⛔ THE ONE READING OF THE EXTERNAL CLAUSE'S <c>AS literal-1</c> (ISO §2023:13.18.22.2),
     /// for both entries that host the one <c>externalClause</c> rule: the file description entry and the data description
@@ -71,7 +77,6 @@ internal static class ExternalizedName
             ? Screen(asPhrase, constants, edition, DiagnosticCatalog.ExternalClauseAsLiteral,
                 $"{subject} IS EXTERNAL AS {Written(asPhrase)}", "literal-1",
                 edition.Edition.CiteRuleFrom2002("§2002:13.16.20.2 SR3", "§2023:13.18.22.3 SR3", y2014: "§2014:13.18.22.2 SR3"), env,
-                rejectZeroLength: true,
                 // COBOL-2002's SR3 does not name the zero-length literal: that literal-1 is not one is the literal's own
                 // rule (§2002:8.3.1.2.1.2 SR1).
                 zeroLengthRule: edition.Edition.CiteRuleFrom2002("§2002:13.16.20.2 SR3; §2002:8.3.1.2.1.2 SR1", "§2023:13.18.22.3 SR3", y2014: "§2014:13.18.22.2 SR3"))
@@ -89,12 +94,13 @@ internal static class ExternalizedName
     /// specifiers, which each edition numbers literal-1 … literal-5 in its own order.</param>
     /// <param name="rule">The citation appended to every message, e.g. <c>ISO §2023:11.10.3 SR1</c>.</param>
     /// <param name="env">The literal environment a concatenation-expression literal folds in.</param>
-    /// <param name="rejectZeroLength">False ONLY for §2023:11.3.3 SR1 (CLASS-ID), which omits the exclusion.</param>
+    /// <param name="zeroLengthRule">The rule that refuses a zero-length literal, when it is not <paramref name="rule"/>.</param>
     public static string? Screen(
         Core.ExternalizedNamePhraseContext phrase, Func<Core.CobolWordContext, ConstantReading> constants, EditionContext edition,
         DiagnosticDescriptor code, string where, string tag, string rule, LiteralEnvironment env,
-        bool rejectZeroLength = true, string? zeroLengthRule = null)
+        string? zeroLengthRule = null)
     {
+        bool rejectZeroLength = !AdmitsZeroLength(phrase);
         void Reject(string why) => edition.Error(code, $"{where}: {why}");
 
         ConcatFolder.Folded? operand;
@@ -184,7 +190,7 @@ internal static class ExternalizedName
     /// same function, which is why <c>PROGRAM-ID. S AS "trail  "</c> is now reached by <c>CALL "trail"</c> and by
     /// <c>CALL "trail  "</c> alike. Removing the spaces is reported as a WARNING (COBOL2642),
     /// because the name the program is known by is not the literal as written. A literal of spaces ONLY forms the
-    /// zero-length name, which nothing can name; where the clause itself refuses a zero-length literal
+    /// zero-length name, which no literal and no value can name (a REPOSITORY class-specifier reaches such a class by its word); where the clause itself refuses a zero-length literal
     /// (<paramref name="zeroLengthRefused"/> — every clause but §2023:11.3.3's CLASS-ID) the formation rule refuses it
     /// too (COBOL2643) rather than create a program no CALL can reach.</summary>
     /// <summary>The rule that leaves the formation of an AS phrase's externalized name to the implementor, at the edition
