@@ -6,7 +6,7 @@
       *> source-format: fixed
       *>---
       *> §2023:7.3.11.3 SR4 forms the boolean expression of a DEFINE
-      *> directive by §2023:7.3.7, whose SR1 says: "all operands shall
+      *> directive by §2023:7.3.7.2, whose SR1 says "all operands shall
       *> be boolean literals or boolean expressions in which all
       *> operands are boolean literals." The second operand on the
       *> marked line is a numeric literal.
