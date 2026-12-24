@@ -1335,7 +1335,7 @@ class _StorageFlow:
             return None
         if cls in _PORTABLE_STORAGE or cls == BOOLEAN_CLASS and self.tree.usage[i] in (None, _USAGE_DISPLAY):
             return ALPHANUMERIC_CLASS   # "Each boolean character may be represented in storage as a bit, an alphanumeric
-            # character, or a national character" (§2002:4.20), by its usage
+            # character, or a national character" (§2002:4, 4.20), by its usage
         signed = "S" in (e.picture or "").upper() and self.tree.sign[i] != "separate"
         return NATIONAL_CLASS if cls == NATIONAL_CLASS or cls == NUMERIC_NATIONAL_CLASS and not signed else None
 
@@ -1838,9 +1838,8 @@ def initialization_issues(tokens: list[Token]) -> list[PortabilityIssue]:
     item an entry redefines, or that redefines, or that a clause of `_CONTENT_CLAUSES` describes, is not judged. The statements are read in text order only for the reads and writes they hold, not their
     run order: an item written only in a paragraph that runs after the read is not caught."""
     issues: list[PortabilityIssue] = []
-    words = [t.upper for t in tokens]
-    filled = "OPTIONS" in words and "INITIALIZE" in words[words.index("OPTIONS"):][:words[words.index("OPTIONS"):].index("DIVISION")
-                                                                                 if "DIVISION" in words[words.index("OPTIONS"):] else None]
+    words = " ".join(t.upper for t in tokens)
+    filled = re.search(r"(?<!\S)OPTIONS \. (?:(?!\S+ DIVISION(?!\S)).)*?(?<!\S)INITIALIZE(?!\S)", words) is not None
     for unit in source_units(tokens):
         proc = unit.procedure
         reads: set[int] = set()
@@ -4533,11 +4532,11 @@ _NATIVE_ORDER = ("it reads the program collating sequence in a way the program d
 _FILE_ORDER = ("it compares by the collating sequence of the file, the implementor's where no COLLATING SEQUENCE clause of the "
                "file names one, which no program collating sequence changes, and the values the program puts in the key do not "
                "sort alike in ASCII and EBCDIC, or are national (§1985:IX.4.7.4 GR4; §2002:12.3.4.6.3 GR4, GR5)")
-#: The values of index data items: "The actual values are compared without conversion" (§2002:8.8.4.1.1.10 item 3) and "the
+#: The values of index data items: "The actual values are compared without conversion" (§2002:8.8.4.1.1.10 GR3) and "the
 #: actual value assigned for any given occurrence number" is the implementor's (§2002:13.16.58.3 GR9). Two index-names compare
-#: by occurrence number (item 1).
+#: by occurrence number (GR1).
 _INDEX_ORDER = _Places({}, why="it orders the values of index data items, and the implementor specifies the actual value of an "
-                               "occurrence number (§2002:8.8.4.1.1.10 item 3; §2002:13.16.58.3 GR9)")
+                               "occurrence number (§2002:8.8.4.1.1.10 GR3; §2002:13.16.58.3 GR9)")
 #: The native sequences a file's record keys follow with no COLLATING SEQUENCE clause (§2002:12.3.4.6.3 GR4, GR5).
 _NATIVE_FILE = _Sequences(_SharedOrder({}, why=_FILE_ORDER), _Places({}, why=_FILE_ORDER))
 
