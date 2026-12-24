@@ -1,11 +1,11 @@
       *>--- conformance-case
       *> id: column_placement_every_operand
-      *> rules: [2002-FMT-13.16.14.1, 2002-SR-13.16.14.2-10,
-      *>    2002-GR-13.16.14.3-3, 2002-GR-13.16.14.3-6,
-      *>    2002-GR-13.16.14.3-8, 2002-GR-13.16.14.3-9,
-      *>    2002-GR-13.16.14.3-10, 2002-GR-13.13.3-3,
-      *>    2002-SR-13.16.61.2-26]
-      *> accept: [2002]
+      *> rules: [GR-13.18.14.4-8, GR-13.18.14.4-10, 2002-FMT-13.16.14.1,
+      *>    2002-SR-13.16.14.2-10, 2002-GR-13.16.14.3-3,
+      *>    2002-GR-13.16.14.3-6, 2002-GR-13.16.14.3-8,
+      *>    2002-GR-13.16.14.3-9, 2002-GR-13.16.14.3-10,
+      *>    2002-GR-13.13.3-3, 2002-SR-13.16.61.2-26]
+      *> accept: {from: 2002}
       *> requires: [A.1-159]
       *> source-format: fixed
       *>---
@@ -32,6 +32,10 @@
       *> Fails if RIGHT or CENTER is read as LEFT, if a relative
       *> operand counts from the first column of the item before
       *> it, or if a multiple clause makes one item.
+      *> §2023:13.18.14.4 GR8 and GR10 have the same text. Fails if a
+      *> relative column counts from the leftmost column of the item
+      *> before it, or is not the leftmost column of a first item; or if
+      *> the columns between items hold anything but spaces.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. COLPLC.
        ENVIRONMENT DIVISION.

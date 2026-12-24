@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-FMT-13_16_11_1
-      *> rules: [2002-FMT-13.16.11.1, 2014-GR-13.18.11.3-3]
-      *> accept: [2002, 2014]
+      *> rules: [FMT-13.18.11.2, 2002-FMT-13.16.11.1,
+      *>    2014-GR-13.18.11.3-3]
+      *> accept: {from: 2002}
       *> requires: [A.4.14]
       *> source-format: fixed
       *>---
@@ -10,6 +11,9 @@
       *> its .out holds, the outcome the rule requires. Placed from
       *> written and run by inventory-2002 w2 by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:13.18.11.2 has the same seven alternatives. Fails if one
+      *> of them is refused or accepts the content that is not of its
+      *> class.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CLSFMT.
        ENVIRONMENT DIVISION.

@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-GR-13_16_11_3-1
-      *> rules: [2002-GR-13.16.11.3-1, 2014-GR-13.18.11.3-1]
-      *> accept: [2002, 2014]
+      *> rules: [GR-13.18.11.4-1, 2002-GR-13.16.11.3-1,
+      *>    2014-GR-13.18.11.3-1]
+      *> accept: {from: 2002}
       *> requires: [A.4.14]
       *> source-format: fixed
       *>---
@@ -14,6 +15,8 @@
       *> it shall not contain a VALIDATE-STATUS clause referencing
       *> identifier-1 or an item subordinate to it; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:13.18.11.4 GR1 has the same text. Fails if the MOVE of
+      *> "ABC" checks the clause, or if VALIDATE does not.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CLSVAL.
        DATA DIVISION.
