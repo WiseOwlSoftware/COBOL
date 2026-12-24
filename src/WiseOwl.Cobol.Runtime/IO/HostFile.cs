@@ -70,6 +70,17 @@ public static class HostFile
     /// or the host cannot tell. It opens nothing another handle could refuse, or be refused by.</summary>
     internal static PhysicalFileIdentity? IdentityAt(string hostPath) => HostFileIdentity.At(hostPath);
 
+    /// <summary>⛔ HOW MANY BYTES THE PHYSICAL FILE <paramref name="hostPath"/> NAMES HOLDS. A name that is a symbolic link names the file
+    /// at its end, where <see cref="FileInfo.Length"/> answers for the link itself: the length of its text on Linux and macOS, 0 on
+    /// Windows. It takes no handle, so it is refused by no other handle and refuses none. Throws <see cref="FileNotFoundException"/>
+    /// when the name, or the link, names no file.</summary>
+    internal static long LengthOf(string hostPath)
+    {
+        FileSystemInfo named = new FileInfo(hostPath);
+        if (named.LinkTarget is not null) named = named.ResolveLinkTarget(returnFinalTarget: true) ?? named;
+        return ((FileInfo)named).Length;
+    }
+
     /// <summary>Probe the physical file at <paramref name="hostPath"/>, distinguishing §2023:9.1.13.6 GR5's
     /// ABSENT from §2023:14.9.27.4 GR3's PRESENT-but-unauthorized. Never throws for either of those two.
     /// <para>The probe is <c>File.GetAttributes</c> rather than <c>File.Exists</c> precisely because its
