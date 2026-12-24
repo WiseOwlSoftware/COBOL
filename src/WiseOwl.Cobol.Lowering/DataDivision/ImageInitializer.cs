@@ -122,9 +122,10 @@ internal sealed class ImageInitializer(EmitContext ctx, ValueInitializer vals)
         using var family = b.Family(EmitFamily.GroupRecords);
         // ⛔ A POINTER-CLASS LEAF CONTRIBUTES RESERVED BYTES AND NO IMAGE (the pointer third).
         // Its value is a managed reference held in the area's MANAGED SLOT (Place.SlotWindow / StorageCell.SlotAt),
-        // whose unwritten state IS null — §2023:14.9.3.4 GR9's "data items of class object or class pointer in the
+        // which is null while nothing was stored: an object reference by the empty slot, a pointer or message tag because
+        // it is read by its bytes, which SlotSeedOf below seeds with the NULL image — §2023:14.9.3.4 GR9's "data items of class object or class pointer in the
         // allocated storage are initialized to null" and §2023:13.18.63.4's "data items of class message-tag, class
-        // object, and class pointer are initialized to null" both hold with no seeding here. What the BYTE image
+        // object, and class pointer are initialized to null" both hold by it. What the BYTE image
         // owes the shared area is exactly the item's storage extent of placeholder positions, so §2023:14.9.3.4 GR3's
         // byte quantity and every FOLLOWING member's class offset are what a byte-addressed area says they are —
         // without this the pointer contributed its PICTURE-less zero-width nothing and displaced the rest.

@@ -48,8 +48,8 @@ namespace WiseOwl.Cobol.Runtime;
 /// displacement: inside ±2^31 (the domain in which two areas' images never meet) the token is base + displacement, and a pointer displaced
 /// further, which addresses none of its cell's storage, gets a base of its own (<see cref="FarBase"/>).
 /// Passing a pointer's BYTES to a non-pointer item stays a one-way copy (§2023:14.8.2.3.2 forbids the BY REFERENCE pairing; §2023:14.8.2.3.3
-/// admits BY CONTENT into a same-length item); the decoders exist for the one consumer that must restore a reference from those
-/// bytes, the file record codec.
+/// admits BY CONTENT into a same-length item); the decoders restore a reference from those bytes: for the file record
+/// codec, and for every read of an item whose bytes were changed through another item of the same storage.
 /// </summary>
 [GeneratedCodeCallable]
 public static class PointerImage
