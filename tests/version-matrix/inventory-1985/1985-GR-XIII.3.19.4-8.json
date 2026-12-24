@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-XIII.3.19.4-8",
  "rule-digest": "9d5ac59c6e21",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#GenerateCore; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#AddGenerateTrigger; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportSumResolver.cs#ResolveUponDetail; src/WiseOwl.Cobol.Runtime/IO/SumCounters.cs#Fires; src/WiseOwl.Cobol.Runtime/IO/SumCounters.cs#ApplyRolled; src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.Construction.cs#SumAddition",
  "test-ref": "conformance:cases/XIII.3.19@1985-SUM-CLAUSE/g85_bf09_09",
+ "notes": "§1985:XIII.3.19.4 GR8 \"The UPON phrase provides the capability to accomplish selective subtotalling for the ...\". Observed at 85: the independent whole-report model rw.py (560 random 1985 reports, printed lines, counters after each GENERATE and USE trace compared) agrees with the program: UPON adds for the named details alone. The named suite cases were run at 85 and pass. The code location is that of the linked rule (GR-13.18.54.4-7).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

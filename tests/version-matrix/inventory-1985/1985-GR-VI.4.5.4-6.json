@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.4.5.4-6",
  "rule-digest": "f0fa1fce02e4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/CollatingModel.cs#Extremes; src/WiseOwl.Cobol.Compiler/Binding/CollatingModel.cs#LowValue; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Alphabets.cs#AlphabetLiteralPhrase",
  "test-ref": "conformance:cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/g85_bf03_02",
+ "notes": "§1985:VI.4.5.4 GR6: \"The character that has the lowest ordinal position in the program collating sequence is associated with the figurative constant LOW-VALUE, ...\" Observed at --std 85: the alphabet begins with \"Q\" ALSO \"R\" (or \"M\" ALSO \"N\"): LOW-VALUE stores Q (M), the first specified. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (GR-12.3.7.4-9).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

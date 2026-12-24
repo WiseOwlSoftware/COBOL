@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-VI.3.3.3-1",
  "rule-digest": "9683b9f0d9cf",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#MakeUnit; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIdentification.g4#programIdParagraph; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIdentification.g4#prototypePhrase",
  "test-ref": "conformance:cases/VI.3.3@1985-PROGRAM-ID-PARAGRAPH/1985-SR-VI_3_3_3-1",
+ "notes": "§1985:VI.3.3.3 SR1: \"The program-name must conform to the rules for formation of a user-defined word.\" Observed at --std 85: a literal, digits only, 1-2, a final hyphen, 31 characters and a reserved word refused; words of letters and digits accepted. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (FMT-11.10.2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

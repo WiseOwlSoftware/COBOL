@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-XIII.3.2.3-2",
  "rule-digest": "68e537e3eba2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#fileDescriptionClauses; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindFileSection",
  "test-ref": "conformance:cases/XIII.3.2@1985-FILE-DESCRIPTION-ENTRY/g85_bf22_04",
+ "notes": "§1985:XIII.3.2.3 SR2 \"The clauses which follow file-name-1 may appear in any order. ...\". Observed at 85: the clauses accepted in two orders. The named suite cases were run at 85 and pass. The code location is that of the linked rule (SR-13.4.5.3-2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

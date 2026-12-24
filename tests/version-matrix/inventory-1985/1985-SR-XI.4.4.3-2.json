@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-XI.4.4.3-2",
  "rule-digest": "70f4cb457ad7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#BindSort; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#SortBindFile; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#SortBindTable",
  "test-ref": "conformance:cases/14.9.40-SORT/l1c29-sort-file-not-sd",
+ "notes": "§1985:XI.4.4.3 SR2: \"File-name-1 must be described in a sort-merge file description entry in the Data Division.\" Observed at --std 85: SD file accepted, FD file refused by the test-ref. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (SR-14.9.40.3-4).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

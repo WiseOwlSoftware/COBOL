@@ -9852,8 +9852,8 @@ public static class DiagnosticCatalog
         + "a device-name, or names a device that cannot do what the statement asks. §2023:14.9.1.3 SR2: \"Mnemonic-name-1 shall "
         + "be specified in the SPECIAL-NAMES paragraph of the environment division and shall be associated with an "
         + "implementor-defined device-name\"; DISPLAY's syntax rules say the same.",
-        "ISO §2023:14.9.1.3 SR2; §2023:12.3.7.3 SR7",
-        Rule1985: "§1985:VI.4.5.3 SR2 / §1985:VI.6.10.3 SR1 / §1985:VI.6.5.3 SR1");
+        "ISO §2023:14.9.1.3 SR2; §2023:12.3.7.3 SR5, SR6",
+        Rule1985: "§1985:VI.4.5.3 SR1 / §1985:VI.6.10.3 SR1 / §1985:VI.6.5.3 SR1");
 
     /// <summary>COBOL0819 — move shape invalid.</summary>
     public static readonly DiagnosticDescriptor MoveShapeInvalid = new(

@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-XIII.3.15.4-2",
  "rule-digest": "8f769448c259",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentLine; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#SubsequentTarget",
  "test-ref": "conformance:cases/13.18.35-LINE/pb484_report_line_placement; conformance:cases/8.4.3.15-Report-counters/pb1247_line_placement_unpaged_85",
+ "notes": "§1985:XIII.3.15.4 GR2 \"The report writer control system (RWCS) effects the vertical positioning specified by ...\". Observed at 85: the independent whole-report model rw.py (560 random 1985 reports, printed lines, counters after each GENERATE and USE trace compared) agrees with the program: the positioning of every line, skipped lines blank. The named suite cases were run at 85 and pass. The code location is that of the linked rule (GR-13.18.35.4-6, GR-13.18.35.4-7).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

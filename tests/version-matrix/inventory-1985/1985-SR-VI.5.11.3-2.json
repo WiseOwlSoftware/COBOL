@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-VI.5.11.3-2",
  "rule-digest": "528102242eba",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindEntries; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindRenames; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.RenamesEntry.cs#ScreenRenamesPlacement",
  "test-ref": "conformance:cases/13.18.45-RENAMES/pb1283_renames_legal; conformance:cases/VI.5.11@1985-RENAMES-CLAUSE/r85-renames-before-the-last-entry",
+ "notes": "§1985:VI.5.11.3 SR2: \"All RENAMES entries referring to data items within a given logical record must immediately follow the last data description entry of the ...\" Observed at --std 85: a 66 after another record, and an entry after a 66, refused. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (SR-13.18.45.3-2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

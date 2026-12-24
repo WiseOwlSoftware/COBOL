@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-XIII.3.5.3-2",
  "rule-digest": "59a47a60a62c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportDescriptionEntry; src/WiseOwl.Cobol.Compiler/Binding/UnrepeatedElements.cs#AtMostOnce; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportDescriptionBinder.cs#BindReportDescriptionClauses",
  "test-ref": "conformance:cases/13.14-Report-description/pb483_control_final_first",
+ "notes": "§1985:XIII.3.5.3 SR2 \"The order of appearance of the clauses following report-name-1 is immaterial. ...\". Observed at 85: two orders accepted. The named suite cases were run at 85 and pass. The code location is that of the linked rule (SR-13.14.3-2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

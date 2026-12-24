@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.5.15.6-4",
  "rule-digest": "f960d53efc38",
+ "verdict": "CONFORMS",
+ "code-location": "tests/WiseOwl.Cobol.Tests.Unit/UsageWordDriftTests.cs; src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckGroupValueDeclarationsPass.cs",
  "test-ref": "conformance:cases/VI.5.15@1985-VALUE-CLAUSE/g85_f11_01",
+ "notes": "§1985:VI.5.15.6 GR4: \"The VALUE clause must not be specified for a group item containing items subordinate to it with descriptions including JUSTIFIED, ...\" Observed at --std 85: JUSTIFIED, SYNC, COMP, PACKED-DECIMAL and INDEX below a group VALUE refused; an explicit USAGE DISPLAY accepted. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (SR-13.18.63.3-14).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

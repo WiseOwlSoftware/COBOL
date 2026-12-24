@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VIII.4.7.4-1",
  "rule-digest": "5bd05e91d854",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#StartOpenModeGuard; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#Start; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Start",
  "test-ref": "conformance:cases/VIII.4.7@1985-START-STATEMENT/g85_bf26_04",
+ "notes": "§1985:VIII.4.7.4 GR1: \"The file referenced by file-name-1 must be open in the input or I-O mode ...\" Observed at --std 85: START on an output file gave 47; on input and I-O it worked. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (GR-14.9.41.4-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

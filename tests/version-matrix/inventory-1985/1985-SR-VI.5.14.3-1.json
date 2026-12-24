@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-VI.5.14.3-1",
  "rule-digest": "d779b585a5aa",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Validation/LevelNumberPass.cs#BodyForm; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4",
  "test-ref": "conformance:cases/VI.5.14@1985-USAGE-CLAUSE/g85_f10_01; conformance:cases/VI.5.14@1985-USAGE-CLAUSE/r85-usage-on-a-level-66-entry; conformance:cases/VI.5.14@1985-USAGE-CLAUSE/r85-usage-on-a-level-88-entry",
+ "notes": "§1985:VI.5.14.3 SR1: \"The USAGE clause may be written in any data description entry with a level-number other than 66 or 88.\" Observed at --std 85: accepted on 01, 05, 10 and 77; refused on 66 and 88. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (SR-13.18.60.3-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

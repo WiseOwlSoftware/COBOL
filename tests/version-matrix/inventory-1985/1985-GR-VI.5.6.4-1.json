@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.5.6.4-1",
  "rule-digest": "40db0fe760f0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/CobolString.cs#Store; src/WiseOwl.Cobol.Runtime/Values/Text/CobolBool.cs#Store; src/WiseOwl.Cobol.Lowering/Verbs/ElementaryMoveConverter.cs#Convert",
  "test-ref": "conformance:cases/13.18.32-JUSTIFIED/pb339_into_current_record_85",
+ "notes": "§1985:VI.5.6.4 GR1: \"When the receiving data item is described with the JUSTIFIED clause and the sending data item is larger than the receiving data item, the ...\" Observed at --std 85: longer senders lose the leftmost characters, shorter ones are right-aligned with space fill, trailing spaces of the sender counted. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (GR-13.18.32.4-1, GR-13.18.32.4-2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

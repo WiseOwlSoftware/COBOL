@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VIII.4.7.4-2",
  "rule-digest": "77e8c5fbbd95",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindStart; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitStart",
  "test-ref": "conformance:cases/VIII.4.7@1985-START-STATEMENT/g85_f24_04",
+ "notes": "§1985:VIII.4.7.4 GR2: \"If the KEY phrase is not specified, the relational operator 'IS EQUAL TO' is ...\" Observed at --std 85: START compared the RELATIVE KEY item with the record numbers, and without KEY meant EQUAL (23 for a missing number). The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (GR-14.9.41.4-8).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

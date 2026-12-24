@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.5.13.4-2",
  "rule-digest": "8c82de80408b",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#DOC-A.1-195; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs",
  "test-ref": "conformance:cases/VI.5.13@1985-SYNCHRONIZED-CLAUSE/g85_f09_02",
+ "notes": "§1985:VI.5.13.4 GR2: \"SYNCHRONIZED not followed by either RIGHT or LEFT specifies that the elementary item is to be positioned between natural boundaries in such ...\" Observed at --std 85: bare SYNC places the item at its plain offset, the documented positioning. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (GR-13.18.55.4-3).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

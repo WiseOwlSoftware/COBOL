@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-IX.4.6.4-9",
  "rule-digest": "136af03a1b52",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#OverwriteInPlace; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#NoteRelease; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#Rewrite; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Rewrite",
  "test-ref": "conformance:cases/IX.4.6@1985-REWRITE-STATEMENT/g85_bf27_03",
+ "notes": "§1985:IX.4.6.4 GR9: the rewritten record is the one read back. The code location is that of the linked rule (GR-14.9.35.4-4).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

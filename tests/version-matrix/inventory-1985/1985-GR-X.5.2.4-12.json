@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-X.5.2.4-12",
  "rule-digest": "f39214107506",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CallBinder.cs#BindCall",
  "test-ref": "conformance:cases/14.9.4-CALL/pb131_gr5_transitivity",
+ "notes": "§1985:X.5.2.4 GR12: \"Both the BY CONTENT and BY REFERENCE phrases are transitive across the parameters which follow them until another BY CONTENT or BY ...\" Observed at --std 85: A by reference as default, B C both by content, D N E(I) by reference after BY REFERENCE; BY CONTENT once covered all six. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (GR-14.9.4.4-5).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

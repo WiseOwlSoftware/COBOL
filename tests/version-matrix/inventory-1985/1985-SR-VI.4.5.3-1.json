@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-VI.4.5.3-1",
  "rule-digest": "4c8a880ef50c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetAlterBinder.cs#SwitchBindSet; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AcceptDisplayBinder.cs#MnemonicDevice; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#FeatureAdvancing; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.cs#BindImplementorNameEntry; src/WiseOwl.Cobol.Compiler/Validation/ClosedFormatPass.cs#ScreenParagraphPeriods; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.cs#DynamicLengthStructureBind; src/WiseOwl.Cobol.Compiler/Validation/ClosedFormatPass.cs#Refuse; src/WiseOwl.Cobol.Compiler/Validation/ClosedFormatPass.cs#OnMisplacedSpecialNamesForPhrase; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolEnvironment.g4#specialNameEntry; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolEnvironment.g4#dynamicLengthStructureClause; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolEnvironment.g4#misplacedSpecialNamesForPhrase; src/WiseOwl.Cobol.Frontend/Cst/ClauseCardinality.cs#ByClauseContext; src/WiseOwl.Cobol.Compiler/Validation/ClosedFormatPass.cs#ScreenClauseRepetition; src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs",
  "test-ref": "conformance:cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/g85_bf07_04; conformance:cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/r85-switch-mnemonic-name-outside-set",
+ "notes": "§1985:VI.4.5.3 SR1: \"If implementor-name-1 references an external switch, the associated mnemonic-name may be specified only in the SET statement.\" Observed at --std 85: SET accepted; DISPLAY UPON, ACCEPT FROM and WRITE ADVANCING of a switch's mnemonic-name refused. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (SR-12.3.7.3-5, FMT-12.3.7.2, GR-12.3.7.4-2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

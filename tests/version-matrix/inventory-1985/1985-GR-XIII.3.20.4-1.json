@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-XIII.3.20.4-1",
  "rule-digest": "2133f024d904",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#GenerateCore; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#TerminateCore; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentBody; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentOrPageHeadings; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#AdvancePage; src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#EmitGenerate; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#BindGenerate; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentHeadingFooting; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#ApplyNextGroup; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PageFeed; src/WiseOwl.Cobol.Runtime/IO/ReportControlBreaks.cs#DetectBreakLevel; src/WiseOwl.Cobol.Compiler/Binding/ReportGroupResolution.cs; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#TryBindAllArgument; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportItemReferences.cs#ReportEntryReferenceRefused; src/WiseOwl.Cobol.Compiler/Binding/CounterResolver.cs#SumCounterFor",
  "test-ref": "conformance:cases/XIII.3.20@1985-TYPE-CLAUSE/g85_f29_04",
+ "notes": "§1985:XIII.3.20.4 GR1 \"Detail report groups are processed by the report writer control system as ...\". Observed at 85: the independent whole-report model rw.py (560 random 1985 reports, printed lines, counters after each GENERATE and USE trace compared) agrees with the program: details at GENERATE, all other groups automatically. The named suite cases were run at 85 and pass. The code location is that of the linked rule (GR-13.18.57.4-5, GR-13.18.57.4-6, GR-14.9.16.4-1, GR-14.9.16.4-2, GR-14.9.16.4-4, GR-14.9.16.4-5, SR-13.8.6.2.3-2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

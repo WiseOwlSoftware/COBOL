@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.5.12.4-7",
  "rule-digest": "5f676516c2ac",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.cs",
  "test-ref": "conformance:cases/13.18.52-SIGN/l1_sign_signed_item_conversion",
+ "notes": "§1985:VI.5.12.4 GR7: \"Every numeric data description entry whose PICTURE contains the character 'S' is a signed numeric data description entry. If a SIGN clause ...\" Observed at --std 85: a sum and comparisons over five sign representations are right. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (GR-13.18.52.4-7).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

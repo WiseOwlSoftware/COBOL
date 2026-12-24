@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VII.4.3.4-14",
  "rule-digest": "a74abea7b3a3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#OpenCore; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#ReadSequential; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#OpenCore; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#ResetPosition",
  "test-ref": "conformance:cases/VII.4.3@1985-OPEN-STATEMENT/g85_bf24_10",
+ "notes": "§1985:VII.4.3.4 GR14: the first READ after OPEN INPUT or I-O gives record 1. The code location is that of the linked rule (GR-14.9.27.4-14).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

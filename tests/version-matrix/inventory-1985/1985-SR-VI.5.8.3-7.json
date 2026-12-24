@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-VI.5.8.3-7",
  "rule-digest": "8c3af1709311",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.Odo.cs#DependingInsideTableRange; src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#FirstOccurrenceOffsetOf",
  "test-ref": "conformance:cases/13.18.38-OCCURS/pb1261_depending_attributes_and_area; conformance:cases/13.18.38-OCCURS/pb3510-depending-on-containing-record; conformance:cases/VI.5.8@1985-OCCURS-CLAUSE/r85-occurs-depending-on-an-item-of-the-table",
+ "notes": "§1985:VI.5.8.3 SR7: \"In format 2, the data item defined by data-name-1 must not occupy a character position within the range of the first character position ...\" Observed at --std 85: the count in another record of the file, at the table's positions, refused; before the table accepted. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (SR-13.18.38.3-20).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

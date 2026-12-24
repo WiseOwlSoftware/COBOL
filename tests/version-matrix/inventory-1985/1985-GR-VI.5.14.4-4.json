@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.5.14.4-4",
  "rule-digest": "98e6dac8aada",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#ParseUsage; src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#ByteForm; src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#StorageWidth; docs/CONFORMANCE.md#DOC-A.1-208; src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#Truncation",
  "test-ref": "conformance:cases/VI.5.14@1985-USAGE-CLAUSE/g85_bf12_06",
+ "notes": "§1985:VI.5.14.4 GR4: \"The USAGE IS COMPUTATIONAL clause specifies that a radix and format specified by the implementor is used to represent a numeric item in the ...\" Observed at --std 85: COMPUTATIONAL holds the picture's range, 9(18) included, and truncates 123456 to 3456 in S9(4), as DOC-A.1-208 documents. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (GR-13.18.60.4-6).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-VI.5.8.3-8",
  "rule-digest": "3cdf19dc2df6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.Odo.cs#IsDescribedInContainer; src/WiseOwl.Cobol.Compiler/Binding/Passes/OdoResolvePass.cs#DependingAttributeFault",
  "test-ref": "conformance:cases/13.18.38-OCCURS/pb1261_depending_attributes_and_area; conformance:cases/VI.5.8@1985-OCCURS-CLAUSE/r85-occurs-depending-on-item-not-external",
+ "notes": "§1985:VI.5.8.3 SR8: \"If the OCCURS clause is specified in a data description entry included in a record description entry containing the EXTERNAL clause, ...\" Observed at --std 85: a count that is not external refused; the accepted form by the test-ref. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (SR-13.18.38.3-21).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-VI.5.11.3-4",
  "rule-digest": "957122158ce4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/ResolveRedefinesPass.cs#ResolveRedefinesPass; src/WiseOwl.Cobol.Compiler/Binding/Passes/ResolveRedefinesPass.cs#ScreenRenamesOperand",
  "test-ref": "conformance:cases/13.18.45-RENAMES/pb93-renames-undefined-operand; conformance:cases/13.18.45-RENAMES/pb1283_renames_legal; conformance:cases/VI.5.11@1985-RENAMES-CLAUSE/pb5870_renames_same_word_two_items_85; conformance:cases/VI.5.11@1985-RENAMES-CLAUSE/1985-SR-VI_5_11_3-4; conformance:cases/13.18.45-RENAMES/pb7868-renames-level-66-entry; conformance:cases/13.18.45-RENAMES/pb7868-renames-thru-condition-name; conformance:cases/VI.5.11@1985-RENAMES-CLAUSE/r85-renames-of-a-level-01-entry; conformance:cases/VI.5.11@1985-RENAMES-CLAUSE/r85-renames-of-a-level-77-entry",
+ "notes": "§1985:VI.5.11.3 SR4: \"Data-name-2 and data-name-3 must be names of elementary items or groups of elementary items in the same logical record, and cannot be the ...\" Observed at --std 85: the same name twice, a 66, 01, 77 and 88, and an item of another record refused. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (SR-13.18.45.3-4, SR-13.18.45.3-5).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

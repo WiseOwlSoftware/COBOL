@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.3.1.1.2-L2.2",
  "rule-digest": "86aa2b738bcd",
- "test-ref": "conformance:cases/8.4.3.3-Reference-modification/pb297_figurative_refmod_relation; conformance:wiseowl/cases/8.8.4.2-Simple-relation-conditions/pb1470_relation_of_two_literals_runs",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/CobolString.cs#Compare; src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#ConditionRenderer",
+ "test-ref": "conformance:cases/8.4.3.3-Reference-modification/pb297_figurative_refmod_relation; conformance:wiseowl/cases/8.8.4.2-Simple-relation-conditions/pb1470_relation_of_two_literals_runs; conformance:cases/VI.6.3@1985-CONDITIONAL-EXPRESSIONS/r85_nonnumeric_comparison_by_character_positions",
+ "notes": "§1985:VI.6.3.1.1.2 GRL2.2: the shorter operand compares as though extended on the right by spaces: BC equals BC followed by a space, and is greater than BCA under an alphabet that places A below the space.",
  "next": {
   "kind": "KEPT",
   "to": [

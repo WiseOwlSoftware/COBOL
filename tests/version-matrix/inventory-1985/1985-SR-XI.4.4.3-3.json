@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-XI.4.4.3-3",
  "rule-digest": "82aa2d14da41",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#RecordSizeRange; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#ScreenTransferRecordSizes",
  "test-ref": "conformance:cases/14.9.24-MERGE/pb995_sort_merge_record_size_ranges",
+ "notes": "§1985:XI.4.4.3 SR3: \"If the USING phrase is specified and the file referenced by file-name-1 contains variable length records, the size of the records contained ...\" Observed at --std 85: USING records inside the range of the SD accepted; one smaller than the smallest record of a variable-length SD refused. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (SR-14.9.40.3-5).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,
