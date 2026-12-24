@@ -32,6 +32,7 @@ internal sealed class ProgramEmitter
     private readonly NameAllocator _names = new(NameLifetime.RunUnit);
     private readonly GroupAtomTable _atoms = new();   // ONE per run unit, like _names
     private readonly MethodResolutionTable _resolution = new();   // ONE per run unit, like _atoms
+    private readonly MethodLinkTable _links = new();   // ONE per run unit, like _atoms
     private readonly DispatchState _dispatchState = new();
     private readonly EcState _ecState = new();
     private OoEmitter _oo = null!;
@@ -102,7 +103,7 @@ internal sealed class ProgramEmitter
     internal EmitModule Emit(BoundCompilation comp, string assemblySimpleName)
     {
         _ecState.Active = comp.EcActive;
-        _oo = new OoEmitter(_dispatchState, _ecState, this, _resolution, comp.InterfaceData, comp.InterfaceRecords, comp.OoAdapters,
+        _oo = new OoEmitter(_dispatchState, _ecState, this, _resolution, _links, comp.InterfaceData, comp.InterfaceRecords, comp.OoAdapters,
             comp.Imported, comp.Expansions);
         _programClasses = new ProgramClassEmitter(this, _dispatchState, _ecState, _oo,
             new ActivatedFormalEmitter(_atoms));
@@ -143,8 +144,6 @@ internal sealed class ProgramEmitter
             if (placement.LocalFactoryName is not null)
                 imports.Add(b.Stamp(new ImportDecl(placement.ClrNamespace!, placement.LocalFactoryName, placement.FactoryTypeName)));
         }
-        var attribute = RepositoryAttributeNodes.Node(b, RepositoryAttributes.ModuleAttribute(ns.RegistrarClrName,
-            RepositoryAttributes.IndexOf(comp.Interfaces, classes, comp.Expansions, comp.EntryUnits), comp.Edition, comp.PublishesSignatures));
 
         // ⛔ THE MODULE'S UNITS, IN THE ORDER THE PROGRAM IS WRITTEN (EmitModule.Units): each one an empty body at the module's top level and the types it declares, which
         // the printers print in that order. The module's types are the units' declared types, in that order.
@@ -210,8 +209,14 @@ internal sealed class ProgramEmitter
             Named(registrar, new TypeRef(assembly, clrNamespace, ModuleNamespace.RegistrarClass, 0));
             references.Add(new ModuleType(registrar));
         }
+        // The representation the module states where it registers and in its record, of every type that holds code or data: the trailer below
+        // adds only the profiles of the units' formals and returning items, which their own classes and host entries hold.
+        SignEncoding? signEncoding = null;
         if (units.Count == 0)
-            Unit("module trailer", null, ModuleRegistrarEmitter.EmitEmptyEntry(ns, references));
+        {
+            signEncoding = ModuleSignEncoding.Of(types, comp.SignEncoding);
+            Unit("module trailer", null, ModuleRegistrarEmitter.EmitEmptyEntry(ns, references, signEncoding));
+        }
         else
         {
             foreach (var unit in units)
@@ -226,16 +231,21 @@ internal sealed class ProgramEmitter
                     TreeEmission.OfHostEntry(entryClass, profiled))),
                 comp.Edition).Emit(comp.EntryUnits,
                 units.Where(u => u.Parent is null).Select(u => u.ClassName).Concat(oneScopeTypes).Concat(ModuleNamespace.ReservedTypeNames)));
+            signEncoding = ModuleSignEncoding.Of(types, comp.SignEncoding);
             Unit("module trailer", null,
-                ModuleRegistrarEmitter.EmitEntryWrapper(units, comp.MainUnit, anyFiles, ns, units.Any(u => !u.IsPrototype) ? Current.Call : null, references));
+                ModuleRegistrarEmitter.EmitEntryWrapper(units, comp.MainUnit, anyFiles, ns, units.Any(u => !u.IsPrototype) ? Current.Call : null, references, signEncoding));
         }
         Unit("method resolution", null, _resolution.Emit());   // every invocation and returning description §2023:9.3.6 reads at run time, once, after the units that named them
+        Unit("method links", null, _links.Emit());   // every member of another module a statement names, once, after the units that named them
         Unit("group atoms", null, _atoms.Emit());   // every §2023:8.5.1.12 atom array a unit named, once, after the declared registrar and entry, where the atoms always stood
-        return new EmitModule(emitted, b.Stamp(new ModuleDecl(assemblySimpleName, types.ToImmutable(), [attribute])
+        var attribute = RepositoryAttributeNodes.Node(b, RepositoryAttributes.ModuleAttribute(ns.RegistrarClrName,
+            RepositoryAttributes.IndexOf(comp.Interfaces, classes, comp.Expansions, comp.EntryUnits), comp.Edition, comp.PublishesSignatures, signEncoding));
+        var declaration = b.Stamp(new ModuleDecl(assemblySimpleName, types.ToImmutable(), [attribute])
         {
             Namespace = ns.ClrName,
             Imports = imports.ToImmutable(),
-        }), [.. ooTypes.Values.Where(t => !types.Any(d => d.Name == t.Name))]);
+        });
+        return new EmitModule(emitted, ooTypes.Count == 0 ? declaration : ForeignConversions.Asked(declaration, ooTypes.ContainsKey), [.. ooTypes.Values.Where(t => !types.Any(d => d.Name == t.Name))]);
     }
 
     /// <summary>The home of <paramref name="name"/>, a type of the module <paramref name="from"/> names (<see cref="NamingConvention.ImportedTypeName"/>): its type name in that

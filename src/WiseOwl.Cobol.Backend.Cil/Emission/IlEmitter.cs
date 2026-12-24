@@ -276,8 +276,8 @@ internal static class IlEmitter
             IlMethodDef made;
             if (m.Slot == MethodSlot.Abstract)
             {
-                // an interface's slot: public, abstract and virtual in a slot of its own (ECMA-335 II.15.4.2.2); the checker holds it to an interface (D21)
-                made = def.DefineMethod(m.Name, MethodAttributes.Public | MethodAttributes.HideBySig | MethodAttributes.NewSlot | MethodAttributes.Abstract | MethodAttributes.Virtual,
+                // an interface's slot: public and virtual in a slot of its own, and abstract when it states no answer of its own (ECMA-335 II.15.4.2.2, II.12.2); the checker holds it to an interface (D21)
+                made = def.DefineMethod(m.Name, MethodAttributes.Public | MethodAttributes.HideBySig | MethodAttributes.NewSlot | MethodAttributes.Virtual | (m.HasBody ? 0 : MethodAttributes.Abstract),
                     signature, [.. m.Parameters.Select(p => p.Name)]);
                 refs.Declare(def, m.Name, parameters, made);
             }
@@ -439,8 +439,8 @@ internal static class IlEmitter
             foreach (EmitMember member in type.Members)
                 switch (member)
                 {
-                    case MethodDecl { Slot: MethodSlot.Abstract }:
-                        break;   // an interface's slot: no body
+                    case MethodDecl { HasBody: false }:
+                        break;   // an interface's abstract slot
                     case MethodDecl m:
                         IlMethodDef method = _methods[m];
                         lambdas.Member = m.Name;

@@ -12,8 +12,7 @@ guessed.
 Standard library only: the harness runs wherever Python 3 does (§5).
 
 THE REFERENCE FORMAT, the tokens and the COPY and REPLACE text are read by cobol_text.py; this module
-builds the source units, the data descriptions and the lint on its tokens, and replaces the suite's computer-name
-placeholder before a test is compiled (`substitute_computer_name`), which no measure reads.
+builds the source units, the data descriptions and the lint on its tokens.
 """
 from __future__ import annotations
 
@@ -23,120 +22,8 @@ from typing import Callable, Iterable
 
 from cobol_text import (ALPHANUMERIC, BOOLEAN, DIRECTIVE, FIXED_TEXT_END, NATIONAL, NUMBER, PERIOD, PICTURE, PUNCT,
                         SEQUENCE_AREA, Token, WORD, SOURCE_FORMAT, skip_parens)
-
-# ── the suite's computer-name ────────────────────────────────────────────────────────────────────────────────────────
-
-#: The one computer-name a portable test writes (DESIGN-conformance-suite.md §3.3): the formation of a computer-name is
-#: the implementor's (§1985:C.2 item 8), so before compiling, the harness replaces this word with the computer-name the
-#: compiler's adapter declares (`substitute_computer_name`; run.py `Run.stage`, and ConformanceSuiteRunner.Stage, which
-#: mirrors it), as the NIST CCVS runner replaces its X-cards 082 and 083. No edition reserves it.
-SUITE_COMPUTER = "SUITE-COMPUTER"
-#: The characters of a COBOL word (letters, digits, hyphen and, from 2002, underscore); a run of them is one word to the
-#: substitution, which therefore never replaces part of a longer word such as SUITE-COMPUTER-2.
-_WORD_CHARACTERS = frozenset("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_")
-#: The width of the fixed-form program-text area, columns 8 through FIXED_TEXT_END.
-_FIXED_AREA_WIDTH = FIXED_TEXT_END - SEQUENCE_AREA - 1
-
-
-def _replace_placeholder(code: str, quote: str | None, name: str) -> tuple[str, str | None]:
-    """`code` with every whole word SUITE_COMPUTER outside a literal and before a floating comment replaced by `name`,
-    and the quote still open at its end (`quote`: the literal open when it begins, as `_strip_floating` reads it). A
-    word is matched without regard to case, in the basic letters alone, so no other character's case folding can make
-    one."""
-    out: list[str] = []
-    i = 0
-    while i < len(code):
-        ch = code[i]
-        if quote:
-            out.append(ch)
-            if ch == quote:
-                if i + 1 < len(code) and code[i + 1] == quote:
-                    out.append(code[i + 1])
-                    i += 2
-                    continue
-                quote = None
-            i += 1
-            continue
-        if ch in "\"'":
-            quote = ch
-            out.append(ch)
-            i += 1
-            continue
-        if code.startswith("*>", i):
-            out.append(code[i:])
-            break
-        if ch in _WORD_CHARACTERS:
-            j = i
-            while j < len(code) and code[j] in _WORD_CHARACTERS:
-                j += 1
-            word = code[i:j]
-            out.append(name if word.upper() == SUITE_COMPUTER and word.isascii() else word)
-            i = j
-            continue
-        out.append(ch)
-        i += 1
-    return "".join(out), quote
-
-
-def substitute_computer_name(text: str, source_format: str, name: str) -> str:
-    """`text` (a test's source, starting in `source_format`) with every whole word SUITE_COMPUTER of its program text
-    replaced by `name`, the computer-name the compiler's adapter declares (§3.3). Comment lines, floating comments and
-    literals are left alone, and the reference format is read as `read_lines` reads it: the fixed form's sequence number
-    area, indicator area and the columns past FIXED_TEXT_END are kept, a continued literal stays open across its
-    continuation line, and a SOURCE FORMAT directive switches the form of the lines after it. A line holding no
-    placeholder is kept byte for byte, and a `name` that is the placeholder (in any case) returns `text` itself, so the
-    identity substitution changes nothing. A fixed-form line whose program text the longer name would carry past
-    FIXED_TEXT_END raises ValueError: that column is margin R, and moving text across it changes the program."""
-    if name.upper() == SUITE_COMPUTER:
-        return text
-    out: list[str] = []
-    quote: str | None = None
-    for number, raw in enumerate(text.split("\n"), start=1):
-        body = raw.rstrip("\r")
-        ending = raw[len(body):]
-        directive = SOURCE_FORMAT.match((body[SEQUENCE_AREA + 1:FIXED_TEXT_END] if source_format == "fixed"
-                                          else body).strip())
-        if directive:
-            source_format = directive.group(1).lower()
-            quote = None
-            out.append(raw)
-            continue
-        if source_format == "fixed":
-            indicator = body[SEQUENCE_AREA] if len(body) > SEQUENCE_AREA else " "
-            if indicator in "*/":
-                out.append(raw)
-                continue
-            area, tail = body[SEQUENCE_AREA + 1:FIXED_TEXT_END], body[FIXED_TEXT_END:]
-            lead = ""
-            if indicator == "-":
-                start = len(area) - len(area.lstrip())
-                if quote and area[start:start + 1] == quote:
-                    start += 1  # a continued literal resumes after its continuation quote, as read_lines reads it
-                    lead, area = area[:start], area[start:]
-            else:
-                quote = None
-            replaced, quote = _replace_placeholder(area, quote, name)
-            if replaced == area:
-                out.append(raw)
-                continue
-            replaced = lead + replaced
-            if len(replaced) > _FIXED_AREA_WIDTH:
-                if replaced[_FIXED_AREA_WIDTH:].strip():
-                    raise ValueError(f"line {number}: the computer-name {name} carries program text past column "
-                                     f"{FIXED_TEXT_END}, margin R")
-                replaced = replaced[:_FIXED_AREA_WIDTH]
-            elif tail:
-                replaced = replaced.ljust(_FIXED_AREA_WIDTH)
-            out.append(body[:SEQUENCE_AREA + 1] + replaced + tail + ending)
-        else:
-            if body.lstrip().startswith("*>"):
-                out.append(raw)
-                continue
-            replaced, _ = _replace_placeholder(body, None, name)
-            quote = None
-            out.append(raw if replaced == body else replaced + ending)
-    return "\n".join(out)
-
+from implementor_names import (OTHER_LOCALES, PLACEHOLDERS, SUITE_ACCEPT_DEVICE, SUITE_COMPUTER, SUITE_DISPLAY_DEVICE,
+                               SUITE_FEATURE, SUITE_LOCALE, SUITE_LOCALE_MISSING, SUITE_LOCALE_NAME, SUITE_ORDER_TABLE, SUITE_SWITCH)
 
 # ── the names a program defines ──────────────────────────────────────────────────────────────────────────────────────
 
@@ -307,6 +194,8 @@ NUMERIC_DISPLAY_CLASS = "numeric"
 NUMERIC_SIGNED_CLASS = "numeric (signed, its operational sign not separate)"
 NUMERIC_COMPUTATIONAL_CLASS = "numeric (computational usage)"
 NATIONAL_CLASS = "national"
+#: A numeric item of usage national: its class is numeric (§2023:8.5.2.1 Table 2), so an order of its values is the algebraic one.
+NUMERIC_NATIONAL_CLASS = "numeric (usage national)"
 BOOLEAN_CLASS = "boolean"
 INDEX_CLASS = "index"
 POINTER_CLASS = "pointer"
@@ -717,6 +606,8 @@ class _Tree:
         if e.picture is None:
             return usage if usage not in (None, _USAGE_DISPLAY) else UNKNOWN_CLASS
         pic = picture_class(e.picture, self.currency)
+        if usage == NATIONAL_CLASS and pic == NUMERIC_DISPLAY_CLASS and not e.blank_when_zero:
+            return NUMERIC_NATIONAL_CLASS
         if usage == NATIONAL_CLASS or pic == NATIONAL_CLASS:
             return NATIONAL_CLASS
         if usage not in (None, _USAGE_DISPLAY):
@@ -1590,7 +1481,10 @@ def display_issues(tokens: list[Token], refused: bool = False) -> list[Portabili
     computational usage shows its storage and may not. UPON names an implementor-defined device (14.9.11.3 SR 2),
     whose output no expected stdout can hold; in a flagged test accepted at no edition (`refused`) UPON a word that the
     SPECIAL-NAMES paragraph does not hold is passed, for it names no device: that is the violation of SR 2 itself, which
-    every implementation indicates (§2023:4.2.2), and no output is expected. Each source unit's DISPLAY statements are judged by that unit's own
+    every implementation indicates (§2023:4.2.2), and no output is expected; UPON the mnemonic-name of the placeholder
+    SUITE-SWITCH, SUITE-FEATURE or SUITE-ACCEPT-DEVICE is passed there for the same reason (§2023:12.3.7.3 SR5, SR6). UPON the mnemonic-name of
+    the placeholder SUITE-DISPLAY-DEVICE is passed in every test, for that device is the standard display device
+    (`implementor_names.PLACEHOLDERS`). Each source unit's DISPLAY statements are judged by that unit's own
     data descriptions; a name the unit does not declare (a GLOBAL or EXTERNAL item of another) by every unit's. A name
     qualified by the groups that hold it (`NI OF G2`) is judged by the entries of that name those groups hold; a
     qualifier that settles no entry leaves the name judged by every entry of it. Only a DISPLAY a run can execute is
@@ -1599,8 +1493,20 @@ def display_issues(tokens: list[Token], refused: bool = False) -> list[Portabili
     issues: list[PortabilityIssue] = []
     for unit, (lookup, environment) in zip(units, _unit_lookups(units)):
         named = frozenset(t.upper for t in environment if t.kind == WORD) if refused else None
-        issues.extend(_unit_display_issues(reachable_procedure(unit.procedure), lookup, named))
+        passed = _mnemonics_of({SUITE_DISPLAY_DEVICE} | ({SUITE_SWITCH, SUITE_FEATURE, SUITE_ACCEPT_DEVICE} if refused else set()),
+                               environment)
+        issues.extend(_unit_display_issues(reachable_procedure(unit.procedure), lookup, named, passed))
     return issues
+
+
+def _mnemonics_of(placeholders: set[str], environment: list[Token]) -> frozenset[str]:
+    """The mnemonic-names the SPECIAL-NAMES entries of `environment` give these placeholders (`placeholder [IS] mnemonic-name`)."""
+    words = [t.upper if t.kind == WORD else "" for t in environment]
+    found = set()
+    for k, w in enumerate(words):
+        if w in placeholders:
+            found.add(next((x for x in words[k + 1:k + 3] if x != "IS"), ""))
+    return frozenset(found - {""})
 
 
 def _unit_lookups(units: list[SourceUnit]) -> list[tuple[Callable[..., set[str] | None], list[Token]]]:
@@ -1943,11 +1849,13 @@ def system_name_issues(tokens: list[Token], editions: Iterable[str], requires: I
     is the implementor's (§1985:IV.4.2.2.1.2 p1; from 2002 the implementor may add restrictions), so a conforming
     implementation may refuse any one it does not define:
     - a computer-name in a SOURCE-COMPUTER or OBJECT-COMPUTER paragraph other than SUITE_COMPUTER, the placeholder the
-      harness replaces with each compiler's own name (§1985:C.2 item 8, item 9); the placeholder in a library text, which
-      the harness does not substitute; and the placeholder anywhere but a computer-name, since every whole word of it is
-      replaced;
-    - a SPECIAL-NAMES entry `implementor-name IS mnemonic-name`, or its ON STATUS and OFF STATUS form, whatever the name
-      (§1985:C.2 item 12), and an ALPHABET clause naming an implementor-name (§1985:C.2 item 14);
+      harness replaces with each compiler's own name (§1985:C.2 item 8, item 9);
+    - a SPECIAL-NAMES entry `implementor-name IS mnemonic-name`, or its ON STATUS and OFF STATUS form, other than of the
+      placeholders SUITE_SWITCH, SUITE_FEATURE, SUITE_DISPLAY_DEVICE and SUITE_ACCEPT_DEVICE (§1985:C.2 item 12), and an ALPHABET clause naming an implementor-name
+      (§1985:C.2 item 14);
+    - a placeholder in a library text, which the harness does not substitute, and a placeholder anywhere but in the one
+      place of the general format that holds its name, since every whole word of it is replaced (`implementor_names.py`).
+      The operands of a LOCALE and an ORDER TABLE clause are judged by `written_out_names`;
     - a RECORD DELIMITER clause: implementor-name-1 is the implementor's (§1985:C.2 item 53), and STANDARD-1 is a magnetic
       tape file's (§1985:VII.2.8.3 SR2), a hardware element an implementation need not implement (§1985:I.1.5.2.5.1). From
       2002 that element is on the list of processor-dependent elements, so a test whose `requires` names it
@@ -1983,12 +1891,9 @@ def system_name_issues(tokens: list[Token], editions: Iterable[str], requires: I
                     f"the formation of a computer-name is the implementor's, and a conforming {year} implementation "
                     f"may refuse one it does not define ({cite(8 if t.upper == 'SOURCE-COMPUTER' else 9)}); a portable "
                     f"test writes {SUITE_COMPUTER}, which the harness replaces with each compiler's declared name"))
-            elif name.source is not None:
-                issues.append(PortabilityIssue(
-                    name.line, name.source, f"{t.upper} {SUITE_COMPUTER}",
-                    f"the harness replaces the computer-name placeholder in the test's own source, never in a library "
-                    f"text"))
-        issues += _special_names_issues(env, year, cite)
+        entries = _special_names(env)
+        issues += _special_names_issues(entries, year, cite)
+        slots |= {id(e.name) for e in entries if e.name.upper in _PLACEHOLDERS_OF.get(e.what, ())}
         for i, t in enumerate(env):
             if not (t.kind == WORD and t.upper == "RECORD" and i + 1 < n and env[i + 1].upper == "DELIMITER"):
                 continue
@@ -2003,11 +1908,49 @@ def system_name_issues(tokens: list[Token], editions: Iterable[str], requires: I
                             f"({cite(53)})")
                 issues.append(PortabilityIssue(env[j].line, env[j].source, f"RECORD DELIMITER {word}", why))
     for t in tokens:
-        if t.kind == WORD and t.upper == SUITE_COMPUTER and id(t) not in slots:
+        if t.kind != WORD or t.upper not in PLACEHOLDERS:
+            continue
+        if id(t) not in slots:
             issues.append(PortabilityIssue(
-                t.line, t.source, SUITE_COMPUTER,
-                f"{SUITE_COMPUTER} is the suite's computer-name placeholder, which the harness replaces wherever it is "
-                f"written; it names nothing but the computer-name of a SOURCE-COMPUTER or OBJECT-COMPUTER paragraph"))
+                t.line, t.source, t.upper,
+                f"{t.upper} is a placeholder, which the harness replaces wherever it is written with "
+                f"{PLACEHOLDERS[t.upper].promise}; the test writes it where the general format holds no such name"))
+        elif t.source is not None:
+            issues.append(PortabilityIssue(
+                t.line, t.source, t.upper, "the harness replaces a placeholder in the test's own source, never in a library text"))
+    return issues
+
+
+#: What a SPECIAL-NAMES entry holds a name of, with the placeholders a portable test writes there.
+_ENTRY, _SWITCH_ENTRY, _CODE_NAME, _LOCALE_OPERAND, _ORDER_OPERAND = "entry", "switch entry", "code-name", "LOCALE", "ORDER TABLE"
+_PLACEHOLDERS_OF = {_ENTRY: (SUITE_SWITCH, SUITE_FEATURE, SUITE_DISPLAY_DEVICE, SUITE_ACCEPT_DEVICE), _SWITCH_ENTRY: (SUITE_SWITCH,),
+                    _LOCALE_OPERAND: (SUITE_LOCALE, *OTHER_LOCALES, SUITE_LOCALE_NAME, SUITE_LOCALE_MISSING),
+                    _ORDER_OPERAND: (SUITE_ORDER_TABLE,)}
+
+#: The text of an alphanumeric or national literal of no characters.
+_NO_CHARACTERS = re.compile(r"""^[A-Za-z]*(?:""|'')$""")
+
+
+def written_out_names(tokens: list[Token]) -> list[PortabilityIssue]:
+    """Each LOCALE clause and ORDER TABLE clause of `tokens` whose operand is a name written out, an external-locale-name or an
+    alphanumeric or national literal, where a portable test writes a placeholder (`implementor_names.py`): "The implementor
+    specifies the allowable external-locale-names and the allowable content of literal-4" (§2023:12.3.7.4 GR5) and "The
+    implementor specifies the allowable content of literal-9" (GR17; the same two rules at §2014:12.3.6.3 and §2002:12.2.6.3), so
+    a conforming implementation may refuse any one of them. An operand the syntax rules refuse everywhere is no such name: a
+    literal of another class (§2023:12.3.7.3 SR10), one of no characters and a figurative constant (SR11)."""
+    issues: list[PortabilityIssue] = []
+    for env in _environment_divisions(tokens):
+        for entry in _special_names(env):
+            t, held = entry.name, _PLACEHOLDERS_OF.get(entry.what, ())
+            if entry.what not in (_LOCALE_OPERAND, _ORDER_OPERAND) or t.upper in held:
+                continue
+            literal = t.kind in (ALPHANUMERIC, NATIONAL) and not _NO_CHARACTERS.match(t.text)
+            if literal or (t.kind == WORD and t.upper not in _FIGURATIVES | {"ALL"}):
+                issues.append(PortabilityIssue(
+                    t.line, t.source, f"{entry.what} IS {t.text}",
+                    f"which {'literals' if literal else 'names'} the {entry.what} clause accepts is the implementor's "
+                    f"({'§2023:12.3.7.4 GR5' if entry.what == _LOCALE_OPERAND else '§2023:12.3.7.4 GR17'}); a portable test writes "
+                    f"{' or '.join(held)}, which the harness replaces with a name of the compiler's own"))
     return issues
 
 
@@ -2036,13 +1979,43 @@ def _environment_divisions(tokens: list[Token]) -> list[list[Token]]:
     return divisions
 
 
-def _special_names_issues(env: list[Token], year: str, cite: Callable[[int], str]) -> list[PortabilityIssue]:
-    """The implementor-names of the SPECIAL-NAMES paragraphs in `env` (one Environment Division's tokens), read clause by
-    clause from the 1985 general format (§1985:VI.4.5.2): each entry `implementor-name-1 [IS] mnemonic-name` or its ON
-    STATUS and OFF STATUS form, and each ALPHABET clause naming an implementor-name. A clause the standard defines is
-    skipped as a whole, so a name it declares (an alphabet-, class- or symbolic-character name) is never read as an
+@dataclass(frozen=True)
+class SpecialName:
+    """A name of the implementor's in a SPECIAL-NAMES paragraph: what holds it (`_ENTRY` and its siblings) and its token."""
+
+    what: str
+    name: Token
+
+
+def _special_names_issues(entries: list[SpecialName], year: str, cite: Callable[[int], str]) -> list[PortabilityIssue]:
+    """The implementor-names among `entries` that a portable test may not write: each entry `implementor-name-1 [IS]
+    mnemonic-name` or its ON STATUS and OFF STATUS form but those of a placeholder, and each ALPHABET clause naming an
     implementor-name."""
     issues: list[PortabilityIssue] = []
+    for entry in entries:
+        t = entry.name
+        if entry.what == _CODE_NAME:
+            issues.append(PortabilityIssue(
+                t.line, t.source, f"ALPHABET IS {t.upper}",
+                f"{t.upper} is an implementor-name, whose character set a conforming {year} implementation "
+                f"need not define ({cite(14)})"))
+        elif entry.what in (_ENTRY, _SWITCH_ENTRY) and t.upper not in _PLACEHOLDERS_OF[entry.what]:
+            issues.append(PortabilityIssue(
+                t.line, t.source, f"SPECIAL-NAMES {t.upper}",
+                f"{t.upper} is an implementor-name, which a conforming {year} implementation need not define "
+                f"({cite(12)}); its mnemonic-name and status condition-names reach the device or switch only "
+                f"through it, so a portable test writes {SUITE_SWITCH}, {SUITE_FEATURE}, "
+                f"{SUITE_DISPLAY_DEVICE} or {SUITE_ACCEPT_DEVICE}"))
+    return issues
+
+
+def _special_names(env: list[Token]) -> list[SpecialName]:
+    """The implementor's names of the SPECIAL-NAMES paragraphs in `env` (one Environment Division's tokens), read clause by
+    clause from the 1985 general format (§1985:VI.4.5.2) and the later editions' clauses: each entry `implementor-name-1 [IS]
+    mnemonic-name` or its ON STATUS and OFF STATUS form, each ALPHABET clause naming an implementor-name, and the operand of each
+    LOCALE and ORDER TABLE clause. A clause the standard defines is skipped as a whole, so a name it declares (an alphabet-,
+    class- or symbolic-character name) is never read as an implementor-name."""
+    found: list[SpecialName] = []
     n = len(env)
 
     def word(k: int) -> str:
@@ -2076,10 +2049,7 @@ def _special_names_issues(env: list[Token], year: str, cite: Callable[[int], str
                 if word(j) in _STANDARD_ALPHABETS:
                     j += 1
                 elif word(j) and word(j) not in _FIGURATIVES | {"ALL"}:
-                    issues.append(PortabilityIssue(
-                        env[j].line, env[j].source, f"ALPHABET IS {env[j].upper}",
-                        f"{env[j].upper} is an implementor-name, whose character set a conforming {year} implementation "
-                        f"need not define ({cite(14)})"))
+                    found.append(SpecialName(_CODE_NAME, env[j]))
                     j += 1
                 i = literal_phrase(j)
             elif w == "SYMBOLIC":
@@ -2116,7 +2086,10 @@ def _special_names_issues(env: list[Token], year: str, cite: Callable[[int], str
                 i = j + (word(j) == "IS") + 1
             elif w in ("LOCALE", "ORDER"):  # LOCALE locale-name-1 IS name-or-literal, ORDER TABLE ordering-name-1 IS literal-9
                 j = i + 2 + (w == "ORDER")
-                i = j + (word(j) == "IS") + 1
+                j += word(j) == "IS"
+                if j < n and env[j].kind != PERIOD:
+                    found.append(SpecialName(_LOCALE_OPERAND if w == "LOCALE" else _ORDER_OPERAND, env[j]))
+                i = j + 1
             elif w == "DYNAMIC":  # DYNAMIC LENGTH STRUCTURE name IS {[SIGNED] [SHORT] PREFIXED | DELIMITED | name}
                 j = i + 1 + (word(i + 1) == "LENGTH")
                 j += (word(j) == "STRUCTURE") + 1
@@ -2138,13 +2111,9 @@ def _special_names_issues(env: list[Token], year: str, cite: Callable[[int], str
                     j += word(j) == "IS"
                     j += 1
                 if named or status:
-                    issues.append(PortabilityIssue(
-                        env[i].line, env[i].source, f"SPECIAL-NAMES {w}",
-                        f"{w} is an implementor-name, which a conforming {year} implementation need not define "
-                        f"({cite(12)}); its mnemonic-name and status condition-names reach the device or switch only "
-                        f"through it"))
+                    found.append(SpecialName(_SWITCH_ENTRY if status else _ENTRY, env[i]))
                 i = max(j, i + 1)
-    return issues
+    return found
 
 
 # ── Reads of the native collating order beyond the intrinsic functions (kb/Work PB6853) ─────────────────────────────────
@@ -3861,7 +3830,7 @@ def _one_character_class(classes: set[str]) -> str | None:
     None."""
     if classes and classes <= {ALPHANUMERIC_CLASS, NUMERIC_EDITED_CLASS}:
         return ALPHANUMERIC_CLASS
-    if classes == {NATIONAL_CLASS}:
+    if classes and classes <= {NATIONAL_CLASS, NUMERIC_NATIONAL_CLASS}:
         return NATIONAL_CLASS
     return None
 
@@ -3945,9 +3914,11 @@ def _function_issue(t: Token, name: str, result: str) -> PortabilityIssue | None
 
 
 def _unit_display_issues(tokens: list[Token], lookup: Callable[..., set[str] | None],
-                         named: frozenset[str] | None = None) -> list[PortabilityIssue]:
-    """The refused DISPLAY operands of one procedure division's tokens, `lookup` giving a data-name's classes and `named`,
-    for a test accepted at no edition, the words of the configuration that applies to it."""
+                         named: frozenset[str] | None = None,
+                         passed: frozenset[str] = frozenset()) -> list[PortabilityIssue]:
+    """The refused DISPLAY operands of one procedure division's tokens, `lookup` giving a data-name's classes, `named`, for
+    a test accepted at no edition, the words of the configuration that applies to it, and `passed` the mnemonic-names UPON
+    may name."""
     issues: list[PortabilityIssue] = []
     i = 0
     while i < len(tokens):
@@ -3973,7 +3944,7 @@ def _unit_display_issues(tokens: list[Token], lookup: Callable[..., set[str] | N
             w = t.upper
             if w == "UPON":
                 device = tokens[j + 1].upper if j + 1 < len(tokens) and tokens[j + 1].kind == WORD else None
-                if named is not None and device is not None and device not in named:
+                if device in passed or named is not None and device is not None and device not in named:
                     break
                 issues.append(PortabilityIssue(t.line, t.source, "UPON",
                                            "an implementor-defined device, not the standard display device"))

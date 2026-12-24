@@ -72,7 +72,7 @@ and a program with `COPY greeting.` in its WORKING-STORAGE SECTION:
 cobol usecopy.cob --copy lib --run
 ```
 
-compiles and runs it. Without `--copy lib` the compile stops with `error CBL3620: COPY copybook 'greeting' not found.
+compiles and runs it. Without `--copy lib` the compile stops with `error COBOL3620: COPY copybook 'greeting' not found.
 Searched: ...` followed by the places it looked.
 
 Library text begins in the reference format in effect at the COPY statement (section 7.3.24.3 general rule 3). A

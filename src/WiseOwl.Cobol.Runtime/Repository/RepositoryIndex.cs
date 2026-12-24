@@ -112,6 +112,10 @@ public sealed class RepositoryIndex : IDisposable
     /// <summary>Whether the module carries the signature attributes a later compilation binds against.</summary>
     public bool HasSignatures { get; private init; }
 
+    /// <summary>The over-punch convention the module states, or null when it holds no item with an over-punched sign
+    /// (<see cref="CobolRepositoryAttribute.SignEncoding"/>).</summary>
+    public SignEncoding? SignEncoding { get; private init; }
+
     /// <summary>The units the assembly publishes, in the order the compiler wrote them.</summary>
     public IReadOnlyList<RepositoryUnitRow> Units { get; private init; } = [];
 
@@ -186,6 +190,7 @@ public sealed class RepositoryIndex : IDisposable
             string? registrar = null, compiler = null;
             int edition = 0;
             bool signatures = false;
+            SignEncoding? signEncoding = null;
             ImmutableArray<CustomAttributeTypedArgument<string>>? unitRows = null;
             foreach (CustomAttributeNamedArgument<string> named in value.NamedArguments)
             {
@@ -195,6 +200,10 @@ public sealed class RepositoryIndex : IDisposable
                     case nameof(CobolRepositoryAttribute.CompilerVersion): compiler = named.Value as string; break;
                     case nameof(CobolRepositoryAttribute.Edition) when named.Value is int e: edition = e; break;
                     case nameof(CobolRepositoryAttribute.HasSignatures) when named.Value is bool b: signatures = b; break;
+                    case nameof(CobolRepositoryAttribute.SignEncoding) when named.Value is int s:
+                        if (!Enum.IsDefined((SignEncoding)s)) return Fail(image, RepositoryReadFailure.Malformed, $"the sign encoding {s} is none this schema has");
+                        signEncoding = (SignEncoding)s;
+                        break;
                     case nameof(CobolRepositoryAttribute.Units): unitRows = named.Value as ImmutableArray<CustomAttributeTypedArgument<string>>?; break;
                 }
             }
@@ -215,7 +224,7 @@ public sealed class RepositoryIndex : IDisposable
             return new RepositoryIndexOutcome(new RepositoryIndex(image, md)
             {
                 Mvid = md.GetGuid(md.GetModuleDefinition().Mvid), SchemaVersion = schema, RuntimeVersion = runtimeVersion, CallAbi = callAbi, Registrar = registrar,
-                CompilerVersion = compiler, Edition = edition, HasSignatures = signatures, Units = units, AssemblyReferences = references,
+                CompilerVersion = compiler, Edition = edition, HasSignatures = signatures, SignEncoding = signEncoding, Units = units, AssemblyReferences = references,
                 AssemblyName = md.GetString(md.GetAssemblyDefinition().Name),
             }, RepositoryReadFailure.None, null);
         }

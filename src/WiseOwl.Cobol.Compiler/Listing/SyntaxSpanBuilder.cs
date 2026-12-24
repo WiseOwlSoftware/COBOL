@@ -115,7 +115,7 @@ internal static class SyntaxSpanBuilder
                 var stretch = spans[k];
                 int stretchEnd = k + 1 < spans.Length ? spans[k + 1].ResultColumn : int.MaxValue;
                 int a = Math.Max(from, stretch.ResultColumn), b = Math.Min(to, stretchEnd);
-                if (a >= b || stretch.Layout is not null) continue;
+                if (a >= b || stretch.Placed) continue;
                 if (index.Of(line, stretch.Origin) is not { } listing) continue;
                 int n = listing - 1;
                 if (wholeLine[n]) continue;
@@ -145,7 +145,7 @@ internal static class SyntaxSpanBuilder
         for (int j = k - 1, unit = stretch.ResultColumn - 1; j >= 0; unit--)
         {
             while (j >= 0 && spans[j].ResultColumn > unit) j--;
-            if (j < 0 || spans[j].Origin != stretch.Origin || spans[j].Layout is not null
+            if (j < 0 || spans[j].Origin != stretch.Origin || spans[j].Placed
                 || spans[j].SourceColumn + (unit - spans[j].ResultColumn) != stretch.SourceColumn)
                 break;
             within++;

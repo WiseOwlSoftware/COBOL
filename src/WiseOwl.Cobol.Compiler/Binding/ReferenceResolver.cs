@@ -151,7 +151,7 @@ public sealed class ReferenceResolver
     /// goes on to <see cref="Resolve"/>, which answers for the entry (<see cref="Described"/>). A caller that asks only WHICH KIND OF NAME
     /// was written asks <see cref="NamedItem"/>.</para></summary>
     public ProbeResult? Probe(Core.DataReferenceContext dref) =>
-        ResolveImpl(dref, report: false).Place is { Item: { Pic: not { IsPlaceholder: true } } } p
+        ResolveImpl(dref, report: false).Place is { Item.IsUndescribed: false } p
             ? new ProbeResult(p.Item, p is RefModPlace rm ? rm.Category : p.Item.OperandPic?.Category,
                 SectionDataItem.NonSectionKind(_data.Edition.Edition, p))
             : null;
@@ -366,7 +366,7 @@ public sealed class ReferenceResolver
     /// data item.</summary>
     private RefResolution Described(Core.DataReferenceContext dref, RefResolution answer)
     {
-        if (Probing || answer.Place is not { Item.Pic.IsPlaceholder: true } place) return answer;
+        if (Probing || answer.Place is not { Item.IsUndescribed: true } place) return answer;
         if (ReportOnce(dref)) _data.Edition.NoteCauseReportedAtEntry(place.Item);
         return RefResolution.RefusedDescriptionOf(place, WrittenSource.Of(dref));
     }
@@ -374,7 +374,7 @@ public sealed class ReferenceResolver
     /// <summary>The entries whose reported refusal leaves <paramref name="refused"/> without a place: for a view of a
     /// rejected REDEFINES class, every entry of the class's members (a clause screen reports at the redefining entry,
     /// COBOL0855 at the area, a placement screen at the leaf the area cannot carry); otherwise the entry itself.</summary>
-    private static IEnumerable<object> RefusalEntriesOf(DataItem refused) =>
+    internal static IEnumerable<object> RefusalEntriesOf(DataItem refused) =>
         refused.Class is { Tier: RedefinesTier.Rejected } cls ? cls.Members.SelectMany(DataItem.SelfAndDescendantsOf) : [refused];
 
     /// <summary>What <see cref="Identify"/> concluded about a written data reference: EITHER a final

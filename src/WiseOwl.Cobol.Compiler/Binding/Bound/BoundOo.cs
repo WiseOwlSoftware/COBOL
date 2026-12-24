@@ -204,6 +204,11 @@ public sealed record BoundInvokeArg(
     /// of one kind.</summary>
     public MethodMatch OfOtherKind { get; init; }
 
+    /// <summary>For a reference-modified argument passed by reference whose length is a run-time value, the number of positions it has to have to match an elementary
+    /// parameter (§2023:9.3.6 match rule 3 e); docs/conformance D-RM1), <see cref="Formal"/> or the one of the other kind: the evaluated length decides when the
+    /// statement runs. Null for every other argument, and for a slice that matches at no length or at every one.</summary>
+    public int? MatchingLength { get; init; }
+
     /// <summary>For a BY CONTENT argument whose value differs between the two kinds of parameter, an item described as the other kind, which the value for a method of
     /// that kind is converted to: the activating element allocates the record the method it activates describes (§2023:14.2.3 GR9), and
     /// the class of the object selects that method. Null when the two values are the same.</summary>

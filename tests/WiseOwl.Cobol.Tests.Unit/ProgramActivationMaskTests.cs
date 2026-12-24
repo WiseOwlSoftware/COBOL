@@ -68,17 +68,17 @@ public sealed class ProgramActivationMaskTests
         var savedActivator = ru.Modules.Running;
         try
         {
-            ExternalStore.DescribeAtMethodActivation(self => ExternalStore.Describe("C1", "W68R-PB1138-EXX",
+            ExternalStore.DescribeAtMethodActivation("C1", self => ExternalStore.Describe("C1", "W68R-PB1138-EXX",
                 new ExternalRecordDescriptor(ByteCount: 8), self), 0);
             ru.Modules.Running = ru.Modules.Running with { ActivatorExternalMask = 0b1000 };
             ru.Exceptions.ExternalFormatConflictChecking = true;
             int mask = (int)ExternalChecks.FormatConflict;
-            void Nonconforming() => ExternalStore.DescribeAtMethodActivation(self => ExternalStore.Describe("C2",
+            void Nonconforming() => ExternalStore.DescribeAtMethodActivation("C2", self => ExternalStore.Describe("C2",
                 "W68R-PB1138-EXX", new ExternalRecordDescriptor(ByteCount: 4), self), mask);
             var x = Assert.Throws<CobolFatalException>(Nonconforming);
             Assert.Equal("EC-EXTERNAL-FORMAT-CONFLICT", x.EcName);
             Assert.Equal(0b1000, ru.Modules.Running.ActivatorExternalMask);
-            ExternalStore.DescribeAtMethodActivation(self => ExternalStore.Describe("C2", "W68R-PB1138-EXX",
+            ExternalStore.DescribeAtMethodActivation("C2", self => ExternalStore.Describe("C2", "W68R-PB1138-EXX",
                 new ExternalRecordDescriptor(ByteCount: 4), self), 0);   // not enabled in the method: stores, no check
         }
         finally

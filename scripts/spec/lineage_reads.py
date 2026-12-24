@@ -72,9 +72,11 @@ import collections
 import dataclasses
 import functools
 import hashlib
+import importlib
 import json
 import pathlib
 import re
+import shutil
 import subprocess
 import sys
 from typing import Any, Callable, Iterable
@@ -616,11 +618,27 @@ def import_records(year: int, reads: pathlib.Path, asked: pathlib.Path | None, o
 
 # -- the evidence at the row's own edition ------------------------------------------------------------------------------
 
-def _generator() -> Any:
+def _harness(module: str) -> Any:
     if str(SUITE / "harness") not in sys.path:
         sys.path.insert(0, str(SUITE / "harness"))
-    import generate  # noqa: PLC0415  (THE one reader of the suite's headers and its band check)
-    return generate
+    return importlib.import_module(module)
+
+
+def _generator() -> Any:
+    return _harness("generate")   # THE one reader of the suite's headers and its band check
+
+
+def _implementor_names() -> Any:
+    return _harness("implementor_names")   # the placeholders a portable test writes
+
+
+@functools.cache
+def _adapter_names() -> dict[str, str]:
+    """The names WiseOwl's adapter supplies for the placeholders."""
+    adapter, problems = _harness("config").load_adapter(SUITE / "adapters" / "wiseowl.json")
+    if adapter is None:
+        raise SystemExit("lineage_reads: the WiseOwl adapter does not load: " + "; ".join(problems))
+    return adapter.implementor_names
 
 
 @functools.cache
@@ -1805,10 +1823,16 @@ CODE = re.compile(r"\bCOBOL\d{4}\b")
 
 def _compile(c: CaseInfo, spelling: str, compiler: pathlib.Path, scratch: pathlib.Path, run: Any) -> str | None:
     """The compiler's output for the case at `--std spelling`, None when it compiles. It runs in its own scratch
-    directory, never inside the git tree (as the suite's runner compiles in its work directory)."""
+    directory, never inside the git tree, on the source the suite's runner stages (the adapter's names over the placeholders,
+    the declared files beside it)."""
     out = scratch / "refusals" / c.key.replace("/", "_") / spelling
     out.mkdir(parents=True, exist_ok=True)
-    r = run([str(compiler), str(c.path), "--std", spelling, "--source-format", c.source_format, "-o", str(out / "p.dll")],
+    source = out / c.path.name
+    source.write_bytes(_implementor_names().staged(c.path.read_bytes(), c.source_format, _adapter_names()))
+    for declared in (c.case.files if c.case is not None else ()):
+        (out / declared).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(c.path.parent / declared, out / declared)
+    r = run([str(compiler), str(source), "--std", spelling, "--source-format", c.source_format, "-o", str(out / "p.dll")],
             capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=out, timeout=600)
     return None if r.returncode == 0 else (r.stdout or "") + (r.stderr or "")
 

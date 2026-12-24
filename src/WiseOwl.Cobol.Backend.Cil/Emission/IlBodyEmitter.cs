@@ -686,9 +686,12 @@ internal sealed class IlBodyEmitter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
         }
     }
 
-    /// <summary>A COBOL statement: its point at its first instruction; code after a nested statement resumes this one's point (the plan's section 2.2).</summary>
+    /// <summary>A COBOL statement: its point at its first instruction; code after a nested statement resumes this one's point (the plan's section 2.2). A statement with no
+    /// code (CONTINUE, EXIT) has no point, as in the C# back end's PDB: the code after it is not its own, so what the emitter would have marked there without it stands.</summary>
     public bool Visit(StatementScope n)
     {
+        int start = _il.Count;
+        var before = (Pending: _il.PendingPoint, Hidden: _hidden, Resume: _resume, Point: _point, Document: _lastDocument, Written: _scopes.TryPeek(out var outer) && outer.Written);
         _hidden = false;
         _resume = false;
         // A nested statement's point at the instruction its enclosing statement's took replaces it (the builder keeps one point per instruction): that statement has written none.
@@ -705,7 +708,13 @@ internal sealed class IlBodyEmitter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
         {
             _scopes.Pop();
         }
-        if (_scopes.Count > 0) _resume = true;
+        if (_il.Count == start)
+        {
+            _il.RestorePendingPoint(before.Pending);
+            (_hidden, _resume, _point, _lastDocument) = (before.Hidden, before.Resume, before.Point, before.Document);
+            if (outer is not null) outer.Written = before.Written;
+        }
+        else if (_scopes.Count > 0) _resume = true;
         else _hidden = true;
         return completes;
     }

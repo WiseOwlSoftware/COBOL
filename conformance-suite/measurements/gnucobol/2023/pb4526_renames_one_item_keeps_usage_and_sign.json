@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 13.18.45-RENAMES", "cause": "gnucobol-nonconformance", "citation": "§2023:13.18.45.4 GR1", "defects": ["PB4526"]}
+{"verdict": "FAIL", "bucket": "output: 13.18.45-RENAMES", "cause": "gnucobol-nonconformance", "citation": "§2023:13.18.45.4 GR1", "defects": ["PB4526"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 13.18.45-RENAMES"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 13.18.45-RENAMES"}}}

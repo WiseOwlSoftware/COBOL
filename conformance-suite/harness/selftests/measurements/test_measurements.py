@@ -515,7 +515,7 @@ def _again(root, *tests):
     """The stub's measurement at 85 with `tests` measured again, or for the first time."""
     results = root / "results.json"
     results.write_text(json.dumps({"tests": list(tests)}), encoding="utf-8", newline="\n")
-    T.record(root, "stub", "85", "stub 1", [results], {"a", "b", "c"}, set())
+    T.record(root, "stub", "85", "stub 1", [results], {"a", "b", "c", *(t["id"] for t in tests)}, set())
 
 
 def case_19_a_link_follows_its_cause_and_goes_when_the_bucket_moves(expect):
@@ -683,15 +683,18 @@ def case_24_a_versions_count_may_rise_until_its_first_measurement_is_complete(ex
 def case_25_a_verdict_that_disagrees_with_the_profile_is_reported(expect):
     """`requires` and the profile decide whether a test applies, so a change of either makes a recorded verdict wrong."""
     root = _recorded("measure-applies-", _res("a", "PASS"), _res("b", "NOT APPLICABLE"), _res("c", "NOT APPLICABLE"), _res("d", "PASS"),
-                     _res("e", "NOT APPLICABLE"))
+                     _res("e", "NOT APPLICABLE"), _res("f", "PASS"), _res("g", "PASS"))
     profile = T.config.Profile("stub", ("85",), {"A.4.11": "x"}, {}, {}, {}, {"85": frozenset({"EXTRA"})}, root)
     entries = {"85": [{"id": "a", "requires": ["A.4.12"], "words": []}, {"id": "b", "requires": ["A.4.11"], "words": []},
                       {"id": "c", "requires": [], "words": ["EXTRA"]}, {"id": "d", "requires": ["A.4.11"], "words": []},
-                      {"id": "e", "requires": [], "words": [], "flagged": True}]}
+                      {"id": "e", "requires": [], "words": [], "flagged": True},
+                      {"id": "f", "requires": [], "words": [], "implementor-names": ["SUITE-LOCALE"]},
+                      {"id": "g", "requires": [], "words": [], "implementor-names": ["SUITE-SWITCH"]}]}
     entries["85"] = [{"flagged": False, **entry} for entry in entries["85"]]
-    found = T.misapplied(T.load_all(root), {"stub": profile}, entries)
-    expect.equal("a PASS of a test the profile declines and a NOT APPLICABLE of one it does not, but not of a flagged one",
-                 [p for p, _ in found], ["measurements/stub/85/a.json", "measurements/stub/85/b.json"])
+    found = T.misapplied(T.load_all(root), {"stub": profile}, {"stub": {"SUITE-SWITCH": "SW1"}}, entries)
+    expect.equal("a PASS of a test the profile declines or whose name the adapter lacks, and a NOT APPLICABLE of one that applies, but not "
+                 "of a flagged one",
+                 [p for p, _ in found], ["measurements/stub/85/a.json", "measurements/stub/85/b.json", "measurements/stub/85/f.json"])
     later = T.config.replace(profile, versions={"3.3": {"A.4.12": "measured"}})
     expect.equal("a claim of a release line is one of its builds and releases, and of no other version",
                  [later.at(v).claims("A.4.12") for v in ("3.3-dev r5825", "3.3.0", "3.30.1", "4.0-early-dev r5825", "")],

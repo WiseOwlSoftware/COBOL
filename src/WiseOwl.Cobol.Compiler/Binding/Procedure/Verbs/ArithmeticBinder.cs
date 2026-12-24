@@ -165,7 +165,7 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
             if (quotients.Count != 1) return BoundRejected.Reported(ctx.Edition);   // the one receiver was refused at its own operand
             ctx.Validation.CheckComposite("DIVIDE", [dividend, divisor], quotients, CompositeMembers.ReceivingItems85);
             ctx.Data.Procedure.ClaimInterleavedReceiver(r);   // the quotient was claimed with the other Receivers (ExpressionBinder.ReceiverOf)
-            return new BoundDivideRemainder(order.Of(dividend), order.Of(divisor), quotients[0], r, sizeErr);
+            return new BoundDivideRemainder(order.Of(dividend), order.Of(divisor), DivisorFirst: into is not null, quotients[0], r, sizeErr);
         }
 
         if (into is not null)
@@ -175,7 +175,7 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
                 var dividendX = GivingSendingOperand(order, "DIVIDE", ArithmeticStatementRule.Divide, "INTO", ctx.Edition.Edition.Cite("§1985:VI.6.11.2 Format 2", "§2023:14.9.12.2 Format 2", y2002: "§2002:14.8.11.1 Format 2", y2014: "§2014:14.9.11.1 Format 2"), into);
                 var recv = host.Expr.Receivers(giving.receivingArithmeticOperand(), editedOk: true, new("§1985:VI.6.11.3 SR1", "§2023:14.9.12.3 SR2", "§2002:14.8.11.2 SR2", "§2014:14.9.11.2 SR2"));
                 ctx.Validation.CheckComposite("DIVIDE", [dividendX, a], recv, CompositeMembers.ReceivingItems85);
-                return new BoundDivideGiving(order.Of(dividendX), order.Of(a), recv, sizeErr);
+                return new BoundDivideGiving(order.Of(dividendX), order.Of(a), DivisorFirst: true, recv, sizeErr);
             }
             if (!Format1Receivers("DIVIDE", ctx.Edition.Edition.Cite("§1985:VI.6.11.2 Format 1", "§2023:14.9.12.2 Format 1", y2002: "§2002:14.8.11.1 Format 1", y2014: "§2014:14.9.11.1 Format 1"), into))
                 return BoundRejected.Reported(ctx.Edition);   // a receiver-less BoundDivideInto crashed the emitter (targets.Max on empty)
@@ -188,7 +188,7 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
             var divisorX = GivingSendingOperand(order, "DIVIDE", ArithmeticStatementRule.Divide, "BY", ctx.Edition.Edition.Cite("§1985:VI.6.11.2 Format 3", "§2023:14.9.12.2 Format 3", y2002: "§2002:14.8.11.1 Format 3", y2014: "§2014:14.9.11.1 Format 3"), by);
             var recv = host.Expr.Receivers(gv.receivingArithmeticOperand(), editedOk: true, new("§1985:VI.6.11.3 SR1", "§2023:14.9.12.3 SR2", "§2002:14.8.11.2 SR2", "§2014:14.9.11.2 SR2"));
             ctx.Validation.CheckComposite("DIVIDE", [a, divisorX], recv, CompositeMembers.ReceivingItems85);
-            return new BoundDivideGiving(order.Of(a), order.Of(divisorX), recv, sizeErr);
+            return new BoundDivideGiving(order.Of(a), order.Of(divisorX), DivisorFirst: false, recv, sizeErr);
         }
         if (by is not null)
         {

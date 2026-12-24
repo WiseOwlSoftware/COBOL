@@ -85,7 +85,8 @@ public static partial class CobolIntrinsics
     /// (§2023:15.4.1: "an implementor-defined approximation of the value of that expression"), as the float lane evaluates it for a
     /// list whose kinds the binder knows, by <paramref name="real"/> over each argument's binary64. The value is a binary64 of the
     /// kind its arguments have (<see cref="CobolExact.OfBinary64Result"/>). False, with nothing evaluated, when every argument is
-    /// fixed-point: the body is then exact. SUM, MEAN, RANGE, MIDRANGE and MEDIAN share this one reading.
+    /// fixed-point: the body is then exact. A fixed-point argument enters as an operand of a sum does (<see cref="CobolFloat.OperandChecked(CobolExact, SizeChecks)"/>):
+    /// as zero when it is nearer to zero than binary64 permits, and the size error condition when it is farther. SUM, MEAN, RANGE, MIDRANGE and MEDIAN share this one reading.
     /// <para><paramref name="floatFamily"/> is true for a function of the §2023:15.4.1 floating-math family (VARIANCE, STANDARD-DEVIATION,
     /// PRESENT-VALUE, ANNUITY: <c>IntrinsicCarrierRules.Binary64ResultIsApproximation</c>): its binary64 value is always an
     /// engine approximation and lands by its shortest round-trip decimal, never a float item's content that lands by its exact expansion.</para></summary>
@@ -97,7 +98,7 @@ public static partial class CobolIntrinsics
         doubles = [];
         if (!binary64) return false;
         doubles = new double[xs.Length];
-        for (int i = 0; i < xs.Length; i++) doubles[i] = xs[i].AsBinary64();
+        for (int i = 0; i < xs.Length; i++) doubles[i] = CobolFloat.OperandChecked(xs[i], SizeChecks.Range);
         return true;
     }
 

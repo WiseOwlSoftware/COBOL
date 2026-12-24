@@ -178,6 +178,10 @@ public sealed class TurnState
     /// whole group text).</summary>
     public bool AnyEnabledFor(string level3) => _events.Any(e => e.On && NameMatches(e.Ec, level3));
 
+    /// <summary>True when any enabling event anywhere in the group covers a level-3 name that is not one of <paramref name="names"/>.</summary>
+    public bool AnyEnabledBeside(IReadOnlyCollection<string> names) =>
+        _events.Any(e => e.On && ExceptionCatalog.Level3Rows.Any(c => !names.Contains(c.Name) && NameMatches(e.Ec, c.Name)));
+
     /// <summary>Is checking for level-3 name <paramref name="level3"/> (for <paramref name="file"/>, when the
     /// name is EC-I-O-scoped) enabled at the statement starting on <paramref name="statementLine"/>?</summary>
     public bool Enabled(string level3, FileModel? file, int statementLine) =>

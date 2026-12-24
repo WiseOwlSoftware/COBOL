@@ -80,19 +80,23 @@ public sealed class FileBoundaryTests : IDisposable
     /// <summary>The same rule on Windows, at the largest file of an NTFS volume, which refuses the write with ERROR_INVALID_PARAMETER (kb/Work PB9190): the WRITE is '34' when the file has the largest size
     /// already, and when the refused bytes begin below it and end past it. The file has the records that were answered '00' and no part of the refused one.</summary>
     [LargestFileTheory]
-    [InlineData(0, false, 0)]
-    [InlineData(1000, false, 1)]   // one record of 512 bytes fits
-    [InlineData(0, true, 0)]
-    [InlineData(1000, true, 1)]
-    public void SequentialWrite_PastTheLargestFileOfTheVolume_Is34(int below, bool lineSequential, int fitting)
+    [InlineData(false, 0)]
+    [InlineData(false, 1)]
+    [InlineData(true, 0)]
+    [InlineData(true, 1)]   // one record fits, and part of the next
+    public void SequentialWrite_PastTheLargestFileOfTheVolume_Is34(bool lineSequential, int fitting)
     {
+        // The fixed-length file holds a whole number of records (an OPEN EXTEND after a fraction is '39'). The zeros of the line sequential one
+        // end in no line delimiter, so the first line added is preceded by one (§2023:9.1.7.2).
+        const int width = 500;
+        int below = fitting * width + (lineSequential ? 100 * fitting : (int)(LargestFile.Bytes % width));
         using var file = new LargestFile(below);
-        var c = new SequentialConnector(file.Path, recordWidth: 512, lineSequential);
+        var c = new SequentialConnector(file.Path, recordWidth: width, lineSequential);
         Assert.Equal(FileStatusCode.Success, c.Open(FileOpenMode.Extend));
-        for (int i = 0; i < fitting; i++) Assert.Equal(FileStatusCode.Success, c.Write(new string('X', 512), -1, page: null));
-        Assert.Equal(FileStatusCode.PermanentBoundary, c.Write(new string('X', 512), -1, page: null));
+        for (int i = 0; i < fitting; i++) Assert.Equal(FileStatusCode.Success, c.Write(new string('X', width), -1, page: null));
+        Assert.Equal(FileStatusCode.PermanentBoundary, c.Write(new string('X', width), -1, page: null));
         c.Close();
-        Assert.Equal(LargestFile.Bytes - below + fitting * (512 + (lineSequential ? Environment.NewLine.Length : 0)), new FileInfo(file.Path).Length);
+        Assert.Equal(LargestFile.Bytes - below + fitting * (width + (lineSequential ? 2 * Environment.NewLine.Length : 0)), new FileInfo(file.Path).Length);
     }
 
     /// <summary>A page of a relative or indexed file that would lie past the largest file of the volume is the medium's size limit (§2023:9.1.13.5 GR4), and the last page below it is written.

@@ -408,7 +408,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
         // §2023:13.7.3 SR4: which of the method's linkage records its procedure division may reference — the ONE decision
         // the program/function arm takes at the same point (SR5 bars a FUNCTION's formals, so a method has none).
         data.Linkage.SealLinkageRules(m.Binding!.LinkageRoots, m.Binding!.Formals.Select(f => f.Item).ToList(),
-            m.Binding!.Returning, function: false);
+            m.Binding!.Returning, function: false, header.OperandRefused);
         // The method's PD-header RAISING phrase (§2023:14.2.1): the ONE partition every header arm calls
         // (RaisingPhrase; D-EO8), so the method arm and the program arm cannot disagree.
         m.Raising.AddRange(RaisingPhrase.Partition(pd?.raisingClause(), OoClasses, Edition,

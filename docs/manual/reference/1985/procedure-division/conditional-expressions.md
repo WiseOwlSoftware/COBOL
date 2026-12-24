@@ -305,6 +305,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **D-COUNTER-REGISTERS** (determination): The counter registers' declared description — LINAGE-COUNTER, PAGE-COUNTER, LINE-COUNTER
 - **D-FLOAT-STRING-INSERTION** (determination): A floating string's landed text on a simple insertion symbol embedded in it ([§2023:13.18.40.5 GR6](../../../../standard/2023/clause-13-18-40/#13-18-40-5-gr6), 6 a); [§2023:13.18.40.4 GR14](../../../../standard/2023/clause-13-18-40/#13-18-40-4-gr14))
 - **D-INCOMPATIBLE-FIXED** (determination): Incompatible data in a fixed-point numeric sending operand ([§2023:14.6.13.2 GR2](../../../../standard/2023/clause-14-6/#14-6-13-2-gr2))
+- **D-OPERAND-ORDER** (determination): the operands of an evaluation are evaluated from left to right, each completely, before an operator of it is performed (COBOL-2002, 2014 and 2023)
 - **D-VALIDATE-CLASS-NON-CHARACTER** (determination): a group's CLASS clause over a subordinate item that holds no characters
 - **LOCALE** (documented non-support): The locale facility (Annex A.4.9 optional module) — CLAIMED WHOLE
 - **DOC-A.1-176** (Annex A.1, implementor-defined): SET statement — the value in a NaN PAYLOAD

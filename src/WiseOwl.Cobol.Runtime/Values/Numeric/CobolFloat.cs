@@ -499,6 +499,67 @@ public static class CobolFloat
         return r;
     }
 
+    /// <summary>⛔ AN EXACT VALUE ENTERS A SUM, A DIFFERENCE OR A FUNCTION OF BINARY64 (docs/conformance DOC-A.1-179 (5)): as its nearest
+    /// binary64. The conversion is no arithmetic operation, and §2023:14.7.5 case 5 asks what "an arithmetic operation" would cause, so a
+    /// value nearer to zero than binary64 permits enters as zero and raises nothing: <c>H + R ** N</c> with R ** N = 1.0E-400 is H, as
+    /// <c>FUNCTION SUM (H R ** N)</c> is. A value farther from zero than binary64 permits has no binary64, so neither has the operation
+    /// that uses it: that is the condition, <paramref name="taken"/> as <see cref="InBinary64Range"/> reads it. A product, a quotient and a
+    /// power are asked by <see cref="Multiply(CobolExact, CobolExact, SizeChecks)"/> and its siblings.</summary>
+    [GeneratedCodeCallable]
+    public static double OperandChecked(CobolDec value, SizeChecks taken) =>
+        value.IsNonFinite ? value.ToDouble() : InBinary64Range(value.ToDouble(), nonzero: false, "an operand", taken);
+
+    /// <inheritdoc cref="OperandChecked(CobolDec, SizeChecks)"/>
+    [GeneratedCodeCallable]
+    public static double OperandChecked(CobolExact value, SizeChecks taken) =>
+        value.IsNonFinite(out double content) ? content : InBinary64Range(value.AsBinary64(), nonzero: false, "an operand", taken);
+
+    /// <summary>⛔ THE BINARY64 PRODUCT WITH AN EXACT OPERAND. Where both operands have a binary64 it is <see cref="MulChecked"/>'s (the IEEE product
+    /// where <paramref name="taken"/> is none). An operand outside binary64's range is multiplied as the value it is, in the decimal
+    /// intermediate (<see cref="CobolDec"/>), and the product is brought into binary64: a product of two nonzero values is nonzero, so its own
+    /// size decides the condition and never the zero or the infinity its operand would have entered as. <c>R ** N * 1.0E+300</c> of
+    /// R ** N = 1.0E-400 is 1.0E-100, and <c>R ** N * H</c> is EC-SIZE-UNDERFLOW.</summary>
+    [GeneratedCodeCallable]
+    public static double Multiply(CobolExact a, CobolExact b, SizeChecks taken) =>
+        a.HasBinary64(out double x) & b.HasBinary64(out double y)
+            ? taken == SizeChecks.None ? x * y : MulChecked(x, y, taken)
+            : FromIntermediate(CobolDec.Mul(a.Image, b.Image, CobolRounding.NearestEven), "multiplication", taken);
+
+    /// <inheritdoc cref="Multiply(CobolExact, CobolExact, SizeChecks)"/>
+    [GeneratedCodeCallable]
+    public static double Multiply(double a, CobolExact b, SizeChecks taken) =>
+        !b.HasBinary64(out double y) ? Multiply(CobolExact.FromBinary64(a), b, taken)
+            : taken == SizeChecks.None ? a * y : MulChecked(a, y, taken);
+
+    /// <inheritdoc cref="Multiply(CobolExact, CobolExact, SizeChecks)"/>
+    [GeneratedCodeCallable]
+    public static double Multiply(CobolExact a, double b, SizeChecks taken) => Multiply(b, a, taken);
+
+    /// <summary>⛔ THE BINARY64 QUOTIENT WITH AN EXACT OPERAND, by the rule of <see cref="Multiply(CobolExact, CobolExact, SizeChecks)"/>. "if the
+    /// divisor in a divide operation or in a DIVIDE statement is zero" (§2023:14.7.5 case 2) asks the divisor's value: 1.0E-400 is not
+    /// zero, so <c>H / R ** N</c> is EC-SIZE-OVERFLOW and not EC-SIZE-ZERO-DIVIDE.</summary>
+    [GeneratedCodeCallable]
+    public static double Divide(CobolExact a, CobolExact b, SizeChecks taken) =>
+        a.HasBinary64(out double x) & b.HasBinary64(out double y)
+            ? taken == SizeChecks.None ? Div(x, y) : DivChecked(x, y, taken)
+            : FromIntermediate(CobolDec.Div(a.Image, b.Image, CobolRounding.NearestEven), "division", taken);
+
+    /// <inheritdoc cref="Divide(CobolExact, CobolExact, SizeChecks)"/>
+    [GeneratedCodeCallable]
+    public static double Divide(double a, CobolExact b, SizeChecks taken) =>
+        !b.HasBinary64(out double y) ? Divide(CobolExact.FromBinary64(a), b, taken)
+            : taken == SizeChecks.None ? Div(a, y) : DivChecked(a, y, taken);
+
+    /// <inheritdoc cref="Divide(CobolExact, CobolExact, SizeChecks)"/>
+    [GeneratedCodeCallable]
+    public static double Divide(CobolExact a, double b, SizeChecks taken) =>
+        !a.HasBinary64(out double x) ? Divide(a, CobolExact.FromBinary64(b), taken)
+            : taken == SizeChecks.None ? Div(x, b) : DivChecked(x, b, taken);
+
+    /// <summary>The value an operation formed in the decimal intermediate, as the binary64 it is brought into, its own range asked.</summary>
+    internal static double FromIntermediate(CobolDec value, string operation, SizeChecks taken) =>
+        value.IsNonFinite ? value.ToDouble() : InBinary64Range(value.ToDouble(), value.Sig != 0, operation, taken);
+
     /// <summary>The CHECKED native binary64 sum — emitted where a range condition's checking is enabled (an ON SIZE
     /// ERROR phrase, EC-SIZE-OVERFLOW checking), the twin of <see cref="CobolWide.InIntermediateRange"/> on the scaled carrier. A sum of
     /// finite binary64 values that is nonzero is never rounded to zero (every such sum is a multiple of the smallest

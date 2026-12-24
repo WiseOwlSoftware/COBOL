@@ -150,6 +150,8 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         }
         // The recovery consumes the named token as the operand it stood for only when it is the offending token itself.
         _fault.NamedAReservedWordUse = violation is not null && named == at.Token;
+        if (violation is null && hints.Count > 0 && hints.MinBy(h => h.Rank) is { Unclosed: { } unclosed } && at.Token.Type == CobolLexer.DOT)
+            _ledger.NoteUnclosed(unclosed.Statement, unclosed.Terminator);
         // A refusal about an earlier token stands at that token (ParseErrorDiagnoses.DiagnosticHint.Subject).
         var subject = violation is null ? hints.OrderBy(h => h.Rank).FirstOrDefault().Subject : null;
         // A word that ends in a hyphen is refused once, as a word (COBOL2773, WordCharacterScreen); the parse's death at the token after
@@ -931,10 +933,10 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
                && !at.EndsARunBeforeTheNextSentence;
     }
 
-    private static bool IsOpenParen(int ttype) =>
+    internal static bool IsOpenParen(int ttype) =>
         ttype is CobolLexer.LPAREN or CobolLexer.FNARG_LPAREN or CobolLexer.REF_LPAREN;
 
-    private static bool IsCloseParen(int ttype) =>
+    internal static bool IsCloseParen(int ttype) =>
         ttype is CobolLexer.RPAREN or CobolLexer.FNARG_RPAREN or CobolLexer.REF_RPAREN;
 
     /// <summary>Report <paramref name="error"/> at <paramref name="token"/> through the parser's one typed report

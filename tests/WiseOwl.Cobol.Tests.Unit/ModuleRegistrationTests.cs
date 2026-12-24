@@ -68,6 +68,50 @@ public sealed class ModuleRegistrationTests
         Assert.False(Located(table, "P2097B"));
     }
 
+    private static void Register(ProgramTable table, string module, SignEncoding? encoding, string program, Action? runs = null, params Action[] references)
+    {
+        var body = Registrar(table, runs, (program, false));
+        if (encoding is { } stated) table.RegisterModule($"Cobol.{module}.__CobolModule", Current, RuntimeAbi.CallAbi, body, references, stated);
+        else table.RegisterModule($"Cobol.{module}.__CobolModule", Current, RuntimeAbi.CallAbi, body, references);
+    }
+
+    /// <summary>The run unit's one over-punch convention (<see cref="ModuleRepresentation"/>; DESIGN-external-repository §15.4): the first module that
+    /// states one fixes it, a module that states none runs with either, and one that states the other is refused before it registers a program.</summary>
+    [Theory]
+    [InlineData(SignEncoding.Ibm, SignEncoding.Ascii)]
+    [InlineData(SignEncoding.Ascii, SignEncoding.Ibm)]
+    public void AModuleOfAnotherSignEncoding_IsRefused_AndRegistersNothing(SignEncoding first, SignEncoding second)
+    {
+        var table = new RunUnit().Programs;
+        int runs = 0;
+        Register(table, "S0", null, "P9175N");
+        Register(table, "S1", first, "P9175A");
+        Register(table, "S2", null, "P9175O");
+        Register(table, "S3", first, "P9175B");
+        var e = Assert.Throws<CobolCallException>(() => Register(table, "S4", second, "P9175X", () => runs++));
+        Assert.Equal("EC-PROGRAM-NOT-FOUND", e.EcName);
+        Assert.Contains("Cobol.S4.__CobolModule", e.Message, StringComparison.Ordinal);
+        Assert.Contains("--sign-encoding ibm", e.Message, StringComparison.Ordinal);
+        Assert.Contains("--sign-encoding ascii", e.Message, StringComparison.Ordinal);
+        Assert.Equal(0, runs);
+        Assert.False(Located(table, "P9175X"));
+        foreach (string program in new[] { "P9175N", "P9175A", "P9175O", "P9175B" }) Assert.True(Located(table, program), program);
+    }
+
+    /// <summary>The modules one registration reaches are judged together, and a refused registration decides nothing: neither the module, nor the
+    /// ones it names, nor the convention they stated stays, so a module of the other convention registers after it.</summary>
+    [Fact]
+    public void ARefusedRegistration_LeavesTheRunUnitsConventionUndecided()
+    {
+        var table = new RunUnit().Programs;
+        Assert.Throws<CobolCallException>(() => Register(table, "T1", SignEncoding.Ibm, "P9175C", null,
+            () => Register(table, "T2", null, "P9175D", null, () => Register(table, "T3", SignEncoding.Ascii, "P9175E"))));
+        foreach (string program in new[] { "P9175C", "P9175D", "P9175E" }) Assert.False(Located(table, program), program);
+        Register(table, "T3", SignEncoding.Ascii, "P9175E");
+        Assert.True(Located(table, "P9175E"));
+        Assert.Throws<CobolCallException>(() => Register(table, "T1", SignEncoding.Ibm, "P9175C"));
+    }
+
     /// <summary>A sibling module is registered inside the CALL that probed for it, so its refusal cites the CALL
     /// rule of the CALLing element's edition: §1985:X.5.2.4 GR3 ("cannot be made available for execution at that time") for a
     /// COBOL-85 caller, and never a 2023 clause; the rule that sets EC-PROGRAM-NOT-FOUND for a later one.</summary>

@@ -4,11 +4,11 @@
 *> source-format: free
 *> portable: unverified
 *>---
-      *> kb/Work PB5922 - a diagnostic at --std 2002 cites the rule of 2002. §2002:8.4.2.2.2 SR10: "An integer function other than the
+      *> kb/Work PB5922. §2002:8.4.2.2.2 SR10: "An integer function other than the
       *> integer form of the ABS function shall not be specified where an unsigned integer is required."
       *>   cite.py: OK  §2002:8.4.2.2.2 SR10
-      *> FUNCTION CONCAT's numeric argument must be an unsigned integer and FUNCTION INTEGER is an integer function that is
-      *> not ABS, so COBOL1627 names the rule of 2002 (CONCAT itself begins in COBOL-2023, which the edition gate also says).
+      *> FUNCTION CONCAT begins in COBOL-2023, so the program is refused at --std 2002 for the function (COBOL1502) and draws no second
+      *> message by CONCAT's own argument rules, which are rules of 2023 (kb/Work PB9223).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5922U02.
        DATA DIVISION.

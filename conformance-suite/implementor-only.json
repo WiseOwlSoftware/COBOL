@@ -927,28 +927,10 @@
       "argument": "The rule is the effect of sharing with all other: other file connectors may open the physical file concurrently. A second concurrent open succeeds only on a device the implementor says allows concurrent access (p4), and a file the suite's adapter maps an ASSIGN name to is on no device the text names; on a device without concurrent access the text fixes no status. Every program that shows the effect depends on that choice.",
       "refuted": "conformance-suite/implementor-only-refutations/2002-stage2-r1.jsonl"
     },
-    "2002-GR-8.3.1.1.1.14-p1": {
-      "citation": "§2002:12.2.6.3 GR5",
-      "quote": "The implementor specifies the allowable external-locale-names and the allowable content of literal-4",
-      "argument": "A locale-name is defined only by the SPECIAL-NAMES LOCALE clause, whose operand is an external-locale-name or a literal; the allowable ones are the implementor's (12.2.6.3 GR5, B.1 item 144, an optional item), so whether any program defining a locale-name translates is the implementor's, and a locale's cultural elements (what the name identifies) are the operating environment's.",
-      "refuted": "conformance-suite/implementor-only-refutations/2002-stage2-r1.jsonl"
-    },
     "2002-GR-C.2.1-T1.21": {
       "citation": "§2002:8.1.2.1 GR4a",
       "quote": "A character in Annex C is included in the set of extended letters if it exists in the implementor-defined compile-time coded character set",
       "argument": "The row lists the Katakana as characters permitted in user-defined words. A Katakana character is an extended letter only if it exists in the implementor-defined compile-time coded character set (GR4a), so whether a program spelling a user-defined word with one translates is the implementor's; a program that avoids them shows nothing of the row.",
-      "refuted": "conformance-suite/implementor-only-refutations/2002-stage2-r1.jsonl"
-    },
-    "2002-GR-12.2.6.3-17": {
-      "citation": "§2002:12.2.6.3 GR17",
-      "quote": "The implementor specifies the allowable content of literal-9",
-      "argument": "ORDERING TABLE names an ISO/IEC 14651 table identified by literal-9, whose allowable content is the implementor's (GR17, B.1 item 105); an implementation that supports 14651 may refuse any literal, and one that does not sets EC-ORDER-NOT-SUPPORTED (B.3 item 8) rather than construct a table, so no program shows the table the rule describes on every implementation.",
-      "refuted": "conformance-suite/implementor-only-refutations/2002-stage2-r1.jsonl"
-    },
-    "2002-GR-8.3.1.1.2.6-p1": {
-      "citation": "§2002:12.2.6.3 GR5",
-      "quote": "The implementor specifies the allowable external-locale-names and the allowable content of literal-4",
-      "argument": "An external-locale-name is a system-name naming a locale 'provided in the operating environment'; which names exist, and which the LOCALE clause allows, are the implementor's (12.2.6.3 GR5, B.1 item 144) and the environment's, so no external-locale-name is one every implementation accepts and identifies a locale with.",
       "refuted": "conformance-suite/implementor-only-refutations/2002-stage2-r1.jsonl"
     },
     "2002-SR-8.3.1.2.4.2-4": {
@@ -1011,12 +993,6 @@
       "argument": "DISABLE OUTPUT deactivates the paths for the destinations named up to the DESTINATION COUNT. The deactivation shows only in later traffic to those destinations, which needs destinations defined to the MCS; an invalid count (status 30) is another rule's effect (table A.1), not this deactivation.",
       "refuted": "conformance-suite/implementor-only-refutations/2002-stage2-mcs.jsonl"
     },
-    "2014-GR-12.3.6.3-2": {
-      "citation": "§2014:12.3.6.2 SR8",
-      "quote": "The implementor shall specify the names that are available for switch-name-1, feature-name-1, and device-name-1",
-      "argument": "The rule speaks of what switch-name-1 identifies and of its on and off status, seen only through the condition-names of a written switch-name; the status at the start of the run is set outside COBOL (§2014:12.3.6.3 GR4). Switch-names are an optional item of the implementor (§2014:A.1 item 176), so a conforming implementation need have none, and no source text that names a switch is one that every implementation accepts.",
-      "refuted": "conformance-suite/implementor-only-refutations/2014-stage2-r1.jsonl"
-    },
     "2014-GR-8.13-p3": {
       "citation": "§2014:8.13",
       "quote": "The implementor shall provide a mechanism that allows the user to specify whether to update the external repository when a compilation unit is compiled",
@@ -1033,48 +1009,6 @@
       "citation": "§2014:9.1.12.9",
       "quote": "An implementor-defined condition exists. This condition shall not duplicate any condition specified by the I-O status values 00 through 61. The value of x is defined by the implementor",
       "argument": "The class is a 'condition that is specified by the implementor', an optional item (§2014:A.1 item 101): which condition gives it, and whether any does, no program text fixes. A test for the absence of 9x in a successful run shows nothing of the class.",
-      "refuted": "conformance-suite/implementor-only-refutations/2014-stage2-r1.jsonl"
-    },
-    "2014-GR-9.3.5.2-5": {
-      "citation": "§2014:12.3.6.3 GR5",
-      "quote": "The implementor specifies the allowable external-locale-names and the allowable content of literal-4",
-      "argument": "The LOCALE clause enters the method resolution signature only as the external identification of a locale-name in a PICTURE's LOCALE phrase (§2014:9.3.6, constraint 3b). Two locale-names that match, or differ, need LOCALE clauses with external-locale-names or literals, whose allowable values are the implementor's. A PICTURE with LOCALE and no locale-name shows nothing of the clause. Parametric polymorphism itself is optional (§2014:9.3.5.2).",
-      "refuted": "conformance-suite/implementor-only-refutations/2014-stage2-r1.jsonl"
-    },
-    "2014-RV-15.53.3-2": {
-      "citation": "§2014:12.3.6.3 GR5",
-      "quote": "The implementor specifies the allowable external-locale-names and the allowable content of literal-4",
-      "argument": "The LOCALE phrase names a locale-name, defined only by a LOCALE clause whose operand is the implementor's, and the mapping is that locale's content. A character that every locale leaves alone (a digit) prints the same whether or not the locale was consulted, so it shows nothing of the rule.",
-      "refuted": "conformance-suite/implementor-only-refutations/2014-stage2-r1.jsonl"
-    },
-    "2014-RV-15.90.3-2": {
-      "citation": "§2014:12.3.6.3 GR5",
-      "quote": "The implementor specifies the allowable external-locale-names and the allowable content of literal-4",
-      "argument": "The LOCALE phrase names a locale-name, defined only by a LOCALE clause whose operand is the implementor's, and the mapping is that locale's content. A character that every locale leaves alone (a digit) prints the same whether or not the locale was consulted, so it shows nothing of the rule.",
-      "refuted": "conformance-suite/implementor-only-refutations/2014-stage2-r1.jsonl"
-    },
-    "2014-SR-12.3.6.2-5": {
-      "citation": "§2014:12.3.6.2 SR8",
-      "quote": "The implementor shall specify the names that are available for switch-name-1, feature-name-1, and device-name-1",
-      "argument": "Mnemonic-name-1 is the mnemonic-name of the switch-name format, so the legal program (SET mnemonic-name-1 TO ON) writes a switch-name; which switches SET may name is the implementor's too (§2014:12.3.6.3 GR3). Switch-names are an optional item of the implementor (§2014:A.1 item 176), so a conforming implementation need have none, and no source text that names a switch is one that every implementation accepts. The violation (DISPLAY UPON mnemonic-name-1) is refused by every implementation, but one that does not know the switch-name refuses it for the name, and refuses the control, which must hold the name too, as well: the refusal shows nothing of this rule.",
-      "refuted": "conformance-suite/implementor-only-refutations/2014-stage2-r1.jsonl"
-    },
-    "2014-SR-8.8.4.1.5-p1": {
-      "citation": "§2014:12.3.6.2 SR8",
-      "quote": "The implementor shall specify the names that are available for switch-name-1, feature-name-1, and device-name-1",
-      "argument": "The condition is a condition-name of an 'implementor-defined external switch', and 'the switch-name and the on or off value associated with the condition shall be named in the SPECIAL-NAMES paragraph'. A program reaches it only by writing a switch-name. Switch-names are an optional item of the implementor (§2014:A.1 item 176), so a conforming implementation need have none, and no source text that names a switch is one that every implementation accepts. A condition-name that is declared nowhere is refused as an undefined name, with no switch in the program, so that refusal shows nothing of this rule.",
-      "refuted": "conformance-suite/implementor-only-refutations/2014-stage2-r1.jsonl"
-    },
-    "2014-GR-8.3.1.1.2.4-p1": {
-      "citation": "§2014:12.3.6.2 SR8",
-      "quote": "The implementor shall specify the names that are available for switch-name-1, feature-name-1, and device-name-1",
-      "argument": "The row defines a device-name as what identifies a hardware or software device in the operating environment. The standard names no device-name: the implementor specifies which exist (§2014:12.3.6.2 SR8), the item is optional (§2014:A.1 item 169), and the meaning of one in the ASSIGN clause is the implementor's too. So no program that holds a device-name is accepted by every implementation, and a program without one shows nothing of the row.",
-      "refuted": "conformance-suite/implementor-only-refutations/2014-stage2-r1.jsonl"
-    },
-    "2014-GR-8.3.1.1.2.6-p1": {
-      "citation": "§2014:12.3.6.3 GR5",
-      "quote": "The implementor specifies the allowable external-locale-names and the allowable content of literal-4",
-      "argument": "An external-locale-name is a system-name that identifies a locale 'provided in the operating environment' (§2014:8.3.1.1.2.6 p1). Which external-locale-names a LOCALE clause may hold is the implementor's (§2014:12.3.6.3 GR5) and which locales are provided is the environment's, so no external-locale-name is one that every implementation accepts. The literal-4 of a LOCALE clause is no external-locale-name, so a program with a literal shows nothing of the row. The same row of 2002 is ruled so (2002-GR-8.3.1.1.2.6-p1).",
       "refuted": "conformance-suite/implementor-only-refutations/2014-stage2-r1.jsonl"
     },
     "2014-GR-8.3.1.2.1.3-5": {
@@ -1105,24 +1039,6 @@
       "citation": "§2014:13.18.60.3 GR6",
       "quote": "and upon the range of values that the data item may hold",
       "argument": "GR6 leaves all it specifies to the implementor: 'a radix and format specified by the implementor', 'the precise effect of the USAGE COMPUTATIONAL clause upon the alignment and representation of the data item', the sign, 'and upon the range of values that the data item may hold'. Radix, format, alignment and sign show only in bytes or in a BYTE-LENGTH the implementor chooses. A value held shows nothing portable either: GR4 (BINARY) and GR10 (PACKED-DECIMAL) both add 'Sufficient computer storage shall be allocated by the implementor to contain the maximum range of values implied by the associated decimal picture character-string', GR6 has no such sentence, and no other rule gives the range a floor. GR2 ('It does not affect the use of the data item') is general, and GR6 is the specific grant. That the clause is legal on a numeric picture is SR3's statement, and that COMP abbreviates it is SR6's, not this rule's.",
-      "refuted": "conformance-suite/implementor-only-refutations/2014-stage2-r1.jsonl"
-    },
-    "2014-GR-14.9.35.3-24": {
-      "citation": "§2014:12.3.6.3 GR5",
-      "quote": "The implementor specifies the allowable external-locale-names and the allowable content of literal-4",
-      "argument": "The rule needs a locale-name-1 whose locale is not available when SET executes. A locale-name is defined only by the SPECIAL-NAMES LOCALE clause, whose operand is an external-locale-name or a literal; the implementor specifies the allowable ones, so no external name is both allowed by every implementation and unavailable in every one: an implementation may refuse the unknown name when it compiles, and which locales exist at run time is the operating environment's.",
-      "refuted": "conformance-suite/implementor-only-refutations/2014-stage2-r1.jsonl"
-    },
-    "2014-AR-15.3-7": {
-      "citation": "§2014:12.3.6.3 GR5",
-      "quote": "The implementor specifies the allowable external-locale-names and the allowable content of literal-4",
-      "argument": "A locale-name argument is legal only when the SPECIAL-NAMES paragraph defines it, and the operand of that LOCALE clause (an external-locale-name or a literal) is allowed or not by the implementor. No program that passes a locale-name therefore translates in every implementation. The same determination is recorded for 2002-GR-8.3.1.1.1.14-p1. The refused side, a word that no LOCALE clause defines, shows nothing of the row for the suite: it is an argument rule, and only a violation of a general format or an explicit syntax rule must be indicated, the implementor deciding which other rules are syntactically distinguishable (§2014:3.2.1 p2).",
-      "refuted": "conformance-suite/implementor-only-refutations/2014-stage2-r1.jsonl"
-    },
-    "2014-AR-15.50.2-2": {
-      "citation": "§2014:12.3.6.3 GR5",
-      "quote": "The implementor specifies the allowable external-locale-names and the allowable content of literal-4",
-      "argument": "Locale-name-1 'shall be associated with a locale in the SPECIAL-NAMES paragraph': the accepted side needs a LOCALE clause, whose allowable external-locale-names and literals are the implementor's, so no accepted program is portable. The refused side, an argument-2 that is no locale-name, shows nothing of the row for the suite: it is an argument rule, and only a violation of a general format or an explicit syntax rule must be indicated, the implementor deciding which other rules are syntactically distinguishable (§2014:3.2.1 p2).",
       "refuted": "conformance-suite/implementor-only-refutations/2014-stage2-r1.jsonl"
     },
     "2014-GR-14.9.10.3-7": {

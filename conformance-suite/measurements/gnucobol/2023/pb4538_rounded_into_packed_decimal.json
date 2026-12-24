@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 14.7.4-ROUNDED", "cause": "gnucobol-nonconformance", "citation": "§2023:14.7.4.3 GR1", "defects": ["PB4538"]}
+{"verdict": "FAIL", "bucket": "output: 14.7.4-ROUNDED", "cause": "gnucobol-nonconformance", "citation": "§2023:14.7.4.3 GR1", "defects": ["PB4538"], "versions": {"3.3-dev r5825": {"verdict": "PASS"}, "4.0-early-dev r5825": {"verdict": "PASS"}}}

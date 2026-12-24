@@ -278,8 +278,8 @@ internal static class UsageCollectionPass
             P(n.Returning);
             // §2023:14.6.5: the result "is the content of the data item" the callee's RETURNING phrase references, and
             // §2023:14.9.4.4 GR4 places it into identifier-3 — a CONTENT transfer, whatever that content is. A
-            // user-defined function's result temporary is exempt: it mirrors its model's storage form already
-            // (the compiler-temp re-sync in StorageFormPass), which is the same answer reached structurally.
+            // user-defined function's result temporary has its form from StorageFormPass, which is the same answer reached
+            // structurally: the form of the function's own item when this group compiles the function, else FormalCarrier.Result.
             if (!n.IsFunction) Channel(n.Returning);
             return false;
         }

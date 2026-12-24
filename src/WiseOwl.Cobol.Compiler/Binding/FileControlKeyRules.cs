@@ -327,7 +327,7 @@ internal static class FileControlKeyRules
             "shall reference an unsigned integer data item whose description does not contain the picture symbol",
             FileKinds.Relative, FileKeyRole.RelativeKey,
             _ => true,
-            (_, op) => op.Item is { } i && i.Pic is not ({ IsPlaceholder: true } or { Category: PicCategory.Numeric, Scale: 0, Signed: false }),
+            (_, op) => op.Item is { IsUndescribed: false } i && i.Pic is not ({ Category: PicCategory.Numeric, Scale: 0, Signed: false }),
             (_, op) => $"{op.ClauseFace} '{op.Name}' shall be an unsigned integer without the symbol 'P' "
                 + "(ISO §2023:12.4.5.13.3 SR2)"),
 

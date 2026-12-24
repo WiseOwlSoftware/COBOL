@@ -85,7 +85,7 @@ import json
 import re
 import sys
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any, Iterable, Mapping
 
 HERE = Path(__file__).resolve().parent
 SUITE = HERE.parent
@@ -534,9 +534,11 @@ def unrecorded_verdicts(measured: Measured, populations: dict[str, set[str]]) ->
     return out
 
 
-def misapplied(measured: Measured, profiles: dict[str, config.Profile], entries: dict[str, list[dict[str, Any]]]) -> list[tuple[str, str]]:
-    """Every recorded verdict that disagrees with the test's header and the compiler's profile on whether the test applies
-    (`config.Profile.declines`), as `(the test's file, message)`: the header or the profile changed after the run. `entries` is
+def misapplied(measured: Measured, profiles: dict[str, config.Profile], names: dict[str, Mapping[str, str]],
+               entries: dict[str, list[dict[str, Any]]]) -> list[tuple[str, str]]:
+    """Every recorded verdict that disagrees with the test, the compiler's profile and its adapter's `implementor-names`
+    (`names`) on whether the test applies (`config.Profile.declines`), as `(the test's file, message)`: one of them changed
+    after the run. `entries` is
     the tests of `cases/` judged at each edition (`generate.applicability`). A flagged test is NOT APPLICABLE too where its control
     did not compile, which only the run knows. Like a stale record it leaves the tree RED and the suites written, because `run.py`
     settles it."""
@@ -548,7 +550,7 @@ def misapplied(measured: Measured, profiles: dict[str, config.Profile], entries:
             profile = profiles[compiler].at(version or "")
             for entry in entries.get(edition, ()):
                 verdict = body["verdicts"].get(entry["id"])
-                why = profile.declines(edition, entry)
+                why = profile.declines(edition, entry, names.get(compiler, {}))
                 if verdict == "NOT APPLICABLE" and entry["flagged"]:
                     continue
                 if verdict is not None and (verdict == "NOT APPLICABLE") != (why is not None):

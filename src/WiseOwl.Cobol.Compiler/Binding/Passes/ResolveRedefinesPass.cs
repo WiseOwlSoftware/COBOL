@@ -266,7 +266,7 @@ internal sealed class ResolveRedefinesPass : IBindPass
                     + $" ({edition.CiteRuleFrom2014("§2014:8.5.1.8", "§2023:8.5.1.11.1")})";
             if (d.OccursSpec is { DependingOperand: not null })
                 return $"{name} is an occurs-depending table";
-            if (!d.IsGroup
+            if (d is { IsGroup: false, DescriptionRefused: false }
                 && (ItemCategory.Sr14PhraseOf(d.Pic?.Usage) ?? ItemCategory.Sr14PhraseOf(d.OwnUsage)) is { } phrase)
                 return $"{name} is described with USAGE {phrase} — of class " + phrase switch
                 {

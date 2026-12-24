@@ -118,13 +118,15 @@ internal sealed partial class CallEmitter(EmitContext ctx, PlaceTable places, Nu
             propagated is null ? null : b.Unary(UnaryOp.Not, b.Load(b.LocalAt(propagated))));
     }
 
-    /// <summary>The <c>CobolArg[]</c> of one bound activation's arguments.</summary>
+    /// <summary>The <c>CobolArg[]</c> of one bound activation's arguments, one unit of evaluation: the statement states no order of its own for them, so the operands of every
+    /// argument are evaluated before the operators of any (<see cref="OperandUnit"/>).</summary>
     private EmitExpr ArgsArray(BoundCallProgram c, bool describe)
     {
         var b = B;
         if (c.Args.Count == 0) return b.Call(new MethodInstance(RuntimeRefs.Array.Empty, [ArgType]), null);
         bool landsAtRunTime = LandsAtRunTime(c);
-        return b.ArrayInit(ArgType, [.. c.Args.Select(a => Arg(a, describe, landsAtRunTime))]);
+        using var unit = num.OpenUnit();
+        return unit.Evaluated(b.ArrayInit(ArgType, [.. c.Args.Select(a => Arg(a, describe, landsAtRunTime) is var arg && a.Value is BoundComputedOperand ? num.Operator(arg) : arg)]));
     }
 
     /// <summary>The <c>programSpecifiers:</c> argument of a site that held no signature of the activated program and describes its operands (<see cref="DescribesOperands"/>) or
@@ -205,7 +207,8 @@ internal sealed partial class CallEmitter(EmitContext ctx, PlaceTable places, Nu
     private EmitExpr ReturningArg(Place rp, ActivationDescription? description, Local? asked)
     {
         var b = B;
-        var carrier = RefCarrier(rp);
+        // a function result's storage is its carrier (FormalCarrier.Result), and the activated element delivers into that
+        var carrier = rp is MemberPlace { Item.ResidentCarrier: FormalCarrier.Result } result ? Tree.Places.ResultCarrier(result) : RefCarrier(rp);
         var (profile, atoms) = PlaceDescription(rp);
         var item = b.New(RuntimeRefs.CobolArg.New, Mode(CobolPassMode.Reference), AsPointer(carrier), NullableProfileOf(profile), atoms ?? b.Constant(AtomArray, null),
             b.Constant(Int, BoundaryLength(rp)),
@@ -223,7 +226,8 @@ internal sealed partial class CallEmitter(EmitContext ctx, PlaceTable places, Nu
     {
         var built = ActivationDescriptionTree.Of(description);
         return operand is RefModPlace slice
-            ? B.CloneWith(built, B.PropertyInit(RuntimeRefs.ActivationDescription.Positions, Tree.Places.SlicePositions(slice)))
+            ? B.CloneWith(built, B.PropertyInit(RuntimeRefs.ActivationDescription.Positions, Tree.Places.SlicePositions(slice)),
+                B.PropertyInit(RuntimeRefs.ActivationDescription.Slice, B.Constant(RuntimeRefs.Types.SliceMeasure, (int)SliceMeasure.Evaluated)))
             : built;
     }
 
