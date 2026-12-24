@@ -10,8 +10,9 @@
       *> the WHEN phrase of a PERFORM statement or in TURN compiler
       *> directives to enable to enable or disable checking for a
       *> specific exception condition or exception conditions
-      *> subordinate to the exception condition specified. By default,
-      *> checking is not enabled for any exception condition." The same
+      *> subordinate to the exception condition that is specified. By
+      *> default, checking is not enabled for any exception condition."
+      *> The same
       *> STRING statement overflows each time, which is the nonfatal
       *> EC-OVERFLOW-STRING, and the declarative names EC-ALL. 1: no
       *> directive yet, not enabled. 2: enabled by its own name. 3:
