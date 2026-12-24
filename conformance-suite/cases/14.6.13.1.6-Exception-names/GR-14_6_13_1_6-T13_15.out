@@ -1,6 +1,2 @@
-H [EC-CONTINUE-LESS-THAN-ZERO     ]
-c1
-H [EC-CONTINUE-IMP                ]
-c2
-X [EC-EXTERNAL-IMP                ]
-c3
+H EC-CONTINUE-LESS-THAN-ZERO
+AFTER
