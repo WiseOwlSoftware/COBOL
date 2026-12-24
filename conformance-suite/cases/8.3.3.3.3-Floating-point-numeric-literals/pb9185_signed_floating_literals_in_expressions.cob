@@ -5,7 +5,7 @@
 *> source-format: free
 *>---
 *> §2023:8.3.3.3.3 SR4 (§2014:8.3.1.2.2.2 SR4, §2002:8.3.1.2.2.2 SR4) forbids a negative sign in a floating-point literal
-*> of value zero. It forbids no other one, and a unary operator, which a space follows (§2023:8.8.1.1), is no part of the
+*> of value zero. It forbids no other one, and a unary operator, which a space follows (§2023:8.7.1), is no part of the
 *> literal after it.
 *>   1  - 0.0E0 = 0        2  +0.0E0 = 0        3  -1.5E1 = -15        4  2 * -1.5E1 = -30
 IDENTIFICATION DIVISION.
