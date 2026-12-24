@@ -3,6 +3,6 @@
  "rule-digest": "acb7329174d3",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckUsageDeclarationsPass.cs#Sr4ConstantRecordUsage",
- "test-ref": "conformance:cases/13.18.60-USAGE/pb183-usage-index-constant-record; conformance:cases/13.18.60-USAGE/pb3129-type-group-pointer-in-constant-record",
- "notes": "§2014:13.18.60.2 SR4. INDEX (pb183) and POINTER, through TYPE (pb3129), in a constant record refused (COBOL1726). OBJECT REFERENCE, FUNCTION-POINTER, PROGRAM-POINTER, and the clause written on the level-1 item itself: probe only (all refused COBOL1726)."
+ "test-ref": "conformance:cases/13.18.60-USAGE/pb183-usage-index-constant-record; conformance:cases/13.18.60-USAGE/pb3129-type-group-pointer-in-constant-record; conformance:cases/13.18.60-USAGE/suite14_constant_record_usages; conformance:cases/13.18.60-USAGE/suite14-constant-record-object-reference; conformance:cases/13.18.60-USAGE/suite14-constant-record-function-pointer; conformance:cases/13.18.60-USAGE/suite14-constant-record-program-pointer; conformance:cases/13.18.60-USAGE/suite14-constant-record-level-1-index",
+ "notes": "§2014:13.18.60.2 SR4. INDEX (pb183) and POINTER, through TYPE (pb3129), in a constant record refused (COBOL1726). OBJECT REFERENCE, FUNCTION-POINTER, PROGRAM-POINTER, and the clause written on the level-1 item itself: suite14_constant_record_usages, suite14-constant-record-object-reference, suite14-constant-record-function-pointer, suite14-constant-record-program-pointer, suite14-constant-record-level-1-index."
 }
