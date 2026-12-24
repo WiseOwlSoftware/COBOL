@@ -133,10 +133,26 @@ public static class ProgramRegistry
     public static void RegisterModule(string registrar, string runtimeVersion, int callAbi, Action register)
         => RunUnit.Current.Programs.RegisterModule(registrar, runtimeVersion, callAbi, register);
 
-    /// <inheritdoc cref="ProgramTable.RegisterModule(string, string, int, Action, Action[])"/>
+    /// <inheritdoc cref="ProgramTable.RegisterModule(string, string, int, Action, Action[], Action[])"/>
     [GeneratedCodeCallable]
-    public static void RegisterModule(string registrar, string runtimeVersion, int callAbi, Action register, Action[] references)
-        => RunUnit.Current.Programs.RegisterModule(registrar, runtimeVersion, callAbi, register, references);
+    public static void RegisterModule(string registrar, string runtimeVersion, int callAbi, Action register, Action[] references, Action[] types)
+        => RunUnit.Current.Programs.RegisterModule(registrar, runtimeVersion, callAbi, register, references, types);
+
+    /// <summary>What a module's list of the types it names does with one: nothing. Naming it has made the CLR find it.</summary>
+    [GeneratedCodeCallable]
+    public static void Names(Type type) => ArgumentNullException.ThrowIfNull(type);
+
+    /// <summary>What a module's list of the types it names states of a class or interface of another module that its code converts to a superclass or interface of it: that
+    /// the deployed one still conforms. A C# compiler emits no test of such a conversion, and a method called through it afterwards is not
+    /// there (<see cref="ModuleStandIns.NotConformingException"/>).</summary>
+    [GeneratedCodeCallable]
+    public static void Conforms(Type type, Type to)
+    {
+        ArgumentNullException.ThrowIfNull(type);
+        ArgumentNullException.ThrowIfNull(to);
+        // a stand-in does not state what its class conformed to, and no object of it exists
+        if (!to.IsAssignableFrom(type) && ModuleStandIns.ProblemOf(type.Assembly) is null) throw new ModuleStandIns.NotConformingException(type, to);
+    }
 
     /// <summary>What every member of the assembly that stands in for a module that is not deployed throws, by the stand-in's number in the process: the
     /// statement's EC-OO-METHOD (ISO §2023:14.9.23.4 GR7b). Only a stand-in calls it.</summary>

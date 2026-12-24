@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Exceptions;
 using WiseOwl.Cobol.Tests.Shared;
@@ -113,11 +114,11 @@ public sealed class ModuleRegistrationTests
     {
         var table = new RunUnit().Programs;
         int asked = 0;
-        void A() => table.RegisterModule("Cobol.RA.__CobolModule", Current, RuntimeAbi.CallAbi, Registrar(table, null, ("P8493A", false)), [B]);
+        void A() => table.RegisterModule("Cobol.RA.__CobolModule", Current, RuntimeAbi.CallAbi, Registrar(table, null, ("P8493A", false)), [B], []);
         void B()
         {
             asked++;
-            table.RegisterModule("Cobol.RB.__CobolModule", Current, RuntimeAbi.CallAbi, Registrar(table, null, ("P8493B", false)), [A]);
+            table.RegisterModule("Cobol.RB.__CobolModule", Current, RuntimeAbi.CallAbi, Registrar(table, null, ("P8493B", false)), [A], []);
         }
         A();
         Assert.Equal(1, asked);
@@ -132,8 +133,8 @@ public sealed class ModuleRegistrationTests
     {
         var table = new RunUnit().Programs;
         void Old() => table.RegisterModule("Cobol.RO.__CobolModule", Current, RuntimeAbi.CallAbi - 1, Registrar(table, null, ("P8493O", false)));
-        void B() => table.RegisterModule("Cobol.RB.__CobolModule", Current, RuntimeAbi.CallAbi, Registrar(table, null, ("P8493B", false)), [A]);
-        void A() => table.RegisterModule("Cobol.RA.__CobolModule", Current, RuntimeAbi.CallAbi, Registrar(table, null, ("P8493A", false)), [B, Old]);
+        void B() => table.RegisterModule("Cobol.RB.__CobolModule", Current, RuntimeAbi.CallAbi, Registrar(table, null, ("P8493B", false)), [A], []);
+        void A() => table.RegisterModule("Cobol.RA.__CobolModule", Current, RuntimeAbi.CallAbi, Registrar(table, null, ("P8493A", false)), [B, Old], []);
         foreach (Action attempt in new Action[] { A, B, A, B })
         {
             var e = Assert.Throws<CobolCallException>(attempt);
@@ -145,6 +146,10 @@ public sealed class ModuleRegistrationTests
         Assert.False(Located(table, "P8493B"));
     }
 
+    [Fact]   // The runtime treats the types of one class together, by the names the compiler gives them.
+    public void TheTypesOfAClass_AreNamedAsTheCompilerNamesThem() =>
+        Assert.Equal([NamingConvention.FactoryClassPrefix, NamingConvention.ClassInterfacePrefix, NamingConvention.FactoryInterfacePrefix], ModuleStandIns.ClassTypePrefixes.AsEnumerable());
+
     [Theory]   // The report of a missing assembly is a module's absence only when it is an assembly the module's own code names (ModuleNotDeployedTests); any other fault of the reference refuses the module.
     [InlineData(true)]
     [InlineData(false)]
@@ -153,7 +158,7 @@ public sealed class ModuleRegistrationTests
         var table = new RunUnit().Programs;
         Action reference = missing ? static () => throw new FileNotFoundException("no such file", "Elsewhere") : static () => throw new MissingMethodException("no such member");
         var e = Assert.Throws<CobolCallException>(() => table.RegisterModule("Cobol.RN.__CobolModule", Current, RuntimeAbi.CallAbi,
-            Registrar(table, null, ("P8493N", false)), [reference]));
+            Registrar(table, null, ("P8493N", false)), [reference], []));
         Assert.Contains(missing ? "no such file" : "no such member", e.Message, StringComparison.Ordinal);
         Assert.False(Located(table, "P8493N"));
     }

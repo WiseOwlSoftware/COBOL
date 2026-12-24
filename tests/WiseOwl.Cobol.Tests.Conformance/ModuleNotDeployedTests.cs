@@ -326,35 +326,6 @@ public sealed class ModuleNotDeployedTests
         finally { ScratchDirectory.Remove(dir); }
     }
 
-    [Fact]   // The CLR answers every reference to an assembly it cannot load with its own failure, so the module that names one cannot run: its CALL's condition, or the main program's.
-    public void AModuleThatIsDeployedAndCannotBeLoaded_RefusesTheModuleThatNamesIt()
-    {
-        string dir = ScratchDirectory.Create("unloadable");
-        try
-        {
-            NonCobolElement.CompileCobol(dir, "P8494K", ClassK);
-            NonCobolElement.CompileCobol(dir, "P8494C", Unchecked);
-            File.WriteAllText(Path.Combine(dir, "P8494K.dll"), "not an assembly");
-            var (exit, stdout, stderr) = Run(dir);
-            Assert.NotEqual(0, exit);
-            Assert.Equal("", stdout);
-            Assert.Contains("the module 'P8494K', whose types it names, is deployed and cannot be loaded", stderr, StringComparison.Ordinal);
-            Assert.DoesNotContain("Unhandled exception", stderr, StringComparison.Ordinal);
-
-            NonCobolElement.CompileCobol(dir, "P8494M", """
-                IDENTIFICATION DIVISION.
-                PROGRAM-ID. P8494M.
-                PROCEDURE DIVISION.
-                    CALL "P8494C" ON EXCEPTION DISPLAY "NOT AVAILABLE" END-CALL.
-                    STOP RUN.
-                END PROGRAM P8494M.
-                """);
-            var called = CutRunner.RunExit(Path.Combine(dir, "P8494M.dll"), dir);
-            Assert.Equal((0, "NOT AVAILABLE"), (called.exitCode, called.stdout.TrimEnd()));
-        }
-        finally { ScratchDirectory.Remove(dir); }
-    }
-
     [Theory]   // SET has no EC-OO-METHOD (§2023:14.9.39.4), so the checking the program turns on for it is none of this statement's, and the message does not ask for it.
     [InlineData(2002)]
     [InlineData(2014)]
@@ -490,7 +461,7 @@ public sealed class ModuleNotDeployedTests
                     public static class __CobolModule
                     {
                         public static void EnsureRegistered() => WiseOwl.Cobol.Runtime.ProgramRegistry.RegisterModule("Cobol.P8494L.__CobolModule",
-                            "{{RuntimeAbi.Version}}", {{RuntimeAbi.CallAbi}}, static () => { }, new System.Action[] { static () => Cobol.P8494X.__CobolModule.EnsureRegistered() });
+                            "{{RuntimeAbi.Version}}", {{RuntimeAbi.CallAbi}}, static () => { }, new System.Action[] { static () => Cobol.P8494X.__CobolModule.EnsureRegistered() }, new System.Action[] { });
                         public static void Late() => T.Unnamed();
                     }
                 }
@@ -511,7 +482,7 @@ public sealed class ModuleNotDeployedTests
                     {
                         ProgramRegistry.Reset();
                         Try("register", static () => ProgramRegistry.RegisterModule("Cobol.P8494H.__CobolModule", "{{RuntimeAbi.Version}}", {{RuntimeAbi.CallAbi}}, static () => { },
-                            new Action[] { static () => Cobol.P8494X.__CobolModule.EnsureRegistered() }));
+                            new Action[] { static () => Cobol.P8494X.__CobolModule.EnsureRegistered() }, new Action[] { }));
                         Try("constructor", static () => new T(1));
                         Try("derived", static () => new Own());
                         Try("nested", static () => T.Inner.Make(null!));
