@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: set_locale_to_another_locale
       *> rules: [2002-GR-14.8.35.3-19, 2002-GR-14.8.35.3-20,
-      *>    2002-GR-14.8.35.3-22]
+      *>    2002-GR-14.8.35.3-22, 2014-GR-14.9.35.3-22,
+      *>    2014-GR-14.9.35.3-23, 2014-GR-14.9.35.3-25]
       *> accept: [2002, 2014]
       *> requires: [A.4.9]
       *> source-format: fixed
@@ -22,13 +23,15 @@
       *> equals, asked in the order the line expects.
       *> A: GR20 a, LC_TIME from L2. B: GR19 alone changes the user
       *> default and not the current locale. C: GR20 b, LC_TIME from
-      *> the user default, now L1. D: GR19 again, with L2. E: GR20 c;
-      *> where the system default writes the date as L1 or L2 does the
-      *> line still holds. F and G: GR22, LC_TIME stays L2 while
-      *> another category is set, in a program called and after its
-      *> return. H: the next SET of LC_TIME ends it.
-      *> A SET that is ignored or that takes the wrong locale shows
-      *> the other date.
+      *> the user default, now L1. D: GR19 again, with L2. E: GR20 c.
+      *> Before it both LC_TIME and the user default are of the one of
+      *> L1 and L2 that does not write the date as the system default
+      *> does; at most one of them does, since they differ. F and G:
+      *> GR22, LC_TIME stays L2 while another category is set, in a
+      *> program called and after its return. H: the next SET of
+      *> LC_TIME ends it.
+      *> Fails if a SET that line A, C, D, E or H follows is ignored,
+      *> or if TO SYSTEM-DEFAULT takes the user default (line E).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SETLOCB.
        ENVIRONMENT DIVISION.
@@ -49,6 +52,7 @@
            IF D1 = D2 DISPLAY "THE LOCALES AGREE" END-IF
            SET LOCALE LC_TIME TO SYSTEM-DEFAULT
            MOVE FUNCTION LOCALE-DATE ("20021231") TO DS
+           SET LOCALE LC_TIME TO L1
            SET LOCALE LC_TIME TO L2
            PERFORM GET-DATE
            IF D-NOW = D2 DISPLAY "A L2" ELSE DISPLAY "A WRONG" END-IF
@@ -62,6 +66,12 @@
            SET LOCALE LC_TIME TO USER-DEFAULT
            PERFORM GET-DATE
            IF D-NOW = D2 DISPLAY "D L2" ELSE DISPLAY "D WRONG" END-IF
+           IF D2 = DS
+               SET LOCALE USER-DEFAULT TO L1
+               SET LOCALE LC_TIME TO L1
+           END-IF
+           PERFORM GET-DATE
+           IF D-NOW = DS DISPLAY "NOT READY FOR E" END-IF
            SET LOCALE LC_TIME TO SYSTEM-DEFAULT
            PERFORM GET-DATE
            IF D-NOW = DS DISPLAY "E SYSTEM"

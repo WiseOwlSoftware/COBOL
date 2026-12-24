@@ -19,8 +19,9 @@
       *> §2002:15.41.3 RV2 - the value contains "the date specified by
       *>   argument-1 in the appropriate date format as indicated in
       *>   the locale by locale field d_fmt": FORMAT, the two locales'
-      *>   texts of one date differ; DATE, one locale's texts of two
-      *>   dates differ, since each contains its date; NATIONAL, a
+      *>   texts of one date differ; YEAR, MONTH and DAY, one locale's
+      *>   texts of two dates that differ in that part alone differ,
+      *>   since each contains its date; NATIONAL, a
       *>   national argument gives the text of the same date.
       *> §2002:15.41.3 RV1 - CURRENT and NAMED: without a locale-name
       *>   the current locale is used, with one the locale named, and
@@ -31,7 +32,11 @@
       *> §2002:15.41.3 RV3 - "The length of the returned value depends
       *>   on the format indicated in the locale": LENGTH, the length
       *>   the LENGTH function gives is the number of characters STRING
-      *>   takes from the value, in both locales.
+      *>   takes from the value, in both locales; BY THE FORMAT, the
+      *>   text of L3 is longer than that of L1, as the harness
+      *>   promises, so the two values have two lengths.
+      *> Fails if the text leaves out the year, the month or the day,
+      *> or if every value has one length, padded with spaces.
        >>TURN EC-LOCALE-MISSING CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. LDATEALL.
@@ -40,6 +45,7 @@
        SPECIAL-NAMES.
            LOCALE L1 IS SUITE-LOCALE
            LOCALE L2 IS SUITE-OTHER-LC-TIME
+           LOCALE L3 IS SUITE-LONGER-LC-TIME
            LOCALE LX IS SUITE-LOCALE-MISSING.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
@@ -64,9 +70,17 @@
            MOVE FUNCTION LOCALE-DATE(D L2) TO S2
            IF S1 NOT = S2 DISPLAY "FORMAT BY THE LOCALE"
            ELSE DISPLAY "ONE FORMAT" END-IF
+           MOVE FUNCTION LOCALE-DATE("20021130" L1) TO S1
            MOVE FUNCTION LOCALE-DATE("20011130" L1) TO S
-           IF S NOT = S1 DISPLAY "DATE IN THE TEXT"
-           ELSE DISPLAY "DATE NOT IN THE TEXT" END-IF
+           IF S NOT = S1 DISPLAY "YEAR IN THE TEXT"
+           ELSE DISPLAY "YEAR NOT IN THE TEXT" END-IF
+           MOVE FUNCTION LOCALE-DATE("20021030" L1) TO S
+           IF S NOT = S1 DISPLAY "MONTH IN THE TEXT"
+           ELSE DISPLAY "MONTH NOT IN THE TEXT" END-IF
+           MOVE FUNCTION LOCALE-DATE("20021129" L1) TO S
+           IF S NOT = S1 DISPLAY "DAY IN THE TEXT"
+           ELSE DISPLAY "DAY NOT IN THE TEXT" END-IF
+           MOVE FUNCTION LOCALE-DATE(D L1) TO S1
            MOVE FUNCTION LOCALE-DATE(DN L1) TO S
            IF S = S1 DISPLAY "NATIONAL THE SAME"
            ELSE DISPLAY "NATIONAL WRONG" END-IF
@@ -94,6 +108,10 @@
                INTO S WITH POINTER PTR
            IF PTR = LEN + 1 AND LEN > 0 DISPLAY "LENGTH L2"
            ELSE DISPLAY "LENGTH WRONG" END-IF
+           IF FUNCTION LENGTH(FUNCTION LOCALE-DATE(D L3)) >
+              FUNCTION LENGTH(FUNCTION LOCALE-DATE(D L1))
+               DISPLAY "LENGTH BY THE FORMAT"
+           ELSE DISPLAY "ONE LENGTH" END-IF
            DISPLAY "BEFORE-MISSING"
            MOVE FUNCTION LOCALE-DATE(D LX) TO S
            DISPLAY "AFTER-MISSING"

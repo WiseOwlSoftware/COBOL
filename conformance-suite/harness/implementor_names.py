@@ -42,12 +42,19 @@ SUITE_LOCALE_MISSING = "SUITE-LOCALE-MISSING"
 SUITE_ORDER_TABLE = "SUITE-ORDER-TABLE"
 SUITE_RECORD_DELIMITER = "SUITE-RECORD-DELIMITER"
 SUITE_ENTRY_CONVENTION = "SUITE-ENTRY-CONVENTION"
+SUITE_SEND_FEATURE = "SUITE-SEND-FEATURE"
+SUITE_LONGER_LC_TIME = "SUITE-LONGER-LC-TIME"
+SUITE_PARTIAL_LC_COLLATE = "SUITE-PARTIAL-LC-COLLATE"
+SUITE_LOCALE_NATIONAL = "SUITE-LOCALE-NATIONAL"
+SUITE_ORDER_TABLE_NATIONAL = "SUITE-ORDER-TABLE-NATIONAL"
 
-#: The two forms of a value: a system-name, a COBOL word of the basic letters, digits and hyphens, at most 30 long, neither
+#: The three forms of a value: a system-name, a COBOL word of the basic letters, digits and hyphens, at most 30 long, neither
 #: beginning nor ending with a hyphen and holding a letter (the shape every edition gives one before the implementor's own rules
-#: restrict it), or an alphanumeric literal of 1 to 40 printing characters, its delimiters included in the value.
+#: restrict it), or an alphanumeric literal of 1 to 40 printing characters, its delimiters included in the value, or a
+#: national literal of such characters.
 SYSTEM_NAME = re.compile(r"^(?=.{1,30}$)(?=[A-Za-z0-9-]*[A-Za-z])[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?$")
 LITERAL = re.compile(r"""^(?:"[ !#-~]{1,40}"|'[ -&(-~]{1,40}')$""")
+NATIONAL_LITERAL = re.compile(r"""^[Nn](?:"[ !#-~]{1,40}"|'[ -&(-~]{1,40}')$""")
 
 
 @dataclass(frozen=True)
@@ -73,7 +80,8 @@ PLACEHOLDERS: dict[str, Placeholder] = {
     SUITE_OTHER_LC_TIME: Placeholder(LITERAL, "the same for a locale that writes the date 2002-12-31 (LOCALE-DATE) and the time "
                                               "13:45:07 (LOCALE-TIME, LOCALE-TIME-FROM-SECONDS) in another way than SUITE-LOCALE's"),
     SUITE_OTHER_LC_COLLATE: Placeholder(LITERAL, "the same for a locale that puts the letters i and I in the other order than "
-                                                 "SUITE-LOCALE's (LOCALE-COMPARE)"),
+                                                 "SUITE-LOCALE's, and gives a single space another place than no character "
+                                                 "(LOCALE-COMPARE)"),
     SUITE_OTHER_LC_CTYPE: Placeholder(LITERAL, "the same for a locale that maps the basic letters A to Z, a to z in another way than "
                                                "SUITE-LOCALE's, both in UPPER-CASE and in LOWER-CASE"),
     SUITE_OTHER_LC_MONETARY: Placeholder(LITERAL, "the same for a locale that edits the amount 12 by the picture $Z9 in another way "
@@ -86,6 +94,16 @@ PLACEHOLDERS: dict[str, Placeholder] = {
                                                      "variable-length records, whose program may write and read the file"),
     SUITE_ENTRY_CONVENTION: Placeholder(SYSTEM_NAME, "an entry-convention-name under which a COBOL program activates a program or a "
                                                      "function as it does without the ENTRY-CONVENTION clause"),
+    SUITE_SEND_FEATURE: Placeholder(SYSTEM_NAME, "a feature-name whose mnemonic-name the ADVANCING phrase of SEND accepts"),
+    SUITE_LONGER_LC_TIME: Placeholder(LITERAL, "a literal of a locale whose text of the date 2002-12-31 (LOCALE-DATE) and whose text "
+                                               "of the time 13:45:07 (LOCALE-TIME) each have more characters than SUITE-LOCALE's"),
+    SUITE_PARTIAL_LC_COLLATE: Placeholder(LITERAL, "a literal of a locale whose LC_COLLATE orders the letters A and B and does not "
+                                                   "order at least one of the characters CHAR-NATIONAL gives under the native "
+                                                   "national collating sequence"),
+    SUITE_LOCALE_NATIONAL: Placeholder(NATIONAL_LITERAL, "a national literal the LOCALE clause accepts, of the locale SUITE-LOCALE "
+                                                         "gives"),
+    SUITE_ORDER_TABLE_NATIONAL: Placeholder(NATIONAL_LITERAL, "a national literal the ORDER TABLE clause accepts, of the table "
+                                                              "SUITE-ORDER-TABLE names"),
 }
 
 #: The characters of a COBOL word (letters, digits, hyphen and, from 2002, underscore); a run of them is one word to the
@@ -96,7 +114,8 @@ _FIXED_AREA_WIDTH = FIXED_TEXT_END - SEQUENCE_AREA - 1
 
 
 #: The placeholders that promise another locale than SUITE-LOCALE's.
-OTHER_LOCALES = (SUITE_LOCALE_2, SUITE_OTHER_LC_TIME, SUITE_OTHER_LC_COLLATE, SUITE_OTHER_LC_CTYPE, SUITE_OTHER_LC_MONETARY)
+OTHER_LOCALES = (SUITE_LOCALE_2, SUITE_OTHER_LC_TIME, SUITE_OTHER_LC_COLLATE, SUITE_OTHER_LC_CTYPE, SUITE_OTHER_LC_MONETARY,
+                 SUITE_LONGER_LC_TIME)
 
 
 def problems(names: object) -> list[str]:
@@ -109,7 +128,8 @@ def problems(names: object) -> list[str]:
         if not PLACEHOLDERS[k].form.match(names[k]):
             form = ("a COBOL word of letters, digits and inner hyphens, at most 30 long, holding a letter"
                     if PLACEHOLDERS[k].form is SYSTEM_NAME else
-                    "an alphanumeric literal with its quotation marks, of 1 to 40 printing characters")
+                    f"{'a national' if PLACEHOLDERS[k].form is NATIONAL_LITERAL else 'an alphanumeric'} literal with its quotation "
+                    "marks, of 1 to 40 printing characters")
             out.append(f"implementor-names: {k} is {PLACEHOLDERS[k].promise} ({form}), not {names[k]!r}")
     first = names.get(SUITE_LOCALE)
     for k in OTHER_LOCALES:

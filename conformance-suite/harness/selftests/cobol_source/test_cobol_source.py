@@ -1608,6 +1608,9 @@ def case_a_locale_or_an_ordering_table_written_out_is_refused(expect):
     expect.equal("the placeholders pass", written(
         "LOCALE L1 IS SUITE-LOCALE", "LOCALE L2 SUITE-LOCALE-2", "LOCALE L3 IS SUITE-LOCALE-NAME",
         "LOCALE L4 IS SUITE-LOCALE-MISSING", "ORDER TABLE OT IS SUITE-ORDER-TABLE."), [])
+    expect.equal("nor are the placeholders of the national literals and of a partial order", written(
+        "LOCALE L1 IS SUITE-LOCALE-NATIONAL", "LOCALE L2 IS SUITE-PARTIAL-LC-COLLATE", "LOCALE L3 IS SUITE-LONGER-LC-TIME",
+        "ORDER TABLE OT IS SUITE-ORDER-TABLE-NATIONAL."), [])
     expect.equal("a literal, a national literal, a word and an ordering table's literal are refused", written(
         'LOCALE L1 IS "en-US"', 'LOCALE L2 IS N"C"', "LOCALE L3 IS TR", 'ORDER TABLE OT IS "ISO14651_2010_TABLE1".'),
         ['LOCALE IS "en-US"', 'LOCALE IS N"C"', "LOCALE IS TR", 'ORDER TABLE IS "ISO14651_2010_TABLE1"'])

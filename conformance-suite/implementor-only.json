@@ -1650,6 +1650,12 @@
       "argument": "A definition of a kind of name whose members and meaning are the implementor's. No name can be written portably, and none can be called undefined on every implementation. The clause without a name is refused under 2002-FMT-11.8.5.1.",
       "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
     },
+    "2002-GR-8.3.1.1.2.7-p1": {
+      "citation": "§2002:12.2.6.2 SR8",
+      "quote": "The implementor shall specify the names that are available for switch-name-1, feature-name-1, and device-name-1",
+      "argument": "The paragraph is a definition: a feature-name \"identifies a feature of an input-output device\". A placeholder can supply the name, and WRITE and SEND then accept its mnemonic-name, which the rules of those statements state. What the feature does is \"according to the rules specified by the implementor for that hardware device\" (§2002:14.8.47.3 GR21d), and the phrase is ignored where the physical file does not support vertical positioning (GR21), so no output tells a name that identifies a feature from one that identifies nothing. An unknown name proves nothing: the text names none, and a word unknown on every implementation cannot be stated.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
     "2002-GR-8.5.1.5.4-p2": {
       "citation": "§2002:8.5.1.5.4",
       "quote": "certain uses of data in such constructs as arithmetic operations or subscripting may be facilitated if the data is stored so as to be aligned on these natural boundaries",

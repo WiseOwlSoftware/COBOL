@@ -1,7 +1,6 @@
       *>--- conformance-case
       *> id: 2002-SR-14_8_47_2-16
-      *> rules: [2002-SR-14.8.47.2-16, 2002-GR-8.3.1.1.2.7-p1,
-      *>    2002-GR-8.3.1.1.1.16-p1]
+      *> rules: [2002-SR-14.8.47.2-16, 2002-GR-8.3.1.1.1.16-p1]
       *> accept: [2002, 2014]
       *> requires: [A.3-37]
       *> source-format: fixed
@@ -13,8 +12,9 @@
       *> TOP-LINE is defined so, and stands in the BEFORE and in the
       *> AFTER form of the phrase. What the feature does to the page
       *> is the implementor's and is not shown; that the statements
-      *> are accepted and each writes its record is. A program refused
-      *> or a WRITE that is unsuccessful fails.
+      *> are accepted and each writes its record is.
+      *> Fails if WRITE refuses the mnemonic-name of the feature, or
+      *> if a WRITE of it is unsuccessful.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. WRTMNEM.
        ENVIRONMENT DIVISION.

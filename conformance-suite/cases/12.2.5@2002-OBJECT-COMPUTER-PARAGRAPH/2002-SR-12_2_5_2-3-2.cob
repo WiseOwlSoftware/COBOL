@@ -2,13 +2,13 @@
       *> id: 2002-SR-12_2_5_2-3-2
       *> rules: [2002-SR-12.2.5.2-3, 2014-SR-12.3.5.2-3]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2002:12.2.5.2 SR3 (OBJECT-COMPUTER paragraph). A refusal: the
-      *> rule forbids line 5 of the program below, and WiseOwl refuses
-      *> it at 2002 with COBOL1664 there; a compiler that accepts it
-      *> fails. Placed from written and run by inventory-2002 w1 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:12.2.5.2 SR3: "Locale-name-1 and locale-name-2 shall be
+      *> locale names defined in the SPECIAL-NAMES paragraph." The
+      *> program has no SPECIAL-NAMES paragraph, so NOLOC is defined
+      *> nowhere and the clause that names it is illegal, whatever
+      *> locales an implementation has.
+      *> Fails if the program is translated.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. P1.
        ENVIRONMENT DIVISION.

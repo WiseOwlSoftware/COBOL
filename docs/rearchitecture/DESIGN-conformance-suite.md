@@ -544,7 +544,7 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   | `SUITE-LOCALE` | a literal the LOCALE clause accepts, of a locale available when the program runs |
   | `SUITE-LOCALE-2` | the same for another locale; that a result differs between the two is not promised |
   | `SUITE-OTHER-LC-TIME` | the same for a locale that writes the date 2002-12-31 (LOCALE-DATE) and the time 13:45:07 (LOCALE-TIME, LOCALE-TIME-FROM-SECONDS) in another way than `SUITE-LOCALE`'s |
-  | `SUITE-OTHER-LC-COLLATE` | the same for a locale that puts the letters i and I in the other order than `SUITE-LOCALE`'s (LOCALE-COMPARE) |
+  | `SUITE-OTHER-LC-COLLATE` | the same for a locale that puts the letters i and I in the other order than `SUITE-LOCALE`'s, and gives a single space another place than no character (LOCALE-COMPARE) |
   | `SUITE-OTHER-LC-CTYPE` | the same for a locale that maps the basic letters in another way than `SUITE-LOCALE`'s, both in UPPER-CASE and in LOWER-CASE |
   | `SUITE-OTHER-LC-MONETARY` | the same for a locale that edits the amount 12 by the picture `$Z9` in another way than `SUITE-LOCALE`'s, and gives TEST-NUMVAL-C another result for `1,234.50` |
   | `SUITE-LOCALE-NAME` | an external-locale-name (a word) of the locale `SUITE-LOCALE` gives |
@@ -552,6 +552,11 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   | `SUITE-ORDER-TABLE` | a literal the ORDER TABLE clause accepts, of an ordering table available when the program runs |
   | `SUITE-RECORD-DELIMITER` | a feature-name the RECORD DELIMITER clause accepts for a sequential file of variable-length records, whose program may write and read the file |
   | `SUITE-ENTRY-CONVENTION` | an entry-convention-name under which a COBOL program activates a program or a function as it does without the ENTRY-CONVENTION clause |
+  | `SUITE-SEND-FEATURE` | a feature-name whose mnemonic-name the ADVANCING phrase of SEND accepts; the implementor may restrict which feature-names a statement takes (§2002:12.2.6.2 SR6), so `SUITE-FEATURE` promises WRITE alone |
+  | `SUITE-LONGER-LC-TIME` | a literal of a locale whose text of the date 2002-12-31 and whose text of the time 13:45:07 each have more characters than `SUITE-LOCALE`'s |
+  | `SUITE-PARTIAL-LC-COLLATE` | a literal of a locale whose LC_COLLATE orders A and B and does not order at least one character CHAR-NATIONAL gives |
+  | `SUITE-LOCALE-NATIONAL` | a national literal the LOCALE clause accepts, of the locale `SUITE-LOCALE` gives |
+  | `SUITE-ORDER-TABLE-NATIONAL` | a national literal the ORDER TABLE clause accepts, of the table `SUITE-ORDER-TABLE` names |
 
   Each adapter's `implementor-names` (§5) holds the names its compiler has. Every one is optional: a test whose program writes
   a placeholder the adapter gives no name is NOT APPLICABLE for that compiler, the reason naming the placeholder (the
