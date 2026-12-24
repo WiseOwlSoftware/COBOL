@@ -243,10 +243,9 @@ internal sealed class ProgramClassEmitter
             // and TERMINATE statements hand the engine. Emitted BEFORE the dispatcher, which emits the statements.
             foreach (var selector in _owner.Current.ReportWriter.EmitBeforeReportingSelectors(unit)) members.Add(selector);
 
-            // the dispatcher's declarations (kb/Work PB6906), a blank line before them; a program with no paragraph has nothing to dispatch: its activation is an empty method
-            IReadOnlyList<EmitMember> dispatcher = unit.Bound.Paragraphs.Count > 0
-                ? _owner.Current.Dispatch.EmitDispatcher(unit.Bound)
-                : [b.Stamp(new MethodDecl("__Activate", [], VoidType, Nullability.Oblivious, false, Visibility.Public, b.Block(), []))];
+            // the dispatcher's declarations (kb/Work PB6906), a blank line before them. A program with no paragraph has them too: what its data division
+            // declares (a report's engine and its members, a file's registration) belongs to the class whether or not a statement uses it.
+            IReadOnlyList<EmitMember> dispatcher = _owner.Current.Dispatch.EmitDispatcher(unit.Bound);
             for (int i = 0; i < dispatcher.Count; i++) members.Add(i == 0 ? dispatcher[i] with { BlankLinesBefore = dispatcher[i].BlankLinesBefore + 1 } : dispatcher[i]);
             // the cached LINAGE readers the statements named (FileRegistrationEmitter.LinageArg)
             members.AddRange(_owner.Current.SeqIo.Registration.TakeLinageReaderFields(b));
