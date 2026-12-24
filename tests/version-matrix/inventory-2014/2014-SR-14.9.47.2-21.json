@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/FileLockBinder.cs#CheckRecordLockPhrase; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindWrite",
  "test-ref": "conformance:cases/14.9.51-WRITE/l1c37-write-auto-with-lock; conformance:cases/14.9.51-WRITE/l1c37-write-auto-with-no-lock; conformance:cases/14.8.47@2002-WRITE-STATEMENT/2002-SR-14_8_47_2-21; conformance:cases/14.9.51-WRITE/SR-14_9_51_3-22; conformance:cases/14.9.47@2014-WRITE-statement/2014-FMT-14_9_47_1-2; conformance:cases/14.8.47@2002-WRITE-STATEMENT/g2_write_random_lock_phrase_manual",
- "notes": "Arms: WITH LOCK refused (relative l1c37-with-lock; sequential 2002-SR-14_8_47_2-21, one error at 2014); WITH NO LOCK refused (l1c37-with-no-lock); automatic locking without a phrase accepted (SR-14_9_51_3-22); manual locking with the phrases accepted (2014-FMT-14_9_47_1-2 sequential, g2 random). Widen 2002-SR-14_8_47_2-21 (refuse-at) and SR-14_9_51_3-22."
+ "notes": "Arms: WITH LOCK refused (relative l1c37-with-lock; sequential 2002-SR-14_8_47_2-21, one error at 2014); WITH NO LOCK refused (l1c37-with-no-lock); automatic locking without a phrase accepted (SR-14_9_51_3-22); manual locking with the phrases accepted (2014-FMT-14_9_47_1-2 sequential, g2 random)."
 }

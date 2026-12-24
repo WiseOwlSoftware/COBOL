@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#NormalizeCopybookMapped; src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineConverter.cs#NormalizeToFreeFormMapped",
  "test-ref": "conformance:cases/6.5-Logical-conversion/pb1067_library_text_source_format; conformance:cases/7.3.24-SOURCE-FORMAT/GR-7_3_24_3-5",
- "notes": "Arms: a directive in library text holds to the next directive or the end of that text, then the COPY's format returns (the sequence-numbered lines after the COPY fail otherwise). Widen both headers to 2014."
+ "notes": "Arms: a directive in library text holds to the next directive or the end of that text, then the COPY's format returns (the sequence-numbered lines after the COPY fail otherwise)."
 }

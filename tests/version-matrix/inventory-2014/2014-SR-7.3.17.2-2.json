@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Editions/CompilerDirectiveCatalog.cs#CheckOperand; src/WiseOwl.Cobol.Frontend/Preprocessor/TextWord.cs#TextWordScanner",
  "test-ref": "conformance:cases/7.2.16@2002-PAGE-DIRECTIVE/g2pg01_comment_text_unchecked",
- "notes": "Unterminated quote, COPY NOSUCH., STOP RUN. in comment-text: checking any would refuse or end the run before TWO. Widen the header to 2014."
+ "notes": "Unterminated quote, COPY NOSUCH., STOP RUN. in comment-text: checking any would refuse or end the run before TWO."
 }

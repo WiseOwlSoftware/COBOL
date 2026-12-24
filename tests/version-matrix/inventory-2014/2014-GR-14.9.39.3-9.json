@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#EmitString",
  "test-ref": "conformance:cases/VI.6.25@1985-STRING-STATEMENT/g85_bf02_04; conformance:cases/14.9.48-UNSTRING/phrase_order_overflow; conformance:cases/14.9.43-STRING/pb1179_string_receiver_arms; conformance:cases/14.9.43-STRING/pb871_dynamic_length_receivers",
- "notes": "§2014:14.9.39.3 GR9. Running ON OVERFLOW without the condition would print A-OVF. Arms: ON ignored, imperative-statement-2 runs: g85_bf02_04 A; NOT alone: B; explicit transfer (GO TO): D, D-SKIPPED absent; return to the end of STRING: A-AFTER; ON alone without the condition: pb871 STR2 (no OVERFLOW line). g85_bf02_04 passes at 2014; widen."
+ "notes": "§2014:14.9.39.3 GR9. Running ON OVERFLOW without the condition would print A-OVF. Arms: ON ignored, imperative-statement-2 runs: g85_bf02_04 A; NOT alone: B; explicit transfer (GO TO): D, D-SKIPPED absent; return to the end of STRING: A-AFTER; ON alone without the condition: pb871 STR2 (no OVERFLOW line). g85_bf02_04 passes at 2014."
 }

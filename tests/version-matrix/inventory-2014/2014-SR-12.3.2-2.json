@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OoEnvironmentRules.cs#Screen; src/WiseOwl.Cobol.Compiler/Binding/OoDataBinder.cs#BindMethodData",
  "test-ref": "conformance:cases/12.2@2002-CONFIGURATION-SECTION/2002-SR-12_2_2-2; conformance:cases/12.2@2002-CONFIGURATION-SECTION/g2-configuration-section-in-method; conformance:cases/12.2@2002-CONFIGURATION-SECTION/2002-SR-12_2_2-2-legal",
- "notes": "§2014:12.3.2 SR2. 2002-SR-12_2_2-2 and g2-configuration-section-in-method refused COBOL2644 at 2014 (refuse-at widens); accept side 2002-SR-12_2_2-2-legal."
+ "notes": "§2014:12.3.2 SR2. 2002-SR-12_2_2-2 and g2-configuration-section-in-method refused COBOL2644 at 2014 (refuse-at); accept side 2002-SR-12_2_2-2-legal."
 }

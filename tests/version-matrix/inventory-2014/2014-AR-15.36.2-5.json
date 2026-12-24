@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#OffsetOutOfRange; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#FormattedDatetime",
  "test-ref": "conformance:cases/15.40.3-Argument-rules/l1_formatted_datetime_offset_magnitude; conformance:cases/15.40-FORMATTED-DATETIME/AR-15_40_3-5",
- "notes": "§2014:15.36.2 AR5. +1439, -1439 and 0 accepted; +1440 and -1440 raise EC-ARGUMENT-FUNCTION (CAUGHT lines, receiver untouched). Non-integer argument-4 refused: probe only (COBOL1627). AR-15_40_3-5 header to widen."
+ "notes": "§2014:15.36.2 AR5. +1439, -1439 and 0 accepted; +1440 and -1440 raise EC-ARGUMENT-FUNCTION (CAUGHT lines, receiver untouched). Non-integer argument-4 refused: probe only (COBOL1627)."
 }

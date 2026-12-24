@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ControlFlowEmitter.cs#ControlFlowEmitter.EmitOutOfLinePerform; src/WiseOwl.Cobol.Lowering/Verbs/ControlFlowEmitter.cs#ControlFlowEmitter.PerformedRange",
  "test-ref": "conformance:cases/14.8.27@2002-PERFORM-STATEMENT/2002-GR-14_8_27_3-3",
- "notes": "Arms: a) without procedure-name-2 control returns after procedure-name-1 (A BACK1); b) with it, after procedure-name-2 (A B BACK2, PARA-C never runs). Widen to 2014."
+ "notes": "Arms: a) without procedure-name-2 control returns after procedure-name-1 (A BACK1); b) with it, after procedure-name-2 (A B BACK2, PARA-C never runs)."
 }

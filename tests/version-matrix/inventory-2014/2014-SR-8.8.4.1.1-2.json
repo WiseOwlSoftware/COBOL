@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/CollatingModel.cs#ForComparison; src/WiseOwl.Cobol.Compiler/Binding/Model/ItemCategory.cs",
  "test-ref": "conformance:cases/8.8.4.2-Simple-relation-conditions/l1c32_relation_alphabetic_alphanumeric",
- "notes": "§2014:8.8.4.1.1 SR2. Alphabetic with alphabetic: lines R2-1 to R2-4 (including a false one). MATCH at 2014; widen header."
+ "notes": "§2014:8.8.4.1.1 SR2. Alphabetic with alphabetic: lines R2-1 to R2-4 (including a false one). MATCH at 2014."
 }

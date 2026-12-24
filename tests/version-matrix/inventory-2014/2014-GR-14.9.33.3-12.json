@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#OverwriteInPlace; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#Rewrite; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Rewrite",
  "test-ref": "conformance:cases/14.9.35-REWRITE/l1c25_rewrite_position_unaffected; conformance:cases/IX.4.5@1985-READ-STATEMENT/pb7032_indexed_duplicate_keys_85",
- "notes": "Next READ after REWRITE is unmoved: sequential, relative sequential and dynamic (l1c25), indexed (pb7032, widen)."
+ "notes": "Next READ after REWRITE is unmoved: sequential, relative sequential and dynamic (l1c25), indexed (pb7032)."
 }
