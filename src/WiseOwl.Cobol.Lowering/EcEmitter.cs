@@ -4,6 +4,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Runtime.Exceptions;
+using WiseOwl.Cobol.Runtime.IO;
 
 namespace WiseOwl.Cobol.Lowering;
 
@@ -282,32 +283,34 @@ internal sealed partial class EcEmitter(EmitContext ctx, EcState ecState, Dispat
 
     // ── The EC-I-O bridge (the per-statement hook variant; §2023:9.1.13.1) ────────────────────────────────────────
 
-    /// <summary>The enabled EC-I-O (name → mask bit) pairs of the current statement for <paramref name="file"/>,
-    /// or 0 when none (the caller then emits the plain F1 hook). A null <paramref name="file"/> asks for the pairs
+    /// <summary>The EC-I-O checking of the current statement for <paramref name="file"/>, as masks of <c>ExceptionCatalog.IoBit</c> bits;
+    /// <see cref="IoChecks.None"/> when there is none (the caller then emits the plain F1 hook). A null <paramref name="file"/> asks for the pairs
     /// declared with no file — enabled only by a directive that names no file (<c>TurnState.Fold</c>) — the checking of
     /// a file this element does not describe (<c>SequentialIoEmitter.EmitForeignFileIoCheck</c>).</summary>
-    public int IoMaskFor(FileModel? file)
+    public IoChecks IoChecksFor(FileModel? file)
     {
-        if (ecState.Info is null) return 0;
-        int mask = 0;
-        foreach (var (ec, f, _) in ecState.Info.Enabled)
-            if (ReferenceEquals(f, file))
-                mask |= ExceptionCatalog.IoBit(ec);
-        return mask;
-    }
-
-    /// <summary>The WITH-LOCATION subset of <see cref="IoMaskFor"/> — same bit positions, so the generated
-    /// <c>__IoCheckEc</c> answers §2023:15.32.3 RV1 PER EC-I-O name: the status→EC mapping picks the raised name at
-    /// runtime, and one file's <c>EC-I-O-AT-END … WITH LOCATION</c> must not make its <c>EC-I-O-INVALID-KEY</c>
-    /// raise record location information (kb/Work R06).</summary>
-    public int IoLocMaskFor(FileModel? file)
-    {
-        if (ecState.Info is null) return 0;
-        int mask = 0;
-        foreach (var (ec, f, withLoc) in ecState.Info.Enabled)
-            if (withLoc && ReferenceEquals(f, file))
-                mask |= ExceptionCatalog.IoBit(ec);
-        return mask;
+        if (ecState.Info is not { } info) return IoChecks.None;
+        int mask = 0, locMask = 0;
+        foreach (var (ec, f, withLoc) in info.Enabled)
+        {
+            if (!ReferenceEquals(f, file)) continue;
+            mask |= ExceptionCatalog.IoBit(ec);
+            if (withLoc) locMask |= ExceptionCatalog.IoBit(ec);
+        }
+        // the names each open mode enables, and the modes that enable the same names together
+        var perMode = Enum.GetValues<FileOpenMode>().Select(mode => 1 << (int)mode).Select(bit =>
+        {
+            int names = 0, located = 0;
+            foreach (var (ec, f, modes) in info.EnabledInModes)
+            {
+                if (!ReferenceEquals(f, file) || (modes.Modes & bit) == 0) continue;
+                names |= ExceptionCatalog.IoBit(ec);
+                if ((modes.WithLocation & bit) != 0) located |= ExceptionCatalog.IoBit(ec);
+            }
+            return new ModeChecks(bit, names, located);
+        });
+        return new IoChecks(mask, locMask, [.. perMode.Where(m => m.Mask != 0).GroupBy(m => (m.Mask, m.LocMask))
+            .Select(g => new ModeChecks(g.Aggregate(0, (modes, m) => modes | m.Modes), g.Key.Mask, g.Key.LocMask))]);
     }
 
     // ── The generated machinery (__EcDispatch / __IoCheckEc) ─────────────────────────────────────────────────
