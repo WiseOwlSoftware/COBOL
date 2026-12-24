@@ -6,36 +6,37 @@ using System.Text.RegularExpressions;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// The conformance suite's computer-name placeholder (DESIGN-conformance-suite.md §3.3): a portable test writes its
-/// computer-name as <see cref="Placeholder"/>, and a runner stages the test's source with every whole word
-/// <see cref="Placeholder"/> of its program text replaced by the computer-name the compiler's adapter declares
-/// (<c>computer-name</c>, §5). The rule exists in two languages by nature: <c>cobol_source.substitute_computer_name</c>,
-/// which <c>run.py</c>'s <c>stage</c> calls, and this class, which <see cref="ConformanceSuiteRunner"/>'s <c>Stage</c>
-/// calls. <see cref="ConformanceSuiteRunnerDriftTests"/> holds both to the one shared fixture
-/// (<c>conformance-suite/harness/computer-name-fixture.json</c>), and the runner-drift replay holds that <c>run.py</c>
-/// stages every test's source as this class does (<see cref="RunnerReplay"/>).
+/// The names only the implementor gives, as a portable test writes them (DESIGN-conformance-suite.md §3.3): a test writes a
+/// placeholder (<see cref="Placeholders"/>), and a runner stages the test's source with every whole word of its program text
+/// that is one replaced by the name the compiler's adapter supplies (<c>implementor-names</c>, §5). The table and what each
+/// name promises stand in <c>harness/implementor_names.py</c>. The rule exists in two languages by nature:
+/// <c>implementor_names.substitute</c>, which <c>run.py</c>'s <c>stage</c> calls, and this class, which
+/// <see cref="ConformanceSuiteRunner"/>'s <c>Stage</c> calls. The harness's self-test and <c>SuiteImplementorNamesTests</c>
+/// hold both to the one shared fixture (<c>conformance-suite/harness/implementor-names-fixture.json</c>).
 /// </summary>
-internal static partial class SuiteComputerName
+internal static partial class SuiteImplementorNames
 {
-    /// <summary>The word a portable test writes for its computer-name.</summary>
-    internal const string Placeholder = "SUITE-COMPUTER";
+    /// <summary>The words a portable test writes for names of the implementor's (<c>implementor_names.PLACEHOLDERS</c>).</summary>
+    internal static IReadOnlySet<string> Placeholders { get; } = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+    {
+        "SUITE-COMPUTER", "SUITE-SWITCH", "SUITE-FEATURE", "SUITE-DEVICE", "SUITE-LOCALE", "SUITE-LOCALE-2",
+        "SUITE-LOCALE-NAME", "SUITE-LOCALE-MISSING", "SUITE-ORDER-TABLE",
+    };
 
     private const int SequenceArea = 6;    // the fixed form's columns 1-6; the indicator is column 7
     private const int FixedTextEnd = 72;   // margin R
     private const int FixedAreaWidth = FixedTextEnd - SequenceArea - 1;
 
     /// <summary><paramref name="text"/> (a test's source, starting in <paramref name="sourceFormat"/>, <c>fixed</c> or
-    /// <c>free</c>) with every whole word <see cref="Placeholder"/> of its program text replaced by <paramref name="name"/>.
-    /// Comment lines, floating comments and literals are left alone; the fixed form's sequence number area, indicator
-    /// area and the columns past margin R are kept, a continued literal stays open across its continuation line, and a
-    /// SOURCE FORMAT directive switches the form of the lines after it. A line holding no placeholder is kept as it is,
-    /// and a <paramref name="name"/> that is the placeholder (in any case) returns <paramref name="text"/> itself.</summary>
-    /// <exception cref="ArgumentException">A fixed-form line whose program text the longer name would carry past
-    /// margin R: moving text across it changes the program.</exception>
-    internal static string Substitute(string text, string sourceFormat, string name)
+    /// <c>free</c>) with every whole word of its program text that is a placeholder replaced by the value
+    /// <paramref name="names"/> gives it. Comment lines, floating comments and literals are left alone; the fixed form's
+    /// sequence number area, indicator area and the columns past margin R are kept, a continued literal stays open across its
+    /// continuation line, and a SOURCE FORMAT directive switches the form of the lines after it. A line whose program text does
+    /// not change is kept as it is.</summary>
+    /// <exception cref="ArgumentException">A placeholder without a value, or a fixed-form line whose program text the longer
+    /// name would carry past margin R: moving text across it changes the program.</exception>
+    internal static string Substitute(string text, string sourceFormat, IReadOnlyDictionary<string, string> names)
     {
-        if (string.Equals(name, Placeholder, StringComparison.OrdinalIgnoreCase))
-            return text;
         string format = sourceFormat;
         char? quote = null;
         string[] lines = text.Split('\n');
@@ -78,7 +79,7 @@ internal static partial class SuiteComputerName
                 {
                     quote = null;
                 }
-                (string replaced, quote) = ReplacePlaceholder(area, quote, name);
+                (string replaced, quote) = Replace(area, quote, names);
                 if (replaced == area)
                 {
                     output.Add(raw);
@@ -89,7 +90,7 @@ internal static partial class SuiteComputerName
                 {
                     if (replaced[FixedAreaWidth..].Trim().Length > 0)
                         throw new ArgumentException(
-                            $"line {index + 1}: the computer-name {name} carries program text past column {FixedTextEnd}, margin R");
+                            $"line {index + 1}: the name the adapter supplies carries program text past column {FixedTextEnd}, margin R");
                     replaced = replaced[..FixedAreaWidth];
                 }
                 else if (tail.Length > 0)
@@ -105,7 +106,7 @@ internal static partial class SuiteComputerName
                     output.Add(raw);
                     continue;
                 }
-                (string replaced, _) = ReplacePlaceholder(body, null, name);
+                (string replaced, _) = Replace(body, null, names);
                 quote = null;
                 output.Add(replaced == body ? raw : replaced + ending);
             }
@@ -113,11 +114,11 @@ internal static partial class SuiteComputerName
         return string.Join('\n', output);
     }
 
-    /// <summary><paramref name="code"/> with every whole word <see cref="Placeholder"/> outside a literal and before a
-    /// floating comment replaced by <paramref name="name"/>, and the quote still open at its end
-    /// (<paramref name="quote"/>: the literal open when it begins). A word is a maximal run of the basic letters, digits,
-    /// hyphen and underscore, matched without regard to case.</summary>
-    private static (string Code, char? Quote) ReplacePlaceholder(string code, char? quote, string name)
+    /// <summary><paramref name="code"/> with every whole word that is a placeholder, outside a literal and before a floating
+    /// comment, replaced by its value, and the quote still open at its end (<paramref name="quote"/>: the literal open when it
+    /// begins). A word is a maximal run of the basic letters, digits, hyphen and underscore, matched without regard to case; a
+    /// value that is the placeholder keeps the word as the test writes it.</summary>
+    private static (string Code, char? Quote) Replace(string code, char? quote, IReadOnlyDictionary<string, string> names)
     {
         var output = new StringBuilder(code.Length);
         int i = 0;
@@ -158,7 +159,14 @@ internal static partial class SuiteComputerName
                 while (j < code.Length && IsWordCharacter(code[j]))
                     j++;
                 string word = code[i..j];
-                output.Append(string.Equals(word, Placeholder, StringComparison.OrdinalIgnoreCase) ? name : word);
+                if (Placeholders.Contains(word))
+                {
+                    if (!names.TryGetValue(word.ToUpperInvariant(), out string? value))
+                        throw new ArgumentException($"the adapter supplies no name for {word}");
+                    if (!string.Equals(word, value, StringComparison.OrdinalIgnoreCase))
+                        word = value;
+                }
+                output.Append(word);
                 i = j;
                 continue;
             }
