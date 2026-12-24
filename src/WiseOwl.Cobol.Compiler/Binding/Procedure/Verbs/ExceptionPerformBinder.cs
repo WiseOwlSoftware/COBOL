@@ -24,8 +24,7 @@ internal sealed class ExceptionPerformBinder(BinderContext ctx, StatementBinder 
     /// imp-1 binds under the GR14 implicit-TURN overlay (the WHEN-named ECs enabled over its extent); imp-2/3/4
     /// bind inside an <see cref="EnclosingConstruct.PerformWhen"/> frame (RESUME NEXT STATEMENT is legal there,
     /// §2023:14.9.33.3 SR1); imp-5 (FINALLY) binds inside a <see cref="EnclosingConstruct.PerformFinally"/> frame
-    /// instead, because RESUME is not admitted in a FINALLY phrase. imp-2..5 bind against the BASE TurnState
-    /// (GR21).
+    /// instead, because RESUME is not admitted in a FINALLY phrase. imp-2..5 bind under GR14's TURN OFF ALL.
     /// <para>The whole statement — imp-1, every handler and the FINALLY phrase — binds inside ONE
     /// <see cref="EnclosingConstruct.ExceptionCheckingPerform"/> frame, which is what §2023:14.9.14.3 SR8 and
     /// §2023:14.9.14.4 GR4 ask about: an EXIT PERFORM written anywhere in it exits THIS PERFORM.</para></summary>
@@ -50,6 +49,7 @@ internal sealed class ExceptionPerformBinder(BinderContext ctx, StatementBinder 
         var census = new List<WhenOperandSite>();
         foreach (var w in whenPhrases)
             headers.Add(ResolveWhenOperands(w, overlay, census));
+        int modes = headers.Aggregate(0, (mask, header) => header.Mode is { } mode ? mask | 1 << mode : mask);
 
         CheckSr14Sr15(census);
 
@@ -59,7 +59,8 @@ internal sealed class ExceptionPerformBinder(BinderContext ctx, StatementBinder 
         var savedTurn = ctx.EcState.Turn;
         // imp-1's line ≈ the PERFORM statement's line (imp-1's statements are at ≥ this line, pre-PERFORM
         // directives at < it) — the GR14 synthetic is placed here so a pre-PERFORM >>TURN OFF loses to it.
-        ctx.EcState.Turn = savedTurn.WithImplicitEnable(overlay, withLocation, p.Start.Line);
+        ctx.EcState.Turn = savedTurn.WithImplicitEnable(overlay, modes, withLocation, p.Start.Line);
+        ctx.EcState.Group?.Record(p.statementBlock(), ctx.EcState.Turn);
         var imp1 = host.BindBlocks([p.statementBlock()]);
         ctx.EcState.Turn = savedTurn;
 
@@ -91,6 +92,9 @@ internal sealed class ExceptionPerformBinder(BinderContext ctx, StatementBinder 
         int line = p.Start.Line;
         int handlerLine = whenPhrases.Length > 0 ? whenPhrases[0].Start.Line : p.Stop.Line;
         ctx.EcState.Turn = savedTurn.WithAllDisabledFrom(handlerLine);
+        foreach (var body in whenPhrases.Select(w => w.statementBlock()).Append(p.performWhenOther()?.statementBlock())
+            .Append(p.performWhenCommon()?.statementBlock()).Append(p.performFinally()?.statementBlock()))
+            if (body is not null) ctx.EcState.Group?.Record(body, ctx.EcState.Turn);
         var whens = new List<BoundExceptionMatch>();
         var handlers = new List<BoundStatement>();
         for (int i = 0; i < whenPhrases.Length; i++)
@@ -146,8 +150,8 @@ internal sealed class ExceptionPerformBinder(BinderContext ctx, StatementBinder 
         }
     }
 
-    /// <summary>Resolve ONE WHEN phrase's operands. The mode form (WHEN EXCEPTION INPUT|OUTPUT|I-O|EXTEND) is a
-    /// STAGED runtime match (COBOL0899, §2023:5.4-1). The name/file forms resolve each exception-name against the
+    /// <summary>Resolve ONE WHEN phrase's operands. The mode form (WHEN EXCEPTION INPUT|OUTPUT|I-O|EXTEND) answers
+    /// the mode, which the caller enables over imp-1 for the files in it. The name/file forms resolve each exception-name against the
     /// §2023:14.6.13.1 catalog at ANY level (the USE §2023:14.9.49.4 GR3a-3g tiers select by level — NOT the RAISE level-3-only rule),
     /// enforce SR16 (a FILE-paired name shall begin EC-I-O), and the per-name edition window. Contributes GR14
     /// overlay enables and the SR14/SR15 census.</summary>
@@ -162,15 +166,10 @@ internal sealed class ExceptionPerformBinder(BinderContext ctx, StatementBinder 
             int? mode = OpenModeOperand.ExceptionModeIndex(ml.openMode());
             if (mode is not null)
             {
-                // The open-mode operand form is IMPLEMENTED: the runtime match is not a staged sub-GAP
-                // "covered by the one COBOL0899 raised at the top of EcBindExceptionPerform"; no
-                // COBOL0899 is raised anywhere on the Format-3 path. The match itself lives where §2023:14.9.28.4
-                // GR17 puts it, at the raise site, through the USE tiers ("The rules for determining a match are
-                // specified in General rules 3a to 3g of the USE statement"): ControlFlowEmitter emits this form
-                // as the GR3b arm whose test is ExceptionSelectionEmitter.OpenModeTest.
-                // Measured: a READ past end-of-file inside `PERFORM … WHEN EXCEPTION INPUT` runs the handler.
-                // What this arm contributes at BIND time is the GR14 overlay enable for EC-I-O over imp-1.
-                overlay.Add(("EC-I-O", null));   // enable EC-I-O checking over imp-1 for the eventual runtime
+                // The match is made where §2023:14.9.28.4 GR17 puts it, at the raise site, through the USE tiers ("The rules for
+                // determining a match are specified in General rules 3a to 3g of the USE statement"): ExceptionPerformEmitter emits
+                // this form as the GR3b arm whose test is ExceptionSelectionEmitter.OpenModeTest. The phrase enables EC-I-O for the
+                // files in its mode alone (TurnState.WithImplicitEnable), so it adds no name to the overlay.
                 return (mode, ops);
             }
             foreach (var fn in ml.fileName())

@@ -147,7 +147,7 @@ public sealed class RedefinesClassificationTests
     /// tail computes; the resolve-only helper leaves those fields null and makes such an assertion inert.
     /// Bind diagnostics do NOT stop the tail — the driver fails the compile afterwards — which is what lets a
     /// REJECTED class still be measured at the storage layer.</summary>
-    private static (DataBindResult Data, EditionContext Edition) BindFull(string ws, int dialect = 85, string options = "")
+    private static (DataBindResult Data, EditionContext Edition) BindFull(string ws, int dialect = 85, string options = "", string statements = "")
     {
         string src = $"""
             IDENTIFICATION DIVISION.
@@ -158,6 +158,7 @@ public sealed class RedefinesClassificationTests
             {ws}
             PROCEDURE DIVISION.
             MAIN-PARA.
+                {statements}
                 STOP RUN.
             """;
         string path = Path.Combine(Path.GetTempPath(), "cn_redeffull_" + Guid.NewGuid().ToString("N")[..8] + ".cob");
@@ -354,6 +355,29 @@ public sealed class RedefinesClassificationTests
         Assert.False(z.Renames!.IsAlias);
         Assert.Same(Item(d, "WS-X"), z.Renames.From);
         Assert.Same(Item(d, "WS-Y"), z.Renames.Thru);
+    }
+
+    /// <summary>An item of 100 positions or more that a statement stores into by reference modification is the one member of a class, so its slices are stored in a character
+    /// area (§2023:8.4.3.3.4 GR5; SliceStoredAreas, kb/Work PB9240): at level 1, in a record and in an element of a table. A shorter item, one whose slices are only read, one
+    /// stored as a whole, a table and a strongly-typed group's member keep their own field; an item of a REDEFINES class keeps its class.</summary>
+    [Theory]
+    [InlineData("01 A PIC X(100).", "MOVE 'q' TO A(1:1)", true)]
+    [InlineData("01 A PIC X(99).", "MOVE 'q' TO A(1:1)", false)]
+    [InlineData("01 G.\n   05 A PIC X(100).\n   05 B PIC X.", "MOVE 'q' TO A OF G(1:1)", true)]
+    [InlineData("01 G.\n   05 T OCCURS 3.\n      10 A PIC X(100).", "MOVE 'q' TO A(2)(5:3)", true)]
+    [InlineData("01 G.\n   05 A PIC X(100) OCCURS 3.", "MOVE 'q' TO A(2)(5:3)", false)]
+    [InlineData("01 A PIC X(100).\n01 B PIC X(100).", "MOVE A(1:5) TO B", false)]
+    [InlineData("01 A PIC X(100).", "INSPECT A(1:5) REPLACING ALL 'a' BY 'b'", true)]
+    [InlineData("01 A PIC X(100).", "INSPECT A(1:5) CONVERTING 'a' TO 'b'", true)]
+    [InlineData("01 N PIC 9.\n01 A PIC X(100).", "INSPECT A(1:5) TALLYING N FOR ALL 'a'", false)]
+    [InlineData("01 A PIC X(100).", "ACCEPT A(3:9)", true)]
+    [InlineData("01 T TYPEDEF STRONG.\n   05 A PIC X(100).\n01 G TYPE T.", "MOVE 'q' TO A OF G(1:1)", false)]
+    public void ALongItemStoredIntoBySlices_IsTheOneMemberOfAClass(string ws, string statement, bool inAnArea)
+    {
+        var (d, ed) = BindFull(ws, dialect: 2002, statements: statement);
+        Assert.Empty(ed.Diagnostics);
+        var item = d.Forest.Roots.SelectMany(DataItem.SelfAndDescendantsOf).Last(i => i.CobolName == "A");
+        Assert.Equal(inAnArea, item.Class is { Tier: RedefinesTier.StringCanonical, Members.Count: 1, IsCellBacked: false } cls && ReferenceEquals(cls.Canonical, item));
     }
 
     [Fact]

@@ -17,6 +17,7 @@ A program built by `cobol` and started with `dotnet program.dll`, or with `cobol
 | Ending | Process exit status |
 |---|---|
 | the main program's GOBACK, EXIT PROGRAM or `STOP RUN`, with no phrase, or with `WITH NORMAL` and no status | 0 |
+| the same with no phrase, when the end of the run unit could not write the last records of a file ([Files](../files/#closing-files)) | 1 |
 | `STOP RUN` with a `STATUS n`, after `WITH ERROR` or `WITH NORMAL` | n, whichever of ERROR or NORMAL was written |
 | `STOP RUN WITH ERROR`, with no status | 1 |
 | a fatal exception condition (an abnormal termination) | 1 |
@@ -34,7 +35,26 @@ example:
 
 ```text
 abnormal run-unit termination: EC-BOUND-SUBSCRIPT (fatal): subscript 5 is outside 1..3 (ISO §2023:8.4.2.3.4 GR2)
+   at pick.cob(14,12) in program PICK
+   called from orders.cob(31,12) in program ORDERS
 ```
+
+### Where the run unit ended
+
+The first line is the condition. The lines below it name the statement at fault and then, one line each, the statement that activated its program, function or
+method, up to the main program:
+
+- A place is a source file, a line and a column, as in the compiler's messages. The file is written relative to the directory of the program's source, and a
+  statement of a copybook is in the copybook.
+- A method is named with its class (`method RUN-IT of class TOOL`), and a property's with its property (`the GET method of property AMOUNT of class ACCT`).
+- After 20 activating statements the list ends with `and others`.
+
+The compiler writes the places to `<program>.pdb`, beside `<program>.dll`. Deploy the two together to have them: a program without its `.pdb` file runs the same,
+and its report names the program and no statement, or is the first line alone when no program has one. The file is read when a run unit ends abnormally, and at no
+other time, so it costs a running program nothing.
+
+In a procedure that ran often enough for .NET to compile it again for speed, the exact statement is sometimes not recorded. The report then says what is known:
+`in program PICK, in a procedure executed by pick.cob(12,12)` names the PERFORM.
 
 ## A program called from a .NET host
 

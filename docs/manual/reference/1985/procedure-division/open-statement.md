@@ -247,6 +247,7 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 - **DOC-A.1-146** (Annex A.1, implementor-defined): RECORD clause — the calculations to derive the size of records on the storage medium
 - **DOC-A.1-150** (Annex A.1, implementor-defined): RECORD DELIMITER clause — feature-name-1 and the method associated with it
 - **DRV-1985-GR-VII.1.3.3-p1** (signed derivation): unpopulatable-antecedent
+- **DRV-1985-GR-VII.3.3.3-3** (signed derivation): unpopulatable-antecedent
 - **DRV-1985-GR-VII.4.3.4-22** (signed derivation): unpopulatable-antecedent
 - **DRV-1985-GR-XIII.4.5.4-15** (signed derivation): unpopulatable-antecedent
 - **DRV-1985-GR-XIII.4.5.4-9** (signed derivation): unpopulatable-antecedent
@@ -262,6 +263,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **D-IO-STATUS-37-WRITE** (determination): I-O status '37' write capability on OPEN ([§2023:14.9.27.4 GR16](../../../../standard/2023/clause-14-9-27/#14-9-27-4-gr16); [§2023:9.1.13.6 GR6a](../../../../standard/2023/clause-9/#9-1-13-6-gr6))
 - **D-IO-STATUS-39** (determination): I-O status '39' (fixed-file-attribute conflict, [§2023:9.1.13.6 GR7](../../../../standard/2023/clause-9/#9-1-13-6-gr7); E.3.3 item 35) — TWO DIFFERENT CASES, and only one of them is a gap
 - **D-KEY-LOCALE** (determination): an indexed file whose key sequence is locale based ([§2023:12.4.5.7](../../../../standard/2023/clause-12/#12-4-5-7)) and its locale conditions
+- **D-PERFORM-WHEN-FILE-ENABLES** (determination): what a WHEN phrase that names a file or an open mode enables ([§2023:14.9.28.4 GR14](../../../../standard/2023/clause-14-9-28/#14-9-28-4-gr14), GR17)
 - **D-SORT-IMPLICIT-TRANSFERS** (determination): The SORT/MERGE implicit transfers after an unsuccessful as-if OPEN, READ, WRITE or CLOSE ([§2023:14.9.40.4 GR12](../../../../standard/2023/clause-14-9-40/#14-9-40-4-gr12), GR15, GR17; [§2023:14.9.24.4 GR7](../../../../standard/2023/clause-14-9-24/#14-9-24-4-gr7), GR12; [§2023:9.1.13.1](../../../../standard/2023/clause-9/#9-1-13-1); [§2023:14.6.13.1.3 GR2](../../../../standard/2023/clause-14-6/#14-6-13-1-3-gr2))
 - **D-USE-OPEN-MODE-BOTH** (determination): the USE procedure of an OPEN that fails on a file open in another mode
 - **ADVANCING-PAGE-OVERFLOW** (documented non-support): WRITE ADVANCING PAGE on a logical page is a page overflow

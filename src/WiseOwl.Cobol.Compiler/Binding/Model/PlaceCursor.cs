@@ -30,7 +30,7 @@ internal closed record PlaceCursor(DataItem Item)
     public abstract Place ToPlace();
 
     /// <summary>The cursor's STRUCTURAL access path, or null for a storage form that has none — the Tier-B
-    /// window cursor, whose members are character windows over one string backing. It is what a
+    /// window cursor, whose members are character windows over one character area. It is what a
     /// dynamic-capacity child needs: its CAPACITY register and its per-occurrence element
     /// path are both built from the table's own path, and taking it from the cursor rather than from
     /// <c>PlaceBuilder.BuildTablePath</c> is what keeps a SUBSCRIPTED or qualified group's indices on the
@@ -94,7 +94,7 @@ internal closed record PlaceCursor(DataItem Item)
 /// <summary>A plain member-access cursor, mirroring <c>PlaceBuilder.BuildTablePath</c>: <c>ClrName</c> segments
 /// chained with <c>.</c>, each OCCURS level routed through the ref-returning <c>CobolTable.At</c> (benign
 /// subscripting, ISO §2023:8.4.2.3.4 GR2). Entering a Tier-B (string-canonical) REDEFINES class — whose ONE stored
-/// string backing lives in the containing struct (DESIGN §4.2) — switches to a <see cref="ViewCursor"/>;
+/// character area lives in the containing struct (DESIGN §4.2) — switches to a <see cref="ViewCursor"/>;
 /// an unwired Tier-C / Rejected class yields null.</summary>
 internal sealed record MemberCursor(AccessPath Path, DataItem Item) : PlaceCursor(Item)
 {
@@ -136,7 +136,7 @@ internal sealed record DynElementCursor(AccessPath Path, DataItem Item) : PlaceC
 }
 
 /// <summary>A cursor inside a Tier-B REDEFINES class: every member is a (offset, width) character window over
-/// the class's ONE string backing. The window offset = the entry place's offset (<paramref name="Base"/>) + (this
+/// the class's ONE character area. The window offset = the entry place's offset (<paramref name="Base"/>) + (this
 /// item's in-class offset − the entry item's, <paramref name="BaseOffset"/>) + Σ (index − 1) × per-occurrence storage
 /// width for each OCCURS level crossed (ISO §2023:13.18.44 — a redefined table lays its occurrences end-to-end in the one
 /// backing). Where the window lives and the displacements of the levels crossed are its <paramref name="Scope"/>, stepped by

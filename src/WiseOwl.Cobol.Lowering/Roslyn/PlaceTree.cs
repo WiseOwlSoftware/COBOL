@@ -27,7 +27,7 @@ internal sealed partial class PlaceTree
     private static readonly MethodRef DynTableAt = RuntimeRefs.StorageCell.DynTableAt;
     private static readonly MethodRef DynTableCapacity = RuntimeRefs.CobolDynTable_1.get_Capacity;
     private static readonly MethodRef OdoExtent = RuntimeRefs.CobolTable.OdoExtent;
-    private static readonly FieldRef CellRef = RuntimeRefs.StorageCell.Ref;
+    private static readonly MethodRef CellImage = RuntimeRefs.StorageCell.get_Ref;
     private static readonly MethodRef CarrierGet = RuntimeRefs.ManagedPointer_1.get_Value;
     private static readonly MethodRef CarrierSet = RuntimeRefs.ManagedPointer_1.set_Value;
     private static readonly MethodRef OccurrenceOfLong = RuntimeRefs.Occurrence.op_Implicit_Int64;
@@ -64,7 +64,6 @@ internal sealed partial class PlaceTree
     private readonly Func<string, bool> _isStaticMember;
     private readonly IReadOnlyDictionary<string, string> _profileOwners;
     private readonly IReadOnlySet<string> _referenceBridges;
-    private readonly IReadOnlyDictionary<string, bool> _cellBridges;
     private readonly IReadOnlyDictionary<string, bool> _cellProperties;
     private readonly ImmutableArray<ModuleType> _containers;
     private readonly IReadOnlyDictionary<string, bool> _pointerFields;
@@ -79,15 +78,14 @@ internal sealed partial class PlaceTree
     /// class is static: <c>StorageTierSlice.IsStaticMember</c>, the one rule the declarations follow too (a root field, a static ADDRESS-OF cell, a BASED bridge's address, an index cell). <paramref name="profileOwners"/> maps each <c>NumProfile</c> field the unit's code may
     /// name to the qualified name of the program class that declares it (<c>TreeEmission.ProfileOwners</c>): the unit's own class, or a containing program's for a GLOBAL item.
     /// <paramref name="referenceBridges"/> are the members of the class that alias a containing program's storage by reference (its GLOBAL bridges): a root or an index cell
-    /// of that name is the variable the bridge's getter returns, never a field of the class (kb/Work PB6902). <paramref name="cellBridges"/> are the backings of the unit's
-    /// cell-backed classes (EXTERNAL, ADDRESS OF, BASED), each a by-reference property over its cell, static or not (<c>OoEmitter.CellBackingBridges</c>). <paramref name="cellProperties"/>
+    /// of that name is the variable the bridge's getter returns, never a field of the class (kb/Work PB6902). <paramref name="cellProperties"/>
     /// are the cells that are properties of the class rather than fields (an EXTERNAL area's run-unit cell, a BASED item's dereferencing cell; <c>OoEmitter.CellProperties</c>): a
     /// root of that name is the value its getter returns, which is no place. <paramref name="containerClasses"/> are the qualified names of the
     /// unit's containing programs' classes, nearest first: the classes a walk out through <see cref="MemberNames.OuterField"/> passes (<see cref="ReportEngine"/>).
     /// <paramref name="pointerFields"/> are the implicit data-address pointers of the unit's BASED items (<c>ManagedPointer</c> fields of the class), each to whether it is static
     /// (<c>OoEmitter.PointerFieldStatics</c>): the members a <see cref="PositionPointerOffset"/> reads.</summary>
     public PlaceTree(EmitBuilder builder, NameAllocator names, string selfType, Func<string, bool> isStaticMember,
-        IReadOnlyDictionary<string, string> profileOwners, IReadOnlySet<string> referenceBridges, IReadOnlyDictionary<string, bool> cellBridges,
+        IReadOnlyDictionary<string, string> profileOwners, IReadOnlySet<string> referenceBridges,
         IReadOnlyDictionary<string, bool> cellProperties, IReadOnlyList<string> containerClasses, IReadOnlyDictionary<string, bool> pointerFields)
     {
         _pointerFields = pointerFields;
@@ -97,7 +95,6 @@ internal sealed partial class PlaceTree
         _isStaticMember = isStaticMember;
         _profileOwners = profileOwners;
         _referenceBridges = referenceBridges;
-        _cellBridges = cellBridges;
         _cellProperties = cellProperties;
         _containers = [.. containerClasses.Select(name => new ModuleType(name))];
     }
@@ -279,19 +276,22 @@ internal sealed partial class PlaceTree
             _b.Call(RuntimeRefs.CobolDynString.Agree, null, Value(Walk(m.Path, AccessDir.Sending)), _b.Constant(Int, m.Item.DynMaxSize)),
         MemberPlace m => Value(Walk(m.Path, AccessDir.Sending)),
         DynTablePlace d => Value(Walk(d.Path, AccessDir.Sending)),
-        RedefViewPlace { Coding: null } v => _b.Call(Window, null, Value(Walk(v.Backing, AccessDir.Sending)), WindowStart(v), _b.Constant(Int, v.Width)),
-        // a coded window (§2023:13.18.44.4 GR1, the storage association stated in the member's own units): a USAGE BIT member's bit positions of the backing
+        RedefViewPlace { Coding: null } v => WindowRead(v, v.Width),
+        // a coded window (§2023:13.18.44.4 GR1, the storage association stated in the member's own units): a USAGE BIT member's bit positions of the area
         // (CobolBits.ReadWindow), a national member's UTF-16BE pairs transcoded to its value (NationalImage.ReadWindow, the offset counted from zero), and a dynamic-length
         // member's content on its cell's slot, agreed with this description's maximum (§2023:14.6.13.2 GR5, CobolDynString.Agree)
         RedefViewPlace { Coding: BitWindow bits } v =>
-            _b.Call(RuntimeRefs.CobolBits.ReadWindow, null, Value(Walk(v.Backing, AccessDir.Sending)), Int32Of(bits.Offset), _b.Constant(Int, bits.Bits)),
+            AreaRead(v, RuntimeRefs.StorageCell.BitWindow, RuntimeRefs.CharacterArea.BitWindow, Int32Of(bits.Offset), _b.Constant(Int, bits.Bits)),
         RedefViewPlace { Coding: NationalWindow national } v =>
-            _b.Call(RuntimeRefs.NationalImage.ReadWindow, null, Value(Walk(v.Backing, AccessDir.Sending)), Int32Of(v.Offset), _b.Constant(Int, national.Positions)),
+            AreaRead(v, RuntimeRefs.StorageCell.NationalWindow, RuntimeRefs.CharacterArea.NationalWindow, Int32Of(v.Offset), _b.Constant(Int, national.Positions)),
         RedefViewPlace { Coding: DynSlotWindow slot } v => _b.Call(RuntimeRefs.CobolDynString.Agree, null, SlotContent(v, slot), _b.Constant(Int, v.ViewItem.DynMaxSize)),
         RedefViewPlace { Coding: SlotWindow slot } v => SlotRead(v, slot),
         // a variable-length group of a cell-backed class read plainly is its contiguous image at its MAXIMUM count (§2023:8.5.1.11.2; the operand's current count is the
         // occurs-depending wrapper's decision, CurrentImage, §2023:13.18.38.4 GR8)
         RedefViewPlace { Coding: VarGroupWindow g } v => CellContiguous(v, g, _b.Constant(Int, g.Odo.Max), transfer: false),
+        // a slice of a view of characters is read where it stands, whatever the length of the item
+        RefModPlace r when SlicedInPlace(r) is { } v => AreaRead(v, RuntimeRefs.StorageCell.Slice, RuntimeRefs.CharacterArea.Slice,
+            WindowStart(v), _b.Constant(Int, v.Width), SliceStart(r), SliceLength(r), _b.Constant(Bool, r.AllowZeroLength)),
         RefModPlace r => _b.Call(RefMod, null, SliceBase(r), SliceStart(r), SliceLength(r), _b.Constant(Bool, r.AllowZeroLength)),
         // a group read as the unique data item a reference modification forms over it (§2023:8.4.3.3.3 SR1): an alphanumeric group's storage image, a bit or national group's
         // positions (§2023:8.4.3.3.4 GR5a), each sent to its current extent when it is an occurs-depending group (§2023:13.18.38.4 GR8)
@@ -410,7 +410,7 @@ internal sealed partial class PlaceTree
     {
         MemberPlace m => PathValue(m.Path, AccessDir.Sending),
         DynTablePlace t => PathValue(t.Path, AccessDir.Sending),
-        RedefViewPlace v => _b.Call(Window, null, Value(Walk(v.Backing, AccessDir.Sending)), WindowStart(v), _b.Constant(Int, 0)),
+        RedefViewPlace v => WindowRead(v, 0),
         _ => throw Unbuilt($"one occurrence of a table located as a {occurrence.GetType().Name}"),
     };
 
@@ -422,14 +422,28 @@ internal sealed partial class PlaceTree
     /// <summary>data-name-1's value for the occurs-depending group <paramref name="group"/>, as it is: neither tested nor clamped.</summary>
     public EmitExpr CountOf(OdoGroupPlace group) => ToOccurrence(CountRead(group.Depending));
 
-    /// <summary>The store of <paramref name="image"/> through the byte window of the view <paramref name="v"/>: the backing reached
-    /// RECEIVING on both sides (a backing inside an element of a dynamic-capacity table is created by the receiving accessor, §2023:8.5.1.9.3) and spliced at the view's
-    /// window, every other character of the one storage area kept (§2023:13.18.44.4 GR1). A view of a pointer-located class records the store on its cell (<see cref="Received"/>).</summary>
-    private EmitStmt WindowWrite(RedefViewPlace v, EmitExpr image, bool recordReceipt = true)
-    {
-        var spliced = _b.Call(WindowInto, null, Value(Walk(v.Backing, AccessDir.Receiving)), WindowStart(v), _b.Constant(Int, v.Width), image, _b.Constant(Char, ' '));
-        return Received(v, recordReceipt, Store(Walk(v.Backing, AccessDir.Receiving), spliced));
-    }
+    /// <summary>The characters of the view <paramref name="v"/>'s window at <paramref name="length"/> positions.</summary>
+    private EmitExpr WindowRead(RedefViewPlace v, int length) => AreaRead(v, RuntimeRefs.StorageCell.Window, RuntimeRefs.CharacterArea.Window, WindowStart(v), _b.Constant(Int, length));
+
+    /// <summary>⛔ THE ONE READ OF A VIEW'S AREA, by what holds the area: a cell-backed class's through its <c>StorageCell</c> (<paramref name="ofCell"/>), a REDEFINES
+    /// class's through the address of its <c>CharacterArea</c> (<paramref name="ofArea"/>); both copy the window's own positions. The two take the same <paramref name="window"/>
+    /// arguments and answer by the same rule; the area comes first, so a based item's address is tested before its offset is read (§2023:13.18.5.4 GR3, GR4).</summary>
+    private EmitExpr AreaRead(RedefViewPlace v, MethodRef ofCell, MethodRef ofArea, params ImmutableArray<EmitExpr> window) =>
+        v.Cell is { } cell ? _b.Call(ofCell, Value(Walk(cell, AccessDir.Sending)), [.. window]) : _b.Call(ofArea, AreaOf(v, AccessDir.Sending), [.. window]);
+
+    /// <summary>The address of the <c>CharacterArea</c> the view <paramref name="v"/> of a class with no cell reads and stores through.</summary>
+    private EmitExpr AreaOf(RedefViewPlace v, AccessDir dir) => _b.AddressOf(Walk(v.Backing, dir).Place ?? throw Unbuilt("the area of a REDEFINES class that is no variable"));
+
+    /// <summary>⛔ THE ONE STORE INTO A VIEW'S AREA, the receiving twin of <see cref="AreaRead"/>: the area reached RECEIVING (one inside an element of a dynamic-capacity
+    /// table is created by the receiving accessor, §2023:8.5.1.9.3), every position outside the window kept (§2023:13.18.44.4 GR1). Both store the
+    /// window in place. A view of a pointer-located class records the store on its cell (<see cref="Received"/>).</summary>
+    private EmitStmt AreaWrite(RedefViewPlace v, bool recordReceipt, MethodRef ofCell, MethodRef ofArea, params ImmutableArray<EmitExpr> window) =>
+        Received(v, recordReceipt, _b.Do(v.Cell is { } cell ? _b.Call(ofCell, Value(Walk(cell, AccessDir.Receiving)), [.. window])
+            : _b.Call(ofArea, AreaOf(v, AccessDir.Receiving), [.. window])));
+
+    /// <summary>The store of <paramref name="image"/> through the byte window of the view <paramref name="v"/> (<see cref="AreaWrite"/>).</summary>
+    private EmitStmt WindowWrite(RedefViewPlace v, EmitExpr image, bool recordReceipt = true) =>
+        AreaWrite(v, recordReceipt, RuntimeRefs.StorageCell.StoreWindow, RuntimeRefs.CharacterArea.StoreWindow, WindowStart(v), _b.Constant(Int, v.Width), image);
 
     /// <summary>The store <paramref name="store"/> through the view <paramref name="v"/>, recorded as a receiving reference on its area's cell when the view is one of a class located by a
     /// data-address pointer whose description holds a table of a fixed or DEPENDING occurrence count (<see cref="PlaceFacts.RecordsReceipt"/>): one block of the store and
@@ -467,7 +481,7 @@ internal sealed partial class PlaceTree
     public EmitStmt WriteGroupCopy(RedefViewPlace v, EmitExpr image) => WriteView(v, image, recordReceipt: false);
 
     /// <summary>The store of <paramref name="rhs"/> through the coded window of <paramref name="v"/>: a USAGE BIT member's boolean
-    /// positions, stored first to exactly its count with §2023:14.6.8.6's boolean-ZERO fill (<c>CobolBool.Store</c>) and spliced into the backing bit by bit
+    /// positions, stored first to exactly its count with §2023:14.6.8.6's boolean-ZERO fill (<c>CobolBool.Store</c>) and stored into the area bit by bit
     /// (<c>CobolBits.WriteWindow</c>: two members may share one byte, §2023:8.5.1.6.3); a national member's positions spliced as UTF-16BE pairs (<c>NationalImage.WriteWindow</c>);
     /// a dynamic-length member's content stored on its cell's slot (<c>StorageCell.SetDynAt</c>, a national one as its UTF-16BE bytes), the cell reached RECEIVING
     /// (§2023:8.5.1.9.3). Every other byte of the area is untouched (§2023:13.18.44.4 GR1). A view of a pointer-located class records the store on its cell, as the byte window does
@@ -486,15 +500,14 @@ internal sealed partial class PlaceTree
                 ? Received(v, recordReceipt, _b.Do(_b.Call(new MethodInstance(RuntimeRefs.CobolPtr.SlotWrite, [v.ViewItem.ElementTreeType()]), null,
                     Value(Walk(pointerSlot.Cell, AccessDir.Receiving)), Int32Of(v.Offset), rhs)))
                 : throw Unbuilt($"a store of a {EmitTypeText.Format(rhs.Type)} into the {EmitTypeText.Format(v.ViewItem.ElementTreeType())} slot of a pointer-class member (the slot holds the reference, never its image)");
-        var backing = Value(Walk(v.Backing, AccessDir.Receiving));
-        var spliced = v.Coding switch
+        return v.Coding switch
         {
-            BitWindow bits => _b.Call(RuntimeRefs.CobolBits.WriteWindow, null, backing, Int32Of(bits.Offset),
-                _b.Call(RuntimeRefs.CobolBool.Store, null, rhs, _b.Constant(Int, bits.Bits), _b.Constant(Bool, false))),
-            NationalWindow national => _b.Call(RuntimeRefs.NationalImage.WriteWindow, null, backing, Int32Of(v.Offset), _b.Constant(Int, national.Positions), rhs),
+            BitWindow bits => AreaWrite(v, recordReceipt, RuntimeRefs.StorageCell.StoreBitWindow, RuntimeRefs.CharacterArea.StoreBitWindow,
+                Int32Of(bits.Offset), _b.Call(RuntimeRefs.CobolBool.Store, null, rhs, _b.Constant(Int, bits.Bits), _b.Constant(Bool, false))),
+            NationalWindow national => AreaWrite(v, recordReceipt, RuntimeRefs.StorageCell.StoreNationalWindow, RuntimeRefs.CharacterArea.StoreNationalWindow,
+                Int32Of(v.Offset), _b.Constant(Int, national.Positions), rhs),
             _ => throw new InvalidOperationException($"CodedWindowWrite has no arm for a {v.Coding!.GetType().Name}"),
         };
-        return Received(v, recordReceipt, Store(Walk(v.Backing, AccessDir.Receiving), spliced));
     }
 
     /// <summary>The content of a dynamic-length member on its cell's slot: <c>StorageCell.DynAt</c> of the member's ordinal, a national member's
@@ -535,12 +548,23 @@ internal sealed partial class PlaceTree
     {
         bool boolean = !repeat && r.Inner.Item.OperandPic is { Category: PicCategory.Boolean };
         var value = boolean ? _b.Call(BoolFromCharacters, null, characters) : characters;
-        EmitStmt Splice(EmitExpr taken) => Write(r.Inner, _b.Call(SpliceInto, null, SpliceBase(r), SliceStart(r), SliceLength(r), taken, _b.Constant(Char, boolean ? '0' : ' '),
-            _b.Constant(Bool, r.AllowZeroLength), _b.Constant(Bool, repeat)));
+        EmitStmt Splice(EmitExpr taken)
+        {
+            ImmutableArray<EmitExpr> slice = [SliceStart(r), SliceLength(r), taken, _b.Constant(Char, boolean ? '0' : ' '), _b.Constant(Bool, r.AllowZeroLength), _b.Constant(Bool, repeat)];
+            // a slice of a view of characters is stored where it stands, whatever the length of the item
+            return SlicedInPlace(r) is { } v
+                ? AreaWrite(v, recordReceipt: true, RuntimeRefs.StorageCell.StoreSlice, RuntimeRefs.CharacterArea.StoreSlice, [WindowStart(v), _b.Constant(Int, v.Width), .. slice])
+                : Write(r.Inner, _b.Call(SpliceInto, null, [SpliceBase(r), .. slice]));
+        }
         // the slice is received into, not the positions beside it that the splice keeps: its element is created before they are read (§2023:8.5.1.9.3)
         return PlaceFacts.DynamicElement(r.Inner) is null ? Splice(value)
             : AfterValue(r.Inner, value, taken => _b.Block([.. ReferenceElements([r.Inner], AccessDir.Receiving), Splice(taken)]), "__taken");
     }
+
+    /// <summary>The view of characters whose area a slice is read from and stored into where it stands (<c>CharacterArea.Slice</c>, <c>StoreSlice</c>), or null when identifier-1
+    /// has no such view. A numeric or boolean item is not one: with no occurrence selected its read is its zeros (<see cref="Read"/>), which no area holds.</summary>
+    private static RedefViewPlace? SlicedInPlace(RefModPlace r) =>
+        r.Inner is RedefViewPlace { Coding: null, Item: not { IsElementary: true, Pic.Category: PicCategory.Numeric or PicCategory.Boolean } } v ? v : null;
 
     /// <summary>The characters a receiving slice is spliced into: a group's image as a RECEIVING operand presents it (§2023:13.18.38.4 GR8), a
     /// depending-inside occurs-depending group its maximum length and a depending-outside one its current extent, which the store then splices back (<see cref="WriteGroupImage"/>);
@@ -650,7 +674,7 @@ internal sealed partial class PlaceTree
         MemberSegment member => Placed(_b.FieldAt(_b.AddressOf(Place(at, "a member")),
             new FieldRef(StorageTypes.Of(at.Type), member.MemberClrName, StorageTypes.Of(segment.Type), false)), segment),
         CarrierValueSegment => CarrierValue(at, segment),
-        CellBackingSegment => Placed(_b.FieldAt(Loaded(at), CellRef), segment),
+        CellBackingSegment => new Access(null, _b.Call(CellImage, Loaded(at)), null, segment.Type),
         FixedTableSegment { Odo: null } table => Placed(_b.DerefAt(_b.Call(new MethodInstance(TableAt, [StorageTypes.Of(segment.Type)]), null,
             Loaded(at), ToOccurrence(PositionOf(table.OneBasedIndex)))), segment),
         FixedTableSegment { Odo: { } odo } table => Placed(_b.DerefAt(_b.Call(new MethodInstance(TableAtOdo, [StorageTypes.Of(segment.Type)]), null,
@@ -786,20 +810,17 @@ internal sealed partial class PlaceTree
     public EmitExpr RootStorage(RootFieldSegment root) => Value(RootField(root));
 
     /// <summary>A member of the program class that holds storage: its field, static when the class declares it static (<c>StorageTierSlice.IsStaticMember</c>), or, for a contained program's GLOBAL bridge, the
-    /// variable the bridge's getter returns (the containing program's storage, ISO §2023:13.18.27.4 GR2), or, for a cell-backed class's backing, the variable its bridge over
-    /// the cell returns. Each prints as the member's name.</summary>
+    /// variable the bridge's getter returns (the containing program's storage, ISO §2023:13.18.27.4 GR2). Each prints as the member's name.</summary>
     private EmitPlace Member(string name, EmitType type)
     {
-        if (_referenceBridges.Contains(name)) return Bridge(name, type, isStatic: false);
-        if (_cellBridges.TryGetValue(name, out var staticBridge)) return Bridge(name, type, staticBridge);
+        if (_referenceBridges.Contains(name)) return Bridge(name, type);
         bool isStatic = _isStaticMember(name);
         return _b.FieldAt(isStatic ? null : _b.Load(_b.ThisAt(_self)), new FieldRef(_self, name, type, isStatic));
     }
 
     /// <summary>The variable the by-reference property <paramref name="name"/> of the program class returns, read through its getter.</summary>
-    private EmitPlace Bridge(string name, EmitType type, bool isStatic) =>
-        _b.DerefAt(_b.Call(new MethodRef(_self, "get_" + name, [], new ByRefType(type, EmitRefKind.Ref), isStatic, 0, MethodRole.Getter, [], false),
-            isStatic ? null : _b.Load(_b.ThisAt(_self))));
+    private EmitPlace Bridge(string name, EmitType type) =>
+        _b.DerefAt(_b.Call(new MethodRef(_self, "get_" + name, [], new ByRefType(type, EmitRefKind.Ref), false, 0, MethodRole.Getter, [], false), _b.Load(_b.ThisAt(_self))));
 
     /// <summary>The value a carrier holds: the getter of its <c>Value</c>, with the carrier kept as the receiver of the setter a store calls.</summary>
     private Access CarrierValue(Access at, AccessSegment segment)
@@ -903,7 +924,7 @@ internal sealed partial class PlaceTree
     /// which admits a class pointer or object leaf), as a MOVE's sending group and DISPLAY do; a comparison and every read-back leave it false.</summary>
     public EmitExpr GroupImage(Place group, bool transfer, string context = "whole-group image of") => group switch
     {
-        RedefViewPlace { Coding: NationalWindow, ViewItem.IsGroup: true } v => _b.Call(Window, null, Value(Walk(v.Backing, AccessDir.Sending)), WindowStart(v), _b.Constant(Int, v.Width)),
+        RedefViewPlace { Coding: NationalWindow, ViewItem.IsGroup: true } v => WindowRead(v, v.Width),
         RedefViewPlace { Coding: BitWindow bits, ViewItem.IsGroup: true } v => _b.Call(RuntimeRefs.CobolBits.Pack_String_Int32, null, Read(v), _b.Constant(Int, bits.Bits)),
         RedefViewPlace or RenamesPlace or DebugRegisterPlace => Read(group),
         // the wrapper is unwrapped before the capability guard: a wrapper over a REDEFINES view's window has the window's image

@@ -361,7 +361,7 @@ public sealed record RedefViewPlace(AccessPath Backing, Position Offset, int Wid
     /// the class, already in bit units (<see cref="BitLayout.StrideBits"/> per level). Null or empty when none.</param>
     /// <param name="cell">The structural path to the class's backing <c>StorageCell</c> — supplied only by the
     /// three CELL-BACKED surfaces (BASED, EXTERNAL, ADDRESS OF; <c>RedefinesClass.BackingCellClrName</c>) and
-    /// null for a REDEFINES class, whose backing is a plain stored string field. It is what a
+    /// null for a REDEFINES class, whose backing is a stored <c>CharacterArea</c>. It is what a
     /// <see cref="SlotWindow"/> member needs; see <see cref="SlotWindow.CarriedBySlot"/> for
     /// why a REDEFINES class can never hold one.</param>
     /// <param name="dynOrdinal">The member's first component ordinal, typed (a <see cref="PositionOffset"/>), in its
@@ -857,7 +857,7 @@ public sealed record OdoGroupPlace(
 {
     /// <summary>Is data-name-1, inside the group, tested where the group receives? §2023:13.18.38.4 GR7 asks its bounds of every reference to the group,
     /// and GR8 b)'s store at the maximum length reads no count that would test them (docs/conformance D-ODO-RECEIVING). Stated only when the compilation
-    /// group can enable EC-BOUND-ODO (<c>UnitChecking.OdoReferenceChecking</c>), as <see cref="OdoReferenceCheck"/> is; the statement's own checking
+    /// group can enable EC-BOUND-ODO (<see cref="CheckingReach.OdoReference"/>), as <see cref="OdoReferenceCheck"/> is; the statement's own checking
     /// decides when it runs. A compiler temporary has no value before it receives one, and is never tested.</summary>
     public bool TestedWhenReceived { get; init; }
 }

@@ -57,7 +57,7 @@ internal sealed class PtrBindBasedAndAddressablesPass(Core.ProgramUnitContext pr
             }
             string addr = NamingConvention.AddressCarrierName(root.ClrName);
             cls.BasedPointerField = addr;
-            binder.State.StorageTier.AddBasedBridge(cls.BackingClrName, cls.BackingCellClrName, addr, cls.Width);
+            binder.State.StorageTier.AddBasedBridge(cls.BackingCellClrName, addr, cls.Width);
         }
 
         // ⛔ A FORMAL WHOSE STORAGE IS AN AREA IS LAID OVER ITS ARGUMENT'S CELL. ISO §2023:14.2.3 GR8: "If the
@@ -79,7 +79,7 @@ internal sealed class PtrBindBasedAndAddressablesPass(Core.ProgramUnitContext pr
             if (binder.ForceStringCanonical(item, "LINKAGE formal parameter") is not { } cls) continue;
             cls.BasedPointerField = pointer;
             cls.AreaFormal = item;
-            binder.State.StorageTier.AddBasedBridge(cls.BackingClrName, cls.BackingCellClrName, pointer, cls.Width);
+            binder.State.StorageTier.AddBasedBridge(cls.BackingCellClrName, pointer, cls.Width);
         }
 
         // The addressed names: this unit's own divisions, plus every CONTAINED
@@ -188,6 +188,14 @@ internal sealed class PtrBindBasedAndAddressablesPass(Core.ProgramUnitContext pr
         // receiver's area, so the item itself lives in a cell.
         if (!binder.Oo.IsClassUnit && binder.Linkage.Returning is { } ret)
             binder.ClaimSlotCarriedCell(ret, "RETURNING item");
+
+        // An item stored into by reference modification that no cell holds has an area of its own (SliceStoredAreas): last, because a cell is an area already.
+        var sliceStores = OwnRegions(binder, program).SelectMany(r => binder.ClaimScans.SliceStores(r.Region).Select(written => (written, r.Method, Contained: false)))
+            .Concat(containedPrograms.SelectMany(binder.ClaimScans.SliceStores).Select(written => (written, Method: (OoMethodSymbol?)null, Contained: true)));
+        foreach (var (written, method, contained) in sliceStores)
+            if (ResolveStorageClaimHead(binder, written, method, contained, firstOfSeveral: false) is { } item
+                && (!contained || binder.Linkage.GlobalRoots.Contains(item.Root)))
+                SliceStoredAreas.Claim(binder, item);
     }
 
     /// <summary>⛔ THE ONE RESOLUTION OF A SCANNED STORAGE-CLAIM HEAD (an <c>ADDRESS OF</c> head or a BY REFERENCE operand)

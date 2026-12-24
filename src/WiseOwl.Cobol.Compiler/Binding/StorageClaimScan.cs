@@ -103,6 +103,15 @@ internal sealed class StorageClaimScan
         for (int i = span.CommitStart; i < span.CommitEnd; i++) yield return scan.Commits[i];
     }
 
+    /// <summary>The data-name heads under <paramref name="region"/> (as <see cref="AddressTargets"/>) that a statement stores into by reference modification
+    /// (§2023:8.4.3.3), in document order: every reference-modified receiving operand, and identifier-1 of an INSPECT statement that replaces or converts
+    /// (§2023:14.9.22.4 GR7, GR20).</summary>
+    public IEnumerable<WrittenQualifiedName> SliceStores(IParseTree region)
+    {
+        var scan = ScanOf(region, out var span);
+        for (int i = span.SliceStart; i < span.SliceEnd; i++) yield return scan.Slices[i];
+    }
+
     /// <summary>Whether the compilation <paramref name="region"/> is in describes a FUNCTION-POINTER data item at all. A container claims
     /// for a contained program before that program's data division is bound, so it cannot know which of its names are
     /// function-pointers; where the compilation has none, no name is one.</summary>
@@ -123,8 +132,9 @@ internal sealed class StorageClaimScan
         return scan;
     }
 
-    /// <summary>The operands under one region, as half-open index ranges into the walk's three lists.</summary>
-    private readonly record struct Span(int AddressStart, int AddressEnd, int OperandStart, int OperandEnd, int CommitStart, int CommitEnd);
+    /// <summary>The operands under one region, as half-open index ranges into the walk's lists.</summary>
+    private readonly record struct Span(int AddressStart, int AddressEnd, int OperandStart, int OperandEnd, int CommitStart, int CommitEnd,
+        int SliceStart, int SliceEnd);
 
     /// <summary>One recorded operand: its <paramref name="Claim"/> when nothing is <paramref name="Asked"/> or the asked word holds,
     /// else <paramref name="Otherwise"/>; null is no claim. Or one recorded <paramref name="Function"/>-identifier.</summary>
@@ -151,17 +161,18 @@ internal sealed class StorageClaimScan
         public readonly List<AddressTarget> Addresses = [];
         public readonly List<Entry> Operands = [];
         public readonly List<WrittenQualifiedName> Commits = [];
+        public readonly List<WrittenQualifiedName> Slices = [];
         public readonly Dictionary<IParseTree, Span> Spans = new(ReferenceEqualityComparer.Instance);
         public bool DescribesFunctionPointer { get; private set; }
 
         /// <summary>A region's closing: popped after every node under it, it fixes the region's span.</summary>
-        private readonly record struct Frame(IParseTree Node, bool Closing, int AddressStart, int OperandStart, int CommitStart);
+        private readonly record struct Frame(IParseTree Node, bool Closing, int AddressStart = 0, int OperandStart = 0, int CommitStart = 0, int SliceStart = 0);
 
         public static TreeScan Walk(IParseTree root)
         {
             var scan = new TreeScan();
             var pending = new Stack<Frame>();
-            pending.Push(new Frame(root, false, 0, 0, 0));
+            pending.Push(new Frame(root, false));
             while (pending.Count > 0)
             {
                 var frame = pending.Pop();
@@ -169,13 +180,13 @@ internal sealed class StorageClaimScan
                 if (frame.Closing)
                 {
                     scan.Spans[node] = new Span(frame.AddressStart, scan.Addresses.Count, frame.OperandStart, scan.Operands.Count,
-                        frame.CommitStart, scan.Commits.Count);
+                        frame.CommitStart, scan.Commits.Count, frame.SliceStart, scan.Slices.Count);
                     continue;
                 }
                 if (node is Core.DataDivisionContext or Core.ProcedureDivisionContext or Core.NestedProgramContext)
-                    pending.Push(new Frame(node, true, scan.Addresses.Count, scan.Operands.Count, scan.Commits.Count));
+                    pending.Push(new Frame(node, true, scan.Addresses.Count, scan.Operands.Count, scan.Commits.Count, scan.Slices.Count));
                 scan.Record(node);
-                for (int i = node.ChildCount - 1; i >= 0; i--) pending.Push(new Frame(node.GetChild(i), false, 0, 0, 0));
+                for (int i = node.ChildCount - 1; i >= 0; i--) pending.Push(new Frame(node.GetChild(i), false));
             }
             return scan;
         }
@@ -213,6 +224,14 @@ internal sealed class StorageClaimScan
                     DescribesFunctionPointer = true;
                     break;
 
+                case Core.ReceivingIdentifierContext receiver:
+                    RecordSliceStore(receiver.dataReference());
+                    break;
+
+                case Core.InspectStatementContext inspect when inspect.inspectReplacingPhrase() is not null || inspect.inspectConvertingPhrase() is not null:
+                    RecordSliceStore(inspect.sendingIdentifier()?.dataReference());
+                    break;
+
                 case Core.CallReturningPhraseContext ret:
                     if (Head(ret.receivingIdentifier().dataReference()) is { } rh)
                         Operands.Add(new Entry(new ByReferenceOperand(rh, Invoke: false, SlotsOnly: true)));
@@ -228,6 +247,13 @@ internal sealed class StorageClaimScan
                     RecordCallArguments(call, phrase);
                     break;
             }
+        }
+
+        /// <summary>The head of the receiving operand <paramref name="reference"/> when it is reference-modified, at whichever of its names the modifier is written.</summary>
+        private void RecordSliceStore(Core.DataReferenceContext? reference)
+        {
+            if (reference is not null && reference.dataReferenceSuffix().Any(static s => s.refModPart() is not null || s.qualification()?.refModPart().Length > 0)
+                && Head(reference) is { } head) Slices.Add(head);
         }
 
         /// <summary>The data references written directly in an APPLY COMMIT, FILE STATUS, LINAGE or RECORD clause under <paramref name="node"/>.</summary>

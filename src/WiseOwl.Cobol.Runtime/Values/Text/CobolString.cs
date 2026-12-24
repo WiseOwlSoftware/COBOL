@@ -127,16 +127,7 @@ public static class CobolString
     public static string RefMod(string? s, Occurrence leftmost, Occurrence length, bool allowZeroLength = false)
     {
         s ??= "";
-        int size = s.Length;
-        bool omitted = length.Value == OmittedRefModLength;
-        // §2023:8.4.3.3.4 (spec :7089), item 5c: leftmost shall be 1..size; a SPECIFIED length shall be a positive nonzero
-        // integer (a negative specified length is a violation regardless of the directive — REF-MOD-ZERO-LENGTH,
-        // §2023:7.3.23, <paramref name="allowZeroLength"/>, relaxes ONLY the zero case, C14), with leftmost+length-1 <= size.
-        // For the OMITTED (to-the-end) form only the leftmost is range-checked.
-        if (RefModOutOfRange(leftmost, length, size, omitted, allowZeroLength))
-            RefModViolation(leftmost, length, omitted, size, "item");
-        int start = (int)(leftmost.Value - 1);
-        int len = omitted ? size - start : (int)length.Value;   // in range: 0 <= len <= size - start
+        var (start, len) = SliceOf(leftmost, length, s.Length, allowZeroLength, "item");
         return len == 0 ? "" : s.Substring(start, len);
     }
 
@@ -175,25 +166,38 @@ public static class CobolString
     public static string SpliceInto(string? dst, Occurrence leftmost, Occurrence length, string? slice, char pad = ' ',
         bool allowZeroLength = false, bool repeat = false)
     {
-        dst ??= ""; slice ??= "";
-        int size = dst.Length;
-        bool omitted = length.Value == OmittedRefModLength;
-        // §2023:8.4.3.3.4 GR5c — a SPECIFIED length shall be positive nonzero; a zero-length receiving ref-mod is
-        // allowed only under REF-MOD-ZERO-LENGTH (§2023:7.3.23), a negative specified length never is (C14); an
-        // out-of-range leftmost/length still raises regardless of the directive. The OMITTED form range-checks only
-        // the leftmost.
-        if (RefModOutOfRange(leftmost, length, size, omitted, allowZeroLength))
-            RefModViolation(leftmost, length, omitted, size, "receiver");
-        int start = (int)(leftmost.Value - 1);
-        int len = omitted ? size - start : (int)length.Value;   // in range (RefModViolation never returns): 0 <= len <= size - start
+        dst ??= "";
+        var (start, len) = SliceOf(leftmost, length, dst.Length, allowZeroLength, "receiver");
         if (len == 0) return dst;
         var edit = new ImageEdit(dst);   // the one copy-on-write edit
-        var arr = edit.Buffer;
-        if (repeat && slice.Length > 0)
-            for (int i = 0; i < len; i++) arr[start + i] = slice[i % slice.Length];
-        else
-            for (int i = 0; i < len; i++) arr[start + i] = i < slice.Length ? slice[i] : pad;
+        StoreSlice(edit.Chars.Slice(start, len), slice ?? "", pad, repeat);
         return edit.ToImage();
+    }
+
+    /// <summary>⛔ THE ONE RANGE RULE OF A SLICE, sending and receiving: the 0-based start and the number of the positions that <paramref name="leftmost"/> and
+    /// <paramref name="length"/> select in an item of <paramref name="size"/> positions. It raises EC-BOUND-REF-MOD when the slice is outside the item, which
+    /// <paramref name="what"/> names in the message.</summary>
+    internal static (int Start, int Length) SliceOf(Occurrence leftmost, Occurrence length, int size, bool allowZeroLength, string what)
+    {
+        bool omitted = length.Value == OmittedRefModLength;
+        // §2023:8.4.3.3.4 GR5c — leftmost shall be 1..size, and a SPECIFIED length positive nonzero with leftmost+length-1 <= size; a
+        // zero length is allowed only under REF-MOD-ZERO-LENGTH (§2023:7.3.23), a negative one never. The OMITTED form (to the end)
+        // range-checks only the leftmost.
+        if (RefModOutOfRange(leftmost, length, size, omitted, allowZeroLength))
+            RefModViolation(leftmost, length, omitted, size, what);
+        int start = (int)(leftmost.Value - 1);
+        return (start, omitted ? size - start : (int)length.Value);   // in range (RefModViolation never returns): 0 <= length <= size - start
+    }
+
+    /// <summary>The characters a store leaves in the positions <paramref name="positions"/> of a slice: <paramref name="slice"/> from the left, then <paramref name="pad"/>, or,
+    /// when it is a figurative seed (<paramref name="repeat"/>), repeated over every position.</summary>
+    internal static void StoreSlice(Span<char> positions, ReadOnlySpan<char> slice, char pad, bool repeat)
+    {
+        int copied = Math.Min(positions.Length, slice.Length);
+        slice[..copied].CopyTo(positions);
+        if (repeat && slice.Length > 0)
+            for (int i = copied; i < positions.Length; i++) positions[i] = slice[i % slice.Length];
+        else positions[copied..].Fill(pad);
     }
 
     /// <summary>⛔ A WINDOW THE COMPILER CHOSE, NOT A REFERENCE MODIFICATION THE PROGRAM WROTE (R60). <see cref="RefMod"/> and <see cref="SpliceInto"/> are ISO §2023:8.4.3.3's reference modification: a range
@@ -209,14 +213,18 @@ public static class CobolString
     /// <para>A position below 1 is an occurrence out of range (<see cref="CobolTable.WindowPosition"/>), and a null image is the area of
     /// an item inside one: neither is storage, and the window is the empty value.</para></summary>
     [GeneratedCodeCallable]
-    public static string Window(string? s, int leftmost, int length)
+    public static string Window(string? s, int leftmost, int length) => s is null ? "" : Window(s.AsSpan(), leftmost, length);
+
+    /// <summary>The window rule of <see cref="Window(string?, int, int)"/> over the characters <paramref name="image"/>, whatever holds them: a string, or the area of a
+    /// <see cref="StorageCell"/>. It copies the window's characters and reads no other.</summary>
+    internal static string Window(ReadOnlySpan<char> image, int leftmost, int length)
     {
-        if (s is null || leftmost < 1) return "";
+        if (leftmost < 1) return "";
         int start = leftmost - 1;
-        int avail = Math.Max(0, s.Length - start);
+        int avail = Math.Max(0, image.Length - start);
         int len = length == OmittedRefModLength || length < 0 ? avail : length;
         if (len <= 0) return "";
-        string slice = start < s.Length ? s.Substring(start, Math.Min(len, avail)) : "";
+        string slice = start < image.Length ? new string(image.Slice(start, Math.Min(len, avail))) : "";
         return slice.Length < len ? slice.PadRight(len) : slice;
     }
 
@@ -227,15 +235,31 @@ public static class CobolString
     [GeneratedCodeCallable]
     public static string WindowInto(string? dst, int leftmost, int length, string? slice, char pad = ' ')
     {
-        dst ??= ""; slice ??= "";
-        int start = leftmost - 1;
-        if (start < 0 || start >= dst.Length) return dst;
-        int len = length == OmittedRefModLength || length < 0 ? dst.Length - start : Math.Min(length, dst.Length - start);
-        if (len <= 0) return dst;
+        dst ??= "";
+        if (WindowExtent(dst.Length, leftmost, length) == 0) return dst;
         var edit = new ImageEdit(dst);   // the one copy-on-write edit
-        var arr = edit.Buffer;
-        for (int i = 0; i < len; i++) arr[start + i] = i < slice.Length ? slice[i] : pad;
+        StoreWindow(edit.Chars, leftmost, length, slice, pad);
         return edit.ToImage();
+    }
+
+    /// <summary>The store rule of <see cref="WindowInto"/>, made in place in the characters <paramref name="image"/>: the window's positions take <paramref name="slice"/>,
+    /// and no other position is read or written.</summary>
+    internal static void StoreWindow(Span<char> image, int leftmost, int length, ReadOnlySpan<char> slice, char pad)
+    {
+        int len = WindowExtent(image.Length, leftmost, length);
+        if (len == 0) return;
+        var window = image.Slice(leftmost - 1, len);
+        int copied = Math.Min(len, slice.Length);
+        slice[..copied].CopyTo(window);
+        window[copied..].Fill(pad);
+    }
+
+    /// <summary>The positions of an image of <paramref name="size"/> characters that a store through a window reaches: none for a window beyond the image, or one of no
+    /// storage (<see cref="Window(string?, int, int)"/>).</summary>
+    private static int WindowExtent(int size, int leftmost, int length)
+    {
+        int avail = leftmost < 1 ? 0 : Math.Max(0, size - (leftmost - 1));
+        return length == OmittedRefModLength || length < 0 ? avail : Math.Min(length, avail);
     }
 
     /// <summary>

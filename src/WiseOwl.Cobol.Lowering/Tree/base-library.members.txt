@@ -232,6 +232,7 @@ static [System.Runtime]System.Runtime.CompilerServices.RuntimeHelpers::Initializ
 static [System.Runtime]System.Runtime.CompilerServices.Unsafe::Add`1(!!0&,i4)!!0&
 static [System.Runtime]System.Runtime.CompilerServices.Unsafe::AsRef`1(!!0&)!!0&
 static [System.Runtime]System.Runtime.CompilerServices.Unsafe::As`2(!!0&)!!1&
+static [System.Runtime]System.Runtime.CompilerServices.Unsafe::SkipInit`1(!!0&)void
 static [System.Runtime]System.Runtime.InteropServices.MemoryMarshal::CreateReadOnlySpan`1(!!0&,i4)~[System.Runtime]System.ReadOnlySpan`1<!!0>
 static ~[System.Runtime]System.Span`1::op_Implicit(~[System.Runtime]System.Span`1<!0>)~[System.Runtime]System.ReadOnlySpan`1<!0>
 static ~[System.Runtime]System.UInt128::op_Explicit(i4)~[System.Runtime]System.UInt128
