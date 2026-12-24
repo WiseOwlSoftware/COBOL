@@ -376,7 +376,8 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   numeric-edited, or unsigned or separately signed display numeric, and none is SYNCHRONIZED ("The effect of this clause
   is defined by the implementor", §2023:13.18.55.4 GR 9). An item whose storage another entry describes (REDEFINES, the
   records of one FD, SAME RECORD AREA) is judged by that entry too. The lint reads declarations, not data flow, and
-  refuses `UPON`, fixed-form text past column 72 and any name it cannot classify. As first measured, 1,084 of 2,869
+  refuses `UPON` (but for a name that no SPECIAL-NAMES paragraph holds in a test accepted at no edition: the violation
+  itself, §2023:14.9.11.3 SR2), fixed-form text past column 72 and any name it cannot classify. As first measured, 1,084 of 2,869
   accepted tests pass it.
 - **The lint judges where a value's bytes came from** (`cobol_source.storage_issues`). An
   item whose representation is the implementor's (computational, binary, packed, a sign that is not separate:
@@ -443,7 +444,9 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   defined by the implementor", §1985:C.2 item 12: a switch, a device or a feature reaches the program only through one);
   an ALPHABET clause naming an implementor's code set (§1985:C.2 item 14); and `RECORD DELIMITER IS` an implementor-name
   (§1985:C.2 item 53) or STANDARD-1, which names a magnetic tape file's method (§1985:VII.2.8.3 SR2; §2023:12.4.5.11.4
-  GR2), an element of a hardware component an implementation need not support (§1985:I.1.5.2.5.1). **The lint applies
+  GR2), an element of a hardware component an implementation need not support (§1985:I.1.5.2.5.1). From 2002 that element
+  is on the list of processor-dependent elements (§2023:A.3 item 26), so a test whose `requires` names it writes STANDARD-1, a
+  word of the format and no implementor's name: `requires` makes it NOT APPLICABLE where the element is not claimed. **The lint applies
   at every edition the test is accepted at**, judged at the oldest one and citing its clauses (Annex C at 85, the
   system-name formation rule of each later edition): every edition leaves the formation of a system-name to the
   implementor, and from 2002 a portable test can omit the computer-name altogether. A test that writes another
