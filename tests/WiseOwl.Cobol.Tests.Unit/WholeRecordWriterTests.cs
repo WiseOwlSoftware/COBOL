@@ -209,11 +209,13 @@ public sealed class WholeRecordWriterTests
     // ── OPEN EXTEND of a file that does not end after a whole record ────────────────────────────────────────────
 
     /// <summary>§2023:14.9.51.4 GR18: the first record written under EXTEND is the successor of the last record in the file. A file that
-    /// ends in part of a record has none to succeed: the OPEN is '39' (§2023:14.9.27.4 GR10) and the file keeps its bytes.</summary>
+    /// ends in part of a record has none to succeed, so the OPEN is unsuccessful and the file keeps its bytes. A size that is no multiple of the
+    /// fixed record length contradicts the described length: '39' (§2023:9.1.13.6 GR7). A RECORD VARYING file whose framing agrees with the
+    /// description is damaged: '30' (GR1), as its READ answers.</summary>
     [Theory]
-    [InlineData(Shape.Fixed)]
-    [InlineData(Shape.Varying)]
-    public void Extend_OfAFileThatEndsInsideARecord_Is39(Shape shape)
+    [InlineData(Shape.Fixed, "39")]
+    [InlineData(Shape.Varying, "30")]
+    public void Extend_OfAFileThatEndsInsideARecord_IsUnsuccessful(Shape shape, string status)
     {
         string host = FileHarness.Tmp($"fraction-{shape}");
         try
@@ -227,7 +229,7 @@ public sealed class WholeRecordWriterTests
             foreach (int cut in new[] { 1, 3, 699 })
             {
                 File.WriteAllBytes(host, whole[..^cut]);
-                Assert.Equal("39", Open(reg, "W", FileOpenMode.Extend));
+                Assert.Equal(status, Open(reg, "W", FileOpenMode.Extend));
                 Assert.Equal(whole[..^cut], File.ReadAllBytes(host));
             }
             File.WriteAllBytes(host, whole);
@@ -235,6 +237,83 @@ public sealed class WholeRecordWriterTests
             Assert.Equal("00", Write(reg, "W", new string('D', 700), shape));
             reg.Close("W");
             Assert.Equal(4, ReadAll(host, shape).Count);
+        }
+        finally { FileHarness.TryDelete(host); }
+    }
+
+    /// <summary>What the records of <see cref="TheEndOfAVaryingFile_IsFoundWhateverTheRecordsHold"/> are made of: bytes that no length word looks like, and bytes
+    /// that all look like one.</summary>
+    public enum Payload { Text, Zeros, SmallNumbers, Random, Frames }
+
+    /// <summary>A RECORD VARYING file longer than the tail an OPEN EXTEND reads: whatever the records hold, the file ends inside a record exactly when it was
+    /// cut anywhere but after a whole one, at each of the last bytes in turn (§2023:14.9.51.4 GR18's "last record in the physical file").</summary>
+    [Theory]
+    [InlineData(Payload.Text)]
+    [InlineData(Payload.Zeros)]
+    [InlineData(Payload.SmallNumbers)]
+    [InlineData(Payload.Random)]
+    [InlineData(Payload.Frames)]
+    public void TheEndOfAVaryingFile_IsFoundWhateverTheRecordsHold(Payload payload)
+    {
+        const int largest = 300;
+        string host = FileHarness.Tmp($"tail-{payload}");
+        try
+        {
+            var random = new Random(20261224);
+            var ends = new HashSet<long> { 0 };
+            using var bytes = new MemoryStream();
+            while (bytes.Length < 150_000)
+            {
+                var record = new byte[random.Next(1, largest + 1)];
+                for (int i = 0; i < record.Length; i++)
+                    record[i] = payload switch
+                    {
+                        Payload.Text => (byte)('A' + i % 26),
+                        Payload.Zeros => 0,
+                        Payload.SmallNumbers => (byte)(i % 4 == 0 ? random.Next(256) : 0),
+                        Payload.Random => (byte)random.Next(256),
+                        _ => (byte)(i % 5 == 0 ? 1 : 0),   // whole frames of one byte
+                    };
+                bytes.Write(BitConverter.GetBytes(record.Length));
+                bytes.Write(record);
+                ends.Add(bytes.Length);
+            }
+            byte[] whole = bytes.ToArray();
+            File.WriteAllBytes(host, whole);
+            using var file = File.OpenHandle(host, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite);
+            for (int length = whole.Length; length > whole.Length - 700; length--)
+            {
+                RandomAccess.SetLength(file, length);
+                Assert.True(!ends.Contains(length) == RecordFraming.EndsInsideAFrame(host, largest), $"{length} of {whole.Length} bytes");
+            }
+        }
+        finally { FileHarness.TryDelete(host); }
+    }
+
+    /// <summary>The OPEN EXTEND of a large RECORD VARYING file asks about its end alone (the cost is the tail's): a length damaged in the middle does not
+    /// refuse it, the record added is there, and the READ that meets the damage is the permanent error (§2023:9.1.13.6 GR1).</summary>
+    [Fact]
+    public void Extend_OfALargeVaryingFile_LooksAtItsEnd_AndTheReadMeetsTheDamageInTheMiddle()
+    {
+        string host = FileHarness.Tmp("middle");
+        try
+        {
+            var reg = new FileRegistry();
+            Register(reg, "W", host, Shape.Varying);
+            Assert.Equal("00", Open(reg, "W", FileOpenMode.Output));
+            for (int i = 0; i < 200; i++) Assert.Equal("00", Write(reg, "W", new string('A', 700), Shape.Varying));
+            reg.Close("W");
+            using (var file = File.OpenHandle(host, FileMode.Open, FileAccess.ReadWrite))
+                RandomAccess.Write(file, [0xFF, 0xFF, 0xFF, 0x7E], 50 * 704);
+            Assert.Equal("00", Open(reg, "W", FileOpenMode.Extend));
+            Assert.Equal("00", Write(reg, "W", new string('B', 700), Shape.Varying));
+            reg.Close("W");
+            Assert.Equal("00", reg.Status("W"));
+            Assert.Equal(201 * 704, new FileInfo(host).Length);
+            Assert.Equal("00", Open(reg, "W", FileOpenMode.Input));
+            for (int i = 0; i < 50; i++) Assert.Equal("00", FileHarness.ReadNext(reg, "W", out _));
+            Assert.Equal("30", FileHarness.ReadNext(reg, "W", out _));
+            reg.Close("W");
         }
         finally { FileHarness.TryDelete(host); }
     }

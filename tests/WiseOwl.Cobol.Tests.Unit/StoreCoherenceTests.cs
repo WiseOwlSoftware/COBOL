@@ -417,9 +417,9 @@ public sealed class StoreCoherenceTests
     }
 
     /// <summary>Another run unit, D, over <paramref name="host"/>: it opens I-O, completes a WRITE of record 3 when it
-    /// <paramref name="writes"/> (page 2 names it) and dies before its CLOSE; page 2 is then torn. Its committed meta C is its OPEN's fence:
+    /// <paramref name="writes"/> (page 2 names it) and dies before its CLOSE; page 2 is then torn when <paramref name="tearPage2"/>. Its committed meta C is its OPEN's fence:
     /// records 1 and 2.</summary>
-    private static void DieOverTheFile(string host, FileOrg org, bool writes)
+    internal static void DieOverTheFile(string host, FileOrg org, bool writes, bool tearPage2 = true)
     {
         var d = new FileRegistry();
         Register(d, "D", host, org);
@@ -431,7 +431,7 @@ public sealed class StoreCoherenceTests
         if (writes) Assert.Equal("00", Write(d, "D", org, 3, "CCCC"));
         dying!.DieAfter = dying.Writes;   // the process dies here: nothing it hands over afterwards lands
         d.Close("D");                     // gives the dead run unit's handle back (the operating environment would)
-        TearWorkMeta(host);
+        if (tearPage2) TearWorkMeta(host);
     }
 
     /// <summary>The READER is the entry, not the store (2.2.1.7). Run unit A has A1 I-O and A2
