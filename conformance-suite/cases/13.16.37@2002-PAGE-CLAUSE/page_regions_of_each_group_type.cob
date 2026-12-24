@@ -1,9 +1,9 @@
       *>--- conformance-case
       *> id: page_regions_of_each_group_type
-      *> rules: [2002-FMT-13.16.37.1, 2002-SR-13.16.37.2-2,
-      *>    2002-SR-13.16.37.2-3,
+      *> rules: [GR-13.18.39.4-2, 2002-FMT-13.16.37.1,
+      *>    2002-SR-13.16.37.2-2, 2002-SR-13.16.37.2-3,
       *>    2002-GR-13.16.37.3-2]
-      *> accept: [2002]
+      *> accept: {from: 2002}
       *> requires: [A.1-159]
       *> source-format: fixed
       *>---
@@ -31,6 +31,8 @@
       *> Fails if a phrase is not read, if a control heading or a
       *> detail runs into the region below its own, or if S is
       *> divided into pages.
+      *> §2023:13.18.39.4 GR2 keeps the rule. Fails if a group is
+      *> printed outside its region.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PGREGN.
        ENVIRONMENT DIVISION.

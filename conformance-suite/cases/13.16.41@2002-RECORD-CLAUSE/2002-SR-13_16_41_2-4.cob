@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-13_16_41_2-4
-      *> rules: [2002-SR-13.16.41.2-4]
-      *> accept: [2002, 2014]
+      *> rules: [SR-13.18.43.3-5, 2002-SR-13.16.41.2-4]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:13.16.41.2 SR4 (RECORD clause). An output test: the
@@ -13,6 +13,8 @@
       *> numeric item (PIC 99). It must be MOVEd to a numeric-edited
       *> item and that item DISPLAYed. FROM 5 TO 20 keeps SR4; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:13.18.43.3 SR5: 20 is greater than 5. Fails if the range
+      *> is refused or 8, a size within it, is not kept.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RECVAR.
        ENVIRONMENT DIVISION.

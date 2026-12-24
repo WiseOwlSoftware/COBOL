@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-13_16_42_2-14-legal
-      *> rules: [2002-SR-13.16.42.2-14]
-      *> accept: [2002, 2014]
+      *> rules: [SR-13.18.44.3-14, 2002-SR-13.16.42.2-14]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:13.16.42.2 SR14 (REDEFINES clause). An output test: the
@@ -9,6 +9,9 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:13.18.44.3 SR14: data-name-2 is alphanumeric, and a group
+      *> that is not strongly typed. Fails if it is refused or does not
+      *> share its storage.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RDEF14.
        DATA DIVISION.

@@ -1,0 +1,106 @@
+      *>--- conformance-case
+      *> id: suite23_locale_picture_every_pair
+      *> rules: [GR-13.18.40.4-18, GR-13.18.40.5-9, GR-13.18.40.5-12,
+      *>    SR-13.18.40.6-T11.1, SR-13.18.40.6-p10]
+      *> accept: {from: 2023}
+      *> requires: [A.4.9]
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2023:13.18.40.6 p10 and Table 11: a symbol may precede
+      *> another in a format 2 picture where the table has an x. Every
+      *> x is used: 9 after 9, cs, ., + and Z (A to E, row 1 of the
+      *> table); cs after + (F); . after 9, cs, + and Z (C, G, H, I);
+      *> Z after cs, ., + and Z (J, K, L, M).
+      *> §2023:13.18.40.5 GR9 and GR12: the currency symbol, the
+      *> decimal separator and the grouping separator are those of
+      *> LC_MONETARY in the current locale, whatever they are there.
+      *> NUMVAL-C and TEST-NUMVAL-C with LOCALE read the same category
+      *> of the same locale, so each edited form conforms
+      *> (TEST-NUMVAL-C returns 0) and has the value moved. The
+      *> values leave no zero to be suppressed.
+      *> §2023:13.18.40.4 GR18: 9 is a digit position (N: 1234567.89,
+      *> more digits than one group); . brings the decimal separator
+      *> and the decimals, without it they are lost (O); + brings the
+      *> sign, "If the symbol '+' is not specified, the item will be
+      *> unsigned" (P); Z shows a leading zero as a space (Q).
+      *> Fails if a pair is refused, a separator or a sign is not the
+      *> locale's, or a symbol has another meaning. A currency string
+      *> or grouping separator that is left out is not caught, since a
+      *> locale may have none.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. S23LPIC.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  A PIC 99 LOCALE SIZE 40 USAGE NATIONAL.
+       01  B PIC $9 LOCALE SIZE 40 USAGE NATIONAL.
+       01  C PIC 9.9 LOCALE SIZE 40 USAGE NATIONAL.
+       01  D PIC +9 LOCALE SIZE 40 USAGE NATIONAL.
+       01  E PIC Z9 LOCALE SIZE 40 USAGE NATIONAL.
+       01  F PIC +$9 LOCALE SIZE 40 USAGE NATIONAL.
+       01  G PIC $.99 LOCALE SIZE 40 USAGE NATIONAL.
+       01  H PIC +.99 LOCALE SIZE 40 USAGE NATIONAL.
+       01  I PIC Z.99 LOCALE SIZE 40 USAGE NATIONAL.
+       01  J PIC $Z9 LOCALE SIZE 40 USAGE NATIONAL.
+       01  K PIC .ZZ LOCALE SIZE 40 USAGE NATIONAL.
+       01  L PIC +Z9 LOCALE SIZE 40 USAGE NATIONAL.
+       01  M PIC ZZ9 LOCALE SIZE 40 USAGE NATIONAL.
+       01  N PIC +$9(7).99 LOCALE SIZE 40 USAGE NATIONAL.
+       01  O PIC 99 LOCALE SIZE 40 USAGE NATIONAL.
+       01  P PIC 99 LOCALE SIZE 40 USAGE NATIONAL.
+       01  Q PIC ZZ9 LOCALE SIZE 3 USAGE NATIONAL.
+       01  X PIC N(40).
+       01  V PIC S9(7)V99.
+       01  W PIC X.
+       01  BAD-COUNT PIC 99 VALUE 0.
+       PROCEDURE DIVISION.
+       MAIN-P.
+           MOVE 25 TO V.
+           MOVE V TO A. MOVE A TO X. MOVE "A" TO W. PERFORM CHECK-P.
+           MOVE V TO E. MOVE E TO X. MOVE "E" TO W. PERFORM CHECK-P.
+           MOVE V TO J. MOVE J TO X. MOVE "J" TO W. PERFORM CHECK-P.
+           MOVE -25 TO V.
+           MOVE V TO L. MOVE L TO X. MOVE "L" TO W. PERFORM CHECK-P.
+           MOVE 5 TO V.
+           MOVE V TO B. MOVE B TO X. MOVE "B" TO W. PERFORM CHECK-P.
+           MOVE V TO D. MOVE D TO X. MOVE "D" TO W. PERFORM CHECK-P.
+           MOVE -5 TO V.
+           MOVE V TO F. MOVE F TO X. MOVE "F" TO W. PERFORM CHECK-P.
+           MOVE 5.2 TO V.
+           MOVE V TO C. MOVE C TO X. MOVE "C" TO W. PERFORM CHECK-P.
+           MOVE 5.25 TO V.
+           MOVE V TO I. MOVE I TO X. MOVE "I" TO W. PERFORM CHECK-P.
+           MOVE .25 TO V.
+           MOVE V TO G. MOVE G TO X. MOVE "G" TO W. PERFORM CHECK-P.
+           MOVE V TO K. MOVE K TO X. MOVE "K" TO W. PERFORM CHECK-P.
+           MOVE -.25 TO V.
+           MOVE V TO H. MOVE H TO X. MOVE "H" TO W. PERFORM CHECK-P.
+           MOVE 125 TO V.
+           MOVE V TO M. MOVE M TO X. MOVE "M" TO W. PERFORM CHECK-P.
+           MOVE -1234567.89 TO V.
+           MOVE V TO N. MOVE N TO X. MOVE "N" TO W. PERFORM CHECK-P.
+           MOVE 12.89 TO O. MOVE O TO X. MOVE "O" TO W.
+           MOVE 12 TO V.
+           PERFORM CHECK-P.
+           MOVE -12 TO P. MOVE P TO X. MOVE "P" TO W.
+           PERFORM CHECK-P.
+           IF BAD-COUNT = 0
+               DISPLAY "SIXTEEN PICTURES CONFORM"
+           END-IF.
+           MOVE 5 TO Q.
+           IF Q (1:2) = N"  " AND Q (3:1) NOT = N" "
+               DISPLAY "LEADING ZEROS ARE SPACES"
+           ELSE
+               DISPLAY "LEADING ZEROS WRONG"
+           END-IF.
+           STOP RUN.
+       CHECK-P.
+           IF FUNCTION TEST-NUMVAL-C (X LOCALE) NOT = 0
+               DISPLAY W " DOES NOT CONFORM"
+               ADD 1 TO BAD-COUNT
+           ELSE
+               IF FUNCTION NUMVAL-C (X LOCALE) NOT = V
+                   DISPLAY W " HAS ANOTHER VALUE"
+                   ADD 1 TO BAD-COUNT
+               END-IF
+           END-IF.

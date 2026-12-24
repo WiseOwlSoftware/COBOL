@@ -17,7 +17,7 @@
       *> Fails if the condition is not raised, if it is raised at the
       *> width itself, if the ninth character is printed, or if the
       *> line is not printed at all.
-      >>TURN EC-REPORT-PAGE-WIDTH CHECKING ON
+       >>TURN EC-REPORT-PAGE-WIDTH CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S23PGWD.
        ENVIRONMENT DIVISION.
@@ -35,6 +35,7 @@
        FD  CHK.
        01  CHK-REC PIC X.
        WORKING-STORAGE SECTION.
+       01  W-ALL  PIC X VALUE "Y".
        01  W-ONE  PIC X VALUE "Y".
        01  WS-EOF PIC X VALUE "N".
        01  WS-I   PIC 99 VALUE 0.
@@ -42,7 +43,8 @@
        REPORT SECTION.
        RD  R-1 PAGE LIMIT IS 10 LINES 8 COLUMNS.
        01  DT TYPE DE LINE PLUS 1.
-           03  COLUMN 1 PIC X(6) VALUE "ABCDEF".
+           03  COLUMN PLUS 1 PIC X(6) VALUE "ABCDEF"
+               PRESENT WHEN W-ALL = "Y".
            03  COLUMN PLUS 1 PIC X(2) VALUE "GH"
                PRESENT WHEN W-ONE = "Y".
            03  COLUMN PLUS 1 PIC X(3) VALUE "XYZ"

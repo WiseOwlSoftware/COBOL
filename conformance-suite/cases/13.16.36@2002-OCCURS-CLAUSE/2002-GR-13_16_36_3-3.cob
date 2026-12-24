@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-13_16_36_3-3
-      *> rules: [2002-GR-13.16.36.3-3]
-      *> accept: [2002, 2014]
+      *> rules: [GR-13.18.38.4-3, 2002-GR-13.16.36.3-3]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:13.16.36.3 GR3 (OCCURS clause). An output test: the
@@ -9,6 +9,8 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from the confirmation pass's redraft (WEAK original) by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:13.18.38.4 GR3 keeps the rule. Fails if SORT does not
+      *> take the order of the KEY phrase or SEARCH ALL does not use it.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. KEYSRCH.
        DATA DIVISION.

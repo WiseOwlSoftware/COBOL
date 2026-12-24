@@ -7,6 +7,7 @@
 *>---
 *> 13.18.44.2: level-number [ entry-name-clause ] REDEFINES data-name-2. The entry name may be a data-name, FILLER or
 *> absent.
+*> Fails if FILLER or no entry-name is refused before REDEFINES.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. REDUNN.
 DATA DIVISION.

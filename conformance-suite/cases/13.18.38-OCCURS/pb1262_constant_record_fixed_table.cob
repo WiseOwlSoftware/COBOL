@@ -10,6 +10,7 @@
       *>   cite.py --check 13.18.38.3 "A format 2 OCCURS clause shall not be specified in any data item subordinate to a data item described with the CONSTANT RECORD clause" -> OK 19)
       *> Computed from the standard: 13.18.63.4 sets every occurrence of a table described with VALUE to that literal, so
       *> T(1) T(2) T(3) hold A and U holds BC; a CONSTANT RECORD reads as one alphanumeric group, "AAABC".
+      *> Fails if the format 1 table is refused under CONSTANT RECORD, or has another content.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1262OK.
        DATA DIVISION.
