@@ -39,18 +39,8 @@ internal sealed class ModuleStandIn
         public Dictionary<(string Name, string Signature), byte[]> Methods { get; } = [];
     }
 
-    private readonly IReadOnlySet<(string Namespace, string Name)> _deployed;
-
-    /// <summary>The stand-in <paramref name="id"/> for the assembly <paramref name="name"/>, with nothing in it. <paramref name="deployed"/> are the types that the assembly deployed
-    /// under the name does have, when it lacks others: a reference to one of them reaches the type itself, forwarded (ECMA-335 II.22.14) to the assembly
-    /// of the name and <see cref="DeployedVersion"/>.</summary>
-    public ModuleStandIn(int id, AssemblyName name, IReadOnlySet<(string Namespace, string Name)> deployed) => (_id, Name, _deployed) = (id, name, deployed);
-
-    /// <summary>Whether a reference to the deployed type <paramref name="name"/> reaches it through this stand-in.</summary>
-    public bool Forwards(string clrNamespace, string name) => _deployed.Contains((clrNamespace, name));
-
-    /// <summary>The version by which a stand-in names the deployed assembly it stands before. No module has it, so the CLR does not take the stand-in, which has the same name, for the assembly asked for.</summary>
-    public static readonly Version DeployedVersion = new(ushort.MaxValue - 1, 0, 0, 0);
+    /// <summary>The stand-in <paramref name="id"/> for the assembly <paramref name="name"/>, with nothing in it.</summary>
+    public ModuleStandIn(int id, AssemblyName name) => (_id, Name) = (id, name);
 
     /// <summary>The absent assembly's identity, as a module that names it states it.</summary>
     public AssemblyName Name { get; }
@@ -175,12 +165,6 @@ internal sealed class ModuleStandIn
         var bodies = new BlobBuilder();
         int body = new MethodBodyStreamEncoder(bodies).AddMethodBody(code);
 
-        if (_deployed.Count > 0)
-        {
-            var home = Assembly(new AssemblyName { Name = Name.Name, Version = DeployedVersion });
-            foreach (var (clrNamespace, name) in _deployed)
-                _metadata.AddExportedType(TypeForwarder, _metadata.GetOrAddString(clrNamespace), _metadata.GetOrAddString(name), home, 0);
-        }
         var noFields = MetadataTokens.FieldDefinitionHandle(1);
         _metadata.AddTypeDefinition(default, default, _metadata.GetOrAddString("<Module>"), default, noFields, MetadataTokens.MethodDefinitionHandle(1));
         int method = 1;
@@ -224,14 +208,12 @@ internal sealed class ModuleStandIn
         fixed (byte* start = signature) return new BlobReader(start + 1, signature.Length - 1).ReadCompressedInteger();
     }
 
-    private const TypeAttributes TypeForwarder = (TypeAttributes)0x00200000;   // ECMA-335 II.23.1.15, tdForwarder
-
     private static readonly Version NoVersion = new(0, 0, 0, 0);
 
     private bool IsAbsent(MetadataReader from, AssemblyReferenceHandle h) =>
         from.StringComparer.Equals(from.GetAssemblyReference(h).Name, Name.Name!, ignoreCase: true);
 
-    /// <summary>The absent module's type that <paramref name="h"/> names, declared on first sight, or null for a type of another module and for one the module deployed does have.</summary>
+    /// <summary>The absent module's type that <paramref name="h"/> names, declared on first sight, or null for a type of another module.</summary>
     private DeclaredType? TypeOf(MetadataReader from, TypeReferenceHandle h)
     {
         var type = from.GetTypeReference(h);
@@ -241,8 +223,7 @@ internal sealed class ModuleStandIn
             if (TypeOf(from, (TypeReferenceHandle)type.ResolutionScope) is not { } outer) return null;
             encloser = outer.Row;
         }
-        else if (type.ResolutionScope.Kind != HandleKind.AssemblyReference || !IsAbsent(from, (AssemblyReferenceHandle)type.ResolutionScope)
-            || _deployed.Contains((from.GetString(type.Namespace), from.GetString(type.Name))))
+        else if (type.ResolutionScope.Kind != HandleKind.AssemblyReference || !IsAbsent(from, (AssemblyReferenceHandle)type.ResolutionScope))
             return null;
         var key = (encloser, from.GetString(type.Namespace), from.GetString(type.Name));
         if (!_byName.TryGetValue(key, out var declared))

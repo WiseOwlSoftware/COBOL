@@ -72,9 +72,14 @@ A program can run without an assembly it takes a class from. It runs until a sta
 the class, or of a class that inherits from it; that statement raises EC-OO-METHOD, which a USE procedure can handle when checking
 for it is on. With checking off, the run unit ends at the statement with a message that names the assembly, and so it does at a
 SET statement that names the class, which has no exception condition for it. The same happens when the assembly is there but its
-file is damaged, or when it was compiled again and no longer has the class or the method as your program was compiled to use it: the
-method is gone or takes or returns items of another description, the class no longer inherits from a class or implements an interface
-your program uses it by, or its superclass has become FINAL. Statements that do not need what changed run as before. Recompile the
+file is damaged, or when it was compiled again and no longer has the method as your program was compiled to use it: the method is gone,
+or takes or returns items of another description. A method that has moved to another class of the inheritance chain is found where it is now.
+Statements that do not need what changed run as before.
+
+An assembly that was compiled again can differ in ways for which there is no exception condition. When a class no longer inherits from a class or
+implements an interface that your program uses it by, the run unit ends at the statement that uses it so. When the class itself is gone, or cannot be loaded because
+its superclass or a method it overrides has become FINAL or an interface it implements has another method, a program that names it ends the run unit before the first of its statements;
+when a CALL activates the program, the CALL raises EC-PROGRAM-NOT-FOUND. In each case the message names the class and its assembly. Recompile the
 program to use the new version.
 
 A specifier that names a definition that follows the REPOSITORY paragraph in the same compilation group is not
