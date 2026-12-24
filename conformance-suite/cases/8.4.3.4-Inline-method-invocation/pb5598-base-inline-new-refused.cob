@@ -1,12 +1,13 @@
 *>--- conformance-case
 *> id: pb5598-base-inline-new-refused
-*> rules: [2002-SR-8.4.2.9.2-5, 2002-GR-13.16.40.3-1]
+*> rules: [2014-SR-8.4.2.4.2-4, SR-8.4.3.4.3-4]
 *> source-format: free
 *> portable: unverified
 *>---
 *> kb/Work PB5598 - the twin of pb5598-base-inline-new-2002:
 *> from 2014 the ACTIVE-CLASS ban on an inline invocation's
-*> returning item (2023 8.4.3.4.3 SR4) refuses BASE's New inline.
+*> returning item (§2014:8.4.2.4.2 SR4, §2023:8.4.3.4.3 SR4)
+*> refuses BASE's New inline.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. PB5598R.
 ENVIRONMENT DIVISION.

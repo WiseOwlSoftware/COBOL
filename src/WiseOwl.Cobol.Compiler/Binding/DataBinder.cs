@@ -3139,7 +3139,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // The 2023 introduction gate is VersionConformancePass (recognition-based, so it sees both spellings).
 
         // Edition gating (the four-compilers rule): a fixed-point picture's digit positions are capped at 18 by
-        // COBOL-85 and 31 by 2002+ (ISO §2023:8.3.3.3.2 / §2023:13.18.40) — reject, never silently mis-store.
+        // COBOL-85 and 31 by 2002+ (ISO §2023:13.18.40.3 SR14) — reject, never silently mis-store.
         // §2023:13.18.40.3 SR14: the 1–31 (18 pre-2002) cap is measured against DIGIT POSITIONS, not just the '9' count —
         // a numeric-edited Z(11)9(8) is 19 positions and Z(35) is 35 (Digits=0), both of which the old '9'-only
         // Digits check let slip past. DigitPositions == Digits for pure-numeric-without-P, so no regression. (CA33.)

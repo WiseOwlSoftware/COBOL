@@ -23,7 +23,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// text (assigned, unassigned and noncharacter code points alike take explicit or implicit weights), so the one
 /// case in which "*the locale does not define a collating sequence for all characters of the operands*" is an
 /// operand that is not well-formed — an unpaired surrogate. That sets EC-LOCALE-INCOMPATIBLE (fatal, §2023:14.6.13.1.6);
-/// the comparison still returns a deterministic order.</para>
+/// the comparison still returns a deterministic order. The published statement of L6, L7 and L11 is docs/conformance/4/LOCALE.md.</para>
 /// <para><b>⚖ DETERMINATION L11:</b> the algorithm "associated with LC_COLLATE" is the CLDR default for the locale —
 /// the locale's tailoring over the root table at TERTIARY strength with NON-IGNORABLE variables (case and accents
 /// distinguish; punctuation weighs at level 1), the order ICU/CLDR give <c>strcoll</c>-style comparison. The four-level

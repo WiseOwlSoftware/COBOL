@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: pb5200_use_mode_of_open_refused_closed_with_lock_38
-      *> rules: [1985-GR-VII.4.3.4-26, 2014-GR-14.9.45.3-6]
-      *> accept: [85, 2014]
+      *> rules: [1985-GR-VII.4.3.4-26,
+      *>    2002-GR-9.1.12.5-6, 2002-GR-14.8.45.3-6,
+      *>    2014-GR-9.1.12.5-6, 2014-GR-14.9.45.3-6]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---
@@ -11,6 +13,9 @@
       *> AFTER EXCEPTION procedure is executed"). §1985:VII.4.6.4 GR5 c) and b) make the OUTPUT and INPUT procedures
       *> applicable to a file "in the process of being opened" in that mode, so each refused OPEN runs the procedure
       *> of ITS mode, after the status is set (§1985:VII.4.3.4 GR26a.
+      *> 2002 and 2014 state the same: §2002:9.1.12.5 GR6 and §2014:9.1.12.5 GR6 "I-O status = 38. A permanent error exists
+      *> because an OPEN statement is attempted on a file connector previously closed with lock", and §2002:14.8.45.3 GR6 b)
+      *> and c) and §2014:14.9.45.3 GR6 b) and c) run the procedure of the mode the file is "in the process of being opened" in.
       *> DERIVATION -- every expected line follows from the rules, nothing from the compiler:
       *>  - OPEN OUTPUT of an absent file creates it (status 00); WRITE 00; CLOSE WITH LOCK 00.
       *>  - OPEN OUTPUT: status 38, then the OUTPUT procedure: "USE OUTPUT 38", "OPEN OUTPUT 38".

@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb1365-turn-directive-trailing-word
-*> rules: [SR-7.3.3-3, SR-7.3.3-4, SR-7.3.3-6, FMT-7.3.25.2]
+*> rules: [SR-7.3.3-3, SR-7.3.3-4, SR-7.3.3-6, FMT-7.3.25.2,
+*>    2014-FMT-7.3.20.1]
 *> source-format: free
 *> portable: unverified
 *>---

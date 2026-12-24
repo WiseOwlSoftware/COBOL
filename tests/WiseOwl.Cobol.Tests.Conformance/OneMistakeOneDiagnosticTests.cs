@@ -210,6 +210,74 @@ public sealed class OneMistakeOneDiagnosticTests
         SingleError(source, edition, "COBOL2024");
     }
 
+    /// <summary>kb/Work PB8598: a fault in a description is the fault of the entry that writes it. "The effect of the SAME AS clause is as
+    /// though the data description identified by data-name-1 had been coded in place of the SAME AS clause" (§2002:13.16.47.3 GR1,
+    /// §2014:13.18.49.3 GR1, §2023:13.18.49.4 GR1), and its subject writes none of the clauses: the one report names S, wherever the entry
+    /// that copies S stands and through however many SAME AS clauses.</summary>
+    [Theory]
+    [InlineData(2023, "COBOL1566", "01  S PIC S9(4) USAGE PACKED-DECIMAL WITH NO SIGN.")]
+    [InlineData(2002, "COBOL0881", "01  S.")]
+    [InlineData(2014, "COBOL0881", "01  S.")]
+    [InlineData(2023, "COBOL0881", "01  S.")]
+    [InlineData(2002, "COBOL2405", "01  S PIC X(3) BLANK WHEN ZERO.")]
+    [InlineData(2023, "COBOL2405", "01  S PIC X(3) BLANK WHEN ZERO.")]
+    [InlineData(2002, "COBOL2405", "01  S PIC 9(3) JUSTIFIED.")]
+    [InlineData(2023, "COBOL2405", "01  S PIC 9(3) JUSTIFIED.")]
+    [InlineData(2002, "COBOL1942", "01  S PIC X(3) ALIGNED.")]
+    [InlineData(2023, "COBOL1942", "01  S PIC X(3) ALIGNED.")]
+    [InlineData(2002, "COBOL2403", "01  S JUSTIFIED. 05  M PIC X(3).")]
+    [InlineData(2023, "COBOL2403", "01  S JUSTIFIED. 05  M PIC X(3).")]
+    [InlineData(2002, "COBOL0881", "01  S. 05  M USAGE NATIONAL PIC X(3).")]
+    [InlineData(2002, "COBOL1724", "01  S USAGE POINTER. 05  M.")]
+    [InlineData(2014, "COBOL1724", "01  S USAGE POINTER. 05  M.")]
+    [InlineData(2023, "COBOL1724", "01  S USAGE POINTER. 05  M.")]
+    [InlineData(2002, "COBOL0900", "01  S USAGE FLOAT-BINARY-32.")]
+    [InlineData(2014, "COBOL0900", "01  S SYNCHRONIZED. 05  M PIC 9(3).")]
+    public void AFaultOfTheEntrySameAsNames_IsReportedAtThatEntryAlone(int edition, string code, string entries)
+    {
+        string source = $"""
+                   IDENTIFICATION DIVISION.
+                   PROGRAM-ID. SAMEZ.
+                   DATA DIVISION.
+                   WORKING-STORAGE SECTION.
+                   {entries.Replace(". 05", ".\n           05", StringComparison.Ordinal)}
+                   01  Z SAME AS S.
+                   01  G.
+                       03  Y SAME AS S.
+                       03  X SAME AS Y.
+                   PROCEDURE DIVISION.
+                       STOP RUN.
+            """;
+        if (entries.Contains(" 05 ", StringComparison.Ordinal))   // SR7: data-name-1 is an elementary item or a level 1 group
+            source = source.Replace("03  X SAME AS Y", "03  X SAME AS Z", StringComparison.Ordinal);
+        string error = SingleError(source, edition, code);
+        Assert.Matches("'[SM]'", error);
+    }
+
+    /// <summary>A fault of PLACEMENT is the copying entry's own. S is an elementary pointer at level 1, which the USAGE clause permits; Y takes
+    /// its description at level 3 of an ordinary group, where §2002:13.16.58.2 SR13, §2014:13.18.60.2 SR14 and §2023:13.18.60.3 SR14 do
+    /// not, so Y alone is reported.</summary>
+    [Theory]
+    [InlineData(2002)]
+    [InlineData(2014)]
+    [InlineData(2023)]
+    public void APlacementFaultOfASameAsSubject_IsReportedAtTheSubject(int edition)
+    {
+        const string source = """
+                   IDENTIFICATION DIVISION.
+                   PROGRAM-ID. SAMEP.
+                   DATA DIVISION.
+                   WORKING-STORAGE SECTION.
+                   01  S USAGE POINTER.
+                   01  Z SAME AS S.
+                   01  G.
+                       03  Y SAME AS S.
+                   PROCEDURE DIVISION.
+                       STOP RUN.
+            """;
+        Assert.Contains("'Y'", SingleError(source, edition, "COBOL1724"), StringComparison.Ordinal);
+    }
+
     // ── kb/Work PB7363: the exception-name window is asked only where the EC model exists ───────────────────────
 
     /// <summary>COBOL-85 has no exception condition model: USE AFTER EXCEPTION CONDITION is the construct the edition lacks

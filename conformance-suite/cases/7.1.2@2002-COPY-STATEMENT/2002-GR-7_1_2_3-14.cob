@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-7_1_2_3-14
-      *> rules: [2002-GR-7.1.2.3-14]
+      *> rules: [2002-GR-7.1.2.3-14,
+      *>    2014-GR-7.2.2.3-13]
       *> accept: [2002, 2014]
       *> files: [LIB1.cpy, LIB2.cpy, LIB3.cpy, LIB4.cpy, LIB5.cpy]
       *> source-format: fixed

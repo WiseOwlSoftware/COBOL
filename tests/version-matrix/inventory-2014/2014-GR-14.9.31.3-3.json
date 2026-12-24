@@ -3,6 +3,6 @@
  "rule-digest": "7ccd6ea918c9",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Lowering/EmitterState.cs#ResumeTransferNode",
- "test-ref": "conformance:cases/14.9.31@2014-RESUME-statement/2014-GR-14_9_31_3-3; conformance:cases/14.9.33-RESUME/pb1148_resume_at_paragraph_after_perform_exit; conformance:cases/14.8.31@2002-RESUME-STATEMENT/2002-GR-14_8_31_3-3",
+ "test-ref": "conformance:cases/14.9.31@2014-RESUME-statement/2014-GR-14_9_31_3-3; conformance:cases/14.9.33-RESUME/pb1148_resume_at_paragraph_after_perform_exit; conformance:cases/14.8.31@2002-RESUME-STATEMENT/2002-GR-14_8_31_3-3; conformance:cases/14.9.33-RESUME/pb4546_resume_next_statement",
  "notes": "§2014:14.9.31.3 GR3. RESUME AT procedure-name-1 transfers to it as GO TO does. Arms: a nondeclarative section: this case; a paragraph and leaving a PERFORM: pb1148_resume_at_paragraph_after_perform_exit, 2002-GR-14_8_31_3-3."
 }
