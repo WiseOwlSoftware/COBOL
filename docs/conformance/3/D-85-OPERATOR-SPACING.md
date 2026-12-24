@@ -29,4 +29,4 @@
   `conformance:cases/_unassigned/pb5989-unary-paren-refused-85`,
   `conformance:cases/_unassigned/pb5989-logop-not-before-paren-refused-85`,
   `conformance:cases/_unassigned/pb5989-relop-word-paren-refused-85` and
-  `conformance:cases/_unassigned/pb2017_arithmetic_operator_spacing`.
+  `conformance:cases/8.7-Operators/pb2017_arithmetic_operator_spacing`.
