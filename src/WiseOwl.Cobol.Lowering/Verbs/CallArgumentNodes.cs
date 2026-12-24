@@ -641,24 +641,27 @@ internal sealed partial class CallEmitter
     /// §2023:8.4.3.3.4 GR6, never the group arm), a bit or national group's ELEMENTARY value (§2023:14.8.2.1 NOTE: "A bit group or national group is treated as an elementary
     /// item"), a group's FULL storage image — not its operand value, and not an occurs-depending group's current extent: a BY REFERENCE formal "occupies the same storage area as
     /// the argument" (§2023:14.2.3 GR8) — an image-carried numeric leaf's storage bytes (GR9 moves the argument "without conversion"), and otherwise the item's operand text.
-    /// <see cref="BoundaryStore"/> is its mirror, arm for arm.</summary>
-    internal EmitExpr BoundaryImage(Place p)
+    /// <see cref="BoundaryStore"/> is its mirror, arm for arm.
+    /// <para>⛔ A CROSSING BY REFERENCE REFERENCES NO CONTENT. An identifier is a sending operand of the CALL only where BY REFERENCE is neither specified nor implied (§2023:14.9.4.3
+    /// SR4), so <paramref name="sending"/> checks nothing here (§2023:14.6.13.2 GR1) and content that is not valid reaches the formal as it stands: the activated element's class
+    /// condition is what tells it. <see cref="ContentImage"/> passes the ordinary reference.</para></summary>
+    internal EmitExpr BoundaryImage(Place p, SendingRef sending = SendingRef.NotReferenced)
     {
         var tree = Tree;
         var b = tree.Builder;
         var places = tree.Places;
-        if (p is RefModPlace slice) return new OperandCharacters(num).FieldImage(slice);
+        if (p is RefModPlace slice) return new OperandCharacters(num).FieldImage(slice, sending: sending);
         if (IsAsIfGroupCrossing(p)) return places.SendingGroupValue(FullAllocation(p));
         if (p.Item.IsGroup) return places.GroupImage(p, transfer: false);
         if (IsImageCarriedNumeric(p)) return tree.Places.Read(p);
-        return new OperandCharacters(num).FieldImage(p);
+        return new OperandCharacters(num).FieldImage(p, sending: sending);
     }
 
     /// <summary>⛔ THE BY CONTENT READ of a character-image argument — <see cref="BoundaryImage"/>, except that an OCCURS DEPENDING group sends only its current extent
     /// (§2023:14.8.2.2: "For an occurs-depending group item passed by content, the length of the argument is determined by the rules of the OCCURS clause for a sending data item").</summary>
     internal EmitExpr ContentImage(Place p)
     {
-        if (p is not OdoGroupPlace) return BoundaryImage(p);
+        if (p is not OdoGroupPlace) return BoundaryImage(p, SendingRef.Normal);
         return Tree.Places.SendingGroupValue(p);
     }
 

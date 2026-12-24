@@ -73,6 +73,44 @@ the program instead with a RESUME statement (the standard notes this might not b
 With `RESUME NEXT STATEMENT` the statement that raised the condition is abandoned, the program prints `after`, and the
 run unit ends normally. RESUME is the optional module of Annex A.4.12, which WiseOwl COBOL claims.
 
+## Test the content of an item in an EVALUATE
+
+With checking for `EC-DATA-INCOMPATIBLE` on, a class condition is the safe way to ask whether an item holds valid content:
+it raises nothing, whatever the item holds (section 14.6.13.2). In an EVALUATE statement the protection depends on how the
+other WHEN phrases are written. Take `W`, a numeric item that holds the characters `12A`:
+
+```cobol
+       >>TURN EC-DATA-INCOMPATIBLE CHECKING ON
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EVALW.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 WX PIC X(3) VALUE "12A".
+       01 W REDEFINES WX PIC 9(3).
+       PROCEDURE DIVISION.
+           EVALUATE W
+             WHEN NOT NUMERIC DISPLAY "not numeric"
+             WHEN = 5 DISPLAY "five"
+           END-EVALUATE
+           STOP RUN.
+```
+
+This program prints `not numeric`. Write `WHEN 5` in place of `WHEN = 5` and the statement raises
+`EC-DATA-INCOMPATIBLE` before it looks at any WHEN phrase:
+
+| Written | With `W` not numeric |
+|---|---|
+| `WHEN NOT NUMERIC` … `WHEN = 5` | prints `not numeric` |
+| `WHEN NOT NUMERIC` … `WHEN 5` | raises the condition |
+| `IF W NOT NUMERIC` … `ELSE EVALUATE W WHEN 5` … | the IF decides, and the EVALUATE is not executed |
+
+The reason is in the standard. An object that starts with a relational operator, a class or a sign, such as `= 5` or
+`NOT NUMERIC`, makes the pair a condition of its own (section 14.9.13.3, rule 8), so the item is referred to when that
+condition is evaluated. For any other object, such as `5`, `A-FIELD` or `1 THRU 9`, the statement assigns the subject its
+value at the beginning (section 14.9.13.4, rule 3), and one such object is enough. The same holds for a boolean item and
+`BOOLEAN`, and for part of an item, such as `W-FLAGS(2:2)`. The conformance statement's entry
+D-EVALUATE-SUBJECT-REFERENCE gives the whole rule.
+
 ## Exceptions and a .NET host
 
 A program called from a .NET host that raises an exception condition no declarative handles ends its run unit, and the
