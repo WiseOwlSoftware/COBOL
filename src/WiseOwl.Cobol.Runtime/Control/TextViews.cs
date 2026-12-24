@@ -13,6 +13,26 @@ internal sealed record AnyLengthView(ManagedPointer<string> Base);
 /// <summary>A dynamic-length view (<see cref="TextViews.Dynamic"/>): the full string, stores truncated at <see cref="Limit"/>.</summary>
 internal sealed record DynamicView(ManagedPointer<string> Base, int Limit);
 
+/// <summary>The <paramref name="Width"/> positions of a view of <paramref name="Cell"/>: characters from 1-based <paramref name="View"/>, or, where <paramref name="National"/>,
+/// national positions from the zero-based byte <paramref name="View"/> (<see cref="CharacterArea.NationalWindow"/>).</summary>
+internal sealed record CellCharacters(StorageCell Cell, int View, int Width, bool National)
+{
+    public string Slice(Occurrence leftmost, Occurrence length, bool allowZeroLength) => National
+        ? Cell.NationalSlice(View, Width, leftmost, length, allowZeroLength) : Cell.Slice(View, Width, leftmost, length, allowZeroLength);
+
+    public void StoreSlice(Occurrence leftmost, Occurrence length, string? slice, char pad, bool allowZeroLength, bool repeat)
+    {
+        if (National) Cell.StoreNationalSlice(View, Width, leftmost, length, slice, pad, allowZeroLength, repeat);
+        else Cell.StoreSlice(View, Width, leftmost, length, slice, pad, allowZeroLength, repeat);
+    }
+
+    public void StringTransfer(int leftmost, int size, string? source, string? delimiter, ref long pointer, ref bool overflow)
+    {
+        if (National) Cell.NationalStringTransfer(View + NationalImage.BytesPerNational * (leftmost - 1), size, source, delimiter, ref pointer, ref overflow);
+        else Cell.StringTransfer(View + leftmost - 1, size, source, delimiter, ref pointer, ref overflow);
+    }
+}
+
 /// <summary>
 /// The ONE builder of the character views a BY REFERENCE formal reads its argument through (ISO §2023:14.2.3 GR8: the
 /// formal "operates as if" it occupies the argument's storage area; docs/INTERPROGRAM_DESIGN.md).
@@ -25,12 +45,15 @@ internal sealed record DynamicView(ManagedPointer<string> Base, int Limit);
 /// <c>Store(Store(B, w1), w)</c> = <c>Store(Trunc(B, min(a, w1)), w)</c>, and a store splices
 /// <c>min(w, a, w1, length of B)</c> characters into B; a window of a window is one window over B with
 /// <c>Trunc = min(a, w1)</c>.</para>
+/// <para>⛔ A SLICE OF A FORMAL COSTS THE SLICE. A view whose characters are a cell's (<see cref="ManagedPointer{T}.Characters"/>: the ordinary BY REFERENCE argument, whose
+/// storage is a cell) is read, stored and strung into there. Any other carrier composes its value and stores it back.</para>
 /// </summary>
-internal static class TextViews
+[GeneratedCodeCallable]
+public static class TextViews
 {
     /// <summary>The first <paramref name="width"/> characters of <paramref name="argument"/>'s storage (space padded) and
     /// a store that splices into them, collapsed over any window <paramref name="argument"/> already is.</summary>
-    public static ManagedPointer<string> Window(ManagedPointer<string> argument, int width)
+    internal static ManagedPointer<string> Window(ManagedPointer<string> argument, int width)
     {
         var (b, a) = argument.ViewTag is TextWindow t ? (t.Base, Math.Min(t.Trunc, t.Width)) : (argument, int.MaxValue);
         return ManagedPointer<string>.OverView(
@@ -44,28 +67,66 @@ internal static class TextViews
                 string? s = b.Value;
                 b.Value = CobolString.WindowInto(s, 1, Math.Min(Math.Min(width, a), s?.Length ?? width), v);
             },
-            new TextWindow(b, a, width));
+            new TextWindow(b, a, width),
+            // a formal wider than what it sees is spaces past it, which no cell holds
+            b.Characters is { } c && width <= Math.Min(a, c.Width) ? c with { Width = width } : null);
     }
 
     /// <summary>The ANY LENGTH view (§2023:13.18.2.4 GR1): the full string, every store re-fitted to its length. A window and
     /// an ANY LENGTH view already show a fixed-length string and re-fit stores to it, so the view over either is
     /// that carrier itself.</summary>
-    public static ManagedPointer<string> AnyLength(ManagedPointer<string> argument) =>
+    internal static ManagedPointer<string> AnyLength(ManagedPointer<string> argument) =>
         argument.ViewTag is TextWindow or AnyLengthView
             ? argument
             : ManagedPointer<string>.OverView(
                 () => argument.Value ?? "",
                 v => argument.Value = CobolString.Store(v, argument.Value?.Length ?? 0),
-                new AnyLengthView(argument));
+                new AnyLengthView(argument), argument.Characters);
 
     /// <summary>The dynamic-length view (§2023:13.18.19; §2023:8.5.1.10.4): the full string, stores truncated at
     /// <paramref name="limit"/>; over another dynamic view the limits compose by their minimum.</summary>
-    public static ManagedPointer<string> Dynamic(ManagedPointer<string> argument, int limit)
+    internal static ManagedPointer<string> Dynamic(ManagedPointer<string> argument, int limit)
     {
         var (b, l) = argument.ViewTag is DynamicView d ? (d.Base, Math.Min(d.Limit, limit)) : (argument, limit);
         return ManagedPointer<string>.OverView(
             () => b.Value ?? "",
             v => b.Value = CobolDynString.Store(v, l),
             new DynamicView(b, l));
+    }
+
+    /// <summary>The reference-modified part of the formal <paramref name="formal"/> carries (<see cref="CobolString.RefMod"/>; ISO §2023:8.4.3.3.4 GR5).</summary>
+    [GeneratedCodeCallable]
+    public static string Slice(ManagedPointer<string> formal, Occurrence leftmost, Occurrence length, bool allowZeroLength) =>
+        formal.Characters is { } c ? c.Slice(leftmost, length, allowZeroLength)
+            : CobolString.RefMod(formal.Value, leftmost, length, allowZeroLength);
+
+    /// <summary>Store <paramref name="slice"/> into a reference-modified part of the formal (<see cref="CobolString.SpliceInto"/>).</summary>
+    [GeneratedCodeCallable]
+    public static void StoreSlice(ManagedPointer<string> formal, Occurrence leftmost, Occurrence length, string? slice, char pad, bool allowZeroLength, bool repeat)
+    {
+        if (formal.Characters is { } c) c.StoreSlice(leftmost, length, slice, pad, allowZeroLength, repeat);
+        else formal.Value = CobolString.SpliceInto(formal.Value, leftmost, length, slice, pad, allowZeroLength, repeat);
+    }
+
+    /// <summary>Where a reference-modified part of the formal, the receiver of a STRING, stands in it: its 1-based first position, and its <paramref name="size"/>.</summary>
+    [GeneratedCodeCallable]
+    public static int SliceAt(ManagedPointer<string> formal, Occurrence leftmost, Occurrence length, bool allowZeroLength, out int size)
+    {
+        (int start, size) = CobolString.SliceOf(leftmost, length, Positions(formal), allowZeroLength, "receiver");
+        return start + 1;
+    }
+
+    /// <summary>The number of positions of the formal: its description's, or, described ANY LENGTH, its argument's (ISO §2023:13.18.2.4 GR1).</summary>
+    [GeneratedCodeCallable]
+    public static int Positions(ManagedPointer<string> formal) => formal.Characters is { } c ? c.Width : formal.Value?.Length ?? 0;
+
+    /// <summary>Move one sending operand of a STRING into the <paramref name="size"/> positions of the formal from 1-based <paramref name="leftmost"/>
+    /// (<see cref="CobolStringOps.StringTransfer"/>).</summary>
+    [GeneratedCodeCallable]
+    public static void StringTransfer(ManagedPointer<string> formal, int leftmost, int size, string? source, string? delimiter, ref long pointer, ref bool overflow)
+    {
+        if (formal.Characters is { } c) { c.StringTransfer(leftmost, size, source, delimiter, ref pointer, ref overflow); return; }
+        var moved = CobolStringOps.Moved(size, source, delimiter, ref pointer, ref overflow, out int at);
+        if (!moved.IsEmpty) formal.Value = CobolString.Spliced(formal.Value, leftmost - 1 + at, moved);
     }
 }

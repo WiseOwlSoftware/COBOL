@@ -584,7 +584,7 @@ and EVERY other view is a **computed accessor (a C# property)** over it. Never t
   area keeps the string it is given. `StorageCell` wraps the same struct, so every window rule is written once.
   The struct holds a reference to its characters, so ⛔ **an area is never copied as a value**: a record's content crosses by
   its image or its leaves, and the tree checker refuses a load of an area (rule B24, `DESIGN-emit-tree.md`).
-  <br>**A long item stored into by reference modification has an area of its own.** `SliceStoredAreas` makes an elementary
+  <br>**A long item stored into by reference modification has an area of its own.** `PartwiseAreas` makes an elementary
   alphanumeric item of `LeastPositions` (100) or more positions that some statement stores a slice of the one member of a
   class, so the slice is stored in place (§2023:8.4.3.3.4 GR5: the slice is a subset of the item). The statements are read
   before they bind (`StorageClaimScan.SliceStores`), as for ADDRESS OF, because the storage form is settled before a place

@@ -51,6 +51,28 @@ public sealed class StorageCell
     public void StoreSlice(int view, int viewLength, Occurrence leftmost, Occurrence length, string? slice, char pad, bool allowZeroLength, bool repeat) =>
         _area.StoreSlice(view, viewLength, leftmost, length, slice, pad, allowZeroLength, repeat);
 
+    /// <summary>Where the reference-modified part of a view stands (<see cref="CharacterArea.SliceAt"/>).</summary>
+    [GeneratedCodeCallable]
+    public int SliceAt(int view, int viewLength, Occurrence leftmost, Occurrence length, bool allowZeroLength, out int size) =>
+        _area.SliceAt(view, viewLength, leftmost, length, allowZeroLength, out size);
+
+    /// <summary>Move one sending operand of a STRING into a view (<see cref="CharacterArea.StringTransfer"/>).</summary>
+    [GeneratedCodeCallable]
+    public void StringTransfer(int leftmost, int size, string? source, string? delimiter, ref long pointer, ref bool overflow) =>
+        _area.StringTransfer(leftmost, size, source, delimiter, ref pointer, ref overflow);
+
+    /// <summary>The carrier of a BY REFERENCE argument that is <paramref name="width"/> characters of this cell from 1-based <paramref name="view"/> (ISO §2023:14.2.3 GR8). It
+    /// knows the characters it is, so a slice of a formal over it is read and stored in the cell (<see cref="TextViews"/>).</summary>
+    [GeneratedCodeCallable]
+    public ManagedPointer<string> Carrier(int view, int width) =>
+        ManagedPointer<string>.OverView(() => Window(view, width), v => StoreWindow(view, width, v), null, new CellCharacters(this, view, width, National: false));
+
+    /// <summary><see cref="Carrier"/> of a view of <paramref name="positions"/> national positions from <paramref name="startByte"/>.</summary>
+    [GeneratedCodeCallable]
+    public ManagedPointer<string> NationalCarrier(int startByte, int positions) =>
+        ManagedPointer<string>.OverView(() => NationalWindow(startByte, positions), v => StoreNationalWindow(startByte, positions, v), null,
+            new CellCharacters(this, startByte, positions, National: true));
+
     /// <summary>The boolean positions of a bit view (<see cref="CharacterArea.BitWindow"/>).</summary>
     [GeneratedCodeCallable]
     public string BitWindow(int startBit, int count) => _area.BitWindow(startBit, count);
@@ -66,6 +88,26 @@ public sealed class StorageCell
     /// <summary>Store <paramref name="value"/> through a national view (<see cref="CharacterArea.StoreNationalWindow"/>).</summary>
     [GeneratedCodeCallable]
     public void StoreNationalWindow(int startByte, int positions, string value) => _area.StoreNationalWindow(startByte, positions, value);
+
+    /// <summary>The reference-modified part of a national view (<see cref="CharacterArea.NationalSlice"/>).</summary>
+    [GeneratedCodeCallable]
+    public string NationalSlice(int startByte, int positions, Occurrence leftmost, Occurrence length, bool allowZeroLength) =>
+        _area.NationalSlice(startByte, positions, leftmost, length, allowZeroLength);
+
+    /// <summary>Store <paramref name="slice"/> into a reference-modified part of a national view (<see cref="CharacterArea.StoreNationalSlice"/>).</summary>
+    [GeneratedCodeCallable]
+    public void StoreNationalSlice(int startByte, int positions, Occurrence leftmost, Occurrence length, string? slice, char pad, bool allowZeroLength, bool repeat) =>
+        _area.StoreNationalSlice(startByte, positions, leftmost, length, slice, pad, allowZeroLength, repeat);
+
+    /// <summary>Where the reference-modified part of a national view stands (<see cref="CharacterArea.NationalSliceAt"/>).</summary>
+    [GeneratedCodeCallable]
+    public int NationalSliceAt(int startByte, int positions, Occurrence leftmost, Occurrence length, bool allowZeroLength, out int size) =>
+        _area.NationalSliceAt(startByte, positions, leftmost, length, allowZeroLength, out size);
+
+    /// <summary>Move one sending operand of a STRING into a national view (<see cref="CharacterArea.NationalStringTransfer"/>).</summary>
+    [GeneratedCodeCallable]
+    public void NationalStringTransfer(int startByte, int size, string? source, string? delimiter, ref long pointer, ref bool overflow) =>
+        _area.NationalStringTransfer(startByte, size, source, delimiter, ref pointer, ref overflow);
 
     /// <summary>True for a cell obtained by ALLOCATE (ISO §2023:14.9.3) — the only cells FREE releases (§2023:14.9.15.4 GR1a).</summary>
     public bool Allocated;

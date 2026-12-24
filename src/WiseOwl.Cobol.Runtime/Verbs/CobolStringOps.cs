@@ -34,27 +34,35 @@ public static class CobolStringOps
     [GeneratedCodeCallable]
     public static void StringTransfer(char[] image, string? source, string? delimiter, ref long pointer, ref bool overflow)
     {
-        source ??= "";
-        if (overflow) return;                                        // GR8a — no further data is transferred
-
-        int take = source.Length;                                    // SIZE / no delimiter: the whole sender (GR3c)
-        if (delimiter is { Length: > 0 })
-        {
-            int cut = source.IndexOf(delimiter, StringComparison.Ordinal);
-            if (cut >= 0) take = cut;                                // GR3b — stop at, and exclude, the delimiter
-        }
-        for (int j = 0; j < take; j++)                               // GR7 — only referenced positions change
-        {
-            if (pointer < 1 || pointer > image.Length) { overflow = true; break; }   // GR8 — before each move
-            image[(int)pointer - 1] = source[j];
-            pointer++;                                               // GR6 — incremented per character moved
-        }
+        var moved = Moved(image.Length, source, delimiter, ref pointer, ref overflow, out int at);
+        moved.CopyTo(image.AsSpan(at));                              // GR7 — only referenced positions change
     }
 
-    /// <summary>Can a character of the next STRING sending operand be moved into <paramref name="image"/> (§2023:14.9.43.4 GR8)? False once the statement has overflowed, and
-    /// where <paramref name="pointer"/> is below 1 or past the receiver: GR8 a) then moves no further data, so the content of that operand is not referenced.</summary>
+    /// <summary>⛔ THE ONE RULE OF WHAT A STRING SENDING OPERAND MOVES, whatever holds the receiver: the characters of <paramref name="source"/> that go into a receiver of
+    /// <paramref name="size"/> positions, from the zero-based position <paramref name="at"/> on, with <paramref name="pointer"/> and <paramref name="overflow"/> advanced as
+    /// <see cref="StringTransfer"/> states.</summary>
+    internal static ReadOnlySpan<char> Moved(int size, string? source, string? delimiter, ref long pointer, ref bool overflow, out int at)
+    {
+        at = 0;
+        if (overflow) return default;                                // GR8a — no further data is transferred
+        ReadOnlySpan<char> moved = source;                           // SIZE / no delimiter: the whole sender (GR3c)
+        if (delimiter is { Length: > 0 })
+        {
+            int cut = moved.IndexOf(delimiter);
+            if (cut >= 0) moved = moved[..cut];                      // GR3b — stop at, and exclude, the delimiter
+        }
+        if (moved.IsEmpty) return default;                           // no character to move, so no check of the pointer (GR8)
+        if (pointer < 1 || pointer > size) { overflow = true; return default; }   // GR8 — before the first move
+        at = (int)pointer - 1;
+        if (moved.Length > size - at) { moved = moved[..(size - at)]; overflow = true; }   // GR8 — before the move past the last position
+        pointer += moved.Length;                                     // GR6 — incremented per character moved
+        return moved;
+    }
+
+    /// <summary>Can a character of the next STRING sending operand be moved into a receiver of <paramref name="size"/> positions (§2023:14.9.43.4 GR8)? False once the statement has
+    /// overflowed, and where <paramref name="pointer"/> is below 1 or past the receiver: GR8 a) then moves no further data, so the content of that operand is not referenced.</summary>
     [GeneratedCodeCallable]
-    public static bool StringAccepts(char[] image, long pointer, bool overflow) => !overflow && pointer >= 1 && pointer <= image.Length;
+    public static bool StringAccepts(int size, long pointer, bool overflow) => !overflow && pointer >= 1 && pointer <= size;
 
     /// <summary>
     /// Examine the UNSTRING sending field for ONE receiving area (§2023:14.9.48.4 GR11) starting at the 1-based
@@ -114,14 +122,7 @@ public static class CobolStringOps
         }
         else
         {
-            int best = -1, bestIdx = -1;
-            for (int d = 0; d < delimiters.Length; d++)
-            {
-                string del = delimiters[d];
-                if (del.Length == 0) continue;                       // GR9 — zero-length delimiter ignored
-                int found = source.IndexOf(del, pos, StringComparison.Ordinal);
-                if (found >= 0 && (best < 0 || found < best)) { best = found; bestIdx = d; }   // GR10 — earliest
-            }                                                        // wins; strict < keeps the first listed on a tie
+            var (best, bestIdx) = FirstDelimiter(source, delimiters, pos);
             if (best >= 0)
             {
                 extractLen = best - pos;
@@ -137,6 +138,33 @@ public static class CobolStringOps
         field = source.Substring(pos, extractLen);
         pointer = pos + extractLen + consumed + 1;                    // GR13 — per character examined, delimiters included
         return extractLen;                                            // GR11e / GR4 — delimiter characters excluded
+    }
+
+    /// <summary>The first occurrence of a delimiter in <paramref name="source"/> from <paramref name="from"/> on, and which one it is; at one position the first listed wins
+    /// (§2023:14.9.48.4 GR10), and a zero-length one never matches (GR9). −1 when none occurs. Each later delimiter is sought only up to where an earlier one was found, and
+    /// a window that doubles bounds the first, so one that is rare or absent does not cost every examination the rest of the sender.</summary>
+    private static (int Position, int Index) FirstDelimiter(string source, string[] delimiters, int from)
+    {
+        if (delimiters.Length == 1)
+        {
+            int only = source.IndexOf(delimiters[0], from, StringComparison.Ordinal);
+            return (only, only < 0 ? -1 : 0);
+        }
+        for (int window = 64; ; window *= 2)
+        {
+            bool whole = window <= 0 || window >= source.Length - from;   // the window reaches the end of the sender, or passed the largest int
+            int limit = whole ? source.Length - from : window;            // the positions a delimiter may start at
+            int best = -1, index = -1;
+            for (int d = 0; d < delimiters.Length; d++)
+            {
+                string delimiter = delimiters[d];
+                if (delimiter.Length == 0) continue;
+                int span = (int)Math.Min(source.Length - from, (long)limit + delimiter.Length - 1);
+                int found = source.AsSpan(from, span).IndexOf(delimiter);
+                if (found >= 0 && found < limit) { best = found; index = d; limit = found; }   // strictly earlier from here on: the first listed keeps a tie
+            }
+            if (best >= 0 || whole) return (best < 0 ? -1 : from + best, index);
+        }
     }
 
     /// <summary>
