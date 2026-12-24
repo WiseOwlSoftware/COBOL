@@ -350,9 +350,11 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
             {
                 var repChain = ReportOperandBinder.RepetitionChain(columns, ownOccurs, chain);
                 Operands.ScreenRepeatingOperandCount(valueOpsWritten, repChain, $"RD '{model.DisplayName}' entry '{entryName ?? "FILLER"}'",
-                    "VALUE", DiagnosticCatalog.ReportValueOperandCount, "ISO §2023:13.18.63.3 SR35");
+                    "VALUE", DiagnosticCatalog.ReportValueOperandCount,
+                    Edition.Edition.CiteRule("§1985:XIII.3.22.2", "§2023:13.18.63.3 SR35", y2002: "§2002:13.16.61.2 SR26", y2014: "§2014:13.18.63.2 SR29"));
                 Operands.ScreenRepeatingOperandCount(sourceOpsWritten, repChain, $"RD '{model.DisplayName}' entry '{entryName ?? "FILLER"}'",
-                    "SOURCE", DiagnosticCatalog.ReportSourceOperandCount, "ISO §2023:13.18.53.3 SR6");
+                    "SOURCE", DiagnosticCatalog.ReportSourceOperandCount,
+                    Edition.Edition.CiteRule("§1985:XIII.3.18.2", "§2023:13.18.53.3 SR6", y2002: "§2002:13.16.51.2 SR6", y2014: "§2014:13.18.53.2 SR6"));
             }
 
             // ISO §2023:13.18.60.3 SR2 — "If the USAGE clause is written in the data description entry for a group
@@ -478,10 +480,12 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
                     // implies only from an alphanumeric, boolean or national literal that is not zero-length.
                     if (sourceOpsWritten == 0 && sumClause is null)
                         Edition.Error(DiagnosticCatalog.ReportEntryClausePresence, $"RD '{model.DisplayName}': printable item at COLUMN {col} "
-                            + "has a VALUE clause but no PICTURE clause, and none is implied: the PICTURE clause may be "
+                            + "has a VALUE clause but no PICTURE clause, " + Edition.Edition.Choose("and the PICTURE clause is mandatory in every clause "
+                                + "combination permitted for the entry (", "and none is implied: the PICTURE clause may be "
                             + "omitted only when an alphanumeric, boolean or national literal that is not a zero-length "
                             + (valueRaws.Count > 1 ? "literal is specified in the VALUE clause, and every literal of a clause that has several is one of those and "
-                                + "all are of one class (" : "literal is specified in the VALUE clause (") + $"{Edition.Edition.CiteRule("§1985:XIII.3.9.3 SR11", "§2023:13.15.3 SR14", y2002: "§2002:13.13.2 SR14", y2014: "§2014:13.15.2 SR14")})");
+                                + "all are of one class (" : "literal is specified in the VALUE clause ("))
+                            + $"{Edition.Edition.CiteRule("§1985:XIII.3.9.3 SR11", "§2023:13.15.3 SR14", y2002: "§2002:13.13.2 SR14", y2014: "§2014:13.15.2 SR14")})");
                     chain.Add((level, ownCond, ReportOperandBinder.EntryRepetitions(columns, ownOccurs), entryName));
                     return;
                 }
@@ -771,8 +775,8 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
         {
             Edition.Error(DiagnosticCatalog.ReportOccursFormat3Rule, $"{where}: an OCCURS clause in a report group description "
                 + "entry is the report-writer format — OCCURS [integer-1 TO] integer-2 TIMES [DEPENDING ON "
-                + "data-name-1] [STEP integer-3]; the DYNAMIC, ASCENDING/DESCENDING KEY and INDEXED BY phrases "
-                + $"belong to formats 1, 2 and 4 ({Edition.Edition.CiteRuleFrom2002("§2002:13.16.36.1", "§2023:13.18.38.2", y2014: "§2014:13.18.38.1")})");
+                + $"data-name-1] [STEP integer-3]; the {Edition.Edition.Choose("", "DYNAMIC, ", y2002: "")}ASCENDING/DESCENDING KEY and INDEXED BY phrases "
+                + $"belong to {Edition.Edition.Choose("formats 1 and 2", "formats 1, 2 and 4", y2002: "formats 1 and 2")} ({Edition.Edition.CiteRuleFrom2002("§2002:13.16.36.1", "§2023:13.18.38.2", y2014: "§2014:13.18.38.1")})");
             return null;
         }
         // SR1a — "The OCCURS clause shall not be specified in a data description entry that … has a level-number

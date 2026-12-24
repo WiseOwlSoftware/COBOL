@@ -109,10 +109,12 @@ internal static class SortKeyAdmission
             return $"{verb} key '{name}' is of class message-tag, which has no ordering: a message-tag operand "
                 + "\"may be compared with another operand of class message-tag\" for equality only, and a sort key "
                 + "is ordered (ISO §2023:8.8.4.2.14; " + clause + ")";
+        if (cls is not null && !edition.HasClassNational)
+            return $"{verb} key '{name}' is of class {cls}, and the classes of COBOL-85 data are alphabetic, numeric and alphanumeric (§1985:IV.4.3.3)";
         if (cls is not null)
             return $"{verb} key '{name}' is of class {cls}: \"Key data items shall not be of "
                 + (rules == SortKeyRules.TableSort ? "class boolean, object, or pointer"
-                    : edition.Cite("the class boolean, message-tag, object, or pointer", "the class boolean, message-tag, object, or pointer",
+                    : edition.Choose("class boolean, object, or pointer", "the class boolean, message-tag, object, or pointer",
                         y2002: "class boolean, object, or pointer", y2014: "class boolean, object, or pointer"))
                 + $"\" ({clause} c))";
 
