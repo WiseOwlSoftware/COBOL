@@ -2,7 +2,7 @@
 *> id: pb9183_reset_on_final_in_the_final_footing
 *> rules: [SR-13.18.54.3-8, 2014-SR-13.18.54.2-8, 2002-SR-13.16.52.2-7, GR-13.18.54.4-2,
 *>    2014-GR-13.18.54.3-2, 2002-GR-13.16.52.3-2]
-*> accept: {from: 85}
+*> accept: {from: 2002}
 *> source-format: free
 *>---
 *> §2023:13.18.54.3 SR8 (§2014:13.18.54.2 SR8, §2002:13.16.52.2 SR7): "Data-name-3 or FINAL shall be an operand of the

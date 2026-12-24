@@ -4,6 +4,7 @@
 *>    2014-GR-14.6.12.2-3]
 *> accept: {from: 2014}
 *> source-format: free
+*> portable: unverified
 *>---
 *> §2023:14.6.13.2 (§2014:14.6.12.2): content that is not valid for a boolean or a numeric sending item sets EC-DATA-INCOMPATIBLE
 *> to exist when the item is referenced (rules 1 and 2), and a NaN in a standard floating-point one sets EC-DATA-NOT-FINITE (rule

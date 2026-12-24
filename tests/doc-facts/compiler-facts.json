@@ -40,6 +40,11 @@
   ],
   "dialectBehaviors": [
     {
+      "id": "active-class-goback-raising-agrees-on-factory",
+      "vcrRow": "7.159",
+      "changedIn": 2023
+    },
+    {
       "id": "active-class-raising-agrees-on-factory",
       "vcrRow": "7.135",
       "changedIn": 2014
