@@ -16,9 +16,8 @@
       *>   "Its length is not greater than the length of that record key."
       *>   Each form is ACCEPTED and positions:
       *>   SR6-PK   a) the prime key, KEY = "ABY003"          -> R3
-      *>   SR6-NK   a) the alternate key NK, KEY >= N"ABX000" -> R2
+      *>   SR6-NK   a) the alternate key NK, KEY = N"ABX002" -> R2
       *>   SR6-PK3  b) PK3 PIC X(3) at PK's leftmost, KEY = "ABY" -> R3
-      *>   SR6-NK2  b) NK2 PIC N(2) at NK's leftmost, KEY > N"AB" -> R4
       *> §2002:14.8.37.3 GR13 - with LENGTH, "If data-name-1 or record-key-
       *>   name-1 is of class alphanumeric, arithmetic-expression-1 is the
       *>   number of alphanumeric character positions; if ... of class

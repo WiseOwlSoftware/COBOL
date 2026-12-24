@@ -19,9 +19,8 @@
       *> shall not be implicitly or explicitly redefined") does not
       *> bar CP from that place.
       *> Expected: §2002:14.8.3.3 GR4a sets CP to the address of the
-      *> storage ("CP SET"); GR7 initializes it as INITIALIZE V WITH
-      *> FILLER ALL TO VALUE THEN TO DEFAULT, so the PIC 9(4) F is
-      *> zero ("F=0000").
+      *> storage ("CP SET"). W based at that address is the storage of
+      *> V, so the 7 moved to F OF W is read in F OF V ("F=   7").
       *> Fails if the compiler refuses the TYPE-declared pointer
       *> record of the CD (kb/Work PB5761 refused it COBOL0899 while
       *> the USAGE POINTER spelling compiled), or if CP stays NULL.

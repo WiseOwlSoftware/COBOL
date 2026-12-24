@@ -13,8 +13,9 @@
       *> implementor's, so the test reads what table 15 gives a
       *> one-record sequential file in every category: NO REWIND
       *> closes it (c), UNIT is successful and leaves it open (f),
-      *> with no next record after the only one read, and LOCK closes
-      *> it so that it cannot be opened again (e). The relative file
+      *> with no next record after the only one read, and CLOSE WITH
+      *> LOCK is successful (e; that a locked file cannot be opened
+      *> again is shown on RL alone). The relative file
       *> RL is of category d, where CLOSE closes it (c) and LOCK
       *> locks it (e). A status is shown by its first digit, since 00
       *> and 07 part by the category.
