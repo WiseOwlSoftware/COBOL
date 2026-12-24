@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.4.4]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.6.2.3.2: "Before data is placed in the initial state,
       *> the initial alphanumeric and national program collating

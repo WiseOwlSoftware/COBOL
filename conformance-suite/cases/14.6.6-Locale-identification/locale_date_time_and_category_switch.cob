@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.4.9]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.6.6 8): "For a LOCALE-DATE or LOCALE-TIME intrinsic
       *> function specifying a locale as an argument, category LC_TIME

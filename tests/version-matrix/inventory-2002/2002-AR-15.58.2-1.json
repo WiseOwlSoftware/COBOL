@@ -3,6 +3,6 @@
  "rule-digest": "3263f200ef1f",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules.Violation",
- "test-ref": "conformance:cases/15.58@2002-ORD-MAX-FUNCTION/2002-AR-15_58_2-1; conformance:cases/15.58@2002-ORD-MAX-FUNCTION/2002-AR-15_58_2-1-legal; conformance:cases/15.71.3-Argument-rules/ord-max-object-argument",
+ "test-ref": "conformance:cases/15.58@2002-ORD-MAX-FUNCTION/2002-AR-15_58_2-1; conformance:cases/15.58@2002-ORD-MAX-FUNCTION/2002-AR-15_58_2-1-legal; conformance:wiseowl/cases/15.71.3-Argument-rules/ord-max-object-argument",
  "notes": "§2002:15.58.2 AR1 \"shall not be of class boolean, object, or pointer, nor ... strongly-typed group item\". Refusal case 2002-AR-15_58_2-1 (sidecar refuse-at [2002], COBOL1627) is refused at --std 2002 on line 22 for both PIC 1 arguments, naming §2002:15.58.2 AR1; the legal control (numeric arguments incl. a table (ALL)) passes with its .out (R1=2 R2=4 R3=1). Violation's Polymorphic arm rejects when every candidate class is in Tables.PolymorphicExcluded; the strong-group test is the schema's NotStrongGroup predicate. Object, pointer and strong-group refusals were seen by the reader's probes (not re-run by me)."
 }

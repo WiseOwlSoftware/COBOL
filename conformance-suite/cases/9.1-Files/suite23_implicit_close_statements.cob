@@ -1,0 +1,176 @@
+*>--- conformance-case
+*> id: suite23_implicit_close_statements
+*> rules: [GR-9.1.4-p2]
+*> accept: {from: 2023}
+*> source-format: free
+*>---
+*> §2023:9.1.4: "A file connector is placed in an open mode by the execution of a successful OPEN statement
+*> that references the associated file-name. The OPEN statement also associates the file connector with a
+*> physical file. When a CLOSE statement references the associated file-name, the file connector is no longer
+*> associated with the physical file and the file connector is no longer in an open mode. In the following
+*> cases, the COBOL runtime system executes an implicit CLOSE statement without any optional phrases for a file
+*> connector that is in the open mode: ... For initial file connectors described in a program when a GOBACK or
+*> an EXIT PROGRAM statement is executed in a called program in which they are described. ... For file
+*> connectors in the program to which a CANCEL statement is executed or in any program contained in that
+*> program."
+*> S23IMPI and S23IMPX are initial programs that leave with GOBACK and with EXIT PROGRAM. S23IMPC leaves its
+*> file and the file of the program that it contains open and is canceled. Each is called twice, opens its
+*> file for output and writes the record of its argument: the second OPEN can be successful (00, and not 41)
+*> only if the implicit CLOSE was executed, and S23IMPR then reads the one record of the second call. The
+*> first line shows the explicit CLOSE between two OPEN statements of one connector.
+*> The two other cases show nothing to a program: the end of the run unit comes after its last statement,
+*> and when an object is deleted is not known (the NOTE of the rule).
+*> Fails if one of the implicit CLOSE statements is not executed: that program's second line shows 41.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. S23IMPL.
+ENVIRONMENT DIVISION.
+INPUT-OUTPUT SECTION.
+FILE-CONTROL.
+    SELECT F ASSIGN TO "S23IMPL.DAT" ORGANIZATION IS SEQUENTIAL FILE STATUS IS ST.
+DATA DIVISION.
+FILE SECTION.
+FD F.
+01 F-REC PIC X(3).
+WORKING-STORAGE SECTION.
+01 ST PIC XX VALUE "??".
+01 ARG-I1 PIC X(3) VALUE "I-1".
+01 ARG-I2 PIC X(3) VALUE "I-2".
+01 ARG-X1 PIC X(3) VALUE "X-1".
+01 ARG-X2 PIC X(3) VALUE "X-2".
+01 ARG-C1 PIC X(3) VALUE "C-1".
+01 ARG-C2 PIC X(3) VALUE "C-2".
+PROCEDURE DIVISION.
+MAIN-P.
+    OPEN OUTPUT F
+    CLOSE F
+    OPEN OUTPUT F
+    DISPLAY "CLOSE AND OPEN " ST
+    MOVE "X" TO F-REC
+    WRITE F-REC
+    CLOSE F
+    CALL "S23IMPI" USING ARG-I1
+    CALL "S23IMPI" USING ARG-I2
+    CALL "S23IMPX" USING ARG-X1
+    CALL "S23IMPX" USING ARG-X2
+    CALL "S23IMPC" USING ARG-C1
+    CANCEL "S23IMPC"
+    CALL "S23IMPC" USING ARG-C2
+    CANCEL "S23IMPC"
+    CALL "S23IMPR"
+    STOP RUN.
+END PROGRAM S23IMPL.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. S23IMPI IS INITIAL.
+ENVIRONMENT DIVISION.
+INPUT-OUTPUT SECTION.
+FILE-CONTROL.
+    SELECT F ASSIGN TO "S23IMPI.DAT" ORGANIZATION IS SEQUENTIAL FILE STATUS IS ST.
+DATA DIVISION.
+FILE SECTION.
+FD F.
+01 F-REC PIC X(3).
+WORKING-STORAGE SECTION.
+01 ST PIC XX VALUE "??".
+LINKAGE SECTION.
+01 ARG PIC X(3).
+PROCEDURE DIVISION USING ARG.
+MAIN-P.
+    OPEN OUTPUT F
+    DISPLAY "INITIAL, GOBACK " ARG " " ST
+    WRITE F-REC FROM ARG
+    GOBACK.
+END PROGRAM S23IMPI.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. S23IMPX IS INITIAL.
+ENVIRONMENT DIVISION.
+INPUT-OUTPUT SECTION.
+FILE-CONTROL.
+    SELECT F ASSIGN TO "S23IMPX.DAT" ORGANIZATION IS SEQUENTIAL FILE STATUS IS ST.
+DATA DIVISION.
+FILE SECTION.
+FD F.
+01 F-REC PIC X(3).
+WORKING-STORAGE SECTION.
+01 ST PIC XX VALUE "??".
+LINKAGE SECTION.
+01 ARG PIC X(3).
+PROCEDURE DIVISION USING ARG.
+MAIN-P.
+    OPEN OUTPUT F
+    DISPLAY "INITIAL, EXIT PROGRAM " ARG " " ST
+    WRITE F-REC FROM ARG
+    EXIT PROGRAM.
+END PROGRAM S23IMPX.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. S23IMPC.
+ENVIRONMENT DIVISION.
+INPUT-OUTPUT SECTION.
+FILE-CONTROL.
+    SELECT F ASSIGN TO "S23IMPC.DAT" ORGANIZATION IS SEQUENTIAL FILE STATUS IS ST.
+DATA DIVISION.
+FILE SECTION.
+FD F.
+01 F-REC PIC X(3).
+WORKING-STORAGE SECTION.
+01 ST PIC XX VALUE "??".
+LINKAGE SECTION.
+01 ARG PIC X(3).
+PROCEDURE DIVISION USING ARG.
+MAIN-P.
+    OPEN OUTPUT F
+    DISPLAY "CANCEL " ARG " " ST
+    WRITE F-REC FROM ARG
+    CALL "S23IMPD" USING ARG
+    GOBACK.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. S23IMPD.
+ENVIRONMENT DIVISION.
+INPUT-OUTPUT SECTION.
+FILE-CONTROL.
+    SELECT G ASSIGN TO "S23IMPD.DAT" ORGANIZATION IS SEQUENTIAL FILE STATUS IS ST.
+DATA DIVISION.
+FILE SECTION.
+FD G.
+01 G-REC PIC X(3).
+WORKING-STORAGE SECTION.
+01 ST PIC XX VALUE "??".
+LINKAGE SECTION.
+01 ARG PIC X(3).
+PROCEDURE DIVISION USING ARG.
+MAIN-P.
+    OPEN OUTPUT G
+    DISPLAY "CANCEL, CONTAINED " ARG " " ST
+    WRITE G-REC FROM ARG
+    GOBACK.
+END PROGRAM S23IMPD.
+END PROGRAM S23IMPC.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. S23IMPR.
+ENVIRONMENT DIVISION.
+INPUT-OUTPUT SECTION.
+FILE-CONTROL.
+    SELECT F1 ASSIGN TO "S23IMPI.DAT" ORGANIZATION IS SEQUENTIAL.
+    SELECT F2 ASSIGN TO "S23IMPX.DAT" ORGANIZATION IS SEQUENTIAL.
+    SELECT F3 ASSIGN TO "S23IMPC.DAT" ORGANIZATION IS SEQUENTIAL.
+    SELECT F4 ASSIGN TO "S23IMPD.DAT" ORGANIZATION IS SEQUENTIAL.
+DATA DIVISION.
+FILE SECTION.
+FD F1.
+01 R1 PIC X(3).
+FD F2.
+01 R2 PIC X(3).
+FD F3.
+01 R3 PIC X(3).
+FD F4.
+01 R4 PIC X(3).
+PROCEDURE DIVISION.
+MAIN-P.
+    OPEN INPUT F1 F2 F3 F4
+    READ F1 AT END MOVE "END" TO R1 END-READ
+    READ F2 AT END MOVE "END" TO R2 END-READ
+    READ F3 AT END MOVE "END" TO R3 END-READ
+    READ F4 AT END MOVE "END" TO R4 END-READ
+    DISPLAY "READ " R1 " " R2 " " R3 " " R4
+    CLOSE F1 F2 F3 F4
+    GOBACK.
+END PROGRAM S23IMPR.

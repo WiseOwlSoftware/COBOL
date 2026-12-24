@@ -3,7 +3,6 @@
       *> rules: [GR-14.6.2.2-p2]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.6.2.2: "An instance of a function is placed in an
       *> active state when it is successfully activated and remains

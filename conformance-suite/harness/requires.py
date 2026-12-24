@@ -44,6 +44,8 @@ A.3-46, the ability to detect a level-3 exception condition, is no phrase's: a t
 them, runs where the element applies, and neither names A.3-46 nor stands in `conditions-not-detected.json` under the reason
 its result needs no condition detected (`detection_problems`). This tool prints no such test: the choice is the author's.
 
+A.3-44, the ability to indicate how a run unit ended, is no phrase's either: the test's own `termination` field needs it (`omitted`).
+
 The tool reads every test of `cases/` at each edition it is placed at, or at the one `--edition` names, and prints each test
 whose header omits an element its text uses. `--apply` writes the merged list into the header (the `requires:` line
 replaced, or inserted before `source-format:`) and changes nothing else. Exit status 0; 1 on an input it cannot read.
@@ -61,6 +63,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.append(str(Path(__file__).resolve().parents[2] / "scripts"))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
+import config  # noqa: E402  (this directory's: the element a declared termination needs)
 
 #: 2023 name -> {edition: the item of that edition's own text that makes the element optional or processor-dependent}. An
 #: edition a name does not list either requires the element or does not have it. 85: the optional modules (§1985:I.1.5.1) and
@@ -674,7 +677,10 @@ def omitted(case: Any, optional: Mapping[str, Iterable[str]], editions: Iterable
     placed = {*case.accept, *(case.flag.at if case.flag is not None else ())}
     chosen = placed if editions is None else placed & set(editions)
     compared = case.output_file[0] if case.output_file is not None else None
-    missing = {n for e in chosen for n in needs(case.stream or "", e, optional, case.defined, compared)} - set(case.requires)
+    used = {n for e in chosen for n in needs(case.stream or "", e, optional, case.defined, compared)}
+    if case.termination is not None:   # the test's expectation, not its program, needs the indication (§3.2)
+        used |= {config.TERMINATION_ELEMENT for e in chosen if applies(config.TERMINATION_ELEMENT, e, optional)}
+    missing = used - set(case.requires)
     return sorted(missing, key=annex_order)
 
 

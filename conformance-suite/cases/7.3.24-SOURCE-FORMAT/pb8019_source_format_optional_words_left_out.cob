@@ -4,7 +4,6 @@
       *>    2014-FMT-7.3.19.1]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> The format is SOURCE FORMAT IS { FIXED | FREE }
       *> (§2023:7.3.24.2; §2014:7.3.19.1; §2002:7.2.18.1); FORMAT and
@@ -13,6 +12,8 @@
       *> reads the lines after it in free form, SOURCE FORMAT FIXED in
       *> fixed form (the comment is one by its indicator area), SOURCE
       *> FREE in free form, and SOURCE FORMAT IS FIXED in fixed form.
+      *> Fails if a form of the directive is refused, or does not
+      *> switch the form of the lines after it.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB8019G.
        PROCEDURE DIVISION.

@@ -1,0 +1,81 @@
+*>--- conformance-case
+*> id: suite23_status_00_of_each_statement
+*> rules: [GR-9.1.13.2-1]
+*> accept: {from: 2023}
+*> requires: [A.3-31, A.3-32, A.3-34, A.3-35]
+*> source-format: free
+*>---
+*> §2023:9.1.13.2: "I-O status = 00. The input-output statement is successfully executed and no further
+*> information is available concerning the input-output operation."
+*> Each input-output statement is executed successfully once on a relative or sequential file, and the program
+*> puts ?? in the status item before each of them, so that a statement that sets nothing is seen.
+*> Fails if a successful statement sets another value or none.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. S23STOK.
+ENVIRONMENT DIVISION.
+INPUT-OUTPUT SECTION.
+FILE-CONTROL.
+    SELECT RL ASSIGN TO "S23STOKR.DAT" ORGANIZATION IS RELATIVE ACCESS MODE IS DYNAMIC
+        RELATIVE KEY IS NUM FILE STATUS IS ST.
+    SELECT SQ ASSIGN TO "S23STOKS.DAT" ORGANIZATION IS SEQUENTIAL FILE STATUS IS ST.
+DATA DIVISION.
+FILE SECTION.
+FD RL.
+01 RL-REC PIC X(3).
+FD SQ.
+01 SQ-REC PIC X(3).
+WORKING-STORAGE SECTION.
+01 ST PIC XX VALUE "??".
+01 NUM PIC 9 VALUE 1.
+01 WHAT PIC X(12) VALUE SPACES.
+PROCEDURE DIVISION.
+MAIN-P.
+    OPEN OUTPUT RL
+    MOVE "OPEN OUTPUT" TO WHAT
+    PERFORM SHOW-ST
+    MOVE "ONE" TO RL-REC
+    WRITE RL-REC INVALID KEY CONTINUE END-WRITE
+    MOVE "WRITE" TO WHAT
+    PERFORM SHOW-ST
+    CLOSE RL
+    MOVE "CLOSE" TO WHAT
+    PERFORM SHOW-ST
+    OPEN I-O RL
+    MOVE "OPEN I-O" TO WHAT
+    PERFORM SHOW-ST
+    START RL KEY IS EQUAL TO NUM INVALID KEY CONTINUE END-START
+    MOVE "START" TO WHAT
+    PERFORM SHOW-ST
+    READ RL NEXT RECORD AT END CONTINUE END-READ
+    MOVE "READ NEXT" TO WHAT
+    PERFORM SHOW-ST
+    READ RL INVALID KEY CONTINUE END-READ
+    MOVE "READ" TO WHAT
+    PERFORM SHOW-ST
+    REWRITE RL-REC INVALID KEY CONTINUE END-REWRITE
+    MOVE "REWRITE" TO WHAT
+    PERFORM SHOW-ST
+    DELETE RL RECORD INVALID KEY CONTINUE END-DELETE
+    MOVE "DELETE" TO WHAT
+    PERFORM SHOW-ST
+    CLOSE RL
+    OPEN OUTPUT SQ
+    CLOSE SQ
+    MOVE "??" TO ST
+    OPEN EXTEND SQ
+    MOVE "OPEN EXTEND" TO WHAT
+    PERFORM SHOW-ST
+    CLOSE SQ
+    MOVE "??" TO ST
+    OPEN INPUT SQ
+    MOVE "OPEN INPUT" TO WHAT
+    PERFORM SHOW-ST
+    CLOSE SQ
+    MOVE "??" TO ST
+    DELETE FILE SQ
+    MOVE "DELETE FILE" TO WHAT
+    PERFORM SHOW-ST
+    STOP RUN.
+SHOW-ST.
+    DISPLAY WHAT " " ST
+    MOVE "??" TO ST.

@@ -227,13 +227,16 @@ def case_05_each_annex_item_of_each_edition_states_the_element(expect):
 def case_06_the_tests_read_are_those_of_cases_at_their_editions(expect):
     def case(id, accept, tree="cases", requires=(), at=None):
         return SimpleNamespace(test_id=id, accept=tuple(accept), tree=tree, requires=tuple(requires), path=f"{tree}/F/{id}.cob",
-                               output_file=None,
+                               output_file=None, termination=None,
                                flag=None if at is None else SimpleNamespace(at=tuple(at)), defined=frozenset(), stream=_stream("RESUME AT NEXT STATEMENT."))
     cases = [case("a", ["2002", "2023"]), case("b", [], at=["2014"]), case("c", ["2002"]), case("d", ["2023"], tree="wiseowl"),
              case("e", ["2023"], requires=["A.4.12"])]
     expect.equal("a test accepted or flagged where RESUME is optional that omits it, and no test of wiseowl/",
                  [(c.test_id, m) for c, m in T.omissions(cases, OPTIONAL)], [("a", ["A.4.12"]), ("b", ["A.4.12"])])
     expect.equal("at one edition", [c.test_id for c, _ in T.omissions(cases, OPTIONAL, ["2023"])], ["a"])
+    ends = case("f", ["2002", "2023"], requires=["A.4.12"])
+    ends.termination = "normal"
+    expect.equal("a test that declares how its run unit ends needs the indication (A.3-44)", T.omitted(ends, OPTIONAL), ["A.3-44"])
 
 
 def _checked(code: str, defined=()) -> list:
@@ -265,7 +268,7 @@ def case_07_the_conditions_whose_detection_a_program_asks_for(expect):
 def case_08_a_cleared_test_names_the_detection_or_is_listed_with_the_reason(expect):
     def case(id, accept, portable=True, tree="cases", requires=(), code=">>TURN EC-SIZE CHECKING ON\nCONTINUE."):
         return SimpleNamespace(test_id=id, accept=tuple(accept), portable=portable, tree=tree, requires=tuple(requires), flag=None,
-                               output_file=None,
+                               output_file=None, termination=None,
                                defined=frozenset(), path=f"{tree}/F/{id}.cob", stream=_stream(code))
 
     def problems(cases, listed=()):
@@ -361,7 +364,7 @@ def case_11_a_report_file_read_back_assumes_its_record_structure(expect):
     expect.equal("another alphabet does not, nor does one whose name it is", [T.needs(_stream(alphabet.format(f)), "2023", OPTIONAL) for f in ("E IS NATIVE. EBCDIC IS", "EBCDIC IS NATIVE")],
                  [[], []])
     case = SimpleNamespace(test_id="a", accept=("85",), tree="cases", requires=("A.4.11",), path="cases/F/a.cob", flag=None, defined=frozenset(),
-                           stream=_stream(_program(report)), output_file=("r.txt", "a.exp"))
+                           stream=_stream(_program(report)), output_file=("r.txt", "a.exp"), termination=None)
     expect.equal("a test that declares it as its output file and does not state the assumption", T.omitted(case, OPTIONAL), ["A.1-159"])
 
 

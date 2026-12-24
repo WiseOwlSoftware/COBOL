@@ -3,7 +3,6 @@
 *> rules: [GR-7.3.15.4-4]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:7.3.15.4 GR4 d flags a READ without its AT END phrase "when a declarative that specifies INPUT or I-O is
 *> specified". For a statement of a contained program §2023:14.9.49.4 GR4 selects the declarative its container

@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.3-46]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.6.13.1.1: "All exception-names may be specified in
       *> the WHEN phrase of a PERFORM statement or in TURN compiler

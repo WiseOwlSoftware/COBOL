@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "accepted-must-reject: 7.3.6-Compile-time-arithmetic-expressions", "cause": "gnucobol-nonconformance", "citation": "§2023:13.18.40.3 SR14", "defects": ["PB8641"]}

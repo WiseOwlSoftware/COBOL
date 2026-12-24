@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.4.12]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.6.13.1.2: "A declarative procedure is said to
       *> complete normally if, during execution of the declarative

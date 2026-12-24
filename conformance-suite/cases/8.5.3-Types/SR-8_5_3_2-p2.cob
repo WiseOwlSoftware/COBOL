@@ -3,7 +3,6 @@
       *> rules: [SR-8.5.3.2-p2]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.5.3.2 (Types). An output test: the program must
       *> translate and run at 2023 and DISPLAY exactly the lines its
@@ -13,6 +12,8 @@
       *> §2023:8.5.3.2: a weakly-typed item is used like an untyped
       *> item: redefined, renamed, reference-modified, moved to
       *> and from, and passed to an untyped group formal.
+      *> Fails if a weakly-typed item is refused where an untyped item
+      *> of its description is accepted, or gives another value there.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. D532W.
        DATA DIVISION.

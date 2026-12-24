@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> files: [PB8026O.cpy]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:7.3.20.4 GR2: "the state was restored by a successful POP
       *> directive" - the POP in library text restores the one state saved,

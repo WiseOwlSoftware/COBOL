@@ -3,10 +3,10 @@
 *> rules: [GR-7.3.20.4-1]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:7.3.20.4 GR1: POP restores the state PUSH saved, of every instance of the DEFINE directive: V1 and V3 have
 *> their first values again, V2, undefined after the PUSH, is defined, and V4, defined after it, is not.
+*> Fails if one variable alone is restored, or a variable defined after the PUSH stays: nothing is shown.
 identification division.
 program-id. POPDEFS.
 procedure division.
