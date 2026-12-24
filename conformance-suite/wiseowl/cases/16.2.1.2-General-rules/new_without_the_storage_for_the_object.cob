@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: new_without_the_storage_for_the_object
-*> rules: [GR-16.2.1.2-2]
-*> accept: {from: 2023}
+*> rules: [GR-16.2.1.2-2, 2014-GR-16.2.1.1-2]
+*> accept: {from: 2014}
 *> source-format: free
 *>---
 *> §2023:16.2.1.2 GR2: "If resources needed to create a new object are
@@ -16,6 +16,7 @@
 *> With checking on the condition reaches the declarative of the
 *> program that invoked New; with checking off no condition is raised.
 *> The reference is NULL in both.
+*> §2014:16.2.1.1 GR2 has the same words.
 *> Fails if New ends the run unit, gives a reference, or sets no
 *> condition.
 >>TURN EC-OO-RESOURCE CHECKING ON
