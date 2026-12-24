@@ -246,6 +246,7 @@ SIZE ERROR
 
 <!-- generated:diagnostics -->
 - [COBOL0801](../../../../reference/diagnostics/cobol0801/) (error): A numeric item describes more than 31 digit positions, or a fixed-point literal has more than 31 digits.
+- [COBOL0802](../../../../reference/diagnostics/cobol0802/) (error): A fixed-point item/literal exceeds the 18-digit COBOL-85 limit (19–31 need --std 2002+).
 - [COBOL0805](../../../../reference/diagnostics/cobol0805/) (error): The composite of the operands of an arithmetic statement spans more than 31 digits (18 at COBOL-85).
 - [COBOL1757](../../../../reference/diagnostics/cobol1757/) (error): A statement operand is one the statement's own syntax rules or general format do not admit, so the statement has no…
 - [COBOL2882](../../../../reference/diagnostics/cobol2882/) (error): A numeric or fixed-point numeric-edited PICTURE describes no digit position (SR14's range starts at 1).
