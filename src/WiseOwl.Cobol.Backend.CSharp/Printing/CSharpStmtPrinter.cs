@@ -101,7 +101,20 @@ internal sealed class CSharpStmtPrinter(CSharpDirectiveWriter writer, CSharpExpr
 
     bool IEmitStmtVisitor<bool>.Visit(Block n) { Braces(n); return true; }
 
-    bool IEmitStmtVisitor<bool>.Visit(LocalDecl n) { Simple(n); return true; }
+    /// <summary>A declaration. The C# compiler keeps the value of a local that is stored once and read once on the evaluation stack, unless something takes the local's
+    /// address: <c>SkipInit</c> does, and compiles to nothing (<see cref="LocalDecl.HeldAcrossStatements"/>).</summary>
+    bool IEmitStmtVisitor<bool>.Visit(LocalDecl n)
+    {
+        if (n is { HeldAcrossStatements: true, Init: { } init })
+        {
+            writer.Line($"{CSharpTypeText.Of(n.Local.Type)} {n.Local.Name};");
+            writer.Line($"global::System.Runtime.CompilerServices.Unsafe.SkipInit(out {n.Local.Name});");
+            var trailing = n.Comments.Where(c => c.Placement == CommentPlacement.EndOfLine).Select(c => c.Text).ToList();
+            writer.Line($"{n.Local.Name} = {expressions.Target(init)};" + (trailing.Count == 0 ? "" : "   // " + string.Join(" ", trailing)));
+        }
+        else Simple(n);
+        return true;
+    }
 
     bool IEmitStmtVisitor<bool>.Visit(ExprStmt n) { Simple(n); return true; }
 
