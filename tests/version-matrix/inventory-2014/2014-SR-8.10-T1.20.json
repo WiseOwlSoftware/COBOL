@@ -3,6 +3,6 @@
  "rule-digest": "5e0a7beb7703",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Parsing/CobolParserCoreBase.cs#CobolParserCoreBase.expandsAhead; src/WiseOwl.Cobol.Editions/ContextSensitiveWords.cs#ContextSensitiveWords",
- "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-SR-8_10-T1_16; conformance:cases/11.3-CLASS-ID/pb759_parameterized_class",
- "notes": "§2014:8.10. Reserving EXPANDS everywhere would refuse T1_16; not recognizing it would refuse pb759. Arms: class-specifier of REPOSITORY: pb759 (PB759HOLD-BOX EXPANDS); interface-specifier: pb759 (PB759IPUT-BOX EXPANDS); user-defined word elsewhere: T1_16."
+ "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-SR-8_10-T1_16; conformance:cases/11.3-CLASS-ID/pb759_parameterized_class; conformance:cases/8.10-Context-sensitive-words/suite14_context_sensitive_words_as_names",
+ "notes": "§2014:8.10. Reserving EXPANDS everywhere would refuse T1_16; not recognizing it would refuse pb759. Arms: class-specifier of REPOSITORY: pb759 (PB759HOLD-BOX EXPANDS); interface-specifier: pb759 (PB759IPUT-BOX EXPANDS); user-defined word elsewhere: T1_16. Also suite14_context_sensitive_words_as_names."
 }

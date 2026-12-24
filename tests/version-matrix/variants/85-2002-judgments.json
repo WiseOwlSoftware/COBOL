@@ -17270,6 +17270,28 @@
     "reached": false,
     "why": "The one INSPECT replaces a one-character literal by a one-character literal; no size mismatch at run time."
    }
+  },
+  "suite14_inspect_converting_signed_operand": {
+   "VCR-7.113": {
+    "reached": false,
+    "why": "The CONVERTING operands have the same size at run time: S1 is PIC S9(3), three digits without its sign, and ABC is PIC X(3)."
+   }
+  },
+  "suite14_perform_varying_literals_control": {
+   "VCR-7.53": {
+    "reached": false,
+    "why": "The AFTER step's initial and BY values are literals (FROM does not depend on the outer variable), so the order of augmenting the outer and re-initialising the inner changes no value shown."
+   }
+  },
+  "suite14_release_from_converts": {
+   "VCR-7.111": {
+    "reached": false,
+    "why": "The one record description of the sort file is PIC 9(4), so every RELEASE is within the sort file's record size range."
+   },
+   "F.1-19": {
+    "reached": false,
+    "why": "Each FROM operand is a valid MOVE sender to the PIC 9(4) record: A1 is PIC X(2) and holds an integer, N1 is PIC S9V9."
+   }
   }
  }
 }

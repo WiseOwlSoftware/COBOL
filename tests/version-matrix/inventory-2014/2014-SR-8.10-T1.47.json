@@ -3,6 +3,6 @@
  "rule-digest": "70ceb9605ea1",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolWords.g4#cobolWord; src/WiseOwl.Cobol.Editions/ContextSensitiveWords.Table.cs#ContextSensitiveWords.Entries; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolValidation.g4#validateDefaultClause",
- "test-ref": "conformance:cases/8.10-Context-sensitive-words/pb8160-default-none-qualified; conformance:cases/8.10-Context-sensitive-words/pb8160_default_none_free_positions; conformance:cases/8@2002-Language-fundamentals/2002-SR-8_10-T1_35-2; conformance:cases/13.18.17@2014-DEFAULT-clause/2014-GR-13_18_17_3-3",
- "notes": "§2014:8.10, the row of NONE. In its context (DEFAULT clause) the word is reserved: pb8160-default-none-qualified is refused with COBOL9600. Elsewhere it is a user-defined word: pb8160_default_none_free_positions prints the items so named. The keyword or the free word also in: 2002-SR-8_10-T1_35-2 and 2014-GR-13_18_17_3-3."
+ "test-ref": "conformance:cases/8.10-Context-sensitive-words/pb8160-default-none-qualified; conformance:cases/8.10-Context-sensitive-words/pb8160_default_none_free_positions; conformance:cases/8@2002-Language-fundamentals/2002-SR-8_10-T1_35-2; conformance:cases/13.18.17@2014-DEFAULT-clause/2014-GR-13_18_17_3-3; conformance:cases/8.10-Context-sensitive-words/suite14_context_sensitive_words_as_names",
+ "notes": "§2014:8.10, the row of NONE. In its context (DEFAULT clause) the word is reserved: pb8160-default-none-qualified is refused with COBOL9600. Elsewhere it is a user-defined word: pb8160_default_none_free_positions prints the items so named. The keyword or the free word also in: 2002-SR-8_10-T1_35-2 and 2014-GR-13_18_17_3-3. Also suite14_context_sensitive_words_as_names."
 }
