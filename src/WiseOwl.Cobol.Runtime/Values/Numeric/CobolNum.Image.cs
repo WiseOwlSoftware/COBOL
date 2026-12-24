@@ -53,20 +53,24 @@ public static partial class CobolNum
         _ => FormatImage(Int128.Zero, item),
     };
 
-    /// <summary>⛔ THE 1985 AND 2002 NUMERIC STORE INTO AN IMAGE-CARRIED SIGN HOLDER (
-    /// DESIGN-data-model §2.1.1). §1985:VI.6.19.4 GR4b.1 and §2002:14.8.24.3 GR4b.1: "When a signed numeric item is the
-    /// receiving item, the sign of the sending operand is placed in the receiving item." The sign is the OPERAND's,
-    /// not the stored value's, so a sender whose digits all truncate away leaves a NEGATIVE zero, which only a zoned
-    /// image can hold: this is <see cref="FormatImage(Int128, in NumProfile)"/>, except that a zero value of a signed
-    /// zoned item takes <paramref name="senderNegative"/>. A non-zero value's sign is its own (the sender's, since
-    /// the store never changes a sign). BINARY and PACKED-DECIMAL images write the value's sign, the representation
-    /// this implementation documents for them. From 2014 the compiler never calls this (the sign is "the sign of the
-    /// numeric value", §2014:14.9.24.3 GR6d.2.a).</summary>
+    /// <summary>⛔ THE NUMERIC STORE INTO AN IMAGE-CARRIED SIGN HOLDER (DESIGN-data-model §2.1.1). §1985:VI.6.19.4 GR4b.1 and
+    /// §2002:14.8.24.3 GR4b.1: "When a signed numeric item is the receiving item, the sign of the sending operand is placed in
+    /// the receiving item"; §2014:14.9.24.3 GR6d.2.a and §2023:14.9.25.4 GR6d.2.a: "the sign of the numeric value shall be
+    /// represented in the receiving operand", the value before its digits are truncated. The sign is the SENDER's,
+    /// not the stored value's, so a sender whose digits all truncate away leaves a NEGATIVE zero, which a zoned
+    /// image holds in its sign character and a PACKED-DECIMAL one in its sign nibble (D, DOC-A.1-215): this is
+    /// <see cref="FormatImage(Int128, in NumProfile)"/>, except that a zero value of such a signed
+    /// item takes <paramref name="senderNegative"/>. A non-zero value's sign is its own (the sender's, since
+    /// the store never changes a sign). A BINARY image is two's complement, which has one zero (D-EDIT-SIGN-ZERO).</summary>
     [GeneratedCodeCallable]
     public static string FormatImageSendersSign(Int128 unscaled, bool senderNegative, in NumProfile item) =>
-        unscaled == 0 && senderNegative && item.Signed && item.ByteForm is NumericByteForm.Zoned
-            ? FormatDisplaySigned(Int128.Zero, true, item)
-            : FormatImage(unscaled, item);
+        unscaled != 0 || !senderNegative || !item.Signed ? FormatImage(unscaled, item)
+        : item.ByteForm switch
+        {
+            NumericByteForm.Zoned => FormatDisplaySigned(Int128.Zero, true, item),
+            NumericByteForm.Packed => FormatPackedImage(Int128.Zero, true, item),
+            _ => FormatImage(unscaled, item),
+        };
 
     /// <summary>Is a sending VALUE negative? The one sign test of <see cref="FormatImageSendersSign"/>'s
     /// <c>senderNegative</c> over every carrier a sending value is rendered on, so the compiler reads the sender ONCE
@@ -100,7 +104,14 @@ public static partial class CobolNum
 
     /// <inheritdoc cref="IsNegative(long)"/>
     [GeneratedCodeCallable]
-    public static bool IsNegative(CobolExact value) => value.Sign < 0;
+    public static bool IsNegative(CobolExact value) => value.Sign < 0 || value.IsNegativeZero;
+
+    /// <summary>Is the CONTENT of a floating-point item negative? <see cref="IsNegative(double)"/> for a non-zero value, and a zero's
+    /// sign bit, which ISO/IEC 60559 gives it: the sign of the sending operand when that operand is the item itself, or a function that
+    /// returns the item's content (MAX, MIN, §2023:15.59.4 RV1). The value of any other function is a value, whose zero is
+    /// positive. A NaN has no sign of its own.</summary>
+    [GeneratedCodeCallable]
+    public static bool IsNegativeContent(double value) => value < 0 || (value == 0 && double.IsNegative(value));
 
     /// <summary>Storage-shape bridge (the <see cref="FormatDisplay(string, in NumProfile)"/> pattern): a field whose
     /// backing the whole-group analysis already turned into its character IMAGE is in image form — pass it
@@ -528,17 +539,20 @@ public static partial class CobolNum
     private const byte SignNegative = 0x0D;
     private const byte SignUnsigned = 0x0F;
 
-    private static string FormatPackedImage(Int128 unscaled, in NumProfile item)
+    private static string FormatPackedImage(Int128 unscaled, in NumProfile item) => FormatPackedImage(unscaled, unscaled < 0, item);
+
+    /// <summary>The packed image of a value whose sign the caller states: a zero can be negative (<see cref="FormatImageSendersSign"/>).</summary>
+    private static string FormatPackedImage(Int128 unscaled, bool negativeValue, in NumProfile item)
     {
         int n = Width(item);
         bool hasSignNibble = item.ByteForm is NumericByteForm.Packed;
-        bool negative = item.Signed && unscaled < 0;
+        bool negative = item.Signed && negativeValue;
         Int128 mag = unscaled < 0 ? -unscaled : unscaled;
-        if (item.Digits > 0 && !(mag < Pow10Wide(item.Digits)))
-            mag %= Pow10Wide(item.Digits);   // the picture's digit capacity, as the zoned form does
+        if (item.Digits > 0 && mag >= Pow10Wide(item.Digits)) mag %= Pow10Wide(item.Digits);   // the picture's digit capacity, as the zoned form does
         int sign = !hasSignNibble ? -1 : item.Signed ? (negative ? SignNegative : SignPositive) : SignUnsigned;
 
-        if (item.Digits is > 0 and <= ULongDigits)
+        // 64-bit arithmetic is the processor's own, and 128-bit arithmetic a call for each digit.
+        if (mag <= ulong.MaxValue)
             return string.Create(n, (Magnitude: (ulong)mag, Sign: sign), static (image, p) =>
             {
                 ulong m = p.Magnitude;
@@ -570,10 +584,6 @@ public static partial class CobolNum
         });
     }
 
-    /// <summary>The most digits of which every number is a <see cref="ulong"/>, and the digit positions of the longest packed item of 18 digits. Arithmetic on one is the
-    /// processor's own, and on an <see cref="Int128"/> it is a call for each digit, so the packed codec takes an item of no more digits than this through a <see cref="ulong"/>.</summary>
-    private const int ULongDigits = 19;
-
     /// <summary>The magnitude's least significant decimal digit, removed from it.</summary>
     private static int NextDigit(ref Int128 magnitude)
     {
@@ -589,24 +599,30 @@ public static partial class CobolNum
         int take = image is null ? 0 : Math.Min(n, image.Length);
         int digitNibbles = 2 * take - (hasSignNibble ? 1 : 0);
 
-        Int128 mag = 0;
-        ulong small = 0;
-        for (int i = 0; i < digitNibbles; i++)
-        {
-            int nib = (i % 2 == 0 ? StorageByte.ImageByte(image![i / 2]) >> 4 : StorageByte.ImageByte(image![i / 2])) & 0x0F;
-            // A non-decimal nibble is incompatible data (§2023:14.6.13.2, undefined) — contribute no digit, exactly
-            // as the zoned decoder ignores a non-digit character, so the decode stays deterministic.
-            if (nib > 9) continue;
-            if (digitNibbles <= ULongDigits) small = small * 10 + (uint)nib;
-            else mag = mag * 10 + nib;
-        }
-        if (digitNibbles <= ULongDigits) mag = small;
+        // The first 18 digits accumulate in 64 bits, which hold them all; only a longer item goes on in 128.
+        ulong leading = 0;
+        int narrow = Math.Min(digitNibbles, 18);
+        for (int i = 0; i < narrow; i++)
+            if (Nibble(image!, i) is <= 9 and var nib) leading = leading * 10 + (ulong)nib;
+        Int128 mag = leading;
+        for (int i = narrow; i < digitNibbles; i++)
+            if (Nibble(image!, i) is <= 9 and var nib) mag = mag * 10 + nib;
         if (!hasSignNibble || take == 0) return mag;
-        // The IBM sign-nibble reading every packed producer agrees on: 0xB and 0xD are negative, everything else
-        // (0xA, 0xC, 0xE, 0xF, and a digit written by a careless producer) is positive.
-        int sign = StorageByte.ImageByte(image![take - 1]) & 0x0F;
-        return sign is 0x0B or 0x0D ? -mag : mag;
+        return PackedSignIsNegative(image![take - 1]) ? -mag : mag;
     }
+
+    /// <summary>The <paramref name="i"/>-th half byte of a packed image, most significant first. A non-decimal one is incompatible data
+    /// (§2023:14.6.13.2, undefined), which contributes no digit, exactly as the zoned decoder ignores a non-digit character, so the
+    /// decode stays deterministic.</summary>
+    private static int Nibble(string image, int i)
+    {
+        int pair = StorageByte.ImageByte(image[i / 2]);
+        return i % 2 == 0 ? pair >> 4 : pair & 0x0F;
+    }
+
+    /// <summary>The sign of a PACKED-DECIMAL image from its last byte, the IBM sign-nibble reading every packed producer agrees on: 0xB and
+    /// 0xD are negative, everything else (0xA, 0xC, 0xE, 0xF, and a digit written by a careless producer) is positive.</summary>
+    private static bool PackedSignIsNegative(char last) => (StorageByte.ImageByte(last) & 0x0F) is 0x0B or 0x0D;
 
     /// <summary>The pinned byte width a binary/packed form lays out. Zero would mean the profile claims a byte
     /// form without a width — a construction bug (<c>NumericByteFormDriftTests</c> pins the pairing), so it

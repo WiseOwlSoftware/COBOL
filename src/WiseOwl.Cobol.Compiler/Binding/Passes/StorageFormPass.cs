@@ -38,7 +38,7 @@ internal static class StorageFormPass
         foreach (var d in ctx.AllBindersAndInterfaces())
             Compute(d, promoted);
 
-        // 2b) The 1985 and 2002 receivers a store can hand a negative zero: a promotion that reads the
+        // 2b) The receivers a store can hand a negative zero: a promotion that reads the
         //     storage forms just classified, so it follows the classification and re-classifies what it adds.
         PromoteNegativeZeroReceivers(ctx, promoted);
 
@@ -123,6 +123,14 @@ internal static class StorageFormPass
                                  d.State.Configuration.NationalCollating, ctx.Session.Edition.SignEncoding))
                         if (item.Class is not { Tier: RedefinesTier.StringCanonical } && IsImagePromotable(item))
                             promoted.Add(item);
+        // (9) A VALUE WRITTEN -0: "data items with a VALUE clause are initialized to the specified value" (§2023:13.18.63.4 GR4), and the literal's
+        //     operational sign is part of what it specifies (§2023:8.5.1.5; SendersSignStore), so a sign holder starts as the negative zero a MOVE of
+        //     the same literal stores. INITIALIZE TO VALUE sends that literal by MOVE (§2023:14.9.20.4 GR6a.3).
+        foreach (var d in ctx.AllBindersAndInterfaces())
+            foreach (var root in d.State.Forest.Roots)
+                foreach (var item in DataItem.SelfAndDescendantsOf(root))
+                    if (SendersSignStore.IsSignHolder(item) && IsImagePromotable(item) && ValueLiterals(item).Any(SendersSignStore.IsNegativeZero))
+                        promoted.Add(item);
         // (6) THE TIER-A ALIAS CLOSURE: a Tier-A REDEFINES alias owns no storage of
         //     its own, so Classify arm (2) forwards it to its CANONICAL's form (ISO §2023:13.18.44.1: "the same computer storage area"; the
         //     alias and the canonical are the same carrier). A promotion decided on the alias — a character channel
@@ -134,6 +142,9 @@ internal static class StorageFormPass
             if (item.AliasCanonical is { } canonical && IsImagePromotable(canonical))
                 promoted.Add(canonical);
         return promoted;
+
+        static IEnumerable<string> ValueLiterals(DataItem item) =>
+            item.TableValuePlan is { } plan ? plan.Phrases.SelectMany(p => p.Literals) : item.RawValue is { } value ? [value] : [];
 
         static void AddBackgroundFilled(DataItem item, HashSet<DataItem> promoted)
         {
@@ -148,19 +159,17 @@ internal static class StorageFormPass
 
     }
 
-    /// <summary>⛔ (7) THE RECEIVERS THAT CAN BE HANDED A NEGATIVE ZERO, AT 1985 AND 2002 (DESIGN-data-model
-    /// §2.1.1). §1985:VI.6.19.4 GR4b.1 and §2002:14.8.24.3 GR4b.1 place "the sign of the sending operand" in a signed numeric
-    /// receiving item, so a negative sender whose digits all truncate away stores a NEGATIVE zero, and a native carrier holds a
-    /// VALUE, which has none. Each native sign holder some store can hand one (<see cref="SendersSignStore.MayHandNegativeZero"/>
+    /// <summary>⛔ (7) THE RECEIVERS THAT CAN BE HANDED A NEGATIVE ZERO (DESIGN-data-model §2.1.1). A MOVE gives a signed
+    /// numeric receiving item its sender's sign at every edition (<see cref="SendersSignStore"/>), so a negative sender whose
+    /// digits all truncate away stores a NEGATIVE zero, and a native carrier holds a VALUE, which has none. Each native sign holder some store can hand one (<see cref="SendersSignStore.MayHandNegativeZero"/>
     /// over <see cref="DataBindState.NumericStores"/>) is promoted to its image by the ONE promotion (<see cref="IsImagePromotable"/>,
     /// <see cref="Classify"/>), and nothing else changes form. The membership reads the senders' storage forms (an image-carried
     /// sign holder can hold a negative zero and pass it on), so the arm follows the classification, re-classifies after each
     /// round, and runs to the fixed point: a promoted receiver can make another store's sender a holder. A Tier-A REDEFINES
-    /// alias forwards to its canonical (arm 6's reason). From 2014 the sign is the value's (§2014:14.9.24.3 GR6d.2.a) and the
-    /// arm promotes nothing.</summary>
+    /// alias forwards to its canonical (arm 6's reason). A compiler temporary holds what its model holds (a sending value read
+    /// once, a function's returned item), so it follows its model into the image.</summary>
     private static void PromoteNegativeZeroReceivers(GroupBindContext ctx, HashSet<DataItem> promoted)
     {
-        if (!SendersSignStore.Applies(ctx.Session.Edition.Edition.Year)) return;
         var stores = new List<NumericStore>();
         foreach (var d in ctx.AllBindersAndInterfaces())
             foreach (var store in d.State.NumericStores)
@@ -175,6 +184,10 @@ internal static class StorageFormPass
                     if (receiver.AliasCanonical is { } canonical && IsImagePromotable(canonical))
                         promoted.Add(canonical);
                 }
+            foreach (var d in ctx.AllBindersAndInterfaces())
+                foreach (var (temp, model) in d.Temps.Clones)
+                    if (SendersSignStore.HoldsNegativeZero(model) && SendersSignStore.IsSignHolder(temp) && IsImagePromotable(temp))
+                        promoted.Add(temp);
             if (promoted.Count == before) return;
             foreach (var d in ctx.AllBindersAndInterfaces())
                 Compute(d, promoted);
@@ -203,8 +216,9 @@ internal static class StorageFormPass
     {
         var binding = method.Binding!;
         var promoted = new HashSet<DataItem>(ReferenceEqualityComparer.Instance);
-        foreach (var item in UsageCollectionPass.MethodFormalChannels([method]))
-            if (IsImagePromotable(item)) promoted.Add(item);
+        for (int i = 0; i < binding.Formals.Count; i++)
+            if (crossing.Formals[i] && IsImagePromotable(binding.Formals[i].Item)) promoted.Add(binding.Formals[i].Item);
+        if (crossing.Returning && binding.Returning is { } returned && IsImagePromotable(returned)) promoted.Add(returned);
         foreach (var formal in binding.Formals)
             if (formal.Item.IsGroup) AddImagePromotableLeaves(formal.Item, promoted);
         if (binding.Returning is { IsGroup: true } returning) AddImagePromotableLeaves(returning, promoted);

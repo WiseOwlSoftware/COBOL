@@ -37,12 +37,6 @@
     "why": "No digit fill (ALL of a digit string, or ZERO as an ALL fill) is moved to a numeric receiver; the MOVE ALL fills go to alphanumeric items."
    }
   },
-  "1985-FMT-IX_4_6_2": {
-   "VCR-7.143": {
-    "reached": false,
-    "why": "Every REWRITE names the file's full record description (same size as the record), never a shorter description of a fixed-size file."
-   }
-  },
   "1985-FMT-IX_4_8_2": {
    "F.1-18": {
     "reached": false,
@@ -77,18 +71,6 @@
    "R:1985-GR-IX.1.3.4-L2.4": {
     "reached": false,
     "why": "CLOSE RFILE WITH LOCK is the last I-O statement; no OPEN after the lock."
-   }
-  },
-  "1985-FMT-VIII_4_4_2": {
-   "VCR-7.143": {
-    "reached": false,
-    "why": "The REWRITE is on a relative file whose record description equals the declared size; the item concerns a sequential file whose description is shorter than a fixed size."
-   }
-  },
-  "1985-FMT-VIII_4_6_2": {
-   "VCR-7.143": {
-    "reached": false,
-    "why": "The REWRITE is on a relative file whose record description equals the declared size; the item concerns a sequential file whose description is shorter than a fixed size."
    }
   },
   "1985-FMT-VIII_4_8_2": {
@@ -179,18 +161,6 @@
    "R:1985-GR-IX.1.3.4-L2.4": {
     "reached": false,
     "why": "Reopens through the same file-name that was closed WITH LOCK (the .out shows 38); at 2002 that file connector is itself locked, so the status stays 38 (§2002:14.8.26.3 GR24) and the output does not change."
-   }
-  },
-  "1985-FMT-VII_4_3_2": {
-   "VCR-7.143": {
-    "reached": false,
-    "why": "The only REWRITE is REWRITE R2 of a PIC X(5) record in a file whose fixed record size is 5; the record description is not shorter than the file's record size."
-   }
-  },
-  "1985-FMT-VII_4_5_2": {
-   "VCR-7.143": {
-    "reached": false,
-    "why": "REWRITE R FROM W rewrites the 5-byte record R of a file whose only record is 5 bytes; not shorter."
    }
   },
   "1985-FMT-VII_4_6_2": {
@@ -499,24 +469,6 @@
     "why": "No WRITE or REWRITE of a RECORD IS VARYING / CONTAINS-range file falls outside its range; every WRITE uses a fixed record or a DEPENDING ON length inside the stated range."
    }
   },
-  "1985-GR-III_2-p122": {
-   "VCR-7.143": {
-    "reached": false,
-    "why": "Every file has a single record description equal to the fixed record size, so no REWRITE record is shorter than the file's fixed record size."
-   }
-  },
-  "1985-GR-III_2-p122-use-47-85": {
-   "VCR-7.143": {
-    "reached": false,
-    "why": "Every file has a single record description equal to the fixed record size, so no REWRITE record is shorter than the file's fixed record size."
-   }
-  },
-  "1985-GR-III_2-p122-use-48-85": {
-   "VCR-7.143": {
-    "reached": false,
-    "why": "Every file has a single record description equal to the fixed record size, so no REWRITE record is shorter than the file's fixed record size."
-   }
-  },
   "1985-GR-III_2-p128": {
    "F.2-108": {
     "reached": false,
@@ -563,12 +515,6 @@
    "VCR-7.99": {
     "reached": false,
     "why": "Report heading/page heading lie well within both editions' limits (page heading ends before FIRST DETAIL, no page-footing or report-footing conflict), so both rules give the same placement."
-   }
-  },
-  "1985-GR-III_2-p167": {
-   "VCR-7.143": {
-    "reached": false,
-    "why": "Every file has a single record description equal to the fixed record size, so no REWRITE record is shorter than the file's fixed record size."
    }
   },
   "1985-GR-III_2-p19": {
@@ -665,12 +611,6 @@
    "VCR-7.80": {
     "reached": false,
     "why": "Every UNSTRING sending item is a non-empty field (e.g. \"AB,CD\", \"AB,C\", \"XY,Z\", \"abc-de\", 6-char WS-SRC), never zero-length."
-   }
-  },
-  "1985-GR-III_2-p82": {
-   "VCR-7.143": {
-    "reached": false,
-    "why": "Every file has a single record description equal to the fixed record size, so no REWRITE record is shorter than the file's fixed record size."
    }
   },
   "1985-GR-IV_4_2_2_1_1-1": {
@@ -830,10 +770,6 @@
     "reached": false,
     "why": "Every RELEASE sends the full fixed SD record (single 01 sized to the data), so none writes outside the record range."
    },
-   "VCR-7.143": {
-    "reached": false,
-    "why": "Every file has a single record description equal to the fixed record size, so no REWRITE record is shorter than the file's fixed record size."
-   },
    "VCR-7.56": {
     "reached": false,
     "why": "Each SEARCH is preceded by SET index TO 1, so no SEARCH starts with an index below the first occurrence."
@@ -897,10 +833,6 @@
    "R:1985-SR-XIII.2.4.3-2": {
     "reached": false,
     "why": "SAME AREA FOR IX IX2 names two indexed files, not a report file."
-   },
-   "VCR-7.143": {
-    "reached": false,
-    "why": "REWRITE IX-REC names the full 12-character record (RECORD CONTAINS 12)."
    },
    "VCR-7.55": {
     "reached": false,
@@ -1017,24 +949,6 @@
     "why": "Reopens through the same file-name that was closed WITH LOCK (the .out shows 38); at 2002 that file connector is itself locked, so the status stays 38 (§2002:14.8.26.3 GR24) and the output does not change."
    }
   },
-  "1985-GR-IX_4_4_4-14": {
-   "VCR-7.143": {
-    "reached": false,
-    "why": "Every REWRITE names the file's full record description (same size as the record), never a shorter description of a fixed-size file."
-   }
-  },
-  "1985-GR-IX_4_4_4-5": {
-   "VCR-7.143": {
-    "reached": false,
-    "why": "Every REWRITE names the file's full record description (same size as the record), never a shorter description of a fixed-size file."
-   }
-  },
-  "1985-GR-IX_4_4_4-5-use-85": {
-   "VCR-7.143": {
-    "reached": false,
-    "why": "Every REWRITE names the file's full record description (same size as the record), never a shorter description of a fixed-size file."
-   }
-  },
   "1985-GR-IX_4_5_4-11": {
    "VCR-7.138": {
     "reached": false,
@@ -1062,10 +976,6 @@
     "reached": false,
     "why": "WS-LEN is 10, equal to IX-REC named by each WRITE."
    },
-   "VCR-7.143": {
-    "reached": false,
-    "why": "The file is variable-length (RECORD IS VARYING DEPENDING ON), not fixed-size; IX-REC is its 10-byte record at WS-LEN 10."
-   },
    "VCR-7.63": {
     "reached": false,
     "why": "RECORD IS VARYING IN SIZE FROM 10 TO 14, not RECORD CONTAINS n TO m; writes are 10 and 14 bytes."
@@ -1079,16 +989,6 @@
    "VCR-7.138": {
     "reached": false,
     "why": "No digit fill (ALL of a digit string, or ZERO as an ALL fill) is moved to a numeric receiver; the MOVE ALL fills go to alphanumeric items."
-   },
-   "VCR-7.143": {
-    "reached": false,
-    "why": "IX-REC and IX-NUM-REC are both 12 bytes in an indexed file, and each REWRITE names a 12-byte record."
-   }
-  },
-  "1985-GR-IX_4_6_4-6": {
-   "VCR-7.143": {
-    "reached": false,
-    "why": "Every REWRITE names the file's full record description (same size as the record), never a shorter description of a fixed-size file."
    }
   },
   "1985-GR-IX_4_8_4-2-nondeclarative-reference": {
@@ -1115,10 +1015,6 @@
    "VCR-7.138": {
     "reached": false,
     "why": "No MOVE ALL fill; only MOVE SPACES and literals to alphanumeric RREC."
-   },
-   "VCR-7.143": {
-    "reached": false,
-    "why": "The REWRITE is on a relative file whose record description equals the declared size; the item concerns a sequential file whose description is shorter than a fixed size."
    }
   },
   "1985-GR-VIII_1_3_1-p1-use-85": {
@@ -1129,10 +1025,6 @@
    "VCR-7.138": {
     "reached": false,
     "why": "No MOVE ALL fill; only MOVE SPACES and literals to alphanumeric RREC."
-   },
-   "VCR-7.143": {
-    "reached": false,
-    "why": "The REWRITE is on a relative file whose record description equals the declared size; the item concerns a sequential file whose description is shorter than a fixed size."
    }
   },
   "1985-GR-VIII_1_3_1-p3": {
@@ -1195,10 +1087,6 @@
    "R:GR-14.9.51.4-13": {
     "reached": false,
     "why": "WRITE REC-D uses LEN-D=1, smaller than REC-D's 6 bytes."
-   },
-   "VCR-7.143": {
-    "reached": false,
-    "why": "The REWRITE REC-C is on a relative file of equal 6-byte description."
    },
    "VCR-7.63": {
     "reached": false,
@@ -1311,12 +1199,6 @@
     "why": "Reopens through the same file-name that was closed WITH LOCK (the .out shows 38); at 2002 that file connector is itself locked, so the status stays 38 (§2002:14.8.26.3 GR24) and the output does not change."
    }
   },
-  "1985-GR-VIII_4_4_4-5": {
-   "VCR-7.143": {
-    "reached": false,
-    "why": "The REWRITE is on a relative file whose record description equals the declared size; the item concerns a sequential file whose description is shorter than a fixed size."
-   }
-  },
   "1985-GR-VIII_4_5_4-11": {
    "VCR-7.138": {
     "reached": false,
@@ -1327,16 +1209,6 @@
    "F.1-19": {
     "reached": false,
     "why": "Each REWRITE ... FROM has a valid MOVE sender for its record: WS-SHORT X(3) and WS-LONG X(10) to RL-REC X(6), WS-N3 9(3) to RL-NUM 9(6); no invalid sender is written."
-   },
-   "VCR-7.143": {
-    "reached": false,
-    "why": "Every REWRITE names a record description equal in size to the file's record (single 01 or fixed-size record), never one shorter than the file's fixed record size."
-   }
-  },
-  "1985-GR-VIII_4_6_4-6": {
-   "VCR-7.143": {
-    "reached": false,
-    "why": "Every REWRITE names a record description equal in size to the file's record (single 01 or fixed-size record), never one shorter than the file's fixed record size."
    }
   },
   "1985-GR-VIII_4_9_4-3": {
@@ -1349,26 +1221,12 @@
    "R:1985-SR-XIII.2.4.3-2": {
     "reached": false,
     "why": "SAME RECORD AREA FOR SFILE TFILE names two ordinary files; neither FD has a REPORT clause."
-   },
-   "VCR-7.143": {
-    "reached": false,
-    "why": "REWRITE SREC rewrites a PIC X(4) record in a file whose fixed record size is 4; not shorter."
    }
   },
   "1985-GR-VII_1_2-p1-use-85": {
    "R:1985-SR-XIII.2.4.3-2": {
     "reached": false,
     "why": "SAME RECORD AREA FOR SFILE TFILE names two ordinary files, not report files."
-   },
-   "VCR-7.143": {
-    "reached": false,
-    "why": "REWRITE SREC rewrites a PIC X(4) record in a file whose fixed record size is 4; not shorter."
-   }
-  },
-  "1985-GR-VII_1_3_4-p1": {
-   "VCR-7.143": {
-    "reached": false,
-    "why": "REWRITE R rewrites the PIC X(4) record of a file whose only record is 4 bytes; not shorter."
    }
   },
   "1985-GR-VII_1_3_5-3": {
@@ -1457,18 +1315,6 @@
    "R:1985-SR-XIII.2.4.3-2": {
     "reached": false,
     "why": "MULTIPLE FILE TAPE CONTAINS TFILE-A TFILE-B names two ordinary sequential files, not report files."
-   }
-  },
-  "1985-GR-VII_2_12-p1": {
-   "VCR-7.143": {
-    "reached": false,
-    "why": "REWRITE SREC rewrites a PIC X(10) record in a file whose only record is 10 bytes; not shorter."
-   }
-  },
-  "1985-GR-VII_2_12-p1-use-85": {
-   "VCR-7.143": {
-    "reached": false,
-    "why": "REWRITE SREC rewrites a PIC X(10) record in a file whose only record is 10 bytes; not shorter."
    }
   },
   "1985-GR-VII_2_3_1-p1": {
@@ -1711,12 +1557,6 @@
     "why": "Reopens through the same file-name that was closed WITH LOCK (the .out shows 38); at 2002 that file connector is itself locked, so the status stays 38 (§2002:14.8.26.3 GR24) and the output does not change."
    }
   },
-  "1985-GR-VII_4_3_4-18": {
-   "VCR-7.143": {
-    "reached": false,
-    "why": "REWRITE F1-REC rewrites a PIC X(5) record of a file whose fixed record size is 5; not shorter."
-   }
-  },
   "1985-GR-VII_4_3_4-19": {
    "R:1985-SR-XIII.2.4.3-2": {
     "reached": false,
@@ -1735,62 +1575,10 @@
     "why": "Only a quoted literal and MOVE SPACES TO R1 (alphanumeric) are moved; no figurative constant to a numeric receiver."
    }
   },
-  "1985-GR-VII_4_3_4-4": {
-   "VCR-7.143": {
-    "reached": false,
-    "why": "The three record descriptions SQ-REC X(8), SQ-NUM 9(8) and SQ-JUST X(8) are all 8 bytes, the file's fixed record size, so no REWRITE names a shorter record description (the FROM items are only sending areas)."
-   }
-  },
-  "1985-GR-VII_4_3_4-4-use-47-85": {
-   "VCR-7.143": {
-    "reached": false,
-    "why": "The single record SQ-REC is PIC X(8), the file's fixed size; REWRITE SQ-REC is not of a shorter description."
-   }
-  },
-  "1985-GR-VII_4_3_4-4-use-48-85": {
-   "VCR-7.143": {
-    "reached": false,
-    "why": "The single record SQ-REC is PIC X(8), the file's fixed size; REWRITE SQ-REC is not of a shorter description."
-   }
-  },
-  "1985-GR-VII_4_3_4-4-use-49-85": {
-   "VCR-7.143": {
-    "reached": false,
-    "why": "The single record SQ-REC is PIC X(8), the file's fixed size; REWRITE SQ-REC is not of a shorter description."
-   }
-  },
-  "1985-GR-VII_4_3_4-5": {
-   "VCR-7.143": {
-    "reached": false,
-    "why": "REWRITE SEQ-REC rewrites the only record, PIC X(5), the file's fixed size; not shorter."
-   }
-  },
-  "1985-GR-VII_4_5_4-1": {
-   "VCR-7.143": {
-    "reached": false,
-    "why": "REWRITE F-REC rewrites the only record, PIC X(5), the file's fixed size; not shorter."
-   }
-  },
-  "1985-GR-VII_4_5_4-1-use-85": {
-   "VCR-7.143": {
-    "reached": false,
-    "why": "REWRITE F-REC rewrites the only record, PIC X(5), the file's fixed size; not shorter."
-   }
-  },
   "1985-GR-VII_4_5_4-4": {
    "F.1-19": {
     "reached": false,
     "why": "Every REWRITE FROM operand is a valid MOVE sender: X(3), X(12) and the group into X(8); 9(3) into 9(8); X(3) into JUSTIFIED X(8)."
-   },
-   "VCR-7.143": {
-    "reached": false,
-    "why": "All REWRITE targets SQ-REC X(8), SQ-NUM 9(8) and SQ-JUST X(8) are 8 bytes, equal to the file's fixed record size; none is shorter."
-   }
-  },
-  "1985-GR-VII_4_5_4-5": {
-   "VCR-7.143": {
-    "reached": false,
-    "why": "REWRITE F1-REC FROM WS-REC rewrites the only record, PIC X(10), the file's fixed size; not shorter."
    }
   },
   "1985-GR-VII_4_7_4-16": {
@@ -3891,18 +3679,6 @@
     "why": "Every RELEASE names a fixed-size SD record (no RECORD CONTAINS range or VARYING), so none writes outside a record range."
    }
   },
-  "1985-GR-XV_3_2_4-2": {
-   "VCR-7.143": {
-    "reached": false,
-    "why": "The only REWRITE targets a relative file whose single record description equals the file's record size, not a sequential file with a shorter description."
-   }
-  },
-  "1985-GR-XV_3_2_4-2-use-85": {
-   "VCR-7.143": {
-    "reached": false,
-    "why": "The only REWRITE targets a relative file whose single record description equals the file's record size, not a sequential file with a shorter description."
-   }
-  },
   "1985-GR-XV_3_2_4-23": {
    "VCR-7.138": {
     "reached": false,
@@ -4212,10 +3988,6 @@
    }
   },
   "1985-SR-IV_6_4_2_3_1-p2": {
-   "VCR-7.143": {
-    "reached": false,
-    "why": "Every file has a single record description equal to the fixed record size, so no REWRITE record is shorter than the file's fixed record size."
-   },
    "VCR-7.80": {
     "reached": false,
     "why": "Every UNSTRING sending item is a non-empty field (e.g. \"AB,CD\", \"AB,C\", \"XY,Z\", \"abc-de\", 6-char WS-SRC), never zero-length."
@@ -4241,10 +4013,6 @@
    "VCR-7.111": {
     "reached": false,
     "why": "Every RELEASE sends the full fixed SD record (single 01 sized to the data), so none writes outside the record range."
-   },
-   "VCR-7.143": {
-    "reached": false,
-    "why": "Every file has a single record description equal to the fixed record size, so no REWRITE record is shorter than the file's fixed record size."
    },
    "VCR-7.56": {
     "reached": false,
@@ -4977,10 +4745,6 @@
    "R:1985-SR-XIII.2.4.3-2": {
     "reached": false,
     "why": "SAME RECORD AREA FOR SQ-A SQ-B names two ordinary files, not report files."
-   },
-   "VCR-7.143": {
-    "reached": false,
-    "why": "REWRITE A-REC FROM WS-NEW rewrites an 8-byte record in a file whose fixed record size is 8 (B-REC also 8); not shorter."
    }
   },
   "g85_bf07_07": {
@@ -4997,20 +4761,12 @@
    "R:1985-SR-XIII.2.4.3-2": {
     "reached": false,
     "why": "SAME RECORD AREA names relative files RA and RB, not a report file."
-   },
-   "VCR-7.143": {
-    "reached": false,
-    "why": "Every REWRITE names a record description equal in size to the file's record (single 01 or fixed-size record), never one shorter than the file's fixed record size."
    }
   },
   "g85_bf07_09": {
    "R:1985-SR-XIII.2.4.3-2": {
     "reached": false,
     "why": "SAME RECORD AREA FOR XA SB names an indexed and a sort-less sequential file, not a report file."
-   },
-   "VCR-7.143": {
-    "reached": false,
-    "why": "REWRITE XA-REC names the full 8-byte record."
    }
   },
   "g85_bf07_10": {
@@ -5393,12 +5149,6 @@
     "why": "The AFTER step's initial and BY values are literals or unrelated items (FROM does not depend on the outer variable), so the order of augmenting the outer and re-initialising the inner changes no value shown."
    }
   },
-  "g85_bf18_01": {
-   "VCR-7.143": {
-    "reached": false,
-    "why": "REWRITE SQ-REC rewrites the only record, PIC X(6), the file's fixed record size; not shorter."
-   }
-  },
   "g85_bf18_03": {
    "R:1985-FMT-VII.3.8.2": {
     "reached": false,
@@ -5413,17 +5163,9 @@
    "F.1-2": {
     "reached": false,
     "why": "No status shown is 23, 42, 48 or a 5x/6x value: it shows 00, 05 and 10."
-   },
-   "VCR-7.143": {
-    "reached": false,
-    "why": "Every REWRITE names a record description equal in size to the file's record (single 01 or fixed-size record), never one shorter than the file's fixed record size."
    }
   },
   "g85_bf18_06": {
-   "VCR-7.143": {
-    "reached": false,
-    "why": "REWRITE IX-REC names the full 8-byte record."
-   },
    "VCR-7.55": {
     "reached": false,
     "why": "The duplicate alternate value XX is read with START and READ NEXT, not a random READ KEY IS."
@@ -5519,12 +5261,6 @@
    "VCR-7.138": {
     "reached": false,
     "why": "Only quoted literals and MOVE SPACES TO RA (alphanumeric) are moved; no figurative constant to a numeric receiver."
-   }
-  },
-  "g85_bf21_02": {
-   "VCR-7.143": {
-    "reached": false,
-    "why": "Both files have a single 8-byte record (A-REC, B-REC PIC X(8)); REWRITE A-REC is not shorter than the fixed record size."
    }
   },
   "g85_bf21_07": {
@@ -5695,12 +5431,6 @@
     "why": "ISO-SEQ is only the PROGRAM COLLATING SEQUENCE for a SORT of 'CCC3','AAA1','BBB2'; letters and digits are not national-variation positions."
    }
   },
-  "g85_bf24_09": {
-   "VCR-7.143": {
-    "reached": false,
-    "why": "Every REWRITE names the file's full record description (same size as the record), never a shorter description of a fixed-size file."
-   }
-  },
   "g85_bf24_12": {
    "VCR-7.55": {
     "reached": false,
@@ -5765,54 +5495,6 @@
     "why": "The only range is RECORD IS VARYING FROM 1 TO 10 (not CONTAINS n TO m) and the write of 3 bytes is inside it."
    }
   },
-  "g85_bf26_01": {
-   "VCR-7.143": {
-    "reached": false,
-    "why": "REWRITE SQ-REC rewrites the only record, PIC X(6), the file's fixed record size; not shorter."
-   }
-  },
-  "g85_bf26_01-use-85": {
-   "VCR-7.143": {
-    "reached": false,
-    "why": "REWRITE SQ-REC rewrites the only record, PIC X(6), the file's fixed record size; not shorter."
-   }
-  },
-  "g85_bf26_02": {
-   "VCR-7.143": {
-    "reached": false,
-    "why": "Every REWRITE names a record description equal in size to the file's record (single 01 or fixed-size record), never one shorter than the file's fixed record size."
-   }
-  },
-  "g85_bf26_03": {
-   "VCR-7.143": {
-    "reached": false,
-    "why": "Every REWRITE names a record description equal in size to the file's record (single 01 or fixed-size record), never one shorter than the file's fixed record size."
-   }
-  },
-  "g85_bf26_03-use-85": {
-   "VCR-7.143": {
-    "reached": false,
-    "why": "Every REWRITE names a record description equal in size to the file's record (single 01 or fixed-size record), never one shorter than the file's fixed record size."
-   }
-  },
-  "g85_bf26_06": {
-   "VCR-7.143": {
-    "reached": false,
-    "why": "Every REWRITE names the file's full record description (same size as the record), never a shorter description of a fixed-size file."
-   }
-  },
-  "g85_bf26_07": {
-   "VCR-7.143": {
-    "reached": false,
-    "why": "Every REWRITE names the file's full record description (same size as the record), never a shorter description of a fixed-size file."
-   }
-  },
-  "g85_bf26_07-use-85": {
-   "VCR-7.143": {
-    "reached": false,
-    "why": "Every REWRITE names the file's full record description (same size as the record), never a shorter description of a fixed-size file."
-   }
-  },
   "g85_bf26_09": {
    "VCR-7.90": {
     "reached": false,
@@ -5835,24 +5517,6 @@
    "VCR-7.90": {
     "reached": false,
     "why": "No PAGE clause in the program gives a width (no COLUMNS phrase) and every COLUMN number is small, so no line is limited or truncated by a page width; output is the same at 1985 and 2002."
-   }
-  },
-  "g85_bf27_01": {
-   "VCR-7.143": {
-    "reached": false,
-    "why": "REWRITE SQ-REC rewrites the only record, PIC X(4), the file's fixed record size; not shorter."
-   }
-  },
-  "g85_bf27_02": {
-   "VCR-7.143": {
-    "reached": false,
-    "why": "Every REWRITE names a record description equal in size to the file's record (single 01 or fixed-size record), never one shorter than the file's fixed record size."
-   }
-  },
-  "g85_bf27_03": {
-   "VCR-7.143": {
-    "reached": false,
-    "why": "Every REWRITE names the file's full record description (same size as the record), never a shorter description of a fixed-size file."
    }
   },
   "g85_bf27_07": {
@@ -7014,10 +6678,6 @@
     "reached": false,
     "why": "The WRITE of SV has RL = 3, smaller than the 10-byte SVREC it names; RL never exceeds the record named."
    },
-   "VCR-7.143": {
-    "reached": false,
-    "why": "The only REWRITE is REWRITE SREC of a PIC X(10) record in SF, whose fixed record size is 10; not shorter."
-   },
    "VCR-7.63": {
     "reached": false,
     "why": "No Format 3 RECORD CONTAINS integer-4 TO integer-5 clause; SV uses Format 2 (VARYING IN SIZE FROM 4 TO 10), a different rule."
@@ -7031,10 +6691,6 @@
    "R:GR-14.9.51.4-13": {
     "reached": false,
     "why": "WRITE RVREC uses RL = 3, smaller than the 10-byte RVREC, not larger."
-   },
-   "VCR-7.143": {
-    "reached": false,
-    "why": "The REWRITE RSREC is on a relative file whose record is X(8) equal to the file record; RV is not rewritten."
    },
    "VCR-7.63": {
     "reached": false,
@@ -7050,10 +6706,6 @@
     "reached": false,
     "why": "The one WRITE with DEPENDING ON sets RL = 3, smaller than XVREC, so no excess bytes arise."
    },
-   "VCR-7.143": {
-    "reached": false,
-    "why": "Each REWRITE names the full record of a fixed-size file."
-   },
    "VCR-7.63": {
     "reached": false,
     "why": "XV uses RECORD IS VARYING 4 TO 10, not RECORD CONTAINS n TO m."
@@ -7063,10 +6715,6 @@
    "F.1-2": {
     "reached": false,
     "why": "The 23s are absent-key and absent-OPTIONAL-file accesses, causes 1985 already gives 23; the value at 2002 is the same."
-   },
-   "VCR-7.143": {
-    "reached": false,
-    "why": "Each REWRITE names the full 10-byte SQREC."
    },
    "VCR-7.55": {
     "reached": false,
@@ -7094,10 +6742,6 @@
    }
   },
   "g85_f16_07": {
-   "VCR-7.143": {
-    "reached": false,
-    "why": "Each REWRITE names the full 10-byte SQREC or DYREC."
-   },
    "VCR-7.55": {
     "reached": false,
     "why": "DY-ALT is declared without DUPLICATES."
@@ -7226,10 +6870,6 @@
     "reached": false,
     "why": "RELEASE SR uses LS 6 and 3, inside the SD's FROM 1 TO 10 range; none is outside."
    },
-   "VCR-7.143": {
-    "reached": false,
-    "why": "FC is a RECORD IS VARYING (variable-length) file, not one with a fixed record size; REWRITE RC uses LC 4 and 6 under a 10-byte RC."
-   },
    "VCR-7.63": {
     "reached": false,
     "why": "Its RECORD clause is Format 2 (RECORD IS VARYING IN SIZE ...), not RECORD CONTAINS integer-4 TO integer-5, so the Format 3 range cannot be exceeded."
@@ -7256,69 +6896,27 @@
     "reached": false,
     "why": "RELEASE SR uses LS 6 and 3, inside the SD's FROM 1 TO 10 range."
    },
-   "VCR-7.143": {
-    "reached": false,
-    "why": "FC is variable-length ('RECORD IS VARYING IN SIZE FROM 1 TO 10 ... DEPENDING ON LC'), not fixed, so no REWRITE meets a fixed record size."
-   },
    "VCR-7.63": {
     "reached": false,
     "why": "Its RECORD clause is Format 2 (RECORD IS VARYING IN SIZE ...), not RECORD CONTAINS integer-4 TO integer-5, so the Format 3 range cannot be exceeded."
-   }
-  },
-  "g85_f19_01": {
-   "VCR-7.143": {
-    "reached": false,
-    "why": "REWRITE SB-R is a 2-byte description on a file whose record is 2 bytes; not shorter."
    }
   },
   "g85_f19_03": {
    "VCR-7.138": {
     "reached": false,
     "why": "No MOVE of a figurative constant or ALL literal to a numeric receiver: the program's figurative MOVEs (ALL/SPACES/LOW-VALUE/HIGH-VALUE) go to alphanumeric items and numeric receivers get numeric literals or numeric items."
-   },
-   "VCR-7.143": {
-    "reached": false,
-    "why": "Every REWRITE names a record description equal in size to the file's record (single 01 or fixed-size record), never one shorter than the file's fixed record size."
    }
   },
   "g85_f19_04": {
    "VCR-7.138": {
     "reached": false,
     "why": "No digit fill (ALL of a digit string, or ZERO as an ALL fill) is moved to a numeric receiver; the MOVE ALL fills go to alphanumeric items."
-   },
-   "VCR-7.143": {
-    "reached": false,
-    "why": "Every REWRITE names the file's full record description (same size as the record), never a shorter description of a fixed-size file."
    }
   },
   "g85_f19_05": {
    "VCR-7.90": {
     "reached": false,
     "why": "No PAGE clause in the program gives a width (no COLUMNS phrase) and every COLUMN number is small, so no line is limited or truncated by a page width; output is the same at 1985 and 2002."
-   }
-  },
-  "g85_f20_02": {
-   "VCR-7.143": {
-    "reached": false,
-    "why": "REWRITE F-REC (4 bytes) on a file whose only record description is 4 bytes; not shorter."
-   }
-  },
-  "g85_f20_02-use-85": {
-   "VCR-7.143": {
-    "reached": false,
-    "why": "REWRITE F-REC (4 bytes) on a file whose only record description is 4 bytes; not shorter."
-   }
-  },
-  "g85_f20_04": {
-   "VCR-7.143": {
-    "reached": false,
-    "why": "Every REWRITE names a record description equal in size to the file's record (single 01 or fixed-size record), never one shorter than the file's fixed record size."
-   }
-  },
-  "g85_f20_04-use-85": {
-   "VCR-7.143": {
-    "reached": false,
-    "why": "Every REWRITE names a record description equal in size to the file's record (single 01 or fixed-size record), never one shorter than the file's fixed record size."
    }
   },
   "g85_f20_05": {
@@ -7381,12 +6979,6 @@
     "why": "Each index-name is declared once and referenced unqualified; no index-name word is written a second time."
    }
   },
-  "g85_f22_02": {
-   "VCR-7.143": {
-    "reached": false,
-    "why": "REWRITE R (6 bytes) on a file whose only record description is 6 bytes; not shorter."
-   }
-  },
   "g85_f22_07": {
    "VCR-7.138": {
     "reached": false,
@@ -7401,24 +6993,6 @@
    "VCR-7.138": {
     "reached": false,
     "why": "No MOVE of a figurative constant or ALL literal to a numeric receiver: the program's figurative MOVEs (ALL/SPACES/LOW-VALUE/HIGH-VALUE) go to alphanumeric items and numeric receivers get numeric literals or numeric items."
-   }
-  },
-  "g85_f24_03": {
-   "VCR-7.143": {
-    "reached": false,
-    "why": "Every REWRITE names a record description equal in size to the file's record (single 01 or fixed-size record), never one shorter than the file's fixed record size."
-   }
-  },
-  "g85_f25_04": {
-   "VCR-7.143": {
-    "reached": false,
-    "why": "Every REWRITE names the file's full record description (same size as the record), never a shorter description of a fixed-size file."
-   }
-  },
-  "g85_f25_04-use-85": {
-   "VCR-7.143": {
-    "reached": false,
-    "why": "Every REWRITE names the file's full record description (same size as the record), never a shorter description of a fixed-size file."
    }
   },
   "g85_f26_03": {
@@ -7905,12 +7479,6 @@
     "why": "LINAGE IS 5 LINES WITH FOOTING AT 3 is valid (footing within the page body)."
    }
   },
-  "g85_x39": {
-   "VCR-7.143": {
-    "reached": false,
-    "why": "Every REWRITE names the file's full record description (same size as the record), never a shorter description of a fixed-size file."
-   }
-  },
   "g85_x41": {
    "VCR-7.80": {
     "reached": false,
@@ -8045,10 +7613,6 @@
    "F.1-2": {
     "reached": false,
     "why": "It shows 42 (CLOSE of a file not open) and 48 (WRITE on a sequential file not open), both meanings 1985 VII.1.3.5 already gives. It never WRITEs to a sequential file open I-O (the new 48) and hits no 5x/6x."
-   },
-   "VCR-7.143": {
-    "reached": false,
-    "why": "No REWRITE names a record description shorter than the file's fixed record size (the REWRITE records equal the record size or the file is VARYING)."
    },
    "R:1985-GR-VIII.1.3.4-L2.5": {
     "reached": false,
@@ -8236,10 +7800,6 @@
     "reached": false,
     "why": "No MOVE of a figurative digit fill (MOVE ALL or ZERO) to a numeric receiver; all MOVEs are alphanumeric literals to REC/PK/AK1/LOW-VALUES."
    },
-   "VCR-7.143": {
-    "reached": false,
-    "why": "REWRITE REC is on an INDEXED file, not a sequential file, and REC is the whole fixed record (X(10)); no shorter record description is rewritten."
-   },
    "VCR-7.55": {
     "reached": false,
     "why": "AK2 has duplicates but no READ uses it as key of reference: the only keyed READ is on the primary key PK and the rest are READ NEXT; the status after reads is never displayed."
@@ -8394,10 +7954,6 @@
     "reached": false,
     "why": "The RELEASEs of SR have SN = 4, 1, 2, giving sizes 5, 2, 3, all inside the SD range 2 TO 7."
    },
-   "VCR-7.143": {
-    "reached": false,
-    "why": "The REWRITE targets FO, a variable-length RECORD IS VARYING file, not a file with a fixed record size."
-   },
    "VCR-7.63": {
     "reached": false,
     "why": "The clauses are RECORD IS VARYING (Format 2), not RECORD CONTAINS n TO m; and every WRITE/REWRITE size (2, 4, 6, 7) is within 2 TO 7."
@@ -8444,10 +8000,6 @@
     "reached": false,
     "why": "Both RELEASEs have LS = 5 and 7, inside 5 TO 20; no RELEASE falls outside."
    },
-   "VCR-7.143": {
-    "reached": false,
-    "why": "The REWRITE is on an indexed variable-length file F2, not a sequential file with a fixed record size."
-   },
    "VCR-7.63": {
     "reached": false,
     "why": "The clauses are RECORD IS VARYING (Format 2), not RECORD CONTAINS integer-4 TO integer-5 (Format 3)."
@@ -8476,10 +8028,6 @@
     "reached": false,
     "why": "The only fills are MOVE SPACES / ALL of a non-digit character into alphanumeric receivers; no digit fill is moved to a numeric or numeric-edited receiver."
    },
-   "VCR-7.143": {
-    "reached": false,
-    "why": "No REWRITE names a record description shorter than the file's fixed record size (the REWRITE records equal the record size or the file is VARYING)."
-   },
    "VCR-7.63": {
     "reached": false,
     "why": "No WRITE or REWRITE has a record length outside a RECORD CONTAINS/VARYING range."
@@ -8489,20 +8037,10 @@
     "why": "R-FILE and X-FILE assign to different files (L1C25E1/E2.DAT); no second file-name for one file."
    }
   },
-  "l1c25_rewrite_position_unaffected": {
-   "VCR-7.143": {
-    "reached": false,
-    "why": "No REWRITE names a record description shorter than the file's fixed record size (the REWRITE records equal the record size or the file is VARYING)."
-   }
-  },
   "l1c26_rewrite_indexed_prime_key": {
    "F.1-2": {
     "reached": false,
     "why": "Shows 21, 00 and 23 for the REWRITE of absent prime key K009; that 23 ('record does not exist') is the same at 2002, so the output is unchanged."
-   },
-   "VCR-7.143": {
-    "reached": false,
-    "why": "No REWRITE names a record description shorter than the file's fixed record size (the REWRITE records equal the record size or the file is VARYING)."
    }
   },
   "l1c26_rewrite_relative_invalid_key": {
@@ -8521,10 +8059,6 @@
    "VCR-7.138": {
     "reached": false,
     "why": "The only fills are MOVE SPACES / ALL of a non-digit character into alphanumeric receivers; no digit fill is moved to a numeric or numeric-edited receiver."
-   },
-   "VCR-7.143": {
-    "reached": false,
-    "why": "No REWRITE names a record description shorter than the file's fixed record size (the REWRITE records equal the record size or the file is VARYING)."
    },
    "VCR-7.63": {
     "reached": false,
@@ -8548,19 +8082,9 @@
     "reached": false,
     "why": "The one WRITE has VL 12, equal to V-REC."
    },
-   "VCR-7.143": {
-    "reached": false,
-    "why": "VF is variable-length (RECORD IS VARYING DEPENDING ON), not a fixed-size file."
-   },
    "VCR-7.63": {
     "reached": false,
     "why": "VF uses RECORD IS VARYING 5 TO 12, not RECORD CONTAINS n TO m."
-   }
-  },
-  "l1c26_rewrite_relative_invalid_key-indexed-use-85": {
-   "VCR-7.143": {
-    "reached": false,
-    "why": "Every REWRITE names the file's full record description (same size as the record), never a shorter description of a fixed-size file."
    }
   },
   "l1c26_rewrite_relative_invalid_key-use-85": {
@@ -8575,10 +8099,6 @@
    "VCR-7.138": {
     "reached": false,
     "why": "No MOVE of a figurative to a numeric item; MOVE SPACES goes to alphanumeric RELF-REC."
-   },
-   "VCR-7.143": {
-    "reached": false,
-    "why": "RELF is variable (VARYING 5 TO 20) with one 20-byte 01 and the REWRITE names that record, not a description shorter than a fixed size."
    },
    "VCR-7.63": {
     "reached": false,
@@ -8597,10 +8117,6 @@
    "VCR-7.138": {
     "reached": false,
     "why": "MOVE ALL 'W' and MOVE SPACES go to alphanumeric RELF-REC; no numeric receiver."
-   },
-   "VCR-7.143": {
-    "reached": false,
-    "why": "RELF is variable (VARYING 5 TO 20) with one 20-byte 01 and the REWRITE names that record, not a description shorter than a fixed size."
    },
    "VCR-7.63": {
     "reached": false,
@@ -8863,12 +8379,6 @@
     "why": "RD R-CNT gives PAGE LIMIT IS 12 LINES with no width; columns used are 1 to 6."
    }
   },
-  "l1m8_rewrite_format_85": {
-   "VCR-7.143": {
-    "reached": false,
-    "why": "No REWRITE names a record description shorter than the file's fixed record size (the REWRITE records equal the record size or the file is VARYING)."
-   }
-  },
   "nested_special_names_inheritance": {
    "R:1985-SR-VI.4.5.3-11": {
     "reached": false,
@@ -9106,10 +8616,6 @@
     "reached": false,
     "why": "No digit fill (ALL of digit characters) is moved to a numeric receiver whose character positions differ from its digit count; the ALL/figurative MOVEs here go to alphanumeric items."
    },
-   "VCR-7.143": {
-    "reached": true,
-    "why": "REWRITE R1 FROM W10 (R1 PIC X(10)) on F whose fixed record size is 20, and REWRITE G1 (PIC X(8)) on G RECORD CONTAINS 12: shorter descriptions; R1-ON-20/G1-ON-12 show 00 at 85 (.85.out) and 44 from 2002, and REC2/GREC differ."
-   },
    "R:1985-GR-VIII.1.3.4-L2.5": {
     "reached": false,
     "why": "F and G assign to different files (pb1168rs.dat, pb1168rg.dat)."
@@ -9121,6 +8627,16 @@
    "R:1985-GR-VII.1.3.5-L2.4": {
     "reached": false,
     "why": "F and G assign to different files (pb1168rs.dat, pb1168rg.dat)."
+   }
+  },
+  "pb6966_rewrite_fixed_file_shorter_description": {
+   "F.1-2": {
+    "reached": false,
+    "why": "The statuses shown are 00 and 44, 44 from REWRITE on a sequential file; no 23, 42, 48, 5x or 6x."
+   },
+   "R:1985-GR-VII.1.3.5-L2.4": {
+    "reached": false,
+    "why": "One file-name, F1, over PB6966R2.DAT; no second file-name names a file already open. The 44 is a REWRITE of a sequential record not the same size as the record being replaced, the same status under §1985:VII.1.3.5 and §2002:9.1.12.6 GR4 b."
    }
   },
   "pb1171_report_file_legal_references": {
@@ -9645,10 +9161,6 @@
    "F.1-2": {
     "reached": false,
     "why": "The 23s are random READ/START for a missing key (1985 cause 1 of 23); WRITEs are in OUTPUT mode with dynamic access, so no 48, and there is no UNLOCK, locking or shared connector; expected output is the same."
-   },
-   "VCR-7.143": {
-    "reached": false,
-    "why": "Every file has a single record description equal to the fixed record size, so no REWRITE record is shorter than the file's fixed record size."
    }
   },
   "pb1515_io_status_07_open_close_only": {
@@ -9689,20 +9201,12 @@
    "F.1-7": {
     "reached": false,
     "why": "ALPHABET S1 IS STANDARD-1 is declared but never referenced (no CODE-SET S1, no collating use); the \"~\" is written through CODE-SET S2 (STANDARD-2), whose set did not change."
-   },
-   "VCR-7.143": {
-    "reached": false,
-    "why": "Every file has a single record description equal to the fixed record size, so no REWRITE record is shorter than the file's fixed record size."
    }
   },
   "pb1556_elementary_record_area_85": {
    "VCR-7.111": {
     "reached": false,
     "why": "Every RELEASE names a fixed-size SD record (no RECORD CONTAINS range or VARYING), so none writes outside a record range."
-   },
-   "VCR-7.143": {
-    "reached": false,
-    "why": "The only REWRITE targets a relative file whose single record description equals the file's record size, not a sequential file with a shorter description."
    }
   },
   "pb1557_full_alphabet_ordinals_85": {
@@ -9831,10 +9335,6 @@
    "VCR-7.138": {
     "reached": false,
     "why": "The only fills are MOVE SPACES / ALL of a non-digit character into alphanumeric receivers; no digit fill is moved to a numeric or numeric-edited receiver."
-   },
-   "VCR-7.143": {
-    "reached": true,
-    "why": "Same answer, but the reasons differ. The item is worded for a sequential REWRITE (1985 VII.4.5.4 GR10). The program's sequential file VF is RECORD VARYING and rewrites 12 bytes over 12, so it does not qualify. The reach rests on REWRITE RL-SHORT (relative) and XF-SHORT (indexed): 5-byte descriptions on fixed 20-byte files, whose full 20 bytes are displayed. The 1985 fixed-size rule (II.2.1.4.1) and the relative/indexed REWRITE GR3 apply the same way, so I kept true."
    },
    "VCR-7.63": {
     "reached": false,
@@ -10033,10 +9533,6 @@
    "VCR-7.138": {
     "reached": false,
     "why": "The only fills are MOVE SPACES / ALL of a non-digit character into alphanumeric receivers; no digit fill is moved to a numeric or numeric-edited receiver."
-   },
-   "VCR-7.143": {
-    "reached": false,
-    "why": "No REWRITE names a record description shorter than the file's fixed record size (the REWRITE records equal the record size or the file is VARYING)."
    },
    "VCR-7.55": {
     "reached": false,
@@ -10363,10 +9859,6 @@
    "VCR-7.111": {
     "reached": false,
     "why": "Every RELEASE record is within the SD's record size; no variable range exists to be exceeded."
-   },
-   "VCR-7.143": {
-    "reached": false,
-    "why": "No REWRITE names a record description shorter than the file's fixed record size (the REWRITE records equal the record size or the file is VARYING)."
    }
   },
   "pb347_record_name_identity_85": {
@@ -10391,10 +9883,6 @@
    "VCR-7.111": {
     "reached": false,
     "why": "Every RELEASE record is within the SD's record size; no variable range exists to be exceeded."
-   },
-   "VCR-7.143": {
-    "reached": false,
-    "why": "No REWRITE names a record description shorter than the file's fixed record size (the REWRITE records equal the record size or the file is VARYING)."
    }
   },
   "pb348_from_into_move_rules_85": {
@@ -10409,10 +9897,6 @@
    "VCR-7.111": {
     "reached": false,
     "why": "Every RELEASE record is within the SD's record size; no variable range exists to be exceeded."
-   },
-   "VCR-7.143": {
-    "reached": false,
-    "why": "No REWRITE names a record description shorter than the file's fixed record size (the REWRITE records equal the record size or the file is VARYING)."
    }
   },
   "pb350_return_at_end_required_85": {
@@ -11019,12 +10503,6 @@
     "why": "SEARCH E starts at XI=1 of a 3-element table."
    }
   },
-  "pb4810-debug-rewrite-and-failed-write": {
-   "VCR-7.143": {
-    "reached": false,
-    "why": "The only REWRITE targets a relative file whose single record description equals the file's record size, not a sequential file with a shorter description."
-   }
-  },
   "pb483_control_final_first": {
    "VCR-7.90": {
     "reached": false,
@@ -11227,10 +10705,6 @@
    "F.1-2": {
     "reached": false,
     "why": "Every keyed statement succeeds and the only status shown is FS 00; no 23/42/48/5x status arises on the single file connector."
-   },
-   "VCR-7.143": {
-    "reached": false,
-    "why": "XF is an INDEXED file with one 4-byte record XREC, so the REWRITE is not a sequential REWRITE of a shorter description."
    }
   },
   "pb5076_sequential_read_without_at_end_covered_by_use": {
@@ -11251,10 +10725,6 @@
    "VCR-7.111": {
     "reached": false,
     "why": "RELEASE SR FROM WS-A releases the 4-byte SR with a 4-byte source, inside the SD range."
-   },
-   "VCR-7.143": {
-    "reached": false,
-    "why": "SF has a single 8-byte record SREC and REWRITE SREC FROM WS-NEW rewrites all 8 bytes, not a shorter description."
    }
   },
   "pb5079-reset-higher-control": {
@@ -11749,12 +11219,6 @@
     "why": "Correct value: reached=true. FX has Format 3 'RECORD CONTAINS 3 TO 5' and the .out records 00 for WRITEs of 2 and 6 bytes (1985: size 'completely defined in the record description entry', §1985:VII.3.8.4 GR14), but §2002:9.1.12.6 GR4 c) makes a write outside 'the fixed-or-variable-length format of the RECORD clause' status 44, a change inside this item's own row 2002-GR-9.1.12.6-4; the test is accept [85] with a separate _2002 twin."
    }
   },
-  "pb5198_rerun_records_device_85": {
-   "VCR-7.143": {
-    "reached": false,
-    "why": "The REWRITE is on a relative file whose record description equals the declared size; the item concerns a sequential file whose description is shorter than a fixed size."
-   }
-  },
   "pb5200_use_mode_of_open_refused_closed_with_lock_38": {
    "VCR-7.70": {
     "reached": false,
@@ -11919,10 +11383,6 @@
    "VCR-7.138": {
     "reached": false,
     "why": "The only digit-free fills are MOVE ALL \"Z\" / \"Y\" to alphanumeric groups; no ALL digit string reaches a numeric receiver."
-   },
-   "VCR-7.143": {
-    "reached": false,
-    "why": "SF1 has no RECORD clause and mixed record descriptions (ODO S-R of 5 to 10 bytes, 7-byte S-R3), so there is no fixed record size to be shorter than."
    },
    "VCR-7.63": {
     "reached": false,
@@ -12744,10 +12204,6 @@
     "reached": false,
     "why": "WRITE WR has LW of 20 and 7, never above the 20-byte WR."
    },
-   "VCR-7.143": {
-    "reached": false,
-    "why": "RDF is RECORD VARYING FROM 5 TO 10, not a fixed record size, so no record description shorter than a fixed record size is rewritten."
-   },
    "VCR-7.63": {
     "reached": false,
     "why": "WRITE WR with LW 20 and 7 lies within 1 to 20 and REWRITE RR with LR=10 lies within 5 to 10; no Format 3 CONTAINS clause exists."
@@ -12865,18 +12321,6 @@
    "VCR-7.111": {
     "reached": false,
     "why": "Every RELEASE (and every SORT/MERGE USING record) is within the sort file's record size range."
-   }
-  },
-  "pb5591_indexed_output_use_excuses_phrases_85": {
-   "VCR-7.143": {
-    "reached": false,
-    "why": "REWRITE XREC names the full 8-byte record of the indexed file."
-   }
-  },
-  "pb5591_relative_output_use_excuses_phrases_85": {
-   "VCR-7.143": {
-    "reached": false,
-    "why": "Every REWRITE names a record description equal in size to the file's record (single 01 or fixed-size record), never one shorter than the file's fixed record size."
    }
   },
   "pb5607-string-unstring-pointer-fits": {
@@ -13466,10 +12910,6 @@
    }
   },
   "pb5815_print_file_not_read_back_85": {
-   "VCR-7.143": {
-    "reached": false,
-    "why": "REWRITE RL (6 bytes) is on the 6-byte record of PL, which also fails at I-O OPEN; not shorter."
-   },
    "VCR-7.145": {
     "reached": false,
     "why": "No WRITE meets LINAGE values violating the value rules, so there is no later WRITE affected."
@@ -13946,10 +13386,6 @@
     "reached": false,
     "why": "Only alphanumeric MOVEs of literals and one-byte HE/HL into R; no numeric fill."
    },
-   "VCR-7.143": {
-    "reached": false,
-    "why": "F is variable-length ('RECORD IS VARYING IN SIZE FROM 1 TO 20 ... DEPENDING ON RL'), so no REWRITE meets a fixed record size."
-   },
    "VCR-7.63": {
     "reached": false,
     "why": "Its RECORD clause is Format 2 (RECORD IS VARYING IN SIZE ...), not RECORD CONTAINS integer-4 TO integer-5, so the Format 3 range cannot be exceeded."
@@ -13967,10 +13403,6 @@
    "VCR-7.138": {
     "reached": false,
     "why": "Only alphanumeric MOVEs into R and GR; no numeric fill."
-   },
-   "VCR-7.143": {
-    "reached": false,
-    "why": "F and G are variable-length (RECORD IS VARYING ... DEPENDING ON RL/GL), so no REWRITE meets a fixed record size."
    },
    "VCR-7.63": {
     "reached": false,
@@ -13997,12 +13429,6 @@
    "F.1-17": {
     "reached": false,
     "why": "DIVIDE 7 INTO 20 GIVING Q REMAINDER R: dividend and divisor are positive, so the quotient 2 is not negative; Q's unsigned PICTURE decides nothing."
-   }
-  },
-  "pb5924-idx-prime-key-unique-unchanged-85": {
-   "VCR-7.143": {
-    "reached": false,
-    "why": "REWRITE IREC names the full 8-byte record."
    }
   },
   "pb5924-index-name-unqualified-85": {
@@ -14048,20 +13474,12 @@
    }
   },
   "pb5924-seq-update-in-place-85": {
-   "VCR-7.143": {
-    "reached": false,
-    "why": "SFILE is RECORD IS VARYING FROM 5 TO 10, a variable-length file, not a fixed record size; the REWRITE of the 5-byte SREC-B over a 10-byte record is refused under both rules."
-   },
    "VCR-7.63": {
     "reached": false,
     "why": "Its RECORD clause is Format 2 (RECORD IS VARYING IN SIZE ...), not RECORD CONTAINS integer-4 TO integer-5, so the Format 3 range cannot be exceeded."
    }
   },
   "pb5924-seq-update-in-place-use-85": {
-   "VCR-7.143": {
-    "reached": false,
-    "why": "SFILE is RECORD IS VARYING FROM 5 TO 10, a variable-length file, not a fixed record size."
-   },
    "VCR-7.63": {
     "reached": false,
     "why": "Its RECORD clause is Format 2 (RECORD IS VARYING IN SIZE ...), not RECORD CONTAINS integer-4 TO integer-5, so the Format 3 range cannot be exceeded."
@@ -14354,10 +13772,6 @@
     "reached": false,
     "why": "EXIT PROGRAM is in subprograms with no declaratives; no GLOBAL declarative exists."
    },
-   "VCR-7.143": {
-    "reached": false,
-    "why": "REWRITE XREC names the full 10-byte record."
-   },
    "VCR-7.55": {
     "reached": false,
     "why": "XALT has DUPLICATES but the program reads only the prime key."
@@ -14367,30 +13781,18 @@
    "R:1985-GR-X.5.4.4-4": {
     "reached": false,
     "why": "The program has no EXIT PROGRAM written in a GLOBAL declarative (EXIT PROGRAM appears only in ordinary procedure paragraphs)."
-   },
-   "VCR-7.143": {
-    "reached": false,
-    "why": "Every REWRITE names a record description equal in size to the file's record (single 01 or fixed-size record), never one shorter than the file's fixed record size."
    }
   },
   "pb6752-seq-write-rewrite-status": {
    "R:1985-GR-X.5.4.4-4": {
     "reached": false,
     "why": "The program has no GLOBAL declarative containing EXIT PROGRAM."
-   },
-   "VCR-7.143": {
-    "reached": false,
-    "why": "REWRITE SREC (8 bytes) on a file whose only record description is 8 bytes; not shorter."
    }
   },
   "pb6752-seq-write-rewrite-status-use-85": {
    "R:1985-GR-X.5.4.4-4": {
     "reached": false,
     "why": "No EXIT PROGRAM in a declarative"
-   },
-   "VCR-7.143": {
-    "reached": false,
-    "why": "REWRITE SREC (8 bytes) on a file whose only record description is 8 bytes; not shorter."
    }
   },
   "pb6755-merge-giving-failed-write-closes-85": {
@@ -14554,10 +13956,6 @@
     "reached": false,
     "why": "No digit fill; the MOVEs are literals and MOVE SPACES."
    },
-   "VCR-7.143": {
-    "reached": false,
-    "why": "REWRITE R1 names the file's full record description (57 at its maximum), not a shorter one."
-   },
    "VCR-7.63": {
     "reached": false,
     "why": "RECORD CONTAINS 57 TO 60 with R1 sized at its maximum 57; the writes are inside the range."
@@ -14623,10 +14021,6 @@
    "R:1985-GR-X.5.4.4-4": {
     "reached": false,
     "why": "The program has no GLOBAL declarative containing EXIT PROGRAM."
-   },
-   "VCR-7.143": {
-    "reached": false,
-    "why": "REWRITE SREC (8 bytes) on a file whose only record description is 8 bytes; not shorter."
    }
   },
   "pb6854-seq-larger-non-global-record-85": {
@@ -14715,12 +14109,6 @@
     "why": "No PAGE width is written and every COLUMN in the program ends far inside 2002's default width of 999, so nothing is truncated or changed."
    }
   },
-  "pb690_file_character_set_85": {
-   "VCR-7.143": {
-    "reached": false,
-    "why": "Every file has a single record description equal to the fixed record size, so no REWRITE record is shorter than the file's fixed record size."
-   }
-  },
   "pb690_report_line_byte_image_85": {
    "VCR-7.138": {
     "reached": false,
@@ -14735,12 +14123,6 @@
    "VCR-7.63": {
     "reached": false,
     "why": "Its RECORD clause is Format 2 (RECORD IS VARYING IN SIZE ...), not RECORD CONTAINS integer-4 TO integer-5, so the Format 3 range cannot be exceeded."
-   }
-  },
-  "pb6966_rewrite_fixed_file_shorter_description": {
-   "VCR-7.143": {
-    "reached": true,
-    "why": "F1 is RECORD CONTAINS 10 CHARACTERS (fixed) and REWRITE B1 (7 bytes) and REWRITE A1 (4 bytes) use descriptions shorter than 10."
    }
   },
   "pb699_legal_key_clauses": {
@@ -15299,10 +14681,6 @@
    "F.1-19": {
     "reached": false,
     "why": "Every FROM operand (WRITE S-REC FROM WS-A, REWRITE S-REC FROM WS-NEW) is PIC X(4) into PIC X(4), a valid MOVE sender."
-   },
-   "VCR-7.143": {
-    "reached": false,
-    "why": "REWRITE S-REC (4 bytes) on a file whose only record description is 4 bytes; not shorter."
    }
   },
   "pb7031_record_varying_sizes_85": {
@@ -15382,10 +14760,6 @@
    }
   },
   "pb7032_indexed_duplicate_keys_85": {
-   "VCR-7.143": {
-    "reached": false,
-    "why": "REWRITE D-REC writes the full record of the indexed file; no shorter record description."
-   },
    "VCR-7.55": {
     "reached": false,
     "why": "READ IXD KEY IS D-ALT reads an alternate key with duplicates, but the program uses INVALID KEY/NOT INVALID KEY and never displays or tests WS-SD after it, so status 02 is not observed (02 is successful, NOT INVALID KEY runs either way)."
@@ -15420,10 +14794,6 @@
    }
   },
   "pb7032_indexed_invalid_key_and_use_85": {
-   "VCR-7.143": {
-    "reached": false,
-    "why": "REWRITE F-REC writes the full record of the indexed file; no shorter record description."
-   },
    "VCR-7.55": {
     "reached": false,
     "why": "F-ALT has no DUPLICATES and the random READ uses the primary key F-KEY, so no status 02 arises."
@@ -15439,10 +14809,6 @@
    "R:1985-SR-XIII.2.4.3-2": {
     "reached": false,
     "why": "No SAME clause names a report file; the SAME clauses name indexed files only."
-   },
-   "VCR-7.143": {
-    "reached": false,
-    "why": "SX is an indexed file; REWRITE S-REC FROM WS-IN writes the full 6-byte record, not a shorter description."
    },
    "VCR-7.70": {
     "reached": false,
@@ -15475,12 +14841,6 @@
     "why": "F-E RECORD 5 TO 10 is Format 3 but the single WRITE is of the 8-byte E-REC, inside it."
    }
   },
-  "pb7032_relative_invalid_key_and_use_85": {
-   "VCR-7.143": {
-    "reached": false,
-    "why": "Every REWRITE names a record description equal in size to the file's record (single 01 or fixed-size record), never one shorter than the file's fixed record size."
-   }
-  },
   "pb7032_relative_io_control_forms_85": {
    "R:1985-SR-XIII.2.4.3-2": {
     "reached": false,
@@ -15488,10 +14848,6 @@
    }
   },
   "pb7032_relative_sequential_statements_85": {
-   "VCR-7.143": {
-    "reached": false,
-    "why": "Every REWRITE names a record description equal in size to the file's record (single 01 or fixed-size record), never one shorter than the file's fixed record size."
-   },
    "VCR-7.70": {
     "reached": false,
     "why": "CLOSE OPT-FILE LOCK is the last file action before STOP RUN, so no later OPEN observes the lock."
@@ -16605,12 +15961,6 @@
     "why": "F3 is RECORD CONTAINS 5 TO 10 and R3A (5) and R3B (10) are both inside the range."
    }
   },
-  "w85_l1c25_rewrite_position_unaffected": {
-   "VCR-7.143": {
-    "reached": false,
-    "why": "REWRITE S-REC (5 bytes) on a file whose only description is 5 bytes; the other REWRITEs are on relative files."
-   }
-  },
   "w85_l1c28_same_sort_merge_area": {
    "F.1-7": {
     "reached": false,
@@ -16985,10 +16335,6 @@
    "VCR-7.111": {
     "reached": false,
     "why": "RELEASE SF-REC releases the whole record."
-   },
-   "VCR-7.143": {
-    "reached": false,
-    "why": "REWRITE IX-REC names the whole 4-byte record of the file."
    },
    "VCR-7.56": {
     "reached": false,
