@@ -2246,7 +2246,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// behaviour and not a second code path.
     /// </para>
     /// </remarks>
-    /// <returns>The positions whose argument is of a class the position excludes.</returns>
+    /// <returns>The positions whose argument is not what the position takes: of a class it excludes, or no data item where it asks for one.</returns>
     private IReadOnlySet<int> CheckArgumentClasses(IntrinsicSig sig, IReadOnlyList<BoundOperand> args)
     {
         // The argument rules are the function's, so an edition that lacks the function has none to ask (kb/Work PB9223).
@@ -2271,7 +2271,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
 
     /// <summary>Tells <paramref name="report"/> each argument rule the call <paramref name="sig"/>(<paramref name="args"/>) breaks, and
     /// whether the <c>--permissive</c> coercion covers it.</summary>
-    /// <returns>The positions whose argument is of a class the position excludes.</returns>
+    /// <returns>As <see cref="CheckArgumentClasses"/>.</returns>
     private IReadOnlySet<int> ArgumentViolations(IntrinsicSig sig, IReadOnlyList<BoundOperand> args, Action<string, bool> report)
     {
         // §2023:15.3's trailing block: "A variable-length group shall be referenced as an
@@ -2302,7 +2302,6 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // PER-POSITION. `schema.At(i)` is null for a position the clause does not describe —
         // UNSCREENED, never screened by whatever the previous position declared, which is exactly the mistake a
         // one-kind-per-function table forced on FIND-STRING and the FORMATTED-* family.
-        List<BoundOperand>? notDataItems = null;
         for (int i = 0; i < args.Count; i++)
         {
             if (schema.At(i) is not { } rule) continue;
@@ -2334,10 +2333,12 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                     && (classViolation is null || p.Kind is not (ArgPredicateKind.MinWidth or ArgPredicateKind.ExactWidth))
                     && IntrinsicArgumentRules.PredicateViolation(p, args[i], KnownWidth(args[i]), ctx.Edition.Edition, sig.Id) is { } pWhy)
                 {
-                    Emit($"FUNCTION {sig.Name} argument-{schema.NumberOf(i)} {pWhy}", coercible: IntrinsicArgumentRules.IsCoercible(p, rule, args[i]));
-                    notADataItem |= p.Kind is ArgPredicateKind.DataItemOnly;
+                    bool coercible = IntrinsicArgumentRules.IsCoercible(p, rule, args[i]);
+                    Emit($"FUNCTION {sig.Name} argument-{schema.NumberOf(i)} {pWhy}", coercible);
+                    notADataItem |= p.Kind is ArgPredicateKind.DataItemOnly
+                        || (!coercible && p.Kind is (ArgPredicateKind.DataItemOrLiteralOnly or ArgPredicateKind.IntegerDataItemOrLiteralOnly));
                 }
-            if (notADataItem) { (notDataItems ??= []).Add(args[i]); continue; }
+            if (notADataItem) { refusedPositions.Add(i); continue; }
             if (classViolation is not { } why) continue;
             refusedPositions.Add(i);
             ReportClass($"FUNCTION {sig.Name} argument-{schema.NumberOf(i)} {why} ({IntrinsicCitations.Clause(ctx.Edition.Edition, sig.Id, rule.Clause)})", args[i],
@@ -2356,7 +2357,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // structurally cannot carry. Static shapes only; a runtime-shaped operand (a group, a figurative) fails open.
         if (sig.Id == IntrinsicFunction.Concat) CheckConcatArgs(args, (where, operand) =>
         {
-            if (notDataItems?.Exists(refused => ReferenceEquals(refused, operand)) is not true) ReportClass(where, operand);
+            if (!refusedPositions.Any(i => ReferenceEquals(args[i], operand))) ReportClass(where, operand);
         });
 
         // ⛔ The --permissive coercion exists only for an operand that HOLDS CHARACTERS to coerce: an item of class
