@@ -18,10 +18,13 @@
   group of relative lines does not fit after the lines the clause leaves blank, it is printed directly after the repeated heading, and a repeated heading
   puts nothing into the save location.** NEXT GROUP NEXT PAGE on such a heading therefore gives it a page of its own at the first GENERATE and at a
   control break, and the details follow it on the next page. The WITH RESET phrase acts at each printing (GR6).
-  **(c) A repeated heading that reaches the save location.** When the page advance was the one a saved integer-1 forced, and the repeated heading leaves
-  LINE-COUNTER at or past that integer, the group of relative lines is placed after the heading by the ordinary rule (§2023:13.18.35.4 GR5 b 3), not on the
-  line after the save location (§2023:13.18.37.4 GR4 a 3): §2023:13.18.57.4 GR7 d) 3. gives a detail the line following the last line of the OR PAGE heading as its
-  upper limit.
+  **(c) A repeated heading that prints past the save location.** After the page advance a saved integer-1 forces, a group of relative lines starts "on the
+  next line following the line number in the save location" (§2023:13.18.37.4 GR4 a 3). **Pinned choice, for the one case where the repeated heading has
+  printed on that line (its last line is past the saved integer-1): the group is placed after the heading by the ordinary rule** (§2023:13.18.35.4 GR5 b 3);
+  §2023:13.18.57.4 GR7 d) 3. gives a detail the line following the last line of the OR PAGE heading as its upper limit. A heading that ends on the saved line
+  or before it is no conflict, and GR4 a 3 applies as written: the group starts on the line after the save location, whatever its integer-2 is and wherever
+  the heading's own NEXT GROUP clause left LINE-COUNTER.
   In code: `ReportGroupPresentation.PresentBody`, `ApplyNextGroup`, `PlaceAfterSavedNextGroup`. Witnesses:
-  `conformance:cases/13.18.37-NEXT-GROUP/pb9110_or_page_heading_next_group` (the rule), `conformance:wiseowl/cases/13.18.54-SUM/pb9110_or_page_heading_sum_reset` (a) and
+  `conformance:cases/13.18.37-NEXT-GROUP/pb9110_or_page_heading_next_group` (the rule),
+  `conformance:cases/13.18.37-NEXT-GROUP/pb9110_saved_next_group_after_repeated_heading` (GR4 a where there is no conflict), `conformance:wiseowl/cases/13.18.54-SUM/pb9110_or_page_heading_sum_reset` (a) and
   `conformance:wiseowl/cases/13.18.57-TYPE/pb9110_or_page_heading_no_room` (b, c).

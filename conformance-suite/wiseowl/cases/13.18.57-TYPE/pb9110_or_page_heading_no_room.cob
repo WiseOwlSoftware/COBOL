@@ -21,9 +21,9 @@
 *>     follows the heading: 3 to 6. The second detail (6 + 4) goes to page 3.
 *>   R3, NEXT GROUP LINE 5, two details, then a control break. Heading on 2,
 *>     LINE-COUNTER 5, details on 6, 7. The break: heading on 8, 5 is saved,
-*>     LINE-COUNTER 8. The detail advances; page 2: heading on 2, LINE-COUNTER 5,
-*>     which is the save location: the detail, LINE PLUS 2, on 7 as it would be
-*>     on any later page.
+*>     LINE-COUNTER 8. The detail advances; page 2: heading on 2, before the save
+*>     location: the detail, LINE PLUS 2, on 6, the line following the save location
+*>     (GR4 a 3), wherever the heading's own clause left LINE-COUNTER.
 *>   R4, NEXT GROUP LINE 3 and a heading of three lines: the heading always ends
 *>     past 3 (on 4), so 3 is saved and the detail advances; page 2: heading on 2
 *>     to 4, the detail on 5, not over the heading on 4; the next on 6.
