@@ -53,7 +53,7 @@ public sealed class TransactionControlTests
         public CommitItem[] Items()
         {
             Saves++;
-            return [CommitItem.Area(new CellPointer(_cell, 0), 0, 16, 0, 0, ofContainer: false)];
+            return [CommitItem.Area(new CellPointer(_cell, 0), 0, 16, 0, 0, ofContainer: false, ofArgument: false)];
         }
 
         public bool StoreStatus(string file)
@@ -577,6 +577,41 @@ public sealed class TransactionControlTests
         Assert.False(r.Reg.IsCommitControlled("F"));
         Assert.Equal(0, clause.Saves);
         Assert.False(r.Unit.Exceptions.FlowApplyCommitChecking);
+    }
+
+    /// <summary>§2023:12.4.6.3.4 GR6: "If an attempt is made to change the address of a data item containing a data-item subject to an APPLY COMMIT
+    /// clause, the EC-FLOW-APPLY-COMMIT exception condition is set to exist." The item at positions 4 to 7 is subject. The condition exists for a based
+    /// item that holds all of it and gets another address, when the subject is a linkage item, whose address is its argument's. It does not exist for an
+    /// item that holds a part of it or none, for the address the item has already, for a subject item of another section, and after the clause
+    /// was deactivated by the COMMIT that follows a CANCEL (GR5). With checking off the address is changed.</summary>
+    [Theory]
+    [InlineData(4, 4, true, true)]     // the argument itself
+    [InlineData(0, 16, true, true)]    // an item that contains it
+    [InlineData(5, 4, true, false)]    // an item that holds a part of it
+    [InlineData(8, 4, true, false)]    // an item beside it
+    [InlineData(0, 16, false, false)]  // the item the clause names is no linkage item
+    public void A_changed_address_of_an_item_that_holds_an_argument_raises_ec_flow_apply_commit(int start, int width, bool argument, bool raises)
+    {
+        var unit = new RunUnit();
+        var cell = new StorageCell { Ref = new string('X', 16) };
+        var elsewhere = new CellPointer(new StorageCell { Ref = new string('Y', 16) }, 0);
+        var at = new CellPointer(cell, start);
+        unit.Transactions.Activate(this, [], () => [CommitItem.Area(new CellPointer(cell, 0), 4, 4, 0, 0, ofContainer: false, ofArgument: argument)], _ => false);
+        unit.Exceptions.FlowApplyCommitChecking = true;
+        if (raises)
+            Assert.Equal("EC-FLOW-APPLY-COMMIT",
+                Assert.Throws<CobolFatalException>(() => unit.Transactions.ChangeAddress(at, width, elsewhere)).EcName);
+        else
+            Assert.Same(elsewhere, unit.Transactions.ChangeAddress(at, width, elsewhere));
+        Assert.NotNull(unit.Transactions.ChangeAddress(at, width, new CellPointer(cell, start)));   // the same address
+
+        unit.Exceptions.FlowApplyCommitChecking = false;
+        Assert.Same(elsewhere, unit.Transactions.ChangeAddress(at, width, elsewhere));
+
+        unit.Exceptions.FlowApplyCommitChecking = true;
+        unit.Transactions.Retire(this);
+        unit.Transactions.Commit();
+        Assert.Same(elsewhere, unit.Transactions.ChangeAddress(at, width, elsewhere));
     }
 
     // ── §2023:9.1.18.7 / §2023:8.6.6: a METHOD is a recursive runtime element, though it is no ProgramTable node ──

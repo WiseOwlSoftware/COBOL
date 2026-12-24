@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-8.3.1.1.2-p3",
  "rule-digest": "35028b033465",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Editions/ImplementorNames.cs#ImplementorNames.Build",
- "test-ref": "conformance:cases/14.8.10@2002-DISPLAY-STATEMENT/g2dsp03_upon_switch_mnemonic; conformance:cases/14.8.10@2002-DISPLAY-STATEMENT/g2dsp04_upon_feature_mnemonic; conformance:cases/12.2.6@2002-SPECIAL-NAMES-PARAGRAPH/g2spn03_set_device_mnemonic; conformance:cases/12.2.6@2002-SPECIAL-NAMES-PARAGRAPH/g2002-feature-mnemonic-in-set",
+ "code-location": "src/WiseOwl.Cobol.Editions/ImplementorNames.cs#ImplementorNames.Build; src/WiseOwl.Cobol.Compiler/Binding/AssignTargetRule.cs#ScreenDeviceName",
+ "test-ref": "conformance:cases/14.8.10@2002-DISPLAY-STATEMENT/g2dsp03_upon_switch_mnemonic; conformance:cases/14.8.10@2002-DISPLAY-STATEMENT/g2dsp04_upon_feature_mnemonic; conformance:cases/12.2.6@2002-SPECIAL-NAMES-PARAGRAPH/g2spn03_set_device_mnemonic; conformance:cases/12.2.6@2002-SPECIAL-NAMES-PARAGRAPH/g2002-feature-mnemonic-in-set; conformance:cases/8.3.1.1.2@2002-System-names/switch_name_in_an_assign_clause; conformance:cases/8.3.1.1.2@2002-System-names/feature_name_in_an_assign_clause",
  "notes": "§2014:8.3.1.1.2 p3. Arms: device/switch: g2dsp03 (COBOL0817) and g2spn03 (COBOL1757) would be accepted if one name were both; device/feature: g2dsp04; feature/switch: g2002-feature-mnemonic-in-set (SET of the C01 mnemonic refused)."
 }
