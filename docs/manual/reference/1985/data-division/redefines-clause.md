@@ -162,7 +162,7 @@ separate record, is untouched.
 ## Proven by
 
 <!-- generated:proven-by -->
-14 conformance-suite test(s) name a rule of this entry in their header:
+15 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.44-REDEFINES/pb1279_redefines_within_occurs`
 - `conformance-suite/cases/13.18.44-REDEFINES/pb1281_redefines_data_name_2_bare`
@@ -177,5 +177,6 @@ separate record, is untouched.
 - `conformance-suite/cases/VI.5.10@1985-REDEFINES-CLAUSE/pb7029-redefines-named-filler-and-unnamed-85`
 - `conformance-suite/cases/VI.5.10@1985-REDEFINES-CLAUSE/pb7029-redefines-nested-condition-name-85`
 - `conformance-suite/cases/VI.5.10@1985-REDEFINES-CLAUSE/pb7029-redefines-working-storage-85`
+- `conformance-suite/cases/VI.5.10@1985-REDEFINES-CLAUSE/pb9231-redefines-across-lower-level-85`
 - `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/pb3256_fd_record_size_redefiners_add_nothing_85`
 <!-- /generated:proven-by -->

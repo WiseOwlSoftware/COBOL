@@ -1,1 +1,1 @@
-{"refuse-at": ["85"], "expect": "class index (§1985:VI.6.19.3 SR4) ("}
+{"refuse-at": ["85"], "expect": "a MOVE operand must not be an index data item (§1985:VI.6.19.3 SR4) ("}

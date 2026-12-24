@@ -701,7 +701,7 @@ internal static partial class IntrinsicArgumentRules
     }
 
     /// <summary>The classes an operand can present, spelled for a diagnostic (<see cref="CandidateClasses"/>).</summary>
-    internal static string DescribeClasses(BoundOperand op) => Describe(CandidateClasses(op));
+    internal static string DescribeClasses(BoundOperand op, EditionInfo edition) => Describe(CandidateClasses(op), edition);
 
     /// <summary>The strongly-typed group an operand denotes, or null — a whole data item (a reference-modified view
     /// denotes none, §2023:8.4.3.3.4 GR6: it is an elementary alphanumeric item).</summary>
@@ -1252,7 +1252,7 @@ internal static partial class IntrinsicArgumentRules
             // right: `FUNCTION MAX(SPACE "A")` is two alphanumeric arguments (§2023:15.59.3 AR2 — the same class).
             // The clause is the ROW's (for MAX it is §2023:15.59.3 AR1, never §2023:15.71.3).
             return candidates.All(Tables.PolymorphicExcluded.Contains)
-                ? $"is of class {Describe(candidates)}, which {EditionInfo.Designated(IntrinsicCitations.Clause(edition, function, rule.Clause))} excludes from a MAX/MIN-family argument list"
+                ? $"is of class {Describe(candidates, edition)}, which {EditionInfo.Designated(IntrinsicCitations.Clause(edition, function, rule.Clause))} excludes from a MAX/MIN-family argument list"
                 : null;
         }
 
@@ -1261,10 +1261,10 @@ internal static partial class IntrinsicArgumentRules
         if (candidates.Any(c => ok.Contains(c) || (alphabeticStandsAsAlphanumeric && c == CobolClass.Alphabetic))) return null;
 
         string wanted = Wanted(ok, edition);
-        string byClass = $"is of class {Describe(candidates)}; {EditionInfo.Designated(IntrinsicCitations.ArgumentTypes(edition))} requires class {wanted}";
+        string byClass = $"is of class {Describe(candidates, edition)}; {EditionInfo.Designated(IntrinsicCitations.ArgumentTypes(edition))} requires class {wanted}";
         foreach (var p in rule.Predicates)
             if (p.Kind == ArgPredicateKind.CharacterCategory)
-                return p.Words(edition, stated: $"is of class {Describe(candidates)}, and shall be of category {wanted}", otherwise: byClass);
+                return p.Words(edition, stated: $"is of class {Describe(candidates, edition)}, and shall be of category {wanted}", otherwise: byClass);
         return byClass;
     }
 
@@ -1875,9 +1875,9 @@ internal static partial class IntrinsicArgumentRules
         && System.Numerics.BigInteger.Abs(sig) % System.Numerics.BigInteger.Pow(10, -exp10) != 0;
 
     /// <summary>The operand's class for a diagnostic — the one it has, or the choice it offers.</summary>
-    private static string Describe(CobolClass[] candidates) => candidates.Length == 1
+    private static string Describe(CobolClass[] candidates, EditionInfo edition) => candidates.Length == 1
         ? Name(candidates[0])
-        : string.Join(" or ", candidates.Select(Name));
+        : string.Join(" or ", candidates.Where(c => edition.HasClassNational || c is not (CobolClass.National or CobolClass.Boolean)).Select(Name));
 
     /// <summary>Why this argument LIST violates the schema's cross-argument rule, or <see langword="null"/>.</summary>
     /// <remarks>
@@ -1917,9 +1917,9 @@ internal static partial class IntrinsicArgumentRules
             common = common is null ? cs : [.. common.Intersect(cs)];
             if (common.Length == 0)
                 return schema.Cross == CrossArgRule.AllSameClass
-                    ? $"argument-{schema.NumberOf(i)} is of class {Describe(cs)}, which cannot agree with the earlier "
+                    ? $"argument-{schema.NumberOf(i)} is of class {Describe(cs, edition)}, which cannot agree with the earlier "
                       + $"arguments; {EditionInfo.Designated(IntrinsicCitations.Clause(edition, function, schema.CrossClause))} requires all arguments to be of the same class"
-                    : $"argument-{schema.NumberOf(i)} is of class {Describe(cs)}, which cannot agree with argument-1; "
+                    : $"argument-{schema.NumberOf(i)} is of class {Describe(cs, edition)}, which cannot agree with argument-1; "
                       + $"{EditionInfo.Designated(IntrinsicCitations.Clause(edition, function, schema.CrossClause))} requires it to be of the same class as argument-1";
         }
         return null;

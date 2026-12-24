@@ -2789,7 +2789,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                     // never a backend failure and never a stored value.
                     if (ConditionOnlyPhraseOf(value) is { } only)
                         Edition.Error(DiagnosticCatalog.ValueFormatRequiresLevel88, $"{valueWhere}: {only} "
-                            + "belongs to the VALUE clause's condition-name / content-validation formats, which "
+                            + $"belongs to the VALUE clause's {Edition.Edition.Choose("condition-name format", "condition-name / content-validation formats")}, which "
                             + $"may be specified only on a level-88 entry; this entry is level {level} "
                             + $"({Edition.Edition.CiteRuleByChain("§2023:13.18.63.3 SR33",
                                 y2002: "§2002:13.16.61.2 SR25",
@@ -3877,12 +3877,14 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         }
         if (op.nonNumericLiteral()?.figurativeConstant()?.cobolWord() is { } symWord)
         {
-            Edition.Error(DiagnosticCatalog.UndefinedReference, $"{where}: {position.Operand} "
-                + $"'ALL {symWord.GetText()}' names no symbolic character and no constant-name — symbolic-character-1 "
-                + "shall be specified in the SYMBOLIC CHARACTERS clause of the SPECIAL-NAMES paragraph ("
-                + Edition.Edition.CiteRuleFrom2002("§2002:8.3.1.2.5.2 SR4", "§2023:8.3.3.6.3 SR4", y2014: "§2014:8.3.1.2.5.2 SR4")
-                + "), and the only other word ALL may precede is a constant-name standing for literal-1 ("
-                + Edition.Edition.CiteFrom2002("§2002:13.9.2 SR2", "§2023:13.10.3 SR2", y2014: "§2014:13.10.2 SR2")
+            string noSymbol = "names no symbolic character and no constant-name — symbolic-character-1 shall be specified in the SYMBOLIC CHARACTERS clause of the "
+                + "SPECIAL-NAMES paragraph (";
+            const string orConstant = "), and the only other word ALL may precede is a constant-name standing for literal-1 (";
+            Edition.Error(DiagnosticCatalog.UndefinedReference, $"{where}: {position.Operand} 'ALL {symWord.GetText()}' " + Edition.Edition.Cite(
+                    "names no symbolic-character of the SYMBOLIC CHARACTERS clause of the SPECIAL-NAMES paragraph, the one word ALL may precede (§1985:IV.4.2.2.2.3 GR7",
+                    noSymbol + "ISO §2023:8.3.3.6.3 SR4" + orConstant + "§2023:13.10.3 SR2",
+                    y2002: noSymbol + "ISO §2002:8.3.1.2.5.2 SR4" + orConstant + "§2002:13.9.2 SR2",
+                    y2014: noSymbol + "ISO §2014:8.3.1.2.5.2 SR4" + orConstant + "§2014:13.10.2 SR2")
                 + $"), so the operand identifies no resource ({EditionInfo.Designated(Edition.Edition.Citation())}).");
             return;
         }
@@ -3912,10 +3914,13 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             string hint = Symbols.DataNames.HasBoundDataName(word)
                 ? $" ('{word}' is declared as a data item; a data item is not a literal.)" : "";
             Edition.Error(DiagnosticCatalog.UndefinedReference, $"{where}: {position.Operand} '{word}' is not a "
-                + $"literal — {position.Format(Edition.Edition)}, and the only "
-                + "words a literal position admits are a constant-name (ISO " + Edition.Edition.CiteFrom2002("§2002:13.9.2 SR2", "§2023:13.10.3 SR2", y2014: "§2014:13.10.2 SR2") + ") and a "
-                + "symbolic-character (" + Edition.Edition.CiteRuleFrom2002("§2002:8.3.1.2.5.1 Format 7", "§2023:8.3.3.6.2 Format 7", y2014: "§2014:8.3.1.2.5.1 Format 7") + "). '" + word + "' is neither, so the operand "
-                + $"identifies no resource ({Edition.Edition.Quoted()}). Check the spelling, or define the constant.{hint}");
+                + $"literal — {position.Format(Edition.Edition)}, and the only " + Edition.Edition.Cite(
+                    $"word a literal position admits is a symbolic-character (§1985:IV.4.2.2.2.3 GR7). '{word}' is not one",
+                    $"words a literal position admits are a constant-name (ISO §2023:13.10.3 SR2) and a symbolic-character (ISO §2023:8.3.3.6.2 Format 7). '{word}' is neither",
+                    y2002: $"words a literal position admits are a constant-name (ISO §2002:13.9.2 SR2) and a symbolic-character (ISO §2002:8.3.1.2.5.1 Format 7). '{word}' is neither",
+                    y2014: $"words a literal position admits are a constant-name (ISO §2014:13.10.2 SR2) and a symbolic-character (ISO §2014:8.3.1.2.5.1 Format 7). '{word}' is neither")
+                + ", so the operand "
+                + $"identifies no resource ({Edition.Edition.Quoted()}). Check the spelling{Edition.Edition.Choose("", ", or define the constant")}.{hint}");
             return;
         }
         Edition.Error(DiagnosticCatalog.ValueOperandNotALiteral, $"{where}: {position.Operand} "
