@@ -839,27 +839,6 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
             ? OoVarGroupCarried(item) ? true : item.IsImageCapable ? false : null
             : null;
 
-    /// <summary>D-U6a: true when the canonical UNIVERSAL box form of the ARGUMENT (or receiver) <paramref name="item"/> is the character IMAGE string (a fixed-point item of usage
-    /// DISPLAY or NATIONAL) while its own storage is native — the image is formed and read back in both directions.</summary>
-    private static bool OoUnivImageBridged(DataItem item) =>
-        !ActivationCrossing.StringCarried(item)
-        && item.Pic is { Category: PicCategory.Numeric, IsFloat: false, Usage: Usage.Display or Usage.National };   // CARRIAGE, not image form
-
-    /// <summary>D-U6a's OTHER bridge: true when the item's canonical box is its NATIVE value — a
-    /// byte-form numeric other than zoned DISPLAY boxes by value (N:Float / N:Binary / N:Packed …) — while the side at hand
-    /// holds it as its IMAGE string (<paramref name="heldAsCharacters"/>): an argument its element stores as its image, or a formal or
-    /// returning item, which crosses as the description says. The box is decided by DESCRIPTOR and never by
-    /// either side's storage, so the side that holds the image converts through the item's own byte form.</summary>
-    private static bool OoUnivNativeBoxOverImage(DataItem item, bool heldAsCharacters) =>
-        heldAsCharacters && !item.IsGroup && !OoUnivDisplayBoxed(item)
-        && item.Pic is { HasImageByteForm: true } && item.Pic.Usage is not Usage.National;
-
-    /// <summary>True when the descriptor's canonical box is the zoned display IMAGE (N:Display:*) — the item's
-    /// usage, never its storage (D-U6a).</summary>
-    private static bool OoUnivDisplayBoxed(DataItem item) =>
-        item.Pic is { Category: PicCategory.Numeric, IsFloat: false } p && p.ByteForm is NumericByteForm.Zoned
-        && p.Usage is not Usage.National;
-
     /// <summary>The two §2023:8.5.1.12 shapes of a FIXED-length group argument and the variable-length group formal it meets
     /// — what <c>VarGroupConversion.FromImage</c> / <c>OverlaidImage</c> convert between; null when the
     /// argument is itself variable-length (it composes its own carrier) or is not a group place a shape can be stated for.

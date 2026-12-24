@@ -59,6 +59,11 @@ the program is activated by name from the run unit's application directory, and 
 call is checked again when it is activated, if EC-PROGRAM-ARG-MISMATCH checking is enabled in both programs (ISO
 14.9.4.4 general rule 3 d)): a callee rebuilt with another signature after its caller was compiled is found then.
 
+All the assemblies of a run unit are built by one release of the compiler. An assembly built by a release that passes
+arguments another way is refused at run time with a message that names the assembly and both versions: when a CALL or
+a function reference activates a unit in it, and, for an assembly your program takes a class or an interface from,
+before the program's first statement. Recompile the assembly.
+
 A specifier that names a definition that follows the REPOSITORY paragraph in the same compilation group is not
 satisfied by it (ISO 12.3.8.3 syntax rule 14: "specified previously"); write a program prototype definition of it
 ahead of every other unit, or compile it apart.

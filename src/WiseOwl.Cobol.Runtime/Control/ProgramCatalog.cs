@@ -22,6 +22,13 @@ internal sealed class ProgramCatalog(RunUnit owner)
     /// name of every module registered into it, by whatever route (the emitted <c>Main</c>, the sibling-module probe,
     /// a host). <see cref="RegisterModule"/> is its only writer.</summary>
     private readonly HashSet<string> _modules = new(StringComparer.Ordinal);
+    /// <summary>The registrar full name of every module whose version was accepted, with that of every module its code names a
+    /// type of (<see cref="Admit"/>): a registered module, and one reached only through its classes and interfaces, which is
+    /// never registered.</summary>
+    private readonly HashSet<string> _admitted = new(StringComparer.Ordinal);
+    /// <summary>The modules the running <see cref="Admit"/> walk has reached, or null when none runs: while it is not null, a
+    /// module's <see cref="RegisterModule"/> asks for its admission alone.</summary>
+    private HashSet<string>? _admitting;
     /// <summary>The module <see cref="RegisterModule"/> is registering now, and the nodes its registrar has
     /// registered so far: committed together, or not at all.</summary>
     private (string Module, List<ProgramNode> Nodes, Dictionary<string, ProgramNode> ByPath)? _staging;
@@ -97,13 +104,21 @@ internal sealed class ProgramCatalog(RunUnit owner)
     /// available for execution at that time") and every later one by the CALL rule that sets EC-PROGRAM-NOT-FOUND.</summary>
     private string NotLocatedRule => owner.Exceptions.EditionRule("§1985:X.5.2.4 GR3", "ISO §2023:14.9.4.4 GR3b — EC-PROGRAM-NOT-FOUND");
 
-    /// <inheritdoc cref="ProgramTable.RegisterModule"/>
-    public void RegisterModule(string registrar, string runtimeVersion, int callAbi, Action register)
+    /// <inheritdoc cref="ProgramTable.RegisterModule(string, string, int, Action, Action[])"/>
+    public void RegisterModule(string registrar, string runtimeVersion, int callAbi, Action register, Action[] references)
     {
+        if (_admitting is { } running)
+        {
+            Admit(running, registrar, runtimeVersion, callAbi, references);
+            return;
+        }
         if (_modules.Contains(registrar)) return;
-        if (RuntimeAbi.Skew(runtimeVersion, callAbi) is { } skew)
-            throw new CobolCallException($"module {registrar} cannot run in this run unit: {skew} ({NotLocatedRule})",
-                "EC-PROGRAM-NOT-FOUND");
+        // The walk's modules are admitted together, when it ends: modules may name each other's classes, so one that was
+        // accepted on the way to a refused one is not accepted yet.
+        var walk = _admitting = new HashSet<string>(StringComparer.Ordinal);
+        try { Admit(walk, registrar, runtimeVersion, callAbi, references); }
+        finally { _admitting = null; }
+        _admitted.UnionWith(walk);
         if (_staging is { } busy)
             throw new InvalidOperationException(
                 $"module {registrar} registered while module {busy.Module} is registering: a registrar registers only its own units");
@@ -118,6 +133,31 @@ internal sealed class ProgramCatalog(RunUnit owner)
             throw new CobolCallException(
                 $"module {registrar} cannot run in this run unit: its registrar failed with {CodeLoadFaults.FaultText(e)}, so none of its "
                 + $"programs is registered ({NotLocatedRule})", "EC-PROGRAM-NOT-FOUND");
+        }
+    }
+
+    /// <summary>Accept the version of a module and of every module its code names a type of, whatever it names there (a class, a
+    /// factory, an interface, a method, an exception object): the CLR binds such a reference with no run-unit step of its own, so
+    /// a module compiled for another layout would run unchecked (DESIGN-external-repository §15.4). Each of
+    /// <paramref name="references"/> is that module's own registration member, which states the versions it was compiled with
+    /// and, while the walk runs, registers nothing.</summary>
+    private void Admit(HashSet<string> walk, string registrar, string runtimeVersion, int callAbi, Action[] references)
+    {
+        if (_admitted.Contains(registrar) || !walk.Add(registrar)) return;
+        if (RuntimeAbi.Skew(runtimeVersion, callAbi) is { } skew)
+            throw new CobolCallException($"module {registrar} cannot run in this run unit: {skew} ({NotLocatedRule})",
+                "EC-PROGRAM-NOT-FOUND");
+        foreach (var reference in references)
+        {
+            try { reference(); }
+            // A module that is not deployed has no version to refuse, and nothing of it can run: the statement that needs it
+            // reports that it is not available, if one is executed (ISO §2023:14.9.23.4 GR7b).
+            catch (System.IO.FileNotFoundException) { }
+            catch (Exception e) when (CodeLoadFaults.IsCodeLoadFailure(e))
+            {
+                throw new CobolCallException($"module {registrar} cannot run in this run unit: a module whose type it names has no "
+                    + $"registration this runtime can read, {CodeLoadFaults.FaultText(e)} ({NotLocatedRule})", "EC-PROGRAM-NOT-FOUND");
+            }
         }
     }
 

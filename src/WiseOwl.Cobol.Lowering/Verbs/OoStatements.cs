@@ -709,17 +709,15 @@ internal sealed partial class OoEmitter
 
     /// <summary>⛔ THE CALLER'S BOX OF ONE UNIVERSAL ARGUMENT — D10's canonical box, in the ARGUMENT's own form (the callee converts a group box it admits in another shape,
     /// <see cref="UniversalGroupCarrier"/>): a string-carried item → string, a variable-length group → its carrier (its STORAGE: every universal argument is BY REFERENCE,
-    /// §2023:14.9.23.3 SR6), a strong group with no image → its leaf vector, an object reference → the reference, a numeric → per <see cref="OoUnivImageBridged"/> /
-    /// <see cref="OoUnivNativeBoxOverImage"/>. Any other GROUP is string-carried, so its box is its character IMAGE, the ONE boundary reader the CALL and the typed INVOKE use.
+    /// §2023:14.9.23.3 SR6), a strong group with no image → its leaf vector, an object reference → the reference, a numeric → the form in which it
+    /// crosses a method boundary (<see cref="NumericAs"/>), so the content of an item with a byte image reaches the formal as it stands (§2023:14.2.3 GR8). Any other GROUP is string-carried, so its box is its character IMAGE, the ONE boundary reader the CALL and the typed INVOKE use.
     /// <see cref="UniversalWrite"/> carries the twin of every arm here.</summary>
     private EmitExpr UniversalRead(EmitBuilder b, TreeEmission tree, Place p) =>
         p is RefModPlace ? tree.Places.Read(p)
         : ActivationCrossing.Of(p) is CallCrossing.VarGroup ? tree.Places.VarGroupBoundaryImage(p, "INVOKE argument", byReference: true)
         : ActivationCrossing.LeafCarried(p.Item) ? tree.Places.GroupLeaves(p)
         : p.Item.IsGroup ? U.Call.BoundaryImage(p)
-        : OoUnivImageBridged(p.Item) ? tree.Places.Read(new NumericImagePlace(p))
-        : OoUnivNativeBoxOverImage(p.Item, ActivationCrossing.StringCarried(p.Item)) ? NumValue.CarrierOfImage(b, tree.Places.Read(p), p.Item, tree.Places.Profile(p.Item))
-        : tree.Places.Read(p);
+        : NumericAs(p.Item, tree.Places.Read(p), OoSignatureNodes.CrossingType(p.Item));
 
     /// <summary>The caller's copy-out or RETURNING delivery of a universal box — the twin of <see cref="UniversalRead"/>, arm for arm. The box comes back in the argument's own form
     /// (a smaller formal group's write-back is spliced over the argument's image by the callee, §2023:14.8.2.2 SR1), so a fixed group takes its whole image back through the
@@ -733,10 +731,8 @@ internal sealed partial class OoEmitter
         if (ActivationCrossing.Of(p) is CallCrossing.VarGroup) return tree.Places.WriteVarGroupImage(p, FromObject(b, box, RuntimeRefs.Types.CobolVarGroup), "INVOKE copy-out into");
         if (ActivationCrossing.LeafCarried(p.Item)) return tree.Places.WriteGroupLeaves(p, FromObject(b, box, new ArrayType(NullableObject)));
         if (p.Item.IsGroup) return argumentView ? U.Call.BoundaryCopy(p, FromObject(b, box, Str)) : U.Call.BoundaryStore(p, FromObject(b, box, Str));
-        if (OoUnivNativeBoxOverImage(p.Item, ActivationCrossing.StringCarried(p.Item)))
-            return tree.Places.Write(p, NumValue.ImageOfCarrier(b, FromObject(b, box, CarrierTypes.Of(p.Item.Pic!.Carrier)), p.Item, tree.Places.Profile(p.Item)));
+        if (p.Item.Pic is { Category: PicCategory.Numeric }) return tree.Places.Write(p, NumericAs(p.Item, FromObject(b, box, OoSignatureNodes.CrossingType(p.Item)), StoredType(p.Item)));
         if (ActivationCrossing.StringCarried(p.Item)) return tree.Places.Write(p, FromObject(b, box, Str));
-        if (OoUnivImageBridged(p.Item)) return tree.Places.Write(new NumericImagePlace(p), FromObject(b, box, Str));
         if (p.Item.Pic is { Category: PicCategory.ObjectReference })
             return tree.Places.Write(p, b.Call(new MethodInstance(RuntimeRefs.CobolObject.NarrowUniversal, [ObjectTypeOf(p)]), null, box,
                 b.Constant(Str, $"INVOKE (universal) delivery into '{p.Item.CobolName}'"), b.Constant(Str, "ISO §2023:14.9.23.4 GR7c; §2023:14.8.3.3")));

@@ -36,7 +36,7 @@ public static class RuntimeAbi
     /// pointer formal by the prototype its TO phrase names, so every content restriction whose signature holds one is
     /// spelled anew; 8: the BY CONTENT argument of a group whose OCCURS DEPENDING ON table is packed bits crosses at the
     /// length of its occurrences in use; 9: a method's formal, RETURNING item and property accessor cross in the form their description gives,
-    /// <c>ActivationCrossing.MethodCrossesAsCharacters</c>, whatever the method stores).
+    /// <c>ActivationCrossing.MethodCrossesAsCharacters</c>, whatever the method stores, and the box of a universal INVOKE holds that form).
     /// <para>A property, never a <c>const</c>: a constant's value is part of the shipped public surface the runtime major
     /// guards, so every call-ABI bump moved the runtime's public-API hash too and the two counters could not move apart.
     /// No module reads this member; a module records the number it was compiled with.</para></summary>
