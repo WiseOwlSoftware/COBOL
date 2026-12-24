@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: current_volume_pointer_2023
-      *> rules: [GR-14.9.27.4-19, GR-14.9.6.4-3]
+      *> rules: [GR-14.9.27.4-19, GR-14.9.6.4-3, GR-9.1.10-p1]
       *> accept: {from: 2023}
       *> requires: [A.3-28, A.3-32, A.3-34]
       *> source-format: fixed
@@ -8,14 +8,21 @@
       *> §2023:14.9.27.4 GR19: OPEN INPUT and OPEN I-O set the current
       *> volume pointer to the first or only unit, OPEN EXTEND to the
       *> last or only one.
+      *> §2023:9.1.10: the pointer specifies "the current physical
+      *> volume of a sequential file", and its status "is affected by
+      *> the CLOSE, OPEN, READ, and WRITE statements."
       *> CLOSE F UNIT for the output file swaps to a new unit where the
       *> medium has units (§2023:14.9.6.4 GR3 e, f) and gives status 07
       *> and changes nothing where it has none. So on each medium AAAA
       *> is on the first unit, and BBBB and CCCC follow it: after OPEN
       *> INPUT and OPEN I-O the first READ gives AAAA, the READ after
-      *> CLOSE UNIT gives BBBB, and the whole file is AAAA, BBBB, CCCC.
+      *> CLOSE UNIT gives BBBB, from the next unit where there is one
+      *> (§2023:14.9.6.4 GR3 e), and the whole file is AAAA, BBBB,
+      *> CCCC.
       *> Fails if an OPEN sets the pointer to another unit: the first
-      *> READ does not give AAAA, or CCCC is not the last record.
+      *> READ does not give AAAA, or CCCC is not the last record. Fails
+      *> if CLOSE UNIT does not affect it where there are units: the
+      *> READ after it gives AAAA again or no record.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CURVOLP23.
        ENVIRONMENT DIVISION.

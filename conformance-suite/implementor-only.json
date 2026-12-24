@@ -2700,12 +2700,6 @@
       "argument": "Whether the locale has an alphanumeric sequence of its own is the locale's, and the national characters that the operands become are the implementor's. A program sees one order either way, that of the locale, which is the paragraph after it. WiseOwl COBOL's correspondence is pinned in its own tree.",
       "refuted": "conformance-suite/implementor-only-refutations/2023-suite-a1-repairs.jsonl"
     },
-    "GR-9.1.10-p1": {
-      "citation": "§2023:9.1.10",
-      "quote": "a conceptual entity used in this document to facilitate exact specification of the current physical volume of a sequential file",
-      "argument": "The pointer is a term of the text. Only a file of several volumes gives it more than one value, and whether there are such media is the processor's. In a file of one volume it never moves, and the place of the next record is the file position indicator's (§2023:9.1.9), a row of its own.",
-      "refuted": "conformance-suite/implementor-only-refutations/2023-suite-a1-repairs.jsonl"
-    },
     "GR-12.4.5.3-4": {
       "citation": "§2023:12.4.5.3 GR4",
       "quote": "the meaning and rules for the allowable content of the data item referenced by data-name-1 are defined by the implementor",
