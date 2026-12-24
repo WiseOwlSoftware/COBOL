@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.4.11]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:7.3.15.4 GR4 g, l and j flag the figurative constant ZERO and a literal without editing symbols in the VALUE
 *> clause of a numeric-edited data item, and §2023:13.18.63.3 SR6 gives "literals in formats 1, 2, and 4 of the VALUE
