@@ -15,10 +15,10 @@
       *> The second program has a locale in effect for character
       *> classification, the system default: "when a locale is in
       *> effect for character classification and there is no
-      *> uppercase correspondence specified in the locale, the letter
-      *> or letters are unchanged in the returned value." The letter
-      *> has no uppercase form in any language, so the locale
-      *> specifies none.
+      *> uppercase correspondence specified in the locale for a given
+      *> letter or letters, the letter or letters are unchanged in
+      *> the returned value." The letter has no uppercase form in any
+      *> language, so the locale specifies none.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. UPNONE.
        ENVIRONMENT DIVISION.

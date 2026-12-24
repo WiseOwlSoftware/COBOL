@@ -4,7 +4,6 @@
       *>    2014-RV-15.55-T1.5, 2002-RV-15.5-T22.42]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:15.47, table of types: national arguments, a national
       *> result. The national program collating sequence is an

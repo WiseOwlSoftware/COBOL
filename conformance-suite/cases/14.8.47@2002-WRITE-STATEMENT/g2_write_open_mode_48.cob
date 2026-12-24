@@ -5,7 +5,6 @@
       *> accept: [2002, 2014]
       *> requires: [A.3-32, A.3-34, A.4.12]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.47.3 GR1 - "If the access mode of the write file is
       *> sequential, the open mode of the write file connector shall be

@@ -4,7 +4,6 @@
       *>    2002-RV-15.5-T22.42]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:15.47, table of types: index arguments, an index
       *> result. The implementor gives the value of an index for an

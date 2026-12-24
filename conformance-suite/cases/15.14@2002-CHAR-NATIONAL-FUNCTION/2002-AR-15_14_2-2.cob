@@ -3,7 +3,6 @@
       *> rules: [2002-AR-15.14.2-2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:15.14.2 AR2: "The value of argument-1 shall be greater
       *> than zero and less than or equal to the number of positions

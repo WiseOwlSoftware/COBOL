@@ -3,7 +3,6 @@
       *> rules: [2002-GR-15.1-6]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:15.1 GR6: "Index functions. These are of the class and
       *> category index." MAX and MIN of index data items return an
