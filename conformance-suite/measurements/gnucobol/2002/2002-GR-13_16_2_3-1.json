@@ -1,1 +1,1 @@
-{"verdict": "PASS", "versions": {"3.3-dev r5825": {"verdict": "PASS"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 13.16.2@2002-ANY-LENGTH-CLAUSE"}}, "judged": {"output: 13.16.2@2002-ANY-LENGTH-CLAUSE": {"cause": "unclassified"}}}
+{"verdict": "PASS", "versions": {"3.3-dev r5825": {"verdict": "PASS"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 13.16.2@2002-ANY-LENGTH-CLAUSE"}}, "judged": {"output: 13.16.2@2002-ANY-LENGTH-CLAUSE": {"cause": "gnucobol-nonconformance", "citation": "§2002:13.16.2.3 GR1b", "defects": ["PB8985"]}}}
