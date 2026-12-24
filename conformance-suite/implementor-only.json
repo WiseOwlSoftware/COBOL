@@ -1,8 +1,8 @@
 {
   "$comment": [
-    "The rows of a held older edition whose every effect a program can show is the implementor's choice, so no portable",
+    "The rows of a held edition whose every effect a program can show is the implementor's choice, so no portable",
     "test can witness them (DESIGN-conformance-suite.md section 6.1, kb/Work PB7141). One entry per row, keyed by its",
-    "rule-id: `citation` (the row's own document, §1985: or §1989:), `quote` (the words that leave the effect to the",
+    "rule-id: `citation` (the row's own document, `§2023:` for one), `quote` (the words that leave the effect to the",
     "implementor; the cited rule must hold it, audit_doc_citations.py PAIRS), `argument` (why every program that shows the effect",
     "depends on that choice) and `refuted` (a relative repository path of the cobol-refuter record file holding a record",
     "of the row with \"ruling\": \"implementor-only\" and \"outcome\": \"UPHELD\"). The generator refuses an entry",
