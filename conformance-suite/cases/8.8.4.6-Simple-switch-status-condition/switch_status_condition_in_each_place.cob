@@ -3,7 +3,6 @@
       *> rules: [FMT-8.8.4.6.2, GR-8.8.4.6.3-1]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.8.4.6.2 and §2023:8.8.4.6.3 GR1: the condition is a
       *> condition-name alone, and "The result of the test is true if

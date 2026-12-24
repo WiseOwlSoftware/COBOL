@@ -7,14 +7,15 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// The two files a conformance test declares about its run (DESIGN-conformance-suite.md §3.1, §5):
+/// What a conformance test declares about its run beside its standard output (DESIGN-conformance-suite.md §3.1, §3.2, §5):
 /// <c>stdin</c>, the file the in-process runner feeds the program as its standard input, and <c>output-file</c>, a file the
-/// program leaves in its run directory that the runner compares once the process has ended. PLANTED tests, each over a
+/// program leaves in its run directory that the runner compares once the process has ended, and <c>termination</c>, how its run
+/// unit tells the operating system it ended. PLANTED tests, each over a
 /// program of its own in a scratch directory (<see cref="ConformanceSuiteRunner.Judge"/> takes absolute paths as readily as
-/// suite-relative ones): no suite test depends on either facility here, and each assertion fails when the facility is
+/// suite-relative ones): no suite test depends on a facility here, and each assertion fails when the facility is
 /// missing. <c>run.py</c>'s side is held by <c>run.py --self-test</c> and <c>generate.py --self-test</c>; the verdict
 /// comparison of <see cref="BothRunnersVerdictDriftTestsBase{TSlot}"/> holds the two runners together on every suite test that
-/// declares either.
+/// declares one.
 /// </summary>
 public sealed class ConformanceSuiteDeclaredFilesTests
 {
@@ -60,7 +61,7 @@ public sealed class ConformanceSuiteDeclaredFilesTests
         """;
 
     private static SuiteResult Judge(string source, string expectedStdout, string? stdin = null, SuiteOutputFile? outputFile = null,
-        string? declaredFile = null, string? declaredContent = null)
+        string? declaredFile = null, string? declaredContent = null, string? termination = null)
     {
         string dir = ScratchDirectory.Create("declared");
         try
@@ -73,7 +74,8 @@ public sealed class ConformanceSuiteDeclaredFilesTests
                 new Dictionary<string, string> { [""] = Path.Combine(dir, id + ".out") }, 0, null, false,
                 new Dictionary<string, string>(), null, null,
                 stdin is null ? null : Path.Combine(dir, stdin),
-                outputFile is null ? null : new SuiteOutputFile(outputFile.Name, Path.Combine(dir, outputFile.Expected)));
+                outputFile is null ? null : new SuiteOutputFile(outputFile.Name, Path.Combine(dir, outputFile.Expected)),
+                Termination: termination);
             return ConformanceSuiteRunner.Judge(Edition, test);
         }
         finally { ScratchDirectory.Remove(dir); }
@@ -141,14 +143,35 @@ public sealed class ConformanceSuiteDeclaredFilesTests
             $"{result.Verdict}: {result.Reason}");
     }
 
+    /// <summary>§2023:14.9.42.4 GR3 and GR4: "If the NORMAL phrase is specified, the operating system indicates a normal termination of
+    /// the run unit", "If the ERROR phrase is specified, the operating system indicates an error termination of the run unit".</summary>
+    [Theory]
+    [InlineData("STOP RUN WITH NORMAL", "normal", null)]
+    [InlineData("STOP RUN WITH ERROR", "error", null)]
+    [InlineData("STOP RUN WITH NORMAL", "error", "the termination is indicated as normal, not error; the program ended with exit 0")]
+    [InlineData("STOP RUN WITH ERROR", "normal", "the termination is indicated as error, not normal; the program ended with exit 1")]
+    [InlineData("STOP RUN WITH ERROR 9", "error", "the termination is indicated as neither normal nor error, not error; the program ended with exit 9")]
+    [InlineData("STOP RUN WITH ERROR", null, null)]
+    public void ADeclaredTermination_IsReadFromTheExitStatus(string statement, string? termination, string? reason)
+    {
+        SuiteResult result = Judge($"""
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. ENDING.
+            PROCEDURE DIVISION.
+                DISPLAY "DONE"
+                {statement}.
+            """, "DONE\n", termination: termination);
+        Assert.Equal((reason is null ? ConformanceSuiteRunner.Pass : ConformanceSuiteRunner.Fail, reason ?? ""), (result.Verdict, result.Reason));
+    }
+
     [Fact]
-    public void TheManifestCarriesBothDeclaredFiles_AndATestWithNeitherHasNone()
+    public void TheManifestCarriesWhatATestDeclaresOfItsRun_AndATestThatDeclaresNothingHasNone()
     {
         const string Json = """
             {"editions": {"2023": [
               {"id": "a", "clause": "c", "source": "cases/c/a.cob", "source-format": "free", "files": [], "requires": [], "words": [],
                "expect": "accept", "implementor-defined": [], "expected-output": {"": "cases/c/a.out"}, "comparison": "exact", "in-suite": true, "options": {},
-               "stdin": "cases/c/a.in", "output-file": {"name": "R.DAT", "expected": "cases/c/a.R.exp"}},
+               "stdin": "cases/c/a.in", "output-file": {"name": "R.DAT", "expected": "cases/c/a.R.exp"}, "termination": "error"},
               {"id": "b", "clause": "c", "source": "cases/c/b.cob", "source-format": "free", "files": [], "requires": [], "words": [],
                "expect": "accept", "implementor-defined": [], "expected-output": {"": "cases/c/b.out"}, "comparison": "exact", "in-suite": true, "options": {}}
             ]}, "diagnostics": {}}
@@ -157,6 +180,8 @@ public sealed class ConformanceSuiteDeclaredFilesTests
         SuiteTest a = manifest.Editions["2023"]["a"], b = manifest.Editions["2023"]["b"];
         Assert.Equal("cases/c/a.in", a.Stdin);
         Assert.Equal(new SuiteOutputFile("R.DAT", "cases/c/a.R.exp"), a.OutputFile);
+        Assert.Equal("error", a.Termination);
+        Assert.Null(b.Termination);
         Assert.Null(b.Stdin);
         Assert.Null(b.OutputFile);
     }

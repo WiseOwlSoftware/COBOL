@@ -641,21 +641,19 @@ public static class DiagnosticCatalog
         + "figurative constants nor zero-length literals.\"",
         "ISO §2023:12.3.8.3 SR1/SR2",
         No1985Rule: No1985Repository);
-    /// <summary>COBOL2969 — a REPOSITORY <c>FUNCTION F</c> specifier whose §2023:12.3.8.4 GR11 a) / b) search, keyed by
-    /// EXTERNALIZED name, selects one function while a DIFFERENT function carries the user-function-name F in the same
-    /// compilation group (determination D-R3, DESIGN-external-repository §8.3).</summary>
-    public static readonly DiagnosticDescriptor FunctionWordNamesAnotherFunction = new(
-        "COBOL2969", "function-word-names-another-function", DiagnosticSeverity.Warning,
-        "A REPOSITORY FUNCTION specifier names two different functions. ISO §2023:12.3.8.4 GR11 takes the details for "
-        + "activating a function from \"a function definition specified previously in the same compilation group\" "
-        + "whose externalized name is the specifier's (a), else from a function prototype definition of that "
-        + "externalized name (b) — and GR11 NOTE 2 makes the externalized name literal-5, or the function-prototype-name "
-        + "itself when there is no AS phrase. §2023:8.4.6.7 independently lets the user-function-name be written as a "
-        + "function-prototype-name, so a function whose user-function-name is the word but whose externalized name "
-        + "differs (FUNCTION-ID. F AS \"G\") is another candidate; the standard does not rank the two clauses. The "
-        + "externalized name wins, which is GnuCOBOL 3.2.0's answer (it resolves by externalized name only); the other "
-        + "function is reachable through a specifier FUNCTION F AS \"G\".",
-        "ISO §2023:12.3.8.4 GR11 / §2023:8.4.6.7",
+    /// <summary>COBOL2969 — a REPOSITORY PROGRAM, FUNCTION, CLASS or INTERFACE specifier whose externalized name selects one unit while a
+    /// DIFFERENT unit of the kind declares the specifier's word (determination D-R3, DESIGN-external-repository §8.3).</summary>
+    public static readonly DiagnosticDescriptor RepositoryWordNamesAnotherUnit = new(
+        "COBOL2969", "repository-word-names-another-unit", DiagnosticSeverity.Warning,
+        "A REPOSITORY PROGRAM, FUNCTION, CLASS or INTERFACE specifier names two different units. ISO §2023:12.3.8.3 SR10 and SR14 let "
+        + "the word of a FUNCTION or PROGRAM specifier be the name of a prototype or a definition, and SR6 and SR9 ask for information "
+        + "for the class or interface of the specifier's literal or word, so a unit that declares the word and has another externalized name (FUNCTION-ID. F AS "
+        + "\"G\") is a candidate. §2023:12.3.8.4 GR10 and GR11 take the details of a program and a function from the one whose "
+        + "externalized name is the specifier's, which their NOTEs make its literal, or the word itself when there is no AS phrase, "
+        + "and GR6 and GR9 leave the choice of a class and an interface to the implementor. The standard does not rank the two "
+        + "readings. The externalized name wins, for every kind of specifier; GnuCOBOL 3.2.0 answers the same for a function. The "
+        + "other unit is reachable through a specifier with its externalized name, FUNCTION F AS \"G\".",
+        "ISO §2023:12.3.8.4 GR6/GR9/GR10/GR11 / §2023:12.3.8.3 SR6/SR9/SR10/SR14",
         No1985Rule: No1985Repository);
 
     // ── The external repository (ISO §2023:8.13; DESIGN-external-repository §14, the REPO-n placeholders).
@@ -674,8 +672,8 @@ public static class DiagnosticCatalog
         + "prototype specified in this compilation group\", \"the name of a program definition specified previously in this "
         + "compilation group\" or \"the name of a program for which information exists in the external repository\"; syntax "
         + "rule 10 states the same three alternatives for a function, of literal-5 when the specifier writes one and of the word "
-        + "otherwise, and a specifier without a literal also reaches a function by the user-function-name its definition declares "
-        + "(§2023:8.4.6.7, determination D-R3). A definition that FOLLOWS the paragraph is none of them. "
+        + "otherwise. A specifier without a literal reaches a unit by its externalized name, and else by the name its definition or "
+        + "prototype declares (determination D-R3). A definition that FOLLOWS the paragraph is none of them. "
         + "WiseOwl COBOL's external repository is the compiled assemblies of the --repository directories (by default the "
         + "output directory) and the --reference files, searched in that order; the message names every place searched.",
         "ISO §2023:12.3.8.3 SR14 / SR10 / SR6",
@@ -10235,13 +10233,17 @@ public static class DiagnosticCatalog
         No1985Rule: "A function definition (FUNCTION-ID) and a function prototype are not in ANSI X3.23-1985: it has no "
             + "user-defined functions, so there is no 1985 rule to cite; the facility begins in COBOL-2002.");
 
-    /// <summary>COBOL1508 — function id duplicated.</summary>
-    public static readonly DiagnosticDescriptor FunctionIdDuplicated = new(
-        "COBOL1508", "function-id-duplicated", DiagnosticSeverity.Error,
-        "Two function definitions, or two function prototypes, of one compilation group share a user-function-name, which "
-        + "a REPOSITORY paragraph entry could no longer name unambiguously (§2023:8.4.6.7, scope of user-function-names).",
-        "ISO §2023:8.4.6.7",
-        No1985Rule: No1985Function);
+    /// <summary>COBOL1508 — a REPOSITORY PROGRAM, FUNCTION, CLASS or INTERFACE specifier without a literal whose word several units of
+    /// different externalized names declare, none externalized as the word (determination D-R3, <c>RepositoryNameRule</c>).</summary>
+    public static readonly DiagnosticDescriptor RepositoryWordNamesSeveralUnits = new(
+        "COBOL1508", "repository-word-names-several-units", DiagnosticSeverity.Error,
+        "A REPOSITORY PROGRAM, FUNCTION, CLASS or INTERFACE specifier without an AS phrase does not say which unit it names: two or more "
+        + "units of the compilation group or of the external repository declare its word with different externalized names, and none is "
+        + "externalized as the word itself. ISO §2023:12.3.8.3 SR14, SR10, SR6 and SR9 let the word name a program, a function, a class or an "
+        + "interface; no rule says which of several is meant, and §2023:8.4.2.1 asks for a reference that uniquely identifies the resource. A prototype and the "
+        + "definition of one externalized name are one unit. The specifier's AS phrase says which: PROGRAM P AS \"A\".",
+        "ISO §2023:12.3.8.3 SR6/SR9/SR10/SR14 / §2023:8.4.2.1",
+        No1985Rule: No1985Repository);
 
     /// <summary>COBOL1511 — boolean expression rule.</summary>
     public static readonly DiagnosticDescriptor BooleanExpressionRule = new(

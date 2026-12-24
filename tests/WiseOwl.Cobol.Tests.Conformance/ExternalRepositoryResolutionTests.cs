@@ -698,8 +698,8 @@ public sealed class ExternalRepositoryResolutionTests
         });
     }
 
-    [Fact]   // D-R3 step 2: the first entry carrying the word is the answer; an unreadable one is its own finding (no REPO-1 beside it), a later one nobody's.
-    public void AWordAnsweredByTheFirstEntry_ReportsOnlyThatEntrysFault()
+    [Fact]   // D-R3 step 2: the one function the word names is the answer, and its entry's fault is its own finding (no REPO-1 beside it); a second one makes the word ambiguous, readable or not.
+    public void AWordOneEntryHas_ReportsThatEntrysFault_AndAWordTwoHaveIsRefused()
     {
         WithDirectory("repo-fn-word", dir =>
         {
@@ -707,18 +707,23 @@ public sealed class ExternalRepositoryResolutionTests
             Assert.True(Compile(first, "R2103G", FunctionLibrary(ShadowingClause)).Success);
             Assert.True(Compile(second, "R2103H", FunctionLibrary(" AS \"R2103H\"")).Success);
             MakeStale(Path.Combine(second, "R2103H.dll"));
-            var answered = Compile(app, "R2103FM", FunctionSpecifierCaller, repositories: [first, second]);
-            Assert.True(answered.Success, Codes(answered));   // R2103G answers; R2103H also carries the word R2103F but is no one's answer
+            var several = Compile(app, "R2103FM", FunctionSpecifierCaller, repositories: [first, second]);
+            Assert.False(several.Success);
+            string refusal = Assert.Single(several.Errors);   // both have the word R2103F, and no rule says which is meant
+            Assert.Contains("COBOL1508", refusal, StringComparison.Ordinal);
+            Assert.Contains("FUNCTION R2103F AS \"R2103G\" or FUNCTION R2103F AS \"R2103H\"", refusal, StringComparison.Ordinal);
+            var answered = Compile(app, "R2103FM", FunctionSpecifierCaller, repositories: [first]);
+            Assert.True(answered.Success, Codes(answered));
             MakeStale(Path.Combine(first, "R2103G.dll"));
-            var refused = Compile(app, "R2103FM", FunctionSpecifierCaller, repositories: [first, second]);
+            var refused = Compile(app, "R2103FM", FunctionSpecifierCaller, repositories: [first]);
             Assert.False(refused.Success);
             Assert.Contains("COBOL5967", Codes(refused), StringComparison.Ordinal);
             Assert.DoesNotContain("COBOL5962", Codes(refused), StringComparison.Ordinal);
         });
     }
 
-    [Fact]   // D-R3 step 3: a repository function carrying the word shadows the group's prototype and warns; one that cannot be read is no fault.
-    public void AShadowingRepositoryFunction_WarnsWhenReadable_AndIsQuietWhenNot()
+    [Fact]   // D-R3 step 3: a repository function carrying the word shadows the group's prototype and warns by the entry's index alone; that the entry cannot be read is no fault of a compilation that does not use it.
+    public void AShadowingRepositoryFunction_Warns_AndItsEntrysFaultIsNotReported()
     {
         WithDirectory("repo-fn-shadow", dir =>
         {
@@ -731,12 +736,12 @@ public sealed class ExternalRepositoryResolutionTests
             Assert.True(Compile(dir, "R2103G", FunctionLibrary(ShadowingClause), update: false).Success);
             var unsigned = Compile(dir, "R2103FM", FunctionPrototypeCaller);
             Assert.True(unsigned.Success, Codes(unsigned));
-            Assert.Empty(unsigned.Warnings);
+            Assert.Contains("COBOL2969", Assert.Single(unsigned.Warnings), StringComparison.Ordinal);
             Assert.True(Compile(dir, "R2103G", FunctionLibrary(ShadowingClause)).Success);
             MakeStale(Path.Combine(dir, "R2103G.dll"));
             var stale = Compile(dir, "R2103FM", FunctionPrototypeCaller);
             Assert.True(stale.Success, Codes(stale));
-            Assert.Empty(stale.Warnings);
+            Assert.Contains("COBOL2969", Assert.Single(stale.Warnings), StringComparison.Ordinal);
         });
     }
 
@@ -754,6 +759,58 @@ public sealed class ExternalRepositoryResolutionTests
             var (exit, stdout, stderr) = CutRunner.RunExit(Path.Combine(dir, "R2103FM.dll"), dir);
             Assert.True(exit == 0, stderr);
             Assert.Equal("0042", stdout);   // the program activated, whichever function it was, ran: 21 * 2
+        });
+    }
+
+    private static string ProgramLibrary(string word, string externalized) => $"""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. {word} AS "{externalized}".
+        PROCEDURE DIVISION.
+            DISPLAY "RAN {externalized}"
+            GOBACK.
+        END PROGRAM {word}.
+        """;
+
+    private const string ProgramSpecifierCaller = """
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. R8551M.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        REPOSITORY.
+            PROGRAM R8551P.
+        PROCEDURE DIVISION.
+            CALL R8551P
+            GOBACK.
+        END PROGRAM R8551M.
+        """;
+
+    [Fact]   // D-R3 for a program of the repository: its word answers alone, an unreadable answer is its own finding, and a unit externalized as the word wins with COBOL2969.
+    public void AProgramSpecifier_ReachesARepositoryProgramByItsWord_AfterTheExternalizedName()
+    {
+        WithDirectory("repo-pgm-word", dir =>
+        {
+            Assert.True(Compile(dir, "R8551Q", ProgramLibrary("R8551P", "R8551Q")).Success);
+            var r = Compile(dir, "R8551M", ProgramSpecifierCaller);
+            Assert.True(r.Success, Codes(r));
+            Assert.Empty(r.Warnings);
+            var (exit, stdout, stderr) = CutRunner.RunExit(Path.Combine(dir, "R8551M.dll"), dir);
+            Assert.True(exit == 0, stderr);
+            Assert.Equal("RAN R8551Q", stdout);
+
+            MakeStale(Path.Combine(dir, "R8551Q.dll"));
+            var refused = Compile(dir, "R8551M", ProgramSpecifierCaller);
+            Assert.False(refused.Success);
+            Assert.Contains("COBOL5967", Codes(refused), StringComparison.Ordinal);
+            Assert.DoesNotContain("COBOL5962", Codes(refused), StringComparison.Ordinal);
+
+            Assert.True(Compile(dir, "R8551Q", ProgramLibrary("R8551P", "R8551Q")).Success);
+            Assert.True(Compile(dir, "R8551P", ProgramLibrary("R8551X", "R8551P")).Success);
+            var warned = Compile(dir, "R8551M", ProgramSpecifierCaller);
+            Assert.True(warned.Success, Codes(warned));
+            Assert.Contains("R8551Q", Assert.Single(warned.Warnings, w => w.Contains("COBOL2969", StringComparison.Ordinal)), StringComparison.Ordinal);
+            (exit, stdout, stderr) = CutRunner.RunExit(Path.Combine(dir, "R8551M.dll"), dir);
+            Assert.True(exit == 0, stderr);
+            Assert.Equal("RAN R8551P", stdout);
         });
     }
 

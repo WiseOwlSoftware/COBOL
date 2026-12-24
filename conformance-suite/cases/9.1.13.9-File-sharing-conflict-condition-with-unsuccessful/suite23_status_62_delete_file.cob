@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-31, A.4.7]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:9.1.13.9: "I-O status = 62. A file sharing conflict condition exists because a DELETE FILE statement
 *> is attempted on a physical file and that physical file is currently open by another file connector."

@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.3-15]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.5.2.1: "An alphanumeric group item is treated as
       *> though it had a usage of display." G and H hold a binary item.

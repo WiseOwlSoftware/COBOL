@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-28, A.3-29, A.3-30, A.3-33]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:9.1.13.2: "I-O status = 07. An OPEN or CLOSE statement is successfully executed but a CLOSE statement with the NO
 *> REWIND, REEL/UNIT, or FOR REMOVAL phrase or an OPEN statement with the NO REWIND phrase references a physical file on a

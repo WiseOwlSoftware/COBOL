@@ -44,7 +44,7 @@ internal static class OoNameResolution
         // it can never resolve. Say which rule, rather than "not defined": the definition IS in the source.
         // ISO §2023:12.3.8.4 GR1 (class) and GR7 (interface) confine the name to the REPOSITORY paragraph, where its only use is
         // as an EXPANDS operand.
-        if (names.ParameterizedGround(edition.Edition, name, nameWritten, ruleCitation) is { } ground)
+        if (names.ParameterizedGround(edition.Edition, site, name, nameWritten, ruleCitation) is { } ground)
         {
             edition.Error(code, $"{where} '{nameWritten}': {ground}");
             return default;

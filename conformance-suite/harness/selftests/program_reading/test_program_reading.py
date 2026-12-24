@@ -138,6 +138,21 @@ def case_06_a_screen_no_run_displays_changes_no_comparison(expect):
     expect.equal("the same DISPLAY where a run comes to it", read("DISPLAY S-A. STOP RUN."), (T.requires.RESULT_LINES, 1))
 
 
+def case_07_an_extended_letter_is_free_on_the_marked_line_of_a_flagged_test(expect):
+    """§2002:8.1.2.1 GR4a: a compiler without the letter diagnoses the word, at its line."""
+    def refused(entry, flag_line=None, accept=(), requires=(), more="01 D PIC X."):
+        text = "\n".join(["IDENTIFICATION DIVISION.", "PROGRAM-ID. P.", "DATA DIVISION.", "WORKING-STORAGE SECTION.", entry, more,
+                          "PROCEDURE DIVISION.", "MAIN-P.", "STOP RUN.", ""])
+        r = T.read(T.Program(path="P.cob", text=text, source_format="free", header_end=0, flag_line=flag_line, accept=accept,
+                             requires=requires, in_suite=True, files=()))
+        return [line for _, line, m in r.refusals if "extended letters" in m]
+    pair = "01 CAF\u00c9 PIC X EXTERNAL. 01 caf\u00e9 PIC X EXTERNAL."
+    expect.equal("on the marked line", refused(pair + " *> <<", flag_line=1), [])
+    expect.equal("on another line of the flagged test", refused(pair + " *> <<", flag_line=1, more="01 \u00c9 PIC X."), [6])
+    expect.equal("in an accepted test, once for each word", refused(pair, accept=("2002",)), [5, 5])
+    expect.equal("in an accepted test that requires A.4.6", refused(pair, accept=("2014",), requires=("A.4.6",)), [])
+
+
 def case_03_an_unusable_store_changes_only_the_time(expect):
     path = scratch_dir("readings-") / "s.sqlite"
     path.write_bytes(b"this is no database, whatever its name says" * 40)

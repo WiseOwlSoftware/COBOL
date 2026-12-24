@@ -1,18 +1,19 @@
       *>--- conformance-case
       *> id: 2002-GR-14_8_47_3-15
-      *> rules: [2002-GR-14.8.47.3-15]
-      *> accept: [2002]
+      *> rules: [2002-GR-14.8.47.3-15, 2014-GR-14.9.47.3-16]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---
       *> §2002:14.8.47.3 GR15: "for the case where resources needed to
-      *> write a record are locked by another run unit". WiseOwl
+      *> write a record are locked by another run unit"
+      *> (§2014:14.9.47.3 GR16 likewise). WiseOwl
       *> COBOL's choice: a WRITE waits for the time or the number of
       *> tries of the phrase and then sets status 51; the test
       *> AWriteRetry_WaitsForTheOtherRunUnitsRecord_AndIsStatus51WhenItOutlasts
       *> shows it with two run units, which one program cannot start.
       *> Here no other run unit holds a lock, and the WRITE with RETRY
-      *> is successful at once. The row is ruled implementor-only
+      *> is successful at once. Both rows are ruled implementor-only
       *> (conformance-suite/implementor-only.json); this test pins the
       *> choice.
        IDENTIFICATION DIVISION.

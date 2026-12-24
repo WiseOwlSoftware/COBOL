@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-32, A.3-35, A.4.7]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:12.4.5.9.4 GR3: "If a physical file is open in the sharing with no other mode, the LOCK MODE clause has no
 *> effect. Otherwise, the LOCK MODE clause has the effects described in the General rules that follow."
@@ -13,6 +12,7 @@
 *> 9000 records are read WITH LOCK and each READ sets 00, since no lock is counted. The same file is then opened
 *> through FN SHARING WITH ALL OTHER: now the clause has its effect, and the connector FO is refused the record 1 that
 *> FN has read WITH LOCK (51, §2023:9.1.13.8), but is not refused the record 2.
+*> Every FD has one record in a block, because an implementor may lock the block of a record (§2023:9.1.16).
 *> Fails if the clause sets locks, and with them a maximum, in the first mode, or if it has no effect in the second one.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. S23LNOE.
@@ -25,9 +25,9 @@ FILE-CONTROL.
         FILE STATUS IS ST LOCK MODE IS MANUAL WITH LOCK ON MULTIPLE RECORDS.
 DATA DIVISION.
 FILE SECTION.
-FD FN.
+FD FN BLOCK CONTAINS 1 RECORDS.
 01 N-REC PIC 9(4).
-FD FO.
+FD FO BLOCK CONTAINS 1 RECORDS.
 01 O-REC PIC 9(4).
 WORKING-STORAGE SECTION.
 01 ST PIC XX VALUE "??".
@@ -36,7 +36,7 @@ WORKING-STORAGE SECTION.
 01 GOOD-E PIC ZZZ9.
 PROCEDURE DIVISION.
 MAIN-P.
-    OPEN OUTPUT FN
+    OPEN OUTPUT SHARING WITH ALL OTHER FN
     PERFORM VARYING NUM FROM 1 BY 1 UNTIL NUM > 9000
         MOVE NUM TO N-REC
         WRITE N-REC INVALID KEY DISPLAY "REFUSED" END-WRITE

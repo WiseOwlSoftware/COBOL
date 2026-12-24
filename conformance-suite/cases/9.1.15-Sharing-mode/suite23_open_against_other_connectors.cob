@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-32, A.4.7]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:9.1.15: "Before access to a shared physical file is allowed through an OPEN statement, the sharing mode
 *> and the open mode of that OPEN statement shall be allowed by all other file connectors that are currently

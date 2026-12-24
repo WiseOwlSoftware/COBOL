@@ -3,7 +3,6 @@
 *> rules: [GR-12.3.4-1, GR-12.3.6.4-1]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:12.3.4 GR1: "The entries explicitly or implicitly specified in the configuration section of a source unit that contains
 *> other source units apply to each directly or indirectly contained source unit." §2023:12.3.6.4 GR1: "All clauses of the

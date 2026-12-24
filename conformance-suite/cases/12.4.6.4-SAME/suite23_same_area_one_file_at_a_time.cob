@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-34]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:12.4.6.4.4 GR1: "A file-area format SAME clause specifies that two or more files referenced by file-name-1,
 *> file-name-2 are to use the same memory area during processing. The area being shared includes all storage areas

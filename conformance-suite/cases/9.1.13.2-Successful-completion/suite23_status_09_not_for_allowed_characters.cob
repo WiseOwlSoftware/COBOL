@@ -3,7 +3,6 @@
 *> rules: [GR-9.1.13.2-7]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:9.1.13.2: "I-O status = 09. A READ statement for a line sequential file has successfully executed but the
 *> record contains one or more characters that are not in the implementor-defined character set for a line

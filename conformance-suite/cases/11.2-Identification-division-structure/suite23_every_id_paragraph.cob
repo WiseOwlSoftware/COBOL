@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-9]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:11.2.1, the general format of the identification division: "[ IDENTIFICATION DIVISION. ]", then one of the
 *> program-id, function-id, class-id, factory, object, method-id and interface-id paragraphs, then "[ options-paragraph ]".

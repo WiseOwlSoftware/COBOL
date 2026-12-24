@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-46, A.4.9, A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:8.8.4.2.7 p7: "If the locale does not define a collating sequence for all characters of the operands, the
 *> EC-LOCALE-INCOMPATIBLE exception condition is set to exist." Which characters a locale covers is its own, but

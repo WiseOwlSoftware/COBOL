@@ -24,7 +24,8 @@ from typing import Callable, Iterable
 
 from cobol_text import (ALPHANUMERIC, BOOLEAN, DIRECTIVE, FIXED_TEXT_END, NATIONAL, NUMBER, PERIOD, PICTURE, PUNCT,
                         SEQUENCE_AREA, Token, WORD, SOURCE_FORMAT, skip_parens)
-from implementor_names import (OTHER_LOCALES, PLACEHOLDERS, SUITE_ACCEPT_DEVICE, SUITE_COMPUTER, SUITE_DISPLAY_DEVICE,
+from implementor_names import (OTHER_LOCALES, PLACEHOLDERS, PROMISES_OF_CHAR, SUITE_ACCEPT_DEVICE, SUITE_CODE_NAME, SUITE_COMPUTER,
+                               SUITE_DISPLAY_DEVICE,
                                SUITE_ENTRY_CONVENTION, SUITE_FEATURE, SUITE_LOCALE, SUITE_LOCALE_MISSING, SUITE_LOCALE_NAME,
                                SUITE_LOCALE_NATIONAL, SUITE_ORDER_TABLE, SUITE_ORDER_TABLE_NATIONAL, SUITE_PARTIAL_LC_COLLATE,
                                SUITE_RECORD_DELIMITER, SUITE_SEND_FEATURE, SUITE_SWITCH,
@@ -2058,7 +2059,8 @@ def extended_letter_issues(tokens: list[Token]) -> list[PortabilityIssue]:
     included in the set of extended letters if it exists in the implementor-defined compile-time coded character set"
     (§2002:8.1.2.1 GR4a), so an implementation without the character refuses the program. The test names the optional element A.4.6 in
     `requires` where an edition has it (§2023:A.4.6, §2014:A.4.5) and is not read then. Only an accepted program is judged:
-    one every implementation refuses is refused without the character too."""
+    one every implementation refuses is refused without the character too, and the marked line of a flagged test is diagnosed
+    without it too (`program_reading`)."""
     first: dict[str, Token] = {}
     for t in tokens:
         if t.kind == WORD and not t.text.isascii():
@@ -2151,10 +2153,12 @@ def collating_issues(tokens: list[Token]) -> list[PortabilityIssue]:
     (`_Sequences`), when the pair of ORD and CHAR cancels (`_INVERSE`; what the inner one's argument reads is judged by itself),
     when each character ORD reads is known (a literal's, or a data-name's `_constant_values` holds) and has a fixed place, and
     when CHAR's argument is the literal integer of one (`_Places.place`). The lint reads an identifier's value only when its VALUE clause
-    alone sets it, so any other reference to one is refused. Only a reference a run can execute is judged
+    alone sets it, so any other reference to one is refused. CHAR passes too in a group that writes a placeholder whose promise is about
+    the characters it gives (`implementor_names.PROMISES_OF_CHAR`). Only a reference a run can execute is judged
     (`reachable_procedure`)."""
     units = source_units(tokens)
     issues: list[PortabilityIssue] = []
+    promised = any(t.upper in PROMISES_OF_CHAR for t in tokens)
     for k, (unit, (lookup, environment)) in enumerate(zip(units, _unit_lookups(units))):
         program = program_sequences(environment)
         constants = _constant_values(units, k)
@@ -2163,6 +2167,8 @@ def collating_issues(tokens: list[Token]) -> list[PortabilityIssue]:
         for j, t in enumerate(proc[:-1]):
             name = proc[j + 1].upper
             if t.kind != WORD or t.upper != "FUNCTION" or name not in _ORDINAL_FUNCTIONS or j in cancelled:
+                continue
+            if name == "CHAR" and promised:
                 continue
             args = _function_arguments(proc, j)
             national = name == "ORD" and _is_national(_argument_classes(args, lookup))
@@ -2243,7 +2249,8 @@ def system_name_issues(tokens: list[Token], editions: Iterable[str], requires: I
       harness replaces with each compiler's own name (§1985:C.2 item 8, item 9);
     - a SPECIAL-NAMES entry `implementor-name IS mnemonic-name`, or its ON STATUS and OFF STATUS form, other than of the
       placeholders SUITE_SWITCH, SUITE_FEATURE, SUITE_SEND_FEATURE, SUITE_DISPLAY_DEVICE and SUITE_ACCEPT_DEVICE (§1985:C.2 item
-      12), and an ALPHABET clause naming an implementor-name (§1985:C.2 item 14);
+      12), and an ALPHABET clause naming an implementor-name (§1985:C.2 item 14) other than the placeholder SUITE_CODE_NAME, which
+      promises a code-name of an alphanumeric alphabet and none of a national one;
     - a placeholder in a library text, which the harness does not substitute, and a placeholder anywhere but in the one
       place of the general format that holds its name, since every whole word of it is replaced (`implementor_names.py`);
       from 2002 a program that writes a system-name's placeholder there may also use the word as its own (§2002:8.3.1.1 SR4).
@@ -2335,8 +2342,10 @@ def system_name_issues(tokens: list[Token], editions: Iterable[str], requires: I
 
 #: What a SPECIAL-NAMES entry holds a name of, with the placeholders a portable test writes there.
 _ENTRY, _SWITCH_ENTRY, _CODE_NAME, _LOCALE_OPERAND, _ORDER_OPERAND = "entry", "switch entry", "code-name", "LOCALE", "ORDER TABLE"
+_NATIONAL_CODE_NAME = "national code-name"
 _PLACEHOLDERS_OF = {_ENTRY: (SUITE_SWITCH, SUITE_FEATURE, SUITE_SEND_FEATURE, SUITE_DISPLAY_DEVICE, SUITE_ACCEPT_DEVICE),
                     _SWITCH_ENTRY: (SUITE_SWITCH,),
+                    _CODE_NAME: (SUITE_CODE_NAME,),
                     _LOCALE_OPERAND: (SUITE_LOCALE, *OTHER_LOCALES, SUITE_PARTIAL_LC_COLLATE, SUITE_LOCALE_NATIONAL, SUITE_LOCALE_NAME,
                                       SUITE_LOCALE_MISSING),
                     _ORDER_OPERAND: (SUITE_ORDER_TABLE, SUITE_ORDER_TABLE_NATIONAL)}
@@ -2419,17 +2428,19 @@ class SpecialName:
 
 def _special_names_issues(entries: list[SpecialName], year: str, cite: Callable[[int], str]) -> list[PortabilityIssue]:
     """The implementor-names among `entries` that a portable test may not write: each entry `implementor-name-1 [IS]
-    mnemonic-name` or its ON STATUS and OFF STATUS form but those of a placeholder, and each ALPHABET clause naming an
-    implementor-name."""
+    mnemonic-name` or its ON STATUS and OFF STATUS form, and each ALPHABET clause naming an implementor-name, but those of a
+    placeholder."""
     issues: list[PortabilityIssue] = []
     for entry in entries:
         t = entry.name
-        if entry.what == _CODE_NAME:
+        if t.upper in _PLACEHOLDERS_OF.get(entry.what, ()):
+            continue
+        if entry.what in (_CODE_NAME, _NATIONAL_CODE_NAME):
             issues.append(PortabilityIssue(
                 t.line, t.source, f"ALPHABET IS {t.upper}",
                 f"{t.upper} is an implementor-name, whose character set a conforming {year} implementation "
-                f"need not define ({cite(14)})"))
-        elif entry.what in (_ENTRY, _SWITCH_ENTRY) and t.upper not in _PLACEHOLDERS_OF[entry.what]:
+                f"need not define ({cite(14)}); a portable test writes {SUITE_CODE_NAME} for a code-name of an alphanumeric alphabet"))
+        elif entry.what in (_ENTRY, _SWITCH_ENTRY):
             issues.append(PortabilityIssue(
                 t.line, t.source, f"SPECIAL-NAMES {t.upper}",
                 f"{t.upper} is an implementor-name, which a conforming {year} implementation need not define "
@@ -2475,11 +2486,12 @@ def _special_names(env: list[Token]) -> list[SpecialName]:
                 i += 1
             elif w == "ALPHABET":
                 j = for_phrase(i + 2)
+                national = word(j - 1) == "NATIONAL"
                 j += word(j) == "IS"
                 if word(j) in _STANDARD_ALPHABETS:
                     j += 1
                 elif word(j) and word(j) not in _FIGURATIVES | {"ALL"}:
-                    found.append(SpecialName(_CODE_NAME, env[j]))
+                    found.append(SpecialName(_NATIONAL_CODE_NAME if national else _CODE_NAME, env[j]))
                     j += 1
                 i = literal_phrase(j)
             elif w == "SYMBOLIC":
@@ -2603,7 +2615,8 @@ class _SequenceRead:
     (`_Places`, which says whether the sequence is a locale's and why the read is refused), and what it compares: for each
     comparison the two operands the program writes, or for each sort key the names of the items that hold its values
     (`_RecordContents.carried`), none for a read whose operands no function can take. `silent` for the condition of an IF
-    statement that displays nothing (`_displays_nothing`)."""
+    statement that displays nothing (`_displays_nothing`). `held` is every value the operands or the keys can hold, None when the
+    program does not say (`_judged_by_the_code_name`)."""
 
     token: Token
     what: str
@@ -2611,6 +2624,7 @@ class _SequenceRead:
     compared: tuple[frozenset[str], ...] = ()
     keys: bool = False
     silent: bool = False
+    held: frozenset[str] | None = None
 
 
 def _qualified_start(tokens: list[Token], e: int) -> int:
@@ -2792,7 +2806,10 @@ def _ordering_relations(proc: list[Token], lookup: Callable[..., set[str] | None
             fixed = program.of(False)
         if fixed is None or _relation_settled(left, right, fixed, values):
             continue
-        found.append(_SequenceRead(proc[start], "an ordering relation condition", fixed, compared))
+        xs, ys = _operand_values(left, values), _operand_values(right, values)
+        found.append(_SequenceRead(proc[start], "an ordering relation condition", fixed, compared,
+                                   silent=_displays_nothing(proc, start),
+                                   held=None if xs is None or ys is None else frozenset(xs + ys)))
     return found
 
 
@@ -3508,11 +3525,13 @@ def _sort_reads(unit: SourceUnit, j: int, lookup: Callable[..., set[str] | None]
         ordering = program.named(statement, words.index("SEQUENCE") + 1, environment)
     ties = words[0] == "MERGE" or "DUPLICATES" in words
 
-    def settled(name: str, q: tuple[str, ...], places: _Places) -> bool:
+    def key_values(name: str, q: tuple[str, ...]) -> list[str] | None:
         if contents().files.records(words[1]):
-            held = contents().values(_Operand(name, q, False, statement[0], j), j)
-        else:
-            held = values(name, table=True)
+            return contents().values(_Operand(name, q, False, statement[0], j), j)
+        return values(name, table=True)
+
+    def settled(name: str, q: tuple[str, ...], places: _Places) -> bool:
+        held = key_values(name, q)
         return bool(held) and places.orders(held) and (
             ties or all(places.compare_values(x, y) for i, x in enumerate(held) for y in held[i + 1:]))
 
@@ -3533,8 +3552,13 @@ def _sort_reads(unit: SourceUnit, j: int, lookup: Callable[..., set[str] | None]
     def carried(name: str) -> frozenset[str]:
         return frozenset().union(*(contents().carried(_Operand(n, q, False, statement[0], j)) for n, q in keys if n == name))
 
+    def held_by(names: list[str]) -> frozenset[str] | None:
+        held = [key_values(n, q) for n, q in keys if n in names]
+        return None if None in held else frozenset().union(*held)
+
     return [_SequenceRead(statement[0], f"a {words[0]} on a nonnumeric key", ordering.of(national),
-                          tuple(carried(name) for name in names), keys=True) for national, names in unsettled.items()]
+                          tuple(carried(name) for name in names), keys=True, held=held_by(names))
+            for national, names in unsettled.items()]
 
 
 def _range_settled(places: _Places, low: str, high: str, held: list[str] | None) -> bool:
@@ -3725,6 +3749,24 @@ def _judged_by_the_locale(read: _SequenceRead, comparisons: list[tuple[str, froz
             for locale, operands in comparisons) for pair in read.compared)
 
 
+#: The two characters SUITE_CODE_NAME's sequence puts in the other order than NATIVE does (`implementor_names.PLACEHOLDERS`).
+_CODE_NAME_PAIR = frozenset({"A", "0"})
+
+
+def _judged_by_the_code_name(read: _SequenceRead, reads: list[_SequenceRead]) -> bool:
+    """Whether `read` orders the two characters of `_CODE_NAME_PAIR` and no others, by the native sequence or by the one of an
+    alphabet that IS SUITE_CODE_NAME, in a program that sorts them by both: the adapter promises that the two orders differ, and two
+    reads by one sequence agree, so the program can judge the one by the other, whichever each is. A relation is the condition of an
+    IF that displays nothing; one that does shows the order itself."""
+    def sequence(r: _SequenceRead) -> str | None:
+        if r.held != _CODE_NAME_PAIR:
+            return None
+        return "code-name" if r.sequence.code_name else "native" if r.sequence.native else None
+
+    return (sequence(read) is not None and (read.keys or read.silent)
+            and {"code-name", "native"} <= {sequence(r) for r in reads if r.keys})
+
+
 #: The editions at which a program collating sequence bounds a THRU range that has no IN phrase. From 2002 "when there is no IN
 #: alphabet-name phrase specified for the range, the collating sequence is defined by the implementor" (§2002:14.6.7 GR2,
 #: §2014:14.7.7 GR2, §2023:14.7.8 GR2).
@@ -3744,8 +3786,8 @@ def ordering_issues(tokens: list[Token], editions: Iterable[str] = ()) -> list[P
     literals, or those of items only literals reach (`_literal_values`, `_RecordContents`); a sequence that fixes every character
     (STANDARD-1 or STANDARD-2) settles every read of its class. No
     character's place is fixed by a sequence that is a locale's (an alphabet that IS LOCALE); a read of it is settled when
-    the program judges what it compares by FUNCTION LOCALE-COMPARE (`_judged_by_the_locale`), and one of index data items when a relation and a function judge each
-    other (`_judged_by_a_relation`). A THRU
+    the program judges what it compares by FUNCTION LOCALE-COMPARE (`_judged_by_the_locale`), one of index data items when a relation and a function judge each
+    other (`_judged_by_a_relation`), and one of a code-name's sequence when the native one judges it (`_judged_by_the_code_name`). A THRU
     range with no IN phrase is read by the implementor's sequence, whatever the program's is, when one of `editions`, those
     the test is accepted at, is 2002 or later (`_RANGE_IN_PROGRAM_SEQUENCE`).
     A CLASS clause's THRU range of alphanumeric literals (`_class_ranges_of_characters`) is the native character set's, which no
@@ -3784,7 +3826,8 @@ def ordering_issues(tokens: list[Token], editions: Iterable[str] = ()) -> list[P
         issues += [PortabilityIssue(t.line, t.source, "a CLASS clause's THRU range of alphanumeric literals", class_why)
                    for t in _class_ranges_of_characters(environment)]
         issues += [PortabilityIssue(r.token.line, r.token.source, r.what, r.sequence.why) for r in reads
-                   if not _judged_by_the_locale(r, comparisons) and not _judged_by_a_relation(r, reads)]
+                   if not _judged_by_the_locale(r, comparisons) and not _judged_by_a_relation(r, reads)
+                   and not _judged_by_the_code_name(r, reads)]
     return issues
 
 
@@ -4564,14 +4607,19 @@ class _Places:
     an unlisted character may fall below: the contiguous characters between the phrase's bounds are the native set's
     (GR4d.5), so where one of them falls is not fixed. `unsure` holds a character the clause lists twice, whose place the
     standard does not give. `locale` is the locale whose sequence the alphabet is, its locale-name or `_CURRENT_LOCALE`, None
-    for a sequence that is no locale's; it fixes no place. `why` says why a read these places do not settle is refused."""
+    for a sequence that is no locale's; it fixes no place. `code_name` marks the alphabet that IS SUITE_CODE_NAME, whose places are
+    the implementor's. `why` says why a read these places do not settle is refused."""
 
     def __init__(self, rank: dict[str, int], open_above: frozenset[str] = frozenset(),
-                 unsure: frozenset[str] = frozenset(), locale: str | None = None, why: str | None = None) -> None:
+                 unsure: frozenset[str] = frozenset(), locale: str | None = None, why: str | None = None,
+                 code_name: bool = False) -> None:
         self.rank = rank
         self.open_above = open_above
         self.unsure = unsure
         self.locale = locale
+        self.code_name = code_name
+        #: The native sequence, of which the standard fixes no place.
+        self.native = not (rank or unsure or code_name) and locale is None and why is None
         self.why = why or (_NATIVE_ORDER if locale is None else (
             f"it reads the collating sequence of {locale}, category LC_COLLATE, whose order no program can know, and no "
             f"FUNCTION LOCALE-COMPARE in that locale compares the same operands (§2002:14.5.6 GR4, GR5, GR7)"))
@@ -4663,6 +4711,8 @@ def alphabet_places(environment: list[Token], named: str | None) -> _Places | No
         name = environment[start + 1] if start + 1 < len(environment) else None
         named_one = name is not None and name.kind == WORD and name.upper not in _SPECIAL_NAMES_CLAUSES_STANDARD | _AFTER_SPECIAL_NAMES
         return _Places({}, locale=name.upper if named_one else _CURRENT_LOCALE)
+    if start < len(environment) and environment[start].upper == SUITE_CODE_NAME:
+        return _Places({}, code_name=True)
     body = environment[start:]
 
     def literal(k: int) -> str | None:

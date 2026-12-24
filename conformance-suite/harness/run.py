@@ -18,7 +18,8 @@ EACH TEST runs in its own fresh working directory, holding its source (under a n
 adapter's name limit) and its declared files, with stdin closed (end of file) unless the test declares its standard
 input (`stdin`, §3.1: the program's run is fed that file) and the hang guard on every process; the directory is removed
 afterwards unless `--keep`. Tests run in parallel without sharing a file. A test that declares an output file
-(`output-file`, §3.1) is also judged on that file in its directory once the process has ended.
+(`output-file`, §3.1) is also judged on that file in its directory once the process has ended, and one that declares how
+its run unit ends (`termination`, §3.2) on the exit status, read as the adapter says.
 
 THE VERDICTS (§5):
   PASS            an accepted test compiled, ran, and its standard output (normalized: line ends to LF, trailing
@@ -635,9 +636,22 @@ class Run:
         actual = normalize(ran.stdout.decode("utf-8", errors="replace"))
         if (why := difference(expected, actual, expected_path, entry["comparison"])) is not None:
             return FAIL, why + how_it_ended(ran)
+        if "termination" in entry and (why := self.termination_differs(entry["termination"], ran)) is not None:
+            return FAIL, why
         if "output-file" in entry:
             return self.output_file(entry["output-file"], work)
         return PASS, ""
+
+    def termination_differs(self, declared: str, ran: Step) -> str | None:
+        """Why the run unit did not indicate the termination the test declares (§3.2 `termination`), or None when it did: the
+        adapter says which exit statuses of its compiler's programs indicate which (`config.Adapter.terminated`)."""
+        if not self.adapter.termination:
+            raise HarnessError(f"the {self.adapter.compiler} adapter states no exit statuses (`termination`)")
+        seen = self.adapter.terminated(ran.returncode)
+        if seen == declared:
+            return None
+        return (f"the termination is indicated as {seen or 'neither normal nor error'}, not {declared}"
+                f"{how_it_ended(ran) or '; the program ended with exit 0'}")
 
     def output_file(self, declared: dict[str, str], work: Path) -> tuple[str, str]:
         """The verdict on a test's declared output file (§3.1 `output-file`), judged once the process has ended: the file
@@ -1183,7 +1197,7 @@ def _stub_adapter(name: str, stub: Path, **extra: Any) -> dict[str, Any]:
         "run": ["{python}", "{stub}", "run", "{program}"],
         "flag": ["{python}", "{stub}", "flag", "{source}", "{program}"],
         "diagnostic": r"^(?P<file>[^:\s]+):(?P<line>[0-9]+): (?:error|warning)",
-        "crash-exit-codes": [77], "assign": {"environment": {"DD_{name}": "{path}"}},
+        "crash-exit-codes": [77], "termination": {"normal": [0], "error": [5, 6]}, "assign": {"environment": {"DD_{name}": "{path}"}},
     }
     adapter.update(extra)
     return adapter
@@ -1193,7 +1207,7 @@ def _entry(test_id: str, clause: str, expect: str = "accept", files: tuple[str, 
            words: tuple[str, ...] = (), outputs: dict[str, str] | None = None, items: tuple[int, ...] = (),
            line: int = 0, control: str = "", stdin: str | None = None,
            output_file: tuple[str, str] | None = None, environment: dict[str, str] | None = None,
-           comparison: str = requires.EXACT) -> dict[str, Any]:
+           comparison: str = requires.EXACT, termination: str | None = None) -> dict[str, Any]:
     entry: dict[str, Any] = {"id": test_id, "clause": clause, "source": f"cases/{clause}/{test_id}.cob",
                              "source-format": "fixed", "rules": ["GR-1.1.1-1"],
                              "files": [f"cases/{clause}/{f}" for f in files], "requires": list(requires),
@@ -1212,6 +1226,8 @@ def _entry(test_id: str, clause: str, expect: str = "accept", files: tuple[str, 
             entry.update({"flag": "directive", "control": control})
         if line:
             entry["line"] = line
+        if termination is not None:
+            entry["termination"] = termination
     else:
         entry.update({"expect": "flag", "flag": "syntax", "line": line, "control": control})
     return entry
@@ -1337,6 +1353,13 @@ def _self_test(rc: int) -> int:
         "leaves": (["run leave LEFT.txt", "run absent LEFT.txt"], "PRESENT\n", _entry("leaves", c)),
         "fresh": (["run absent LEFT.txt"], "ABSENT\n", _entry("fresh", c)),
         "exit-status": (["run out DONE", "run exit 9"], "DONE\n", _entry("exit-status", c)),
+        # A declared termination (§3.2 `termination`): the exit status, read as the adapter says (0 normal, 5 and 6 error).
+        "ends-normal": (["run out DONE"], "DONE\n", _entry("ends-normal", c, termination="normal")),
+        "ends-error": (["run out DONE", "run exit 6"], "DONE\n", _entry("ends-error", c, termination="error")),
+        "ends-not-normal": (["run out DONE", "run exit 5"], "DONE\n", _entry("ends-not-normal", c, termination="normal")),
+        "ends-not-error": (["run out DONE"], "DONE\n", _entry("ends-not-error", c, termination="error")),
+        "ends-neither": (["run out DONE", "run exit 9"], "DONE\n", _entry("ends-neither", c, termination="error")),
+        "ends-other-output": (["run out DOWN", "run exit 5"], "DONE\n", _entry("ends-other-output", c, termination="error")),
         "valued": (["run out TWO"], None, _entry("valued", c, items=(9,), outputs={
             "9=one": f"cases/{c}/valued.9=one.out", "9=two": f"cases/{c}/valued.9=two.out"})),
         "needs-module": (["run out x"], "x\n", _entry("needs-module", c, requires=("A.4.11",))),
@@ -1391,6 +1414,7 @@ def _self_test(rc: int) -> int:
         "passes": PASS, "differs": FAIL, "differs-ended": FAIL, "lower": FAIL, "refused": FAIL, "no-program": FAIL, "crashes": NO_VERDICT,
         "screen": PASS, "no-screen": FAIL, "stdin": PASS, "stdin-fed": PASS, "env-set": PASS, "env-unset": PASS, "env-compile-blind": FAIL, "of-pass": PASS, "of-differs": FAIL, "of-missing": FAIL, "of-no-expected": FAIL,
         "of-stdout": FAIL, "staged": PASS, "staged-library": PASS, "leaves": PASS, "fresh": PASS,
+        "ends-normal": PASS, "ends-error": PASS, "ends-not-normal": FAIL, "ends-not-error": FAIL, "ends-neither": FAIL, "ends-other-output": FAIL,
         "exit-status": PASS, "valued": PASS, "needs-module": NOT_APPLICABLE, "needs-claimed": PASS,
         "reserved-word": NOT_APPLICABLE, "named": PASS, "unnamed": NOT_APPLICABLE, "a-very-long-test-identifier": PASS, "control": PASS, "flag-pass": PASS,
         "flag-elsewhere": FAIL, "flag-copybook": FAIL, "flag-silent": FAIL, "flag-crash": NO_VERDICT,
@@ -1433,7 +1457,7 @@ def _self_test(rc: int) -> int:
         (root / "adapters" / "stub.json").write_text(json.dumps(_stub_adapter(
             "stub", stub, **{"name-limit": 12, "environment": {"STUB_NAME_LIMIT": "12"}})), encoding="utf-8", newline="\n")
         profile = {"compiler": "stub", "editions": ["85", "2002"], "modules": {"A.4.4": "planted"},
-                   "elements": {"A.3-15": "planted"}, "implementor-defined": {"9": "two"},
+                   "elements": {"A.3-15": "planted", "A.3-44": "planted"}, "implementor-defined": {"9": "two"},
                    "extra-reserved-words": {"85": ["VENDORWORD"]}}
         (root / "profiles" / "stub.json").write_text(json.dumps(profile), encoding="utf-8", newline="\n")
         out = root / "results"
@@ -1456,6 +1480,11 @@ def _self_test(rc: int) -> int:
                   (verdicts85.get(test_id), next((t["reason"] for t in doc.get("tests", [])
                                                   if t["id"] == test_id and t["edition"] == "85"), None)))
         reasons = {t["id"]: t["reason"] for t in doc.get("tests", []) if t["edition"] == "85"}
+        check("arm: a termination that is not the declared one names what the adapter reads from the exit status, and the output is judged first",
+              reasons["ends-not-normal"] == "the termination is indicated as error, not normal; the program ended with exit 5"
+              and reasons["ends-not-error"] == "the termination is indicated as normal, not error; the program ended with exit 0"
+              and reasons["ends-neither"] == "the termination is indicated as neither normal nor error, not error; the program ended with exit 9"
+              and reasons["ends-other-output"].startswith("the output differs"), {k: v for k, v in reasons.items() if k.startswith("ends-")})
         # --adapters: the adapter read from another directory is the same adapter (kb/Work PB6829: the replay adapter and its hook live in a test's scratch).
         elsewhere = root / "elsewhere"
         elsewhere.mkdir()
@@ -1616,6 +1645,35 @@ def _self_test(rc: int) -> int:
         check("arm: arguments no template asks for, of an edition the adapter does not run, or with a placeholder are refused",
               [s in "\n".join(problems) for s in ("compile has no {edition-options}", "flag has no {edition-options}",
                                                   "names the edition '2002'", "uses {x}")] == [True] * 4, problems)
+
+        # An adapter's `termination` (§3.2): both ends, each by one exit status or more, none of them a crash's; stated where the
+        # profile claims the element and nowhere else.
+        claims = root / "claims"
+        for folder in ("adapters", "profiles"):
+            (claims / folder).mkdir(parents=True)
+
+        def adapted(termination: Any, elements: dict[str, str]) -> str:
+            raw = _stub_adapter("stub", stub, termination=termination)
+            if termination is None:
+                del raw["termination"]
+            (claims / "adapters" / "stub.json").write_text(json.dumps(raw), encoding="utf-8", newline="\n")
+            (claims / "profiles" / "stub.json").write_text(json.dumps({"compiler": "stub", "editions": ["85"], "elements": elements}),
+                                                           encoding="utf-8", newline="\n")
+            return " | ".join(m for _, m in config.check_tree(claims, ["85", "2002", "2023"], frozenset({"A.3-44"}), {}, {}, {}))
+
+        claimed = {"A.3-44": "planted"}
+        ends = {"normal": [0], "error": [1]}
+        both = [adapted(ends, claimed), adapted(None, {})]
+        check("arm: a termination is stated with the claim, or neither is", both == ["", ""], both)
+        lone = [adapted(None, claimed), adapted(ends, {})]
+        check("arm: ... the claim without it, and it without the claim, are refused",
+              all("the profile claims A.3-44, and nowhere else" in m for m in lone), lone)
+        shapes = [adapted(t, claimed) for t in ({"normal": [0]}, {"normal": [0], "error": []}, {"normal": [0], "error": ["1"]},
+                                                {"normal": 0, "error": [1]}, [0, 1])]
+        check("arm: ... one that lacks an end, lists none or lists no integers is refused",
+              all("termination maps normal and error" in m for m in shapes), shapes)
+        shared = [adapted(t, claimed) for t in ({"normal": [0], "error": [0, 1]}, {"normal": [0], "error": [77]})]
+        check("arm: ... an exit status of both ends, or of a crash, is refused", all("indicates one termination" in m for m in shared), shared)
 
         # The warm compile worker (kb/Work PB6808): the same verdicts as cold processes, a worker that dies ends only its request,
         # and a control is compiled once per run.
@@ -1798,7 +1856,7 @@ def _self_test(rc: int) -> int:
             {"compiler": "retired", "verdicts": {"85": {"ghost": "PASS"}}}), encoding="utf-8", newline="\n")
         recorded = config.load_baselines(root)
         found = [f"{p}: {m}" for p, m in config.check_tree(root, ["85", "2002", "2014", "2023"],
-                                                            frozenset({"A.4.4", "A.4.11", "A.3-15"}), {9: ("one", "two")},
+                                                            frozenset({"A.4.4", "A.4.11", "A.3-15", "A.3-44"}), {9: ("one", "two")},
                                                             {"85": set(expected) - {"gone"}, "2023": set(expected)},
                                                             recorded)]
         for needle in ("adapters/bad.json: compile uses {nope}", "adapters/bad.json: diagnostic is a regular expression",

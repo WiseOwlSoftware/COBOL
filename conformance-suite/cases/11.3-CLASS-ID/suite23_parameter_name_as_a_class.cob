@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.4.10]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:11.3.4 GR6: "Parameter-name-1 may be specified within this class definition only where an object-class-name or an
 *> interface-name is permitted."

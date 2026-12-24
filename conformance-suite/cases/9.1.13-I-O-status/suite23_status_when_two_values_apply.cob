@@ -3,7 +3,6 @@
 *> rules: [GR-9.1.13.1-p7]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:9.1.13.1: "9.1.13.2 through 9.1.13.11 specify the values placed in the I-O status for the previously
 *> named conditions resulting from the execution of an input-output operation. If more than one value applies,

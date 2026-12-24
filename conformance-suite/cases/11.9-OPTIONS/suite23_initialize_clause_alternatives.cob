@@ -3,7 +3,6 @@
 *> rules: [FMT-11.9.10.2]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:11.9.10.2, the general format: "INITIALIZE", then ALL or one or more of LOCAL-STORAGE, SCREEN and WORKING-STORAGE in any
 *> order (§2023:5.2.6.4), "SECTION TO", then one of BINARY ZEROES, HIGH-VALUES, literal-1, LOW-VALUES and SPACES.

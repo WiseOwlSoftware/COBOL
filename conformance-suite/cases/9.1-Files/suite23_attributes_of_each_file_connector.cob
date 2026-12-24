@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-32, A.3-35]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:9.1.3: a file connector's attributes "are: organization (sequential, indexed, or relative); access
 *> mode (sequential, dynamic, or random); lock mode (automatic, manual, or none); locking mode (single record

@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.4.12]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.6.4: "The initial state of a file connector is that it
       *> is not in an open mode", and its last-used state is that of

@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-37]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:12.3.7.3 SR8: "The implementor shall specify the names that are available for switch-name-1, feature-name-1, and
 *> device-name-1."

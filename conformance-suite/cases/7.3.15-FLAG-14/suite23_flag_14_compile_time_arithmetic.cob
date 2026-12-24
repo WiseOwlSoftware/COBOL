@@ -5,7 +5,9 @@
       *> flag: {kind: directive, at: {from: 2023}}
       *> control: suite23_flag_14_compile_time_arithmetic_control
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: 7.3.6.3 GR2 leaves the arithmetic open.
       *> §2023:7.3.15.4 GR4 b): "COMPILE-TIME-ARITHMETIC-EXPRESSIONS. A
       *> compile-time arithmetic expression that could give a different
       *> result shall be flagged." The mode of arithmetic was

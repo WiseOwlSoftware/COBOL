@@ -3,7 +3,6 @@
 *> rules: [GR-9.1.13.10-1]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:9.1.13.10: "I-O status =71. An attempt was made to rewrite or write a record to a line sequential file
 *> and the record area contains one or more characters not in the implementor-defined character set for the

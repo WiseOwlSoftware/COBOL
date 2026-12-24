@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.3-16]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.5.2.12: an elementary item numeric by its PICTURE, one
       *> of usage BINARY-LONG, a numeric function and an integer

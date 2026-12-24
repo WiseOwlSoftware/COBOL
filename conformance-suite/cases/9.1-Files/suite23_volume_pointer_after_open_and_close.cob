@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-34]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:9.1.10: "The current volume pointer is a conceptual entity used in this document to facilitate exact
 *> specification of the current physical volume of a sequential file. The status of the current volume pointer

@@ -3,7 +3,6 @@
 *> rules: [FMT-12.3.2]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:12.3.2, the general format of the configuration section: "CONFIGURATION SECTION.", then "[
 *> source-computer-paragraph ] [ object-computer-paragraph ] [ special-names-paragraph ] [ repository-paragraph ]".

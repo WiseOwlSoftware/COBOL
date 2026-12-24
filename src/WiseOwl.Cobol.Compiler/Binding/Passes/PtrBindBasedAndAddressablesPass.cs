@@ -189,13 +189,15 @@ internal sealed class PtrBindBasedAndAddressablesPass(Core.ProgramUnitContext pr
         if (!binder.Oo.IsClassUnit && binder.Linkage.Returning is { } ret)
             binder.ClaimSlotCarriedCell(ret, "RETURNING item");
 
-        // An item stored into by reference modification that no cell holds has an area of its own (SliceStoredAreas): last, because a cell is an area already.
-        var sliceStores = OwnRegions(binder, program).SelectMany(r => binder.ClaimScans.SliceStores(r.Region).Select(written => (written, r.Method, Contained: false)))
-            .Concat(containedPrograms.SelectMany(binder.ClaimScans.SliceStores).Select(written => (written, Method: (OoMethodSymbol?)null, Contained: true)));
-        foreach (var (written, method, contained) in sliceStores)
-            if (ResolveStorageClaimHead(binder, written, method, contained, firstOfSeveral: false) is { } item
+        // An item treated part by part that no cell holds has an area of its own (PartwiseAreas): last, because a cell is an area already.
+        var parts = OwnRegions(binder, program).SelectMany(r => binder.ClaimScans.PartReferences(r.Region).Select(part => (part, r.Method, Contained: false)))
+            .Concat(containedPrograms.SelectMany(binder.ClaimScans.PartReferences).Select(part => (part, Method: (OoMethodSymbol?)null, Contained: true)));
+        var partwise = new List<(DataItem Item, bool Stored)>();
+        foreach (var (part, method, contained) in parts)
+            if (ResolveStorageClaimHead(binder, part.Written, method, contained, firstOfSeveral: false) is { } item
                 && (!contained || binder.Linkage.GlobalRoots.Contains(item.Root)))
-                SliceStoredAreas.Claim(binder, item);
+                partwise.Add((item, part.Stored));
+        PartwiseAreas.Claim(binder, partwise);
     }
 
     /// <summary>⛔ THE ONE RESOLUTION OF A SCANNED STORAGE-CLAIM HEAD (an <c>ADDRESS OF</c> head or a BY REFERENCE operand)

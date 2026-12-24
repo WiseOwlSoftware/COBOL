@@ -3,7 +3,6 @@
 *> rules: [GR-12.3.7.4-10]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:12.3.7.4 GR10: "When specified as literals in the SPECIAL-NAMES paragraph, the figurative constants HIGH-VALUE and
 *> LOW-VALUE are associated with those characters having the highest and lowest positions, respectively, in the native

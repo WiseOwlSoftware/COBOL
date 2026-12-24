@@ -3,7 +3,6 @@
       *> rules: [GR-8.5.1.6.2-p1]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.5.1.6.2: "Alignment of data items of usage national is
       *> at a natural national character boundary." The boundary is the

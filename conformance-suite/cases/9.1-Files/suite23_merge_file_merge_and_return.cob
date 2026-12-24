@@ -3,7 +3,6 @@
 *> rules: [GR-9.1.20-p1, SR-9.1.20-p2]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:9.1.20: "A merge file is a collection of records to be merged by a MERGE statement. The rules for
 *> blocking and for allocation of internal storage are peculiar to the MERGE statement. ... A merge file, then,

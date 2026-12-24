@@ -61,6 +61,8 @@ def case_01_each_failure_kind_has_its_bucket(expect):
     expect.equal("an output difference is bucketed by clause folder",
                  T.bucket_of(_res("a", "FAIL", "the output differs from x at line 2", "IX.4.5@1985-READ")),
                  "output: IX.4.5@1985-READ")
+    expect.equal("so is a termination that is not the declared one", T.bucket_of(_res("a", "FAIL",
+                 "the termination is indicated as normal, not error; the program ended with exit 0", "14.9.42-STOP")), "output: 14.9.42-STOP")
     expect("a hang has its own bucket",
            T.bucket_of(_res("a", "NO VERDICT", "the program exceeded the hang guard (600 s)")).startswith("hang"))
     expect("a crash has its own bucket",

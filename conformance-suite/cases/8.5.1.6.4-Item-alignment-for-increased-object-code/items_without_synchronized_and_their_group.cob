@@ -3,7 +3,6 @@
       *> rules: [GR-8.5.1.6.4-2, GR-8.5.1.6.4-p1]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.5.1.6.4: data "need not respect these natural
       *> boundaries", and synchronization is also accomplished "By

@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-32, A.3-35]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:9.1.7.2: "logical records that are mapped to physical records on a sequential physical file on
 *> randomly accessible mass storage may be updated in place. When this technique is used, the replacing

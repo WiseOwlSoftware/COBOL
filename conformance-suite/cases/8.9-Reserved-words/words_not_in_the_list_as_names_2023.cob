@@ -3,7 +3,6 @@
       *> rules: [SR-8.9-p1]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.9 "The following is the list of reserved words". A
       *> word that is not in the list, nor context-sensitive, may be a

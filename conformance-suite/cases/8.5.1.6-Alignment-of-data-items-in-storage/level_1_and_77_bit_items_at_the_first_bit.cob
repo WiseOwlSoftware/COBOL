@@ -3,7 +3,6 @@
       *> rules: [GR-8.5.1.6.3-p3]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.5.1.6.3: "Alignment of elementary bit data items of
       *> level 1 or level 77 and a level 1 bit group are at the first

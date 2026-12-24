@@ -3,7 +3,6 @@
       *> rules: [GR-8.5.2.1-T2.9]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.5.2.1, Table 2: class Pointer has the categories
       *> Data-pointer, Function-pointer and Program-pointer. An item of

@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.3-15]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.5.1.6.4: synchronization is accomplished "By use of
       *> the SYNCHRONIZED clause." Which boundaries there are is the

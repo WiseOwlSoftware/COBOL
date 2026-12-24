@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-32, A.3-34, A.3-35]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:9.1.1: "For each file connector there is one associated logical file that is referenced by the
 *> file-name that refers to that file connector, even though there may be several logical files associated

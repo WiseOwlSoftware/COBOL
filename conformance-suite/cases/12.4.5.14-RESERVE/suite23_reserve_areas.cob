@@ -3,7 +3,6 @@
 *> rules: [GR-12.4.5.14.3-1]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:12.4.5.14.3 GR1: "If the RESERVE clause is specified, the number of input-output areas allocated is equal to the
 *> value of integer-1. If the RESERVE clause is not specified, the number of input-output areas allocated is

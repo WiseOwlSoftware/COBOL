@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.3-3]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.8.1.5.4: "For exponentiation, the operands and
       *> operator are: operand-1 ** operand-2." The rules after it make

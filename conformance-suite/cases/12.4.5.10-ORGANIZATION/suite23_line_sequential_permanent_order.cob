@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-34]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:12.4.5.10.3 GR2: "The LINE SEQUENTIAL phrase specifies that the file organization is line sequential. Line
 *> sequential organization is a permanent logical file structure in which a record is identified by a

@@ -3,7 +3,6 @@
 *> rules: [GR-10.1-p1]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:10.1: "A structured compilation group consists of zero, one, or more compilation units that have been processed
 *> by text manipulation. A structured compilation group may contain compiler directives affecting compilation

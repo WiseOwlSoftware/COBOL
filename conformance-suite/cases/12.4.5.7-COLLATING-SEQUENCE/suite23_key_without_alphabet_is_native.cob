@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-41]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:12.4.5.7.4: "4) If alphabet-name-1 is not specified in the file control entry, the native alphanumeric
 *> collating sequence applies to any record keys of class alphanumeric, whether primary or alternate, not specified in

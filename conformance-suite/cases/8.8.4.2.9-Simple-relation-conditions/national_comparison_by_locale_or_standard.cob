@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.4.9]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.8.4.2.9: "Locale-based comparison is used when the
       *> national program collating sequence in effect is locale based;

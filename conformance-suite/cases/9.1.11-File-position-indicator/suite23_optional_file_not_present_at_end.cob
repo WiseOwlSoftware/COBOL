@@ -3,7 +3,6 @@
 *> rules: [GR-9.1.11-2]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:9.1.11: "The file position indicator contains the value of the current key ... or indicates one of the
 *> following conditions for the file connector: ... An optional input file is not present."

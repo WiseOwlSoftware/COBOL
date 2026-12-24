@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-32, A.3-35]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:12.4.5.6.3 SR7: "Literal-1 shall be an alphanumeric literal, a national literal, or a figurative constant,
 *> and shall be of the same category as data-name-1 or data-name-2. If ALL literal is specified, the literal shall be
@@ -16,6 +15,8 @@
 *> suppression value in every key, record 2 in none. READ by each key finds the record 2 and does not find the
 *> record 1 (23), which the prime key still finds. Then REWRITE puts "XX" in the first key of the record 2: the old
 *> value and the suppressed one are both not found.
+*> The keys are set before every READ: after an unsuccessful READ the content of the record area is undefined
+*> (§2023:14.9.30.4 GR18), and after a REWRITE the record is no longer available in it (§2023:14.9.35.4 GR6).
 *> Fails if a kind of literal is refused, if a record is found by a suppressed value, if the record itself is
 *> left out, or if REWRITE takes no notice of the clause.
 IDENTIFICATION DIVISION.
@@ -41,6 +42,7 @@ FD F.
     05 A-ALL PIC X(2).
 WORKING-STORAGE SECTION.
 01 ST PIC XX VALUE "??".
+01 WHICH PIC X(14) VALUE SPACES.
 PROCEDURE DIVISION.
 MAIN-P.
     OPEN OUTPUT F
@@ -56,16 +58,17 @@ MAIN-P.
     READ F KEY IS F-KEY INVALID KEY CONTINUE END-READ
     DISPLAY "PRIME KEY 1 " ST
     DISPLAY "SUPPRESSED VALUES"
-    PERFORM SET-SUPPRESSED
+    MOVE "SET-SUPPRESSED" TO WHICH
     PERFORM READ-ALL
     DISPLAY "OTHER VALUES"
-    PERFORM SET-OTHERS
+    MOVE "SET-OTHERS" TO WHICH
     PERFORM READ-ALL
     MOVE "2" TO F-KEY
     READ F KEY IS F-KEY INVALID KEY DISPLAY "NO RECORD 2" END-READ
     MOVE "XX" TO A-TXT
     REWRITE F-REC INVALID KEY DISPLAY "REFUSED" END-REWRITE
     DISPLAY "AFTER REWRITE " ST
+    MOVE "XX" TO A-TXT
     READ F KEY IS A-TXT INVALID KEY DISPLAY "XX " ST NOT INVALID KEY DISPLAY "XX RECORD " F-KEY END-READ
     MOVE "AA" TO A-TXT
     READ F KEY IS A-TXT INVALID KEY DISPLAY "AA " ST NOT INVALID KEY DISPLAY "AA RECORD " F-KEY END-READ
@@ -82,7 +85,13 @@ SET-OTHERS.
     MOVE "CC" TO A-SPC
     MOVE "DD" TO A-ALL.
 READ-ALL.
+    PERFORM SET-KEYS
     READ F KEY IS A-TXT INVALID KEY DISPLAY "LITERAL " ST NOT INVALID KEY DISPLAY "LITERAL RECORD " F-KEY END-READ
+    PERFORM SET-KEYS
     READ F KEY IS A-NAT INVALID KEY DISPLAY "NATIONAL " ST NOT INVALID KEY DISPLAY "NATIONAL RECORD " F-KEY END-READ
+    PERFORM SET-KEYS
     READ F KEY IS A-SPC INVALID KEY DISPLAY "SPACES " ST NOT INVALID KEY DISPLAY "SPACES RECORD " F-KEY END-READ
+    PERFORM SET-KEYS
     READ F KEY IS A-ALL INVALID KEY DISPLAY "ALL " ST NOT INVALID KEY DISPLAY "ALL RECORD " F-KEY END-READ.
+SET-KEYS.
+    IF WHICH = "SET-SUPPRESSED" PERFORM SET-SUPPRESSED ELSE PERFORM SET-OTHERS END-IF.

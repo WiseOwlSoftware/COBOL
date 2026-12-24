@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.4.7, A.4.12, A.3-32]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:9.1.13.1: "I-O status expresses one of the following conditions upon completion of the input-output
 *> operation: - Successful completion. ... - At end. A sequential READ statement was unsuccessfully executed as

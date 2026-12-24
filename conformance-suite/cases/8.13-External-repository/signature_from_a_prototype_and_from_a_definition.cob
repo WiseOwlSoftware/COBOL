@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.3-16]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.13: the external repository "contains all information
       *> required for activating programs, functions, or methods",

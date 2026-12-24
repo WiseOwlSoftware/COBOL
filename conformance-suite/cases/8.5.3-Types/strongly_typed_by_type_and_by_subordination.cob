@@ -3,7 +3,6 @@
       *> rules: [GR-8.5.3.1-p3, GR-8.5.3.1-p5]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.5.3.1: a group is strongly typed when its TYPE clause
       *> references a declaration with STRONG, and when it is

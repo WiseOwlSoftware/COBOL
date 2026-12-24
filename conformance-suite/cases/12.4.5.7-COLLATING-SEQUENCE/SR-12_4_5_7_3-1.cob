@@ -4,7 +4,6 @@
 *> accept: {from: 2014}
 *> requires: [A.3-41]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:12.4.5.7.3 SR1 and §2014:12.4.4.6.2 SR1: "Alphabet-name-1 shall reference an alphabet that defines an
 *> alphanumeric collating sequence."
