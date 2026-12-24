@@ -63,7 +63,7 @@ internal sealed class SetCapacityBinder(BinderContext ctx, StatementBinder host,
         }
         else place = cap.Place;
 
-        if (SetLiteralAmount.Of(amount) is { } integer1)
+        if (SetLiteralAmount.Of(amount, ctx.Data.Constants) is { } integer1)
         {
             // §2023:13.18.38.4 GR16/GR17 name the two capacities SR30 compares against: "Integer-4 is the minimum
             // capacity of the table. If integer-4 is absent, a value of zero is assumed for it" and "Integer-5
@@ -138,7 +138,7 @@ internal sealed class SetCapacityBinder(BinderContext ctx, StatementBinder host,
         // or less than the maximum size of data-name-3, as specified in 8.5.1.10" — the maximum §2023:8.5.1.10.1
         // defines and DataItem.DynMaxSize carries. §2023:14.9.39.4 GR37/GR38's EC-STORAGE-NOT-AVAIL and clamp are the
         // rules for arithmetic-expression-5 and stay exactly where they are.
-        if (SetLiteralAmount.Of(amount) is { } integer2)
+        if (SetLiteralAmount.Of(amount, ctx.Data.Constants) is { } integer2)
         {
             var bound = new SetAmountBound(0, p.Item.DynMaxSize, "non-negative",
                 $"equal to or less than the maximum size of '{p.Item.DisplayName}' ({p.Item.DynMaxSize} character "
