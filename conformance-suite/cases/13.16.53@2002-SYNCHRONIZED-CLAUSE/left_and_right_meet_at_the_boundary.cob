@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: left_and_right_meet_at_the_boundary
       *> rules: [GR-13.18.55.4-4, GR-13.18.55.4-5, 2002-GR-13.16.53.3-3,
-      *>    2002-GR-13.16.53.3-4, 2002-GR-8.5.1.5.4-1]
+      *>    2002-GR-13.16.53.3-4]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---
@@ -19,10 +19,10 @@
       *> in the group once.
       *> With a boundary of two or more bytes an item placed at the
       *> other side leaves an unused byte between them, and the
-      *> count is 0.
-      *> §2002:8.5.1.5.4 GR1: synchronization is accomplished "By
-      *> use of the SYNCHRONIZED clause": the count is 1 only when
-      *> the clause aligns the item.
+      *> count is 0. The limit: with a boundary at every byte both
+      *> sides meet in every byte, so an implementation that has a
+      *> wider boundary and ignores the clause for display items
+      *> passes as one that has a boundary at every byte does.
       *> §2023:13.18.55.4 GR4 and GR5 say the same as §2002 GR3 and GR4.
       *> Fails if SYNCHRONIZED RIGHT leaves an unused byte after the
       *> item, or LEFT one before it.

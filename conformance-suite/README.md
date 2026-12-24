@@ -93,7 +93,9 @@ the tests pin.
   standard output alone, so a rule that needs data from the input device, or whose effect shows only after the run unit
   has ended (STOP RUN's implicit CLOSE), declares what it needs in its header. `stdin: <file>` names a file beside the
   test (LF line ends only) that the program's run is fed; for an ACCEPT screen it holds the keys of the operator, a line end
-  being the enter key (DESIGN-conformance-suite.md §3.1). The generator refuses a test that names a rule of the transfer
+  being the enter key; keys that one ACCEPT leaves go to the next, an adapter may feed the keys through a pseudo-terminal, and
+  the expected output holds whether a key replaces the character at the cursor or is inserted before it, so the keys go to
+  positions that hold spaces, or to an item whose content is the same either way (DESIGN-conformance-suite.md §3.1). The generator refuses a test that names a rule of the transfer
   of data from the input device (an ACCEPT statement's general rule about its device), executes an ACCEPT reading
   standard input and declares no `stdin`, since it would pin the end-of-input determination (kb/Work PB5755).
   `output-file: {name: <file the program writes in its run directory>, expected: <file beside the test holding its

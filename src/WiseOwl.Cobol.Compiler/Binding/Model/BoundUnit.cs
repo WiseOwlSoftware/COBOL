@@ -133,7 +133,7 @@ internal enum CallBridgeKind
 {
     /// <summary>A global root's own typed field (<c>ref {the element type}</c>).</summary>
     Field,
-    /// <summary>A Tier-B class's string backing (<c>ref string</c>).</summary>
+    /// <summary>A Tier-B class's character area (<c>ref CharacterArea</c>).</summary>
     Backing,
     /// <summary>The <c>StorageCell</c> behind a cell-backed class (EXTERNAL / BASED / ADDRESS-OF-taken) — a
     /// get-only alias, since two of the three are computed properties.</summary>

@@ -41,7 +41,11 @@ and exits with status 1:
 
 ```text
 abnormal run-unit termination: EC-BOUND-SUBSCRIPT (fatal): subscript 5 is outside 1..3 (ISO §2023:8.4.2.3.4 GR2)
+   at exc.cob(10,12) in program EXC
 ```
+
+The second line names the statement: its source file, line and column, and the program that holds it. The [run units](../run-units/#where-the-run-unit-ended)
+chapter describes these lines.
 
 ## Handle a condition with a declarative
 

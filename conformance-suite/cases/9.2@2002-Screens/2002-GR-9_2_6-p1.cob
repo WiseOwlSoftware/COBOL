@@ -8,10 +8,10 @@
 *>---
 *> §2002:9.2.6 p1: "The screen item in which the cursor is located is the current screen item. Any data keyed by the
 *> operator is assigned to the current screen item and might cause the display of the current screen item to change."
-*> The CURSOR clause puts the cursor in the second of three input items, whose fields hold data. The operator keys
-*> XYZ, which fills the item, and the enter key. The current item has XYZ and the two others keep their data. A
-*> compiler that assigns the keys to the first item, or changes an item the cursor is not in, shows it. The standard
-*> input holds the keys of the operator; a line end is the enter key.
+*> The CURSOR clause puts the cursor in the second of three input items, the current one empty and the others with
+*> data. The operator keys XYZ, which fills the item, and the enter key. The current item has XYZ and the two others
+*> keep their data. A compiler that assigns the keys to the first item, or changes an item the cursor is not in,
+*> shows it. The standard input holds the keys of the operator; a line end is the enter key.
 *> The later texts have the same rule: §2014:9.2.6 p1, §2023:9.2.6 p1.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. CURRITEM.
@@ -24,7 +24,7 @@ WORKING-STORAGE SECTION.
 01  WS-CUR PIC 9(6) VALUE 002001.
 01  WS-CUR-X REDEFINES WS-CUR PIC X(6).
 01  WS-A PIC X(3) VALUE "AAA".
-01  WS-B PIC X(3) VALUE "BBB".
+01  WS-B PIC X(3) VALUE SPACES.
 01  WS-C PIC X(3) VALUE "CCC".
 01  RESULT-LINE PIC X(60).
 01  RESULT-GAP PIC X(60) VALUE ALL "*".

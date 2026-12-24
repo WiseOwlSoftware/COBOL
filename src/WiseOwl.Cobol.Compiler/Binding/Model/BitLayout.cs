@@ -241,7 +241,7 @@ internal static class BitLayout
     /// filler item is DATA OF THE GROUP — a group move, a READ of a record or a MOVE of a literal to the group writes it
     /// and the next DISPLAY, comparison or WRITE of the group reads it back — so its positions need a home of their own:
     /// one hidden string of boolean positions per entry of this list, a field of the OWNER's record struct (a REDEFINES
-    /// class's shared string backing already holds them: its window is the bytes themselves, <see cref="WindowFillersOf"/>).
+    /// class's shared character area already holds them: its window is the bytes themselves, <see cref="WindowFillersOf"/>).
     /// <para>Two shapes of position are filler, and every composer of the group's bits (the packed run image, the
     /// elementary bit face of a bit group, the compile-time VALUE slicer) reads THIS list:</para>
     /// <list type="bullet">
@@ -259,7 +259,7 @@ internal static class BitLayout
     ///     <see cref="WidthBits"/>): every occurrence but the last is padded to its stride.</item>
     /// </list>
     /// <para>The list holds the positions that have a field: not the ones a Tier-B REDEFINES class stores (a REDEFINES
-    /// area, an EXTERNAL or BASED record, a LINKAGE area), whose bits are bytes of the class's one string backing
+    /// area, an EXTERNAL or BASED record, a LINKAGE area), whose bits are bytes of the class's one character area
     /// (<see cref="WindowFillersOf"/>).</para></summary>
     public static IReadOnlyList<BitFiller> FillersOf(DataItem owner) => FillerLists.GetValue(owner, ComputeFillersOf);
 
@@ -282,7 +282,7 @@ internal static class BitLayout
     /// <paramref name="StartBit"/> is relative to the owner (meaningful for a bit group) and <paramref name="RelBit"/> to the
     /// first bit of <paramref name="Subject"/> (the run's leader or the table). WHERE it is stored is the OWNER's fact, not the
     /// position's: an owner a Tier-B REDEFINES class holds (a REDEFINES area, an EXTERNAL or BASED record, a LINKAGE area) has
-    /// every one of them as bytes of the class's one string backing (no hidden field; <see cref="WindowFillersOf"/> addresses
+    /// every one of them as bytes of the class's one character area (no hidden field; <see cref="WindowFillersOf"/> addresses
     /// them), and any other owner has a hidden field for each (<see cref="FillersOf"/>). A run in an owner outside the class
     /// that holds the class's canonical is the second kind: the canonical's own bits are the backing's, and the run's tail
     /// follows them in the owner's layout.</summary>
@@ -336,7 +336,7 @@ internal static class BitLayout
 
     /// <summary>⛔ THE IMPLICIT FILLER OF A GROUP A TIER-B CLASS STORES, AS THE ELEMENTARY BIT ITEMS IT IS (ISO §2023:8.5.1.6.3).
     /// In a REDEFINES area, an EXTERNAL or BASED record or a LINKAGE area the group's bits,
-    /// filler included, are bytes of the class's string backing, so <see cref="FillersOf"/> has no field for them; a
+    /// filler included, are bytes of the class's character area, so <see cref="FillersOf"/> has no field for them; a
     /// statement that treats the filler as the items §2023:8.5.1.6.3 says it is (INITIALIZE ... WITH FILLER, §2023:14.9.20.4 GR5a.2)
     /// addresses it as a window of the backing (<see cref="BitFiller.GapItem"/>). A run's tail is one item; the pad between
     /// the occurrences of a strided table is one item per gap (n - 1 of them: each is its own item in the standard), listed
@@ -756,7 +756,7 @@ internal sealed record BitFiller(BitFillerKind Kind, DataItem Subject, string Cl
 
     /// <summary>⛔ ONE GAP OF A TIER-B CLASS'S IMPLICIT FILLER AS THE ELEMENTARY BIT DATA ITEM §2023:8.5.1.6.3 SAYS IT IS: a nameless
     /// boolean item of <paramref name="bits"/> positions that starts <paramref name="classBit"/> bits into the class's one
-    /// string backing (<see cref="DataItem.ClassBitOffset"/>), so the ordinary view cursor and window builder address it
+    /// character area (<see cref="DataItem.ClassBitOffset"/>), so the ordinary view cursor and window builder address it
     /// like any other bit member of the class (<see cref="BitLayout.WindowFillersOf"/>). It is in no <c>Children</c> list.</summary>
     public static DataItem GapItem(DataItem subject, int classBit, int bits) => new()
     {

@@ -8,10 +8,10 @@
 *>---
 *> §2002:9.2.7 p1: "Color is one of the attributes that may be specified for screen items." A group, an item that
 *> shows a literal and an input item have colors, by integer and by identifier. The DISPLAY and the ACCEPT are
-*> successful whatever colors the terminal has, and the input item gets ABC. A compiler that refuses a color, or ends
-*> a statement unsuccessfully because of it, does not print the line. What the color looks like, and what a
-*> monochrome terminal shows for it, is seen on the terminal only. The standard input holds the keys of the operator;
-*> a line end is the enter key.
+*> successful whatever colors the terminal has, and the input item gets ABC. Fails if a color clause is refused, or
+*> if the DISPLAY or the ACCEPT is unsuccessful because of a color. The rendition of the color, and what a monochrome
+*> terminal shows for it, is not tested: it depends on the terminal (§2002:B.3 item 2). The standard input holds the
+*> keys of the operator; a line end is the enter key.
 *> The later texts have the same rule: §2014:9.2.7 p1, §2023:9.2.7 p1.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. COLORSPEC.

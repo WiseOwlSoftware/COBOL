@@ -12,8 +12,8 @@
 *> and device-name-1". WiseOwl COBOL's determination (docs/CONFORMANCE.md 2002-DOC-B.1-152, 2002-DOC-B.1-153 and
 *> 2002-DOC-B.1-154): each name is of one type. SYSOUT is a device, the standard output, and DISPLAY uses it; C01 is a
 *> feature of a printer, the top of the next page, and WRITE ADVANCING uses it; SWITCH-3 is a switch, and SET uses it.
-*> The program reads the printed file back and shows C01 as a form feed (^) between the two lines. The row is ruled
-*> implementor-only (conformance-suite/implementor-only.json); this test pins the choice.
+*> The program reads the printed file back and shows C01 as a form feed (^) between the two lines. The row of
+*> the feature-name is ruled implementor-only (conformance-suite/implementor-only.json); this test pins the choice.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. SYSNAMES.
 ENVIRONMENT DIVISION.
