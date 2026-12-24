@@ -6,6 +6,8 @@
       *> requires: [A.3-32, A.4.7]
       *> source-format: fixed
       *>---
+      *> Each file has one record in a block: a record can be locked
+      *> because it is in the block of a locked one (§2002:9.1.15, NOTE).
       *> The I-O status 53 says that the run unit holds the maximum
       *> number of record locks the implementation allows (§2014:9.1.12.7
       *> GR3, §2023:9.1.13.8 GR3). The maximum is the implementor's, so
@@ -148,43 +150,43 @@
                LOCK MODE IS MANUAL WITH LOCK ON MULTIPLE RECORDS.
        DATA DIVISION.
        FILE SECTION.
-       FD SEEDF.
+       FD SEEDF BLOCK CONTAINS 1 RECORDS.
        01 SEED-REC PIC X(4).
-       FD C01.
+       FD C01 BLOCK CONTAINS 1 RECORDS.
        01 R01 PIC X(4).
-       FD C02.
+       FD C02 BLOCK CONTAINS 1 RECORDS.
        01 R02 PIC X(4).
-       FD C03.
+       FD C03 BLOCK CONTAINS 1 RECORDS.
        01 R03 PIC X(4).
-       FD C04.
+       FD C04 BLOCK CONTAINS 1 RECORDS.
        01 R04 PIC X(4).
-       FD C05.
+       FD C05 BLOCK CONTAINS 1 RECORDS.
        01 R05 PIC X(4).
-       FD C06.
+       FD C06 BLOCK CONTAINS 1 RECORDS.
        01 R06 PIC X(4).
-       FD C07.
+       FD C07 BLOCK CONTAINS 1 RECORDS.
        01 R07 PIC X(4).
-       FD C08.
+       FD C08 BLOCK CONTAINS 1 RECORDS.
        01 R08 PIC X(4).
-       FD C09.
+       FD C09 BLOCK CONTAINS 1 RECORDS.
        01 R09 PIC X(4).
-       FD C10.
+       FD C10 BLOCK CONTAINS 1 RECORDS.
        01 R10 PIC X(4).
-       FD C11.
+       FD C11 BLOCK CONTAINS 1 RECORDS.
        01 R11 PIC X(4).
-       FD C12.
+       FD C12 BLOCK CONTAINS 1 RECORDS.
        01 R12 PIC X(4).
-       FD C13.
+       FD C13 BLOCK CONTAINS 1 RECORDS.
        01 R13 PIC X(4).
-       FD C14.
+       FD C14 BLOCK CONTAINS 1 RECORDS.
        01 R14 PIC X(4).
-       FD C15.
+       FD C15 BLOCK CONTAINS 1 RECORDS.
        01 R15 PIC X(4).
-       FD C16.
+       FD C16 BLOCK CONTAINS 1 RECORDS.
        01 R16 PIC X(4).
-       FD C17.
+       FD C17 BLOCK CONTAINS 1 RECORDS.
        01 R17 PIC X(4).
-       FD C18.
+       FD C18 BLOCK CONTAINS 1 RECORDS.
        01 R18 PIC X(4).
        WORKING-STORAGE SECTION.
        01 ST0 PIC XX.

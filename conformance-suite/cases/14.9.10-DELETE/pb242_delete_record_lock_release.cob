@@ -6,6 +6,8 @@
       *> requires: [A.3-31, A.3-32, A.4.7]
       *> source-format: fixed
       *>---
+      *> Each file has one record in a block: a record can be locked
+      *> because it is in the block of a locked one (§2002:9.1.15, NOTE).
       *> kb/Work PB242 - ISO §2023:14.9.10.4 GR7, the DELETE RECORD
       *> record-lock release rules, observed end to end through a
       *> second connector (the statement's single- AND multiple-
@@ -132,15 +134,15 @@
                LOCK MODE IS MANUAL.
        DATA DIVISION.
        FILE SECTION.
-       FD S-FILE.
+       FD S-FILE BLOCK CONTAINS 1 RECORDS.
        01 S-REC PIC X(10).
-       FD P-FILE.
+       FD P-FILE BLOCK CONTAINS 1 RECORDS.
        01 P-REC PIC X(10).
-       FD M-FILE.
+       FD M-FILE BLOCK CONTAINS 1 RECORDS.
        01 M-REC PIC X(10).
-       FD Q-FILE.
+       FD Q-FILE BLOCK CONTAINS 1 RECORDS.
        01 Q-REC PIC X(10).
-       FD R-FILE.
+       FD R-FILE BLOCK CONTAINS 1 RECORDS.
        01 R-REC PIC X(10).
        WORKING-STORAGE SECTION.
        01 S-ST  PIC XX.

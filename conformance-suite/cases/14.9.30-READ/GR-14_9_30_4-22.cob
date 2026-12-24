@@ -5,6 +5,8 @@
       *> requires: [A.3-32, A.4.7]
       *> source-format: fixed
       *>---
+      *> Each file has one record in a block: a record can be locked
+      *> because it is in the block of a locked one (§2023:9.1.16, NOTE).
       *> §2023:14.9.30.4 GR22 (READ statement). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
@@ -28,9 +30,9 @@
 001400         FILE STATUS IS WS-FS2.
 001500 DATA DIVISION.
 001600 FILE SECTION.
-001700 FD  F1.
+001700 FD  F1 BLOCK CONTAINS 1 RECORDS.
 001800 01  R1              PIC X(5).
-001900 FD  F2.
+001900 FD  F2 BLOCK CONTAINS 1 RECORDS.
 002000 01  R2              PIC X(5).
 002100 WORKING-STORAGE SECTION.
 002200 01  WS-FS1          PIC XX.

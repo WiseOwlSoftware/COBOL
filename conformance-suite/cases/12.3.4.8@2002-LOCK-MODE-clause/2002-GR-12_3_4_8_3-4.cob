@@ -5,6 +5,8 @@
       *> requires: [A.4.7]
       *> source-format: fixed
       *>---
+      *> Each file has one record in a block: a record can be locked
+      *> because it is in the block of a locked one (§2002:9.1.15, NOTE).
       *> §2002:12.3.4.8.3 GR4 (LOCK MODE clause). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
@@ -57,15 +59,15 @@
                LOCK MODE IS MANUAL.
        DATA DIVISION.
        FILE SECTION.
-       FD FS.
+       FD FS BLOCK CONTAINS 1 RECORDS.
        01 S-REC PIC X(4).
-       FD F3.
+       FD F3 BLOCK CONTAINS 1 RECORDS.
        01 R3-REC PIC X(4).
-       FD F4.
+       FD F4 BLOCK CONTAINS 1 RECORDS.
        01 R4-REC PIC X(4).
-       FD F5.
+       FD F5 BLOCK CONTAINS 1 RECORDS.
        01 R5-REC PIC X(4).
-       FD F6.
+       FD F6 BLOCK CONTAINS 1 RECORDS.
        01 R6-REC PIC X(4).
        WORKING-STORAGE SECTION.
        01 ST0 PIC XX.

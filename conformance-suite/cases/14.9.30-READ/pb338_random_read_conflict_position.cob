@@ -7,6 +7,8 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> Each file has one record in a block: a record can be locked
+*> because it is in the block of a locked one (§2023:9.1.16, NOTE).
       *> ISO §2023:14.9.30.4 GR10 a) and d) on the FORMAT-2 (random) READ —
       *> "If the record operation conflict condition exists as a result
       *> of the READ statement: a) The file position indicator is
@@ -110,26 +112,26 @@
                LOCK MODE IS MANUAL.
        DATA DIVISION.
        FILE SECTION.
-       FD SEED-I.
+       FD SEED-I BLOCK CONTAINS 1 RECORDS.
        01 IS-REC.
           05 I-KEY  PIC X(2).
           05 I-ALT  PIC X(2).
           05 I-DATA PIC X(5).
-       FD IA.
+       FD IA BLOCK CONTAINS 1 RECORDS.
        01 IA-REC.
           05 IA-KEY  PIC X(2).
           05 IA-ALT  PIC X(2).
           05 IA-DATA PIC X(5).
-       FD IB.
+       FD IB BLOCK CONTAINS 1 RECORDS.
        01 IB-REC.
           05 IB-KEY  PIC X(2).
           05 IB-ALT  PIC X(2).
           05 IB-DATA PIC X(5).
-       FD SEED-R.
+       FD SEED-R BLOCK CONTAINS 1 RECORDS.
        01 RS-REC PIC X(5).
-       FD RA.
+       FD RA BLOCK CONTAINS 1 RECORDS.
        01 RA-REC PIC X(5).
-       FD RB.
+       FD RB BLOCK CONTAINS 1 RECORDS.
        01 RB-REC PIC X(5).
        WORKING-STORAGE SECTION.
        01 ST0  PIC XX.
