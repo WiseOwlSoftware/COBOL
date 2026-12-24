@@ -254,11 +254,15 @@ SIZE ERROR
 ## Proven by
 
 <!-- generated:proven-by -->
-24 conformance-suite test(s) name a rule of this entry in their header:
+28 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/14.7.5-SIZE-ERROR-phrase-and-size-error/suite14_size_error_negative_result`
 - `conformance-suite/cases/14.7.6-CORRESPONDING/l1c04_corr_arith_numeric_pairs`
 - `conformance-suite/cases/14.7.6-CORRESPONDING/pb229_corresponding_filler_group_rule4`
 - `conformance-suite/cases/14.7.6-CORRESPONDING/pb391_corresponding_rule2_table16_85`
+- `conformance-suite/cases/14.7.6-CORRESPONDING/suite14_corresponding_elementary_to_group`
+- `conformance-suite/cases/14.7.6-CORRESPONDING/suite14_corresponding_ignores_renames`
+- `conformance-suite/cases/14.7.6-CORRESPONDING/suite14_corresponding_qualifiers_and_no_name`
 - `conformance-suite/cases/14.7.7-Arithmetic-statements/l1c04_arith_mixed_descriptions`
 - `conformance-suite/cases/14.7.7-Arithmetic-statements/l1c04_arith_multiple_receivers`
 - `conformance-suite/cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/1985-GR-VI_6_4_1-p1`
