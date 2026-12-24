@@ -739,7 +739,7 @@ content-validation half is answered by the same conjunction: a content-validatio
     as one string (`StorageCell.Ref`) is composed when a statement takes the whole area and kept until the next store. The
     window rules are written once, over spans (`CobolString.Window` / `StoreWindow`, `CobolBits`, `NationalImage`), for
     the cell and for the string field of a REDEFINES class. The string field of a REDEFINES class is still an immutable
-    string, spliced whole at each store (kb/Work PB9228).
+    string, spliced whole at each store (kb/Work PB9240).
   - **A REDEFINES class has no cell, and that is a CARRIER question, asked once** — in `ComputeTier`, not in
     the shared gate. It is unreachable on conforming source: §2023:13.18.44.3 SR12/SR14 bar a class-object /
     message-tag / pointer item and a strongly-typed group from either side of a REDEFINES entry, and
