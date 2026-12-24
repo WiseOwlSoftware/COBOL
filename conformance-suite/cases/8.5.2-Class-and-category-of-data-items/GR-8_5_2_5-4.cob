@@ -3,7 +3,6 @@
       *> rules: [GR-8.5.2.5-4, GR-8.5.2.5-p2]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.5.2.5 item 4: a boolean function is a data item of
       *> category boolean. BOOLEAN-OF-INTEGER (5, 4) is 0101

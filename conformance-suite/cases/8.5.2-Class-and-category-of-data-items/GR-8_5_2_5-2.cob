@@ -3,7 +3,6 @@
       *> rules: [GR-8.5.2.5-2, 2014-GR-8.5.2.4-2, GR-8.5.2.5-p2]
       *> accept: {from: 2014}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.5.2.5 item 2 and §2014:8.5.2.4 item 2: an item with a
       *> VALUE clause of a boolean literal and no PICTURE clause is of

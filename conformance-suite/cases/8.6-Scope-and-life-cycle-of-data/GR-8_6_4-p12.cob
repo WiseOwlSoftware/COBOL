@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.4.4, A.4.5]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.6.4: an item has an initial and a last-used state. "A
       *> variable-length data item is in its initial state at the start

@@ -14,7 +14,7 @@
       *> again and the OPEN gives 00. An initial program finds its
       *> connector in the initial state in each activation. The USE
       *> procedure ends with RESUME, so that the run unit goes on after
-      *> the status 41 (§2023:14.9.35).
+      *> the status 41 (§2023:14.9.33).
       *> Fails if the connector is closed between two activations,
       *> stays open after CANCEL, or stays open for the initial
       *> program.

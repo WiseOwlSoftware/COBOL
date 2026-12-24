@@ -5,7 +5,6 @@
 *> accept: {from: 2014}
 *> requires: [A.4.4, A.4.5]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:8.5.1.11.3 GR6 — freeing on reduction never alters results
       *> A dynamic-capacity table reduced explicitly (SET) and then

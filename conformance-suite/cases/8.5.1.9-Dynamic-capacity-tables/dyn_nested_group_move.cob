@@ -4,7 +4,6 @@
 *> accept: {from: 2014}
 *> requires: [A.4.4]
 *> source-format: free
-*> portable: unverified
 *>---
       *> OCCURS DYNAMIC review #1 regression (data-model D9; ISO 8.5.1.9.3): a whole-GROUP receiving MOVE into a group
       *> nested BELOW the dynamic level must grow the table through the RECEIVING accessor (RefReceiving), NOT the

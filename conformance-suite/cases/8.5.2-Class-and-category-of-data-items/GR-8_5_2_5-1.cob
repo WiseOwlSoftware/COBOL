@@ -4,7 +4,6 @@
       *>    GR-8.5.2.5-p2, GR-8.5.2.1-p1, GR-8.5.2.1-T2.3]
       *> accept: {from: 2014}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.5.2.5 item 1 and §2014:8.5.2.4 item 1: an item that
       *> its PICTURE describes as boolean is of category boolean. It

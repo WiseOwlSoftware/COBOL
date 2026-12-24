@@ -3,7 +3,6 @@
       *> rules: [GR-8.6.4-p11]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.6.4: "A table index is treated as a static item if the
       *> associated table is static and as an automatic item if the

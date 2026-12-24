@@ -12,7 +12,7 @@
       *> with SIGN LEADING SEPARATE the sign is a character before the
       *> digits, with SIGN TRAILING SEPARATE one after them
       *> (§2023:13.18.52.4), and JUSTIFIED puts the characters at the
-      *> other end (§2023:13.18.31.4). Where the implementor gives it
+      *> other end (§2023:13.18.32.4). Where the implementor gives it
       *> (COMPUTATIONAL, PACKED-DECIMAL, NATIONAL), the value of the
       *> item does not depend on it: 1234 is moved through the three
       *> items, changed there and compared.
