@@ -1288,9 +1288,14 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         // every later reference, whichever stage or occurrence makes it: here, at the element's own occurrence in the walk.
         ClauseOperands? operands = null;
         HeldDefault? hold = null;
-        if (declared?.Default is { } occurrenceDefault && !IsNone(occurrenceDefault) && DefaultReadsCounter(item))
+        if (declared?.Default is { } identified && !IsNone(identified) && identified.sendingOperand()?.sendingIdentifier() is not null)
         {
             if ((operands = OperandsOf(declared, container, operand)) is null) return container is null;
+            if (operands.DefaultSender is { } sender && !DefaultClearsOperand(item, sender, operand)) return false;
+        }
+        if (declared?.Default is { } occurrenceDefault && !IsNone(occurrenceDefault) && DefaultReadsCounter(item))
+        {
+            if ((operands ??= OperandsOf(declared, container, operand)) is null) return container is null;
             if (!TryHoldDefault(item, operands, operand, out hold) || !EstablishAt(item, hold, place, operands, operand)) return false;
         }
         if (!distributes && content.IsEmpty && relation is null)
@@ -1485,6 +1490,22 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         return found;
     }
 
+    /// <summary>§2023:14.9.50.4 GR10 (§2014:14.9.46.3 GR10, §2002:14.8.46.3 GR10): identifier-1 "shall not contain or overlap any data item specified in a
+    /// DEFAULT clause contained in or subordinate to the description of identifier-1 unless that DEFAULT clause follows ... the description of the data item
+    /// that the DEFAULT clause references". The rule is of every DEFAULT clause of the operand's elements, whether or not a stage reads the default it
+    /// gives. False, reported, when <paramref name="sender"/>, the identifier of <paramref name="item"/>'s clause, breaks it.</summary>
+    private bool DefaultClearsOperand(DataItem item, BoundOperand sender, Operand operand)
+    {
+        if (sender is not BoundFieldOperand { Place: var from } || !StorageExtent.CertainlyOverlap(from, operand.Place)
+            || Follows(item, from.Item, operand.Place.Item))
+            return true;
+        ctx.Edition.Error(DiagnosticCatalog.ValidateOperandOverlap,
+            $"VALIDATE '{operand.Written}': the DEFAULT clause of '{item.DisplayName}' names '{from.Item.DisplayName}', which "
+            + $"'{operand.Written}' contains or overlaps, and the clause does not follow that item's description within the subordinate "
+            + $"items of identifier-1 ({Rule("§2002:14.8.46.3 GR10", "§2014:14.9.46.3 GR10", "§2023:14.9.50.4 GR10")})");
+        return false;
+    }
+
     /// <summary>The steps that fill <paramref name="target"/> with <paramref name="item"/>'s default value: the DEFAULT identifier's identification,
     /// then the move of literal-1 or identifier-1 (§2023:13.18.17.4 GR2), or the implicit INITIALIZE value (GR3, GR4). Null, reported, when the
     /// DEFAULT clause breaks §2002:14.8.46.3 GR10 or names an earlier element whose value this stage cannot read.</summary>
@@ -1497,15 +1518,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         IReadOnlyList<BoundStatement> reads = [];
         if (sender is not null)
         {
-            if (sender is BoundFieldOperand { Place: var from } && StorageExtent.CertainlyOverlap(from, operand.Place)
-                && !Follows(item, from.Item, operand.Place.Item))
-            {
-                ctx.Edition.Error(DiagnosticCatalog.ValidateOperandOverlap,
-                    $"VALIDATE '{operand.Written}': the DEFAULT clause of '{name}' names '{from.Item.DisplayName}', which "
-                    + $"'{operand.Written}' contains or overlaps, and the clause does not follow that item's description within the subordinate "
-                    + $"items of identifier-1 ({Rule("§2002:14.8.46.3 GR10", "§2014:14.9.46.3 GR10", "§2023:14.9.50.4 GR10")})");
-                return null;
-            }
+            if (!DefaultClearsOperand(item, sender, operand)) return null;
             // GR10's exception: the clause follows the description of the element it names, so the default value is "the value of the data
             // item referenced by identifier-1" (§2023:13.18.17.4 GR2) as this statement reads it, that element's own default where stage one
             // establishes it (GR1: "any subsequent reference to that data item ... uses the default value") and its content otherwise: the
@@ -1888,7 +1901,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
 
     /// <summary>GR1 b)'s condition on the subordinates of the group at <paramref name="group"/> once the group holds all spaces: every subordinate
     /// elementary item is of usage display, and none is invalid on format with the spaces it then holds. A space is valid on format for an
-    /// alphanumeric or alphabetic item and invalid for a numeric or boolean one (<see cref="FormatTest"/>); an edited item's all-spaces content is
+    /// alphanumeric or alphabetic item without a '9' position and invalid for one with a '9' and for a numeric or boolean one (<see cref="FormatTest"/>); an edited item's all-spaces content is
     /// valid exactly when its PICTURE admits it, which its own format test decides at run time, asked of its first occurrence (every occurrence
     /// holds the same spaces), each such test in <paramref name="edited"/>. False when b) cannot hold.</summary>
     private bool SpacesValidOnFormat(Place group, DataItem item, Operand operand, out List<BoundCondition> edited)
@@ -1899,7 +1912,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             if (e.Pic is not { Usage: Usage.Display } pic) return false;
             if (!ItemCategory.IsEditedCategory(pic))
             {
-                if (pic.Category is PicCategory.Alphanumeric) continue;
+                if (pic.Category is PicCategory.Alphanumeric && PositionsOf(pic)?.Contains('9') is not true) continue;
                 return false;
             }
             if (PlaceCursor.OccurrencePositions(group) is not { } positions
@@ -1919,12 +1932,13 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
 
     /// <summary>Stage one's test for one elementary item (§2023:14.9.50.4 GR6 a: "compatibility with the PICTURE, SIGN, and USAGE clauses"): the content
     /// a numeric item holds is a number (the numeric class test, §2023:8.8.4.4.4 GR3n), an alphabetic item holds only letters and spaces (GR3 b) and a
-    /// boolean item only 0 and 1 (GR3 e); an edited item's content is one its PICTURE admits (<see cref="BoundPictureConformance"/>,
-    /// §2023:13.18.40.4 GR15, GR19). Null for an item every content suits.</summary>
+    /// boolean item only 0 and 1 (GR3 e); an edited item's content, and that of an alphanumeric item with 'A' or '9' positions, is one its PICTURE
+    /// admits (<see cref="BoundPictureConformance"/>, §2023:13.18.40.4 GR15, GR19). Null for an item every content suits.</summary>
     private static BoundCondition? FormatTest(Place place, DataItem item)
     {
         if (item.Pic is not { } pic) return null;
-        if (ItemCategory.IsEditedCategory(pic)) return new BoundPictureConformance(new BoundFieldOperand(place));
+        if (PositionsOf(pic) is { } positions) return new BoundPictureConformance(new BoundFieldOperand(place), positions);
+        if (ItemCategory.IsEditedCategory(pic)) return new BoundPictureConformance(new BoundFieldOperand(place), Positions: null);
         char? kind = pic.Category switch
         {
             PicCategory.Numeric when pic.IsClassNumeric => 'N',
@@ -1934,6 +1948,18 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         };
         return kind is { } k ? new BoundClassCondition(new BoundFieldOperand(place), k, Negated: false) : null;
     }
+
+    /// <summary>The symbols of a PICTURE whose character positions are checked one by one, independently of each other (§2023:13.18.40.4 GR15): an
+    /// alphanumeric-edited or national-edited picture, and an alphanumeric one with an 'A' or a '9' beside its other symbols (GR6 admits "a
+    /// combination of symbols from the set 'A', 'X', and '9'", and GR14 NOTE 1 has the 'A' differ from the 'X' "within the execution of a VALIDATE
+    /// statement"). Null for a picture all of one symbol, which a class test answers or every content suits, and for a numeric or numeric-edited one,
+    /// whose positions depend on each other.</summary>
+    private static string? PositionsOf(PicInfo pic) => pic switch
+    {
+        { IsCharacterEdited: true } => pic.EditMask,
+        { Category: PicCategory.Alphanumeric, IsAlphabetic: false, Clause.CharacterString: { } symbols } when symbols.AsSpan().ContainsAny('A', '9') => symbols,
+        _ => null,
+    };
 
     private void Unbuilt(string written, string why) =>
         ctx.Edition.Error(DiagnosticCatalog.ValidateOperandUnbuilt,

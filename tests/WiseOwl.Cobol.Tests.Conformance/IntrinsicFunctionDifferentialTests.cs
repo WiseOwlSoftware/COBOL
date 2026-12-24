@@ -374,7 +374,7 @@ public sealed class IntrinsicFunctionDifferentialTests
         // category", and §2023:8.4.3.3.4 GR5 makes a ref-mod "a unique data item that is a subset"): BYTE-LENGTH of the
         // two-character window is 2 (AR-15.14.3-1). No function-argument shape is a staged residue (the §1.4
         // loud-failure doctrine; feedback_green_test_can_hold_a_gap_open) - the ALIGNED OCCURS DEPENDING table of a
-        // GROUP-USAGE BIT group is covered by golden 2002/pb3156_aligned_odo_bit_table_extent - and the doctrine's own pin
+        // GROUP-USAGE BIT group is covered by golden conformance:cases/_unassigned/pb3156_aligned_odo_bit_table_extent - and the doctrine's own pin
         // is any genuine deferral compiling and announcing itself,
         // BoundDeferralDriftTests.GenuineDeferral_StillCompiles_AndAnnounces. (The
         // shapes of a table of runtime-length elements summed per occurrence or as the group's current

@@ -4,6 +4,7 @@
  "display": ">>FLAG-NATIVE-ARITHMETIC directive",
  "diagnosticCode": "COBOL0902",
  "citation": "§2002:7.2.12; §2002:F.2 item 29; §2014:7.3.13; §2023:E.2 item 21",
+ "citation2002": "§2002:7.2.12; §2002:F.2 item 29",
  "directiveWords": [
   "FLAG-NATIVE-ARITHMETIC"
  ],

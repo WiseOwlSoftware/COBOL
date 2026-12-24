@@ -50,36 +50,32 @@ internal sealed class CheckClauseSubjectsPass : IBindPass
     /// SR18 has already screened.</item>
     /// </list>
     /// Recovery clears the clause, so no consumer applies a blank-when-zero or a right justification to an item the
-    /// clause may not describe. Reported over <see cref="DataBinder.ConformanceForest"/>, recovered over
+    /// clause may not describe. Reported over the entries of <see cref="DataBinder.ConformanceForest"/>, a SAME AS copy only for a
+    /// clause that the item it copies may carry (<see cref="DataItem.FaultIsOfCopySource"/>), recovered over
     /// <see cref="DataBinder.CompositionForest"/>, the two-forest discipline.</summary>
     public void Run(DataBinder binder)
     {
         foreach (var item in binder.ConformanceForest())
         {
-            if (item.HasSubordinates || item.Pic is not { } pic) continue;
-            string name = item.DisplayName;
-            // A PICTURE refused by its own rule leaves a recovery profile whose category is a storage placeholder, so the
-            // clause's subject question has no answer there and its error would name a category the item does not have
-            // (`PIC S999 BLANK WHEN ZERO` at 2002+ drew COBOL1934 and then "this item is of category
-            // alphanumeric"). The composition pass below still clears the clause.
-            if (item.BlankWhenZero && !pic.IsRecovery && ClauseSubjectRules.BlankWhenZeroViolation(pic, binder.Edition.Edition) is { } bwz)
+            foreach (var violationOf in (ReadOnlySpan<Func<DataItem, string?>>)[BlankWhenZero, Justified, Synchronized])
             {
+                if (violationOf(item) is not { } violation || item.FaultIsOfCopySource(d => violationOf(d) is not null)) continue;
                 using var _ = binder.Edition.At(item);
-                binder.Edition.Error(DiagnosticCatalog.ClauseSubjectCategory, $"data item '{name}': {bwz}");
-            }
-            // The same holds for JUSTIFIED, and for a description its edition gate refused (kb/Work PB7430).
-            if (item.Justified && !pic.IsRecovery && ClauseSubjectRules.JustifiedViolation(pic, binder.Edition.Edition) is { } jus)
-            {
-                using var _ = binder.Edition.At(item);
-                binder.Edition.Error(DiagnosticCatalog.ClauseSubjectCategory, $"data item '{name}': {jus}");
-            }
-            if (item.Synchronized is not null && item.ClonedFrom is null
-                && ClauseSubjectRules.SynchronizedViolation(pic, binder.Edition.Edition) is { } sync)
-            {
-                using var _ = binder.Edition.At(item);
-                binder.Edition.Error(DiagnosticCatalog.ClauseSubjectCategory, $"data item '{name}': {sync}");
+                binder.Edition.Error(DiagnosticCatalog.ClauseSubjectCategory, $"data item '{item.DisplayName}': {violation}");
             }
         }
+
+        // A PICTURE refused by its own rule leaves a recovery profile whose category is a storage placeholder, so the
+        // clause's subject question has no answer there and its error would name a category the item does not have
+        // (`PIC S999 BLANK WHEN ZERO` at 2002+ drew COBOL1934 and then "this item is of category
+        // alphanumeric"). The composition pass below still clears the clause.
+        string? BlankWhenZero(DataItem item) => !item.HasSubordinates && item is { BlankWhenZero: true, Pic: { IsRecovery: false } pic }
+            ? ClauseSubjectRules.BlankWhenZeroViolation(pic, binder.Edition.Edition) : null;
+        // The same holds for JUSTIFIED, and for a description its edition gate refused (kb/Work PB7430).
+        string? Justified(DataItem item) => !item.HasSubordinates && item is { Justified: true, Pic: { IsRecovery: false } pic }
+            ? ClauseSubjectRules.JustifiedViolation(pic, binder.Edition.Edition) : null;
+        string? Synchronized(DataItem item) => !item.HasSubordinates && item is { Synchronized: not null, Pic: { } pic }
+            ? ClauseSubjectRules.SynchronizedViolation(pic, binder.Edition.Edition) : null;
 
         foreach (var item in binder.CompositionForest())
         {

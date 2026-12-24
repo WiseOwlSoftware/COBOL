@@ -26,11 +26,27 @@ internal sealed class SetIndexBinder(BinderContext ctx, StatementBinder host, Se
         GateCobol85IndexAmount(amount, upDown: false);
         var targets = new List<BoundSetTarget>();
         bool admitted = true;
+        BoundStatement? unresolved = null;
         foreach (var dref in recvs)
         {
-            if (host.Expr.SetTargetOf(dref) is not { } t) return new BoundUnsupported($"SET receiver '{WrittenSource.Of(dref)}'");
+            if (host.Expr.SetTargetOf(dref) is not { } t)
+            {
+                unresolved ??= new BoundUnsupported($"SET receiver '{WrittenSource.Of(dref)}'");   // the other receivers and the sender report their own faults
+                continue;
+            }
             admitted &= ScreenIndexAssignmentReceiver(t, WrittenSource.Of(dref), alternative, sender.Text);
             targets.Add(t);
+        }
+        if (unresolved is not null)
+        {
+            // With no receiver left the format is not known to be this one (`SET P TO PTR` with P refused can be Format 7), so a sender that is a
+            // data reference is asked only what every format asks of it: that it identifies an item.
+            if (targets.Count == 0 && sender.Ref is { } reference)
+            {
+                if (alternative is not IndexAssignmentSender.IndexName) _ = host.Expr.ResolveSending(reference);
+            }
+            else _ = FormatOneValueOf(sender, amount);
+            return unresolved;
         }
         if (!admitted) return BoundRejected.Reported(ctx.Edition);
         // §2023:14.9.39.4 GR2: "item identification of the data item referenced by identifier-1 is done immediately before the
@@ -39,6 +55,18 @@ internal sealed class SetIndexBinder(BinderContext ctx, StatementBinder host, Se
         ctx.Data.Procedure.ClaimInterleavedReceiver(targets.OfType<SetPlaceTarget>().Select(t => t.Place));
         return new BoundSetTo(targets, FormatOneValueOf(sender, amount),
             alternative is IndexAssignmentSender.ArithmeticExpression);
+    }
+
+    /// <summary>The receivers of a Format 1 statement whose sender is a function-identifier or an inline method invocation that was itself
+    /// refused, so its class is not known. An integer data item receives index-name-2 alone (§2023:14.9.39.3 SR4), which such a sender
+    /// is not whatever its class, so that pairing is a second fault and is reported; an index receiver's depends on the class, and is not.</summary>
+    internal void ScreenReceiversOfRefusedIdentifier(Core.DataReferenceContext[] recvs, SetOperandKind[] kinds, SetSender sender, Core.ArithmeticExpressionContext amount)
+    {
+        if (fmt.SelectForTo(kinds, sender, out _) is not SetFormat.F1) return;
+        GateCobol85IndexAmount(amount, upDown: false);
+        foreach (var dref in recvs)
+            if (host.Expr.SetTargetOf(dref) is { } t)
+                _ = ScreenIndexAssignmentReceiver(t, WrittenSource.Of(dref), IndexAssignmentSender.IndexDataItem, sender.Text);
     }
 
     /// <summary>The value Format 1 stores, as an expression. A function-identifier or inline invocation sender is
@@ -56,7 +84,13 @@ internal sealed class SetIndexBinder(BinderContext ctx, StatementBinder host, Se
 
     /// <summary>Format 1's sending brace, <c>{ arithmetic-expression-1 | index-name-2 | identifier-2 }</c> (ISO
     /// §2023:14.9.39.2, the rendered figure: three alternatives, one required).</summary>
-    private enum IndexAssignmentSender { ArithmeticExpression, IndexName, IndexDataItem }
+    private enum IndexAssignmentSender
+    {
+        ArithmeticExpression, IndexName, IndexDataItem,
+        /// <summary>A reference that resolves to no item, or to one whose description was refused: which alternative it is cannot be said, so
+        /// neither SR3 nor SR4 is asked of its pairings. <see cref="FormatOneValueOf"/> resolves it, which reports it or finds it reported.</summary>
+        Undetermined,
+    }
 
     /// <summary>Which of Format 1's three sending alternatives the sender IS — or null, after reporting, when it is
     /// none of them.
@@ -100,6 +134,7 @@ internal sealed class SetIndexBinder(BinderContext ctx, StatementBinder host, Se
                         y2014: "neither identifier-2 — ISO §2014:14.9.35.2 SR2: \"Identifier-2 shall reference a data item of class index\" — nor a "
                         + "numeric operand of arithmetic-expression-1 (ISO §2014:8.8.1)"));
                 return null;
+            case SetOperandKind.Unclassified: return IndexAssignmentSender.Undetermined;
             default: return IndexAssignmentSender.ArithmeticExpression;
         }
     }
@@ -182,12 +217,15 @@ internal sealed class SetIndexBinder(BinderContext ctx, StatementBinder host, Se
         }
         GateCobol85IndexAmount(amount, upDown: true);
         var targets = new List<BoundSetTarget>();
+        BoundStatement? unresolved = null;
         foreach (var dref in recvs)
         {
-            if (host.Expr.SetTargetOf(dref) is not { } t) return new BoundUnsupported($"SET receiver '{WrittenSource.Of(dref)}'");
-            targets.Add(t);
+            if (host.Expr.SetTargetOf(dref) is { } t) targets.Add(t);
+            else unresolved ??= new BoundUnsupported($"SET receiver '{WrittenSource.Of(dref)}'");
         }
-        return new BoundSetUpDown(targets, host.Expr.BindExpr(amount), down);   // arithmetic-expression-2: no index (§2023:8.8.1.1)
+        var by = host.Expr.BindExpr(amount);
+        if (unresolved is not null) return unresolved;
+        return new BoundSetUpDown(targets, by, down);   // arithmetic-expression-2: no index (§2023:8.8.1.1)
     }
 
     /// <summary>⛔ THE X3.23-1985 SENDING OPERANDS OF FORMATS 1 AND 2. §1985:VI.6.23.2 prints Format 1's

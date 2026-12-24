@@ -1,5 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Runtime;
+
 namespace WiseOwl.Cobol.Editions;
 
 /// <summary>A construct's availability at a targeted edition (the registry's verdict shape).</summary>
@@ -60,14 +62,19 @@ public sealed record ConstructDialectStatus(
     /// relaxation row whose 85 message cites no 1985 rule.</summary>
     public string? Rule1985 { get; init; }
 
-    /// <summary><see cref="Citation"/> as a COBOL-2002 program reads it, on a row whose element COBOL-2002 flags and whose
-    /// <see cref="Citation"/> names a later edition's rule: each edition's refusal cites its own text
-    /// (docs/VERSION_TEST_MATRIX_DESIGN.md P2.3a). A later edition is named only as the one that removed the element. Null where
+    /// <summary><see cref="Citation"/> in the text of COBOL-2002, on a row that COBOL-2002 introduces or flags and whose
+    /// <see cref="Citation"/> names another edition's rule: a refusal cites the text of the edition it names
+    /// (docs/VERSION_TEST_MATRIX_DESIGN.md P2.3a), and one that says "requires COBOL-2002" names that one. Null where
     /// <see cref="Citation"/> serves.</summary>
     public string? Citation2002 { get; init; }
 
     /// <summary><see cref="Citation2002"/>'s COBOL-2014 twin.</summary>
     public string? Citation2014 { get; init; }
+
+    /// <summary>The row's citation in the text of <paramref name="edition"/>.</summary>
+    [EditionDerived]
+    public string CitationAt(EditionInfo edition) =>
+        edition.Cite(Citation, Citation, y2002: Citation2002 ?? Citation, y2014: Citation2014 ?? Citation);
 
     /// <summary>The first edition whose ARCHAIC list names the construct (§2002:G.1, §2014:F.1, §2023:F.1; null = never): from it the
     /// gate flags each use COBOL0903 worded "archaic", until <see cref="ObsoleteIn"/> (the obsolete wording) or

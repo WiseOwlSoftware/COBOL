@@ -363,8 +363,8 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
                     + "the leftmost position explicitly, for example (1:2).");
             return null;
         }
-        if (refs.Positions.BindPosition(new PositionSegment(WrittenListReader.LeafTokens(spec.leftmost), spec.leftmost), SegmentPosition.RefMod)
-            is not { } rmStart) return null;
+        // The length is bound whatever became of the leftmost position: each reports its own fault.
+        var start = refs.Positions.BindPosition(new PositionSegment(WrittenListReader.LeafTokens(spec.leftmost), spec.leftmost), SegmentPosition.RefMod);
         Position? rmLen = null;
         if (spec.length is { } lengthExpr)
         {
@@ -372,6 +372,7 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
                 is not { } l) return null;
             rmLen = l;
         }
+        if (start is not { } rmStart) return null;
         // §2023:7.3.23 / §2023:8.4.3.3.4 GR5c: the ref-mod allows a zero-length result iff REF-MOD-ZERO-LENGTH is ON at
         // this site's source line (the group's compile-time directive fold; OFF everywhere by default).
         return new RefModSpec(rmStart, rmLen, data.RefModZeroLength.IsOnAt(rmp.Start.Line));

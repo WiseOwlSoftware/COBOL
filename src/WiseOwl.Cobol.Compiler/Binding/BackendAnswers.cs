@@ -30,7 +30,6 @@ internal static class BackendAnswers
         var entries = new HashSet<BoundUnit>(entryUnits, ReferenceEqualityComparer.Instance);
         foreach (var unit in units)
         {
-            unit.RaisingObjects = Resolve(unit.Bound.Raising ?? [], table);
             bool entry = entries.Contains(unit);
             // The unit's registration states its descriptions only when it checks EC-PROGRAM-ARG-MISMATCH itself (§2023:14.9.4.4
             // GR3 d)'s activated half); a host entry's arguments always state them (DESIGN-external-repository §4.3).
@@ -45,7 +44,6 @@ internal static class BackendAnswers
             foreach (var method in cls.Symbol.Methods.Concat(cls.Symbol.FactoryMethods))
             {
                 if (method.Binding is not { } binding) continue;
-                binding.RaisingObjects = Resolve(method.Raising, table);
                 // A universal dispatch case exists for a method whose emitted slot overrides nothing, and the CLR member of the name asks the
                 // returning item of each method it selects from (MethodInvocation.Select). Whether
                 // the slot overrides is a fact of the type that renders it, not of the method's OVERRIDE clause: a class of several
@@ -68,21 +66,6 @@ internal static class BackendAnswers
             binding.FormalDescriptions = [.. binding.Formals.Select(f => ActivationDescriptions.OfFormal(f, table, edition))];
             binding.ReturningDescription = binding.Returning is { } returning ? ActivationDescriptions.Of(returning, table, edition) : null;
         }
-    }
-
-    /// <summary>The classes and interfaces of a RAISING phrase, each resolved by its name in the group's class table: an entry
-    /// the table does not resolve (and an exception-name entry) has no <see cref="RaisingObject"/>.</summary>
-    private static List<RaisingObject> Resolve(IEnumerable<RaisingTarget> raising, OoClassTable table)
-    {
-        var resolved = new List<RaisingObject>();
-        foreach (var target in raising)
-        {
-            if (target.Kind is RaisingTargetKind.ObjectClass && table.Names.ClassOf(target) is { } cls)
-                resolved.Add(new RaisingObject(cls, target.Factory, null));
-            else if (target.Kind is RaisingTargetKind.Interface && table.Names.InterfaceOf(target) is { } iface)
-                resolved.Add(new RaisingObject(null, false, iface));
-        }
-        return resolved;
     }
 
     /// <summary>The pairs of BY REFERENCE formals (earlier position, later position) whose descriptions are the same in both

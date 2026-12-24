@@ -49,9 +49,12 @@ internal static class UsageCollectionPass
             AddFormalChannels(ctx.Session.Binders.ObjectOf(cls).Data, cls.Symbol.Methods);
             AddFormalChannels(ctx.Session.Binders.FactoryOf(cls).Data, cls.Symbol.FactoryMethods);
         }
-        // An interface's prototypes state the same boundaries as the methods that implement them, in this group or in another
-        // compilation, so the one rule decides both sides.
-        foreach (var (iface, prototypes) in ctx.InterfaceData) AddFormalChannels(prototypes, iface.Prototypes);
+        // An interface's prototypes describe formals as a class's methods do, and an argument is formed for either alike.
+        foreach (var (iface, data) in ctx.InterfaceData)
+        {
+            foreach (var group in OoFormalGroups(iface.Prototypes)) if (group.IsGroup) data.State.WholeGroupReferenced.Add(group);
+            AddFormalChannels(data, iface.Prototypes);
+        }
         foreach (var unit in ctx.Units) Collect(ctx.Session.Binders.Of(unit).Data, [unit.Bound]);
 
         static IEnumerable<DataItem> OoFormalGroups(IEnumerable<OoMethodSymbol> methods) =>
@@ -68,9 +71,9 @@ internal static class UsageCollectionPass
     /// the subject of a PROPERTY clause. A sign holder can be handed a negative zero (§2023:14.9.25.4 GR6d.2.a) by the other side of
     /// the boundary, a caller of the implicit "MOVE LS-data-name TO data-name" (§2023:13.18.42.4 GR2) or an implementation of an
     /// interface's method, which another compilation may hold, so its form is a function of its description alone. Any other returning
-    /// item or property subject (a direct field body, OoEmitter.EmitMethod's PropertySubject arm) crosses as a value. The importing side reads the form
-    /// from the published signature (<c>StorageFormPass.ClassifyImportedMethod</c>).</summary>
-    private static IEnumerable<DataItem> MethodFormalChannels(IEnumerable<OoMethodSymbol> methods) =>
+    /// item or property subject (a direct field body, OoEmitter.EmitMethod's PropertySubject arm) keeps its own form. The importing side
+    /// asks the same of the decoded description (<c>StorageFormPass.ClassifyImportedMethod</c>).</summary>
+    internal static IEnumerable<DataItem> MethodFormalChannels(IEnumerable<OoMethodSymbol> methods) =>
         methods.Where(m => m.Binding is not null).SelectMany(m => m.Binding!.Formals.Select(f => f.Item).Where(i => m.PropertySubject is null || SendersSignStore.IsSignHolder(i))
             .Concat(m.Binding!.Returning is { } returning && SendersSignStore.IsSignHolder(returning) ? [returning] : []))
             .Where(i => !i.IsGroup);
@@ -306,7 +309,7 @@ internal static class UsageCollectionPass
         }
         public bool Visit(BoundInvokeNull n) => false;   // §2023:14.9.23.4 GR5: nothing crosses, nothing is delivered
         public bool Visit(BoundGoToDepending n) { Op(n.Selector); return false; }
-        public bool Visit(BoundGoback n) { P(n.ReturningSource); return false; }   // GOBACK RETURNING group ≡ a whole-group MOVE source
+        public bool Visit(BoundGoback n) { Op(n.ReturningSource); return false; }   // GOBACK RETURNING group ≡ a whole-group MOVE source
         public bool Visit(BoundSetTo n) { foreach (var t in n.Targets) SetT(t); return false; }
         public bool Visit(BoundSetUpDown n) { foreach (var t in n.Targets) SetT(t); return false; }
 
@@ -345,6 +348,7 @@ internal static class UsageCollectionPass
         public bool Visit(BoundPositionValue n) => false;
         public bool Visit(BoundIdentify n) => false;
         public bool Visit(BoundHoldValue n) => false;
+        public bool Visit(BoundHoldContent n) => false;   // an elementary item into its own clone, whose storage form follows it (StorageFormPass)
         public bool Visit(BoundUnsupported n) => false;
         public bool Visit(BoundDeferredToExpansion n) => false;
         public bool Visit(BoundRejected n) => false;

@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// "execution of the run unit is terminated abnormally" (§2023:14.6.13.1.3 GR7) and with checking not enabled the
 /// continuation is the implementor's (§2023:14.6.13.1.3 GR8). Then §2023:14.9.34.4 GR5b: "The implied MOVE statement does not occur if the
 /// execution of the RETURN statement was unsuccessful", so the INTO receiver keeps its value in every arm. Golden
-/// <c>2023/pb722_return_into_flow_ec</c> is the declarative (RESUME) twin; <c>2023/pb722_return_into_unsuccessful</c>
+/// <c>conformance:cases/14.9.34-RETURN/pb722_return_into_flow_ec</c> is the declarative (RESUME) twin; <c>conformance:cases/14.9.34-RETURN/pb722_return_into_unsuccessful</c>
 /// the AT END and item-identification witnesses.
 /// </summary>
 public sealed class ReturnIntoExceptionPathTests

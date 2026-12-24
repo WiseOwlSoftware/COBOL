@@ -101,15 +101,17 @@ internal sealed class ReportGroupBuild
 
     /// <summary>⛔ THE ONE WRITER OF AN ENTRY OCCURRENCE'S PRESENCE: a line, a SUM counter, a printable field and a rolled-total occurrence
     /// (<see cref="IReportPresence"/>) each take the PRESENT WHEN chain (§2023:13.18.41.4 GR2b, "every ancestor condition" and the entry's own),
-    /// the VARYING counters that chain needs declared (<see cref="PresentCountersOf"/>) and the §2023:13.18.38.4 GR13 guards of the enclosing
-    /// repeating entries (<see cref="GuardsHere"/>). <paramref name="fromDepth"/> skips the frames whose conditions the target's line already
+    /// the VARYING counters that chain needs declared (<see cref="PresentCountersOf"/>), the entry whose GROUP INDICATE clause gates it
+    /// (<paramref name="indicatedBy"/>) and the §2023:13.18.38.4 GR13 guards of the enclosing repeating entries (<see cref="GuardsHere"/>). <paramref name="fromDepth"/> skips the frames whose conditions the target's line already
     /// carries. No other code adds to these lists or sets the counters, so a new presence input is added here once (kb/Work PB6674).</summary>
-    public void Present(IReportPresence target, Core.ConditionContext? ownCond, IReadOnlyList<ReportVaryingUse> inScope, int fromDepth = 0)
+    public void Present(IReportPresence target, Core.ConditionContext? ownCond, IReadOnlyList<ReportVaryingUse> inScope, int fromDepth = 0,
+        Core.ReportGroupEntryContext? indicatedBy = null)
     {
         for (int ci = Math.Min(fromDepth, Chain.Count); ci < Chain.Count; ci++)
             if (Chain[ci].Cond is { } c) target.PresentWhenCtxs.Add(c);
         if (ownCond is not null) target.PresentWhenCtxs.Add(ownCond);
         target.PresentCounters = PresentCountersOf(target.PresentWhenCtxs, inScope);
+        target.IndicatedBy = indicatedBy;
         target.RepetitionGuards.AddRange(GuardsHere());
     }
 

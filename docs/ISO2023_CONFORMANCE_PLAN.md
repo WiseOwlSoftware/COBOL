@@ -176,8 +176,8 @@ Each item: **ID** · feature · spec ref · severity · tractability · current 
   TRUNCATION) implemented in `PicRuntime.RoundToIntegerByMode` + per-statement `ROUNDED MODE IS …`
   (new mode reserved words, `roundedPhrase` grammar, `BindRounded`, `BoundArithmeticTarget.RoundingMode`,
   lowerer threads the mode int — IR/emit were already mode-agnostic). Conformance
-  `tests/conformance/2002/rounded_modes`; CORRESPONDING `ROUNDED MODE` also DONE (DEVLOG 382,
-  `tests/conformance/2002/corresponding_rounded_mode`). **Follow-ups:** (1) ☑ **DONE (DEVLOG 391)** — OPTIONS
+  `conformance:cases/14.7.4-ROUNDED/rounded_modes`; CORRESPONDING `ROUNDED MODE` also DONE (DEVLOG 382,
+  `conformance:cases/14.9.2-ADD/corresponding_rounded_mode`). **Follow-ups:** (1) ☑ **DONE (DEVLOG 391)** — OPTIONS
   `DEFAULT ROUNDED MODE` now sets the bare-ROUNDED default: `SemanticBuilder.VisitOptionsParagraph` token-scans
   the OPTIONS blob for `DEFAULT ROUNDED [MODE] [IS] <mode>`, `Compilation` transfers it to
   `SemanticModel.DefaultRoundingMode`, `BindRounded` (now instance) returns it for a bare ROUNDED; per-statement
@@ -203,7 +203,7 @@ Each item: **ID** · feature · spec ref · severity · tractability · current 
   reverse-wrapper: reverse the target + every multi-char operand/delimiter, run the existing forward
   TALLYING/REPLACING/CONVERTING cycle, reverse the result buffer back (TALLYING needs none; FROM/TO sets
   unreversed). Verified backward = exact forward mirror (FIRST→rightmost, LEADING→trailing-run, BEFORE-region
-  flips side). Conformance `tests/conformance/2002/inspect_backward`.
+  flips side). Conformance `conformance:cases/_unassigned/inspect_backward`.
 - ☐ **M2-PROC-3 — `VALIDATE` statement + validation clauses.** CLASS/DEFAULT/DESTINATION/INVALID/PRESENT WHEN/
   VARYING + error handling. *Large (new facility).* §2023:14.9 VALIDATE, §13.
 - ☐ **M2-PROC-4 — Exception handling: `RAISE`, EC framework, `>>TURN` runtime checking, `RESUME`,
@@ -213,7 +213,7 @@ Each item: **ID** · feature · spec ref · severity · tractability · current 
 - ☑ **M2-PROC-5 — `ALLOCATE` / `FREE` (based storage).** *Medium.* **Depends on M2-DATA-5 (pointers).** §2023:14.9.
   **Implemented, the §2023:14.9.3.4 GR7 based-INITIALIZED lowering included:** both formats + FREE on `ManagedPointer`/`StorageCell`; INITIALIZED = GR6
   binary-zero fill (CHARACTERS) / the GR7 `INITIALIZE … WITH FILLER ALL TO VALUE THEN TO DEFAULT` expansion
-  (based form, the ONE InitializeBinder mechanism); goldens `2002/pointer_alloc` + `2002/allocate_initialized`.
+  (based form, the ONE InitializeBinder mechanism); goldens `conformance:cases/14.9.3-ALLOCATE/pointer_alloc` + `conformance:cases/14.9.3-ALLOCATE/allocate_initialized`.
 - ◑ **M2-PROC-6 — `GOBACK RETURNING` (DONE — DEVLOG 387); EXIT variants verified; `CONTINUE AFTER` deferred.**
   §2023:14.9.16. `GOBACK RETURNING|GIVING identifier` (dialect-gated 2002+) lowers to a synthetic MOVE into the
   PROCEDURE DIVISION RETURNING item + `IrGoBack` (reuses the CALL…RETURNING wiring); conformance

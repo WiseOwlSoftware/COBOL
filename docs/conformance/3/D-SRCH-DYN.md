@@ -12,7 +12,7 @@
   occurrence of its enclosing tables. **The enclosing tables' subscripts on identifier-1 are a COBOL-2023 permission
   (owner decision, "Revert: 2023-only").** §2023:14.9.37.3 SR2 and SR3 permit them
   (`cite.py --check 14.9.37.3 "Identifier-1 may be contained within one or more other tables, for which the subscripting is
-  still required"` → OK); the 2002 text, the 2009 committee draft and the 2014 FCD 1.0 (14.9.34.2 ALL FORMATS rule 1) say "Identifier-1 shall not
+  still required"` → OK); the 2002 and 2014 texts (§2002:14.8.34.2 SR1, §2014:14.9.34.2 SR1) say "Identifier-1 shall not
   be subscripted or reference modified" (outside the tracked tree, so not `cite.py`-checkable), so the relaxation is the
   2023 text's alone. At `--std 85`, `--std 2002` and `--std 2014` a subscripted identifier-1 is COBOL0900
   (`search-identifier-1-enclosing-subscript-2023`, VCR row 7.49), refused on recognition by the parse arm of

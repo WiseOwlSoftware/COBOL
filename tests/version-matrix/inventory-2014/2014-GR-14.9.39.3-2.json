@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#WriteImage",
  "test-ref": "conformance:cases/14.9.43-STRING/SR-14_9_43_3-2; conformance:cases/14.9.43-STRING/pb1179_string_into_national_receiver; conformance:cases/14.9.48-UNSTRING/pb1185_figurative_delimiter_national_pcs",
- "notes": "Display: figurative literal-1 is one character (SR-14_9_43_3-2). National: literal-1 (pb1179 F, pb1185 SN-SEND) and literal-2 (pb1185 SN-DELIM=AZ). pb1185 (accept 2002) ran MATCH at 2014 and needs widening. §2014:14.9.39.3 GR2."
+ "notes": "Display: figurative literal-1 is one character (SR-14_9_43_3-2). National: literal-1 (pb1179 F, pb1185 SN-SEND) and literal-2 (pb1185 SN-DELIM=AZ). pb1185 (accept 2002) ran MATCH at 2014. §2014:14.9.39.3 GR2."
 }

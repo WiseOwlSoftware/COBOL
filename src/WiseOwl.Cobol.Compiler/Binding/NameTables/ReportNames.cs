@@ -120,13 +120,23 @@ internal sealed class ReportNames(ElementEntries entries, ReportScope reports, A
         homonyms.Add((report, family));
     }
 
+    private readonly Dictionary<CobolName, List<Core.ReportGroupEntryContext>> _refusedEntries = [];
+
+    /// <summary>The report group description entries named <paramref name="name"/> whose level-number the report section does not admit
+    /// (<see cref="LevelNumberCst.IsReportGroupEntry"/>). They take no place in the report, so a reference to one resolves to nothing, and
+    /// COBOL1746 at the entry is the one report of it (kb/Work PB9120).</summary>
+    internal IReadOnlyList<object> RefusedEntriesOf(string name) => _refusedEntries.TryGetValue(NameKeys.Key(name), out var refused) ? refused : [];
+
     /// <summary>Every named report group description entry of one RD entry joins the table, before any entry of
     /// the data division binds, so a constant's length phrase can name one.</summary>
     internal void DeclareReportEntries(Core.ReportDescriptionEntryContext rd)
     {
-        EnterReportEntries(rd.reportGroupEntry());
+        foreach (var refused in rd.reportGroupEntry())
+            if (!refused.IsReportGroupEntry() && refused.dataName().NameOrNull() is { } refusedName)
+                (_refusedEntries.TryGetValue(NameKeys.Key(refusedName), out var same) ? same : _refusedEntries[NameKeys.Key(refusedName)] = []).Add(refused);
+        EnterReportEntries(rd.ReportGroupEntries());
         if (rd.reportName()?.GetText() is not { } report) return;
-        var groups = rd.reportGroupEntry();
+        var groups = rd.ReportGroupEntries();
         for (int i = 0; i < groups.Length; i++)
         {
             if (groups[i].dataName().NameOrNull() is not { } name) continue;
@@ -202,7 +212,7 @@ internal sealed class ReportNames(ElementEntries entries, ReportScope reports, A
     /// (§2023:8.4.6.2.1 GR3; §1985:X.1.3.8.2 GR3a at COBOL-85), so a counter of this element's own report hides a same-named counter
     /// of a container's GLOBAL report. Null when the name is no eligible counter's at all; empty when it is, but the qualifiers reach
     /// none (<c>CounterResolver.SumCounterFamilyFor</c> words each). The register alternatives (LINAGE-COUNTER, LINE-COUNTER,
-    /// PAGE-COUNTER), whose <c>cobolWord</c> is a qualifier, name no counter.
+    /// PAGE-COUNTER) write no word and name no counter.
     /// <para>Every data-name reference asks it first (a sum counter resolves before the ordinary lookup), so a word no counter carries
     /// costs no allocation: the reference's qualifiers are read only for a name the table holds (DESIGN-listing.md section 9's `None`
     /// row, measured by step 6b slice 5).</para></summary>

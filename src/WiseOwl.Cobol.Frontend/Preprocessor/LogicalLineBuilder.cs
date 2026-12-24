@@ -283,13 +283,12 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
         gates.OnDirectiveOnDebuggingLine(file, site.Line, site.Col(FirstNonSpace(programText)));
     }
 
-    /// <summary>The FLOATING debugging indicator <c>&gt;&gt;D</c> (ISO/IEC 1989:2002 clause 6.1.2, "a debugging line when
-    /// followed by at least one space character"; clause 6.3.4 "A debugging line consists of a debugging indicator,
+    /// <summary>The FLOATING debugging indicator <c>&gt;&gt;D</c> (§2002:6.1.2 Table 1 row 4, "a debugging line when
+    /// followed by at least one space character"; §2002:6.3.4 "A debugging line consists of a debugging indicator,
     /// optionally preceded by one or more space characters, followed by all successive character positions on the
-    /// line"; clause 6.1.2.1 SR7 "preceded on a line only by zero or more space characters"): where it stands in
+    /// line"; §2002:6.1.2.1 SR7 "preceded on a line only by zero or more space characters"): where it stands in
     /// <paramref name="programText"/>, in either reference format — ISO/IEC 1989:2023 §2023:6.2.3.1 "Floating indicators
-    /// may be used in fixed-form or free-form reference format". The 2002 text is not in the repository (read from
-    /// the archived draft, docs/CONFORMANCE.md D-DEBUG), so those clauses are no <c>cite.py</c> citation.
+    /// may be used in fixed-form or free-form reference format".
     /// <paramref name="spaceFilled"/> is a fixed-form program-text area, which is space-filled to margin R
     /// (DOC-A.1-157): an indicator that ends the text is followed by spaces there, and in free form, which has no
     /// margin, it is not. The letter is read in either case, as the fixed indicator's is.</summary>

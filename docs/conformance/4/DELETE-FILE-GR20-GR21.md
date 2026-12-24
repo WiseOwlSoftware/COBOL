@@ -11,7 +11,7 @@ order: 14
 > rules pair success/failure the same way. WiseOwl COBOL reads GR20 as governing an UNSUCCESSFUL execution (a
 > non-'0x' status: EC per §2023:9.1.13.1 set when enabled, then ON EXCEPTION as the handler, else exception
 > processing) and GR21 as the successful case (NOT ON EXCEPTION; ON EXCEPTION ignored) — the reading every
-> surveyed implementation takes. Pinned by `2023/pb141_delete_file_ec` and `2023/pb140_delete_file_gate`.
+> surveyed implementation takes. Pinned by `conformance:cases/14.9.10-DELETE/pb141_delete_file_ec` and `conformance:cases/9.1.13.7-Logic-error-condition-with-unsuccessful-completion/pb140_delete_file_gate`.
 >
 > **A successful DELETE FILE that raises EC-I-O-WARNING ('05', the file is absent; §2023:14.9.10.4 GR14).** §2023:9.1.13.1
 > says, for a status whose first digit is 0 as for every other: "If the statement is a DELETE FILE statement with the ON

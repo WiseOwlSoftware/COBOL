@@ -67,23 +67,26 @@ internal sealed class CheckAlignedClausesPass : IBindPass
     /// already-failed compile (the <c>IsBased</c> discipline: never a half-shaped item).
     /// <para>⛔ Runs over <see cref="DataBinder.ConformanceForest"/>, not <see cref="DataBinder.CompositionForest"/> — this is a
     /// property of the entry the programmer WROTE, so a TYPEDEF template is judged once at the template rather
-    /// than once per <c>TYPE</c> reference site, which is the entry the programmer would have to change.</para></summary>
+    /// than once per <c>TYPE</c> reference site, which is the entry the programmer would have to change. A SAME AS
+    /// copy is silent where the item it copies breaks the rule itself (<see cref="DataItem.FaultIsOfCopySource"/>), so every verdict is
+    /// reached before any clause is cleared.</para></summary>
     public void Run(DataBinder binder)
     {
-        foreach (var item in binder.ConformanceForest())
+        var offenders = binder.ConformanceForest().Where(Offends).ToList();
+        // Below COBOL-2002 the clause is its gate's alone (kb/Work PB7430): SR1 is not asked, and the entry binds unaligned.
+        foreach (var item in binder.Edition.GateRefuses(WiseOwl.Cobol.Editions.Constructs.AlignedClause2002) ? [] : offenders)
         {
-            if (!item.IsAligned) continue;
-            if (BitLayout.IsBitItem(item)) continue;
-            // Below COBOL-2002 the clause is its gate's alone (kb/Work PB7430): SR1 is not asked, and the entry binds unaligned.
-            if (binder.Edition.GateRefuses(WiseOwl.Cobol.Editions.Constructs.AlignedClause2002)) { item.IsAligned = false; continue; }
+            if (item.FaultIsOfCopySource(Offends)) continue;
 
             using var _ = binder.Edition.At(item);
             binder.Edition.Error(DiagnosticCatalog.AlignedClauseSubject,
                 $"data item '{item.DisplayName}': the ALIGNED clause may be specified only for a bit "
                 + $"group item or an elementary bit data item ({binder.Edition.Edition.CiteRuleFrom2002("§2002:13.16.1.2 SR1", "§2023:13.18.1.3 SR1", y2014: "§2014:13.18.1.2 SR1")}) — this entry is "
                 + $"{DescribeAlignedSubject(item, binder.Edition.Edition)}");
-            item.IsAligned = false;
         }
+        foreach (var item in offenders) item.IsAligned = false;
+
+        static bool Offends(DataItem item) => item.IsAligned && !BitLayout.IsBitItem(item);
     }
 
     /// <summary>What the offending subject actually IS, so the diagnostic names the mismatch rather than

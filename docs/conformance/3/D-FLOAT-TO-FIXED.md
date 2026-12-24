@@ -25,5 +25,5 @@
   expansion answers the ROUNDED MODE PROHIBITED question (§2023:14.7.4.3 GR7): the double nearest 0.1 is NOT
   representable in one fraction digit, so `COMPUTE r ROUNDED MODE IS PROHIBITED = <COMP-2 0.1>` raises
   EC-SIZE-TRUNCATION and leaves the receiver unchanged, where a binary64 product test called it exact
-  (`0.1 * 10.0` is exactly 1.0). Pinned by `2002|2014|2023/pb623_float_landing_exact`,
-  `2023/pb77_move_past_the_carrier` and `CarrierLandingFormTests`.
+  (`0.1 * 10.0` is exactly 1.0). Pinned by `2002|2014|conformance:cases/_unassigned/pb623_float_landing_exact_2023`,
+  `conformance:cases/12.3.6-OBJECT-COMPUTER/pb77_move_past_the_carrier` and `CarrierLandingFormTests`.

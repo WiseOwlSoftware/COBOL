@@ -265,7 +265,7 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL1662](cobol1662/) | warning | The SPECIAL-NAMES ORDER TABLE clause's literal-9 does not name a cultural ordering table this implementation provides. |
 | [COBOL1663](cobol1663/) | error | A FUNCTION STANDARD-COMPARE argument violates ISO §2023:15.85.3: ordering-name-1 shall be a name associated with a… |
 | [COBOL1664](cobol1664/) | error | A locale-name is referenced that no SPECIAL-NAMES LOCALE clause in scope declares — the ONE diagnostic for every… |
-| [COBOL1666](cobol1666/) | error | The first operand of SET LOCALE (ISO §2023:14.9.39.2 format 11) is malformed: a category is specified more than once… |
+| [COBOL1666](cobol1666/) | error | The locale categories of a SET statement are malformed. |
 | [COBOL1667](cobol1667/) | error | SET LOCALE USER-DEFAULT TO USER-DEFAULT / SYSTEM-DEFAULT: if USER-DEFAULT is specified as the first operand… |
 | [COBOL1668](cobol1668/) | error | The identifier of SET LOCALE … TO identifier-10 (ISO §2023:14.9.39.3 SR27) or of SET identifier-11 TO LOCALE (SR28)… |
 | [COBOL1669](cobol1669/) | error | An alphabet defined with the LOCALE phrase (ALPHABET … [FOR NATIONAL] IS LOCALE [locale-name]) is referenced where a… |
@@ -846,3 +846,4 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL9680](cobol9680/) | error | The operand after BY of a LEADING or TRAILING phrase of a COPY statement is not written between == delimiters. |
 | [COBOL9700](cobol9700/) | error | The VALUE clause of a report group description entry is written in a format of another entry. |
 | [COBOL9740](cobol9740/) | error | IMPLEMENTOR-DEFINED LIMIT. |
+| [COBOL9741](cobol9741/) | error | IMPLEMENTOR-DEFINED LIMIT. |

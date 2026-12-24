@@ -4,6 +4,7 @@
  "display": "fixed-point item wider than 18 digits",
  "diagnosticCode": "COBOL0802",
  "citation": "§2002:13.16.38.2 SR6; §2002:8.3.1.2.2.1; §2002:F.2 item 55; §2014:13.18.40.2 SR11; §2014:8.3.1.2.2.1; §2023:13.18.40.3 SR14; §2023:8.3.3.3.2",
+ "citation2002": "§2002:13.16.38.2 SR6; §2002:8.3.1.2.2.1; §2002:F.2 item 55",
  "introducedIn": 2002,
  "removedIn": null,
  "vcr": "85→2002 capacity change (§2002:F.2 item 55: 18 to 31 digits; §2023:8.3.3.3.2 1..31-digit literals)",

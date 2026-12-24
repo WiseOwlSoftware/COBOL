@@ -1429,13 +1429,18 @@ def decide(ed: Edition, slices: Iterable[Slice], screen: dict[str, Any] | None,
            witnesses: Witnesses | None, lin: Lineage) -> list[Decision]:
     """Each read rule's `Decision` (module docstring). The own-edition evidence (`kept_witnesses`, at every edition) is
     checked when `witnesses` is given; None leaves it to the writer (the audit run's import). `screen` is the edition's committed lineage screen; `lin` the catalog's kinds and the pairing. A SAME
-    of a rule with no candidate pair is the `OWN_VERDICT_FROM_POINTER` work item, never a KEPT record."""
+    of a rule with no candidate pair is the `OWN_VERDICT_FROM_POINTER` work item, never a KEPT record. A SAME that points at no rule
+    (`to` empty) is a read of an unlinked edge and decides nothing here."""
     flags = (screen or {}).get("marks", {})
     out = []
     for s in slices:
         for rid, r in sorted(s.reads.items()):
             base = dict(rule_id=rid, slice=s.name, to=r.to, source=source_of(ed.year, s.name))
             f = s.refutes.get(rid)
+            if r.verdict == "SAME" and not r.to:
+                # A read of an unlinked edge (scripts/spec/lineage_edge.py): it compares the rule with one of the edition before and
+                # points at no rule of the newest edition, so it writes no record; it credits tests (`lineage.read_continued_by`).
+                continue
             if r.verdict == "DOUBTFUL":
                 out.append(Decision(**base, work=UNDECIDED, probe=r.probe, why="the reader is DOUBTFUL: " + r.reason))
             elif r.verdict == "DIFFERENT" and rid in s.disputed:

@@ -4,6 +4,8 @@
  "display": "the USING phrase of the ASSIGN clause",
  "diagnosticCode": "COBOL0900",
  "citation": "§1985:VII.2.3.4 GR3; §1985:VII.2.3.3 SR3; §2002:12.3.4.3 GR3b; §2002:12.3.4.2 SR7; §2002:F.2 item 119; §2014:12.4.4.3 GR3b; §2023:12.4.5.3 GR3b; §2023:9.1.21",
+ "rule1985": "§1985:VII.2.3.4 GR3; §1985:VII.2.3.3 SR3",
+ "citation2002": "§2002:12.3.4.3 GR3b; §2002:12.3.4.2 SR7; §2002:F.2 item 119",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

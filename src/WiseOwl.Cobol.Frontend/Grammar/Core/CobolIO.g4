@@ -826,14 +826,12 @@ sortKeyPhrase
 // ⛔ MEASURED ON THE PRINTED PAGE, not inferred (kb/Work PB704): of the four words only DUPLICATES carries an
 // underline rule, so WITH, IN and ORDER are all OPTIONAL words (§2023:5.2.3) and every subset spelling is conforming.
 // ⛔ ORDER IS A TOKEN HERE AND MAY NOT BORROW `cobolWord` (kb/Work PB704, the PB693 shape;
-// DESIGN-frontend-grammar "A KEYWORD SLOT MAY NOT BORROW cobolWord"). §2023:8.9 reserves ORDER from 2002, and the
-// funnel checks IDENTIFIER occurrences POSITION-BLIND, so while the word arrived through the user-word rule this
-// whole phrase was answered with `'ORDER' is a reserved word … and cannot be used as a user-defined word` at
-// 2002/2014/2023 — the only phrase that can demand GR3 was unusable. The token also ends an under-rejection the
-// name slot allowed: `WITH DUPLICATES IN <any word>` no longer parses, which is what §2023:5.2.3 requires.
-// ORDER is reserved at EVERY edition (reserved-words.json r85 true; the 2002 Annex F.1 item 6 does not name it among
-// the words 2002 added, kb/Work PB3957), so the token-level reservation gate never retypes it and the bare token is
-// the keyword: there is no generated keyword rule (cobol-words.json ORDER carries no keywordWhereFree).
+// DESIGN-frontend-grammar "A KEYWORD SLOT MAY NOT BORROW cobolWord"). Every edition reserves ORDER (§2023:8.9;
+// reserved-words.json r85 true, since the 2002 Annex F.1 item 6 does not name it among the words 2002 added, kb/Work
+// PB3957), and the funnel checks IDENTIFIER occurrences POSITION-BLIND, so a phrase reaching it through the user-word
+// rule would be refused as a user-defined word. The token also keeps `WITH DUPLICATES IN <any word>` from parsing, as
+// §2023:5.2.3 requires. A word reserved at every edition is never retyped by the token-level reservation gate, so the
+// bare token is the keyword: there is no generated keyword rule (cobol-words.json ORDER carries no keywordWhereFree).
 sortDuplicatesPhrase
     : WITH? DUPLICATES IN? ORDER?
     ;

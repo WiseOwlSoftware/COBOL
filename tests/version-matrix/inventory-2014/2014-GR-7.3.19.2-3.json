@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ReferenceFormatMap.cs#LibraryTextDefaultAt; src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ResolveOneCopy",
  "test-ref": "conformance:cases/7.3.24-SOURCE-FORMAT/GR-7_3_24_3-3; conformance:cases/6.5-Logical-conversion/pb1067_library_text_source_format",
- "notes": "Arms: a COPY in free form reads column-1 library text as free (a fixed default fails it); a COPY in fixed form starts the member fixed (pb1067a). Widen both headers to 2014."
+ "notes": "Arms: a COPY in free form reads column-1 library text as free (a fixed default fails it); a COPY in fixed form starts the member fixed (pb1067a)."
 }

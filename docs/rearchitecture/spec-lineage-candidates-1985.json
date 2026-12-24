@@ -1,7 +1,7 @@
 {
  "_comment": [
   "THE CANDIDATE PAIRING of each 1985 rule with the 2023 rules of the same construct, kind and words",
-  "(lineage.candidates, kb/Work PB5256): `exact` text, or `normalized` (cite.norm: words only). No judgment and no",
+  "(lineage.candidates, kb/Work PB5256): `exact` text, or `normalized` (lineage.pairing_text: typography erased). No judgment and no",
   "verdict: a rule whose words changed is unpaired, two matches are both listed, and nothing here is a change record.",
   "The adjudication of the 1985 change records (record_verdicts.py --edition 1985) starts from it.",
   "Regenerate: python scripts/spec/lineage.py --candidates 1985; --check fails when it is stale."
@@ -11,13 +11,28 @@
  "bridge": true,
  "counts": {
   "rules": 3110,
-  "paired": 0,
-  "exact": 0,
+  "paired": 2,
+  "exact": 2,
   "normalized": 0,
   "ambiguous": 0,
-  "unpaired": 3110
+  "unpaired": 3108
  },
- "pairs": [],
+ "pairs": [
+  {
+   "rule-id": "1985-GR-VI.6.3.2-T1.1",
+   "to": [
+    "GR-8.8.4.9-T1.1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "1985-GR-VI.6.3.2-T1.2",
+   "to": [
+    "GR-8.8.4.9-T1.3"
+   ],
+   "match": "exact"
+  }
+ ],
  "unpaired": [
   "1985-GR-II.3.2.4.2-1",
   "1985-GR-II.3.2.4.2-2",
@@ -884,8 +899,6 @@
   "1985-GR-VI.6.3.1.5-p1",
   "1985-GR-VI.6.3.1.5-p2",
   "1985-GR-VI.6.3.2-p1",
-  "1985-GR-VI.6.3.2-T1.1",
-  "1985-GR-VI.6.3.2-T1.2",
   "1985-SR-VI.6.3.2-p3",
   "1985-GR-VI.6.3.2.1-p1",
   "1985-SR-VI.6.3.2.2-p1",

@@ -5,6 +5,7 @@
  "display": "FUNCTION TEST-DATE-YYYYMMDD / TEST-DAY-YYYYDDD / TEST-NUMVAL / TEST-NUMVAL-C (the validators)",
  "diagnosticCode": "COBOL1502",
  "citation": "§2002:15.73; §2002:15.74; §2002:15.75; §2002:15.76; §2002:F.2 item 78; §2014:15.83; §2014:15.84; §2014:15.86; §2014:15.87; §2023:15.90.1; §2023:15.91.1; §2023:15.93.1; §2023:15.94.1; §2023:D.31.3.1",
+ "citation2002": "§2002:15.73; §2002:15.74; §2002:15.75; §2002:15.76; §2002:F.2 item 78",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL1502",

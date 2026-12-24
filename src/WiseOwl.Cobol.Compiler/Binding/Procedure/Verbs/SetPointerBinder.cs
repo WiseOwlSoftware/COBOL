@@ -112,10 +112,16 @@ internal sealed class SetPointerBinder(BinderContext ctx, StatementBinder host)
                 + "SELF and SUPER belong to Format 5, the object-reference assignment)");
         }
         var targets = new List<Place>(targetRefs.Count);
+        var written = new List<Core.DataReferenceContext>(targetRefs.Count);   // the reference of each target
+        bool unresolved = false;
         foreach (var t in targetRefs)
         {
             if (SetIndexNameOperand(t, "receiving operand", "data-pointer", DataPointerSetRule())) return BoundRejected.Reported(ctx.Edition);
-            if (host.Expr.ResolveReceivingAtStore(t) is not { } tp) return BoundRejected.Reported(ctx.Edition);   // reported by the receiving chokepoint
+            if (host.Expr.ResolveReceivingAtStore(t) is not { } tp)
+            {
+                unresolved = true;   // reported by the receiving chokepoint; the other receivers and the sender report their own faults
+                continue;
+            }
             if (tp.Item.Pic?.Category is not PicCategory.Pointer)
             {
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.PointerOperandShape,
@@ -123,6 +129,7 @@ internal sealed class SetPointerBinder(BinderContext ctx, StatementBinder host)
                     + $"data-pointer ({DataPointerSetRule()})");
             }
             targets.Add(tp);
+            written.Add(t);
         }
         Place? source = null;
         if (!toNull)
@@ -169,11 +176,12 @@ internal sealed class SetPointerBinder(BinderContext ctx, StatementBinder host)
             var senderRestriction = StrongTypeModel.PointerRestriction(sp.Item);
             for (int i = 0; i < targets.Count; i++)
             {
-                if (!host.PointerStore.ScreenPointerReceiverRestriction(targets[i], WrittenSource.Of(targetRefs[i]),
+                if (!host.PointerStore.ScreenPointerReceiverRestriction(targets[i], WrittenSource.Of(written[i]),
                         senderRestriction, sender.Text, addressSender: false))
                     return BoundRejected.Reported(ctx.Edition);
             }
         }
+        if (unresolved) return BoundRejected.Reported(ctx.Edition);
         ctx.Data.Procedure.ClaimInterleavedReceiver(targets);   // GR12: each identified immediately before its store
         // Every receiver on THIS route is identifier-5 (§2023:14.9.39.3 SR17) — the `ADDRESS OF data-name-1`
         // spelling of the printed brace reaches Format 7 through PtrBinder.BindSetAddress instead, and
@@ -271,10 +279,15 @@ internal sealed class SetPointerBinder(BinderContext ctx, StatementBinder host)
         }
         string rules = format.Rules(ctx.Edition.Edition);
         var targets = new List<Place>(targetRefs.Count);
+        bool unresolved = false;
         foreach (var t in targetRefs)
         {
             if (SetIndexNameOperand(t, "receiving operand", format.Kind, rules)) return BoundRejected.Reported(ctx.Edition);
-            if (host.Expr.ResolveReceivingAtStore(t) is not { } tp) return BoundRejected.Reported(ctx.Edition);   // reported by the receiving chokepoint
+            if (host.Expr.ResolveReceivingAtStore(t) is not { } tp)
+            {
+                unresolved = true;   // reported by the receiving chokepoint; the other receivers and the sender report their own faults
+                continue;
+            }
             if (tp.Item.Pic?.Category != format.Carrier)
             {
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.PointerOperandShape,
@@ -317,6 +330,7 @@ internal sealed class SetPointerBinder(BinderContext ctx, StatementBinder host)
                     return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.PrototypePointerSignature,
                         $"SET '{t.Item.DisplayName}' TO '{sp.Item.DisplayName}': {why}");
         }
+        if (unresolved) return BoundRejected.Reported(ctx.Edition);
         ctx.Data.Procedure.ClaimInterleavedReceiver(targets);   // GR14 and GR16: each identified immediately before its store
         return format.Bind(targets, source, toNull);
     }

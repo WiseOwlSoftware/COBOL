@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#RowArityRefused",
  "test-ref": "conformance:cases/15.79@2002-VARIANCE-FUNCTION/2002-FMT-15_79_1-legal; conformance:cases/15.79@2002-VARIANCE-FUNCTION/2002-FMT-15_79_1",
- "notes": "§2014:15.91.1 general format of VARIANCE, read on the printed 2014 page; same diagram as the 2023 text and the 2002 twin. Arms by suite case: one and several arguments: its 8 and 1 results change [2002-FMT-15_79_1-legal]; no argument refused; widen its record to 2014 [2002-FMT-15_79_1]."
+ "notes": "§2014:15.91.1 general format of VARIANCE, read on the printed 2014 page; same diagram as the 2023 text and the 2002 twin. Arms by suite case: one and several arguments: its 8 and 1 results change [2002-FMT-15_79_1-legal]; no argument refused."
 }

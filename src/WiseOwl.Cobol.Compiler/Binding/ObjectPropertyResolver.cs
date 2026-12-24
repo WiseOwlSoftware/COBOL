@@ -212,9 +212,11 @@ internal sealed class ObjectPropertyResolver(ReferenceResolver refs, DataBinder 
             {
                 // A declared property-name in front of a data item that is no object reference breaks SR2; any other head word
                 // is no property reference, and the caller's diagnosis of the name stands.
-                if (refs.Probing || refs.Probe(objRef) is not { Item: not null }
+                if (refs.Probing || refs.NamedItem(objRef) is null
                     || !ConstructRegistry.IsAvailable(data.Edition.Edition, Constructs.RepositoryProperty2002) || !data.Symbols.Properties.DeclaresPropertySpecifier(name))
                     return default;
+                // Whether identifier-3 is an object reference is not known when its description was refused: its own answer stands.
+                if (refs.Resolve(objRef) is { DescriptionRefused: not null } undescribed) return (null, undescribed);
                 if (refs.ReportOnce(dref))
                     data.Edition.Error(DiagnosticCatalog.ObjectPropertyReferenceRule,
                         $"the object-property reference '{name}' OF '{objWritten}': '{objWritten}' is not an object reference, and the object "
@@ -268,6 +270,8 @@ internal sealed class ObjectPropertyResolver(ReferenceResolver refs, DataBinder 
                 data.Edition.NoteExpansionDeferred($"the object property '{name}' OF '{objWritten}'");
                 return (null, Refusal());
             }
+            // Nor of a class or interface whose INHERITS clause was refused: the accessor may be the refused one's.
+            if (!refs.Probing && data.Edition.NoteCauseReportedAtEntry((object?)receiver.Class ?? receiver.Interface)) return (null, Refusal());
             return default;      // not a property of the roster → generic diagnosis
         }
 
@@ -340,6 +344,13 @@ internal sealed class ObjectPropertyResolver(ReferenceResolver refs, DataBinder 
         if (described.Formal)
         {
             if (!refs.Probing) data.Edition.NoteExpansionDeferred($"the object property '{name}' OF '{objWritten}'");
+            answered = true;
+            return null;
+        }
+        // A class or interface name the USAGE clause gives and nothing defines: the refusal is there.
+        if (described.NameRefused)
+        {
+            if (!refs.Probing) data.Edition.NoteCauseReportedAtEntry(item);
             answered = true;
             return null;
         }

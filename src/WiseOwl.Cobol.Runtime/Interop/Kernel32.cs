@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Runtime.Interop;
 /// calls is declared here once, source-generated (<see cref="LibraryImportAttribute"/>), loaded from System32 only
 /// (<see cref="DllImportSearchPath.System32"/>: never a <c>kernel32.dll</c> beside the application), with its <c>BOOL</c>
 /// returns and its string marshalling (UTF-16) stated in the declaration. These are the host's WORDS only; what an answer
-/// MEANS is decided by the class that asks: <c>WindowsByteRangeLocks</c>, <c>HostFileIdentity</c>.
+/// MEANS is decided by the class that asks: <c>WindowsByteRangeLocks</c>, <c>HostFileIdentity</c>, <c>WindowsFileSizeLimit</c>.
 /// </summary>
 [SupportedOSPlatform("windows")]
 internal static partial class Kernel32
@@ -66,6 +66,13 @@ internal static partial class Kernel32
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     [return: MarshalAs(UnmanagedType.Bool)]
     internal static partial bool GetFileInformationByHandleEx(SafeFileHandle file, int infoClass, out FileIdInfo info, int size);
+
+    /// <summary><c>GetVolumeInformationByHandleW</c>, asked for the name of the file system alone.</summary>
+    [LibraryImport(Library, EntryPoint = "GetVolumeInformationByHandleW", SetLastError = true, StringMarshalling = StringMarshalling.Utf16)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    internal static partial bool GetVolumeInformationByHandle(SafeFileHandle file, Span<char> volumeName, int volumeNameSize, nint serialNumber, nint maximumComponentLength,
+        nint flags, Span<char> fileSystemName, int fileSystemNameSize);
 
     /// <summary><c>CreateFileW</c>: a handle (invalid on failure, with the error in <c>GetLastError</c>).</summary>
     [LibraryImport(Library, EntryPoint = "CreateFileW", SetLastError = true, StringMarshalling = StringMarshalling.Utf16)]

@@ -38,6 +38,7 @@
 *REMOVED*WiseOwl.Cobol.Runtime.GroupMismatch.GroupMismatch(WiseOwl.Cobol.Runtime.GroupMismatchKind Kind, bool OnFirst, int Atom, int OtherAtom, long Position, WiseOwl.Cobol.Runtime.GroupMismatch? Inner = null, long FirstLength = 0, long SecondLength = 0) -> void
 *REMOVED*WiseOwl.Cobol.Runtime.GroupMismatch.OtherAtom.get -> int
 *REMOVED*WiseOwl.Cobol.Runtime.IO.CobolReport.AddRolled(WiseOwl.Cobol.Runtime.IO.ReportGroup! source, int sumId, int presentSlot, System.Func<System.Int128, System.Int128>! apply) -> void
+*REMOVED*WiseOwl.Cobol.Runtime.IO.CobolReport.GroupIndicatePresent.get -> bool
 *REMOVED*WiseOwl.Cobol.Runtime.IO.CobolReport.Generate(string? detailName, System.Func<int, bool>? beforeReporting = null) -> void
 *REMOVED*WiseOwl.Cobol.Runtime.IO.CobolReport.Terminate(System.Func<int, bool>? beforeReporting = null) -> void
 *REMOVED*WiseOwl.Cobol.Runtime.IO.FileConnector.BlankRecordArea() -> string!
@@ -241,6 +242,8 @@ WiseOwl.Cobol.Runtime.AsyncMessaging
 WiseOwl.Cobol.Runtime.BASE.__SUPER_4_BASE___FactoryObject() -> WiseOwl.Cobol.Runtime.CobolObject?
 WiseOwl.Cobol.Runtime.CellPointer.Extent.get -> int?
 WiseOwl.Cobol.Runtime.CellPointer.Extent.init -> void
+WiseOwl.Cobol.Runtime.CobolArg.Asked.get -> WiseOwl.Cobol.Runtime.ResultLength?
+WiseOwl.Cobol.Runtime.CobolArg.Asked.init -> void
 WiseOwl.Cobol.Runtime.CobolDec.AdjustedExponent.get -> int
 WiseOwl.Cobol.Runtime.CobolDec.IsWithinSidiRange.get -> bool
 WiseOwl.Cobol.Runtime.CobolDec.ToSidi(WiseOwl.Cobol.Runtime.CobolRounding intermediate = WiseOwl.Cobol.Runtime.CobolRounding.Truncation) -> WiseOwl.Cobol.Runtime.CobolDec
@@ -416,6 +419,7 @@ WiseOwl.Cobol.Runtime.DecArithmetic.Pow(WiseOwl.Cobol.Runtime.CobolDec b, WiseOw
 WiseOwl.Cobol.Runtime.DecArithmetic.Sqrt(WiseOwl.Cobol.Runtime.CobolDec v) -> WiseOwl.Cobol.Runtime.CobolDec
 WiseOwl.Cobol.Runtime.DecArithmetic.StandardIntermediate.get -> bool
 WiseOwl.Cobol.Runtime.DecArithmetic.Sub(WiseOwl.Cobol.Runtime.CobolDec a, WiseOwl.Cobol.Runtime.CobolDec b) -> WiseOwl.Cobol.Runtime.CobolDec
+WiseOwl.Cobol.Runtime.DialectBehavior.ActiveClassGobackRaisingAgreesOnFactory = 105 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.ActiveClassRaisingAgreesOnFactory = 79 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.AddressOfSubordinateStrongGroupNeedsNoOwnTypeClause = 69 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.AlgebraicArgumentInArithmeticRange = 86 -> WiseOwl.Cobol.Runtime.DialectBehavior
@@ -473,6 +477,7 @@ WiseOwl.Cobol.Runtime.DialectBehavior.NextGroupNeedsLineNumber = 41 -> WiseOwl.C
 WiseOwl.Cobol.Runtime.DialectBehavior.NonfatalProcedureLeavesTheStatement = 87 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.NotBeforeIsLedOperatorJoinsIt = 101 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.NumericComparandIsSizedInDigits = 97 -> WiseOwl.Cobol.Runtime.DialectBehavior
+WiseOwl.Cobol.Runtime.DialectBehavior.RelativeGroupLeavesSavedNextGroupInPlace = 104 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.NumericEditedValueZeroIsEdited = 99 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.NumvalCCurrencyContentRules = 12 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.NumvalFExponentRules = 85 -> WiseOwl.Cobol.Runtime.DialectBehavior
@@ -674,6 +679,12 @@ WiseOwl.Cobol.Runtime.Globalization.LocaleTag.IsWellFormed.get -> bool
 WiseOwl.Cobol.Runtime.Globalization.LocaleTag.Language.get -> string!
 WiseOwl.Cobol.Runtime.Globalization.MonetaryFacts.GroupSizes.get -> System.Collections.Immutable.ImmutableArray<int>
 WiseOwl.Cobol.Runtime.GroupAtom.HoldsVariableElements.get -> bool
+WiseOwl.Cobol.Runtime.ResultLength
+WiseOwl.Cobol.Runtime.ResultLength.Answer(WiseOwl.Cobol.Runtime.Occurrence count, int minimum, int maximum, int elementBits) -> void
+WiseOwl.Cobol.Runtime.ResultLength.AnswerCapacity(long capacity) -> void
+WiseOwl.Cobol.Runtime.ResultLength.Occurrences(int minimum, int maximum, int elementBits) -> long
+WiseOwl.Cobol.Runtime.ResultLength.ResultLength() -> void
+static WiseOwl.Cobol.Runtime.CobolArgAdapt.AskedLength(WiseOwl.Cobol.Runtime.CobolArg? ret) -> WiseOwl.Cobol.Runtime.ResultLength?
 static WiseOwl.Cobol.Runtime.CobolArgAdapt.Selected(long position, WiseOwl.Cobol.Runtime.ManagedPointer<string!>! view, int width) -> WiseOwl.Cobol.Runtime.ManagedPointer<string!>!
 static WiseOwl.Cobol.Runtime.CobolArgAdapt.Selected<T>(long position, WiseOwl.Cobol.Runtime.ManagedPointer<T>! view) -> WiseOwl.Cobol.Runtime.ManagedPointer<T>!
 static WiseOwl.Cobol.Runtime.CobolBool.Selected(string! bits, int count) -> string!
@@ -721,6 +732,7 @@ WiseOwl.Cobol.Runtime.IBaseInterface
 WiseOwl.Cobol.Runtime.IBaseInterface.__FactoryObject() -> WiseOwl.Cobol.Runtime.CobolObject?
 WiseOwl.Cobol.Runtime.ICobolProgram.Edition.get -> int
 WiseOwl.Cobol.Runtime.IO.CobolReport.AddRolled(WiseOwl.Cobol.Runtime.IO.ReportGroup! source, int sumId, int presentSlot, System.Func<System.Int128, System.Int128>! apply, bool crossFoot) -> void
+WiseOwl.Cobol.Runtime.IO.ReportGroup.SetGroupIndicated(int[]! slots) -> void
 WiseOwl.Cobol.Runtime.IO.CobolReport.Edition.get -> int
 WiseOwl.Cobol.Runtime.IO.CobolReport.Edition.init -> void
 WiseOwl.Cobol.Runtime.IO.CobolReport.Generate(string? detailName, System.Func<int, int>? beforeReporting = null) -> void
@@ -1015,6 +1027,7 @@ WiseOwl.Cobol.Runtime.ProgramTable.CallPointer(WiseOwl.Cobol.Runtime.ProgramPoin
 WiseOwl.Cobol.Runtime.ProgramTable.CallProgram(string! name, string? callerPath, WiseOwl.Cobol.Runtime.CobolArg[]! args, WiseOwl.Cobol.Runtime.CobolArg? returning, string! notFoundEc = "EC-PROGRAM-NOT-FOUND", bool siteArgMismatchChecking = false, string![]? programSpecifiers = null, bool siteSizeTruncationChecking = false, bool asFunction = false, string? notFoundRule = null, string? resourcesRule = null, string? recursiveCallRule = null) -> void
 WiseOwl.Cobol.Runtime.ProgramTable.Cancel(string! name, string? callerPath, bool refusesEveryActiveProgram) -> void
 WiseOwl.Cobol.Runtime.ProgramTable.NoteReportNotTerminated() -> void
+WiseOwl.Cobol.Runtime.ProgramTable.RegisterModule(string! registrar, string! runtimeVersion, int callAbi, System.Action! register, System.Action![]! references) -> void
 WiseOwl.Cobol.Runtime.ProgramTable.RunModule(System.Action! ensureRegistered, string! mainPath) -> void
 WiseOwl.Cobol.Runtime.ReceivingReferences
 WiseOwl.Cobol.Runtime.ReceivingReferences.Element(int component, int occurrence) -> WiseOwl.Cobol.Runtime.ReceivingReferences?
@@ -2150,6 +2163,7 @@ static WiseOwl.Cobol.Runtime.NationalImage.ReadWindow(string? image, int startBy
 static WiseOwl.Cobol.Runtime.NationalImage.WriteWindow(string? image, int startByte, int positions, string! value) -> string!
 static WiseOwl.Cobol.Runtime.ObjectReferenceOperand.operator !=(WiseOwl.Cobol.Runtime.ObjectReferenceOperand left, WiseOwl.Cobol.Runtime.ObjectReferenceOperand right) -> bool
 static WiseOwl.Cobol.Runtime.ObjectReferenceOperand.operator ==(WiseOwl.Cobol.Runtime.ObjectReferenceOperand left, WiseOwl.Cobol.Runtime.ObjectReferenceOperand right) -> bool
+static WiseOwl.Cobol.Runtime.ObjectReferenceSet.ClassNameWord(string! setRules) -> string!
 static WiseOwl.Cobol.Runtime.ObjectReferenceSet.Refusal(WiseOwl.Cobol.Runtime.ObjectReferenceOperand send, WiseOwl.Cobol.Runtime.ObjectReferenceOperand recv, string! setRules, bool activeClassSenderAdmitted = true) -> string?
 static WiseOwl.Cobol.Runtime.Occurrence.OfLiteral(string! integer) -> WiseOwl.Cobol.Runtime.Occurrence
 static WiseOwl.Cobol.Runtime.Occurrence.implicit operator System.Int128(WiseOwl.Cobol.Runtime.Occurrence occurrence) -> System.Int128
@@ -2170,6 +2184,7 @@ static WiseOwl.Cobol.Runtime.ProgramRegistry.CallPointer(WiseOwl.Cobol.Runtime.P
 static WiseOwl.Cobol.Runtime.ProgramRegistry.CallProgram(string! name, string? callerPath, WiseOwl.Cobol.Runtime.CobolArg[]! args, WiseOwl.Cobol.Runtime.CobolArg? returning, string! notFoundEc = "EC-PROGRAM-NOT-FOUND", bool siteArgMismatchChecking = false, string![]? programSpecifiers = null, bool siteSizeTruncationChecking = false, bool asFunction = false, string? notFoundRule = null, string? resourcesRule = null, string? recursiveCallRule = null) -> void
 static WiseOwl.Cobol.Runtime.ProgramRegistry.Cancel(string! name, string? callerPath, bool refusesEveryActiveProgram) -> void
 static WiseOwl.Cobol.Runtime.ProgramRegistry.NoteReportNotTerminated() -> void
+static WiseOwl.Cobol.Runtime.ProgramRegistry.RegisterModule(string! registrar, string! runtimeVersion, int callAbi, System.Action! register, System.Action![]! references) -> void
 static WiseOwl.Cobol.Runtime.ProgramRegistry.RunModule(System.Action! ensureRegistered, string! mainPath) -> void
 static WiseOwl.Cobol.Runtime.ProgramTable.ClassHalfPath(string! externalizedName, bool factory) -> string!
 static WiseOwl.Cobol.Runtime.ProgramTable.ClassPath(string! externalizedName) -> string!
@@ -2297,3 +2312,4 @@ static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ArgumentsEvaluated<T>(int
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.BeginArguments() -> int
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.EndArguments(int outer) -> void
 WiseOwl.Cobol.Runtime.IO.CobolReport.CodeInForce(int positions) -> string!
+static WiseOwl.Cobol.Runtime.ProgramRegistry.ModuleNotAvailable(int standIn) -> System.Exception!

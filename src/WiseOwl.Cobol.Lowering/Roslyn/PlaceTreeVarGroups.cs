@@ -95,8 +95,12 @@ internal sealed partial class PlaceTree
     /// whole table. <paramref name="formalStorage"/> marks a LINKAGE formal's copy-in, which keeps each dynamic-length member's whole content (§2023:14.2.3 GR8: the formal occupies
     /// the argument's storage; a read through its description then agrees with its own LIMIT, §2023:14.6.13.2 GR5); every other store truncates (§2023:8.5.1.10.4).</summary>
     public EmitStmt WriteVarGroupImage(Place group, EmitExpr carrier, string context, bool formalStorage = false, bool receivingOperand = false) =>
-        AfterValue(group, carrier, held => WriteVarGroupImageAt(group, held, context, formalStorage,
-            receivingOperand && group is OdoGroupPlace o && UsesCurrentExtent(o, AccessDir.Receiving) ? CurrentCount(o) : null));
+        AfterValue(group, carrier, held =>
+        {
+            var store = WriteVarGroupImageAt(group, held, context, formalStorage,
+                receivingOperand && group is OdoGroupPlace o && UsesCurrentExtent(o, AccessDir.Receiving) ? CurrentCount(o) : null);
+            return receivingOperand && group is OdoGroupPlace received ? Tested(received, store) : store;
+        });
 
     private EmitStmt WriteVarGroupImageAt(Place group, EmitExpr carrier, string context, bool formalStorage, EmitExpr? count) => group switch
     {

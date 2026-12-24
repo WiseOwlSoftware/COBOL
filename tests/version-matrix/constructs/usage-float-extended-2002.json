@@ -5,6 +5,7 @@
  "display": "USAGE FLOAT-EXTENDED",
  "diagnosticCode": "COBOL0900",
  "citation": "§2002:13.16.58.3 GR12; §2002:13.16.58.3 GR13; §2002:F.1 item 6; §2002:F.2 item 7; §2014:13.18.60.3 GR12; §2014:13.18.60.3 GR20; §2023:13.18.60.4 GR13; §2023:13.18.60.4 GR21",
+ "citation2002": "§2002:13.16.58.3 GR12; §2002:13.16.58.3 GR13; §2002:F.1 item 6; §2002:F.2 item 7",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

@@ -260,7 +260,7 @@ public static class DiagnosticCatalog
         Rule1985: "§1985:IV.4.2.2.1");
     public static readonly DiagnosticDescriptor DigitCapacityOver18Pre2002 = new(
         "COBOL0802", "digit-capacity-over-18-pre-2002", DiagnosticSeverity.Error,
-        "A fixed-point item/literal exceeds the 18-digit COBOL-85 limit (19–31 need --std 2002+).", "ISO §2023:8.3.3.3.2",
+        "A fixed-point item/literal exceeds the 18-digit COBOL-85 limit (19–31 need --std 2002+).", "ISO §2023:13.18.40.3 SR14 · §2023:8.3.3.3.2",
         Rule1985: "§1985:VI.5.9.4 GR3a / §1985:VI.5.9.4 GR6a.1 / §1985:IV.4.2.2.2.2");
 
     // ── Compiler-directing facility band (emitted by the frontend directive processors). Registered by the
@@ -3200,7 +3200,8 @@ public static class DiagnosticCatalog
         "A GROUP-USAGE clause violates one of its syntax rules: it is specified on an entry that is not a group item, "
         + "on a strongly-typed group, or on a variable-length group (SR1); a USAGE clause is explicitly specified on "
         + "the same entry (SR2/SR3 — the usage is implied); or a subordinate group declares the other GROUP-USAGE "
-        + "(SR2/SR3 — every subordinate group is the same, explicitly or implicitly); or a signed numeric item subordinate to a "
+        + "(SR2/SR3 — every subordinate group is the same, explicitly or implicitly); or a USAGE clause of another usage is written for a group "
+        + "the entry is subordinate to, and applies to each elementary item in it (SR2/SR3); or a signed numeric item subordinate to a "
         + "national group is not described with the SIGN IS SEPARATE clause (SR3).",
         "ISO §2023:13.18.29.3",
         No1985Rule: No1985GroupUsage);
@@ -3365,11 +3366,13 @@ public static class DiagnosticCatalog
     // SpecialNameDeclaredTwice (COBOL4250). The id is retired, never reallocated.
     public static readonly DiagnosticDescriptor SetLocaleCategories = new(
         "COBOL1666", "set-locale-categories", DiagnosticSeverity.Error,
-        "The first operand of SET LOCALE (ISO §2023:14.9.39.2 format 11) is malformed: a category is specified more than "
+        "The locale categories of a SET statement are malformed. The first operand of SET LOCALE (ISO §2023:14.9.39.2 format 11): a category is specified more than "
         + "once (the category brace carries choice indicators — §2023:5.2.6.4: one or more of LC_ALL, LC_COLLATE, LC_CTYPE, "
         + "LC_MESSAGES, LC_MONETARY, LC_NUMERIC, LC_TIME, each at most once, in any order), a word that is not a locale "
         + "category appears in the list, or USER-DEFAULT is combined with a category (the outer brace is a plain "
-        + "alternation — categories OR USER-DEFAULT).", "ISO §2023:14.9.39.2 format 11 / §2023:5.2.6.4",
+        + "alternation — categories OR USER-DEFAULT). The TO phrase of SET pointer TO LOCALE (format 12), which saves a whole "
+        + "locale: a word other than LC_ALL or USER-DEFAULT follows LOCALE, or a second word does.",
+        "ISO §2023:14.9.39.2 format 11 / §2023:14.9.39.2 format 12 / §2023:5.2.6.4",
         No1985Rule: No1985Locale);
     public static readonly DiagnosticDescriptor SetLocaleUserDefaultSource = new(
         "COBOL1667", "set-locale-user-default-source", DiagnosticSeverity.Error,
@@ -5334,8 +5337,8 @@ public static class DiagnosticCatalog
         + "be written bare OR with one subscript per enclosing table (outermost first, and never one for the "
         + "searched level); this diagnostic asks for no MINIMUM count, and a screen that did would reject "
         + "legal source — the CCVS suite writes the bare form throughout. The enclosing "
-        + "tables' subscripts are a COBOL-2023 permission: the 2002 text, the 2009 committee draft and the 2014 "
-        + "FCD 1.0 say \"Identifier-1 shall not be subscripted or reference modified\", so below COBOL-2023 every "
+        + "tables' subscripts are a COBOL-2023 permission: the 2002 and 2014 texts (§2002:14.8.34.2 SR1, §2014:14.9.34.2 "
+        + "SR1) say \"Identifier-1 shall not be subscripted or reference modified\", so below COBOL-2023 every "
         + "subscript on identifier-1 is also refused, on recognition, by the "
         + "search-identifier-1-enclosing-subscript-2023 construct (COBOL0900, which sits beside this diagnostic "
         + "when the subscript is the searched level's).",
@@ -6592,7 +6595,8 @@ public static class DiagnosticCatalog
     /// program-prototype-name-1 }` — has an operand its own syntax rules exclude: SR1 ("Identifier-1 shall be
     /// of category alphanumeric or national"), SR2 ("Literal-1 shall be an alphanumeric or national literal
     /// whose length is not zero") or SR3 ("Program-prototype-name-1 shall be a program prototype specified in
-    /// the REPOSITORY paragraph"). The receiving operand's own category is §2023:14.9.39.3 SR21's and reports
+    /// the REPOSITORY paragraph") — or names a containing program that is contained itself, which has no address
+    /// (§2023:8.4.3.13.4 GR2). The receiving operand's own category is §2023:14.9.39.3 SR21's and reports
     /// through <see cref="PointerOperandShape"/>, as the vendor ENTRY spelling's does.</summary>
     public static readonly DiagnosticDescriptor ProgramAddressOperand = new(
         "COBOL2157", "program-address-operand", DiagnosticSeverity.Error,
@@ -10874,7 +10878,7 @@ public static class DiagnosticCatalog
     public static readonly DiagnosticDescriptor ReportResetLevel = new(
         "COBOL6824", "report-reset-level", DiagnosticSeverity.Error,
         "A RESET ON operand is at a control level the SUM clause's control footing may not reset on: the footing's level of "
-        + "control shall be a lower level than that of data-name-3 (§2023:13.18.54.3 SR8); in COBOL-85 data-name-2 must not be "
+        + "control shall be a lower level than that of data-name-3 (§2023:13.18.54.3 SR8), and FINAL is not data-name-3; in COBOL-85 data-name-2 must not be "
         + "a lower level control than the associated control (§1985:XIII.3.19.3 SR4).",
         "ISO §2023:13.18.54.3 SR8; §1985:XIII.3.19.3 SR4");
 
@@ -11332,6 +11336,20 @@ public static class DiagnosticCatalog
         + "characters. Each different literal counts once; the text that ALL literal and the other figurative constants repeat does not count. "
         + "ISO §2023:4.5: 'Translation may be unsuccessful due to factors other than lack of conformance of a compilation group', and its NOTE "
         + "names 'the limits of an implementation'. The limit is documented in the conformance statement, section 3 D-PROGRAM-TEXT.",
+        "ISO §2023:4.5",
+        Rule1985: "§1985:I.1.7");
+
+    /// <summary>COBOL9741: the class generated for a source unit has more methods or fields than the .NET runtime loads
+    /// (<c>ClassMemberLimits</c>). The finished assembly is asked, so the report is exact; it is made once, by whichever back end wrote the
+    /// assembly (<c>TreePrinterBackend</c>), at every edition: §1985:I.1.7 and §2023:4.5 admit the limits of an implementation.</summary>
+    public static readonly DiagnosticDescriptor ProgramMembersBeyondLimit = new(
+        "COBOL9741", "program-members-beyond-limit", DiagnosticSeverity.Error,
+        "IMPLEMENTOR-DEFINED LIMIT. A program, function or class of the compilation group needs more members in its generated .NET class than the "
+        + ".NET runtime loads: 65,521 methods, 65,535 instance fields and 65,535 static fields. A data item of level 1 or 77 is a field, the "
+        + "description of a numeric item is a static field, and each reference to a user-defined function takes two methods, a field for its "
+        + "result and a field for the result's description. The data items and the methods a class inherits count with its own. ISO §2023:4.5: "
+        + "'Translation may be unsuccessful due to factors other than lack of conformance of a compilation group', and its NOTE names 'the "
+        + "limits of an implementation'. The limit is documented in the conformance statement, section 3 D-PROGRAM-MEMBERS.",
         "ISO §2023:4.5",
         Rule1985: "§1985:I.1.7");
 

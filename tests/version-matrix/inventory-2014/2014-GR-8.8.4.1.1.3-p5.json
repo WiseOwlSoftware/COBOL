@@ -3,6 +3,6 @@
  "rule-digest": "ba2a00c4eb78",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#ConditionRenderer.NumericRelationalNode",
- "test-ref": "conformance:cases/8.8.1.5.2-Standard-decimal-intermediate-data-item/v56_reldec_float_sdidi",
- "notes": "§2014:8.8.4.1.1.3 p5. A binary64 compare would print EQ for F = D in v56. Arms: each operand converted to decimal form and compared: v56; conversion rounds per INTERMEDIATE ROUNDING: probe only (sd-cmp-round: PROHIBITED raises EC-SIZE-TRUNCATION)."
+ "test-ref": "conformance:cases/8.8.1.5.2-Standard-decimal-intermediate-data-item/v56_reldec_float_sdidi; conformance:cases/8.8.4.2.4-Simple-relation-conditions/suite14_comparison_intermediate_rounding",
+ "notes": "§2014:8.8.4.1.1.3 p5. A binary64 compare would print EQ for F = D in v56. Arms: each operand converted to decimal form and compared: v56; conversion rounds per INTERMEDIATE ROUNDING: suite14_comparison_intermediate_rounding."
 }

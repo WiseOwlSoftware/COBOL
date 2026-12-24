@@ -1,9 +1,11 @@
 {
  "id": "set-condition-repeated-2002",
- "description": "A SET statement (Format 4, condition-setting) that writes more than one {condition-name-1}... TO TRUE phrase - SET A1 TO TRUE B1 TO TRUE. ANSI X3.23-1985 prints Format 4 as SET {condition-name-1}... TO TRUE with no ellipsis on the whole unit (§1985:VI.6.23.2, printed page VI-127), so a statement carries ONE TO TRUE phrase; the post-ballot ISO/IEC 1989:2002 text (2001-12-04, 14.8.35.1 Format 4) repeats the unit, SET {{condition-name-1}... TO {TRUE | FALSE}}..., as the 2023 text does (§2023:14.9.39.2). A COBOL-2002 introduction (kb/Work PB4919), gated in ONE place, VersionConformancePass.ParseArm.VisitSetBooleanStatement, on the count of setConditionPhrase nodes beside the FALSE arm's gate (set-condition-false-2002).",
+ "description": "A SET statement (Format 4, condition-setting) that writes more than one {condition-name-1}... TO TRUE phrase - SET A1 TO TRUE B1 TO TRUE. ANSI X3.23-1985 prints Format 4 as SET {condition-name-1}... TO TRUE with no ellipsis on the whole unit (§1985:VI.6.23.2, printed page VI-127), so a statement carries ONE TO TRUE phrase; the 2002 text (§2002:14.8.35.1 Format 4) repeats the unit, SET {{condition-name-1}... TO {TRUE | FALSE}}..., as the 2023 text does (§2023:14.9.39.2). A COBOL-2002 introduction (kb/Work PB4919), gated in ONE place, VersionConformancePass.ParseArm.VisitSetBooleanStatement, on the count of setConditionPhrase nodes beside the FALSE arm's gate (set-condition-false-2002).",
  "display": "a SET statement with more than one condition-name TO TRUE phrase",
  "diagnosticCode": "COBOL0900",
- "citation": "ISO §2023:14.9.39.2 Format 4; §1985:VI.6.23.2 Format 4 has no outer ellipsis; the ISO/IEC 1989:2002 post-ballot text 14.8.35.1 Format 4 adds it",
+ "citation": "ISO §2023:14.9.39.2 Format 4; §1985:VI.6.23.2 Format 4 has no outer ellipsis; §2002:14.8.35.1 Format 4 adds it",
+ "rule1985": "§1985:VI.6.23.2 Format 4 has no outer ellipsis",
+ "citation2002": "ISO §2002:14.8.35.1",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

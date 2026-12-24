@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using System.Text.Json;
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Tests.Shared;
@@ -63,7 +62,7 @@ public sealed class ContextSensitiveWordsDriftTests
     }
 
     /// <summary>⛔ EACH WORD'S INTRODUCTION EDITION IS DERIVED FROM THE TWO SOURCES, NEVER HAND-SET. The
-    /// 2002 list this repository records (<c>context-sensitive-words-2002.json</c>) dates a word 2002; ISO §2023:E.3.3 item 13
+    /// 2002 list, §2002:8.10 (<c>specs/ISO_COBOL_2002.md</c>), dates a word 2002; ISO §2023:E.3.3 item 13
     /// ("the following words have either been added to the list of context-sensitive words or the context in which they
     /// are reserved has been expanded") dates a word that list lacks 2023; every other word of the 2023 table was in the
     /// 2014 standard (§2023:E.1: the list is of the changes since the previous standard) and not in 2002. The test re-derives
@@ -71,7 +70,7 @@ public sealed class ContextSensitiveWordsDriftTests
     [Fact]
     public void Introduced_IsDerivedFromThe2002ListAndAnnexE33()
     {
-        var list2002 = LoadWordList(TestRepo.VersionMatrix("context-sensitive-words-2002.json"));
+        var list2002 = SpecWords2002();
         var item13 = SpecItem13Words();
         Assert.True(list2002.Count >= 50 && item13.Count >= 10, $"2002 list={list2002.Count}, E.3.3 item 13={item13.Count}");
         var table = ContextSensitiveWords.Entries.ToDictionary(e => e.Word, StringComparer.Ordinal);
@@ -88,12 +87,13 @@ public sealed class ContextSensitiveWordsDriftTests
         Assert.All(table.Values, e => Assert.Contains(e.Introduced, new[] { 2002, 2014, 2023 }));
     }
 
-    private static HashSet<string> LoadWordList(string path)
-    {
-        Assert.True(File.Exists(path), $"word list missing: {path}");
-        using var doc = JsonDocument.Parse(File.ReadAllText(path));
-        return doc.RootElement.GetProperty("words").EnumerateArray().Select(e => e.GetString()!).ToHashSet(StringComparer.Ordinal);
-    }
+    /// <summary>The words of §2002:8.10: the first column of its table.</summary>
+    private static HashSet<string> SpecWords2002() =>
+        File.ReadLines(TestRepo.Specs("ISO_COBOL_2002.md"))
+            .SkipWhile(l => !l.StartsWith("#### 8.10 ", StringComparison.Ordinal)).Skip(1)
+            .TakeWhile(l => !l.StartsWith("#### 8.11 ", StringComparison.Ordinal))
+            .Select(l => Regex.Match(l, @"^\|\s*([A-Z][A-Z0-9_-]*)\s*\|"))
+            .Where(m => m.Success).Select(m => m.Groups[1].Value).ToHashSet(StringComparer.Ordinal);
 
     /// <summary>The words of Annex E.3.3 item 13 in the spec (the bulleted list under "13\) **Context-sensitive words.**").</summary>
     private static HashSet<string> SpecItem13Words()

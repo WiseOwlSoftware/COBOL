@@ -239,7 +239,7 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, NumericRenderer n
     /// area, so an area one of them declares national IS "specified … as national", which is what the READ's pad and
     /// decoding key on. Keying on <see cref="FileModel.AreaRecord"/> alone read the
     /// category off whichever description happened to be widest: <c>01 L-REC PIC N(4). 01 L-BYTES PIC X(8).</c>
-    /// (the shape of golden <c>2002/pb327_national_line_sequential_fill</c>) registered NOTHING, so that file's
+    /// (the shape of golden <c>conformance:cases/12.4.5.10-ORGANIZATION/pb327_national_line_sequential_fill</c>) registered NOTHING, so that file's
     /// READ padded alphanumerically and the record area held half a national position.</para>
     /// <para>⛔ THE FLAG IS THE AREA'S, NEVER A WRITE'S. §2023:14.9.51.4 GR21/GR22 and §2023:14.9.35.4 GR17 key on
     /// <i>record-name-1</i>, which an FD carrying BOTH a national and an alphanumeric record description does not

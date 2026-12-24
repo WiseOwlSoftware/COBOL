@@ -135,10 +135,8 @@ internal static class WrittenListReader
         switch (node)
         {
             case Core.DataReferenceContext dref:
-                // A counter register's word is its qualifier (WrittenQualifiedName.Of), and a register owns no list.
-                if (dref.LINAGE_COUNTER() is not null || dref.LINE_COUNTER() is not null || dref.PAGE_COUNTER() is not null
-                    || dref.cobolWord() is not { } word)
-                    return null;
+                // A counter register names no word, and it owns no list.
+                if (dref.cobolWord() is not { } word) return null;
                 List<IToken>? qualifiers = null;
                 foreach (var suffix in dref.dataReferenceSuffix())
                 {

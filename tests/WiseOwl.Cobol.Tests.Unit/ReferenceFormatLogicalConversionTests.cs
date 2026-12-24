@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// LOGICAL line, comment and blank lines are logically discarded without touching a continued literal, an inline
 /// comment is removed on every line, the program-text area runs to margin R whatever the record length, and the
 /// floating comment indicator is recognized — with its §2023:6.2.3.2 syntax rules and its 2002 introduction gate — here and
-/// nowhere else. The goldens 85/pb1491_continued_literal_logical_line and 2002/pb1493_floating_comment_* run the same
+/// nowhere else. The goldens conformance:cases/6-Reference-format/pb1491_continued_literal_logical_line and conformance:cases/*/pb1493_floating_comment_* run the same
 /// rules end to end; these pin the resultant TEXT and LINE MAP the later stages read.
 /// </summary>
 public sealed class ReferenceFormatLogicalConversionTests

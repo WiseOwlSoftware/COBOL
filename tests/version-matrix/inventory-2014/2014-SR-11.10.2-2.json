@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#MakeUnit",
  "test-ref": "conformance:cases/11.10-PROGRAM-ID/pb303_as_in_contained_program; conformance:cases/11.10-PROGRAM-ID/SR-11_10_3-2",
- "notes": "§2014:11.10.2 SR2. pb303_as_in_contained_program refused at 2014 (COBOL1795); accept side SR-11_10_3-2 (AS on the outermost program only; header widens)."
+ "notes": "§2014:11.10.2 SR2. pb303_as_in_contained_program refused at 2014 (COBOL1795); accept side SR-11_10_3-2 (AS on the outermost program only)."
 }

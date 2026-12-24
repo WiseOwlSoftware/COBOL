@@ -248,9 +248,11 @@ internal static class OoClassTableBuilder
                 if (OoNameResolution.Resolve(table.Names, edition, sources.Of(isym), inhCtx, OoNameWant.Interface,
                         $"interface '{isym.DisplayName}': INHERITS FROM", DiagnosticCatalog.InterfaceNameNotInScope.Code,
                         edition.Edition.CiteRuleFrom2002("§2002:11.5.2 SR2", "§2023:11.6.3 SR2", y2014: "§2014:11.6.2 SR2")) is var inherited
-                    && (inherited.Interface ?? (inherited.IsFormal ? null : table.Names.DefinedInterface(inh))) is { } b
-                    && !isym.Inherits.Contains(b))
-                    isym.Inherits.Add(b);   // an alias of a base already inherited adds nothing (one C# base)
+                    && (inherited.Interface ?? (inherited.IsFormal ? null : table.Names.DefinedInterface(inh))) is { } b)
+                {
+                    if (!isym.Inherits.Contains(b)) isym.Inherits.Add(b);   // an alias of a base already inherited adds nothing (one C# base)
+                }
+                else if (!inherited.IsFormal) isym.NoteInheritanceRefused();
             }
         }
         foreach (var isym in table.Interfaces)
@@ -392,7 +394,11 @@ internal static class OoClassTableBuilder
                 if (OoNameResolution.Resolve(table.Names, edition, sources.Of(sym), written[k], OoNameWant.Class,
                         $"class '{sym.DisplayName}': INHERITS FROM", DiagnosticCatalog.InheritedClassNotInScope.Code,
                         edition.Edition.CiteRuleFrom2002("§2002:11.2.2 SR2", "§2023:11.3.3 SR2", y2014: "§2014:11.3.2 SR2")).Class
-                    is not { } baseSym) continue;
+                    is not { } baseSym)
+                {
+                    sym.NoteInheritanceRefused();
+                    continue;
+                }
                 sym.AddSuperclass(baseSym);
                 linkedAt.TryAdd((sym, baseSym), k + 1);
                 if (baseSym.IsFinal)
@@ -599,6 +605,7 @@ internal static class OoClassTableBuilder
                 var resolvedBase = OoNameResolution.Resolve(table.Names, edition, skeleton, baseCtx, OoNameWant.Class,
                     $"parameterized class '{name}': INHERITS FROM", DiagnosticCatalog.InheritedClassNotInScope.Code,
                     edition.Edition.CiteRuleFrom2002("§2002:11.2.2 SR2", "§2023:11.3.3 SR2", y2014: "§2014:11.3.2 SR2")).Class;
+                if (resolvedBase is null) sym?.NoteInheritanceRefused();
                 // A written class is the skeleton's superclass exactly as it is an ordinary class's (§2023:9.3.9): the search
                 // SUPER starts and the methods SELF inherits are its, whether or not anything expands the definition
                 // (the skeleton's bodies bind as themselves). A FINAL one is refused and not inherited, as below.

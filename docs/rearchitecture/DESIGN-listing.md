@@ -674,8 +674,8 @@ positions natively. A backend diagnostic with no COBOL position goes to the summ
 **As built (step 3), with the corrections the code proved:**
 
 - **ONE diagnostic record for every phase.** `WiseOwl.Cobol.Frontend.Diagnostics.Diagnostic(Code, Severity, Message,
-  Location, Span)` is it; `Location` is a `SourceLocation?` (null for a bind diagnostic reported with no cursor, a
-  diagnostic about the compilation unit as a whole, and for a backend diagnostic that names no position). The seam carries no
+  Location, Span)` is it; `Location` is a `SourceLocation?` (null only for a backend diagnostic that names no
+  position: the binder's sink locates a report made with no cursor at the start of the text, `DiagnosticCursor.StartOfText`). The seam carries no
   second record (rule 4): the backend reports the front end's `Diagnostic` (`BackendArtifact.Diagnostics`,
   `RoslynBackend.Neutral`), and no conversion at the driver exists, because there is nothing to convert.
 - **The binder's records.** `EditionContext.Records` holds every error and warning in report order, each made by the one

@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureComposition.cs#Validate; src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#ValidateEditing",
  "test-ref": "conformance:wiseowl/cases/13.18.40@2014-PICTURE-clause/2014-SR-13_18_40_2-21-two-currency; conformance:wiseowl/cases/13.18.40@2014-PICTURE-clause/2014-SR-13_18_40_2-21-control; conformance:cases/13.16.38@2002-PICTURE-CLAUSE/2002-SR-13_16_38_2-20",
- "notes": "§2014:13.18.40.2 SR21. Only one sign symbol (2002-SR-13_16_38_2-20, to be widened) and one currency symbol may be fixed insertion: $99$ is refused (placed case, message pinned)."
+ "notes": "§2014:13.18.40.2 SR21. Only one sign symbol (2002-SR-13_16_38_2-20) and one currency symbol may be fixed insertion: $99$ is refused (placed case, message pinned)."
 }

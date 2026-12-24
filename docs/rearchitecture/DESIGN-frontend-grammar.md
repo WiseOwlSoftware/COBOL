@@ -2322,7 +2322,7 @@ join the table the same way, which is the table doing its job: a tenth format is
   `ConstantEntryBinder.ConstantIntegerOperand`, the PICTURE repetition count) says the same by edition. An
   older edition's dropped word and a `keywordWhereFree` word (generated into `CobolLexerWordSet.IsKeywordWhereFree` by
   `gen-cobol-words.ps1`) are named whatever the table says. A §2023:8.10 word's `Introduced` edition is generated
-  (`gen-reserved-words.ps1` step 7c) from the 2002 list (`tests/version-matrix/context-sensitive-words-2002.json`) and
+  (`gen-reserved-words.ps1` step 7c) from the §2002:8.10 list and
   Annex E.3.3 item 13 (CONFORMANCE.md D-EXPECT). The
   arm stands after 0h and behind `HasStructuralHint`, so a residue, an empty block or a statement that ended keeps its
   own code; it replaced the two guesses that named a kind in two shapes (COBOL0308 "a data-name is expected here",
@@ -3459,12 +3459,12 @@ substance of the owner's directive: "fully remove" is "remove the uninterpreted 
 the smallest lexer assist the spec compels.
 
 ### 9.5 The grammar as built
-- **D10.1** — §9.4 resolved above; the corpus is `85/pb2113_subscript_list_separators` (space / comma / semicolon lists,
+- **D10.1** — §9.4 resolved above; the corpus is `conformance:cases/_unassigned/pb2113_subscript_list_separators` (space / comma / semicolon lists,
   literals, qualified and relative subscripts, index-name ± integer, a list across a line end, ref-mod `(a:b)`/`(a:)`,
-  a subscript then a ref-mod, space-separated and sign-adjacent arguments), `2002/pb2113_subscript_expressions_and_arguments`
+  a subscript then a ref-mod, space-separated and sign-adjacent arguments), `conformance:cases/_unassigned/pb2113_subscript_expressions_and_arguments`
   (Annex D.3.5.3's two examples, sign adjacency in a subscript list, keyword-omitted arguments with all three separators,
   nested FUNCTION and keyword-omitted calls inside a subscript, a keyword-omitted result's ref-mod, `table(ALL)`) and
-  `negative/pb2113-keyword-omitted-arguments-85`.
+  `conformance:cases/_unassigned/pb2113-keyword-omitted-arguments-85`.
 - **D10.2** — `refModPart` takes `REF_LPAREN` (a ref-mod straight after a name) beside `LPAREN` / `FNARG_LPAREN`, and
   `refModSpec`'s leftmost position is optional so `X (:2)` still reaches its named refusal (COBOL2876). Each position is the
   superset `functionArgument`, the operand a subscript item takes, so a position that is not an arithmetic expression

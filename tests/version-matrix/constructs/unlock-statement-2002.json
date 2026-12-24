@@ -4,6 +4,7 @@
  "display": "the UNLOCK statement",
  "diagnosticCode": "COBOL0900",
  "citation": "§2002:14.8.43; §2002:14.8.43.3 GR1; §2002:F.1 item 2; §2002:F.1 item 6; §2002:F.2 item 111; §2014:14.9.43; §2014:14.9.43.3 GR1; §2023:14.9.47.1; §2023:14.9.47.4 GR1",
+ "citation2002": "§2002:14.8.43; §2002:14.8.43.3 GR1; §2002:F.1 item 2; §2002:F.1 item 6; §2002:F.2 item 111",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

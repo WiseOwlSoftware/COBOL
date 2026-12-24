@@ -62,9 +62,17 @@ internal static partial class IntrinsicCitations
     private static string Clause1985(EditionInfo edition, IntrinsicFunction function, string clause2023) =>
         IntrinsicCatalog.Paragraph1989(function) is { } paragraph ? $"§1989:A.2.{paragraph}.3" : NotInEdition(edition, function, clause2023);
 
-    /// <summary>The clause of a function the edition lacks: the 2023 clause with the edition gate's own phrase.</summary>
-    private static string NotInEdition(EditionInfo edition, IntrinsicFunction function, string clause2023) =>
-        $"{clause2023}; FUNCTION {IntrinsicFunctionNames.NameOf(function)} begins in COBOL-{IntrinsicFunctionNames.WindowOf(function).IntroducedIn} (targeting COBOL-{edition.Year})";
+    /// <summary>The clause of a function the edition lacks: the clause of the edition that introduces the function (§2014:15.36.2 for
+    /// FORMATTED-DATETIME at COBOL-2002), with the edition gate's own phrase.</summary>
+    private static string NotInEdition(EditionInfo edition, IntrinsicFunction function, string clause2023)
+    {
+        int introduced = IntrinsicFunctionNames.WindowOf(function).IntroducedIn;
+        // OfEdition answers for the edition it is given alone, and null for COBOL-2023, whose clause is the one in hand.
+        string clause = Citation2023().IsMatch(clause2023) && IntrinsicCatalog.Paragraph(introduced, function) is not null
+            ? OfEdition(EditionInfo.Of(introduced), introduced, function, clause2023) ?? clause2023
+            : clause2023;
+        return $"{clause}; FUNCTION {IntrinsicFunctionNames.NameOf(function)} begins in COBOL-{introduced} (targeting COBOL-{edition.Year})";
+    }
 
     /// <summary>A 2023 argument-rule citation inside a clause: the function's clause, the subclause (<c>.2</c> general format, <c>.3</c> argument
     /// rules) and the rules written as <c>AR n</c>, <c>rule n</c> or <c>r n</c> (<c>AR1/AR3</c> for several), with an optional sub-item letter.</summary>
@@ -206,12 +214,13 @@ internal static partial class IntrinsicCitations
                 $"IntrinsicCitationConcordance has no row for '{m.Value}': run scripts/spec/gen_intrinsic_citation_concordance.py");
     }
 
-    /// <summary>The text of a citation of a function or clause the edition does not have: the 2023 citation and the edition that begins it.</summary>
+    /// <summary>The text of a citation of a function or clause the edition does not have: the citation of the edition that begins it, and
+    /// that edition.</summary>
     private static string Absent(EditionInfo edition, string cite2023, IntrinsicCitationConcordance.Row row)
     {
         if (row.Function is { } function) return NotInEdition(edition, function, cite2023);
         int begins = row.In2002 is not null ? 2002 : row.In2014 is not null ? 2014 : 2023;
-        return $"{cite2023}; this clause begins in COBOL-{begins} (targeting COBOL-{edition.Year})";
+        return $"{row.In2002 ?? row.In2014 ?? cite2023}; this clause begins in COBOL-{begins} (targeting COBOL-{edition.Year})";
     }
 
     /// <summary>The one reading of a §2023:15 citation: clause <c>15.n</c>, its subclauses, and an optional rule written <c>AR3</c>,

@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseReelUnit; src/WiseOwl.Cobol.Runtime/IO/OpenModeMachine.cs#IsOpen",
  "test-ref": "conformance:cases/14.8.6@2002-CLOSE-STATEMENT/g2clo06_absent_optional_lock; conformance:cases/14.9.6-CLOSE/GR-14_9_6_4-6; unit:FileStatusDisciplineTests.CloseReelUnit_AbsentOptional_NoUnitProcessing",
- "notes": "g2clo06: CLOSE UNIT on an absent OPTIONAL input file leaves it open with its position (READ=10 after it); unit processing that closed or moved it changes that line. Widen to 2014: g2clo06_absent_optional_lock (accept [2002])."
+ "notes": "g2clo06: CLOSE UNIT on an absent OPTIONAL input file leaves it open with its position (READ=10 after it); unit processing that closed or moved it changes that line."
 }

@@ -254,7 +254,8 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
     private Place WrapIfOdoGroup(Place place, DataItem item) =>
         item.IsGroup && DataItem.OdoTableBeneath(item) is { OccursSpec: { } spec } table
             && ResolveDepending(spec) is { } depPlace   // data-name-1's place, or the count a statement holds for a copy of the table
-            ? OdoModel.WrapGroup(place, depPlace, item, table)
+            ? OdoModel.WrapGroup(place, depPlace, item, table) is { DependingInside: true } holder && facts.OdoReferenceChecking && !item.Root.IsCompilerTemp
+                ? holder with { TestedWhenReceived = true } : OdoModel.WrapGroup(place, depPlace, item, table)
             : place;
 
     /// <summary>A <see cref="Place"/> for an already-resolved item with no subscripts (e.g. a level-88's conditional

@@ -3,6 +3,6 @@
  "rule-digest": "574053cd1671",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#primaryCondition",
- "test-ref": "conformance:cases/VI.6.3.2@1985-Complex-Conditions/pb5924-paren-right-before-left-85; conformance:cases/VI.6.3.2@1985-Complex-Conditions/pb5924-paren-unbalanced-left-85; conformance:cases/VI.6.3.2@1985-Complex-Conditions/pb5924-paren-nested-conditions-85",
- "notes": "§2014:8.8.4.2.3 p2. Arms: a left parenthesis left of its right one (right-before-left refused); one-to-one (unbalanced left refused); nested pairs run (pb5924-paren-nested). A surplus right parenthesis is also refused (probe). Both refusals hold at 2014."
+ "test-ref": "conformance:cases/VI.6.3.2@1985-Complex-Conditions/pb5924-paren-right-before-left-85; conformance:cases/VI.6.3.2@1985-Complex-Conditions/pb5924-paren-unbalanced-left-85; conformance:cases/VI.6.3.2@1985-Complex-Conditions/pb5924-paren-nested-conditions-85; conformance:cases/8.8.4.11-Complex-Combined-conditions/suite14_condition_parentheses_control; conformance:cases/8.8.4.11-Complex-Combined-conditions/suite14-condition-surplus-right-parenthesis",
+ "notes": "§2014:8.8.4.2.3 p2. Arms: a left parenthesis left of its right one (right-before-left refused); one-to-one (unbalanced left refused); nested pairs run (pb5924-paren-nested). A surplus right parenthesis is also refused (suite14_condition_parentheses_control and suite14-condition-surplus-right-parenthesis). Both refusals hold at 2014."
 }

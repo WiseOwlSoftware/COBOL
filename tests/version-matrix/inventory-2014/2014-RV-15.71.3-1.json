@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#RangeScaled; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.RealArgs.cs#RangeReal",
  "test-ref": "conformance:cases/15.76-RANGE-function/AR-15_76_3-1; conformance:cases/15.4.1-Numeric-and-integer-functions/pb62_standard_decimal_summing_family; conformance:cases/15.76.4-Returned-value-rule/pb252_native_carrier_boundary; conformance:cases/15.7.4-Returned-value-rule/pb2_float_argument_exact_family",
- "notes": "§2014:15.71.3 RV1: MAX minus MIN of the same list: 5 and 2.75 (native), RANGE=999999999999999999999999999998 (standard-decimal), the native boundary and float lanes. PASS at 2014; widen AR-15_76_3-1."
+ "notes": "§2014:15.71.3 RV1: MAX minus MIN of the same list: 5 and 2.75 (native), RANGE=999999999999999999999999999998 (standard-decimal), the native boundary and float lanes. PASS at 2014."
 }

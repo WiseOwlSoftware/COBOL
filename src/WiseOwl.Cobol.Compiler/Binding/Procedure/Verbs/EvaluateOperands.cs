@@ -74,4 +74,16 @@ internal static class EvaluateOperands
     /// selection object "valid operands for comparison … in accordance with 8.8.4.2", a §2023:8.4.3.10.3 SR1 context.</summary>
     internal static BoundOperand BindValueOperand(StatementBinder host, Core.ValueOperandContext vo) =>
         host.Cond.Relation.ComparisonOperandOf(vo, "EVALUATE operand");
+
+    /// <summary><see cref="BindValueOperand(StatementBinder, Core.ValueOperandContext)"/> of the operand its classification bound already as a boolean one
+    /// (<paramref name="bare"/>). ⛔ AN ACTIVATION THE OPERAND WRITES HAS ITS STEPS PENDING FROM THAT BIND, so the item it references is the operand and nothing is bound again: a
+    /// function-identifier is evaluated once where it is written (§2023:8.4.3.2.4 GR1), and a second bind would activate it twice. An operand that activates nothing is bound as the
+    /// relation's.</summary>
+    internal static BoundOperand BindValueOperand(StatementBinder host, Core.ValueOperandContext vo, in BareOperandAnalysis bare)
+    {
+        if (bare.Boolean is not BoundBoolRef { Place: var item } || !host.Window.MayActivate(vo)) return BindValueOperand(host, vo);
+        // Parentheses make the operand an expression, whatever they enclose (§2023:8.8.2).
+        bool enclosed = vo.arithmeticExpression() is { } whole && !ReferenceEquals(whole, SoleOperand.Unparenthesized(whole));
+        return new BoundFieldOperand(item) { ExpressionAsWritten = enclosed };
+    }
 }

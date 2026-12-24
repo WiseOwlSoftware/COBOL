@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckPictureRequiredPass.cs#CheckElementaryOnlyClauses",
  "test-ref": "conformance:cases/13.16-Data-description/pb512-justified-on-a-group; conformance:cases/13.18.32-JUSTIFIED/SR-13_18_32_3-1; conformance:cases/VI.5.6@1985-JUSTIFIED-CLAUSE/pb5850-report-group-justified",
- "notes": "§2014:13.18.32.2 SR1. JUSTIFIED only at the elementary level: a group item is refused (pb512-justified-on-a-group, COBOL2403); an elementary item is accepted at level 01 or 05 (SR-13_18_32_3-1, to be widened); a report group entry with JUSTIFIED and subordinates is refused too, with COBOL2247, which is the only refusal possible there since §2014:13.15.2 SR15 or SR11 is broken as well (pb5850-report-group-justified, to be widened)."
+ "notes": "§2014:13.18.32.2 SR1. JUSTIFIED only at the elementary level: a group item is refused (pb512-justified-on-a-group, COBOL2403); an elementary item is accepted at level 01 or 05 (SR-13_18_32_3-1); a report group entry with JUSTIFIED and subordinates is refused too, with COBOL2247, which is the only refusal possible there since §2014:13.15.2 SR15 or SR11 is broken as well (pb5850-report-group-justified)."
 }

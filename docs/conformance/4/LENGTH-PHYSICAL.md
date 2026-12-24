@@ -12,7 +12,7 @@ order: 7
 > dynamic-capacity table is an array of its own outside the record (A.1 item 61), and a dynamic-length item holds its
 > content outside it too (§2023:8.5.1.10.3 leaves the place to the implementor). That does not move the group, and rule 7,
 > whose value the rule prescribes for a group located where it is defined, counts those items by their current length and
-> capacity. Pinned by `2023/pb24_length_physical_keyword`, which asserts each PHYSICAL form equals
+> capacity. Pinned by `conformance:cases/15.50.4-Returned-value-rules/pb24_length_physical_keyword`, which asserts each PHYSICAL form equals
 > its plain form. **The same determination governs `FUNCTION BYTE-LENGTH`'s `PHYSICAL` argument (§2023:15.14.4 RV7,
 > "the length of argument-1 in number of bytes")** — accepted (FMT-15.14.2) and equal
-> to the rule-6 sum, pinned by `2023/pb61_length_byte_length_rule_branches`.
+> to the rule-6 sum, pinned by `conformance:cases/13.18.29-GROUP-USAGE/pb61_length_byte_length_rule_branches`.

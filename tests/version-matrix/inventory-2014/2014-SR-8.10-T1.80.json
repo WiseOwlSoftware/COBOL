@@ -3,6 +3,6 @@
  "rule-digest": "0df5cb4f4b30",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AcceptDisplayBinder.cs#AcceptDisplayBinder; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolWords.g4#cobolWord; src/WiseOwl.Cobol.Editions/ContextSensitiveWords.cs#ContextSensitiveWords",
- "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-SR-8_10-T1_58",
- "notes": "§2014:8.10: a context-sensitive word is a keyword where the general format permits it, otherwise a user-defined word. Arms: user word (01 YYYYMMDD prints HELLO); keyword in ACCEPT FROM DATE YYYYMMDD (losing it breaks the compile)."
+ "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-SR-8_10-T1_58; conformance:cases/8.10-Context-sensitive-words/suite14_context_sensitive_words_as_names",
+ "notes": "§2014:8.10: a context-sensitive word is a keyword where the general format permits it, otherwise a user-defined word. Arms: user word (01 YYYYMMDD prints HELLO); keyword in ACCEPT FROM DATE YYYYMMDD (losing it breaks the compile). Also suite14_context_sensitive_words_as_names."
 }

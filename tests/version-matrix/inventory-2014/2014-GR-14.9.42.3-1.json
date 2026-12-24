@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Terminate",
  "test-ref": "conformance:cases/14.8.42@2002-TERMINATE-STATEMENT/g2-terminate-inactive-and-no-generate",
- "notes": "§2014:14.9.42.3 GR1. A TERMINATE of an inactive report that processed groups or set nothing would change the INACTIVE lines. Arms: terminated report: T2; never initiated: T3; exception set: the declarative; no other effect: no RF-A/RF-B. Widen to 2014."
+ "notes": "§2014:14.9.42.3 GR1. A TERMINATE of an inactive report that processed groups or set nothing would change the INACTIVE lines. Arms: terminated report: T2; never initiated: T3; exception set: the declarative; no other effect: no RF-A/RF-B."
 }

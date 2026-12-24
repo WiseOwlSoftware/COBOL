@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/OccursKeyResolvePass.cs#OccursKeyItemFault",
  "test-ref": "conformance:cases/13.18.38@2014-OCCURS-clause/2014-SR-13_18_38_2-6; conformance:cases/13.18.38-OCCURS/pb1263-occurs-key-is-table; conformance:cases/13.18.38-OCCURS/pb1263_occurs_key_items_admitted; conformance:cases/13.18.38-OCCURS/SR-13_18_38_3-6",
- "notes": "§2014:13.18.38.2 SR6. A key other than the subject whose entry has OCCURS is refused (pb1263-occurs-key-is-table); the subject as its own key is admitted (pb1263_occurs_key_items_admitted and SR-13_18_38_3-6, to be widened); a group key that merely holds a fixed table is legal (placed case searches such a table)."
+ "notes": "§2014:13.18.38.2 SR6. A key other than the subject whose entry has OCCURS is refused (pb1263-occurs-key-is-table); the subject as its own key is admitted (pb1263_occurs_key_items_admitted and SR-13_18_38_3-6); a group key that merely holds a fixed table is legal (placed case searches such a table)."
 }

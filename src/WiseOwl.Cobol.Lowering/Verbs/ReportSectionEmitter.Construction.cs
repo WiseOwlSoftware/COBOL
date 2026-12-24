@@ -122,6 +122,9 @@ internal sealed partial class ReportSectionEmitter
         if (plan.Tests.Count > 0)
             yield return b.Do(b.Call(RuntimeRefs.ReportGroup.SetPresence, Read(rg), I(plan.Tests.Count),
                 OwnMethod($"__RPT_P_{r.CsIndex}_{gi}", [Flags], new PrimitiveType(Primitive.Void), new GenericInstance(RuntimeRefs.Types.Action_1, [Flags]))));
+        // The entries a GROUP INDICATE clause gates (§2023:13.18.28.4 GR1): the engine adds its condition to their slots.
+        if (plan.Indicated.ToList() is { Count: > 0 } indicated)
+            yield return b.Do(b.Call(RuntimeRefs.ReportGroup.SetGroupIndicated, Read(rg), b.ArrayInit(Int, [.. indicated.Select(I)])));
         // The OR PAGE phrase of a control heading (§2023:13.18.57.2) — the engine reprints the
         // heading after each page advance (§2023:13.18.57.4 GR6c).
         if (group.OrPage)

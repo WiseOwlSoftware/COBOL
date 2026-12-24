@@ -3,6 +3,6 @@
  "rule-digest": "4cf6742b98d0",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Lowering/DataDivision/ValueInitializer.cs#ValueInitializer",
- "test-ref": "conformance:cases/13.16.61@2002-VALUE-CLAUSE/g2-value-ext-based-initialize; conformance:cases/13.16.61@2002-VALUE-CLAUSE/2002-GR-13_16_61_3-4; conformance:cases/14.6.2.3-Initial-and-last-used-states-of/GR-14_6_2_3_2-L2_2",
- "notes": "§2014:13.18.63.3 GR4. a) external item on INITIALIZE (X-INIT line); b) based item on ALLOCATE and INITIALIZE (B lines); c) initial state, working- and local-storage (L2_2 lines) and INITIALIZE (2002-GR4 third line). Object and pointer items null at initial state: probe only (matched). Other values are undefined."
+ "test-ref": "conformance:cases/13.16.61@2002-VALUE-CLAUSE/g2-value-ext-based-initialize; conformance:cases/13.16.61@2002-VALUE-CLAUSE/2002-GR-13_16_61_3-4; conformance:cases/14.6.2.3-Initial-and-last-used-states-of/GR-14_6_2_3_2-L2_2; conformance:cases/13.18.63-VALUE/suite14_pointer_and_object_items_null",
+ "notes": "§2014:13.18.63.3 GR4. a) external item on INITIALIZE (X-INIT line); b) based item on ALLOCATE and INITIALIZE (B lines); c) initial state, working- and local-storage (L2_2 lines) and INITIALIZE (2002-GR4 third line). Object and pointer items null at initial state: suite14_pointer_and_object_items_null. Other values are undefined."
 }

@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using System.Text.Json;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -92,6 +91,35 @@ public sealed class ReservedWordsDriftTests
         Assert.All(ReservedWords.Entries.Where(e => e.R2023), e => Assert.Equal("high", e.Confidence));   // a lower row never refuses
     }
 
+    /// <summary>The 2002 and 2014 flags are those texts' own lists: the words the table reserves at each edition are
+    /// exactly the cells of §2002:8.9 (<c>specs/ISO_COBOL_2002.md</c>) and of §2014:8.9 (<c>specs/ISO_COBOL_2014.md</c>).</summary>
+    [Theory]
+    [InlineData("ISO_COBOL_2002.md", 2002)]
+    [InlineData("ISO_COBOL_2014.md", 2014)]
+    public void TheFlagOfAnOlderIsoEdition_IsTheReservedWordListOfItsText(string spec, int edition)
+    {
+        var text = TableWords(TestRepo.Specs(spec), "#### 8.9 Reserved words", "#### 8.10 ");
+        Assert.InRange(text.Count, 390, 410);   // the scan found the whole list
+        var table = ReservedWords.Entries.Where(e => edition == 2002 ? e.R2002 : e.R2014).Select(e => e.Word).ToHashSet(StringComparer.Ordinal);
+        var onlyText = text.Except(table).Order(StringComparer.Ordinal).ToList();
+        var onlyTable = table.Except(text).Order(StringComparer.Ordinal).ToList();
+        Assert.True(onlyText.Count == 0 && onlyTable.Count == 0,
+            $"the {edition} flag and §{edition}:8.9 differ: {onlyText.Count} only in the text (first: {onlyText.FirstOrDefault()}), {onlyTable.Count} "
+            + $"only in the table (first: {onlyTable.FirstOrDefault()}); fix scripts/gen-reserved-words.ps1 and regenerate");
+    }
+
+    /// <summary>The COBOL words of a transcription's word table: each cell, or line of its own, that is one word, from the
+    /// line that starts with <paramref name="from"/> to the next that starts with <paramref name="to"/>.</summary>
+    private static HashSet<string> TableWords(string path, string from, string to)
+    {
+        var words = new HashSet<string>(StringComparer.Ordinal);
+        foreach (string line in File.ReadLines(path).SkipWhile(l => !l.StartsWith(from, StringComparison.Ordinal)).Skip(1)
+                     .TakeWhile(l => !l.StartsWith(to, StringComparison.Ordinal)))
+            foreach (string cell in line.Split('|'))
+                if (System.Text.RegularExpressions.Regex.IsMatch(cell.Trim(), "^[A-Z][A-Z0-9-]*$")) words.Add(cell.Trim());
+        return words;
+    }
+
     /// <summary>⛔ THE 85 FLAG IS ALSO HELD TO THE 2002 TEXT. The 2002
     /// standard's Annex F.1 item 6 ("The following reserved words have been added") names every reserved word 2002 added
     /// to the previous standard's, so a word of the 2002 §2002:8.9 list that the item does not name was already reserved at
@@ -101,12 +129,9 @@ public sealed class ReservedWordsDriftTests
     [Fact]
     public void Every2002Word_TheAnnexF1ItemDoesNotNameAsAdded_IsReservedAt85()
     {
-        using var doc = JsonDocument.Parse(File.ReadAllText(TestRepo.VersionMatrix("reserved-words-2002.json")));
-        var words = doc.RootElement.GetProperty("words").EnumerateArray().Select(e => e.GetString()!).ToList();
-        var added = doc.RootElement.GetProperty("addedByAnnexF1").EnumerateArray()
-            .Select(e => e.GetString()!).ToHashSet(StringComparer.Ordinal);
+        var words = TableWords(TestRepo.Specs("ISO_COBOL_2002.md"), "#### 8.9 Reserved words", "#### 8.10 ");
+        var added = TableWords(TestRepo.Specs("ISO_COBOL_2002.md"), "6\\) Reserved words. The following reserved words have been added", "   Justification:");
         Assert.InRange(added.Count, 80, 90);                 // the item's 84 alphanumeric words: the scan is not blind
-        Assert.Contains("GROUP-USAGE", added);               // the printed text misspells it GROUUP-USAGE
         var table = ReservedWords.Entries.ToDictionary(e => e.Word, StringComparer.Ordinal);
         var notAt85 = words.Where(w => !added.Contains(w) && !(table.TryGetValue(w, out var t) && t.R85))
             .Order(StringComparer.Ordinal).ToList();

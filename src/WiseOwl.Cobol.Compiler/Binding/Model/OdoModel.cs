@@ -78,6 +78,11 @@ public sealed class OccursSpec
     /// pins the writers.</para></summary>
     public DataItem? Depending { get; set; }
 
+    /// <summary>True for the table of a RESULT's temporary (<c>CompilerTemps</c>) whose count comes beside the result and not in it
+    /// (<see cref="OdoModel.CountLeftBehind"/>): <see cref="Depending"/> is then a count item minted with the temporary, which the activation
+    /// stores when it places the result.</summary>
+    public bool CountArrivesWithResult { get; set; }
+
     /// <summary>The KEY phrase as written: EVERY ASCENDING/DESCENDING key data-name in ONE list, in the order the
     /// phrase specifies them. That order is load-bearing — ISO §2023:13.18.38.4 GR3: "If more than one data-name-2 is
     /// specified, they are specified in descending order of significance" — and §2023:14.9.37.3 SR11 is a rule ABOUT
@@ -147,6 +152,42 @@ public readonly record struct OdoGeometry(int FixedUnits, int ElemUnits, int Min
 /// hierarchy in <c>Place.cs</c>, P5.11a.)</summary>
 public static class OdoModel
 {
+    /// <summary>Whether data-name-1 of the occurs-depending result described as <paramref name="returning"/> is no part of the content that crosses, as the ACTIVATING
+    /// element sees the description. The result is the content of the activated element's RETURNING item (§2023:14.6.5). A data-name-1 the group holds comes with
+    /// it; one outside the group (a formal parameter, a working-storage item) belongs to the activated element, and so does one the copy does not have because an
+    /// entry that redefines another describes it (<c>CompilerTemps.CloneSubordinates</c>). The activating element then asks the activated one how much of the
+    /// result is in use (<c>ResultLength</c>). It learns nothing here about where the ACTIVATED element keeps its count: the description is a prototype's, an interface
+    /// method's or an overridden method's, and the conformance rules do not compare the OCCURS clause (§2023:9.3.8.2.3).</summary>
+    public static bool CountLeftBehind(DataItem returning) =>
+        DataItem.OdoTableBeneath(returning) is { OccursSpec: { } spec } && (spec.Depending is not { } count || !IsCopiedWith(count, returning));
+
+    /// <summary>The count item of a result's temporary that its activation stores, or null when the count is in the content
+    /// (<see cref="OccursSpec.CountArrivesWithResult"/>).</summary>
+    public static DataItem? ArrivingCount(DataItem temporary) =>
+        DataItem.OdoTableBeneath(temporary) is { OccursSpec: { CountArrivesWithResult: true, Depending: { } count } } ? count : null;
+
+    /// <summary>The dynamic-capacity table <paramref name="group"/> ends in, or null when it ends in something else. It can correspond to the occurs-depending table
+    /// another description of the group ends in, whose count is then its capacity (§2023:8.5.1.12.2, §2023:8.5.1.12.3).</summary>
+    public static DataItem? TrailingDynamicTable(DataItem group)
+    {
+        for (var last = group.StorageChildren.LastOrDefault(); last is not null; last = last.StorageChildren.LastOrDefault())
+        {
+            if (last.OccursSpec is { IsDynamic: true }) return last;
+            if (last.OccursSpec is not null) return null;   // an occurrence of another table: it has no one capacity
+        }
+        return null;
+    }
+
+    private static bool IsCopiedWith(DataItem item, DataItem group)
+    {
+        for (DataItem? n = item; n is not null; n = n.Parent)
+        {
+            if (ReferenceEquals(n, group)) return true;
+            if (n.RedefinesTargetName is not null) return false;
+        }
+        return false;
+    }
+
     /// <summary>The table's OCCURS KEY phrase resolved to items, in the phrase's own significance order
     /// (ISO §2023:13.18.38.4 GR3) — one entry per <see cref="OccursSpec.Keys"/> entry, <see langword="null"/> where the
     /// key data-name identifies no unique item within the table. Empty for a table with no KEY phrase, which is

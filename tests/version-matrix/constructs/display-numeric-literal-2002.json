@@ -4,6 +4,8 @@
  "display": "a numeric DISPLAY literal that is not an unsigned integer",
  "diagnosticCode": "COBOL0900",
  "citation": "ISO §2023:14.9.11.3; ISO/IEC 1989:2002 Annex F.2 item 46 and 14.8.10.2; §1985:VI.6.10.3 SR2",
+ "rule1985": "§1985:VI.6.10.3 SR2",
+ "citation2002": "ISO §2002:14.8.10.2; §2002:F.2 item 46",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",
