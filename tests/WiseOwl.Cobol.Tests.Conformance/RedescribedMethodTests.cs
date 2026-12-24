@@ -55,6 +55,8 @@ public sealed class RedescribedMethodTests
         ["the length"] = Other("PIC X(4)", "PIC X(5)"),
         ["alphabetic"] = Other("PIC X(4)", "PIC A(4)"),
         ["national"] = Other("PIC X(4)", "PIC N(4)"),
+        ["USAGE BIT"] = Other("PIC 1(8)", "PIC 1(8) USAGE BIT"),
+        ["ALIGNED"] = Other("PIC 1(8) USAGE BIT", "PIC 1(8) USAGE BIT ALIGNED"),
         ["JUSTIFIED"] = Other("PIC X(4)", "PIC X(4) JUSTIFIED RIGHT"),
         ["the length of a group"] = Other(".\n    02 B PIC X(4)", ".\n    02 B PIC X(5)"),
         ["ANY LENGTH"] = Other("PIC X(4)", "PIC X ANY LENGTH"),
