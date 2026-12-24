@@ -1,8 +1,11 @@
       *>--- conformance-case
       *> id: 2002-SR-13_16_58_2-3
-      *> rules: [2002-SR-13.16.58.2-3, 2014-SR-13.18.60.2-3]
+      *> rules: [SR-13.18.60.3-3, 2014-SR-13.18.60.2-3,
+      *>    2002-SR-13.16.58.2-3]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: usage_binary_numeric_picture
+      *> requires: [A.3-15]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.58.2 SR3 (USAGE clause). A refusal: the rule
       *> forbids line 5 of the program below, and WiseOwl refuses it at
@@ -13,7 +16,8 @@
        PROGRAM-ID. USAGET.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 WS-ITEM PIC X(4) USAGE BINARY.
+<<     01 WS-ITEM PIC X(4) USAGE BINARY.
        PROCEDURE DIVISION.
+       MAIN-P.
            DISPLAY "DONE".
            STOP RUN.

@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: pb488-usage-clause-on-level-88
-*> rules: [SR-13.18.60.3-1, 2014-SR-13.18.60.2-1]
+*> rules: [SR-13.18.60.3-1, 2014-SR-13.18.60.2-1,
+*>    2002-SR-13.16.58.2-1]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: usage_not_on_level_88
 *> source-format: free
-*> portable: unverified
 *>---
 *> ISO 1989:2023 13.18.60.3 syntax rule 1 - "The USAGE clause shall not be specified in a data description
 *> entry that has a level-number of 66 or 88."
@@ -18,7 +20,8 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 A PIC X(3) VALUE "ABC".
-       88 C VALUE "ABC" USAGE DISPLAY.
+       88 C VALUE "ABC" USAGE DISPLAY. *> <<
        PROCEDURE DIVISION.
+       MAIN-P.
            IF C DISPLAY "T" ELSE DISPLAY "F" END-IF
            STOP RUN.

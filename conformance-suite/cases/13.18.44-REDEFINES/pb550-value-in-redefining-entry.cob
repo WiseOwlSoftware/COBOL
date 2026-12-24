@@ -1,9 +1,10 @@
       *>--- conformance-case
       *> id: pb550-value-in-redefining-entry
-      *> rules: [SR-13.18.44.3-9, SR-13.18.63.3-12,
-      *>    2014-SR-13.18.44.2-9, 2014-SR-13.18.63.2-11]
+      *> rules: [SR-13.18.44.3-9, 2014-SR-13.18.44.2-9,
+      *>    2002-SR-13.16.42.2-10, SR-13.18.63.3-12, 2014-SR-13.18.63.2-11]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: redefines_without_a_value_clause
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 1989:2023 13.18.63.3 SR12 - "The VALUE clause shall not be specified in a data description entry that
       *> contains a REDEFINES clause or in an entry that is subordinate to an entry containing a REDEFINES clause."
@@ -17,7 +18,7 @@
        WORKING-STORAGE SECTION.
        01 R.
            05 A PIC X(4) VALUE "AAAA".
-           05 B REDEFINES A PIC X(4) VALUE "ZZZZ".
+<<         05 B REDEFINES A PIC X(4) VALUE "ZZZZ".
        PROCEDURE DIVISION.
        MAIN.
            DISPLAY "[" A "|" B "]"

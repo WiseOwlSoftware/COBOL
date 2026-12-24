@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: pb488-usage-clause-on-level-66
-*> rules: [SR-13.18.60.3-1, 2014-SR-13.18.60.2-1, 2014-FMT-13.18.45.1]
+*> rules: [SR-13.18.60.3-1, 2014-SR-13.18.60.2-1,
+*>    2002-SR-13.16.58.2-1, 2014-FMT-13.18.45.1]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: usage_not_on_level_66
 *> source-format: free
-*> portable: unverified
 *>---
 *> ISO 1989:2023 13.18.60.3 syntax rule 1 - "The USAGE clause shall not be specified in a data description
 *> entry that has a level-number of 66 or 88."
@@ -18,7 +20,8 @@
        01 REC.
           05 A PIC X(2) VALUE "AB".
           05 B PIC X(2) VALUE "CD".
-       66 R1 RENAMES A THRU B USAGE DISPLAY.
+       66 R1 RENAMES A THRU B USAGE DISPLAY. *> <<
        PROCEDURE DIVISION.
+       MAIN-P.
            DISPLAY R1
            STOP RUN.

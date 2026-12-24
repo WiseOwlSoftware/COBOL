@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: 2002-SR-13_16_58_2-11
-      *> rules: [2002-SR-13.16.58.2-11]
+      *> rules: [SR-13.18.60.3-12, 2014-SR-13.18.60.2-12,
+      *>    2002-SR-13.16.58.2-11]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: usage_national_national_picture
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.58.2 SR11 (USAGE clause). A refusal: the rule
       *> forbids line 5 of the program below, and WiseOwl refuses it at
@@ -13,7 +15,7 @@
        PROGRAM-ID. T1.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 W-ITEM PIC X(3) USAGE NATIONAL.
+<<     01 W-ITEM PIC X(3) USAGE NATIONAL.
        PROCEDURE DIVISION.
            DISPLAY "OK".
            STOP RUN.
