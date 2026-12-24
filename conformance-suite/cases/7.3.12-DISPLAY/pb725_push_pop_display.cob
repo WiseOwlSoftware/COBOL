@@ -3,8 +3,9 @@
 *> rules: [GR-7.3.12.4-1, GR-7.3.12.4-2]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
+      *> Fails if the text of a DISPLAY directive is shown by the
+      *> program, or if a form of the directive is refused.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB725P23.
       *> kb/Work PB725 - >>PUSH (7.3.22), >>POP (7.3.20) and >>DISPLAY (7.3.12) AT THEIR
@@ -27,11 +28,12 @@
       *> Directives sit at COLUMN 8 (column 7 is the fixed-form indicator area).
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 W-N PIC 9 VALUE 7.
+       01 W-N PIC X VALUE "7".
        PROCEDURE DIVISION.
        MAIN.
        >>DISPLAY "PB725 COMPILE-TIME NOTE"
            DISPLAY "A=" W-N
+       >>DISPLAY "PB725 SECOND NOTE" 1 + 2 UPON LISTING
        >>PUSH ALL
        >>POP ALL
            DISPLAY "B=" W-N
