@@ -118,6 +118,34 @@ public sealed class ExternalRepositoryClassImportTests
 
     private static string Codes(CompilerDriver.Result r) => string.Join("\n", r.Errors.Concat(r.Warnings));
 
+    [Fact]   // D-R3 for a class of the repository: its word answers alone; a class externalized as the word wins, with COBOL2969 for the other.
+    public void AClassSpecifier_ReachesARepositoryClassByItsWord_AfterTheExternalizedName()
+    {
+        WithDirectory("class-word", dir =>
+        {
+            Assert.True(Compile(dir, "WORDLIB", Base("ACCT", "P8551-Ledger")).Success);
+            var r = Compile(dir, "P2104C", Client("CLASS ACCT", "ACCT"));
+            Assert.True(r.Success, Codes(r));
+            Assert.Empty(r.Warnings);
+            var (exit, stdout, stderr) = CutRunner.RunExit(Path.Combine(dir, "P2104C.dll"), dir);
+            Assert.True(exit == 0, stderr);
+            Assert.Equal("BALANCE 0020", stdout);
+
+            // Beside a literal the word names nothing (SR6: "If literal-1 is specified", the class is the literal's).
+            var literal = Compile(dir, "P2104C", Client("CLASS ACCT AS \"NOSUCH\"", "ACCT"));
+            Assert.False(literal.Success);
+            Assert.Contains("COBOL5962", Codes(literal), StringComparison.Ordinal);
+
+            Assert.True(Compile(dir, "NAMELIB", Base("HOLDER", "ACCT").Replace("ADD AMT TO BAL", "ADD AMT AMT TO BAL", StringComparison.Ordinal)).Success);
+            var warned = Compile(dir, "P2104C", Client("CLASS ACCT", "ACCT"));
+            Assert.True(warned.Success, Codes(warned));
+            Assert.Contains("P8551-Ledger", Assert.Single(warned.Warnings, w => w.Contains("COBOL2969", StringComparison.Ordinal)), StringComparison.Ordinal);
+            (exit, stdout, stderr) = CutRunner.RunExit(Path.Combine(dir, "P2104C.dll"), dir);
+            Assert.True(exit == 0, stderr);
+            Assert.Equal("BALANCE 0040", stdout);   // the class externalized ACCT, which deposits twice
+        });
+    }
+
     [Fact]   // SR6 b): the imported class is found by the identity the specifier states (lit ?? word), whatever the importing word.
     public void AClassOfAnotherGroup_IsFoundByIdentity_AndItsMethodsRun()
     {

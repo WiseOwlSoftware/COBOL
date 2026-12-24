@@ -757,6 +757,58 @@ public sealed class ExternalRepositoryResolutionTests
         });
     }
 
+    private static string ProgramLibrary(string word, string externalized) => $"""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. {word} AS "{externalized}".
+        PROCEDURE DIVISION.
+            DISPLAY "RAN {externalized}"
+            GOBACK.
+        END PROGRAM {word}.
+        """;
+
+    private const string ProgramSpecifierCaller = """
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. R8551M.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        REPOSITORY.
+            PROGRAM R8551P.
+        PROCEDURE DIVISION.
+            CALL R8551P
+            GOBACK.
+        END PROGRAM R8551M.
+        """;
+
+    [Fact]   // D-R3 for a program of the repository: its word answers alone, an unreadable answer is its own finding, and a unit externalized as the word wins with COBOL2969.
+    public void AProgramSpecifier_ReachesARepositoryProgramByItsWord_AfterTheExternalizedName()
+    {
+        WithDirectory("repo-pgm-word", dir =>
+        {
+            Assert.True(Compile(dir, "R8551Q", ProgramLibrary("R8551P", "R8551Q")).Success);
+            var r = Compile(dir, "R8551M", ProgramSpecifierCaller);
+            Assert.True(r.Success, Codes(r));
+            Assert.Empty(r.Warnings);
+            var (exit, stdout, stderr) = CutRunner.RunExit(Path.Combine(dir, "R8551M.dll"), dir);
+            Assert.True(exit == 0, stderr);
+            Assert.Equal("RAN R8551Q", stdout);
+
+            MakeStale(Path.Combine(dir, "R8551Q.dll"));
+            var refused = Compile(dir, "R8551M", ProgramSpecifierCaller);
+            Assert.False(refused.Success);
+            Assert.Contains("COBOL5967", Codes(refused), StringComparison.Ordinal);
+            Assert.DoesNotContain("COBOL5962", Codes(refused), StringComparison.Ordinal);
+
+            Assert.True(Compile(dir, "R8551Q", ProgramLibrary("R8551P", "R8551Q")).Success);
+            Assert.True(Compile(dir, "R8551P", ProgramLibrary("R8551X", "R8551P")).Success);
+            var warned = Compile(dir, "R8551M", ProgramSpecifierCaller);
+            Assert.True(warned.Success, Codes(warned));
+            Assert.Contains("R8551Q", Assert.Single(warned.Warnings, w => w.Contains("COBOL2969", StringComparison.Ordinal)), StringComparison.Ordinal);
+            (exit, stdout, stderr) = CutRunner.RunExit(Path.Combine(dir, "R8551M.dll"), dir);
+            Assert.True(exit == 0, stderr);
+            Assert.Equal("RAN R8551P", stdout);
+        });
+    }
+
     private const string SplitDefinition = """
         IDENTIFICATION DIVISION.
         PROGRAM-ID. R2103SD AS "R2103S".

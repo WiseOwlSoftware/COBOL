@@ -335,17 +335,15 @@ internal sealed class ObjectClassNames
         if (isInterface) scope.InterfaceTarget(word, out externalized); else scope.ClassTarget(word, out externalized);
         var (cls, ifc) = ResolveSpecifier(entry);
         if ((cls?.ExternalizedName ?? ifc?.ExternalizedName) is not { } selected || !Runtime.ExternalizedNames.Same(selected, externalized ?? word)) return null;
-        var (display, own) = isInterface ? (InterfaceKeyed(word)?.DisplayName, InterfaceKeyed(word)?.ExternalizedName) : (ClassKeyed(word)?.DisplayName, ClassKeyed(word)?.ExternalizedName);
+        var (display, own) = isInterface
+            ? InterfaceKeyed(word) is { } ownInterface ? (ownInterface.DisplayName, ownInterface.ExternalizedName) : default((string?, string?))
+            : ClassKeyed(word) is { } ownClass ? (ownClass.DisplayName, ownClass.ExternalizedName) : default;
         if (own is not null && !Runtime.ExternalizedNames.Same(own, selected))
             return (selected, GroupUnitOrigin.DescribeGroupUnit(isInterface ? "the interface" : "the class", display!, own), own);
         return _table.Importer?.ShadowOfWord(isInterface ? RepositoryFamily.Interface : RepositoryFamily.Class, word, selected) is { } shadow
             ? (selected, shadow.Description, shadow.Identity) : null;
     }
 
-    /// <summary>The class or interface a class-specifier or interface-specifier <paramref name="entry"/> stands for in its own
-    /// scope — what <see cref="ClassSpecified"/> answers for it — without recording a use of the word (the NON-diagnosing, census-free half of
-    /// <see cref="Lookup"/>). Neither when nothing answers or the word is a formal parameter-name of the definition it lies
-    /// in.</summary>
     /// <summary>The REPOSITORY entries of the specifiers in force at <paramref name="site"/> that declare <paramref name="word"/> as
     /// <paramref name="want"/> asks (a class-specifier, an interface-specifier, or either): the declarations a reference that
     /// resolves to nothing answers through on the refusal ledger (<see cref="EditionContext.NoteCauseReportedAtEntry(IEnumerable{object})"/>).</summary>
@@ -356,6 +354,10 @@ internal sealed class ObjectClassNames
         if (want is OoNameWant.Interface or OoNameWant.Either && scope.SpecifierEntry(word, interfaceSpecifier: true) is { } ifc) yield return ifc;
     }
 
+    /// <summary>The class or interface a class-specifier or interface-specifier <paramref name="entry"/> stands for in its own
+    /// scope — what <see cref="ClassSpecified"/> answers for it — without recording a use of the word (the NON-diagnosing, census-free half of
+    /// <see cref="Lookup"/>). Neither when nothing answers or the word is a formal parameter-name of the definition it lies
+    /// in.</summary>
     internal (OoClassSymbol? Class, OoInterfaceSymbol? Interface) ResolveSpecifier(Core.RepositoryEntryContext entry)
     {
         var scope = _elements.RepositoryScopeFor(entry);

@@ -78,7 +78,7 @@ public sealed partial class DataBinder
                 RepositoryNameRule.Unanswered(family, word, identity, byLiteral, searched, Edition.Edition));
             Edition.NoteEntryRefusalReported(re);
         }
-        else if (firstAsk && answers.ShadowedBy(re) is { } shadow)
+        else if (firstAsk && answers.ShadowedBy(re, word, byLiteral ? identity : null, isInterface) is { } shadow)
             RepositoryNameRule.ReportShadowed(family, word, shadow.Selected, shadow.Other, shadow.OtherExternalized, Edition);
     }
 

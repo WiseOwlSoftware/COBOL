@@ -43,15 +43,29 @@ internal sealed class RepositorySpecifierAnswers(OoClassTable table, SourceEleme
         return table.Importer?.Searched(identity, isInterface) ?? "no external repository is named";
     }
 
-    /// <summary>D-R3 step 3 for one class-specifier or interface-specifier (<see cref="ObjectClassNames.ShadowedBy"/>).</summary>
-    internal (string Selected, string Other, string OtherExternalized)? ShadowedBy(Core.RepositoryEntryContext specifier) => table.Names.ShadowedBy(specifier);
+    /// <summary>D-R3 step 3 for one class-specifier or interface-specifier of <paramref name="word"/>: a different class or interface that
+    /// declares the word beside the one the specifier names (<see cref="ObjectClassNames.ShadowedBy"/>), or a different parameterized
+    /// definition beside the parameterized one it names.</summary>
+    internal (string Selected, string Other, string OtherExternalized)? ShadowedBy(Core.RepositoryEntryContext specifier, string word, string? externalized, bool isInterface)
+    {
+        if (table.Names.ResolveSpecifier(specifier) is not (null, null)) return table.Names.ShadowedBy(specifier);
+        string selected = externalized ?? word;
+        if (elements.RepositoryScopeFor(specifier).IsFormal(word)
+            || table.SkeletonExternalized(selected) is null && table.Importer?.Skeleton(selected, isInterface) is null)
+            return null;   // the formal's own name, or a step 2 answer: the unit that declares the word
+        if (table.SkeletonOfWord(word) is { Source: { } own } written && written.IsInterface == isInterface && !Runtime.ExternalizedNames.Same(own.Identity, selected))
+            return (selected, GroupUnitOrigin.DescribeGroupUnit($"the {RepositoryIndexCache.KindWord(Parameterized(isInterface))}", written.Name, own.Identity), own.Identity);
+        return table.Importer?.ShadowOfWord(Parameterized(isInterface), word, selected) is { } shadow ? (selected, shadow.Description, shadow.Identity) : null;
+    }
+
+    private static RepositoryFamily Parameterized(bool isInterface) => isInterface ? RepositoryFamily.ParameterizedInterface : RepositoryFamily.ParameterizedClass;
 
     /// <summary>Whether the external repository holds a parameterized definition the specifier names (determination D-R3): information for
     /// it, although no EXPANDS phrase uses it, exactly as a parameterized definition of the group is.</summary>
     private static bool PublishesParameterized(IOoImporter importer, Core.RepositoryEntryContext specifier, string word, string? externalized, bool isInterface) =>
         RepositoryNameRule.Answer(externalized is not null,
             () => importer.Skeleton(externalized ?? word, isInterface),
-            () => importer.IdentityOfWord(isInterface ? RepositoryFamily.ParameterizedInterface : RepositoryFamily.ParameterizedClass, word, specifier) is { } identity
+            () => importer.IdentityOfWord(Parameterized(isInterface), word, specifier) is { } identity
                 ? importer.Skeleton(identity, isInterface) : null) is not null;
 
     private readonly HashSet<Antlr4.Runtime.ParserRuleContext> _specifiersAsked = new(ReferenceEqualityComparer.Instance);
