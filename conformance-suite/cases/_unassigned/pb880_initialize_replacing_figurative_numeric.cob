@@ -3,11 +3,14 @@
       *> rules: []
       *> accept: [85, 2002]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: ALL "X" moved to a numeric item is treated as an integer of nonnumeric characters, and the
+      *> result is undefined (§2002:14.8.24.3 GR4b, §1985:VI.6.4.7); [XXX] is WiseOwl COBOL's result.
       *> ISO 1989:2023 14.9.20.4 GR4: "Otherwise, the implicit statement is: MOVE sending-operand TO
       *> receiving-operand." INITIALIZE G REPLACING NUMERIC DATA BY ALL "X" is therefore MOVE ALL "X" TO N
       *> for the numeric item N - permitted through ISO 2014 (14.9.25.3 SR5 removed it in 2023; Annex E.2
-      *> item 1), and stored as the explicit MOVE stores it: three "X" characters in N's character positions
+      *> item 1), and stored by WiseOwl COBOL as its explicit MOVE stores it: three "X" characters in N's character positions
       *> (the pre-removal fill semantics - MOVE ALL "X" TO PIC 9(3) leaves "XXX").
       *> kb/Work PB880: the implicit MOVE was built by the EMITTER, after the bind-time pass that gives N the
       *> image-backed storage a character fill needs, so this ABORTED the run unit ("without image-backed
