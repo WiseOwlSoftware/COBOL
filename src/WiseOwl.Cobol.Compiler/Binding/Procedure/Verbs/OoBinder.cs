@@ -1291,8 +1291,8 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 ? $"the method's returning item may not be the sending item of a SET statement with the invocation's returning item as "
                   + $"the receiving item: {why} {Rule}"
                 : null;
-        return ActivationDescriptions.OfPlace(receiving, host.OoClasses, ctx.Edition.Edition) is { } r
-               && ActivationDescriptions.Of(sending, host.OoClasses, ctx.Edition.Edition) is { } d
+        return ActivationDescriptions.OfPlace(receiving, host.OoClasses) is { } r
+               && ActivationDescriptions.Of(sending, host.OoClasses) is { } d
                && !WiseOwl.Cobol.Runtime.ActivationMatch.ReturningMatches(r, d)
             ? $"the method's returning item ({d}) may not be the sending item of the SET or MOVE statement with the invocation's "
               + $"returning item ({r}) as the receiving item {Rule}"
@@ -1992,7 +1992,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 if (host.AddressId.BindAddressIdentifier(addrCtx, "INVOKE USING") is not { } ao)
                     return BoundRejected.Reported(ctx.Edition);
                 args.Add(new BoundUniversalArg(null,
-                    ActivationDescriptions.OfAddress(ao, ctx.Symbols.Prototypes.ProgramRestrictionOf(ao.Program), ctx.Edition.Edition))
+                    ActivationDescriptions.OfAddress(ao, ctx.Symbols.Prototypes.ProgramRestrictionOf(ao.Program)))
                 { Address = ao });
                 continue;
             }
@@ -2035,7 +2035,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             }
             // A REFERENCE-MODIFIED argument is the unique data item §2023:8.4.3.3.4 GR5/GR6 create, never the description of
             // the item it windows (it never crosses under identifier-1's whole description).
-            if (ActivationDescriptions.OfPlace(p, host.OoClasses, ctx.Edition.Edition) is not { } d)
+            if (ActivationDescriptions.OfPlace(p, host.OoClasses) is not { } d)
             {
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeUniversalReferenceRule,
                     $"INVOKE: the argument '{p.Item.DisplayName}' has no crossing form — "
@@ -2054,7 +2054,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         if (site.ReturningRef is { } retRef)
         {
             if (OoResolveReturning(retRef, methodName: null) is not { } rp) return BoundRejected.Reported(ctx.Edition);
-            retDesc = ActivationDescriptions.OfPlace(rp, host.OoClasses, ctx.Edition.Edition);   // a slice as itself, like an argument
+            retDesc = ActivationDescriptions.OfPlace(rp, host.OoClasses);   // a slice as itself, like an argument
             if (retDesc is null)
             {
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeUniversalReferenceRule,
@@ -2492,9 +2492,9 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         ObjectRefDescriptor invokedWith, string setRules, EditionInfo edition, WiseOwl.Cobol.Runtime.ConformanceClauses clauses)
     {
         if (ActivationDescriptions.EitherRefused(argument.Item, formal.Item)) return default;
-        if (ActivationDescriptions.OfPlace(argument, classes, edition) is not { } a)
+        if (ActivationDescriptions.OfPlace(argument, classes) is not { } a)
             return ArgumentVerdict.Refused(ActivationDescriptions.NoDescriptionReason(argument.Item, "argument"));
-        if (ActivationDescriptions.OfFormal(formal, classes, edition) is not { } f)
+        if (ActivationDescriptions.OfFormal(formal, classes) is not { } f)
             return ArgumentVerdict.Refused(ActivationDescriptions.NoDescriptionReason(formal.Item, "formal parameter"));
         // ⛔ COBOL-2002 binds the method by its name alone (§2002:9.3.5), so there is no MATCH to ask: the typed lane's whole
         // question is §2002:14.7 conformance (§2002:14.8.22.2 SR5c), the one relation the universal switch asks at run time
@@ -2540,8 +2540,8 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         if (!WiseOwl.Cobol.Runtime.DialectBehaviors.IsActive(WiseOwl.Cobol.Runtime.DialectBehavior.MethodResolutionBySignatureMatch,
                 ctx.Edition.DialectLevel))
             return default;
-        if (ActivationDescriptions.OfCallArgument(argument, programRestriction: null, host.OoClasses, ctx.Edition.Edition) is not { } a
-            || ActivationDescriptions.OfFormal(formal, host.OoClasses, ctx.Edition.Edition) is not { } f) return default;
+        if (ActivationDescriptions.OfCallArgument(argument, programRestriction: null, host.OoClasses) is not { } a
+            || ActivationDescriptions.OfFormal(formal, host.OoClasses) is not { } f) return default;
         var clauses = ConformanceChapter.Of(ctx.Edition.Edition);
         if (formal.Item.Pic?.ObjectRef is { Kind: ObjectRefKind.ActiveClass } activeClass && invokedWith is { } invocation
             && argument.Place?.DescribedItem?.Pic is { Category: PicCategory.ObjectReference } reference)
@@ -2550,7 +2550,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 invocation, byReference: false, OoConformance.SetRules(ctx.Edition.Edition), clauses);
             return new ArgumentVerdict(null, mismatch is null ? null : $"{mismatch} (ISO {clauses.MethodMatch} GRL3.{(formal.ByValue ? '5' : '4')}c)", Exact: mismatch is null);
         }
-        var ofOtherKind = !_resolvedByObject || ActivationDescriptions.OfOtherKind(formal, ctx.Edition.Edition) is not { } other
+        var ofOtherKind = !_resolvedByObject || ActivationDescriptions.OfOtherKind(formal) is not { } other
                 || WiseOwl.Cobol.Runtime.ActivationMatch.ContentMatchViolation(a, other, clauses) is not null ? MethodMatch.None
             : argument.Value is not BoundNumericLiteral { FunctionValue: false } && WiseOwl.Cobol.Runtime.ActivationMatch.MatchViolation(a, other, clauses) is null ? MethodMatch.Exact
             : MethodMatch.Match;
@@ -2573,8 +2573,8 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 && pic.Digits == text.Count(char.IsAsciiDigit)
                 && pic.Scale == (point < 0 ? 0 : text.Length - point - 1);
         }
-        return ActivationDescriptions.OfCallArgument(argument, programRestriction: null, host.OoClasses, ctx.Edition.Edition) is { } a
-            && ActivationDescriptions.OfFormal(formal, host.OoClasses, ctx.Edition.Edition) is { } f
+        return ActivationDescriptions.OfCallArgument(argument, programRestriction: null, host.OoClasses) is { } a
+            && ActivationDescriptions.OfFormal(formal, host.OoClasses) is { } f
             && WiseOwl.Cobol.Runtime.ActivationMatch.MatchViolation(a, f with { ByValue = false }, ConformanceChapter.Of(ctx.Edition.Edition)) is null;
     }
 

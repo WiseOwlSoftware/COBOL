@@ -53,7 +53,7 @@ public static class ActivationSignature
     /// (<see cref="ActivationClauses.MaySet"/>), never this one's.</item>
     /// </list></summary>
     public static string? SignatureDifference(ActivationDescription first, ActivationDescription second,
-        ConformanceClauses clauses, string firstRole = "item", string secondRole = "corresponding item")
+        ConformanceClauses clauses, string firstRole = "item", string secondRole = "corresponding item", bool everyClause = false)
     {
         string Both() => $"the {firstRole} ({first}) and the {secondRole} ({second})";
         if (first.Shape is ActivationShape.ObjectReference || second.Shape is ActivationShape.ObjectReference)
@@ -74,7 +74,7 @@ public static class ActivationSignature
         // equal a strong one's (§2002:8.5.3 p6), but a strong and a weak group are never the same DESCRIPTION.
         if (first.Shape is ActivationShape.StrongGroup || second.Shape is ActivationShape.StrongGroup)
             return first.Shape == second.Shape && first.StrongType is not null
-                   && TypeIdentityText.Same(first.StrongType, second.StrongType)
+                   && TypeIdentityText.Same(first.StrongType, second.StrongType, clauses)
                 ? null
                 : $"{Both()} are not of the same type — a strongly-typed group item is the same description only as a "
                   + $"strongly-typed group item of an equivalent type declaration (ISO {clauses.InterfaceStrongTypeRule}; "
@@ -101,11 +101,12 @@ public static class ActivationSignature
         // Rules 3 / 6 ask "the same ... USAGE clauses", and a class pointer's USAGE clause carries its TO phrase, compared
         // by what it NAMES (Clauses) as the activation rules' clause identity compares it (§2023:9.3.6 3 e, §2023:14.8.3.3),
         // for every asker, the prototype signature graph included.
-        return first.AnyLength == second.AnyLength && ActivationClauses.SameElementaryClauses(first, second)
+        return first.AnyLength == second.AnyLength && ActivationClauses.SameElementaryClauses(first, second, clauses)
+               && (!everyClause || first.Aligned == second.Aligned)
             ? null
-            : $"{Both()} are not described with the same {Listed(first, second, clauses)} "
+            : $"{Both()} are not described with the same {Listed(first, second, clauses, everyClause)} "
               + $"clauses (ISO {clauses.InterfaceConformance} rules 3 / 6)"
-              + ActivationClauses.ClauseDifference(first, second, clauses, firstRole, secondRole);
+              + ActivationClauses.ClauseDifference(first, second, clauses, firstRole, secondRole, everyClause);
     }
 
     /// <summary>⛔ DO TWO INTERFACES' CORRESPONDING ITEMS CONFORM (ISO §2023:9.3.8.2.3 rules 2, 3, 6 and 7 and its two closing paragraphs;
@@ -134,11 +135,10 @@ public static class ActivationSignature
               + $"shall correspond to variable-length data items (ISO {clauses.VariableLengthConformance})"
             : null);
 
-    /// <summary>The clauses the relation compared: the edition's list, and ALIGNED before it when both descriptions state the clause and
-    /// the list lacks it (an asker of "the same data description", whose rule lists none).</summary>
-    private static string Listed(ActivationDescription first, ActivationDescription second, ConformanceClauses clauses) =>
-        (first.Aligned != second.Aligned && first.Aligned is not AlignedIdentity.NotCompared && second.Aligned is not AlignedIdentity.NotCompared
-         && !clauses.InterfaceClauses.StartsWith("ALIGNED", StringComparison.Ordinal) ? "ALIGNED, " : "") + clauses.InterfaceClauses;
+    /// <summary>The clauses the relation compared: the edition's list, and ALIGNED before it when one description has the clause and
+    /// the list lacks it (<paramref name="everyClause"/>: an asker of "the same data description", whose rule lists none).</summary>
+    private static string Listed(ActivationDescription first, ActivationDescription second, ConformanceClauses clauses, bool everyClause) =>
+        (everyClause && first.Aligned != second.Aligned && !clauses.ComparesStrongAndAligned ? "ALIGNED, " : "") + clauses.InterfaceClauses;
 
     /// <summary>True when the identity of two object-reference descriptions differs between the expansions of the
     /// skeleton being bound as itself (ISO §2023:9.3.8.2.4): one names a parameter-name, the two do not name one

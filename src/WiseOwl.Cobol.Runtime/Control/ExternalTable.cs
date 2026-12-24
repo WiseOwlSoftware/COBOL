@@ -85,7 +85,7 @@ public sealed class ExternalTable
     private static void CheckRecord(string name, string other, string describer, ExternalRecordDescriptor prior,
         ExternalRecordDescriptor desc, ExternalChecks gate)
     {
-        if ((gate & ExternalChecks.FormatConflict) != 0 && prior.Disagreement(desc, ExternalRecordFacts.All) != ExternalRecordFacts.None)
+        if ((gate & ExternalChecks.FormatConflict) != 0 && prior.Disagreement(desc, ExternalRecordFacts.All, ConformanceClauses.InForce) != ExternalRecordFacts.None)
             throw new CobolCallException(
                 $"external record '{name}': the descriptions in '{other}' and '{describer}' do not conform "
                 + $"— byte count {prior.ByteCount?.ToString() ?? "variable"} vs {desc.ByteCount?.ToString() ?? "variable"}, VALUE/strong-type/CONSTANT-RECORD identity "

@@ -81,7 +81,7 @@ public static class ActivationMatch
                 + $"category (ISO {clauses.MethodMatch} GRL3.3c)";
         // 3 e) the same ALIGNED (from COBOL-2023), ANY LENGTH, BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE, SIGN and USAGE clauses
         // (3 e) 1./2. folded into the PICTURE identity, 3. the LOCALE), the ANY LENGTH item read as above.
-        return ActivationClauses.SameClausesAtFormalLength(argument, formal)
+        return ActivationClauses.SameClausesAtFormalLength(argument, formal, clauses)
             ? null
             : $"the argument ({argument}) and the formal parameter ({formal}) are not described with the same "
               + $"{clauses.InterfaceClauses} clauses (ISO {clauses.MethodMatch} GRL3.3e)" + ActivationClauses.ClauseDifference(argument, formal, clauses);
@@ -126,7 +126,7 @@ public static class ActivationMatch
         (string set, string move) = formal.ByValue ? ("GRL3.5c", "GRL3.5d")
             : ("GRL3.4c", "GRL3.4d");
         if (ActivationClauses.SetClass(formal) is { } setClass)
-            return ActivationClauses.MaySet(setClass, formal, argument)
+            return ActivationClauses.MaySet(setClass, formal, argument, clauses)
                 ? null
                 : $"the formal parameter ({formal}) may not be the receiving item of a SET statement with the argument "
                   + $"({argument}) as the sending item (ISO {clauses.MethodMatch} {set})";
@@ -148,6 +148,6 @@ public static class ActivationMatch
     [GeneratedCodeCallable]
     public static bool ReturningMatches(ActivationDescription receiving, ActivationDescription sending) =>
         ActivationClauses.SetClass(receiving) is { } setClass
-            ? ActivationClauses.MaySet(setClass, receiving, sending)
+            ? ActivationClauses.MaySet(setClass, receiving, sending, ConformanceClauses.InForce)
             : ActivationClauses.MoveViolation(sending, receiving, ConformanceClauses.InForce) is null;
 }

@@ -85,16 +85,16 @@ public sealed class ActiveClassReturningUniversalSenderTests
             ExceptionState.OoUniversalChecking = true;
             // The activated method's half is off: no exception condition exists (§2023:14.9.23.4 GR7c "both"), the
             // invocation proceeds, and the delivery's class narrowing is the floor.
-            CobolObject.CheckActiveClassReturning(false, "INVOKE 'M'", typed, ActiveInP);
+            Assert.True(UniversalInvocation.Binds(null!, "INVOKE 'M'", false, [], new CobolInvokeArg(typed), [], ActiveInP));
 
             ExceptionState.OoUniversalChecking = false;
-            CobolObject.CheckActiveClassReturning(true, "INVOKE 'M'", typed, ActiveInP);
+            Assert.True(UniversalInvocation.Binds(null!, "INVOKE 'M'", true, [], new CobolInvokeArg(typed), [], ActiveInP));
 
             ExceptionState.OoUniversalChecking = true;
             var raised = Assert.Throws<CobolFatalException>(
-                () => CobolObject.CheckActiveClassReturning(true, "INVOKE 'M'", typed, ActiveInP));
+                () => UniversalInvocation.Binds(null!, "INVOKE 'M'", true, [], new CobolInvokeArg(typed), [], ActiveInP));
             Assert.Equal("EC-OO-UNIVERSAL", raised.EcName);
-            CobolObject.CheckActiveClassReturning(true, "INVOKE 'M'", Described(ObjectReferenceKind.Universal), ActiveInP);
+            Assert.True(UniversalInvocation.Binds(null!, "INVOKE 'M'", true, [], new CobolInvokeArg(Described(ObjectReferenceKind.Universal)), [], ActiveInP));
         });
     }
 

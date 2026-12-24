@@ -123,7 +123,7 @@ internal sealed partial class OoBinder
         return invoke with
         {
             Invocation = new(Met(WiseOwl.Cobol.Runtime.MethodInvocation.ElementaryKind), Met(WiseOwl.Cobol.Runtime.MethodInvocation.GroupKind),
-                m.ReturningVaries && invoke.Returning is { } receiving ? ActivationDescriptions.OfPlace(receiving, host.OoClasses, ctx.Edition.Edition) : null, invoke.NoMatch),
+                m.ReturningVaries && invoke.Returning is { } receiving ? ActivationDescriptions.OfPlace(receiving, host.OoClasses) : null, invoke.NoMatch),
             Args = [.. args.Select(a => a.NoMatch is null ? a : a with { NoMatch = null, Formal = a.ConvertedForOtherKind ?? a.Formal, ConvertedForOtherKind = null })],
             InvocationNoMatch = null,
         };
@@ -149,8 +149,8 @@ internal sealed partial class OoBinder
     /// <summary>How the argument <paramref name="argument"/>, passed by reference, meets a parameter of the other kind than <paramref name="formal"/>
     /// (<see cref="ActivationDescriptions.OfOtherKind"/>): exactly or not at all (§2023:9.3.6: "All parameters passed by reference are exact matches").</summary>
     private MethodMatch ByReferenceMatchOfOtherKind(Place argument, OoFormal formal) =>
-        _resolvedByObject && ActivationDescriptions.OfOtherKind(formal, ctx.Edition.Edition) is { } other
-        && ActivationDescriptions.OfPlace(argument, host.OoClasses, ctx.Edition.Edition) is { } a
+        _resolvedByObject && ActivationDescriptions.OfOtherKind(formal) is { } other
+        && ActivationDescriptions.OfPlace(argument, host.OoClasses) is { } a
         && WiseOwl.Cobol.Runtime.ActivationMatch.MatchViolation(a, other, ConformanceChapter.Of(ctx.Edition.Edition)) is null ? MethodMatch.Exact : MethodMatch.None;
 
     /// <summary>The item whose description the value of a BY CONTENT argument is converted to for a parameter of the other kind than

@@ -32,13 +32,11 @@ public static class ActivationDescriptions
     /// SET conformance of §2023:14.8.2.3.3 / §2023:14.8.3.3 relate at run time; with no table it carries none.</summary>
     /// <param name="item">The data item described.</param>
     /// <param name="classes">The group's class table, null for a reader that asks no class fact.</param>
-    /// <param name="edition">The edition whose clause lists and type equivalence the description is compared under.</param>
-    /// <param name="everyClause">True for an asker of "the same data description" (§2023:8.4.3.9.3 SR7, §2023:13.7.3 SR2), whose rule
-    /// lists no clauses, so that ALIGNED is stated and compared at every edition; false for the rules that list the clauses, which name
-    /// it from COBOL-2023 (<see cref="EditionInfo.ClauseIdentityComparesAligned"/>).</param>
-    public static ActivationDescription? Of(DataItem item, OoClassTable? classes, EditionInfo edition, bool everyClause = false)
+    /// <remarks>⛔ THE DESCRIPTION IS THE SAME WHICHEVER EDITION COMPILES THE ITEM: it crosses into elements compiled for others, and the edition of the
+    /// statement that compares two of them decides which facts it compares (<see cref="ConformanceClauses.ComparesStrongAndAligned"/>).</remarks>
+    public static ActivationDescription? Of(DataItem item, OoClassTable? classes)
     {
-        var aligned = AlignedOf(item, everyClause || edition.ClauseIdentityComparesAligned);
+        bool aligned = item.IsAligned && (item.GroupUsage is GroupUsage.Bit || item.Pic is { Usage: Usage.Bit });
         if (StrongTypeModel.IsStrongGroup(item))
             // §2023:8.5.2.1: "Both the class and the category of a strongly-typed group item are the type-name specified in
             // the TYPE clause" — so match rule 3 c) needs the same type-name, and §2023:14.8.2.2 / §2023:14.8.3.2's "both shall be
@@ -48,7 +46,7 @@ public static class ActivationDescriptions
                 {
                     Shape = ActivationShape.StrongGroup,
                     Category = "type:" + CobolNames.Fold(StrongTypeModel.TypedItemType(item).Name ?? ""),
-                    StrongType = StrongTypeModel.TypeIdentityKey(item, edition),
+                    StrongType = StrongTypeModel.TypeIdentityKey(item),
                     Positions = item.IsImageCapable ? item.ImageWidth : 0,
                 }
                 : null;
@@ -93,7 +91,7 @@ public static class ActivationDescriptions
                     Shape = ActivationShape.VariableLengthGroup,
                     Category = ActivationCategory.Alphanumeric,
                     Atoms = VariableLengthCompatibility.GroupAtoms(item),
-                    StrongType = WeakTypeIdentity(item, edition),
+                    StrongType = WeakTypeIdentity(item),
                 };
             return item.IsImageCapable
                 ? new ActivationDescription
@@ -102,7 +100,7 @@ public static class ActivationDescriptions
                     Category = ActivationCategory.Alphanumeric,
                     Positions = item.ImageWidth,
                     Atoms = VariableLengthCompatibility.GroupAtoms(item),
-                    StrongType = WeakTypeIdentity(item, edition),
+                    StrongType = WeakTypeIdentity(item),
                 }
                 : null;
         }
@@ -130,7 +128,7 @@ public static class ActivationDescriptions
                 ObjectInterfaces = Folded(facts?.Interfaces),
             };
         }
-        var (clauses, phrases) = ElementaryClauses(item, edition, aligned);
+        var (clauses, phrases) = ElementaryClauses(item, aligned);
         return new ActivationDescription
         {
             Shape = ActivationShape.Elementary,
@@ -143,7 +141,7 @@ public static class ActivationDescriptions
             ClausePhrases = phrases,
             Aligned = aligned,
             ContentRestriction = ContentRestrictionOf(item, p, clauses),
-            PointerType = PointerTypeOf(item, p, clauses, edition),
+            PointerType = PointerTypeOf(item, p, clauses),
             AnyLength = item.IsAnyLength,
             AnyLengthClauses = AnyLengthClausesOf(item),
             Positions = p.Length,
@@ -160,23 +158,23 @@ public static class ActivationDescriptions
     /// interface, FACTORY and ONLY. An item with no crossing form is told apart by its category alone. An external locale identification is written without regard to
     /// case, because an external-locale-name and a literal value of one spelling are the same one (<see cref="LocaleIdentification.SameExternalIdentification"/>); two literal values that
     /// differ in case alone are not, and the conformance of the two methods refuses that pair.</summary>
-    public static string SignatureOf(DataItem item, EditionInfo edition) => Of(item, classes: null, edition) switch
+    public static string SignatureOf(DataItem item, EditionInfo edition) => Of(item, classes: null) switch
     {
         null => "?",
         { Shape: ActivationShape.ObjectReference } o => $"object {o.ObjectKind} {o.ObjectName} {(o.Factory ? "factory" : "")} {(o.Only ? "only" : "")}",
-        var d => $"{d.Category} {d.Clauses} {d.Aligned} {(d.AnyLength ? "any" : "")} "
+        var d => $"{d.Category} {(edition.ClauseIdentityComparesAligned ? d.Clauses : TypeIdentityText.Common(d.Clauses))} {(d.Aligned && edition.ClauseIdentityComparesAligned ? "aligned" : "")} {(d.AnyLength ? "any" : "")} "
             + (d.LocaleExternal is { } locale ? CobolNames.Fold(locale) : ""),
     };
 
     /// <summary>The type identity of a WEAKLY-typed group — one described with a TYPE clause, or subordinate to one, whose type
-    /// declaration is not strong (<see cref="StrongTypeModel.TypeIdentityKey(DataItem, EditionInfo)"/>), null for an untyped
+    /// declaration is not strong (<see cref="StrongTypeModel.TypeIdentityKey(DataItem)"/>), null for an untyped
     /// group. The sentences that need only ONE side strongly typed ("If either the formal parameter or the corresponding argument is
     /// a strongly-typed group item, both shall be of the same type", §2002:14.7.1.1; the returning items', §2002:14.7.2.1; a MOVE
     /// into a strongly-typed group, §2002:14.8.24.2 SR2) ask it of the other side: below COBOL-2023 a weak declaration and a STRONG
     /// one of one type-name and layout are equivalent (§2002:8.5.3, §2014:8.5.3), so the weak item is of the strong one's type.
-    /// From COBOL-2023 the key carries the STRONG phrase (§2023:8.5.3.1), so it never equals a strongly-typed group's.</summary>
-    private static string? WeakTypeIdentity(DataItem item, EditionInfo edition) =>
-        item.Renames is null && StrongTypeModel.TypeAnchor(item) is not null ? StrongTypeModel.TypeIdentityKey(item, edition) : null;
+    /// A COBOL-2023 rule compares the STRONG phrase (§2023:8.5.3.1), under which it never equals a strongly-typed group's.</summary>
+    private static string? WeakTypeIdentity(DataItem item) =>
+        item.Renames is null && StrongTypeModel.TypeAnchor(item) is not null ? StrongTypeModel.TypeIdentityKey(item) : null;
 
     /// <summary>The description of <paramref name="item"/> as the conformance between two interfaces compares it (ISO
     /// §2023:9.3.8.2.3, §2002:9.3.7.1.2): "An alphanumeric group item that is not strongly typed is, for the purpose of
@@ -187,9 +185,9 @@ public static class ActivationDescriptions
     /// descriptions. Only the §2023:9.3.8.2.3 askers read it (<c>OoConformance.MethodConformanceMismatches</c>: an override,
     /// IMPLEMENTS, interface to interface): the §2023:9.3.6 match keeps the group distinct from every elementary item (3 e)),
     /// and the "same description" askers (§2023:13.7.3 SR2, §2023:8.4.3.9.3 SR7) state no such equivalence.</summary>
-    public static ActivationDescription? OfInterfaceConformance(DataItem item, EditionInfo edition)
+    public static ActivationDescription? OfInterfaceConformance(DataItem item)
     {
-        var described = Of(item, classes: null, edition);
+        var described = Of(item, classes: null);
         if (described is not { Shape: ActivationShape.AlphanumericGroup }) return described;
         return AsElementary(item, described.Positions, ActivationShape.AsIfElementaryGroup);
     }
@@ -206,7 +204,7 @@ public static class ActivationDescriptions
             Category = ActivationCategory.Alphanumeric,
             Usage = nameof(Usage.Display),
             Clauses = ClausesOf(item, asIf, picture.Key, Invariant(length)),
-            ClausePhrases = PhrasesOf(item, asIf, picture.Phrases(), AlignedIdentity.Absent),
+            ClausePhrases = PhrasesOf(item, asIf, picture.Phrases(), aligned: false),
             AnyLengthClauses = ClausesAtAnyLength(item, asIf, "X"),
             Positions = length,
         };
@@ -219,11 +217,10 @@ public static class ActivationDescriptions
     /// phrase, so one difference is left: "An alphanumeric group item that is not strongly typed is, for the purpose of conformance checking, considered to be equivalent
     /// to an elementary alphanumeric data item of the same length". The answer is <see cref="MethodInvocation.GroupKind"/> for such a group,
     /// <see cref="MethodInvocation.ElementaryKind"/> for an elementary item described exactly as the one it is equivalent to, and
-    /// <see cref="MethodInvocation.OnlyKind"/> for every other item. It is a fact of the method ABI, so it is the same at every edition: the newest
-    /// one's clauses are asked, which are all of them.</summary>
+    /// <see cref="MethodInvocation.OnlyKind"/> for every other item. It is a fact of the method ABI, so it is the same at every edition.</summary>
     public static char KindOf(DataItem item)
     {
-        if (Of(item, classes: null, EditionInfo.Latest) is not { } described) return MethodInvocation.OnlyKind;
+        if (Of(item, classes: null) is not { } described) return MethodInvocation.OnlyKind;
         if (described.Shape is ActivationShape.AlphanumericGroup) return MethodInvocation.GroupKind;
         return described.Shape is ActivationShape.Elementary && !item.Justified
             && described.Clauses == AsElementary(item, described.Positions, ActivationShape.Elementary).Clauses
@@ -232,9 +229,9 @@ public static class ActivationDescriptions
 
     /// <summary>The parameter of the other kind (<see cref="KindOf"/>) a conforming method of the name can have where <paramref name="formal"/> stands, for the
     /// §2023:9.3.6 match of an argument with it, or null when every conforming method describes it alike.</summary>
-    public static ActivationDescription? OfOtherKind(OoFormal formal, EditionInfo edition)
+    public static ActivationDescription? OfOtherKind(OoFormal formal)
     {
-        if (formal.ByValue || Of(formal.Item, classes: null, edition) is not { } described) return null;
+        if (formal.ByValue || Of(formal.Item, classes: null) is not { } described) return null;
         return KindOf(formal.Item) switch
         {
             MethodInvocation.GroupKind => With(AsElementary(formal.Item, described.Positions, ActivationShape.Elementary) with { Table16 = Table16Category.Alphanumeric },
@@ -318,8 +315,8 @@ public static class ActivationDescriptions
     /// the item whose description it has (<see cref="Of"/> of <see cref="Place.DescribedItem"/>: a level-66 alias has the
     /// renamed item's, §2023:13.18.45.4 GR1). Null for a place that describes no item and is not
     /// reference-modified.</summary>
-    public static ActivationDescription? OfPlace(Place p, OoClassTable? classes, EditionInfo edition) =>
-        p is RefModPlace r ? OfReferenceModification(r) : p.DescribedItem is { } item ? Of(item, classes, edition) : null;
+    public static ActivationDescription? OfPlace(Place p, OoClassTable? classes) =>
+        p is RefModPlace r ? OfReferenceModification(r) : p.DescribedItem is { } item ? Of(item, classes) : null;
 
     /// <summary>⛔ THE DESCRIPTION OF ONE CALL ARGUMENT whose activated program is located by name at run time:
     /// what §2023:14.9.4.4 GR3d compares with the activated program's registered formal
@@ -329,14 +326,14 @@ public static class ActivationDescriptions
     /// CONTENT / BY VALUE argument that has no storage as the sending VALUE §2023:14.8.2.3.3 rule 2 names
     /// (<see cref="OfValue"/>). Null for an omitted argument (§2023:14.9.4.4 GR11), which has nothing to describe.</summary>
     internal static ActivationDescription? OfCallArgument(BoundCallArg a, PrototypeSignatures.PrototypeRestriction? programRestriction,
-        OoClassTable? classes, EditionInfo edition)
+        OoClassTable? classes)
     {
         if (a.Omitted) return null;
         // §2023:14.9.4.2 Format 2's boolean-expression-1: a boolean value (§2023:8.8.2), with the character image of its bits.
         if (a.ContentBool is not null) return Value(ActivationShape.Literal, ActivationCategory.Boolean, Table16Category.Boolean);
-        if (a.DataAddress is { } data) return OfAddress(new BoundAddressOperand(data, null), null, edition);
-        if (a.ProgramAddress is { } program) return OfAddress(new BoundAddressOperand(null, program), programRestriction, edition);
-        if (a.Place is { } p) return OfPlace(p, classes, edition);
+        if (a.DataAddress is { } data) return OfAddress(new BoundAddressOperand(data, null), null);
+        if (a.ProgramAddress is { } program) return OfAddress(new BoundAddressOperand(null, program), programRestriction);
+        if (a.Place is { } p) return OfPlace(p, classes);
         return a.Value is { } v ? OfValue(v) : null;
     }
 
@@ -394,8 +391,8 @@ public static class ActivationDescriptions
 
     /// <summary>The description of a method's formal parameter: its item's, with the OPTIONAL phrase (§2023:9.3.6 match
     /// rules 1 and 3 b)) and the BY VALUE phrase (rule 3 a)). Null when the item has no crossing form.</summary>
-    public static ActivationDescription? OfFormal(OoFormal formal, OoClassTable? classes, EditionInfo edition) =>
-        Of(formal.Item, classes, edition) is { } d ? With(d, formal.Optional, formal.ByValue) : null;
+    public static ActivationDescription? OfFormal(OoFormal formal, OoClassTable? classes) =>
+        Of(formal.Item, classes) is { } d ? With(d, formal.Optional, formal.ByValue) : null;
 
     /// <summary>The description of an ADDRESS-IDENTIFIER argument: §2023:8.4.3.11.4 GR1 — "a unique data
     /// item of class pointer and category data-pointer", restricted to its operand's type when that is a
@@ -407,13 +404,12 @@ public static class ActivationDescriptions
     /// prototype table — null when it names none. The unique item has no TYPE clause, so it carries no
     /// <see cref="ActivationDescription.PointerType"/>: passed BY REFERENCE (an INVOKE argument, §2023:14.9.23.3 SR9) it is
     /// of the type its USAGE clause states (docs/CONFORMANCE.md D-RP1).</summary>
-    internal static ActivationDescription OfAddress(BoundAddressOperand address, PrototypeSignatures.PrototypeRestriction? programRestriction,
-        EditionInfo edition)
+    internal static ActivationDescription OfAddress(BoundAddressOperand address, PrototypeSignatures.PrototypeRestriction? programRestriction)
     {
         if (address.Data is { } data)
         {
             var type = StrongTypeModel.AddressOfRestriction(data.Item);
-            return Pointer(ActivationCategory.DataPointer, Restriction(type, edition), Restriction(type, edition),
+            return Pointer(ActivationCategory.DataPointer, Restriction(type), Restriction(type),
                 PointerPhrase(Usage.Pointer, TypePhrase(type)));
         }
         // The restrictions are IDENTITIES (the prototype's folded name, its signature class's); the
@@ -447,11 +443,11 @@ public static class ActivationDescriptions
     /// declaration its TYPE clause references (<see cref="StrongTypeModel.TypedItemType"/>), which §2023:14.8.2.3.2's "of the
     /// same type" compares (<see cref="ActivationDescription.PointerType"/>). Null for an untyped item, an
     /// unrestricted pointer and an item of another class.</summary>
-    private static string? PointerTypeOf(DataItem item, PicInfo p, string clauses, EditionInfo edition) =>
+    private static string? PointerTypeOf(DataItem item, PicInfo p, string clauses) =>
         p.Category is PicCategory.Pointer or PicCategory.ProgramPointer or PicCategory.FunctionPointer
         && clauses != ActivationDescription.Unrestricted
         && StrongTypeModel.TypedItemType(item) is { IsRestricted: true } type
-            ? type.Key(edition)
+            ? type.Key()
             : null;
 
     /// <summary>A class pointer's USAGE clause as its entry spells it, with its TO phrase (<paramref name="to"/>, null
@@ -473,15 +469,15 @@ public static class ActivationDescriptions
     /// record's type. A program- or function-pointer's USAGE clause names its prototype
     /// (<see cref="PrototypeSignatures.NamedRestriction(DataItem)"/>), and what it may contain is the prototype's signature
     /// class (<see cref="PrototypeSignatures.SignatureRestriction"/>).</summary>
-    private static string Restriction(StrongTypeModel.TypeRestriction type, EditionInfo edition) =>
-        type.IsRestricted ? "TO " + type.Key(edition) : ActivationDescription.Unrestricted;
+    private static string Restriction(StrongTypeModel.TypeRestriction type) =>
+        type.IsRestricted ? "TO " + type.Key() : ActivationDescription.Unrestricted;
 
     private static ActivationDescription With(ActivationDescription d, bool optional, bool byValue) =>
         d with { Optional = optional, ByValue = byValue };
 
     /// <summary>⛔ ISO §2023:9.3.6 match rule 3 e)'s identity of an elementary item — "the same ALIGNED, ANY LENGTH, BLANK
     /// WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE, SIGN, and USAGE clauses", the ALIGNED clause apart
-    /// (<see cref="ActivationDescription.Aligned"/>, which the editions list differently), with 3 e) 1. (currency strings) and 2.
+    /// (<see cref="ActivationDescription.Aligned"/>, which not every edition compares), with 3 e) 1. (currency strings) and 2.
     /// (DECIMAL-POINT IS COMMA) carried by the PICTURE clause's ONE identity (<see cref="PictureClauseIdentity"/>) and
     /// 3. a. (the LOCALE phrase's SIZE) here, 3. b. (its external identification) in
     /// <see cref="ActivationDescription.LocaleExternal"/>. Every relation reads these facts here and nowhere else (the
@@ -490,14 +486,13 @@ public static class ActivationDescriptions
     /// <c>PictureClauseIdentityDriftTests.ActivationMatch_AgreesWithThePairModeRelation_OverEveryElementaryPair</c>. A
     /// class pointer's USAGE clause carries its TO phrase, by what it names: a data-pointer's type identity, a program- or
     /// function-pointer's prototype.</summary>
-    public static (string Clauses, string[] Phrases) ElementaryClauses(DataItem item, EditionInfo edition,
-        AlignedIdentity aligned = AlignedIdentity.Absent)
+    public static (string Clauses, string[] Phrases) ElementaryClauses(DataItem item, bool aligned = false)
     {
         var p = item.Pic!;
         if (p.Category is PicCategory.Pointer)
         {
             var type = StrongTypeModel.PointerRestriction(item);
-            return (Restriction(type, edition), [PointerPhrase(p.Usage, TypePhrase(type))]);
+            return (Restriction(type), [PointerPhrase(p.Usage, TypePhrase(type))]);
         }
         if (p.Category is PicCategory.ProgramPointer or PicCategory.FunctionPointer)
             return (PrototypeSignatures.NamedRestriction(item) ?? ActivationDescription.Unrestricted,
@@ -508,15 +503,6 @@ public static class ActivationDescriptions
             ? (ClausesAtAnyLength(item, p, p.Clause?.CharacterString ?? ""), phrases)
             : (ClausesOf(item, p, p.Clause?.Key ?? "", Invariant(p.Length)), phrases);
     }
-
-    /// <summary>The ALIGNED clause of <paramref name="item"/> as a rule compares it (kb/Work PB7701): only an item of usage bit, or a
-    /// bit group, may be described with it (§2023:13.18.1.3 SR1), so every other item is described without it, and one of usage bit
-    /// compiled where the rule does not list the clause (<paramref name="compared"/> false) is not compared by it, whichever
-    /// edition compiled the item opposite it.</summary>
-    private static AlignedIdentity AlignedOf(DataItem item, bool compared) =>
-        item.GroupUsage is not GroupUsage.Bit && item.Pic is not { Usage: Usage.Bit } ? AlignedIdentity.Absent
-        : !compared ? AlignedIdentity.NotCompared
-        : item.IsAligned ? AlignedIdentity.Specified : AlignedIdentity.Absent;
 
     private static string Invariant(int n) => n.ToString(CultureInfo.InvariantCulture);
 
@@ -555,11 +541,11 @@ public static class ActivationDescriptions
     /// (<see cref="ActivationDescription.ClausePhrases"/>): the PICTURE clause's phrases (<paramref name="picture"/>,
     /// <see cref="PictureClauseIdentity.Phrases"/>), then ANY LENGTH, USAGE, a SIGN clause that is not the default
     /// trailing embedded sign, BLANK WHEN ZERO, JUSTIFIED, ALIGNED, DYNAMIC LENGTH and the PICTURE clause's LOCALE
-    /// phrase — every clause the key holds and an ALIGNED clause that is compared (<paramref name="aligned"/>), so two descriptions whose keys differ name the clause they differ in. Two
+    /// phrase — every clause the key holds and an ALIGNED clause (<paramref name="aligned"/>), so two descriptions whose keys differ name the clause they differ in. Two
     /// facts are named by presence only: an EDITING phrase's rules and a LOCALE phrase's own picture, so a pair that
     /// differs only there names no clause and its refusal cites the rule alone. Built beside the key from the same
     /// item, never parsed back out of it.</summary>
-    private static string[] PhrasesOf(DataItem item, PicInfo p, IEnumerable<string> picture, AlignedIdentity aligned)
+    private static string[] PhrasesOf(DataItem item, PicInfo p, IEnumerable<string> picture, bool aligned)
     {
         List<string> phrases = [.. picture];
         if (item.IsAnyLength) phrases.Add("ANY LENGTH");
@@ -567,7 +553,7 @@ public static class ActivationDescriptions
         if (p.Signed && SignPhrase(p.SignKind) is { } sign) phrases.Add(sign);
         if (item.BlankWhenZero) phrases.Add("BLANK WHEN ZERO");
         if (item.Justified) phrases.Add("JUSTIFIED");
-        if (aligned is AlignedIdentity.Specified) phrases.Add("ALIGNED");
+        if (aligned) phrases.Add("ALIGNED");
         if (item.IsDynamicLength)
             phrases.Add("DYNAMIC LENGTH" + (item.DynStructure?.Name is { } structure ? " " + structure : "")
                 + (item.DynMaxSize != CobolDynString.MaxLength ? " LIMIT " + Invariant(item.DynMaxSize) : ""));

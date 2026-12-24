@@ -98,7 +98,7 @@ public static class ArgumentConformance
     private static string? StrongTypeViolation(ActivationDescription argument, ActivationDescription formal,
         ConformanceClauses c) =>
         formal.Shape is not ActivationShape.StrongGroup && argument.Shape is not ActivationShape.StrongGroup
-        || formal.StrongType is not null && TypeIdentityText.Same(formal.StrongType, argument.StrongType)
+        || formal.StrongType is not null && TypeIdentityText.Same(formal.StrongType, argument.StrongType, c)
             ? null
             : formal.Shape is ActivationShape.StrongGroup && argument.Shape is ActivationShape.StrongGroup
                 ? $"the formal parameter ({formal}) and the argument ({argument}) are not of the same type — two type "
@@ -227,7 +227,7 @@ public static class ArgumentConformance
         // match rule 3 e) gives the same pair (SameClausesAtFormalLength). An ANY LENGTH formal is
         // reached by a function and by a contained program the NESTED phrase activates (§2023:13.18.2.3 SR2).
         return string.Equals(argument.Category, formal.Category, StringComparison.Ordinal)
-               && ActivationClauses.SameClausesAtFormalLength(argument, formal)
+               && ActivationClauses.SameClausesAtFormalLength(argument, formal, c)
             ? null
             : $"the formal parameter ({formal}) and the argument ({argument}) are not described with the same "
               + $"{c.ByReferenceClauses} clauses (ISO {c.ByReference} rule 2"
@@ -243,7 +243,7 @@ public static class ArgumentConformance
         // with the argument as the sending operand and the corresponding formal parameter as the receiving operand." The
         // predefined NULL is the one value a SET sends there (MaySet's NULL arm); it is no MOVE operand.
         if (ActivationClauses.SetClass(formal) is { } setClass and not ActivationCategory.Index)
-            return ActivationClauses.MaySet(setClass, formal, argument) ? null
+            return ActivationClauses.MaySet(setClass, formal, argument, c) ? null
                 : $"the argument ({argument}) is not a valid sending operand of a SET into the formal parameter ({formal}) "
                   + $"(ISO {c.ByContent})";
         if (argument.Shape is ActivationShape.PredefinedNull)
@@ -338,7 +338,7 @@ public static class ArgumentConformance
             return $"the {(formalRestricted ? "formal parameter" : "argument")} ({(formalRestricted ? formal : argument)}) is a "
                 + $"restricted pointer and the {(formalRestricted ? "argument" : "formal parameter")} "
                 + $"({(formalRestricted ? argument : formal)}) is not (ISO {c.ByReference})";
-        if (!TypeIdentityText.Same(argument.Clauses, formal.Clauses))
+        if (!TypeIdentityText.Same(argument.Clauses, formal.Clauses, c))
             return $"the formal parameter ({formal}) and the argument ({argument}) are restricted pointers that are not of the "
                 + $"same type: their USAGE clauses name different restrictions (ISO {c.ByReference}; {c.TypeEquivalence})"
                 + ActivationClauses.ClauseDifference(argument, formal, c);
@@ -347,7 +347,7 @@ public static class ArgumentConformance
         // REFERENCE, §2023:14.9.23.3 SR9), an untyped FUNCTION-POINTER TO entry — has no type declaration to compare, and is
         // of the type its USAGE clause states, which the clause identity above has compared (docs/CONFORMANCE.md D-RP1).
         return argument.PointerType is null || formal.PointerType is null
-               || TypeIdentityText.Same(argument.PointerType, formal.PointerType) ? null
+               || TypeIdentityText.Same(argument.PointerType, formal.PointerType, c) ? null
             : $"the formal parameter ({formal}) and the argument ({argument}) are restricted alike but are not of the same "
               + "type: they are not described with TYPE clauses that reference equivalent type declarations (ISO "
               + $"{c.ByReference}; {c.TypeEquivalence})";

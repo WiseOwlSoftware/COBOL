@@ -24,7 +24,7 @@ public sealed class ActivationContextTests
     public void APushedContext_IsTheRunningOne_AndThePopRestoresTheActivators()
     {
         var s = new ModuleStack();
-        Assert.Equal(default, s.Running);
+        Assert.Equal(default(ActivationContext) with { Edition = 2023 }, s.Running);   // a .NET host states no edition
         var main = new ActivationContext(new Selector(), Edition: 85, 0, false);
         s.PushMain("MAIN", recursive: false, main);
         var callee = new ActivationContext(new Selector(), Edition: 2023, ActivatorExternalMask: 0b0101, ActivatorApplyCommit: true);
@@ -42,14 +42,15 @@ public sealed class ActivationContextTests
         var s = new ModuleStack();
         var invoker = new ActivationContext(new Selector(), Edition: 2023, ActivatorExternalMask: 0b0010, ActivatorApplyCommit: true);
         s.PushMain("MAIN", recursive: false, invoker);
-        s.Push("M", "C", isNested: false, recursive: true);   // a method's frame: the emitted prologue's push
+        s.PushMethod("M", "C", 2014);   // the emitted prologue's push: the invoker's context, the method's own edition
+        invoker = invoker with { Edition = 2014 };
         Assert.Equal(invoker, s.Running);
         var own = new Selector();
         s.InstallSelector(own);
         Assert.Same(own, s.Running.Selector);
         Assert.Equal(invoker with { Selector = own }, s.Running);
         s.Pop();
-        Assert.Equal(invoker, s.Running);
+        Assert.Equal(invoker with { Edition = 2023 }, s.Running);
     }
 
     [Fact]

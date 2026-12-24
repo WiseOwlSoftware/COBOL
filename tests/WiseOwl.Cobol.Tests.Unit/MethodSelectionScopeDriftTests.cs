@@ -135,7 +135,7 @@ public sealed class MethodSelectionScopeDriftTests
         Assert.Contains(install + "new global::WiseOwl.Cobol.Runtime.Exceptions.NonfatalSelectorFn(", MethodBody(cs, "OWNS"));
         Assert.Contains(install + "global::WiseOwl.Cobol.Runtime.Exceptions.NonfatalSelectorFn.None));", MethodBody(cs, "SIBLING"));
         Assert.DoesNotContain("NonfatalDispatcher", cs);
-        int pushes = Regex.Matches(cs, @"__ms\.Push\(").Count, pops = Regex.Matches(cs, @"__ms\.Pop\(\);").Count;
+        int pushes = Regex.Matches(cs, @"__ms\.Push(Method)?\(").Count, pops = Regex.Matches(cs, @"__ms\.Pop\(\);").Count;
         Assert.True(pushes >= 2);
         Assert.Equal(pushes, pops);
     }
