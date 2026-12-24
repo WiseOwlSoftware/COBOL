@@ -245,6 +245,13 @@ public static class ActivationDescriptions
         };
     }
 
+    /// <summary>The number of positions at which <paramref name="argument"/>, a slice whose length is a run-time value, matches <paramref name="formal"/>
+    /// (§2023:9.3.6 match rule 3), or null when it matches at none it can have or is no such slice.</summary>
+    public static int? MatchingLength(ActivationDescription argument, ActivationDescription formal, ConformanceClauses clauses) =>
+        argument.Slice is SliceMeasure.MaximumExtent && argument.Positions >= formal.Positions
+        && ActivationMatch.MatchViolation(argument with { Slice = SliceMeasure.Evaluated, Positions = formal.Positions }, formal, clauses) is null
+            ? formal.Positions : null;
+
     /// <summary>⛔ THE DESCRIPTION OF A REFERENCE-MODIFIED OPERAND — the unique data item ISO §2023:8.4.3.3.4 GR5 creates, which
     /// GR6 makes "an elementary data item without the JUSTIFIED clause" of identifier-1's class, category and usage
     /// (alphanumeric- and national-edited, numeric and numeric-edited read as alphanumeric or national; alphabetic and

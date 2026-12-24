@@ -1,41 +1,50 @@
-- **D-RM1 — a reference-modified argument passed BY REFERENCE to a method, a prototyped program, a program the NESTED phrase activates or a function**
-  (decision PB3098). §2023:8.4.3.3.4 GR5/GR6 define the unique data item with class, category,
-  usage and no JUSTIFIED clause — and no PICTURE clause; §2023:9.3.6 match rule 3 e) and §2023:14.8.2.3.2 rule 2 require "the
-  same … PICTURE … clauses". So BY REFERENCE the slice conforms to no elementary formal, on the typed lane (a compile-time refusal, COBOL0828) and the universal lane
-  (EC-OO-METHOD) alike; an elementary formal takes it BY CONTENT (§2023:9.3.6 4 d)). It conforms to two kinds of group formal: an alphanumeric
-  group of no more bytes (§2023:14.8.2.2 SR1), which it also matches (3 c), 3 e)), and, for a bit or national slice, a bit or national group of the
-  same number of positions (decision PB8112): "A bit group item matches an elementary bit data item described with the same number of boolean
-  positions" and the national sentence after it (§2023:14.8.2.3.2, §2014:14.8.1.2.1 and §2002:14.7.1.2.1, "Additionally" b), c)) compare the usage and
-  the number of positions and ask for no PICTURE clause. The second pair does not match by 3 e), because the group is "described with
-  PICTURE 1(m)" (§2023:13.18.29.4 GR1b), so a CALL AS NESTED, a prototyped CALL and a function take the slice, and from COBOL-2014 an INVOKE of it is legal source
-  that raises EC-OO-METHOD when it runs (COBOL9508 at compile time), as for an alphanumeric group opposite an elementary formal (kb/Work PB7491);
-  COBOL-2002 locates the method by its name (§2002:9.3.5), so there the method runs. Two readings the text leaves open:
-  **(a)** a slice whose length is a run-time value is measured for the compile-time rule 1 by its MAXIMUM extent — the
-  model §2023:14.8.2.2 gives an occurs-depending group ("the maximum length is used"): identifier-1's positions from a
-  static leftmost position on, or all of them, where identifier-1's positions are at their bound when its own length
-  is a run-time value — a DYNAMIC LENGTH item's §2023:8.5.1.10.1 maximum size (so a slice of a `LIMIT 3` item never fits a
-  4-byte group formal), and for an ANY LENGTH item, whose description fixes no bound (§2023:13.18.2.4 GR1b: its length
-  is the argument's), the largest character string the run time holds, so every group formal is admitted — and by its evaluated length at the boundary: the universal lane raises
-  EC-OO-UNIVERSAL when it is shorter than the group formal; the typed lane's formal holds the slice padded to the
-  formal's width and writes back through the slice, truncated to it. Such a slice states its storage area WITH its
-  evaluated length (`CellPointer.Extent`), so a formal is laid over a slice at least as long as itself (§2023:14.2.3 GR8: a
-  second argument over the same positions sees its stores, on the CALL lane too) and never reads or writes past a
-  shorter one; **(b)** the ANY LENGTH item of match rule 3 e) is read through §2023:14.8.2.3.2
-  "Additionally" d)/e) (a formal's ANY LENGTH matches any argument length, every other clause still compared; an ANY
-  LENGTH argument needs an ANY LENGTH formal), because the literal reading empties §2023:13.18.2 for methods. One relation
-  serves both lanes, so through a universal receiver a `PIC X(4)` argument matches a `PIC X ANY LENGTH` formal and the
-  bound method is then refused by §2023:14.9.23.4 GR7c (EC-OO-UNIVERSAL, not EC-OO-METHOD); a slice matches no ANY LENGTH
-  formal (it has no PICTURE clause). **A reference-modified RETURNING item** (decision PB8110) is read the same way: the receiving
-  operand is the slice, of its own length and without a PICTURE clause. So an alphanumeric group result is returned into an
-  alphanumeric slice of the same length (§2023:14.8.3.2, §2014:14.8.2.1, §2002:14.7.2.1: "the receiving operand shall be of the same length
-  as the sending operand"), a bit or national group result into a bit or national slice of the same number of positions (§2023:14.8.3.3
-  "Additionally" 2), 3)), and an elementary result into no slice, because the receiving operand "shall have the same … PICTURE … clauses"
-  (§2023:14.8.3.3, §2014:14.8.2.2, §2002:14.7.2.2). An INVOKE through a class-name or a described reference (COBOL0828) and a CALL whose
-  program is known (COBOL1736) refuse any other pair at compile time, where a length that is a run-time value is measured by the maximum of (a); a
-  universal INVOKE (EC-OO-UNIVERSAL) and a CALL located by name (EC-PROGRAM-ARG-MISMATCH) compare the evaluated length. GnuCOBOL 3.2 gives no answer: its prototype conformance check reads identifier-1's
-  description and ignores the modifier (measured). Witnesses: `conformance:cases/_unassigned/pb480_universal_refmod_evaluated_length`,
-  `conformance:cases/_unassigned/pb2077_refmod_argument_both_lanes`, `conformance:cases/_unassigned/pb480_universal_any_length_omitted`,
-  `conformance:cases/_unassigned/pb3128_refmod_any_length_argument`, `conformance:cases/_unassigned/pb3128_refmod_dynamic_length_argument`; RETURNING: `conformance:cases/14.8.3-Returning-items/pb8110_returning_into_slice`,
-  `conformance:cases/14.9.23-INVOKE/pb8110_returning_slice_run_time_check` the bit and national group formals: `conformance:cases/9.3.6-Method-invocation/pb8112_slice_into_bit_national_group_no_match`,
-  `conformance:cases/14.8.22@2002-INVOKE-STATEMENT/pb8112_slice_into_bit_national_group_by_name` and the refusal `pb8112-invoke-slice-into-bit-group-other-length`; and the refusals `pb8110-invoke-returning-shorter-slice`,
-  `pb8110-invoke-returning-elementary-into-slice`, `pb8110-call-nested-returning-shorter-slice`, `pb8110-call-nested-returning-elementary-into-slice`; the CALL and function lanes ask the same relation at bind time: `conformance:cases/_unassigned/pb3101_activation_lanes_one_relation` and the negatives `pb3101-prototype-call-refmod-by-reference`, `pb3101-function-refmod-by-reference`, `pb3101-nested-refmod-into-any-length`.
+- **D-RM1 — the description of a reference-modified item opposite a formal parameter or a returning item**
+  (kb/Work PB9146, PB8110, PB8112). §2023:8.4.3.3.4 GR5 and GR6 (§2014:8.4.2.3.3, §2002:8.4.2.3.3) say what the unique data item is: "The unique data item is considered to be
+  an elementary data item without the JUSTIFIED clause", of the class, category and usage of identifier-1 (an edited or numeric item reads as alphanumeric or national) and of
+  the evaluated length. They do not say what its PICTURE clause is, and §2023:14.8.2.3.2 rule 2, §2023:14.8.3.3 and §2023:9.3.6 match rule 3 e) ask for "the same … PICTURE …
+  clauses" (§2014:14.8.1.2.1, §2014:14.8.2.2, §2014:9.3.6; §2002:14.7.1.2.1, §2002:14.7.2.2). **WiseOwl COBOL's reading**: the item is described as a whole
+  item of its category, usage and length is: as many repetitions of X, A, N or 1 as it has positions, its USAGE clause and no other clause. A slice `X(3:2)` is what an item `PIC X(2)` is, for every
+  activation and in both directions:
+  **(a)** an ANY LENGTH formal parameter of its category and usage takes a slice of any length, constant or not ("its length is considered to match the length of the
+  corresponding argument", §2023:14.8.2.3.2 "Additionally" d)), as §2023:9.3.6 match rule 3 e) is read too: the literal reading of its ANY LENGTH item would empty §2023:13.18.2 for
+  methods. An ANY LENGTH argument needs an ANY LENGTH formal parameter, and through a universal reference §2023:14.9.23.4 GR7 c) then raises EC-OO-UNIVERSAL;
+  **(b)** an elementary formal parameter of a fixed length takes a slice of that length. Where the length is constant (a literal, or none with a constant leftmost position in an item of a
+  fixed length) the compiler decides (COBOL2470, COBOL1688, COBOL0828). A length that is a run-time value is not known when the rule applies (§2023:14.8.1), so the pair is refused and the message says
+  so; pass it BY CONTENT or describe the formal parameter with ANY LENGTH. Where the activated element is known only when the statement runs, the evaluated length decides: a universal INVOKE raises
+  EC-OO-METHOD (at COBOL-2002, which binds by name, EC-OO-UNIVERSAL) and a CALL of a program of the REPOSITORY paragraph EC-PROGRAM-ARG-MISMATCH. The bounds of the reference modification are tested
+  first (EC-BOUND-REF-MOD);
+  **(c)** a bit or national group of the same number of positions takes a bit or national slice (§2023:14.8.2.3.2 "Additionally" b) and c)), with the
+  lengths known as in (b), and matches it, because the group is "described with PICTURE 1(m)" or N(m) (§2023:13.18.29.4);
+  **(d)** an alphanumeric group formal parameter of no more bytes conforms (§2023:14.8.2.2 SR1). A slice whose length is a run-time value is measured for that rule by its maximum, the model §2023:14.8.2.2
+  gives an occurs-depending group ("the maximum length is used"): identifier-1's positions from a constant leftmost position on, or all of them; for a DYNAMIC LENGTH item its
+  §2023:8.5.1.10.1 maximum size, and for an ANY LENGTH item, whose description fixes no bound, the largest character string the run time holds. Such a slice states its storage area with its evaluated length
+  (`CellPointer.Extent`): a formal parameter is laid over a slice at least as long as itself (§2023:14.2.3 GR8), and holds a shorter one padded to its own width, written back through the slice. From
+  COBOL-2014 a method has to match too, and an elementary item never matches an alphanumeric group (D-GROUP-ELEMENTARY-MATCH): the INVOKE compiles with the warning COBOL9508, which says to describe the
+  formal parameter as an elementary or ANY LENGTH item or to pass the argument BY CONTENT, and raises EC-OO-METHOD when it runs. A CALL, a function and every COBOL-2002 activation ask for conformance alone and run;
+  **(e)** a reference-modified RETURNING item is the receiving item of its own length: an elementary result of its category, usage and length and an ANY LENGTH result are returned into it, a group result as
+  §2023:14.8.3.2 and §2023:14.8.3.3 "Additionally" 2) and 3) say, and any other pair is refused (COBOL1736, COBOL0828) or, compared when the statement runs, raises EC-OO-UNIVERSAL or EC-PROGRAM-ARG-MISMATCH.
+  A slice of a numeric item is alphanumeric, so it conforms to no numeric formal parameter; one opposite a JUSTIFIED formal parameter lacks its clause and is refused.
+  **The rejected readings.** That the item has no PICTURE clause: then a slice conforms to no elementary formal parameter, ANY LENGTH included, although
+  (d) of "Additionally" lifts the length alone, and §2023:14.9.23.3 SR12, which states how a reference-modified bit item is aligned as an argument BY REFERENCE of a method, and §2023:8.4.3.2.3 SR14
+  for a function would have next to nothing to govern; it would match an alphanumeric group formal parameter of a method, which has no PICTURE clause either. That a slice is both, without a PICTURE clause opposite a group and with one
+  opposite an elementary item: one item would have two descriptions, and a slice `X(1:4)` would match a method that a whole item `PIC X(4)` does not.
+  GnuCOBOL 3.2 gives no answer: its prototype conformance check reads identifier-1's description and ignores the modifier (measured).
+  Pinned by, for (a), `conformance:cases/8.4.3.3-Reference-modification/pb9146_slice_into_any_length_function`,
+  `conformance:cases/14.9.4-CALL/pb9146_slice_into_any_length_nested`, `conformance:cases/14.9.23-INVOKE/pb9146_slice_into_any_length_method`; for (b)
+  `conformance:wiseowl/cases/14.8.2.3.2-Elementary-items-passed-by-reference/pb9146_slice_into_fixed_length_formal`,
+  `conformance:wiseowl/cases/14.8.2.3.2-Elementary-items-passed-by-reference/pb9146_bit_and_national_slices`,
+  `conformance:wiseowl/cases/9.3.6-Method-invocation/pb9146_slice_universal_evaluated_length`,
+  `conformance:wiseowl/cases/14.8.22@2002-INVOKE-STATEMENT/pb9146_slice_universal_by_name`,
+  `conformance:wiseowl/cases/14.9.4-CALL/pb9146_slice_call_by_name_evaluated_length`,
+  `conformance:wiseowl/cases/9.3.6-Method-invocation/pb9146_slice_method_of_the_objects_class`,
+  `conformance:wiseowl/cases/9.3.6-Method-invocation/pb9146_checking_off_evaluated_length`, `unit:TypedAndUniversalInvokeVerdictsAgreeDriftTests` and the refusals
+  `pb9146-function-slice-of-run-time-length`, `pb9146-invoke-slice-of-run-time-length`, `pb9146-nested-slice-of-other-length`,
+  `pb9146-prototype-slice-of-numeric-into-numeric`, `pb9146-function-slice-into-justified-formal`; for (c)
+  `conformance:wiseowl/cases/9.3.6-Method-invocation/pb8112_slice_into_bit_national_group`,
+  `conformance:cases/14.8.22@2002-INVOKE-STATEMENT/pb8112_slice_into_bit_national_group_by_name`, `pb8112-invoke-slice-into-bit-group-other-length`,
+  `pb9146-bit-slice-of-run-time-length-into-bit-group`; for (d) `conformance:cases/_unassigned/pb2077_refmod_argument_both_lanes`,
+  `conformance:cases/_unassigned/pb480_universal_refmod_evaluated_length`, `conformance:cases/_unassigned/pb3101_activation_lanes_one_relation`,
+  `conformance:cases/_unassigned/pb3128_refmod_any_length_argument`, `conformance:cases/_unassigned/pb3128_refmod_dynamic_length_argument`,
+  `conformance:cases/_unassigned/pb480_universal_any_length_omitted`; for (e) `conformance:wiseowl/cases/14.8.3.3-Elementary-items/pb9146_returning_into_slice`,
+  `conformance:cases/14.8.3-Returning-items/pb8110_returning_into_slice`, `conformance:cases/14.9.23-INVOKE/pb8110_returning_slice_run_time_check` and the refusals
+  `pb8110-invoke-returning-shorter-slice`, `pb8110-call-nested-returning-shorter-slice`, `pb9146-invoke-returning-into-longer-slice`, `pb9146-nested-returning-slice-of-run-time-length`.

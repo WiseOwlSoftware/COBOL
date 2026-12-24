@@ -1378,7 +1378,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         // never located (§2023:14.9.23.4 GR7b, §2023:9.3.6 6)), and the INVOKE raises EC-OO-METHOD when it runs, with the checking on or off.
         BoundInvokeArg Located(BoundInvokeArg bound, ArgumentVerdict verdict, string shown)
         {
-            bound = bound with { OfOtherKind = verdict.OfOtherKind };
+            bound = bound with { OfOtherKind = verdict.OfOtherKind, MatchingLength = verdict.MatchingLength };
             bound = bound with { ConvertedForOtherKind = OtherKindOf(bound, oof) };
             if (verdict.NoMatch is not { } noMatch) return bound with { MatchesExactly = bound.WriteBack || verdict.Exact };
             ctx.Edition.Warning(DiagnosticCatalog.InvokeArgumentNeverMatches,
@@ -1728,8 +1728,8 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             // §2023:14.9.23.3 SR15 — a BY VALUE identifier-5's class, before any conformance question.
             if (byValue && !ByValueClassAdmitted(new BoundFieldOperand(place), argText, $"{verb} \"{methodName}\""))
                 return null;
-            // ⛔ BY REFERENCE: THE UNIVERSAL SWITCH'S TWO RELATIONS, ASKED AT COMPILE TIME (decision PB3098;
-            // OO_DESIGN D6 item 6). A reference-modified operand is the unique data item §2023:8.4.3.3.4 GR5 / GR6
+            // ⛔ BY REFERENCE: THE UNIVERSAL SWITCH'S TWO RELATIONS, ASKED AT COMPILE TIME (OO_DESIGN D6
+            // item 6). A reference-modified operand is the unique data item §2023:8.4.3.3.4 GR5 / GR6
             // create, so it is described as itself (ActivationDescriptions.OfPlace), never as the
             // item it windows, and there is no second comparator for it here.
             if (byReference)
@@ -1748,7 +1748,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                     return null;
                 }
                 return Located(new BoundInvokeArg(formal, place, null, null, WriteBack: true),
-                    verdict with { OfOtherKind = ByReferenceMatchOfOtherKind(place, oof) }, argText);
+                    WithMatchOfOtherKind(verdict, place, oof), argText);
             }
 
             // Effective BY CONTENT (§2023:14.8.2.3.3 / §2023:14.8.2.2 SR2): the ONE activation entry CALL and a function ask too,
@@ -2466,7 +2466,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
     }
 
     /// <summary>⛔ THE TYPED LANE'S VERDICT ON ONE BY REFERENCE ARGUMENT — the universal switch's relations over the
-    /// SAME descriptions (decision PB3098; OO_DESIGN D6 item 6), read at compile time because a typed receiver's descriptions are
+    /// SAME descriptions (OO_DESIGN D6 item 6), read at compile time because a typed receiver's descriptions are
     /// all static. Two answers, under two different rules:
     /// <list type="bullet">
     /// <item><b>Legality</b> (<see cref="ArgumentVerdict.Refusal"/>): §2023:14.9.23.3 SR5c with §2023:14.8.1 asks §2023:14.8.2's
@@ -2507,8 +2507,10 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             // non-match is the refusal; a pair with a group on either side takes §2023:14.8.2.2, which may admit it.
             // The match is asked whatever the legality: a refused pair compiles under --conformance-checking off, and the method
             // it names is still not located (§2023:14.9.23.4 GR7b).
-            return new ArgumentVerdict(
-                WiseOwl.Cobol.Runtime.ArgumentConformance.NonMatchingParameterViolation(a, f, noMatch, clauses), noMatch);
+            // A slice whose length is a run-time value matches or not when the statement runs.
+            int? length = ActivationDescriptions.MatchingLength(a, f, clauses);
+            return new ArgumentVerdict(WiseOwl.Cobol.Runtime.ArgumentConformance.NonMatchingParameterViolation(a, f, noMatch, clauses),
+                length is null ? noMatch : null) { MatchingLength = length };
         }
         if (formal.Item.Pic?.ObjectRef is { Kind: ObjectRefKind.ActiveClass } activeClass)
             return ArgumentVerdict.Refused(OoConformance.ActiveClassFormalMismatch(null, activeClass,
@@ -2589,6 +2591,9 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
     {
         /// <summary>The verdict of a pair that matches, or whose refusal is <paramref name="refusal"/>.</summary>
         public static ArgumentVerdict Refused(string? refusal) => new(refusal, null);
+
+        /// <summary>The length that decides the match when the statement runs (<see cref="BoundInvokeArg.MatchingLength"/>), or null.</summary>
+        public int? MatchingLength { get; init; }
     }
 
     // ── Method-context control flow (deep-dive D8) ──────────────────────────────────────────────────────────

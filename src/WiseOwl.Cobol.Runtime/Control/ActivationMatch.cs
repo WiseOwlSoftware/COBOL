@@ -43,7 +43,7 @@ public static class ActivationMatch
             || ActiveClassValueMatches(value, formal.Factory, receiver));
 
     /// <summary>⛔ THE DESCRIPTION HALF OF ISO §2023:9.3.6 MATCH RULE 3 — the ONE copy both INVOKE lanes ask
-    /// (decision PB3098; OO_DESIGN D6 item 6): the universal switch at run time (<see cref="Matches"/>) and the
+    /// (OO_DESIGN D6 item 6): the universal switch at run time (<see cref="Matches"/>) and the
     /// typed binder at compile time, where every description is static (§2023:14.9.23.4 GR7b) locates the method by §2023:9.3.6
     /// for every INVOKE). Rules 3 a), 3 b), 3 c), 3 d) 1.–3. and 3 e); 3 d) 4./5. is the value half, which
     /// <see cref="Matches"/> asks of the run-time object and the typed lane answers by §2023:14.8.2.3.2 rule 4. Null when
@@ -97,6 +97,19 @@ public static class ActivationMatch
     public static void NoMatchingMethod(string method, string reason) =>
         throw ExceptionState.OoMethodViolation(
             $"INVOKE \"{method}\": no method of that name matches the invocation (ISO §2023:9.3.6 GRL2.6; §2023:14.9.23.4 GR7b): {reason}");
+
+    /// <summary>⛔ THE MATCH OF A REFERENCE-MODIFIED ARGUMENT WHOSE LENGTH IS A RUN-TIME VALUE with a parameter that every method of the name describes alike
+    /// (§2023:9.3.6 match rule 3 e)): it matches when the slice has the <paramref name="matching"/> positions of the parameter, else no method does. Where the methods
+    /// can differ the object's class asks <see cref="MethodInvocation.ForSlice"/>. A pair whose length is unknown at compile time is refused there
+    /// (§2023:14.9.23.3 SR5c), so this runs only for source compiled with the conformance checking off.</summary>
+    [GeneratedCodeCallable]
+    public static void RequireSlice(string method, int positions, int matching)
+    {
+        if (positions != matching) NoMatchingMethod(method, SliceDifference(positions, matching));
+    }
+
+    internal static string SliceDifference(int positions, int matching) =>
+        $"the reference-modified argument has {positions} positions and the formal parameter has {matching}";
 
     /// <summary>ISO §2023:9.3.6 match rule 3 d) 4./5. evaluated on the argument's VALUE: the class "specified in the
     /// invocation" is the class of the object the method is invoked on (§2023:9.3.6: "it is the class of the actual object
