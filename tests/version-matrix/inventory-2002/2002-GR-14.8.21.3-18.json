@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.8.21.3-18",
  "rule-digest": "dbcfeed779c3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InspectBinder.cs#Bind; src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs#Emit; src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs#EmitBody; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InspectBinder.cs#BindPhrases; src/WiseOwl.Cobol.Compiler/Binding/Procedure/OperandIdentification.cs#Identify; src/WiseOwl.Cobol.Compiler/Binding/Bound/ItemIdentification.cs#Freeze; src/WiseOwl.Cobol.Lowering/Emit/OperandCharacters.cs#AsItemCharacters",
  "test-ref": "conformance:cases/14.9.22-INSPECT/pb5119_format3_odo_length",
+ "notes": "§2002:14.8.21.3 GR18 \"A format 3 INSPECT statement is interpreted and executed as though two successive INSPECT statements specifying ...\" Observed at 2002: TALLYING ... REPLACING counted first, on the old content, then replaced with no character replaced twice. Link right: GR-14.9.22.4-19 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

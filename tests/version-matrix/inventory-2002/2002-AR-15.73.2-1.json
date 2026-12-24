@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-AR-15.73.2-1",
  "rule-digest": "9f51c82096cb",
- "test-ref": "conformance:wiseowl/cases/_unassigned/pb248_integer_arg_float_admitted",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#NonIntegralItemReason",
+ "test-ref": "conformance:wiseowl/cases/_unassigned/pb248_integer_arg_float_admitted; conformance:cases/15.73@2002-TEST-DATE-YYYYMMDD-function/2002-AR-15_73_2-1; conformance:cases/15.90.3-Argument-rule/pb248-integer-arg-float-item; conformance:cases/15.90.3-Argument-rule/pb248-integer-arg-float-literal",
+ "notes": "§2002:15.73.2 AR1: \"Argument-1 shall be an integer\". Observed at --std 2002: 20020101.5 is refused with COBOL1627, integers give the derived codes. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (AR-15.90.3-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VII.4.7.4-8",
  "rule-digest": "05b4bb568a7f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#WrittenLength; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#WriteAnyOrg; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#RecordOutsideRange; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#WriteAdvancing; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#RewriteRecordSequential",
  "test-ref": "conformance:cases/9.1.13.7-Logic-error-condition-with-unsuccessful-completion/pb1190_varying_advancing_bounds; conformance:cases/9.1.13.7-Logic-error-condition-with-unsuccessful-completion/pb1168_rs_rewrite_size_gr16",
+ "notes": "§1985:VII.4.7.4 GR8: \"The number of character positions in the record referenced by record-name-1 must not be ...\" Observed at --std 85: WRITE with 7 and with 1 character for bounds 2 to 6 gave 44, wrote nothing and left the record area unchanged. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (GR-14.9.51.4-14, GR-14.9.51.4-15, GR-9.1.13.7-4).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

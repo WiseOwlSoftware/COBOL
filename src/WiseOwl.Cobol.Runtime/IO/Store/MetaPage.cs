@@ -270,13 +270,14 @@ internal sealed record MetaPage(
         attributes = null;
         if (fs.Length == 0) return StoreFormat.Empty;
         var pages = new byte[MetaPages][];
-        for (uint p = 0; p < MetaPages; p++)
+        bool ReadPage(uint page, Span<byte> into)
         {
-            pages[p] = new byte[PageHeader.PageSize];
-            fs.Position = (long)p * PageHeader.PageSize;
-            fs.ReadAtLeast(pages[p], PageHeader.PageSize, throwOnEndOfStream: false);
+            fs.Position = (long)page * PageHeader.PageSize;
+            into[fs.ReadAtLeast(into, PageHeader.PageSize, throwOnEndOfStream: false)..].Clear();
+            return true;
         }
-        if (MetaSlots.Of(pages).Basis(() => HoldsStorePages(fs), out _) is { } state)
+        for (uint p = 0; p < MetaPages; p++) ReadPage(p, pages[p] = new byte[PageHeader.PageSize]);
+        if (MetaSlots.Of(pages).Basis(above => MetaSlots.HoldsWorkAbove(above, fs.Length, ReadPage), out _) is { } state)
         {
             // The message store is no file of §2023:9.1.6's organizations: a keyed OPEN of it is GR10's conflict ('39') and
             // a sequential I-O or EXTEND OPEN of it is the same conflict, never a misread (DESIGN-communication-facility.md §8).
@@ -285,16 +286,6 @@ internal sealed record MetaPage(
             return StoreFormat.Described;
         }
         return pages.Any(p => CarriesMagic(p)) ? StoreFormat.Damaged : StoreFormat.Foreign;
-    }
-
-    /// <summary>Whether any whole page of <paramref name="fs"/> past the meta pages is a store page (<see cref="MetaSlots.IsStorePage"/>).</summary>
-    private static bool HoldsStorePages(Stream fs)
-    {
-        var page = new byte[PageHeader.PageSize];
-        fs.Position = MetaPages * (long)PageHeader.PageSize;
-        for (uint p = MetaPages; fs.ReadAtLeast(page, page.Length, throwOnEndOfStream: false) == page.Length; p++)
-            if (MetaSlots.IsStorePage(page, p)) return true;
-        return false;
     }
 
     /// <summary>The bytes the key descriptors (and the alternate roots) of <paramref name="attributes"/> occupy, measured

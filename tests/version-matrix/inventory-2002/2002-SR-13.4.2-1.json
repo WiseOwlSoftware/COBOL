@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-13.4.2-1",
  "rule-digest": "beb8e06dd183",
- "test-ref": "conformance:cases/13.5-Working-storage-section/pb1308_method_storage_is_local_or_object",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OoDataBinder.cs#BindMethodData",
+ "test-ref": "conformance:cases/13.5-Working-storage-section/pb1308_method_storage_is_local_or_object; conformance:cases/13.5-Working-storage-section/pb1308-method-working-storage-every-edition",
+ "notes": "§2002:13.4.2 SR1: \"The working-storage section may be specified in a function definition or a program definition. Within a ...\" Observed: 3 legal form(s) accepted (wsobj, lsmeth, wsfn), 4 illegal form(s) refused (wsmeth, wsitf, wsitfm, wscls; COBOL1519, COBOL5506).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

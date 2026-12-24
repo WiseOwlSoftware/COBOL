@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-RV-15.80.2-2",
  "rule-digest": "d1fed63a4f40",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/ProgramEmitter.cs#_whenCompiledStamp",
  "test-ref": "conformance:cases/15.99.3-Returned-value-rules/pb120_when_compiled_contained",
+ "notes": "§2002:15.80.2 RV2: \"The returned value is the date and time of compilation of the compilation unit that contains this function\". Observed at --std 2002: a contained program returns the date and time of its compilation unit. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (RV-15.99.3-2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

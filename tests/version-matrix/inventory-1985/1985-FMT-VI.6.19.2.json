@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-FMT-VI.6.19.2",
  "rule-digest": "604910176708",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/MoveBinder.cs#Bind",
  "test-ref": "conformance:cases/14.9.25-MOVE/pb421_move_general_formats",
+ "notes": "§1985:VI.6.19.2: Both formats accepted and run; literal receiver, two senders and two CORRESPONDING receivers rejected.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

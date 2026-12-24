@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-7.2.9.3-1",
  "rule-digest": "856ecae72655",
- "test-ref": "conformance:cases/7.3.11-DEFINE/pb1368_constant_from_compilation_variable; conformance:cases/7.3.13-EVALUATE/pb8018_boolean_variable_in_parentheses",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#ApplyDefine; src/WiseOwl.Cobol.Frontend/Preprocessor/CompilationVariableEvent.cs#DefinitionAt; src/WiseOwl.Cobol.Frontend/Preprocessor/CobolWordsDirectiveProcessor.cs#Literal; src/WiseOwl.Cobol.Compiler/Binding/ConstantOperandEvaluator.cs#BindConstantFrom; src/WiseOwl.Cobol.Frontend/Pipeline/TextStages.cs#Preprocess; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingMatcher.cs#ApplyReplacements",
+ "test-ref": "conformance:cases/7.3.11-DEFINE/pb1368_constant_from_compilation_variable; conformance:cases/7.3.13-EVALUATE/pb8018_boolean_variable_in_parentheses; conformance:cases/7.3.11-DEFINE/pb1368-constant-from-defined-later; conformance:cases/7.3.11-DEFINE/pb7902_define_within_replaced_text",
+ "notes": "§2002:7.2.9.3 GR1: \"In text that follows a DEFINE directive specifying compilation-variable-name-1 without the OFF phrase, compilation-variable-name-1 may be used in the compilation group in any compiler directive where a literal of the category\". Observed at --std 2002: DEFINE variables read in IF, EVALUATE, a boolean expression and CONSTANT FROM, literal comparison by value and by length, and THRU beside THROUGH give the derived output. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (GR-7.3.11.4-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

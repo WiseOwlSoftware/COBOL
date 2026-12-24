@@ -64,14 +64,14 @@ internal enum OperandClasses
 internal sealed record OperandPosition(
     string Statement, string Operand, string Rule, string Requirement, OperandClasses Admits,
     DiagnosticDescriptor Diagnostic, string Rule2002, string Rule2014, string? Rule1985 = null,
-    string? Requirement2002 = null)
+    string? Requirement2002 = null, string? Requirement1985 = null)
 {
     /// <summary>The rule's citation in the edition in force.</summary>
     public string RuleIn(EditionInfo edition) => edition.CiteRule(Rule1985 ?? Rule, Rule, y2002: Rule2002, y2014: Rule2014);
 
     /// <summary>What the rule admits, in the edition in force's words.</summary>
     public string RequirementIn(EditionInfo edition) =>
-        edition.Cite(Requirement, Requirement, y2002: Requirement2002, y2014: Requirement2002);
+        edition.Cite(Requirement1985 ?? Requirement, Requirement, y2002: Requirement2002, y2014: Requirement2002);
 }
 
 /// <summary>⛔ THE REGISTER OF CLASS-CLOSED IDENTIFIER POSITIONS. Every statement
@@ -112,7 +112,7 @@ internal static class OperandPositions
         "a data item of class index or an integer data item",
         OperandClasses.IntegerItem | OperandClasses.IndexDataItem, DiagnosticCatalog.SetIndexAssignmentOperand,
         Rule2002: "§2002:14.8.35.2 SR1", Rule2014: "§2014:14.9.35.2 SR1",
-        Rule1985: "§1985:VI.6.23.3 SR2");
+        Rule1985: "§1985:VI.6.23.3 SR2", Requirement1985: "an index data item or an integer data item");
 
     /// <summary>ISO §2023:14.9.28.3 SR2 first sentence over the varied identifier of the VARYING / AFTER phrase — "Each
     /// identifier shall reference a numeric elementary item described in the data division" (a <c>PIC X</c> induction
@@ -128,7 +128,7 @@ internal static class OperandPositions
         "PERFORM VARYING / AFTER with an index-name FROM", "the varied identifier", "§2023:14.9.28.3 SR5a",
         "an integer data item",
         OperandClasses.IntegerItem, DiagnosticCatalog.PerformVaryingOperandRule, Rule2002: "§2002:14.8.27.2 SR6a", Rule2014: "§2014:14.9.27.2 SR6a",
-        Rule1985: "§1985:VI.6.21.3 SR7a");
+        Rule1985: "§1985:VI.6.21.3 SR8a");
 
     /// <summary>ISO §2023:14.9.51.3 SR14 — WRITE … ADVANCING identifier-2. The brace's OTHER
     /// alternative, integer-1 (SR15 — "positive or zero"), is a literal and is screened beside this row by
@@ -263,8 +263,11 @@ internal static class OperandClassScreen
     {
         switch (op)
         {
-            case BoundOperandError: return false;
+            case BoundOperandError or BoundComputedOperand { Expr: BoundExprError }: return false;   // refused where it was bound
             case BoundFieldOperand { Place: var p }: return Screen(edition, pos, p, text);
+            case BoundComputedOperand { Expr: BoundIndexRef }:   // an index-name is no data item (§2023:13.18.38.3 SR7), so no identifier
+                Report(edition, pos, text, "an index-name, which is not a data item");
+                return false;
             case BoundComputedOperand or BoundNumericLiteral { FunctionValue: true }:
                 if ((FunctionResultClasses(op) & pos.Admits) != 0) return true;
                 Report(edition, pos, text, DescribeFunctionResult(op, edition.Edition));

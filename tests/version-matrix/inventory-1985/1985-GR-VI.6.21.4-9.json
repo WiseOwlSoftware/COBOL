@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.21.4-9",
  "rule-digest": "6d2361e6cefc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ControlFlowEmitter.cs#Count",
  "test-ref": "conformance:cases/VI.6.21@1985-PERFORM-STATEMENT/g85_bf17_03",
+ "notes": "§1985:VI.6.21.4 GR9: After PERFORMs of a range, falling through the same paragraphs passes on to the next statement.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

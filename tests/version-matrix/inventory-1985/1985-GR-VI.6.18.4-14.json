@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.18.4-14",
  "rule-digest": "efbcc1208d25",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InspectBinder.cs#BindPhraseOperands",
  "test-ref": "conformance:cases/VI.6.18@1985-INSPECT-STATEMENT/g85_bf16_01",
+ "notes": "§1985:VI.6.18.4 GR14: ALL, LEADING and FIRST carry over to the following BY phrases.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

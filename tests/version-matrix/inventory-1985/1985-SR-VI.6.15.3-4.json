@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-VI.6.15.3-4",
  "rule-digest": "b8b1767e9869",
- "test-ref": "conformance:cases/14.9.14-EXIT/pb397_sequence_placement_legal; conformance:cases/14.9.17-GO-TO/pb413_go_to_out_of_inline_perform; conformance:cases/14.9.17-GO-TO/pb2610_go_to_before_conditional",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/StatementPosition.cs#RefusedOutOfSequence",
+ "test-ref": "conformance:cases/14.9.14-EXIT/pb397_sequence_placement_legal; conformance:cases/14.9.17-GO-TO/pb413_go_to_out_of_inline_perform; conformance:cases/14.9.17-GO-TO/pb2610_go_to_before_conditional; conformance:cases/VI.6.15@1985-GO-TO-STATEMENT/r85-go-to-before-another-statement",
+ "notes": "§1985:VI.6.15.3 SR4: GO TO followed by an imperative statement in the sequence is rejected. GO TO Q1 IF ... is accepted, since IF is conditional and not part of an imperative sequence (as in suite test pb2610_go_to_before_conditional).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

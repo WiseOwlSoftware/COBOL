@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-VI.4.5.3-12",
  "rule-digest": "e43248ea6e43",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Currency.cs#SwitchBindCurrency; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Currency.cs#CurrencyOperandOf; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Literals.cs#LiteralCharsOf",
  "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb791-currency-figurative-literal-7-bare",
+ "notes": "§1985:VI.4.5.3 SR12: \"Literal-6 must not be a figurative constant.\" Observed at --std 85: HIGH-VALUE, QUOTE, a symbolic-character and ALL refused. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (SR-12.3.7.3-18).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

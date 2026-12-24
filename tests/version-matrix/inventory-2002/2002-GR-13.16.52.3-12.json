@@ -1,8 +1,10 @@
 {
  "rule-id": "2002-GR-13.16.52.3-12",
  "rule-digest": "1ff1d7420de4",
- "test-ref": "conformance:cases/13.8.6.2.3-Report-Items/pb882_report_sum_counter_identity",
- "notes": "retired-witness: conformance:cases/13.8.6.2.3-Report-Items/pb882_report_sum_counter_identity (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form)",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#SetSumImage",
+ "test-ref": "conformance:cases/13.8.6.2.3-Report-Items/pb882_report_sum_counter_identity; conformance:cases/13.16.52@2002-SUM-CLAUSE/2002-GR-13_16_52_3-12",
+ "notes": "§2002:13.16.52.3 GR12: \"It is permissible for procedure division statements to alter the content of sum counters.\" Observed: MOVE 500 TO and ADD 1 TO sum counters, then TERMINATE prints and rolls forward the changed values; also from a contained program. retired-witness: conformance:cases/13.8.6.2.3-Report-Items/pb882_report_sum_counter_identity (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -286,7 +286,7 @@ leaves CODE-X and the FILLER alone
 ## Proven by
 
 <!-- generated:proven-by -->
-22 conformance-suite test(s) name a rule of this entry in their header:
+26 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.25-MOVE/pb421_move_general_formats`
 - `conformance-suite/cases/14.9.25-MOVE/pb6096-move-corr-two-receivers`
@@ -310,4 +310,8 @@ leaves CODE-X and the FILLER alone
 - `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/pb6711-move-of-a-switch-mnemonic-name-85`
 - `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/pb7030_move_corresponding_85`
 - `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/pb9161_numeric_edited_content_copied_85`
+- `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/r85-move-of-an-index-data-item`
+- `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/r85-move-to-figurative-literal`
+- `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/r85-move-to-nonnumeric-literal`
+- `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/r85-move-to-numeric-literal`
 <!-- /generated:proven-by -->

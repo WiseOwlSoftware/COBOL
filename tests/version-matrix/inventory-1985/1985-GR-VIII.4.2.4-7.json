@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VIII.4.2.4-7",
  "rule-digest": "a86ce0c1b4a9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/OpenCloseEmitter.cs#EmitClose",
  "test-ref": "conformance:cases/VIII.4.2@1985-CLOSE-STATEMENT/g85_bf18_05",
+ "notes": "§1985:VIII.4.2.4 GR7: \"If more than one file-name-1 is specified in a CLOSE statement, the result of ...\" Observed at --std 85: CLOSE SE RA SE closed the first two and gave 42 and one USE call for the third. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (GR-14.9.6.4-10).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

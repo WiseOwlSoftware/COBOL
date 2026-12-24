@@ -1,7 +1,10 @@
 {
  "rule-id": "1989-RV-A.2.35.4-3",
  "rule-digest": "8ad47c1964fd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#Random",
  "test-ref": "conformance:cases/A.2.35@1985-RANDOM-FUNCTION/g85_f39_01",
+ "notes": "§1989:A.2.35.4 RV3 \"The implementor will specify the subset of the domain of argument-1 values that will ...\" Documented in docs/conformance/7/DOC-A.1-145.md (0 to 2147483647, 0 to 65535 measured); 0, 1, 2, 3, 32766, 32767, 32768 gave distinct values. Link right: the linked rule has the same effect on a 1985 program.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

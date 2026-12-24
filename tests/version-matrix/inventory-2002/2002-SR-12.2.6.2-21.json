@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-12.2.6.2-21",
  "rule-digest": "222ee8d0051f",
- "test-ref": "conformance:cases/12.3.6-OBJECT-COMPUTER/pb64t1_locale_declare; conformance:cases/12.3.7-SPECIAL-NAMES/l1c30_alphabet_named_locale_format_order",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Alphabets.cs#AlphabetBind; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.cs#BindSpecialNames; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Locales.cs#ResolveLocaleName",
+ "test-ref": "conformance:cases/12.3.6-OBJECT-COMPUTER/pb64t1_locale_declare; conformance:cases/12.3.7-SPECIAL-NAMES/l1c30_alphabet_named_locale_format_order; conformance:cases/12.3.7-SPECIAL-NAMES/pb64t1-alphabet-locale-name-undeclared",
+ "notes": "§2002:12.2.6.2 SR21: \"Locale-name-2 shall be a locale-name defined by the LOCALE clause\". Observed at --std 2002: an undeclared locale is refused with COBOL1664. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (SR-12.3.7.3-24).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

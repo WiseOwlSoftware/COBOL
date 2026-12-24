@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-FMT-XIII.4.3.2",
  "rule-digest": "990662132714",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#generateStatement; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportGroupReference; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#BindGenerate; src/WiseOwl.Cobol.Compiler/Binding/ReportGroupResolution.cs#Resolve",
  "test-ref": "conformance:cases/14.9.16-GENERATE/l1c12_generate_detail_and_summary; conformance:cases/XIII.4.3@1985-GENERATE-STATEMENT/pb5775-generate-homonym-85",
+ "notes": "§1985:XIII.4.3.2 general format. Observed at 85: GENERATE data-name [OF|IN report] and report-name accepted, two operands refused. The named suite cases were run at 85 and pass. The code location is that of the linked rule (FMT-14.9.16.2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

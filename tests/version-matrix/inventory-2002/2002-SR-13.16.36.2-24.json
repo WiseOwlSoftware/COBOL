@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-13.16.36.2-24",
  "rule-digest": "0141878b947c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#ReportOccursOf",
  "test-ref": "conformance:cases/13.15-Report-group-description/pb565_report_repeating_entry",
+ "notes": "§2002:13.16.36.2 SR24: \"A report group description entry that contains an OCCURS clause with a DEPENDING phrase may be ...\" Observed: 2 legal form(s) accepted (odosub, odonext01), 2 illegal form(s) refused (odofollow, odofollow2; COBOL2021).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

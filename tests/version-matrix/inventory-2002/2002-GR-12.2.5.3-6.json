@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-12.2.5.3-6",
  "rule-digest": "f4688f53852b",
- "test-ref": "conformance:cases/12.3.5-SOURCE-COMPUTER/pb78_object_computer_optional_name",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Globalization/CharacterClassification.cs#None; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.cs#BindSpecialNames",
+ "test-ref": "conformance:cases/12.3.5-SOURCE-COMPUTER/pb78_object_computer_optional_name; conformance:cases/12.2.5@2002-OBJECT-COMPUTER-PARAGRAPH/2002-GR-12_2_5_3-6",
+ "notes": "§2002:12.2.5.3 GR6: \"When the CHARACTER CLASSIFICATION clause is not specified and the source unit is not contained within a source unit for which a CHARACTER CLASSIFICATION clause is specified, the initial character classifications are the character\". Observed at --std 2002: without the clause a space is alphabetic, the native classification. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (GR-12.3.6.4-6).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.8.27.3-6",
  "rule-digest": "cd31cd0f85a7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/PerformBinder.cs#BindPerform; src/WiseOwl.Cobol.Lowering/Verbs/ControlFlowEmitter.cs#EmitOutOfLinePerform; src/WiseOwl.Cobol.Lowering/Verbs/ControlFlowEmitter.cs#Loop",
  "test-ref": "conformance:cases/14.9.28-PERFORM/pb440_perform_empty_range_2002",
+ "notes": "§2002:14.8.27.3 GR6 \"A PERFORM statement without times-phrase, until-phrase, or varying-phrase is the basic PERFORM statement. The specified set ...\" Observed at 2002: basic PERFORM ran once in line, out of line, over a THRU range and over an empty paragraph. Link right: GR-14.9.28.4-8 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

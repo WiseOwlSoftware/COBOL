@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-IX.4.3.4-1",
  "rule-digest": "54fedf2c67d0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Delete",
  "test-ref": "conformance:cases/IX.4.3@1985-DELETE-STATEMENT/g85_bf30_04",
+ "notes": "§1985:IX.4.3.4 GR1: DELETE with the file open for output, or not open: 49. The code location is that of the linked rule (GR-14.9.10.4-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-13.16.37.3-3",
  "rule-digest": "971f3913ad24",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportDescriptionBinder.cs#BindReportDescriptionClauses",
  "test-ref": "conformance:cases/13.18.39-PAGE/l1c20_page_clause_defaults",
+ "notes": "§2002:13.16.37.3 GR3: \"If integer-1 is specified and any of the following phrases is omitted, a default value for ...\" Observed: Defaults with HEADING, LAST CONTROL HEADING, LAST DETAIL and FOOTING left out in turn, and with only PAGE LIMIT: control heading and footing move with LAST DETAIL, FOOTING or the page limit as listed.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

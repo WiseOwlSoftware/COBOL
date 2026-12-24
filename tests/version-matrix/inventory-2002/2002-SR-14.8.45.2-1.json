@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-14.8.45.2-1",
  "rule-digest": "8ac9d604bb80",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs#DeclCollectSection; src/WiseOwl.Cobol.Compiler/Binding/Procedure/StatementBinder.cs#BindStatementCore",
  "test-ref": "conformance:cases/14.9.49-USE/pb361-use-outside-declaratives",
+ "notes": "§2002:14.8.45.2 SR1 \"A USE statement, when present, shall immediately follow a section header in the declaratives portion of ...\" Observed at 2002: USE in a paragraph, with a second statement in its sentence, missing or outside declaratives is refused (COBOL0897, COBOL2377); a section of USE alone compiles. Link right: SR-14.9.49.3-1 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

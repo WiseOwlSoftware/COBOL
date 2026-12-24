@@ -123,7 +123,7 @@ internal sealed partial class OoBinder
         return invoke with
         {
             Invocation = new(Met(WiseOwl.Cobol.Runtime.MethodInvocation.ElementaryKind), Met(WiseOwl.Cobol.Runtime.MethodInvocation.GroupKind),
-                m.ReturningVaries && invoke.Returning is { } receiving ? ActivationDescriptions.OfPlace(receiving, host.OoClasses, ctx.Edition.Edition) : null, invoke.NoMatch),
+                m.ReturningVaries && invoke.Returning is { } receiving ? ActivationDescriptions.OfPlace(receiving, host.OoClasses) : null, invoke.NoMatch),
             Args = [.. args.Select(a => a.NoMatch is null ? a : a with { NoMatch = null, Formal = a.ConvertedForOtherKind ?? a.Formal, ConvertedForOtherKind = null })],
             InvocationNoMatch = null,
         };
@@ -137,9 +137,11 @@ internal sealed partial class OoBinder
     }
 
     /// <summary><paramref name="invoke"/> of a property method, whose temporary has the description of the method's parameter or returning item (§2023:8.4.3.9.4 GR1, GR2), with what it
-    /// tells the class of the object: each argument is of its own parameter's kind, and passed by reference meets no other.</summary>
+    /// tells the class of the object: each argument is of its own parameter's kind, and passed by reference meets no other. A property of an interface is
+    /// reached through the interface that presents its method, as the method of an INVOKE is.</summary>
     private BoundInvoke WithAccessorInvocation(OoPendingPropertyOp op, BoundInvoke invoke)
     {
+        invoke = invoke with { ReceiverInterface = op.Interface };
         if (!ResolvesByMatch) return invoke;
         invoke = WithInvocation(invoke with { Args = invoke.Args?.Select(a => a with { MatchesExactly = true }).ToList() }, invoke.Method!, invoke.Args?.Count ?? 0);
         if (op.Interface is { } presenting) WarnOfImplementers($"object property '{op.PropName}' OF '{op.ReceiverName}'", invoke, presenting);
@@ -151,8 +153,8 @@ internal sealed partial class OoBinder
     /// length is a run-time value exactly at one length.</summary>
     private ArgumentVerdict WithMatchOfOtherKind(ArgumentVerdict verdict, Place argument, OoFormal formal)
     {
-        if (!_resolvedByObject || ActivationDescriptions.OfOtherKind(formal, ctx.Edition.Edition) is not { } other
-            || ActivationDescriptions.OfPlace(argument, host.OoClasses, ctx.Edition.Edition) is not { } a) return verdict;
+        if (!_resolvedByObject || ActivationDescriptions.OfOtherKind(formal) is not { } other
+            || ActivationDescriptions.OfPlace(argument, host.OoClasses) is not { } a) return verdict;
         var clauses = ConformanceChapter.Of(ctx.Edition.Edition);
         if (WiseOwl.Cobol.Runtime.ActivationMatch.MatchViolation(a, other, clauses) is null) return verdict with { OfOtherKind = MethodMatch.Exact };
         return ActivationDescriptions.MatchingLength(a, other, clauses) is { } length

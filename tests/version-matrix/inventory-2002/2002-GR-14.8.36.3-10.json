@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.8.36.3-10",
  "rule-digest": "7f9906a2a019",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#SortRange; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitSort",
  "test-ref": "conformance:cases/14.6.3-Explicit-and-implicit-transfers-of-control/pb3511_implicit_goback_sort_input_procedure; conformance:cases/14.6.3-Explicit-and-implicit-transfers-of-control/pb3511_sort_merge_procedure_ends_at_last_paragraph; conformance:cases/14.6.3-Explicit-and-implicit-transfers-of-control/pb3511_implicit_goback_sort_merge_called_program",
+ "notes": "§2002:14.8.36.3 GR10 \"If an input procedure is specified, control is passed to the input procedure before the file ...\" Observed at 2002: the input procedure's released records were sorted when it ended. Link right: GR-14.9.40.4-11 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

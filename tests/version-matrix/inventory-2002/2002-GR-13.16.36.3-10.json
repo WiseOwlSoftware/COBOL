@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-13.16.36.3-10",
  "rule-digest": "c6663d822505",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#BindReportEntries; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#ReportOccursOf",
  "test-ref": "conformance:cases/13.15-Report-group-description/pb565_report_vertical_repetition; conformance:cases/13.15-Report-group-description/pb565_report_repeating_entry",
+ "notes": "§2002:13.16.36.3 GR10: \"If the OCCURS clause is written without any of the optional phrases, it causes the entry ...\" Observed: Repetition of a relative COLUMN, of a group of relative COLUMNs below a LINE, of a relative LINE and of a group of two relative LINEs, each as if written out.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

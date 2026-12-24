@@ -24,12 +24,13 @@ internal sealed class EcBinder(BinderContext ctx)
 {
     /// <summary>Configure the EC bind context (called per bound unit — <see cref="BinderDriver"/> for program
     /// units, the OO bind half for class rosters):
-    /// the compilation group's TurnState, its position-ruled directive sites (§2023:7.3.25.3 SR5 and its PUSH/POP
+    /// the compilation group's checking, its position-ruled directive sites (§2023:7.3.25.3 SR5 and its PUSH/POP
     /// siblings) and this unit's PROGRAM-ID name (the §2023:15.30.3 RV2 location element).</summary>
-    public void ConfigureEc(TurnState turn, IReadOnlyList<Frontend.Preprocessor.DirectiveSite> sites,
+    public void ConfigureEc(GroupChecking checking, IReadOnlyList<Frontend.Preprocessor.DirectiveSite> sites,
         string programName)
     {
-        ctx.EcState.Turn = turn;
+        ctx.EcState.Group = checking;
+        ctx.EcState.Turn = checking.Directives;
         ctx.EcState.DirectiveSites = sites;
         ctx.EcState.ProgramName = programName;
     }

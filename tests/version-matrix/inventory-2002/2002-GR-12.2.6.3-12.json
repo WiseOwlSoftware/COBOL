@@ -1,8 +1,10 @@
 {
  "rule-id": "2002-GR-12.2.6.3-12",
  "rule-digest": "59771e7c597f",
- "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb976_class_for_phrase_rules; conformance:cases/8.3.3.6-Figurative-constant-values/pb110_symbolic_and_class_in_2002",
- "notes": "retired-witness: conformance:cases/8.3.3.6-Figurative-constant-values/pb110_symbolic_and_class_in (pb110_symbolic_and_class_in runs only at 2023; its 2002 twin pb110_symbolic_and_class_in_2002 (accepted at 2002, the same rules) is the row's own-edition witness (kb/Work PB7511))",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/CollatingModel.cs#CodedCharacterSet; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Classes.cs#SwitchBindClass; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Literals.cs#LiteralPhraseOperand",
+ "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb976_class_for_phrase_rules; conformance:cases/8.3.3.6-Figurative-constant-values/pb110_symbolic_and_class_in_2002; conformance:cases/12.3.7-SPECIAL-NAMES/pb110-class-ordinal-range; conformance:cases/12.3.7-SPECIAL-NAMES/suite14_class_clause_for_phrase",
+ "notes": "§2002:12.2.6.3 GR12: \"The CLASS clause provides a means for relating a name to the specified set of characters listed in that clause\". Observed at --std 2002: classes by literal, ordinal, THRU and IN alphabet hold exactly the listed characters. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (GR-12.3.7.4-12). retired-witness: conformance:cases/8.3.3.6-Figurative-constant-values/pb110_symbolic_and_class_in (pb110_symbolic_and_class_in runs only at 2023; its 2002 twin pb110_symbolic_and_class_in_2002 (accepted at 2002, the same rules) is the row's own-edition witness (kb/Work PB7511))",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

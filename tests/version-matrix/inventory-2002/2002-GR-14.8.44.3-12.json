@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.8.44.3-12",
  "rule-digest": "4faf908abfc8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#EmitUnstring",
  "test-ref": "conformance:cases/14.9.48-UNSTRING/pb979_unstring_receiver_size",
+ "notes": "§2002:14.8.44.3 GR12 \"The initialization of the contents of the data items associated with the POINTER phrase or the ...\" Observed at 2002: the tally went on from the user's 5 and the pointer from the user's 4. Link right: GR-14.9.48.4-12 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,8 +1,10 @@
 {
  "rule-id": "2002-GR-13.16.33.3-6",
  "rule-digest": "b9b54a2483a7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentLine",
  "test-ref": "conformance:cases/13.18.35-LINE/pb484_report_line_placement",
- "notes": "retired-witness: conformance:cases/13.18.35-LINE/pb484_report_line_placement (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form)",
+ "notes": "§2002:13.16.33.3 GR6: \"When the first line number of the report group has been calculated, the report's LINE-COUNTER is ...\" Observed: First lines of absolute, relative, NEXT PAGE and first-on-page groups stand on the calculated line and LINE-COUNTER shows it. retired-witness: conformance:cases/13.18.35-LINE/pb484_report_line_placement (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

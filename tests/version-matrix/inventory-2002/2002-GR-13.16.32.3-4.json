@@ -1,8 +1,10 @@
 {
  "rule-id": "2002-GR-13.16.32.3-4",
  "rule-digest": "8ad74b59f9c6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs",
  "test-ref": "conformance:cases/13.18.34-LINAGE/pb523_linage_margins_on_the_medium_85",
- "notes": "retired-witness: conformance:cases/13.18.34-LINAGE/pb523_linage_margins_on_the_medium_85 (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form)",
+ "notes": "§2002:13.16.32.3 GR4: \"Integer-3 or the value of the data item referenced by data-name-3 specifies the number of lines ...\" Observed: TOP 2 and TOP 1, literal and data item: that many lines before each page body. retired-witness: conformance:cases/13.18.34-LINAGE/pb523_linage_margins_on_the_medium_85 (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VIII.4.6.4-2",
  "rule-digest": "031c038ee19a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#PrevOpWasSuccessfulRead; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#ReadSucceeded; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Rewrite; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#Rewrite; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Rewrite; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Status; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#Delete; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Delete",
  "test-ref": "conformance:cases/VIII.4.6@1985-REWRITE-STATEMENT/g85_f24_03",
+ "notes": "§1985:VIII.4.6.4 GR2: \"For files in the sequential access mode, the last input-output statement executed for the ...\" Observed at --std 85: sequential REWRITE replaced the record just read even with the key item changed; after an at-end READ it gave 43. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (GR-14.9.35.4-5, GR-9.1.13.7-3).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

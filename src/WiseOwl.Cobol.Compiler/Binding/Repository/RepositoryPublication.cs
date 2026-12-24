@@ -40,7 +40,7 @@ internal static class RepositoryPublication
         foreach (var unit in entryUnits) unit.Record = RepositoryCodec.Of(unit, binders.Of(unit).Data);
         foreach (var cls in classes.Where(c => expansions.EmittedHere(c.Symbol.ClrName)))
             cls.Record = RepositoryCodec.Of(cls, binders.ObjectOf(cls).Data, expansions.Of(cls.Symbol.ClrName)?.Identity,
-                edition.RepositoryDefinitions && !cls.Symbol.IsFinal && sources.ExpansionOf(cls.Symbol) is null
+                edition.RepositoryDefinitions && !cls.Symbol.IsFinal
                     ? CarriedDefinitions.OfClass(sources.Of(cls.Symbol), table, elements, inputs, edition) : null);
         return table.Interfaces.Where(i => expansions.EmittedHere(i.ClrName))
             .ToDictionary(i => i, i => RepositoryCodec.Of(i, binders.Interfaces[i], expansions.Of(i.ClrName)?.Identity));

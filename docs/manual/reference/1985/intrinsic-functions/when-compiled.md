@@ -63,6 +63,10 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
 - **D-UTC-OFFSET** (determination): CURRENT-DATE / WHEN-COMPILED UTC-offset positions 17–21 — the TRUE offset is reported, out of the rule's stated range when the host is ([§2023:15.21.3 RV1](../../../../standard/2023/clause-15/#15-21-3-rv1) / [§2023:15.99.3 RV1](../../../../standard/2023/clause-15/#15-99-3-rv1); documented per…
+
+These rules of the entry are documented as not supported (the traceability inventory records why):
+
+- [§1989:A.2.46.3 RV1](../../../../standard/1985/amendment-1/#a-2-46-3-rv1)
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->

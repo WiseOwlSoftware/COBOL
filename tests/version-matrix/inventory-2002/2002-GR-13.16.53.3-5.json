@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-13.16.53.3-5",
  "rule-digest": "2fdafbe898d3",
- "test-ref": "conformance:cases/13.18.55-SYNCHRONIZED/l1_sync_size_unchanged",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs",
+ "test-ref": "conformance:cases/13.18.55-SYNCHRONIZED/l1_sync_size_unchanged; conformance:cases/13.16.53@2002-SYNCHRONIZED-CLAUSE/g2syn01_sync_cd_ws_ls_file_layout",
+ "notes": "§2002:13.16.53.3 GR5: \"Any adjustment in storage position resulting from the SYNCHRONIZED clause does not affect the size of ...\" Observed: BYTE-LENGTH of COMP, BINARY-LONG, FLOAT-LONG, DISPLAY and PACKED-DECIMAL items with SYNC is that of the item without it.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

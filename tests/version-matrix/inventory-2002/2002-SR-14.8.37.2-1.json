@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-14.8.37.2-1",
  "rule-digest": "0693044bde66",
- "test-ref": "conformance:cases/9.1.13.5-Invalid-key-condition-with-unsuccessful-completion/pb352_start_sequential_first_last",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindStart",
+ "test-ref": "conformance:cases/9.1.13.5-Invalid-key-condition-with-unsuccessful-completion/pb352_start_sequential_first_last; conformance:cases/14.9.27-OPEN/pb325-start-random-access",
+ "notes": "§2002:14.8.37.2 SR1 \"The access mode of the file referenced by file-name-1 shall be either sequential or dynamic.\" Observed at 2002: START of a random access file is refused COBOL0862. Link right: SR-14.9.41.3-1 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

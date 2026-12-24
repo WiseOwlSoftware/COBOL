@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.11.4-4",
  "rule-digest": "990067189ee7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#EmitDivide",
  "test-ref": "conformance:cases/VI.6.11@1985-DIVIDE-STATEMENT/g85_bf14_04; conformance:cases/14.7.7-Arithmetic-statements/pb5386_arith_receiver_identified_at_store",
+ "notes": "§1985:VI.6.11.4 GR4: Quotient, then remainder; the remainder's subscript is evaluated after the quotient is stored (DIVIDE 7 INTO 38 GIVING I REMAINDER D(I)).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

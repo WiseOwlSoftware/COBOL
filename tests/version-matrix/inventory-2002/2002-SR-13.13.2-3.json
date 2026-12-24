@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-13.13.2-3",
  "rule-digest": "acd0bca7353d",
- "test-ref": "conformance:cases/13.15-Report-group-description/pb485-level-66-report-group",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Validation/LevelNumberPass.cs",
+ "test-ref": "conformance:cases/13.15-Report-group-description/pb485-level-66-report-group; conformance:cases/13.13@2002-REPORT-GROUP-DESCRIPTION-ENTRY/2002-SR-13_13_2-3",
+ "notes": "§2002:13.13.2 SR3: \"Level-number shall be any integer from 1 through 49.\" Observed: 2 legal form(s) accepted (lv49, lv2), 6 illegal form(s) refused (lv50, lv77, lv66, lv00, lv01, lv88; COBOL1746, COBOL2247).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

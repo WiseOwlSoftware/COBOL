@@ -472,7 +472,7 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
             || first[0].useStatement() is not { } use)
         {
             ctx.Edition.Error(DiagnosticCatalog.DeclarativeUseRule, $"declarative section '{name}': the first sentence shall consist "
-                + "of a single USE statement (ISO §2023:14.3 / §2023:14.9.49.3 SR1)");
+                + $"of a single USE statement ({ctx.Edition.Edition.CiteRule("§1985:VII.4.6.3 SR1", "§2023:14.9.49.3 SR1", y2002: "§2002:14.8.45.2 SR1", y2014: "§2014:14.9.45.2 SR1")})");
             _nonDebuggingDeclarativeSeen = true;
         }
         else if (use.DEBUGGING() is not null)

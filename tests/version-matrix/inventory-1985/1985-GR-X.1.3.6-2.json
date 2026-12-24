@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-X.1.3.6-2",
  "rule-digest": "dd06eb26f1ff",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#BindUnitData; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs; src/WiseOwl.Cobol.Compiler/Binding/LinkageBinder.cs#CallBindExternalAndGlobal",
  "test-ref": "conformance:cases/8.6.7-Sharing-data-items/l1c31_global_indirect_container",
+ "notes": "§1985:X.1.3.6 GR2: \"If a program is contained within another program, both programs may refer to data possessing the global attribute either in the containing ...\" Observed at --std 85: a program two levels down read and changed the global item of the outermost program. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (GR-8.6.7-2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

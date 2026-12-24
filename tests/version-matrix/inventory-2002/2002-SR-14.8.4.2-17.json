@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-14.8.4.2-17",
  "rule-digest": "bfd2e28b6b90",
- "test-ref": "conformance:cases/14.9.4-CALL/pb238_call_sr20_object_property; conformance:cases/14.9.4-CALL/pb131_gr9_formal_mode",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ObjectPropertyResolver.cs#IsObjectPropertyReference; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CallBinder.cs#ReportOmittedContent",
+ "test-ref": "conformance:cases/14.9.4-CALL/pb238_call_sr20_object_property; conformance:cases/14.9.4-CALL/pb131_gr9_formal_mode; conformance:cases/14.9.4-CALL/pb7984-call-page-counter-without-content; conformance:cases/14.9.4-CALL/pb7984-call-sum-counter-without-content; conformance:cases/14.9.4-CALL/pb7984-call-factory-data-without-content; conformance:cases/14.9.4-CALL/pb7984-call-instance-data-without-content",
+ "notes": "§2002:14.8.4.2 SR17 \"BY CONTENT shall not be omitted when identifier-4 is an identifier that is permitted as a ...\" Observed at 2002: an item with no phrase went by reference, BY CONTENT by content; expressions, literals, functions and (N) went by content with no phrase. Link right: SR-14.9.4.3-20 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

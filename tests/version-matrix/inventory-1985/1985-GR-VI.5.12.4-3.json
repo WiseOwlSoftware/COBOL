@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.5.12.4-3",
  "rule-digest": "91faed19c1f7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs",
  "test-ref": "conformance:cases/VI.5.12@1985-SIGN-CLAUSE/g85_bf11_06",
+ "notes": "§1985:VI.5.12.4 GR3: \"If a SIGN clause is specified in an elementary numeric data description entry subordinate to a group item for which a SIGN clause is ...\" Observed at --std 85: the elementary LEADING SEPARATE and TRAILING replace the group clause. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (GR-13.18.52.4-3).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

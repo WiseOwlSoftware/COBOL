@@ -247,6 +247,7 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 - **DOC-A.1-146** (Annex A.1, implementor-defined): RECORD clause — the calculations to derive the size of records on the storage medium
 - **DOC-A.1-150** (Annex A.1, implementor-defined): RECORD DELIMITER clause — feature-name-1 and the method associated with it
 - **DRV-1985-GR-VII.1.3.3-p1** (signed derivation): unpopulatable-antecedent
+- **DRV-1985-GR-VII.3.3.3-3** (signed derivation): unpopulatable-antecedent
 - **DRV-1985-GR-VII.4.3.4-22** (signed derivation): unpopulatable-antecedent
 - **DRV-1985-GR-XIII.4.5.4-15** (signed derivation): unpopulatable-antecedent
 - **DRV-1985-GR-XIII.4.5.4-9** (signed derivation): unpopulatable-antecedent

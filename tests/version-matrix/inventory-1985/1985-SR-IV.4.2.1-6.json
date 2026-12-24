@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-IV.4.2.1-6",
  "rule-digest": "76e902004c6b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingOperandReader.cs#ReadOperand",
  "test-ref": "conformance:cases/IV.4.2@1985-LANGUAGE-STRUCTURE/g85_f03_01; conformance:cases/8.3.5-Separators/pb6962-closing-delimiter-glued-comma; conformance:cases/8.3.5-Separators/pb6962-closing-delimiter-glued-semicolon",
+ "notes": "§1985:IV.4.2.1 SR6: \"Pseudo-text delimiters are separators. An opening pseudo-text delimiter must be immediately preceded by a space; a closing pseudo-text ...\" Observed at --std 85: missing space before the opening, missing separator after the closing and unbalanced delimiters are refused. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (SR-8.3.5-6).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

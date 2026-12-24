@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-XIII.3.8.4-4",
  "rule-digest": "1c371d89db86",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportLayoutScreens.cs#ScreenReportGroupLines; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportPageGeometry.cs#RelativeFirstLineFloor; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportPageGeometry.cs#GroupLimits; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportPageGeometry.cs#MinimumLastLine",
  "test-ref": "conformance:cases/13.18.35-LINE/pb484_report_line_placement; conformance:cases/13.18.35-LINE/pb1270_report_page_region_boundaries",
+ "notes": "§1985:XIII.3.8.4 GR4 \"The presentation rules for each type of report group are specified in ...\". Observed at 85: the independent whole-report model rw.py (560 random 1985 reports, printed lines, counters after each GENERATE and USE trace compared) agrees with the program: a reference to the presentation rules; all five group kinds follow them. The named suite cases were run at 85 and pass. The code location is that of the linked rule (GR-13.18.39.4-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

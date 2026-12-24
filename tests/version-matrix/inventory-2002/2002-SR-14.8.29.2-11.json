@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-14.8.29.2-11",
  "rule-digest": "68275fab65f9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#readKey; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindRead; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#ScreenKeyOperandShape",
  "test-ref": "conformance:cases/14.9.30-READ/pb331_read_lock_brackets; conformance:cases/12.4.5.6-ALTERNATE-RECORD-KEY/pb1099_record_key_source",
+ "notes": "§2002:14.8.29.2 SR11 \"Data-name-1 or record-key-name-1 may be qualified.\" Observed at 2002: KEY A OF F and A OF R2 compile and select the file's own key. Link right: SR-14.9.30.3-12 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

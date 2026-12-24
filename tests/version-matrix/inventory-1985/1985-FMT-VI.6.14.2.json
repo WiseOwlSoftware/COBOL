@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-FMT-VI.6.14.2",
  "rule-digest": "8dfb34b8d2fa",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#exitStatement",
  "test-ref": "conformance:cases/VI.6.14@1985-EXIT-STATEMENT/g85_f13_02",
+ "notes": "§1985:VI.6.14.2: The format is the bare word EXIT. EXIT alone in its paragraph accepted, EXIT PARAGRAPH rejected.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

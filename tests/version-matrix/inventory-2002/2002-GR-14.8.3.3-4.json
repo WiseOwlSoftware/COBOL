@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.8.3.3-4",
  "rule-digest": "2c95506613d4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/PtrEmitter.cs#EmitAllocate",
  "test-ref": "conformance:cases/14.9.3-ALLOCATE/allocate_initialized; conformance:cases/14.9.3-ALLOCATE/pb231_based_bit_leaf; conformance:cases/14.9.3-ALLOCATE/pb231_based_national_leaf; conformance:cases/14.9.3-ALLOCATE/pb231_based_pointer_leaf; conformance:cases/14.9.3-ALLOCATE/pointer_alloc",
+ "notes": "§2002:14.8.3.3 GR4 \"If the specified amount of storage is available for allocation, it shall be obtained and: a) ...\" Observed at 2002: RETURNING took the address, ADDRESS OF the based item equalled it, a second ALLOCATE gave new storage. Link right: GR-14.9.3.4-4 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,
