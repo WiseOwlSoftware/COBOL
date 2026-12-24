@@ -232,17 +232,18 @@ internal static class LevelNumberRules
                 + $"neither unnamed nor FILLER ({edition.CiteRule("§1985:VI.5.3.2", "§2023:13.16.2 format 2, §2023:13.18.45.2, §2023:13.18.33.4 GR2b",
                     "§2002:13.14.1 format 2, §2002:13.16.43.1, §2002:13.16.31.3 GR2b", "§2014:13.16.1 format 2, §2014:13.18.45.1, §2014:13.18.33.3 GR2b")})",
             88 when isFiller =>
-                "a condition-name entry names a condition-name — `88 condition-name-1 value-clause .` or "
-                + "`88 [condition-name-2] value-clause .` — and carries no entry-name clause, so FILLER, the "
-                + "entry-name clause's filler format, is not a name either format admits "
+                "a condition-name entry names a condition-name — `88 condition-name-1 value-clause .`" + edition.Choose(
+                    " — so FILLER is not a name the format admits ",
+                    " or `88 [condition-name-2] value-clause .` — and carries no entry-name clause, so FILLER, the "
+                    + "entry-name clause's filler format, is not a name either format admits ")
                 + $"({edition.CiteRule("§1985:VI.5.3.2", "§2023:13.16.2 formats 3 and 4, §2023:13.18.20.2 format 3, §2023:13.16.3 SR24",
                     "§2002:13.14.1 formats 3 and 4, §2002:13.16.18.1 format 3, §2002:13.14.2 SR22",
                     "§2014:13.16.1 formats 3 and 4, §2014:13.18.20.1 format 3, §2014:13.16.2 SR24")})",
             88 when name is null && ContentValidationEntry.PhraseOf(entry) is null =>   // format 4 brackets the name only with format 5's VALID or INVALID phrase
                 "the condition-name format of the data description entry is written `88 condition-name-1 "
-                + "value-clause .` and names condition-name-1 unconditionally; only the validation format, "
-                + "`88 [condition-name-2] value-clause .`, may omit it, and its value clause requires the "
-                + "INVALID or VALID phrase, which this entry has not got — so this entry is neither format "
+                + "value-clause .` and names condition-name-1 unconditionally" + edition.Choose(", and this entry names none ",
+                    "; only the validation format, `88 [condition-name-2] value-clause .`, may omit it, and its value clause requires the "
+                    + "INVALID or VALID phrase, which this entry has not got — so this entry is neither format ")
                 + $"({edition.CiteRule("§1985:VI.5.3.2", "§2023:13.16.2 formats 3 and 4, §2023:13.18.63.2 format 5, §2023:13.16.3 SR24",
                     "§2002:13.14.1 formats 3 and 4, §2002:13.16.61.1 format 5, §2002:13.14.2 SR22",
                     "§2014:13.16.1 formats 3 and 4, §2014:13.18.63.1 format 5, §2014:13.16.2 SR24")})",
@@ -406,9 +407,10 @@ internal sealed class LevelNumberPass(IDiagnosticSink sink, EditionInfo edition)
             // value-clause .` — a value clause and nothing else.
             case (not EntryBodyForm.ValueOnly, 88):
                 Report(ctx, DiagnosticCatalog.LevelNumberEntryFormat, text,
-                    "level-number 88 may be used only as described by the condition-name format or the "
-                    + "validation format of the data description entry, and both are written `88 "
-                    + "[condition-name] value-clause .`; this entry's body is not a value clause alone, so it is "
+                    "level-number 88 may be used only as described by the condition-name format " + edition.Choose(
+                        "of the data description entry, which is written `88 condition-name-1 value-clause .`",
+                        "or the validation format of the data description entry, and both are written `88 [condition-name] value-clause .`")
+                    + "; this entry's body is not a value clause alone, so it is "
                     + "a format-1 entry, whose level-number may be 77 or 1 through 49 "
                     + $"({edition.CiteRule("§1985:VI.5.3.2", "§2023:13.18.33.4 GR2c, §2023:13.16.2 formats 3 and 4, §2023:13.16.3 SR1",
                         "§2002:13.16.31.3 GR2c, §2002:13.14.1 formats 3 and 4, §2002:13.14.2 SR1",

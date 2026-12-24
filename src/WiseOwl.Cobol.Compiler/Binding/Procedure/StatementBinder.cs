@@ -398,8 +398,9 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
     /// THROUGH trigger (VCR 7.17; read only when the debug facility is active, 0 for an empty paragraph). Then the
     /// exception-checking (Format-3) PERFORM handler pc-ranges are appended above the whole space (§2023:14.9.28.4 GR17;
     /// design SSOT §9.10), so <c>bound[HandlerBase + k]</c> is the k-th handler, the pc AddF3Handler stored on its
-    /// BoundExceptionMatch; and §2023:14.9.28.3 SR8's out-of-line "under" and the 1985 segmentation range rules
-    /// are asked once the whole space, handler paragraphs included, is bound, because a range anywhere in it may reach any
+    /// BoundExceptionMatch; and §2023:14.9.28.3 SR8's out-of-line "under", the 1985 segmentation range rules
+    /// and the control data items a USE BEFORE REPORTING procedure's PERFORMs change (COBOL9760) are asked once the whole space, handler
+    /// paragraphs included, is bound, because a range anywhere in it may reach any
     /// paragraph.</summary>
     private (List<BoundParagraph> Bound, int HandlerBase) BindPcSpace(
         Func<OoMethodScope, Scoped<OptionsModel>.RestoreScope?>? enterMethod)
@@ -422,6 +423,7 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
         int handlerBase = bound.Count;
         bound.AddRange(table.F3Handlers);
         Ctx.DecideBoundRangeRules(bound);
+        Rw.WarnOfPerformedControlDataStores(bound);
         return (bound, handlerBase);
     }
 

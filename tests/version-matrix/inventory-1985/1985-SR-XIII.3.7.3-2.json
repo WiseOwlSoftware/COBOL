@@ -1,16 +1,19 @@
 {
  "rule-id": "1985-SR-XIII.3.7.3-2",
  "rule-digest": "f578c5587023",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportResolver.cs#ScreenControlItemsDistinct",
  "test-ref": "conformance:cases/13.18.16-CONTROL/pb205-control-operand-not-unique; conformance:cases/XIII.3.7@1985-CONTROL-CLAUSE/pb5866-controls-renames-one-item-85; conformance:cases/XIII.3.7@1985-CONTROL-CLAUSE/pb5866_controls_distinct_items_85",
+ "notes": "§1985:XIII.3.7.3 SR2 'Each recurrence of data-name-1 must identify a different data item.' At 85 ScreenControlItemsDistinct compares the data items two CONTROL operands identify (a level-66 entry without THROUGH is its renamed item, §1985:VI.5.11.4 GR2) and refuses a repeated one with COBOL1699: CONTROLS ARE WS-B R66 with 66 R66 RENAMES WS-B is refused at 85 and accepted at 2002 and 2023.",
  "next": {
-  "kind": "KEPT",
+  "kind": "CHANGED",
   "to": [
    "SR-13.18.16.3-6"
   ],
-  "reason": "§1985:XIII.3.7.3 SR2: 'Each recurrence of data-name-1 must identify a different data item.' §2023:13.18.16.3 SR6: 'Data-name-1 shall be unique in any given CONTROL clause', adding that instances 'may, however, refer to the same physical data item or to overlapping data items'. Naming one item twice is refused by both; the overlap allowance covers distinct data items sharing storage (REDEFINES, subordinate items, reference modification new in 2023), which 1985 already treats as different data items. Compile-time in both.",
+  "reason": "§1985:XIII.3.7.3 SR2: 'Each recurrence of data-name-1 must identify a different data item.' §2023:13.18.16.3 SR6 asks that data-name-1 be unique in a CONTROL clause and lets two instances 'refer to the same physical data item or to overlapping data items'. So CONTROLS ARE WS-B R66 with 66 R66 RENAMES WS-B, two names of one data item, is refused at 85 and legal from 2002; one name written twice is refused by both.",
   "edition": 2023,
   "bridge": true,
-  "source": "adjudicate-712/slice-34",
+  "source": "assist/85-XIII",
   "digests": {
    "SR-13.18.16.3-6": "42b5c00b5854"
   }
