@@ -4,7 +4,6 @@
 *>    SR-14.8.2.3.2-p3]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
 *> The accepted forms of §2023:14.8.2.3.2 (arguments passed by reference to elementary formal parameters) in CALL ... AS
 *> NESTED, whose syntax rules refer to the conformance rules: "The conformance rules for parameters and returning items apply
