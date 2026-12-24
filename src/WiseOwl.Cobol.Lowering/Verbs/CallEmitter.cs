@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// tail (the RAISING propagation pickup of §2023:14.9.18.4 GR1b and §2023:14.9.40.4 GR17's question), and the facts both ends of an activation share: what a formal registers,
 /// which formals the activating element lands or moves into, and the boundary widths. The INVOKE lane (<c>OoEmitter</c>) builds its arguments and its tail here too.
 /// GOBACK and EXIT PROGRAM are <c>TerminationNodes</c>' statements, placed here.</summary>
-internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, EcState ecState,
+internal sealed partial class CallEmitter(EmitContext ctx, PlaceTable places, NumericRenderer num, EcState ecState,
     EcEmitter ec, MoveEmitter move, MovedRecordBuilder records, DispatchState dispatch, PtrEmitter ptr, ReceiverBracketEmitter brackets, IStatementSink statements, DebugTriggerEmitter debug)
 {
     // ── The CALL statement ─────────────────────────────────────────────────────────────────────
@@ -62,6 +62,7 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
         {
             // Nothing catches: the condition leaves the statement and takes §2023:14.6.13.1. A NOT ON phrase is reached only by a normal return (GR3i).
             stmts.Add(invocation);
+            stmts.AddRange(ArrivedCount(c.Returning));
             stmts.AddRange(ElementReturned());
             stmts.AddRange(brackets.Settle(receivers));
             stmts.AddRange(EmitActivationReturned(c, out var propagatedBare, reportRaised: c.NotOnException is not null));
@@ -76,7 +77,8 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
         // §2023:14.6.13.1, never to ON EXCEPTION; so the SET is settled after the try, on a successful return only.
         Local? called = brackets.Settles(receivers) ? b.NewLocal(NameStems.CallSucceeded.At(id), Bool) : null;
         if (called is not null) stmts.Add(b.LocalDecl(called, b.Constant(Bool, false)));
-        var body = called is null ? b.Block(invocation) : b.Block(invocation, b.Do(b.Store(b.LocalAt(called), b.Constant(Bool, true))));
+        ImmutableArray<EmitStmt> activated = [invocation, .. ArrivedCount(c.Returning)];
+        var body = b.Block(called is null ? activated : [.. activated, b.Do(b.Store(b.LocalAt(called), b.Constant(Bool, true)))]);
         // The arms, in the ONE order that keeps each reachable (a narrower filter precedes a broader one): 1. enabled EC-PROGRAM-* / EC-EXTERNAL-* (status set, then the phrase,
         // item 1, or the declaratives, item 2); 2. enabled non-EC-PROGRAM carriers (status set, then the declaratives ALWAYS, item 2's second disjunct); 3. UNenabled
         // EC-PROGRAM-* / EC-EXTERNAL-* (the phrase only, no status set: §2023:14.6.13.1.1 sets one only when checking is enabled). Anything else — any condition that escaped the
@@ -254,6 +256,23 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
 
     /// <inheritdoc cref="EcEmitter.ElementReturned"/>
     public ImmutableArray<EmitStmt> ElementReturned() => ec.ElementReturned();
+
+    /// <summary>The activating half of a count delivered beside its result (<see cref="OdoModel.CountLeftBehind"/>; ISO §2023:14.6.5,
+    /// §2023:13.18.38.4 GR8 a): stored into the count item of the result's temporary, first thing after the activation, before another activation
+    /// can deliver one. Nothing for any other RETURNING operand.</summary>
+    internal ImmutableArray<EmitStmt> ArrivedCount(Place? returning) =>
+        returning is not null && OdoModel.ArrivingCount(returning.Item) is { } count
+            ? [Tree.Places.Write(places.Of(count) ?? throw new InvalidOperationException($"the count item of the result '{returning.Item.DisplayName}' has no place"),
+                B.Call(RuntimeRefs.ReturnedCount.Receive, null))]
+            : [];
+
+    /// <summary>The activated half: data-name-1's value as the element ends, delivered beside the content of <paramref name="returning"/>, its RETURNING item,
+    /// when the item leaves it behind. The value is delivered as it is: whether it lies within the table's bounds is asked where the result is referenced
+    /// (§2023:13.18.38.4 GR7).</summary>
+    internal ImmutableArray<EmitStmt> DeliveredCount(DataItem returning) =>
+        !OdoModel.CountLeftBehind(returning) ? []
+        : places.Of(returning) is OdoGroupPlace group ? [B.Do(B.Call(RuntimeRefs.ReturnedCount.Deliver, null, Tree.Places.CountOf(group)))]
+        : throw new InvalidOperationException($"the RETURNING item '{returning.DisplayName}' has no place that reads its DEPENDING ON item");
 
     // ── The activating statement's tail ────────────────────────────────────────────────────────
 

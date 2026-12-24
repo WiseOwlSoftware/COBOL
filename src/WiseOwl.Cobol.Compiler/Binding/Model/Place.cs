@@ -853,7 +853,14 @@ public sealed record RenamesPlace(IReadOnlyList<Place> Leaves, DataItem AliasIte
 public sealed record OdoGroupPlace(
     Place Inner, Place Depending, int FixedUnits, int ElemUnits, int MinOccurs, int MaxOccurs,
     bool DependingInside, int PositionsPerCharacter, int TrailingUnits)
-    : PlaceDecorator(Inner);
+    : PlaceDecorator(Inner)
+{
+    /// <summary>Is data-name-1, inside the group, tested where the group receives? §2023:13.18.38.4 GR7 asks its bounds of every reference to the group,
+    /// and GR8 b)'s store at the maximum length reads no count that would test them (docs/conformance D-ODO-RECEIVING). Stated only when the compilation
+    /// group can enable EC-BOUND-ODO (<c>UnitChecking.OdoReferenceChecking</c>), as <see cref="OdoReferenceCheck"/> is; the statement's own checking
+    /// decides when it runs. A compiler temporary has no value before it receives one, and is never tested.</summary>
+    public bool TestedWhenReceived { get; init; }
+}
 
 /// <summary>
 /// A <c>table(… ALL …)</c> intrinsic-function argument (ISO §2023:15.3 — "When the definition of a function permits an
