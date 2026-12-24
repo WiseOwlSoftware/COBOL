@@ -25,7 +25,8 @@ internal readonly record struct SuiteResult(string Verdict, string Reason, Failu
 ///   <item><b>PASS</b>: an accepted test compiled, ran, and its standard output, normalized
 ///     (<see cref="CutRunner.Normalize"/>), equals its expected output for the profile's Annex A.1 values; a flagged
 ///     test's control compiled and, with the warning mechanism invoked (<c>--flag-extensions</c>, the adapter's
-///     <c>flag</c>; ISO §2023:4.2.2), a diagnostic was reported at its marked line.</item>
+///     <c>flag</c>; ISO §2023:4.2.2), a diagnostic was reported at its marked line that its control does not draw at its own; a test of the
+///     flag kind <c>directive</c> (design §3.2) is both: accepted, and its ordinary compile reports that diagnostic.</item>
 ///   <item><b>FAIL</b>: the output differs, or the run unit's exit status does not indicate the termination the test declares; an accepted test did not translate; a flagged test's control compiled
 ///     but no diagnostic was reported at the marked line. Whether a flagged program also translates is not judged,
 ///     and neither is the exit status of a test that declares no termination.</item>
@@ -42,7 +43,7 @@ internal readonly record struct SuiteResult(string Verdict, string Reason, Failu
 /// and declared files, named as its copy library (<c>run.py</c> compiles in the working directory, which the
 /// <c>cobol</c> command searches first, DOC-A.1-40), and a flagged test's control compiles in a directory inside the
 /// test's. The working directory is removed afterwards.</para>
-/// <para><b>A multi-unit test</b> (its header's <c>build</c>, DESIGN-external-repository §17.1) compiles its steps in the
+/// <para><b>A multi-unit test</b> (its header's <c>build</c> or <c>compilations</c>, DESIGN-external-repository §17.1) compiles its steps in the
 /// order the manifest lists them into that one working directory, which is the run unit's application directory: each
 /// declared unit to <c>&lt;output&gt;.dll</c> with its step's WiseOwl options, and the test's own source AT ITS PLACE in the
 /// list, so a step after it compiles beside, and may overwrite the output of, the program already built (the stale
@@ -97,6 +98,13 @@ internal static partial class ConformanceSuiteRunner
         string work = ScratchDirectory.Create("refuse");
         try
         {
+            foreach (SuiteBuildStep step in (refusal.Build ?? []).TakeWhile(s => s.File is not null))
+            {
+                var (unit, unitCrash) = Compile(UnitOptions(refusal.Source, refusal.SourceFormat, refusal.Files, step.File!, step.Output!, step.Options, edition, work),
+                    null, "", "");
+                if (unit is not { Success: true })
+                    throw new SuiteHarnessException($"the unit {step.File} of {refusal.Id} did not translate at {edition}: {unitCrash ?? FirstLines(unit!.Errors)}");
+            }
             var (result, crash) = Compile(RefusalOptions(refusal, edition, work), null, "", "");
             return result ?? throw new SuiteHarnessException($"the compiler crashed on {refusal.Id} at {edition}: {crash}");
         }
@@ -131,21 +139,21 @@ internal static partial class ConformanceSuiteRunner
         Options(Stage(test.Id, test.Source, test.SourceFormat, test.Files, work), Path.Combine(work, test.Id + ".dll"), edition,
             test.SourceFormat, flag: true, test.Options);
 
-    /// <summary>The compile of one declared unit of a multi-unit test (<paramref name="step"/>, a step with a file): the unit
-    /// staged beside the test's source and its declared files, its assembly <c>&lt;output&gt;.dll</c> in
+    /// <summary>The compile of one declared unit (<paramref name="file"/>) of a multi-unit test, whose source is <paramref name="source"/>: the unit
+    /// staged beside the test's declared files, its assembly <c>&lt;output&gt;.dll</c> in
     /// <paramref name="work"/>, compiled as the test is at <paramref name="edition"/> with the step's own WiseOwl options.</summary>
-    private static CompilerDriver.Options UnitOptions(SuiteTest test, string file, string output,
+    private static CompilerDriver.Options UnitOptions(string source, string sourceFormat, IReadOnlyList<string> files, string file, string output,
         IReadOnlyDictionary<string, string> unitOptions, string edition, string work)
     {
         string compileDir = Path.Combine(work, "compile");
         string unit = Path.Combine(compileDir, Path.GetFileName(file));
-        string folder = Path.GetDirectoryName(test.Source)!;
-        var companions = test.Files.ToDictionary(
+        string folder = Path.GetDirectoryName(source)!;
+        var companions = files.ToDictionary(
             declared => Path.GetRelativePath(folder, declared).Replace('\\', '/'),
             declared => File.ReadAllBytes(Path.Combine(SuiteManifest.Root, declared)), StringComparer.Ordinal);
         Directory.CreateDirectory(compileDir);
-        string source = CompiledProgramCache.StageSource(unit, File.ReadAllText(Path.Combine(SuiteManifest.Root, file)), companions);
-        return Options(source, Path.Combine(work, output + ".dll"), edition, test.SourceFormat, flag: false, unitOptions);
+        string staged = CompiledProgramCache.StageSource(unit, File.ReadAllText(Path.Combine(SuiteManifest.Root, file)), companions);
+        return Options(staged, Path.Combine(work, output + ".dll"), edition, sourceFormat, flag: false, unitOptions);
     }
 
     /// <summary>The ordinary compile of a refused program at <paramref name="edition"/>, staged in
@@ -158,19 +166,21 @@ internal static partial class ConformanceSuiteRunner
     {
         CompilerDriver.Options options = AcceptOptions(test, edition, work);
         string dll = options.OutputPath!;
-        foreach (SuiteBuildStep step in test.Build ?? [new SuiteBuildStep(null, null, new Dictionary<string, string>())])
-        {
-            string what = step.File is null ? "it" : $"its unit {Path.GetFileName(step.File)}";
-            var (result, crash) = step.File is null
-                ? Compile(options, seen, "compile", test.Id)
-                : Compile(UnitOptions(test, step.File, step.Output!, step.Options, edition, work), null, "", "");
-            if (result is null) return new(NoVerdict, $"the compiler crashed on {what}: {crash}", FailureKind.Abend);
-            if (!result.Success) return new(Fail, $"{what} did not translate ({result.Status}): {FirstLines(result.Errors)}", FailureKind.RefusedLegal);
-            if (step.File is null && WarnsVerdict(result, test.Warns, null, Path.GetFileName(options.SourcePath)) is { } unwarned) return unwarned;
-        }
+        // A test that is flagged where it is accepted (kind `directive`, design §3.2): its control is judged first, as every flagged test's.
+        int unflagged = 0;
+        if (test.Control is not null && ControlVerdict(edition, test, work, seen, out unflagged) is { } settled) return settled;
+        if (Units(test, OwnStep, edition, work, seen) is { } unbuilt) return unbuilt;
+        var (own, ownCrash) = Compile(options, seen, "compile", test.Id);
+        if (own is null) return new(NoVerdict, $"the compiler crashed on it: {ownCrash}", FailureKind.Abend);
+        if (!own.Success) return new(Fail, $"it did not translate ({own.Status}): {FirstLines(own.Errors)}", FailureKind.RefusedLegal);
+        if (test.Control is not null
+            && NotFlagged(test, DiagnosticLines(own, Path.GetFileName(options.SourcePath)), unflagged) is { } silent) return silent;
+        if (WarnsVerdict(own, test.Warns, test.Control is null ? null : test.Line, Path.GetFileName(options.SourcePath)) is { } unwarned)
+            return unwarned;
+        if (Units(test, LaterSteps, edition, work, seen) is { } unbuiltLater) return unbuiltLater;
         foreach (SuiteServer server in test.Servers ?? [])
         {
-            var (result, crash) = Compile(UnitOptions(test, server.File, server.Output, server.Options, edition, work), null, "", "");
+            var (result, crash) = Compile(UnitOptions(test.Source, test.SourceFormat, test.Files, server.File, server.Output, server.Options, edition, work), null, "", "");
             if (result is null) return new(NoVerdict, $"the compiler crashed on server {server.Name}, {Path.GetFileName(server.File)}: {crash}", FailureKind.Abend);
             if (!result.Success) return new(Fail, $"server {server.Name}, {Path.GetFileName(server.File)}, did not translate ({result.Status}): {FirstLines(result.Errors)}", FailureKind.RefusedLegal);
         }
@@ -227,24 +237,64 @@ internal static partial class ConformanceSuiteRunner
             ? new(Fail, why, FailureKind.OutputDiffers) : new(Pass, "");
     }
 
+    /// <summary>The steps of a multi-unit test that <see cref="Units"/> compiles: those before the test's own source, or those after it.</summary>
+    private const bool OwnStep = true, LaterSteps = false;
+
+    /// <summary>Compile the units of a multi-unit test that come before its own source (<see cref="OwnStep"/>) or after it
+    /// (<see cref="LaterSteps"/>), in order, each into <paramref name="work"/>; the verdict one of them settles, or null, as <c>run.py</c>'s
+    /// <c>units</c>. Each compile of a portable test's unit is recorded as that of <c>&lt;test id&gt;/&lt;file&gt;</c>.</summary>
+    private static SuiteResult? Units(SuiteTest test, bool before, string edition, string work, SuiteObservation seen)
+    {
+        IEnumerable<SuiteBuildStep> steps = test.Build ?? [];
+        foreach (SuiteBuildStep step in before ? steps.TakeWhile(s => s.File is not null) : steps.SkipWhile(s => s.File is not null).Skip(1))
+        {
+            string unit = Path.GetFileName(step.File!);
+            var (result, crash) = Compile(UnitOptions(test.Source, test.SourceFormat, test.Files, step.File!, step.Output!, step.Options, edition, work), seen, "compile", $"{test.Id}/{unit}");
+            if (result is null) return new(NoVerdict, $"the compiler crashed on its unit {unit}: {crash}", FailureKind.Abend);
+            if (!result.Success) return new(Fail, $"its unit {unit} did not translate ({result.Status}): {FirstLines(result.Errors)}", FailureKind.RefusedLegal);
+        }
+        return null;
+    }
+
     private static SuiteResult Flagged(string edition, SuiteTest test, string work, SuiteObservation seen)
+    {
+        CompilerDriver.Options flagOptions = FlagOptions(test, edition, work);
+        if ((ControlVerdict(edition, test, work, seen, out int unflagged) ?? Units(test, OwnStep, edition, work, seen)) is { } settled) return settled;
+        var (flagged, flagCrash) = Compile(flagOptions, seen, "flag", test.Id);
+        if (flagged is null) return new(NoVerdict, $"the compiler crashed: {flagCrash}", FailureKind.Abend);
+        return NotFlagged(test, DiagnosticLines(flagged, Path.GetFileName(flagOptions.SourcePath)), unflagged)
+            ?? WarnsVerdict(flagged, test.Warns, test.Line, Path.GetFileName(flagOptions.SourcePath)) ?? new(Pass, "");
+    }
+
+    /// <summary>What the control of a flagged test says of the test (design §3.2), as <c>run.py</c>'s <c>control_of</c>: the verdict it settles,
+    /// or null when the test is to be judged; <paramref name="unflagged"/> is how many diagnostics the control draws at the line it marks.</summary>
+    private static SuiteResult? ControlVerdict(string edition, SuiteTest test, string work, SuiteObservation seen, out int unflagged)
     {
         if (test.Control is null || !SuiteManifest.Manifest.Editions[edition].TryGetValue(test.Control, out SuiteTest? control))
             throw new SuiteHarnessException($"its control {test.Control} is not a test of the {edition} manifest");
-        CompilerDriver.Options flagOptions = FlagOptions(test, edition, work);
-        var (compiled, crash) = Compile(AcceptOptions(control, edition, Path.Combine(work, "control")), seen, "compile", control.Id);
+        unflagged = 0;
+        string controlWork = Path.Combine(work, "control");
+        CompilerDriver.Options options = AcceptOptions(control, edition, controlWork);
+        if (Units(control, OwnStep, edition, controlWork, seen) is { } unbuilt)
+            return unbuilt with { Verdict = unbuilt.Verdict == NoVerdict ? NoVerdict : NotApplicable, Reason = $"on its control {control.Id}: {unbuilt.Reason}" };
+        var (compiled, crash) = Compile(options, seen, "compile", control.Id);
         if (compiled is null) return new(NoVerdict, $"the compiler, on its control {control.Id}, crashed: {crash}", FailureKind.Abend);
         if (!compiled.Success)
             return new(NotApplicable, $"its control {control.Id} did not compile ({compiled.Status}), so the compiler "
                 + "lacks what the test needs (§2023:3.2)");
+        if (control.Line > 0) unflagged = DiagnosticLines(compiled, Path.GetFileName(options.SourcePath)).Count(l => l == control.Line);
+        return null;
+    }
 
-        var (flagged, flagCrash) = Compile(flagOptions, seen, "flag", test.Id);
-        if (flagged is null) return new(NoVerdict, $"the compiler crashed: {flagCrash}", FailureKind.Abend);
-        int[] lines = DiagnosticLines(flagged, Path.GetFileName(flagOptions.SourcePath));
-        if (lines.Contains(test.Line))
-            return WarnsVerdict(flagged, test.Warns, test.Line, Path.GetFileName(flagOptions.SourcePath)) ?? new(Pass, "");
-        string where = lines.Length > 0 ? $"diagnostics at line(s) {string.Join(", ", lines)}" : "no diagnostic reported";
-        return new(Fail, $"no diagnostic at the marked line {test.Line} ({where})", FailureKind.AcceptedMustReject);
+    /// <summary>The failure of a flagged test whose compile reported diagnostics at <paramref name="lines"/> (a line once for each), or null, as
+    /// <c>run.py</c>'s <c>not_flagged</c>: the compiler reports at the marked line no diagnostic beyond the <paramref name="unflagged"/> its
+    /// control draws at the line it marks.</summary>
+    private static SuiteResult? NotFlagged(SuiteTest test, int[] lines, int unflagged)
+    {
+        if (lines.Count(l => l == test.Line) > unflagged) return null;
+        string where = lines.Length > 0 ? $"diagnostics at line(s) {string.Join(", ", lines.Distinct())}" : "no diagnostic reported";
+        string beyond = unflagged > 0 ? $" beyond the {unflagged} its control {test.Control} draws at its own" : "";
+        return new(Fail, $"no diagnostic at the marked line {test.Line}{beyond} ({where})", FailureKind.AcceptedMustReject);
     }
 
     /// <summary>The verdict on a test's WiseOwl warning pin (<c>wiseowl/diagnostics/</c>'s <c>warn-at</c>): null when the
@@ -342,7 +392,7 @@ internal static partial class ConformanceSuiteRunner
     }
 
     /// <summary>A WiseOwl test's WiseOwl compile options (<c>wiseowl/options/</c>, which the generator validates),
-    /// applied as the <c>cobol</c> command's <c>--sign-encoding</c>, <c>--numeric-display</c>, <c>--flag-extensions</c>, <c>--repository-update</c>, <c>--repository-definitions</c>, <c>--conformance-checking</c>, <c>--listing</c> and (a build step's alone) <c>--std</c>
+    /// applied as the <c>cobol</c> command's <c>--sign-encoding</c>, <c>--numeric-display</c>, <c>--flag-extensions</c>, <c>--repository-update</c>, <c>--repository-check</c>, <c>--repository-definitions</c>, <c>--conformance-checking</c>, <c>--listing</c> and (a build step's alone) <c>--std</c>
     /// apply them.</summary>
     private static CompilerDriver.Options WithWiseOwlOptions(CompilerDriver.Options options,
         IReadOnlyDictionary<string, string> wiseOwlOptions)
@@ -361,6 +411,7 @@ internal static partial class ConformanceSuiteRunner
                         + string.Join(", ", WiseOwl.Cobol.Compiler.Binding.Model.NumericDisplayFormOption.OptionSpellings)),
                 "flag-extensions" => options with { FlagExtensions = options.FlagExtensions || value == "on" },
                 "repository-update" => options with { RepositoryUpdate = value == "on" },
+                "repository-check" => options with { RepositoryCheck = value == "on" },
                 "repository-definitions" => options with { RepositoryDefinitions = value == "on" },
                 "conformance-checking" => options with { ConformanceChecking = value == "on" },
                 // the text listing at its default destination, the assembly's path without its extension: <id>.lst in the run
@@ -373,14 +424,14 @@ internal static partial class ConformanceSuiteRunner
         return options;
     }
 
-    /// <summary>The lines of the source named <paramref name="sourceName"/> at which the compile reported a
-    /// diagnostic, read from what the <c>cobol</c> command prints (its compile-time output, its warnings and its
+    /// <summary>The line of the source named <paramref name="sourceName"/> of each diagnostic the compile reported, in ascending order, a line
+    /// once for each diagnostic at it, read from what the <c>cobol</c> command prints (its compile-time output, its warnings and its
     /// errors) with the adapter's pattern; a diagnostic of another file (a copybook's) is not the test's.</summary>
     private static int[] DiagnosticLines(CompilerDriver.Result result, string sourceName)
     {
         IEnumerable<string> printed = result.CompileOutput.Select(c => c.Text).Concat(result.Warnings).Concat(result.Errors)
             .SelectMany(text => text.ReplaceLineEndings("\n").Split('\n'));
-        return [.. printed.Select(l => DiagnosticLine(l, sourceName)).OfType<int>().Distinct().Order()];
+        return [.. printed.Select(l => DiagnosticLine(l, sourceName)).OfType<int>().Order()];
     }
 
     /// <summary>The line of <paramref name="sourceName"/> that one printed diagnostic line reports at, read with the adapter's pattern;
