@@ -31,6 +31,7 @@
        01 WS-CRT    PIC X(4) VALUE SPACES.
        01 WS-FLAG   PIC 9 VALUE 0.
        01 WS-NAME   PIC X(5) VALUE SPACES.
+       01 RESULT-GAP PIC X(60) VALUE ALL "*".
        SCREEN SECTION.
        01 SCR.
           05 LINE 1 COLUMN 1 PIC X(5) USING WS-NAME.
@@ -39,8 +40,10 @@
            IF WS-FLAG = 1
               ACCEPT SCR
               IF WS-CRT (1:1) = "1"
+                 DISPLAY RESULT-GAP
                  DISPLAY "FUNCTION KEY"
               END-IF
            END-IF
+           DISPLAY RESULT-GAP
            DISPLAY "SCREEN OK"
            STOP RUN.

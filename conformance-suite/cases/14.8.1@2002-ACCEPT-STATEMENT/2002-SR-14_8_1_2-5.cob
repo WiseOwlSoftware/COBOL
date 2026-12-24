@@ -20,6 +20,7 @@
        01 WS-SUM   PIC 9(3) VALUE 0.
        01 WS-FLD   PIC X(5) VALUE "HELLO".
        01 WS-FLAG  PIC X VALUE "N".
+       01 RESULT-GAP PIC X(60) VALUE ALL "*".
        SCREEN SECTION.
        01 SCR.
           05 LINE 1 COLUMN 1 PIC X(5) USING WS-FLD.
@@ -30,9 +31,12 @@
            END-IF
            ADD WS-LIN WS-COL GIVING WS-SUM
            IF WS-SUM = 15
+              DISPLAY RESULT-GAP
               DISPLAY "SUM OK"
            ELSE
+              DISPLAY RESULT-GAP
               DISPLAY "SUM BAD"
            END-IF
+           DISPLAY RESULT-GAP
            DISPLAY WS-FLD
            STOP RUN.

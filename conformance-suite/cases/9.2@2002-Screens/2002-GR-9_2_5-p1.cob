@@ -35,6 +35,7 @@
        01 ED-COL  PIC ZZ9.
        01 WS-IN   PIC X(5) VALUE SPACES.
        01 WS-FLAG PIC X VALUE "N".
+       01 RESULT-GAP PIC X(60) VALUE ALL "*".
        SCREEN SECTION.
        01 SCR.
           05 LINE 1 COLUMN 1 PIC X(5) USING WS-IN.
@@ -47,6 +48,8 @@
            END-IF
            MOVE CUR-LINE TO ED-LINE
            MOVE CUR-COL TO ED-COL
+           DISPLAY RESULT-GAP
            DISPLAY ED-LINE
+           DISPLAY RESULT-GAP
            DISPLAY ED-COL
            STOP RUN.

@@ -21,6 +21,8 @@
        WORKING-STORAGE SECTION.
        01  WS-NAME     PIC X(5) VALUE "ALPHA".
        01  WS-FLAG     PIC 9 VALUE 0.
+       01  RESULT-LINE PIC X(60).
+       01  RESULT-GAP PIC X(60) VALUE ALL "*".
        SCREEN SECTION.
        01  MSG-SCREEN.
            05  LINE 1 COLUMN 1 VALUE "NAME:".
@@ -30,6 +32,11 @@
            IF WS-FLAG = 1
                DISPLAY MSG-SCREEN
            END-IF
-           DISPLAY "NAME " WS-NAME
+           MOVE SPACES TO RESULT-LINE
+           STRING "NAME " WS-NAME DELIMITED BY SIZE
+               INTO RESULT-LINE
+           DISPLAY RESULT-GAP
+           DISPLAY RESULT-LINE
+           DISPLAY RESULT-GAP
            DISPLAY "SCREEN OK"
            STOP RUN.
