@@ -4,7 +4,6 @@
 *>    SR-14.9.34.3-3]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 1989:2023 14.9.30.3 syntax rule 1 (READ) and 14.9.34.3 syntax rule 2 (RETURN) admit the
       *> INTO phrase on two grounds: a) "If no record description entry or only one record

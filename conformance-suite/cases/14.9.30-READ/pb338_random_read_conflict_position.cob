@@ -5,7 +5,6 @@
 *> accept: {from: 2002}
 *> requires: [A.3-32, A.4.7]
 *> source-format: free
-*> portable: unverified
 *>---
 *> Fails if the unsuccessful READ of the locked record moves the file position indicator.
       *> ISO §2023:14.9.30.4 GR10 a) and d) on the FORMAT-2 (random) READ —
