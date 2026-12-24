@@ -231,4 +231,59 @@ public sealed class RepositoryWordOfSeveralUnitsTests
         Assert.Contains("it has no USING clause", refusal, StringComparison.Ordinal);
         Assert.Contains("WSUX", Assert.Single(result.Warnings, w => w.Contains("COBOL2969", StringComparison.Ordinal)), StringComparison.Ordinal);
     }
+
+    /// <summary>A class externalized as the zero-length name: §2023:11.3.3 SR1 (§2014:11.3.2 SR1) does not refuse a zero-length literal, as the
+    /// paragraph of every other kind does. COBOL-2002 has no zero-length literal (§2002:8.3.1.2.1.2 SR1), and there, as in every edition, a
+    /// literal of spaces forms the zero-length name (DOC-A.1-68).</summary>
+    public static IEnumerable<object[]> ZeroLengthLiterals() =>
+        from row in new (string Literal, int Edition)[] { ("", 2014), ("", 2023), ("  ", 2002), ("  ", 2014), ("  ", 2023) }
+        from inRepository in new[] { false, true }
+        select new object[] { row.Literal, inRepository, row.Edition };
+
+    [Theory]   // its word names it (SR6), for a reference and for an EXPANDS phrase, in the group and in the repository
+    [MemberData(nameof(ZeroLengthLiterals))]
+    public void AClassOfTheZeroLengthName_IsNamedByItsWord(string literal, bool inRepository, int edition)
+    {
+        foreach (bool parameterized in new[] { false, true })
+        {
+            string definition = Class("WSUP", literal, parameterized);
+            string client = parameterized
+                ? Class("WSUC", null) + Client("CLASS WSUC CLASS WSUP CLASS WSUU EXPANDS WSUP USING WSUC", "INVOKE WSUU \"SAY\"")
+                : Client("CLASS WSUP", "INVOKE WSUP \"SAY\"", "WSUP");
+            var result = inRepository ? Compile(edition, client, definition) : Compile(edition, definition + client);
+            Assert.True(result.Success, string.Join("\n", result.Errors));
+            Assert.DoesNotContain(result.Warnings, w => w.Contains("COBOL2969", StringComparison.Ordinal));
+        }
+    }
+
+    [Theory]   // the literal of a specifier cannot be zero-length (SR2), so no report proposes one that is
+    [InlineData(2014, "§2014:12.3.7.2 SR2")]
+    [InlineData(2023, "§2023:12.3.8.3 SR2")]
+    public void AReport_ProposesNoSpecifierForTheClassOfTheZeroLengthName(int edition, string rule)
+    {
+        string zero = Class("WSUP", ""), client = Client("CLASS WSUP", "CONTINUE");
+        string several = Assert.Single(Compile(edition, zero + client, Class("WSUP", "WSUB")).Errors);
+        Assert.Contains("COBOL1508", several, StringComparison.Ordinal);
+        Assert.Contains("CLASS WSUP AS \"WSUB\"", several, StringComparison.Ordinal);
+        var shadowed = Compile(edition, zero + Class("WSUE", "WSUP") + client);
+        Assert.True(shadowed.Success, string.Join("\n", shadowed.Errors));
+        string warning = Assert.Single(shadowed.Warnings, w => w.Contains("COBOL2969", StringComparison.Ordinal));
+        Assert.All([several, warning], report =>
+        {
+            Assert.DoesNotContain("CLASS WSUP AS \"\"", report, StringComparison.Ordinal);
+            Assert.Contains(rule, report, StringComparison.Ordinal);
+        });
+    }
+
+    public static IEnumerable<object[]> OtherKinds() =>
+        from kind in new[] { "PROGRAM", "FUNCTION", "INTERFACE" } from edition in new[] { 2014, 2023 } select new object[] { kind, edition };
+
+    [Theory]   // §2023:11.10.3 SR1, §2023:11.5.3 SR1 and §2023:11.6.3 SR1 refuse the literal, once, and the specifier then names the unit by its word
+    [MemberData(nameof(OtherKinds))]
+    public void AZeroLengthLiteralOfAnyOtherKind_IsRefusedAtTheUnitAlone(string kind, int edition)
+    {
+        string definition = kind == "INTERFACE" ? Interface("WSUP", "") : Unit(kind, "");
+        string client = Client($"{kind} WSUP", kind == "INTERFACE" ? "CONTINUE" : Use(kind), kind == "INTERFACE" ? "WSUP" : null);
+        Assert.Contains("COBOL1794", Assert.Single(Compile(edition, definition + client).Errors), StringComparison.Ordinal);
+    }
 }

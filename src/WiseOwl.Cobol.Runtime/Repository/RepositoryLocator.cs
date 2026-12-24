@@ -106,6 +106,8 @@ public sealed class RepositoryFind
 ///     assembly, carries no repository record or another schema's, or is over <see cref="MaxFileBytes"/> is no entry and is
 ///     skipped.</item>
 /// </list>
+/// The zero-length name is compared as every other: a class may be externalized so (§2023:11.3.3 SR1 admits a zero-length literal), and
+/// no unit of another kind can be, so none answers it.
 /// Two different assemblies (different module version ids) publishing one unit are a collision; identical copies are one
 /// entry. Reading throws nothing: an unreadable file is a reason or a skip (§2023:15.2, §2023:15.3).
 /// <para>It is public for the same reason <see cref="RepositoryIndex"/> is (the compiler cannot see the runtime's internals) and
@@ -144,7 +146,6 @@ public static class RepositoryLocator
     public static RepositoryFind Find(string directory, RepositoryUnitKind kind, string externalizedName, string? excluding = null)
     {
         string name = ExternalizedNames.Form(externalizedName);
-        if (name.Length == 0) return RepositoryFind.Miss(null);
         var (reason, failure) = (default(string), RepositoryReadFailure.None);
         if (NamedFile(directory, name) is { } namedPath && !SameFile(namedPath, excluding) && FactsOf(namedPath) is { } named)
         {
@@ -167,8 +168,7 @@ public static class RepositoryLocator
     public static RepositoryFind FindInFile(string path, RepositoryUnitKind kind, string externalizedName, Guid? replacedBuild = null)
     {
         string name = ExternalizedNames.Form(externalizedName);
-        return name.Length == 0 ? RepositoryFind.Miss(null)
-            : InFile(path, f => RowOf(f, kind, name), $"the {kind.Words()} {name}", replacedBuild);
+        return InFile(path, f => RowOf(f, kind, name), $"the {kind.Words()} {name}", replacedBuild);
     }
 
     /// <summary>The <c>*.dll</c> files of <paramref name="directory"/> the directory index skips for exceeding
@@ -240,7 +240,6 @@ public static class RepositoryLocator
     {
         string name = ExternalizedNames.Form(externalizedName);
         var all = new List<RepositoryEntry>();
-        if (name.Length == 0) return all;
         foreach (string path in Listing(directory))
             if (!SameFile(path, excluding) && FactsOf(path) is { IsEntry: true } facts && RowOf(facts, kind, name) is { } row
                 && !all.Exists(e => e.Mvid == facts.Mvid))
@@ -255,7 +254,7 @@ public static class RepositoryLocator
     public static IReadOnlyList<RepositoryEntry> FindAllInFile(string path, RepositoryUnitKind kind, string externalizedName)
     {
         string name = ExternalizedNames.Form(externalizedName);
-        return name.Length > 0 && FactsOf(path) is { IsEntry: true } facts && RowOf(facts, kind, name) is { } row ? [EntryOf(facts, row)] : [];
+        return FactsOf(path) is { IsEntry: true } facts && RowOf(facts, kind, name) is { } row ? [EntryOf(facts, row)] : [];
     }
 
     /// <summary>EVERY unit every entry of <paramref name="directory"/> publishes, one listing for them all: what a comparison of a whole

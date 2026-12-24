@@ -33,13 +33,16 @@
   so an EXPANDS phrase whose specifier names a definition without a USING clause is refused (COBOL2240, GR5 and GR8), and a
   reference outside the REPOSITORY paragraph to a word that names a parameterized one is (GR1 and GR7). A specifier of the definition it is written in, or of a containing one, is
   ignored (SR5, SR8, SR11, SR15) and is not asked. A specifier legal only by the word of one unit takes
-  step 2, and one that nothing answers is REPO-1 (COBOL5962). A property has one name only (its accessors have no AS phrase),
+  step 2, and one that nothing answers is REPO-1 (COBOL5962). A class declared `AS ""` is externalized as the
+  zero-length name (§2023:11.3.3 SR1 omits the exclusion every other clause states) and is compared by it as any other; a specifier cannot
+  write that literal (SR2), so step 2 is its one way, and COBOL1508 and COBOL2969 say so. A property has one name only (its accessors have no AS phrase),
   so SR16 has step 1 alone (D-R5). A specifier therefore reads the repository's word index for step 3 even when the group
   answers step 1. Witnesses:
   `conformance:wiseowl/cases/12.3.8-REPOSITORY/dr3_program_named_by_its_word`,
   `conformance:wiseowl/cases/12.3.8-REPOSITORY/dr3_program_word_in_repository`,
   `conformance:wiseowl/cases/12.3.8-REPOSITORY/dr3_program_externalized_name_first`,
   `conformance:wiseowl/cases/12.3.8-REPOSITORY/dr3_class_word_in_repository`,
+  `conformance:wiseowl/cases/12.3.8-REPOSITORY/dr3_class_of_zero_length_name_in_repository`,
   `conformance:wiseowl/cases/12.3.8-REPOSITORY/dr3_units_of_one_word_by_literal`,
   `conformance:wiseowl/cases/12.3.8-REPOSITORY/dr3-program-word-of-two-programs`,
   `conformance:wiseowl/cases/12.3.8-REPOSITORY/dr3_plain_and_parameterized_of_one_word`,
@@ -47,6 +50,7 @@
   `conformance-test:RepositoryWordOfSeveralUnitsTests.AWordTwoUnitsOfTheGroupHave_IsRefused`,
   `conformance-test:RepositoryWordOfSeveralUnitsTests.AWordAUnitOfTheRepositoryHasToo_IsRefused`,
   `conformance-test:RepositoryWordOfSeveralUnitsTests.AWordTwoClassesHave_IsRefused`,
+  `conformance-test:RepositoryWordOfSeveralUnitsTests.AClassOfTheZeroLengthName_IsNamedByItsWord`,
   `conformance:wiseowl/cases/12.3.8-REPOSITORY/doc163_class_and_interface_named_by_word`,
   `conformance:cases/11.5-FUNCTION-ID/pb989_function_externalized_name_wins`,
   `conformance:cases/11.5-FUNCTION-ID/pb989_function_prototype_externalized_name`,

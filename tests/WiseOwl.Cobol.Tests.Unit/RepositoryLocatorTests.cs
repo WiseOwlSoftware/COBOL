@@ -177,7 +177,7 @@ public sealed class RepositoryLocatorTests : WiseOwlCobolTestBase
         var none = RepositoryLocator.Find(Path.Combine(TempDir, "no-such-directory"), RepositoryUnitKind.Program, "ANY");
         Assert.Null(none.Entry);
         Assert.Null(none.Reason);
-        Assert.Null(RepositoryLocator.Find(TempDir, RepositoryUnitKind.Program, "").Entry);
+        Assert.Null(RepositoryLocator.Find(TempDir, RepositoryUnitKind.Program, "").Entry);   // no program is externalized so
     }
 
     [Fact]

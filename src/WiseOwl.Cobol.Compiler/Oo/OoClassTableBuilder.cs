@@ -58,11 +58,10 @@ internal static class OoClassTableBuilder
         var usedCsNames = new HashSet<string>(StringComparer.Ordinal);
 
         // §2023:11.3.3 SR1 / §2023:11.6.3 SR1 / §2023:11.7.3 SR1 — the AS phrase's literal, screened by the ONE screen
-        // every AS site shares. §2023:11.3.3 SR1 is the outlier: it omits the zero-length
-        // exclusion its four siblings carry, so CLASS-ID passes rejectZeroLength: false. Absent, or on a
+        // every AS site shares, which knows that §2023:11.3.3 SR1 omits the zero-length exclusion. Absent, or on a
         // rejected literal, the externalized name IS the declared word, mapped as the implementor defines (§2023:8.3.2.2).
         string Externalized(Core.ExternalizedNamePhraseContext? phrase, string declared,
-            string kind, string rule, bool rejectZeroLength = true)
+            string kind, string rule)
         {
             if (phrase is null) return declared;
             using var _ = edition.At(phrase);
@@ -71,7 +70,7 @@ internal static class OoClassTableBuilder
             return ExternalizedName.Screen(phrase, k => PreBindConstants.Identify(k, variables), edition,
                        DiagnosticCatalog.ExternalizedNameLiteral,
                        $"{kind} '{declared}' AS {ExternalizedName.Written(phrase)}", "literal-1", rule,
-                       LiteralEnvironment.Unscoped, rejectZeroLength)
+                       LiteralEnvironment.Unscoped)
                    ?? declared;
         }
 
@@ -333,7 +332,7 @@ internal static class OoClassTableBuilder
             string name = id.className(0).GetText();
             // §2023:11.3.3 SR1 alone omits the zero-length exclusion (verified on the printed page).
             string externalized = Externalized(id.externalizedNamePhrase(), name,
-                "CLASS-ID", edition.Edition.CiteRule("§2023:11.3.3 SR1", "§2023:11.3.3 SR1", y2002: "§2002:11.2.2 SR1", y2014: "§2014:11.3.2 SR1"), rejectZeroLength: false);
+                "CLASS-ID", edition.Edition.CiteRule("§2023:11.3.3 SR1", "§2023:11.3.3 SR1", y2002: "§2002:11.2.2 SR1", y2014: "§2014:11.3.2 SR1"));
             string csName = copyOf?.ClrName ?? TypeName(ctx, name, externalized);
             var bases = id.className().Skip(1).Select(c => c.GetText()).ToList();
             var sym = new OoClassSymbol(GroupName(ctx, name), csName, OoSymbolOrigin.Source)
