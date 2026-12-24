@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-12.3.7.3-6",
  "rule-digest": "665e6bdecfc6",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Repository/ExpansionPlacementPass.cs#Run; src/WiseOwl.Cobol.Compiler/Binding/NameTables/ObjectClassNames.cs#Find; src/WiseOwl.Cobol.Compiler/Binding/Repository/ImportedOoSymbols.cs#Class",
- "test-ref": "conformance:cases/8.3.2.2-User-defined-words/pb974_repository_as_phrase; conformance:wiseowl/cases/12.3.8-REPOSITORY/pb2104_import_class_under_another_word",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Repository/ExpansionPlacementPass.cs#Run; src/WiseOwl.Cobol.Compiler/Binding/NameTables/ObjectClassNames.cs#Find; src/WiseOwl.Cobol.Compiler/Binding/Repository/ImportedOoSymbols.cs#Class; src/WiseOwl.Cobol.Compiler/Binding/RepositoryNameRule.cs#Answer",
+ "test-ref": "conformance:cases/8.3.2.2-User-defined-words/pb974_repository_as_phrase; conformance:wiseowl/cases/12.3.8-REPOSITORY/pb2104_import_class_under_another_word; conformance:wiseowl/cases/12.3.8-REPOSITORY/dr3_class_word_in_repository",
  "notes": "§2014:12.3.7.3 GR6. The specifier (word and AS literal) with the external repository picks the class: pb974 and pb2104 would name no class or another one otherwise. How is implementor-defined."
 }

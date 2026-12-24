@@ -95,6 +95,12 @@ public static class OoStandardClasses
     /// <see cref="BaseFactoryInterfaceClrName"/> is.</summary>
     public const string BaseInterfaceClrName = "IBaseInterface";
 
+    /// <summary>Whether the implementation provides the class, or with <paramref name="isInterface"/> the interface, externalized as
+    /// <paramref name="externalizedName"/> (ISO §2023:16.1, §2023:16.2), whatever the external repository holds.</summary>
+    internal static bool IsStandard(string externalizedName, bool isInterface) => isInterface
+        ? Runtime.ExternalizedNames.Same(externalizedName, BaseInterfaceName) || Runtime.ExternalizedNames.Same(externalizedName, BaseFactoryInterfaceName)
+        : Runtime.ExternalizedNames.Same(externalizedName, BaseName);
+
     /// <summary>Build one compilation group's symbol for the standard class BASE, with its §2023:16.2 method rosters and the two
     /// interfaces its halves implement (§2023:16.2: "The implementation of the BASE class shall be described with an IMPLEMENTS
     /// clause that references the interface defined here").

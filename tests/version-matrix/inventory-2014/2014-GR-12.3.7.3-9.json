@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-12.3.7.3-9",
  "rule-digest": "70b6c8456d0c",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/ObjectClassNames.cs#Find; src/WiseOwl.Cobol.Compiler/Binding/Repository/ImportedOoSymbols.cs#Interface",
- "test-ref": "conformance:wiseowl/cases/12.3.8-REPOSITORY/pb2104_import_interface_and_property; conformance:cases/12.2.7@2002-REPOSITORY-PARAGRAPH/2002-GR-12_2_7_3-9",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/ObjectClassNames.cs#Find; src/WiseOwl.Cobol.Compiler/Binding/Repository/ImportedOoSymbols.cs#Interface; src/WiseOwl.Cobol.Compiler/Binding/RepositoryNameRule.cs#Answer",
+ "test-ref": "conformance:wiseowl/cases/12.3.8-REPOSITORY/pb2104_import_interface_and_property; conformance:cases/12.2.7@2002-REPOSITORY-PARAGRAPH/2002-GR-12_2_7_3-9; conformance:wiseowl/cases/12.3.8-REPOSITORY/dr3_class_word_in_repository",
  "notes": "§2014:12.3.7.3 GR9. Interface details come from the specifier with the external repository (SP AS \"P2104-Speaker\" from another group); lines 01 and 02 fail otherwise."
 }
