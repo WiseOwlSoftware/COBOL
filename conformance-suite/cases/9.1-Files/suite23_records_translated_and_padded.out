@@ -2,3 +2,4 @@ RECORD AREA -1234 TX   45.67
 READ        -1234 TX   45.67
 LS [RECORD-LONG ]
 LS [SHORT       ]
+CS [Ab 19]

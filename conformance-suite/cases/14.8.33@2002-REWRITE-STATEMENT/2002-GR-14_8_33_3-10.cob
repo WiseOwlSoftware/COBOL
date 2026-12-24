@@ -7,6 +7,8 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> Each file has one record in a block: a record can be locked
+      *> because it is in the block of a locked one (§2002:9.1.15, NOTE).
       *> §2002:14.8.33.3 GR10 (REWRITE statement). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
@@ -37,9 +39,9 @@
                LOCK MODE IS MANUAL.
        DATA DIVISION.
        FILE SECTION.
-       FD F-A.
+       FD F-A BLOCK CONTAINS 1 RECORDS.
        01 A-REC PIC X(5).
-       FD F-B.
+       FD F-B BLOCK CONTAINS 1 RECORDS.
        01 B-REC PIC X(5).
        WORKING-STORAGE SECTION.
        01 A-KEY PIC 9(4).

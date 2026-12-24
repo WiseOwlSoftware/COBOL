@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb725_push_pop_display
-*> rules: [GR-7.3.12.4-1]
+*> rules: [FMT-7.3.12.2]
 *> accept: {from: 2023}
 *> source-format: free
 *>---

@@ -1,19 +1,29 @@
       *>--- conformance-case
       *> id: pb1359-literal-two-continuation-forms
-      *> rules: [SR-6.2.3.2-4, 2014-SR-6.2.2.1-4]
+      *> rules: [SR-6.2.3.2-4, 2014-SR-6.2.2.1-4, 2002-SR-6.1.2.1-4]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: floating_continuation_in_fixed_form
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> 6.2.3.2 SR4: 'A given literal shall not be continued with more
-      *> than one form of continuation.' The first line continues the
-      *> literal with the floating indicator, the next with the
-      *> column-7 hyphen (kb/Work PB1359).
-000100 IDENTIFICATION DIVISION.
-000200 PROGRAM-ID. PB1359SR4.
-000300 DATA DIVISION.
-000400 WORKING-STORAGE SECTION.
-000500 01 X PIC X(12) VALUE "AB"-
-000600-    "CD".
-000700 PROCEDURE DIVISION.
-000800 DISPLAY X.
-000900     STOP RUN.
+      *> §2023:6.2.3.2 SR4: "A given literal shall not be continued with
+      *> more than one form of continuation." The lines before end with
+      *> the floating indicator, the marked one has the fixed indicator.
+      *> Fails if the marked line is accepted in silence.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CONTFLT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 X PIC X(6) VALUE "AB"-
+           "CD"-
+<<    -    "EF".
+       01 N PIC N(4) VALUE N"AB"-
+           "CD".
+       01 Q PIC X(5) VALUE "CLOSE".
+       PROCEDURE DIVISION.
+       MAIN-P.
+           DISPLAY X
+           DISPLAY Q
+           IF N = N"ABCD"
+               DISPLAY "NATIONAL"
+           END-IF
+           STOP RUN.

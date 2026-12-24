@@ -1,18 +1,25 @@
-*>--- conformance-case
-*> id: pb806-end-evaluate-trailing-word
-*> rules: [SR-7.3.3-3, SR-7.3.13.3-7, FMT-7.3.13.2]
-*> source-format: free
-*> portable: unverified
-*>---
-*> 7.3.3 SR3 (cite.py --check 7.3.3 "may be followed only by space characters and an optional inline comment"
-*> -> OK 3)): the general format writes >> END-EVALUATE with no operand, so a word after it is neither space nor comment.
-*> kb/Work PB806. Fixed form.
+      *>--- conformance-case
+      *> id: pb806-end-evaluate-trailing-word
+      *> rules: [SR-7.3.13.3-7, SR-7.3.3-3, FMT-7.3.13.2,
+      *>    2014-SR-7.3.10.2-7, 2002-SR-7.2.10.2-7, 2014-SR-7.3.2-3,
+      *>    2002-SR-7.2.2-3]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: evaluate_directive_each_phrase_on_its_line
+      *> source-format: fixed
+      *>---
+      *> §2023:7.3.13.3 SR7: ">>END-EVALUATE shall be specified on a new
+      *> line and shall be specified entirely on that line."
+      *> Fails if the marked line is accepted in silence.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB806N03.
+       PROGRAM-ID. EVLINES.
        PROCEDURE DIVISION.
-       >>DEFINE V AS 1
-       >>EVALUATE V
-       >>WHEN 1
-           DISPLAY "W1".
-       >>END-EVALUATE JUNK
+       MAIN-P.
+       >>EVALUATE 1 + 1
+       >>WHEN 3 THROUGH 4
+           DISPLAY "MORE"
+       >>WHEN 2
+           DISPLAY "TWO"
+       >>WHEN OTHER
+           DISPLAY "OTHER"
+<<     >>END-EVALUATE JUNK
            STOP RUN.

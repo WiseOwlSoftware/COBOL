@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: suite23_flag_14_on_to_the_end_of_the_group
-      *> rules: [GR-7.3.15.4-1, GR-7.3.15.4-2]
+      *> rules: [GR-7.3.15.4-1, GR-7.3.15.4-2, GR-7.3.15.4-3]
       *> accept: {from: 2023}
+      *> flag: {kind: directive, at: {from: 2023}}
+      *> control: suite23_flag_14_on_to_the_end_of_the_group_control
       *> source-format: fixed
       *>---
       *> §2023:7.3.15.4 GR1: the warning mechanism "flags the
@@ -20,6 +22,12 @@
       *> at work and the warning is judged beside it.
       *> Fails if the option ends with the program that has the
       *> directive, or if OFF for another option turns it off.
+      *> The marked line is flagged. The control,
+      *> suite23_flag_14_on_to_the_end_of_the_group_control, is the
+      *> same program with OFF for the option itself in place of the
+      *> other option: its marked line draws no flag. Fails if the
+      *> compiler reports no diagnostic at the marked line that it does
+      *> not report for the control.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S23F14ON.
        DATA DIVISION.
@@ -37,9 +45,9 @@
        PROGRAM-ID. S23F14O2.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 E PIC ZZ9 VALUE ZERO.
+<<     01 E PIC ZZ9 VALUE ZERO.
        PROCEDURE DIVISION.
        MAIN-P.
-           DISPLAY "[" E "]"
+           DISPLAY "END"
            GOBACK.
        END PROGRAM S23F14O2.

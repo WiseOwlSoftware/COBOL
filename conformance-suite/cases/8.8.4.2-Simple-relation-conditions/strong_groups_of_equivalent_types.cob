@@ -4,12 +4,19 @@
       *> accept: {from: 2023}
       *> source-format: fixed
       *>---
+      *> The program collating sequence is STANDARD-1, so the order of the
+      *> characters is not the implementor's.
       *> 8.8.4.2.12 with 8.5.3.1: two strongly-typed groups may be
       *> compared when they are of one type, and the type declarations
       *> of two source elements are one type when they are equivalent.
       *> The names of the subordinate items differ here.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. STRONGEQ.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. SUITE-COMPUTER
+           PROGRAM COLLATING SEQUENCE IS ASCII-ORDER.
+       SPECIAL-NAMES. ALPHABET ASCII-ORDER IS STANDARD-1.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 T TYPEDEF STRONG GLOBAL.

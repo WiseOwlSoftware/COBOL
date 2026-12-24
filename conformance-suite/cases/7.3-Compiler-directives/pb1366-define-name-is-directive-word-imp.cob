@@ -1,18 +1,25 @@
-*>--- conformance-case
-*> id: pb1366-define-name-is-directive-word-imp
-*> rules: [SR-7.3.3-9, SR-8.12-p1, 2014-SR-7.3.2-9, 2014-SR-8.12-p1,
-*>    2014-SR-7.3.2-7, 2014-SR-7.3.9.2-1]
-*> source-format: free
-*> portable: unverified
-*>---
-*> ISO/IEC 1989:2023 7.3.11.3 SR1 (cite.py --check 7.3.11.3 "Compilation-variable-name-1 shall not be the same as a
-*> compiler-directive word." -> OK 1)); 8.12 lists the words (cite.py --check 8.12 "The following words are reserved in
-*> compiler directives" -> OK) and reserves every exception-name of 14.6.13.1 in the context of compiler directives;
-*> 7.3.3 SR9 reserves IMP. kb/Work PB1366. Fixed form.
-*> `>>DEFINE IMP AS 1` names a compiler-directive word.
+      *>--- conformance-case
+      *> id: pb1366-define-name-is-directive-word-imp
+      *> rules: [SR-7.3.3-9, SR-7.3.11.3-1, SR-8.12-p1,
+      *>    2014-SR-7.3.2-9, 2014-SR-8.12-p1, 2014-SR-7.3.2-7,
+      *>    2014-SR-7.3.9.2-1, 2014-SR-7.3.7.3.2-1]
+      *> flag: {kind: syntax, at: {from: 2014}}
+      *> control: define_directive_with_a_user_word
+      *> source-format: fixed
+      *>---
+      *> §2023:7.3.3 SR9: "The compiler-directive word 'IMP' is reserved
+      *> for use by the implementor." §2023:7.3.11.3 SR1:
+      *> "Compilation-variable-name-1 shall not be the same as a
+      *> compiler-directive word."
+      *> Fails if the marked line is accepted in silence.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB1366N03.
+       PROGRAM-ID. DEFUSER.
        PROCEDURE DIVISION.
-       >>DEFINE IMP AS 1
-           DISPLAY "A".
+       MAIN-P.
+<<     >>DEFINE IMP AS 1
+       >>IF V IS DEFINED
+           DISPLAY "DEFINED"
+       >>ELSE
+           DISPLAY "NOT DEFINED"
+       >>END-IF
            STOP RUN.

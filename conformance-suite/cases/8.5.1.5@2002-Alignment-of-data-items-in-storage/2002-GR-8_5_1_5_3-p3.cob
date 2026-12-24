@@ -4,21 +4,23 @@
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
-      *> §2002:8.5.1.5.3 p3: "Alignment of elementary bit data items of
-      *> level 1 or level 77 and a level 1 bit group are at the first
-      *> bit of a byte." An elementary level 1 bit item E, a level 77
-      *> one F and a level 1 bit group G, each based, take the address
-      *> of the one character item X, which is the address of a byte
-      *> (§2002:8.5.1.5.1). All three begin at the first bit of that
-      *> byte, so the boolean value moved to E is the value F and G1
-      *> hold, and the one moved to G is the value of E and F. An item
-      *> aligned at another bit of the byte holds another value.
-      *> §2014:8.5.1.5.3 p3 is the same sentence.
+      *> §2002:8.5.1.5.3 p3 and §2014:8.5.1.5.3 p3: "Alignment of
+      *> elementary bit data items of level 1 or level 77 and a level 1
+      *> bit group are at the first bit of a byte."
+      *> The address of X is that of its first byte (§2002:8.5.1.5.1).
+      *> All the based items take it. The eight bits of W do not reach
+      *> the second character of X, so W begins at the first bit of the
+      *> first byte. Its value has another four bits at each other
+      *> place of the byte, so E, F and G hold 0110 only if they begin
+      *> at the first bit too.
+      *> Fails if W runs into the second byte, or if an item begins at
+      *> another bit of the byte, all four alike or one alone.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. BITALIGN.
+       PROGRAM-ID. BITFIRST.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 X PIC X VALUE SPACE.
+       01 X PIC X(2) VALUE SPACES.
+       01 W PIC 1(8) USAGE BIT BASED.
        01 E PIC 1(4) USAGE BIT BASED.
        77 F PIC 1(4) USAGE BIT BASED.
        01 G GROUP-USAGE BIT BASED.
@@ -26,24 +28,17 @@
           05 G2 PIC 1.
        PROCEDURE DIVISION.
        MAIN-PARA.
+           SET ADDRESS OF W TO ADDRESS OF X
            SET ADDRESS OF E TO ADDRESS OF X
            SET ADDRESS OF F TO ADDRESS OF X
            SET ADDRESS OF G TO ADDRESS OF X
-           MOVE B"0110" TO E
-           IF F = B"0110"
-               DISPLAY "LEVEL 77 AT THE FIRST BIT"
-           ELSE
-               DISPLAY "LEVEL 77 MISPLACED"
-           END-IF
-           IF G1 = B"011" AND G2 = B"0"
-               DISPLAY "GROUP AT THE FIRST BIT"
-           ELSE
-               DISPLAY "GROUP MISPLACED"
-           END-IF
-           MOVE B"1001" TO G
-           IF E = B"1001" AND F = B"1001"
-               DISPLAY "ITEMS HOLD THE GROUP"
-           ELSE
-               DISPLAY "ITEMS MISPLACED"
-           END-IF
+           MOVE B"01101001" TO W
+           IF X (2:1) = SPACE DISPLAY "W IN ONE BYTE"
+           ELSE DISPLAY "W IN TWO BYTES" END-IF
+           IF E = B"0110" DISPLAY "LEVEL 1 FIRST" ELSE
+               DISPLAY "LEVEL 1 WRONG" END-IF
+           IF F = B"0110" DISPLAY "LEVEL 77 FIRST" ELSE
+               DISPLAY "LEVEL 77 WRONG" END-IF
+           IF G1 = B"011" AND G2 = B"0" DISPLAY "GROUP FIRST" ELSE
+               DISPLAY "GROUP WRONG" END-IF
            STOP RUN.

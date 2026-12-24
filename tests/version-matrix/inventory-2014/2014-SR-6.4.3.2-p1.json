@@ -3,6 +3,6 @@
  "rule-digest": "d46972e0dfef",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#Add; src/WiseOwl.Cobol.Frontend/Preprocessor/ReferenceFormatDiagnostics.cs#OnCommentAfterFloatingContinuation",
- "test-ref": "conformance:cases/6.2.3-Floating-indicators/pb1493_floating_comment_free; conformance:cases/_unassigned/pb1359-floating-continuation-inline-comment; conformance:cases/7.3-Compiler-directives/pb1365_turn_directive_inline_comment_is_legal",
- "notes": "§2014:6.4.3.2 p1. Arms: inline comment identified (output lines after the DISPLAY and VALUE comments); any line (PIC line, VALUE line, DISPLAY, a directive line: pb1365); exception for a line with a floating literal continuation indicator (pb1359: COBOL2689 at 2014)."
+ "test-ref": "conformance:cases/6.2.3-Floating-indicators/pb1493_floating_comment_free; conformance:cases/7.3-Compiler-directives/pb1365_turn_directive_inline_comment_is_legal; conformance:cases/6.4-Free-form-reference-format/pb1359-floating-continuation-inline-comment",
+ "notes": "§2014:6.4.3.2 p1. Arms: inline comment identified (output lines after the DISPLAY and VALUE comments); any line (PIC line, VALUE line, DISPLAY, a directive line: pb1365); exception for a line with a floating literal continuation indicator (pb1359: COBOL2689 at 2014). retired-witness: conformance:cases/_unassigned/pb1359-floating-continuation-inline-comment (The test has moved to the folder of the clause of its rules.)"
 }

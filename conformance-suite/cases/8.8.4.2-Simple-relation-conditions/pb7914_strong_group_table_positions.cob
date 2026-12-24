@@ -5,6 +5,8 @@
       *> requires: [A.4.4]
       *> source-format: fixed
       *>---
+      *> The program collating sequence is STANDARD-1, so the order of the
+      *> characters is not the implementor's.
       *> kb/Work PB7914. The comparison of
       *> pb7914_strong_group_dynamic_table wherever such a group may
       *> be: a group before an OCCURS DEPENDING table
@@ -23,6 +25,9 @@
        PROGRAM-ID. PB7914B.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
+       OBJECT-COMPUTER. SUITE-COMPUTER
+           PROGRAM COLLATING SEQUENCE IS ASCII-ORDER.
+       SPECIAL-NAMES. ALPHABET ASCII-ORDER IS STANDARD-1.
        REPOSITORY.
            CLASS PB7914C.
        DATA DIVISION.
@@ -64,6 +69,11 @@
 
        IDENTIFICATION DIVISION.
        CLASS-ID. PB7914C.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. SUITE-COMPUTER
+           PROGRAM COLLATING SEQUENCE IS ASCII-ORDER.
+       SPECIAL-NAMES. ALPHABET ASCII-ORDER IS STANDARD-1.
        FACTORY.
        PROCEDURE DIVISION.
        METHOD-ID. COMPARE-THEM.

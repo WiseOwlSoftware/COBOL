@@ -4,6 +4,8 @@
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
+      *> The program collating sequence is STANDARD-1, so the order of the
+      *> characters is not the implementor's.
       *> §2002:8.8.4.1.1.9 p2 (Relation conditions). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
@@ -11,6 +13,11 @@
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RELSTRG.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. SUITE-COMPUTER
+           PROGRAM COLLATING SEQUENCE IS ASCII-ORDER.
+       SPECIAL-NAMES. ALPHABET ASCII-ORDER IS STANDARD-1.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 T-REC TYPEDEF STRONG.

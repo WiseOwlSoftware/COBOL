@@ -1,0 +1,10 @@
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. C8BREPU.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 N PIC X(4).
+       PROCEDURE DIVISION USING N.
+       P1.
+           DISPLAY "CALLED"
+           GOBACK.
+       END PROGRAM C8BREPU.

@@ -9,7 +9,6 @@
       *> accept: {from: 2002}
       *> requires: [A.3-31, A.3-32, A.3-39, A.3-41]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB7695. §2023:12.4.5.7.4 GR3 - "A national collating
       *> sequence referenced by alphabet-name-2 applies to any record
@@ -19,9 +18,8 @@
       *> identified by data-name-1 or record-key-name-1." The same
       *> rules are §2002:12.3.4.6.3 GR3 and GR6.
       *> NREV puts Z first, M second, A and B (ALSO) together third,
-      *> and every other character after them in the native order
-      *> (§2023:12.3.7.4 GR7k). NDIG puts 9 first and 0 last. Neither
-      *> is the native national order.
+      *> then C and the space, every character of a key. NDIG puts
+      *> 9 first and 0 last. Neither is the native national order.
       *> WRITE: record 3 repeats the DK of record 1, which WITH
       *> DUPLICATES allows ('02'). Record 6 (BA) equals record 3 (AA)
       *> in the prime key and record 7 (BM) equals record 5 (AM) in AK:
@@ -42,14 +40,15 @@
       *> '39', where the implementor validates this attribute, and the
       *> OPEN is successful where it does not (§2023:14.9.27.4 GR10):
       *> one line stands for both.
-      *> The USE procedure of NATF keeps the run unit going after '39'.
+      *> The USE procedure of NATF ends the run unit after '39'.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB7695NL.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        SPECIAL-NAMES.
            ALPHABET NREV FOR NATIONAL IS N"Z" N"M" N"A" ALSO N"B"
-           ALPHABET NDIG FOR NATIONAL IS N"9" THRU N"0".
+             N"C" N" "
+           ALPHABET NDIG FOR NATIONAL IS N"9876543210".
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT IXF ASSIGN TO "pb7695nl.dat"
@@ -91,7 +90,12 @@
        NATF-S SECTION.
            USE AFTER STANDARD EXCEPTION PROCEDURE ON NATF.
        NATF-P.
-           CONTINUE.
+           IF FS = "39"
+             DISPLAY "CONFLICT 39 OR 00"
+           ELSE
+             DISPLAY "CONFLICT " FS
+           END-IF
+           STOP RUN.
        END DECLARATIVES.
        MAIN-S SECTION.
        MAIN-P.
@@ -156,7 +160,7 @@
            END-READ
            CLOSE IXF
            OPEN INPUT NATF
-           IF FS = "39" OR "00"
+           IF FS = "00"
              DISPLAY "CONFLICT 39 OR 00"
            ELSE
              DISPLAY "CONFLICT " FS

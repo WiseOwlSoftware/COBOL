@@ -17,9 +17,11 @@
 *> Every READ NEXT goes on from the position and the key of reference of its own connector, IB's REWRITE is
 *> allowed by IB's own open mode, and each status stays what its own connector's last statement set.
 *> IA and IB hold the records 1C, 2B, 3A (prime key, alternate key), so IA gives 1 2 3 and IB gives 3 2 1.
+*> The last line shows IB's REWRITE, read again by the prime key.
 *> The attributes of sharing and locking are shown by the tests of §2023:9.1.15 and 9.1.16.
 *> Fails if one position, key of reference, open mode or status is kept for all files: the second IA line
-*> would not be record 2, the second IB line not record 2, or the last line not show each file's own value.
+*> would not be record 2, the second IB line not record 2, or the status line not show each file's own value. Without IB's own
+*> open mode the last line would be 2B-.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. S23ATTR.
 ENVIRONMENT DIVISION.
@@ -85,9 +87,9 @@ MAIN-P.
     READ IA NEXT RECORD AT END CONTINUE END-READ
     DISPLAY "IA " A-REC
     READ IB NEXT RECORD AT END CONTINUE END-READ
+    DISPLAY "IB " B-REC
     MOVE "*" TO B-TXT
     REWRITE B-REC
-    DISPLAY "IB " B-REC
     CLOSE SQ
     OPEN INPUT SQ
     READ SQ AT END DISPLAY "SQ IS EMPTY" END-READ
@@ -100,5 +102,8 @@ MAIN-P.
     READ IB NEXT RECORD AT END CONTINUE END-READ
     DISPLAY "IB " B-REC
     DISPLAY "STATUS " ST-A " " ST-B " " ST-C " " ST-D
+    MOVE "2" TO B-KEY
+    READ IB KEY IS B-KEY INVALID KEY DISPLAY "NO RECORD 2" END-READ
+    DISPLAY "IB " B-REC
     CLOSE IA IB RC SQ
     STOP RUN.

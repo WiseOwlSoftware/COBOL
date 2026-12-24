@@ -212,8 +212,8 @@ def bucket_of(result: dict[str, Any], own: bool = False) -> str:
     """The mechanical bucket of one failing result of `run.py` (the module docstring); raises on a verdict that has none.
     `own` is the bucket of a failures-only compiler (WiseOwl's own), which judges each test against ITS expectation: a
     positive test fails by `refused-legal: <first diagnostic>` (it did not translate), `output-differs: <clause>` or a crash,
-    a hang or a runaway. A negative (flagged) test of either compiler fails by `accepted-must-reject: <clause>`, the compiler
-    reporting no diagnostic at the marked line that its control did not."""
+    a hang or a runaway. A flagged test of either compiler, one that must also run (kind `directive`) included, fails by
+    `accepted-must-reject: <clause>`, the compiler reporting no diagnostic at the marked line that its control did not."""
     reason, verdict = result.get("reason", ""), result["verdict"]
     if verdict == "NO VERDICT":
         if "hang guard" in reason:
@@ -225,9 +225,9 @@ def bucket_of(result: dict[str, Any], own: bool = False) -> str:
         raise ValueError(f"{result['id']}: a NO VERDICT of no known kind: {reason!r}")
     if verdict != "FAIL":
         raise ValueError(f"{result['id']}: {verdict} has no bucket")
+    if reason.startswith("no diagnostic at the marked line"):
+        return f"accepted-must-reject: {result['clause']}"
     if result.get("expect") == "flag":
-        if reason.startswith("no diagnostic at the marked line"):
-            return f"accepted-must-reject: {result['clause']}"
         raise ValueError(f"{result['id']}: a flagged FAIL of no known kind: {reason!r}")
     if reason.startswith("it did not translate"):
         diagnostics = [d.strip() for d in reason.split("): ", 1)[1].split(" | ") if d.strip()]
@@ -535,23 +535,22 @@ def unrecorded_verdicts(measured: Measured, populations: dict[str, set[str]]) ->
     return out
 
 
-def misapplied(measured: Measured, profiles: dict[str, config.Profile], names: dict[str, Mapping[str, str]],
+def misapplied(measured: Measured, profiles: dict[str, config.Profile], adapters: dict[str, config.Adapter],
                entries: dict[str, list[dict[str, Any]]]) -> list[tuple[str, str]]:
-    """Every recorded verdict that disagrees with the test, the compiler's profile and its adapter's `implementor-names`
-    (`names`) on whether the test applies (`config.Profile.declines`), as `(the test's file, message)`: one of them changed
+    """Every recorded verdict that disagrees with the test, the compiler's profile and its adapter on whether the test applies (`config.Profile.declines`), as `(the test's file, message)`: one of them changed
     after the run. `entries` is
     the tests of `cases/` judged at each edition (`generate.applicability`). A flagged test is NOT APPLICABLE too where its control
     did not compile, which only the run knows. Like a stale record it leaves the tree RED and the suites written, because `run.py`
     settles it."""
     out: list[tuple[str, str]] = []
     for compiler, (raw, _) in measured.items():
-        if compiler in FAILURES_ONLY or compiler not in profiles:
+        if compiler in FAILURES_ONLY or compiler not in profiles or compiler not in adapters:
             continue
         for version, edition, body in bodies(raw):
             profile = profiles[compiler].at(version or "")
             for entry in entries.get(edition, ()):
                 verdict = body["verdicts"].get(entry["id"])
-                why = profile.declines(edition, entry, names.get(compiler, {}))
+                why = profile.declines(edition, entry, adapters[compiler])
                 if verdict == "NOT APPLICABLE" and entry["flagged"]:
                     continue
                 if verdict is not None and (verdict == "NOT APPLICABLE") != (why is not None):
