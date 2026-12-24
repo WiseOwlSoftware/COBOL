@@ -3,7 +3,7 @@
  "rule-digest": "aa880efb7959",
  "verdict": "CONFORMS",
  "code-location": "docs/CONFORMANCE.md#DOC-A.1-1",
- "test-ref": "conformance-test:AcceptDifferentialTests.Device_FloatReceiver_ReadsTheDisplayImage",
+ "derivation": "docs/CONFORMANCE.md#DRV-GR-A.4.1-p4",
  "editions": "2014,2023",
- "notes": "Extends A.1 to claimed optional elements; carried by the DOC-A.1-n rows."
+ "notes": "CONFORMS on the informative derivation DRV-GR-A.4.1-p4 (docs/CONFORMANCE.md section 8). The sentence applies the requirements of A.1 to the supported optional elements. The DOC-A.1 rows carry the obligations. retired-witness: conformance-test:AcceptDifferentialTests.Device_FloatReceiver_ReadsTheDisplayImage (it shows another rule: this row states no obligation a program can observe)"
 }
