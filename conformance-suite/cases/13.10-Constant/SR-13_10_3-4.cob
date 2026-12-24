@@ -4,7 +4,7 @@
       *> accept: {from: 2023}
       *> source-format: fixed
       *>---
-      *> §2023:13.10.3 SR4: the length of data-name-1 shall not depend
+      *> §2023:13.10.3 SR4: the length of data-name-2 shall not depend
       *> on constant-name-1. WS-ITEM is described without C-LEN, so
       *> C-LEN is 12, and WS-OTHER, described with C-LEN after it, has
       *> 12 characters. The refusal of a circular length has tests of

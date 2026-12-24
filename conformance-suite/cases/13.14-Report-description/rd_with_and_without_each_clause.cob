@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: rd_with_and_without_each_clause
-      *> rules: [FMT-13.14.2, DOC-A.4.11-6]
+      *> rules: [FMT-13.14.2]
       *> accept: {from: 2023}
       *> requires: [A.4.11]
       *> source-format: fixed

@@ -13,7 +13,8 @@
 *>           sending operand then makes L2 current, for the category named only: LC_COLLATE TO USER-DEFAULT leaves the date. The
 *>           same with L1 follows, so that neither is the user default that the run unit started with.
 *>  SYSTEM   p4, p7: the system default is a locale of its own: it is the same before the user default is L2, while it is L2 and
-*>           while it is L1, and those two write different dates.
+*>           while it is L1, and those two write different dates. L2, then L1, is current just before the statement, so a statement
+*>           without effect leaves two different dates, whatever locale the run unit started with.
 *>  RETURN   p9: "A locale switch for any locale categories by an activated COBOL runtime module is utilized on return by the
 *>           activating runtime module": a subprogram makes L2 current, and in the next call only sets the user default.
 *>  NO USE   p5: the current locale "has effect only for compilation units using language features that reference a locale": the
@@ -55,6 +56,7 @@ MAIN-P.
     PERFORM GET-DATE
     IF D = D-START DISPLAY "START: THE USER DEFAULT" ELSE DISPLAY "START: ANOTHER LOCALE" END-IF
 
+    SET LOCALE LC_ALL TO L2
     SET LOCALE LC_ALL TO SYSTEM-DEFAULT
     PERFORM GET-DATE
     MOVE D TO D-SYSTEM
@@ -75,10 +77,12 @@ MAIN-P.
     IF D = D1 DISPLAY "USER: L1" ELSE DISPLAY "USER: NOT L1" END-IF
     SET LOCALE USER-DEFAULT TO L2
 
+    SET LOCALE LC_TIME TO L1
     SET LOCALE LC_TIME TO SYSTEM-DEFAULT
     PERFORM GET-DATE
     MOVE D TO D-WITH-L2
     SET LOCALE USER-DEFAULT TO L1
+    SET LOCALE LC_TIME TO L2
     SET LOCALE LC_TIME TO SYSTEM-DEFAULT
     PERFORM GET-DATE
     MOVE D TO D-WITH-L1

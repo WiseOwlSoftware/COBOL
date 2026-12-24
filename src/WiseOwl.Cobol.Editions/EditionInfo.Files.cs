@@ -43,6 +43,10 @@ public readonly partial record struct EditionInfo
     /// §2023:13.18.43.3 SR9).</summary>
     public bool RecordRangeIsAGeneralRule => Year < 2002;
 
+    /// <summary>Whether a system-name belongs to one of the types device-name, feature-name and switch-name alone (§2002:8.3.1.1.2;
+    /// §2023:8.3.2.3.1). COBOL-85 has the one type implementor-name for all three (§1985:IV.4.2.2.1.2).</summary>
+    public bool SystemNameTypesAreDisjoint => Year >= 2002;
+
     /// <summary>Whether READ, WRITE, REWRITE, DELETE and START need an exception phrase where no USE procedure applies
     /// (§1985:IX.4.5.3 SR7; §1985:VIII.4.6.3 SR4; §1985:VIII.4.3.3 SR2). COBOL-2002 and later print no such rule
     /// (§2023:14.9.30.4 GR24d).</summary>

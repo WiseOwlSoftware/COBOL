@@ -83,7 +83,7 @@ internal sealed class TransactionEmitter(EmitContext ctx, PlaceTable places, Seq
         var area = call.ArgumentAreaNode(inFormal ? places.Of(item.Root)! : place)
             ?? throw new InvalidOperationException($"internal: the APPLY COMMIT item '{item.DisplayName}' is in no storage cell");
         return b.Call(RuntimeRefs.CommitItem.Area, null, area, I(inFormal ? item.ClassOffset : 0), I(width), I(inFormal ? item.ClassDynOrdinal : 0), I(components),
-            b.Constant(Flag, subject.OfContainer));
+            b.Constant(Flag, subject.OfContainer), b.Constant(Flag, item.Section is EntrySection.Linkage));
     }
 
     /// <summary>The clause's ACTIVATION, in <c>__Activate</c> after the connectors are registered (§2023:12.4.6.3.4 GR5:

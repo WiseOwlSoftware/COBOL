@@ -1,8 +1,7 @@
       *>--- conformance-case
       *> id: report_group_clauses_in_any_order
-      *> rules: [FMT-13.15.2, SR-13.15.3-2, DOC-A.4.11-9,
-      *>    DOC-A.4.11-11, DOC-A.4.11-12, DOC-A.4.11-16,
-      *>    DOC-A.4.11-17]
+      *> rules: [FMT-13.15.2, SR-13.15.3-2, DOC-A.4.11-11,
+      *>    DOC-A.4.11-16, DOC-A.4.11-17]
       *> accept: {from: 2023}
       *> requires: [A.4.11]
       *> source-format: fixed
