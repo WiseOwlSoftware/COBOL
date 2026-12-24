@@ -307,7 +307,8 @@ A RIGHT test meets all four conditions:
     own (conformance-suite/harness/implementor_names.py: SUITE-COMPUTER, SUITE-SWITCH, SUITE-FEATURE,
     SUITE-DISPLAY-DEVICE, SUITE-ACCEPT-DEVICE, SUITE-LOCALE, SUITE-LOCALE-2, SUITE-OTHER-LC-TIME, SUITE-OTHER-LC-COLLATE,
     SUITE-OTHER-LC-CTYPE, SUITE-OTHER-LC-MONETARY, SUITE-LOCALE-NAME, SUITE-LOCALE-MISSING, SUITE-ORDER-TABLE,
-    SUITE-RECORD-DELIMITER, SUITE-ENTRY-CONVENTION);
+    SUITE-RECORD-DELIMITER, SUITE-ENTRY-CONVENTION, SUITE-SEND-FEATURE, SUITE-LONGER-LC-TIME,
+    SUITE-PARTIAL-LC-COLLATE, SUITE-LOCALE-NATIONAL, SUITE-ORDER-TABLE-NATIONAL);
     it reads no item's bytes through another description
     (a REDEFINES of a binary, packed or signed item, a group holding numerics MOVEd and read back as characters); a file
     is ASSIGNed to an alphanumeric literal that names a file in the current directory.
