@@ -272,7 +272,7 @@ PAGE  2
 ## Proven by
 
 <!-- generated:proven-by -->
-21 conformance-suite test(s) name a rule of this entry in their header:
+22 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.27-GLOBAL/pb1523_global_fd_records_and_redefiners`
 - `conformance-suite/cases/8.4.2.2-Qualification/pb1456_other_report_counters_85`
@@ -295,4 +295,5 @@ PAGE  2
 - `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/pb7034_report_group_clause_forms_85`
 - `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/pb7034_report_group_line_sum_forms_85`
 - `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/pb7034_use_before_reporting_and_suppress_85`
+- `conformance-suite/wiseowl/cases/XIII.3.5.5@1985-PAGE-COUNTER/pb9100_accept_page_counter_85`
 <!-- /generated:proven-by -->

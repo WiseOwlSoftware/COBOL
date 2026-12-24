@@ -768,7 +768,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                     + (named is null ? "not a class this source element may reference"
                         : cur.Base is null ? $"not inherited — class '{cur.DisplayName}' has no INHERITS clause"
                         : $"not a class the INHERITS clause of '{cur.DisplayName}' names ({string.Join(", ", cur.Superclasses.Select(s => $"'{s.DisplayName}'"))})")
-                    + $" ({ctx.Edition.Edition.CiteRuleFrom2002("§2002:8.4.2.8.2 SR4", "§2023:8.4.3.8.3 SR4", y2014: "§2014:8.4.2.8.2 SR4")} — object-class-name-1 shall be the name of a class specified in the "
+                    + $" ({ctx.Edition.Edition.CiteRuleFrom2002("§2002:8.4.2.8.2 SR4", "§2023:8.4.3.8.3 SR4", y2014: "§2014:8.4.2.8.2 SR4")} — {ClassOperand} shall be the name of a class specified in the "
                     + "INHERITS clause of the containing class definition)");
                 return null;
             }
@@ -781,8 +781,8 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             if (report)
                 ctx.Edition.Error(DiagnosticCatalog.SuperQualifierRequired,
                     $"{position} SUPER in class '{cur.DisplayName}', which INHERITS FROM {string.Join(", ", cur.Superclasses.Select(s => s.DisplayName))}: "
-                    + "if the INHERITS clause of the containing class definition specifies more than one object-class-name, "
-                    + "object-class-name-1 shall be specified ("
+                    + $"if the INHERITS clause of the containing class definition specifies more than one {ctx.Edition.Edition.ObjectClassName}, "
+                    + $"{ClassOperand} shall be specified ("
                     + EditionInfo.Designated(ctx.Edition.Edition.CiteFrom2002("§2002:8.4.2.8.2 SR5", "§2023:8.4.3.8.3 SR5", y2014: "§2014:8.4.2.8.2 SR5"))
                     + ")");
             return null;
@@ -844,8 +844,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
     private string InvokeResolutionRule => InvokeGeneralRule("GR7b");
 
     /// <summary>What a rule calls the class-name operand: class-name-1 before COBOL-2023, object-class-name-1 from it.</summary>
-    private string ClassOperand => ctx.Edition.Edition.Choose("class-name-1", "object-class-name-1", y2002: "class-name-1",
-        y2014: "class-name-1");
+    private string ClassOperand => ctx.Edition.Edition.ObjectClassName + "-1";
 
     /// <summary><c>INVOKE class-name-1 "m" …</c>: §2023:14.9.23.3 SR3 — "The value of literal-1 shall be the name of a
     /// method defined in the factory interface of object-class-name-1". Resolution walks the INHERITS chain over
@@ -1024,7 +1023,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         // §2023:14.9.23.3 SR4 a)–d): the rule a typed receiver's method name answers to is chosen by its description's
         // two axes — object-class-name or ACTIVE-CLASS, with or without FACTORY — so the citation is derived from
         // the same two facts the roster lookup above used, never written per arm.
-        string classWord = ClassOperand[..^"-1".Length];
+        string classWord = ctx.Edition.Edition.ObjectClassName;
         (string typedLetter, string typedWhose) = (rdesc.Kind is ObjectRefKind.ActiveClass, rdesc.Factory) switch
         {
             (false, true) => ("SR4a", $"factory interface of that {classWord}"),
@@ -1879,7 +1878,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 {
                     Err($"argument NULL for ACTIVE-CLASS formal '{formal.DisplayName}': the method is invoked with "
                         + $"{invokedWith.Spelled} — {ctx.Edition.Edition.CiteFrom2002("§2002:14.7.1.2.2", "§2023:14.8.2.3.3", y2014: "§2014:14.8.1.2.2")} requires it to be invoked with SELF, SUPER or an "
-                        + "ACTIVE-CLASS reference, or with an object-class-name or a reference described with one and ONLY");
+                        + $"ACTIVE-CLASS reference, or with {ctx.Edition.Edition.AnObjectClassName} or a reference described with one and ONLY");
                     return null;
                 }
                 return Located(new BoundInvokeArg(formal, null, null, null, WriteBack: false, ByContent: true)
@@ -2210,7 +2209,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                     $"SET {SetFormatSelection.Written(targetRefs)} TO {senderText}: "
                     + "identifier-4 shall be an object reference — the sending operand of an object-reference "
                     + "SET is an object-reference data item, a function-identifier or inline method invocation of "
-                    + "class object, object-class-name-1, NULL or SELF, never a literal "
+                    + $"class object, {ClassOperand}, NULL or SELF, never a literal "
                     + "or an arithmetic expression (" + ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.35.1 Format 5", "§2023:14.9.39.2 Format 5",
                         y2014: "§2014:14.9.35.1 Format 5") + $", {OoConformance.SetRules(ctx.Edition.Edition)} SR9)");
             }
@@ -2291,7 +2290,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                     if (OoConformance.ClassNameSenderMismatch(host.OoClasses!, senderDesc, scls?.DisplayName ?? sname, rdesc, ctx.Edition.Edition) is { } reason)
                     {
                         return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.ObjectReferenceAssignmentNotConforming,
-                            $"SET '{tp.Item.DisplayName}' TO {sname}: object-class-name-1 sends the FACTORY "
+                            $"SET '{tp.Item.DisplayName}' TO {sname}: {ClassOperand} sends the FACTORY "
                             + $"OBJECT of class '{scls?.DisplayName ?? sname}' ({ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.35.3 GR9", "§2023:14.9.39.4 GR10", y2014: "§2014:14.9.35.3 GR10")}), and "
                             + reason);
                     }
