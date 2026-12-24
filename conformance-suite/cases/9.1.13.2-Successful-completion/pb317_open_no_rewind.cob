@@ -38,13 +38,13 @@
       *>                    item 1 a).
       *>   CLOSE-NOREW  07  the CLOSE twin, Table 14 cell c,g - here to
       *>                    prove the two statements now agree.
-      *>   OPT-ABSENT   07  an OPTIONAL INPUT file that is not present.
-      *>                    9.1.13.2 item 4 a) DESCRIBES '05' for that
-      *>                    open; GR11 ASSIGNS '07', and 14.9.27.4
-      *>                    assigns '05' only in GR17, whose EXTEND/I-O
-      *>                    modes SR6 bars from carrying the phrase. The
-      *>                    statement clause's assignment governs
-      *>                    (docs/CONFORMANCE.md section 3).
+      *>   OPT-ABSENT       an OPTIONAL INPUT file that is not present.
+      *>                    '05' (9.1.13.2 item 4 a) and '07' (GR11)
+      *>                    both apply, and 9.1.13.1 says: "If more than
+      *>                    one value applies, the implementor
+      *>                    determines which of the applicable values to
+      *>                    place in the I-O status." The program shows
+      *>                    either as '05 OR 07'.
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
@@ -88,6 +88,10 @@
            CLOSE F WITH NO REWIND
            DISPLAY "CLOSE-NOREW=" WS-ST
            OPEN INPUT G WITH NO REWIND
-           DISPLAY "OPT-ABSENT=" WS-GS
+           IF WS-GS = "05" OR WS-GS = "07"
+               DISPLAY "OPT-ABSENT=05 OR 07"
+           ELSE
+               DISPLAY "OPT-ABSENT=" WS-GS
+           END-IF
            CLOSE G
            STOP RUN.

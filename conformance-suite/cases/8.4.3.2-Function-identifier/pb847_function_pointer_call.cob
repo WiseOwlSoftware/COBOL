@@ -33,7 +33,8 @@
       *>                declarative associated with it runs (GR6f), reporting it through EXCEPTION-STATUS …
       *>   AFTER        … and RESUME AT NEXT STATEMENT continues after the statement that raised it (§2023:14.9.33.4
       *>                GR2 a) 2.).
-*> Fails if another function than the one that the pointer holds is activated, or its result is read by another prototype.
+*> Fails if another function than the one that the pointer holds is activated. (The three functions return one description; that the
+*> prototype gives the result its description is in function_pointer_result_by_its_prototype.)
        IDENTIFICATION DIVISION.
        FUNCTION-ID. PBDBP.
        DATA DIVISION.

@@ -3,6 +3,6 @@
  "rule-digest": "6b2e58c6bd4d",
  "verdict": "CONFORMS",
  "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-140; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#EntryOf; src/WiseOwl.Cobol.Lowering/Verbs/SetEmitter.cs#EmitSetProgramPointer",
- "test-ref": "conformance:cases/14.9.39-SET/pb460_set_program_pointer_effect; conformance:cases/13.18.60-USAGE/program_pointer",
- "notes": "Own verdict from the read lineage-reads-2002/u-35.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer DOC-A.1-175, witnessed at 2002 by the cases test-ref names. The read: 2002 Format 8 = 2023 Format 9 (same operands; SR20-21 = SR21-22 word for word); 2023 inserts a function-pointer format before it. Witnesses run at 2002. Cited: §2002:B.1; §2002:14.8.35.3 GR14."
+ "test-ref": "conformance:wiseowl/cases/14.9.39-SET/pb460_set_program_pointer_effect",
+ "notes": "Own verdict from the read lineage-reads-2002/u-35.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer DOC-A.1-175, witnessed at 2002 by the cases test-ref names. The read: 2002 Format 8 = 2023 Format 9 (same operands; SR20-21 = SR21-22 word for word); 2023 inserts a function-pointer format before it. Witnesses run at 2002. Cited: §2002:B.1; §2002:14.8.35.3 GR14. retired-witness: conformance:cases/13.18.60-USAGE/program_pointer (it shows the address stored and called, not an effect of the SET statement on the program, which is the implementor's) retired-witness: conformance:cases/14.9.39-SET/pb460_set_program_pointer_effect (it shows the implementor's choice, so it moved to the wiseowl tests)"
 }

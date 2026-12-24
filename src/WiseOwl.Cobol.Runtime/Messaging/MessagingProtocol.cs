@@ -174,8 +174,9 @@ internal sealed class MessagingProtocol
         EnsureIdle();
         StatementResult? refused = null;
         if (message.Image.Length == 0) refused = StatementResult.Failed(ExceptionCatalog.McsMessageLength);
+        // a content this message control system never made (another system's tag, positions no tag was stored in) is of no correct format, whatever party it claims (design 0 Q2)
+        else if (!to.IsNull && !string.Equals(to.Mcs, _mcs, StringComparison.Ordinal)) refused = StatementResult.Failed(ExceptionCatalog.McsInvalidTag);
         else if (to.Party != MessageParty.Requestor) refused = StatementResult.Failed(ExceptionCatalog.McsNoRequester);
-        else if (!string.Equals(to.Mcs, _mcs, StringComparison.Ordinal)) refused = StatementResult.Failed(ExceptionCatalog.McsInvalidTag);
         else if (!_active.Remove((to.Name!, to.Message), out _)) refused = StatementResult.Failed(ExceptionCatalog.McsNoRequester);
         if (refused is not null)
         {

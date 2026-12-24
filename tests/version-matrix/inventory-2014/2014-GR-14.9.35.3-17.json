@@ -3,6 +3,6 @@
  "rule-digest": "a0760a259b2d",
  "verdict": "CONFORMS",
  "code-location": "docs/conformance/12/2014-DOC-A.1-156.md; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#EntryOf; src/WiseOwl.Cobol.Lowering/Verbs/SetEmitter.cs#EmitSetProgramPointer",
- "test-ref": "conformance:cases/14.9.39-SET/pb460_set_program_pointer_effect; conformance:cases/13.18.60-USAGE/program_pointer",
- "notes": "§2014:14.9.35.3 GR17, documented as NONE (2014-DOC-A.1-156). A SET that re-initialized the program would print COUNT=1 where pb460 expects COUNT=2."
+ "test-ref": "conformance:wiseowl/cases/14.9.39-SET/pb460_set_program_pointer_effect",
+ "notes": "§2014:14.9.35.3 GR17, documented as NONE (2014-DOC-A.1-156). A SET that re-initialized the program would print COUNT=1 where pb460 expects COUNT=2. retired-witness: conformance:cases/13.18.60-USAGE/program_pointer (it shows the address stored and called, not an effect of the SET statement on the program, which is the implementor's) retired-witness: conformance:cases/14.9.39-SET/pb460_set_program_pointer_effect (it shows the implementor's choice, so it moved to the wiseowl tests)"
 }

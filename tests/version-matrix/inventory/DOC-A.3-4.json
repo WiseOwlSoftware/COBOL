@@ -3,8 +3,8 @@
  "rule-digest": "f3e5822e5315",
  "verdict": "CONFORMS",
  "code-location": "docs/CONFORMANCE.md#DOC-A.3-4; src/WiseOwl.Cobol.Runtime/Communication/McsStore.cs#McsStore.Transmit",
- "test-ref": "conformance-test:MessagingProcessTests.ARequestAndItsReplyCrossTwoProcesses_AndTheServerNameMatchesWithoutRegardToCase; conformance:cases/14.9.31-RECEIVE/receive-no-requester",
+ "test-ref": "conformance-test:MessagingProcessTests.ARequestAndItsReplyCrossTwoProcesses_AndTheServerNameMatchesWithoutRegardToCase; conformance:wiseowl/cases/14.9.31-RECEIVE/receive-no-requester",
  "editions": "2023",
- "notes": "§2023:4.2.6; §2023:A.3 item 4. Claimed on Linux and Windows. The unit test sends a request and a reply between two processes (run units); receive-no-requester shows EC-MCS-NO-REQUESTER.",
+ "notes": "§2023:4.2.6; §2023:A.3 item 4. Claimed on Linux and Windows. The unit test sends a request and a reply between two processes (run units); receive-no-requester shows EC-MCS-NO-REQUESTER. retired-witness: conformance:cases/14.9.31-RECEIVE/receive-no-requester (its result is WiseOwl COBOL's choice (D-MCS-NR), so it moved to the wiseowl tests)",
  "enumerates": "none"
 }

@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected Identifier, expecting EXTERNAL or GLOBAL", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.16.4 GR4", "defects": ["PB4553", "PB4561"]}

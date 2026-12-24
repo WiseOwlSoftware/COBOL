@@ -1023,7 +1023,7 @@
     "2014-GR-8.3.1.1.2.7-p1": {
       "citation": "§2014:12.3.6.2 SR8",
       "quote": "The implementor shall specify the names that are available for switch-name-1, feature-name-1, and device-name-1",
-      "argument": "The paragraph is a definition: a feature-name \"identifies a feature of an input-output device\". A placeholder can supply the name, and no program shows what it identifies. (a) WRITE accepts its mnemonic-name, which the rules of that statement state. It advances the page \"according to the rules specified by the implementor for that hardware device\" (§2014:14.9.47.3 GR22d), and the phrase is ignored where the physical file does not support vertical positioning (GR22). (b) RECORD DELIMITER takes a feature-name too, but \"Any method used shall not be reflected in the record area or the record size\" (§2014:12.4.4.10.3 GR1), so the records are the same whatever the name identifies. (c) The refusals follow from other rules: the mnemonic-name in another statement from \"Mnemonic-name-2 may be specified only in the WRITE statement\" (§2014:12.3.6.2 SR6), and the feature-name in the entry of a switch from the rule that a system-name is of one of the three types (§2014:8.3.1.1.2 p3). Neither says what the name identifies. An unknown name proves nothing: the text names none, and a word unknown on every implementation cannot be stated.",
+      "argument": "The paragraph is a definition: a feature-name \"identifies a feature of an input-output device\". A placeholder can supply the name, and no program shows what it identifies. (a) WRITE accepts its mnemonic-name, which the rules of that statement state. It advances the page \"according to the rules specified by the implementor for that hardware device\" (§2014:14.9.47.3 GR22d), and the phrase is ignored where the physical file does not support vertical positioning (GR22). (b) RECORD DELIMITER takes a feature-name too, and there GR4 states what the name selects: the method \"that associated with feature-name-1 by the implementor\" (§2014:12.4.4.10.3 GR4). The test record_delimiter_method_of_a_feature_name shows that rule; a compiler that fails it breaks GR4, and none fails it by this sentence alone. (c) The refusals follow from other rules: the mnemonic-name in another statement from \"Mnemonic-name-2 may be specified only in the WRITE statement\" (§2014:12.3.6.2 SR6), and the feature-name in the entry of a switch from the rule that a system-name is of one of the three types (§2014:8.3.1.1.2 p3). Neither says what the name identifies. An unknown name proves nothing: the text names none, and a word unknown on every implementation cannot be stated.",
       "refuted": "conformance-suite/implementor-only-refutations/feature-name-rulings.jsonl"
     },
     "2014-GR-8.3.1.2.1.3-5": {
@@ -1617,7 +1617,7 @@
     "2002-GR-8.3.1.1.2.7-p1": {
       "citation": "§2002:12.2.6.2 SR8",
       "quote": "The implementor shall specify the names that are available for switch-name-1, feature-name-1, and device-name-1",
-      "argument": "The paragraph is a definition: a feature-name \"identifies a feature of an input-output device\". A placeholder can supply the name, and no program shows what it identifies. (a) WRITE and SEND accept its mnemonic-name, which the rules of those statements state. WRITE advances the page \"according to the rules specified by the implementor for that hardware device\" (§2002:14.8.47.3 GR21d), and the phrase is ignored where the physical file does not support vertical positioning (GR21); SEND positions the characters \"according to the rules specified by the implementor for that feature and the associated communication device\" (§2002:A.2.6.3 GR15c). (b) RECORD DELIMITER takes a feature-name too, but \"Any method used shall not be reflected in the record area or the record size\" (§2002:12.3.4.11.3 GR1), so the records are the same whatever the name identifies. (c) The refusals follow from other rules: the mnemonic-name in another statement from \"Mnemonic-name-2 may be specified only in the SEND and WRITE statements\" (§2002:12.2.6.2 SR6), and the feature-name in the entry of a switch from the rule that a system-name is of one of the three types (§2002:8.3.1.1.2 p3). Neither says what the name identifies. An unknown name proves nothing: the text names none, and a word unknown on every implementation cannot be stated.",
+      "argument": "The paragraph is a definition: a feature-name \"identifies a feature of an input-output device\". A placeholder can supply the name, and no program shows what it identifies. (a) WRITE and SEND accept its mnemonic-name, which the rules of those statements state. WRITE advances the page \"according to the rules specified by the implementor for that hardware device\" (§2002:14.8.47.3 GR21d), and the phrase is ignored where the physical file does not support vertical positioning (GR21); SEND positions the characters \"according to the rules specified by the implementor for that feature and the associated communication device\" (§2002:A.2.6.3 GR15c). (b) RECORD DELIMITER takes a feature-name too, and there GR4 states what the name selects: the method \"that associated with feature-name-1 by the implementor\" (§2002:12.3.4.11.3 GR4). The test record_delimiter_method_of_a_feature_name shows that rule; a compiler that fails it breaks GR4, and none fails it by this sentence alone. (c) The refusals follow from other rules: the mnemonic-name in another statement from \"Mnemonic-name-2 may be specified only in the SEND and WRITE statements\" (§2002:12.2.6.2 SR6), and the feature-name in the entry of a switch from the rule that a system-name is of one of the three types (§2002:8.3.1.1.2 p3). Neither says what the name identifies. An unknown name proves nothing: the text names none, and a word unknown on every implementation cannot be stated.",
       "refuted": "conformance-suite/implementor-only-refutations/feature-name-rulings.jsonl"
     },
     "2002-GR-8.5.1.5.4-p2": {
@@ -2142,12 +2142,6 @@
       "argument": "The rule's effect is an exception in the run unit that sent the message, so it takes two run units. The text says neither how a server run unit is started nor how its name is bound to it, and whether run units can communicate at all is the capability of the processor. A run unit cannot be server and requestor of itself: its SEND is suspended until the server receives the message (§2023:14.9.38.4 GR4), so it never reaches its RECEIVE. Without an active message the rule does nothing. The rule states run-time behavior, so there is nothing to refuse.",
       "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-pd-common.jsonl"
     },
-    "GR-14.6.12-p5": {
-      "citation": "§2023:14.6.12 p5",
-      "quote": "if such a capability exists within the operating system",
-      "argument": "The indication goes to the operating system after the end of the run unit, is conditional on a capability of that system, and its form is not given. No program sees its own termination code.",
-      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-pd-common.jsonl"
-    },
     "GR-13.18.24.4-10": {
       "citation": "§2023:13.18.24.4 GR10",
       "quote": "The implementor shall specify the representation produced as a result of processing the FORMAT clause",
@@ -2206,6 +2200,12 @@
       "citation": "§2023:9.1.13.6 GR3",
       "quote": "The implementor specifies the manner in which these boundaries are defined",
       "argument": "The boundaries are defined outside the program, and no statement or clause sets or reads them for a sequential file. How many records a file holds before the boundary is the medium's; a portable test cannot reach it. For a relative file the boundary that the program itself sets, the size of the relative key item, is GR33 c), a row of its own.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-statements.jsonl"
+    },
+    "GR-14.9.51.4-16": {
+      "citation": "§2023:14.9.51.4 GR16",
+      "quote": "resources needed to write a record are locked by another run unit",
+      "argument": "The case needs another run unit that holds the resources while this one executes the WRITE, and no statement starts one. Which resources a WRITE needs is the implementor's too: a WRITE makes a new record, which no connector can have locked, and for an existing number GR33 decides before any lock (22, \"regardless of any locks\"). A lock on another record or block stops a WRITE only where the implementor specifies such a circumstance (§2023:9.1.16), so a program that meets no conflict says nothing of the phrase. The effect of RETRY itself is shown on READ (§2023:14.7.9.3).",
       "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-statements.jsonl"
     },
     "GR-14.9.10.4-16": {
@@ -2364,6 +2364,12 @@
       ],
       "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-clauses-4-8-older-rows.jsonl"
     },
+    "GR-8.3.2.3.8-p1": {
+      "citation": "§2023:12.3.7.3 SR8",
+      "quote": "The implementor shall specify the names that are available for switch-name-1, feature-name-1, and device-name-1",
+      "argument": "The paragraph is a definition: a feature-name \"identifies a feature of an input-output device\". A placeholder can supply the name, and no program shows what it identifies. (a) WRITE accepts its mnemonic-name, which the rules of that statement state. It advances the page \"according to the rules specified by the implementor for that hardware device\" (§2023:14.9.51.4 GR25d), and the phrase is ignored where the physical file does not support vertical positioning (the same rule). (b) RECORD DELIMITER takes a feature-name too, and there GR4 states what the name selects: the method \"that associated with feature-name-1 by the implementor\" (§2023:12.4.5.11.4 GR4). The test record_delimiter_method_of_a_feature_name shows that rule; a compiler that fails it breaks GR4, and none fails it by this sentence alone. (c) The refusals follow from other rules: the mnemonic-name in another statement from \"Mnemonic-name-2 may be specified only in the WRITE statement\" (§2023:12.3.7.3 SR6), and the feature-name in the entry of a switch from the rule that a system-name is of one of the three types (§2023:8.3.2.3.1). Neither says what the name identifies. An unknown name proves nothing: the text names none, and a word unknown on every implementation cannot be stated.",
+      "refuted": "conformance-suite/implementor-only-refutations/feature-name-rulings.jsonl"
+    },
     "GR-8.3.3.2.4-5": {
       "citation": "§2023:8.3.3.2.4",
       "quote": "The implementor defines the result of specifying a hex-character-sequence-1 for which no corresponding character in that coded character set exists",
@@ -2375,6 +2381,78 @@
       "quote": "The implementor defines the result of specifying a hex-character-sequence-1 for which no corresponding character in that coded character set exists",
       "argument": "The same rule for national literals: the national coded character set, the sequences without a character in it and the result for one are all the implementor's.",
       "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-clauses-4-8.jsonl"
+    },
+    "GR-9.1.13.6-2": {
+      "citation": "§2023:12.4.5.3 GR4",
+      "quote": "the meaning and rules for the allowable content of the data item referenced by data-name-1 are defined by the implementor",
+      "argument": "Status 31 arises when the content of the USING data item is not consistent with the specification for the device-name or literal in the ASSIGN clause. Which content is allowed is the implementor's (GR4), and so are the device-names, the literals and their combinations with data-name-1 (12.4.5.2 SR5, SR6). No content is inconsistent on every implementation. The 2002 rule with the same sense is ruled (2002-GR-9.1.12.5-2).",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-clauses-9-12.jsonl"
+    },
+    "GR-9.1.13.6-3": {
+      "citation": "§2023:9.1.13.6",
+      "quote": "The implementor specifies the manner in which these boundaries are defined",
+      "argument": "Status 34 of this rule needs an attempt to write outside the externally-defined boundaries of a sequential file. How they are defined, and so whether a program can set or reach them, is the implementor's; an implementation may have no boundary but the full device. No program reaches the boundary portably.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-clauses-9-12.jsonl"
+    },
+    "GR-9.1.13.6-6": {
+      "citation": "§2023:9.1.13.6",
+      "quote": "The ability to detect this is processor dependent",
+      "argument": "a) needs a file that supports no write, no input-output or no read operations. The language gives a file no such property: a file that the program itself creates by OPEN OUTPUT supports all operations, and a printer, a directory or another device reaches the program only through the ASSIGN clause, where \"The meaning and rules for the allowable specification of device-name-1 and the value of literal-1 are defined by the implementor\" (§2023:12.4.5.2 SR5). b) needs a file that the run unit has no authority to access, which no statement makes, and its detection is processor dependent (A.3 item 11), as the quotation says. The suite has no way to supply such a file.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-clauses-9-12.jsonl"
+    },
+    "GR-9.1.15-p3": {
+      "citation": "§2023:9.1.15",
+      "quote": "their interaction with COBOL file sharing is defined by the implementor",
+      "argument": "The paragraph is about facilities outside COBOL (a job control language, another programming language). A COBOL program cannot use one portably, and what follows if one is used is the implementor's. It is no rule for source text, so there is nothing to refuse. The 2002 twin is ruled (2002-GR-9.1.14-p3).",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-clauses-9-12.jsonl"
+    },
+    "GR-9.1.15-p4": {
+      "citation": "§2023:9.1.15",
+      "quote": "The implementor shall specify which devices allow concurrent access to a physical file",
+      "argument": "The requirement is on the device where the file resides. The device behind an ASSIGN operand is the implementor's, and so is the list of devices with the property; a program can name neither one that has it nor one that lacks it. Sharing on a device that has it is shown by the rows of the sharing modes. The violation is not visible in source text, and what the OPEN then reports is not stated. The 2002 twin is ruled (2002-GR-9.1.14-p4).",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-clauses-9-12.jsonl"
+    },
+    "GR-9.3.5.3-2": {
+      "citation": "§2023:7.3.9.3 GR2b",
+      "quote": "in a manner defined by the implementor",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-clauses-9-12.jsonl",
+      "argument": "The row is the item 'The expected calling convention' in the list of what a method resolution signature consists of. It has an effect only where two conventions meet: two methods that differ in their convention alone, in one class or across an inherited class, or an INVOKE after a CALL-CONVENTION directive. The text names one convention, COBOL. Every other one is an implementor's name with an implementor's meaning, in the ENTRY-CONVENTION clause (§2023:11.9.7.4 GR3) and in the directive (§2023:7.3.9.3 GR2b and GR3), and an implementation need not have one. With COBOL on both sides every signature agrees on the item, so no program shows it. The other items of the list are not covered by this argument."
+    },
+    "GR-11.9.7.4-3": {
+      "citation": "§2023:11.9.7.4 GR3",
+      "quote": "the meaning of the entry convention is implementor-defined",
+      "argument": "The rule gives the meaning of the name to the implementor and fixes nothing, so whatever an implementation does with an entry-convention-name conforms. That the name is accepted is the format's, where it may stand is §2023:11.9.7.3 SR1's, and the rule cannot be violated in source text. The 2002 row is ruled (2002-GR-11.8.5.3-1).",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-clauses-9-12.jsonl"
+    },
+    "GR-12.3.5.4-1": {
+      "citation": "§2023:8.3.2.3.4",
+      "quote": "A computer-name may identify the computer upon which the compilation unit is to be compiled",
+      "argument": "The SOURCE-COMPUTER paragraph of 2023 has one element, the optional computer-name-1 (12.3.5.2); the DEBUGGING MODE clause, whose effect on contained units a test of the older editions shows, is no part of it. No statement, function or rule reads the source computer, and what a computer-name implies, if anything, is the implementor's. That the paragraph applies to a contained unit therefore has no effect in any program, and the contained unit cannot restate it (12.3.3 SR1). The accepted forms of the paragraph, with a contained program, are shown by suite23_source_computer_paragraph (GR-12.3.5.1-p1). Precedent: 2002-GR-12.2.5.3-2. Limit: the quotation gives the permission 'may identify'; the argument is that the effect is invisible, not only that it is the implementor's.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-clauses-9-12.jsonl"
+    },
+    "SR-12.3.7.3-32": {
+      "citation": "§2023:12.3.7.3 SR32",
+      "quote": "The implementor shall specify the names supported for physical-structure-name-1",
+      "argument": "The rule is a duty of the implementor and names no physical-structure-name; the text sets no minimum. A legal program must write a supported name, and an unknown name in a test may be another implementor's. The 2014 twin is ruled (2014-SR-12.3.6.2-32).",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-clauses-9-12.jsonl"
+    },
+    "GR-12.3.7.4-4": {
+      "citation": "§2023:12.3.7.4 GR4",
+      "quote": "The implementor defines the scope (program, run unit, etc.) of each external switch and any facility external to COBOL that may be used to modify the status of an external switch",
+      "argument": "The rule is the implementor's duty alone. A program that shows the scope of one switch shows the implementor's choice: whether a separate program sees the change of a switch differs between conforming implementations. NOTE 1 holds under the condition that the scope is the run unit. Nothing can be violated in source text. The 2002 twin is ruled (2002-GR-12.2.6.3-4).",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-clauses-9-12.jsonl"
+    },
+    "SR-12.4.5.2-5": {
+      "citation": "§2023:12.4.5.2 SR5",
+      "quote": "The meaning and rules for the allowable specification of device-name-1 and the value of literal-1 are defined by the implementor",
+      "argument": "The rule gives the device-names and the literals to the implementor, so no operand of ASSIGN is legal or illegal in every implementation by this rule. The literals of the suite's tests show the association of §2023:12.4.5.3 GR3. That a switch-name or a feature-name is no device-name is the rule of §2023:8.3.2.3.1, which has its own tests.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-clauses-9-12.jsonl"
+    },
+    "SR-12.4.5.2-6": {
+      "citation": "§2023:12.4.5.2 SR6",
+      "quote": "The allowable and required syntactical combinations of data-name-1 with device-name-1 and of data-name-1 with literal-1 are defined by the implementor",
+      "argument": "The rule gives the allowed and the required combinations to the implementor, so no combination is legal or illegal in every implementation. The 2002 twin is ruled (2002-SR-12.3.4.2-6).",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-clauses-9-12.jsonl"
     },
     "2002-GR-6.2.6.1-p2": {
       "citation": "§2002:7.2.15.2 GR1",
@@ -2396,6 +2474,24 @@
         "external-names-in-two-cases-2002"
       ],
       "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-clauses-4-8-older-rows.jsonl"
+    },
+    "2002-GR-9.1.12.5-3": {
+      "citation": "§2002:9.1.12.5 GR3",
+      "quote": "The implementor specifies the manner in which these boundaries are defined",
+      "argument": "Status 34 of this rule needs an attempt to write past the externally-defined boundaries of a sequential file. How they are defined, and so whether a program can set or reach them, is the implementor's; an implementation may have no boundary but the full device. No program reaches the boundary portably, and a WRITE that succeeds shows nothing of it.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-clauses-9-12-older-rows.jsonl"
+    },
+    "2014-GR-9.1.12.5-3": {
+      "citation": "§2014:9.1.12.5 GR3",
+      "quote": "The implementor specifies the manner in which these boundaries are defined",
+      "argument": "Status 34 of this rule needs an attempt to write past the externally-defined boundaries of a sequential file. How they are defined, and so whether a program can set or reach them, is the implementor's; an implementation may have no boundary but the full device. No program reaches the boundary portably, and a WRITE that succeeds shows nothing of it.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-clauses-9-12-older-rows.jsonl"
+    },
+    "2014-SR-12.4.4.2-6": {
+      "citation": "§2014:12.4.4.2 SR6",
+      "quote": "The allowable and required syntactical combinations of data-name-1 with device-name-1 and of data-name-1 with literal-1 are defined by the implementor",
+      "argument": "The rule gives the allowed and the required combinations to the implementor, so no combination is legal or illegal in every implementation. The rows of 2002 and 2023 with these words are ruled (2002-SR-12.3.4.2-6, SR-12.4.5.2-6).",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-clauses-9-12-older-rows.jsonl"
     },
     "2014-GR-6.3.6.1-p2": {
       "citation": "§2014:7.3.16.2 GR1",
@@ -2525,6 +2621,30 @@
       "quote": "The implementor specifies the manner in which these boundaries are defined",
       "argument": "Status 34 needs a sequential file at its boundary, and where the boundary lies, or that there is one below the capacity of the machine, is the implementor's. A loop that writes until 34 has no portable end. The sibling 2002-GR-14.8.47.3-19 is ruled.",
       "refuted": "conformance-suite/implementor-only-refutations/2014-suites-100.jsonl"
+    },
+    "GR-14.9.27.4-3": {
+      "citation": "§2023:14.9.27.4 GR3",
+      "quote": "insufficient authority exists to open the file",
+      "argument": "The authority to open a file is given and taken away outside the program, by the operating system or the file's owner. No clause of the file control entry and no statement states or changes it, so no program can bring the case about; a run in which the authority exists is not the case named. The same as the upheld ruling of GR-14.9.10.4-16. The OPEN statement in a mode the file does not support is another cause of 37, a row of its own.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-statements.jsonl"
+    },
+    "GR-14.9.39.4-17": {
+      "citation": "§2023:14.9.39.4 GR17",
+      "quote": "The effect of the SET statement on the program whose address is being stored in the program-pointer is implementor-defined",
+      "argument": "The effect of the SET statement on the program is the implementor's, and it may be none. No output of a program is excluded by the rule: a program that is loaded, initialized or left alone by the SET statement conforms alike. What a program can show, that the address is stored and that a CALL through it activates the program, is GR16 and the CALL statement. The rule forbids no source text. The duty to document the effect is the Annex A.1 (B.1) item, a documentation row.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-statements.jsonl"
+    },
+    "2014-GR-14.9.35.3-17": {
+      "citation": "§2014:14.9.35.3 GR17",
+      "quote": "The effect of the SET statement on the program whose address is being stored in the program-pointer is implementor-defined",
+      "argument": "The effect of the SET statement on the program is the implementor's, and it may be none. No output of a program is excluded by the rule: a program that is loaded, initialized or left alone by the SET statement conforms alike. What a program can show, that the address is stored and that a CALL through it activates the program, is GR16 and the CALL statement. The rule forbids no source text. The duty to document the effect is the Annex A.1 (B.1) item, a documentation row.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-statements.jsonl"
+    },
+    "2002-GR-14.8.35.3-14": {
+      "citation": "§2002:14.8.35.3 GR14",
+      "quote": "The effect of the SET statement on the program whose address is being stored in the program-pointer is implementor-defined",
+      "argument": "The effect of the SET statement on the program is the implementor's, and it may be none. No output of a program is excluded by the rule: a program that is loaded, initialized or left alone by the SET statement conforms alike. What a program can show, that the address is stored and that a CALL through it activates the program, is GR16 and the CALL statement. The rule forbids no source text. The duty to document the effect is the Annex A.1 (B.1) item, a documentation row.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-statements.jsonl"
     }
   }
 }

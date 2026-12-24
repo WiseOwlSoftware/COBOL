@@ -1,18 +1,17 @@
       *>--- conformance-case
       *> id: 2002-SR-12_2_6_2-15
-      *> rules: [2002-SR-12.2.6.2-15]
+      *> rules: [2002-GR-12.2.6.3-7]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
-      *> §2002:12.2.6.2 SR15 (SPECIAL-NAMES paragraph). An output test:
-      *> the program must translate and run at 2002 and DISPLAY exactly
-      *> the lines its .out holds, the outcome the rule requires.
-      *> UNDECIDED: the confirmation pass asked whether the text decides
-      *> the outcome: Which names does this implementor support for
-      *> code-name-1 and code-name-2 in the ALPHABET clause, and does it
-      *> document them, so a program using one can be judged? Placed
-      *> from the audit's draft, its confirmation UNDECIDED by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:12.2.6.3 GR7 k) 2: "The order in which the literals
+      *> appear in the ALPHABET clause specifies, in ascending
+      *> sequence, the ordinal number of the character within the
+      *> collating sequence being specified." So Z is before Y.
+      *> k) 3: a character that no literal specifies has a position
+      *> "greater than that of the highest character specified in this
+      *> literal phrase". So Z is before A.
+      *> Fails if the native sequence orders the characters.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. ALPHT.
        ENVIRONMENT DIVISION.
