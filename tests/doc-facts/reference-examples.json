@@ -7759,6 +7759,24 @@
       "clean": true
     },
     {
+      "name": "reference_diagnostics_cobol2995_1",
+      "page": "docs/manual/reference/diagnostics/cobol2995.md",
+      "edition": 2014,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. PARENS.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  COUNTER         PIC 9(4) VALUE 1.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           COMPUTE COUNTER = (COUNTER + 1) * 2\n           DISPLAY COUNTER\n           STOP RUN.\n",
+      "expected": "0004\n",
+      "clean": true
+    },
+    {
+      "name": "reference_diagnostics_cobol2996_1",
+      "page": "docs/manual/reference/diagnostics/cobol2996.md",
+      "edition": 2014,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. COUNTUP.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  COUNTER         PIC 9(4) VALUE 1.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           IF COUNTER = 1\n               PERFORM UNTIL COUNTER > 3\n                   ADD 1 TO COUNTER\n               END-PERFORM\n           END-IF\n           DISPLAY COUNTER\n           STOP RUN.\n",
+      "expected": "0004\n",
+      "clean": true
+    },
+    {
       "name": "reference_diagnostics_cobol3146_1",
       "page": "docs/manual/reference/diagnostics/cobol3146.md",
       "edition": 2002,
@@ -18251,6 +18269,32 @@
       "diagnostics": [
         {
           "code": "COBOL2994",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol2995_0",
+      "page": "docs/manual/reference/diagnostics/cobol2995.md",
+      "edition": 2014,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. PARENS.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  COUNTER         PIC 9(4) VALUE 1.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           COMPUTE COUNTER = (COUNTER + 1)) * 2\n           DISPLAY COUNTER\n           STOP RUN.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL2995",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol2996_0",
+      "page": "docs/manual/reference/diagnostics/cobol2996.md",
+      "edition": 2014,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. COUNTUP.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  COUNTER         PIC 9(4) VALUE 1.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           IF COUNTER = 1\n               PERFORM UNTIL COUNTER > 3\n                   ADD 1 TO COUNTER\n           END-IF\n           DISPLAY COUNTER\n           STOP RUN.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL2996",
           "severity": "error"
         }
       ]
