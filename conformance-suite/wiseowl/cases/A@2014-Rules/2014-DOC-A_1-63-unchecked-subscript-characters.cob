@@ -8,14 +8,13 @@
       *> goes on and what the receiving operands hold are the
       *> implementor's. docs/conformance section 3, D-FATAL-UNCHECKED,
       *> states it, and the lines below are what it states.
-      *> EC-BOUND-SUBSCRIPT, the table of a record that is held as
-      *>   characters, because a REDEFINES clause or a CALL reaches it.
-      *>   The occurrence out of range is the characters where it would
-      *>   stand. Before the record that is its first characters. Inside
-      *>   the record a store reaches the neighbouring item, and a CALL
-      *>   passes it; past the record a character item reads as spaces,
-      *>   a numeric item as 0, and a store that starts outside the
-      *>   record is lost.
+      *> EC-BOUND-SUBSCRIPT, the table of a record that a REDEFINES
+      *>   clause or a CALL reaches. The occurrence out of range is no
+      *>   storage: it reads as no character and as 0, a store is lost,
+      *>   and no neighbouring item is read or changed, wherever the
+      *>   occurrence would stand. A CALL passes a blank area, and a
+      *>   store in the called program changes nothing here (kb/Work
+      *>   PB8251).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. D14A63A2.
        DATA DIVISION.

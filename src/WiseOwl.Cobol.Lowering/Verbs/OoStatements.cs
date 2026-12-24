@@ -397,7 +397,7 @@ internal sealed partial class OoEmitter
         // ⛔ AN ANY LENGTH FORMAL TAKES THE ARGUMENT'S LENGTH, never its one-symbol PICTURE's: n is "the length of the corresponding argument" (§2023:13.18.2.4 GR1b), its
         // BY CONTENT record "a data item of the same category, usage, and length as the argument" (§2023:14.2.3 GR9) — an occurs-depending group's current extent
         // (ContentImage, §2023:14.8.2.2), a zero-length item when that is zero (GR1a).
-        if (a.Formal is { IsGroup: false, IsAnyLength: true }) return read;
+        if (a.Formal is { IsGroup: false, IsAnyLength: true }) return a is { ByContent: true, Source: { } content } ? U.Call.WholeContent(content, read) : read;
         return StringStore(b, read, b.Constant(Int, fw));
     }
 
@@ -420,15 +420,16 @@ internal sealed partial class OoEmitter
     private static EmitExpr StringStore(EmitBuilder b, EmitExpr value, EmitExpr width) => AlphanumericMove.Fit(b, value, width, justified: false);
 
     /// <summary>An identifier argument into an ELEMENTARY string-carried formal. An ANY LENGTH formal takes the argument's characters AT the argument's length (ISO §2023:13.18.2.4
-    /// GR1); a BY REFERENCE argument crosses as it reads. ⛔ A FIXED-POINT NUMERIC formal carried as its image (a redefined formal) BY CONTENT from a numeric argument (a float one
-    /// included: §2023:14.2.3 GR9 has no float exemption on the sender): the argument's VALUE stored into the formal's description through the OWNER's profile, and the carrier
+    /// GR1), an occurrence out of range at its item's (<see cref="CallEmitter.WholeContent"/>); a BY REFERENCE argument crosses as it reads. ⛔ A FIXED-POINT NUMERIC formal carried
+    /// as its image (a redefined formal) BY CONTENT from a numeric argument (a float one included: §2023:14.2.3 GR9 has no float exemption on the sender): the argument's VALUE stored into the formal's description through the OWNER's profile, and the carrier
     /// that record's STORAGE image. ⭐ Any other BY CONTENT crossing takes the receiving category's MOVE store (§2023:14.8.2.3.3 rule 2d — ElementaryMoveConverter.Convert:
     /// a boolean receiver pads in boolean zeros, a national one in national spaces, a numeric-edited one edits), the identical-category alphanumeric fast path through the ONE
     /// elementary character store (which right-justifies a JUSTIFIED formal, §2023:14.9.25.4 GR6a).</summary>
     private EmitExpr StringRead(EmitBuilder b, TreeEmission tree, Place sp, BoundInvokeArg a, EmitExpr? profile)
     {
         var read = tree.Places.Read(sp is RefModPlace || ActivationCrossing.StringCarried(sp.Item) ? sp : new NumericImagePlace(sp));
-        if (!a.ByContent || a.Formal.IsAnyLength || a.Formal.Pic is not { } fp) return read;
+        if (!a.ByContent || a.Formal.Pic is not { } fp) return read;
+        if (a.Formal.IsAnyLength) return U.Call.WholeContent(sp, read);
         if (fp.IsClassNumericFixedPoint && sp.DescribedItem is { Pic.IsClassNumeric: true })
             return NumValue.ImageOfNarrowed(b, NumericRenderer.StoreNode(Num.AsNum(new BoundFieldOperand(sp), ReceiverContext.None), fp.Scale, Required(profile, a),
                 raiseOnSizeError: ecState.SizeTruncationChecking), Required(profile, a));
@@ -475,7 +476,9 @@ internal sealed partial class OoEmitter
     {
         var (written, received) = ViewParameters(b, crossing);
         var store = InvokeArgumentStore(b, tree, a, src, written, received, out bool overStorage);
-        return CarrierView(b, crossing, value, store, overStorage);
+        // an argument or a formal that is a group crosses at the formal's width (InvokeArgumentStore's prefix splice), every other one at the argument's
+        return U.Call.Selected(src, crossing, CarrierView(b, crossing, value, store, overStorage), !a.Formal.IsGroup && !src.Item.IsGroup || src is RefModPlace ? null
+            : a.Formal.IsGroup ? CallEmitter.BoundaryImageWidth(a.Formal) : CallEmitter.ElementaryFormalWindow(a.Formal));
     }
 
     /// <summary>The value a <see cref="CarrierView"/> of <paramref name="crossing"/> stores (its setter's <c>__v</c>) and the receiving references the method made through it (its
