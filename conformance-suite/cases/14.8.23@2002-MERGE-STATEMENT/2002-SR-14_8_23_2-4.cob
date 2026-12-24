@@ -1,83 +1,38 @@
       *>--- conformance-case
       *> id: 2002-SR-14_8_23_2-4
       *> rules: [2002-SR-14.8.23.2-4]
-      *> accept: [2002]
       *> source-format: fixed
       *> portable: unverified
       *>---
-      *> §2002:14.8.23.2 SR4 g): "If the file referenced by
-      *> file-name-1 contains variable-length records, all the data
-      *> items identified by key data-names shall be contained within
-      *> the first x bytes of the record, where x equals the minimum
-      *> record size". The records of SW are 3 to 6 characters and
-      *> the two keys fill the first three. The merged records keep
-      *> the sizes they had in their files (§2002:14.8.23.3 GR7b),
-      *> which RETURN gives in the DEPENDING ON item.
+      *> §2002:14.8.23.2 SR4 (MERGE statement). A refusal: the rule
+      *> forbids line 25 of the program below, and WiseOwl refuses it at
+      *> 2002 with COBOL1757 there; a compiler that accepts it fails.
+      *> Placed from the audit's draft, confirmed by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. MRGVARY.
+       PROGRAM-ID. MRGKEY.
        ENVIRONMENT DIVISION.
-       CONFIGURATION SECTION.
-       OBJECT-COMPUTER. SUITE-COMPUTER
-           PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
-       SPECIAL-NAMES.
-           ALPHABET ISO-SEQ IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT I1 ASSIGN TO "mrgvry1.dat"
-               ORGANIZATION IS SEQUENTIAL.
-           SELECT I2 ASSIGN TO "mrgvry2.dat"
-               ORGANIZATION IS SEQUENTIAL.
-           SELECT SW ASSIGN TO "mrgvry.srt".
+           SELECT SRT ASSIGN TO "SRTWK".
+           SELECT IN1 ASSIGN TO "IN1DAT".
+           SELECT IN2 ASSIGN TO "IN2DAT".
+           SELECT OUT1 ASSIGN TO "OUTDAT".
        DATA DIVISION.
        FILE SECTION.
-       FD I1
-           RECORD IS VARYING IN SIZE FROM 3 TO 6 CHARACTERS
-           DEPENDING ON W-LEN.
-       01 I1-R PIC X(6).
-       FD I2
-           RECORD IS VARYING IN SIZE FROM 3 TO 6 CHARACTERS
-           DEPENDING ON W-LEN.
-       01 I2-R PIC X(6).
-       SD SW
-           RECORD IS VARYING IN SIZE FROM 3 TO 6 CHARACTERS
-           DEPENDING ON W-LEN.
-       01 SW-R.
-          05 SW-K1 PIC X.
-          05 SW-K2 PIC X(2).
-          05 SW-D PIC X(3).
+       SD  SRT.
+       01  SRT-REC.
+           05  SRT-KEY  PIC X(4).
+           05  SRT-DATA PIC X(4).
+       FD  IN1.
+       01  IN1-REC PIC X(8).
+       FD  IN2.
+       01  IN2-REC PIC X(8).
+       FD  OUT1.
+       01  OUT1-REC PIC X(8).
        WORKING-STORAGE SECTION.
-       01 W-LEN PIC 9.
-       01 LEN-E PIC X.
-       01 EOF-SW PIC X VALUE "N".
+       01  WS-KEY PIC X(4).
        PROCEDURE DIVISION.
-       MAIN-P.
-           OPEN OUTPUT I1
-           MOVE "A02" TO I1-R
-           MOVE 3 TO W-LEN
-           WRITE I1-R
-           MOVE "B01xyz" TO I1-R
-           MOVE 6 TO W-LEN
-           WRITE I1-R
-           CLOSE I1
-           OPEN OUTPUT I2
-           MOVE "A01pq" TO I2-R
-           MOVE 5 TO W-LEN
-           WRITE I2-R
-           MOVE "B02" TO I2-R
-           MOVE 3 TO W-LEN
-           WRITE I2-R
-           CLOSE I2
-           MERGE SW ON ASCENDING KEY SW-K1 SW-K2
-               USING I1 I2
-               OUTPUT PROCEDURE IS OUT-P
+           MERGE SRT ON ASCENDING KEY WS-KEY
+               USING IN1 IN2 GIVING OUT1.
            STOP RUN.
-       OUT-P.
-           PERFORM UNTIL EOF-SW = "Y"
-               MOVE SPACES TO SW-R
-               RETURN SW
-                   AT END MOVE "Y" TO EOF-SW
-                   NOT AT END
-                       MOVE W-LEN TO LEN-E
-                       DISPLAY LEN-E " " SW-R (1:W-LEN)
-               END-RETURN
-           END-PERFORM.

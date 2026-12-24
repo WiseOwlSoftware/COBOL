@@ -1010,6 +1010,42 @@
       "quote": "shall have been previously defined to the message control system (MCS)",
       "argument": "DISABLE OUTPUT deactivates the paths for the destinations named up to the DESTINATION COUNT. The deactivation shows only in later traffic to those destinations, which needs destinations defined to the MCS; an invalid count (status 30) is another rule's effect (table A.1), not this deactivation.",
       "refuted": "conformance-suite/implementor-only-refutations/2002-stage2-mcs.jsonl"
+    },
+    "2002-GR-14.8.1.3-5": {
+      "citation": "§2002:14.8.1.3 GR5",
+      "quote": "The implementor shall specify the device that is used if the FROM option is not specified",
+      "argument": "The rule lays a duty on the implementor alone (§2002:B.1 item 2): to say which device an ACCEPT without FROM reads. The device is no value a program can read, and what the program receives is what the device holds; a program that reads the input the suite gives it shows the implementor's choice of that input and nothing of the duty.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-suite-approve-b14.jsonl"
+    },
+    "2002-SR-14.8.10.2-2": {
+      "citation": "§2002:12.2.6.2 SR8",
+      "quote": "The implementor shall specify the names that are available for switch-name-1, feature-name-1, and device-name-1",
+      "argument": "The rule allows after UPON a mnemonic-name associated with a hardware device, and the association is written with a device-name in SPECIAL-NAMES. Which device-names there are is the implementor's, so a program that is accepted names one that another implementation need not have, and a program refused with a mnemonic-name of a switch or a feature needs such a name too.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-suite-approve-b14.jsonl"
+    },
+    "2002-GR-14.8.35.3-19": {
+      "citation": "§2002:12.2.6.3 GR5",
+      "quote": "The implementor specifies the allowable external-locale-names and the allowable content of literal-4",
+      "argument": "SET LOCALE USER-DEFAULT TO shows only when the locale set differs from the one that was the user default. A program names a locale by a LOCALE clause, whose external-locale-name or literal is the implementor's to allow, or takes SYSTEM-DEFAULT, which the implementor may make the same locale as the user default (§2002:B.1 item 91). No program without such a name shows a difference.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-suite-approve-b14.jsonl"
+    },
+    "2002-GR-14.8.35.3-20": {
+      "citation": "§2002:12.2.6.3 GR5",
+      "quote": "The implementor specifies the allowable external-locale-names and the allowable content of literal-4",
+      "argument": "As for 2002-GR-14.8.35.3-19: arm a) needs a locale-name, whose external name or literal is the implementor's to allow; b) and c) take the user and the system default, which may be one locale (§2002:B.1 item 91), so the three arms cannot be told apart by a portable program.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-suite-approve-b14.jsonl"
+    },
+    "2002-GR-14.8.35.3-21": {
+      "citation": "§2002:12.2.6.3 GR5",
+      "quote": "The implementor specifies the allowable external-locale-names and the allowable content of literal-4",
+      "argument": "The condition arises for a locale-name whose locale is not available. The LOCALE clause must first name it, by an external-locale-name or a literal of which the implementor says what is allowed, so a processor may refuse at translation every name of a locale it does not have; then no program runs in which locale-name-1 references an unavailable locale.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-suite-approve-b14.jsonl"
+    },
+    "2002-GR-14.8.35.3-22": {
+      "citation": "§2002:12.2.6.3 GR5",
+      "quote": "The implementor specifies the allowable external-locale-names and the allowable content of literal-4",
+      "argument": "How long a category set by SET stays in effect shows only when it differs from the default it replaced, and two locales that differ need a name the implementor allows (as for 2002-GR-14.8.35.3-19); the defaults may be one locale (§2002:B.1 item 91).",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-suite-approve-b14.jsonl"
     }
   }
 }

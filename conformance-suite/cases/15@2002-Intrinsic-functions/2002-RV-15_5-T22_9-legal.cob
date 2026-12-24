@@ -3,12 +3,18 @@
       *> rules: [2002-RV-15.5-T22.9]
       *> accept: [2002]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> §2002:15.5, table 22, CHAR-NATIONAL: an integer argument, a
       *> national result, "Character in position Int1 of the national
       *> program collating sequence". The national program collating
       *> sequence is an alphabet of literals that puts C first, so
       *> position 1 is N"C", and N"A" follows it.
+      *> N"A" and N"B" share position 2, so they compare equal in
+      *> that sequence, and the character returned is the first
+      *> defined for the position (§2002:15.14.3 RV2). The values are
+      *> therefore converted and compared in the alphanumeric
+      *> sequence, where A is not B.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CHNAT.
        ENVIRONMENT DIVISION.
@@ -26,12 +32,12 @@
        MAIN-P.
            MOVE FUNCTION CHAR-NATIONAL (1) TO N1
            MOVE FUNCTION CHAR-NATIONAL (2) TO N2
-           IF N1 = N"C"
+           IF FUNCTION DISPLAY-OF (N1) = "C"
                DISPLAY "POSITION 1 OK"
            ELSE
                DISPLAY "POSITION 1 WRONG"
            END-IF
-           IF N2 = N"A"
+           IF FUNCTION DISPLAY-OF (N2) = "A"
                DISPLAY "POSITION 2 OK"
            ELSE
                DISPLAY "POSITION 2 WRONG"

@@ -12,6 +12,13 @@
       *> lowercase letter in ISO/IEC 10646-1. The function returns it
       *> as it is, alone and between letters that do have a
       *> corresponding letter, which change (rule 1).
+      *> The second program has a locale in effect for character
+      *> classification, the system default: "when a locale is in
+      *> effect for character classification and there is no
+      *> lowercase correspondence specified in the locale, the letter
+      *> or letters are unchanged in the returned value." The letter
+      *> has no lowercase form in any language, so the locale
+      *> specifies none.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. LWNONE.
        ENVIRONMENT DIVISION.
@@ -46,4 +53,29 @@
            ELSE
                DISPLAY "BETWEEN WRONG"
            END-IF
+           CALL "LWNONEL"
            STOP RUN.
+       END PROGRAM LWNONE.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LWNONEL.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. SUITE-COMPUTER
+           CHARACTER CLASSIFICATION IS SYSTEM-DEFAULT SYSTEM-DEFAULT
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ UCS-SEQ.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1
+           ALPHABET UCS-SEQ FOR NATIONAL IS UCS-4.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 C PIC N(1).
+       PROCEDURE DIVISION.
+       MAIN-P.
+           MOVE FUNCTION CHAR-NATIONAL (8451) TO C
+           IF FUNCTION LOWER-CASE (C) = C
+               DISPLAY "LOCALE OK"
+           ELSE
+               DISPLAY "LOCALE WRONG"
+           END-IF
+           EXIT PROGRAM.
+       END PROGRAM LWNONEL.
