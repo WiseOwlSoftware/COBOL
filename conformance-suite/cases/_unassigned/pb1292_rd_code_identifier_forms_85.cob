@@ -2,7 +2,7 @@
       *> id: pb1292_rd_code_identifier_forms_85
       *> rules: [2014-DOC-A.4.10-6]
       *> accept: {from: 2014}
-      *> requires: [A.4.11]
+      *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
       *> portable: unverified
       *>---

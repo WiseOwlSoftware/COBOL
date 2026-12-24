@@ -2,7 +2,7 @@
       *> id: g85_bf36_07
       *> rules: [1985-GR-XIII.3.15.4-5]
       *> accept: [85]
-      *> requires: [A.4.11]
+      *> requires: [A.1-159, A.1-159-page, A.4.11]
       *> source-format: fixed
       *>---
       *  §1985:XIII.3.15.4 GR5 - "The NEXT PAGE phrase specifies that

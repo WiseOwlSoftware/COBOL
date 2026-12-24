@@ -15,8 +15,8 @@
       *> of its references is refused where the function is given the
       *> type alphanumeric.
       *> E1 holds " 7" and E2 "12". The first characters decide: a
-      *> space is less than "1" in the native sequence, so MAX is
-      *> "12" and MIN " 7". A comparison with N1 holding "AB" (each
+      *> space is less than "1" in UCS-4, the national sequence, so MAX
+      *> is "12" and MIN " 7". A comparison with N1 holding "AB" (each
       *> argument is of class national) gives "AB" as MAX and " 7" as
       *> MIN wherever the edited item stands. LENGTH counts two
       *> national positions.
@@ -27,9 +27,10 @@
        CONFIGURATION SECTION.
       *> The sequence is named, so no order rests on the native one.
        OBJECT-COMPUTER.
-           PROGRAM COLLATING SEQUENCE IS SUITE-SEQUENCE.
+           PROGRAM COLLATING SEQUENCE IS SUITE-SEQUENCE NAT-SEQUENCE.
        SPECIAL-NAMES.
-           ALPHABET SUITE-SEQUENCE IS STANDARD-1.
+           ALPHABET SUITE-SEQUENCE IS STANDARD-1
+           ALPHABET NAT-SEQUENCE FOR NATIONAL IS UCS-4.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 E1 PIC Z9 USAGE NATIONAL.

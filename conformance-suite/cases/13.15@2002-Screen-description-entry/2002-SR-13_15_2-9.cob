@@ -6,14 +6,16 @@
       *> source-format: fixed
       *>---
       *> §2002:13.15.2 SR9 (Screen description entry). An output test:
-      *> the program must translate and run at 2002 and DISPLAY exactly
-      *> the lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by the review pass of the suite-2002 stage
-      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG: SR9
-      *> forbids SIGN only with the PICTURE LOCALE phrase, so these SIGN
-      *> clauses are valid, but the program DISPLAYs the unedited
-      *> numeric items WS-N and WS-P, which breaks portability; by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> the program must translate and run at 2002 where the
+      *> implementor supports the screen facility, the optional module
+      *> A.4.2, and DISPLAY exactly the lines its .out holds, the
+      *> outcome the rule requires. Placed from written and run by the
+      *> review pass of the suite-2002 stage 1 (kb/Work PB7257), its
+      *> verdict on the earlier test WRONG: SR9 forbids SIGN only with
+      *> the PICTURE LOCALE phrase, so these SIGN clauses are valid, but
+      *> the program DISPLAYs the unedited numeric items WS-N and WS-P,
+      *> which breaks portability; by scripts/spec/place_witnesses.py
+      *> (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SCRSIGN.
        DATA DIVISION.

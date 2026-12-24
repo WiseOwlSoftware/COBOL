@@ -3,7 +3,7 @@
       *> rules: [2002-FMT-13.16.15.1, 2002-SR-13.16.15.2-3,
       *>    2002-SR-13.16.15.2-4, 2002-GR-13.16.15.3-4]
       *> accept: [2002]
-      *> requires: [communication-facility-removed-2014]
+      *> requires: [A.1-159, communication-facility-removed-2014]
       *> source-format: fixed
       *>---
       *> §2002:13.16.15.1 - the CONTROL clause format (IS and ARE

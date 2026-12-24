@@ -13,7 +13,7 @@
       *>     2002-GR-8.4.2.3.3-3, 2014-SR-8.4.2.3.2-1,
       *>     2014-GR-8.4.2.3.3-2, 2014-GR-8.4.2.3.3-3]
       *> accept: {from: 2002}
-      *> requires: [A.4.11]
+      *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
       *> portable: unverified
       *>---

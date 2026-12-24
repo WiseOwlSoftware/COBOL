@@ -2,6 +2,7 @@
       *> id: g2sum03_sum_rolled_detail_page_footing
       *> rules: [2002-SR-13.16.52.2-3]
       *> accept: [2002]
+      *> requires: [A.1-159]
       *> source-format: fixed
       *> portable: unverified
       *>---

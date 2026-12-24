@@ -2,7 +2,7 @@
       *> id: 1985-GR-XIII_3_11_4-2
       *> rules: [1985-GR-XIII.3.11.4-2]
       *> accept: [85, 2002]
-      *> requires: [A.4.11]
+      *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
       *>---
       *> §1985:XIII.3.11.4 GR2 (THE COLUMN NUMBER CLAUSE). An output

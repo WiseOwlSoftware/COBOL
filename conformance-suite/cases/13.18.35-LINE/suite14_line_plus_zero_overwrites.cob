@@ -3,7 +3,7 @@
       *> rules: [GR-13.18.35.4-3, 2014-GR-13.18.35.3-3,
       *>    2002-GR-13.16.33.3-3]
       *> accept: {from: 2002}
-      *> requires: [A.4.11]
+      *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
       *>---
       *> §2014:13.18.35.3 GR3: "the nonspace characters of a relative

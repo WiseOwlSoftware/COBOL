@@ -2,6 +2,7 @@
 *> id: pb1667_reinitiate_open_report_file
 *> rules: []
 *> accept: [2002]
+*> requires: [A.1-159]
 *> source-format: free
 *> portable: unverified
 *>---

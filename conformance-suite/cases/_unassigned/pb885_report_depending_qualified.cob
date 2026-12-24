@@ -2,6 +2,7 @@
 *> id: pb885_report_depending_qualified
 *> rules: []
 *> accept: [2002]
+*> requires: [A.1-159]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,36 +1,67 @@
-      *>--- conformance-case
-      *> id: 2002-GR-13_16_24_2-1
-      *> rules: [2002-GR-13.16.24.2-1]
-      *> accept: [2002]
-      *> requires: [A.4.2]
-      *> source-format: fixed
-      *>---
-      *> §2002:13.16.24.2 GR1 (FULL clause). An output test: the program
-      *> must translate and run at 2002 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. UNDECIDED: the
-      *> confirmation pass asked whether the text decides the outcome:
-      *> Since FULL governs only operator input during ACCEPT of a
-      *> screen, what DISPLAYed output could a non-interactive program
-      *> show that depends on a group FULL being inherited (or not) by
-      *> JUSTIFIED items? Placed from the audit's draft, its
-      *> confirmation UNDECIDED by scripts/spec/place_witnesses.py
-      *> (kb/Work PB4995).
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. FULLGRP.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01  WS-A                PIC X(5) VALUE SPACES.
-       01  WS-B                PIC X(5) VALUE SPACES.
-       SCREEN SECTION.
-       01  S1 FULL.
-           05  S-A LINE 1 COLUMN 1 PIC X(5) USING WS-A.
-           05  S-B LINE 2 COLUMN 1 PIC X(5) USING WS-B
-               JUSTIFIED RIGHT.
-       PROCEDURE DIVISION.
-       MAIN-PARA.
-           MOVE "AB" TO WS-A
-           MOVE "CD" TO WS-B
-           DISPLAY "[" WS-A "]"
-           DISPLAY "[" WS-B "]"
-           DISPLAY "FULL GROUP OK"
-           STOP RUN.
+*>--- conformance-case
+*> id: 2002-GR-13_16_24_2-1
+*> rules: [2002-GR-13.16.24.2-1, 2014-GR-13.18.26.2-1, GR-13.18.26.3-1]
+*> accept: {from: 2002}
+*> requires: [A.4.2]
+*> stdin: 2002-GR-13_16_24_2-1.in
+*> source-format: free
+*>---
+*> §2002:13.16.24.2 GR1: "If a FULL clause is specified at the group level, it applies to each elementary input
+*> screen item in that group that does not have the JUSTIFIED clause specified." An alphanumeric item satisfies the
+*> clause when "either the entire item shall contain spaces, or both the first and last character positions shall
+*> contain non-space characters" (§2002:13.16.24.2 GR3a). The first item gets AB and the enter key, which is
+*> rejected; CCC and the enter key follow. The JUSTIFIED item starts as spaces and gets XY and the enter key, which
+*> ends its ACCEPT, so QQQ goes to the last ACCEPT. A compiler that does not apply the clause of the group ends the
+*> first ACCEPT with a part of the item empty; one that applies it to the JUSTIFIED item too puts a Q there. The
+*> standard input holds the keys of the operator; a line end is the enter key.
+*> The later texts have the same rule: §2014:13.18.26.2 GR1, §2023:13.18.26.3 GR1.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. FULLGRP.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01  WS-A PIC X(3) VALUE SPACES.
+01  WS-J PIC X(3) VALUE SPACES.
+01  WS-B PIC X(3) VALUE "???".
+01  R1 PIC X(4) VALUE "NONE".
+01  R2 PIC X(4) VALUE "NONE".
+01  N PIC 9 VALUE 0.
+01  RESULT-LINE PIC X(60).
+01  RESULT-GAP PIC X(60) VALUE ALL "*".
+SCREEN SECTION.
+01  S1.
+    05  G1 FULL.
+        10  F1 LINE 1 COLUMN 1 PIC X(3) USING WS-A.
+        10  F2 LINE 2 COLUMN 1 PIC X(3) USING WS-J JUSTIFIED RIGHT.
+    05  F3 LINE 3 COLUMN 1 PIC X(3) TO WS-B.
+PROCEDURE DIVISION.
+MAIN-PARA.
+    ACCEPT F1 END-ACCEPT
+    ACCEPT F2 END-ACCEPT
+    ACCEPT F3 END-ACCEPT
+    IF WS-A (1:1) NOT = SPACE AND WS-A (3:1) NOT = SPACE
+        MOVE "FULL" TO R1
+    ELSE
+        MOVE "PART" TO R1
+    END-IF
+    INSPECT WS-J TALLYING N FOR ALL "Q"
+    IF N = 0
+        MOVE "NO Q" TO R2
+    ELSE
+        MOVE "Q" TO R2
+    END-IF
+    MOVE SPACES TO RESULT-LINE
+    STRING "ITEM OF THE FULL GROUP " R1 DELIMITED BY SIZE
+        INTO RESULT-LINE
+    DISPLAY RESULT-GAP
+    DISPLAY RESULT-LINE
+    MOVE SPACES TO RESULT-LINE
+    STRING "JUSTIFIED ITEM " R2 DELIMITED BY SIZE
+        INTO RESULT-LINE
+    DISPLAY RESULT-GAP
+    DISPLAY RESULT-LINE
+    MOVE SPACES TO RESULT-LINE
+    STRING "NEXT ACCEPT=" WS-B DELIMITED BY SIZE
+        INTO RESULT-LINE
+    DISPLAY RESULT-GAP
+    DISPLAY RESULT-LINE
+    STOP RUN.

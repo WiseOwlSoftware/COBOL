@@ -2,7 +2,7 @@
       *> id: pb7862_capacity_register_report_occurs
       *> rules: [GR-13.18.38.4-15, 2014-GR-13.18.38.3-15]
       *> accept: {from: 2014}
-      *> requires: [A.4.4, A.4.11]
+      *> requires: [A.1-159, A.4.4, A.4.11]
       *> source-format: fixed
       *>---
       *> kb/Work PB7862. The report section's OCCURS DEPENDING ON reads

@@ -2,7 +2,7 @@
       *> id: GR-13_18_39_4-5
       *> rules: [GR-13.18.39.4-5]
       *> accept: {from: 2023}
-      *> requires: [A.4.11]
+      *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
       *>---
       *> §2023:13.18.39.4 GR5 (PAGE clause). An output test: the program

@@ -2,6 +2,7 @@
 *> id: pb3683_report_sign_2002
 *> rules: [SR-13.18.52.3-1, GR-13.18.52.4-5]
 *> accept: [2002]
+*> requires: [A.1-159]
 *> source-format: free
 *> portable: unverified
 *>---

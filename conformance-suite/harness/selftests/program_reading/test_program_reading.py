@@ -101,6 +101,18 @@ def case_05_a_result_line_after_a_screen_is_one_operand_after_a_gap(expect):
                  [refused("DISPLAY 'LINE ' R DISPLAY R", "CONTINUE"), refused("DISPLAY 'LINE ' R DISPLAY R", accept=())], [[], []])
 
 
+def case_06_a_screen_no_run_displays_changes_no_comparison(expect):
+    def read(screen):
+        text = "\n".join(["IDENTIFICATION DIVISION.", "PROGRAM-ID. P.", "DATA DIVISION.", "SCREEN SECTION.", "01 S-A.",
+                          "   05 LINE 1 COLUMN 1 VALUE 'X'.", "PROCEDURE DIVISION.", "MAIN-P.", "DISPLAY 'A' 'B'.", screen, ""])
+        r = T.read(T.Program(path="P.cob", text=text, source_format="free", header_end=0, flag_line=None, accept=("2002",),
+                             requires=(), in_suite=True, files=()))
+        return r.comparison, ["result line" in m for _, _, m in r.refusals].count(True)
+    expect.equal("a DISPLAY of a screen in a paragraph no run enters: the output is compared whole and its lines are free",
+                 read("STOP RUN. NEVER-P. DISPLAY S-A."), (T.requires.EXACT, 0))
+    expect.equal("the same DISPLAY where a run comes to it", read("DISPLAY S-A. STOP RUN."), (T.requires.RESULT_LINES, 1))
+
+
 def case_03_an_unusable_store_changes_only_the_time(expect):
     path = scratch_dir("readings-") / "s.sqlite"
     path.write_bytes(b"this is no database, whatever its name says" * 40)

@@ -5,37 +5,135 @@
       *> requires: [A.4.9]
       *> source-format: fixed
       *>---
-      *> §2002:12.2.5.2 SR3 (OBJECT-COMPUTER paragraph). An output test:
-      *> the program must translate and run at 2002 and DISPLAY exactly
-      *> the lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by the review pass of the suite-2002 stage
-      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
-      *> Format: CHARACTER CLASSIFICATION {IS locale-phrase-1
-      *> [locale-phrase-2] | FOR ALPHANUMERIC IS locale-phrase-1}; 'IS
-      *> LOC-1 FOR ALPHANUMERIC' fits neither; by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
-000100 IDENTIFICATION DIVISION.
-000200 PROGRAM-ID. OCLOC.
-000300 ENVIRONMENT DIVISION.
-000400 CONFIGURATION SECTION.
-000500 OBJECT-COMPUTER.
-000600     CHARACTER CLASSIFICATION FOR ALPHANUMERIC IS LOC-1.
-000700 SPECIAL-NAMES.
-000800     LOCALE LOC-1 IS "C".
-000900 DATA DIVISION.
-001000 WORKING-STORAGE SECTION.
-001100 01 WS-NUM PIC X(3) VALUE "123".
-001200 01 WS-TXT PIC X(3) VALUE "1A3".
-001300 PROCEDURE DIVISION.
-001400 MAIN-PARA.
-001500     IF WS-NUM IS NUMERIC
-001600         DISPLAY "NUM OK"
-001700     ELSE
-001800         DISPLAY "NUM BAD"
-001900     END-IF
-002000     IF WS-TXT IS NUMERIC
-002100         DISPLAY "TXT BAD"
-002200     ELSE
-002300         DISPLAY "TXT OK"
-002400     END-IF
-002500     STOP RUN.
+      *> §2002:12.2.5.2 SR3: "Locale-name-1 and locale-name-2 shall be
+      *> locale names defined in the SPECIAL-NAMES paragraph."
+      *> LOC-1 and LOC-2 are defined there and stand in the two places
+      *> of the CHARACTER CLASSIFICATION clause, in each order: OCLOCA
+      *> has LOC-1 LOC-2 and OCLOCB has LOC-2 LOC-1; OCLOCC and OCLOCD
+      *> have the same two pairs after FOR ALPHANUMERIC and FOR
+      *> NATIONAL. The harness promises that the two locales map the
+      *> basic letters differently, so the upper-case letters of the
+      *> two orders are different in each class, and the two forms of
+      *> one order give the same. Which letters they are is the
+      *> locales' own and is not shown. The refusal of a name defined
+      *> nowhere is 2002-SR-12_2_5_2-3-2.
+      *> Fails if a clause of the names is refused, or if a name is
+      *> ignored in either place of either form.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OCLOC.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 LETTERS PIC X(26) VALUE "abcdefghijklmnopqrstuvwxyz".
+       01 A PIC X(80).
+       01 B PIC X(80).
+       01 C PIC X(80).
+       01 D PIC X(80).
+       01 N-LETTERS PIC N(26) VALUE N"abcdefghijklmnopqrstuvwxyz".
+       01 NA PIC N(80).
+       01 NB PIC N(80).
+       01 NC PIC N(80).
+       01 ND PIC N(80).
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           CALL "OCLOCA" USING LETTERS A N-LETTERS NA
+           CALL "OCLOCB" USING LETTERS B N-LETTERS NB
+           CALL "OCLOCC" USING LETTERS C N-LETTERS NC
+           CALL "OCLOCD" USING LETTERS D N-LETTERS ND
+           IF A = B DISPLAY "FIRST NAME IGNORED"
+           ELSE DISPLAY "FIRST NAME" END-IF
+           IF NA = NB DISPLAY "SECOND NAME IGNORED"
+           ELSE DISPLAY "SECOND NAME" END-IF
+           IF NA = A DISPLAY "ONE NAME FOR BOTH PLACES"
+           ELSE DISPLAY "A NAME FOR EACH PLACE" END-IF
+           IF C = A AND D = B DISPLAY "FOR ALPHANUMERIC"
+           ELSE DISPLAY "FOR ALPHANUMERIC WRONG" END-IF
+           IF NC = NA AND ND = NB DISPLAY "FOR NATIONAL"
+           ELSE DISPLAY "FOR NATIONAL WRONG" END-IF
+           STOP RUN.
+       END PROGRAM OCLOC.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OCLOCA.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER.
+           CHARACTER CLASSIFICATION IS LOC-1 LOC-2.
+       SPECIAL-NAMES.
+           LOCALE LOC-1 IS SUITE-LOCALE
+           LOCALE LOC-2 IS SUITE-OTHER-LC-CTYPE.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 LETTERS PIC X(26).
+       01 A PIC X(80).
+       01 N-LETTERS PIC N(26).
+       01 NA PIC N(80).
+       PROCEDURE DIVISION USING LETTERS A N-LETTERS NA.
+       MAIN-PARA.
+           MOVE FUNCTION UPPER-CASE (LETTERS) TO A
+           MOVE FUNCTION UPPER-CASE (N-LETTERS) TO NA
+           GOBACK.
+       END PROGRAM OCLOCA.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OCLOCB.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER.
+           CHARACTER CLASSIFICATION IS LOC-2 LOC-1.
+       SPECIAL-NAMES.
+           LOCALE LOC-1 IS SUITE-LOCALE
+           LOCALE LOC-2 IS SUITE-OTHER-LC-CTYPE.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 LETTERS PIC X(26).
+       01 B PIC X(80).
+       01 N-LETTERS PIC N(26).
+       01 NB PIC N(80).
+       PROCEDURE DIVISION USING LETTERS B N-LETTERS NB.
+       MAIN-PARA.
+           MOVE FUNCTION UPPER-CASE (LETTERS) TO B
+           MOVE FUNCTION UPPER-CASE (N-LETTERS) TO NB
+           GOBACK.
+       END PROGRAM OCLOCB.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OCLOCC.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER.
+           CHARACTER CLASSIFICATION FOR ALPHANUMERIC IS LOC-1
+               FOR NATIONAL IS LOC-2.
+       SPECIAL-NAMES.
+           LOCALE LOC-1 IS SUITE-LOCALE
+           LOCALE LOC-2 IS SUITE-OTHER-LC-CTYPE.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 LETTERS PIC X(26).
+       01 C PIC X(80).
+       01 N-LETTERS PIC N(26).
+       01 NC PIC N(80).
+       PROCEDURE DIVISION USING LETTERS C N-LETTERS NC.
+       MAIN-PARA.
+           MOVE FUNCTION UPPER-CASE (LETTERS) TO C
+           MOVE FUNCTION UPPER-CASE (N-LETTERS) TO NC
+           GOBACK.
+       END PROGRAM OCLOCC.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OCLOCD.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER.
+           CHARACTER CLASSIFICATION FOR ALPHANUMERIC IS LOC-2
+               FOR NATIONAL IS LOC-1.
+       SPECIAL-NAMES.
+           LOCALE LOC-1 IS SUITE-LOCALE
+           LOCALE LOC-2 IS SUITE-OTHER-LC-CTYPE.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 LETTERS PIC X(26).
+       01 D PIC X(80).
+       01 N-LETTERS PIC N(26).
+       01 ND PIC N(80).
+       PROCEDURE DIVISION USING LETTERS D N-LETTERS ND.
+       MAIN-PARA.
+           MOVE FUNCTION UPPER-CASE (LETTERS) TO D
+           MOVE FUNCTION UPPER-CASE (N-LETTERS) TO ND
+           GOBACK.
+       END PROGRAM OCLOCD.

@@ -6,8 +6,8 @@
       *>---
       *> §2002:15.14.2 AR2: "The value of argument-1 shall be greater
       *> than zero and less than or equal to the number of positions
-      *> in the national program collating sequence." 1 and 3 give
-      *> the characters the alphabet of literals puts there. How many
+      *> in the national program collating sequence." 66 and 68 give
+      *> A and C, whose places in UCS-4 those are. How many
       *> positions there are is the implementor's: HIGH-VALUE is the
       *> character of the highest one, so its ordinal position, which
       *> ORD gives, is the last value allowed. Zero and one more than
@@ -22,10 +22,10 @@
            PROGRAM COLLATING SEQUENCE IS ISO-SEQ NAT-SEQ.
        SPECIAL-NAMES.
            ALPHABET ISO-SEQ IS STANDARD-1
-           ALPHABET NAT-SEQ FOR NATIONAL IS N"C" N"A" ALSO N"B" N"D".
+           ALPHABET NAT-SEQ FOR NATIONAL IS UCS-4.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 I PIC 9(11) VALUE 1.
+       01 I PIC 9(11) VALUE 66.
        01 LAST-POS PIC 9(11).
        01 NH PIC N(1) VALUE HIGH-VALUE.
        01 NR PIC N(1).
@@ -39,16 +39,16 @@
        END DECLARATIVES.
        MAIN SECTION.
        MAIN-P.
-           IF FUNCTION CHAR-NATIONAL (I) = N"C"
-               DISPLAY "ONE OK"
+           IF FUNCTION CHAR-NATIONAL (I) = N"A"
+               DISPLAY "FIRST OK"
            ELSE
-               DISPLAY "ONE WRONG"
+               DISPLAY "FIRST WRONG"
            END-IF
-           MOVE 3 TO I
-           IF FUNCTION CHAR-NATIONAL (I) = N"D"
-               DISPLAY "THREE OK"
+           MOVE 68 TO I
+           IF FUNCTION CHAR-NATIONAL (I) = N"C"
+               DISPLAY "SECOND OK"
            ELSE
-               DISPLAY "THREE WRONG"
+               DISPLAY "SECOND WRONG"
            END-IF
            COMPUTE LAST-POS = FUNCTION ORD (NH)
            IF FUNCTION CHAR-NATIONAL (LAST-POS) = NH

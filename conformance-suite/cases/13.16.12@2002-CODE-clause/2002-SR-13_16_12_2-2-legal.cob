@@ -2,6 +2,7 @@
       *> id: 2002-SR-13_16_12_2-2-legal
       *> rules: [2002-SR-13.16.12.2-2]
       *> accept: [2002]
+      *> requires: [A.1-159]
       *> source-format: fixed
       *>---
       *> §2002:13.16.12.2 SR2 (CODE clause). An output test: the program

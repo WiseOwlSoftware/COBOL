@@ -12,6 +12,8 @@
       *> pb124-move-index-function / pb124-sqrt-index-function pin the MOVE (14.9.25.3 SR1) and the nested
       *> class-numeric argument (15.84.3 r1) rejections. Both the bare and the SUBSCRIPTED index-item forms
       *> select the Index result row (the adjudication's only-bare-matches concern measured false here).
+      *> The implementor gives the value of an index for an occurrence number, so which value is the greater
+      *> is not known here: an ordering relation tells it, and each function must agree with it.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB124IF.
 ENVIRONMENT DIVISION.
@@ -29,20 +31,28 @@ SPECIAL-NAMES.
           05 E PIC X OCCURS 5 TIMES INDEXED BY XI.
        01 IX1 USAGE INDEX.
        01 IX2 USAGE INDEX.
+       01 HI USAGE INDEX.
+       01 LO USAGE INDEX.
        PROCEDURE DIVISION.
        MAIN.
            SET XI TO 2
            SET IX1 TO XI
            SET XI TO 5
            SET IX2 TO XI
-           IF FUNCTION MAX(IX1 IX2) = IX2
+           IF IX1 > IX2
+               SET HI TO IX1 SET LO TO IX2
+           ELSE
+               SET HI TO IX2 SET LO TO IX1 END-IF
+           IF FUNCTION MAX(IX1 IX2) = HI
                DISPLAY "REL OK" ELSE DISPLAY "REL BAD" END-IF
-           IF FUNCTION MIN(IX1 IX2) = IX1
+           IF FUNCTION MIN(IX1 IX2) = LO
                DISPLAY "MIN OK" ELSE DISPLAY "MIN BAD" END-IF
            SET XI TO 3
            SET IXE(1) TO XI
            SET XI TO 4
            SET IXE(2) TO XI
-           IF FUNCTION MAX(IXE(1) IXE(2)) = IXE(2)
+           IF IXE(1) > IXE(2)
+               SET HI TO IXE(1) ELSE SET HI TO IXE(2) END-IF
+           IF FUNCTION MAX(IXE(1) IXE(2)) = HI
                DISPLAY "SUB OK" ELSE DISPLAY "SUB BAD" END-IF
            STOP RUN.

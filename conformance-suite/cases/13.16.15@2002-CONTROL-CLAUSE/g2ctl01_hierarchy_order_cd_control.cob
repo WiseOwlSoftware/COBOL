@@ -2,7 +2,7 @@
       *> id: g2ctl01_hierarchy_order_cd_control
       *> rules: [2002-GR-13.16.15.3-1, 2002-GR-13.16.15.3-3]
       *> accept: [2002]
-      *> requires: [communication-facility-removed-2014]
+      *> requires: [A.1-159, communication-facility-removed-2014]
       *> source-format: fixed
       *>---
       *> §2002:13.16.15.3 GR1 - the order of the CONTROL operands sets

@@ -13,7 +13,7 @@
       *>    2014-GR-13.18.37.3-2, 2014-GR-13.18.37.3-4,
       *>    2014-GR-14.9.15.3-6]
       *> accept: {from: 2002}
-      *> requires: [A.4.11]
+      *> requires: [A.1-159, A.1-159-page, A.4.11]
       *> source-format: fixed
       *> portable: unverified
       *>---

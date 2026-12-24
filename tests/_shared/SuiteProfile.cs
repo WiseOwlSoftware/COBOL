@@ -5,7 +5,7 @@ using System.Text.Json;
 namespace WiseOwl.Cobol.Tests.Shared;
 
 /// <summary>What a compiler's profile (<c>conformance-suite/profiles/&lt;name&gt;.json</c>) claims: the editions, the
-/// Annex A.4 modules, the A.3 elements and the optional construct rows it provides, its value of each Annex A.1 item the
+/// Annex A.4 modules, the A.3 elements, the optional construct rows and the assumed forms of A.1 items (<c>A.1-159</c>) it provides, its value of each Annex A.1 item the
 /// standard enumerates, and the words it reserves beyond the standard's, per edition. <c>harness/config.py</c> is the profile's loader and validator; this
 /// reads only the fields the in-process consumers need, from a file the generator's audit has proved well formed.</summary>
 internal sealed record SuiteProfile(

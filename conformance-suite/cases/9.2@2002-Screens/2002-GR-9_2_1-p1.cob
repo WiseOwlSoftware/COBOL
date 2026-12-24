@@ -1,41 +1,45 @@
-      *>--- conformance-case
-      *> id: 2002-GR-9_2_1-p1
-      *> rules: [2002-GR-9.2.1-p1]
-      *> accept: [2002]
-      *> source-format: fixed
-      *>---
-      *> §2002:9.2.1 p1 (Screens). An output test: the program must
-      *> translate and run at 2002 and DISPLAY exactly the lines its
-      *> .out holds, the outcome the rule requires. Placed from written
-      *> and run by the review pass of the suite-2002 stage 1 (kb/Work
-      *> PB7257), its verdict on the earlier test IMPLEMENTOR: A screen
-      *> is a grid of rows and columns where a column is one
-      *> alphanumeric character position; the program DISPLAYs unedited
-      *> numeric items, breaking portability; what the text leaves to
-      *> the implementor, which this test does not show: B.3 item 1: the
-      *> screen section and screen DISPLAY/ACCEPT 'are dependent on the
-      *> functionality of the processor'. 9.2.1: the national column
-      *> correspondence is 'specified by the implementor'. So no
-      *> portable output shows screen columns (WiseOwl COBOL's
-      *> determination: docs/CONFORMANCE.md row 2002-DOC-B.3-1); by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. SCRCOL.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01 WS-TEXT   PIC X(10) VALUE "HELLO".
-       01 WS-START  PIC 99 VALUE 5.
-       01 WS-END    PIC 99 VALUE 0.
-       01 WS-LEN    PIC 99 VALUE 0.
-       01 ED-START  PIC Z9.
-       01 ED-END    PIC Z9.
-       01 ED-LEN    PIC Z9.
-       PROCEDURE DIVISION.
-           MOVE FUNCTION LENGTH(WS-TEXT) TO WS-LEN
-           COMPUTE WS-END = WS-START + WS-LEN - 1
-           MOVE WS-LEN TO ED-LEN
-           MOVE WS-START TO ED-START
-           MOVE WS-END TO ED-END
-           DISPLAY "LEN " ED-LEN
-           DISPLAY "COLS " ED-START "-" ED-END
-           STOP RUN.
+*>--- conformance-case
+*> id: 2002-GR-9_2_1-p1
+*> rules: [2002-GR-9.2.1-p1, 2014-GR-9.2.1-p1, GR-9.2.1-p1]
+*> accept: {from: 2002}
+*> requires: [A.4.2]
+*> stdin: 2002-GR-9_2_1-p1.in
+*> source-format: free
+*>---
+*> §2002:9.2.1 p1: "A screen is considered a grid of rows and columns, where the size of a column is one fixed-size
+*> alphanumeric character position. There is a one-to-one correspondence between a column and a character in the
+*> computer's alphanumeric coded character set." The input item starts at line 2, column 3. The operator keys 6
+*> characters, a W and an i among them, and the enter key; the cursor then stands 6 columns further, at column 9 of
+*> the same row. A compiler that gives a character another width shows another column. The standard input holds the
+*> keys of the operator; a line end is the enter key.
+*> The later texts have the same rule: §2014:9.2.1 p1, §2023:9.2.1 p1.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. GRIDCOL.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+SPECIAL-NAMES.
+    CURSOR IS WS-CUR.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01  WS-CUR PIC 9(6) VALUE 0.
+01  WS-CUR-X REDEFINES WS-CUR PIC X(6).
+01  WS-A PIC X(8) VALUE SPACES.
+01  RESULT-LINE PIC X(60).
+01  RESULT-GAP PIC X(60) VALUE ALL "*".
+SCREEN SECTION.
+01  S1.
+    05  LINE 2 COLUMN 3 PIC X(8) USING WS-A.
+PROCEDURE DIVISION.
+MAIN-PARA.
+    ACCEPT S1 END-ACCEPT
+    MOVE SPACES TO RESULT-LINE
+    STRING "KEYED=" WS-A "." DELIMITED BY SIZE
+        INTO RESULT-LINE
+    DISPLAY RESULT-GAP
+    DISPLAY RESULT-LINE
+    MOVE SPACES TO RESULT-LINE
+    STRING "ROW AND COLUMN=" WS-CUR-X DELIMITED BY SIZE
+        INTO RESULT-LINE
+    DISPLAY RESULT-GAP
+    DISPLAY RESULT-LINE
+    STOP RUN.

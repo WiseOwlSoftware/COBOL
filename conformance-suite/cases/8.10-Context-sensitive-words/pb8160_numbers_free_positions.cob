@@ -2,7 +2,7 @@
       *> id: pb8160_numbers_free_positions
       *> rules: [SR-8.10-T3.1, 2002-SR-8.10-T1.37, 2014-SR-8.10-T1.49]
       *> accept: {from: 2002}
-      *> requires: [A.4.11]
+      *> requires: [A.1-159, A.4.11]
       *> output-file: {name: pb8160l.txt,
       *>    expected: pb8160_numbers_free_positions.exp}
       *> source-format: fixed

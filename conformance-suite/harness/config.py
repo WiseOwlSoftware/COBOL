@@ -60,7 +60,7 @@ ASSIGN_PLACEHOLDERS = frozenset({"name", "path"})
 #: The argument of a compile or flag template that stands for the edition's own arguments (`edition-options`), none or many.
 EDITION_OPTIONS = "{edition-options}"
 NAME = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
-ANNEX_NAME = re.compile(r"^(?:A\.4\.[0-9]+|A\.3-[0-9]+)$")
+ANNEX_NAME = re.compile(r"^(?:A\.4\.[0-9]+|A\.3-[0-9]+|A\.1-[0-9]+(?:-[a-z]+)?)$")
 WORD = re.compile(r"^[A-Z0-9][A-Z0-9_-]*$")
 ADAPTER_FIELDS = frozenset({"$comment", "compiler", "profile", "editions", "source-formats", "implementor-names",
                             "variables", "source-extension", "name-limit", "compile", "run", "flag", "diagnostic",
@@ -141,7 +141,8 @@ class Profile:
     editions: tuple[str, ...]
     #: Annex A.4 module (`A.4.11`) -> the evidence for the claim.
     modules: dict[str, str]
-    #: Annex A.3 element (`A.3-15`) -> the evidence for the claim.
+    #: Annex A.3 element (`A.3-15`), or the form of an Annex A.1 item a test may assume (`A.1-159`, requires.ASSUMED) -> the
+    #: evidence for the claim.
     elements: dict[str, str]
     #: Construct row (`communication-facility-removed-2014`) of an element some edition makes optional, which the 2023
     #: annexes do not name -> the evidence for the claim (§3.1; generate.optional_constructs).
@@ -420,17 +421,17 @@ def load_profile(path: Path, editions: Iterable[str] | None = None, requirable: 
         if [e for e in known if e in eds] != eds:
             problems.append(f"{name}: editions are listed in ascending order")
     claims: dict[str, dict[str, str]] = {}
-    for key, prefix in (("modules", "A.4."), ("elements", "A.3-")):
+    for key, prefixes, names in (("modules", ("A.4.",), "A.4.<n>"), ("elements", ("A.3-", "A.1-"), "A.3-<n> or A.1-<n>")):
         value = raw.get(key, {})
         if not _string_map(value):
             problems.append(f"{name}: {key} maps each claimed name to the evidence for the claim")
             value = {}
         for claim, why in value.items():
-            if not ANNEX_NAME.match(claim) or not claim.startswith(prefix):
-                problems.append(f"{name}: {key} names {prefix}<n>, not {claim!r}")
+            if not ANNEX_NAME.match(claim) or not claim.startswith(prefixes):
+                problems.append(f"{name}: {key} names {names}, not {claim!r}")
             elif requirable is not None and claim not in requirable:
-                problems.append(f"{name}: {claim} is not an {'Annex A.4 module' if prefix == 'A.4.' else 'Annex A.3 element'} "
-                                f"of the standard")
+                problems.append(f"{name}: {claim} is not an {'Annex A.4 module' if key == 'modules' else 'Annex A.3 element'} "
+                                f"of the standard" + (", nor a form requires.ASSUMED names" if key == "elements" else ""))
             if not why.strip():
                 problems.append(f"{name}: the claim {claim} states its evidence")
         claims[key] = dict(value)
@@ -453,7 +454,7 @@ def load_profile(path: Path, editions: Iterable[str] | None = None, requirable: 
     for line, more in versions.items():
         for claim, why in more.items():
             if not ANNEX_NAME.match(claim) or requirable is not None and claim not in requirable:
-                problems.append(f"{name}: versions {line} names an Annex A.4 module or A.3 element of the standard, not {claim!r}")
+                problems.append(f"{name}: versions {line} names an Annex A.4 module, an A.3 element or an assumed form of an A.1 item, not {claim!r}")
             if claim in claims["modules"] or claim in claims["elements"]:
                 problems.append(f"{name}: versions {line} claims {claim}, which the profile claims of every version")
             if not why.strip():

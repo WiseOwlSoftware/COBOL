@@ -15,7 +15,7 @@ PB3160, PB4614); this folder is built slice by slice from its §13.
 | `wiseowl/options/<id>.json` | The WiseOwl compile options of a WiseOwl test, one file per test (`<id>.<step file>.json` for one build step or one `servers` file of a multi-unit test) |
 | `implementor-defined.json` | The Annex A.1 items whose values the standard enumerates, and those values |
 | `harness/generate.py` | The one reader of the test headers: refuses a malformed test (and a malformed adapter, profile or baseline), writes the suites, reports completeness |
-| `harness/requires.py` | The optional and processor-dependent elements a program text uses, at which editions each applies and by which item of the edition's text (`ANNEX`), and those a header omits (`[--edition E] [--apply]`); and the checking for exception conditions a test enables. `generate.py` refuses a test of `cases/` that does not name them (design §3.1) |
+| `harness/requires.py` | The optional and processor-dependent elements a program text uses and the form of a report file it assumes, at which editions each applies and by which item of the edition's text (`ANNEX`), and those a header omits (`[--edition E] [--apply]`); and the checking for exception conditions a test enables. `generate.py` refuses a test of `cases/` that does not name them (design §3.1) |
 | `harness/conditions-not-detected.json` | The tests that enable that checking and whose expected result needs no condition to be detected, by reason (design §3.1) |
 | `harness/run.py` | The harness: runs the suites against a compiler through its adapter and reports a verdict per test |
 | `harness/reformat.py` | Converts a free-form test (and the library text it copies) to fixed form in place, in the 1985 layout, refusing what it cannot convert with certainty: a test that must witness a row before 2002 is fixed form (kb/Work PB5754; design §3.6) |
@@ -26,7 +26,7 @@ PB3160, PB4614); this folder is built slice by slice from its §13.
 | `harness/suite_status.py` | One edition's status line: the rows, points, NIST, second-compiler and transcription terms, `COMPLETE` only when all are zero |
 | `harness/config.py` | The formats of the adapters, profiles and baselines, and their one loader; the one rule, reader and writer of a record of one file per test |
 | `harness/normalization-fixture.json` | The cases of the output normalization (each input and the text both runners make of it) and of the comparison (what both runners answer, exactly and by result lines) |
-| `harness/implementor_names.py` | The placeholders a portable test writes for the names an implementor supplies (`SUITE-COMPUTER`, `SUITE-SWITCH`, `SUITE-FEATURE`, `SUITE-DISPLAY-DEVICE`, `SUITE-ACCEPT-DEVICE`, `SUITE-LOCALE`, `SUITE-LOCALE-2`, `SUITE-OTHER-LC-TIME`, `SUITE-OTHER-LC-COLLATE`, `SUITE-OTHER-LC-CTYPE`, `SUITE-OTHER-LC-MONETARY`, `SUITE-LOCALE-NAME`, `SUITE-LOCALE-MISSING`, `SUITE-ORDER-TABLE`), what an adapter promises of each, and their substitution (design §3.3) |
+| `harness/implementor_names.py` | The placeholders a portable test writes for the names an implementor supplies (`SUITE-COMPUTER`, `SUITE-SWITCH`, `SUITE-FEATURE`, `SUITE-DISPLAY-DEVICE`, `SUITE-ACCEPT-DEVICE`, `SUITE-LOCALE`, `SUITE-LOCALE-2`, `SUITE-OTHER-LC-TIME`, `SUITE-OTHER-LC-COLLATE`, `SUITE-OTHER-LC-CTYPE`, `SUITE-OTHER-LC-MONETARY`, `SUITE-LOCALE-NAME`, `SUITE-LOCALE-MISSING`, `SUITE-ORDER-TABLE`, `SUITE-RECORD-DELIMITER`, `SUITE-ENTRY-CONVENTION`, `SUITE-SEND-FEATURE`, `SUITE-LONGER-LC-TIME`, `SUITE-PARTIAL-LC-COLLATE`, `SUITE-LOCALE-NATIONAL`, `SUITE-ORDER-TABLE-NATIONAL`), what an adapter promises of each, and their substitution (design §3.3) |
 | `harness/implementor-names-fixture.json` | The placeholders' cases: each source and what the substitution makes of it with an adapter's names |
 | `harness/implementor-names-baseline.json` | The tests in a suite that still write a LOCALE or ORDER TABLE operand out; the list only shrinks |
 | `adapters/<compiler>.json` | How the harness drives a compiler: its compile, run and flag-mode commands, its edition map, the options and environment variables that turn on what an edition requires, the implementor's names it supplies (written over a test's placeholders), how a diagnostic's line is read, file-name limits, crash codes |
@@ -92,7 +92,10 @@ the tests pin.
 - **A standard input and an output file.** A test is run with its standard input closed (end of input) and judged on its
   standard output alone, so a rule that needs data from the input device, or whose effect shows only after the run unit
   has ended (STOP RUN's implicit CLOSE), declares what it needs in its header. `stdin: <file>` names a file beside the
-  test (LF line ends only) that the program's run is fed; the generator refuses a test that names a rule of the transfer
+  test (LF line ends only) that the program's run is fed; for an ACCEPT screen it holds the keys of the operator, a line end
+  being the enter key; keys that one ACCEPT leaves go to the next, an adapter may feed the keys through a pseudo-terminal, and
+  the expected output holds whether a key replaces the character at the cursor or is inserted before it, so the keys go to
+  positions that hold spaces, or to an item whose content is the same either way (DESIGN-conformance-suite.md §3.1). The generator refuses a test that names a rule of the transfer
   of data from the input device (an ACCEPT statement's general rule about its device), executes an ACCEPT reading
   standard input and declares no `stdin`, since it would pin the end-of-input determination (kb/Work PB5755).
   `output-file: {name: <file the program writes in its run directory>, expected: <file beside the test holding its
@@ -123,6 +126,11 @@ the tests pin.
 - **An optional or processor-dependent element.** A program that uses one, also incidentally, states it in `requires` (design
   §3.1): `requires: [A.4.12]` for RESUME. The generator refuses a test that does not, and names the element;
   `python conformance-suite/harness/requires.py --apply` writes the names into the headers.
+- **A report file read back.** How the print lines stand in the file is the implementor's, so a test that opens a report file under a
+  second file description entry, or names it in `output-file`, states `A.1-159` in `requires`: the lines are text, each ended by a line
+  end. The generator refuses a test that does not. A test whose expected result depends on a form feed at the end of a page states
+  `A.1-159-page` too, which no check finds (design §3.1). Where LINE-COUNTER, PAGE-COUNTER or a USE BEFORE REPORTING procedure
+  shows the rule, use that and read no file.
 - **A second compiler's verdict.** A test that accepts at a held edition and names a row of that
   edition's catalog is in the second compiler's population (`harness/measurements.py`); at an edition of
   `measurements.WHOLE_POPULATION` (2002, 2023) the population is every test accepted or flagged there, a catalog row or not, so a 1985

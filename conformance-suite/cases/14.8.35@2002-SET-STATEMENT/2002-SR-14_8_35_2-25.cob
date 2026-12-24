@@ -4,29 +4,40 @@
       *> accept: [2002]
       *> source-format: fixed
       *>---
-      *> §2002:14.8.35.2 SR25 (SET statement). An output test: the
-      *> program must translate and run at 2002 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by the review pass of the suite-2002 stage
-      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
-      *> SR25: Locale-name-1 shall be specified in the LOCALE clause of
-      *> the SPECIAL-NAMES paragraph; MY-LOC is so specified, but the
-      *> test DISPLAYs unedited numeric WS-COUNT; by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:14.8.35.2 SR25: "Locale-name-1 shall be specified in
+      *> the LOCALE clause of the SPECIAL-NAMES paragraph."
+      *> MY-LOC is specified there, so the SET statement that names it
+      *> is accepted, in the program and in the program contained in
+      *> it, to which the paragraph applies (§2002:12.2.6.3 GR1). The
+      *> date is then the one MY-LOC gives as an argument. A program
+      *> refused fails.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SETLOC.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        SPECIAL-NAMES.
-           LOCALE MY-LOC IS "C".
+           LOCALE MY-LOC IS SUITE-LOCALE.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 WS-COUNT PIC 9 VALUE 0.
-       01 WS-EDIT PIC Z9.
+       01  D-MY-LOC PIC X(40) GLOBAL.
+       01  D-NOW    PIC X(40) GLOBAL.
        PROCEDURE DIVISION.
-           DISPLAY "BEFORE SET"
+       MAIN-PARA.
+           MOVE FUNCTION LOCALE-DATE ("20021231" MY-LOC) TO D-MY-LOC
            SET LOCALE LC_ALL TO MY-LOC
-           ADD 1 TO WS-COUNT
-           MOVE WS-COUNT TO WS-EDIT
-           DISPLAY "AFTER SET " WS-EDIT
+           MOVE FUNCTION LOCALE-DATE ("20021231") TO D-NOW
+           IF D-NOW = D-MY-LOC DISPLAY "SET"
+           ELSE DISPLAY "NOT SET" END-IF
+           SET LOCALE LC_TIME TO SYSTEM-DEFAULT
+           CALL "SETLOCI"
            STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SETLOCI.
+       PROCEDURE DIVISION.
+       INNER-PARA.
+           SET LOCALE LC_TIME TO MY-LOC
+           MOVE FUNCTION LOCALE-DATE ("20021231") TO D-NOW
+           IF D-NOW = D-MY-LOC DISPLAY "SET IN THE CONTAINED PROGRAM"
+           ELSE DISPLAY "NOT SET IN THE CONTAINED PROGRAM" END-IF.
+       END PROGRAM SETLOCI.
+       END PROGRAM SETLOC.

@@ -44,7 +44,7 @@
                                       FOR NATIONAL IS NBA.
        SPECIAL-NAMES.
            ALPHABET S1 FOR ALPHANUMERIC IS STANDARD-1
-           ALPHABET NBA FOR NATIONAL IS N"B" N"A".
+           ALPHABET NBA FOR NATIONAL IS N"B" N"A" N"C".
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  NN     PIC N(3) VALUE N"ABC".
@@ -115,7 +115,7 @@
        PROGRAM-ID. PB8170B.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01  NN     PIC N(3) VALUE N"ABC".
+       01  NB     PIC N(3) VALUE N"ABC".
        01  R      PIC X(3).
        01  O      PIC 9(9).
        01  LEN    PIC 9.
@@ -136,7 +136,7 @@
            DISPLAY "ORD ANY " LX.
            COMPUTE O = FUNCTION ORD(P).
            DISPLAY "DISPLAY-OF ANY " LX.
-           MOVE FUNCTION DISPLAY-OF(NN P) TO R.
+           MOVE FUNCTION DISPLAY-OF(NB P) TO R.
            GOBACK.
        END PROGRAM PB8170B.
        END PROGRAM PB8170A.

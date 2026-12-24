@@ -3,6 +3,7 @@
       *> rules: [2002-SR-13.16.33.2-1, 2002-GR-13.16.33.3-2,
       *>    2002-GR-13.16.33.3-9]
       *> accept: [2002]
+      *> requires: [A.1-159]
       *> source-format: fixed
       *>---
       *> §2002:13.16.33.3: where a report group's lines are

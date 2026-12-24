@@ -4,7 +4,13 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: the expected lines are the content of one locale,
+      *> tr-TR: that the Turkish letters are alphabetic, and that i and I
+      *> are no pair, is what its LC_CTYPE says, and no clause names a
+      *> locale an implementation has (§2002:12.2.6.3 GR5).
+      *> classification_of_a_cd_record_by_the_locale is the portable test.
       *> §2002:12.2.5.3 GR7 - "When the CHARACTER CLASSIFICATION clause
       *> is specified, the cultural convention specification LC_CTYPE
       *> from the specified locales are used for: a) the uppercase and

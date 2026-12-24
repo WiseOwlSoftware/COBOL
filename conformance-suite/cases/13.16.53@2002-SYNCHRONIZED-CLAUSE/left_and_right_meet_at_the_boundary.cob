@@ -18,7 +18,10 @@
       *> in the group once.
       *> With a boundary of two or more bytes an item placed at the
       *> other side leaves an unused byte between them, and the
-      *> count is 0.
+      *> count is 0. The limit: with a boundary at every byte both
+      *> sides meet in every byte, so an implementation that has a
+      *> wider boundary and ignores the clause for display items
+      *> passes as one that has a boundary at every byte does.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SYNCADJ.
        DATA DIVISION.

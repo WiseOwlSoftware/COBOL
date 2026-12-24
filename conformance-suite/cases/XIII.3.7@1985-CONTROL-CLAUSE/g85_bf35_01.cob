@@ -2,7 +2,7 @@
       *> id: g85_bf35_01
       *> rules: [1985-GR-XIII.3.7.4-1, 1985-GR-XIII.3.7.4-2]
       *> accept: [85]
-      *> requires: [A.4.11]
+      *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
       *>---
       *> §1985:XIII.3.7.4 GR1 - FINAL is the highest control, the first
