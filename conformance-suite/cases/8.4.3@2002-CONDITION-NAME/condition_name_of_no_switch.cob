@@ -9,6 +9,7 @@
       *> program associates it with no switch and defines it as no
       *> condition-name of a data item either, so the source is
       *> illegal whatever switches an implementation has.
+      *> Fails if the program is translated.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SWNONE.
        DATA DIVISION.

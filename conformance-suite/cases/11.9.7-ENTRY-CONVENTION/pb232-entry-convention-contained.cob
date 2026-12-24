@@ -8,6 +8,7 @@
       *> prototype definition, or a program definition that is not contained within another program." Here it
       *> is written in a CONTAINED program (kb/Work PB232), and §2002:11.8.5.2 SR1 is the same rule. The harness gives a
       *> name the clause accepts, so the placement alone is illegal. WiseOwl COBOL's code is COBOL2385.
+      *> Fails if the program is translated.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. W56ECCN.
        PROCEDURE DIVISION.

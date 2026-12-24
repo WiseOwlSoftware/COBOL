@@ -10,6 +10,7 @@
       *>   cite.py --check 13.18.28.3 "may be specified only within a detail report group description"
       *>     -> OK  §2023:13.18.28.3 SR1  (Syntax rule)
       *> The indicated item below is in a CONTROL HEADING group; it compiled and ran exit 0.
+      *> Fails if the program is translated.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1245ND.
        ENVIRONMENT DIVISION.

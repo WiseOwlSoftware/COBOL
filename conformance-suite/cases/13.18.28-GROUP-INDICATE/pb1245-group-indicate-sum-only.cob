@@ -12,6 +12,7 @@
       *> The printable item below has a COLUMN clause and a SUM clause, which satisfies §2023:13.15.3 SR10, but
       *> neither a SOURCE nor a VALUE clause, which §2023:13.18.28.3 SR1 requires of an indicated item. It is
       *> the only diagnostic the program draws at every edition.
+      *> Fails if the program is translated.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1245NS.
        ENVIRONMENT DIVISION.

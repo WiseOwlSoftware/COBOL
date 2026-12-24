@@ -8,6 +8,7 @@
       *> program has no SPECIAL-NAMES paragraph, so NOLOC is defined
       *> nowhere and the clause that names it is illegal, whatever
       *> locales an implementation has.
+      *> Fails if the program is translated.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. P1.
        ENVIRONMENT DIVISION.

@@ -12,8 +12,9 @@
       *> TOP-LINE is defined so, and stands in the BEFORE and in the
       *> AFTER form of the phrase. What the feature does to the page
       *> is the implementor's and is not shown; that the statements
-      *> are accepted and each writes its record is. A program refused
-      *> or a WRITE that is unsuccessful fails.
+      *> are accepted and each writes its record is.
+      *> Fails if WRITE refuses the mnemonic-name of the feature, or
+      *> if a WRITE of it is unsuccessful.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. WRTMNEM.
        ENVIRONMENT DIVISION.

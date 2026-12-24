@@ -11,9 +11,9 @@
 *> character, not on its position, not on a difference found before it.
 *> LP is a locale that, as the harness promises, orders A and B and does not order at least one of the characters CHAR-NATIONAL
 *> gives. ORDERED: no condition exists for A and B. EXISTS: the program compares each character of the national set with itself,
-*> and for one of them the condition exists. CONSISTENT: it compares each 37th character with itself, which tells whether LP
-*> orders it, then as the first operand, as the second operand and after a first character that is unequal; the condition has to
-*> exist, or not, alike. Not shown, because it is the locale's: which characters raise the condition.
+*> and for one of them the condition exists. CONSISTENT: it compares that character and each 37th one with itself, which tells
+*> whether LP orders it, then as the first operand, as the second operand and after a first character that is unequal; the
+*> condition has to exist, or not, alike. Not shown, because it is the locale's: which characters raise the condition.
 *> A space is left out, since trailing spaces are no part of the comparison (p1). NATCHAR gives the characters; it is a
 *> program of its own because it has no locale.
 *> Fails if EC-LOCALE-INCOMPATIBLE never exists, if it exists for every comparison, or if it depends on the place of a character.
@@ -57,7 +57,7 @@ M1.
         PERFORM CMP
         ADD 1 TO N
     END-PERFORM
-    IF RAISED = 1 DISPLAY "EXISTS" ELSE DISPLAY "NEVER EXISTS" END-IF
+    IF RAISED = 1 DISPLAY "EXISTS" PERFORM ONE-CHAR ELSE DISPLAY "NEVER EXISTS" END-IF
     MOVE 1 TO N PLACE
     PERFORM UNTIL PLACE = 0
         MOVE N TO PLACE

@@ -7,14 +7,14 @@
       *> source-format: fixed
       *>---
       *> §2002:12.2.6.2 SR10: "Literal-4 and literal-9 shall be
-      *> alphanumeric or national literals." LA and the
-      *> table of NATLITOA have the alphanumeric literal, LN and the
-      *> table of NATLITLO the national one, which the harness
-      *> promises are of one locale and of one table (a paragraph has
-      *> one ORDER TABLE clause at most, so there are two programs). LN gives
-      *> the date of LA and not that of L2, and STANDARD-COMPARE gives
-      *> one answer in the two programs. The texts and the order are
-      *> the implementor's and are not shown. The refusals of the
+      *> alphanumeric or national literals." LA and the table of
+      *> NATLITOA have the alphanumeric literal, LN and the table of
+      *> NATLITLO the national one, which the harness promises are of
+      *> one locale and of one table (a paragraph has one ORDER TABLE
+      *> clause at most, so there are two programs). LN gives the date
+      *> of LA and not that of L2, and STANDARD-COMPARE gives one
+      *> answer in the two programs. The texts and the order are the
+      *> implementor's and are not shown. The refusals of the
       *> other classes are locale_clause_numeric_literal,
       *> locale_clause_boolean_literal and the two of ORDER TABLE.
       *> Fails if a national literal is refused in either clause, as a

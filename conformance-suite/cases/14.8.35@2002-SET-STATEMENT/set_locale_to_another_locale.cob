@@ -26,9 +26,10 @@
       *> the user default, now L1. D: GR19 again, with L2. E: GR20 c.
       *> Before it both LC_TIME and the user default are of the one of
       *> L1 and L2 that does not write the date as the system default
-      *> does; at most one of them does, since they differ. F and G: GR22, LC_TIME stays L2 while
-      *> another category is set, in a program called and after its
-      *> return. H: the next SET of LC_TIME ends it.
+      *> does; at most one of them does, since they differ. F and G:
+      *> GR22, LC_TIME stays L2 while another category is set, in a
+      *> program called and after its return. H: the next SET of
+      *> LC_TIME ends it.
       *> Fails if a SET that line A, C, D, E or H follows is ignored,
       *> or if TO SYSTEM-DEFAULT takes the user default (line E).
        IDENTIFICATION DIVISION.
