@@ -2,6 +2,7 @@
 *> id: pb8024_flag14_value_dynamic_length
 *> rules: [GR-7.3.15.4-4, GR-13.18.19.4-1]
 *> accept: {from: 2023}
+*> requires: [A.4.5]
 *> source-format: free
 *> portable: unverified
 *>---

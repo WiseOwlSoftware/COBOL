@@ -3,6 +3,7 @@
       *> rules: [2014-GR-9.3.6-L2.2, GR-9.3.6-L2.2,
       *>    2014-GR-9.3.6-L2.4, GR-9.3.6-L2.4, 2014-GR-9.3.6-p9]
       *> accept: {from: 2002}
+      *> requires: [A.4.10]
       *> source-format: fixed
       *>---
       *> kb/Work PB7817 - two inherited methods of one name differ

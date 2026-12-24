@@ -5,6 +5,7 @@
       *>    2014-FMT-14.9.47.1, 2014-GR-8.4.2.14.3-2,
       *>    2014-GR-13.18.34.3-7]
       *> accept: [2002, 2014]
+      *> requires: [A.3-37, A.4.11]
       *> source-format: fixed
       *>---
        >>TURN EC-I-O-EOP-OVERFLOW CHECKING ON

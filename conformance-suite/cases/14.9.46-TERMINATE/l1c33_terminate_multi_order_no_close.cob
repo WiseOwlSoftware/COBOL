@@ -4,6 +4,7 @@
       *>    2014-GR-14.9.42.3-4, 2014-GR-14.9.42.3-6,
       *>    2014-FMT-14.9.42.1]
       *> accept: [85, 2002, 2014]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.46.4 GR4/GR6 — multi-name TERMINATE order; no CLOSE

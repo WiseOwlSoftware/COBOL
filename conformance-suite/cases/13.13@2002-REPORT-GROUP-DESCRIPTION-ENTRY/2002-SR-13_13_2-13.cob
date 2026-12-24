@@ -2,6 +2,7 @@
       *> id: 2002-SR-13_13_2-13
       *> rules: [2002-SR-13.13.2-13, 2014-SR-13.15.2-13]
       *> accept: [2002, 2014]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §2002:13.13.2 SR13 (Report group description entry). An output

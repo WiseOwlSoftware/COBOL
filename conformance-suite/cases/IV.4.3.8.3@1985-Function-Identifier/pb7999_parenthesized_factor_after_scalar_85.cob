@@ -2,6 +2,7 @@
       *> id: pb7999_parenthesized_factor_after_scalar_85
       *> rules: [1985-SR-IV.4.3.8.3.3-1]
       *> accept: [85]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *> portable: unverified
       *>---

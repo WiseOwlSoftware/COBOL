@@ -8,6 +8,7 @@
 *>    2014-GR-8.4.2.5.3-4, 2014-GR-8.4.2.5.3-5, 2014-GR-8.4.2.5.3-6,
 *>    2014-GR-8.4.2.5.3-7]
 *> accept: [2002, 2014]
+*> requires: [A.4.12]
 *> source-format: free
 *>---
       *> kb/Work PB1425 - the object-view, ISO 8.4.3.1.2 identifier Format 5 (8.4.3.5):

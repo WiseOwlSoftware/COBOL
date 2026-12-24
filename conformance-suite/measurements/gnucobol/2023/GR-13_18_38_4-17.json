@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: OCCURS DYNAMIC is not implemented [-Wpending]", "cause": "gnucobol-nonconformance", "citation": "§2023:13.18.38.4 GR17"}
+{"verdict": "NOT APPLICABLE", "versions": {"3.3-dev r5825": {"verdict": "NOT APPLICABLE"}, "4.0-early-dev r5825": {"verdict": "NOT APPLICABLE"}}}

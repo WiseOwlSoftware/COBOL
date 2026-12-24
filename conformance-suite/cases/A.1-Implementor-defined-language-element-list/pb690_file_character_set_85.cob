@@ -2,6 +2,7 @@
       *> id: pb690_file_character_set_85
       *> rules: [DOC-A.1-31, 1985-GR-IX.1.3.4-6, 2014-DOC-A.1-29]
       *> accept: [85, 2002, 2014]
+      *> requires: [A.3-32, A.3-35, A.3-37, intrinsic-function-module]
       *> source-format: fixed
       *> portable: unverified
       *>---

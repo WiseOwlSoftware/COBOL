@@ -2,6 +2,7 @@
       *> id: pb7031_padding_character_data_name_85
       *> rules: [1985-SR-VII.2.7.3-3]
       *> accept: [85]
+      *> requires: [padding-character-removed-2014]
       *> source-format: fixed
       *>---
       *> §1985:VII.2.7.3 SR3 (THE PADDING CHARACTER CLAUSE), the legal

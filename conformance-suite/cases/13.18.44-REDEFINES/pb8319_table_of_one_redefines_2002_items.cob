@@ -2,6 +2,7 @@
       *> id: pb8319_table_of_one_redefines_2002_items
       *> rules: [GR-13.18.44.4-1, GR-13.18.44.4-2]
       *> accept: {from: 2002}
+      *> requires: [A.3-16]
       *> source-format: fixed
       *> portable: unverified
       *>---

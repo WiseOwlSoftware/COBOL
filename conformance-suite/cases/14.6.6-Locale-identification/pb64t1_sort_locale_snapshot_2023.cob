@@ -2,6 +2,7 @@
 *> id: pb64t1_sort_locale_snapshot_2023
 *> rules: [GR-14.6.6-5, SR-14.9.34.3-1, GR-8.1.5-p2]
 *> accept: {from: 2023}
+*> requires: [A.4.9]
 *> source-format: free
 *> portable: unverified
 *>---

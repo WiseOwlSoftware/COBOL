@@ -2,6 +2,7 @@
 *> id: pb1948_dynamic_length_limit_constant
 *> rules: []
 *> accept: [2014]
+*> requires: [A.4.5]
 *> source-format: free
 *> portable: unverified
 *>---

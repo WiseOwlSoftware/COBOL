@@ -2,6 +2,7 @@
       *> id: pb5292-write-from-debugging-section-then-use-procedure
       *> rules: [1985-GR-XV.3.2.4-1]
       *> accept: [85]
+      *> requires: [use-for-debugging-removed-2002]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -3,6 +3,7 @@
       *> rules: [1985-FMT-X.4.3.2, 1985-SR-X.4.3.3-1, 2014-FMT-13.16.1,
       *>    2014-FMT-13.18.38.1, 2014-FMT-13.18.55.1]
       *> accept: [85, 2014]
+      *> requires: [A.3-15, A.3-23]
       *> source-format: fixed
       *>---
       *> §1985:X.4.3.2 prints the data description entry with every

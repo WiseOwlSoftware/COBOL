@@ -2,6 +2,7 @@
       *> id: g2-value-report-suppress
       *> rules: [2002-GR-13.16.61.3-18, 2014-GR-13.18.63.3-19]
       *> accept: [2002, 2014]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §2002:13.16.61.3 GR18 - a format 4 VALUE is the content of the

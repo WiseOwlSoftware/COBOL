@@ -2,6 +2,7 @@
 *> id: ca17_indexed_rewrite_collating
 *> rules: [2014-GR-14.9.33.3-24]
 *> accept: [2002, 2014]
+*> requires: [A.3-32, A.3-35, A.3-41]
 *> source-format: free
 *> portable: unverified
 *>---

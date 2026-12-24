@@ -2,6 +2,7 @@
       *> id: w85_pb7035_debugging_sum_counter
       *> rules: [1985-SR-XV.3.2.3-9]
       *> accept: [85]
+      *> requires: [A.4.11, use-for-debugging-removed-2002]
       *> source-format: fixed
       *> portable: unverified
       *>---

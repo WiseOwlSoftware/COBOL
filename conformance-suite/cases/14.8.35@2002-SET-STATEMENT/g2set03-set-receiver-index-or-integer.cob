@@ -2,7 +2,7 @@
       *> id: g2set03-set-receiver-index-or-integer
       *> rules: [2002-SR-14.8.35.2-1]
       *> accept: [2002]
-      *> requires: [communication-facility-removed-2014]
+      *> requires: [A.3-15, A.3-23, communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

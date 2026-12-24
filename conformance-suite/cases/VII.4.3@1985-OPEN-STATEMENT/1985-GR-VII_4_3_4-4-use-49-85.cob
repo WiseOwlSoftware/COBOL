@@ -2,6 +2,7 @@
       *> id: 1985-GR-VII_4_3_4-4-use-49-85
       *> rules: [1985-GR-VII.4.3.4-4]
       *> accept: [85]
+      *> requires: [A.3-32, A.3-34, A.3-35]
       *> source-format: fixed
       *>---
       *> §1985:VII.1.3.5: "the implementor determines what action is

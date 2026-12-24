@@ -2,6 +2,7 @@
       *> id: g85_bf18_09-use-85
       *> rules: [1985-GR-XIII.4.2.4-7]
       *> accept: [85, 2002]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> kb/Work PB6888. The portable form of g85_bf18_09, first leg: "CLOSE FA PA", FA never opened, ends with the one

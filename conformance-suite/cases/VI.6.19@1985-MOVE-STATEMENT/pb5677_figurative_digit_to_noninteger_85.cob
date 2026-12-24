@@ -2,6 +2,7 @@
       *> id: pb5677_figurative_digit_to_noninteger_85
       *> rules: [1985-GR-VI.6.19.4-3, 1985-GR-VI.6.19.4-4]
       *> accept: [85]
+      *> requires: [A.3-23]
       *> source-format: fixed
       *>---
       *> kb/Work PB6904: portable. NP is declared PACKED-DECIMAL, the

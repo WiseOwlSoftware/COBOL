@@ -2,6 +2,7 @@
       *> id: pb2633_codomain_bound_trailing_p_receiver
       *> rules: []
       *> accept: [85, 2002]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> ISO 15.8.4 r1: ACOS "is the approximation of the arccosine of

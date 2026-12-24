@@ -2,6 +2,7 @@
       *> id: 2002-FMT-13_16_13_1
       *> rules: [2002-FMT-13.16.13.1]
       *> accept: [2002]
+      *> requires: [A.3-27]
       *> source-format: fixed
       *>---
       *> §2002:13.16.13.1 (CODE-SET clause). An output test: the program

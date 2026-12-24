@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""requires.py — the Annex A.3 processor-dependent elements and Annex A.4 optional modules a test's program text uses, read
-from the text, and the `requires` header field that names them (DESIGN-conformance-suite.md §3.1 `requires`, §5).
+"""requires.py: the optional and processor-dependent elements a test's program text uses, read from the text at each edition,
+and the `requires` header field that names them (DESIGN-conformance-suite.md §3.1 `requires`, §5).
 
-    python conformance-suite/harness/requires.py --edition 2023 [--all] [--apply] [--report FILE]
+    python conformance-suite/harness/requires.py [--edition 2023] [--apply] [--report FILE]
         run at the repository root
 
 A test names in `requires` each optional or processor-dependent element it needs, and a profile that does not claim one
@@ -10,22 +10,29 @@ gets NOT APPLICABLE for the test (run.py). ISO §2023:A.4.1: "An implementation 
 functionality for an optional element only when support for that language element is claimed by the implementor", and
 "Any associated syntax rules, general rules, other rules, exception conditions, and I-O status values are also optional".
 A test that uses such an element without naming it would be FAIL, never NOT APPLICABLE, on a conforming compiler that does
-not claim it. This tool reads each test's program text as the generator reads it (`Case.stream`: the COPY statements
-expanded, the REPLACE statements applied, literals and pictures as stand-ins, so a word inside a literal is never a use)
-and names the elements the text uses that the header does not.
+not claim it, so `generate.py` refuses it. A test that uses the element only incidentally, where another form would show
+the same rule, names it too.
 
-The names are the 2023 annex's (`A.4.<n>`, `A.3-<n>`, the vocabulary `generate.py` accepts, kb/Work PB7271): the tool
-reads the tests an edition accepts whose annex is the 2023 one, so `--edition` takes 2023 (or 2014, whose numbering a
-test accepted there shares through its 2023 acceptance). Each element is found by its syntax: a reserved word or a phrase
-that belongs to the element alone, read in the statement or the division that gives it the element's meaning (LOCK in a
-CLOSE statement is the core CLOSE ... WITH LOCK phrase, not record locking; DYNAMIC after ACCESS MODE is the access mode).
-An element no syntax shows (A.3-5, -11, -24, -38, -42, -44 to -46: an I-O status a program receives, a device's
-behaviour) is not read; the test's author names it.
+What is optional or processor-dependent differs between the editions, and so does the number of an element in the annexes.
+An element has ONE name in every header, its 2023 annex name (`A.4.<n>`, `A.3-<n>`), or, for an element the 2023 annexes do
+not name, the id of its construct row, whose `optionalIn` lists the editions (`CONSTRUCTS`). `ANNEX` says, for
+each 2023 name, at which editions the element is optional or processor-dependent and which item of that edition's own text
+says so. A name applies at those editions only: the RESUME statement (A.4.12) is optional from 2014 and required at 2002, so
+a test accepted at 2002 and 2023 that names A.4.12 needs the claim at 2023 and none at 2002 (`applies`).
 
-By default the tool reads the tests an edition accepts that are not yet cleared (`portable: unverified`, clear.py's
-candidates), and with `--all` every test of `cases/` it accepts. It prints each test whose header omits an element its text
-uses; `--apply` writes the merged list into the header (the `requires:` line replaced, or inserted before `source-format:`)
-and changes nothing else. Exit status 0; 1 on an input it cannot read.
+Each element is found by its syntax, in the text as the generator reads it (`Case.stream`: the COPY statements expanded, the
+REPLACE statements applied, literals and pictures as stand-ins, so a word inside a literal is never a use): a reserved word
+or a phrase that belongs to the element alone, read in the statement or the division that gives it the element's meaning
+(LOCK in a CLOSE statement is the core CLOSE ... WITH LOCK phrase, not record locking; DYNAMIC after ACCESS MODE is the
+access mode). An element no syntax shows is not read, and the test's author names it: A.3-5 (BLOCK CONTAINS has no effect
+where the environment has none), -7 and -11 (a device, an authority), -24 (the positioning of a DISPLAY), -38 (a device that
+shows national characters), -42 (a key sequence that differs from the primary key's), -44 (the indication of an abnormal
+termination), -45 (method resolution under parametric polymorphism, whose syntax is A.4.10) and -46 (the detection of a
+level-3 exception condition).
+
+The tool reads every test of `cases/` at each edition it is placed at, or at the one `--edition` names, and prints each test
+whose header omits an element its text uses. `--apply` writes the merged list into the header (the `requires:` line
+replaced, or inserted before `source-format:`) and changes nothing else. Exit status 0; 1 on an input it cannot read.
 """
 from __future__ import annotations
 
@@ -34,12 +41,103 @@ import json
 import re
 import sys
 from pathlib import Path
-from typing import Any, Callable, Iterable
+from typing import Any, Callable, Iterable, Mapping
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.append(str(Path(__file__).resolve().parents[2] / "scripts"))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
+
+#: 2023 name -> {edition: the item of that edition's own text that makes the element optional or processor-dependent}. An
+#: edition a name does not list either requires the element or does not have it. 85: the optional modules (§1985:I.1.5.1) and
+#: the Hardware Dependent Language Element List (§1985:p.XVII-94); 2002: the processor-dependent list (§2002:B.3), the
+#: communications facility being that edition's one optional element (§2002:A); 2014: the lists §2014:A.3 and §2014:A.4;
+#: 2023: §2023:A.3 and §2023:A.4.
+ANNEX: dict[str, dict[str, str]] = {
+    "A.3-1": {"2014": "A.3 item 1", "2023": "A.3 item 1"},
+    "A.3-2": {"2014": "A.3 item 2", "2023": "A.3 item 2"},
+    "A.3-3": {"2014": "A.3 item 3", "2023": "A.3 item 3"},
+    "A.3-4": {"2023": "A.3 item 4"},
+    "A.3-5": {"2023": "A.3 item 5"},
+    "A.3-6": {"2023": "A.3 item 6"},
+    "A.3-7": {"2023": "A.3 item 7"},
+    "A.3-8": {"2023": "A.3 item 8"},
+    "A.3-9": {"2014": "A.3 item 4", "2023": "A.3 item 9"},
+    "A.3-10": {"2014": "A.3 item 5", "2023": "A.3 item 10"},
+    "A.3-11": {"2023": "A.3 item 11"},
+    "A.3-12": {"2014": "A.3 item 6", "2023": "A.3 item 12"},
+    "A.3-13": {"2014": "A.3 item 7", "2023": "A.3 item 13"},
+    "A.3-14": {"2014": "A.3 item 8", "2023": "A.3 item 14"},
+    "A.3-15": {"85": "p.XVII-94 item 2", "2002": "B.3 item 3", "2014": "A.3 item 9", "2023": "A.3 item 15"},
+    "A.3-16": {"2002": "B.3 item 4", "2014": "A.3 item 10", "2023": "A.3 item 16"},
+    "A.3-17": {"2014": "A.3 item 11", "2023": "A.3 item 17"},
+    "A.3-18": {"2014": "A.3 item 12", "2023": "A.3 item 18"},
+    "A.3-19": {"2014": "A.3 item 13", "2023": "A.3 item 19"},
+    "A.3-20": {"2014": "A.3 item 14", "2023": "A.3 item 20"},
+    "A.3-21": {"2014": "A.3 item 15", "2023": "A.3 item 21"},
+    "A.3-22": {"2002": "B.3 item 5", "2014": "A.3 item 16", "2023": "A.3 item 22"},
+    "A.3-23": {"85": "p.XVII-94 item 3", "2002": "B.3 item 6", "2014": "A.3 item 17", "2023": "A.3 item 23"},
+    "A.3-24": {"85": "p.XVII-94 item 4", "2002": "B.3 item 7", "2014": "A.3 item 18", "2023": "A.3 item 24"},
+    "A.3-25": {"2002": "B.3 item 8", "2014": "A.3 item 19", "2023": "A.3 item 25"},
+    "A.3-26": {"85": "p.XVII-94 item 6", "2002": "B.3 item 10", "2014": "A.3 item 20", "2023": "A.3 item 26"},
+    "A.3-27": {"85": "p.XVII-94 item 8", "2002": "B.3 item 11", "2014": "A.3 item 21", "2023": "A.3 item 27"},
+    "A.3-28": {"85": "p.XVII-94 item 9", "2002": "B.3 item 12", "2014": "A.3 item 22", "2023": "A.3 item 28"},
+    "A.3-29": {"85": "p.XVII-94 item 10", "2002": "B.3 item 13", "2014": "A.3 item 23", "2023": "A.3 item 29"},
+    "A.3-30": {"85": "p.XVII-94 item 11", "2002": "B.3 item 14", "2014": "A.3 item 24", "2023": "A.3 item 30"},
+    "A.3-31": {"85": "p.XVII-94 item 12", "2002": "B.3 item 15", "2014": "A.3 item 25", "2023": "A.3 item 31"},
+    "A.3-32": {"85": "p.XVII-94 item 13", "2002": "B.3 item 16", "2014": "A.3 item 26", "2023": "A.3 item 32"},
+    "A.3-33": {"85": "p.XVII-94 item 15", "2002": "B.3 item 17", "2014": "A.3 item 27", "2023": "A.3 item 33"},
+    "A.3-34": {"85": "p.XVII-95 item 16", "2002": "B.3 item 18", "2014": "A.3 item 28", "2023": "A.3 item 34"},
+    "A.3-35": {"85": "p.XVII-95 item 17", "2002": "B.3 item 19", "2014": "A.3 item 29", "2023": "A.3 item 35"},
+    "A.3-36": {"85": "p.XVII-95 item 18", "2002": "B.3 item 20", "2014": "A.3 item 30", "2023": "A.3 item 36"},
+    "A.3-37": {"85": "p.XVII-95 item 19", "2002": "B.3 item 21", "2014": "A.3 item 31", "2023": "A.3 item 37"},
+    "A.3-38": {"2002": "B.3 item 23", "2014": "A.3 item 32", "2023": "A.3 item 38"},
+    "A.3-39": {"2002": "B.3 item 25", "2014": "A.3 item 33", "2023": "A.3 item 39"},
+    "A.3-40": {"2002": "B.3 item 26", "2014": "A.3 item 34", "2023": "A.3 item 40"},
+    "A.3-41": {"2002": "B.3 item 27", "2014": "A.3 item 35", "2023": "A.3 item 41"},
+    "A.3-42": {"2002": "B.3 item 29", "2014": "A.3 item 36", "2023": "A.3 item 42"},
+    "A.3-43": {"2002": "B.3 item 30", "2014": "A.3 item 37", "2023": "A.3 item 43"},
+    "A.3-44": {"2002": "B.3 item 31", "2014": "A.3 item 38", "2023": "A.3 item 44"},
+    "A.3-45": {"2014": "A.3 item 39", "2023": "A.3 item 45"},
+    "A.3-46": {"2014": "A.3 item 40", "2023": "A.3 item 46"},
+    "A.4.2": {"2002": "B.3 item 1", "2014": "A.4.1", "2023": "A.4.2"},
+    "A.4.3": {"2023": "A.4.3"},
+    "A.4.4": {"2014": "A.4.3", "2023": "A.4.4"},
+    "A.4.5": {"2014": "A.4.4", "2023": "A.4.5"},
+    "A.4.6": {"2014": "A.4.5", "2023": "A.4.6"},
+    "A.4.7": {"2002": "B.3 items 24 and 28", "2014": "A.4.6", "2023": "A.4.7"},
+    "A.4.8": {"2014": "A.4.7", "2023": "A.4.8"},
+    "A.4.9": {"2014": "A.4.8", "2023": "A.4.9"},
+    "A.4.10": {"2014": "A.4.9", "2023": "A.4.10"},
+    "A.4.11": {"85": "I.1.5.1", "2014": "A.4.10", "2023": "A.4.11"},
+    "A.4.12": {"2014": "A.4.11", "2023": "A.4.12"},
+    "A.4.13": {"2014": "A.4.12", "2023": "A.4.13"},
+    "A.4.14": {"2014": "A.4.13", "2023": "A.4.14"},
+}
+
+#: An element the 2023 annexes do not name: its construct row (whose `optionalIn` lists the editions) -> the phrases that
+#: use it, as stream words.
+CONSTRUCTS: dict[str, tuple[str, ...]] = {
+    "communication-facility-removed-2014": (
+        r"COMMUNICATION SECTION", r"MESSAGE COUNT", r"(?:ENABLE|DISABLE) (?:INPUT|OUTPUT|I-O)", r"SEND", r"RECEIVE", r"PURGE"),
+    "padding-character-removed-2014": (r"PADDING",),
+    "arithmetic-standard-2002": (r"ARITHMETIC (?:IS )?STANDARD",),
+    "multiple-file-tape-removed-2002": (r"MULTIPLE FILE",),
+    "open-reversed-removed-2002": (r"REVERSED",),
+    "use-for-debugging-removed-2002": (
+        r"USE (?:FOR )?DEBUGGING", r"DEBUG-(?:ITEM|LINE|NAME|CONTENTS|SUB-[123])"),
+    "segment-numbers-removed-2002": (r"SECTION <#:\d+>",),
+    "segment-limit-removed-2002": (r"SEGMENT-LIMIT",),
+    "intrinsic-function-module": (r"FUNCTION",),
+}
+_CONSTRUCTS = [(name, re.compile(r"(?<![^ ])(?:" + "|".join(ps) + r")(?![^ ])")) for name, ps in CONSTRUCTS.items()]
+
+
+def applies(name: str, edition: str, optional: Mapping[str, Iterable[str]]) -> bool:
+    """Is the element `name` optional or processor-dependent at `edition`? `optional` is the construct rows' `optionalIn`
+    (`generate.optional_constructs`)."""
+    return edition in ANNEX[name] if name in ANNEX else edition in optional.get(name, ())
+
 
 #: The statement verbs a phrase is read against (the nearest one before it, or a period, closes the lookback).
 VERBS = frozenset("""ACCEPT ADD ALLOCATE CALL CANCEL CLOSE COMMIT COMPUTE CONTINUE DELETE DISABLE DISPLAY DIVIDE ENABLE ENTER
@@ -109,6 +207,8 @@ PHRASES: tuple[tuple[str, tuple[str, ...]], ...] = (
     (r"ORDER TABLE", ("A.3-25",)),
     (r"DELIMITER (?:IS )?STANDARD-1", ("A.3-26",)),
 )
+#: The words of Report Writer other than those of the LINAGE clause.
+_REPORT_WRITER = re.compile(r"(?<![^ ])(?:REPORT SECTION|INITIATE|GENERATE|TERMINATE|PAGE-COUNTER|LINE-COUNTER|SUPPRESS PRINTING|REPORTS? (?:IS|ARE))(?![^ ])")
 _PHRASES = [(re.compile(r"(?<![^ ])" + p + r"(?![^ ])"), ids) for p, ids in PHRASES]
 
 
@@ -161,15 +261,24 @@ def _fraction_digits(literal: str) -> int:
     return len(m.group(1)) if m else 0
 
 
-def needs(stream: str) -> list[str]:
-    """The annex names (`A.4.<n>`, `A.3-<n>`) the program text `stream` (`reach.stream`, a test's `Case.stream`) uses, sorted
-    as the annex orders them."""
+def needs(stream: str, edition: str, optional: Mapping[str, Iterable[str]]) -> list[str]:
+    """The names of the elements the program text `stream` (a test's `Case.stream`) uses that are optional or
+    processor-dependent at `edition`, in annex order."""
+    found = _uses(stream)
+    if edition == "85" and not _REPORT_WRITER.search(" " + stream + " "):
+        found.discard("A.4.11")   # LINAGE is the Sequential I-O module's at 85 (§1985:VII.3.7), Report Writer's from 2014 (§2014:A.4.10)
+    return sorted((n for n in found if applies(n, edition, optional)), key=annex_order)
+
+
+def _uses(stream: str) -> set[str]:
+    """Every element of `ANNEX` and `CONSTRUCTS` the program text uses, at any edition."""
     words = _words(stream)
     found: set[str] = set()
     padded = " " + stream + " "
     for rx, ids in _PHRASES:
         if rx.search(padded):
             found.update(ids)
+    found.update(name for name, rx in _CONSTRUCTS if rx.search(padded))
     env = _division(words, "ENVIRONMENT")
     data = _division(words, "DATA")
     for i, w in enumerate(words):
@@ -241,7 +350,7 @@ def needs(stream: str) -> list[str]:
     if re.search(r"(?<![^ ])RECORD (?:IS )?VARYING (?:IN )?(?:SIZE )?(?:FROM )?<#:0>(?![^ ])", padded) or re.search(
             r"(?<![^ ])RECORD (?:CONTAINS )?<#:0> TO(?![^ ])", padded):
         found.add("A.3-43")                                       # a zero-length record (A.3 item 43)
-    return sorted(found, key=annex_order)
+    return found
 
 
 def _expand(picture: str) -> str:
@@ -300,11 +409,13 @@ def _in_fd(words: list[str], i: int) -> bool:
     return False
 
 
-def annex_order(name: str) -> tuple[int, int]:
-    """A.4 modules after A.3 elements, each by its number (the annex's order)."""
+def annex_order(name: str) -> tuple[int, int, str]:
+    """A.4 modules after A.3 elements, each by its number (the annex's order), then the construct rows by name."""
     if name.startswith("A.3-"):
-        return (3, int(name[4:]))
-    return (4, int(name.split(".")[2]))
+        return (3, int(name[4:]), "")
+    if name.startswith("A.4."):
+        return (4, int(name.split(".")[2]), "")
+    return (5, 0, name)
 
 
 # ── the header ───────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -330,40 +441,40 @@ def with_requires(text: str, names: Iterable[str]) -> str:
 
 # ── the tests ────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-def omissions(cases: Iterable[Any], edition: str, every: bool = False) -> list[tuple[Any, list[str]]]:
-    """Each test of `cases/` accepted at `edition` (only the marked ones unless `every`) whose program text uses an element
-    its header's `requires` does not name, with the names it omits."""
-    out: list[tuple[Any, list[str]]] = []
-    for c in cases:
-        if c.tree != "cases" or edition not in c.accept or (c.portable and not every) or c.stream is None:
-            continue
-        missing = [n for n in needs(c.stream) if n not in c.requires]
-        if missing:
-            out.append((c, missing))
-    return sorted(out, key=lambda cm: Path(cm[0].path).as_posix())
+def omitted(case: Any, optional: Mapping[str, Iterable[str]], editions: Iterable[str] | None = None) -> list[str]:
+    """The elements the program of the test `case` uses that its header's `requires` does not name, at the editions the test
+    is placed at (accepted at or flagged at), or at those of them in `editions`."""
+    placed = {*case.accept, *(case.flag.at if case.flag is not None else ())}
+    chosen = placed if editions is None else placed & set(editions)
+    missing = {n for e in chosen for n in needs(case.stream or "", e, optional)} - set(case.requires)
+    return sorted(missing, key=annex_order)
 
 
-def _repository_cases() -> list[Any]:
+def omissions(cases: Iterable[Any], optional: Mapping[str, Iterable[str]],
+              editions: Iterable[str] | None = None) -> list[tuple[Any, list[str]]]:
+    """Each test of `cases/` whose header omits an element its program uses, with the names it omits, in path order. A
+    `wiseowl/` test is no other compiler's, so its header claims nothing."""
+    found = [(c, omitted(c, optional, editions)) for c in cases if c.tree == "cases"]
+    return sorted(((c, m) for c, m in found if m), key=lambda cm: Path(cm[0].path).as_posix())
+
+
+def _repository() -> tuple[list[Any], dict[str, Any]]:
     import generate as g
     inputs, problems = g.repository_inputs()
     _, reader = g.generate(g.SUITE, inputs, problems, None, echo=False, report=False)
-    return reader.cases
+    return reader.cases, dict(inputs.optional)
 
 
-def main(argv: list[str] | None = None, cases_of: Callable[[], list[Any]] = _repository_cases,
+def main(argv: list[str] | None = None, read: Callable[[], tuple[list[Any], dict[str, Any]]] = _repository,
          suite: Path | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("--edition", required=True, help="the edition whose accepted tests are read: 2023 (or 2014)")
-    ap.add_argument("--all", action="store_true", help="every test the edition accepts, cleared or not")
+    ap.add_argument("--edition", help="read the tests at this edition only (default: at every edition)")
     ap.add_argument("--apply", action="store_true", help="write the merged requires into each header")
     ap.add_argument("--report", type=Path, metavar="FILE", help="write {test id: [names omitted]} as JSON here")
     args = ap.parse_args(argv)
-    if args.edition not in ("2014", "2023"):
-        print(f"requires.py: the names are the 2023 annex's; --edition {args.edition} reads tests numbered by another "
-              f"annex (kb/Work PB7271)", file=sys.stderr)
-        return 1
     suite = suite or Path(".").resolve() / "conformance-suite"
-    found = omissions(cases_of(), args.edition, args.all)
+    cases, optional = read()
+    found = omissions(cases, optional, [args.edition] if args.edition else None)
     tally: dict[str, int] = {}
     for c, missing in found:
         print(f"{Path(c.path).as_posix()}: requires omits {', '.join(missing)}")
@@ -373,7 +484,7 @@ def main(argv: list[str] | None = None, cases_of: Callable[[], list[Any]] = _rep
             path = suite / c.path
             text = path.read_bytes().decode("utf-8")
             path.write_bytes(with_requires(text, missing).encode("utf-8"))
-    print(f"{args.edition}: {len(found)} test(s) omit a required element"
+    print(f"{args.edition or 'every edition'}: {len(found)} test(s) omit a required element"
           + (f" ({', '.join(f'{n} {k}' for n, k in sorted(tally.items(), key=lambda kv: annex_order(kv[0])))})" if tally else "")
           + ("; headers written" if args.apply and found else ""))
     if args.report:

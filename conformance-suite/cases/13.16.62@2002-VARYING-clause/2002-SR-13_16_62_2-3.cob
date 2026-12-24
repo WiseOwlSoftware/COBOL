@@ -3,6 +3,7 @@
       *> rules: [2002-SR-13.16.62.2-3, 2014-SR-13.18.64.2-1,
       *>    2014-SR-13.18.64.2-3]
       *> accept: [2002, 2014]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §2002:13.16.62.2 SR3 (VARYING clause). An output test: the

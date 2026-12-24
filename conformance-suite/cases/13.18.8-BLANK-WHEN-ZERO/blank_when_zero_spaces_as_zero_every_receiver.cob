@@ -2,6 +2,7 @@
 *> id: blank_when_zero_spaces_as_zero_every_receiver
 *> rules: [GR-13.18.8.4-3]
 *> accept: {from: 2023}
+*> requires: [A.3-15, A.3-22, A.3-23]
 *> source-format: free
 *> portable: unverified
 *>---

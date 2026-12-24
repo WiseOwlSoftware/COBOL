@@ -2,6 +2,7 @@
       *> id: g2_goback_in_method
       *> rules: [2002-GR-14.8.17.3-4, 2014-GR-14.9.17.3-4]
       *> accept: [2002, 2014]
+      *> requires: [A.4.12]
       *> source-format: fixed
       *>---
       *> §2002:14.8.17.3 GR4 - "If a GOBACK statement is executed in a

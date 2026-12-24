@@ -5,6 +5,7 @@
       *>    2014-GR-13.18.34.3-5, 2014-SR-13.18.34.2-2,
       *>    2014-FMT-13.18.34.1]
       *> accept: [85, 2014]
+      *> requires: [A.3-37, A.4.11]
       *> source-format: fixed
       *>---
       *> ISO §2023:13.18.34.2 — the LINAGE clause's general format prints

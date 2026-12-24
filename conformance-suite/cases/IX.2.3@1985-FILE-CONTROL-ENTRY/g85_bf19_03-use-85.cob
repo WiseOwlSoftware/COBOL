@@ -2,6 +2,7 @@
       *> id: g85_bf19_03-use-85
       *> rules: [1985-GR-IX.2.3.4-4]
       *> accept: [85, 2002]
+      *> requires: [A.3-32, A.3-34]
       *> source-format: fixed
       *>---
       *> §1985:IX.2.3.4 GR4: "The OPTIONAL phrase applies only to files

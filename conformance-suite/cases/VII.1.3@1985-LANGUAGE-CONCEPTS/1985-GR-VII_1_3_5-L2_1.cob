@@ -2,6 +2,7 @@
       *> id: 1985-GR-VII_1_3_5-L2_1
       *> rules: [1985-GR-VII.1.3.5-L2.1]
       *> accept: [85]
+      *> requires: [A.3-32, A.3-34]
       *> source-format: fixed
       *>---
       *> §1985:VII.1.3.5 GRL2.1 (LANGUAGE CONCEPTS). An output test: the

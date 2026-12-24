@@ -2,6 +2,7 @@
 *> id: pb1562_variable_group_under_fixed_record_clause
 *> rules: [SR-13.18.43.3-3]
 *> accept: [2014]
+*> requires: [A.4.5]
 *> source-format: free
 *> portable: unverified
 *>---

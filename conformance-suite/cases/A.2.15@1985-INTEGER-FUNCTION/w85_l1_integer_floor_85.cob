@@ -4,6 +4,7 @@
       *>    1989-FMT-A.2.18.2, 1989-RV-A.2.15.4-1, 1989-RV-A.2.18.4-1,
       *>    1989-RV-A.2.18.4-2, 1989-RV-A.2.18.4-3]
       *> accept: [85, 2002]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> 85-only witness (kb/Work PB4696): the program and its

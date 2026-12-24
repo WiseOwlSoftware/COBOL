@@ -3,6 +3,7 @@
       *> rules: [2002-GR-8.4.5.1.3-p1, 2014-GR-8.4.5.1.3-p1,
       *>    2014-FMT-13.4.4.1]
       *> accept: [2002, 2014]
+      *> requires: [A.3-40]
       *> source-format: fixed
       *>---
       *> §2002:8.4.5.1.3 p1 (Local and global names). An output test:

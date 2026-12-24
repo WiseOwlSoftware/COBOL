@@ -3,6 +3,7 @@
 *> rules: [GR-12.4.5.14.3-1, DOC-A.1-164, 2014-DOC-A.1-145,
 *>    2014-GR-12.4.4.13.2-1]
 *> accept: [2002, 2014]
+*> requires: [A.3-34, A.4.7]
 *> source-format: free
 *>---
       *> kb/Work PB643, PB1587 - the RESERVE clause allocates integer-1

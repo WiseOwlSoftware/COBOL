@@ -2,6 +2,7 @@
       *> id: g85_f30_02
       *> rules: [1985-FMT-XIII.3.13.2, 1985-GR-XIII.3.13.4-1]
       *> accept: [85]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §1985:XIII.3.13.2 - the format GROUP INDICATE, only GROUP

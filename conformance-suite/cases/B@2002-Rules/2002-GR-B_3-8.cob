@@ -2,6 +2,7 @@
       *> id: 2002-GR-B_3-8
       *> rules: [2002-GR-B.3-8]
       *> accept: [2002]
+      *> requires: [A.3-25]
       *> source-format: fixed
       *>---
       *> §2002:B.3 GR8 (?). An output test: the program must translate

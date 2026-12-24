@@ -3,6 +3,7 @@
 *> rules: [RV-15.50.4-3, RV-15.14.4-1, 2014-RV-15.46.3-3, 2014-RV-15.13.3-1, 2002-RV-15.39.3-3,
 *>    2002-RV-15.12.3-1]
 *> accept: {from: 2002}
+*> requires: [A.3-22]
 *> source-format: free
 *>---
 *> kb/Work PB8360 - "the returned value is an integer equal to the length of argument-1 in alphanumeric character

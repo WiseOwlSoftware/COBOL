@@ -2,6 +2,7 @@
       *> id: pb6888-report-close-forms-85
       *> rules: [1985-GR-XIII.4.2.4-1, 1985-GR-XIII.4.2.4-4, 1985-GR-XIII.4.2.4-6]
       *> accept: [85, 2002]
+      *> requires: [A.3-28, A.3-30, A.3-33, A.3-34, A.4.11]
       *> source-format: fixed
       *>---
       *> kb/Work PB6888. The report-file form of the CLOSE legs of pb140_close_status and pb141_close_forms. Which storage medium

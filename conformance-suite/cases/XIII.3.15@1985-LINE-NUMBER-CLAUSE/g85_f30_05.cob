@@ -2,6 +2,7 @@
       *> id: g85_f30_05
       *> rules: [1985-SR-XIII.3.15.3-7, 2014-SR-13.18.35.2-8]
       *> accept: [85, 2014]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §1985:XIII.3.15.3 SR7 - NEXT PAGE is permitted in body groups

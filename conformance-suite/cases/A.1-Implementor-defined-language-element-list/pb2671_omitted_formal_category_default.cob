@@ -2,6 +2,7 @@
       *> id: pb2671_omitted_formal_category_default
       *> rules: [DOC-A.1-116]
       *> accept: [2002]
+      *> requires: [A.3-22, A.3-23]
       *> source-format: fixed
       *> portable: unverified
       *>---

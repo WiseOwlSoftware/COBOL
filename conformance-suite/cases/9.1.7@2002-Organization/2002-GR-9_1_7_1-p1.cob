@@ -2,6 +2,7 @@
       *> id: 2002-GR-9_1_7_1-p1
       *> rules: [2002-GR-9.1.7.1-p1, 2014-GR-9.1.7.1-p1]
       *> accept: [2002, 2014]
+      *> requires: [A.3-34]
       *> source-format: fixed
       *>---
       *> §2002:9.1.7.1 p1 (Organization). An output test: the program

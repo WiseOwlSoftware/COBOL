@@ -2,6 +2,7 @@
       *> id: pb5474_upon_own_report_detail
       *> rules: [1985-SR-XIII.3.19.3-2]
       *> accept: [85]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> kb/Work PB5474. §1985:XIII.3.19.3 SR2: "Data-name-1 must be

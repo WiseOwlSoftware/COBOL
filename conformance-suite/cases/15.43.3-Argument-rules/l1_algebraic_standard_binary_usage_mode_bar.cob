@@ -2,6 +2,7 @@
 *> id: l1_algebraic_standard_binary_usage_mode_bar
 *> rules: [AR-15.43.3-2, 2014-AR-15.39.2-3, 2014-AR-15.54.2-3]
 *> accept: [2014]
+*> requires: [A.3-17]
 *> source-format: free
 *> portable: unverified
 *>---

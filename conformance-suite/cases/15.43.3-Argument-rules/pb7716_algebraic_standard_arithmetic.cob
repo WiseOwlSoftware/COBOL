@@ -3,6 +3,7 @@
       *> rules: [AR-15.43.3-2, AR-15.58.3-2, 2014-AR-15.39.2-2,
       *>    2014-AR-15.54.2-2]
       *> accept: [2014]
+      *> requires: [A.3-22, arithmetic-standard-2002]
       *> source-format: fixed
       *>---
       *> The arguments §2014:15.39.2 AR2 and §2014:15.54.2 AR2 leave

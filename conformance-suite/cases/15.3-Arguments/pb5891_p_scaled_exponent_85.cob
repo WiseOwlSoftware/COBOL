@@ -2,6 +2,7 @@
       *> id: pb5891_p_scaled_exponent_85
       *> rules: [AR-15.3-6, AR-15.64.3-1]
       *> accept: {from: 85}
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> kb/Work PB5891 review R2-2 (a wrong answer on main before

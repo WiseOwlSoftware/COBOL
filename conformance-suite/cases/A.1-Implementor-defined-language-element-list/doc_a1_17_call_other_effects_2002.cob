@@ -3,6 +3,7 @@
 *> rules: [DOC-A.1-17, 2014-DOC-A.1-17, 2014-GR-14.6.12.1.5-T14.70,
 *>    2014-GR-14.6.12.1.5-T14.77]
 *> accept: [2002, 2014]
+*> requires: [A.4.12]
 *> source-format: free
 *>---
       *> ISO §2023:14.9.4.4 GR3h.2 (Annex A.1 item 17) - the other effects

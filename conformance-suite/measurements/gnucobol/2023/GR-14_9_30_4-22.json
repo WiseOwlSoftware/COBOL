@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 14.9.30-READ", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.30.4 GR22"}
+{"verdict": "FAIL", "bucket": "output: 14.9.30-READ", "cause": "gnucobol-edition-unclaimed", "citation": "§2023:9.1.13.8 GR1", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.9.30-READ"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.9.30-READ"}}}

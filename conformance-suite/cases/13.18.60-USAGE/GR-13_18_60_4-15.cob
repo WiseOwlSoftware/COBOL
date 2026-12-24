@@ -3,6 +3,7 @@
       *> rules: [GR-13.18.60.4-15, 2014-GR-13.18.60.3-14,
       *>    2014-FMT-13.18.60.1, DOC-A.3-17]
       *> accept: {from: 2014}
+      *> requires: [A.3-17]
       *> source-format: fixed
       *>---
       *> §2023:13.18.60.4 GR15 (USAGE clause). An output test: the

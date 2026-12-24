@@ -2,6 +2,7 @@
       *> id: g2-rg-implied-picture
       *> rules: [2002-SR-13.13.2-14, 2014-SR-13.15.2-14]
       *> accept: [2002, 2014]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §2002:13.13.2 SR14 - "The PICTURE clause may be omitted for an

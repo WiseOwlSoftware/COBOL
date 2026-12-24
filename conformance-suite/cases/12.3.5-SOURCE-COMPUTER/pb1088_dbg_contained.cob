@@ -2,6 +2,7 @@
       *> id: pb1088_dbg_contained
       *> rules: [GR-12.3.5.4-1, 1985-GR-VI.4.3.4-1]
       *> accept: [85]
+      *> requires: [use-for-debugging-removed-2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB1088 — a contained program inherits its container's SOURCE-COMPUTER ... WITH DEBUGGING MODE.

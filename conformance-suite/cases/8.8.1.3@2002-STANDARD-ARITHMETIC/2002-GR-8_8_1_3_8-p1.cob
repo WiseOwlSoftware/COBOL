@@ -2,6 +2,7 @@
       *> id: 2002-GR-8_8_1_3_8-p1
       *> rules: [2002-GR-8.8.1.3.8-p1, 2014-GR-8.8.1.3.8-p1]
       *> accept: [2002, 2014]
+      *> requires: [arithmetic-standard-2002]
       *> source-format: fixed
       *>---
       *> §2002:8.8.1.3.8 p1 (Standard arithmetic). An output test: the

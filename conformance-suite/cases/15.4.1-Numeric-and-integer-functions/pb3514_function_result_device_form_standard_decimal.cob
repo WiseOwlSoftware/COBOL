@@ -3,6 +3,7 @@
 *> rules: [GR-14.9.11.4-1, RV-15.4.1-p3, DOC-A.1-92, DOC-A.1-56,
 *>    RV-15.73.3-3, 2014-RV-15.68.2-4]
 *> accept: {from: 2014}
+*> requires: [A.3-3]
 *> source-format: free
 *> portable: unverified
 *>---

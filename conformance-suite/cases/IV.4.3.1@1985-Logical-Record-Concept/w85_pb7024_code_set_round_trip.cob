@@ -2,6 +2,7 @@
       *> id: w85_pb7024_code_set_round_trip
       *> rules: [1985-GR-IV.4.3.1.2-p6]
       *> accept: [85]
+      *> requires: [A.3-27]
       *> source-format: fixed
       *>---
       *> kb/Work PB7024. §1985:IV.4.3.1.2 p6: "None of the clauses used

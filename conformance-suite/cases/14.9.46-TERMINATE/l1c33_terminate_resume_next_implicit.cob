@@ -3,6 +3,7 @@
       *> rules: [GR-14.9.46.4-4, 2002-GR-14.8.42.3-4,
       *>    2014-GR-14.9.42.3-4]
       *> accept: [2002, 2014]
+      *> requires: [A.4.11, A.4.12]
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.46.4 GR4 — RESUME NEXT: next implicit TERMINATE

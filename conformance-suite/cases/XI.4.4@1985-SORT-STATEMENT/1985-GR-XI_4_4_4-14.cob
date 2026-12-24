@@ -2,6 +2,7 @@
       *> id: 1985-GR-XI_4_4_4-14
       *> rules: [1985-GR-XI.4.4.4-14]
       *> accept: [85]
+      *> requires: [segment-numbers-removed-2002]
       *> source-format: fixed
       *>---
       *> §1985:XI.4.4.4 GR14 (THE SORT STATEMENT). An output test: the

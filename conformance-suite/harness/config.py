@@ -35,7 +35,7 @@ import importlib.util
 import json
 import os
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from types import ModuleType
 from typing import Any, Iterable
@@ -55,6 +55,8 @@ PLACEHOLDER = re.compile(r"\{([a-z][a-z0-9-]*)\}")
 BUILTIN_PLACEHOLDERS = frozenset({"source", "program", "work", "std", "source-format", "python"})
 #: The placeholders of an ASSIGN mapping, per declared file: its base name without the extension, and its path.
 ASSIGN_PLACEHOLDERS = frozenset({"name", "path"})
+#: The argument of a compile or flag template that stands for the edition's own arguments (`edition-options`), none or many.
+EDITION_OPTIONS = "{edition-options}"
 NAME = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 ANNEX_NAME = re.compile(r"^(?:A\.4\.[0-9]+|A\.3-[0-9]+)$")
 WORD = re.compile(r"^[A-Z0-9][A-Z0-9_-]*$")
@@ -64,9 +66,9 @@ WORD = re.compile(r"^[A-Z0-9][A-Z0-9_-]*$")
 COMPUTER_NAME = re.compile(r"^(?=.{1,30}$)(?=[A-Za-z0-9-]*[A-Za-z])[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?$")
 ADAPTER_FIELDS = frozenset({"$comment", "compiler", "profile", "editions", "source-formats", "computer-name",
                             "variables", "source-extension", "name-limit", "compile", "run", "flag", "diagnostic",
-                            "crash-exit-codes", "environment", "assign", "hook", "compile-server"})
+                            "crash-exit-codes", "environment", "assign", "hook", "compile-server", "edition-options"})
 PROFILE_FIELDS = frozenset({"$comment", "compiler", "editions", "modules", "elements", "constructs", "implementor-defined",
-                            "extra-reserved-words"})
+                            "extra-reserved-words", "versions"})
 #: The directory of every compiler's baseline, under the suite: `baselines/<compiler>/<edition>/<test id>.json`.
 BASELINES = "baselines"
 NL = chr(10)
@@ -105,6 +107,16 @@ class Adapter:
     path: Path
     #: the warm compile worker (§5), or None: one process that serves many compiles (see `CompileServer`).
     compile_server: "CompileServer | None" = None
+    #: suite edition -> the arguments a compile of that edition gets where the template says `{edition-options}`: what makes
+    #: the compiler do what that edition requires and its spelling of the edition alone does not.
+    edition_options: dict[str, tuple[str, ...]] = field(default_factory=dict)
+
+    def arguments(self, op: str, edition: str) -> tuple[str, ...] | None:
+        """The operation's argv template at `edition`, its `{edition-options}` argument replaced by the edition's own."""
+        template = self.commands[op]
+        if template is None:
+            return None
+        return tuple(b for a in template for b in (self.edition_options.get(edition, ()) if a == EDITION_OPTIONS else (a,)))
 
     def placeholders(self) -> frozenset[str]:
         return BUILTIN_PLACEHOLDERS | frozenset(self.variables)
@@ -141,9 +153,33 @@ class Profile:
     #: edition -> the words the compiler reserves there beyond the standard's (upper case).
     extra_reserved_words: dict[str, frozenset[str]]
     path: Path
+    #: Release line (`3.3`: its development builds and its releases) -> the A.4 modules and A.3 elements a build of that line
+    #: provides beyond the claims above, which are of the version the record is of, with the evidence measured on it.
+    versions: dict[str, dict[str, str]] = field(default_factory=dict)
+
+    def at(self, version: str) -> "Profile":
+        """The profile of another version of the compiler (`3.3-dev r5825`; empty for the record's own): the claims of its
+        release line too."""
+        m = re.match(r"\d+\.\d+(?!\d)", version)
+        more = self.versions.get(m.group(), {}) if m else {}
+        return replace(self, elements=self.elements | more) if more else self
 
     def claims(self, name: str) -> bool:
         return name in self.modules or name in self.elements or name in self.constructs
+
+    def declines(self, edition: str, entry: dict[str, Any]) -> str | None:
+        """Why the test of the manifest `entry` at `edition` is NOT APPLICABLE to the compiler, or None when it applies: the
+        one reading of a header against a profile, which `run.py` gives its verdict by and `measurements.misapplied` holds the
+        recorded verdicts to."""
+        if edition not in self.editions:
+            return f"the {self.compiler} profile does not support {edition}"
+        missing = [r for r in entry["requires"] if not self.claims(r)]
+        if missing:
+            return f"it requires {', '.join(missing)}, which the profile does not claim"
+        reserved = sorted(set(entry.get("words", ())) & self.extra_reserved_words.get(edition, frozenset()))
+        if reserved:
+            return f"it uses {', '.join(reserved)}, which the compiler reserves beyond the standard (ISO 4.2.10)"
+        return None
 
 
 # ── the hook's interface (an adapter's `hook`, §5) ──
@@ -283,11 +319,23 @@ def load_adapter(path: Path, editions: Iterable[str] | None = None) -> tuple[Ada
             commands[op] = None
             continue
         for arg in template:
+            if arg == EDITION_OPTIONS and op != "run":
+                continue
             for p in PLACEHOLDER.findall(arg):
                 if p not in allowed:
                     problems.append(f"{name}: {op} uses {{{p}}}, which is neither a harness placeholder "
                                     f"({', '.join(sorted(BUILTIN_PLACEHOLDERS))}) nor one of its variables")
         commands[op] = tuple(template)
+    options = raw.get("edition-options", {})
+    if not isinstance(options, dict) or not all(_template(v) and v for v in options.values()):
+        problems.append(f"{name}: edition-options maps an edition to its arguments (a list of strings)")
+        options = {}
+    problems += [f"{name}: edition-options names the edition {e!r}, which editions does not" for e in options if e not in eds]
+    problems += [f"{name}: edition-options uses {{{p}}}: its arguments are taken as they are"
+                 for v in options.values() for a in v for p in PLACEHOLDER.findall(a)]
+    if options:
+        problems += [f"{name}: {op} has no {EDITION_OPTIONS} argument, so edition-options would not reach it"
+                     for op in ("compile", "flag") if commands.get(op) is not None and EDITION_OPTIONS not in commands[op]]
     server = _load_compile_server(name, raw.get("compile-server"), commands, allowed, problems)
     diagnostic = re.compile(r"(?!)")
     pattern = raw.get("diagnostic")
@@ -321,7 +369,8 @@ def load_adapter(path: Path, editions: Iterable[str] | None = None) -> tuple[Ada
     return Adapter(compiler=raw["compiler"], profile=raw["profile"], editions=dict(eds), source_formats=dict(formats),
                    computer_name=computer_name, variables=dict(variables), source_extension=extension, name_limit=limit, commands=commands,
                    diagnostic=diagnostic, crash_exit_codes=frozenset(crash), environment=dict(environment),
-                   assign_environment=assign_env, hook=hook, path=path, compile_server=server), []
+                   assign_environment=assign_env, hook=hook, path=path, compile_server=server,
+                   edition_options={e: tuple(v) for e, v in options.items()}), []
 
 
 def _load_compile_server(name: str, raw: Any, commands: dict[str, tuple[str, ...] | None], allowed: frozenset[str],
@@ -397,6 +446,18 @@ def load_profile(path: Path, editions: Iterable[str] | None = None, requirable: 
                             f"optional (`optionalIn`)")
         if not why.strip():
             problems.append(f"{name}: the claim {claim} states its evidence")
+    versions = raw.get("versions", {})
+    if not isinstance(versions, dict) or not all(re.match(r"\A\d+\.\d+\Z", v) and _string_map(c) for v, c in versions.items()):
+        problems.append(f"{name}: versions maps a release line (`3.3`) to the names it provides beyond the other claims and their evidence")
+        versions = {}
+    for line, more in versions.items():
+        for claim, why in more.items():
+            if not ANNEX_NAME.match(claim) or requirable is not None and claim not in requirable:
+                problems.append(f"{name}: versions {line} names an Annex A.4 module or A.3 element of the standard, not {claim!r}")
+            if claim in claims["modules"] or claim in claims["elements"]:
+                problems.append(f"{name}: versions {line} claims {claim}, which the profile claims of every version")
+            if not why.strip():
+                problems.append(f"{name}: the claim {claim} of {line} states its evidence")
     values: dict[int, str] = {}
     a1 = raw.get("implementor-defined", {})
     if not _string_map(a1) or not all(k.isdigit() for k in a1):
@@ -428,7 +489,7 @@ def load_profile(path: Path, editions: Iterable[str] | None = None, requirable: 
         return None, problems
     return Profile(compiler=raw["compiler"], editions=tuple(eds), modules=claims["modules"],
                    elements=claims["elements"], constructs=dict(constructs), implementor_defined=values, extra_reserved_words=extra,
-                   path=path), []
+                   path=path, versions={line: dict(more) for line, more in versions.items()}), []
 
 
 # ── one file per test ────────────────────────────────────────────────────────────────────────────────────────────────

@@ -3,6 +3,7 @@
       *> rules: [2014-GR-9.3.6-L4.1, GR-9.3.6-L4.1,
       *>    2014-GR-9.3.6-p8, GR-9.3.6-p8]
       *> accept: {from: 2014}
+      *> requires: [A.4.10]
       *> source-format: fixed
       *>---
       *> kb/Work PB7810 - an argument passed by content is an exact

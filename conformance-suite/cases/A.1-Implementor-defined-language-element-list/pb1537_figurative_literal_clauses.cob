@@ -2,6 +2,7 @@
 *> id: pb1537_figurative_literal_clauses
 *> rules: [DOC-A.1-42, DOC-A.1-181, 2014-DOC-A.1-161]
 *> accept: [2002, 2014]
+*> requires: [A.3-25, A.4.9, A.4.12]
 *> source-format: free
 *>---
       *> kb/Work PB1537 - ISO 12.3.7.3 SR11 bars ONE kind of figurative constant from literal-4 and literal-9:

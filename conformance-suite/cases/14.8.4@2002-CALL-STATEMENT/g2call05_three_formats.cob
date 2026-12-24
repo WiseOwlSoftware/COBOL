@@ -2,6 +2,7 @@
       *> id: g2call05_three_formats
       *> rules: [2002-FMT-14.8.4.1]
       *> accept: [2002]
+      *> requires: [A.3-15]
       *> source-format: fixed
       *>---
       *> §2002:14.8.4.1 - the three 2002 CALL formats: Format 1

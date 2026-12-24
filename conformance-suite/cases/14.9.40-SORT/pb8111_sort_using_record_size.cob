@@ -2,6 +2,7 @@
 *> id: pb8111_sort_using_record_size
 *> rules: [2002-GR-14.8.36.3-11, 2014-GR-14.9.36.3-12, GR-14.9.40.4-12]
 *> accept: {from: 2002}
+*> requires: [A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---

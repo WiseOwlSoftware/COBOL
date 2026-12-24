@@ -5,6 +5,7 @@
       *>     1985-FMT-VII.4.7.2, 2014-FMT-14.9.47.1, 2014-FMT-14.9.29.1,
       *>    2014-FMT-14.9.26.1]
       *> accept: [85, 2014]
+      *> requires: [A.3-33, A.3-37, A.4.11]
       *> source-format: fixed
       *>---
       *> §1985:VII.4.2.2 to VII.4.7.2 (THE CLOSE, OPEN, READ, USE AND

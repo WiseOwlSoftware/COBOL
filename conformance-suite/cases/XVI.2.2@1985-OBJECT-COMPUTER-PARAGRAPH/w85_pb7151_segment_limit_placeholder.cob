@@ -2,6 +2,7 @@
       *> id: w85_pb7151_segment_limit_placeholder
       *> rules: [1985-SR-XVI.2.2.3-1]
       *> accept: [85]
+      *> requires: [segment-limit-removed-2002, segment-numbers-removed-2002]
       *> source-format: fixed
       *>---
       *> §1985:XVI.2.2.3 SR1: the Segmentation module's OBJECT-COMPUTER

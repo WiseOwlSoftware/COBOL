@@ -2,6 +2,7 @@
       *> id: 1989-AR-A_2_29_3-2
       *> rules: [1989-AR-A.2.29.3-2]
       *> accept: [85]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> §1989:A.2.29.3 AR2 (THE NUMVAL FUNCTION). An output test: the

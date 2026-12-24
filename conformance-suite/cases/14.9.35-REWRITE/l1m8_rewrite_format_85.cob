@@ -3,6 +3,7 @@
       *> rules: [FMT-14.9.35.2, 1985-GR-VII.4.5.4-9,
       *>    1985-GR-VIII.4.6.4-11, 1985-GR-IX.4.6.4-11]
       *> accept: [85, 2002]
+      *> requires: [A.3-32, A.3-35]
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.35.2 REWRITE general format — the phrases a COBOL-85

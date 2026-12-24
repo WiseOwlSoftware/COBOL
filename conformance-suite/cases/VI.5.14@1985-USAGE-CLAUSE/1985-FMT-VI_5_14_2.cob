@@ -2,6 +2,7 @@
       *> id: 1985-FMT-VI_5_14_2
       *> rules: [1985-FMT-VI.5.14.2]
       *> accept: [85]
+      *> requires: [A.3-15, A.3-23]
       *> source-format: fixed
       *>---
       *> §1985:VI.5.14.2 (THE USAGE CLAUSE). An output test: the program

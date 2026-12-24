@@ -6,6 +6,7 @@
       *>    2014-GR-13.18.34.3-5, 2014-GR-13.18.34.3-8,
       *>    2014-GR-14.9.47.3-23, 2014-FMT-13.18.34.1, 2014-DOC-A.1-119]
       *> accept: [85, 2002, 2014]
+      *> requires: [A.3-37, A.4.11]
       *> source-format: fixed
       *>---
       *> ⛔ THE LINAGE TOP AND BOTTOM MARGINS ARE LINES OF THE LOGICAL

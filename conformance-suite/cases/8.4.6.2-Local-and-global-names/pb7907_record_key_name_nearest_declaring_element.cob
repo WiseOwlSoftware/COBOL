@@ -2,6 +2,7 @@
       *> id: pb7907_record_key_name_nearest_declaring_element
       *> rules: [GR-8.4.6.2.1-3]
       *> accept: {from: 2002}
+      *> requires: [A.3-40]
       *> source-format: fixed
       *>---
       *> kb/Work PB7907 - a record-key-name is one of the names of

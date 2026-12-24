@@ -4,6 +4,7 @@
       *>    2014-AR-15.48.2-3, 2014-RV-15.48.3-1, 2014-RV-15.48.3-2,
       *>    2014-RV-15.48.3-3, 2014-FMT-15.48.1]
       *> accept: [2002, 2014]
+      *> requires: [A.4.9, A.4.12]
       *> source-format: fixed
       *>---
       *> §2002:15.41.2 AR3 - locale-name-1 is associated with a locale in

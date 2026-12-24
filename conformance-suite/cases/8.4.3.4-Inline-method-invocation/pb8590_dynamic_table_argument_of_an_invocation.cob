@@ -2,6 +2,7 @@
 *> id: pb8590_dynamic_table_argument_of_an_invocation
 *> rules: [GR-8.4.3.4.4-1, 2014-GR-8.4.2.4.3-1]
 *> accept: {from: 2014}
+*> requires: [A.4.4]
 *> source-format: free
 *> portable: unverified
 *>---

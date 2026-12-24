@@ -3,6 +3,7 @@
       *> rules: [2002-GR-13.16.16.3-2, 2014-GR-13.18.17.3-2,
       *>    2014-GR-13.18.17.3-1, 2014-FMT-13.18.17.1]
       *> accept: [2002, 2014]
+      *> requires: [A.4.14]
       *> source-format: fixed
       *>---
       *> §2002:13.16.16.3 GR2 (DEFAULT clause). An output test: the

@@ -2,6 +2,7 @@
       *> id: pb8317_integer_argument_past_128_bits
       *> rules: [AR-15.3-6, AR-15.64.3-1, RV-15.64.4-1, RV-15.9.4-1, RV-15.13.4-1, RV-15.75.4-1]
       *> accept: {from: 2002}
+      *> requires: [A.3-22, A.4.12]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -2,6 +2,7 @@
       *> id: pb5298_collating_then_segment_limit_is
       *> rules: [1985-FMT-XVI.2.2.2, 1985-FMT-XVI.2.3.2]
       *> accept: [85]
+      *> requires: [segment-limit-removed-2002]
       *> source-format: fixed
       *> portable: unverified
       *>---

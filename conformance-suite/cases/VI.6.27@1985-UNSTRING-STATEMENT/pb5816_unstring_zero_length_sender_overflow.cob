@@ -4,6 +4,9 @@
       *> accept: [85, 2002]
       *> source-format: fixed
       *>---
+      *> NOT PORTABLE AT 85: legs C, D and E move zero characters, for
+      *> which the 1985 text has no rule, and implementors could
+      *> interpret it with different results (§2002:F.1 item 29).
       *> kb/Work PB5816, PB5858 - OG is OCCURS 0 TO 8 DEPENDING ON WC (§1985:VI.5.8.3 SR5: integer-1 may be zero) with WC = 0, so as a
       *> sender its size is 0 (§1985:VI.5.8.4 GR3a). §1985:VI.6.27.4 GR17a: "An UNSTRING is initiated, and the value in the
       *> data item referenced by identifier-7 is less than 1 or greater than the size of the data item referenced by

@@ -2,6 +2,7 @@
       *> id: l1c17_parentheses_balanced
       *> rules: [SR-8.3.5-4, 2014-SR-8.3.2-4]
       *> accept: [85, 2002, 2014]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> ISO §2023:8.3.5 SR4 — parentheses: separators, balanced, delimiting

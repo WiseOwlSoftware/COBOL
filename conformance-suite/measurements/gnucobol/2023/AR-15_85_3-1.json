@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 15.85-STANDARD-COMPARE-function", "cause": "gnucobol-nonconformance", "citation": "§2023:15.85.3 AR1"}
+{"verdict": "NOT APPLICABLE", "versions": {"3.3-dev r5825": {"verdict": "NOT APPLICABLE"}, "4.0-early-dev r5825": {"verdict": "NOT APPLICABLE"}}}

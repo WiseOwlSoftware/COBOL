@@ -2,6 +2,7 @@
 *> id: pb4516_function_value_prohibited
 *> rules: [RV-15.35.4-1, GR-14.7.4.3-7]
 *> accept: [2014]
+*> requires: [A.3-14]
 *> source-format: free
 *> portable: unverified
 *>---

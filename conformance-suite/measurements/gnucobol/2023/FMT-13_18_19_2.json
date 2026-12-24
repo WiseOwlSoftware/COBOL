@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected DYNAMIC", "cause": "gnucobol-nonconformance", "citation": "§2023:13.18.19.2 Format 1"}
+{"verdict": "NOT APPLICABLE", "versions": {"3.3-dev r5825": {"verdict": "NOT APPLICABLE"}, "4.0-early-dev r5825": {"verdict": "NOT APPLICABLE"}}}

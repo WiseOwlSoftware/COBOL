@@ -2,6 +2,7 @@
       *> id: 2002-SR-12_3_4_8_2-1
       *> rules: [2002-SR-12.3.4.8.2-1]
       *> accept: [2002]
+      *> requires: [A.4.7]
       *> source-format: fixed
       *>---
       *> §2002:12.3.4.8.2 SR1 (LOCK MODE clause). An output test: the

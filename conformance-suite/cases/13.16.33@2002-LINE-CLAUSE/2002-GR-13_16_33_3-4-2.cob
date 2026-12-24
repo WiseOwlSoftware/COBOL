@@ -4,6 +4,7 @@
       *>    2014-GR-13.18.35.3-4, 2014-GR-13.18.41.3-3,
       *>    2014-GR-13.8.4-p1]
       *> accept: [2002, 2014]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §2002:13.16.33.3 GR4 (LINE clause). An output test: the program

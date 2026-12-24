@@ -2,6 +2,7 @@
       *> id: 1989-AR-A_2_17_3-1
       *> rules: [1989-AR-A.2.17.3-1]
       *> accept: [85]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> §1989:A.2.17.3 AR1 (THE INTEGER-OF-DAY FUNCTION). An output

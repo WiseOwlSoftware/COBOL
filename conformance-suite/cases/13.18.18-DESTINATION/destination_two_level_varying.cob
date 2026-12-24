@@ -2,6 +2,7 @@
 *> id: destination_two_level_varying
 *> rules: [GR-13.18.18.4-5, 2002-GR-13.16.17.3-5, 2014-GR-13.18.18.3-5]
 *> accept: {from: 2002}
+*> requires: [A.4.14]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -3,9 +3,13 @@
       *> rules: [DOC-A.1-86, GR-13.18.60.4-3, GR-14.9.50.4-6,
       *>    2014-GR-13.18.40.3-14, 2014-DOC-A.1-79]
       *> accept: {from: 2002}
+      *> portable: unverified
       *> requires: [A.3-23, A.4.14]
       *> source-format: fixed
       *>---
+      *> NOT PORTABLE: which contents of a BINARY or PACKED-DECIMAL item
+      *> are invalid on format is implementor-defined (§2023:13.18.60.4
+      *> GR3, §2002:13.16.58.3 GR3), and every flag shown rests on it.
       *> ISO §2023:13.18.60.4 GR3: the rules for checking content against
       *> the USAGE clause are implementor-defined. WiseOwl's (DOC-A.1-86):
       *> a PACKED-DECIMAL item is invalid on format unless every digit

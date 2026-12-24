@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 15.53-LOCALE-TIME-function", "cause": "gnucobol-nonconformance", "citation": "§2023:15.53.3 AR3"}
+{"verdict": "NOT APPLICABLE", "versions": {"3.3-dev r5825": {"verdict": "NOT APPLICABLE"}, "4.0-early-dev r5825": {"verdict": "NOT APPLICABLE"}}}

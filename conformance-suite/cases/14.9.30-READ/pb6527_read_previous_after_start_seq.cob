@@ -3,6 +3,7 @@
       *> rules: [GR-14.9.30.4-21, SR-14.9.41.3-2, 2014-GR-9.1.7.1-p1]
       *> accept: [2002, 2014]
       *> constructs: [start-first-last-2002]
+      *> requires: [A.3-39]
       *> source-format: fixed
       *> portable: unverified
       *>---

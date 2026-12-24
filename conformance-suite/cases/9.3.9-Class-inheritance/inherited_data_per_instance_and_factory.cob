@@ -2,6 +2,7 @@
       *> id: inherited_data_per_instance_and_factory
       *> rules: [GR-9.3.9-p2]
       *> accept: {from: 2023}
+      *> requires: [A.4.10]
       *> source-format: fixed
       *>---
       *> ISO/IEC 1989:2023 §2023:9.3.9 p2 (GR-9.3.9-p2): "The inherited

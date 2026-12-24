@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: STANDARD ARITHMETIC is not implemented [-Wpending]", "cause": "non-portable-test"}
+{"verdict": "NOT APPLICABLE", "versions": {"3.3-dev r5825": {"verdict": "NOT APPLICABLE"}, "4.0-early-dev r5825": {"verdict": "NOT APPLICABLE"}}}

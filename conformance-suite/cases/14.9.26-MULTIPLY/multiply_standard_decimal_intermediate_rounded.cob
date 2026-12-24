@@ -2,6 +2,7 @@
 *> id: multiply_standard_decimal_intermediate_rounded
 *> rules: [GR-14.9.26.4-3]
 *> accept: {from: 2014}
+*> requires: [A.3-3]
 *> source-format: free
 *>---
 *> 14.9.26.4 GR3: under standard-decimal arithmetic the product equals the result of (multiplier * multiplicand), a

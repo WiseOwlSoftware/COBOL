@@ -14,6 +14,7 @@
 *>    2014-RV-15.50.3-2, 2014-AR-15.49.2-4, 2014-AR-15.50.2-2,
 *>    2014-RV-15.50.3-1, 2014-RV-15.50-p2]
 *> accept: {from: 2014}
+*> requires: [A.4.9, A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---

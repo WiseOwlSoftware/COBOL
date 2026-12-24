@@ -2,6 +2,7 @@
 *> id: pb1674_global_capacity_register
 *> rules: []
 *> accept: [2014]
+*> requires: [A.4.4]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -2,6 +2,7 @@
       *> id: suite02-linage-fd-not-global-control
       *> rules: [2002-SR-14.8.47.2-20]
       *> accept: [2002, 2014]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> The control of suite02-linage-fd-not-global-flagged: the

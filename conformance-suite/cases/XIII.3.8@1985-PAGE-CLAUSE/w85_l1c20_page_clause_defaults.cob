@@ -2,6 +2,7 @@
       *> id: w85_l1c20_page_clause_defaults
       *> rules: [1985-GR-XIII.3.8.4-2]
       *> accept: [85, 2002]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> 85-only witness (kb/Work PB4696): the program and its

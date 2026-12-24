@@ -2,6 +2,7 @@
       *> id: g85_f19_02
       *> rules: [1985-GR-VII.4.3.4-21]
       *> accept: [85]
+      *> requires: [A.3-32, A.3-34]
       *> source-format: fixed
       *>---
       *> §1985:VII.4.3.4 GR21 - an unavailable OPTIONAL sequential

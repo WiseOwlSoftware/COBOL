@@ -2,6 +2,7 @@
 *> id: pb8041_receiving_slice_and_group
 *> rules: [GR-8.5.1.9.3-p1, 2014-GR-8.5.1.6.3.2-p1, GR-8.5.1.9.2-p2, 2014-GR-8.5.1.6.3.1-p2]
 *> accept: {from: 2014}
+*> requires: [A.4.4, A.4.5, A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---

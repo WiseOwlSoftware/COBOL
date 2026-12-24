@@ -2,6 +2,7 @@
       *> id: pb5915_line_delimited_rewrite_medium_85
       *> rules: [1985-GR-VII.4.5.4-10, 1985-GR-VII.2.8.4-1]
       *> accept: [85, 2002]
+      *> requires: [A.3-15, A.3-32, A.3-35]
       *> source-format: fixed
       *> portable: unverified
       *>---

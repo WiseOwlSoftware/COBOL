@@ -2,6 +2,7 @@
       *> id: pb6965-reversed-line-delimited-85
       *> rules: [1985-GR-VII.2.8.4-3, 1985-SR-VII.4.3.3-1, 1985-GR-VII.4.3.4-10]
       *> accept: [85]
+      *> requires: [open-reversed-removed-2002]
       *> source-format: fixed
       *> portable: unverified
       *>---

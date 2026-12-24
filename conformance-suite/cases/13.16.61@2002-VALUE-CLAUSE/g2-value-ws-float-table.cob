@@ -3,6 +3,7 @@
       *> rules: [2002-GR-13.16.61.3-1, 2002-SR-13.16.61.2-17,
       *>    2014-GR-13.18.63.3-1]
       *> accept: [2002, 2014]
+      *> requires: [A.3-22]
       *> source-format: fixed
       *>---
       *> Working-storage legs of two 2002 rules the 2023 twin reaches

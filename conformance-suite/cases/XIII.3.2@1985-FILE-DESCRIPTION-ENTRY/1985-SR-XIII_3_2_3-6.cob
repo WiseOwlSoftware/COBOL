@@ -2,6 +2,7 @@
       *> id: 1985-SR-XIII_3_2_3-6
       *> rules: [1985-SR-XIII.3.2.3-6]
       *> accept: [85]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §1985:XIII.3.2.3 SR6 (THE FILE DESCRIPTION ENTRY). An output

@@ -2,6 +2,7 @@
       *> id: 2014-AR-15_64_2-4
       *> rules: [2014-AR-15.64.2-4]
       *> accept: [2014]
+      *> requires: [A.4.12]
       *> source-format: fixed
       *> portable: unverified
       *>---

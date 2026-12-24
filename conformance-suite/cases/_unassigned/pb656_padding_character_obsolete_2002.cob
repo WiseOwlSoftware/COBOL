@@ -2,6 +2,7 @@
       *> id: pb656_padding_character_obsolete_2002
       *> rules: []
       *> accept: [2002]
+      *> requires: [padding-character-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

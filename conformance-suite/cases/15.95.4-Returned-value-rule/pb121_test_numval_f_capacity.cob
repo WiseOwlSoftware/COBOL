@@ -2,6 +2,7 @@
 *> id: pb121_test_numval_f_capacity
 *> rules: [RV-15.95.4-1, 2014-RV-15.88.3-1]
 *> accept: [2014]
+*> requires: [A.3-3]
 *> source-format: free
 *> portable: unverified
 *>---

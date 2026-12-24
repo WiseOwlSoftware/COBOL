@@ -2,6 +2,7 @@
       *> id: pb1177_sort_procedure_use_not_normal
       *> rules: [GR-14.9.40.4-17, 2014-GR-14.9.36.3-17]
       *> accept: [2002, 2014]
+      *> requires: [A.4.12]
       *> source-format: fixed
       *> portable: unverified
       *>---

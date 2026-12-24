@@ -2,6 +2,7 @@
       *> id: pb5924-idx-prime-key-unique-unchanged-85
       *> rules: [1985-GR-IX.1.3.1-p2]
       *> accept: [85]
+      *> requires: [A.3-32, A.3-35]
       *> source-format: fixed
       *>---
       *> kb/Work PB5924. §1985:IX.1.3.1 (cite.py: OK): "The prime record key of each record in the file must be unique"

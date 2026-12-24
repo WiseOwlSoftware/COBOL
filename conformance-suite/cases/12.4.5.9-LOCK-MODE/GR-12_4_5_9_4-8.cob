@@ -2,6 +2,7 @@
       *> id: GR-12_4_5_9_4-8
       *> rules: [GR-12.4.5.9.4-8]
       *> accept: {from: 2023}
+      *> requires: [A.3-32, A.4.7]
       *> source-format: fixed
       *>---
       *> §2023:12.4.5.9.4 GR8 (LOCK MODE clause). An output test: the

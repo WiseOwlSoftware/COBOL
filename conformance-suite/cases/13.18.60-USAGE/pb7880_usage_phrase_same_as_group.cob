@@ -3,6 +3,7 @@
       *> rules: [SR-13.18.60.3-2, 2014-SR-13.18.60.2-2,
       *>     2002-SR-13.16.58.2-2]
       *> accept: {from: 2002}
+      *> requires: [A.3-16]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -3,6 +3,7 @@
       *> rules: [2002-GR-13.7.5.2-p1, 2014-GR-13.8.3-p1,
       *>    2014-GR-13.8.5-p1, 2014-GR-13.8.5.2-p1]
       *> accept: [2002, 2014]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §2002:13.7.5.2 p1 (Report subdivisions). An output test: the

@@ -2,6 +2,7 @@
       *> id: w85_l1_date_of_integer_standard_form
       *> rules: [1989-RV-A.2.12.4-1, 1989-RV-A.2.12.4-2]
       *> accept: [85, 2002]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> 85-only witness (kb/Work PB4696): the program and its

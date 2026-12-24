@@ -2,7 +2,7 @@
       *> id: g2-same-as-group-usage-sign
       *> rules: [2002-GR-13.16.47.3-3, 2002-GR-13.16.47.3-5]
       *> accept: [2002]
-      *> requires: [communication-facility-removed-2014]
+      *> requires: [A.3-15, communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -2,6 +2,7 @@
       *> id: ec_i_o_linage_fatal_2023
       *> rules: [GR-14.6.13.1.6-T13.55]
       *> accept: {from: 2023}
+      *> requires: [A.4.11]
       *> source-format: fixed
       *> portable: unverified
       *>---

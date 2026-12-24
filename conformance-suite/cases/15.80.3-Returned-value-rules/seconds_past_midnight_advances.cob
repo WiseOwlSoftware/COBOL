@@ -2,6 +2,7 @@
       *> id: seconds_past_midnight_advances
       *> rules: [RV-15.80.3-2, RV-15.4.1-p3]
       *> accept: {from: 2023}
+      *> requires: [A.3-3]
       *> source-format: fixed
       *>---
       *> §2023:15.80.3 RV2: the value is the current local time of day,

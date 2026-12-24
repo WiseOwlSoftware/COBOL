@@ -3,6 +3,7 @@
       *> rules: [GR-14.9.27.4-23, 2014-GR-12.4.4.14.2-1,
       *>    2014-GR-14.9.26.3-22, GR-9.1.15-p2]
       *> accept: {from: 2014}
+      *> requires: [A.4.7]
       *> source-format: fixed
       *>---
       *> §2023:14.9.27.4 GR23 (OPEN statement). An output test: the

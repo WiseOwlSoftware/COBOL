@@ -3,6 +3,7 @@
       *> rules: [1985-SR-XV.3.2.3-7, 1985-SR-XV.3.2.3-8,
       *>    1985-SR-XV.3.2.3-12]
       *> accept: [85]
+      *> requires: [use-for-debugging-removed-2002]
       *> source-format: fixed
       *> portable: unverified
       *>---

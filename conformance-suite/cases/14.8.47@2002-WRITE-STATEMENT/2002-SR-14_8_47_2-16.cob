@@ -2,6 +2,7 @@
       *> id: 2002-SR-14_8_47_2-16
       *> rules: [2002-SR-14.8.47.2-16]
       *> accept: [2002]
+      *> requires: [A.3-37]
       *> source-format: fixed
       *>---
       *> §2002:14.8.47.2 SR16 (WRITE statement). An output test: the

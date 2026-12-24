@@ -3,6 +3,7 @@
       *> rules: [SR-8.3.2.1-1]
       *> flag: {kind: syntax, at: [2002]}
       *> control: suite02-reserved-word-user-word-control
+      *> requires: [A.4.7]
       *> source-format: fixed
       *>---
       *> §1985:IV.8 p1: "The following is a list of COBOL reserved

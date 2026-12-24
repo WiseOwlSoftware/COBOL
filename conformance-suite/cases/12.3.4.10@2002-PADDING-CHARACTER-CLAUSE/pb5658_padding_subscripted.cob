@@ -2,6 +2,7 @@
       *> id: pb5658_padding_subscripted
       *> rules: [2002-SR-12.3.4.10.2-2, 2002-SR-8.4.1.2.2-5]
       *> accept: [2002]
+      *> requires: [padding-character-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

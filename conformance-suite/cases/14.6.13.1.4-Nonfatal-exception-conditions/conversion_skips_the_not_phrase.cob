@@ -2,6 +2,7 @@
 *> id: conversion_skips_the_not_phrase
 *> rules: [GR-14.6.13.1.4-3, 2014-GR-14.6.12.1.3-2, 2002-GR-14.5.12.1.3-2, DOC-A.1-31]
 *> accept: {from: 2002}
+*> requires: [A.3-16]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -3,7 +3,7 @@
       *> rules: [GR-14.9.10.4-7, 2002-GR-14.8.9.3-7,
       *>    2014-GR-12.4.4.8.3-6, 2014-GR-14.9.9.3-7]
       *> accept: [2002, 2014]
-      *> requires: [A.4.7]
+      *> requires: [A.3-31, A.3-32, A.4.7]
       *> source-format: fixed
       *>---
       *> kb/Work PB242 - ISO §2023:14.9.10.4 GR7, the DELETE RECORD

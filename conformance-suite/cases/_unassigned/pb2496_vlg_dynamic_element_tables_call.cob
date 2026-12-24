@@ -2,6 +2,7 @@
 *> id: pb2496_vlg_dynamic_element_tables_call
 *> rules: []
 *> accept: [2014]
+*> requires: [A.4.4, A.4.5]
 *> source-format: free
 *> portable: unverified
 *>---

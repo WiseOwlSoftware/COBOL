@@ -2,6 +2,7 @@
 *> id: pb1075_collating_qualified_key
 *> rules: [FMT-12.4.5.7.2]
 *> accept: [2002]
+*> requires: [A.3-41]
 *> source-format: free
 *> portable: unverified
 *>---

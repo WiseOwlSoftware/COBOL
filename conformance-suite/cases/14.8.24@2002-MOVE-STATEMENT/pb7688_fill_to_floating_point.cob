@@ -2,6 +2,7 @@
       *> id: pb7688_fill_to_floating_point
       *> rules: [2002-GR-14.8.24.3-4]
       *> accept: [2002]
+      *> requires: [A.3-22]
       *> source-format: fixed
       *> portable: unverified
       *>---

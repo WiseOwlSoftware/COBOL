@@ -2,6 +2,7 @@
       *> id: pb2937_unemitted_forest_edition_gates
       *> rules: []
       *> accept: [2014]
+      *> requires: [A.3-17, A.4.10]
       *> source-format: fixed
       *> portable: unverified
       *>---

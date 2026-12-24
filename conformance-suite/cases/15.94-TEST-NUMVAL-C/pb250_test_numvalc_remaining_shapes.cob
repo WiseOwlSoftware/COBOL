@@ -3,6 +3,7 @@
 *> rules: [FMT-15.94.2, 2002-FMT-15.76.1, 2014-RV-15.6-T22.81,
 *>    2014-AR-15.87.2-1, 2014-FMT-15.87.1]
 *> accept: [2002, 2014]
+*> requires: [A.4.9]
 *> source-format: free
 *>---
       *> kb/Work PB250 - the three TEST-NUMVAL-C shapes the FMT-15.94.2 inventory row recorded as still

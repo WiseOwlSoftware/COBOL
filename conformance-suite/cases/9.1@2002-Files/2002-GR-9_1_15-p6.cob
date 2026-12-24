@@ -2,6 +2,7 @@
       *> id: 2002-GR-9_1_15-p6
       *> rules: [2002-GR-9.1.15-p6]
       *> accept: [2002]
+      *> requires: [A.3-32, A.3-35]
       *> source-format: fixed
       *>---
       *> §2002:9.1.15 p6 (Files). An output test: the program must

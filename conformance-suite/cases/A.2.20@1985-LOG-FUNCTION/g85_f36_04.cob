@@ -2,6 +2,7 @@
       *> id: g85_f36_04
       *> rules: [1989-FMT-A.2.20.2, 1989-AR-A.2.20.3-1, 1989-RV-A.2.20.4-1]
       *> accept: [85, 2002]
+      *> requires: [A.3-15, A.3-23, intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> §1989:A.2.20.2 - the format FUNCTION LOG (argument-1).

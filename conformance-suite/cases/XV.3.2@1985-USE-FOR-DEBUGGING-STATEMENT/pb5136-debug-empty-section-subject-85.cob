@@ -2,6 +2,7 @@
       *> id: pb5136-debug-empty-section-subject-85
       *> rules: [1985-GR-XV.3.2.4-3, 1985-GR-XV.3.2.4-18, 1985-GR-XV.3.2.4-20, 1985-GR-XV.3.2.4-22]
       *> accept: [85]
+      *> requires: [use-for-debugging-removed-2002]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: VI.6.23@1985-SET-STATEMENT", "cause": "gnucobol-nonconformance", "citation": "§1985:VI.6.23.4 GR4"}
+{"verdict": "FAIL", "bucket": "output: VI.6.23@1985-SET-STATEMENT", "cause": "gnucobol-nonconformance", "citation": "§1985:VI.6.23.4 GR4", "defects": ["PB8905"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: VI.6.23@1985-SET-STATEMENT"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: VI.6.23@1985-SET-STATEMENT"}}}

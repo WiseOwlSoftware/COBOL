@@ -4,6 +4,7 @@
       *>    2014-RV-15.6-T22.81, 2014-AR-15.3-6, 2014-AR-15.3-7,
       *>    2014-FMT-15.63.1, 2014-FMT-15.87.1]
       *> accept: [2002, 2014]
+      *> requires: [A.4.9]
       *> source-format: fixed
       *> portable: unverified
       *>---

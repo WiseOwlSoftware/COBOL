@@ -4,6 +4,7 @@
 *>    2014-DOC-A.4.8-10, 2014-FMT-12.3.6.1, 2014-GR-14.6.6-4,
 *>    2014-RV-15.65.3-1]
 *> accept: [2002, 2014]
+*> requires: [A.4.9]
 *> source-format: free
 *> portable: unverified
 *>---

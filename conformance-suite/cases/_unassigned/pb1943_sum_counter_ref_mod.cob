@@ -2,6 +2,7 @@
       *> id: pb1943_sum_counter_ref_mod
       *> rules: []
       *> accept: [85, 2002]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *> portable: unverified
       *>---

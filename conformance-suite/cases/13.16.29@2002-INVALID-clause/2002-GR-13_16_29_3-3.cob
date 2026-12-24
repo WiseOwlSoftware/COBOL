@@ -2,6 +2,7 @@
       *> id: 2002-GR-13_16_29_3-3
       *> rules: [2002-GR-13.16.29.3-3, 2014-GR-13.18.31.3-3]
       *> accept: [2002, 2014]
+      *> requires: [A.4.14]
       *> source-format: fixed
       *>---
       *> §2002:13.16.29.3 GR3 (INVALID clause). An output test: the

@@ -2,6 +2,7 @@
       *> id: g85_f37_03
       *> rules: [1989-AR-A.2.25.3-1]
       *> accept: [85, 2002]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> §1989:A.2.25.3 AR1 - argument-1 of MEDIAN is class numeric:

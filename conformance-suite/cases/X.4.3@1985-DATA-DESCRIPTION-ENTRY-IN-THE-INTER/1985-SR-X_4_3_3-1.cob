@@ -2,6 +2,7 @@
       *> id: 1985-SR-X_4_3_3-1
       *> rules: [1985-SR-X.4.3.3-1]
       *> accept: [85]
+      *> requires: [A.3-15]
       *> source-format: fixed
       *>---
       *> §1985:X.4.3.3 SR1 (THE DATA DESCRIPTION ENTRY IN THE

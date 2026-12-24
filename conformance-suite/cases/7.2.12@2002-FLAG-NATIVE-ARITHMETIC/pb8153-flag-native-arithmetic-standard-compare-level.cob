@@ -2,6 +2,7 @@
 *> id: pb8153-flag-native-arithmetic-standard-compare-level
 *> rules: [2002-GR-7.2.12.3-2, 2014-GR-7.3.13.3-2]
 *> accept: [2002, 2014]
+*> requires: [A.3-16, A.3-25, arithmetic-standard-2002]
 *> source-format: free
 *>---
 *> kb/Work PB8153. The ordering level of STANDARD-COMPARE, argument-4, is flagged whether or not ordering-name-1 is written before

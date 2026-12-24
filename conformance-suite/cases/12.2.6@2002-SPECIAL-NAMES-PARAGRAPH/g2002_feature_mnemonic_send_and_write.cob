@@ -2,7 +2,7 @@
       *> id: g2002_feature_mnemonic_send_and_write
       *> rules: [2002-SR-12.2.6.2-6]
       *> accept: [2002]
-      *> requires: [communication-facility-removed-2014]
+      *> requires: [A.3-37, communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -2,6 +2,7 @@
       *> id: pb5768_release_in_debugging_declarative_85
       *> rules: [1985-SR-XI.4.2.3-2]
       *> accept: [85]
+      *> requires: [use-for-debugging-removed-2002]
       *> source-format: fixed
       *> portable: unverified
       *>---

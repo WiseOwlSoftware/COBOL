@@ -2,6 +2,7 @@
       *> id: GR-14_9_20_4-7
       *> rules: [GR-14.9.20.4-7]
       *> accept: {from: 2023}
+      *> requires: [A.4.5]
       *> source-format: fixed
       *>---
       *> §2023:14.9.20.4 GR7 (INITIALIZE statement). An output test: the

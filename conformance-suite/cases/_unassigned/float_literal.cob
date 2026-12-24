@@ -2,6 +2,7 @@
 *> id: float_literal
 *> rules: []
 *> accept: [2002]
+*> requires: [A.3-22]
 *> source-format: free
 *> portable: unverified
 *>---

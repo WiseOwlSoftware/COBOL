@@ -2,6 +2,7 @@
       *> id: pb5310_sum_counter_occurs_depending_object
       *> rules: [1985-SR-XIII.3.9.3-10]
       *> accept: [85]
+      *> requires: [A.4.11, intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> kb/Work PB5310 - 1985:XIII.3.9.3 SR10d: "Data-name-1 may be

@@ -2,6 +2,7 @@
       *> id: FMT-15_52_2
       *> rules: [FMT-15.52.2]
       *> accept: {from: 2023}
+      *> requires: [A.4.9]
       *> source-format: fixed
       *>---
       *> §2023:15.52.2 (LOCALE-DATE function). An output test: the

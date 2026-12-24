@@ -4,6 +4,7 @@
       *>    2014-GR-13.18.43.3-14, 2014-GR-14.6.12.1.5-T14.117,
       *>    2014-GR-14.6.12.1.5-T14.121]
       *> accept: [2002, 2014]
+      *> requires: [A.4.12]
       *> source-format: fixed
       *>---
        >>TURN EC-SORT-MERGE CHECKING ON

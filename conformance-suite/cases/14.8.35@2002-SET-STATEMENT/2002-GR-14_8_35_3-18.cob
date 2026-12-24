@@ -2,6 +2,7 @@
       *> id: 2002-GR-14_8_35_3-18
       *> rules: [2002-GR-14.8.35.3-18, 2014-SR-8.10-T1.34]
       *> accept: [2002, 2014]
+      *> requires: [A.4.9]
       *> source-format: fixed
       *>---
       *> §2002:14.8.35.3 GR18 (SET statement). An output test: the

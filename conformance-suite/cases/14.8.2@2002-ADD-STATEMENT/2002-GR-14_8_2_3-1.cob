@@ -3,6 +3,7 @@
       *> rules: [2002-GR-14.8.2.3-1, 2014-GR-14.9.2.3-1,
       *>    2014-DOC-A.4.2-1]
       *> accept: [2002, 2014]
+      *> requires: [arithmetic-standard-2002]
       *> source-format: fixed
       *>---
       *> §2002:14.8.2.3 GR1 (ADD statement). An output test: the program

@@ -3,6 +3,7 @@
       *> rules: [2002-FMT-13.13.1, 2014-FMT-13.18.38.1,
       *>    2014-SR-12.4.4.2-11, 2014-FMT-13.18.37.1]
       *> accept: [2002, 2014]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §2002:13.13.1 (Report group description entry). An output test:

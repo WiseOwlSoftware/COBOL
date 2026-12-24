@@ -2,6 +2,7 @@
       *> id: 1985-GR-III_2-p167
       *> rules: [1985-GR-III.2-p167, 1985-GR-III.2-p168]
       *> accept: [85]
+      *> requires: [A.3-31, A.3-32, A.3-35]
       *> source-format: fixed
       *>---
       *> §1985:III.2 p167; §1985:III.2 p168 ((section preamble)). An

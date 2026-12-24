@@ -2,7 +2,7 @@
       *> id: g2lct01_linage_counter_in_procedure_statements
       *> rules: [2002-SR-8.4.2.13.2-1, 2002-SR-8.4.2.13.2-2]
       *> accept: [2002]
-      *> requires: [communication-facility-removed-2014]
+      *> requires: [A.3-37, communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -2,6 +2,7 @@
       *> id: pb5186_negative_base_real_root_85
       *> rules: [1985-GR-VI.6.2.3-5]
       *> accept: [85]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> kb/Work PB5186. X3.23-1985 VI-6.2.3 GR5c: "If no real number

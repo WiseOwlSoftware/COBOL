@@ -1,1 +1,1 @@
-{"verdict": "NOT APPLICABLE"}
+{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected FOR, expecting Identifier", "cause": "gnucobol-nonconformance", "citation": "§2002:12.2.5.1", "defects": ["PB8632"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: syntax error, unexpected FOR, expecting Identifier"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "compile: syntax error, unexpected FOR, expecting Identifier"}}}

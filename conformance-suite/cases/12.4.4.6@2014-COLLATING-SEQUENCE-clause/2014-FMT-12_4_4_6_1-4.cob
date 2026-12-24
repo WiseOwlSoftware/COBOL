@@ -2,6 +2,7 @@
       *> id: 2014-FMT-12_4_4_6_1-4
       *> rules: [2014-FMT-12.4.4.6.1]
       *> accept: [2014]
+      *> requires: [A.3-41]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -2,6 +2,7 @@
       *> id: pb3232_sum_counter_qualified_beside_data_item
       *> rules: []
       *> accept: [85, 2002]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> kb/Work PB3232 - A SUM COUNTER AND AN ORDINARY DATA ITEM MAY SHARE A SPELLING; QUALIFICATION TELLS THEM APART.

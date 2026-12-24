@@ -2,6 +2,7 @@
       *> id: pb8143_evaluate_subject_every_digit_standard_decimal
       *> rules: [GR-14.9.13.4-3, GR-14.9.13.4-4]
       *> accept: {from: 2014}
+      *> requires: [A.3-3]
       *> source-format: fixed
       *>---
       *> kb/Work PB8143 - EVALUATE assigns the subject its value at the

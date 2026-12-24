@@ -2,6 +2,7 @@
       *> id: GR-14_6_6-1
       *> rules: [GR-14.6.6-1, GR-14.6.6-p1]
       *> accept: {from: 2023}
+      *> requires: [A.4.9]
       *> source-format: fixed
       *>---
       *> §2023:14.6.6 GR1 (Execution). An output test: the program must

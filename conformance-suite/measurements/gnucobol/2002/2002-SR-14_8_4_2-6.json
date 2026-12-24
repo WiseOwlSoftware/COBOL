@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 14.8.4@2002-CALL-STATEMENT", "cause": "gnucobol-nonconformance", "citation": "§2002:14.8.4.2 SR6"}
+{"verdict": "FAIL", "bucket": "output: 14.8.4@2002-CALL-STATEMENT", "cause": "gnucobol-nonconformance", "citation": "§2002:14.8.4.2 SR6", "defects": ["PB3924"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.8.4@2002-CALL-STATEMENT"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.8.4@2002-CALL-STATEMENT"}}}

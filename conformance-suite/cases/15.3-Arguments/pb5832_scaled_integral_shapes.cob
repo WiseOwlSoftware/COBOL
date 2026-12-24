@@ -2,6 +2,7 @@
       *> id: pb5832_scaled_integral_shapes
       *> rules: [AR-15.3-6]
       *> accept: {from: 85}
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> kb/Work PB5832, PB5886 - the complement of the product arm

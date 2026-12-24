@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 14.9.28-PERFORM", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.28.4 GR13e.2.a"}
+{"verdict": "FAIL", "bucket": "output: 14.9.28-PERFORM", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.28.4 GR13e.2.a", "defects": ["PB8786"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.9.28-PERFORM"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.9.28-PERFORM"}}}

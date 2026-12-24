@@ -10,6 +10,7 @@
       *>    2014-GR-14.9.37.3-9, 2014-FMT-14.9.29.1, 2014-FMT-14.9.33.1,
       *>    2014-FMT-14.9.9.1]
       *> accept: [85, 2014]
+      *> requires: [A.3-31, A.3-32, A.3-35]
       *> source-format: fixed
       *>---
       *> §1985:VIII.1.3.5 (The Invalid Key Condition), GR2 and GRL2.2.

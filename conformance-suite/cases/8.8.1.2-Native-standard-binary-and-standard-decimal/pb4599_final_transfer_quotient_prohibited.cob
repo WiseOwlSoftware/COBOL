@@ -4,7 +4,10 @@
       *> accept: {from: 2014}
       *> requires: [A.3-14]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: the precision of the quotient in native
+      *> arithmetic is the implementor's (§2023:8.8.1.3).
       *> kb/Work PB4599 (docs/CONFORMANCE.md DOC-A.1-123): the
       *> final-transfer quotient of exact operands is the exact
       *> quotient. A = 10**15 - 1, so A * A * A / (A * A) is the

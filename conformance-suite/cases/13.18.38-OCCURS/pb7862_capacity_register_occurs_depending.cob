@@ -4,6 +4,7 @@
       *>     SR-13.18.38.3-32, 2014-SR-13.18.38.2-32,
       *>    2014-SR-13.18.38.2-30]
       *> accept: {from: 2014}
+      *> requires: [A.4.4]
       *> source-format: fixed
       *> portable: unverified
       *>---

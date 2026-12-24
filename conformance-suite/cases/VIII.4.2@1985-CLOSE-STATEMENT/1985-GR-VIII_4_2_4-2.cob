@@ -2,6 +2,7 @@
       *> id: 1985-GR-VIII_4_2_4-2
       *> rules: [1985-GR-VIII.4.2.4-2]
       *> accept: [85]
+      *> requires: [A.3-32]
       *> source-format: fixed
       *>---
       *> §1985:VIII.4.2.4 GR2 (THE CLOSE STATEMENT). An output test: the

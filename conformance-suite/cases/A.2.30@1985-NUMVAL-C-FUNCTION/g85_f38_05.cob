@@ -2,6 +2,7 @@
       *> id: g85_f38_05
       *> rules: [1989-RV-A.2.30.4-1]
       *> accept: [85, 2002]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> §1989:A.2.30.4 RV1 - NUMVAL-C returns the numeric value its

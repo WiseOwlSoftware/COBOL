@@ -3,6 +3,7 @@
       *> rules: [2002-GR-9.1.12.4-2, 2014-GR-9.1.12.4-2,
       *>    2014-GR-9.1.7.3-p3]
       *> accept: [2002, 2014]
+      *> requires: [A.3-32, A.3-35]
       *> source-format: fixed
       *>---
       *> §2002:9.1.12.4 GR2 (I-O status). An output test: the program

@@ -4,6 +4,7 @@
       *>    2014-DOC-A.1-33, 2014-RV-15.90.3-3, 2014-RV-15.90.3-5,
       *>    2014-RV-15.90.3-6, 2014-AR-15.90.2-1]
       *> accept: [2002, 2014]
+      *> requires: [A.4.9]
       *> source-format: fixed
       *> portable: unverified
       *>---

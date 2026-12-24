@@ -2,6 +2,7 @@
       *> id: 1985-GR-IV_6_4_2_1_1_1-3
       *> rules: [1985-GR-IV.6.4.2.1.1.1-3]
       *> accept: [85]
+      *> requires: [A.3-37]
       *> source-format: fixed
       *>---
       *> §1985:IV.6.4.2.1.1.1 GR3 (Definition of Conditional Statement).

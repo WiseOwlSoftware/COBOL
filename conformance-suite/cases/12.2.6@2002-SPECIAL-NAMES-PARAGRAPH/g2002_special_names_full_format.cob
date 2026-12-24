@@ -2,6 +2,7 @@
       *> id: g2002_special_names_full_format
       *> rules: [2002-FMT-12.2.6.1]
       *> accept: [2002]
+      *> requires: [A.3-25]
       *> source-format: fixed
       *>---
       *> §2002:12.2.6.1 - the 2002 general format of the SPECIAL-NAMES

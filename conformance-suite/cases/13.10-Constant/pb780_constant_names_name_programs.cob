@@ -2,6 +2,7 @@
 *> id: pb780_constant_names_name_programs
 *> rules: [SR-13.10.3-2, 2014-SR-13.10.2-2]
 *> accept: [2002, 2014]
+*> requires: [A.4.11]
 *> source-format: free
 *> portable: unverified
 *>---

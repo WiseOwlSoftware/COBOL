@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: invalid exception-name: F#", "cause": "gnucobol-nonconformance", "citation": "§2002:7.2.19.2 SR4"}
+{"verdict": "FAIL", "bucket": "compile: invalid exception-name: F#", "cause": "gnucobol-nonconformance", "citation": "§2002:7.2.19.2 SR4", "defects": ["PB8936"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: invalid exception-name: F#"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "compile: invalid exception-name: F#"}}}

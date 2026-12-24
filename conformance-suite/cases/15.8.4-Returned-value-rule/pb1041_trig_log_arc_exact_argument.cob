@@ -4,6 +4,7 @@
       *>    RV-15.55.4-1, RV-15.56.4-1, RV-15.82.4-1, RV-15.89.4-1,
       *>    2014-RV-15.51.3-1, 2014-RV-15.9-p1, 2014-RV-15.17-p1]
       *> accept: [85, 2002, 2014]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> kb/Work PB1041 - SIN / COS / TAN, LOG / LOG10 and ACOS / ASIN of

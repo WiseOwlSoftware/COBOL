@@ -9,6 +9,7 @@
 *>    2014-GR-14.2.3-10, 2014-SR-14.9.22.2-14, 2014-GR-14.9.22.3-6,
 *>    2014-SR-14.9.22.2-21]
 *> accept: [2002, 2014]
+*> requires: [A.3-15]
 *> source-format: free
 *>---
       *> A METHOD formal declared BY VALUE: numeric (USAGE BINARY), pointer and object-reference formals.

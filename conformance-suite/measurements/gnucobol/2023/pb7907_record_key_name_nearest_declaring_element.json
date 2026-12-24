@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: invalid key item", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "compile: invalid key item", "cause": "gnucobol-nonconformance", "citation": "§2023:8.4.6.2.4", "defects": ["PB9004"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: invalid key item"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "compile: invalid key item"}}}

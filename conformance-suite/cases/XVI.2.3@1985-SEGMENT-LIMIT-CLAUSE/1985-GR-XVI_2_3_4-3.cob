@@ -2,6 +2,7 @@
       *> id: 1985-GR-XVI_2_3_4-3
       *> rules: [1985-GR-XVI.2.3.4-3]
       *> accept: [85]
+      *> requires: [segment-numbers-removed-2002]
       *> source-format: fixed
       *>---
       *> §1985:XVI.2.3.4 GR3 (THE SEGMENT-LIMIT CLAUSE). An output test:

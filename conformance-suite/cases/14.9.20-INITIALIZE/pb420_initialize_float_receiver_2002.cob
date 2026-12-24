@@ -2,6 +2,7 @@
       *> id: pb420_initialize_float_receiver_2002
       *> rules: [GR-14.9.20.4-4, GR-14.9.20.4-6]
       *> accept: [2002]
+      *> requires: [A.3-22]
       *> source-format: fixed
       *> portable: unverified
       *>---

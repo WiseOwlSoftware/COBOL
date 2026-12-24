@@ -2,6 +2,7 @@
       *> id: pb8318_renames_over_bit_items_variable_length
       *> rules: [GR-13.18.45.4-2, GR-8.5.1.6.3-p1]
       *> accept: {from: 2014}
+      *> requires: [A.4.4]
       *> source-format: fixed
       *> portable: unverified
       *>---

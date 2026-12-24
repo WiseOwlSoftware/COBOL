@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: 'N' is not a field", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "compile: 'N' is not a field", "cause": "gnucobol-nonconformance", "citation": "§2002:8.4.5.1 p2", "defects": ["PB8716"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: 'N' is not a field"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "compile: 'N' is not a field"}}}

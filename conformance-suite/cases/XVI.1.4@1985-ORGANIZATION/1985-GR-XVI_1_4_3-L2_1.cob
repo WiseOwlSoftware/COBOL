@@ -2,6 +2,7 @@
       *> id: 1985-GR-XVI_1_4_3-L2_1
       *> rules: [1985-GR-XVI.1.4.3-L2.1]
       *> accept: [85]
+      *> requires: [segment-numbers-removed-2002]
       *> source-format: fixed
       *>---
       *> §1985:XVI.1.4.3 GRL2.1 (ORGANIZATION). An output test: the

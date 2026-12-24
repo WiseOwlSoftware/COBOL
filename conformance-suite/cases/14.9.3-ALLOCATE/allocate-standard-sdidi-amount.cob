@@ -2,6 +2,7 @@
       *> id: allocate-standard-sdidi-amount
       *> rules: [GR-14.9.3.4-1, GR-14.9.3.4-5, 2014-GR-14.9.3.3-1]
       *> accept: [2002, 2014]
+      *> requires: [A.4.12, arithmetic-standard-2002]
       *> source-format: fixed
       *>---
       *> ALLOCATE arithmetic-expression-1 CHARACTERS under ARITHMETIC IS

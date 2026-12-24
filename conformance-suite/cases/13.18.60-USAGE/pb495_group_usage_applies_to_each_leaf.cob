@@ -4,6 +4,7 @@
 *>    GR-13.18.60.4-13, GR-13.18.60.4-21, 2014-SR-13.18.60.2-13,
 *>    2014-GR-13.18.60.3-1]
 *> accept: [2002, 2014]
+*> requires: [A.3-16, A.3-22]
 *> source-format: free
 *> portable: unverified
 *>---

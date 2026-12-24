@@ -2,6 +2,7 @@
       *> id: GR-8_4_3_14_4-2
       *> rules: [GR-8.4.3.14.4-2]
       *> accept: {from: 2023}
+      *> requires: [A.3-37, A.4.11]
       *> source-format: fixed
       *>---
       *> §2023:8.4.3.14.4 GR2 (LINAGE-COUNTER). An output test: the

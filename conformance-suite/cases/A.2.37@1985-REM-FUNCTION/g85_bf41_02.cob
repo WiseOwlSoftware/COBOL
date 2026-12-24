@@ -2,6 +2,7 @@
       *> id: g85_bf41_02
       *> rules: [1989-AR-A.2.37.3-2]
       *> accept: [85, 2002]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> §1989:A.2.37.3 AR2 - "The value of argument-2 must not be

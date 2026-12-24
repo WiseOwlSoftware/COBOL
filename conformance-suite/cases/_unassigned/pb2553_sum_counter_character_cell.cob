@@ -2,6 +2,7 @@
       *> id: pb2553_sum_counter_character_cell
       *> rules: []
       *> accept: [85, 2002]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *> portable: unverified
       *>---

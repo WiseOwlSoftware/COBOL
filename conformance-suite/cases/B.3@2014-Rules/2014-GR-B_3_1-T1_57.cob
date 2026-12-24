@@ -2,6 +2,7 @@
       *> id: 2014-GR-B_3_1-T1_57
       *> rules: [2014-GR-B.3.1-T1.57]
       *> accept: [2014]
+      *> requires: [A.4.6]
       *> source-format: fixed
       *> portable: unverified
       *>---

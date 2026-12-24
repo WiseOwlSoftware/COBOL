@@ -4,6 +4,7 @@
       *>    2014-DOC-A.1-47, 2014-DOC-A.1-69, 2014-GR-14.9.26.3-20,
       *>    GR-9.1.15-p4, 2014-GR-9.1.14-p4]
       *> accept: {from: 2002}
+      *> requires: [A.3-34, A.4.7]
       *> source-format: fixed
       *> portable: unverified
       *>---

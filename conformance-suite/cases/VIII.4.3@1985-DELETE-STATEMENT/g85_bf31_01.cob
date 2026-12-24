@@ -2,6 +2,7 @@
       *> id: g85_bf31_01
       *> rules: [1985-GR-VIII.4.3.4-4]
       *> accept: [85, 2002]
+      *> requires: [A.3-31, A.3-32]
       *> source-format: fixed
       *>---
       *> §1985:VIII.4.3.4 GR4 - after a successful DELETE the record

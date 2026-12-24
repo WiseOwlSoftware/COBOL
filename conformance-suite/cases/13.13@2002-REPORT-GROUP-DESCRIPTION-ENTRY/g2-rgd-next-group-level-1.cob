@@ -3,6 +3,7 @@
       *> rules: [2002-SR-13.13.2-6, 2014-SR-13.15.2-6,
       *>    2014-FMT-13.18.37.1]
       *> accept: [2002, 2014]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §2002:13.13.2 SR6 - "The NEXT GROUP clause may be specified

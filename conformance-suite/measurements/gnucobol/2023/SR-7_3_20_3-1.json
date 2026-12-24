@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: ignoring invalid directive: 'N' [-Wothers]", "cause": "gnucobol-nonconformance", "citation": "§2023:7.3.20.4 GR1"}
+{"verdict": "FAIL", "bucket": "compile: ignoring invalid directive: 'N' [-Wothers]", "cause": "gnucobol-edition-unclaimed", "citation": "§2023:7.3.20.4 GR1", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: ignoring invalid directive: 'N' [-Wothers]"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "compile: ignoring invalid directive: 'N' [-Wothers]"}}}

@@ -2,6 +2,7 @@
       *> id: pb5132_sort_files_on_one_reel_85
       *> rules: []
       *> accept: [85]
+      *> requires: [multiple-file-tape-removed-2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB5132 item 2 - the SORT side of the multiple file reel

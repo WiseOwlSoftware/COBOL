@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 14.6.9-Operations-on-dynamic-capacity-tables", "cause": "gnucobol-nonconformance", "citation": "§2023:14.6.9.2 GR2"}
+{"verdict": "NOT APPLICABLE", "versions": {"3.3-dev r5825": {"verdict": "NOT APPLICABLE"}, "4.0-early-dev r5825": {"verdict": "NOT APPLICABLE"}}}

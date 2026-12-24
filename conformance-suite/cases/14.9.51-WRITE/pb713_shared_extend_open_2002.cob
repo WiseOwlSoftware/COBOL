@@ -2,6 +2,7 @@
 *> id: pb713_shared_extend_open_2002
 *> rules: [GR-14.9.51.4-18, 2014-GR-14.9.47.3-18]
 *> accept: [2002, 2014]
+*> requires: [A.3-34, A.4.7]
 *> source-format: free
 *>---
        IDENTIFICATION DIVISION.

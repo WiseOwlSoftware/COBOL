@@ -2,6 +2,7 @@
       *> id: pb7693_file_status_based_null_address
       *> rules: [GR-13.18.5.4-2, GR-13.18.5.4-3, 2014-GR-13.18.5.3-3]
       *> accept: [2002, 2014]
+      *> requires: [A.4.12]
       *> source-format: fixed
       *> portable: unverified
       *>---

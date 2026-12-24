@@ -2,6 +2,7 @@
       *> id: g85_bf26_09-use-85
       *> rules: [1985-GR-XIII.4.8.4-5]
       *> accept: [85, 2002]
+      *> requires: [A.3-34, A.4.11]
       *> source-format: fixed
       *>---
       *> kb/Work PB6888. The portable form of g85_bf26_09, the EXTEND leg (c: OPEN EXTEND of the absent RPT-B, 35). §1985:XIII.4.8.4 GR5: the procedures of a USE statement "are executed

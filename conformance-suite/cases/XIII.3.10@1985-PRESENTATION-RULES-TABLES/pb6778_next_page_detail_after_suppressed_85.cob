@@ -2,6 +2,7 @@
       *> id: pb6778_next_page_detail_after_suppressed_85
       *> rules: [1985-GR-XIII.3.10.8-3]
       *> accept: [85]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> kb/Work PB6778 (the body-group sibling of its report-footing

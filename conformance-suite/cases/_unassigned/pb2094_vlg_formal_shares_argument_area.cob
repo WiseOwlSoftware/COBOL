@@ -2,6 +2,7 @@
 *> id: pb2094_vlg_formal_shares_argument_area
 *> rules: []
 *> accept: [2014]
+*> requires: [A.4.4, A.4.5]
 *> source-format: free
 *> portable: unverified
 *>---

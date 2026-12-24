@@ -3,6 +3,7 @@
       *> rules: [GR-14.9.16.4-3, 2014-GR-12.3.5.3-11, 2014-DOC-A.4.10-8,
       *>    2014-DOC-A.4.10-21, 2014-GR-14.9.15.3-3]
       *> accept: [85, 2002, 2014]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> kb/Work PB1131 - a CONTROL break is sensed by the program's own

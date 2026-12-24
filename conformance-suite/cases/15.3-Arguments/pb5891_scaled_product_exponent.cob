@@ -2,6 +2,7 @@
       *> id: pb5891_scaled_product_exponent
       *> rules: [AR-15.3-6]
       *> accept: {from: 85}
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> kb/Work PB5891 review R3-1 - an exponent that is a product

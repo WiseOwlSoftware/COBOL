@@ -2,6 +2,7 @@
       *> id: pb6744_sum_rolled_addend_other_report_native
       *> rules: [GR-11.9.5.2-4, 2014-FMT-13.18.38.1]
       *> accept: [2002, 2014]
+      *> requires: [A.3-22, A.4.11, arithmetic-standard-2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB6744 - a SUM clause whose rolled addend is an entry of

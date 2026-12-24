@@ -2,6 +2,7 @@
       *> id: pb7711_float_formal_underflow
       *> rules: [GR-14.2.3-9, GR-14.7.5-L3.5]
       *> accept: {from: 2014}
+      *> requires: [A.3-17, A.3-22, A.4.12]
       *> source-format: fixed
       *>---
       *> An argument BY CONTENT into a FLOAT-BINARY-32 formal parameter

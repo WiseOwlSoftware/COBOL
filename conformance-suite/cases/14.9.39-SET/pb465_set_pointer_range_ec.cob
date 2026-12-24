@@ -3,6 +3,7 @@
 *> rules: [GR-14.9.39.4-19, GR-14.9.39.4-20, DOC-A.1-216,
 *>    2014-DOC-A.1-198, 2014-GR-14.9.35.3-19, 2014-GR-14.9.35.3-20]
 *> accept: [2002, 2014]
+*> requires: [A.3-22, A.4.12]
 *> source-format: free
 *>---
       *> kb/Work PB465 - SET pointer UP/DOWN BY states TWO rules over one statement, and they are two rules

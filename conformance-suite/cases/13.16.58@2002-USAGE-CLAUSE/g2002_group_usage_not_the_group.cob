@@ -2,7 +2,7 @@
       *> id: g2002_group_usage_not_the_group
       *> rules: [2002-GR-13.16.58.3-1]
       *> accept: [2002]
-      *> requires: [communication-facility-removed-2014]
+      *> requires: [A.3-23, communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

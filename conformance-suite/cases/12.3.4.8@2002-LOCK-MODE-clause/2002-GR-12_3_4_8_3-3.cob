@@ -2,6 +2,7 @@
       *> id: 2002-GR-12_3_4_8_3-3
       *> rules: [2002-GR-12.3.4.8.3-3]
       *> accept: [2002]
+      *> requires: [A.3-32, A.3-35, A.4.7]
       *> source-format: fixed
       *>---
       *> §2002:12.3.4.8.3 GR3 (LOCK MODE clause). An output test: the

@@ -2,6 +2,7 @@
 *> id: pb3154_half_capacity_register_hides_symbolic
 *> rules: []
 *> accept: [2014]
+*> requires: [A.4.4]
 *> source-format: free
 *> portable: unverified
 *>---

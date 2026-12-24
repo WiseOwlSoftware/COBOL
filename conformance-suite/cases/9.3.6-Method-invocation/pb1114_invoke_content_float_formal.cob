@@ -2,6 +2,7 @@
 *> id: pb1114_invoke_content_float_formal
 *> rules: [GR-9.3.6-L3.4, GR-14.8.2.3.3-L2.2, 2014-GR-9.3.6-L3.4]
 *> accept: [2002, 2014]
+*> requires: [A.3-22]
 *> source-format: free
 *>---
       *> kb/Work PB1114 (the INVOKE channel of the CALL lane's defect) - ISO 14.8.2.3.3 2) a): "If the formal

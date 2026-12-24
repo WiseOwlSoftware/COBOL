@@ -2,6 +2,7 @@
       *> id: pb5385-debug-receiver-identified-at-store
       *> rules: [1985-GR-XV.3.2.4-14, 1985-GR-XV.3.2.4-24]
       *> accept: [85]
+      *> requires: [use-for-debugging-removed-2002]
       *> source-format: fixed
       *> portable: unverified
       *>---

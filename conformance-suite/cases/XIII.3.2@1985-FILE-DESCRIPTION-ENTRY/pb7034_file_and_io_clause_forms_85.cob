@@ -4,6 +4,7 @@
       *>     1985-FMT-XIII.2.4.2, 1985-FMT-XIII.4.2.2,
       *>     1985-FMT-XIII.4.5.2]
       *> accept: [85]
+      *> requires: [A.3-27, A.3-28, A.3-29, A.3-30, A.3-33, A.4.11, multiple-file-tape-removed-2002, padding-character-removed-2014]
       *> source-format: fixed
       *>---
       *> clause XIII.3.2.2 - the FD of a report file with BLOCK

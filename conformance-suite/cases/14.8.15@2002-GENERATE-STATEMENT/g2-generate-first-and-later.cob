@@ -7,6 +7,7 @@
       *>    2014-GR-14.9.15.3-4, 2014-GR-14.9.15.3-5,
       *>    2014-FMT-14.9.15.1]
       *> accept: [2002, 2014]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §2002:14.8.15.3 GR4 - the chronologically first GENERATE after

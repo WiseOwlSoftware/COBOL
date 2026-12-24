@@ -2,6 +2,7 @@
       *> id: 2002-RV-15_40-p2
       *> rules: [2002-RV-15.40-p2, 2014-RV-15.47-p2]
       *> accept: [2002, 2014]
+      *> requires: [A.4.9]
       *> source-format: fixed
       *> portable: unverified
       *>---

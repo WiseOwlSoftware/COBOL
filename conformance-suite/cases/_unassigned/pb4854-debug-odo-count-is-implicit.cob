@@ -2,6 +2,7 @@
       *> id: pb4854-debug-odo-count-is-implicit
       *> rules: []
       *> accept: [85]
+      *> requires: [use-for-debugging-removed-2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB4854. X3.23-1985 USE FOR DEBUGGING general rule 5: an

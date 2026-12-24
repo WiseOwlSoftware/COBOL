@@ -2,6 +2,7 @@
       *> id: pb1003_page_heading_after_report_heading_85
       *> rules: [1985-GR-XIII.3.10.7-2]
       *> accept: [85, 2002]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> kb/Work PB1003. The legal side of

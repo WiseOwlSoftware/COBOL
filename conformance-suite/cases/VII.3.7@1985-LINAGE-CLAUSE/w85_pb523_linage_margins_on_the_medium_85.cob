@@ -2,6 +2,7 @@
       *> id: w85_pb523_linage_margins_on_the_medium_85
       *> rules: [1985-GR-VII.3.7.4-1, 1985-GR-VII.3.7.4-10]
       *> accept: [85]
+      *> requires: [A.3-37]
       *> source-format: fixed
       *>---
       *> 85-only witness (kb/Work PB4696): the program and its

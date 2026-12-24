@@ -2,6 +2,7 @@
       *> id: pb5479_extend_report_file_on_multiple_file_reel_85
       *> rules: [1985-GR-XIII.2.4.4-1]
       *> accept: [85]
+      *> requires: [A.3-34, A.4.11, multiple-file-tape-removed-2002]
       *> source-format: fixed
       *>---
       *> §1985:XIII.4.5.3 SR1 admits the EXTEND phrase in the OPEN of a

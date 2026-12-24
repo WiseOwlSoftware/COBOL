@@ -2,6 +2,7 @@
       *> id: 1985-GR-IV_4_3-p1
       *> rules: [1985-GR-IV.4.3-p1, 1985-GR-IV.4.3.4-p1]
       *> accept: [85]
+      *> requires: [A.3-15, A.3-23]
       *> source-format: fixed
       *>---
       *> §1985:IV.4.3 p1; §1985:IV.4.3.4 p1 (LANGUAGE CONCEPTS). An

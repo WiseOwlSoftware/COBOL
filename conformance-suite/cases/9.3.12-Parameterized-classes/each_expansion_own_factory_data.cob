@@ -2,6 +2,7 @@
       *> id: each_expansion_own_factory_data
       *> rules: [GR-9.3.12-p3]
       *> accept: {from: 2023}
+      *> requires: [A.4.10]
       *> source-format: fixed
       *>---
       *> ISO/IEC 1989:2023 §2023:9.3.12 p3 (GR-9.3.12-p3): "When a class

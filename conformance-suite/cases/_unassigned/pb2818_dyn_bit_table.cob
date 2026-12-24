@@ -2,6 +2,7 @@
 *> id: pb2818_dyn_bit_table
 *> rules: [2014-DOC-A.1-53]
 *> accept: [2014]
+*> requires: [A.4.4, A.4.5]
 *> source-format: free
 *> portable: unverified
 *>---

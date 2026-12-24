@@ -2,6 +2,7 @@
       *> id: 2002-GR-13_7_4-p1
       *> rules: [2002-GR-13.7.4-p1, 2014-GR-13.8.4-p1]
       *> accept: [2002, 2014]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §2002:13.7.4 p1 (Report section). An output test: the program

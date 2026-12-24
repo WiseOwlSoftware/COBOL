@@ -2,6 +2,7 @@
       *> id: GR-14_6_9_2-1
       *> rules: [GR-14.6.9.2-1, 2014-GR-8.5.1.6.3.5.1-1]
       *> accept: {from: 2014}
+      *> requires: [A.4.4]
       *> source-format: fixed
       *>---
       *> §2023:14.6.9.2 GR1 (Operations on dynamic-capacity tables). An

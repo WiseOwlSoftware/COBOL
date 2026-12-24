@@ -2,6 +2,7 @@
 *> id: pb1226_constant_length_report_item
 *> rules: [SR-13.10.3-11, 2014-SR-13.10.2-11]
 *> accept: [2002, 2014]
+*> requires: [A.4.11]
 *> source-format: free
 *> portable: unverified
 *>---

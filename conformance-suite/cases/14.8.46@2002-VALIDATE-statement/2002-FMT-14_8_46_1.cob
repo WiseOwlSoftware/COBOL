@@ -2,6 +2,7 @@
       *> id: 2002-FMT-14_8_46_1
       *> rules: [2002-FMT-14.8.46.1, 2014-FMT-14.9.46.1]
       *> accept: [2002, 2014]
+      *> requires: [A.4.14]
       *> source-format: fixed
       *>---
       *> §2002:14.8.46.1 (VALIDATE statement). An output test: the

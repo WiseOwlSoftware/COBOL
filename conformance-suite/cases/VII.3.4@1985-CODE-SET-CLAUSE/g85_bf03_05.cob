@@ -2,6 +2,7 @@
       *> id: g85_bf03_05
       *> rules: [1985-GR-VII.3.4.4-1, 1985-GR-VII.3.4.4-2]
       *> accept: [85, 2002]
+      *> requires: [A.3-27, intrinsic-function-module]
       *> source-format: fixed
       *> portable: unverified
       *>---

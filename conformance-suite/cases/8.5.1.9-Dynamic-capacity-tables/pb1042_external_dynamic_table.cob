@@ -2,6 +2,7 @@
 *> id: pb1042_external_dynamic_table
 *> rules: [SR-8.5.1.9.1-3, 2014-GR-8.5.1.6.3.2-p1, 2014-AR-15.3-p3]
 *> accept: [2014]
+*> requires: [A.4.4]
 *> source-format: free
 *> portable: unverified
 *>---

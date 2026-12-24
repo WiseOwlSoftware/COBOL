@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: VI.6.2@1985-ARITHMETIC-EXPRESSIONS", "cause": "gnucobol-nonconformance", "citation": "§1985:VI.6.4.2 p2"}
+{"verdict": "FAIL", "bucket": "output: VI.6.2@1985-ARITHMETIC-EXPRESSIONS", "cause": "gnucobol-nonconformance", "citation": "§1985:VI.6.4.2 p2", "defects": ["PB3886"], "versions": {"3.3-dev r5825": {"verdict": "PASS"}, "4.0-early-dev r5825": {"verdict": "PASS"}}}

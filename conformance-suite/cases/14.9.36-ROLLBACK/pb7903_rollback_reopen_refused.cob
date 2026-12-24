@@ -2,7 +2,7 @@
 *> id: pb7903_rollback_reopen_refused
 *> rules: [GR-14.9.36.4-3, GR-9.1.15-p8, GR-9.1.13.1-p5, GR-12.4.5.3-3]
 *> accept: {from: 2023}
-*> requires: [A.3-6, A.3-32, A.4.3]
+*> requires: [A.3-6, A.3-32, A.4.3, A.4.7]
 *> source-format: free
 *>---
 *> kb/Work PB7903 - a file that cannot be opened again by a ROLLBACK (docs/conformance/5/A.4.3.md). A and C are open INPUT at the

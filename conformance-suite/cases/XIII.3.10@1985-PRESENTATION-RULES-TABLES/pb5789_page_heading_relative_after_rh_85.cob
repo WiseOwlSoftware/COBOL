@@ -3,6 +3,7 @@
       *> rules: [1985-GR-XIII.3.10.7-1, 1985-GR-XIII.3.10.7-3,
       *>    1985-GR-XIII.3.10.7-4, 1985-GR-XIII.3.10.7-p1]
       *> accept: [85]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> kb/Work PB5789. A relative page heading after a report heading

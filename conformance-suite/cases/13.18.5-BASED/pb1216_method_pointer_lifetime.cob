@@ -2,6 +2,7 @@
 *> id: pb1216_method_pointer_lifetime
 *> rules: [GR-13.18.5.4-4, 2014-GR-13.18.5.3-4]
 *> accept: [2002, 2014]
+*> requires: [A.4.12]
 *> source-format: free
 *>---
       *> kb/Work PB1216 - pointer lifetime for a METHOD: a method is a

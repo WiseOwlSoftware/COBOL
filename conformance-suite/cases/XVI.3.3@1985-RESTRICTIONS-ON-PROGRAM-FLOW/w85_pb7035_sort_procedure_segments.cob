@@ -3,6 +3,7 @@
       *> rules: [1985-SR-XVI.3.3.4-1, 1985-SR-XVI.3.3.4-2,
       *>    1985-SR-XVI.3.3.4-L2.1, 1985-SR-XVI.3.3.4-L2.2]
       *> accept: [85]
+      *> requires: [segment-numbers-removed-2002]
       *> source-format: fixed
       *>---
       *> 85-only witness (kb/Work PB7035): the four legal placements

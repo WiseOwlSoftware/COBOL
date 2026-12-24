@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: locale-format PICTURE is not implemented [-Wpending]", "cause": "gnucobol-nonconformance", "citation": "§2023:13.18.40.5 GR14"}
+{"verdict": "NOT APPLICABLE", "versions": {"3.3-dev r5825": {"verdict": "NOT APPLICABLE"}, "4.0-early-dev r5825": {"verdict": "NOT APPLICABLE"}}}

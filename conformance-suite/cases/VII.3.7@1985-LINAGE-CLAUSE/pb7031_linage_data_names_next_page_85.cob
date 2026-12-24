@@ -3,6 +3,7 @@
       *> rules: [1985-GR-VII.3.7.4-3, 1985-GR-VII.3.7.4-6,
       *>     1985-GR-VII.3.7.4-7, 1985-GR-VII.3.7.4-8]
       *> accept: [85, 2002]
+      *> requires: [A.3-37]
       *> source-format: fixed
       *>---
       *> §1985:VII.3.7.4 GR3, GR6, GR7, GR8 (THE LINAGE CLAUSE). The

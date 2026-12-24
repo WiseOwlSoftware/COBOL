@@ -2,6 +2,7 @@
       *> id: pb7914_strong_group_dynamic_table
       *> rules: [GR-8.8.4.2.12-p2, GR-8.8.4.2.1-12]
       *> accept: {from: 2014}
+      *> requires: [A.4.4, A.4.5]
       *> source-format: fixed
       *>---
       *> kb/Work PB7914. Two groups of one strong type that hold an

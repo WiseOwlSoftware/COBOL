@@ -2,6 +2,7 @@
       *> id: pb8140_integer_of_boolean_standard_arithmetic
       *> rules: [2002-RV-15.35.3-1, 2014-RV-15.41.3-1]
       *> accept: [2002, 2014]
+      *> requires: [arithmetic-standard-2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB8140 - under ARITHMETIC IS STANDARD the value of

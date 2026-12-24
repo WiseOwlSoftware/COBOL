@@ -3,6 +3,7 @@
 *> rules: [GR-7.3.14.4-1, 2014-GR-7.3.11.3-1, 2014-FMT-7.3.11.1,
 *>    2014-GR-7.3.11.3-4, 2014-GR-7.3.11.3-2]
 *> accept: {from: 2014}
+*> requires: [A.3-30]
 *> source-format: free
 *>---
 *> The FLAG-02 warning mechanism "flags the incompatibilities potentially affecting existing programs for the selected option"

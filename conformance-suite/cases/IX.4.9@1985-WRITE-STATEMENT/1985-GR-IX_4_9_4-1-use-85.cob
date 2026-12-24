@@ -2,6 +2,7 @@
       *> id: 1985-GR-IX_4_9_4-1-use-85
       *> rules: [1985-GR-IX.4.9.4-1]
       *> accept: [85]
+      *> requires: [A.3-32, A.3-34]
       *> source-format: fixed
       *>---
       *> §1985:IX.4.9.4 GR1: "must be open in the output, I-O, or

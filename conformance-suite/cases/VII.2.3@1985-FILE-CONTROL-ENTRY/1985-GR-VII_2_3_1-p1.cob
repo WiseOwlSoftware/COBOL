@@ -2,6 +2,7 @@
       *> id: 1985-GR-VII_2_3_1-p1
       *> rules: [1985-GR-VII.2.3.1-p1]
       *> accept: [85]
+      *> requires: [padding-character-removed-2014]
       *> source-format: fixed
       *>---
       *> §1985:VII.2.3.1 p1 (THE FILE CONTROL ENTRY). An output test:

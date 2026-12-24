@@ -2,6 +2,7 @@
       *> id: g2002_cd_record_binary_ranges-ws
       *> rules: [2002-GR-13.16.58.3-11, 2014-GR-13.18.60.3-11]
       *> accept: [2002, 2014]
+      *> requires: [A.3-16]
       *> source-format: fixed
       *>---
       *> Derived from g2002_cd_record_binary_ranges: its entries and

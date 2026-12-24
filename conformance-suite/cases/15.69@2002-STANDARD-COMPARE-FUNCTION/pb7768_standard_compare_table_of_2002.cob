@@ -2,6 +2,7 @@
       *> id: pb7768_standard_compare_table_of_2002
       *> rules: [2002-AR-15.69.2-4, 2002-RV-15.69.3-5]
       *> accept: [2002]
+      *> requires: [A.3-25]
       *> source-format: fixed
       *> portable: unverified
       *>---

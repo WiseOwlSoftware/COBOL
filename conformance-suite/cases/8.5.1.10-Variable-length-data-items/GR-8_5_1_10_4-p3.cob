@@ -2,6 +2,7 @@
       *> id: GR-8_5_1_10_4-p3
       *> rules: [GR-8.5.1.10.4-p3]
       *> accept: {from: 2014}
+      *> requires: [A.4.5]
       *> source-format: fixed
       *>---
       *> §2023:8.5.1.10.4. Truncation at the maximum length: MOVE, a function,

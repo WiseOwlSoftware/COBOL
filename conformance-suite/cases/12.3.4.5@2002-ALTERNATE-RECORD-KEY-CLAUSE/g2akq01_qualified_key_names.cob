@@ -2,6 +2,7 @@
       *> id: g2akq01_qualified_key_names
       *> rules: [2002-SR-12.3.4.5.2-1, 2002-SR-12.3.4.12.2-1]
       *> accept: [2002]
+      *> requires: [A.3-40]
       *> source-format: fixed
       *>---
       *> §2002:12.3.4.5.2 SR1 - "Data-name-1 and data-name-2 may be

@@ -4,6 +4,7 @@
       *>    2002-GR-13.16.32.3-3, 2002-SR-8.4.1.2.2-5,
       *>    2002-FMT-13.3.4.1]
       *> accept: [2002]
+      *> requires: [A.3-37]
       *> source-format: fixed
       *>---
       *> kb/Work PB5658 - at COBOL-2002 the LINAGE clause's data-names

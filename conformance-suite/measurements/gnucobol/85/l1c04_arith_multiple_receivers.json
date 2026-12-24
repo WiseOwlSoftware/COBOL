@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 14.7.7-Arithmetic-statements", "cause": "gnucobol-nonconformance", "citation": "§1985:VI.6.4.6 GR2"}
+{"verdict": "FAIL", "bucket": "output: 14.7.7-Arithmetic-statements", "cause": "gnucobol-nonconformance", "citation": "§1985:VI.6.4.6 GR2", "defects": ["PB8611"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.7.7-Arithmetic-statements"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.7.7-Arithmetic-statements"}}}

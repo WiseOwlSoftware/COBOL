@@ -2,6 +2,7 @@
 *> id: pb2964_length_bit_variable_group
 *> rules: [2014-DOC-A.1-53, 2014-RV-15.46.3-7]
 *> accept: [2014]
+*> requires: [A.4.4, A.4.5]
 *> source-format: free
 *> portable: unverified
 *>---

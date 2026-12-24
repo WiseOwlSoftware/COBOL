@@ -2,6 +2,7 @@
       *> id: report_group_placed_whole
       *> rules: [GR-13.8.5-p1]
       *> accept: {from: 2023}
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> ISO/IEC 1989:2023 §2023:13.8.5 p1 (GR-13.8.5-p1): "A report

@@ -2,6 +2,7 @@
 *> id: pb637_annuity_total_periods
 *> rules: [AR-15.9.3-3, RV-15.9.4-1]
 *> accept: [2014]
+*> requires: [A.3-3, A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---

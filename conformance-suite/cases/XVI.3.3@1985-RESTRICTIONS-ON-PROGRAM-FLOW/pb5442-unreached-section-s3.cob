@@ -2,6 +2,7 @@
       *> id: pb5442-unreached-section-s3
       *> rules: [1985-SR-XVI.3.3.2-L2.2]
       *> accept: [85]
+      *> requires: [segment-numbers-removed-2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB5442 - the range of a PERFORM "includes all statements

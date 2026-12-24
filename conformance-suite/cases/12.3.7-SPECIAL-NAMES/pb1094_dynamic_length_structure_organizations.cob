@@ -2,6 +2,7 @@
       *> id: pb1094_dynamic_length_structure_organizations
       *> rules: [GR-12.3.7.4-19]
       *> accept: [2014]
+      *> requires: [A.3-31, A.3-32, A.3-35, A.4.5]
       *> source-format: fixed
       *> portable: unverified
       *>---

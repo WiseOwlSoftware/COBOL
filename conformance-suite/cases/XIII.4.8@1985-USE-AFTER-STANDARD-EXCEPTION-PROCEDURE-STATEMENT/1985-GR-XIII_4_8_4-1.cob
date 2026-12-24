@@ -2,6 +2,7 @@
       *> id: 1985-GR-XIII_4_8_4-1
       *> rules: [1985-GR-XIII.4.8.4-1]
       *> accept: [85, 2002]
+      *> requires: [A.3-34, A.4.11]
       *> source-format: fixed
       *>---
       *> §1985:XIII.4.8.4 GR1 (THE USE AFTER STANDARD EXCEPTION

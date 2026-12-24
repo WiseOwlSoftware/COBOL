@@ -2,6 +2,7 @@
       *> id: pb5070_padding_constant_name_2002
       *> rules: []
       *> accept: [2002]
+      *> requires: [padding-character-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

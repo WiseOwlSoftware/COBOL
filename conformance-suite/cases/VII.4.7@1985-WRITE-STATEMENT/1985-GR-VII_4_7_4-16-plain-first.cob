@@ -2,6 +2,7 @@
       *> id: 1985-GR-VII_4_7_4-16-plain-first
       *> rules: [1985-GR-VII.4.7.4-16]
       *> accept: [85]
+      *> requires: [A.3-37]
       *> source-format: fixed
       *>---
       *> §1985:VII.4.7.4 GR16: a WRITE without the ADVANCING phrase

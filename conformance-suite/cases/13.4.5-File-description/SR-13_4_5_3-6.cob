@@ -2,6 +2,7 @@
       *> id: SR-13_4_5_3-6
       *> rules: [SR-13.4.5.3-6]
       *> accept: {from: 2023}
+      *> requires: [A.4.8]
       *> source-format: fixed
       *>---
       *> §2023:13.4.5.3 SR6 (File description entry). An output test:

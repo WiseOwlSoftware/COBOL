@@ -24,6 +24,7 @@
       *>    SR-8.10-T3.9, SR-8.10-T3.10, SR-8.10-T3.13, SR-8.10-T3.15,
       *>    SR-8.10-T3.29, SR-8.10-T4.3]
       *> accept: {from: 2023}
+      *> requires: [A.3-2, A.3-3, A.3-12, A.3-13]
       *> source-format: fixed
       *> portable: unverified
       *>---

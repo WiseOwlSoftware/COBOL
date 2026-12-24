@@ -2,6 +2,7 @@
 *> id: pb546_group_into_national_dynamic
 *> rules: [GR-13.18.60.4-8]
 *> accept: [2014]
+*> requires: [A.4.5]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -2,6 +2,7 @@
       *> id: 1985-FMT-VII_4_2_2
       *> rules: [1985-FMT-VII.4.2.2]
       *> accept: [85]
+      *> requires: [A.3-28, A.3-29, A.3-30]
       *> source-format: fixed
       *> portable: unverified
       *>---

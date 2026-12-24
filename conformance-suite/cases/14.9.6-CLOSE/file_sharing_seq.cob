@@ -6,7 +6,7 @@
 *>    2002-DOC-B.3-28, 2014-GR-14.9.29.3-12, 2014-FMT-14.9.43.1,
 *>    2014-GR-9.1.15-p4]
 *> accept: [2002, 2014]
-*> requires: [A.4.7]
+*> requires: [A.3-32, A.3-34, A.3-35, A.4.7]
 *> source-format: free
 *> portable: unverified
 *>---

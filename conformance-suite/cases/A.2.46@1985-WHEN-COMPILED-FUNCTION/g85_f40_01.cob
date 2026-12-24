@@ -2,6 +2,7 @@
       *> id: g85_f40_01
       *> rules: [1989-RV-A.2.46.3-1]
       *> accept: [85, 2002]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> §1989:A.2.46.3 RV1 - the 21 character positions of

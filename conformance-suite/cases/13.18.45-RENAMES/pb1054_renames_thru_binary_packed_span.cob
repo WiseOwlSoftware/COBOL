@@ -2,6 +2,7 @@
       *> id: pb1054_renames_thru_binary_packed_span
       *> rules: [GR-13.18.45.4-2, 1985-GR-VI.5.11.4-1]
       *> accept: [85, 2002]
+      *> requires: [A.3-15, A.3-23]
       *> source-format: fixed
       *> portable: unverified
       *>---

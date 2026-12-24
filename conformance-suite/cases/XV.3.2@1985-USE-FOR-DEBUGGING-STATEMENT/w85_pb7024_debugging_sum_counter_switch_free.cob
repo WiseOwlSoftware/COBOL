@@ -2,6 +2,7 @@
       *> id: w85_pb7024_debugging_sum_counter_switch_free
       *> rules: [1985-SR-XV.3.2.3-9]
       *> accept: [85]
+      *> requires: [A.4.11, use-for-debugging-removed-2002]
       *> source-format: fixed
       *>---
       *> 85-only portable witness (kb/Work PB7024): the one Report

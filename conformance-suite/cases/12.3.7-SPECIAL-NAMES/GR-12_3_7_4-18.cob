@@ -4,6 +4,7 @@
       *>    SR-8.10-T3.14, SR-8.10-T3.22, SR-8.10-T3.15,
       *>    2014-GR-12.3.6.3-18, 2014-FMT-13.18.19.1]
       *> accept: {from: 2014}
+      *> requires: [A.4.5]
       *> source-format: fixed
       *>---
       *> §2023:12.3.7.4 GR18 (SPECIAL-NAMES paragraph). An output test:

@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: duplicate LOCK clause", "cause": "non-portable-test"}
+{"verdict": "FAIL", "bucket": "compile: duplicate LOCK clause", "cause": "gnucobol-nonconformance", "citation": "§2002:12.3.4.8.1", "defects": ["PB9007"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: duplicate LOCK clause"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "compile: duplicate LOCK clause"}}}
