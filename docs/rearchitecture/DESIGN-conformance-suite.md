@@ -587,7 +587,7 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   | `SUITE-OTHER-LC-TIME` | the same for a locale that writes the date 2002-12-31 (LOCALE-DATE) and the time 13:45:07 (LOCALE-TIME, LOCALE-TIME-FROM-SECONDS) in another way than `SUITE-LOCALE`'s |
   | `SUITE-OTHER-LC-COLLATE` | the same for a locale that puts the letters i and I in the other order than `SUITE-LOCALE`'s, and gives a single space another place than no character (LOCALE-COMPARE) |
   | `SUITE-OTHER-LC-CTYPE` | the same for a locale that maps the basic letters in another way than `SUITE-LOCALE`'s, both in UPPER-CASE and in LOWER-CASE |
-  | `SUITE-OTHER-LC-MONETARY` | the same for a locale that edits the amount 12 by the picture `$Z9` in another way than `SUITE-LOCALE`'s, and gives TEST-NUMVAL-C another result for `1,234.50` |
+  | `SUITE-OTHER-LC-MONETARY` | the same for a locale that edits the amount 12 by the picture `$Z9` in another way than `SUITE-LOCALE`'s, and gives TEST-NUMVAL-C another result for `1,234.50`, for the two have other separators; each has a decimal separator |
   | `SUITE-LOCALE-NAME` | an external-locale-name (a word) of the locale `SUITE-LOCALE` gives |
   | `SUITE-LOCALE-MISSING` | a literal the LOCALE clause accepts though no locale of it is available when the program runs |
   | `SUITE-ORDER-TABLE` | a literal the ORDER TABLE clause accepts, of an ordering table available when the program runs |

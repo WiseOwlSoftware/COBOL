@@ -1,22 +1,32 @@
-*>--- conformance-case
-*> id: pb859-occurs-zero-times
-*> rules: [SR-5.5-1, 2014-SR-5.5-1]
-*> source-format: free
-*> portable: unverified
-*>---
-      *> ISO/IEC 1989:2023 §2023:5.5 SR1: "When the term 'integer-n' (n = 1, 2, ...) is used in a general format and
-      *> associated rules, it refers to a fixed-point integer literal that shall be unsigned and nonzero unless
-      *> otherwise specified in the associated rules." OCCURS Format 1's lone integer-2 has no rule that
-      *> otherwise-specifies (§2023:13.18.38.3 SR16 permits zero only for integer-1 of integer-1 TO integer-2), so a
-      *> zero is refused by the one integer-n screen, COBOL2386 (kb/Work PB859). It used to be accepted,
-      *> lowered, and reported by Roslyn as CS0029 in generated C#. §2023:5.5's rule and the OCCURS format are the
-      *> same at every edition, so every edition rejects.
+      *>--- conformance-case
+      *> id: pb859-occurs-zero-times
+      *> rules: [SR-5.5-1, 2014-SR-5.5-1]
+      *> flag: {kind: syntax, at: {from: 85}}
+      *> control: integers_in_occurs_and_perform
+      *> source-format: fixed
+      *>---
+      *> §2023:5.5 SR1: integer-n "refers to a fixed-point integer
+      *> literal that shall be unsigned and nonzero unless otherwise
+      *> specified in the associated rules". The rules of the OCCURS
+      *> clause of a fixed table do not allow zero. The literal on the
+      *> marked line is zero.
+      *> Fails if the marked line is accepted in silence.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. W56IZNEG.
+       PROGRAM-ID. INTEGERS.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01  T.
-           05 E               PIC X OCCURS 0 TIMES.
+       01 T.
+<<        05 E PIC X OCCURS 0 TIMES.
+       01 X PIC 9V9 VALUE 1.2.
+       01 Y PIC 9 VALUE 3.
+       01 CNT PIC 99 VALUE 0.
        PROCEDURE DIVISION.
-           DISPLAY "UNREACHED"
+       MAIN-P.
+           MOVE "A" TO E (1).
+           MOVE "B" TO E (2).
+           PERFORM COUNT-IT Y TIMES.
+           DISPLAY T.
+           IF CNT = 3 DISPLAY "THREE".
            STOP RUN.
+       COUNT-IT.
+           ADD 1 TO CNT.

@@ -1,21 +1,16 @@
       *>--- conformance-case
       *> id: suite14_copy_text_with_a_listing_directive
-      *> rules: [GR-7.2.3.4-5, 2002-GR-7.1.2.3-5, 2014-GR-7.2.2.3-5]
+      *> rules: [FMT-7.2.3.2, 2002-FMT-7.1.2.1, 2014-FMT-7.2.2.1]
       *> accept: {from: 2002}
       *> files: [LSTOFFA.cpy, LSTONB.cpy]
       *> source-format: fixed
       *>---
-      *> §2014:7.2.2.3 GR5: "At the completion of copying the library
-      *> text into the compilation group, the LISTING directive that
-      *> is in effect for the COPY statement itself is considered to
-      *> be in effect, regardless of any LISTING directives in the
-      *> library text."
-      *> Whether there is a source listing at all is the implementor's
-      *> (§2014:7.3.16.2 GR1), so no program can show what is listed.
-      *> The library texts hold the directive opposite to the one in
-      *> effect for each COPY statement; each is accepted there, and
-      *> the text copied and the lines after the COPY statement are
-      *> compiled as if there were no directive.
+      *> §2014:7.2.2.1, §2002:7.1.2.1 and §2023:7.2.3.2: COPY of a text
+      *> that itself holds a LISTING directive, the opposite of the one
+      *> in effect for the COPY statement. Which lines are listed
+      *> afterwards (§2014:7.2.2.3 GR5) no program can show.
+      *> Fails if the directive is refused in library text, or if the
+      *> text copied or the lines after the COPY statement are left out.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S14CPLST.
        DATA DIVISION.

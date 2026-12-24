@@ -1,7 +1,6 @@
       *>--- conformance-case
       *> id: suite23_listing_leaves_the_program_whole
-      *> rules: [FMT-7.3.18.2, GR-7.3.18.3-1, GR-7.3.18.3-4,
-      *>    GR-7.3.18.3-5]
+      *> rules: [FMT-7.3.18.2, GR-7.3.18.3-1]
       *> accept: {from: 2023}
       *> source-format: fixed
       *>---

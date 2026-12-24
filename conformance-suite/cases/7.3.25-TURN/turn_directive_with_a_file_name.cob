@@ -1,0 +1,20 @@
+      *>--- conformance-case
+      *> id: turn_directive_with_a_file_name
+      *> rules: [SR-7.3.25.3-4, 2014-SR-7.3.20.2-5, 2002-SR-7.2.19.2-5,
+      *>    SR-7.3.25.3-3, 2014-SR-7.3.20.2-4, 2002-SR-7.2.19.2-4]
+      *> accept: {from: 2002}
+      *> requires: [A.3-46]
+      *> source-format: fixed
+      *>---
+      *> §2023:7.3.25.3 SR2 to SR4 (§2014:7.3.20.2, §2002:7.2.19.2):
+      *> file-names follow an exception-name of input-output, none
+      *> twice. That they are used is not verified.
+      *> The control of turn-file-name-after-another-exception-name,
+      *> turn-one-file-name-twice.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TURNFILE.
+       PROCEDURE DIVISION.
+       MAIN-P.
+       >>TURN EC-I-O F1 F2 CHECKING ON
+           DISPLAY "DONE"
+           STOP RUN.
