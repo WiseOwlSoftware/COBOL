@@ -2331,3 +2331,11 @@ WiseOwl.Cobol.Runtime.SliceMeasure.MaximumExtent = 2 -> WiseOwl.Cobol.Runtime.Sl
 WiseOwl.Cobol.Runtime.SliceMeasure.None = 0 -> WiseOwl.Cobol.Runtime.SliceMeasure
 static WiseOwl.Cobol.Runtime.CobolFloat.OperandChecked(WiseOwl.Cobol.Runtime.CobolDec value, WiseOwl.Cobol.Runtime.SizeChecks taken) -> double
 static WiseOwl.Cobol.Runtime.CobolFloat.OperandChecked(WiseOwl.Cobol.Runtime.CobolExact value, WiseOwl.Cobol.Runtime.SizeChecks taken) -> double
+static WiseOwl.Cobol.Runtime.CobolFloat.Multiply(WiseOwl.Cobol.Runtime.CobolExact a, WiseOwl.Cobol.Runtime.CobolExact b, WiseOwl.Cobol.Runtime.SizeChecks taken) -> double
+static WiseOwl.Cobol.Runtime.CobolFloat.Multiply(double a, WiseOwl.Cobol.Runtime.CobolExact b, WiseOwl.Cobol.Runtime.SizeChecks taken) -> double
+static WiseOwl.Cobol.Runtime.CobolFloat.Multiply(WiseOwl.Cobol.Runtime.CobolExact a, double b, WiseOwl.Cobol.Runtime.SizeChecks taken) -> double
+static WiseOwl.Cobol.Runtime.CobolFloat.Divide(WiseOwl.Cobol.Runtime.CobolExact a, WiseOwl.Cobol.Runtime.CobolExact b, WiseOwl.Cobol.Runtime.SizeChecks taken) -> double
+static WiseOwl.Cobol.Runtime.CobolFloat.Divide(double a, WiseOwl.Cobol.Runtime.CobolExact b, WiseOwl.Cobol.Runtime.SizeChecks taken) -> double
+static WiseOwl.Cobol.Runtime.CobolFloat.Divide(WiseOwl.Cobol.Runtime.CobolExact a, double b, WiseOwl.Cobol.Runtime.SizeChecks taken) -> double
+static WiseOwl.Cobol.Runtime.CobolPower.Binary64(WiseOwl.Cobol.Runtime.CobolExact b, double e, WiseOwl.Cobol.Runtime.SizeChecks taken) -> double
+static WiseOwl.Cobol.Runtime.CobolPower.Binary64(WiseOwl.Cobol.Runtime.CobolExact b, WiseOwl.Cobol.Runtime.CobolExact exponent, WiseOwl.Cobol.Runtime.SizeChecks taken) -> double
