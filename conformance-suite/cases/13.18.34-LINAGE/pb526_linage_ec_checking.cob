@@ -6,6 +6,7 @@
 *> accept: {from: 2002}
 *> requires: [A.3-46, A.4.11, A.4.12]
 *> source-format: free
+*> portable: unverified
 *>---
       *> ISO §2023:13.18.34.4 GR6b 2 with CHECKING FOR EC-I-O-LINAGE ENABLED
       *> — the half of kb/Work PB526 that the format-1 twin

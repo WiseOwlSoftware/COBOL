@@ -2,6 +2,7 @@
       *> id: suite14_flag_native_arithmetic_contained_program
       *> rules: [2014-GR-7.3.13.3-1, 2002-GR-7.2.12.3-1]
       *> accept: [2002, 2014]
+      *> requires: [2002-B.3-4, 2014-A.3-10, 2014-A.4.2]
       *> source-format: fixed
       *>---
       *> §2014:7.3.13.3 GR1: "when ARITHMETIC IS STANDARD has been

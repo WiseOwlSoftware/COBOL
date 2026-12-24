@@ -5,6 +5,7 @@
       *>    every file control entry of an external file connector shall
       *>    have, a requirement on the source text"}
       *> control: suite14_external_file_same_entries
+      *> requires: [A.4.7]
       *> source-format: fixed
       *>---
       *> §2014:12.4.4.3 GR1: "The same specification of COLLATING

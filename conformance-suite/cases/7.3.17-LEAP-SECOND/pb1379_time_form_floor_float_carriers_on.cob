@@ -4,7 +4,7 @@
 *>    2014-AR-15.50.2-1]
 *> accept: {from: 2014}
 *> portable: unverified
-*> requires: [A.4.9, A.4.12]
+*> requires: [A.3-22, A.4.9, A.4.12]
 *> source-format: free
 *>---
        >>LEAP-SECOND ON

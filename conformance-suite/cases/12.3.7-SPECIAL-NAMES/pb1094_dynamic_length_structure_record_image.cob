@@ -7,6 +7,7 @@
       *> accept: {from: 2014}
       *> requires: [A.4.5]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> kb/Work PB1094 - the DYNAMIC LENGTH STRUCTURE of a
       *> dynamic-length item is the item's physical form in the record a

@@ -2,7 +2,7 @@
 *> id: pb7903_rollback_open_state_of_several_files
 *> rules: [GR-14.9.36.4-3, GR-9.1.15-p8, GR-14.9.36.4-4]
 *> accept: {from: 2023}
-*> requires: [A.3-6, A.3-32, A.4.3, A.4.7]
+*> requires: [A.3-6, A.4.3, A.4.7]
 *> source-format: free
 *>---
 *> kb/Work PB7903 - which files a ROLLBACK opens and closes (ISO 14.9.36.4 GR3, "All files and data-items referenced in active

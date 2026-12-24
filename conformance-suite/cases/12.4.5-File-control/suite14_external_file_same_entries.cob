@@ -2,6 +2,7 @@
       *> id: suite14_external_file_same_entries
       *> rules: [GR-12.4.5.3-1, 2014-GR-12.4.4.3-1, 2002-GR-12.3.4.3-1]
       *> accept: {from: 2002}
+      *> requires: [A.4.7]
       *> source-format: fixed
       *>---
       *> §2014:12.4.4.3 GR1: "all file control entries in the run unit

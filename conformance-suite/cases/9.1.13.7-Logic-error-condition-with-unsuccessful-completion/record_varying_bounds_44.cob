@@ -3,7 +3,7 @@
 *> rules: [GR-9.1.13.7-4, GR-14.9.35.4-20, GR-14.9.51.4-14, 2014-GR-9.1.12.6-4, 2014-GR-14.9.33.3-19,
 *>    2014-GR-14.9.47.3-15, 2002-GR-9.1.12.6-4, 2002-GR-14.8.33.3-19, 2002-GR-14.8.47.3-14]
 *> accept: {from: 2002}
-*> requires: [A.4.12]
+*> requires: [A.3-32, A.3-35, A.4.12]
 *> source-format: free
 *>---
 *> §2014:9.1.12.6 GR4a: 44 when "an attempt is made to write or rewrite a record that is larger than the largest or smaller

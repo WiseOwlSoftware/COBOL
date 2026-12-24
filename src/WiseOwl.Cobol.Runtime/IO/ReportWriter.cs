@@ -231,8 +231,34 @@ public sealed class ReportGroup(ReportGroupKind kind, string name, int controlLe
     /// <summary>Take this presentation's snapshot (ISO §2023:13.18.41.4 GR2 / §2023:13.18.38.4 GR13).</summary>
     internal void SnapshotPresence() => _presenceProbe?.Invoke(_presence);
 
-    /// <summary>Slot <paramref name="slot"/> of the current snapshot; −1 is the unconditional slot.</summary>
-    internal bool IsPresent(int slot) => slot < 0 || _presence[slot];
+    /// <summary>Which slots belong to an entry a GROUP INDICATE clause gates, null when the group has none.</summary>
+    private bool[]? _indicated;
+
+    /// <summary>Mark the slots whose entries carry a GROUP INDICATE clause: the clause "has the same effect as a PRESENT WHEN clause"
+    /// (ISO §2023:13.18.28.4 GR1), and its condition is this group's <see cref="GroupIndicatePending"/>, which the generated probe does not
+    /// know. Called after <see cref="SetPresence"/>.</summary>
+    [GeneratedCodeCallable]
+    public void SetGroupIndicated(int[] slots)
+    {
+        _indicated = new bool[_presence.Length];
+        foreach (int slot in slots) _indicated[slot] = true;
+    }
+
+    /// <summary>Whether the entry of slot <paramref name="slot"/> is present as the group stands; −1 is the unconditional slot. The snapshot
+    /// holds for the whole presentation. The GROUP INDICATE condition is read as it stands, because a page advance the group's own page-fit test takes
+    /// makes it true (§2023:13.18.28.4 GR1 b).</summary>
+    internal bool IsPresent(int slot) => IsPresent(slot, GroupIndicatePending);
+
+    /// <summary>The same with the GROUP INDICATE condition the caller gives (<see cref="ReportGroupPresentation.IndicatedWhenPrinted"/>).</summary>
+    internal bool IsPresent(int slot, bool indicated) => slot < 0 || _presence[slot] && (indicated || _indicated is not { } marked || !marked[slot]);
+
+    /// <summary>The index of the first line present as the group stands, −1 when there is none.</summary>
+    internal int FirstPresentLine()
+    {
+        for (int i = 0; i < Lines.Length; i++)
+            if (IsPresent(Lines[i].PresentSlot)) return i;
+        return -1;
+    }
 }
 
 /// <summary>
@@ -335,11 +361,6 @@ public sealed class CobolReport
     /// <see cref="ReportGroupPresentation.IsPresent"/>).</summary>
     [GeneratedCodeCallable]
     public bool IsPresent(int group, int slot) => _presentation.IsPresent(group, slot);
-
-    /// <summary>The ISO §2023:13.18.28.4 GR1 condition of the report group whose lines are being composed, read by a
-    /// GROUP INDICATE printable item's generated compose — <see cref="ReportGroupPresentation.GroupIndicatePresent"/>.</summary>
-    [GeneratedCodeCallable]
-    public bool GroupIndicatePresent => _presentation.GroupIndicatePresent;
 
     /// <summary>The SUPPRESS statement (ISO §2023:14.9.45) of the USE BEFORE REPORTING procedure for the group whose
     /// <see cref="ReportGroup.Index"/> is <paramref name="groupIndex"/> — <see cref="ReportGroupPresentation.SuppressPrinting"/>.</summary>
@@ -689,17 +710,15 @@ public sealed class CobolReport
             // except that no detail is printed": the sole detail is PROCESSED (§2023:14.9.49.4 GR9 runs its USE BEFORE
             // REPORTING procedure "on each occasion that the named report group is processed"; §1985:XIII.3.20.4 GR11b
             // runs it, and GR11 d) ends the processing there), so it takes the one group prologue — its own sum
-            // additions, the declarative, its end-of-group reset — and no presentation. It leaves the GROUP INDICATE
-            // occasion owed: §1985:XIII.3.13.4 GR1 keys it to a presentation, and §2023:13.18.28.4 GR1 to the occasion
-            // "that a GENERATE is issued for the current detail group", which the report-name form is not.
+            // additions, the declarative, its end-of-group reset — and no presentation.
             _presentation.ProcessWithoutPrinting(detail);
-            return;
         }
         // GR4d / GR5b: the specified detail.
-        bool presented = _presentation.PresentBody(detail);
+        bool presented = printDetail && _presentation.PresentBody(detail);
         // §2023:13.18.28.4 GR1 — this GENERATE WAS the "first occasion that a GENERATE is issued for the current
         // detail group" since the last event, whether or not the group printed: a SUPPRESS (§2023:14.9.45) or an
-        // all-absent PRESENT WHEN leaves the GENERATE issued all the same. Consumed only AFTER the
+        // all-absent PRESENT WHEN leaves the GENERATE issued all the same, and so does the report-name form, whose processing is the
+        // data-name form's (§2023:14.9.16.4 GR2), so that a sum of indicated items has one value in both. Consumed only AFTER the
         // presentation, because the page advance of this group's own page-fit test (§2023:13.18.35.4 GR4) is an
         // event b) that precedes its lines and must re-arm the condition they read. §1985:XIII.3.13.4 GR1 keys it to the
         // first PRESENTATION of the group, so at --std 85 a group that did not present leaves it owed

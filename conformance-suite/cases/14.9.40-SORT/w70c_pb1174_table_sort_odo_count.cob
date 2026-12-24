@@ -5,6 +5,7 @@
 *> accept: [2002, 2014]
 *> requires: [2014-A.3-40, 2014-A.4.11]
 *> source-format: free
+*> portable: unverified
 *>---
       *> kb/Work PB1174 — THE FORMAT-2 TABLE SORT SORTS THE TABLE'S CURRENT OCCURRENCES, NOT ITS PHYSICAL ARRAY.
       *>

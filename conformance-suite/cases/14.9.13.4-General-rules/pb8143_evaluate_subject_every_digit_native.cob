@@ -3,6 +3,7 @@
       *> rules: [GR-14.9.13.4-3, GR-14.9.13.4-4, DOC-A.1-123]
       *> accept: {from: 2002}
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> kb/Work PB8143 - EVALUATE assigns the subject its value at the
       *> beginning of the statement, "a numeric value according to the

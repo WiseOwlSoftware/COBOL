@@ -4,6 +4,7 @@
       *>    SR-8.8.4.2.5-p1]
       *> flag: {kind: syntax, at: {from: 2002}}
       *> control: suite14_integer_comparison_control
+      *> requires: [A.3-15]
       *> source-format: fixed
       *>---
       *> §2014:8.8.4.1.1.4 (§2002:8.8.4.1.1.4, §2023:8.8.4.2.5): "The

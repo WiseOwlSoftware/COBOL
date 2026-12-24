@@ -3,7 +3,6 @@
       *> rules: [GR-8.4.3.12.4-1, GR-8.4.3.12.4-2,
       *>    2014-GR-8.4.2.12.3-1, 2014-GR-8.4.2.12.3-2]
       *> accept: {from: 2014}
-      *> requires: [A.4.12]
       *> source-format: fixed
       *>---
       *> ISO/IEC 1989:2023 §2023:8.4.3.12.4 GR1 (the same at

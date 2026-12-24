@@ -10,7 +10,7 @@
 *>    2014-RV-15.79.3-1, 2014-RV-15.79.3-6, 2014-RV-15.79.3-7,
 *>    2014-RV-15.79.3-4, 2014-FMT-15.79.1]
 *> accept: [2002, 2014]
-*> requires: [2002-B.3-8, 2014-A.3-19]
+*> requires: [2002-B.3-8, 2014-A.3-19, 2014-A.4.8]
 *> source-format: free
 *>---
       *> ISO 15.85 STANDARD-COMPARE + the SPECIAL-NAMES ORDER TABLE clause (12.3.7.2) — increment T7 of

@@ -5,6 +5,7 @@
       *> accept: {from: 2002}
       *> requires: [A.3-23, A.3-46, A.4.14]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> ISO §2023:13.18.60.4 GR3: the rules for checking content against
       *> the USAGE clause are implementor-defined. WiseOwl's (DOC-A.1-86):

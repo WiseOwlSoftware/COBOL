@@ -5,6 +5,7 @@
 *> accept: {from: 2014}
 *> requires: [A.3-32, A.3-35, A.4.5]
 *> source-format: free
+*> portable: unverified
 *>---
       *> ISO 1989:2023 §2023:14.9.51.4 GR4 (WRITE), §2023:14.9.35.4 GR6 (REWRITE), §2023:14.9.32.4 GR3 (RELEASE) - SAME RECORD AREA.
       *> The three statements say nearly the same thing: the logical record released "is no longer available in the record area unless"

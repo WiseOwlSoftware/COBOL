@@ -3,7 +3,7 @@
 *> rules: [GR-14.9.13.4-3, GR-14.9.13.4-4, GR-8.4.3.2.4-2,
 *>    2014-GR-14.9.12.3-3, 2014-GR-14.9.12.3-4, 2014-GR-8.4.2.2.3-2]
 *> accept: {from: 2014}
-*> requires: [A.3-3, A.3-16]
+*> requires: [A.3-3]
 *> source-format: free
 *>---
 *> §2023:14.9.13.4 GR3 c) (§2014:14.9.12.3 GR3 c): "Any selection subject specified by arithmetic-expression-1 is assigned a numeric

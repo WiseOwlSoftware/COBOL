@@ -4,6 +4,7 @@
 *>    2014-GR-13.18.14.3-8]
 *> accept: {from: 2014}
 *> output-file: {name: pb4557.txt, expected: pb4557_column_absolute_and_relative_file.txt}
+*> requires: [A.4.11]
 *> source-format: free
 *> portable: unverified
 *>---

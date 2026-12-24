@@ -3,7 +3,7 @@
       *> rules: [SR-13.18.34.3-1, 2014-SR-13.18.34.2-1]
       *> flag: {kind: syntax, at: {from: 2014}}
       *> control: suite14_linage_four_data_names
-      *> requires: [A.3-37]
+      *> requires: [A.3-37, A.4.11]
       *> source-format: fixed
       *>---
       *> §2014:13.18.34.2 SR1: "Data-name-1, data-name-2, data-name-3,

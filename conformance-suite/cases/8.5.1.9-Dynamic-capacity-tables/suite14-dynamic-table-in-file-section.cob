@@ -3,6 +3,7 @@
       *> rules: [2014-SR-8.5.1.6.3-3, SR-8.5.1.9.1-3]
       *> flag: {kind: syntax, at: {from: 2014}}
       *> control: suite14_dynamic_table_file_section_control
+      *> requires: [A.4.4]
       *> source-format: fixed
       *>---
       *> §2014:8.5.1.6.3 (§2023:8.5.1.9.1) item 3: a dynamic-capacity

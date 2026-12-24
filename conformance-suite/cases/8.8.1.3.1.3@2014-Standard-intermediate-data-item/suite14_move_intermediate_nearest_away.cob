@@ -2,6 +2,7 @@
       *> id: suite14_move_intermediate_nearest_away
       *> rules: [2014-GR-8.8.1.3.1.3.1-3]
       *> accept: [2014]
+      *> requires: [2014-A.3-5, 2014-A.4.2]
       *> source-format: fixed
       *>---
       *> §2014:8.8.1.3.1.3.1 GR3: the intermediate item is rounded to

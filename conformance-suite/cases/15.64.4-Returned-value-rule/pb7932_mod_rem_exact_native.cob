@@ -3,6 +3,7 @@
       *> rules: [RV-15.64.4-1, RV-15.77.4-1, DOC-A.1-123]
       *> accept: {from: 2002}
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> kb/Work PB7932 - under native arithmetic MOD and REM are the
       *> exact remainder of the exact arguments (DOC-A.1-123, the

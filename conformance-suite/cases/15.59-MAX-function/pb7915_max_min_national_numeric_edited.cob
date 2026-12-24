@@ -3,7 +3,6 @@
       *> rules: [RV-15.59.1-T1.5, RV-15.63.1-T1.5, 2014-RV-15.55-T1.5,
       *>    2014-RV-15.59-T1.5]
       *> accept: {from: 2002}
-      *> requires: [A.4.12]
       *> source-format: fixed
       *>---
       *> kb/Work PB7915. The type of MAX and of MIN "depends upon the

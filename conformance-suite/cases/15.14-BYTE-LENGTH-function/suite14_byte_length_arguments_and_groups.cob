@@ -5,7 +5,7 @@
       *>    2014-AR-15.13.2-1, 2014-RV-15.13.3-5, 2014-RV-15.13.3-6,
       *>    2014-RV-15.13.3-7]
       *> accept: {from: 2014}
-      *> requires: [A.4.4, A.4.5]
+      *> requires: [A.3-15, A.4.4, A.4.5]
       *> source-format: fixed
       *>---
       *> §2014:15.13.2 AR1: "Argument-1 shall be an alphanumeric or

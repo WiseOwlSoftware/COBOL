@@ -4,6 +4,7 @@
       *> flag: {kind: syntax, at: {from: 2014}, why: "the general rule
       *>    states which character-strings are valid"}
       *> control: suite14_picture_floating_exponent_forms
+      *> requires: [A.3-1]
       *> source-format: fixed
       *>---
       *> §2014:13.18.40.3 GR12: "The exponent shall be '+9', '+99',

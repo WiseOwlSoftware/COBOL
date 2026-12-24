@@ -6,6 +6,7 @@
 *> accept: {from: 2014}
 *> requires: [A.4.5]
 *> source-format: free
+*> portable: unverified
 *>---
       *> kb/Work PB871 - a DYNAMIC-LENGTH elementary item as the RECEIVING operand of every verb
       *> that transfers "according to the rules for the MOVE statement", not only MOVE.

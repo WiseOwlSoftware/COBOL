@@ -5,6 +5,7 @@
 *> accept: [2014]
 *> requires: [2014-A.4.4]
 *> source-format: free
+*> portable: unverified
 *>---
       *> kb/Work PB3441 (branch review R1-1) - a DYNAMIC-LENGTH NATIONAL item that is a MEMBER of a group record, and
       *> names a DYNAMIC LENGTH STRUCTURE, is framed in the record in the unit of its characters: two bytes a position

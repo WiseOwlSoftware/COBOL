@@ -2,6 +2,7 @@
 *> id: pb4538_rounded_into_packed_decimal
 *> rules: [GR-14.7.4.3-1, GR-11.9.6.3-2, GR-14.7.4.3-4, 2014-GR-11.9.5.2-2, 2014-GR-14.7.3.2-1, 2014-GR-14.7.3.2-4]
 *> accept: {from: 2014}
+*> requires: [A.3-23]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -3,6 +3,7 @@
 *> rules: [GR-13.18.41.4-2, 2014-GR-13.18.41.3-2]
 *> accept: {from: 2014}
 *> output-file: {name: pb4563.txt, expected: pb4563_present_when_at_level_01_file.txt}
+*> requires: [A.4.11]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -3,7 +3,7 @@
       *> rules: [RV-15.85.4-1, GR-A.3-25, 2014-RV-15.6-T22.73,
       *>    RV-15.85.1-p2, 2014-RV-15.79.3-1]
       *> accept: {from: 2014}
-      *> requires: [A.3-25]
+      *> requires: [A.3-25, A.4.9]
       *> source-format: fixed
       *>---
       *> §2023:15.85.4 RV1 (STANDARD-COMPARE function). An output test:
