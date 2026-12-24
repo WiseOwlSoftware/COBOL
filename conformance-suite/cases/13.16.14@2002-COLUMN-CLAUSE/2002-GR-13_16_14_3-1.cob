@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-GR-13_16_14_3-1
-      *> rules: [2002-GR-13.16.14.3-1, 2014-SR-13.18.14.2-9]
-      *> accept: [2002, 2014]
+      *> rules: [GR-13.18.14.4-1, 2002-GR-13.16.14.3-1,
+      *>    2014-SR-13.18.14.2-9]
+      *> accept: {from: 2002}
       *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
       *>---
@@ -10,6 +11,8 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from the confirmation pass's redraft (WEAK original) by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:13.18.14.4 GR1. Fails if WORLD, whose entry has no COLUMN
+      *> clause, is printed.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. COLRULE.
        ENVIRONMENT DIVISION.

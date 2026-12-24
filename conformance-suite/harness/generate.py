@@ -736,7 +736,8 @@ class Reader:
         """The two files a test declares about its run (§3.1): `stdin`, the file beside the test the program reads as its
         standard input, and `output-file`, `{name: <file the program leaves in its run directory>, expected: <file beside
         the test holding its content>}`. Each names a file of the test's own folder (never a path); the files a test
-        declares (`files`, `stdin`, `expected`) are distinct, since each plays one part in the run; and a test that no
+        declares (`files`, `stdin`, `expected`) are distinct, since each plays one part in the run, but the output file may be
+        one of `files`: the program then changes a file that was there before it, or leaves it as it was; and a test that no
         edition accepts is never run, so it declares neither. Their existence and the form of the input are read where
         the folder is (`_read_folder`)."""
         declared = set(files)
@@ -765,7 +766,7 @@ class Reader:
                     if expected.endswith(".out"):
                         self.refuse(rel, line, f"output-file expected {expected!r} ends in `.out`, which names a test's "
                                                f"expected standard output (§3.3)")
-                    for what, other in (("`files` declares it", name in declared or expected in declared),
+                    for what, other in (("`files` declares its expected content", expected in declared),
                                         ("`stdin` names it", stdin in (name, expected)),
                                         ("it is the test's own source", name == test_id + ".cob")):
                         if other:
@@ -1608,14 +1609,16 @@ IMPLEMENTOR_ONLY_RULING = "implementor-only"
 #: implementor's, and the named programs, illegal under every choice, show what is left of the rule (kb/Work PB9010).
 BESIDE_REFUSAL_RULING = "implementor-only-beside-refusal"
 UPHELD = "UPHELD"
+#: The document of a row that states no citation: only an older edition's rows carry one, the newest edition's rows are its own text's.
+NEWEST_DOCUMENT = "§2023"
 
 
-def load_implementor_only(path: Path, rows: dict[str, dict[str, Any]], older: dict[str, Any], root: Path = REPO,
-                          ) -> tuple[dict[str, tuple[str, ...]], list[Problem]]:
-    """The ruled rows of implementor-only.json, each with the ids of its refusal tests, and the problems. The rows of an older held edition whose every effect a program can show is the implementor's
-    choice (DESIGN-conformance-suite.md section 6.1), and its problems. An entry is refused unless its row is a row of an
-    older held edition (`older`); it states every field of IMPLEMENTOR_ONLY_FIELDS; its citation names the document the row's
-    own citation names (`§1985:`, or `§1989:` for a row of the 1989 amendment), whose rule must hold its quote (checked
+def load_implementor_only(path: Path, rows: dict[str, dict[str, Any]], root: Path = REPO) \
+        -> tuple[dict[str, tuple[str, ...]], list[Problem]]:
+    """The ruled rows of implementor-only.json, each with the ids of its refusal tests, and the problems. A ruled row is one whose every effect a program can show is the implementor's
+    choice (DESIGN-conformance-suite.md section 6.1), at whichever held edition. An entry is refused unless its row is a row of a
+    held edition; it states every field of IMPLEMENTOR_ONLY_FIELDS; its citation names the document the row's
+    own citation names (`§1985:`, or `§1989:` for a row of the 1989 amendment; NEWEST_DOCUMENT for a row that states none), whose rule must hold its quote (checked
     by scripts/spec/audit_doc_citations.py's PAIRS arm, cite.py's ruling, in the gate); its `refuted` is a relative repository path inside conformance-suite/; and that file holds a record of the row that attacked
     this question (`ruling` IMPLEMENTOR_ONLY_RULING) and whose outcome is UPHELD: a ruling that no portable program can show
     the row stands only after an independent refuter tried to write one and failed. A record of another question (a
@@ -1630,13 +1633,13 @@ def load_implementor_only(path: Path, rows: dict[str, dict[str, Any]], older: di
     for rule_id, entry in raw.get("rows", {}).items():
         if rule_id.startswith("$"):
             continue
-        if rule_id not in older:
-            problems.append((path.name, f"{rule_id} is no row of an older held edition"))
+        if rule_id not in rows:
+            problems.append((path.name, f"{rule_id} is no row of a held edition"))
             continue
         if missing := [f for f in IMPLEMENTOR_ONLY_FIELDS if not str(entry.get(f, "")).strip()]:
             problems.append((path.name, f"{rule_id} states no {', '.join(missing)}"))
             continue
-        document = str(rows[rule_id].get("citation", "")).partition(":")[0]
+        document = str(rows[rule_id].get("citation") or NEWEST_DOCUMENT).partition(":")[0]
         if not entry["citation"].startswith(f"{document}:"):
             problems.append((path.name, f"{rule_id}: its citation cites the row's own document, {document}:<clause>"))
             continue
@@ -1748,7 +1751,7 @@ def repository_inputs() -> tuple[Inputs, list[Problem]]:
                 by_year[ed.year][r["rule-id"]] = r
                 older[r["rule-id"]] = ed
     a1, problems = load_implementor_defined(IMPLEMENTOR_DEFINED_PATH, rows)
-    implementor_only, bad_implementor_only = load_implementor_only(IMPLEMENTOR_ONLY_PATH, rows, older)
+    implementor_only, bad_implementor_only = load_implementor_only(IMPLEMENTOR_ONLY_PATH, rows)
     problems += bad_implementor_only
     departure_closed, bad_closed = load_closed_departures(CLOSED_DEPARTURES_PATH, rows)
     problems += bad_closed
@@ -1758,14 +1761,6 @@ def repository_inputs() -> tuple[Inputs, list[Problem]]:
     problems += bad_diagnostics + bad_options
     measured, bad_measured = completeness.load_measured(SUITE / completeness.MEASURED_SCOPE, set(rows))
     problems += bad_measured
-    register: set[str] | None = None  # the register's row keys (§7, §10 and §11), read on first use: only the completeness report asks (kb/Work PB4453)
-
-    def determined(row: dict[str, Any]) -> bool:
-        nonlocal register
-        if register is None:
-            register = schema.register_items()
-        return schema.anchor_for(row) is not None and row.get("rule-id") in register
-
     catalog_text: dict[str, dict[str, str]] = {}
 
     def device_accept_rule(rule_id: str) -> bool:
@@ -1799,7 +1794,7 @@ def repository_inputs() -> tuple[Inputs, list[Problem]]:
         schema=schema, rows=rows, facilities=facility.Registry.from_repository(schema.editions),
         requirable=annex_names(spec) | frozenset(requires.ASSUMED) | frozenset(optional), optional=optional,
         implementor_defined=a1, diagnostics=diagnostics,
-        determined=determined, derived=derived, reserved=reserved_words(), keywords=standard_keywords(spec),
+        determined=schema.determined, derived=derived, reserved=reserved_words(), keywords=standard_keywords(spec),
         options=options, older=older, device_accept_rule=device_accept_rule, measured=measured,
         implementor_only=lambda row: row.get("rule-id") in implementor_only,
         refusal_beside=lambda row: implementor_only.get(row.get("rule-id", ""), ()),
@@ -2833,6 +2828,9 @@ def self_test() -> int:
                    "rf-otwice", ["output-file: {name: R.DAT, expected: fed.R.exp}",
                                  "output-file: {name: R.DAT, expected: fed.R.exp}"], _PROGRAM,
                    "the field 'output-file' twice"),
+               "an output file whose expected content is also a declared file": (
+                   "rf-expfile", ["files: [U1.cbl]", "output-file: {name: R.DAT, expected: U1.cbl}"], _PROGRAM,
+                   "`files` declares its expected content"),
                "an output file that is also the standard input": (
                    "rf-same", ["stdin: fed.in", "output-file: {name: fed.in, expected: fed.R.exp}"], _PROGRAM,
                    "`stdin` names it"),
@@ -3015,7 +3013,8 @@ def self_test() -> int:
                        ("1985-GR-X.1-5", "implementor-only", "UPHELD"),
                        ("1985-GR-X.1-8", "implementor-only", "REFUTED"),
                        ("1985-GR-X.1-8", "implementor-only-beside-refusal", "UPHELD"),
-                       ("1985-GR-X.1-9", "implementor-only", "UPHELD"))) + "\n",
+                       ("1985-GR-X.1-9", "implementor-only", "UPHELD"),
+                       ("GR-1.1-1", "implementor-only", "UPHELD"), ("GR-9.9-9", "implementor-only", "UPHELD"))) + "\n",
             encoding="utf-8", newline="\n")
         ruling = {"citation": "§1985:X.1 GR1", "quote": "q", "argument": "a", "refuted": f"{SUITE.name}/refuted.jsonl"}
         planted_rows = {"1985-GR-X.1-1": {"citation": "§1985:X.1 GR1"}, "1985-GR-X.1-2": {"citation": "§1985:X.1 GR2"},
@@ -3023,8 +3022,7 @@ def self_test() -> int:
                         "1985-GR-X.1-4": {"citation": "§1985:X.1 GR4"}, "1985-GR-X.1-5": {"citation": "§1985:X.1 GR5"},
                         "1985-GR-X.1-6": {"citation": "§1985:X.1 GR6"}, "1985-GR-X.1-7": {"citation": "§1985:X.1 GR7"},
                         "1985-GR-X.1-8": {"citation": "§1985:X.1 GR8"}, "1985-GR-X.1-9": {"citation": "§1985:X.1 GR9"},
-                        "GR-1.1-1": {"citation": "§2023:1.1 GR1"}}
-        planted_older = {r: "1985" for r in planted_rows if not r.startswith("GR-")}
+                        "GR-1.1-1": {}, "GR-1.1-2": {}}   # a row of the newest edition states no citation
         (root / "only.json").write_text(json.dumps({"rows": {
             "1985-GR-X.1-1": ruling,
             "1985-GR-X.1-2": ruling,
@@ -3036,27 +3034,30 @@ def self_test() -> int:
             "1985-GR-X.1-5": ruling | {"refusal": "t-refused"},
             "1985-GR-X.1-6": ruling | {"refuted": "../outside.jsonl"},
             "1985-GR-X.1-7": ruling | {"refuted": str(root / SUITE.name / "refuted.jsonl")},
+            "GR-9.9-9": ruling | {"citation": "§2023:9.9 GR9"},
+            "GR-1.1-2": ruling | {"citation": "§2014:1.1 GR2"},
             "GR-1.1-1": ruling | {"citation": "§2023:1.1 GR1"}}}), encoding="utf-8", newline="\n")
-        ruled, bad = load_implementor_only(root / "only.json", planted_rows, planted_older, root)
+        ruled, bad = load_implementor_only(root / "only.json", planted_rows, root)
         reasons = {r: m for r, m in ((m.split(":")[0].split(" ")[0], m) for _, m in bad)}
         check("arm: an implementor-only ruling with every field, its own document cited and an "
-              "UPHELD refuter record of the implementor-only question stands", ruled == {"1985-GR-X.1-1": (), "1985-GR-X.1-8": ("t-refused", "t-2")}, ruled)
+              "UPHELD refuter record of the implementor-only question stands, at every held edition",
+              ruled == {"1985-GR-X.1-1": (), "1985-GR-X.1-8": ("t-refused", "t-2"), "GR-1.1-1": ()}, ruled)
         check("arm: ... refused: a refusal that is no list of test ids",
               "refusal is a list" in reasons.get("1985-GR-X.1-5", ""), reasons.get("1985-GR-X.1-5"))
         check("arm: ... an entry that names a refusal test needs an UPHELD record of its own question",
               "whose ruling is implementor-only-beside-refusal" in reasons.get("1985-GR-X.1-9", ""), reasons.get("1985-GR-X.1-9"))
         check("arm: ... refused: a record refuted other than UPHELD, a missing field, another document cited, a row of no "
-              "older held edition",
+              "held edition",
               "holds no UPHELD record" in reasons.get("1985-GR-X.1-2", "") and "states no argument" in reasons.get(
                   "1985-GR-X.1-3", "") and "own document, §1989:" in reasons.get("1989-GR-A.1-1", "")
-              and "no row of an older held edition" in reasons.get("GR-1.1-1", ""), reasons)
+              and "own document, §2023:" in reasons.get("GR-1.1-2", "")
+              and "no row of a held edition" in reasons.get("GR-9.9-9", ""), reasons)
         check("arm: ... refused: an UPHELD record of another question (a derivation's refutation) names the row",
               "whose ruling is implementor-only" in reasons.get("1985-GR-X.1-4", ""), reasons.get("1985-GR-X.1-4"))
         check("arm: ... refused: a refuted path outside conformance-suite/, by .. or absolute",
               all("no relative repository path inside" in reasons.get(r, "") for r in ("1985-GR-X.1-6", "1985-GR-X.1-7")),
               (reasons.get("1985-GR-X.1-6"), reasons.get("1985-GR-X.1-7")))
-        check("arm: ... an absent register rules no row", load_implementor_only(root / "absent.json", planted_rows,
-                                                                            planted_older, root)
+        check("arm: ... an absent register rules no row", load_implementor_only(root / "absent.json", planted_rows, root)
               == ({}, []))
 
     # closed-departures.json: the entry that stands and each refusal (kb/Work PB7229). The note's kind and status are the

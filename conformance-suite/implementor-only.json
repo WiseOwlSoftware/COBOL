@@ -1,8 +1,8 @@
 {
   "$comment": [
-    "The rows of a held older edition whose every effect a program can show is the implementor's choice, so no portable",
+    "The rows of a held edition whose every effect a program can show is the implementor's choice, so no portable",
     "test can witness them (DESIGN-conformance-suite.md section 6.1, kb/Work PB7141). One entry per row, keyed by its",
-    "rule-id: `citation` (the row's own document, §1985: or §1989:), `quote` (the words that leave the effect to the",
+    "rule-id: `citation` (the row's own document, `§2023:` for one), `quote` (the words that leave the effect to the",
     "implementor; the cited rule must hold it, audit_doc_citations.py PAIRS), `argument` (why every program that shows the effect",
     "depends on that choice) and `refuted` (a relative repository path of the cobol-refuter record file holding a record",
     "of the row with \"ruling\": \"implementor-only\" and \"outcome\": \"UPHELD\"). The generator refuses an entry",
@@ -2105,6 +2105,96 @@
       "quote": "The attributes of screen items are set as specified in the screen description entry",
       "argument": "The attributes show on the terminal alone, also those that a SET statement changes (its format 6: BELL, BLINK, HIGHLIGHT, LOWLIGHT, REVERSE-VIDEO, UNDERLINE) and that the initial state restores. No statement returns an attribute: an ACCEPT screen returns the values of the TO and USING items, the CRT status and the cursor locator, and a DISPLAY screen whether it was successful (§2002:14.8.10.3 GR18), and none of them depends on an attribute.",
       "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-3.jsonl"
+    },
+    "RV-15.4.1-p4": {
+      "citation": "§2023:15.4.1",
+      "quote": "the characteristics and representation of the returned value are defined by the implementor",
+      "argument": "(a) How many digits the temporary item has under native arithmetic and how it is held is the implementor's (Annex A.1 item 92). A program can see only the value, and that is the paragraph that follows (an approximation) or the rule of the function. (b) It forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-functions.jsonl"
+    },
+    "RV-15.4.1-p7": {
+      "citation": "§2023:15.4.1",
+      "quote": "its returned value is implementor-defined unless otherwise specified in the function definition",
+      "argument": "(a) Where a function's own definition fixes the value, that definition is the rule and has its own row; where it does not, the value is the implementor's. This paragraph adds no value of its own. (b) It forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-functions.jsonl"
+    },
+    "RV-15.38.4-2": {
+      "citation": "§2023:15.38.4 RV2",
+      "quote": "The implementor shall define the accuracy of the portion of the returned value that corresponds to the time format portion of the argument",
+      "argument": "(a) A duty of the implementor to document (Annex A.1 item 87). The accuracy is a relation between the value and the true time, which no program has; a program sees only a value in the format, and that is RV1. (b) It forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-functions.jsonl"
+    },
+    "RV-15.65.4-3": {
+      "citation": "§2023:15.65.4 RV3",
+      "quote": "If the runtime element that is specified by the keyword argument is not a COBOL runtime element, then the implementor shall document what value is returned",
+      "argument": "(a) The rule applies to a runtime element that is not COBOL. No portable program contains one, an implementation need support no other language, and the value is the implementor's to document (Annex A.1 item 134). (b) It forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-functions.jsonl"
+    },
+    "RV-15.65.4-6": {
+      "citation": "§2023:15.65.4 RV6",
+      "quote": "it is implementor defined what value is returned",
+      "argument": "(a) The whole value of the case the rule names, an activation from within a nested program, is the implementor's (Annex A.1 item 137). The two names of the next sentence are what it 'may be', so a test that takes either and refuses a third would refuse an implementation the text allows. (b) It forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-functions.jsonl"
+    },
+    "RV-15.80.3-3": {
+      "citation": "§2023:15.80.3 RV3",
+      "quote": "The implementor shall specify the precision to which this value is returned",
+      "argument": "(a) A duty of the implementor to document (Annex A.1 item 171). Whether the value has a fraction, and of how many digits, is the implementor's, and a value with none is one of them. That the value is the time of day in seconds is RV1 and RV2. (b) It forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-functions.jsonl"
+    },
+    "AR-15.83.3-4": {
+      "citation": "§2023:15.83.3 AR4",
+      "quote": "If native arithmetic is in effect, the usage restrictions for argument-1 shall be implementor-defined",
+      "argument": "(a) Which usages SMALLEST-ALGEBRAIC takes under native arithmetic is the implementor's (Annex A.1 item 180), so no usage is one that every implementation takes, or refuses, by this rule. (b) For the same reason no source text violates it on every implementation. The restrictions of the two standard modes are AR2 and AR3, with their own rows.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-functions.jsonl"
+    },
+    "RV-15.99.3-3": {
+      "citation": "§2023:15.99.3 RV3",
+      "quote": "The returned value shall denote the same time as the compilation date and time if provided in the listing and in the generated object code",
+      "argument": "(a) The comparison is with a time the implementor may or may not provide ('if provided'), in a listing whose medium and layout are the implementor's and in object code whose form the standard does not define; the representations and the precision 'may differ'. An implementation that provides neither meets the rule vacuously, and a program can read a listing only through an implementor-defined name and layout. That two references in one compilation unit agree is RV2. (b) It forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-functions.jsonl"
+    },
+    "GR-16.2.1.2-2": {
+      "citation": "§2023:16.2.1.2 GR2",
+      "quote": "If resources needed to create a new object are not available, the returned object reference is set to NULL",
+      "argument": "(a) The rule acts only when the resources are not available. What they are and when they run out is the implementation's and the machine's: a class whose object is too large may be refused at translation (§2023:4.5), a smaller object may be created without its storage being taken, and no number of objects is enough everywhere for a program that creates them until one fails. A program that shows a reference, or NULL with the condition, holds under every choice, but whether it reaches the second depends on the machine and not on the compiler. That New gives an object when it can is GR1. (b) It forbids no source text, so there is no violation to refuse. new_without_the_storage_for_the_object pins WiseOwl COBOL's handling.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-functions.jsonl"
+    },
+    "GR-14.6.1-p5": {
+      "citation": "§2023:14.6.1 p5",
+      "quote": "the requirements for the relationship and interaction between the COBOL and the non-COBOL modules are defined by the implementor",
+      "argument": "The sentence permits a run unit to hold modules of another language and gives the requirements of the interaction to the implementor. A test would need such a module, which COBOL source cannot supply, and would show the implementor's choice. The sentence forbids no source text.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-pd-common.jsonl"
+    },
+    "GR-14.6.11-5": {
+      "citation": "§2023:14.6.11 GR5",
+      "quote": "the implementor specifies whether the locale is reset to the locale in effect when the run unit was activated",
+      "argument": "Whether the reset happens is the implementor's, so both outcomes conform. It would also show only outside the run unit, after its last statement. WiseOwl's choice is documented as DOC-A.1-168.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-pd-common.jsonl"
+    },
+    "GR-14.6.11-7": {
+      "citation": "§2023:A.3 item 4",
+      "quote": "The asynchronous messaging facility is dependent on the capability of a processor to allow run units to communicate with each other",
+      "argument": "The rule's effect is an exception in the run unit that sent the message, so it takes two run units. The text says neither how a server run unit is started nor how its name is bound to it, and whether run units can communicate at all is the capability of the processor. A run unit cannot be server and requestor of itself: its SEND is suspended until the server receives the message (§2023:14.9.38.4 GR4), so it never reaches its RECEIVE. Without an active message the rule does nothing. The rule states run-time behavior, so there is nothing to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-pd-common.jsonl"
+    },
+    "GR-14.6.12-p3": {
+      "citation": "§2023:A.3 item 4",
+      "quote": "The asynchronous messaging facility is dependent on the capability of a processor to allow run units to communicate with each other",
+      "argument": "The rule's effect is an exception in the run unit that sent the message, so it takes two run units. The text says neither how a server run unit is started nor how its name is bound to it, and whether run units can communicate at all is the capability of the processor. A run unit cannot be server and requestor of itself: its SEND is suspended until the server receives the message (§2023:14.9.38.4 GR4), so it never reaches its RECEIVE. Without an active message the rule does nothing. The rule states run-time behavior, so there is nothing to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-pd-common.jsonl"
+    },
+    "GR-14.6.12-p5": {
+      "citation": "§2023:14.6.12 p5",
+      "quote": "if such a capability exists within the operating system",
+      "argument": "The indication goes to the operating system after the end of the run unit, is conditional on a capability of that system, and its form is not given. No program sees its own termination code.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-pd-common.jsonl"
+    },
+    "GR-13.18.24.4-10": {
+      "citation": "§2023:13.18.24.4 GR10",
+      "quote": "The implementor shall specify the representation produced as a result of processing the FORMAT clause",
+      "argument": "A duty on the implementor to document. The representation may even be the internal one, so nothing a program reads is excluded; the round trip a program can see is GR11, a row of its own. No source text violates it.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-dd-clauses.jsonl"
     }
   }
 }

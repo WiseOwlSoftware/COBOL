@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "compile: PLUS is ignored on first field of line [-Wothers]", "cause": "gnucobol-nonconformance", "citation": "§2023:13.18.14.4 GR8", "defects": ["PB4557"]}

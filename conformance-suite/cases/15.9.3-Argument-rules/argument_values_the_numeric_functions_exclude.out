@@ -1,0 +1,33 @@
+ANNUITY
+        0.25
+         EXCLUDED
+         EXCLUDED
+         EXCLUDED
+FACTORIAL
+        1.00
+         EXCLUDED
+LOG10
+        0.00
+         EXCLUDED
+         EXCLUDED
+PRESENT-VALUE
+        6.00
+         EXCLUDED
+         EXCLUDED
+RANDOM
+         TAKEN
+         EXCLUDED
+DATE-TO-YYYYMMDD
+ 19851003.00
+ 18981002.00
+ 19991231.00
+         TAKEN
+         EXCLUDED
+         EXCLUDED
+         EXCLUDED
+DAY-OF-INTEGER
+  1601001.00
+         EXCLUDED
+  9999365.00
+         EXCLUDED
+END

@@ -2,15 +2,16 @@
       *> id: GR-14_6_13_2-p2
       *> rules: [GR-14.6.13.2-p2, 2014-GR-14.6.12.2-p2]
       *> accept: {from: 2014}
-      *> requires: [A.4.12]
+      *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.6.13.2 (Exception condition handling). An output test:
       *> the program must translate and run at 2023 and DISPLAY exactly
       *> the lines its .out holds, the outcome the rule requires. Placed
       *> from written and run by inventory-2023 new-09 by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> Fails if the content that a statement does not reference is
+      *> checked: DECL then prints more than once.
        >>TURN EC-DATA-INCOMPATIBLE CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. UNREF.

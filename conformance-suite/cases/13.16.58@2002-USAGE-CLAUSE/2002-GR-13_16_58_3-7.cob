@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-GR-13_16_58_3-7
-      *> rules: [2002-GR-13.16.58.3-7, 2014-GR-13.18.60.3-7]
-      *> accept: [2002, 2014]
+      *> rules: [GR-13.18.60.4-7, 2002-GR-13.16.58.3-7,
+      *>    2014-GR-13.18.60.3-7]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:13.16.58.3 GR7 (USAGE clause). An output test: the
@@ -9,6 +10,9 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:13.18.60.4 GR7 keeps the rule: each character takes one
+      *> alphanumeric position. Fails if WS-B is not three characters of
+      *> the group.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. USAGEDSP.
        DATA DIVISION.

@@ -1,0 +1,3 @@
+---
+cells: ["DRV-GR-14.6.10-p3", "undefined-in-rule", "\"the results of the operation are undefined\"", "The paragraph takes an overlap of reference-modified operands for one of two data description entries, and leaves its result undefined, so any result satisfies it (§2023:14.6.10 p3). The independent refuter, trying to write the witness the derivation says cannot exist (MOVE A(1:3) TO A(2:3), and A(1:3) TO A(1:3), which could be read as one description entry), UPHELD it. Annex A.2 item 36 b) lists the same case.", "claude: 2026-12-24", "tests/version-matrix/derivation-refutations/2023-rulings-pd-common.jsonl"]
+---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-13_16_41_2-6
-      *> rules: [2002-SR-13.16.41.2-6]
-      *> accept: [2002, 2014]
+      *> rules: [SR-13.18.43.3-7, 2002-SR-13.16.41.2-6]
+      *> accept: {from: 2002}
       *> requires: [A.3-43]
       *> source-format: fixed
       *>---
@@ -14,6 +14,8 @@
       *> a successful READ, data-name-1 holds the record's bytes (5),
       *> but the test DISPLAYs unedited numeric WS-LEN; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:13.18.43.3 SR7: zero is allowed as integer-2. Fails if it
+      *> is refused.
 000100 IDENTIFICATION DIVISION.
 000200 PROGRAM-ID. RECZERO.
 000300 ENVIRONMENT DIVISION.

@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.4.14]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.62.3 SR5 (VALIDATE-STATUS clause). An output test:
       *> the program must translate and run at 2023 and DISPLAY exactly
@@ -12,6 +11,8 @@
       *> from written and run by the 2023 hand audit of the API drafts
       *> (corrected against the 2023 text, §2023:14.9.50.3 SR3) by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> Fails if identifier-2 without reference modification is
+      *> refused, or the status is that of another item.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. VSTAT.
        DATA DIVISION.

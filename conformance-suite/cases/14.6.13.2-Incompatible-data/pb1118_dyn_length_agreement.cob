@@ -4,7 +4,12 @@
 *> accept: [2014]
 *> requires: [A.3-46, A.4.5, A.4.12]
 *> source-format: free
+*> portable: unverified
 *>---
+      *> NOT PORTABLE: the CALLs pass an argument of 8 characters to a formal parameter of 4 at most, against "the formal
+      *> parameter shall be of the same length as the corresponding argument" (§2014:14.8.1.2.1 1)), and the external
+      *> arm needs a reading of "the records shall define the same number of bytes" (§2014:13.18.22.3 GR4). The portable
+      *> test of the rule is dynamic_length_item_disagrees_with_clause.
       *> kb/Work PB1118 - ISO 14.6.13.2 rule 5: "When the internal format of a dynamic-length
       *> elementary item is not correctly formed or does not agree with the corresponding DYNAMIC
       *> LENGTH clause an EC-DATA-INCOMPATIBLE exception condition is set to exist." The caller's D

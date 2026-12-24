@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-13_16_61_2-29
-      *> rules: [2002-SR-13.16.61.2-29]
-      *> accept: [2002]
+      *> rules: [SR-13.18.63.3-39, 2002-SR-13.16.61.2-29]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:13.16.61.2 SR29 (VALUE clause). An output test: the
@@ -9,6 +9,8 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:13.18.63.3 SR39 keeps the rule. Fails if IS after VALUE
+      *> or ARE after VALUES is refused.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. VALTEST.
        DATA DIVISION.

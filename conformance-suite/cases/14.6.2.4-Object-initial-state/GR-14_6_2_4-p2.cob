@@ -3,20 +3,27 @@
       *> rules: [GR-14.6.2.4-p2]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2023:14.6.2.4. Initial alphanumeric and national positions of
-      *> object data. An output test: the program must translate and run
-      *> at 2023 and DISPLAY exactly the lines its .out holds.
+      *> §2023:14.6.2.4: "Before object data is placed in the initial
+      *> state, the initial alphanumeric and national program collating
+      *> sequences are determined as specified in 12.3.6,
+      *> OBJECT-COMPUTER paragraph." LOW-VALUE is the character with
+      *> the lowest ordinal position in the program collating sequence,
+      *> so its value in a VALUE clause depends on that sequence. REV
+      *> and NREV put Z at the lowest position. The comparisons are for
+      *> equality, which no collating sequence changes.
+      *> Fails if the object data is initialized with the native
+      *> sequences: the NOT Z lines print.
        IDENTIFICATION DIVISION.
        CLASS-ID. CCOL INHERITS FROM BASE.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       OBJECT-COMPUTER. X PROGRAM COLLATING SEQUENCE
+       OBJECT-COMPUTER. SUITE-COMPUTER
+           PROGRAM COLLATING SEQUENCE
            FOR ALPHANUMERIC IS REV FOR NATIONAL IS NREV.
        SPECIAL-NAMES.
-           ALPHABET REV IS "Z" THRU "A"
-           ALPHABET NREV FOR NATIONAL IS N"Z" THRU N"A".
+           ALPHABET REV IS "Z" "Y" "X"
+           ALPHABET NREV FOR NATIONAL IS N"Z" N"Y" N"X".
        REPOSITORY.
            CLASS BASE.
        OBJECT.
@@ -28,7 +35,10 @@
        METHOD-ID. SHOW.
        PROCEDURE DIVISION.
        S.
-           DISPLAY "[" L "][" NL "]".
+           IF L = "ZZZ" DISPLAY "ALPHANUMERIC Z"
+           ELSE DISPLAY "ALPHANUMERIC NOT Z" END-IF.
+           IF NL = N"ZZZ" DISPLAY "NATIONAL Z"
+           ELSE DISPLAY "NATIONAL NOT Z" END-IF.
        END METHOD SHOW.
        END OBJECT.
        END CLASS CCOL.

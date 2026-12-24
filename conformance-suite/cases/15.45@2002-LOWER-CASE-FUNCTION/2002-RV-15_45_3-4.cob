@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-RV-15_45_3-4
-      *> rules: [2002-RV-15.45.3-4, 2014-RV-15.53.3-6]
-      *> accept: [2002, 2014]
+      *> rules: [2002-RV-15.45.3-4, 2014-RV-15.53.3-6,
+      *>    RV-15.57.4-6]
+      *> accept: {from: 2002}
       *> requires: [A.4.9]
       *> source-format: fixed
       *>---
@@ -24,9 +25,10 @@
       *> and U+2102 is taken to be at its code, 8450, and one. No
       *> capital letter without a small one comes before the first
       *> code position with no character, so the test cannot do
-      *> without that reading.
-      *> §2014:15.53.3 RV6 is the same rule, and §2014:12.3.6.3 GR7
-      *> gives the UCS-4 sequence.
+      *> without that reading. §2014:15.53.3 RV6 and §2023:15.57.4
+      *> RV6 have the same words.
+      *> §2014:12.3.6.3 GR7 gives the UCS-4 sequence.
+      *> Fails if the letter is replaced by another.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. LWNONE.
        ENVIRONMENT DIVISION.

@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.4.4]
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB7934 - a table (ALL) argument whose range is a run-time value,
 *> as the whole argument list of a function that takes two arguments or

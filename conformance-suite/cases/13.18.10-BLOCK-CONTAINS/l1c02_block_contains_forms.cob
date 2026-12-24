@@ -3,7 +3,7 @@
       *> rules: [GR-13.18.10.4-1, GR-13.18.10.4-2, FMT-13.18.10.2,
       *>    2002-GR-13.16.10.3-1, 2014-FMT-13.4.4.1,
       *>    2014-GR-13.18.10.3-1, 2014-GR-13.18.10.3-2]
-      *> accept: [2002, 2014]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> ISO §2023:13.18.10.2 FMT + §2023:13.18.10.4 GR1/GR2 — every BLOCK
@@ -47,6 +47,9 @@
       *> 8-character records R1..R3 and read back sequentially, returns
       *> exactly those records in order and then AT END:
       *>   <tag>=<prefix>0001,<prefix>0002,<prefix>0003,END
+      *> Fails if a file description without the clause, or with either
+      *> unit of it, is refused, or if the records of a block do not
+      *> come back one by one.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1C02A.
        ENVIRONMENT DIVISION.

@@ -1,9 +1,9 @@
       *>--- conformance-case
       *> id: 2002-GR-13_16_61_3-21
-      *> rules: [2002-GR-13.16.61.3-21, 2014-SR-13.18.63.2-28,
-      *>    2014-GR-13.18.62.3-6, 2014-GR-13.18.63.3-21,
-      *>    2014-GR-13.18.63.3-22]
-      *> accept: [2002, 2014]
+      *> rules: [GR-13.18.63.4-26, 2002-GR-13.16.61.3-21,
+      *>    2014-SR-13.18.63.2-28, 2014-GR-13.18.62.3-6,
+      *>    2014-GR-13.18.63.3-21, 2014-GR-13.18.63.3-22]
+      *> accept: {from: 2002}
       *> requires: [A.4.14]
       *> source-format: fixed
       *>---
@@ -17,6 +17,9 @@
       *> GR6: a status item whose phrase does not take effect is
       *> INITIALIZEd; by scripts/spec/place_witnesses.py (kb/Work
       *> PB4995).
+      *> §2023:13.18.63.4 GR26 keeps the rule: AB is invalid on format,
+      *> so the entry has no effect. Fails if S-CNT is E for it, or -
+      *> for 05.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. VALCV21.
        DATA DIVISION.

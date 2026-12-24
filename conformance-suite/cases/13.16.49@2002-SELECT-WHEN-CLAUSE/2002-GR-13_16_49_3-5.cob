@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-GR-13_16_49_3-5
-      *> rules: [2002-GR-13.16.49.3-5]
-      *> accept: [2002]
+      *> rules: [GR-13.18.51.4-5, 2002-GR-13.16.49.3-5]
+      *> accept: {from: 2002}
+      *> requires: [A.4.8]
       *> source-format: fixed
       *>---
       *> §2002:13.16.49.3 GR5 (SELECT WHEN clause). An output test: the
@@ -14,6 +15,9 @@
       *> this wholly to the implementor. Placed from the audit's draft,
       *> its confirmation UNDECIDED by scripts/spec/place_witnesses.py
       *> (kb/Work PB4995).
+      *> §2023:13.18.51.4 GR5 keeps the rule: the records are written
+      *> and read under the description whose condition holds. Fails if
+      *> REC-A or REC-B is not found again as it was written.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SELWHEN.
        ENVIRONMENT DIVISION.

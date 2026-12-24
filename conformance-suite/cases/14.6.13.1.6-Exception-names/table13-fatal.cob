@@ -32,15 +32,25 @@
       *>    GR-14.6.13.1.6-T13.113, GR-14.6.13.1.6-T13.117,
       *>    GR-14.6.13.1.6-T13.138, GR-14.6.13.1.6-T13.140,
       *>    GR-14.6.13.1.6-T13.144, GR-14.6.13.1.6-T13.148,
-      *>    GR-14.6.13.1.6-T13.160]
+      *>    GR-14.6.13.1.6-T13.160,
+      *>    GR-14.6.13.1.6-T13.11, GR-14.6.13.1.6-T13.13,
+      *>    GR-14.6.13.1.6-T13.26, GR-14.6.13.1.6-T13.27,
+      *>    GR-14.6.13.1.6-T13.28, GR-14.6.13.1.6-T13.31,
+      *>    GR-14.6.13.1.6-T13.32, GR-14.6.13.1.6-T13.39,
+      *>    GR-14.6.13.1.6-T13.126, GR-14.6.13.1.6-T13.134,
+      *>    GR-14.6.13.1.6-T13.139, GR-14.6.13.1.6-T13.141,
+      *>    GR-14.6.13.1.6-T13.142]
       *> accept: {from: 2023}
       *> requires: [A.3-6, A.3-25, A.4.3, A.4.4, A.4.9, A.4.11, A.4.12, A.4.14]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.6.13.1.6. Fatal names of Table 13 raised in a unit
       *> under PROPAGATE ON. An output test: the program must translate
       *> and run at 2023 and DISPLAY exactly the lines its .out holds.
+      *> Fails if a name of the table is unknown, is subordinate to
+      *> another level-2 name (its declarative then prints that word)
+      *> or is not fatal: RAISE then goes on in the raising unit,
+      *> which prints NOT FATAL (14.6.13.1.3, 14.6.13.1.4).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. T13FT.
        >>TURN EC-ALL CHECKING ON
@@ -300,6 +310,6 @@
            WHEN 67
                RAISE EXCEPTION EC-VALIDATE-VARYING
            END-EVALUATE.
-           DISPLAY "NOT FATAL " N.
+           DISPLAY "NOT FATAL".
            GOBACK.
        END PROGRAM T13FTS.

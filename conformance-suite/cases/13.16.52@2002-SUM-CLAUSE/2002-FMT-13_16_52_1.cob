@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-FMT-13_16_52_1
-      *> rules: [2002-FMT-13.16.52.1]
-      *> accept: [2002]
+      *> rules: [FMT-13.18.54.2, 2002-FMT-13.16.52.1]
+      *> accept: {from: 2002}
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §2002:13.16.52.1 (SUM clause). An output test: the program must
@@ -13,6 +14,9 @@
       *> signed. DISPLAY TOT1 shows a signed unedited numeric item,
       *> whose device form is the implementor's; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:13.18.54.2 keeps SUM OF with an identifier and with an
+      *> arithmetic expression, each UPON a detail. Fails if a form is
+      *> refused or adds another value.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SUMTST.
        ENVIRONMENT DIVISION.

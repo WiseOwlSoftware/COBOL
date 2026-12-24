@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "compile: literal type does not match numeric data type", "cause": "gnucobol-nonconformance", "citation": "§2023:13.18.8.4 GR2", "defects": ["PB8615"]}

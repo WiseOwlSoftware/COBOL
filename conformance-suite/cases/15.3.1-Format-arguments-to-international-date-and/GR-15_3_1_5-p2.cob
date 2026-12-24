@@ -3,7 +3,6 @@
       *> rules: [GR-15.3.1.5-p2]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:15.3.1.5 (Format arguments to international date and time
       *> functions). An output test: the program must translate and run

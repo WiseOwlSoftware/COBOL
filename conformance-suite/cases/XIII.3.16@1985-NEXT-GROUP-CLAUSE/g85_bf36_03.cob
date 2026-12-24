@@ -1,13 +1,14 @@
       *>--- conformance-case
       *> id: g85_bf36_03
-      *> rules: [1985-GR-XIII.3.16.4-1, 1985-GR-XIII.3.16.4-2,
-      *>    1985-GR-XIII.3.16.4-3, 1985-GR-XIII.3.16.4-4,
-      *>    1985-GR-XIII.3.10.8-6, 2014-GR-13.18.37.3-1,
-      *>    2014-FMT-13.18.16.1]
-      *> accept: [85, 2014]
+      *> rules: [GR-13.18.37.4-1, 1985-GR-XIII.3.16.4-1,
+      *>    1985-GR-XIII.3.16.4-2, 1985-GR-XIII.3.16.4-3,
+      *>    1985-GR-XIII.3.16.4-4, 1985-GR-XIII.3.10.8-6,
+      *>    2014-GR-13.18.37.3-1, 2014-FMT-13.18.16.1]
+      *> accept: {from: 85}
       *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
       *>---
+      *> §2023:13.18.37.4 GR1 keeps the rule of §1985:XIII.3.16.4 GR3.
       *  §1985:XIII.3.16.4 GR1 - "Any positioning of the page specified
       *    by the NEXT GROUP clause takes place after the presentation
       *    of the report group in which the clause appears": each group

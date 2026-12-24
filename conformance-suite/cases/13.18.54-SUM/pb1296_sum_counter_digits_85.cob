@@ -2,7 +2,7 @@
       *> id: pb1296_sum_counter_digits_85
       *> rules: [GR-13.18.54.4-1, GR-13.18.54.4-4, 2014-GR-13.18.54.3-1,
       *>    2014-GR-13.18.54.3-4]
-      *> accept: [85, 2002, 2014]
+      *> accept: {from: 85}
       *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
       *>---
@@ -38,6 +38,10 @@
       *> program does not display that item (columns 29 to 32). Fails with
       *> spaces in the first four items if the capacity counts only the
       *> 9 symbols (ZZ9 read as one digit).
+      *> §2023:13.18.54.4 GR1 keeps the rule: the digits of the counter
+      *> are those of the PICTURE without its insertion characters.
+      *> Fails if one is counted that is an insertion character, or a
+      *> digit is not.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1296T.
        ENVIRONMENT DIVISION.

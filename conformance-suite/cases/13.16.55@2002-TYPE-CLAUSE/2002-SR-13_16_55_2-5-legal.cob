@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-13_16_55_2-5-legal
-      *> rules: [2002-SR-13.16.55.2-5]
-      *> accept: [2002, 2014]
+      *> rules: [SR-13.18.57.3-5, 2002-SR-13.16.55.2-5]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:13.16.55.2 SR5 (TYPE clause). An output test: the program
@@ -13,6 +13,8 @@
       *> shall contain a GROUP-USAGE, SIGN, or USAGE clause. REC has
       *> none, so A and B TYPE AMOUNT-T are legal; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:13.18.57.3 SR5 keeps the rule for data-name-1. Fails if A
+      *> and B do not have the description of AMOUNT-T each.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. TYPETEST.
        DATA DIVISION.
