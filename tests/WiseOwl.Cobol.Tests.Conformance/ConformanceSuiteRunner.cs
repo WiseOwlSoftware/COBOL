@@ -289,7 +289,7 @@ internal static class ConformanceSuiteRunner
         try
         {
             text = SuiteImplementorNames.Substitute(File.ReadAllText(Path.Combine(SuiteManifest.Root, source)), sourceFormat,
-                ConformanceSuite.ImplementorNames);
+                SuiteImplementorNames.WiseOwl);
         }
         catch (ArgumentException e)
         {

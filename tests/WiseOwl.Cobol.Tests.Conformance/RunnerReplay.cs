@@ -323,7 +323,7 @@ internal static class RunnerReplay
         {
             staged = Hash(Encoding.Latin1.GetBytes(SuiteImplementorNames.Substitute(
                 Encoding.Latin1.GetString(File.ReadAllBytes(Path.Combine(SuiteManifest.Root, test.Source))), test.SourceFormat,
-                ConformanceSuite.ImplementorNames)));
+                SuiteImplementorNames.WiseOwl)));
         }
         catch (ArgumentException)
         {

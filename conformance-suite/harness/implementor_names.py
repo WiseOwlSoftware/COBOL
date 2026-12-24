@@ -12,7 +12,7 @@ What a test may expect of a name is what the edition's text says of EVERY such n
 promises of its value; never the content of one locale or one ordering table.
 
 The substitution exists in two languages by nature: `substitute` here, which run.py's `stage` calls, and SuiteImplementorNames in
-tests/WiseOwl.Cobol.Tests.Conformance, which ConformanceSuiteRunner's `Stage` calls. Both are held to
+tests/_shared, which ConformanceSuiteRunner's `Stage` and the Unit tests that bind the suite call. Both are held to
 implementor-names-fixture.json.
 
 Standard library only: the harness runs wherever Python 3 does (§5).

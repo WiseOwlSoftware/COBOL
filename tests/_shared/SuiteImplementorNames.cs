@@ -1,9 +1,10 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 
-namespace WiseOwl.Cobol.Tests.Conformance;
+namespace WiseOwl.Cobol.Tests.Shared;
 
 /// <summary>
 /// The names only the implementor gives, as a portable test writes them (DESIGN-conformance-suite.md §3.3): a test writes a
@@ -11,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// that is one replaced by the name the compiler's adapter supplies (<c>implementor-names</c>, §5). The table and what each
 /// name promises stand in <c>harness/implementor_names.py</c>. The rule exists in two languages by nature:
 /// <c>implementor_names.substitute</c>, which <c>run.py</c>'s <c>stage</c> calls, and this class, which
-/// <see cref="ConformanceSuiteRunner"/>'s <c>Stage</c> calls. The harness's self-test and <c>SuiteImplementorNamesTests</c>
+/// <c>ConformanceSuiteRunner</c>'s <c>Stage</c> and the Unit tests that bind the suite's programs call. The harness's self-test and <c>SuiteImplementorNamesTests</c>
 /// hold both to the one shared fixture (<c>conformance-suite/harness/implementor-names-fixture.json</c>).
 /// </summary>
 internal static partial class SuiteImplementorNames
@@ -23,6 +24,16 @@ internal static partial class SuiteImplementorNames
         "SUITE-LOCALE", "SUITE-LOCALE-2", "SUITE-OTHER-LC-TIME", "SUITE-OTHER-LC-COLLATE", "SUITE-OTHER-LC-CTYPE",
         "SUITE-OTHER-LC-MONETARY", "SUITE-LOCALE-NAME", "SUITE-LOCALE-MISSING", "SUITE-ORDER-TABLE",
     };
+
+    private static readonly Lazy<IReadOnlyDictionary<string, string>> s_wiseowl = new(() =>
+    {
+        using var adapter = JsonDocument.Parse(File.ReadAllText(Path.Combine(SuiteManifest.Root, "adapters", "wiseowl.json")));
+        return adapter.RootElement.GetProperty("implementor-names").EnumerateObject()
+            .ToDictionary(n => n.Name, n => n.Value.GetString()!, StringComparer.Ordinal);
+    }, LazyThreadSafetyMode.ExecutionAndPublication);
+
+    /// <summary>The names the WiseOwl adapter supplies (<c>adapters/wiseowl.json</c>'s <c>implementor-names</c>).</summary>
+    internal static IReadOnlyDictionary<string, string> WiseOwl => s_wiseowl.Value;
 
     private const int SequenceArea = 6;    // the fixed form's columns 1-6; the indicator is column 7
     private const int FixedTextEnd = 72;   // margin R
