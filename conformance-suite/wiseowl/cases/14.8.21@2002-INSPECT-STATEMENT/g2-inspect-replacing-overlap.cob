@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: g2-inspect-replacing-overlap
-      *> rules: [2002-GR-14.8.21.3-17]
+      *> rules: [2002-GR-14.8.21.3-7, 2002-GR-14.8.21.3-8,
+      *>    2002-GR-14.8.21.3-16]
       *> accept: [2002]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> §2002:14.8.21.3 GR17 - identifier-3, identifier-4 or
       *> identifier-5 of a REPLACING occupying the storage of

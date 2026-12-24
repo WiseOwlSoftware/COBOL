@@ -7188,6 +7188,27 @@
    "refuter": "tests/version-matrix/derivation-refutations/inventory-2002-r6-w1.jsonl"
   },
   {
+   "key": "DRV-2002-GR-14.8.21.3-12",
+   "arm": "undefined-in-rule",
+   "names": "\"If identifier-1, identifier-3, or identifier-4 occupies the same storage area as identifier-2, the result of the execution of this statement is undefined\"",
+   "signature": "claude: 2026-12-24",
+   "refuter": "tests/version-matrix/derivation-refutations/2023-rulings-statements.jsonl"
+  },
+  {
+   "key": "DRV-2002-GR-14.8.21.3-17",
+   "arm": "undefined-in-rule",
+   "names": "\"If identifier-3, identifier-4, or identifier-5 occupies the same storage area as identifier-1, the result of the execution of this statement is undefined\"",
+   "signature": "claude: 2026-12-24",
+   "refuter": "tests/version-matrix/derivation-refutations/2023-rulings-statements.jsonl"
+  },
+  {
+   "key": "DRV-2002-GR-14.8.21.3-20",
+   "arm": "undefined-in-rule",
+   "names": "\"If identifier-4, identifier-6, or identifier-7 occupies the same storage area as identifier-1, the result of the execution of this statement is undefined\"",
+   "signature": "claude: 2026-12-24",
+   "refuter": "tests/version-matrix/derivation-refutations/2023-rulings-statements.jsonl"
+  },
+  {
    "key": "DRV-2002-GR-14.8.23.3-10",
    "arm": "definitional",
    "names": "defines which statements a user's MERGE output procedure may execute on file-name-2 and file-name-3",
@@ -7242,6 +7263,13 @@
    "names": "\"the relative order of the contents of these table elements is undefined\"",
    "signature": "claude: 2026-12-21",
    "refuter": "tests/version-matrix/derivation-refutations/inventory-2002-r6-w1.jsonl"
+  },
+  {
+   "key": "DRV-2002-GR-14.8.39.3-10",
+   "arm": "undefined-in-rule",
+   "names": "\"or if identifier-3 and identifier-4 occupy the same storage area, the result of the execution of this statement is undefined\"",
+   "signature": "claude: 2026-12-24",
+   "refuter": "tests/version-matrix/derivation-refutations/2023-rulings-statements.jsonl"
   },
   {
    "key": "DRV-2002-GR-14.8.40.3-6",
@@ -8637,6 +8665,27 @@
    "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
   },
   {
+   "key": "DRV-2014-GR-14.9.21.3-13",
+   "arm": "undefined-in-rule",
+   "names": "\"If identifier-1, identifier-3, or identifier-4 occupies the same storage area as identifier-2, the result of the execution of this statement is undefined\"",
+   "signature": "claude: 2026-12-24",
+   "refuter": "tests/version-matrix/derivation-refutations/2023-rulings-statements.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.9.21.3-18",
+   "arm": "undefined-in-rule",
+   "names": "\"If identifier-3, identifier-4, or identifier-5 occupies the same storage area as identifier-1, the result of the execution of this statement is undefined\"",
+   "signature": "claude: 2026-12-24",
+   "refuter": "tests/version-matrix/derivation-refutations/2023-rulings-statements.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.9.21.3-21",
+   "arm": "undefined-in-rule",
+   "names": "\"If identifier-4, identifier-6, or identifier-7 occupies the same storage area as identifier-1, the result of the execution of this statement is undefined\"",
+   "signature": "claude: 2026-12-24",
+   "refuter": "tests/version-matrix/derivation-refutations/2023-rulings-statements.jsonl"
+  },
+  {
    "key": "DRV-2014-GR-14.9.23.3-10",
    "arm": "definitional",
    "names": "defines which statements a user's MERGE output procedure may execute on file-name-2 and file-name-3",
@@ -8686,6 +8735,13 @@
    "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
   },
   {
+   "key": "DRV-2014-GR-14.9.30.3-6",
+   "arm": "undefined-in-rule",
+   "names": "\"the content of the bytes that extend beyond the end of record-name-1 are undefined\"",
+   "signature": "claude: 2026-12-24",
+   "refuter": "tests/version-matrix/derivation-refutations/2023-rulings-statements.jsonl"
+  },
+  {
    "key": "DRV-2014-GR-14.9.32.3-2",
    "arm": "undefined-in-rule",
    "names": "\"is undefined at the completion of the execution of the RETURN statement\"",
@@ -8712,6 +8768,20 @@
    "names": "explains 2014-GR-12.4.4.3-3: \"Additional rules affecting the execution of the SORT statement\"",
    "signature": "claude: 2026-12-22",
    "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.9.39.3-10",
+   "arm": "undefined-in-rule",
+   "names": "\"or if identifier-3 and identifier-4 occupy the same storage area, the result of the execution of this statement is undefined\"",
+   "signature": "claude: 2026-12-24",
+   "refuter": "tests/version-matrix/derivation-refutations/2023-rulings-statements.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.9.44.3-18",
+   "arm": "undefined-in-rule",
+   "names": "\"the result of the execution of this statement is undefined, even if they are defined by the same data description entry\"",
+   "signature": "claude: 2026-12-24",
+   "refuter": "tests/version-matrix/derivation-refutations/2023-rulings-statements.jsonl"
   },
   {
    "key": "DRV-2014-GR-15.1-1",
@@ -9267,6 +9337,27 @@
    "refuter": "—"
   },
   {
+   "key": "DRV-GR-14.9.22.4-13",
+   "arm": "undefined-A.2",
+   "names": "A.2 item 21",
+   "signature": "claude: 2026-12-24",
+   "refuter": "tests/version-matrix/derivation-refutations/2023-rulings-statements.jsonl"
+  },
+  {
+   "key": "DRV-GR-14.9.22.4-18",
+   "arm": "undefined-A.2",
+   "names": "A.2 item 21",
+   "signature": "claude: 2026-12-24",
+   "refuter": "tests/version-matrix/derivation-refutations/2023-rulings-statements.jsonl"
+  },
+  {
+   "key": "DRV-GR-14.9.22.4-21",
+   "arm": "undefined-A.2",
+   "names": "A.2 item 21",
+   "signature": "claude: 2026-12-24",
+   "refuter": "tests/version-matrix/derivation-refutations/2023-rulings-statements.jsonl"
+  },
+  {
    "key": "DRV-GR-14.9.24.4-10",
    "arm": "definitional",
    "names": "defines a constraint on the USER's run unit (no statement executed in a MERGE output procedure may manipulate file-name-2 or file-name-3 or access their record areas), with no exception condition and no result, so §2023:4.4 GR2 leaves a violation undefined and obliges the implementation to nothing",
@@ -9309,6 +9400,13 @@
    "refuter": "—"
   },
   {
+   "key": "DRV-GR-14.9.32.4-6",
+   "arm": "undefined-A.2",
+   "names": "A.2 item 45",
+   "signature": "claude: 2026-12-24",
+   "refuter": "tests/version-matrix/derivation-refutations/2023-rulings-statements.jsonl"
+  },
+  {
    "key": "DRV-GR-14.9.34.4-2",
    "arm": "undefined-A.2",
    "names": "A.2 item 46",
@@ -9328,6 +9426,20 @@
    "names": "A.2 item 52",
    "signature": "owner: 2026-10-08",
    "refuter": "—"
+  },
+  {
+   "key": "DRV-GR-14.9.43.4-10",
+   "arm": "undefined-A.2",
+   "names": "A.2 item 60",
+   "signature": "claude: 2026-12-24",
+   "refuter": "tests/version-matrix/derivation-refutations/2023-rulings-statements.jsonl"
+  },
+  {
+   "key": "DRV-GR-14.9.48.4-18",
+   "arm": "undefined-A.2",
+   "names": "A.2 item 61",
+   "signature": "claude: 2026-12-24",
+   "refuter": "tests/version-matrix/derivation-refutations/2023-rulings-statements.jsonl"
   },
   {
    "key": "DRV-GR-A.1-p1",

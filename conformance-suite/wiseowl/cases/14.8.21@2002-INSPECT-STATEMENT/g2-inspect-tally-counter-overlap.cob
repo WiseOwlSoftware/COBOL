@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: g2-inspect-tally-counter-overlap
-      *> rules: [2002-GR-14.8.21.3-12]
+      *> rules: [2002-GR-14.8.21.3-7, 2002-GR-14.8.21.3-11,
+      *>    2002-GR-14.8.21.3-18]
       *> accept: [2002]
       *> source-format: fixed
       *> portable: unverified
