@@ -1,7 +1,10 @@
 {
  "rule-id": "1989-FMT-A.2.7.2",
  "rule-digest": "303466ff5696",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#functionCall; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindIntrinsicCore; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#evaluateWhenItem; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/WhenPhraseBinder.cs#BindWhenItem; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#sendingOperand",
  "test-ref": "conformance:cases/A.2.7@1985-ASIN-FUNCTION/g85_bf38_01",
+ "notes": "§1989:A.2.7.2 \"FUNCTION ASIN ( argument-1 )\" Written as printed it compiles and runs; 14 further illegal forms with ASIN (no list, \"()\", too many or too few arguments, wrong operands) are refused and 3 legal ones accepted. Link right: the linked rule has the same effect on a 1985 program.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

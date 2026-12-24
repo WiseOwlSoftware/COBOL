@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:A.1.2.2 SR9 - "Record description entries subordinate
       *> to an output CD entry implicitly redefine the record area
@@ -35,6 +34,10 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2CDS9.
        DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  R3-NUM-E PIC ZZZZZZZ9.
+       01  R1-DC-E PIC ZZZ9.
+       01  R1-TL-E PIC ZZZ9.
        COMMUNICATION SECTION.
        CD COUT FOR OUTPUT.
        01 OREC1.
@@ -51,9 +54,12 @@
        PROCEDURE DIVISION.
        P1.
            DISPLAY "R2=[" R2-ALL "]".
-           DISPLAY "R3=" R3-NUM.
+           MOVE R3-NUM TO R3-NUM-E
+           DISPLAY "R3=" R3-NUM-E.
            MOVE ALL "Z" TO R2-ALL.
            DISPLAY "M1=" R1-SK " " R1-SD.
            MOVE 12345678 TO R3-NUM.
-           DISPLAY "M2=" R1-DC " " R1-TL.
+           MOVE R1-DC TO R1-DC-E
+           MOVE R1-TL TO R1-TL-E
+           DISPLAY "M2=" R1-DC-E " " R1-TL-E.
            STOP RUN.

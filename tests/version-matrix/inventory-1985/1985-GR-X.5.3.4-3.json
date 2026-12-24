@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-X.5.3.4-3",
  "rule-digest": "3ca14d2e7b20",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#ResolveVisible",
  "test-ref": "conformance:cases/X.5.3@1985-CANCEL-STATEMENT/g85_bf32_04",
+ "notes": "§1985:X.5.3.4 GR3: \"A program named in a CANCEL statement in another program must be callable by that other program. (See page X-4, Scope of Names, and page ...\" Observed at --std 85: CANCEL of a contained program that is not callable from there compiled and took no action; the rule binds the source program. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (GR-14.9.5.4-2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Runtime;
@@ -91,7 +92,7 @@ internal static class ExternalRecordDescriptionRules
     private static string? Difference(ExternalRecordDescriptor a, ExternalRecordDescriptor b, EditionContext edition)
     {
         var compared = edition.Edition.ExternalRecordsAgreeInValue ? ExternalRecordFacts.Size | ExternalRecordFacts.ValueClause : ExternalRecordFacts.Size;
-        return a.Disagreement(b, compared) switch
+        return a.Disagreement(b, compared, ConformanceChapter.Of(edition.Edition)) switch
         {
             ExternalRecordFacts.Size =>
                 $"their size ({b.ByteCount} {edition.Edition.Choose("character positions", "bytes")} against {a.ByteCount})",   // each text's own unit

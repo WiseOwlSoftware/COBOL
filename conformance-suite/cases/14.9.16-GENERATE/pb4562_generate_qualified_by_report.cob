@@ -3,7 +3,7 @@
 *> rules: [SR-14.9.16.3-1, 2014-SR-14.9.15.2-1]
 *> accept: {from: 2014}
 *> output-file: {name: pb4562.txt, expected: pb4562_generate_qualified_by_report_file.txt}
-*> requires: [A.4.11]
+*> requires: [A.1-159, A.4.11]
 *> source-format: free
 *> portable: unverified
 *>---

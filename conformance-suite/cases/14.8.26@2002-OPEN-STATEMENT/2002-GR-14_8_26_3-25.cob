@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.26.3-25, 2014-GR-14.9.26.3-25]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.26.3 GR25 (OPEN statement). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
@@ -29,10 +28,11 @@
        FILE-ERR SECTION.
            USE AFTER STANDARD EXCEPTION PROCEDURE ON MISSING-FILE.
        FILE-ERR-PARA.
-           DISPLAY "USE STATUS " WS-STATUS.
+           DISPLAY "USE STATUS " WS-STATUS
+           STOP RUN.
        END DECLARATIVES.
        MAIN-LOGIC SECTION.
        MAIN-PARA.
            OPEN INPUT MISSING-FILE
-           DISPLAY "AFTER STATUS " WS-STATUS
+           DISPLAY "OPENED " WS-STATUS
            STOP RUN.

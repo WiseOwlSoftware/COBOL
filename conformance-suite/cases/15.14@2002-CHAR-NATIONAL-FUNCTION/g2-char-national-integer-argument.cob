@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:15.14.2 AR1 - "Argument-1 shall be an integer."
       *> §2002:15.2 type 5 - "An arithmetic expression that will
@@ -20,6 +19,8 @@
       *> §2002:15.14.3 RV1 returns "the character in the national
       *> program collating sequence having the ordinal position
       *> specified by argument-1", so CHAR-NATIONAL(ORD(n)) = n. The
+      *> sequence is NAT-SEQ, whose literals give each character used
+      *> a position of its own. The
       *> result is compared with the national literal, and the
       *> comparison's outcome is displayed, so the expectation needs
       *> neither the native sequence nor the DISPLAY form of national:
@@ -32,6 +33,13 @@
       *>         function returning a constant would fail here)
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2CHN01.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. SUITE-COMPUTER
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ NAT-SEQ.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1
+           ALPHABET NAT-SEQ FOR NATIONAL IS N"Q" N"k" N"Z" N"7".
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  W-ORD   PIC 9(5).

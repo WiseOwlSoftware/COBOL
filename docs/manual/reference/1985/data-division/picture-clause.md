@@ -328,7 +328,7 @@ places: 12345 stores as 12, and its value is 12000 when it is moved to a numeric
 ## Proven by
 
 <!-- generated:proven-by -->
-39 conformance-suite test(s) name a rule of this entry in their header:
+41 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.40-PICTURE/pb490_simple_insertion_strings_85`
 - `conformance-suite/cases/13.18.40-PICTURE/pb530_picture_floating_anchor_85`
@@ -367,6 +367,8 @@ places: 12345 stores as 12, and its value is 12000 when it is moved to a numeric
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/pb5924-pic-content-symbols-85`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/pb5924-pic-single-cs-85`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/pb5924-pic-single-plus-85`
+- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-asterisk-with-blank-when-zero`
+- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-on-a-group`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/w85_1985-PICTURE-legal-forms`
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/pb5375-inspect-scaled-numeric-characters`
 <!-- /generated:proven-by -->

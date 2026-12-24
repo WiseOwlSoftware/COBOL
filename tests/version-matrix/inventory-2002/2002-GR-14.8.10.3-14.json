@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.8.10.3-14",
  "rule-digest": "eeed9335183e",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportDisplayScreen; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindDeclarations; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#displayStatement",
  "test-ref": "conformance:wiseowl/cases/14.9.11-DISPLAY/a42-display-screen-minimal; conformance:wiseowl/cases/14.9.11-DISPLAY/a42-display-screen-positioned",
+ "notes": "§2002:14.8.10.3 GR14 \"If the LINE phrase is not specified, the screen record starts on line 1.\" Screen handling (§2002:B.3 item 1) is not claimed: docs/conformance/11/2002-DOC-B.3-1.md. The screen section is refused by name (COBOL1560), so the statement can never reach the rule. Link right: GR-14.9.11.4-15 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

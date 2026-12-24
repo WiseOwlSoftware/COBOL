@@ -3,7 +3,6 @@
       *> rules: [2002-FMT-13.16.47.1, 2014-FMT-13.18.49.1]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.47.1 (SAME AS clause). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines
@@ -18,9 +17,11 @@
        01 B SAME AS A.
        01 N PIC 9(3).
        01 M SAME AS N.
+       01  M-E PIC ZZ9.
        PROCEDURE DIVISION.
            MOVE "HELLO WORLD" TO B
            DISPLAY B
            MOVE 12345 TO M
-           DISPLAY M
+           MOVE M TO M-E
+           DISPLAY M-E
            STOP RUN.

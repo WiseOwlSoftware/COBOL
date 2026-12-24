@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VII.4.5.4-9",
  "rule-digest": "4508bf0dd429",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#rewriteStatement; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#recordLockPhrase; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#retryPhrase; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#recordFromPhrase; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitRecordFromPhrase; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindFileFormat; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitRewriteStatement; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#conditionalPhrases",
  "test-ref": "conformance:cases/14.9.35-REWRITE/l1m8_rewrite_format_85",
+ "notes": "§1985:VII.4.5.4 GR9: END-REWRITE accepted as the end of the statement (suite run l1m8_rewrite_format_85). The code location is that of the linked rule (FMT-14.9.35.2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

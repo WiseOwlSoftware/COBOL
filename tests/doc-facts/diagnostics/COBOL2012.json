@@ -7,7 +7,7 @@
       "severity": "error",
       "title": "A report-section VALUE clause (format 4) with more than one operand requires the entry to be a repeating entry or to be subordinate to a repeating entry, and its operand count shall equal the entry's number of repetitions or that number multiplied by the repetitions of successive higher repeating entries.",
       "rule": "ISO §2023:13.18.63.3 SR35 / §2023:13.15.4 GR3",
-      "no1985Rule": "ANSI X3.23-1985 gives a report-section VALUE clause one literal (\"VALUE IS literal-1\", §1985:XIII.3.22.2) and has no repeating report entry (no multiple COLUMN clause, no OCCURS in a report group), so there is no operand count to match to repetitions."
+      "rule1985": "§1985:XIII.3.22.2"
     }
   ]
 }

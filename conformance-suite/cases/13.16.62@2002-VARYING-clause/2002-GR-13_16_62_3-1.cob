@@ -3,7 +3,7 @@
       *> rules: [2002-GR-13.16.62.3-1, 2014-GR-13.18.64.3-1,
       *>    2014-GR-13.18.64.3-3]
       *> accept: [2002, 2014]
-      *> requires: [A.4.11]
+      *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
       *>---
       *> §2002:13.16.62.3 GR1 (VARYING clause). An output test: the

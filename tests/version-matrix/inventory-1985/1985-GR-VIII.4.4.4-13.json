@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VIII.4.4.4-13",
  "rule-digest": "1ce166672fd2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Open; src/WiseOwl.Cobol.Runtime/IO/HostFile.cs#PermitsWrite; src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#PermissionDenied; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#DeleteFile; src/WiseOwl.Cobol.Runtime/IO/HostFile.cs#Probe; src/WiseOwl.Cobol.Runtime/IO/Sharing/OpenTable19.cs#Cell; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#OpenCore; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#SharedOpenAttempt; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#SharedClose; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#OpenCore; src/WiseOwl.Cobol.Runtime/IO/Sharing/OpenTable19.cs#Conflicts; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#OpenCore",
  "test-ref": "conformance:cases/VIII.4.4@1985-OPEN-STATEMENT/g85_f19_03",
+ "notes": "§1985:VIII.4.4.4 GR13: \"The OPEN statement with the I-O phrase must reference a file that supports the ...\" Observed at --std 85: a relative file open I-O took READ, WRITE, REWRITE, DELETE and START; a read-only file (p/RO-0/ro.cob) gave 37 for I-O, EXTEND and OUTPUT and the USE procedure, 00 for INPUT. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (GR-14.9.27.4-16, GR-9.1.13.6-6, GR-14.9.27.4-4).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

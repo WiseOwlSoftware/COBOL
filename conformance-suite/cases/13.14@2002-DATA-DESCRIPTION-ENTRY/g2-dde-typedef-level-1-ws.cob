@@ -3,7 +3,6 @@
       *> rules: [2002-SR-13.14.2-14]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> Derived from g2-dde-typedef-level-1: its entries and
       *> statements, its record in WORKING-STORAGE in place of a

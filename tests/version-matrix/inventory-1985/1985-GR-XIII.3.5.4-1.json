@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-XIII.3.5.4-1",
  "rule-digest": "0e44d573b3ab",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportDescriptionEntry; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportDescriptionClause; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportDescriptionBinder.cs#BindReportDescriptionClauses",
  "test-ref": "conformance:cases/13.18.12-CODE/pb1129_rd_code_literal",
+ "notes": "§1985:XIII.3.5.4 GR1 \"The CODE clause, the CONTROL clause, and the PAGE clause are presented ...\". Observed at 85: a reference to the clause pages; CODE, CONTROL and PAGE are accepted in any order. The named suite cases were run at 85 and pass. The code location is that of the linked rule (FMT-13.14.2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

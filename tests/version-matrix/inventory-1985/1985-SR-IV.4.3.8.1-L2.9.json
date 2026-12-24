@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-IV.4.3.8.1-L2.9",
  "rule-digest": "12b234e2e33d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportOperandNames.cs#ReportSectionNameIn; src/WiseOwl.Cobol.Compiler/Binding/CounterResolver.cs#ReportOf",
  "test-ref": "conformance:cases/8.4.2.2-Qualification/pb1456_other_report_counters_85; conformance:cases/IV.4.3.8@1985-Uniqueness-of-Reference/pb5800_line_counter_contained_report_85; conformance:cases/IV.4.3.8@1985-Uniqueness-of-Reference/pb5800_line_counter_own_report_over_global_85",
+ "notes": "§1985:IV.4.3.8.1 SRL2.9: \"LINE-COUNTER must be qualified each time it is referenced in the Procedure Division if more than one report description entry is specified ...\" Observed at --std 85: LINE-COUNTER OF RR accepted, SOURCE LINE-COUNTER in RR took its own report; unqualified with two reports refused. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (SR-8.4.2.2.3-9).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-XIII.3.18.4-1",
  "rule-digest": "e7e0a474b5d0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportOperandBinder.cs#RecordSourceOccurrences; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportSumResolver.cs#ResolveRolledAddend; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#BindReportClauses; src/WiseOwl.Cobol.Compiler/Binding/ReportModel.cs#FieldReferenceSource; src/WiseOwl.Cobol.Lowering/Verbs/ElementaryMoveConverter.cs#GroupSenderImage; src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.cs#FieldImage",
  "test-ref": "conformance:cases/XIII.3.18@1985-SOURCE-CLAUSE/g85_bf09_08",
+ "notes": "§1985:XIII.3.18.4 GR1 \"The report writer control system formats the print lines of a report ...\". Observed at 85: a USE procedure that changes the SOURCE item and its subscript just before the group shows in the line. The named suite cases were run at 85 and pass. The code location is that of the linked rule (GR-13.18.53.4-3, GR-13.18.53.4-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

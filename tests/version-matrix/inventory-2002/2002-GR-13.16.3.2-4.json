@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-13.16.3.2-4",
  "rule-digest": "32066904f165",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause",
  "test-ref": "conformance:wiseowl/cases/13.18.3-AUTO/a42-screen-auto",
+ "notes": "§2002:13.16.3.2 GR4: \"The AUTO clause causes the cursor to be automatically moved to the next input field declared ...\" Screen handling is a processor-dependent element (§2002:B.3 item 1; §2002:3.1.5) not claimed at 2002 (docs/conformance/11/2002-DOC-B.3-1.md). Observed: a program with this construct is refused with COBOL1560, which names the section and the clause.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

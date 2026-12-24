@@ -3,7 +3,6 @@
       *> rules: [2002-SR-7.2.7.1-1, 2014-SR-7.3.7.1-1]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:7.2.7.1 SR1 - a constant conditional expression "shall be
       *>   one of the following": a) a relation condition of literals,

@@ -199,7 +199,7 @@ internal static class ClassConditionModel
         {
             var item = f.Place.Item;
             if (ItemCategory.IsIndexMessageTagObjectOrPointer(item))
-                return $"a data item of class {classes}";
+                return edition.Choose("an index data item", $"a data item of class {classes}");
             if (item.IsGroup && DataItem.HasVariableLengthSubordinate(item))
                 return "a variable-length group";
         }
@@ -281,6 +281,8 @@ internal static class ClassConditionModel
                 "if the alphabet-name-1, ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER, BOOLEAN, or class-name-1 "
                 + "phrase is specified, identifier-1 shall reference a data-item whose usage is display or national. If "
                 + "identifier-1 is a function-identifier, it shall reference an alphanumeric or national function",
+                y2002: "if the NUMERIC phrase is not specified, identifier-1 shall reference a data item whose usage is display or "
+                + "national. If identifier-1 is a function-identifier, it shall reference an alphanumeric or national function",
                 y2014: "if the alphabet-name-1, ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER, BOOLEAN, or class-name-1 "
                 + "phrase is specified, identifier-1 shall reference a data-item whose usage is display or national. If "
                 + "identifier-1 is a function-identifier, it shall reference an alphanumeric or national function")),

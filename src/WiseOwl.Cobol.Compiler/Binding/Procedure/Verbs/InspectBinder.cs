@@ -114,7 +114,7 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
         else if (CounterRegisterOperand(dref1) is { } register)
         {
             // Format 1 only READS identifier-1: the register's digits, as identifier-3's are, when SR1 admits its usage.
-            if (Validation.StatementValidation.CounterOutsideDisplay(register) is not { } counterUsage) return BindPhrases(register, ins);
+            if (Validation.StatementValidation.CounterOutsideDisplay(register, ctx.Edition.Edition) is not { } counterUsage) return BindPhrases(register, ins);
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.CharacterOperandUsage,
                 $"INSPECT identifier-1 '{WrittenSource.Of(dref1)}' {counterUsage}; SR1 admits " + Identifier1Admits());
         }

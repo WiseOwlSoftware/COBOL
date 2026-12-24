@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> files: [LIBTXT5.cpy]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:7.1.2.3 GR5 (COPY statement). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines

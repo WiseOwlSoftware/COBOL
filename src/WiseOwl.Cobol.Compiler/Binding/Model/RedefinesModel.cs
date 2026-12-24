@@ -224,14 +224,14 @@ public sealed class RedefinesClass
     /// Written ONLY through <see cref="Classify"/> (P5.11d).</summary>
     public int Width { get; private set; }
 
-    /// <summary>The C# name of the single stored backing field for a Tier-B (byte-window) class.</summary>
+    /// <summary>The C# name of the single stored backing field for a Tier-B (byte-window) class with no cell. A cell-backed class
+    /// (<see cref="IsCellBacked"/>) declares no such member: its cell is its storage.</summary>
     public string BackingClrName => "_redef_" + Canonical.ClrName;
 
-    /// <summary>The C# name of the <c>StorageCell</c> BEHIND the backing, for the three CELL-BACKED surfaces —
+    /// <summary>The C# name of the <c>StorageCell</c> that is the storage of the three CELL-BACKED surfaces —
     /// EXTERNAL (the run-unit <c>ExternalStore</c> cell), ADDRESS OF (the per-instance cell) and BASED (the
-    /// pointer-deref bridge). The emitters define it and then define <see cref="BackingClrName"/> as
-    /// <c>ref {cell}.Ref</c>, so the byte image and the cell's MANAGED SLOTS (the pointer third)
-    /// are provably the same storage area rather than two expressions that happen to agree. It is
+    /// pointer-deref bridge). Every view reads and stores through the cell, which holds the byte image and the
+    /// MANAGED SLOTS (the pointer third) of the one storage area. It is
     /// <see cref="IsCellBacked"/> that says whether this name is emitted; a plain REDEFINES class's backing is a
     /// stored string field with no cell behind it.</summary>
     public string BackingCellClrName => "_scell_" + Canonical.ClrName;
@@ -244,8 +244,7 @@ public sealed class RedefinesClass
     /// <summary>⛔ The LOCAL OF THE GENERATED METHOD that holds this class's one string backing
     /// (<see cref="MethodRedefinesBackingLocal"/>) when the class is a METHOD's Tier-B class stored by the
     /// activation — its canonical a level-1 method root (<see cref="DataItem.ActivationLocal"/>) and no cell behind it — else
-    /// null: the backing of a nested canonical is a member of its root's storage, and a cell-backed class's backing is the
-    /// <c>ref</c> bridge over its cell, a member. A path to the backing then starts at a
+    /// null: the backing of a nested canonical is a member of its root's storage, and a cell-backed class's storage is its cell. A path to the backing then starts at a
     /// <see cref="LocalRootSegment"/> over it (<c>PlaceBuilder.BuildBackingPath</c>), never at the CLR name
     /// <see cref="BackingClrName"/> (DESIGN-backend-abstraction §1.2, §1.3 L8). Derived, so it answers for the class's FINAL
     /// tier and cell verdict whenever it is asked.</summary>
@@ -254,8 +253,8 @@ public sealed class RedefinesClass
             ? new MethodRedefinesBackingLocal(this) : null;
 
     /// <summary>For a BASED class (Phase-4b increment 2, ISO §2023:13.18.5): the C# name of the implicit
-    /// data-address pointer field (<c>__addr_X</c>). The backing "field" is then a deref bridge property
-    /// (<c>ref CobolPtr.Deref(__addr_X, width).Ref</c>) and every view's window offset is displaced by the
+    /// data-address pointer field (<c>__addr_X</c>). The class's cell is then a deref bridge property
+    /// (<c>CobolPtr.Deref(__addr_X, width)</c>) and every view's window offset is displaced by the
     /// pointer's runtime offset (<c>CobolPtr.OffsetOf</c>) — the ONE place-construction site adds it. Null
     /// for ordinary (stored / external-cell / addressable-cell) classes.</summary>
     public string? BasedPointerField { get; set; }

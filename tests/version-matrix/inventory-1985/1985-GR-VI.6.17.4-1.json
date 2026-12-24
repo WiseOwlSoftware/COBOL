@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.17.4-1",
  "rule-digest": "5a54e4ef1a1a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#initializeCategoryName",
  "test-ref": "conformance:cases/VI.6.17@1985-INITIALIZE-STATEMENT/g85_bf13_05; conformance:cases/VI.6.17@1985-INITIALIZE-STATEMENT/pb5813_initialize_refmod_alphabetic",
+ "notes": "§1985:VI.6.17.4 GR1: Each REPLACING key word selects exactly its category; ALPHANUMERIC does not touch alphanumeric-edited items.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

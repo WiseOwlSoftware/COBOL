@@ -6,6 +6,12 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: the implementor specifies the allowable
+      *> content of literal-4 and of literal-9 (§2002:12.2.6.3 GR5,
+      *> GR17), so a conforming implementation may refuse each
+      *> literal here. The refusal of a numeric literal is
+      *> portable: g2spn02-locale-literal-numeric and
+      *> g2spn03-order-table-literal-numeric.
       *> §2002:12.2.6.2 SR10 - literal-4 (LOCALE) and literal-9 (ORDER
       *> TABLE) of the classes the rule names are accepted and work.
       *>   cite.py --check "§2002:12.2.6.2 SR10" "Literal-4 and literal-9
@@ -46,10 +52,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  LEN-R       PIC 9.
+       01  LEN-R-E PIC X.
        PROCEDURE DIVISION.
        MAIN-P.
            DISPLAY "EQ=" FUNCTION STANDARD-COMPARE("abc" "abc" OT1).
            MOVE FUNCTION LENGTH(FUNCTION STANDARD-COMPARE("a" "b" OT1))
              TO LEN-R.
-           DISPLAY "LEN=" LEN-R.
+           MOVE LEN-R TO LEN-R-E
+           DISPLAY "LEN=" LEN-R-E.
            STOP RUN.

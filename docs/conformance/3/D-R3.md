@@ -12,8 +12,7 @@
   `PROGRAM-ID. PX AS "P"` and `PROGRAM-ID. P AS "Q"` both ahead of `PROGRAM P`, the word and the externalized name are two
   programs and the standard does not rank them; GnuCOBOL 3.2.0 resolves a function by externalized name only (measured).
   §2002:12.2.7.2 and §2002:12.2.7.3, and §2014:12.3.7.2 and §2014:12.3.7.3, state the same rules under the same numbers.
-  **WiseOwl COBOL:** (1) by externalized name: the compilation group (GR10 and GR11 a), then b)), the standard class BASE for a
-  class, then the external repository's entry of that name (A.1 item 66); whichever hits is the unit. (2) When all miss and
+  **WiseOwl COBOL:** (1) by externalized name: the compilation group (GR10 and GR11 a), then b)), then the external repository's entry of that name (A.1 item 66); whichever hits is the unit. (2) When all miss and
   the specifier writes no literal, the unit that DECLARES the word, in the group (a prototype, or a definition, for a program or a
   function one specified before the referencing element) or in the repository, whose recorded word it is. The unit's own
   externalized name is what is activated, and its details are taken by that name (GR10, GR11). Units of one externalized name are
@@ -31,7 +30,10 @@
   before the group's class `C AS "D"`, with COBOL2969. A parameterized class or interface is searched with the others: a
   specifier names one definition, parameterized or not, for an EXPANDS phrase that refers to it and for every other reference,
   so an EXPANDS phrase whose specifier names a definition without a USING clause is refused (COBOL2240, GR5 and GR8), and a
-  reference outside the REPOSITORY paragraph to a word that names a parameterized one is (GR1 and GR7). A specifier of the definition it is written in, or of a containing one, is
+  reference outside the REPOSITORY paragraph to a word that names a parameterized one is (GR1 and GR7). The standard class BASE and
+  the interfaces of §2023:16.2 answer the names the standard gives them after steps 1 and 2: a class of the program that is externalized
+  BASE, or whose word is BASE, is the one `CLASS BASE` names, in the group or in the repository, so a unit means one class whether it is
+  compiled with that class or apart from it. A specifier of the definition it is written in, or of a containing one, is
   ignored (SR5, SR8, SR11, SR15) and is not asked. A specifier legal only by the word of one unit takes
   step 2, and one that nothing answers is REPO-1 (COBOL5962). A class declared `AS ""` is externalized as the
   zero-length name (§2023:11.3.3 SR1 omits the exclusion every other clause states) and is compared by it as any other; a specifier cannot
@@ -51,6 +53,7 @@
   `conformance-test:RepositoryWordOfSeveralUnitsTests.AWordAUnitOfTheRepositoryHasToo_IsRefused`,
   `conformance-test:RepositoryWordOfSeveralUnitsTests.AWordTwoClassesHave_IsRefused`,
   `conformance-test:RepositoryWordOfSeveralUnitsTests.AClassOfTheZeroLengthName_IsNamedByItsWord`,
+  `conformance-test:RepositoryWordOfSeveralUnitsTests.AStandardName_IsTheProgramsDefinitionFirst`,
   `conformance:wiseowl/cases/12.3.8-REPOSITORY/doc163_class_and_interface_named_by_word`,
   `conformance:cases/11.5-FUNCTION-ID/pb989_function_externalized_name_wins`,
   `conformance:cases/11.5-FUNCTION-ID/pb989_function_prototype_externalized_name`,

@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-8.7.5.2-8",
  "rule-digest": "a749b138e987",
- "test-ref": "conformance:cases/8.7.5-Relational-operators/l1c26_relational_operator_spellings",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#comparisonOperator; src/WiseOwl.Cobol.Frontend/Parsing/RelationalOperators.cs#Of",
+ "test-ref": "conformance:cases/8.7.5-Relational-operators/l1c26_relational_operator_spellings; conformance:cases/8.7.5@2002-RELATIONAL-OPERATORS/2002-SR-8_7_5_2-8",
+ "notes": "§2002:8.7.5.2 SR8: \"&lt;= is an abbreviation for LESS THAN OR EQUAL TO\". Observed at --std 2002: each extended operator and its abbreviation give the same truth value. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (SR-8.7.5.2-10).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

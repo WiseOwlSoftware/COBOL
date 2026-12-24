@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "output: 13.5@2002-LOCAL-STORAGE-SECTION", "cause": "gnucobol-nonconformance", "citation": "§2002:13.5.3 GR1", "defects": ["PB9062"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 13.5@2002-LOCAL-STORAGE-SECTION"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 13.5@2002-LOCAL-STORAGE-SECTION"}}}

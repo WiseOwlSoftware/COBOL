@@ -57,6 +57,62 @@ def case_02_other_reader_code_finds_nothing(expect):
     second.close()
 
 
+def case_04_a_refused_program_shows_nothing(expect):
+    text = ("       IDENTIFICATION DIVISION.\n       PROGRAM-ID. P.\n       PROCEDURE DIVISION.\n"
+            "           DISPLAY 'A' UPON M.\n           STOP RUN.\n")
+    def refused(accept):
+        return [m for _, _, m in T.read(T.Program(
+            path="P.cob", text=text, source_format="fixed", header_end=0, flag_line=None, accept=accept, requires=(), in_suite=True,
+            files=())).refusals if "UPON" in m]
+    expect.equal("an accepted program's DISPLAY UPON is refused", len(refused(("2002",))), 1)
+    expect.equal("a program refused at every edition is not judged by what it displays", refused(()), [])
+
+
+def case_05_a_result_line_after_a_screen_is_one_operand_after_a_gap(expect):
+    def refused(shown, screen="DISPLAY S-A", accept=("2002",), in_suite=False):
+        text = "\n".join(["IDENTIFICATION DIVISION.", "PROGRAM-ID. P.", "DATA DIVISION.", "WORKING-STORAGE SECTION.",
+                          "01 G.", "   05 R PIC X(3) VALUE 'ABC'.", "01 RESULT-LINE PIC X(60).",
+                          "01 RESULT-GAP PIC X(60) VALUE ALL '*'.", "SCREEN SECTION.", "01 S-A.",
+                          "   05 LINE 1 COLUMN 1 VALUE 'X'.", "PROCEDURE DIVISION.", screen, shown, "STOP RUN.", ""])
+        return [(line, m.split(":")[0]) for _, line, m in T.read(T.Program(
+            path="P.cob", text=text, source_format="free", header_end=0, flag_line=None, accept=accept, requires=(), in_suite=in_suite,
+            files=())).refusals if "result line" in m]
+    gap = "DISPLAY RESULT-GAP "
+    two, three = [(14, "a DISPLAY of 2 operands")], [(14, "a DISPLAY of 3 operands")]
+    bare = [(14, "a result line with no DISPLAY RESULT-GAP directly before it")]
+    expect.equal("a line of a literal and an item is refused, in a test that is not in a suite and in one that is",
+                 [refused(gap + "DISPLAY 'LINE ' R"), refused(gap + "DISPLAY 'LINE ' R", in_suite=True)], [two, two])
+    expect.equal("... after an ACCEPT of a screen, and with a phrase after the operands",
+                 [refused(gap + "DISPLAY 'LINE ' R", "ACCEPT S-A"), refused(gap + "DISPLAY '[' R ']' WITH NO ADVANCING")], [two, three])
+    expect.equal("... whatever the operands are", [refused(gap + "DISPLAY " + o) for o in (
+        "R OF G R", "R (1:2) R", "FUNCTION TRIM (R) R", "ALL 'A' R", "SPACE R", "5 R", "'A' & 'B' R")], [two] * 7)
+    expect.equal("a line of one operand that no gap comes before is refused: the first one, the second of two after one gap, and one "
+                 "with a statement between the gap and it",
+                 [refused("DISPLAY R"), refused(gap + "DISPLAY R DISPLAY 'OK'"), refused(gap + "MOVE 'A' TO R DISPLAY R")], [bare] * 3)
+    expect.equal("one operand after a gap is not: a literal, an item, a qualified or reference-modified name, a function, a "
+                 "concatenation expression, the item a line is built in, and each of two lines",
+                 [refused(s) for s in (
+                     *(gap + "DISPLAY " + o for o in ("'OK'", "R", "R OF G", "R (1:2)", "FUNCTION TRIM (R)", "'A' & 'B'")),
+                     "MOVE SPACES TO RESULT-LINE STRING 'LINE ' R DELIMITED BY SIZE INTO RESULT-LINE " + gap + "DISPLAY RESULT-LINE",
+                     gap + "DISPLAY R. " + gap + "DISPLAY R")], [[]] * 8)
+    expect.equal("the screen format of DISPLAY, with its phrases, writes no result line",
+                 [refused("DISPLAY S-A AT LINE 1 COLUMN 2 END-DISPLAY"), refused("DISPLAY S-A")], [[], []])
+    expect.equal("a test that shows no screen, and one refused at every edition, may write a line of several operands and no gap",
+                 [refused("DISPLAY 'LINE ' R DISPLAY R", "CONTINUE"), refused("DISPLAY 'LINE ' R DISPLAY R", accept=())], [[], []])
+
+
+def case_06_a_screen_no_run_displays_changes_no_comparison(expect):
+    def read(screen):
+        text = "\n".join(["IDENTIFICATION DIVISION.", "PROGRAM-ID. P.", "DATA DIVISION.", "SCREEN SECTION.", "01 S-A.",
+                          "   05 LINE 1 COLUMN 1 VALUE 'X'.", "PROCEDURE DIVISION.", "MAIN-P.", "DISPLAY 'A' 'B'.", screen, ""])
+        r = T.read(T.Program(path="P.cob", text=text, source_format="free", header_end=0, flag_line=None, accept=("2002",),
+                             requires=(), in_suite=True, files=()))
+        return r.comparison, ["result line" in m for _, _, m in r.refusals].count(True)
+    expect.equal("a DISPLAY of a screen in a paragraph no run enters: the output is compared whole and its lines are free",
+                 read("STOP RUN. NEVER-P. DISPLAY S-A."), (T.requires.EXACT, 0))
+    expect.equal("the same DISPLAY where a run comes to it", read("DISPLAY S-A. STOP RUN."), (T.requires.RESULT_LINES, 1))
+
+
 def case_03_an_unusable_store_changes_only_the_time(expect):
     path = scratch_dir("readings-") / "s.sqlite"
     path.write_bytes(b"this is no database, whatever its name says" * 40)

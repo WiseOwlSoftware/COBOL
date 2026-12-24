@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-IX.4.4.4-15",
  "rule-digest": "4beb3da3c0a4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#OpenCore; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#OpenCore; docs/CONFORMANCE.md#DOC-A.1-130; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#BeginLinagePage; src/WiseOwl.Cobol.Runtime/IO/Sharing/OpenTable19.cs#Cell; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#OpenCore; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#SharedOpenAttempt; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#SharedClose; src/WiseOwl.Cobol.Runtime/IO/Sharing/OpenTable19.cs#Conflicts; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#DeleteFile; src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#OptionalFileNotFound",
  "test-ref": "conformance:cases/IX.4.4@1985-OPEN-STATEMENT/g85_f19_04",
+ "notes": "§1985:IX.4.4.4 GR15: absent optional file, I-O and EXTEND: 05, file created and empty. The code location is that of the linked rule (GR-14.9.27.4-17, GR-14.9.27.4-18, GR-14.9.27.4-4, GR-9.1.13.2-4).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

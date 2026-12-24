@@ -5,21 +5,13 @@
       *> requires: [A.4.2]
       *> source-format: fixed
       *>---
-      *> §2002:12.2.6.2 SR26 (SPECIAL-NAMES paragraph). An output test:
-      *> the program must translate and run at 2002 and DISPLAY exactly
-      *> the lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by the review pass of the suite-2002 stage
-      *> 1 (kb/Work PB7257), its verdict on the earlier test
-      *> IMPLEMENTOR: SR26: Data-name-2 shall be described in the
+      *> §2002:12.2.6.2 SR26: "Data-name-2 shall be described in the
       *> working-storage or local-storage section as an alphanumeric
-      *> data item 4 characters in length; what the text leaves to the
-      *> implementor, which this test does not show: B.3: 'The CURSOR
-      *> and CRT STATUS clauses in the SPECIAL-NAMES paragraph, the
-      *> screen section ... are dependent on the functionality of the
-      *> processor.' Support for CRT STATUS, and its effect, is left to
-      *> the processor (WiseOwl COBOL's determination:
-      *> docs/CONFORMANCE.md row 2002-DOC-B.3-1); by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> data item 4 characters in length." The legal side: the CRT
+      *> STATUS clause names an alphanumeric item of 4 characters,
+      *> which holds the first 4 characters of the literal moved to it.
+      *> The tests 2002-SR-12_2_6_2-26-2 and 2002-SR-12_2_6_2-26-3 hold
+      *> the refusals.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CRTST.
        ENVIRONMENT DIVISION.

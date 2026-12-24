@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-14.8.21.2-7",
  "rule-digest": "d4a73c5fc3d3",
- "test-ref": "conformance:cases/14.9.22-INSPECT/pb1127-inspect-constant-name-characters-by",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckInspectCharactersReplacement; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InspectBinder.cs#BindPhraseOperands",
+ "test-ref": "conformance:cases/14.9.22-INSPECT/pb1127-inspect-constant-name-characters-by; conformance:cases/14.8.21@2002-INSPECT-STATEMENT/r02-inspect-characters-by-two-characters",
+ "notes": "§2002:14.8.21.2 SR7 \"When the CHARACTERS phrase is specified, literal-3 shall be one character in length.\" Observed at 2002: CHARACTERS BY a two-character literal, national too, is refused COBOL0846. Link right: SR-14.9.22.3-7 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

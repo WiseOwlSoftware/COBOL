@@ -46,6 +46,10 @@
        01  LEN-C PIC 99.
        01  LEN-W PIC 99.
        01  LEN-S PIC 9.
+       01  S3-E PIC Z9.
+       01  LEN-C-E PIC Z9.
+       01  LEN-W-E PIC Z9.
+       01  LEN-S-E PIC X.
        COMMUNICATION SECTION.
        CD  CDOUT FOR OUTPUT
            TEXT LENGTH IS CO-LEN
@@ -62,9 +66,13 @@
            MOVE "T" TO S4 W4.
            DISPLAY "[" CDREC "] [" WREC "]".
            MOVE "ABCD12E" TO CDREC.
-           DISPLAY "S2=" S2 " S3=" S3 " S4=" S4.
+           MOVE S3 TO S3-E
+           DISPLAY "S2=" S2 " S3=" S3-E " S4=" S4.
            MOVE FUNCTION LENGTH(CDREC) TO LEN-C.
            MOVE FUNCTION LENGTH(WREC) TO LEN-W.
            MOVE FUNCTION LENGTH(S2) TO LEN-S.
-           DISPLAY "LEN=" LEN-C " TWIN=" LEN-W " S2LEN=" LEN-S.
+           MOVE LEN-C TO LEN-C-E
+           MOVE LEN-W TO LEN-W-E
+           MOVE LEN-S TO LEN-S-E
+           DISPLAY "LEN=" LEN-C-E " TWIN=" LEN-W-E " S2LEN=" LEN-S-E.
            STOP RUN.

@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-FMT-XIII.4.4.2",
  "rule-digest": "937e93b43d9c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#initiateStatement; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#BindInitiate",
  "test-ref": "conformance:cases/XIII.4.4@1985-INITIATE-STATEMENT/g85_bf36_05",
+ "notes": "§1985:XIII.4.4.2 general format. Observed at 85: a list of report-names accepted, no operand refused. The named suite cases were run at 85 and pass. The code location is that of the linked rule (FMT-14.9.21.2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

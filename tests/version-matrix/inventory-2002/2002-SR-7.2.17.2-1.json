@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-7.2.17.2-1",
  "rule-digest": "3322e38c434f",
- "test-ref": "conformance:cases/7.3.21-PROPAGATE/pb1378-propagate-within-unit",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Validation/DirectivePlacementPass.cs#Run; src/WiseOwl.Cobol.Frontend/Preprocessor/PropagateDirectiveProcessor.cs#Process",
+ "test-ref": "conformance:cases/7.3.21-PROPAGATE/pb1378-propagate-within-unit; conformance:cases/7.2.17@2002-PROPAGATE-DIRECTIVE/2002-SR-7_2_17_2-1",
+ "notes": "§2002:7.2.17.2 SR1: \"A PROPAGATE directive shall not be specified within a compilation unit\". Observed at --std 2002: the directive inside a unit is refused with COBOL2652, before the unit it is accepted. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (SR-7.3.21.3-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

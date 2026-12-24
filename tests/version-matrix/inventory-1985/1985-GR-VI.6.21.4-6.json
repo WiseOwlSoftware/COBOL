@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.21.4-6",
  "rule-digest": "275a5b7fcfac",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/PerformBinder.cs#BindPerform",
  "test-ref": "conformance:cases/14.9.28-PERFORM/pb440_perform_empty_range_85",
+ "notes": "§1985:VI.6.21.4 GR6: In-line loops follow the out-of-line rules (TIMES count fixed at the start, zero or negative count runs nothing).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-13.3.4.2-7",
  "rule-digest": "f62781c2bcd6",
- "test-ref": "conformance:cases/13.4.5-File-description/pb1171-report-fd-record-entry",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#MaterializeImpliedRecord; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindFileSection",
+ "test-ref": "conformance:cases/13.4.5-File-description/pb1171-report-fd-record-entry; conformance:cases/13.4.5-File-description/pb1171_report_file_legal_references",
+ "notes": "§2002:13.3.4.2 SR7: \"Format 3 is the file description entry for a report file. No record description entries or ...\" Observed: 1 legal form(s) accepted (rffmt3), 2 illegal form(s) refused (rfrec, rfconst; COBOL2578).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

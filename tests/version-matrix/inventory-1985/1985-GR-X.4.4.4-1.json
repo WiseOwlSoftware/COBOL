@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-X.4.4.4-1",
  "rule-digest": "f82a2b23a019",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportDescriptionBinder.cs#BindReportDescriptionClauses; src/WiseOwl.Cobol.Compiler/Binding/NameTables/ReportNames.cs#InheritReport",
  "test-ref": "conformance:cases/13.14-Report-description/l1c27_global_report_counters",
+ "notes": "§1985:X.4.4.4 GR1: \"If the report description entry contains the GLOBAL clause, the special registers LINE-COUNTER and PAGE-COUNTER are global names.\" Observed at --std 85: a contained program referenced LINE-COUNTER, qualified and not, of the global report (8, then 13). The test-ref cases were run at 85 and pass. The code location is that of the linked rule (GR-13.14.4-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

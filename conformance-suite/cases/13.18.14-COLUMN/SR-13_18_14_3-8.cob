@@ -2,7 +2,7 @@
       *> id: SR-13_18_14_3-8
       *> rules: [SR-13.18.14.3-8]
       *> accept: {from: 2023}
-      *> requires: [A.4.11]
+      *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
       *>---
       *> §2023:13.18.14.3 SR8 (COLUMN clause). An output test: the

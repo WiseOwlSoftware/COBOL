@@ -1,8 +1,10 @@
 {
  "rule-id": "2002-GR-13.16.32.3-1",
  "rule-digest": "5d37c2b0e9cd",
- "test-ref": "conformance:cases/13.18.34-LINAGE/pb523_linage_margins_on_the_medium_85",
- "notes": "retired-witness: conformance:cases/13.18.34-LINAGE/pb523_linage_margins_on_the_medium_85 (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form)",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs",
+ "test-ref": "conformance:cases/13.18.34-LINAGE/pb523_linage_margins_on_the_medium_85; conformance:cases/13.16.32@2002-LINAGE-CLAUSE/2002-GR-13_16_32_3-1",
+ "notes": "§2002:13.16.32.3 GR1: \"The LINAGE clause provides a means for specifying the size of a logical page in terms ...\" Observed: Logical page = body + top + bottom (5 + 2 + 1 lines in the file), absent TOP and BOTTOM are 0, without FOOTING the end-of-page phrase runs only at page overflow. retired-witness: conformance:cases/13.18.34-LINAGE/pb523_linage_margins_on_the_medium_85 (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

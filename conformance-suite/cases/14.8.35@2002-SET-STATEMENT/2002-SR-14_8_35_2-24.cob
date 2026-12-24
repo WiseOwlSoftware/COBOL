@@ -5,33 +5,41 @@
       *> requires: [A.4.9]
       *> source-format: fixed
       *>---
-      *> §2002:14.8.35.2 SR24 (SET statement). An output test: the
-      *> program must translate and run at 2002 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by the review pass of the suite-2002 stage
-      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
-      *> SR24: if USER-DEFAULT is the first operand, identifier-10 or
-      *> locale-name-1 shall be in TO. 'TO MY-LOC' is valid, but DISPLAY
-      *> WS-SUM shows an unedited numeric item; by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:14.8.35.2 SR24: "If USER-DEFAULT is specified as the
+      *> first operand, identifier-10 or locale-name-1 shall be
+      *> specified in the TO phrase."
+      *> Both are written: MY-LOC, a locale-name, and P, a pointer to
+      *> the user default locale saved before it (§2002:14.8.35.3
+      *> GR24). The two statements are accepted and take effect: with
+      *> LC_TIME taken from the user default, the date is the one
+      *> MY-LOC gives as an argument, and then the one written before
+      *> the first SET. A program refused fails.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SETUDEF.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        SPECIAL-NAMES.
-           LOCALE MY-LOC IS "C".
+           LOCALE MY-LOC IS SUITE-LOCALE.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01  WS-A        PIC 9(3) VALUE 12.
-       01  WS-B        PIC 9(3) VALUE 30.
-       01  WS-SUM      PIC 9(3) VALUE 0.
-       01  WS-SUM-E    PIC ZZ9.
+       01  P         USAGE POINTER.
+       01  D-FIRST   PIC X(40).
+       01  D-MY-LOC  PIC X(40).
+       01  D-NOW     PIC X(40).
        PROCEDURE DIVISION.
        MAIN-PARA.
-           DISPLAY "BEFORE SET"
+           MOVE FUNCTION LOCALE-DATE ("20021231") TO D-FIRST
+           MOVE FUNCTION LOCALE-DATE ("20021231" MY-LOC) TO D-MY-LOC
+           SET P TO LOCALE USER-DEFAULT
            SET LOCALE USER-DEFAULT TO MY-LOC
-           ADD WS-A TO WS-B GIVING WS-SUM
-           MOVE WS-SUM TO WS-SUM-E
-           DISPLAY "AFTER SET"
-           DISPLAY WS-SUM-E
+           PERFORM GET-DATE
+           IF D-NOW = D-MY-LOC DISPLAY "FROM THE LOCALE-NAME"
+           ELSE DISPLAY "ANOTHER DATE" END-IF
+           SET LOCALE USER-DEFAULT TO P
+           PERFORM GET-DATE
+           IF D-NOW = D-FIRST DISPLAY "FROM THE POINTER"
+           ELSE DISPLAY "ANOTHER DATE" END-IF
            STOP RUN.
+       GET-DATE.
+           SET LOCALE LC_TIME TO USER-DEFAULT
+           MOVE FUNCTION LOCALE-DATE ("20021231") TO D-NOW.

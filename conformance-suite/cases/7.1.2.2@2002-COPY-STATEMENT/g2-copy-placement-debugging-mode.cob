@@ -8,7 +8,6 @@
       *>     G2CPL2.cpy, G2CPNEST.cpy, G2CPIN.cpy, G2CPPW.cpy,
       *>     G2CPPZ.cpy, G2CPA.cpy]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:7.1.2.2 SR1 - "A COPY statement may be specified anywhere
       *> in source text or in library text" that a character-string or a
@@ -49,11 +48,12 @@
        COPY G2CPHEAD.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       SOURCE-COMPUTER. COMPUTER-1 WITH DEBUGGING MODE.
-       OBJECT-COMPUTER. COMPUTER-1.
+       SOURCE-COMPUTER. SUITE-COMPUTER WITH DEBUGGING MODE.
+       OBJECT-COMPUTER. SUITE-COMPUTER.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 X PIC 9 VALUE 0.
+       01 X-X PIC X.
        01 XXITEM PIC X(7) VALUE "PW1-OLD".
        01 YYITEM PIC X(7) VALUE "PW1-NEW".
        01 ZZW-ITEM PIC X(7) VALUE "PW2-OLD".
@@ -65,7 +65,8 @@
            DISPLAY
            COPY G2CPMID.
            COMPUTE X = ( COPY G2CPN. )
-           DISPLAY X.
+           MOVE X TO X-X.
+           DISPLAY X-X.
       D    COPY G2CPL.
        >>D COPY "G2CPL2".
            COPY G2CPNEST.

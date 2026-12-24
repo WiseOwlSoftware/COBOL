@@ -2,7 +2,7 @@
       *> id: g85_bf09_04
       *> rules: [1985-SR-XIII.3.9.3-2, 1985-SR-XIII.3.9.3-7]
       *> accept: [85]
-      *> requires: [A.4.11]
+      *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
       *>---
       *> §1985:XIII.3.9.3 SR2 - in a report group description entry the

@@ -2,6 +2,7 @@
 *> id: pb2519_record_contains_range_bounds_line
 *> rules: []
 *> accept: [2002]
+*> requires: [A.1-159]
 *> source-format: free
 *> portable: unverified
 *>---

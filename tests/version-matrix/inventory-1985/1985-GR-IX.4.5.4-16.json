@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-IX.4.5.4-16",
  "rule-digest": "408ded4ec2bf",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindRead; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#ReadRandom",
  "test-ref": "conformance:cases/IX.4.5@1985-READ-STATEMENT/g85_bf29_05",
+ "notes": "§1985:IX.4.5.4 GR16: READ without KEY goes back to the prime key for this and later READ NEXT. The code location is that of the linked rule (GR-14.9.30.4-31).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

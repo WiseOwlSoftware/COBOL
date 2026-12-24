@@ -3,7 +3,6 @@
       *> rules: [2002-SR-8.4.5.8-p1, 2014-SR-8.4.5.8-p1]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.4.5.8 p1 (Scope of names). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines
@@ -19,9 +18,11 @@
        PROGRAM-ID. SCOPECV.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
+       01  KSTR-X PIC X(3).
        01 KSTR CONSTANT FROM MYSTR.
        PROCEDURE DIVISION.
-           DISPLAY KSTR
+           MOVE KSTR TO KSTR-X
+           DISPLAY KSTR-X
        >>IF MYSTR = "ABC"
            DISPLAY "DIRECTIVE SEES ABC"
        >>ELSE

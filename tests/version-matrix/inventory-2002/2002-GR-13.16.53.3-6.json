@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-13.16.53.3-6",
  "rule-digest": "995ba4f93651",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs",
  "test-ref": "conformance:cases/13.18.55-SYNCHRONIZED/l1_sync_sign_position",
+ "notes": "§2002:13.16.53.3 GR6: \"If the data description of an item contains an operational sign and any form of the ...\" Observed: SYNC, SYNC LEFT and SYNC RIGHT with leading separate, trailing, leading and trailing separate signs: the group image is -012 01K }12 012-, the sign where SIGN puts it.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

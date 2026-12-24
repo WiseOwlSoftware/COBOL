@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-RV-15.69.3-1",
  "rule-digest": "04f1516c9d93",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#StandardCompare",
  "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb101_standard_compare",
+ "notes": "§2002:15.69.3 RV1: \"If argument-4 is unspecified, the highest level defined in the ordering table is used for the comparison\". Observed at --std 2002: mixed classes, trailing spaces, all spaces, levels and the three results, length 1, are as derived. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (RV-15.85.4-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

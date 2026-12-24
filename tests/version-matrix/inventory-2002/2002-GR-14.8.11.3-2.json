@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.8.11.3-2",
  "rule-digest": "a2bc5bbc299f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ArithmeticBinder.cs#BindDivide",
  "test-ref": "conformance:cases/14.9.2-ADD/pb45_function_in_sending_operands; conformance:cases/14.9.12-DIVIDE/pb2144_divide_phrase_sending_operands",
+ "notes": "§2002:14.8.11.3 GR2 \"The process of determining the dividend and determining the divisor consists of the following: a) The ...\" Observed at 2002: the divisor's subscript was identified before the quotient changed it; literals and a function were used by value. Link right: GR-14.9.12.4-2 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

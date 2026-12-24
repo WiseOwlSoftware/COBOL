@@ -2,7 +2,7 @@
       *> id: g85_bf37_02
       *> rules: [1985-GR-XIII.4.3.4-7]
       *> accept: [85]
-      *> requires: [A.4.11]
+      *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
       *>---
       *> §1985:XIII.4.3.4 GR7 - GENERATE executed only after INITIATE

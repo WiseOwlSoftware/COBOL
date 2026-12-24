@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VIII.4.9.4-13",
  "rule-digest": "5e1a1809cd36",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#SetRelativeKey; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitWrite",
  "test-ref": "conformance:cases/14.9.51-WRITE/l1c37_relative_io_insert",
+ "notes": "§1985:VIII.4.9.4 GR13: \"When a relative file is opened in the I-O mode and the access mode ...\" Observed at --std 85: WRITE in I-O with dynamic access inserted records at the numbers in the key item (1, 3, 12). The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (GR-14.9.51.4-32).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

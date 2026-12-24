@@ -1,0 +1,32 @@
+factory method, national: right
+factory method, boolean: right
+factory method, decimal: right
+factory method, float: right
+object method, national: right
+object method, boolean: right
+object method, decimal: right
+object method, float: right
+overriding method, national: right
+overriding method, boolean: right
+overriding method, decimal: right
+overriding method, float: right
+interface, national: right
+interface, boolean: right
+interface, decimal: right
+interface, float: right
+universal reference, national: right
+universal reference, boolean: right
+universal reference, decimal: right
+universal reference, float: right
+inline invocation, national: right
+inline invocation, boolean: right
+inline invocation, decimal: right
+inline invocation, float: right
+function, national: right
+function, boolean: right
+function, decimal: right
+function, float: right
+program, national: right
+program, boolean: right
+program, decimal: right
+program, float: right

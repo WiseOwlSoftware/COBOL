@@ -3,7 +3,6 @@
       *> rules: [2002-SR-7.2.2-1, 2002-SR-7.2.2-2, 2014-SR-7.3.2-2]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:7.2.2 SR1 - "A compiler directive shall be specified on
       *>   one line, except for the EVALUATE and the IF directives for

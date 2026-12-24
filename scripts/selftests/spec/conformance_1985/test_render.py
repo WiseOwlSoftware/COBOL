@@ -66,6 +66,8 @@ def case_02_what_puts_a_rule_outside_the_claim(expect):
                  c.not_supported_through({"verdict": "", "next": {"kind": kept, "to": ["A", "B"]}}, schema, targets), ["A"])
     expect.equal("KEPT into supported rules only",
                  c.not_supported_through({"verdict": "", "next": {"kind": kept, "to": ["B"]}}, schema, targets), None)
+    expect.equal("KEPT into a rule that is not supported, with a verdict of its own that is",
+                 c.not_supported_through({"verdict": "CONFORMS", "next": {"kind": kept, "to": ["A"]}}, schema, targets), None)
     expect.equal("a CHANGED record is judged on its own verdict, never its target's",
                  c.not_supported_through({"verdict": "CONFORMS", "next": {"kind": "CHANGED", "to": ["A"]}}, schema, targets), None)
 

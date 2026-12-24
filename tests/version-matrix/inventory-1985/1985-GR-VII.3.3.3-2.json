@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VII.3.3.3-2",
  "rule-digest": "af31b9aa6ffc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#blockContainsClause",
  "test-ref": "conformance:cases/VII.3.3@1985-BLOCK-CONTAINS-CLAUSE/g85_f17_03",
+ "notes": "§1985:VII.3.3.3 GR2: BLOCK CONTAINS n RECORDS accepted and the records kept; the prohibition for padded or spanned blocks cannot arise, since no blocks are formed. The code location is that of the linked rule (GR-13.18.10.4-2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

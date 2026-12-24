@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.39.2 SR1 - "All literals shall be described as
       *>   alphanumeric, boolean, or national literals, and all identifiers,
@@ -28,13 +27,15 @@
       *>        the second sentence does not apply.
       *> Values by §2002:14.8.39.3 GR1, GR3 and GR7 (characters moved left
       *>   to right without space filling; positions not reached keep their
-      *>   prior content, "-" or "*"); the national-to-alphanumeric
-      *>   correspondence of NUMN's digits is WiseOwl's documented identity
-      *>   (docs/conformance/7/DOC-A.1-33.md):
+      *>   prior content, "-" or "*"). The alphanumeric characters
+      *>   that correspond to NUMN's national digits are the
+      *>   implementor's (§2002:B.1 item 30), so its value is not
+      *>   looked at beyond the "A" before them:
       *>   ALN  "AB" (S1 up to "*") + "DEF" + "042" + "QQ" (IN-Q up to "*")
       *>        -> "ABDEF042QQ--"; BOOL "101" + "AB" -> "101AB-";
       *>   NAT  "XYZ" + " 7" + "AB" (N"AB*C" up to "*") -> "XYZ 7AB-";
-      *>   NUMN "A" + "125" + "B" -> "A125B*".
+      *>   IDEN2 identifier-2 is the delimiter: "AB" (S1 up to "*")
+      *>        + "DEF" -> "ABDEF-".
       *> Refused beside it (not the closing witness): a COMP-3 identifier
       *>   (g2str02), a numeric literal (g2str03), an alphanumeric literal
       *>   beside national operands (g2str04) and PIC 9(3) USAGE NATIONAL
@@ -54,6 +55,8 @@
        01  NR              PIC N(8) VALUE ALL N"-".
        01  N9              PIC 9(3) USAGE NATIONAL VALUE 125.
        01  RN              PIC X(6) VALUE ALL "*".
+       01  DLM             PIC X VALUE "*".
+       01  RDL             PIC X(6) VALUE ALL "-".
        COMMUNICATION SECTION.
        CD  IN-CD FOR INPUT.
        01  IN-REC.
@@ -73,8 +76,19 @@
            STRING NS NZ DELIMITED BY SIZE N"AB*C" DELIMITED BY N"*"
                   INTO NR
            END-STRING
-           DISPLAY "NAT=[" FUNCTION DISPLAY-OF(NR) "]"
+           IF NR = N"XYZ 7AB-"
+               DISPLAY "NAT=RIGHT"
+           ELSE
+               DISPLAY "NAT=WRONG"
+           END-IF
            STRING "A" N9 "B" DELIMITED BY SIZE INTO RN
            END-STRING
-           DISPLAY "NUMN=[" RN "]"
+           IF RN (1:1) = "A"
+               DISPLAY "NUMN=ACCEPTED"
+           ELSE
+               DISPLAY "NUMN=WRONG"
+           END-IF
+           STRING S1 DELIMITED BY DLM S2 DELIMITED BY SIZE INTO RDL
+           END-STRING
+           DISPLAY "IDEN2=[" RDL "]"
            STOP RUN.

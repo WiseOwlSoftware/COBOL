@@ -3,7 +3,6 @@
       *> rules: [2002-SR-12.2.5.2-2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:12.2.5.2 SR2 (OBJECT-COMPUTER paragraph). An output test:
       *> the program must translate and run at 2002 and DISPLAY exactly

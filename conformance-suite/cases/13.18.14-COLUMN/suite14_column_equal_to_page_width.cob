@@ -3,7 +3,7 @@
       *> rules: [SR-13.18.14.3-6, 2014-SR-13.18.14.2-6,
       *>    2002-SR-13.16.14.2-6]
       *> accept: {from: 2002}
-      *> requires: [A.4.11]
+      *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
       *>---
       *> §2014:13.18.14.2 SR6: "Neither integer-1 nor integer-2 shall

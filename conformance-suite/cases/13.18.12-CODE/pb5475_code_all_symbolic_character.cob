@@ -2,7 +2,7 @@
       *> id: pb5475_code_all_symbolic_character
       *> rules: [SR-13.18.12.3-1]
       *> accept: {from: 2002}
-      *> requires: [A.4.11]
+      *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
       *> portable: unverified
       *>---

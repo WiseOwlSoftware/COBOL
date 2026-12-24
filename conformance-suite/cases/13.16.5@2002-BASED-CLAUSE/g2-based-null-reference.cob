@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.5.3 GR3 - "If the subject of the entry or any item
       *> subordinate to it is referenced directly or indirectly while
@@ -44,6 +43,7 @@
        01  B BASED.
            05 B1 PIC X(2).
            05 B2 PIC X(2).
+       01  N-E PIC X.
        COMMUNICATION SECTION.
        CD  OUT-CD FOR OUTPUT
            DESTINATION COUNT IS OUT-COUNT
@@ -57,7 +57,8 @@
        H-P.
            ADD 1 TO N
            MOVE FUNCTION EXCEPTION-STATUS TO EXN
-           DISPLAY "H" N "=[" EXN "]"
+           MOVE N TO N-E
+           DISPLAY "H" N-E "=[" EXN "]"
            RESUME AT NEXT STATEMENT.
        END DECLARATIVES.
        MAIN SECTION.
@@ -73,5 +74,6 @@
            SEND OUT-CD FROM B WITH EMI
            SET ADDRESS OF B TO ADDRESS OF W4
            MOVE B1 TO W2
-           DISPLAY "N=" N " W2=[" W2 "]"
+           MOVE N TO N-E
+           DISPLAY "N=" N-E " W2=[" W2 "]"
            STOP RUN.

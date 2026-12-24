@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 8.4.3.15-Report-counters", "cause": "gnucobol-nonconformance", "citation": "§2002:13.16.33.3 GR5b.4", "defects": ["PB8871"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 8.4.3.15-Report-counters"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 8.4.3.15-Report-counters"}}}
+{"verdict": "NOT APPLICABLE", "versions": {"3.3-dev r5825": {"verdict": "NOT APPLICABLE"}, "4.0-early-dev r5825": {"verdict": "NOT APPLICABLE"}}}

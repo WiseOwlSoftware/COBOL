@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.10.4-10",
  "rule-digest": "91963a48004c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/AcceptDisplayEmitter.cs#EmitDisplay",
  "derivation": "docs/CONFORMANCE.md#DRV-1985-GR-VI.6.10.4-10",
+ "notes": "§1985:VI.6.10.4 GR10: No program can show a violation: the rule only lets vertical positioning be ignored on a device without it, and every WiseOwl display device is a byte stream with lines. No test-ref; none is possible.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

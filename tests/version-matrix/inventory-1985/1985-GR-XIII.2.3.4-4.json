@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-XIII.2.3.4-4",
  "rule-digest": "3abe6168149f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlKeyRules.cs#Rules; src/WiseOwl.Cobol.Runtime/IO/CobolFile.cs#Register; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#MapOrganization",
  "test-ref": "conformance:cases/12.4.5-File-control/pb773_legal_file_control_entries_85; conformance:wiseowl/cases/12.4.5-File-control/pb742_legal_entry_formats_85",
+ "notes": "§1985:XIII.2.3.4 GR4 \"A report file has sequential organization. Thus all clauses within the file ...\". Observed at 85: the sequential clauses are accepted on a report file in any order; RECORD DELIMITER STANDARD-1 on fixed-length records is refused under the Sequential I-O rule the text refers to. The named suite cases were run at 85 and pass. The code location is that of the linked rule (SR-12.4.5.2-11, GR-12.4.5.3-8).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

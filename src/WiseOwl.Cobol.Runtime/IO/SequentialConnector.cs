@@ -840,7 +840,7 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     protected override bool FixedAttributeConflict() =>
         (Area.IsVarying && !_lineSequential && !RecordFraming.StreamFramingParses(HostPath))
         || (Modes.Mode is FileOpenMode.IO or FileOpenMode.Extend && IsKeyedStore(HostPath))
-        || (Modes.Mode is FileOpenMode.Extend && ExtendsAFraction());
+        || (Modes.Mode is FileOpenMode.Extend && !Area.IsVarying && EndsInsideARecord());
 
     /// <summary>Whether <paramref name="path"/> holds a paged store of the engine (a RELATIVE or INDEXED file, or the message
     /// control system's store): the paged store of the keyed store engine, whose meta pages say what the file is, damaged or not (<see cref="FileConnector.StoreFormatAt"/>). A file of
@@ -941,8 +941,10 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
 
                 case FileOpenMode.Extend:
                     if (!exists && !IsOptional) return FileStatusCode.FileNotFound;
-                    // A fixed-length file that is no whole number of records was refused before this body (FixedAttributeConflict): a record
-                    // appended after the fraction, and every one after it, would be read shifted.
+                    // A fixed-length file that is no whole number of records was refused before this body (FixedAttributeConflict). A RECORD
+                    // VARYING file whose framing agrees with the description and that ends inside a record is damaged: the permanent error
+                    // its READ answers (§2023:9.1.13.6 GR1).
+                    if (exists && Area.IsVarying && !_lineSequential && EndsInsideARecord()) return FileStatusCode.PermanentError;
                     _lineEndOwed = exists && _lineSequential && WithCountingStream(EndsInAnOpenLine);   // before the writer's handle, as the count below
                     // ⛔ THE WRITE-ORDINAL BASE IS MEASURED HERE, BEFORE THE WRITER HANDLE EXISTS. §2023:14.9.51.4 GR19 — "the added records follow the records present in the physical
                     // file when it was opened" — is what makes this point the right one, and an OPEN EXTEND
@@ -1220,10 +1222,17 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
         var format = Format!;
         int size = length >= 0 ? length : image.Length;
         if (format.KeepsSizes && Area.OutsideRange(size)) return null;
-        RecordFormat.Failure failure;
-        string external;
-        try { failure = format.ToExternal(image, out external, NamedRecordEntry, NamedOperandEntry, NamedOperandOutsideCount); }
+        RecordPlan? entry;
+        try { entry = format.EntryToWrite(image, NamedRecordEntry, NamedOperandEntry); }
         catch { Status = FileStatusCode.RecordIdentificationFailure; throw; }   // a condition of the program's text: see SelectedRecordIsNational
+        if (entry is null) return RefusalStatus(RecordFormat.Failure.NoRecordSelected);
+        // The DEPENDING ON data item outside the entry is program text too. An entry is selected, so the status is not '45' (§2023:9.1.13.7 GR5: "because no
+        // record description entry was selected"): it is that of any other operand. It is set here and not left to the statement's guard, because the as-if
+        // WRITE of a SORT or MERGE follows the as-if OPEN, which has set a status.
+        int occurrences;
+        try { occurrences = RecordFormat.OutsideOccurrences(entry, NamedOperandOutsideCount); }
+        catch { Status = FileStatusCode.OperandCondition; throw; }
+        var failure = format.ToExternal(entry, image, occurrences, out string external);
         if (failure is not RecordFormat.Failure.None) return RefusalStatus(failure);
         if (format.KeepsSizes)
         {
@@ -1856,16 +1865,16 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     /// <summary>The last and longest of the doubling waits for another run unit's append to be whole, in milliseconds.</summary>
     private const int LongestTornFrameWait = 512;
 
-    /// <summary>Whether an OPEN EXTEND finds the file ending inside a record: a fixed-length file that is no whole number of records, or
-    /// a RECORD VARYING file with a torn frame. The records it adds are the successors of the last record (§2023:14.9.51.4 GR18);
+    /// <summary>Whether an OPEN EXTEND finds the file ending inside a record: a fixed-length file that is no whole number of records, whose
+    /// attributes then conflict with the description ('39'; DOC-A.1-129), or a RECORD VARYING file that ends in a torn frame ('30'). The records it adds are the successors of the last record (§2023:14.9.51.4 GR18);
     /// after a fraction every one of them would be read shifted, or not at all. Beside a writer of another run unit an append in
     /// progress is waited for, as <see cref="NextFrame"/> waits.</summary>
-    private bool ExtendsAFraction()
+    private bool EndsInsideARecord()
     {
         for (int wait = 1; ; wait *= 2)
         {
             bool fraction = Area.IsVarying && !_lineSequential
-                ? !RecordFraming.StreamFramingParses(HostPath, everyFrame: true)
+                ? RecordFraming.EndsInsideAFrame(HostPath, Area.VaryMax)
                 : LayoutDisagrees(out _);
             if (!fraction) return false;
             if (!AnotherRunUnitMayWrite || wait > LongestTornFrameWait) break;

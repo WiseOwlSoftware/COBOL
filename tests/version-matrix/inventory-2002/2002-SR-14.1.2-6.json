@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-14.1.2-6",
  "rule-digest": "80838502a74a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ProcedureHeaderScreen.cs#CheckReturning",
  "test-ref": "conformance:cases/14.2-Procedure-division-structure/pb1145-function-returning-is-a-formal; conformance:cases/14.2-Procedure-division-structure/pb1145-method-header-redefines-formal",
+ "notes": "§2002:14.1.2 SR6 \"Data-name-2 shall not be the same as data-name-1.\" Observed at 2002: RETURNING a formal is refused COBOL2648, a third item compiles. Link right: SR-14.2.2-6 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

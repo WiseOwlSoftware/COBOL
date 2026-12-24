@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: rc09_switch_scope_is_the_run_unit
-      *> rules: [2002-GR-12.2.6.3-4, 2014-GR-12.3.6.3-4, GR-12.3.7.4-4]
+      *> rules: [2002-GR-12.2.6.3-4, 2014-GR-12.3.6.3-4,
+      *>    GR-12.3.7.4-4, 2002-GR-12.2.6.3-3, 2002-GR-14.8.35.3-4]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

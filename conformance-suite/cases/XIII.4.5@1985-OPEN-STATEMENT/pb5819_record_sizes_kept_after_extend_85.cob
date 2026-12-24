@@ -2,7 +2,7 @@
       *> id: pb5819_record_sizes_kept_after_extend_85
       *> rules: [1985-GR-XIII.4.5.4-18]
       *> accept: [85]
-      *> requires: [A.3-34, A.4.11]
+      *> requires: [A.1-159, A.3-34, A.4.11]
       *> source-format: fixed
       *> portable: unverified
       *>---

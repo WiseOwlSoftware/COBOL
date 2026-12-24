@@ -1,7 +1,10 @@
 {
  "rule-id": "1989-RV-A.2.6.4-1",
  "rule-digest": "a194e0333ff1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#Annuity; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#ExpMinusOne; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Dec.cs#SignDec; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderDec",
  "test-ref": "conformance:cases/15.8.4-Returned-value-rule/pb1041_trig_log_arc_exact_argument",
+ "notes": "§1989:A.2.6.4 RV1 \"When the value of argument-1 is zero, the value of the function is the ...\" rate 0 gives 1/n (n 3 and 4), rates .05, 1, .000001, 3 agree with the formula. Link right: the linked rule has the same effect on a 1985 program.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

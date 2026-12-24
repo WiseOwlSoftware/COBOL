@@ -4,7 +4,6 @@
       *> accept: [85, 2002]
       *> requires: [intrinsic-function-module]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB394 - THE SENDING VALUE IS EVALUATED ONCE. Two verbs, one rule, and every expected line
       *> below is derived from the rule text, never from a run.

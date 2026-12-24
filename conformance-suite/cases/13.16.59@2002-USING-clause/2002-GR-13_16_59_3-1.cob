@@ -1,36 +1,71 @@
-      *>--- conformance-case
-      *> id: 2002-GR-13_16_59_3-1
-      *> rules: [2002-GR-13.16.59.3-1]
-      *> accept: [2002]
-      *> requires: [A.4.2]
-      *> source-format: fixed
-      *>---
-      *> §2002:13.16.59.3 GR1 (USING clause). An output test: the
-      *> program must translate and run at 2002 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by the review pass of the suite-2002 stage
-      *> 1 (kb/Work PB7257), its verdict on the earlier test
-      *> IMPLEMENTOR: GR1: Specifying the USING clause is equivalent to
-      *> specifying both the TO and FROM clauses, each specifying the
-      *> same identifier; what the text leaves to the implementor, which
-      *> this test does not show: B.3 item 1: 'the screen section, ...
-      *> and the screen format of the DISPLAY statement are dependent on
-      *> the functionality of the processor'. How a screen DISPLAY
-      *> appears on the device is left open, so what USING sends to the
-      *> screen cannot be shown portably (WiseOwl COBOL's determination:
-      *> docs/CONFORMANCE.md row 2002-DOC-B.3-1); by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
-      * USING CLAUSE ACCEPTED; SCREEN NOT DISPLAYED (13.16.59)
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. USINGSC2.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01  WS-NAME             PIC X(5) VALUE SPACES.
-       SCREEN SECTION.
-       01  SCR-MAIN.
-           05  SCR-NAME  LINE 1 COLUMN 1  PIC X(5) USING WS-NAME.
-       PROCEDURE DIVISION.
-       MAIN-PARA.
-           MOVE "HELLO" TO WS-NAME
-           DISPLAY WS-NAME
-           STOP RUN.
+*>--- conformance-case
+*> id: 2002-GR-13_16_59_3-1
+*> rules: [2002-GR-13.16.59.3-1, 2002-GR-13.16.59.3-2, 2014-GR-13.18.61.3-1, GR-13.18.61.4-1,
+*>    2014-GR-13.18.61.3-2, GR-13.18.61.4-2]
+*> accept: {from: 2002}
+*> requires: [A.4.2, A.3-46]
+*> source-format: free
+*>---
+*> §2002:13.16.59.3 GR1: "Specifying the USING clause is equivalent to specifying both the TO and FROM clauses, each
+*> specifying the same identifier." §2002:13.16.59.3 GR2: "The subject of the entry is both an input screen item and an
+*> output screen item." As FROM: the DISPLAY references the USING item, and an item that overlaps it makes the DISPLAY
+*> unsuccessful (§2002:14.8.10.3 GR12 and GR18). As TO: the USING item is the only input item of the ACCEPT, and on line
+*> 0 it takes no part (§2002:13.16.33.3 GR14). §2002:9.2.3 L2.3: "CRT status = 8000. The ACCEPT screen statement was
+*> unsuccessful because no input screen item was located at a valid screen position." A compiler that takes the item as
+*> input only prints OUTPUT, OVERLAPPED OK; one that takes it as output only refuses the ACCEPT.
+*> The later texts have the same rule: §2014:13.18.61.3 GR1, §2023:13.18.61.4 GR1, §2014:13.18.61.3 GR2,
+*> §2023:13.18.61.4 GR2.
+>>TURN EC-SCREEN CHECKING ON
+IDENTIFICATION DIVISION.
+PROGRAM-ID. USINGIO.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+SPECIAL-NAMES.
+    CRT STATUS IS WS-CRT.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01  WS-CRT PIC X(4) VALUE "????".
+01  WS-IN PIC X(3) VALUE "KEP".
+01  WS-Z PIC 9 VALUE 0.
+01  RESULTS.
+    05  R1 PIC X(4) VALUE "NONE".
+    05  R2 PIC X(4) VALUE "NONE".
+01  RESULT-LINE PIC X(60).
+01  RESULT-GAP PIC X(60) VALUE ALL "*".
+SCREEN SECTION.
+01  S1.
+    05  LINE 1 COLUMN 1 PIC X(3) USING WS-IN.
+    05  LINE 1 COLUMN 3 VALUE " ".
+01  S2.
+    05  LINE WS-Z COLUMN 1 PIC X(3) USING WS-IN.
+PROCEDURE DIVISION.
+MAIN-PARA.
+    DISPLAY S1
+        ON EXCEPTION MOVE "EXC" TO R1
+        NOT ON EXCEPTION MOVE "OK" TO R1
+    END-DISPLAY
+    ACCEPT S2
+        ON EXCEPTION MOVE "EXC" TO R2
+        NOT ON EXCEPTION MOVE "OK" TO R2
+    END-ACCEPT
+    MOVE SPACES TO RESULT-LINE
+    STRING "OUTPUT, OVERLAPPED " R1 DELIMITED BY SIZE
+        INTO RESULT-LINE
+    DISPLAY RESULT-GAP
+    DISPLAY RESULT-LINE
+    MOVE SPACES TO RESULT-LINE
+    STRING "INPUT, LINE 0 " R2 DELIMITED BY SIZE
+        INTO RESULT-LINE
+    DISPLAY RESULT-GAP
+    DISPLAY RESULT-LINE
+    MOVE SPACES TO RESULT-LINE
+    STRING "CRT " WS-CRT DELIMITED BY SIZE
+        INTO RESULT-LINE
+    DISPLAY RESULT-GAP
+    DISPLAY RESULT-LINE
+    MOVE SPACES TO RESULT-LINE
+    STRING "FIELD " WS-IN DELIMITED BY SIZE
+        INTO RESULT-LINE
+    DISPLAY RESULT-GAP
+    DISPLAY RESULT-LINE
+    STOP RUN.

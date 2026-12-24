@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VIII.4.5.4-15",
  "rule-digest": "f040ccd62555",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#ReadRandom; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#SetPendingKey; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRead",
  "test-ref": "conformance:cases/14.9.30-READ/pb370_read_relative_invalid_key",
+ "notes": "§1985:VIII.4.5.4 GR15: \"For a relative file, execution of a format 2 READ statement sets the file ...\" Observed at --std 85: random READ returned the record of the key item and set the position for READ NEXT; a missing number gave 23 with the area and INTO item not moved. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (GR-14.9.30.4-29).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

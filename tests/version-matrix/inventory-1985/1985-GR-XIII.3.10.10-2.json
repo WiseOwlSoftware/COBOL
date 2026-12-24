@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-XIII.3.10.10-2",
  "rule-digest": "4022f80b103d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportLayoutScreens.cs#ScreenReportGroupLines; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#LowerLimit; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportPageGeometry.cs#GroupLimits",
  "test-ref": "conformance:cases/13.18.35-LINE/pb1270_report_page_region_boundaries; conformance:cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/pb1003-report-footing-past-page-limit-85; conformance:cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/pb1003_report_footing_after_page_footing_85",
+ "notes": "§1985:XIII.3.10.10 GR2 \"Lower limit rule: The last line number on which the report footing ...\". Observed at 85: the independent whole-report model rw.py (560 random 1985 reports, printed lines, counters after each GENERATE and USE trace compared) agrees with the program: report footings ending on the page limit; the refusal of one past it is the suite case. The named suite cases were run at 85 and pass. The code location is that of the linked rule (GR-13.18.57.4-8).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

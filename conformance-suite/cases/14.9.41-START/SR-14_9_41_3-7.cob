@@ -43,7 +43,7 @@
            WRITE R
            CLOSE IDX-FILE
            OPEN INPUT IDX-FILE
-           MOVE "000" TO R-A
+           MOVE SPACES TO R-A
            MOVE "02" TO R-B
            START IDX-FILE KEY IS >= R-KEY
                INVALID KEY DISPLAY "START FAILED"

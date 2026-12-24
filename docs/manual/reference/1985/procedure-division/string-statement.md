@@ -192,7 +192,7 @@ ABCD
 ## Proven by
 
 <!-- generated:proven-by -->
-10 conformance-suite test(s) name a rule of this entry in their header:
+12 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/VI.6.25@1985-STRING-STATEMENT/1985-FMT-VI_6_25_2`
 - `conformance-suite/cases/VI.6.25@1985-STRING-STATEMENT/1985-GR-VI_6_25_4-11`
@@ -204,4 +204,6 @@ ABCD
 - `conformance-suite/cases/VI.6.25@1985-STRING-STATEMENT/g85_bf02_04`
 - `conformance-suite/cases/VI.6.25@1985-STRING-STATEMENT/g85_f14_01`
 - `conformance-suite/cases/VI.6.25@1985-STRING-STATEMENT/pb7030_string_forms_85`
+- `conformance-suite/cases/VI.6.25@1985-STRING-STATEMENT/r85-string-into-justified`
+- `conformance-suite/cases/VI.6.25@1985-STRING-STATEMENT/r85-string-of-a-not-integer-item`
 <!-- /generated:proven-by -->

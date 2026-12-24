@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-13.16.33.2-5",
  "rule-digest": "a69b149c7c18",
- "test-ref": "conformance:cases/13.18.35-LINE/pb1002-unpaged-absolute-line; conformance:cases/13.18.35-LINE/pb1002-unpaged-next-page",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryScreens.cs#ScreenReportLineClauses",
+ "test-ref": "conformance:cases/13.18.35-LINE/pb1002-unpaged-absolute-line; conformance:cases/13.18.35-LINE/pb1002-unpaged-next-page; conformance:cases/13.16.33@2002-LINE-CLAUSE/2002-SR-13_16_33_2-5",
+ "notes": "§2002:13.16.33.2 SR5: \"If the report is not divided into pages, all its LINE clauses shall be relative.\" Observed: the legal form compiles and runs in last1; 4 illegal form(s) refused (unpabs, unpnp, unpcols, unplater; COBOL2199).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

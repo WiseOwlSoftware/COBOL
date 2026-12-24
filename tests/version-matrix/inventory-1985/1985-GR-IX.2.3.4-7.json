@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-IX.2.3.4-7",
  "rule-digest": "cd84a0b6bda5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#fileControlClauses; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#assignClause; src/WiseOwl.Cobol.Compiler/Binding/AssignTargetRule.cs#Resolve; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#AssignWritten; src/WiseOwl.Cobol.Compiler/Binding/FileEntryFormats.cs#RequiredClauses; src/WiseOwl.Cobol.Compiler/Binding/FileControlKeyScreen.cs#Screen; src/WiseOwl.Cobol.Compiler/Validation/ClosedFormatPass.cs#Refuse; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#fileStatusClause; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#ClauseDataName; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#ResolveClauseOperand; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.Resolve.cs#ResolveFiles; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitStoreFileStatus; src/WiseOwl.Cobol.Lowering/ProgramEmitter.cs; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitInputFile; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitSuccessfulTransfer; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitGivingFile",
  "test-ref": "conformance:cases/IX.2.3@1985-FILE-CONTROL-ENTRY/g85_f17_06",
+ "notes": "§1985:IX.2.3.4 GR7: FILE STATUS of an indexed file set by every statement, same clause as for sequential files. The code location is that of the linked rule (FMT-12.4.5.1, FMT-12.4.5.8.2, GR-12.4.5.8.4-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

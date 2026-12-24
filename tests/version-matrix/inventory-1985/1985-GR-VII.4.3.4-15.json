@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VII.4.3.4-15",
  "rule-digest": "4fd98e9961ac",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#OpenCore; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#OpenCore; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Opened",
  "test-ref": "conformance:cases/VII.4.3@1985-OPEN-STATEMENT/g85_bf21_03",
+ "notes": "§1985:VII.4.3.4 GR15: extend mode adds after the last record. The code location is that of the linked rule (GR-14.9.27.4-15).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

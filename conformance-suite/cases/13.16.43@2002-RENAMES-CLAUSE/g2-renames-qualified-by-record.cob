@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.43.2 SR3 - "Data-name-1 may be qualified only by the
       *> names of the associated level 01, FD, CD, or SD entries." Four
@@ -53,6 +52,7 @@
        01  WREC.
            05 WA PIC X(3).
        66  RX RENAMES WA.
+       01  N-E PIC Z9.
        COMMUNICATION SECTION.
        CD  CDIN FOR INPUT
            SYMBOLIC QUEUE IS SQ
@@ -72,11 +72,15 @@
            DISPLAY "C1=" RX OF CREC
            DISPLAY "WS=" RX OF WREC
            MOVE FUNCTION LENGTH(RX OF F1) TO N
-           DISPLAY "FD=" N
+           MOVE N TO N-E
+           DISPLAY "FD=" N-E
            MOVE FUNCTION LENGTH(RX OF FREC) TO N
-           DISPLAY "F1=" N
+           MOVE N TO N-E
+           DISPLAY "F1=" N-E
            MOVE FUNCTION LENGTH(RX OF S1) TO N
-           DISPLAY "SD=" N
+           MOVE N TO N-E
+           DISPLAY "SD=" N-E
            MOVE FUNCTION LENGTH(RX OF SREC) TO N
-           DISPLAY "S1=" N
+           MOVE N TO N-E
+           DISPLAY "S1=" N-E
            STOP RUN.

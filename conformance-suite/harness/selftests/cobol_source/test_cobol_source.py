@@ -29,9 +29,29 @@ def _issues(data, *shows, environment=()):
                            "           STOP RUN."))
 
 
+def _order_reads(tokens):
+    """The operands of every read of an order the lint refuses, a function's or a statement's, in the order they are written."""
+    return [i.operand for i in sorted(T.collating_issues(tokens) + T.ordering_issues(tokens), key=lambda i: i.line)]
+
+
 def _data(*lines):
     return [t for u in T.source_units(_toks("       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.",
                                             "       DATA DIVISION.", "       WORKING-STORAGE SECTION.", *lines)) for t in u.data]
+
+
+def case_a_concatenation_expression_is_judged_operand_by_operand(expect):
+    data = ("       WORKING-STORAGE SECTION.", "       01 X PIC X.")
+    expect.equal("alphanumeric operands and figurative constants pass", _issues(data, '"A" & "B" & SPACE X.', 'N"A" & N"B".'),
+                 ['N"A"', 'N"B"'])
+
+
+def case_a_constant_name_is_judged_by_its_literal(expect):
+    """§2002:13.9.3 GR1, GR2."""
+    data = ("       WORKING-STORAGE SECTION.", '       01 A CONSTANT AS "A" & "B".', "       01 B CONSTANT GLOBAL AS A.",
+            "       01 N CONSTANT AS 5 + 1.", "       01 L CONSTANT AS LENGTH OF X.", "       01 F CONSTANT FROM CV.",
+            '       01 T CONSTANT AS B"1".', "       01 X PIC X.")
+    expect.equal("an alphanumeric literal, itself or through another constant-name, is portable",
+                 _issues(data, "A.", "B.", "N.", "L.", "F.", "T."), ["N", "L", "F", "T"])
 
 
 def case_a_copy_statement_names_the_library_its_of_or_in_phrase_gives(expect):
@@ -41,6 +61,54 @@ def case_a_copy_statement_names_the_library_its_of_or_in_phrase_gives(expect):
     got = [(c.name, c.library, c.replacing) for c in cobol_text.copy_statements(cp)]
     expect.equal("OF and IN give the library as written, a COPY with neither gives none", got,
                  [("T1", "LIBA", False), ("T2", "LIBB", True), ("T3", None, False)])
+
+
+def case_a_directive_line_is_no_program_text(expect):
+    toks = T.without_directives(_toks("       DATA DIVISION.", "       WORKING-STORAGE SECTION.", "       >>LISTING OFF",
+                                      '       01 X PIC X VALUE "A".', "       PROCEDURE DIVISION.", "           DISPLAY X."))
+    expect.equal("the entry after a directive keeps its description", _operands(toks), [])
+
+
+def case_a_floating_debug_indicator_begins_a_debugging_line(expect):
+    """§2002:6.3.4 p1: `>>D` is an indicator, so what follows it is the program text of a debugging line, a COPY among it."""
+    toks = _toks("       >>D COPY T1.", "       >>DEFINE K AS 1")
+    expect.equal("the indicator is no token", [t.text for t in toks], ["COPY", "T1", ".", "DEFINE", "K", "AS", "1"])
+    expect.equal("its COPY is a COPY statement", [c.name for c in cobol_text.copy_statements(toks)], ["T1"])
+
+
+def case_a_function_the_repository_names_needs_no_function_word(expect):
+    """§2002:12.2.7.3 GR13."""
+    data = ("       WORKING-STORAGE SECTION.", "       01 X PIC X.")
+    repository = ("       ENVIRONMENT DIVISION.", "       CONFIGURATION SECTION.", "       REPOSITORY.")
+    shows = ("UPPER-CASE (X).", "LENGTH (X).", "MAX (1 2).")
+    expect.equal("ALL INTRINSIC", _issues(data, *shows, environment=(*repository, "           FUNCTION ALL INTRINSIC.")),
+                 ["FUNCTION LENGTH", "FUNCTION MAX"])
+    expect.equal("the named ones alone", _issues(data, *shows, environment=(
+        *repository, "           FUNCTION F1 FUNCTION UPPER-CASE LENGTH INTRINSIC.")), ["FUNCTION LENGTH", "MAX"])
+    expect.equal("none without a specifier", _issues(data, *shows), ["UPPER-CASE", "LENGTH", "MAX"])
+
+
+def case_a_kept_reference_format_comes_back(expect):
+    """§2023:7.3.22, §2023:7.3.20: PUSH SOURCE keeps the reference format and POP SOURCE gives it back; §2002:7.2.18.2 GR3: a
+    library text begins in the format in effect at its COPY statement."""
+    text = "       >>PUSH SOURCE\n       >>SOURCE FORMAT FREE\nDISPLAY X.\n>>POP SOURCE\n      *no text\n"
+    expect.equal("the lines after the POP are fixed form again",
+                 [ln.kind for ln in cobol_text.read_lines(text, "fixed")][3:5], ["comment", "comment"])
+    expect.equal("the format at each line", [cobol_text.format_at(text, "fixed", n) for n in (1, 3, 5)], ["fixed", "free", "fixed"])
+
+
+def case_a_literal_continued_with_a_floating_indicator_is_one_literal(expect):
+    """§2002:6.1.2, 6.2.4 SR2, 6.3.1 p2: the hyphen after the closing quotation symbol continues the literal, across comment
+    and blank lines (6.2.4 p8, 6.3.1 p4), in both forms, and never reads as an operator."""
+    fixed = _toks(*HEAD, '           DISPLAY "AB"-  ', "      * a comment", "", '               "CD"-', "      *> another",
+                  '      D        "EF" "G"', "           STOP RUN.")
+    expect.equal("fixed form", [t.text for t in fixed if t.kind == cobol_text.ALPHANUMERIC], ['"ABCDEF"', '"G"'])
+    expect.equal("no operand of the DISPLAY is refused", _operands(fixed), [])
+    free = cobol_text.tokenize(cobol_text.read_lines(
+        "PROCEDURE DIVISION.\nDISPLAY 'IT'-\n\n*> between\n  'S' N'X'-\n'Y'\nSTOP RUN.\n", "free"))
+    expect.equal("free form, a national literal too", [t.text for t in free if t.text[-1] == "'"], ["'ITS'", "N'XY'"])
+    held = _toks('           DISPLAY "A', "", '      -    "B".')
+    expect.equal("a blank line leaves a fixed-form literal open", [t.text for t in held], ["DISPLAY", '"AB"', "."])
 
 
 def case_a_portable_computer_name_is_the_suite_placeholder(expect):
@@ -62,6 +130,11 @@ def case_a_portable_computer_name_is_the_suite_placeholder(expect):
     expect.equal("the placeholder anywhere but the slot is refused",
                  _system_issues(("85",), data=("       WORKING-STORAGE SECTION.", "       01 SUITE-COMPUTER PIC X.")),
                  [("SUITE-COMPUTER", 6)])
+    both = (_CONFIGURATION, "       SOURCE-COMPUTER. SUITE-COMPUTER.")
+    data = ("       WORKING-STORAGE SECTION.", "       01 SUITE-COMPUTER PIC X.")
+    expect.equal("from 2002 the word may also be a user-defined word (§2002:8.3.1.1 SR4)",
+                 _system_issues(("2002",), *both, data=data), [])
+    expect.equal("not at 1985", _system_issues(("85", "2002"), *both, data=data), [("SUITE-COMPUTER", 8)])
 
 
 def case_a_relation_of_literals_is_judged_at_the_oldest_edition_held(expect):
@@ -172,7 +245,7 @@ def case_collating_constants_exclude_items_the_input_output_statements_write(exp
                     "       DATA DIVISION.", "       FILE SECTION.", "       FD F.", "       01 R PIC X.",
                     "       WORKING-STORAGE SECTION.", "       01 FS PIC XX VALUE '00'.", "       PROCEDURE DIVISION.",
                     "           OPEN INPUT F", "           MOVE FUNCTION ORD-MAX (FS '00') TO RETURN-CODE", "           STOP RUN.")
-        return [i.operand for i in T.collating_issues(got)]
+        return _order_reads(got)
 
     expect.equal("an item only its VALUE clause sets is a constant", found("."), [])
     expect.equal("a FILE STATUS item is not", found(" FILE STATUS IS FS."), ["FUNCTION ORD-MAX"])
@@ -195,8 +268,8 @@ def case_ord_of_a_national_literal_is_portable_only_under_a_national_alphabet_th
                        ['           ALPHABET AL IS "C" "B" "A"', national]), 1)
     expect.equal("the alphanumeric alphabet settles no national argument",
                  found("           IS AL.", ['           ALPHABET AL IS "Z" "A".']), 2)
-    expect.equal("a THRU range places its characters by the native set",
-                 found("           FOR NATIONAL IS NL.", ['           ALPHABET NL FOR NATIONAL IS N"A" THRU N"Z".']), 2)
+    expect.equal("a THRU range places its characters by the native set, all but its first bound, which has the first place",
+                 found("           FOR NATIONAL IS NL.", ['           ALPHABET NL FOR NATIONAL IS N"A" THRU N"Z".']), 1)
 
 
 def case_an_invalid_key_phrase_after_a_display_is_no_operand(expect):
@@ -220,7 +293,7 @@ def case_collating_functions_are_portable_only_under_a_fixed_sequence(expect):
     def found(*environment, shown=statements):
         got = _toks("       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", *environment, "       DATA DIVISION.", *data,
                     "       PROCEDURE DIVISION.", *("           " + x for x in shown), "           STOP RUN.")
-        return [i.operand for i in T.collating_issues(got)]
+        return _order_reads(got)
 
     config = ["       ENVIRONMENT DIVISION.", "       CONFIGURATION SECTION."]
     expect.equal("no PROGRAM COLLATING SEQUENCE: each result that reads the sequence is refused wherever it goes; "
@@ -228,9 +301,9 @@ def case_collating_functions_are_portable_only_under_a_fixed_sequence(expect):
     expect.equal("a sequence that is STANDARD-1 fixes each (§2023:12.3.7.4 GR7c)", found(
         *config, "       OBJECT-COMPUTER. X PROGRAM COLLATING SEQUENCE IS S1.",
         "       SPECIAL-NAMES. ALPHABET S1 IS STANDARD-1."), [])
-    expect.equal("a THRU range places its characters by the native set (§1985:VI.4.5.4 GR4d)", found(
+    expect.equal("a THRU range places its characters by the native set (§1985:VI.4.5.4 GR4d), above its first bound", found(
         *config, "       OBJECT-COMPUTER. X PROGRAM COLLATING SEQUENCE IS S1.",
-        "       SPECIAL-NAMES. ALPHABET S1 IS 'A' THRU 'Z'."), refused)
+        "       SPECIAL-NAMES. ALPHABET S1 IS 'A' THRU 'Z'."), refused[:-1])
     literal = ["       OBJECT-COMPUTER. X PROGRAM COLLATING SEQUENCE IS AL.",
                "       SPECIAL-NAMES. ALPHABET AL IS 'C' 'B' 'A'."]
     listed = ["MOVE FUNCTION ORD ('B') TO E", "MOVE FUNCTION CHAR (3) TO W", "MOVE FUNCTION MAX ('A' 'C') TO W",
@@ -246,7 +319,7 @@ def case_collating_functions_are_portable_only_under_a_fixed_sequence(expect):
                 *data, *constant, "       PROCEDURE DIVISION.", "           MOVE FUNCTION ORD (K) TO E",
                 "           MOVE FUNCTION ORD (L) TO E", "           MOVE FUNCTION MAX (K 'A') TO W", "           STOP RUN.")
     expect.equal("an item only its VALUE clause sets is read as its literal: a listed one passes, an unlisted one does "
-                 "not (g85_bf03_08)", [i.operand for i in T.collating_issues(got)], ["FUNCTION ORD"])
+                 "not (g85_bf03_08)", _order_reads(got), ["FUNCTION ORD"])
     expect.equal("the FOR ALPHANUMERIC form names it too", found(
         *config, "       OBJECT-COMPUTER. X PROGRAM COLLATING SEQUENCE",
         "           FOR NATIONAL IS N1 FOR ALPHANUMERIC S1.",
@@ -273,7 +346,7 @@ def case_collating_functions_pass_results_no_sequence_changes(expect):
     def found(*shown):
         got = _toks("       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "       DATA DIVISION.", *data,
                     "       PROCEDURE DIVISION.", *("           " + x for x in shown), "           STOP RUN.")
-        return [i.operand for i in T.collating_issues(got)]
+        return _order_reads(got)
 
     expect.equal("under the native sequence ORD (CHAR (1)) reads no place: a sequence holds a position one",
                  found("COMPUTE R = FUNCTION ORD (FUNCTION CHAR (1))"), [])
@@ -299,8 +372,8 @@ def case_collating_functions_pass_results_no_sequence_changes(expect):
         "COMPUTE R = FUNCTION ORD (FUNCTION CHAR (FUNCTION ORD ('A')))", "COMPUTE R = FUNCTION ORD-MAX (TE (ALL))",
         "MOVE 'CD' TO Y", "COMPUTE R = FUNCTION ORD-MAX (Y 'AB')", "MOVE FUNCTION MAX ('A' FUNCTION CHAR (66)) TO C"),
         ["FUNCTION ORD", "FUNCTION CHAR", "FUNCTION MAX", "FUNCTION ORD-MAX", "FUNCTION ORD", "FUNCTION CHAR",
-         "FUNCTION ORD", "FUNCTION CHAR", "FUNCTION ORD", "FUNCTION ORD-MAX", "FUNCTION ORD-MAX", "FUNCTION MAX",
-         "FUNCTION CHAR"])
+         "FUNCTION ORD", "FUNCTION CHAR", "FUNCTION ORD", "FUNCTION ORD-MAX", "FUNCTION ORD-MAX", "FUNCTION CHAR",
+         "FUNCTION MAX"])
 
 
 def case_collating_round_trips_hold_under_a_sequence_that_fixes_their_places(expect):
@@ -313,7 +386,7 @@ def case_collating_round_trips_hold_under_a_sequence_that_fixes_their_places(exp
                     "       CONFIGURATION SECTION.", "       OBJECT-COMPUTER. X PROGRAM COLLATING SEQUENCE IS AL.",
                     "       SPECIAL-NAMES. ALPHABET AL IS " + alphabet + ".", "       DATA DIVISION.", *data,
                     "       PROCEDURE DIVISION.", *("           " + x for x in shown), "           STOP RUN.")
-        return [i.operand for i in T.collating_issues(got)]
+        return _order_reads(got)
 
     expect.equal("an alphabet of three literals: n up to 3 and CHAR (ORD ('A')) cancel", found(
         "'C' 'B' 'A'", "COMPUTE R = FUNCTION ORD (FUNCTION CHAR (3))", "MOVE FUNCTION CHAR (FUNCTION ORD ('A')) TO C"), [])
@@ -517,6 +590,12 @@ def case_every_function_of_every_edition_has_its_tables_type(expect):
         expect.equal(f"{edition}: each function has the table's type", wrong, [])
 
 
+def case_an_item_with_a_value_and_no_picture_is_alphanumeric(expect):
+    """§2002:8.5.2.2 GR2."""
+    data = ("       WORKING-STORAGE SECTION.", '       01 X VALUE "AB".', '       01 Y VALUE IS N"AB".')
+    expect.equal("an alphanumeric literal's item passes", _issues(data, "X.", "Y."), ["Y"])
+
+
 def case_index_name_spelled_object_is_no_object_reference(expect):
     # §1985:IV.4.2.2.1.1 p1 (a user-defined word): OBJECT is no reserved word at 85, so INDEXED BY OBJECT names an index
     ws = ["       WORKING-STORAGE SECTION.", "       01 T.", "           05 S PIC X OCCURS 3 INDEXED BY OBJECT.",
@@ -553,6 +632,69 @@ def case_initialization_reads_of_an_item_nothing_sets_are_refused(expect):
          "          05 H1 PIC X."], "DISPLAY G1", "MOVE SPACE TO H", "DISPLAY H1"), [])
 
 
+def case_initialization_a_constant_and_a_types_items_are_no_uninitialized_items(expect):
+    """§2002:13.9.3 GR1: a constant-name is a literal; §2002:13.16.56.3 GR1: a type declaration has no storage."""
+    toks = _toks("       DATA DIVISION.", "       WORKING-STORAGE SECTION.", '       01 K CONSTANT AS "A".',
+                 "       01 T TYPEDEF.", "          02 TA PIC X.", '       01 S PIC X VALUE "S".', "       01 V TYPE T.",
+                 "       01 W SAME AS S.", "       01 U PIC X.", "       PROCEDURE DIVISION.", "           MOVE SPACES TO V.",
+                 "           DISPLAY K TA OF V W U.")
+    expect.equal("only the item with no value", [i.operand for i in T.initialization_issues(toks)], ["U"])
+
+
+def case_a_read_of_a_locales_sequence_is_settled_by_locale_compare_of_the_same_operands(expect):
+    def reads(sequence, *statements, clause="ALPHABET LOC IS LOCALE"):
+        got = cobol_text.tokenize(cobol_text.read_lines("\n".join([
+            "ENVIRONMENT DIVISION.", "CONFIGURATION SECTION.", f"OBJECT-COMPUTER. PROGRAM COLLATING SEQUENCE IS {sequence}.",
+            "SPECIAL-NAMES.", "    LOCALE FR IS \"fr_FR\"", f"    {clause}.",
+            "DATA DIVISION.", "FILE SECTION.", "SD SW.", "01 K PIC X(2).", "WORKING-STORAGE SECTION.",
+            "01 T.", "   05 E OCCURS 9 ASCENDING KEY X INDEXED BY I.", "      10 X PIC X(2).", "      10 Y PIC X(2).",
+            "01 P PIC X(2).", "01 C PIC X.", "PROCEDURE DIVISION.", "P1.", *statements]), "free"))
+        return [(i.operand, "the current locale" if "of the current locale" in i.why else "FR" if "of FR," in i.why
+                 else "native" if "the native sequence's" in i.why else "?") for i in T.ordering_issues(got, ["2002"])]
+
+    relation = "IF X (I) < Y (I) DISPLAY \"L\"."
+    search = "SEARCH ALL E AT END DISPLAY \"N\" WHEN X (I) = P DISPLAY \"F\" END-SEARCH."
+    sort = "SORT SW ON ASCENDING KEY K USING F1 GIVING F2."
+    ordering, table, sorting = "an ordering relation condition", "a SEARCH ALL of a nonnumeric key", "a SORT on a nonnumeric key"
+    judge = "MOVE FUNCTION LOCALE-COMPARE (X (I) Y (I)) TO C."
+    expect.equal("a relation, a SEARCH ALL and a SORT read the locale's sequence, and the reason names the locale",
+                 [reads("LOC", relation), reads("LOC", search), reads("LOC", sort),
+                  reads("LOC", relation, clause="ALPHABET LOC FOR ALPHANUMERIC IS LOCALE FR")],
+                 [[(ordering, "the current locale")], [(table, "the current locale")], [(sorting, "the current locale")],
+                  [(ordering, "FR")]])
+    expect.equal("each is settled by a LOCALE-COMPARE of what it compares, in either order of the operands",
+                 [reads("LOC", relation, judge), reads("LOC", relation, "MOVE FUNCTION LOCALE-COMPARE (Y (I) X (I)) TO C."),
+                  reads("LOC", search, "MOVE FUNCTION LOCALE-COMPARE (X (I) P) TO C."),
+                  reads("LOC", sort, "MOVE FUNCTION LOCALE-COMPARE (P K) TO C.")], [[], [], [], []])
+    expect.equal("a SORT whose own phrase names the locale's alphabet is judged by that locale",
+                 [reads("NATIVE", sort.replace("USING", "COLLATING SEQUENCE IS LOC USING"), *more)
+                  for more in ((), ("MOVE FUNCTION LOCALE-COMPARE (P K) TO C.",))], [[(sorting, "the current locale")], []])
+    expect.equal("a LOCALE-COMPARE of other operands, or of an operand's part, settles nothing",
+                 [reads("LOC", relation, "MOVE FUNCTION LOCALE-COMPARE (X (I) P) TO C."),
+                  reads("LOC", relation, "MOVE FUNCTION LOCALE-COMPARE (X (I) Y (I) (1:1)) TO C."),
+                  reads("LOC", sort, "MOVE FUNCTION LOCALE-COMPARE (P C) TO C.")],
+                 [[(ordering, "the current locale")], [(ordering, "the current locale")], [(sorting, "the current locale")]])
+    named = "MOVE FUNCTION LOCALE-COMPARE (X (I) Y (I) FR) TO C."
+    of_fr = "ALPHABET LOC IS LOCALE FR"
+    expect.equal("the function and the sequence use the same locale",
+                 [reads("LOC", relation, named, clause=of_fr), reads("LOC", relation, named), reads("LOC", relation, judge, clause=of_fr)],
+                 [[], [(ordering, "the current locale")], [(ordering, "FR")]])
+    expect.equal("the native sequence is no locale's: LOCALE-COMPARE does not settle a read of it",
+                 [reads("NATIVE", relation, judge), reads("NATIVE", sort, "MOVE FUNCTION LOCALE-COMPARE (P K) TO C.")],
+                 [[(ordering, "native")], [(sorting, "native")]])
+
+
+def case_a_screen_display_is_not_judged_by_the_device_form_of_its_items(expect):
+    def operands(*statements):
+        return _operands(cobol_text.tokenize(cobol_text.read_lines("\n".join([
+            "DATA DIVISION.", "WORKING-STORAGE SECTION.", "01 N PIC S9.", "SCREEN SECTION.", "01 S-A.",
+            "   05 LINE 1 COLUMN 1 PIC S9 FROM N.", "   05 S-B LINE 2 VALUE \"A\".", "PROCEDURE DIVISION.", "P1.", *statements]), "free")))
+
+    expect.equal("the screen format of DISPLAY names a screen item, a group or an elementary one",
+                 operands("DISPLAY S-A.", "DISPLAY S-B AT LINE 3 ON EXCEPTION CONTINUE."), [])
+    expect.equal("the statement after it is judged", operands("DISPLAY S-A DISPLAY N."), ["N"])
+
+
 def case_literal_alphabet_fixes_the_orderings_its_places_decide(expect):
     # §1985:VI.4.5.4 GR4d: the literals of an ALPHABET clause take ascending places (GR4d.2), ALSO characters share one
     # (GR4d.6) and a character the clause does not list sits above every listed one (GR4d.3); a THROUGH phrase's contiguous
@@ -560,7 +702,9 @@ def case_literal_alphabet_fixes_the_orderings_its_places_decide(expect):
     def found(*statements, data=(), program="REV", alphabets=('ALPHABET REV IS "Z" "B" "A" "K" ALSO "Q" "M"',)):
         clause = [f"       OBJECT-COMPUTER. X PROGRAM COLLATING SEQUENCE IS {program}."] if program else []
         files = ["       INPUT-OUTPUT SECTION.", "       FILE-CONTROL.", "           SELECT F ASSIGN TO 'F'.",
-                 "       DATA DIVISION.", "       FILE SECTION.", "       SD F.", "       01 R.", "           05 RK PIC X."]
+                 "           SELECT U ASSIGN TO 'U'.", "           SELECT V ASSIGN TO 'V'.",
+                 "       DATA DIVISION.", "       FILE SECTION.", "       SD F.", "       01 R.", "           05 RK PIC X.",
+                 "       FD U.", "       01 UR PIC X.", "       FD V.", "       01 VR PIC X."]
         got = _toks("       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "       ENVIRONMENT DIVISION.",
                     "       CONFIGURATION SECTION.", *clause, "       SPECIAL-NAMES.",
                     *("           " + a for a in alphabets[:-1]), "           " + alphabets[-1] + ".", *files,
@@ -619,7 +763,7 @@ def case_literal_alphabet_fixes_the_orderings_its_places_decide(expect):
         "IF WA > WZ DISPLAY 'Y'.", "IF WA > WB DISPLAY 'Y'.", "IF WB > WZ DISPLAY 'Y'.",
         alphabets=['ALPHABET REV IS "Z" "B" "A" "B"']), [relation] * 2)
 
-    thru = "a THRU range of alphanumeric literals"
+    thru = "a THRU range of nonnumeric literals"
     range_a_c = ["       01 WL PIC X VALUE 'Z'.", "       88 AC-RANGE VALUE 'A' THRU 'C'."]
     expect.equal("a condition-name range whose item holds characters listed below the unlisted upper bound, or the bound "
                  "itself, is in or out the same under every sequence", found(
@@ -649,12 +793,20 @@ def case_literal_alphabet_fixes_the_orderings_its_places_decide(expect):
     expect.equal("a NATIVE alphabet lists no key value", found(
         *keys, "SORT F ON ASCENDING KEY RK COLLATING SEQUENCE IS NAT INPUT PROCEDURE IS IP OUTPUT PROCEDURE IS OP.",
         alphabets=['ALPHABET REV IS "Z" "B" "A" "K" ALSO "Q" "M"', "ALPHABET NAT IS NATIVE"]), [sort])
-    expect.equal("a key moved an item's value may hold any", found("MOVE WA TO RK.", one), [sort])
-    expect.equal("a USING file fills the records", found(*keys, "SORT F ON ASCENDING KEY RK USING F GIVING F."), [sort])
-    expect.equal("a MERGE merges files the program does not build", found(*keys, "MERGE F ON ASCENDING KEY RK USING F GIVING F."),
-                 ["a MERGE on a nonnumeric key"])
+    expect.equal("a key moved an item's value holds what the program gives the item", found("MOVE WA TO RK.", one), [])
+    expect.equal("a key moved the value of an item that may hold anything", found("ACCEPT WN.", "MOVE WN TO RK.", one), [sort])
+    built = ("OPEN OUTPUT U.", "MOVE 'M' TO UR.", "WRITE UR.", "MOVE 'Z' TO UR.", "WRITE UR.", "CLOSE U.")
+    using = "ON ASCENDING KEY RK USING U GIVING V."
+    expect.equal("a USING file the program writes brings the key values it writes (§2002:14.8.36.3 GR11)", [
+        found(*built, "SORT F " + using), found(*built, "MERGE F " + using)], [[], []])
+    expect.equal("two unlisted ones among them", [
+        found(*built, "MOVE 'D' TO UR.", "WRITE UR.", "MOVE 'E' TO UR.", "WRITE UR.", x + " F " + using)
+        for x in ("SORT", "MERGE")], [[sort], ["a MERGE on a nonnumeric key"]])
+    expect.equal("a USING file the program does not write brings any", [
+        found(*keys, x + " F " + using) for x in ("SORT", "MERGE")], [[sort], ["a MERGE on a nonnumeric key"]])
     expect.equal("no value ever moved to the key", found(one), [sort])
-    expect.equal("RELEASE FROM puts an item's value in the record", found(*keys, "RELEASE R FROM WD.", one), [sort])
+    expect.equal("RELEASE FROM puts an item's value in the record: one unlisted value, and two", [
+        found(*keys, "RELEASE R FROM WD.", one), found(*keys, "RELEASE R FROM WD.", "RELEASE R FROM WE.", one)], [[], [sort]])
     expect.equal("two different key values at one place come back in no fixed order, unless DUPLICATES IN ORDER fixes it",
                  found("MOVE 'K' TO RK.", "RELEASE R.", "MOVE 'Q' TO RK.", "RELEASE R.", one,
                        "SORT F ON ASCENDING KEY RK WITH DUPLICATES IN ORDER INPUT PROCEDURE IS IP OUTPUT PROCEDURE IS OP."),
@@ -684,6 +836,53 @@ def case_names_a_clause_takes_are_user_words(expect):
           "       01 U PIC X USAGE OBJECT REFERENCE.", "       01 V PIC N USAGE NATIONAL."]
     expect.equal("only the items whose USAGE says so are refused", _issues(ws, "S1 (1)", "S2 (1)", "E3 (1)", "E4 (1)",
                                                                           "U", "V"), ["U", "V"])
+
+
+def case_ordering_reads_of_national_operands_follow_the_national_sequence(expect):
+    """§2002:8.8.4.1.1.5 p1, §2002:8.8.4.1.1.8 p1."""
+    def refused(alphabet, condition):
+        return len(T.ordering_issues(_toks(
+            "       ENVIRONMENT DIVISION.", "       CONFIGURATION SECTION.", "       OBJECT-COMPUTER. SUITE-COMPUTER",
+            "           COLLATING SEQUENCE FOR NATIONAL IS NS.", "       SPECIAL-NAMES.",
+            f"           ALPHABET NS FOR NATIONAL IS {alphabet}.", "       DATA DIVISION.", "       WORKING-STORAGE SECTION.",
+            "       01 N PIC N.", "       01 X PIC X.", "       PROCEDURE DIVISION.",
+            f"           IF {condition} STOP RUN.")))
+    expect.equal("a sequence ISO/IEC 10646-1 gives settles a comparison with a national operand",
+                 [refused("UCS-4", c) for c in ('N < N"A"', "X > N")], [0, 0])
+    expect.equal("not one of two alphanumeric operands", refused("UCS-4", 'X < "A"'), 1)
+    expect.equal("and no other alphabet does", [refused(a, "N < X") for a in ("NATIVE", "LOCALE")], [1, 1])
+
+
+def case_a_range_of_characters_follows_the_sequence_of_its_class_and_of_its_in_phrase(expect):
+    """§2002:13.16.61.1, §2002:14.8.13.1: `VALUE literal THRU literal IN alphabet-name`, `WHEN a THRU b IN alphabet-name`."""
+    def lines(computer, *conditions, evaluate='N"A" THRU N"C"', editions=()):
+        toks = _toks("       ENVIRONMENT DIVISION.", "       CONFIGURATION SECTION.",
+                     f"       OBJECT-COMPUTER. SUITE-COMPUTER", f"           {computer}.", "       SPECIAL-NAMES.",
+                     "           ALPHABET ISO-SEQ IS STANDARD-1",
+                     "           ALPHABET UCS FOR NATIONAL IS UCS-4",
+                     '           ALPHABET NREV FOR NATIONAL IS N"CBA".', "       DATA DIVISION.",
+                     "       WORKING-STORAGE SECTION.", '       01 N PIC N VALUE N"B".', *conditions,
+                     "       PROCEDURE DIVISION.", f"           EVALUATE N WHEN {evaluate} STOP RUN.")
+        return [i.operand for i in T.ordering_issues(toks, editions)]
+    thru = "a THRU range of nonnumeric literals"
+    both = "COLLATING SEQUENCE ISO-SEQ UCS"
+    level_88 = '       88 IN-RANGE VALUE N"A" THRU N"C".'
+    expect.equal("a national range in the native national sequence, though the alphanumeric one is fixed",
+                 lines("COLLATING SEQUENCE ISO-SEQ", level_88), [thru] * 2)
+    expect.equal("the national sequence named second, or after FOR NATIONAL, settles it",
+                 [lines(both, level_88), lines("COLLATING SEQUENCE FOR ALPHANUMERIC ISO-SEQ FOR NATIONAL UCS", level_88)],
+                 [[], []])
+    expect.equal("the IN phrase's own alphabet settles its range", lines(
+        "", '       88 IN-RANGE VALUE N"C" THRU N"A" IN NREV.', evaluate='N"C" THRU N"A" IN NREV'), [])
+    expect.equal("a bound the IN phrase's alphabet lists nowhere has no settled place, whatever the program's sequence",
+                 lines(both, '       01 M PIC N.', '       88 IN-RANGE VALUE N"C" THRU N"Q" IN NREV.'), [thru])
+    # §2002:14.6.7 GR2: "When there is no IN alphabet-name phrase specified for the range, the collating sequence is defined
+    # by the implementor", so no program collating sequence settles such a range from 2002
+    expect.equal("a range without the phrase is settled by the program's sequence at 1985 only",
+                 [lines(both, level_88, editions=e) for e in (["85"], ["2002"], ["85", "2002"], ["2014", "2023"])],
+                 [[], [thru] * 2, [thru] * 2, [thru] * 2])
+    expect.equal("the phrase settles it at 2002", lines(
+        both, '       88 IN-RANGE VALUE N"C" THRU N"A" IN NREV.', evaluate='N"C" THRU N"A" IN NREV', editions=["2002"]), [])
 
 
 def case_ordering_reads_of_the_native_sequence_are_refused_unless_the_program_fixes_it(expect):
@@ -742,7 +941,25 @@ def case_ordering_reads_of_the_native_sequence_are_refused_unless_the_program_fi
     expect.equal("a SEARCH ALL of a table whose ASCENDING KEY is nonnumeric; a numeric key reads no place", found(
         "SEARCH ALL TE WHEN TK (TI) = 'A' DISPLAY 'A'.", "SEARCH TE WHEN TK (TI) = 'A' DISPLAY 'A'."),
         ["a SEARCH ALL of a nonnumeric key"])
-    thru = "a THRU range of alphanumeric literals"
+    listed = ["       ENVIRONMENT DIVISION.", "       CONFIGURATION SECTION.",
+              "       OBJECT-COMPUTER. X PROGRAM COLLATING SEQUENCE IS AL.",
+              "       SPECIAL-NAMES. ALPHABET AL IS 'C' 'B' 'A'."]
+    fill = ["MOVE 'C' TO TK (1).", "MOVE 'B' TO TK (2).", "MOVE 'A' TO TK (3)."]
+    search = "SEARCH ALL TE AT END DISPLAY 'N' WHEN TK (TI) = 'A' DISPLAY 'A'."
+    expect.equal("a SEARCH ALL is settled when the program's alphabet lists every value the key's occurrences hold and the "
+                 "operand they are compared with", found(*fill, search, environment=listed), [])
+    unsettled = ["a SEARCH ALL of a nonnumeric key"]
+    expect.equal("not in the native sequence", found(*fill, search), unsettled)
+    expect.equal("not with an occurrence the program does not fill", found(*fill[:2], search, environment=listed), unsettled)
+    expect.equal("not with two values the alphabet does not list", found(
+        "MOVE 'D' TO TK (1).", "MOVE 'E' TO TK (2).", fill[2], search, environment=listed), unsettled)
+    expect.equal("not with an operand whose value the program does not give", found(
+        *fill, search.replace("= 'A'", "= X"), environment=listed), unsettled)
+    expect.equal("not when an index names the occurrence filled", found(
+        *fill, "MOVE 'A' TO TK (TI).", search, environment=listed), unsettled)
+    expect.equal("not when a statement writes the table's group", found(
+        *fill, "MOVE 'ABC' TO T.", search, environment=listed), unsettled)
+    thru = "a THRU range of nonnumeric literals"
     expect.equal("a condition-name VALUE and an EVALUATE WHEN range between different alphanumeric literals; equal "
                  "bounds, numeric bounds and a PERFORM THRU read no place", found(
                      "EVALUATE X WHEN 'A' THRU 'C' DISPLAY 'A' WHEN 'D' THROUGH 'D' DISPLAY 'B' END-EVALUATE.",
@@ -761,6 +978,88 @@ def case_picture_comma_is_a_symbol_unless_a_space_follows_it(expect):
             "       01 G PIC IS; 99.", "       01 H PIC 999,."]
     expect.equal("`PIC ,999` is a numeric-edited picture (§1985:IV.4.2.1 SR2); a comma or semicolon and a space is a separator, a final comma before the period a symbol",
                  _issues(data, "E", "F", "G", "H"), ["F", "G"])
+
+
+def case_a_word_with_an_extended_letter_is_one_word_and_the_implementors(expect):
+    """§2002:8.1.2.1 GR4a."""
+    data = ["       WORKING-STORAGE SECTION.", "       01 ITEM-\u0663 PIC X.", "       01 CEL\u00b7LA PIC X.", '       01 W PIC X.']
+    expect.equal("the DISPLAY of such an item is read as any other", _issues(data, "ITEM-\u0663", "CEL\u00b7LA"), [])
+    toks = _toks("       DATA DIVISION.", *data, "       PROCEDURE DIVISION.", "           DISPLAY CEL\u00b7LA W '\u03b1'.")
+    expect.equal("each such word is refused once, a literal and an ASCII word never",
+                 [(i.operand, i.line) for i in T.extended_letter_issues(toks)],
+                 [("the user-defined word ITEM-\u0663", 3), ("the user-defined word CEL\u00b7LA", 4)])
+
+
+def case_a_source_format_directive_first_in_library_text_is_in_either_form(expect):
+    """§2002:7.2.18.2 GR4."""
+    text = '>>SOURCE FORMAT IS FREE\nDISPLAY "A"\n'
+    expect.equal("a directive in column 1 of the first line switches a text that begins in fixed form",
+                 [t.text for t in cobol_text.tokenize(cobol_text.read_lines(text, "fixed"), "L.cpy")], ["DISPLAY", '"A"'])
+    late = '      * A COMMENT\n' + text
+    expect.equal("on a later line of fixed form its first columns are the sequence area",
+                 [k.kind for k in cobol_text.read_lines(late, "fixed")][1] == "comment", False)
+
+
+def case_the_words_program_and_collating_are_optional_in_the_object_computer(expect):
+    """§2002:12.2.5.1."""
+    def found(clause):
+        return [i.operand for i in T.ordering_issues(_toks(
+            "       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "       ENVIRONMENT DIVISION.",
+            "       CONFIGURATION SECTION.", "       OBJECT-COMPUTER. X " + clause + ".",
+            "       SPECIAL-NAMES. ALPHABET AL IS 'C' 'B' 'A'", "           ALPHABET NL FOR NATIONAL IS N'C' N'B' N'A'.",
+            "       DATA DIVISION.", "       WORKING-STORAGE SECTION.", "       01 C PIC X VALUE 'A'.",
+            "       01 N PIC N VALUE N'A'.", "       PROCEDURE DIVISION.", "           IF C > 'B' DISPLAY 'Y' END-IF",
+            "           IF N > N'B' DISPLAY 'Y' END-IF", "           STOP RUN."))]
+    expect.equal("SEQUENCE alone, each class by its FOR phrase", found("SEQUENCE FOR NATIONAL NL FOR ALPHANUMERIC AL"), [])
+    expect.equal("the national order is the implementor's without its phrase", len(found("COLLATING SEQUENCE IS AL")), 1)
+
+
+def case_a_count_over_the_whole_character_set_reads_no_place(expect):
+    """§2002:12.2.6.3 GR6, GR9."""
+    def found(*shown):
+        return [i.operand for i in T.collating_issues(_toks(
+            "       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "       DATA DIVISION.",
+            "       WORKING-STORAGE SECTION.", "       01 C PIC X.", "       01 M PIC N.", "       01 I PIC 9(9).",
+            "       01 L PIC 9(9).", "       01 K PIC 9(5).", "       PROCEDURE DIVISION.",
+            *("           " + x for x in shown), "           STOP RUN."))]
+    head = ("COMPUTE L = FUNCTION ORD (HIGH-VALUE)", "PERFORM VARYING I FROM 1 BY 1 UNTIL I > L")
+    count = ("MOVE FUNCTION CHAR (I) TO C", "IF C IS ALPHABETIC", "ADD 1 TO K", "END-IF", "END-PERFORM")
+    expect.equal("a count of the characters of a class", found(*head, *count, "DISPLAY K"), [])
+    expect.equal("a count of the positions that are not their character's, over the national set", found(
+        "MOVE HIGH-VALUE TO M", "COMPUTE L = FUNCTION ORD (M)", head[1],
+        "IF FUNCTION ORD (FUNCTION CHAR-NATIONAL (I)) NOT = I", "ADD 1 TO K", "END-IF", "END-PERFORM"), [])
+    expect.equal("a count of the characters a case function changes that are not of the class", found(
+        *head, count[0], "IF FUNCTION LOWER-CASE (C) NOT = C", "AND C IS NOT ALPHABETIC-UPPER", *count[2:]), [])
+    expect.equal("the function takes another item than the one compared", found(
+        *head, count[0], "IF FUNCTION LOWER-CASE (C) NOT = D", "AND C IS NOT ALPHABETIC-UPPER", *count[2:]),
+        ["FUNCTION ORD", "FUNCTION CHAR"])
+    expect.equal("the number of positions is shown", found(*head, *count, "DISPLAY L"), ["FUNCTION ORD", "FUNCTION CHAR"])
+    expect.equal("the characters are shown in their order", found(
+        *head, "MOVE FUNCTION CHAR (I) TO C", "DISPLAY C", "END-PERFORM"), ["FUNCTION ORD", "FUNCTION CHAR"])
+    expect.equal("the walk ends at a place of the program's choice", found(
+        "MOVE 90 TO L", head[1], *count), ["FUNCTION CHAR"])
+    expect.equal("the position of LOW-VALUE is 1, of another character the implementor's", found(
+        "IF FUNCTION ORD (LOW-VALUE) = 1", "DISPLAY K", "END-IF", "MOVE LOW-VALUE TO M", "IF FUNCTION ORD (M) = 1",
+        "DISPLAY K", "END-IF", "MOVE 'A' TO C", "IF FUNCTION ORD (C) = 1", "DISPLAY K", "END-IF"), ["FUNCTION ORD"])
+
+
+def case_ord_of_char_national_of_one_reads_no_place(expect):
+    """A national sequence holds a first position as the alphanumeric one does (§2002:15.14.2 AR2)."""
+    def found(shown):
+        return [i.operand for i in T.collating_issues(_toks(
+            "       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "       DATA DIVISION.",
+            "       WORKING-STORAGE SECTION.", "       01 R PIC 999.", "       PROCEDURE DIVISION.",
+            "           " + shown, "           STOP RUN."))]
+    expect.equal("ORD (CHAR-NATIONAL (1)) is 1", found("COMPUTE R = FUNCTION ORD (FUNCTION CHAR-NATIONAL (1))"), [])
+    expect.equal("a later place is the implementor's", found("COMPUTE R = FUNCTION ORD (FUNCTION CHAR-NATIONAL (40))"),
+                 ["FUNCTION ORD"])
+
+
+def case_a_constant_name_repeats_a_picture_symbol(expect):
+    """§2002:13.16.38.2 SR7: the parentheses of a PICTURE may hold a constant-name."""
+    data = ["       WORKING-STORAGE SECTION.", "       01 LEN CONSTANT AS 4.", "       01 WX PIC X(LEN).",
+            "       01 WN PIC N(LEN).", "       01 W9 PIC 9(LEN)."]
+    expect.equal("X(LEN) is alphanumeric, N(LEN) national, 9(LEN) numeric", _issues(data, "WX", "WN", "W9"), ["WN", "W9"])
 
 
 def case_qualified_display_is_judged_by_the_entry_the_qualifier_names(expect):
@@ -783,7 +1082,7 @@ def case_record_delimiter_names_the_implementor_or_a_tape(expect):
 
 def case_an_agreement_with_locale_compare_needs_no_order(expect):
     """§2002:14.5.6 GR7, §2002:12.2.6.3 GR7e."""
-    def found(alphabet="ALPHABET CUR IS LOCALE CLASS LT IS '<'.", marks=("'NO'", "'NO'", "'NO'"), names="A B"):
+    def found(alphabet="ALPHABET CUR IS LOCALE CLASS LT IS '<'.", names="A B"):
         return [i.operand for i in T.ordering_issues(_toks(
             "       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "       ENVIRONMENT DIVISION.",
             "       CONFIGURATION SECTION.", "       OBJECT-COMPUTER.", "           PROGRAM COLLATING SEQUENCE IS CUR.",
@@ -791,14 +1090,13 @@ def case_an_agreement_with_locale_compare_needs_no_order(expect):
             "       WORKING-STORAGE SECTION.", "       01 A PIC X.", "       01 B PIC X.", "       01 R PIC X.",
             "       01 V PIC X(3).", "       PROCEDURE DIVISION.", "           ACCEPT A.", "           ACCEPT B.",
             f"           MOVE FUNCTION LOCALE-COMPARE ({names}) TO R", "           EVALUATE TRUE",
-            f"               WHEN A < B IF R NOT LT MOVE {marks[0]} TO V END-IF",
-            f"               WHEN A > B IF R NOT GT MOVE {marks[1]} TO V END-IF",
-            f"               WHEN OTHER IF R NOT EQ MOVE {marks[2]} TO V END-IF",
+            f"               WHEN A < B IF R NOT LT MOVE 'NO' TO V END-IF",
+            f"               WHEN A > B IF R NOT GT MOVE 'NO' TO V END-IF",
+            f"               WHEN OTHER IF R NOT EQ MOVE 'NO' TO V END-IF",
             "           END-EVALUATE.", "           STOP RUN."))]
     two = ["an ordering relation condition"] * 2
     expect.equal("the function and the conditions read the current locale", found(), [])
-    expect.equal("a mark of its own in an arm shows the order", found(marks=("'NO'", "'YES'", "'NO'")), two)
-    expect.equal("the function has other operands", found(names="B A"), two)
+    expect.equal("the function has other operands", found(names="A R"), two)
     expect.equal("the program's sequence is another: a named locale's, the native one", [
         found("ALPHABET CUR IS LOCALE LOC-1."), found("ALPHABET CUR IS NATIVE.")], [two, two])
 
@@ -839,6 +1137,15 @@ def case_renames_takes_the_class_of_what_it_renames(expect):
                  _issues(data, "R1", "R2", "R3", "R4"), ["R2", "R3"])
 
 
+def case_replace_also_and_last_off_keep_the_statement_before(expect):
+    """§2002:7.1.3.3 GR6, GR7."""
+    toks = _toks("       REPLACE ==A== BY ==P==.", "       A B.", "       REPLACE ALSO ==B== BY ==Q== ==A== BY ==R==.",
+                 "       A B.", "       REPLACE LAST OFF.", "       A B.", "       REPLACE ALSO ==B== BY ==S==.",
+                 "       REPLACE OFF.", "       A B.", "       REPLACE LAST OFF.", "       A B.")
+    expect.equal("the words each statement in effect leaves", " ".join(t.text for t in cobol_text.apply_replace_statements(toks)),
+                 "P B . R Q . P B . A B . A B .")
+
+
 def case_replace_period_in_pseudo_text(expect):
     plain = _toks(*HEAD, "       REPLACE ==SHOW== BY ==DISPLAY N==.", "           SHOW.", "           STOP RUN.")
     holds = _toks(*HEAD, "       REPLACE ==SHOW== BY ==DISPLAY N==", "           ==Q== BY ==P2. CONTINUE==.", "           SHOW.",
@@ -856,6 +1163,18 @@ def case_replacing_operands_may_be_the_word_by_and_a_function_identifier(expect)
                  _operands(expand), [])
     expect.equal("the replaced text holds the literals", [t.text for t in expand if t.kind == cobol_text.ALPHANUMERIC],
                  ['"A"', '"B"', '"7"'])
+
+
+def case_same_as_and_type_take_the_description_they_name(expect):
+    """§2002:13.16.47.3 GR1, GR2; §2002:13.16.55.3 GR1, GR2."""
+    data = ("       WORKING-STORAGE SECTION.", "       01 T TYPEDEF.", "          02 TA PIC X.", "          02 TB COMP PIC 9.",
+            "       01 X PIC X(3).", "       01 N PIC 99.", "       01 G USAGE NATIONAL.", "          02 GI PIC 9.",
+            "       01 V TYPE T.", "       01 W SAME AS X.", "       01 M SAME AS N.", "       01 I SAME AS GI OF G.",
+            "       01 R.", "          02 RV TYPE TO T.", "          02 RX SAME X.", "       01 L SAME AS NOWHERE.",
+            "       01 C.", "          02 CC SAME AS C.")
+    expect.equal("a group holds the subordinate items, an item has the class, a group's usage is taken along",
+                 _issues(data, "V.", "TA OF V.", "TB OF V.", "W.", "M.", "I.", "R.", "RX.", "TA OF RV.", "L."),
+                 ["V", "TB", "M", "I", "R", "L"])
 
 
 def case_signed_binary_packed_and_scaled_items_are_offered_with_their_value_pictures(expect):
@@ -888,6 +1207,33 @@ def case_special_names_implementor_names_are_refused_and_standard_clauses_are_no
     expect.equal("an ALPHABET clause naming an implementor's code is refused",
                  _system_issues(("85",), _CONFIGURATION, "       SPECIAL-NAMES.", "           ALPHABET A1 IS EBCDIC."),
                  [("ALPHABET IS EBCDIC", 6)])
+
+
+def case_entry_convention_and_record_delimiter_names_are_placeholders(expect):
+    head = ("       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "       OPTIONS.")
+
+    def issues(editions, *lines):
+        return [(i.operand, i.line) for i in T.system_name_issues(_toks(*lines), editions)]
+
+    clause = "           ENTRY-CONVENTION IS {}."
+    expect.equal("the placeholder is the operand of the clause, with IS or without it",
+                 [issues(("2002",), *head, clause.format("SUITE-ENTRY-CONVENTION")),
+                  issues(("2002",), *head, "           ENTRY-CONVENTION SUITE-ENTRY-CONVENTION.")], [[], []])
+    expect.equal("a name written out is refused, COBOL too where 2002 has it as a name",
+                 [issues(("2002",), *head, clause.format(n)) for n in ("STDCALL", "COBOL")],
+                 [[("ENTRY-CONVENTION STDCALL", 4)], [("ENTRY-CONVENTION COBOL", 4)]])
+    expect.equal("from 2014 COBOL is a word of the format",
+                 [issues(("2014", "2023"), *head, clause.format(n)) for n in ("COBOL", "STDCALL")],
+                 [[], [("ENTRY-CONVENTION STDCALL", 4)]])
+    expect.equal("the placeholder anywhere else is refused",
+                 issues(("2002",), *head, "           ARITHMETIC IS SUITE-ENTRY-CONVENTION."),
+                 [("SUITE-ENTRY-CONVENTION", 4)])
+    delimiter = "           SELECT F ASSIGN \"F\" RECORD DELIMITER {}."
+    files = ("       ENVIRONMENT DIVISION.", "       INPUT-OUTPUT SECTION.", "       FILE-CONTROL.")
+    expect.equal("the RECORD DELIMITER clause takes its placeholder at every edition, and no other name",
+                 [issues((e,), *files, delimiter.format(n)) for e, n in
+                  (("85", "SUITE-RECORD-DELIMITER"), ("2002", "SUITE-RECORD-DELIMITER"), ("2002", "BINARY-SEQUENTIAL"))],
+                 [[], [], [("RECORD DELIMITER BINARY-SEQUENTIAL", 4)]])
 
 
 def case_special_registers_have_the_class_the_standard_gives(expect):
@@ -937,7 +1283,7 @@ def case_start_by_ordering_relation_reads_the_files_collating_sequence(expect):
                     *("           " + x for x in statements), "           STOP RUN.")
         return [i.operand for i in T.ordering_issues(got)]
 
-    start = "a START on an indexed file by an ordering relation on a nonnumeric key"
+    start = "a START on an indexed file that follows the order of a nonnumeric key"
     expect.equal("capitals then digits at one position, the same order in ASCII and EBCDIC", found(
         "START F KEY IS > K"), [])
     expect.equal("a digit against a letter at the first position they differ in", found(
@@ -1031,6 +1377,23 @@ def case_storage_bytes_flow_out_of_a_representation(expect):
     expect.equal("the receiver of the copy is written there, not read", _storage(data, "MOVE G TO X"), [])
 
 
+def case_storage_of_a_file_whose_records_a_select_when_clause_selects(expect):
+    """§2002:13.16.49.3 GR3, §2002:13.16.22.3 GR2 and GR11."""
+    def refused(clause, select):
+        return sorted(i.operand for i in T.storage_issues(_toks(
+            "       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "       ENVIRONMENT DIVISION.",
+            "       INPUT-OUTPUT SECTION.", "       FILE-CONTROL.", "           SELECT F ASSIGN TO 'F'.",
+            "       DATA DIVISION.", "       FILE SECTION.", f"       FD F {clause}.",
+            f"       01 FR {select}.", "          05 FC PIC X(4).", f"       01 FN {select}.",
+            "          05 FB PIC S9(4) COMP.", "       PROCEDURE DIVISION.", "           READ F.",
+            "           DISPLAY 'X' FB.")))
+    when = "SELECT WHEN OTHER"
+    expect.equal("records of a CODE-SET or a FORMAT file with SELECT WHEN clauses do not hold each other's bytes",
+                 [refused("CODE-SET IS A", when), refused("FORMAT CHARACTER", when)], [[], []])
+    expect.equal("the same records without the clause, or of a file without the conversion, do",
+                 [refused("CODE-SET IS A", ""), refused("", when)], [["FB"]] * 2)
+
+
 def case_storage_file_records(expect):
     toks = _toks("       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "       ENVIRONMENT DIVISION.",
                  "       INPUT-OUTPUT SECTION.", "       FILE-CONTROL.", "           SELECT F ASSIGN TO 'F'.",
@@ -1041,8 +1404,8 @@ def case_storage_file_records(expect):
                  "          05 VX PIC X.",
                  "       PROCEDURE DIVISION.", "           READ F INTO W.", "           READ K.",
                  "           WRITE KR FROM V.", "           DISPLAY 'X' FB WB KB VB.")
-    expect.equal("two records of one file share storage and a READ writes both; READ INTO and WRITE FROM move a group "
-                 "of another layout as characters", sorted(i.operand for i in T.storage_issues(toks)), ["FB", "KB", "WB"])
+    expect.equal("two records of one file share storage and a READ writes both; READ INTO moves the one of another layout as "
+                 "characters, and WRITE FROM leaves the item that stands first in both groups its value", sorted(i.operand for i in T.storage_issues(toks)), ["FB", "WB"])
 
 
 def case_storage_other_copies(expect):
@@ -1155,6 +1518,14 @@ def case_symbolic_characters_are_the_implementors(expect):
                  [i.why for i in T.display_issues(got)][:2], ["a data item of class " + T.SYMBOLIC_CLASS] * 2 + [])
 
 
+def case_symbolic_characters_of_an_alphabet_of_literals_are_fixed(expect):
+    """§2002:8.3.1.2.5.3 GR9: the character is the one the named alphabet gives the ordinal position."""
+    env = ("       ENVIRONMENT DIVISION.", "       CONFIGURATION SECTION.", "       SPECIAL-NAMES.",
+           '           ALPHABET AL IS "A" "B"', "           SYMBOLIC CHARACTERS S-B IS 2 IN AL S-N IS 3.")
+    data = ("       WORKING-STORAGE SECTION.", "       01 X PIC X.")
+    expect.equal("the one the native set decides is refused", _issues(data, "S-B.", "S-N.", environment=env), ["S-N"])
+
+
 def case_symbolic_holders_show_the_native_characters_too(expect):
     # §1985:VI.4.5.4 GR8: without an IN phrase the character is the native set's; the item a MOVE, a STRING, an INSPECT or an
     # INITIALIZE puts it in shows the same character. An IN phrase naming an alphabet of literals that lists the place fixes it.
@@ -1237,6 +1608,9 @@ def case_a_locale_or_an_ordering_table_written_out_is_refused(expect):
     expect.equal("the placeholders pass", written(
         "LOCALE L1 IS SUITE-LOCALE", "LOCALE L2 SUITE-LOCALE-2", "LOCALE L3 IS SUITE-LOCALE-NAME",
         "LOCALE L4 IS SUITE-LOCALE-MISSING", "ORDER TABLE OT IS SUITE-ORDER-TABLE."), [])
+    expect.equal("nor are the placeholders of the national literals and of a partial order", written(
+        "LOCALE L1 IS SUITE-LOCALE-NATIONAL", "LOCALE L2 IS SUITE-PARTIAL-LC-COLLATE", "LOCALE L3 IS SUITE-LONGER-LC-TIME",
+        "ORDER TABLE OT IS SUITE-ORDER-TABLE-NATIONAL."), [])
     expect.equal("a literal, a national literal, a word and an ordering table's literal are refused", written(
         'LOCALE L1 IS "en-US"', 'LOCALE L2 IS N"C"', "LOCALE L3 IS TR", 'ORDER TABLE OT IS "ISO14651_2010_TABLE1".'),
         ['LOCALE IS "en-US"', 'LOCALE IS N"C"', "LOCALE IS TR", 'ORDER TABLE IS "ISO14651_2010_TABLE1"'])
@@ -1268,6 +1642,23 @@ def case_a_numeric_sort_key_of_usage_national_is_numeric(expect):
                      "           SORT SW ASCENDING KEY K USING F GIVING G.", "           STOP RUN.")
         return [i.operand for i in T.ordering_issues(toks)]
     expect.equal("a digit item is no nonnumeric key, a character item is one", [reads("9"), len(reads("N"))], [[], 1])
+
+
+def case_the_free_form_part_of_a_fixed_form_text_has_no_margin(expect):
+    long = " " * 80 + "DISPLAY X."
+    expect.equal("the lines a SOURCE FORMAT directive puts in free form are not judged", cobol_text.program_text_past_margin(
+        "\n".join(["       >>SOURCE FORMAT IS FREE", long, ">>SOURCE FIXED", long])), [4])
+
+
+def case_the_partial_word_phrases_replace_the_end_of_a_text_word(expect):
+    """§2002:7.1.2.3 GR10, §2002:7.1.3.3 GR8b, GR8f."""
+    lib = _toks("       XX-A OLD-XX XX.")
+    copy = _toks("       COPY T REPLACING LEADING ==XX== BY ==YY==", "           TRAILING ==-XX== BY == ==.")
+    expect.equal("LEADING and TRAILING, a partial-word-2 of no text word deleting the match",
+                 [t.text for t in cobol_text.expand_copies(copy, lambda n: lib)], ["YY-A", "OLD", "YY", "."])
+    named = _toks("       REPLACE LEADING BY TRAILING. LEADING-A LEADING.")
+    expect.equal("LEADING with no pseudo-text delimiters is a word", [t.text for t in cobol_text.apply_replace_statements(named)],
+                 ["LEADING-A", "TRAILING", "."])
 
 
 def case_usage_a_later_edition_usage_is_refused_below_it(expect):
@@ -1356,6 +1747,279 @@ def _system_issues(editions, *environment, data=(), requires=()):
     toks = _toks(*_SYSTEM_HEAD, *environment, "       DATA DIVISION.", *data, "       PROCEDURE DIVISION.",
                  "           STOP RUN.")
     return [(i.operand, i.line) for i in T.system_name_issues(toks, editions, requires)]
+
+
+def _refusals(statements, data="", special="ALPHABET S1 IS STANDARD-1", sequence="", files="", control="", editions=("2002",)):
+    """The operands a program is refused for by the checks that judge what a run may show, each once, in no order. Free form: `special`
+    is its SPECIAL-NAMES entries, `sequence` its OBJECT-COMPUTER clauses, `data`, `files` and `control` the entries of its
+    WORKING-STORAGE and FILE SECTION and FILE-CONTROL paragraph."""
+    toks = cobol_text.tokenize(cobol_text.read_lines("\n".join([
+        "IDENTIFICATION DIVISION.", "PROGRAM-ID. P.", "ENVIRONMENT DIVISION.", "CONFIGURATION SECTION.",
+        f"OBJECT-COMPUTER. SUITE-COMPUTER {sequence}.", f"SPECIAL-NAMES. {special}.", "INPUT-OUTPUT SECTION.", "FILE-CONTROL.", control,
+        "DATA DIVISION.", "FILE SECTION.", files, "WORKING-STORAGE SECTION.", data, "PROCEDURE DIVISION.", "MAIN-P.", statements,
+        "STOP RUN.", ""]), "free"))
+    return sorted({i.operand for check in (T.display_issues, T.storage_issues, T.initialization_issues, T.collating_issues,
+                                           lambda t: T.ordering_issues(t, editions)) for i in check(toks)})
+
+
+BY_S1 = "PROGRAM COLLATING SEQUENCE IS S1"
+NATIONAL_SEQUENCE = 'ALPHABET S1 IS STANDARD-1 ALPHABET NS FOR NATIONAL IS N"C" N"B" N"A"'
+RELATION = "an ordering relation condition"
+
+
+def case_the_order_of_index_data_items_is_the_implementors(expect):
+    """§2002:8.8.4.1.1.10 GR1, GR3; §2002:13.16.58.3 GR9; §2002:15.47.3 RV1."""
+    data = "01 I1 USAGE INDEX. 01 I2 USAGE INDEX. 01 T. 05 E PIC X VALUE 'A' OCCURS 5 INDEXED BY X1 X2. 01 N PIC Z9."
+
+    def refused(statements):
+        return _refusals(statements, data, sequence=BY_S1)
+    expect.equal("a function that returns or names the greater or lesser of two, whatever the program collating sequence is",
+                 [refused("SET X1 TO FUNCTION MAX (I1 I2) DISPLAY E (X1)"), refused("SET X1 TO FUNCTION MIN (I1 I2) DISPLAY E (X1)"),
+                  refused("MOVE FUNCTION ORD-MAX (I1 I2) TO N DISPLAY N"), refused("MOVE FUNCTION ORD-MIN (I1 I2) TO N DISPLAY N")],
+                 [["FUNCTION MAX"], ["FUNCTION MIN"], ["FUNCTION ORD-MAX"], ["FUNCTION ORD-MIN"]])
+    expect.equal("a relation of one with another, or with an index-name", [
+        refused("IF I1 < I2 DISPLAY 'Y'"), refused("IF I1 > X1 DISPLAY 'Y'")], [[RELATION]] * 2)
+    expect.equal("equality needs no order, and two index-names compare by occurrence number", [
+        refused("IF I1 = I2 DISPLAY 'Y'"), refused("IF X1 < X2 DISPLAY 'Y'")], [[], []])
+    expect.equal("one argument, or one item given twice, itself or by another function, has one value in every order", [
+        refused("SET X1 TO FUNCTION MAX (I1)"), refused("SET X1 TO FUNCTION MAX (I1 I1)"),
+        refused("MOVE FUNCTION ORD-MAX (I1 I1) TO N"), refused("SET X1 TO FUNCTION MAX (FUNCTION MIN (I1 I1) I1)")], [[]] * 4)
+
+
+def case_a_relation_and_a_function_judge_each_other_on_index_data_items(expect):
+    """§1989:A.2.23.4 RV1, §2002:15.47.3 RV1: the function compares "according to the rules for simple conditions"."""
+    data = ("01 I1 USAGE INDEX. 01 I2 USAGE INDEX. 01 I3 USAGE INDEX. 01 HI USAGE INDEX.")
+    says = "IF I1 > I2 SET HI TO I1 ELSE SET HI TO I2 END-IF "
+
+    def refused(statements):
+        return _refusals(statements, data, sequence=BY_S1)
+    expect.equal("the relation says which is the greater and the function must agree", [
+        refused(says + "IF FUNCTION MAX (I1 I2) = HI DISPLAY 'Y' END-IF"), refused(says + "IF FUNCTION MAX (I2 I1) = HI DISPLAY 'Y' END-IF"),
+        refused(says + "IF FUNCTION MAX (FUNCTION MIN (I2 I2) I1) = HI DISPLAY 'Y' END-IF")], [[]] * 3)
+    expect.equal("the relation is of other items", refused(says + "IF FUNCTION MAX (I1 I3) = HI DISPLAY 'Y' END-IF"),
+                 ["FUNCTION MAX", RELATION])
+    expect.equal("the relation shows the order itself, or no function judges it", [
+        refused("IF I1 > I2 DISPLAY 'GREATER' END-IF IF FUNCTION MAX (I1 I2) = I1 DISPLAY 'Y' END-IF"), refused(says)],
+        [["FUNCTION MAX", RELATION], [RELATION]])
+
+
+def case_an_order_of_national_characters_needs_a_national_alphabet(expect):
+    """§2002:8.8.4.1.1.8.1 GR1, §2002:12.2.5.3 GR9: without one the national sequence is the native one, the implementor's
+    (§2002:4, 4.133)."""
+    data = '01 A PIC N VALUE N"A". 01 B PIC N VALUE N"B". 01 G PIC N(3) VALUE N"ABC". 01 O PIC 9(5).'
+    table = '01 T. 05 E PIC N OCCURS 2 VALUE N"A".'
+    reads = ("IF A < B DISPLAY 'Y'", 'IF A < ALL N"B" DISPLAY "Y"', "IF G (1:1) < G (2:1) DISPLAY 'Y'",
+             'MOVE FUNCTION MAX (N"A" N"B") TO A', 'MOVE FUNCTION MAX (G (1:1) N"B") TO A', 'COMPUTE O = FUNCTION ORD (N"A")')
+    expect.equal("only an alphanumeric alphabet is named", [_refusals(s, data, sequence=BY_S1) for s in reads],
+                 [[RELATION]] * 3 + [["FUNCTION MAX"]] * 2 + [["FUNCTION ORD"]])
+    expect.equal("... a table's SORT", _refusals('MOVE N"B" TO E (1) SORT E ASCENDING KEY E', table, sequence=BY_S1),
+                 ["a SORT on a nonnumeric key"])
+    for clause in (BY_S1 + " NS", "PROGRAM COLLATING SEQUENCE FOR NATIONAL IS NS", "SEQUENCE FOR NATIONAL IS NS"):
+        expect.equal(f"{clause} fixes the characters the alphabet lists", [
+            _refusals(s, data, NATIONAL_SEQUENCE, clause) for s in (reads[0], reads[3], reads[5])], [[]] * 3)
+    expect.equal("a condition-name's THRU range", _refusals(
+        "IF C DISPLAY 'Y'", '01 A PIC N VALUE N"A". 88 C VALUE N"A" THRU N"C".', sequence=BY_S1), ["a THRU range of nonnumeric literals"])
+
+
+def _started(kind, keys, start, clause="", special="ALPHABET S1 IS STANDARD-1"):
+    """What a START of an indexed file is refused for whose records have `keys`, of PICTURE `kind`(3)."""
+    letter = "N" if kind == "N" else ""
+    return _refusals(
+        "OPEN OUTPUT F " + " ".join(f'MOVE {letter}"{k}" TO K WRITE R' for k in keys)
+        + f" CLOSE F OPEN INPUT F START F {start} READ F NEXT", "01 E PIC X.", special, BY_S1, f"FD F. 01 R. 05 K PIC {kind}(3). 05 D PIC X.",
+        f'SELECT F ASSIGN TO "F" ORGANIZATION IS INDEXED ACCESS DYNAMIC RECORD KEY IS K {clause}.')
+
+
+def case_start_by_equal_reads_an_order_where_several_keys_match(expect):
+    """§2002:14.8.37.3 GR17e.1: the START selects "the first logical record whose key satisfies the comparison", the first in the
+    file's collating sequence (§1985:IX.4.7.4 GR4), which is the native one with no clause (§2002:12.3.4.6.3 GR5)."""
+    order = ["a START on an indexed file that follows the order of a nonnumeric key"]
+    expect.equal("national keys alike in the length compared", _started("N", ["ABC", "ABD"], "KEY IS = K WITH LENGTH 2"), order)
+    expect.equal("one key matches: of the length compared, or whole", [
+        _started("N", ["ABC", "BBD"], "KEY IS = K WITH LENGTH 2"), _started("N", ["ABC", "ABD"], "KEY IS = K")], [[], []])
+    expect.equal("a greater key, and the first of the file, are the sequence's", [
+        _started("N", ["ABC", "ABD"], "KEY IS > K"), _started("N", ["ABC", "ABD"], "FIRST")], [order, order])
+    expect.equal("the file's COLLATING SEQUENCE clause names a national alphabet", [
+        _started("N", ["ABC", "ABB"], "KEY IS > K", "COLLATING SEQUENCE FOR NATIONAL IS NS", NATIONAL_SEQUENCE),
+        _started("N", ["ABC", "ABB"], "KEY IS = K WITH LENGTH 2", "COLLATING SEQUENCE S1 NS", NATIONAL_SEQUENCE)], [[], []])
+    expect.equal("alphanumeric keys of a file with no clause sort alike in ASCII and EBCDIC, or do not", [
+        _started("X", ["ABC", "ABD"], "KEY IS = K WITH LENGTH 2"), _started("X", ["AB1", "ABD"], "KEY IS = K WITH LENGTH 2")],
+        [[], order])
+
+
+def _read_file(statements, records, data="01 V PIC N(4). 01 W PIC N(4)."):
+    return _refusals(statements, data, files=records, control='SELECT F ASSIGN TO "F".')
+
+
+def case_a_move_of_a_national_item_keeps_its_characters(expect):
+    """§2002:14.8.29.3 GR4b and §2002:14.8.32.3 GR5b: INTO follows the rules of MOVE, an elementary one between national items,
+    unless the record is a group's or a RECORD VARYING clause makes the move a group move."""
+    two = "01 R1 PIC N(4). 01 R2 PIC N(2)."
+    expect.equal("READ INTO and RETURN INTO of a file with two national records", [
+        _read_file("READ F INTO W MOVE W TO V", "FD F. " + two), _read_file("RETURN F INTO W MOVE W TO V", "SD F. " + two)], [[], []])
+    expect.equal("a record of characters of two kinds, and one of a varying size", [
+        _read_file("READ F INTO W MOVE W TO V", "FD F. 01 R1 PIC N(4). 01 R2. 05 A PIC N(2). 05 B PIC X(4)."),
+        _read_file("READ F INTO W MOVE W TO V", "FD F RECORD IS VARYING IN SIZE. 01 R1 PIC N(4). 01 R2 PIC X(2).")], [["W"], ["W"]])
+
+
+def case_records_that_hold_one_item_at_one_place_share_it(expect):
+    """§1985:VI.5.3.4 GR3: the records of a file "represent implicit redefinitions of the same area"; each reads its own representation where the other has it."""
+    def shared(second, statements="READ F MOVE A2 TO V"):
+        return _read_file(statements, f"FD F. 01 R1. 05 A1 PIC N(2). 05 B1 PIC X. 01 R2. {second}")
+    expect.equal("the same national item at the same position", shared("05 A2 PIC N(2). 05 B2 PIC XXX."), [])
+    expect.equal("at another position", shared("05 B2 PIC XXX. 05 A2 PIC N(2)."), ["A2"])
+    expect.equal("after the same number of alphanumeric characters", _read_file(
+        "READ F MOVE A2 TO V", "FD F. 01 R1. 05 X1 PIC XX. 05 A1 PIC N(2). 01 R2. 05 B2 PIC X. 05 C2 PIC X. 05 A2 PIC N(2)."), [])
+    expect.equal("a shorter item that redefines one of its kind, and one of another", [
+        _refusals('MOVE N"ABCD" TO A MOVE B TO V', "01 V PIC N(2). 01 A PIC N(4). 01 B REDEFINES A PIC N(2)."),
+        _refusals('MOVE "ABCD" TO A MOVE B TO V', "01 V PIC N(2). 01 A PIC X(4). 01 B REDEFINES A PIC N(2).")], [[], ["B"]])
+
+
+def case_a_reference_modified_national_item_is_national(expect):
+    """§2002:8.4.2.3.3 GR3: "as if it were redefined as a data item of class and category national"."""
+    data = '01 D PIC N(3) NATIONAL VALUE N"ABA". 01 D1 PIC N NATIONAL. 01 V PIC N(3).'
+    expect.equal("as a sending operand and as a receiving one", [
+        _refusals("MOVE D (1:1) TO D1 MOVE D1 TO V", data), _refusals('MOVE N"X" TO D (2:1) MOVE D TO V', data)], [[], []])
+    expect.equal("INSPECT writes its characters in its own representation", [
+        _refusals('INSPECT D REPLACING ALL N"A" BY N"C" MOVE D TO V', data),
+        _refusals('INSPECT D CONVERTING N"AB" TO N"CD" MOVE D TO V', data)], [[], []])
+    expect.equal("a digit of a national numeric item is a national character", _refusals(
+        "MOVE 123 TO D MOVE D (1:1) TO D1 MOVE D1 TO V", "01 D PIC 9(3) NATIONAL. 01 D1 PIC N NATIONAL. 01 V PIC N."), [])
+    expect.equal("a part of a group that holds one is alphanumeric, and so is what an INSPECT of a group writes", [
+        _refusals('MOVE N"ABC" TO D MOVE G (1:1) TO D1 MOVE D1 TO V', "01 G. 05 D PIC N(3) NATIONAL. 01 D1 PIC N NATIONAL. 01 V PIC N."),
+        _refusals('INSPECT G REPLACING ALL "A" BY "C" MOVE A TO E', "01 G. 05 A PIC 9(3) COMP. 01 E PIC 999.")], [["D1"], ["A"]])
+    signed = "01 A PIC S9(3) VALUE 1. 01 E PIC -999."
+    expect.equal("INSPECT of a signed item leaves its sign (§1985:VI.6.18.4 GR3c), and a reference to its last character does not", [
+        _refusals('INSPECT A REPLACING ALL "1" BY "2" MOVE A TO E', signed), _refusals('MOVE "2" TO A (3:1) MOVE A TO E', signed)],
+        [[], ["A"]])
+
+
+def case_a_thru_range_in_an_alphabet_clause_after_a_standard_alphabet(expect):
+    """§1985:VI.4.5.4 GR4: the clause defines a sequence; only what reads it is judged."""
+    expect.equal("THRU and THROUGH", [_refusals("DISPLAY 'X'", special=f'ALPHABET S1 IS STANDARD-1 ALPHABET A2 IS "A" {w} "Z"', sequence=BY_S1)
+                                      for w in ("THRU", "THROUGH")], [[], []])
+    expect.equal("a CLASS clause's range is the native character set's (§1985:VI.4.5.4 GR10)", _refusals(
+        "IF A IS C DISPLAY 'X'", "01 A PIC X VALUE 'A'.", 'ALPHABET S1 IS STANDARD-1 CLASS C IS "A" THRU "Z"', BY_S1),
+        ["a CLASS clause's THRU range of alphanumeric literals"])
+
+
+def case_the_phrases_of_an_input_output_statement_are_no_display_operands(expect):
+    """§2002:14.8.29.1 and §2002:14.8.47.1 general formats; §2002:14.6.8.1."""
+    def refused(statement):
+        return _refusals(statement, files="FD F. 01 R. 05 K PIC X.", control=(
+            'SELECT F ASSIGN TO "F" ORGANIZATION IS INDEXED ACCESS DYNAMIC RECORD KEY IS K.'))
+    expect.equal("INVALID KEY and NOT INVALID KEY after a DISPLAY", [
+        refused("READ F INVALID KEY DISPLAY 'A' NOT INVALID KEY DISPLAY 'B' END-READ"),
+        refused("DELETE F RECORD INVALID KEY DISPLAY 'A' NOT INVALID DISPLAY 'C' END-DELETE")], [[], []])
+    expect.equal("RETRY in each of its forms, and LOCK", [
+        refused(f"WRITE R AT EOP DISPLAY 'E' {w} WITH LOCK") for w in ("RETRY 3 TIMES", "RETRY FOR 2 SECONDS", "RETRY FOREVER", "")], [[]] * 4)
+    expect.equal("RETRY is a data-name where no phrase follows it", [
+        _refusals("DISPLAY 'E' RETRY", "01 RETRY PIC X VALUE 'A'."), _refusals("DISPLAY 'E' RETRY", "01 RETRY PIC 9 VALUE 1.")],
+        [[], ["RETRY"]])
+
+
+def case_allocate_with_initialized_is_a_store(expect):
+    """§2002:14.8.3.3 GR7: INITIALIZED gives the item its VALUE, or its default; GR9: without it "the content of the other data
+    items in the allocated storage is undefined"."""
+    data = '01 B BASED. 05 K PIC X VALUE "B". 05 M PIC X.'
+    letters = 'ALPHABET S1 IS "A" "B" "C"'
+    expect.equal("INITIALIZED, of a group and of an item", [
+        _refusals("ALLOCATE B INITIALIZED DISPLAY K M", data), _refusals("ALLOCATE B INITIALIZED DISPLAY B", "01 B PIC X(3) BASED."),
+        _refusals('ALLOCATE B INITIALIZED IF K < "C" DISPLAY K', data, letters, BY_S1)], [[]] * 3)
+    expect.equal("no INITIALIZED: an item with no VALUE clause, and one with it", [
+        _refusals("ALLOCATE B DISPLAY M", data), _refusals("ALLOCATE B DISPLAY K", data),
+        _refusals("ALLOCATE B DISPLAY B", "01 B PIC X(3) BASED.")], [["M"], ["K"], ["B"]])
+    expect.equal("... until a statement writes it", [
+        _refusals('ALLOCATE B MOVE "A" TO M DISPLAY M', data), _refusals("ALLOCATE B INITIALIZE B DISPLAY B", "01 B PIC X(3) BASED.")],
+        [[], []])
+    expect.equal("an item the program only allocates and frees is never read", _refusals(
+        "ALLOCATE B FREE ADDRESS OF B", "01 B PIC X(3) BASED."), [])
+
+
+SORT_FILES = 'SELECT U ASSIGN TO "U". SELECT V ASSIGN TO "V". SELECT W ASSIGN TO "W". SELECT S ASSIGN TO "S".'
+
+
+def _sorted(statement, kind="X", special="ALPHABET S1 IS STANDARD-1", sequence="", data="", first=""):
+    return _refusals(first + statement, data, special, sequence, " ".join(
+        f"{d} {n}. 01 {n}R PIC {kind}." for d, n in (("FD", "U"), ("FD", "V"), ("FD", "W"), ("SD", "S"))), SORT_FILES)
+
+
+def case_the_sequence_of_a_sort_or_merge(expect):
+    """§2002:14.8.36.3 GR5 and §2002:14.8.23.3 GR5: the statement's own sequence, else the program's; the word COLLATING is optional
+    (§2002:14.8.36.1)."""
+    sort, merge = ["a SORT on a nonnumeric key"], ["a MERGE on a nonnumeric key"]
+    expect.equal("SEQUENCE with and without COLLATING", [
+        _sorted("SORT S ASCENDING KEY SR SEQUENCE IS S1 USING U GIVING V"),
+        _sorted("SORT S ASCENDING KEY SR COLLATING SEQUENCE IS S1 USING U GIVING V"),
+        _sorted("MERGE S ASCENDING KEY SR SEQUENCE S1 USING U V GIVING W")], [[]] * 3)
+    expect.equal("none", [_sorted("SORT S ASCENDING KEY SR USING U GIVING V"), _sorted("MERGE S ASCENDING KEY SR USING U V GIVING W")],
+                 [sort, merge])
+    ucs = "ALPHABET S1 IS STANDARD-1 ALPHABET N4 FOR NATIONAL IS UCS-4"
+    plain = "SORT S ASCENDING KEY SR USING U GIVING V"
+    expect.equal("FOR NATIONAL alone orders a national key, in the statement and in the program", [
+        _sorted("SORT S ASCENDING KEY SR COLLATING SEQUENCE FOR NATIONAL IS N4 USING U GIVING V", "N", ucs),
+        _sorted(plain, "N", ucs, "PROGRAM COLLATING SEQUENCE FOR NATIONAL IS N4")], [[], []])
+    expect.equal("... and FOR ALPHANUMERIC alone does not", _sorted(
+        "SORT S ASCENDING KEY SR COLLATING SEQUENCE FOR ALPHANUMERIC IS S1 USING U GIVING V", "N", ucs), sort)
+    wrote = ('OPEN OUTPUT U MOVE "A" TO UR WRITE UR MOVE "B" TO UR WRITE UR CLOSE U OPEN OUTPUT V MOVE "C" TO VR WRITE VR CLOSE V ')
+    joined = "MERGE S ASCENDING KEY SR USING U V GIVING W"
+    expect.equal("a program sequence of literals that lists every key of the files, and one that does not", [
+        _sorted(joined, special='ALPHABET L IS "C" "B" "A"', sequence="SEQUENCE IS L", first=wrote),
+        _sorted(joined, special='ALPHABET L IS "C"', sequence="SEQUENCE IS L", first=wrote)], [[], merge])
+    expect.equal("... of files another program wrote", _sorted(joined, special='ALPHABET L IS "C" "B" "A"', sequence="SEQUENCE IS L"), merge)
+
+
+def case_the_key_of_a_table_sort_without_a_data_name(expect):
+    """§2002:14.8.36.3 GR22: "If data-name-1 is omitted, the data item referenced by data-name-2 is the key data item"; GR20: with no
+    KEY phrase, the KEY phrase of the table's OCCURS clause gives the order."""
+    data = "01 T. 05 E PIC X VALUE 'A' OCCURS 3."
+    keyed = "01 T. 05 E OCCURS 3 ASCENDING KEY IS K. 10 K PIC X VALUE 'A'."
+    sort = ["a SORT on a nonnumeric key"]
+    expect.equal("the table itself", [_refusals("SORT E DESCENDING", data.replace(" VALUE 'A'", "")), _refusals("SORT E DESCENDING SEQUENCE S1", data)],
+                 [sort, []])
+    expect.equal("the OCCURS clause's key", [_refusals("SORT E", keyed.replace(" VALUE 'A'", "")),
+                                             _refusals("SORT E", keyed, sequence=BY_S1)], [sort, []])
+
+
+def case_a_locales_sequence_of_a_sort_judged_by_locale_compare(expect):
+    """§2002:14.5.6 GR4, GR5, GR7: both use category LC_COLLATE of the locale."""
+    special = "LOCALE L1 IS SUITE-LOCALE ALPHABET LA IS LOCALE L1"
+    sort = "SORT S ASCENDING KEY SR COLLATING SEQUENCE LA USING U GIVING V "
+
+    def refused(judged, statement=sort, data=""):
+        return _sorted(statement + judged, special=special, data=data)
+
+    def judges(a, b, locale=" L1"):
+        return f"IF FUNCTION LOCALE-COMPARE ({a} {b}{locale}) = '<' DISPLAY 'Y'"
+    expect.equal("the sort's key, or an item that holds what was sorted, against the one before", [
+        refused(judges("SR", "'A'")), refused("READ V MOVE VR TO P1 READ V " + judges("P1", "VR"), data="01 P1 PIC X."),
+        refused(judges("SR", "'A'"), "MERGE S ASCENDING KEY SR COLLATING SEQUENCE LA USING U V GIVING W "),
+        refused(judges("E (1)", "E (2)"), "SORT E COLLATING SEQUENCE LA ASCENDING ", "01 T. 05 E PIC X VALUE 'A' OCCURS 3.")], [[]] * 4)
+    no = ["a SORT on a nonnumeric key"]
+    expect.equal("nothing judges it, or by another locale, or of an item no record reaches", [
+        refused(""), refused(judges("SR", "'A'", "")), refused(judges("P1", "P2"), data="01 P1 PIC X VALUE 'A'. 01 P2 PIC X VALUE 'B'.")],
+        [no] * 3)
+
+
+def case_the_spaces_after_a_short_record_of_a_sort_or_merge(expect):
+    """§2002:14.8.23.3 GR2, §2002:14.8.36.3 GR6: a national record is filled with national spaces, another one with
+    alphanumeric ones."""
+    def refused(record):
+        return _refusals("SORT S ASCENDING KEY SK USING U OUTPUT PROCEDURE IS MAIN-P MOVE SN TO V", "01 V PIC N(2).",
+                         "ALPHABET N4 FOR NATIONAL IS UCS-4", "PROGRAM COLLATING SEQUENCE FOR NATIONAL IS N4",
+                         f"FD U. {record} SD S. 01 SR. 05 SK PIC N(2). 05 SN PIC N(2).", 'SELECT U ASSIGN TO "U". SELECT S ASSIGN TO "S".')
+    expect.equal("the record is a national item", refused("01 UR PIC N(2)."), [])
+    expect.equal("the record is a group", refused("01 UR. 05 UK PIC N(2)."), ["SN"])
+
+
+def case_the_executed_statements_of_a_program(expect):
+    """A statement no run can execute shows nothing (`reachable_procedure`)."""
+    toks = _toks("       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "       DATA DIVISION.", "       SCREEN SECTION.", "       01 S.",
+                 "          05 LINE 1 COLUMN 1 VALUE 'X'.", "       PROCEDURE DIVISION.", "       MAIN-P.", "           DISPLAY 'A'.",
+                 "           STOP RUN.", "       NEVER-P.", "           DISPLAY S.")
+    words = [t.upper for t in T.executed(toks)]
+    expect.equal("the DISPLAY of the screen is dropped and the data division kept", [words.count("DISPLAY"), words.count("S"), "NEVER-P" in words],
+                 [1, 1, False])
 
 
 if __name__ == "__main__":

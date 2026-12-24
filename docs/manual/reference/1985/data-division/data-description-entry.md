@@ -311,7 +311,7 @@ SAME 012 012
 ## Proven by
 
 <!-- generated:proven-by -->
-20 conformance-suite test(s) name a rule of this entry in their header:
+21 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.16-Data-description/pb518_clause_placement_legal`
 - `conformance-suite/cases/VI.5.3@1985-DATA-DESCRIPTION-ENTRY/1985-FMT-VI_5_3_2`
@@ -323,6 +323,7 @@ SAME 012 012
 - `conformance-suite/cases/VI.5.3@1985-DATA-DESCRIPTION-ENTRY/g85_bf10_01`
 - `conformance-suite/cases/VI.5.3@1985-DATA-DESCRIPTION-ENTRY/pb5993-justified-on-group-cites-1985-85`
 - `conformance-suite/cases/VI.5.3@1985-DATA-DESCRIPTION-ENTRY/pb7029-data-description-entry-forms-85`
+- `conformance-suite/cases/VI.5.3@1985-DATA-DESCRIPTION-ENTRY/r85-level-number-50`
 - `conformance-suite/cases/VI.5@1985-DATA-DIVISION-IN-THE-NUCLEUS-MODULE/1985-GR-VI_5_2-p1`
 - `conformance-suite/cases/X.4.2@1985-FILE-DESCRIPTION-ENTRY-IN-THE-INTER/1985-GR-X_4_2_1-p1`
 - `conformance-suite/cases/X.4.3@1985-DATA-DESCRIPTION-ENTRY-IN-THE-INTER/1985-FMT-X_4_3_2`

@@ -233,6 +233,8 @@ class Case:
     stream: str = ""
     #: The same program before its REPLACE statements act (`reach.stream`): the REPLACE statement itself is among its words.
     written: str = ""
+    #: How a runner compares its output (`requires.comparison`, of the statements a run can execute).
+    comparison: str = requires.EXACT
     #: A WiseOwl test's compilation steps (§3.1 `build`, DESIGN-external-repository §17.1): in order, each `(declared file,
     #: output base name)`, the test's own source as `(None, None)`; None for a test that is one compilation.
     build: tuple[tuple[str | None, str | None], ...] | None = None
@@ -325,6 +327,8 @@ class Inputs:
     #: Is the row ruled implementor-only (implementor-only.json, `load_implementor_only`): every effect a program can show
     #: of it is the implementor's choice, so no portable test can witness it (obligations.py)?
     implementor_only: Callable[[dict[str, Any]], bool] = lambda row: False
+    #: The refusal tests a ruled row's entry names (`refusal`), none for a row ruled without them.
+    refusal_beside: Callable[[dict[str, Any]], tuple[str, ...]] = lambda row: ()
     #: Is the row a DOCUMENTED-NON-SUPPORT row whose departure a landed owner decision closes for good
     #: (closed-departures.json, `load_closed_departures`)? Nothing will implement it, so no unit waits on it (obligations.py)
     departure_closed: Callable[[dict[str, Any]], bool] = lambda row: False
@@ -476,6 +480,7 @@ class Header:
     fields: dict[str, Any]
     lines: dict[str, int]
     source_format_seen: str  # the form the block itself is written in: "fixed" or "free"
+    led: bool  # a SOURCE FORMAT directive is the line before the block, so the text begins in either form
     end_line: int
 
 
@@ -491,17 +496,23 @@ def _block_line(raw: str) -> tuple[str | None, str]:
 
 
 def read_header(text: str) -> tuple[Header | None, list[tuple[int, str]]]:
-    """The metadata block that opens `text` (§3), and every problem with its form, as (line, message)."""
+    """The metadata block that opens `text` (§3), and every problem with its form, as (line, message). One line may stand
+    before it, a SOURCE FORMAT directive: a test of the rule that lets the directive be "the first line of a compilation
+    group" in either form (§2002:7.2.18.2 GR4) can have it nowhere else. The block is then in the form the directive gives."""
     problems: list[tuple[int, str]] = []
     lines = [line.rstrip("\r") for line in text.split("\n")]
-    seen, first = _block_line(lines[0])
+    opening = cobol_text.ReferenceFormat("fixed")
+    led = opening.directive(lines[0])
+    seen, first = _block_line(lines[1] if led and len(lines) > 1 else lines[0])
+    if led and seen not in (None, opening.name):
+        problems.append((2, f"the metadata block is in {seen} form after a directive that gives {opening.name} form"))
     if seen is None or first != OPEN_MARK:
         return None, [(1, f"the file does not open with the metadata block's first line `{OPEN_MARK}`, its `*>` in "
                           f"column 7 (fixed form) or column 1 (free form) (§3)")]
     fields: dict[str, Any] = {}
     where: dict[str, int] = {}
     entries: list[list[Any]] = []  # [key, value text, line] per field, a continuation line appended to its value
-    for number, raw in enumerate(lines[1:], start=2):
+    for number, raw in enumerate(lines[1 + led:], start=2 + led):
         form, line = _block_line(raw)
         if form is None:
             problems.append((number, f"the metadata block ends without its closing line `{CLOSE_MARK}`"))
@@ -516,7 +527,7 @@ def read_header(text: str) -> tuple[Header | None, list[tuple[int, str]]]:
                     where[key] = at
                 except HeaderValueError as e:
                     problems.append((at, f"{key}: {e}"))
-            return Header(fields, where, seen, number), problems
+            return Header(fields, where, seen, led, number), problems
         if body.startswith(CONTINUATION) and body.strip():
             # A long value continues on the lines after its field's, each indented past the field names (so a
             # fixed-form block stays inside margin R and a free-form line inside its 255 positions, ISO 6.1).
@@ -629,7 +640,7 @@ class Reader:
                                 "(§3.1)")
         elif declared not in SOURCE_FORMATS:
             self.refuse(rel, h.lines["source-format"], f"source-format is fixed or free, not {declared!r}")
-        elif fmt != h.source_format_seen:
+        elif fmt != h.source_format_seen and not h.led:
             self.refuse(rel, h.lines["source-format"], f"source-format is {fmt} but the metadata block is written in "
                                                        f"{h.source_format_seen} form")
         rules = tuple(self._shaped(rel, h, "rules", "list") or ())
@@ -941,7 +952,7 @@ class Reader:
         case.written_out = r.written_out
         case.marked_line = r.marked_line
         case.words, case.defined = frozenset(r.words), frozenset(r.defined)
-        case.stream, case.written = r.stream, r.written
+        case.stream, case.written, case.comparison = r.stream, r.written, r.comparison
         case.observes_at, case.device_accept_at = r.observes_at, r.device_accept_at
         case.format_line = h.lines.get("source-format", 1)
 
@@ -1150,13 +1161,14 @@ def check_cases(reader: Reader) -> None:
             if name not in inputs.requirable:
                 reader.refuse(rel, 1, f"requires names {name!r}, not an Annex A.4 module `A.4.<n>` or an Annex A.3 "
                                       f"element `A.3-<n>` of the standard, nor a construct row whose `optionalIn` "
-                                      f"records the editions where its element is optional")
+                                      f"records the editions where its element is optional, nor a form of an implementor-defined "
+                                      f"item that a test may assume ({', '.join(requires.ASSUMED)})")
             elif placed and not any(requires.applies(name, e, inputs.optional) for e in placed):
                 reader.refuse(rel, 1, f"requires names {name!r}, an element optional or processor-dependent at none of the "
                                       f"test's editions ({', '.join(placed)}): a compiler has no choice to decline it there")
         if case.tree == "cases" and (missing := requires.omitted(case, inputs.optional)):
-            reader.refuse(rel, 1, f"the program uses {', '.join(missing)}, optional or processor-dependent at an edition of "
-                                  f"the test, and requires does not name {'it' if len(missing) == 1 else 'them'}: a compiler "
+            reader.refuse(rel, 1, f"the program uses {', '.join(missing)}, optional, processor-dependent or (`A.1-<n>`) "
+                                  f"the implementor's to define at an edition of the test, and requires does not name {'it' if len(missing) == 1 else 'them'}: a compiler "
                                   f"that does not claim the element would fail the test (harness/requires.py --apply writes "
                                   f"the names)")
         _check_outputs(reader, case)
@@ -1457,7 +1469,7 @@ def entry_for(case: Case, edition: str, inputs: Inputs) -> dict[str, Any]:
             path = case.outputs.get((edition, key)) or case.outputs[(None, key)]
             expected[".".join(f"{i}={v}" for i, v in key)] = _posix(path)
         entry.update({"expect": "accept", "implementor-defined": list(case.implementor_defined),
-                      "expected-output": expected})
+                      "expected-output": expected, "comparison": case.comparison})
         # What a runner feeds and reads back beyond the standard output (§3.1): present only for a test that declares it,
         # so every other entry keeps its shape.
         folder = case.path.parent
@@ -1592,24 +1604,29 @@ def load_implementor_defined(path: Path, rows: dict[str, dict[str, Any]]) -> tup
 #: the outcome that record must hold.
 IMPLEMENTOR_ONLY_FIELDS = ("citation", "quote", "argument", "refuted")
 IMPLEMENTOR_ONLY_RULING = "implementor-only"
+#: The question attacked when the entry names a refusal test (`refusal`): the ACCEPTED form of the row is wholly the
+#: implementor's, and the named programs, illegal under every choice, show what is left of the rule (kb/Work PB9010).
+BESIDE_REFUSAL_RULING = "implementor-only-beside-refusal"
 UPHELD = "UPHELD"
 
 
 def load_implementor_only(path: Path, rows: dict[str, dict[str, Any]], older: dict[str, Any], root: Path = REPO,
-                          ) -> tuple[frozenset[str], list[Problem]]:
-    """implementor-only.json: the rows of an older held edition whose every effect a program can show is the implementor's
+                          ) -> tuple[dict[str, tuple[str, ...]], list[Problem]]:
+    """The ruled rows of implementor-only.json, each with the ids of its refusal tests, and the problems. The rows of an older held edition whose every effect a program can show is the implementor's
     choice (DESIGN-conformance-suite.md section 6.1), and its problems. An entry is refused unless its row is a row of an
     older held edition (`older`); it states every field of IMPLEMENTOR_ONLY_FIELDS; its citation names the document the row's
     own citation names (`§1985:`, or `§1989:` for a row of the 1989 amendment), whose rule must hold its quote (checked
     by scripts/spec/audit_doc_citations.py's PAIRS arm, cite.py's ruling, in the gate); its `refuted` is a relative repository path inside conformance-suite/; and that file holds a record of the row that attacked
     this question (`ruling` IMPLEMENTOR_ONLY_RULING) and whose outcome is UPHELD: a ruling that no portable program can show
     the row stands only after an independent refuter tried to write one and failed. A record of another question (a
-    derivation's refutation, an adjudication's) is no such record, though it names the row and says UPHELD."""
+    derivation's refutation, an adjudication's) is no such record, though it names the row and says UPHELD. An entry with
+    `refusal`, a list of ids of tests refused at the edition, answers another question, BESIDE_REFUSAL_RULING, and needs that
+    question's record; obligations.py refuses it unless each of them names the row and is refused at the edition."""
     problems: list[Problem] = []
     inside = (root / SUITE.name).resolve()
     raw = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {"rows": {}}
-    records: dict[str, dict[str, str]] = {}
-    ruled: set[str] = set()
+    records: dict[str, dict[tuple[str, str], str]] = {}
+    ruled: dict[str, tuple[str, ...]] = {}
     for rule_id, entry in raw.get("rows", {}).items():
         if rule_id.startswith("$"):
             continue
@@ -1623,6 +1640,10 @@ def load_implementor_only(path: Path, rows: dict[str, dict[str, Any]], older: di
         if not entry["citation"].startswith(f"{document}:"):
             problems.append((path.name, f"{rule_id}: its citation cites the row's own document, {document}:<clause>"))
             continue
+        if "refusal" in entry and not (isinstance(entry["refusal"], list) and entry["refusal"]
+                                       and all(isinstance(t, str) and t for t in entry["refusal"])):
+            problems.append((path.name, f"{rule_id}: refusal is a list of one test id or more"))
+            continue
         ref = entry["refuted"]
         file = (root / ref).resolve()
         if Path(ref).is_absolute() or not file.is_relative_to(inside):
@@ -1630,15 +1651,14 @@ def load_implementor_only(path: Path, rows: dict[str, dict[str, Any]], older: di
             continue
         if ref not in records:
             records[ref] = {} if not file.is_file() else {
-                rec["rule-id"]: rec.get("outcome", "") for rec in
-                (json.loads(line) for line in file.read_text(encoding="utf-8").splitlines() if line.strip())
-                if rec.get("ruling") == IMPLEMENTOR_ONLY_RULING}
-        if records[ref].get(rule_id) != UPHELD:
-            problems.append((path.name, f"{rule_id}: {ref} holds no {UPHELD} record of it whose ruling is "
-                                        f"{IMPLEMENTOR_ONLY_RULING}"))
+                (rec["rule-id"], rec.get("ruling", "")): rec.get("outcome", "") for rec in
+                (json.loads(line) for line in file.read_text(encoding="utf-8").splitlines() if line.strip())}
+        question = BESIDE_REFUSAL_RULING if "refusal" in entry else IMPLEMENTOR_ONLY_RULING
+        if records[ref].get((rule_id, question)) != UPHELD:
+            problems.append((path.name, f"{rule_id}: {ref} holds no {UPHELD} record of it whose ruling is {question}"))
             continue
-        ruled.add(rule_id)
-    return frozenset(ruled), problems
+        ruled[rule_id] = tuple(entry.get("refusal", ()))
+    return ruled, problems
 
 
 CLOSED_DEPARTURE_FIELDS = ("decision", "document")
@@ -1777,11 +1797,12 @@ def repository_inputs() -> tuple[Inputs, list[Problem]]:
     optional = optional_constructs()
     inputs = Inputs(
         schema=schema, rows=rows, facilities=facility.Registry.from_repository(schema.editions),
-        requirable=annex_names(spec) | frozenset(optional), optional=optional,
+        requirable=annex_names(spec) | frozenset(requires.ASSUMED) | frozenset(optional), optional=optional,
         implementor_defined=a1, diagnostics=diagnostics,
         determined=determined, derived=derived, reserved=reserved_words(), keywords=standard_keywords(spec),
         options=options, older=older, device_accept_rule=device_accept_rule, measured=measured,
         implementor_only=lambda row: row.get("rule-id") in implementor_only,
+        refusal_beside=lambda row: implementor_only.get(row.get("rule-id", ""), ()),
         departure_closed=lambda row: row.get("rule-id") in departure_closed,
         edge_register=edge, edge_credits=edge_credits(schema, by_year), successors=placement.successors(rows, older),
         variant_baseline=placement.load_baseline(), not_detected=requires.load_not_detected(),
@@ -2015,6 +2036,12 @@ _PROGRAM = ["       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "       
 _ACCEPTING = _PROGRAM[:9] + ["           ACCEPT W-A"] + _PROGRAM[9:]
 
 
+def _screened(*shown: str) -> list[str]:
+    """`_PROGRAM` with an ACCEPT of a screen and `shown` in place of its DISPLAY."""
+    return (_PROGRAM[:7] + ['       01 RESULT-GAP PIC X(60) VALUE ALL "*".', "       SCREEN SECTION.", "       01 SCR."]
+            + _PROGRAM[7:9] + ["           ACCEPT SCR", *shown] + _PROGRAM[10:])
+
+
 def _plant(root: Path, files: dict[str, str]) -> None:
     for rel, text in files.items():
         p = root / rel
@@ -2121,8 +2148,7 @@ def self_test() -> int:
         "wiseowl/cases/1.1.1-Rule/dated.out": "x\n",
         "wiseowl/cases/1.1.1-Rule/screened.cob": _fixed(
             ["id: screened", "rules: [GR-1.1.1-4]", "accept: {from: 2023}", "source-format: fixed"],
-            _PROGRAM[:7] + ["       SCREEN SECTION.", "       01 SCR."] + _PROGRAM[7:9] + ["           ACCEPT SCR"]
-            + _PROGRAM[9:]),
+            _screened("           DISPLAY RESULT-GAP", "           DISPLAY W-A")),
         "wiseowl/cases/1.1.1-Rule/screened.out": "x\n",
         "wiseowl/cases/1.1.1-Rule/other-rule.cob": _fixed(
             ["id: other-rule", "rules: [GR-1.1.1-5]", "accept: {from: 2023}", "source-format: fixed"], _ACCEPTING),
@@ -2536,7 +2562,7 @@ def self_test() -> int:
             "cases/1.1.1-Rule/unstated.cob",
             _fixed(["id: unstated", "rules: [GR-1.1.1-1]", "accept: [2002, 2014]", "source-format: fixed"],
                    _PROGRAM[:9] + ["           RESUME AT NEXT STATEMENT"] + _PROGRAM[9:]),
-            "the program uses A.4.12, optional or processor-dependent at an edition of the test"),
+            "the program uses A.4.12, optional, processor-dependent or (`A.1-<n>`) the implementor's to define at an edition of the test"),
         "checking enabled, the detection not named": (
             "cases/1.1.1-Rule/checks.cob",
             _fixed(["id: checks", "rules: [GR-1.1.1-4]", "accept: {from: 2023}", "source-format: fixed"],
@@ -2606,6 +2632,10 @@ def self_test() -> int:
         "format mismatch": ("cases/1.1.1-Rule/mismatch.cob",
                             _fixed(["id: mismatch", "rules: [GR-1.1.1-1]", "accept: [85]", "source-format: free"],
                                    _PROGRAM), "the metadata block is written in fixed form"),
+        "format after a directive": ("cases/1.1.1-Rule/led.cob",
+                                     ">>SOURCE FORMAT IS FREE\n" + _fixed(
+                                         ["id: led", "rules: [GR-1.1.1-1]", "accept: [2002]", "source-format: fixed"],
+                                         _PROGRAM), "in fixed form after a directive that gives free form"),
         "unknown field": ("cases/1.1.1-Rule/field.cob",
                           _fixed(["id: field", "rules: [GR-1.1.1-1]", "accept: [85]", "reject: [85]",
                                   "source-format: fixed"], _PROGRAM), "unknown field 'reject'"),
@@ -2808,6 +2838,11 @@ def self_test() -> int:
                    "`stdin` names it"),
                "an ACCEPT of the input device, a transfer rule and no declared input": (
                    "rf-accept", [], _ACCEPTING, "with no `stdin` declared"),
+               "a result line of several operands in a test that shows a screen": (
+                   "rf-operands", [], _screened("           DISPLAY RESULT-GAP", "           DISPLAY \"OK \" W-A"),
+                   "a DISPLAY of 2 operands: a result line is ONE operand"),
+               "a result line with no gap before it in a test that shows a screen": (
+                   "rf-gap", [], _screened("           DISPLAY W-A"), "a result line with no DISPLAY RESULT-GAP directly before it"),
                "an ACCEPT FROM CONSOLE, a transfer rule and no declared input": (
                    "rf-console", [], _PROGRAM[:9] + ["           ACCEPT W-A FROM CONSOLE"] + _PROGRAM[9:],
                    "with no `stdin` declared"),
@@ -2977,13 +3012,17 @@ def self_test() -> int:
             "\n".join(json.dumps({"rule-id": r, "ruling": q, "outcome": o}) for r, q, o in
                       (("1985-GR-X.1-1", "implementor-only", "UPHELD"), ("1985-GR-X.1-2", "implementor-only", "OVERTURNED"),
                        ("1989-GR-A.1-1", "implementor-only", "UPHELD"), ("1985-GR-X.1-4", "derivation", "UPHELD"),
-                       ("1985-GR-X.1-5", "implementor-only", "UPHELD"))) + "\n",
+                       ("1985-GR-X.1-5", "implementor-only", "UPHELD"),
+                       ("1985-GR-X.1-8", "implementor-only", "REFUTED"),
+                       ("1985-GR-X.1-8", "implementor-only-beside-refusal", "UPHELD"),
+                       ("1985-GR-X.1-9", "implementor-only", "UPHELD"))) + "\n",
             encoding="utf-8", newline="\n")
         ruling = {"citation": "§1985:X.1 GR1", "quote": "q", "argument": "a", "refuted": f"{SUITE.name}/refuted.jsonl"}
         planted_rows = {"1985-GR-X.1-1": {"citation": "§1985:X.1 GR1"}, "1985-GR-X.1-2": {"citation": "§1985:X.1 GR2"},
                         "1985-GR-X.1-3": {"citation": "§1985:X.1 GR3"}, "1989-GR-A.1-1": {"citation": "§1989:A.1 GR1"},
                         "1985-GR-X.1-4": {"citation": "§1985:X.1 GR4"}, "1985-GR-X.1-5": {"citation": "§1985:X.1 GR5"},
                         "1985-GR-X.1-6": {"citation": "§1985:X.1 GR6"}, "1985-GR-X.1-7": {"citation": "§1985:X.1 GR7"},
+                        "1985-GR-X.1-8": {"citation": "§1985:X.1 GR8"}, "1985-GR-X.1-9": {"citation": "§1985:X.1 GR9"},
                         "GR-1.1-1": {"citation": "§2023:1.1 GR1"}}
         planted_older = {r: "1985" for r in planted_rows if not r.startswith("GR-")}
         (root / "only.json").write_text(json.dumps({"rows": {
@@ -2992,13 +3031,20 @@ def self_test() -> int:
             "1985-GR-X.1-3": ruling | {"argument": " "},
             "1989-GR-A.1-1": ruling,
             "1985-GR-X.1-4": ruling,
+            "1985-GR-X.1-8": ruling | {"refusal": ["t-refused", "t-2"]},
+            "1985-GR-X.1-9": ruling | {"refusal": ["t-refused"]},
+            "1985-GR-X.1-5": ruling | {"refusal": "t-refused"},
             "1985-GR-X.1-6": ruling | {"refuted": "../outside.jsonl"},
             "1985-GR-X.1-7": ruling | {"refuted": str(root / SUITE.name / "refuted.jsonl")},
             "GR-1.1-1": ruling | {"citation": "§2023:1.1 GR1"}}}), encoding="utf-8", newline="\n")
         ruled, bad = load_implementor_only(root / "only.json", planted_rows, planted_older, root)
         reasons = {r: m for r, m in ((m.split(":")[0].split(" ")[0], m) for _, m in bad)}
         check("arm: an implementor-only ruling with every field, its own document cited and an "
-              "UPHELD refuter record of the implementor-only question stands", ruled == frozenset({"1985-GR-X.1-1"}), ruled)
+              "UPHELD refuter record of the implementor-only question stands", ruled == {"1985-GR-X.1-1": (), "1985-GR-X.1-8": ("t-refused", "t-2")}, ruled)
+        check("arm: ... refused: a refusal that is no list of test ids",
+              "refusal is a list" in reasons.get("1985-GR-X.1-5", ""), reasons.get("1985-GR-X.1-5"))
+        check("arm: ... an entry that names a refusal test needs an UPHELD record of its own question",
+              "whose ruling is implementor-only-beside-refusal" in reasons.get("1985-GR-X.1-9", ""), reasons.get("1985-GR-X.1-9"))
         check("arm: ... refused: a record refuted other than UPHELD, a missing field, another document cited, a row of no "
               "older held edition",
               "holds no UPHELD record" in reasons.get("1985-GR-X.1-2", "") and "states no argument" in reasons.get(
@@ -3011,7 +3057,7 @@ def self_test() -> int:
               (reasons.get("1985-GR-X.1-6"), reasons.get("1985-GR-X.1-7")))
         check("arm: ... an absent register rules no row", load_implementor_only(root / "absent.json", planted_rows,
                                                                             planted_older, root)
-              == (frozenset(), []))
+              == ({}, []))
 
     # closed-departures.json: the entry that stands and each refusal (kb/Work PB7229). The note's kind and status are the
     # register's check (scripts/spec/work.py `closed_departure_problems`), so the planted root holds no kb/ at all.
@@ -3061,7 +3107,7 @@ def self_test() -> int:
               "A": {cobol.NUMERIC_COMPUTATIONAL_CLASS}, "B": {cobol.ALPHANUMERIC_CLASS},
               "C": {cobol.NUMERIC_EDITED_CLASS}, "G": {cobol.ALPHANUMERIC_CLASS}, "G1": {cobol.ALPHANUMERIC_CLASS},
               "G2": {cobol.NUMERIC_DISPLAY_CLASS}, "N1": {cobol.NATIONAL_CLASS}, "K": {cobol.NUMERIC_DISPLAY_CLASS},
-              "TX": {cobol.INDEX_CLASS}, "T": {cobol.ALPHANUMERIC_CLASS}}, classes)
+              "TX": {cobol.INDEX_NAME_CLASS}, "T": {cobol.ALPHANUMERIC_CLASS}}, classes)
     proc = fixed_tokens("       DATA DIVISION.", *data, "       PROCEDURE DIVISION.",
                         "           DISPLAY \"X\" G G2 (1:1) A (1:2) SPACE B *> a floating comment DISPLAY C",
                         "           IF B = SPACE DISPLAY C END-IF.")

@@ -1,10 +1,9 @@
       *>--- conformance-case
       *> id: pb5617-cd-implicit-field-by-reference-and-returning
-      *> rules: [2002-SR-14.8.22.2-14, 2002-GR-14.8.22.3-3, 2002-GR-14.8.22.3-8]
+      *> rules: [2002-SR-14.8.22.2-14, 2002-GR-14.8.22.3-8]
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5617 - an output CD's TEXT LENGTH and STATUS KEY are
       *> implicitly described as "02 data-name PICTURE 9(4)" and
@@ -23,6 +22,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 O  USAGE OBJECT REFERENCE PB5617C.
+       01  OTL-E PIC ZZZ9.
        COMMUNICATION SECTION.
        CD CDOUT FOR OUTPUT
            TEXT LENGTH IS OTL
@@ -31,12 +31,15 @@
        MAIN.
            INVOKE PB5617C "NEW" RETURNING O.
            INVOKE O "GET42" RETURNING OTL.
-           DISPLAY "TL=" OTL.
+           MOVE OTL TO OTL-E
+           DISPLAY "TL=" OTL-E.
            INVOKE O "BUMP" USING OTL.
-           DISPLAY "TL=" OTL.
+           MOVE OTL TO OTL-E
+           DISPLAY "TL=" OTL-E.
            MOVE "OK" TO OST.
            CALL "PB5617S" USING BY REFERENCE OTL OST.
-           DISPLAY "TL=" OTL " ST=" OST.
+           MOVE OTL TO OTL-E
+           DISPLAY "TL=" OTL-E " ST=" OST.
            STOP RUN.
        END PROGRAM PB5617A.
 

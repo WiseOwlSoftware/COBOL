@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-13.16.32.3-3",
  "rule-digest": "699e8f90c7d9",
- "test-ref": "conformance:cases/13.18.34-LINAGE/pb686_linage_gr26_boundary; conformance:cases/13.18.34-LINAGE/pb686_linage_gr26_boundary_85; conformance:cases/9.1.13.11-Implementor-defined-condition-with-unsuccessful-completion/pb526_linage_ec_condition; conformance:cases/13.18.34-LINAGE/pb526_linage_ec_condition_85",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/LinagePage.cs; src/WiseOwl.Cobol.Runtime/IO/LinageControl.cs#EvaluateLinage; src/WiseOwl.Cobol.Runtime/IO/LinageControl.cs#PositionOnLogicalPage; src/WiseOwl.Cobol.Lowering/Verbs/FileRegistrationEmitter.cs#LinageOperand",
+ "test-ref": "conformance:cases/13.18.34-LINAGE/pb686_linage_gr26_boundary; conformance:cases/13.18.34-LINAGE/pb686_linage_gr26_boundary_85; conformance:cases/9.1.13.11-Implementor-defined-condition-with-unsuccessful-completion/pb526_linage_ec_condition; conformance:cases/13.18.34-LINAGE/pb526_linage_ec_condition_85; conformance:cases/13.16.32@2002-LINAGE-CLAUSE/pb5658_linage_subscripted",
+ "notes": "§2002:13.16.32.3 GR3: \"Integer-2 or the value of the data item referenced by data-name-2 specifies the line number within ...\" Observed: Footing 4 of 5: end-of-page at counter 4 and 5; footing equal to the page size works; 0 or a value past the page size in the data item makes OPEN unsuccessful (status 90).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

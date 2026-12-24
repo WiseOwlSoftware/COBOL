@@ -62,6 +62,23 @@ public sealed class PhaseTimings
     /// <summary>Stop recording on this thread.</summary>
     public void Stop() { if (ReferenceEquals(_current, this)) _current = null; }
 
+    /// <summary>The recording active on this thread, or null.</summary>
+    public static PhaseTimings? Current => _current;
+
+    /// <summary>Go on with <paramref name="recording"/>, another thread's, on this one until the result is disposed: the other thread waits meanwhile.</summary>
+    public static Continuation Continue(PhaseTimings? recording)
+    {
+        _current = recording;
+        return default;
+    }
+
+    /// <summary>A recording continued on this thread; disposing it ends it here.</summary>
+    public readonly struct Continuation : IDisposable
+    {
+        /// <summary>End the recording on this thread.</summary>
+        public void Dispose() => _current = null;
+    }
+
     /// <summary>True while a recording is active on this thread.</summary>
     public static bool Active => _current is not null;
 

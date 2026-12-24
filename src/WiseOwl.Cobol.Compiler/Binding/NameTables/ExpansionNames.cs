@@ -79,8 +79,9 @@ internal sealed class ExpansionNames
     /// <summary>⛔ WHICH CLASS OR INTERFACE A REPOSITORY SPECIFIER NAMES, ANSWERED ONCE for the EXPANDS phrases (<see cref="OoExpansion"/>) and
     /// for every reference (<see cref="ObjectClassNames"/>): determination D-R3 (<see cref="RepositoryNameRule.Select"/>) for the class-specifier
     /// or interface-specifier <paramref name="entry"/> of <paramref name="word"/>, writing the literal <paramref name="literal"/> or none, over
-    /// the definitions of the group, parameterized and not, the expansions it asks for, the standard classes and interfaces
-    /// (§2023:16.1, §2023:16.2) and the external repository (<paramref name="importer"/>). A specifier with an EXPANDS phrase names the
+    /// the definitions of the group, parameterized and not, the expansions it asks for and the external repository
+    /// (<paramref name="importer"/>). A standard class or interface (§2023:16.1, §2023:16.2) answers its name after every definition of a program, by
+    /// externalized name and by word, so a unit means one class compiled with the program's class of that name or apart from it. A specifier with an EXPANDS phrase names the
     /// expansion it creates (§2023:12.3.8.4 GR5, GR8), so it has no other answer.</summary>
     internal SpecifiedClass Specified(Core.RepositoryEntryContext entry, string word, string? literal, IOoImporter? importer)
     {
@@ -88,12 +89,16 @@ internal sealed class ExpansionNames
         if (entry.expandsPhrase() is not null) return _specified[entry] = new SpecifiedClass(new SpecifiedUnit(literal ?? word, []), IsParameterized: false);
         bool isInterface = entry.INTERFACE() is not null;
         var unit = RepositoryNameRule.Select(word, literal, name => IsParameterized(name) is not null, Declaring);
+        if (unit is { ExternalizedName: null, Others.Count: 0 } && OoStandardClasses.IdentityOf(literal ?? word, isInterface) is { } standard)
+            unit = new SpecifiedUnit(standard, []);
         return _specified[entry] = new SpecifiedClass(unit, unit.ExternalizedName is { } selected && IsParameterized(selected) == true);
 
-        // Whether the class or interface externalized `name` is parameterized: the group's, the implementation's, then the repository's; null: none is.
+        // Whether the class or interface externalized `name` is parameterized: the group's, then the repository's; null: none is.
+        // A name the standard gives a class is looked for without the findings a search that must answer reports (IOoImporter.Publishes).
         bool? IsParameterized(string name) =>
             _written.Values.FirstOrDefault(w => w.IsInterface == isInterface && Runtime.ExternalizedNames.Same(w.Identity, name)) is { } written ? written.IsParameterized
-            : _expansionIdentities.Any(e => e.IsInterface == isInterface && Runtime.ExternalizedNames.Same(e.Identity, name)) || OoStandardClasses.IsStandard(name, isInterface) ? false
+            : _expansionIdentities.Any(e => e.IsInterface == isInterface && Runtime.ExternalizedNames.Same(e.Identity, name)) ? false
+            : OoStandardClasses.IdentityOf(name, isInterface) is not null && importer?.Publishes(name, isInterface) != true ? null
             : importer?.Published(name, isInterface, entry) is { } kind ? kind is RepositoryUnitKind.ParameterizedClass or RepositoryUnitKind.ParameterizedInterface
             : null;
 

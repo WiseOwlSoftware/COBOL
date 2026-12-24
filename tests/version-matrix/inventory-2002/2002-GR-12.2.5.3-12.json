@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-12.2.5.3-12",
  "rule-digest": "d81749d55b46",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/LocaleCollation.cs#Resolve; src/WiseOwl.Cobol.Runtime/Values/Text/LocaleCollation.cs#Snapshot; src/WiseOwl.Cobol.Lowering/Roslyn/ObjectComputerEmit.cs#Members",
  "test-ref": "conformance:cases/12.3.6-OBJECT-COMPUTER/pb64t1_locale_declare",
+ "notes": "§2002:12.2.5.3 GR12: \"The alphanumeric program collating sequence and national program collating sequence explicitly or implicitly established by the OBJECT-COMPUTER paragraph are effective with the initial state of the runtime modules to which they\". Observed at --std 2002: the sequence is effective from the first statement. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (GR-12.3.6.4-12).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

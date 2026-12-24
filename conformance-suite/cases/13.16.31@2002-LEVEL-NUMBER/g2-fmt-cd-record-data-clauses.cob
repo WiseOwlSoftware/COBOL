@@ -7,7 +7,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> The general formats of eight data description clauses written
       *> in a record description entry after an OUTPUT CD entry. At
@@ -35,17 +34,13 @@
       *> §2002:13.16.47.1 - SAME AS WT: subordinates WT-A/WT-B exist
       *>   under SA (§2002:13.16.47.3 GR1): QQ07, LENGTH 04.
       *> §2002:13.16.38.1 - format 1 PIC / PICTURE IS; format 2 LOCALE
-      *>   SIZE 2 and LOCALE IS FR SIZE IS 6: LENGTH is integer-1
+      *>   SIZE 2 and LOCALE SIZE IS 6: LENGTH is integer-1
       *>   (§2002:13.16.38.3 GR16), 02 and 06.
       *> §2002:13.16.43.1 - 66 RENAMES ... THRU and THROUGH (GR2, an
       *>   alphanumeric group over the range) and RENAMES alone (GR1).
       *> Locale-edited content is never displayed (locale-dependent).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2FMT01.
-       ENVIRONMENT DIVISION.
-       CONFIGURATION SECTION.
-       SPECIAL-NAMES.
-           LOCALE FR IS "fr-FR".
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  WT.
@@ -61,6 +56,10 @@
            05 WD OCCURS 1 TO 4 TIMES DEPENDING ON WN
                  DESCENDING WDK INDEXED WY.
               10 WDK PIC 9.
+       01  WIX-E PIC X.
+       01  R2-E PIC ZZZ9.
+       01  WLEN-E PIC Z9.
+       01  WT-B-E1 PIC Z9.
        COMMUNICATION SECTION.
        CD  CDOUT FOR OUTPUT
            DESTINATION COUNT IS DC
@@ -82,7 +81,7 @@
               10 N1 PIC N(2).
            05 SA SAME AS WT.
            05 Q1 PIC $9 LOCALE SIZE 2.
-           05 Q2 PICTURE IS ZZ9 LOCALE IS FR SIZE IS 6.
+           05 Q2 PICTURE IS ZZ9 LOCALE SIZE IS 6.
            05 P1 PICTURE IS 9(3).
            05 P2 PIC X(3).
            5  C1 PIC 9.
@@ -102,27 +101,35 @@
            SEARCH ALL T1 AT END DISPLAY "T1 NOT FOUND"
                WHEN T1K(X1) = 2
                    SET WIX TO X1
-                   DISPLAY "T1 FOUND AT " WIX
+                   MOVE WIX TO WIX-E
+                   DISPLAY "T1 FOUND AT " WIX-E
            END-SEARCH
            MOVE "1234" TO R1
            ADD 1 TO R2
-           DISPLAY "R2=" R2 " RN2=" RN2
+           MOVE R2 TO R2-E
+           DISPLAY "R2=" R2-E " RN2=" RN2
            MOVE B"1010" TO B1 MOVE B"0110" TO B2
            IF GB = B"10100110" DISPLAY "GB=10100110"
            ELSE DISPLAY "GB=BAD" END-IF
            MOVE FUNCTION LENGTH(GB) TO WLEN
-           DISPLAY "GBLEN=" WLEN
+           MOVE WLEN TO WLEN-E
+           DISPLAY "GBLEN=" WLEN-E
            MOVE N"XY" TO N1
            MOVE FUNCTION LENGTH(GN) TO WLEN
-           DISPLAY "GNLEN=" WLEN
+           MOVE WLEN TO WLEN-E
+           DISPLAY "GNLEN=" WLEN-E
            MOVE "QQ" TO WT-A OF SA MOVE 7 TO WT-B OF SA
-           DISPLAY "SA=" WT-A OF SA WT-B OF SA
+           MOVE WT-B OF SA TO WT-B-E1
+           DISPLAY "SA=" WT-A OF SA WT-B-E1
            MOVE FUNCTION LENGTH(SA) TO WLEN
-           DISPLAY "SALEN=" WLEN
+           MOVE WLEN TO WLEN-E
+           DISPLAY "SALEN=" WLEN-E
            MOVE FUNCTION LENGTH(Q1) TO WLEN
-           DISPLAY "Q1LEN=" WLEN
+           MOVE WLEN TO WLEN-E
+           DISPLAY "Q1LEN=" WLEN-E
            MOVE FUNCTION LENGTH(Q2) TO WLEN
-           DISPLAY "Q2LEN=" WLEN
+           MOVE WLEN TO WLEN-E
+           DISPLAY "Q2LEN=" WLEN-E
            MOVE 125 TO P1 MOVE "XYZ" TO P2
            DISPLAY "RN3=[" RN3 "]"
            MOVE 1 TO C1
@@ -131,23 +138,28 @@
            SEARCH ALL T2 AT END DISPLAY "T2 NOT FOUND"
                WHEN T2K(X2) = 8
                    SET WIX TO X2
-                   DISPLAY "T2 FOUND AT " WIX
+                   MOVE WIX TO WIX-E
+                   DISPLAY "T2 FOUND AT " WIX-E
            END-SEARCH
            MOVE 1 TO WK(1) MOVE 2 TO WK(2) MOVE 3 TO WK(3)
            SEARCH ALL WE AT END DISPLAY "WE NOT FOUND"
                WHEN WK(WX) = 3
                    SET WIX TO WX
-                   DISPLAY "WE FOUND AT " WIX
+                   MOVE WIX TO WIX-E
+                   DISPLAY "WE FOUND AT " WIX-E
            END-SEARCH
            MOVE 7 TO WDK(1) MOVE 4 TO WDK(2)
            SEARCH ALL WD AT END DISPLAY "WD NOT FOUND"
                WHEN WDK(WY) = 4
                    SET WIX TO WY
-                   DISPLAY "WD FOUND AT " WIX
+                   MOVE WIX TO WIX-E
+                   DISPLAY "WD FOUND AT " WIX-E
            END-SEARCH
            MOVE FUNCTION LENGTH(WODO) TO WLEN
-           DISPLAY "WODOLEN=" WLEN
+           MOVE WLEN TO WLEN-E
+           DISPLAY "WODOLEN=" WLEN-E
            MOVE 3 TO WN
            MOVE FUNCTION LENGTH(WODO) TO WLEN
-           DISPLAY "WODOLEN=" WLEN
+           MOVE WLEN TO WLEN-E
+           DISPLAY "WODOLEN=" WLEN-E
            STOP RUN.

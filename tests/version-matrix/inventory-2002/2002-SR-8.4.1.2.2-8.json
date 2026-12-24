@@ -1,8 +1,10 @@
 {
  "rule-id": "2002-SR-8.4.1.2.2-8",
  "rule-digest": "fa54e30d14ec",
- "test-ref": "conformance:cases/8.4.2.3-Subscripts/pb1474_report_subscripts_legal",
- "notes": "retired-witness: conformance:cases/8.4.2.3-Subscripts/pb1474_report_subscripts_legal (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form)",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportOperandNames.cs#ScreenReportSubscripts; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportOperandNames.cs#SubscriptWordsOfReference; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportOperandNames.cs#IsReportSubscriptCounter; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportResolver.cs#CheckConditionOperands",
+ "test-ref": "conformance:cases/8.4.2.3-Subscripts/pb1474_report_subscripts_legal; conformance:cases/8.4.1.2@2002-Subscripts/2002-SR-8_4_1_2_2-8; conformance:cases/8.4.2.3-Subscripts/pb1474-present-when-subscripted-by-line-counter; conformance:cases/8.4.2.3-Subscripts/pb1474-present-when-subscripted-by-page-counter; conformance:cases/8.4.2.3-Subscripts/pb1474-source-expression-subscripted-by-page-counter",
+ "notes": "§2002:8.4.1.2.2 SR8: \"In the report section, neither a sum counter nor the LINE-COUNTER and PAGE-COUNTER identifiers may be used as a subscript\". Observed at --std 2002: refused with COBOL2751. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (SR-8.4.2.3.3-8). retired-witness: conformance:cases/8.4.2.3-Subscripts/pb1474_report_subscripts_legal (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

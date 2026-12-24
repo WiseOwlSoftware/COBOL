@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-13.16.33.3-9",
  "rule-digest": "e9f2690c8252",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#ReportRepetitionOf",
  "test-ref": "conformance:cases/13.15-Report-group-description/pb565_report_vertical_repetition",
+ "notes": "§2002:13.16.33.3 GR9: \"A multiple LINE clause is functionally equivalent to a LINE clause with a single operand, together ...\" Observed: LINES ARE 4 6 PLUS 1 repeats its subordinate entries three times at unequal intervals; the uniform case equals LINE PLUS 1 OCCURS.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

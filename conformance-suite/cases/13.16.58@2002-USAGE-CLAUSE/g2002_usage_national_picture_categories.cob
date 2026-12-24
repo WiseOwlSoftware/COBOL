@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.58.2 SR11 - an elementary item whose description
       *> contains, or that is subordinate to a group whose description
@@ -48,6 +47,9 @@
            05 WGN PIC N(2) VALUE N"XY".
            05 WGB PIC 1(2) VALUE B"01".
            05 WGZ PIC Z9.
+       01  L-E PIC Z9.
+       01  SHOWN-B PIC X(4).
+       01  SHOWN-9 PIC X(3).
        COMMUNICATION SECTION.
        CD  CO FOR OUTPUT.
        01  CR.
@@ -67,26 +69,72 @@
            MOVE 7 TO WZ
            MOVE 6 TO WGZ
            MOVE FUNCTION LENGTH(WB) TO L
-           DISPLAY "WS B " WB " " L
+           MOVE L TO L-E
+           MOVE WB TO SHOWN-B
+           DISPLAY "WS B " SHOWN-B " " L-E
            MOVE FUNCTION LENGTH(WN) TO L
-           DISPLAY "WS N " WN " " L
+           MOVE L TO L-E
+           IF WN = N"ABC"
+               DISPLAY "WS N ABC " L-E
+           ELSE
+               DISPLAY "WS N WRONG " L-E
+           END-IF
            MOVE FUNCTION LENGTH(WE) TO L
-           DISPLAY "WS E " WE " " L
+           MOVE L TO L-E
+           IF WE = N"PQ R"
+               DISPLAY "WS E PQ R " L-E
+           ELSE
+               DISPLAY "WS E WRONG " L-E
+           END-IF
            MOVE FUNCTION LENGTH(W9) TO L
-           DISPLAY "WS 9 " W9 " " L
-           DISPLAY "WS Z " WZ
-           DISPLAY "WS G " WGA " " WGN " " WGB " " WGZ
+           MOVE L TO L-E
+           MOVE W9 TO SHOWN-9
+           DISPLAY "WS 9 " SHOWN-9 " " L-E
+           IF WZ = N"  7"
+               DISPLAY "WS Z   7"
+           ELSE
+               DISPLAY "WS Z WRONG"
+           END-IF
+           IF WGA = 45 AND WGN = N"XY" AND WGB = B"01"
+              AND WGZ = N" 6"
+               DISPLAY "WS G 45 XY 01  6"
+           ELSE
+               DISPLAY "WS G WRONG"
+           END-IF
            MOVE N"PQR" TO CE
            MOVE 7 TO CZ
            MOVE 6 TO CGZ
            MOVE FUNCTION LENGTH(CB) TO L
-           DISPLAY "CD B " CB " " L
+           MOVE L TO L-E
+           MOVE CB TO SHOWN-B
+           DISPLAY "CD B " SHOWN-B " " L-E
            MOVE FUNCTION LENGTH(CN) TO L
-           DISPLAY "CD N " CN " " L
+           MOVE L TO L-E
+           IF CN = N"ABC"
+               DISPLAY "CD N ABC " L-E
+           ELSE
+               DISPLAY "CD N WRONG " L-E
+           END-IF
            MOVE FUNCTION LENGTH(CE) TO L
-           DISPLAY "CD E " CE " " L
+           MOVE L TO L-E
+           IF CE = N"PQ R"
+               DISPLAY "CD E PQ R " L-E
+           ELSE
+               DISPLAY "CD E WRONG " L-E
+           END-IF
            MOVE FUNCTION LENGTH(C9) TO L
-           DISPLAY "CD 9 " C9 " " L
-           DISPLAY "CD Z " CZ
-           DISPLAY "CD G " CGA " " CGN " " CGB " " CGZ
+           MOVE L TO L-E
+           MOVE C9 TO SHOWN-9
+           DISPLAY "CD 9 " SHOWN-9 " " L-E
+           IF CZ = N"  7"
+               DISPLAY "CD Z   7"
+           ELSE
+               DISPLAY "CD Z WRONG"
+           END-IF
+           IF CGA = 45 AND CGN = N"XY" AND CGB = B"01"
+              AND CGZ = N" 6"
+               DISPLAY "CD G 45 XY 01  6"
+           ELSE
+               DISPLAY "CD G WRONG"
+           END-IF
            STOP RUN.

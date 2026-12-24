@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.5.15.6-6",
  "rule-digest": "917bf712e875",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/CobolString.cs; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InitializeBinder.cs#ExpandInitialize; src/WiseOwl.Cobol.Lowering/DataDivision/ValueInitializer.cs; src/WiseOwl.Cobol.Lowering/DataDivision/ImageInitializer.cs",
  "test-ref": "conformance:cases/13.18.63-VALUE/pb577_odo_value_initial_state",
+ "notes": "§1985:VI.5.15.6 GR6: \"A format 1 VALUE clause specified in a data description entry that contains an OCCURS clause or in an entry that is subordinate to an ...\" Observed at --std 85: every occurrence gets the value, in nested tables and on the OCCURS entry itself, DISPLAY and COMP. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (GR-13.18.63.4-9).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

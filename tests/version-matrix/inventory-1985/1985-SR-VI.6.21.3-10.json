@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-VI.6.21.3-10",
  "rule-digest": "09909de3091b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4",
  "test-ref": "conformance:cases/VI.6.21@1985-PERFORM-STATEMENT/g85_bf17_01",
+ "notes": "§1985:VI.6.21.3 SR10: Combined, class, sign, switch and condition-name conditions accepted in UNTIL; a bare item rejected.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

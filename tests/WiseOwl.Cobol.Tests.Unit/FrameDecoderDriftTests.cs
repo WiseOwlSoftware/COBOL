@@ -109,8 +109,8 @@ public sealed class FrameDecoderDriftTests
                 Assert.Throws<TornRecordException>(() => index.TryStartOf(fs, 3, out _));
             }
 
-            // An OPEN EXTEND has no last record to follow (§2023:14.9.51.4 GR18): its whole-file check refuses it.
-            Assert.False(RecordFraming.StreamFramingParses(host, everyFrame: true));
+            // An OPEN EXTEND has no last record to follow (§2023:14.9.51.4 GR18): its check of the end refuses it.
+            Assert.True(RecordFraming.EndsInsideAFrame(host, largestRecord: 20));
 
             // The forward READ delivers the same two records and then the permanent error: §2023:9.1.13.4 GR1's '10' needs that "no
             // next or prior logical record exists in the physical file".

@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-13.16.41.3-9",
  "rule-digest": "8f38fb7a819d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#VaryMin; src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#MinRecordSize",
  "test-ref": "conformance:cases/13.4.6-Sort-merge-file-description/pb1277_record_size_in_bytes",
+ "notes": "§2002:13.16.41.3 GR9: \"If integer-2 is not specified, the minimum number of bytes to be contained in any record ...\" Observed: VARYING TO 8 with descriptions of 3 and 8 bytes: 2 gives status 44, 3 is written.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

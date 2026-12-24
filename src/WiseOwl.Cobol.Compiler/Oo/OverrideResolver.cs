@@ -135,10 +135,15 @@ internal static class OverrideResolver
     /// <summary>Write the resolution signature of every method of the table's classes (<see cref="OoMethodSymbol.ResolutionSignature"/>): run by
     /// <c>BinderDriver</c> once every restricted pointer names its prototype (a USAGE clause's TO phrase is part of the signature) and
     /// before any signature is compared or any body binds. COBOL-2002 has none (§2002:9.3.5 asks the name alone).</summary>
-    public static void DescribeSignatures(OoClassTable table, EditionContext edition)
+    public static void DescribeSignatures(OoClassTable table, EditionContext edition) =>
+        DescribeSignatures(table.ClassDefinitions.Concat(table.CopySources).Append(table.StandardBase), edition);
+
+    /// <summary><see cref="DescribeSignatures(OoClassTable, EditionContext)"/> over <paramref name="classes"/>: an imported class's are written by
+    /// <see cref="OoClassTable.DescribeImports"/>.</summary>
+    internal static void DescribeSignatures(IEnumerable<OoClassSymbol> classes, EditionContext edition)
     {
         if (!ResolvesBySignature(edition)) return;
-        foreach (var cls in table.ClassDefinitions.Concat(table.CopySources).Concat(table.ImportedClasses).Append(table.StandardBase))
+        foreach (var cls in classes)
             foreach (var m in cls.Methods.Concat(cls.FactoryMethods))
                 if (m.Binding is { } binding)
                     m.ResolutionSignature = string.Join(";", binding.Formals.Select(f => ActivationDescriptions.SignatureOf(f.Item, edition.Edition)))

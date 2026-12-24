@@ -1,42 +1,51 @@
-      *>--- conformance-case
-      *> id: 2002-GR-13_16_45_2-7
-      *> rules: [2002-GR-13.16.45.2-7]
-      *> accept: [2002]
-      *> requires: [A.4.2]
-      *> source-format: fixed
-      *>---
-      *> §2002:13.16.45.2 GR7 (REQUIRED clause). An output test: the
-      *> program must translate and run at 2002 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by the review pass of the suite-2002 stage
-      *> 1 (kb/Work PB7257), its verdict on the earlier test
-      *> IMPLEMENTOR: GR1: REQUIRED has an effect only during the
-      *> execution of an ACCEPT statement referencing the screen item;
-      *> GR3 rejects terminator keystrokes, so only operator input shows
-      *> it; what the text leaves to the implementor, which this test
-      *> does not show: B.3 item 1: the screen section and screen ACCEPT
-      *> 'are dependent on the functionality of the processor'. GR7's
-      *> effect needs a screen ACCEPT and operator keystrokes, so a
-      *> batch test can show only that the form is accepted (WiseOwl
-      *> COBOL's determination: docs/CONFORMANCE.md row 2002-DOC-B.3-1);
-      *> by scripts/spec/place_witnesses.py (kb/Work PB4995).
-000100 IDENTIFICATION DIVISION.
-000200 PROGRAM-ID. REQGRP.
-000300 DATA DIVISION.
-000400 WORKING-STORAGE SECTION.
-000500 01 WS-NAME PIC X(5) VALUE "ABCDE".
-000600 01 WS-CODE PIC 9(3) VALUE 42.
-000650 01 WS-CODE-E PIC ZZ9.
-000700 SCREEN SECTION.
-000800 01 S-ENTRY REQUIRED.
-000900    05 LINE 1 COLUMN 1 VALUE "NAME:".
-001000    05 S-NAME LINE 1 COLUMN 7 PIC X(5) USING WS-NAME.
-001100    05 LINE 2 COLUMN 1 VALUE "CODE:".
-001200    05 S-CODE LINE 2 COLUMN 7 PIC 9(3) USING WS-CODE.
-001300 PROCEDURE DIVISION.
-001400 MAIN-PARA.
-001500     DISPLAY "NAME=" WS-NAME
-001550     MOVE WS-CODE TO WS-CODE-E
-001600     DISPLAY "CODE=" WS-CODE-E
-001700     DISPLAY "REQUIRED GROUP OK"
-001800     STOP RUN.
+*>--- conformance-case
+*> id: 2002-GR-13_16_45_2-7
+*> rules: [2002-GR-13.16.45.2-7, 2014-GR-13.18.47.2-7, GR-13.18.47.3-7]
+*> accept: {from: 2002}
+*> requires: [A.4.2]
+*> stdin: 2002-GR-13_16_45_2-7.in
+*> source-format: free
+*>---
+*> §2002:13.16.45.2 GR7: "If a REQUIRED clause is specified in a group screen item, it applies to each elementary
+*> input screen item in that group." An alphanumeric item satisfies the clause when it "contains at least one
+*> non-space character" (§2002:13.16.45.2 GR3). The group has the clause and two items without one. In an ACCEPT of
+*> each item alone the enter key is rejected while the item is empty, and Y, then Z, and the enter key follow. A
+*> compiler that does not apply the clause of the group to an item ends its ACCEPT with an empty item. The standard
+*> input holds the keys of the operator; a line end is the enter key.
+*> The later texts have the same rule: §2014:13.18.47.2 GR7, §2023:13.18.47.3 GR7.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. REQGRP.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01  WS-A PIC X(3) VALUE SPACES.
+01  WS-B PIC X(3) VALUE SPACES.
+01  WS-C PIC X(3) VALUE "???".
+01  RESULT-LINE PIC X(60).
+01  RESULT-GAP PIC X(60) VALUE ALL "*".
+SCREEN SECTION.
+01  S1.
+    05  G1 REQUIRED.
+        10  F1 LINE 1 COLUMN 1 PIC X(3) USING WS-A.
+        10  F2 LINE 2 COLUMN 1 PIC X(3) USING WS-B.
+    05  F3 LINE 3 COLUMN 1 PIC X(3) TO WS-C.
+PROCEDURE DIVISION.
+MAIN-PARA.
+    ACCEPT F1 END-ACCEPT
+    ACCEPT F2 END-ACCEPT
+    ACCEPT F3 END-ACCEPT
+    MOVE SPACES TO RESULT-LINE
+    STRING "FIRST OF THE GROUP=" WS-A "." DELIMITED BY SIZE
+        INTO RESULT-LINE
+    DISPLAY RESULT-GAP
+    DISPLAY RESULT-LINE
+    MOVE SPACES TO RESULT-LINE
+    STRING "SECOND OF THE GROUP=" WS-B "." DELIMITED BY SIZE
+        INTO RESULT-LINE
+    DISPLAY RESULT-GAP
+    DISPLAY RESULT-LINE
+    MOVE SPACES TO RESULT-LINE
+    STRING "NEXT ACCEPT=" WS-C "." DELIMITED BY SIZE
+        INTO RESULT-LINE
+    DISPLAY RESULT-GAP
+    DISPLAY RESULT-LINE
+    STOP RUN.

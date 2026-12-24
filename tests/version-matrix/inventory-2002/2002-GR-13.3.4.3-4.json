@@ -1,8 +1,10 @@
 {
  "rule-id": "2002-GR-13.3.4.3-4",
  "rule-digest": "b8dcd054bc84",
- "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/pb690_report_line_byte_image_85",
- "notes": "retired-witness: conformance:cases/A.1-Implementor-defined-language-element-list/pb690_report_line_byte_image_85 (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form)",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RegisterReport; docs/CONFORMANCE.md#DOC-A.1-159; src/WiseOwl.Cobol.Lowering/Verbs/FileRegistrationEmitter.cs#FileRegistration",
+ "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/pb690_report_line_byte_image_85; conformance:wiseowl/cases/13.3.4@2002-File-description-entry/2002-GR-13_3_4_3-4",
+ "notes": "§2002:13.3.4.3 GR4: \"The report writer logical record structure of the file associated with file-name-1 is defined by the ...\" Observed: One print line is one record of text, form feed at a page advance, as documented (docs/conformance/10/2002-DOC-B.1-126.md); observed in all report files. retired-witness: conformance:cases/A.1-Implementor-defined-language-element-list/pb690_report_line_byte_image_85 (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

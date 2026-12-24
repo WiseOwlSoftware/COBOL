@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-IX.4.2.4-4",
  "rule-digest": "37ed63b0ca80",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseReelUnit; src/WiseOwl.Cobol.Runtime/IO/OpenModeMachine.cs#IsOpen",
  "test-ref": "conformance:cases/9.1.13.7-Logic-error-condition-with-unsuccessful-completion/pb140_close_status",
+ "notes": "§1985:IX.4.2.4 GR4: CLOSE of an absent optional input file: 00. The code location is that of the linked rule (GR-14.9.6.4-6).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

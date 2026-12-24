@@ -28,7 +28,8 @@ branches others use. A Mythos or Fable dispatch needs the owner's approval for t
    choices. Consider aligning with GnuCOBOL; it is no absolute rule. Record choice and reason in `docs/conformance/`.
 2. **Fix the root cause**, completely, and look for its siblings. No workarounds, and never change valid COBOL to avoid
    a compiler bug. There is no backward compatibility to keep: a rename changes every caller.
-3. **Prefer the design that stays supportable**, and re-design when the work shows it is needed. The architectural
+3. **Prefer the design that stays supportable**, and re-design when the work shows it is needed. Minimize special cases: when one
+   rule or implementation covers every path, use it, not a flag, branch or method for one path. The architectural
    commitments are in `PROMPT.md`; the subsystem designs in `docs/DESIGN.md` and `docs/rearchitecture/DESIGN-*.md`.
    Keep a design doc true when you change what it describes.
 4. **Tests prove behavior.** A fix carries a test of what the compiled program does or what the compiler diagnoses,
@@ -42,12 +43,22 @@ does to a user's program. A fix flips its note's `status` in the same change.
 
 ## Tooling
 The gate and agent tooling that exist today (`scripts/build-local.ps1`, the skills, the agents) are means, not rules.
-Use them, change them or replace them as the goal requires. **Branches: one integration branch per conceptual chunk**
-(a suite edition, a defect class, a docs set, a tooling change), never mixed and never one per small fix; a defect a
-suite or inventory branch finds is fixed on that branch; parallel agents commit on sub-branches with targeted checks
-only, the lead merges them, gates once (`build-local`) and lands the chunk as one pull request at its milestone (the
-`gate` skill). An agent's bounded run is not a milestone: it ends in commits on the chunk branch, and the next run
-continues the same branch. Landing is a pull request set to auto-merge
+Use them, change them or replace them as the goal requires.
+
+**Land in rounds (owner's rule): get code to main; fix all the bugs found at once; get the fixes to main; repeat.**
+- Green work lands now. It never waits for another branch, for a repair of something else, or for the next review; a
+  defect found in it afterwards goes into the next round. A known regression stays out until it is fixed.
+- A round is every open fix, worked in parallel: agents commit on sub-branches with targeted checks only, the lead merges
+  what is ready into ONE round branch, and it lands as one pull request. What is not ready joins the next round. Never a
+  branch or pull request per small fix. Other kinds of work (tooling, a docs set, an edition's suite) keep a branch of
+  their own, one per conceptual chunk and never mixed, and land the same way.
+- **Local checks verify the change; CI verifies everything else.** Queue the pull request as soon as the merged tree builds,
+  the change's own and related tests pass, and the static checks pass (the `gate` skill). Do not run the whole test
+  population locally: the merge group does, on the merged tree and on every back end. A red merge group is fixed in the round.
+- Each round ends with a line in the landing log (the `gate` skill), and every fifth round the lead asks whether this is
+  still the most productive way to land, and changes it if the log says so.
+
+Landing is a pull request set to auto-merge
 (`gh pr create`, then `gh pr merge <n> --auto`): GitHub's merge queue runs CI (`ci-gate`) on the merged tree and
 main moves only when it is green.
 

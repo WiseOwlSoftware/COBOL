@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.4.3-4",
  "rule-digest": "c86b4db25a41",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs#CorrEligible",
  "test-ref": "conformance:cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/g85_bf04_05",
+ "notes": "§1985:VI.6.4.3 GR4: Subordinate items with REDEFINES, OCCURS or USAGE INDEX are ignored; D2 may itself be a table element; a level 66 operand is rejected.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

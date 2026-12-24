@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-RV-15.54.3-1",
  "rule-digest": "b9ce1d908672",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#NumvalDec; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#NvScan; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#FromParsed; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderDec",
  "test-ref": "conformance:cases/15.67.3-Argument-rules/pb60_numval_one_scan",
+ "notes": "§2002:15.54.3 RV1: \"The returned value is the numeric value represented by argument-1\". Observed at --std 2002: with DECIMAL-POINT IS COMMA the values, signs (CR, DB, minus) and embedded spaces are read as derived. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (RV-15.67.4-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

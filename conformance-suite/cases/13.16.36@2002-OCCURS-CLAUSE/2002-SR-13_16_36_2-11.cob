@@ -4,13 +4,19 @@
       *> accept: [2002]
       *> requires: [A.4.2]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2002:13.16.36.2 SR11 (OCCURS clause). An output test: the
-      *> program must translate and run at 2002 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> NO COMPILER HAS CONFIRMED THIS TEST: WiseOwl COBOL does not
+      *> claim the screen facility, and GnuCOBOL refuses OCCURS there
+      *> (kb/Work PB9066). Its source is derived from the text alone.
+      *> SR13 of §2002:13.16.33.2 (LINE) and of §2002:13.16.14.2
+      *> (COLUMN) forbid PLUS on the first elementary item of a screen
+      *> record, so an item with an absolute LINE and COLUMN comes
+      *> first. §2002:13.16.36.2 SR11 (OCCURS clause). An output test:
+      *> the program must translate and run at 2002 where the
+      *> implementor supports the screen facility, the optional module
+      *> A.4.2, and DISPLAY exactly the lines its .out holds, the
+      *> outcome the rule requires. Placed from the audit's draft,
+      *> confirmed by scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SCROCC2.
        DATA DIVISION.
@@ -20,6 +26,7 @@
              10 WCELL OCCURS 3 TIMES PIC X(2).
        SCREEN SECTION.
        01 SCR.
+          05 LINE 1 COLUMN 1 VALUE "H".
           05 SROW OCCURS 2 TIMES LINE PLUS 1.
              10 SCELL OCCURS 3 TIMES COLUMN PLUS 2
                 PIC X(2) FROM WCELL.

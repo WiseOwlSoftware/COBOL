@@ -2,7 +2,7 @@
 *> id: pb1652_group_indicate_suppressed_generate
 *> rules: [GR-13.18.28.4-1, 2014-GR-13.18.28.3-1, 2014-FMT-14.9.41.1]
 *> accept: [2002, 2014]
-*> requires: [A.4.11]
+*> requires: [A.1-159, A.4.11]
 *> source-format: free
 *> portable: unverified
 *>---

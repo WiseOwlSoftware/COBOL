@@ -1,53 +1,69 @@
-      *>--- conformance-case
-      *> id: 2002-GR-14_8_1-p2
-      *> rules: [2002-GR-14.8.1-p2]
-      *> accept: [2002]
-      *> requires: [A.4.2]
-      *> source-format: fixed
-      *>---
-      *> §2002:14.8.1 p2 (Statements). An output test: the program must
-      *> translate and run at 2002 and DISPLAY exactly the lines its
-      *> .out holds, the outcome the rule requires. Placed from written
-      *> and run by the review pass of the suite-2002 stage 1 (kb/Work
-      *> PB7257), its verdict on the earlier test IMPLEMENTOR: ACCEPT
-      *> screen: the operator is given the opportunity to modify the
-      *> input items; inconsistent data: the implementation may prompt
-      *> the operator or set an exception condition; what the text
-      *> leaves to the implementor, which this test does not show: B.3
-      *> item 1: the screen section and the screen ACCEPT/DISPLAY 'are
-      *> dependent on the functionality of the processor'. The run needs
-      *> a terminal and an operator, and the reaction to bad input is
-      *> the implementation's. Only acceptance of the form is portable
-      *> (WiseOwl COBOL's determination: docs/CONFORMANCE.md row
-      *> 2002-DOC-B.3-1); by scripts/spec/place_witnesses.py (kb/Work
-      *> PB4995).
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. ACCSCR.
-       ENVIRONMENT DIVISION.
-       CONFIGURATION SECTION.
-       SPECIAL-NAMES.
-           CURSOR IS WS-CUR.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01 WS-NAME PIC X(10) VALUE "INITIAL".
-       01 WS-CUR  PIC 9(4) VALUE 0.
-       01 WS-CUR-E PIC Z(3)9.
-       01 WS-FLAG PIC 9 VALUE 0.
-       SCREEN SECTION.
-       01 SCR.
-          05 LINE 1 COLUMN 1 VALUE "NAME:".
-          05 LINE 1 COLUMN 7 PIC X(10) USING WS-NAME.
-       PROCEDURE DIVISION.
-           IF WS-FLAG = 1
-               ACCEPT SCR
-                   ON EXCEPTION
-                       DISPLAY "EXC"
-                   NOT ON EXCEPTION
-                       DISPLAY "OK"
-               END-ACCEPT
-           END-IF
-           MOVE WS-CUR TO WS-CUR-E
-           DISPLAY "NAME=" WS-NAME "."
-           DISPLAY "CUR=" WS-CUR-E
-           DISPLAY "DONE"
-           STOP RUN.
+*>--- conformance-case
+*> id: 2002-GR-14_8_1-p2
+*> rules: [2002-GR-14.8.1-p2, 2014-GR-14.9.1-p3, GR-14.9.1.1-p3]
+*> accept: {from: 2002}
+*> requires: [A.4.2]
+*> stdin: 2002-GR-14_8_1-p2.in
+*> source-format: free
+*>---
+*> §2002:14.8.1 p2: "The execution of an ACCEPT screen statement causes the following sequence of events": initial
+*> values are moved to the input fields, the screen is displayed, the cursor is positioned, the operator may modify
+*> the input items, "The contents of the screen items that are consistent with their descriptions are moved to the
+*> specified destination fields", "The line and column of the cursor when input terminates are placed into the data
+*> item referenced in the CURSOR clause, if any" and "Appropriate statements in the ON EXCEPTION or NOT ON EXCEPTION
+*> clauses, if any, are executed." The operator keys 4 characters in the first item and the enter key. The first
+*> field gets them, the second its unchanged initial value, and the phrase sees the new field and the new cursor
+*> position. A compiler that leaves out a step, or executes the phrase before the transfer, shows it. The display and
+*> the reaction to inconsistent data are not shown. The standard input holds the keys of the operator; a line end is
+*> the enter key.
+*> The later texts have the same rule: §2014:14.9.1 p3, §2023:14.9.1.1 p3.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. ACCSEQ.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+SPECIAL-NAMES.
+    CURSOR IS WS-CUR.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01  WS-CUR PIC 9(6) VALUE 0.
+01  WS-CUR-X REDEFINES WS-CUR PIC X(6).
+01  WS-A PIC X(5) VALUE "INIT".
+01  WS-F PIC X(5) VALUE "SECND".
+01  WS-B PIC X(5) VALUE "?????".
+01  SAVED-FIELD PIC X(5) VALUE "?????".
+01  SAVED-CURSOR PIC X(6) VALUE "??????".
+01  RESULT-LINE PIC X(60).
+01  RESULT-GAP PIC X(60) VALUE ALL "*".
+SCREEN SECTION.
+01  S1.
+    05  LINE 2 COLUMN 1 PIC X(5) USING WS-A.
+    05  LINE 3 COLUMN 1 PIC X(5) FROM WS-F TO WS-B.
+PROCEDURE DIVISION.
+MAIN-PARA.
+    ACCEPT S1
+        ON EXCEPTION CONTINUE
+        NOT ON EXCEPTION
+            MOVE WS-A TO SAVED-FIELD
+            MOVE WS-CUR-X TO SAVED-CURSOR
+    END-ACCEPT
+    MOVE SPACES TO RESULT-LINE
+    STRING "MODIFIED=" WS-A (1:4) DELIMITED BY SIZE
+        INTO RESULT-LINE
+    DISPLAY RESULT-GAP
+    DISPLAY RESULT-LINE
+    MOVE SPACES TO RESULT-LINE
+    STRING "INITIAL VALUE=" WS-B DELIMITED BY SIZE
+        INTO RESULT-LINE
+    DISPLAY RESULT-GAP
+    DISPLAY RESULT-LINE
+    MOVE SPACES TO RESULT-LINE
+    STRING "FIELD IN THE PHRASE=" SAVED-FIELD (1:4) DELIMITED BY SIZE
+        INTO RESULT-LINE
+    DISPLAY RESULT-GAP
+    DISPLAY RESULT-LINE
+    MOVE SPACES TO RESULT-LINE
+    STRING "CURSOR IN THE PHRASE=" SAVED-CURSOR DELIMITED BY SIZE
+        INTO RESULT-LINE
+    DISPLAY RESULT-GAP
+    DISPLAY RESULT-LINE
+    STOP RUN.

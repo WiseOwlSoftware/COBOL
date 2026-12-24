@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-13.16.41.2-7",
  "rule-digest": "bffc3b77d912",
- "test-ref": "conformance:cases/8.5.4-Zero-length-items/pb721_zero_length_record; conformance:cases/13.18.43-RECORD/pb5196_record_contains_zero_minimum_2002",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#recordClause; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#integerLiteral",
+ "test-ref": "conformance:cases/8.5.4-Zero-length-items/pb721_zero_length_record; conformance:cases/13.18.43-RECORD/pb5196_record_contains_zero_minimum_2002; conformance:cases/13.16.41@2002-RECORD-CLAUSE/2002-SR-13_16_41_2-7; conformance:cases/13.18.43-RECORD/pb721-record-contains-negative-minimum",
+ "notes": "§2002:13.16.41.2 SR7: \"Integer-4 shall be greater than or equal to zero.\" Observed: 2 legal form(s) accepted (r05, r45), 4 illegal form(s) refused (rneg, r55, r83, r00; COBOL2009, COBOL2386, COBOL7737).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

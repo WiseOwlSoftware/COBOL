@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-IX.2.5.4-2",
  "rule-digest": "f5119d655088",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#DeclaredKeys; src/WiseOwl.Cobol.Runtime/IO/FixedFileAttributes.cs#Conflicts; src/WiseOwl.Cobol.Runtime/IO/Store/MetaPage.cs#WriteKeyDescriptor",
  "test-ref": "conformance:cases/IX.2.5@1985-ALTERNATE-RECORD-KEY-CLAUSE/g85_bf25_06",
+ "notes": "§1985:IX.2.5.4 GR2: OPEN with another key position, another number of alternate keys or other DUPLICATES gives 39. The code location is that of the linked rule (GR-12.4.5.6.4-3).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

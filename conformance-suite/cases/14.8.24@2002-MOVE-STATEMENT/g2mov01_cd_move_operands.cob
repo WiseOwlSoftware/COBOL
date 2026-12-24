@@ -5,7 +5,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> MOVE format 1 whose operands are communication-section items
       *> (an input CD's SYMBOLIC QUEUE and TEXT LENGTH fields, and
@@ -38,6 +37,11 @@
        01 W-A  PIC X(12).
        01 W-5  PIC X(5).
        01 W-B  PIC 1(4).
+       01 W-B-X  PIC X(4).
+       01 OB-X   PIC X(4).
+       01 OB2-X  PIC X(4).
+       01  TL-E PIC ZZZ9.
+       01  IN4-E PIC ZZZ9.
        COMMUNICATION SECTION.
        CD CDIN FOR INPUT
            SYMBOLIC QUEUE IS SQ
@@ -64,12 +68,18 @@
            DISPLAY "3 IA=[" IA "] W-5=[" W-5 "]".
            MOVE 42 TO TL.
            MOVE TL TO IN4.
-           DISPLAY "4 TL=" TL " IN4=" IN4.
+           MOVE TL TO TL-E
+           MOVE IN4 TO IN4-E
+           DISPLAY "4 TL=" TL-E " IN4=" IN4-E.
            MOVE ZERO TO OB.
            MOVE ALL B"1" TO OB2.
-           DISPLAY "5 OB=" OB " OB2=" OB2.
+           MOVE OB TO OB-X.
+           MOVE OB2 TO OB2-X.
+           DISPLAY "5 OB=" OB-X " OB2=" OB2-X.
            MOVE OB2 TO W-B.
-           DISPLAY "6 W-B=" W-B " OB2=" OB2.
+           MOVE W-B TO W-B-X.
+           MOVE OB2 TO OB2-X.
+           DISPLAY "6 W-B=" W-B-X " OB2=" OB2-X.
            MOVE "XY" TO SQ W-A.
            DISPLAY "7 SQ=[" SQ "] W-A=[" W-A "]".
            STOP RUN.

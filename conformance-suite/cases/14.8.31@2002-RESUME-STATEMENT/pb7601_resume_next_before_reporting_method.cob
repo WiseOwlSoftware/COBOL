@@ -2,6 +2,7 @@
       *> id: pb7601_resume_next_before_reporting_method
       *> rules: [2002-GR-14.8.31.3-2, 2002-GR-14.8.45.3-9]
       *> accept: [2002]
+      *> requires: [A.1-159]
       *> source-format: fixed
       *> output-file: {name: rsmbr6.txt,
       *>    expected: pb7601_resume_next_before_reporting_method.exp}

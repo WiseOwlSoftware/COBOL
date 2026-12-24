@@ -48,6 +48,7 @@
            05 WGG GROUP-USAGE BIT.
               10 WB3 PIC 1(4).
               10 WB4 PIC 1(4).
+       01  L-E PIC Z9.
        COMMUNICATION SECTION.
        CD  CO FOR OUTPUT.
        01  CR.
@@ -67,23 +68,33 @@
        PROCEDURE DIVISION.
        MAIN.
            MOVE FUNCTION LENGTH(WGP) TO L
-           DISPLAY "WS GP " L
+           MOVE L TO L-E
+           DISPLAY "WS GP " L-E
            MOVE FUNCTION LENGTH(WGN) TO L
-           DISPLAY "WS GN " L
+           MOVE L TO L-E
+           DISPLAY "WS GN " L-E
            MOVE FUNCTION LENGTH(WGU) TO L
-           DISPLAY "WS GU " L
+           MOVE L TO L-E
+           DISPLAY "WS GU " L-E
            MOVE FUNCTION LENGTH(WGB) TO L
-           DISPLAY "WS GB " L
+           MOVE L TO L-E
+           DISPLAY "WS GB " L-E
            MOVE FUNCTION LENGTH(WGG) TO L
-           DISPLAY "WS GG " L
+           MOVE L TO L-E
+           DISPLAY "WS GG " L-E
            MOVE FUNCTION LENGTH(CGP) TO L
-           DISPLAY "CD GP " L
+           MOVE L TO L-E
+           DISPLAY "CD GP " L-E
            MOVE FUNCTION LENGTH(CGN) TO L
-           DISPLAY "CD GN " L
+           MOVE L TO L-E
+           DISPLAY "CD GN " L-E
            MOVE FUNCTION LENGTH(CGU) TO L
-           DISPLAY "CD GU " L
+           MOVE L TO L-E
+           DISPLAY "CD GU " L-E
            MOVE FUNCTION LENGTH(CGB) TO L
-           DISPLAY "CD GB " L
+           MOVE L TO L-E
+           DISPLAY "CD GB " L-E
            MOVE FUNCTION LENGTH(CGG) TO L
-           DISPLAY "CD GG " L
+           MOVE L TO L-E
+           DISPLAY "CD GG " L-E
            STOP RUN.

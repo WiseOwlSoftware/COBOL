@@ -2,7 +2,7 @@
       *> id: pb5248_sum_size_error_presentation
       *> rules: [GR-13.18.54.4-4, 2014-GR-13.18.54.3-4]
       *> accept: [85, 2014, 2023]
-      *> requires: [A.4.11]
+      *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
       *>---
       *> kb/Work PB5248 - a SUM counter that took a size error, presented. §2023:13.18.54.4 GR4 (cite.py: OK; the 2002 text, 13.16.52.3 GR4, the

@@ -3,7 +3,6 @@
       *> rules: [2002-GR-8.5.2.7-5, 2014-GR-8.5.2.8-4]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.5.2.7 GR5 (Class and category of data items and
       *> literals). An output test: the program must translate and run
@@ -13,5 +12,9 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. T.
        PROCEDURE DIVISION.
-           DISPLAY FUNCTION DISPLAY-OF(FUNCTION NATIONAL-OF("ABC")).
+           IF FUNCTION NATIONAL-OF("ABC") = N"ABC"
+               DISPLAY "ABC"
+           ELSE
+               DISPLAY "NOT ABC"
+           END-IF.
            STOP RUN.

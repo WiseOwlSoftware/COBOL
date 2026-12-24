@@ -1,24 +1,16 @@
       *>--- conformance-case
       *> id: 2002-GR-7_2_15_2-2
-      *> rules: [2002-GR-7.2.15.2-2, 2014-GR-7.3.16.2-1]
+      *> rules: [2002-FMT-7.2.15.1, 2014-FMT-7.3.16.1,
+      *>    2014-GR-7.3.16.2-1]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2002:7.2.15.2 GR2 (LISTING directive). An output test: the
-      *> program must translate and run at 2002 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by the review pass of the suite-2002 stage
-      *> 1 (kb/Work PB7257), its verdict on the earlier test
-      *> IMPLEMENTOR: GR1: Whether the compiler produces a source
-      *> listing is implementor defined. GR2: The default LISTING
-      *> directive is '>>LISTING ON'; what the text leaves to the
-      *> implementor, which this test does not show: GR1: 'Whether the
-      *> compiler produces a source listing is implementor defined. If
-      *> the compiler does not produce a source listing, the LISTING
-      *> directive shall be ignored.' Whether any listing exists is left
-      *> open, and a run never shows it; by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:7.2.15.1, the LISTING directive with OFF and with ON.
+      *> The directives act on the listing alone: the item described
+      *> under LISTING OFF is part of the program, and the sum is
+      *> right. A compiler that refuses a directive, or that leaves out
+      *> of the program what it leaves out of the listing, fails. The
+      *> later text has the same format: §2014:7.3.16.1.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. LISTDFLT.
        DATA DIVISION.

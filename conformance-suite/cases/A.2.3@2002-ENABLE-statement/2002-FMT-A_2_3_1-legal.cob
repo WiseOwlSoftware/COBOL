@@ -5,20 +5,14 @@
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *>---
-      *> §2002:A.2.3.1 (ENABLE statement). An output test: the program
-      *> must translate and run at 2002 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. Placed from
-      *> written and run by the review pass of the suite-2002 stage 1
-      *> (kb/Work PB7257), its verdict on the earlier test IMPLEMENTOR:
-      *> ENABLE OUTPUT cd-name-1 with an output CD (SR3). The test's
-      *> DATA DIVISION puts COMMUNICATION SECTION before
-      *> WORKING-STORAGE, but 2002 orders it after WORKING-STORAGE; what
-      *> the text leaves to the implementor, which this test does not
-      *> show: The ENABLE statement and the COMMUNICATION SECTION belong
-      *> to the communication facility of Annex A, which an
-      *> implementation may omit. Whether ENABLE is translated at all,
-      *> and what it does at run time, is left open; by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:A.2.3.1: the form ENABLE OUTPUT cd-name-1. The statement
+      *> stands under a condition that is false, so the program needs
+      *> no message control system: it shows that the form is accepted,
+      *> and not what the statement does.
+      *> A compiler that refuses the form does not compile the program.
+      *> The INPUT, TERMINAL and I-O TERMINAL forms are not in it. The
+      *> communication facility is an optional one (§2002:A), hence the
+      *> name in requires.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. ENABTEST.
        DATA DIVISION.

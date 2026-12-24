@@ -3,7 +3,6 @@
       *> rules: [2002-FMT-12.2.1, 2014-FMT-12.3.1]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:12.2.1 - CONFIGURATION SECTION. "[ source-computer-
       *> paragraph ] [ object-computer-paragraph ] [ special-names-

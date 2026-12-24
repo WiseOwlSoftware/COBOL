@@ -64,7 +64,19 @@ internal readonly record struct ValueSubject(ValueSubjectKind Kind, int? SizePos
     /// an 88 would send the reader to a rule that does not reach the entry refused.</summary>
     public string CharacterSizeRule(EditionInfo edition) => Kind is ValueSubjectKind.ConditionName
         ? "§1985:VI.5.15.3 SR3, the conditional variable's PICTURE"
-        : edition.CiteRule("§1985:VI.5.15.3 SR3", "§2023:13.18.63.3 SR4", y2002: "§2002:13.16.61.2 SR4", y2014: "§2014:13.18.63.2 SR4");
+        : edition.CiteRule(Rule1985("§1985:VI.5.15.3 SR3", "§1985:XIII.3.22.3 SR2"), "§2023:13.18.63.3 SR4", y2002: "§2002:13.16.61.2 SR4", y2014: "§2014:13.18.63.2 SR4");
+
+    /// <summary>Whether the clause is a report group description entry's, whose rules COBOL-85 states in the Report Writer module
+    /// (§1985:XIII.3.22.3, §1985:XIII.3.22.4) in the words of the data description entry's (§1985:VI.5.15.3, §1985:VI.5.15.4).</summary>
+    public bool OfReportEntry { get; private init; }
+
+    /// <summary>The 1985 rule of this subject's VALUE clause: <paramref name="dataEntry"/> for a data description entry,
+    /// <paramref name="reportEntry"/> for a report group description entry.</summary>
+    public string Rule1985(string dataEntry, string reportEntry) => OfReportEntry ? reportEntry : dataEntry;
+
+    /// <summary>The subject of a report group description entry's VALUE clause: its printable item.</summary>
+    public static ValueSubject ForReportEntry(PicInfo pic, bool implicitPicture) =>
+        ForElementary(pic, isDynamicLength: false, isAnyLength: false, implicitPicture) with { OfReportEntry = true };
 
     /// <summary>An ELEMENTARY item's VALUE clause (§2023:13.18.63 formats 1, 2 and 4). Its size is "the size indicated
     /// by an explicit PICTURE clause" (§2023:13.18.63.3 SR4/SR5/SR10 sentence 2).

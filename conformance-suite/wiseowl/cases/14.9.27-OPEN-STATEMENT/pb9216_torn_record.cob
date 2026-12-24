@@ -17,7 +17,11 @@
       *> (§2023:9.1.13.6 GR1, "no further information is available").
       *> §2023:14.9.51.4 GR18: under EXTEND the first record written "is
       *> the successor of the last record in the physical file"; a file
-      *> that ends in part of a record has none, and the OPEN is 39.
+      *> that ends in part of a record has none, and the OPEN is
+      *> unsuccessful: 30 for VAR, the status of its READ (the framing
+      *> agrees with the description, the file is damaged), and 39 for
+      *> SEV, whose record length the size of the file contradicts
+      *> (§2023:9.1.13.6 GR7).
       *>
       *> Why each leg can fail:
       *>  V-READ  - 10 for the second READ hides the rest of the file.

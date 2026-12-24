@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-12.2.6.2-9",
  "rule-digest": "90163df3235b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindStandardCompare; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.cs#OrderTableBind",
  "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb101_standard_compare",
+ "notes": "§2002:12.2.6.2 SR9: \"Ordering-name-1 may be specified only in the STANDARD-COMPARE intrinsic function\". Observed at --std 2002: DISPLAY of an ordering-name is refused. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (SR-12.3.7.3-9).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

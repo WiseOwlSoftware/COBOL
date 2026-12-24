@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.6.19.4-4, 2002-GR-14.8.24.3-4, 2014-GR-14.9.24.3-6, GR-14.9.25.4-6]
       *> accept: {from: 85}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB8560 - the literal -0 is a sending operand whose sign
       *> is negative. §1985:IV.4.3.5, §2002:8.5.1.4, §2014:8.5.1.4 and

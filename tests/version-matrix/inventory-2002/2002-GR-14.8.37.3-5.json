@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.8.37.3-5",
  "rule-digest": "19e7ff681984",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#StartFirstLast; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#Start; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#StartFirstLast; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Start; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#StartFirstLast",
  "test-ref": "conformance:cases/9.1.13.5-Invalid-key-condition-with-unsuccessful-completion/pb352_start_sequential_first_last; conformance:cases/14.9.41-START/pb870_start_first_last_relative_exceptions",
+ "notes": "§2002:14.8.37.3 GR5 \"If, at the time of the execution of the START statement, the file position indicator indicates ...\" Observed at 2002: START on an absent OPTIONAL file gave '23' and INVALID KEY. Link right: GR-14.9.41.4-5 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-XIII.4.9.3-2",
  "rule-digest": "6023e642a822",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportGroupResolution.cs#Resolve; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportGroupReference; src/WiseOwl.Cobol.Compiler/Binding/Procedure/UseStatementBinder.cs#DeclBindUse",
  "test-ref": "conformance:cases/14.9.49-USE/pb365_report_group_qualified_85; conformance:cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/pb5775-use-before-reporting-homonym-85",
+ "notes": "§1985:XIII.4.9.3 SR2 \"Identifier-1 must reference a report group. The same identifier-1 must not appear ...\". Observed at 85: the same group twice, plain or qualified, a data item, a line entry and a report-name refused. The named suite cases were run at 85 and pass. The code location is that of the linked rule (SR-14.9.49.3-9).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

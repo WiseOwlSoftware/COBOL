@@ -324,20 +324,24 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     public bool IsImageBackedEarly(DataItem item) => State.ImageForcedItems.RecordedSoFar(item);
 
     /// <summary><see cref="IPlaceFacts"/>: whether the compilation group can enable EC-BOUND-ODO at all - the unit's checking
-    /// slice (<see cref="UnitChecking.OdoReferenceChecking"/>, written once by <see cref="CheckingFold"/>).</summary>
-    public bool OdoReferenceChecking => State.UnitChecking.OdoReferenceChecking;
+    /// slice (<see cref="CheckingReach.OdoReference"/>, written once by <see cref="CheckingFold"/>).</summary>
+    public bool OdoReferenceChecking => State.UnitChecking.Reach.OdoReference;
 
-    /// <summary>Whether the compilation group can enable a condition an operand's bounds set (<see cref="UnitChecking.OperandBoundsChecking"/>).</summary>
-    public bool OperandBoundsChecking => State.UnitChecking.OperandBoundsChecking;
+    /// <summary>Whether checking can be enabled here for a condition an operand's bounds set (<see cref="CheckingReach.OperandBounds"/>).</summary>
+    public bool OperandBoundsChecking => Reach.OperandBounds;
 
-    /// <summary>Whether the compilation group can enable a condition of a function's evaluation (<see cref="UnitChecking.FunctionChecking"/>).</summary>
-    public bool FunctionChecking => State.UnitChecking.FunctionChecking;
+    /// <summary>Whether checking can be enabled here for a condition of a function's evaluation (<see cref="CheckingReach.Function"/>).</summary>
+    public bool FunctionChecking => Reach.Function;
 
-    /// <summary>Whether the compilation group can enable a condition of an operand's evaluation (<see cref="UnitChecking.OperandChecking"/>).</summary>
-    public bool OperandChecking => State.UnitChecking.OperandChecking;
+    /// <summary>Whether checking can be enabled here for a condition of an operand's evaluation (<see cref="CheckingReach.Operand"/>).</summary>
+    public bool OperandChecking => Reach.Operand;
 
-    /// <summary>Whether the compilation group can enable the condition of a content with no one-byte image (<see cref="UnitChecking.DataConversionChecking"/>).</summary>
-    public bool DataConversionChecking => State.UnitChecking.DataConversionChecking;
+    /// <summary>Whether checking can be enabled here for the condition of a content with no one-byte image (<see cref="CheckingReach.DataConversion"/>).</summary>
+    public bool DataConversionChecking => Reach.DataConversion;
+
+    /// <summary>What checking can be enabled for where the binder stands: at the statement being bound (<see cref="ProcedureBindState.StatementReach"/>), and anywhere in
+    /// the group for a clause, whose evaluating statement is not known here.</summary>
+    private CheckingReach Reach => Procedure.StatementReach.Over(State.UnitChecking.Reach);
 
     /// <summary><see cref="IPlaceFacts"/>: the place of the non-repeating sum counter whose register <paramref name="item"/>
     /// is. A register is a level-49 item with no parent (<c>ReportOperandBinder.SumFamilyOf</c>), which no
@@ -2825,7 +2829,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                     // never a backend failure and never a stored value.
                     if (ConditionOnlyPhraseOf(value) is { } only)
                         Edition.Error(DiagnosticCatalog.ValueFormatRequiresLevel88, $"{valueWhere}: {only} "
-                            + "belongs to the VALUE clause's condition-name / content-validation formats, which "
+                            + $"belongs to the VALUE clause's {Edition.Edition.Choose("condition-name format", "condition-name / content-validation formats")}, which "
                             + $"may be specified only on a level-88 entry; this entry is level {level} "
                             + $"({Edition.Edition.CiteRuleByChain("§2023:13.18.63.3 SR33",
                                 y2002: "§2002:13.16.61.2 SR25",
@@ -3337,7 +3341,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             }
             // BASED × EXTERNAL (§2023:13.16.3 SR5) is the clause-placement table's NotWith row, screened above with
             // its REDEFINES sibling; the refusal drops EXTERNAL, so `hasExternal` is false here
-            // and the two bridge mechanisms can never both claim the one BackingClrName (the former CS0102).
+            // and the two bridge mechanisms can never both claim the one BackingCellClrName.
             // A VALUE clause on a BASED entry is LEGAL (its data seeds ALLOCATE … INITIALIZED per §2023:14.9.3
             // GR7's TO-VALUE leg); without INITIALIZED the allocated content is undefined (GR8), so the
             // space-filled cell is conformant — the clause simply has no stored field to seed here.
@@ -3743,7 +3747,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         {
             // Screen and fold EVERY operand (never short-circuit): a list with two bad operands draws two
             // diagnostics, the way the Format-1 multi-operand screen already does.
-            if (RawValueOperandText(op, where) is { } raw) raws.Add(raw);
+            if (RawValueOperandText(op, where, LiteralPosition.ReportValue) is { } raw) raws.Add(raw);
             else ok = false;
         }
         return ok ? raws : null;
@@ -3760,6 +3764,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         public static readonly LiteralPosition Value = new("the VALUE operand",
             "every format of the VALUE clause writes literal-n", "§1985:VI.5.15.2", "§2023:13.18.63.2", "§2002:13.16.61.1",
             "§2014:13.18.63.1");
+        /// <summary>The literal of a report group description entry's VALUE clause, whose format COBOL-85 prints in the Report Writer module.</summary>
+        public static readonly LiteralPosition ReportValue = Value with { Cite1985 = "§1985:XIII.3.22.2" };
         // The EDITING phrase and SUPPRESS WHEN begin at 2023: their one citation is the edition where each begins.
         public static readonly LiteralPosition Editing = new("the PICTURE EDITING operand",
             "the EDITING phrase writes literal-1, literal-2 and literal-3", "§2023:13.18.40.2 Format 1", "§2023:13.18.40.2 Format 1",
@@ -3920,12 +3926,14 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         }
         if (op.nonNumericLiteral()?.figurativeConstant()?.cobolWord() is { } symWord)
         {
-            Edition.Error(DiagnosticCatalog.UndefinedReference, $"{where}: {position.Operand} "
-                + $"'ALL {symWord.GetText()}' names no symbolic character and no constant-name — symbolic-character-1 "
-                + "shall be specified in the SYMBOLIC CHARACTERS clause of the SPECIAL-NAMES paragraph ("
-                + Edition.Edition.CiteRuleFrom2002("§2002:8.3.1.2.5.2 SR4", "§2023:8.3.3.6.3 SR4", y2014: "§2014:8.3.1.2.5.2 SR4")
-                + "), and the only other word ALL may precede is a constant-name standing for literal-1 ("
-                + Edition.Edition.CiteFrom2002("§2002:13.9.2 SR2", "§2023:13.10.3 SR2", y2014: "§2014:13.10.2 SR2")
+            string noSymbol = "names no symbolic character and no constant-name — symbolic-character-1 shall be specified in the SYMBOLIC CHARACTERS clause of the "
+                + "SPECIAL-NAMES paragraph (";
+            const string orConstant = "), and the only other word ALL may precede is a constant-name standing for literal-1 (";
+            Edition.Error(DiagnosticCatalog.UndefinedReference, $"{where}: {position.Operand} 'ALL {symWord.GetText()}' " + Edition.Edition.Cite(
+                    "names no symbolic-character of the SYMBOLIC CHARACTERS clause of the SPECIAL-NAMES paragraph, the one word ALL may precede (§1985:IV.4.2.2.2.3 GR7",
+                    noSymbol + "ISO §2023:8.3.3.6.3 SR4" + orConstant + "§2023:13.10.3 SR2",
+                    y2002: noSymbol + "ISO §2002:8.3.1.2.5.2 SR4" + orConstant + "§2002:13.9.2 SR2",
+                    y2014: noSymbol + "ISO §2014:8.3.1.2.5.2 SR4" + orConstant + "§2014:13.10.2 SR2")
                 + $"), so the operand identifies no resource ({EditionInfo.Designated(Edition.Edition.Citation())}).");
             return;
         }
@@ -3955,10 +3963,13 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             string hint = Symbols.DataNames.HasBoundDataName(word)
                 ? $" ('{word}' is declared as a data item; a data item is not a literal.)" : "";
             Edition.Error(DiagnosticCatalog.UndefinedReference, $"{where}: {position.Operand} '{word}' is not a "
-                + $"literal — {position.Format(Edition.Edition)}, and the only "
-                + "words a literal position admits are a constant-name (ISO " + Edition.Edition.CiteFrom2002("§2002:13.9.2 SR2", "§2023:13.10.3 SR2", y2014: "§2014:13.10.2 SR2") + ") and a "
-                + "symbolic-character (" + Edition.Edition.CiteRuleFrom2002("§2002:8.3.1.2.5.1 Format 7", "§2023:8.3.3.6.2 Format 7", y2014: "§2014:8.3.1.2.5.1 Format 7") + "). '" + word + "' is neither, so the operand "
-                + $"identifies no resource ({Edition.Edition.Quoted()}). Check the spelling, or define the constant.{hint}");
+                + $"literal — {position.Format(Edition.Edition)}, and the only " + Edition.Edition.Cite(
+                    $"word a literal position admits is a symbolic-character (§1985:IV.4.2.2.2.3 GR7). '{word}' is not one",
+                    $"words a literal position admits are a constant-name (ISO §2023:13.10.3 SR2) and a symbolic-character (ISO §2023:8.3.3.6.2 Format 7). '{word}' is neither",
+                    y2002: $"words a literal position admits are a constant-name (ISO §2002:13.9.2 SR2) and a symbolic-character (ISO §2002:8.3.1.2.5.1 Format 7). '{word}' is neither",
+                    y2014: $"words a literal position admits are a constant-name (ISO §2014:13.10.2 SR2) and a symbolic-character (ISO §2014:8.3.1.2.5.1 Format 7). '{word}' is neither")
+                + ", so the operand "
+                + $"identifies no resource ({Edition.Edition.Quoted()}). Check the spelling{Edition.Edition.Choose("", ", or define the constant")}.{hint}");
             return;
         }
         Edition.Error(DiagnosticCatalog.ValueOperandNotALiteral, $"{where}: {position.Operand} "

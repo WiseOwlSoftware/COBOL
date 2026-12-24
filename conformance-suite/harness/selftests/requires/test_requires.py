@@ -192,7 +192,16 @@ def case_05_each_annex_item_of_each_edition_states_the_element(expect):
     for name, at in T.ANNEX.items():
         for edition, where in at.items():
             m = re.fullmatch(r"(?:A\.3|B\.3|p\.XVII-9[45]) item (\d+)", where)
-            if name.startswith("A.3-"):
+            if name in T.ASSUMED:
+                clause, n = re.fullmatch(r"(.*) item (\d+)", where).groups()
+                lists = {"85": r"(?ms)^## 2\. <u>IMPLEMENTOR.*?^## 3\. ", "2002": r"(?ms)^#### B\.1 .*?^#### B\.2 ",
+                         "2014": r"(?ms)^#### A\.1 .*?^#### A\.2 ", "2023": r"(?ms)^### A\.1 .*?^### A\.2 "}
+                found = re.search(lists[edition], specs[edition])
+                lead = rf"^\({n}\) " if edition == "85" else rf"^{n}\\\) "
+                text = re.search(rf"(?m){lead}(.*)$", found.group(0)) if found else None
+                if text is None or not re.search("record structure", text.group(1), re.I) or "report file" not in text.group(1).lower():
+                    wrong.append((name, edition, where))
+            elif name.startswith("A.3-"):
                 if not m or not words(item(edition, m.group(1))) & words(item("2023", name[4:])):
                     wrong.append((name, edition, where))
             elif re.fullmatch(r"A\.4\.\d+", where):
@@ -207,7 +216,9 @@ def case_05_each_annex_item_of_each_edition_states_the_element(expect):
                  {e: set(T.older_names(e)) ^ listed[e] for e in ("2002", "2014")}, {"2002": set(), "2014": set()})
     expect.equal("an item 2023 does not list is named by a construct row the tool finds",
                  {n for at in T.OLDER_ONLY.values() for n in at.values()} - set(T.CONSTRUCTS), set())
-    expect.equal("the names are those the 2023 annexes give", set(T.ANNEX), set(generate.annex_names(specs["2023"])))
+    expect.equal("the names are those the 2023 annexes give", set(T.ANNEX) - set(T.ASSUMED), set(generate.annex_names(specs["2023"])))
+    expect.equal("each assumed form has its item in every edition", {n: sorted(T.ANNEX[n], key=int) for n in T.ASSUMED},
+                 dict.fromkeys(T.ASSUMED, ["85", "2002", "2014", "2023"]))
     expect.equal("each construct row the tool finds records its editions, and each such row is found",
                  set(T.CONSTRUCTS), set(OPTIONAL))
 
@@ -215,6 +226,7 @@ def case_05_each_annex_item_of_each_edition_states_the_element(expect):
 def case_06_the_tests_read_are_those_of_cases_at_their_editions(expect):
     def case(id, accept, tree="cases", requires=(), at=None):
         return SimpleNamespace(test_id=id, accept=tuple(accept), tree=tree, requires=tuple(requires), path=f"{tree}/F/{id}.cob",
+                               output_file=None,
                                flag=None if at is None else SimpleNamespace(at=tuple(at)), defined=frozenset(), stream=_stream("RESUME AT NEXT STATEMENT."))
     cases = [case("a", ["2002", "2023"]), case("b", [], at=["2014"]), case("c", ["2002"]), case("d", ["2023"], tree="wiseowl"),
              case("e", ["2023"], requires=["A.4.12"])]
@@ -252,6 +264,7 @@ def case_07_the_conditions_whose_detection_a_program_asks_for(expect):
 def case_08_a_cleared_test_names_the_detection_or_is_listed_with_the_reason(expect):
     def case(id, accept, portable=True, tree="cases", requires=(), code=">>TURN EC-SIZE CHECKING ON\nCONTINUE."):
         return SimpleNamespace(test_id=id, accept=tuple(accept), portable=portable, tree=tree, requires=tuple(requires), flag=None,
+                               output_file=None,
                                defined=frozenset(), path=f"{tree}/F/{id}.cob", stream=_stream(code))
 
     def problems(cases, listed=()):
@@ -281,6 +294,68 @@ def case_09_the_list_of_the_tests_that_need_no_detection(expect):
         except ValueError as e:
             twice = "twice" in str(e)
         expect.equal("a test listed twice is refused", twice, True)
+
+
+def case_10_the_screen_format_of_accept_or_display_chooses_the_comparison(expect):
+    screen = "DATA DIVISION. WORKING-STORAGE SECTION. 01 W PIC X. SCREEN SECTION. 01 S-A. 05 S-B LINE 1 COL 1 TO W. PROCEDURE DIVISION. "
+    expect.equal("a DISPLAY or an ACCEPT of a name of the SCREEN SECTION is compared by result lines, a subordinate name's too",
+                 [T.comparison(_stream(screen + st)) for st in ("DISPLAY S-A.", "ACCEPT S-A.", "MOVE 1 TO W ACCEPT S-B AT LINE 3.")],
+                 [T.RESULT_LINES] * 3)
+    expect.equal("a program with a SCREEN SECTION that shows no screen, and one with none, are compared exactly",
+                 [T.comparison(_stream(code)) for code in (screen + 'DISPLAY W. DISPLAY "S-A".', screen + "ACCEPT W FROM DATE.",
+                                                           "DATA DIVISION. WORKING-STORAGE SECTION. 01 S-A PIC X. PROCEDURE DIVISION. DISPLAY S-A.")],
+                 [T.EXACT] * 3)
+    expect.equal("a contained program's screen is read after its containing program's procedure division",
+                 T.comparison(_stream("PROCEDURE DIVISION. DISPLAY W. IDENTIFICATION DIVISION. PROGRAM-ID. I. DATA DIVISION. SCREEN SECTION. "
+                                      "01 S-I. 05 LINE 1 VALUE SPACE. PROCEDURE DIVISION. DISPLAY S-I. END PROGRAM I.")), T.RESULT_LINES)
+
+
+def _file(name: str, external: str, clause: str = "") -> tuple[str, str]:
+    return f"SELECT {name} ASSIGN TO {external}. ", f"FD {name}{clause}. " + ("" if "REPORT" in clause else f"01 {name}-R PIC X. ")
+
+
+def _program(*files: tuple[str, str], code: str = "") -> str:
+    return ("IDENTIFICATION DIVISION. PROGRAM-ID. P. ENVIRONMENT DIVISION. INPUT-OUTPUT SECTION. FILE-CONTROL. " + "".join(s for s, _ in files)
+            + "DATA DIVISION. FILE SECTION. " + "".join(d for _, d in files) + "PROCEDURE DIVISION. P1. " + code)
+
+
+def case_11_a_report_file_read_back_assumes_its_record_structure(expect):
+    """§2023:13.4.5.4 GR4, §2014:13.4.4.3 GR4, §2002:13.3.4.3 GR4, §1985:XIII.3.2.4 GR2: the implementor defines it."""
+    report = _file("PRT", '"r.txt"', " REPORT IS R")
+    back, other = _file("CHK", '"R.TXT"'), _file("CHK", '"s.txt"')
+
+    def assumed(*programs, compared=None):
+        return T.READ_BACK in T.needs(_stream(" ".join(programs)), "85", OPTIONAL, frozenset(), compared)
+
+    expect.equal("the physical file of a report file opened INPUT or I-O under another file description entry, also after an OUTPUT phrase",
+                 [assumed(_program(report, back, code=c)) for c in ("OPEN INPUT CHK.", "OPEN I-O CHK.", "OPEN OUTPUT Q INPUT Z CHK.")], [True] * 3)
+    expect.equal("not when that entry is another physical file's, a report file's too, or is only written",
+                 [assumed(_program(report, other, code="OPEN INPUT CHK.")),
+                  assumed(_program(report, _file("CHK", '"r.txt"', " REPORTS ARE S"), code="OPEN INPUT CHK.")),
+                  assumed(_program(report, back, code="OPEN INPUT Z OUTPUT CHK.")), assumed(_program(report, back, code="CLOSE CHK."))],
+                 [False] * 4)
+    expect.equal("the USING phrase of SORT or MERGE reads it; the GIVING phrase writes it",
+                 [assumed(_program(report, back, code=c)) for c in ("SORT S ASCENDING KEY K USING CHK GIVING Z.", "MERGE S KEY K USING Z CHK GIVING Q.",
+                                                                    "SORT S ASCENDING KEY K USING Z GIVING CHK.")], [True, True, False])
+    expect.equal("a second program of the compilation group reads it, each file-name of its own program",
+                 [assumed(_program(report), _program(_file("PRT", '"r.txt"'), code="OPEN INPUT PRT.")),
+                  assumed(_program(report), _program(_file("PRT", '"s.txt"'), code="OPEN INPUT PRT."))], [True, False])
+    by_item = "SELECT CHK ASSIGN USING N. ", "FD CHK. 01 C PIC X. "
+    expect.equal("ASSIGN USING names it by the literals the program gives the data item",
+                 [assumed(_program(report, by_item, code=c)) for c in ('MOVE "r.txt" TO N. OPEN INPUT CHK.', 'MOVE "s.txt" TO N. OPEN INPUT CHK.')]
+                 + [assumed(_program(report, by_item, code="OPEN INPUT CHK.").replace("PROCEDURE", 'WORKING-STORAGE SECTION. 01 N PIC X(9) VALUE "r.txt". PROCEDURE', 1))],
+                 [True, False, True])
+    expect.equal("the harness reads it where the test declares it as its output file",
+                 [assumed(_program(report), compared=f) for f in ("R.TXT", "s.txt", None)], [True, False, False])
+    expect.equal("at every edition, before the other elements", [T.needs(_stream(_program(report, back, code="OPEN INPUT CHK.")), e, OPTIONAL)
+                                                                for e in ("85", "2002", "2014", "2023")],
+                 [["A.1-159", "A.4.11"], ["A.1-159"], ["A.1-159", "A.4.11"], ["A.1-159", "A.4.11"]])
+    expect.equal("the form feed of a page is the author's to state, and stands after it",
+                 T.with_requires("*> requires: [A.4.11, A.1-159-page]\n*> source-format: free\n", ["A.1-159"]).split("\n")[0],
+                 "*> requires: [A.1-159, A.1-159-page, A.4.11]")
+    case = SimpleNamespace(test_id="a", accept=("85",), tree="cases", requires=("A.4.11",), path="cases/F/a.cob", flag=None, defined=frozenset(),
+                           stream=_stream(_program(report)), output_file=("r.txt", "a.exp"))
+    expect.equal("a test that declares it as its output file and does not state the assumption", T.omitted(case, OPTIONAL), ["A.1-159"])
 
 
 if __name__ == "__main__":

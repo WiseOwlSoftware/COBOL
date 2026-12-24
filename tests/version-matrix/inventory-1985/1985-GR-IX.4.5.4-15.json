@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-IX.4.5.4-15",
  "rule-digest": "70294bba6090",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindRead; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#ReadRandom; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Read; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#SelectSequentialSlot; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#SelectSequentialRecord; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#SequentialReadGuard; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindRead; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#GateStatement; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#ReadSequential; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Start; src/WiseOwl.Cobol.Runtime/Control/DialectBehavior.cs#IsActive; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Edition; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Resolve; src/WiseOwl.Cobol.Runtime/IO/KeyedStore.cs; src/WiseOwl.Cobol.Lowering/Verbs/IoStatusClass.cs#IoStatusClass; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#Registration",
  "test-ref": "conformance:cases/IX.4.5@1985-READ-STATEMENT/g85_bf29_05",
+ "notes": "§1985:IX.4.5.4 GR15: READ KEY alternate makes it the key of reference and READ NEXT continues on it. The code location is that of the linked rule (GR-14.9.30.4-30, GR-14.9.30.4-21).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

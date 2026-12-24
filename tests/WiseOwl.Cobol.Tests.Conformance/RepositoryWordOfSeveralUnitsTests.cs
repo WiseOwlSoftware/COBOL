@@ -286,4 +286,37 @@ public sealed class RepositoryWordOfSeveralUnitsTests
         string client = Client($"{kind} WSUP", kind == "INTERFACE" ? "CONTINUE" : Use(kind), kind == "INTERFACE" ? "WSUP" : null);
         Assert.Contains("COBOL1794", Assert.Single(Compile(edition, definition + client).Errors), StringComparison.Ordinal);
     }
+
+    public static IEnumerable<object[]> ProgramsOwnBase() => AtEachEdition(
+        ["BASE", null!, false], ["BASE", null!, true], ["BASE", "WSUA", false], ["BASE", "WSUA", true], ["WSUP", "BASE", false], ["WSUP", "BASE", true]);
+
+    /// <summary>GR6 leaves the choice to the implementor, whose choice is D-R3's: a class of the program that is externalized BASE, or that declares
+    /// the word, is what CLASS BASE names, in the group and in the repository alike, and the standard class (§2023:16.1) when there is none. The
+    /// method is the program's alone, so the standard class would be refused it.</summary>
+    [Theory]
+    [MemberData(nameof(ProgramsOwnBase))]
+    public void AStandardName_IsTheProgramsDefinitionFirst(string word, string? externalized, bool inRepository, int edition)
+    {
+        // The class inherits nothing, so its own REPOSITORY paragraph names no other class BASE.
+        string definition = Class(word, externalized).Replace(" INHERITS FROM BASE", "", StringComparison.Ordinal)
+            .Replace("ENVIRONMENT DIVISION.\nCONFIGURATION SECTION.\nREPOSITORY.\n    CLASS BASE.\n", "", StringComparison.Ordinal);
+        Assert.DoesNotContain("REPOSITORY", definition, StringComparison.Ordinal);
+        string client = Client("CLASS BASE", "INVOKE BASE \"SAY\"");
+        var result = inRepository ? Compile(edition, client, definition) : Compile(edition, definition + client);
+        Assert.True(result.Success, string.Join("\n", result.Errors));
+        Assert.Contains(Compile(edition, client).Errors, e => e.Contains("BASE", StringComparison.Ordinal));
+    }
+
+    public static IEnumerable<object[]> ProgramsOwnBaseInterface() => AtEachEdition([false], [true]);
+
+    [Theory]   // GR9: the interface twin. Of the program's interface BaseInterface, a class that implements it owes the method SAY.
+    [MemberData(nameof(ProgramsOwnBaseInterface))]
+    public void AStandardInterfaceName_IsTheProgramsDefinitionFirst(bool inRepository, int edition)
+    {
+        string definition = Interface("BaseInterface", "WSUA");
+        string client = Client("INTERFACE BaseInterface", "INVOKE O \"SAY\"", "BaseInterface");
+        var result = inRepository ? Compile(edition, client, definition) : Compile(edition, definition + client);
+        Assert.True(result.Success, string.Join("\n", result.Errors));
+        Assert.False(Compile(edition, client).Success);
+    }
 }

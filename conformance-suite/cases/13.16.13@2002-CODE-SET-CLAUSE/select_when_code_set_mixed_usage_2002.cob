@@ -5,7 +5,6 @@
 *> constructs: [select-when-clause-2002]
 *> requires: [A.3-27]
 *> source-format: free
-*> portable: unverified
 *>---
 *> ISO/IEC 1989:2023 13.18.13.3 SR3 (ISO/IEC 1989:2002 13.16.13.2 SR3): "If there are record description entries associated with the file and no SELECT
 *> WHEN clauses are specified, either alphabet-name-1 or alphabet-name-2 may be specified, but not both; and: a) if alphabet-name-1 is specified,

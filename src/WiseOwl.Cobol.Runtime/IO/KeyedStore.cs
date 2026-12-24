@@ -67,6 +67,7 @@ internal closed class KeyedStore
     public StoreStatus Open(bool writable, bool coherent, FixedFileAttributes attributes, IKeyOrder holdingsOrder)
     {
         _coherent = coherent;
+        OpenedAnOlderState = false;
         if (File is { } live && (!writable || (live.Writable && !_fenceOwed))) return StoreStatus.Ok;
         if (File is null && _medium.Length == 0) return writable ? Create(attributes, coherent, holdingsOrder) : StoreStatus.Ok;
         return Adopt(writable, holdingsOrder);
@@ -80,8 +81,13 @@ internal closed class KeyedStore
         if (status != StoreStatus.Ok) return status;
         File = opened;
         _fenceOwed = false;
+        OpenedAnOlderState = opened!.Adoption is { WorkSlot: WorkSlotClass.Descendant, WorkAdopted: false };
         return status;
     }
+
+    /// <summary>Whether the last <see cref="Open"/> read the file and gave up its last statements, whose pages did not verify (R6 step 3's rejected
+    /// DESCENDANT): the connector's to report (<see cref="LostRecords.ReportOlderState"/>).</summary>
+    internal bool OpenedAnOlderState { get; private set; }
 
     /// <summary>⛔ A STORE THAT HOLDS A STANDING TRANSACTION AND NO FILE, THROUGH A WRITABLE HANDLE, ADOPTS ITS FILE AGAIN BEFORE THE
     /// COMMIT OR THE ROLLBACK REACHES IT (§2023:14.9.7.4 GR3, §2023:14.9.36.4 GR3): a re-OPEN that gave the kept handle back

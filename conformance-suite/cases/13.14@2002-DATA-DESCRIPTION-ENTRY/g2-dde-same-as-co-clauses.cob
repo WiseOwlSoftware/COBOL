@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.14.2 SR12 - "The SAME AS clause shall not be
       *> specified in the same data description entry with any clauses
@@ -23,6 +22,7 @@
        01  WG IS GLOBAL SAME AS WT.
        01  WX IS EXTERNAL SAME AS WT.
        01  L PIC 99.
+       01  L-E PIC Z9.
        COMMUNICATION SECTION.
        CD  CDOUT FOR OUTPUT
            DESTINATION COUNT IS DC
@@ -38,7 +38,8 @@
            MOVE "EF" TO B2(1)
            MOVE "GHIJ" TO B2(2)
            MOVE FUNCTION LENGTH(CDREC) TO L
-           DISPLAY "CDREC=[" CDREC "] LEN=" L
+           MOVE L TO L-E
+           DISPLAY "CDREC=[" CDREC "] LEN=" L-E
            MOVE "KL" TO WG
            MOVE "MN" TO WX
            DISPLAY "WG=[" WG "] WX=[" WX "]"

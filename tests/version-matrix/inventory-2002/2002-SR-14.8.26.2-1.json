@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-14.8.26.2-1",
  "rule-digest": "c745d4b6e59a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckOpenModeForFile; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindOpen",
  "test-ref": "conformance:cases/14.9.27-OPEN/pb318-open-report-file-input",
+ "notes": "§2002:14.8.26.2 SR1 \"The OPEN statement for a report file shall not contain the INPUT phrase or the I-O ...\" Observed at 2002: INPUT and I-O of a report file are refused COBOL2371; OUTPUT and EXTEND compile. Link right: SR-14.9.27.3-1 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

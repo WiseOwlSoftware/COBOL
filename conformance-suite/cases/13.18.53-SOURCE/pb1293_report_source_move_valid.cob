@@ -2,7 +2,7 @@
 *> id: pb1293_report_source_move_valid
 *> rules: [SR-13.18.53.3-2]
 *> accept: {from: 2023}
-*> requires: [A.4.11]
+*> requires: [A.1-159, A.4.11]
 *> source-format: free
 *>---
       *> kb/Work PB1293 - ISO 13.18.53.3 SR2 and 13.18.53.4 GR1: a SOURCE clause identifier-1 (without ROUNDED) is the sending operand of an implicit MOVE to the

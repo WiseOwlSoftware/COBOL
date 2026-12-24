@@ -2,6 +2,7 @@
 *> id: pb1509_sum_counter_wide_native
 *> rules: [GR-11.9.5.2-1]
 *> accept: [2002]
+*> requires: [A.1-159]
 *> source-format: free
 *> portable: unverified
 *>---

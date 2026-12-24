@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-13.16.37.2-2",
  "rule-digest": "91c585bac0ca",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportPageClause",
  "test-ref": "conformance:cases/13.18.14-COLUMN/pb1059_page_width_only",
+ "notes": "§2002:13.16.37.2 SR2: \"Either integer-1 or integer-2 or both shall be specified.\" Observed: 8 legal form(s) accepted (page2, page3, page4, page5, page6, page7, page11, page13), 8 illegal form(s) refused (page0, page1, page8, page9, page10, page12, page14, page15; COBOL0001, COBOL0307, COBOL2386, COBOL2744, COBOL5506).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

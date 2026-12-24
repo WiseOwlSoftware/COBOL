@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VII.4.5.4-6",
  "rule-digest": "b12994dc235e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#OverwriteInPlace; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#Rewrite; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Rewrite",
  "test-ref": "conformance:cases/14.9.35-REWRITE/l1c25_rewrite_position_unaffected",
+ "notes": "§1985:VII.4.5.4 GR6: the READ after REWRITE gives the next record. The code location is that of the linked rule (GR-14.9.35.4-13).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

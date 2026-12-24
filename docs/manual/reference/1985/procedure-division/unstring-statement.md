@@ -268,7 +268,7 @@ NO OVERFLOW
 ## Proven by
 
 <!-- generated:proven-by -->
-14 conformance-suite test(s) name a rule of this entry in their header:
+20 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.48-UNSTRING/l1c35_unstring_multichar_delimiter`
 - `conformance-suite/cases/14.9.48-UNSTRING/l1c35_unstring_receiving_operands`
@@ -284,4 +284,10 @@ NO OVERFLOW
 - `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/g85_f14_05`
 - `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/pb5816_unstring_zero_length_sender_overflow`
 - `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/pb7030_unstring_forms_85`
+- `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/r85-unstring-count-not-integer`
+- `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/r85-unstring-count-scaled`
+- `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/r85-unstring-delimited-by-a-numeric-literal`
+- `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/r85-unstring-delimited-by-all-figurative`
+- `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/r85-unstring-tallying-not-integer`
+- `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/r85-unstring-tallying-scaled`
 <!-- /generated:proven-by -->

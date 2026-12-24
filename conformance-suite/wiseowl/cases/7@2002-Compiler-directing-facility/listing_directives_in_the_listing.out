@@ -1,0 +1,7 @@
+          01 M-ONE PIC X.
+ >        >>LISTING OFF
+ >        >>LISTING ON
+          01 M-THREE PIC X.
+NEW PAGE
+ >        >>PAGE
+          01 M-FOUR PIC X.

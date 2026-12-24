@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-13.12.3-1",
  "rule-digest": "50924f39dcbd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportDescriptionBinder.cs#BindReportDescriptionClauses; src/WiseOwl.Cobol.Compiler/Binding/NameTables/ReportNames.cs#InheritReport",
  "test-ref": "conformance:cases/13.14-Report-description/l1c27_global_report_counters",
+ "notes": "§2002:13.12.3 GR1: \"If GLOBAL is specified, report-name-1 and all its constituent report groups, its PAGE-COUNTER and LINE-COUNTER, and ...\" Observed: In a contained program GENERATE, LINE-COUNTER, PAGE-COUNTER (also as a receiver) and a sum counter of a GLOBAL report were used and changed; without GLOBAL on the RD the same references are refused (COBOL1757, COBOL2729).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

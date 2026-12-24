@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-8.3.1.2.1.2-4",
  "rule-digest": "ed07ccef90ab",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#STR_BODY",
  "test-ref": "conformance:cases/8.3.3.2-Alphanumeric-literals/l1c01_alnum_literal_characters",
+ "notes": "§2002:8.3.1.2.1.2 SR4: \"The two contiguous quotation symbols used to represent a single quotation symbol character shall be in the same coded character set representation as the opening quotation symbol\". Observed at --std 2002: literals with doubled quotation symbols and the figurative constants give the derived lengths and contents. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (SR-8.3.3.2.3-4).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.8.37.3-18",
  "rule-digest": "56f5d0cfd0cd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#StartFirstLast; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#StartSucceeded; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindStart; src/WiseOwl.Cobol.Runtime/IO/KeyedStore.cs#Edge; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitStart",
  "test-ref": "conformance:cases/14.9.41-START/pb356_start_first_last_indexed",
+ "notes": "§2002:14.8.37.3 GR18 \"If FIRST is specified, the file position indicator is set to the value of the primary ...\" Observed at 2002: START FIRST while the alternate key was the key of reference went back to the lowest prime key; empty file '23'. Link right: GR-14.9.41.4-18 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

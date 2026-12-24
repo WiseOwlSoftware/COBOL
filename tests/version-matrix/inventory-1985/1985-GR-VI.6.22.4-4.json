@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.22.4-4",
  "rule-digest": "820567ae8e58",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SearchBinder.cs#BindSearchAll",
  "test-ref": "conformance:cases/VI.6.22@1985-SEARCH-STATEMENT/g85_bf15_05",
+ "notes": "§1985:VI.6.22.4 GR4: SEARCH ALL ignores the initial index and finds the element or takes AT END; ascending, descending and compound keys.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

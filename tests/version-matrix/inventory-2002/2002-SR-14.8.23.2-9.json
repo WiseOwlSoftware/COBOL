@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-14.8.23.2-9",
  "rule-digest": "1a8a5fcba024",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#ResolveFile; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#SortMapIoFiles",
  "test-ref": "conformance:cases/13.4.5-File-description/pb1171-sort-merge-report-file",
+ "notes": "§2002:14.8.23.2 SR9 \"File-name-2, file-name-3, and file-name-4 shall be described in a file description entry that is not for ...\" Observed at 2002: an SD or a report file in USING or GIVING is refused. Link right: SR-14.9.24.3-9 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

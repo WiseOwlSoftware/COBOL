@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.8.29.3-10",
  "rule-digest": "7fc0689f69d1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ReleasePriorRecordLocks; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ApplyPostReadLockActions; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ReadSetsRecordLock; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#LocksEffective; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ReadShared; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ReadKeyedShared",
  "test-ref": "conformance:cases/12.4.5.9-LOCK-MODE/pb338_read_releases_prior_lock",
+ "notes": "§2002:14.8.29.3 GR10 \"If record locks are in effect, the following actions take place: a) If single record locking ...\" Observed at 2002: single locking released the prior lock at each READ (at end and IGNORING LOCK too), multiple kept them until NO LOCK, automatic locked, manual locked only WITH LOCK. Link right: GR-14.9.30.4-11 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

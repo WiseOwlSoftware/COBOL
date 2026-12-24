@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-11.5.2-2",
  "rule-digest": "96959660dd15",
- "test-ref": "conformance:cases/11.6-INTERFACE-ID/l1c15-interface-inherits-not-in-repository",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoNameResolution.cs#Resolve; src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#Build",
+ "test-ref": "conformance:cases/11.6-INTERFACE-ID/l1c15-interface-inherits-not-in-repository; conformance:cases/11.5@2002-INTERFACE-ID-PARAGRAPH/2002-SR-11_5_2-2",
+ "notes": "§2002:11.5.2 SR2: \"Interface-name-2 shall be the name of an interface specified in the REPOSITORY paragraph of this source element\". Observed at --std 2002: refused with COBOL0840, declared interfaces are inherited. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (SR-11.6.3-2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

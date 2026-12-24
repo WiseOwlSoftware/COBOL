@@ -67,11 +67,21 @@ internal static class OoClassTableBuilder
             using var _ = edition.At(phrase);
             // No DATA DIVISION is bound yet, so a constant-name operand (§2023:13.10.3 SR2) is read off the parse tree:
             // a METHOD-ID's from its own and its object's or factory's entries (§2023:11.7.4 GR5).
-            return ExternalizedName.Screen(phrase, k => PreBindConstants.Identify(k, variables), edition,
+            string? formed = ExternalizedName.Screen(phrase, k => PreBindConstants.Identify(k, variables), edition,
                        DiagnosticCatalog.ExternalizedNameLiteral,
                        $"{kind} '{declared}' AS {ExternalizedName.Written(phrase)}", "literal-1", rule,
-                       LiteralEnvironment.Unscoped)
-                   ?? declared;
+                       LiteralEnvironment.Unscoped);
+            // The implementor's formation rule (§2023:8.3.2.2): the standard class's own identities are no program's (DOC-A.1-68).
+            if (kind is "CLASS-ID" or "INTERFACE-ID"
+                && formed?.StartsWith(OoStandardClasses.ReservedIdentityPrefix, StringComparison.OrdinalIgnoreCase) is true)
+            {
+                edition.Error(DiagnosticCatalog.ExternalizedNameLiteral,
+                    $"{kind} '{declared}' AS {ExternalizedName.Written(phrase)}: an externalized name that begins with "
+                    + $"\"{OoStandardClasses.ReservedIdentityPrefix}\" names the standard class {OoStandardClasses.BaseName} or one of its "
+                    + $"interfaces ({edition.Edition.CiteRuleFrom2002("§2002:8.3.1.1.1", "§2023:8.3.2.2", y2014: "§2014:8.3.1.1.1")})");
+                return declared;
+            }
+            return formed ?? declared;
         }
 
         // ── INTERFACES first (§2023:11.6) — classes' IMPLEMENTS then resolve regardless of source order ──
@@ -551,10 +561,10 @@ internal static class OoClassTableBuilder
         // class", R3): a module compiled later may carry it as a copy on a lineage this compilation cannot see, and an object of that
         // subclass is an object of it (§2002:9.3.9) whose emitted type does not derive from its own. So every class this group
         // defines that is not FINAL (§2023:11.3.4 GR3: a FINAL class "shall not be the superclass for any other class") is carried.
-        // An expansion keeps its class type: it is referenced across assemblies by its placement, which names its class.
-        if (!expansionAssembly)
-            foreach (var sym in table.Classes.Where(c => c.Origin is OoSymbolOrigin.Source && !c.IsFinal && sources.ExpansionOf(c) is null))
-                sym.IsCarried = true;
+        // An expansion is one of them wherever it is placed: it is "treated in all respects the same as if it were a class that is not a
+        // parameterized class" (§2023:9.3.12), a superclass among several included.
+        foreach (var sym in table.Classes.Where(c => c.Origin is OoSymbolOrigin.Source && !c.IsFinal))
+            sym.IsCarried = true;
 
         // The PARAMETERIZED class definitions. OoExpansion keeps each out of the table — it is a
         // skeleton, and its expansions are the classes — but it is a class definition all the same, and §2023:11.3.3's rules

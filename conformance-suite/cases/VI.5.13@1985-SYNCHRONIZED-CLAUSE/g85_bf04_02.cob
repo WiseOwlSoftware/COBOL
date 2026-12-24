@@ -53,7 +53,6 @@
        01 W-OCC PIC 9(4).
        01  IX-E PIC X.
        01  W-NUM-E PIC +9999.
-       01  W-OCC-E PIC ZZZ9.
        01  W-LEN-E PIC ZZZ9.
        PROCEDURE DIVISION.
        P1.
@@ -77,22 +76,25 @@
            DISPLAY "T3P=" T3P.
            COMPUTE W-OCC = FUNCTION LENGTH (T1E (2)).
            COMPUTE W-LEN = FUNCTION LENGTH (T1).
-           MOVE W-OCC TO W-OCC-E
-           MOVE W-LEN TO W-LEN-E
-           DISPLAY "OCC=" W-OCC-E " TAB=" W-LEN-E.
            IF W-LEN = 3 * W-OCC
                DISPLAY "PEROCC=YES"
            ELSE
                DISPLAY "PEROCC=NO"
            END-IF.
-           COMPUTE W-LEN = FUNCTION LENGTH (T3).
-           MOVE W-LEN TO W-LEN-E
-           DISPLAY "T3LEN=" W-LEN-E.
+           IF FUNCTION LENGTH (T3) < FUNCTION LENGTH (T3P)
+               + 3 * FUNCTION LENGTH (T3E (1))
+               DISPLAY "T3=SHORT"
+           ELSE
+               DISPLAY "T3=HOLDS ITS ITEMS"
+           END-IF.
            COMPUTE W-LEN = FUNCTION LENGTH (D1).
            MOVE W-LEN TO W-LEN-E
            DISPLAY "D1LEN=" W-LEN-E.
            DISPLAY "D1=" D1.
-           COMPUTE W-LEN = FUNCTION LENGTH (B1).
-           MOVE W-LEN TO W-LEN-E
-           DISPLAY "B1LEN=" W-LEN-E.
+           IF FUNCTION LENGTH (B1) < FUNCTION LENGTH (B1A)
+               + FUNCTION LENGTH (B1B) + FUNCTION LENGTH (B1C)
+               DISPLAY "B1=SHORT"
+           ELSE
+               DISPLAY "B1=HOLDS ITS ITEMS"
+           END-IF.
            STOP RUN.

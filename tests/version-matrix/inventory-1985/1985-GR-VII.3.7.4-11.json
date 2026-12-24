@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VII.3.7.4-11",
  "rule-digest": "72a5c1831489",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ExternalTable.cs#Describe; src/WiseOwl.Cobol.Compiler/Binding/ExternalFileConnectorRules.cs#Check; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindFileSection; src/WiseOwl.Cobol.Compiler/Binding/FileDescriptionIdentity.cs#LaterRules; src/WiseOwl.Cobol.Compiler/Binding/ExternalFileConnectorRules.cs#CheckRecordSizes",
  "test-ref": "conformance:cases/VII.3.7@1985-LINAGE-CLAUSE/g85_bf22_05",
+ "notes": "§1985:VII.3.7.4 GR11: external descriptions with LINAGE in one only, or with other values, refused (COBOL6847); equal ones accepted. The code location is that of the linked rule (GR-13.4.5.4-2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

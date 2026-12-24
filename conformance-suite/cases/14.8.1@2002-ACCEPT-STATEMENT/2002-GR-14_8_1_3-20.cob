@@ -1,42 +1,84 @@
-      *>--- conformance-case
-      *> id: 2002-GR-14_8_1_3-20
-      *> rules: [2002-GR-14.8.1.3-20]
-      *> accept: [2002]
-      *> requires: [A.4.2]
-      *> source-format: fixed
-      *>---
-      *> §2002:14.8.1.3 GR20 (ACCEPT statement). An output test: the
-      *> program must translate and run at 2002 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by the review pass of the suite-2002 stage
-      *> 1 (kb/Work PB7257), its verdict on the earlier test
-      *> IMPLEMENTOR: GR20: entered data shall be consistent with the
-      *> PICTURE clause; NUMVAL/NUMVAL-C acceptability. The test never
-      *> executes ACCEPT, so its output comes only from NUMVAL and
-      *> NUMVAL-C; what the text leaves to the implementor, which this
-      *> test does not show: "It is implementor-defined when the entered
-      *> data is verified. It is implementor-defined whether
-      *> inconsistent data causes the EC-DATA-INCOMPATIBLE exception
-      *> condition to exist or whether the system indicates an error"
-      *> until consistent data. Screen ACCEPT also needs operator input
-      *> (WiseOwl COBOL's determination: docs/CONFORMANCE.md row
-      *> 2002-DOC-B.3-1); by scripts/spec/place_witnesses.py (kb/Work
-      *> PB4995).
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. GR20ACC.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01 WS-FLAG    PIC 9 VALUE 0.
-       01 WS-NUM     PIC 9(3)V99 VALUE ZERO.
-       01 WS-ED      PIC ZZ9.99 VALUE ZERO.
-       SCREEN SECTION.
-       01 S-FORM.
-          05 LINE 1 COLUMN 1 PIC 9(3)V99 USING WS-NUM.
-          05 LINE 2 COLUMN 1 PIC ZZ9.99 USING WS-ED.
-       PROCEDURE DIVISION.
-       MAIN-PARA.
-           IF WS-FLAG = 1
-               ACCEPT S-FORM
-           END-IF
-           DISPLAY "ACCEPTED"
-           STOP RUN.
+*>--- conformance-case
+*> id: 2002-GR-14_8_1_3-20
+*> rules: [2002-GR-14.8.1.3-20, 2014-GR-14.9.1.3-20, GR-14.9.1.4-20]
+*> accept: {from: 2002}
+*> requires: [A.4.2]
+*> stdin: 2002-GR-14_8_1_3-20.in
+*> source-format: free
+*>---
+*> §2002:14.8.1.3 GR20: "Data entered by the terminal operator in the current screen item shall be consistent with
+*> the PICTURE clause of that item. If the screen item is numeric, the entered data shall be acceptable as an
+*> argument to the NUMVAL function. If the screen item is numeric-edited, the entered data shall be acceptable as an
+*> argument to the NUMVAL-C function." The items start as zeros, spaces and $00.0. The operator keys 123 and ABC in
+*> one ACCEPT and $12.5 in the next, where the cursor starts at the first character of the item (GR18a); each keyed
+*> character is "assigned to the current screen item" (§2002:9.2.6 p1), so the keyed data fills each item. After each
+*> key the content of the item is consistent, so the time of the verification, which is the implementor's, changes
+*> nothing: both ACCEPT statements are successful and the fields get 123, ABC and 12.5. A compiler that judges the
+*> numeric-edited item as NUMVAL does refuses the currency sign. What follows inconsistent data is the implementor's
+*> and is not shown. The standard input holds the keys of the operator; a line end is the enter key.
+*> The later texts have the same rule: §2014:14.9.1.3 GR20, §2023:14.9.1.4 GR20.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. CONSDATA.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+SPECIAL-NAMES.
+    CRT STATUS IS WS-CRT.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01  WS-CRT PIC X(4) VALUE "????".
+01  WS-N PIC 9(3) VALUE 777.
+01  WS-A PIC X(3) VALUE "???".
+01  WS-E PIC 99V9 VALUE 0.
+01  E-N PIC 999.
+01  E-E PIC 99.9.
+01  R1 PIC X(4) VALUE "NONE".
+01  R2 PIC X(4) VALUE "NONE".
+01  WS-CRT-1 PIC X(4) VALUE "????".
+01  RESULT-LINE PIC X(60).
+01  RESULT-GAP PIC X(60) VALUE ALL "*".
+SCREEN SECTION.
+01  S1.
+    05  LINE 1 COLUMN 1 PIC 9(3) TO WS-N AUTO.
+    05  LINE 2 COLUMN 1 PIC A(3) TO WS-A.
+01  S2.
+    05  LINE 3 COLUMN 1 PIC $99.9 USING WS-E.
+PROCEDURE DIVISION.
+MAIN-PARA.
+    ACCEPT S1
+        ON EXCEPTION MOVE "EXC" TO R1
+        NOT ON EXCEPTION MOVE "OK" TO R1
+    END-ACCEPT
+    MOVE WS-CRT TO WS-CRT-1
+    MOVE "????" TO WS-CRT
+    ACCEPT S2
+        ON EXCEPTION MOVE "EXC" TO R2
+        NOT ON EXCEPTION MOVE "OK" TO R2
+    END-ACCEPT
+    MOVE WS-N TO E-N
+    MOVE WS-E TO E-E
+    MOVE SPACES TO RESULT-LINE
+    STRING "FIRST ACCEPT " R1 WS-CRT-1 DELIMITED BY SIZE
+        INTO RESULT-LINE
+    DISPLAY RESULT-GAP
+    DISPLAY RESULT-LINE
+    MOVE SPACES TO RESULT-LINE
+    STRING "SECOND ACCEPT " R2 WS-CRT DELIMITED BY SIZE
+        INTO RESULT-LINE
+    DISPLAY RESULT-GAP
+    DISPLAY RESULT-LINE
+    MOVE SPACES TO RESULT-LINE
+    STRING "NUMERIC=" E-N DELIMITED BY SIZE
+        INTO RESULT-LINE
+    DISPLAY RESULT-GAP
+    DISPLAY RESULT-LINE
+    MOVE SPACES TO RESULT-LINE
+    STRING "ALPHABETIC=" WS-A DELIMITED BY SIZE
+        INTO RESULT-LINE
+    DISPLAY RESULT-GAP
+    DISPLAY RESULT-LINE
+    MOVE SPACES TO RESULT-LINE
+    STRING "NUMERIC-EDITED=" E-E DELIMITED BY SIZE
+        INTO RESULT-LINE
+    DISPLAY RESULT-GAP
+    DISPLAY RESULT-LINE
+    STOP RUN.

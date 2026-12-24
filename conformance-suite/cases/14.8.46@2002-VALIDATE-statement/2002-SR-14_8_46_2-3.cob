@@ -4,7 +4,6 @@
       *> accept: [2002, 2014]
       *> requires: [A.4.14]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.46.2 SR3 (VALIDATE statement). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
@@ -18,9 +17,9 @@
        01  IN-REC.
            05  IN-NUM      PIC 9(3).
        01  STATUS-ITEMS.
-           05  ST-ERR      PIC X
+           05  ST-ERR      PIC X VALUE SPACE
                VALIDATE-STATUS IS "E" WHEN ERROR FOR IN-NUM.
-           05  ST-OK       PIC X
+           05  ST-OK       PIC X VALUE SPACE
                VALIDATE-STATUS IS "K" WHEN NO ERROR FOR IN-NUM.
        PROCEDURE DIVISION.
        MAIN-PARA.

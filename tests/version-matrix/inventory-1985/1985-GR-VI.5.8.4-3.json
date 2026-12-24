@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.5.8.4-3",
  "rule-digest": "5fc253e1a1e6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/OdoModel.cs#WrapGroup; src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#PhysicalOccurrenceWidth; src/WiseOwl.Cobol.Compiler/Binding/Model/PlaceBuilder.cs#WrapIfOdoGroup; src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#EmitString; src/WiseOwl.Cobol.Lowering/Roslyn/PlaceTree.cs#SendingGroupImage; src/WiseOwl.Cobol.Lowering/Roslyn/PlaceTree.cs#ReceiveInto; src/WiseOwl.Cobol.Lowering/Roslyn/PlaceTree.cs#GroupImage; src/WiseOwl.Cobol.Lowering/Roslyn/PlaceFacts.cs#UsesCurrentExtent; src/WiseOwl.Cobol.Lowering/Roslyn/PlaceTree.cs#SpliceBase; src/WiseOwl.Cobol.Lowering/Roslyn/PlaceTree.cs#ReceivingGroupValue",
  "test-ref": "conformance:cases/13.18.38-OCCURS/pb202_odo_refmod_group_direction; conformance:cases/VI.5.8@1985-OCCURS-CLAUSE/pb5776_string_odo_group_receiver_maximum_length",
+ "notes": "§1985:VI.5.8.4 GR3: \"When a group data item, having subordinate to it an entry that specifies format 2 of the OCCURS clause, is referenced, the part of the ...\" Observed at --std 85: a: with the count outside the group (also when it is in the same record) sending and receiving use the current part; b: with it inside, sending uses the current part and receiving the maximum. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (GR-13.18.38.4-8).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

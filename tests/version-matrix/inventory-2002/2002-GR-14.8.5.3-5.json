@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.8.5.3-5",
  "rule-digest": "bba529f11fcc",
- "test-ref": "conformance:cases/14.9.5-CANCEL/pb154_cancel_active",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CancelNode",
+ "test-ref": "conformance:cases/14.9.5-CANCEL/pb154_cancel_active; conformance:cases/14.8.5@2002-CANCEL-STATEMENT/r02_cancel_of_a_program_that_contains_an_active_program",
+ "notes": "§2002:14.8.5.3 GR5 \"The program to be canceled shall not be in the active state or contain a program ...\" Observed at 2002: canceling the caller or itself raised EC-PROGRAM-CANCEL-ACTIVE and nothing was canceled; with checking not enabled in both, the run unit ends, as 2002-DOC-B.1-18 records. Link right: GR-14.9.5.4-5 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

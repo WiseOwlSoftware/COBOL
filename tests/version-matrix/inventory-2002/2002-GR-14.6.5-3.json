@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.6.5-3",
  "rule-digest": "29bcbdb1dd71",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs#CorrMatch",
  "test-ref": "conformance:cases/14.7.6-CORRESPONDING/l1c04_corr_arith_numeric_pairs",
+ "notes": "§2002:14.6.5 GR3 \"In an ADD or SUBTRACT statement, both of the data items are numeric data items.\" Observed at 2002: numeric pairs of every usage were added; an alphanumeric or numeric-edited partner was left alone. Link right: GR-14.7.6-3 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

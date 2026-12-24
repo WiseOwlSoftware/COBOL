@@ -2,7 +2,7 @@
       *> id: 2014-SR-13_18_54_2-9
       *> rules: [2014-SR-13.18.54.2-9]
       *> accept: [2014]
-      *> requires: [A.4.11]
+      *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
       *>---
       *> §2014:13.18.54.2 SR9 (SUM clause). An output test: the program

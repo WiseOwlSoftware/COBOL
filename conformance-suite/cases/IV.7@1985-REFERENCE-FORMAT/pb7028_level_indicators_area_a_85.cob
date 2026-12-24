@@ -2,7 +2,7 @@
       *> id: pb7028_level_indicators_area_a_85
       *> rules: [1985-SR-IV.7.4-p4]
       *> accept: [85]
-      *> requires: [A.4.11]
+      *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
       *> output-file: {name: pb7028lvi.txt, expected: pb7028_level_indicators_area_a_85.exp}
       *>---
