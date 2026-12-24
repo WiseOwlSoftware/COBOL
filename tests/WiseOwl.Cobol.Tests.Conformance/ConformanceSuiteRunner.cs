@@ -25,7 +25,8 @@ internal readonly record struct SuiteResult(string Verdict, string Reason, Failu
 ///   <item><b>PASS</b>: an accepted test compiled, ran, and its standard output, normalized
 ///     (<see cref="CutRunner.Normalize"/>), equals its expected output for the profile's Annex A.1 values; a flagged
 ///     test's control compiled and, with the warning mechanism invoked (<c>--flag-extensions</c>, the adapter's
-///     <c>flag</c>; ISO §2023:4.2.2), a diagnostic was reported at its marked line.</item>
+///     <c>flag</c>; ISO §2023:4.2.2), a diagnostic was reported at its marked line that its control does not draw at its own; a test of the
+///     flag kind <c>directive</c> (design §3.2) is both: accepted, and its ordinary compile reports that diagnostic.</item>
 ///   <item><b>FAIL</b>: the output differs; an accepted test did not translate; a flagged test's control compiled
 ///     but no diagnostic was reported at the marked line. Whether a flagged program also translates is not judged,
 ///     and neither is a program's exit status (§2023:3.2: it is not standard).</item>
@@ -158,6 +159,9 @@ internal static partial class ConformanceSuiteRunner
     {
         CompilerDriver.Options options = AcceptOptions(test, edition, work);
         string dll = options.OutputPath!;
+        // A test that is flagged where it is accepted (kind `directive`, design §3.2): its control is judged first, as every flagged test's.
+        int unflagged = 0;
+        if (test.Control is not null && ControlVerdict(edition, test, work, seen, out unflagged) is { } settled) return settled;
         foreach (SuiteBuildStep step in test.Build ?? [new SuiteBuildStep(null, null, new Dictionary<string, string>())])
         {
             string what = step.File is null ? "it" : $"its unit {Path.GetFileName(step.File)}";
@@ -166,7 +170,10 @@ internal static partial class ConformanceSuiteRunner
                 : Compile(UnitOptions(test, step.File, step.Output!, step.Options, edition, work), null, "", "");
             if (result is null) return new(NoVerdict, $"the compiler crashed on {what}: {crash}", FailureKind.Abend);
             if (!result.Success) return new(Fail, $"{what} did not translate ({result.Status}): {FirstLines(result.Errors)}", FailureKind.RefusedLegal);
-            if (step.File is null && WarnsVerdict(result, test.Warns, null, Path.GetFileName(options.SourcePath)) is { } unwarned) return unwarned;
+            if (step.File is null && test.Control is not null
+                && NotFlagged(test, DiagnosticLines(result, Path.GetFileName(options.SourcePath)), unflagged) is { } silent) return silent;
+            if (step.File is null && WarnsVerdict(result, test.Warns, test.Control is null ? null : test.Line, Path.GetFileName(options.SourcePath)) is { } unwarned)
+                return unwarned;
         }
         foreach (SuiteServer server in test.Servers ?? [])
         {
@@ -225,22 +232,40 @@ internal static partial class ConformanceSuiteRunner
 
     private static SuiteResult Flagged(string edition, SuiteTest test, string work, SuiteObservation seen)
     {
+        CompilerDriver.Options flagOptions = FlagOptions(test, edition, work);
+        if (ControlVerdict(edition, test, work, seen, out int unflagged) is { } settled) return settled;
+        var (flagged, flagCrash) = Compile(flagOptions, seen, "flag", test.Id);
+        if (flagged is null) return new(NoVerdict, $"the compiler crashed: {flagCrash}", FailureKind.Abend);
+        return NotFlagged(test, DiagnosticLines(flagged, Path.GetFileName(flagOptions.SourcePath)), unflagged)
+            ?? WarnsVerdict(flagged, test.Warns, test.Line, Path.GetFileName(flagOptions.SourcePath)) ?? new(Pass, "");
+    }
+
+    /// <summary>What the control of a flagged test says of the test (design §3.2), as <c>run.py</c>'s <c>control_of</c>: the verdict it settles,
+    /// or null when the test is to be judged; <paramref name="unflagged"/> is how many diagnostics the control draws at the line it marks.</summary>
+    private static SuiteResult? ControlVerdict(string edition, SuiteTest test, string work, SuiteObservation seen, out int unflagged)
+    {
         if (test.Control is null || !SuiteManifest.Manifest.Editions[edition].TryGetValue(test.Control, out SuiteTest? control))
             throw new SuiteHarnessException($"its control {test.Control} is not a test of the {edition} manifest");
-        CompilerDriver.Options flagOptions = FlagOptions(test, edition, work);
-        var (compiled, crash) = Compile(AcceptOptions(control, edition, Path.Combine(work, "control")), seen, "compile", control.Id);
+        unflagged = 0;
+        CompilerDriver.Options options = AcceptOptions(control, edition, Path.Combine(work, "control"));
+        var (compiled, crash) = Compile(options, seen, "compile", control.Id);
         if (compiled is null) return new(NoVerdict, $"the compiler, on its control {control.Id}, crashed: {crash}", FailureKind.Abend);
         if (!compiled.Success)
             return new(NotApplicable, $"its control {control.Id} did not compile ({compiled.Status}), so the compiler "
                 + "lacks what the test needs (§2023:3.2)");
+        if (control.Line > 0) unflagged = DiagnosticLines(compiled, Path.GetFileName(options.SourcePath)).Count(l => l == control.Line);
+        return null;
+    }
 
-        var (flagged, flagCrash) = Compile(flagOptions, seen, "flag", test.Id);
-        if (flagged is null) return new(NoVerdict, $"the compiler crashed: {flagCrash}", FailureKind.Abend);
-        int[] lines = DiagnosticLines(flagged, Path.GetFileName(flagOptions.SourcePath));
-        if (lines.Contains(test.Line))
-            return WarnsVerdict(flagged, test.Warns, test.Line, Path.GetFileName(flagOptions.SourcePath)) ?? new(Pass, "");
-        string where = lines.Length > 0 ? $"diagnostics at line(s) {string.Join(", ", lines)}" : "no diagnostic reported";
-        return new(Fail, $"no diagnostic at the marked line {test.Line} ({where})", FailureKind.AcceptedMustReject);
+    /// <summary>The failure of a flagged test whose compile reported diagnostics at <paramref name="lines"/> (a line once for each), or null, as
+    /// <c>run.py</c>'s <c>not_flagged</c>: the compiler reports at the marked line no diagnostic beyond the <paramref name="unflagged"/> its
+    /// control draws at the line it marks.</summary>
+    private static SuiteResult? NotFlagged(SuiteTest test, int[] lines, int unflagged)
+    {
+        if (lines.Count(l => l == test.Line) > unflagged) return null;
+        string where = lines.Length > 0 ? $"diagnostics at line(s) {string.Join(", ", lines.Distinct())}" : "no diagnostic reported";
+        string beyond = unflagged > 0 ? $" beyond the {unflagged} its control {test.Control} draws at its own" : "";
+        return new(Fail, $"no diagnostic at the marked line {test.Line}{beyond} ({where})", FailureKind.AcceptedMustReject);
     }
 
     /// <summary>The verdict on a test's WiseOwl warning pin (<c>wiseowl/diagnostics/</c>'s <c>warn-at</c>): null when the
@@ -369,14 +394,14 @@ internal static partial class ConformanceSuiteRunner
         return options;
     }
 
-    /// <summary>The lines of the source named <paramref name="sourceName"/> at which the compile reported a
-    /// diagnostic, read from what the <c>cobol</c> command prints (its compile-time output, its warnings and its
+    /// <summary>The line of the source named <paramref name="sourceName"/> of each diagnostic the compile reported, in ascending order, a line
+    /// once for each diagnostic at it, read from what the <c>cobol</c> command prints (its compile-time output, its warnings and its
     /// errors) with the adapter's pattern; a diagnostic of another file (a copybook's) is not the test's.</summary>
     private static int[] DiagnosticLines(CompilerDriver.Result result, string sourceName)
     {
         IEnumerable<string> printed = result.CompileOutput.Select(c => c.Text).Concat(result.Warnings).Concat(result.Errors)
             .SelectMany(text => text.ReplaceLineEndings("\n").Split('\n'));
-        return [.. printed.Select(l => DiagnosticLine(l, sourceName)).OfType<int>().Distinct().Order()];
+        return [.. printed.Select(l => DiagnosticLine(l, sourceName)).OfType<int>().Order()];
     }
 
     /// <summary>The line of <paramref name="sourceName"/> that one printed diagnostic line reports at, read with the adapter's pattern;

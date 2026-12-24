@@ -17,8 +17,9 @@ namespace WiseOwl.Cobol.Tests.Shared;
 /// <param name="Expect"><c>accept</c> or <c>flag</c>.</param>
 /// <param name="ImplementorDefined">An accepted test's Annex A.1 items whose value its output depends on.</param>
 /// <param name="ExpectedOutput">An accepted test's expected output per A.1 value key (<c>""</c> when it has none).</param>
-/// <param name="Line">A flagged test's marked line.</param>
-/// <param name="Control">A flagged test's control: the accepted twin with the violation removed.</param>
+/// <param name="Line">The line the test marks: a flagged test's, and that of the control of a <c>directive</c> test; 0 for a test that marks none.</param>
+/// <param name="Control">A flagged test's control, the accepted twin without what is flagged; an accepted test has one when a FLAG directive in it
+/// flags its marked line (the flag kind <c>directive</c>, design §3.2), and null otherwise.</param>
 /// <param name="InSuite">Whether the per-edition suites carry it (the rest are WiseOwl's own tests).</param>
 /// <param name="Options">A WiseOwl test's WiseOwl compile options (<c>conformance-suite/wiseowl/options/</c>), by
 /// option: <c>sign-encoding</c>, <c>numeric-display</c>, <c>flag-extensions</c>, <c>repository-update</c>, <c>repository-definitions</c>, <c>listing</c>; empty for every other test.</param>
@@ -210,8 +211,8 @@ internal sealed record WiseOwlManifest(
             accepted
                 ? t.GetProperty("expected-output").EnumerateObject().ToDictionary(o => o.Name, o => o.Value.GetString()!, StringComparer.Ordinal)
                 : new Dictionary<string, string>(StringComparer.Ordinal),
-            accepted ? 0 : t.GetProperty("line").GetInt32(),
-            accepted ? null : t.GetProperty("control").GetString()!,
+            t.TryGetProperty("line", out JsonElement line) ? line.GetInt32() : 0,
+            accepted && !t.TryGetProperty("control", out _) ? null : t.GetProperty("control").GetString()!,
             t.GetProperty("in-suite").GetBoolean(), Map(t.GetProperty("options")),
             t.TryGetProperty("build", out JsonElement build) ? [.. build.EnumerateArray().Select(Step)] : null,
             t.TryGetProperty("servers", out JsonElement servers) ? [.. servers.EnumerateArray().Select(Server)] : null,

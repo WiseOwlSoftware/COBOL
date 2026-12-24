@@ -346,6 +346,18 @@ its lines flag.
 4. its flag compile reports a diagnostic the control's does not, elsewhere or unlocated: UNLOCATED;
 5. otherwise: FAIL.
 
+*As built, kind `directive`:* the test names the editions in `accept` and in `flag: {kind: directive, at: ...}`, marks one line, and names its
+`control`, an accepted test that marks the same place and in which the flagged text or the enabled option is missing: the directive is
+not there, or it says OFF. The manifest entry is that of an accepted test with `flag`, `control` and `line` beside its output, and the entry of
+the control carries its own `line`. Both runners judge the control first (steps 1 and 2 above), then the test's ordinary compile, then the marked line,
+then the output. The compile must report more diagnostics at the marked line than the control draws at its own, and a test that does
+not is a FAIL (`no diagnostic at the marked line`, bucket `accepted-must-reject`). So a compiler that ignores the directive fails whatever else it
+says of the line, one that has a remark of its own there passes when the flag comes beside it, and a pair whose control says OFF, or has
+no directive, shows the rules of OFF and of the default too: "If OFF is specified, flagging for the selected option or options is disabled"
+(§2023:7.3.14.4 GR3, §2023:7.3.15.4 GR3). A test has one marked line, so a rule that flags two statements has two tests. A test of this kind also has its
+file in `wiseowl/diagnostics/`, with `warn-at`. The tests of FLAG-85 and FLAG-NATIVE-ARITHMETIC (2002 and 2014) are still plain accepted tests
+whose warning WiseOwl's layer alone holds.
+
 **Run-time violations** are judged only from 2002: common exception processing (§2002:F.2 item 28)
 "is enabled by the TURN compiler directive and changes to the USE statement". The test
 turns checking on, traps the condition and prints its `EC-` name, an ordinary `accept` test that runs solo (§3). The
