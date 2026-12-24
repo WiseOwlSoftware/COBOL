@@ -74,7 +74,8 @@
   | EC-REPORT-VARYING, EC-VALIDATE-VARYING | all | goes on | The counter takes the integer part of the expression. |
   | EC-SIZE-ZERO-DIVIDE, EC-SIZE-EXPONENTIATION | all | **ends**, except with a phrase | There is no value to store or to compare. A statement with an ON SIZE ERROR or a NOT ON SIZE ERROR phrase goes on, and its receivers do not change (A.1 item 70, §7). |
   | EC-SIZE-OVERFLOW, EC-SIZE-UNDERFLOW | all | goes on in binary64, else **ends**, except with a phrase | An operation that A.1 item 123 (§7) evaluates in binary64 has the ISO/IEC 60559 result, an infinity or zero, and execution goes on with it. Every other operation, and a function, has no value past its range (A.1 item 179, §7), and the run unit **ends**. A statement with either SIZE ERROR phrase goes on, and its receivers do not change (A.1 item 70, §7). |
-  | EC-SIZE-TRUNCATION | all | goes on | The receiver takes the part of the result it can hold, as A.1 item 70 (§7) says for its usage, a floating-point one included; a floating-point numeric-edited receiver: D-FLOAT-EDITED-RECEIVER; a result nearer to zero than the receiver permits: D-FLOAT-UNDERFLOW. Under ROUNDED MODE IS PROHIBITED a receiver that cannot represent the result does not change; an unsigned receiver takes the absolute value of a negative result. |
+  | EC-SIZE-TRUNCATION: an intermediate value, under INTERMEDIATE ROUNDING IS PROHIBITED | 2014, 2023 | **ends**, except with a phrase | "The results of the operation are undefined" (§2023:11.9.11.2 GR3d, §2014:8.8.1.3.1.3.3, §2014:11.9.9.2 GR4d), so there is no value to store or to compare, and a ROUNDED MODE phrase of the receiver changes nothing. A statement with an ON SIZE ERROR or a NOT ON SIZE ERROR phrase goes on, and its receivers do not change. |
+  | EC-SIZE-TRUNCATION: every other value | all | goes on | The receiver takes the part of the result it can hold, as A.1 item 70 (§7) says for its usage, a floating-point one included; a floating-point numeric-edited receiver: D-FLOAT-EDITED-RECEIVER; a result nearer to zero than the receiver permits: D-FLOAT-UNDERFLOW. Under ROUNDED MODE IS PROHIBITED a receiver that cannot represent the result does not change; an unsigned receiver takes the absolute value of a negative result. |
   | EC-SORT-MERGE-ACTIVE | all | goes on | A nested SORT or MERGE is executed. A misplaced RELEASE or RETURN is as EC-FLOW-RELEASE and EC-FLOW-RETURN (D-SMA). |
   | EC-SORT-MERGE-FILE-OPEN | all | by the I-O status | The implicit OPEN has I-O status 41, and then the row of EC-I-O-LOGIC-ERROR applies (D-SMA (c)). |
   | EC-SORT-MERGE-RELEASE | all | goes on | The record is released, cut or filled with spaces to the size the DEPENDING ON item gives (D-SMA (c)). |
@@ -85,7 +86,9 @@
   enabled ends the run unit: the statement has no other effect to go on with. A GOBACK or EXIT with a RAISING phrase returns,
   and the condition is raised in the activating element only if checking is enabled there.
   Pinned by `conformance:wiseowl/cases/A@2014-Rules/2014-DOC-A_1-63-other-fatal` and the cases `2014-DOC-A_1-63-unchecked-*`
-  and `2014-DOC-A_1-63-end-*` beside it, for the names new at 2023 by
+  and `2014-DOC-A_1-63-end-*` beside it, for an intermediate value by
+  `conformance:wiseowl/cases/8.8.1.3.1.3@2014-Standard-intermediate-data-item/pb9105_prohibited_standard_ends` and
+  `conformance:wiseowl/cases/11.9.11-INTERMEDIATE-ROUNDING/pb9105_prohibited_standard_decimal_ends`, for the names new at 2023 by
   `conformance:wiseowl/cases/A.1-Implementor-defined-language-element-list/doc_a1_70_unchecked_2023_names`, by
   `conformance:cases/8.4.3.5-Object-view/pb1425_object_view_unchecked` and
   `conformance:cases/14.9.29-RAISE/pb6298_raise_fatal_unchecked_raises_no_condition`, and by the tests of the entries the table names.
