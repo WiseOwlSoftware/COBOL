@@ -71,17 +71,25 @@ internal sealed class ObjectClassNames
         get
         {
             if (!_elements.Entries.IdOf(_table.StandardBase).IsSet)
-                _elements.Entries.Enter(null, NameClass.ObjectClass, _table.StandardBase.Name, default, _table.StandardBase);
+                _elements.Entries.Enter(null, NameClass.ObjectClass, _table.StandardBase.DisplayName, default, _table.StandardBase);
             return _table.StandardBase;
         }
     }
 
-    /// <summary>The interface of the standard class BASE whose externalized name is <paramref name="identity"/> (§2023:16.2), entered
+    /// <summary>The standard class BASE when <paramref name="name"/> is the name §2023:16.1 gives it: what a specifier that states that name means
+    /// when neither the group nor the external repository defines a class of it (<see cref="ImportClass"/>).</summary>
+    private OoClassSymbol? StandardClassNamed(CobolName name) =>
+        name == NameKeys.Key(_table.StandardBase.DisplayName) ? StandardBase : null;
+
+    /// <summary>The interface twin of <see cref="StandardClassNamed"/>, one of the two §2023:16.2 names.</summary>
+    private OoInterfaceSymbol? StandardInterfaceNamed(CobolName name) => StandardInterface(i => i.DisplayName, name);
+
+    /// <summary>The interface of the standard class BASE whose <paramref name="by"/> is <paramref name="name"/> (§2023:16.2), entered
     /// the first time the group names it, as <see cref="StandardBase"/> is; null when it is neither.</summary>
-    private OoInterfaceSymbol? StandardInterface(CobolName identity)
+    private OoInterfaceSymbol? StandardInterface(Func<OoInterfaceSymbol, string> by, CobolName name)
     {
         var found = _table.StandardBase.Implements.Concat(_table.StandardBase.FactoryImplements)
-            .FirstOrDefault(i => NameKeys.Key(i.ExternalizedName) == identity);
+            .FirstOrDefault(i => NameKeys.Key(by(i)) == name);
         if (found is not null && _interfaces.TryAdd(NameKeys.Key(found.Name), found))
             _elements.Entries.Enter(null, NameClass.Interface, found.Name, default, found);
         return found;
@@ -129,8 +137,8 @@ internal sealed class ObjectClassNames
     // ---- the external repository's identities ------------------------------------------------------------------------
 
     /// <summary>The class whose EXTERNALIZED name (its CLASS-ID's <c>AS literal-1</c>, or its name) is
-    /// <paramref name="externalized"/>: what a REPOSITORY class-specifier's <c>AS literal-1</c> names (ISO §2023:12.3.8.4 GR2). The standard class BASE is externalized as its own name, and answers only when no definition of the group
-    /// claims it; then a class already imported under that identity.</summary>
+    /// <paramref name="externalized"/>: what a REPOSITORY class-specifier's <c>AS literal-1</c> names (ISO §2023:12.3.8.4 GR2): the group's, else the standard class by its identity (<see cref="OoStandardClasses.BaseIdentity"/>), else one
+    /// already imported.</summary>
     internal OoClassSymbol? FindByExternalizedName(string externalized)
     {
         var key = NameKeys.Key(externalized);
@@ -143,20 +151,24 @@ internal sealed class ObjectClassNames
     internal OoInterfaceSymbol? FindInterfaceByExternalizedName(string externalized)
     {
         var key = NameKeys.Key(externalized);
-        return _table.Interfaces.FirstOrDefault(i => NameKeys.Key(i.ExternalizedName) == key) ?? StandardInterface(key)
+        return _table.Interfaces.FirstOrDefault(i => NameKeys.Key(i.ExternalizedName) == key) ?? StandardInterface(i => i.ExternalizedName, key)
             ?? _importedInterfaces.GetValueOrDefault(key);
     }
 
     /// <summary>⛔ THE IMPORT (DESIGN-external-repository §8.4 step 3; DESIGN-external-repository §10.1): the class whose EXTERNALIZED name is
-    /// <paramref name="identity"/> — the group's own definition, else the standard class BASE, else one already imported —
+    /// <paramref name="identity"/> — the group's own definition, else one already imported —
     /// and otherwise the one the external repository publishes, registered here by that identity so the whole group shares
-    /// one symbol per identity. Null when nothing answers; the importer has reported a finding of its own when it refused
-    /// one. Each identity is asked of the importer once (a refusal is remembered), and a table with no importer answers
-    /// only the first three.</summary>
-    internal OoClassSymbol? ImportClass(string identity)
+    /// one symbol per identity; and, when no program defines a class BASE, the standard class for that name (§2023:16.1), after every
+    /// definition, so a unit means the same class compiled with its superclass or apart from it. Null when nothing answers; the importer has
+    /// reported a finding of its own when it refused one. Each identity is asked of the importer once (a refusal is remembered), and a table
+    /// with no importer has nothing to ask.</summary>
+    internal OoClassSymbol? ImportClass(string identity) =>
+        FindByExternalizedName(identity) ?? ImportedClass(identity) ?? StandardClassNamed(NameKeys.Key(identity));
+
+    private OoClassSymbol? ImportedClass(string identity)
     {
-        if (FindByExternalizedName(identity) is { } known) return known;
         if (_table.Importer is not { } importer || !_classImportsAsked.Add(NameKeys.Key(identity))) return null;
+        if (StandardClassNamed(NameKeys.Key(identity)) is not null && !importer.Publishes(identity, isInterface: false)) return null;
         if (importer.Class(identity, _table) is not { } found) return null;
         // Registered BEFORE it is completed: a method of the class that takes the class itself, or a class that takes it,
         // names this identity, which must answer with the symbol under construction rather than ask again.
@@ -166,26 +178,40 @@ internal sealed class ObjectClassNames
         _importedClasses[NameKeys.Key(symbol.ExternalizedName)] = symbol;
         _table.AddImported(symbol);
         _classes[NameKeys.Key(symbol.Name)] = symbol;
-        found.Complete();
+        CompleteImport(found.Complete);
         return symbol;
     }
 
     /// <summary>The interface twin of <see cref="ImportClass"/> (ISO §2023:12.3.8.3 SR9; DESIGN-external-repository §10.6),
     /// registered here by identity and BEFORE it is completed (its INHERITS list and its prototypes name other interfaces, and
-    /// a prototype may name its own). A standard interface (§2023:16.2) answers before the repository is asked, as BASE does.</summary>
-    internal OoInterfaceSymbol? ImportInterface(string identity)
+    /// a prototype may name its own). A standard interface (§2023:16.2) answers its name after the repository, as BASE does.</summary>
+    internal OoInterfaceSymbol? ImportInterface(string identity) =>
+        FindInterfaceByExternalizedName(identity) ?? ImportedInterface(identity) ?? StandardInterfaceNamed(NameKeys.Key(identity));
+
+    private OoInterfaceSymbol? ImportedInterface(string identity)
     {
-        if (FindInterfaceByExternalizedName(identity) is { } known) return known;
         if (_table.Importer is not { } importer || !_interfaceImportsAsked.Add(NameKeys.Key(identity))) return null;
+        if (StandardInterfaceNamed(NameKeys.Key(identity)) is not null && !importer.Publishes(identity, isInterface: true)) return null;
         if (importer.Interface(identity, _table) is not { } found) return null;
         var symbol = found.Symbol;
         _elements.Entries.Enter(null, NameClass.Interface, symbol.Name, default, symbol);
         _importedInterfaces[NameKeys.Key(symbol.ExternalizedName)] = symbol;
         _table.AddImported(symbol);
         _interfaces[NameKeys.Key(symbol.Name)] = symbol;
-        found.Complete();
+        CompleteImport(found.Complete);
         return symbol;
     }
+
+    /// <summary>Fill an imported symbol from its record, which may import what it names; when the outermost import ends, every type it added is
+    /// complete and is described (<see cref="OoClassTable.DescribeLateImports"/>).</summary>
+    private void CompleteImport(Action complete)
+    {
+        _importsOpen++;
+        complete();
+        if (--_importsOpen == 0) _table.DescribeLateImports();
+    }
+
+    private int _importsOpen;
 
     // ---- a written name ------------------------------------------------------------------------------------------------
 
@@ -220,10 +246,11 @@ internal sealed class ObjectClassNames
     internal OoNameUnresolved WhyUnresolved(string name, OoNameWant want)
     {
         var cls = want is OoNameWant.Class or OoNameWant.Either ? ClassKeyed(name) : null;
-        if (cls is { Origin: OoSymbolOrigin.Standard }) return OoNameUnresolved.StandardClassNotDeclared;
+        if (cls is null && want is OoNameWant.Class or OoNameWant.Either && StandardClassNamed(NameKeys.Key(name)) is not null)
+            return OoNameUnresolved.StandardClassNotDeclared;
         bool wantsInterface = want is OoNameWant.Interface or OoNameWant.Either;
         if (cls is not null || wantsInterface && InterfaceKeyed(name) is not null) return OoNameUnresolved.DefinedNotDeclared;
-        return wantsInterface && StandardInterface(NameKeys.Key(name)) is not null
+        return wantsInterface && StandardInterfaceNamed(NameKeys.Key(name)) is not null
             ? OoNameUnresolved.StandardInterfaceNotDeclared : OoNameUnresolved.NotDefined;
     }
 
@@ -292,8 +319,8 @@ internal sealed class ObjectClassNames
     /// <paramref name="word"/> names (<see cref="InterfaceSpecified"/> is its interface twin, the same rule over the interfaces). With the AS phrase
     /// (<paramref name="externalized"/>, its literal-1 or literal-2) it is the definition whose EXTERNALIZED name is the literal
     /// (§2023:12.3.8.4 GR2: "literal-1, literal-2 … is the externalized name by which the class, interface … is known to the
-    /// operating environment"); without it, the group's definition of that name. Either way the standard class
-    /// BASE and then the external repository answer an identity the group does not define (<see cref="ImportClass"/>,
+    /// operating environment"); without it, the group's definition of that name. Either way the external repository
+    /// and then the standard class BASE answer an identity the group does not define (<see cref="ImportClass"/>,
     /// <see cref="ImportInterface"/>; the group's definition wins a tie with the repository, DESIGN-external-repository §8.4).
     /// Null when nothing answers. Every asker asks this, and keeps only its own question: <see cref="Find"/> (a reference) and
     /// <see cref="ResolveSpecifier"/> (the specifier itself), which the §2023:12.3.8.3 SR6 and SR9 screens, the SR16 property check
@@ -303,8 +330,8 @@ internal sealed class ObjectClassNames
             : FindByExternalizedName(externalized) ?? ImportClass(externalized);
 
     /// <summary>The interface twin of <see cref="ClassSpecified"/>: with the AS phrase (literal-2) the interface whose externalized
-    /// name is the literal, else the group's interface of that name, then the standard class BASE's (§2023:16.2) and the external
-    /// repository (<see cref="ImportInterface"/>).</summary>
+    /// name is the literal, else the group's interface of that name, then the external repository's and the standard class
+    /// BASE's (§2023:16.2; <see cref="ImportInterface"/>).</summary>
     private OoInterfaceSymbol? InterfaceSpecified(CobolName word, string? externalized) =>
         externalized is null ? InterfaceKeyed(word.Word) ?? ImportInterface(word.Word)
             : FindInterfaceByExternalizedName(externalized) ?? ImportInterface(externalized);
@@ -364,12 +391,12 @@ internal sealed class ObjectClassNames
             ? _table.ParameterizedClasses.FirstOrDefault(c => NameKeys.Key(c.Name) == NameKeys.Key(n))
             : null;
 
-    /// <summary>A class of the group by its table key, or the standard class BASE (ISO §2023:16.1), whose information the
-    /// implementation's external repository always holds (§2023:12.3.8.3 SR6). A class DEFINED in the group wins.</summary>
+    /// <summary>A class of the group or an imported one by its table key, or the standard class BASE (ISO §2023:16.1) by its own, which is no word's
+    /// (<see cref="OoStandardClasses.BaseIdentity"/>): what the WORD means is <see cref="ImportClass"/>'s question, after the repository's.</summary>
     private OoClassSymbol? ClassKeyed(string name)
     {
         var key = NameKeys.Key(name);
-        return _classes.GetValueOrDefault(key) ?? (key == NameKeys.Key(OoStandardClasses.BaseName) ? StandardBase : null);
+        return _classes.GetValueOrDefault(key) ?? (key == NameKeys.Key(_table.StandardBase.Name) ? StandardBase : null);
     }
 
     /// <summary>An interface of the group by its table key.</summary>

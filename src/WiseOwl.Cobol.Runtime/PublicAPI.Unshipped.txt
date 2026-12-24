@@ -239,7 +239,7 @@ WiseOwl.Cobol.Runtime.AlignedIdentity.NotCompared = 2 -> WiseOwl.Cobol.Runtime.A
 WiseOwl.Cobol.Runtime.AlignedIdentity.Specified = 1 -> WiseOwl.Cobol.Runtime.AlignedIdentity
 WiseOwl.Cobol.Runtime.ArgumentConformance
 WiseOwl.Cobol.Runtime.AsyncMessaging
-WiseOwl.Cobol.Runtime.BASE.__SUPER_4_BASE___FactoryObject() -> WiseOwl.Cobol.Runtime.CobolObject?
+WiseOwl.Cobol.Runtime.BASE.__SUPER_44_WISEOWL_u002E_COBOL_u002E_RUNTIME_u002E_BASE___FactoryObject() -> WiseOwl.Cobol.Runtime.CobolObject?
 WiseOwl.Cobol.Runtime.CellPointer.Extent.get -> int?
 WiseOwl.Cobol.Runtime.CellPointer.Extent.init -> void
 WiseOwl.Cobol.Runtime.CobolArg.Asked.get -> WiseOwl.Cobol.Runtime.ResultLength?
@@ -1529,7 +1529,7 @@ WiseOwl.Cobol.Runtime.VarImageMode
 WiseOwl.Cobol.Runtime.VarImageMode.VarImageMode() -> void
 WiseOwl.Cobol.Runtime.VarImageMode.VarImageMode(bool agree, bool byReference) -> void
 WiseOwl.Cobol.Runtime.VaryingCounters
-WiseOwl.Cobol.Runtime.__FACTORY_BASE.__SUPER_4_BASE___New() -> WiseOwl.Cobol.Runtime.CobolObject?
+WiseOwl.Cobol.Runtime.__FACTORY_BASE.__SUPER_44_WISEOWL_u002E_COBOL_u002E_RUNTIME_u002E_BASE___New() -> WiseOwl.Cobol.Runtime.CobolObject?
 abstract WiseOwl.Cobol.Runtime.ExternalDescriptor.<Clone>$() -> WiseOwl.Cobol.Runtime.ExternalDescriptor!
 const WiseOwl.Cobol.Runtime.ActivationCategory.FigurativeBoolean = "figurative-boolean" -> string!
 const WiseOwl.Cobol.Runtime.ActivationCategory.FigurativeSpace = "figurative-space" -> string!
@@ -1899,8 +1899,6 @@ static WiseOwl.Cobol.Runtime.CobolNum.ParseImageSelector(string! image, in WiseO
 static WiseOwl.Cobol.Runtime.CobolNum.PositionOfWide(System.Int128 unscaled, int scale) -> System.Int128
 static WiseOwl.Cobol.Runtime.CobolNum.PositionOfWide(WiseOwl.Cobol.Runtime.CobolDec value) -> System.Int128
 static WiseOwl.Cobol.Runtime.CobolNum.PositionOfWide(double value) -> System.Int128
-static WiseOwl.Cobol.Runtime.CobolObject.CheckActiveClassFormal(bool enabledInMethod, string! what, WiseOwl.Cobol.Runtime.ActivationDescription! argument, WiseOwl.Cobol.Runtime.ActivationDescription! formal) -> void
-static WiseOwl.Cobol.Runtime.CobolObject.CheckActiveClassReturning(bool enabledInMethod, string! what, WiseOwl.Cobol.Runtime.ActivationDescription! receiving, WiseOwl.Cobol.Runtime.ActivationDescription! sending) -> void
 static WiseOwl.Cobol.Runtime.CobolObject.NarrowUniversal<T>(object? value, string! what, string! rule) -> T?
 static WiseOwl.Cobol.Runtime.CobolPosition.Digits(long value) -> long
 static WiseOwl.Cobol.Runtime.CobolPosition.Digits(string! image) -> WiseOwl.Cobol.Runtime.Occurrence
@@ -2259,7 +2257,6 @@ static readonly WiseOwl.Cobol.Runtime.MoveCitations.Iso2002 -> WiseOwl.Cobol.Run
 static readonly WiseOwl.Cobol.Runtime.MoveCitations.Iso2014 -> WiseOwl.Cobol.Runtime.MoveCitations!
 static readonly WiseOwl.Cobol.Runtime.MoveCitations.Iso2023 -> WiseOwl.Cobol.Runtime.MoveCitations!
 virtual WiseOwl.Cobol.Runtime.CobolObject.__CobolInvoke(string! name, string! written, WiseOwl.Cobol.Runtime.CobolInvokeArg![]! args, WiseOwl.Cobol.Runtime.CobolInvokeArg? returning) -> void
-virtual WiseOwl.Cobol.Runtime.CobolObject.__Edition.get -> int
 virtual WiseOwl.Cobol.Runtime.ExternalDescriptor.EqualityContract.get -> System.Type!
 virtual WiseOwl.Cobol.Runtime.ExternalDescriptor.Equals(WiseOwl.Cobol.Runtime.ExternalDescriptor? other) -> bool
 virtual WiseOwl.Cobol.Runtime.ExternalDescriptor.PrintMembers(System.Text.StringBuilder! builder) -> bool
@@ -2318,3 +2315,7 @@ WiseOwl.Cobol.Runtime.MethodLinks
 static WiseOwl.Cobol.Runtime.MethodLinks.Lacks(System.Type! owner, int link, System.Exception! report) -> bool
 static WiseOwl.Cobol.Runtime.MethodLinks.Invoke(System.Type! links, int link, string! owner, string! method, string! name, System.Type? subclass, object?[]! args) -> object?
 static WiseOwl.Cobol.Runtime.MethodLinks.NotInClass(object! receiver, string! owner, string! method) -> System.Exception!
+WiseOwl.Cobol.Runtime.ModuleStack.PushMethod(string! name, string! className, int edition) -> void
+WiseOwl.Cobol.Runtime.UniversalInvocation
+static WiseOwl.Cobol.Runtime.UniversalInvocation.Binds(WiseOwl.Cobol.Runtime.CobolObject! receiver, string! what, bool enabledInMethod, WiseOwl.Cobol.Runtime.CobolInvokeArg![]! args, WiseOwl.Cobol.Runtime.CobolInvokeArg? returning, WiseOwl.Cobol.Runtime.ActivationDescription![]! formals, WiseOwl.Cobol.Runtime.ActivationDescription? returned) -> bool
+static WiseOwl.Cobol.Runtime.UniversalInvocation.MatchesNone(bool enabledInMethod, string! detail) -> void

@@ -1282,7 +1282,7 @@ definitions"):
   that type. A class of the compilation renders the targets `OoClassTable.ResolveSuperCalls` records
   (`OoClassSymbol.SuperTargets`); a class whose module publishes its repository record (every class a module can import)
   renders EVERY method's target in every type of its derivation, and the runtime's BASE renders New's and FactoryObject's
-  (`__SUPER_4_BASE___New`, `__SUPER_4_BASE___FactoryObject`), so a SUPER selecting a method of BASE or of an imported
+  (`__SUPER_44_WISEOWL_u002E_COBOL_u002E_RUNTIME_u002E_BASE___New`, `__SUPER_44_WISEOWL_u002E_COBOL_u002E_RUNTIME_u002E_BASE___FactoryObject`), so a SUPER selecting a method of BASE or of an imported
   class, even one an imported class's module emitted in a copy, reaches its body.
 - **SUPER: the runtime class.** An unqualified SUPER searches the methods of the RUNTIME class, ignoring the containing
   class and its subclasses (§2023:8.4.3.8.4 GR3; docs/conformance/3/D-SUPER-RUNTIME-CLASS.md;

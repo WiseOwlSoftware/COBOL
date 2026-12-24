@@ -192,6 +192,21 @@ internal sealed class RepositoryIndexCache : IRepositoryProvider
         return records;
     }
 
+    /// <summary>True when an entry of the search space publishes <paramref name="externalizedName"/>, without <see cref="ByName"/>'s findings:
+    /// what decides whether a program's own class answers the name of a standard one. A named place is a repository read whatever it
+    /// holds, the output directory only when an entry there answers, as <see cref="Publishing"/> says.</summary>
+    internal bool Publishes(RepositoryFamily family, string externalizedName)
+    {
+        foreach (var location in _locations)
+        {
+            if (!location.IsDirectory || _space.DirectoriesNamed) Consult();
+            foreach (var kind in KindsOf(family))
+                if (location.Find(kind, externalizedName, _output).Entry is not null)
+                    return true;
+        }
+        return false;
+    }
+
     private static (RepositoryFamily, string) Key(RepositoryFamily family, string name) => (family, CobolNames.Fold(name));
 
     private static FunctionAnswer FunctionAnswerOf(Hit hit) =>

@@ -470,7 +470,6 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
         // object it runs on; each half names the other half's type, so the run-time relation can ask an ACTIVE-CLASS
         // formal's question of either (CobolObject.__FactoryClassType / __InstanceClassType).
         instExtras.Add(FactoryClassTypeOverride(members, cls.Symbol.FactoryClrName));
-        instExtras.Add(EditionOverride(members, cls.Data.DialectLevel));   // the edition the run time's BASE methods resolve by (kb/Work PB7676)
         if (lifeCycle) instExtras.Add(FactoryOfClassOverride(members, cls.Symbol.FactoryClrName));   // FactoryObject (ISO §2023:16.2.2.2 GR1)
         // The class's repository record (ISO §2023:8.13; DESIGN-external-repository §6.2): its [CobolUnit] always, and with
         // --repository-update on its facts and tables on this type, each method's on its CLR method, each property's on the
@@ -508,7 +507,6 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
         {
             FactoryInstance(members, cls.Symbol.FactoryClrName, hides: cls.Symbol.Base is not null),
             InstanceClassTypeOverride(members, cls.Symbol.ClrName),
-            EditionOverride(members, cls.Data.DialectLevel),
         };
         var facSelf = new ModuleType(cls.Symbol.FactoryClrName);
         foreach (var c in implementedHere.Prepend(cls.Symbol)) extras.AddRange(Adapters(members, cls.Symbol, facSelf, c, factory: true));
@@ -1003,8 +1001,8 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
             var stack = b.NewLocal("__ms", RuntimeRefs.Types.ModuleStack);
             EmitExpr Stack() => b.Load(b.LocalAt(stack));
             body.Add(b.LocalDecl(stack, b.Call(RuntimeRefs.CobolModule.get_Stack, null)));
-            body.Add(b.Commented(b.Do(b.Call(RuntimeRefs.ModuleStack.Push, Stack(), methodName, className, b.Constant(Bool, false), b.Constant(Bool, true),
-                    b.Constant(RuntimeRefs.ModuleStack.Push.ParameterTypes[4], null))),
+            body.Add(b.Commented(b.Do(b.Call(RuntimeRefs.ModuleStack.PushMethod, Stack(), methodName, className,
+                    b.Constant(new PrimitiveType(Primitive.Int32), Ctx.Data.DialectLevel))),
                 "§2023:15.65.4 RV5 — INVOKE is an activation; §2023:8.6.6: a method is always recursive"));
             // ⛔ THE METHOD'S OWN OPTIONS AND LOCAL-STORAGE ROOTS GOVERN ITS LOCAL-STORAGE INITIAL STATE:
             // §2023:13.6.4 GR2 sends LOCAL-STORAGE to §2023:11.9.10, whose GR2 applies the OPTIONS INITIALIZE clause of the source
