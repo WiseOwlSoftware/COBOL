@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1353-source-format-in-replace-pseudo-text
       *> rules: [SR-7.2.4.3-10, SR-7.3.3-8, 2014-SR-7.2.3.2-10,
-      *>    2014-SR-7.3.2-8]
+      *>    2014-SR-7.3.2-8, 2002-SR-7.1.3.2-11, 2002-SR-7.2.2-8]
       *> flag: {kind: syntax, at: {from: 2002}}
       *> control: replace_after_a_space_without_a_directive
       *> source-format: fixed

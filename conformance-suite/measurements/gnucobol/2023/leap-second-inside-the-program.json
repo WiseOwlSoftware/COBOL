@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "accepted-must-reject: 7.3.17-LEAP-SECOND", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "accepted-must-reject: 7.3.17-LEAP-SECOND", "cause": "gnucobol-nonconformance", "citation": "§2023:7.3.17.3 SR1", "defects": ["PB9447"]}
