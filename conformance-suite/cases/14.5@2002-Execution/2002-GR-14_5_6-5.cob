@@ -5,41 +5,50 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
-      *> §2002:14.5.6 GR5 (Execution). An output test: the program must
-      *> translate and run at 2002 and DISPLAY exactly the lines its
-      *> .out holds, the outcome the rule requires. Placed from written
-      *> and run by the review pass of the suite-2002 stage 1 (kb/Work
-      *> PB7257), its verdict on the earlier test IMPLEMENTOR: SORT
-      *> naming an alphabet associated with a locale uses "category
-      *> LC_COLLATE in the associated locale"; the relation check uses
-      *> the same LOC-ALPHA via PROGRAM COLLATING SEQUENCE; what the
-      *> text leaves to the implementor, which this test does not show:
-      *> 14.5.6 GR1: "the user default locale becomes the current
-      *> locale". ALPHABET IS LOCALE names no locale, so the LC_COLLATE
-      *> ordering of bB/Aa/zz/aA/B1 is the environment's and not
-      *> portable. Only consistency with the same alphabet and the
-      *> record count are portable; by scripts/spec/place_witnesses.py
-      *> (kb/Work PB4995).
+      *> §2002:14.5.6 GR5: "For a SORT or MERGE statement specifying
+      *> an alphabet-name associated with a locale in the COLLATING
+      *> SEQUENCE phrase, category LC_COLLATE in the associated
+      *> locale is used for that statement." LOC-ALPHA names no
+      *> locale, so its locale is the current one, whose order the
+      *> environment sets; the portable consequence is that the
+      *> records come back in the order of that same locale, which
+      *> LOCALE-COMPARE (§2002:15.40.3 GR3, GR4) reads. The keys mix
+      *> the cases, so that a cultural ordering and a
+      *> character-by-character one differ. The program collating
+      *> sequence is native and takes no part. A compiler that sorts
+      *> by it prints ORDER WRONG in every locale whose order is not
+      *> the native one.
+      *> The MERGE takes its two files, of one record each, in the
+      *> order of the same locale. The second sentence of GR5, that a
+      *> locale switch during the statement has no effect, is not
+      *> shown: a switch is seen only between two locales that
+      *> differ, and the locale-names and the defaults are the
+      *> implementor's (§2002:12.2.6.3 GR5, §2002:B.1 item 91).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SRTLOC.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       OBJECT-COMPUTER. SUITE-COMPUTER
-           PROGRAM COLLATING SEQUENCE IS LOC-ALPHA.
        SPECIAL-NAMES.
            ALPHABET LOC-ALPHA FOR ALPHANUMERIC IS LOCALE.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT SORT-FILE ASSIGN TO "SORTWK".
+           SELECT M1 ASSIGN TO "SRTLOC1.DAT"
+               ORGANIZATION IS SEQUENTIAL.
+           SELECT M2 ASSIGN TO "SRTLOC2.DAT"
+               ORGANIZATION IS SEQUENTIAL.
        DATA DIVISION.
        FILE SECTION.
        SD  SORT-FILE.
        01  SORT-REC.
            05 SR-KEY  PIC X(2).
+       FD  M1.
+       01  M1-REC PIC X(2).
+       FD  M2.
+       01  M2-REC PIC X(2).
        WORKING-STORAGE SECTION.
        01  WS-EOF   PIC X VALUE "N".
-       01  WS-FIRST PIC X VALUE "Y".
-       01  WS-OK    PIC X VALUE "Y".
+       01  WS-ORDER PIC X(5) VALUE "RIGHT".
        01  WS-PREV  PIC X(2) VALUE SPACES.
        01  WS-CNT   PIC 9 VALUE 0.
        01  WS-CNT-E PIC Z.
@@ -49,13 +58,27 @@
                COLLATING SEQUENCE IS LOC-ALPHA
                INPUT PROCEDURE IS IN-PROC
                OUTPUT PROCEDURE IS OUT-PROC
-           IF WS-OK = "Y"
-               DISPLAY "ORDERED"
-           ELSE
-               DISPLAY "NOT ORDERED"
-           END-IF
+           DISPLAY "ORDER " WS-ORDER
            MOVE WS-CNT TO WS-CNT-E
            DISPLAY "COUNT " WS-CNT-E
+           OPEN OUTPUT M1
+           MOVE "Bc" TO M1-REC
+           WRITE M1-REC
+           CLOSE M1
+           OPEN OUTPUT M2
+           MOVE "aA" TO M2-REC
+           WRITE M2-REC
+           CLOSE M2
+           MOVE "N" TO WS-EOF
+           MOVE "RIGHT" TO WS-ORDER
+           MOVE 0 TO WS-CNT
+           MERGE SORT-FILE ON ASCENDING KEY SR-KEY
+               COLLATING SEQUENCE IS LOC-ALPHA
+               USING M1 M2
+               OUTPUT PROCEDURE IS OUT-PROC
+           DISPLAY "MERGE ORDER " WS-ORDER
+           MOVE WS-CNT TO WS-CNT-E
+           DISPLAY "MERGE COUNT " WS-CNT-E
            STOP RUN.
        IN-PROC.
            MOVE "bB" TO SORT-REC
@@ -66,7 +89,7 @@
            RELEASE SORT-REC
            MOVE "aA" TO SORT-REC
            RELEASE SORT-REC
-           MOVE "B1" TO SORT-REC
+           MOVE "Bc" TO SORT-REC
            RELEASE SORT-REC.
        OUT-PROC.
            PERFORM UNTIL WS-EOF = "Y"
@@ -75,12 +98,11 @@
                        MOVE "Y" TO WS-EOF
                    NOT AT END
                        ADD 1 TO WS-CNT
-                       IF WS-FIRST = "N"
-                           IF SR-KEY < WS-PREV
-                               MOVE "N" TO WS-OK
-                           END-IF
+                       IF WS-CNT > 1
+                          AND FUNCTION LOCALE-COMPARE
+                                  (WS-PREV SR-KEY) = ">"
+                           MOVE "WRONG" TO WS-ORDER
                        END-IF
-                       MOVE "N" TO WS-FIRST
                        MOVE SR-KEY TO WS-PREV
                END-RETURN
            END-PERFORM.

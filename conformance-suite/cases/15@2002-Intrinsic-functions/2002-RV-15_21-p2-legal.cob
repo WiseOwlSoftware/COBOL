@@ -3,7 +3,6 @@
       *> rules: [2002-RV-15.21-p2, 2014-RV-15.23-p2]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:15.21 p2 (Intrinsic functions). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
@@ -27,5 +26,9 @@
                DELIMITED BY SIZE INTO WS-OUT
            END-STRING
            DISPLAY WS-OUT
-           DISPLAY FUNCTION DISPLAY-OF (WS-N) (2:1)
+           IF FUNCTION DISPLAY-OF (WS-N) (2:1) = "B"
+               DISPLAY "SECOND CHARACTER B"
+           ELSE
+               DISPLAY "SECOND CHARACTER WRONG"
+           END-IF
            STOP RUN.

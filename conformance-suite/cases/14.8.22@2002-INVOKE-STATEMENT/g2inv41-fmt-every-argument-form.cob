@@ -3,7 +3,6 @@
       *> rules: [2002-FMT-14.8.22.1, 2014-FMT-14.9.22.1]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.22.1 - the INVOKE general format: INVOKE
       *> {class-name-1 | identifier-1} {identifier-2 | literal-1}
@@ -143,15 +142,17 @@
        DATA DIVISION.
        LOCAL-STORAGE SECTION.
        01  X-E PIC ZZ9.
+       01  Q-X PIC X(4).
        LINKAGE SECTION.
        01 X PIC 9(3).
        01 Q PIC 1(4).
        PROCEDURE DIVISION USING OPTIONAL X Q.
+           MOVE Q TO Q-X
            IF X IS OMITTED
-               DISPLAY "OPT OMITTED Q=" Q
+               DISPLAY "OPT OMITTED Q=" Q-X
            ELSE
                MOVE X TO X-E
-               DISPLAY "OPT X=" X-E " Q=" Q
+               DISPLAY "OPT X=" X-E " Q=" Q-X
            END-IF.
        END METHOD OPT.
        END OBJECT.

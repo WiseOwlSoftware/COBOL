@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.47.3-1, 2014-GR-14.9.47.3-1]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.47.3 GR1 (WRITE statement). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
@@ -30,7 +29,8 @@
        ERR-SEC SECTION.
            USE AFTER STANDARD ERROR PROCEDURE ON TFILE.
        ERR-PARA.
-           CONTINUE.
+           DISPLAY "WRITE " WS-STAT
+           STOP RUN.
        END DECLARATIVES.
        MAIN-SEC SECTION.
        MAIN-PARA.
@@ -42,6 +42,6 @@
            DISPLAY "OPEN " WS-STAT
            MOVE "KLMNOPQRST" TO TREC
            WRITE TREC
-           DISPLAY "WRITE " WS-STAT
+           DISPLAY "WRITE ACCEPTED"
            CLOSE TFILE
            STOP RUN.

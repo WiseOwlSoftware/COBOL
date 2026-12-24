@@ -1,50 +1,85 @@
-*>--- conformance-case
-*> id: pb5612_merge_in_output_procedure_fatal_2002
-*> rules: [2002-GR-14.8.23.3-8, 2014-GR-14.9.23.3-8]
-*> accept: [2002, 2014]
-*> source-format: free
-*> portable: unverified
-*>---
-*> kb/Work PB5612 (VCR row 7.133). §2002:14.8.23.3 GR8 (cite.py --check): "The range of the output procedure shall
-*> not cause the execution of any MERGE, RELEASE, or the file format of the SORT statement"; violated, "the
-*> EC-SORT-MERGE-ACTIVE exception condition is set to exist". §2002:14.8.23.2 SR1 forbids a MERGE only in the
-*> declaratives, so this program compiles at 2002 (g2mrg01 witnesses that). EC-SORT-MERGE-ACTIVE is Fatal
-*> (Table 14), checking is on and no USE procedure applies: §2002:14.5.12.1.2 GR4 (cite.py --check): "If checking for
-*> the exception condition is enabled, execution of the run unit is terminated abnormally". The 2002 text has no
-*> item for a SORT or MERGE statement. Expected: "IN OP 0001", then the run unit ends at the inner MERGE (stderr
-*> and exit status are not compared): "AFTER INNER MERGE" and "AFTER MERGE" are never displayed.
->>TURN EC-SORT-MERGE-ACTIVE CHECKING ON
-IDENTIFICATION DIVISION.
-PROGRAM-ID. PB5612MOP2.
-ENVIRONMENT DIVISION.
-INPUT-OUTPUT SECTION.
-FILE-CONTROL.
-    SELECT SW ASSIGN TO "pb5612mop2-w.srt".
-    SELECT SW2 ASSIGN TO "pb5612mop2-v.srt".
-    SELECT MI1 ASSIGN TO "pb5612mop2-1.dat".
-    SELECT MI2 ASSIGN TO "pb5612mop2-2.dat".
-    SELECT MO1 ASSIGN TO "pb5612mop2-o.dat".
-DATA DIVISION.
-FILE SECTION.
-SD SW.
-01 SR PIC X(4).
-SD SW2.
-01 SR2 PIC X(4).
-FD MI1.
-01 M1R PIC X(4).
-FD MI2.
-01 M2R PIC X(4).
-FD MO1.
-01 MOR PIC X(4).
-PROCEDURE DIVISION.
-MAIN.
-    OPEN OUTPUT MI1 MOVE "0001" TO M1R WRITE M1R CLOSE MI1
-    OPEN OUTPUT MI2 MOVE "0002" TO M2R WRITE M2R CLOSE MI2
-    MERGE SW ASCENDING KEY SR USING MI1 MI2 OUTPUT PROCEDURE IS OP
-    DISPLAY "AFTER MERGE"
-    STOP RUN.
-OP.
-    RETURN SW AT END DISPLAY "END" END-RETURN
-    DISPLAY "IN OP " SR
-    MERGE SW2 ASCENDING KEY SR2 USING MI1 MI2 GIVING MO1
-    DISPLAY "AFTER INNER MERGE [" FUNCTION EXCEPTION-STATUS "]".
+      *>--- conformance-case
+      *> id: pb5612_merge_in_output_procedure_fatal_2002
+      *> rules: [2002-GR-14.8.23.3-8, 2014-GR-14.9.23.3-8]
+      *> accept: [2002, 2014]
+      *> source-format: fixed
+      *>---
+      *> §2002:14.8.23.3 GR8: "The range of the output procedure
+      *> shall not cause the execution of any MERGE, RELEASE, or the
+      *> file format of the SORT statement." "If this rule is
+      *> violated, the EC-SORT-MERGE-ACTIVE exception condition is
+      *> set to exist". Here a MERGE in the output procedure of a
+      *> MERGE. The inner statement has a sort file and files of its
+      *> own, so nothing else is wrong with it. The USE procedure
+      *> shows the name of the exception condition and ends the run
+      *> unit; without the exception AFTER INNER is displayed.
+           >>TURN EC-SORT-MERGE-ACTIVE CHECKING ON
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MINMERGEX.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. SUITE-COMPUTER
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT SW ASSIGN TO "minmergex1.srt".
+           SELECT SW2 ASSIGN TO "minmergex2.srt".
+           SELECT I1 ASSIGN TO "minmergex-1.dat"
+               ORGANIZATION IS SEQUENTIAL.
+           SELECT I2 ASSIGN TO "minmergex-2.dat"
+               ORGANIZATION IS SEQUENTIAL.
+           SELECT I3 ASSIGN TO "minmergex-3.dat"
+               ORGANIZATION IS SEQUENTIAL.
+           SELECT I4 ASSIGN TO "minmergex-4.dat"
+               ORGANIZATION IS SEQUENTIAL.
+           SELECT FO ASSIGN TO "minmergex-o.dat"
+               ORGANIZATION IS SEQUENTIAL.
+       DATA DIVISION.
+       FILE SECTION.
+       SD SW.
+       01 S1-R PIC X(4).
+       SD SW2.
+       01 S2-R PIC X(4).
+       FD I1.
+       01 R1 PIC X(4).
+       FD I2.
+       01 R2 PIC X(4).
+       FD I3.
+       01 R3 PIC X(4).
+       FD I4.
+       01 R4 PIC X(4).
+       FD FO.
+       01 RO PIC X(4).
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       H SECTION.
+           USE AFTER EXCEPTION CONDITION EC-SORT-MERGE-ACTIVE.
+       H-P.
+           DISPLAY FUNCTION EXCEPTION-STATUS
+           STOP RUN.
+       END DECLARATIVES.
+       MAIN SECTION.
+       MAIN-P.
+           OPEN OUTPUT I1 I2 I3 I4
+           MOVE "0001" TO R1
+           WRITE R1
+           MOVE "0002" TO R2
+           WRITE R2
+           MOVE "0003" TO R3
+           WRITE R3
+           MOVE "0004" TO R4
+           WRITE R4
+           CLOSE I1 I2 I3 I4
+           MERGE SW ON ASCENDING KEY S1-R
+               USING I1 I2 OUTPUT PROCEDURE IS OUT-S
+           DISPLAY "AFTER OUTER"
+           STOP RUN.
+       OUT-S SECTION.
+       OUT-P.
+           RETURN SW AT END DISPLAY "NO RECORD" END-RETURN
+           DISPLAY "FIRST " S1-R
+           MERGE SW2 ON ASCENDING KEY S2-R
+               USING I3 I4 GIVING FO
+           DISPLAY "AFTER INNER".

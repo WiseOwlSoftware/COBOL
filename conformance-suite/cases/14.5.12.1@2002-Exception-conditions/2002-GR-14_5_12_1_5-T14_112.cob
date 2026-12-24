@@ -4,48 +4,61 @@
       *>    2014-GR-14.6.12.1.5-T14.123]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2002:14.5.12.1.5 Table 14 row 112 (Exception conditions). An
-      *> output test: the program must translate and run at 2002 and
-      *> DISPLAY exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
-000100 >>TURN EC-SORT-MERGE-SEQUENCE CHECKING ON
-000200 IDENTIFICATION DIVISION.
-000300 PROGRAM-ID. MRGSEQ.
-000400 ENVIRONMENT DIVISION.
-000500 INPUT-OUTPUT SECTION.
-000600 FILE-CONTROL.
-000700     SELECT IN1 ASSIGN TO "IN1.DAT" ORGANIZATION SEQUENTIAL.
-000800     SELECT IN2 ASSIGN TO "IN2.DAT" ORGANIZATION SEQUENTIAL.
-000900     SELECT OUT1 ASSIGN TO "OUT1.DAT" ORGANIZATION SEQUENTIAL.
-001000     SELECT MW ASSIGN TO "MW.TMP".
-001100 DATA DIVISION.
-001200 FILE SECTION.
-001300 FD  IN1.
-001400 01  IN1-REC PIC X.
-001500 FD  IN2.
-001600 01  IN2-REC PIC X.
-001700 FD  OUT1.
-001800 01  OUT1-REC PIC X.
-001900 SD  MW.
-002000 01  MW-REC.
-002100     05  MW-KEY PIC X.
-002200 PROCEDURE DIVISION.
-002300 MAIN-PARA.
-002400     OPEN OUTPUT IN1
-002500     MOVE "2" TO IN1-REC
-002600     WRITE IN1-REC
-002700     MOVE "1" TO IN1-REC
-002800     WRITE IN1-REC
-002900     CLOSE IN1
-003000     OPEN OUTPUT IN2
-003100     MOVE "3" TO IN2-REC
-003200     WRITE IN2-REC
-003300     CLOSE IN2
-003400     DISPLAY "START"
-003500     MERGE MW ON ASCENDING KEY MW-KEY
-003600         USING IN1 IN2 GIVING OUT1
-003700     DISPLAY "END"
-003800     STOP RUN.
+      *> §2002:14.5.12.1.5 Table 14: EC-SORT-MERGE-SEQUENCE | Fatal |
+      *> Sequence error on MERGE USING file. IN1 holds 2 then 1 and
+      *> the MERGE is on an ascending key, so with checking enabled
+      *> that condition is raised and its USE procedure runs; the
+      *> procedure ends the run unit. A compiler that merges the
+      *> unordered file prints END.
+       >>TURN EC-SORT-MERGE-SEQUENCE CHECKING ON
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MRGSEQ.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. SUITE-COMPUTER
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT IN1 ASSIGN TO "IN1.DAT" ORGANIZATION SEQUENTIAL.
+           SELECT IN2 ASSIGN TO "IN2.DAT" ORGANIZATION SEQUENTIAL.
+           SELECT OUT1 ASSIGN TO "OUT1.DAT" ORGANIZATION SEQUENTIAL.
+           SELECT MW ASSIGN TO "MW.TMP".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  IN1.
+       01  IN1-REC PIC X.
+       FD  IN2.
+       01  IN2-REC PIC X.
+       FD  OUT1.
+       01  OUT1-REC PIC X.
+       SD  MW.
+       01  MW-REC.
+           05  MW-KEY PIC X.
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       SEQ-ERR SECTION.
+           USE AFTER EXCEPTION CONDITION EC-SORT-MERGE-SEQUENCE.
+       SEQ-ERR-P.
+           DISPLAY FUNCTION EXCEPTION-STATUS
+           STOP RUN.
+       END DECLARATIVES.
+       MAIN-S SECTION.
+       MAIN-PARA.
+           OPEN OUTPUT IN1
+           MOVE "2" TO IN1-REC
+           WRITE IN1-REC
+           MOVE "1" TO IN1-REC
+           WRITE IN1-REC
+           CLOSE IN1
+           OPEN OUTPUT IN2
+           MOVE "3" TO IN2-REC
+           WRITE IN2-REC
+           CLOSE IN2
+           DISPLAY "START"
+           MERGE MW ON ASCENDING KEY MW-KEY
+               USING IN1 IN2 GIVING OUT1
+           DISPLAY "END"
+           STOP RUN.

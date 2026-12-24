@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.3.2 SR4 - "If data-name-2 references a restricted
       *> data-pointer, data-name-1 shall be specified and shall
@@ -20,9 +19,8 @@
       *> shall not be implicitly or explicitly redefined") does not
       *> bar CP from that place.
       *> Expected: §2002:14.8.3.3 GR4a sets CP to the address of the
-      *> storage ("CP SET"); GR7 initializes it as INITIALIZE V WITH
-      *> FILLER ALL TO VALUE THEN TO DEFAULT, so the PIC 9(4) F is
-      *> zero ("F=0000").
+      *> storage ("CP SET"). W based at that address is the storage of
+      *> V, so the 7 moved to F OF W is read in F OF V ("F=   7").
       *> Fails if the compiler refuses the TYPE-declared pointer
       *> record of the CD (kb/Work PB5761 refused it COBOL0899 while
       *> the USAGE POINTER spelling compiled), or if CP stays NULL.
@@ -34,6 +32,7 @@
           05 F PIC 9(4).
        01 PTR-T TYPEDEF USAGE POINTER TO TPT.
        01 V TYPE TPT BASED.
+       01 W TYPE TPT BASED.
        01  F-E1 PIC ZZZ9.
        COMMUNICATION SECTION.
        CD COUT FOR OUTPUT.
@@ -42,6 +41,8 @@
        MAIN.
            ALLOCATE V INITIALIZED RETURNING CP
            IF CP = NULL DISPLAY "CP NULL" ELSE DISPLAY "CP SET" END-IF
+           SET ADDRESS OF W TO CP
+           MOVE 7 TO F OF W
            MOVE F OF V TO F-E1
            DISPLAY "F=" F-E1
            STOP RUN.

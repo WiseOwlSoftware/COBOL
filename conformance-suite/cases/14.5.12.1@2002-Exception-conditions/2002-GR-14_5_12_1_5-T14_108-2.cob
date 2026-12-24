@@ -4,7 +4,6 @@
       *>    2014-GR-14.6.12.1.5-T14.119]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.5.12.1.5 Table 14 row 108 (Exception conditions). An
       *> output test: the program must translate and run at 2002 and
@@ -15,6 +14,11 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SMOPENF.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. SUITE-COMPUTER
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT INFILE ASSIGN TO "SMIN.DAT"

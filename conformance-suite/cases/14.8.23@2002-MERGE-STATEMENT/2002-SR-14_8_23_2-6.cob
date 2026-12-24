@@ -3,7 +3,6 @@
       *> rules: [2002-SR-14.8.23.2-6]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.23.2 SR6 (MERGE statement). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
@@ -14,7 +13,10 @@
        PROGRAM-ID. MRGNAT.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
+       OBJECT-COMPUTER. SUITE-COMPUTER
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
        SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1
            ALPHABET NAT-SEQ FOR NATIONAL IS N"C" N"B" N"A".
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
@@ -61,7 +63,7 @@
            WRITE IN2-REC
            CLOSE IN2
            MERGE MW ON ASCENDING KEY MW-K
-               COLLATING SEQUENCE FOR NATIONAL IS NAT-SEQ
+               COLLATING SEQUENCE IS ISO-SEQ NAT-SEQ
                USING IN1 IN2
                GIVING OUTF
            OPEN INPUT OUTF

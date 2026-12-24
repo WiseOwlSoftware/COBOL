@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.5.2 SR1 - "Identifier-1 shall be defined as an
       *> alphanumeric or national data item": WN (PIC N, national) and
@@ -61,10 +60,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 CNT PIC 9 VALUE 0.
+       01  CNT-E PIC X.
        PROCEDURE DIVISION.
        S1.
            ADD 1 TO CNT
-           DISPLAY "C=" CNT
+           MOVE CNT TO CNT-E
+           DISPLAY "C=" CNT-E
            GOBACK.
        END PROGRAM G2CNL2S.
        END PROGRAM G2CNL2M.
