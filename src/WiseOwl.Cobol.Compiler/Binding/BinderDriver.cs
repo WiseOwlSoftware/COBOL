@@ -338,6 +338,8 @@ internal sealed class BinderDriver
         if (!edition.HasErrors
             && ctx.AllBinders().SelectMany(static d => d.ClauseResolutionForest()).FirstOrDefault(static i => i.Pic is { IsRecovery: true }) is { } unreported)
             edition.Error(DiagnosticCatalog.UnreportedRefusal, EditionContext.UnreportedRefusalMessage($"the data description of '{unreported.DisplayName}'"));
+        if (!edition.HasErrors && edition.RestsOnRefusedClause)
+            edition.Error(DiagnosticCatalog.UnreportedRefusal, EditionContext.UnreportedRefusalMessage("a statement over a refused clause"));
 
         // ISO §2023:8.13's "flag differences in prototypes and definitions in the compilation group from the information in
         // the external repository" (--repository-check, REPO-9 / REPO-12; DESIGN-external-repository §9.2) — over the finished

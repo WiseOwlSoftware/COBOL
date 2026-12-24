@@ -441,6 +441,14 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
         if (ErrorsRecorded == 0 && _expansionDeferred.Count == 0) Error(unreported, UnreportedRefusalMessage(feature));
     }
 
+    /// <summary>Whether a statement was bound as a refusal that rests on a clause refused elsewhere (<c>BoundRejected.OnRefusedClause</c>).</summary>
+    internal bool RestsOnRefusedClause { get; private set; }
+
+    /// <summary>Record that a statement was refused because a clause it depends on was. The clause's report can come after the statement is bound
+    /// (an edition gate reports the clause's construct), so the question whether anything was reported waits for the end of the group bind
+    /// (<c>BinderDriver.Bind</c>).</summary>
+    internal void NoteRestsOnRefusedClause() => RestsOnRefusedClause = true;
+
     /// <summary>The ONE wording of the internal-error net, shared by <see cref="NoteRefusal"/> and the funnel.</summary>
     internal static string UnreportedRefusalMessage(string feature) =>
         $"{feature} was refused without a diagnostic naming the rule it breaks; this is a WiseOwl COBOL internal error — "

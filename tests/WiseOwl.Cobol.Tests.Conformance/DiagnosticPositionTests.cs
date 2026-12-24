@@ -459,6 +459,26 @@ public sealed class DiagnosticPositionTests : IDisposable
         }
     }
 
+    /// <summary>One mistake, one diagnostic: an ALPHABET clause that is refused is reported there, and a SORT or MERGE whose COLLATING SEQUENCE
+    /// phrase names the alphabet reports nothing more.</summary>
+    [Theory]
+    [InlineData("SORT SF ASCENDING SR SEQUENCE SWE USING GF GIVING GF")]
+    [InlineData("MERGE SF ASCENDING SR SEQUENCE SWE USING GF G2 GIVING G3")]
+    public void SortOverARefusedAlphabet_DrawsTheClausesDiagnosticAlone(string statement)
+    {
+        foreach (int edition in (int[])[85, 2002, 2014, 2023])
+        {
+            Write("al.cob", "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. PB9179A.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       SPECIAL-NAMES.\n"
+                + "           ALPHABET SWE IS SV.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT SF ASSIGN \"S\".\n           SELECT GF ASSIGN \"G\".\n"
+                + "           SELECT G2 ASSIGN \"H\".\n           SELECT G3 ASSIGN \"I\".\n       DATA DIVISION.\n       FILE SECTION.\n       SD SF.\n       01 SR PIC X(5).\n"
+                + "       FD GF.\n       01 GR PIC X(5).\n       FD G2.\n       01 GS PIC X(5).\n       FD G3.\n       01 GT PIC X(5).\n       PROCEDURE DIVISION.\n       P0.\n"
+                + "           " + statement + ".\n           STOP RUN.\n");
+            var (ok, lines) = Compile("al.cob", edition);
+            Assert.False(ok);
+            Assert.Contains("al.cob(6,12): error COBOL1907", Assert.Single(lines, d => d.Contains("): error ")));
+        }
+    }
+
     /// <summary>The --nist CCVS placeholder substitution is a MAPPED stage: a placeholder and its
     /// substitute differ in length, and every token to the right of one keeps the column the programmer wrote it at. Each
     /// arm of the stage is pinned with a ')' (a stray token the parser reports) written after the placeholder: the
