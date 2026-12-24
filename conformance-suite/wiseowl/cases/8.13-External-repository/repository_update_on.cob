@@ -10,7 +10,7 @@
 *> repository when a compilation unit is compiled." WiseOwl's mechanism is the option --repository-update on|off
 *> (docs/conformance, the item of Annex A.1 on the external repository), and on is the default. The library is compiled
 *> with it, so its compilation puts the signature of REPOUPD in the repository, and this program, which takes the description
-*> of REPOUPD from there, compiles and calls it. repository_update_off is the same pair with off: it is refused.
+*> of REPOUPD from there, compiles and calls it. repository_update_off is the pair for off.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. REPOON.
 ENVIRONMENT DIVISION.
