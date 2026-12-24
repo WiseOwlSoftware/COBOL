@@ -5,7 +5,6 @@
 *> requires: [A.3-31, A.3-32, A.3-34,
 *>    A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
 *> Fails if an absent file gives another status than its OPTIONAL phrase and open mode call for.
        IDENTIFICATION DIVISION.
