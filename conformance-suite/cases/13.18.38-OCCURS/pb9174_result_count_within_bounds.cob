@@ -1,0 +1,67 @@
+*>--- conformance-case
+*> id: pb9174_result_count_within_bounds
+*> rules: [GR-13.18.38.4-7, 2014-GR-13.18.38.3-7, 2002-GR-13.16.36.3-7]
+*> accept: {from: 2002}
+*> source-format: free
+*> portable: unverified
+*>---
+*> "If the value of the data item does not fall within the specified bounds, the EC-BOUND-ODO exception condition is set to exist" (§2023:13.18.38.4 GR7,
+*> §2014:13.18.38.3 GR7, §2002:13.16.36.3 GR7). The interface counts by the formal parameter and the method that runs by an item of the group, both counts are 3
+*> when the result of GIVE is referenced, and the bounds are 1 and 5: no condition is set, and the run unit ends normally. A compiler that takes a count the
+*> method did not state for zero sets the condition, which is fatal, on the first line.
+>>TURN EC-BOUND-ODO CHECKING ON
+IDENTIFICATION DIVISION.
+INTERFACE-ID. PB9174J.
+PROCEDURE DIVISION.
+METHOD-ID. GIVE.
+DATA DIVISION.
+LINKAGE SECTION.
+01 A PIC 9.
+01 R.
+   02 N PIC 9.
+   02 E PIC X OCCURS 1 TO 5 DEPENDING ON A.
+PROCEDURE DIVISION USING A RETURNING R.
+END METHOD GIVE.
+END INTERFACE PB9174J.
+IDENTIFICATION DIVISION.
+CLASS-ID. PB9174K INHERITS BASE.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY.
+    CLASS BASE
+    INTERFACE PB9174J.
+IDENTIFICATION DIVISION.
+OBJECT. IMPLEMENTS PB9174J.
+PROCEDURE DIVISION.
+METHOD-ID. GIVE.
+DATA DIVISION.
+LINKAGE SECTION.
+01 A PIC 9.
+01 R.
+   02 N PIC 9.
+   02 E PIC X OCCURS 1 TO 5 DEPENDING ON N.
+PROCEDURE DIVISION USING A RETURNING R.
+    MOVE 5 TO N
+    MOVE "5abcde" TO R
+    MOVE A TO N.
+END METHOD GIVE.
+END OBJECT.
+END CLASS PB9174K.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. PB9174E.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY.
+    CLASS PB9174K
+    INTERFACE PB9174J.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 O USAGE OBJECT REFERENCE PB9174K.
+01 I USAGE OBJECT REFERENCE PB9174J.
+PROCEDURE DIVISION.
+    INVOKE PB9174K "NEW" RETURNING O
+    SET I TO O
+    DISPLAY "[" I :: "GIVE" (3) "]"
+    DISPLAY "END"
+    STOP RUN.
+END PROGRAM PB9174E.

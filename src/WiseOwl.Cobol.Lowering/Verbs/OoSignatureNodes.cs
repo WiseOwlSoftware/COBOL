@@ -10,7 +10,8 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// ⛔ THE METHOD ABI AS NODES (kb/Work PB7251 wave C1; ISO §2023:9.3.8.2.1, §2023:13.18.2.4 GR1b): the one place the signature of an object-oriented method is stated as
 /// <see cref="EmitType"/>s and <see cref="ParameterDecl"/>s, for the class method, the interface prototype, the class interface member, the SUPER entry and the covariant adapter alike,
 /// so none of them can drift from another. Each formal crosses as the triple <c>ManagedPointer&lt;T&gt; carrier, CellPointer? area, bool omitted</c> (OO_DESIGN D6; §2023:14.9.23.4 GR9: a
-/// by-reference value has no omitted state, so the pair is the state), an ANY LENGTH RETURNING item adds the activator's receiver length as one trailing <c>int</c>, and a method whose name can stand for several
+/// by-reference value has no omitted state, so the pair is the state), an ANY LENGTH RETURNING item adds the activator's receiver length as one trailing <c>int</c>, a result of which only a part can be in use adds the activator's question how much
+/// (<see cref="ResultLengthParam"/>), and a method whose name can stand for several
 /// signatures takes the invocation last (<see cref="InvocationParam"/>).
 /// </summary>
 internal static class OoSignatureNodes
@@ -69,7 +70,22 @@ internal static class OoSignatureNodes
     /// <see cref="OoMethodSymbol.TakesInvocation"/>). Optional: a .NET caller binds by the name, as COBOL-2002 does.</summary>
     public const string InvocationParam = "__invocation";
 
-    /// <summary>The formals of <paramref name="m"/> as parameters: the carrier, the area and the omitted flag of each, then the receiver length and the invocation. With the method's repository
+    /// <summary>The trailing parameter in which an invocation asks how much of the result is in use (<c>ResultLength</c>; ISO §2023:14.6.5, §2023:13.18.38.4 GR8 a). Optional: an
+    /// invocation whose result carries its own count, or has one length, asks nothing.</summary>
+    public const string ResultLengthParam = "__resultLength";
+
+    /// <summary>⛔ WHICH METHODS CAN BE ASKED THE LENGTH OF THEIR RESULT: every one whose result crosses in a form a group can cross in (<see cref="CrossingType"/>), whether its own
+    /// RETURNING item is an occurs-depending group or not. A method and the prototype, interface method or overridden method it is reached through share one CLR signature, and
+    /// the conformance between them compares neither the OCCURS clause nor, for an alphanumeric group, whether the item is a group at all (§2023:9.3.8.2.3), so the
+    /// parameter depends on the CLR return type the two share and on nothing else.</summary>
+    public static bool TakesResultLength(OoMethodSymbol m) => !m.HasRuntimeMember && m.Binding!.Returning is { } returning
+        && (OoEmitter.OoVarGroupCarried(returning) || ActivationCrossing.LeafCarried(returning) || ActivationCrossing.MethodCrossesAsCharacters(returning));
+
+    /// <summary>The position of <see cref="ResultLengthParam"/> among the parameters of <paramref name="m"/>, whose C# method has <paramref name="count"/>.</summary>
+    public static int ResultLengthIndex(OoMethodSymbol m, int count) => m.TakesInvocation ? count - 2 : count - 1;
+
+    /// <summary>The formals of <paramref name="m"/> as parameters: the carrier, the area and the omitted flag of each, then the receiver length, the question of the result's length and
+    /// the invocation. With the method's repository
     /// <paramref name="record"/> each formal's attributes sit on its carrier, the one that names the formal (DESIGN-external-repository §6.2 "Anchoring").</summary>
     public static ImmutableArray<ParameterDecl> Parameters(EmitBuilder b, OoMethodSymbol m, MethodRecord? record)
     {
@@ -87,6 +103,8 @@ internal static class OoSignatureNodes
             parameters.Add(b.Stamp(new ParameterDecl(f.OmittedFlag, Flag, Nullability.Oblivious, null)));
         }
         if (OoEmitter.OoReturnsAnyLength(m)) parameters.Add(b.Stamp(new ParameterDecl(OoEmitter.RetLenParam, Int, Nullability.Oblivious, null)));
+        if (TakesResultLength(m))
+            parameters.Add(b.Stamp(new ParameterDecl(ResultLengthParam, RuntimeRefs.Types.ResultLength, Nullability.Nullable, b.Constant(RuntimeRefs.Types.ResultLength, null))));
         if (m.TakesInvocation)
             parameters.Add(b.Stamp(new ParameterDecl(InvocationParam, RuntimeRefs.Types.MethodInvocation, Nullability.Nullable, b.Constant(RuntimeRefs.Types.MethodInvocation, null))));
         return parameters.ToImmutable();

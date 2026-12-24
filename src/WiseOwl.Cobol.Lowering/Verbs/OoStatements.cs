@@ -172,6 +172,14 @@ internal sealed partial class OoEmitter
         if (inv.ReturningSource is { IsAnyLength: true, Pic: { } anyRetPic })
             argList.Add(inv.Returning is { } anyRecv ? ReceiverLength(b, tree, anyRecv) : b.Constant(Int, Math.Max(1, anyRetPic.Length)));
 
+        // How much of the result is in use, asked when the result does not tell it (§2023:14.6.5, §2023:13.18.38.4 GR8 a).
+        var length = U.Call.AskLength(inv.Returning);
+        if (OoSignatureNodes.TakesResultLength(presented))
+            argList.Add(length is null ? NoQuestion(b) : b.Load(b.LocalAt(length.Asked)));
+        else if (length is not null)
+            throw new InvalidOperationException($"OoEmitter: the result of '{m.Name}' leaves its count behind, and the method cannot be asked for it");
+        if (length is not null) body.Add(length.Declaration);
+
         if (presented.TakesInvocation) argList.Add(answered is not null ? b.Load(b.LocalAt(answered)) : Invocation());
 
         var call = InvokeCall(b, tree, inv, presented, argList.ToImmutable());
@@ -181,7 +189,7 @@ internal sealed partial class OoEmitter
             // stores — its carrier was a view over it).
             var result = b.NewLocal(NameStems.InvokeResult.At(id), call.Type);
             body.Add(b.Commented(b.LocalDecl(result, call), "INVOKE (§2023:14.9.23.4; null receiver → EC-OO-NULL, GR5)"));
-            body.AddRange(U.Call.ArrivedCount(recv));
+            if (length is not null) body.Add(length.Received);
             body.AddRange(U.Call.ElementReturned());
             if (inv.ReturningVia is { } via)
             {
@@ -254,6 +262,9 @@ internal sealed partial class OoEmitter
         }
         return MethodRefOf(ClassNamed(inv.OwnerClrName ?? throw new InvalidOperationException($"OoEmitter: the INVOKE of '{m.Name}' names no owning class")), name, m);
     }
+
+    /// <summary>The result-length argument of a call that asks nothing.</summary>
+    private static EmitExpr NoQuestion(EmitBuilder b) => b.Constant(new NullableType(RuntimeRefs.Types.ResultLength), null);
 
     /// <summary>The area argument of a formal that is laid over no caller storage: <c>null</c>.</summary>
     private static EmitExpr NoArea(EmitBuilder b) => b.Constant(RuntimeRefs.Types.CellPointer, null);
