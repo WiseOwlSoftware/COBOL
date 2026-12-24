@@ -700,6 +700,13 @@ public sealed class FileModel
     /// its substituted key (GR8), and the external file's RELATIVE KEY agreement.</summary>
     public bool RelativeKeyRefused { get; set; }
 
+    /// <summary>⛔ WHETHER WHAT KIND OF FILE THIS IS WAS REFUSED AND REPORTED WHERE THE FILE IS DESCRIBED: no file control entry specifies it, or
+    /// the entry's clauses belong to file control entries of different organizations (an ACCESS MODE or a key clause that
+    /// the entry's organization does not have, a sort-merge file's entry written in the format of another file). Every rule that asks a
+    /// statement about the file's organization would judge it by an organization the program may not mean, so a
+    /// statement that references the file is rejected without a further report, as one is that names no file (kb/Work PB9201).</summary>
+    public bool KindUndecided { get; set; }
+
     /// <summary>True once an FD or SD was matched to this SELECT. A SELECT that never gets one is ISO §2023:12.4.5.2 SR3's
     /// error, reported by <c>FileControlBinder.ScreenSelectsHaveDescriptions</c>.</summary>
     public bool HasFd { get; set; }
@@ -778,6 +785,10 @@ public sealed class FileModel
     /// by both, which is exactly where the confusion is reachable. The <see cref="OrganizationFace"/>
     /// pattern: written once, read by every message that needs it.</summary>
     public string EntryFace => IsSortMerge ? "sort-merge file description entry" : "file description entry";
+
+    /// <summary>Whether the RECORD clause was refused by its own rules, an integer that has no value or an inverted range: no record
+    /// description and no other file is then compared with a size the clause does not state (kb/Work PB9201).</summary>
+    public bool RecordClauseRefused { get; set; }
 
     /// <summary>The source position of the RECORD clause, where §2023:13.18.43.3's syntax rules report — they are
     /// screened post-build (<see cref="RecordClauseRules"/>, run from <c>FileControlBinder.ResolveFiles</c>), because a
@@ -1383,6 +1394,9 @@ public sealed record LinageOperand(int? Literal, WrittenDataName? DataName)
     /// which is only at the GR6b points (§2002:13.16.32.3 GR6b). <see cref="ClauseOccurrence.None"/> when none is written.
     /// Set post-build by <c>FileControlBinder.ResolveLinage</c>.</summary>
     public ClauseOccurrence Occurrence { get; set; } = ClauseOccurrence.None;
+
+    /// <summary>Whether the integer was refused where it is written, so <see cref="Literal"/> is a recovery value no rule judges.</summary>
+    public bool Refused { get; init; }
 
     /// <summary>The source position of this operand — where §2023:13.18.34.3's syntax rules and the operand's own
     /// resolution report (both run post-build, once the data forest is indexed).</summary>

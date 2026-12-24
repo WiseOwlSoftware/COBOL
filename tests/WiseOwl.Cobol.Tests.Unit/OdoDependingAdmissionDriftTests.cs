@@ -52,18 +52,19 @@ public sealed class OdoDependingAdmissionDriftTests
             01 WS-G PIC S9(4).
                05 WS-T OCCURS 1 TO 5 TIMES DEPENDING ON WS-G PIC X.
             """, ["COBOL0852", "COBOL0857", "COBOL2191"] },
-        // The table's own entry, elementary and group.
+        // The table's own entry, elementary and group: SR2 refuses it as an element of the table, and it lies in the table's range (SR20)
+        // for that reason alone, so SR20 says nothing more.
         { "table-itself", """
             01 WS-G.
                05 WS-H.
                   10 WS-T OCCURS 1 TO 5 TIMES DEPENDING ON WS-T PIC 9.
-            """, ["COBOL0853", "COBOL0857"] },
+            """, ["COBOL0853"] },
         { "table-itself-group", """
             01 WS-G.
                05 WS-H.
                   10 WS-T OCCURS 1 TO 5 TIMES DEPENDING ON WS-T.
                      15 WS-E PIC 9.
-            """, ["COBOL0852", "COBOL0853", "COBOL0857"] },
+            """, ["COBOL0852", "COBOL0853"] },
         // Two records each depending on the other: neither is in its table's range, both are groups (SR17).
         { "each-others-record", """
             01 WS-G.

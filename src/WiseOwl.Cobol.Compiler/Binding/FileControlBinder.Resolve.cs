@@ -396,7 +396,7 @@ public sealed partial class FileControlBinder
                     + $"({LinageClauseRules.Operand.CitationAt(Edition, "ISO §2023:13.18.34.3 SR2", "ISO §2002:13.16.32.2 SR1", "ISO §2014:13.18.34.2 SR2")})");
         }
         // SR3 — both operands are literals, so the relation is known now and is a syntax rule.
-        if (lin.Body.Literal is int page && lin.Footing is { Literal: int footing } foot && footing > page)
+        if (lin.Body is { Literal: int page, Refused: false } && lin.Footing is { Literal: int footing, Refused: false } foot && footing > page)
         {
             using var _ = Edition.At(foot.At);
             Edition.Error(DiagnosticCatalog.LinageClauseOperandRule,

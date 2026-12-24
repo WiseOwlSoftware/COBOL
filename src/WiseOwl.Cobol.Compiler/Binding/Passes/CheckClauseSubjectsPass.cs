@@ -69,10 +69,10 @@ internal sealed class CheckClauseSubjectsPass : IBindPass
         // clause's subject question has no answer there and its error would name a category the item does not have
         // (`PIC S999 BLANK WHEN ZERO` at 2002+ drew COBOL1934 and then "this item is of category
         // alphanumeric"). The composition pass below still clears the clause.
-        string? BlankWhenZero(DataItem item) => !item.HasSubordinates && item is { BlankWhenZero: true, Pic: { IsRecovery: false } pic }
+        string? BlankWhenZero(DataItem item) => !item.HasSubordinates && item is { DescriptionRefused: false, BlankWhenZero: true, Pic: { IsRecovery: false } pic }
             ? ClauseSubjectRules.BlankWhenZeroViolation(pic, binder.Edition.Edition) : null;
         // The same holds for JUSTIFIED, and for a description its edition gate refused (kb/Work PB7430).
-        string? Justified(DataItem item) => !item.HasSubordinates && item is { Justified: true, Pic: { IsRecovery: false } pic }
+        string? Justified(DataItem item) => !item.HasSubordinates && item is { DescriptionRefused: false, Justified: true, Pic: { IsRecovery: false } pic }
             ? ClauseSubjectRules.JustifiedViolation(pic, binder.Edition.Edition) : null;
         string? Synchronized(DataItem item) => !item.HasSubordinates && item is { Synchronized: not null, Pic: { } pic }
             ? ClauseSubjectRules.SynchronizedViolation(pic, binder.Edition.Edition) : null;
@@ -80,8 +80,11 @@ internal sealed class CheckClauseSubjectsPass : IBindPass
         foreach (var item in binder.CompositionForest())
         {
             if (item.Pic is not { } pic) continue;
-            if (item.BlankWhenZero && ClauseSubjectRules.BlankWhenZeroViolation(pic, binder.Edition.Edition) is not null) item.BlankWhenZero = false;
-            if (item.Justified && ClauseSubjectRules.JustifiedViolation(pic, binder.Edition.Edition) is not null) item.Justified = false;
+            // (The clause and the PICTURE or usage contradict each other, so the entry describes no item: DataItem.DescriptionRefused.)
+            if (item.BlankWhenZero && ClauseSubjectRules.BlankWhenZeroViolation(pic, binder.Edition.Edition) is not null)
+                (item.BlankWhenZero, item.DescriptionRefused) = (false, true);
+            if (item.Justified && ClauseSubjectRules.JustifiedViolation(pic, binder.Edition.Edition) is not null)
+                (item.Justified, item.DescriptionRefused) = (false, true);
             if (item.Synchronized is not null && ClauseSubjectRules.SynchronizedViolation(pic, binder.Edition.Edition) is not null)
                 item.Synchronized = null;
         }

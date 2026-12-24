@@ -423,6 +423,7 @@ internal sealed class DescriptionInheritance(DataBinder data)
             data.Edition.Error(sr8Rule, $"data item '{item.DisplayName}': {sr8Text}{provenance()}");
             item.Pic = pictureless ?? PicInfo.Recovery();
             item.PicIsUsageSynthesized = pictureless is not null;
+            item.DescriptionRefused = true;
             return false;
         }
 
