@@ -29,6 +29,7 @@ using WiseOwl.Cobol.Lowering.Tree;
 internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
     ProgramEmitter program,
     MethodResolutionTable resolution,
+    MethodLinkTable links,
     IReadOnlyDictionary<OoInterfaceSymbol, DataBindResult> ifaceData,
     IReadOnlyDictionary<OoInterfaceSymbol, RepositoryRecord> ifaceRecords,
     IReadOnlyList<AdapterPair> adapters,
@@ -164,7 +165,6 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
     {
         using var family = b.Family(EmitFamily.ExternalAndGlobalData);
         var members = ImmutableArray.CreateBuilder<EmitMember>();
-        var bridges = CellBackingBridges(data);
         foreach (var ext in data.Linkage.ExternalBackings)
         {
             // §2023:13.18.63.4 GR4a: a PLAIN external item's VALUE takes effect only during INITIALIZE, so its cell seeds
@@ -174,21 +174,16 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
             // composing different bytes for one cell is how a COMP-5, float or INDEX leaf once seeded with ASCII '0'
             // characters where its own codec writes the zero ENCODING. ISO mandates no initial value for a plain EXTERNAL
             // item (§2023:14.6.2.3.3 leaves it undefined), so this is consistency, not a corrected answer.
-            // The seed is the record's image, or the factory of the cell when a dynamic-length VALUE seeds its dynamic half.
-            EmitExpr seed = new DataEmitter(Ctx).ExternalCellSeed(ext);
-            MethodRef cellOf = seed.Type is PrimitiveType { Kind: Primitive.String } ? RuntimeRefs.ExternalStore.Cell_String_String : RuntimeRefs.ExternalStore.Cell_String_Func_StorageCell;
-            // ⛔ THE CELL FIRST, THE BACKING OVER IT: the byte image and the area's MANAGED SLOTS are two halves of ONE StorageCell, so naming
-            // the cell once and defining the backing as `ref {cell}.Ref` makes that an identity rather than two expressions that happen to agree.
+            // The byte image and the area's MANAGED SLOTS are two halves of ONE StorageCell, which every view of the area reads and stores through.
             members.Add(b.Stamp(new PropertyDecl(ext.CellClrName, CellType, Nullability.Oblivious, false, Visibility.Private,
-                b.Block(b.Return(b.Call(cellOf, null, b.Constant(Str, ext.ExternalName), seed))))) with
+                b.Block(b.Return(b.Call(RuntimeRefs.ExternalStore.Cell, null, b.Constant(Str, ext.ExternalName), new DataEmitter(Ctx).ExternalCellFactory(ext)))))) with
             { Comments = [OwnLine(b, "EXTERNAL — ONE storage copy per run unit (ISO §2023:8.6.7); survives CANCEL (§2023:14.9.5.4 GR8)")] });
-            members.Add(RefBacking(b, ext.BackingClrName, isStatic: bridges[ext.BackingClrName], b.Call(Getter(self, ext.CellClrName, isStatic: false), b.Load(b.ThisAt(self)))));
         }
         return members.ToImmutable();
     }
 
     /// <summary>The data-pointer members of a data forest as member nodes of the type <paramref name="self"/> (ISO §2023:13.18.5 BASED / §2023:8.4.3.11 ADDRESS OF):
-    /// each ADDRESS-OF-taken record's <c>StorageCell</c> and its backing bridge, and each BASED root's implicit data-address pointer, its deref cell and its backing.
+    /// each ADDRESS-OF-taken record's <c>StorageCell</c>, and each BASED root's implicit data-address pointer and its deref cell.
     /// ⛔ THE ONE RENDERER for the program class AND the OO type-halves: a class whose emitter declared only the data fields had to REFUSE every BASED item and
     /// ADDRESS OF target, since the members the bound places name did not exist.
     /// <para>Storage duration follows the owning section. A RECURSIVE unit's static-WS based root and a method WORKING-STORAGE root emit STATIC members (§2023:13.5.4 GR1 /
@@ -198,36 +193,33 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
     {
         using var family = b.Family(EmitFamily.PointersAndAllocation);
         var members = ImmutableArray.CreateBuilder<EmitMember>();
-        var bridges = CellBackingBridges(data);
         EmitExpr? Receiver(bool isStatic) => isStatic ? null : b.Load(b.ThisAt(self));
-        foreach (var (backing, cellField, canonical, cellWidth) in data.StorageTier.AddressableBackings)
+        foreach (var (cellField, canonical, cellWidth) in data.StorageTier.AddressableBackings)
         {
             // The storage duration (§2023:8.6.4) is classified ONCE, when the result is made (DataBindResult.LifetimeOfCell): the same answer decides who ENDS the
             // cell's life. A method's LOCAL-STORAGE / LINKAGE cell and a program's LOCAL-STORAGE cell are re-seeded at each activation
             // (ActivationPointerSeeds), so neither is readonly.
             var lifetime = data.LifetimeOfCell(cellField);
-            bool isStatic = bridges[backing];
+            bool isStatic = lifetime == CellLifetime.Static;
             members.Add(b.Stamp(new FieldDecl(cellField, CellType, Nullability.Oblivious, isStatic, IsReadOnly: lifetime != CellLifetime.Activation, Visibility.Private, [],
                 new DataEmitter(Ctx).NewCellNode(canonical, cellWidth))) with
             { Comments = [Note(b, "ADDRESS-OF-taken record — cell storage (ISO §2023:8.4.3.11; Phase-4b inc 2)")] });
-            members.Add(RefBacking(b, backing, isStatic, b.Load(b.FieldAt(Receiver(isStatic), new FieldRef(self, cellField, CellType, isStatic)))));
         }
-        foreach (var (backing, cellProp, addrField, width) in data.StorageTier.BasedBridges)
+        foreach (var (cellProp, addrField, width) in data.StorageTier.BasedBridges)
         {
             // A RECURSIVE unit's static-WS based root, and a method WORKING-STORAGE based root, emits its bridge STATIC (§2023:13.5.4 GR1 / §2023:8.6.4 static
             // items, one copy on the class); the RECURSIVE one is reset to NULL by __ResetStatics (§2023:14.6.2.3.2 action 5).
-            bool isStatic = bridges[backing];
+            bool isStatic = data.StorageTier.StaticBasedBridgeAddrs.Contains(addrField);
             var pointer = RuntimeRefs.Types.ManagedPointer;
             members.Add(b.Stamp(new FieldDecl(addrField, pointer, Nullability.Oblivious, isStatic, IsReadOnly: false, Visibility.Private, [],
                 b.Load(b.FieldAt(null, RuntimeRefs.ManagedPointer.Null)))) with
             { Comments = [Note(b, "implicit data-address pointer (ISO §2023:13.18.5.4 GR2 — initially NULL)")] });
-            // ⛔ THE CELL FIRST, THE BACKING OVER IT: the byte image and the addressed area's MANAGED SLOTS are two halves of ONE StorageCell, and
-            // the GR3/GR4 loud deref happens once, on the cell, so both halves see the same null and bounds verdict.
+            // The byte image and the addressed area's MANAGED SLOTS are two halves of ONE StorageCell, and the GR3/GR4 loud deref is on the cell, so both halves see
+            // the same null and bounds verdict.
             var deref = b.Call(RuntimeRefs.CobolPtr.Deref, null, b.Load(b.FieldAt(Receiver(isStatic), new FieldRef(self, addrField, pointer, isStatic))),
                 b.Constant(new PrimitiveType(Primitive.Int64), (long)width));
             members.Add(b.Stamp(new PropertyDecl(cellProp, CellType, Nullability.Oblivious, isStatic, Visibility.Private, b.Block(b.Return(deref)))) with
             { Comments = [OwnLine(b, "BASED deref bridge (GR3/GR4 loud)")] });
-            members.Add(RefBacking(b, backing, isStatic, b.Call(Getter(self, cellProp, isStatic), Receiver(isStatic))));
         }
         return members.ToImmutable();
     }
@@ -240,37 +232,14 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
     {
         var cells = new Dictionary<string, bool>(StringComparer.Ordinal);
         foreach (var ext in data.Linkage.ExternalBackings) cells[ext.CellClrName] = false;
-        foreach (var (_, cellProp, addrField, _) in data.StorageTier.BasedBridges) cells[cellProp] = data.StorageTier.StaticBasedBridgeAddrs.Contains(addrField);
+        foreach (var (cellProp, addrField, _) in data.StorageTier.BasedBridges) cells[cellProp] = data.StorageTier.StaticBasedBridgeAddrs.Contains(addrField);
         return cells;
-    }
-
-    /// <summary>⛔ THE BACKING BRIDGES OF A DATA FOREST'S CELL-BACKED CLASSES, each name to whether its member is static: an EXTERNAL record area's (an instance member over
-    /// the run unit's one cell, §2023:8.6.7), an ADDRESS-OF-taken record's (static where its cell's storage duration is, <see cref="DataBindResult.LifetimeOfCell"/>) and a
-    /// BASED root's (static where its data-address pointer is). The one answer: <see cref="ExternalBackings"/> and <see cref="PointerBackings"/> declare each bridge so, and
-    /// <c>PlaceTree</c> reads a backing named here through the bridge's getter, never as a field.</summary>
-    public static IReadOnlyDictionary<string, bool> CellBackingBridges(DataBindResult data)
-    {
-        var bridges = new Dictionary<string, bool>(StringComparer.Ordinal);
-        foreach (var ext in data.Linkage.ExternalBackings) bridges[ext.BackingClrName] = false;
-        foreach (var (backing, cellField, _, _) in data.StorageTier.AddressableBackings) bridges[backing] = data.LifetimeOfCell(cellField) == CellLifetime.Static;
-        foreach (var (backing, _, addrField, _) in data.StorageTier.BasedBridges) bridges[backing] = data.StorageTier.StaticBasedBridgeAddrs.Contains(addrField);
-        return bridges;
     }
 
     /// <summary>The implicit data-address pointer of each BASED item of the data forest (<see cref="PointerBackings"/> declares each), to whether it is static: the member a
     /// <c>PositionPointerOffset</c> reads, which <c>PlaceTree</c> names through its declaring class.</summary>
     public static IReadOnlyDictionary<string, bool> PointerFieldStatics(DataBindResult data) =>
         data.StorageTier.BasedBridges.ToDictionary(static bridge => bridge.AddrField, bridge => data.StorageTier.StaticBasedBridgeAddrs.Contains(bridge.AddrField), StringComparer.Ordinal);
-
-    /// <summary>A cell-backed class's backing, <c>private ref string B =&gt; ref cell.Ref;</c>: the by-reference property over the record image of the cell
-    /// <paramref name="cell"/> reads.</summary>
-    private static PropertyDecl RefBacking(EmitBuilder b, string name, bool isStatic, EmitExpr cell) =>
-        b.Stamp(new PropertyDecl(name, new ByRefType(Str, EmitRefKind.Ref), Nullability.Oblivious, isStatic, Visibility.Private,
-            b.Block(b.Return(b.AddressOf(b.FieldAt(cell, RuntimeRefs.StorageCell.Ref))))));
-
-    /// <summary>The getter of the <c>StorageCell</c> property <paramref name="name"/> of <paramref name="self"/>.</summary>
-    private static MethodRef Getter(ModuleType self, string name, bool isStatic) =>
-        new(self, "get_" + name, [], CellType, isStatic, 0, MethodRole.Getter, [], false);
 
     private static readonly EmitType CellType = RuntimeRefs.Types.StorageCell;
     private static readonly PrimitiveType Str = new(Primitive.String);
@@ -284,13 +253,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
     /// <summary>A comment on its own line before a member that prints on more than one line (a property, whose printer allows no end-of-line comment).</summary>
     private static Comment OwnLine(EmitBuilder b, string text) => b.Stamp(new Comment(text, CommentPlacement.OwnLine));
 
-    /// <summary>⛔ THE MEMBER FORMS THE TWO BACKING RENDERERS DECLARE, the first of two: whether the Tier-B class <paramref name="cls"/>'s backing is a PROPERTY.
-    /// A cell-backed class's backing (an EXTERNAL record's, <see cref="ExternalBackings"/>; an ADDRESS-OF-taken record's or a BASED root's, <see cref="PointerBackings"/>)
-    /// is a by-reference property over its cell's <c>Ref</c>; any other class's backing is the string field the data emitter declares. A contained program's GLOBAL bridge reads
-    /// the declaring program's member through this answer, so it names a field as a field and a property as its getter.</summary>
-    internal static bool BackingIsProperty(RedefinesClass cls) => cls.IsCellBacked;
-
-    /// <summary>The second: whether the cell of the cell-backed class <paramref name="cls"/> of a program whose data is <paramref name="data"/> is a PROPERTY. An
+    /// <summary>⛔ THE MEMBER FORM THE TWO BACKING RENDERERS DECLARE A CELL IN: whether the cell of the cell-backed class <paramref name="cls"/> of a program whose data is <paramref name="data"/> is a PROPERTY. An
     /// ADDRESS-OF-taken record's cell is a field that holds its storage (<see cref="StorageTierSlice.AddressableCellOf"/>); an EXTERNAL record's cell and a BASED root's deref
     /// cell are computed on every read.</summary>
     internal static bool CellIsProperty(DataBindResult data, RedefinesClass cls) => !data.StorageTier.AddressableCellOf.ContainsKey(cls);
@@ -326,11 +289,12 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
     }
 
     /// <summary>True when this unit must emit a <c>DescribeExternals()</c> activation-entry registration
-    /// (ISO §2023:14.8.4): the compilation group has an enabling EC-EXTERNAL <c>&gt;&gt;TURN</c> somewhere AND the
-    /// unit describes any external record or external file connector. False keeps the generated source
-    /// byte-identical to a pre-VCR-15 build (zero-scaffolding).</summary>
+    /// (ISO §2023:14.8.4): the unit describes any external record or external file connector. ⛔ Never whether checking is
+    /// enabled in the compilation group: §2023:13.18.22.4 GR6 binds every source element of the run unit that describes the record, and the element
+    /// that checks, compiled apart, compares its description with this one. The activation boundary registers once per run unit where nothing is
+    /// checked, so an element that enables no checking pays for one registration.</summary>
     public static bool WantsExternalDescribes(DataBindResult data) =>
-        data.UnitChecking.ExternalDescribe && (data.Linkage.ExternalBackings.Count > 0 || data.Files.Declared.Any(f => f.IsExternal));
+        data.Linkage.ExternalBackings.Count > 0 || data.Files.Declared.Any(f => f.IsExternal);
 
     /// <summary>The <c>DescribeExternals()</c> ABI method as a member node: one <c>ExternalStore.Describe</c> per external
     /// record (§2023:14.8.4.3 / §2023:13.18.22.4 GR6 facts: byte count, record-name VALUE clause spec, strong TYPE name,
@@ -469,7 +433,6 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
         // object it runs on; each half names the other half's type, so the run-time relation can ask an ACTIVE-CLASS
         // formal's question of either (CobolObject.__FactoryClassType / __InstanceClassType).
         instExtras.Add(FactoryClassTypeOverride(members, cls.Symbol.FactoryClrName));
-        instExtras.Add(EditionOverride(members, cls.Data.DialectLevel));   // the edition the run time's BASE methods resolve by (kb/Work PB7676)
         if (lifeCycle) instExtras.Add(FactoryOfClassOverride(members, cls.Symbol.FactoryClrName));   // FactoryObject (ISO §2023:16.2.2.2 GR1)
         // The class's repository record (ISO §2023:8.13; DESIGN-external-repository §6.2): its [CobolUnit] always, and with
         // --repository-update on its facts and tables on this type, each method's on its CLR method, each property's on the
@@ -507,7 +470,6 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
         {
             FactoryInstance(members, cls.Symbol.FactoryClrName, hides: cls.Symbol.Base is not null),
             InstanceClassTypeOverride(members, cls.Symbol.ClrName),
-            EditionOverride(members, cls.Data.DialectLevel),
         };
         var facSelf = new ModuleType(cls.Symbol.FactoryClrName);
         foreach (var c in implementedHere.Prepend(cls.Symbol)) extras.AddRange(Adapters(members, cls.Symbol, facSelf, c, factory: true));
@@ -705,7 +667,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
             {
                 if (!seen.Add(m.RosterKey)) continue;
                 // METHOD-ID m of its owner (§2023:9.3.8.2.1): the signature of the method's own type, its return type that of the root of its override chain
-                members.Add(OoSignatureNodes.Abstract(b, m, m.OverriddenRoot, record: null, hides: hidden.Contains(m.RosterKey)));
+                members.Add(OoSignatureNodes.Slot(b, new ModuleType(name), sym.DisplayName, m, m.OverriddenRoot, record: null, hides: hidden.Contains(m.RosterKey)));
             }
             types.Add(b.Stamp(new TypeDecl(name, TypeDeclKind.Interface, Visibility.Public, [.. baseNames.Select(CarrierTypes.OfInterface)], members.ToImmutable(), [])));
         }
@@ -731,7 +693,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
             throw new InvalidOperationException($"OoEmitter: {csName} has {roster.Count} methods and {methodRecords.Count} method records");
         // A class half is a source element of its own: its facts are built once, as the root of its unit's
         // emission context, so nothing of the program or class half emitted before it is in force here.
-        program.BeginUnit(data, places, container: null, ElementEmissionScope.OfClassHalf(bound), selfType: csName);
+        program.BeginUnit(data, places, container: null, ElementEmissionScope.OfClassHalf(bound, describerPath), selfType: csName);
         dispatch.BeforeReportingSelectors.Clear();   // no GR4 report selector crosses into a class unit
 
         // The class's members, in declaration order: the nodes its producers return.
@@ -808,6 +770,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
             using (Ctx.Tree!.Builder.Family(EmitFamily.ObjectOrientedUnits)) classMembers.AddRange(U.ClauseSubscripts.TakeMembers(Ctx.Tree!.Builder));
             // D10: the universal-dispatch switch (BOTH halves — a universal reference can hold a factory object)
             foreach (var member in CobolInvokeMembers(self, cobolName, emits is null ? roster : [.. roster.Where(emits)])) classMembers.Add(member);
+            classMembers.AddRange(links.TakeMembers());   // the base calls of methods another module declares
         }
         var typeBuilder = Ctx.Tree!.Builder;
         using var family = typeBuilder.Family(EmitFamily.ObjectOrientedUnits);
@@ -1001,8 +964,8 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
             var stack = b.NewLocal("__ms", RuntimeRefs.Types.ModuleStack);
             EmitExpr Stack() => b.Load(b.LocalAt(stack));
             body.Add(b.LocalDecl(stack, b.Call(RuntimeRefs.CobolModule.get_Stack, null)));
-            body.Add(b.Commented(b.Do(b.Call(RuntimeRefs.ModuleStack.Push, Stack(), methodName, className, b.Constant(Bool, false), b.Constant(Bool, true),
-                    b.Constant(RuntimeRefs.ModuleStack.Push.ParameterTypes[4], null))),
+            body.Add(b.Commented(b.Do(b.Call(RuntimeRefs.ModuleStack.PushMethod, Stack(), methodName, className,
+                    b.Constant(new PrimitiveType(Primitive.Int32), Ctx.Data.DialectLevel))),
                 "§2023:15.65.4 RV5 — INVOKE is an activation; §2023:8.6.6: a method is always recursive"));
             // ⛔ THE METHOD'S OWN OPTIONS AND LOCAL-STORAGE ROOTS GOVERN ITS LOCAL-STORAGE INITIAL STATE:
             // §2023:13.6.4 GR2 sends LOCAL-STORAGE to §2023:11.9.10, whose GR2 applies the OPTIONS INITIALIZE clause of the source
@@ -1330,7 +1293,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
     /// <summary>The method activation's §2023:14.8.4 external-item check (§2023:14.9.23.4 GR7d): the containing
     /// half's registrations (<c>__DescribeExternals</c>, emitted by <see cref="EmitTypeHalf"/> under the same
     /// <see cref="WantsExternalDescribes"/> test) run by the activation boundary with THIS method's §2023:14.8.4.1 mask. Null
-    /// when the half describes nothing — a group with no EC-EXTERNAL TURN, or a half with no external items. The call is a node built with
+    /// when the half has no external items. The call is a node built with
     /// <paramref name="b"/>; the half (<see cref="EmitContext.UnitType"/>) declares <c>__DescribeExternals</c>.</summary>
     private Call? MethodExternalCheck(EmitBuilder b, OoMethodSymbol m)
     {
@@ -1338,8 +1301,9 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
         var half = new ModuleType(Ctx.UnitType
             ?? throw new InvalidOperationException($"OoEmitter: the method '{m.SourceName}' is emitted where no class half is open"));
         var describe = RuntimeRefs.ExternalStore.DescribeAtMethodActivation;
-        return b.Call(describe, null,
-            b.MethodGroup(new MethodRef(half, "__DescribeExternals", [Int], Void, isStatic: true, genericArity: 0), describe.ParameterTypes[0]),
+        return b.Call(describe, null, b.Constant(Str, Ctx.Element.HalfDescriber
+                ?? throw new InvalidOperationException($"OoEmitter: the method '{m.SourceName}' is emitted where no class half names its describer")),
+            b.MethodGroup(new MethodRef(half, "__DescribeExternals", [Int], Void, isStatic: true, genericArity: 0), describe.ParameterTypes[1]),
             b.Constant(Int, m.Checking.ExternalCheckMask));
     }
 
@@ -1390,7 +1354,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
                 .Select(a => RepositoryAttributeNodes.Node(b, a)));
         var members = ImmutableArray.CreateBuilder<EmitMember>();
         members.AddRange(new DataEmitter(Ctx).Emit());   // profiles + struct types only (LINKAGE roots are suppressed)
-        MethodDecl Prototype(OoMethodSymbol proto, MethodRecord? methodRecord, bool hides) => OoSignatureNodes.Abstract(b, proto, proto, methodRecord, hides);
+        MethodDecl Prototype(OoMethodSymbol proto, MethodRecord? methodRecord, bool hides) => OoSignatureNodes.Slot(b, new ModuleType(iface.ClrName), iface.DisplayName, proto, proto, methodRecord, hides);
         for (int i = 0; i < iface.Prototypes.Count; i++)
             members.Add(Prototype(iface.Prototypes[i], record?.Class!.Methods[i], hides: false));   // METHOD-ID (prototype, §2023:10.6.2 SR4f)
         // §2023:11.6.3 SR5: a name inherited from SEVERAL interfaces is ONE method of this interface (the prototype the

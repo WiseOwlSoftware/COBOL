@@ -3,18 +3,17 @@
 
 namespace WiseOwl.Cobol.Runtime;
 
-/// <summary>What the ALIGNED clause (§2023:13.18.1) contributes to the comparison of two <see cref="ActivationDescription"/>s (kb/Work
-/// PB7701). COBOL-2023 names it among the clauses two descriptions shall have the same (§2023:9.3.6 match rule 3 e), §2023:9.3.8.2.3
-/// GR3 and GR6, §2023:14.8.2.3.2 GRL2.2, §2023:14.8.3.3); the lists of COBOL-2002 and COBOL-2014 do not (§2014:9.3.6,
-/// §2014:14.8.1.2.1), so a bit item compiled there states that it is not compared, whichever edition compiled the item opposite it.</summary>
-public enum AlignedIdentity
+/// <summary>Whether an <see cref="ActivationDescription"/> describes the unique data item reference modification creates (ISO §2023:8.4.3.3.4
+/// GR5, GR6), and what its <see cref="ActivationDescription.Positions"/> then are (docs/conformance D-RM1).</summary>
+public enum SliceMeasure
 {
-    /// <summary>The item is not described with the clause.</summary>
-    Absent,
-    /// <summary>The item is described with the clause.</summary>
-    Specified,
-    /// <summary>A bit item of a source element whose edition does not compare the clause.</summary>
-    NotCompared,
+    /// <summary>The operand is not reference-modified.</summary>
+    None,
+    /// <summary>A reference-modified operand whose length is known: a constant one, or the evaluated one (GR5 c)).</summary>
+    Evaluated,
+    /// <summary>A reference-modified operand whose length is a run-time value, described at compile time: the positions are the most it
+    /// can have, and it is not known to be as long as any described item.</summary>
+    MaximumExtent,
 }
 
 /// <summary>Which shape of data description an <see cref="ActivationDescription"/> describes — the arm of the two
@@ -202,10 +201,10 @@ public sealed record ActivationDescription
     [GeneratedCodeCallable]
     public string Clauses { get; init; } = "";
 
-    /// <summary>The ALIGNED clause of a bit item or a bit group, as the edition that compiled it compares it
-    /// (<see cref="AlignedIdentity"/>); every other item is described without one.</summary>
+    /// <summary>Whether a bit item or a bit group is described with the ALIGNED clause, which no other item may be (§2023:13.18.1.3 SR1). Stated at every
+    /// edition and compared by COBOL-2023's rules alone (<see cref="ConformanceClauses.ComparesStrongAndAligned"/>).</summary>
     [GeneratedCodeCallable]
-    public AlignedIdentity Aligned { get; init; }
+    public bool Aligned { get; init; }
 
     /// <summary>ISO §2023:13.18.60.4 GR23 / GR25 / GR26 — what a restricted class pointer MAY CONTAIN, the restriction the SET
     /// relation compares (§2023:14.9.39.3 SR19 "a data-pointer restricted to the same type", SR20 / SR22 "the same signature")
@@ -267,10 +266,17 @@ public sealed record ActivationDescription
     public string? AnyLengthClauses { get; init; }
 
     /// <summary>The item's CHARACTER positions: an alphanumeric group's image width (§2023:14.8.2.2 SR1 / §2023:14.8.3.2 compare
-    /// it), a bit / national group's boolean / national positions (§2023:14.8.2.3.2 "Additionally" b) / c)). Zero for every
-    /// other shape.</summary>
+    /// it), a bit / national group's boolean / national positions (§2023:14.8.2.3.2 "Additionally" b) / c)), an elementary item's
+    /// positions and a reference-modified operand's (<see cref="Slice"/>). Zero for every other shape.</summary>
     [GeneratedCodeCallable]
     public int Positions { get; init; }
+
+    /// <summary>Whether the operand is reference-modified and how <see cref="Positions"/> measure it. A slice is an elementary item of
+    /// identifier-1's class, category and usage, described as an item whose PICTURE repeats the symbol of its category once a position,
+    /// and with no other clause (docs/conformance D-RM1). The length is a run-time value, so that description is stated in its
+    /// <see cref="AnyLengthClauses"/> form and the length in <see cref="Positions"/>; <see cref="Clauses"/> is empty.</summary>
+    [GeneratedCodeCallable]
+    public SliceMeasure Slice { get; init; }
 
     /// <summary>An elementary item's USAGE (the clause's name) — the half of §2023:14.8.3.3 "Additionally" 2) / 3) that pairs
     /// a bit group with an elementary item of usage BIT and a national group with one of usage NATIONAL; for a bit /
@@ -292,9 +298,10 @@ public sealed record ActivationDescription
     [GeneratedCodeCallable]
     public bool BinaryWidth { get; init; }
 
-    /// <summary>A typed group's type identity under its compilation's edition — its type-name, from COBOL-2023 its STRONG and
-    /// EXTERNAL presence (§2023:8.5.3.1; §2002:8.5.3 p6 and §2014:8.5.3 do not compare them), and the position, length and
-    /// clauses of every elementary item — so two descriptions name "the same type" exactly when these are equal
+    /// <summary>A typed group's type identity (<see cref="TypeIdentityText"/>), the same text whatever edition compiled its unit: its
+    /// type-name, the position, length and clauses of every elementary item, and a digest of the whole, STRONG and EXTERNAL included. Two
+    /// descriptions name "the same type" when they agree in what the edition of the asking statement compares: from COBOL-2023 all of it
+    /// (§2023:8.5.3.1), before it all but the digest (§2002:8.5.3 p6 and §2014:8.5.3 do not compare STRONG and EXTERNAL)
     /// (§2023:14.8.2.2 / §2023:14.8.3.2: "both shall be of the same type"). A strongly-typed group always carries it; a
     /// weakly-typed group carries it too, because the sentences that need only one side strongly typed ask it of the other
     /// side, and below COBOL-2023 a weak declaration and a STRONG one of one type-name and layout are one type. Null for an
@@ -394,10 +401,12 @@ public sealed record ActivationDescription
         },
         ActivationShape.Expression => "an arithmetic expression",
         ActivationShape.PredefinedNull => "NULL",
-        // A reference-modified operand (§2023:8.4.3.3.4 GR6) is elementary and described by no clause at all. The clauses are
-        // spelled as the entry spells them, never as their identity key.
-        _ => Clauses.Length == 0 ? $"an elementary {Category} item described by no PICTURE clause"
-            : ClausePhrases is not { Length: > 0 } phrases ? $"an elementary {Category} item"
+        // The unique data item of a reference-modified operand (§2023:8.4.3.3.4 GR6).
+        _ when Slice is not SliceMeasure.None => $"a reference-modified {Category} item"
+            + (Slice is SliceMeasure.Evaluated ? $" of {Positions} positions" : "")
+            + (ClausePhrases is { Length: > 0 } sliced ? $" described with {string.Join(" ", sliced)}" : ""),
+        // The clauses are spelled as the entry spells them, never as their identity key.
+        _ => ClausePhrases is not { Length: > 0 } phrases ? $"an elementary {Category} item"
             : $"an elementary {Category} item described with {string.Join(" ", phrases)}",
     };
 }

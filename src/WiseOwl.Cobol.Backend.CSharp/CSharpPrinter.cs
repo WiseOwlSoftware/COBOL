@@ -24,10 +24,13 @@ internal static class CSharpPrinter
         var types = module.Declaration.Types.ToDictionary(t => t.Name, StringComparer.Ordinal);
         // the namespaces the file's using directives import (an aliased import names one type, not its namespace)
         var imported = module.Declaration.Imports.Where(i => i.Alias is null).Select(i => i.Namespace).ToHashSet(StringComparer.Ordinal);
+        // each type an aliased import names, by its alias: the same type spelled from global::, for a place where a member would hide the alias
+        var aliased = module.Declaration.Imports.Where(i => i.Alias is not null)
+            .ToDictionary(i => i.Alias!, i => $"global::{CsNames.CSharpNamespace(new ModuleNamespace(i.Namespace))}.{i.Type}", StringComparer.Ordinal);
         if (module.Declaration.Namespace is { } declared) Header(module.Declaration, declared, writer, documentRoot);
         foreach (var unit in module.Units)
         {
-            var expressions = new CSharpExprPrinter(unit.SelfType, moduleNamespace, imported);
+            var expressions = new CSharpExprPrinter(unit.SelfType, moduleNamespace, imported, aliased);
             // a unit's body is a block: empty for a unit that declares its types alone (ProgramEmitter.Emit)
             foreach (var statement in (unit.Body as Block ?? throw new InvalidOperationException($"unit '{unit.Name}''s body is a {unit.Body.GetType().Name}, not a block")).Statements)
                 CSharpStmtPrinter.Print(statement, writer, expressions);
@@ -35,7 +38,7 @@ internal static class CSharpPrinter
             if (!unit.Types.IsDefaultOrEmpty)
                 foreach (string name in unit.Types)
                     CSharpDeclPrinter.Print(types.TryGetValue(name, out var type) ? type : throw new InvalidOperationException($"unit '{unit.Name}' prints the type '{name}', which the module declares no top-level type of"),
-                        writer, new CSharpExprPrinter(name, moduleNamespace, imported));
+                        writer, new CSharpExprPrinter(name, moduleNamespace, imported, aliased));
         }
         return writer.ToString();
     }
@@ -53,7 +56,7 @@ internal static class CSharpPrinter
         writer.Line("#nullable enable annotations");
         writer.Line("#pragma warning disable CS0164   // unreferenced label — SEARCH/NEXT-SENTENCE emit per-boundary labels; not every one is jumped to");
         writer.HideUnmappedLines(documentRoot);
-        var expressions = new CSharpExprPrinter(null, CsNames.CSharpNamespace(new ModuleNamespace(clrNamespace)));
+        var expressions = new CSharpExprPrinter(null, CsNames.CSharpNamespace(new ModuleNamespace(clrNamespace))) { BeforeImports = true };
         foreach (var attribute in module.AssemblyAttributes) writer.Line(CSharpDeclPrinter.Attribute(attribute, expressions, "assembly: "));
         writer.Line($"namespace {CsNames.CSharpNamespace(new ModuleNamespace(clrNamespace))};");
         writer.Line();

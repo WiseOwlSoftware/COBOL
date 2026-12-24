@@ -648,13 +648,15 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
     /// COMMIT clauses."</i>): committed, or — abnormal — the file-only ROLLBACK of §2023:14.6.12 (a COMMIT refused at the end is
     /// rolled back too, by §2023:14.6.13.1.3 GR8's rule). No file is opened again: the run unit's implicit CLOSEs follow
     /// (<see cref="FileRegistry.CloseAll"/>). What the runtime cannot reach (a kill, a power loss) is the
-    /// dead-owner step's.</summary>
-    internal void EndTransactions(bool abnormal)
+    /// dead-owner step's. Returns the status of a refused commit of a normal termination, else null.</summary>
+    internal string? EndTransactions(bool abnormal)
     {
-        if (!abnormal && Commit() is null) return;
+        string? refused = abnormal ? null : Commit();
+        if (!abnormal && refused is null) return null;
         _ = RollbackChanges(out _);
         CloseOpenedSince();
         ReleaseCommitLocks();
         registry.SettleOwing();
+        return refused;
     }
 }

@@ -45,6 +45,7 @@ internal sealed class EvaluateSubjectBinder(BinderContext ctx, StatementBinder h
         // for a TRUE/FALSE pairing (a per-WHEN reclassification), so its truth value binds on first demand.
         // The subjects are evaluated left to right (§2023:14.6.4 GR7): a property's GET runs ahead of every pre-op, so one that a subject
         // after the first makes takes its subject's own place among them (OperandOrder.Sequence.Bound).
+        int first = ctx.Data.Procedure.PendingPreOps.Mark();
         for (int i = 0; i < slots.Length; i++)
         {
             var slot = slots[i];
@@ -53,7 +54,26 @@ internal sealed class EvaluateSubjectBinder(BinderContext ctx, StatementBinder h
             if (slot.IsCondition1ByForm) _ = slot.Truth;
             slot.PlacesGetsFrom = null;
         }
+        if (slots.Length > 1) OperatorsAfterOperands(first);
         return slots;
+    }
+
+    /// <summary>⛔ THE SELECTION SUBJECTS ARE EVALUATED TOGETHER, "at the beginning of the execution of the EVALUATE statement" (§2023:14.9.13.4 GR3): the operands of every
+    /// subject, from left to right, and then the operators of each, so <c>EVALUATE 1 / Z ALSO T (I)</c> is ended by the subscript. The pre-ops from
+    /// <paramref name="first"/> on that hold the value of an arithmetic expression keep the evaluation of its operands and have its operators after the last subject's
+    /// operands. Only a compilation group that checks a condition of an operand can tell.</summary>
+    private void OperatorsAfterOperands(int first)
+    {
+        var pending = ctx.Data.Procedure.PendingPreOps;
+        if (!ctx.Data.OperandChecking) return;
+        var operators = new List<BoundStatement>();
+        pending.Change(first, pending.Mark() - first, step =>
+        {
+            if (step is not BoundHoldValue { Held.Source: BoundBinary or BoundPower or BoundNegate } hold) return step;
+            operators.Add(hold with { Part = HoldPart.Operators });
+            return hold with { Part = HoldPart.Operands };
+        });
+        pending.AddRange(operators);
     }
 
     /// <summary>The subject's Table-15 COLUMN before SR6, or null when the shape cannot be named with
@@ -323,14 +343,16 @@ internal sealed class EvaluateSubjectBinder(BinderContext ctx, StatementBinder h
     /// use in a LATER arm does not — an earlier arm can select and the render is skipped — so that shape takes
     /// the intermediate too.</para></summary>
     /// <para><c>Overtaken</c>: the value is assigned at the beginning, left to right (§2023:14.6.4 GR7), and the first arm would read the operand
-    /// after a later subject's activation or after its own object's, which runs before the relation.</para>
+    /// after a later subject's activation or after its own object's, which runs before the relation; or after a later subject's evaluation, which the statement makes at the
+    /// beginning, where the compilation group checks a condition of an operand (<see cref="OperatorsAfterOperands"/>).</para>
     /// <para><c>AssignedItsValue</c>: some object is compared with the subject as the subject is written, or none reads it at all, so GR3a's assignment refers to its value at
     /// the beginning. A partial expression is not such an object: with it the subject "is treated as though it were specified by the word TRUE" (§2023:14.9.13.3 SR8).</para>
     private SubjectUsage SubjectUsageOf(Core.EvaluateStatementContext ev, int index)
     {
         int uses = 0;
         bool readByFirst = false, seenFirst = false, partial = false, otherwiseRead = false;
-        bool overtaken = ev.evaluateSubject().Skip(index + 1).Any(host.Window.MayActivate);
+        var later = ev.evaluateSubject().Skip(index + 1);
+        bool overtaken = later.Any(host.Window.MayActivate) || (ctx.Data.OperandChecking && later.Any());
         foreach (var clause in ev.evaluateWhenClause())
             foreach (var phrase in clause.evaluateWhenPhrase())
             {

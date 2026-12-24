@@ -71,9 +71,45 @@ classes are available. The application need not have been built with it.
 A program can run without an assembly it takes a class from. It runs until a statement needs a method or a new object of
 the class, or of a class that inherits from it; that statement raises EC-OO-METHOD, which a USE procedure can handle when checking
 for it is on. With checking off, the run unit ends at the statement with a message that names the assembly, and so it does at a
-SET statement that names the class, which has no exception condition for it. An assembly that is
-there but is damaged is reported before the first statement of the program that uses it, or as EC-PROGRAM-NOT-FOUND at the CALL
-of that program.
+SET statement that names the class, which has no exception condition for it. The same happens when the assembly is there but its
+file is damaged, or when it was compiled again and no longer has the method as your program was compiled to use it: the method is gone,
+or takes or returns items of another description. Another description is one that ISO 9.3.8.2.3 does not accept for a method that overrides the first: another PICTURE, USAGE, SIGN or length, for example,
+even when the size is the same. `PIC XX` and `PIC X(2)` are one description, and so are two group items of the same length. A method that has moved to another class of the inheritance chain is found where it is now.
+Statements that do not need what changed run as before.
+
+An assembly that was compiled again can differ in ways for which there is no exception condition. When a class no longer inherits from a class or
+implements an interface that your program uses it by, the run unit ends at the statement that uses it so. When the class itself is gone, or cannot be loaded because
+its superclass or a method it overrides has become FINAL, a program that names it ends the run unit before the first of its statements;
+when a CALL activates the program, the CALL raises EC-PROGRAM-NOT-FOUND. In each case the message names the class and its assembly. Recompile the
+program to use the new version.
+
+A file can be damaged so that .NET loads it and finds the damage only in the code of one method. The run unit ends when that code is to be executed, with a message that says that the file of a deployed module is damaged; no exception condition is raised.
+
+## Units compiled at different editions
+
+A run unit may mix units compiled with different `--std` values. Two rules decide every case.
+
+- **Data is described the same at every edition.** The description of an item, the identity of a type, a class or an interface, and the name of a method do not depend
+  on the edition of the unit that states them. A strongly typed group described in a unit compiled at 2002 is the type that the same description is in a unit compiled at 2023.
+- **A statement follows the edition of the unit that contains it.** Where the editions differ in what a statement does, the unit that contains the statement decides, and
+  the unit it activates does not. An `INVOKE` through a universal object reference (`USAGE OBJECT REFERENCE`), for example, that gives a method too few arguments finds no
+  method when the program is compiled at 2014 or 2023, and raises EC-OO-METHOD; compiled at 2002 it finds the method by its name, does not conform to it, and ends the run
+  unit. The edition of the class makes no difference.
+
+A clause that only one edition compares follows the second rule too: two bit items that differ in the ALIGNED clause are described differently at every edition, and only a
+statement in a unit compiled at 2023 asks for the difference.
+
+One combination is refused. A class that inherits from several superclasses can need a copy of one of them, compiled again from the definition that `--repository-definitions on`
+publishes. The copy has to be the class its module published, so the two are compiled at the same edition and with the same options; COBOL9468 says so when they are not.
+
+## A class named BASE
+
+ISO 16.1 supplies a class BASE. A class of your own with that name takes its place: a specifier `CLASS BASE` names the class BASE of the compilation group, else the one
+a repository assembly publishes, else the standard class. A program therefore means the same class whether its units are compiled together or apart. `CLASS B AS "WiseOwl.Cobol.Runtime.BASE"`
+names the standard class whatever else is there. Externalized names that begin with `WiseOwl.Cobol.Runtime.` belong to the standard class and its interfaces, and a CLASS-ID
+or INTERFACE-ID that takes one is an error (COBOL1794).
+
+## The order of definitions
 
 A specifier that names a definition that follows the REPOSITORY paragraph in the same compilation group is not
 satisfied by it (ISO 12.3.8.3 syntax rule 14: "specified previously"); write a program prototype definition of it

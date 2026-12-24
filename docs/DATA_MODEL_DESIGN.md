@@ -731,9 +731,15 @@ content-validation half is answered by the same conjunction: a content-validatio
     reads an image at all: §2023:8.8.4.2.12 compares it element by element — see the TYPEDEF paragraph below.)
   - **The slots belong to the CELL, never to the item**, and that is the whole point: EXTERNAL sharing,
     ADDRESS OF aliasing and `SET ADDRESS OF` re-pointing all mean "two descriptions of ONE storage area", so a
-    pointer member re-pointed through one description is visible through every other. Each cell surface now
-    emits `StorageCell {RedefinesClass.BackingCellClrName}` FIRST and defines the `ref string` backing as
-    `ref {cell}.Ref`, so the two halves being one area is an identity, not a coincidence.
+    pointer member re-pointed through one description is visible through every other. Each cell surface emits
+    `StorageCell {RedefinesClass.BackingCellClrName}` and no other member, and every view reads and stores through it.
+  - **A reference through a view of a cell costs the view, never the area.** `StorageCell` holds the area as characters a
+    store writes in place (`StoreWindow`, `StoreBitWindow`, `StoreNationalWindow`), and a read copies its own positions
+    (`Window`, `BitWindow`, `NationalWindow`), so a loop over a table's elements is linear in the table. The area's image
+    as one string (`StorageCell.Ref`) is composed when a statement takes the whole area and kept until the next store. The
+    window rules are written once, over spans (`CobolString.Window` / `StoreWindow`, `CobolBits`, `NationalImage`), for
+    the cell and for the string field of a REDEFINES class. The string field of a REDEFINES class is still an immutable
+    string, spliced whole at each store (kb/Work PB9240).
   - **A REDEFINES class has no cell, and that is a CARRIER question, asked once** — in `ComputeTier`, not in
     the shared gate. It is unreachable on conforming source: §2023:13.18.44.3 SR12/SR14 bar a class-object /
     message-tag / pointer item and a strongly-typed group from either side of a REDEFINES entry, and

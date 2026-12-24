@@ -296,7 +296,7 @@ public sealed class RepositoryCodecTests
         Assert.Equal(("ROC", "RO-CLASS"), (cls.Name, cls.ExternalizedName));
         Assert.True(cls.DecimalPointIsComma);
         var c = cls.Class!;
-        Assert.Equal(["BASE"], c.Superclasses);
+        Assert.Equal(["WiseOwl.Cobol.Runtime.BASE"], c.Superclasses);
         Assert.True(c.Carried);   // not FINAL, so referenced through its class interfaces (docs/OO_DESIGN.md, R3)
         Assert.Equal(["ROI"], c.Implements);
         Assert.Empty(c.FactoryImplements);

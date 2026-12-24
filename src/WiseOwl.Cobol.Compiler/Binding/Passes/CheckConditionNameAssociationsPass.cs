@@ -53,7 +53,7 @@ internal sealed class CheckConditionNameAssociationsPass : IBindPass
             if (variable.DescriptionRefused || ConditionalVariableExclusion(variable) is not { } excluded) continue;
             binder.Edition.Error(DiagnosticCatalog.ConditionNameVariableExcluded, $"condition-name '{name}': the entry "
                 + $"it follows describes '{variable.DisplayName}', and a condition-name may not be "
-                + $"associated with {excluded.Article} — {EditionInfo.Designated(excluded.Excludes(binder.Edition.Edition))}");
+                + $"associated with {excluded.ArticleAt(binder.Edition.Edition)} — {EditionInfo.Designated(excluded.Excludes(binder.Edition.Edition))}");
         }
         foreach (var item in binder.CompositionForest()) ScreenValueSubject(binder, item);
     }
@@ -118,8 +118,11 @@ internal sealed class CheckConditionNameAssociationsPass : IBindPass
     /// prohibition again).</param>
     internal readonly record struct Sr24Exclusion(char Letter, string Text, string Article,
         Func<DataItem, bool> Applies, string Also = "", char? Letter1985 = null, string? Text1985 = null, string? Also1985 = null,
-        string? Text2002 = null, string Also2002 = "", string Also2014 = "")
+        string? Text2002 = null, string Also2002 = "", string Also2014 = "", string? Article1985 = null, string? Article2002 = null)
     {
+        /// <summary><see cref="Article"/> without the classes and clauses <paramref name="edition"/> has not.</summary>
+        public string ArticleAt(EditionInfo edition) => edition.Choose(Article1985 ?? Article2002 ?? Article, Article, y2002: Article2002, y2014: Article2002);
+
         /// <summary>The rule and its exclusion as <paramref name="edition"/> words them: the citation, then the quoted
         /// lettered sentence and the rule that states it again, if any.</summary>
         public string Excludes(EditionInfo edition)
@@ -198,7 +201,8 @@ internal sealed class CheckConditionNameAssociationsPass : IBindPass
             static d => ItemCategory.IsIndexMessageTagObjectOrPointer(d),
             Also: "; the same prohibition is ISO §2023:13.18.60.3 SR11, \"An elementary data item of class index, "
                 + "message-tag, object, or pointer shall not be a conditional variable\"",
-            Letter1985: 'd', Text1985: "An index data item.",
+            Letter1985: 'd', Text1985: "An index data item.", Article1985: "an index data item",
+            Article2002: "a data item of the class index, object, or pointer",
             Also1985: "; the same prohibition is §1985:VI.5.14.3 SR7, \"An elementary data item described with a USAGE IS INDEX "
                 + "clause must not be a conditional variable\"",
             // Class message-tag is COBOL-2023's; 2002 and 2014 name the other three classes.

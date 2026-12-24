@@ -23,10 +23,19 @@ public sealed class ArithmeticModeTableTests
     {
         foreach (ArithmeticMode mode in Enum.GetValues<ArithmeticMode>())
         {
-            int cap = ArithmeticModes.NumvalDigitCap(mode);   // throws for an unmapped mode — that IS the assertion
+            int cap = ArithmeticModes.NumvalDigitCap(mode, 2023);   // throws for an unmapped mode — that IS the assertion
             Assert.InRange(cap, 31, 35);
         }
     }
+
+    [Theory]
+    // "The total number of digits in argument-1 must not exceed 18" (§1989:A.2.29.3 AR2, §1989:A.2.30.3 AR3); "digit is a string
+    // of one to 31 digits" (§2002:15.54.2 AR1).
+    [InlineData(85, 18)]
+    [InlineData(2002, 31)]
+    [InlineData(2014, 31)]
+    public void NumvalDigitCap_OfNativeArithmetic_IsTheEditions(int edition, int expected) =>
+        Assert.Equal(expected, ArithmeticModes.NumvalDigitCap(ArithmeticMode.Native, edition));
 
     [Theory]
     // §2023:15.93.4 RV1b (and its §2023:15.94.4 twin) states the cap in three sub-notes, one per mode:
@@ -38,14 +47,14 @@ public sealed class ArithmeticModeTableTests
     // arithmetic is in effect, because the character in error for an argument that is greater than 31 digits is the 32nd digit".
     [InlineData(ArithmeticMode.Standard, 31)]
     public void NumvalDigitCap_PinnedToSpec(ArithmeticMode mode, int expected) =>
-        Assert.Equal(expected, ArithmeticModes.NumvalDigitCap(mode));
+        Assert.Equal(expected, ArithmeticModes.NumvalDigitCap(mode, 2023));
 
     [Fact]
     public void DefaultDigitCap_IsTheNativeOne_SoOmissionMeansNative()
     {
         // The emitted call omits `digitCap:` when the mode's cap equals the runtime default. If these two ever
         // disagreed, every native compilation would silently emit — or silently omit — the wrong cap.
-        Assert.Equal(ArithmeticModes.DefaultDigitCap, ArithmeticModes.NumvalDigitCap(ArithmeticMode.Native));
+        Assert.Equal(ArithmeticModes.DefaultDigitCap, ArithmeticModes.NumvalDigitCap(ArithmeticMode.Native, 2023));
     }
 
     [Fact]
@@ -56,8 +65,8 @@ public sealed class ArithmeticModeTableTests
         // renderer under StandardBinary, this cap would start deciding real output — so the assertion that
         // matters is the pair: the value is the spec's, AND the mode never survives binding
         // (ArithmeticModeScreenDriftTests proves the decline for every unit kind).
-        Assert.Equal(35, ArithmeticModes.NumvalDigitCap(ArithmeticMode.StandardBinary));
-        Assert.NotEqual(ArithmeticModes.DefaultDigitCap, ArithmeticModes.NumvalDigitCap(ArithmeticMode.StandardBinary));
+        Assert.Equal(35, ArithmeticModes.NumvalDigitCap(ArithmeticMode.StandardBinary, 2023));
+        Assert.NotEqual(ArithmeticModes.DefaultDigitCap, ArithmeticModes.NumvalDigitCap(ArithmeticMode.StandardBinary, 2023));
     }
 
     [Theory]

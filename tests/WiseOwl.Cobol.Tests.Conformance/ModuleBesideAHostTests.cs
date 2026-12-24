@@ -154,13 +154,13 @@ public sealed class ModuleBesideAHostTests
     public void AModuleThatIsNotThere_IsTheConditionOfTheStatementThatNeedsIt(bool singleFile, int edition) =>
         AssertDisplays("NOT FOUND\nEC-OO-METHOD\n0001", singleFile, (_, _) => { }, edition: edition);
 
-    [Fact]   // As in an application whose CLR looks at the file (ModuleNotDeployedTests).
-    public void AModuleThatCannotBeLoaded_IsNotTakenForOneThatIsNotThere() =>
-        AssertDisplays("USER NOT AVAILABLE", singleFile: false, (_, app) => File.WriteAllText(Path.Combine(app, "P8496K.dll"), "not an assembly"));
+    [Fact]   // As in an application whose CLR looks at the file (RecompiledModuleTests).
+    public void AModuleThatCannotBeLoaded_IsTheConditionOfTheStatementThatNeedsIt() =>
+        AssertDisplays("NOT FOUND\nEC-OO-METHOD\n0001", singleFile: false, (_, app) => File.WriteAllText(Path.Combine(app, "P8496K.dll"), "not an assembly"));
 
-    [Fact]   // Two builds of one name are no answer to which is meant.
-    public void TwoModulesOfOneName_AreRefused() =>
-        AssertDisplays("USER NOT AVAILABLE", singleFile: false, (module, app) =>
+    [Fact]   // Two builds of one name are no answer to which is meant, so neither is used.
+    public void OfTwoModulesOfOneName_NoneIsUsed() =>
+        AssertDisplays("NOT FOUND\nEC-OO-METHOD\n0001", singleFile: false, (module, app) =>
         {
             File.Copy(module, Path.Combine(app, "OTHER.dll"));
             string again = Path.Combine(Path.GetDirectoryName(module)!, "again");

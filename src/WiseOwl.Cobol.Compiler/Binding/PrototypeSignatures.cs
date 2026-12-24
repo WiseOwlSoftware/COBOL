@@ -55,7 +55,7 @@ internal static class PrototypeSignatures
     /// signature compares DESCRIPTIONS ("the same description", §2023:13.7.3 SR2), not types, and its identity
     /// (<see cref="Identity(bool, CalleeSignature)"/>) is the one canonical, group-independent text every compilation spells a
     /// pointer's content restriction with (DESIGN-external-repository §6.4), whatever edition compiled it. So the type keys and
-    /// type relations a signature reads (<see cref="StrongTypeModel.TypeIdentityKey(DataItem, EditionInfo)"/>, through the
+    /// type relations a signature reads (<see cref="StrongTypeModel.TypeIdentityKey(DataItem)"/>, through the
     /// descriptions and the elementary layouts) are asked under the 2023 equivalence (§2023:8.5.3.1), whose conjunct keeps a
     /// strong and a weak declaration, or an external and a local one, two descriptions; the 2002 and 2014 equivalence, which lacks
     /// it (§2002:8.5.3 p6, §2014:8.5.3), is the "same type" of the conformance rules, which the binder asks under the
@@ -197,7 +197,7 @@ internal static class PrototypeSignatures
     /// in the pair-mode relation (<see cref="OoConformance.SignatureDifference"/>), whose §2023:9.3.8.2.3 rules 3 / 6 list only
     /// the clauses; untyped opposite typed differs too, since a caller checked against an untyped formal may pass any
     /// type-name.</summary>
-    private static string? PointerTypeOf(DataItem item) => ActivationDescriptions.Of(item, classes: null, DescriptionReading)?.PointerType;
+    private static string? PointerTypeOf(DataItem item) => ActivationDescriptions.Of(item, classes: null)?.PointerType;
 
     /// <summary>A group whose description is its subordinate entries' — the "is this a group operation?" test
     /// (<see cref="DataItem.IsAsIfElementary"/>'s remarks): a group that is not a bit / national group.</summary>
@@ -310,17 +310,10 @@ internal static class PrototypeSignatures
     /// keyed by its name.</summary>
     public static string DescriptionKey(DataItem item)
     {
-        if (ActivationDescriptions.Of(item, classes: null, DescriptionReading) is not { } d) return "UNDESCRIBED " + item.CobolName;
+        if (ActivationDescriptions.Of(item, classes: null) is not { } d) return "UNDESCRIBED " + item.CobolName;
         string own = d.Shape switch
         {
-            ActivationShape.ObjectReference => "OBJECT " + (d.ObjectNameIsParameter ? "PARAMETER " : "") + d.ObjectKind switch
-            {
-                ObjectReferenceKind.Interface => "INTERFACE " + CobolNames.Fold(d.ObjectName ?? ""),
-                ObjectReferenceKind.ObjectClass => "CLASS " + CobolNames.Fold(d.ObjectName ?? "")
-                    + (d.Factory ? " FACTORY" : "") + (d.Only ? " ONLY" : ""),
-                ObjectReferenceKind.ActiveClass => "ACTIVE-CLASS" + (d.Factory ? " FACTORY" : ""),
-                var kind => kind.ToString(),
-            },
+            ActivationShape.ObjectReference => ObjectKey(d),
             ActivationShape.StrongGroup => "TYPE " + d.StrongType,
             ActivationShape.VariableLengthGroup => "VARIABLE GROUP",
             ActivationShape.AlphanumericGroup => string.Create(System.Globalization.CultureInfo.InvariantCulture, $"GROUP {d.Positions}"),
@@ -328,11 +321,22 @@ internal static class PrototypeSignatures
             // by ContentRestriction, so a key never reads a stamp and no identity depends on another — and by the type
             // declaration a typed one references (PointerType, as SameDescription compares it).
             _ => (d.AnyLength ? "ANY LENGTH " : "") + d.Category + " " + d.Clauses
-                 + (d.Aligned is AlignedIdentity.Specified ? " ALIGNED" : "")
+                 + (d.Aligned ? " ALIGNED" : "")
                  + (item.Synchronized is { } phrase ? " SYNCHRONIZED " + phrase : "")
                  + (d.PointerType is { } pointerType ? " POINTER-TYPE " + pointerType : "")
                  + (d.LocaleExternal is { } locale ? " LOCALE " + TypeIdentityText.LocaleBlock([(locale, d.LocaleFromLiteral, 1)]) : ""),
         };
-        return DescribedBySubordinates(item) ? own + " LAYOUT" + StrongTypeModel.ElementaryLayoutKey(item, DescriptionReading) : own;
+        return DescribedBySubordinates(item) ? own + " LAYOUT" + StrongTypeModel.ElementaryLayoutKey(item) : own;
     }
+
+    /// <summary>The key of an object reference's description: the kind, the folded class-name or interface-name, and the FACTORY and ONLY phrases (§2023:9.3.8.2.3 GR2; an ACTIVE-CLASS description its
+    /// FACTORY phrase alone).</summary>
+    public static string ObjectKey(ActivationDescription d) => "OBJECT " + (d.ObjectNameIsParameter ? "PARAMETER " : "") + d.ObjectKind switch
+    {
+        ObjectReferenceKind.Interface => "INTERFACE " + CobolNames.Fold(d.ObjectName ?? ""),
+        ObjectReferenceKind.ObjectClass => "CLASS " + CobolNames.Fold(d.ObjectName ?? "")
+            + (d.Factory ? " FACTORY" : "") + (d.Only ? " ONLY" : ""),
+        ObjectReferenceKind.ActiveClass => "ACTIVE-CLASS" + (d.Factory ? " FACTORY" : ""),
+        var kind => kind.ToString(),
+    };
 }

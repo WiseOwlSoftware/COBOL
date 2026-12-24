@@ -20,7 +20,7 @@ namespace WiseOwl.Cobol.Runtime;
 [GeneratedCodeCallable]
 public sealed class ConformanceClauses
 {
-    private ConformanceClauses(string field, string parameters, string argumentCount, string groupItems, string byReference,
+    private ConformanceClauses(string field, bool comparesStrongAndAligned, string parameters, string argumentCount, string groupItems, string byReference,
         string byContent, string byReferenceClauses, string returning, string returningGeneral, string returningGroups,
         string returningElementary, string typeEquivalence, string variableLengthGroups, string variableLengthGeneral,
         string variableLengthMatching, string variableLengthSignature, string nullOperand, string groupMove, string setRules, string arithmeticExpressions,
@@ -28,6 +28,7 @@ public sealed class ConformanceClauses
         string interfaceStrongTypeRule, string variableLengthConformance, string methodMatch, MoveCitations move, string moveClass, string moveStrongType, string moveVariableLength)
     {
         Field = field;
+        ComparesStrongAndAligned = comparesStrongAndAligned;
         Parameters = parameters;
         ArgumentCount = argumentCount;
         GroupItems = groupItems;
@@ -63,6 +64,14 @@ public sealed class ConformanceClauses
     /// <see cref="Iso2023"/>): the code generator names the table its compile chose in the emitted text, so the run time asks
     /// the same edition's clauses without comparing an edition year.</summary>
     public string Field { get; }
+
+    /// <summary>⛔ WHETHER THE EDITION'S RULES COMPARE THE FACTS COBOL-2023 ADDED TO A DESCRIPTION: the STRONG phrase and the EXTERNAL clause of a type
+    /// declaration (§2023:8.5.3.1, which §2002:8.5.3 and §2014:8.5.3 do not compare) and the ALIGNED clause (kb/Work PB7701: the match §2023:9.3.6, the
+    /// interface conformance §2023:9.3.8.2.3, the BY REFERENCE argument §2023:14.8.2.3.2 and the returning item §2023:14.8.3.3, whose 2002 and 2014
+    /// lists do not name it). A description states them at every edition; the relation asks here whether to compare them, so the edition of the
+    /// statement that asks decides (docs/manual/separately-compiled-units.md). The compiler's <c>EditionInfo.TypeEquivalenceComparesStrongAndExternal</c> and
+    /// <c>EditionInfo.ClauseIdentityComparesAligned</c> are the same fact.</summary>
+    public bool ComparesStrongAndAligned { get; }
 
     /// <summary>The parameters clause (§2023:14.8.2): the whole of the argument half of the chapter.</summary>
     public string Parameters { get; }
@@ -169,7 +178,7 @@ public sealed class ConformanceClauses
     /// COBOL-2002 has no variable-length group; those rules cite COBOL-2014, which introduced them.</summary>
     [GeneratedCodeCallable]
     public static readonly ConformanceClauses Iso2002 = new(
-        field: nameof(Iso2002), parameters: "§2002:14.7.1", argumentCount: "§2002:14.7.1",
+        field: nameof(Iso2002), comparesStrongAndAligned: false, parameters: "§2002:14.7.1", argumentCount: "§2002:14.7.1",
         groupItems: "§2002:14.7.1.1", byReference: "§2002:14.7.1.2.1", byContent: "§2002:14.7.1.2.2",
         byReferenceClauses: "BLANK WHEN ZERO, JUSTIFIED, PICTURE, SIGN and USAGE",
         returning: "§2002:14.7.2", returningGeneral: "§2002:14.7.2",
@@ -188,7 +197,7 @@ public sealed class ConformanceClauses
     /// <summary>COBOL-2014, §2014:14.8: "the same BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE, SIGN, and USAGE clauses" (§2014:14.8.1.2.1).</summary>
     [GeneratedCodeCallable]
     public static readonly ConformanceClauses Iso2014 = new(
-        field: nameof(Iso2014), parameters: "§2014:14.8.1", argumentCount: "§2014:14.8.1",
+        field: nameof(Iso2014), comparesStrongAndAligned: false, parameters: "§2014:14.8.1", argumentCount: "§2014:14.8.1",
         groupItems: "§2014:14.8.1.1", byReference: "§2014:14.8.1.2.1", byContent: "§2014:14.8.1.2.2",
         byReferenceClauses: "BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE, SIGN and USAGE",
         returning: "§2014:14.8.2", returningGeneral: "§2014:14.8.2",
@@ -213,7 +222,7 @@ public sealed class ConformanceClauses
     /// and USAGE clauses" (§2023:14.8.2.3.2).</summary>
     [GeneratedCodeCallable]
     public static readonly ConformanceClauses Iso2023 = new(
-        field: nameof(Iso2023), parameters: "§2023:14.8.2", argumentCount: "§2023:14.8.2.1",
+        field: nameof(Iso2023), comparesStrongAndAligned: true, parameters: "§2023:14.8.2", argumentCount: "§2023:14.8.2.1",
         groupItems: "§2023:14.8.2.2", byReference: "§2023:14.8.2.3.2", byContent: "§2023:14.8.2.3.3",
         byReferenceClauses: "ALIGN, BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE, SIGN and USAGE",
         returning: "§2023:14.8.3", returningGeneral: "§2023:14.8.3.1",

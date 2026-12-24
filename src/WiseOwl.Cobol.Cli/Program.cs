@@ -43,6 +43,17 @@ internal static class Program
     /// generic failure: switched off, the exception reaches <see cref="RunGuarded"/>, the one handler.</summary>
     internal static readonly InvocationConfiguration InvocationWithoutDefaultHandler = new() { EnableDefaultExceptionHandler = false };
 
+    /// <summary>The exit status of a command line the parser refuses (an unknown option, a value an option does not take, no source):
+    /// <c>System.CommandLine</c>'s own, after it prints the message and the help text.</summary>
+    internal const int UsageErrorExitCode = 1;
+
+    /// <summary>Every exit status the command itself answers with, in order; a <c>--run</c> answers with the program's own. The manual's
+    /// exit-status table is held to this list (<c>DocumentedFactsDriftTests</c>).</summary>
+    internal static IReadOnlyList<int> ExitStatuses { get; } =
+        [.. Enum.GetValues<CompilerDriver.Outcome>().Select(ExitCode)
+            .Concat([UsageErrorExitCode, LibraryRunExitCode, DiagnosticHelp.UsageExitCode, InternalErrorExitCode, DeploymentFaultExitCode])
+            .Distinct().Order()];
+
     /// <summary>The exit status of a compiler fault: POSIX sysexits EX_SOFTWARE, the code <see cref="ExitCode"/> gives the backend's
     /// refusal of the C# this compiler generated. Both say the compiler is wrong, never the program: a refusal of the source is 65.</summary>
     internal const int InternalErrorExitCode = 70;
@@ -407,7 +418,7 @@ internal static class Program
         });
         var listingPageLengthOption = new Option<int?>("--listing-page-length")
         {
-            Description = $"Listing lines per page, the heading included; 0 = unpaginated (default {WiseOwl.Cobol.Listing.ListingRequest.DefaultPageLength}). Implies --listing on.",
+            Description = $"Listing lines per page, the heading included; 0 starts a page only where a section, a page-eject line or a program does (default {WiseOwl.Cobol.Listing.ListingRequest.DefaultPageLength}). Implies --listing on.",
             HelpName = "N",
         };
         listingPageLengthOption.Validators.Add(result =>
@@ -776,11 +787,10 @@ internal static class Program
         return ExitCode(result.Status);
     }
 
-    /// <summary>The <c>--timings</c> line that says which back end <c>auto</c> chose and why it did not choose IL (kb/Work PB6855, F9); null when no composite chose.</summary>
-    internal static string? BackendLine(CompilerDriver.Result result) =>
-        result.Backend is { } chosen
-            ? $"back end: {BackendNames.Of(chosen)} (auto{(result.BackendReason is { } reason ? ": " + reason : "")})"
-            : null;
+    /// <summary>The <c>--timings</c> line that says which back end the compilation used, and under <c>auto</c> why it was not an IL writer; null
+    /// when none ran.</summary>
+    internal static string? BackendLine(BackendId selected, CompilerDriver.Result result) =>
+        result.Backend is { } used ? $"back end: {BackendNames.Describe(selected, used, result.BackendReason)}" : null;
 
     /// <summary>Compile per the resolved options, print diagnostics, and map the outcome to a POSIX exit code.</summary>
     private static int RunCompile(CliOptions options)
@@ -791,7 +801,7 @@ internal static class Program
         {
             timings.Stop();
             Console.Error.Write(timings.Render());
-            if (BackendLine(result) is { } chosen) Console.Error.WriteLine(chosen);
+            if (BackendLine(options.Backend, result) is { } line) Console.Error.WriteLine(line);
         }
 
         // `--listing-output -`: the one format requested goes to standard output (DESIGN-listing.md section 8), before the

@@ -3134,10 +3134,10 @@ public static class DiagnosticCatalog
         No1985Rule: No1985LineSequential);
     public static readonly DiagnosticDescriptor AllLiteralClass = new(
         "COBOL2491", "all-literal-class", DiagnosticSeverity.Error,
-        "The literal-1 of the figurative constant ALL literal-1 is a constant-name that stands for a numeric literal. "
+        "The literal-1 of the figurative constant ALL literal-1 is a numeric literal, a constant-name that stands for one, or itself a figurative constant. "
         + "ISO §2023:8.3.3.6.3 SR2: \"Literal-1 shall be an alphanumeric, boolean, or national literal, any of which may be "
-        + "a concatenation expression.\"", "ISO §2023:8.3.3.6.3 SR2",
-        No1985Rule: "The refusal fires only for ALL constant-name, and constant-names are a COBOL-2002 construct refused at 85 by constant-entry-2002 (COBOL0900); the 1985 rule on ALL literal is in §1985:IV.4.2.2.2.3 GR6 ('The literal must be a nonnumeric literal'), which a written literal, never a constant-name, can violate.");
+        + "a concatenation expression. The literal shall be neither a figurative constant nor a zero-length literal.\"", "ISO §2023:8.3.3.6.3 SR2",
+        Rule1985: "§1985:IV.4.2.2.2.3 GR6");
     // §2023:8.3.2.1 SR5 — an intrinsic-function-name "identified in a function-specifier in the REPOSITORY paragraph"
     // shall not be used as a user-defined word (FMT-15.43.2 / FMT-15.58.2): under `REPOSITORY. FUNCTION
     // HIGHEST-ALGEBRAIC INTRINSIC.` a table named HIGHEST-ALGEBRAIC compiled clean and `HIGHEST-ALGEBRAIC(A1)`
@@ -3200,7 +3200,8 @@ public static class DiagnosticCatalog
         "A GROUP-USAGE clause violates one of its syntax rules: it is specified on an entry that is not a group item, "
         + "on a strongly-typed group, or on a variable-length group (SR1); a USAGE clause is explicitly specified on "
         + "the same entry (SR2/SR3 — the usage is implied); or a subordinate group declares the other GROUP-USAGE "
-        + "(SR2/SR3 — every subordinate group is the same, explicitly or implicitly); or a signed numeric item subordinate to a "
+        + "(SR2/SR3 — every subordinate group is the same, explicitly or implicitly); or a USAGE clause of another usage is written for a group "
+        + "the entry is subordinate to, and applies to each elementary item in it (SR2/SR3); or a signed numeric item subordinate to a "
         + "national group is not described with the SIGN IS SEPARATE clause (SR3).",
         "ISO §2023:13.18.29.3",
         No1985Rule: No1985GroupUsage);
@@ -3865,7 +3866,7 @@ public static class DiagnosticCatalog
     /// <summary>COBOL7234 — a PERFORM in a USE BEFORE REPORTING procedure has a GENERATE, INITIATE or TERMINATE statement in its range.
     /// §1985:XIII.4.9.3 SR3: "A PERFORM statement in a USE BEFORE REPORTING procedure must not have GENERATE, INITIATE, or
     /// TERMINATE statements in its range." A COBOL-85 rule, reported at --std 85, asked of the bound program
-    /// (<c>VersionConformancePass.GateBeforeReportingPerformRange</c>); COBOL-2002 and later replace it by the run-time EC-FLOW-REPORT.</summary>
+    /// (<c>ProcedureRangeRules.GateBeforeReportingPerformRange</c>); COBOL-2002 and later replace it by the run-time EC-FLOW-REPORT.</summary>
     public static readonly DiagnosticDescriptor BeforeReportingPerformRange = new(
         "COBOL7234", "before-reporting-perform-range", DiagnosticSeverity.Error,
         "A PERFORM in a USE BEFORE REPORTING procedure has a GENERATE, INITIATE or TERMINATE statement in its range. \"A PERFORM statement in a "
@@ -5641,9 +5642,7 @@ public static class DiagnosticCatalog
         + "repeating entry or to be subordinate to a repeating entry, and its operand count shall equal the "
         + "entry's number of repetitions or that number multiplied by the repetitions of successive higher "
         + "repeating entries.", "ISO §2023:13.18.63.3 SR35 / §2023:13.15.4 GR3",
-        No1985Rule: "ANSI X3.23-1985 gives a report-section VALUE clause one literal (\"VALUE IS literal-1\", §1985:XIII.3.22.2) and "
-            + "has no repeating report entry (no multiple COLUMN clause, no OCCURS in a report group), so there is no operand "
-            + "count to match to repetitions.");
+        Rule1985: "§1985:XIII.3.22.2");
 
     /// <summary>COBOL2013 — the SOURCE clause twin of COBOL2012 (ISO §2023:13.18.53.3 SR6). The multi-operand
     /// SOURCE clause has its own grammar surface (`SOURCES ARE A B C` is conforming source, not a raw parse
@@ -5654,9 +5653,7 @@ public static class DiagnosticCatalog
         + "subordinate to a repeating entry, and its operand count shall equal the entry's number of "
         + "repetitions or that number multiplied by the repetitions of successive higher repeating entries.",
         "ISO §2023:13.18.53.3 SR6 / §2023:13.15.4 GR3",
-        No1985Rule: "A SOURCE clause with more than one operand is not in ANSI X3.23-1985, whose SOURCE clause names one identifier "
-            + "(SOURCE IS identifier-1, §1985:XIII.3.18.2), so there is no 1985 rule to cite (the multi-operand SOURCE clause "
-            + "begins in COBOL-2002).");
+        Rule1985: "§1985:XIII.3.18.2");
 
     // ── COBOL2009–2010 — the RECORD clause's own size syntax rules (ISO §2023:13.18.43.3) ────────────────
     // ⛔ TWO CODES, BECAUSE THE TWO KINDS OF VIOLATION HAVE DIFFERENT SUBJECTS AND DIFFERENT REMEDIES. SR5 and
@@ -7738,6 +7735,20 @@ public static class DiagnosticCatalog
         "ISO §2023:14.9.49.3 SR10 / SR11",
         Rule1985: "§1985:XIII.4.9.3 SR3 / §1985:XIII.4.9.3 SR4");
 
+    /// <summary>COBOL9760 — a PERFORM in a USE BEFORE REPORTING procedure whose range stores into a control data item. §2023:14.9.49.3 SR11
+    /// ("A USE BEFORE REPORTING procedure shall not alter the value of any control data item") is a rule about the procedure's own
+    /// statements: §1985:XIII.4.9.3 SR3 says of GENERATE, INITIATE and TERMINATE, in a sentence of its own, that a PERFORM of the
+    /// procedure must not have them in its range, and SR4 says no such thing of a store. The program is legal at every edition, so this is
+    /// an advisory, never a refusal: the store changes the value the control break test compares.</summary>
+    public static readonly DiagnosticDescriptor BeforeReportingPerformAltersControl = new(
+        "COBOL9760", "before-reporting-perform-alters-control", DiagnosticSeverity.Warning,
+        "The range of a PERFORM statement in a USE BEFORE REPORTING procedure stores into a control data item. The rule \"A USE BEFORE "
+        + "REPORTING procedure shall not alter the value of any control data item\" (ISO §2023:14.9.49.3 SR11) is about the statements of the "
+        + "procedure itself, so the program is legal, but the store has the effect the rule guards against: \"A control break occurs when a change of value is "
+        + "detected in a control data item during the execution of a GENERATE statement\" (§2023:13.8.6.3), and the changed value is the one "
+        + "the next GENERATE statement tests.",
+        "ISO §2023:14.9.49.3 SR11", Rule1985: "§1985:XIII.4.9.3 SR4");
+
     /// <summary>§2023:11.9.7 — an ENTRY-CONVENTION clause written where §2023:11.9.7.3 SR1 does not permit it, or naming an
     /// entry-convention-name-1, of which this implementation defines none (§2023:11.9.7.4 GR3; Annex A.1 item 64,
     /// docs/CONFORMANCE.md §7). Were the clause parsed and read by nothing but the edition gate, any
@@ -8248,7 +8259,7 @@ public static class DiagnosticCatalog
         + "cannot be omitted: write END-PERFORM after the last statement the PERFORM repeats. A separator period inside the "
         + "PERFORM ends its sentence, so every statement before END-PERFORM is written without one.",
         "ISO §2023:14.9.28.2 · §2023:5.2.6.2",
-        Rule1985: "§1985:VI.6.21.2 · §1985:IV.2.1.4");
+        Rule1985: "§1985:VI.6.21.2 / §1985:IV.2.1.4");
 
     /// <summary>COBOL2994 — an inline method invocation written with an empty parenthesis pair, <c>O :: "M" ( )</c>.
     /// §2023:8.4.3.4.2 brackets the whole parenthesised group (so it may be omitted) but encloses the five
@@ -9904,12 +9915,14 @@ public static class DiagnosticCatalog
         + "parameter of the invocation that is passed by reference there shall be a corresponding parameter in the invoked "
         + "method that ... has the same ALIGNED, ANY LENGTH, BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE, SIGN, and "
         + "USAGE clauses\" (§2023:9.3.6 match rule 3 e)). An alphanumeric group has none of those clauses, so it never "
-        + "matches an elementary formal parameter, and an elementary argument never matches a group formal parameter. The "
+        + "matches an elementary formal parameter, and an elementary argument, a reference-modified one included, never matches an "
+        + "alphanumeric group formal parameter. The "
         + "method is located by those rules when the statement runs (§2023:14.9.23.4 GR7b), no method of that name matches, "
         + "and the EC-OO-METHOD exception condition is set to exist each time (§2023:9.3.6 resolution step 6). Through an "
         + "object reference described with an interface-name, the class of the object locates the method, so an argument that matches the prototype "
         + "may match no method of a class that implements the interface. Describe the "
-        + "argument and the formal parameter alike (both groups, or both elementary with the same clauses), or pass the "
+        + "argument and the formal parameter alike (both groups, or both elementary with the same clauses), describe the formal "
+        + "parameter with the ANY LENGTH clause for an elementary argument of any length, or pass the "
         + "argument BY CONTENT, whose match is a MOVE's validity (§2023:9.3.6 match rule 4 d)).",
         "ISO §2023:9.3.6; §2023:14.9.23.4 GR7b",
         No1985Rule: No1985Oo);
@@ -11372,6 +11385,19 @@ public static class DiagnosticCatalog
         + "limits of an implementation'. The limit is documented in the conformance statement, section 3 D-PROGRAM-MEMBERS.",
         "ISO §2023:4.5",
         Rule1985: "§1985:I.1.7");
+
+    /// <summary>COBOL9742 — REPO-14: a unit of the external repository, or an expansion compiled under its definition's state, stores the sign of
+    /// its items by the other <c>--sign-encoding</c> and the compilation holds such items too (<c>RepresentationCheck</c>;
+    /// DESIGN-external-repository §15.4). The run unit refuses the pair as well (<c>ModuleRepresentation</c>), which is all that a CALL
+    /// of a program no REPOSITORY paragraph names can have.</summary>
+    public static readonly DiagnosticDescriptor RepositoryEntryRepresentation = new(
+        "COBOL9742", "repository-entry-representation", DiagnosticSeverity.Error,
+        "A repository entry was compiled with another --sign-encoding than this compilation, and both hold a signed item of usage DISPLAY or "
+        + "NATIONAL whose sign is not SEPARATE. The option chooses the characters such a sign is stored in, which ISO §2023:13.18.52.4 GR4 leaves to "
+        + "the implementor, and the elements of a run unit read each other's storage, so each would read another value in the other's items. "
+        + "Compile both with one --sign-encoding.",
+        "ISO §2023:13.18.52.4 GR4; §2023:8.13",
+        No1985Rule: No1985Repository);
 
     /// <summary>Every descriptor declared above (reflected, so a new field is picked up automatically by the
     /// <c>docs/DIAGNOSTICS.md</c> generator and the drift test — no hand-maintained list to forget).</summary>

@@ -51,9 +51,10 @@ rule boundaries from the printed labels and marks the verdict `[LABEL MODE ...]`
 
 ## Latitude and defects in the standard
 
-- **Implementor latitude** follows the owner's precedence (`kb/Work/R13`): the ISO
-  spec where it controls → otherwise GnuCOBOL → if GnuCOBOL has nothing, IBM Enterprise COBOL or Micro Focus. It
-  settles latitude only, not GnuCOBOL's non-ISO extensions. The choice is recorded in `docs/conformance/`
+- **Implementor latitude**: where the ISO spec leaves something to the implementor, choose a reasonable definition.
+  Weigh users' expectations, existing programs of GnuCOBOL, IBM and Micro Focus, the fit with .NET and our design, and
+  consistency with our other choices. Consider aligning with GnuCOBOL; it is no absolute rule. This settles latitude
+  only, not another compiler's non-ISO extensions. The choice and its reason are recorded in `docs/conformance/`
   (a `D-<KEY>.md` file in `3/`, or the row file of its register; `docs/CONFORMANCE.md` is the rendered view, generated
   rather than edited).
 - **A defect in the standard** is recorded in `docs/conformance/`, not silently coded around.

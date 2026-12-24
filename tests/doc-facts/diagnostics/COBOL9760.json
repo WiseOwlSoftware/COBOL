@@ -1,0 +1,13 @@
+{
+  "code": "COBOL9760",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "before-reporting-perform-alters-control",
+      "severity": "warning",
+      "title": "The range of a PERFORM statement in a USE BEFORE REPORTING procedure stores into a control data item. The rule \"A USE BEFORE REPORTING procedure shall not alter the value of any control data item\" (ISO §2023:14.9.49.3 SR11) is about the statements of the procedure itself, so the program is legal, but the store has the effect the rule guards against: \"A control break occurs when a change of value is detected in a control data item during the execution of a GENERATE statement\" (§2023:13.8.6.3), and the changed value is the one the next GENERATE statement tests.",
+      "rule": "ISO §2023:14.9.49.3 SR11",
+      "rule1985": "§1985:XIII.4.9.3 SR4"
+    }
+  ]
+}

@@ -53,7 +53,8 @@ Amendment 2 (X3.23b-1993); the printed 1985 rule omits "the same" and "within th
 
 A USE BEFORE REPORTING procedure must not contain a GENERATE, INITIATE or TERMINATE statement, and must not PERFORM a
 range that contains one ([§1985:XIII.4.9.3 SR3](../../../../standard/1985/section-xiii/#xiii-4-9-3-sr3)). It must not change the value of any control data
-item ([§1985:XIII.4.9.3 SR4](../../../../standard/1985/section-xiii/#xiii-4-9-3-sr4)). A declarative procedure must not refer to any nondeclarative
+item ([§1985:XIII.4.9.3 SR4](../../../../standard/1985/section-xiii/#xiii-4-9-3-sr4)). A paragraph it performs may, and the compiler
+warns of it ([COBOL9760](../../../../reference/diagnostics/cobol9760/)). A declarative procedure must not refer to any nondeclarative
 procedure ([§1985:XIII.4.9.4 GR2](../../../../standard/1985/section-xiii/#xiii-4-9-4-gr2)). Its procedure-names may be referenced from another declarative
 section or from a nondeclarative procedure only by a PERFORM statement
 ([§1985:XIII.4.9.4 GR3](../../../../standard/1985/section-xiii/#xiii-4-9-4-gr3)). A USE procedure must not execute a statement that would invoke a USE
@@ -228,12 +229,13 @@ TOTAL  400  AVG 133
 - [COBOL2377](../../../../reference/diagnostics/cobol2377/) (error): A USE statement appears somewhere other than immediately after a section header in the declaratives portion.
 - [COBOL2378](../../../../reference/diagnostics/cobol2378/) (error): A USE BEFORE REPORTING procedure contains a statement its syntax rules forbid.
 - [COBOL7234](../../../../reference/diagnostics/cobol7234/) (error): A PERFORM in a USE BEFORE REPORTING procedure has a GENERATE, INITIATE or TERMINATE statement in its range.
+- [COBOL9760](../../../../reference/diagnostics/cobol9760/) (warning): The range of a PERFORM statement in a USE BEFORE REPORTING procedure stores into a control data item.
 <!-- /generated:diagnostics -->
 
 ## Proven by
 
 <!-- generated:proven-by -->
-16 conformance-suite test(s) name a rule of this entry in their header:
+18 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.49-USE/pb365_report_group_qualified_85`
 - `conformance-suite/cases/X.5.6@1985-USE-BEFORE-REPORTING-STATEMENT/1985-SR-X_5_6_3-1`
@@ -250,5 +252,7 @@ TOTAL  400  AVG 133
 - `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/pb5885-read-control-record-area-85`
 - `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/pb5890_corresponding_initialize_keep_control_85`
 - `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/pb7034_use_before_reporting_and_suppress_85`
+- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/pb9230_performed_control_item_altered_85`
+- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/pb9230_performed_other_item_altered_85`
 - `conformance-suite/wiseowl/cases/XIII.4.9@1985-USE-BEFORE-REPORTING/pb6746-use-before-reporting-not-a-report-group`
 <!-- /generated:proven-by -->

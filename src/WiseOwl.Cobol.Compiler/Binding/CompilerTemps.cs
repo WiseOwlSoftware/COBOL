@@ -35,9 +35,15 @@ internal sealed class CompilerTemps(DataBinder data)
         ForResult(model, "__INV-TEMP-", "__inv", method, written);
 
     /// <summary>Synthesize the temporary a function-identifier references (§2023:8.4.3.2.4 GR1): "the description, class, and category of the
-    /// temporary data item is that specified by the description in the linkage section of the item specified in the RETURNING phrase".</summary>
-    internal DataItem ForFunction(DataItem model, string function, string written) =>
-        ForResult(model, "__FNRES-", "__fnres", function, written);
+    /// temporary data item is that specified by the description in the linkage section of the item specified in the RETURNING phrase". A numeric result of a function this
+    /// compilation group does not compile (<paramref name="compiledHere"/> false) can hold content no value tells, and nothing here says whether it does, so the temporary's storage is
+    /// the <see cref="FormalCarrier.Result"/>; the temporary of one compiled here takes the storage form of the function's own item (<c>StorageFormPass</c>).</summary>
+    internal DataItem ForFunction(DataItem model, string function, string written, bool compiledHere)
+    {
+        var temp = ForResult(model, "__FNRES-", "__fnres", function, written);
+        if (!compiledHere && ActivationCrossing.HoldsAnyCharacters(temp)) temp.ResidentCarrier = new FormalCarrier.Result();
+        return temp;
+    }
 
     /// <summary>The temporary an activation places a result in. When the RETURNING item leaves its count behind
     /// (<see cref="OdoModel.CountLeftBehind"/>), the temporary's table depends on a count item minted with it, which the activation

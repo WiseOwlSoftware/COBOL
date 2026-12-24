@@ -280,6 +280,9 @@ public sealed class RunUnit
         }
         finally
         {
+            // The implementor-defined mechanism of §2023:14.9.42.4 GR4 (docs/CONFORMANCE.md item 193): a run unit that lost records at its end terminates in
+            // error, unless its terminating statement said how it ends (GR2, GR3, GR5).
+            if (Files.LostRecordsAtTheEnd) _exitStatus ??= ErrorTerminationStatus;
             try
             {
                 try
@@ -314,14 +317,19 @@ public sealed class RunUnit
         return false;
     }
 
-    private long _exitStatus;
+    /// <summary>The termination status of a run unit that ends in error with no status of its own: Annex A's ERROR ⇒ 1, the settled §18.16 implementor choice
+    /// (docs/CONFORMANCE.md item 192). An abnormal termination's (§2023:14.6.12), and that of a normal one whose implicit CLOSE could not write.</summary>
+    internal const int ErrorTerminationStatus = 1;
+
+    /// <summary>The status a terminating statement or an abnormal ending gave; null while none did.</summary>
+    private long? _exitStatus;
 
     /// <summary>The run unit's own termination status "passed to the operating system" by STOP RUN / a main-program
     /// GOBACK with a status phrase (ISO §2023:14.9.42.4 GR5 / §2023:14.9.18.4 GR10), or 1 once the run unit ended abnormally
     /// (§2023:14.6.12). On .NET the single observable of that hand-over is the process exit code, so the STATUS value and the
     /// ERROR/NORMAL indication collapse into this ONE canonical integer (the documented implementor mapping —
     /// <c>docs/CONFORMANCE.md</c> §4.2.16; Annex A "required documented behavior" items 192/193): the STATUS value when
-    /// specified, else ERROR ⇒ 1 / NORMAL ⇒ 0. <b>It is the RUN UNIT's state and nothing else's</b>: writing it touches no
+    /// specified, else ERROR ⇒ 1 / NORMAL ⇒ 0; with no phrase 1 when the end of the run unit lost records, else 0 (item 193). <b>It is the RUN UNIT's state and nothing else's</b>: writing it touches no
     /// process-wide cell, because a run unit embedded in a .NET host (<see cref="Run"/>, <see cref="ProgramTable.RunMain"/>)
     /// must not end or restate the HOST's exit code (DOC-A.1-167 — STOP RUN and a fatal condition "end the RUN UNIT ONLY"). The boundary that IS the process entry — the generated <c>Main</c>'s
     /// <see cref="ProgramTable.RunModule"/> — delivers it to <c>Environment.ExitCode</c> once, when the run unit has ended,
@@ -339,7 +347,7 @@ public sealed class RunUnit
     /// report).</para></summary>
     public long ExitStatus
     {
-        get => _exitStatus;
+        get => _exitStatus ?? 0;
         set => _exitStatus = value;
     }
 
@@ -373,7 +381,7 @@ public sealed class RunUnit
             try { ru.Terminate(); }
             catch (Exception failure)
             {
-                Console.Error.WriteLine($"WiseOwl COBOL: the run unit's implicit CLOSE at process exit failed: {failure.Message}");
+                RunUnitReport.Write($"WiseOwl COBOL: the run unit's implicit CLOSE at process exit failed: {failure.Message}");
             }
         }
     }

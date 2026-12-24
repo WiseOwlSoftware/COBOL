@@ -264,7 +264,7 @@ internal static class ConformanceSuiteRunner
     /// program's copy library. A declared file keeps its place beside the test: a WiseOwl test's library folder
     /// (<c>&lt;library&gt;/&lt;file&gt;</c>) is staged as that folder, and every file as its bytes (a library text in
     /// UTF-16 is what a test of reading one witnesses). The source is staged with every placeholder of its program
-    /// text replaced by the adapter's name (<see cref="SuiteImplementorNames"/>, DESIGN-conformance-suite.md §3.3),
+    /// text replaced by the adapter's name (<see cref="SuiteSource"/>, DESIGN-conformance-suite.md §3.3),
     /// as <c>run.py</c>'s <c>stage</c> stages it.</summary>
     private static string Stage(string id, string source, string sourceFormat, IReadOnlyList<string> files, string work)
     {
@@ -288,8 +288,7 @@ internal static class ConformanceSuiteRunner
         string text;
         try
         {
-            text = SuiteImplementorNames.Substitute(File.ReadAllText(Path.Combine(SuiteManifest.Root, source)), sourceFormat,
-                ConformanceSuite.ImplementorNames);
+            text = SuiteSource.Text(source, sourceFormat);
         }
         catch (ArgumentException e)
         {

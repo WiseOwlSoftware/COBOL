@@ -117,7 +117,7 @@ public sealed class TextManipulationStageOrderTests : WiseOwlCobolTestBase
     public void CorrectElementsInTheFalsePath_AreAccepted_AndItsLibraryTextIsNeverLookedUp(int edition)
     {
         // NOSUCH exists in no library: step 1 lets the false path's lines be omitted from the expanded group, so the COPY
-        // statement is judged for its syntax and its library text is not incorporated (CBL3620 would say it is missing).
+        // statement is judged for its syntax and its library text is not incorporated (COBOL3620 would say it is missing).
         var (text, diagnostics) = Manipulate(InFalsePath(
             "COPY NOSUCH REPLACING ==A== BY ==B==.\n01 C CONSTANT IS GLOBAL FROM V.\n    DISPLAY \"CLOSED\" X\"AB\" B\"10\" N\"N\"."
             + "\n    DISPLAY (\"A\"), \"B\"; \"C\".\nEXEC SQL SELECT A||\"B\"||C END-EXEC.\n>>PAGE\"X\"\n>>IF (\"A\" = \"A\")\n>>END-IF"), edition);

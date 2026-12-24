@@ -102,6 +102,8 @@ internal sealed class DescriptionInheritance(DataBinder data)
                     y2014: "§2014:13.18.60.2 SR2")}){(phrases ? ImpliedPhrase(own) : "")}");
         }
 
+        ScreenGroupUsageUnderGroupUsageClause(item, inherited, answered);
+
         // What THIS entry hands down: its own (or implied) clause together with the representation entry bind
         // synthesized for it, else whatever it inherited, unchanged.
         // ⛔ The NO SIGN phrase travels with the clause it is part of, never on its own: an entry that writes a
@@ -120,6 +122,29 @@ internal sealed class DescriptionInheritance(DataBinder data)
             using var elementary = data.Edition.Muted(answered);
             UsageInheritanceElementary(item, inherited);
         }
+    }
+
+    /// <summary>⛔ A GROUP-USAGE CLAUSE BELOW A USAGE CLAUSE OF ANOTHER USAGE. A group's USAGE clause "applies only to each elementary item in the group"
+    /// (§2023:13.18.60.4 GR1), to all of them, and no rule of USAGE lets a nearer clause take precedence, as §2023:13.18.52.4 GR2 and GR3 do for
+    /// SIGN. An elementary item of the inner group is then not "explicitly or implicitly described as usage national" (§2023:13.18.29.3 SR3; SR2
+    /// says the same of BIT). The inner group's entry contradicts the outer one, and has the report. The same usage in both conforms: SR2 and SR3 let the
+    /// implied usage be specified implicitly.</summary>
+    private void ScreenGroupUsageUnderGroupUsageClause(DataItem item, InheritedUsage inherited, bool answered)
+    {
+        if (item is not { GroupUsage: not GroupUsage.None, OwnUsage: null } || item.Children.Count == 0
+            || inherited is not { Effective: { } above, From.OwnUsage: not null } || above == DeclaredUsageOf(item)
+            // A clause the edition lacks has its own gate's report, and that is the one.
+            || !ConstructRegistry.IsAvailable(data.Edition.Edition, Constructs.GroupUsageClause2002)
+            || DataDescriptionGates.UsageRefused(above, data.Edition))
+            return;
+        using var _ = data.Edition.Muted(answered);
+        bool bit = item.GroupUsage is GroupUsage.Bit;
+        string sr = bit ? "SR2" : "SR3", gu = bit ? "BIT" : "NATIONAL";
+        data.Edition.Error(DiagnosticCatalog.GroupUsageRule, $"data item '{item.DisplayName}': GROUP-USAGE {gu} contradicts the USAGE "
+            + $"{UsageFamilies.UsageWord(above)} written for the group item '{inherited.FromName ?? "FILLER"}' to which it is subordinate, which applies "
+            + $"to each elementary item in '{item.DisplayName}'; those items shall be described as usage {gu.ToLowerInvariant()} ("
+            + data.Edition.Edition.CiteRuleFrom2002($"§2002:13.16.27.2 {sr}; §2002:13.16.58.3 GR1", $"§2023:13.18.29.3 {sr}; §2023:13.18.60.4 GR1",
+                y2014: $"§2014:13.18.29.2 {sr}; §2014:13.18.60.3 GR1") + ")");
     }
 
     /// <summary>Do two clauses of one usage specify different phrases (§2023:13.18.60.3 SR2)? Not where a phrase is unknown (an
@@ -361,11 +386,7 @@ internal sealed class DescriptionInheritance(DataBinder data)
         // prohibit and nothing left to apply.
         if (acquired && !item.PicIsUsageSynthesized)
         {
-            string From() => $" — the usage is the one written for the group item '{fromGroup.FromName ?? "FILLER"}' and applies to each elementary item in it "
-                + "(" + data.Edition.Edition.CiteRule("§1985:VI.5.14.4 GR1", "§2023:13.18.60.4 GR1",
-                    y2002: "§2002:13.16.58.3 GR1",
-                    y2014: "§2014:13.18.60.3 GR1") + ")";
-            if (!TakeUsage(item, effective, fromGroup.Pictureless, From)) return;
+            if (!TakeUsage(item, effective, fromGroup.Pictureless, fromGroup.FromName)) return;
         }
 
         // ── The USAGE clause's WITH NO SIGN phrase (ISO §2023:13.18.60.2), for BOTH spellings ─────────────────────
@@ -398,10 +419,10 @@ internal sealed class DescriptionInheritance(DataBinder data)
 
     /// <summary>⛔ A PICTURE-BEARING ITEM TAKES A USAGE ITS OWN ENTRY DID NOT WRITE, as though the entry had written it: from the group it is
     /// subordinate to (§2023:13.18.60.4 GR1), or from the group data-name-1 is subordinate to, for the subject of a SAME AS clause (§2023:13.18.49.4
-    /// GR3). <paramref name="pictureless"/> is the profile the group's clause synthesized for a picture-less usage, and
-    /// <paramref name="provenance"/> ends the report with where the usage came from. False when the item takes the usage's profile in place of its
+    /// GR3). <paramref name="pictureless"/> is the profile the clause of that group, <paramref name="groupName"/>, synthesized for a picture-less
+    /// usage. False when the item takes the usage's profile in place of its
     /// PICTURE.</summary>
-    internal bool TakeUsage(DataItem item, Usage effective, PicInfo? pictureless, Func<string> provenance)
+    internal bool TakeUsage(DataItem item, Usage effective, PicInfo? pictureless, string? groupName)
     {
         // §2023:13.16.3 SR8: for the picture-less usages a PICTURE is prohibited, and the item's representation
         // comes from the usage. Identical verdict, identical recovery and identical diagnostic code to the
@@ -420,7 +441,10 @@ internal sealed class DescriptionInheritance(DataBinder data)
         if (UsageFamilies.IsPictureless(effective))
         {
             (DiagnosticDescriptor sr8Rule, string sr8Text) = DataBinder.Sr8PicturelessVerdict(data.Edition.Edition, effective);
-            data.Edition.Error(sr8Rule, $"data item '{item.DisplayName}': {sr8Text}{provenance()}");
+            data.Edition.Error(sr8Rule, $"data item '{item.DisplayName}': {sr8Text} — the usage is the one written for the group item '{groupName ?? "FILLER"}' and applies to each elementary item in it "
+                + "(" + data.Edition.Edition.CiteRule("§1985:VI.5.14.4 GR1", "§2023:13.18.60.4 GR1",
+                    y2002: "§2002:13.16.58.3 GR1",
+                    y2014: "§2014:13.18.60.3 GR1") + ")");
             item.Pic = pictureless ?? PicInfo.Recovery();
             item.PicIsUsageSynthesized = pictureless is not null;
             item.DescriptionRefused = true;

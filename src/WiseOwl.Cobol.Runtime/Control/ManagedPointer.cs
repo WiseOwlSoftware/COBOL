@@ -82,6 +82,12 @@ public sealed class ManagedPointer<T> : ManagedPointer
     /// instead of over this view, so a formal passed on through N activations stays one indirection deep.</summary>
     internal object? ViewTag { get; private init; }
 
+    /// <summary>The function result this pointer reaches as its image (<see cref="FunctionResult.Carrier"/>), or null.</summary>
+    internal FunctionResult? Result { get; private init; }
+
+    /// <summary>The pointer to <paramref name="result"/>'s image.</summary>
+    internal static ManagedPointer<T> OverResult(FunctionResult result, Func<T> get, Action<T> set) => new(get, set) { Result = result };
+
     /// <summary>The store of a view over STORAGE that a store through the formal can grow (<see cref="OverStorage"/>),
     /// which takes the receiving references the activated element made; null for every other carrier.</summary>
     private readonly Action<T, ReceivingReferences?>? _overStorage;

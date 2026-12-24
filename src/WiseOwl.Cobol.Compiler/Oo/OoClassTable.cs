@@ -188,11 +188,42 @@ public sealed class OoClassTable
     /// <see cref="OoInterfaceSymbol.PresentedInherited"/> read it. A name with no such prototype is recorded in
     /// <see cref="InheritedPrototypeConflicts"/>, which <see cref="OoConformance.ValidateInterfaceInheritance"/> reports. Asked once, by
     /// <c>BinderDriver.Bind</c>, after the pointer restrictions resolve (every signature comparison reads them) and before
-    /// any reader; the reporter refuses to run before it.</summary>
-    internal void ResolveInheritedPrototypes(Editions.EditionInfo edition)
+    /// any reader; the reporter refuses to run before it. An imported interface presents what its own module's compilation chose, by the
+    /// same question over its records (<see cref="DescribeImports"/>); a conflict was that compilation's to report.</summary>
+    internal void ResolveInheritedPrototypes(Editions.EditionInfo edition) =>
+        _inheritedPrototypeConflicts = [.. InterfaceDefinitions.SelectMany(isym => ChooseInheritedPrototypes(isym, edition))];
+
+    /// <summary>⛔ WHAT AN IMPORTED CLASS OR INTERFACE IS TOLD BY, BESIDE ITS RECORD: the resolution signature of each of a class's methods
+    /// (<see cref="OverrideResolver.DescribeSignatures(IEnumerable{OoClassSymbol}, Binding.EditionContext)"/>), without which every method of one name is the first
+    /// superclass's, and the prototype an interface presents of several it inherits (<see cref="ResolveInheritedPrototypes"/>). Asked by <c>BinderDriver.Bind</c>
+    /// where it describes the group's own, whatever the group defines, and by the name tier at the end of an import that comes later (a class a
+    /// procedure division's records name first), so no reader meets an imported type that is not described.</summary>
+    internal void DescribeImports(Binding.EditionContext edition)
+    {
+        _importsDescribedUnder = edition;
+        for (; _classesDescribed < _importedList.Count; _classesDescribed++)
+            OverrideResolver.DescribeSignatures([_importedList[_classesDescribed]], edition);
+        for (; _interfacesDescribed < _importedInterfaceList.Count; _interfacesDescribed++)
+            _ = ChooseInheritedPrototypes(_importedInterfaceList[_interfacesDescribed], edition.Edition);
+    }
+
+    /// <summary>Describe what an import that has just completed added, when the group's own types are described already.</summary>
+    internal void DescribeLateImports()
+    {
+        if (_importsDescribedUnder is { } edition) DescribeImports(edition);
+    }
+
+    private Binding.EditionContext? _importsDescribedUnder;
+    private int _classesDescribed;
+    private int _interfacesDescribed;
+
+    /// <summary>Choose the prototype <paramref name="isym"/> presents for each method-name it inherits from several interfaces; the names no
+    /// prototype answers for.</summary>
+    private List<(OoInterfaceSymbol, IReadOnlyList<(OoInterfaceSymbol Iface, OoMethodSymbol Proto)>)> ChooseInheritedPrototypes(
+        OoInterfaceSymbol isym, Editions.EditionInfo edition)
     {
         List<(OoInterfaceSymbol, IReadOnlyList<(OoInterfaceSymbol Iface, OoMethodSymbol Proto)>)> conflicts = [];
-        foreach (var isym in InterfaceDefinitions)
+        if (isym.Inherits.Count > 0)
         {
             var byName = new Dictionary<ExternalizedMethodName, List<(OoInterfaceSymbol Iface, OoMethodSymbol Proto)>>();
             foreach (var inherited in isym.InheritedClosure(includeSelf: false))
@@ -211,7 +242,7 @@ public sealed class OoClassTable
                 else conflicts.Add((isym, protos));
             }
         }
-        _inheritedPrototypeConflicts = conflicts;
+        return conflicts;
     }
 
     private IReadOnlyList<(OoInterfaceSymbol Inheriting, IReadOnlyList<(OoInterfaceSymbol Iface, OoMethodSymbol Proto)> Protos)>? _inheritedPrototypeConflicts;

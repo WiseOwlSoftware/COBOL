@@ -36,13 +36,14 @@ public sealed record ExternalRecordDescriptor(
     /// <summary>The first of the <paramref name="compared"/> facts in which <paramref name="other"/> does not describe the
     /// record as this description does, or <see cref="ExternalRecordFacts.None"/> when they agree in every one. The size is
     /// compared only between two records that each define one (a null <see cref="ByteCount"/> is a variable-length record,
-    /// which defines none, so it agrees with every description).</summary>
-    public ExternalRecordFacts Disagreement(ExternalRecordDescriptor other, ExternalRecordFacts compared) =>
+    /// which defines none, so it agrees with every description). Whether two type declarations are equivalent is the rule of the edition of
+    /// <paramref name="clauses"/>.</summary>
+    public ExternalRecordFacts Disagreement(ExternalRecordDescriptor other, ExternalRecordFacts compared, ConformanceClauses clauses) =>
         compared.HasFlag(ExternalRecordFacts.Size) && ByteCount is { } mine && other.ByteCount is { } theirs && mine != theirs
             ? ExternalRecordFacts.Size
         : compared.HasFlag(ExternalRecordFacts.ValueClause) && !string.Equals(ValueImage, other.ValueImage, StringComparison.Ordinal)
             ? ExternalRecordFacts.ValueClause
-        : compared.HasFlag(ExternalRecordFacts.StrongType) && !TypeIdentityText.Same(StrongTypeKey, other.StrongTypeKey)
+        : compared.HasFlag(ExternalRecordFacts.StrongType) && !TypeIdentityText.Same(StrongTypeKey, other.StrongTypeKey, clauses)
             ? ExternalRecordFacts.StrongType
         : compared.HasFlag(ExternalRecordFacts.ConstantRecord) && ConstantRecord != other.ConstantRecord
             ? ExternalRecordFacts.ConstantRecord

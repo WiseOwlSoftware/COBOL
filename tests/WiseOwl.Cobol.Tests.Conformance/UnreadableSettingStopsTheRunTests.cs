@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// entry) each stop the run with <c>EnvironmentSetting.Unreadable</c>'s message, a <c>CobolImplementorFatalException</c>
 /// that raises no exception condition (an implementor-defined stop). Each case runs a compiled program as its own process with
 /// one setting outside its vocabulary and asserts what the boundary owes it: the termination status of an abnormal
-/// run-unit termination (1, §2023:14.6.12; <c>ProgramTable.AbnormalTerminationStatus</c>), the one report
+/// run-unit termination (1, §2023:14.6.12; <c>RunUnit.ErrorTerminationStatus</c>), the one report
 /// <c>abnormal run-unit termination: </c> naming the variable, its value and what it accepts, and no raw .NET exception.
 /// A read outside the boundary (an eager read in the <c>RunUnit</c>, <c>SortFileTable</c> or
 /// <c>FileRegistry</c> constructor) escapes as an unhandled CLR exception and fails each case; a read earlier than

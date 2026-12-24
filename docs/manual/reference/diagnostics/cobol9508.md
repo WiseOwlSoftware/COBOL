@@ -18,7 +18,7 @@ sidebar:
 - **Rule:** ISO [§2023:9.3.6](../../../standard/2023/clause-9/#9-3-6); [§2023:14.9.23.4 GR7b](../../../standard/2023/clause-14-9-23/#14-9-23-4-gr7)
 - **At `--std 85`:** Object orientation (class, interface and method definitions, properties, object references, object views, INVOKE, inline method invocation, SELF, SUPER and the predefined object references) is not in ANSI X3.23-1985, so at --std 85 the edition gate refuses the construct this rule governs; the 1985 text has no rule of it.
 
-An argument of an INVOKE statement conforms to the formal parameter of the invoked method ([§2023:14.8.2](../../../standard/2023/clause-14-8/#14-8-2)), so the statement is legal, but it does not match that formal parameter under the method resolution rules: "For each parameter of the invocation that is passed by reference there shall be a corresponding parameter in the invoked method that ... has the same ALIGNED, ANY LENGTH, BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE, SIGN, and USAGE clauses" ([§2023:9.3.6](../../../standard/2023/clause-9/#9-3-6) match rule 3 e)). An alphanumeric group has none of those clauses, so it never matches an elementary formal parameter, and an elementary argument never matches a group formal parameter. The method is located by those rules when the statement runs ([§2023:14.9.23.4 GR7b](../../../standard/2023/clause-14-9-23/#14-9-23-4-gr7)), no method of that name matches, and the EC-OO-METHOD exception condition is set to exist each time ([§2023:9.3.6](../../../standard/2023/clause-9/#9-3-6) resolution step 6). Through an object reference described with an interface-name, the class of the object locates the method, so an argument that matches the prototype may match no method of a class that implements the interface. Describe the argument and the formal parameter alike (both groups, or both elementary with the same clauses), or pass the argument BY CONTENT, whose match is a MOVE's validity ([§2023:9.3.6](../../../standard/2023/clause-9/#9-3-6) match rule 4 d)).
+An argument of an INVOKE statement conforms to the formal parameter of the invoked method ([§2023:14.8.2](../../../standard/2023/clause-14-8/#14-8-2)), so the statement is legal, but it does not match that formal parameter under the method resolution rules: "For each parameter of the invocation that is passed by reference there shall be a corresponding parameter in the invoked method that ... has the same ALIGNED, ANY LENGTH, BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE, SIGN, and USAGE clauses" ([§2023:9.3.6](../../../standard/2023/clause-9/#9-3-6) match rule 3 e)). An alphanumeric group has none of those clauses, so it never matches an elementary formal parameter, and an elementary argument, a reference-modified one included, never matches an alphanumeric group formal parameter. The method is located by those rules when the statement runs ([§2023:14.9.23.4 GR7b](../../../standard/2023/clause-14-9-23/#14-9-23-4-gr7)), no method of that name matches, and the EC-OO-METHOD exception condition is set to exist each time ([§2023:9.3.6](../../../standard/2023/clause-9/#9-3-6) resolution step 6). Through an object reference described with an interface-name, the class of the object locates the method, so an argument that matches the prototype may match no method of a class that implements the interface. Describe the argument and the formal parameter alike (both groups, or both elementary with the same clauses), describe the formal parameter with the ANY LENGTH clause for an elementary argument of any length, or pass the argument BY CONTENT, whose match is a MOVE's validity ([§2023:9.3.6](../../../standard/2023/clause-9/#9-3-6) match rule 4 d)).
 <!-- /generated:summary -->
 
 ## Cause and fix
@@ -26,7 +26,8 @@ An argument of an INVOKE statement conforms to the formal parameter of the invok
 <!-- hand:cause -->
 An INVOKE statement passes an argument BY REFERENCE to a method whose formal parameter has the other shape: an
 alphanumeric group item opposite an elementary alphanumeric item (`PIC X(n)`, or `PIC X ANY LENGTH`), or an elementary
-alphanumeric item opposite a group. The statement is legal. Its arguments conform to the formal parameters
+alphanumeric item opposite a group. A reference-modified argument, `X (3:2)`, is an elementary item of its own length
+whatever `X` is, so it is of the second kind when the formal parameter is a group. The statement is legal. Its arguments conform to the formal parameters
 ([§2023:14.9.23.3 SR5c](../../../standard/2023/clause-14-9-23/#14-9-23-3-sr5)), and for a pair with a group on either
 side the group rules apply ([§2023:14.8.2.1](../../../standard/2023/clause-14-8/#14-8-2-1)): the formal parameter must
 be no longer than the argument ([§2023:14.8.2.2 SR1](../../../standard/2023/clause-14-8/#14-8-2-2-sr1)).
@@ -54,7 +55,10 @@ still located by the method resolution rules when the statement runs
 that does not match, and the statement sets EC-OO-METHOD.
 
 To fix it, describe the argument and the formal parameter alike: both as groups, or both as elementary items with the
-same clauses. Alternatively, pass the argument BY CONTENT; a group passed by content matches when it may be moved to
+same clauses. For a reference-modified argument, describe the formal parameter as an elementary item: `PIC X(2)` receives
+`X (3:2)`, and `PIC X ANY LENGTH` a slice of any length, one whose length is known only when the program runs included.
+A formal parameter of a fixed length needs a slice whose length is known at compile time
+([COBOL0828](../cobol0828/)). Alternatively, pass the argument BY CONTENT; a group passed by content matches when it may be moved to
 the formal parameter ([§2023:9.3.6](../../../standard/2023/clause-9/#9-3-6), match rule 4 d), and the method then
 works on a copy. COBOL 2002 binds a method by its name alone, so this warning is not reported at `--std 2002`.
 <!-- /hand:cause -->

@@ -815,7 +815,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
 
     /// <summary>One operand as a C# double from its RAW carrier — the per-operand form of <see cref="Dbl"/>.</summary>
     /// <remarks>INTAKE(APPROXIMATED) — binary64 from the RAW carrier — exactness past 2^53 is surrendered. §2023:15.4.1's native latitude permits that for an equivalent-arithmetic-expression function; a standard mode and a value-fixing definition do not.</remarks>
-    private EmitExpr DblOf(BoundOperand a) => NumericRenderer.RealOf(num.AsNum(a, NumericArgument));
+    private EmitExpr DblOf(BoundOperand a) => num.RealOperand(num.AsNum(a, NumericArgument));
 
     // ── table(ALL) arguments — the enumeration seam (ISO §2023:15.3) ─────────────────────────────
 
@@ -1139,7 +1139,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     /// approximation of 2e-9 is required — and <see cref="NumericRenderer.Real"/> carries its own exact arm
     /// for every carrier (a Dec operand converts via <c>ToDouble</c>, a float passes through).</summary>
     /// <remarks>INTAKE(APPROXIMATED) — binary64 from the RAW carrier — the indexed form of <see cref="DblOf"/>.</remarks>
-    private EmitExpr Dbl(BoundIntrinsicCall ic, int i) => NumericRenderer.RealOf(RawArg(ic, i));
+    private EmitExpr Dbl(BoundIntrinsicCall ic, int i) => num.RealOperand(RawArg(ic, i));
 
     /// <summary>An integer-kind argument as a C# <c>long</c> (truncated to scale 0 when the operand carries a
     /// fraction — integer arguments "shall be integers", §2023:15.3; a fractional value is the program's EC latitude).</summary>

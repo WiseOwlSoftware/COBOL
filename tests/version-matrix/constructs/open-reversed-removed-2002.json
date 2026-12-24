@@ -1,6 +1,6 @@
 {
  "id": "open-reversed-removed-2002",
- "description": "OPEN … REVERSED — obsolete '85 tape phrase deleted by ISO 2002 (NO REWIND survives into 2023 §2023:14.9.27); P2.6 gate.",
+ "description": "OPEN … REVERSED — obsolete '85 tape phrase deleted by ISO 2002 (NO REWIND survives into 2023 §2023:14.9.27); P2.6 gate. `optionalIn` lists 85: the 1985 Hardware Dependent Language Element List names it (item 14, §1985:p.XVII-94), and an implementation that does not support the hardware need not implement it (§1985:I.1.5.2.5.1); a conformance-suite test that uses it names this row in `requires` (DESIGN-conformance-suite.md §3.1).",
  "display": "the OPEN REVERSED phrase",
  "diagnosticCode": "COBOL0902",
  "citation": "an obsolete COBOL-85 tape phrase (§1985:VII.4.3.3 SR1) that ISO/IEC 1989:2002 deleted; NO REWIND remains (§2023:14.9.27); obsolete element (§1985:p.XVII-85 (obsolete list item 15))",
@@ -9,6 +9,9 @@
  "introducedIn": 85,
  "removedIn": 2002,
  "obsoleteIn": 85,
+ "optionalIn": [
+  85
+ ],
  "expectDiagnostic": "COBOL0902",
  "vcr": "VCR Table 7",
  "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. OR2.\nENVIRONMENT DIVISION.\nINPUT-OUTPUT SECTION.\nFILE-CONTROL.\n    SELECT F ASSIGN TO \"vmor\" ORGANIZATION IS SEQUENTIAL.\nDATA DIVISION.\nFILE SECTION.\nFD F.\n01 R PIC X(10).\nPROCEDURE DIVISION.\nMAIN.\n    OPEN INPUT F REVERSED.\n    CLOSE F.\n    STOP RUN.\n"

@@ -426,6 +426,21 @@ public sealed class McsStoreCrashMatrixTests : IDisposable
         Assert.Equal("ONE" + line + "TWO" + line + "THREE" + line, File.ReadAllText(System.IO.Path.Combine(directory, "X.out")));
     }
 
+    /// <summary>A device whose file is a symbolic link has the length of the file the link names (§6 "Devices"): what the first run unit finds in it is kept, and
+    /// each message follows it.</summary>
+    [Fact]
+    public void ADeviceThatIsASymbolicLink_KeepsWhatTheFileItNamesHolds()
+    {
+        string directory = Fresh(), line = Environment.NewLine;
+        string file = System.IO.Path.Combine(directory, "printer.txt"), held = new string('H', 500) + line;
+        File.WriteAllText(file, held);
+        File.CreateSymbolicLink(System.IO.Path.Combine(directory, "X.out"), file);
+        File.WriteAllText(System.IO.Path.Combine(directory, "mcs.json"), """{ "destinations": [ { "name": "X" } ] }""");
+        using (var a = new Session(directory)) Assert.Equal("00", Sent(a.Control, "X", "ONE"));
+        using (var b = new Session(directory)) Assert.Equal("00", Sent(b.Control, "X", "TWO"));
+        Assert.Equal(held + "ONE" + line + "TWO" + line, File.ReadAllText(file));
+    }
+
     /// <summary>A destination renamed only by case, with a run unit still holding the old spelling (§6 "Devices"): on a host whose file names ignore case both spellings are one file, so the
     /// old spelling's send advances the stored row of the new one, creates no row of its own, and the next run unit's cut loop never cuts what it delivered. On a case-sensitive host
     /// the two are two files and the old one has no row.</summary>

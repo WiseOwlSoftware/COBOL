@@ -23,7 +23,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 /// ever reaches under the PERFORM.</para>
 ///
 /// <para>A SYNTAX rule scoped to "under" or "within the range of" asks this model, never its own walk:
-/// §2023:14.9.28.3 SR8 (<see cref="UntilExitPlacement"/>) does, and so do the SORT/MERGE-procedure
+/// §2023:14.9.28.3 SR8 (<see cref="UntilExitPlacement"/>) does, and so do the rules of a USE BEFORE REPORTING procedure
+/// (<see cref="PerformedBeforeReporting"/>) and the SORT/MERGE-procedure
 /// bans (<c>ProcedureRangeRules.GateSortMergeProcedures</c>).</para>
 /// </summary>
 internal static class ProcedureReach
@@ -99,6 +100,32 @@ internal static class ProcedureReach
     public static Dictionary<int, TOrigin> Closure<TOrigin>(
         IReadOnlyList<BoundParagraph> paragraphs, IEnumerable<(PcRange Range, TOrigin Origin)> seeds, bool followGoTo = false) =>
         Walk(paragraphs, seeds, fromEntry: false, followReturning: true, followFlow: followGoTo);
+
+    /// <summary>⛔ WHAT A USE BEFORE REPORTING PROCEDURE EXECUTES THROUGH A PERFORM: each out-of-line PERFORM written in one of
+    /// <paramref name="declaratives"/> that head a report group, at any nesting depth, with the paragraphs its range
+    /// (<see cref="Closure{TOrigin}"/>) reaches outside every such section, in the order of the pc space. A paragraph of a USE BEFORE REPORTING
+    /// section is asked where it is written, so it is not repeated here. Two questions read it: the range of §1985:XIII.4.9.3 SR3
+    /// (<c>ProcedureRangeRules.GateBeforeReportingPerformRange</c>) and the advisory for a control data item the range changes
+    /// (COBOL9760, <c>ReportWriterBinder.WarnOfPerformedControlDataStores</c>).</summary>
+    public static IEnumerable<(BoundDeclarative Section, BoundOutOfLinePerform Perform, IReadOnlyList<BoundParagraph> Reached)> PerformedBeforeReporting(
+        IReadOnlyList<BoundParagraph> paragraphs, IReadOnlyList<BoundDeclarative> declaratives)
+    {
+        var sections = declaratives.Where(d => d.ReportGroup is not null).ToList();
+        foreach (var section in sections)
+            foreach (int written in section.Range.SpannedPcs())
+                foreach (var perform in PerformsIn(paragraphs[written].Statements))
+                    yield return (section, perform, [.. Closure(paragraphs, [(perform.Range, 0)]).Keys.Order()
+                        .Where(pc => !sections.Any(s => s.Contains(pc))).Select(pc => paragraphs[pc])]);
+
+        static IEnumerable<BoundOutOfLinePerform> PerformsIn(IEnumerable<BoundStatement> statements)
+        {
+            foreach (var s in statements)
+            {
+                if (s is BoundOutOfLinePerform perform) yield return perform;
+                foreach (var nested in PerformsIn(s.StatementChildren())) yield return nested;
+            }
+        }
+    }
 
     /// <summary>The paragraphs execution of <paramref name="range"/> reaches from its FIRST paragraph by the flow of control alone: the
     /// fall-through and every GO TO (<see cref="Walk{TOrigin}"/>), wherever it leads, out of the range's procedures and back included, and no

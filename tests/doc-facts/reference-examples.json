@@ -1810,15 +1810,6 @@
       "expected": "OVER LIMIT (KEY WORDS AND OPTIONAL WORDS)\nOVER LIMIT (KEY WORD ONLY)\nOVER LIMIT (SPECIAL CHARACTER WORD)\n"
     },
     {
-      "name": "reference_diagnostics_cbl3620_1",
-      "page": "docs/manual/reference/diagnostics/cbl3620.md",
-      "edition": 85,
-      "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. COPYMISS.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  CUSTOMER-NAME   PIC X(5) VALUE \"ADAMS\".\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY CUSTOMER-NAME\n           STOP RUN.\n",
-      "expected": "ADAMS\n",
-      "clean": true
-    },
-    {
       "name": "reference_diagnostics_cobol0001_1",
       "page": "docs/manual/reference/diagnostics/cobol0001.md",
       "edition": 85,
@@ -7831,6 +7822,15 @@
       "clean": true
     },
     {
+      "name": "reference_diagnostics_cobol3620_1",
+      "page": "docs/manual/reference/diagnostics/cobol3620.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. COPYMISS.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  CUSTOMER-NAME   PIC X(5) VALUE \"ADAMS\".\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY CUSTOMER-NAME\n           STOP RUN.\n",
+      "expected": "ADAMS\n",
+      "clean": true
+    },
+    {
       "name": "reference_diagnostics_cobol3710_1",
       "page": "docs/manual/reference/diagnostics/cobol3710.md",
       "edition": 85,
@@ -9377,22 +9377,18 @@
       "source": "       IDENTIFICATION DIVISION.\n       FUNCTION-ID. NEXT-VALUE.\n       DATA DIVISION.\n       LINKAGE SECTION.\n       01  GIVEN-VALUE         PIC 9(5).\n       01  NEXT-ONE            PIC 9(5).\n       PROCEDURE DIVISION USING GIVEN-VALUE RETURNING NEXT-ONE.\n       MAIN-PARAGRAPH.\n           ADD 1 GIVEN-VALUE GIVING NEXT-ONE\n           GOBACK.\n       END FUNCTION NEXT-VALUE.\n       IDENTIFICATION DIVISION.\n       PROGRAM-ID. COUNTUP.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       REPOSITORY.\n           FUNCTION NEXT-VALUE.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  TOTAL-COUNT         PIC 9(5) VALUE 0.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           PERFORM 40000 TIMES\n               MOVE NEXT-VALUE(TOTAL-COUNT) TO TOTAL-COUNT\n           END-PERFORM\n           DISPLAY TOTAL-COUNT\n           STOP RUN.\n       END PROGRAM COUNTUP.\n",
       "expected": "40000\n",
       "clean": true
+    },
+    {
+      "name": "reference_diagnostics_cobol9760_1",
+      "page": "docs/manual/reference/diagnostics/cobol9760.md",
+      "edition": 2023,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. GOODUSE.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT PRINT-FILE ASSIGN TO \"SALES.RPT\".\n       DATA DIVISION.\n       FILE SECTION.\n       FD  PRINT-FILE\n           REPORT IS SALES-REPORT.\n       WORKING-STORAGE SECTION.\n       01  REGION          PIC X(5).\n       01  LINE-COUNT      PIC 9 VALUE 0.\n       REPORT SECTION.\n       RD  SALES-REPORT\n           CONTROL IS REGION.\n       01  DETAIL-LINE TYPE IS DETAIL.\n           05  LINE NUMBER IS PLUS 1.\n               10  COLUMN 3 PIC X(5) VALUE \"SALE\".\n       PROCEDURE DIVISION.\n       DECLARATIVES.\n       DETAIL-PROC SECTION.\n           USE BEFORE REPORTING DETAIL-LINE.\n       DETAIL-PARA.\n           PERFORM COUNT-LINE.\n       FILE-PROC SECTION.\n           USE AFTER ERROR PROCEDURE ON PRINT-FILE.\n       COUNT-LINE.\n           ADD 1 TO LINE-COUNT.\n       END DECLARATIVES.\n       MAIN-SECTION SECTION.\n       MAIN-PARAGRAPH.\n           OPEN OUTPUT PRINT-FILE\n           INITIATE SALES-REPORT\n           MOVE \"EAST\" TO REGION\n           GENERATE DETAIL-LINE\n           GENERATE DETAIL-LINE\n           TERMINATE SALES-REPORT\n           CLOSE PRINT-FILE\n           DISPLAY \"LINES \" LINE-COUNT\n           STOP RUN.\n",
+      "expected": "LINES 2\n",
+      "clean": true
     }
   ],
   "diagnostic_examples": [
-    {
-      "name": "reference_diagnostics_cbl3620_0",
-      "page": "docs/manual/reference/diagnostics/cbl3620.md",
-      "edition": 85,
-      "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. COPYMISS.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       COPY CUSTREC.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY \"DONE\"\n           STOP RUN.\n",
-      "diagnostics": [
-        {
-          "code": "CBL3620",
-          "severity": "error"
-        }
-      ]
-    },
     {
       "name": "reference_diagnostics_cobol0001_0",
       "page": "docs/manual/reference/diagnostics/cobol0001.md",
@@ -18378,6 +18374,19 @@
       ]
     },
     {
+      "name": "reference_diagnostics_cobol3620_0",
+      "page": "docs/manual/reference/diagnostics/cobol3620.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. COPYMISS.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       COPY CUSTREC.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY \"DONE\"\n           STOP RUN.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL3620",
+          "severity": "error"
+        }
+      ]
+    },
+    {
       "name": "reference_diagnostics_cobol3710_0",
       "page": "docs/manual/reference/diagnostics/cobol3710.md",
       "edition": 85,
@@ -20708,6 +20717,19 @@
         {
           "code": "COBOL9700",
           "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol9760_0",
+      "page": "docs/manual/reference/diagnostics/cobol9760.md",
+      "edition": 2023,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. WARNUSE.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT PRINT-FILE ASSIGN TO \"SALES.RPT\".\n       DATA DIVISION.\n       FILE SECTION.\n       FD  PRINT-FILE\n           REPORT IS SALES-REPORT.\n       WORKING-STORAGE SECTION.\n       01  REGION          PIC X(5).\n       01  LINE-COUNT      PIC 9 VALUE 0.\n       REPORT SECTION.\n       RD  SALES-REPORT\n           CONTROL IS REGION.\n       01  DETAIL-LINE TYPE IS DETAIL.\n           05  LINE NUMBER IS PLUS 1.\n               10  COLUMN 3 PIC X(5) VALUE \"SALE\".\n       PROCEDURE DIVISION.\n       DECLARATIVES.\n       DETAIL-PROC SECTION.\n           USE BEFORE REPORTING DETAIL-LINE.\n       DETAIL-PARA.\n           PERFORM COUNT-LINE.\n       FILE-PROC SECTION.\n           USE AFTER ERROR PROCEDURE ON PRINT-FILE.\n       COUNT-LINE.\n           ADD 1 TO LINE-COUNT.\n           MOVE SPACES TO REGION.\n       END DECLARATIVES.\n       MAIN-SECTION SECTION.\n       MAIN-PARAGRAPH.\n           OPEN OUTPUT PRINT-FILE\n           INITIATE SALES-REPORT\n           MOVE \"EAST\" TO REGION\n           GENERATE DETAIL-LINE\n           GENERATE DETAIL-LINE\n           TERMINATE SALES-REPORT\n           CLOSE PRINT-FILE\n           DISPLAY \"LINES \" LINE-COUNT\n           STOP RUN.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL9760",
+          "severity": "warning"
         }
       ]
     }

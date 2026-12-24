@@ -81,7 +81,7 @@ public static class SeparatorRule
             switch (t.Type)
             {
                 case CobolLexer.AMPERSAND or CobolLexer.COLONCOLON:
-                    if (OperatorSpacingMessage(text, t) is { } message)
+                    if (OperatorSpacingMessage(text, t, edition) is { } message)
                         yield return new(t, DiagnosticCatalog.SeparatorOperatorSpacing, message);
                     break;
                 case CobolLexer.COMMA or CobolLexer.SEMICOLON or CobolLexer.DOT:
@@ -175,11 +175,11 @@ public static class SeparatorRule
 
     /// <summary>The §2023:8.7.3 / §2023:8.7.4 verdict on a concatenation or invocation operator: null when a separator space
     /// immediately precedes AND follows it, otherwise the message naming the side (or sides) that touch.</summary>
-    private static string? OperatorSpacingMessage(string text, IToken op)
+    private static string? OperatorSpacingMessage(string text, IToken op, EditionInfo edition)
     {
         var (name, clause) = op.Type == CobolLexer.COLONCOLON
-            ? ("invocation operator", "§2023:8.7.4")
-            : ("concatenation operator", "§2023:8.7.3");
+            ? ("invocation operator", edition.CiteFrom2002("§2002:8.7.4", "§2023:8.7.4", y2014: "§2014:8.7.4"))
+            : ("concatenation operator", edition.CiteFrom2002("§2002:8.7.3", "§2023:8.7.3", y2014: "§2014:8.7.3"));
         return OperatorSpacingMessage(text, op, name, clause, parenthesisBefore: false, parenthesisAfter: false);
     }
 

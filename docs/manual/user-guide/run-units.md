@@ -17,6 +17,7 @@ A program built by `cobol` and started with `dotnet program.dll`, or with `cobol
 | Ending | Process exit status |
 |---|---|
 | the main program's GOBACK, EXIT PROGRAM or `STOP RUN`, with no phrase, or with `WITH NORMAL` and no status | 0 |
+| the same with no phrase, when the end of the run unit could not write the last records of a file ([Files](../files/#closing-files)) | 1 |
 | `STOP RUN` with a `STATUS n`, after `WITH ERROR` or `WITH NORMAL` | n, whichever of ERROR or NORMAL was written |
 | `STOP RUN WITH ERROR`, with no status | 1 |
 | a fatal exception condition (an abnormal termination) | 1 |
@@ -33,7 +34,7 @@ it can, which the status 1 does. A fatal exception writes its name and reason to
 example:
 
 ```text
-abnormal run-unit termination: EC-BOUND-SUBSCRIPT (fatal): subscript 5 is outside 1..3 (ISO 8.4.2.3.4 GR2)
+abnormal run-unit termination: EC-BOUND-SUBSCRIPT (fatal): subscript 5 is outside 1..3 (ISO §2023:8.4.2.3.4 GR2)
 ```
 
 ## A program called from a .NET host

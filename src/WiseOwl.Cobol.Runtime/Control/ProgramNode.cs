@@ -36,6 +36,8 @@ internal sealed class ProgramNode
                                         // run unit" or "is at present canceled". NOT derivable from Instance:
                                         // a returned RECURSIVE activation restores a NULL slot while the unit
                                         // still holds run-state to cancel.
+    public bool ExternalsDescribed;     // its external descriptions are registered in this run unit (ExternalTable), where
+                                        // they outlive a CANCEL as the external items do (§2023:14.9.5.4 GR8)
     public int FormalCount = -1;        // §2023:14.8.2.1: declared formals; -1 = not registered
     public int RequiredCount;           // formals minus the TRAILING OPTIONAL run (the omissible tail)
     public bool ArgMismatchChecking;    // the ACTIVATED half of GR3d's enabled-in-both gate (TURN at PD entry)

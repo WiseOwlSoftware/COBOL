@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ A BY REFERENCE INVOKE ARGUMENT GETS ONE VERDICT ON THE TYPED AND THE UNIVERSAL LANE (decision
-/// kb/Work PB3098; OO_DESIGN D6 item 6). ISO §2023:14.9.23.4 GR7b locates the method for EVERY INVOKE by §2023:9.3.6's match,
+/// OO_DESIGN D6 item 6). ISO §2023:14.9.23.4 GR7b locates the method for EVERY INVOKE by §2023:9.3.6's match,
 /// and §2023:14.9.23.3 SR5c with §2023:14.8.1 asks a typed receiver's §2023:14.8.2 conformance at compile time: one relation, read
 /// at two times. The universal switch asks <see cref="ActivationMatch.Matches"/> and
 /// <see cref="ArgumentConformance.ParameterViolation"/> at run time; the typed binder
@@ -28,7 +28,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// — would give the two lanes opposite verdicts: a slice into an equal-length <c>PIC X(5)</c> would run on one and raise
 /// EC-OO-METHOD on the other, a slice into a smaller group formal the reverse.
 /// <para>Over every elementary pair the comparator's own drift test enumerates, plus reference-modified and
-/// ANY LENGTH sides, the binder's verdict is the relation's; and PB3098's rows compile to the verdicts the table
+/// ANY LENGTH sides, the binder's verdict is the relation's; and the rows for reference-modified arguments compile to the verdicts the table
 /// derives from the standard (the universal lane's twin is the golden
 /// <c>conformance:cases/_unassigned/pb2077_refmod_argument_both_lanes</c>).</para>
 /// </summary>
@@ -62,13 +62,13 @@ public sealed class TypedAndUniversalInvokeVerdictsAgreeDriftTests
         var arguments = items.Where(i => !i.IsAnyLength).Select(Whole)
             .Concat(items.Where(i => !i.IsAnyLength).SelectMany(i => new[] { Slice(i, 1, 4), Slice(i, 2, null) }))
             .ToList();
-        int pairs = 0, matched = 0;
+        int pairs = 0, matched = 0, slices = 0;
         foreach (var formal in items)
             foreach (var argument in arguments)
             {
                 var oof = new OoFormal(formal, 0, "p");
-                var da = ActivationDescriptions.OfPlace(argument, classes: null, EditionInfo.Latest)!;
-                var df = ActivationDescriptions.OfFormal(oof, classes: null, EditionInfo.Latest)!;
+                var da = ActivationDescriptions.OfPlace(argument, classes: null)!;
+                var df = ActivationDescriptions.OfFormal(oof, classes: null)!;
                 bool relation = ActivationMatch.Matches(da, null, df, null!)
                     && ArgumentConformance.ParameterViolation(da, df) is null;
                 var verdict = OoBinder.ByReferenceArgumentVerdict(argument, oof, null, ObjectRefDescriptor.Universal,
@@ -85,11 +85,19 @@ public sealed class TypedAndUniversalInvokeVerdictsAgreeDriftTests
                 Assert.True(binder || verdict.Refusal is not null,
                     $"formal PIC {formal.PictureText} vs argument PIC {argument.Item.PictureText}: an elementary pair that does not "
                     + "match was not refused");
-                if (argument is RefModPlace)
-                    Assert.False(binder, $"a slice of PIC {argument.Item.PictureText} matched the elementary formal PIC "
-                        + $"{formal.PictureText}: the unique data item has no PICTURE clause (ISO §2023:8.4.3.3.4 GR6; §2023:9.3.6 3 e))");
+                // docs/conformance D-RM1: a slice is described as a whole item of its category, usage and length is.
+                if (argument is RefModPlace && argument.Item.Pic is { Usage: not Usage.Binary } pic)
+                {
+                    var twin = Item($"{SliceSymbol(argument.Item.PictureText!)}({da.Positions})", pic.Usage);
+                    bool whole = OoBinder.ByReferenceArgumentVerdict(Whole(twin), oof, null, ObjectRefDescriptor.Universal,
+                        ObjectReferenceSet.Rules2023, EditionInfo.Latest, ConformanceClauses.Iso2023) is { Refusal: null, NoMatch: null };
+                    Assert.True(binder == whole, $"formal PIC {formal.PictureText}: a slice of PIC {argument.Item.PictureText} "
+                        + $"{(binder ? "matches" : "does not match")}, and a whole item PIC {twin.PictureText} {(whole ? "does" : "does not")}");
+                    slices++;
+                }
             }
         Assert.True(pairs > 600, $"only {pairs} pairs — the population no longer exercises the invariant");
+        Assert.True(slices > 300, $"only {slices} slices");
         Assert.True(matched > 15, $"only {matched} matching pairs — the population no longer reaches a match");
     }
 
@@ -110,8 +118,8 @@ public sealed class TypedAndUniversalInvokeVerdictsAgreeDriftTests
             foreach (var argument in arguments)
             {
                 var oof = new OoFormal(formal, 0, "p");
-                var da = ActivationDescriptions.OfPlace(argument, classes: null, EditionInfo.Of(2002))!;
-                var df = ActivationDescriptions.OfFormal(oof, classes: null, EditionInfo.Of(2002))!;
+                var da = ActivationDescriptions.OfPlace(argument, classes: null)!;
+                var df = ActivationDescriptions.OfFormal(oof, classes: null)!;
                 bool relation = ArgumentConformance.NameBoundParameterViolation(da, df) is null;
                 bool binder = OoBinder.ByReferenceArgumentVerdict(argument, oof, null, ObjectRefDescriptor.Universal,
                     "§2002:14.8.35.2", EditionInfo.Of(2002), ConformanceClauses.Iso2002).Refusal is null;
@@ -122,6 +130,10 @@ public sealed class TypedAndUniversalInvokeVerdictsAgreeDriftTests
             }
         Assert.True(pairs > 90, $"only {pairs} pairs");
     }
+
+    /// <summary>The symbol of a slice's category (§2023:8.4.3.3.4 GR6): alphabetic, national and boolean items keep theirs, every other is
+    /// alphanumeric.</summary>
+    private static char SliceSymbol(string picture) => picture[0] is 'A' or 'N' or '1' ? picture[0] : 'X';
 
     private static bool TypedLaneAccepts(string formal, string argument) => TypedLaneErrors(formal, argument).Count == 0;
 
@@ -186,12 +198,16 @@ public sealed class TypedAndUniversalInvokeVerdictsAgreeDriftTests
 
     private const string Group4 = "       01 LF.\n          05 LF1 PIC X(4).";
 
-    /// <summary>PB3098's verdict table, typed column (ISO §2023:9.3.6 3 c) / 3 e), §2023:14.8.2.2 SR1, §2023:9.3.6 4 d),
+    /// <summary>The verdicts for a reference-modified argument, typed column (ISO §2023:9.3.6 3 c) / 3 e), §2023:14.8.2.2 SR1, §2023:9.3.6 4 d),
     /// §2023:14.8.2.3.2 "Additionally" d); docs/CONFORMANCE.md D-RM1).</summary>
     [Theory]
-    [InlineData("       01 LF PIC X(5).", "X(1:5)", false)]           // 3 e): the slice has no PICTURE clause
-    [InlineData("       01 LF PIC X(5).", "X(1:N)", false)]
-    [InlineData("       01 LF PIC X ANY LENGTH.", "X(1:5)", false)]   // d) relaxes the length, not the PICTURE
+    [InlineData("       01 LF PIC X(5).", "X(1:5)", true)]            // 3 e): the slice is described as PIC X(5) is (D-RM1)
+    [InlineData("       01 LF PIC X(5).", "X(6:)", true)]             // to the end: a constant length, 5
+    [InlineData("       01 LF PIC X(5).", "X(1:4)", false)]           // 3 e): 4 positions are not 5
+    [InlineData("       01 LF PIC X(5).", "X(1:N)", false)]           // the length is known only when the program runs
+    [InlineData("       01 LF PIC X ANY LENGTH.", "X(1:5)", true)]    // d): the length is considered to match
+    [InlineData("       01 LF PIC X ANY LENGTH.", "X(1:N)", true)]
+    [InlineData("       01 LF PIC N ANY LENGTH.", "X(1:5)", false)]   // another class
     [InlineData(Group4, "X(1:6)", true)]                               // a group of 4 <= 6 bytes
     [InlineData(Group4, "X(1:3)", false)]                              // rule 1: 4 > 3
     [InlineData(Group4, "X(1:N)", true)]                               // rule 1 on the maximum extent, 10
@@ -208,7 +224,7 @@ public sealed class TypedAndUniversalInvokeVerdictsAgreeDriftTests
     [InlineData(Group4, "G(7:N)", true)]                               // maximum extent 4 = 4
     [InlineData(Group4, "G(8:)", false)]                               // to the end: 3 < 4
     [InlineData(Group4, "G(1:3)", false)]                              // rule 1: 4 > 3
-    public void PB3098sRows_CompileToTheirVerdicts(string formal, string argument, bool accepted) =>
+    public void AReferenceModifiedArgument_CompilesToItsVerdict(string formal, string argument, bool accepted) =>
         Assert.Equal(accepted, TypedLaneAccepts(formal, argument));
 
     /// <summary>⛔ A CONFORMING ARGUMENT THAT DOES NOT MATCH IS LEGAL AND ADVISED (kb/Work PB7491): §2023:14.8.2.1 sends a pair with a group
@@ -220,7 +236,10 @@ public sealed class TypedAndUniversalInvokeVerdictsAgreeDriftTests
     [InlineData("       01 LF PIC X(10).", "G", true)]    // a 10-byte group into PIC X(10)
     [InlineData("       01 LF PIC X ANY LENGTH.", "G", true)]
     [InlineData(Group4, "Y", true)]                       // PIC X(4) into a 4-byte group
+    [InlineData(Group4, "X(1:6)", true)]                  // a slice into a 4-byte group: elementary into a group
+    [InlineData(Group4, "G(1:N)", true)]                  // a slice of a group is no group
     [InlineData(Group4, "G", false)]                      // two groups match
+    [InlineData("       01 LF PIC X(5).", "X(1:5)", false)]
     public void AConformingArgumentThatDoesNotMatch_CompilesWithItsAdvisory(string formal, string argument, bool advised)
     {
         var r = TypedLaneCompile(formal, argument);
@@ -234,6 +253,9 @@ public sealed class TypedAndUniversalInvokeVerdictsAgreeDriftTests
         string advisory = Assert.Single(advisories);
         Assert.Contains("EC-OO-METHOD", advisory);
         Assert.Contains("§2023:9.3.6 GRL3.3e)", advisory);
+        Assert.Contains(formal == Group4
+            ? "'LF' is a group: describe it as the elementary item the argument is or with the ANY LENGTH clause, or pass the argument BY CONTENT"
+            : "describe the argument and the formal parameter alike, or pass the argument BY CONTENT", advisory);
     }
 
     /// <summary>The refusal names the clause that differs, never the length §2023:14.8.2.3.2 "Additionally" d) relaxes
@@ -266,7 +288,7 @@ public sealed class TypedAndUniversalInvokeVerdictsAgreeDriftTests
         "the argument is described with PICTURE 9(6) where the formal parameter is described with PICTURE 9(4)")]
     public void ARefusal_SpellsItsClauses_NeverAnIdentityKey(string negative, string argument, string difference)
     {
-        var r = CompilerDriver.Compile(new CompilerDriver.Options(TestRepo.SuiteCase(Path.GetFileNameWithoutExtension(negative)), EditionInfo.Of(2023),
+        var r = CompilerDriver.Compile(new CompilerDriver.Options(SuiteSource.PathOf(SuiteManifest.Manifest.Refusals[Path.GetFileNameWithoutExtension(negative)]), EditionInfo.Of(2023),
             Path.Combine(Path.GetTempPath(), "WiseOwlCobol_PB2077_" + Guid.NewGuid().ToString("N")[..8] + ".dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
         var refusals = r.Errors.Where(e => e.Contains("COBOL0828", StringComparison.Ordinal)
             && e.Contains("BY REFERENCE", StringComparison.Ordinal)).ToArray();
