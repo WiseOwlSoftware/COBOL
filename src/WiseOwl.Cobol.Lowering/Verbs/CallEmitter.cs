@@ -118,13 +118,15 @@ internal sealed partial class CallEmitter(EmitContext ctx, PlaceTable places, Nu
             propagated is null ? null : b.Unary(UnaryOp.Not, b.Load(b.LocalAt(propagated))));
     }
 
-    /// <summary>The <c>CobolArg[]</c> of one bound activation's arguments.</summary>
+    /// <summary>The <c>CobolArg[]</c> of one bound activation's arguments, one unit of evaluation: the statement states no order of its own for them, so the operands of every
+    /// argument are evaluated before the operators of any (<see cref="OperandUnit"/>).</summary>
     private EmitExpr ArgsArray(BoundCallProgram c, bool describe)
     {
         var b = B;
         if (c.Args.Count == 0) return b.Call(new MethodInstance(RuntimeRefs.Array.Empty, [ArgType]), null);
         bool landsAtRunTime = LandsAtRunTime(c);
-        return b.ArrayInit(ArgType, [.. c.Args.Select(a => Arg(a, describe, landsAtRunTime))]);
+        using var unit = num.OpenUnit();
+        return unit.Evaluated(b.ArrayInit(ArgType, [.. c.Args.Select(a => Arg(a, describe, landsAtRunTime) is var arg && a.Value is BoundComputedOperand ? num.Operator(arg) : arg)]));
     }
 
     /// <summary>The <c>programSpecifiers:</c> argument of a site that held no signature of the activated program and describes its operands (<see cref="DescribesOperands"/>) or

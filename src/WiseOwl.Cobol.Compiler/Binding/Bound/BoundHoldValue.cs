@@ -33,8 +33,22 @@ public sealed record BoundHeldValue(BoundExpr Source, int Ordinal, bool AsText) 
 }
 
 /// <summary>The step that evaluates a held value (<see cref="BoundHeldValue"/>) into a local of the statement. The binder registers it as a pre-op of the
-/// statement at the place the operand's evaluation owns (<c>SendingValueTemp.Hold</c>).</summary>
-public sealed record BoundHoldValue(BoundHeldValue Held) : BoundStatement;
+/// statement at the place the operand's evaluation owns (<c>SendingValueTemp.Hold</c>). <paramref name="Part"/> is what of the evaluation the step makes.</summary>
+public sealed record BoundHoldValue(BoundHeldValue Held, HoldPart Part = HoldPart.Whole) : BoundStatement;
+
+/// <summary>The part of an evaluation a <see cref="BoundHoldValue"/> makes. Values evaluated together have the operands of all evaluated, from left to right, before the
+/// operators of any (docs/conformance/3/D-OPERAND-ORDER.md), so each has two steps.</summary>
+public enum HoldPart
+{
+    /// <summary>The operands and then the operators.</summary>
+    Whole,
+
+    /// <summary>The operands, each into a local of the statement.</summary>
+    Operands,
+
+    /// <summary>The operators, over the locals of the <see cref="Operands"/> step.</summary>
+    Operators,
+}
 
 /// <summary>⛔ THE COPY OF AN ITEM'S CONTENT, WITHOUT A READ OF ITS VALUE: <paramref name="Held"/>, a compiler temporary of <paramref name="Source"/>'s own
 /// description, takes the characters or the native value <paramref name="Source"/> holds, whatever they are. A MOVE is not that copy: between two numeric items it

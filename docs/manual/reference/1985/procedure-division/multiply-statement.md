@@ -76,6 +76,7 @@ results and the scope of END-MULTIPLY are described once for all statements ([§
 <!-- generated:specifics -->
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
+- **D-OPERAND-ORDER** (determination): the operands of an evaluation are evaluated from left to right, each completely, before an operator of it is performed (COBOL-2002, 2014 and 2023)
 - **DOC-A.1-82** (Annex A.1, implementor-defined): Floating-point numeric literals — the maximum and minimum permitted value of the exponent
 <!-- /generated:specifics -->
 

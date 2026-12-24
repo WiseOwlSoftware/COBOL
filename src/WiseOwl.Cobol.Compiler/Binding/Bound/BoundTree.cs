@@ -1187,7 +1187,12 @@ public closed record BoundCondition;
 
 /// <summary>A relational comparison <c>left op right</c>: <paramref name="Op"/> is the relation (ISO §2023:8.8.4.2.2), never a
 /// backend's spelling of it; the emitter spells it.</summary>
-public sealed record BoundRelational(BoundOperand Left, RelationalOperator Op, BoundOperand Right) : BoundCondition;
+public sealed record BoundRelational(BoundOperand Left, RelationalOperator Op, BoundOperand Right) : BoundCondition
+{
+    /// <summary>The left operand is a selection subject, which has its value before the selection object is evaluated: "at the beginning of the execution of the EVALUATE
+    /// statement" (§2023:14.9.13.4 GR3). The operands of any other relation are evaluated before the operators of both.</summary>
+    public bool LeftIsSubject { get; init; }
+}
 
 /// <summary>The combination a <see cref="BoundLogical"/> makes of its operands: the logical operators AND, OR and XOR of a
 /// complex condition ("The logical operators are the words AND, NOT, OR, EXCLUSIVE-OR, and XOR", ISO §2023:8.7.6; NOT is
@@ -1898,14 +1903,14 @@ public sealed record BoundMultiplyGiving(BoundExpr A, BoundExpr B, IReadOnlyList
 /// <summary><c>DIVIDE divisor INTO targets</c> — each target ← target ÷ divisor.</summary>
 public sealed record BoundDivideInto(BoundExpr Divisor, IReadOnlyList<Receiver> Targets, SizeErrorPhrase? SizeError) : BoundStatement, IArithmeticStatement;
 /// <summary><c>DIVIDE divisor INTO dividend GIVING targets</c> / <c>DIVIDE dividend BY divisor GIVING targets</c>
-/// — each target ← dividend ÷ divisor.</summary>
-public sealed record BoundDivideGiving(BoundExpr Dividend, BoundExpr Divisor, IReadOnlyList<Receiver> Targets, SizeErrorPhrase? SizeError) : BoundStatement, IArithmeticStatement;
+/// — each target ← dividend ÷ divisor. The operands are evaluated in the order written (§2023:14.6.4), which <paramref name="DivisorFirst"/>, the INTO form's, states.</summary>
+public sealed record BoundDivideGiving(BoundExpr Dividend, BoundExpr Divisor, bool DivisorFirst, IReadOnlyList<Receiver> Targets, SizeErrorPhrase? SizeError) : BoundStatement, IArithmeticStatement;
 
 /// <summary><c>DIVIDE … GIVING quotient REMAINDER remainder</c> (ISO §2023:14.9.12 Formats 4–5): one quotient receiver;
 /// the remainder = dividend − (intermediate quotient × divisor), where the intermediate quotient is TRUNCATED at
-/// the quotient receiver's scale even when the stored quotient is ROUNDED (GR7).</summary>
+/// the quotient receiver's scale even when the stored quotient is ROUNDED (GR7). <paramref name="DivisorFirst"/> is <see cref="BoundDivideGiving"/>'s.</summary>
 public sealed record BoundDivideRemainder(
-    BoundExpr Dividend, BoundExpr Divisor, Receiver Quotient, Place Remainder, SizeErrorPhrase? SizeError) : BoundStatement, IArithmeticStatement;
+    BoundExpr Dividend, BoundExpr Divisor, bool DivisorFirst, Receiver Quotient, Place Remainder, SizeErrorPhrase? SizeError) : BoundStatement, IArithmeticStatement;
 
 /// <summary><c>COMPUTE targets = rhs</c>.</summary>
 public sealed record BoundCompute(BoundExpr Rhs, IReadOnlyList<Receiver> Targets, SizeErrorPhrase? SizeError) : BoundStatement, IArithmeticStatement;
