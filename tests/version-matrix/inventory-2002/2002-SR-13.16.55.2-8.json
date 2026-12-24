@@ -1,8 +1,10 @@
 {
  "rule-id": "2002-SR-13.16.55.2-8",
  "rule-digest": "752277c6c17e",
- "test-ref": "conformance:cases/13.18.57-TYPE/pb545-type-file-objref-nested",
- "notes": "KEPT from the read lineage-reads-2002/v-01.json (superseding u-17): a SAME its refuter UPHELD, every flag of the lineage screen answered. The 2002 spacing repair of kb/Work PB6764 made the rule word-identical to its 2023 rule, which gave it a candidate pair; until then it was recorded as an own verdict from its pointer. retired-witness: src/WiseOwl.Cobol.Compiler/Binding/TypeExpansion.cs#ExpandType (kb/Work PB6764: the rule is KEPT into its 2023 pair now (read v-01 superseding u-17, refuter UPHELD), so its verdict and code are its chain newest rule's) retired-witness: src/WiseOwl.Cobol.Editions/Diagnostics/DiagnosticCatalog.cs#TypeObjectReferenceFileSection (kb/Work PB6764: the rule is KEPT into its 2023 pair now (read v-01 superseding u-17, refuter UPHELD), so its verdict and code are its chain newest rule's)",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/Diagnostics/DiagnosticCatalog.cs#TypeObjectReferenceFileSection; src/WiseOwl.Cobol.Compiler/Binding/TypeExpansion.cs#ExpandType",
+ "test-ref": "conformance:cases/13.18.57-TYPE/pb545-type-file-objref-nested; conformance:cases/13.16.55@2002-TYPE-CLAUSE/2002-SR-13_16_55_2-8",
+ "notes": "§2002:13.16.55.2 SR8: \"When the TYPE clause is specified in the file section, the description of type-name-1, including its ...\" Observed: 1 legal form(s) accepted (tyfok), 3 illegal form(s) refused (tyfor, tyfor2, tyfor3; COBOL2960). KEPT from the read lineage-reads-2002/v-01.json (superseding u-17): a SAME its refuter UPHELD, every flag of the lineage screen answered. The 2002 spacing repair of kb/Work PB6764 made the rule word-identical to its 2023 rule, which gave it a candidate pair; until then it was recorded as an own verdict from its pointer. retired-witness: src/WiseOwl.Cobol.Compiler/Binding/TypeExpansion.cs#ExpandType (kb/Work PB6764: the rule is KEPT into its 2023 pair now (read v-01 superseding u-17, refuter UPHELD), so its verdict and code are its chain newest rule's) retired-witness: src/WiseOwl.Cobol.Editions/Diagnostics/DiagnosticCatalog.cs#TypeObjectReferenceFileSection (kb/Work PB6764: the rule is KEPT into its 2023 pair now (read v-01 superseding u-17, refuter UPHELD), so its verdict and code are its chain newest rule's)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

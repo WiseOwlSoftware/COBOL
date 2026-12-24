@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-14.1.2-10",
  "rule-digest": "27e6c6d39e5a",
- "test-ref": "conformance:cases/14.2-Procedure-division-structure/pb1010_method_declaratives",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/StatementBinder.cs#BindMethodRoster; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs#CollectMethodDeclaratives; src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitUseMachinery; src/WiseOwl.Cobol.Lowering/Verbs/OoEmitter.cs#EmitMethod; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#procedureDivision",
+ "test-ref": "conformance:cases/14.2-Procedure-division-structure/pb1010_method_declaratives; conformance:cases/14.2-Procedure-division-structure/pb1010-declaratives-outside-method",
+ "notes": "§2002:14.1.2 SR10 \"Formats 1 and 2 may be specified in a source element if and only if that ...\" Observed at 2002: a format 1 or 2 procedure division directly in a class is refused COBOL5506; programs, functions, prototypes and methods take it. Link right: SR-14.2.2-10 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

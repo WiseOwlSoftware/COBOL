@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-14.8.45.2-10",
  "rule-digest": "abc22054e5a3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#RejectInBeforeReporting; src/WiseOwl.Cobol.Compiler/Binding/Procedure/EnclosingContext.cs#InBeforeReportingProcedure",
  "test-ref": "conformance:cases/14.9.49-USE/pb363-generate-in-before-reporting",
+ "notes": "§2002:14.8.45.2 SR10 \"The GENERATE, INITIATE, or TERMINATE statements shall not appear in a paragraph within a USE BEFORE ...\" Observed at 2002: INITIATE inside an IF and TERMINATE with no paragraph-name are refused COBOL2378 in the procedure. Link right: SR-14.9.49.3-10 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

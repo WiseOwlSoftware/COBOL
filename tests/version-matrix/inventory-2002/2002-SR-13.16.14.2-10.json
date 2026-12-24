@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-13.16.14.2-10",
  "rule-digest": "308ed3581a34",
- "test-ref": "conformance:cases/13.15-Report-group-description/pb1222_report_arrangement_present_when",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryScreens.cs#ScreenReportColumnClauses; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportLayoutScreens.cs#ScreenReportColumnArrangement",
+ "test-ref": "conformance:cases/13.15-Report-group-description/pb1222_report_arrangement_present_when; conformance:cases/13.18.14-COLUMN/pb1222-multiple-column-not-increasing; conformance:cases/13.18.14-COLUMN/pb1222-multiple-column-with-occurs",
+ "notes": "§2002:13.16.14.2 SR10: \"If more than one integer-1 or integer-2 operand is specified the clause is referred to as ...\" Observed: 2 legal form(s) accepted (mcolok, mcolok2), 4 illegal form(s) refused (mcolocc, mcolnoninc, mcoleq, mcolrelabs; COBOL2745).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

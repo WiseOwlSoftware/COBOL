@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-13.16.36.2-22",
  "rule-digest": "94295967908d",
- "test-ref": "conformance:cases/13.15-Report-group-description/pb565_report_vertical_repetition; conformance:cases/13.15-Report-group-description/pb565_report_repeating_entry",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#ReportOccursOf",
+ "test-ref": "conformance:cases/13.15-Report-group-description/pb565_report_vertical_repetition; conformance:cases/13.15-Report-group-description/pb565_report_repeating_entry; conformance:cases/13.18.38-OCCURS/pb565-report-line-step-required; conformance:cases/13.18.38-OCCURS/pb565-report-occurs-step-required",
+ "notes": "§2002:13.16.36.2 SR22: \"The STEP phrase shall be specified if the entry: a) contains an absolute LINE clause, or ...\" Observed: 5 legal form(s) accepted (stepcolok, stepgrpok, steplineok, stepinl, stepinl2), 4 illegal form(s) refused (stepcol, stepgrp, stepline, steplinegrp; COBOL2021).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

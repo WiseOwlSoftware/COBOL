@@ -1,8 +1,10 @@
 {
  "rule-id": "2002-SR-13.16.55.2-13",
  "rule-digest": "70de0e5c3100",
- "test-ref": "conformance:cases/13.18.57-TYPE/pb1299_report_group_census_legal; conformance:cases/13.18.57-TYPE/SR-13_18_57_3-13",
- "notes": "retired-witness: conformance:cases/13.18.57-TYPE/pb1299_report_group_census_legal (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form)",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportLayoutScreens.cs#ScreenReportGroupCensus",
+ "test-ref": "conformance:cases/13.18.57-TYPE/pb1299_report_group_census_legal; conformance:cases/13.18.57-TYPE/SR-13_18_57_3-13; conformance:cases/13.16.55@2002-TYPE-CLAUSE/2002-SR-13_16_55_2-13; conformance:cases/13.18.57-TYPE/pb1299-two-page-footings; conformance:cases/13.18.57-TYPE/pb1299-two-page-headings; conformance:cases/13.18.57-TYPE/pb1299-two-report-footings; conformance:cases/13.18.57-TYPE/pb1299-two-report-headings",
+ "notes": "§2002:13.16.55.2 SR13: \"REPORT HEADING, PAGE HEADING, REPORT FOOTING, and PAGE FOOTING may each appear no more than once ...\" Observed: the legal form compiles and runs in last1; 4 illegal form(s) refused (tworh, twoph, twopf, tworf; COBOL2749). retired-witness: conformance:cases/13.18.57-TYPE/pb1299_report_group_census_legal (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

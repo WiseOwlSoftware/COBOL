@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-7.2.10.2-4",
  "rule-digest": "6d311a146838",
- "test-ref": "conformance:cases/7.3.13-EVALUATE/pb1364-when-after-match-text-on-line",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Parsing/FragmentParse.cs#Parse; src/WiseOwl.Cobol.Frontend/Parsing/DirectiveExpressionFragment.cs#Parse",
+ "test-ref": "conformance:cases/7.3.13-EVALUATE/pb1364-when-after-match-text-on-line; conformance:cases/7.2.10@2002-EVALUATE-DIRECTIVE/2002-SR-7_2_10_2-4; conformance:cases/7.3.13-EVALUATE/pb5736-evaluate-when-trailing-semicolon",
+ "notes": "§2002:7.2.10.2 SR4: \"Text-1 shall begin on a new line\". Observed at --std 2002: the illegal form is refused. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (SR-7.3.13.3-4).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

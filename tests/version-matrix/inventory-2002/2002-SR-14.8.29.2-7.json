@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-14.8.29.2-7",
  "rule-digest": "ddf6eb4f81d8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindRead; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindRead",
  "test-ref": "conformance:cases/9.1.13.7-Logic-error-condition-with-unsuccessful-completion/pb140_read_gate",
+ "notes": "§2002:14.8.29.2 SR7 \"If neither the NEXT phrase nor the PREVIOUS phrase is specified and ACCESS MODE SEQUENTIAL is ...\" Observed at 2002: READ without NEXT read the following record with sequential access. Link right: SR-14.9.30.3-8 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

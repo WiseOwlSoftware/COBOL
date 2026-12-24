@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-13.16.61.2-26",
  "rule-digest": "e6b9188d7136",
- "test-ref": "conformance:cases/13.18.63-VALUE/pb506_report_operand_lists_2002",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#ExtractValueOperandList; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportOperandBinder.cs#ScreenRepeatingOperandCount; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportOperandBinder.cs#RepetitionChain; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportOperandBinder.cs#EntryRepetitions",
+ "test-ref": "conformance:cases/13.18.63-VALUE/pb506_report_operand_lists_2002; conformance:cases/13.18.63-VALUE/pb506-report-value-not-repeating; conformance:cases/13.18.63-VALUE/pb506-report-value-operand-count",
+ "notes": "§2002:13.16.61.2 SR26: \"If the VALUE clause has more than one operand, the entry shall be a repeating entry ...\" Observed: 5 legal form(s) accepted (val3, val6nest, val3nest, val12nest, val2outer), 4 illegal form(s) refused (val2nr, val2of3, val4of3, val2nest; COBOL2012).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

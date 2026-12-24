@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.8.35.3-23",
  "rule-digest": "35b559561759",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/LocaleState.cs#Save; src/WiseOwl.Cobol.Runtime/Control/LocaleState.cs#SavedLocalePointer; src/WiseOwl.Cobol.Lowering/Verbs/SetEmitter.cs#EmitSaveLocale",
  "test-ref": "conformance:cases/14.9.39-SET/pb64t1_save_restore_locale",
+ "notes": "§2002:14.8.35.3 GR23 \"If LC_ALL is specified, the current locale is saved and a reference to the saved locale ...\" Observed at 2002: SET P TO LOCALE LC_ALL saved the locale, and setting from P later restored it. Link right: GR-14.9.39.4-26 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

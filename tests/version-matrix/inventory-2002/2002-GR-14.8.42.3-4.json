@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.8.42.3-4",
  "rule-digest": "075a352448fb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#BindTerminate; src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#EmitTerminate",
  "test-ref": "conformance:cases/14.9.46-TERMINATE/l1c33_terminate_multi_order_no_close; conformance:cases/14.9.46-TERMINATE/l1c33_terminate_resume_next_implicit",
+ "notes": "§2002:14.8.42.3 GR4 \"The result of executing a TERMINATE statement in which more than one report-name-1 is specified is ...\" Observed at 2002: TERMINATE R1 R2 acted on each in order and went on with R2 after RESUME NEXT STATEMENT. Link right: GR-14.9.46.4-4 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

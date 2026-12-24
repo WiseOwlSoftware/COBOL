@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.8.21.3-9",
  "rule-digest": "13dd72ee0afb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Parsing/CobolParserCoreBase.cs#IsBareInspectOperand; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#inspectCountPhrase",
  "test-ref": "conformance:cases/14.9.22-INSPECT/pb1125_inspect_tallying_next_counter_extent",
+ "notes": "§2002:14.8.21.3 GR9 \"Both the ALL and LEADING phrases are transitive across the operands that follow them until another ...\" Observed at 2002: LEADING \"a\" \"b\" and ALL \"a\" \"b\" applied to the operands after them, in TALLYING (10) and REPLACING. Link right: GR-14.9.22.4-10 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

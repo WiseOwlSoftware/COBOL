@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-7.2.10.3-2",
  "rule-digest": "4b515b1c5adf",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#MatchWhen; src/WiseOwl.Cobol.Frontend/Expressions/CompileTimeExpressionEvaluator.cs#EvaluateArithmeticOperand",
  "test-ref": "conformance:cases/7.3.13-EVALUATE/l1c07_evaldir_numeric_literal_operand",
+ "notes": "§2002:7.2.10.3 GR2: \"If an operand of the EVALUATE directive consists of a single numeric literal, that operand is treated as a literal, not as an arithmetic-expression\". Observed at --std 2002: DEFINE variables read in IF, EVALUATE, a boolean expression and CONSTANT FROM, literal comparison by value and by length, and THRU beside THROUGH give the derived output. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (GR-7.3.13.4-2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-13.16.55.2-16",
  "rule-digest": "f03c35935d36",
- "test-ref": "conformance:cases/13.18.57-TYPE/l1c34_report_without_detail",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportResolver.cs#ResolveReports",
+ "test-ref": "conformance:cases/13.18.57-TYPE/l1c34_report_without_detail; conformance:cases/13.16.55@2002-TYPE-CLAUSE/2002-SR-13_16_55_2-16",
+ "notes": "§2002:13.16.55.2 SR16: \"If no GENERATE data-name statements are specified in the procedure division, the report description need not ...\" Observed: 2 legal form(s) accepted (chonly, defno), 0 illegal form(s) refused (; ).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

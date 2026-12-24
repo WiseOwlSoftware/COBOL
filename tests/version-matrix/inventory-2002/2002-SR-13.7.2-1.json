@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-13.7.2-1",
  "rule-digest": "77f2790105b1",
- "test-ref": "conformance:cases/13.8-Report-section/l1m8_report_section_placements",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#interfaceDefinition; src/WiseOwl.Cobol.Compiler/Binding/PrototypeUnitRules.cs; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#BindReportSection; src/WiseOwl.Cobol.Compiler/Binding/OoDataBinder.cs; src/WiseOwl.Cobol.Compiler/Binding/OoDefinitionRules.cs#RefusedBy",
+ "test-ref": "conformance:cases/13.8-Report-section/l1m8_report_section_placements; conformance:cases/13.7@2002-Report-section/2002-SR-13_7_2-1; conformance:cases/13.8-Report-section/l1m8-report-section-in-interface; conformance:cases/13.8-Report-section/l1m8-report-section-in-method",
+ "notes": "§2002:13.7.2 SR1: \"The report section may be specified in a function definition or a program definition. Within a ...\" Observed: 3 legal form(s) accepted (rsobj, rsfact, rsfn), 2 illegal form(s) refused (rsmeth, rsitf; COBOL1519, COBOL5506).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

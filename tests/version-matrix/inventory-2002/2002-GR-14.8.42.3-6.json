@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.8.42.3-6",
  "rule-digest": "08b8d0342275",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#TerminateCore",
  "test-ref": "conformance:cases/14.9.46-TERMINATE/l1c33_terminate_multi_order_no_close",
+ "notes": "§2002:14.8.42.3 GR6 \"The TERMINATE statement does not close the file associated with report-name-1.\" Observed at 2002: the file stayed open after TERMINATE: a second report was written to it. Link right: GR-14.9.46.4-6 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#ContinueFixed; src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#ContinueFloating",
  "test-ref": "conformance:cases/6-Reference-format/pb1491_continued_literal_logical_line; conformance:cases/6-Reference-format/pb1359_floating_continuation_fixed",
- "notes": "Own verdict from the read lineage-reads-2002/x-02.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer SR-6.3.5-2, witnessed at 2002 by the cases test-ref names. The read: 1985 links a continuation line to the preceding line excluding intervening comment and blank lines; 2002 states the same for a literal's parts. The floating-continuation case is new in 2002 but adds no 1985 change. Cited: §2002:6.2.4 p8."
+ "notes": "§2002:6.2.4 p8: the same requirement as SR-6.3.5-2, whose verdict holds here: the code location is where the compiler meets it, and the cases test-ref names show it at 2002 (lineage-reads-2002/x-02.json). 1985 links a continuation line to the preceding line excluding intervening comment and blank lines; 2002 states the same for a literal's parts. The floating-continuation case is new in 2002 but adds no 1985 change. Cited: §2002:6.2.4 p8."
 }

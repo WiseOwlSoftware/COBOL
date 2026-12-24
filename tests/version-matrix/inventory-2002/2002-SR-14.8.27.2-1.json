@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-14.8.27.2-1",
  "rule-digest": "7de5c758bb20",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ControlFlowBinder.cs; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4",
  "test-ref": "conformance:cases/14.9.28-PERFORM/l1_perform_test_before_default",
+ "notes": "§2002:14.8.27.2 SR1 \"If neither the TEST BEFORE nor the TEST AFTER phrase is specified, the TEST BEFORE phrase ...\" Observed at 2002: the unmarked form tested first, as WITH TEST BEFORE did. Link right: SR-14.9.28.3-1 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

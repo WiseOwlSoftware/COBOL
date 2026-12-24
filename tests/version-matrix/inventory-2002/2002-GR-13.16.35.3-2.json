@@ -1,8 +1,10 @@
 {
  "rule-id": "2002-GR-13.16.35.3-2",
  "rule-digest": "dc95a53e8508",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#ApplyNextGroup",
  "test-ref": "conformance:cases/8.4.3.15-Report-counters/pb957_next_group_forms; conformance:cases/13.18.37-NEXT-GROUP/pb957_next_group_control; conformance:cases/13.18.37-NEXT-GROUP/pb9110_or_page_heading_next_group",
- "notes": "retired-witness: conformance:cases/13.18.37-NEXT-GROUP/pb957_next_group_control (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form) retired-witness: conformance:cases/8.4.3.15-Report-counters/pb957_next_group_forms (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form)",
+ "notes": "§2002:13.16.35.3 GR2: \"The NEXT GROUP clause modifies the value of the current report's LINE-COUNTER after the printing of ...\" Observed: LINE-COUNTER displayed after each GENERATE is the value after the clause (5, 8, 10; 7, 10). retired-witness: conformance:cases/13.18.37-NEXT-GROUP/pb957_next_group_control (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form) retired-witness: conformance:cases/8.4.3.15-Report-counters/pb957_next_group_forms (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

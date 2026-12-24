@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-10.5.2-2",
  "rule-digest": "e8afa6234c9e",
- "test-ref": "conformance:cases/10.6-COBOL-compilation-group/pb894_program_prototype_2002",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#CheckPrototypeSignaturePairs; src/WiseOwl.Cobol.Compiler/Binding/PrototypeSignatures.cs#Same",
+ "test-ref": "conformance:cases/10.6-COBOL-compilation-group/pb894_program_prototype_2002; conformance:cases/10.6-COBOL-compilation-group/pb7690-prototype-currency-differs; conformance:cases/10.6-COBOL-compilation-group/pb7690-prototype-decimal-point-differs; conformance:cases/10.6-COBOL-compilation-group/pb7690-prototype-raising-differs",
+ "notes": "§2002:10.5.2 SR2: \"If a compilation group contains both a program definition and a program prototype definition with the same externalized name, the signatures of these two compilation units shall be the same\". Observed at --std 2002: differing signatures are refused with COBOL1513, also when the name comes from AS, equal ones run. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (SR-10.6.2-2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

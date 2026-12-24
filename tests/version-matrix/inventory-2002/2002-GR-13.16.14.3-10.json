@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-13.16.14.3-10",
  "rule-digest": "415f87a28eb6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#NewLine; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Place",
  "test-ref": "conformance:cases/13.18.14-COLUMN/pb951_relative_sign_synonyms",
+ "notes": "§2002:13.16.14.3 GR10: \"Any unoccupied columns in each print line are filled with space characters.\" Observed: Columns between items are spaces in every line checked; trailing ones are not written (documented record structure, B.1 item 126).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

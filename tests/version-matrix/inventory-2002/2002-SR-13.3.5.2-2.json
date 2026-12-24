@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-13.3.5.2-2",
  "rule-digest": "138822ef79d7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#RecordLessSd; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindFileSection",
  "test-ref": "conformance:cases/13.4.6-Sort-merge-file-description/pb345-sd-no-record",
+ "notes": "§2002:13.3.5.2 SR2: \"One or more record description entries shall be associated with the sort-merge file description entry.\" Observed: 1 legal form(s) accepted (sdok), 3 illegal form(s) refused (sdnorec, sdnorec2, sdblk; COBOL1837, COBOL1970).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

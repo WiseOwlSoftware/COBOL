@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-13.16.36.3-6",
  "rule-digest": "8fab31d1c5a9",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause",
  "test-ref": "conformance:wiseowl/cases/13.18.38-OCCURS/a42-screen-occurs",
+ "notes": "§2002:13.16.36.3 GR6: \"If the description of a screen item includes the OCCURS clause, the positioning within the screen ...\" Screen handling is a processor-dependent element (§2002:B.3 item 1; §2002:3.1.5) not claimed at 2002 (docs/conformance/11/2002-DOC-B.3-1.md). Observed: a program with this construct is refused with COBOL1560, which names the section and the clause.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

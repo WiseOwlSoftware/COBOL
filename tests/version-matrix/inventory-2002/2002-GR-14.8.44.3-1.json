@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.8.44.3-1",
  "rule-digest": "55b7063f400a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#BindUnstring; src/WiseOwl.Cobol.Runtime/Verbs/CobolStringOps.cs#UnstringExtract; src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#EmitUnstring",
  "test-ref": "conformance:cases/14.9.48-UNSTRING/l1c35_unstring_or_operands_equal",
+ "notes": "§2002:14.8.44.3 GR1 \"All references to identifier-2 and literal-1 apply equally to identifier-3 and literal-2, respectively, and all recursions ...\" Observed at 2002: the second OR operand acted as the first did. Link right: GR-14.9.48.4-1 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-14.8.12.2-1",
  "rule-digest": "da4b1e0548c8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#valueRange",
  "test-ref": "conformance:cases/14.9.13-EVALUATE/l1_evaluate_thru_through_equivalent",
+ "notes": "§2002:14.8.12.2 SR1 \"The words THROUGH and THRU are equivalent.\" Observed at 2002: THRU and THROUGH in selection objects gave the same result. Link right: SR-14.9.13.3-1 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

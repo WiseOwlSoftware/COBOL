@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-13.16.35.2-5",
  "rule-digest": "5b659fad0d6a",
- "test-ref": "conformance:cases/13.18.37-NEXT-GROUP/pb957-next-group-next-page-in-page-footing",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportNextGroupBinder.cs#BindNextGroupClauses",
+ "test-ref": "conformance:cases/13.18.37-NEXT-GROUP/pb957-next-group-next-page-in-page-footing; conformance:cases/13.16.35@2002-NEXT-GROUP-clause/2002-SR-13_16_35_2-5",
+ "notes": "§2002:13.16.35.2 SR5: \"The NEXT PAGE phrase shall not be specified in a page footing.\" Observed: 1 legal form(s) accepted (ngpfrel), 2 illegal form(s) refused (ngpfnp, ngpfnpr; COBOL2284).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

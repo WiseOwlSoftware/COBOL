@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-14.8.13.2-7",
  "rule-digest": "aac821d02822",
- "test-ref": "conformance:cases/14.9.14-EXIT/pb403_exit_placement_context_2002",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ControlFlowBinder.cs#BindExit; src/WiseOwl.Cobol.Compiler/Binding/Procedure/EnclosingContext.cs; src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#SourceElementKindOf",
+ "test-ref": "conformance:cases/14.9.14-EXIT/pb403_exit_placement_context_2002; conformance:cases/14.9.14-EXIT/pb403-exit-program-in-function",
+ "notes": "§2002:14.8.13.2 SR7 \"An EXIT PROGRAM statement may be specified only in a program procedure division.\" Observed at 2002: EXIT PROGRAM in a function or method is refused COBOL0827, in a program it compiles. Link right: SR-14.9.14.3-7 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

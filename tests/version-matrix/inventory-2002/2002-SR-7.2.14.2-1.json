@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-7.2.14.2-1",
  "rule-digest": "9381c74a5774",
- "test-ref": "conformance:cases/7.3.17-LEAP-SECOND/pb65-leap-second-within-unit",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Validation/DirectivePlacementPass.cs#Run; src/WiseOwl.Cobol.Editions/Diagnostics/DiagnosticCatalog.cs#DirectivePlacementViolation",
+ "test-ref": "conformance:cases/7.3.17-LEAP-SECOND/pb65-leap-second-within-unit; conformance:cases/7.2.14@2002-LEAP-SECOND-directive/2002-SR-7_2_14_2-1",
+ "notes": "§2002:7.2.14.2 SR1: \"The LEAP-SECOND directive shall not be specified within a compilation unit\". Observed at --std 2002: the directive inside a unit is refused with COBOL2652, before the unit it is accepted. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (SR-7.3.17.3-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

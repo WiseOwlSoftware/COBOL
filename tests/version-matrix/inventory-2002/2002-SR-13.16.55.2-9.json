@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-13.16.55.2-9",
  "rule-digest": "6ed254b899a1",
- "test-ref": "conformance:cases/13.18.57-TYPE/l1c34_report_type_abbreviations",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportGroupType; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportGroupRules.cs#GroupKindOf",
+ "test-ref": "conformance:cases/13.18.57-TYPE/l1c34_report_type_abbreviations; conformance:cases/13.16.55@2002-TYPE-CLAUSE/2002-SR-13_16_55_2-9",
+ "notes": "§2002:13.16.55.2 SR9: \"RH is an abbreviation for REPORT HEADING. PH is an abbreviation for PAGE HEADING. CH is ...\" Observed: 2 legal form(s) accepted (abbr, long), 1 illegal form(s) refused (dupph; COBOL2749).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

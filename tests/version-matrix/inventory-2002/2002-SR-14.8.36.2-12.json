@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-14.8.36.2-12",
  "rule-digest": "0dc882c3d9bf",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#SortMapIoFiles",
  "test-ref": "conformance:cases/12.4.5-File-control/pb994-sort-using-random-access",
+ "notes": "§2002:14.8.36.2 SR12 \"If file-name-2 references a relative or an indexed file, its access mode shall be sequential or ...\" Observed at 2002: random access USING files, indexed and relative, are refused COBOL1757; dynamic ones compile and ran. Link right: SR-14.9.40.3-12 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

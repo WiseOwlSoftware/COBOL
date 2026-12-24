@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-8.3.1.2.2.1-1",
  "rule-digest": "55dd4d5b2500",
- "test-ref": "conformance:cases/8.3.3.3.2-Fixed-point-numeric-literals/l1c19-numeric-literal-without-digit",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#INT_BODY; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#DEC_BODY; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#numericLiteralCore",
+ "test-ref": "conformance:cases/8.3.3.3.2-Fixed-point-numeric-literals/l1c19-numeric-literal-without-digit; conformance:cases/8.3.1.2.2@2002-Numeric-literals/2002-SR-8_3_1_2_2_1-1",
+ "notes": "§2002:8.3.1.2.2.1 SR1: \"A literal shall contain at least one digit\". Observed at --std 2002: the illegal forms are refused. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (SR-8.3.3.3.2-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,
