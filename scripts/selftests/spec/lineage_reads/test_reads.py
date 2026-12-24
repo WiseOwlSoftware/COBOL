@@ -1145,6 +1145,15 @@ def case_18_a_read_of_a_rule_no_catalog_holds_and_no_move_maps_is_refused(expect
     expect("a move that names another slice maps nothing for this one",
            len(R.unknown_rule_errors(2002, catalog, R.load(2002, d, [[(p5, p4, frozenset({"r-09"}))]]))) == 1)
 
+def case_19_a_same_that_points_at_no_rule_decides_no_row(expect):
+    """A read of an unlinked edge compares a rule with one of the edition before: it credits tests and writes no record."""
+    edge, linked = "2002-GR-1.1.3-1", "2002-GR-1.1.3-2"
+    s = R.normal_slice("p-01", F.record(reads=[{**F.read(edge), "to": [], "counterpart-1985": ["1985-GR-X-1"]}, F.read(linked)],
+                                        refutes=[F.refute(edge), F.refute(linked)]))
+    got = [d.rule_id for d in R.decide(ED, [s], None, None, F.lineage([linked], unpaired=()))]
+    expect.equal("only the read that points at a rule decides one", got, [linked])
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))

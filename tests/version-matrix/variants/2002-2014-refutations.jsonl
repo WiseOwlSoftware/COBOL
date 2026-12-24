@@ -1,0 +1,84 @@
+{"item": "E.2-1", "outcome": "AMENDED", "reason": "The three rules gained the ACTIVE-CLASS prohibition; 2014 states the same prohibition a fourth time in the PROPERTY clause, whose generated get and set methods are property methods. The 2002 PROPERTY rules do not change in words, so only rows-newer grows."}
+{"item": "E.2-2", "outcome": "UPHELD", "reason": "2002 8.5.2.1 p3 is the blanket permission, absent from the 2014 clause; no other 2002 rule states it."}
+{"item": "E.2-3", "outcome": "UPHELD", "reason": "The mode keeps its rules at 2014 (8.8.1.3); the item changes only whether it must be provided."}
+{"item": "E.2-4", "outcome": "UPHELD", "reason": "2014 8.1.1 adds a requirement on the implementor; no 2002 rule states or contradicts it."}
+{"item": "E.2-5", "outcome": "UPHELD", "reason": "As E.2-4, for the national set."}
+{"item": "E.2-6", "outcome": "AMENDED", "reason": "The deletion is a real restriction of GR4, but the newer rule exists: 2014 8.1.2.1 GR4 is the same rule over the 2014 Annex B, so rows-newer is not empty."}
+{"item": "E.2-7", "outcome": "UPHELD", "reason": "2002 GR3 says no action takes place for the non-unit case; 2014 GR3 sets 07 there."}
+{"item": "E.2-8", "outcome": "UPHELD", "reason": "SR2 alone states the composite; the arithmetic statements only refer to it. A literal of more digits that 2002 refused is accepted."}
+{"item": "E.2-9", "outcome": "AMENDED", "reason": "2002 SR23 and 2014 SR27 are the same words, so it did not change. The change does reach the identification of the currency symbol in a PICTURE string (E.3 item 7), whose two 2002 rules are not named: SR3 is replaced and SR25 goes from the same symbol to equivalent characters; SR19 likewise goes from \"not one of\" to \"neither the same as nor equivalent to\"."}
+{"item": "E.2-10", "outcome": "AMENDED", "reason": "2002 SR18 and 2014 SR18 are the same words and stay true of every literal-7. The hexadecimal literal-8 that 2014 SR26 forbids was allowed by 2002 SR22, which the item does not name."}
+{"item": "E.2-11", "outcome": "UPHELD", "reason": "2002 14.6.4 names only a result that exceeds the largest value; 2014 GR4 adds the result nearer to zero, for the floating-point edited item 2002 already has."}
+{"item": "E.2-12", "outcome": "UPHELD", "reason": "2002 SR1 says record description entries, 2014 SR1 level 1 data description entries; no other 2002 rule sets the level of EXTERNAL."}
+{"item": "E.2-13", "outcome": "OVERTURNED", "reason": "A legal 2002 program with FUNCTION ALL INTRINSIC and a data item named TRIM becomes illegal; E.2 item 13 says such programs \"may no longer compile\". That 2014 refuses it is what `restricts` means, not a reason for not-variant. GR14 keeps its words but takes its names from the 8.11 list, which grew."}
+{"item": "E.2-14", "outcome": "OVERTURNED", "reason": "GR3 b and GR4 c fold letters by the annex, not by an implementor choice, and the annex differs: U+2126 (OHM SIGN) is a permitted letter in 2002 with no mapping, and folds to U+03C9 in 2014, so two 2002 user-defined words so spelled become one. WiseOwl claims extended letters (docs/conformance/5/A.4.6.md), and E.2-6 treats the same rule as a variant."}
+{"item": "E.2-15", "outcome": "UPHELD", "reason": "\"Has been specified in the source element\" became \"may be referenced within the source element\", which adds the global file of a containing program."}
+{"item": "E.2-16", "outcome": "UPHELD", "reason": "2002 GR4 has neither rule; 2014 GR6 b states both, the edited item undefined and the variable-length item as through a temporary."}
+{"item": "E.2-18", "outcome": "UPHELD", "reason": "The three rules named are the only 2002 rules that set the old names for a function or a method; the CALL and program-address rules keep them."}
+{"item": "E.2-19", "outcome": "AMENDED", "reason": "The kind is right but the list is partial: it names 2 of the 5 PADDING CHARACTER general rules and none of its syntax rules, and omits the DEBUGGING MODE rules of SOURCE-COMPUTER, the debugging-line paragraphs of both reference formats, the REPLACE and COPY debugging-line rules, and all of Annex A. None of them has a 2014 rule."}
+{"item": "E.2-20", "outcome": "AMENDED", "reason": "The change is right, but the 2014 rule exists and rows-newer is empty: 14.6.9 restates it under \"the rules for the statement do not provide for a specific result\"."}
+{"item": "E.2-21", "outcome": "AMENDED", "reason": "The separator rule changed with it: 2002 8.3.2 SR8 lets a space precede any separator except in cases a to c; 2014 adds case d, the terminating period after a picture that ends in a comma or period."}
+{"item": "E.2-22", "outcome": "AMENDED", "reason": "Item 22 itself is the change of the processor-dependence rule, from \"is required to accept the syntax\" to \"need not accept\", and that pair is not named; two 2014 counterparts are missing too."}
+{"item": "E.2-23", "outcome": "UPHELD", "reason": "Optionality is the claim of the processor; the item changes no rule of a claimed feature."}
+{"item": "E.2-24", "outcome": "OVERTURNED", "reason": "A legal 2002 program with a data item named FLOAT-INFINITY is illegal at 2014. That is `restricts`, and the sister register judges the same event so (85|2002 item F.1-6, a variant over the reserved word table). The table row changed."}
+{"item": "E.2-25", "outcome": "AMENDED", "reason": "The same replacement of \"may be qualified\" by \"shall not be subscripted\" was made in many more clauses than the two named (SUM data-name-2 gained \"only\" instead), and each of these 2002 rules changed."}
+{"item": "E.2-26", "outcome": "UPHELD", "reason": "2002 tests the value as a subscript, 2014 against the OCCURS limits and stores an out-of-table occurrence; both SET rules and OCCURS GR2 are named."}
+{"item": "E.2-28", "outcome": "UPHELD", "reason": "GR5 is the one rule; it went from GENERATE to INITIATE, GENERATE, or TERMINATE."}
+{"item": "E.2-29", "outcome": "UPHELD", "reason": "Only the general format carries the order of the phrases."}
+{"item": "E.3-1", "outcome": "UPHELD", "reason": "2002 has no form that takes the address of a function."}
+{"item": "E.3-2", "outcome": "OVERTURNED", "reason": "Not an implementor choice: 2002 GR4 fixes the permitted letters by Annex C, and 2014 permits 9470 more and frees two from the special-character position rule. That is `relaxes` of the rule E.2-6 already names, and WiseOwl claims extended letters."}
+{"item": "E.3-3", "outcome": "AMENDED", "reason": "The rule named is the length limit, which says nothing of the repertoire and belongs to E.3-14. What a text-word may contain is 7.1.1.4 rule 3, \"contiguous COBOL characters\", replaced in 2014 by characters of the compile-time coded character set."}
+{"item": "E.3-4", "outcome": "UPHELD", "reason": "The added phrases have no 2002 form. SR3 went from \"NUMERIC not specified\" to a list of the other phrases, the same set for a 2002 program."}
+{"item": "E.3-5", "outcome": "UPHELD", "reason": "The literal the annex item names is the currency symbol, judged by E.2-9; 2002 GR13 already folded a basic-letter symbol."}
+{"item": "E.3-6", "outcome": "UPHELD", "reason": "The words are reserved only in their own contexts, so a user-defined word of a 2002 program stays legal."}
+{"item": "E.3-8", "outcome": "UPHELD", "reason": "2002 has no DYNAMIC LENGTH clause."}
+{"item": "E.3-9", "outcome": "UPHELD", "reason": "The conditions belong to dynamic-capacity tables, which 2002 lacks."}
+{"item": "E.3-10", "outcome": "UPHELD", "reason": "2002 has FLAG-85 only."}
+{"item": "E.3-11", "outcome": "UPHELD", "reason": "2002 has no function-pointer usage."}
+{"item": "E.3-12", "outcome": "UPHELD", "reason": "The repetition is in the general format alone."}
+{"item": "E.3-13", "outcome": "UPHELD", "reason": "2002 LOWER-CASE has one argument; without a locale argument the 2014 rules give the same result."}
+{"item": "E.3-14", "outcome": "UPHELD", "reason": "Both length rules went from 322 to 65,535."}
+{"item": "E.3-15", "outcome": "UPHELD", "reason": "The six length rules carry both the 8,191 limit and the loss of \"greater than zero\"; rules that newly exclude a zero-length literal refuse nothing 2002 could write."}
+{"item": "E.3-16", "outcome": "UPHELD", "reason": "2002 has OCCURS formats 1 to 3 only."}
+{"item": "E.3-17", "outcome": "AMENDED", "reason": "Two parts of the change are missing. The uniqueness of method names in 8.4.5.4 is relaxed the same way. And VCR-7.134 is not `relaxes`: method resolution (9.3.5) now binds only an exact match, so a universal reference invoked with a non-conforming argument sets EC-OO-UNIVERSAL at 2002 and EC-OO-METHOD at 2014. INVOKE GR7 keeps its words while its effect differs."}
+{"item": "VCR-7.134", "outcome": "AMENDED", "reason": "Split from E.3-17: the lookup of an invoked method finds the first method of the name at 2002 and the one whose parameters conform at 2014, so the same INVOKE may reach another method; the METHOD-ID rules only add legality."}
+{"item": "E.3-18", "outcome": "OVERTURNED", "reason": "2002 does have the syntax and refuses the character: 2002 PICTURE SR2 confines character-string-1 to the COBOL character repertoire, and 2014 SR2 drops those words, so a picture with such a currency symbol goes from refused to accepted."}
+{"item": "E.3-19", "outcome": "UPHELD", "reason": "SR4 is the one rule of the limit, 50 then 63."}
+{"item": "E.3-20", "outcome": "AMENDED", "reason": "The four-digit exponent of a literal is in 8.3.1.2.2.2 SR3, not in SR2, which is the significand; SR3 changed and is not named."}
+{"item": "E.3-21", "outcome": "UPHELD", "reason": "SR2 is the prohibition and has no 2014 rule."}
+{"item": "E.3-22", "outcome": "OVERTURNED", "reason": "The minimum is stated in a rule of the LOCK MODE clause, and its requirement changed from at least one lock to at least 15 per file connector and 255 per run unit. A test that shows the 2002 minimum does not show the 2014 one, so the rule must not carry over."}
+{"item": "E.3-23", "outcome": "UPHELD", "reason": "2002 has no <> word, and the operators it has keep their meaning."}
+{"item": "E.3-24", "outcome": "AMENDED", "reason": "The change is right; the 2014 rule exists (SR2 without its last sentence), so rows-newer is not empty."}
+{"item": "E.3-25", "outcome": "UPHELD", "reason": "SR1 is the prohibition and has no 2014 rule."}
+{"item": "E.3-26", "outcome": "UPHELD", "reason": "SR1 is the prohibition and has no 2014 rule."}
+{"item": "E.3-27", "outcome": "UPHELD", "reason": "2002 has ROUNDED without MODE, and the 2014 default is the same nearest-away-from-zero rounding."}
+{"item": "E.3-28", "outcome": "UPHELD", "reason": "The statement acts on a dynamic-capacity table."}
+{"item": "E.3-29", "outcome": "UPHELD", "reason": "2002 has no CONTENT format of SET."}
+{"item": "E.3-30", "outcome": "UPHELD", "reason": "For an item 2002 can describe, 2014 format 1 tests greater than, less than and equal to zero, as 2002 GR1 does."}
+{"item": "E.3-31", "outcome": "AMENDED", "reason": "The 2002 subscripting rules state the same requirement and changed with it: SR5 admitted SORT of a table only with the rightmost subscript ALL, and SR6 gains the equivalence of ALL and omission. The 2014 SORT rule exists too."}
+{"item": "E.3-32", "outcome": "UPHELD", "reason": "2002 has STANDARD and NATIVE only; the new modes are added beside them."}
+{"item": "E.3-33", "outcome": "UPHELD", "reason": "2002 has none of the IEEE usages."}
+{"item": "E.3-34", "outcome": "UPHELD", "reason": "2002 has no CONSTANT RECORD clause."}
+{"item": "E.3-35", "outcome": "UPHELD", "reason": "2002 has none of the functions."}
+{"item": "E.3-36", "outcome": "UPHELD", "reason": "2002 has no TRIM function."}
+{"item": "E.3-37", "outcome": "UPHELD", "reason": "2002 UPPER-CASE has one argument; without a locale argument the 2014 rules give the same result."}
+{"item": "E.3-38", "outcome": "AMENDED", "reason": "The change is right; the 2014 rule exists (SR4 without its last sentence), so rows-newer is not empty."}
+{"item": "VCR-7.64", "outcome": "UPHELD", "reason": "2014 GR26 adds the status 34 sentence that 2002 GR25 lacks."}
+{"item": "VCR-7.77", "outcome": "UPHELD", "reason": "GR1 went from standard arithmetic to as if STANDARD-DECIMAL."}
+{"item": "VCR-7.78", "outcome": "AMENDED", "reason": "GR5 has the same narrowing: the choice left to the implementor covered every REWRITE and WRITE in 2002 and only those with the FILE phrase in 2014."}
+{"item": "VCR-7.81", "outcome": "UPHELD", "reason": "2002 RV1 exempts the argument from rounding and has no 2014 counterpart."}
+{"item": "VCR-7.83", "outcome": "UPHELD", "reason": "GR3 sets an indicator in 2002 and the exception condition in 2014; GR4 loses the indicator."}
+{"item": "VCR-7.85", "outcome": "AMENDED", "reason": "rows-older names GR4 twice. The second quotation is the numeric class condition sentence, which 2014 GR6 keeps, so it is no evidence for VCR-7.148; the sentence that went is the boolean one of GR4 d."}
+{"item": "VCR-7.120", "outcome": "UPHELD", "reason": "SR24 keeps its words, but 2014 SR25 supplies an alphanumeric literal-7 when no clause is written, so it now refuses the dollar sign in a national item. No nearer 2002 rule exists."}
+{"item": "VCR-7.121", "outcome": "UPHELD", "reason": "2002 GR7 lets the prototype named in the statement decide; 2014 SR14 requires one signature."}
+{"item": "VCR-7.122", "outcome": "UPHELD", "reason": "2002 SR10 bans ANY LENGTH for all three identifiers in one rule; 2014 splits the ban by format, SR11 and SR18."}
+{"item": "VCR-7.129", "outcome": "UPHELD", "reason": "2014 adds the syntax rule and 2002 has none. The two USING rules named keep their words and stand only for lack of a nearer row."}
+{"item": "VCR-7.130", "outcome": "UPHELD", "reason": "SR16 gains VALUE in 2014 SR17."}
+{"item": "VCR-7.131", "outcome": "AMENDED", "reason": "The rows are right, the kind is not: class alphanumeric became category alphanumeric or national, and argument-2 gained content rules, so 2014 refuses an edited argument-1 and a currency string with a digit that 2002 allowed."}
+{"item": "VCR-7.135", "outcome": "UPHELD", "reason": "2014 SR5 c adds the FACTORY agreement that 2002 SR5 c lacks."}
+{"item": "VCR-7.141", "outcome": "UPHELD", "reason": "AR1 changes the exponent digits and RV1 the positions a longer exponent reports, so one legal TEST-NUMVAL-F call has two results."}
+{"item": "VCR-7.142", "outcome": "AMENDED", "reason": "2014 RV1 returns no other value; it puts a requirement (\"shall be such that\") on the entry of a floating-point edited argument, so an entry legal at 2002 is no longer allowed or defined. That is `restricts`."}
+{"item": "VCR-7.146", "outcome": "UPHELD", "reason": "2002 GR3 moves the value by the MOVE rules; 2014 GR3 stores it."}
+{"item": "VCR-7.147", "outcome": "AMENDED", "reason": "The changed result is that of TEST-NUMVAL, whose RV1 returns 0 when the argument conforms and else the position in error; its value for \" . 5\" goes from 3 to 0. VCR-7.141 names the TEST-NUMVAL-F twin, this item does not."}
+{"item": "VCR-7.50", "outcome": "UPHELD", "reason": "2002 prints entry-convention-name-1 alone, so the COBOL alternative has no 2002 form."}
+{"item": "VCR-7.49", "outcome": "UPHELD", "reason": "The rules of 2002 and 2014 behind the 14 rows compare alike or are absent from 2002; the differences are those of 2023."}
