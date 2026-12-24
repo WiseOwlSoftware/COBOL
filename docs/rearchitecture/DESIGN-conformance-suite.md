@@ -1355,7 +1355,11 @@ point catalog (for the held editions' catalogs: the kind's obligation and the ro
   (`obligations.UNOBSERVABLE`), and a NIST unit mapped to it is met (`crosswalk.MET`): what the unit checks is the
   implementor's choice, and WiseOwl's own test checks WiseOwl's. A row with ANY consequence no implementor choice changes
   (under every collating sequence `FUNCTION ORD (FUNCTION CHAR (n))` is n) is not implementor-only: it owes the portable
-  test of that consequence. The ruling is a suite datum, not an inventory field: the row's verdict and its WiseOwl witness
+  test of that consequence. Where the only such consequence is a refusal (a condition-name no SPECIAL-NAMES entry declares, two names that
+  differ in the case of one extended letter), no accepted test can show it, and the row takes a ruling beside that test: the entry
+  names it in `refusal`, the refuter record answers `"ruling": "implementor-only-beside-refusal"` (the accepted form is wholly the
+  implementor's, and the named program is illegal under every choice and shows the rest of the rule), and `obligations.py` refuses
+  the entry unless the test names the row and is refused at the edition (kb/Work PB9010). The ruling is a suite datum, not an inventory field: the row's verdict and its WiseOwl witness
   are unchanged, only the portable suite's obligation is (decision: kb/Work PB7141).
 - a row whose portable witnesses the system-name lint withdrew (§3.3: they write an external switch, a device mnemonic-name
   or a computer-name of their own) still owes its portable test. Where every program that shows the row's effect has to
