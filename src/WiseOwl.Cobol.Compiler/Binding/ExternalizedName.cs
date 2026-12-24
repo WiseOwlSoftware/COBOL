@@ -190,7 +190,7 @@ internal static class ExternalizedName
     /// same function, which is why <c>PROGRAM-ID. S AS "trail  "</c> is now reached by <c>CALL "trail"</c> and by
     /// <c>CALL "trail  "</c> alike. Removing the spaces is reported as a WARNING (COBOL2642),
     /// because the name the program is known by is not the literal as written. A literal of spaces ONLY forms the
-    /// zero-length name, which nothing can name; where the clause itself refuses a zero-length literal
+    /// zero-length name, which no literal and no value can name (a REPOSITORY class-specifier reaches such a class by its word); where the clause itself refuses a zero-length literal
     /// (<paramref name="zeroLengthRefused"/> — every clause but §2023:11.3.3's CLASS-ID) the formation rule refuses it
     /// too (COBOL2643) rather than create a program no CALL can reach.</summary>
     /// <summary>The rule that leaves the formation of an AS phrase's externalized name to the implementor, at the edition
