@@ -144,6 +144,7 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
 - **D-EVALUATE-SUBJECT-REFERENCE** (determination): when an EVALUATE refers to the content of a selection subject ([§2023:14.9.13.4 GR3](../../../../standard/2023/clause-14-9-13/#14-9-13-4-gr3))
+- **D-OPERAND-ORDER** (determination): the operands of an evaluation are evaluated from left to right, each completely, before an operator of it is performed (COBOL-2002, 2014 and 2023)
 - **D-RELLITERAL** (determination): a relation condition of two literals is a WARNING
 <!-- /generated:specifics -->
 

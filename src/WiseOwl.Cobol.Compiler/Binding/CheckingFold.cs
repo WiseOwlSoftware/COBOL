@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Frontend.Parsing;
+using WiseOwl.Cobol.Runtime.Exceptions;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
@@ -31,6 +32,8 @@ internal static class CheckingFold
             ExternalDescribe: ExternalDescribe(turn),
             OdoReferenceChecking: OdoReferenceChecking(turn),
             OperandBoundsChecking: OperandBoundsChecking(turn),
+            OperandChecking: turn.AnyEnabledBeside(ExceptionCatalog.SizeErrorNames),
+            FunctionChecking: turn.AnyEnabled,
             DataConversionChecking: DataConversionChecking(turn),
             // §2023:7.3.21.4 GR1/GR3, folded at the unit's first line (§2023:7.3.21.3 SR1: never inside a compilation unit, so a
             // contained program folds to its container's state). Its IDENTIFICATION DIVISION is the first line: a
@@ -46,6 +49,8 @@ internal static class CheckingFold
         ExternalDescribe = ExternalDescribe(turn),
         OdoReferenceChecking = OdoReferenceChecking(turn),
         OperandBoundsChecking = OperandBoundsChecking(turn),
+        OperandChecking = turn.AnyEnabledBeside(ExceptionCatalog.SizeErrorNames),
+        FunctionChecking = turn.AnyEnabled,
         DataConversionChecking = DataConversionChecking(turn),
     };
 

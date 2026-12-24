@@ -26,7 +26,8 @@ internal static partial class BooleanRenderer
     public static EmitExpr Node(BoundBoolExpr e, NumericRenderer num, SendingRef sending = SendingRef.Normal)
     {
         using var scope = NumNodes.Shared.B.Family(EmitFamily.NationalAndBooleanData);
-        return e.Accept(new BuildVisitor(num, sending, sized: false));
+        using var unit = num.OpenUnit();
+        return unit.Evaluated(e.Accept(new BuildVisitor(num, sending, sized: false)));
     }
 
     /// <summary>Build a boolean expression whose value is taken at ISO §2023:14.9.8.4 GR3's width — "the number of
@@ -44,7 +45,8 @@ internal static partial class BooleanRenderer
     {
         var b = NumNodes.Shared.B;
         using var scope = b.Family(EmitFamily.NationalAndBooleanData);
-        return b.Call(RuntimeRefs.CobolBool.ToItemWidth, null, e.Accept(new BuildVisitor(num, sending, sized: true)));
+        using var unit = num.OpenUnit();
+        return unit.Evaluated(b.Call(RuntimeRefs.CobolBool.ToItemWidth, null, e.Accept(new BuildVisitor(num, sending, sized: true))));
     }
 
     // Dispatch through the generated exhaustive IBoundBoolExprVisitor (PHASE-07 Step 6): a new BoundBoolExpr leaf
@@ -71,15 +73,18 @@ internal static partial class BooleanRenderer
         // pass the test, but arm-specific cleverness here is exactly the shape that left rule 2 unwired.
         public EmitExpr Visit(BoundBoolRef n)
         {
-            EmitExpr read = new OperandCharacters(num).BooleanItemRead(n.Place);
-            return Item(sending.BooleanChecked() ? B.Call(RuntimeRefs.CobolBool.Sending, null, read) : read);
+            return Item(num.ItemOperand(() =>
+            {
+                EmitExpr read = new OperandCharacters(num).BooleanItemRead(n.Place);
+                return sending.BooleanChecked() ? B.Call(RuntimeRefs.CobolBool.Sending, null, read) : read;
+            }));
         }
 
         // A boolean FUNCTION's returned value lives in a fresh temporary (§2023:15.4), not a stored item a window could
         // have corrupted, so it carries no rule-1 wrap, as a numeric intrinsic's value carries none.
         // It is an ITEM for GR3: a function-identifier "references a temporary data item" (§2023:8.4.3.2.4 GR1), and
         // BOOLEAN-OF-INTEGER "returns a boolean item" argument-2 positions long (§2023:15.13).
-        public EmitExpr Visit(BoundBoolCall n) => Item(new OperandCharacters(num).AsString(new BoundComputedOperand(n.Call), sending: sending));   // the boolean function's '0'/'1' image
+        public EmitExpr Visit(BoundBoolCall n) => Item(num.BooleanFunctionOperand(() => new OperandCharacters(num).AsString(new BoundComputedOperand(n.Call), sending: sending)));   // the boolean function's '0'/'1' image
         public EmitExpr Visit(BoundBoolAll n) => Lit(Bits(n.Bits));     // materialized at the combine site (…All forms)
         public EmitExpr Visit(BoundBoolNot n) => Not(n.Operand);
         public EmitExpr Visit(BoundBoolBinary n) => Binary(n);
@@ -123,6 +128,7 @@ internal static partial class BooleanRenderer
         {
             // The count is a numeric operand built as an integer (m=0 implementor choice — a fractional count
             // truncates, ISO §2023:8.8.2 GR8 "repeat until iterations == K"); the runtime kernel guards k ≤ 0 / k ≥ N.
+            EmitExpr operand = s.Operand.Accept(this);   // written before the count
             EmitExpr count = NumNodes.Shared.HostInt64(NumericRenderer.AlignNode(num.Render(s.Count, ReceiverContext.None, sending), 0));
             MethodRef method = (s.Kind, sized) switch
             {
@@ -135,7 +141,7 @@ internal static partial class BooleanRenderer
                 (_, false) => RuntimeRefs.CobolBool.ShiftRightCircular_String_Int64,
                 (_, true) => RuntimeRefs.CobolBool.ShiftRightCircular_CobolBoolSized_Int64,
             };
-            return B.Call(method, null, s.Operand.Accept(this), count);
+            return num.Operator(B.Call(method, null, operand, count));
         }
     }
 }

@@ -1,0 +1,60 @@
+01 COMPUTE quotient + item
+  SUBSCRIPT
+02 COMPUTE item + quotient
+  SUBSCRIPT
+03 COMPUTE SIZE ERROR
+  SUBSCRIPT
+04 COMPUTE quotient * item
+  SUBSCRIPT
+05 COMPUTE quotient ** item
+  SUBSCRIPT
+06 COMPUTE item in a divisor
+  SUBSCRIPT
+07 COMPUTE two receivers
+  SUBSCRIPT
+08 COMPUTE two items
+  SUBSCRIPT
+09 COMPUTE no item out of range
+  SIZE
+10 COMPUTE SIZE ERROR, no item out of range
+  PHRASE
+11 COMPUTE receiving item
+  SIZE
+12 IF quotient > item
+  SUBSCRIPT
+13 IF quotient + item POSITIVE
+  SUBSCRIPT
+14 IF not reached
+  FALSE
+15 IF two conditions
+  SIZE
+16 PERFORM UNTIL
+  SUBSCRIPT
+17 SEARCH WHEN
+  SUBSCRIPT
+18 EVALUATE two subjects, quotient first
+  SUBSCRIPT
+19 EVALUATE two subjects, two phrases
+  SUBSCRIPT
+20 EVALUATE one subject
+  SUBSCRIPT
+21 EVALUATE subject before object
+  SIZE
+22 EVALUATE range
+  SIZE
+23 EVALUATE object not reached
+  WHEN
+24 subscript expression
+  SUBSCRIPT
+25 subscript expression in an operand
+  SUBSCRIPT
+26 reference modifier, two expressions
+  SIZE
+27 reference modifier, one expression
+  SUBSCRIPT
+28 function arguments
+  SIZE
+29 SET index
+  SUBSCRIPT
+30 CALL
+  SUBSCRIPT

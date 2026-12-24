@@ -257,13 +257,13 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<Lowered>, IState
     public Lowered Visit(BoundSubtractGiving n) => Lowered.Through(_arith.EmitGiving(n.Targets, (rcv, binary) => _num.Difference(n.From, n.Minuends, rcv, binary), n.SizeError));
     public Lowered Visit(BoundMultiplyBy n) => Lowered.Through(_arith.EmitMultiplyInPlace(n.Targets, n.A, n.SizeError));
     public Lowered Visit(BoundMultiplyGiving n) => Lowered.Through(_arith.EmitMultiplyGiving(n.Targets, n.A, n.B, n.SizeError));
-    public Lowered Visit(BoundDivideInto n) => Lowered.Through(_arith.EmitDivide(n.Targets, null, n.Divisor, n.SizeError));
-    public Lowered Visit(BoundDivideGiving n) => Lowered.Through(_arith.EmitDivide(n.Targets, n.Dividend, n.Divisor, n.SizeError));
+    public Lowered Visit(BoundDivideInto n) => Lowered.Through(_arith.EmitDivide(n.Targets, null, n.Divisor, divisorFirst: true, n.SizeError));
+    public Lowered Visit(BoundDivideGiving n) => Lowered.Through(_arith.EmitDivide(n.Targets, n.Dividend, n.Divisor, n.DivisorFirst, n.SizeError));
     public Lowered Visit(BoundDivideRemainder n) => Lowered.Through(_u.DivideRemainder.EmitDivideRemainder(n));
     public Lowered Visit(BoundCompute n) => Lowered.Through(_arith.EmitCompute(n));
     public Lowered Visit(BoundComputeBoolean n) => Lowered.Through(_arith.EmitComputeBoolean(n));
     public Lowered Visit(BoundPositionValue n) => Lowered.Through(_arith.EmitPositionValue(n));
-    public Lowered Visit(BoundHoldValue n) => Lowered.Through([_num.Hold(n.Held)]);
+    public Lowered Visit(BoundHoldValue n) => Lowered.Through(_num.Hold(n));
     public Lowered Visit(BoundHoldContent n) => Lowered.Through([_ctx.RequiredTree("a held content").Places.CopyContent(n.Source, n.Held)]);
     public Lowered Visit(BoundIdentify n) => Lowered.Through(PlaceIdentification.Declare(_ctx, Tree.EmitFamily.PlaceAccess, n, _u.EcState));
 

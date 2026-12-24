@@ -1,0 +1,32 @@
+01 quotient + content
+  DATA
+02 content + quotient
+  DATA
+03 content + item
+  DATA
+04 item + content
+  SUBSCRIPT
+05 quotient + content + item
+  DATA
+06 SIZE ERROR phrase
+  DATA
+07 IF quotient > content
+  DATA
+08 ADD GIVING
+  DATA
+09 DIVIDE content INTO item
+  DATA
+10 DIVIDE item INTO content
+  SUBSCRIPT
+11 DIVIDE item BY content
+  SUBSCRIPT
+12 DIVIDE item INTO content, two receivers
+  SUBSCRIPT
+13 DIVIDE content INTO item REMAINDER
+  DATA
+14 SUBTRACT content FROM item
+  DATA
+15 SUBTRACT item FROM content
+  SUBSCRIPT
+16 MULTIPLY item BY content
+  SUBSCRIPT
