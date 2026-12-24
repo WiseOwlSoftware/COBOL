@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.5.8.4-1",
  "rule-digest": "4d4f91402a3a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Tables/CobolTable.cs#At; src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs#RefReceiving; src/WiseOwl.Cobol.Lowering/DataDivision/FieldInitializer.cs#FieldInit",
  "test-ref": "conformance:cases/13.18.38-OCCURS/l1c20_occurs_clauses_per_occurrence; conformance:cases/13.18.38-OCCURS/l1c20_occurs_usage_per_occurrence",
+ "notes": "§1985:VI.5.8.4 GR1: \"Except for the OCCURS clause itself, all data description clauses associated with an item whose description includes an OCCURS clause apply ...\" Observed at --std 85: SIGN SEPARATE, BLANK WHEN ZERO, JUSTIFIED, SYNC, USAGE and VALUE beside OCCURS act in each occurrence. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (GR-13.18.38.4-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

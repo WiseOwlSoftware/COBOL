@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-XIII.3.16.3-4",
  "rule-digest": "cf370afb7983",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportNextGroupBinder.cs#BindNextGroupClauses",
  "test-ref": "conformance:cases/13.18.37-NEXT-GROUP/pb957-next-group-next-page-in-page-footing",
+ "notes": "§1985:XIII.3.16.3 SR4 \"The NEXT PAGE phrase of the NEXT GROUP clause must not be ...\". Observed at 85: NEXT PAGE refused in a page footing, an integer accepted. The named suite cases were run at 85 and pass. The code location is that of the linked rule (SR-13.18.37.3-5).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

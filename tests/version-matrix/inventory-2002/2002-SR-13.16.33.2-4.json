@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-13.16.33.2-4",
  "rule-digest": "b0ca031ba53d",
- "test-ref": "conformance:cases/13.15-Report-group-description/pb565-report-line-in-line",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryScreens.cs#ScreenReportLineNesting",
+ "test-ref": "conformance:cases/13.15-Report-group-description/pb565-report-line-in-line; conformance:cases/13.16.33@2002-LINE-CLAUSE/2002-SR-13_16_33_2-4",
+ "notes": "§2002:13.16.33.2 SR4: \"Within a given report group description entry, an entry that contains a LINE clause shall not ...\" Observed: 1 legal form(s) accepted (lineelem), 2 illegal form(s) refused (lineinline, lineinlineelem; COBOL2199).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

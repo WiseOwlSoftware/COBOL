@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-XIII.3.15.4-5",
  "rule-digest": "082324a429b8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#RepeatedLine; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PlaceAfterSavedNextGroup; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentBody; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#FirstLineTarget; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentHeadingFooting; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentLine; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Terminate; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#ApplyNextGroup",
  "test-ref": "conformance:cases/XIII.3.15@1985-LINE-NUMBER-CLAUSE/g85_bf36_07",
+ "notes": "§1985:XIII.3.15.4 GR5 \"The NEXT PAGE phrase specifies that the report group is to be ...\". Observed at 85: the independent whole-report model rw.py (560 random 1985 reports, printed lines, counters after each GENERATE and USE trace compared) agrees with the program: NEXT PAGE body groups (first body group on a page needs no advance) and report footings. The named suite cases were run at 85 and pass. The code location is that of the linked rule (GR-13.18.35.4-4, GR-13.18.35.4-5, GR-13.18.35.4-6, GR-13.18.37.4-4).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

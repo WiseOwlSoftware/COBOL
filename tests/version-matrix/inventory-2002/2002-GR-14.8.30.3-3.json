@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.8.30.3-3",
  "rule-digest": "9e0db4f00a19",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#Release; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#BindIoControl; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitRelease",
  "test-ref": "conformance:cases/14.9.32-RELEASE/l1_release_same_record_area",
+ "notes": "§2002:14.8.30.3 GR3 \"The logical record released by the execution of the RELEASE statement is no longer available in ...\" Observed at 2002: with SAME RECORD AREA the released record stayed readable in the other file's record. Link right: GR-14.9.32.4-3 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

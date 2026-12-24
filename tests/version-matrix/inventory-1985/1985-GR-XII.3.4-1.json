@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-XII.3.4-1",
  "rule-digest": "387594520a98",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingMatcher.cs#ApplyReplacements; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingOperandReader.cs#ParseReplacingOperands; src/WiseOwl.Cobol.Frontend/Preprocessor/TextWord.cs#MatchesForReplacing; src/WiseOwl.Cobol.Frontend/Preprocessor/TextWord.cs#TextWordScanner; src/WiseOwl.Cobol.Frontend/Preprocessor/TextWord.cs#SeparatorFollows; src/WiseOwl.Cobol.Frontend/Preprocessor/TextWord.cs#DecomposeLiteral; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingOperandReader.cs#MatchWords",
  "test-ref": "conformance:cases/7.2.2.5-Text-words/pb1350_text_words_85",
+ "notes": "§1985:XII.3.4 GR1: \"The format 1 REPLACE statement specifies the text of the source program to be replaced by the corresponding text. Each matched occurrence ...\" Observed at --std 85: each occurrence was replaced, over comment lines and separators, not inside literals. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (GR-7.2.4.4-2, GR-7.2.4.4-8).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

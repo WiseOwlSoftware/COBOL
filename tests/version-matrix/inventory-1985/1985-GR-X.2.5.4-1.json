@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-X.2.5.4-1",
  "rule-digest": "ae23d8e316f9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SourceUnitShape.cs#Screen; src/WiseOwl.Cobol.Compiler/Validation/EndMarkerPass.cs#ScreenPrograms",
  "test-ref": "conformance:cases/X.2.5@1985-END-PROGRAM-HEADER/g85_f05_02; conformance:cases/10.7-End-markers/pb7806-contained-program-without-end-marker; conformance:cases/10.7-End-markers/pb7806_contained_program_with_end_marker",
+ "notes": "§1985:X.2.5.4 GR1: \"The end program header must be present in every program which either contains or is contained within another program.\" Observed at --std 85: a containing program without its header is refused; a last program that contains nothing may omit it. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (SR-10.7.3-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

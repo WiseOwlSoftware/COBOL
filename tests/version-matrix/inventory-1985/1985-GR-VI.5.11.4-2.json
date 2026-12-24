@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.5.11.4-2",
  "rule-digest": "4e5eff2349b7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReferenceResolver.cs#PlaceForItem; src/WiseOwl.Cobol.Compiler/Binding/Passes/ResolveRedefinesPass.cs#ResolveRedefinesPass",
  "test-ref": "conformance:cases/VI.5.11@1985-RENAMES-CLAUSE/g85_bf11_05",
+ "notes": "§1985:VI.5.11.4 GR2: \"When data-name-3 is not specified, all of the data attributes of data-name-2 become the data attributes for data-name-1.\" Observed at --std 85: without THRU the name adds as 9(4)V99, edits as ZZ9 and justifies as the renamed item. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (GR-13.18.45.4-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

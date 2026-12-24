@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-11.6.2-5",
  "rule-digest": "d7c04f4fd481",
- "test-ref": "conformance:cases/11.7-METHOD-ID/pb1503-property-no-get-plus-explicit-get; conformance:cases/11.7-METHOD-ID/pb7851-property-of-a-type-with-get-method; conformance:cases/11.7-METHOD-ID/pb7851-property-same-as-with-get-method",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OoDataBinder.cs#BindPropertyClauses",
+ "test-ref": "conformance:cases/11.7-METHOD-ID/pb1503-property-no-get-plus-explicit-get; conformance:cases/11.7-METHOD-ID/pb7851-property-of-a-type-with-get-method; conformance:cases/11.7-METHOD-ID/pb7851-property-same-as-with-get-method; conformance:cases/11.6@2002-METHOD-ID-PARAGRAPH/2002-SR-11_6_2-5",
+ "notes": "§2002:11.6.2 SR5: \"If property-name-1 is specified as a data-name in the working-storage section of the containing object definition, the PROPERTY clause shall not be specified in the data description entry of that data-name\". Observed at --std 2002: refused with COBOL2790 for GET and SET, legal without the clause. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (SR-11.7.3-5).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

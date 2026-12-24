@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-FMT-XIII.3.13.2",
  "rule-digest": "e622ce512129",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportGroupIndicateClause; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportGroupClause",
  "test-ref": "conformance:cases/XIII.3.13@1985-GROUP-INDICATE-CLAUSE/g85_f30_02",
+ "notes": "§1985:XIII.3.13.2 general format. Observed at 85: GROUP INDICATE and GROUP accepted; INDICATE alone and GROUP IS INDICATE refused. The named suite cases were run at 85 and pass. The code location is that of the linked rule (FMT-13.18.28.2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

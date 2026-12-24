@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.13.4-3",
  "rule-digest": "1d32a1384549",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/EvaluateBinder.cs#Bind",
  "test-ref": "conformance:cases/14.9.13-EVALUATE/pb396_required_imperative_85",
+ "notes": "§1985:VI.6.13.4 GR3: The first selected WHEN runs and control leaves; WHEN OTHER runs only when nothing matches; with no selection nothing runs.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

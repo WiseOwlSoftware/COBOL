@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-12.2.5.3-5",
  "rule-digest": "3832c6395052",
- "test-ref": "conformance:cases/8.8.4.4-Simple-class-condition/pb64t5_character_classification; conformance:cases/8.8.4.4-Simple-class-condition/pb760_classification_national_group",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Globalization/CharacterClassification.cs#Resolve; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Locales.cs#ResolveClassification; src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#DispatchEmitter; src/WiseOwl.Cobol.Lowering/Roslyn/ObjectComputerEmit.cs#Classification",
+ "test-ref": "conformance:cases/8.8.4.4-Simple-class-condition/pb64t5_character_classification; conformance:cases/8.8.4.4-Simple-class-condition/pb760_classification_national_group; conformance:cases/12.3.6-OBJECT-COMPUTER/classification_from_locale_ctype; conformance:cases/12.3.6-OBJECT-COMPUTER/classification_phrase_omitted; conformance:cases/15.57.4-Returned-value-rules/lower_case_classification_by_class",
+ "notes": "§2002:12.2.5.3 GR5: \"When the CHARACTER CLASSIFICATION clause is specified, the initial character classification is as follows\". Observed at --std 2002: with a locale the class conditions follow its LC_CTYPE (a space is no letter there). The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (GR-12.3.6.4-5).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

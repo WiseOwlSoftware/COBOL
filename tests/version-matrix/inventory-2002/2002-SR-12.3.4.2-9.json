@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-12.3.4.2-9",
  "rule-digest": "0575efc1f613",
- "test-ref": "conformance:wiseowl/cases/12.4.5-File-control/pb742_legal_entry_formats_85",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlKeyRules.cs#Rules; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#ResolveFileCollating",
+ "test-ref": "conformance:wiseowl/cases/12.4.5-File-control/pb742_legal_entry_formats_85; conformance:cases/12.4.5-File-control/pb742-alternate-key-on-line-sequential-file; conformance:cases/12.4.5-File-control/pb742-collating-sequence-on-sequential-file; conformance:cases/12.4.5-File-control/pb742-indexed-format-on-sort-merge-entry",
+ "notes": "§2002:12.3.4.2 SR9: \"Format 1 shall be specified only for an indexed file\". Observed at --std 2002: indexed-only clauses on other files and an SD are refused with COBOL0863/COBOL1900. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (SR-12.4.5.2-8).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

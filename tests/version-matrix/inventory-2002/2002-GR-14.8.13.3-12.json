@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.8.13.3-12",
  "rule-digest": "f4c5919c2e2d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/StatementEmitter.cs; src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitDispatchMethod; src/WiseOwl.Cobol.Lowering/EmitterState.cs#TransferJumpNode; src/WiseOwl.Cobol.Runtime/Control/Signals/HandlerExitSignal.cs#HandlerExitSignal; src/WiseOwl.Cobol.Lowering/Verbs/ExceptionPerformEmitter.cs#EmitExceptionPerform",
  "test-ref": "conformance:cases/14.9.14-EXIT/pb405_exit_paragraph_section_in_inline_perform",
+ "notes": "§2002:14.8.13.3 GR12 \"The execution of an EXIT SECTION statement causes control to be passed to an unnamed empty ...\" Observed at 2002: EXIT SECTION left the rest of the section, from nested inline PERFORMs and in a declarative too; PERFORM returned, and a THRU range went on with the next section. Link right: GR-14.9.14.4-7 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

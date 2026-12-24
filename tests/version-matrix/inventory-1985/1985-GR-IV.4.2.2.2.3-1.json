@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-IV.4.2.2.2.3-1",
  "rule-digest": "e3c2e552c11b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#figurativeConstant; src/WiseOwl.Cobol.Compiler/Binding/FigurativeConstants.cs#FillChar; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicResultType.cs; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Alphabets.cs#AlphabetFigurative; src/WiseOwl.Cobol.Lowering/DataDivision/ValueInitializer.cs#FigurativeFill",
  "test-ref": "conformance:cases/IV.4.2.2.2@1985-Literals/g85_bf02_01",
+ "notes": "§1985:IV.4.2.2.2.3 GR1: \"[ALL] ZERO, [ALL] ZEROS, [ALL] ZEROES Represents the numeric value '0', or one or more of the character '0' from the computer's character set.\" Observed at --std 85: ZERO, ZEROS, ZEROES with and without ALL are number 0 for numeric and characters 0 for nonnumeric operands. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (FMT-8.3.3.6.2, GR-8.3.3.6.4-4, GR-8.3.3.6.4-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

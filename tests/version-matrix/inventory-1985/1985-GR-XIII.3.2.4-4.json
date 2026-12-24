@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-XIII.3.2.4-4",
  "rule-digest": "f8d052abfd75",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#fileDescriptionClause; src/WiseOwl.Cobol.Compiler/Binding/FileDescriptionFormats.cs#Rows; src/WiseOwl.Cobol.Compiler/Validation/ClosedFormatPass.cs#Refuse; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#reportClause; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportResolver.cs#ResolveReports",
  "test-ref": "conformance:cases/13.4.5-File-description/pb1238_fd_formats_admitted; conformance:cases/13.18.12-CODE/pb1050_reports_share_file",
+ "notes": "§1985:XIII.3.2.4 GR4 \"The REPORT clause is presented on page XIII-9. ...\". Observed at 85: a reference to the REPORT clause page; the clause works in the file description entry. The named suite cases were run at 85 and pass. The code location is that of the linked rule (FMT-13.4.5.2, FMT-13.18.46.2).",
  "next": {
   "kind": "KEPT",
   "to": [

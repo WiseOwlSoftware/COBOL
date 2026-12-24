@@ -1,8 +1,10 @@
 {
  "rule-id": "1985-SR-XIII.3.20.3-3",
  "rule-digest": "cc91db295163",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#BindGroupType",
  "test-ref": "conformance:cases/XIII.3.20@1985-TYPE-CLAUSE/g85_f30_06; conformance:cases/XIII.3.20@1985-TYPE-CLAUSE/pb5789-page-heading-without-page-85",
- "notes": "Ruled 2026-11-17 (kb/Work/PB5683/2026-11-17-rulings-pb5789-folios.md) against the printed folios transcribed from the GovInfo scan (kb/Work PB5789). Legal side g85_f30_06 (85); refusal side new pb5789-page-heading-without-page-85.",
+ "notes": "§1985:XIII.3.20.3 SR3 \"Page heading and page footing report groups may be specified only if ...\". Observed at 85: PH and PF without PAGE refused, a nonprintable PF too; RH and RF accepted. The named suite cases were run at 85 and pass. The code location is that of the linked rule (SR-13.18.57.3-12). Ruled 2026-11-17 (kb/Work/PB5683/2026-11-17-rulings-pb5789-folios.md) against the printed folios transcribed from the GovInfo scan (kb/Work PB5789). Legal side g85_f30_06 (85); refusal side new pb5789-page-heading-without-page-85.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

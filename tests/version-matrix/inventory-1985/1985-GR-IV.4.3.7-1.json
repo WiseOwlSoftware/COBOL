@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-IV.4.3.7-1",
  "rule-digest": "4aacf34a7413",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindEntry; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#Synchronized; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs; src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#RecordLayout; src/WiseOwl.Cobol.Compiler/Binding/Model/BitLayout.cs#ExtentBits",
  "test-ref": "conformance:cases/IV.4.3@1985-CONCEPT-OF-COMPUTER-INDEPENDENT-DATA-DESCRIPTION/g85_bf04_01",
+ "notes": "§1985:IV.4.3.7 GR1: \"By use of the SYNCHRONIZED clause.\" Observed at --std 85: SYNC, SYNCHRONIZED LEFT and RIGHT accepted in groups and tables, values kept. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (GR-8.5.1.6.4-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

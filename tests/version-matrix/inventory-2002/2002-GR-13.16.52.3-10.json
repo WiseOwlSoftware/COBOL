@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-13.16.52.3-10",
  "rule-digest": "c66b199ee1a9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#BindReportEntry; src/WiseOwl.Cobol.Runtime/IO/SumCounters.cs#EndOfGroupSumReset; src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.cs#PlanOf",
  "test-ref": "conformance:cases/13.8.6.2.3-Report-Items/pb1271_report_sum_counter_occurrences",
+ "notes": "§2002:13.16.52.3 GR10: \"If the entry is associated with an absent data item as a result of a PRESENT ...\" Observed: A counter absent by PRESENT WHEN or by OCCURS DEPENDING is not printed and carries its value to the next presentation (013; third occurrence 003).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

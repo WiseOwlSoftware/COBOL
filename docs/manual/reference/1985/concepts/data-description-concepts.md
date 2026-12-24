@@ -231,7 +231,7 @@ into PIC X(5) are placed from the left, with space fill and with truncation on t
 ## Proven by
 
 <!-- generated:proven-by -->
-25 conformance-suite test(s) name a rule of this entry in their header:
+26 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/8.5.1.3.2-Level-numbers/pb485_level_number_legal_forms`
 - `conformance-suite/cases/IV.4.3.1@1985-Logical-Record-Concept/1985-GR-IV_4_3_1_2-p5`
@@ -258,4 +258,5 @@ into PIC X(5) are placed from the left, with space fill and with truncation on t
 - `conformance-suite/cases/IV.4.3@1985-CONCEPT-OF-COMPUTER-INDEPENDENT-DATA-DESCRIPTION/pb5924-standard-data-format-default-85`
 - `conformance-suite/cases/IV.4.3@1985-CONCEPT-OF-COMPUTER-INDEPENDENT-DATA-DESCRIPTION/pb7028_storage_boundaries_85`
 - `conformance-suite/cases/IV.4@1985-LANGUAGE-CONCEPTS/1985-GR-IV_4_3-p1`
+- `conformance-suite/wiseowl/cases/IV.4.3@1985-CONCEPT-OF-COMPUTER-INDEPENDENT-DATA-DESCRIPTION/g85_bf04_01_layout`
 <!-- /generated:proven-by -->

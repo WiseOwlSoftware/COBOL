@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-FMT-VI.5.4.2",
  "rule-digest": "a2ce25c33c05",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#blankWhenZeroClause; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#ZERO; src/WiseOwl.Cobol.Frontend/Parsing/ParseErrorDiagnoses.cs#FigurativeSpellingMessage",
  "test-ref": "conformance:cases/13.18.8-BLANK-WHEN-ZERO/pb510_figurative_keyword_spellings",
+ "notes": "§1985:VI.5.4.2 (general format). Observed at --std 85: BLANK [WHEN] ZERO accepted; a literal or nothing in place of ZERO refused, and so are ZEROS and ZEROES (the format prints ZERO, a key word). The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (FMT-13.18.8.2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

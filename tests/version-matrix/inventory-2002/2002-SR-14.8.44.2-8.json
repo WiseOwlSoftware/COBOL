@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-14.8.44.2-8",
  "rule-digest": "552c5029dbfd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#BindUnstring; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#StrUnstrSender; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#sendingIdentifier",
  "test-ref": "conformance:cases/14.9.48-UNSTRING/da4_function_sending_operand; conformance:cases/14.9.48-UNSTRING/pb1182_constant_name_literal_positions",
+ "notes": "§2002:14.8.44.2 SR8 \"The data item referenced by identifier-1 is the sending operand.\" Observed at 2002: the sending item was unchanged by the statement. Link right: SR-14.9.48.3-8 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

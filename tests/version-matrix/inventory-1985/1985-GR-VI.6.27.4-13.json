@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.27.4-13",
  "rule-digest": "e8acba7d019b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#BindUnstring",
  "test-ref": "conformance:cases/14.9.48-UNSTRING/pb979_unstring_receiver_size",
+ "notes": "§1985:VI.6.27.4 GR13: Isolation, MOVE into the receiver, DELIMITER IN and COUNT IN as stated, with and without DELIMITED BY.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

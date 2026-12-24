@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.8.41.3-3",
  "rule-digest": "1bbbcfc715c9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#GenerateCore; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentPageHeading; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentPageFooting; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentHeadingFooting; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentBody",
  "test-ref": "conformance:cases/14.9.45-SUPPRESS/l1c31_suppress_inhibits_advance_nextgroup_lc",
+ "notes": "§2002:14.8.41.3 GR3 \"When the SUPPRESS statement is executed, the following report group functions are inhibited: a) The printing ...\" Observed at 2002: no lines, no page advance, no NEXT GROUP and no LINE-COUNTER change, while the control break was still sensed and the sums still added. Link right: GR-14.9.45.4-3 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-8.4.2.2.2-7",
  "rule-digest": "703835812038",
- "test-ref": "conformance:cases/8.4.3.2-Function-identifier/pb757_invoke_omitted",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/UdfBinder.cs#UdfBindCall",
+ "test-ref": "conformance:cases/8.4.3.2-Function-identifier/pb757_invoke_omitted; conformance:cases/8.4.3.2-Function-identifier/pb757-function-omitted-not-optional",
+ "notes": "§2002:8.4.2.2.2 SR7: \"If the word OMITTED is specified, the OPTIONAL phrase shall be specified for the corresponding formal parameter\". Observed at --std 2002: OMITTED for a formal without OPTIONAL is refused with COBOL2238; for OPTIONAL formals it runs. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (SR-8.4.3.2.3-9).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,8 +1,10 @@
 {
  "rule-id": "2002-SR-13.16.12.2-3",
  "rule-digest": "71dec7dba021",
- "test-ref": "conformance:cases/13.18.12-CODE/pb1129-code-not-on-every-report",
- "notes": "retired-witness: conformance:cases/13.18.12-CODE/pb1050_reports_share_file (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form)",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/Diagnostics/DiagnosticCatalog.cs#ReportCodeClauseRule; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportResolver.cs#ScreenReportCodeAgreement",
+ "test-ref": "conformance:cases/13.18.12-CODE/pb1129-code-not-on-every-report; conformance:cases/13.16.12@2002-CODE-clause/2002-SR-13_16_12_2-3; conformance:cases/13.18.12-CODE/pb1050_reports_share_file",
+ "notes": "§2002:13.16.12.2 SR3: \"If the CODE clause is specified for any report, it shall be specified for each report ...\" Observed: 2 legal form(s) accepted (code2of2, code2files), 1 illegal form(s) refused (code1of2; COBOL2713). retired-witness: conformance:cases/13.18.12-CODE/pb1050_reports_share_file (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

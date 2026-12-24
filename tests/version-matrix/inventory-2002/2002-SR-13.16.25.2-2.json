@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-13.16.25.2-2",
  "rule-digest": "7c5cdc7c8b97",
- "test-ref": "conformance:cases/13.18.27-GLOBAL/pb1242-same-record-area-global-fd; conformance:cases/13.18.27-GLOBAL/pb1242-same-record-area-global-record",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#ScreenSameClauses",
+ "test-ref": "conformance:cases/13.18.27-GLOBAL/pb1242-same-record-area-global-fd; conformance:cases/13.18.27-GLOBAL/pb1242-same-record-area-global-record; conformance:cases/13.16.25@2002-GLOBAL-CLAUSE/2002-SR-13_16_25_2-2",
+ "notes": "§2002:13.16.25.2 SR2: \"If the SAME RECORD AREA clause is specified for several files, the record description entries or ...\" Observed: 3 legal form(s) accepted (sraok, saglf, sraother), 3 illegal form(s) refused (sraglf, sraglr, sraglr2; COBOL2738).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-VII.3.7.3-4",
  "rule-digest": "6c88673842e9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs",
  "test-ref": "conformance:cases/13.18.34-LINAGE/l1_linage_zero_margins",
+ "notes": "§1985:VII.3.7.3 SR4: \"Integer-3, integer-4 may be zero.\" Observed at --std 85: TOP 0 and BOTTOM 0 are accepted and ran. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (SR-13.18.34.3-4).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

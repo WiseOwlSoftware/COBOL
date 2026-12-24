@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-12.2.5.3-13",
  "rule-digest": "1c7611a27461",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#SortBindCollating",
  "test-ref": "conformance:cases/12.3.6-OBJECT-COMPUTER/pb678_table_sort_key_class",
+ "notes": "§2002:12.2.5.3 GR13: \"The alphanumeric program collating sequence and national program collating sequence are applied to alphanumeric and national sort or merge keys, respectively, unless the sort or merge collating sequence has been modified by\". Observed at --std 2002: SORT keys follow the program sequence unless COLLATING SEQUENCE is written. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (GR-12.3.6.4-13).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

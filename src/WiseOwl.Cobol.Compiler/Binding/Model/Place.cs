@@ -857,7 +857,7 @@ public sealed record OdoGroupPlace(
 {
     /// <summary>Is data-name-1, inside the group, tested where the group receives? §2023:13.18.38.4 GR7 asks its bounds of every reference to the group,
     /// and GR8 b)'s store at the maximum length reads no count that would test them (docs/conformance D-ODO-RECEIVING). Stated only when the compilation
-    /// group can enable EC-BOUND-ODO (<c>UnitChecking.OdoReferenceChecking</c>), as <see cref="OdoReferenceCheck"/> is; the statement's own checking
+    /// group can enable EC-BOUND-ODO (<see cref="CheckingReach.OdoReference"/>), as <see cref="OdoReferenceCheck"/> is; the statement's own checking
     /// decides when it runs. A compiler temporary has no value before it receives one, and is never tested.</summary>
     public bool TestedWhenReceived { get; init; }
 }

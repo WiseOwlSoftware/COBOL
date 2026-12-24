@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-IV.4.4.2-1",
  "rule-digest": "2968502123b9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitDispatchMethod; src/WiseOwl.Cobol.Lowering/EmitterState.cs#ExplicitTransferOutNodes",
  "test-ref": "conformance:cases/14.6.3-Explicit-and-implicit-transfers-of-control/pb3511_sort_merge_procedure_ends_at_last_paragraph",
+ "notes": "§1985:IV.4.4.2 GR1: \"If a paragraph is being executed under control of another COBOL statement (for example, PERFORM, USE, SORT, and MERGE) and the paragraph is ...\" Observed at --std 85: ends of PERFORM, PERFORM THRU, USE and SORT procedures returned to the last controlling statement, the first paragraph was entered again for each iteration. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (GR-14.6.3-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

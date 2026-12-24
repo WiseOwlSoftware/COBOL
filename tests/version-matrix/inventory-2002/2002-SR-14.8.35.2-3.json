@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-14.8.35.2-3",
  "rule-digest": "026b3ac9a17d",
- "test-ref": "conformance:cases/14.9.17-GO-TO/pb212_operand_class_screens",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetIndexBinder.cs#ScreenIndexAssignmentReceiver",
+ "test-ref": "conformance:cases/14.9.17-GO-TO/pb212_operand_class_screens; conformance:cases/14.9.39-SET/pb212-set-index-data-from-literal",
+ "notes": "§2002:14.8.35.2 SR3 \"If identifier-1 references a data item of class index, arithmetic-expression-1 shall not be specified.\" Observed at 2002: a literal, a numeric item and an expression into an index data item are refused COBOL2326, in a list too. Link right: SR-14.9.39.3-3 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

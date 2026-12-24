@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-14.8.29.2-5",
  "rule-digest": "f4252edf5429",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/FileLockBinder.cs#CheckRecordLockPhrase; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindRead; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindRead",
  "test-ref": "conformance:cases/14.9.30-READ/read-auto-with-lock",
+ "notes": "§2002:14.8.29.2 SR5 \"If automatic locking has been specified for file-name-1, none of the phrases IGNORING LOCK, WITH LOCK, ...\" Observed at 2002: IGNORING LOCK, WITH LOCK and WITH NO LOCK are refused COBOL5993 under automatic locking; ADVANCING compiles. Link right: SR-14.9.30.3-4 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

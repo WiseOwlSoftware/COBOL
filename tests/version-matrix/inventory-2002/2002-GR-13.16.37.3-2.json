@@ -1,8 +1,10 @@
 {
  "rule-id": "2002-GR-13.16.37.3-2",
  "rule-digest": "e848559fd8d9",
- "test-ref": "conformance:cases/13.18.14-COLUMN/pb1059_page_columns_width",
- "notes": "retired-witness: conformance:cases/13.18.35-LINE/pb484_report_line_placement (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form) retired-witness: conformance:cases/13.18.39-PAGE/pb1270_report_relative_first_boundaries (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form)",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportDescriptionBinder.cs#ScreenReportPageIntegers; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportLayoutScreens.cs#ScreenReportGroupLines; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportPageGeometry.cs#RelativeFirstLineFloor",
+ "test-ref": "conformance:cases/13.18.14-COLUMN/pb1059_page_columns_width; conformance:cases/13.18.35-LINE/pb484_report_line_placement; conformance:cases/13.18.39-PAGE/pb1270-page-footing-relative-zero-on-footing; conformance:cases/13.18.39-PAGE/pb1270-page-heading-after-first-detail; conformance:cases/13.18.39-PAGE/pb1270-page-heading-relative-past-first-detail; conformance:cases/13.18.39-PAGE/pb1270-report-footing-relative-zero-on-footing; conformance:cases/13.18.39-PAGE/pb1270-report-heading-above-heading; conformance:cases/13.18.39-PAGE/pb1270_report_relative_first_boundaries",
+ "notes": "§2002:13.16.37.3 GR2: \"The integers specified in the PAGE clause establish the vertical regions of the report page as ...\" Observed: Heading, control heading, detail, control footing and page footing regions with five sets of integers: every page break where the integers put it; width 10 truncates; no page limit gives one endless page. retired-witness: conformance:cases/13.18.35-LINE/pb484_report_line_placement (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form) retired-witness: conformance:cases/13.18.39-PAGE/pb1270_report_relative_first_boundaries (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

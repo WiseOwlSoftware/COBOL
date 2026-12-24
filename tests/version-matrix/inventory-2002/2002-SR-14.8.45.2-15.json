@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-14.8.45.2-15",
  "rule-digest": "d409138d9dac",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#useStatement; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#EO",
  "test-ref": "conformance:cases/14.6.13.1.5-Exception-objects/oo_ec_raise_object",
+ "notes": "§2002:14.8.45.2 SR15 \"EO is synonymous with EXCEPTION OBJECT.\" Observed at 2002: USE AFTER EO and EXCEPTION OBJECT compile alike, and EO took the raised object. Link right: SR-14.9.49.3-15 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

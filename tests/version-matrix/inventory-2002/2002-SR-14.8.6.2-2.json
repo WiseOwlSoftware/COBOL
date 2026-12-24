@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-14.8.6.2-2",
  "rule-digest": "602041d5127b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Validation/FlagConformancePass.cs#VisitCloseStatement",
  "test-ref": "conformance:cases/9.1.13.2-Successful-completion/pb141_close_forms",
+ "notes": "§2002:14.8.6.2 SR2 \"The words REEL and UNIT are equivalent.\" Observed at 2002: CLOSE REEL and UNIT, with FOR REMOVAL too, compile alike. Link right: SR-14.9.6.3-2 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-XII.3.4-9",
  "rule-digest": "9d5244dec46e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/TextWord.cs#TextWordScanner; src/WiseOwl.Cobol.Frontend/Preprocessor/TextWord.cs#EndsCharacterString",
  "test-ref": "conformance:cases/7.2.2.5-Text-words/pb1350_text_words_85",
+ "notes": "§1985:XII.3.4 GR9: \"Except for COPY and REPLACE statements, the syntactic correctness of the source program text cannot be determined until after all COPY and ...\" Observed at --std 85: source that is valid only after replacement (END-X, IF X) compiled. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (GR-7.2.2.5-3).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

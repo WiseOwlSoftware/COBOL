@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.8.9.3-1",
  "rule-digest": "c9245598c740",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Delete",
  "test-ref": "conformance:cases/14.9.10-DELETE/pb144_indexed_delete_record; conformance:cases/14.9.10-DELETE/w73b_pb1194_mutation_open_mode_first",
+ "notes": "§2002:14.8.9.3 GR1 \"The open mode of the file connector referenced by file-name-1 shall be I-O and the physical ...\" Observed at 2002: DELETE worked in I-O and gave '49' when the file was open INPUT or closed. Link right: GR-14.9.10.4-1 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

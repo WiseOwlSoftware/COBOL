@@ -359,7 +359,7 @@ internal sealed class ActivatedFormalEmitter
     /// sentence admits a FIXED-length receiver, which the runtime meets at the corresponding spans);</item>
     /// <item>a fixed-length group with a table — its image plus its layout (the same sentence, other way
     /// round);</item>
-    /// <item>a fixed-point numeric item — its content plus its <c>NumProfile</c>: §2023:14.8.3.3 gives a conforming
+    /// <item>a fixed-point numeric item, and a floating-point one held as its image (a redefined one) — its content plus its <c>NumProfile</c>: §2023:14.8.3.3 gives a conforming
     /// receiver the same PICTURE and USAGE, so the delivery is a content transfer under that one description,
     /// never a re-parse of the text as a number;</item>
     /// <item>anything else — its content alone.</item>
@@ -373,8 +373,10 @@ internal sealed class ActivatedFormalEmitter
             return b.Call(RuntimeRefs.CobolArgAdapt.StoreReturn_Nullable_CobolArg_CobolVarGroup_GroupAtomArray, null, Ret(b),
                 tree.Places.VarGroupBoundaryImage(ret, "RETURNING item"),
                 atoms ?? throw new InvalidOperationException($"variable-length RETURNING item '{ret.Item.CobolName}' has no §2023:8.5.1.12 atoms"));
-        var profile = ret.DescribedItem is { Pic: { Category: PicCategory.Numeric, IsFloat: false, Usage: not Usage.Index } } item ? tree.Places.ProfileValue(item) : null;
-        if (CallEmitter.CallPlaceIsString(ret))
+        bool characters = CallEmitter.CallPlaceIsString(ret);
+        // a floating-point item states its description only beside its image, which is its bytes; its native carrier states its own
+        var profile = ret.DescribedItem is { Pic: { Category: PicCategory.Numeric, Usage: not Usage.Index } pic } item && (characters || !pic.IsFloat) ? tree.Places.ProfileValue(item) : null;
+        if (characters)
             return atoms is not null
                 ? b.Call(RuntimeRefs.CobolArgAdapt.StoreReturnGroup, null, Ret(b), call.BoundaryImage(ret), atoms)
                 : StoreReturn(b, call.BoundaryImage(ret), profile);

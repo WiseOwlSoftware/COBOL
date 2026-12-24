@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-RV-15.62.3-3",
  "rule-digest": "09c124f9933a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#Random",
  "test-ref": "conformance:cases/15.75.3-Argument-rules/pb636_random_total_seed",
+ "notes": "§2002:15.62.3 RV3: \"The implementor shall specify the subset of the domain of argument-1 values that will yield distinct sequences of pseudo-random numbers\". Observed at --std 2002: equal seeds repeat, the next reference differs, all values lie in [0,1). The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (RV-15.75.4-3).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

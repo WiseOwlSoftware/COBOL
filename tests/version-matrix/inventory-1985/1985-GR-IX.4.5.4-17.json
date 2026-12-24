@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-IX.4.5.4-17",
  "rule-digest": "51008df76b1d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#ReadRandom; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Rewrite; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Ordinal",
  "test-ref": "conformance:cases/IX.4.5@1985-READ-STATEMENT/g85_bf18_08",
+ "notes": "§1985:IX.4.5.4 GR17: random READ by a duplicated alternate key gives the first record released; no equal value 23. The code location is that of the linked rule (GR-14.9.30.4-32).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

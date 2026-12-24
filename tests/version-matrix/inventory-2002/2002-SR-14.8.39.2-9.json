@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-14.8.39.2-9",
  "rule-digest": "46d58e2f54c5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#BindString; src/WiseOwl.Cobol.Lowering/Roslyn/PlaceTree.cs#ReferenceElements",
  "test-ref": "conformance:cases/14.9.43-STRING/l1c31_string_operand_roles",
+ "notes": "§2002:14.8.39.2 SR9 \"Literal-1 or the data item referenced by identifier-1 is the sending operand. The data item referenced ...\" Observed at 2002: a constant-name or literal as INTO operand is refused; a literal and items send. Link right: SR-14.9.43.3-10 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

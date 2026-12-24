@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-XI.4.1.3-11",
  "rule-digest": "43277bf44070",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#RecordSizeRange; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#ScreenTransferRecordSizes",
  "test-ref": "conformance:cases/14.9.24-MERGE/pb995_sort_merge_record_size_ranges",
+ "notes": "§1985:XI.4.1.3 SR11: \"If the GIVING phrase is specified and the file referenced by file-name-4 contains variable length records, the size of the records ...\" Observed at --std 85: GIVING records of equal and larger size accepted; a variable-length GIVING file whose smallest record is larger than the merge record refused. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (SR-14.9.24.3-12).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "1989-RV-A.2.32.4-3",
  "rule-digest": "71fe7ccbab2e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Select.cs#OrdMaxAt; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Selection.cs#ExtremeIndex",
  "test-ref": "conformance:cases/A.2.32@1985-ORD-MAX-FUNCTION/g85_f38_06",
+ "notes": "§1989:A.2.32.4 RV3 \"If more than one argument-1 has the same greatest value, the number returned corresponds ...\" numeric, alphanumeric with ties of different size, two-dimension (ALL), program collating sequence: leftmost greatest. Link right: the linked rule has the same effect on a 1985 program.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

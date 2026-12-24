@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-XII.3.3-2",
  "rule-digest": "f5130cbbc6ac",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ReplaceStatementProcessor.cs#ApplyReplaceStatements; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingOperandReader.cs#ParseReplacingOperands; src/WiseOwl.Cobol.Frontend/Parsing/SeparatorRule.cs#Violations; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#DOT; src/WiseOwl.Cobol.Frontend/Parsing/PictureSeparatorPeriodRule.cs#PictureSeparatorPeriodRule",
  "test-ref": "conformance:cases/7.2.4-REPLACE/pb1357-replace-also-below-2002; conformance:cases/7.2.3-COPY/pb1670-replacing-partial-word-below-2002; conformance:cases/8.3.5-Separators/w73a_separator_context_conforming",
+ "notes": "§1985:XII.3.3 SR2: \"A REPLACE statement must be terminated by a separator period.\" Observed at --std 85: REPLACE and REPLACE OFF without the period refused. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (FMT-7.2.4.2, SR-8.3.5-3).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

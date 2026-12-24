@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-IX.1.3.5-2",
  "rule-digest": "53adcd2fbce1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitUseHook; src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitUseMachinery; src/WiseOwl.Cobol.Lowering/EcEmitter.cs#EmitIoCheckEc; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#InvalidPhrase",
  "test-ref": "conformance:cases/9.1.14-Invalid-key-condition/l1_delete_invalid_key_transfer",
+ "notes": "§1985:IX.1.3.5 GR2: with INVALID KEY specified the branch ran and the applicable USE procedure did not. The code location is that of the linked rule (GR-9.1.14-2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

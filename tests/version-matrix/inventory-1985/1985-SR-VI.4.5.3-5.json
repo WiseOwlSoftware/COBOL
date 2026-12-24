@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-VI.4.5.3-5",
  "rule-digest": "9a316f5f6ea1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.cs#OrderTableBind; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Literals.cs#TryClauseTextLiteral; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Literals.cs#LiteralPhraseOperand",
  "test-ref": "conformance:cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/g85_f07_01; conformance:cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/g85_f07_02",
+ "notes": "§1985:VI.4.5.3 SR5: \"Literal-1, literal-2, literal-3, literal-4, and literal-5 must not specify a symbolic-character figurative constant.\" Observed at --std 85: a symbolic-character as literal-2, 3, 4 or 5 refused; as literal-1 alone also refused (read as an unknown code-name). The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (SR-12.3.7.3-11).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.8.21.3-19",
  "rule-digest": "08c20abda691",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Verbs/CobolInspect.cs#Convert; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InspectBinder.cs#InspectCharOperandOf; src/WiseOwl.Cobol.Lowering/Roslyn/PlaceTree.cs#WriteGroupValue",
  "test-ref": "conformance:cases/14.9.22-INSPECT/pb1128_inspect_identifier1_class_store",
+ "notes": "§2002:14.8.21.3 GR19 \"A format 4 INSPECT statement is interpreted and executed as though a format 2 INSPECT statement ...\" Observed at 2002: CONVERTING mapped by position, without converting a result again. Link right: GR-14.9.22.4-20 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

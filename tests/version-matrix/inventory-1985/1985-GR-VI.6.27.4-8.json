@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.27.4-8",
  "rule-digest": "b2d18d48a9e9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#BindUnstring",
  "test-ref": "conformance:cases/VI.6.27@1985-UNSTRING-STATEMENT/g85_bf02_05",
+ "notes": "§1985:VI.6.27.4 GR8: A figurative constant is one character; ALL treats a run of delimiters as one and moves one occurrence to DELIMITER IN.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

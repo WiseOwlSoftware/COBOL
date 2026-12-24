@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-14.8.29.2-6",
  "rule-digest": "38865d45293e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindRead",
  "test-ref": "conformance:cases/14.9.30-READ/read-phrase-random-access",
+ "notes": "§2002:14.8.29.2 SR6 \"None of the phrases ADVANCING, AT END, NEXT, NOT AT END, or PREVIOUS shall be specified ...\" Observed at 2002: each of the five phrases is refused COBOL1720 with random access; INVALID KEY compiles. Link right: SR-14.9.30.3-6 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

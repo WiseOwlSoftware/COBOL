@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-14.8.40.2-4",
  "rule-digest": "bd1d55785a2c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#Receivers; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#ScreenResultant",
  "test-ref": "conformance:cases/14.9.44-SUBTRACT/l1-subtract-sr4-giving-alphanumeric",
+ "notes": "§2002:14.8.40.2 SR4 \"Identifier-3 shall reference a numeric data item or a numeric-edited data item.\" Observed at 2002: GIVING an alphanumeric item is refused COBOL1675; edited and float items compile. Link right: SR-14.9.44.3-4 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

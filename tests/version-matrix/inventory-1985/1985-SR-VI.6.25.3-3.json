@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-VI.6.25.3-3",
  "rule-digest": "4f545c327c6c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#Reject",
  "test-ref": "conformance:cases/14.9.43-STRING/pb88-string-into-refmod",
+ "notes": "§1985:VI.6.25.3 SR3: Reference modification of identifier-3 rejected.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

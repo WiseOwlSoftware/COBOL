@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.8.22.3-9",
  "rule-digest": "f733d4900cb8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindResolvedInvoke; src/WiseOwl.Cobol.Lowering/Verbs/OoStatements.cs#EmitInstanceInvoke; src/WiseOwl.Cobol.Lowering/Verbs/OoUniversalDispatch.cs#CobolInvokeMembers; src/WiseOwl.Cobol.Lowering/Verbs/OoSignatureNodes.cs#Parameters",
  "test-ref": "conformance:cases/8.4.3.2-Function-identifier/pb757_invoke_omitted",
+ "notes": "§2002:14.8.22.3 GR9 \"If an OMITTED phrase is specified or a trailing argument is omitted, the omitted-argument condition for ...\" Observed at 2002: the method's IS OMITTED condition was true for OMITTED and false for an argument. Link right: GR-14.9.23.4-9 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-XIII.4.5.4-10",
  "rule-digest": "3a41564c1fa6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#OpenCore; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#OpenCore; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Opened",
  "test-ref": "conformance:cases/XIII.4.5@1985-OPEN-STATEMENT/g85_z02",
+ "notes": "§1985:XIII.4.5.4 GR10 \"When the EXTEND phrase is specified, the OPEN statement positions the file ...\". Observed at 85: OPEN EXTEND adds the second report after the first. The named suite cases were run at 85 and pass. The code location is that of the linked rule (GR-14.9.27.4-15).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

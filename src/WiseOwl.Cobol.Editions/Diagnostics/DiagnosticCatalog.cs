@@ -2622,7 +2622,7 @@ public static class DiagnosticCatalog
         + "of an alphanumeric group item shall not exceed the size of the group item.\" (The national and boolean "
         + "twins of the same sentence pair — SR5 and SR10 — report in the COBOL0898 band.)",
         "ISO §2023:13.18.63.3 SR4",
-        Rule1985: "§1985:VI.5.15.3 SR3");
+        Rule1985: "§1985:VI.5.15.3 SR3 / §1985:XIII.3.22.3 SR2");
     public static readonly DiagnosticDescriptor ValueNumericEditedOversize = new(
         "COBOL1570", "value-numeric-edited-oversize", DiagnosticSeverity.Error,
         "An alphanumeric edited-image literal in the VALUE clause of a numeric-edited item is checked against the "
@@ -2631,7 +2631,7 @@ public static class DiagnosticCatalog
         + "item of usage DISPLAY is of class alphanumeric) — a literal longer than the edited width is rejected. "
         + "The national/alphanumeric class mismatch is the separate COBOL0898 check.",
         "ISO §2023:13.18.63.3 SR4",
-        Rule1985: "§1985:VI.5.15.3 SR3");
+        Rule1985: "§1985:VI.5.15.3 SR3 / §1985:XIII.3.22.3 SR2");
     // ⛔ COBOL1571 ("debug-sub-facility-staged") is RETIRED — NEVER REALLOCATE IT. It refused a USE FOR DEBUGGING operand that
     //    ordinary reference resolution resolved and no arm of the resolver classified; the one source that reached it, the DEBUG-ITEM
     //    special register, is a legal operand (DebugDeclarativeResolver.NamesDebugRegister), and an operand no arm classifies is now
@@ -2687,7 +2687,7 @@ public static class DiagnosticCatalog
         + "signed literal (written with a '+' or a '-') seeds an unsigned subject (SR3). A syntax-rule violation, rejected at bind time rather "
         + "than silently mis-stored as an out-of-range native value.",
         "ISO §2023:13.18.63.3 SR2/SR3",
-        Rule1985: "§1985:VI.5.15.3 SR2 / §1985:VI.5.15.3 SR3");
+        Rule1985: "§1985:VI.5.15.3 SR2 / §1985:VI.5.15.3 SR3 / §1985:XIII.3.22.3 SR1, SR2");
     // 1626 — the character-operand USAGE syntax rules of INSPECT / STRING / UNSTRING (DA7). These constructs were
     // already REJECTED correctly; the defect was the STAGE. Each violation was reported as a run-time
     // NotImplementedCobolFeatureException, so an illegal program compiled clean and then crashed when control
@@ -3212,10 +3212,10 @@ public static class DiagnosticCatalog
     public static readonly DiagnosticDescriptor RedefinesTargetUnresolved = new(
         "COBOL1654", "redefines-target-unresolved", DiagnosticSeverity.Error,
         "The REDEFINES clause's data-name-2 does not name a preceding data description entry in the same scope. "
-        + "ISO §2023:13.18.44.3 SR4/SR7/SR10 place data-name-2 among the entries preceding the subject at the same level; "
+        + "ISO §2023:13.18.44.3 SR2/SR4/SR7/SR10 place data-name-2 among the entries preceding the subject at the same level; "
         + "§2023:8.4.2.1 requires every reference to identify a resource. Name the entry that defines the area.",
         "ISO §2023:13.18.44.3 / §2023:8.4.2.1",
-        Rule1985: "§1985:VI.5.10.3 SR11");
+        Rule1985: "§1985:VI.5.10.3 SR2, SR10, SR11");
     // The REDEFINES operand was captured as the dataReference's GLUED text, so `REDEFINES A OF G`
     // reached the resolver as the one word AOFG — refused as COBOL1654 naming the wrong rule when no AOFG existed,
     // and bound SILENTLY to an unrelated item AOFG when one did. The base data-name is now what resolves, and the
@@ -3276,7 +3276,7 @@ public static class DiagnosticCatalog
         + "would store them, and §2023:13.18.63.4 GR5's area deposit is over the operand's CHARACTERS, which a numeric "
         + "literal has none of — the measured result was a group seeded with SPACES.",
         "ISO §2023:13.18.63.3 SR2 / SR4 / SR6 / SR13",
-        Rule1985: "§1985:VI.5.15.4 GR1a / §1985:VI.5.15.4 GR1b / §1985:VI.5.15.6 GR3");
+        Rule1985: "§1985:VI.5.15.4 GR1a / §1985:VI.5.15.4 GR1b / §1985:VI.5.15.6 GR3 / §1985:XIII.3.22.4 GR1a / §1985:XIII.3.22.4 GR1b");
     // Data-model design D21: the floating-point numeric-edited PICTURE (the symbol E) — its syntax rules.
     public static readonly DiagnosticDescriptor PictureFloatEdited = new(
         "COBOL1658", "picture-float-edited", DiagnosticSeverity.Error,
@@ -5957,7 +5957,7 @@ public static class DiagnosticCatalog
         + "group happens to contain an item of that category. An INITIALIZE REPLACING pair is accepted exactly "
         + "when the MOVE a programmer would write by hand is.",
         "ISO §2023:14.9.20.3 / §2023:14.9.20.4 / §2023:14.9.25.3",
-        Rule1985: "§1985:VI.6.17.3 SR2");
+        Rule1985: "§1985:VI.6.17.3 SR2, SR5");
     /// <summary>COBOL2048 — §2023:13.18.63.3 SR27: the VALUE clause's <c>WHEN SET TO FALSE</c> literal-4 names a
     /// value the condition-name is TRUE for. The check needs <c>Condition88</c> to carry
     /// literal-4, which it does.</summary>
@@ -6317,7 +6317,7 @@ public static class DiagnosticCatalog
         + "zero BY literal outright, in every case — the augment value would be zero, so no induction variable "
         + "would ever change and the UNTIL condition could never become true through the phrase.",
         "ISO §2023:14.9.28.3 SR4 / SR5 / SR6",
-        Rule1985: "§1985:VI.6.21.3 / §1985:VI.6.21.3 SR4 / §1985:VI.6.21.3 SR7a / §1985:VI.6.21.3 SR9");
+        Rule1985: "§1985:VI.6.21.3 / §1985:VI.6.21.3 SR4 / §1985:VI.6.21.3 SR7 / §1985:VI.6.21.3 SR8 / §1985:VI.6.21.3 SR9");
     /// <summary>A TYPE entry violates §2023:13.16.3 SR14's same-entry composition rule — the TYPE clause's twin of
     /// SR12, which COBOL1555 carries for SAME AS. The two rules are the WARRANT for the one description copy
     /// (<c>DescriptionCopier</c>, whose receiver-wins <c>??=</c> is safe only while neither
@@ -9852,8 +9852,8 @@ public static class DiagnosticCatalog
         + "a device-name, or names a device that cannot do what the statement asks. §2023:14.9.1.3 SR2: \"Mnemonic-name-1 shall "
         + "be specified in the SPECIAL-NAMES paragraph of the environment division and shall be associated with an "
         + "implementor-defined device-name\"; DISPLAY's syntax rules say the same.",
-        "ISO §2023:14.9.1.3 SR2; §2023:12.3.7.3 SR7",
-        Rule1985: "§1985:VI.4.5.3 SR2 / §1985:VI.6.10.3 SR1 / §1985:VI.6.5.3 SR1");
+        "ISO §2023:14.9.1.3 SR2; §2023:12.3.7.3 SR5, SR6",
+        Rule1985: "§1985:VI.4.5.3 SR1 / §1985:VI.6.10.3 SR1 / §1985:VI.6.5.3 SR1");
 
     /// <summary>COBOL0819 — move shape invalid.</summary>
     public static readonly DiagnosticDescriptor MoveShapeInvalid = new(

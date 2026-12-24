@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.2.4.4-1",
  "rule-digest": "4e607358ac0a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#programUnit; src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#nestedProgram; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#classDefinition",
  "test-ref": "conformance:cases/10.7-End-markers/l1c08_end_marker_closes_unit",
+ "notes": "§1985:VI.2.4.4 GR1: \"The end program header indicates the end of the specified COBOL source program.\" Observed at --std 85: the program after the header is a new separate program: DECIMAL-POINT of the second does not reach the first, both run. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (GR-10.7.4-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

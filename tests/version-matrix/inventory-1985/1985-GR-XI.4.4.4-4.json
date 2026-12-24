@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-XI.4.4.4-4",
  "rule-digest": "65fbae2e5d7c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#Sort; src/WiseOwl.Cobol.Runtime/Values/Tables/CobolTable.cs#SortInPlace; src/WiseOwl.Cobol.Runtime/IO/SortWork.cs#SortedOrder; src/WiseOwl.Cobol.Runtime/IO/SortWork.cs#SortMergeCursor",
  "derivation": "docs/CONFORMANCE.md#DRV-1985-GR-XI.4.4.4-4",
+ "notes": "§1985:XI.4.4.4 GR4: \"If the DUPLICATES phrase is not specified and the contents of all the key data items associated with one data record are equal to the ...\" Observed at --std 85: the rule leaves the order undefined, so it asks nothing a program can observe; a SORT without DUPLICATES is accepted and sorts. The code location is that of the linked rule (GR-14.9.40.4-4).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -33,6 +33,7 @@ the clause does not fit:
 - JUSTIFIED on a numeric or edited item.
   [§1985:VI.5.6.3 SR3](../../../standard/1985/section-vi-5/#vi-5-6-3-sr3): "The JUSTIFIED clause cannot be specified for any data item
   described as numeric or for which editing is specified." A numeric item is always aligned on its decimal point.
+  [§1985:VI.5.6.3 SR4](../../../standard/1985/section-vi-5/#vi-5-6-3-sr4) refuses it on an index data item.
 
 To fix it, delete the clause, or change the item's PICTURE to the category the clause needs. For a blank field when an
 amount is zero, use a numeric-edited picture such as `ZZ9` with BLANK WHEN ZERO.

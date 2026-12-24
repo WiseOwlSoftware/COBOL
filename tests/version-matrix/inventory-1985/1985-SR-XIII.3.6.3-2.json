@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-XIII.3.6.3-2",
  "rule-digest": "313ecd8b96b5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/Diagnostics/DiagnosticCatalog.cs#ReportCodeClauseRule; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportResolver.cs#ScreenReportCodeAgreement",
  "test-ref": "conformance:cases/13.18.12-CODE/pb1050_reports_share_file",
+ "notes": "§1985:XIII.3.6.3 SR2 \"If the CODE clause is specified for any report in a file, ...\". Observed at 85: CODE on one of two reports refused in both orders, on both accepted. The named suite cases were run at 85 and pass. The code location is that of the linked rule (SR-13.18.12.3-3).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -666,7 +666,7 @@ public sealed class CobolReport
         if (!_started)
         {
             _started = true;
-            _presentation.EvaluateCode();   // §2023:13.18.12.4 GR3 — the first body group's processing opens here: no page advance precedes it
+            _presentation.EvaluateCode();   // §2023:13.18.12.4 GR3 — for the first body group; the headings that precede it carry the value
             // GR4a: the report heading, exactly once; GR4b / GR6: the page heading precedes the chronologically first body group.
             _presentation.PresentOpeningHeadings();
             // §2023:13.18.16.4 GR3: the first GENERATE saves each control item in its prior control.

@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.25.4-12",
  "rule-digest": "00de7bc65385",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/StorageOverlap.cs#StorageOverlap",
  "derivation": "docs/CONFORMANCE.md#DRV-1985-GR-VI.6.25.4-12",
+ "notes": "§1985:VI.6.25.4 GR12: The result is undefined by the rule, so there is no obligation to test. No test-ref, and none is needed.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

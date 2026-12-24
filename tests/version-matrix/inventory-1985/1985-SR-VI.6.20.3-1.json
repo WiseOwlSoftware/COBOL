@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-VI.6.20.3-1",
  "rule-digest": "88b3b8a23967",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#BindIdentifierOperand",
  "test-ref": "conformance:cases/14.9.26-MULTIPLY/pb1142-multiply-alphanumeric-function; conformance:cases/14.9.26-MULTIPLY/l1c19-multiply-giving-alphanumeric",
+ "notes": "§1985:VI.6.20.3 SR1: Edited receiver accepted only after GIVING.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

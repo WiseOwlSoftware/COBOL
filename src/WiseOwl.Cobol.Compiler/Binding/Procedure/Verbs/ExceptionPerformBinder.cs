@@ -24,8 +24,7 @@ internal sealed class ExceptionPerformBinder(BinderContext ctx, StatementBinder 
     /// imp-1 binds under the GR14 implicit-TURN overlay (the WHEN-named ECs enabled over its extent); imp-2/3/4
     /// bind inside an <see cref="EnclosingConstruct.PerformWhen"/> frame (RESUME NEXT STATEMENT is legal there,
     /// §2023:14.9.33.3 SR1); imp-5 (FINALLY) binds inside a <see cref="EnclosingConstruct.PerformFinally"/> frame
-    /// instead, because RESUME is not admitted in a FINALLY phrase. imp-2..5 bind against the BASE TurnState
-    /// (GR21).
+    /// instead, because RESUME is not admitted in a FINALLY phrase. imp-2..5 bind under GR14's TURN OFF ALL.
     /// <para>The whole statement — imp-1, every handler and the FINALLY phrase — binds inside ONE
     /// <see cref="EnclosingConstruct.ExceptionCheckingPerform"/> frame, which is what §2023:14.9.14.3 SR8 and
     /// §2023:14.9.14.4 GR4 ask about: an EXIT PERFORM written anywhere in it exits THIS PERFORM.</para></summary>
@@ -60,6 +59,7 @@ internal sealed class ExceptionPerformBinder(BinderContext ctx, StatementBinder 
         // imp-1's line ≈ the PERFORM statement's line (imp-1's statements are at ≥ this line, pre-PERFORM
         // directives at < it) — the GR14 synthetic is placed here so a pre-PERFORM >>TURN OFF loses to it.
         ctx.EcState.Turn = savedTurn.WithImplicitEnable(overlay, withLocation, p.Start.Line);
+        ctx.EcState.Group?.Record(p.statementBlock(), ctx.EcState.Turn);
         var imp1 = host.BindBlocks([p.statementBlock()]);
         ctx.EcState.Turn = savedTurn;
 
@@ -91,6 +91,9 @@ internal sealed class ExceptionPerformBinder(BinderContext ctx, StatementBinder 
         int line = p.Start.Line;
         int handlerLine = whenPhrases.Length > 0 ? whenPhrases[0].Start.Line : p.Stop.Line;
         ctx.EcState.Turn = savedTurn.WithAllDisabledFrom(handlerLine);
+        foreach (var body in whenPhrases.Select(w => w.statementBlock()).Append(p.performWhenOther()?.statementBlock())
+            .Append(p.performWhenCommon()?.statementBlock()).Append(p.performFinally()?.statementBlock()))
+            if (body is not null) ctx.EcState.Group?.Record(body, ctx.EcState.Turn);
         var whens = new List<BoundExceptionMatch>();
         var handlers = new List<BoundStatement>();
         for (int i = 0; i < whenPhrases.Length; i++)

@@ -67,10 +67,10 @@ def _n(v: int) -> str:
 
 def not_supported_through(row: dict[str, Any], schema: Any, targets: dict[str, dict[str, Any]]) -> list[str] | None:
     """Why `row` is outside what the claim supports: `[]` when its own verdict is DOCUMENTED-NON-SUPPORT, the 2023 rules
-    with that verdict it is KEPT into when it is chained to one, None when it is supported."""
+    with that verdict it is KEPT into when it rests on its chain (it has no verdict of its own), None when it is supported."""
     if row.get("verdict") == NOT_SUPPORTED:
         return []
-    if lineage.chained(row, schema):
+    if lineage.rests_on_chain(row, schema):
         through = [t for t in (row["next"].get("to") or []) if (targets.get(t) or {}).get("verdict") == NOT_SUPPORTED]
         return through or None
     return None
@@ -132,7 +132,7 @@ def render(root: pathlib.Path = REPO) -> tuple[str, tuple[str, ...]]:
     def tally(group: list[dict[str, Any]]) -> list[str]:
         return [_n(len(group)), _n(sum(1 for r in group if r["level"] == 2)), _n(sum(1 for r in group if r["state"] == "OK")),
                 _n(sum(1 for r in group if r["state"] == "GAP")), _n(sum(1 for r in group if r["verdict"])),
-                _n(sum(1 for r in group if not r["verdict"] and lineage.chained(r, schema))),
+                _n(sum(1 for r in group if lineage.rests_on_chain(r, schema))),
                 _n(sum(1 for r in group if r["rule-id"] in out_of_claim))]
 
     table = ["| Module | Kind | Level claimed (its highest) | Rules | Of them level 2 | OK | GAP | By its own verdict | "

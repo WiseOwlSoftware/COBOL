@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-14.8.23.2-12",
  "rule-digest": "3e3618015781",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#RecordSizeRange; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#ScreenTransferRecordSizes",
  "test-ref": "conformance:cases/14.9.24-MERGE/pb995-merge-record-size-using-giving",
+ "notes": "§2002:14.8.23.2 SR12 \"If the GIVING phrase is specified and the file description entry for file-name-4 describes variable-length records, ...\" Observed at 2002: a merge record longer than a fixed GIVING record, or shorter than a variable one's minimum, is refused COBOL1757; the bounds compile. Link right: SR-14.9.24.3-12 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

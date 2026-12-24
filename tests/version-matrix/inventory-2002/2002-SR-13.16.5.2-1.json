@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-13.16.5.2-1",
  "rule-digest": "c732f44ff623",
- "test-ref": "conformance:cases/13.18.5-BASED/pb1212_composed_entry_class_rules_legal",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckUsageDeclarationsPass.cs#CheckUsageDeclarationsPass; src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckUsageDeclarationsPass.cs#ScreenBasedClassObjectItem",
+ "test-ref": "conformance:cases/13.18.5-BASED/pb1212_composed_entry_class_rules_legal; conformance:cases/13.18.5-BASED/pb1212-based-type-of-class-object",
+ "notes": "§2002:13.16.5.2 SR1: \"The subject of the entry shall not be of class object.\" Observed: the legal form compiles and runs in bas; 3 illegal form(s) refused (baso, basot, bastd; COBOL1797). The legal pair is a based entry of class pointer and alphanumeric.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

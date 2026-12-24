@@ -1,8 +1,10 @@
 {
  "rule-id": "2002-GR-13.16.37.3-4",
  "rule-digest": "82ef257ca4e1",
- "test-ref": "conformance:cases/13.18.39-PAGE/pb1270_report_relative_first_boundaries",
- "notes": "retired-witness: conformance:cases/13.18.39-PAGE/pb1270_report_relative_first_boundaries (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form)",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportLayoutScreens.cs#ScreenReportGroupLines; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportPageGeometry.cs#GroupLimits; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportPageGeometry.cs#MinimumLastLine",
+ "test-ref": "conformance:cases/13.18.39-PAGE/pb1270_report_relative_first_boundaries; conformance:cases/13.16.37@2002-PAGE-CLAUSE/2002-GR-13_16_37_3-4; conformance:cases/13.18.39-PAGE/pb1270-report-footing-relative-past-page-limit; conformance:cases/13.18.39-PAGE/pb1270-report-heading-above-heading; conformance:cases/13.18.39-PAGE/pb1270-report-heading-after-page-heading",
+ "notes": "§2002:13.16.37.3 GR4: \"A report heading or report footing on a page by itself may occupy any region of ...\" Observed: A report heading alone on its page prints on line 7 (below the detail region) and a report footing alone on line 2; not alone they are held to the heading and footing regions. retired-witness: conformance:cases/13.18.39-PAGE/pb1270_report_relative_first_boundaries (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

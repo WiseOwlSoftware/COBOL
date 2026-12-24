@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-VI.6.21.3-9",
  "rule-digest": "8a6c8c49210b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/PerformVaryingBinder.cs#CheckVaryingOperandRules",
  "test-ref": "conformance:cases/14.9.28-PERFORM/pb432-varying-operand-rules",
+ "notes": "§1985:VI.6.21.3 SR9: A zero BY literal is rejected, also written ZERO and 0.0.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

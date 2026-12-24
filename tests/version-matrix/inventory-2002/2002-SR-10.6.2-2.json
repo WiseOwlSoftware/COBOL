@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-10.6.2-2",
  "rule-digest": "10c0dd6741cb",
- "test-ref": "conformance:cases/10.7-End-markers/pb988_end_markers",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Validation/EndMarkerPass.cs#ScreenPrograms",
+ "test-ref": "conformance:cases/10.7-End-markers/pb988_end_markers; conformance:cases/10.7-End-markers/pb988-end-program-name-mismatch",
+ "notes": "§2002:10.6.2 SR2: \"Program-name-1 shall be identical to the program-name declared in a preceding PROGRAM-ID paragraph\". Observed at --std 2002: refused with COBOL2793. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (SR-10.7.3-2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

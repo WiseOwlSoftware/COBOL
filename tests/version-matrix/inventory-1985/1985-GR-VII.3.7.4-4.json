@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VII.3.7.4-4",
  "rule-digest": "8ac1046e9182",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#LinageViolationStatus; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#BeginLinagePage; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#IoConditionName; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#IoConditionName; src/WiseOwl.Cobol.Runtime/IO/LinageControl.cs#EvaluateLinage; src/WiseOwl.Cobol.Runtime/IO/LinageControl.cs#BeginNextLogicalPage; src/WiseOwl.Cobol.Lowering/Verbs/FileRegistrationEmitter.cs#LinageArg",
  "test-ref": "conformance:cases/13.18.34-LINAGE/pb523_linage_margins_on_the_medium_85; conformance:cases/13.18.34-LINAGE/l1_linage_zero_margins; conformance:cases/13.18.34-LINAGE/pb526_linage_ec_condition_85",
+ "notes": "§1985:VII.3.7.4 GR4: top margin lines on the medium as given; 0 accepted. The code location is that of the linked rule (GR-13.18.34.4-4, SR-13.18.34.3-4, GR-13.18.34.4-6).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

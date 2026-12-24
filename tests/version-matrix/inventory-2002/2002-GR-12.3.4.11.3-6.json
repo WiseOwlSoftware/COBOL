@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-12.3.4.11.3-6",
  "rule-digest": "b543658e2e3b",
- "test-ref": "conformance:cases/12.4.5.11-RECORD-DELIMITER/pb292_record_delimiter_witness",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#ApplyRecordDelimiter; src/WiseOwl.Cobol.Lowering/Verbs/FileRegistrationEmitter.cs#FileRegistration",
+ "test-ref": "conformance:cases/12.4.5.11-RECORD-DELIMITER/pb292_record_delimiter_witness; conformance:wiseowl/cases/12.4.5.11-RECORD-DELIMITER/pb5844_rd_implementor_names",
+ "notes": "§2002:12.3.4.11.3 GR6: \"At the time of a successful execution of an OPEN statement, the record delimiter is the one specified in the RECORD DELIMITER clause in the file control entry associated with the file-name specified in the OPEN statement\". Observed at --std 2002: records of 3 and 9 and of 4 and 1 characters read back with their own sizes, with and without the clause; each documented feature-name keeps records of 2 and 5 characters, an unknown one is refused with COBOL7598. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (GR-12.4.5.11.4-6).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

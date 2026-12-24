@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.6.4-1",
  "rule-digest": "c794d2c9cdfb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#EmitInPlace",
  "test-ref": "conformance:cases/VI.6.6@1985-ADD-STATEMENT/g85_bf14_03",
+ "notes": "§1985:VI.6.6.4 GR1: The sum is formed first and added to each receiver in turn.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,
