@@ -3200,7 +3200,8 @@ public static class DiagnosticCatalog
         "A GROUP-USAGE clause violates one of its syntax rules: it is specified on an entry that is not a group item, "
         + "on a strongly-typed group, or on a variable-length group (SR1); a USAGE clause is explicitly specified on "
         + "the same entry (SR2/SR3 — the usage is implied); or a subordinate group declares the other GROUP-USAGE "
-        + "(SR2/SR3 — every subordinate group is the same, explicitly or implicitly); or a signed numeric item subordinate to a "
+        + "(SR2/SR3 — every subordinate group is the same, explicitly or implicitly); or a USAGE clause of another usage is written for a group "
+        + "the entry is subordinate to, and applies to each elementary item in it (SR2/SR3); or a signed numeric item subordinate to a "
         + "national group is not described with the SIGN IS SEPARATE clause (SR3).",
         "ISO §2023:13.18.29.3",
         No1985Rule: No1985GroupUsage);
