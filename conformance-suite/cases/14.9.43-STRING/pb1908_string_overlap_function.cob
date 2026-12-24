@@ -4,7 +4,6 @@
       *>     2014-GR-14.9.39.3-10]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.43.4 GR10 is the same rule in 2023. A function's
       *> result is no storage of identifier-3, so the result is

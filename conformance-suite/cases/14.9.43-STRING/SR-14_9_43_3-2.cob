@@ -4,7 +4,6 @@
       *>     2014-GR-14.9.39.3-2]
       *> accept: {from: 2014}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> Fails if a figurative constant stands for more than one
       *> character, or the delimiter is not one space.

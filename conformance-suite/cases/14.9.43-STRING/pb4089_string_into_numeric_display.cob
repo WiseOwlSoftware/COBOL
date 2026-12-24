@@ -4,7 +4,6 @@
 *>    GR-14.9.43.4-7]
 *> accept: {from: 2014}
 *> source-format: free
-*> portable: unverified
 *>---
 *> Fails if the characters are converted, or a position that is not written changes.
       *> PB4089 - a numeric item of usage display as the STRING statement's

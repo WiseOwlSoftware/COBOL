@@ -5,7 +5,6 @@
       *>     2014-GR-14.9.39.3-5, 2014-GR-14.9.39.3-6]
       *> accept: {from: 85}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.43.4 GR1 is the same rule in 2023. Fails if L1 does
       *> not stop at the delimiter or L2 to L4 do not move the whole
