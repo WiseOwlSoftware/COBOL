@@ -2,6 +2,7 @@
       *> id: GR-11_3_4-5
       *> rules: [GR-11.3.4-5, GR-9.3.12-p1, GR-11.3.1-p1, SR-8.10-T1.27]
       *> accept: {from: 2023}
+      *> requires: [A.4.10]
       *> source-format: fixed
       *>---
       *> §2023:11.3.4 GR5 (CLASS-ID paragraph). An output test: the

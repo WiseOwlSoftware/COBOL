@@ -2,6 +2,7 @@
       *> id: pb7880_usage_byte_order_same_as_group
       *> rules: [SR-13.18.60.3-2, 2014-SR-13.18.60.2-2]
       *> accept: {from: 2014}
+      *> requires: [A.3-12, A.3-17, A.3-18]
       *> source-format: fixed
       *> portable: unverified
       *>---

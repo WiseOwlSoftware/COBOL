@@ -2,6 +2,7 @@
       *> id: g2src04_source_operands_file_local_linkage
       *> rules: [2002-SR-13.16.51.2-4, 2014-SR-13.18.53.2-4]
       *> accept: [2002, 2014]
+      *> requires: [2014-A.4.10]
       *> source-format: fixed
       *>---
       *> §2002:13.16.51.2 SR4 - "Identifier-1 specifies a data item

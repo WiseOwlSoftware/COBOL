@@ -14,7 +14,9 @@ PB3160, PB4614); this folder is built slice by slice from its §13.
 | `wiseowl/diagnostics/<id>.json` | WiseOwl COBOL's refusals, one file per refused test: the editions at which it refuses the program and the code or text it reports |
 | `wiseowl/options/<id>.json` | The WiseOwl compile options of a WiseOwl test, one file per test (`<id>.<step file>.json` for one build step or one `servers` file of a multi-unit test) |
 | `implementor-defined.json` | The Annex A.1 items whose values the standard enumerates, and those values |
+| `annex-elements.json` | Each processor-dependent or optional element of an older edition's own lists (§2002:B.3, §2014:A.3, §2014:A.4) and the 2023 element it is, or null where 2023 lists none |
 | `harness/generate.py` | The one reader of the test headers: refuses a malformed test (and a malformed adapter, profile or baseline), writes the suites, reports completeness |
+| `harness/annex_elements.py` | The names `requires` and a profile may use for the elements of the four lists: `A.4.<n>` and `A.3-<n>` of 2023, `2014-A.3-<n>`, `2014-A.4.<n>` and `2002-B.3-<n>` of an older edition (design §3.1) |
 | `harness/run.py` | The harness: runs the suites against a compiler through its adapter and reports a verdict per test |
 | `harness/reformat.py` | Converts a free-form test (and the library text it copies) to fixed form in place, in the 1985 layout, refusing what it cannot convert with certainty: a test that must witness a row before 2002 is fixed form (kb/Work PB5754; design §3.6) |
 | `harness/obligations.py` | The 1985 (and each held edition's) catalog rows by what witnesses them: a cleared test, an uncleared accepted test, a refusal only, or none; `--repair-headers` names an omitted row in its test's header |
@@ -25,7 +27,7 @@ PB3160, PB4614); this folder is built slice by slice from its §13.
 | `harness/normalization-fixture.json` | The output normalization's cases: each input and the text both runners' normalizations make of it |
 | `harness/computer-name-fixture.json` | The computer-name placeholder's cases: each source and what a substitution of `SUITE-COMPUTER` makes of it |
 | `adapters/<compiler>.json` | How the harness drives a compiler: its compile, run and flag-mode commands, its edition map, the computer-name it accepts (written over a test's `SUITE-COMPUTER`), how a diagnostic's line is read, file-name limits, crash codes |
-| `profiles/<compiler>.json` | What a compiler claims: its editions, the Annex A.4 modules and A.3 elements it supports (with the evidence), its Annex A.1 values, the words it reserves beyond the standard |
+| `profiles/<compiler>.json` | What a compiler claims: its editions, the optional and processor-dependent elements it supports, 2023's and those an older edition alone lists (with the evidence), its Annex A.1 values, the words it reserves beyond the standard |
 | `baselines/<compiler>/<edition>/<test id>.json` | A compiler's recorded verdict of one test, against which a run reports its changes |
 | `measurements/<compiler>/<edition>/<test id>.json` | A compiler's verdict of one test an edition's catalog rows name (cleared or not), a failure with its bucket and cause; `measurements/<compiler>/record.json` holds the compiler's version line and the editions whose record is complete |
 | `measurements/wiseowl/<edition>/<test id>.json` | A test WiseOwl FAILs or has NO VERDICT on (a passing test has no file), with its bucket (`refused-legal:`, `output-differs:`, `accepted-must-reject:`, `abend:`, `hang:`) and cause (`unclassified`, `test-defect`, `wiseowl-defect` with its kb/Work `note`); written by `measurements.py record --compiler wiseowl --edition 85 results.json`, checked against a run by `measurements.py verify` (kb/Work PB7195) |

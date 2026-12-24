@@ -2,6 +2,7 @@
       *> id: g2clo02_lock_active_report
       *> rules: [2002-GR-14.8.6.3-5, 2014-GR-14.9.6.3-5]
       *> accept: [2002, 2014]
+      *> requires: [2014-A.4.10]
       *> source-format: fixed
       *> portable: unverified
       *>---

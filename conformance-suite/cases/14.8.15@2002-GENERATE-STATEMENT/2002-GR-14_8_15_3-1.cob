@@ -2,6 +2,7 @@
       *> id: 2002-GR-14_8_15_3-1
       *> rules: [2002-GR-14.8.15.3-1, 2014-GR-14.9.15.3-1]
       *> accept: [2002, 2014]
+      *> requires: [2014-A.4.10]
       *> source-format: fixed
       *>---
       *> §2002:14.8.15.3 GR1 (GENERATE statement). An output test: the

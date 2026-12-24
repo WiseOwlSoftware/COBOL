@@ -3,6 +3,6 @@
  "rule-digest": "1af93d4a8446",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/DivideRemainderEmitter.cs#EmitDivideRemainder",
- "test-ref": "conformance:cases/14.9.11@2014-DIVIDE-statement/2014-GR-14_9_11_3-7; conformance:cases/14.9.12-DIVIDE/l1_divide_quotient_remainder_native; conformance:cases/14.9.12-DIVIDE/l1_divide_quotient_remainder_standard_decimal; conformance:cases/14.8.11@2002-DIVIDE-STATEMENT/2002-GR-14_8_11_3-7; conformance:cases/14.8.11@2002-DIVIDE-STATEMENT/2002-GR-14_8_11_3-7-standard; conformance:cases/_unassigned/pb3017_sdidi_divide_remainder_beyond_the_int128_carrier",
+ "test-ref": "conformance:cases/14.9.11@2014-DIVIDE-statement/2014-GR-14_9_11_3-7; conformance:cases/14.9.12-DIVIDE/l1_divide_quotient_remainder_native; conformance:cases/14.9.12-DIVIDE/l1_divide_quotient_remainder_standard_decimal; conformance:cases/14.8.11@2002-DIVIDE-STATEMENT/2002-GR-14_8_11_3-7; conformance:cases/14.8.11@2002-DIVIDE-STATEMENT/2002-GR-14_8_11_3-7-standard; conformance:cases/_unassigned/pb3017_sdidi_divide_remainder_beyond_the_int128_carrier; conformance:cases/14.9.12-DIVIDE/pb4533_divide_remainder_after_size_error",
  "notes": "§2014:14.9.11.3 GR7. Standard-decimal remainder from the SDIDI product: this case; also pb3017 (remainder 0 only under that rounding). Native and standard: the l1 and 2002 cases."
 }

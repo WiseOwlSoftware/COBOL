@@ -83,8 +83,8 @@ internal sealed class CheckPictureRequiredPass : IBindPass
     /// <para>Reported over every entry the programmer wrote: <see cref="DataBinder.ConformanceForest"/>'s (a defective TYPEDEF
     /// template is named once, at the entry the programmer must change) and the subject of a TYPE clause, which a group type makes
     /// a group (§2023:13.18.57.4 GR2 a), for the clauses the subject's own entry writes (<c>01 G TYPE T PROPERTY.</c>); a clause its type
-    /// declaration also carries was reported there, and a copied member (<see cref="DataItem.ClonedFrom"/>) reproduces an entry this walk
-    /// meets. RECOVERED over <see cref="DataBinder.CompositionForest"/> (every clone
+    /// declaration also carries was reported there, and an entry whose clauses are copied (<see cref="DataItem.ClausesAreCopied"/>)
+    /// reproduces one this walk meets. RECOVERED over <see cref="DataBinder.CompositionForest"/> (every clone
     /// <c>ExpandTypes</c> made is repaired too). The recovery clears the clause, never the subordinates: for
     /// PICTURE that makes the entry the group its hierarchy declares (the model cannot hold an
     /// entry that is both), and for JUSTIFIED / BLANK WHEN ZERO it drops a flag no group consumer may read.</para></summary>
@@ -92,7 +92,7 @@ internal sealed class CheckPictureRequiredPass : IBindPass
     {
         foreach (var item in binder.CompositionForest())
         {
-            if (!item.HasSubordinates || item.ClonedFrom is not null) continue;
+            if (!item.HasSubordinates || item.ClausesAreCopied) continue;
             var written = ElementaryOnlyClausesOn(item);
             if (item.TypeDeclaration is { } declaration) written &= ~ElementaryOnlyClausesOn(declaration);
             foreach (var rule in ClausePlacementRules.Rules)
@@ -146,7 +146,8 @@ internal sealed class CheckPictureRequiredPass : IBindPass
         CheckElementaryOnlyClauses(binder);   // §2023:13.18.40.3 SR1 + §2023:13.16.3 SR11 — the table's ElementaryOnly rows
         foreach (var item in binder.ConformanceForest())
         {
-            if (!item.IsPictureLessLeaf || item.LevelRefused) continue;   // the refused level-number is that entry's one diagnostic
+            // The refused level-number is that entry's one diagnostic, and the entry a SAME AS clause names answers for its copy.
+            if (!item.IsPictureLessLeaf || item.LevelRefused || item.ClausesAreCopied) continue;
             // ⛔ NO CARVE-OUT, AND THE ABSENCE IS THE POINT. SR8 defers to SR9 in its own
             // words — "except as indicated in Syntax rule 9" — and SR9 is APPLIED, not excused: the
             // SynthesizeImpliedPictures pass gives every entry inside SR9's grant the PICTURE the rule implies

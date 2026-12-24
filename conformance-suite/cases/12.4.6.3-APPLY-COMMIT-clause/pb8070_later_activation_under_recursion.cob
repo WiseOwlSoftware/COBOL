@@ -2,7 +2,7 @@
 *> id: pb8070_later_activation_under_recursion
 *> rules: [GR-12.4.6.3.4-3]
 *> accept: {from: 2023}
-*> requires: [A.3-6, A.4.3]
+*> requires: [A.3-6, A.4.3, A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---

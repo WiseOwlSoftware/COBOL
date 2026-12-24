@@ -4,6 +4,7 @@
       *>    FMT-13.18.53.2, 2014-SR-13.18.53.2-2, 2014-GR-13.18.53.3-1,
       *>    2014-GR-13.18.54.3-5]
       *> accept: [85, 2002, 2014]
+      *> requires: [2014-A.4.10]
       *> source-format: fixed
       *>---
       *> kb/Work PB1292 - the SOURCE clause's identifier-1 in the forms the '85 report writer already has (ISO

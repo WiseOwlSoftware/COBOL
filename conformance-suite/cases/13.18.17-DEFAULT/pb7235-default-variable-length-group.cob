@@ -3,6 +3,7 @@
       *> rules: [GR-13.18.17.4-1, GR-13.18.17.4-2, GR-13.18.17.4-3, GR-13.18.17.4-4, GR-13.18.18.4-3,
       *>    SR-8.10-T2.29]
       *> accept: {from: 2023}
+      *> requires: [A.4.5, A.4.14]
       *> source-format: fixed
       *>---
       *> The default value of a variable-length group (§2023:8.5.1.12),

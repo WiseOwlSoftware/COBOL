@@ -2,6 +2,7 @@
 *> id: l1_vldi_fatal_exception_resumed
 *> rules: [GR-8.5.1.11.3-5, 2014-GR-8.5.1.8.2-p2]
 *> accept: {from: 2014}
+*> requires: [A.4.4, A.4.5, A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---

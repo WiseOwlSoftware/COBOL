@@ -3,7 +3,7 @@
       *> rules: [AR-15.70.3-1, AR-15.26.3-2, AR-15.66.3-2,
       *>    2014-AR-15.61.2-2, 2014-AR-15.65.2-1, 2014-AR-15.23.2-2]
       *> accept: {from: 2014}
-      *> requires: [A.4.5]
+      *> requires: [A.4.5, A.4.12]
       *> source-format: fixed
       *>---
       *> kb/Work PB8170 - the argument lengths COBOL-2014 adds to

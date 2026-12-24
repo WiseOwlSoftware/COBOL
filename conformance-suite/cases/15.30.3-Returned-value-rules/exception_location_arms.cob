@@ -2,6 +2,7 @@
 *> id: exception_location_arms
 *> rules: [RV-15.30.3-2, RV-15.31.3-2, RV-15.32.3-2]
 *> accept: {from: 2023}
+*> requires: [A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -2,6 +2,7 @@
 *> id: pb8580_property_omitted_argument_checking
 *> rules: [GR-13.18.42.4-1, GR-14.9.23.4-10, 2014-GR-13.18.42.3-1, 2014-GR-14.9.22.3-10]
 *> accept: {from: 2014}
+*> requires: [A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---

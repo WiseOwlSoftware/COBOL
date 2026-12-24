@@ -5,6 +5,7 @@
 *>    2014-GR-13.18.19.3-2, 2014-GR-14.9.24.3-8, GR-8.5.1.10.1-p2,
 *>    GR-8.5.1.10.4-p3]
 *> accept: {from: 2014}
+*> requires: [A.4.5]
 *> source-format: free
 *> portable: unverified
 *>---

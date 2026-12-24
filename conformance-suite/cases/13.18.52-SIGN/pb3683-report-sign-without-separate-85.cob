@@ -5,7 +5,7 @@
 *> portable: unverified
 *>---
       *> kb/Work PB3683 - ANSI X3.23-1985 required the SEPARATE phrase in a report description entry's SIGN clause;
-      *> ISO/IEC 1989:2002 Annex F.2 item 123 (post-ballot text v200112.txt line 44299): "SIGN clause in a report
+      *> §2002:F.2 item 123: "SIGN clause in a report
       *> description entry. The SEPARATE phrase is no longer required in a report description entry and the SIGN clause
       *> may be specified at the group level." The elementary entry below writes SIGN LEADING without SEPARATE, so at
       *> --std 85 it is refused with COBOL0900 (construct report-sign-without-separate-2002, VCR row 7.40); the 2002

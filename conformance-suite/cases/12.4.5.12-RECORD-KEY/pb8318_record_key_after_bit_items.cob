@@ -2,6 +2,7 @@
       *> id: pb8318_record_key_after_bit_items
       *> rules: [GR-12.4.5.12.4-1, GR-8.5.1.6.3-p1]
       *> accept: {from: 2002}
+      *> requires: [A.3-31, A.3-32]
       *> source-format: fixed
       *> portable: unverified
       *>---

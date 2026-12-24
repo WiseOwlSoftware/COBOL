@@ -2,6 +2,7 @@
       *> id: FMT-15_85_2
       *> rules: [FMT-15.85.2]
       *> accept: {from: 2023}
+      *> requires: [A.3-25]
       *> source-format: fixed
       *>---
       *> §2023:15.85.2 (STANDARD-COMPARE function). An output test: the

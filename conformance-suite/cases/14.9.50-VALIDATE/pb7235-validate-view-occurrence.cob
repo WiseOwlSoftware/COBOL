@@ -3,6 +3,7 @@
       *> rules: [GR-14.9.50.4-6, GR-14.9.50.4-7, GR-13.18.64.4-3, GR-13.18.17.4-2,
       *>    GR-13.18.18.4-3, GR-13.18.62.4-4]
       *> accept: {from: 2002}
+      *> requires: [A.4.14]
       *> source-format: fixed
       *>---
       *> One occurrence of a table in a BASED record, an EXTERNAL record

@@ -2,6 +2,7 @@
 *> id: RV-15_6-T21_62-locale
 *> rules: [RV-15.6-T21.62, RV-15.6-T21.88]
 *> accept: {from: 2023}
+*> requires: [A.4.9, A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---

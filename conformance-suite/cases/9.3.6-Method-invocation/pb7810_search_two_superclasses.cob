@@ -7,6 +7,7 @@
       *>    GR-9.3.6-L4.3, 2014-GR-9.3.6-p8, 2014-GR-9.3.6-p9,
       *>    GR-9.3.6-p8, GR-9.3.6-p9]
       *> accept: {from: 2014}
+      *> requires: [A.4.10]
       *> source-format: fixed
       *>---
       *> kb/Work PB7810 - §2023:9.3.6 and §2014:9.3.6 resolve a

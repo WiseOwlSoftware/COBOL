@@ -3,7 +3,7 @@
 *> rules: [GR-14.9.51.4-12, GR-9.1.15-2, 2002-GR-14.8.47.3-11,
 *>    2014-FMT-12.4.4.1, 2014-GR-14.9.47.3-12]
 *> accept: [2002, 2014]
-*> requires: [A.4.7]
+*> requires: [2002-B.3-24, 2002-B.3-28, 2014-A.4.6]
 *> source-format: free
 *>---
       *> kb/Work PB1587 - the RELATIVE and INDEXED twin of

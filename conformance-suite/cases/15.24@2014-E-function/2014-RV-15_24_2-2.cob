@@ -3,6 +3,7 @@
       *> rules: [2014-RV-15.24.2-2, 2014-GR-11.9.4.2-2,
       *>    2014-RV-15.4.1-p3, 2014-RV-15.6-T22.18, 2014-FMT-15.24.1]
       *> accept: [2014]
+      *> requires: [2014-A.4.2]
       *> source-format: fixed
       *>---
       *> §2014:15.24.2 RV2, corrected (Errata C1): under standard

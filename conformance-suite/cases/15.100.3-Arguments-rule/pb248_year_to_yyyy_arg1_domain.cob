@@ -2,6 +2,7 @@
 *> id: pb248_year_to_yyyy_arg1_domain
 *> rules: [AR-15.100.3-1, 2014-AR-15.93.2-1]
 *> accept: [2002, 2014]
+*> requires: [2014-A.4.11]
 *> source-format: free
 *>---
       *> ISO 15.100.3 r1 - YEAR-TO-YYYY argument-1's VALUE domain, both arms. The row AR-15.100.3-1 was held

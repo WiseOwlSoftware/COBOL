@@ -2,6 +2,7 @@
       *> id: pb7654_test_numval_f_lone_point
       *> rules: [RV-15.95.4-1, AR-15.69.3-5, 2014-RV-15.6-T22.82]
       *> accept: {from: 2014}
+      *> requires: [A.4.12]
       *> source-format: fixed
       *>---
       *> kb/Work PB7654 - a space after a decimal point that no digit

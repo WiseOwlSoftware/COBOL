@@ -22,6 +22,7 @@
 *>    SR-B.3-p145, SR-B.3-p146, SR-B.3-p147, SR-B.3-p148, SR-B.3-p149, SR-B.3-p150, SR-B.3-p151,
 *>    SR-B.3-p152, SR-B.3-p153, SR-B.3-p154, SR-B.1-p1]
 *> accept: {from: 2023}
+*> requires: [A.4.6]
 *> source-format: free
 *> portable: unverified
 *>---

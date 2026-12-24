@@ -3,6 +3,6 @@
  "rule-digest": "74be33ca0751",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolPower.cs#ScreenRule6; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolPower.cs#Rule6Error; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolSizeError.cs#Exponentiation; src/WiseOwl.Cobol.Lowering/Verbs/SizeErrorScope.cs#EmitArith",
- "test-ref": "conformance:cases/14.6@2002-Common-phrases-and-features-for-statements/2002-GR-14_6_4-1; conformance:cases/8.8.1.2-Native-standard-binary-and-standard-decimal/pb5186_negative_base_integer_exponent_2002; conformance:cases/14.6@2002-Common-phrases-and-features-for-statements/2002-GR-14_6_4-5",
- "notes": "§2014:14.7.4 case 1 with §2014:8.8.1.1 rule 6. Arms: zero base with zero or negative exponent (0 ** -1, 0 ** 0); negative base with noninteger exponent (pb5186); the same under standard-decimal arithmetic is probe only (draft ZZ, ZN, NF)."
+ "test-ref": "conformance:cases/14.6@2002-Common-phrases-and-features-for-statements/2002-GR-14_6_4-1; conformance:cases/8.8.1.2-Native-standard-binary-and-standard-decimal/pb5186_negative_base_integer_exponent_2002; conformance:cases/14.6@2002-Common-phrases-and-features-for-statements/2002-GR-14_6_4-5; conformance:cases/14.7.5-SIZE-ERROR-phrase-and-size-error/suite14_standard_decimal_divide_and_power_errors",
+ "notes": "§2014:14.7.4 case 1 with §2014:8.8.1.1 rule 6. Arms: zero base with zero or negative exponent (0 ** -1, 0 ** 0); negative base with noninteger exponent (pb5186); the same under standard-decimal arithmetic is suite14_standard_decimal_divide_and_power_errors."
 }

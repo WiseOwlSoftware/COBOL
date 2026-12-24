@@ -2,6 +2,7 @@
       *> id: AR-15_53_3-4
       *> rules: [AR-15.53.3-4]
       *> accept: {from: 2023}
+      *> requires: [A.4.9]
       *> source-format: fixed
       *>---
       *> §2023:15.53.3 AR4 (LOCALE-TIME function). An output test: the

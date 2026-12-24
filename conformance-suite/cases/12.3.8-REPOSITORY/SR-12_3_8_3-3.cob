@@ -2,6 +2,7 @@
       *> id: SR-12_3_8_3-3
       *> rules: [SR-12.3.8.3-3]
       *> accept: {from: 2023}
+      *> requires: [A.4.10]
       *> source-format: fixed
       *>---
       *> §2023:12.3.8.3 SR3 (REPOSITORY paragraph). An output test: the

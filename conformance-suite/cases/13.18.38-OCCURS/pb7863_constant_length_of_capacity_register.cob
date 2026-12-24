@@ -3,6 +3,7 @@
 *> rules: [GR-13.18.38.4-15, 2014-GR-13.18.38.3-15]
 *> accept: {from: 2014}
 *> portable: unverified
+*> requires: [A.3-16, A.4.4]
 *> source-format: free
 *>---
 *> The CAPACITY phrase: "Data-name-3 defines a numeric data item that contains the current capacity of the associated table"

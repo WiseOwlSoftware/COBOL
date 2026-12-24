@@ -2,6 +2,7 @@
       *> id: GR-11_6_4-3
       *> rules: [GR-11.6.4-3, GR-9.3.13-p1, GR-9.3.13-p2, GR-11.6.1-p1]
       *> accept: {from: 2023}
+      *> requires: [A.4.10]
       *> source-format: fixed
       *>---
       *> §2023:11.6.4 GR3 (INTERFACE-ID paragraph). An output test: the

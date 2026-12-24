@@ -3,6 +3,7 @@
       *> rules: [GR-14.9.44.4-4, 2014-GR-14.9.40.3-4,
       *>    2014-GR-14.9.40.3-6]
       *> accept: {from: 2014}
+      *> requires: [A.3-17]
       *> source-format: fixed
       *>---
       *> 14.9.44.4 GR4 (2014: 14.9.40.3 GR4): "When native

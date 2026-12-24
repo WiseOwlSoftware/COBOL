@@ -3,6 +3,6 @@
  "rule-digest": "c3d99945530f",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/EcBinder.cs#BindResume",
- "test-ref": "conformance:cases/14.9.31@2014-RESUME-statement/2014-SR-14_9_31_2-2; conformance:cases/14.9.33-RESUME/pb1160-resume-in-global-declarative; conformance:cases/14.9.33-RESUME/SR-14_9_33_3-2",
+ "test-ref": "conformance:cases/14.9.31@2014-RESUME-statement/2014-SR-14_9_31_2-2; conformance:cases/14.9.33-RESUME/pb1160-resume-in-global-declarative; conformance:cases/14.9.33-RESUME/SR-14_9_33_3-2; conformance:cases/14.9.33-RESUME/pb4546_resume_next_statement",
  "notes": "§2014:14.9.31.2 SR2. RESUME shall not be in a declarative whose USE statement has GLOBAL. Arms: USE GLOBAL BEFORE REPORTING: this case; format 1 USE GLOBAL: pb1160-resume-in-global-declarative; non-global declaratives accept RESUME: SR-14_9_33_3-2."
 }

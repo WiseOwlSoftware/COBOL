@@ -3,6 +3,6 @@
  "rule-digest": "4558834763d8",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentLine; src/WiseOwl.Cobol.Runtime/IO/PageAdvance.cs#FlushPendingLine",
- "test-ref": "conformance:cases/13.18.35-LINE/pb1130_report_sum_size_line_overlap; conformance:cases/13.18.35-LINE/GR-13_18_35_4-3",
- "notes": "If overlap detection broke, the OVERLAP EC-REPORT-LINE-OVERLAP lines of pb1130_report_sum_size_line_overlap would vanish. Arms: overlapping lines raise the condition, pb1130; a PLUS 0 line raises none, GR-13_18_35_4-3; its nonspace characters overwrite the preceding line, probe only."
+ "test-ref": "conformance:cases/13.18.35-LINE/pb1130_report_sum_size_line_overlap; conformance:cases/13.18.35-LINE/GR-13_18_35_4-3; conformance:cases/13.18.35-LINE/suite14_line_plus_zero_overwrites",
+ "notes": "If overlap detection broke, the OVERLAP EC-REPORT-LINE-OVERLAP lines of pb1130_report_sum_size_line_overlap would vanish. Arms: overlapping lines raise the condition, pb1130; a PLUS 0 line raises none, GR-13_18_35_4-3; its nonspace characters overwrite the preceding line, suite14_line_plus_zero_overwrites."
 }

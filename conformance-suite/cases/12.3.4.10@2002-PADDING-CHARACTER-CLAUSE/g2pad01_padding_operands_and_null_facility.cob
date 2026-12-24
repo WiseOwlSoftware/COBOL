@@ -2,6 +2,7 @@
       *> id: g2pad01_padding_operands_and_null_facility
       *> rules: [2002-SR-12.3.4.10.2-1, 2002-SR-12.3.4.10.2-2, 2002-SR-12.3.4.10.2-3, 2002-GR-12.3.4.10.3-2]
       *> accept: [2002]
+      *> requires: [2002-B.3-9]
       *> source-format: fixed
       *> portable: unverified
       *>---

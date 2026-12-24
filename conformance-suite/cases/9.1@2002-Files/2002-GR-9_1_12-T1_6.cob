@@ -3,6 +3,7 @@
       *> rules: [2002-GR-9.1.12-T1.6, 2014-DOC-A.4.6-7,
       *>    2014-GR-9.1.12-T1.5]
       *> accept: [2002, 2014]
+      *> requires: [2002-B.3-24, 2014-A.4.6]
       *> source-format: fixed
       *>---
       *> §2002:9.1.12.8 GR1a: OPEN of a physical file already open by

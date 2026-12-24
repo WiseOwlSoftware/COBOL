@@ -2,6 +2,7 @@
       *> id: 2002-GR-14_8_9_3-11
       *> rules: [2002-GR-14.8.9.3-11, 2014-GR-14.9.9.3-4]
       *> accept: [2002, 2014]
+      *> requires: [2002-B.3-15, 2002-B.3-16, 2014-A.3-25, 2014-A.3-26]
       *> source-format: fixed
       *>---
       *> §2002:14.8.9.3 GR11 (DELETE statement). An output test: the

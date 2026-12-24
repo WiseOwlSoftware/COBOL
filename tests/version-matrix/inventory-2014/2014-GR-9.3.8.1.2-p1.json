@@ -3,6 +3,6 @@
  "rule-digest": "81c3ec92ab0d",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#OoConformance",
- "test-ref": "conformance:cases/11.8-OBJECT/pb6236-skeleton-implements-missing-method; conformance:cases/9.3.7.1.2@2002-Conformance-between-interfaces/pb7686_inherited_method_implements; conformance:cases/11.3@2002-FACTORY-PARAGRAPH/g2fac04-factory-method-missing",
- "notes": "§2014:9.3.8.1.2 p1. Arms: a method of interface-2 missing from an ordinary class is refused: g2fac04-factory-method-missing (COBOL0841); missing from an unexpanded parameterized class: pb6236; every method present, inherited included: pb7686. An interface conforming to itself: probe only. Differing entry conventions cannot be written, only COBOL exists (COBOL2385). The numbered conditions have their own rows."
+ "test-ref": "conformance:cases/11.8-OBJECT/pb6236-skeleton-implements-missing-method; conformance:cases/9.3.7.1.2@2002-Conformance-between-interfaces/pb7686_inherited_method_implements; conformance:cases/11.3@2002-FACTORY-PARAGRAPH/g2fac04-factory-method-missing; conformance:cases/9.3.8.2.3-Conformance-between-interfaces/suite14_object_parameters_same_description",
+ "notes": "§2014:9.3.8.1.2 p1. Arms: a method of interface-2 missing from an ordinary class is refused: g2fac04-factory-method-missing (COBOL0841); missing from an unexpanded parameterized class: pb6236; every method present, inherited included: pb7686. An interface conforming to itself: suite14_object_parameters_same_description. Differing entry conventions cannot be written, only COBOL exists (COBOL2385). The numbered conditions have their own rows."
 }

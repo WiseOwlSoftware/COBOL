@@ -4,6 +4,7 @@
       *>    2014-GR-9.3.6-L2.4, GR-9.3.6-L2.4, 2014-GR-9.3.6-L3.6,
       *>    GR-9.3.6-L3.6, 2014-GR-9.3.6-p9, GR-9.3.6-p9]
       *> accept: {from: 2014}
+      *> requires: [A.4.10, A.4.12]
       *> source-format: fixed
       *>---
       *> kb/Work PB7810 - §2023:9.3.6 and §2014:9.3.6 with a

@@ -2,6 +2,7 @@
       *> id: SR-12_4_6_3_3-6
       *> rules: [SR-12.4.6.3.3-6]
       *> accept: {from: 2023}
+      *> requires: [A.3-6, A.4.3]
       *> source-format: fixed
       *>---
       *> §2023:12.4.6.3.3 SR6 (APPLY COMMIT clause). An output test: the

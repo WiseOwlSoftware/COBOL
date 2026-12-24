@@ -4,6 +4,7 @@
 *>    2014-SR-8.8.4.1.1-11, 2014-GR-13.18.38.3-8,
 *>    2014-GR-8.8.4.1.1.9-p1]
 *> accept: {from: 2002}
+*> requires: [A.3-22, A.3-23]
 *> source-format: free
 *>---
       *> ISO 8.8.4.2.12 (kb/Work PB1469): two strongly-typed group items compare ELEMENT BY ELEMENT - "each

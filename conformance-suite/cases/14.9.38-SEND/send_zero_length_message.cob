@@ -2,6 +2,7 @@
 *> id: send_zero_length_message
 *> rules: [GR-14.9.38.4-1]
 *> accept: {from: 2023}
+*> requires: [A.3-4]
 *> source-format: free
 *> portable: unverified
 *>---

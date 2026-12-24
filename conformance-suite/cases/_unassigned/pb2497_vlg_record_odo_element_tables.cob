@@ -2,6 +2,7 @@
 *> id: pb2497_vlg_record_odo_element_tables
 *> rules: []
 *> accept: [2014]
+*> requires: [2014-A.4.4]
 *> source-format: free
 *> portable: unverified
 *>---

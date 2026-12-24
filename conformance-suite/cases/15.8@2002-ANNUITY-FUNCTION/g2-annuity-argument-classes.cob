@@ -3,6 +3,7 @@
       *> rules: [2002-AR-15.8.2-1, 2002-AR-15.8.2-3, 2014-AR-15.9.2-3,
       *>    2014-FMT-15.9.1]
       *> accept: [2002, 2014]
+      *> requires: [2002-B.3-6, 2014-A.3-17, 2014-A.4.11]
       *> source-format: fixed
       *>---
        >>TURN EC-ARGUMENT-FUNCTION CHECKING ON

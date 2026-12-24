@@ -2,6 +2,7 @@
       *> id: pb1094_dynamic_length_structure_record_size
       *> rules: [GR-12.3.7.4-19]
       *> accept: [2014]
+      *> requires: [2014-A.4.4]
       *> source-format: fixed
       *> portable: unverified
       *>---

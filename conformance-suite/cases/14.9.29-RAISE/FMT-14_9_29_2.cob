@@ -2,6 +2,7 @@
       *> id: FMT-14_9_29_2
       *> rules: [FMT-14.9.29.2]
       *> accept: {from: 2023}
+      *> requires: [A.4.12]
       *> source-format: fixed
       *>---
       *> §2023:14.9.29.2 (RAISE statement). An output test: the program

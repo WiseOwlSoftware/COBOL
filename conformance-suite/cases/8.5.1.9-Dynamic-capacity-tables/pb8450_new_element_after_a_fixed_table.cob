@@ -2,6 +2,7 @@
       *> id: pb8450_new_element_after_a_fixed_table
       *> rules: [GR-8.5.1.9.5-p1, GR-8.5.1.11.3-p2]
       *> accept: {from: 2014}
+      *> requires: [A.4.4, A.4.5]
       *> source-format: fixed
       *> portable: unverified
       *>---

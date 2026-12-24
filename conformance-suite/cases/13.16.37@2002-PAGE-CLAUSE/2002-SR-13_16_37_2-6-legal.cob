@@ -2,6 +2,7 @@
       *> id: 2002-SR-13_16_37_2-6-legal
       *> rules: [2002-SR-13.16.37.2-6, 2014-SR-13.18.39.2-6]
       *> accept: [2002, 2014]
+      *> requires: [2014-A.4.10]
       *> source-format: fixed
       *>---
       *> §2002:13.16.37.2 SR6 (PAGE clause). An output test: the program

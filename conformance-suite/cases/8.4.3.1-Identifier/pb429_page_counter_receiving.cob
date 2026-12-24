@@ -5,6 +5,7 @@
       *>    2014-SR-8.4.2.1.2-12, 2014-SR-14.9.24.2-4,
       *>    2014-SR-8.4.2.15.2-1]
       *> accept: {from: 85}
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> ⛔ PAGE-COUNTER IS A LEGAL RECEIVING OPERAND, IN EVERY CONTEXT THAT ADMITS AN INTEGER DATA ITEM

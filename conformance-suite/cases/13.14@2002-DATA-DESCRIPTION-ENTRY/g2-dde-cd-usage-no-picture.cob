@@ -2,7 +2,7 @@
       *> id: g2-dde-cd-usage-no-picture
       *> rules: [2002-SR-13.14.2-8, 2002-SR-13.14.2-10]
       *> accept: [2002]
-      *> requires: [communication-facility-removed-2014]
+      *> requires: [2002-B.3-4, communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

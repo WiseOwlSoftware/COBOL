@@ -2,6 +2,7 @@
       *> id: 2002-SR-13_16_16_2-2
       *> rules: [2002-SR-13.16.16.2-2, 2014-SR-13.18.17.2-2]
       *> accept: [2002, 2014]
+      *> requires: [2014-A.4.13]
       *> source-format: fixed
       *>---
       *> §2002:13.16.16.2 SR2 (DEFAULT clause). An output test: the

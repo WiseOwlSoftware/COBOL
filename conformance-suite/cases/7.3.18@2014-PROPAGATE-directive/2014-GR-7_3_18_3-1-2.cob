@@ -5,6 +5,7 @@
       *>    2002-GR-7.2.17.3-3, FMT-7.3.21.2, 2002-FMT-7.2.17.1,
       *>    2014-FMT-7.3.18.1]
       *> accept: {from: 2002}
+      *> requires: [A.4.12]
       *> source-format: fixed
       *> portable: unverified
       *>---

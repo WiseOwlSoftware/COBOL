@@ -2,6 +2,7 @@
       *> id: GR-13_18_40_5-11
       *> rules: [GR-13.18.40.5-11]
       *> accept: {from: 2023}
+      *> requires: [A.4.9]
       *> source-format: fixed
       *>---
       *> §2023:13.18.40.5 GR11 (PICTURE clause). An output test: the

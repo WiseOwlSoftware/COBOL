@@ -2,6 +2,7 @@
       *> id: ec_validate_names_every_position
       *> rules: [DOC-A.4.14-10]
       *> accept: {from: 2023}
+      *> requires: [A.4.12, A.4.14]
       *> source-format: fixed
       *>---
       *> ISO/IEC 1989:2023 Annex A.4.14: the VALIDATE exception names.

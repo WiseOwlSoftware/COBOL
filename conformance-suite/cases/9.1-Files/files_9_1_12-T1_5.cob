@@ -2,6 +2,7 @@
       *> id: files_9_1_12-T1_5
       *> rules: [GR-9.1.13.1-p4]
       *> accept: {from: 2023}
+      *> requires: [A.3-32, A.4.7]
       *> source-format: fixed
       *>---
       *> §2023:9.1.12 (Files): an I-O status whose first digit is 5

@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: missing file description for FILE FILE-A", "cause": "gnucobol-nonconformance", "citation": "§2023:12.4.6.4.3 SR11"}
+{"verdict": "NOT APPLICABLE"}

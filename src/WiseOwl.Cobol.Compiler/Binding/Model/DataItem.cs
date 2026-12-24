@@ -290,6 +290,20 @@ public sealed class DataItem
     /// copy of a type member is not made ambiguous by the member's own declaration.</summary>
     public DataItem? ClonedFrom { get; set; }
 
+    /// <summary>The entry data-name-1 names, for the subject of a SAME AS clause whose description was copied
+    /// (<c>TypeExpansion.ExpandSameAs</c>); null for every other entry. The subject is a written entry with a name, a level-number
+    /// and a place of its own, and writes none of the description: "The effect of the SAME AS clause is as though the data
+    /// description identified by data-name-1 had been coded in place of the SAME AS clause" (ISO §2023:13.18.49.4 GR1).</summary>
+    public DataItem? SameAsSource { get; set; }
+
+    /// <summary>Whether every description clause this item carries was written in another entry of the program: a subordinate a
+    /// TYPE or SAME AS clause reproduced (<see cref="ClonedFrom"/>) or the subject of a SAME AS clause (<see cref="SameAsSource"/>).
+    /// A fault that lies in the clauses alone (a clause beside a PICTURE it does not admit, a missing PICTURE, a clause the
+    /// edition lacks) is the written entry's, which reports it once; a fault of PLACEMENT (the level, the section, the record
+    /// the item stands in) is this item's own. The subject of a TYPE clause is not one: it may write VALUE, BASED and PROPERTY
+    /// beside the clause (§2023:13.16.3 SR14).</summary>
+    public bool ClausesAreCopied => ClonedFrom is not null || SameAsSource is not null;
+
     /// <summary>The WRITTEN entry this item stands for: <see cref="ClonedFrom"/> followed to its end, or the item itself
     /// when it is no copy. Two TYPE / SAME AS expansions of one written entry share it — one definition reproduced
     /// twice, never two definitions (ISO §2023:8.4.2.2.1 SR4).</summary>

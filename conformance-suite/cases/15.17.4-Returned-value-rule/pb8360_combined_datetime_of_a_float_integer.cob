@@ -2,6 +2,7 @@
 *> id: pb8360_combined_datetime_of_a_float_integer
 *> rules: [RV-15.17.4-1, 2014-RV-15.16.3-1]
 *> accept: {from: 2014}
+*> requires: [A.3-22]
 *> source-format: free
 *>---
 *> kb/Work PB8360 - the value of COMBINED-DATETIME is that of argument-1 + (argument-2 / 100000) (§2023:15.17.4

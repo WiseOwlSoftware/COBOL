@@ -2,6 +2,7 @@
 *> id: pb480_universal_variable_length
 *> rules: [GR-14.9.23.4-7]
 *> accept: [2014]
+*> requires: [2014-A.4.3, 2014-A.4.11]
 *> source-format: free
 *> portable: unverified
 *>---

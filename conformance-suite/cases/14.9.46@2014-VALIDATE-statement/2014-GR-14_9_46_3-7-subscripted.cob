@@ -2,7 +2,7 @@
       *> id: 2014-GR-14_9_46_3-7-subscripted
       *> rules: [2014-GR-14.9.46.3-7]
       *> accept: [2014]
-      *> requires: [A.4.14]
+      *> requires: [2014-A.4.13]
       *> source-format: fixed
       *> portable: unverified
       *>---

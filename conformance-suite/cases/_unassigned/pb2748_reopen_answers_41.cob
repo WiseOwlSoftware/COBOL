@@ -2,6 +2,7 @@
       *> id: pb2748_reopen_answers_41
       *> rules: []
       *> accept: [2002]
+      *> requires: [2002-B.3-16, 2002-B.3-18, 2002-B.3-24]
       *> source-format: fixed
       *> portable: unverified
       *>---

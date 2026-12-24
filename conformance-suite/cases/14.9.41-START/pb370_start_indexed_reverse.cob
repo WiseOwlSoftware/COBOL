@@ -2,6 +2,7 @@
       *> id: pb370_start_indexed_reverse
       *> rules: [GR-14.9.41.4-17, DOC-A.3-39, 2014-GR-14.9.37.3-17]
       *> accept: {from: 2002}
+      *> requires: [A.3-39]
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.41.4 GR17 (INDEXED FILES). START behaves as if:

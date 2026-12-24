@@ -2,6 +2,7 @@
       *> id: GR-8_4_6_2_4-p1
       *> rules: [GR-8.4.6.2.4-p1]
       *> accept: {from: 2002}
+      *> requires: [A.3-40]
       *> source-format: fixed
       *>---
       *> §2023:8.4.6.2.4: a contained program reads by the record-key-name of

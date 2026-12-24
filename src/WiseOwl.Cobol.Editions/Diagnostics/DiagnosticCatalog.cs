@@ -260,7 +260,7 @@ public static class DiagnosticCatalog
         Rule1985: "§1985:IV.4.2.2.1");
     public static readonly DiagnosticDescriptor DigitCapacityOver18Pre2002 = new(
         "COBOL0802", "digit-capacity-over-18-pre-2002", DiagnosticSeverity.Error,
-        "A fixed-point item/literal exceeds the 18-digit COBOL-85 limit (19–31 need --std 2002+).", "ISO §2023:8.3.3.3.2",
+        "A fixed-point item/literal exceeds the 18-digit COBOL-85 limit (19–31 need --std 2002+).", "ISO §2023:13.18.40.3 SR14 · §2023:8.3.3.3.2",
         Rule1985: "§1985:VI.5.9.4 GR3a / §1985:VI.5.9.4 GR6a.1 / §1985:IV.4.2.2.2.2");
 
     // ── Compiler-directing facility band (emitted by the frontend directive processors). Registered by the
@@ -3365,11 +3365,13 @@ public static class DiagnosticCatalog
     // SpecialNameDeclaredTwice (COBOL4250). The id is retired, never reallocated.
     public static readonly DiagnosticDescriptor SetLocaleCategories = new(
         "COBOL1666", "set-locale-categories", DiagnosticSeverity.Error,
-        "The first operand of SET LOCALE (ISO §2023:14.9.39.2 format 11) is malformed: a category is specified more than "
+        "The locale categories of a SET statement are malformed. The first operand of SET LOCALE (ISO §2023:14.9.39.2 format 11): a category is specified more than "
         + "once (the category brace carries choice indicators — §2023:5.2.6.4: one or more of LC_ALL, LC_COLLATE, LC_CTYPE, "
         + "LC_MESSAGES, LC_MONETARY, LC_NUMERIC, LC_TIME, each at most once, in any order), a word that is not a locale "
         + "category appears in the list, or USER-DEFAULT is combined with a category (the outer brace is a plain "
-        + "alternation — categories OR USER-DEFAULT).", "ISO §2023:14.9.39.2 format 11 / §2023:5.2.6.4",
+        + "alternation — categories OR USER-DEFAULT). The TO phrase of SET pointer TO LOCALE (format 12), which saves a whole "
+        + "locale: a word other than LC_ALL or USER-DEFAULT follows LOCALE, or a second word does.",
+        "ISO §2023:14.9.39.2 format 11 / §2023:14.9.39.2 format 12 / §2023:5.2.6.4",
         No1985Rule: No1985Locale);
     public static readonly DiagnosticDescriptor SetLocaleUserDefaultSource = new(
         "COBOL1667", "set-locale-user-default-source", DiagnosticSeverity.Error,

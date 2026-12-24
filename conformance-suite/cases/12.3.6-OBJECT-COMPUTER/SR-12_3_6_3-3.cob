@@ -2,6 +2,7 @@
       *> id: SR-12_3_6_3-3
       *> rules: [SR-12.3.6.3-3]
       *> accept: {from: 2023}
+      *> requires: [A.4.9]
       *> source-format: fixed
       *>---
       *> §2023:12.3.6.3 SR3 (OBJECT-COMPUTER paragraph). An output test:

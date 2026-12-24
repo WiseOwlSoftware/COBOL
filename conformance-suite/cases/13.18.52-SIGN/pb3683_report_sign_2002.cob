@@ -9,10 +9,10 @@
 *>   logical record structure of that file is defined by the
 *>   implementor (§2002:13.3.4.3 GR4).
       *> kb/Work PB3683 - a SIGN clause in a REPORT GROUP description entry that COBOL-85 refused: one written WITHOUT
-      *> the SEPARATE CHARACTER phrase, and one written on a report group entry that is a GROUP. ISO/IEC 1989:2002
-      *> Annex F.2 item 123 introduces both: "SIGN clause in a report description entry. The SEPARATE phrase is no
+      *> the SEPARATE CHARACTER phrase, and one written on a report group entry that is a GROUP.
+      *> §2002:F.2 item 123 introduces both: "SIGN clause in a report description entry. The SEPARATE phrase is no
       *> longer required in a report description entry and the SIGN clause may be specified at the group level."
-      *> (post-ballot text v200112.txt line 44299; cite.py checks only the 2023 text). The 85 refusals are
+      *> The 85 refusals are
       *> conformance:negative/pb3683-report-sign-without-separate-85 and conformance:negative/pb3683-report-group-sign-85.
       *> SR1: "The SIGN clause may be specified only for: ... a numeric report group description entry whose picture
       *>   character-string contains the symbol 'S' ... an alphanumeric group item, national group item, or

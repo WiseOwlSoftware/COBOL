@@ -4,6 +4,7 @@
       *>    1985-GR-IX.2.3.4-6, 1985-SR-VIII.2.3.3-3,
       *>    1985-SR-IX.2.3.3-3, 1985-SR-XIII.2.3.3-3, 2014-DOC-A.1-145]
       *> accept: [85, 2014]
+      *> requires: [2014-A.4.10]
       *> source-format: fixed
       *>---
       *> kb/Work PB643 - RESERVE integer-1 AREAS on every organization:

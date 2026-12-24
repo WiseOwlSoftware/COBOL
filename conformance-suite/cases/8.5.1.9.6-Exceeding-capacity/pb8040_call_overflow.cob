@@ -2,6 +2,7 @@
 *> id: pb8040_call_overflow
 *> rules: [GR-8.5.1.9.6-1, 2014-GR-8.5.1.6.3.6-1, SR-14.9.4.3-5, SR-14.9.4.3-9, 2014-SR-14.9.4.2-5, 2014-SR-14.9.4.2-9]
 *> accept: {from: 2014}
+*> requires: [A.4.4, A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---

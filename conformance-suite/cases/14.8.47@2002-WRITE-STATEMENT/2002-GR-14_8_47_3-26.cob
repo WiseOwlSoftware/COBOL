@@ -2,6 +2,7 @@
       *> id: 2002-GR-14_8_47_3-26
       *> rules: [2002-GR-14.8.47.3-26, 2014-GR-14.9.47.3-27]
       *> accept: [2002, 2014]
+      *> requires: [2002-B.3-18, 2014-A.3-28]
       *> source-format: fixed
       *>---
       *> §2002:14.8.47.3 GR26 (WRITE statement). An output test: the

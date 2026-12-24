@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb756_alternate_record_key_spellings
-      *> rules: [FMT-12.4.5.6.2]
-      *> accept: [85, 2002]
+      *> rules: [FMT-12.4.5.6.2,
+      *>    2014-FMT-12.4.4.5.1]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB756 - the ALTERNATE RECORD KEY clause's printed spellings, which the tightening of

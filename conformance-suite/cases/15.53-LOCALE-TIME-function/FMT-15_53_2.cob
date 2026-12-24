@@ -3,6 +3,7 @@
       *> rules: [FMT-15.53.2, DOC-A.4.9-4, RV-15.53.1-p2,
       *>    RV-15.6-T21.47]
       *> accept: {from: 2023}
+      *> requires: [A.4.9]
       *> source-format: fixed
       *>---
       *> §2023:15.53.2 (LOCALE-TIME function). An output test: the

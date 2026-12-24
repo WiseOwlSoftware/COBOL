@@ -2,6 +2,7 @@
       *> id: GR-8_4_3_15_4-3
       *> rules: [GR-8.4.3.15.4-3, 2014-GR-8.4.2.15.3-3]
       *> accept: {from: 2014}
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §2023:8.4.3.15.4 GR3 (Report counters). An output test: the

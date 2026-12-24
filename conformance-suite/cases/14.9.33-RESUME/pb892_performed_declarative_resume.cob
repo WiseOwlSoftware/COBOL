@@ -2,6 +2,7 @@
 *> id: pb892_performed_declarative_resume
 *> rules: [GR-14.9.33.4-2, 2014-GR-14.9.31.3-2, 2014-DOC-A.4.11-1]
 *> accept: [2002, 2014]
+*> requires: [2014-A.4.11]
 *> source-format: free
 *>---
       *> kb/Work PB892 - RESUME in a declarative that a PERFORM in the

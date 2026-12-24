@@ -2,6 +2,7 @@
       *> id: g2_write_shared_extend_order_free
       *> rules: [2002-GR-14.8.47.3-18, 2014-GR-14.9.47.3-19]
       *> accept: [2002, 2014]
+      *> requires: [2002-B.3-18, 2002-B.3-24, 2002-B.3-28, 2014-A.3-28, 2014-A.4.6]
       *> source-format: fixed
       *>---
       *> §2002:14.8.47.3 GR18 - "If two or more file connectors for a

@@ -3,6 +3,7 @@
       *> rules: [2002-SR-13.16.22.2-1, 2014-SR-13.4.4.2-5,
       *>    2014-SR-13.18.24.2-1]
       *> accept: [2002, 2014]
+      *> requires: [2014-A.4.7]
       *> source-format: fixed
       *>---
       *> §2002:13.16.22.2 SR1 (FORMAT clause). An output test: the

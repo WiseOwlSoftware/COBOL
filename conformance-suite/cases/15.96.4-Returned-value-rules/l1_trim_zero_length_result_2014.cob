@@ -2,6 +2,7 @@
 *> id: l1_trim_zero_length_result_2014
 *> rules: [RV-15.96.4-4, 2014-RV-15.89.3-3, 2014-RV-15.89.3-4]
 *> accept: [2014]
+*> requires: [2014-A.4.4]
 *> source-format: free
 *> portable: unverified
 *>---

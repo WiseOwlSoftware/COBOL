@@ -2,6 +2,7 @@
 *> id: fmt_14_9_45_2_suppress_without_printing
 *> rules: [FMT-14.9.45.2, 2002-FMT-14.8.41.1]
 *> accept: {from: 2002}
+*> requires: [A.4.11]
 *> source-format: free
 *> portable: unverified
 *>---

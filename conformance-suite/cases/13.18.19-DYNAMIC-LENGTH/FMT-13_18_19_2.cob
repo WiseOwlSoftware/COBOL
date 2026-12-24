@@ -2,6 +2,7 @@
       *> id: FMT-13_18_19_2
       *> rules: [FMT-13.18.19.2, DOC-A.4.5-1]
       *> accept: {from: 2023}
+      *> requires: [A.4.5]
       *> source-format: fixed
       *>---
       *> §2023:13.18.19.2 (DYNAMIC LENGTH clause). An output test: the

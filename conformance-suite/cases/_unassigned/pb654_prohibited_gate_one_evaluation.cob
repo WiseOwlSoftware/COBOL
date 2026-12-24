@@ -2,6 +2,7 @@
 *> id: pb654_prohibited_gate_one_evaluation
 *> rules: []
 *> accept: [2014]
+*> requires: [2014-A.3-8]
 *> source-format: free
 *> portable: unverified
 *>---

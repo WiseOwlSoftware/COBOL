@@ -2,6 +2,7 @@
 *> id: occurs_dynamic_initialized_nested
 *> rules: [GR-13.18.38.4-18, 2014-GR-13.18.38.3-18]
 *> accept: {from: 2014}
+*> requires: [A.4.4]
 *> source-format: free
 *> portable: unverified
 *>---

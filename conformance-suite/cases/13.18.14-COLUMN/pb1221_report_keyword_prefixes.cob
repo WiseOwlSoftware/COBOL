@@ -8,6 +8,7 @@
       *>    2014-SR-13.18.35.2-2, 2014-SR-13.18.53.2-1,
       *>    2014-FMT-13.18.14.1, 2014-FMT-13.18.35.1]
       *> accept: [2002, 2014]
+      *> requires: [2014-A.4.10]
       *> source-format: fixed
       *>---
       *> kb/Work PB1221 - every keyword prefix the LINE, COLUMN and

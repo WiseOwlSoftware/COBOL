@@ -4,6 +4,7 @@
       *>    2002-GR-13.16.55.3-6, 2014-GR-13.18.57.3-5,
       *>    2014-GR-13.18.57.3-6, 2014-GR-14.9.45.3-8]
       *> accept: [2002, 2014]
+      *> requires: [2014-A.4.10]
       *> source-format: fixed
       *>---
       *> §2002:13.16.55.3 GR5 - "Report groups are printed only during

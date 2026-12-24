@@ -2,7 +2,7 @@
       *> id: 2014-GR-8_5_3-p7-one-unnamed-control
       *> rules: [2014-GR-8.5.3-p7]
       *> accept: [2014]
-      *> requires: [A.4.9]
+      *> requires: [2014-A.4.8]
       *> source-format: fixed
       *> portable: unverified
       *>---

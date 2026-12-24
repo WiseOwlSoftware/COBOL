@@ -2,6 +2,7 @@
       *> id: AR-15_85_3-1
       *> rules: [AR-15.85.3-1, RV-15.6-T21.79, 2014-AR-15.79.2-1]
       *> accept: {from: 2014}
+      *> requires: [A.3-25]
       *> source-format: fixed
       *>---
       *> §2023:15.85.3 AR1 (STANDARD-COMPARE function). An output test:

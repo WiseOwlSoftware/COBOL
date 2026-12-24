@@ -2,6 +2,7 @@
 *> id: rewrite_locked_record
 *> rules: [GR-14.9.35.4-11, 2002-GR-14.8.33.3-10]
 *> accept: {from: 2002}
+*> requires: [A.3-32, A.3-35, A.4.7]
 *> source-format: free
 *> portable: unverified
 *>---

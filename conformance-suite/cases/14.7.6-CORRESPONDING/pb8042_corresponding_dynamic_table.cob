@@ -2,6 +2,7 @@
 *> id: pb8042_corresponding_dynamic_table
 *> rules: [GR-14.7.6-p1, GR-14.7.6-p3, GR-14.9.25.4-11, GR-14.9.2.4-5, GR-14.9.44.4-5, 2014-GR-14.7.5-p1, 2014-GR-14.9.2.3-5, GR-8.5.1.9.3-p1, 2014-GR-8.5.1.6.3.2-p1, GR-8.5.1.9.2-p2, 2014-GR-8.5.1.6.3.1-p2]
 *> accept: {from: 2014}
+*> requires: [A.4.4, A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---

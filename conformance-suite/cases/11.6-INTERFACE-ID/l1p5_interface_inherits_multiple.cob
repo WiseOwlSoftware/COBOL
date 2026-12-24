@@ -3,6 +3,7 @@
       *> rules: [GR-11.6.4-2, 2002-GR-11.5.3-2, 2014-DOC-A.4.9-2,
       *>    2014-GR-11.6.3-2, 2014-GR-9.3.10-p1]
       *> accept: [2002, 2014]
+      *> requires: [2014-A.4.9]
       *> source-format: fixed
       *>---
       *> ISO §2023:11.6.4 GR2 — INHERITS names several interfaces and the

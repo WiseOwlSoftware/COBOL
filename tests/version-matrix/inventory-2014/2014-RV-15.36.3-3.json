@@ -3,6 +3,6 @@
  "rule-digest": "d5c63f9b1c4b",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#EmitFormatted",
- "test-ref": "conformance:cases/15.40.4-Returned-value-rules/l1_fdt_utc_adjust_vs_offset_direct",
+ "test-ref": "conformance:cases/15.40.4-Returned-value-rules/l1_fdt_utc_adjust_vs_offset_direct; conformance:cases/15.40-FORMATTED-DATETIME/pb4524_negative_offset_under_one_hour",
  "notes": "§2014:15.36.3 RV3. OFF lines show argument-3 unchanged in the time portion and argument-4 in the offset portion."
 }

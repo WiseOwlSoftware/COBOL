@@ -2,6 +2,7 @@
       *> id: GR-14_9_46_4-6
       *> rules: [GR-14.9.46.4-6, 2014-GR-14.9.42.3-6]
       *> accept: {from: 2014}
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §2023:14.9.46.4 GR6 (TERMINATE statement). An output test: the

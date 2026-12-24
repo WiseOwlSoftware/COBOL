@@ -3,6 +3,7 @@
       *> rules: [1985-GR-XIII.3.20.4-2, 1985-GR-XIII.3.20.4-3, 1985-GR-XIII.3.20.4-7,
       *>    2014-GR-13.18.57.3-6]
       *> accept: [85, 2014]
+      *> requires: [2014-A.4.10]
       *> source-format: fixed
       *>---
       *> §1985:XIII.3.20.4 GR2 - the report heading is processed once

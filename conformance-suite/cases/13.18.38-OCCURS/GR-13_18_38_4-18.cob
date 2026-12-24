@@ -3,6 +3,7 @@
       *> rules: [GR-13.18.38.4-18, GR-8.5.1.9.5-p1, SR-8.10-T2.12,
       *>    2014-GR-8.5.1.6.3.4-p1]
       *> accept: {from: 2014}
+      *> requires: [A.4.4]
       *> source-format: fixed
       *>---
       *> §2023:13.18.38.4 GR18 (OCCURS clause). An output test: the

@@ -2,6 +2,7 @@
       *> id: GR-12_4_5_12_4-2
       *> rules: [GR-12.4.5.12.4-2, GR-9.1.7.4-p4, DOC-A.3-40]
       *> accept: {from: 2023}
+      *> requires: [A.3-40]
       *> source-format: fixed
       *>---
       *> §2023:12.4.5.12.4 GR2 (RECORD KEY clause). An output test: the

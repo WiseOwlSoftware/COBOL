@@ -2,7 +2,7 @@
       *> id: 2002-SR-13_16_19_2-1
       *> rules: [2002-SR-13.16.19.2-1]
       *> accept: [2002]
-      *> requires: [A.4.2]
+      *> requires: [2002-B.3-1]
       *> source-format: fixed
       *>---
       *> §2002:13.16.19.2 SR1 (ERASE clause). An output test: the

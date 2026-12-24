@@ -2,6 +2,7 @@
       *> id: report_group_definition_order
       *> rules: [SR-13.8.5-p2]
       *> accept: {from: 2023}
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> ISO/IEC 1989:2023 §2023:13.8.5 p2 (SR-13.8.5-p2): "The report

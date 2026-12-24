@@ -2,6 +2,7 @@
       *> id: suite02-advancing-operand-sd-item-control
       *> rules: [2002-SR-13.3.5.2-4]
       *> accept: [2002]
+      *> requires: [2002-B.3-21]
       *> source-format: fixed
       *>---
       *> The control of suite02-advancing-operand-sd-item-flagged: the
