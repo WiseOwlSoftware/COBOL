@@ -310,7 +310,9 @@ public sealed class ProgramTable
     private static bool EndsRunUnitAbnormally(Exception e) => e is CobolFatalException or CobolImplementorFatalException || CodeLoadFaults.IsAnotherVersion(e);
 
     /// <summary>What the report of the ending <paramref name="e"/> says.</summary>
-    private static string EndingText(Exception e) => CodeLoadFaults.IsAnotherVersion(e)
+    private static string EndingText(Exception e) => e is BadImageFormatException
+        ? $"the file of a module that is deployed is damaged, so its code cannot be executed ({CodeLoadFaults.FaultText(e)})"
+        : CodeLoadFaults.IsAnotherVersion(e)
         ? $"a module that is deployed is not the one another module of the run unit was compiled with, so the code that names it cannot be executed ({CodeLoadFaults.FaultText(e)})"
         : e.Message;
 

@@ -2306,3 +2306,4 @@ static WiseOwl.Cobol.Runtime.CobolObject.Conforming<T>(object? reference) -> T!
 WiseOwl.Cobol.Runtime.MethodLinks
 static WiseOwl.Cobol.Runtime.MethodLinks.Lacks(System.Type! owner, int link, System.Exception! report) -> bool
 static WiseOwl.Cobol.Runtime.MethodLinks.Invoke(System.Type! links, int link, string! owner, string! method, string! name, System.Type? subclass, object?[]! args) -> object?
+static WiseOwl.Cobol.Runtime.MethodLinks.NotInClass(object! receiver, string! owner, string! method) -> System.Exception!

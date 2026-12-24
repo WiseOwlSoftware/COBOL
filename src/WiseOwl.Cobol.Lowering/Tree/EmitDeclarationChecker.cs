@@ -663,7 +663,7 @@ internal static class EmitDeclarationChecker
         }
 
         /// <summary>⛔ D21 (kb/Work PB7251 wave C1): an interface states a contract and a class does not. The slot of every method agrees with its type: an abstract one is an
-        /// interface's (public, instance, no body, no explicit interface), an interface's method is abstract, and only an interface's hides an inherited one; an interface holds no
+        /// interface's (public, instance, no explicit interface, and no body but one that throws, which answers where the class of the object has no such method), an interface's method is abstract, and only an interface's hides an inherited one; an interface holds no
         /// instance state (no instance field, property, auto-implemented property or constructor) and lists only interfaces the module declares or the runtime does; a class may list a module interface, and
         /// <see cref="Hierarchy"/> (D22) holds it to implement the members.</summary>
         private void Contract()
@@ -678,7 +678,7 @@ internal static class EmitDeclarationChecker
                 if (!abstractSlot) Report(m, At(m.Name), $"D21: the interface's method '{m.Name}' is not abstract");
                 if (m.IsStatic) Report(m, At(m.Name), $"D21: the interface's method '{m.Name}' is static");
                 if (m.Visibility != Visibility.Public) Report(m, At(m.Name), $"D21: the interface's method '{m.Name}' is {m.Visibility.ToString().ToLowerInvariant()}");
-                if (!m.Body.Statements.IsDefaultOrEmpty) Report(m, At(m.Name), $"D21: the abstract method '{m.Name}' has a body");
+                if (m.HasBody && m.Body.Statements is not [Throw]) Report(m, At(m.Name), $"D21: the abstract method '{m.Name}' has a body that does more than throw");
                 if (m.ExplicitInterface is not null) Report(m, At(m.Name), $"D21: the interface's method '{m.Name}' implements another interface's member");
                 if (m.IsReadOnly) Report(m, At(m.Name), $"D21: the interface's method '{m.Name}' is readonly");
             }

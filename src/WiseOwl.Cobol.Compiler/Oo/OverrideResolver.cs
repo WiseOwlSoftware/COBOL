@@ -50,7 +50,6 @@ internal static class OverrideResolver
             ScreenInheritedPropertyNames(sym, factory: false, edition);
             ScreenInheritedPropertyNames(sym, factory: true, edition);
         }
-        NameMethodSlots(table);
     }
 
     /// <summary>ISO §2023:13.18.42.3 SR4: "The data-name for the subject of the entry shall not be the same as a
@@ -207,9 +206,12 @@ internal static class OverrideResolver
     /// legality of the method it overrides or implements. Before this rule a class's OWN method was renamed alone,
     /// so an override of an inherited method spelled like the class was refused (COBOL4213, retired)
     /// and an implementation of a prototype spelled like the class failed in Roslyn (CS0535).</para>
-    /// <para>Run once every override is marked (<see cref="ResolveOverrides"/>), before any procedure binds an INVOKE
+    /// <para>⛔ THE NAME STATES WHAT THE PARAMETERS AND THE RETURNING ITEM ARE (<see cref="NamingConvention.DescribedMethodName"/>), so that a module compiled against another description does not reach the
+    /// method. The members of a slot conform to each other (§2023:11.7.3 SR9, §2023:9.3.11), and descriptions that conform have one digest (<see cref="MethodSignatureKey"/>), so the slot's
+    /// first method states it for all.</para>
+    /// <para>Run once every override is marked (<see cref="ResolveOverrides"/>) and every restricted pointer has its prototype, before any procedure binds an INVOKE
     /// (<c>OoBinder</c> reads <see cref="OoMethodSymbol.ClrName"/>).</para></summary>
-    private static void NameMethodSlots(OoClassTable table)
+    public static void NameMethodSlots(OoClassTable table)
     {
         var parent = new Dictionary<OoMethodSymbol, OoMethodSymbol>(ReferenceEqualityComparer.Instance);
         var enclosing = new Dictionary<OoMethodSymbol, string>(ReferenceEqualityComparer.Instance);
@@ -270,10 +272,12 @@ internal static class OverrideResolver
             var members = slot.ToList();
             // A method-name of BASE is the runtime's member in every class (a prototype of another fixed name is adapted), and a fixed name (a
             // standard method's, an imported method's) is a fact the slot takes, not one it may change.
-            string name = members.Select(OoStandardClasses.RuntimeMemberName).FirstOrDefault(n => n is not null)
-                ?? members.FirstOrDefault(m => m.HasFixedClrName)?.ClrName
-                ?? members.First(m => m.OverrideOf is null).ClrName;
+            string? fixedName = members.Select(OoStandardClasses.RuntimeMemberName).FirstOrDefault(n => n is not null)
+                ?? members.FirstOrDefault(m => m.HasFixedClrName)?.ClrName;
+            var described = fixedName is null ? members.First(m => m.OverrideOf is null) : null;
+            string name = fixedName ?? described!.ClrName;
             if (members.Any(m => enclosing[m] == name && !m.HasFixedClrName)) name = NamingConvention.ClassNamedMethodName(name);
+            if (described is { Binding: { } binding }) name = NamingConvention.DescribedMethodName(name, MethodSignatureKey.Digest(binding));
             foreach (var m in members)
                 if (!m.HasFixedClrName) m.ClrName = name;
         }

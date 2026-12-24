@@ -39,6 +39,12 @@ internal static class ModuleStandIns
         lock (Gate) return Loaded.FirstOrDefault(s => s.Assembly == assembly).Problem;
     }
 
+    /// <summary>The number of the stand-in that <paramref name="assembly"/> is, or null for an assembly that stands in for none.</summary>
+    public static int? IdOf(Assembly assembly)
+    {
+        lock (Gate) return Loaded.FindIndex(s => s.Assembly == assembly) is >= 0 and var id ? id : null;
+    }
+
     /// <summary>What is wrong with the module of the stand-in <paramref name="id"/>.</summary>
     public static string NotAvailable(int id)
     {
@@ -49,15 +55,11 @@ internal static class ModuleStandIns
     /// stand-in lacks something only when <paramref name="requirer"/> was in no place the runtime looks when it was made.</summary>
     public static string? Refusal(int id, Assembly requirer)
     {
-        lock (Gate)
-        {
-            using var modules = new DeployedModules();
-            return Serves(id, requirer, modules) ? null : Unserved(id);
-        }
+        lock (Gate) return Serves(id, requirer) ? null : Unserved(id);
     }
 
-    private static bool Serves(int id, Assembly requirer, DeployedModules modules) =>
-        DeployedModules.Of(requirer) is not { } module || Loaded[id].StandIn.Read(module, modules.Find);
+    private static bool Serves(int id, Assembly requirer) =>
+        DeployedModules.Of(requirer) is not { } module || Loaded[id].StandIn.Read(module);
 
     private static string Unserved(int id) => $"{Loaded[id].Problem}, and this module was deployed after the process had begun without it";
 
@@ -89,7 +91,7 @@ internal static class ModuleStandIns
                 if (context.Assemblies.Any(a => AssemblyName.ReferenceMatchesDefinition(a.GetName(), name)))   // another module of the walk names it too, or another run unit met it at the same time
                 {
                     int known = Loaded.FindIndex(s => s.StandIn.Name.FullName == name.FullName);
-                    if (known >= 0 && !Serves(known, requirer, modules)) return Unserved(known);
+                    if (known >= 0 && !Serves(known, requirer)) return Unserved(known);
                     continue;
                 }
                 // An application whose CLR does not look at the file (SiblingAssemblies) is answered as one whose CLR does.
@@ -119,7 +121,7 @@ internal static class ModuleStandIns
     {
         var standIn = new ModuleStandIn(Loaded.Count, name);
         // Every module's needs, not those of the module that met it alone: an assembly is bound once, and a module loaded later must find in it what it names.
-        foreach (var module in modules.All) standIn.Read(module, modules.Find);
+        foreach (var module in modules.All) standIn.Read(module);
         var assembly = context.LoadFromStream(standIn.Image());
         Loaded.Add((standIn, assembly, problem));
         return assembly;

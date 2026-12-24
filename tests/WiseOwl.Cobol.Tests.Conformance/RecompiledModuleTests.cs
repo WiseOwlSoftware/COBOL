@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// </summary>
 public sealed class RecompiledModuleTests
 {
-    private static string Class(string name, string inherits, string repository, string factory, string objectHalf, string implements = "", string final = "", string data = "") => $"""
+    internal static string Class(string name, string inherits, string repository, string factory, string objectHalf, string implements = "", string final = "", string data = "") => $"""
         IDENTIFICATION DIVISION.
         CLASS-ID. {name}{final} INHERITS FROM {inherits}.
         ENVIRONMENT DIVISION.
@@ -46,7 +46,7 @@ public sealed class RecompiledModuleTests
 
         """;
 
-    private static string Method(string name, string statements, string attributes = "") => $"""
+    internal static string Method(string name, string statements, string attributes = "") => $"""
         METHOD-ID. {name}{attributes}.
         PROCEDURE DIVISION.
             {statements}
@@ -80,10 +80,10 @@ public sealed class RecompiledModuleTests
 
     private static string C(bool implements) => Class("C", "BASE", implements ? "CLASS BASE INTERFACE I" : "CLASS BASE", "", Method("SHOW", "DISPLAY \"C\"."), implements ? " IMPLEMENTS I." : "");
 
-    private const string Program = "P8495C";
+    internal const string Program = "P8495C";
 
     /// <summary>A program whose USE procedure names the condition and resumes with the next statement, after the definitions <paramref name="own"/> of its own module.</summary>
-    private static string Client(string repository, string data, string procedure, string own = "") => $"""
+    internal static string Client(string repository, string data, string procedure, string own = "") => $"""
         >>TURN EC-OO CHECKING ON
         {own}
         IDENTIFICATION DIVISION.
@@ -289,6 +289,29 @@ public sealed class RecompiledModuleTests
             """).Replace("END DECLARATIVES.", "OBJ SECTION.\n    USE AFTER EXCEPTION OBJECT K.\nOBJ-P.\n    DISPLAY \"RAISED\".\n    RESUME AT NEXT STATEMENT.\nEND DECLARATIVES."),
             "RAISED|END 0001", [("P8495K", Damaged)], "EC-OO-METHOD|END 0001"),
 
+        // T was compiled as a class that inherits from K, and an invocation finds the method in the class of the object or above it (§2023:9.3.6).
+        ["the superclass of a class of the client's module no longer inherits from its superclass"] = new([("P8495K", ClassK), ("P8495S", ClassS)],
+            Client("CLASS K CLASS T", "01 X OBJECT REFERENCE T.\n01 Y OBJECT REFERENCE K.", """
+                INVOKE T "NEW" RETURNING X.
+                SET Y TO X.
+                INVOKE Y "SHOW".
+            """, Class("T", "S", "CLASS S", "", Method("OWN", "DISPLAY \"T\"."))), "K|S|END 0001", [("P8495S", S("BASE", "CLASS BASE", Method("SHOW", "DISPLAY \"S\".")))], "S|END 0001"),
+
+        // Nothing invokes the prototype that the class does not have.
+        ["the interface that a class implements has a method more"] = new([("P8495I", InterfaceI())], Client("CLASS C INTERFACE I", "01 X OBJECT REFERENCE C.\n01 Y OBJECT REFERENCE I.", """
+                INVOKE C "NEW" RETURNING X.
+                SET Y TO X.
+                INVOKE Y "SHOW".
+            """, C(true)), "C|END 0001", [("P8495I", InterfaceI("METHOD-ID. MORE.\nPROCEDURE DIVISION.\nEND METHOD MORE."))], "C|END 0001"),
+
+        ["the superclass has lost a method that is invoked and one that is not"] = new([("P8495K", K(show: Method("SHOW", "DISPLAY \"K\".") + Method("OTHERWAY", "DISPLAY \"O\"."))),
+                ("P8495S", S("K", "CLASS K", Method("OWN", "DISPLAY \"OWN\".")))], Client("CLASS S", "01 X OBJECT REFERENCE S.", """
+                INVOKE S "NEW" RETURNING X.
+                INVOKE X "OWN".
+                INVOKE X "SHOW".
+                INVOKE S "OWNNO" RETURNING A.
+            """), "OWN|K|END 0008", [("P8495K", K(Returning("NEXTNO", "MOVE 6 TO R."), Method("ANOTHER", "DISPLAY \"K\".")))], "OWN|EC-OO-METHOD|END 0008"),
+
         ["the class a called program names is damaged"] = new([("P8495K", ClassK), ("P8495P", """
             IDENTIFICATION DIVISION.
             PROGRAM-ID. P8495P.
@@ -332,14 +355,6 @@ public sealed class RecompiledModuleTests
                 INVOKE Y "SHOW".
             """), "C|END 0001", [("P8495D", C(false))], "START"), "the class 'C' of the deployed module 'P8495D' does not inherit from or implement 'I' of the module 'P8495I'"),
 
-        ["the superclass of a class of the client's module no longer inherits from its superclass"] = (new([("P8495K", ClassK), ("P8495S", ClassS)],
-            Client("CLASS K CLASS T", "01 X OBJECT REFERENCE T.\n01 Y OBJECT REFERENCE K.", """
-                INVOKE T "NEW" RETURNING X.
-                SET Y TO X.
-                INVOKE Y "SHOW".
-            """, Class("T", "S", "CLASS S", "", Method("OWN", "DISPLAY \"T\"."))), "K|S|END 0001", [("P8495S", S("BASE", "CLASS BASE", Method("SHOW", "DISPLAY \"S\".")))], ""),
-            "in type 'Cobol.P8495C."),
-
         // Nothing the client does rests on the interface, so its methods are executed.
         ["the class no longer inherits from the superclass"] = (new([("P8495K", ClassK), ("P8495S", ClassS)], Client("CLASS K CLASS S", "01 X OBJECT REFERENCE S.\n01 Y OBJECT REFERENCE K.", """
                 INVOKE S "NEW" RETURNING X.
@@ -364,13 +379,6 @@ public sealed class RecompiledModuleTests
                 INVOKE S "NEW" RETURNING X.
                 IF X = NULL DISPLAY "NULL" ELSE INVOKE X "SHOW" END-IF.
             """, ClassS), "K|S|END 0001", [("P8495K", K(show: Method("SHOW", "DISPLAY \"K\".", " IS FINAL")))], ""), "Cobol.P8495"),
-
-        ["the interface that a class of the client's module implements has a method more"] = (new([("P8495I", InterfaceI())], Client("CLASS C INTERFACE I",
-            "01 X OBJECT REFERENCE C.\n01 Y OBJECT REFERENCE I.", """
-                INVOKE C "NEW" RETURNING X.
-                SET Y TO X.
-                INVOKE Y "SHOW".
-            """, C(true)), "C|END 0001", [("P8495I", InterfaceI("METHOD-ID. MORE.\nPROCEDURE DIVISION.\nEND METHOD MORE."))], ""), "Cobol.P8495"),
     };
 
     private static string MovingTake(string text) => $"""
@@ -413,13 +421,13 @@ public sealed class RecompiledModuleTests
         return runs;
     }
 
-    private static (int exitCode, string stdout, string stderr) Run(string dir)
+    internal static (int exitCode, string stdout, string stderr) Run(string dir)
     {
         var (exit, stdout, stderr) = CutRunner.RunExit(Path.Combine(dir, Program + ".dll"), dir);
         return (exit, string.Join('|', stdout.ReplaceLineEndings("\n").TrimEnd('\n').Split('\n').Select(l => l.TrimEnd())), stderr);
     }
 
-    private static void Deploy(string dir, IEnumerable<(string Name, string Source)> modules, int edition, BackendId backend)
+    internal static void Deploy(string dir, IEnumerable<(string Name, string Source)> modules, int edition, BackendId backend)
     {
         foreach (var (name, source) in modules)
             if (source == Damaged) File.WriteAllText(Path.Combine(dir, name + ".dll"), "not an assembly");
@@ -458,6 +466,53 @@ public sealed class RecompiledModuleTests
             Assert.StartsWith("abnormal run-unit termination: ", stderr, StringComparison.Ordinal);
             Assert.Contains(reason, stderr, StringComparison.Ordinal);
             Assert.DoesNotContain("Unhandled exception", stderr, StringComparison.Ordinal);
+        }
+        finally { ScratchDirectory.Remove(dir); }
+    }
+
+    /// <summary>Whether a class can run is not a question of which program names its damaged or absent superclass first: the class is compiled whole and its superclass's stand-in was made for every
+    /// module there is. The second program names a class nothing had named when the stand-in was made.</summary>
+    [Theory]
+    [InlineData(BackendId.CSharp, true)]
+    [InlineData(BackendId.CSharp, false)]
+    [InlineData(BackendId.CilCecil, true)]
+    [InlineData(BackendId.CilCecil, false)]
+    [InlineData(BackendId.CilSrm, true)]
+    [InlineData(BackendId.CilSrm, false)]
+    public void ASubclassOfAClassThatIsNotAvailable_IsNamedInAnyOrder(BackendId backend, bool damaged)
+    {
+        static string Called(string id, string cls) => $"""
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. {id}.
+            ENVIRONMENT DIVISION.
+            CONFIGURATION SECTION.
+            REPOSITORY.
+                CLASS {cls}.
+            DATA DIVISION.
+            WORKING-STORAGE SECTION.
+            01 F OBJECT REFERENCE FACTORY OF {cls}.
+            01 O OBJECT REFERENCE {cls}.
+            01 A PIC 9(4).
+            PROCEDURE DIVISION.
+                IF F = NULL DISPLAY "{id}" END-IF.
+                IF F NOT = NULL INVOKE F "NEXTNO" RETURNING A END-IF.
+                IF O NOT = NULL INVOKE O "SHOW" END-IF.
+                GOBACK.
+            END PROGRAM {id}.
+            """;
+        string dir = ScratchDirectory.Create("recompiled-stand-in-order");
+        try
+        {
+            Deploy(dir, [("P8495K", ClassK), ("P8495S", ClassS), ("P8495P", Called("P8495P", "K")), ("P8495Q", Called("P8495Q", "S"))], 2023, backend);
+            foreach (string[] order in new string[][] { ["P8495P", "P8495Q", "P8495P"], ["P8495Q", "P8495P", "P8495Q"] })
+            {
+                Deploy(dir, [("P8495K", ClassK), (Program, Client("CLASS BASE", "", string.Join('\n', order.Select(p => $"    CALL \"{p}\" ON EXCEPTION DISPLAY \"NO {p}\" END-CALL."))))], 2023, backend);
+                string expected = $"START|{string.Join('|', order)}|END 0001";
+                Assert.Equal((0, expected, ""), Run(dir));
+                if (damaged) Deploy(dir, [("P8495K", Damaged)], 2023, backend);
+                else File.Delete(Path.Combine(dir, "P8495K.dll"));
+                Assert.Equal((0, expected, ""), Run(dir));
+            }
         }
         finally { ScratchDirectory.Remove(dir); }
     }
@@ -627,6 +682,36 @@ public sealed class RecompiledModuleTests
             Assert.StartsWith("START", stdout, StringComparison.Ordinal);
             Assert.DoesNotContain("END", stdout, StringComparison.Ordinal);
             Assert.Contains(reason, stderr, StringComparison.Ordinal);
+            Assert.DoesNotContain("Unhandled exception", stderr, StringComparison.Ordinal);
+        }
+        finally { ScratchDirectory.Remove(dir); }
+    }
+
+    /// <summary>A file whose headers can be read and whose code cannot is found out where the code is compiled: the run unit ends there, and the report says that the file is damaged
+    /// (docs/manual/separately-compiled-units.md).</summary>
+    [Fact]
+    public void AFileWithDamagedCode_EndsTheRunUnit_AndTheReasonSaysSo()
+    {
+        string dir = ScratchDirectory.Create("recompiled-damaged-code");
+        try
+        {
+            Deploy(dir, [("P8495K", ClassK), (Program, Client("CLASS K", "", "    INVOKE K \"NEXTNO\" RETURNING A."))], 2023, BackendId.CSharp);
+            string file = Path.Combine(dir, "P8495K.dll");
+            byte[] image = File.ReadAllBytes(file);
+            using (var pe = new System.Reflection.PortableExecutable.PEReader(new MemoryStream(image)))
+            {
+                var metadata = System.Reflection.Metadata.PEReaderExtensions.GetMetadataReader(pe);
+                foreach (var h in metadata.MethodDefinitions)
+                    if (metadata.GetMethodDefinition(h) is { RelativeVirtualAddress: > 0 and var rva } method && metadata.GetString(method.Name).StartsWith("NEXTNO", StringComparison.Ordinal))
+                    {
+                        var section = pe.PEHeaders.SectionHeaders[pe.PEHeaders.GetContainingSectionIndex(rva)];
+                        image.AsSpan(rva - section.VirtualAddress + section.PointerToRawData, 12).Fill(0xFF);   // the header of the body, and what it says of the length
+                    }
+            }
+            File.WriteAllBytes(file, image);
+            var (exit, stdout, stderr) = Run(dir);
+            Assert.Equal((1, "START"), (exit, stdout));
+            Assert.Contains("the file of a module that is deployed is damaged, so its code cannot be executed (BadImageFormatException", stderr, StringComparison.Ordinal);
             Assert.DoesNotContain("Unhandled exception", stderr, StringComparison.Ordinal);
         }
         finally { ScratchDirectory.Remove(dir); }

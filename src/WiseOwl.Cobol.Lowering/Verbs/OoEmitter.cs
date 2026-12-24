@@ -706,7 +706,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
             {
                 if (!seen.Add(m.RosterKey)) continue;
                 // METHOD-ID m of its owner (§2023:9.3.8.2.1): the signature of the method's own type, its return type that of the root of its override chain
-                members.Add(OoSignatureNodes.Abstract(b, m, m.OverriddenRoot, record: null, hides: hidden.Contains(m.RosterKey)));
+                members.Add(OoSignatureNodes.Slot(b, new ModuleType(name), sym.DisplayName, m, m.OverriddenRoot, record: null, hides: hidden.Contains(m.RosterKey)));
             }
             types.Add(b.Stamp(new TypeDecl(name, TypeDeclKind.Interface, Visibility.Public, [.. baseNames.Select(CarrierTypes.OfInterface)], members.ToImmutable(), [])));
         }
@@ -1390,7 +1390,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
                 .Select(a => RepositoryAttributeNodes.Node(b, a)));
         var members = ImmutableArray.CreateBuilder<EmitMember>();
         members.AddRange(new DataEmitter(Ctx).Emit());   // profiles + struct types only (LINKAGE roots are suppressed)
-        MethodDecl Prototype(OoMethodSymbol proto, MethodRecord? methodRecord, bool hides) => OoSignatureNodes.Abstract(b, proto, proto, methodRecord, hides);
+        MethodDecl Prototype(OoMethodSymbol proto, MethodRecord? methodRecord, bool hides) => OoSignatureNodes.Slot(b, new ModuleType(iface.ClrName), iface.DisplayName, proto, proto, methodRecord, hides);
         for (int i = 0; i < iface.Prototypes.Count; i++)
             members.Add(Prototype(iface.Prototypes[i], record?.Class!.Methods[i], hides: false));   // METHOD-ID (prototype, §2023:10.6.2 SR4f)
         // §2023:11.6.3 SR5: a name inherited from SEVERAL interfaces is ONE method of this interface (the prototype the
