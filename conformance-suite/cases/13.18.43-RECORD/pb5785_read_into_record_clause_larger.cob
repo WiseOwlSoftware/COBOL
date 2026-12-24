@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb5785_read_into_record_clause_larger
-      *> rules: [GR-13.18.43.4-6, GR-14.9.30.4-14, GR-9.1.13.2-3]
+      *> rules: [GR-13.18.43.4-6, GR-14.9.30.4-14, GR-9.1.13.2-3,
+      *>    1985-GR-VII.3.8.4-3]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

@@ -13,6 +13,8 @@
       *> [0,1)), but DISPLAY WS-A shows an unedited numeric item whose
       *> device form is the implementor's; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> The value of a numeric function is an approximation, so a sum
+      *> with one is stored ROUNDED.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. NUMFN.
        DATA DIVISION.
@@ -20,7 +22,8 @@
        01  WS-A   PIC 9(4).
        01  WS-E   PIC Z(3)9.
        PROCEDURE DIVISION.
-           COMPUTE WS-A = FUNCTION PRESENT-VALUE (0 100) + 1
+           COMPUTE WS-A ROUNDED =
+               FUNCTION PRESENT-VALUE (0 100) + 1
            MOVE WS-A TO WS-E
            DISPLAY WS-E
            COMPUTE WS-A = FUNCTION PI * 100
@@ -29,10 +32,12 @@
            COMPUTE WS-A = FUNCTION REM (11 4) * 10 + 1
            MOVE WS-A TO WS-E
            DISPLAY WS-E
-           COMPUTE WS-A = FUNCTION SIN (0) + 5
+           COMPUTE WS-A ROUNDED =
+               FUNCTION SIN (0) + 5
            MOVE WS-A TO WS-E
            DISPLAY WS-E
-           COMPUTE WS-A = FUNCTION NUMVAL ("12") + 1
+           COMPUTE WS-A ROUNDED =
+               FUNCTION NUMVAL ("12") + 1
            MOVE WS-A TO WS-E
            DISPLAY WS-E
            COMPUTE WS-A = FUNCTION RANDOM (1) * 0 + 7

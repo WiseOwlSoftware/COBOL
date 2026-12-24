@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "output: 13.18.43-RECORD", "cause": "gnucobol-nonconformance", "citation": "§1985:VII.3.8.4 GR3", "defects": ["PB8801"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 13.18.43-RECORD"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 13.18.43-RECORD"}}}

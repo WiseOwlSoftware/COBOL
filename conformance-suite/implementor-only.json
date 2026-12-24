@@ -903,6 +903,18 @@
       "argument": "SR4: \"When the mnemonic-name phrase is used, the name is identified with a particular feature specified by the implementor. The mnemonic-name is defined in the SPECIAL-NAMES paragraph\". The only way to define such a mnemonic-name is the SPECIAL-NAMES entry 'implementor-name IS mnemonic-name', and an implementor-name is a system-name: \"Rules for the formation of a system-name are defined by the implementor\" (§1985:IV.4.2.2.1.2), and which implementor-names exist and what feature each names is the implementor's. So every program that writes the phrase names an implementor-name (C01 in the existing test is WiseOwl's/IBM's, not the standard's): a compiler without that name rightly refuses even the compilation, and the run-time effect (the feature) is the implementor's too. No program text reaches the rule without an implementor's choice, at compile time or run time.",
       "refuted": "conformance-suite/implementor-only-refutations/pb7024.jsonl"
     },
+    "1985-GR-VI.5.13.4-10": {
+      "citation": "§1985:VI.5.13.4 GR10",
+      "quote": "Any rules for synchronization of the records of a data file, as this affects the synchronization of elementary items, will be specified by the implementor",
+      "argument": "The rule fixes no effect: it says only who states the rules, if there are any. Whether a file's records get slack, and so their size and content on the medium, are the implementor's (§1985:VI.5.13.4 GR8a). A program that writes and reads through one description shows READ and WRITE, and one that reads through a second description assumes a layout.",
+      "refuted": "conformance-suite/implementor-only-refutations/1985-sync-records.jsonl"
+    },
+    "1985-GR-VII.2.12.4-2": {
+      "citation": "§1985:VII.2.12.4 GR2",
+      "quote": "The implementor must provide at least one of the specified forms of the RERUN clause",
+      "argument": "Which of the seven forms exist, and the device name that some of them need, are the implementor's, so no RERUN clause must be accepted by every conforming implementation. A program cannot see a rerun point: the text gives no restart and no inquiry. A clause that breaks what the rule says of a form need not be diagnosed, since the results of violating a rule are undefined (§1985:I.1.6).",
+      "refuted": "conformance-suite/implementor-only-refutations/1985-rerun.jsonl"
+    },
     "1989-RV-A.2.46.3-3": {
       "citation": "§1989:A.2.46.3 RV3",
       "quote": "if provided in the listing of the source program and in the generated object code for the source program",
