@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.3-6, A.4.3]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.36.3 SR2: "This statement shall not be specified in the
       *> input or output procedure of a MERGE or SORT statement." After the
