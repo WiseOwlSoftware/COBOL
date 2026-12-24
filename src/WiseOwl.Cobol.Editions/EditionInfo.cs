@@ -241,6 +241,23 @@ public readonly partial record struct EditionInfo
     /// suite's citation net refuses it until it does. COBOL-85's and COBOL-2023's messages are never rewritten.</summary>
     public string CitingInForce(string message) => Year is 2002 or 2014 ? RuleChains.InForce(Year, message) : message;
 
+    /// <summary>Does every rule <paramref name="message"/> cites belong to another edition than the one in force? Such a message states no
+    /// violation of the edition in force; one that cites nothing makes no such claim. The 1989 and 1993 amendments of ANSI X3.23-1985
+    /// are COBOL-85's own text.</summary>
+    public bool CitesOnlyOtherEditions(string message)
+    {
+        bool cites = false;
+        for (int at = message.IndexOf('§'); at >= 0; at = message.IndexOf('§', at + 1))
+        {
+            if (at + 5 >= message.Length || message[at + 5] != ':' || !int.TryParse(message.AsSpan(at + 1, 4), System.Globalization.NumberStyles.None,
+                    System.Globalization.CultureInfo.InvariantCulture, out int edition))
+                continue;
+            if (Year < 2002 ? edition < 2002 : edition == Year) return false;
+            cites = true;
+        }
+        return cites;
+    }
+
     /// <summary>⛔ <see cref="Cite"/>'s edition choice over any citation-bearing value, written once: <paramref name="y1985"/> at COBOL-85,
     /// <paramref name="y2002"/> at COBOL-2002 (and at COBOL-2014 unless <paramref name="y2014"/> is given), <paramref name="y2014"/> at
     /// COBOL-2014, and <paramref name="later"/> (COBOL-2023's) wherever an edition gives none. A table of one edition's clause

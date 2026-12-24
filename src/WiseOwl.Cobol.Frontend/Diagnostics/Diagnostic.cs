@@ -29,6 +29,10 @@ public sealed record Diagnostic(
     /// is part of the record, never of its line: <see cref="Render"/> prints the code and the message alone.</summary>
     public EditionFlag? Flag { get; init; }
 
+    /// <summary>Is this the edition gate's refusal of a construct the targeted edition lacks or removed
+    /// (<see cref="Editions.ConstructRegistry.Check"/>), whatever code the construct's row gives it? Part of the record, never of its line.</summary>
+    public bool RefusedByGate { get; init; }
+
     /// <summary>The catalog descriptor this diagnostic was reported by, when its site reported it by one: the stable
     /// identity (<see cref="Editions.Diagnostics.DiagnosticDescriptor.Id"/>) and family key that <see cref="WarningSuppression"/> names
     /// beside the code, which several descriptors share. Null for a diagnostic reported by its code alone. Like <see cref="Flag"/>, part

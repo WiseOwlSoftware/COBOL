@@ -6,6 +6,8 @@ using WiseOwl.Cobol.Frontend.Common;
 using Diagnostic = WiseOwl.Cobol.Frontend.Diagnostics.Diagnostic;
 using DiagnosticSeverity = WiseOwl.Cobol.Editions.Diagnostics.DiagnosticSeverity;
 using WarningSuppression = WiseOwl.Cobol.Frontend.Diagnostics.WarningSuppression;
+using WiseOwl.Cobol.Frontend.Parsing;
+using Core = WiseOwl.Cobol.Frontend.Parsing.CobolParserCore;
 using WiseOwl.Cobol.Runtime;
 
 using WiseOwl.Cobol.Compiler.Binding.Model;
@@ -541,6 +543,54 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
         }
     }
 
+    /// <summary>⛔ THE EDITION GATE'S MESSAGE STANDS ALONE (kb/Work PB9203). A construct the targeted edition lacks is refused by its gate
+    /// (<see cref="Diagnostic.RefusedByGate"/>), and the syntax rules of that construct are the rules of the
+    /// editions that have it, so a report that cites only such rules (<see cref="EditionInfo.CitesOnlyOtherEditions"/>) inside the
+    /// same entry or statement states no violation at the targeted edition: it is withdrawn. The binder binds the construct as the edition
+    /// that has it does, whichever verb or clause it belongs to, so the rule is applied here once, when every report of the group is made, and
+    /// never at the rules one by one. A gate that only warns (a removed construct under <c>--permissive</c>) refuses nothing: the
+    /// construct keeps the semantics and the rules it had, and a report of one stands.</summary>
+    /// <param name="texts">The trees of the group's texts, whose entries and statements the reports stand in.</param>
+    internal void WithdrawReportsBehindAGate(IReadOnlyList<Antlr4.Runtime.Tree.IParseTree> texts)
+    {
+        List<int> gates = [.. _records.Where(r => r.RefusedByGate).Select(LineOf)];
+        if (gates.Count == 0) return;
+        var behind = _records.Where(r => r.IsError && !r.RefusedByGate && r.Code != EditionCodes.ReservedWord && Edition.CitesOnlyOtherEditions(r.Message)).ToList();
+        if (behind.Count == 0) return;
+        var units = new List<(int First, int Last)>();
+        foreach (var text in texts) EntriesAndStatements(text, units);
+        foreach (var report in behind)
+        {
+            int line = LineOf(report);
+            (int First, int Last) around = (line, line);
+            int size = int.MaxValue;
+            foreach (var unit in units)
+                if (unit.First <= line && line <= unit.Last && unit.Last - unit.First < size)
+                    (around, size) = (unit, unit.Last - unit.First);
+            if (!gates.Exists(gate => around.First <= gate && gate <= around.Last)) continue;
+            _records.RemoveAt(_records.FindIndex(r => ReferenceEquals(r, report)));
+            _errorCount--;
+        }
+
+        static int LineOf(Diagnostic record) => record.Location is { } at ? at.ResultantLine > 0 ? at.ResultantLine : at.Line + 1 : 0;
+    }
+
+    /// <summary>The resultant lines of each statement of <paramref name="text"/>, and of each entry, paragraph or sentence that ends at a
+    /// separator period, added to <paramref name="units"/>.</summary>
+    private static void EntriesAndStatements(Antlr4.Runtime.Tree.IParseTree text, List<(int First, int Last)> units)
+    {
+        var pending = new Stack<Antlr4.Runtime.Tree.IParseTree>();
+        pending.Push(text);
+        while (pending.TryPop(out var node))
+        {
+            if (node is not Antlr4.Runtime.ParserRuleContext { ChildCount: > 0 } rule) continue;
+            if (rule is { Start: { } first, Stop: { } last }
+                && (rule is Core.StatementContext || rule.GetChild(rule.ChildCount - 1) is Antlr4.Runtime.Tree.ITerminalNode { Symbol.Type: CobolLexer.DOT }))
+                units.Add((first.Line, last.Line));
+            for (int i = 0; i < rule.ChildCount; i++) pending.Push(rule.GetChild(i));
+        }
+    }
+
     /// <summary>The depth of open <see cref="Muted"/> scopes: while it is above zero no diagnostic is recorded.</summary>
     private int _muted;
 
@@ -706,7 +756,9 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     {
         switch (d.Severity)
         {
-            case DiagnosticSeverity.Error: Error(d.Code, d.Message, d.Flag); break;
+            case DiagnosticSeverity.Error:
+                AddError(Record(DiagnosticSeverity.Error, d.Code, d.Message, d.Flag) with { RefusedByGate = ConstructRegistry.Find(d.ConstructId) is not null });
+                break;
             case DiagnosticSeverity.Warning: AddWarningOnce(Record(DiagnosticSeverity.Warning, d.Code, d.Message, d.Flag)); break;
             default:
                 // The binder's records have the two failing / non-failing channels only; EditionSeverityPolicy produces no
