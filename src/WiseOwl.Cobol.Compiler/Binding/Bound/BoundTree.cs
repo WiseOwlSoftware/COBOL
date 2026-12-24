@@ -1268,13 +1268,14 @@ public sealed record BoundUserClassCondition(BoundOperand Operand, string Member
 /// deliberate, not vacuous: the SET is total even though the SEQUENCE is remapped).</summary>
 public sealed record BoundCodedSetClassCondition(BoundOperand Operand, string Kind, bool Negated) : BoundCondition;
 
-/// <summary>Stage one of a VALIDATE statement for an EDITED item (ISO §2023:14.9.50.4 GR6 a: "checked for compatibility with the PICTURE, SIGN,
-/// and USAGE clauses"): true when the content of <paramref name="Operand"/>, an alphanumeric-edited, national-edited or numeric-edited item, is one
-/// its PICTURE admits. §2023:13.18.40.4 GR15 says what each symbol's character position "will be checked to contain" (an insertion symbol its
+/// <summary>Stage one of a VALIDATE statement for an item whose PICTURE asks something of single character positions: an edited item, and an
+/// alphanumeric one with an 'A' or a '9' among its symbols (<c>PIC A9XX</c>, §2023:13.18.40.4 GR14 NOTE 1) (ISO §2023:14.9.50.4 GR6 a: "checked for compatibility with the PICTURE, SIGN,
+/// and USAGE clauses"): true when the content of <paramref name="Operand"/> is one its PICTURE admits. §2023:13.18.40.4 GR15 says what each symbol's character position "will be checked to contain" (an insertion symbol its
 /// character, 'A' an alphabetic character, '9' a digit, a suppression or floating symbol what editing leaves there), which for a numeric-edited
 /// picture is the content being a possible result of editing (the test §2023:14.6.13.2 GR4 makes of a de-editing sender); a format-2 picture is
-/// checked under the locale current at the check (GR19). No COBOL condition spells it: the VALIDATE binder alone binds it.</summary>
-public sealed record BoundPictureConformance(BoundFieldOperand Operand) : BoundCondition;
+/// checked under the locale current at the check (GR19). <paramref name="Positions"/> is the character-string whose symbols are asked one position
+/// at a time, for the categories without zero suppression and floating insertion; null for a numeric-edited item. No COBOL condition spells it: the VALIDATE binder alone binds it.</summary>
+public sealed record BoundPictureConformance(BoundFieldOperand Operand, string? Positions) : BoundCondition;
 
 /// <summary>A condition the binder could not resolve — the backend emits a loud runtime guard (§1.4).</summary>
 public sealed record BoundConditionError : BoundCondition, IBoundErrorNode<BoundConditionError>

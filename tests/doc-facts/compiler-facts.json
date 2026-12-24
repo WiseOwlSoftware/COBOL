@@ -400,6 +400,11 @@
       "changedIn": 2002
     },
     {
+      "id": "relative-group-leaves-saved-next-group-in-place",
+      "vcrRow": "7.160",
+      "changedIn": 2002
+    },
+    {
       "id": "relative-read-previous-after-open-compares-fpi",
       "vcrRow": "7.123",
       "changedIn": 2023
