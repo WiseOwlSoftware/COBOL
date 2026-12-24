@@ -495,8 +495,9 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   `SUITE-OTHER-LC-` placeholder and shows first that the two results differ, which is what the adapter promises of it. No edition
   requires two locales that differ in a category, so a compiler that has none leaves that name out (GnuCOBOL's `C` and `C.UTF-8`). Before a compile, both runners stage the test's source with every whole word of
   its program text that is a placeholder (case ignored; never part of a longer word, a literal, a comment line or a floating
-  comment) replaced by the adapter's name: `run.py`'s `stage` through `implementor_names.substitute`, on the bytes read as
-  Latin-1 so no other byte changes, and `ConformanceSuiteRunner`'s `Stage` through `SuiteImplementorNames.Substitute`. The fixed form's
+  comment) replaced by the adapter's name: `run.py`'s `stage` through `implementor_names.staged`, on the bytes read as
+  Latin-1 so no other byte changes, and `ConformanceSuiteRunner`'s `Stage` through `SuiteSource` (`tests/_shared`), which substitutes the same way (`SuiteImplementorNames`).
+  Whatever else compiles or parses a test's program reads it through one of the two: a C# test through `SuiteSource`, a script (`run_probe.py`, `lineage_reads.py`) through `staged`. The fixed form's
   sequence number area, indicator area and the columns past 72 are kept, and a name that would carry program text past
   column 72 is the harness's refusal (NO VERDICT), never a moved margin; a declared name that is the placeholder stages the
   bytes unchanged, as WiseOwl's and GnuCOBOL's adapters do for `SUITE-COMPUTER`. The rule exists in the two languages by nature, both reading one fixture (`harness/implementor-names-fixture.json`). A library text is copied as it is, so a placeholder is
