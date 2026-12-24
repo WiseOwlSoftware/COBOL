@@ -4,8 +4,9 @@
       *>    2002-RV-15.41.3-1, 2002-RV-15.41.3-2,
       *>    2002-RV-15.41.3-3, 2014-FMT-15.48.1,
       *>    2014-AR-15.48.2-3, 2014-RV-15.48.3-1,
-      *>    2014-RV-15.48.3-2, 2014-RV-15.48.3-3]
-      *> accept: [2002, 2014]
+      *>    2014-RV-15.48.3-2, 2014-RV-15.48.3-3,
+      *>    RV-15.52.4-2, RV-15.52.4-3]
+      *> accept: {from: 2002}
       *> requires: [A.3-46, A.4.9, A.4.12]
       *> source-format: fixed
       *>---
@@ -37,6 +38,8 @@
       *>   promises, so the two values have two lengths.
       *> Fails if the text leaves out the year, the month or the day,
       *> or if every value has one length, padded with spaces.
+      *> §2023:15.52.4 RV2 and RV3 are RV2 and RV3 of 2002 in the same
+      *> words.
        >>TURN EC-LOCALE-MISSING CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. LDATEALL.
