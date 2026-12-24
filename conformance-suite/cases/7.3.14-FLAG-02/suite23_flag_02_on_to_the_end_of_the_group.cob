@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: suite23_flag_02_on_to_the_end_of_the_group
-      *> rules: [GR-7.3.14.4-2]
+      *> rules: [GR-7.3.14.4-2, GR-7.3.14.4-3]
       *> accept: {from: 2023}
+      *> flag: {kind: directive, at: {from: 2023}}
+      *> control: suite23_flag_02_on_to_the_end_of_the_group_control
       *> source-format: fixed
       *>---
       *> §2023:7.3.14.4 GR2: "If ON is explicitly or implicitly
@@ -19,6 +21,12 @@
       *> at work and the warning is judged beside it.
       *> Fails if the option ends with the program that has the
       *> directive, or if OFF for another option turns it off.
+      *> The marked line is flagged. The control,
+      *> suite23_flag_02_on_to_the_end_of_the_group_control, is the
+      *> same program with OFF for the option itself in place of the
+      *> other option: its marked line draws no flag. Fails if the
+      *> compiler reports no diagnostic at the marked line that it does
+      *> not report for the control.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S23F02ON.
        PROCEDURE DIVISION.
@@ -38,7 +46,7 @@
        MAIN-P.
            MOVE "AB" TO A
            DISPLAY "[" A "]"
-           MOVE A TO A
+<<         MOVE A TO A
            DISPLAY "SECOND"
            GOBACK.
        END PROGRAM S23F02O2.

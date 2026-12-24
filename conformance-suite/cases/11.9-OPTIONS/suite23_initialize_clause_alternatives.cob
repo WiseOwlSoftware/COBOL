@@ -2,17 +2,17 @@
 *> id: suite23_initialize_clause_alternatives
 *> rules: [FMT-11.9.10.2]
 *> accept: {from: 2023}
-*> requires: [A.3-15]
 *> source-format: free
 *>---
 *> §2023:11.9.10.2, the general format: "INITIALIZE", then ALL or one or more of LOCAL-STORAGE, SCREEN and WORKING-STORAGE in any
 *> order (§2023:5.2.6.4), "SECTION TO", then one of BINARY ZEROES, HIGH-VALUES, literal-1, LOW-VALUES and SPACES.
-*> Five programs take the five fill specifications; ALL, each section-name alone, and the names in two orders are written.
+*> Five programs take the five fill specifications; ALL, LOCAL-STORAGE and WORKING-STORAGE alone, and the two in both orders
+*> are written.
 *> SECTION and TO are optional words, written once and omitted once. Each program has one item without a VALUE clause in its
 *> working-storage and one in its local-storage; a program that receives both by reference compares them with the fill
 *> character (§2023:11.9.10.4 GR1 to GR5). Where the clause names one of the two sections only, the other item is not
 *> initialized by it, so it is not passed.
-*> The name SCREEN has its effect on a screen section, which this program does not have; ALL covers it.
+*> suite23_initialize_clause_screen writes SCREEN, a word of the optional screen facility.
 *> Fails if an alternative or an order of the names is refused, if a section that is named has another content, or if the
 *> fill character is another one.
 IDENTIFICATION DIVISION.

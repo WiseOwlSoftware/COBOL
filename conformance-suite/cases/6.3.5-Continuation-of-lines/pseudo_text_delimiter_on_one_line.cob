@@ -1,0 +1,19 @@
+      *>--- conformance-case
+      *> id: pseudo_text_delimiter_on_one_line
+      *> rules: [SR-6.3.5-p6, 2014-SR-7.2.1.3-p2, 2014-SR-6.3.4-p7]
+      *> accept: {from: 2002}
+      *> source-format: fixed
+      *>---
+      *> §2023:6.3.5: the two characters of each pseudo-text delimiter
+      *> stand on one line.
+      *> The control of pseudo-text-delimiter-on-two-lines.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PSEUDO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       REPLACE ==XX1== BY ==ABC==.
+       01 XX1 PIC X VALUE "Q".
+       PROCEDURE DIVISION.
+       MAIN-P.
+           DISPLAY ABC.
+           STOP RUN.

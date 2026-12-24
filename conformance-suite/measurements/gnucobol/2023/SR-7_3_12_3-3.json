@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected Variable, expecting end of line", "cause": "gnucobol-nonconformance", "citation": "§2023:7.3.8.2 SR1d", "defects": ["PB8725"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: syntax error, unexpected Variable, expecting end of line"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "compile: syntax error, unexpected Variable, expecting end of line"}}}
+{"verdict": "PASS"}

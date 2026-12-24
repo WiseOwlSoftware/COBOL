@@ -8,6 +8,8 @@
       *> requires: [A.3-32, A.3-35, A.4.7]
       *> source-format: fixed
       *>---
+      *> Each file has one record in a block: a record can be locked
+      *> because it is in the block of a locked one (§2002:9.1.15, NOTE).
       *> ISO §2023:14.9.35.4 GR12 — REWRITE record-lock release/set rules
       *> (single locking a) 1. and a) 2., multiple locking b), c)).
       *> "12) If record locks are in effect, the following actions take
@@ -111,13 +113,13 @@
                LOCK MODE IS MANUAL.
        DATA DIVISION.
        FILE SECTION.
-       FD S-FILE.
+       FD S-FILE BLOCK CONTAINS 1 RECORDS.
        01 S-REC PIC X(10).
-       FD P-FILE.
+       FD P-FILE BLOCK CONTAINS 1 RECORDS.
        01 P-REC PIC X(10).
-       FD M-FILE.
+       FD M-FILE BLOCK CONTAINS 1 RECORDS.
        01 M-REC PIC X(10).
-       FD Q-FILE.
+       FD Q-FILE BLOCK CONTAINS 1 RECORDS.
        01 Q-REC PIC X(10).
        WORKING-STORAGE SECTION.
        01 S-ST  PIC XX.

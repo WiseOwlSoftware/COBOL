@@ -2,8 +2,9 @@
       *> id: suite14-move-alphanumeric-to-typed-group
       *> rules: [2002-SR-14.8.24.2-8, 2014-SR-14.9.24.2-10,
       *>    SR-14.9.25.3-10, 2002-SR-14.8.24.2-2, 2014-SR-14.9.24.2-2,
-      *>    SR-14.9.25.3-2]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>    SR-14.9.25.3-2, GR-8.5.3.1-p3]
+      *> flag: {kind: syntax, at: {from: 2002}, why: "The MOVE
+      *>    violates syntax rule 2 of the statement"}
       *> control: suite14_move_table_type_control
       *> source-format: fixed
       *>---
@@ -14,6 +15,8 @@
       *> Row Alphanumeric, column Type-name: No. The receiver is a
       *> strongly-typed group item, and §2014:14.9.24.2 SR2 asks that
       *> identifier-1 "be described as a group item of the same type".
+      *> T-RCV is strongly typed by its TYPE clause (§2023:8.5.3.1):
+      *> its type declaration has the STRONG phrase.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. WCC50011.
        DATA DIVISION.

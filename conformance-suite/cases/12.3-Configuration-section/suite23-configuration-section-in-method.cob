@@ -4,7 +4,6 @@
 *> flag: {kind: syntax, at: {from: 2023}, why: "Syntax rule 2 of the configuration section"}
 *> control: SR-12_3_3-2
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:12.3.3 SR2: "The configuration section shall not be specified in a method definition."
 *> The method of the control has the section header in its environment division. No paragraph follows it, and each

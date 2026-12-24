@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-34, A.3-41]
 *> source-format: free
-*> portable: unverified
 *>---
       *> §2023:14.9.51.4 GR35: "The comparison used for ensuring uniqueness, for ordering records, or for suppressing records in the
       *> physical file is based on the collating sequence for the file according to the rules for a relation condition."

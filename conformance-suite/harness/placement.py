@@ -234,7 +234,7 @@ def twin_misses(case: object, found: Standing, by_id: Mapping[str, object], root
         twin = by_id.get(twin_id)
         if twin is None or not same_program(case, twin):
             continue
-        if twin.flag is not None and newer in twin.flag.at:
+        if twin.flag is not None and newer in twin.flag.refused_at:
             out.append(f"classed unchanged, yet its twin {twin_id} is flagged at {newer}: a variant it writes reaches it")
         elif newer in twin.accept and outputs(twin, newer) != outputs(case, older):
             out.append(f"classed unchanged, yet its twin {twin_id} expects another output at {newer}: a variant it observes reaches it")
@@ -370,7 +370,7 @@ def main(argv: list[str]) -> int:
         # The class rests on the rules alone, so only a test already cleared at the older edition is a candidate, and its run at the
         # newer edition is what keeps it there.
         result = [(c, standing_by_rule(c.rules, inputs.older, inputs.successors, edge, changes)) for c in reader.cases
-                  if edge.older in c.accept and c.cleared_at(edge.older) and not (c.flag is not None and edge.newer in c.flag.at)]
+                  if edge.older in c.accept and c.cleared_at(edge.older) and not (c.flag is not None and edge.newer in c.flag.refused_at)]
     both = sorted(c.test_id for c, s in result if across(c, s, edge, changes))
     if args.report:
         by_class = Counter(s.klass for _, s in result)

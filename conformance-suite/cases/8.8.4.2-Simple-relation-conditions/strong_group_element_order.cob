@@ -7,6 +7,8 @@
 *> requires: [A.3-22, A.3-23]
 *> source-format: free
 *>---
+      *> The program collating sequence is STANDARD-1, so the order of the
+      *> characters is not the implementor's.
       *> ISO 8.8.4.2.12 (kb/Work PB1469): two strongly-typed group items compare ELEMENT BY ELEMENT - "each
       *> elementary item of the first operand is compared with the corresponding elementary item of the second
       *> operand, in accordance with the rules for comparison of elementary items and in the order in which the
@@ -18,6 +20,13 @@
       *> algebraically), every signed-leaf ordering was refused COBOL0899, and P1 = P2 aborted the run unit.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. STRONG-GROUP-ELEMENT-ORDER.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. SUITE-COMPUTER
+           PROGRAM COLLATING SEQUENCE FOR ALPHANUMERIC IS ASCII-ORDER
+                                      FOR NATIONAL IS UCS-ORDER.
+       SPECIAL-NAMES. ALPHABET ASCII-ORDER IS STANDARD-1
+           ALPHABET UCS-ORDER FOR NATIONAL IS UCS-4.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 F-T TYPEDEF STRONG.

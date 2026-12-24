@@ -72,8 +72,7 @@ def _log(ctx, test_id: str) -> None:
 
 
 def _answer(ctx) -> Step | None:
-    source = ctx.placeholders["source"]
-    test_id = source[: source.rindex(".")]
+    test_id = ctx.subject
     _log(ctx, test_id)
     seen = _recording(ctx.placeholders["recording"]).get((test_id, ctx.operation))
     if seen is None:

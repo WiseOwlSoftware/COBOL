@@ -1002,18 +1002,6 @@
       "argument": "DISABLE OUTPUT deactivates the paths for the destinations named up to the DESTINATION COUNT. The deactivation shows only in later traffic to those destinations, which needs destinations defined to the MCS; an invalid count (status 30) is another rule's effect (table A.1), not this deactivation.",
       "refuted": "conformance-suite/implementor-only-refutations/2002-stage2-mcs.jsonl"
     },
-    "2014-GR-8.13-p3": {
-      "citation": "§2014:8.13",
-      "quote": "The implementor shall provide a mechanism that allows the user to specify whether to update the external repository when a compilation unit is compiled",
-      "argument": "The mechanism is outside the source text: the form of it is the implementor's, to be documented (§2014:A.1 item 59), and no statement or directive reaches it, so no program shows that it exists or what it does. repository_update_on and repository_update_off pin WiseOwl's option.",
-      "refuted": "conformance-suite/implementor-only-refutations/2014-stage2-r1.jsonl"
-    },
-    "2014-GR-8.8.1.5-p2": {
-      "citation": "§2014:13.18.60.3 GR12",
-      "quote": "The size and permitted range of values for these fields is defined by the implementor",
-      "argument": "The rule gives the conversion to the implementor in its own words. A value that a standard-decimal intermediate data item holds exactly would be converted without a choice, but no value is one that every item of these usages holds: 'The size and permitted range of values for these fields is defined by the implementor' (§2014:13.18.60.3 GR12), with no floor to the range. So no item has a known value whose conversion a program could show. The same ground stands for the range of a COMPUTATIONAL item in 1985-GR-VI.5.14.4-4.",
-      "refuted": "conformance-suite/implementor-only-refutations/2014-stage2-r1.jsonl"
-    },
     "2014-GR-9.1.12-9": {
       "citation": "§2014:9.1.12.9",
       "quote": "An implementor-defined condition exists. This condition shall not duplicate any condition specified by the I-O status values 00 through 61. The value of x is defined by the implementor",
@@ -1542,11 +1530,35 @@
       "argument": "The rule is about the stage of listing, and there may be no listing. The compiled program is the same for every stage.",
       "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
     },
+    "2002-GR-7.1.2.3-4": {
+      "citation": "§2002:7.2.15.2 GR1",
+      "quote": "Whether the compiler produces a source listing is implementor defined",
+      "argument": "The effect is which lines a listing has, which need not exist and which no program reads; that the text is copied is another rule.",
+      "refuted": "conformance-suite/implementor-only-refutations/refute-tests-a1-c4-7.jsonl"
+    },
+    "2002-GR-7.1.2.3-5": {
+      "citation": "§2002:7.2.15.2 GR1",
+      "quote": "Whether the compiler produces a source listing is implementor defined",
+      "argument": "The effect is which LISTING directive is in force after the copied text: it decides which lines a listing has, which need not exist and which no program reads.",
+      "refuted": "conformance-suite/implementor-only-refutations/refute-tests-a1-c4-7.jsonl"
+    },
     "2002-GR-7.2.15.2-3": {
       "citation": "§2002:7.2.15.2 GR1",
       "quote": "Whether the compiler produces a source listing is implementor defined",
       "argument": "The effect is a line of the listing, which need not exist and which no program reads; without a listing the directive shall be ignored.",
       "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-7.2.15.2-4": {
+      "citation": "§2002:7.2.15.2 GR1",
+      "quote": "Whether the compiler produces a source listing is implementor defined",
+      "argument": "The effect is which source lines a listing has, which need not exist and which no program reads; without a listing the directive is ignored.",
+      "refuted": "conformance-suite/implementor-only-refutations/refute-tests-a1-c4-7.jsonl"
+    },
+    "2002-GR-7.2.15.2-5": {
+      "citation": "§2002:7.2.15.2 GR1",
+      "quote": "Whether the compiler produces a source listing is implementor defined",
+      "argument": "The effect is which source lines a listing has, which need not exist and which no program reads; without a listing the directive is ignored.",
+      "refuted": "conformance-suite/implementor-only-refutations/refute-tests-a1-c4-7.jsonl"
     },
     "2002-GR-7.2.16.3-2": {
       "citation": "§2002:7.2.15.2 GR1",
@@ -1576,12 +1588,6 @@
       "citation": "§2002:8.1.2.1 GR5",
       "quote": "substitute graphics may be specified by the implementor to replace the characters not represented",
       "argument": "A permission for an implementation that lacks a graphic. The substitute is the implementor's, and an implementation with all graphics has none, so no source text can use one or be refused for it.",
-      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
-    },
-    "2002-GR-8.13-p5": {
-      "citation": "§2002:8.13 p5",
-      "quote": "The implementor shall provide a mechanism that allows the user to specify whether to flag differences in prototypes and definitions",
-      "argument": "The mechanism is outside the source text and is not named, and the user chooses whether it flags. With the flagging off a difference may pass and with it on it is reported, so neither outcome can be asked of a program.",
       "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
     },
     "2002-GR-8.2-p11": {
@@ -2064,6 +2070,18 @@
       "argument": "The attributes show on the terminal alone, also those that a SET statement changes (its format 6: BELL, BLINK, HIGHLIGHT, LOWLIGHT, REVERSE-VIDEO, UNDERLINE) and that the initial state restores. No statement returns an attribute: an ACCEPT screen returns the values of the TO and USING items, the CRT status and the cursor locator, and a DISPLAY screen whether it was successful (§2002:14.8.10.3 GR18), and none of them depends on an attribute.",
       "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-3.jsonl"
     },
+    "2014-GR-7.2.2.3-4": {
+      "citation": "§2014:7.3.16.2 GR1",
+      "quote": "Whether the compiler produces a source listing is implementor-defined",
+      "argument": "The effect is which lines a listing has, which need not exist and which no program reads; that the text is copied is another rule.",
+      "refuted": "conformance-suite/implementor-only-refutations/refute-tests-a1-c4-7.jsonl"
+    },
+    "2014-GR-7.2.2.3-5": {
+      "citation": "§2014:7.3.16.2 GR1",
+      "quote": "Whether the compiler produces a source listing is implementor-defined",
+      "argument": "The effect is which LISTING directive is in force after the copied text: it decides which lines a listing has, which need not exist and which no program reads.",
+      "refuted": "conformance-suite/implementor-only-refutations/refute-tests-a1-c4-7.jsonl"
+    },
     "RV-15.4.1-p4": {
       "citation": "§2023:15.4.1",
       "quote": "the characteristics and representation of the returned value are defined by the implementor",
@@ -2247,7 +2265,7 @@
     "GR-8.3.2.3.8-p1": {
       "citation": "§2023:12.3.7.3 SR8",
       "quote": "The implementor shall specify the names that are available for switch-name-1, feature-name-1, and device-name-1",
-      "argument": "Two statements and clauses take a feature-name, and neither shows what it identifies. WRITE accepts the mnemonic-name, and the page is advanced by the implementor's rules for the device (§2023:14.9.51.4 GR25). RECORD DELIMITER takes the name, and its method is not reflected in the record area or the record size (§2023:12.4.5.11.4 GR1). The refusals follow from other rules: §2023:12.3.7.3 SR6 and §2023:8.3.2.3.1 p3.",
+      "argument": "The paragraph is a definition: a feature-name \"identifies a feature of an input-output device\". A placeholder can supply the name, and no program shows what it identifies. (a) WRITE accepts its mnemonic-name, which the rules of that statement state. It advances the page \"according to the rules specified by the implementor for that hardware device\" (§2023:14.9.51.4 GR25d), and the phrase is ignored where the physical file does not support vertical positioning (the same rule). (b) RECORD DELIMITER takes a feature-name too, and there GR4 states what the name selects: the method \"that associated with feature-name-1 by the implementor\" (§2023:12.4.5.11.4 GR4). The test record_delimiter_method_of_a_feature_name shows that rule; a compiler that fails it breaks GR4, and none fails it by this sentence alone. (c) The refusals follow from other rules: the mnemonic-name in another statement from \"Mnemonic-name-2 may be specified only in the WRITE statement\" (§2023:12.3.7.3 SR6), and the feature-name in the entry of a switch from the rule that a system-name is of one of the three types (§2023:8.3.2.3.1). Neither says what the name identifies. An unknown name proves nothing: the text names none, and a word unknown on every implementation cannot be stated.",
       "refuted": "conformance-suite/implementor-only-refutations/feature-name-rulings.jsonl"
     },
     "GR-4.2.10-1": {
@@ -2280,6 +2298,18 @@
       "argument": "The sentence itself gives the choice to the implementor (the 2002 row of the same sentence, 2002-GR-7-p6, is ruled so).",
       "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-clauses-4-8.jsonl"
     },
+    "GR-7.2.3.4-4": {
+      "citation": "§2023:7.3.18.3 GR1",
+      "quote": "Whether the compiler produces a source listing is implementor-defined",
+      "argument": "The effect is which lines a listing has, which need not exist and which no program reads; that the text is copied is another rule.",
+      "refuted": "conformance-suite/implementor-only-refutations/refute-tests-a1-c4-7.jsonl"
+    },
+    "GR-7.2.3.4-5": {
+      "citation": "§2023:7.3.18.3 GR1",
+      "quote": "Whether the compiler produces a source listing is implementor-defined",
+      "argument": "The effect is which LISTING directive is in force after the copied text: it decides which lines a listing has, which need not exist and which no program reads.",
+      "refuted": "conformance-suite/implementor-only-refutations/refute-tests-a1-c4-7.jsonl"
+    },
     "SR-7.3.6.2-2": {
       "citation": "§2023:7.3.6.2 SR2",
       "quote": "any rules restricting the precision and/or magnitude and/or range of permissible values for the intermediate results",
@@ -2294,6 +2324,12 @@
       "quote": "The implementor shall define and document which mode of arithmetic is to be used when evaluating compile-time arithmetic",
       "argument": "The mode is the implementor's, \"a mode unique for processing compile-time arithmetic expressions\" included: only a program whose value depends on the mode shows it, and that value is not the text's.",
       "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-clauses-4-8.jsonl"
+    },
+    "GR-7.3.12.4-1": {
+      "citation": "§2023:7.3.18.3 GR1",
+      "quote": "Whether the compiler produces a source listing is implementor-defined",
+      "argument": "The effect is a line of the listing or on a device of the implementor, in the implementor's form; the listing need not exist, and no program reads one.",
+      "refuted": "conformance-suite/implementor-only-refutations/refute-tests-a1-c4-7.jsonl"
     },
     "GR-7.3.12.4-2": {
       "citation": "§2023:7.3.12.4 GR2",
@@ -2337,6 +2373,18 @@
       "argument": "The effect is a line of the listing, which need not exist and which no program reads (the 2002 row is ruled so).",
       "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-clauses-4-8.jsonl"
     },
+    "GR-7.3.18.3-4": {
+      "citation": "§2023:7.3.18.3 GR1",
+      "quote": "Whether the compiler produces a source listing is implementor-defined",
+      "argument": "The effect is which source lines a listing has, which need not exist and which no program reads; without a listing the directive is ignored.",
+      "refuted": "conformance-suite/implementor-only-refutations/refute-tests-a1-c4-7.jsonl"
+    },
+    "GR-7.3.18.3-5": {
+      "citation": "§2023:7.3.18.3 GR1",
+      "quote": "Whether the compiler produces a source listing is implementor-defined",
+      "argument": "The effect is which source lines a listing has, which need not exist and which no program reads; without a listing the directive is ignored.",
+      "refuted": "conformance-suite/implementor-only-refutations/refute-tests-a1-c4-7.jsonl"
+    },
     "GR-7.3.19.4-2": {
       "citation": "§2023:7.3.18.3 GR1",
       "quote": "Whether the compiler produces a source listing is implementor-defined",
@@ -2364,12 +2412,6 @@
       ],
       "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-clauses-4-8-older-rows.jsonl"
     },
-    "GR-8.3.2.3.8-p1": {
-      "citation": "§2023:12.3.7.3 SR8",
-      "quote": "The implementor shall specify the names that are available for switch-name-1, feature-name-1, and device-name-1",
-      "argument": "The paragraph is a definition: a feature-name \"identifies a feature of an input-output device\". A placeholder can supply the name, and no program shows what it identifies. (a) WRITE accepts its mnemonic-name, which the rules of that statement state. It advances the page \"according to the rules specified by the implementor for that hardware device\" (§2023:14.9.51.4 GR25d), and the phrase is ignored where the physical file does not support vertical positioning (the same rule). (b) RECORD DELIMITER takes a feature-name too, and there GR4 states what the name selects: the method \"that associated with feature-name-1 by the implementor\" (§2023:12.4.5.11.4 GR4). The test record_delimiter_method_of_a_feature_name shows that rule; a compiler that fails it breaks GR4, and none fails it by this sentence alone. (c) The refusals follow from other rules: the mnemonic-name in another statement from \"Mnemonic-name-2 may be specified only in the WRITE statement\" (§2023:12.3.7.3 SR6), and the feature-name in the entry of a switch from the rule that a system-name is of one of the three types (§2023:8.3.2.3.1). Neither says what the name identifies. An unknown name proves nothing: the text names none, and a word unknown on every implementation cannot be stated.",
-      "refuted": "conformance-suite/implementor-only-refutations/feature-name-rulings.jsonl"
-    },
     "GR-8.3.3.2.4-5": {
       "citation": "§2023:8.3.3.2.4",
       "quote": "The implementor defines the result of specifying a hex-character-sequence-1 for which no corresponding character in that coded character set exists",
@@ -2381,6 +2423,24 @@
       "quote": "The implementor defines the result of specifying a hex-character-sequence-1 for which no corresponding character in that coded character set exists",
       "argument": "The same rule for national literals: the national coded character set, the sequences without a character in it and the result for one are all the implementor's.",
       "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-clauses-4-8.jsonl"
+    },
+    "GR-8.5.1.6.4-p2": {
+      "citation": "§2023:8.5.1.6.4",
+      "quote": "additional operations might be required at runtime for the accessing and storage of data if portions of two or more data items appear between adjacent natural boundaries, or if certain natural boundaries bifurcate a single data item",
+      "argument": "(a) The paragraph gives the reason for special alignment: some uses of data \"may be facilitated\" by it, and operations \"might be required\" without it, in either of the two cases it names. It states a cost and requires no result. Which boundaries are natural and how many operations an access takes are the implementor's; COBOL has no statement that reads an address boundary or counts operations. That an item across a boundary keeps its value follows from the rules of the item and of the statement. (b) The text forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-clause-8.jsonl"
+    },
+    "GR-8.5.1.6.4-p3": {
+      "citation": "§2023:8.5.1.6.4",
+      "quote": "Data items that are aligned on these natural boundaries in such a way as to avoid such additional machine operations are defined to be synchronized",
+      "argument": "(a) The sentence defines the word \"synchronized\" by machine operations avoided, which no COBOL statement shows. What the SYNCHRONIZED clause does to a value that a program can see is stated by the rules of 13.18.55 and has its own rows. (b) A definition forbids no source text.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-clause-8.jsonl"
+    },
+    "GR-8.5.1.6.4-p5": {
+      "citation": "§2023:8.5.1.6.4",
+      "quote": "Each implementor who provides for special types of alignment shall specify the precise interpretations that are to be made. The use of such items within a group may affect the results of statements in which the group is used as an operand.",
+      "argument": "(a) The first and the third sentence are duties of documentation that bind only an implementor \"who provides for special types of alignment\": to specify the interpretations, and to describe the implicit FILLER and the statements that reference such groups. An implementation may provide none. The second sentence says that such items \"may affect the results\" of a statement on the group: whether they do, and how, is what that implementor specifies, so no result is common to all implementations. That the implicit FILLER counts in the size of the group is 13.18.55.4 GR2 and GR9 and has its own rows. (b) None of the three forbids any source text.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-clause-8.jsonl"
     },
     "GR-9.1.13.6-2": {
       "citation": "§2023:12.4.5.3 GR4",
@@ -2526,6 +2586,18 @@
       "argument": "The one effect is a line of the listing, which need not exist and has no defined form; without a listing the directive is ignored.",
       "refuted": "conformance-suite/implementor-only-refutations/2014-suites-100.jsonl"
     },
+    "2014-GR-7.3.16.2-4": {
+      "citation": "§2014:7.3.16.2 GR1",
+      "quote": "Whether the compiler produces a source listing is implementor-defined",
+      "argument": "The effect is which source lines a listing has, which need not exist and which no program reads; without a listing the directive is ignored.",
+      "refuted": "conformance-suite/implementor-only-refutations/refute-tests-a1-c4-7.jsonl"
+    },
+    "2014-GR-7.3.16.2-5": {
+      "citation": "§2014:7.3.16.2 GR1",
+      "quote": "Whether the compiler produces a source listing is implementor-defined",
+      "argument": "The effect is which source lines a listing has, which need not exist and which no program reads; without a listing the directive is ignored.",
+      "refuted": "conformance-suite/implementor-only-refutations/refute-tests-a1-c4-7.jsonl"
+    },
     "2014-GR-7.3.17.3-2": {
       "citation": "§2014:7.3.16.2 GR1",
       "quote": "Whether the compiler produces a source listing is implementor-defined",
@@ -2542,12 +2614,6 @@
       "citation": "§2014:8.5.1.5.4",
       "quote": "Each implementor who provides for special types of alignment shall specify the precise interpretations that are to be made",
       "argument": "The paragraph applies only to an implementor who provides special alignment, and asks him to describe it. An implementation may provide none; what a group with such items holds is what he describes, and every size and content of the implicit FILLER conforms. The value of a synchronized item is shown by 2014-GR-8.5.1.5.4-1.",
-      "refuted": "conformance-suite/implementor-only-refutations/2014-suites-100.jsonl"
-    },
-    "2014-GR-8.13-p4": {
-      "citation": "§2014:8.13",
-      "quote": "The implementor shall provide a mechanism that allows the user to specify whether to flag differences in prototypes and definitions",
-      "argument": "The mechanism is outside the source text and is not named; with it off a difference may pass, with it on it is reported, so neither outcome can be asked of a program. The effect needs an earlier compilation that updated the repository, and how one compilation finds the information of another is also the implementor's. The siblings 2014-GR-8.13-p3 and 2002-GR-8.13-p5 are ruled alike.",
       "refuted": "conformance-suite/implementor-only-refutations/2014-suites-100.jsonl"
     },
     "2014-GR-9.1.12-T1.6": {
@@ -2621,6 +2687,48 @@
       "quote": "The implementor specifies the manner in which these boundaries are defined",
       "argument": "Status 34 needs a sequential file at its boundary, and where the boundary lies, or that there is one below the capacity of the machine, is the implementor's. A loop that writes until 34 has no portable end. The sibling 2002-GR-14.8.47.3-19 is ruled.",
       "refuted": "conformance-suite/implementor-only-refutations/2014-suites-100.jsonl"
+    },
+    "GR-8.5.1.6.2-p1": {
+      "citation": "§2023:8.5.1.6.2",
+      "quote": "at a natural national character boundary",
+      "argument": "The boundary is where the implementor's characters of the national set begin. A group of alphanumeric and national items is as long as its positions and its implicit fillers together, and both sizes are the implementor's, so no length and no value tells a national item on its boundary from one that is not. WiseOwl COBOL's boundary is pinned in its own tree.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-suite-a1-repairs.jsonl"
+    },
+    "GR-8.8.4.2.7-p5": {
+      "citation": "§2023:8.8.4.2.7",
+      "quote": "the correspondence between alphanumeric characters and national characters is defined by the implementor",
+      "argument": "Whether the locale has an alphanumeric sequence of its own is the locale's, and the national characters that the operands become are the implementor's. A program sees one order either way, that of the locale, which is the paragraph after it. WiseOwl COBOL's correspondence is pinned in its own tree.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-suite-a1-repairs.jsonl"
+    },
+    "GR-9.1.10-p1": {
+      "citation": "§2023:9.1.10",
+      "quote": "a conceptual entity used in this document to facilitate exact specification of the current physical volume of a sequential file",
+      "argument": "The pointer is a term of the text. Only a file of several volumes gives it more than one value, and whether there are such media is the processor's. In a file of one volume it never moves, and the place of the next record is the file position indicator's (§2023:9.1.9), a row of its own.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-suite-a1-repairs.jsonl"
+    },
+    "GR-12.4.5.3-4": {
+      "citation": "§2023:12.4.5.3 GR4",
+      "quote": "the meaning and rules for the allowable content of the data item referenced by data-name-1 are defined by the implementor",
+      "argument": "The rule gives all it speaks of to the implementor: what a content means, which contents are allowed, and what is consistent with a literal. When the association is made is GR3 b, which has a test with two connectors and no literal.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-suite-a1-repairs.jsonl"
+    },
+    "GR-12.4.5.14.3-1": {
+      "citation": "§2023:12.4.5.14.3 GR1",
+      "quote": "the number of input-output areas allocated is specified by the implementor",
+      "argument": "No statement returns the number of areas, and what a file gives back is the same for each number. With the clause taken out a program prints the same lines, and then the number is the implementor's. WiseOwl COBOL's pin shows that each number is accepted and loses no record.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-suite-a1-repairs.jsonl"
+    },
+    "GR-12.4.6.4.4-1": {
+      "citation": "§2023:12.4.6.4.4 GR1",
+      "quote": "No more than one of these files may be in the open mode at a given time",
+      "argument": "The files share an area while they are processed, and at most one of them may be open; the record area of a closed file is not available. So a program that keeps the rule never sees the area through two files, and for one that breaks it the results are undefined (§2023:4.4). WiseOwl COBOL's pin shows that no closed file loses a record to the next user of the area.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-suite-a1-repairs.jsonl"
+    },
+    "GR-12.4.6.4.4-5": {
+      "citation": "§2023:12.4.6.4.4 GR5",
+      "quote": "shall not be in the open mode",
+      "argument": "The duty is the program's. The text gives no exception condition, no I-O status and no result for a file of the clause that is open during the SORT or MERGE, so the results are undefined (§2023:4.4), and a program that keeps the rule prints the same without the clause. WiseOwl COBOL's pin shows a file of the clause that is closed before the SORT and opened after it.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-suite-a1-repairs.jsonl"
     },
     "GR-14.9.27.4-3": {
       "citation": "§2023:14.9.27.4 GR3",

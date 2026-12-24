@@ -1,0 +1,77 @@
+*>--- conformance-case
+*> id: suite23_initialize_clause_screen
+*> rules: [FMT-11.9.10.2]
+*> accept: {from: 2023}
+*> requires: [A.3-15, A.4.2]
+*> source-format: free
+*>---
+*> §2023:11.9.10.2, the general format: the section-names LOCAL-STORAGE, SCREEN and WORKING-STORAGE may be written alone
+*> or together in any order (§2023:5.2.6.4). suite23_initialize_clause_alternatives writes the ones without SCREEN, a
+*> word of the screen facility; here SCREEN is written before, between and after the two others, and alone.
+*> The two named sections with items are filled: a program that receives an item by reference compares it with the
+*> fill character. In the last program no section that is named has an item.
+*> Fails if SCREEN is refused in one of its places, or if it keeps a section named with it from being filled.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. S23INS1.
+OPTIONS.
+    INITIALIZE SCREEN WORKING-STORAGE LOCAL-STORAGE SECTION TO X"51".
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 W PIC X(2).
+LOCAL-STORAGE SECTION.
+01 L PIC X(2).
+PROCEDURE DIVISION.
+MAIN-P.
+    CALL "S23INSX" USING BY REFERENCE W
+    CALL "S23INSX" USING BY REFERENCE L
+    CALL "S23INS2"
+    CALL "S23INS3"
+    CALL "S23INS4"
+    STOP RUN.
+END PROGRAM S23INS1.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. S23INS2.
+OPTIONS.
+    INITIALIZE LOCAL-STORAGE SCREEN WORKING-STORAGE SECTION TO X"51".
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 W PIC X(2).
+LOCAL-STORAGE SECTION.
+01 L PIC X(2).
+PROCEDURE DIVISION.
+SUB-P.
+    CALL "S23INSX" USING BY REFERENCE W
+    CALL "S23INSX" USING BY REFERENCE L
+    GOBACK.
+END PROGRAM S23INS2.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. S23INS3.
+OPTIONS.
+    INITIALIZE WORKING-STORAGE SCREEN TO X"51".
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 W PIC X(2).
+PROCEDURE DIVISION.
+SUB-P.
+    CALL "S23INSX" USING BY REFERENCE W
+    GOBACK.
+END PROGRAM S23INS3.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. S23INS4.
+OPTIONS.
+    INITIALIZE SCREEN SECTION TO SPACES.
+PROCEDURE DIVISION.
+SUB-P.
+    DISPLAY "SCREEN ALONE"
+    GOBACK.
+END PROGRAM S23INS4.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. S23INSX.
+DATA DIVISION.
+LINKAGE SECTION.
+01 K PIC X(2).
+PROCEDURE DIVISION USING K.
+SUB-P.
+    IF K = X"5151" DISPLAY "FILLED" ELSE DISPLAY "ANOTHER VALUE" END-IF
+    GOBACK.
+END PROGRAM S23INSX.

@@ -139,7 +139,7 @@ def accepts(case: Any, edition: str) -> bool:
 
 def refused_at(case: Any, diagnostics: dict[str, dict[str, Any]], edition: str) -> bool:
     """Does the suite flag the test at `edition`, or does WiseOwl refuse it there (§3.2)?"""
-    if case.flag is not None and edition in case.flag.at:
+    if case.flag is not None and edition in case.flag.refused_at:
         return True
     return edition in diagnostics.get(case.test_id, {}).get("refuse-at", ())
 

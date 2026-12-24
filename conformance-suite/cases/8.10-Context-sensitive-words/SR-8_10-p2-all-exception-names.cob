@@ -2,7 +2,6 @@
       *> id: SR-8_10-p2-all-exception-names
       *> rules: [SR-8.10-p2]
       *> accept: {from: 2023}
-      *> requires: [A.3-4, A.3-6, A.3-25, A.4.2, A.4.3, A.4.4, A.4.7, A.4.9, A.4.11, A.4.14]
       *> source-format: fixed
       *> portable: unverified
       *>---

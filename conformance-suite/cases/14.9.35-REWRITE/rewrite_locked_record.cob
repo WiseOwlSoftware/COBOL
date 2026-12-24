@@ -6,6 +6,8 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> Each file has one record in a block: a record can be locked
+*> because it is in the block of a locked one (§2023:9.1.16, NOTE).
 *> §2023:14.9.35.4 GR11: a REWRITE of a record another file connector holds locked is unsuccessful: '51' with no RETRY phrase
 *> and after RETRY 1 TIMES, '52' where RETRY FOREVER can never succeed (one run unit: §2023:14.7.9); a) the file position
 *> indicator is unchanged; the record is not updated; neither INVALID KEY branch runs (the condition is no invalid key
@@ -25,9 +27,9 @@ FILE-CONTROL.
         SHARING WITH ALL OTHER.
 DATA DIVISION.
 FILE SECTION.
-FD A.
+FD A BLOCK CONTAINS 1 RECORDS.
 01 AR PIC X(5).
-FD B.
+FD B BLOCK CONTAINS 1 RECORDS.
 01 BR PIC X(5).
 WORKING-STORAGE SECTION.
 01 S PIC XX.

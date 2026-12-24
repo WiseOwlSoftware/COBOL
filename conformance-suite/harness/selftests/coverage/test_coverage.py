@@ -348,6 +348,13 @@ def case_24_the_text_frames_read_copy_replace_and_comment_entries_from_the_sourc
                  [("commentEntry", "ph")] * 3)
 
 
+def case_24a_the_comment_text_of_a_page_directive_is_one_operand(expect):
+    """§2002:7.2.16.1: `>>PAGE [comment-text-1]`."""
+    for text, tail in ((">>PAGE", []), (">>PAGE COPY OF THE CHAPTER", [("commentText", "ph")]), (">>PAGE PAGE", [("commentText", "ph")])):
+        nodes = T.text_frames.nodes(text + "\nCONTINUE.", "free", {"PAGE", "COPY", "OF", "CONTINUE"})
+        expect.equal(text, nodes[0], ("compilerDirective", [(">>", "kw"), ("PAGE", "kw"), *tail]))
+
+
 def case_25_a_windowed_format_is_credited_inside_its_entry(expect):
     tree = F.from_json([F.SEQ, [F.WORD, "ACCESS"], [F.WORD, "MODE"], [F.OPT, [F.WORD, "KEY"]]])
     toks = _kw("SELECT", "ACCESS", "MODE", "KEY", "ASSIGN")
