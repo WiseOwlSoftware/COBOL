@@ -1,6 +1,14 @@
-AAA
-BBB
-CCC
-CCC
-BBB
-AAA
+SORT
+  111
+  222
+  333
+  333
+  222
+  111
+SORT-MERGE
+  111
+  222
+  333
+  333
+  222
+  111

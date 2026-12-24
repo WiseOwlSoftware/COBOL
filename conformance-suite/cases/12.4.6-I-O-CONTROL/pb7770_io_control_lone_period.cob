@@ -3,7 +3,6 @@
       *> rules: [FMT-12.4.6.2, 2002-FMT-12.3.5.1, 2014-FMT-12.4.5.1]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB7770 - the I-O-CONTROL paragraph written as its
       *> header and a second period with no clause. The 2002 and 2014
