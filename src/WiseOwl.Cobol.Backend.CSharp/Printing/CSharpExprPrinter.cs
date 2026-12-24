@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Backend.CSharp.Printing;
 /// <para>A node kind no converted family builds yet throws <see cref="NotSupportedException"/> naming the package that adds its arm, so a family that starts building one fails its
 /// own test at once, never prints something else.</para>
 /// </summary>
-internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespace = null, IReadOnlySet<string>? importedNamespaces = null)
+internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespace = null, IReadOnlySet<string>? importedNamespaces = null, IReadOnlyDictionary<string, string>? importedTypes = null)
     : IEmitExprVisitor<string>, IEmitPlaceVisitor<string>
 {
     /// <summary>⛔ THE SPELLING OF AN EXPLICIT INTERFACE SPECIFIER (kb/Work PB6902): C# names the method that implements an interface member explicitly by the
@@ -42,7 +42,7 @@ internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespac
     /// <summary>⛔ THE PRINTER OF A NESTED TYPE'S MEMBERS (kb/Work PB6902): the same module, with the nested type <paramref name="name"/> of this printer's type as the type being
     /// printed. A bare name inside a nested type binds to the nested type's member first, so a static member is bare only when it is the nested type's own: a static member of
     /// the type that contains it (a RECURSIVE program's static data, read by a contained program's GLOBAL bridge of the same name) is qualified, never captured by the bridge.</summary>
-    public CSharpExprPrinter Nested(string name) => new(selfType is null ? name : selfType + "." + name, moduleNamespace, importedNamespaces);
+    public CSharpExprPrinter Nested(string name) => new(selfType is null ? name : selfType + "." + name, moduleNamespace, importedNamespaces, importedTypes);
 
     /// <summary>The C# text of <paramref name="expression"/>.</summary>
     public string Print(EmitExpr expression) => expression.Accept(this);
@@ -116,11 +116,11 @@ internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespac
     /// class would capture <c>Host</c> and the call would not bind. The same capture reaches a top-level type's static named from INSIDE a nested type
     /// (<see cref="Nested"/>): the nested type's member spelled like the outer class hides it, so that qualifier is rooted too. A type in a type context (a declaration,
     /// <c>new</c>, a cast) finds only types and stays as written. A type of another module is already rooted (<c>NamingConvention.ImportedTypeName</c>: <c>global::Cobol.LIB.LEDGER</c>)
-    /// and stays as written too.</summary>
+    /// and stays as written too; one that the module imports under an alias (an expansion in an assembly of its own) is rooted at the namespace it is imported from.</summary>
     private string StaticQualifier(EmitType declaring) =>
         moduleNamespace is not null && declaring is ModuleType { QualifiedName: var name } && !name.StartsWith("global::", StringComparison.Ordinal)
         && (name.Contains('.', StringComparison.Ordinal) || selfType?.Contains('.', StringComparison.Ordinal) == true)
-            ? $"global::{moduleNamespace}.{name}"
+            ? importedTypes?.GetValueOrDefault(name) ?? $"global::{moduleNamespace}.{name}"
             : CSharpTypeText.Of(declaring);
 
     /// <summary>The receiver of a member access: a struct's address (<see cref="AddressOf"/>, which the IL emitter takes as <c>ldflda</c>) is the struct's place, since C# reaches a member of a
