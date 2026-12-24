@@ -1051,6 +1051,24 @@
       "argument": "The same rule for national literals: the national coded character set, the sequences without a character in it and the result for one are all the implementor's.",
       "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-clauses-4-8.jsonl"
     },
+    "GR-8.5.1.6.4-p2": {
+      "citation": "§2023:8.5.1.6.4",
+      "quote": "additional operations might be required at runtime for the accessing and storage of data if portions of two or more data items appear between adjacent natural boundaries, or if certain natural boundaries bifurcate a single data item",
+      "argument": "(a) The paragraph gives the reason for special alignment: some uses of data \"may be facilitated\" by it, and operations \"might be required\" without it, in either of the two cases it names. It states a cost and requires no result. Which boundaries are natural and how many operations an access takes are the implementor's; COBOL has no statement that reads an address boundary or counts operations. That an item across a boundary keeps its value follows from the rules of the item and of the statement. (b) The text forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-clause-8.jsonl"
+    },
+    "GR-8.5.1.6.4-p3": {
+      "citation": "§2023:8.5.1.6.4",
+      "quote": "Data items that are aligned on these natural boundaries in such a way as to avoid such additional machine operations are defined to be synchronized",
+      "argument": "(a) The sentence defines the word \"synchronized\" by machine operations avoided, which no COBOL statement shows. What the SYNCHRONIZED clause does to a value that a program can see is stated by the rules of 13.18.55 and has its own rows. (b) A definition forbids no source text.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-clause-8.jsonl"
+    },
+    "GR-8.5.1.6.4-p5": {
+      "citation": "§2023:8.5.1.6.4",
+      "quote": "Each implementor who provides for special types of alignment shall specify the precise interpretations that are to be made. The use of such items within a group may affect the results of statements in which the group is used as an operand.",
+      "argument": "(a) The first and the third sentence are duties of documentation that bind only an implementor \"who provides for special types of alignment\": to specify the interpretations, and to describe the implicit FILLER and the statements that reference such groups. An implementation may provide none. The second sentence says that such items \"may affect the results\" of a statement on the group: whether they do, and how, is what that implementor specifies, so no result is common to all implementations. That the implicit FILLER counts in the size of the group is 13.18.55.4 GR2 and GR9 and has its own rows. (b) None of the three forbids any source text.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-clause-8.jsonl"
+    },
     "2002-GR-6.2.6.1-p2": {
       "citation": "§2002:7.2.15.2 GR1",
       "quote": "Whether the compiler produces a source listing is implementor defined",
@@ -1163,12 +1181,6 @@
       "argument": "(a) One externalized word with an extended letter is legal by one word of the implementor and illegal by the other, so no accepted program with it is portable. (b) Two EXTERNAL items on one line whose names differ only in the case of an extended letter are diagnosed under both: by this rule where such letters are not allowed there, and where they are because the spellings are one name (§2014:8.1.2.1 GR4c), which two entries may not have (§2014:13.18.22.2 SR2). The named test shows that a compiler does not pass them in silence. Limit: a compiler that allows the letters shows the folding and the EXTERNAL rule only.",
       "refusal": ["external-names-in-two-cases"],
       "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-clauses-4-8-older-rows.jsonl"
-    },
-    "2014-GR-8.8.1.5-p2": {
-      "citation": "§2014:13.18.60.3 GR12",
-      "quote": "The size and permitted range of values for these fields is defined by the implementor",
-      "argument": "The rule gives the conversion to the implementor in its own words. A value that a standard-decimal intermediate data item holds exactly would be converted without a choice, but no value is one that every item of these usages holds: 'The size and permitted range of values for these fields is defined by the implementor' (§2014:13.18.60.3 GR12), with no floor to the range. So no item has a known value whose conversion a program could show. The same ground stands for the range of a COMPUTATIONAL item in 1985-GR-VI.5.14.4-4.",
-      "refuted": "conformance-suite/implementor-only-refutations/2014-stage2-r1.jsonl"
     },
     "2014-GR-9.1.12-9": {
       "citation": "§2014:9.1.12.9",
