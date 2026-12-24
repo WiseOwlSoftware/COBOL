@@ -260,10 +260,17 @@ public static class ProgramRegistry
     public static FunctionPointer SentFunctionPointer(FunctionPointer p, int expectedFormals, bool check)
     {
         if (FunctionSignatureMatches(p, expectedFormals)) return p;
-        if (!check) return FunctionPointer.Null;
+        return check ? throw InvalidFunctionPointer() : FunctionPointer.Null;
+    }
+
+    /// <summary>§2023:14.9.39.4 GR14's fatal EC-FUNCTION-PTR-INVALID, set to exist: the one raise of it, thrown by a SET whose checking is
+    /// enabled for the statement's guard to select a declarative.</summary>
+    [GeneratedCodeCallable]
+    public static CobolFatalException InvalidFunctionPointer()
+    {
         ExceptionState.Set("EC-FUNCTION-PTR-INVALID", fatal: true);
-        throw new CobolFatalException("EC-FUNCTION-PTR-INVALID",
-            "a function-pointer argument holds neither NULL nor the address of a function with the signature of its prototype (ISO §2023:14.9.39.4 GR14)");
+        return new CobolFatalException("EC-FUNCTION-PTR-INVALID",
+            "the address a SET sends is neither NULL nor the address of a function with the signature of its prototype (ISO §2023:14.9.39.4 GR14)");
     }
 
     /// <inheritdoc cref="ProgramTable.CallPointer"/>
