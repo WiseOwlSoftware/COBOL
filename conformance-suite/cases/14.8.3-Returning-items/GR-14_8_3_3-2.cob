@@ -5,6 +5,8 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> Fails if the returned reference is not that of the object
+      *> the method returns.
       *> §2023:14.8.3.3 GR2 (Returning items). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
@@ -36,7 +38,7 @@
        IDENTIFICATION DIVISION.
        METHOD-ID. SHOW.
        PROCEDURE DIVISION.
-           DISPLAY CNT
+           DISPLAY CNT (1:)
            GOBACK.
        END METHOD SHOW.
        END OBJECT.
