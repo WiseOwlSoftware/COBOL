@@ -212,8 +212,8 @@ def bucket_of(result: dict[str, Any], own: bool = False) -> str:
     """The mechanical bucket of one failing result of `run.py` (the module docstring); raises on a verdict that has none.
     `own` is the bucket of a failures-only compiler (WiseOwl's own), which judges each test against ITS expectation: a
     positive test fails by `refused-legal: <first diagnostic>` (it did not translate), `output-differs: <clause>` or a crash,
-    a hang or a runaway. A negative (flagged) test of either compiler fails by `accepted-must-reject: <clause>`, the compiler
-    reporting no diagnostic at the marked line that its control did not."""
+    a hang or a runaway. A flagged test of either compiler, one that must also run (kind `directive`) included, fails by
+    `accepted-must-reject: <clause>`, the compiler reporting no diagnostic at the marked line that its control did not."""
     reason, verdict = result.get("reason", ""), result["verdict"]
     if verdict == "NO VERDICT":
         if "hang guard" in reason:
@@ -225,9 +225,9 @@ def bucket_of(result: dict[str, Any], own: bool = False) -> str:
         raise ValueError(f"{result['id']}: a NO VERDICT of no known kind: {reason!r}")
     if verdict != "FAIL":
         raise ValueError(f"{result['id']}: {verdict} has no bucket")
+    if reason.startswith("no diagnostic at the marked line"):
+        return f"accepted-must-reject: {result['clause']}"
     if result.get("expect") == "flag":
-        if reason.startswith("no diagnostic at the marked line"):
-            return f"accepted-must-reject: {result['clause']}"
         raise ValueError(f"{result['id']}: a flagged FAIL of no known kind: {reason!r}")
     if reason.startswith("it did not translate"):
         diagnostics = [d.strip() for d in reason.split("): ", 1)[1].split(" | ") if d.strip()]

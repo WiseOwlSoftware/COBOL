@@ -466,7 +466,7 @@ class Run:
     #: the warm compile workers (kb/Work PB6808), or None: every compile is its own process.
     workers: WorkerPool | None = None
     #: a flagged test's control compile, once per (edition, control id): what is read of it is the same for every test naming it.
-    controls: dict[tuple[str, str], tuple[str | None, int | None]] = field(default_factory=dict)
+    controls: dict[tuple[str, str], tuple[str | None, int | None, int]] = field(default_factory=dict)
     control_locks: dict[tuple[str, str], threading.Lock] = field(default_factory=dict)
     control_guard: threading.Lock = field(default_factory=threading.Lock)
 
@@ -567,8 +567,9 @@ class Run:
         return None
 
     def diagnostic_lines(self, step: Step, source: str) -> list[int]:
-        """The lines of `source` at which the compiler reported a diagnostic, as the adapter reads them."""
-        lines: set[int] = set()
+        """The line of `source` of each diagnostic the compiler reported, as the adapter reads them, in ascending order: a line
+        stands once for each diagnostic at it."""
+        lines: list[int] = []
         pattern = self.adapter.diagnostic
         for line in step.text().splitlines():
             m = pattern.search(line)
@@ -577,7 +578,7 @@ class Run:
             if "file" in pattern.groupindex and m.group("file") is not None:
                 if Path(m.group("file").strip()).name.casefold() != source.casefold():
                     continue
-            lines.add(int(m.group("line")))
+            lines.append(int(m.group("line")))
         return sorted(lines)
 
     # ── one test ──
@@ -604,12 +605,18 @@ class Run:
 
     def accept(self, edition: str, entry: dict[str, Any], work: Path) -> tuple[str, str]:
         source, program = self.stage(entry, work)
+        # A test that is flagged where it is accepted (kind `directive`, §3.2): its control is judged first, as every flagged test's.
+        verdict, unflagged = self.control_of(edition, entry, work) if "control" in entry else (None, 0)
+        if verdict is not None:
+            return verdict
         step = self.operation("compile", edition, entry, work, source, program)
         why = self.unjudgeable(step, "the compiler")
         if why:
             return NO_VERDICT, why
         if step.returncode != 0:
             return FAIL, f"it did not translate (exit {step.returncode}): {first_lines(step.text())}"
+        if "control" in entry and (why := self.not_flagged(entry, self.diagnostic_lines(step, source), unflagged)):
+            return FAIL, why
         ran = self.operation("run", edition, entry, work, source, program)
         if ran.timed_out:
             return NO_VERDICT, f"the program exceeded the hang guard ({self.timeout:g} s)"
@@ -649,10 +656,10 @@ class Run:
         return (PASS, "") if why is None else (FAIL, why)
 
     def control_compile(self, edition: str, control: dict[str, Any], work: Path, source: str,
-                        program: str) -> tuple[str | None, int | None]:
-        """Whether a flagged test's control compiles: (why it cannot be judged, or None; its exit status). Only those two
-        are read of the control's compile, and they depend on the control and the edition alone, so a judged compile is made
-        ONCE per run however many flagged tests name it (kb/Work PB6808)."""
+                        program: str) -> tuple[str | None, int | None, int]:
+        """What a flagged test's control shows: (why it cannot be judged, or None; its exit status; how many diagnostics it draws
+        at the line it marks, 0 for one that marks none). Only those are read of the control's compile, and they depend on the
+        control and the edition alone, so a judged compile is made ONCE per run however many flagged tests name it (kb/Work PB6808)."""
         key = (edition, control["id"])
         with self.control_guard:
             lock = self.control_locks.setdefault(key, threading.Lock())
@@ -660,35 +667,52 @@ class Run:
             if key in self.controls:
                 return self.controls[key]
             compiled = self.operation("compile", edition, control, work, source, program)
-            judged = (self.unjudgeable(compiled, f"the compiler, on its control {control['id']},"), compiled.returncode)
+            judged = (self.unjudgeable(compiled, f"the compiler, on its control {control['id']},"), compiled.returncode,
+                      self.diagnostic_lines(compiled, source).count(control["line"]) if "line" in control else 0)
             if judged[0] is None:
                 # Only a JUDGED compile is kept: a crash or a hang ends the one request it was in, so the next test naming this
                 # control compiles it again, as a cold run would.
                 self.controls[key] = judged
             return judged
 
-    def flagged(self, edition: str, entry: dict[str, Any], work: Path) -> tuple[str, str]:
+    def control_of(self, edition: str, entry: dict[str, Any], work: Path) -> tuple[tuple[str, str] | None, int]:
+        """What the control of a flagged test, staged inside the test's directory, says of the test (§3.2): the verdict it settles,
+        or None when the test is to be judged; and how many diagnostics the control draws at the line it marks."""
         control = self.tests[edition].get(entry["control"])
         if control is None:
             raise HarnessError(f"its control {entry['control']} is not a test of the {edition} suite")
-        source, program = self.stage(entry, work)
         control_work = work / "control"
-        c_source, c_program = self.stage(control, control_work)
-        why, returncode = self.control_compile(edition, control, control_work, c_source, c_program)
+        source, program = self.stage(control, control_work)
+        why, returncode, reported = self.control_compile(edition, control, control_work, source, program)
         if why:
-            return NO_VERDICT, why
+            return (NO_VERDICT, why), reported
         if returncode != 0:
-            return NOT_APPLICABLE, (f"its control {control['id']} did not compile (exit {returncode}), so "
-                                    f"the compiler lacks what the test needs (§3.2)")
+            return (NOT_APPLICABLE, f"its control {control['id']} did not compile (exit {returncode}), so "
+                                    f"the compiler lacks what the test needs (§3.2)"), reported
+        return None, reported
+
+    @staticmethod
+    def not_flagged(entry: dict[str, Any], lines: list[int], unflagged: int) -> str | None:
+        """Why a flagged test whose compile reported diagnostics at `lines` fails, or None: the compiler reports at the marked line
+        no diagnostic beyond the `unflagged` its control draws at the line it marks. A compiler that ignores a FLAG directive
+        gives both programs the same diagnostics, whatever else it says of the line."""
+        if lines.count(entry["line"]) > unflagged:
+            return None
+        where = f"diagnostics at line(s) {', '.join(map(str, dict.fromkeys(lines)))}" if lines else "no diagnostic reported"
+        beyond = f" beyond the {unflagged} its control {entry['control']} draws at its own" if unflagged else ""
+        return f"no diagnostic at the marked line {entry['line']}{beyond} ({where})"
+
+    def flagged(self, edition: str, entry: dict[str, Any], work: Path) -> tuple[str, str]:
+        source, program = self.stage(entry, work)
+        verdict, unflagged = self.control_of(edition, entry, work)
+        if verdict is not None:
+            return verdict
         step = self.operation("flag", edition, entry, work, source, program)
         why = self.unjudgeable(step, "the compiler")
         if why:
             return NO_VERDICT, why
-        lines = self.diagnostic_lines(step, source)
-        if entry["line"] in lines:
-            return PASS, ""
-        where = f"diagnostics at line(s) {', '.join(map(str, lines))}" if lines else "no diagnostic reported"
-        return FAIL, f"no diagnostic at the marked line {entry['line']} ({where})"
+        why = self.not_flagged(entry, self.diagnostic_lines(step, source), unflagged)
+        return (PASS, "") if why is None else (FAIL, why)
 
 
 
@@ -1184,6 +1208,10 @@ def _entry(test_id: str, clause: str, expect: str = "accept", files: tuple[str, 
             entry["output-file"] = {"name": output_file[0], "expected": f"cases/{clause}/{output_file[1]}"}
         if environment is not None:
             entry["environment"] = environment
+        if control:
+            entry.update({"flag": "directive", "control": control})
+        if line:
+            entry["line"] = line
     else:
         entry.update({"expect": "flag", "flag": "syntax", "line": line, "control": control})
     return entry
@@ -1241,7 +1269,7 @@ def _self_test(rc: int) -> int:
         answers = list(pool.map(lambda _: counting.control_compile("85", {"id": "ctl"}, Path("control"), "ctl.cob", "ctl"),
                                 range(40)))
     check("arm: a control that compiles is compiled once for forty flag tests on eight threads",
-          set(answers) == {(None, 0)} and counting.operations == [("compile", "ctl")], (set(answers), counting.operations))
+          set(answers) == {(None, 0, 0)} and counting.operations == [("compile", "ctl")], (set(answers), counting.operations))
     for edition, ident in [("85", "b"), ("2002", "ctl"), ("85", "ctl"), ("85", "b")]:
         counting.control_compile(edition, {"id": ident}, Path("control"), ident + ".cob", ident)
     check("arm: each distinct (edition, control) is compiled once",
@@ -1249,7 +1277,7 @@ def _self_test(rc: int) -> int:
     broken = CountingRun(control_exit=1)
     first = broken.control_compile("85", {"id": "bad"}, Path("control"), "bad.cob", "bad")
     check("arm: a control that does not compile answers every flag test alike from one compile",
-          first == (None, 1)
+          first == (None, 1, 0)
           and broken.control_compile("85", {"id": "bad"}, Path("control"), "bad.cob", "bad") == first
           and broken.operations == [("compile", "bad")],
           (first, broken.operations))
@@ -1325,6 +1353,20 @@ def _self_test(rc: int) -> int:
         "flag-crash": (["crash"], None, _entry("flag-crash", c, "flag", line=4, control="control")),
         "weak-control": (["refuse"], "x\n", _entry("weak-control", c)),
         "flag-na": (["diag 4"], None, _entry("flag-na", c, "flag", line=4, control="weak-control")),
+        # Kind `directive` (§3.2): an accepted test that must also draw a diagnostic at its marked line, one that its control does
+        # not draw at its own. A compiler that ignores the directive says the same of both; one with a remark of its own at the
+        # line passes when the flag comes beside it.
+        "dir-control": (["run out ok"], "ok\n", _entry("dir-control", c, line=3)),
+        "dir-noisy-control": (["diag 3", "run out ok"], "ok\n", _entry("dir-noisy-control", c, line=3)),
+        "dir-pass": (["diag 4", "run out ok"], "ok\n", _entry("dir-pass", c, line=4, control="dir-control")),
+        "dir-ignored": (["run out ok"], "ok\n", _entry("dir-ignored", c, line=4, control="dir-control")),
+        "dir-elsewhere": (["diag 5", "run out ok"], "ok\n", _entry("dir-elsewhere", c, line=4, control="dir-control")),
+        "dir-same-remark": (["diag 4", "run out ok"], "ok\n", _entry("dir-same-remark", c, line=4, control="dir-noisy-control")),
+        "dir-flag-beside-remark": (["diag 4", "diag 4", "run out ok"], "ok\n",
+                                   _entry("dir-flag-beside-remark", c, line=4, control="dir-noisy-control")),
+        "dir-differs": (["diag 4", "run out no"], "ok\n", _entry("dir-differs", c, line=4, control="dir-control")),
+        "dir-refused": (["diag 4", "refuse"], "ok\n", _entry("dir-refused", c, line=4, control="dir-control")),
+        "dir-na": (["diag 4", "run out ok"], "ok\n", _entry("dir-na", c, line=4, control="weak-control")),
         # A run that prints without end is ended at OUTPUT_LIMIT, NO VERDICT: under the default guard, so the verdict
         # never depends on how fast the host pushes 64 MiB through the pipe (kb/Work PB6562 review R1-1).
         "run-floods": (["run run-flood"], "x\n", _entry("run-floods", c)),
@@ -1352,6 +1394,8 @@ def _self_test(rc: int) -> int:
         "exit-status": PASS, "valued": PASS, "needs-module": NOT_APPLICABLE, "needs-claimed": PASS,
         "reserved-word": NOT_APPLICABLE, "named": PASS, "unnamed": NOT_APPLICABLE, "a-very-long-test-identifier": PASS, "control": PASS, "flag-pass": PASS,
         "flag-elsewhere": FAIL, "flag-copybook": FAIL, "flag-silent": FAIL, "flag-crash": NO_VERDICT,
+        "dir-control": PASS, "dir-noisy-control": PASS, "dir-pass": PASS, "dir-ignored": FAIL, "dir-elsewhere": FAIL, "dir-same-remark": FAIL,
+        "dir-flag-beside-remark": PASS, "dir-differs": FAIL, "dir-refused": FAIL, "dir-na": NOT_APPLICABLE,
         "weak-control": FAIL, "flag-na": NOT_APPLICABLE, "run-floods": NO_VERDICT, "compile-fills": NO_VERDICT,
         "run-fills": NO_VERDICT, "tmp-inside": PASS,
     }

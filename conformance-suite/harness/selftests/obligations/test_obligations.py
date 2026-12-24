@@ -13,6 +13,11 @@ T = selftest_cases.subject(__file__)   # conformance-suite/harness/obligations.p
 @dataclass
 class Flag:
     at: tuple
+    kind: str = "syntax"
+
+    @property
+    def refused_at(self):
+        return () if self.kind == "directive" else self.at
 
 
 @dataclass
@@ -90,6 +95,13 @@ def case_02_the_counts_count_every_row_once(expect):
 def case_03_a_wiseowl_refusal_at_the_edition_is_refusal_only(expect):
     got = _classify([_row("R-d")], [Case("t-d", ("R-d",))], diagnostics={"t-d": {"refuse-at": ["85"]}})
     expect.equal("a WiseOwl refusal at 85 is refusal-only", got["R-d"].witness, "refusal-only")
+
+
+def case_03a_a_directive_test_is_accepted_where_it_is_flagged(expect):
+    cases = [Case("t-dir", ("R-dir",), ("85",), Flag(("85",), "directive")), Case("t-neg", ("R-neg",), ("2002",), Flag(("85",)))]
+    got = _classify([_row("R-dir"), _row("R-neg")], cases)
+    expect.equal("a test a FLAG directive flags is an accepted witness, no refusal", got["R-dir"].witness, "accepted-uncleared")
+    expect.equal("a test of a violation is a refusal", got["R-neg"].witness, "refusal-only")
 
 
 def case_04_an_unknown_row_kind_is_refused(expect):

@@ -61,7 +61,8 @@ Its expected stdout is `<id>.out`, `<id>.<edition>.out` where the standard's beh
 `<id>.<item>=<value>.out` for each value of an Annex A.1 item it names in `implementor-defined`. A test the standard
 requires a compiler to diagnose carries `flag: {kind, at}`, names its `control` (the same program without the
 violation) and marks the diagnosed line: `<<` opening the sequence number area in fixed form, a closing `*> <<` in free
-form. Every field, every expectation and the portability lint (what a portable test may DISPLAY) are in design §3.
+form. A test of what a FLAG directive flags (kind `directive`) is accepted and flagged at the same editions, and its control, the
+program without the directive, with OFF, or without the flagged text, marks the same place, where nothing is flagged. Every field, every expectation and the portability lint (what a portable test may DISPLAY) are in design §3.
 
 ## Adding a test (the authoring guide)
 

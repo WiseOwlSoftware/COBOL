@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: suite23_flag_14_read_previous
-      *> rules: [GR-7.3.15.4-4]
+      *> rules: [GR-7.3.15.4-4, GR-7.3.15.4-5]
       *> accept: {from: 2023}
       *> requires: [A.3-39]
+      *> flag: {kind: directive, at: {from: 2023}}
+      *> control: suite23_flag_14_read_previous_control
       *> source-format: fixed
       *>---
       *> §2023:7.3.15.4 GR4 h): "READ-PREVIOUS. A READ PREVIOUS
@@ -14,6 +16,11 @@
       *> at work and the warning is judged beside it.
       *> Fails if the text is not flagged, or if a flag changes what
       *> the program does.
+      *> The marked line is flagged. The control,
+      *> suite23_flag_14_read_previous_control, is the same program
+      *> without the directive: its marked line draws no flag. Fails if
+      *> the compiler reports no diagnostic at the marked line that it
+      *> does not report for the control.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S23F14H.
        ENVIRONMENT DIVISION.
@@ -41,7 +48,7 @@
                INVALID KEY DISPLAY "START"
            END-START
        >>FLAG-14 READ-PREVIOUS ON
-           READ F1 PREVIOUS RECORD AT END DISPLAY "END" END-READ
+<<         READ F1 PREVIOUS RECORD AT END DISPLAY "END" END-READ
            DISPLAY F1-K
            READ F1 PREVIOUS RECORD AT END DISPLAY "END" END-READ
            DISPLAY F1-K

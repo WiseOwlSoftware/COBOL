@@ -310,6 +310,8 @@ def case_10_wiseowl_is_judged_against_each_tests_own_expectation(expect):
     expect.equal("a negative test fails only when WiseOwl accepts what it must reject",
                  T.bucket_of(_own("a", "FAIL", FLAG_FAIL, "VI.6@1985-MOVE", expect="flag"), own=True),
                  "accepted-must-reject: VI.6@1985-MOVE")
+    expect.equal("a test that is accepted and flagged (kind `directive`) and draws no flag has the bucket of a missing diagnostic",
+                 T.bucket_of(_own("a", "FAIL", FLAG_FAIL, "7.3.14-FLAG-02"), own=True), "accepted-must-reject: 7.3.14-FLAG-02")
     expect("a crash and a hang are the kinds they are, for either kind of test",
            T.bucket_of(_own("a", "NO VERDICT", "the compiler crashed (exit -6)", expect="flag"), own=True).startswith("abend")
            and T.bucket_of(_own("a", "NO VERDICT", "the program exceeded the hang guard (600 s)"), own=True).startswith("hang"))

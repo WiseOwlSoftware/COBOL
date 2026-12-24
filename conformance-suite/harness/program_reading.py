@@ -129,7 +129,8 @@ def read(program: Program) -> Reading:
 
 
 def _marked_line(program: Program, r: Reading) -> None:
-    """The one line a flagged test marks (§3.2)."""
+    """The one line a test marks (§3.2): a flagged test marks its violation, and the control of a `directive` test the same place
+    (`generate.check_cases`, which knows the other tests, refuses a mark no test asks for)."""
     marks = []
     for number, raw in enumerate(program.text.split("\n"), start=1):
         raw = raw.rstrip("\r")
@@ -138,16 +139,13 @@ def _marked_line(program: Program, r: Reading) -> None:
         if (program.source_format == "fixed" and raw[:cobol_text.SEQUENCE_AREA].startswith(FIXED_MARK)) or (
                 program.source_format == "free" and FREE_MARK.search(raw)):
             marks.append(number)
-    if program.flag_line is not None:
-        if len(marks) != 1:
-            how = ("`<<` opening the sequence number area (columns 1-6)" if program.source_format == "fixed"
-                   else "a closing floating comment `*> <<`")
-            r.refuse(program.path, program.flag_line, f"a flagged test marks exactly one line, with {how}; it marks "
-                                                      f"{len(marks)} (§3.2)")
-        else:
-            r.marked_line = marks[0]
-    elif marks:
-        r.refuse(program.path, marks[0], "a marked line `<<` in a test that is not flagged")
+    if len(marks) == 1:
+        r.marked_line = marks[0]
+    elif marks or program.flag_line is not None:
+        how = ("`<<` opening the sequence number area (columns 1-6)" if program.source_format == "fixed"
+               else "a closing floating comment `*> <<`")
+        r.refuse(program.path, program.flag_line or marks[0], f"a flagged test, and the control of a `directive` test, marks exactly "
+                                                              f"one line, with {how}; it marks {len(marks)} (§3.2)")
 
 
 def _portability(program: Program, copies: list[cobol_text.CopyStatement], expanded: list[cobol_text.Token],

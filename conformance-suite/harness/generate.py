@@ -169,7 +169,11 @@ ENVIRONMENT_NAME = re.compile(r"^WISEOWL_COBOL_[A-Z0-9_]+$")
 OUTPUT_FILE_KEYS = ("name", "expected")
 FLAG_FIELDS = {"kind": "scalar", "at": "editions", "why": "scalar"}
 #: §3.2: the kinds of standard-conformance diagnostic a flagged test requires.
-FLAG_KINDS = ("syntax", "obsolete", "archaic", "nonstandard", "processor-dependent")
+FLAG_KINDS = ("syntax", "obsolete", "archaic", "nonstandard", "processor-dependent", "directive")
+#: §3.2: the kinds whose test is also accepted where it is flagged. The warning mechanism of a FLAG directive is enabled by the
+#: program itself, so its test is a legal program that runs and draws a diagnostic at its marked line, which its control, the
+#: program without the directive or without the text it flags, does not draw at its own.
+ACCEPTED_KINDS = ("directive",)
 #: §3.2: only syntax rules and general formats may carry `flag: syntax` (a general rule needs `why`).
 SYNTAX_RULE_KINDS = ("SR", "FMT")
 SOURCE_FORMATS = ("fixed", "free")
@@ -201,6 +205,11 @@ class Flag:
     kind: str
     at: tuple[str, ...]
     why: str | None
+
+    @property
+    def refused_at(self) -> tuple[str, ...]:
+        """The editions at which the flagged program is a violation, which no edition accepts (§3.2)."""
+        return () if self.kind in ACCEPTED_KINDS else self.at
 
 
 @dataclass
@@ -1089,14 +1098,15 @@ def check_cases(reader: Reader) -> None:
         else:
             by_id[case.test_id] = case
     baseline_used: set[str] = set()
+    marked_controls = {c.control for c in reader.cases if c.flag is not None and c.flag.kind in ACCEPTED_KINDS}
     for case in reader.cases:
         rel = case.path
         has_diagnostic = case.test_id in inputs.diagnostics
         if not case.accept and case.flag is None and not has_diagnostic:
             reader.refuse(rel, 1, "the test is neither accepted nor flagged anywhere, and wiseowl/diagnostics/ "
                                   "has no file for it")
-        if case.flag is not None and set(case.flag.at) & set(case.accept):
-            both = sorted(set(case.flag.at) & set(case.accept), key=inputs.editions.index)
+        if case.flag is not None and set(case.flag.refused_at) & set(case.accept):
+            both = sorted(set(case.flag.refused_at) & set(case.accept), key=inputs.editions.index)
             reader.refuse(rel, 1, f"accepted and flagged at {', '.join(both)}")
         # A test that executes an ACCEPT reading standard input, runs with it closed (no `stdin`) and names a rule that
         # states the transfer of data from that device would pin the end-of-input determination (DOC-A.1-5: spaces,
@@ -1153,8 +1163,12 @@ def check_cases(reader: Reader) -> None:
         check_editions(reader, case)
         if case.flag is not None:
             _check_flag(reader, case, known, windows, by_id)
-        elif case.control is not None:
-            reader.refuse(rel, 1, "control names the accepted twin of a FLAGGED test; this test is not flagged")
+        else:
+            if case.control is not None:
+                reader.refuse(rel, 1, "control names the accepted twin of a FLAGGED test; this test is not flagged")
+            if case.marked_line is not None and case.test_id not in marked_controls:
+                reader.refuse(rel, case.marked_line, "a marked line `<<` in a test that is not flagged and is the control of no "
+                                                     "`directive` test (§3.2)")
         # The optional and processor-dependent elements (§3.1 `requires`, requires.py).
         placed = sorted({*case.accept, *(case.flag.at if case.flag is not None else ())}, key=int)
         for name in case.requires:
@@ -1391,6 +1405,15 @@ def _check_flag(reader: Reader, case: Case, known: list[str], windows: dict[str,
     if missing:
         reader.refuse(rel, 1, f"control {case.control} is not accepted at {', '.join(missing)}, where this test is "
                               f"flagged (§9)")
+    if flag.kind in ACCEPTED_KINDS:
+        if refused := [e for e in flag.at if e not in case.accept]:
+            reader.refuse(rel, 1, f"flag {flag.kind} at {', '.join(refused)}, where the test is not accepted: the directive "
+                                  f"flags legal text (§3.2)")
+        if "85" in flag.at:
+            reader.refuse(rel, 1, f"flag {flag.kind} at 85, whose text has no compiler directive (§3.2)")
+        if control.marked_line is None:
+            reader.refuse(rel, 1, f"control {case.control} marks no line: the control of a `{flag.kind}` test marks the place at "
+                                  f"which it draws no flag (§3.2)")
     if case.in_suite and not control.in_suite:
         reader.refuse(rel, 1, f"control {case.control} is not a cleared suite test, so the suites would carry this "
                               f"flagged test without its control")
@@ -1480,8 +1503,11 @@ def entry_for(case: Case, edition: str, inputs: Inputs) -> dict[str, Any]:
         if case.output_file is not None:
             entry["output-file"] = {"name": case.output_file[0], "expected": _posix(folder / case.output_file[1])}
     else:
-        assert case.flag is not None and case.marked_line is not None
-        entry.update({"expect": "flag", "flag": case.flag.kind, "line": case.marked_line, "control": case.control})
+        entry["expect"] = "flag"
+    if case.flag is not None and edition in case.flag.at:
+        entry.update({"flag": case.flag.kind, "control": case.control})
+    if case.marked_line is not None:   # a flagged test's site, and that of a `directive` test's control
+        entry["line"] = case.marked_line
     return entry
 
 
@@ -2012,6 +2038,7 @@ def _planted_inputs(diagnostics: dict[str, dict[str, Any]] | None = None) -> Inp
         diagnostics=diagnostics if diagnostics is not None else {
             "flagged": {"refuse-at": ["85", "2002", "2014", "2023"], "expect": "X1"},
             "free-flag": {"refuse-at": ["2002"], "expect": "X2"},
+            "directed": {"warn-at": ["2002", "2014", "2023"], "expect": "W2"},
             "own": {"warn-at": ["2023"], "expect": "W1"}},
         determined=lambda r: r["rule-id"] in ("DOC-A.1-9", "DOC-A.1-10"), derived=lambda r: bool(r.get("derivation")),
         reserved={"85": frozenset({"IDENTIFICATION", "DIVISION", "PROGRAM-ID", "DATA", "WORKING-STORAGE", "SECTION",
@@ -2090,6 +2117,16 @@ def self_test() -> int:
         "cases/1.1.1-Rule/flagged.cob": _fixed(
             ["id: flagged", "rules: [SR-1.1.1-1]", "flag: {kind: syntax, at: {from: 85}}",
              "control: accepted", "source-format: fixed"], _PROGRAM[:9] + ["<<         MOVE 1 TO W-A"] + _PROGRAM[9:]),
+        # Kind `directive` (§3.2): accepted where it is flagged, and its control marks the place too.
+        "cases/1.1.1-Rule/directed.cob": _fixed(
+            ["id: directed", "rules: [GR-1.1.1-1]", "accept: {from: 2002}", "flag: {kind: directive, at: {from: 2002}}",
+             "control: undirected", "source-format: fixed"],
+            _PROGRAM[:9] + ["       >>FLAG-02 ALL ON", "<<         MOVE W-A TO W-A"] + _PROGRAM[9:]),
+        "cases/1.1.1-Rule/directed.out": "OK ABC  0\n",
+        "cases/1.1.1-Rule/undirected.cob": _fixed(
+            ["id: undirected", "rules: [GR-1.1.1-1]", "accept: {from: 2002}", "source-format: fixed"],
+            _PROGRAM[:9] + ["<<         MOVE W-A TO W-A"] + _PROGRAM[9:]),
+        "cases/1.1.1-Rule/undirected.out": "OK ABC  0\n",
         "cases/1.1.1-Rule/copying.cob": _fixed(["id: copying", "rules: [GR-1.1.1-1]", "accept: [85]",
                                                 "files: [CPY1.cpy]", "source-format: fixed"],
                                                _PROGRAM[:4] + ["       COPY CPY1."] + _PROGRAM[4:]),
@@ -2189,6 +2226,14 @@ def self_test() -> int:
             check("arm: an A.1-valued test carries one expected output per enumerated value",
                   pe["valued"]["expected-output"] == {"9=one": "cases/1.1.1-Rule/valued.9=one.out",
                                                       "9=two": "cases/1.1.1-Rule/valued.9=two.out"}, pe["valued"])
+            directed = {t: {k: pe[t].get(k) for k in ("expect", "expected-output", "flag", "line", "control")}
+                        for t in ("directed", "undirected")}
+            check("arm: a `directive` test is an accepted entry with its flag, its marked line and its control, which carries its own line",
+                  directed == {
+                      "directed": {"expect": "accept", "expected-output": {"": "cases/1.1.1-Rule/directed.out"}, "flag": "directive",
+                                   "line": 19, "control": "undirected"},
+                      "undirected": {"expect": "accept", "expected-output": {"": "cases/1.1.1-Rule/undirected.out"}, "flag": None,
+                                     "line": 16, "control": None}}, directed)
             check("arm: a flagged test carries its kind, its marked line and its control",
                   {k: pe["flagged"][k] for k in ("expect", "flag", "line", "control")}
                   == {"expect": "flag", "flag": "syntax", "line": 17, "control": "accepted"}, pe["flagged"])
@@ -2658,6 +2703,21 @@ def self_test() -> int:
                                          "flag: {kind: syntax, at: [85]}", "control: ok", "source-format: fixed"],
                                         _PROGRAM[:9] + ["<<         MOVE 1 TO W-A"] + _PROGRAM[9:]),
                                  "accepted and flagged at 85"),
+        "a directive's flag where the test is not accepted": (
+            "cases/1.1.1-Rule/dir-late.cob",
+            _fixed(["id: dir-late", "rules: [GR-1.1.1-1]", "accept: [2014]", "flag: {kind: directive, at: [2002, 2014]}",
+                    "control: dir-ctl", "source-format: fixed"], _PROGRAM[:9] + ["<<         MOVE W-A TO W-A"] + _PROGRAM[9:]),
+            "flag directive at 2002, where the test is not accepted"),
+        "a directive's flag at 85": (
+            "cases/1.1.1-Rule/dir-85.cob",
+            _fixed(["id: dir-85", "rules: [GR-1.1.1-1]", "accept: [85]", "flag: {kind: directive, at: [85]}",
+                    "control: dir-ctl", "source-format: fixed"], _PROGRAM[:9] + ["<<         MOVE W-A TO W-A"] + _PROGRAM[9:]),
+            "at 85, whose text has no compiler directive"),
+        "a directive's control that marks no line": (
+            "cases/1.1.1-Rule/dir-blind.cob",
+            _fixed(["id: dir-blind", "rules: [GR-1.1.1-1]", "accept: [2002]", "flag: {kind: directive, at: [2002]}",
+                    "control: ok", "source-format: fixed"], _PROGRAM[:9] + ["<<         MOVE W-A TO W-A"] + _PROGRAM[9:]),
+            "control ok marks no line"),
         "flag kind": ("cases/1.1.1-Rule/loud.cob",
                       _fixed(["id: loud", "rules: [SR-1.1.1-1]", "flag: {kind: loud, at: [85]}", "control: ok",
                               "source-format: fixed"], _PROGRAM), "flag kind is one of"),
@@ -2902,8 +2962,10 @@ def self_test() -> int:
     base["wiseowl/cases/1.1.1-Rule/fed.out"] = "x\n"
     base["wiseowl/cases/1.1.1-Rule/U1.cbl"] = "       IDENTIFICATION DIVISION.\n"
     base["wiseowl/cases/1.1.1-Rule/U2.cbl"] = "       IDENTIFICATION DIVISION.\n"
-    for name in ("ctl-unflagged", "gone", "ec-copy", "copy-margin", "copy-display"):
+    for name in ("ctl-unflagged", "gone", "ec-copy", "copy-margin", "copy-display", "dir-late", "dir-85", "dir-blind", "dir-ctl"):
         base[f"cases/1.1.1-Rule/{name}.out"] = "x\n"
+    base["cases/1.1.1-Rule/dir-ctl.cob"] = _fixed(["id: dir-ctl", "rules: [GR-1.1.1-1]", "accept: {from: 85}", "source-format: fixed"],
+                                                  _PROGRAM[:9] + ["<<         MOVE W-A TO W-A"] + _PROGRAM[9:])
     base["cases/1.1.1-Rule/ec-copy.cob"] = _fixed(["id: ec-copy", "rules: [GR-1.1.1-1]", "accept: [85]",
                                                    "files: [ECCPY.cpy]", "source-format: fixed"],
                                                   _PROGRAM[:9] + ["           COPY ECCPY."] + _PROGRAM[9:])
@@ -2952,6 +3014,8 @@ def self_test() -> int:
             # A refusal is filed against the planted file, or against the folder holding it.
             hit = [r for r in reader.refusals if (path == r.path or path.startswith(r.path + "/")) and want in r.message]
             check(f"arm: {name} is refused ({want})", bool(hit), [r for r in refused if r.startswith(path)][:6])
+        check("arm: the marked line of a `directive` test's control is not refused", not any("/dir-ctl.cob" in r for r in refused),
+              [r for r in refused if "dir-ctl" in r][:3])
         for ok in ("two-editions", "later-rule", "refused-there"):
             check(f"arm: {ok}, which names the rule of each of its editions, is not refused",
                   not any(f"/{ok}.cob" in r for r in refused), [r for r in refused if ok in r][:3])
