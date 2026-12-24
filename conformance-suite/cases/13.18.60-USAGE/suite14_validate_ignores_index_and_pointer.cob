@@ -3,7 +3,7 @@
       *> rules: [GR-13.18.60.4-3, 2014-GR-13.18.60.3-3,
       *>    2014-GR-14.9.46.3-2]
       *> accept: {from: 2014}
-      *> requires: [A.4.14]
+      *> requires: [A.3-46, A.4.14]
       *> source-format: fixed
       *>---
       *> §2014:13.18.60.3 GR3: "A data item with usage index, object
