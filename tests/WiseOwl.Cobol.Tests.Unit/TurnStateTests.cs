@@ -53,7 +53,7 @@ public sealed class TurnStateTests
     {
         var directives = Build(new TurnEvent(5, [("EC-BOUND", null)], On: true, WithLocation: true),
             new TurnEvent(6, [("EC-BOUND-SUBSCRIPT", null)], On: false, WithLocation: false));
-        var imp1 = directives.WithImplicitEnable([("EC-BOUND", null)], withLocation: false, 10);
+        var imp1 = directives.WithImplicitEnable([("EC-BOUND", null)], modes: 0, withLocation: false, 10);
         Assert.False(directives.Enabled("EC-BOUND-SUBSCRIPT", null, 10));
         Assert.True(imp1.Enabled("EC-BOUND-SUBSCRIPT", null, 10));
         Assert.True(imp1.Enabled("EC-BOUND-ODO", null, 10));
@@ -66,8 +66,8 @@ public sealed class TurnStateTests
     [Fact]
     public void NestedImplicitTurnsOfOneLine_HoldTogether()
     {
-        var outer = Build().WithImplicitEnable([("EC-BOUND", null)], withLocation: false, 10);
-        var inner = outer.WithImplicitEnable([("EC-SIZE", null)], withLocation: false, 10);
+        var outer = Build().WithImplicitEnable([("EC-BOUND", null)], modes: 0, withLocation: false, 10);
+        var inner = outer.WithImplicitEnable([("EC-SIZE", null)], modes: 0, withLocation: false, 10);
         Assert.True(inner.Enabled("EC-BOUND-ODO", null, 10));
         Assert.True(inner.Enabled("EC-SIZE-OVERFLOW", null, 10));
         Assert.False(outer.Enabled("EC-SIZE-OVERFLOW", null, 10));
@@ -158,11 +158,35 @@ public sealed class TurnStateTests
     public void ImplicitEnable_OfAnIdentifiedFile_AppliesToThatFileAlone()
     {
         FileModel identified = File("TF"), other = File("TF");
-        var ts = Build().WithImplicitEnable([("EC-I-O-AT-END", identified)], withLocation: false, imp1Line: 10);
+        var ts = Build().WithImplicitEnable([("EC-I-O-AT-END", identified)], modes: 0, withLocation: false, imp1Line: 10);
         Assert.True(ts.Enabled("EC-I-O-AT-END", identified, 10));
         Assert.False(ts.Enabled("EC-I-O-AT-END", other, 10));            // another file, though spelled the same
         Assert.False(ts.Enabled("EC-I-O-AT-END", null, 10));
         Assert.Same(EcCheckingProfile.None, ts.ProfileAt(11));           // a file-scoped event is no activating statement's
+    }
+
+    /// <summary>§2023:14.9.28.4 GR14: a WHEN phrase that names an open mode names no exception-name, so it enables EC-I-O for the files in that mode alone, and what the mode is the
+    /// run time knows (kb/Work PB9242). A directive that enables the name, or turns it off nearer to the statement, decides for every mode.</summary>
+    [Fact]
+    public void ImplicitEnable_OfAnOpenMode_EnablesNoFileWhateverItsMode()
+    {
+        const int input = 1 << (int)FileOpenMode.Input, output = 1 << (int)FileOpenMode.Output;
+        FileModel f = File("F");
+        var directives = Build(new TurnEvent(5, [("EC-I-O-AT-END", null)], On: true, WithLocation: false));
+        var outer = directives.WithImplicitEnable([], modes: input, withLocation: true, imp1Line: 10);
+        Assert.False(outer.Enabled("EC-I-O-LOGIC-ERROR", f, 10));
+        Assert.Equal(new EnabledModes(input, input), outer.EnabledInModes("EC-I-O-LOGIC-ERROR", f, 10));
+        Assert.Equal(default, outer.EnabledInModes("EC-I-O-WARNING", f, 10));       // §2023:7.3.25.4 GR3: a level-2 name does not cover it
+        Assert.Equal(default, outer.EnabledInModes("EC-SIZE-OVERFLOW", null, 10));
+        Assert.True(outer.Enabled("EC-I-O-AT-END", f, 10));                         // the directive's, whatever the mode
+        Assert.Equal(default, outer.EnabledInModes("EC-I-O-AT-END", f, 10));
+        Assert.True(outer.ReachAt(10).Function);                                    // something can be enabled there
+        Assert.False(outer.ProfileAt(11).Enabled("EC-I-O-LOGIC-ERROR"));            // an activating statement references no file
+
+        // a nested PERFORM adds its modes; the outer one's LOCATION stays for the mode both name
+        var inner = outer.WithImplicitEnable([], modes: input | output, withLocation: false, imp1Line: 20);
+        Assert.Equal(new EnabledModes(input | output, input), inner.EnabledInModes("EC-I-O-LOGIC-ERROR", f, 20));
+        Assert.Equal(default, inner.WithAllDisabledFrom(30).EnabledInModes("EC-I-O-LOGIC-ERROR", f, 30));   // the handlers' TURN OFF ALL
     }
 
     /// <summary>A file a statement references, named <paramref name="name"/>.</summary>

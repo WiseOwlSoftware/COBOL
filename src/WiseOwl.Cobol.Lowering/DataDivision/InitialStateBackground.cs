@@ -125,7 +125,7 @@ internal sealed class InitialStateBackground(EmitContext ctx)
     /// <para>⛔ ONE METHOD, BOTH AXES — and deliberately not two same-bodied twins named for their callers.
     /// The seed depends on the ITEM and its PICTURE, never on which lane is asking: a character-formed item's
     /// background is the same run of fill characters whether it is read through its own typed field or through
-    /// the string backing its REDEFINES class shares. Two entry points would have been two places for the rule
+    /// the character area its REDEFINES class shares. Two entry points would have been two places for the rule
     /// to drift apart, which is the exact defect this type exists to end (the fill was written
     /// in three places and one of them disagreed).</para></summary>
     public EmitExpr? Seed(EmitBuilder b, DataItem item, PicInfo pic)

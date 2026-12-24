@@ -234,7 +234,7 @@ public sealed class ProgramTable
         // the run unit for and a host's boundary hands its activator (CallFromHost). Runtime-side so a fatal from ANY
         // runtime element reaches the surface, incl. a separately-compiled CALLed module (the settled SSOT §18.16
         // implementor choice).
-        catch (Exception e) when (EndsRunUnitAbnormally(e) || e is CobolCallException) { AbnormalTermination(EndingText(e)); }
+        catch (Exception e) when (EndsRunUnitAbnormally(e) || e is CobolCallException) { AbnormalTermination(e); }
         finally
         {
             // §2023:14.6.11's runtime epilogue — item 2's implicit CLOSE of EVERY open file in the RUN UNIT (executed even
@@ -295,15 +295,21 @@ public sealed class ProgramTable
     /// unit's termination status to the nonzero ERROR value (Annex A ERROR ⇒ 1; the settled §18.16 implementor choice),
     /// which the entry that is the process delivers as its exit code (<see cref="RunModule"/>) and a host reads from
     /// <see cref="RunUnit.ExitStatus"/>; it overrides a STATUS an earlier STOP RUN wrote, as the exit code always did.</summary>
-    private void AbnormalTermination(string message)
+    private void AbnormalTermination(Exception ending)
     {
-        Console.Error.WriteLine(AbnormalTerminationReport(message));
+        RunUnitReport.Write(AbnormalTerminationReport(ending));
         _owner.ExitStatus = RunUnit.ErrorTerminationStatus;
     }
 
     /// <summary>The one wording of an abnormal run-unit termination's report, on stderr for a standalone run unit and as
-    /// the <see cref="RunUnitEndedException"/> message for a host.</summary>
-    private static string AbnormalTerminationReport(string message) => "abnormal run-unit termination: " + message;
+    /// the <see cref="RunUnitEndedException"/> message for a host: the condition's report on the first line, and below it the statement at
+    /// fault and the statements that activated its source element, when the module's PDB is there to say (<see cref="TerminationPlace"/>).</summary>
+    private string AbnormalTerminationReport(Exception ending) =>
+        "abnormal run-unit termination: " + EndingText(ending) + TerminationPlace.Of(ending, _catalog.Units);
+
+    /// <summary>The method that activates a program or function, and the one that activates the main program: the frames
+    /// <see cref="TerminationPlace"/> tells one activation from the next by.</summary>
+    internal const string ActivationBoundary = nameof(Activate), MainActivationBoundary = nameof(ActivateMain);
 
     /// <summary>The run-unit FATALS: the conditions that terminate the run unit abnormally (§2023:14.6.12) when they reach its
     /// outermost activation boundary, at either kind of boundary (<see cref="RunOnThisThread"/> for a COBOL main,
@@ -415,7 +421,7 @@ public sealed class ProgramTable
         _owner.NoteEnding(ending);   // §2023:14.6.12's file-only ROLLBACK for an abnormal ending (RunUnit.Terminate)
         _owner.EndForHost();
         throw new RunUnitEndedException(abnormal ? RunUnit.ErrorTerminationStatus : _owner.ExitStatus, abnormal, abnormal
-            ? AbnormalTerminationReport(EndingText(ending))
+            ? AbnormalTerminationReport(ending)
             : $"STOP RUN ended the run unit during the host's activation of '{ExternalizedNames.Form(name)}' (ISO §2023:14.9.42.4 GR6)");
     }
 
@@ -599,7 +605,12 @@ public sealed class ProgramTable
     /// exception the program's own code throws while it executes is not one of these and keeps its own meaning.</summary>
     private static ICobolProgram Create(ProgramNode n, ICobolProgram? parent, string notFoundEc, bool function, CallSiteRules rules)
     {
-        try { return n.Factory(parent); }
+        try
+        {
+            var instance = n.Factory(parent);
+            n.InstanceType = instance.GetType();
+            return instance;
+        }
         catch (Exception e) when (CodeLoadFaults.IsCodeLoadFailure(e)) { throw NotLoaded(n, e, notFoundEc, function, rules); }
     }
 
