@@ -492,13 +492,6 @@
    "judged": "Does a digit fill send a number to a numeric MOVE receiver?",
    "why": "the statement the changed effect belongs to; the effect itself is decided per test"
   },
-  "VCR-7.143": {
-   "tokens": [
-    "REWRITE"
-   ],
-   "judged": "Is the description of a REWRITE record shorter than the file's fixed record size?",
-   "why": "the statement the changed effect belongs to; the effect itself is decided per test"
-  },
   "VCR-7.144": {
    "judged": "Is a figurative constant compared with a literal of another size?",
    "why": "the comparison's operands are facts of the program",

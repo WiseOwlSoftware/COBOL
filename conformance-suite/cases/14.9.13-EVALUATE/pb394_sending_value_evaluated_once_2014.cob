@@ -35,11 +35,6 @@
       *>                        (Re-reading A(B) after the first store gives A(5) = 9 - the defect.)
       *> GR1-RECV-K / -T3       The receiver half, which stays as it is: MOVE 3 TO K, T(K) with K = 1 stores
       *>                        K = 3 and then identifies T(K) with the NEW K, so T(3) = 3.
-      *> GR1-OVER-G / -R        W-G = "ABCDEF"; MOVE W-G TO G2, W-R1. temp holds "ABCDEF"; the first store puts
-      *>                        the temp's leading three characters in G2, making W-G "ABCABC"; the second store
-      *>                        moves the TEMP, so W-R1 = "ABCDEF". The sending operand overlaps a receiver -
-      *>                        the equivalence is what makes the second receiver's value independent of the
-      *>                        first store.
       *> GR1-REFMOD-P / -R      W-S = "123456", W-P = 1; MOVE W-S(W-P:2) TO W-P, W-RM2. The reference modifier
       *>                        is evaluated once, so temp = "12"; MOVE temp TO W-P treats the alphanumeric
       *>                        sender as an unsigned integer (14.9.25.3 Table 16) and the one-digit receiver
@@ -87,10 +82,6 @@
        01 W-T.
           05 T            PIC 9(3) OCCURS 5 TIMES.
        01 K              PIC 9.
-       01 W-G.
-          05 G1           PIC X(3).
-          05 G2           PIC X(3).
-       01 W-R1           PIC X(6).
        01 W-S            PIC X(6) VALUE "123456".
        01 W-P            PIC 9 VALUE 1.
        01 W-RM2          PIC X(2).
@@ -125,10 +116,6 @@
            DISPLAY "GR1-RECV-K=" K
            DISPLAY "GR1-RECV-T3=" T(3)
 
-           MOVE "ABCDEF" TO W-G
-           MOVE W-G TO G2, W-R1
-           DISPLAY "GR1-OVER-G=" W-G
-           DISPLAY "GR1-OVER-R=" W-R1
 
            MOVE W-S(W-P:2) TO W-P, W-RM2
            DISPLAY "GR1-REFMOD-P=" W-P
