@@ -3,6 +3,6 @@
  "rule-digest": "df6ac2cb01bd",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DateTimeFormatGrammar.cs#DateTimeFormatGrammar.Describe",
- "test-ref": "conformance:cases/15.38.3-Argument-rules/pb11-format-kind-chimera",
- "notes": "§2014:15.3.1.3. Arms: extended date with basic time refused - pb11-format-kind-chimera (COBOL1631) would compile; basic date with extended time refused - probe only (r-mixbx.cob)."
+ "test-ref": "conformance:cases/15.38.3-Argument-rules/pb11-format-kind-chimera; conformance:cases/15.3.3.7-Combined-date-and-time-formats/suite14_combined_format_pairs; conformance:cases/15.3.1.3@2014-Combined-date-and-time-formats/suite14-combined-format-basic-date-extended-time",
+ "notes": "§2014:15.3.1.3. Arms: extended date with basic time refused - pb11-format-kind-chimera (COBOL1631) would compile; basic date with extended time refused - suite14_combined_format_pairs, suite14-combined-format-basic-date-extended-time."
 }

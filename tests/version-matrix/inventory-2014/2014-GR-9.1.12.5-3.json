@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/HostFaultClassifier.cs#IsMediumBoundary; src/WiseOwl.Cobol.Runtime/IO/HostFaultClassifier.cs#WriteStatus",
  "test-ref": "conformance-test:SequentialWriteBoundaryTests.AWriteBeyondTheBoundary_SetsTheBoundaryStatus_RunsTheUseDeclarative_AndLeavesTheRecordAreaAlone",
- "notes": "§2014:9.1.12.5 GR3. A WRITE past the boundary of a full medium gives I-O status 34. The test writes to /dev/full, which only Linux has: on another host it returns without asserting."
+ "notes": "§2014:9.1.12.5 GR3. A WRITE past the boundary of a full medium gives I-O status 34. The test writes to /dev/full, which only Linux has: on another host the test is reported as skipped (FullMediumTheory), never as passed. A WRITE at the largest file size of a Windows volume is kb/Work PB9190."
 }

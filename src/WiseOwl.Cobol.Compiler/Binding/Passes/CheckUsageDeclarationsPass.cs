@@ -226,7 +226,7 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
         // (Screened before arm B so the group's own header, which sheds its synthesized profile in
         // ResolveIndexItems, is not silently skipped by a Pic test that cannot see the usage.)
         // A usage the edition lacks is refused by its gate alone (DataDescriptionGates.UsageRefused; kb/Work PB7430).
-        if (!Sr14CopiedMember(item) && !Sr14Elementary(item) && ItemCategory.Sr14PhraseOf(item.OwnUsage) is { } phraseA
+        if (!item.ClausesAreCopied && !Sr14Elementary(item) && ItemCategory.Sr14PhraseOf(item.OwnUsage) is { } phraseA
             && !DataDescriptionGates.UsageRefused(item.OwnUsage!.Value, binder.Edition))
         {
             binder.Edition.Error(DiagnosticCatalog.UsageDeclarationPlacement, $"data item '{name}' is a GROUP item "
@@ -330,6 +330,8 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
         if (item.Pic is { IsRecovery: true }) return;
         if (Sr14CopiedMember(item) || !Sr14Elementary(item) || Sr14PhraseOf(item) is not { } phrase) return;
         if (Sr14PermittedLevel(item.Level) || item.IsUnderStrongTypeDeclaration) return;
+        // The phrase a group's own clause hands this item is that group's fault, which arm A reports at the clause (§2023:13.18.60.4 GR1).
+        if (item.OwnUsage is null && item.TypeName is null && item.SameAsSource is null && Sr14PhraseGroupAbove(item)) return;
 
         string acquired = item.TypeName is { } typeName ? $" (by TYPE {typeName}, ISO " + binder.Edition.Edition.CiteFrom2002("§2002:13.16.55.3 GR1", "§2023:13.18.57.4 GR1", y2014: "§2014:13.18.57.3 GR1") + $")" : "";
         binder.Edition.Error(DiagnosticCatalog.UsageDeclarationPlacement, $"data item '{name}' is described with "
@@ -376,8 +378,18 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
     /// screened at its own position. Asking the clone too drew one COBOL1724 per copy at that same position for one written
     /// violation. A source legal under a strong type (<c>01 SV TYPE ST</c>) is copied with its TYPE identity,
     /// so its copy is pruned like any TYPE composition and stays legal. The SUBJECT of the SAME AS entry is a written entry
-    /// (<c>ClonedFrom</c> null) and is still screened at its own placement.</summary>
+    /// and is still screened at its own placement, which is arm B's question; arm A's fault, a group that writes the phrase, lies in
+    /// the clause and is its source's alone (<see cref="DataItem.ClausesAreCopied"/>).</summary>
     private static bool Sr14CopiedMember(DataItem d) => d.ClonedFrom is not null;
+
+    /// <summary>Whether the USAGE clause that reaches <paramref name="d"/> from the groups it is subordinate to, the nearest one's
+    /// (§2023:13.18.60.4 GR1), writes one of SR14's phrases.</summary>
+    private static bool Sr14PhraseGroupAbove(DataItem d)
+    {
+        for (var group = d.Parent; group is not null; group = group.Parent)
+            if (group.OwnUsage is { } usage) return ItemCategory.Sr14PhraseOf(usage) is not null;
+        return false;
+    }
 
     /// <summary>SR14's subject test — "an ELEMENTARY data item", which §2023:8.5.1.3.2 settles structurally: an entry
     /// with subordinates is a group, one without is elementary.

@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.cs#BindImplementorNameEntry; src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#BoundSwitchCondition; src/WiseOwl.Cobol.Runtime/Control/SwitchStore.cs#Get",
  "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/SR-12_3_7_3-5; conformance:cases/14.9.39-SET/GR-14_9_39_4-5; conformance:cases/12.2.6@2002-SPECIAL-NAMES-PARAGRAPH/2002-GR-12_2_6_3-4-2",
- "notes": "§2014:12.3.6.3 GR2. All run at --std 2014. ON and OFF condition-names interrogate the switch: GR-14_9_39_4-5 prints ON-TRUE/OFF-FALSE then ON-FALSE/OFF-TRUE, which change if the condition-names were not tied to the status. The external supply of the initial status (COBOL_SWITCH_1, documented DOC-A.1-191): probe only."
+ "notes": "§2014:12.3.6.3 GR2. All run at --std 2014. ON and OFF condition-names interrogate the switch: GR-14_9_39_4-5 prints ON-TRUE/OFF-FALSE then ON-FALSE/OFF-TRUE, which change if the condition-names were not tied to the status. The external supply of the initial status (COBOL_SWITCH_1, documented DOC-A.1-191): what this implementor provides outside COBOL (§2014:12.3.6.3 GR4), so no portable program shows it; the rule itself asks only that the condition-names interrogate the status."
 }

@@ -3,6 +3,6 @@
  "rule-digest": "fc96ecd63684",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.cs#ResolveProgramCollating",
- "test-ref": "conformance:cases/12.3.5-SOURCE-COMPUTER/pb78_object_computer_optional_name; conformance:cases/12.3.6-OBJECT-COMPUTER/alphabet_national",
- "notes": "§2014:12.3.5.3 GR9 governs the alphabet-name-1/alphabet-name-2 format of §2014:12.3.5.1. pb78 prints PCS=NATIVE and alphabet_national changes A-GT-B if the named sequence is not installed. The unspecified halves were probed at 2014: FOR NATIONAL only leaves alphanumeric native, FOR ALPHANUMERIC only leaves national native."
+ "test-ref": "conformance:cases/12.3.5-SOURCE-COMPUTER/pb78_object_computer_optional_name; conformance:cases/12.3.6-OBJECT-COMPUTER/alphabet_national; conformance:cases/12.3.6-OBJECT-COMPUTER/suite14_collating_sequence_of_one_class",
+ "notes": "§2014:12.3.5.3 GR9 governs the alphabet-name-1/alphabet-name-2 format of §2014:12.3.5.1. pb78 prints PCS=NATIVE and alphabet_national changes A-GT-B if the named sequence is not installed. The unspecified halves, FOR NATIONAL only leaving alphanumeric native and FOR ALPHANUMERIC only leaving national native: suite14_collating_sequence_of_one_class."
 }

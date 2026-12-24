@@ -3,6 +3,6 @@
  "rule-digest": "c915825bef81",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#CobolSort.LastReturnedLength; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs",
- "test-ref": "conformance:cases/13.18.43-RECORD/l1c23_record_varying_bounds_depending; conformance:cases/8.5.4-Zero-length-items/pb721_zero_length_record",
+ "test-ref": "conformance:cases/13.18.43-RECORD/l1c23_record_varying_bounds_depending; conformance:cases/8.5.4-Zero-length-items/pb721_zero_length_record; conformance:cases/14.9.35-REWRITE/pb4598_relative_rewrite_new_length",
  "notes": "§2014:13.18.43.3 GR15. Arms: READ (R L= 5/20, keyed RK L=15, zero LEN=0000); RETURN (RT 7/5)."
 }

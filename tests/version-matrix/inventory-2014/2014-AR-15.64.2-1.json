@@ -3,6 +3,6 @@
  "rule-digest": "c889edc75e09",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#CobolIntrinsics.NumvalFDec; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#CobolIntrinsics.TestNumvalF",
- "test-ref": "conformance:cases/15.56@2002-NUMVAL-F-FUNCTION/2002-RV-15_56_3-1; conformance:cases/15.56@2002-NUMVAL-F-FUNCTION/2002-AR-15_56_2-3; conformance:cases/15.69.3-Argument-rules/pb3952_numval_f_exponent_sign_required; conformance:cases/15.69.3-Argument-rules/numvalf_decimal_comma_and_spaces",
- "notes": "Misparsing the format changes a value or TEST position. Arms: basic format: 2002-RV-15_56_3-1; decimal comma: 2002-AR-15_56_2-3; exponent sign required: pb3952; spaces: numvalf_decimal_comma_and_spaces; national item, one to four exponent digits, five digits and a trailing sign rejected: probe only."
+ "test-ref": "conformance:cases/15.56@2002-NUMVAL-F-FUNCTION/2002-RV-15_56_3-1; conformance:cases/15.56@2002-NUMVAL-F-FUNCTION/2002-AR-15_56_2-3; conformance:cases/15.69.3-Argument-rules/pb3952_numval_f_exponent_sign_required; conformance:cases/15.69.3-Argument-rules/numvalf_decimal_comma_and_spaces; conformance:cases/15.6-Summary-of-functions/suite14_numval_f_national_and_exponent_digits",
+ "notes": "Misparsing the format changes a value or TEST position. Arms: basic format: 2002-RV-15_56_3-1; decimal comma: 2002-AR-15_56_2-3; exponent sign required: pb3952; spaces: numvalf_decimal_comma_and_spaces; national item, one to four exponent digits, five digits and a trailing sign rejected: suite14_numval_f_national_and_exponent_digits."
 }

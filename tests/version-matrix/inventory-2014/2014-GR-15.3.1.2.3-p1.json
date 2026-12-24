@@ -3,6 +3,6 @@
  "rule-digest": "f5290f7b8516",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DateTimeFormatGrammar.cs#DateTimeFormatGrammar.ZoneOfWidth; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.Tokenize",
- "test-ref": "conformance:cases/15.3.3.6.1-Offset-subformats/pb11_datetime_format_grammar; conformance:cases/15.41.3-Argument-rules/l1_formatted_time_offset_normalization",
- "notes": "§2014:15.3.1.2.3. Arms: basic common format plus Z - T-UTC=010000Z; extended plus Z - R1-UTC-UNDER=[23:00:00Z]; lowercase z refused - probe only (r-lowz.cob)."
+ "test-ref": "conformance:cases/15.3.3.6.1-Offset-subformats/pb11_datetime_format_grammar; conformance:cases/15.41.3-Argument-rules/l1_formatted_time_offset_normalization; conformance:cases/15.3.3-Common-time-formats/suite14-utc-format-lowercase-z",
+ "notes": "§2014:15.3.1.2.3. Arms: basic common format plus Z - T-UTC=010000Z; extended plus Z - R1-UTC-UNDER=[23:00:00Z]; lowercase z refused - suite14-utc-format-lowercase-z."
 }

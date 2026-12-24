@@ -278,8 +278,8 @@ public sealed class MoveEditionDifferentialTests
     [InlineData(2014, "PIC ZZ9", true)]
     [InlineData(2023, "PIC S9V9 COMP", false)]
     // SR5's SPACE arm holds at EVERY edition — "The figurative constant SPACE shall not be moved to a
-    // numeric or numeric-edited item" is syntax rule 5 of ISO/IEC 1989:2002 clause 14.8.24.2 and of the 2009 committee
-    // draft, and the 2023 SR5 keeps SPACE on its list ("In all other cases, the move of an alphanumeric figurative
+    // numeric or numeric-edited item" is §2002:14.8.24.2 SR5 and §2014:14.9.24.2 SR5,
+    // and the 2023 SR5 keeps SPACE on its list ("In all other cases, the move of an alphanumeric figurative
     // constant (SPACE, …) to either a numeric item or a numeric-edited item is prohibited"). So it is no removal
     // (no COBOL0902, and --permissive does not admit it): the MOVE chain refuses it, COBOL0819 naming SR5.
     public void SpaceToNumeric_Refused0819_AtEveryEdition_Sr5(int edition, string picture, bool permissive)
