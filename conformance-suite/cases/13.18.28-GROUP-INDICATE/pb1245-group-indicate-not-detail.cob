@@ -1,16 +1,18 @@
       *>--- conformance-case
       *> id: pb1245-group-indicate-not-detail
-      *> rules: [SR-13.18.28.3-1, 2014-SR-13.18.28.2-1, 2002-SR-13.16.26.2-1]
+      *> rules: [SR-13.18.28.3-1, 2014-SR-13.18.28.2-1,
+      *>    2002-SR-13.16.26.2-1]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: pb1245-group-indicate-not-detail-ok
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
-      *> GROUP INDICATE OUTSIDE A DETAIL REPORT GROUP (kb/Work PB1245 -- COBOL2519).
-      *> ISO/IEC 1989:2023 §2023:13.18.28.3 SR1: "The GROUP INDICATE clause may be specified only within a
-      *> detail report group description, in an elementary entry that also contains a COLUMN clause and a
-      *> SOURCE or VALUE clause."
-      *>   cite.py --check 13.18.28.3 "may be specified only within a detail report group description"
-      *>     -> OK  §2023:13.18.28.3 SR1  (Syntax rule)
-      *> The indicated item below is in a CONTROL HEADING group; it compiled and ran exit 0.
-      *> Fails if the program is translated.
+      *> §2023:13.18.28.3 SR1: "The GROUP INDICATE clause may be specified
+      *> only within a detail report group description, in an elementary
+      *> entry that also contains a COLUMN clause and a SOURCE or VALUE
+      *> clause." (§2002:13.16.26.2 SR1 and §2014:13.18.28.2 SR1 say the
+      *> same.)
+      *> This leg: the report group is a control heading.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1245ND.
        ENVIRONMENT DIVISION.
@@ -26,10 +28,11 @@
        REPORT SECTION.
        RD  R CONTROL IS WK.
        01  HCH TYPE CONTROL HEADING WK LINE PLUS 1.
-           03 COLUMN 1 PIC X(5) SOURCE WA GROUP INDICATE.
+<<         03 COLUMN 1 PIC X(5) SOURCE WA GROUP INDICATE.
        01  DA TYPE DETAIL LINE PLUS 1.
            03 COLUMN 1 PIC X(5) SOURCE WA.
        PROCEDURE DIVISION.
+       MAIN-P0.
            OPEN OUTPUT RPT-FILE. INITIATE R.
            GENERATE DA.
            TERMINATE R. CLOSE RPT-FILE. STOP RUN.

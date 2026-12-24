@@ -1,15 +1,18 @@
       *>--- conformance-case
       *> id: 2014-SR-13_18_28_2-1
-      *> rules: [2014-SR-13.18.28.2-1]
+      *> rules: [SR-13.18.28.3-1, 2014-SR-13.18.28.2-1,
+      *>    2002-SR-13.16.26.2-1]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: 2014-SR-13_18_28_2-1-ok
+      *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:13.18.28.2 SR1 (GROUP INDICATE clause). A refusal: the
-      *> rule forbids line 16 of the program below, and WiseOwl refuses
-      *> it at 2014 with COBOL2247 there; a compiler that accepts it
-      *> fails. Placed from written and run by inventory-2014 r11 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
-      *> Refused: GROUP INDICATE on a group entry.
+      *> §2023:13.18.28.3 SR1: "The GROUP INDICATE clause may be specified
+      *> only within a detail report group description, in an elementary
+      *> entry that also contains a COLUMN clause and a SOURCE or VALUE
+      *> clause." (§2002:13.16.26.2 SR1 and §2014:13.18.28.2 SR1 say the
+      *> same.)
+      *> This leg: the entry is not elementary.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. D1.
        ENVIRONMENT DIVISION.
@@ -24,8 +27,9 @@
        REPORT SECTION.
        RD R.
        01 DA TYPE DETAIL.
-          02 LINE PLUS 1 GROUP INDICATE.
+<<        02 LINE PLUS 1 GROUP INDICATE.
              03 COLUMN 1 PIC X SOURCE WA.
        PROCEDURE DIVISION.
+       MAIN-P0.
            DISPLAY "OK"
            STOP RUN.

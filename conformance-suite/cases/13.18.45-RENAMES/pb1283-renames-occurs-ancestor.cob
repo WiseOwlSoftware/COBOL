@@ -1,12 +1,18 @@
-*>--- conformance-case
-*> id: pb1283-renames-occurs-ancestor
-*> rules: [SR-13.18.45.3-3, 2014-SR-13.18.45.2-3]
-*> source-format: free
-*> portable: unverified
-*>---
-      *> kb/Work PB1283 - SR3 - data-name-2 is subject to its ancestor's OCCURS clause.
-      *>   cite.py --check 13.18.45.3 "Data-name-1, data-name-2 and data-name-3 shall not be subject to any OCCURS clauses" -> OK
-      *> COBOL2740 (renames-entry-rule). The positive twin is conformance/85/pb1283_renames_legal.cob.
+      *>--- conformance-case
+      *> id: pb1283-renames-occurs-ancestor
+      *> rules: [SR-13.18.45.3-3, 2014-SR-13.18.45.2-3,
+      *>    2002-SR-13.16.43.2-3]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: pb1283-renames-occurs-ancestor-ok
+      *> source-format: fixed
+      *>---
+      * §2023:13.18.45.3 SR3: "Data-name-1 shall not be used as a
+      * qualifier. Data-name-1 may be qualified only by the names of the
+      * associated level 01, FD, or SD entries. Data-name-1, data-name-2
+      * and data-name-3 shall not be subject to any OCCURS clauses."
+      * (§2002:13.16.43.2 SR3 forbids data-name-2 and data-name-3 to have
+      * or be subordinate to an OCCURS clause.)
+      * This leg: data-name-2 A is subordinate to a table.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1283N3.
        DATA DIVISION.
@@ -14,7 +20,8 @@
        01 R.
           05 T OCCURS 2.
              10 A PIC X VALUE "A".
-       66 X1 RENAMES A.
+<<     66 X1 RENAMES A.
        PROCEDURE DIVISION.
-           DISPLAY "SHOULD NOT COMPILE"
+       MAIN-P0.
+           DISPLAY "DONE"
            STOP RUN.

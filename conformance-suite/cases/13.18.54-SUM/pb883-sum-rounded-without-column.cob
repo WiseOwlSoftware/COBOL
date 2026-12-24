@@ -1,20 +1,15 @@
 *>--- conformance-case
 *> id: pb883-sum-rounded-without-column
 *> rules: [SR-13.18.54.3-3, GR-13.18.54.4-3, 2014-SR-13.18.54.2-3]
+*> flag: {kind: syntax, at: {from: 2014}, why: "the SUM clause writes ROUNDED in an entry that writes no COLUMN clause, which the source text shows"}
+*> control: pb883-sum-rounded-without-column-ok
+*> requires: [A.4.11]
 *> source-format: free
-*> portable: unverified
 *>---
-      *> ISO 13.18.54.3 SR3 - "The ROUNDED phrase may be specified in the SUM
-      *> clause only if the COLUMN clause is specified for the subject of the
-      *> entry."  The entry below carries a SUM clause with a ROUNDED phrase and
-      *> no COLUMN clause, so it defines no printable item (13.18.14).  The rule
-      *> exists because 13.18.54.4 GR4 is the phrase's only general rule and it
-      *> opens "If the entry also contains a COLUMN clause, the sum counter acts
-      *> as a source data item" - with nothing to deliver the counter to, the
-      *> phrase would have nothing to round.  13.18.54.4 GR1 still establishes
-      *> the counter (an unprintable SUM entry is legal), which is why only the
-      *> ROUNDED phrase is refused and not the entry.  Before kb/Work PB883 the
-      *> phrase had no grammar surface, so SR3 had nothing to screen.
+      *> §2023:13.18.54.3 SR3: "The ROUNDED phrase may be specified in the
+      *> SUM clause only if the COLUMN clause is specified for the subject
+      *> of the entry." (§2014:13.18.54.2 SR3 says the same.)
+      *> CF-S has no COLUMN clause.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB883N1.
        ENVIRONMENT DIVISION.
@@ -31,7 +26,7 @@
        01 DET-A TYPE DE LINE PLUS 1.
           02 COLUMN 1 PIC X(2) VALUE "D=".
        01 CFT TYPE CF FINAL LINE PLUS 1.
-          02 CF-S PIC 9999 SUM WS-A ROUNDED.
+          02 CF-S PIC 9999 SUM WS-A ROUNDED. *> <<
        PROCEDURE DIVISION.
        MAIN.
            OPEN OUTPUT RPT.

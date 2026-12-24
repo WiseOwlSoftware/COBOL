@@ -1,15 +1,16 @@
-*>--- conformance-case
-*> id: pb1249-linkage-item-not-referenceable
-*> rules: [SR-13.7.3-4, 2014-SR-13.7.2-4]
-*> source-format: free
-*> portable: unverified
-*>---
-      *> kb/Work PB1249 -- ISO 13.7.3 SR4 (cite.py --check 13.7.3 "may be referenced within the
-      *> procedure division of that source element if, and only if, it satisfies one of the
-      *> following conditions" -> OK 13.7.3 4)). L-Z is a linkage record that is not an operand
-      *> of the USING phrase, not subordinate to one, not a redefinition or renaming of one and
-      *> not BASED, so MOVE 5 TO L-Z references an item the procedure division may not reference.
-      *> The compiler used to give L-Z callee-local storage and run the program: COBOL2746.
+      *>--- conformance-case
+      *> id: pb1249-linkage-item-not-referenceable
+      *> rules: [SR-13.7.3-4, 2014-SR-13.7.2-4, 2002-SR-13.6.2-4]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: pb1249-linkage-item-not-referenceable-ok
+      *> source-format: fixed
+      *>---
+      * §2023:13.7.3 SR4: "a data item defined in the linkage section of a
+      * source element may be referenced within the procedure division of
+      * that source element if, and only if, it satisfies one of the
+      * following conditions" (§2002:13.6.2 SR4 and §2014:13.7.2 SR4 say
+      * the same of their conditions.)
+      * L-Z is no operand of the header and satisfies no other condition.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1249N1.
        DATA DIVISION.
@@ -27,8 +28,8 @@
        01  L-Z     PIC 9(4).
        PROCEDURE DIVISION USING L-A.
        SUB-P.
-           MOVE 5 TO L-Z.
-           DISPLAY L-Z.
+<<         MOVE 5 TO L-Z.
+           DISPLAY "DONE".
            EXIT PROGRAM.
        END PROGRAM PB1249N1C.
        END PROGRAM PB1249N1.

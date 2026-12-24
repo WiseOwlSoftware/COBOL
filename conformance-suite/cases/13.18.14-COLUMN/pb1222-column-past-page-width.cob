@@ -1,13 +1,24 @@
 *>--- conformance-case
 *> id: pb1222-column-past-page-width
-*> rules: [SR-13.18.14.3-8, 2014-SR-13.18.14.2-8]
+*> rules: [SR-13.18.14.3-8, 2014-SR-13.18.14.2-8,
+*>    2002-SR-13.16.14.2-8]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb1222-column-past-page-width-ok
+*> requires: [A.4.11]
 *> source-format: free
-*> portable: unverified
 *>---
-      *> kb/Work PB1222 - ISO 13.18.14.3 SR8 b): "The rightmost column positions of all absolute items shall not exceed the page
-      *> width."   cite.py: OK  13.18.14.3 8) b)  (Syntax rules)
-      *> The page width is 12 and the item at COLUMN 10 is five wide, so its rightmost column is 14. (SR6, COBOL2710, bounds the
-      *> OPERAND, 10; SR8 b) bounds the item's end.)
+      *> §2023:13.18.14.3 SR8: "The set of printable items within a given
+      *> report line is subject to the following rules: a) If any two or
+      *> more items overlap each other, they shall each be subject to a
+      *> different PRESENT WHEN clause. b) The rightmost column positions
+      *> of all absolute items shall not exceed the page width. c) If the
+      *> report line ends in a set of relative printable items or consists
+      *> only of such, they shall not cause the page width to be exceeded
+      *> unless each of them is subject to a different PRESENT WHEN clause,
+      *> in which case this rule applies only to the largest of them."
+      *> (§2002:13.16.14.2 SR8 and §2014:13.18.14.2 SR8 say the same.)
+      *> This leg (b): an absolute item ends in column 14 of a 12-column
+      *> page.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. W11EPB1222COLUMNPASTPAGE.
        ENVIRONMENT DIVISION.
@@ -25,7 +36,7 @@
        REPORT SECTION.
        RD  R1 PAGE LIMIT IS 20 LINES 12 COLUMNS.
        01  D1 TYPE DE LINE PLUS 1.
-           03  COLUMN 10 PIC X(5) VALUE "ABCDE".
+           03  COLUMN 10 PIC X(5) VALUE "ABCDE". *> <<
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT RPT.
@@ -33,4 +44,5 @@
            GENERATE D1.
            TERMINATE R1.
            CLOSE RPT.
+           DISPLAY "DONE".
            STOP RUN.
