@@ -279,8 +279,8 @@ public sealed class RedefinesClass
     /// <c>DataBinder.ForceStringCanonical</c> — the ONE cell-backing
     /// forcer — may RE-classify an already-classified class: EXTERNAL/BASED/ADDRESS-OF re-basing deliberately
     /// overrides the stored-member verdict with the cell-backed Tier-B form (§2023:13.18.22.4 GR5), or rejects when a
-    /// leaf has no single-byte character image. <c>SliceStoredAreas.Claim</c> gives a long item that statements store into by reference
-    /// modification a class of its own, whose one member it is. No other writer exists; a new tier decision goes through one of
+    /// leaf has no single-byte character image. <c>PartwiseAreas.Claim</c> gives a long item that statements treat part by part
+    /// a class of its own, whose one member it is. No other writer exists; a new tier decision goes through one of
     /// those three, never a scattered assignment.</summary>
     internal void Classify(RedefinesTier tier, int width, string? rejectReason)
     {
