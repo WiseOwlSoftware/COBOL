@@ -11,6 +11,13 @@
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. TSORT.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+      *> The sequence is named, so no order rests on the native one.
+       OBJECT-COMPUTER.
+           PROGRAM COLLATING SEQUENCE IS SUITE-SEQUENCE.
+       SPECIAL-NAMES.
+           ALPHABET SUITE-SEQUENCE IS STANDARD-1.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 TBL.

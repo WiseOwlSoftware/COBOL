@@ -58,16 +58,16 @@
       *>      the CD01 one                                 -> REC-CD.
       *>      From GN-APFX: "YY  ", no match, '23'.
       *>  A5  the complement - LENGTH 2, no longer than GN-PFX, so both
-      *>      readings give "AB" out of the area's "ABZZ"; keys cut to
+      *>      readings give "AB" out of the area's "AB99"; keys cut to
       *>      2 are AB/AB/CD and NOT LESS stops on AB01     -> REC-01.
-      *>      (Had the LENGTH been ignored, "AB01" >= "ABZZ" is false
-      *>      and the answer would be REC-CD, so the arm also pins that
+      *>      (Had the LENGTH been ignored, "AB01" >= "AB99" is false
+      *>      and the answer would be REC-99, so the arm also pins that
       *>      the count is honoured.)
       *>  A6  no LENGTH phrase: GR17 b)'s "else the length of
       *>      data-name-1" makes the temp TWO characters, "AB" out of
-      *>      the same "ABZZ", and EQUAL stops on AB01      -> REC-01.
-      *>      (Defaulting to the KEY's length 4 would compare "ABZZ"
-      *>      and find nothing: '23'.)
+      *>      the same "AB99", and EQUAL stops on AB01      -> REC-01.
+      *>      (Defaulting to the KEY's length 4 would compare "AB99"
+      *>      and answer REC-99.)
       *>  A7  GR14 - "If arithmetic-expression-1 does not evaluate to a
       *>      positive nonzero integer that is less than or equal to
       *>      the length of the associated key, the I-O status value
@@ -154,7 +154,7 @@
       *> A5 - the complement: a LENGTH no longer than the operand, on
       *> which both readings agree and nothing may move.
            MOVE "AB" TO GN-PFX
-           MOVE "ZZ" TO GN-MID
+           MOVE "99" TO GN-MID
            START IXF KEY IS >= GN-PFX WITH LENGTH 2
                INVALID KEY DISPLAY "A5=INVALID"
            END-START
@@ -164,7 +164,7 @@
       *> A6 - no LENGTH phrase: GR17 b) falls back to data-name-1's own
       *> length, NOT to the key's.
            MOVE "AB" TO GN-PFX
-           MOVE "ZZ" TO GN-MID
+           MOVE "99" TO GN-MID
            START IXF KEY IS = GN-PFX
                INVALID KEY DISPLAY "A6=INVALID"
            END-START

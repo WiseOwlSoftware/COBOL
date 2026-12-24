@@ -10,6 +10,13 @@
       *> ROW OCCURS 2, so SORT E (2, ALL) sorts row 2: CBA FED becomes CBA DEF, then SORT E (1, ALL) gives ABC DEF.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5641-ALL.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+      *> The sequence is named, so no order rests on the native one.
+       OBJECT-COMPUTER. SUITE-COMPUTER
+           PROGRAM COLLATING SEQUENCE IS SUITE-SEQUENCE.
+       SPECIAL-NAMES.
+           ALPHABET SUITE-SEQUENCE IS STANDARD-1.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 T VALUE "CBAFED".
