@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-13.16.53.3-2",
  "rule-digest": "38d4effc71de",
- "test-ref": "conformance:cases/8.5.1.6.4-Item-alignment-for-increased-object-code/l1_byte_length_implicit_filler",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#DOC-A.1-195; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs",
+ "test-ref": "conformance:cases/8.5.1.6.4-Item-alignment-for-increased-object-code/l1_byte_length_implicit_filler; conformance:cases/13.16.53@2002-SYNCHRONIZED-CLAUSE/g2syn01_sync_cd_ws_ls_file_layout",
+ "notes": "§2002:13.16.53.3 GR2: \"SYNCHRONIZED not followed by either RIGHT or LEFT specifies that the elementary item is to be ...\" Observed: No implicit FILLER: LENGTH of a group of SYNC items is the sum of the items, as documented (DOC-A.1-195).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

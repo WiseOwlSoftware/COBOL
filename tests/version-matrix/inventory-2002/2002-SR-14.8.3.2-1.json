@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-14.8.3.2-1",
  "rule-digest": "13be10e6cc4d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/PtrBinder.cs#PtrResolveBased",
  "test-ref": "conformance:cases/14.9.3-ALLOCATE/allocate-non-based",
+ "notes": "§2002:14.8.3.2 SR1 \"The data item referenced by data-name-1 shall be described with the BASED clause.\" Observed at 2002: an item without BASED, and an item subordinate to a based one, are refused COBOL0869. Link right: SR-14.9.3.3-1 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

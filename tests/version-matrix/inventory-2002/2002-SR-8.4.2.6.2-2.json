@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-8.4.2.6.2-2",
  "rule-digest": "e7dfe8579512",
- "test-ref": "conformance:cases/8.4.3.1-Identifier/pb922_exception_object_reference",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/Place.cs#ExceptionObjectPlace; src/WiseOwl.Cobol.Compiler/Binding/ReferenceResolver.cs#IsExceptionObjectRegister; src/WiseOwl.Cobol.Compiler/Binding/ImplicitRegisters.cs#ExceptionObjectRegister; src/WiseOwl.Cobol.Lowering/Roslyn/PlaceTree.cs#Read; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#ExceptionObject",
+ "test-ref": "conformance:cases/8.4.3.1-Identifier/pb922_exception_object_reference; conformance:cases/8.4.3.6-EXCEPTION-OBJECT/pb9102-set-class-typed-to-exception-object; conformance:cases/8.4.3.6-EXCEPTION-OBJECT/pb9102-set-factory-typed-to-exception-object; conformance:cases/8.4.3.6-EXCEPTION-OBJECT/pb9102-set-interface-typed-to-exception-object; conformance:cases/8.4.3.6-EXCEPTION-OBJECT/pb9102_exception_object_viewed",
+ "notes": "§2002:8.4.2.6.2 SR2: \"EXCEPTION-OBJECT is implicitly described as class object and category object reference, as an external data item, and as a universal object reference\". Observed at --std 2002: it does not conform to a class-typed receiver (COBOL0867), and it conforms to a universal one and invokes at run time. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (SR-8.4.3.6.3-2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

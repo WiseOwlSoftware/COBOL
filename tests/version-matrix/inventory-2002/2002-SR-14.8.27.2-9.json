@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-14.8.27.2-9",
  "rule-digest": "b3c280e37035",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckDeclarativesRange; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureResolution.cs#ResolvedProcedure",
  "test-ref": "conformance:cases/14.9.28-PERFORM/pb433-perform-range-straddles-declaratives; conformance:cases/14.9.28-PERFORM/pb433-perform-range-two-declarative-sections",
+ "notes": "§2002:14.8.27.2 SR9 \"When procedure-name-1 and procedure-name-2 are both specified and either is the name of a procedure in ...\" Observed at 2002: a range across the declaratives' boundary or two declarative sections is refused COBOL2186; within one section it compiles. Link right: SR-14.9.28.3-11 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

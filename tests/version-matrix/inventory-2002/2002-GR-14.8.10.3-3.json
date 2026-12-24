@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.8.10.3-3",
  "rule-digest": "74efc3b18257",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/OperandCharacters.cs#AsString",
  "test-ref": "conformance:cases/14.9.11-DISPLAY/ca3_figurative_display_pcs; conformance:cases/14.9.11-DISPLAY/pb243_display_all_literal_kinds",
+ "notes": "§2002:14.8.10.3 GR3 \"If a figurative constant is specified as one of the operands, only a single occurrence of ...\" Observed at 2002: SPACES, QUOTES, ZEROES, HIGH-VALUES, ALL \"ab\", ALL N\"xy\" and ALL B\"10\" each displayed once. Link right: GR-14.9.11.4-3 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

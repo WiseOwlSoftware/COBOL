@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-11.7.2-2",
  "rule-digest": "6522c28ebfc7",
- "test-ref": "conformance:cases/8.4.3.4-Inline-method-invocation/pb1051_method_by_value; conformance:wiseowl/cases/9.3.8.2.3-Conformance-between-interfaces/pb8490_methods_of_another_group",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#MethodConformanceMismatches",
+ "test-ref": "conformance:cases/8.4.3.4-Inline-method-invocation/pb1051_method_by_value; conformance:wiseowl/cases/9.3.8.2.3-Conformance-between-interfaces/pb8490_methods_of_another_group; conformance:cases/9.3.8.2.3-Conformance-between-interfaces/pb1051-implements-by-reference-vs-prototype-by-value",
+ "notes": "§2002:11.7.2 SR2: \"Each method prototype in each implemented interface shall be such that the object interface of this class conforms to all implemented interfaces\". Observed at --std 2002: missing methods and differing parameters or RETURNING are refused with COBOL0841, a subclass result and an inherited method conform. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (SR-11.8.3-2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

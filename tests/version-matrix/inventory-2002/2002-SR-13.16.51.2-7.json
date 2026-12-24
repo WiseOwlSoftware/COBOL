@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-13.16.51.2-7",
  "rule-digest": "0655ec83ded2",
- "test-ref": "conformance:cases/13.18.53-SOURCE/pb852_report_source_operand_parens; conformance:cases/13.18.53-SOURCE/pb7872-source-rounded-operands-parens; conformance:cases/13.18.53-SOURCE/pb7872_source_rounded_operands_parens",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/Diagnostics/DiagnosticCatalog.cs#ReportSourceOperandParens; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportOperandBinder.cs#ScreenSourceOperandParens; src/WiseOwl.Cobol.Frontend/Expressions/SoleOperand.cs#Primary",
+ "test-ref": "conformance:cases/13.18.53-SOURCE/pb852_report_source_operand_parens; conformance:cases/13.18.53-SOURCE/pb7872-source-rounded-operands-parens; conformance:cases/13.18.53-SOURCE/pb7872_source_rounded_operands_parens; conformance:cases/13.18.53-SOURCE/pb852-source-operand-parens",
+ "notes": "§2002:13.16.51.2 SR7: \"If the SOURCE clause has more than one operand of which at least one is an ...\" Observed: 3 legal form(s) accepted (src3p, src3, src3p2), 2 illegal form(s) refused (src3bad, src3bad2; COBOL2142).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

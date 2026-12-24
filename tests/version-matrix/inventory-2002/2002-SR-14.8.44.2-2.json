@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-14.8.44.2-2",
  "rule-digest": "e7a35cf4e042",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#Sr2OffendingCategory; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#BindString; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#BindUnstring; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#Reject",
  "test-ref": "conformance:cases/14.9.48-UNSTRING/pb88-unstring-sender-numeric; conformance:cases/14.9.48-UNSTRING/pb664-unstring-sender-pointer; conformance:cases/14.9.48-UNSTRING/pb3665-unstring-length-function-delimiter",
+ "notes": "§2002:14.8.44.2 SR2 \"Identifier-1, identifier-2, identifier-3, and identifier-5 shall reference data items of category alphanumeric or national.\" Observed at 2002: numeric and edited items are refused COBOL1651 in all four positions; an alphabetic item and a group compile (§2002:8.5.2.1). Link right: SR-14.9.48.3-2 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

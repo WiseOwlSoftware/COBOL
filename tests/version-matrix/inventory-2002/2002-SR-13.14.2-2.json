@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-13.14.2-2",
  "rule-digest": "88470f620c31",
- "test-ref": "conformance:cases/13.16-Data-description/pb485-level-77-filler; conformance:cases/13.16-Data-description/pb485-level-77-unnamed",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Validation/LevelNumberPass.cs#CheckEntryFormat",
+ "test-ref": "conformance:cases/13.16-Data-description/pb485-level-77-filler; conformance:cases/13.16-Data-description/pb485-level-77-unnamed; conformance:cases/13.14@2002-DATA-DESCRIPTION-ENTRY/2002-SR-13_14_2-2",
+ "notes": "§2002:13.14.2 SR2: \"The data-name format of the entry-name clause shall be specified if level-number is 77.\" Observed: 1 legal form(s) accepted (l77), 2 illegal form(s) refused (l77f, l77n; COBOL1747).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

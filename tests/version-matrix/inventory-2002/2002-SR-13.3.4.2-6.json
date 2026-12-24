@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-13.3.4.2-6",
  "rule-digest": "b9a7373b54e4",
- "test-ref": "conformance:cases/13.4.5-File-description/pb345_record_less_fd_area_2023",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileDescriptionFormats.cs#Of; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#MaterializeImpliedRecord; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#FileDescriptionClauseAdmitted; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.Resolve.cs#ScreenRecordDependingOccurs",
+ "test-ref": "conformance:cases/13.4.5-File-description/pb345_record_less_fd_area_2023; conformance:cases/13.18.43-RECORD/pb5810-record-depending-table-element-indexed; conformance:cases/13.18.43-RECORD/pb5810_record_depending_elementary_relative; conformance:cases/13.4.5-File-description/pb1238-fd-linage-relative; conformance:cases/13.4.5-File-description/pb345-indexed-no-record",
+ "notes": "§2002:13.3.4.2 SR6: \"Format 2 is the file description entry for a relative file or an indexed file. For ...\" Observed: 3 legal form(s) accepted (relok, relnorec, idxok), 7 illegal form(s) refused (relln, relcs, idxln, idxcs, idxnorec, relfmt, relrpt; COBOL1837, COBOL2604).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-10.6.2-3",
  "rule-digest": "8693f3b54f8e",
- "test-ref": "conformance:cases/10.7-End-markers/pb988_end_markers",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Validation/EndMarkerPass.cs#ScreenPrograms",
+ "test-ref": "conformance:cases/10.7-End-markers/pb988_end_markers; conformance:cases/10.6@2002-End-markers/2002-SR-10_6_2-3; conformance:cases/10.7-End-markers/pb988-end-program-order-reversed",
+ "notes": "§2002:10.6.2 SR3: \"If a PROGRAM-ID paragraph declaring a specific program-name is stated between the PROGRAM-ID paragraph and the END PROGRAM marker for program-name-1, then an END PROGRAM marker referencing program-name shall precede the END\". Observed at --std 2002: refused with COBOL2793. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (SR-10.7.3-3).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

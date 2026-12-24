@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-13.6.3-4",
  "rule-digest": "7cb64de820dd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OoDataBinder.cs#BindMethodData; src/WiseOwl.Cobol.Lowering/Verbs/OoEmitter.cs#EmitMethod",
  "test-ref": "conformance:cases/12.3.8-REPOSITORY/udf_prototype; conformance:cases/13.7-Linkage-section/oo_method_redefines_linkage; conformance:cases/8.4.3.4-Inline-method-invocation/pb1051_method_by_value; conformance:cases/9.3.6-Method-invocation/pb1051_method_by_value_match",
+ "notes": "§2002:13.6.3 GR4: \"In a function definition and in a method definition, access to formal parameters and the returning ...\" Observed: Function and method formal parameters (BY REFERENCE, ANY LENGTH, OPTIONAL present and omitted, expression argument) and the returning items are accessed at each activation.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-14.8.1.2-4",
  "rule-digest": "669f1f797768",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportAcceptScreen; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindDeclarations; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AcceptDisplayBinder.cs#BindAccept",
  "test-ref": "conformance:wiseowl/cases/14.9.1-ACCEPT/a42-accept-screen-minimal; conformance:wiseowl/cases/14.9.1-ACCEPT/a42-accept-screen-positioned",
+ "notes": "§2002:14.8.1.2 SR4 \"Screen-name-1 may reference a group item containing screen items with FROM or VALUE clauses only if ...\" Screen handling (§2002:B.3 item 1) is not claimed: docs/conformance/11/2002-DOC-B.3-1.md. The screen section is refused by name (COBOL1560), so the statement can never reach the rule. Link right: SR-14.9.1.3-4 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

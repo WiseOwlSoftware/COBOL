@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-7.2.13.2-2",
  "rule-digest": "6d311a146838",
- "test-ref": "conformance:cases/7.3.16-IF/l1c13-if-directive-text1-same-line",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Parsing/FragmentParse.cs#Parse; src/WiseOwl.Cobol.Frontend/Parsing/DirectiveExpressionFragment.cs#Parse",
+ "test-ref": "conformance:cases/7.3.16-IF/l1c13-if-directive-text1-same-line; conformance:cases/7.2.13@2002-IF-DIRECTIVE/2002-SR-7_2_13_2-2; conformance:cases/7.3.16-IF/pb5736-if-directive-trailing-comment",
+ "notes": "§2002:7.2.13.2 SR2: \"Text-1 shall begin on a new line\". Observed at --std 2002: the illegal form is refused. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (SR-7.3.16.3-2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

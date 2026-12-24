@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.8.35.3-22",
  "rule-digest": "a22f48aea1b7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/LocaleState.cs#LocaleState",
  "test-ref": "conformance:cases/14.6.6-Locale-identification/pb64t1_set_locale_categories",
+ "notes": "§2002:14.8.35.3 GR22 \"Each locale category specified remains in effect for the duration of the run unit or until ...\" Observed at 2002: the category set in a called program stayed set after its return. Link right: GR-14.9.39.4-25 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

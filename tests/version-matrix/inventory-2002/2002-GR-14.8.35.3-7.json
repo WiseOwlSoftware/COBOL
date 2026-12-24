@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.8.35.3-7",
  "rule-digest": "644d48aa9aca",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetConditionBinder.cs#BindSetCondition; src/WiseOwl.Cobol.Lowering/Verbs/SetEmitter.cs#EmitSet; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#setBooleanStatement; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#setConditionPhrase; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetConditionBinder.cs",
  "test-ref": "conformance:cases/14.9.39-SET/pb450_set_outer_repetition; conformance:cases/14.9.39-SET/pb450_set_condition_mixed_groups",
+ "notes": "§2002:14.8.35.3 GR7 \"If multiple condition-names are specified, the results are the same as if a separate SET statement ...\" Observed at 2002: SET A1 A2 B1 TO TRUE left the value of the last condition-name of one item; the reversed order the other. Link right: GR-14.9.39.4-8 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

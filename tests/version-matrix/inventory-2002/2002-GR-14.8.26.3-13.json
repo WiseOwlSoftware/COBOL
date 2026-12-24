@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.8.26.3-13",
  "rule-digest": "beca4abe5664",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#OpenCore; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#OpenCore; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Opened",
  "test-ref": "conformance:cases/9.1.13.5-Invalid-key-condition-with-unsuccessful-completion/l1_open_extend_position",
+ "notes": "§2002:14.8.26.3 GR13 \"When the EXTEND phrase is specified, the OPEN statement positions the file immediately after the last ...\" Observed at 2002: EXTEND appended to a sequential file; on an indexed one a key below the highest existing one gave '21' and a higher one was written. Link right: GR-14.9.27.4-15 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

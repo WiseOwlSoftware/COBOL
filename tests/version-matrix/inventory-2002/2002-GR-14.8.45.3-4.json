@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.8.45.3-4",
  "rule-digest": "8952827588c4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#BindUnitData; src/WiseOwl.Cobol.Compiler/Binding/NameTables/ReportNames.cs#InheritReport; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#RunBeforeReporting; src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitUseMachinery; src/WiseOwl.Cobol.Lowering/EcEmitter.cs#EmitIoCheckEc; src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#EmitBeforeReportingSelectors; src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#ChainSelects; src/WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#EmitRunGlobalUse; src/WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#ChainHasGlobalUse",
  "test-ref": "conformance:cases/13.18.27-GLOBAL/pb369_global_report_use_selection; conformance:cases/13.18.27-GLOBAL/pb369_global_file_use_selection",
+ "notes": "§2002:14.8.45.3 GR4 \"For source elements contained within other source elements, multiple declaratives may be eligible for selection for ...\" Observed at 2002: the element's own procedure first, then the GLOBAL ones outward; one without GLOBAL in the container was not used. Link right: GR-14.9.49.4-4 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

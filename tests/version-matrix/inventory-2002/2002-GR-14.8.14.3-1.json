@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.8.14.3-1",
  "rule-digest": "8bc1c4007618",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/CobolPtr.cs#Free; src/WiseOwl.Cobol.Runtime/Control/StorageCell.cs#Freed; src/WiseOwl.Cobol.Lowering/Verbs/PtrEmitter.cs#EmitFree; src/WiseOwl.Cobol.Compiler/Binding/StatementRaiseDeclarations.cs#EC-STORAGE-NOT-ALLOC",
  "test-ref": "conformance:cases/14.9.15-FREE/l1c10_free_multi_operand_arms",
+ "notes": "§2002:14.8.14.3 GR1 \"The FREE statement is processed as follows: a) If the data-pointer referenced by data-name-1 identifies the ...\" Observed at 2002: allocated: freed and NULL; NULL: nothing; a stale copy or an address of WORKING-STORAGE: EC-STORAGE-NOT-ALLOC with the pointer unchanged, the next operand still freed. Link right: GR-14.9.15.4-1 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

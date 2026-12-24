@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-DOC-B.1-48",
  "rule-digest": "1b825756d8aa",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-48; src/WiseOwl.Cobol.Compiler/Binding/RepositoryResolver.cs#ResolveFunction; src/WiseOwl.Cobol.Compiler/Binding/Repository/RepositoryIndexCache.cs#Program",
  "test-ref": "conformance:wiseowl/cases/12.3.8-REPOSITORY/pb2103_function_word_in_repository",
+ "notes": "§2002:B.1 item 48: \"External repository information (other information beyond the required information)\". Observed at --std 2002: docs/conformance/10/2002-DOC-B.1-48.md documents the item at --std 2002. The test-ref cases were run at 2002 and pass. The code location after the register's entry is that of the linked rule (DOC-A.1-67).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

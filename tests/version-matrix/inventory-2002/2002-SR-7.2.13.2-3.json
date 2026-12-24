@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-7.2.13.2-3",
  "rule-digest": "7169750533f3",
- "test-ref": "conformance:cases/7.3-Compiler-directives/pb806-else-trailing-word; conformance:cases/7.3.16-IF/pb806-else-trailing-word-in-omitted-branch",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/CompilerDirectiveCatalog.cs#CheckOperand",
+ "test-ref": "conformance:cases/7.3-Compiler-directives/pb806-else-trailing-word; conformance:cases/7.3.16-IF/pb806-else-trailing-word-in-omitted-branch; conformance:cases/7.2.13@2002-IF-DIRECTIVE/2002-SR-7_2_13_2-3",
+ "notes": "§2002:7.2.13.2 SR3: \">>ELSE shall begin on a new line and shall be specified entirely on that line\". Observed at --std 2002: the illegal forms are refused. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (SR-7.3.16.3-3).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

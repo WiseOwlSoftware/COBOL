@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-14.8.23.2-8",
  "rule-digest": "da4b1e0548c8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#mergeStatement; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#SortRange",
  "test-ref": "conformance:cases/14.9.24-MERGE/l1c18_merge_key_order_ties",
+ "notes": "§2002:14.8.23.2 SR8 \"The words THROUGH and THRU are equivalent.\" Observed at 2002: OUTPUT PROCEDURE THRU and THROUGH compile alike. Link right: SR-14.9.24.3-8 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,
