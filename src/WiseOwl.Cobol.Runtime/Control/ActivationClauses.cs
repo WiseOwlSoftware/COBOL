@@ -29,7 +29,7 @@ internal static class ActivationClauses
     /// stands, its ANY LENGTH-relaxed sending item where the formal does); <paramref name="c"/> is the edition's table the
     /// pointer arm cites.</summary>
     internal static string ClauseDifference(ActivationDescription argument, ActivationDescription formal, ConformanceClauses c,
-        string argumentRole = "argument", string formalRole = "formal parameter")
+        string argumentRole = "argument", string formalRole = "formal parameter", bool everyClause = false)
     {
         if (SliceLengthDifference(argument, formal, argumentRole, formalRole) is { } length) return length;
         string[] a = [.. (argument.ClausePhrases ?? []).Except(formal.ClausePhrases ?? [], StringComparer.Ordinal)];
@@ -39,6 +39,7 @@ internal static class ActivationClauses
             string[] aOther = [.. a.Where(p => !IsLengthPhrase(p))], fOther = [.. f.Where(p => !IsLengthPhrase(p))];
             if (aOther.Length + fOther.Length > 0) (a, f) = (aOther, fOther);
         }
+        if (!everyClause && !c.ComparesStrongAndAligned) (a, f) = ([.. a.Where(p => p != "ALIGNED")], [.. f.Where(p => p != "ALIGNED")]);
         return (a.Length, f.Length) switch
         {
             ( > 0, > 0) => $": the {argumentRole} is described with {string.Join(" ", a)} where the {formalRole} is "
@@ -79,14 +80,14 @@ internal static class ActivationClauses
     /// PICTURE repeats no one symbol, so no ANY LENGTH formal is its PICTURE clause) — and "If the argument is described
     /// with the ANY LENGTH clause, the corresponding formal parameter shall be described with the ANY LENGTH clause".
     /// The LOCALE phrase's external identification is compared too (3 e) 3. b.; "Additionally" a)).</summary>
-    internal static bool SameClausesAtFormalLength(ActivationDescription argument, ActivationDescription formal) =>
+    internal static bool SameClausesAtFormalLength(ActivationDescription argument, ActivationDescription formal, ConformanceClauses clauses) =>
         (argument.Slice is not SliceMeasure.None
-            ? SliceIsDescribedAs(argument, formal)
+            ? SliceIsDescribedAs(argument, formal, clauses)
             : formal.AnyLength && !argument.AnyLength
-            ? TypeIdentityText.Same(argument.AnyLengthClauses, formal.Clauses)
+            ? TypeIdentityText.Same(argument.AnyLengthClauses, formal.Clauses, clauses)
             : argument.AnyLength == formal.AnyLength
-              && TypeIdentityText.Same(argument.Clauses, formal.Clauses))
-        && SameAligned(argument, formal)
+              && TypeIdentityText.Same(argument.Clauses, formal.Clauses, clauses))
+        && SameAligned(argument, formal, clauses)
         && SameLocaleIdentification(argument, formal);
 
     /// <summary>⛔ WHETHER A REFERENCE-MODIFIED OPERAND IS DESCRIBED AS <paramref name="item"/> IS, the one statement of it (docs/conformance
@@ -95,10 +96,10 @@ internal static class ActivationClauses
     /// LENGTH item every length is the item's (§2023:13.18.2.4 GR1b)); opposite any other the length has to be known and the same. A group has no
     /// PICTURE clause, so it is described as no slice, except a bit or a national one, which is "described with PICTURE 1(m)" or "N(m)"
     /// (§2023:13.18.29.4).</summary>
-    private static bool SliceIsDescribedAs(ActivationDescription slice, ActivationDescription item) =>
+    private static bool SliceIsDescribedAs(ActivationDescription slice, ActivationDescription item, ConformanceClauses clauses) =>
         item.AnyLength
-            ? TypeIdentityText.Same(slice.AnyLengthClauses, item.Clauses)
-            : item.AnyLengthClauses is { } clauses && TypeIdentityText.Same(slice.AnyLengthClauses, clauses) && HasLength(slice, item.Positions);
+            ? TypeIdentityText.Same(slice.AnyLengthClauses, item.Clauses, clauses)
+            : item.AnyLengthClauses is { } ofAnyLength && TypeIdentityText.Same(slice.AnyLengthClauses, ofAnyLength, clauses) && HasLength(slice, item.Positions);
 
     /// <summary>⛔ WHETHER <paramref name="item"/> IS KNOWN TO HAVE <paramref name="positions"/> POSITIONS: the one answer to every rule that asks for the same
     /// length (§2023:14.8.2.3.2, §2023:14.8.3.2, §2023:14.8.3.3). A slice whose length is a run-time value is not known to have them at compile
@@ -106,10 +107,10 @@ internal static class ActivationClauses
     internal static bool HasLength(ActivationDescription item, int positions) =>
         item.Slice is not SliceMeasure.MaximumExtent && item.Positions == positions;
 
-    /// <summary>The ALIGNED half of "the same ... clauses" (kb/Work PB7701): the same presence or absence of the clause, asked only when
-    /// both descriptions were compiled at an edition whose lists name it (<see cref="AlignedIdentity"/>).</summary>
-    private static bool SameAligned(ActivationDescription a, ActivationDescription b) =>
-        a.Aligned == b.Aligned || a.Aligned is AlignedIdentity.NotCompared || b.Aligned is AlignedIdentity.NotCompared;
+    /// <summary>The ALIGNED half of "the same ... clauses" (kb/Work PB7701): the same presence or absence of the clause, asked by the
+    /// rules that name it (<see cref="ConformanceClauses.ComparesStrongAndAligned"/>).</summary>
+    private static bool SameAligned(ActivationDescription a, ActivationDescription b, ConformanceClauses clauses) =>
+        a.Aligned == b.Aligned || !clauses.ComparesStrongAndAligned;
 
     /// <summary>ISO §2023:9.3.6 match rule 3 e) 3. b. (and §2023:14.8.2.3.2 / §2023:14.8.3.3 "Additionally"): "both specify the LOCALE
     /// phrase without a locale-name or both specify the LOCALE phrase with the same external identification".</summary>
@@ -143,10 +144,10 @@ internal static class ActivationClauses
     /// identity (<see cref="ActivationDescription.Aligned"/> and <see cref="ActivationDescription.Clauses"/> — ALIGN, BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE
     /// with its currency and DECIMAL-POINT IS COMMA facets, SIGN, USAGE and the LOCALE phrase's SIZE) and the same LOCALE
     /// external identification ("Additionally" a)). A reference-modified receiving item is <paramref name="a"/>.</summary>
-    internal static bool SameElementaryClauses(ActivationDescription a, ActivationDescription b) =>
+    internal static bool SameElementaryClauses(ActivationDescription a, ActivationDescription b, ConformanceClauses clauses) =>
         string.Equals(a.Category, b.Category, StringComparison.Ordinal)
-        && (a.Slice is not SliceMeasure.None ? SliceIsDescribedAs(a, b) : TypeIdentityText.Same(a.Clauses, b.Clauses))
-        && SameAligned(a, b)
+        && (a.Slice is not SliceMeasure.None ? SliceIsDescribedAs(a, b, clauses) : TypeIdentityText.Same(a.Clauses, b.Clauses, clauses))
+        && SameAligned(a, b, clauses)
         && SameLocaleIdentification(a, b);
 
     /// <summary>Whether a description is an item treated as elementary (§2023:14.8.2.1: a bit or national group is one) that is
@@ -200,7 +201,7 @@ internal static class ActivationClauses
     /// and the pair is admitted — which is what "the same signature" of SR20 / SR22 asks; for a
     /// data-pointer its TYPE identity. This is the SET relation's alone; the identity rules ask the TO phrase by name
     /// (<c>ArgumentConformance.RestrictedPointerTypeViolation</c>).</summary>
-    internal static bool MaySet(string setClass, ActivationDescription receiving, ActivationDescription sending)
+    internal static bool MaySet(string setClass, ActivationDescription receiving, ActivationDescription sending, ConformanceClauses clauses)
     {
         // The predefined NULL has the class of the item it is associated with (§2023:8.4.3.10.4 GR1-GR3; §2023:8.4.3.7.3 SR2): a SET sends it to
         // every pointer and object reference, restricted or not, and to no index.
@@ -209,9 +210,9 @@ internal static class ActivationClauses
         return setClass switch
         {
             ActivationCategory.ProgramPointer => receiving.ContentRestriction == ActivationDescription.Unrestricted
-                                                 || SamePointerRestriction(receiving.ContentRestriction, sending.ContentRestriction),
+                                                 || SamePointerRestriction(receiving.ContentRestriction, sending.ContentRestriction, clauses),
             ActivationCategory.DataPointer or ActivationCategory.FunctionPointer =>
-                SamePointerRestriction(receiving.ContentRestriction, sending.ContentRestriction),
+                SamePointerRestriction(receiving.ContentRestriction, sending.ContentRestriction, clauses),
             ActivationCategory.Object => ObjectReferenceSet.Refusal(ObjectOperand(sending), ObjectOperand(receiving), ObjectReferenceSet.Rules2023) is null,
             _ => true,   // index — SR2 asks only the class, which SetClass compared
         };
@@ -227,7 +228,7 @@ internal static class ActivationClauses
     /// "no compile-time signature" arm). The identity rules — §2023:14.8.2.3.2's "of the same type"
     /// (<c>ArgumentConformance.RestrictedPointerTypeViolation</c>) and the clause identity of §2023:9.3.6 3 e) and §2023:14.8.3.3 — compare the TO
     /// phrase by the prototype it names and never ask a signature.</summary>
-    private static bool SamePointerRestriction(string a, string b) => TypeIdentityText.Same(a, b);
+    private static bool SamePointerRestriction(string a, string b, ConformanceClauses clauses) => TypeIdentityText.Same(a, b, clauses);
 
     /// <summary>An object-reference description as the §2023:14.9.39 Format 5 table reads it. An ACTIVE-CLASS description
     /// names its containing class through its class facts (the first of <see cref="ActivationDescription.ObjectClasses"/>),
@@ -263,7 +264,7 @@ internal static class ActivationClauses
         // "a group item of the same type": a strongly-typed one, or below COBOL-2023 a weakly-typed group of an equivalent
         // declaration (§2002:8.5.3 p6 has no STRONG conjunct), whose description carries its type identity too.
         if (receiving.Shape is ActivationShape.StrongGroup
-            && !TypeIdentityText.Same(receiving.StrongType, sending.StrongType))
+            && !TypeIdentityText.Same(receiving.StrongType, sending.StrongType, c))
             return $"the sending operand shall be a group item of the same type (ISO {c.MoveStrongType})"; // SR2
         if (FigurativeSenderOf(sending) is { } figurative                                                     // SR5-SR7
             && MoveValidity.FigurativeRefusal(figurative, receiving.Table16, c.Move) is { } figurativeWhy)

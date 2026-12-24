@@ -185,6 +185,7 @@ internal sealed class BinderDriver
         // the validation after it only reports what it could not choose.
         if (hasClassDefinitions || hasInterfaceDefinitions) OverrideResolver.NameMethodSlots(table);   // a method's C# name states its parameters
         if (hasClassDefinitions) OverrideResolver.DescribeSignatures(table, edition);   // §2023:9.3.5.3 — what §2023:9.3.6 tells two methods of one name apart by
+        table.DescribeImports(edition);   // the same two facts of an imported type, which a group with no class or interface of its own reads as well
         if (hasInterfaceDefinitions) table.ResolveInheritedPrototypes(edition.Edition);
         if (hasInterfaceDefinitions) OoConformance.ValidateInterfaceInheritance(table, sources, edition);   // §2023:11.6.3 SR5 — an inheriting interface conforms to all it inherits
         if (hasClassDefinitions) OoConformance.ValidateOverrideSignatures(table, sources, edition);   // §2023:9.3.8.2 — after all formals resolve (slice 3a)
