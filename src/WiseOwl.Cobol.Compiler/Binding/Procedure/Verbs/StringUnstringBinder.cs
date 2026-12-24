@@ -541,9 +541,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
         // (AlgebraicRanges.CounterRegisterUsage), so SR1's "usage display or national" refuses them as it refuses a
         // declared BINARY item. The binder carries the register as a computed operand (it is runtime state), which
         // the field arm above never sees; LINAGE-COUNTER's PIC 9(d) is usage display and passes.
-        BoundComputedOperand { Expr: var register } when AlgebraicRanges.CounterRegisterIsUsageDisplay(register) is false =>
-            $"is a counter register, an unsigned integer item of USAGE {UsageFamilies.UsageWord(AlgebraicRanges.CounterRegisterUsage(register)!.Value)}, "
-            + "which has no character image; " + UsageRequirement(edition),
+        BoundComputedOperand when Validation.StatementValidation.CounterOutsideDisplay(op) is { } counter => counter + "; " + UsageRequirement(edition),
         _ => null,
     };
 
