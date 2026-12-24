@@ -1004,7 +1004,9 @@ prototype's formals and entries are joined by the prototype's index and the form
   CARRIER, the triple's first parameter, the one that names the formal; the area and the omitted flag carry nothing
   (both are functions of the formal's description and mode). The trailing `int __retLen` of a method whose RETURNING
   item is ANY LENGTH (`OoEmitter.RetLenParam`, §2023:13.18.2.4 GR1b) carries nothing either: it is a fact of the
-  RETURNING description, which the return value's tree records. The last parameter `MethodInvocation? __invocation` of a method whose name can
+  RETURNING description, which the return value's tree records. So is the optional `ResultLength? __resultLength`
+  (`OoSignatureNodes.TakesResultLength`), which a method has when its result crosses as characters, as a variable-length group's
+  carrier or as a leaf vector. The last parameter `MethodInvocation? __invocation` of a method whose name can
   have a second signature (`OoMethodSymbol.TakesInvocation`; OO_DESIGN, "Method resolution") carries nothing: whether a method has it follows from
   the description of its formals and returning item, so an importing module derives it. Property accessors are methods and carry
   `[CobolMethod(Accessor, PropertyName)]` beside the same parameter attributes. An interface's members are emitted by the

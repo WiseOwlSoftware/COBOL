@@ -103,6 +103,11 @@ public readonly record struct CobolArg(CobolPassMode Mode, ManagedPointer Carrie
     [GeneratedCodeCallable]
     public int Occurrences { get; init; } = Unstated;
 
+    /// <summary>The activating element's question how much of the result is in use (<see cref="ResultLength"/>), stated for a RETURNING item whose
+    /// data-name-1 lies outside it; null for every other item.</summary>
+    [GeneratedCodeCallable]
+    public ResultLength? Asked { get; init; }
+
     /// <summary>The description facts of this item that a dynamic CALL can compare with the activated unit's own
     /// (<see cref="BoundaryItem"/>).</summary>
     public BoundaryItem Item => new(Num, Length, Description);
@@ -1458,6 +1463,10 @@ public static class CobolArgAdapt
             { Carrier: ManagedPointer<string> { Value: { } text } } => text.Length,
             _ => declared,
         });
+
+    /// <summary>The question the activating element put with its RETURNING item <paramref name="ret"/> (<see cref="CobolArg.Asked"/>), or null.</summary>
+    [GeneratedCodeCallable]
+    public static ResultLength? AskedLength(CobolArg? ret) => ret?.Asked;
 
     /// <summary>Deliver a RETURNING value to the caller's RETURNING item (ISO §2023:14.6.5 — "the result is placed in
     /// the data item referenced by that RETURNING phrase of that activating statement"). Null-tolerant: a CALL
