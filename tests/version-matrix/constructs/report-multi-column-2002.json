@@ -5,6 +5,7 @@
  "display": "multiple/relative COLUMN / the COL, COLS, COLUMNS, NUMBERS and ARE spellings / LEFT, CENTER, RIGHT (report group description)",
  "diagnosticCode": "COBOL0900",
  "citation": "ISO §2023:13.18.14 Format 1 (§2023:13.18.14.3 SR10 / §2023:13.18.14.4 GR7–GR12)",
+ "citation2002": "ISO §2002:13.16.14; §2002:13.16.14.2 SR10; §2002:13.16.14.3 GR7",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

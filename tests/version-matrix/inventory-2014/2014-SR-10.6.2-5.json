@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/DirectiveSiteProcessor.cs; src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs",
  "test-ref": "conformance:cases/10.5@2002-COBOL-COMPILATION-GROUP/g2-cg-flag-directives; conformance:cases/10.5@2002-COBOL-COMPILATION-GROUP/2002-SR-10_5_2-6; conformance:cases/10.6-COBOL-compilation-group/SR-10_6_2-5",
- "notes": "§2014:10.6.2 SR5. Arm: directives written in a structured compilation group, between clauses, statements and units, are processed and the program runs (g2-cg-flag-directives prints as derived; it would be refused if a directive were not admitted there; SR-10_6_2-5). Widen to 2014: all three."
+ "notes": "§2014:10.6.2 SR5. Arm: directives written in a structured compilation group, between clauses, statements and units, are processed and the program runs (g2-cg-flag-directives prints as derived; it would be refused if a directive were not admitted there; SR-10_6_2-5)."
 }

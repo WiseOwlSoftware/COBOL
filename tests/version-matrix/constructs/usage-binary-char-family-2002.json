@@ -4,6 +4,7 @@
  "display": "a fixed-width binary usage (BINARY-CHAR/-SHORT/-LONG/-DOUBLE)",
  "diagnosticCode": "COBOL0900",
  "citation": "ISO §2023:13.18.60.4 GR12/GR21",
+ "citation2002": "ISO §2002:13.16.58.3",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

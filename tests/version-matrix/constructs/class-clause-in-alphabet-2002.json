@@ -4,6 +4,8 @@
  "display": "the IN alphabet-name phrase of the CLASS clause",
  "diagnosticCode": "COBOL0900",
  "citation": "ISO §2023:12.3.7.2 (the CLASS clause's IN phrase); §1985:VI.4.5.2 prints no IN phrase for CLASS; §1985:VI.4.5.4 GR10",
+ "rule1985": "§1985:VI.4.5.2 prints no IN phrase for CLASS; §1985:VI.4.5.4 GR10",
+ "citation2002": "ISO §2002:12.2.6.1",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

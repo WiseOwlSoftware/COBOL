@@ -5,6 +5,7 @@
  "display": "the IMPLEMENTS clause (FACTORY/OBJECT paragraph)",
  "diagnosticCode": "COBOL0900",
  "citation": "ISO §2023:11.8; §2023:11.8.4 GR2; the word IMPLEMENTS is context-sensitive (§2023:8.10)",
+ "citation2002": "ISO §2002:11.7; §2002:11.7.3; §2002:8.10",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#IsActive; src/WiseOwl.Cobol.Compiler/Binding/StatementRaiseDeclarations.cs#NodeKindRaises; src/WiseOwl.Cobol.Lowering/Verbs/OpenCloseEmitter.cs#EmitClose",
  "test-ref": "conformance:cases/14.9.6-CLOSE/pb893_close_report_completes; conformance:cases/14.8.6@2002-CLOSE-STATEMENT/g2clo02_lock_active_report; conformance:cases/14.9.6-CLOSE/pb141_report_not_terminated",
- "notes": "Arms: the CLOSE completes (g2clo02 lock holds; pb893 REOPEN RPT=00) and EC-REPORT-NOT-TERMINATED exists (DECL lines) for that file of a multi-file CLOSE. Widen to 2014: g2clo02_lock_active_report (accept [2002]); pb141_report_not_terminated (accept {from: 2023})."
+ "notes": "Arms: the CLOSE completes (g2clo02 lock holds; pb893 REOPEN RPT=00) and EC-REPORT-NOT-TERMINATED exists (DECL lines) for that file of a multi-file CLOSE. pb141_report_not_terminated (accept {from: 2023})."
 }

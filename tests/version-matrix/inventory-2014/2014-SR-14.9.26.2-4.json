@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckOpenTapePhrase; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#OpenTapePhraseRule; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindOpen",
  "test-ref": "conformance:cases/14.9.27-OPEN/pb317-open-norewind-relative; conformance:cases/14.8.26@2002-OPEN-STATEMENT/g2002_open_norewind_indexed_refused; conformance:cases/14.8.26@2002-OPEN-STATEMENT/g2002_open_norewind_input_output; conformance:cases/14.9.27-OPEN/pb4551_open_no_rewind_per_file",
- "notes": "NO REWIND refused on relative and indexed (COBOL1802), accepted on sequential. Widen the g2002 cases to 2014."
+ "notes": "NO REWIND refused on relative and indexed (COBOL1802), accepted on sequential."
 }

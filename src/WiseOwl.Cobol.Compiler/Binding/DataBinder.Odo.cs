@@ -113,14 +113,15 @@ public sealed partial class DataBinder
         // resolved the LAST bound (the maximum) via IntegerOperandValue — <paramref name="maxBound"/> — so an
         // unresolvable bound reports exactly once. Only integer-1 of a Format-2 pair resolves here.
         var bounds = occ.integerOperand();
-        int max = maxBound ?? 0;
         // Format 2 is `OCCURS integer-1 TO integer-2 … DEPENDING …` (§2023:13.18.38 general formats); `OCCURS n
         // DEPENDING` without TO was REFUSED by NarrowToDataDivisionFormats and binds here, under
         // that failed compile, with minimum 1 only so the rest of the entry still binds. Min feeds only the SR16
         // check and the later EC-BOUND-ODO bounds — allocation is ALWAYS Max (§2023:8.5.1.8).
-        int min = !depending ? max
+        int min = !depending ? maxBound ?? 0
             : bounds.Length > 1 ? IntegerOperands.IntegerOperandValue(bounds[0], where) ?? 1
             : 1;
+        // A refused integer-2 is reported already: the table recovers one occurrence above integer-1, which SR16 has nothing to say of.
+        int max = maxBound ?? (depending ? min + 1 : min);
         // data-name-1 — a QUALIFIED-DATA-NAME through the ONE data-name-n capture. The whole
         // reference's GetText() stood here: `DEPENDING ON CNT OF G1` became the undefined name `CNTOFG1` (legal
         // source rejected), and `DEPENDING ON WS-TE (2)` drew "not defined" instead of §2023:13.18.38.3 SR2.

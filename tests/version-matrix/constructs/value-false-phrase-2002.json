@@ -4,6 +4,8 @@
  "display": "the VALUE clause's WHEN SET TO FALSE phrase",
  "diagnosticCode": "COBOL0900",
  "citation": "§1985:VI.5.15.5 GR2; §1985:VI.5.15.5 GR1; §1985:VI.6.23.2 Format 4; §2002:13.16.61.3 GR17; §2002:13.16.61.2 SR19; §2002:F.2 item 144; §2014:13.18.63.3 GR18; §2023:13.18.63.4 GR20",
+ "rule1985": "§1985:VI.5.15.5 GR2; §1985:VI.5.15.5 GR1; §1985:VI.6.23.2 Format 4",
+ "citation2002": "§2002:13.16.61.3 GR17; §2002:13.16.61.2 SR19; §2002:F.2 item 144",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

@@ -5,6 +5,7 @@
  "display": "FUNCTION YEAR-TO-YYYY / DATE-TO-YYYYMMDD / DAY-TO-YYYYDDD (Y2K windowing trio)",
  "diagnosticCode": "COBOL1502",
  "citation": "ISO §2023:15.100 YEAR-TO-YYYY / §2023:15.23 DATE-TO-YYYYMMDD / §2023:15.25 DAY-TO-YYYYDDD; §2023:15.100.4 r1/r2a/r2b; §2023:15.23.4/§2023:15.25.4 r1",
+ "citation2002": "ISO §2002:15.81; §2002:15.18; §2002:15.20; §2002:5.2.4",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL1502",

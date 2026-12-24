@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#SortRange; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitSort",
  "test-ref": "conformance:cases/14.6.3-Explicit-and-implicit-transfers-of-control/pb3511_implicit_goback_sort_input_procedure; conformance:cases/14.6.3-Explicit-and-implicit-transfers-of-control/pb3511_sort_merge_procedure_ends_at_last_paragraph; conformance:cases/14.9.28-PERFORM/pb440_sort_procedure_range",
- "notes": "Control reaches the input procedure before sequencing and the return mechanism follows its last statement: sorting early, or running past the range, changes the outputs. Widen to 2014: pb3511_implicit_goback_sort_input_procedure."
+ "notes": "Control reaches the input procedure before sequencing and the return mechanism follows its last statement: sorting early, or running past the range, changes the outputs."
 }

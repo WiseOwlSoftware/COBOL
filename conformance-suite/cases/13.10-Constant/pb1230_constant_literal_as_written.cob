@@ -22,7 +22,8 @@
       *> Expected values: each constant line equals the line for the
       *> literal written in its place (GR1); KC + 1 is 2,5 truncated to 2
       *> (13.10.4 GR4, 7.3.6.3 GR3); KC * 2 = 3,0; X(KI) is X(3) and
-      *> OCCURS KI is OCCURS 3 (13.10.3 SR2 - KI is an integer).
+      *> OCCURS KI is OCCURS 3 (13.10.3 SR2 - KI is an unsigned
+      *> integer; AS +3 would write X(+3), which PICTURE refuses).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1230P1.
        ENVIRONMENT DIVISION.
@@ -33,7 +34,7 @@
        WORKING-STORAGE SECTION.
        01  KP CONSTANT AS +5.
        01  KC CONSTANT AS 1,5.
-       01  KI CONSTANT AS +3.
+       01  KI CONSTANT AS 3.
        01  K2 CONSTANT AS KC + 1.
        01  k2 CONSTANT AS kc   +   1.
        01  T  PIC X(KI) VALUE "ABC".

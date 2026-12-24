@@ -4,6 +4,7 @@
  "display": "the SELECT WHEN clause",
  "diagnosticCode": "COBOL0900",
  "citation": "§2002:13.16.49; §2002:13.16.49.2 SR1; §2002:F.2 item 120; §2014:13.18.51; §2014:13.18.51.2 SR1; §2023:13.18.51.1; §2023:13.18.51.3 SR1",
+ "citation2002": "§2002:13.16.49; §2002:13.16.49.2 SR1; §2002:F.2 item 120",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

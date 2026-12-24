@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Control/CallAbi.cs#ICobolProgram; src/WiseOwl.Cobol.Compiler/Binding/OptionsBinder.cs#ScreenEntryConvention",
  "test-ref": "conformance:cases/11.9.7-ENTRY-CONVENTION/pb232_entry_convention_cobol; conformance:cases/14.8.4@2002-CALL-STATEMENT/g2call04_default_entry_convention",
- "notes": "§2014:14.9.4.3 GR10. The only convention provided is COBOL; a transfer not following its name mapping would not find the contained program named in another case (pb232). Arms: convention specified (pb232); default (g2call04). Widen g2call04."
+ "notes": "§2014:14.9.4.3 GR10. The only convention provided is COBOL; a transfer not following its name mapping would not find the contained program named in another case (pb232). Arms: convention specified (pb232); default (g2call04)."
 }

@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#Random",
  "test-ref": "conformance:cases/15.62@2002-RANDOM-FUNCTION/g2rnd01-random-reseed; conformance:cases/15.75-RANDOM-function/AR-15_75_3-3",
- "notes": "§2014:15.70.2 AR3: RESEED-7=SAME after RANDOM(12345) would differ if a later seeded reference did not start a new sequence. PASS at 2014; widen."
+ "notes": "§2014:15.70.2 AR3: RESEED-7=SAME after RANDOM(12345) would differ if a later seeded reference did not start a new sequence. PASS at 2014."
 }

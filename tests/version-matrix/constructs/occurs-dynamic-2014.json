@@ -4,6 +4,7 @@
  "display": "OCCURS DYNAMIC (dynamic-capacity table)",
  "diagnosticCode": "COBOL0900",
  "citation": "ISO §2023:13.18.38 Format 4 / §2023:8.5.1.9",
+ "citation2014": "ISO §2014:13.18.38.1 Format 4 / §2014:8.5.1.6.3",
  "introducedIn": 2014,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

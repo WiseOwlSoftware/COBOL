@@ -4,6 +4,7 @@
  "display": "ANY LENGTH clause",
  "diagnosticCode": "COBOL0900",
  "citation": "§2002:13.16.2; §2002:13.16.2.2 SR1; §2002:F.2 item 106; §2014:13.18.2; §2023:13.18.2.1",
+ "citation2002": "§2002:13.16.2; §2002:13.16.2.2 SR1; §2002:F.2 item 106",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

@@ -186,7 +186,6 @@ internal sealed class SetAlterBinder(BinderContext ctx)
     public BoundCondition? SwitchCondOf(Core.DataReferenceContext dref)
     {
         if (dref.dataReferenceSuffix().Length != 0) return null;   // a status condition-name takes no subscript/qualifier
-        // A special register's cobolWord is its qualifier, never a switch-status name (ReferenceResolver.WrittenWordOf).
         var cond = ReferenceResolver.WrittenWordOf(dref) is { } name && ctx.Symbols.DeclaresConfigurationName(NameClasses.SwitchCondition, name)
             && !ctx.Refs.DescribesOwnItem(dref)
             && ctx.Symbols.Identify(dref.cobolWord(), NameClasses.SwitchCondition, report: true)?.Symbol is { } sc

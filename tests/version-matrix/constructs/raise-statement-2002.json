@@ -4,6 +4,7 @@
  "display": "the RAISE statement",
  "diagnosticCode": "COBOL0876",
  "citation": "ISO §2023:14.9.29 (the exception-condition statement; the EC model is 2002+)",
+ "citation2002": "ISO §2002:14.8.28",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0876",

@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindRewrite; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#ResolveRewriteRecord",
  "test-ref": "conformance:cases/14.8.33@2002-REWRITE-STATEMENT/2002-GR-14_8_33_3-1",
- "notes": "Both record-name-1 and FILE file-name-1 forms; the wrong connector would change the F1 or F2 line or give 43 (widen)."
+ "notes": "Both record-name-1 and FILE file-name-1 forms; the wrong connector would change the F1 or F2 line or give 43 ."
 }

@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/ItemCategory.cs#IsBooleanMessageTagObjectOrPointer; src/WiseOwl.Cobol.Compiler/Binding/Passes/OccursKeyResolvePass.cs#OccursKeyItemFault",
  "test-ref": "conformance:cases/13.18.38-OCCURS/pb1263-occurs-key-boolean; conformance:cases/13.16.36@2002-OCCURS-CLAUSE/g2002u-occ-key-object; conformance:cases/13.16.36@2002-OCCURS-CLAUSE/g2002u-occ-key-pointer; conformance:cases/13.16.36@2002-OCCURS-CLAUSE/2002-SR-13_16_36_2-8-legal",
- "notes": "Boolean, object and pointer keys each draw COBOL2787 alone at 2014 (the two g2002u cases need widening); a legal key runs."
+ "notes": "Boolean, object and pointer keys each draw COBOL2787 alone at 2014 (the two g2002u cases); a legal key runs."
 }

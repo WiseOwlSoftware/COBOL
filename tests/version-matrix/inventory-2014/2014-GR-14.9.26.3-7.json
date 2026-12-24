@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#OpenCore; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#OpenCore; src/WiseOwl.Cobol.Lowering/Verbs/OpenCloseEmitter.cs#EmitOpen",
  "test-ref": "conformance:cases/14.9.27-OPEN/l1_open_no_first_record",
- "notes": "First READ after OPEN delivers REC001 and OPEN OUTPUT/EXTEND releases no record (BREAD=10, E3=10). Widen header to 2014."
+ "notes": "First READ after OPEN delivers REC001 and OPEN OUTPUT/EXTEND releases no record (BREAD=10, E3=10)."
 }

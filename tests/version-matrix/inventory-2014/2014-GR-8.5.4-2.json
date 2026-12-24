@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#MinimumLengthIsZero; src/WiseOwl.Cobol.Compiler/Binding/Bound/MoveClassifier.cs#ZeroLengthItemRoute; src/WiseOwl.Cobol.Runtime/Values/Text/CobolClass.cs#CobolClass; src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs#Emit",
  "test-ref": "conformance:cases/8.5@2002-Data-description-and-representation/2002-GR-8_5_4-2; conformance:cases/8.8.4.1.3@2002-CLASS-CONDITION/g2_class_zero_length",
- "notes": "§2014:8.5.4 item 2. One arm: OUTER holds only INNER holding an empty ODO table: DISPLAY shows [] and the MOVE gives spaces; a length-5 OUTER would differ. Widen to 2014."
+ "notes": "§2014:8.5.4 item 2. One arm: OUTER holds only INNER holding an empty ODO table: DISPLAY shows [] and the MOVE gives spaces; a length-5 OUTER would differ."
 }

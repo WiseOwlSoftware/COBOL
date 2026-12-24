@@ -5,6 +5,7 @@
  "display": "USAGE FLOAT-BINARY-32",
  "diagnosticCode": "COBOL0900",
  "citation": "ISO §2023:13.18.60.4 GR14 (USAGE clause; ISO/IEC 60559:2020 binary32)",
+ "citation2014": "ISO §2014:13.18.60.3 GR13 (USAGE clause; ISO/IEC/IEEE 60559:2011 binary32)",
  "introducedIn": 2014,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

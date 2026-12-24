@@ -5,6 +5,7 @@
  "display": "constant entry (01 … CONSTANT AS)",
  "diagnosticCode": "COBOL0900",
  "citation": "§2002:13.9; §2002:13.9.3 GR1; §2002:F.1 item 6; §2002:F.2 item 34; §2014:13.10; §2023:13.10.1; §2023:13.10.4 GR1",
+ "citation2002": "§2002:13.9; §2002:13.9.3 GR1; §2002:F.1 item 6; §2002:F.2 item 34",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

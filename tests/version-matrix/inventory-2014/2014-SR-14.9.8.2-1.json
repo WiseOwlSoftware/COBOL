@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Lowering/StatementEmitter.cs",
  "test-ref": "conformance:cases/14.8.8@2002-CONTINUE-STATEMENT/2002-SR-14_8_8_2-1; conformance:cases/14.8.8@2002-CONTINUE-STATEMENT/2002-GR-14_8_8_3-1",
- "notes": "CONTINUE accepted as IF branch, EVALUATE WHEN, ON SIZE ERROR imperative and as a sentence; refusing any of these positions stops the program compiling. Widen to 2014: 2002-SR-14_8_8_2-1 (accept [2002]); 2002-GR-14_8_8_3-1 (accept [2002])."
+ "notes": "CONTINUE accepted as IF branch, EVALUATE WHEN, ON SIZE ERROR imperative and as a sentence; refusing any of these positions stops the program compiling. 2002-GR-14_8_8_3-1 (accept [2002])."
 }

@@ -4,6 +4,8 @@
  "display": "a 2002 form of the TYPE CONTROL HEADING/FOOTING operand (report group description)",
  "diagnosticCode": "COBOL0900",
  "citation": "ISO §2023:13.18.57.2 Format 2, §2023:13.18.57.3 SR11; §1985:XIII.3.9.2 Format 1 braces the operand; ISO/IEC 1989:2002 Annex F.2 item 87 (OR PAGE)",
+ "rule1985": "§1985:XIII.3.9.2 Format 1 braces the operand",
+ "citation2002": "ISO §2002:13.16.55.1; §2002:13.16.55.2; §2002:F.2 item 87",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

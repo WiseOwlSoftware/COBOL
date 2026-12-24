@@ -4,6 +4,8 @@
  "display": "the FILE phrase of a WRITE or REWRITE statement",
  "diagnosticCode": "COBOL0900",
  "citation": "§1985:VII.4.7.2; §1985:VII.4.5.2; §2002:14.8.47.2 SR7; §2002:14.8.33.2 SR10; §2002:14.8.47.3 GR5; §2002:14.8.33.3 GR8; §2002:F.2 item 149; §2002:F.2 item 148; §2014:14.9.47.2 SR7; §2014:14.9.33.2 SR9; §2014:14.9.47.3 GR6; §2014:14.9.33.3 GR8; §2023:14.9.51.3 SR7 and SR10; §2023:14.9.51.4 GR8; §2023:14.9.35.3 SR10; §2023:14.9.35.4 GR9",
+ "rule1985": "§1985:VII.4.7.2; §1985:VII.4.5.2",
+ "citation2002": "§2002:14.8.47.2 SR7; §2002:14.8.33.2 SR10; §2002:14.8.47.3 GR5; §2002:14.8.33.3 GR8; §2002:F.2 item 149; §2002:F.2 item 148",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

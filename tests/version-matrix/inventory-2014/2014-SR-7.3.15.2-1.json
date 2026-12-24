@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Validation/DirectivePlacementPass.cs#DirectivePlacementPass.Run",
  "test-ref": "conformance:cases/7.3.17-LEAP-SECOND/pb65-leap-second-within-unit; conformance:cases/7.3.17-LEAP-SECOND/pb1378_leap_second_between_units",
- "notes": "§2014:7.3.15.2 SR1: a LEAP-SECOND inside a unit is refused (COBOL2652); one between sibling units and one before the first are accepted and take effect (pb1378 B SFFT 86400.00). Widen pb1378 to 2014."
+ "notes": "§2014:7.3.15.2 SR1: a LEAP-SECOND inside a unit is refused (COBOL2652); one between sibling units and one before the first are accepted and take effect (pb1378 B SFFT 86400.00)."
 }

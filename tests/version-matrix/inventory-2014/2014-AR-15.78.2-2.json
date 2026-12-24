@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#Sqrt; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Dec.cs#SqrtDec",
  "test-ref": "conformance:cases/15.68@2002-SQRT-FUNCTION/2002-AR-15_68_2-2; conformance:cases/15.84.3-Argument-rules/pb13_domain_raise_receiver_shape; conformance:cases/15.8.3-Argument-rules/pb952_argument_domain_bound_adjacent",
- "notes": "§2014:15.78.2 AR2: zero and positive raise nothing, a negative (also -1E-30: SQRT-MINUS-TINY) raises EC-ARGUMENT-FUNCTION. PASS at 2014; widen."
+ "notes": "§2014:15.78.2 AR2: zero and positive raise nothing, a negative (also -1E-30: SQRT-MINUS-TINY) raises EC-ARGUMENT-FUNCTION. PASS at 2014."
 }

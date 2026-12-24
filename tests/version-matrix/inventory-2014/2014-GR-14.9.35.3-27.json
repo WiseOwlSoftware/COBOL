@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Control/LocaleState.cs#Save",
  "test-ref": "conformance:cases/14.9.39-SET/pb64t1_save_restore_locale; conformance:cases/14.8.35@2002-SET-STATEMENT/2002-GR-14_8_35_3-24",
- "notes": "§2014:14.9.35.3 GR27. Saving the current locale instead of the user default changes UDSAVE=>. Widen 2002-GR-14_8_35_3-24."
+ "notes": "§2014:14.9.35.3 GR27. Saving the current locale instead of the user default changes UDSAVE=>."
 }

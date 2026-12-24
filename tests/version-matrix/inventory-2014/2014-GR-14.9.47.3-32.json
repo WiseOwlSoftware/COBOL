@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Write",
  "test-ref": "conformance:cases/14.8.47@2002-WRITE-STATEMENT/2002-GR-14_8_47_3-31; conformance:cases/12.4.5.7-COLLATING-SEQUENCE/file_collating_seq",
- "notes": "Arms: ordering by the file collating sequence (reverse alphabet reads CCC, BBB, AAA); uniqueness by it (A ALSO B: writing B after A gives 22). Widen 2002-GR-14_8_47_3-31."
+ "notes": "Arms: ordering by the file collating sequence (reverse alphabet reads CCC, BBB, AAA); uniqueness by it (A ALSO B: writing B after A gives 22)."
 }

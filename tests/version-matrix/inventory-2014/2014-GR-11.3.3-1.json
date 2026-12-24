@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/ObjectClassNames.cs#FindByExternalizedName",
  "test-ref": "conformance:cases/11.2@2002-CLASS-ID-PARAGRAPH/g2-classid-as-externalized; conformance:cases/11.2@2002-CLASS-ID-PARAGRAPH/2002-GR-11_2_3-1",
- "notes": "§2014:11.3.3 GR1. Arms: literal-1 is the externalized name (g2-classid-as-externalized and 2002-GR-11_2_3-1 reach the class by CLASS K AS literal-1; refused if the class-name were externalized); without AS the class-name is used (every OO case with a REPOSITORY CLASS). Widen to 2014: both."
+ "notes": "§2014:11.3.3 GR1. Arms: literal-1 is the externalized name (g2-classid-as-externalized and 2002-GR-11_2_3-1 reach the class by CLASS K AS literal-1; refused if the class-name were externalized); without AS the class-name is used (every OO case with a REPOSITORY CLASS)."
 }

@@ -4,6 +4,7 @@
  "display": "the SET CONTENT OF statement (numeric-content, Format 15)",
  "diagnosticCode": "COBOL0900",
  "citation": "ISO §2023:14.9.39.2 Format 15; §2023:14.9.39.3 SR31/SR32; §2023:14.9.39.4 GR32-GR36; Annex D.32; the five value words and IN-ARITHMETIC-RANGE are reserved from COBOL-2014 (§2023:8.9)",
+ "citation2014": "ISO §2014:14.9.35.1 Format 15; §2014:E.3 item 29",
  "introducedIn": 2014,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

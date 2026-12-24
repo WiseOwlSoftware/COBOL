@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#NextSequentialSlot; src/WiseOwl.Cobol.Runtime/IO/KeyedStore.cs#RelativeStore; src/WiseOwl.Cobol.Runtime/IO/KeyedStore.cs#Edge",
  "test-ref": "conformance:cases/14.9.51-WRITE/pb739_shared_extend_write_2002; conformance:cases/14.8.47@2002-WRITE-STATEMENT/2002-GR-14_8_47_3-27",
- "notes": "Two sharing extend connectors get ascending relative keys (R-KA, R-KB); a repeated or descending number changes the line. Widen both."
+ "notes": "Two sharing extend connectors get ascending relative keys (R-KA, R-KB); a repeated or descending number changes the line."
 }

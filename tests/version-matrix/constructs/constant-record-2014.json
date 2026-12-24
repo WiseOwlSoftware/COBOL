@@ -5,6 +5,7 @@
  "display": "the CONSTANT RECORD clause",
  "diagnosticCode": "COBOL0900",
  "citation": "ISO §2023:13.18.15",
+ "citation2014": "ISO §2014:13.18.15",
  "introducedIn": 2014,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",
