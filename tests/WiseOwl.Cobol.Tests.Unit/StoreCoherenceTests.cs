@@ -335,12 +335,38 @@ public sealed class StoreCoherenceTests
         fs.WriteByte((byte)(b ^ 0xFF));
     }
 
-    /// <summary>2.2.1.12's last R6 row, through the connectors. D completes a WRITE of record 3 (page 2 names it) and dies
-    /// before its CLOSE; page 2 is then torn, so the adoption rule rejects it. An <c>INPUT SHARING WITH ALL OTHER</c>
+    /// <summary>A run unit that completed a WRITE and died before its CLOSE, and whose page 2 is then damaged: the committed slot is the state
+    /// before a record that was answered '00', and the pages of that WRITE are still in the file, so every OPEN is
+    /// §2023:9.1.13.6 GR1's '30' and leaves the file alone. OPEN OUTPUT creates the file anew.</summary>
+    [Theory]
+    [MemberData(nameof(Orgs))]
+    public void A_file_whose_answered_write_only_a_damaged_page_2_named_is_30_not_the_older_records(FileOrg org)
+    {
+        string host = Tmp($"lost-work-{org}");
+        try
+        {
+            SeedRecords(host, org, 2);
+            DieOverTheFile(host, org, writes: true);
+            byte[] left = File.ReadAllBytes(host);
+            foreach (var mode in new[] { FileOpenMode.Input, FileOpenMode.IO, FileOpenMode.Output })
+            {
+                var r = new FileRegistry();
+                Register(r, "R", host, org);
+                r.OpenStatic("R", mode);
+                Assert.Equal(mode is FileOpenMode.Output ? "00" : "30", r.Status("R"));
+                if (mode is FileOpenMode.Output) r.Close("R");
+                else Assert.Equal(left, File.ReadAllBytes(host));
+            }
+        }
+        finally { TryDelete(host); }
+    }
+
+    /// <summary>2.2.1.12's last R6 row, through the connectors. D opens the file I-O and dies with no statement completed;
+    /// page 2 is then torn, so the adoption rule rejects it. An <c>INPUT SHARING WITH ALL OTHER</c>
     /// reader R opens: it adopts the COMMITTED meta (records 1 and 2) and keeps it, statement after statement, while
     /// page 2 still holds the rejected slot — a torn page 2 under a live store leaves a reader on the tree it holds, never
     /// '30' (2.2.1.7). Then E opens I-O in another run unit: its fence rewrites page 2 (the generation moves)
-    /// and E WRITEs record 4. R's next statement adopts page 2's tree: record 4 is there, record 3 never was.</summary>
+    /// and E WRITEs record 4. R's next statement adopts page 2's tree: record 4 is there.</summary>
     [Theory]
     [MemberData(nameof(Orgs))]
     public void An_input_reader_of_a_crashed_file_reads_the_committed_tree_until_a_writable_open_fences_it(FileOrg org)
@@ -355,7 +381,6 @@ public sealed class StoreCoherenceTests
             PageMediumObserver.Value = inner => dying = new DyingPageMedium(inner);
             try { d.OpenStatic("D", FileOpenMode.IO); }
             finally { PageMediumObserver.Value = null; }
-            Assert.Equal("00", Write(d, "D", org, 3, "CCCC"));
             dying!.DieAfter = dying.Writes;   // the process dies here: nothing it hands over afterwards lands
             d.Close("D");                     // gives the dead run unit's handle back (the operating environment would)
             TearWorkMeta(host);
@@ -368,7 +393,7 @@ public sealed class StoreCoherenceTests
             {
                 Assert.Equal("00", Read(r, "R", org, 1, out string one));
                 Assert.Equal(Rec(1, "AAAA"), one);
-                Assert.Equal("23", Read(r, "R", org, 3, out _));   // the crashed statement's record: not in the committed tree
+                Assert.Equal("23", Read(r, "R", org, 3, out _));   // no one wrote it
             }
 
             var e = new FileRegistry();
@@ -391,10 +416,10 @@ public sealed class StoreCoherenceTests
         finally { TryDelete(host); }
     }
 
-    /// <summary>Another run unit, D, over <paramref name="host"/>: it opens I-O, completes a WRITE of record 3 (page 2
-    /// names it) and dies before its CLOSE; page 2 is then torn, as a death in the middle of its next page 2 write leaves
-    /// it (2.2.1.16: "page 2 torn → FOREIGN → C"). Its committed meta C is its OPEN's fence: records 1 and 2.</summary>
-    private static void DieOverTheFile(string host, FileOrg org)
+    /// <summary>Another run unit, D, over <paramref name="host"/>: it opens I-O, completes a WRITE of record 3 when it
+    /// <paramref name="writes"/> (page 2 names it) and dies before its CLOSE; page 2 is then torn. Its committed meta C is its OPEN's fence:
+    /// records 1 and 2.</summary>
+    private static void DieOverTheFile(string host, FileOrg org, bool writes)
     {
         var d = new FileRegistry();
         Register(d, "D", host, org);
@@ -403,7 +428,7 @@ public sealed class StoreCoherenceTests
         try { d.OpenStatic("D", FileOpenMode.IO); }
         finally { PageMediumObserver.Value = null; }
         Assert.Equal("00", d.Status("D"));
-        Assert.Equal("00", Write(d, "D", org, 3, "CCCC"));
+        if (writes) Assert.Equal("00", Write(d, "D", org, 3, "CCCC"));
         dying!.DieAfter = dying.Writes;   // the process dies here: nothing it hands over afterwards lands
         d.Close("D");                     // gives the dead run unit's handle back (the operating environment would)
         TearWorkMeta(host);
@@ -433,7 +458,7 @@ public sealed class StoreCoherenceTests
             a.OpenStatic("A2", FileOpenMode.Input);
             Assert.Equal("00", a.Status("A1"));
             Assert.Equal("00", a.Status("A2"));
-            DieOverTheFile(host, org);
+            DieOverTheFile(host, org, writes: true);
 
             int before = aMedium.Writes;
             for (int pass = 0; pass < 2; pass++)
@@ -510,10 +535,9 @@ public sealed class StoreCoherenceTests
     /// <summary>The reader's re-adoption at the writer's CLOSE, REFUSED (2.2.1.16's re-adoption
     /// row). A1 (I-O) closes while its INPUT sibling A2 stays, and the host refuses the reads of the re-adoption (2.2.1.7:
     /// pages 0 to 2): the CLOSE answers '30' (§2023:9.1.13.6 GR1) and A1 is closed; A2 keeps reading the trees the store
-    /// holds. The store's writable state has no fence behind it: D then dies over the file and tears page 2,
+    /// holds. The store's writable state has no fence behind it: D then dies over the file, no statement completed, and tears page 2,
     /// and A3's <c>OPEN I-O</c> in the same run unit must FENCE (2.2.1.6 R6: the torn page 2 is FOREIGN, the committed
-    /// meta C is adopted) rather than take the store as a live writable one: its WRITE answers '00', D's uncommitted
-    /// record is in no tree ('23'), and A2 reads A3's record after it.</summary>
+    /// meta C is adopted) rather than take the store as a live writable one: its WRITE answers '00' and A2 reads A3's record after it.</summary>
     [Theory]
     [MemberData(nameof(Orgs))]
     public void A_refused_re_adoption_at_the_writers_close_is_30_and_the_next_writable_open_fences(FileOrg org)
@@ -548,7 +572,7 @@ public sealed class StoreCoherenceTests
             Assert.Equal("00", Read(a, "A2", org, 1, out string one));
             Assert.Equal(Rec(1, "AAAA"), one);
 
-            DieOverTheFile(host, org);
+            DieOverTheFile(host, org, writes: false);
             Assert.Equal("00", Read(a, "A2", org, 2, out string two));   // a reader keeps its tree over the torn page 2
             Assert.Equal(Rec(2, "AAAA"), two);
 
@@ -556,7 +580,7 @@ public sealed class StoreCoherenceTests
             Assert.Equal("00", a.Status("A3"));
             Assert.True(aMedium.Writes > writes, "A3's OPEN fenced the file");
             Assert.Equal("00", Write(a, "A3", org, 4, "DDDD"));
-            Assert.Equal("23", Read(a, "A3", org, 3, out _));   // D's crashed record: not in the committed tree
+            Assert.Equal("23", Read(a, "A3", org, 3, out _));   // no one wrote it
             Assert.Equal("00", Read(a, "A2", org, 4, out string four));
             Assert.Equal(Rec(4, "DDDD"), four);
 
