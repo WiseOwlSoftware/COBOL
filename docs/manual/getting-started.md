@@ -41,11 +41,12 @@ a `STOP RUN WITH ERROR STATUS 3` makes `cobol --run` exit with 3, and so does `d
 
 ## What the compiler produced
 
-The compile wrote four files beside `hello.dll`:
+The compile wrote five files:
 
 | File | What it is |
 |---|---|
 | `hello.dll` | the program, a .NET assembly |
+| `hello.pdb` | the debugging symbols: a .NET debugger uses them to step through the COBOL source |
 | `hello.runtimeconfig.json` | the file `dotnet` reads to find the .NET 11 runtime |
 | `WiseOwl.Cobol.Runtime.dll` | the COBOL runtime library the program calls |
 | `hello.g.cs` | the C# the compiler generated, which Roslyn built into `hello.dll` (the default `--backend auto` and `--backend csharp` always write it; `srm` and `cecil` write IL directly and no `.g.cs`) |
@@ -59,7 +60,7 @@ item becomes a native field. To run the program on another machine, copy `hello.
 Change `DISPLAY GREETING` to `DISPLAY GREETINGS` and compile again:
 
 ```text
-  hello.cob(7,12): error COBOL1639: 'GREETINGS' is not defined — no declaration in this source element gives the name 'GREETINGS', so the statement's reference identifies no resource (ISO §2023:8.4.2.1: "a statement shall contain a reference that uniquely identifies that resource"). Check the spelling, or declare the item. (https://www.wiseowlsoftware.com/cobol/docs/next/reference/diagnostics/cobol1639/)
+  hello.cob(7,20): error COBOL1639: 'GREETINGS' is not defined — no declaration in this source element gives the name 'GREETINGS', so the statement's reference identifies no resource (ISO §2023:8.4.2.1: "a statement shall contain a reference that uniquely identifies that resource"). Check the spelling, or declare the item. (https://www.wiseowlsoftware.com/cobol/docs/next/reference/diagnostics/cobol1639/)
 ```
 
 A message names the file, the line and column, the severity (`error` or `warning`), a diagnostic code (`COBOL`

@@ -9,7 +9,7 @@
 *> names a resource that shall be available to the compiler and shall
 *> provide access to the library text" (cite.py --check: OK §2023:7.2.3.4 GR1
 *> and 2)). No library text PB1355NONE exists anywhere the default COBOL
-*> library looks (DOC-A.1-40), so the COPY is CBL3620 at every edition
+*> library looks (DOC-A.1-40), so the COPY is COBOL3620 at every edition
 *> (kb/Work PB1355). Before, the COPY became a comment with no
 *> diagnostic and the program compiled without the copied text.
 IDENTIFICATION DIVISION.

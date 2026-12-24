@@ -398,18 +398,18 @@ public sealed class TextManipulationStatementTests : IDisposable
         }
         File.WriteAllText(Path.Combine(_dir, "lib.v2", "bookd.v1.cpy"), " SHOW NOT-THIS\n");
         var (_, missing) = Run(" COPY \"lib.v2/bookd.v1\".\n");   // the file name has a period: tried only as spelled
-        Assert.Contains(missing.Diagnostics, d => d.Code == "CBL3620");
+        Assert.Contains(missing.Diagnostics, d => d.Code == "COBOL3620");
     }
 
     [Theory] // the note the compiler writes for a COPY that brought in no text is its own comment, a line no
              // reader of the text takes for the program's: at COBOL-85 the floating-comment gate (SurvivingFloatingComments) read
-             // the plain `*>` it was once spelled with as the 2002 indicator, a second error beside the CBL3620.
+             // the plain `*>` it was once spelled with as the 2002 indicator, a second error beside the COBOL3620.
     [InlineData(85)]
     [InlineData(2023)]
     public void CopyNotFound_LeavesANoteThatIsNoProgramText(int edition)
     {
         var (text, bag) = Run(" COPY NOSUCH.\n MOVE 1 TO X.\n", edition);
-        Assert.Contains(bag.Diagnostics, d => d.Code == "CBL3620");
+        Assert.Contains(bag.Diagnostics, d => d.Code == "COBOL3620");
         Assert.Contains(TextCarrier.CopyNote.Text, text, StringComparison.Ordinal);
         Assert.False(TextWordScanner.HoldsComment(text, directiveLines: true), text);
         Assert.Equal(["MOVE", "1", "TO", "X", "."], TextWordScanner.MatchWords(text, directiveLines: true).Select(w => w.Value));

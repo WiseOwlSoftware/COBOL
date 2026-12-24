@@ -62,7 +62,7 @@ internal sealed class CopyTextLocator(IEnumerable<string>? searchPaths, Compilat
     /// in order. With OF/IN, library-name-1 (or literal-2's value) names a subdirectory: the FIRST place holding a
     /// subdirectory of that name IS the library, and the text is located in it alone — GR2 "Library-name-1 names a
     /// resource that shall be available to the compiler and shall provide access to the library text", so there is
-    /// no fallback to another library. Null when no text is found (the caller reports CBL3620).
+    /// no fallback to another library. Null when no text is found (the caller reports COBOL3620).
     /// <paramref name="libraryAvailable"/> is whether a place holds the library library-name-1 names (false without
     /// OF/IN): the libraries a compilation has available (<see cref="CopyProcessor.CountLibraries"/>).</summary>
     internal string? FindCopybook(string textName, string? libraryName, out bool libraryAvailable)

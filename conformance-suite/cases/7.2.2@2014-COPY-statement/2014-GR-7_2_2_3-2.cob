@@ -7,7 +7,7 @@
       *>---
       *> §2014:7.2.2.3 GR2 (COPY statement). A refusal: the rule forbids
       *> line 4 of the program below, and WiseOwl refuses it at 2014
-      *> with CBL3620 there; a compiler that accepts it fails. Placed
+      *> with COBOL3620 there; a compiler that accepts it fails. Placed
       *> from written and run by inventory-2014 r5 by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
