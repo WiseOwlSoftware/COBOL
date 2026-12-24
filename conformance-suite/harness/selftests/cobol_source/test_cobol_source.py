@@ -857,6 +857,28 @@ def case_a_word_with_an_extended_letter_is_one_word_and_the_implementors(expect)
                  [("the user-defined word ITEM-\u0663", 3), ("the user-defined word CEL\u00b7LA", 4)])
 
 
+def case_a_source_format_directive_first_in_library_text_is_in_either_form(expect):
+    """§2002:7.2.18.2 GR4."""
+    text = '>>SOURCE FORMAT IS FREE\nDISPLAY "A"\n'
+    expect.equal("a directive in column 1 of the first line switches a text that begins in fixed form",
+                 [t.text for t in cobol_text.tokenize(cobol_text.read_lines(text, "fixed"), "L.cpy")], ["DISPLAY", '"A"'])
+    late = '      * A COMMENT\n' + text
+    expect.equal("on a later line of fixed form its first columns are the sequence area",
+                 [k.kind for k in cobol_text.read_lines(late, "fixed")][1] == "comment", False)
+
+
+def case_ord_of_char_national_of_one_reads_no_place(expect):
+    """A national sequence holds a first position as the alphanumeric one does (§2002:15.14.2 AR2)."""
+    def found(shown):
+        return [i.operand for i in T.collating_issues(_toks(
+            "       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "       DATA DIVISION.",
+            "       WORKING-STORAGE SECTION.", "       01 R PIC 999.", "       PROCEDURE DIVISION.",
+            "           " + shown, "           STOP RUN."))]
+    expect.equal("ORD (CHAR-NATIONAL (1)) is 1", found("COMPUTE R = FUNCTION ORD (FUNCTION CHAR-NATIONAL (1))"), [])
+    expect.equal("a later place is the implementor's", found("COMPUTE R = FUNCTION ORD (FUNCTION CHAR-NATIONAL (40))"),
+                 ["FUNCTION ORD"])
+
+
 def case_a_constant_name_repeats_a_picture_symbol(expect):
     """§2002:13.16.38.2 SR7: the parentheses of a PICTURE may hold a constant-name."""
     data = ["       WORKING-STORAGE SECTION.", "       01 LEN CONSTANT AS 4.", "       01 WX PIC X(LEN).",

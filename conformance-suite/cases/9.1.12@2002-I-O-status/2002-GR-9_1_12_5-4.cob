@@ -2,6 +2,7 @@
       *> id: 2002-GR-9_1_12_5-4
       *> rules: [2002-GR-9.1.12.5-4, 2014-GR-9.1.12.5-4]
       *> accept: [2002, 2014]
+      *> requires: [A.4.12]
       *> source-format: fixed
       *> portable: unverified
       *>---
@@ -10,6 +11,10 @@
       *> its .out holds, the outcome the rule requires. Placed from the
       *> audit's draft, confirmed by scripts/spec/place_witnesses.py
       *> (kb/Work PB4995).
+      *> Portable form: after the USE procedure of a fatal condition the
+      *> implementor may continue or terminate the run unit (§2002:9.1.12
+      *> p3), so the procedure ends with RESUME AT NEXT STATEMENT, whose
+      *> transfer of control §2002:14.8.31.3 GR2 defines.
 000100 IDENTIFICATION DIVISION.
 000200 PROGRAM-ID. IOST35.
 000300 ENVIRONMENT DIVISION.
@@ -30,6 +35,7 @@
 001800     USE AFTER STANDARD EXCEPTION PROCEDURE ON MISSING-FILE.
 001900 ERR-PARA.
 002000     DISPLAY "DECL " WS-STAT.
+002050     RESUME AT NEXT STATEMENT.
 002100 END DECLARATIVES.
 002200 MAIN-SEC SECTION.
 002300 MAIN-PARA.

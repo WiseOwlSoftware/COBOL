@@ -159,7 +159,7 @@ def _portability(program: Program, copies: list[cobol_text.CopyStatement], expan
     for issue in (cobol.usage_issues(expanded, accept) + cobol.storage_issues(expanded)
                   + cobol.collating_issues(expanded) + cobol.ordering_issues(expanded)
                   + cobol.initialization_issues(expanded) + cobol.system_name_issues(expanded, accept)
-                  + cobol.relation_of_literals_issues(expanded, accept) + cobol.extended_letter_issues(expanded)):
+                  + cobol.relation_of_literals_issues(expanded, accept) + (cobol.extended_letter_issues(expanded) if accept else [])):
         r.refuse(issue.source or rel, issue.line, f"portability lint: {issue.operand}: {issue.why} (§3.3)")
 
 

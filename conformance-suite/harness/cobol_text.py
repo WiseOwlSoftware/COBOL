@@ -172,15 +172,19 @@ _FORMAT_STACK = re.compile(r"^>>\s*(PUSH|POP)\s+(?:SOURCE(?:\s+FORMAT)?|ALL)\b",
 
 class ReferenceFormat:
     """The reference format as a text's lines go by, which begins in `name` ("fixed" or "free"). `directive` reads one line
-    and says whether it is a SOURCE FORMAT directive, or a PUSH or POP directive that keeps or gives back the format."""
+    and says whether it is a SOURCE FORMAT directive, or a PUSH or POP directive that keeps or gives back the format. "A
+    SOURCE FORMAT directive that is the first line of a compilation group or library text may be in either fixed form or
+    free form" (§2002:7.2.18.2 GR4)."""
 
     def __init__(self, name: str) -> None:
         self.name = name
         self._kept: list[str] = []
+        self._first = True
 
     def directive(self, raw: str) -> bool:
         text = (raw[SEQUENCE_AREA + 1:FIXED_TEXT_END] if self.name == "fixed" else raw).strip()
-        if found := SOURCE_FORMAT.match(text):
+        first, self._first = self._first, False
+        if found := SOURCE_FORMAT.match(text) or (SOURCE_FORMAT.match(raw.strip()) if first else None):
             self.name = found.group(1).lower()
         elif found := _FORMAT_STACK.match(text):
             if found.group(1).upper() == "PUSH":

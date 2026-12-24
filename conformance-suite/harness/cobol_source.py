@@ -1950,14 +1950,15 @@ _UNSEQUENCED_ARGUMENTS = _NUMERIC_ARGUMENTS | {INDEX_CLASS}
 #: implementor determines" (§1989:A.2.9.4 RV2); where characters share a position CHAR returns "the first literal
 #: specified for that character position in the ALPHABET clause" (§1989:A.2.9.4 RV1), so an ALSO phrase breaks the
 #: round trip. A pair, the inner the outer's whole argument, reads no place only when `_round_trip_holds` says so.
-_INVERSE = {"ORD": "CHAR", "CHAR": "ORD"}
+_INVERSE = {"ORD": ("CHAR", "CHAR-NATIONAL"), "CHAR": ("ORD",)}
 _QUOTES = "\"'"
 
 
 def extended_letter_issues(tokens: list[Token]) -> list[PortabilityIssue]:
     """The first use of each user-defined word of `tokens` that holds an extended letter. "A character in Annex C is
     included in the set of extended letters if it exists in the implementor-defined compile-time coded character set"
-    (§2002:8.1.2.1 GR4a), so an implementation without the character refuses the program."""
+    (§2002:8.1.2.1 GR4a), so an implementation without the character refuses the program. Only an accepted program is judged:
+    one every implementation refuses is refused without the character too."""
     first: dict[str, Token] = {}
     for t in tokens:
         if t.kind == WORD and not t.text.isascii():
@@ -1994,7 +1995,7 @@ def _round_trip_holds(outer: str, inner_args: list[Token], fixed: frozenset[str]
                       environment: list[Token]) -> bool:
     """Whether `outer (FUNCTION inner (inner_args))` of ORD and CHAR returns what its inner argument names, whatever the
     native sequence is (`_INVERSE`). ORD (CHAR (n)) does for a literal integer n from 1 to the places the program fixes
-    (at least one, a sequence holds a character); CHAR (ORD (c)) only where the program's alphabet of literals gives no
+    (at least one, a sequence holds a character), and ORD (CHAR-NATIONAL (n)) for n of 1; CHAR (ORD (c)) only where the program's alphabet of literals gives no
     two characters one position (no ALSO phrase) and so is not the native sequence, whose CHAR value the implementor
     determines (§1989:A.2.9.3 AR2, §1989:A.2.9.4 RV1, RV2)."""
     if outer == "ORD":
@@ -2030,8 +2031,9 @@ def collating_issues(tokens: list[Token]) -> list[PortabilityIssue]:
                 continue
             name = proc[j + 1].upper
             args = _function_arguments(proc, j)
-            if (name in _INVERSE and _sole_function(args) == _INVERSE[name]
-                    and _round_trip_holds(name, _function_arguments(proc, j + 3), fixed, places, environment)):
+            if (name in _INVERSE and (inner := _sole_function(args)) in _INVERSE[name]
+                    and _round_trip_holds(name, _function_arguments(proc, j + 3), fixed,
+                                          places if inner != "CHAR-NATIONAL" else 0, environment)):
                 cancelled.add(j + 3)  # the inner FUNCTION, past this one's FUNCTION, name and "("
                 continue
             if name in _COMPARING_ARGUMENT_FUNCTIONS:

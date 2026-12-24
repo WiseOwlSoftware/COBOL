@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: 2002-GR-13_16_49_3-4
-      *> rules: [2002-GR-13.16.49.3-4]
+      *> rules: [2002-GR-13.16.49.3-4, 2002-GR-13.16.13.3-4]
       *> accept: [2002]
       *> requires: [A.3-27]
       *> source-format: fixed
@@ -22,6 +22,10 @@
       *> neither clause (WiseOwl COBOL's determination:
       *> docs/CONFORMANCE.md row 2002-DOC-B.1-139); by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> Portable form: after the USE procedure of a fatal condition the
+      *> implementor may continue or terminate the run unit (§2002:9.1.12
+      *> p3), so the procedure ends with RESUME AT NEXT STATEMENT, whose
+      *> transfer of control §2002:14.8.31.3 GR2 defines.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SWTEST.
        ENVIRONMENT DIVISION.
@@ -59,7 +63,7 @@
        IN-ERR SECTION.
            USE AFTER STANDARD ERROR PROCEDURE ON IN-FILE.
        IN-ERR-PARA.
-           CONTINUE.
+           RESUME AT NEXT STATEMENT.
        END DECLARATIVES.
        MAIN-SECTION SECTION.
        MAIN-PARA.
