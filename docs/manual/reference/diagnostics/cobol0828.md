@@ -34,6 +34,12 @@ parameter is OPTIONAL.
 
 To fix it, describe the argument as the method describes its parameter. When the value you have is in an item of
 another description, move it to an item described like the parameter and pass that item.
+
+A reference-modified argument, `X (3:2)`, is an elementary item with the category and usage of `X` and its own length;
+a slice of a numeric item is alphanumeric. It conforms to a parameter `PIC X(2)`, and to `PIC X ANY LENGTH` whatever its
+length is. When the length is known only when the program runs, as in `X (3:N)`, the compiler cannot compare it with a
+parameter of a fixed length and says so. Describe the parameter with the ANY LENGTH clause, or pass the argument
+BY CONTENT.
 <!-- /hand:cause -->
 
 ## Example

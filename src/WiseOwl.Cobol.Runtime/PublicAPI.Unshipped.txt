@@ -233,6 +233,8 @@ WiseOwl.Cobol.Runtime.ActivationDescription.PointerType.get -> string?
 WiseOwl.Cobol.Runtime.ActivationDescription.PointerType.init -> void
 WiseOwl.Cobol.Runtime.ActivationMatch
 WiseOwl.Cobol.Runtime.ActivationSignature
+WiseOwl.Cobol.Runtime.ActivationDescription.Slice.get -> WiseOwl.Cobol.Runtime.SliceMeasure
+WiseOwl.Cobol.Runtime.ActivationDescription.Slice.init -> void
 WiseOwl.Cobol.Runtime.AlignedIdentity
 WiseOwl.Cobol.Runtime.AlignedIdentity.Absent = 0 -> WiseOwl.Cobol.Runtime.AlignedIdentity
 WiseOwl.Cobol.Runtime.AlignedIdentity.NotCompared = 2 -> WiseOwl.Cobol.Runtime.AlignedIdentity
@@ -931,6 +933,7 @@ WiseOwl.Cobol.Runtime.Messaging.MessagingSettings.Time.init -> void
 WiseOwl.Cobol.Runtime.MethodInvocation
 WiseOwl.Cobol.Runtime.MethodInvocation.Content(int parameter, string! described, char otherKind, string! other) -> WiseOwl.Cobol.Runtime.ManagedPointer<string!>!
 WiseOwl.Cobol.Runtime.MethodInvocation.ForOneCall() -> WiseOwl.Cobol.Runtime.MethodInvocation!
+WiseOwl.Cobol.Runtime.MethodInvocation.ForSlice(int parameter, int positions, int matching) -> WiseOwl.Cobol.Runtime.MethodInvocation!
 WiseOwl.Cobol.Runtime.MethodInvocation.MethodInvocation(string! elementary, string! group, WiseOwl.Cobol.Runtime.ActivationDescription? returning, string? noMatch) -> void
 WiseOwl.Cobol.Runtime.ModuleNameKeyword
 WiseOwl.Cobol.Runtime.ModuleNameKeyword.Activating = 1 -> WiseOwl.Cobol.Runtime.ModuleNameKeyword
@@ -1622,6 +1625,7 @@ static WiseOwl.Cobol.Runtime.ActivationCategory.OfFigurative(WiseOwl.Cobol.Runti
 static WiseOwl.Cobol.Runtime.ActivationMatch.ContentMatchViolation(WiseOwl.Cobol.Runtime.ActivationDescription! argument, WiseOwl.Cobol.Runtime.ActivationDescription! formal, WiseOwl.Cobol.Runtime.ConformanceClauses! clauses) -> string?
 static WiseOwl.Cobol.Runtime.ActivationMatch.MatchViolation(WiseOwl.Cobol.Runtime.ActivationDescription! argument, WiseOwl.Cobol.Runtime.ActivationDescription! formal, WiseOwl.Cobol.Runtime.ConformanceClauses! clauses) -> string?
 static WiseOwl.Cobol.Runtime.ActivationMatch.NoMatchingMethod(string! method, string! reason) -> void
+static WiseOwl.Cobol.Runtime.ActivationMatch.RequireSlice(string! method, int positions, int matching) -> void
 static WiseOwl.Cobol.Runtime.ActivationSignature.InterfaceDifference(WiseOwl.Cobol.Runtime.ActivationDescription! first, WiseOwl.Cobol.Runtime.ActivationDescription! second, WiseOwl.Cobol.Runtime.ConformanceClauses! clauses, string! firstRole = "item", string! secondRole = "corresponding item") -> string?
 static WiseOwl.Cobol.Runtime.ActivationSignature.SignatureDifference(WiseOwl.Cobol.Runtime.ActivationDescription! first, WiseOwl.Cobol.Runtime.ActivationDescription! second, WiseOwl.Cobol.Runtime.ConformanceClauses! clauses, string! firstRole = "item", string! secondRole = "corresponding item") -> string?
 static WiseOwl.Cobol.Runtime.ArgumentConformance.ActiveClassFormalViolation(WiseOwl.Cobol.Runtime.ActivationDescription! argument, WiseOwl.Cobol.Runtime.ActivationDescription! formal, WiseOwl.Cobol.Runtime.ConformanceClauses? clauses = null) -> string?
@@ -2321,3 +2325,7 @@ WiseOwl.Cobol.Runtime.Repository.RepositoryIndex.SignEncoding.get -> WiseOwl.Cob
 static WiseOwl.Cobol.Runtime.ModuleRepresentation.Conflict(WiseOwl.Cobol.Runtime.SignEncoding encoding, string! other, WiseOwl.Cobol.Runtime.SignEncoding otherEncoding) -> string?
 static WiseOwl.Cobol.Runtime.ProgramRegistry.ModuleNotAvailable(int standIn) -> System.Exception!
 static WiseOwl.Cobol.Runtime.ProgramRegistry.RegisterModule(string! registrar, string! runtimeVersion, int callAbi, System.Action! register, System.Action![]! references, WiseOwl.Cobol.Runtime.SignEncoding signEncoding) -> void
+WiseOwl.Cobol.Runtime.SliceMeasure
+WiseOwl.Cobol.Runtime.SliceMeasure.Evaluated = 1 -> WiseOwl.Cobol.Runtime.SliceMeasure
+WiseOwl.Cobol.Runtime.SliceMeasure.MaximumExtent = 2 -> WiseOwl.Cobol.Runtime.SliceMeasure
+WiseOwl.Cobol.Runtime.SliceMeasure.None = 0 -> WiseOwl.Cobol.Runtime.SliceMeasure
