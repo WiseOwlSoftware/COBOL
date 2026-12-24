@@ -10,10 +10,10 @@
 *> statement." The second input item is above the first and has ERASE END OF SCREEN, so clearing from its position
 *> would clear the first one. The enter key alone ends the first ACCEPT, and the first item keeps its initial value.
 *> In the second ACCEPT both items start as spaces, the first item is keyed before the cursor enters the second, and
-*> it keeps the keyed data. ACCEPT transfers the data "from each elementary screen item" (§2002:14.8.1.3 GR22). A
-*> compiler that clears the screen when it shows the second item, or when the cursor enters it, and reads the items
-*> from the screen gives spaces. One that clears the picture alone is not shown. The standard input holds the keys of
-*> the operator; a line end is the enter key.
+*> it keeps the keyed data. ACCEPT transfers the data "from each elementary screen item" (§2002:14.8.1.3 GR22). Fails
+*> if the clause is acted on when the second item is shown, or when the cursor enters it, and the first item, cleared
+*> that way, is transferred as spaces. The limit: an implementation that clears the picture on the terminal alone
+*> passes. The standard input holds the keys of the operator; a line end is the enter key.
 *> The later texts have the same rule: §2014:13.18.21.3 GR2, §2023:13.18.21.4 GR2.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. ERASEACC.

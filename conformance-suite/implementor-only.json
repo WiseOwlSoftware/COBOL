@@ -1998,12 +1998,6 @@
       "argument": "(a) The rule says only how the screen looks or sounds. §2002:B.3 item 1 makes the screen facility depend on the functionality of the processor, and nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen returns only the values of the TO and USING items, the CRT status and the cursor locator, and a DISPLAY screen returns only whether it was successful. The conditions that make a DISPLAY unsuccessful (§2002:14.8.10.3 GR18) concern the line, the column, the length and an overlap, and this rule changes none of them. A program that runs on an implementation that breaks the rule therefore gets the same values. (b) It is a general rule about the effect of a clause that the format allows; it forbids no source text, so there is no violation to refuse.",
       "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
     },
-    "2002-GR-13.16.7.2-5": {
-      "citation": "§2002:13.16.7.2 GR5",
-      "quote": "The BLANK clause is ignored during all phases of the execution of an ACCEPT screen statement",
-      "argument": "(a) The rule says only how the screen looks or sounds. §2002:B.3 item 1 makes the screen facility depend on the functionality of the processor, and nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen returns only the values of the TO and USING items, the CRT status and the cursor locator, and a DISPLAY screen returns only whether it was successful. The conditions that make a DISPLAY unsuccessful (§2002:14.8.10.3 GR18) concern the line, the column, the length and an overlap, and this rule changes none of them. A program that runs on an implementation that breaks the rule therefore gets the same values. (b) It is a general rule about the effect of a clause that the format allows; it forbids no source text, so there is no violation to refuse.",
-      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
-    },
     "2002-GR-13.16.9.2-1": {
       "citation": "§2002:13.16.9.2 GR1",
       "quote": "A BLINK clause specified at the group level applies to each elementary screen item in that group",
