@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-IV.4.3.8.2.3-1",
  "rule-digest": "d87d97051762",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#IsTableElement; src/WiseOwl.Cobol.Compiler/Binding/SubscriptBinder.cs#CannotBeSubscripted; src/WiseOwl.Cobol.Compiler/Binding/SubscriptBinder.cs#ScreenSubscriptArity; src/WiseOwl.Cobol.Compiler/Binding/ConstantLengthOperand.cs#BindConstantLength",
  "test-ref": "conformance:cases/8.4.2.3-Subscripts/pb877-subscript-on-non-table-item",
+ "notes": "§1985:IV.4.3.8.2.3 SR1: \"The data description entry containing data-name-1 or the data-name associated with condition-name-1 must contain an OCCURS clause or must ...\" Observed at --std 85: subscripts on elements, on items below OCCURS and on condition-names accepted; on an item without OCCURS refused. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (SR-8.4.2.3.3-2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

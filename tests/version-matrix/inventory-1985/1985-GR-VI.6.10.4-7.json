@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.10.4-7",
  "rule-digest": "c1abb5d1ebde",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/AcceptDisplayEmitter.cs#EmitDisplay",
  "test-ref": "conformance:cases/VI.6.10@1985-DISPLAY-STATEMENT/g85_f13_01",
+ "notes": "§1985:VI.6.10.4 GR7: DISPLAY without UPON goes to standard output.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

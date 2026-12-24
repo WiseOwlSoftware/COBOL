@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-IV.4.3.8.3.3-3",
  "rule-digest": "93328607825a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#functionCall; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#inlineMethodInvocation; src/WiseOwl.Cobol.Compiler/Binding/ObjectPropertyResolver.cs#ResolveObjectProperty; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#dataReference; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#objectReference; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#addressIdentifier; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#propertyObject; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#inspectStatement; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InspectBinder.cs; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ArithmeticBinder.cs; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#addToPhrase",
  "test-ref": "conformance:cases/IV.4.3.8.3@1985-Function-Identifier/g85_f04_08; conformance:cases/8.4.3.2-Function-identifier/pb7805-function-receiving",
+ "notes": "§1985:IV.4.3.8.3.3 SR3: \"A function-identifier which references an alphanumeric function may be specified anywhere in the general formats that an identifier is ...\" Observed at --std 85: alphanumeric functions accepted as senders; as STRING INTO, INSPECT REPLACING or numeric operand refused. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (FMT-8.4.3.1.2, SR-8.4.3.2.3-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

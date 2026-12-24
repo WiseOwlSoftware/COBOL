@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// the compilation group, with the programs nested in it) that holds none of those lines parses to the same tree in both
 /// readings: it is the unit the main parse already accepted. Only the units that hold a debugging line of the direction are
 /// parsed again, as a compilation group of their own, by the one whole-group pass
-/// (<see cref="CobolTokenStream.ParsePass"/>), so a program of many units pays for the unit it changed, never for the others.
+/// (<see cref="CobolTokenStream.ParseWithinLimits"/>), so a program of many units pays for the unit it changed, never for the others.
 /// <para>A reading that cannot be placed answers the whole stream: a debugging line outside every unit's lines (between two
 /// units, where the other reading puts tokens no unit holds), or a unit that shares a line with its neighbour, whose tokens a
 /// line range would cut apart. Then the check parses the whole program as it always did, so the verdict is never taken from a

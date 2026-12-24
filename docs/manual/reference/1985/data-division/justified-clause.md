@@ -115,7 +115,7 @@ left, and at the left of `L-NAME` with spaces on the right. A long value loses i
 ## Proven by
 
 <!-- generated:proven-by -->
-11 conformance-suite test(s) name a rule of this entry in their header:
+12 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.16-Data-description/pb518_clause_placement_legal`
 - `conformance-suite/cases/13.18.32-JUSTIFIED/l1c16_justified_spellings`
@@ -128,4 +128,5 @@ left, and at the left of `L-NAME` with spaces on the right. A long value loses i
 - `conformance-suite/cases/VI.5.6@1985-JUSTIFIED-CLAUSE/pb9231-justified-index-85`
 - `conformance-suite/cases/VI.5.6@1985-JUSTIFIED-CLAUSE/pb9231-justified-numeric-85`
 - `conformance-suite/cases/VI.5.6@1985-JUSTIFIED-CLAUSE/pb9231-justified-numeric-edited-85`
+- `conformance-suite/cases/VI.5.6@1985-JUSTIFIED-CLAUSE/r85-justified-on-a-group`
 <!-- /generated:proven-by -->

@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.2.3-2",
  "rule-digest": "ec3451df8d01",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#BindChain",
  "test-ref": "conformance:cases/8.8.1.2-Native-standard-binary-and-standard-decimal/func_expr_arg",
+ "notes": "§1985:VI.6.2.3 GR2: Equal precedence goes left to right, exponentiation included (2 ** 3 ** 2 = 64).",
  "next": {
   "kind": "KEPT",
   "to": [

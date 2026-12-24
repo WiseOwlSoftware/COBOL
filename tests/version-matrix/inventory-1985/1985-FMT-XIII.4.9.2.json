@@ -1,8 +1,10 @@
 {
  "rule-id": "1985-FMT-XIII.4.9.2",
  "rule-digest": "1b032bdfc112",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#useStatement; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#useOnTarget; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportGroupReference; src/WiseOwl.Cobol.Compiler/Binding/ReportGroupResolution.cs#Resolve; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#exceptionSelectionOperand; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#openMode; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExceptionSelectionOperands.cs#Resolve; src/WiseOwl.Cobol.Compiler/Binding/Procedure/UseStatementBinder.cs#DeclBindUse",
  "test-ref": "conformance:cases/14.9.49-USE/pb332-use-format1-needs-exception-or-error; conformance:cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/1985-FMT-XIII_4_9_2",
- "notes": "retired-witness: conformance:cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/pb5775-use-before-reporting-homonym-85 (the case cites 1985-SR-XIII.4.9.3-2 (the homonym rule), not the format; the row keeps its two witnesses (kb/Work PB6067: a witness cites the row it witnesses))",
+ "notes": "§1985:XIII.4.9.2 general format. Observed at 85: identifier-1 plain and qualified accepted; a missing BEFORE and a second operand refused. The named suite cases were run at 85 and pass. The code location is that of the linked rule (FMT-14.9.49.2). retired-witness: conformance:cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/pb5775-use-before-reporting-homonym-85 (the case cites 1985-SR-XIII.4.9.3-2 (the homonym rule), not the format; the row keeps its two witnesses (kb/Work PB6067: a witness cites the row it witnesses))",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

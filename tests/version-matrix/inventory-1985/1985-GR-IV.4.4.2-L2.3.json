@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-IV.4.4.2-L2.3",
  "rule-digest": "7d51775f4e92",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitDispatchMethod",
  "test-ref": "conformance:cases/14.6.3-Explicit-and-implicit-transfers-of-control/l1_transfer_of_control_implicit; conformance:cases/14.6.3-Explicit-and-implicit-transfers-of-control/pb3511_implicit_goback_go_to_out_of_perform; conformance:cases/14.6.3-Explicit-and-implicit-transfers-of-control/pb3511_implicit_goback_two_performs_deep; conformance:cases/14.6.3-Explicit-and-implicit-transfers-of-control/pb3511_implicit_goback_perform_thru_inverted; conformance:cases/14.6.3-Explicit-and-implicit-transfers-of-control/pb3511_implicit_goback_sort_input_procedure; conformance:cases/14.6.3-Explicit-and-implicit-transfers-of-control/pb3511_implicit_goback_sort_output_procedure",
+ "notes": "§1985:IV.4.4.2 GRL2.3: \"The last statement in a program when the paragraph in which it appears is not being executed under the control of some other COBOL ...\" Observed at --std 85: falling off the end of a called program acted as EXIT PROGRAM, also after a GO TO out of a PERFORM range. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (GR-14.6.3-p9).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

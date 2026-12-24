@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// condition"; the two exemptions never render the path (the condition reads <see cref="OmittedProbe"/>; a
 /// forwarded whole formal forwards its carrier), so they need no list here.
 /// <para>Set only when the compilation group can enable the kind's condition at all
-/// (<c>TurnState.AnyEnabledFor</c>): with no such >>TURN the reference renders exactly as before — the
+/// (<c>GroupChecking.CanEnable</c>): where nothing enables it the reference renders exactly as before — the
 /// zero-scaffolding invariant — because the raise could never fire.</para>
 /// </summary>
 /// <param name="Presence">How the activated element learns that the argument was omitted: the formal's own

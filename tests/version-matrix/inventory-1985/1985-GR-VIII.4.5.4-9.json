@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VIII.4.5.4-9",
  "rule-digest": "79f3832e797b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#ReadRandom; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#ReadRandom; src/WiseOwl.Cobol.Lowering/UseTierEmitter.cs#EmitScopeTiers; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitUseHook; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#RandomReadAbsentOptionalGuard; src/WiseOwl.Cobol.Runtime/IO/StartKeyLength.cs; src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#RecordNotFound",
  "test-ref": "conformance:cases/9.1.13.5-Invalid-key-condition-with-unsuccessful-completion/pb344_use_mode_invalid_key_2023; conformance:cases/14.9.30-READ/pb344_use_mode_invalid_key_85",
+ "notes": "§1985:VIII.4.5.4 GR9: \"If, at the time of the execution of a format 2 READ statement, the ...\" Observed at --std 85: random READ of the absent optional file gave 23 and INVALID KEY, or the USE procedure without the phrase. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (GR-14.9.30.4-28, GR-9.1.13.5-3).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

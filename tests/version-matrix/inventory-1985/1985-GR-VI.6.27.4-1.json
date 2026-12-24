@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.27.4-1",
  "rule-digest": "1b3a1749f4a7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#BindUnstring",
  "test-ref": "conformance:cases/14.9.48-UNSTRING/l1c35_unstring_or_operands_equal",
+ "notes": "§1985:VI.6.27.4 GR1: Later delimiters follow the rules of the first.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

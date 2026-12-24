@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-XIII.4.6.4-3",
  "rule-digest": "3a08ac8dae77",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#GenerateCore; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentPageHeading; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentPageFooting; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentHeadingFooting; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentBody; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#RunBeforeReporting",
  "test-ref": "conformance:cases/14.9.45-SUPPRESS/l1c31_suppress_inhibits_advance_nextgroup_lc; conformance:cases/8.4.3.15-Report-counters/l1m8_counters_dummy_suppressed",
+ "notes": "§1985:XIII.4.6.4 GR3 \"When the SUPPRESS statement is executed, the report writer control system is ...\". Observed at 85: no line, no page advance, no NEXT GROUP, LINE-COUNTER unchanged. The named suite cases were run at 85 and pass. The code location is that of the linked rule (GR-14.9.45.4-3, GR-8.4.3.15.4-5).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

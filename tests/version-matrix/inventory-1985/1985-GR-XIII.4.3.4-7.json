@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-XIII.4.3.4-7",
  "rule-digest": "cbe98479c119",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Generate; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#ReportInactiveError",
  "test-ref": "conformance:cases/XIII.4.3@1985-GENERATE-STATEMENT/g85_bf37_02",
+ "notes": "§1985:XIII.4.3.4 GR7 \"GENERATE statements for a report can be executed only after an INITIATE ...\". Observed at 85: a conforming order runs; a GENERATE outside INITIATE and TERMINATE is the program error the rule describes, its result is not defined at 1985, and it runs without a message. The named suite cases were run at 85 and pass. The code location is that of the linked rule (GR-14.9.16.4-7).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

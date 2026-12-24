@@ -574,7 +574,7 @@ def batch_of(placement: Placement, rows: dict[str, dict[str, Any]], change: inve
     for rid, (folder, tid, _) in sorted(placement.placed.items()):
         ref = f"conformance:{folder}/{tid}"
         kind = change.kinds.get((rows[rid].get("next") or {}).get("kind", ""))
-        if kind is not None and kind.chained:
+        if kind is not None and kind.chained and not rows[rid].get("verdict"):
             chained.append(rid)
         elif kind is not None or rows[rid].get("verdict"):
             records.append({"rule-id": rid, "test-ref": ref})

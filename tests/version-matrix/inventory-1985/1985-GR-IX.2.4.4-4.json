@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-IX.2.4.4-4",
  "rule-digest": "aacc763f8e2f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#KeyedAccess",
  "test-ref": "conformance:cases/12.4.5-File-control/l1c12_access_mode_random_dynamic",
+ "notes": "§1985:IX.2.4.4 GR4: dynamic access: random READ, READ NEXT, START, DELETE, REWRITE mixed on one connector. The code location is that of the linked rule (GR-12.4.5.5.3-4).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

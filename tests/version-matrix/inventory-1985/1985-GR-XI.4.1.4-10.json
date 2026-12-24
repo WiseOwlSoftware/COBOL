@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-XI.4.1.4-10",
  "rule-digest": "6e9df0ca029e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitMerge; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitTransferUse; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitInputFile; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitGivingFile",
  "derivation": "docs/CONFORMANCE.md#DRV-1985-GR-XI.4.1.4-10",
+ "notes": "§1985:XI.4.1.4 GR10: \"During the execution of the output procedure, no statement may be executed manipulating the file referenced by or accessing the record area ...\" Observed at --std 85: the rule binds the program and asks no diagnosis; an OPEN of file-name-2 in the output procedure gave status 41 and the merge ended unharmed. The code location is that of the linked rule (GR-14.9.24.4-10, GR-14.9.24.4-11).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

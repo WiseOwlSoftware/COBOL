@@ -193,10 +193,10 @@ internal sealed class OoDriver(BindSession session)
             ProgramReached = programReached,
         };
         RepositoryPrototypeBinder.ResolvePrograms(data, unit: null, repository, position, session.Binders);
-        binder.ConfigureEc(session.Turn, session.DirectiveSites, cls.Name);   // methods fold the same source-ordered >>TURN state (§2023:7.3.25.4 GR6)
+        binder.ConfigureEc(session.Checking, session.DirectiveSites, cls.Name);   // methods fold the same source-ordered >>TURN state (§2023:7.3.25.4 GR6)
         // The method formals' EC-OO-ARG-OMITTED guards (§2023:14.9.23.4 GR10), before any body binds.
-        Binding.Procedure.Verbs.OmittedArgumentBinder.MarkFormals(cls.Symbol.Methods, session.Turn, session.Edition.DialectLevel);
-        Binding.Procedure.Verbs.OmittedArgumentBinder.MarkFormals(cls.Symbol.FactoryMethods, session.Turn, session.Edition.DialectLevel);
+        Binding.Procedure.Verbs.OmittedArgumentBinder.MarkFormals(cls.Symbol.Methods, session.Checking, session.Edition.DialectLevel);
+        Binding.Procedure.Verbs.OmittedArgumentBinder.MarkFormals(cls.Symbol.FactoryMethods, session.Checking, session.Edition.DialectLevel);
         cls.Bound = binder.BindMethodRoster(cls.Symbol, cls.Symbol.Methods);
 
         // The FACTORY roster binds through a SEPARATE binder over the factory forest, with the factory
@@ -211,7 +211,7 @@ internal sealed class OoDriver(BindSession session)
             ProgramReached = programReached,
         };
         RepositoryPrototypeBinder.ResolvePrograms(fdata, unit: null, repository, position, session.Binders);
-        fbinder.ConfigureEc(session.Turn, session.DirectiveSites, cls.Name);
+        fbinder.ConfigureEc(session.Checking, session.DirectiveSites, cls.Name);
         cls.FactoryBound = fbinder.BindMethodRoster(cls.Symbol, cls.Symbol.FactoryMethods);
         RecordMethodElements(data, cls.Symbol.Methods, cls.Bound);
         RecordMethodElements(fdata, cls.Symbol.FactoryMethods, cls.FactoryBound);

@@ -850,4 +850,5 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL9740](cobol9740/) | error | IMPLEMENTOR-DEFINED LIMIT. |
 | [COBOL9741](cobol9741/) | error | IMPLEMENTOR-DEFINED LIMIT. |
 | [COBOL9742](cobol9742/) | error | A repository entry was compiled with another --sign-encoding than this compilation, and both hold a signed item of… |
+| [COBOL9743](cobol9743/) | error | A limit of this compiler is passed: {0}. |
 | [COBOL9760](cobol9760/) | warning | The range of a PERFORM statement in a USE BEFORE REPORTING procedure stores into a control data item. |

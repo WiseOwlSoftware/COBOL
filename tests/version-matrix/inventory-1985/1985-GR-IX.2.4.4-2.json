@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-IX.2.4.4-2",
  "rule-digest": "fd652fc375e7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs",
  "test-ref": "conformance:cases/IX.2.4@1985-ACCESS-MODE-CLAUSE/g85_bf19_07",
+ "notes": "§1985:IX.2.4.4 GR2: sequential access returns records ascending in the key of reference, in the native sequence also under a reversed PROGRAM COLLATING SEQUENCE. The code location is that of the linked rule (GR-12.4.5.5.3-2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

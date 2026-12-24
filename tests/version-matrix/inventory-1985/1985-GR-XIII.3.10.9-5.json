@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-XIII.3.10.9-5",
  "rule-digest": "efce2665b84e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#ApplyNextGroup; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentLine; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#RunBeforeReporting; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentPageHeading; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentHeadingFooting; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentBody",
  "test-ref": "conformance:cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/g85_bf36_04",
+ "notes": "§1985:XIII.3.10.9 GR5 \"Final LINE-COUNTER setting rules: a. After the page footing report group is ...\". Observed at 85: the independent whole-report model rw.py (560 random 1985 reports, printed lines, counters after each GENERATE and USE trace compared) agrees with the program: relative report footings placed after a page footing with absolute, relative and no NEXT GROUP. The named suite cases were run at 85 and pass. The code location is that of the linked rule (GR-13.18.37.4-5, GR-13.18.37.4-2, GR-8.4.3.15.4-4, GR-8.4.3.15.4-5, GR-13.18.35.4-8).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

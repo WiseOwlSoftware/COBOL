@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VII.4.3.4-23",
  "rule-digest": "4c2378651470",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Open; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Status; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#Open; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#OpenShared; src/WiseOwl.Cobol.Lowering/Verbs/OpenCloseEmitter.cs#EmitOpen",
  "test-ref": "conformance:cases/14.9.27-OPEN/l1_open_status_updated",
+ "notes": "§1985:VII.4.3.4 GR23: OPEN sets 00, 05, 07, 30, 35, 37 and 41. The code location is that of the linked rule (GR-14.9.27.4-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

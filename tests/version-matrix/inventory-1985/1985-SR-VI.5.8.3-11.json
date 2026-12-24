@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-VI.5.8.3-11",
  "rule-digest": "50075d16c64b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/OccursKeyResolvePass.cs#OccursKeyItemFault",
  "test-ref": "conformance:cases/13.18.38-OCCURS/pb1263_occurs_key_items_admitted; conformance:cases/VI.5.8@1985-OCCURS-CLAUSE/pb9231-occurs-key-is-table-85",
+ "notes": "§1985:VI.5.8.3 SR11: \"The data item identified by data-name-2 must not contain an OCCURS clause except when data-name-2 is the subject of the entry.\" Observed at --std 85: a key with its own OCCURS refused; the table entry as its own key accepted. The row's test-ref shows the accepted half only. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (SR-13.18.38.3-6).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

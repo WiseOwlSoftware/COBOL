@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-IV.4.4.2-L2.4",
  "rule-digest": "7e78e8a386d8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitDispatchMethod",
  "test-ref": "conformance:cases/14.6.3-Explicit-and-implicit-transfers-of-control/l1_transfer_of_control_implicit; conformance:cases/14.6.3-Explicit-and-implicit-transfers-of-control/pb3511_implicit_goback_go_to_out_of_perform; conformance:cases/14.6.3-Explicit-and-implicit-transfers-of-control/pb3511_implicit_goback_two_performs_deep; conformance:cases/14.6.3-Explicit-and-implicit-transfers-of-control/pb3511_implicit_goback_perform_thru_inverted; conformance:cases/14.6.3-Explicit-and-implicit-transfers-of-control/pb3511_implicit_goback_sort_input_procedure; conformance:cases/14.6.3-Explicit-and-implicit-transfers-of-control/pb3511_implicit_goback_sort_output_procedure",
+ "notes": "§1985:IV.4.4.2 GRL2.4: \"A STOP RUN statement or EXIT PROGRAM statement that transfers control outside the COBOL program.\" Observed at --std 85: EXIT PROGRAM in a called program and STOP RUN left the program; no later statement ran. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (GR-14.6.3-p7).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

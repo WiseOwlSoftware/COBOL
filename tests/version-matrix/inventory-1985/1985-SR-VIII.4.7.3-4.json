@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-VIII.4.7.3-4",
  "rule-digest": "d8f564afd39d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindStart; src/WiseOwl.Cobol.Compiler/Binding/Model/Place.cs#DenotedItem; src/WiseOwl.Cobol.Compiler/Binding/ReferenceResolver.cs#ResolveImplCore",
  "test-ref": "conformance:cases/14.9.41-START/pb602_start_key_identity",
+ "notes": "§1985:VIII.4.7.3 SR4: \"Data-name-1, if specified, must be the data item specified in the RELATIVE KEY phrase ...\" Observed at --std 85: only the RELATIVE KEY item itself is accepted; another item, a redefinition of it and a literal are refused. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (SR-14.9.41.3-5).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.20.4-2",
  "rule-digest": "1f9429890640",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#Multiply",
  "test-ref": "conformance:cases/VI.6.20@1985-MULTIPLY-STATEMENT/g85_bf14_05",
+ "notes": "§1985:VI.6.20.4 GR2: The product is stored in each GIVING receiver.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

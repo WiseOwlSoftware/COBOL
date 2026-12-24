@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VIII.4.5.4-6",
  "rule-digest": "2f2ec5fbbc12",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/RecordArea.cs#Fit; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#ImageInto",
  "test-ref": "conformance:cases/VIII.4.5@1985-READ-STATEMENT/g85_f24_02",
+ "notes": "§1985:VIII.4.5.4 GR6: \"When the logical records of a file are described with more than one record ...\" Observed at --std 85: two record descriptions shared the area: a record written by one was read through the other; content beyond the record is undefined and not tested. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (GR-14.9.30.4-3).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

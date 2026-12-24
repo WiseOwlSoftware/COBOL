@@ -20,7 +20,7 @@ namespace WiseOwl.Cobol.Frontend.Pipeline;
 internal sealed class GroupParse(FrontendOptions options)
 {
     /// <summary>
-    /// Phase 1 — lex + parse. Each parse is the one whole-group pass (<see cref="CobolTokenStream.ParsePass"/>: fast SLL
+    /// Phase 1 — lex + parse. Each parse is the one whole-group pass (<see cref="CobolTokenStream.ParseWithinLimits"/>: fast SLL
     /// prediction first, falling back to full LL on failure) inside the §2023:8.9 gate loop. The <c>ZERO</c>→<c>ZERO_ARITH</c> token rewrite runs between lexing and parsing to avoid an
     /// exponential-prediction ambiguity. Returns the tree the parser built and whether it is the program's (no syntax
     /// error was reported); the tree of a parse that reported errors is the parser's RECOVERED one, for the

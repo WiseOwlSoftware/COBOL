@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-XIII.4.5.4-16",
  "rule-digest": "4c2378651470",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Open; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Status; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#Open; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#OpenShared; src/WiseOwl.Cobol.Lowering/Verbs/OpenCloseEmitter.cs#EmitOpen",
  "test-ref": "conformance:cases/14.9.27-OPEN/l1_open_status_updated",
+ "notes": "§1985:XIII.4.5.4 GR16 \"The execution of the OPEN statement causes the value of the I-O ...\". Observed at 85: FILE STATUS is stored by each OPEN (00, 05, 07, 35, 38, 41). The named suite cases were run at 85 and pass. The code location is that of the linked rule (GR-14.9.27.4-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

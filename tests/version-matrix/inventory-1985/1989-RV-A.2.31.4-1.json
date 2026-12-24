@@ -1,7 +1,10 @@
 {
  "rule-id": "1989-RV-A.2.31.4-1",
  "rule-digest": "1f6eb42aea64",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#Ord",
  "test-ref": "conformance:cases/A.2.31@1985-ORD-FUNCTION/g85_bf03_08",
+ "notes": "§1989:A.2.31.4 RV1 \"The returned value is the ordinal position of argument-1 in the collating sequence for ...\" Native positions, and an ALPHABET with ALSO, THRU and literals as program collating sequence: z, Q, b all 1, 0 is 12, A is 15. Link right: the linked rule has the same effect on a 1985 program.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

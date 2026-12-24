@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-VII.2.8.3-2",
  "rule-digest": "c31cb1e80b8c",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#BindFileControl",
  "test-ref": "conformance:cases/12.4.5.11-RECORD-DELIMITER/pb292_record_delimiter_witness",
+ "notes": "§1985:VII.2.8.3 SR2: the STANDARD-1 phrase needs a magnetic tape file, and no reel device is supported: the phrase is accepted and inert with warning COBOL1778; documented in docs/conformance/9.1/1985-SR-VII.2.8.3-2.md.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-IX.4.3.4-2",
  "rule-digest": "ab50bee94755",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Status",
  "test-ref": "conformance:cases/IX.4.3@1985-DELETE-STATEMENT/g85_f25_01; conformance:cases/14.9.10-DELETE/delete_removes_the_record_read",
+ "notes": "§1985:IX.4.3.4 GR2: sequential access: DELETE removes the record last read; without a preceding successful READ 43. The code location is that of the linked rule (GR-14.9.10.4-2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

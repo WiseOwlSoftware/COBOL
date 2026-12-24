@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VIII.4.3.4-3",
  "rule-digest": "68c2991e408f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#Delete",
  "test-ref": "conformance:cases/VIII.4.3@1985-DELETE-STATEMENT/g85_f23_03",
+ "notes": "§1985:VIII.4.3.4 GR3: \"For a relative file in random or dynamic access mode, the mass storage control ...\" Observed at --std 85: DELETE removed the record of the key item whatever was read last; a missing number gave the invalid key condition 23. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (GR-14.9.10.4-4).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

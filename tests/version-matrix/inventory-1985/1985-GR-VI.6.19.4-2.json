@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.19.4-2",
  "rule-digest": "ca6e88c698ce",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/SendingValueTemp.cs#Materialize",
  "test-ref": "conformance:cases/VI.6.19@1985-MOVE-STATEMENT/g85_bf05_02; conformance:cases/VI.6.19@1985-MOVE-STATEMENT/pb5767_move_corresponding_redefined_subscript_per_pair_85",
+ "notes": "§1985:VI.6.19.4 GR2: The sender's subscript is evaluated once before the first store, a receiver's just before its own store.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

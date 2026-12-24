@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.17.4-2",
  "rule-digest": "cef5ffa5e49d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InitializeBinder.cs#ExpandInitialize",
  "test-ref": "conformance:cases/VI.6.17@1985-INITIALIZE-STATEMENT/g85_bf13_05; conformance:cases/VI.6.17@1985-INITIALIZE-STATEMENT/pb5813_initialize_refmod_alphabetic",
+ "notes": "§1985:VI.6.17.4 GR2: Items of the named category receive the value under the MOVE rules, others are unchanged, also for an elementary identifier.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

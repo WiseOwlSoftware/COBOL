@@ -1528,10 +1528,11 @@ internal sealed class IlBodyEmitter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
 
     public Unit Visit(Conditional n)
     {
-        // a var pattern's test always holds (B16): the subject is stored into its designation and the true arm follows, as Roslyn drops the branch of a constant condition
-        if (n.Condition is IsPattern { Pattern: VarPattern } capture)
+        // a var pattern's test always holds (B16), and so does a chain of them: each subject is stored into its designation and the true arm follows, as Roslyn drops the branch
+        // of a constant condition
+        if (Captures(n.Condition) is { } captures)
         {
-            Capture(capture);
+            foreach (var capture in captures) Capture((IsPattern)capture);
             Emit(n.WhenTrue);
             return default;
         }
@@ -1545,6 +1546,14 @@ internal sealed class IlBodyEmitter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
         _il.MarkLabel(end);
         return default;
     }
+
+    /// <summary>The var patterns that are the whole of <paramref name="condition"/>, one or an AND of several; null for any other condition.</summary>
+    private static ImmutableArray<EmitExpr>? Captures(EmitExpr condition) => condition switch
+    {
+        IsPattern { Pattern: VarPattern } => [condition],
+        Logical { Op: LogicalOp.AndAlso } all when all.Operands.All(static o => o is IsPattern { Pattern: VarPattern }) => all.Operands,
+        _ => null,
+    };
 
     public Unit Visit(ArrayLength n)
     {

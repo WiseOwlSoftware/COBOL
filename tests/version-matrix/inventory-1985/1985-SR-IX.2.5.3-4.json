@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-IX.2.5.3-4",
  "rule-digest": "5b4203ecd68e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlKeyRules.cs#Rules",
  "test-ref": "conformance:cases/12.4.5-File-control/pb773_legal_file_control_entries_85",
+ "notes": "§1985:IX.2.5.3 SR4: \"Data-name-1 must not reference an item whose leftmost character position corresponds to the leftmost ...\" Observed at --std 85: the same first position as the prime or another alternate key is refused also through a group, REDEFINES or a second record; an overlap starting elsewhere is accepted. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (SR-12.4.5.6.3-4).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-FMT-VI.5.13.2",
  "rule-digest": "34a7eb815bfa",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4",
  "test-ref": "conformance:cases/VI.5.13@1985-SYNCHRONIZED-CLAUSE/g85_f09_02",
+ "notes": "§1985:VI.5.13.2 (general format). Observed at --std 85: SYNC and SYNCHRONIZED, bare, LEFT and RIGHT accepted; LEFT RIGHT together refused. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (FMT-13.18.55.2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-FMT-VI.5.7.2",
  "rule-digest": "7450378d05c8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Validation/LevelNumberPass.cs#OnLevelNumber",
  "test-ref": "conformance:cases/13.18.33-Level-number/pb1246_level_hierarchy_legal",
+ "notes": "§1985:VI.5.7.2 (general format). Observed at --std 85: 1, 2, 3, 03, 10, 48, 49, 77 accepted; 50 and 001 refused. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (FMT-13.18.33.2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-VI.5.10.3-7",
  "rule-digest": "ba173125837f",
- "test-ref": "conformance:cases/13.18.44-REDEFINES/pb1281_redefines_data_name_2_bare",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Cst/DataDescriptionCst.cs#RedefinesTarget; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#RedefinesDataName2; src/WiseOwl.Cobol.Compiler/Binding/Passes/ResolveRedefinesPass.cs#ResolveRedefinesPass",
+ "test-ref": "conformance:cases/13.18.44-REDEFINES/pb1281_redefines_data_name_2_bare; conformance:cases/VI.5.10@1985-REDEFINES-CLAUSE/r85-redefines-qualified",
+ "notes": "§1985:VI.5.10.3 SR7: \"Data-name-2 must not be qualified even if it is not unique since no ambiguity of reference exists in this case because of the required ...\" Observed at --std 85: a qualified data-name-2 refused; a data-name-2 that is not unique accepted and overlaid on the right one. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (SR-13.18.44.3-6).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

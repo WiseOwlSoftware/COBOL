@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-XIII.3.16.3-5",
  "rule-digest": "ba158bb2b058",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportNextGroupBinder.cs#BindNextGroupClauses",
  "test-ref": "conformance:cases/13.18.37-NEXT-GROUP/pb957-next-group-in-page-heading",
+ "notes": "§1985:XIII.3.16.3 SR5 \"The NEXT GROUP clause must not be specified in a report footing ...\". Observed at 85: refused in a report footing and a page heading. The named suite cases were run at 85 and pass. The code location is that of the linked rule (SR-13.18.37.3-4).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

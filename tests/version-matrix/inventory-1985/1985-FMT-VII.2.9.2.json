@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-FMT-VII.2.9.2",
  "rule-digest": "82a6e29e6dfd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#fileReserveClause; src/WiseOwl.Cobol.Compiler/Validation/IntegerOperandPass.cs#IntegerOperandRules.Slots",
  "test-ref": "conformance:cases/12.4.5.14-RESERVE/l1c24_reserve_clause_forms",
+ "notes": "§1985:VII.2.9.2 General format: RESERVE integer AREA/AREAS and without the noun accepted; RESERVE without an integer or with 0 refused. The code location is that of the linked rule (FMT-12.4.5.14.2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

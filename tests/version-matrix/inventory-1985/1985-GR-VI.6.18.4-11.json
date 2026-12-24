@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.18.4-11",
  "rule-digest": "92494d7b3b23",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs#Emit",
  "test-ref": "conformance:cases/VI.6.18@1985-INSPECT-STATEMENT/g85_bf16_01",
+ "notes": "§1985:VI.6.18.4 GR11: The tally starts from its previous content (5) and is not cleared.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.11.4-2",
  "rule-digest": "a0518a54b97c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#EmitDivide",
  "test-ref": "conformance:cases/VI.6.11@1985-DIVIDE-STATEMENT/g85_bf14_04",
+ "notes": "§1985:VI.6.11.4 GR2: DIVIDE INTO GIVING stores the quotient in each receiver at its own scale.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

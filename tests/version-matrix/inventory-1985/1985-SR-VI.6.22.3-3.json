@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-VI.6.22.3-3",
  "rule-digest": "18b6ac7241ab",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4",
  "test-ref": "conformance:cases/8.8.4.6-Simple-switch-status-condition/l1_search_when_condition_forms",
+ "notes": "§1985:VI.6.22.3 SR3: Any conditional expression accepted in a format 1 WHEN; a bare item rejected.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

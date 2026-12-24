@@ -1,7 +1,10 @@
 {
  "rule-id": "1989-FMT-A.2.46.2",
  "rule-digest": "e6ec40d01fbe",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindIntrinsicCore",
  "test-ref": "conformance:cases/A.2.46@1985-WHEN-COMPILED-FUNCTION/g85_f39_06",
+ "notes": "§1989:A.2.46.2 \"FUNCTION WHEN-COMPILED\" Written as printed it compiles and runs; 4 further illegal forms with WHEN-COMPILED (no list, \"()\", too many or too few arguments, wrong operands) are refused and 3 legal ones accepted. Link right: the linked rule has the same effect on a 1985 program.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

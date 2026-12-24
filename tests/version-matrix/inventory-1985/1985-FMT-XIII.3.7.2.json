@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-FMT-XIII.3.7.2",
  "rule-digest": "0d0b9edaab03",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportControlClause; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportDescriptionBinder.cs#BindReportDescriptionClauses",
  "test-ref": "conformance:cases/13.14-Report-description/pb483_control_final_first; conformance:cases/XIII.3.7@1985-CONTROL-CLAUSE/pb5774_control_index_data_item_85",
+ "notes": "§1985:XIII.3.7.2 general format. Observed at 85: every printed form accepted; CONTROL ARE, CONTROLS IS (COBOL0900), FINAL after a data-name or twice (COBOL2421) and an empty operand refused. The named suite cases were run at 85 and pass. The code location is that of the linked rule (FMT-13.18.16.2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,
