@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.24.4-4, 2014-GR-14.9.23.3-1]
       *> accept: {from: 2014}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.24.4 GR4: records with equal keys are returned in an order
       *> that "a) Follows the order of the associated input files as

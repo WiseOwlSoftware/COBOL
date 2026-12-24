@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.24.3-10, 2014-SR-14.9.23.2-10]
       *> accept: {from: 2014}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.24.3 SR10: for an indexed file-name-4 "the first
       *> specification of data-name-1 shall be associated with an ASCENDING

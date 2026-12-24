@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.24.4-3, GR-14.9.24.4-1]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.24.4 GR3: the key data items are listed "in order of
       *> decreasing significance without regard to how they are divided into

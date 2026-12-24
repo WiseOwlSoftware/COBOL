@@ -4,7 +4,6 @@
 *>    SR-14.9.40.3-11]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
 *> The variable-length arms of §2023:14.9.40.3 SR5 and SR11 and of §2023:14.9.24.3 SR3 and SR12. The records of file-name-1
 *> run from 2 to 6 characters. SR5 and SR3: the file of the USING phrase "shall describe neither records smaller than the

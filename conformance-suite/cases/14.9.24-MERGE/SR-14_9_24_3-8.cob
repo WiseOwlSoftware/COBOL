@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.24.3-8, 2014-SR-14.9.23.2-8]
       *> accept: {from: 2014}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.24.3 SR8: "The words THROUGH and THRU are equivalent."
       *> The output procedure's RETURN loop is in the second of the three

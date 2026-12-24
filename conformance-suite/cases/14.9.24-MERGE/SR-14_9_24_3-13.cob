@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.24.3-13]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.24.3 SR13: "If file-name-2 or file-name-3 references a
       *> relative or an indexed file, its access mode shall be sequential or

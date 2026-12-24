@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.24.3-11]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.24.3 SR11: "The only file-names in a MERGE statement that
       *> may be specified in the same SAME RECORD AREA clause are those

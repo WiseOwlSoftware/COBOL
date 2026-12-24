@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.24.4-13, GR-14.9.40.4-16]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:14.9.24.4 GR13 a) and §2023:14.9.40.4 GR16 a): the file of the GIVING phrase holds fixed-length records longer than
 *> file-name-1's, and its one record is a national data item or an elementary item of usage national and category numeric:

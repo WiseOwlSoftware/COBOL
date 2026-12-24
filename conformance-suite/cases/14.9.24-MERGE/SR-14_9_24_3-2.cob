@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.24.3-2, 2014-SR-14.9.23.2-2]
       *> accept: {from: 2014}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.24.3 SR2: "File-name-1 shall be described in a sort-merge
       *> file description entry in the data division." SW has an SD entry.

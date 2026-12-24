@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.4.12]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.24.3 SR1: "A MERGE statement may appear anywhere in the
       *> procedure division except in imperative-statement-1 of an
