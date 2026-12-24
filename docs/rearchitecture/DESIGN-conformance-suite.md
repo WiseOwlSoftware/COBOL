@@ -346,6 +346,14 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   that does so: EXCEPTION-LOCATION (§2002:15.25.2 RV2b.3), DISPLAY-OF (§2002:15.21.3 RV1), the LOCALE- functions (a
   locale, §2002:8.2 p5) and CONVERT (a coded character set, §2023:3.10). A user-defined function's result is refused:
   its type is its RETURNING item's (kb/Work PB7273).
+- **A read of a locale's sequence is judged by LOCALE-COMPARE.** The sequence of an alphabet that IS LOCALE is no native
+  one: it is category LC_COLLATE of the locale (§2002:14.5.6 GR4 and GR5), and FUNCTION LOCALE-COMPARE uses the same
+  category (GR7). So a relation, a SORT or MERGE or a SEARCH ALL that reads it is settled when the program compares the
+  same operands (for SORT, MERGE and SEARCH ALL the key) by LOCALE-COMPARE in the same locale, the current one or the one
+  both name; the two agree whatever the order is. Without that function the read is refused with a reason that names the
+  locale (`_judged_by_the_locale`, applied once to all reads of `ordering_issues`).
+- **The screen format of DISPLAY is not judged by its items' classes**, since its text is not compared (`result-lines`,
+  above).
 - **The lint judges only what a run can execute** (`cobol_source.reachable_procedure`, used by `display_issues`,
   `collating_issues` and `ordering_issues`). A paragraph or section is not judged when no other token of the procedure
   division names it and control cannot fall into it: the procedure before it is itself unjudged, or its last sentence
