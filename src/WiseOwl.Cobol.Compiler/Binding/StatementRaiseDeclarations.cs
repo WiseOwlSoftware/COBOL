@@ -316,6 +316,16 @@ internal static class StatementRaiseDeclarations
         new(s => s is BoundSetEntry, ["EC-PROGRAM-NOT-FOUND"]),
         // The Format-8 twin (§2023:8.4.3.12.4 GR4's locate miss and §2023:14.9.39.4 GR14's signature screen).
         new(s => s is BoundSetFunctionAddress, ["EC-FUNCTION-NOT-FOUND", "EC-FUNCTION-PTR-INVALID"]),
+        // GR14 over a function-pointer's own content, in every statement that executes a SET from one: SET itself, INITIALIZE
+        // (§2023:14.9.20.4 GR4) and an activation that allocates the parameter's record (§2023:14.2.3 GR9 and GR10).
+        new(s => s switch
+        {
+            BoundSetFunctionPointer set => set.IsScreened,
+            BoundInitialize initialize => initialize.SetsFunctionPointer,
+            BoundCallProgram call => call.Args.Any(a => a.IsSetFunctionPointer),
+            BoundInvoke invoke => invoke.Args?.Any(a => a.IsSetFunctionPointer) == true,
+            _ => false,
+        }, ["EC-FUNCTION-PTR-INVALID"]),
         // §2023:14.9.39.4 GR21 — SET LOCALE through a pointer holding no saved locale: only SET LOCALE can raise it.
         new(s => s is BoundSetLocale, ["EC-LOCALE-INVALID-PTR"]),
         new(s => s is BoundFree, ["EC-STORAGE-NOT-ALLOC"]),   // §2023:14.9.15.4 GR1c (nonfatal; Phase-4b inc 2)
