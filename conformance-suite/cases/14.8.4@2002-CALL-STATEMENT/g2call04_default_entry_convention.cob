@@ -1,9 +1,14 @@
       *>--- conformance-case
       *> id: g2call04_default_entry_convention
-      *> rules: [2002-GR-14.8.4.3-10, 2014-GR-14.9.4.3-10]
-      *> accept: [2002, 2014]
+      *> rules: [GR-14.9.4.4-10, 2002-GR-14.8.4.3-10,
+      *>     2014-GR-14.9.4.3-10]
+      *> accept: {from: 2002}
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> §2023:14.9.4.4 GR10 is the same rule in 2023. Fails if the
+      *> called program does not receive the argument or does not
+      *> return its item.
       *> §2002:14.8.4.3 GR10 -- "Control is transferred to the called
       *> program in a manner consistent with the entry convention
       *> specified for the program." No program here has an
