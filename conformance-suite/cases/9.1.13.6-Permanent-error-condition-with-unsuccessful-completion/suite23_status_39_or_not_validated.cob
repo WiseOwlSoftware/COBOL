@@ -3,7 +3,6 @@
 *> rules: [GR-9.1.13.6-7]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:9.1.13.6: "I-O status = 39. The OPEN or DELETE FILE statement is unsuccessful because a conflict has
 *> been detected between the fixed file attributes and the attributes specified for that file in the source

@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-31, A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:9.1.13.7: "I-O status = 41. An OPEN statement or a DELETE FILE statement that is attempted for a file
 *> connector in an open mode."

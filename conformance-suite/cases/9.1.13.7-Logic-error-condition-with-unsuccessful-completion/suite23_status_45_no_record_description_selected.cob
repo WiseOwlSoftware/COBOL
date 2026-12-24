@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.4.8]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:9.1.13.7: "I-O status = 45. Record identification failure. The input-output statement was unsuccessful
 *> because no record description entry was selected for processing with the FORMAT clause or the CODE-SET

@@ -3,7 +3,6 @@
       *> rules: [GR-8.8.1.3-p1]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.8.1.3: "Native arithmetic is in effect when the
       *> ARITHMETIC IS NATIVE clause is specified in the OPTIONS

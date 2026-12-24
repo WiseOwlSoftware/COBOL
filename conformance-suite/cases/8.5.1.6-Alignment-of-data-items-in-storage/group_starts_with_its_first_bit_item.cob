@@ -3,7 +3,6 @@
       *> rules: [GR-8.5.1.6.3-p5]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.5.1.6.3: "The alignment of the start of a group item
       *> and the alignment of the first item within that group, when

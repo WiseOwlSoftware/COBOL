@@ -4,7 +4,6 @@
       *>    SR-8.10-T1.20, SR-8.10-T2.25, SR-8.10-T3.16, SR-8.10-T3.24]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.10. A context-sensitive word is a keyword where the
       *> general format permits it; "otherwise it is treated as a

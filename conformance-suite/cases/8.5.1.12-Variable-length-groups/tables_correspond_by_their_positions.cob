@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.4.4]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.5.1.12.2: "Two tables correspond if at least one of
       *> them is a dynamic-capacity table and they occupy the same

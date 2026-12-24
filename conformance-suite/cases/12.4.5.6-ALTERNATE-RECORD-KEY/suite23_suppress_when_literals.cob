@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-32, A.3-35]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:12.4.5.6.3 SR7: "Literal-1 shall be an alphanumeric literal, a national literal, or a figurative constant,
 *> and shall be of the same category as data-name-1 or data-name-2. If ALL literal is specified, the literal shall be

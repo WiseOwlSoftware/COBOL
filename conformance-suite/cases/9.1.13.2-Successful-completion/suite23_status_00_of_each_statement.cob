@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-31, A.3-32, A.3-34, A.3-35]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:9.1.13.2: "I-O status = 00. The input-output statement is successfully executed and no further
 *> information is available concerning the input-output operation."

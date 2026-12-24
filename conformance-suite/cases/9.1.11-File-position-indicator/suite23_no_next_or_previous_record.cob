@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-39]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:9.1.11: the file position indicator "indicates one of the following conditions for the file connector:
 *> ... No next or previous logical record exists."

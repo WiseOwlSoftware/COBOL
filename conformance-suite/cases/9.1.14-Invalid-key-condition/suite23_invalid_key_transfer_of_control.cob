@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-31, A.3-32, A.3-35]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:9.1.14: "2) If the INVALID KEY phrase is specified in the input-output statement, any applicable
 *> exception processing statements are not executed, and control is transferred to the imperative-statement

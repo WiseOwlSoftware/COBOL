@@ -3,7 +3,6 @@
       *> rules: [SR-8.12-p2]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.12: "all of the exception-names specified in
       *> 14.6.13.1, Exception conditions, are reserved in the context

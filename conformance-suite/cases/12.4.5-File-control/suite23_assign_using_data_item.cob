@@ -3,7 +3,6 @@
 *> rules: [SR-12.4.5.2-7, GR-12.4.5.3-4]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:12.4.5.2 SR7: "Data-name-1 shall reference an alphanumeric data item and shall not be subordinate to the
 *> file description entry for file-name-1." §2023:12.4.5.3 GR4: "When the USING phrase is specified, the meaning

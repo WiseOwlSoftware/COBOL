@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.4.9]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.8.4.2.7: in a locale-based comparison "trailing spaces
       *> are truncated from the operands except that an operand

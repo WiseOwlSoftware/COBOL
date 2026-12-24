@@ -3,7 +3,6 @@
 *> rules: [SR-12.3.8.3-13]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:12.3.8.3 SR13: "If ALL is specified in the intrinsic format of the function-specifier, none of the names of the intrinsic
 *> functions may be specified as a user-defined word within the scope of this REPOSITORY paragraph."

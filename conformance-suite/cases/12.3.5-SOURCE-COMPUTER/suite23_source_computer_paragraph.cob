@@ -3,7 +3,6 @@
 *> rules: [GR-12.3.5.1-p1]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:12.3.5.1: "The SOURCE-COMPUTER paragraph provides a means of describing the computer upon which the compilation unit is
 *> to be compiled."

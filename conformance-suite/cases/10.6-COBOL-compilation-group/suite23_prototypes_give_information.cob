@@ -3,7 +3,6 @@
 *> rules: [GR-10.6.3-1]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:10.6.3 GR1: "Compilation of a program prototype definition or a function prototype definition generates
 *> information required for the external repository, as specified in 8.13, External repository."

@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-32, A.3-34]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:12.4.5.3 GR2: "The OPTIONAL phrase applies only to files opened in the input, I-O, or extend mode. Its
 *> specification is required for physical files that are not necessarily present each time the runtime element is

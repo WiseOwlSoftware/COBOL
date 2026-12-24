@@ -3,7 +3,6 @@
 *> rules: [SR-12.3.8.3-12, GR-12.3.8.4-13]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:12.3.8.3 SR12: "Intrinsic-function-name-1 shall not be specified as a user-defined word within the scope of this REPOSITORY
 *> paragraph." §2023:12.3.8.4 GR13: "Within the scope of the containing environment division, intrinsic-function-name-1 may

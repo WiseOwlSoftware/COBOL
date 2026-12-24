@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-32, A.4.7]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:12.4.5.9.4 GR7: "If the MULTIPLE phrase is specified in the LOCK ON phrase, then multiple record locking
 *> is said to have been specified and a file connector is permitted to have more than one record of a file

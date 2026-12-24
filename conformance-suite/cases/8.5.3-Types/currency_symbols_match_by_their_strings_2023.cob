@@ -3,7 +3,6 @@
       *> rules: [GR-8.5.3.1-1]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.5.3.1 exception 1: "Currency symbols match if and only
       *> if the corresponding currency strings are the same." The

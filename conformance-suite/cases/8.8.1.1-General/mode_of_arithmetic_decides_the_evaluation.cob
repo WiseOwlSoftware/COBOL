@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.3-3]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.8.1.1: "Evaluation rules for arithmetic expressions
       *> depend on the mode of arithmetic in effect." Here it is

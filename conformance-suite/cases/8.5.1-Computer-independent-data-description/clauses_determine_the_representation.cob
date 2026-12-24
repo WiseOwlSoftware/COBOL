@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.3-23]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.5.1.1: "the clauses of the data description entries
       *> determine the specific representation of the data in storage."

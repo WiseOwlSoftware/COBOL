@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.4.4, A.4.5]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.5.1.11.3: the resources of a variable-length item may
       *> be freed when "the program containing the data item is a

@@ -3,7 +3,6 @@
 *> rules: [GR-9.1.7.2-p3]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:9.1.7.2: "Two types of sequential files are recognized. In record sequential files the length of each
 *> record is determined by any information the implementor may add to the record on the physical storage medium

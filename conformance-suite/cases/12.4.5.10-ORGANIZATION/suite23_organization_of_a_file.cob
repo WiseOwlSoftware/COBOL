@@ -3,7 +3,6 @@
 *> rules: [GR-12.4.5.10.3-1]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:12.4.5.10.3 GR1: "The ORGANIZATION clause specifies the logical structure of a file. The file organization is
 *> established at the time a physical file is created and cannot subsequently be changed."

@@ -3,7 +3,6 @@
 *> rules: [GR-9.1.13.6-4]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:9.1.13.6: "I-O status = 34, A permanent error exists because of a boundary violation: a) An attempt is
 *> made to write outside the externally-defined boundaries of a physical sequential file. The implementor

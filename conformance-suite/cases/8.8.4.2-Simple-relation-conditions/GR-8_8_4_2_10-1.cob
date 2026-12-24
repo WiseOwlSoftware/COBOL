@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.4.5]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.8.4.2.10 GR1: national operands of equal length are
       *> compared character by character from the high-order end; the

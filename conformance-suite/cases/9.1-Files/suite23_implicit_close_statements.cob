@@ -3,7 +3,6 @@
 *> rules: [GR-9.1.4-p2]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:9.1.4: "A file connector is placed in an open mode by the execution of a successful OPEN statement
 *> that references the associated file-name. The OPEN statement also associates the file connector with a

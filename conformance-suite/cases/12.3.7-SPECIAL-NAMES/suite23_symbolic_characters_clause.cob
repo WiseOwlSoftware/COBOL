@@ -3,7 +3,6 @@
 *> rules: [GR-12.3.7.4-11]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:12.3.7.4 GR11: "When the SYMBOLIC CHARACTERS clause is specified: a) Symbolic-character-1 defines a figurative constant. b)
 *> When ALPHANUMERIC is specified or implied, the value of figurative constant symbolic-character-1 is the representation

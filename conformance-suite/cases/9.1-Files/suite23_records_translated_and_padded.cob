@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-15, A.3-23, A.4.8]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:9.1.1: "When a logical record is transferred to or from a physical unit, any translation required by
 *> the presence of a CODE-SET or FORMAT clause in the file description is accomplished. Padding characters

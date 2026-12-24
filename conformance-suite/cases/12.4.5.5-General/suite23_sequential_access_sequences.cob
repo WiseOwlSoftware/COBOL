@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-34]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:12.4.5.5.3 GR2: "If the access mode is sequential, records in the file are accessed in the sequence dictated
 *> by the file organization: a) For sequential files this sequence is specified by predecessor-successor record

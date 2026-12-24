@@ -3,7 +3,6 @@
 *> rules: [GR-12.4.5.8.4-1]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:12.4.5.8.4 GR1: "If the FILE STATUS clause is specified, the data item referenced by data-name-1 is updated
 *> to contain the value of the I-O status for the file connector referenced by the subject of the entry when the I-O

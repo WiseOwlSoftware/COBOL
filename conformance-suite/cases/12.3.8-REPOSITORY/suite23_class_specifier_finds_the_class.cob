@@ -3,7 +3,6 @@
 *> rules: [GR-12.3.8.4-6]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:12.3.8.4 GR6: "The compiler shall use the information specified for object-class-name-1 together with the external
 *> repository to determine the details of the class that is to be used. It is implementor-defined how the information in the

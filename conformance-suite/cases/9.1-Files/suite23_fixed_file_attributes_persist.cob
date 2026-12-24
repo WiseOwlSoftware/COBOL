@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-32]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:9.1.6: "A physical file has several attributes that apply to the file at the time it is created and
 *> cannot be changed throughout the lifetime of the file. The primary attribute is the organization of the

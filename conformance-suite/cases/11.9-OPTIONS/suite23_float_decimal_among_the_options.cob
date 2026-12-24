@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-9, A.3-10, A.3-12, A.3-13]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:11.9.2, the general format of the OPTIONS paragraph: "OPTIONS. [ arithmetic-clause ] [ default-rounded-clause ] [
 *> entry-convention-clause ] [ float-binary-clause ] [ float-decimal-clause ] [ initialize-clause ] [

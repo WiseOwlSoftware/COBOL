@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-34]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:12.4.5.11.4 GR5: "If the RECORD DELIMITER clause is not specified, the method used for determining the length
 *> of a variable-length record is specified by the implementor."

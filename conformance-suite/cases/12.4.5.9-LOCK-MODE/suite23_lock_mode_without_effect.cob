@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-32, A.3-35, A.4.7]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:12.4.5.9.4 GR3: "If a physical file is open in the sharing with no other mode, the LOCK MODE clause has no
 *> effect. Otherwise, the LOCK MODE clause has the effects described in the General rules that follow."
