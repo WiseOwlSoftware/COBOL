@@ -119,9 +119,10 @@ TWO
 ## Proven by
 
 <!-- generated:proven-by -->
-3 conformance-suite test(s) name a rule of this entry in their header:
+4 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.4.5.14-RESERVE/l1c24_reserve_clause_forms`
 - `conformance-suite/cases/12.4.5.14-RESERVE/pb643_reserve_areas_all_organizations`
+- `conformance-suite/cases/12.4.5.14-RESERVE/suite14_reserve_areas`
 - `conformance-suite/cases/VII.2.3@1985-FILE-CONTROL-ENTRY/pb7031_select_optional_words_omitted_85`
 <!-- /generated:proven-by -->

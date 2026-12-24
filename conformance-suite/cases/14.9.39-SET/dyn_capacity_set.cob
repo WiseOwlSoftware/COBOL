@@ -7,7 +7,6 @@
 *> accept: {from: 2014}
 *> requires: [A.4.4]
 *> source-format: free
-*> portable: unverified
 *>---
       *> OCCURS DYNAMIC SET Format 14 (increment 2, D9; ISO 14.9.39 GR29): the CAPACITY register is set / raised /
       *> lowered. Lowering below the FROM minimum clamps to it (8.5.1.9.4). FROM 2: INIT 2 -> TO 7 -> UP BY 2 = 9 ->

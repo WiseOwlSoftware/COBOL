@@ -70,8 +70,10 @@ public sealed class IntrinsicCitationConcordanceDriftTests
         // CONVERT is COBOL-2023's: no older edition has a rule to cite, and the message says which edition begins it
         Assert.Equal("ISO §2023:15.19.3 AR3; FUNCTION CONVERT begins in COBOL-2023 (targeting COBOL-2002)", IntrinsicCitations.Rule(e2002, "§2023:15.19.3 AR3"));
         Assert.Equal("ISO §2023:15.19.3 AR3; FUNCTION CONVERT begins in COBOL-2023 (targeting COBOL-2014)", IntrinsicCitations.Rule(e2014, "§2023:15.19.3 AR3"));
-        // TRIM is COBOL-2014's
+        // FORMATTED-DATETIME and TRIM are COBOL-2014's: below it the message cites 2014's rule, the one a reader of "begins in COBOL-2014" opens
+        Assert.Equal("ISO §2014:15.36.2 AR6; FUNCTION FORMATTED-DATETIME begins in COBOL-2014 (targeting COBOL-2002)", IntrinsicCitations.Rule(e2002, "§2023:15.40.3 AR6"));
         Assert.Contains("FUNCTION TRIM begins in COBOL-2014 (targeting COBOL-2002)", IntrinsicCitations.BareRule(e2002, "§2023:15.96.2"), StringComparison.Ordinal);
+        Assert.StartsWith("§2014:15.89.1", IntrinsicCitations.BareRule(e2002, "§2023:15.96.2"), StringComparison.Ordinal);
         Assert.StartsWith("§2014:15.89.1", IntrinsicCitations.BareRule(e2014, "§2023:15.96.2"), StringComparison.Ordinal);
         // NUMVAL-C's only-one-currency-string rule is AR3 of COBOL-2023 and AR4 of COBOL-2002 and COBOL-2014
         Assert.Equal("ISO §2002:15.55.2 AR4", IntrinsicCitations.Rule(e2002, "§2023:15.68.3 AR3"));

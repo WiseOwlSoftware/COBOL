@@ -3,6 +3,7 @@
       *> rules: [2002-RV-15.27.2-3, 2014-RV-15.29.2-3,
       *>    2014-GR-14.6.12.1-p2, 2014-RV-15.29-p1]
       *> accept: [2002, 2014]
+      *> requires: [A.3-46]
       *> source-format: fixed
       *>---
       *> §2002:15.27.2 RV3: "The names of the statements are given in

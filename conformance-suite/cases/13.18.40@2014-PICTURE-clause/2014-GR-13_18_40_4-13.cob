@@ -2,9 +2,9 @@
       *> id: 2014-GR-13_18_40_4-13
       *> rules: [2014-GR-13.18.40.4-13]
       *> accept: [2014]
+      *> portable: unverified
       *> requires: [A.4.9]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:13.18.40.4 GR13 (PICTURE clause). An output test: the
       *> program must translate and run at 2014 and DISPLAY exactly the

@@ -2,7 +2,7 @@
 *> id: 2002-GR-13_16_14_3-17
 *> rules: [2002-GR-13.16.14.3-17, 2014-GR-13.18.14.3-17, GR-13.18.14.4-17]
 *> accept: {from: 2002}
-*> requires: [A.4.2]
+*> requires: [A.4.2, A.3-46]
 *> source-format: free
 *>---
 *> §2002:13.16.14.3 GR17: "If both the LINE clause and the COLUMN clause are omitted, the following apply: a) if no

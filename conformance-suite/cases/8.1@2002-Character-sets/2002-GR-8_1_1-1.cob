@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-8_1_1-1
       *> rules: [2002-GR-8.1.1-1]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:8.1.1 GR1: "The number of bytes used in the memory of

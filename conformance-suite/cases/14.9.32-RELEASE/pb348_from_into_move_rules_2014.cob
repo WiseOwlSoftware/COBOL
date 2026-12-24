@@ -5,7 +5,6 @@
 *> accept: [2014]
 *> requires: [A.3-32, A.3-35]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 1989:2023 14.9.32.4 GR4 a), 14.9.51.4 GR5 a), 14.9.35.4 GR7 a) -- each makes a ... FROM
       *> phrase EXACTLY "MOVE identifier-1 TO record-name-1 according to the rules specified for the
@@ -33,6 +32,12 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB348P3.
        ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+*> The sequence is named, so no order rests on the native one.
+OBJECT-COMPUTER.
+    PROGRAM COLLATING SEQUENCE IS SUITE-SEQUENCE.
+SPECIAL-NAMES.
+    ALPHABET SUITE-SEQUENCE IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT F ASSIGN TO "pb348p3f.dat"

@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckOpenTapePhrase; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#OpenTapePhraseRule; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindOpen",
  "test-ref": "conformance:cases/14.8.26@2002-OPEN-STATEMENT/g2002_open_norewind_input_output; conformance:cases/14.8.26@2002-OPEN-STATEMENT/g2002_open_norewind_io_refused; conformance:cases/14.9.27-OPEN/pb317-open-norewind-extend",
- "notes": "INPUT and OUTPUT accepted; I-O and EXTEND refused COBOL1803. Widen the g2002 cases to 2014."
+ "notes": "INPUT and OUTPUT accepted; I-O and EXTEND refused COBOL1803."
 }

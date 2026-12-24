@@ -1,0 +1,3 @@
+       >>LISTING OFF
+       01 FILLER PIC X.
+       01 IN-OFF PIC X(13) VALUE "TEXT WITH OFF".

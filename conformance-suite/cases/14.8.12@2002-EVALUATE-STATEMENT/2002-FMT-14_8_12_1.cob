@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-FMT-14_8_12_1
       *> rules: [2002-FMT-14.8.12.1]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.8.12.1 (EVALUATE statement). An output test: the

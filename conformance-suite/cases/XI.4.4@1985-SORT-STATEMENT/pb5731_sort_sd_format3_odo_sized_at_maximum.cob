@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5731_sort_sd_format3_odo_sized_at_maximum
       *> rules: [1985-SR-XI.4.4.3-10, 1985-SR-XI.4.4.3-4]
-      *> accept: [85, 2002]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB5731. §1985:VII.3.8.4 GR15 sizes a format 3 record at the

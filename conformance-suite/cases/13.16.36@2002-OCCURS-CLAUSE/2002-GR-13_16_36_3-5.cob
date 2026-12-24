@@ -2,7 +2,7 @@
 *> id: 2002-GR-13_16_36_3-5
 *> rules: [2002-GR-13.16.36.3-5, 2014-GR-13.18.38.3-5, GR-13.18.38.4-5]
 *> accept: {from: 2002}
-*> requires: [A.4.2]
+*> requires: [A.4.2, A.3-46]
 *> source-format: free
 *>---
 *> §2002:13.16.36.3 GR5: "During a DISPLAY screen or an ACCEPT screen statement that references a screen item whose

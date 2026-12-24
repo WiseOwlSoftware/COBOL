@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-14_8_22_2-13
       *> rules: [2002-SR-14.8.22.2-13]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.8.22.2 SR13 (INVOKE statement). An output test: the

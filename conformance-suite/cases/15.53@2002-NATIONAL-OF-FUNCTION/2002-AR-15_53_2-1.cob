@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-AR-15_53_2-1
       *> rules: [2002-AR-15.53.2-1]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:15.53.2 AR1: "Argument-1 shall be of class alphabetic or

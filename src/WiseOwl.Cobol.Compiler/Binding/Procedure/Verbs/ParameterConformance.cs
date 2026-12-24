@@ -313,6 +313,7 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
     /// an alphanumeric group formal of no more bytes and to no elementary formal. Null when the pair conforms.</summary>
     private string? ByReferenceViolation(Place argument, DataItem formal)
     {
+        if (WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.EitherRefused(argument.Item, formal)) return null;
         if (WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.OfPlace(argument, host.OoClasses, ctx.Edition.Edition) is not { } a)
             return WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.NoDescriptionReason(argument.Item, "argument");
         if (WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.Of(formal, host.OoClasses, ctx.Edition.Edition) is not { } f)
@@ -354,6 +355,7 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
     /// delivers by that rule's MOVE, kb/Work PB7521), not a diagnostic. Null when conformant.</summary>
     internal string? ReturningConformanceViolation(DataItem activated, Place receiving, ObjectRefDescriptor? invokedWith = null)
     {
+        if (WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.EitherRefused(activated, receiving.Item)) return null;
         if (activated.Pic is { Category: PicCategory.ObjectReference } sendPic
             && receiving.DescribedItem?.Pic is { Category: PicCategory.ObjectReference } recvPic)
             return host.OoClasses is { } classes
@@ -437,7 +439,7 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
     /// <param name="invokedWith">INVOKE only: how the method is invoked (§2023:14.8.2.3.3's ACTIVE-CLASS alternatives).</param>
     internal string? ContentConformanceReason(DataItem formal, BoundCallArg arg, ObjectRefDescriptor? invokedWith = null)
     {
-        if (!ChecksConformance) return null;
+        if (!ChecksConformance || WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.EitherRefused(formal, arg.Place?.Item)) return null;
         if (formal.Pic is { Category: PicCategory.ObjectReference } formalPic
             && arg.Place?.DescribedItem?.Pic is { Category: PicCategory.ObjectReference } argumentPic)
             return WiseOwl.Cobol.Compiler.Oo.OoConformance.ObjectReferenceContentMismatch(host.OoClasses, formalPic, argumentPic,

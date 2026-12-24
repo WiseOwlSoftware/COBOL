@@ -100,9 +100,9 @@ def case_05_an_older_editions_catalog_is_counted_as_the_status_line_counts_it(ex
         refusal_beside=lambda r: (), departure_closed=lambda r: False)
     original = T.obligations.continuation
     try:
-        T.obligations.continuation = lambda edition, rows, given: lambda r: ["1985-GR-1"] if edition == "2002" else []
+        T.obligations.continuation = lambda edition, given: lambda r: ["1985-GR-1"] if edition == "2002" else []
         counted = T.build([test], inputs)["2002"]
-        T.obligations.continuation = lambda edition, rows, given: lambda r: []
+        T.obligations.continuation = lambda edition, given: lambda r: []
         without = T.build([test], inputs)["2002"]
     finally:
         T.obligations.continuation = original

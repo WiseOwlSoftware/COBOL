@@ -2,7 +2,7 @@
       *> id: 2002-AR-15_41_2-2-2
       *> rules: [2002-AR-15.41.2-2, 2014-AR-15.48.2-2]
       *> accept: [2002, 2014]
-      *> requires: [A.4.9, A.4.12]
+      *> requires: [A.3-46, A.4.9, A.4.12]
       *> source-format: fixed
       *>---
       *> §2002:15.41.2 AR2 (LOCALE-DATE function). An output test: the

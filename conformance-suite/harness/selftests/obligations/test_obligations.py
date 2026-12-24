@@ -265,6 +265,53 @@ def case_15_the_1985_edition_is_read_in_the_suites_spelling_whichever_way_it_is_
     expect.equal("a ruling pinned at 85 is implementor-only for 1985 asked for as 1985", got[0].witness, "implementor-only")
 
 
+@dataclass
+class ClearedAt(Case):
+    """A test in the suite whose record of WiseOwl fails at the editions of `fails`."""
+    fails: tuple = ()
+
+    def cleared_at(self, edition):
+        return self.in_suite and edition not in self.fails
+
+
+def case_16_a_test_of_a_continued_rule_credits_a_row_only_where_it_passes(expect):
+    """The 2014 row is credited by a test of the 2002 rule, or of the 1985 rule that one continues, that accepts 2014 and passes there;
+    a pass at the older edition alone is no witness of the newer."""
+    from types import SimpleNamespace as NS
+    credits = (T.lineage.EdgeCredit("85", "2002", {"2002-GR-1": ["1985-GR-1"]}),
+               T.lineage.EdgeCredit("2002", "2014", {f"2014-GR-{n}": [f"2002-GR-{n}"] for n in (1, 2, 3)}))
+    continues = T.continuation("2014", NS(edge_credits=credits))
+    rows = [_row(f"2014-GR-{n}") for n in (1, 2, 3, 4)]
+    cases = [ClearedAt("t85", ("1985-GR-1",), ("85", "2002", "2014"), in_suite=True),
+             ClearedAt("t-fails", ("2002-GR-2",), ("2002", "2014"), in_suite=True, fails=("2014",)),
+             ClearedAt("t-2002", ("2002-GR-3",), ("2002",), in_suite=True)]
+    got = {f.rule_id: f.witness for f in T.classify(rows, cases, diagnostics={}, determined=lambda r: False, derived=lambda r: False,
+                                                    test_refs=lambda r: [], edition="2014", continues=continues)}
+    expect.equal("a cleared test of the 1985 rule credits through both edges", got["2014-GR-1"], "suite")
+    expect.equal("a test that fails at 2014 is accepted and not cleared", got["2014-GR-2"], "accepted-uncleared")
+    expect.equal("a test placed at 2002 alone credits nothing", got["2014-GR-3"], "no-test")
+    expect.equal("a rule that continues nothing is not credited", got["2014-GR-4"], "no-test")
+    expect.equal("no edge ends at 2023: its rows continue nothing", list(T.continuation("2023", NS(edge_credits=credits))(_row("GR-1"))), [])
+
+
+def case_17_a_row_is_shown_by_a_run_only_through_a_test_the_run_passes(expect):
+    import json
+    import tempfile
+    from pathlib import Path
+    rows = [_row(f"2014-GR-{n}") for n in (1, 2, 3)]
+    cases = [Case("t-ran", ("2014-GR-1",), ("2014",), in_suite=True), Case("t-failed", ("2014-GR-2",), ("2014",), in_suite=True),
+             Case("t-not-run", ("2014-GR-1", "2014-GR-3"), ("2014",), in_suite=True)]
+    facts = T.classify(rows, cases, diagnostics={}, determined=lambda r: False, derived=lambda r: False, test_refs=lambda r: [], edition="2014")
+    with tempfile.TemporaryDirectory() as tmp:
+        (Path(tmp) / "results.json").write_text(json.dumps({"tests": [
+            {"id": "t-ran", "edition": "2014", "verdict": "PASS"}, {"id": "t-failed", "edition": "2014", "verdict": "FAIL"},
+            {"id": "t-not-run", "edition": "2002", "verdict": "PASS"}]}), encoding="utf-8")
+        passed = T.passed_in([tmp], "2014")
+    expect.equal("a pass at another edition and a failure are no pass", passed, {"t-ran"})
+    expect.equal("each cleared row no passing test witnesses, with its tests", T.unproved(facts, cases, "2014", passed),
+                 {"2014-GR-2": ["t-failed"], "2014-GR-3": ["t-not-run"]})
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))

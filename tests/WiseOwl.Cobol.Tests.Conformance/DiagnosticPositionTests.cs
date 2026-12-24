@@ -607,11 +607,44 @@ public sealed class DiagnosticPositionTests : IDisposable
         AssertPositioned(lines, "e.cob", 8, "COBOL0900");
     }
 
-    [Fact] // a diagnostic with no positioned construct stays bare — never a fabricated "line 0"
-    public void UnpositionedDiagnostic_HasNoPrefix()
+    [Fact] // no bind-stage diagnostic lacks a position: with no construct positioned it is located at the start of the text
+    public void ADiagnosticWithNoConstructPositioned_IsLocatedAtTheStartOfTheText()
     {
         var ed = new EditionContext(2023) { SourceFile = "x.cob" };
         ed.Error("COBOL0000", "about the unit as a whole");
-        Assert.Equal("error COBOL0000: about the unit as a whole", ed.Diagnostics.Single());
+        ed.Warning("COBOL0903", "about the unit as a whole");
+        Assert.All(ed.Records, r => Assert.NotNull(r.Location));
+        Assert.Equal("x.cob(1,1): error COBOL0000: about the unit as a whole", ed.Diagnostics.Single());
+        Assert.Equal("x.cob(1,1): warning COBOL0903: about the unit as a whole", ed.Warnings.Single());
+        // ... and the refusal net reads that position as no construct's.
+        Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => EditionHarness.AssertEveryDiagnosticPositioned(ed.Diagnostics, "x.cob"));
+    }
+
+    [Theory] // §2002:13.16.40.3 GR1: the PROPERTY clause makes the accessor; the source writes no SET, so no SET is reported
+    [InlineData(85, true)]
+    [InlineData(2002, false)]
+    public void TheSetOfAnImplicitPropertyAccessor_DrawsNoGateOfASetStatement(int edition, bool classIsRefused)
+    {
+        Write("prop.cob", """
+                   IDENTIFICATION DIVISION.
+                   CLASS-ID. PROPC INHERITS FROM BASE.
+                   ENVIRONMENT DIVISION.
+                   CONFIGURATION SECTION.
+                   REPOSITORY.
+                       CLASS BASE.
+                   IDENTIFICATION DIVISION.
+                   OBJECT.
+                   DATA DIVISION.
+                   WORKING-STORAGE SECTION.
+                   01 HELD OBJECT REFERENCE BASE PROPERTY.
+                   PROCEDURE DIVISION.
+                   END OBJECT.
+                   END CLASS PROPC.
+            """);
+        var (ok, lines) = Compile("prop.cob", edition, format: InitialReferenceFormat.Fixed);
+        Assert.Equal(classIsRefused, !ok);
+        if (classIsRefused) Assert.Contains(lines, d => d.Contains("the PROPERTY data-description clause requires COBOL-2002"));
+        Assert.DoesNotContain(lines, d => d.Contains("SET TO object-reference"));
+        EditionHarness.AssertEveryDiagnosticPositioned(lines, $"prop.cob at {edition}");
     }
 }

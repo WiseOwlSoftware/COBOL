@@ -2,6 +2,7 @@
 *> id: 2002-GR-14_8_3_3-5
 *> rules: [2002-GR-14.8.3.3-5, 2014-GR-14.9.3.3-5, GR-14.9.3.4-5]
 *> accept: {from: 2002}
+*> requires: [A.3-46]
 *> source-format: free
 *>---
 *> §2002:14.8.3.3 GR5: "If the specified amount of storage is not available for allocation". §2002:14.8.3.3 GR5a: "if

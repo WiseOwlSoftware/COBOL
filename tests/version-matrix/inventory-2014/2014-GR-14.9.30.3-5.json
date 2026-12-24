@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#BindIoControl; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitRelease",
  "test-ref": "conformance:cases/14.9.32-RELEASE/l1_release_from_sender_available",
- "notes": "Overlaying identifier-1 would change the sender DISPLAY lines after RELEASE FROM. §2014:14.9.30.3 GR5. Widen to 2014."
+ "notes": "Overlaying identifier-1 would change the sender DISPLAY lines after RELEASE FROM. §2014:14.9.30.3 GR5."
 }

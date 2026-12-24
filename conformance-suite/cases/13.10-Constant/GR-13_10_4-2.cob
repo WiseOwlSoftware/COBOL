@@ -3,7 +3,6 @@
       *> rules: [GR-13.10.4-2, GR-8.3.2.2.5-p1, 2014-GR-13.10.3-2]
       *> accept: {from: 2014}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.10.4 GR2 (Constant entry). An output test: the program
       *> must translate and run at 2023 and DISPLAY exactly the lines

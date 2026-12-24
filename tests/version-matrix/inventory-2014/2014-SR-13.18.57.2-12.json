@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#BindGroupType",
  "test-ref": "conformance:cases/13.18.57@2014-TYPE-clause/2014-SR-13_18_57_2-12; conformance:cases/13.16.55@2002-TYPE-CLAUSE/g2-type-page-groups-page-limit; conformance:cases/13.18.57-TYPE/pb1298-or-page-without-page-limit; conformance:cases/13.18.57-TYPE/pb7470-page-footing-without-page-limit; conformance:cases/13.18.57-TYPE/SR-13_18_57_3-12; conformance:cases/XIII.3.20@1985-TYPE-CLAUSE/pb5789-page-heading-without-page-85",
- "notes": "§2014:13.18.57.2 SR12. With no PAGE clause refused: PAGE HEADING, pb5789-page-heading-without-page-85 (to widen); PAGE FOOTING, pb7470-page-footing-without-page-limit; OR PAGE, pb1298-or-page-without-page-limit. With a page limit accepted: SR-13_18_57_3-12 and g2-type-page-groups-page-limit. A PAGE clause that states COLUMNS and no page limit refused: the placed program."
+ "notes": "§2014:13.18.57.2 SR12. With no PAGE clause refused: PAGE HEADING, pb5789-page-heading-without-page-85 ; PAGE FOOTING, pb7470-page-footing-without-page-limit; OR PAGE, pb1298-or-page-without-page-limit. With a page limit accepted: SR-13_18_57_3-12 and g2-type-page-groups-page-limit. A PAGE clause that states COLUMNS and no page limit refused: the placed program."
 }

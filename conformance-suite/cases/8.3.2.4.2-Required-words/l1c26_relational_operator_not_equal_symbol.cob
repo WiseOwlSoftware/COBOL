@@ -21,8 +21,9 @@
       *> §2023:8.7.5.1 Format 2 lists "IS <>" with IS optional.
       *> Accepted from 2014, the edition that introduced <>: the 2002
       *> text's clause 8.7.5.2 ends its abbreviation rules at <= and
-      *> the 2009 committee draft's Annex D.3 (2002->2014 changes) item
-      *> 16 adds the symbol <> (kb/Work PB3604; VCR row 7.26). The
+      *> the 2014 text adds the symbol <> (§2014:E.3 item 23: "The symbol
+      *> <> has been added as an extended relational operator"; VCR row
+      *> 7.26). The
       *> negative twin is pb1459-not-equal-operator-below-2014.
       *> A = 5 is compared with X = 3, 5, 7; each line shows the truth
       *> value at X = 3, 5, 7. <> means exactly NOT EQUAL:

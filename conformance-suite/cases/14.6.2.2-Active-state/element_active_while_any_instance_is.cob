@@ -2,7 +2,7 @@
       *> id: element_active_while_any_instance_is
       *> rules: [GR-14.6.2.2-p1]
       *> accept: {from: 2023}
-      *> requires: [A.4.12]
+      *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
       *>---
       *> ISO/IEC 1989:2023 §2023:14.6.2.2 p1 (GR-14.6.2.2-p1): "A

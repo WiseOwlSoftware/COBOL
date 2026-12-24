@@ -3,6 +3,7 @@
       *> rules: [2002-GR-14.5.12.1.5-T14.110,
       *>    2014-GR-13.18.43.3-14, 2014-GR-14.6.12.1.5-T14.121]
       *> accept: [2002, 2014]
+      *> requires: [A.3-46]
       *> source-format: fixed
       *>---
       *> §2002:14.5.12.1.5 Table 14: EC-SORT-MERGE-RELEASE | Fatal |

@@ -479,7 +479,7 @@ The grammar gives `dataReference : cobolWord dataReferenceSuffix*`, and subscrip
      and "the picture symbol determines the class" (§2023:13.18.19.4 GR1).
      Passing `pic.Length` there REJECTED LEGAL SOURCE — `01 UN PIC N DYNAMIC LENGTH VALUE
      N"SEED".` drew COBOL0898 while its alphanumeric twin compiled and ran (covered by
-     `2014/pb206_value_size_categories`).
+     `conformance:cases/13.18.63-VALUE/pb206_value_size_categories`).
   2. **The size belongs to the subject KIND, and there are THREE kinds, not two**. Those size
      sentences name an elementary item and a group item; the third subject §2023:13.18.63.3 addresses is a
      CONDITION-NAME (SR33 — "Formats 3 and 5 may be specified only when the level-number of the subject of the
@@ -1424,9 +1424,8 @@ result does not feed it — decision 20.
   FARTHEST-FROM-ZERO SIGN NEGATIVE is its magnitude negated). The whole statement folds at BIND time to one store
   per receiver: a numeric literal through the ONE MOVE path for GR32/GR36, and a bit-exact carrier write for
   GR33–GR35's infinity and NaNs, whose encodings and A.1 item 176 payload live in `IeeeSpecials`. The
-  IN-ARITHMETIC-RANGE clamp compares against `ArithmeticModes.IntermediateExtremes` — a table distinct from
-  `IntermediateExponentRange`, which is a decade BOUND for a screen and would store an unrepresentable value if
-  used here.
+  IN-ARITHMETIC-RANGE clamp compares against `ArithmeticModes.IntermediateExtremes`, the extremes of the
+  mode's intermediate data item, which the IN-ARITHMETIC-RANGE class test and RV1 of the ALGEBRAIC functions read too.
 - **ACCEPT/DISPLAY system sources** = a `CobolSystem` runtime with an INJECTABLE clock (DATE/DAY/TIME/DAY-OF-WEEK/
   YYYYMMDD/YYYYDDD; DAY-OF-WEEK remap `((int)DayOfWeek + 6) % 7 + 1` = 1=Mon..7=Sun) + console UPON SYSOUT/SYSERR.
 - **SPECIAL-NAMES implementor system-names** (§2023:12.3.7.3 SR8; A.1 items 189/190/191) = ONE table,
@@ -1956,7 +1955,7 @@ src/WiseOwl.Cobol.Runtime/                (role-based folders — DESIGN-runtime
   IO/          FileConnector.cs (abstract base: §2023:9.1.13 status machine + read-position pair) +
                SequentialConnector/RelativeConnector/IndexedConnector, FileRegistry.cs (ONE polymorphic
                registry), RecordFraming.cs (the ONE 4-byte-LE framing), CobolFile.cs (static facade →
-               RunUnit.Current.Files), FileStatusCode.cs, HostFile.cs, HostFaultClassifier.cs, IoAreaSizing.cs, Clock.cs (IClock/SystemClock),
+               RunUnit.Current.Files), FileStatusCode.cs, HostFile.cs, HostFaultClassifier.cs, WindowsFileSizeLimit.cs, IoAreaSizing.cs, Clock.cs (IClock/SystemClock),
                AcceptSource.cs, CobolSort.cs, ReportWriter.cs (CobolReport over ReportControlBreaks.cs,
                PageAdvance.cs, ReportGroupPresentation.cs, SumCounters.cs), Sharing/PhysicalFileTable.cs
   Control/     RunUnit.cs (the ONE run-unit-state owner: Programs/Exceptions/External/Modules/Switches/

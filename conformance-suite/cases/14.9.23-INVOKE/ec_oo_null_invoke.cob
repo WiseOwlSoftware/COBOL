@@ -2,7 +2,7 @@
 *> id: ec_oo_null_invoke
 *> rules: [GR-14.9.23.4-5, 2014-GR-14.9.22.3-5]
 *> accept: {from: 2014}
-*> requires: [A.4.12]
+*> requires: [A.3-46, A.4.12]
 *> source-format: free
 *>---
       *> ISO §2023:14.9.23.4 GR5: "If identifier-1 is null, the EC-OO-NULL exception condition is set to exist and

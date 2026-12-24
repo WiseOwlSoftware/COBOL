@@ -95,6 +95,7 @@ when it processes the level of the control hierarchy that the phrase names ([§1
 The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **D-RW-85** (determination): Report Writer at --std 85 — four rules the 1985 text states differently from 2002 and 2023, the GENERATE report-name rule that only the 1985 text words, and the clause-combination table
+- **D-RW-GROUP-INDICATE** (determination): Report Writer: which GENERATE is the first occasion of a GROUP INDICATE clause (2002, 2014 and 2023)
 - **DRV-1985-GR-XIII.3.14.4-2** (signed derivation): unpopulatable-antecedent
 
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
@@ -102,6 +103,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **DOC-A.3-40** (Annex A.3, processor-dependent): SOURCE phrase of RECORD KEY / ALTERNATE RECORD KEY
 - **D-FUNCTION-NOT-ACTIVATED** (determination): a function or a method in line that a condition in one of its arguments keeps from being activated ends the statement it is written in (COBOL-2002 and later)
 - **D-RW-NEXT-GROUP-SUM-SIZE-CONTROL** (determination): Report Writer: the group after a saved NEXT GROUP integer, the time EC-REPORT-SUM-SIZE is raised, and the break test of a numeric CONTROL item
+- **D-RW-OR-PAGE-REPEATED-HEADING** (determination): Report Writer: what the repeated printing of an OR PAGE control heading does besides printing its lines, and where the next group goes when the heading's NEXT GROUP clause leaves it no room (2002…
 - **D-RW-PAGE-ADVANCE-CONTROLS** (determination): Report Writer — which control values a page group sees during a control footing's page advance ([§2023:13.18.16.4 GR4](../../../../standard/2023/clause-13-18-16/#13-18-16-4-gr4) a) from 2002; [§1985:XIII.3.20.4 GR13](../../../../standard/1985/section-xiii/#xiii-3-20-4-gr13) at --std 85)
 - **SUM-CATEGORY** (documented non-support): a SUM entry's category is judged against the INTEGER numeric row of Table 16 ([§2023:13.18.54.3 SR2](../../../../standard/2023/clause-13-18-54/#13-18-54-3-sr2))
 - **A.4.11** (Annex A.4, optional module): Report Writer

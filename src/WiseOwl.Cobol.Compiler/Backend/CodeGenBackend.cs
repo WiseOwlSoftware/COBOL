@@ -104,7 +104,7 @@ public sealed record BackendArtifact(bool Success, IReadOnlyList<Diagnostic> Dia
     /// Set only on a failed artifact, and nothing was written.</summary>
     public bool Refused { get; init; }
 
-    /// <summary>The program is past a limit of this implementation that only its generated code shows (COBOL9740: more text constants than an assembly holds), which
+    /// <summary>The program is past a limit of this implementation that only its generated code shows (COBOL9740: more text constants than an assembly holds; COBOL9741: more members than a class holds), which
     /// <see cref="Diagnostics"/> reports by the catalog's descriptor. No back end compiles it, so the driver reports it as it reports every limit the binder finds
     /// (COBOL7641): the source is refused. Set only on a failed artifact.</summary>
     public bool BeyondLimit { get; init; }

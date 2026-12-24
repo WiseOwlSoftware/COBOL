@@ -1,0 +1,33 @@
+*>--- conformance-case
+*> id: pb9184-set-to-view-of-qualified-super
+*> rules: [SR-8.4.3.5.3-1, 2014-SR-8.4.2.5.2-1, 2002-SR-8.4.2.5.2-1]
+*> source-format: free
+*> portable: unverified
+*>---
+*> §2023:8.4.3.5.3 SR1 (§2014:8.4.2.5.2 SR1, §2002:8.4.2.5.2 SR1): "the predefined object references SUPER and NULL shall
+*> not be specified" as identifier-1 of an object-view, with the qualifying class-name as without it.
+IDENTIFICATION DIVISION.
+CLASS-ID. P9184C.
+OBJECT.
+PROCEDURE DIVISION.
+END OBJECT.
+END CLASS P9184C.
+IDENTIFICATION DIVISION.
+CLASS-ID. P9184D INHERITS FROM P9184C.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY.
+    CLASS P9184C.
+OBJECT.
+PROCEDURE DIVISION.
+METHOD-ID. GO-UP.
+DATA DIVISION.
+LOCAL-STORAGE SECTION.
+01 O USAGE OBJECT REFERENCE.
+PROCEDURE DIVISION.
+MAIN.
+    SET O TO P9184C OF SUPER AS UNIVERSAL
+    CONTINUE.
+END METHOD GO-UP.
+END OBJECT.
+END CLASS P9184D.

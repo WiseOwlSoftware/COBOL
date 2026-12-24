@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// (the method ABI's <c>(ref T, bool omitted)</c> pair — OO_DESIGN D6) and on the user-defined-function
 /// arm. The end-to-end run over both INVOKE spellings, trailing omission, GR1c forwarding across the method/program
 /// boundary in both directions, a universal receiver and a FUNCTION is the golden
-/// <c>2002/pb757_invoke_omitted</c>; these cases pin the arms it does not reach — the 2023 inline form, forwarding
+/// <c>conformance:cases/8.4.3.2-Function-identifier/pb757_invoke_omitted</c>; these cases pin the arms it does not reach — the 2023 inline form, forwarding
 /// through a universal receiver — and the rejections each rule owns.
 /// </summary>
 public sealed class MethodOmittedArgumentTests

@@ -3,6 +3,6 @@
  "rule-digest": "9dc8f09a9dde",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/CobolString.cs#Store; src/WiseOwl.Cobol.Lowering/Verbs/ElementaryMoveConverter.cs#Convert",
- "test-ref": "conformance:cases/14.5@2002-Execution/2002-GR-14_5_8-5; conformance:cases/14.5@2002-Execution/2002-GR-14_5_8-5-2",
+ "test-ref": "conformance:cases/14.5@2002-Execution/2002-GR-14_5_8-5; conformance:cases/14.5@2002-Execution/2002-GR-14_5_8-5-2; conformance:cases/13.18.32-JUSTIFIED/pb4537_numeric_to_justified_keeps_low_digits",
  "notes": "§2014:14.6.8.4 p1. Arms: alphanumeric and alphabetic left aligned, space filled, truncated (2002-GR-14_5_8-5 [AB   ] [ABC] [XY  ]); national fill, truncation and conversion, national-edited, alphanumeric-edited, and JUSTIFIED for alphanumeric, alphabetic and national (2002-GR-14_5_8-5-2). The zero-length sentence is a NOTE."
 }

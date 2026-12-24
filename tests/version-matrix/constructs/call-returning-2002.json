@@ -4,6 +4,7 @@
  "display": "CALL RETURNING",
  "diagnosticCode": "COBOL0884",
  "citation": "§2002:14.8.4.2 SR7; §2002:14.8.4.2 SR9; §2002:F.1 item 6; §2014:14.9.4.2 SR7; §2023:14.9.4.3 SR7; §2023:14.9.4.4 GR4",
+ "citation2002": "§2002:14.8.4.2 SR7; §2002:14.8.4.2 SR9; §2002:F.1 item 6",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0884",

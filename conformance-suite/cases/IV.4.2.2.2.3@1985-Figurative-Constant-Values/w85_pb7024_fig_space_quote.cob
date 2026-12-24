@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: w85_pb7024_fig_space_quote
       *> rules: [1985-GR-IV.4.2.2.2.3-2, 1985-GR-IV.4.2.2.2.3-5]
-      *> accept: [85, 2002]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB7024. §1985:IV.4.2.2.2.3: "[ALL] SPACE, [ALL] SPACES

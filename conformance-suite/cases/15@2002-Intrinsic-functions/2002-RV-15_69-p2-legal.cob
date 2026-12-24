@@ -2,7 +2,7 @@
       *> id: 2002-RV-15_69-p2-legal
       *> rules: [2002-RV-15.69-p2, 2014-RV-15.79-p2]
       *> accept: [2002, 2014]
-      *> requires: [A.3-25]
+      *> requires: [A.3-25, A.4.9]
       *> source-format: fixed
       *>---
       *> §2002:15.69 p2: "The function type is alphanumeric." The legal

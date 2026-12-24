@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified",
  "test-ref": "conformance:cases/15.34.3-Argument-rules/pb12-exp-alphanumeric-argument; conformance:cases/15.34-EXP/AR-15_34_3-1",
- "notes": "§2014:15.31.2 AR1. Refuse arm: alphanumeric item (the COBOL1627 citing this rule would vanish). Accept arm: numeric items (EXP1 OK, EXP2 OK; AR-15_34_3-1 header to widen)."
+ "notes": "§2014:15.31.2 AR1. Refuse arm: alphanumeric item (the COBOL1627 citing this rule would vanish). Accept arm: numeric items (EXP1 OK, EXP2 OK; AR-15_34_3-1)."
 }

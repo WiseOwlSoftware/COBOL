@@ -4,7 +4,6 @@
 *> accept: [2014]
 *> requires: [A.4.4]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB457 - a QUALIFIED reference to an OCCURS DYNAMIC CAPACITY register.
       *> ISO 13.18.38.3 SR30: "Data-name-3 shall not be defined elsewhere in the source element. If qualifiers

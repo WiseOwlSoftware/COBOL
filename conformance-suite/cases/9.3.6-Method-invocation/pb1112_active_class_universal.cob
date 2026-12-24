@@ -2,7 +2,7 @@
 *> id: pb1112_active_class_universal
 *> rules: [GR-9.3.6-L3.3, 2014-GR-9.3.6-L3.3, 2014-FMT-13.18.60.1]
 *> accept: {from: 2014}
-*> requires: [A.4.12]
+*> requires: [A.3-46, A.4.12]
 *> source-format: free
 *>---
       *> kb/Work PB1112 (universal leg) / PB480 - an ACTIVE-CLASS formal reached through a UNIVERSAL object

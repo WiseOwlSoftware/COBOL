@@ -2,6 +2,7 @@
       *> id: pb5612_merge_in_output_procedure_fatal_2002
       *> rules: [2002-GR-14.8.23.3-8, 2014-GR-14.9.23.3-8]
       *> accept: [2002, 2014]
+      *> requires: [A.3-46]
       *> source-format: fixed
       *>---
       *> §2002:14.8.23.3 GR8: "The range of the output procedure

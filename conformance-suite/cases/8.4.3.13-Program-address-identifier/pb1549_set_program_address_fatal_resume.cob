@@ -2,7 +2,7 @@
       *> id: pb1549_set_program_address_fatal_resume
       *> rules: [GR-8.4.3.13.4-4, 2014-GR-8.4.2.13.3-4]
       *> accept: [2002, 2014]
-      *> requires: [A.4.12]
+      *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
       *>---
       *> kb/Work PB1549 - a failed SET ... TO ADDRESS OF PROGRAM raises

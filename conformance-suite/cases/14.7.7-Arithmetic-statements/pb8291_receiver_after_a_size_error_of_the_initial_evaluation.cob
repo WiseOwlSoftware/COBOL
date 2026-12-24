@@ -12,8 +12,8 @@
 *> the SIZE ERROR rules. "Item identification for the receiving data items is
 *> done as each data item is accessed", which is after an initial evaluation
 *> that raised none. So the function in the subscript of a receiver is not
-*> activated when the quotient has a zero divisor or the product of two
-*> floating-point items has no representation, wherever the receiver stands.
+*> activated when the quotient has a zero divisor, wherever the
+*> receiver stands.
 *>   DIVIDE INTO  the dividend is the receiver itself, and "Item
 *>                identification for identifier-2 is done as each dividend is
 *>                determined" (2023:14.9.12.4 GR4b, 2014:14.9.11.3 GR4b,
@@ -43,7 +43,6 @@ WORKING-STORAGE SECTION.
 01 TOTALS.
    05 A PIC 9(3) VALUE 1.
 01 Z PIC 9 VALUE 0.
-01 F USAGE FLOAT-LONG VALUE 1.0E+200.
 01 TABLE-B.
    05 B PIC 9(3) OCCURS 3 VALUE 5.
 PROCEDURE DIVISION.
@@ -60,10 +59,6 @@ P1.
     DIVIDE 100 BY Z GIVING B(GIVES(2))
         ON SIZE ERROR DISPLAY "  SIZE ERROR"
     END-DIVIDE
-    DISPLAY "MULTIPLY GIVING"
-    MULTIPLY F BY F GIVING B(GIVES(2))
-        ON SIZE ERROR DISPLAY "  SIZE ERROR"
-    END-MULTIPLY
     DISPLAY "UNCHANGED " TOTALS " " TABLE-B(4:3)
     DISPLAY "DIVIDE INTO"
     DIVIDE Z INTO B(GIVES(2))

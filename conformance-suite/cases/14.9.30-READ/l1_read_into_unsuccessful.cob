@@ -3,7 +3,7 @@
       *> rules: [GR-14.9.30.4-4, GR-14.9.30.4-5, 2014-GR-14.9.29.3-4,
       *>    2014-GR-14.9.29.3-5]
       *> accept: {from: 2014}
-      *> requires: [A.4.12]
+      *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.30.4 GR5 — "If the execution of a READ statement with

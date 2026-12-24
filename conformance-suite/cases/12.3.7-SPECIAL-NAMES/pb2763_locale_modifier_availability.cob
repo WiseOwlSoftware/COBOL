@@ -4,8 +4,9 @@
 *>    GR-8.3.2.2.14-p1, 2014-DOC-A.1-108, 2014-GR-8.3.1.1.1.14-p1,
 *>    2014-GR-8.2-p11]
 *> accept: {from: 2002}
-*> requires: [A.4.9, A.4.12]
+*> requires: [A.3-46, A.4.9, A.4.12]
 *> source-format: free
+*> portable: unverified
 *>---
       *> kb/Work PB2763. ISO §2023:12.3.7.4 GR5 — "The implementor specifies the allowable external-locale-names
       *> and the allowable content of literal-4"; WiseOwl COBOL's specification is DESIGN-locale-facility

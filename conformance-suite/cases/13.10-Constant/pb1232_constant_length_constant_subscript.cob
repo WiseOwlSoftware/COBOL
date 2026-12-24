@@ -3,7 +3,6 @@
 *> rules: [SR-13.10.3-3, 2014-SR-13.10.2-3]
 *> accept: [2002, 2014]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1232 - an INTEGER constant-name as a subscript of the LENGTH OF / BYTE-LENGTH OF operand
       *> (ISO 13.10, 2002). 13.10.3 SR3: "All subscripts of data-name-1 and data-name-2 shall be literals"; SR2:
@@ -29,6 +28,12 @@
        01 K1 CONSTANT AS LENGTH OF E (KI).
        01 K2 CONSTANT AS BYTE-LENGTH OF C OF R (KI 1).
        01 K3 CONSTANT AS LENGTH OF E (KJ).
+       01  K1-E PIC X.
+       01  K2-E PIC X.
+       01  K3-E PIC X.
        PROCEDURE DIVISION.
-           DISPLAY "K1=" K1 " K2=" K2 " K3=" K3
+           MOVE K1 TO K1-E
+           MOVE K2 TO K2-E
+           MOVE K3 TO K3-E
+           DISPLAY "K1=" K1-E " K2=" K2-E " K3=" K3-E
            STOP RUN.

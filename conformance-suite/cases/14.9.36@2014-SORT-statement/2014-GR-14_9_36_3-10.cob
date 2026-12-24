@@ -2,8 +2,8 @@
       *> id: 2014-GR-14_9_36_3-10
       *> rules: [2014-GR-14.9.36.3-10, 2014-GR-14.6.12.1.5-T14.118]
       *> accept: [2014]
+      *> requires: [A.3-46]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:14.9.36.3 GR10 (SORT statement). An output test: the
       *> program must translate and run at 2014 and DISPLAY exactly the
@@ -14,6 +14,12 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. ACT.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+      *> The sequence is named, so no order rests on the native one.
+       OBJECT-COMPUTER.
+           PROGRAM COLLATING SEQUENCE IS SUITE-SEQUENCE.
+       SPECIAL-NAMES.
+           ALPHABET SUITE-SEQUENCE IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT SW ASSIGN TO "SW.TMP".

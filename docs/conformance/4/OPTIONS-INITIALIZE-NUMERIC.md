@@ -23,8 +23,8 @@ order: 10
 > the implementor" there. **§2023:11.9.10.4 GR3 (the SCREEN arm)** has no data items to reach, and it is not reached at all: the SCREEN SECTION is a §2023:4.2.7 optional facility documented as
 > unsupported in §4 below, so the
 > explicit `INITIALIZE … SCREEN …` target is REFUSED by name (COBOL1560,
-> `negative/a42-options-initialize-screen`) — it was the module's seventh source shape, parsed into an
+> `conformance:wiseowl/cases/11.9.10-INITIALIZE/a42-options-initialize-screen`) — it was the module's seventh source shape, parsed into an
 > `OptionsSections.Screen` flag that nothing read. ⛔ Only the EXPLICIT leg: GR1 makes `ALL` imply
 > LOCAL-STORAGE, SCREEN and WORKING-STORAGE and two of those three are supported, so `INITIALIZE ALL` stays
-> legal source. Pinned by `2023/pb152_options_initialize_background`,
+> legal source. Pinned by `conformance:cases/11.9.10-INITIALIZE/pb152_options_initialize_background`,
 > `_sections`, `_local_storage`, `_tier_b`, `_external`, `_figurative` and `_arm_agreement`.

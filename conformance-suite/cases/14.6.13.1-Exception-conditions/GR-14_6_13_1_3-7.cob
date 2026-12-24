@@ -3,6 +3,7 @@
       *> rules: [GR-14.6.13.1.3-7, 2014-GR-14.6.12.1.2-4,
       *>    GR-14.6.13.1.6-T13.139]
       *> accept: {from: 2014}
+      *> requires: [A.3-46]
       *> source-format: fixed
       *>---
       *> §2023:14.6.13.1.3 GR7 (Exception conditions). An output test:

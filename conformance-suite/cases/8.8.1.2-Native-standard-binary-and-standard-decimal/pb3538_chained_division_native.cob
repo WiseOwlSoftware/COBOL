@@ -4,6 +4,7 @@
       *>    2014-DOC-A.1-112]
       *> accept: {from: 85}
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> kb/Work PB3538 - the DEPTH of an arithmetic expression never
       *> changes its value, and a size error is raised only for a VALUE

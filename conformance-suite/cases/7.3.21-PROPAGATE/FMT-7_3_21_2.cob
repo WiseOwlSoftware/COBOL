@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: FMT-7_3_21_2
-      *> rules: [FMT-7.3.21.2]
-      *> accept: [2002, 2023]
+      *> rules: [FMT-7.3.21.2,
+      *>    2014-FMT-7.3.18.1]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2023:7.3.21.2 (PROPAGATE directive). An output test: the

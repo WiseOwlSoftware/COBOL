@@ -3,6 +3,7 @@
 *> rules: [2002-GR-14.8.23.3-12, 2014-GR-14.9.23.3-12,
 *>    2014-GR-14.6.12.1.5-T14.119, 2002-GR-14.5.12.1.5-T14.108]
 *> accept: [2002, 2014]
+*> requires: [A.3-46]
 *> source-format: free
 *>---
 *> kb/Work PB5612 (VCR row 7.133). §2002:14.8.23.3 GR12 (cite.py --check): "If the file is in an open mode, the EC-SORT-MERGE-FILE-OPEN exception condition is set to exist and the execution of the MERGE statement terminates".

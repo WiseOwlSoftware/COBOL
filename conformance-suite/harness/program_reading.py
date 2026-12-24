@@ -60,6 +60,7 @@ class Program:
     header_end: int
     flag_line: int | None  # the header line of the `flag` field, None for a test that is not flagged
     accept: tuple[str, ...]
+    requires: tuple[str, ...]
     in_suite: bool
     files: tuple[Declared, ...]
 
@@ -159,15 +160,15 @@ def _portability(program: Program, copies: list[cobol_text.CopyStatement], expan
     expanded = cobol.without_directives(expanded)
     # A program refused at every edition shows nothing: only an accepted one's output and words are judged.
     runs = program.accept or program.flag_line is not None
-    for issue in cobol.display_issues(expanded) if runs else ():
+    for issue in cobol.display_issues(expanded, refused=not program.accept) if runs else ():
         r.refuse(issue.source or rel, issue.line, f"portability lint: DISPLAY {issue.operand}: "
                                                   f"{issue.why} (§3.3; ISO 14.9.11.4 GR 1 makes its device "
                                                   f"form the implementor's)")
     accept = program.accept
     for issue in (cobol.usage_issues(expanded, accept) + cobol.storage_issues(expanded)
                   + cobol.collating_issues(expanded) + cobol.ordering_issues(expanded, accept)
-                  + cobol.initialization_issues(expanded) + cobol.system_name_issues(expanded, accept)
-                  + cobol.relation_of_literals_issues(expanded, accept) + (cobol.extended_letter_issues(expanded) if runs else [])):
+                  + cobol.initialization_issues(expanded) + cobol.system_name_issues(expanded, accept, program.requires)
+                  + cobol.relation_of_literals_issues(expanded, accept) + (cobol.extended_letter_issues(expanded) if runs and "A.4.6" not in program.requires else [])):
         r.refuse(issue.source or rel, issue.line, f"portability lint: {issue.operand}: {issue.why} (§3.3)")
 
 

@@ -336,7 +336,7 @@ internal readonly record struct ReceiverContext(
     /// <c>MulAtScale</c> arm of <c>Multiply</c>), the outermost quotient (<c>Divide</c>), the MAX/MIN selection
     /// (<c>IntrinsicRenderer</c>) and <see cref="FloatLanding"/> ask it; a floating-point edited receiver would otherwise see
     /// <c>COMPUTE FE = A * A</c> (A = 10^20) carried at its hint scale and wrapped to 0, and <c>1 / 3000000</c> truncated
-    /// to 3.3E-07 (golden 2023/pb1900_float_edited_resultant_scale).</summary>
+    /// to 3.3E-07 (golden conformance:cases/_unassigned/pb1900_float_edited_resultant_scale).</summary>
     public bool RoundsAtItsScale => !Receiverless && !IsFloatingPoint;
 
     /// <summary>⛔ THE ONE PREDICATE "A FINAL TRANSFER INTO THIS RESULTANT LANDS IN A BINARY64 (OR BINARY32) ITEM": the

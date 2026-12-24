@@ -5,7 +5,6 @@
       *> accept: [2014]
       *> requires: [A.4.4]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:13.18.38.4 GR15 / §2023:13.18.38.3 SR32 — the CAPACITY
       *> register holds the current capacity; SET Format 14 is the one
@@ -65,30 +64,39 @@
        01 T.
           05 T-E PIC 9(3) OCCURS DYNAMIC CAPACITY IN T-CAP
                  FROM 2 TO 9.
+       01  D-E PIC Z9.
+       01  T-E-E1 PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN.
            MOVE 123 TO T-E (1).
            MOVE T-CAP TO D.
-           DISPLAY "CAP0=" D.
+           MOVE D TO D-E
+           DISPLAY "CAP0=" D-E.
            MOVE 7 TO T-E (4).
            MOVE T-CAP TO D.
-           DISPLAY "CAP1=" D.
+           MOVE D TO D-E
+           DISPLAY "CAP1=" D-E.
            SET T-CAP TO 6.
            MOVE T-CAP TO D.
-           DISPLAY "CAP2=" D.
+           MOVE D TO D-E
+           DISPLAY "CAP2=" D-E.
            SET T-CAP UP BY 2.
            MOVE T-CAP TO D.
-           DISPLAY "CAP3=" D.
+           MOVE D TO D-E
+           DISPLAY "CAP3=" D-E.
            SET T-CAP DOWN BY 5.
            MOVE T-CAP TO D.
-           DISPLAY "CAP4=" D.
+           MOVE D TO D-E
+           DISPLAY "CAP4=" D-E.
            SET T-CAP TO W + 1.
            MOVE T-CAP TO D.
-           DISPLAY "CAP5=" D.
+           MOVE D TO D-E
+           DISPLAY "CAP5=" D-E.
            IF T-CAP = 5
                DISPLAY "EQ5"
            ELSE
                DISPLAY "NE5"
            END-IF.
-           DISPLAY "E1=" T-E (1).
+           MOVE T-E (1) TO T-E-E1
+           DISPLAY "E1=" T-E-E1.
            STOP RUN.

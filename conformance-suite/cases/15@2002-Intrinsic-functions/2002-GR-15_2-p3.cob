@@ -2,7 +2,7 @@
       *> id: 2002-GR-15_2-p3
       *> rules: [2002-GR-15.2-p3, 2014-GR-15.3-p5]
       *> accept: [2002, 2014]
-      *> requires: [A.4.12]
+      *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
       *>---
       *> §2002:15.2 p3 (Intrinsic functions). An output test: the

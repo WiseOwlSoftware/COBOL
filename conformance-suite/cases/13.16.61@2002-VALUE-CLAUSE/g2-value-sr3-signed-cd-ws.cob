@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2-value-sr3-signed-cd-ws
       *> rules: [2002-SR-13.16.61.2-3]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> Derived from g2-value-sr3-signed-cd: its entries and

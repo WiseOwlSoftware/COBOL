@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Editions/ReservedWords.cs#ReservedWordSet.RejectsAt; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#FlagReservedUserWord",
  "test-ref": "conformance:cases/8.3.1@2002-Character-strings/2002-SR-8_3_1_1-2; conformance:cases/8.3.2-COBOL-words/pb656_directive_words_as_user_words; conformance:cases/8.3.1@2002-Character-strings/2002-SR-8_3_1_1-1",
- "notes": "Arms: directive words usable as user words (CHECKING, LISTING) and as system-names (pb656 SOURCE-COMPUTER. DEFINE, ran at 2014 and matched); a directive word that is also reserved (MOVE) is refused. The 2014 words FLAG-85 and DE-EDITING are accepted (drafts/same-005/sr2-2014-dirwords.cob). Widen the 2002 cases and pb656 to 2014."
+ "notes": "Arms: directive words usable as user words (CHECKING, LISTING) and as system-names (pb656 SOURCE-COMPUTER. DEFINE, ran at 2014 and matched); a directive word that is also reserved (MOVE) is refused. The 2014 words FLAG-85 and DE-EDITING are accepted (drafts/same-005/sr2-2014-dirwords.cob)."
 }

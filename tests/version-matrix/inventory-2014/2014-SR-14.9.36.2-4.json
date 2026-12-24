@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#BindSort",
  "test-ref": "conformance:cases/14.9.40-SORT/l1c29-sort-file-not-sd; conformance:cases/14.9.40-SORT/SR-14_9_40_3-4",
- "notes": "Arms: an FD file as file-name-1 is refused (the not-sd refusal would compile if broken); an SD is accepted (SR-14_9_40_3-4 output). Widen to 2014: SR-14_9_40_3-4."
+ "notes": "Arms: an FD file as file-name-1 is refused (the not-sd refusal would compile if broken); an SD is accepted (SR-14_9_40_3-4 output)."
 }

@@ -2,9 +2,8 @@
 *> id: pb1042_dyn_table_agreement
 *> rules: [GR-14.6.13.2-6, 2014-GR-14.6.12.2-6]
 *> accept: [2014]
-*> requires: [A.4.4, A.4.12]
+*> requires: [A.3-46, A.4.4, A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1042 - ISO 14.6.13.2 rule 6: "When the internal format of a dynamic-capacity
       *> table, as defined by the implementor, is not correctly formed or does not agree with the
@@ -23,13 +22,15 @@
        01 PB1042XG EXTERNAL.
           05 GH PIC X(2).
           05 GT PIC X(2) OCCURS DYNAMIC CAPACITY IN GC.
+       01  GC-E PIC Z9.
        PROCEDURE DIVISION.
            MOVE "AB" TO GT(1)
            MOVE "CD" TO GT(2)
            CALL "PB1042GB"
            CALL "PB1042GC"
            CALL "PB1042GD"
-           DISPLAY "MAIN-AFTER " GC
+           MOVE GC TO GC-E
+           DISPLAY "MAIN-AFTER " GC-E
            STOP RUN.
        END PROGRAM PB1042GA.
        IDENTIFICATION DIVISION.

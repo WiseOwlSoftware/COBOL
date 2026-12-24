@@ -3,7 +3,6 @@
       *> rules: [2014-SR-8.3.1.2.3.2-1]
       *> accept: [2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:8.3.1.2.3.2 SR1 (Boolean literals). An output test: the
       *> program must translate and run at 2014 and DISPLAY exactly the
@@ -154,5 +153,9 @@
       -    "111111111111111111111111111111111111111111111111111111111111
       -    "1111111111111111111111111111111111111"
            TO W
-           DISPLAY "[" W(8191:1) "]"
+           IF W(8191:1) = B"1"
+               DISPLAY "[1]"
+           ELSE
+               DISPLAY "?"
+           END-IF
            STOP RUN.

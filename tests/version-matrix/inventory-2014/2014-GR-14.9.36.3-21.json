@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#SortBindTable",
  "test-ref": "conformance:cases/13.18.38-OCCURS/pb846_sort_table_occurs_keys",
- "notes": "KEY omitted: the S and M lines of pb846 follow the table KEY phrase (single key; descending major, ascending minor). Widen to 2014: pb846_sort_table_occurs_keys."
+ "notes": "KEY omitted: the S and M lines of pb846 follow the table KEY phrase (single key; descending major, ascending minor)."
 }

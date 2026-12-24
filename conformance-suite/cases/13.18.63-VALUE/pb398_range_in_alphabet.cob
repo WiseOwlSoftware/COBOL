@@ -1,8 +1,8 @@
 *>--- conformance-case
 *> id: pb398_range_in_alphabet
 *> rules: [GR-13.18.63.4-18, GR-14.7.8-2, SR-14.9.13.3-3,
-*>    GR-14.9.13.4-2, GR-14.9.13.4-4,
-*>    2014-GR-14.7.7-2, 2014-GR-14.9.12.3-2]
+*>    GR-14.9.13.4-2, GR-14.9.13.4-4, 2014-GR-14.7.7-2,
+*>    2014-GR-14.9.12.3-2]
 *> accept: [2002, 2014]
 *> source-format: free
 *>---
@@ -10,8 +10,8 @@
       *> clauses the phrase is printed in - EVALUATE's selection object and the VALUE clause's condition-name
       *> list (13.18.63.2 formats 3 and 5) - because 14.7.8 opens by governing them in one sentence: "This
       *> specification applies to THROUGH phrases specified in the VALUE clause and the EVALUATE statement."
-      *> 14.7.8 GR2: with no phrase "the collating sequence is defined by the implementor", so
-      *> every range here has the phrase; "when the IN alphabet-name phrase is specified, the
+      *> 14.7.8 GR2: with no phrase "the collating sequence is defined by the implementor" (this compiler's
+      *> default is the PROGRAM COLLATING SEQUENCE); "when the IN alphabet-name phrase is specified, the
       *> collating sequence used for range evaluation is the collating sequence defined by that alphabet".
       *> kb/Work PB398: the EVALUATE phrase had NO GRAMMAR (a raw parse error) and the VALUE clause's twin was
       *> PARSED AND DROPPED - a silent wrong answer.
@@ -21,8 +21,8 @@
       *> position(M)=13 and position(C)=23. WS-C holds "C". AL is also the PROGRAM COLLATING SEQUENCE, which is
       *> what makes each line a DISCRIMINATOR rather than a coincidence:
       *>   A  `"M" THRU "A" IN AL`   -> 13 <= 23 <= 25                      -> true   -> IN
-      *>   B  `"A" THRU "M" IN NAT-A` - NAT-A IS STANDARD-1, whose sequence is the order of ISO/IEC 646 (12.3.7.4 GR7 c),
-      *>      so rule 2 puts this range under that order even though the PCS is AL:
+      *>   B  `"A" THRU "M" IN NAT-A` - NAT-A IS STANDARD-1, whose sequence is the native one (12.3.7.4 GR7 c),
+      *>      so rule 2 puts this range under NATIVE order even though the PCS is AL:
       *>      'A'(x41) <= 'C'(x43) <= 'M'(x4D)                              -> true   -> IN
       *>   D  the VALUE-clause twin, `88 ... VALUE "M" THRU "A" IN AL`      -> true   -> IN
       *>   F  a SINGLETON value in a clause that also names an alphabet is NOT governed by it - 14.7.8 is the
@@ -34,6 +34,8 @@
       *>      shall reference an alphabet that defines a national collating sequence"): under
       *>      ALPHABET NREV FOR NATIONAL IS N"CBA", position(C)=0 < position(B)=1 < position(A)=2, so the range
       *>      N"C" THRU N"A" contains N"B"                                  -> true   -> IN
+      *> Every range names its alphabet: without the phrase the sequence is the implementor's, which
+      *> the WiseOwl test pb398_range_without_alphabet shows.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB398INALPH.
        ENVIRONMENT DIVISION.

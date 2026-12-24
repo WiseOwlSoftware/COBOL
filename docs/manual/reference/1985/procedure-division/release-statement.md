@@ -175,8 +175,9 @@ LAST RELEASED: BRAVO
 ## Proven by
 
 <!-- generated:proven-by -->
-23 conformance-suite test(s) name a rule of this entry in their header:
+24 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/14.9.32-RELEASE/suite14_release_from_converts`
 - `conformance-suite/cases/XI.4.2@1985-RELEASE-STATEMENT/1985-FMT-XI_4_2_2`
 - `conformance-suite/cases/XI.4.2@1985-RELEASE-STATEMENT/1985-GR-XI_4_2_4-3`
 - `conformance-suite/cases/XI.4.2@1985-RELEASE-STATEMENT/1985-SR-XI_4_2_3-3`

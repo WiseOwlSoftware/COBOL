@@ -1285,7 +1285,16 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     public string Write(string image, int length, Func<LinagePage>? page, RecordExtents? extents = null, bool nationalRecord = false)
     {
         try { return RecordProcessed(WriteRecord(image, length, page, extents, nationalRecord)); }
-        catch (IOException refused) { return Status = HostFaultClassifier.WriteStatus(refused); }   // '34' / '30'
+        catch (IOException refused) { return Status = StatusOfRefusedWrite(refused); }   // '34' / '30'
+    }
+
+    /// <summary>The I-O status of a write the host refused with <paramref name="refused"/> (<see cref="HostFaultClassifier.WriteStatus(IOException)"/>). The writer hands the host at most one
+    /// input-output area at a time, and the position of a refused one stays where it began, so the write ended within an area of it. A REWRITE replaces bytes inside the file and has no
+    /// writer: it can reach no size limit.</summary>
+    private string StatusOfRefusedWrite(IOException refused)
+    {
+        if (_writer is null || HostFile.FileOf(_writer.BaseStream) is not { CanSeek: true } file) return HostFaultClassifier.WriteStatus(refused);
+        return HostFaultClassifier.WriteStatus(refused, new RefusedWrite(file.SafeFileHandle, file.Position + IoAreaSizing.InputOutputAreaBuffer(InputOutputAreas)));
     }
 
     /// <summary>⛔ THE WRITE-SIDE MEDIUM BOUNDARY'S ONE CATCH SHAPE, written at each of the three
@@ -1434,7 +1443,7 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
         RecordExtents? extents = null)
     {
         try { return RecordProcessed(WriteAdvancingRecord(image, length, lines, before, page, nationalRecord, extents)); }
-        catch (IOException refused) { return Status = HostFaultClassifier.WriteStatus(refused); }   // '34' / '30' — see Write
+        catch (IOException refused) { return Status = StatusOfRefusedWrite(refused); }   // '34' / '30' — see Write
     }
 
     /// <summary>The body of <see cref="WriteAdvancing"/>, inside its medium-boundary catch — and the one
@@ -1795,7 +1804,7 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     public string Rewrite(string image, int length = -1, RecordExtents? extents = null, bool nationalRecord = false)
     {
         try { return RecordProcessed(RewriteRecord(image, length, extents, nationalRecord)); }
-        catch (IOException refused) { return Status = HostFaultClassifier.WriteStatus(refused); }   // '34' / '30' — see Write
+        catch (IOException refused) { return Status = StatusOfRefusedWrite(refused); }   // '34' / '30' — see Write
     }
 
     /// <summary>The body of <see cref="Rewrite"/>, inside its medium-boundary catch: the all-organization

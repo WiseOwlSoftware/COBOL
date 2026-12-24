@@ -4,7 +4,6 @@
       *> accept: [2014]
       *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:8.4.2.14.3 GR1 (LINAGE-COUNTER). An output test: the
       *> program must translate and run at 2014 and DISPLAY exactly the

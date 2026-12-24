@@ -2,7 +2,7 @@
 *> id: pb5605-fd-second-record-odo-bound-2023
 *> rules: [GR-13.18.38.4-7]
 *> accept: {from: 2023}
-*> requires: [A.4.12]
+*> requires: [A.3-46, A.4.12]
 *> source-format: free
 *>---
       *> kb/Work PB5605 - EC-BOUND-ODO AT A REFERENCE THROUGH THE SECOND RECORD OF AN FD.

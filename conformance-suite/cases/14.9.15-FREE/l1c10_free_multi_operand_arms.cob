@@ -4,6 +4,7 @@
       *>    2002-GR-14.8.14.3-1, 2014-GR-14.9.14.3-1,
       *>    2014-GR-14.9.14.3-2]
       *> accept: [2002, 2014]
+      *> requires: [A.3-46]
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.15 FREE — format, GR1 a) b) c) and GR2 order/resume

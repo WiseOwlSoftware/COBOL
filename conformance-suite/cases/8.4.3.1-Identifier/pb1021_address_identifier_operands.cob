@@ -4,7 +4,6 @@
 *>    2014-SR-14.9.22.2-19, 2014-SR-14.9.22.2-9]
 *> accept: [2014]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1021 - an ADDRESS-IDENTIFIER as a relation operand and
       *> as an INVOKE argument (the twins of PB239's CALL argument).

@@ -3,6 +3,6 @@
  "rule-digest": "cc7dc943f869",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/CobolString.cs#Store; src/WiseOwl.Cobol.Lowering/Verbs/AlphanumericMove.cs#Fit; src/WiseOwl.Cobol.Lowering/Verbs/ElementaryMoveConverter.cs#CharacterStore",
- "test-ref": "conformance:cases/13.18.32-JUSTIFIED/l1c16_justified_omitted_national_boolean; conformance:cases/13.18.32-JUSTIFIED/l1c16_justified_spellings",
+ "test-ref": "conformance:cases/13.18.32-JUSTIFIED/l1c16_justified_omitted_national_boolean; conformance:cases/13.18.32-JUSTIFIED/l1c16_justified_spellings; conformance:cases/13.18.32-JUSTIFIED/pb4537_numeric_to_justified_keeps_low_digits",
  "notes": "Leftmost positions truncated (§2014:13.18.32.3 GR1): character, national NJ [CDEF] and alphanumeric [CDEFG]; boolean, BJ [1101]; right truncation would change each line."
 }

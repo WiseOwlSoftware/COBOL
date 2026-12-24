@@ -2,8 +2,9 @@
       *> id: pb7910_missing_locale_key_sequence_open
       *> rules: [GR-8.2.1-p11, GR-12.4.5.7.4-1, GR-14.9.27.4-25]
       *> accept: {from: 2002}
-      *> requires: [A.3-41, A.4.9, A.4.12]
+      *> requires: [A.3-41, A.3-46, A.4.9, A.4.12]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> §2023:8.2.1 (§2002:8.2, §2014:8.2, the same words): "If the
       *> locale is not found during an operation requiring a locale,

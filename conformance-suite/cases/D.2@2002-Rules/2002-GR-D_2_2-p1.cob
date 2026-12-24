@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-D_2_2-p1
       *> rules: [2002-GR-D.2.2-p1]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:D.2.2 p1 (?). An output test: the program must translate

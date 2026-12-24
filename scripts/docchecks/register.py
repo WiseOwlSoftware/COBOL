@@ -12,6 +12,7 @@ depend on it and a change to the prose around it does not.
 """
 from __future__ import annotations
 
+import importlib.util
 import json
 import re
 from pathlib import Path
@@ -25,6 +26,10 @@ from conformance_source import Conformance  # noqa: E402
 
 EXTRACT_PATH = schema.REGISTER_EXTRACT_REL
 PROFILE_PATH = "conformance-suite/profiles/wiseowl.json"
+#: The one name of each element of 2002's B.3 and 2014's A.3 and A.4: its 2023 name, or its construct row (`older_names`).
+ELEMENTS_PATH = "conformance-suite/harness/requires.py"
+#: The registers of those lists: §11, §13 and §14 (§10 and §12 are the implementor-defined elements).
+ELEMENT_ANNEXES = tuple(a for a in conformance_source.OLDER_ANNEXES if a.shares != conformance_source.A1_SECTION)
 EDITIONS = ["85", "2002", "2014", "2023"]
 CODE = re.compile(r"COBOL[0-9]{4}")
 #: An unresolved citation: a clause path whose last component is the literal `x` standing in for the part nobody derived.
@@ -282,9 +287,49 @@ def readme_matches_registers(conformance: Conformance, readme: str) -> list[str]
                        for p in readme_disagreements(status, a3, a4)]
 
 
-# ── the conformance suite's profile against §2 and §5 (ConformanceSuiteProfileDriftTests) ─────────────────────────
+# ── the conformance suite's older elements and its profile against the registers (ConformanceSuiteProfileDriftTests) ──
 
-def profile_disagreements(conformance: Conformance, profile: dict) -> list[str]:
+def older_elements(conformance: Conformance) -> list[tuple[str, str, conformance_source.AnnexRow]]:
+    """Each row of §11, §13 and §14 that is an element's, as `(edition, element, row)`: `B.3-9`, `A.3-6`, and for a row of a
+    module's list the module, `A.4.2`. A paragraph of A.4 itself is no element."""
+    out: list[tuple[str, str, conformance_source.AnnexRow]] = []
+    for annex in ELEMENT_ANNEXES:
+        for row in conformance.annex_rows(annex):
+            element = row.key[len(f"{annex.edition}-DOC-"):]
+            if annex.shares == conformance_source.A4_SECTION:
+                element, _, _ = element.partition("-")
+            if element != annex.annex:
+                out.append((str(annex.edition), element, row))
+    return out
+
+
+def older_table(root: Path) -> dict[str, dict[str, str]]:
+    """`requires.older_names` of the tree at `root`, for 2002 and 2014."""
+    spec = importlib.util.spec_from_file_location("suite_requires", root / ELEMENTS_PATH)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return {edition: module.older_names(edition) for edition in module.OLDER_ONLY}
+
+
+def element_disagreements(conformance: Conformance, table: dict) -> list[str]:
+    """The names `requires.py` gives (`table`: edition -> its item -> the name) held to the registers: an older row that shares a
+    2023 row is the element the table says it is."""
+    findings: list[str] = []
+    rows = older_elements(conformance)
+    need(findings, bool(rows), f"{conformance_source.PATH_REL} §11, §13 and §14 have no row; the scanner is broken")
+    for edition, element, row in rows:
+        shared = {k.removeprefix("DOC-") for k in row.shared_keys()}
+        same = table.get(edition, {}).get(element)
+        if element not in table.get(edition, {}):
+            findings.append(f"{ELEMENTS_PATH} has no name for {edition} {element} ({conformance_source.PATH_REL} row {row.key})")
+        elif shared and shared != {same}:
+            findings.append(f"{ELEMENTS_PATH} says {edition}'s {element} is {same}; "
+                            f"{conformance_source.PATH_REL} row {row.key} shares {', '.join(sorted(shared))}")
+    return findings
+
+
+def profile_disagreements(conformance: Conformance, profile: dict, table: dict) -> list[str]:
     a3, a4 = a3_rows(conformance), a4_rows(conformance)
     findings: list[str] = []
     need(findings, len(a3) >= 40, f"{conformance_source.PATH_REL} §2 parsed to {len(a3)} row(s); the scanner is broken")
@@ -294,11 +339,20 @@ def profile_disagreements(conformance: Conformance, profile: dict) -> list[str]:
          "too few claiming or declining §2 rows: the disposition reading is broken")
     want_modules = {r["clause"] for r in a4 if claims_support(r["disposition"])}
     want_elements = {f"A.3-{r['item']}" for r in a3 if claims_support(r["disposition"])}
+    rows_of = {}                                                # an element 2023 does not list is claimed by its construct row
+    for edition, element, row in older_elements(conformance):
+        if not (name := table.get(edition, {}).get(element, "A.")).startswith("A."):
+            rows_of.setdefault(name, []).append((f"{edition}-{element}", claims_support(row.determination)))
     modules, elements = set(profile["modules"]), set(profile["elements"])
     findings += [f"§5 claims {m}; the profile's modules do not" for m in sorted(want_modules - modules)]
     findings += [f"the profile claims {m}, which §5 does not claim" for m in sorted(modules - want_modules)]
     findings += [f"§2 claims {e}; the profile's elements do not" for e in sorted(want_elements - elements)]
     findings += [f"the profile claims {e}, which §2 does not claim" for e in sorted(elements - want_elements)]
+    for name, held in sorted(rows_of.items()):
+        for item, claimed in held:
+            if claimed != (name in profile["constructs"]):
+                findings.append(f"§11 or §14 {'claims' if claimed else 'does not claim'} {item}; the profile's constructs "
+                                f"{'do not have' if claimed else 'have'} its row {name}")
     if profile["editions"] != EDITIONS:
         findings.append(f"the profile supports {profile['editions']}, not every edition {EDITIONS}")
     return [f"{PROFILE_PATH} disagrees with {conformance_source.PATH_REL} §2/§5 (the registers are the authority): {f}"
@@ -317,7 +371,11 @@ def _readme(root: Path) -> list[str]:
 
 
 def _profile(root: Path) -> list[str]:
-    return profile_disagreements(conformance_source.load(root), json.loads(common.text(root, PROFILE_PATH)))
+    return profile_disagreements(conformance_source.load(root), json.loads(common.text(root, PROFILE_PATH)), older_table(root))
+
+
+def _elements(root: Path) -> list[str]:
+    return element_disagreements(conformance_source.load(root), older_table(root))
 
 
 def _shape(root: Path) -> list[str]:
@@ -332,7 +390,8 @@ CHECKS = (
           "share only rows of §7, §2 and §5)",
           _older_annexes),
     Check("README STATUS against §2/§5", _readme),
-    Check("CONFORMANCE SUITE PROFILE against §2/§5", _profile),
+    Check("CONFORMANCE SUITE PROFILE against §2/§5, and §11 and §14 for an element 2023 does not list", _profile),
+    Check("CONFORMANCE SUITE OLDER ELEMENTS (harness/requires.py) against the rows §11, §13 and §14 share", _elements),
     Check("CONFORMANCE REGISTER EXTRACT is fresh", register_extract_fresh),
     Check("CONFORMANCE REGISTER EXTRACT lead covers every schema determination-prefix", lead_covers_schema_prefixes),
 )
@@ -361,6 +420,8 @@ _B1_TEXT = ("## 2. Annex A.3\n| A.3 item | E | § | D | N |\n|---|---|---|---|--
             "| 2002-DOC-B.1-2 | **Two (b)**, §2002:B.1 item 2 (x) | — | own | — |\n\n"
             "## 11. Annex B.3 of 2002\n| B.3 item | Element | Shares | D | P |\n|---|---|---|---|---|\n"
             "| 2002-DOC-B.3-12 | §2002:B.3 item 12: x | `DOC-A.3-28` | **Shared with A.3 item 28** (§2). | — |\n")
+_OWN_TEXT = ("## 11. Annex B.3 of 2002\n| B.3 item | Element | Shares | D | P |\n|---|---|---|---|---|\n"
+             "| 2002-DOC-B.3-9 | §2002:B.3 item 9: x | — | CELL | — |\n")
 _B1_CATALOG = [{"id": "2002-DOC-B.1-1", "kind": "DOC", "section": "B.1", "subject": "One (a)"},
                {"id": "2002-DOC-B.1-2", "kind": "DOC", "section": "B.1", "subject": "Two (b)"},
                {"id": "2002-DOC-B.3-12", "kind": "DOC", "section": "B.3", "subject": "?"}]
@@ -376,7 +437,7 @@ def self_test() -> list[str]:
     twice = text.replace("| DOC-A.3-28 | element 28 |", "| DOC-A.3-29 | element 28 |")
     declined = text.replace("| DOC-A.3-3 | element 3 | 13.18.3 | **Claimed** |", "| DOC-A.3-3 | element 3 | 13.18.3 | Not claimed |")
     readme = "## Status\nA.3 items 3; A.4.1.\n## Next\n"
-    profile = {"editions": EDITIONS, "modules": ["A.4.2"], "elements": [f"A.3-{n}" for n in range(1, 47)]}
+    profile = {"editions": EDITIONS, "modules": ["A.4.2"], "elements": [f"A.3-{n}" for n in range(1, 47)], "constructs": {}}
     return common.self_test_arms([
         ("§2 parses 46 rows", len(rows), 46),
         ("§2 stops at the next heading (the §5 rows are not §2 rows)", len(a3_rows(conformance_source.parse(text + "| DOC-A.3-99 | x | y | z | w |\n"))), 46),
@@ -400,12 +461,24 @@ def self_test() -> list[str]:
          len(readme_disagreements(readme_status("## Status\n## Next\n"), a3_rows(conformance_source.parse(declined)), a4_rows(reg))), 2),
         ("a claimed row the README names is a finding",
          len(readme_disagreements(readme_status("## Status\nA.3 items 3 and 5.\n"), a3_rows(conformance_source.parse(declined)), a4_rows(reg))), 2),
-        ("the profile equal to the claims agrees", [f for f in profile_disagreements(reg, profile) if "parsed" not in f
+        ("the profile equal to the claims agrees", [f for f in profile_disagreements(reg, profile, {}) if "parsed" not in f
                                                     and "too few" not in f], []),
         ("a profile claiming a declined module is a finding",
-         any("which §5 does not claim" in f for f in profile_disagreements(reg, {**profile, "modules": ["A.4.1", "A.4.2"]})), True),
+         any("which §5 does not claim" in f for f in profile_disagreements(reg, {**profile, "modules": ["A.4.1", "A.4.2"]}, {})), True),
         ("a profile that drops an edition is a finding",
-         any("not every edition" in f for f in profile_disagreements(reg, {**profile, "editions": ["2023"]})), True),
+         any("not every edition" in f for f in profile_disagreements(reg, {**profile, "editions": ["2023"]}, {})), True),
+        ("an older element 2023 does not list is claimed by its construct row, and only when its row claims it",
+         [[f.partition("): ")[2] for f in profile_disagreements(conformance_source.parse(_OWN_TEXT.replace("CELL", cell)),
+                                                                {**profile, "constructs": constructs}, {"2002": {"B.3-9": "padding"}})
+           if "2002-B.3-9" in f]
+          for cell in ("**Claimed** (inert). x", "**Not claimed.** x") for constructs in ({}, {"padding": "x"})],
+         [["§11 or §14 claims 2002-B.3-9; the profile's constructs do not have its row padding"], [], [],
+          ["§11 or §14 does not claim 2002-B.3-9; the profile's constructs have its row padding"]]),
+        ("an older row that shares a 2023 row is the element the table says; a table that says another, or has no name, is a finding",
+         [len(element_disagreements(conformance_source.parse(_B1_TEXT), {"2002": t}))
+          for t in ({"B.3-12": "A.3-28"}, {"B.3-12": "A.3-29"}, {"B.3-12": "a-row"}, {})], [0, 1, 1, 1]),
+        ("a row of a module's list is the module's, and a paragraph of A.4 no element's",
+         element_disagreements(conformance_source.parse(_A4_TEXT), {"2014": {"A.4.2": "A.4.3"}}), []),
         ("a range in the README names its first item alone",
          len(readme_disagreements(readme_status("## Status\nA.3 items 2–3; A.4.1.\n"), a3_rows(conformance_source.parse(declined)), a4_rows(reg))), 2),
         # The escaped-pipe case, which is why the split is not a bare '|': item 82's determination writes an absolute value

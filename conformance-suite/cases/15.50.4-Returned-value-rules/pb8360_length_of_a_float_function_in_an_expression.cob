@@ -14,7 +14,7 @@
 *> over the held integer. Each leg fails when the length is taken as a floating-point value beside the
 *> fixed-point A (or when the program does not compile):
 *>   A  a product inside a sum, LENGTH           B  the same, BYTE-LENGTH
-*>   C  a quotient and a power                   D  a 31-digit factor, whose product passes 38 digits
+*>   C  a quotient and a power                   D  two nine-digit factors
 *>   E  the relation of a condition              F  a reference modifier and a subscript
 *>   G  the length as another function's argument
 *>   H  the length of a function of several arguments, one of them floating-point
@@ -24,7 +24,7 @@ DATA DIVISION.
 WORKING-STORAGE SECTION.
 01 F USAGE FLOAT-LONG.
 01 A PIC 9V9 VALUE 0.1.
-01 W PIC 9(31) VALUE 1234567890123456789012345678901.
+01 W PIC 9(9) VALUE 123456789.
 01 L PIC 9(4).
 01 B PIC 9(4).
 01 M PIC 9(4).

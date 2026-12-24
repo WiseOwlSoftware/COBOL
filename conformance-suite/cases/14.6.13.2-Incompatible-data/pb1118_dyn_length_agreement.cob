@@ -2,9 +2,8 @@
 *> id: pb1118_dyn_length_agreement
 *> rules: [GR-14.6.13.2-5, 2014-GR-14.6.12.2-5]
 *> accept: [2014]
-*> requires: [A.4.5, A.4.12]
+*> requires: [A.3-46, A.4.5, A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1118 - ISO 14.6.13.2 rule 5: "When the internal format of a dynamic-length
       *> elementary item is not correctly formed or does not agree with the corresponding DYNAMIC

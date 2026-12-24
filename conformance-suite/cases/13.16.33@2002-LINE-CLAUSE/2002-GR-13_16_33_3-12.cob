@@ -2,7 +2,7 @@
 *> id: 2002-GR-13_16_33_3-12
 *> rules: [2002-GR-13.16.33.3-12, 2014-GR-13.18.35.3-12, GR-13.18.35.4-12]
 *> accept: {from: 2002}
-*> requires: [A.4.2]
+*> requires: [A.4.2, A.3-46]
 *> source-format: free
 *>---
 *> §2002:13.16.33.3 GR12: "If the PLUS or MINUS phrase is specified in the LINE clause, the line number is relative to

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-10-p1
       *> rules: [2002-GR-10-p1]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> files: [SCGDATA.cpy]
       *> source-format: fixed
       *>---

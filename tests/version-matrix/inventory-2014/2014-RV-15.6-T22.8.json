@@ -3,6 +3,6 @@
  "rule-digest": "52d55c4993c5",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#CobolIntrinsics",
- "test-ref": "conformance:cases/15.15-CHAR-function/AR-15_15_3-2; conformance:cases/15.15-CHAR-function/RV-15_15_4-1; conformance:cases/15.3-Arguments/pb58-char-fraction",
- "notes": "§2014:15.6 Table 22. Arms: character at the ordinal position - RV-15_15_4-1 output; integer argument - pb58-char-fraction refusal; alphanumeric type - probe only (r-char-to-num.cob refused COBOL0844)."
+ "test-ref": "conformance:cases/15.15-CHAR-function/AR-15_15_3-2; conformance:cases/15.15-CHAR-function/RV-15_15_4-1; conformance:cases/15.3-Arguments/pb58-char-fraction; conformance:cases/15.6-Summary-of-functions/suite14-char-function-is-no-number",
+ "notes": "§2014:15.6 Table 22. Arms: character at the ordinal position - RV-15_15_4-1 output; integer argument - pb58-char-fraction refusal; alphanumeric type - suite14-char-function-is-no-number."
 }

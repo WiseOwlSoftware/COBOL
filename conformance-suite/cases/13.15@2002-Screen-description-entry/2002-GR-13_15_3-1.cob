@@ -2,7 +2,7 @@
 *> id: 2002-GR-13_15_3-1
 *> rules: [2002-GR-13.15.3-1, 2014-GR-13.17.3-1, GR-13.17.4-1]
 *> accept: {from: 2002}
-*> requires: [A.4.2]
+*> requires: [A.4.2, A.3-46]
 *> source-format: free
 *>---
 *> §2002:13.15.3 GR1: "If the same clause, other than an OCCURS clause, is specified at more than one level in the

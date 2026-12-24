@@ -3,6 +3,7 @@
 *> rules: [RV-15.44.4-1, DOC-A.1-123]
 *> accept: {from: 2002}
 *> source-format: free
+*> portable: unverified
 *>---
       *> kb/Work PB6749 - a wide-form function call whose digit bound passes the 77 digits of the exact wide intermediate must not
       *> round to the 34 digits of the SDIDI when the value itself fits. FUNCTION INTEGER of a 77-digit product counted a 78th digit

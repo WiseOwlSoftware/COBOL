@@ -3,7 +3,6 @@
 *> rules: [GR-7.2.4.4-3, 2014-GR-7.2.3.3-3, 2014-SR-7.2.3.2-6]
 *> accept: [2002, 2014]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work R36 - the ISO partial-word replacement subset, pinned: 7.2.2's REPLACE with
       *> LEADING/TRAILING PSEUDO-TEXT operands - replace, the trailing form, and delete (empty
@@ -20,8 +19,14 @@
        01 VAR2-OLD PIC X(2) VALUE "CD".
        REPLACE LEADING ==DEL-== BY ====.
        01 DEL-VAR3 PIC X(2) VALUE "EF".
+       01  NEW-VAR1-E PIC X(2).
+       01  VAR2-NXT-E PIC X(2).
+       01  VAR3-E PIC X(2).
        PROCEDURE DIVISION.
-           DISPLAY NEW-VAR1
-           DISPLAY VAR2-NXT
-           DISPLAY VAR3.
+           MOVE NEW-VAR1 TO NEW-VAR1-E
+           DISPLAY NEW-VAR1-E
+           MOVE VAR2-NXT TO VAR2-NXT-E
+           DISPLAY VAR2-NXT-E
+           MOVE VAR3 TO VAR3-E
+           DISPLAY VAR3-E.
            STOP RUN.

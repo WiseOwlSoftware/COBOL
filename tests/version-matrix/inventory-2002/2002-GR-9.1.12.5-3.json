@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-9.1.12.5-3",
  "rule-digest": "a98763637c36",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/HostFaultClassifier.cs#HostFaultClassifier.WriteStatus",
- "test-ref": "conformance-test:SequentialWriteBoundaryTests.AWriteBeyondTheBoundary_SetsTheBoundaryStatus_RunsTheUseDeclarative_AndLeavesTheRecordAreaAlone",
- "notes": "§2002:9.1.12.5 GR3: status 34 for a boundary violation. The --std 2002 row meets it at a WRITE to /dev/full and reads 34 in FILE STATUS. The test runs on Linux (it returns without a check on a host that has no such device). The boundary is the host medium, quota or file-size refusal (2002-DOC-B.1-84). Code: HostFaultClassifier.WriteStatus."
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/HostFaultClassifier.cs#HostFaultClassifier.WriteStatus; src/WiseOwl.Cobol.Runtime/IO/WindowsFileSizeLimit.cs#IsPassed",
+ "test-ref": "conformance-test:SequentialWriteBoundaryTests.AWriteBeyondTheBoundary_SetsTheBoundaryStatus_RunsTheUseDeclarative_AndLeavesTheRecordAreaAlone; conformance-test:SequentialWriteBoundaryTests.AWritePastTheLargestFile_SetsTheBoundaryStatus_RunsTheUseDeclarative_AndLeavesTheRecordAreaAlone",
+ "notes": "§2002:9.1.12.5 GR3: status 34 for a boundary violation. The --std 2002 rows meet it at a WRITE to /dev/full (Linux) and at a WRITE past the largest file of an NTFS volume (Windows), and read 34 in FILE STATUS; a host without the medium reports the test as skipped. The boundary is the host medium, quota or file-size refusal (2002-DOC-B.1-84). Code: HostFaultClassifier.WriteStatus."
 }

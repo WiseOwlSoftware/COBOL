@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-14_5_2_2-p2
       *> rules: [2002-GR-14.5.2.2-p2]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.5.2.2 p2 (State of a function, method, object, or

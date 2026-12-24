@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb7034_open_attribute_conflict_85
       *> rules: [1985-GR-XIII.4.5.4-6]
-      *> accept: [85, 2002]
+      *> accept: [85, 2002, 2014]
       *> requires: [A.3-34, A.4.11]
       *> source-format: fixed
       *>---

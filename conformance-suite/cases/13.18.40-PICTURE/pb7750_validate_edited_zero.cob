@@ -4,6 +4,7 @@
 *> accept: {from: 2002}
 *> requires: [A.4.14]
 *> source-format: free
+*> portable: unverified
 *>---
 *> kb/Work PB7750, determination D-VALIDATE-EDITED-ZERO. The edit of zero in PIC ZZ.ZZ is all spaces: "If the value is zero and
 *> the zero-suppression symbol is the symbol 'Z', all character positions of the item will contain the character space"

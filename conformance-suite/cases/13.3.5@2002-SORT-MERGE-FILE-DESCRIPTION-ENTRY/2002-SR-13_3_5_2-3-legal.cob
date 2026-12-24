@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-13_3_5_2-3-legal
       *> rules: [2002-SR-13.3.5.2-3]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:13.3.5.2 SR3 (Sort-merge file description entry). An

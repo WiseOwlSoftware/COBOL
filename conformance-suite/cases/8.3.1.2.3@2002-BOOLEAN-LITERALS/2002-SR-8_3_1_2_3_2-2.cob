@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-8_3_1_2_3_2-2
       *> rules: [2002-SR-8.3.1.2.3.2-2]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:8.3.1.2.3.2 SR2 (Boolean literals). An output test: the

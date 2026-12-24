@@ -3,7 +3,6 @@
 *> rules: [SR-13.10.3-2, SR-13.10.3-4, SR-13.10.3-5, 2014-SR-13.10.2-5]
 *> accept: [2002, 2014]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1231 - a reference may PRECEDE the constant entry it names (ISO 13.10, 2002). No clause of 13.10
       *> or 8.4 orders them, and 13.10.3 SR4 ("The length of data-name-1 or data-name-2 shall not be dependent,
@@ -39,11 +38,29 @@
        01 KL CONSTANT AS LENGTH OF L.
        01 D PIC X(KD).
        01 KD CONSTANT AS LENGTH OF L.
+       01  FN-LENGTH-E1 PIC ZZZZZZZZ9.
+       01  FN-LENGTH-E2 PIC ZZZZZZZZ9.
+       01  FN-LENGTH-E3 PIC ZZZZZZZZ9.
+       01  FN-LENGTH-E4 PIC ZZZZZZZZ9.
+       01  V-E PIC Z9.
+       01  FN-LENGTH-E5 PIC ZZZZZZZZ9.
+       01  K-E PIC X.
+       01  KB-E PIC X.
+       01  KL-E PIC X.
        LINKAGE SECTION.
        01 L PIC X(6).
        PROCEDURE DIVISION.
-           DISPLAY "K=" K " A=" FUNCTION LENGTH(A) " KB=" KB
-               " B=" FUNCTION LENGTH(B) " C=" FUNCTION LENGTH(C)
-               " T=" FUNCTION LENGTH(T) " V=" V " KL=" KL
-               " D=" FUNCTION LENGTH(D)
+           MOVE FUNCTION LENGTH (A) TO FN-LENGTH-E1
+           MOVE FUNCTION LENGTH (B) TO FN-LENGTH-E2
+           MOVE FUNCTION LENGTH (C) TO FN-LENGTH-E3
+           MOVE FUNCTION LENGTH (T) TO FN-LENGTH-E4
+           MOVE V TO V-E
+           MOVE FUNCTION LENGTH (D) TO FN-LENGTH-E5
+           MOVE K TO K-E
+           MOVE KB TO KB-E
+           MOVE KL TO KL-E
+           DISPLAY "K=" K-E " A=" FN-LENGTH-E1 " KB=" KB-E
+               " B=" FN-LENGTH-E2 " C=" FN-LENGTH-E3
+               " T=" FN-LENGTH-E4 " V=" V-E " KL=" KL-E
+               " D=" FN-LENGTH-E5
            STOP RUN.

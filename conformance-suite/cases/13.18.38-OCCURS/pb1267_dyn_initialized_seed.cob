@@ -7,7 +7,6 @@
 *> accept: {from: 2014}
 *> requires: [A.4.4]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1267 - an element of a dynamic-capacity table whose OCCURS says
       *> INITIALIZED is initialized "as though they had been the subject of a statement of the form
@@ -38,13 +37,19 @@
                 15 RG1 PIC X.
                 15 RG2 PIC X.
              10 RV PIC 9(2) VALUE 42.
+       01  RV-E1 PIC Z9.
+       01  RV-E2 PIC Z9.
+       01  RV-E3 PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
-           DISPLAY "O1=[" RG (1) "][" RV (1) "]".
+           MOVE RV (1) TO RV-E1
+           DISPLAY "O1=[" RG (1) "][" RV-E1 "]".
            MOVE "A" TO RX (2).
+           MOVE RV (2) TO RV-E2
            DISPLAY "C2=[" RX (2) "][" RE1 (2) "][" RE2 (2) "][" RE3 (2)
-                   "][" RDT (2) "][" RG (2) "][" RV (2) "]".
+                   "][" RDT (2) "][" RG (2) "][" RV-E2 "]".
            SET RCAP UP BY 1.
+           MOVE RV (3) TO RV-E3
            DISPLAY "C3=[" RX (3) "][" RE1 (3) "][" RE2 (3) "][" RE3 (3)
-                   "][" RDT (3) "][" RG (3) "][" RV (3) "]".
+                   "][" RDT (3) "][" RG (3) "][" RV-E3 "]".
            STOP RUN.

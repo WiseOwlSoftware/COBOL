@@ -205,6 +205,7 @@ internal sealed class SearchBinder(BinderContext ctx, StatementBinder host)
         string searchIx = table.Indexes[0].Cell;   // the table's OWN first declaration
         BoundSetTarget? also = null;
         SetIndexTarget? varyingIndex = null;
+        bool varyingRefused = false;   // the WHEN phrases are bound all the same, so each reports its own fault
         if (s.receivingIdentifier() is { } varying)   // the VARYING phrase
         {
             // identifier-2 is incremented — a RECEIVING operand, so a format that is never one (SELF, NULL, an
@@ -237,15 +238,16 @@ internal sealed class SearchBinder(BinderContext ctx, StatementBinder host)
                         + ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.37.3 SR5", y2002: "§2002:14.8.34.2 SR3", y2014: "§2014:14.9.34.2 SR3") + " prohibits");
                     admitted = false;
                 }
-                if (!admitted) return BoundRejected.Reported(ctx.Edition);
+                varyingRefused = !admitted;
                 ctx.Data.Procedure.ClaimInterleavedReceiver(p);   // SET with each increment, before the next WHEN reads it
                 also = new SetPlaceTarget(p);
             }
-            else return BoundRejected.Reported(ctx.Edition);   // the receiving chokepoint reported it — not a deferral
+            else varyingRefused = true;   // the receiving chokepoint reported it — not a deferral
         }
 
         var (atEnd, whens, whenEnclosing) = Phrases("SEARCH", table, s.conditionalPhrases(), s.END_SEARCH(),
             [.. s.searchWhenClause().Select(wc => (wc.condition(), wc.statementBlock()))]);
+        if (varyingRefused) return BoundRejected.Reported(ctx.Edition);
         if (!DynamicTablePath(s.dataReference(), "SEARCH", table, written, whenEnclosing, out var dynTable, out var prelude, out bail))
             return bail;
         if (WrittenTable("SEARCH", table, written, whenEnclosing, s.dataReference().Start, out bail) is not { } whole) return bail;

@@ -2,7 +2,7 @@
 *> id: 2002-GR-13_16_23_3-1
 *> rules: [2002-GR-13.16.23.3-1, 2014-GR-13.18.25.3-1, GR-13.18.25.4-1]
 *> accept: {from: 2002}
-*> requires: [A.4.2]
+*> requires: [A.4.2, A.3-46]
 *> source-format: free
 *>---
 *> §2002:13.16.23.3 GR1: "The subject of the entry is an output screen item." Output: the DISPLAY references the FROM

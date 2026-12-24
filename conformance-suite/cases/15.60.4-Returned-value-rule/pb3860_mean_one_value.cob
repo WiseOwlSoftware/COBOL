@@ -23,7 +23,7 @@
       *>    value from its cut: AWAY-FROM-ZERO 0.01 (2 places), 0.0000000005 (10), 0.000000001 (9); TOWARD-GREATER 0.01;
       *>    TOWARD-LESSER 0.00; the exact tie at 9 places (5E-10 is half of 1E-9): NEAREST-EVEN 0.000000000 (the even
       *>    neighbour), NEAREST-AWAY-FROM-ZERO 0.000000001, NEAREST-TOWARD-ZERO 0.000000000; no ROUNDED truncates to 0.
-      *> B: the negative mean -5E-10: TOWARD-LESSER 0.01 and the NEAREST-AWAY-FROM-ZERO tie -0.000000001.
+      *> B: the negative mean -5E-10: TOWARD-LESSER -0.01 and the NEAREST-AWAY-FROM-ZERO tie -0.000000001.
       *> C: sum scale 6, n = 20, mean 5E-8: the cut working scale (7) was below the mean's own 8 places, so AWAY-FROM-ZERO
       *>    into 2 places stored 0.00 where 0.01 is owed; the unrounded store into 9 places keeps 0.000000050.
       *> D: the inexact quotient 5/3 of MEAN(1 2 2) rounds once at the receiver: 1.67 AWAY-FROM-ZERO, 1.66 TOWARD-LESSER

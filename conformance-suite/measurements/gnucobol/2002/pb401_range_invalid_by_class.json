@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 14.7.8-THROUGH", "cause": "gnucobol-nonconformance", "citation": "§2002:14.6.7 GR2", "defects": ["PB8694"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.7.8-THROUGH"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.7.8-THROUGH"}}}
+{"verdict": "FAIL", "bucket": "compile: 'N' is not defined", "cause": "gnucobol-nonconformance", "citation": "§2002:14.6.7 GR2", "defects": ["PB8513"]}

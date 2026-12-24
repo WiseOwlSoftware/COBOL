@@ -8,9 +8,9 @@
 *>    2014-GR-14.9.26.3-22, 2014-SR-8.10-T1.50, 2014-GR-9.1.14-p1,
 *>    2014-GR-9.1.14-p5]
 *> accept: [2002, 2014]
+*> portable: unverified
 *> requires: [A.4.7]
 *> source-format: free
-*> portable: unverified
 *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB321T19.

@@ -71,6 +71,7 @@ public abstract class CilBackend : TreePrinterBackend
         // The file protocol of every back end (DESIGN-external-repository section 7.5): each file is written to a temporary
         // beside its target and renamed over it, the PDB after the assembly, so a reader of the output directory never
         // sees a partial file and a failed write leaves the previous build in place.
+        ClassMemberExcess? excess = null;
         using (PhaseTimings.Begin(CompilePhase.WriteIl))
         {
             if (pdbPath is null)
@@ -78,7 +79,7 @@ public abstract class CilBackend : TreePrinterBackend
                 {
                     using FileStream pe = File.Create(temporary);
                     _writer.Write(finished, pe, null);
-                    return true;
+                    return (excess = MemberLimits.FirstExcess(pe, options.RepositoryReferences ?? [])) is null;
                 });
             else
                 OutputFileProtocol.Replace(pdbPath, pdbTemporary => OutputFileProtocol.Replace(options.OutputPath, temporary =>
@@ -86,9 +87,11 @@ public abstract class CilBackend : TreePrinterBackend
                     using FileStream pe = File.Create(temporary);
                     using FileStream pdb = File.Create(pdbTemporary);
                     _writer.Write(finished, pe, pdb);
-                    return true;
+                    return (excess = MemberLimits.FirstExcess(pe, options.RepositoryReferences ?? [])) is null;
                 }));
         }
+
+        if (excess is not null) return MembersBeyondLimit(options, program, excess);
 
         var written = new List<string> { Path.GetFullPath(options.OutputPath) };
         if (pdbPath is not null) written.Add(Path.GetFullPath(pdbPath));

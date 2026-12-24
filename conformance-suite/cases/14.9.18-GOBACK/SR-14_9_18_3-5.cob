@@ -2,6 +2,7 @@
       *> id: SR-14_9_18_3-5
       *> rules: [SR-14.9.18.3-5]
       *> accept: {from: 2023}
+      *> requires: [A.3-46]
       *> source-format: fixed
       *>---
       *> §2023:14.9.18.3 SR5 (GOBACK statement). An output test: the

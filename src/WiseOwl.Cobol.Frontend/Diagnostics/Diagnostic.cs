@@ -15,8 +15,7 @@ namespace WiseOwl.Cobol.Frontend.Diagnostics;
 /// <param name="Severity">Error, warning or information.</param>
 /// <param name="Message">The diagnostic's text.</param>
 /// <param name="Location">Where it lies: the file, physical line and column the user edits, or <see langword="null"/> for a
-/// diagnostic about the compilation unit as a whole (a bind diagnostic reported with no cursor, an output file a backend could
-/// not write).</param>
+/// back end's diagnostic about the output as a whole (a file it could not write). The front end's and the binder's always have one.</param>
 /// <param name="Span">The span of the offending text in the text that was read, where the reporter knows it.</param>
 public sealed record Diagnostic(
     string Code,

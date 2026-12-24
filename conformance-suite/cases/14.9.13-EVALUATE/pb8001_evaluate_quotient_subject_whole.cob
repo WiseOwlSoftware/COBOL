@@ -3,9 +3,8 @@
 *> rules: [GR-14.9.13.4-3, GR-14.9.13.4-4, GR-8.4.3.2.4-2,
 *>    2014-GR-14.9.12.3-3, 2014-GR-14.9.12.3-4, 2014-GR-8.4.2.2.3-2]
 *> accept: {from: 2014}
-*> requires: [A.3-3, A.3-16]
+*> requires: [A.3-3]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:14.9.13.4 GR3 c) (§2014:14.9.12.3 GR3 c): "Any selection subject specified by arithmetic-expression-1 is assigned a numeric
 *> value according to the rules for evaluating an arithmetic expression", at the beginning of the statement, and GR4 a) compares that value
@@ -19,6 +18,13 @@
 *> cuts the quotient.
 IDENTIFICATION DIVISION.
 FUNCTION-ID. PB8001A.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+*> The sequence is named, so no order rests on the native one.
+OBJECT-COMPUTER.
+    PROGRAM COLLATING SEQUENCE IS SUITE-SEQUENCE.
+SPECIAL-NAMES.
+    ALPHABET SUITE-SEQUENCE IS STANDARD-1.
 DATA DIVISION.
 WORKING-STORAGE SECTION.
 01 A PIC 9 EXTERNAL.
@@ -35,6 +41,11 @@ OPTIONS.
     ARITHMETIC IS STANDARD-DECIMAL.
 ENVIRONMENT DIVISION.
 CONFIGURATION SECTION.
+*> The sequence is named, so no order rests on the native one.
+OBJECT-COMPUTER.
+    PROGRAM COLLATING SEQUENCE IS SUITE-SEQUENCE.
+SPECIAL-NAMES.
+    ALPHABET SUITE-SEQUENCE IS STANDARD-1.
 REPOSITORY.
     FUNCTION PB8001A.
 DATA DIVISION.
@@ -42,6 +53,7 @@ WORKING-STORAGE SECTION.
 01 A PIC 9 EXTERNAL.
 01 B PIC 9 VALUE 7.
 01 R PIC 9.9(30).
+01  A-E PIC X.
 PROCEDURE DIVISION.
 MAIN.
     MOVE 4 TO A
@@ -65,7 +77,8 @@ MAIN.
         WHEN 4 / 7 DISPLAY "4 EQUAL"
         WHEN OTHER DISPLAY "4 OTHER"
     END-EVALUATE
-    DISPLAY "4 A IS " A
+    MOVE A TO A-E
+    DISPLAY "4 A IS " A-E
     MOVE 4 TO A
     COMPUTE R = FUNCTION MAX(A / B PB8001A)
     DISPLAY "5 " R

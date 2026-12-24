@@ -3,9 +3,8 @@
 *> rules: [RV-15.4.1-1, AR-15.17.3-2, RV-15.17.4-1, 2014-RV-15.4.1-p3,
 *>    2014-RV-15.16.3-1, 2014-RV-15.4.1-1, 2014-RV-15.16-p2]
 *> accept: [2014]
-*> requires: [A.3-3, A.4.12]
+*> requires: [A.3-3, A.3-46, A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB620 — ISO §2023:15.17 COMBINED-DATETIME under a STANDARD arithmetic mode: the function EQUALS
       *> its own equivalent arithmetic expression whatever CARRIER argument-2 arrives on.
@@ -49,6 +48,9 @@
        01 WS-B   PIC 9V9(13).
        01 WS-C   PIC 9V9(13).
        01 ES     PIC X(20).
+       01  WS-A-E PIC 9.9999999999999.
+       01  WS-B-E PIC 9.9999999999999.
+       01  WS-C-E PIC 9.9999999999999.
        PROCEDURE DIVISION.
        DECLARATIVES.
        H SECTION.
@@ -62,13 +64,16 @@
        MAIN-P.
       *> A — the EXACT carrier: a plain data item, at its own scale.
            COMPUTE WS-A = FUNCTION COMBINED-DATETIME(1, WS-S)
-           DISPLAY "A=" WS-A
+           MOVE WS-A TO WS-A-E
+           DISPLAY "A=" WS-A-E
       *> B — the SDIDI carrier: the same VALUE through a §2023:15.3 type-10 arithmetic expression.
            COMPUTE WS-B = FUNCTION COMBINED-DATETIME(1, WS-S + 0)
-           DISPLAY "B=" WS-B
+           MOVE WS-B TO WS-B-E
+           DISPLAY "B=" WS-B-E
       *> C — §2023:15.17.4 RV1's equivalent arithmetic expression, written out.
            COMPUTE WS-C = 1 + ((WS-S + 0) / 100000)
-           DISPLAY "C=" WS-C
+           MOVE WS-C TO WS-C-E
+           DISPLAY "C=" WS-C-E
       *> EQ — §2023:15.4.1 RV1 as NOTE 2's relation condition, in a receiver-less context: the leg the landing broke.
            IF FUNCTION COMBINED-DATETIME(1, WS-S + 0) = 1 + ((WS-S + 0) / 100000)
                DISPLAY "EQ=OK"
@@ -87,9 +92,11 @@
       *> G1/G2 — the §2023:15.17.3 AR2 screen from each carrier in turn.
            MOVE 9 TO WS-A
            COMPUTE WS-A = FUNCTION COMBINED-DATETIME(1, WS-BAD)
-           DISPLAY "G1=" WS-A
+           MOVE WS-A TO WS-A-E
+           DISPLAY "G1=" WS-A-E
            MOVE 9 TO WS-B
            COMPUTE WS-B = FUNCTION COMBINED-DATETIME(1, WS-BAD + 0)
-           DISPLAY "G2=" WS-B
+           MOVE WS-B TO WS-B-E
+           DISPLAY "G2=" WS-B-E
            STOP RUN.
        END PROGRAM PB620CDT.

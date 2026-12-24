@@ -5,6 +5,7 @@
  "display": "the PROPERTY data-description clause",
  "diagnosticCode": "COBOL0900",
  "citation": "ISO §2023:13.18.42; accessor synthesis per §2023:13.18.42.4 GR1/GR2 (§2023:11.7.4 GR1a)",
+ "citation2002": "ISO §2002:13.16.40; §2002:13.16.40.3; §2002:11.6.3 GR1",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

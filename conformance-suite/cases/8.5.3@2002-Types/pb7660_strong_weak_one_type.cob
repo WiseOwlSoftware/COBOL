@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb7660_strong_weak_one_type
       *> rules: [2002-GR-8.5.3-p6]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB7660 - two type declarations that differ only in the

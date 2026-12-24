@@ -2,7 +2,7 @@
       *> id: 2002-AR-15_31_2-1-2
       *> rules: [2002-AR-15.31.2-1, 2014-AR-15.33.2-1]
       *> accept: [2002, 2014]
-      *> requires: [A.4.12]
+      *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
       *>---
       *> §2002:15.31.2 AR1 (FACTORIAL function). An output test: the

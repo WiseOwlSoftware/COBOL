@@ -3,7 +3,7 @@
       *> rules: [GR-14.6.4-p2, 2014-GR-14.6.4-p2,
       *>    2002-GR-14.5.4-p2]
       *> accept: {from: 2002}
-      *> requires: [A.4.12]
+      *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
       *>---
       *> ISO 14.6.4 7): "the identifiers within a statement are

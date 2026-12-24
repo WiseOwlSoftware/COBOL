@@ -4,7 +4,6 @@
 *> accept: [2014]
 *> requires: [A.3-3]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:14.7.7 GR3 (kb/Work R43 / PB1151, the LIVE half of GR-14.7.7-3): "When standard-decimal or
       *> standard-binary arithmetic is in effect, each arithmetic statement is defined in terms of one or more
@@ -31,9 +30,15 @@
        01 WS-R PIC 9V9.
        01 WS-T PIC 9V9.
        01 WS-U PIC 9V9.
+       01  WS-R-E PIC 9.9.
+       01  WS-T-E PIC 9.9.
+       01  WS-U-E PIC 9.9.
        PROCEDURE DIVISION.
            COMPUTE WS-R ROUNDED = 1 / 3 * 3.
            COMPUTE WS-T = 1 / 3 * 3.
            COMPUTE WS-U ROUNDED = 2 / 3 * 3.
-           DISPLAY "R=" WS-R " T=" WS-T " U=" WS-U.
+           MOVE WS-R TO WS-R-E
+           MOVE WS-T TO WS-T-E
+           MOVE WS-U TO WS-U-E
+           DISPLAY "R=" WS-R-E " T=" WS-T-E " U=" WS-U-E.
            STOP RUN.

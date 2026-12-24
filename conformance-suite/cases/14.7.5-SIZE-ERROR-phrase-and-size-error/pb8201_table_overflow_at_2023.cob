@@ -2,7 +2,7 @@
 *> id: pb8201_table_overflow_at_2023
 *> rules: [GR-14.7.5-p2, GR-8.5.1.9.6-1, GR-14.9.49.4-13]
 *> accept: {from: 2023}
-*> requires: [A.4.4, A.4.12]
+*> requires: [A.3-46, A.4.4, A.4.12]
 *> source-format: free
 *>---
 *> kb/Work PB8201. 14.7.5 p2 ends an arithmetic statement at an exception

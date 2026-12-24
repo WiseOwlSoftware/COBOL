@@ -4,6 +4,7 @@
  "display": "FUNCTION LOCALE-TIME-FROM-SECONDS",
  "diagnosticCode": "COBOL1502",
  "citation": "§2002:15.42; §2002:15.42.2; §2002:F.2 item 78; §2014:15.50; §2014:E.3 item 35; §2014:E.2 item 13; §2014:A.4.8; §2023:15.54.1; §2023:A.4.9",
+ "citation2014": "ISO §2014:15.50; §2014:E.3 item 35; §2014:E.2 item 13; §2014:A.4.8",
  "introducedIn": 2014,
  "removedIn": null,
  "expectDiagnostic": "COBOL1502",

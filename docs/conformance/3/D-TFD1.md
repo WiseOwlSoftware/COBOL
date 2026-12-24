@@ -12,4 +12,4 @@
   rule 1) — so adopting it keeps ONE answer across the two TEST- functions instead of two conventions for one
   situation. ⚠ §2023:15.93.4 RV1c is cited as a CONVENTION the standard already chose for this shape, never as the
   governing rule for this function. Implemented at the three `pos >= data.Length` exits of the one analyzer,
-  `CobolDate.cs#Analyze`; pinned by `conformance:cases/15.92.4-Returned-value-rules/pb255_test_formatted_datetime_bounds`.
+  `CobolDate.cs#Analyze`; pinned by `conformance:wiseowl/cases/15.92.4-Returned-value-rules/pb255_short_argument`.

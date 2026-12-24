@@ -3,7 +3,7 @@
 *> rules: [2002-GR-13.16.59.3-1, 2002-GR-13.16.59.3-2, 2014-GR-13.18.61.3-1, GR-13.18.61.4-1,
 *>    2014-GR-13.18.61.3-2, GR-13.18.61.4-2]
 *> accept: {from: 2002}
-*> requires: [A.4.2]
+*> requires: [A.4.2, A.3-46]
 *> source-format: free
 *>---
 *> §2002:13.16.59.3 GR1: "Specifying the USING clause is equivalent to specifying both the TO and FROM clauses, each

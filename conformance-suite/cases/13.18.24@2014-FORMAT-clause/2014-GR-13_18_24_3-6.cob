@@ -4,7 +4,6 @@
       *> accept: [2014]
       *> requires: [A.3-16, A.3-17, A.4.8]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:13.18.24.3 GR6 (FORMAT clause). An output test: the
       *> program must translate and run at 2014 and DISPLAY exactly the

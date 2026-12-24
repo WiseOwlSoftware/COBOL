@@ -9,7 +9,6 @@
 *>    2014-SR-14.9.22.2-18, 2014-GR-14.9.22.3-9, 2014-SR-14.9.22.2-9]
 *> accept: [2002, 2014]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB757 -- the OMITTED argument and the OPTIONAL formal on the METHOD, CALL and FUNCTION arms
       *> of the one omitted-argument model.  ISO 14.9.23.2 prints the INVOKE USING operand as
@@ -68,10 +67,13 @@
        01 U USAGE OBJECT REFERENCE.
        01 W4 PIC X(4) VALUE "ABCD".
        01 N PIC 9(3) VALUE 7.
-       01 FR PIC X(2).
        01 WG.
           05 WG1 PIC X(2) VALUE "GG".
           05 WG2 PIC 9(2) VALUE 42.
+       01  FN-PB757F-E1 PIC X(2).
+       01  FN-PB757F-E2 PIC X(2).
+       01  FN-PB757F-E3 PIC X(2).
+       01  FN-PB757F-E4 PIC X(2).
        PROCEDURE DIVISION.
        MAIN-P.
            INVOKE PB757C "NEW" RETURNING O.
@@ -90,14 +92,14 @@
            INVOKE U "TWO" USING N.
            CALL "PB757S2" AS PB757S2 USING OMITTED.
            CALL "PB757S2" USING W4.
-           MOVE FUNCTION PB757F(OMITTED W4) TO FR.
-           DISPLAY "F(OMITTED W4)=" FR.
-           MOVE FUNCTION PB757F(W4 OMITTED) TO FR.
-           DISPLAY "F(W4 OMITTED)=" FR.
-           MOVE FUNCTION PB757F(W4) TO FR.
-           DISPLAY "F(W4)=" FR.
-           MOVE FUNCTION PB757F(W4 W4) TO FR.
-           DISPLAY "F(W4 W4)=" FR.
+           MOVE FUNCTION PB757F (OMITTED W4) TO FN-PB757F-E1
+           DISPLAY "F(OMITTED W4)=" FN-PB757F-E1.
+           MOVE FUNCTION PB757F (W4 OMITTED) TO FN-PB757F-E2
+           DISPLAY "F(W4 OMITTED)=" FN-PB757F-E2.
+           MOVE FUNCTION PB757F (W4) TO FN-PB757F-E3
+           DISPLAY "F(W4)=" FN-PB757F-E3.
+           MOVE FUNCTION PB757F (W4 W4) TO FN-PB757F-E4
+           DISPLAY "F(W4 W4)=" FN-PB757F-E4.
            STOP RUN.
        END PROGRAM PB757M.
 
@@ -158,14 +160,18 @@
 
        METHOD-ID. TWO.
        DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01  A-E PIC ZZ9.
        LINKAGE SECTION.
        01 A PIC 9(3).
        01 B PIC X(4).
        PROCEDURE DIVISION USING A OPTIONAL B.
            IF B IS NOT OMITTED
-               DISPLAY "TWO A=" A " B=" B
+               MOVE A TO A-E
+               DISPLAY "TWO A=" A-E " B=" B
            ELSE
-               DISPLAY "TWO A=" A " B OMITTED"
+               MOVE A TO A-E
+               DISPLAY "TWO A=" A-E " B OMITTED"
            END-IF.
        END METHOD TWO.
 
@@ -180,6 +186,8 @@
 
        METHOD-ID. GRP.
        DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01  G2-E PIC Z9.
        LINKAGE SECTION.
        01 G.
           05 G1 PIC X(2).
@@ -188,7 +196,8 @@
            IF G IS OMITTED
                DISPLAY "GRP OMITTED"
            ELSE
-               DISPLAY "GRP GIVEN " G1 " " G2
+               MOVE G2 TO G2-E
+               DISPLAY "GRP GIVEN " G1 " " G2-E
            END-IF.
        END METHOD GRP.
        END OBJECT.

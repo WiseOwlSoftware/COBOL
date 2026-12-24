@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog.Build; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicResultType.cs#IntrinsicResultType.Resolve",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_63-T1_2-2",
- "notes": "Mixed integer and non-integer arguments give a numeric function: FACTORIAL(FUNCTION RANGE(WS-I WS-N)) is refused; typed integer it would be accepted (§2014:8.4.2.2.2 SR11). Run at 2014: refused COBOL1627. Header to widen: refuses at 2002 only."
+ "notes": "Mixed integer and non-integer arguments give a numeric function: FACTORIAL(FUNCTION RANGE(WS-I WS-N)) is refused; typed integer it would be accepted (§2014:8.4.2.2.2 SR11). Run at 2014: refused COBOL1627."
 }

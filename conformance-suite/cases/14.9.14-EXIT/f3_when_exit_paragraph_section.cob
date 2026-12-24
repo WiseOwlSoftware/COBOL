@@ -2,6 +2,7 @@
 *> id: f3_when_exit_paragraph_section
 *> rules: [GR-14.9.14.4-6, GR-14.9.14.4-7, GR-14.9.28.4-1, GR-14.9.28.4-20]
 *> accept: {from: 2023}
+*> requires: [A.3-46]
 *> source-format: free
 *>---
       *> 14.9.14.4 GR6: EXIT PARAGRAPH passes control "to an implicit CONTINUE statement immediately following the last

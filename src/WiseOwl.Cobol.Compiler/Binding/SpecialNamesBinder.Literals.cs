@@ -249,7 +249,7 @@ public sealed partial class SpecialNamesBinder
                 if (_host.SpecialNamesConstant(w, m => Edition.Error(r.Code, m), r.What, "a literal-phrase operand") is not { } k) return null;
                 string spec = $"{w.GetText()} (the constant-name for {k.StandsFor})";
                 if (k.Category is PicCategory.Numeric && k.IntegerText is { } integer)
-                    return Ordinal(integer.TrimStart('-'), k.Text.StartsWith('+') || k.Text.StartsWith('-'), spec);
+                    return Ordinal(integer.TrimStart('-'), k.IsSigned, spec);
                 if (IsZeroLengthConstant(k))
                 {
                     Edition.Error(r.Code, $"{r.What}: {spec} — an operand shall not be a zero-length literal "

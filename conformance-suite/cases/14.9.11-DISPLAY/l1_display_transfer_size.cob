@@ -5,6 +5,7 @@
       *>    2014-GR-14.9.10.3-6, 2014-GR-14.9.10.3-2]
       *> accept: {from: 85}
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> ISO §2023:14.9.11.4 GR2 DISPLAY statement — the implementor-defined SIZE OF A DATA TRANSFER (Annex A.1
       *> item 58, docs/CONFORMANCE.md#DOC-A.1-58).

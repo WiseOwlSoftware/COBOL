@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolLocale.cs#Facts",
  "test-ref": "conformance:cases/15.41@2002-LOCALE-DATE-FUNCTION/g2002-locale-date-function; conformance:cases/15.52-LOCALE-DATE-function/RV-15_52_4-1",
- "notes": "§2014:15.48.3 RV1. Arms: named locale, NAMED-OVER-CUR would be 19/08/2026 if broken; current locale, CUR-FR and CUR-DE; unavailable locale, HANDLED-LOCALE-MISSING would disappear. Widen the case."
+ "notes": "§2014:15.48.3 RV1. Arms: named locale, NAMED-OVER-CUR would be 19/08/2026 if broken; current locale, CUR-FR and CUR-DE; unavailable locale, HANDLED-LOCALE-MISSING would disappear."
 }

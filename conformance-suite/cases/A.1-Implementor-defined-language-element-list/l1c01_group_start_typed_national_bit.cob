@@ -4,6 +4,7 @@
       *>    2014-DOC-A.1-6]
       *> accept: {from: 2002}
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> ISO §2023:8.5.1.6.5 — strongly-typed, national-first and bit-item
       *> groups start at their first item (A.1 item 6)

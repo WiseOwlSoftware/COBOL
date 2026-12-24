@@ -4,7 +4,6 @@
       *> accept: [2014]
       *> requires: [arithmetic-standard-2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:15.78.3 RV2; §2014:15.81.3 RV1 (SQRT function). An output
       *> test: the program must translate and run at 2014 and DISPLAY

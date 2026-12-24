@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-13_16_53_3-8
       *> rules: [2002-GR-13.16.53.3-8]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> requires: [A.3-15]
       *> source-format: fixed
       *>---

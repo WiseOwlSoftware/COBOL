@@ -144,12 +144,23 @@ public sealed class ReferenceResolver
     /// materializer's <c>return "1"</c> short-circuit made <c>E(FUNCTION INTEGER(2))</c> bind occurrence ONE — a
     /// WRONG ANSWER. A comment cannot hold that invariant; a return type can.
     /// A caller that has finished discriminating asks <see cref="Resolve"/> for the Place that enters the tree,
-    /// which is the pattern <c>SetLocaleBinder.BindSetLocale</c> uses.</para></summary>
+    /// which is the pattern <c>SetLocaleBinder.BindSetLocale</c> uses.</para>
+    /// <para>⛔ IT ANSWERS WHAT THE ITEM IS, SO A REFUSED DESCRIPTION HAS NO ANSWER: null, as for a name that identifies nothing. A
+    /// caller that finds "not an object reference", "not a pointer" or "not a condition" from a probe reports it, and an entry whose
+    /// PICTURE, TYPE or SAME AS clause was refused (<see cref="PicInfo.IsPlaceholder"/>) gives nothing to find it from; on null the caller
+    /// goes on to <see cref="Resolve"/>, which answers for the entry (<see cref="Described"/>). A caller that asks only WHICH KIND OF NAME
+    /// was written asks <see cref="NamedItem"/>.</para></summary>
     public ProbeResult? Probe(Core.DataReferenceContext dref) =>
-        ResolveImpl(dref, report: false).Place is { } p
+        ResolveImpl(dref, report: false).Place is { Item: { Pic: not { IsPlaceholder: true } } } p
             ? new ProbeResult(p.Item, p is RefModPlace rm ? rm.Category : p.Item.OperandPic?.Category,
                 SectionDataItem.NonSectionKind(_data.Edition.Edition, p))
             : null;
+
+    /// <summary>The data item <paramref name="dref"/> names, whether or not its description was refused, or null when it names none:
+    /// the probe of a caller whose question is the NAME'S (is this word a data item, or a class-name, a program-prototype-name, an
+    /// exception-name?) or the item's identity and place in its record. It is no description: a caller that asks the class,
+    /// category or usage of the operand asks <see cref="Probe"/>.</summary>
+    internal DataItem? NamedItem(Core.DataReferenceContext dref) => ResolveImpl(dref, report: false).Place?.Item;
 
     /// <summary>The <see cref="DataItem"/> a written data reference names, asked SILENTLY: the §2023:8.4.2.2
     /// lookup <see cref="Resolve"/> performs, with the declaration and nothing built from it — no
@@ -176,7 +187,7 @@ public sealed class ReferenceResolver
     /// review finding: an own <c>01 LVL CONSTANT AS 1</c> in STANDARD-COMPARE's argument-4 position was claimed as
     /// the inherited ordering-name). Diagnostic-free, like <see cref="Probe"/>.</summary>
     public bool DescribesOwnItem(Core.DataReferenceContext dref) =>
-        _data.Constants.ConstantOf(dref) is not null || Probe(dref) is not null;
+        _data.Constants.ConstantOf(dref) is not null || NamedItem(dref) is not null;
 
     /// <summary>What a <see cref="Probe"/> may tell its caller: the resolved <see cref="DataItem"/>, the
     /// operand CATEGORY of the reference (§2023:8.4.3.3.4 GR6 for a reference-modified one — <see cref="RefModPlace"/>'s
@@ -301,7 +312,7 @@ public sealed class ReferenceResolver
         SegmentDeferred = false;
         try
         {
-            var answer = ResolveImplCore(dref, report);
+            var answer = Described(dref, ResolveImplCore(dref, report));
             // ⛔ A DEFERRAL GOES ON THE LEDGER HERE, BEFORE ANY CALLER SEES IT: the statement
             // funnel announces it (COBOL1756) whatever the caller then does with the answer — a caller that
             // drops it (`.OfType<Place>()`) cannot make it silent. A probe records nothing (R30 purity).
@@ -342,6 +353,22 @@ public sealed class ReferenceResolver
         if (gap.Deferred is { } shape) return RefResolution.Deferred(shape, written);
         if (ReportOnce(dref)) _data.Edition.NoteCauseReportedAtEntry(RefusalEntriesOf(gap.Refused));
         return RefResolution.Refused(written);
+    }
+
+    /// <summary>⛔ NO STATEMENT EVER HOLDS AN OPERAND WHOSE DESCRIPTION IS A PLACEHOLDER (docs/rearchitecture/DESIGN-data-model.md §2.7).
+    /// Every rule a statement has is about the class, category, usage or size of its operands, and an entry whose PICTURE, TYPE
+    /// or SAME AS clause was refused (<see cref="PicInfo.IsPlaceholder"/>) gives none of them. So the reference itself is answered here, once,
+    /// as a reference to a refused declaration is (<see cref="ItemFailure"/>): <see cref="RefOutcome.Reported"/>, with the entry's report behind it. The
+    /// type then does the rest: there is no <see cref="Place"/> for a statement binder to ask about, and it binds the refusal node it binds
+    /// for an undefined name, so a statement added later obeys the rule without knowing it. The reference's own rules (its
+    /// qualification, subscripts and reference modifier) were judged before this and keep their reports: they are rules about what the
+    /// reference writes. A PROBE is answered with the item: it asks which kind of name was written, and a refused entry still declares a
+    /// data item.</summary>
+    private RefResolution Described(Core.DataReferenceContext dref, RefResolution answer)
+    {
+        if (Probing || answer.Place is not { Item.Pic.IsPlaceholder: true } place) return answer;
+        if (ReportOnce(dref)) _data.Edition.NoteCauseReportedAtEntry(place.Item);
+        return RefResolution.RefusedDescriptionOf(place, WrittenSource.Of(dref));
     }
 
     /// <summary>The entries whose reported refusal leaves <paramref name="refused"/> without a place: for a view of a
@@ -562,7 +589,7 @@ public sealed class ReferenceResolver
             // exactly the item this entry is handed — so the ONE subscript reading applies unchanged.
             var answer = Subscripts.ReadSubscripts(dref, item, SubscriptBinder.SubscriptGroupOf(dref), out var indexExprs)
                 ?? (WrittenPlace(dref, Places.PlaceForItem(item, indexExprs, out var gap), !Probing) is { } place
-                    ? RefResolution.Resolved(place, "") : ItemFailure(dref, gap));
+                    ? Described(dref, RefResolution.Resolved(place, "")) : ItemFailure(dref, gap));
             if (answer.Outcome == RefOutcome.Deferred) _data.Edition.NoteUnbuilt(answer.Feature);
             return answer;
         }
@@ -625,13 +652,10 @@ public sealed class ReferenceResolver
 
     /// <summary>The user-defined word a <c>dataReference</c> names, as written — or null for the LINAGE-COUNTER,
     /// LINE-COUNTER and PAGE-COUNTER special-register alternatives (§2023:8.4.3.14; §2023:8.4.2.2.2 Format 8, the
-    /// qualified-report-counter), which name a register, not a word. ⛔ In those alternatives <c>dref.cobolWord()</c> is the QUALIFIER (<c>LINAGE-COUNTER OF F</c> gives
-    /// F, the file-name) or absent, never the referenced name, so a query of what the word is declared as asks this
-    /// (<c>SET LINAGE-COUNTER TO TRUE</c> has no word to read).</summary>
+    /// qualified-report-counter), which name a register, not a word: their file-name or report-name is the grammar's
+    /// <c>counterQualifier</c>, never the reference's <c>cobolWord</c>.</summary>
     internal static string? WrittenWordOf(Core.DataReferenceContext dref) =>
-        dref.LINAGE_COUNTER() is null && dref.LINE_COUNTER() is null && dref.PAGE_COUNTER() is null
-            ? dref.cobolWord().Name()
-            : null;
+        dref.cobolWord()?.Name();
 
     /// <summary>A reference written where a general format prints a <b>table</b> operand, resolved and read: the
     /// <see cref="DataItem"/> the qualifiers single out, plus the two facts the statement's own syntax rules are
@@ -663,7 +687,7 @@ public sealed class ReferenceResolver
     /// it is the statement's own operand rule, written in the one check catalog.</para></summary>
     public TableOperand? ResolveTableOperand(Core.DataReferenceContext dref)
     {
-        if (dref.Register() != SpecialRegister.None || dref.cobolWord() is null) return null;
+        if (dref.cobolWord() is null) return null;
         var written = ReadWritten(dref);
         var named = WrittenQualifiedName.OfRead(dref, written.Qualifiers);
         if (Names.FindReportedItem(dref, named) is not { } item) return null;

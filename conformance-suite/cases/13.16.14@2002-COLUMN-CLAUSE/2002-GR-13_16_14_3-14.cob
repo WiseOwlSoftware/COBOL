@@ -2,7 +2,7 @@
 *> id: 2002-GR-13_16_14_3-14
 *> rules: [2002-GR-13.16.14.3-14, 2014-GR-13.18.14.3-14, GR-13.18.14.4-14]
 *> accept: {from: 2002}
-*> requires: [A.4.2]
+*> requires: [A.4.2, A.3-46]
 *> source-format: free
 *>---
 *> §2002:13.16.14.3 GR14: "If the COLUMN clause does not specify PLUS or MINUS, the clause gives the column number

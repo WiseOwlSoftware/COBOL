@@ -4,8 +4,8 @@
 *> source-format: free
 *> portable: unverified
 *>---
-      *> kb/Work PB3964 - ANSI X3.23-1985's SOURCE clause is "SOURCE IS identifier-1". ISO/IEC 1989:2002 Annex F.2
-      *> item 115 (post-ballot text v200112.txt line 44272): "SOURCE allows arithmetic expressions and functions and a
+      *> kb/Work PB3964 - ANSI X3.23-1985's SOURCE clause is "SOURCE IS identifier-1".
+      *> §2002:F.2 item 115: "SOURCE allows arithmetic expressions and functions and a
       *> ROUNDED phrase". SOURCE WN + 1 below is an arithmetic expression, so at --std 85 it is refused with COBOL0900
       *> (construct report-source-expression-2002, VCR row 7.45). The 2023 text, 13.18.53.2, prints "{ identifier-1 |
       *> arithmetic-expression-1 }" and 13.18.53.3 SR3 (cite.py: OK 13.18.53.3 3) requires a numeric or

@@ -2,7 +2,7 @@
       *> id: pb5335_alias_group_argument_length
       *> rules: [SR-14.8.2.2-1, GR-13.18.45.4-1]
       *> accept: {from: 2002}
-      *> requires: [A.4.12]
+      *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
       *>---
        >>TURN EC-PROGRAM-ARG-MISMATCH CHECKING ON

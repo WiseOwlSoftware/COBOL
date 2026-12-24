@@ -2,9 +2,8 @@
       *> id: 2014-GR-14_9_23_3-6
       *> rules: [2014-GR-14.9.23.3-6]
       *> accept: [2014]
-      *> requires: [A.4.12]
+      *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:14.9.23.3 GR6 (MERGE statement). An output test: the
       *> program must translate and run at 2014 and DISPLAY exactly the
@@ -16,6 +15,12 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G6SND.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+      *> The sequence is named, so no order rests on the native one.
+       OBJECT-COMPUTER.
+           PROGRAM COLLATING SEQUENCE IS SUITE-SEQUENCE.
+       SPECIAL-NAMES.
+           ALPHABET SUITE-SEQUENCE IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT F1 ASSIGN TO "G6SND1.dat".

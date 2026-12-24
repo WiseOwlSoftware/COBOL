@@ -5,9 +5,9 @@
 *>    2014-DOC-A.3-25, 2014-GR-14.9.9.3-3, 2014-GR-14.9.9.3-5,
 *>    2014-GR-14.9.9.3-8, 2014-GR-14.9.9.3-1, 2014-GR-14.9.9.3-9]
 *> accept: [2002, 2014]
+*> portable: unverified
 *> requires: [A.3-31, A.3-32]
 *> source-format: free
-*> portable: unverified
 *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB144IXD.

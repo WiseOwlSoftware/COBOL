@@ -2,6 +2,7 @@
       *> id: GR-7_1-T2_18
       *> rules: [GR-7.1-T2.18]
       *> accept: {from: 2023}
+      *> requires: [A.3-46]
       *> source-format: fixed
       *>---
       *> §2023:7.1 table: TURN acts in the compilation stage; an OFF

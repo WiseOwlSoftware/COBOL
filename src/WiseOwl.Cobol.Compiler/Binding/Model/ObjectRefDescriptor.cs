@@ -116,6 +116,11 @@ public readonly record struct ObjectRefDescriptor(ObjectRefKind Kind, string? Na
     bool Formal = false, string? Identity = null, string? ClrName = null, bool Carried = false, bool Standard = false,
     string? DisplayName = null)
 {
+    /// <summary>⛔ The class or interface name written was refused where it is written (COBOL0813, or the object-view's own rule): the item is an
+    /// object reference, and no rule can say of which class. So a rule that asks its CLASS (a method or a property of it, a relation of two
+    /// classes) is not asked, and one that asks whether it is an object reference is. Not part of the equality.</summary>
+    public bool NameRefused { get; init; }
+
     /// <summary>The name a message prints: the word as written, else the key itself.</summary>
     public string? Written => DisplayName ?? Name;
 

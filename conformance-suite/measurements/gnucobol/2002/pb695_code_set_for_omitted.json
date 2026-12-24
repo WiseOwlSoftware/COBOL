@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected ALPHANUMERIC", "cause": "gnucobol-nonconformance", "citation": "§2002:13.16.13.1", "defects": ["PB4544"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: syntax error, unexpected ALPHANUMERIC"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "compile: syntax error, unexpected ALPHANUMERIC"}}}
+{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected ALPHANUMERIC", "cause": "gnucobol-nonconformance", "citation": "§2002:13.16.13.1", "defects": ["PB4544"]}

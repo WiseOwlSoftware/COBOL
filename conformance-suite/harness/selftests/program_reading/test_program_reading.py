@@ -16,7 +16,7 @@ TEXT = "\n".join(["       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", " 
                   "       WORKING-STORAGE SECTION.", "       COPY BOOK.", "       COPY GONE.", "       01 N PIC S9.",
                   "       PROCEDURE DIVISION.", "           ACCEPT N.", "           DISPLAY N.", ""])
 PROGRAM = T.Program(path="cases/F/p.cob", text=TEXT, source_format="fixed", header_end=0, flag_line=None, accept=("2002",),
-                    in_suite=True, files=(T.Declared("BOOK.cpy", "cases/F/BOOK.cpy", b"       01 B PIC X.\n"),))
+                    requires=(), in_suite=True, files=(T.Declared("BOOK.cpy", "cases/F/BOOK.cpy", b"       01 B PIC X.\n"),))
 
 
 def case_00_a_kept_reading_is_the_reading(expect):
@@ -35,7 +35,7 @@ def case_00_a_kept_reading_is_the_reading(expect):
 def case_01_every_fact_is_in_the_key(expect):
     book = PROGRAM.files[0]
     others = {"path": "cases/F/q.cob", "text": TEXT + " ", "source_format": "free", "header_end": 1, "flag_line": 1,
-              "accept": ("2014",), "in_suite": False,
+              "accept": ("2014",), "requires": ("A.4.9",), "in_suite": False,
               "files": (dataclasses.replace(book, content=b"       01 C PIC X.\n"),)}
     expect.equal("each field of a program is tried", set(others), {f.name for f in dataclasses.fields(T.Program)})
     for name, value in others.items():
@@ -62,7 +62,7 @@ def case_04_a_refused_program_shows_nothing(expect):
             "           DISPLAY 'A' UPON M.\n           STOP RUN.\n")
     def refused(accept):
         return [m for _, _, m in T.read(T.Program(
-            path="P.cob", text=text, source_format="fixed", header_end=0, flag_line=None, accept=accept, in_suite=True,
+            path="P.cob", text=text, source_format="fixed", header_end=0, flag_line=None, accept=accept, requires=(), in_suite=True,
             files=())).refusals if "UPON" in m]
     expect.equal("an accepted program's DISPLAY UPON is refused", len(refused(("2002",))), 1)
     expect.equal("a program refused at every edition is not judged by what it displays", refused(()), [])
@@ -75,7 +75,7 @@ def case_05_a_result_line_after_a_screen_is_one_operand_after_a_gap(expect):
                           "01 RESULT-GAP PIC X(60) VALUE ALL '*'.", "SCREEN SECTION.", "01 S-A.",
                           "   05 LINE 1 COLUMN 1 VALUE 'X'.", "PROCEDURE DIVISION.", screen, shown, "STOP RUN.", ""])
         return [(line, m.split(":")[0]) for _, line, m in T.read(T.Program(
-            path="P.cob", text=text, source_format="free", header_end=0, flag_line=None, accept=accept, in_suite=in_suite,
+            path="P.cob", text=text, source_format="free", header_end=0, flag_line=None, accept=accept, requires=(), in_suite=in_suite,
             files=())).refusals if "result line" in m]
     gap = "DISPLAY RESULT-GAP "
     two, three = [(14, "a DISPLAY of 2 operands")], [(14, "a DISPLAY of 3 operands")]

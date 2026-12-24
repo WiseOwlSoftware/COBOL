@@ -2,6 +2,7 @@
       *> id: 2002-GR-14_5_12_1_5-T14_48
       *> rules: [2002-GR-14.5.12.1.5-T14.48, 2014-GR-14.6.12.1.5-T14.59]
       *> accept: [2002, 2014]
+      *> requires: [A.3-46]
       *> source-format: fixed
       *>---
       *> §2002:14.5.12.1.5 Table 14 row 48 (Exception conditions). An

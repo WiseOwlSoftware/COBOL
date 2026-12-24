@@ -2,7 +2,7 @@
 *> id: pb6232_evaluate_later_subject_evaluated_first
 *> rules: [GR-14.9.13.4-3, GR-14.9.13.4-4, 2014-GR-14.9.12.3-3]
 *> accept: {from: 2014}
-*> requires: [A.4.12]
+*> requires: [A.3-46, A.4.12]
 *> source-format: free
 *>---
       *> kb/Work PB6232 - EVERY SELECTION SUBJECT IS EVALUATED AT THE BEGINNING OF THE EVALUATE STATEMENT.

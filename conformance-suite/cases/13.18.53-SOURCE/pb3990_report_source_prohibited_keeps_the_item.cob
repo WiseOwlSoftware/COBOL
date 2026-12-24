@@ -5,6 +5,7 @@
       *> accept: {from: 2014}
       *> requires: [A.3-14, A.4.11]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> PB3990 (review finding R1-1) - ROUNDED MODE IS PROHIBITED in a
       *> report SOURCE clause, whose implicit COMPUTE has no SIZE ERROR

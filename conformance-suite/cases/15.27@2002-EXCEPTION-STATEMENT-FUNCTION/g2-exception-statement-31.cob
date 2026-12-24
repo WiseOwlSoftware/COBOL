@@ -3,6 +3,7 @@
       *> rules: [2002-RV-15.27.2-2, 2014-RV-15.29.2-2,
       *>    2014-RV-15.29.2-3]
       *> accept: [2002, 2014]
+      *> requires: [A.3-46]
       *> source-format: fixed
       *>---
       *> §2002:15.27.2 RV2 - "the returned

@@ -3,6 +3,7 @@
       *> rules: [2002-GR-14.5.12.1.3-p1, 2014-GR-14.9.39.3-8,
       *>    2014-GR-14.6.12.1.3-p1]
       *> accept: [2002, 2014]
+      *> requires: [A.3-46]
       *> source-format: fixed
       *>---
       *> §2002:14.5.12.1.3 p1 (Exception conditions). An output test:

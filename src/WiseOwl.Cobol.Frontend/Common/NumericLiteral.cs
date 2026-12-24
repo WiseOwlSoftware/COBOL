@@ -272,8 +272,7 @@ public static class NumericLiteral
     /// integer, never an approximation.
     /// <para>⛔ NEVER A TEXT EXPANSION. The pair comes from <see cref="TryParseExact"/>'s (significand,
     /// power of ten). Expanding the value to digit text would build a string as long as the literal's decade
-    /// bound allows, and that bound is the SDIDI intermediate exponent range (owned solely by
-    /// <c>ArithmeticModes.IntermediateExponentRange</c>, which COBOL1661 enforces on the literal at bind) —
+    /// bound allows, and that bound is decimal128's (COBOL1661, enforced on the literal at bind) —
     /// thousands of characters for one argument. The SCALE simply goes NEGATIVE instead — <c>1.0E+300</c> is 1
     /// at scale −300 — which <c>CobolNum.Rescale</c> already carries (it is the same negative scale a PICTURE-P
     /// trailing-scaled item uses).</para>

@@ -2,7 +2,7 @@
 *> id: pb332_use_ec_after_optional
 *> rules: [FMT-14.9.49.2]
 *> accept: {from: 2023}
-*> requires: [A.4.12]
+*> requires: [A.3-46, A.4.12]
 *> source-format: free
 *>---
       *> !! AFTER IS AN OPTIONAL WORD OF USE FORMAT 3 TOO (kb/Work PB332).

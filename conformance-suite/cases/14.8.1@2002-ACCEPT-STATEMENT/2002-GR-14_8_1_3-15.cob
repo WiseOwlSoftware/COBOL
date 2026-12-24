@@ -2,7 +2,7 @@
 *> id: 2002-GR-14_8_1_3-15
 *> rules: [2002-GR-14.8.1.3-15, 2014-GR-14.9.1.3-15, GR-14.9.1.4-15]
 *> accept: {from: 2002}
-*> requires: [A.4.2]
+*> requires: [A.4.2, A.3-46]
 *> source-format: free
 *>---
 *> §2002:14.8.1.3 GR15: "The LINE and COLUMN phrases give the position on the terminal display screen at which the

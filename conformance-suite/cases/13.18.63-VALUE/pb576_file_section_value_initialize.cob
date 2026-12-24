@@ -14,7 +14,8 @@
       *>   L1 the operative half over all three categories, including the float member the refutation named.
       *>      R1/R2 take their literals; R3 is compared against a MOVE of the SAME literal into the SAME usage,
       *>      because GR1 gives it "an approximation of the arithmetic value of the literal" and 14.9.25 gives the
-      *>      MOVE the same approximation - so SAME is the rule's own assertion and no float rendering is pinned.
+      *>      MOVE the same approximation - so SAME is the rule's own assertion and no float rendering is pinned;
+      *>      0.5 is held exactly by every format, so both approximations are the value itself.
       *>   L2 the boundary: a PLAIN INITIALIZE does not apply the VALUE clause at all. 14.9.20.4 GR5c4 qualifies
       *>      every elementary item ("Neither the REPLACING phrase nor the VALUE phrase is specified") and GR6c's
       *>      fill table supplies the CATEGORY DEFAULT - alphanumeric SPACES, numeric ZEROES, and ZEROES for the
@@ -38,12 +39,12 @@
        01 R.
           05 R1 PIC X(3) VALUE "ABC".
           05 R2 PIC 9(3) VALUE 123.
-          05 R3 FLOAT-LONG VALUE 0.1.
+          05 R3 FLOAT-LONG VALUE 0.5.
        WORKING-STORAGE SECTION.
        01 WS-C FLOAT-LONG.
        01  R2-E PIC ZZ9.
        PROCEDURE DIVISION.
-           MOVE 0.1 TO WS-C
+           MOVE 0.5 TO WS-C
            OPEN OUTPUT OUTF
            MOVE "XYZ" TO R1
            MOVE 999 TO R2

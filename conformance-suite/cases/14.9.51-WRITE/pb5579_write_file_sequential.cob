@@ -2,11 +2,12 @@
 *> id: pb5579_write_file_sequential
 *> rules: [FMT-14.9.51.2, SR-14.9.51.3-7, SR-14.9.51.3-10, GR-14.9.51.4-8, SR-13.4.5.3-3, SR-14.9.51.3-1,
 *>    2014-GR-14.9.47.3-6, 2014-DOC-A.4.12-2, 2014-SR-14.9.47.2-1,
-*>    2014-SR-14.9.47.2-10]
+*>    2014-SR-14.9.47.2-10, 2014-SR-14.9.47.2-7]
 *> accept: {from: 2002}
 *> requires: [A.4.13]
 *> source-format: free
 *>---
+*> The rule is §2014:14.9.47.2 SR7 at 2014.
 *> kb/Work PB5579 - WRITE FILE file-name-1 FROM { identifier-1 | literal-1 }, the FILE alternative of the WRITE
 *> statement (Annex A.4.13 item 2; required from COBOL-2002, §2002:3.1.1).
 *> THE RULE (cite.py --check, each OK):

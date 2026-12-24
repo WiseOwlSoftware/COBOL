@@ -3,7 +3,7 @@
       *> rules: [GR-14.9.38.4-2, GR-14.9.38.4-3, GR-14.9.38.4-5, GR-14.9.38.4-6,
       *>    GR-14.6.13.1.6-T13.76, GR-14.9.38.1-p1]
       *> accept: {from: 2023}
-      *> requires: [A.3-4]
+      *> requires: [A.3-4, A.3-46]
       *> source-format: fixed
       *>---
       *> ISO 14.9.38.4 GR5: "Message-server-name-1 or literal-1 identify a message server run unit. If such a run

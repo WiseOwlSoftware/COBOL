@@ -176,6 +176,7 @@ public static partial class CobolIntrinsics
         Int128 unscaled = 0;
         int frac = -1, digits = 0;
         bool anyDigit = false;
+        int reach = 0;                                                     // the furthest conforming prefix past i
         void Sp() { while (i < n && text[i] == ' ') i++; }
 
         Sp();
@@ -192,12 +193,10 @@ public static partial class CobolIntrinsics
                     i++;
                     break;
                 case LocTok.Sign:
-                    if (!MatchAt(text, i, t.Sign, fold: null)) return Fail();   // sign matching: never folded (r5b.1)
-                    i += t.Sign.Length;
+                    if (!Take(t.Sign, null, false)) return Fail();         // sign matching: never folded (r5b.1)
                     break;
                 case LocTok.Cs:
-                    if (t.Cs is not { } cs || !MatchAt(text, i, cs, fold, anycase)) return Fail();
-                    i += cs.Length;
+                    if (t.Cs is not { } cs || !Take(cs, fold, anycase)) return Fail();
                     break;
                 case LocTok.Num:
                 {
@@ -231,16 +230,23 @@ public static partial class CobolIntrinsics
                             continue;
                         }
                         if (!sawDec && anyDigit && f.ThousandsSep.Length > 0
-                            && MatchAt(text, i, f.ThousandsSep, fold: null)
-                            && i + f.ThousandsSep.Length < n && char.IsAsciiDigit(text[i + f.ThousandsSep.Length]))
+                            && MatchAt(text, i, f.ThousandsSep))
                         {
+                            if (i + f.ThousandsSep.Length >= n || !char.IsAsciiDigit(text[i + f.ThousandsSep.Length]))
+                            {
+                                // No digit follows: no separator of this number, though one could stand here, so the character
+                                // after it is the one in error (unless it reads as a space, which the caller's Sp takes).
+                                int[] next = [.. groups ?? [digits], 0];
+                                if (f.GroupingAdmits(next, complete: false)) reach = i + f.ThousandsSep.Length;
+                                break;
+                            }
                             (groups ??= [digits]).Add(0);                  // digits so far = the leftmost run
                             if (!f.GroupingAdmits(CollectionsMarshal.AsSpan(groups), complete: false))
                                 return Fail();                             // no group boundary can fall here
                             i += f.ThousandsSep.Length;
                             continue;
                         }
-                        if (!sawDec && f.DecimalPoint.Length > 0 && MatchAt(text, i, f.DecimalPoint, fold: null))
+                        if (!sawDec && f.DecimalPoint.Length > 0 && MatchAt(text, i, f.DecimalPoint))
                         {
                             if (!GroupedWhole()) return Fail();            // the integer part ends short
                             sawDec = true;
@@ -263,19 +269,27 @@ public static partial class CobolIntrinsics
         if (i != n || !anyDigit) return Fail();                            // r5b.7 — at least one digit
         return new(true, n, false, 0, unscaled, frac < 0 ? 0 : frac);
 
-        LocAttempt Fail() => new(false, i, false, 0, 0, 0);
+        LocAttempt Fail() => new(false, Math.Max(i, reach), false, 0, 0, 0);
+
+        // Consume a currency or sign string. Of a partly matching one the characters that match conform, and the first that does
+        // not is the character in error (§2023:15.94.4 RV1b, as NvScanAs reads a partly matching currency string).
+        bool Take(string candidate, System.Globalization.TextInfo? folding, bool ignoreCase)
+        {
+            int matched = MatchedLength(text, i, candidate, folding, ignoreCase);
+            i += matched;
+            return matched == candidate.Length && matched > 0;
+        }
     }
 
-    /// <summary>Compare <paramref name="candidate"/> against <paramref name="text"/> at <paramref name="at"/>, per
+    /// <summary>How many leading characters of <paramref name="candidate"/> match <paramref name="text"/> at <paramref name="at"/>, per
     /// character: both sides are already L12-folded (the snapshot by <see cref="MonetaryFacts"/>, the argument by
     /// <see cref="NvScanLocale"/>), so the comparison is ordinal unless <paramref name="anycase"/> asks for the
     /// ANYCASE currency comparison (§2023:15.68.3 r5b.1/3) — the locale's simple LC_CTYPE lowercase correspondence
     /// through <paramref name="fold"/> (L9; length-preserving, so positions stay ordinal).</summary>
-    private static bool MatchAt(string text, int at, string candidate, System.Globalization.TextInfo? fold,
-        bool anycase = false)
+    private static int MatchedLength(string text, int at, string candidate, System.Globalization.TextInfo? fold, bool anycase)
     {
-        if (candidate.Length == 0 || at + candidate.Length > text.Length) return false;
-        for (int j = 0; j < candidate.Length; j++)
+        int j = 0;
+        for (; j < candidate.Length && at + j < text.Length; j++)
         {
             char a = text[at + j], b = candidate[j];
             if (anycase)
@@ -283,8 +297,12 @@ public static partial class CobolIntrinsics
                 a = fold?.ToLower(a) ?? char.ToLowerInvariant(a);
                 b = fold?.ToLower(b) ?? char.ToLowerInvariant(b);
             }
-            if (a != b) return false;
+            if (a != b) break;
         }
-        return true;
+        return j;
     }
+
+    /// <summary>Whether all of <paramref name="candidate"/> stands at <paramref name="at"/>, unfolded; an empty one stands nowhere.</summary>
+    private static bool MatchAt(string text, int at, string candidate) =>
+        candidate.Length > 0 && MatchedLength(text, at, candidate, null, anycase: false) == candidate.Length;
 }

@@ -2,7 +2,7 @@
 *> id: 2002-GR-13_16_48_2-2
 *> rules: [2002-GR-13.16.48.2-2, 2014-GR-13.18.50.2-2, GR-13.18.50.3-2]
 *> accept: {from: 2002}
-*> requires: [A.4.2]
+*> requires: [A.4.2, A.3-46]
 *> source-format: free
 *>---
 *> §2002:13.16.48.2 GR2: "The SECURE clause has an effect only during the execution of an ACCEPT statement referencing

@@ -3,7 +3,6 @@
       *> rules: [GR-8.5.3.1-1, 2014-GR-8.5.3-1]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:8.5.3.1 exception 1) — currency symbols match by
       *>   currency STRING
@@ -80,9 +79,11 @@
        01  TC TYPEDEF STRONG.
            05  AMT         PIC $$9.
        01  A TYPE TC.
+       01  A-E PIC X(3).
        PROCEDURE DIVISION.
            CALL L1C34HS USING A.
-           DISPLAY "A=[" A "]".
+           MOVE A TO A-E
+           DISPLAY "A=[" A-E "]".
            STOP RUN.
        END PROGRAM L1C34H.
 
@@ -96,10 +97,12 @@
        WORKING-STORAGE SECTION.
        01  TC TYPEDEF STRONG.
            05  AMT         PIC UU9.
+       01  L-E PIC X(3).
        LINKAGE SECTION.
        01  L TYPE TC.
        PROCEDURE DIVISION USING L.
            MOVE 42 TO AMT OF L.
-           DISPLAY "L=[" L "]".
+           MOVE L TO L-E
+           DISPLAY "L=[" L-E "]".
            GOBACK.
        END PROGRAM L1C34HS.

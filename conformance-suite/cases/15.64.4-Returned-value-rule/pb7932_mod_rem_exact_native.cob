@@ -2,8 +2,8 @@
       *> id: pb7932_mod_rem_exact_native
       *> rules: [RV-15.64.4-1, RV-15.77.4-1, DOC-A.1-123]
       *> accept: {from: 2002}
-      *> portable: unverified
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> NOT PORTABLE: how native arithmetic forms 10 ** 34 is the
       *> implementor's (§2023:8.8.1.3), and so is its remainder.

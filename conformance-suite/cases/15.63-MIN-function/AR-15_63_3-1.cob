@@ -3,7 +3,6 @@
       *> rules: [AR-15.63.3-1, 2014-RV-15.59.3-1]
       *> accept: {from: 2014}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:15.63.3 AR1 (MIN function). An output test: the program
       *> must translate and run at 2023 and DISPLAY exactly the lines
@@ -12,6 +11,13 @@
       *> (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MINTEST.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+      *> The sequence is named, so no order rests on the native one.
+       OBJECT-COMPUTER.
+           PROGRAM COLLATING SEQUENCE IS SUITE-SEQUENCE.
+       SPECIAL-NAMES.
+           ALPHABET SUITE-SEQUENCE IS STANDARD-1.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 N1 PIC 9 VALUE 7.

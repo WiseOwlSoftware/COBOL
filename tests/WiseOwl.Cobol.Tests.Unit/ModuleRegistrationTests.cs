@@ -106,6 +106,58 @@ public sealed class ModuleRegistrationTests
         Assert.False(Located(table, "P2097C"));
     }
 
+    /// <summary>A module whose code names a type of another one is registered once that one, and each module it names in turn, is compiled for this runtime
+    /// (docs/rearchitecture/DESIGN-external-repository.md §15.4). The modules may name each other. A referenced module's programs are not registered by the reference.</summary>
+    [Fact]
+    public void AModulesReferences_AreAskedForTheirVersion_AndNotRegistered()
+    {
+        var table = new RunUnit().Programs;
+        int asked = 0;
+        void A() => table.RegisterModule("Cobol.RA.__CobolModule", Current, RuntimeAbi.CallAbi, Registrar(table, null, ("P8493A", false)), [B]);
+        void B()
+        {
+            asked++;
+            table.RegisterModule("Cobol.RB.__CobolModule", Current, RuntimeAbi.CallAbi, Registrar(table, null, ("P8493B", false)), [A]);
+        }
+        A();
+        Assert.Equal(1, asked);
+        Assert.True(Located(table, "P8493A"));
+        Assert.False(Located(table, "P8493B"));
+        B();   // the module's own registration, by a CALL say
+        Assert.True(Located(table, "P8493B"));
+    }
+
+    [Fact]   // A refusal is the same at every attempt, for each module that reaches the refused one: a module accepted on the way to it is not accepted.
+    public void AModuleThatReachesARefusedOne_IsRefused_HoweverOftenAndFromWhereverItIsAsked()
+    {
+        var table = new RunUnit().Programs;
+        void Old() => table.RegisterModule("Cobol.RO.__CobolModule", Current, RuntimeAbi.CallAbi - 1, Registrar(table, null, ("P8493O", false)));
+        void B() => table.RegisterModule("Cobol.RB.__CobolModule", Current, RuntimeAbi.CallAbi, Registrar(table, null, ("P8493B", false)), [A]);
+        void A() => table.RegisterModule("Cobol.RA.__CobolModule", Current, RuntimeAbi.CallAbi, Registrar(table, null, ("P8493A", false)), [B, Old]);
+        foreach (Action attempt in new Action[] { A, B, A, B })
+        {
+            var e = Assert.Throws<CobolCallException>(attempt);
+            Assert.Equal("EC-PROGRAM-NOT-FOUND", e.EcName);
+            Assert.Contains("Cobol.RO.__CobolModule", e.Message, StringComparison.Ordinal);
+            Assert.Contains($"call ABI {RuntimeAbi.CallAbi - 1}", e.Message, StringComparison.Ordinal);
+        }
+        Assert.False(Located(table, "P8493A"));
+        Assert.False(Located(table, "P8493B"));
+    }
+
+    [Theory]   // The report of a missing assembly is a module's absence only when it is an assembly the module's own code names (ModuleNotDeployedTests); any other fault of the reference refuses the module.
+    [InlineData(true)]
+    [InlineData(false)]
+    public void AReferenceWhoseModuleCannotBeAsked_RefusesTheModule_AndSaysWhy(bool missing)
+    {
+        var table = new RunUnit().Programs;
+        Action reference = missing ? static () => throw new FileNotFoundException("no such file", "Elsewhere") : static () => throw new MissingMethodException("no such member");
+        var e = Assert.Throws<CobolCallException>(() => table.RegisterModule("Cobol.RN.__CobolModule", Current, RuntimeAbi.CallAbi,
+            Registrar(table, null, ("P8493N", false)), [reference]));
+        Assert.Contains(missing ? "no such file" : "no such member", e.Message, StringComparison.Ordinal);
+        Assert.False(Located(table, "P8493N"));
+    }
+
     [Fact]
     public void AModuleOfAnotherMinorVersion_IsCompatible()
     {

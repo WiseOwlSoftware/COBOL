@@ -11,6 +11,7 @@ using WiseOwl.Cobol.Compiler.Binding.Procedure;
 using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
+using WiseOwl.Cobol.Frontend.Cst;
 using WiseOwl.Cobol.Frontend.Parsing;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Validation;
@@ -244,7 +245,8 @@ internal sealed class StatementValidation(DataBinder data)
     /// <returns>The base word when the operand is a bare file-name; null after reporting.</returns>
     public Core.CobolWordContext? ScreenFileNameOperand(Core.DataReferenceContext operand, string verb)
     {
-        if (operand.cobolWord() is { } word && operand.dataReferenceSuffix().Length == 0)
+        // The file-name of LINAGE-COUNTER OF file-name is a qualifier: the operand is the register, no file-name.
+        if (operand.Register() == SpecialRegister.None && operand.cobolWord() is { } word && operand.dataReferenceSuffix().Length == 0)
             return word;
         using var _ = data.Edition.At(operand);
         data.Edition.Error(DiagnosticCatalog.FileNameOperandShape,
@@ -1038,6 +1040,18 @@ internal sealed class StatementValidation(DataBinder data)
         }
     }
 
+    /// <summary>Refuse a counter register written as record-name-1: LINAGE-COUNTER, LINE-COUNTER and PAGE-COUNTER are integer data items
+    /// (§2023:8.4.3.14.4 GR1, §2023:8.4.3.15.4 GR1), never a record, and two of them have no place <see cref="ResolveRecordName"/> could be
+    /// asked about. True when it was refused. <paramref name="rule"/> is the statement's own rule.</summary>
+    public bool RefuseCounterAsRecordName(Core.DataReferenceContext recordReference, string verb, string rule)
+    {
+        if (recordReference.Register() == SpecialRegister.None) return false;
+        string refText = WrittenSource.Of(recordReference);
+        data.Edition.Error(DiagnosticCatalog.StatementOperandRule,
+            $"{verb} '{refText}' — {rule}; '{refText}' is a counter, an integer data item, not a logical record of any file description entry");
+        return true;
+    }
+
     /// <summary>ISO §2023:14.9.32.3 SR1's SECOND half — "…in a SORT-MERGE file description entry". The first half
     /// ("shall be the name of a logical record", and its no-reference-modification corollary) is
     /// <see cref="ResolveRecordName"/>'s, shared with WRITE and REWRITE; this is the part RELEASE alone has,
@@ -1176,8 +1190,8 @@ internal sealed class StatementValidation(DataBinder data)
         // `02 GRP-ENTRY OCCURS 10 … 03 GRP2-ENTRY OCCURS 10`, the outer occurrence coming from IDX-1 in the WHEN
         // exactly as GR1 describes — and a lower bound failed six NIST programs (NC231A NC232A NC233A NC234A
         // NC237A NC238A) outright. Both spellings are legal: bare, and with the superordinate subscripts written
-        // (which SR2 permits, banning only the searched level's). The second is a COBOL-2023 permission (the 2002 text,
-        // the 2009 committee draft and the 2014 FCD 1.0 ban every subscript on identifier-1), gated on RECOGNITION by the parse arm of
+        // (which SR2 permits, banning only the searched level's). The second is a COBOL-2023 permission (§2002:14.8.34.2 SR1
+        // and §2014:14.9.34.2 SR1 ban every subscript on identifier-1), gated on RECOGNITION by the parse arm of
         // VersionConformancePass (construct search-identifier-1-enclosing-subscript-2023), so this count
         // is the 2023 rule at every edition.
         // ⛔ THE ARITY WALK IS WRITTEN ONCE, IN DataItem (the drift test
@@ -1443,6 +1457,23 @@ internal sealed class StatementValidation(DataBinder data)
     {
         if (IsInspectElementaryCharacterItem(p)) return true;
         data.Edition.Error(DiagnosticCatalog.InspectOperandRule, $"INSPECT operand '{refText}' shall reference an elementary item "
+            + "described implicitly or explicitly as usage display or national " + InspectOperandUsageCitation);
+        return false;
+    }
+
+    /// <summary>What keeps a counter register out of a position that admits "an elementary item described implicitly or explicitly as usage display or
+    /// national" (INSPECT SR1 and SR2, STRING SR1): the usage of the register's implicit description, PAGE-COUNTER's and LINE-COUNTER's binary integer
+    /// (determination D-COUNTER-REGISTERS, docs/conformance/3). Null for LINAGE-COUNTER, which is usage display, and for any other operand.</summary>
+    internal static string? CounterOutsideDisplay(BoundOperand operand) =>
+        operand is BoundComputedOperand { Expr: var register } && AlgebraicRanges.CounterRegisterIsUsageDisplay(register) is false
+            ? $"is a counter register, an unsigned integer item of USAGE {UsageFamilies.UsageWord(AlgebraicRanges.CounterRegisterUsage(register)!.Value)}, which has no character image"
+            : null;
+
+    /// <summary>SR2's counter-register half (<see cref="CounterOutsideDisplay"/>).</summary>
+    public bool CheckInspectCounterUsage(BoundOperand register, string refText)
+    {
+        if (CounterOutsideDisplay(register) is not { } reason) return true;
+        data.Edition.Error(DiagnosticCatalog.InspectOperandRule, $"INSPECT operand '{refText}' {reason}; it shall reference an elementary item "
             + "described implicitly or explicitly as usage display or national " + InspectOperandUsageCitation);
         return false;
     }
@@ -1866,13 +1897,13 @@ internal sealed class StatementValidation(DataBinder data)
 
         void Screen(Core.DataReferenceContext dref)
         {
-            if (refs.Probe(dref) is not { } probe) return;   // an unresolved name is the resolver's to report
-            DataItem root = probe.Item.Root;
+            if (refs.NamedItem(dref) is not { } named) return;   // an unresolved name is the resolver's to report
+            DataItem root = named.Root;
             if (data.Symbols.Files.FileWhoseRecordIs(root) is not { IsSortMerge: true } sd) return;
             using var _ = data.Edition.At(dref);
             data.Edition.Error(DiagnosticCatalog.SortMergeRecordInIoStatement,
                 $"{verb} '{WrittenSource.Of(dref)}' — "
-                + (ReferenceEquals(root, probe.Item) ? "" : $"'{probe.Item.DisplayName}' belongs to ")
+                + (ReferenceEquals(root, named) ? "" : $"'{named.DisplayName}' belongs to ")
                 + $"'{root.DisplayName}', a record description entry of the sort-merge file '{sd.DisplayName}', and {SortMergeRecordRuleCite}: \"A record description entry associated "
                 + "with file-name-1 shall not be specified in an input-output statement other than following the word "
                 + "FROM or the word INTO.\" Move the value to a working-storage item first, or name it in the FROM / "

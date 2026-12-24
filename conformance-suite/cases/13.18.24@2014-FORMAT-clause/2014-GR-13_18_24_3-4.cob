@@ -4,7 +4,6 @@
       *> accept: [2014]
       *> requires: [A.4.8]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:13.18.24.3 GR4 (FORMAT clause). An output test: the
       *> program must translate and run at 2014 and DISPLAY exactly the
@@ -38,6 +37,8 @@
        01  G-REC.
            05 G-TEXT  PIC X(18).
            05 G-NAT   PIC N(6).
+       WORKING-STORAGE SECTION.
+       01  G-NAT-E PIC X(6).
        PROCEDURE DIVISION.
        MAIN.
            OPEN OUTPUT F
@@ -53,7 +54,12 @@
            OPEN INPUT G
            READ G
            DISPLAY "[" G-TEXT "]"
-           DISPLAY "[" G-NAT "]"
+           IF G-NAT = N"no-056"
+               MOVE "no-056" TO G-NAT-E
+           ELSE
+               MOVE ALL "?" TO G-NAT-E
+           END-IF
+           DISPLAY "[" G-NAT-E "]"
            CLOSE G
            INITIALIZE F-REC
            OPEN INPUT F

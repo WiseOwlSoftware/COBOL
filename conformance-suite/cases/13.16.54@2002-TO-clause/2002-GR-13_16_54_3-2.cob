@@ -2,7 +2,7 @@
 *> id: 2002-GR-13_16_54_3-2
 *> rules: [2002-GR-13.16.54.3-2, 2014-GR-13.18.56.3-2, GR-13.18.56.4-2]
 *> accept: {from: 2002}
-*> requires: [A.4.2]
+*> requires: [A.4.2, A.3-46]
 *> source-format: free
 *>---
 *> §2002:13.16.54.3 GR2: "The TO clause has an effect only during execution of an ACCEPT screen statement referencing

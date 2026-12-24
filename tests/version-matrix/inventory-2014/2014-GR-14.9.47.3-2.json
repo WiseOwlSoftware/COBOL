@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#SameRecordAreaPeers; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#BindIoControl; src/WiseOwl.Cobol.Lowering/Verbs/WriteEmitter.cs#EmitWrite",
  "test-ref": "conformance:cases/14.8.47@2002-WRITE-STATEMENT/g2_write_same_record_area",
- "notes": "Arms: the record is available as the record of each file in SAME RECORD AREA, its own included (the R2/R3 lines would not show the written text). Without SAME RECORD AREA the content is unavailable, which no program may rely on. Widen g2_write_same_record_area."
+ "notes": "Arms: the record is available as the record of each file in SAME RECORD AREA, its own included (the R2/R3 lines would not show the written text). Without SAME RECORD AREA the content is unavailable, which no program may rely on."
 }

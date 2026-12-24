@@ -5,6 +5,7 @@
       *>    2014-GR-14.9.36.3-14]
       *> accept: [85, 2002, 2014]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> PB3511 - a SORT output procedure whose AT END GO TO leaves the named
       *>   procedure for the source element's last paragraph never reaches the

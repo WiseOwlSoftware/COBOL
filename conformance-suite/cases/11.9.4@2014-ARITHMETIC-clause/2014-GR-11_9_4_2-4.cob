@@ -4,7 +4,6 @@
       *> accept: {from: 2014}
       *> requires: [A.3-3, A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> The same rule at 2023: 11.9.5.2 GR3.
       *> §2014:11.9.4.2 GR4 (ARITHMETIC clause). An output test: the

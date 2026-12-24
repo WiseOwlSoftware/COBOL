@@ -1,0 +1,3 @@
+       >>LISTING ON
+       01 FILLER PIC X.
+       01 IN-ON PIC X(12) VALUE "TEXT WITH ON".

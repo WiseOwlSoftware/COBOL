@@ -993,6 +993,10 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         // of the statement running one receiver short.
         if (place is null)
         {
+            // An item whose description was refused is still the item the reference names, and the prohibitions below are about
+            // WHICH item receives (a formal parameter of a function, an item of a constant record), so a receiver that breaks one is a
+            // second mistake and keeps its report.
+            if (answer.DescriptionRefused is { } undescribed && ReceivingPlaceBar(dref, undescribed) is { } itemBar) return Refuse(itemBar);
             // ⛔ THE RESOLVER'S ANSWER, NOT A GUESS: only a DEFERRED shape is reported here.
             if (answer.Outcome == RefOutcome.Deferred)
                 ctx.Edition.Error(DiagnosticCatalog.ReceivingReferenceNotImplemented,
@@ -1068,11 +1072,12 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         return place;
     }
 
-    /// <summary>SET's twin of <see cref="ResolveReceiving(Core.ReceivingIdentifierContext)"/> (its receiving identifier
-    /// has no data-address alternative: Format 7 spells <c>ADDRESS OF data-name-1</c> as a receiver of its own).</summary>
+    /// <summary>SET's twin of <see cref="ResolveReceiving(Core.ReceivingIdentifierContext)"/>, for the formats that print no
+    /// ADDRESS receiver (Format 7 spells <c>ADDRESS OF data-name-1</c> as a receiver of its own).</summary>
     public Place? ResolveReceiving(Core.SetReceivingIdentifierContext r) =>
         r.dataReference() is { } d ? ResolveReceiving(d)
         : r.nonReceivableIdentifier() is { } n ? RefuseNonReceivable(n)
+        : r.dataAddressIdentifier() is { } a ? RefuseNonReceivable(NonReceivableForm.DataAddress, a)
         : null;   // error recovery's empty alternative — the parser reported it
 
     /// <summary>The receiving data references of a list of <c>receivingIdentifier</c>s, each non-receivable one refused
@@ -1439,6 +1444,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         Core.AdditiveExpressionContext or Core.MultiplicativeExpressionContext => BindChain(node, context),
         Core.PowerExpressionContext p => BindPower(p, context),
         Core.UnaryExpressionContext u => u.primaryExpression() is { } pr ? BindExprCore(pr, context)
+            : SignedZeroFloatingLiteral(u) is { } refused ? refused
             : u.addOp().GetText() == "-" ? new BoundNegate(BindExprCore(u.unaryExpression(), context))
                 : BindExprCore(u.unaryExpression(), context),
         Core.PrimaryExpressionContext pe => BindPrimary(pe, context),
@@ -1446,6 +1452,21 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         Core.DataReferenceContext d => RefExpr(d, context),
         _ => BindOperandExprCore(node, context),   // operand wrappers (sendingOperand, arithmeticPhraseOperand, …)
     };
+
+    /// <summary>A floating-point literal whose own sign breaks §2023:8.3.3.3.3 SR4 ("neither the significand nor the exponent shall have a
+    /// negative sign" when the digits of the significand are all zero), reported as the literal it is; null for every other operand. A
+    /// sign that a space does not follow is no unary operator (§2023:8.8.1.1) and belongs to the literal, and the grammar reads both as
+    /// <c>addOp unaryExpression</c>.</summary>
+    private BoundExpr? SignedZeroFloatingLiteral(Core.UnaryExpressionContext signed)
+    {
+        if (signed.unaryExpression()?.primaryExpression()?.numericLiteral() is not { } literal
+            || signed.addOp().Stop.StopIndex + 1 != literal.Start.StartIndex) return null;
+        string text = signed.addOp().GetText() + literal.GetText();
+        string canonical = NumericLiteral.Normalize(text, ctx.Data.State.Configuration.DecimalPointIsComma, out _);
+        if (SpecialNamesBinder.FloatingFormIssue(canonical, ctx.Edition.Edition.Year) is not NumericLiteral.FloatingLiteralIssue.ZeroForm) return null;
+        using var at = ctx.Edition.At(signed);
+        return NumericLiteralExpr(text);
+    }
 
     /// <summary>An arithmetic expression that is an operation of its own under ARITHMETIC IS STANDARD, bound under the arithmetic
     /// its own operands put in force and stamped with it (§2002:8.8.1.3; <see cref="BinderContext.OperationArithmetic"/>).</summary>

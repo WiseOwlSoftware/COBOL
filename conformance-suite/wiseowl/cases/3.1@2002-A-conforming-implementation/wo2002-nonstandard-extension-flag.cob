@@ -9,8 +9,11 @@
       *> shall provide a warning mechanism, optionally invoked at compile
       *> time, that indicates its use. USAGE COMP-5 is one of WiseOwl COBOL's
       *> extensions; with the flag-extensions option it draws COBOL2894. The
-      *> program's output is the same with or without the option. Which words
-      *> are extensions is the implementor's, so never portable.
+      *> program's output is the same with or without the option. That
+      *> COMP-5 is an extension here, the option and the code are WiseOwl
+      *> COBOL's, so this test is; the portable half of the rule, a
+      *> diagnostic at the entry from any compiler, is the suite's
+      *> suite14-usage-outside-the-format.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. W6EXTFL.
        DATA DIVISION.

@@ -2,9 +2,9 @@
       *> id: 2014-GR-9_1_12_6-4
       *> rules: [2014-GR-9.1.12.6-4, 2014-GR-13.18.43.3-19]
       *> accept: [2014]
+      *> portable: unverified
       *> requires: [A.3-32, A.3-35]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:9.1.12.6 GR4 (I-O status). An output test: the program
       *> must translate and run at 2014 and DISPLAY exactly the lines

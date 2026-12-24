@@ -3,9 +3,9 @@
       *> rules: [DOC-A.1-86, GR-13.18.60.4-3, GR-14.9.50.4-6,
       *>    2014-GR-13.18.40.3-14, 2014-DOC-A.1-79]
       *> accept: {from: 2002}
-      *> portable: unverified
-      *> requires: [A.3-23, A.4.14]
+      *> requires: [A.3-23, A.3-46, A.4.14]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> NOT PORTABLE: which contents of a BINARY or PACKED-DECIMAL item
       *> are invalid on format is implementor-defined (§2023:13.18.60.4

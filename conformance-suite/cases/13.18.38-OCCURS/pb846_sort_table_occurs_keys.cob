@@ -5,7 +5,6 @@
 *>    2014-GR-14.9.36.3-18, 2014-GR-14.9.36.3-21, 2014-GR-14.9.36.3-22]
 *> accept: [2002, 2014]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO/IEC 1989:2023 §2023:14.9.40 SORT Format 2 (table) with the KEY phrase OMITTED. kb/Work PB846.
       *>
@@ -26,6 +25,13 @@
       *>                   replace): ASCENDING KA, DESCENDING KB. The table's KEY phrase plays no part.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB846ST.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+*> The sequence is named, so no order rests on the native one.
+OBJECT-COMPUTER.
+    PROGRAM COLLATING SEQUENCE IS SUITE-SEQUENCE.
+SPECIAL-NAMES.
+    ALPHABET SUITE-SEQUENCE IS STANDARD-1.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 TA.

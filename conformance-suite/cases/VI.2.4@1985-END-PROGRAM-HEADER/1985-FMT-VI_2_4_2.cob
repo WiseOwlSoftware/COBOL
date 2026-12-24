@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 1985-FMT-VI_2_4_2
       *> rules: [1985-FMT-VI.2.4.2]
-      *> accept: [85, 2002]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> §1985:VI.2.4.2 (END PROGRAM HEADER), the general format

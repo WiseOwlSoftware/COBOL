@@ -155,7 +155,6 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
                     $"DIVIDE REMAINDER with {g.receivingArithmeticOperand().Length} GIVING receivers: Formats 4–5 print exactly one quotient receiver "
                     + "(" + ctx.Edition.Edition.CiteRule("§1985:VI.6.11.2", "§2023:14.9.12.2", y2002: "§2002:14.8.11.1", y2014: "§2014:14.9.11.1") + ")");
             }
-            if (quotients.Count != 1) return BoundRejected.Reported(ctx.Edition);   // the one receiver was refused at its own operand
             // identifier-4 rides the ONE receiving chokepoint like every other resultant —
             // a direct Refs.Resolve bypass would skip the CONSTANT RECORD / CAPACITY-register / constant-name
             // screens, and §2023:14.9.12.3 SR2 fixes its category (numeric or numeric-edited). It is identified when the remainder
@@ -163,6 +162,7 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
             if (host.Expr.ResolveReceivingAtStore(rem.receivingIdentifier()) is not { } r0
                 || host.Expr.ScreenResultant(r0, rem.receivingIdentifier(), editedOk: true, new("§1985:VI.6.11.3 SR1", "§2023:14.9.12.3 SR2", "§2002:14.8.11.2 SR2", "§2014:14.9.11.2 SR2")) is not { } r)
                 return new BoundUnsupported($"DIVIDE REMAINDER receiver '{WrittenSource.Of(rem.receivingIdentifier())}'");
+            if (quotients.Count != 1) return BoundRejected.Reported(ctx.Edition);   // the one receiver was refused at its own operand
             ctx.Validation.CheckComposite("DIVIDE", [dividend, divisor], quotients, CompositeMembers.ReceivingItems85);
             ctx.Data.Procedure.ClaimInterleavedReceiver(r);   // the quotient was claimed with the other Receivers (ExpressionBinder.ReceiverOf)
             return new BoundDivideRemainder(order.Of(dividend), order.Of(divisor), quotients[0], r, sizeErr);

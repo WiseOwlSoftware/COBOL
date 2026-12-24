@@ -3,7 +3,7 @@
 *> rules: [2002-GR-14.8.10.3-14, 2002-GR-14.8.10.3-15, 2014-GR-14.9.10.3-15, GR-14.9.11.4-15,
 *>    2014-GR-14.9.10.3-16, GR-14.9.11.4-16]
 *> accept: {from: 2002}
-*> requires: [A.4.2]
+*> requires: [A.4.2, A.3-46]
 *> source-format: free
 *>---
 *> §2002:14.8.10.3 GR14: "If the LINE phrase is not specified, the screen record starts on line 1." §2002:14.8.10.3

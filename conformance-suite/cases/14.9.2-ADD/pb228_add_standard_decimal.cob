@@ -7,7 +7,6 @@
       *> accept: [2014]
       *> requires: [A.3-3]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.2.4 GR1, GR2 and GR3, SECOND PARAGRAPH of each -
       *> the ADD rules that exist only under standard arithmetic.
@@ -81,6 +80,9 @@
           05 P PIC 9(31) VALUE 1000000000000000000000000000004.
           05 Q PIC 9V9 VALUE 2.2.
           05 T PIC 9 VALUE 9.
+       01  P-E1 PIC ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ9.
+       01  Q-E1 PIC 9.9.
+       01  T-E PIC X.
        PROCEDURE DIVISION.
        MAIN.
            ADD X Z Y TO R1
@@ -99,6 +101,9 @@
            MOVE G3 TO ED
            DISPLAY "GIV-3 G3=" ED
            ADD CORRESPONDING SRC TO DST
-           DISPLAY "CORR  P=" P OF DST
-           DISPLAY "CORR  Q=" Q OF DST " T=" T
+           MOVE P OF DST TO P-E1
+           DISPLAY "CORR  P=" P-E1
+           MOVE Q OF DST TO Q-E1
+           MOVE T TO T-E
+           DISPLAY "CORR  Q=" Q-E1 " T=" T-E
            STOP RUN.

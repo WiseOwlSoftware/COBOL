@@ -2,9 +2,8 @@
 *> id: l1_vldi_fatal_exception_resumed
 *> rules: [GR-8.5.1.11.3-5, 2014-GR-8.5.1.8.2-p2]
 *> accept: {from: 2014}
-*> requires: [A.4.4, A.4.5, A.4.12]
+*> requires: [A.3-46, A.4.4, A.4.5, A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 2023:8.5.1.11.3 5) (2014:8.5.1.8.2 5)) - a fatal exception that is RESUMEd leaves
       *> the program's variable-length items as they were
@@ -53,6 +52,9 @@
        01 Z PIC 9 VALUE 0.
        01 Q PIC 9 VALUE 7.
        01 N PIC 99.
+       01  N-E PIC Z9.
+       01  TE-E1 PIC ZZ9.
+       01  TE-E2 PIC ZZ9.
        PROCEDURE DIVISION.
        DECLARATIVES.
        H SECTION.
@@ -68,7 +70,11 @@
            MOVE "ABCD" TO D.
            DIVIDE Z INTO Q.
            MOVE TCAP TO N.
-           DISPLAY "CAP=" N " " TE (1) TE (2).
+           MOVE N TO N-E
+           MOVE TE (1) TO TE-E1
+           MOVE TE (2) TO TE-E2
+           DISPLAY "CAP=" N-E " " TE-E1 TE-E2.
            MOVE FUNCTION LENGTH (D) TO N.
-           DISPLAY "D=[" D "] " N.
+           MOVE N TO N-E
+           DISPLAY "D=[" D "] " N-E.
            STOP RUN.

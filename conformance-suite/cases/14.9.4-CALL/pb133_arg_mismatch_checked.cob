@@ -3,6 +3,7 @@
 *> rules: [GR-14.9.4.4-3, GR-14.8.1-p2, 2014-GR-14.9.4.3-3,
 *>    SR-14.8.2.1-p1, 2014-SR-14.8.1-p1, 2014-GR-14.8-p2]
 *> accept: {from: 2014}
+*> requires: [A.3-46]
 *> source-format: free
 *>---
       *> kb/Work PB133 wave C2b - ISO 14.8.2.1 via 14.9.4.4 GR3d: a dynamic Format-1 CALL supplying one

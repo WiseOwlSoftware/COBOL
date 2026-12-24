@@ -4,6 +4,7 @@
       *>    GR-14.6.3-p7, GR-14.6.3-p4, 2014-GR-14.9.36.3-11]
       *> accept: [85, 2002, 2014]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> PB3511 - a SORT input procedure whose GO TO leaves the named procedure
       *>   for the source element's last paragraph never reaches the return

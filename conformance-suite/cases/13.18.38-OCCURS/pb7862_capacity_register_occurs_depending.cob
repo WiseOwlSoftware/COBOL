@@ -6,7 +6,6 @@
       *> accept: {from: 2014}
       *> requires: [A.4.4]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB7862. "Data-name-3 defines a numeric data item that
       *> contains the current capacity of the associated table" (2014

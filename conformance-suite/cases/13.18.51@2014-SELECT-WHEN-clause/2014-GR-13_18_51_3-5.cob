@@ -4,7 +4,6 @@
       *> accept: [2014]
       *> requires: [A.3-32, A.3-35, A.4.8, A.4.13]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:13.18.51.3 GR5 (SELECT WHEN clause). An output test: the
       *> program must translate and run at 2014 and DISPLAY exactly the

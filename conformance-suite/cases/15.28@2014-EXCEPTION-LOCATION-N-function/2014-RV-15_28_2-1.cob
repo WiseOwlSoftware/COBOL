@@ -2,9 +2,8 @@
       *> id: 2014-RV-15_28_2-1
       *> rules: [2014-RV-15.28.2-1, 2014-FMT-15.28.1]
       *> accept: [2014]
-      *> requires: [A.4.12]
+      *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:15.28.2 RV1 (EXCEPTION-LOCATION-N function). An output
       *> test: the program must translate and run at 2014 and DISPLAY

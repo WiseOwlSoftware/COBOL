@@ -2,7 +2,7 @@
 *> id: nonfatal_use_procedure_ends_the_statement
 *> rules: [GR-14.9.49.4-13, GR-14.6.13.1.4-3, GR-8.5.1.9.6-1]
 *> accept: {from: 2023}
-*> requires: [A.4.4, A.4.12]
+*> requires: [A.3-46, A.4.4, A.4.12]
 *> source-format: free
 *>---
 *> §2023:14.6.13.1.4 3): the declarative runs and "If execution of the declarative completes normally, execution

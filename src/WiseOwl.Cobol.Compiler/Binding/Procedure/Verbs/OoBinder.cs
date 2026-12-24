@@ -5,6 +5,7 @@ using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions.Diagnostics;
+using WiseOwl.Cobol.Frontend.Cst;
 using WiseOwl.Cobol.Frontend.Parsing;
 
 using WiseOwl.Cobol.Compiler.Oo;
@@ -62,6 +63,8 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
     public BoundStatement OoWrapPropertyOps(BoundStatement core, int mark)
     {
         if (host.Window.TakePropertyOps(mark) is not { } taken) return core;
+        // A refused statement stores and reads nothing, so it says of no property whether it was to be got or set.
+        if (core is BoundRejected) return core;
 
         List<BoundStatement> pre = [], post = [];
         List<ReceiverBracket> brackets = [];
@@ -106,6 +109,10 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             if (kind == StoreKind.WriteInPart && op.Get is null)
                 pre.Add(new BoundMove(new BoundFigurative(tempPlace.Item is { Pic.Category: PicCategory.Numeric } ? 'Z' : 'S'),
                     [tempPlace]));
+            // A temporary no GET fills has no count of its own (§2023:8.4.3.9.4 GR2): the statement stores into the whole table area.
+            if (!needGet && OdoModel.ArrivingCount(op.Temp) is { } count && ctx.Refs.Places.ResolveItem(count) is { } countPlace)
+                pre.Add(new BoundMove(new BoundNumericLiteral(RecordLayout.Occurrences(DataItem.OdoTableBeneath(op.Temp)!).ToString(System.Globalization.CultureInfo.InvariantCulture)),
+                    [countPlace]));
             if (needSet)
             {
                 if (op.Set is null)
@@ -174,7 +181,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         var receiver = identification.IdentifyOptional(inv.Receiver);
         var args = inv.Args?.Select(a => a.Source is { } src
             ? a with { Source = a.WriteBack ? identification.IdentifyShared(src) : identification.Identify(src) } : a).ToList();
-        var returning = identification.IdentifyOptional(inv.Returning);
+        var returning = identification.IdentifyResult(inv.Returning);
         return inv with { Receiver = receiver, Args = args, Returning = returning };
     }
 
@@ -328,7 +335,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             // class-name reading is taken only for a name that is not a data item (the OoBindByReceiver partition).
             // A parameter-name declared CLASS is an object-class-name in every expansion (§2023:11.3.4 GR6), so SR3 holds for
             // it in the definition bound as itself too.
-            if (computedReceiver is null && atom?.dataReference() is { } cref && ctx.Refs.Probe(cref) is null
+            if (computedReceiver is null && atom?.dataReference() is { } cref && ctx.Refs.NamedItem(cref) is null
                 && host.OoClasses?.Names.Lookup(cref, cref, OoNameWant.Class) is { Class: not null } or { IsFormal: true })
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeUniversalReferenceRule,
                     $"INVOKE {WrittenSource.Of(cref)} {WrittenSource.Of(identifier2)}: when {ClassOperand} is specified, literal-1 "
@@ -469,6 +476,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             // superclass's, which each expansion's actual decides (§2023:9.3.9, §2023:9.3.8.2.4).
             if (sm is null && cur.FormalBaseName is not null)
                 return OoBindDeferredInvoke(site, $"INVOKE {predefined} \"{methodName}\"");
+            if (sm is null && ctx.Edition.NoteCauseReportedAtEntry(searchRoot)) return BoundRejected.Reported(ctx.Edition);
             if (sm is null)
             {
                 // §2023:14.9.23.3 SR4 f)–i): SELF or SUPER × a factory or an instance method — the same two facts the
@@ -520,7 +528,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         // so this is a Probe; the else-tail below reports when NEITHER reading holds (R30).
         // ⛔ Probe to DISCRIMINATE, RESOLVE to commit: a probe is unscreened, so its Place must
         // never enter the bound tree — the receiver's subscripts would bypass every position screen.
-        if (ctx.Refs.Probe(dref) is not null)
+        if (ctx.Refs.NamedItem(dref) is not null)
             // Discriminated as identifier-1: the committed answer decides, never the class-name reading.
             return host.Expr.ResolveSending(dref) is var ra && ra.Place is { } receiver
                 ? OoBindInstanceInvoke(site, receiver, methodName) : ra.Refusal(ctx.Edition);
@@ -761,13 +769,19 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             var named = lookup.Class;
             if (named is null || !cur.Superclasses.Contains(named))
             {
+                // The name the INHERITS clause writes, refused there, is refused there alone.
+                if (cur.LineageUndecided && cur.Bases.Any(b => CobolNames.Same(b, qualifier.GetText())))
+                {
+                    if (report) ctx.Edition.NoteCauseReportedAtEntry(cur);
+                    return null;
+                }
                 if (report)
                     ctx.Edition.Error(DiagnosticCatalog.SuperQualifierNotInherited,
                     $"{position} {written}: '{WrittenSource.Of(qualifier)}' is "
                     + (named is null ? "not a class this source element may reference"
                         : cur.Base is null ? $"not inherited — class '{cur.DisplayName}' has no INHERITS clause"
                         : $"not a class the INHERITS clause of '{cur.DisplayName}' names ({string.Join(", ", cur.Superclasses.Select(s => $"'{s.DisplayName}'"))})")
-                    + $" ({ctx.Edition.Edition.CiteRuleFrom2002("§2002:8.4.2.8.2 SR4", "§2023:8.4.3.8.3 SR4", y2014: "§2014:8.4.2.8.2 SR4")} — object-class-name-1 shall be the name of a class specified in the "
+                    + $" ({ctx.Edition.Edition.CiteRuleFrom2002("§2002:8.4.2.8.2 SR4", "§2023:8.4.3.8.3 SR4", y2014: "§2014:8.4.2.8.2 SR4")} — {ClassOperand} shall be the name of a class specified in the "
                     + "INHERITS clause of the containing class definition)");
                 return null;
             }
@@ -780,14 +794,19 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             if (report)
                 ctx.Edition.Error(DiagnosticCatalog.SuperQualifierRequired,
                     $"{position} SUPER in class '{cur.DisplayName}', which INHERITS FROM {string.Join(", ", cur.Superclasses.Select(s => s.DisplayName))}: "
-                    + "if the INHERITS clause of the containing class definition specifies more than one object-class-name, "
-                    + "object-class-name-1 shall be specified ("
+                    + $"if the INHERITS clause of the containing class definition specifies more than one {ctx.Edition.Edition.ObjectClassName}, "
+                    + $"{ClassOperand} shall be specified ("
                     + EditionInfo.Designated(ctx.Edition.Edition.CiteFrom2002("§2002:8.4.2.8.2 SR5", "§2023:8.4.3.8.3 SR5", y2014: "§2014:8.4.2.8.2 SR5"))
                     + ")");
             return null;
         }
         if (cur.Base is { } b) return (cur, b);   // GR3 — the restricted search STARTS at the base class
         if (cur.FormalBaseName is not null) return (cur, null);   // … at the actual of a formal superclass
+        if (cur.LineageUndecided)   // the class has an INHERITS clause, and what it names was refused there
+        {
+            if (report) ctx.Edition.NoteCauseReportedAtEntry(cur);
+            return null;
+        }
         // Trap #7 — SUPER in a root class is a clean compile diagnostic, never an internal error (applies identically
         // to the FACTORY flavor).
         if (report)
@@ -843,8 +862,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
     private string InvokeResolutionRule => InvokeGeneralRule("GR7b");
 
     /// <summary>What a rule calls the class-name operand: class-name-1 before COBOL-2023, object-class-name-1 from it.</summary>
-    private string ClassOperand => ctx.Edition.Edition.Choose("class-name-1", "object-class-name-1", y2002: "class-name-1",
-        y2014: "class-name-1");
+    private string ClassOperand => ctx.Edition.Edition.ObjectClassName + "-1";
 
     /// <summary><c>INVOKE class-name-1 "m" …</c>: §2023:14.9.23.3 SR3 — "The value of literal-1 shall be the name of a
     /// method defined in the factory interface of object-class-name-1". Resolution walks the INHERITS chain over
@@ -863,6 +881,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             var bound = OoBindSearchedInvoke(site, fm, new MethodSearch(cls, null, Factory: true, null), InvokeForm.Factory, null, classView);
             return bound is BoundInvoke bi ? bi with { ClassClrName = cls.ClrName, ReceiverClass = cls } : bound;
         }
+        if (ctx.Edition.NoteCauseReportedAtEntry(cls)) return BoundRejected.Reported(ctx.Edition);
         if (IsStandardNew(method))
             return NewWithoutBase($"INVOKE {cls.DisplayName} \"{method}\"", cls,
                 $"{InvokeSyntaxRule("SR3")} — literal-1 shall be the name of a method defined in the factory interface of {ClassOperand}");
@@ -993,6 +1012,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             // A UNIVERSAL receiver with a literal selector (SR4 permits literal-1; it still cannot bind
             // statically — no roster exists at compile time): the D10 dynamic path.
             return OoBindUniversalInvoke(site, receiver, methodLiteral: method, methodSource: null);
+        if (rdesc.NameRefused && ctx.Edition.NoteCauseReportedAtEntry(receiver.Item)) return BoundRejected.Reported(ctx.Edition);
         string className = rdesc.Name!;
         // An INTERFACE-typed receiver: resolution over the interface's prototype closure (§2023:14.9.23.3 SR4e);
         // the emitted call is static C# interface dispatch behind the same GR5 null guard.
@@ -1001,6 +1021,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             var proto = MethodRoster.Of(host.OoClasses.Names.AllPrototypes(recvIface)).Find(new ExternalizedMethodName(method));
             if (proto is null)
             {
+                if (ctx.Edition.NoteCauseReportedAtEntry(recvIface)) return BoundRejected.Reported(ctx.Edition);
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeMethodNotDefined,
                     $"INVOKE '{recvName}' \"{method}\": interface '{recvIface.DisplayName}' (and "
                     + "its INHERITS closure) does not declare a method named '" + method + "' "
@@ -1023,7 +1044,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         // §2023:14.9.23.3 SR4 a)–d): the rule a typed receiver's method name answers to is chosen by its description's
         // two axes — object-class-name or ACTIVE-CLASS, with or without FACTORY — so the citation is derived from
         // the same two facts the roster lookup above used, never written per arm.
-        string classWord = ClassOperand[..^"-1".Length];
+        string classWord = ctx.Edition.Edition.ObjectClassName;
         (string typedLetter, string typedWhose) = (rdesc.Kind is ObjectRefKind.ActiveClass, rdesc.Factory) switch
         {
             (false, true) => ("SR4a", $"factory interface of that {classWord}"),
@@ -1032,6 +1053,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             (true, false) => ("SR4d", "instance interface of the class containing the INVOKE statement"),
         };
         string typedRule = $"{InvokeSyntaxRule(typedLetter)} — literal-1 shall be the name of a method contained in the {typedWhose}";
+        if (m is null && ctx.Edition.NoteCauseReportedAtEntry(cls)) return BoundRejected.Reported(ctx.Edition);
         if (m is null && rdesc.Factory && IsStandardNew(method))
             return NewWithoutBase($"INVOKE '{recvName}' \"{method}\"", cls, typedRule);
         if (m is null)
@@ -1129,13 +1151,17 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         var order = host.OperandOrder.Operands(identificationStep: true);
         if (receiver is not null) order.Item(() => receiver);
         var args = new List<BoundInvokeArg>(formals.Count);
+        bool argumentRefused = false;
         for (int i = 0; i < argCtxs.Count; i++)
         {
             var before = host.Window.Mark;
             if (OoBindInvocationArg(argCtxs[i], formals[i], m.DisplayName, site.Verb, invokedWith) is not { } a)
-                return BoundRejected.Reported(ctx.Edition);
+            {
+                argumentRefused = true;   // the arguments beside it and the RETURNING item report their own faults
+                continue;
+            }
+            int at = args.Count;
             args.Add(a);
-            int at = i;
             if (a.WriteBack) order.Identified(before, a.Source);
             else order.Bound(before, a.Source ?? a.ContentExpr ?? (object?)a.ContentBool, h => args[at] = a with
             {
@@ -1143,6 +1169,11 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 ContentExpr = a.ContentExpr is { } expr ? h.Expr(expr) : null,
                 ContentBool = a.ContentBool is { } boolean ? h.Boolean(boolean) : null,
             });
+        }
+        if (argumentRefused)
+        {
+            if (site.ReturningRef is { } returningBeside) _ = host.Expr.ResolveReceiving(returningBeside);
+            return BoundRejected.Reported(ctx.Edition);
         }
         order.Settle();
         // The trailing omitted arguments (§2023:14.9.23.4 GR9 — "or a trailing argument is omitted"): each takes its
@@ -1250,6 +1281,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
     private string? ReturningMatchViolation(DataItem sending, Place receiving, ObjectRefDescriptor invokedWith)
     {
         const string Rule = "(ISO §2023:9.3.6 match rules 6 and 7)";
+        if (ActivationDescriptions.EitherRefused(sending, receiving.Item)) return null;
         if (sending.Pic is { Category: PicCategory.ObjectReference } sendPic
             && receiving.Item.Pic is { Category: PicCategory.ObjectReference } recvPic)
             return host.OoClasses is { } classes
@@ -1878,7 +1910,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 {
                     Err($"argument NULL for ACTIVE-CLASS formal '{formal.DisplayName}': the method is invoked with "
                         + $"{invokedWith.Spelled} — {ctx.Edition.Edition.CiteFrom2002("§2002:14.7.1.2.2", "§2023:14.8.2.3.3", y2014: "§2014:14.8.1.2.2")} requires it to be invoked with SELF, SUPER or an "
-                        + "ACTIVE-CLASS reference, or with an object-class-name or a reference described with one and ONLY");
+                        + $"ACTIVE-CLASS reference, or with {ctx.Edition.Edition.AnObjectClassName} or a reference described with one and ONLY");
                     return null;
                 }
                 return Located(new BoundInvokeArg(formal, null, null, null, WriteBack: false, ByContent: true)
@@ -1932,6 +1964,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         order.Item(() => receiver);
         order.Item(() => methodSource);
         var args = new List<BoundUniversalArg>(argCtxs.Count);
+        bool argumentRefused = false;
         foreach (var a in argCtxs)
         {
             // §2023:14.9.23.2's OMITTED operand is the BY REFERENCE branch's, so SR6 admits it; with no
@@ -1980,7 +2013,10 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             }
             // The receiving chokepoint reports every null it returns (a second diagnostic here only repeated it).
             if (order.Receiving(() => host.Expr.ResolveReceiving(dref)) is not { } p)
-                return BoundRejected.Reported(ctx.Edition);
+            {
+                argumentRefused = true;   // the arguments beside it and the RETURNING item report their own faults
+                continue;
+            }
             // SR9 and SR12 over identifier-3 — with no GR6 a) 2. fallback here (SR6), a special register or a
             // compiler temporary is refused rather than passed BY CONTENT.
             if (!host.Params.ScreenSection(p, dref, DiagnosticCatalog.InvokeOperandSection,
@@ -2010,6 +2046,11 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
 
         Place? retPlace = null;
         WiseOwl.Cobol.Runtime.ActivationDescription? retDesc = null;
+        if (argumentRefused)
+        {
+            if (site.ReturningRef is { } returningBeside) _ = host.Expr.ResolveReceiving(returningBeside);
+            return BoundRejected.Reported(ctx.Edition);
+        }
         if (site.ReturningRef is { } retRef)
         {
             if (OoResolveReturning(retRef, methodName: null) is not { } rp) return BoundRejected.Reported(ctx.Edition);
@@ -2037,7 +2078,8 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         // Whether the class containing the statement is, or implements, what the receiver names turns on an actual when
         // the receiver names a parameter-name or the class inherits from one: those relations are each
         // expansion's (§2023:9.3.8.2.4), and only the ONLY and FACTORY axes below are asked here.
-        bool relationTurnsOnFormal = rd.Formal || cur.FormalBaseName is not null;
+        // A refused INHERITS clause leaves them undecided too.
+        bool relationTurnsOnFormal = rd.Formal || cur.FormalBaseName is not null || cur.LineageUndecided;
         switch (rd.Kind)
         {
             case ObjectRefKind.Universal:
@@ -2128,10 +2170,12 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             // ⛔ NAME THE RECEIVERS: `targetRefs` is in hand, and a message
             // opening `SET … TO SUPER` would be transliterated by the diagnostic renderer to `SET . TO SUPER`.
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.ObjectReferenceAssignmentNotConforming,
-                $"SET {SetFormatSelection.Written(targetRefs)} TO SUPER: SUPER shall not be the sending operand "
+                $"SET {SetFormatSelection.Written(targetRefs)} TO {senderText}: SUPER shall not be the sending operand "
                 + $"of an object-reference SET ({EditionInfo.Designated(OoConformance.SetRules(ctx.Edition.Edition))} SR9)");
         }
         var targets = new List<Place>(targetRefs.Count);
+        var written = new List<Core.DataReferenceContext>(targetRefs.Count);   // the reference of each target
+        bool unresolved = false;
         foreach (var t in targetRefs)
         {
             // ⛔ NO EXCEPTION-OBJECT ARM HERE. §2023:8.4.3.6.3 SR1 is one row of the receiving
@@ -2146,14 +2190,16 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             // where index-name-1 may be written, and an index-name is not a data reference, so the resolver
             // cannot resolve one — `SET IX TO U` would produce a FALSE "'IX' is not defined" about a name the
             // program's INDEXED BY phrase declares.
-            bool indexName = host.Expr.IndexFieldOf(t) is not null;
-            var probe = indexName ? null : ctx.Refs.Probe(t);            // R30: the probe never diagnoses
-            if (!indexName && probe is null)
+            // A counter register is a numeric data item with no place to probe (§2023:8.4.3.15.4 GR1): SR8 is the rule it breaks too.
+            bool noPlace = t.Register() != SpecialRegister.None || host.Expr.IndexFieldOf(t) is not null;
+            var probe = noPlace ? null : ctx.Refs.Probe(t);            // R30: the probe never diagnoses
+            if (!noPlace && probe is null)
             {
                 host.Expr.ResolveReceiving(t);                                      // ISO §2023:8.4.2.1 — the resolver's own rule
-                return new BoundUnsupported("SET object-reference receiving operand");
+                unresolved = true;   // the other receivers and the sender report their own faults
+                continue;
             }
-            if (indexName || probe!.Value.Item.Pic is not { Category: PicCategory.ObjectReference })
+            if (noPlace || probe!.Value.Item.Pic is not { Category: PicCategory.ObjectReference })
             {
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.ObjectReferenceAssignmentNotConforming,
                     $"SET '{WrittenSource.Of(t)}': the receiving operand of an object-reference SET shall be a "
@@ -2161,6 +2207,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             }
             if (host.Expr.ResolveReceiving(t) is not { } tp) return new BoundUnsupported("SET object-reference receiving operand");   // reported by the resolver
             targets.Add(tp);
+            written.Add(t);
         }
 
         Place? src = null;
@@ -2208,7 +2255,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                     $"SET {SetFormatSelection.Written(targetRefs)} TO {senderText}: "
                     + "identifier-4 shall be an object reference — the sending operand of an object-reference "
                     + "SET is an object-reference data item, a function-identifier or inline method invocation of "
-                    + "class object, object-class-name-1, NULL or SELF, never a literal "
+                    + $"class object, {ClassOperand}, NULL or SELF, never a literal "
                     + "or an arithmetic expression (" + ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.35.1 Format 5", "§2023:14.9.39.2 Format 5",
                         y2014: "§2014:14.9.35.1 Format 5") + $", {OoConformance.SetRules(ctx.Edition.Edition)} SR9)");
             }
@@ -2218,24 +2265,30 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             // through ITS returned temporary, bound once by the sender classifier. Only a Ref is subject to the
             // register / class-name readings below, which are properties of a WRITTEN name.
             var senderRef = sender.Ref;
-            // ⛔ THE PREDEFINED REGISTER IS CLASSIFIED BEFORE THE GENERAL LOOKUP, and the ORDER is the rule
-            // (the same order SetFormatSelection.KindOf keeps on the receiving side). Below the
-            // resolved-sender arm, the general arm would claim EXCEPTION-OBJECT (§2023:8.4.3.6.3 SR2) and
-            // screen it against §2023:14.9.39.3 SR12's closed list, refusing `SET <typed> TO EXCEPTION-OBJECT` at
-            // COMPILE time. That is a rejection of legal source: the register is implicitly UNIVERSAL, and a
-            // typed receiver is answered by the RUN-TIME narrow check below, not by SR12.
+            // The predefined register has no data description entry to resolve, so it is asked before the general lookup (as SetFormatSelection.KindOf
+            // does on the receiving side). It is a data item "implicitly described … as a universal object reference" (§2023:8.4.3.6.3 SR2), so the
+            // receiver's rule screens it as it screens every universal sender: SR10, SR12 and SR14 name the senders of a receiver described with an
+            // interface-name, a class-name or ACTIVE-CLASS, and a universal object reference is none of them. "Conformance checking is done at compile
+            // time only", object views and invocations through a universal object reference excepted (§2023:9.3.8.1, NOTE), so no run-time check of the
+            // SET replaces the rule; `EXCEPTION-OBJECT AS class-name` is the conforming spelling.
             if (senderRef is not null && ctx.Refs.IsExceptionObjectRegister(senderRef))
-                // §2023:8.4.3.6 — the predefined register (ONE per run unit, GR2; implicitly universal SR2):
-                // a universal target copies the reference; a TYPED target gets the RUNTIME narrow check
-                // in the emitter (§2023:9.3.8.2 :12291 — EC-OO-UNIVERSAL on failure; the SR12 closed list is
-                // satisfied through the object-view-equivalent runtime conformance this register carries).
-                return new BoundSetObjectRef(targets, null, false, false) { FromExceptionObject = true };
+            {
+                var universal = PicInfo.ObjectReferenceItem(ObjectRefDescriptor.Universal);
+                bool conforms = true;
+                for (int i = 0; i < targets.Count; i++)
+                    conforms &= ScreenObjectRefAssignment(universal, targets[i].Item.Pic!, $"SET '{WrittenSource.Of(written[i])}' TO '{senderText}'");
+                return conforms && !unresolved ? new BoundSetObjectRef(targets, null, false, false) { FromExceptionObject = true } : BoundRejected.Reported(ctx.Edition);
+            }
             // Probe, then RESOLVE to commit, because a probe's Place is unscreened and must never enter the
             // bound tree. A function-identifier / invocation sender has no probe to take: its
             // temporary was committed when the classifier bound it, and that Place is what enters the tree.
             Place? identifierPlace = senderRef is null ? sender.TemporaryItem : null;
             var sniff = senderRef is not null ? ctx.Refs.Probe(senderRef) : null;
             DataItem? senderItem = sniff?.Item ?? identifierPlace?.Item;
+            // A data item whose description was refused is identifier-4 all the same, and its entry's report is the one (never SR9's, which
+            // would say what the item is not).
+            if (senderRef is not null && sniff is null && ctx.Refs.NamedItem(senderRef) is not null)
+                return host.Expr.ResolveSending(senderRef).Refusal(ctx.Edition);
             if (senderItem is { Pic: { Category: PicCategory.ObjectReference } spic })
             {
                 Place? sp;
@@ -2250,11 +2303,13 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 // The receiver is named as WRITTEN: an object property receiver (§2002:8.4.2.9.2 SR6,
                 // §2023:8.4.3.9.3 SR6) is screened through its compiler temporary, whose name no source spells.
                 for (int i = 0; i < targets.Count; i++)
-                    ScreenObjectRefAssignment(spic, targets[i].Item.Pic!, $"SET '{WrittenSource.Of(targetRefs[i])}' TO '{senderName}'");
+                    ScreenObjectRefAssignment(spic, targets[i].Item.Pic!, $"SET '{WrittenSource.Of(written[i])}' TO '{senderName}'");
                 src = sp;
             }
-            // SR13's class-name-1 sender is a source reference and takes the §2023:8.4.6.4 scope.
-            else if (senderRef?.cobolWord() is { } sword && sword.GetText() is { } sname
+            // SR13's class-name-1 sender is a source reference and takes the §2023:8.4.6.4 scope. It is a name alone: a
+            // qualified or subscripted one is a reference to something else, which the arm below reads.
+            else if (senderRef is { } nameRef && nameRef.dataReferenceSuffix().Length == 0
+                     && nameRef.cobolWord() is { } sword && sword.GetText() is { } sname
                      && (host.OoClasses?.Names.Lookup(senderRef, sword, OoNameWant.Class) ?? default) is var named
                      && (named.Class is not null || named.IsFormal))
             {
@@ -2287,7 +2342,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                     if (OoConformance.ClassNameSenderMismatch(host.OoClasses!, senderDesc, scls?.DisplayName ?? sname, rdesc, ctx.Edition.Edition) is { } reason)
                     {
                         return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.ObjectReferenceAssignmentNotConforming,
-                            $"SET '{tp.Item.DisplayName}' TO {sname}: object-class-name-1 sends the FACTORY "
+                            $"SET '{tp.Item.DisplayName}' TO {sname}: {ClassOperand} sends the FACTORY "
                             + $"OBJECT of class '{scls?.DisplayName ?? sname}' ({ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.35.3 GR9", "§2023:14.9.39.4 GR10", y2014: "§2014:14.9.35.3 GR10")}), and "
                             + reason);
                     }
@@ -2304,6 +2359,11 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             }
             else
             {
+                // A property, a view or a qualified name that references nothing breaks the rule of its own identifier format,
+                // which its resolver reports.
+                if (senderRef is not null && sniff is null && senderRef.dataReferenceSuffix().Length > 0
+                    && host.Expr.ResolveSending(senderRef).PlaceOrReported(ctx.Edition) is null)
+                    return BoundRejected.Reported(ctx.Edition);
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.ObjectReferenceAssignmentNotConforming,
                     // NAME THE RECEIVERS: the renderer transliterates U+2026, so this read
                     // `SET . TO 'WX'` — a statement nobody wrote — and the receivers are in hand.
@@ -2313,6 +2373,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                     + $"or a class-name ({EditionInfo.Designated(OoConformance.SetRules(ctx.Edition.Edition))} SR9/SR12/SR13)");
             }
         }
+        if (unresolved) return BoundRejected.Reported(ctx.Edition);
         return new BoundSetObjectRef(targets, src, senderNull, senderSelf) { SourceFactoryCs = srcFactoryClassCs };
     }
 
@@ -2430,6 +2491,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
     internal static ArgumentVerdict ByReferenceArgumentVerdict(Place argument, OoFormal formal, OoClassTable? classes,
         ObjectRefDescriptor invokedWith, string setRules, EditionInfo edition, WiseOwl.Cobol.Runtime.ConformanceClauses clauses)
     {
+        if (ActivationDescriptions.EitherRefused(argument.Item, formal.Item)) return default;
         if (ActivationDescriptions.OfPlace(argument, classes, edition) is not { } a)
             return ArgumentVerdict.Refused(ActivationDescriptions.NoDescriptionReason(argument.Item, "argument"));
         if (ActivationDescriptions.OfFormal(formal, classes, edition) is not { } f)
@@ -2472,6 +2534,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
     /// the argument evaluates to an object of the class the method is invoked with, or to its factory object).</para></summary>
     private ArgumentVerdict ContentArgumentVerdict(OoFormal formal, BoundCallArg argument, ObjectRefDescriptor? invokedWith = null)
     {
+        if (ActivationDescriptions.EitherRefused(formal.Item, argument.Place?.Item)) return default;
         if (host.Params.ContentConformanceReason(formal.Item, argument, invokedWith) is { } refusal)
             return ArgumentVerdict.Refused(refusal);
         if (!WiseOwl.Cobol.Runtime.DialectBehaviors.IsActive(WiseOwl.Cobol.Runtime.DialectBehavior.MethodResolutionBySignatureMatch,

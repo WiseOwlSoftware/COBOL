@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 1985-SR-IV_4_2_2_2_1_2-1
       *> rules: [1985-SR-IV.4.2.2.2.1.2-1]
-      *> accept: [85, 2002]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> §1985:IV.4.2.2.2.1.2 SR1 (Nonnumeric Literals). An output test:

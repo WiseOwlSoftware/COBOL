@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#PicInfo.BytesPerPositionOf",
  "test-ref": "conformance:cases/8.1@2002-Character-sets/2002-GR-8_1_1-1-2",
- "notes": "A variable-width encoding (UTF-8 for é) would print DIFF and a length other than 4. Widen the header to 2014."
+ "notes": "A variable-width encoding (UTF-8 for é) would print DIFF and a length other than 4."
 }

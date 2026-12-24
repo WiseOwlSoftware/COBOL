@@ -4,6 +4,7 @@
  "display": "STOP RUN WITH status",
  "diagnosticCode": "COBOL0900",
  "citation": "§2002:14.8.38.3 GR5; §2002:F.2 item 131; §2014:14.9.38.3 GR5; §2023:14.9.42.4 GR5",
+ "citation2002": "§2002:14.8.38.3 GR5; §2002:F.2 item 131",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

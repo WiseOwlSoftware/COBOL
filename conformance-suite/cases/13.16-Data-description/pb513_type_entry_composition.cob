@@ -3,7 +3,6 @@
 *> rules: [SR-13.16.3-14, 2014-SR-13.16.2-14]
 *> accept: [2002, 2014]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB513 - the SR14-PERMITTED co-clauses of a TYPE entry, and the description that governs.
       *>
@@ -49,14 +48,34 @@
        01  D TYPE TG.
        01  E TYPE T BASED.
        01  F TYPE TT.
+       01  FN-LENGTH-E1 PIC ZZZZZZZZ9.
+       01  FN-LENGTH-E2 PIC ZZZZZZZZ9.
+       01  FN-LENGTH-E3 PIC ZZZZZZZZ9.
+       01  FN-LENGTH-E4 PIC ZZZZZZZZ9.
+       01  FN-LENGTH-E5 PIC ZZZZZZZZ9.
+       01  A-E PIC X(3).
+       01  B-E1 PIC X(3).
+       01  C-E PIC X(3).
+       01  D-E PIC X(4).
+       01  F-E PIC X(3).
        PROCEDURE DIVISION.
-           DISPLAY "A=[" A "] LEN=" FUNCTION LENGTH(A)
+           MOVE FUNCTION LENGTH (A) TO FN-LENGTH-E1
+           MOVE A TO A-E
+           DISPLAY "A=[" A-E "] LEN=" FN-LENGTH-E1
            MOVE "xy" TO B(2)
-           DISPLAY "B2=[" B(2) "] LEN=" FUNCTION LENGTH(B(2))
+           MOVE FUNCTION LENGTH (B(2)) TO FN-LENGTH-E2
+           MOVE B (2) TO B-E1
+           DISPLAY "B2=[" B-E1 "] LEN=" FN-LENGTH-E2
            MOVE "pqr" TO C
-           DISPLAY "C=[" C "] LEN=" FUNCTION LENGTH(C)
+           MOVE FUNCTION LENGTH (C) TO FN-LENGTH-E3
+           MOVE C TO C-E
+           DISPLAY "C=[" C-E "] LEN=" FN-LENGTH-E3
            MOVE "ab12" TO D
-           DISPLAY "D=[" D "] LEN=" FUNCTION LENGTH(D)
+           MOVE FUNCTION LENGTH (D) TO FN-LENGTH-E4
+           MOVE D TO D-E
+           DISPLAY "D=[" D-E "] LEN=" FN-LENGTH-E4
            MOVE "uvw" TO F
-           DISPLAY "F=[" F "] LEN=" FUNCTION LENGTH(F)
+           MOVE FUNCTION LENGTH (F) TO FN-LENGTH-E5
+           MOVE F TO F-E
+           DISPLAY "F=[" F-E "] LEN=" FN-LENGTH-E5
            STOP RUN.

@@ -2,7 +2,7 @@
 *> id: 2002-GR-13_16_36_3-6
 *> rules: [2002-GR-13.16.36.3-6, 2014-GR-13.18.38.3-6, GR-13.18.38.4-6]
 *> accept: {from: 2002}
-*> requires: [A.4.2]
+*> requires: [A.4.2, A.3-46]
 *> source-format: free
 *>---
 *> §2002:13.16.36.3 GR6: "If the description of a screen item includes the OCCURS clause, the positioning within the

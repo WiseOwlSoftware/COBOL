@@ -29,11 +29,10 @@ sentences of clauses 6-16 in no row (`review-fidelity/uncatalogued_shall.py`). �
 (S19).
 
 **What "85" is.** ISO 1989:1985 with its two amendments: FLAG-85 flags incompatibilities "between the specifications in
-ISO 1989, including ISO 1989/Amd 1 and ISO 1989/Amd 2, and this International Standard" (`t2002.txt:3588-3590`), and the
-2002 working document's F.2 item 77 says "Previously, the intrinsic function facility was a separate module and its
-implementation was optional" (`t2002.txt:44112`). So NIST-85's IF module (45 programs, 732 units) is in scope. Every
-85 fact, this definition included, is inferred from the 2002 working document, NIST-85 or a vendor document and marked
-`inferred` (decision 10, §3.5).
+ISO 1989, including ISO 1989/Amd 1 and ISO 1989/Amd 2, and this International Standard" (§2002:7.2.11.3 GR1), and
+§2002:F.2 item 77 says "Previously, the intrinsic function facility was a separate module and its
+implementation was optional". So NIST-85's IF module (45 programs, 732 units) is in scope. An 85 fact is proved from
+the 1985 text (decision 10, §3.5).
 
 ### 1.1 The owner's decisions
 
@@ -49,7 +48,7 @@ version." And: "Fuzz generation is random and we want a comprehensive ISO spec t
 | 2 | The portable suite judges a violation at the ISO minimum: a compiler that flags it at the marked line passes whether it warns or refuses. WiseOwl's exact codes and refusals are recorded in a separate WiseOwl layer | §3.2 |
 | 3 | NIST-85 subsumption is a measured feature map: every NIST-85 test mapped to the ISO rules it exercises, each with an 85 suite test, and a report showing 100% of NIST's tested behavior covered, plus what NIST missed. NIST programs are not copied | §6.3 |
 | 4 | The COBOL-85 suite comes first, until it measurably subsumes NIST-85; then 2002, 2014, 2023, each reusing the tests that stay valid | §8 |
-| 5 | A 2014 placement resting on inference carries a marker naming its evidence (FCD, Annex E, 2002 and 2023 agreeing); the report lists those tests separately | §3.5, §4.1 |
+| 5 | A 2014 placement rests on the 2014 text (`specs/ISO_COBOL_2014.md`): the rule is a row of the 2014 catalog, cited `§2014:` and checked by `cite.py`. No 2014 placement rests on inference, so none carries a marker and the report lists none apart | §3.5, §4.1 |
 | 6 | A test depending on an Annex A.1 choice reads the expected value from each compiler's profile (WiseOwl's from `docs/CONFORMANCE.md`); an undocumented choice is reported, not failed | §3.3, §5 |
 | 7 | A row is suite-witnessed at an edition only when EVERY applicable coverage point inside it is (format alternatives, table cells, lettered sub-items); otherwise it is partial, and points witnessed is a second axis | §3.4, §4.1 |
 | 8 | The coverage measure may read WiseOwl's parse tree to credit format points; cases stay compiler-neutral and no verdict depends on it | §3.4 |
@@ -58,7 +57,7 @@ version." And: "Fuzz generation is random and we want a comprehensive ISO spec t
 | 11 | NIST-85's 17 FIPS subset-flagging programs (177 "NON-CONFORMING STANDARD" flags; FIPS PUB 21-1, a US federal layer with no ISO text) are outside the suite: the NIST map lists them as excluded with that reason, and "subsumes NIST-85" means all of NIST's ISO-language tests | §6.3 |
 | 12 | WiseOwl implements the Communication facility at 85 and 2002 (NIST's CM module), so the suites can witness it; its current refusal gets a kb/Work note | §3.5, §6.3 |
 | 13 | Intake programs (fuzz, vetting and report repros) are committed as source material holding provenance only; their target rows and status live in their kb/Work notes | §6.2 |
-| 14 | The portable 2014 suite withholds the four unproven 2014 edges (picture-63, the float format phrase, OPTIONS FLOAT-BINARY, OPTIONS FLOAT-DECIMAL) and the rows resting on them, listed as unplaced at 2014 with their evidence | §3.5 |
+| 14 | The portable 2014 suite places the four 2014 edges the 2014 text decides: the PICTURE character-string of 63 characters (§2014:13.18.40.2 SR4; §2014:E.3 item 19), the endianness-phrase and encoding-phrase of the USAGE clause (§2014:13.18.60.1), the FLOAT-BINARY clause (§2014:11.9.7) and the FLOAT-DECIMAL clause (§2014:11.9.8) of the OPTIONS paragraph. The last three are processor-dependent at 2014 (§2014:A.3 items 6, 7, 12, 14 and 15), so a test of one names it in `requires` by its 2023 name: `A.3-12` for the FLOAT-BINARY clause (§3.1) | §3.5 |
 | 15 | The pilot (S3) runs after S5-S8 and before the coverage-point catalog, and sets its scope. **Superseded by revision 4** (kb/Work PB6046): the pilot runs after Stage 0's measurements, which include the 1985 point catalog | §8 |
 | 16 | The tool slices (generator, point extractor, NIST crosswalk) may start now as pilot work; the GAP rise they cause is reported as newly measured scope, not regression | §4.1, §8 |
 | 17 | Fewer files: "We should reduce the number of files in the test suites by colocating closely related COBOL features in the same source file." The unit of the tree is a case file holding the tests of closely related features | §3-§6, §9, §13 |
@@ -100,9 +99,9 @@ dialect", not a conformance mode.
   tests, at 85 mostly writing them. Of 60 random accepted tests citing only rules in band at 85, 5 compile at `--std
   85`; the rest use post-85 constructs in passing (`review-feasibility/probe85/results.json`).
 - **Editions.** Rows recording no evidence for their start: 169 of 295 at 2014, 183 of 329 at 2023, 1,183 of 1,573 at
-  2002, 1,535 of 2,017 at 85 (`review-feasibility/edges_85_2002.py`). Of 94 2014 edges checked against the FCD, 87 are
-  confirmed, 3 moved, 4 undecidable. Nothing checks a band against the construct registry: the 7 ENTRY-CONVENTION rows
-  are dated 2014 though the 2002 working document holds the clause.
+  2002, 1,535 of 2,017 at 85 (`review-feasibility/edges_85_2002.py`). A 2014 edge is read from the 2014 text, whose
+  catalog holds 5,450 rules. Nothing checks a band against the construct registry: the 7 ENTRY-CONVENTION rows
+  are dated 2014 though the 2002 text holds the clause (§2002:11.8.5).
 - **NIST CCVS85.** 459 programs (364 with goldens); 6,929 paragraph-name test units.
   31 flagging programs annotate 217 expected flags, none asserted: 40 OBSOLETE in 14 programs and 177 NON-CONFORMING
   STANDARD in 17, which hold no paragraph unit (`rev3c/fips_units.py`). The modules 2002 and 2014 removed hold 605 units
@@ -150,7 +149,7 @@ eight or more holding 4,134 tests (`rev3d/group_files.py`). A file is named for 
 
 **One run per file** (17c, 17e). For each edition and profile the generator writes the file's grouped program (§4): a
 generated driver, then every test that applies there, meaning accepted at that edition, cleared for a portable suite,
-not withheld on an `unproven` edge (§3.5), its `requires` claimed and none of its `words` reserved by the profile
+its `requires` claimed and none of its `words` reserved by the profile
 (§5), and not run alone. For each test the driver DISPLAYs `*TEST <id>` and CALLs its first program definition that is
 not a prototype (132 accepted assigned tests open with a prototype, function, class or interface,
 `check17/first_unit.py`); it ends by DISPLAYing `*DONE`. "The compilation units in a compilation group may be all or
@@ -163,9 +162,9 @@ tests mix `accept` sets, and splitting by band would make 1,215 files.
 
 **A test returns to the driver** and writes no STOP statement unless marked `main`. From 2002 it ends with GOBACK or at
 the end of its procedure division: "In these cases, an implicit GOBACK statement without any optional phrases is
-executed" (§2023:14.6.3; `t2002.txt:20800-20803` likewise). At 85 it ends with EXIT PROGRAM as the last statement of its
-sentence, which meets the 85 rule that the 2002 F.2 item 50 relaxes: "EXIT PROGRAM is allowed to appear as other than
-the last statement in a consecutive sequence of imperative statements" (`t2002.txt:44016-44017`; `inferred`). EXIT
+executed" (§2023:14.6.3; §2002:14.5.3 likewise). At 85 it ends with EXIT PROGRAM as the last statement of its
+sentence, which meets the 85 rule that §2002:F.2 item 50 relaxes: "EXIT PROGRAM is allowed to appear as other than
+the last statement in a consecutive sequence of imperative statements". EXIT
 PROGRAM is archaic in 2023 (F.1 item 1), and an archaic test's flagged program may hold no other archaic element
 (§3.2), so its control is accepted from 2002 and ends with GOBACK.
 
@@ -205,7 +204,7 @@ The file block holds one field, `source-format` (`fixed` or `free`, required; fi
 | `rules` | The inventory rows witnessed. A rule of an older HELD edition is its own catalog's id (`1985-GR-VI.6.18.4-3`), its band that edition alone, filed in its own clause (§3.5); a rule 2023 lacks of an edition not yet held has a qualified id (`GR-A.2.5.3-4@2002`); a facility no held text describes is `construct:<id>` (§3.5). `[]` only in `_unassigned/`. Format points are read from the parse, never written here (§3.4) |
 | `accept` | Editions at which the test compiles and runs with its section equal to its expected section. `{from: <edition>}` means that edition and every later one, so a new edition inherits the test |
 | `constructs` | The `constructs/` rows the test uses incidentally whose window is not every edition; each accepted edition lies inside each window. The constructs of its rules come from their facilities (§3.5) |
-| `requires` | Every optional or processor-dependent element the program uses, also one it uses only incidentally. An element has one name in every header: its 2023 annex name, `A.4.<n>` for an optional module or `A.3-<n>` for a processor-dependent element (`generate.annex_names`), or, for an element the 2023 annexes do not name, the id of its `tests/version-matrix/constructs/` row, whose `optionalIn` lists the editions where it is optional or hardware-dependent (`communication-facility-removed-2014`, `optionalIn` [85, 2002]). `requires.ANNEX` maps each 2023 name to the item of each older edition that makes the element optional or processor-dependent, and a name applies at those editions only: RESUME (A.4.12) is optional from 2014 and required at 2002, so a test accepted at both needs the claim at 2014 and none at 2002, and the manifest entry of an edition lists only the names that apply there. A profile not claiming such a name (its `modules`, `elements` or `constructs`) gets NOT APPLICABLE. `harness/requires.py` reads each element from the program's tokens, and `requires.py --apply` writes the missing names into the headers. The generator refuses a test that uses an element it does not state, a name that applies at none of the test's editions, and any other name. An element no syntax shows (A.3-5, -7, -11, -24, -38, -42, -44, -45, -46) is the author's to state |
+| `requires` | Every optional or processor-dependent element the program uses, also one it uses only incidentally. An element has one name in every header: its 2023 annex name, `A.4.<n>` for an optional module or `A.3-<n>` for a processor-dependent element (`generate.annex_names`), or, for an element the 2023 annexes do not name, the id of its `tests/version-matrix/constructs/` row, whose `optionalIn` lists the editions where it is optional or hardware-dependent (`communication-facility-removed-2014`, `optionalIn` [85, 2002]). `requires.ANNEX` maps each 2023 name to the item of each older edition that makes the element optional or processor-dependent, `requires.OLDER_ONLY` gives the row of each 2002 and 2014 item 2023 does not have, and a name applies at those editions only: RESUME (A.4.12) is optional from 2014 and required at 2002, so a test accepted at both needs the claim at 2014 and none at 2002, and the manifest entry of an edition lists only the names that apply there. A profile not claiming such a name (its `modules`, `elements` or `constructs`) gets NOT APPLICABLE. `harness/requires.py` reads each element from the program's tokens, and `requires.py --apply` writes the missing names into the headers. The generator refuses a test that uses an element it does not state, a name that applies at none of the test's editions, and any other name. An element no syntax shows (A.3-5, -7, -11, -24, -38, -42, -44, -45) is the author's to state, and A.3-46 follows the rule below the table |
 | `implementor-defined` | A.1 items whose enumerated value the output depends on (§3.3) |
 | `files` | Copybooks, data files and other units the test needs, beside the case file |
 | `libraries` | `{<library-name>: [<text>, ...], ...}`: the named COBOL libraries a COPY statement's OF or IN phrase names (§1985:XII.2.2), each with the library texts it holds. Which libraries are available during a compilation is a specification outside the source program (§1985:I.1.5.2.4), the way the default library is the harness's, so a portable test declares them: the standard gives a library-name no implementor-defined meaning (§1985:XII.2.3 SR1 says when a text-name is qualified; the Implementor-Defined Language Element List, §1985:p.XVII-87, holds no COPY item). Each text lies in a folder of the library's name beside the test (`<library-name>/<text>`) and is a `files` entry of the test; every adapter maps a library to that folder of its working directory (the WiseOwl `COPY ... OF library` finds the library in the folder, and `cobc -I .` does likewise, measured on 3.2.0). A library-name is a word of letters, digits and hyphens, at most 30 characters; a text is a file name; a COPY whose OF or IN names a library the test does not declare, or whose text the named library does not hold, is refused, as is an unqualified COPY of a text only a named library holds |
@@ -218,6 +217,38 @@ The file block holds one field, `source-format` (`fixed` or `free`, required; fi
 | `portable` | `unverified` on every migrated test until its clause pass clears it; the suites carry only cleared tests. A test a decision withdrew from the portable suites carries a comment line `*> NOT PORTABLE: <reason>` (or `*> kb/Work PB<n>: NOT PORTABLE.` when a decision note names it), and the generator refuses it without `portable: unverified`, so no clearing (`harness/clear.py`, an edit) puts it back while the note stands. A cleared test whose expectation one edition's text leaves to the implementor, where the other editions' texts fix it, carries `*> NOT PORTABLE AT <edition>[, <edition>]...: <reason>` instead: it stays cleared, and those editions' suites omit it (`Case.withdrawn_at`, as a WiseOwl failure record withdraws a test at its edition); the generator refuses the line on an unverified test and an edition the test is not accepted at |
 
 A flagged test has no block of its own: it is one line of its file's `<file>.flagged.jsonl` (§3.2).
+
+**The detection of exception conditions** (`A.3-46`; kb/Work PB9158). "The ability to detect any specific level-3
+exception condition is dependent on the ability of the processor to detect that level-3 exception condition" (§2023:A.3 item 46,
+§2014:A.3 item 40), and no clause names a condition that every implementation detects. A portable test that runs at 2014 or 2023
+and whose expected result needs a condition to be detected through checking names the element. Checking is enabled by `>>TURN ...
+CHECKING ON` or by a WHEN phrase of an exception-checking PERFORM; what then shows the detection is a USE procedure of the
+condition, the WHEN phrase, an EXCEPTION-STATUS, EXCEPTION-LOCATION or EXCEPTION-STATEMENT function, or the end of the run unit.
+The 2002 list has no such item, so a test names nothing for 2002.
+
+These need no detection and are not named for:
+
+- a condition a RAISE statement or the RAISING phrase of an EXIT, GOBACK or STOP statement raises by name; EC-USER, which "may be
+  raised only by" those (§2023:14.6.13.1.1); and EC-OO-EXCEPTION, because an exception object that the activating element does not
+  handle is raised "as if EXCEPTION EC-OO-EXCEPTION were specified in the RAISING phrase" (§2023:14.6.13.1.5);
+- the EC-I-O conditions, which "are raised based on the resulting I-O status value" (§2023:14.6.13.1.1): every implementation sets
+  the I-O status. EC-I-O-EOP, EC-I-O-EOP-OVERFLOW and EC-I-O-LINAGE come from no I-O status and are detected;
+- a SIZE ERROR, OVERFLOW, EXCEPTION, AT END, INVALID KEY or END-OF-PAGE phrase, and a USE procedure of a file: they act with
+  checking off. A test that enables checking and reads in such a phrase which condition was raised names the element;
+- checking that is enabled where no condition exists.
+
+`requires.py` reads from the program text the conditions it enables checking for, without those of the first two items
+(`checked`). The text does not show whether a condition then exists, so `generate.py` refuses a cleared test that enables such
+checking, runs at 2014 or 2023, and neither names the element nor stands in `conformance-suite/harness/conditions-not-detected.json`, which lists tests under
+the reason why their result needs no detection. It refuses an entry of a test that names the element, enables no such checking,
+or does not exist.
+
+**A test names each element its program text uses**, because "An implementation shall accept the syntax and provide the
+functionality for an optional element only when support for that language element is claimed by the implementor" (§2023:A.4.1).
+`requires.py` finds an element by its syntax (`needs`), and `generate.py` refuses a test of `cases/` that uses one it does not
+name. A flagged test names them too: "Any associated syntax rules, general rules, other rules, exception conditions, and I-O status
+values are also optional" (§2023:A.4.1), and a compiler without the element does not accept the test's control. A word the program
+defines is a name wherever it stands, never an element's word.
 
 ### 3.2 Tests a compiler must diagnose
 
@@ -236,19 +267,19 @@ diagnostic elsewhere is UNLOCATED, one that also fires on the control NOT DISCRI
 | `kind` | Mechanism | Rows it may witness | Legs where flagged |
 |---|---|---|---|
 | `syntax` | §2023:4.2.2 | `FMT-` rows; `SR-` rows `identified-as` syntax rules | flag-mode compile, a diagnostic at the site; not accepted there |
-| `nonstandard` | §2023:4.2.10: "This warning mechanism shall flag only extensions that are syntactically distinguishable" | a construct outside the edition's window, named in `constructs` | as `syntax` |
+| `nonstandard` | §2023:4.2.10: "This warning mechanism shall flag only extensions that are syntactically distinguishable" | a construct outside the edition's window, named in `constructs`; or the mechanism's own row (GR-4.2.10-3 and its older rows), by a word in no edition's format: a compiler that accepts it owes this flag, one that does not owes the §2023:4.2.2 one | as `syntax` |
 | `obsolete` | §2023:4.2.13, F.2 | the element's rows and construct | accepted (compile, run, section) AND flag-mode with a diagnostic at the site |
 | `archaic` | §2023:4.2.12, F.1 | as `obsolete` | as `obsolete` |
 | `processor-dependent` | §2023:4.2.6 | an element named in `requires` | flagged where the profile does not claim it; accepted where it does |
 | `conformance` | §2023:4.2.2's suboption for 14.8.2, 14.8.3, 9.3.8.2.3 | those subclauses' rows, general rules included | the adapter's `conformance` command |
-| `directive` | FLAG-02 (7.3.14.4), FLAG-14 (7.3.15.4); at 2002 and 2014 FLAG-85, FLAG-NATIVE-ARITHMETIC; POP (7.3.20.4 GR 2) | the directive's rows | the FLAG directives: the ordinary compile, accepted, with a diagnostic at the site, since "the warning mechanism is enabled for that option" (FLAG-NATIVE-ARITHMETIC: "flagging is enabled", `t2002.txt:3667`). POP: either compile; its warning that "the POP directive was unsuccessful" enables nothing |
+| `directive` | FLAG-02 (7.3.14.4), FLAG-14 (7.3.15.4); at 2002 and 2014 FLAG-85, FLAG-NATIVE-ARITHMETIC; POP (7.3.20.4 GR 2) | the directive's rows | the FLAG directives: the ordinary compile, accepted, with a diagnostic at the site, since "the warning mechanism is enabled for that option" (FLAG-NATIVE-ARITHMETIC: "flagging is enabled", §2002:7.2.12.3 GR2). POP: either compile; its warning that "the POP directive was unsuccessful" enables nothing |
 
-**The mechanisms differ by edition**, held as data (S6). The FCD's 3.2 and the 2002 working document's 3.1 subclauses
-match 2023's (`t2014.txt:1125-1259`, `t2002.txt:1013-1157`; the 2002 `conformance` suboption names 14.7 and 9.3.7.1.2;
-archaic elements in F.1 and G.1). The directives are FLAG-02 and FLAG-14 at 2023, FLAG-02 and the obsolete FLAG-85 and
+**The mechanisms differ by edition**, held as data (S6). The 2014 text's 3.2 (§2014:3.2.1 to 3.2.16) and the 2002 text's 3.1 (§2002:3.1.1 to 3.1.15)
+match 2023's (the 2002 `conformance` suboption names 14.7 and 9.3.7.1.2, §2002:3.1.1;
+archaic elements in §2014:F.1 and §2002:G.1). The directives are FLAG-02 and FLAG-14 at 2023, FLAG-02 and the obsolete FLAG-85 and
 FLAG-NATIVE-ARITHMETIC at 2014, FLAG-85 and FLAG-NATIVE-ARITHMETIC at 2002. At 85 the generator refuses
 `conformance`, `archaic` and `directive`; every other 85 mechanism is `inferred` (decision 10), the obsolete one from
-"the obsolete flagging feature of the previous COBOL standard" (`t2002.txt:43078`).
+"the obsolete flagging feature of the previous COBOL standard" (§2002:F.1 item 1).
 
 **Accepted and flagged.** A `syntax` or `nonstandard` test is never accepted and flagged at one edition. An `obsolete`,
 `archaic` or `directive` test is accepted wherever it is flagged: "An implementation shall support obsolete language
@@ -257,14 +288,14 @@ conforming implementation shall support obsolete language elements except for el
 processor-dependent" (F.2; such a test names the element in `requires`). Because "The interaction between obsolete
 language elements and other language elements is undefined unless otherwise specified" (F.2), an accepted obsolete or
 archaic test's output may depend only on the element's own behaviour (§6.1's refuter). A flag's editions come from the
-construct's `obsoleteIn` and `archaicIn`. The 85 obsolete elements are inferred to be the 18 features the 2002 F.1
-item 1 calls "classified as obsolete in the previous COBOL standard" (`t2002.txt:43047-43070`), corroborated by NIST's
+construct's `obsoleteIn` and `archaicIn`. The 85 obsolete elements are the 18 features §2002:F.1
+item 1 calls "classified as obsolete in the previous COBOL standard", corroborated by NIST's
 40 OBSOLETE annotations.
 
 **The site.** A mark is a label on a line: in free form the floating comment `*> <<a` ends the line; in fixed form the
 sequence number area holds `<<a`, because 85 has no floating comment and margin R "is a fixed position defined by the
 implementor" (§2023:6.3.1), while the sequence number area "may consist of any character in the computer's coded character
-set" (§2023:6.3.2; held for 2002 and 2014, `t2002.txt:2262`, `t2014.txt:2377`; inferred for 85). A label has at most four
+set" (§2023:6.3.2; §2014:6.3.1 and §2002:6.2.1 likewise; inferred for 85). A label has at most four
 characters, so `<<` and it fit the six columns, and is unique in its case file. The lines carrying one label form one
 site: the whole statement or entry, both places for a rule that relates two, the entry a required clause is missing
 from. Every flagged test has one site holding one violation. An obsolete or archaic flagged program holds its element
@@ -299,8 +330,8 @@ its lines flag.
 4. its flag compile reports a diagnostic the control's does not, elsewhere or unlocated: UNLOCATED;
 5. otherwise: FAIL.
 
-**Run-time violations** are judged only from 2002: common exception processing (the 2002 working document's F.2 item
-28) "is enabled by the TURN compiler directive and changes to the USE statement" (`t2002.txt:43922-43924`). The test
+**Run-time violations** are judged only from 2002: common exception processing (§2002:F.2 item 28)
+"is enabled by the TURN compiler directive and changes to the USE statement". The test
 turns checking on, traps the condition and prints its `EC-` name, an ordinary `accept` test that runs solo (§3). The
 generator refuses a run-time expectation at 85; exit status and abnormal termination are not portable expectations.
 
@@ -383,7 +414,7 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   comparison), unless the unit's sequence fixes the place it reads: an alphabet that is STANDARD-1 or STANDARD-2 fixes
   every place; an alphabet of literals fixes the characters it lists before its first THRU phrase or numeric literal,
   since the characters it does not list follow in native order (§1985:VI.4.5.4 GR4d), so ORD and the comparing functions
-  pass only literals of listed characters and CHAR only a literal place among them. Under any sequence a result no sequence can change passes: ORD of CHAR (n) for a literal n from 1 to the places the program fixes, at least one (§1989:A.2.9.3 AR2), and CHAR of ORD under an alphabet of literals with no ALSO phrase (§1989:A.2.9.4 RV1; under the native sequence CHAR's value is the implementor's, RV2), the inner the outer's whole argument; a comparing function of one argument, or of arguments equal once the shorter is extended with spaces (§1985:VI.6.3.1.1.2 GRL2.2; a tie returns the leftmost, §1989:A.2.32.4 RV3), each a literal or an item only its VALUE clause sets (named in no statement but as a function argument); and one whose arguments are all numeric, a numeric function's result among them (§1989:A.2.3 GR2, GR3). The lint reads no other identifier's value. **The standard: 1985 fixes no order and no contiguity in the native character set or the native collating sequence**, not even for the digits or the letters: the native character set is "The implementor-defined character set" (§1985:III.2 p179) and the native collating sequence "The implementor-defined collating sequence associated with the computer" (§1985:III.2 p180); no rule of the character set (§1985:IV.4.1), the comparison of nonnumeric operands (§1985:VI.6.3.1.1.2), the class condition or the CLASS and ALPHABET clauses (§1985:VI.4.5.4) orders them. **The convention**: where the program can fix the sequence a test reads, the portable test fixes it (below), and reads a place in the native order nowhere. Two reads no program sequence reaches: a CLASS clause's THRU range, "the contiguous characters in the native character set" between its literals (§1985:VI.4.5.4 GR10), and a START, whose comparison is "according to the collating sequence of the file" (§1985:IX.4.7.4 GR4). For those two a portable test relies only on what the two native character sets implementors use, ASCII and EBCDIC, share: the digits ascend side by side; the capitals ascend, side by side in three runs (A to I, J to R, S to Z), and the small letters likewise; the space sorts below all of them. A digit against a letter, or a letter of one case against the other, is where the two sets part, and a test reads no such place. A THRU range of numeric literals names ordinal positions, which no character set moves, and a test that a character is outside a class uses a class whose literal lists its characters. A nonnumeric relation condition, a SORT or MERGE key, a SEARCH ALL of a nonnumeric table key and a THRU range between two different alphanumeric literals (a condition-name VALUE, an EVALUATE WHEN) read the native order too (§1985:VI.4.4.4 GR7, GR8), and `cobol_source.ordering_issues` refuses each unless the program fixes the sequence: a STANDARD-1 or STANDARD-2 alphabet as the program collating sequence (or, for a SORT or MERGE, as its COLLATING SEQUENCE phrase), the relation against HIGH-VALUE or LOW-VALUE (the highest and lowest place of any sequence), or an order the program's own text settles under an alphabet of literals (`_Places`, `_literal_values`): the alphabet gives each listed character a place in the order its literals appear, characters of an ALSO phrase one place between them, and every unlisted character a place above every listed one (§1985:VI.4.5.4 GR4d.2, GR4d.3, GR4d.6); the characters of a THROUGH phrase between its bounds are the native set's (GR4d.5), so the phrase's end and the characters listed after it keep no order against an unlisted character, and a character the clause lists twice has no place. A value is a literal, or the content of an unqualified elementary alphanumeric item that has a VALUE clause (or is the one record of a sort file) and that no statement can write but a MOVE of a literal (`_literal_values`: the item's VALUE and every literal moved to it, each as the item holds it, aligned on the left with space fill or truncation on the right (§1985:IV.4.3.6 GR3) or, for a MOVE to a JUSTIFIED item, on the right with its leftmost characters truncated (§1985:VI.5.6.4 GR1; its VALUE is not affected, §1985:VI.5.15.4 GR1c); a MOVE from an item, ACCEPT, CALL, STRING, READ INTO, SET, a REDEFINES, a GLOBAL or EXTERNAL clause, a FILE STATUS or RELATIVE KEY clause or a USING or MERGE of its sort file ends it). The read passes when every pair of values the operands can hold has a definite order (`_Places.compare_values`: the shorter extended with spaces, §1985:VI.6.3.1.1.2 GR2, the first unequal pair deciding), so a relation passes between two listed characters, a listed and an unlisted one, and (equal at one place) the characters of an ALSO phrase, and is refused between two different unlisted characters. A condition-name or EVALUATE THRU range passes when its subject's every value is definitely in or out of it (`_range_settled`, §1985:VI.6.3.1.3 p2, §1985:VI.6.13.4 GR1g); a SORT key passes when every two values it can hold have a definite order and, with no DUPLICATES phrase, none stand at one place (§1985:XI.4.4.4 GR4), which is at most one unlisted value among the listed ones. A START of an indexed file by an ordering relation on a nonnumeric key compares "according to the collating sequence of the file" (§1985:IX.4.7.4 GR4), which no program collating sequence changes, so `ordering_issues` refuses it unless the values the program puts in the key's storage order alike in ASCII and in EBCDIC (digits against digits, capitals against capitals, a space against anything): the literals, figurative constants and VALUE clauses that reach the key through a MOVE, a WRITE FROM or a READ INTO, a group or REDEFINES over it, or the record of another file ASSIGNed to the same name, each cut to the key's positions; a character that reaches the key at a position the lint does not follow (a STRING, a reference-modified receiver) holds every value it gets to one class, and a key the program puts nothing in is refused; an EQUAL START, a START without a KEY phrase and a numeric or relative key are by value. A test that reads such an order and has no alphabet of its own declares `ALPHABET ISO-SEQ IS STANDARD-1` as its program collating sequence; a CLASS clause's THRU range between two different alphanumeric literals is refused by `ordering_issues` (the range is the native character set's, whatever the program collating sequence) unless both bounds lie in one run ASCII and EBCDIC keep side by side: the digits or one of the three runs of letters of a case. A symbolic-character reaches DISPLAY through a MOVE, STRING, INSPECT or INITIALIZE as the item it fills (`_symbolic_holders`); one defined IN an alphabet of literals that lists its place, or in STANDARD-1 or STANDARD-2, names a character the program fixes (§1985:VI.4.5.4 GR8). A WORKING-STORAGE item with no VALUE clause that the program only reads (a DISPLAY operand, a MOVE sender) and never writes holds the implementor's initial content (§1985:VI.5.2.4 p1), which `initialization_issues` refuses. A number is MOVEd to a numeric-edited item
+  pass only literals of listed characters and CHAR only a literal place among them. ORD of a national literal reads the national program collating sequence (§2002:15.57.3 RV2), and passes when that is an alphabet of literals listing its characters. Under any sequence a result no sequence can change passes: ORD of CHAR (n) for a literal n from 1 to the places the program fixes, at least one (§1989:A.2.9.3 AR2), and CHAR of ORD under an alphabet of literals with no ALSO phrase (§1989:A.2.9.4 RV1; under the native sequence CHAR's value is the implementor's, RV2), the inner the outer's whole argument; a comparing function of one argument, or of arguments equal once the shorter is extended with spaces (§1985:VI.6.3.1.1.2 GRL2.2; a tie returns the leftmost, §1989:A.2.32.4 RV3), each a literal or an item only its VALUE clause sets (named in no statement but as a function argument); and one whose arguments are all numeric, a numeric function's result among them (§1989:A.2.3 GR2, GR3). The lint reads no other identifier's value. **The standard: 1985 fixes no order and no contiguity in the native character set or the native collating sequence**, not even for the digits or the letters: the native character set is "The implementor-defined character set" (§1985:III.2 p179) and the native collating sequence "The implementor-defined collating sequence associated with the computer" (§1985:III.2 p180); no rule of the character set (§1985:IV.4.1), the comparison of nonnumeric operands (§1985:VI.6.3.1.1.2), the class condition or the CLASS and ALPHABET clauses (§1985:VI.4.5.4) orders them. **The convention**: where the program can fix the sequence a test reads, the portable test fixes it (below), and reads a place in the native order nowhere. Two reads no program sequence reaches: a CLASS clause's THRU range, "the contiguous characters in the native character set" between its literals (§1985:VI.4.5.4 GR10), and a START, whose comparison is "according to the collating sequence of the file" (§1985:IX.4.7.4 GR4). For those two a portable test relies only on what the two native character sets implementors use, ASCII and EBCDIC, share: the digits ascend side by side; the capitals ascend, side by side in three runs (A to I, J to R, S to Z), and the small letters likewise; the space sorts below all of them. A digit against a letter, or a letter of one case against the other, is where the two sets part, and a test reads no such place. A THRU range of numeric literals names ordinal positions, which no character set moves, and a test that a character is outside a class uses a class whose literal lists its characters. A nonnumeric relation condition, a SORT or MERGE key, a SEARCH ALL of a nonnumeric table key and a THRU range between two different alphanumeric literals (a condition-name VALUE, an EVALUATE WHEN) read the native order too (§1985:VI.4.4.4 GR7, GR8), and `cobol_source.ordering_issues` refuses each unless the program fixes the sequence: a STANDARD-1 or STANDARD-2 alphabet as the program collating sequence (or, for a SORT or MERGE, as its COLLATING SEQUENCE phrase), the relation against HIGH-VALUE or LOW-VALUE (the highest and lowest place of any sequence), or an order the program's own text settles under an alphabet of literals (`_Places`, `_literal_values`): the alphabet gives each listed character a place in the order its literals appear, characters of an ALSO phrase one place between them, and every unlisted character a place above every listed one (§1985:VI.4.5.4 GR4d.2, GR4d.3, GR4d.6); the characters of a THROUGH phrase between its bounds are the native set's (GR4d.5), so the phrase's end and the characters listed after it keep no order against an unlisted character, and a character the clause lists twice has no place. A value is a literal, or the content of an unqualified elementary alphanumeric item that has a VALUE clause (or is the one record of a sort file) and that no statement can write but a MOVE of a literal (`_literal_values`: the item's VALUE and every literal moved to it, each as the item holds it, aligned on the left with space fill or truncation on the right (§1985:IV.4.3.6 GR3) or, for a MOVE to a JUSTIFIED item, on the right with its leftmost characters truncated (§1985:VI.5.6.4 GR1; its VALUE is not affected, §1985:VI.5.15.4 GR1c); a MOVE from an item, ACCEPT, CALL, STRING, READ INTO, SET, a REDEFINES, a GLOBAL or EXTERNAL clause, a FILE STATUS or RELATIVE KEY clause or a USING or MERGE of its sort file ends it). The read passes when every pair of values the operands can hold has a definite order (`_Places.compare_values`: the shorter extended with spaces, §1985:VI.6.3.1.1.2 GR2, the first unequal pair deciding), so a relation passes between two listed characters, a listed and an unlisted one, and (equal at one place) the characters of an ALSO phrase, and is refused between two different unlisted characters. A condition-name or EVALUATE THRU range passes when its subject's every value is definitely in or out of it (`_range_settled`, §1985:VI.6.3.1.3 p2, §1985:VI.6.13.4 GR1g); a SORT key passes when every two values it can hold have a definite order and, with no DUPLICATES phrase, none stand at one place (§1985:XI.4.4.4 GR4), which is at most one unlisted value among the listed ones. A check that LOCALE-COMPARE without a locale-name agrees with the relation conditions of the same two items passes under a program collating sequence `ALPHABET ... IS LOCALE` without a locale-name (`_locale_agreement`): both read category LC_COLLATE of the current locale (§2002:14.5.6 GR7; §2002:12.2.6.3 GR7e), so the order is the locale's but the agreement is not; each arm may only set the same mark, so the output does not show the order. A START of an indexed file by an ordering relation on a nonnumeric key compares "according to the collating sequence of the file" (§1985:IX.4.7.4 GR4), which no program collating sequence changes, so `ordering_issues` refuses it unless the values the program puts in the key's storage order alike in ASCII and in EBCDIC (digits against digits, capitals against capitals, a space against anything): the literals, figurative constants and VALUE clauses that reach the key through a MOVE, a WRITE FROM or a READ INTO, a group or REDEFINES over it, or the record of another file ASSIGNed to the same name, each cut to the key's positions; a character that reaches the key at a position the lint does not follow (a STRING, a reference-modified receiver) holds every value it gets to one class, and a key the program puts nothing in is refused; an EQUAL START, a START without a KEY phrase and a numeric or relative key are by value. A test that reads such an order and has no alphabet of its own declares `ALPHABET ISO-SEQ IS STANDARD-1` as its program collating sequence; a CLASS clause's THRU range between two different alphanumeric literals is refused by `ordering_issues` (the range is the native character set's, whatever the program collating sequence) unless both bounds lie in one run ASCII and EBCDIC keep side by side: the digits or one of the three runs of letters of a case. A symbolic-character reaches DISPLAY through a MOVE, STRING, INSPECT or INITIALIZE as the item it fills (`_symbolic_holders`); one defined IN an alphabet of literals that lists its place, or in STANDARD-1 or STANDARD-2, names a character the program fixes (§1985:VI.4.5.4 GR8). A WORKING-STORAGE item with no VALUE clause that the program only reads (a DISPLAY operand, a MOVE sender) and never writes holds the implementor's initial content (§1985:VI.5.2.4 p1), which `initialization_issues` refuses. A number is MOVEd to a numeric-edited item
   first; a national test compares inside the program and DISPLAYs a literal naming the outcome. DISPLAY shows "the
   alphanumeric representation of that figurative constant" (GR 3), but only SPACE, ZERO, QUOTE and ALL literals of
   allowed characters are portable, since "The character that has the highest ordinal position in the program collating
@@ -411,7 +442,8 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   numeric-edited, or unsigned or separately signed display numeric, and none is SYNCHRONIZED ("The effect of this clause
   is defined by the implementor", §2023:13.18.55.4 GR 9). An item whose storage another entry describes (REDEFINES, the
   records of one FD, SAME RECORD AREA) is judged by that entry too. The lint reads declarations, not data flow, and
-  refuses `UPON`, fixed-form text past column 72 and any name it cannot classify. As first measured, 1,084 of 2,869
+  refuses `UPON` (but for a name that no SPECIAL-NAMES paragraph holds in a test accepted at no edition: the violation
+  itself, §2023:14.9.11.3 SR2), fixed-form text past column 72 and any name it cannot classify. As first measured, 1,084 of 2,869
   accepted tests pass it.
 - **The lint judges where a value's bytes came from** (`cobol_source.storage_issues`). An
   item whose representation is the implementor's (computational, binary, packed, a sign that is not separate:
@@ -478,7 +510,9 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   defined by the implementor", §1985:C.2 item 12: a switch, a device or a feature reaches the program only through one);
   an ALPHABET clause naming an implementor's code set (§1985:C.2 item 14); and `RECORD DELIMITER IS` an implementor-name
   (§1985:C.2 item 53) or STANDARD-1, which names a magnetic tape file's method (§1985:VII.2.8.3 SR2; §2023:12.4.5.11.4
-  GR2), an element of a hardware component an implementation need not support (§1985:I.1.5.2.5.1). **The lint applies
+  GR2), an element of a hardware component an implementation need not support (§1985:I.1.5.2.5.1). From 2002 that element
+  is on the list of processor-dependent elements (§2023:A.3 item 26), so a test whose `requires` names it writes STANDARD-1, a
+  word of the format and no implementor's name: `requires` makes it NOT APPLICABLE where the element is not claimed. **The lint applies
   at every edition the test is accepted at**, judged at the oldest one and citing its clauses (Annex C at 85, the
   system-name formation rule of each later edition): every edition leaves the formation of a system-name to the
   implementor, and from 2002 a portable test can omit the computer-name altogether. A test that writes another
@@ -505,7 +539,9 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   run unit" (§2002:9.1.12, §2014:9.1.12, §2023:9.1.13.1). Whether the run unit goes on, ends, or does anything else is not an
   enumerated A.1 value, so no `implementor-defined` section can name it, and a test whose expected output was produced by the run
   unit going on past a critical status is `portable: unverified` (WiseOwl's determination, DOC-A.1-103). A status that is not
-  critical (a `1x` AT END, `2x` invalid key; `21` is not critical) leaves nothing to the implementor.
+  critical (a `1x` AT END, `2x` invalid key; `21` is not critical) leaves nothing to the implementor, and neither does `9B`,
+  WiseOwl's status for a statement that an operand's exception condition ended (D-IO-EVALUATED-CONDITION): that condition's rules
+  say what the run unit does next.
   **The reading is one mechanism, an execution.** WiseOwl runs each portable test that declares a file with the implementor's I-O
   STATUS TRACE on (`WISEOWL_COBOL_IO_TRACE`, `IoStatusTrace.cs`, registered in `RuntimeConfig`): one line per I-O status a connector
   is told (the status the program is told, whether the runtime calls it critical or fatal, how many USE procedures are executing), per
@@ -607,7 +643,7 @@ transcription of PERFORM Format 3 put imperative-statement-1 inside the repeated
   unless a governing `constructs/` row says otherwise. 35 of the 176 FMT rows banded from 85 print words first
   reserved later (`review-feasibility/point_windows.py`).
 - **Each edition's figures**: CALL ... ON OVERFLOW is archaic in the 2002 text (G.1 item 4) and 2023 §2023:14.9.4 prints no
-  OVERFLOW, so the catalog also holds the points of the 2002 and FCD figures, matched to 2023 points by their words and
+  OVERFLOW, so the catalog also holds the points of the 2002 and 2014 figures, matched to 2023 points by their words and
   carrying their text's evidence class; a 2002-figure point also belongs to 85, `inferred`. An 85 alternative 2002
   removed is reached only through NIST's units (§6.3).
 
@@ -723,24 +759,21 @@ A test's editions are checked against the inventory's bands (does the rule exist
 functions and reserved words (does the facility exist at V?). An edge is the edition where a band or window starts or
 ends.
 
-**Every edge records evidence that can prove it.** **Bands are a view of the rule lineage** (owner decision, kb/Work PB4991; DESIGN-spec-conformance-review.md §10.2): one rule list per edition and a change record between each adjacent pair, so a band is a KEPT chain's span and an 85 edge's evidence is the 1985 text (`iso-1985`, `cite.py --check`ed), as decision 10 states. A newest-edition rule is at 85 exactly when a KEPT record of 1985 carries into it (a bridged one through 2002 and 2014 as well; a CHANGED record proves no band); The band rule has one definition, `lineage.chain_bands`, and S5's band reader takes the positions below 2023 from it. Until the stored `85` token agrees with it the token stays stored, since it is the only 85 position the rules no KEPT chain reaches yet have, and the view measures the distance (`lineage.band_drift`, `inventory_view.py --band-drift`, DESIGN-spec-conformance-review.md §10.2); the lineage's fleet adjudication and the refutation of the upheld records close it, and the token then leaves the bands. The facilities' windows are held to the same lineage by the EDITION GATES audit (`edition_gates.py`): a window's edge rests on a rule its citation names that changes between the editions (NEW, CHANGED or REMOVED), and a citation proves it only when every rule it names changes. The classes below grade the evidence of the 2002 and 2014 edges. Held, untracked, in
-`E:/COBOL-coord/specs-drafts/`: the 2002 working document (`t2002.txt`) and the 2014 FCD (`t2014.txt`),
-with their PDFs. Each edge carries `evidence: {class, source, locator}`, and the validator refuses a locator offered for
+**Every edge records evidence that can prove it.** **Bands are a view of the rule lineage** (owner decision, kb/Work PB4991; DESIGN-spec-conformance-review.md §10.2): one rule list per edition and a change record between each adjacent pair, so a band is a KEPT chain's span and an 85 edge's evidence is the 1985 text (`iso-1985`, `cite.py --check`ed), as decision 10 states. A newest-edition rule is at 85 exactly when a KEPT record of 1985 carries into it (a bridged one through 2002 and 2014 as well; a CHANGED record proves no band); The band rule has one definition, `lineage.chain_bands`, and S5's band reader takes the positions below 2023 from it. Until the stored `85` token agrees with it the token stays stored, since it is the only 85 position the rules no KEPT chain reaches yet have, and the view measures the distance (`lineage.band_drift`, `inventory_view.py --band-drift`, DESIGN-spec-conformance-review.md §10.2); the lineage's fleet adjudication and the refutation of the upheld records close it, and the token then leaves the bands. The facilities' windows are held to the same lineage by the EDITION GATES audit (`edition_gates.py`): a window's edge rests on a rule its citation names that changes between the editions (NEW, CHANGED or REMOVED), and a citation proves it only when every rule it names changes. A 2014 edge rests on the 2014 text alone (`specs/ISO_COBOL_2014.md`, the class `iso-2014`): the rule in its clause and the text's own change lists, §2014:E.2 (29 items) and §2014:E.3 (39 items). A 2002 edge rests on the 2002 text (`specs/ISO_COBOL_2002.md`,
+the class `iso-2002`) the same way: the rule in its clause, §2002:F.1 (40 items) and §2002:F.2 (149 items). Each edge carries `evidence: {class, source, locator}`, and the validator refuses a locator offered for
 an edge its source does not speak about:
 
 | Class (strongest first) | What it is | Edges it can prove |
 |---|---|---|
-| `iso-2023` | the 2023 text, `cite.py --check`ed | E.1-E.3 and FLAG-14's options: 2014\|2023. FLAG-02's options: 2002\|2014 ("incompatible between ISO 1989:2002 and ISO/IEC 1989:2014", 7.3.14.1). No 85\|2002 edge |
-| `draft-stated` | a held draft's change list or flag directive names the change | the FCD's E.2 (16 items): 2002\|2014. The 2002 Annex F and FLAG-85's options: the 2002 side of 85\|2002 |
-| `two-texts` | the rule's sentence in two held texts on one side of the edge | the 2002 text and the FCD: the 2014 side of 2014\|2023; the FCD and 2023 where 2002 lacks it: the 2014 side of 2002\|2014 |
-| `one-text` | one held draft alone | the edge on that draft's side |
-| `inferred` | a change list's silence; a committee draft; the compiler's record (`constructs/`, `IntrinsicCatalog`, `reserved-words.json`, a decided sibling row); NIST-85; a vendor document | any edge, marked. Every 85 fact is `inferred`, its source naming what it rests on |
-| `unproven` | a check against the held text of that edition found the edge undecidable | none: the placement is withheld from that edition's portable suite (decision 14) |
+| `iso-2023` | the 2023 text, `cite.py --check`ed | E.1-E.3 and FLAG-14's options: the 2023 side of 2014\|2023. No 85\|2002 edge |
+| `iso-2014` | the 2014 text, `cite.py --check`ed (`§2014:`) | every 2014 edge: the 2014 side of 2014\|2023 and of 2002\|2014, from the rule in its clause, §2014:E.2, §2014:E.3 and FLAG-02's options (§2014:7.3.11.3 GR4) |
+| `iso-2002` | the 2002 text, `cite.py --check`ed (`§2002:`) | every 2002 edge: the 2002 side of 2002\|2014 and of 85\|2002, from the rule in its clause, §2002:F.1, §2002:F.2 and FLAG-85's options (§2002:7.2.11.3 GR4) |
+| `iso-1985` | the 1985 text with its amendments, `cite.py --check`ed (`§1985:`, `§1989:`) | the 85 side of 85\|2002 |
+| `inferred` | a change list's silence; the compiler's record (`constructs/`, `IntrinsicCatalog`, `reserved-words.json`, a decided sibling row); NIST-85; a vendor document | any edge, marked, its source naming what it rests on |
 
-A locator into an untracked text is committed as digest and line; `cite.py --text 2002|2014`, a mode S11 adds, checks
-the quoted words where the texts are held. For example, 2023 E.2 item 22 ("The prior standard had a note that
-conflicted with a rule") proves only READ PREVIOUS's 2014|2023 change; its 2014 side is `two-texts`, from the rule
-printed in both drafts (`t2002.txt:26766-26767`, `t2014.txt:32274-32275`).
+For example, 2023 E.2 item 22 ("The prior standard had a note that
+conflicted with a rule") proves only READ PREVIOUS's 2014|2023 change; its 2014 side is `iso-2014`, from the READ statement's rules
+in the 2014 text (§2014:14.9.29.3).
 
 **A test is written once and placed at every edition where it holds unchanged** (owner decision, kb/Work PB7194), through the
 mechanisms above, never copied: its `accept` names the editions that accept it (`{from: <edition>}` for a facility an edition
@@ -756,7 +789,7 @@ edition (§5): a flagged twin fails only when WiseOwl accepts the source at an e
 the lineage (`lineage.continued_by`): a 2002 row continues the 1985 rules whose chained (KEPT) record carries into the same
 rule of the next linked edition that the 2002 row's own chained record names (the records bridge over 2002). A test of such a
 1985 rule that accepts at 2002 names the row too (`obligations.classify` `continues`), unless the 85|2002 register records a
-variant of that rule (`obligations.continuation`): the register is what says the rule is not the same at 2002. A 2002 row's upheld SAME read (`tests/version-matrix/lineage-reads-2002/`, kb/Work PB7218) pairs it with 1985 rules too: the chained rules whose record reaches a rule the read points at and the counterpart the reader names, by the one predicate `lineage.read_continued_by` (`Inputs.read_credit`), which gives a row its witness (`obligations.continuation`) and puts the paired 1985 rule's band at 2002 (`Inputs.band`), so placement and the rows term never read it twice. A 2002 row
+variant of that rule (`obligations.continuation`): the register is what says the rule is not the same at 2002. A 2002 row's upheld SAME read (`tests/version-matrix/lineage-reads-2002/`, kb/Work PB7218) pairs it with 1985 rules too: the chained rules whose record reaches a rule the read points at and the counterpart the reader names (`lineage.read_continued_by`). One function computes what an edge credits, `lineage.edge_credit`, and the generator holds its result for every edge (`Inputs.edge_credits`): it gives a row its witness (`obligations.continuation`) and puts the paired 1985 rule's band at 2002 (`Inputs.band`), so placement and the rows term never read it twice. A 2002 row
 with no chained record continues nothing; its witness is a 2002 test. A test is placed at 2002 (`placement.py --place`:
 `accept` becomes `[85, 2002]`, spelled by `inventory_schema.spell_placement`) only as the class `unchanged` and only when every rule the test names has 2002 in its band (a 1985 rule whose change record is not chained KEPT has none, and the generator refuses the test at 2002; `--place` holds such a test back and prints how many); the harness
 run at 2002 then judges it, and a test the 2002 text refuses (a removed clause its program uses, a restriction the 2002
@@ -792,12 +825,10 @@ the new one beside it as `<id>-<n>`. A witness of another arm of a rule, or of t
 beside: the held case is still a test of what it shows (often the accepted control of a refusal), and a cleared test
 replaced leaves the suite until the new case clears.
 
-**A placement carries the weakest evidence it rests on** (decisions 5, 10, 14). The generator derives, per test and
+**A placement carries the weakest evidence it rests on** (decisions 5, 10). The generator derives, per test and
 edition, the weakest class among the edges the placement relies on (its rules' bands and its facilities' windows) and
 writes it into the manifest, the results and the report, which lists every placement weaker than `iso-2023` apart, at
-85 grouped by source. A placement on an `unproven` edge is withheld from that edition's portable suite and listed as
-unplaced there with its evidence; WiseOwl's own manifest still runs it. The `unproven` edges are decision 14's four
-2014 ones, on which 8 S0b rows rest. A later check that proves or moves one re-places its tests with no hand edit.
+85 grouped by source. No edge is withheld: decision 14's four 2014 edges are placed from the 2014 text.
 
 **The evidence lives on the facility's window.** A row's `facility` is `construct:<id>` (`constructs/`),
 `function:<NAME>` (`intrinsic-introductions.json`) or `word:<WORD>` (`reserved-words.json`), resolved by one script,
@@ -829,20 +860,21 @@ GR-8.4.3.4.4-2, GR-13.18.29.4-3, FMT-13.18.57.2, FMT-14.9.33.2) and 3 are `none`
 GR-11.9.10.4-3): the band or the window is wrong, and the stored 85 token the lineage has not yet reached is the cause
 (the lineage's band drift).
 
-**Default evidence is derived from the change items.** Each of the 2002 working document's 189 Annex F items and the
-FCD's E.2 items is mapped once, with a refuter, to the facilities and rows it touches. A script then classes the rows:
+**Default evidence is derived from the change items.** Each of the 2002 text's 189 Annex F items (§2002:F.1, §2002:F.2) and the
+2014 text's E.2 and E.3 items (§2014:E.2, §2014:E.3) is mapped once, with a refuter, to the facilities and rows it touches. A script then classes the rows:
 an 85 start no 2002 item touches is `inferred` from the text's silence; an 85 start an F.2 item names as new is refused
 for adjudication; one an F.1 item names is an 85|2002 variant; a 2002 start whose facility an F.2 item names is
-`draft-stated`, one no item names is refused for adjudication; the 2014 starts likewise against E.2.
+`iso-2002`, one no item names is refused for adjudication; a 2014 start is `iso-2014` when an item of §2014:E.2 or §2014:E.3 or the rule's own clause names its facility, and is refused for adjudication otherwise.
 
 **A rule whose content changed says so.** A band models existence only. A row whose content changed (SEARCH's
 identifier-1 subscripted by an enclosing table from 2023; READ PREVIOUS after OPEN) carries `variants`: the
 editions on each side, each with evidence. A test of it accepted on both sides needs a per-edition expected section
 or a flag on one side. The seeds are every change list the held texts print:
-- 85|2002: the 2002 F.1, 40 "Substantive changes potentially affecting existing programs" (`t2002.txt:43045-43820`);
-  the F.2 items that change a rule (item 18, COBOL words from 30 to 31 characters); FLAG-85's 10 options
-  (`t2002.txt:3549`);
-- 2002|2014: the FCD's E.2 (16 items, `t2014.txt:48699`) and FLAG-02's 5 options;
+- 85|2002: §2002:F.1, 40 "Substantive changes potentially affecting existing programs";
+  the §2002:F.2 items that change a rule (item 18, COBOL words from 30 to 31 characters); FLAG-85's 10 options
+  (§2002:7.2.11.3 GR4);
+- 2002|2014: the 2014 text's E.2 (29 items, §2014:E.2) and E.3 (39 items), FLAG-02's 5 options (§2014:7.3.11.3 GR4), and the Table 7 rows the
+  85|2002 register leaves to a later edge;
 - 2014|2023: 2023 E.2's 37 VCR rows and FLAG-14's 12 options;
 - `docs/VERSION_CHANGE_REFERENCE.md` Table 7's pre-2023 rows, re-cited.
 
@@ -882,6 +914,41 @@ already stood across a variant when the register arrived are listed in `conforma
 `generate.py` refuses a test across a variant that is not on it, and one on it that stands across no variant. `python conformance-suite/harness/placement.py --report` prints the counts by class and by clause
 family and `--list <file>` writes every test with its hits.
 
+**A 2014 row is credited by the test of the rule it continues, through one edge after another** (kb/Work PB9150). The 2002 and
+2014 texts print most rules in the same words, so the edge 2002|2014 has a third way to pair rules beside the chain and the read:
+`scripts/spec/lineage_edge.py` computes its pairs and keeps them in `docs/rearchitecture/spec-lineage-edge-2002-2014.json`.
+- *A pair* is a 2014 rule and the one 2002 rule of its kind and construct whose words are the same once clause numbers are set
+  aside.
+- *The same words are not enough.* The lineage screen's mechanisms (DESIGN-spec-conformance-review.md §10.5), with the edge's own
+  trigger table, look at what the words refer to: a cited clause, rule or table whose words differ (a range, "9.1.12.1 through 9.1.12.9",
+  cites every clause between its ends), a defined term whose definition differs or whose meaning moved, an alphanumeric operand (2002
+  lets an alphabetic item stand for one and 2014 does not), an operand or a format of the general format, an exception condition's table
+  row, standard arithmetic, a deferral to "the rules for", and a rule a variant of the register names.
+- *A set the rule does not list is compared where it is listed* (`named-set`). A rule names a set by what holds it, "the clauses in the
+  OPTIONS paragraph", and says nothing of its members, so its words stay the same when the set grows. The clauses, phrases and options of
+  a construct, the rule's own included, are compared in its general format; what a construct settles as a whole (its rules, its formats by
+  number, its operands, "a SET statement shall be valid") in the words of its clause; and a set known by a general name (the reserved
+  words, the names of the intrinsic functions, the statements) in the clause the trigger table gives for it. A container no text titles is
+  asked about.
+- *A pair no trigger flags continues.* A flagged pair, and a 2014 rule with no pair, is OWED a read, as every rule of 85|2002 is: a
+  case of `tests/version-matrix/lineage-reads-2014/` that names the 2002 rule in `counterpart-2002`. A SAME the refuter upheld
+  continues the rule. `lineage_edge.py --side-by-side` writes the owed reads with both texts beside each other.
+- *A variant ends the credit.* An older rule a variant of the edge's register names is continued by nothing.
+- *The edges compose* (`lineage.continued_through`): a 2014 rule that continues a 2002 rule continues the 1985 rule that one
+  continues. A read of 85|2002 alone says nothing of 2014, so it puts no 1985 rule at 2014.
+- *Only a pass at the edition credits.* `obligations.classify` counts a test of a continued rule when the test accepts the edition
+  AND is cleared there (`Case.cleared_at`: in the suite, with no recorded WiseOwl failure at that edition). The pair says that the
+  test may be placed; the run at 2014 decides whether it stays. A test with no failure record counts as cleared before it has run, so
+  `obligations.py --edition 2014 --results DIR` takes the results of `run.py` and fails while a row rests on no test they pass.
+The committed pairs name the digest of everything they were computed from, and the generator refuses them when a text, a catalog,
+the trigger table or the register has another content; `lineage_edge.py --check` recomputes them.
+
+**The 2002|2014 register, as built.** It has the form of the 85|2002 register. The edge's entry in `inventory-schema.json` names its
+seed lists, its flag directive and the edge whose `later-edge` Table 7 rows it judges (`vcr-from`). It records no `reach` and no judgments
+(kb/Work PB9151): `placement.py --edge '2002|2014'` classes a test by the rules it names alone (`standing_by_rule`), so a test it places
+may still write another rule's changed form. Such a test fails its run at 2014 and is withdrawn from the placement, as at 2002.
+`--tests FILE` places the listed tests and no other.
+
 **Rules judged one by one (`RULE-` items).** A 1985 rule a change list does not name has its own item, `R:<rule id>`, whose one source
 is `RULE-<rule id>`; the register holds one for every rule a test accepted at 85 cites whose change record is CHANGED, REMOVED or
 absent, so no rule is left unjudged. The item is a not-variant of class `same-rule` (the two texts require the same, only the
@@ -897,16 +964,16 @@ and line locators:
 - **Ids that cannot collide**: `<kind>-<clause>-<n>@<edition>`, numbered in the latest held text that prints the rule,
   filed in `cases/<clause>@<edition>-<Name>/`, so CD 1.3's JSON PARSE (`GR-14.9.25.4-1@2027`) is never 2023's MOVE. An
   `@2023` id or an unresolved locator is refused.
-- **The Communication facility**, from the 2002 working document's Annex A (`t2002.txt:33530-34708`; 7 general formats,
-  32 syntax rules, 78 general rules, `rev3b/annexA_rules.py`), band 85 to 2002, removed by the FCD's E.2 item 1; at
-  2002 "it is an obsolete element" and optional (`t2002.txt:33463`). WiseOwl implements it at 85 and 2002 (decision
+- **The Communication facility**, from §2002:A (7 general formats, 33 syntax rule rows and
+  88 general rule rows of the 2002 catalog), band 85 to 2002, removed by §2014:E.2 item 19; at
+  2002 "it is an obsolete element" and optional (§2002:A p2). WiseOwl implements it at 85 and 2002 (decision
   12).
 - **Debugging lines, WITH DEBUGGING MODE and PADDING CHARACTER**, from the 2002 text, band 85 to 2002 (obsolete in 2002:
-  t2002.txt:2374, :11177, :12874; removed by the FCD's E.2 item 1).
-- **FLAG-85 and FLAG-NATIVE-ARITHMETIC**, from the FCD (7.3.12, 7.3.13; `@2014` ids), band 2002 to 2014, removed by 2023
+  §2002:6.2.7, §2002:12.2.4.3 GR4, §2002:12.3.4.10; removed by §2014:E.2 item 19).
+- **FLAG-85 and FLAG-NATIVE-ARITHMETIC**, from the 2014 text (§2014:7.3.12, §2014:7.3.13; rows of the 2014 catalog, `2014-GR-7.3.12.3-1`), band 2002 to 2014, removed by 2023
   E.2 item 21 as "classified as obsolete in the previous COBOL standard"; the other whole rules 2023 removed likewise.
   An alternative 2023 removed from a format it keeps is a point of the older figure (§3.4).
-- **A facility no held text describes** (Segmentation, USE FOR DEBUGGING, and the other elements of the 2002 F.1 item 1,
+- **A facility no held text describes** (Segmentation, USE FOR DEBUGGING, and the other elements of §2002:F.1 item 1,
   such as ALTER and ENTER) has no rule to catalogue: its obligations are NIST-85's units (§6.3), and its test names
   `construct:<id>`, allowed only for a construct marked `ruleText: none`.
 
@@ -1113,8 +1180,8 @@ measured on the 2023 rows banded at 85 and are the 2023 suite's cut, not the 85 
 - **Coverage points** (decision 7): PARTIAL rows, and points witnessed of points applicable per row, format and edition.
 - **Removed facilities**: by their `@<edition>` rows, and by NIST-85 units where no text describes them, the second as
   unit-level coverage, never rule coverage.
-- **Placement evidence** (decisions 5, 10, 14): per edition below 2023, placements by class, those weaker than
-  `iso-2023` listed, and the tests withheld on an `unproven` edge, with its evidence (§3.5).
+- **Placement evidence** (decisions 5, 10): per edition below 2014, placements by class, those weaker than
+  the edition's own text listed (§3.5).
 - **NIST-85** (§6.3), at 85: the dispositions, the percentage of ISO-language units subsumed (rule-level and unit-level
   apart), the excluded units with reasons, and the 85 rows no unit exercises: what NIST missed.
 - **Newly measured scope** (decision 16): the GAP that rows and points added by a measuring slice (S13, S14, S19, S20)
@@ -1156,7 +1223,7 @@ kb/Conformance burn-down, whose ledger page is the owner's, so a new section the
   returns None declines that one operation, which the adapter's own command then performs. Shipped: WiseOwl and
   GnuCOBOL; IBM Enterprise COBOL and Rocket Visual COBOL documented. `harness/config.py` is the one loader and validator
   of adapters, profiles and baselines, and `generate.py --check` checks each against what only the repository knows.
-- **A profile is evidence, not assertion.** Each claimed A.4 module and A.3 element carries its evidence. WiseOwl's are
+- **A profile is evidence, not assertion.** Each claimed A.4 module and A.3 element carries its evidence, under the name §3.1 gives it: the 2023 name, or the construct row (`constructs`) of an element 2023 does not list. WiseOwl's are
   the rows `docs/CONFORMANCE.md` §5 and §2 dispose Claimed or Partial, held there and its A.1 values to §7 by DOC AUDITS
   (`scripts/docchecks/register.py`); GnuCOBOL's were measured on cobc 3.2.0 and S3 verifies them. What only another version
   of the compiler provides stands under its release line in `versions` (cobc 3.3 and 4.0 order an indexed file by a key's
@@ -2037,7 +2104,10 @@ Revision 4 (kb/Work PB6046) orders the work in stages, COBOL-85 first (decision 
    already, and a move of it to another numeric-edited item is one §1985:VI.6.19.4 GR3d forbids), moves only a DISPLAY
    it rewrites to a line of its own (the test's layout may be what it witnesses), and reads no pseudo-text as statements; `harness/clear.py` removes `portable: unverified` from every
    test accepted at 85 and restores each test `generate.py --check` refuses with the lint's reason, which is the
-   residue's cause. Both run at the repository root over EVERY `cases/` folder that holds a test accepted at 85, not only
+   residue's cause. `clear.py --from FILE` narrows it to the tests a file names, and `rewrite.py --items FILE` shows an item or a
+   function's result the lint refuses and the rewrite does not reach by itself (boolean, typed, a constant) through an item of the
+   PICTURE the file gives, proved by the same run. The lint does not see locale content held in an item (kb/Work PB9153), so a
+   test that names a locale is read for it. Both run at the repository root over EVERY `cases/` folder that holds a test accepted at 85, not only
    `cases/*@1985-*`: a 2023-numbered clause folder (`11.10-PROGRAM-ID`) holds tests that accept at 85 too.
    A test accepted at other editions as well clears only when WiseOwl passes it at each of them, and a rewrite that
    zero-suppresses a displayed number does the same to the test's per-edition `.out` files. Their self-tests are
@@ -2115,8 +2185,8 @@ The catalog holds these facts:
   read from `specs/ISO_COBOL_2023.md`; it starts red (about 129 sentences) and S19 brings it to zero.
 - Every row starting after 85 names a resolvable facility, its band lies within the window, and a later start records
   its own edge.
-- Every edge below 2023 has a class that can prove it; `iso-2023` locators pass `cite.py --check`, draft locators the
-  per-edition check where held; every 85 start, and the 85 side of every 85|2002 edge, is `inferred`.
+- Every edge below 2023 has a class that can prove it; every `iso-` locator passes `cite.py --check`;
+  every 85 start, and the 85 side of every 85|2002 edge, is `iso-1985` or `inferred`.
 - Every obsolete and archaic flag's editions equal its construct's.
 - Every construct window and grammar version predicate whose edge the held editions span rests on a lineage edge its
   citation names.
@@ -2205,13 +2275,13 @@ other cross-edition slice, is built.
 - **S10 — facility links (§3.5).** `facility.py`, `facility` on the rows, `band ⊆ window`, `constructs` derived
   through rules, in `placement.py`. LANDED (§3.5 "As built (S10)"): the resolver, the row field and its seed, the audit
   and `placement.py`; the 1,362 rows no register holds a facility for are S11's own edge or S13's construct rows.
-- **S11 — edge evidence (§3.5), sized from S3 and S10.** The classes on the windows, decision 14's four edges `unproven`;
-  the change items mapped with a refuter; the per-edition citation check; derived markers; `unproven` withholding.
+- **S11 — edge evidence (§3.5), sized from S3 and S10.** The classes on the windows;
+  the change items mapped with a refuter; the per-edition citation check; derived markers.
 - **S12 — content variants (§3.5).** `variants`, seeded from the change lists and FLAG directives' options. Blocks the
   85 passes.
-- **S13 — removed facilities' rows (§3.5).** The extractor on the held drafts for the facilities and whole rules 2023
+- **S13 — removed facilities' rows (§3.5).** The extractor on the 2002 and 2014 texts for the facilities and whole rules 2023
   removed; the `ruleText: none` constructs.
-- **S14 — the coverage-point catalog (§3.4), scoped by S3.** (the 1985 catalog landed at Stage 0) The script over the 2023, FCD and 2002 figures; word ids;
+- **S14 — the coverage-point catalog (§3.4), scoped by S3.** (the 1985 catalog landed at Stage 0) The script over the 2023, 2014 and 2002 figures; word ids;
   derived windows; must-diagnose points; the 25 unpaired delimiters; table cells and sub-items; the CI digest check.
 - **S15 — crediting points from the parse (§3.4), sized by S14.** (the credit at 85 landed at Stage 0) Keyword points from
   node tokens; the operand-kind map; `wiseowl/points/`; `coverage.py`.

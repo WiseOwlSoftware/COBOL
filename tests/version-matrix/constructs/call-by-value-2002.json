@@ -4,6 +4,7 @@
  "display": "the CALL BY VALUE phrase",
  "diagnosticCode": "COBOL0900",
  "citation": "ISO §2023:14.9.4.3 SR21 (the BY VALUE phrase)",
+ "citation2002": "ISO §2002:14.8.4.2 SR18",
  "rule1985": "§1985:X.5.2.2 (the CALL USING phrase prints BY REFERENCE and BY CONTENT only)",
  "introducedIn": 2002,
  "removedIn": null,

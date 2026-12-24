@@ -2,9 +2,8 @@
       *> id: 2014-GR-13_18_5_3-3
       *> rules: [2014-GR-13.18.5.3-3]
       *> accept: [2014]
-      *> requires: [A.4.12]
+      *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:13.18.5.3 GR3 (BASED clause). An output test: the program
       *> must translate and run at 2014 and DISPLAY exactly the lines

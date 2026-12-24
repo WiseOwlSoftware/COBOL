@@ -2,7 +2,7 @@
 *> id: 2002-GR-13_16_33_3-14
 *> rules: [2002-GR-13.16.33.3-14, 2014-GR-13.18.35.3-14, GR-13.18.35.4-14]
 *> accept: {from: 2002}
-*> requires: [A.4.2]
+*> requires: [A.4.2, A.3-46]
 *> source-format: free
 *>---
 *> §2002:13.16.33.3 GR14: "If the explicit or implicit line number of a screen item is zero or exceeds the number of

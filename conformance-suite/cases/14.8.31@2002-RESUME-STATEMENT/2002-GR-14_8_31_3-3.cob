@@ -2,7 +2,7 @@
       *> id: 2002-GR-14_8_31_3-3
       *> rules: [2002-GR-14.8.31.3-3, 2014-GR-14.9.31.3-3]
       *> accept: [2002, 2014]
-      *> requires: [A.4.12]
+      *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
       *>---
       *> §2002:14.8.31.3 GR3 (RESUME statement). An output test: the

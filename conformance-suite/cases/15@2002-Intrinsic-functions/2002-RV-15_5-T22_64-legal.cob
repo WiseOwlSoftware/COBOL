@@ -2,7 +2,7 @@
 *> id: 2002-RV-15_5-T22_64-legal
 *> rules: [2002-RV-15.5-T22.64, 2014-RV-15.6-T22.73, RV-15.6-T21.79]
 *> accept: {from: 2002}
-*> requires: [A.3-25, A.4.9]
+*> requires: [A.3-25, A.4.9, A.3-46]
 *> source-format: free
 *>---
 *> §2002:15.5 Table 22 row 64: "A character indicating the result of comparing argument-1 to argument-2 using the

@@ -2,7 +2,7 @@
 *> id: pb326_flow_report_cross_report
 *> rules: [GR-14.9.49.4-1, GR-14.9.49.4-10]
 *> accept: {from: 2023}
-*> requires: [A.4.11, A.4.12]
+*> requires: [A.3-46, A.4.11, A.4.12]
 *> source-format: free
 *>---
       *> ISO §2023:14.9.49.4 GR10 — THE SCOPE OF "the range of a declarative procedure".  GR10 attaches no element

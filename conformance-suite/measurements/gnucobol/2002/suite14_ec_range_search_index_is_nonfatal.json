@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "output: 14.6.13.1.6-Exception-names", "cause": "gnucobol-nonconformance", "citation": "§2002:14.5.12.1.5 Table 14 row 78", "defects": ["PB8539", "PB8549"]}

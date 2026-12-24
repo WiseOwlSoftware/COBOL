@@ -1,18 +1,24 @@
       *>--- conformance-case
       *> id: 2014-GR-8_8_1_3_1_3_2-p1
-      *> rules: [2014-GR-8.8.1.3.1.3.2-p1, 2014-GR-8.8.1.3.1.3.4-p1,
-      *>    2014-GR-11.9.9.2-2, 2014-GR-8.8.1.3.1-1,
+      *> rules: [2014-GR-8.8.1.3.1.3.2-p1, 2014-GR-11.9.9.2-2,
+      *>    2014-GR-8.8.1.3.1-1,
       *>    2014-GR-8.8.1.3.1.3.2-2, 2014-GR-8.8.1.3.1.3.2-1]
       *> accept: [2014]
       *> requires: [A.3-10, arithmetic-standard-2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:8.8.1.3.1.3.2 p1 (Standard intermediate data item). An
-      *> output test: the program must translate and run at 2014 and
-      *> DISPLAY exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from written and run by inventory-2014
-      *> repair-r1 by scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2014:8.8.1.3.1.3.2 p1: "If INTERMEDIATE ROUNDING IS
+      *> NEAREST-EVEN is specified, a standard intermediate data item
+      *> shall be rounded to 31 digits in the situations listed below,
+      *> and the rounding shall occur as described for the NEAREST-EVEN
+      *> clause of the ROUNDED phrase."
+      *> The sum of a 31-digit integer and .5 needs 32 digits. Rounded
+      *> to 31 it is the even neighbor: ...002.5 gives ...002 and
+      *> ...003.5 gives ...004. The three situations are a comparison
+      *> (GR1), the argument of a function that has no equivalent
+      *> arithmetic expression (GR2) and a move to a
+      *> resultant-identifier without ROUNDED (GR3). The numbers are
+      *> shown through a numeric-edited item.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. STEVN2.
        OPTIONS.
@@ -24,15 +30,20 @@
        01 B PIC 9(31) VALUE 1000000000000000000000000000003.
        01 C PIC 9(31) VALUE 1000000000000000000000000000004.
        01 R PIC 9(31) VALUE 0.
+       01 R-ED PIC Z(30)9.
        PROCEDURE DIVISION.
            IF A + .5 = A DISPLAY "CMP2 EQ" ELSE DISPLAY "CMP2 NE".
            IF B + .5 = C DISPLAY "CMP3 EQ" ELSE DISPLAY "CMP3 NE".
            COMPUTE R = FUNCTION INTEGER (A + .5)
-           DISPLAY "ARG2 " R
+           MOVE R TO R-ED
+           DISPLAY "ARG2 " R-ED
            COMPUTE R = FUNCTION INTEGER (B + .5)
-           DISPLAY "ARG3 " R
+           MOVE R TO R-ED
+           DISPLAY "ARG3 " R-ED
            COMPUTE R = A + .5
-           DISPLAY "MOV2 " R
+           MOVE R TO R-ED
+           DISPLAY "MOV2 " R-ED
            COMPUTE R = B + .5
-           DISPLAY "MOV3 " R
+           MOVE R TO R-ED
+           DISPLAY "MOV3 " R-ED
            STOP RUN.

@@ -4,7 +4,6 @@
       *> accept: [2014]
       *> requires: [A.3-1, A.3-3]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:8.8.1.5.1 p2 (Standard-decimal arithmetic). An output
       *> test: the program must translate and run at 2014 and DISPLAY
@@ -19,22 +18,29 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 T PIC 9(4).
+       01  T-E PIC ZZZ9.
        PROCEDURE DIVISION.
            COMPUTE T = 9.999999999999999999999999999999999E+6144
                / 1.0E+6111
                - 9.999999999999999999999999999999E+33
                ON SIZE ERROR DISPLAY "MAX SIZE"
-               NOT ON SIZE ERROR DISPLAY "MAX " T
+               NOT ON SIZE ERROR
+               MOVE T TO T-E
+               DISPLAY "MAX " T-E
            END-COMPUTE
            COMPUTE T = (1.0E-6176 * 1.0E+100) / 1.0E-6076
                ON SIZE ERROR DISPLAY "MIN SIZE"
-               NOT ON SIZE ERROR DISPLAY "MIN " T
+               NOT ON SIZE ERROR
+               MOVE T TO T-E
+               DISPLAY "MIN " T-E
            END-COMPUTE
            COMPUTE T = (1.234567890123456789012345678901234E-6143
                - (1.234567890123456789012345678901234E-6143
                   / 10) * 10)
                / 1.0E-6176
                ON SIZE ERROR DISPLAY "SUBN SIZE"
-               NOT ON SIZE ERROR DISPLAY "SUBN " T
+               NOT ON SIZE ERROR
+               MOVE T TO T-E
+               DISPLAY "SUBN " T-E
            END-COMPUTE
            STOP RUN.

@@ -17,13 +17,12 @@
       *> while the group was read at its current size, so every leg marked (*) printed F.
       *> Expected values, derived (GV holds "XXYYY"; N selects the part compared):
       *>  N=2 "XX": GV = ALL "X" T; 88 ALL "X" T (*); 88 ALL "XX" T (*);
-      *>            EVALUATE WHEN GV-ALLX T (*)
-      *>            (a range: pb1477_range_on_occurs_depending_group)
+      *>            88 "Q" ALL "X" "Z" T (*) (its second value); EVALUATE WHEN GV-ALLX T (*)
       *>  N=3 "XXY": 88 ALL "X" F; GV = ALL "X" F (the control: the extent is really read)
       *>  N=2 HIGH-VALUES moved: 88 VALUE HIGH-VALUE T (*); 88 VALUE ALL "X" F
       *>  N=2 "  ": 88 VALUE SPACES T; 88 VALUE ZERO F
       *> PB6853: the program fixes its collating sequence, ISO-SEQ (STANDARD-1), so every nonnumeric
-      *> comparison below reads a place the program names, not the native one's.
+      *> comparison, sort key and range below reads a place the program names, not the native one's.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1477ODO.
        ENVIRONMENT DIVISION.
@@ -38,6 +37,7 @@
        01 GV.
           88 GV-ALLX   VALUE ALL "X".
           88 GV-ALLXX  VALUE ALL "XX".
+          88 GV-LSTX   VALUE "Q" ALL "X" "Z".
           88 GV-HI     VALUE HIGH-VALUE.
           88 GV-SP     VALUE SPACES.
           88 GV-ZR     VALUE ZERO.
@@ -53,6 +53,8 @@
                 ELSE DISPLAY "N2-88-ALLX F" END-IF.
            IF GV-ALLXX DISPLAY "N2-88-ALLXX T"
                  ELSE DISPLAY "N2-88-ALLXX F" END-IF.
+           IF GV-LSTX DISPLAY "N2-88-LSTX T"
+                ELSE DISPLAY "N2-88-LSTX F" END-IF.
            EVALUATE TRUE
                WHEN GV-ALLX DISPLAY "N2-EVAL-ALLX T"
                WHEN OTHER DISPLAY "N2-EVAL-ALLX F"

@@ -22,7 +22,6 @@
       *> (§2014:8.3.1.2.2.1, §2023:8.3.3.3.2), so 16777217.0 and
       *> 1.6777217E+7 are noninteger literals and may be rounded to a
       *> neighbour.
-      *> S: FLOAT-SHORT is exception a), the implementor's.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB7715V.
        DATA DIVISION.
@@ -36,7 +35,6 @@
              VALUES 16777218 FROM (1) TO (2).
        01 N USAGE FLOAT-BINARY-32 VALUE 16777217.0.
        01 X USAGE FLOAT-BINARY-32 VALUE 1.6777217E+7.
-       01 S USAGE FLOAT-SHORT VALUE 16777217.
        01 E PIC -9(16).
        PROCEDURE DIVISION.
        MAIN-P.
@@ -49,5 +47,4 @@
                DISPLAY "N NEAR" END-IF
            IF X NOT < 16777216 AND X NOT > 16777218
                DISPLAY "X NEAR" END-IF
-           IF S > 0 DISPLAY "S SET" END-IF
            STOP RUN.

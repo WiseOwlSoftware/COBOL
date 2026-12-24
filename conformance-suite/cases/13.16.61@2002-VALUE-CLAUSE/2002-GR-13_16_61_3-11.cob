@@ -2,7 +2,7 @@
 *> id: 2002-GR-13_16_61_3-11
 *> rules: [2002-GR-13.16.61.3-11, 2014-GR-13.18.63.3-11, GR-13.18.63.4-10]
 *> accept: {from: 2002}
-*> requires: [A.4.2]
+*> requires: [A.4.2, A.3-46]
 *> source-format: free
 *>---
 *> §2002:13.16.61.3 GR11: "If a VALUE clause is specified for a screen item, literal-1 specifies the value of the screen

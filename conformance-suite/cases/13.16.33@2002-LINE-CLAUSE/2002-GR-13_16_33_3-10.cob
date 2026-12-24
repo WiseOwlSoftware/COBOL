@@ -2,7 +2,7 @@
 *> id: 2002-GR-13_16_33_3-10
 *> rules: [2002-GR-13.16.33.3-10, 2014-GR-13.18.35.3-10, GR-13.18.35.4-10]
 *> accept: {from: 2002}
-*> requires: [A.4.2]
+*> requires: [A.4.2, A.3-46]
 *> source-format: free
 *>---
 *> §2002:13.16.33.3 GR10: "Positioning of the screen record and within the screen record appears the same on the

@@ -4,7 +4,6 @@
 *> accept: {from: 2014}
 *> requires: [A.4.14]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB7705. SR13 of the data description entry (§2014:13.16.2, §2023:13.16.3): "The ANY LENGTH, BASED, BLANK WHEN ZERO, DYNAMIC
       *> LENGTH, select-when, SYNCHRONIZED, and TYPEDEF clauses and validation-clauses shall not be specified in the same data

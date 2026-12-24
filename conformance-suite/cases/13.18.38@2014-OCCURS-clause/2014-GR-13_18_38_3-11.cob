@@ -4,7 +4,6 @@
       *> accept: [2014]
       *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:13.18.38.3 GR11 (OCCURS clause). An output test: the
       *> program must translate and run at 2014 and DISPLAY exactly the
@@ -34,6 +33,7 @@
        01  WS-S PIC S99 VALUE 4.
        01  WS-A PIC X VALUE "A".
        01  WS-F PIC X VALUE "Y".
+       01  WS-L-E PIC Z9.
        REPORT SECTION.
        RD  R PAGE LIMIT 40 LINES.
        01  DET TYPE DE LINE PLUS 1.
@@ -90,7 +90,8 @@
            END-IF.
        SHOW-LINE.
            IF WS-I > 0
-               DISPLAY WS-L " [" WS-LINE (1:WS-I) "]"
+               MOVE WS-L TO WS-L-E
+               DISPLAY WS-L-E " [" WS-LINE (1:WS-I) "]"
                MOVE SPACES TO WS-LINE
                MOVE 0 TO WS-I
            END-IF.

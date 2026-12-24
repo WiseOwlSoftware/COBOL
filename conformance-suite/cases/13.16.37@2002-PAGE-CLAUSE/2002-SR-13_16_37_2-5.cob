@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-SR-13_16_37_2-5
       *> rules: [2002-SR-13.16.37.2-5]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §2002:13.16.37.2 SR5 (PAGE clause). An output test: the program

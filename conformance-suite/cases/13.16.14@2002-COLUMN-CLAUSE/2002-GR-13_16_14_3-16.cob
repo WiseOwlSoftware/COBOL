@@ -2,7 +2,7 @@
 *> id: 2002-GR-13_16_14_3-16
 *> rules: [2002-GR-13.16.14.3-16, 2014-GR-13.18.14.3-16, GR-13.18.14.4-16]
 *> accept: {from: 2002}
-*> requires: [A.4.2]
+*> requires: [A.4.2, A.3-46]
 *> source-format: free
 *>---
 *> §2002:13.16.14.3 GR16: "A setting of COLUMN 1 is assumed for screen descriptions that specify the LINE clause but

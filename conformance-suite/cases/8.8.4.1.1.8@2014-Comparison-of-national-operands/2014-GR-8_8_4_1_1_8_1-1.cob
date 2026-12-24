@@ -3,7 +3,6 @@
       *> rules: [2014-GR-8.8.4.1.1.8.1-1]
       *> accept: [2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:8.8.4.1.1.8.1 GR1 (Comparison of national operands). An
       *> output test: the program must translate and run at 2014 and
@@ -12,6 +11,14 @@
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. D08.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+      *> The sequence is named, so no order rests on the native one.
+       OBJECT-COMPUTER.
+           PROGRAM COLLATING SEQUENCE IS SUITE-SEQUENCE SUITE-NATIONAL.
+       SPECIAL-NAMES.
+           ALPHABET SUITE-SEQUENCE IS STANDARD-1
+           ALPHABET SUITE-NATIONAL FOR NATIONAL IS UCS-4.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  N PIC 9 VALUE 0.

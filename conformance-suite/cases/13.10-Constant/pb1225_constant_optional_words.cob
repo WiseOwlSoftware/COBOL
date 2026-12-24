@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb1225_constant_optional_words
-*> rules: [SR-13.10.3-9, FMT-13.10.2]
-*> accept: [2002]
+*> rules: [SR-13.10.3-9, FMT-13.10.2,
+*>    2014-FMT-13.10.1]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

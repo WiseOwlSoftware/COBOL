@@ -2,9 +2,8 @@
       *> id: 2014-AR-15_16_2-1
       *> rules: [2014-AR-15.16.2-1]
       *> accept: [2014]
-      *> requires: [A.4.12]
+      *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:15.16.2 AR1 (COMBINED-DATETIME function). An output test:
       *> the program must translate and run at 2014 and DISPLAY exactly

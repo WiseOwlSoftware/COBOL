@@ -314,8 +314,12 @@ def program_text_past_margin(text: str) -> list[int]:
 # ── tokens ───────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 _LITERAL = re.compile(r"""(?i)(NX|BX|UX|N|X|Z|B|U)?("(?:[^"]|"")*"|'(?:[^']|'')*')""")
-# Outside a literal and a comment, a character past ASCII is an extended letter of a user-defined word (§2002:8.1.2.1 GR4).
-_WORD = re.compile(r"[A-Za-z0-9\u0080-\U0010FFFF](?:[A-Za-z0-9_\u0080-\U0010FFFF-]*[A-Za-z0-9_\u0080-\U0010FFFF])?")
+#: A COBOL word: basic letters, digits, hyphen and underscore, and the extended letters: "The set of extended letters consists
+#: of characters from the repertoire specified in Annex B, Characters permitted in user-defined words" (§2014:8.1.2.1 GR4), which
+#: are letters, digits and combining marks of other scripts. The ranges are the blocks of those scripts, without the
+#: punctuation, symbol and space blocks between them.
+_EXTENDED = r"\u00AA-\u02FF\u0300-\u1FFF\u2C00-\u2DFF\u3005-\u3007\u3021-\uD7FF\uF900-\uFDFF\uFE70-\uFEFC\uFF10-\uFFDC\U00010000-\U0002FFFF"
+_WORD = re.compile(f"[A-Za-z0-9{_EXTENDED}](?:[A-Za-z0-9_{_EXTENDED}-]*[A-Za-z0-9_{_EXTENDED}])?")
 _DECIMAL = re.compile(r"[0-9]+[.,][0-9]+(?:E[+-]?[0-9]+)?", re.IGNORECASE)
 _DIRECTIVE = re.compile(r">>\s*([A-Za-z][A-Za-z0-9-]*)")
 _LITERAL_KIND = {"N": NATIONAL, "NX": NATIONAL, "B": BOOLEAN, "BX": BOOLEAN}

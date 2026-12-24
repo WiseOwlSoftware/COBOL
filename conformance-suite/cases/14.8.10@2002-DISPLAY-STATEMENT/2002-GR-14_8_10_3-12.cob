@@ -3,7 +3,7 @@
 *> rules: [2002-GR-14.8.10.3-12, 2002-GR-14.8.10.3-18, 2014-GR-14.9.10.3-13, GR-14.9.11.4-13,
 *>    2014-GR-14.9.10.3-19, GR-14.9.11.4-19]
 *> accept: {from: 2002}
-*> requires: [A.4.2]
+*> requires: [A.4.2, A.3-46]
 *> source-format: free
 *>---
 *> §2002:14.8.10.3 GR12: "If two or more of these elementary screen items overlap, the EC-SCREEN-FIELD-OVERLAP exception

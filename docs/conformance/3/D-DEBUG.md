@@ -105,9 +105,8 @@
   `conformance:cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/pb5466-debugging-line-syntax-no-mode` (the converse; its control
   `pb5466-debugging-line-no-mode-parses-both-ways`).
 
-  **The FLOATING spelling `>>D`** (ISO/IEC 1989:2002 clause 6.1.2 "`>>D` debugging indicator — a debugging line when followed by
-  at least one space character", clause 6.3.4, clause 6.1.2.1 SR7 and SR8; the 2002 text is not in the repository and is read from the
-  archived draft, so `cite.py` cannot check those clauses). ISO/IEC 1989:2023 §2023:6.2.3.1 lets a floating
+  **The FLOATING spelling `>>D`** (§2002:6.1.2 Table 1 row 4: "debugging indicator | a debugging line when followed by
+  at least one space character"; §2002:6.3.4; §2002:6.1.2.1 SR7 and SR8). The 2014 text removes debugging lines (§2014:E.2 item 19). ISO/IEC 1989:2023 §2023:6.2.3.1 lets a floating
   indicator stand "in fixed-form or free-form reference format" (`cite.py --check 6.2.3.1 "Floating indicators may be used
   in fixed-form or free-form reference format"` → OK) and lists none for debugging, so, like the fixed `D`, the spelling is
   the earlier editions'. It is the SAME facility in a second spelling, so it is the same construct all the way down: the

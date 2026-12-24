@@ -19,8 +19,8 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// well as the right; a length that exists only at RUNTIME; the length-UNSPECIFIED §2023:8.3.3.6.4 GR3 case where the
 /// operand pair has no associated data item at all; and the SPACE case that was right before the fix and must
 /// stay right after it. The value behaviour over plain alphanumeric operands is pinned by the corpus golden
-/// <c>85/pb297_figurative_refmod_relation</c> and the category/collating arms by
-/// <c>2002/pb297_figurative_sizing_categories</c>; this class pins the EDITION axis those two cannot — reference
+/// <c>conformance:cases/8.4.3.3-Reference-modification/pb297_figurative_refmod_relation</c> and the category/collating arms by
+/// <c>conformance:cases/8.8.4.2.7-Comparison-of-alphanumeric-operands/pb297_figurative_sizing_categories</c>; this class pins the EDITION axis those two cannot — reference
 /// modification, figurative constants and ALL literal-1 are all COBOL-85 constructs and no Annex E change touches
 /// §2023:8.3.3.6.4 or §2023:8.4.3.3.4, so every edition shall answer identically.</para>
 /// </summary>

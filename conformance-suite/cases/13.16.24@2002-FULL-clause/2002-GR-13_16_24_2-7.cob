@@ -3,7 +3,7 @@
 *> rules: [2002-GR-13.16.24.2-7, 2002-GR-13.16.3.2-2, 2014-GR-13.18.26.2-7, GR-13.18.26.3-7, 2014-GR-13.18.3.2-2,
 *>    GR-13.18.3.3-2]
 *> accept: {from: 2002}
-*> requires: [A.4.2]
+*> requires: [A.4.2, A.3-46]
 *> source-format: free
 *>---
 *> §2002:13.16.24.2 GR7: "The FULL clause is ignored for a field that is not an input field." §2002:13.16.3.2 GR2: "The

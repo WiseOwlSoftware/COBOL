@@ -39,8 +39,6 @@ def case_00_the_candidates_are_the_marked_tests_accepted_at_the_edition(expect):
     expect.equal("at 2002 the same rule: a wiseowl/ test, an unassigned test and a portable test are no candidates",
                  [c.test_id for c in T.candidates(cases, "2002")], ["a", "c", "e", "f", "i"])
     expect.equal("named folders narrow the candidates", [c.test_id for c in T.candidates(cases, "2002", ["G"])], ["i"])
-    expect.equal("so does a named test of a folder", [c.test_id for c in T.candidates(cases, "2002", ["G", "F/c.cob"])],
-                 ["c", "i"])
     expect.equal("the mark's removal takes its one line and nothing else",
                  T.strip_mark(HEAD.format(id="a", accept="[85]") + "body\n"),
                  HEAD.format(id="a", accept="[85]").replace("*> portable: unverified\n", "") + "body\n")
@@ -73,6 +71,18 @@ def case_00b_a_second_compilers_record_holds_back_what_it_does_not_carry(expect)
                  sorted(Path(p).stem for p in held), ["both", "missing", "np", "un", "xd"])
     expect.equal("a test accepted at two editions is held by the edition whose record does not carry it, with the reason",
                  held["cases/F/both.cob"], "gnucobol at 2002: FAIL recorded `unclassified`")
+
+
+def case_00c_a_listing_names_existing_tests_alone(expect):
+    root = _suite({"cases/F/a.cob": HEAD.format(id="a", accept="[85]"), "list.txt": "cases/F/a.cob\n\n",
+                   "wrong.txt": "cases/F/a.cob\ncases/F/none.cob\n"})
+    expect.equal("a line is a path, an empty line is nothing",
+                 T.listed_files(root / "list.txt", root), {(root / "cases/F/a.cob").resolve()})
+    try:
+        T.listed_files(root / "wrong.txt", root)
+        expect("a name with no file is an error, not a shorter list", False)
+    except FileNotFoundError as e:
+        expect("a name with no file is an error naming it", "none.cob" in str(e))
 
 
 def case_01_a_refused_test_is_restored_and_the_others_stay_cleared(expect):

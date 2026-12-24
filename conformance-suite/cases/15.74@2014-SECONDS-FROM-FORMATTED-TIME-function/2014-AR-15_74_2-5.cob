@@ -3,9 +3,8 @@
       *> rules: [2014-AR-15.74.2-5, 2014-AR-15.74.2-2,
       *>    2014-AR-15.74.2-4]
       *> accept: [2014]
-      *> requires: [A.4.12]
+      *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:15.74.2 AR5 (SECONDS-FROM-FORMATTED-TIME function). An
       *> output test: the program must translate and run at 2014 and

@@ -773,14 +773,9 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // D8 edition window: a function is rejected, BY NAME AND EDITION, outside [IntroducedIn, RemovedIn).
         // The 42-function 1989 Intrinsic Function Module rows carry IntroducedIn 85 — the amendment is part of
         // the CCVS-85 corpus, so --std 85 accepts them.
-        // ⛔ A DOCUMENTED-NON-SUPPORT FUNCTION DOES NOT ASSERT AN INTRODUCTION EDITION.
-        // COBOL1502 states a FACT about the standard — "was introduced by ISO/IEC 1989:{year}" — and for the
-        // §2023:A.4.9 locale family that year is HAND-ASSIGNED AND UNVERIFIABLE: the 2023 standard carries no
-        // introduction record (§2023:8.11 lists the intrinsic NAMES with no edition data; Annex E covers only
-        // 2014→2023), the repo holds no 2002 or 2014 text, the reserved-word tables do not carry intrinsic
-        // names, and GnuCOBOL's testsuite pins no `-std=` on these functions. Every source was checked.
-        // ⚠ IT SELF-LIFTS: the suppression keys on Bind, so implementing the locale module restores the gate —
-        // at which point IntroducedIn would have to be verified anyway, which is the right forcing function.
+        // COBOL1502 states a FACT about the standard — "was introduced by ISO/IEC 1989:{year}" — and the year is
+        // each edition's own new-function list: §2002:F.2 item 78, §2014:E.2 item 13 and §2023:E.2 item 13
+        // (tests/version-matrix/intrinsic-introductions.json, held by IntrinsicIntroductionDriftTests).
         // ⚙ STANDARD-COMPARE binds Runtime, so its 2002 window is enforced (`standard-compare-2002` in the construct catalogue asserts the
         // 1502 at 85). The year is quoted from the edition texts: §2002:15.69 and §2002:F.2 item 78
         // introduce the function and §2002:12.2.6.1 the ORDER TABLE clause it depends on, while the 1985 function table
@@ -801,9 +796,10 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // case functions' LOCALE phrase, and NUMVAL-C / TEST-NUMVAL-C's LOCALE keyword
         // (BindNumvalCFamily's r5 arm — §2023:15.94.3 AR1 imports every §2023:15.68.3 rule). Nothing in §15 binds as
         // documented non-support.
-        if (BindByItsOwnFormat(sig, argCtxs) is { } own) return own;
+        if (BindByItsOwnFormat(sig, argCtxs) is { } own) return own is BoundIntrinsicCall phraseCall ? TypedCall(phraseCall, screened: false) : own;
 
         var args = BindIntrinsicArgs(sig, argCtxs);
+        int before = ctx.Edition.ErrorsRecorded;   // what follows are this function's own rules about the arguments
         // Arity over the arguments as WRITTEN, with a table(ALL) argument counted as the elements it stands for
         // when its ranges are fixed (the pre-expansion count would make `FUNCTION MOD(E(ALL) B)` read "takes 2
         // argument(s); 4 given" for a 3-element table, an incidental rejection about a count the user never wrote; the
@@ -973,13 +969,28 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         bool baseConvertIntegerSource = sig.Id is IntrinsicFunction.Baseconvert && args.Count > 0
             && IntrinsicArgumentRules.UnsignedIntegerItemOrLiteralViolation(args[0], ctx.Edition.Edition) is null;
 
-        return new BoundIntrinsicCall(sig, args, category, collate)
+        return TypedCall(new BoundIntrinsicCall(sig, args, category, collate)
         {
             Arithmetic = ctx.Options.Arithmetic, CollateNat = collateNat, CharPositions = charPositions, ComparesStrings = comparesStrings,
             ResultIsAlphabetic = alphabetic, IntegerDateFormUnbounded = integerDateUnbounded,
             BaseConvertIntegerSource = baseConvertIntegerSource,
-        };
+        }, screened: ctx.Edition.ErrorsRecorded != before);
     }
+
+    /// <summary>⛔ A CALL HAS A TYPE ONLY WHEN ITS ARGUMENTS GIVE IT ONE. When an argument of <paramref name="call"/> was refused (by a rule of the function
+    /// itself, <paramref name="screened"/>, or because the operand is itself a refusal), the call keeps the type its function has whatever the arguments are,
+    /// and is a refused operand where there is none (<see cref="IntrinsicResultType.KnownWithRefusedArguments"/>), so no statement judges a
+    /// category no argument list gave.</summary>
+    private BoundExpr TypedCall(BoundIntrinsicCall call, bool screened)
+    {
+        if (!screened && !call.Args.Any(IsRefusedOperand)) return call;
+        return IntrinsicResultType.KnownWithRefusedArguments(call.Sig, call.Args, call.Arithmetic) is not { } known
+            ? BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {call.Sig.Name} arguments")
+            : known == call.ResultType ? call
+            : call with { ResultType = known };
+    }
+
+    private static bool IsRefusedOperand(BoundOperand argument) => argument is BoundOperandError or BoundComputedOperand { Expr: BoundExprError };
 
     /// <summary>⛔ THE FUNCTIONS WHOSE GENERAL FORMAT IS NOT A LIST OF OPERANDS: a phrase word, a name of the SPECIAL-NAMES paragraph or a
     /// file-name stands in it, so each is bound by its own reading of the argument list. Null for a reference whose arguments are operands
@@ -2263,6 +2274,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // PER-POSITION. `schema.At(i)` is null for a position the clause does not describe —
         // UNSCREENED, never screened by whatever the previous position declared, which is exactly the mistake a
         // one-kind-per-function table forced on FIND-STRING and the FORMATTED-* family.
+        var refusedPositions = new HashSet<int>();
         for (int i = 0; i < args.Count; i++)
         {
             if (schema.At(i) is not { } rule) continue;
@@ -2299,11 +2311,12 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                 }
             if (notADataItem) continue;
             if (classViolation is not { } why) continue;
+            refusedPositions.Add(i);
             ReportClass($"FUNCTION {sig.Name} argument-{schema.NumberOf(i)} {why} ({IntrinsicCitations.Clause(ctx.Edition.Edition, sig.Id, rule.Clause)})", args[i]);
         }
 
         // CROSS-ARGUMENT — §2023:15.59.3 AR2 and its siblings, which no per-position check can see.
-        if (IntrinsicArgumentRules.CrossViolation(schema, args, ctx.Edition.Edition, sig.Id) is { } cross)
+        if (IntrinsicArgumentRules.CrossViolation(schema, args, refusedPositions, ctx.Edition.Edition, sig.Id) is { } cross)
             Report($"FUNCTION {sig.Name} {cross}");
 
         // CONCAT's USAGE halves: §2023:15.18.3 AR2 "If any argument is usage national, all arguments
@@ -2568,7 +2581,10 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             new BoundNumLiteral(regBytes.ToString(System.Globalization.CultureInfo.InvariantCulture)),
         // An argument that already failed to bind (a nested call the binder rejected) is already loud — no
         // second, misattributed report ("is a numeric literal") on top of it.
-        BoundOperandError e => BoundFailure.Carry<BoundExprError>(e.Feature, e.IsUnbuilt),
+        // The function's type is Integer whatever it is given, so the call stays one: only an operand WiseOwl COBOL has not built is carried.
+        BoundOperandError { IsUnbuilt: true } e => BoundFailure.Carry<BoundExprError>(e.Feature, e.IsUnbuilt),
+        BoundOperandError or BoundComputedOperand { Expr: BoundExprError { IsUnbuilt: false } } =>
+            new BoundIntrinsicCall(sig, args, PicCategory.Numeric) { Arithmetic = ctx.Options.Arithmetic },
         // A NUMERIC literal is still not a valid LENGTH argument — §2023:15.50.3 AR1 admits only "an alphanumeric,
         // national, or boolean literal" (a numeric *data item* is allowed as "a data item of any class or
         // category", handled by the BoundFieldOperand arm above).
@@ -3041,6 +3057,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// at the correct scale (BoundNumLiteral — the LENGTH-fold precedent).</summary>
     private BoundExpr BindAlgebraicFold(IntrinsicSig sig, List<BoundOperand> args)
     {
+        if (IsRefusedOperand(args[0])) return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} argument-1");
         // §2023:8.5.2.12 items 3/4/5 make the LINAGE-/LINE-/PAGE-COUNTER registers category-numeric DATA ITEMS, so
         // §2023:15.43.3/§2023:15.58.3/§2023:15.83.3 AR1 ADMITS them. Their
         // extremes are AlgebraicRanges.OfCounterRegister's — the ONE statement of the registers' capacity, which
@@ -3109,36 +3126,6 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                     + $"({AlgebraicRule(sig, 3)})");
                 return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} float argument");
             }
-            // §2023:15.83.4 RV1 (the float-ITEM twin of the float-EDITED screen below): the entry
-            // shall be such that every value it permits passes an IN-ARITHMETIC-RANGE test — the carrier's
-            // extremes against the MODE's intermediate range (§2023:8.8.4.4.4 GR3l), which is
-            // ArithmeticModes.IntermediateExponentRange and nowhere else. Every carrier
-            // declarable today (binary32 ±38/−45, binary64 ±308/−324, decimal ±28) passes under every reachable
-            // mode, so this arm is LATENT: it fires only if a wider carrier (a true binary128, say) ever lands,
-            // and then automatically. Its sibling below — the float-EDITED arm, whose PICTURE can name any
-            // exponent width — is the one the mode-set drift was observable through.
-            {
-                var (farthestExp, closestExp) = pic.Usage switch
-                {
-                    Usage.Float or Usage.FloatShort or Usage.FloatBinary32 => (38, -45),
-                    Usage.FloatDecimal16 or Usage.FloatDecimal34 => (28, -28),
-                    _ => (308, -324),
-                };
-                // ⛔ THE MODE'S OWN BOUNDS, FROM THE ONE TABLE — testing
-                // `== StandardDecimal` alone would screen ARITHMETIC IS STANDARD against binary64 while its
-                // engine is the SDIDI. ArithmeticModes.IntermediateExponentRange is the single home.
-                var (modeFar, modeNear) = ArithmeticModes.IntermediateExponentRange(ctx.Options.Arithmetic);
-                if (farthestExp > modeFar || closestExp < modeNear)
-                {
-                    ctx.Edition.Error(DiagnosticCatalog.AlgebraicFloatEditedRange, $"FUNCTION {sig.Name}: "
-                        + $"argument-1's usage describes values as far from zero as 1E+{farthestExp} and as near "
-                        + $"as 1E{closestExp}, outside the {ArithmeticModes.IntermediateName(ctx.Options.Arithmetic)} "
-                        + "intermediate's range — the entry shall be such that its values pass an "
-                        + $"IN-ARITHMETIC-RANGE test ({AlgebraicRangeRule(sig)}; "
-                        + $"{ctx.Edition.Edition.CiteFrom2014("§2014:8.8.4.1.3.3 GR3l", "§2023:8.8.4.4.4 GR3l")})");
-                    return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} float argument");
-                }
-            }
             // SMALLEST — §2023:15.83.1/§2023:15.83.4 RV2: the smallest algebraic difference between two values the item
             // can represent = the CARRIER's smallest positive (subnormal) value — a property of the FORMAT,
             // like 10^(−scale) for fixed-point (not an "exponent-dependent" increment: that confuses ULP-of-a-value with the format
@@ -3153,31 +3140,31 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // extremes AlgebraicRanges computes.)
         // A FLOATING-POINT numeric-edited argument-1 (D21; §2023:15.43.4 RV1-r2 / §2023:15.58.4 RV1-r2): the extreme is the
         // all-nines significand at the maximum exponent (LOWEST = 0 for an unsigned mask, as the standard's own
-        // fixed-point NOTE table shows for `$**,**9.99`); r1 is a WELL-FORMEDNESS condition on the entry — its
-        // extreme shall pass an IN-ARITHMETIC-RANGE test, i.e. lie within the intermediate data item's range for the
-        // arithmetic mode in effect (§2023:8.8.4.4.4 GR3l): binary64 under NATIVE, decimal128 under STANDARD-DECIMAL.
-        // The screen is COBOL-2014's rule: COBOL-2002 has no IN-ARITHMETIC-RANGE test and returns the extreme with no condition on
-        // the entry (DialectBehavior.AlgebraicArgumentInArithmeticRange).
-        if (edited && pic.IsFloatEdited && DialectBehaviors.IsActive(DialectBehavior.AlgebraicArgumentInArithmeticRange, ctx.Edition.Edition.Year))
-        {
-            var fm = WiseOwl.Cobol.Runtime.CobolEdit.FloatMask.Parse(pic.EditMask!, pic.DecimalPointIsComma);
-            int intDigits = fm.SigDigits - fm.SigScale;
-            // farthest = (10^d − 1) × 10^(−f) × 10^maxExp  ≈ 10^(intDigits + maxExp); closest nonzero = 10^(intDigits − 1 − maxExp)
-            int farthestExp = intDigits + fm.MaxExp;             // the decimal exponent of the extreme's magnitude
-            int closestExp = intDigits - 1 - fm.MaxExp;
-            // ⛔ THE SAME ONE TABLE AS THE USAGE ARM ABOVE (the mode set lives in exactly one place).
-            var (modeFarthest, modeClosest) = ArithmeticModes.IntermediateExponentRange(ctx.Options.Arithmetic);
-            if (farthestExp > modeFarthest || closestExp < modeClosest)
-            {
-                ctx.Edition.Error(DiagnosticCatalog.AlgebraicFloatEditedRange, $"FUNCTION {sig.Name}: argument-1's picture "
-                    + $"{pic.EditMask} describes values as far from zero as 1E+{farthestExp} and as near as 1E{closestExp}, "
-                    + $"outside the {ArithmeticModes.IntermediateName(ctx.Options.Arithmetic)} intermediate's range — the entry "
-                    + "shall be such that its extreme passes an IN-ARITHMETIC-RANGE test (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.43.4 RV1") + " / " + IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.58.4 RV1") + "; "
-                    + ctx.Edition.Edition.CiteFrom2014("§2014:8.8.4.1.3.3 GR3l", "§2023:8.8.4.4.4 GR3l") + ")");
-                return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} floating-point edited argument");
-            }
-        }
+        // fixed-point NOTE table shows for `$**,**9.99`); FoldFrom screens it by r1.
         return FoldFrom(sig, pic, AlgebraicRanges.Of(pic));
+    }
+
+    /// <summary>⛔ RV1 OF THE ALGEBRAIC FUNCTIONS, a condition on the entry that describes argument-1: the extreme value of the
+    /// description that the intermediate data item of the mode in effect cannot hold (<see cref="ArithmeticModes.IntermediateExtremes"/>),
+    /// or null when the entry conforms. Each function names the values it asks of: HIGHEST-ALGEBRAIC "the positive value farthest from
+    /// zero" of a floating-point numeric-edited item (§2023:15.43.4 RV1), LOWEST-ALGEBRAIC the negative one of a signed such item
+    /// (§2023:15.58.4 RV1: the lowest value of an unsigned one is zero), SMALLEST-ALGEBRAIC "any value" of a floating-point numeric item
+    /// (§2023:15.83.4 RV1). The rule is COBOL-2014's: COBOL-2002 has no IN-ARITHMETIC-RANGE test
+    /// (<c>DialectBehavior.AlgebraicArgumentInArithmeticRange</c>).</summary>
+    private string? AlgebraicEntryOutOfRange(IntrinsicSig sig, PicInfo pic, AlgebraicRange range)
+    {
+        if (!DialectBehaviors.IsActive(DialectBehavior.AlgebraicArgumentInArithmeticRange, ctx.Edition.Edition.Year)) return null;
+        var (farthest, nearest) = ArithmeticModes.IntermediateExtremes(ctx.Options.Arithmetic);
+        string? asked = sig.Id switch
+        {
+            IntrinsicFunction.HighestAlgebraic when pic.IsFloatEdited => range.Farthest,
+            IntrinsicFunction.LowestAlgebraic when pic.IsFloatEdited => range.FarthestNegative,
+            IntrinsicFunction.SmallestAlgebraic when pic.IsFloat => range.Farthest,
+            _ => null,
+        };
+        if (asked is not null && AlgebraicRanges.CompareMagnitude(asked, farthest) > 0) return asked;
+        return sig.Id == IntrinsicFunction.SmallestAlgebraic && pic.IsFloat && range.Nearest is { } near
+            && AlgebraicRanges.CompareMagnitude(near, nearest) < 0 ? near : null;
     }
 
     /// <summary>Pick the §2023:15.43.4 / §2023:15.58.4 / §2023:15.83.4 RV2 value this FUNCTION names out of the description's
@@ -3187,6 +3174,15 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     private BoundExpr FoldFrom(IntrinsicSig sig, PicInfo pic, AlgebraicRange? range)
     {
         if (range is not { } r) return AlgebraicArgError(sig);   // no numeric capacity — screened above, belt and braces
+        if (AlgebraicEntryOutOfRange(sig, pic, r) is { } beyond)
+        {
+            ctx.Edition.Error(DiagnosticCatalog.AlgebraicFloatEditedRange, $"FUNCTION {sig.Name}: argument-1's "
+                + (pic.IsFloatEdited ? $"picture {pic.EditMask}" : "usage") + $" describes the value {beyond}, outside the "
+                + $"{ArithmeticModes.IntermediateName(ctx.Options.Arithmetic)} intermediate's range — the entry shall be such that it passes "
+                + $"an IN-ARITHMETIC-RANGE test ({AlgebraicRangeRule(sig)}; "
+                + $"{ctx.Edition.Edition.CiteFrom2014("§2014:8.8.4.1.3.3 GR3l", "§2023:8.8.4.4.4 GR3l")})");
+            return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} floating-point argument");
+        }
         // A BINARY float usage's extreme is a carrier value the text only images (BoundNumLiteral.Carrier): §2023:15.43.4 RV2's "represented in argument-1" is that exact binary32/binary64 value.
         var carrier = AlgebraicRanges.BinaryCarrierOf(pic);
         switch (sig.Id)

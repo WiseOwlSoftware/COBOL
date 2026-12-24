@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/PtrEmitter.cs#EmitAllocate; src/WiseOwl.Cobol.Runtime/Control/CobolPtr.cs#AllocateReal; src/WiseOwl.Cobol.Runtime/Control/CobolPtr.cs#AllocateDec",
  "test-ref": "conformance:cases/14.8.3@2002-ALLOCATE-STATEMENT/2002-GR-14_8_3_3-1; conformance:cases/14.9.3-ALLOCATE/allocate-standard-sdidi-amount; conformance:cases/14.9.3-ALLOCATE/pb151_allocate",
- "notes": "§2014:14.9.3.3 GR1. Arms: a fraction rounds up (2002-GR-14_8_3_3-1: 0.5 allocates, truncation prints NULL); standard-arithmetic lane (sdidi case 'T1=ABC' needs the third byte for 2.00000000000000000001); float lane (pb151 'CEIL=ABC' from 2.5). All passed when run at 2014 (widen). Probes: 2.001 item, 7 / 3, a 29-digit literal and SQRT(5) each give 3 bytes."
+ "notes": "§2014:14.9.3.3 GR1. Arms: a fraction rounds up (2002-GR-14_8_3_3-1: 0.5 allocates, truncation prints NULL); standard-arithmetic lane (sdidi case 'T1=ABC' needs the third byte for 2.00000000000000000001); float lane (pb151 'CEIL=ABC' from 2.5). All passed when run at 2014 . Probes: 2.001 item, 7 / 3, a 29-digit literal and SQRT(5) each give 3 bytes."
 }

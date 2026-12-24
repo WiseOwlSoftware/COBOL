@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "output: 14.8.2.2-Group-items", "cause": "gnucobol-nonconformance", "citation": "§2002:14.7.1.1 SR2", "defects": ["PB8620"]}

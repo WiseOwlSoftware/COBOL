@@ -64,6 +64,12 @@
           05 TD OCCURS DYNAMIC CAPACITY IN TDCAP FROM 1.
              10 DD2 PIC X DYNAMIC LENGTH LIMIT 5.
              10 FX2 PIC X.
+       01  FN-LENGTH-E1 PIC ZZ9.
+       01  FN-LENGTH-E2 PIC ZZ9.
+       01  FN-BYTE-LENGTH-E1 PIC ZZZZZZZZ9.
+       01  FN-LENGTH-E3 PIC ZZ9.
+       01  FN-LENGTH-E4 PIC ZZ9.
+       01  TDCAP-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN.
            MOVE "abc" TO D
@@ -73,24 +79,32 @@
            MOVE "1" TO FX OF G1(1)
            MOVE "2" TO FX OF G1(2)
            MOVE "3" TO FX OF G1(3)
-           DISPLAY "A1=[" G1 "] " FUNCTION LENGTH(G1)
-           DISPLAY "A2=[" TE OF G1(2) "] " FUNCTION LENGTH(TE OF G1(2))
+           MOVE FUNCTION LENGTH (G1) TO FN-LENGTH-E1
+           DISPLAY "A1=[" G1 "] " FN-LENGTH-E1
+           MOVE FUNCTION LENGTH (TE OF G1(2)) TO FN-LENGTH-E2
+           DISPLAY "A2=[" TE OF G1(2) "] " FN-LENGTH-E2
            DISPLAY "A3=[" SUB OF G1 "]"
            MOVE 3 TO K
-           DISPLAY "A4=[" G1 "] " FUNCTION LENGTH(G1)
+           MOVE FUNCTION LENGTH (G1) TO FN-LENGTH-E1
+           DISPLAY "A4=[" G1 "] " FN-LENGTH-E1
            MOVE 1 TO K
-           DISPLAY "A5=[" G1 "] " FUNCTION BYTE-LENGTH(G1)
+           MOVE FUNCTION BYTE-LENGTH (G1) TO FN-BYTE-LENGTH-E1
+           DISPLAY "A5=[" G1 "] " FN-BYTE-LENGTH-E1
            MOVE 2 TO K
            MOVE "ab" TO DD5(1)
            MOVE "c" TO DD5(2)
            MOVE "1" TO FX5(1)
            MOVE "2" TO FX5(2)
-           DISPLAY "B1=[" G5 "] " FUNCTION LENGTH(G5)
+           MOVE FUNCTION LENGTH (G5) TO FN-LENGTH-E3
+           DISPLAY "B1=[" G5 "] " FN-LENGTH-E3
            MOVE "q" TO DD2(1)
            MOVE "1" TO FX2(1)
-           DISPLAY "C1=[" G2 "] " FUNCTION LENGTH(G2)
+           MOVE FUNCTION LENGTH (G2) TO FN-LENGTH-E4
+           DISPLAY "C1=[" G2 "] " FN-LENGTH-E4
            MOVE "rr" TO DD2(3)
            MOVE "2" TO FX2(2)
            MOVE "3" TO FX2(3)
-           DISPLAY "C2=[" G2 "] " FUNCTION LENGTH(G2) " " TDCAP
+           MOVE FUNCTION LENGTH (G2) TO FN-LENGTH-E4
+           MOVE TDCAP TO TDCAP-E
+           DISPLAY "C2=[" G2 "] " FN-LENGTH-E4 " " TDCAP-E
            STOP RUN.

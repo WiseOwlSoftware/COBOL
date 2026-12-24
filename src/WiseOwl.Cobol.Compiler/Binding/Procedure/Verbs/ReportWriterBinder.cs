@@ -571,6 +571,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
             if (RejectContainedReportFile(report!, where, ContainedReportRule.GenerateGroup) is { } notGlobal) return notGlobal;
             return Presenting(new BoundGenerate(report!, group, null), report!);
         }
+        if (ctx.Edition.NoteCauseReportedAtEntry(ctx.Symbols.Reports.RefusedEntriesOf(name))) return BoundRejected.Reported(ctx.Edition);
         // Match.None is UNDIAGNOSED by contract ("leaves the 'this is not a report group' diagnostic to the
         // caller") — so this is the report, never a deferral.
         return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementOperandRule, $"{where}: '{name}' names neither a detail report group ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.16.3 SR1", y2002: "§2002:14.8.15.2 SR1", y2014: "§2014:14.9.15.2 SR1")}) "

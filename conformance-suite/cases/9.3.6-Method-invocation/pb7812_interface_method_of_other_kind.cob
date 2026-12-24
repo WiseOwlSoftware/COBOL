@@ -4,7 +4,7 @@
       *>    2014-GR-9.3.6-L3.4, GR-9.3.6-L3.4, 2014-GR-9.3.6-L4.3,
       *>    GR-9.3.6-L4.3, 2014-GR-9.3.6-p1]
       *> accept: {from: 2014}
-      *> requires: [A.4.12]
+      *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
       *>---
       *> kb/Work PB7812 - an INVOKE through an interface is

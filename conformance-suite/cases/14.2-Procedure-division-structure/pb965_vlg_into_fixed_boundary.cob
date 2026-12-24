@@ -5,7 +5,6 @@
 *> accept: {from: 2014}
 *> requires: [A.4.4]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB965 (finisher) - A VARIABLE-LENGTH GROUP ARGUMENT INTO A FIXED-LENGTH GROUP FORMAL, and
       *> the mixed RETURNING pair, on an AS NESTED CALL.
@@ -44,18 +43,23 @@
           05 V1 PIC X(2).
           05 VT PIC X OCCURS DYNAMIC CAPACITY IN VCAP.
           05 V3 PIC X(2).
+       01  VCAP-E PIC Z9.
        PROCEDURE DIVISION.
            MOVE "gh" TO V1 MOVE "ij" TO V3
            MOVE "k" TO VT(1) MOVE "l" TO VT(2)
            CALL "PB965FF" AS NESTED USING VG
-           DISPLAY "VG=[" V1 "][" VT(1) VT(2) "][" V3 "] VCAP=" VCAP
+           MOVE VCAP TO VCAP-E
+           DISPLAY "VG=[" V1 "][" VT(1) VT(2) "][" V3 "] VCAP=" VCAP-E
            CALL "PB965FC" AS NESTED USING BY CONTENT VG
-           DISPLAY "VGC=[" V1 "][" VT(1) VT(2) "][" V3 "] VCAP=" VCAP
+           MOVE VCAP TO VCAP-E
+           DISPLAY "VGC=[" V1 "][" VT(1) VT(2) "][" V3 "] VCAP=" VCAP-E
            CALL "PB965FP" AS NESTED USING VG
-           DISPLAY "VGP=[" V1 "][" VT(1) VT(2) "][" V3 "] VCAP=" VCAP
+           MOVE VCAP TO VCAP-E
+           DISPLAY "VGP=[" V1 "][" VT(1) VT(2) "][" V3 "] VCAP=" VCAP-E
            CALL "PB965FR" AS NESTED RETURNING VG
+           MOVE VCAP TO VCAP-E
            DISPLAY "VG2=[" V1 "][" VT(1) VT(2) VT(3) "][" V3 "] VCAP="
-               VCAP
+               VCAP-E
            CALL "PB965FV" AS NESTED RETURNING SG
            DISPLAY "SG=[" SG "]"
            STOP RUN.

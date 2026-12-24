@@ -50,10 +50,14 @@ internal static class SetLiteralAmount
     /// of the literal (so <c>TO -1</c> IS integer-1 and violates "shall be nonnegative"), while a separated
     /// <c>TO - 1</c> is a unary operator over a literal — an arithmetic expression, which the format's general
     /// rule screens at run time. A second contiguity test here is exactly how one spelling becomes a literal on
-    /// one path and an expression on another.</para></summary>
-    public static System.Int128? Of(Core.ArithmeticExpressionContext? amount)
+    /// one path and an expression on another.</para>
+    /// <para>A constant-name that is the whole operand is its literal: the entry acts "as if literal-1 ... were written where
+    /// constant-name-1 is written" (§2023:13.10.4 GR1), and a computed constant "as if an integer literal were written" (GR3), so
+    /// <c>SET C TO K</c> with <c>K CONSTANT AS 0</c> meets the rule <c>SET C TO 0</c> meets.</para></summary>
+    public static System.Int128? Of(Core.ArithmeticExpressionContext? amount, ConstantEntryBinder constants)
     {
-        if (SoleOperand.NumericLiteral(amount) is not { } text) return null;
+        if ((SoleOperand.NumericLiteral(amount)
+            ?? (SoleOperand.DataRef(amount) is { } word ? constants.ConstantOf(word)?.IntegerText : null)) is not { } text) return null;
         string t = text.Trim();
         bool negative = t.StartsWith('-');
         if (negative || t.StartsWith('+')) t = t[1..];

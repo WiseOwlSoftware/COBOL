@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-7_2_14_3-3
       *> rules: [2002-GR-7.2.14.3-3]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:7.2.14.3 GR3: with OFF specified, no value above 59 is

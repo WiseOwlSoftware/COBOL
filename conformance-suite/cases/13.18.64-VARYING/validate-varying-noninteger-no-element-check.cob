@@ -3,7 +3,7 @@
       *> rules: [GR-13.18.64.4-3, GR-13.18.64.4-6, 2014-GR-13.18.64.3-6,
       *>    2014-GR-14.6.12.1.5-T14.135, 2014-FMT-13.16.1]
       *> accept: {from: 2002}
-      *> requires: [A.4.12, A.4.14]
+      *> requires: [A.3-46, A.4.12, A.4.14]
       *> source-format: fixed
       *>---
       *> ISO §2023:13.18.64 VARYING clause (§2002:13.16.62) of a table

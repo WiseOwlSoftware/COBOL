@@ -4,7 +4,6 @@
       *> accept: [2014]
       *> requires: [A.3-32, A.4.7]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:14.9.26.3 GR2 (OPEN statement). An output test: the
       *> program must translate and run at 2014 and DISPLAY exactly the
@@ -19,6 +18,12 @@
       *> procedure another connector may open it only for INPUT,
       *> SHARING WITH ALL OTHER or READ ONLY.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+      *> The sequence is named, so no order rests on the native one.
+       OBJECT-COMPUTER.
+           PROGRAM COLLATING SEQUENCE IS SUITE-SEQUENCE.
+       SPECIAL-NAMES.
+           ALPHABET SUITE-SEQUENCE IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT F1 ASSIGN TO "r056mg1.dat"

@@ -4,7 +4,6 @@
 *> accept: [2014]
 *> requires: [A.3-3]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 8.8.1.4 - ARITHMETIC IS STANDARD-DECIMAL (COBOL-2014, the OPTIONS paragraph): intermediate results
       *> use the standard DECIMAL intermediate data item, so 2 / 7 * 7 keeps full decimal precision = 2.00000
@@ -17,9 +16,11 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 W PIC 9V9(5).
+       01  W-E PIC 9.99999.
        PROCEDURE DIVISION.
        MAIN.
            DISPLAY "ASDOK".
            COMPUTE W = 2 / 7 * 7.
-           DISPLAY "W=" W.
+           MOVE W TO W-E
+           DISPLAY "W=" W-E.
            STOP RUN.

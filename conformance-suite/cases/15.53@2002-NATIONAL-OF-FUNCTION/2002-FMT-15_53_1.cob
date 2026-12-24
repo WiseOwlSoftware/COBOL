@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-FMT-15_53_1
       *> rules: [2002-FMT-15.53.1]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:15.53.1: the function with argument-1 alone, and with

@@ -36,7 +36,8 @@ internal sealed class CheckSignClausesPass : IBindPass
     private const GroupKinds SignClauseGroupKinds =
         GroupKinds.Alphanumeric | GroupKinds.National | GroupKinds.StronglyTyped;
 
-    /// <summary>§2023:13.18.52.3 SR1/SR2 over every data description entry that wrote a SIGN clause. A violation
+    /// <summary>§2023:13.18.52.3 SR1/SR2 over every data description entry that wrote a SIGN clause. A copy of the description has no fault the entry it
+    /// was copied from does not have (determination D-SAME-AS-GROUP-SIGN), so that entry alone is asked. A violation
     /// CLEARS the clause, so the item binds under an already-failed compile exactly as if it had not been written
     /// (the <c>CheckAlignedClauses</c> discipline).</summary>
     public void Run(DataBinder binder)

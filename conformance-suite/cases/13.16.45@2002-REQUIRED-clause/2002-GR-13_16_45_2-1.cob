@@ -3,7 +3,7 @@
 *> rules: [2002-GR-13.16.45.2-1, 2002-GR-13.16.45.2-2, 2014-GR-13.18.47.2-1, GR-13.18.47.3-1,
 *>    2014-GR-13.18.47.2-2, GR-13.18.47.3-2]
 *> accept: {from: 2002}
-*> requires: [A.4.2]
+*> requires: [A.4.2, A.3-46]
 *> source-format: free
 *>---
 *> §2002:13.16.45.2 GR1: "The REQUIRED clause has an effect only during the execution of an ACCEPT statement referencing

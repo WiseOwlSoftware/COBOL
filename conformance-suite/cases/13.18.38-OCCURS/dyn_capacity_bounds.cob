@@ -5,7 +5,6 @@
 *> accept: [2014]
 *> requires: [A.4.4]
 *> source-format: free
-*> portable: unverified
 *>---
       *> OCCURS DYNAMIC — the TO clause is the EXPECTED capacity, NOT a hard cap (increment 2, D9; ISO 8.5.1.9.1:
       *> "The TO phrase of the OCCURS clause may be used to specify an upper value for the current capacity of a

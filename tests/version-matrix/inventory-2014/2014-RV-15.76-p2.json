@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_66-p2",
- "notes": "MOD(FUNCTION SIGN(-7) 5) prints 4. An integer function is accepted where an integer operand is required; typed numeric it would be refused (§2014:8.4.2.2.2 SR11). Run at 2014, expected output. Header to widen to 2014."
+ "notes": "MOD(FUNCTION SIGN(-7) 5) prints 4. An integer function is accepted where an integer operand is required; typed numeric it would be refused (§2014:8.4.2.2.2 SR11). Run at 2014, expected output."
 }

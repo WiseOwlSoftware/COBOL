@@ -4,9 +4,8 @@
 *>    2014-GR-14.7.8.2-4, 2014-DOC-A.4.6-6, 2014-DOC-A.1-100,
 *>    2014-GR-14.9.26.3-23]
 *> accept: [2002, 2014]
-*> requires: [A.4.7]
+*> requires: [A.4.7, A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB142ROS.
@@ -67,7 +66,17 @@
        01 B-ST PIC XX.
        01 M-ST PIC XX.
        PROCEDURE DIVISION.
-       MAIN.
+       DECLARATIVES.
+      *> 35 is a critical status, so what a run unit does after it is
+      *> the implementor's unless the USE procedure takes the control
+      *> back: RESUME continues after the OPEN.
+       USE-M SECTION.
+           USE AFTER STANDARD EXCEPTION PROCEDURE ON F-M.
+       USE-M-P.
+           RESUME AT NEXT STATEMENT.
+       END DECLARATIVES.
+       MAIN SECTION.
+       MAIN-P.
            OPEN OUTPUT F-A.
            MOVE "HELLO" TO A-REC. WRITE A-REC.
       *> F-A holds the physical file open and Table-19 registered. Every

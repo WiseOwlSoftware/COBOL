@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/IntrinsicCarrierRules.cs#RoundsStandardArgument; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#StandardArgument",
  "test-ref": "conformance:cases/8.8.1.3.1.3@2014-Standard-intermediate-data-item/2014-GR-8_8_1_3_1_3_4-2",
- "notes": "§2014:8.8.1.3.1.3.4 GR2. INTEGER, ABS, MAX and SQRT of a standard intermediate argument under INTERMEDIATE ROUNDING IS TRUNCATION and DEFAULT ROUNDED MODE IS TRUNCATION: each line changes if the argument is not rounded or is rounded away from zero."
+ "notes": "§2014:8.8.1.3.1.3.4 GR2. INTEGER, ABS, MAX and SQRT of a standard intermediate argument under INTERMEDIATE ROUNDING IS TRUNCATION and DEFAULT ROUNDED MODE IS TRUNCATION: only the INTEGER line shows an argument rounded to 31 digits, half away from zero (BIG + .5 gives BIG + 1), and it reads BIG if the argument is not rounded, is truncated, or takes the DEFAULT ROUNDED mode. The ABS, MAX and SQRT lines print 09, the argument with its 32 digits: ABS has an equivalent arithmetic expression (§2014:15.7.3), MAX compares its arguments (situation 1), and the rules of SQRT say that argument-1 is not rounded (§2014:15.78.3). Each of the three changes if its argument is rounded."
 }

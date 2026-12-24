@@ -4,7 +4,6 @@
 *>    2014-AR-15.44.2-1, 2014-AR-15.44.2-3]
 *> accept: {from: 2014}
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:15.48.3 AR1 — "Argument-1 shall be a national or alphanumeric
       *> literal": the NATIONAL alternative, which nothing in the corpus exercised.
@@ -37,15 +36,18 @@
        01 A8   PIC X(8) VALUE "19950215".
        01 ND8  PIC N(8) VALUE N"19950215".
        01 R7   PIC 9(7).
+       01  R7-E PIC ZZZZZZ9.
        PROCEDURE DIVISION.
        MAIN.
       *> r1's ALPHANUMERIC alternative, with r3's alphanumeric argument-2.
            COMPUTE R7 =
                FUNCTION INTEGER-OF-FORMATTED-DATE("YYYYMMDD" A8)
-           DISPLAY "ANUM-LITERAL=" R7
+           MOVE R7 TO R7-E
+           DISPLAY "ANUM-LITERAL=" R7-E
       *> r1's NATIONAL alternative, with r3's national argument-2.
            COMPUTE R7 =
                FUNCTION INTEGER-OF-FORMATTED-DATE(N"YYYYMMDD" ND8)
-           DISPLAY "NAT-LITERAL=" R7
+           MOVE R7 TO R7-E
+           DISPLAY "NAT-LITERAL=" R7-E
            STOP RUN.
        END PROGRAM L1IFD02.

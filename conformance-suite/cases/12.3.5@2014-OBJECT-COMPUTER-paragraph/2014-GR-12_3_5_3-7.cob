@@ -2,9 +2,9 @@
       *> id: 2014-GR-12_3_5_3-7
       *> rules: [2014-GR-12.3.5.3-7]
       *> accept: [2014]
+      *> portable: unverified
       *> requires: [A.4.9]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:12.3.5.3 GR7 (OBJECT-COMPUTER paragraph). An output test:
       *> the program must translate and run at 2014 and DISPLAY exactly

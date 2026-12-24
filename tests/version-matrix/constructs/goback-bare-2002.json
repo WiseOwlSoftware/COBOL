@@ -4,6 +4,7 @@
  "display": "the GOBACK statement",
  "diagnosticCode": "COBOL0880",
  "citation": "§2002:14.8.17; §2002:F.1 item 6; §2002:F.2 item 62; §2014:14.9.17; §2023:14.9.18.1",
+ "citation2002": "§2002:14.8.17; §2002:F.1 item 6; §2002:F.2 item 62",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0880",

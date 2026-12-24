@@ -5,6 +5,7 @@
  "display": "INVOKE",
  "diagnosticCode": "COBOL0900",
  "citation": "§2002:14.8.22; §2002:F.1 item 6; §2002:F.2 item 82; §2014:14.9.22; §2014:E.2 item 23; §2023:14.9.23.1",
+ "citation2002": "§2002:14.8.22; §2002:F.1 item 6; §2002:F.2 item 82",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

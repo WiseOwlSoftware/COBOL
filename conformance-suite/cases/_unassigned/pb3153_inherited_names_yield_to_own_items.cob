@@ -2,7 +2,7 @@
       *> id: pb3153_inherited_names_yield_to_own_items
       *> rules: []
       *> accept: [2014]
-      *> requires: [A.3-25, A.3-37]
+      *> requires: [A.3-25, A.3-37, A.4.9]
       *> source-format: fixed
       *> portable: unverified
       *>---

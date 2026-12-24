@@ -7,10 +7,10 @@
       *> kb/Work PB4297 - 8.3.2.1 1): "Reserved words shall not be
       *>   used as user-defined words or system-names." NEGATIVE-INFINITY
       *>   and POSITIVE-INFINITY are on no edition's 8.9 list: the 1985
-      *>   and 2002 standards do not have them, the 2009 draft lists them
-      *>   in 8.10 as context-sensitive words of its ROUNDED phrase (a
-      *>   context-sensitive word is a user-defined word outside its
-      *>   context), and the 2023 standard has neither. So at every
+      *>   and 2002 standards do not have them, the 2014 standard has
+      *>   neither (its ROUNDED phrase's context-sensitive words,
+      *>   §2014:8.10, are TOWARD-GREATER and TOWARD-LESSER), and the
+      *>   2023 standard has neither. So at every
       *>   edition each is a user-defined word. Expected output: "NP".
       *>   It fails if either is refused as reserved (COBOL0901), as
       *>   GnuCOBOL's 2002 and 2014 lists made them.

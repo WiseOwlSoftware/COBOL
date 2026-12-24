@@ -4,6 +4,7 @@
 *> accept: {from: 2014}
 *> requires: [A.3-22, A.4.4]
 *> source-format: free
+*> portable: unverified
 *>---
       *> kb/Work PB4827, the dynamic-capacity arm of pb4827_even_median_through_a_run_time_table_all_lands_by_the_binary64: a table(ALL)
       *> over an OCCURS DYNAMIC table stands for as many elements as the table's current capacity (15.3 14), a run-time fact, so the

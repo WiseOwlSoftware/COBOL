@@ -2,7 +2,7 @@
 *> id: 2002-GR-13_13_3-2
 *> rules: [2002-GR-13.13.3-2, 2014-GR-13.15.3-2, GR-13.15.4-2]
 *> accept: {from: 2002}
-*> requires: [A.4.11]
+*> requires: [A.4.11, A.3-46]
 *> source-format: free
 *>---
 *> §2002:13.13.3 GR2: "the USAGE, PICTURE, BLANK WHEN ZERO and JUSTIFIED clauses are the same clauses as those that are

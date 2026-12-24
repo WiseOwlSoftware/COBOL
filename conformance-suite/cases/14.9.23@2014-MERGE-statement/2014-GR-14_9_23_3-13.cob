@@ -3,7 +3,6 @@
       *> rules: [2014-GR-14.9.23.3-13, 2014-GR-13.4.5-p1]
       *> accept: [2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:14.9.23.3 GR13 (MERGE statement). An output test: the
       *> program must translate and run at 2014 and DISPLAY exactly the
@@ -13,6 +12,12 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. DFILLG.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+      *> The sequence is named, so no order rests on the native one.
+       OBJECT-COMPUTER.
+           PROGRAM COLLATING SEQUENCE IS SUITE-SEQUENCE.
+       SPECIAL-NAMES.
+           ALPHABET SUITE-SEQUENCE IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT U1 ASSIGN TO "DFILLG1.dat".

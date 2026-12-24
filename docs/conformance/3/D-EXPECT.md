@@ -31,9 +31,7 @@
   underlines although its §2023:8.9 does not list it), as does a word a format spells where §2023:8.9 leaves it free
   (`keywordWhereFree`, `CobolLexer.IsKeywordWhereFree`). **A §2023:8.10 word's first edition** is derived, never hand-set
   (`scripts/gen-reserved-words.ps1` step 7c, `ContextSensitiveWordsDriftTests.Introduced_IsDerivedFromThe2002ListAndAnnexE33`):
-  2002 for a word in the 2002 standard's §2002:8.10 list, which the repository records as
-  `tests/version-matrix/context-sensitive-words-2002.json` (transcribed from the 2002 post-ballot text
-  source P2); 2023 for a word Annex E.3.3 item 13 of the 2023 standard says it added and that list lacks; 2014 for every
+  2002 for a word in the 2002 standard's §2002:8.10 list; 2023 for a word Annex E.3.3 item 13 of the 2023 standard says it added and that list lacks; 2014 for every
   other word of the 2023 table (E.1: the annex lists the changes since the previous standard, so a word it does not call
   new was in 2014, and it is not in the 2002 list). A word an older edition reserved outright (`MULTIPLE`, a 1985
   reserved word) is the §2023:8.9 table's. The generator asserts that the §2014:8.10 table holds every

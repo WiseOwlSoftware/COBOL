@@ -2,6 +2,7 @@
       *> id: 2002-SR-13_16_39_2-1
       *> rules: [2002-SR-13.16.39.2-1, 2014-SR-13.18.41.2-1]
       *> accept: [2002, 2014]
+      *> requires: [A.4.14]
       *> source-format: fixed
       *>---
       *> §2002:13.16.39.2 SR1: "The PRESENT WHEN clause shall not be

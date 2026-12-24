@@ -4,7 +4,6 @@
       *> accept: [2014]
       *> requires: [A.4.5]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:14.9.24.3 GR3 (MOVE statement). An output test: the
       *> program must translate and run at 2014 and DISPLAY exactly the

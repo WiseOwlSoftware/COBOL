@@ -31,16 +31,18 @@ internal sealed class ReportSumResolver(DataBinder host, ReportScope scope, Repo
     /// index in the CONTROL clause, so a LOWER level control has the GREATER index (§2023:13.18.16.4 GR1: major to minor).
     /// <list type="bullet">
     /// <item>§2023:13.18.54.3 SR8 (COBOL-2002 and later) — "If the current report group is a control footing, its level of
-    /// control shall be a lower level than that of data-name-3": the footing's index is greater than the operand's.</item>
+    /// control shall be a lower level than that of data-name-3": the footing's index is greater than the operand's. The sentence asks this
+    /// of data-name-3 alone, where the one before it speaks of "Data-name-3 or FINAL": RESET ON FINAL is legal in the control footing of
+    /// FINAL, and the sum is reset after it as GR2 says.</item>
     /// <item>§1985:XIII.3.19.3 SR4 — "Data-name-2 must not be a lower level control than the associated control for the report
     /// group in which the RESET phrase appears": the operand's index is not greater than the footing's.</item>
     /// </list></summary>
     internal void ScreenResetLevel(ReportModel model, ReportSumModel sum, ReportGroupModel footing)
     {
         bool legacy = !DialectBehaviors.IsActive(DialectBehavior.SumResetLevelOrder, Edition.DialectLevel);
-        if (legacy ? sum.ResetLevel <= footing.ControlLevel : footing.ControlLevel > sum.ResetLevel) return;
+        if (sum.ResetFinal || (legacy ? sum.ResetLevel <= footing.ControlLevel : footing.ControlLevel > sum.ResetLevel)) return;
         using var at = Edition.At(sum.ResetAt);
-        string operand = sum.ResetFinal ? "FINAL" : sum.ResetOperand?.ToString() ?? "?";
+        string operand = sum.ResetOperand?.ToString() ?? "?";
         Edition.Error(DiagnosticCatalog.ReportResetLevel, $"RD '{model.DisplayName}': RESET ON {operand} is "
             + Edition.Edition.Cite(
                 $"a lower level control than '{model.Controls[footing.ControlLevel].Display}', the control of the control footing "
@@ -131,6 +133,8 @@ internal sealed class ReportSumResolver(DataBinder host, ReportScope scope, Repo
                 addend.Rejected = false;
                 return;
             }
+            if (addend.Reference?.cobolWord()?.GetText() is { } refusedName
+                && Edition.NoteCauseReportedAtEntry(_d.Symbols.Reports.RefusedEntriesOf(refusedName))) return;
             Edition.Error(DiagnosticCatalog.ReportSumAddendUnresolved, $"RD '{model.DisplayName}': SUM addend '{addend.Written}' does not resolve "
                 // At 85 the rule is the SUM clause's SR1: "If identifier-1 is defined in the Report Section, identifier-1 must
                 // reference a sum counter" (a PAGE-COUNTER or LINE-COUNTER addend is no sum counter).

@@ -4,6 +4,7 @@
 *>    2014-GR-12.3.6.3-12, 2014-SR-12.3.6.2-17, 2014-FMT-12.3.6.1]
 *> accept: [2002, 2014]
 *> source-format: free
+*> portable: unverified
 *>---
       *> kb/Work PB976 - the CLASS clause's FOR ALPHANUMERIC / FOR NATIONAL phrase is READ, and every
       *> class-dependent rule of ISO 12.3.7.3 SR17 keys on it; kb/Work PB976's sweep - the CLASS operand

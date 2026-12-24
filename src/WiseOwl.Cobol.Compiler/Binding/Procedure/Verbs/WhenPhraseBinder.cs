@@ -408,6 +408,13 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
         : BareOperand(item) is { } ovo ? host.Cond.AnalyzeBareOperand(ovo)
         : default;
 
+    /// <summary>§2023:14.9.13.3 SR5: the object's leftmost portion is a relational operator, a class condition without the identifier, or a sign condition without its
+    /// operand. The grammar decides it for the forms <c>partialExpression</c> spells; a bare class-name or alphabet-name, alone or leftmost in a <c>condition</c>, is
+    /// decided by its symbol. Pure: a statement's subjects ask it before any object is bound.</summary>
+    internal static bool IsPartialExpression(StatementBinder host, Core.EvaluateWhenItemContext item) =>
+        item.partialExpression() is not null
+        || (item.condition() is { } c ? host.Cond.LeadingBareClassWord(c) is not null : host.Cond.BareClassWord(BareOperand(item)) is not null);
+
     /// <summary>The object's Table-15 ROW before SR6, or null when the shape cannot be named with certainty.
     /// The object-only forms are grammatical (ANY, the words TRUE and FALSE, a THRU range, an explicit condition);
     /// everything else is the SHARED bare-operand classification.</summary>
@@ -553,8 +560,8 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
         // then forms a condition FROM that subject — nothing in SR8 re-evaluates it. This arm does not pass the
         // subject's PARSE NODE into the rewrite, which would bind it again once per partial-expression object on top of
         // the statement's own evaluation: a user function in the subject would be activated 1 + N times and the arms
-        // would compare N different values. The class shape reads CONTENT (see
-        // PartialSubjectOperand), so an in-place data item is handed over un-materialized for it.
+        // would compare N different values. The class shape reads the same value: what holds it has the content of
+        // the beginning of the statement (SendingValueTemp.HoldSubject), valid for the item's description or not.
         // ⛔ THREE PARSES, ONE ARM: the grammar's partialExpression; a BARE class-name /
         // alphabet-name object — SR5's "class condition without the identifier" in the one spelling the grammar
         // cannot tell from identifier-2; and a `condition` whose LEFTMOST leaf is that bare word (`WHEN MY-CLASS
@@ -573,8 +580,7 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
             var subjOp = slot.BareValueOperand;
             if (slot.Value is not { } subjValue || (subjOp is null && slot.OperatorBearingExpression is null))
                 return BoundFailure.Refused<BoundConditionError>(ctx.Edition, "EVALUATE TRUE/FALSE paired with a value WHEN object");
-            var content = slot.InPlaceValue is BoundFieldOperand inPlace ? inPlace : subjValue;
-            var spliced = new AbbreviatedConditionBinder.PartialSubjectOperand(subjOp, subjValue, content);
+            var spliced = new AbbreviatedConditionBinder.PartialSubjectOperand(subjOp, subjValue);
             var objMark = host.Window.Mark;
             var partialCond = item.partialExpression() is { } partial
                 ? host.Cond.Abbreviated.BindPartialExpression(partial, spliced)
@@ -659,12 +665,10 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
             return host.Window.AttachPerEvaluation(host.Cond.Relation.CheckedRelational(left, RelationalOperator.Equal,
                 host.AddressId.AddressIdentifierOperand(oai, "an EVALUATE selection object")), objMark);
         }
+        // The classification bound a boolean operand, so what the object activates is pending from before it.
         if (BareOperand(item) is { } v)
-        {
-            var objMark = host.Window.Mark;
             return host.Window.AttachPerEvaluation(
-                host.Cond.Relation.CheckedRelational(left, RelationalOperator.Equal, EvaluateOperands.BindValueOperand(host, v)), objMark);
-        }
+                host.Cond.Relation.CheckedRelational(left, RelationalOperator.Equal, EvaluateOperands.BindValueOperand(host, v, pair.ObjectBare)), classifyMark);
         return BoundFailure.Refused<BoundConditionError>(ctx.Edition, $"EVALUATE WHEN object '{WrittenSource.Of(item)}'");
     }
 

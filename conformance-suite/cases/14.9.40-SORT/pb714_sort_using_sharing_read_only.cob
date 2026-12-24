@@ -3,9 +3,9 @@
 *> rules: [GR-14.9.40.4-12, 2014-FMT-12.4.4.1, 2014-GR-14.9.26.3-2,
 *>    2014-GR-14.9.36.3-12]
 *> accept: {from: 2014}
+*> portable: unverified
 *> requires: [A.3-34, A.4.7]
 *> source-format: free
-*> portable: unverified
 *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB714SRO.
@@ -37,6 +37,12 @@
       *> status THIS open produced.  Each leg's I-ST is seeded "ZZ" first,
       *> so a status that was never stored would be visible as such.
        ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+*> The sequence is named, so no order rests on the native one.
+OBJECT-COMPUTER.
+    PROGRAM COLLATING SEQUENCE IS SUITE-SEQUENCE.
+SPECIAL-NAMES.
+    ALPHABET SUITE-SEQUENCE IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
       *> LEG 1 — the entry HAS the ALL phrase, so the implicit OPEN carries
@@ -141,6 +147,7 @@
        01 G3-ST    PIC XX.
        01 N        PIC 9 VALUE 0.
        01 EOF-FLAG PIC X VALUE "N".
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        DECLARATIVES.
        D1-SEC SECTION.
@@ -182,7 +189,8 @@
                END-READ
            END-PERFORM.
            CLOSE F1-OUT.
-           DISPLAY "L1-COUNT=" N " I1=" I1-ST.
+           MOVE N TO N-E
+           DISPLAY "L1-COUNT=" N-E " I1=" I1-ST.
        LEG-2.
            MOVE "ZZ" TO I2-ST.
            OPEN OUTPUT F2-OTH.
@@ -208,7 +216,8 @@
                END-READ
            END-PERFORM.
            CLOSE F2-OUT.
-           DISPLAY "L2-COUNT=" N " I2=" I2-ST.
+           MOVE N TO N-E
+           DISPLAY "L2-COUNT=" N-E " I2=" I2-ST.
        LEG-3.
            MOVE "ZZ" TO I3-ST.
            OPEN OUTPUT F3-OTH.
@@ -235,5 +244,6 @@
                END-READ
            END-PERFORM.
            CLOSE F3-OUT.
-           DISPLAY "L3-COUNT=" N " I3=" I3-ST.
+           MOVE N TO N-E
+           DISPLAY "L3-COUNT=" N-E " I3=" I3-ST.
            STOP RUN.

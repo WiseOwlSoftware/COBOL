@@ -3,10 +3,11 @@
 edition accepts and restore every test the evidence does not carry (DESIGN-conformance-suite.md §8 Stage 2; kb/Work
 PB6562, PB6046).
 
-    python conformance-suite/harness/clear.py --edition <85|2002|...> [--report DIR] [<case folder name>[/<test>.cob] ...]
+    python conformance-suite/harness/clear.py --edition <85|2002|...> [--report DIR] [--from FILE] [<case folder name> ...]
         run at the repository root; a folder name is a directory of conformance-suite/cases, e.g.
-        `VI.6.18@1985-INSPECT-STATEMENT`, and one test of it is `<folder name>/<test>.cob`; with none named, every folder of
-    conformance-suite/cases
+        `VI.6.18@1985-INSPECT-STATEMENT`; with no folder named, every folder of conformance-suite/cases;
+        FILE names tests, one path a line (as rewrite.py's --from): only those are candidates, for a pass whose reading of
+        the edition's text covers some tests of a folder and not all of them
 
 A test is CLEARED at an edition when (a) its portability lint passes (§3.3), (b) WiseOwl passes it there (a failure
 record withdraws it at that edition, `Case.cleared_at`), (c) its expected output is the one the edition's text gives
@@ -57,11 +58,10 @@ NO_VERDICT = "no recorded verdict"
 
 
 def candidates(cases: Iterable[Any], edition: str, folders: list[str] | None = None) -> list[Any]:
-    """The marked tests of `cases/` (generate.py's Case) accepted at `edition`, of `folders` when named, in path order.
-    A folder's name takes every such test of the folder, `<folder>/<test>.cob` that one."""
+    """The marked tests of `cases/` (generate.py's Case) accepted at `edition`, of `folders` when named, in path order."""
     return sorted((c for c in cases
                    if c.tree == "cases" and not c.portable and edition in c.accept and c.folder != UNASSIGNED
-                   and (folders is None or c.folder in folders or f"{c.folder}/{Path(c.path).name}" in folders)), key=lambda c: Path(c.path).as_posix())
+                   and (folders is None or c.folder in folders)), key=lambda c: Path(c.path).as_posix())
 
 
 def strip_mark(text: str) -> str:
@@ -165,6 +165,14 @@ def clear(files: list[Path], suite: Path, check: Callable[[], str],
                 f"{p}:{n}: {why}" for p, n, why in found[:8]))
 
 
+def listed_files(listing: Path, root: Path) -> set[Path]:
+    """The test files `listing` names, one path relative to `root` a line; a name with no file is a FileNotFoundError."""
+    named = {(root / x.strip()).resolve() for x in listing.read_text(encoding="utf-8").splitlines() if x.strip()}
+    if missing := sorted(str(p) for p in named if not p.is_file()):
+        raise FileNotFoundError(f"{listing} names no such test: {', '.join(missing[:5])}")
+    return named
+
+
 def held_back(cases: list[Any], measured: Any, populations: dict[str, set[str]]) -> dict[str, str]:
     """The candidates a second compiler's record holds back (`measurements.clearing_holds`): each one's path (relative to
     the suite, as `Case.path`) with its reasons."""
@@ -200,14 +208,21 @@ def _repository_cases() -> tuple[list[Any], Any, dict[str, set[str]]]:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("folders", nargs="*", help="directory names under conformance-suite/cases, or <directory>/<test>.cob (default: every directory)")
+    ap.add_argument("folders", nargs="*", help="directory names under conformance-suite/cases (default: every one)")
     ap.add_argument("--edition", required=True, help="the edition's spelling, as 85 or 2002")
+    ap.add_argument("--from", dest="listing", type=Path, metavar="FILE", help="clear only the tests this file names, one path a line")
     ap.add_argument("--report", type=Path, metavar="DIR", help="write cleared.txt and refused.txt here")
     args = ap.parse_args(argv)
     root = Path(".").resolve()
     suite = root / "conformance-suite"
     cases, measured, populations = _repository_cases()
     marked = candidates(cases, args.edition, args.folders or None)
+    if args.listing:
+        try:
+            named = listed_files(args.listing, root)
+        except FileNotFoundError as e:
+            ap.error(str(e))
+        marked = [c for c in marked if (suite / c.path).resolve() in named]
     held = held_back(marked, measured, populations)
     files = [suite / c.path for c in marked if Path(c.path).as_posix() not in held]
     try:

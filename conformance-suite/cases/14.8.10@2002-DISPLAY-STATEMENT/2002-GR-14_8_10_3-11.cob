@@ -2,7 +2,7 @@
 *> id: 2002-GR-14_8_10_3-11
 *> rules: [2002-GR-14.8.10.3-11, 2014-GR-14.9.10.3-12, GR-14.9.11.4-12]
 *> accept: {from: 2002}
-*> requires: [A.4.2]
+*> requires: [A.4.2, A.3-46]
 *> source-format: free
 *>---
 *> §2002:14.8.10.3 GR11: "Column and line number positions are specified in terms of alphanumeric character positions."

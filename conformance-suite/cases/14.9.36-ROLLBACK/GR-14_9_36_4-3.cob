@@ -2,7 +2,7 @@
 *> id: GR-14_9_36_4-3
 *> rules: [GR-14.9.36.4-3, GR-9.1.18.4-p1, DOC-A.4.3-5]
 *> accept: {from: 2023}
-*> requires: [A.3-6, A.3-32, A.4.3, A.4.7]
+*> requires: [A.3-6, A.4.3, A.4.7]
 *> source-format: free
 *>---
 *> ISO 14.9.36.4 GR3: "All files and data-items referenced in active APPLY COMMIT clauses are restored to the state they

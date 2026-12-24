@@ -128,10 +128,20 @@ public static class ProgramRegistry
     [GeneratedCodeCallable]
     public static void Reset() => RunUnit.Begin();
 
-    /// <inheritdoc cref="ProgramTable.RegisterModule"/>
+    /// <inheritdoc cref="ProgramTable.RegisterModule(string, string, int, Action)"/>
     [GeneratedCodeCallable]
     public static void RegisterModule(string registrar, string runtimeVersion, int callAbi, Action register)
         => RunUnit.Current.Programs.RegisterModule(registrar, runtimeVersion, callAbi, register);
+
+    /// <inheritdoc cref="ProgramTable.RegisterModule(string, string, int, Action, Action[])"/>
+    [GeneratedCodeCallable]
+    public static void RegisterModule(string registrar, string runtimeVersion, int callAbi, Action register, Action[] references)
+        => RunUnit.Current.Programs.RegisterModule(registrar, runtimeVersion, callAbi, register, references);
+
+    /// <summary>What every member of the assembly that stands in for a module that is not deployed throws, by the stand-in's number in the process: the
+    /// statement's EC-OO-METHOD (ISO §2023:14.9.23.4 GR7b). Only a stand-in calls it.</summary>
+    [GeneratedCodeCallable]
+    public static Exception ModuleNotAvailable(int standIn) => RunUnit.Current.Programs.ModuleNotAvailable(standIn);
 
     /// <inheritdoc cref="ProgramTable.Register"/>
     [GeneratedCodeCallable]

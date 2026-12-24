@@ -93,13 +93,13 @@ public sealed partial class DataBinder
     /// violations of the standard, and --permissive is the migration mode for constructs an edition REMOVED — it has no
     /// meaning for one the targeted edition has not yet acquired, which no pre-existing program can legally contain
     /// (CA14, owner-approved option (a)).
-    /// <para>Asked of the entry that WROTE the clause (<see cref="DataItem.ClonedFrom"/> null), wherever it is written: a
+    /// <para>Asked of the entry that WROTE the clause (<see cref="DataItem.FaultIsOfCopySource"/>), wherever it is written: a
     /// TYPEDEF's group as well as a storage group (a gate in the storage forest's usage walk would let
     /// <c>01 TG TYPEDEF SYNC.</c> compile clean at COBOL-2002 and COBOL-2014), and never at a member a TYPE
-    /// clause copied from that declaration.</para></summary>
+    /// clause copied from that declaration, nor at the subject of a SAME AS clause.</para></summary>
     private void GateSynchronizedGroup(DataItem group)
     {
-        if (group.Synchronized is null || group.ClonedFrom is not null) return;
+        if (group.Synchronized is null || group.FaultIsOfCopySource(static d => d is { HasSubordinates: true, Synchronized: not null })) return;
         using var _ = Edition.At(group);
         ConstructRegistry.Check(Edition.Edition, Edition.Sink, Constructs.SyncOnGroup2023,
             $"data item '{group.DisplayName}'");

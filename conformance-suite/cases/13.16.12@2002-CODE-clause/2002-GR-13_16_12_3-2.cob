@@ -2,7 +2,7 @@
 *> id: 2002-GR-13_16_12_3-2
 *> rules: [2002-GR-13.16.12.3-2, 2014-GR-13.18.12.3-2, GR-13.18.12.4-2]
 *> accept: {from: 2002}
-*> requires: [A.4.11]
+*> requires: [A.4.11, A.3-46]
 *> source-format: free
 *>---
 *> §2002:13.16.12.3 GR2: "The characters occupied by literal-1 or identifier-1 are not included in the descriptions of

@@ -13,8 +13,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// A physical file's §2023:9.1.6 fixed file attributes AS ITS OWN FORMAT RECORDS THEM, and the §2023:14.9.27.4 GR10
 /// comparison the OPEN statement performs against them — kb/Work PB802 (owner decision: <i>"Let's
 /// match GNUCobol's implementation in spirit. No sidecar of any type."</i>).
-/// The end-to-end behaviour per organization rides the goldens (<c>85/open_fixed_attribute_conflict</c>,
-/// <c>2023/open_fixed_attribute_conflict_ix</c>); these lock the properties a golden CANNOT see:
+/// The end-to-end behaviour per organization rides the goldens (<c>conformance:cases/9.1.13.6-Permanent-error-condition-with-unsuccessful-completion/open_fixed_attribute_conflict</c>,
+/// <c>conformance:cases/9.1.13.6-Permanent-error-condition-with-unsuccessful-completion/open_fixed_attribute_conflict_ix</c>); these lock the properties a golden CANNOT see:
 /// <list type="bullet">
 /// <item>the attributes are on DISK and are the DATA FILE — a keyed OPEN OUTPUT leaves exactly one artifact
 /// behind, and its first bytes are the header, so a LATER RUN sees the whole of what was recorded;</item>
