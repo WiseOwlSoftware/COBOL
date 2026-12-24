@@ -3,6 +3,6 @@
  "rule-digest": "ab409eee8d46",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Communication/MessageControlSession.cs#Receive",
- "test-ref": "conformance:cases/A.1.2@2002-COMMUNICATION-DESCRIPTION-ENTRY/2002-GR-A_1_2_3-10-2",
- "notes": "§2002:A.1.2.3 GR10: the symbolic source item receives the source of the message, and spaces when the MCS knows no source (D2 delivers with no source: spaces; D1 delivers as SRC1: SRC1). The message control system is implementor-defined, so the program writes the definition file it needs (mcs.json in the run directory) itself; the displayed lines depend on the rule."
+ "test-ref": "conformance:wiseowl/cases/A.1.2@2002-COMMUNICATION-DESCRIPTION-ENTRY/2002-GR-A_1_2_3-10-2",
+ "notes": "§2002:A.1.2.3 GR10: the symbolic source item receives the source of the message, and spaces when the MCS knows no source (D2 delivers with no source: spaces; D1 delivers as SRC1: SRC1). The message control system is implementor-defined, so the program writes the definition file it needs (mcs.json in the run directory) itself; the displayed lines depend on the rule. retired-witness: conformance:cases/A.1.2@2002-COMMUNICATION-DESCRIPTION-ENTRY/2002-GR-A_1_2_3-10-2 (the test moved to the wiseowl tree, as its result is the implementor's)"
 }

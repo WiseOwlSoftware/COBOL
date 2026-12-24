@@ -3,6 +3,6 @@
  "rule-digest": "4a4521d80d6e",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Communication/MessageControlSession.cs#Dialogue.Release",
- "test-ref": "conformance:cases/A.2.6@2002-SEND-STATEMENT/2002-GR-A_2_6_3-7-2",
- "notes": "§2002:A.2.6.3 GR7: an unterminated portion is not transmitted, and PURGE discards it. An unterminated portion leaves no DEV.out; after PURGE and an EMI message the device holds only XY. The cited case shows no device effect. Dialogue.Release and Purge implement it."
+ "test-ref": "conformance:wiseowl/cases/A.2.6@2002-SEND-STATEMENT/2002-GR-A_2_6_3-7-2",
+ "notes": "§2002:A.2.6.3 GR7: an unterminated portion is not transmitted, and PURGE discards it. An unterminated portion leaves no DEV.out; after PURGE and an EMI message the device holds only XY. The cited case shows no device effect. Dialogue.Release and Purge implement it. retired-witness: conformance:cases/A.2.6@2002-SEND-STATEMENT/2002-GR-A_2_6_3-7-2 (the test moved to the wiseowl tree, as its result is the implementor's)"
 }

@@ -3,6 +3,6 @@
  "rule-digest": "fcf5700dc2a6",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog.IoEcOfStatus",
- "test-ref": "conformance:cases/9.1@2002-Files/2002-GR-9_1_12-T1_7-2",
- "notes": "§2002:9.1.12 p5 table row 7 and §2002:9.1.12.9 GR1. The mapping of first digit 9 to EC-I-O-IMP is fixed by the standard; only the occurrence of 9x is implementor-defined, so this witness is implementor-specific (portable: unverified). Passes at --std 2002: output USE 9 EC-I-O-IMP, then fatal termination of the run unit (exit status 1). Code: ExceptionCatalog.IoEcOfStatus maps first digit 9 to EC-I-O-IMP."
+ "test-ref": "conformance:wiseowl/cases/9.1@2002-Files/2002-GR-9_1_12-T1_7-2",
+ "notes": "§2002:9.1.12 p5 table row 7 and §2002:9.1.12.9 GR1. The mapping of first digit 9 to EC-I-O-IMP is fixed by the standard; only the occurrence of 9x is implementor-defined, so this witness is implementor-specific (portable: unverified). Passes at --std 2002: output USE 9 EC-I-O-IMP, then fatal termination of the run unit (exit status 1). Code: ExceptionCatalog.IoEcOfStatus maps first digit 9 to EC-I-O-IMP. retired-witness: conformance:cases/9.1@2002-Files/2002-GR-9_1_12-T1_7-2 (the test moved to the wiseowl tree, as its result is the implementor's)"
 }
