@@ -88,6 +88,10 @@ public static class DiagnosticDescriptors
     public static readonly DiagnosticDescriptor COBOL2073 = new(
         WiseOwl.Cobol.Editions.Diagnostics.DiagnosticCatalog.WhenOtherOutOfPosition.Code, "{0}");
 
+    // COBOL2996: a statement whose format requires its explicit scope terminator, ended without it. A twin as 2072/2073 are.
+    public static readonly DiagnosticDescriptor COBOL2996 = new(
+        WiseOwl.Cobol.Editions.Diagnostics.DiagnosticCatalog.RequiredScopeTerminatorMissing.Code, "{0}");
+
     // ══════════════════════════════════════
     // COBOL2172/2173: a written shape NO general format of its clause prints — the
     // GO TO complement (§2023:14.9.17.2) and a CORRESPONDING phrase after a MOVE sending operand (§2023:14.9.25.2).

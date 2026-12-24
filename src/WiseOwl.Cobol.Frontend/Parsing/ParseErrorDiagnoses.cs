@@ -34,9 +34,11 @@ internal static class ParseErrorDiagnoses
     /// sentence it composed.</para>
     /// <para><paramref name="StandsAlone"/>: the sentence is the whole report. The generic sentence would say that the subject
     /// is unexpected, and it is not: what is missing is written nowhere.</para>
+    /// <para><paramref name="Unclosed"/>: the statement the refusal says is not closed, and the terminator it lacks; one written after
+    /// the period that ended the statement is that fault's own (<see cref="RecoveryLedger.NoteUnclosed"/>).</para>
     /// </summary>
     internal readonly record struct DiagnosticHint(Diagnostics.DiagnosticDescriptor Descriptor, HintRank Rank, object?[]? Args = null,
-        IToken? Subject = null, bool LeavesNoTail = false, bool StandsAlone = false)
+        IToken? Subject = null, bool LeavesNoTail = false, bool StandsAlone = false, (ParserRuleContext Statement, string Terminator)? Unclosed = null)
     {
         public string Code => Descriptor.Code;
 
@@ -146,6 +148,7 @@ internal static class ParseErrorDiagnoses
         new("0g", false, ClosedFormatResidueWord),
         new("0g'", false, MoveCorrespondingAfterSender),
         new("0c'", false, CorrespondingSecondReceiver),
+        new("0h'", true, RequiredTerminatorMissing),
         new("0h", true, StatementEndedBefore),
         new("0i", true, KindNotAdmitted),
         new("7", true, SpecialNamesKeyword),
@@ -615,6 +618,81 @@ internal static class ParseErrorDiagnoses
         if (!at.PeriodIsMissingBeforeAnAreaAOpening && !at.WritesAHeader
             && CorrespondingReceiverMessage(recognizer, token, stream) is { } receiverMsg)
             hints.Add(new(Diagnostics.DiagnosticDescriptors.COBOL2269, HintRank.Structural, [receiverMsg]));
+    }
+
+    // ⛔ 0h'. A STATEMENT WHOSE FORMAT REQUIRES ITS EXPLICIT SCOPE TERMINATOR ENDS WITHOUT IT (kb/Work PB9202). The format prints
+    // END-PERFORM outside brackets (§2023:14.9.28.2), so the parser cannot end the statement at the period, or at the word of
+    // the statement around it (END-IF, ELSE, WHEN), that ends it for the reader, and refuses THAT token, which is
+    // legal where it stands. What is wrong is the statement that opened the scope, so the report names it and stands at it.
+    // Read from the grammar: the innermost open statement whose terminator the parse still wants here, where the token would
+    // be taken once that statement was closed. A token that would not (a word no format prints) is 0h's own fault.
+    // The PERFORM's own format prints WHEN phrases (§2023:14.9.28.2 Format 3), so the next WHEN of an EVALUATE or a SEARCH around an
+    // unclosed one is read as its exception phrase, and the parse dies at the selection object no exception phrase takes.
+    private static void RequiredTerminatorMissing(Fault fault, List<DiagnosticHint> hints)
+    {
+        if (fault.At.CarriedForward) return;
+        var recognizer = fault.Recognizer;
+        ParserRuleContext? opened = null;
+        ScopeTerminatorInfo? required = null;
+        for (var open = recognizer.Context; open is not null; open = open.Parent as ParserRuleContext)
+        {
+            if (!ParserGrammarFacts.ClosedByATerminator(open.RuleIndex)) continue;
+            string rule = recognizer.RuleNames[open.RuleIndex];
+            if (opened is null && WhenOfAnEnclosingStatement(fault, open) is { } when)
+            {
+                hints.Add(UnclosedStatement(fault, open, ParserGrammarFacts.ScopeTerminators.Values.First(t => t.Statements.Contains(rule)), when, leavesNoTail: false));
+                return;
+            }
+            // The innermost open statement the parse cannot end here; one around it that it cannot end either is unclosed with it.
+            if (opened is null)
+            {
+                if (fault.Expected is not { } expected
+                    || ParserGrammarFacts.ScopeTerminators.Where(t => t.Value.Statements.Contains(rule) && expected.Contains(t.Key))
+                        .Select(t => t.Value).FirstOrDefault() is not { } terminator)
+                    return;
+                (opened, required) = (open, terminator);
+            }
+            if (fault.Token.Type == TokenConstants.EOF || ResimulationWalk.After(recognizer, open).Takes(fault.Token.Type))
+            {
+                hints.Add(UnclosedStatement(fault, opened, required!, fault.Token, leavesNoTail: true));
+                return;
+            }
+        }
+    }
+
+    /// <summary>The hint for the statement <paramref name="opened"/>, which ends at <paramref name="ender"/> without the
+    /// <paramref name="required"/> terminator its format prints. It stands at the statement's first token.</summary>
+    private static DiagnosticHint UnclosedStatement(Fault fault, ParserRuleContext opened, ScopeTerminatorInfo required, IToken ender, bool leavesNoTail)
+    {
+        string before = ender.Type switch
+        {
+            CobolLexer.DOT => "the period that ends its sentence",
+            TokenConstants.EOF => "the end of the source",
+            _ => $"the '{Truncate(WrittenSource.Of(ender), 40)}' of the statement around it",
+        };
+        return new(Diagnostics.DiagnosticDescriptors.COBOL2996, HintRank.Structural,
+            [$"This {required.StatementName} statement is not closed: no {required.Word} is written before {before}. Its general format prints "
+             + $"{required.Word} outside brackets, and only what stands in brackets may be omitted "
+             + $"({EditionInfo.Designated(EditionOf(fault.Recognizer).BracketRule)})."],
+            Subject: opened.Start, LeavesNoTail: leavesNoTail, StandsAlone: true, Unclosed: (opened, required.Word));
+    }
+
+    /// <summary>The WHEN the parse read as the inline PERFORM <paramref name="perform"/>'s exception phrase and could not finish at the
+    /// fault, where the statement around the PERFORM, the PERFORM closed, takes it through the offending token; else null.</summary>
+    private static IToken? WhenOfAnEnclosingStatement(Fault fault, ParserRuleContext perform)
+    {
+        if (perform.RuleIndex != CobolParserCore.RULE_performStatement) return null;
+        IToken? when = fault.Stream.LT(1) is { Type: CobolLexer.WHEN } ahead ? ahead : null;
+        for (var c = fault.Recognizer.Context; when is null && c is not null && c != perform; c = c.Parent as ParserRuleContext)
+            if (c.RuleIndex == CobolParserCore.RULE_performWhenPhrase) when = c.Start;
+        if (when is null || when.TokenIndex >= fault.Token.TokenIndex) return null;
+        var written = new List<int>();
+        for (var t = when; t is not null && t.TokenIndex <= fault.Token.TokenIndex; t = TokenSpan.NextDefault(fault.Stream, t.TokenIndex))
+            written.Add(t.Type);
+        return written.Count <= ResimulationWalk.MaxResimulatedTokens
+               && ResimulationWalk.After(fault.Recognizer, perform).TakesAll(System.Runtime.InteropServices.CollectionsMarshal.AsSpan(written))
+            ? when
+            : null;
     }
 
     // ⛔ 0h. A WORD THE STATEMENT JUST WRITTEN DOES NOT PRINT HERE. A statement the parser has ended
