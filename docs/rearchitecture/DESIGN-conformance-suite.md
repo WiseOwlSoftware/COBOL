@@ -855,7 +855,7 @@ family and `--list <file>` writes every test with its hits.
   aside.
 - *The same words are not enough.* The lineage screen's mechanisms (DESIGN-spec-conformance-review.md §10.5), with the edge's own
   trigger table, look at what the words refer to: a cited clause, rule or table whose words differ, a defined term whose definition
-  differs or whose meaning moved, an operand or a format of the general format, an exception condition's table row, standard
+  differs or whose meaning moved, an alphanumeric operand (2002 lets an alphabetic item stand for one and 2014 does not), an operand or a format of the general format, an exception condition's table row, standard
   arithmetic, a deferral to "the rules for", and a rule a variant of the register names.
 - *A pair no trigger flags continues.* A flagged pair, and a 2014 rule with no pair, is OWED a read, as every rule of 85|2002 is: a
   case of `tests/version-matrix/lineage-reads-2014/` that names the 2002 rule in `counterpart-2002`. A SAME the refuter upheld
