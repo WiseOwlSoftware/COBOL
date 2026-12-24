@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VII.4.7.4-6",
  "rule-digest": "85973cde2570",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#WriteAdvancing; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#WriteShared",
  "test-ref": "conformance:cases/14.9.27-OPEN/l1_open_not_open_statements",
+ "notes": "§1985:VII.4.7.4 GR6: \"The execution of the WRITE statement causes the value of the I-O status of ...\" Observed at --std 85: the FILE STATUS item changed 00, 44, 00, 48 with each WRITE. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (GR-14.9.51.4-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

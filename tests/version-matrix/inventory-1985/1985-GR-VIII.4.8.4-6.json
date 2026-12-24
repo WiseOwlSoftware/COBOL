@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VIII.4.8.4-6",
  "rule-digest": "c9b29e3beb51",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs#DeclCollectSection; src/WiseOwl.Cobol.Runtime/IO/CobolFile.cs#TerminateOnUncoveredFatalStatus; src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundTree.cs#BoundDeclarative; src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitRunUseBody; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitUseHook; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitInputFile; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitImplicitOpen; src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitUseMachinery; src/WiseOwl.Cobol.Lowering/EmitterState.cs#RunUseNode",
  "test-ref": "conformance:cases/14.9.49-USE/pb367_use_procedure_is_the_section_85",
+ "notes": "§1985:VIII.4.8.4 GR6: \"After execution of the USE procedure, control is transferred to the invoking routine in ...\" Observed at --std 85: after the USE procedure for 10, 23 and 35, and for the critical 4x too (the implementor's choice), the next statement ran. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (GR-14.9.49.4-7).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-IV.4.3.8.2.4-2",
  "rule-digest": "01f25a13b485",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/CobolPosition.cs#Scaled; src/WiseOwl.Cobol.Compiler/Binding/PositionBinder.cs#ResolveSubscriptName; src/WiseOwl.Cobol.Compiler/Binding/PositionBinder.cs#PositionRead; src/WiseOwl.Cobol.Compiler/Binding/PositionBinder.cs#MaterializePosition",
  "test-ref": "conformance:cases/8.4.2.3-Subscripts/index_name_r7_windows",
+ "notes": "§1985:IV.4.3.8.2.4 GR2: \"The value of the index referenced by index-name-1 corresponds to the occurrence number of an element in the associated table. This ...\" Observed at --std 85: index-names set to 1, 2, 3 selected occurrences 1, 2, 3 of each table, also in two dimensions. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (GR-8.4.2.3.4-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

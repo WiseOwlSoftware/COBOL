@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-11.8.5.2-1",
  "rule-digest": "8c11562ca953",
- "test-ref": "conformance:cases/11.9.7-ENTRY-CONVENTION/SR-11_9_7_3-1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OptionsBinder.cs#EntryConventionForbiddenIn",
+ "test-ref": "conformance:cases/11.9.7-ENTRY-CONVENTION/SR-11_9_7_3-1; conformance:cases/11.8.5@2002-ENTRY-CONVENTION-CLAUSE/2002-SR-11_8_5_2-1; conformance:cases/11.9.7-ENTRY-CONVENTION/pb232-entry-convention-contained",
+ "notes": "§2002:11.8.5.2 SR1: \"The ENTRY-CONVENTION clause may be specified only in a class definition, a function definition, a function-prototype definition, an interface definition, a program prototype definition, or a program definition that is not\". Observed at --std 2002: refused with COBOL2385 in a contained program, an object and a method, accepted in an outermost program. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (SR-11.9.7.3-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-13.16.28.2-2",
  "rule-digest": "deeaa074ca1a",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause",
  "test-ref": "conformance:wiseowl/cases/13.18.30-HIGHLIGHT/a42-screen-highlight",
+ "notes": "§2002:13.16.28.2 GR2: \"When the HIGHLIGHT clause is specified, the characters that constitute the screen item will be displayed ...\" Screen handling is a processor-dependent element (§2002:B.3 item 1; §2002:3.1.5) not claimed at 2002 (docs/conformance/11/2002-DOC-B.3-1.md). Observed: a program with this construct is refused with COBOL1560, which names the section and the clause.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

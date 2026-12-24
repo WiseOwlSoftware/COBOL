@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-11.9.2-2",
  "rule-digest": "c116bda999db",
- "test-ref": "conformance:cases/11.10-PROGRAM-ID/pb303_as_in_contained_program",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#MakeUnit",
+ "test-ref": "conformance:cases/11.10-PROGRAM-ID/pb303_as_in_contained_program; conformance:cases/11.9@2002-PROGRAM-ID-PARAGRAPH/2002-SR-11_9_2-2",
+ "notes": "§2002:11.9.2 SR2: \"Literal-1 shall not be specified in a program that is contained within another program\". Observed at --std 2002: refused with COBOL1795. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (SR-11.10.3-2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

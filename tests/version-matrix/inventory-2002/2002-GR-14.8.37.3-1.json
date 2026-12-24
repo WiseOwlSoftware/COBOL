@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.8.37.3-1",
  "rule-digest": "a7f54a906b23",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#StartOpenModeGuard; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#StartFirstLast; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#Start; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#StartFirstLast; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Start; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#StartFirstLast",
  "test-ref": "conformance:cases/9.1.13.5-Invalid-key-condition-with-unsuccessful-completion/pb352_start_sequential_first_last; conformance:cases/14.9.41-START/pb870_start_first_last_relative_exceptions",
+ "notes": "§2002:14.8.37.3 GR1 \"The open mode of the file connector referenced by file-name-1 shall be input or I-O.\" Observed at 2002: START gave '47' on a file that was not open and worked in INPUT and I-O. Link right: GR-14.9.41.4-1 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

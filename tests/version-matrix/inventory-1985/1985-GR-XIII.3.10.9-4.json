@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-XIII.3.10.9-4",
  "rule-digest": "f344a870f0f8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportNextGroupClause; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportNextGroupBinder.cs#BindNextGroupClauses; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportPageGeometry.cs#MinimumLastLine",
  "test-ref": "conformance:cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/g85_f01_04",
+ "notes": "§1985:XIII.3.10.9 GR4 \"Next group rules: a. The NEXT GROUP integer must be greater than ...\". Observed at 85: absolute NEXT GROUP accepted from last line + 1 to the page limit, relative up to the page limit; one outside each refused. The named suite cases were run at 85 and pass. The code location is that of the linked rule (SR-13.18.37.3-1, SR-13.18.37.3-6, SR-13.18.37.3-7).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -52,6 +52,10 @@ internal sealed class ProcedureBindState
     /// and read only through <see cref="InForce"/>.</summary>
     public Scoped<bool> NativeArithmeticOperation { get; } = new();
 
+    /// <summary>What checking can be enabled for at the statement being bound (<c>TurnState.ReachAt</c>), over the unit's own answer for a clause, which is
+    /// the group's (<c>UnitChecking.Reach</c>). Pushed by <c>StatementBinder.BindStatement</c> in a group that can enable something.</summary>
+    public Scoped<CheckingReach> StatementReach { get; } = new();
+
     /// <summary>The OPTIONS model in force for the statement now binding over the unit's <paramref name="root"/>: the pushed
     /// method model, with native arithmetic in force for the statement or operation now binding when it is native
     /// (<see cref="OptionsModel.InForce"/>, §2002:8.8.1.3).</summary>

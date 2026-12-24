@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-13.16.41.3-11",
  "rule-digest": "6d3a9f136570",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs; src/WiseOwl.Cobol.Runtime/IO/RecordArea.cs#Stored",
  "test-ref": "conformance:cases/8.5.4-Zero-length-items/pb721_zero_length_record",
+ "notes": "§2002:13.16.41.3 GR11: \"If data-name-1 is specified, the number of bytes in the record shall be placed into the ...\" Observed: The number of bytes put in data-name-1 before WRITE, REWRITE and RELEASE is the record size.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

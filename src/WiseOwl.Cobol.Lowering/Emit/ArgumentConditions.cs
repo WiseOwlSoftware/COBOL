@@ -11,15 +11,15 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 /// (<c>EcEmitter.Select</c>). EC-DATA-CONVERSION (docs/CONFORMANCE.md DOC-A.1-31) is raised by the run time wherever a content is read, and an argument is read inside the
 /// expression that activates an intrinsic function, or inside the activation of a function or a method of the program's: <c>ExceptionState.BeginArguments</c> and
 /// <c>EndArguments</c> stand round each. Every other condition an operand's evaluation raises is fatal and never reaches the activation.
-/// <para>Nothing is written where the condition cannot be raised: the statement does not check it, or, in a clause, which is evaluated by a statement that is not known here, no
-/// directive of the compilation group enables it, or the function has no arguments (EXCEPTION-STATUS).</para>
+/// <para>Nothing is written where the condition cannot be raised: the statement does not check it, or, in a clause, which is evaluated by a statement that is not known here, nothing in
+/// the compilation group enables it, or the function has no arguments (EXCEPTION-STATUS).</para>
 /// </summary>
 internal readonly struct ArgumentConditions(EmitContext ctx, EcState ecState)
 {
     private const string Condition = "EC-DATA-CONVERSION";
 
     /// <summary>Whether a content read here can raise the condition.</summary>
-    private bool CanBeRaised => ecState.Active && (ecState.Info is null ? ctx.Data.UnitChecking.DataConversionChecking : ecState.Checks(Condition));
+    private bool CanBeRaised => ecState.Active && (ecState.Info is null ? ctx.Data.UnitChecking.Reach.DataConversion : ecState.Checks(Condition));
 
     /// <summary>The value of <paramref name="function"/>, whose arguments <paramref name="call"/> reads.</summary>
     public EmitExpr Evaluated(BoundIntrinsicCall function, EmitExpr call)

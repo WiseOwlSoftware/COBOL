@@ -182,4 +182,17 @@ public sealed class EditionCitationNetDriftTests
         Assert.Contains(result.Errors.Concat(result.Warnings),
             l => EditionCitationNet.CodeOf(l) == code && EditionCitationNet.CitesALaterEditionAt(l, edition));
     }
+
+    /// <summary>The net's vocabulary arm: a message at 85 that offers a national literal is an offence, the same message at 2002 is not; what the
+    /// program wrote between apostrophes is not asked, nor is a compilation whose edition gate speaks.</summary>
+    [Theory]
+    [InlineData("85", "p.cob(1,1): error COBOL2405: the operand shall be an alphanumeric or national literal", 1)]
+    [InlineData("2002", "p.cob(1,1): error COBOL2405: the operand shall be an alphanumeric or national literal", 0)]
+    [InlineData("85", "p.cob(1,1): error COBOL2405: 'NATIONAL' is not a file-name", 0)]
+    [InlineData("85", "p.cob(1,1): error COBOL0900: a national literal requires COBOL-2002 (targeting COBOL-85)", 0)]
+    [InlineData("85", "p.cob(1,1): error COBOL1547: COBOL-85 has no constant-name to stand for one", 0)]
+    [InlineData("2002", "p.cob(1,1): error COBOL2713: the item shall not be a dynamic-length elementary item", 1)]
+    [InlineData("2014", "p.cob(1,1): error COBOL2713: the item shall not be a dynamic-length elementary item", 0)]
+    public void AMessageThatNamesAFacilityOfALaterEdition_IsAnOffence(string edition, string line, int offences) =>
+        Assert.Equal(offences, EditionCitationNet.NamesALaterFacilityAt([line], edition).Count);
 }

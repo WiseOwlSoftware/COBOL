@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.5.4-7",
  "rule-digest": "56cca1807ead",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/AcceptSource.cs#Date",
  "test-ref": "conformance:cases/VI.6.5@1985-ACCEPT-STATEMENT/g85_f12_01",
+ "notes": "§1985:VI.6.5.4 GR7: DATE is six digits YYMMDD; checked by agreement among receivers and by the suite test.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

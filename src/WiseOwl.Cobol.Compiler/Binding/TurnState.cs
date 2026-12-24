@@ -107,10 +107,12 @@ public sealed class TurnState
     /// imperative-statement-1 by a TURN directive, an implicit TURN directive … is assumed BEFORE the first
     /// statement in imperative-statement-1" (WITH LOCATION iff the PERFORM specified LOCATION). Correctness of the
     /// fold demands the event list stay LINE-SORTED (Fold keeps the last match with <c>Line &lt; statementLine</c>),
-    /// so the synthetic is placed at imp-1's line — AFTER every pre-PERFORM directive (a pre-PERFORM
-    /// <c>&gt;&gt;TURN OFF</c> therefore LOSES to it, per GR14's "not enabled ⇒ assume on") and BEFORE any real
+    /// so the synthetic is placed at imp-1's line — AFTER everything that already governs that line (a pre-PERFORM
+    /// <c>&gt;&gt;TURN OFF</c> therefore LOSES to it, per GR14's "not enabled ⇒ assume on", and so does the synthetic of an enclosing
+    /// PERFORM written on the same line) and BEFORE any real
     /// <c>&gt;&gt;TURN OFF</c> inside imp-1 (which overrides it). The "not already enabled" guard means a real
-    /// enable BEFORE the PERFORM keeps its own settings (GR22 — no implicit is assumed). This overlay is discarded
+    /// enable BEFORE the PERFORM keeps its own settings (GR22 — no implicit is assumed); a level-1 or level-2 name of which a
+    /// directive enables only some level-3 names is enabled for the others (<see cref="NotEnabled"/>). This overlay is discarded
     /// after imp-1; imp-2..5 then bind under <see cref="WithAllDisabledFrom"/>, which is GR14's other half — NOT
     /// against the base state.
     /// The synthetic is INCLUSIVE (kb/Work R14): imperative-statement-1 can start on the PERFORM's own line
@@ -120,12 +122,24 @@ public sealed class TurnState
     public TurnState WithImplicitEnable(IEnumerable<(string Ec, FileModel? File)> names, bool withLocation, int imp1Line)
     {
         var s = new TurnState(_dialectLevel);
-        foreach (var e in _events) if (e.Line < imp1Line) s._events.Add(e);   // pre-imp-1 directives (line-sorted)
+        foreach (var e in _events) if (!e.After(imp1Line)) s._events.Add(e);   // what governs imp-1's first line already (line-sorted)
         foreach (var (ec, file) in names)
-            if (!Enabled(ec, file, imp1Line))   // GR14 implicit ON only when not already enabled (else GR22 persists)
-                s._events.Add(new Ev(imp1Line, ec, null, On: true, WithLocation: withLocation, Inclusive: true, Identified: file));
-        foreach (var e in _events) if (e.Line >= imp1Line) s._events.Add(e);   // imp-1+ directives (line-sorted)
+            foreach (string missing in NotEnabled(ec, file, imp1Line))   // GR14 implicit ON only when not already enabled (else GR22 persists)
+                s._events.Add(new Ev(imp1Line, missing, null, On: true, WithLocation: withLocation, Inclusive: true, Identified: file));
+        foreach (var e in _events) if (e.After(imp1Line)) s._events.Add(e);   // imp-1+ directives (line-sorted)
         return s;
+    }
+
+    /// <summary>The names GR14's implicit TURN enables for a WHEN phrase that names <paramref name="ec"/>: none when checking for it is enabled at
+    /// <paramref name="line"/>, the name itself when checking is enabled for nothing it covers, and otherwise the level-3 names it covers whose checking
+    /// is not enabled, so that the ones a directive enabled keep the LOCATION that directive gave them (§2023:7.3.25.4 GR2, GR3, GR7).</summary>
+    private IEnumerable<string> NotEnabled(string ec, FileModel? file, int line)
+    {
+        if (!ExceptionCatalog.TryGet(ec, out var info) || info.Level == 3) return Enabled(ec, file, line) ? [] : [ec];
+        var covered = ExceptionCatalog.Level3Rows.Where(row => NameMatches(ec, row.Name)).Select(row => row.Name).ToList();
+        var missing = covered.Where(name => !Enabled(name, file, line)).ToList();
+        // A hierarchy name covers more than the catalogued rows (EC-USER-suffix is open), so the name itself answers for what no row states.
+        return missing.Count == covered.Count && !Enabled(ec, file, line) ? [ec] : missing;
     }
 
     /// <summary>Return a NEW state = the base events with a synthetic <c>EC-ALL OFF</c> floor spliced in at
@@ -144,11 +158,11 @@ public sealed class TurnState
     public TurnState WithAllDisabledFrom(int handlerLine)
     {
         var s = new TurnState(_dialectLevel);
-        foreach (var e in _events) if (e.Line < handlerLine) s._events.Add(e);
+        foreach (var e in _events) if (!e.After(handlerLine)) s._events.Add(e);   // the enable of an enclosing PERFORM on this line too
         // Inclusive: a handler statement can START on the first WHEN's own line and must bind under the floor
         // (kb/Work R14 — the same same-line rule as the GR14 enable, in the disabling direction).
         s._events.Add(new Ev(handlerLine, ExceptionCatalog.EcAll, null, On: false, WithLocation: false, Inclusive: true));
-        foreach (var e in _events) if (e.Line >= handlerLine) s._events.Add(e);
+        foreach (var e in _events) if (e.After(handlerLine)) s._events.Add(e);
         return s;
     }
 
@@ -167,20 +181,31 @@ public sealed class TurnState
     public IEnumerable<(string Ec, string? File, bool On, bool WithLocation)> DirectivesInForceAt(int elementLine) =>
         _events.Where(e => !e.Inclusive && e.Line < elementLine && !e.RevokedFor(elementLine)).Select(e => (e.Ec, e.File, e.On, e.WithLocation));
 
-    /// <summary>True when ANY enabling event exists — the group-level EC-machinery gate (a compilation group
-    /// with no enabling TURN, no F3, no RAISE/RESUME emits byte-identical code to a pre-EC build).</summary>
-    public bool AnyEnabled => _events.Any(e => e.On);
+    /// <summary>True when no event of THIS state enables anything: every query answers "disabled". ⛔ It is no answer about the compilation
+    /// group: an exception-checking PERFORM adds events to the state its imperative-statement-1 is bound under, and the group's state does not hold them.
+    /// What the group can enable is asked of <c>GroupChecking</c>.</summary>
+    public bool EnablesNothing => !_events.Exists(e => e.On);
 
-    /// <summary>True when any enabling event ANYWHERE in the group covers level-3 <paramref name="level3"/> —
-    /// the group-level gate for machinery that must exist wherever the condition COULD pair (the EC-EXTERNAL
-    /// descriptor registrations: an element whose own mask is zero must still register its descriptions when a
-    /// LATER element in the group can check against them, §2023:14.8.4 — TURN events are line-scoped across the
-    /// whole group text).</summary>
-    public bool AnyEnabledFor(string level3) => _events.Any(e => e.On && NameMatches(e.Ec, level3));
+    /// <summary>The exception-names an enabling event of this state names, each once.</summary>
+    internal IEnumerable<string> EnablingNames => _events.Where(e => e.On).Select(e => e.Ec).Distinct(StringComparer.Ordinal);
 
-    /// <summary>True when any enabling event anywhere in the group covers a level-3 name that is not one of <paramref name="names"/>.</summary>
-    public bool AnyEnabledBeside(IReadOnlyCollection<string> names) =>
-        _events.Any(e => e.On && ExceptionCatalog.Level3Rows.Any(c => !names.Contains(c.Name) && NameMatches(e.Ec, c.Name)));
+    /// <summary>What checking can be enabled for at the statement starting on <paramref name="statementLine"/> (§2023:7.3.25.4 GR6, GR8). The state changes only at an
+    /// event's line, so the answer is kept for each run of lines between two changes.</summary>
+    public CheckingReach ReachAt(int statementLine)
+    {
+        if (EnablesNothing) return default;
+        _changeLines ??= [.. _events.Select(e => e.Inclusive ? e.Line : e.Line + 1).Concat(_events.Where(e => e.RevokedAt != int.MaxValue).Select(e => e.RevokedAt)).Distinct().Order()];
+        int at = Array.BinarySearch(_changeLines, statementLine);
+        int run = at >= 0 ? at + 1 : ~at;   // the changes made at or before the line
+        _reaches ??= new CheckingReach?[_changeLines.Length + 1];
+        return _reaches[run] ??= GroupChecking.ReachOf(name => Enabled(name, null, statementLine),
+            // An event no level-3 row answers for: a file's, which governs the statements that name the file, or an EC-USER name's.
+            _events.Exists(e => e.On && !e.After(statementLine) && !e.RevokedFor(statementLine)
+                && (e.File is not null || e.Identified is not null || CobolNames.StartsWith(e.Ec, "EC-USER"))));
+    }
+
+    private int[]? _changeLines;
+    private CheckingReach?[]? _reaches;
 
     /// <summary>Is checking for level-3 name <paramref name="level3"/> (for <paramref name="file"/>, when the
     /// name is EC-I-O-scoped) enabled at the statement starting on <paramref name="statementLine"/>?</summary>

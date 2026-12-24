@@ -1,7 +1,10 @@
 {
  "rule-id": "1989-FMT-A.2.21.2",
  "rule-digest": "b89111e57845",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#FLOATLIT; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#FN_SIGNED_DECIMALLIT; src/WiseOwl.Cobol.Frontend/Parsing/CobolLexerBase.cs#SignedLiteralCanStart",
  "test-ref": "conformance:cases/15.56-LOG10/l1-log10-two-arguments; conformance:cases/A.2.21@1985-LOG10-FUNCTION/1989-GR-A_2_21_1-p1",
+ "notes": "§1989:A.2.21.2 \"FUNCTION LOG10 ( argument-1 )\" Written as printed it compiles and runs; 14 further illegal forms with LOG10 (no list, \"()\", too many or too few arguments, wrong operands) are refused and 3 legal ones accepted. Link right: the linked rule has the same effect on a 1985 program.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

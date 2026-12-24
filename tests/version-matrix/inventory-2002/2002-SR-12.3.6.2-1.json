@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-12.3.6.2-1",
  "rule-digest": "f8b860fb7ff2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#sameClause; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#SameClauseKind; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#BindIoControl",
  "test-ref": "conformance:cases/12.4.6.4-SAME/l1c28_same_sort_merge_area; conformance:cases/12.4.6.4-SAME/pb1087_same_clauses_legal",
+ "notes": "§2002:12.3.6.2 SR1: \"SORT and SORT-MERGE are equivalent\". Observed at --std 2002: SAME SORT and SAME SORT-MERGE clauses are taken alike. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (SR-12.4.6.4.3-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,8 +1,10 @@
 {
  "rule-id": "2002-SR-13.16.55.2-15",
  "rule-digest": "f09cc84d84d8",
- "test-ref": "conformance:cases/13.18.57-TYPE/pb1299-no-body-group-report-heading-only; conformance:cases/13.18.57-TYPE/pb1299-no-body-group-headings-and-footings",
- "notes": "retired-witness: conformance:cases/13.18.57-TYPE/pb1299_report_group_census_legal (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form)",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportLayoutScreens.cs#ScreenReportGroupCensus",
+ "test-ref": "conformance:cases/13.18.57-TYPE/pb1299-no-body-group-report-heading-only; conformance:cases/13.18.57-TYPE/pb1299-no-body-group-headings-and-footings; conformance:cases/13.16.55@2002-TYPE-CLAUSE/2002-SR-13_16_55_2-15; conformance:cases/13.18.57-TYPE/pb1299_report_group_census_legal",
+ "notes": "§2002:13.16.55.2 SR15: \"Groups of type DETAIL, CONTROL HEADING, and CONTROL FOOTING are referred to as body groups. Each ...\" Observed: 1 legal form(s) accepted (cfonly), 2 illegal form(s) refused (nobody, nogroups; COBOL2708, COBOL2749). retired-witness: conformance:cases/13.18.57-TYPE/pb1299_report_group_census_legal (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

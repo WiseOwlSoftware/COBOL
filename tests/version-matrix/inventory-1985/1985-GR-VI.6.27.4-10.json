@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.27.4-10",
  "rule-digest": "695bc9ee95a6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#Analyze",
  "test-ref": "conformance:cases/VI.6.27@1985-UNSTRING-STATEMENT/g85_f08_08",
+ "notes": "§1985:VI.6.27.4 GR10: Digits, spaces and punctuation work as delimiters. The link names only the PICTURE symbol X, which covers the identifier arm; for a literal the 2023 text (8.1.2) has no rule id, as the link's reason says.",
  "next": {
   "kind": "KEPT",
   "to": [

@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-8.3.1.2.4.2-3",
  "rule-digest": "6cabe51556ef",
- "test-ref": "conformance:cases/8.3.3.5-National-literals/l1c19_national_literal_quotes_class",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#NAT_BODY; src/WiseOwl.Cobol.Frontend/Common/CobolLiteral.cs#Decode",
+ "test-ref": "conformance:cases/8.3.3.5-National-literals/l1c19_national_literal_quotes_class; conformance:cases/8.3.3.5-National-literals/suite14_national_literal_doubled_quotation_symbol",
+ "notes": "§2002:8.3.1.2.4.2 SR3: \"Two contiguous quotation symbol characters matching the quotation symbol used in the opening delimiter represent a single occurrence of that quotation symbol character in the content of the literal\". Observed at --std 2002: literals with doubled quotation symbols and the figurative constants give the derived lengths and contents. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (SR-8.3.3.5.3-3).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

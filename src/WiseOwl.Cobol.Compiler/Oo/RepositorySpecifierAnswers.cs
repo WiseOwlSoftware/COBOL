@@ -22,7 +22,7 @@ internal sealed class RepositorySpecifierAnswers(OoClassTable table, SourceEleme
 {
     /// <summary>⛔ ISO §2023:12.3.8.3 SR6 FOR ONE CLASS-SPECIFIER WITHOUT EXPANDS (DESIGN-external-repository §8.4): "there shall be
     /// information in the external repository for the class" the specifier names — a class the group defines, the standard class
-    /// BASE (always there, §2023:16.1), a parameterized definition (an EXPANDS operand), the formal of the definition the specifier lies
+    /// BASE (always there, §2023:16.1), a parameterized definition (an EXPANDS operand, or one the external repository publishes, expanded here or not), the formal of the definition the specifier lies
     /// in, or a class the external repository publishes under the identity <c>literal-1 ?? word</c> (<see cref="ObjectClassNames.ImportClass"/>).
     /// Null when one answers, or the importer refused the question with a finding of its own (REPO-3 … REPO-8, REPO-6); otherwise the
     /// text REPO-1 says was searched. Asked once per specifier (<paramref name="specifier"/>, the entry), however many source elements
@@ -34,6 +34,7 @@ internal sealed class RepositorySpecifierAnswers(OoClassTable table, SourceEleme
         // A parameterized definition or the formal answers before the import is asked; the class is the one the specifier names
         // (ObjectClassNames.ResolveSpecifier, the one word-to-symbol rule).
         if (table.SpecifiesParameterized(word, externalized) || elements.RepositoryScopeFor(specifier).IsFormal(word) || table.Names.ResolveSpecifier(specifier).Class is not null
+            || table.Importer?.Skeleton(identity, isInterface: false) is not null
             || table.Importer?.Refused(identity, isInterface: false) == true)
             return null;
         return table.Importer?.Searched(identity, isInterface: false) ?? "no external repository is named";
@@ -49,6 +50,7 @@ internal sealed class RepositorySpecifierAnswers(OoClassTable table, SourceEleme
         if (!_specifiersAsked.Add(specifier)) return null;
         string identity = externalized ?? word;
         if (table.SpecifiesParameterized(word, externalized) || elements.RepositoryScopeFor(specifier).IsFormal(word) || table.Names.ResolveSpecifier(specifier).Interface is not null
+            || table.Importer?.Skeleton(identity, isInterface: true) is not null
             || table.Importer?.Refused(identity, isInterface: true) == true)
             return null;
         return table.Importer?.Searched(identity, isInterface: true) ?? "no external repository is named";

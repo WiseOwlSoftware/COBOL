@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-IV.4.3.8.4.3-2",
  "rule-digest": "e96289b894cb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/CobolPosition.cs#Read; src/WiseOwl.Cobol.Compiler/Binding/PositionBinder.cs#ScreenPositionOperandClass; src/WiseOwl.Cobol.Compiler/Binding/PositionBinder.cs#IndexNameInPositionError; src/WiseOwl.Cobol.Compiler/Binding/PositionBinder.cs#PositionRead",
  "test-ref": "conformance:cases/8.4.3.3-Reference-modification/pb201-refmod-group-bound; conformance:cases/8.4.3.3-Reference-modification/pb170-refmod-alphanumeric-bound; conformance:cases/8.4.3.3-Reference-modification/pb170-refmod-index-name",
+ "notes": "§1985:IV.4.3.8.4.3 SR2: \"Leftmost-character-position and length must be arithmetic expressions.\" Observed at --std 85: expressions with items and operators accepted; a nonnumeric literal refused. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (SR-8.4.3.3.3-4).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

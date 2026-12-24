@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.4.5.4-1",
  "rule-digest": "f81962f3e939",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ConfigurationStep.cs#Inherit",
  "test-ref": "conformance:cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/g85_f06_04",
+ "notes": "§1985:VI.4.5.4 GR1: \"All clauses specified in the SPECIAL-NAMES paragraph for a program also apply to programs contained within that program. The ...\" Observed at --std 85: class-name, symbolic-characters, currency sign, DECIMAL-POINT, mnemonic-name and switch condition-name all work in the contained program. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (GR-12.3.7.4-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-IV.4.2.2.2.3-5",
  "rule-digest": "051b71026d3c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FigurativeConstants.cs#FillChar; src/WiseOwl.Cobol.Compiler/Binding/FigurativeConstants.cs#KindOf",
  "test-ref": "conformance:cases/8.3.3.6-Figurative-constant-values/l1c10_figurative_space_quote_zero_chars",
+ "notes": "§1985:IV.4.2.2.2.3 GR5: \"[ALL] QUOTE, [ALL] QUOTES Represents one or more of the character ' \" '. The word QUOTE or QUOTES cannot be used in place of a quotation ...\" Observed at --std 85: QUOTE and QUOTES give the quotation mark; DISPLAY QUOTE ABD QUOTE is refused. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (GR-8.3.3.6.4-8).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

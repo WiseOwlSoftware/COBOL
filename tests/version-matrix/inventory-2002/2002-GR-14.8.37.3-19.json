@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.8.37.3-19",
  "rule-digest": "d7c446a3f4d8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#StartFirstLast; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#StartSucceeded; src/WiseOwl.Cobol.Runtime/IO/KeyedStore.cs#Edge; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitStart",
  "test-ref": "conformance:cases/14.9.41-START/pb356_start_first_last_indexed",
+ "notes": "§2002:14.8.37.3 GR19 \"If LAST is specified, the file position indicator is set to the value of the primary ...\" Observed at 2002: START LAST positioned at the highest prime key; empty file '23'. Link right: GR-14.9.41.4-19 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.21.4-11",
  "rule-digest": "c529e023f819",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#RunTopFrame",
  "test-ref": "conformance:cases/14.9.17-GO-TO/pb3491_go_to_depending_out_of_perform_range",
+ "notes": "§1985:VI.6.21.4 GR11: Statements reached by GO TO inside the range belong to it, and control returns after its last statement.",
  "next": {
   "kind": "KEPT",
   "to": [

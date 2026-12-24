@@ -926,6 +926,24 @@ def case_ordering_reads_of_the_native_sequence_are_refused_unless_the_program_fi
     expect.equal("a SEARCH ALL of a table whose ASCENDING KEY is nonnumeric; a numeric key reads no place", found(
         "SEARCH ALL TE WHEN TK (TI) = 'A' DISPLAY 'A'.", "SEARCH TE WHEN TK (TI) = 'A' DISPLAY 'A'."),
         ["a SEARCH ALL of a nonnumeric key"])
+    listed = ["       ENVIRONMENT DIVISION.", "       CONFIGURATION SECTION.",
+              "       OBJECT-COMPUTER. X PROGRAM COLLATING SEQUENCE IS AL.",
+              "       SPECIAL-NAMES. ALPHABET AL IS 'C' 'B' 'A'."]
+    fill = ["MOVE 'C' TO TK (1).", "MOVE 'B' TO TK (2).", "MOVE 'A' TO TK (3)."]
+    search = "SEARCH ALL TE AT END DISPLAY 'N' WHEN TK (TI) = 'A' DISPLAY 'A'."
+    expect.equal("a SEARCH ALL is settled when the program's alphabet lists every value the key's occurrences hold and the "
+                 "operand they are compared with", found(*fill, search, environment=listed), [])
+    unsettled = ["a SEARCH ALL of a nonnumeric key"]
+    expect.equal("not in the native sequence", found(*fill, search), unsettled)
+    expect.equal("not with an occurrence the program does not fill", found(*fill[:2], search, environment=listed), unsettled)
+    expect.equal("not with two values the alphabet does not list", found(
+        "MOVE 'D' TO TK (1).", "MOVE 'E' TO TK (2).", fill[2], search, environment=listed), unsettled)
+    expect.equal("not with an operand whose value the program does not give", found(
+        *fill, search.replace("= 'A'", "= X"), environment=listed), unsettled)
+    expect.equal("not when an index names the occurrence filled", found(
+        *fill, "MOVE 'A' TO TK (TI).", search, environment=listed), unsettled)
+    expect.equal("not when a statement writes the table's group", found(
+        *fill, "MOVE 'ABC' TO T.", search, environment=listed), unsettled)
     thru = "a THRU range of nonnumeric literals"
     expect.equal("a condition-name VALUE and an EVALUATE WHEN range between different alphanumeric literals; equal "
                  "bounds, numeric bounds and a PERFORM THRU read no place", found(

@@ -1,8 +1,10 @@
 {
  "rule-id": "1985-SR-XIII.3.20.3-2",
  "rule-digest": "2e70a738f678",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportLayoutScreens.cs#ScreenReportGroupCensus; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportResolver.cs#ResolveReports",
  "test-ref": "conformance:cases/XIII.3.20@1985-TYPE-CLAUSE/pb5789-type-ch-final-twice-85; conformance:cases/XIII.3.20@1985-TYPE-CLAUSE/pb5789-type-cf-final-twice-85; conformance:cases/XIII.3.20@1985-TYPE-CLAUSE/pb5789-type-rh-twice-85; conformance:cases/13.18.57-TYPE/pb1299_report_group_census_legal",
- "notes": "Ruled 2026-11-17 (kb/Work/PB5683/2026-11-17-rulings-pb5789-folios.md) against the printed folios transcribed from the GovInfo scan (kb/Work PB5789). Every one of the six group kinds the printed rule lists is refused the second time at 85. New refusals pb5789-type-ch-final-twice-85, -cf-final-twice-85 and -rh-twice-85 (COBOL2749); legal side pb1299_report_group_census_legal (85). retired-witness: conformance:cases/13.18.57-TYPE/pb205-type-control-operand-other-slice (the printed SR2 is the once-only rule; pb205 tested the CONTROL-operand rule, now SR4, and at 85 it is refused for 2002 syntax (ruling, kb/Work PB5683))",
+ "notes": "§1985:XIII.3.20.3 SR2 \"Report groups specified by REPORT HEADING, PAGE HEADING, CONTROL HEADING FINAL, CONTROL ...\". Observed at 85: each of the six twice refused (COBOL2749), two details accepted. The named suite cases were run at 85 and pass. The code location is that of the linked rule (SR-13.18.57.3-13, SR-13.18.57.3-14). Ruled 2026-11-17 (kb/Work/PB5683/2026-11-17-rulings-pb5789-folios.md) against the printed folios transcribed from the GovInfo scan (kb/Work PB5789). Every one of the six group kinds the printed rule lists is refused the second time at 85. New refusals pb5789-type-ch-final-twice-85, -cf-final-twice-85 and -rh-twice-85 (COBOL2749); legal side pb1299_report_group_census_legal (85). retired-witness: conformance:cases/13.18.57-TYPE/pb205-type-control-operand-other-slice (the printed SR2 is the once-only rule; pb205 tested the CONTROL-operand rule, now SR4, and at 85 it is refused for 2002 syntax (ruling, kb/Work PB5683))",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

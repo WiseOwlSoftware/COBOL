@@ -313,7 +313,7 @@ public sealed class RepositoryReaderTests : WiseOwlCobolTestBase
             Assert.StartsWith("IDENTIFICATION DIVISION. CLASS-ID. ROC AS \"RO-CLASS\" INHERITS FROM BASE.", definition.Source, StringComparison.Ordinal);
             Assert.EndsWith("END CLASS ROC.", definition.Source, StringComparison.Ordinal);
             Assert.Contains("COMPUTE LK-R = LK-N * 2.", definition.Source, StringComparison.Ordinal);
-            Assert.Equal([("BASE", false, "BASE"), ("ROI", true, "ROI")], definition.Resolutions.Select(r => (r.Word, r.IsInterface, r.Identity)));
+            Assert.Equal([("BASE", false, "WiseOwl.Cobol.Runtime.BASE"), ("ROI", true, "ROI")], definition.Resolutions.Select(r => (r.Word, r.IsInterface, r.Identity)));
             Assert.Equal(2023, definition.State.Edition);
         }
 

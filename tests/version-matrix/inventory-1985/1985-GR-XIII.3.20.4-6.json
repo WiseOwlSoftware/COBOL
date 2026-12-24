@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-XIII.3.20.4-6",
  "rule-digest": "9c5f19e99f0b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#GenerateCore; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#TerminateCore; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentBody; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentOrPageHeadings; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#AdvancePage; src/WiseOwl.Cobol.Runtime/IO/ReportControlBreaks.cs#DetectBreakLevel; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportDescriptionBinder.cs#BindReportDescriptionClauses; src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#NumericControlEqual; src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.Construction.cs#ControlDelegates; src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.Construction.cs#EmitReportConstruction",
  "test-ref": "conformance:cases/XIII.3.20@1985-TYPE-CLAUSE/g85_f01_02",
+ "notes": "§1985:XIII.3.20.4 GR6 \"The CONTROL FOOTING phrase specifies a report group that is processed by ...\". Observed at 85: the independent whole-report model rw.py (560 random 1985 reports, printed lines, counters after each GENERATE and USE trace compared) agrees with the program: control footings minor to the break level, FINAL once at TERMINATE. The named suite cases were run at 85 and pass. The code location is that of the linked rule (GR-13.18.57.4-5, GR-13.18.57.4-6, GR-14.9.16.4-5, GR-14.9.46.4-2, GR-14.9.46.4-3, GR-13.18.16.4-2, GR-13.18.16.4-3).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

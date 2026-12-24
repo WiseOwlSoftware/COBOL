@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-XI.4.4.4-2",
  "rule-digest": "56e68c494f33",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#SortBindTable; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#SortAddFileKeys; src/WiseOwl.Cobol.Runtime/IO/SortKeyColumns.cs#Compare; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.Table.cs#EmitTableSort; src/WiseOwl.Cobol.Runtime/IO/SortKeyColumns.cs#SortKeyColumns; src/WiseOwl.Cobol.Runtime/IO/SortKeyCheck.cs#SortKeyCheck; src/WiseOwl.Cobol.Runtime/IO/SortKeyColumns.cs#Operand",
  "test-ref": "conformance:cases/XI.4.4@1985-SORT-STATEMENT/g85_f27_04",
+ "notes": "§1985:XI.4.4.4 GR2: \"The data-names following the word KEY are listed from left to right in the SORT statement in order of decreasing significance without ...\" Observed at --std 85: ascending major with descending minor key and the reverse, signed numeric key by value (-10, -05, +03). The test-ref cases were run at 85 and pass. The code location is that of the linked rule (GR-14.9.40.4-1, GR-14.9.40.4-2, GR-14.9.40.4-8).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

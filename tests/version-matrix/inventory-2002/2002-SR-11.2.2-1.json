@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-11.2.2-1",
  "rule-digest": "cc786170db7e",
- "test-ref": "conformance:cases/11.3-CLASS-ID/pb303_as_class_id_literal",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ExternalizedName.cs#Screen",
+ "test-ref": "conformance:cases/11.3-CLASS-ID/pb303_as_class_id_literal; conformance:cases/11.2@2002-CLASS-ID-PARAGRAPH/2002-SR-11_2_2-1",
+ "notes": "§2002:11.2.2 SR1: \"Literal-1 shall be an alphanumeric literal or a national literal and shall not be a figurative constant\". Observed at --std 2002: figurative, boolean and numeric literals are refused with COBOL1794, alphanumeric and national ones are accepted. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (SR-11.3.3-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

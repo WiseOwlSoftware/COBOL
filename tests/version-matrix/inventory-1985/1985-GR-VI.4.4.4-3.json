@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.4.4.4-3",
  "rule-digest": "c8c1b10f9de7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolEnvironment.g4#configurationParagraph",
  "test-ref": "conformance:cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/g85_f04_02",
+ "notes": "§1985:VI.4.4.4 GR3: \"When the OBJECT-COMPUTER paragraph is not specified and the program is not contained within a program including an OBJECT-COMPUTER ...\" Observed at --std 85: without the paragraph the comparisons are native and the program runs. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (GR-12.3.6.4-4).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

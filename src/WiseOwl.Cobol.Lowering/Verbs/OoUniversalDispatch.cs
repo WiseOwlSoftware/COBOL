@@ -2,7 +2,6 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Collections.Immutable;
 using WiseOwl.Cobol.Compiler.Binding.Model;
-using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Runtime;
 
@@ -131,9 +130,9 @@ internal sealed partial class OoEmitter
     /// the arm leaves the switch for the inherited class's search, and when no class matches, §2023:9.3.6 6) sets EC-OO-METHOD.</para>
     /// <para><b>GR7 c) — the bound method's conformance.</b> "neither a formal parameter nor the returning item in the invoked method shall be described with the ANY LENGTH clause,
     /// and the rules for conformance specified in 14.8.2 … and 14.8.3 … apply" — <see cref="ArgumentConformance.ParameterViolation"/> and
-    /// <see cref="ReturningConformance.ReturningViolation"/>, raised as EC-OO-UNIVERSAL through <see cref="UniversalStop"/>; the ANY LENGTH ban, a ban on the METHOD's description
-    /// rather than a relation of a pair, is this arm's unconditional stop for such a method (the typed lane asks the same two relations at compile time, and the ban does not
-    /// govern it).</para>
+    /// <see cref="ReturningConformance.ReturningViolation"/>, raised as EC-OO-UNIVERSAL; the ANY LENGTH ban, a ban on the METHOD's description
+    /// rather than a relation of a pair, is an unconditional stop for such a method (the typed lane asks the same two relations at compile time, and the ban does not
+    /// govern it). The runtime's <see cref="UniversalInvocation.Binds"/> asks both, by the edition of the element that contains the INVOKE.</para>
     /// <para>A GROUP formal whose argument has another shape the relations admitted — a smaller formal (§2023:14.8.2.2 rule 1's prefix) or a fixed / variable-length pair
     /// (§2023:8.5.1.12) — is carried by <see cref="UniversalGroupCarrier"/>, which the RETURNING delivery uses too.</para></summary>
     private ImmutableArray<EmitStmt> CobolInvokeCase(UniversalInvocation u, string cobolName, OoMethodSymbol m, int c)
@@ -143,105 +142,35 @@ internal sealed partial class OoEmitter
         var returning = m.Binding!.Returning;
         int formals = formalsList.Count;
         var arm = ImmutableArray.CreateBuilder<EmitStmt>();
-        EmitStmt Inherited(string why) => b.Commented(b.Goto(u.Inherited), why);
+        string what = $"INVOKE '{cobolName}' '{m.Name}'";
+        var enabledInMethod = b.Constant(Bool, m.Checking.OoUniversalChecking);
         // §2023:9.3.6 match rule 3 a): every argument of a universal invocation is BY REFERENCE (§2023:14.9.23.3 SR6), and "for each parameter of the invocation that is passed by
         // reference there shall be a corresponding parameter in the invoked method that is specified with the BY REFERENCE phrase" — a method with a BY VALUE formal never matches
         // one, so the search continues upward and ends in EC-OO-METHOD (§2023:9.3.6 resolution step 6).
-        // ⛔ COBOL-2002 BINDS BY THE METHOD-NAME ALONE (DialectBehavior.MethodResolutionBySignatureMatch): §2002:9.3.5 binds "a method with the method-name specified in the
-        // invocation" found in the class, so no §2023:9.3.6 MATCH is asked and no arm leaves for the inherited search; every pairing the match would have refused is instead a
-        // violation of the §2002:14.7 conformance the bound method owes (§2002:14.8.22.3 GR7c: EC-OO-UNIVERSAL).
-        bool byName = !DialectBehaviors.IsActive(DialectBehavior.MethodResolutionBySignatureMatch, Ctx.Data.DialectLevel);
+        // An invocation written in COBOL-2002 binds the method by its name (§2002:9.3.5) and owes it the §2002:14.7 conformance instead, so UniversalInvocation asks whose rule it is.
+        ImmutableArray<EmitStmt> MatchesNone(string why, string reason) =>
+            [b.Do(b.Call(RuntimeRefs.UniversalInvocation.MatchesNone, null, enabledInMethod, b.Constant(Str, $"{what}: {reason}"))), b.Commented(b.Goto(u.Inherited), why)];
         if (formalsList.Any(f => f.ByValue))
-        {
-            if (!byName) return [Inherited("a BY VALUE formal: not a §2023:9.3.6 match for a universal (all BY REFERENCE) invocation — the search continues upward")];
-            return [.. UniversalThrow(b, m, b.Constant(Str, $"INVOKE '{cobolName}' '{m.Name}': a formal parameter is specified BY VALUE and a universal invocation passes "
-                + "every argument by reference (ISO §2002:14.8.22.2 SR5a, SR6; §2002:14.8.22.3 GR7c)"))];
-        }
+            return MatchesNone("a BY VALUE formal: not a §2023:9.3.6 match for a universal (all BY REFERENCE) invocation — the search continues upward",
+                "a formal parameter is specified BY VALUE and a universal invocation passes every argument by reference (ISO §2002:14.8.22.2 SR5a, SR6; §2002:14.8.22.3 GR7c)");
         // A formal or returning item with no universal crossing form (a Tier-C group) can match no argument: the binder refuses every such argument (COBOL0866), so no description
         // of the caller's can be its.
         var described = FormalDescriptionsOf(m);
         var returningDescription = m.Binding!.ReturningDescription;
         if (described.Any(d => d is null) || returning is not null && returningDescription is null)
-        {
-            if (!byName) return [Inherited("a formal or returning item with no universal crossing form matches no invocation")];
-            return [.. UniversalThrow(b, m, b.Constant(Str, $"INVOKE '{cobolName}' '{m.Name}': a formal parameter or the returning item has no universal crossing form, "
-                + "so no argument conforms to it (ISO §2002:14.8.22.3 GR7c)"))];
-        }
+            return MatchesNone("a formal or returning item with no universal crossing form matches no invocation",
+                "a formal parameter or the returning item has no universal crossing form, so no argument conforms to it (ISO §2002:14.8.22.3 GR7c)");
         // §2023:14.8.2.1 and §2023:9.3.6 match rule 1: fewer arguments than formals is an EQUAL number when every formal to the right of the last argument is OPTIONAL — so the
         // least admissible count is one past the last NON-optional formal.
         int minArgs = formalsList.FindLastIndex(f => !f.Optional) + 1;
-        EmitExpr ArityDiffers() => minArgs == formals
-            ? b.Binary(BinaryOp.NotEqual, u.Count, u.Constant(formals))
-            : b.Logical(LogicalOp.OrElse, b.Binary(BinaryOp.Less, u.Count, u.Constant(minArgs)), b.Binary(BinaryOp.Greater, u.Count, u.Constant(formals)));
-        EmitExpr ReturningDiffers() => b.IsNull(u.Ret, negated: returning is null);
-        // A position past the supplied arguments is a trailing omission (§2023:14.9.23.4 GR9); the arity term has already proved every such formal OPTIONAL.
-        EmitExpr Supplied(int i, EmitExpr term) => i < minArgs ? term : b.Logical(LogicalOp.AndAlso, b.Binary(BinaryOp.Greater, u.Count, u.Constant(i)), term);
-        if (!byName)
-        {
-            var noMatch = new List<EmitExpr> { ArityDiffers(), ReturningDiffers() };
-            for (int i = 0; i < formals; i++)
-                noMatch.Add(Supplied(i, b.Unary(UnaryOp.Not, b.Call(RuntimeRefs.ActivationMatch.Matches, null, u.ArgDescription(i), u.ArgValue(i), u.Case(c, i),
-                    b.Convert(b.Load(b.ThisAt(u.Self)), RuntimeRefs.Types.CobolObject, ConversionKind.Reference)))));
-            if (returning is not null)
-                noMatch.Add(b.Unary(UnaryOp.Not, b.Call(RuntimeRefs.ActivationMatch.ReturningMatches, null, u.RetDescription, u.Case(c, -1))));
-            arm.Add(b.Commented(b.If(b.Logical(LogicalOp.OrElse, [.. noMatch]), b.Block(b.Goto(u.Inherited))), "not a §2023:9.3.6 match — the search continues upward"));
-        }
-        // GR7 c): the bound method's conformance — §2023:14.8.2 per argument, §2023:14.8.3 for the returning item. The by-name relation is §2002:14.7.1's by definition; the match
-        // arm cites its edition's chapter.
-        var clauses = b.Load(b.FieldAt(null, ConformanceField(ConformanceChapter.Of(EditionInfo.Of(Ctx.Data.DialectLevel)).Field)));
-        var violations = new List<EmitExpr>();
-        if (byName)
-        {
-            // The by-name arm asks no match: the arity and returning-presence terms are the first violations (§2002:14.7.1 "The number of arguments ... shall be equal"; §2002:14.7.2
-            // "A returning item shall be specified ... if and only if"), and each argument's relation is §2002:14.7.1's whole (ArgumentConformance.NameBoundParameterViolation).
-            EmitExpr Violation(EmitExpr when, string text) => b.Conditional(when, b.Constant(Str, text), b.Constant(NullableText, null));
-            violations.Add(Violation(ArityDiffers(), "the invocation's number of arguments differs from the method's number of formal parameters "
-                + $"({formals}{(minArgs == formals ? "" : $", {minArgs} without the trailing OPTIONAL ones")}) (ISO §2002:14.7.1)"));
-            violations.Add(Violation(ReturningDiffers(), "a returning item is specified for the invocation if and only if the method has one (ISO §2002:14.7.2)"));
-        }
-        for (int i = 0; i < formals; i++)
-        {
-            EmitExpr relation = byName
-                ? b.Call(RuntimeRefs.ArgumentConformance.NameBoundParameterViolation, null, u.ArgDescription(i), u.Case(c, i))
-                : b.Call(RuntimeRefs.ArgumentConformance.ParameterViolation, null, u.ArgDescription(i), u.Case(c, i), clauses);
-            violations.Add(i < minArgs ? relation : b.Conditional(b.Binary(BinaryOp.LessOrEqual, u.Count, u.Constant(i)), b.Constant(NullableText, null), relation));
-        }
-        if (returning is not null)
-            violations.Add(b.Call(RuntimeRefs.ReturningConformance.ReturningViolation, null, u.RetDescription, u.Case(c, -1), clauses));
-        if (violations.Count > 0)
-        {
-            // string? __viol = v0 ?? v1 ?? …, C#'s right-associative chain
-            var chain = violations[^1];
-            for (int i = violations.Count - 2; i >= 0; i--) chain = b.Coalesce(violations[i], chain);
-            var violation = b.NewLocal("__viol", NullableText);
-            arm.Add(b.LocalDecl(violation, chain));
-            var detail = b.Concat(b.Constant(Str, $"INVOKE '{cobolName}' '{m.Name}': "), b.Load(b.LocalAt(violation)),
-                b.Constant(Str, byName ? " (ISO §2002:14.8.22.3 GR7c)" : " (ISO §2023:14.9.23.4 GR7c)"));
-            arm.Add(UniversalStop(b, m, b.IsNull(b.Load(b.LocalAt(violation)), negated: true), detail));
-        }
-        var enabledInMethod = b.Constant(Bool, m.Checking.OoUniversalChecking);
-        // ⛔ AN ACTIVE-CLASS RETURNING ITEM IS SENT AS A UNIVERSAL OBJECT REFERENCE (§2023:14.8.3.3 rule 2 b) 4.): the invoking reference is universal, so the item conforms only to
-        // a universal receiving item. Its own check, not a __viol term: unchecked, the invocation proceeds and the delivery's class narrowing is the floor.
-        if (returning is not null && returningDescription is { ObjectKind: ObjectReferenceKind.ActiveClass })
-            arm.Add(b.Do(b.Call(RuntimeRefs.CobolObject.CheckActiveClassReturning, null, enabledInMethod, b.Constant(Str, $"INVOKE '{cobolName}' '{m.Name}'"), u.RetDescription,
-                u.Case(c, -1))));
-        // ⛔ AN ACTIVE-CLASS FORMAL IS HANDED ITS ARGUMENT BY A UNIVERSAL INVOCATION (§2023:14.8.2.3.2 rule 4): the invoking reference is neither SELF, SUPER, ACTIVE-CLASS nor an
-        // object-class-name, so the argument cannot conform. The returning item's twin — its own check, not a __viol term: unchecked, the invocation proceeds (the match,
-        // §2023:9.3.6 3 d) 4./5., already required an object of the class the method runs on). A trailing OMITTED position has no argument to ask.
-        for (int i = 0; i < formals; i++)
-            if (described[i] is { Shape: ActivationShape.ObjectReference, ObjectKind: ObjectReferenceKind.ActiveClass })
-            {
-                EmitStmt check = b.Do(b.Call(RuntimeRefs.CobolObject.CheckActiveClassFormal, null, enabledInMethod, b.Constant(Str, $"INVOKE '{cobolName}' '{m.Name}'"),
-                    u.ArgDescription(i), u.Case(c, i)));
-                arm.Add(i < minArgs ? check : b.If(b.Binary(BinaryOp.Greater, u.Count, u.Constant(i)), b.Block(check)));
-            }
-        // An ANY LENGTH formal or returning item is a violation whatever the arguments (GR7 c) bans the DESCRIPTION) — including an OPTIONAL one whose argument is OMITTED or
-        // trailing-omitted, which no relation is asked about — so the bound method's stop is unconditional here: no activation of the method is made (its ANY LENGTH signature takes
-        // lengths a box cannot supply).
+        arm.Add(b.Commented(b.If(b.Unary(UnaryOp.Not, b.Call(RuntimeRefs.UniversalInvocation.Binds, null, b.Convert(b.Load(b.ThisAt(u.Self)), RuntimeRefs.Types.CobolObject, ConversionKind.Reference),
+                b.Constant(Str, what), enabledInMethod, u.Args, u.Ret, b.ArrayInit(Description, [.. Enumerable.Range(0, formals).Select(i => u.Case(c, i))]),
+                returning is null ? b.Constant(new NullableType(Description), null) : u.Case(c, -1))), b.Block(b.Goto(u.Inherited))),
+            "§2023:14.9.23.4 GR7 b), c) — not bound: the search continues upward"));
+        // An ANY LENGTH formal or returning item stops every invocation in Binds: no activation of the method is made, whose ANY LENGTH signature takes lengths a box cannot supply.
         if (formalsList.Any(f => f.Item.IsAnyLength) || returning is { IsAnyLength: true })
         {
-            arm.AddRange(UniversalThrow(b, m, b.Constant(Str, $"INVOKE '{cobolName}' '{m.Name}': a formal parameter or the returning item is described with the ANY "
-                + "LENGTH clause, which a method invoked through a universal object reference shall not have (ISO §2023:14.9.23.4 GR7c)")));
+            arm.Add(b.Return(null));
             return arm.ToImmutable();
         }
         // ⛔ EACH FORMAL'S CARRIER IS A VIEW OVER ITS ARGUMENT'S BOX, AND THE BOX IS THE ARGUMENT'S STORAGE (ISO §2023:14.2.3 GR8): every argument of a universal invocation is BY
@@ -260,8 +189,8 @@ internal sealed partial class OoEmitter
             // ⛔ BY NAME, AN ALPHANUMERIC ELEMENTARY FORMAL CAN BE HANDED A GROUP (§2002:14.7.1.1: "that argument or the formal parameter ... shall be an alphanumeric group item or
             // an elementary item of category alphanumeric, and the formal parameter shall be described with the same number or a smaller number of bytes as the corresponding
             // argument"): it sees the argument's leading positions and stores back over only those (§2023:14.2.3 GR8's shared storage area), the fixed-image carrier a smaller
-            // group formal takes. The §2023:9.3.6 match never lets that pair through.
-            bool? carried = OoUnivGroupCarried(fi) ?? (byName && AcceptsGroupArgumentByName(fi) ? false : null);
+            // group formal takes. A §2023:9.3.6 match hands it an argument of its own length, which the same carrier sees whole.
+            bool? carried = OoUnivGroupCarried(fi) ?? (AcceptsGroupArgumentByName(fi) ? false : null);
             var (written, received) = ViewParameters(b, crossing);
             EmitExpr unbox, rebox;
             if (carried is { } variable)
@@ -309,26 +238,6 @@ internal sealed partial class OoEmitter
         return arm.ToImmutable();
     }
 
-    /// <summary>The §2023:14.9.23.4 GR7c two-arm stop for one <c>__CobolInvoke</c> conformance check: <c>if (condition) { stop }</c> (<see cref="UniversalThrow"/>).</summary>
-    private static EmitStmt UniversalStop(EmitBuilder b, OoMethodSymbol m, EmitExpr condition, EmitExpr detail) => b.If(condition, b.Block(UniversalThrow(b, m, detail)));
-
-    /// <summary>The unconditional form of <see cref="UniversalStop"/>, for a violation the bound method carries whatever the arguments (an ANY LENGTH formal or returning item,
-    /// §2023:14.9.23.4 GR7c).
-    /// <para>GR7c sets EC-OO-UNIVERSAL "if checking for it is enabled in BOTH the activated method and the activating runtime element". The activator's half is
-    /// <c>ExceptionState.OoUniversalChecking</c>, set by the statement guard around the INVOKE; the METHOD's half is a compile-time fact folded at bind time
-    /// (<see cref="MethodChecking.OoUniversalChecking"/>) — it is a property of the callee's SOURCE, not of run-unit state, so it cannot be a flag, and a method that does not enable
-    /// it states no raise at all.</para>
-    /// <para>When it is not enabled in both, no exception condition exists and none may be attributed — but a nonconforming crossing still cannot proceed into typed-native code, so
-    /// the stop is a <c>CobolImplementorFatalException</c>, which carries NO EC name and therefore cannot be selected by any statement guard's <c>EcName ==</c> match
-    /// (§2023:14.6.13.1.1 NOTE 3 undefined-results latitude).</para></summary>
-    private static ImmutableArray<EmitStmt> UniversalThrow(EmitBuilder b, OoMethodSymbol m, EmitExpr detail)
-    {
-        var stop = b.Throw(b.New(RuntimeRefs.CobolImplementorFatalException.New, detail));
-        if (!m.Checking.OoUniversalChecking) return [stop];
-        return [b.If(b.Call(RuntimeRefs.ExceptionState.get_OoUniversalChecking, null), b.Block(b.Throw(b.New(RuntimeRefs.CobolFatalException.New, b.Constant(Str, "EC-OO-UNIVERSAL"), detail)))),
-            stop];
-    }
-
     /// <summary>The callee-side unbox: the box <paramref name="box"/> as a value in the FORMAL's own crossing form (<see cref="OoSignatureNodes.FormalCrossingType"/>).</summary>
     private static EmitExpr UniversalUnbox(EmitBuilder b, DataItem item, EmitExpr box)
     {
@@ -340,13 +249,4 @@ internal sealed partial class OoEmitter
         if (OoIsActiveClassFormal(item)) return FromObject(b, box, new NullableType(RuntimeRefs.Types.CobolObject));
         return FromObject(b, box, OoSignatureNodes.CrossingType(item));
     }
-
-    /// <summary>The run-time conformance clauses of an edition's chapter (<see cref="ConformanceClauses.Field"/>), as the field the runtime declares them in.</summary>
-    private static FieldRef ConformanceField(string field) => field switch
-    {
-        nameof(ConformanceClauses.Iso2002) => RuntimeRefs.ConformanceClauses.Iso2002,
-        nameof(ConformanceClauses.Iso2014) => RuntimeRefs.ConformanceClauses.Iso2014,
-        nameof(ConformanceClauses.Iso2023) => RuntimeRefs.ConformanceClauses.Iso2023,
-        _ => throw new InvalidOperationException($"OoEmitter: no runtime field holds the conformance clauses '{field}'"),
-    };
 }

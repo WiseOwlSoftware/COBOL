@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.5.13.4-9",
  "rule-digest": "f0d6252d12e8",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#DOC-A.1-195",
  "test-ref": "conformance:cases/VI.5.13@1985-SYNCHRONIZED-CLAUSE/g85_bf04_02",
+ "notes": "§1985:VI.5.13.4 GR9: \"An implementor may, at his option, specify automatic alignment for any internal data formats except, within a record, data items whose ...\" Observed at --std 85: an option of the implementor; none is taken: a group of binary items is the sum of their sizes. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (GR-13.18.55.4-10).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

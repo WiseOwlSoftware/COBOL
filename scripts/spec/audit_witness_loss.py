@@ -813,7 +813,7 @@ def self_test(schema) -> int:
     # planted rows. A CHANGED or REMOVED rule's change record is its adjudication, so a witness-only record joins it with
     # no verdict; a KEPT rule's test is its chain's, and a rule with no change record has no adjudication to join.
     ed85 = schema.edition(1985)
-    rid85, place = "1985-GR-VI.6.18.4-1", "conformance:cases/VI.6.18@1985-INSPECT-STATEMENT/self_test_witness"
+    rid85, place = "1985-GR-VI.6.18.4-1", "conformance:cases/VI.6.18@1985-INSPECT-STATEMENT/1985-GR-VI_6_18_4-1"
     targets85 = {"SR-1": {"rule-id": "SR-1", "state": "OK", "editions": "85,2002,2014,2023", "rule-digest": "d1"}}
     change = {"edition": ed85.next_held, "bridge": ed85.bridged, "source": "planted"}
     # A record into `to` rules carries their digests, stamped as the writer stamps them.
@@ -834,14 +834,16 @@ def self_test(schema) -> int:
            not errors85(kept85) and any("run at no older edition" in e for e in validate(
                [(pathlib.Path("self-test"), 0, {**witness85, "test-ref": "unit:SelfTest.Planted"})], schema,
                {rid85: "GR"}, {rid85: kept85}, ed85, targets85)), f": {errors85(kept85)}")
-    verify("writer at 1985: ... and a KEPT row holding a verdict of its own is refused (the chain's newest rule holds it)",
-           any("KEPT rule holds no verdict of its own" in e for e in validate(
-               [(pathlib.Path("self-test"), 0, {**witness85, "verdict": "CONFORMS"})], schema, {rid85: "GR"},
-               {rid85: kept85}, ed85, targets85)))
+    own_kept = [validate([(pathlib.Path("self-test"), 0, {**witness85, "verdict": "CONFORMS", **more})], schema,
+                         {rid85: "GR"}, {rid85: kept85}, ed85, targets85)
+                for more in ({}, {"code-location": "scripts/spec/lineage.py#state_of", "notes": "planted"})]
+    verify("writer at 1985: ... and a KEPT row takes a verdict of its own beside its change record, with the code read "
+           "every CONFORMS owes and not without it",
+           any("requires a non-empty 'code-location'" in e for e in own_kept[0]) and not own_kept[1], f": {own_kept}")
     verify("writer at 1985: ... and refused on a row with no change record (nothing adjudicated to join)",
            any("needs a row that is already adjudicated" in e for e in errors85({**changed85, "next": {}})))
     # An own verdict recorded while the rule had no candidate pair becomes a KEPT row when the pair appears;
-    # the KEPT record empties the verdict (a chained row holds none), which is no statement loss: it moved to the chain.
+    # the KEPT record empties the verdict, which is no statement loss: it moved to the chain.
     own85 = {"rule-id": rid85, "verdict": "CONFORMS", "test-ref": place, "notes": "own verdict from a pointer"}
     to_kept = {"rule-id": rid85, "verdict": "", "notes": "KEPT now: its read answers the pair's flags",
                "next": {**change, "kind": "KEPT", **into}}

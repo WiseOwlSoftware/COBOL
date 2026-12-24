@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-14.8.35.2-16",
  "rule-digest": "d64ec04ab965",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportSetAttribute",
  "test-ref": "conformance:wiseowl/cases/14.9.39-SET/a42-set-attribute",
+ "notes": "§2002:14.8.35.2 SR16 \"HIGHLIGHT and LOWLIGHT shall not both be specified in the same SET statement.\" Screen handling (§2002:B.3 item 1) is not claimed: docs/conformance/11/2002-DOC-B.3-1.md. The screen section is refused by name (COBOL1560), so the statement can never reach the rule. Link right: SR-14.9.39.3-16 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

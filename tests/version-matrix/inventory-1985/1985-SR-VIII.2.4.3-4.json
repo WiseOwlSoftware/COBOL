@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-VIII.2.4.3-4",
  "rule-digest": "a2cabc116575",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#SortMapIoFiles; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#BindFileControl",
  "test-ref": "conformance:cases/12.4.5-File-control/pb994-sort-using-random-access; conformance:cases/12.4.5-File-control/pb994-sort-giving-random-access; conformance:cases/12.4.5-File-control/pb994-merge-using-random-access",
+ "notes": "§1985:VIII.2.4.3 SR4: \"The ACCESS MODE IS RANDOM clause must not be specified for file-names specified in ...\" Observed at --std 85: ACCESS RANDOM is refused in USING and GIVING of SORT and MERGE; dynamic and sequential are accepted. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (SR-12.4.5.5.2-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

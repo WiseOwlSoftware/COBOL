@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.8.34.3-8",
  "rule-digest": "6ad429e2b247",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SearchBinder.cs#BindSearchAll",
  "test-ref": "conformance:cases/14.9.37-SEARCH/l1_search_all_index_and_others",
+ "notes": "§2002:14.8.34.3 GR8 \"The search index is the index referenced by the first (or only) index-name specified in the ...\" Observed at 2002: SEARCH ALL set the first index and left the second at its value, found or not. Link right: GR-14.9.37.4-8 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

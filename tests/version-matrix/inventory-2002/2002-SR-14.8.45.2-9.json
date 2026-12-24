@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-14.8.45.2-9",
  "rule-digest": "de200ff25211",
- "test-ref": "conformance:cases/14.9.49-USE/pb365-report-group-ambiguous",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportGroupResolution.cs#Resolve; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportGroupReference; src/WiseOwl.Cobol.Compiler/Binding/Procedure/UseStatementBinder.cs#DeclBindUse",
+ "test-ref": "conformance:cases/14.9.49-USE/pb365-report-group-ambiguous; conformance:cases/14.8.45@2002-USE-STATEMENT/r02-use-before-reporting-group-twice; conformance:cases/14.8.45@2002-USE-STATEMENT/r02-use-before-reporting-not-a-group",
+ "notes": "§2002:14.8.45.2 SR9 \"Identifier-1 shall reference a report group. The same identifier-1 shall not appear in more than one ...\" Observed at 2002: a second procedure for one group, a report-name and a data item are refused COBOL0897. Link right: SR-14.9.49.3-9 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

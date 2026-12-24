@@ -1,8 +1,10 @@
 {
  "rule-id": "1985-GR-IV.4.3.2.1-3",
  "rule-digest": "337335cf772d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindEntries",
  "test-ref": "conformance:cases/IV.4.3.2@1985-Concept-of-Levels/g85_f03_04",
- "notes": "split-recheck: 1985-GR-IV.4.3.2.1-p5 carved 2026-11-21; the remaining text rechecked UPHELD by cobol-refuter pb5452 recheck (Tried to show the KEPT mapping to GR-8.5.1.3.2-3 relied on the carved level-number 66/77/88 sentences.)",
+ "notes": "§1985:IV.4.3.2.1 GR3: \"Entries that specify condition-names.\" Observed at --std 85: 88 entries, also with a list of values and on table elements, worked; 88 without VALUE is refused. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (GR-8.5.1.3.2-3). split-recheck: 1985-GR-IV.4.3.2.1-p5 carved 2026-11-21; the remaining text rechecked UPHELD by cobol-refuter pb5452 recheck (Tried to show the KEPT mapping to GR-8.5.1.3.2-3 relied on the carved level-number 66/77/88 sentences.)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

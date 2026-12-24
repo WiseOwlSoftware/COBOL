@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-XIII.3.5.6-6",
  "rule-digest": "0f324eaf30ec",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentLine",
  "test-ref": "conformance:cases/8.4.3.15-Report-counters/pb1247_line_placement_unpaged_85",
+ "notes": "§1985:XIII.3.5.6 GR6 \"At the time each print line is presented, the value of LINE-COUNTER ...\". Observed at 85: the independent whole-report model rw.py (560 random 1985 reports, printed lines, counters after each GENERATE and USE trace compared) agrees with the program: SOURCE LINE-COUNTER in every line equals the line it is printed on. The named suite cases were run at 85 and pass. The code location is that of the linked rule (GR-8.4.3.15.4-4).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-RV-15.14.3-1",
  "rule-digest": "ce3746ce1857",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#CharNational; src/WiseOwl.Cobol.Runtime/Values/Text/LiteralPhraseCollation.cs#CharAt; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderStringNode",
  "test-ref": "conformance:cases/15.16.4-Returned-value-rules/char_national; conformance:cases/12.3.6-OBJECT-COMPUTER/alphabet_national",
+ "notes": "§2002:15.14.3 RV1: \"The returned value is the character in the national program collating sequence having the ordinal position specified by argument-1\". Observed at --std 2002: under an alphabet with ALSO, the first character defined is returned, and ORD gives the shared position. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (RV-15.16.4-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

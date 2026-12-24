@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-XIII.3.7.4-1",
  "rule-digest": "c40c9f38c553",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#AddControl; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportDescriptionBinder.cs#BindReportDescriptionClauses; src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs; src/WiseOwl.Cobol.Runtime/IO/ReportControlBreaks.cs#DetectBreakLevel",
  "test-ref": "conformance:cases/XIII.3.7@1985-CONTROL-CLAUSE/g85_bf35_01",
+ "notes": "§1985:XIII.3.7.4 GR1 \"Data-name-1 and the word FINAL specify the levels of the control hierarchy. ...\". Observed at 85: the independent whole-report model rw.py (560 random 1985 reports, printed lines, counters after each GENERATE and USE trace compared) agrees with the program: hierarchies of none, one, two controls with and without FINAL. The named suite cases were run at 85 and pass. The code location is that of the linked rule (GR-13.18.16.4-1, GR-13.18.16.4-2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

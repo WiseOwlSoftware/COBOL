@@ -1,8 +1,10 @@
 {
  "rule-id": "1985-GR-XIII.3.7.4-4",
  "rule-digest": "f393e5075939",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportDescriptionBinder.cs#BindReportDescriptionClauses; src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs; src/WiseOwl.Cobol.Runtime/IO/ReportControlBreaks.cs#DetectBreakLevel",
  "test-ref": "conformance:cases/13.14-Report-description/pb483_control_final_first",
- "notes": "Decided again against the corrected text (kb/Work PB5998): the transcription wrapped page 599's running header 'Report Writer - PAGE' in <p> markup, so the reader kept it as the last line of this rule's text; the markup is gone and the header left the rule. The rule's own words are unchanged, so the KEPT chain to GR-13.18.16.4-2 and its witness stand as decided.",
+ "notes": "§1985:XIII.3.7.4 GR4 \"FINAL is used when the most inclusive control group in the report ...\". Observed at 85: the independent whole-report model rw.py (560 random 1985 reports, printed lines, counters after each GENERATE and USE trace compared) agrees with the program: FINAL headings and footings with and without data-name controls. The named suite cases were run at 85 and pass. The code location is that of the linked rule (GR-13.18.16.4-2). Decided again against the corrected text (kb/Work PB5998): the transcription wrapped page 599's running header 'Report Writer - PAGE' in <p> markup, so the reader kept it as the last line of this rule's text; the markup is gone and the header left the rule. The rule's own words are unchanged, so the KEPT chain to GR-13.18.16.4-2 and its witness stand as decided.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

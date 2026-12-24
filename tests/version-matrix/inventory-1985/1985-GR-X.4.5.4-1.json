@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-X.4.5.4-1",
  "rule-digest": "4e105eda2a4d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ExternalTable.cs#Cell; src/WiseOwl.Cobol.Compiler/Binding/LinkageBinder.cs#CallBindExternalAndGlobal; src/WiseOwl.Cobol.Compiler/Binding/LinkageBinder.cs#CallMakeExternal; src/WiseOwl.Cobol.Compiler/Binding/ExternalRecordDescription.cs#ValueSpecificationKey; src/WiseOwl.Cobol.Compiler/Binding/ExternalRecordDescription.cs#DescribedBy; src/WiseOwl.Cobol.Compiler/Binding/ExternalRecordDescriptionRules.cs#Check; src/WiseOwl.Cobol.Compiler/Binding/ExternalRecordDescription.cs#Of; src/WiseOwl.Cobol.Lowering/Verbs/OoEmitter.cs#ExternalBackings",
  "test-ref": "conformance:cases/X.4.5@1985-EXTERNAL-CLAUSE/g85_bf31_05",
+ "notes": "§1985:X.4.5.4 GR1: \"The data contained in the record named by the data-name clause is external and may be accessed and processed by any program in the run unit ...\" Observed at --std 85: E was described with another subdivision and redefined (EQ REDEFINES E) in the other program, same storage. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (GR-13.18.22.4-1, GR-13.18.22.4-6, GR-8.6.7-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

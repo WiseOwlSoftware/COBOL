@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-12.2.6.3-10",
  "rule-digest": "9a61ee8291f2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Alphabets.cs#AlphabetFigurative",
  "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb1093_alphabet_high_value_tail; conformance:cases/8.3.3.6-Figurative-constant-values/pb1759_high_value_is_the_highest_native_character",
+ "notes": "§2002:12.2.6.3 GR10: \"When specified as literals in the SPECIAL-NAMES paragraph, the figurative constants HIGH-VALUE and LOW-VALUE are associated with those characters having the highest and lowest positions, respectively, in the native national\". Observed at --std 2002: inside SPECIAL-NAMES the constants are the native extremes, at run time those of the program sequence. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (GR-12.3.7.4-10).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

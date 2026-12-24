@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-8.4.1.1.2-8",
  "rule-digest": "560a5326eadc",
- "test-ref": "conformance:cases/8.4.2.2-Qualification/pb1456_counter_in_source_expression",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportOperandNames.cs#ReportSectionNameIn; src/WiseOwl.Cobol.Compiler/Binding/CounterResolver.cs#ReportOf",
+ "test-ref": "conformance:cases/8.4.2.2-Qualification/pb1456_counter_in_source_expression; conformance:cases/8.4.2.2-Qualification/pb1049-unqualified-counter-two-reports; conformance:cases/8.4.2.2-Qualification/pb1456_other_report_counters_85",
+ "notes": "§2002:8.4.1.1.2 SR8: \"PAGE-COUNTER shall be qualified each time it is referenced in the procedure division if more than one report description entry is specified in the source element\". Observed at --std 2002: the reference without the report-name is refused with COBOL2729, the qualified one runs. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (SR-8.4.2.2.3-10).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

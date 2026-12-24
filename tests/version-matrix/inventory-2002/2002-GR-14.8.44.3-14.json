@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.8.44.3-14",
  "rule-digest": "27e0c2bbd4fc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#EmitUnstring",
  "test-ref": "conformance:cases/14.9.48-UNSTRING/l1c35_unstring_tallying_accessed",
+ "notes": "§2002:14.8.44.3 GR14 \"When the execution of an UNSTRING statement with a TALLYING phrase is completed, the content of ...\" Observed at 2002: the tally added the five, then two, receiving items used. Link right: GR-14.9.48.4-14 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -89,7 +89,7 @@ public static class ReservationGateRewriter
     /// again. A right parenthesis that closes nothing is taken out of the text and reported once
     /// (<see cref="UnbalancedParenthesisReading"/>), and the source is parsed again. Every whole-group parse therefore gets all
     /// four decisions from the one entry.</para>
-    /// <para>Every round runs the ONE whole-group pass (<see cref="CobolTokenStream.ParsePass"/>), so every
+    /// <para>Every round runs the ONE whole-group pass (<see cref="CobolTokenStream.ParseWithinLimits"/>), so every
     /// caller's rounds recover from an error alike and see the same offenders. The pass attaches the gate's second witness
     /// (<see cref="CobolParserCoreBase.NoteGatedOffender"/>) and the listener <paramref name="listener"/> builds over that
     /// round's own bag to its AUTHORITATIVE pass only (never a speculative SLL pass, which can fail where full LL succeeds).
@@ -118,7 +118,7 @@ public static class ReservationGateRewriter
         {
             var passDiagnostics = new DiagnosticBag();
             var witness = new OffenderWitness();
-            var tree = CobolTokenStream.ParsePass(parser, tokens, listener(passDiagnostics), witness);
+            var tree = CobolTokenStream.ParseWithinLimits(parser, tokens, listener(passDiagnostics), witness);
             // The words the recovery of this pass read as names are the pass's own repair: put back before
             // the gate looks for the keyword tokens it retypes, and before another pass reads the stream.
             parser.RestoreWordsReadAsNames();

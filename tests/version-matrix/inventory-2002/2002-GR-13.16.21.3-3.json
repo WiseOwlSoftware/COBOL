@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-13.16.21.3-3",
  "rule-digest": "89ebaf5c6e81",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause",
  "test-ref": "conformance:wiseowl/cases/13.18.23-FOREGROUND-COLOR/a42-screen-foreground-color",
+ "notes": "§2002:13.16.21.3 GR3: \"A FOREGROUND-COLOR clause specified at the group level applies to each elementary screen item in that ...\" Screen handling is a processor-dependent element (§2002:B.3 item 1; §2002:3.1.5) not claimed at 2002 (docs/conformance/11/2002-DOC-B.3-1.md). Observed: a program with this construct is refused with COBOL1560, which names the section and the clause.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

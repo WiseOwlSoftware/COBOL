@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-VI.5.11.3-8",
  "rule-digest": "7389cbcd3bed",
- "test-ref": "conformance:cases/13.18.45-RENAMES/pb1283_renames_legal",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/ResolveRedefinesPass.cs#ResolveRedefinesPass; src/WiseOwl.Cobol.Compiler/Binding/Passes/ResolveRedefinesPass.cs#ScreenRenamesWindowOrder",
+ "test-ref": "conformance:cases/13.18.45-RENAMES/pb1283_renames_legal; conformance:cases/VI.5.11@1985-RENAMES-CLAUSE/r85-renames-through-begins-before; conformance:cases/VI.5.11@1985-RENAMES-CLAUSE/r85-renames-through-ends-before; conformance:cases/VI.5.11@1985-RENAMES-CLAUSE/r85-renames-through-a-subordinate-item",
+ "notes": "§1985:VI.5.11.3 SR8: \"The beginning of the area described by data-name-3 must not be to the left of the beginning of the area described by data-name-2. The end ...\" Observed at --std 85: data-name-3 before, inside, or ending with data-name-2 refused, also through a redefinition. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (SR-13.18.45.3-11).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

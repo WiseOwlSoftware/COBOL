@@ -1,7 +1,10 @@
 {
  "rule-id": "1989-FMT-A.2.31.2",
  "rule-digest": "3d1a9dd7987b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#functionCall; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindIntrinsicCore",
  "test-ref": "conformance:cases/A.2.31@1985-ORD-FUNCTION/g85_bf03_08",
+ "notes": "§1989:A.2.31.2 \"FUNCTION ORD ( argument-1 )\" Written as printed it compiles and runs; 11 further illegal forms with ORD (no list, \"()\", too many or too few arguments, wrong operands) are refused and 5 legal ones accepted. Link right: the linked rule has the same effect on a 1985 program.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -143,7 +143,7 @@ level 05, belongs to EMPLOYEE again ([§1985:VI.5.7.1 p1](../../../../standard/1
 ## Proven by
 
 <!-- generated:proven-by -->
-11 conformance-suite test(s) name a rule of this entry in their header:
+13 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.33-Level-number/pb1246_level_hierarchy_legal`
 - `conformance-suite/cases/8.5.1.3.2-Level-numbers/pb485_level_number_legal_forms`
@@ -153,6 +153,8 @@ level 05, belongs to EMPLOYEE again ([§1985:VI.5.7.1 p1](../../../../standard/1
 - `conformance-suite/cases/VI.5.7@1985-LEVEL-NUMBER/1985-SR-VI_5_7_3-2`
 - `conformance-suite/cases/VI.5.7@1985-LEVEL-NUMBER/g85_bf10_02`
 - `conformance-suite/cases/VI.5.7@1985-LEVEL-NUMBER/pb7029-level-numbers-85`
+- `conformance-suite/cases/VI.5.7@1985-LEVEL-NUMBER/r85-level-number-50-in-linkage`
+- `conformance-suite/cases/VI.5.7@1985-LEVEL-NUMBER/r85-level-number-78-in-working-storage`
 - `conformance-suite/cases/XIII.3.12@1985-DATA-NAME-CLAUSE/1985-GR-XIII_3_12_1-p1`
 - `conformance-suite/cases/XIII.3.14@1985-LEVEL-NUMBER/g85_bf09_07`
 - `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/pb7034_report_group_entry_formats_85`

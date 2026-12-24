@@ -24,12 +24,15 @@ internal enum ExpansionWhere
 /// <param name="Where">Where it lives.</param>
 /// <param name="HoldingFile">The assembly it is imported from or written to (null for an expansion in the group's own assembly).</param>
 /// <param name="ClrNamespace">The namespace its types live in there.</param>
-/// <param name="TypeName">The simple name of its CLR type in that assembly.</param>
-/// <param name="FactoryTypeName">The simple name of its factory type there; null for an interface.</param>
-/// <param name="LocalName">The simple name this module's code uses for the class or interface (its symbol's CLR name).</param>
-/// <param name="LocalFactoryName">The simple name this module's code uses for the factory type; null for an interface.</param>
+/// <param name="Types">Every type of it this module's code may name (<see cref="ExpansionType"/>); none for an expansion in the group's own assembly.</param>
 internal sealed record ExpansionPlacement(ExpansionIdentity Identity, ExpansionWhere Where, string? HoldingFile = null, string? ClrNamespace = null,
-    string? TypeName = null, string? FactoryTypeName = null, string? LocalName = null, string? LocalFactoryName = null);
+    IReadOnlyList<ExpansionType>? Types = null);
+
+/// <summary>A type of an expansion that lives in another assembly: an interface's one type, or a class's two halves, its class interfaces and its copy types
+/// (<c>OoClassSymbol.ClrNamesAs</c>), the types this module may name of any class it imports.</summary>
+/// <param name="LocalName">The simple name this module's code uses for it.</param>
+/// <param name="HomeName">Its simple name in the assembly that holds it.</param>
+internal readonly record struct ExpansionType(string LocalName, string HomeName);
 
 /// <summary>A skeleton the group publishes (a parameterized class or interface it writes): the unit's names, the <c>public static
 /// class</c> that carries its attributes, and the skeleton record itself.</summary>
@@ -84,10 +87,10 @@ internal sealed record ExpansionPlacements(IReadOnlyDictionary<ClrTypeName, Expa
     /// exactly these and lists them in the module's <c>Units</c> index.</summary>
     public bool EmittedHere(string clrName) => Of(clrName) is not { Where: ExpansionWhere.Imported or ExpansionWhere.OwnAssembly };
 
-    /// <summary>Whether the class, factory type or interface this module names <paramref name="clrName"/> is an expansion that lives in
+    /// <summary>Whether the type this module names <paramref name="clrName"/> is one of an expansion that lives in
     /// another assembly (imported, or written to one of its own), which this module names through a <c>using</c> alias.</summary>
     public bool LivesElsewhere(string clrName) =>
-        All.Any(p => p.Where is not ExpansionWhere.InGroup && (p.LocalName == clrName || p.LocalFactoryName == clrName));
+        All.Any(p => p.Where is not ExpansionWhere.InGroup && p.Types!.Any(t => t.LocalName == clrName));
 
     /// <summary>The kind the class or interface named <paramref name="clrName"/> is published as: an expansion's, else <paramref name="plain"/>.</summary>
     public RepositoryUnitKind KindOf(string clrName, RepositoryUnitKind plain) => ByName.ContainsKey(new(clrName)) ? RepositoryUnitKind.Expansion : plain;

@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-XIII.4.6.4-1",
  "rule-digest": "a48f43cbf29e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#BindSuppress; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#SuppressPrinting; src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#EmitSuppress",
  "test-ref": "conformance:cases/14.9.45-SUPPRESS/pb1186_suppress_named_group_85",
+ "notes": "§1985:XIII.4.6.4 GR1 \"The SUPPRESS statement inhibits presentation only for the report group named in ...\". Observed at 85: the group of the USE procedure alone is suppressed, others of the same GENERATE are printed. The named suite cases were run at 85 and pass. The code location is that of the linked rule (GR-14.9.45.4-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

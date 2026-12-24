@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.11.4-7",
  "rule-digest": "34b1fd2530c2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/DivideRemainderEmitter.cs#EmitDivideRemainder",
  "test-ref": "conformance:cases/VI.6.11@1985-DIVIDE-STATEMENT/g85_f04_04",
+ "notes": "§1985:VI.6.11.4 GR7: The remainder is aligned and truncated, not rounded, in receivers of different scales.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

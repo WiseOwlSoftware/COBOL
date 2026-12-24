@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VII.3.7.4-6",
  "rule-digest": "901e62fcf12b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#LinageViolationStatus; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#BeginLinagePage; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#IoConditionName; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#IoConditionName; src/WiseOwl.Cobol.Runtime/IO/LinageControl.cs#EvaluateLinage; src/WiseOwl.Cobol.Runtime/IO/LinageControl.cs#BeginNextLogicalPage; src/WiseOwl.Cobol.Lowering/Verbs/FileRegistrationEmitter.cs#LinageArg; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.Resolve.cs#ResolveLinage; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#DataNameCandidates; src/WiseOwl.Cobol.Runtime/IO/LinagePage.cs; src/WiseOwl.Cobol.Runtime/IO/LinageControl.cs#PositionOnLogicalPage; src/WiseOwl.Cobol.Lowering/Verbs/FileRegistrationEmitter.cs#LinageOperand; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs",
  "test-ref": "conformance:cases/13.18.34-LINAGE/pb526_linage_ec_condition_85; conformance:cases/13.18.34-LINAGE/pb489_linage_qualified_operands; conformance:cases/13.18.34-LINAGE/pb686_linage_gr26_boundary_85; conformance:cases/13.18.34-LINAGE/pb523_linage_margins_on_the_medium_85",
+ "notes": "§1985:VII.3.7.4 GR6: integer values set page, footing and margins at OPEN OUTPUT and for every page. The code location is that of the linked rule (GR-13.18.34.4-6, GR-13.18.34.4-2, GR-13.18.34.4-3, GR-13.18.34.4-4, GR-13.18.34.4-5).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

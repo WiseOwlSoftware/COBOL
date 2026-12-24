@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.22.4-5",
  "rule-digest": "4fde23ab596f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SearchBinder.cs",
  "test-ref": "conformance:cases/VI.6.22@1985-SEARCH-STATEMENT/g85_bf15_05; conformance:cases/VI.6.22@1985-SEARCH-STATEMENT/g85_bf15_06",
+ "notes": "§1985:VI.6.22.4 GR5: Control passes to the end of the SEARCH after the chosen statement.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

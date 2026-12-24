@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-14.8.7.2-2",
  "rule-digest": "9af2d4012460",
- "test-ref": "conformance:cases/8.8.4.2-Simple-relation-conditions/boolean_ops; conformance:cases/14.9.8-COMPUTE/pb157_compute_bit_group",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ArithmeticBinder.cs#BuildComputeBoolean",
+ "test-ref": "conformance:cases/8.8.4.2-Simple-relation-conditions/boolean_ops; conformance:cases/14.9.8-COMPUTE/pb157_compute_bit_group; conformance:cases/14.8.7@2002-COMPUTE-STATEMENT/r02-compute-boolean-into-alphanumeric; conformance:cases/14.8.7@2002-COMPUTE-STATEMENT/r02-compute-boolean-into-numeric",
+ "notes": "§2002:14.8.7.2 SR2 \"Identifier-2 shall reference an elementary boolean data item.\" Observed at 2002: an alphanumeric or group receiver is refused COBOL1511; display, bit and national boolean items compile. Link right: SR-14.9.8.3-2 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

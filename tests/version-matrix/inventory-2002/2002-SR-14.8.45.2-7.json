@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-14.8.45.2-7",
  "rule-digest": "1e513aa6367f",
- "test-ref": "conformance:cases/14.9.49-USE/l1_use_four_mode_phrases",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/UseStatementBinder.cs#DeclBindUse",
+ "test-ref": "conformance:cases/14.9.49-USE/l1_use_four_mode_phrases; conformance:cases/14.9.49-USE/l1-use-input-phrase-twice",
+ "notes": "§2002:14.8.45.2 SR7 \"The INPUT, OUTPUT, I-O, and EXTEND phrases may each be specified only once in the declaratives ...\" Observed at 2002: a second USE for INPUT, or for EXTEND with GLOBAL, is refused COBOL0897. Link right: SR-14.9.49.3-7 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

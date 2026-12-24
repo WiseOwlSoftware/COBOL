@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.21.4-4",
  "rule-digest": "1b9fed7cc5db",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/PerformBinder.cs#BindPerform",
  "test-ref": "conformance:cases/14.9.28-PERFORM/pb440_perform_empty_range_85",
+ "notes": "§1985:VI.6.21.4 GR4: Definition of the specified set of statements; both forms run it.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

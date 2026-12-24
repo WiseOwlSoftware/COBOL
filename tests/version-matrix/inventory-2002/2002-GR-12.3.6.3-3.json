@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-12.3.6.3-3",
  "rule-digest": "4c20aa6df4b1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#BindIoControl",
  "test-ref": "conformance:cases/12.4.6.4-SAME/l1c28_same_sort_merge_area",
+ "notes": "§2002:12.3.6.3 GR3: \"A sort-merge-area format SAME clause specifies that memory is shared as follows\". Observed at --std 2002: sorts over files of one SAME SORT AREA give the right order with the files closed. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (GR-12.4.6.4.4-4).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

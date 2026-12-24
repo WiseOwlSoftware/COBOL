@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-14.8.38.2-2",
  "rule-digest": "90f5b63441ea",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/TerminationStatusBinder.cs#AdmittedStatusItem; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/TerminationStatusBinder.cs#ScreenStatusOperand; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/TerminationStatusBinder.cs#StatusOperand; src/WiseOwl.Cobol.Compiler/Binding/Model/ItemCategory.cs#UsageOf; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SendingIdentifierBinder.cs#Bind",
  "test-ref": "conformance:cases/14.9.18-GOBACK/pb411-status-strongly-typed-group; conformance:cases/14.9.42-STOP/pb217-status-bit-group; conformance:cases/14.9.42-STOP/pb169-status-index-name; conformance:cases/14.9.42-STOP/pb7920-stop-status-function; conformance:cases/14.9.42-STOP/pb7920-stop-status-pointer-function",
+ "notes": "§2002:14.8.38.2 SR2 \"Identifier-1 shall reference an integer data item or a data item with usage display or usage ...\" Observed at 2002: a float and a noninteger binary status are refused COBOL1704; an integer, DISPLAY and NATIONAL items compile. Link right: SR-14.9.42.3-2 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "1989-RV-A.2.23.4-2",
  "rule-digest": "38670285732b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#MaxString; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Select.cs#MaxAt; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Selection.cs#ExtremeIndex",
  "test-ref": "conformance:cases/A.2.23@1985-MAX-FUNCTION/g85_bf39_03",
+ "notes": "§1989:A.2.23.4 RV2 \"If more than one argument-1 has the same greatest value, the content of the ...\" mixed numeric usages, ties between X(3) and X(5) in both orders, X against A, program collating sequence, (ALL): greatest, leftmost, with its own size. Link right: the linked rule has the same effect on a 1985 program.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

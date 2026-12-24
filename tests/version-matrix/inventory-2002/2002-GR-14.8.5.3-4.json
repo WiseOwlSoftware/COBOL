@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.8.5.3-4",
  "rule-digest": "b320a1c22b30",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CancelNode",
  "test-ref": "conformance:cases/11.10-PROGRAM-ID/pb154_cancel_cascade",
+ "notes": "§2002:14.8.5.3 GR4 \"When a CANCEL statement is executed, all programs contained within the program referenced by the CANCEL ...\" Observed at 2002: programs contained at two levels began again at their initial state. Link right: GR-14.9.5.4-4 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-XIII.3.5.5-4",
  "rule-digest": "36ccea83e012",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Initiate; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PageFeed; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#ApplyNextGroup",
  "test-ref": "conformance:cases/XIII.3.5@1985-REPORT-DESCRIPTION-ENTRY/g85_bf35_07",
+ "notes": "§1985:XIII.3.5.5 GR4 \"Execution of the INITIATE statement causes the report writer control system to ...\". Observed at 85: 77 stored in PAGE-COUNTER is 1 after the next INITIATE. The named suite cases were run at 85 and pass. The code location is that of the linked rule (GR-8.4.3.15.4-2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

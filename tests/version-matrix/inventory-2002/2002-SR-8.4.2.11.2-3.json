@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-8.4.2.11.2-3",
  "rule-digest": "aeee6725503c",
- "test-ref": "conformance:cases/8.4.3.1-Identifier/pb1407_address_of_reference_modified",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AddressOfOperandScreen.cs#Admit; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ParameterConformance.cs#BitStartOf; src/WiseOwl.Cobol.Compiler/Binding/ReferenceResolver.cs#ResolveForAddressOf",
+ "test-ref": "conformance:cases/8.4.3.1-Identifier/pb1407_address_of_reference_modified; conformance:cases/8.4.3.11-Data-address-identifier/pb1407-address-of-bit-alignment; conformance:cases/8.4.3.2-Function-identifier/pb7983_function_bit_literal_expressions",
+ "notes": "§2002:8.4.2.11.2 SR3: \"If identifier-1 is a bit data item, identifier-1 shall be described such that\". Observed at --std 2002: variable subscripts and unaligned bit items are refused with COBOL2786, the aligned one runs. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (SR-8.4.3.11.3-4).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,
