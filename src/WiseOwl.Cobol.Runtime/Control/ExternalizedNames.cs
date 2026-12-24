@@ -30,7 +30,8 @@ namespace WiseOwl.Cobol.Runtime;
 public static class ExternalizedNames
 {
     /// <summary>Form an externalized name from a written literal's content or an identifier's value: leading
-    /// and trailing spaces removed (DOC-A.1-68). A null value forms the empty name, which names nothing.</summary>
+    /// and trailing spaces removed (DOC-A.1-68). A null value forms the zero-length name, which only a class can have (§2023:11.3.3 SR1) and which
+    /// therefore names no program, function or method.</summary>
     public static string Form(string? written) => (written ?? "").Trim(' ');
 
     /// <summary>Form an externalized name that NAMES A WORD, as the edition <paramref name="dialectLevel"/> compares

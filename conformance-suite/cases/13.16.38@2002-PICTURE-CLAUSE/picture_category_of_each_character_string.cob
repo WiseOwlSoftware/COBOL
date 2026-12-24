@@ -2,8 +2,9 @@
       *> id: picture_category_of_each_character_string
       *> rules: [2002-GR-13.16.38.3-1, 2002-GR-13.16.38.3-3,
       *>    2002-GR-13.16.38.3-5, 2002-GR-13.16.38.3-8,
-      *>    2002-GR-13.16.38.3-9]
-      *> accept: [2002]
+      *>    2002-GR-13.16.38.3-9, 2014-GR-13.18.40.3-3,
+      *>    2014-GR-13.18.40.3-8, 2014-GR-13.18.40.3-9]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:13.16.38.3 GR3: the PICTURE clause gives the item
@@ -22,6 +23,8 @@
       *> the length 3, the second's first two positions are
       *> national spaces and its third N"7".
       *> Fails if an item is given another category.
+      *> The 2014 text has the same rules: §2014:13.18.40.3 GR3, GR8
+      *> and GR9, and §2014:14.9.19.3 for INITIALIZE.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PICCAT.
        DATA DIVISION.

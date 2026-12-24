@@ -27,6 +27,7 @@
       *> code position with no character, so the test cannot do
       *> without that reading. §2014:15.53.3 RV6 and §2023:15.57.4
       *> RV6 have the same words.
+      *> §2014:12.3.6.3 GR7 gives the UCS-4 sequence.
       *> Fails if the letter is replaced by another.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. LWNONE.

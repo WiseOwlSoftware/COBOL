@@ -290,8 +290,9 @@ internal sealed partial class PlaceTree
         // occurs-depending wrapper's decision, CurrentImage, §2023:13.18.38.4 GR8)
         RedefViewPlace { Coding: VarGroupWindow g } v => CellContiguous(v, g, _b.Constant(Int, g.Odo.Max), transfer: false),
         // a slice of a view of characters is read where it stands, whatever the length of the item
-        RefModPlace r when SlicedInPlace(r) is { } v => AreaRead(v, RuntimeRefs.StorageCell.Slice, RuntimeRefs.CharacterArea.Slice,
-            WindowStart(v), _b.Constant(Int, v.Width), SliceStart(r), SliceLength(r), _b.Constant(Bool, r.AllowZeroLength)),
+        RefModPlace r when ViewInPlace(r.Inner) is { } v => AreaCall(v.View, AccessDir.Sending, v.Kernels.Slice,
+            [v.At, v.Size, SliceStart(r), SliceLength(r), _b.Constant(Bool, r.AllowZeroLength)]),
+        RefModPlace { Inner: MemberPlace m } r when FormalInPlace(m) => _b.Call(RuntimeRefs.TextViews.Slice, null, FormalCarrier(m), SliceStart(r), SliceLength(r), _b.Constant(Bool, r.AllowZeroLength)),
         RefModPlace r => _b.Call(RefMod, null, SliceBase(r), SliceStart(r), SliceLength(r), _b.Constant(Bool, r.AllowZeroLength)),
         // a group read as the unique data item a reference modification forms over it (§2023:8.4.3.3.3 SR1): an alphanumeric group's storage image, a bit or national group's
         // positions (§2023:8.4.3.3.4 GR5a), each sent to its current extent when it is an occurs-depending group (§2023:13.18.38.4 GR8)
@@ -429,7 +430,15 @@ internal sealed partial class PlaceTree
     /// class's through the address of its <c>CharacterArea</c> (<paramref name="ofArea"/>); both copy the window's own positions. The two take the same <paramref name="window"/>
     /// arguments and answer by the same rule; the area comes first, so a based item's address is tested before its offset is read (§2023:13.18.5.4 GR3, GR4).</summary>
     private EmitExpr AreaRead(RedefViewPlace v, MethodRef ofCell, MethodRef ofArea, params ImmutableArray<EmitExpr> window) =>
-        v.Cell is { } cell ? _b.Call(ofCell, Value(Walk(cell, AccessDir.Sending)), [.. window]) : _b.Call(ofArea, AreaOf(v, AccessDir.Sending), [.. window]);
+        AreaCall(v, AccessDir.Sending, new(ofCell, ofArea), window);
+
+    /// <summary>The call of a member of what holds the area of <paramref name="v"/>, its cell's or its <c>CharacterArea</c>'s.</summary>
+    private EmitExpr AreaCall(RedefViewPlace v, AccessDir dir, AreaKernel kernel, ImmutableArray<EmitExpr> arguments) =>
+        v.Cell is { } cell ? _b.Call(kernel.OfCell, Value(Walk(cell, dir)), [.. arguments]) : _b.Call(kernel.OfArea, AreaOf(v, dir), [.. arguments]);
+
+    /// <summary>The store of part of the view <paramref name="v"/> by <paramref name="kernel"/>.</summary>
+    private EmitStmt AreaWrite(RedefViewPlace v, AreaKernel kernel, ImmutableArray<EmitExpr> arguments) =>
+        AreaWrite(v, recordReceipt: true, kernel.OfCell, kernel.OfArea, arguments);
 
     /// <summary>The address of the <c>CharacterArea</c> the view <paramref name="v"/> of a class with no cell reads and stores through.</summary>
     private EmitExpr AreaOf(RedefViewPlace v, AccessDir dir) => _b.AddressOf(Walk(v.Backing, dir).Place ?? throw Unbuilt("the area of a REDEFINES class that is no variable"));
@@ -438,8 +447,7 @@ internal sealed partial class PlaceTree
     /// table is created by the receiving accessor, §2023:8.5.1.9.3), every position outside the window kept (§2023:13.18.44.4 GR1). Both store the
     /// window in place. A view of a pointer-located class records the store on its cell (<see cref="Received"/>).</summary>
     private EmitStmt AreaWrite(RedefViewPlace v, bool recordReceipt, MethodRef ofCell, MethodRef ofArea, params ImmutableArray<EmitExpr> window) =>
-        Received(v, recordReceipt, _b.Do(v.Cell is { } cell ? _b.Call(ofCell, Value(Walk(cell, AccessDir.Receiving)), [.. window])
-            : _b.Call(ofArea, AreaOf(v, AccessDir.Receiving), [.. window])));
+        Received(v, recordReceipt, _b.Do(AreaCall(v, AccessDir.Receiving, new(ofCell, ofArea), window)));
 
     /// <summary>The store of <paramref name="image"/> through the byte window of the view <paramref name="v"/> (<see cref="AreaWrite"/>).</summary>
     private EmitStmt WindowWrite(RedefViewPlace v, EmitExpr image, bool recordReceipt = true) =>
@@ -552,8 +560,9 @@ internal sealed partial class PlaceTree
         {
             ImmutableArray<EmitExpr> slice = [SliceStart(r), SliceLength(r), taken, _b.Constant(Char, boolean ? '0' : ' '), _b.Constant(Bool, r.AllowZeroLength), _b.Constant(Bool, repeat)];
             // a slice of a view of characters is stored where it stands, whatever the length of the item
-            return SlicedInPlace(r) is { } v
-                ? AreaWrite(v, recordReceipt: true, RuntimeRefs.StorageCell.StoreSlice, RuntimeRefs.CharacterArea.StoreSlice, [WindowStart(v), _b.Constant(Int, v.Width), .. slice])
+            return ViewInPlace(r.Inner) is { } v
+                ? AreaWrite(v.View, v.Kernels.StoreSlice, [v.At, v.Size, .. slice])
+                : r.Inner is MemberPlace m && FormalInPlace(m) ? _b.Do(_b.Call(RuntimeRefs.TextViews.StoreSlice, null, [FormalCarrier(m), .. slice]))
                 : Write(r.Inner, _b.Call(SpliceInto, null, [SpliceBase(r), .. slice]));
         }
         // the slice is received into, not the positions beside it that the splice keeps: its element is created before they are read (§2023:8.5.1.9.3)
@@ -561,10 +570,94 @@ internal sealed partial class PlaceTree
             : AfterValue(r.Inner, value, taken => _b.Block([.. ReferenceElements([r.Inner], AccessDir.Receiving), Splice(taken)]), "__taken");
     }
 
-    /// <summary>The view of characters whose area a slice is read from and stored into where it stands (<c>CharacterArea.Slice</c>, <c>StoreSlice</c>), or null when identifier-1
-    /// has no such view. A numeric or boolean item is not one: with no occurrence selected its read is its zeros (<see cref="Read"/>), which no area holds.</summary>
-    private static RedefViewPlace? SlicedInPlace(RefModPlace r) =>
-        r.Inner is RedefViewPlace { Coding: null, Item: not { IsElementary: true, Pic.Category: PicCategory.Numeric or PicCategory.Boolean } } v ? v : null;
+    /// <summary>⛔ WHOSE CHARACTERS A PART IS READ FROM AND STORED INTO WHERE IT STANDS, by this view of an area or by the carrier of a formal (<see cref="FormalInPlace"/>), for a
+    /// slice (§2023:8.4.3.3.4 GR5), for the receiver of a STRING (§2023:14.9.43.4 GR7) and for the sender of an UNSTRING (§2023:14.9.48.4 GR11) alike: <paramref name="p"/> as a view of characters or of national positions, or null when
+    /// it is none. A numeric item is not one, nor a boolean item whose subscript may select no occurrence: its read is then its zeros (<see cref="Read"/>), which no area holds.</summary>
+    private PartwiseView? ViewInPlace(Place p) => p switch
+    {
+        RedefViewPlace { Coding: null } v when HoldsCharacters(v.Item, CanSelectNone(v)) => new(v, CharacterKernels, WindowStart(v), _b.Constant(Int, v.Width)),
+        RedefViewPlace { Coding: NationalWindow national } v when HoldsCharacters(v.Item, CanSelectNone(v)) => new(v, NationalKernels, Int32Of(v.Offset), _b.Constant(Int, national.Positions)),
+        _ => null,
+    };
+
+    /// <summary>A view stored part by part (<see cref="ViewInPlace"/>): the operations of its positions, where it starts, and how many positions it has.</summary>
+    private sealed record PartwiseView(RedefViewPlace View, PartKernels Kernels, EmitExpr At, EmitExpr Size);
+
+    /// <summary>One operation on an area, as its cell has it and as its <c>CharacterArea</c> does.</summary>
+    private readonly record struct AreaKernel(MethodRef OfCell, MethodRef OfArea);
+
+    /// <summary>The operations on part of a view, and the carrier of a view of a cell, for one kind of position.</summary>
+    private sealed record PartKernels(AreaKernel Slice, AreaKernel StoreSlice, AreaKernel SliceAt, AreaKernel StringTransfer, AreaKernel UnstringFrom, MethodRef Carrier);
+
+    private static readonly PartKernels CharacterKernels = new(new(RuntimeRefs.StorageCell.Slice, RuntimeRefs.CharacterArea.Slice),
+        new(RuntimeRefs.StorageCell.StoreSlice, RuntimeRefs.CharacterArea.StoreSlice), new(RuntimeRefs.StorageCell.SliceAt, RuntimeRefs.CharacterArea.SliceAt),
+        new(RuntimeRefs.StorageCell.StringTransfer, RuntimeRefs.CharacterArea.StringTransfer), new(RuntimeRefs.StorageCell.UnstringFrom, RuntimeRefs.CharacterArea.UnstringFrom),
+        RuntimeRefs.StorageCell.Carrier);
+
+    private static readonly PartKernels NationalKernels = new(new(RuntimeRefs.StorageCell.NationalSlice, RuntimeRefs.CharacterArea.NationalSlice),
+        new(RuntimeRefs.StorageCell.StoreNationalSlice, RuntimeRefs.CharacterArea.StoreNationalSlice), new(RuntimeRefs.StorageCell.NationalSliceAt, RuntimeRefs.CharacterArea.NationalSliceAt),
+        new(RuntimeRefs.StorageCell.NationalStringTransfer, RuntimeRefs.CharacterArea.NationalStringTransfer),
+        new(RuntimeRefs.StorageCell.NationalUnstringFrom, RuntimeRefs.CharacterArea.NationalUnstringFrom), RuntimeRefs.StorageCell.NationalCarrier);
+
+    /// <summary>Whether <paramref name="m"/> is a formal parameter read and stored through its carrier (<c>ManagedPointer&lt;string&gt;</c>), whose characters
+    /// <c>TextViews</c> reaches in the argument's cell: the other of the two forms of <see cref="ViewInPlace"/>. A dynamic-length one has no fixed positions.</summary>
+    private static bool FormalInPlace(MemberPlace m) =>
+        m.Path.Segments is [.., CarrierValueSegment { Type: StorageType.Scalar { Carrier.Kind: CarrierKind.String } }] && m.Item is { IsElementary: true, IsDynamicLength: false } && HoldsCharacters(m.Item, canSelectNone: false);
+
+    private static bool HoldsCharacters(DataItem item, bool canSelectNone) =>
+        item is not { IsElementary: true, Pic.Category: PicCategory.Numeric } && !(canSelectNone && item is { IsElementary: true, Pic.Category: PicCategory.Boolean });
+
+    /// <summary>The carrier of the formal <paramref name="m"/> (<see cref="FormalInPlace"/>).</summary>
+    private EmitExpr FormalCarrier(MemberPlace m) => Walk(m.Path, AccessDir.Sending).Carrier ?? throw Unbuilt("the carrier of a formal reached through no carrier");
+
+    /// <summary>⛔ THE RECEIVER OF A STRING WHOSE CHARACTERS ARE STORED WHERE THEY STAND, or null when <paramref name="into"/> has no such storage (<see cref="ViewInPlace"/>,
+    /// <see cref="FormalInPlace"/>): each transfer then costs the characters it moves and never the receiver (§2023:14.9.43.4 GR7), and it has stored them when it ends, which is the
+    /// in-place statement of D-STR1 and D-STR2. <paramref name="name"/> names the locals.</summary>
+    public StringTarget? StringReceiver(Place into, string name)
+    {
+        var whole = into is RefModPlace r ? r.Inner : into;
+        var view = ViewInPlace(whole);
+        var formal = whole is MemberPlace m && FormalInPlace(m) ? m : null;
+        if (view is null && formal is null) return null;
+        var declared = ImmutableArray.CreateBuilder<EmitStmt>();
+        EmitExpr at, size;
+        if (into is RefModPlace slice)
+        {
+            // where the slice stands is asked once, here, where identifier-3 is read, so its range test keeps its turn among the identifiers (§2023:14.6.4 GR7)
+            var (start, count) = (_b.NewLocal(name + "At", Int), _b.NewLocal(name + "Size", Int));
+            declared.Add(_b.LocalDecl(count));
+            ImmutableArray<EmitExpr> range = [SliceStart(slice), SliceLength(slice), _b.Constant(Bool, slice.AllowZeroLength), _b.AddressOf(_b.LocalAt(count), EmitRefKind.Out)];
+            declared.Add(_b.LocalDecl(start, view is null ? _b.Call(RuntimeRefs.TextViews.SliceAt, null, [FormalCarrier(formal!), .. range])
+                : AreaCall(view.View, AccessDir.Receiving, view.Kernels.SliceAt, [view.At, view.Size, .. range])));
+            (at, size) = (_b.Load(_b.LocalAt(start)), _b.Load(_b.LocalAt(count)));
+        }
+        else if (view is not null) (at, size) = (view.At, view.Size);
+        else
+        {
+            var positions = _b.NewLocal(name + "Size", Int);
+            declared.Add(_b.LocalDecl(positions, _b.Call(RuntimeRefs.TextViews.Positions, null, FormalCarrier(formal!))));
+            (at, size) = (_b.Constant(Int, 1), _b.Load(_b.LocalAt(positions)));
+        }
+        return new StringTarget(declared.ToImmutable(), size, sending => view is null
+            ? _b.Do(_b.Call(RuntimeRefs.TextViews.StringTransfer, null, [FormalCarrier(formal!), at, size, .. sending]))
+            : AreaWrite(view.View, view.Kernels.StringTransfer, [at, size, .. sending]));
+    }
+
+    /// <summary>A receiver of a STRING stored in place (<see cref="StringReceiver"/>): the locals that locate it, its size in positions, and the statement that moves one sending
+    /// operand, from the operand's characters, its delimiter, and the addresses of the pointer and the overflow flag.</summary>
+    internal sealed record StringTarget(ImmutableArray<EmitStmt> Declared, EmitExpr Size, Func<ImmutableArray<EmitExpr>, EmitStmt> Transfer);
+
+    /// <summary>⛔ THE SENDER OF AN UNSTRING EXAMINED WHERE IT STANDS (the runtime's <c>UnstringSender</c>), or null when <paramref name="from"/> has no such storage
+    /// (<see cref="ViewInPlace"/>, <see cref="FormalInPlace"/>), whose characters the statement then reads as a string.</summary>
+    public EmitExpr? UnstringSender(Place from) =>
+        ViewInPlace(from) is { } v ? AreaCall(v.View, AccessDir.Sending, v.Kernels.UnstringFrom, [v.At, v.Size])
+            : from is MemberPlace m && FormalInPlace(m) ? _b.Call(RuntimeRefs.TextViews.UnstringFrom, null, FormalCarrier(m)) : null;
+
+    /// <summary>The carrier of a BY REFERENCE argument that is a view of characters of a cell (<c>StorageCell.Carrier</c>), which knows the characters it is; null when
+    /// <paramref name="p"/> is another place, or one whose stores the activation records (<see cref="Received"/>).</summary>
+    public EmitExpr? CharactersCarrier(Place p) =>
+        ViewInPlace(p) is { View: { Cell: { } cell } view } v && !PlaceFacts.RecordsReceipt(view)
+            ? _b.Call(v.Kernels.Carrier, Value(Walk(cell, AccessDir.Sending)), v.At, v.Size) : null;
 
     /// <summary>The characters a receiving slice is spliced into: a group's image as a RECEIVING operand presents it (§2023:13.18.38.4 GR8), a
     /// depending-inside occurs-depending group its maximum length and a depending-outside one its current extent, which the store then splices back (<see cref="WriteGroupImage"/>);

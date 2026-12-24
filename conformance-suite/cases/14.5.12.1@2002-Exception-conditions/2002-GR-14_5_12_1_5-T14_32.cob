@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-14_5_12_1_5-T14_32
-      *> rules: [2002-GR-14.5.12.1.5-T14.32]
-      *> accept: [2002]
+      *> rules: [2002-GR-14.5.12.1.5-T14.32, 2014-GR-14.6.12.1.5-T14.42]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.5.12.1.5 Table 14: EC-I-O-LOGIC-ERROR | Fatal | I-O
@@ -12,6 +12,8 @@
       *> critical status is the implementor's. A compiler that ties a
       *> 4x status to another exception-name, or raises none, prints
       *> another line.
+      *> §2014:14.6.12.1.5 Table 14 has the same row, and
+      *> §2014:9.1.12.6 GR7 the same status.
        >>TURN EC-I-O CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. IOLOGIC.

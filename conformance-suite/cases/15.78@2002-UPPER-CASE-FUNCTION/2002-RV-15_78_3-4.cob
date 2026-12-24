@@ -25,6 +25,7 @@
       *> Every code position up to U+0138 is taken, so its position
       *> is its code, 312, and one. §2014:15.90.3 RV6 and
       *> §2023:15.97.4 RV6 have the same words.
+      *> §2014:12.3.6.3 GR7 gives the UCS-4 sequence.
       *> Fails if the letter is replaced by another.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. UPNONE.

@@ -26,7 +26,13 @@ internal sealed partial class OoBinder
 {
     /// <summary>Bind one OO-format identifier operand — an inline invocation, an object-view or SELF / SUPER — to the
     /// expression that reads the temporary it references.</summary>
-    internal BoundExpr OoBindOoIdentifier(ParserRuleContext id) => id switch
+    internal BoundExpr OoBindOoIdentifier(ParserRuleContext id)
+    {
+        using var _ = ctx.Edition.At(id);   // every refusal below is about this identifier
+        return OoIdentifierValue(id).PlacedAt(id);
+    }
+
+    private BoundExpr OoIdentifierValue(ParserRuleContext id) => id switch
     {
         Core.InlineMethodInvocationContext imi => OoBindInlineInvocation(imi),
         Core.ObjectViewContext ov => OoBindObjectView(ov),

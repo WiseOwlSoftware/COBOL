@@ -1,6 +1,6 @@
 ---
 title: "COBOL2969"
-description: "A REPOSITORY FUNCTION specifier names two different functions."
+description: "A REPOSITORY PROGRAM, FUNCTION, CLASS or INTERFACE specifier names two different units."
 sidebar:
   order: 637
 ---
@@ -11,35 +11,38 @@ sidebar:
 ## What it reports
 
 <!-- generated:summary -->
-### `function-word-names-another-function`
+### `repository-word-names-another-unit`
 
 - **Severity:** warning
-- **Reported by:** the descriptor `function-word-names-another-function`
-- **Rule:** ISO [§2023:12.3.8.4 GR11](../../../standard/2023/clause-12/#12-3-8-4-gr11) / [§2023:8.4.6.7](../../../standard/2023/clause-8-4/#8-4-6-7)
+- **Reported by:** the descriptor `repository-word-names-another-unit`
+- **Rule:** ISO [§2023:12.3.8.4 GR6](../../../standard/2023/clause-12/#12-3-8-4-gr6)/GR9/GR10/GR11 / [§2023:12.3.8.3 SR6](../../../standard/2023/clause-12/#12-3-8-3-sr6)/SR9/SR10/SR14
 - **At `--std 85`:** The REPOSITORY paragraph, its specifiers and the external repository are not in ANSI X3.23-1985, so the 1985 text has no rule of them.
 
-A REPOSITORY FUNCTION specifier names two different functions. ISO [§2023:12.3.8.4 GR11](../../../standard/2023/clause-12/#12-3-8-4-gr11) takes the details for activating a function from "a function definition specified previously in the same compilation group" whose externalized name is the specifier's (a), else from a function prototype definition of that externalized name (b) — and GR11 NOTE 2 makes the externalized name literal-5, or the function-prototype-name itself when there is no AS phrase. [§2023:8.4.6.7](../../../standard/2023/clause-8-4/#8-4-6-7) independently lets the user-function-name be written as a function-prototype-name, so a function whose user-function-name is the word but whose externalized name differs (FUNCTION-ID. F AS "G") is another candidate; the standard does not rank the two clauses. The externalized name wins, which is GnuCOBOL 3.2.0's answer (it resolves by externalized name only); the other function is reachable through a specifier FUNCTION F AS "G".
+A REPOSITORY PROGRAM, FUNCTION, CLASS or INTERFACE specifier names two different units. ISO [§2023:12.3.8.3 SR10](../../../standard/2023/clause-12/#12-3-8-3-sr10) and SR14 let the word of a FUNCTION or PROGRAM specifier be the name of a prototype or a definition, and SR6 and SR9 ask for information for the class or interface of the specifier's literal or word, so a unit that declares the word and has another externalized name (FUNCTION-ID. F AS "G") is a candidate. [§2023:12.3.8.4 GR10](../../../standard/2023/clause-12/#12-3-8-4-gr10) and GR11 take the details of a program and a function from the one whose externalized name is the specifier's, which their NOTEs make its literal, or the word itself when there is no AS phrase, and GR6 and GR9 leave the choice of a class and an interface to the implementor. The standard does not rank the two readings. The externalized name wins, for every kind of specifier; GnuCOBOL 3.2.0 answers the same for a function. The other unit is reachable through a specifier with its externalized name, FUNCTION F AS "G".
 <!-- /generated:summary -->
 
 ## Cause and fix
 
 <!-- hand:cause -->
-A FUNCTION specifier in the REPOSITORY paragraph names a word that two different user-defined functions answer to. One
-function has that word as its externalized name, through the AS phrase of its FUNCTION-ID paragraph; another has the
-word as its user-function-name and a different externalized name. In the example, `FUNCTION RATE` fits both
-`FUNCTION-ID. NEWRATE AS "RATE"` and `FUNCTION-ID. RATE AS "OLDRATE"`.
+A specifier in the REPOSITORY paragraph names a word that two different units of its kind answer to. One program,
+function, class or interface has that word as its externalized name, through the AS phrase of its identification
+paragraph; another has the word as its own name and a different externalized name. In the example, `FUNCTION RATE` fits
+both `FUNCTION-ID. NEWRATE AS "RATE"` and `FUNCTION-ID. RATE AS "OLDRATE"`.
 
 [§2023:12.3.8.4 GR11](../../../standard/2023/clause-12/#12-3-8-4-gr11) takes the details for activating the function
 from a function definition "specified previously in the same compilation group" whose externalized name is the
 specifier's, and its NOTE 2 says that the externalized name is literal-5 when the specifier has an AS phrase,
-"otherwise, the externalized name is function-prototype-name-1". [§2023:8.4.6.7](../../../standard/2023/clause-8-4/#8-4-6-7)
-also lets the REPOSITORY paragraph reference a function by its user-function-name. The standard does not rank the two
-readings. WiseOwl COBOL activates the function whose externalized name matches, which is also GnuCOBOL's answer, and
-warns that the other function is not reached. The program compiles.
+"otherwise, the externalized name is function-prototype-name-1".
+[SR10](../../../standard/2023/clause-12/#12-3-8-3-sr10) also lets the word be "the name of a function definition
+specified previously in this compilation group". GR10 and SR14 say the same of a program, and GR6 and GR9 leave the
+choice of a class and an interface to the implementor. The standard does not rank the two readings. WiseOwl COBOL takes
+the unit whose externalized name matches, for every kind of specifier, and warns that the other unit is not reached. The
+program compiles.
 
-To fix it, make each word name one function. Give the functions user-function-names that differ from every other
-function's externalized name (in the example, write `FUNCTION-ID. OLDRATE.`), or reach the other function through a
-specifier with an AS phrase whose word nothing else answers to, such as `FUNCTION OLD AS "OLDRATE"`.
+To fix it, make each word name one unit. Give the units names that differ from every other unit's externalized name (in
+the example, write `FUNCTION-ID. OLDRATE.`), or reach the other unit through a specifier with an AS phrase whose word
+nothing else answers to, such as `FUNCTION OLD AS "OLDRATE"`. No specifier can write the externalized name of a class
+declared `AS ""` ([§2023:12.3.8.3 SR2](../../../standard/2023/clause-12/#12-3-8-3-sr2)), so such a class needs a name of its own.
 <!-- /hand:cause -->
 
 ## Example
