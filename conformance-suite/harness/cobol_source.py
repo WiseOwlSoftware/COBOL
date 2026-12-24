@@ -24,7 +24,8 @@ from typing import Callable, Iterable
 
 from cobol_text import (ALPHANUMERIC, BOOLEAN, DIRECTIVE, FIXED_TEXT_END, NATIONAL, NUMBER, PERIOD, PICTURE, PUNCT,
                         SEQUENCE_AREA, Token, WORD, SOURCE_FORMAT, skip_parens)
-from implementor_names import (OTHER_LOCALES, PLACEHOLDERS, SUITE_ACCEPT_DEVICE, SUITE_CODE_NAME, SUITE_COMPUTER, SUITE_DISPLAY_DEVICE,
+from implementor_names import (OTHER_LOCALES, PLACEHOLDERS, PROMISES_OF_CHAR, SUITE_ACCEPT_DEVICE, SUITE_CODE_NAME, SUITE_COMPUTER,
+                               SUITE_DISPLAY_DEVICE,
                                SUITE_ENTRY_CONVENTION, SUITE_FEATURE, SUITE_LOCALE, SUITE_LOCALE_MISSING, SUITE_LOCALE_NAME,
                                SUITE_LOCALE_NATIONAL, SUITE_ORDER_TABLE, SUITE_ORDER_TABLE_NATIONAL, SUITE_PARTIAL_LC_COLLATE,
                                SUITE_RECORD_DELIMITER, SUITE_SEND_FEATURE, SUITE_SWITCH,
@@ -2090,10 +2091,12 @@ def collating_issues(tokens: list[Token]) -> list[PortabilityIssue]:
     (`_Sequences`), when the pair of ORD and CHAR cancels (`_INVERSE`; what the inner one's argument reads is judged by itself),
     when each character ORD reads is known (a literal's, or a data-name's `_constant_values` holds) and has a fixed place, and
     when CHAR's argument is the literal integer of one (`_Places.place`). The lint reads an identifier's value only when its VALUE clause
-    alone sets it, so any other reference to one is refused. Only a reference a run can execute is judged
+    alone sets it, so any other reference to one is refused. CHAR passes too in a group that writes a placeholder whose promise is about
+    the characters it gives (`implementor_names.PROMISES_OF_CHAR`). Only a reference a run can execute is judged
     (`reachable_procedure`)."""
     units = source_units(tokens)
     issues: list[PortabilityIssue] = []
+    promised = any(t.upper in PROMISES_OF_CHAR for t in tokens)
     for k, (unit, (lookup, environment)) in enumerate(zip(units, _unit_lookups(units))):
         program = program_sequences(environment)
         constants = _constant_values(units, k)
@@ -2102,6 +2105,8 @@ def collating_issues(tokens: list[Token]) -> list[PortabilityIssue]:
         for j, t in enumerate(proc[:-1]):
             name = proc[j + 1].upper
             if t.kind != WORD or t.upper != "FUNCTION" or name not in _ORDINAL_FUNCTIONS or j in cancelled:
+                continue
+            if name == "CHAR" and promised:
                 continue
             args = _function_arguments(proc, j)
             national = name == "ORD" and _is_national(_argument_classes(args, lookup))

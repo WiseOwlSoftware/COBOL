@@ -39,6 +39,22 @@ def _data(*lines):
                                             "       DATA DIVISION.", "       WORKING-STORAGE SECTION.", *lines)) for t in u.data]
 
 
+
+def case_char_reads_the_characters_a_placeholder_promises(expect):
+    """A program that writes a placeholder whose promise is about the characters CHAR gives reads them by CHAR; ORD there, and CHAR
+    beside any other placeholder, read a place the program does not fix."""
+    def found(placeholder, statement):
+        return [i.operand for i in T.collating_issues(_toks(
+            "       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "       ENVIRONMENT DIVISION.",
+            "       CONFIGURATION SECTION.", "       SPECIAL-NAMES.", f"           LOCALE LP IS {placeholder}.", "       DATA DIVISION.",
+            "       WORKING-STORAGE SECTION.", "       01 C PIC X.", "       01 R PIC 9(9).", "       PROCEDURE DIVISION.",
+            f"           {statement}.", "           STOP RUN."))]
+    expect.equal("CHAR beside the placeholder, ORD beside it, and CHAR beside another",
+                 [found("SUITE-PARTIAL-LC-COLLATE", "MOVE FUNCTION CHAR (R) TO C"),
+                  found("SUITE-PARTIAL-LC-COLLATE", "MOVE FUNCTION ORD (C) TO R"),
+                  found("SUITE-LOCALE", "MOVE FUNCTION CHAR (R) TO C")], [[], ["FUNCTION ORD"], ["FUNCTION CHAR"]])
+
+
 def case_a_concatenation_expression_is_judged_operand_by_operand(expect):
     data = ("       WORKING-STORAGE SECTION.", "       01 X PIC X.")
     expect.equal("alphanumeric operands and figurative constants pass", _issues(data, '"A" & "B" & SPACE X.', 'N"A" & N"B".'),
