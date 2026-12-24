@@ -5,7 +5,7 @@
       *> portable: unverified
       *>---
       *> §2023:8.8.4.11.3. A right parenthesis before its left one. A
-      *> refusal: WiseOwl refuses the program at 2023 with COBOL0001; a
+      *> refusal: WiseOwl refuses the program at 2023 with COBOL2995; a
       *> compiler that accepts it fails.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. T5REF.

@@ -630,7 +630,8 @@ internal static class ParseErrorDiagnoses
     // unclosed one is read as its exception phrase, and the parse dies at the selection object no exception phrase takes.
     private static void RequiredTerminatorMissing(Fault fault, List<DiagnosticHint> hints)
     {
-        if (fault.At.CarriedForward) return;
+        // A verb the block does not take opens a statement that is itself malformed: that statement's fault, not the PERFORM's end.
+        if (fault.At.CarriedForward || ParserGrammarFacts.StatementOpeners.Contains(fault.Token.Type)) return;
         var recognizer = fault.Recognizer;
         ParserRuleContext? opened = null;
         ScopeTerminatorInfo? required = null;
