@@ -10,7 +10,6 @@
 *>    2014-GR-14.9.35.3-14]
 *> accept: {from: 2014}
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO/IEC 1989:2023 §2023:14.9.39.2 Format 8 (function-pointer-assignment) end to end, at the edition the
       *> category was introduced. kb/Work PB452 + PB817.
@@ -62,10 +61,12 @@
        01 FP2 USAGE FUNCTION-POINTER TO PBF8DBL.
        01 FP3 USAGE FUNCTION-POINTER TO PBF8DBL.
        01 WS-R PIC 9(9).
+       01  WS-R-E PIC ZZZZZZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE WS-R = FUNCTION PBF8DBL(21)
-           DISPLAY "BEFORE " WS-R
+           MOVE WS-R TO WS-R-E
+           DISPLAY "BEFORE " WS-R-E
            SET FP1 FP2 TO ADDRESS OF FUNCTION PBF8DBL
            IF FP1 NOT = NULL AND FP2 NOT = NULL
                DISPLAY "BOTH-SET"
@@ -96,6 +97,7 @@
                DISPLAY "OF-REJECTED"
            END-IF
            COMPUTE WS-R = FUNCTION PBF8DBL(21)
-           DISPLAY "AFTER " WS-R
+           MOVE WS-R TO WS-R-E
+           DISPLAY "AFTER " WS-R-E
            STOP RUN.
        END PROGRAM PB452F8.

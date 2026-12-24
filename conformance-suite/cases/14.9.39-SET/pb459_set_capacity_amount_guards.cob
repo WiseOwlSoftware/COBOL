@@ -3,9 +3,8 @@
 *> rules: [GR-14.9.39.4-29, 2014-GR-8.5.1.6.3.3-p1,
 *>    2014-GR-14.9.35.3-29]
 *> accept: [2014]
-*> requires: [2014-A.4.3, 2014-A.4.11]
+*> requires: [2014-A.3-40, 2014-A.4.3, 2014-A.4.11]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB459 - SET Format 14's amount guard (OCCURS DYNAMIC, a COBOL-2014 feature).
       *>
@@ -50,6 +49,7 @@
           05 D PIC 9(2) OCCURS DYNAMIC CAPACITY IN CAP.
        01 NEG PIC S9(4) VALUE -3.
        01 FRAC PIC 9V9 VALUE 3.5.
+       01  CAP-E PIC Z9.
        PROCEDURE DIVISION.
        DECLARATIVES.
        HSUB SECTION.
@@ -61,11 +61,15 @@
        MAIN SECTION.
        MAIN-P.
            SET CAP TO 5.
-           DISPLAY "CAP1=" CAP.
+           MOVE CAP TO CAP-E
+           DISPLAY "CAP1=" CAP-E.
            SET CAP TO NEG.
-           DISPLAY "CAP2=" CAP.
+           MOVE CAP TO CAP-E
+           DISPLAY "CAP2=" CAP-E.
            SET CAP TO FRAC.
-           DISPLAY "CAP3=" CAP.
+           MOVE CAP TO CAP-E
+           DISPLAY "CAP3=" CAP-E.
            SET CAP DOWN BY 2.
-           DISPLAY "CAP4=" CAP.
+           MOVE CAP TO CAP-E
+           DISPLAY "CAP4=" CAP-E.
            STOP RUN.

@@ -1444,6 +1444,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         Core.AdditiveExpressionContext or Core.MultiplicativeExpressionContext => BindChain(node, context),
         Core.PowerExpressionContext p => BindPower(p, context),
         Core.UnaryExpressionContext u => u.primaryExpression() is { } pr ? BindExprCore(pr, context)
+            : SignedZeroFloatingLiteral(u) is { } refused ? refused
             : u.addOp().GetText() == "-" ? new BoundNegate(BindExprCore(u.unaryExpression(), context))
                 : BindExprCore(u.unaryExpression(), context),
         Core.PrimaryExpressionContext pe => BindPrimary(pe, context),
@@ -1451,6 +1452,21 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         Core.DataReferenceContext d => RefExpr(d, context),
         _ => BindOperandExprCore(node, context),   // operand wrappers (sendingOperand, arithmeticPhraseOperand, …)
     };
+
+    /// <summary>A floating-point literal whose own sign breaks §2023:8.3.3.3.3 SR4 ("neither the significand nor the exponent shall have a
+    /// negative sign" when the digits of the significand are all zero), reported as the literal it is; null for every other operand. A
+    /// sign that a space does not follow is no unary operator (§2023:8.8.1.1) and belongs to the literal, and the grammar reads both as
+    /// <c>addOp unaryExpression</c>.</summary>
+    private BoundExpr? SignedZeroFloatingLiteral(Core.UnaryExpressionContext signed)
+    {
+        if (signed.unaryExpression()?.primaryExpression()?.numericLiteral() is not { } literal
+            || signed.addOp().Stop.StopIndex + 1 != literal.Start.StartIndex) return null;
+        string text = signed.addOp().GetText() + literal.GetText();
+        string canonical = NumericLiteral.Normalize(text, ctx.Data.State.Configuration.DecimalPointIsComma, out _);
+        if (SpecialNamesBinder.FloatingFormIssue(canonical, ctx.Edition.Edition.Year) is not NumericLiteral.FloatingLiteralIssue.ZeroForm) return null;
+        using var at = ctx.Edition.At(signed);
+        return NumericLiteralExpr(text);
+    }
 
     /// <summary>An arithmetic expression that is an operation of its own under ARITHMETIC IS STANDARD, bound under the arithmetic
     /// its own operands put in force and stamped with it (§2002:8.8.1.3; <see cref="BinderContext.OperationArithmetic"/>).</summary>

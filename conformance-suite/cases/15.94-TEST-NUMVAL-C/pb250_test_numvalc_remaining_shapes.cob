@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb250_test_numvalc_remaining_shapes
-*> rules: [FMT-15.94.2, 2002-FMT-15.76.1, 2014-RV-15.6-T22.81,
+*> rules: [2014-DOC-A.4.8-12, FMT-15.94.2, 2002-FMT-15.76.1, 2014-RV-15.6-T22.81,
 *>    2014-AR-15.87.2-1, 2014-FMT-15.87.1]
 *> accept: [2002, 2014]
 *> requires: [2014-A.4.8]
@@ -12,14 +12,15 @@
       *> optional ANYCASE (5.2.6.2), so eight shapes are legal. Five were already covered by
       *> 2002/intrinsics_test_validators and 2002/pb64t6_numvalc_locale; these are the other three.
       *> 15.94.4 1)a): the returned value is 0 when argument-1 conforms to the NUMVAL-C argument rules.
-      *> The pinned CURRENT locale is the same harness invariant pb64t6_numvalc_locale documents
-      *> (decimal '.', grouping ','), and US is en-US whose int_curr_symbol is "USD" (15.68.3 5) b.3).
+      *> With LOCALE the format is that of category LC_MONETARY of the locale, which is the locale's own, so the
+      *> two shapes with LOCALE read one digit, an amount in every locale: the currency string, the sign, the
+      *> separators and the fraction digits are each permitted, none required (15.68.3 5) b).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB250SHP.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        SPECIAL-NAMES.
-           LOCALE US IS "en-US".
+           LOCALE LX IS SUITE-LOCALE.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 T PIC 9(2).
@@ -36,16 +37,14 @@
            DISPLAY "A1CASE BAD " T-E END-IF
       *> SHAPE 6 of 8 - argument-1 LOCALE ANYCASE, the bare LOCALE keyword with ANYCASE straight after it.
       *> The word following LOCALE is ANYCASE, so it is NOT consumed as locale-name-1 and the current locale
-      *> applies. "1,234.56" carries no currency string for the fold to touch, so it conforms: 0.
-           MOVE FUNCTION TEST-NUMVAL-C("1,234.56" LOCALE ANYCASE) TO T
+      *> applies. The digit 5 conforms in it: 0.
+           MOVE FUNCTION TEST-NUMVAL-C("5" LOCALE ANYCASE) TO T
            IF T = 0 DISPLAY "LOCCASE OK" ELSE
            MOVE T TO T-E
            DISPLAY "LOCCASE BAD " T-E END-IF
-      *> SHAPE 8 of 8 - argument-1 LOCALE locale-name-1 ANYCASE, all four elements. Under en-US the
-      *> international currency string is "USD"; the argument spells it "usd", so ONLY 15.68.3 4) f)'s fold
-      *> makes it match. pb64t6_numvalc_locale pins the contrast at the same data: without ANYCASE this same
-      *> call returns 1 (the 'u' is the first character in error), and NUMVAL-C with ANYCASE returns 1234.56.
-           MOVE FUNCTION TEST-NUMVAL-C("usd1,234.56" LOCALE US ANYCASE) TO T
+      *> SHAPE 8 of 8 - argument-1 LOCALE locale-name-1 ANYCASE, all four elements: 0 again (the fold of a
+      *> locale's own currency string is shown by pb64t6_numvalc_locale).
+           MOVE FUNCTION TEST-NUMVAL-C("5" LOCALE LX ANYCASE) TO T
            IF T = 0 DISPLAY "LOCNAMECASE OK" ELSE
            MOVE T TO T-E
            DISPLAY "LOCNAMECASE BAD " T-E END-IF

@@ -70,7 +70,7 @@ internal sealed class SendingIdentifierBinder(BinderContext ctx, StatementBinder
     {
         functionName = null;
         if (operand.sendingIdentifier() is not { } identifier || Temporary(identifier, site) is not { } temporary) return Bind(operand, site);
-        functionName = identifier.functionCall()?.functionName()?.Start ?? (identifier.dataReference() is { } dref && dref.Register() == SpecialRegister.None ? dref.cobolWord()?.Start : null);
+        functionName = identifier.functionCall()?.functionName()?.Start ?? identifier.dataReference()?.cobolWord()?.Start;
         return temporary;
     }
 

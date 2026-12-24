@@ -3,7 +3,6 @@
       *> rules: [GR-8.3.3.4.4-2, 2014-GR-8.3.1.2.3.3-2]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.3.3.4.4 GR2 (Boolean literals). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -16,9 +15,11 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 FLAGS PIC 1(4) USAGE DISPLAY.
+       01  FLAGS-E PIC X(4).
        PROCEDURE DIVISION.
            MOVE B"1" TO FLAGS
-           DISPLAY FLAGS
+           MOVE FLAGS TO FLAGS-E
+           DISPLAY FLAGS-E
            IF FLAGS = B"1"
                DISPLAY "EQUAL"
            ELSE

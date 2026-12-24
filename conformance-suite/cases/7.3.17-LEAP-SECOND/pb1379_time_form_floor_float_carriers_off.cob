@@ -3,14 +3,13 @@
 *> rules: [GR-7.3.17.4-5, 2014-GR-7.3.15.3-5, 2014-AR-15.16.2-2,
 *>    2014-AR-15.50.2-1]
 *> accept: {from: 2014}
-*> requires: [A.4.9, A.4.12]
+*> requires: [A.3-22, A.3-46, A.4.9, A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1379 (rows GR-7.3.17.4-5, and GR-7.3.17.4-4 in the sibling program) - 7.3.17.4 GR5: with
       *>   LEAP-SECOND OFF (the implied default) "a standard numeric time form value shall be greater
       *>   than or equal to zero and less than 86,400".  The formatted-time family screened the LANDED
-      *>   seconds, and the float landing TRUNCATED toward zero first: a COMP-2 / COMP-1 argument of
+      *>   seconds, and the float landing TRUNCATED toward zero first: a FLOAT-LONG / FLOAT-SHORT argument of
       *>   -1.0E-10 became 0 and was formatted as midnight with no condition, while the same value in a
       *>   fixed-point item (and COMBINED-DATETIME's own binary64 body) was refused.  15.3 rule: a value
       *>   outside the form is an incorrect argument and sets EC-ARGUMENT-FUNCTION, which the
@@ -25,11 +24,11 @@
        PROGRAM-ID. PB1379FLO.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 SECS2 COMP-2 VALUE -1.0E-10.
-       01 SECS1 COMP-1 VALUE -1.0E-10.
+       01 SECS2 FLOAT-LONG VALUE -1.0E-10.
+       01 SECS1 FLOAT-SHORT VALUE -1.0E-10.
        01 NS   PIC S9V9(12) VALUE -0.0000000001.
-       01 ZRO  COMP-2 VALUE 0.
-       01 FRC  COMP-2 VALUE 3661.5.
+       01 ZRO  FLOAT-LONG VALUE 0.
+       01 FRC  FLOAT-LONG VALUE 3661.5.
        01 D    PIC 9(7) VALUE 143951.
        01 R    PIC X(40).
        01 N    PIC 9(7)V9(5).

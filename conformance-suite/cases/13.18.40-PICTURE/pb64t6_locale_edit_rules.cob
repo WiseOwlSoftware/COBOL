@@ -7,9 +7,9 @@
 *>    GR-8.2.1-p2, GR-8.2.2-p1, GR-8.2.2-T1, 2014-GR-13.18.40.4-15,
 *>    2014-GR-13.18.40.4-13, 2014-SR-13.18.40.2-33]
 *> accept: {from: 2002}
+*> portable: unverified
 *> requires: [A.4.9]
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB64 T6 — the format-2 editing rules battery (ISO 13.18.40.5 r14/r15, 13.18.40.4 GR16-GR18) under the
       *> NAMED locale en-US (all-ASCII: currency "$", decimal ".", grouping "," by threes, negative convention
@@ -40,6 +40,7 @@
        01 D PIC ZZZZZZ9.99 LOCALE IS US SIZE IS 8.
        01 E PIC $9999999 LOCALE IS US SIZE IS 12.
        01 N PIC S9(7)V99.
+       01  N-E PIC +9999999.99.
        PROCEDURE DIVISION.
        MAIN.
            MOVE 1234.50 TO A
@@ -50,7 +51,8 @@
            IF N = -1234.50
                DISPLAY "DEEDIT OK"
            ELSE
-               DISPLAY "DEEDIT BAD " N
+               MOVE N TO N-E
+               DISPLAY "DEEDIT BAD " N-E
            END-IF
            MOVE ZERO TO B
            DISPLAY "[" B "]"

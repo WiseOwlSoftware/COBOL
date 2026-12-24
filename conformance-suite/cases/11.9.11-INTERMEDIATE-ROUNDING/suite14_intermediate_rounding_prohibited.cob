@@ -3,7 +3,7 @@
       *> rules: [GR-11.9.11.2-3, 2014-GR-11.9.9.2-4, 2014-DOC-A.3-5,
       *>    DOC-A.3-10]
       *> accept: {from: 2014}
-      *> requires: [A.3-3, A.3-10]
+      *> requires: [A.3-3, A.3-10, A.3-46]
       *> source-format: fixed
       *>---
       *> §2014:11.9.9.2 GR4d: "the EC-SIZE-TRUNCATION exception

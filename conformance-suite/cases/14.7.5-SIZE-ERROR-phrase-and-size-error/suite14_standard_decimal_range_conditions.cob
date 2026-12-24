@@ -2,7 +2,7 @@
       *> id: suite14_standard_decimal_range_conditions
       *> rules: [GR-14.7.5-L3.3, 2014-GR-14.7.4-L3.3]
       *> accept: {from: 2014}
-      *> requires: [A.3-3, A.4.12]
+      *> requires: [A.3-3, A.3-46, A.4.12]
       *> source-format: fixed
       *>---
       *> §2014:14.7.4 GRL3.3: "the applicable EC-SIZE exception

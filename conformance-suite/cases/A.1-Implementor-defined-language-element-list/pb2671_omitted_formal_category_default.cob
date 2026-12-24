@@ -3,7 +3,7 @@
       *> rules: [DOC-A.1-116,
       *>    2014-DOC-A.1-105]
       *> accept: [2002, 2014]
-      *> requires: [2002-B.3-5, 2002-B.3-6]
+      *> requires: [2002-B.3-5, 2002-B.3-6, 2014-A.3-16, 2014-A.3-17]
       *> source-format: fixed
       *> portable: unverified
       *>---

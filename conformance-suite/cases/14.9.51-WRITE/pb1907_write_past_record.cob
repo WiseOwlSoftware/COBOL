@@ -4,6 +4,7 @@
       *>    2014-GR-14.9.47.3-13]
       *> accept: [85, 2002, 2014]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> kb/Work PB1907 - ISO 14.9.51.4 GR13 (Annex A.2 item 64): when the
       *> number of bytes to be written to the file is greater than the

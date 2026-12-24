@@ -3,6 +3,7 @@
       *> rules: [GR-14.9.22.4-13, 2014-GR-14.9.21.3-13]
       *> accept: [85, 2002, 2014]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> kb/Work PB1907, docs/CONFORMANCE.md D-INS1. ISO 14.9.22.4 GR13
       *> and Annex A.2 item 21 d): what WiseOwl COBOL does when

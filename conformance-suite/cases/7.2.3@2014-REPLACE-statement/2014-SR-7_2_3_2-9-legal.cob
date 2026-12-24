@@ -3,7 +3,6 @@
       *> rules: [2014-SR-7.2.3.2-9]
       *> accept: [2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:7.2.3.2 SR9 (REPLACE statement). An output test: the
       *> program must translate and run at 2014 and DISPLAY exactly the

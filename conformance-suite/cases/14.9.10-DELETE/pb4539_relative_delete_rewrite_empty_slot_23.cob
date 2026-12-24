@@ -2,8 +2,8 @@
 *> id: pb4539_relative_delete_rewrite_empty_slot_23
 *> rules: [GR-14.9.10.4-4, GR-14.9.35.4-21, 2014-GR-14.9.33.3-20, 2014-GR-14.9.9.3-4]
 *> accept: {from: 2014}
+*> requires: [A.3-31, A.3-32, A.3-35]
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB4539, PB4613. Fails on the fault that record is of: RELATIVE file: DELETE and REWRITE of a deleted or empty slot
 *> return status 00 instead of 23.

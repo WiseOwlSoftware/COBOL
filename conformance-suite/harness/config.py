@@ -3,7 +3,7 @@
 Three records per compiler, each named for the compiler:
 
   adapters/<compiler>.json   HOW the harness drives the compiler: the compile, run and flag-mode command templates,
-                             the edition map, the computer-name the staged source names, how a diagnostic's line is
+                             the edition map, the names of its own that a test's placeholders stand for, how a diagnostic's line is
                              read, how an ASSIGN name reaches a file, any limit on the file names the harness chooses,
                              the exit codes that mean the compiler crashed, and optionally a Python hook that performs
                              an operation itself.
@@ -42,6 +42,7 @@ from types import ModuleType
 from typing import Any, Iterable
 
 import annex_elements  # this directory's: the names of the optional and processor-dependent elements
+import implementor_names  # this directory's: the placeholders an adapter supplies the compiler's names for
 
 #: The four verdicts of §5. NO VERDICT is counted on its own, never folded into PASS or FAIL.
 PASS, FAIL, NOT_APPLICABLE, NO_VERDICT = "PASS", "FAIL", "NOT APPLICABLE", "NO VERDICT"
@@ -60,11 +61,7 @@ BUILTIN_PLACEHOLDERS = frozenset({"source", "program", "work", "std", "source-fo
 ASSIGN_PLACEHOLDERS = frozenset({"name", "path"})
 NAME = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 WORD = re.compile(r"^[A-Z0-9][A-Z0-9_-]*$")
-#: A computer-name an adapter declares (§3.3): a COBOL word of the basic letters, digits and hyphens, at most 30 long,
-#: neither beginning nor ending with a hyphen and holding a letter, the shape every edition gives a system-name before
-#: the implementor's own formation rules restrict it further.
-COMPUTER_NAME = re.compile(r"^(?=.{1,30}$)(?=[A-Za-z0-9-]*[A-Za-z])[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?$")
-ADAPTER_FIELDS = frozenset({"$comment", "compiler", "profile", "editions", "source-formats", "computer-name",
+ADAPTER_FIELDS = frozenset({"$comment", "compiler", "profile", "editions", "source-formats", "implementor-names",
                             "variables", "source-extension", "name-limit", "compile", "run", "flag", "diagnostic",
                             "crash-exit-codes", "environment", "assign", "hook", "compile-server"})
 PROFILE_FIELDS = frozenset({"$comment", "compiler", "editions", "modules", "elements", "constructs", "implementor-defined",
@@ -82,9 +79,9 @@ class Adapter:
     editions: dict[str, str]
     #: `fixed` / `free` -> the compiler's spelling ({source-format}).
     source_formats: dict[str, str]
-    #: the computer-name the compiler accepts in SOURCE-COMPUTER and OBJECT-COMPUTER; the harness writes it over every
-    #: SUITE-COMPUTER of a test's staged source (§3.3; cobol_source.substitute_computer_name).
-    computer_name: str
+    #: placeholder -> the name of that kind the compiler accepts, which the harness writes over the placeholder in a test's
+    #: staged source (§3.3; implementor_names.py); a placeholder absent here makes the tests that write it NOT APPLICABLE.
+    implementor_names: dict[str, str]
     #: defaults of the adapter's own placeholders, each overridable on the command line (`run.py --set NAME=VALUE`).
     variables: dict[str, str]
     source_extension: str
@@ -243,11 +240,10 @@ def load_adapter(path: Path, editions: Iterable[str] | None = None) -> tuple[Ada
     if not _string_map(formats) or set(formats) != {"fixed", "free"}:
         problems.append(f"{name}: source-formats maps both fixed and free to the compiler's spelling")
         formats = {"fixed": "fixed", "free": "free"}
-    computer_name = raw.get("computer-name")
-    if not isinstance(computer_name, str) or not COMPUTER_NAME.match(computer_name):
-        problems.append(f"{name}: computer-name is the computer-name the compiler accepts (a COBOL word of letters, "
-                        f"digits and inner hyphens, at most 30 long, holding a letter), not {computer_name!r}")
-        computer_name = ""
+    names = raw.get("implementor-names", {})
+    if wrong := implementor_names.problems(names):
+        problems += [f"{name}: {w}" for w in wrong]
+        names = {}
     variables = raw.get("variables", {})
     if not _string_map(variables) or not all(NAME.match(k) for k in variables):
         problems.append(f"{name}: variables maps lower-case names to their defaults")
@@ -321,7 +317,7 @@ def load_adapter(path: Path, editions: Iterable[str] | None = None) -> tuple[Ada
     if problems:
         return None, problems
     return Adapter(compiler=raw["compiler"], profile=raw["profile"], editions=dict(eds), source_formats=dict(formats),
-                   computer_name=computer_name, variables=dict(variables), source_extension=extension, name_limit=limit, commands=commands,
+                   implementor_names=dict(names), variables=dict(variables), source_extension=extension, name_limit=limit, commands=commands,
                    diagnostic=diagnostic, crash_exit_codes=frozenset(crash), environment=dict(environment),
                    assign_environment=assign_env, hook=hook, path=path, compile_server=server), []
 

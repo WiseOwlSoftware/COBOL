@@ -5,8 +5,9 @@
 *>    2014-DOC-A.1-39, 2014-DOC-A.1-62, 2014-DOC-A.4.8-1,
 *>    2014-FMT-12.3.6.1, 2014-RV-15.79.3-2]
 *> accept: {from: 2002}
-*> requires: [A.3-25, A.4.9, A.4.12]
+*> requires: [A.3-25, A.3-46, A.4.9, A.4.12]
 *> source-format: free
+*> portable: unverified
 *>---
       *> ISO 15.85.4 rule 2: "If the cultural ordering table is not available on the processor, or the specified
       *> ordering level is not available, or the level number specified by argument-4 is not defined in the

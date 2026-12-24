@@ -3,6 +3,7 @@
       *> rules: [2002-GR-14.5.12.1.5-T14.8, 2014-GR-13.18.5.3-4,
       *>    2014-GR-14.6.12.1.5-T14.9]
       *> accept: [2002, 2014]
+      *> requires: [2014-A.3-40]
       *> source-format: fixed
       *>---
       *> FREE releases the storage P addresses (§2002:14.8.14.3 GR1a), so

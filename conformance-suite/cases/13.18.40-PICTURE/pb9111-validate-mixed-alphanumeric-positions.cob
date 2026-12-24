@@ -4,7 +4,7 @@
 *>    GR-13.18.17.4-1, 2014-GR-13.18.40.3-14, 2014-GR-14.9.46.3-6,
 *>    2002-GR-13.16.38.3-14]
 *> accept: {from: 2002}
-*> requires: [A.4.14]
+*> requires: [A.3-46, A.4.14]
 *> source-format: free
 *>---
 *> kb/Work PB9111 - an alphanumeric picture that mixes 'A' or '9' with other

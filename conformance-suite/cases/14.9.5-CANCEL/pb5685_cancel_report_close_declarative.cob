@@ -2,7 +2,7 @@
       *> id: pb5685_cancel_report_close_declarative
       *> rules: [GR-14.9.5.4-9]
       *> accept: [2002, 2023]
-      *> requires: [A.4.7, A.4.11]
+      *> requires: [A.3-46, A.4.7, A.4.11]
       *> source-format: fixed
       *>---
       *> kb/Work PB5685 (review R1-1) - §2023:14.9.5.4 GR9 (§2002:14.8.5.3 GR9):

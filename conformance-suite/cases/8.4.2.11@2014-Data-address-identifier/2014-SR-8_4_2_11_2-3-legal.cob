@@ -3,7 +3,6 @@
       *> rules: [2014-SR-8.4.2.11.2-3]
       *> accept: [2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:8.4.2.11.2 SR3 (Data-address-identifier). An output test:
       *> the program must translate and run at 2014 and DISPLAY exactly

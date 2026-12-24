@@ -1,12 +1,14 @@
       *>--- conformance-case
       *> id: SR-11_3_3-4
-      *> rules: [SR-11.3.3-4]
-      *> accept: {from: 2023}
+      *> rules: [SR-11.3.3-4, 2014-SR-11.3.2-4, 2002-SR-11.2.2-4]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2023:11.3.3 SR4 (CLASS-ID paragraph). An output test: the
-      *> program must translate and run at 2023 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
+      *> program must translate and run and DISPLAY exactly the
+      *> lines its .out holds, the outcome the rule requires. §2014:11.3.2
+      *> SR4 and §2002:11.2.2 SR4 say the same: DOG inherits from ANIMAL,
+      *> and ANIMAL from BASE alone, never from DOG. Placed
       *> from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.

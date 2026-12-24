@@ -3,6 +3,7 @@
       *> rules: [SR-12.3.7.3-3, 2014-SR-12.3.6.2-3]
       *> flag: {kind: syntax, at: {from: 2014}}
       *> control: suite14_special_names_of_an_interface
+      *> requires: [A.3-25]
       *> source-format: fixed
       *>---
       *> §2014:12.3.6.2 SR3: "In an interface definition, the ALPHABET
@@ -17,7 +18,7 @@
        SPECIAL-NAMES.
            CURRENCY SIGN IS "EU" WITH PICTURE SYMBOL "U"
            DECIMAL-POINT IS COMMA
-<<         ORDER TABLE OT IS "ISO14651_2010_TABLE1".
+<<         ORDER TABLE OT IS SUITE-ORDER-TABLE.
        PROCEDURE DIVISION.
        IDENTIFICATION DIVISION.
        METHOD-ID. SHOW-IT.

@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/UseStatementBinder.cs#DeclBindUse; src/WiseOwl.Cobol.Compiler/Oo/OoNameResolution.cs#Resolve",
  "test-ref": "conformance:cases/14.8.45@2002-USE-STATEMENT/g2use01-eo-interface-in-repository; conformance:cases/14.8.45@2002-USE-STATEMENT/g2use02-eo-interface-not-in-repository; conformance:cases/14.9.49-USE/pb365_use_eo_interface_two_pass",
- "notes": "§2014:14.9.45.2 SR17. An interface in REPOSITORY accepted; one absent refused COBOL0859 at 2014 (rerun). Widen g2use01 and g2use02 to 2014."
+ "notes": "§2014:14.9.45.2 SR17. An interface in REPOSITORY accepted; one absent refused COBOL0859 at 2014 (rerun)."
 }

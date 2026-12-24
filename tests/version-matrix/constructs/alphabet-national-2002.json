@@ -4,6 +4,7 @@
  "display": "the ALPHABET UCS-4/UTF-8/UTF-16 phrase (FOR NATIONAL)",
  "diagnosticCode": "COBOL0900",
  "citation": "ISO §2023:12.3.7.2 alphabet-name-clause (the FOR NATIONAL branch); §2023:8.9 context-sensitive words UCS-4/UTF-8/UTF-16; §2023:12.3.7.4 GR7",
+ "citation2002": "ISO §2002:12.2.6.1; §2002:8.9; §2002:12.2.6.3",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

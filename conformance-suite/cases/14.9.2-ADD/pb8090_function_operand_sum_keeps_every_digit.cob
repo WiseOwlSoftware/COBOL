@@ -26,7 +26,8 @@
       *> MAX    the value of MAX is the content of its FLOAT-LONG
       *>        argument, 10. The operand of the ADD is the function
       *>        and no FLOAT-LONG item: 10**30 + 1 + 10.
-      *> ROOT   SQRT (16) is 4: 10**30 + 1 + 4.
+      *> ROOT   SQRT (16) is 4: 10**30 + 1 + 4, ROUNDED because native
+      *>        arithmetic may return an approximation of the root.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB8090C.
        DATA DIVISION.
@@ -49,6 +50,6 @@
            MOVE X TO E DISPLAY "MORE  " E
            ADD FUNCTION MAX (L 5) Y GIVING X
            MOVE X TO E DISPLAY "MAX   " E
-           ADD FUNCTION SQRT (16) Y GIVING X
+           ADD FUNCTION SQRT (16) Y GIVING X ROUNDED
            MOVE X TO E DISPLAY "ROOT  " E
            STOP RUN.

@@ -2,7 +2,7 @@
       *> id: pb7768_standard_compare_table_of_2023
       *> rules: [AR-15.85.3-5, RV-15.85.4-5]
       *> accept: {from: 2023}
-      *> requires: [A.3-25]
+      *> requires: [A.3-25, A.4.9]
       *> source-format: fixed
       *> portable: unverified
       *>---

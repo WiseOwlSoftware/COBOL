@@ -5,7 +5,6 @@
 *>    2014-GR-14.9.7.3-3, 2014-SR-14.9.7.2-2, 2014-GR-14.9.7-p1]
 *> accept: [2002, 2014]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:8.7.2 / §2023:8.8.2 / §2023:14.9.8 Format 2 — COBOL-2002 BOOLEAN OPERATORS B-AND / B-OR / B-XOR / B-NOT.
       *> The operators combine boolean ('0'/'1') values positionwise (rule 9 right-zero-extension, rule 10
@@ -24,23 +23,30 @@
        01 R       PIC 1(4).
        01 F       PIC 1 VALUE B"1".
        01 G       PIC 1 VALUE B"0".
+       01  R-E PIC X(4).
        PROCEDURE DIVISION.
        MAIN.
       *> COMPUTE Format 2 — the four operators against the Table A.2 oracle.
            COMPUTE R = A B-AND B.
-           DISPLAY "AND=" R.
+           MOVE R TO R-E
+           DISPLAY "AND=" R-E.
            COMPUTE R = A B-OR B.
-           DISPLAY "OR=" R.
+           MOVE R TO R-E
+           DISPLAY "OR=" R-E.
            COMPUTE R = A B-XOR B.
-           DISPLAY "XOR=" R.
+           MOVE R TO R-E
+           DISPLAY "XOR=" R-E.
            COMPUTE R = B-NOT A.
-           DISPLAY "NOT=" R.
+           MOVE R TO R-E
+           DISPLAY "NOT=" R-E.
       *> Nesting + precedence via parentheses: (1100 B-AND 0101)=0100, B-OR 0010 = 0110.
            COMPUTE R = (A B-AND B) B-OR B"0010".
-           DISPLAY "NEST=" R.
+           MOVE R TO R-E
+           DISPLAY "NEST=" R-E.
       *> A figurative ALL B"1" operand materializes to the operand width (§2023:8.3.3.6.4 GR2): 1100 B-AND 1111 = 1100.
            COMPUTE R = A B-AND ALL B"1".
-           DISPLAY "ALL=" R.
+           MOVE R TO R-E
+           DISPLAY "ALL=" R-E.
       *> The boolean RELATION (equality-only, §2023:8.8.4.2.2): a boolean expression compared to a boolean literal.
            IF A B-AND B = B"0100"
                DISPLAY "REL-EQ=YES"

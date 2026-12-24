@@ -1,1 +1,1 @@
-{"verdict": "NOT APPLICABLE"}
+{"verdict": "FAIL", "bucket": "compile: RECORD description missing or invalid", "cause": "gnucobol-nonconformance", "citation": "§2002:13.16.41.2 SR1"}

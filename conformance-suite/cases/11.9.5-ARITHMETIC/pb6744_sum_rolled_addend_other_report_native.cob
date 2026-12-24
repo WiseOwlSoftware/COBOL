@@ -4,6 +4,7 @@
       *> accept: [2002, 2014]
       *> requires: [2002-B.3-5, 2014-A.3-16, 2014-A.4.2, 2014-A.4.10]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> kb/Work PB6744 - a SUM clause whose addend is a SOURCE entry of
       *> ANOTHER report description (§2023:13.18.54.3 SR4g), one with no

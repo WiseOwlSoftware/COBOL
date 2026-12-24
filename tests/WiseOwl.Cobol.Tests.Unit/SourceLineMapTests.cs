@@ -240,7 +240,7 @@ public sealed class SourceLineMapTests : IDisposable
     // ── the cursor + the prefix ───────────────────────────────────────────────────────────────────────────
 
     [Fact]
-    public void EditionContext_StampsTheCursorThroughTheMap_AndBareWithoutOne()
+    public void EditionContext_StampsTheCursorThroughTheMap_AndTheStartOfTheTextWithoutOne()
     {
         var ed = new EditionContext(2023)
         {
@@ -248,7 +248,7 @@ public sealed class SourceLineMapTests : IDisposable
             LineMap = new SourceLineMap([new(new SourceOrigin("main.cob", 1)), new(new SourceOrigin("main.cob", 2)), new(new SourceOrigin("lib.cpy", 7)), new(new SourceOrigin("main.cob", 4))]),
         };
         ed.Error("COBOL9999", "bare");
-        Assert.Equal("error COBOL9999: bare", ed.Diagnostics[^1]);
+        Assert.Equal("main.cob(1,1): error COBOL9999: bare", ed.Diagnostics[^1]);
         using (ed.At(3, 11))
         {
             ed.Error("COBOL9999", "in the copybook");
@@ -262,7 +262,7 @@ public sealed class SourceLineMapTests : IDisposable
             Assert.StartsWith("lib.cpy(7,12): ", ed.Diagnostics[^1]);
         }
         ed.Error("COBOL9999", "cleared");
-        Assert.Equal("error COBOL9999: cleared", ed.Diagnostics[^1]);
+        Assert.Equal("main.cob(1,1): error COBOL9999: cleared", ed.Diagnostics[^1]);
         // an UNSET captured cursor keeps the current position — never "line 0"
         using (ed.At(2, 3))
         using (ed.At(default(DiagnosticCursor)))

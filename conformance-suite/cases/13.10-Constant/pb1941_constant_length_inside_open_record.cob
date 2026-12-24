@@ -3,7 +3,6 @@
 *> rules: [SR-13.10.3-4, 2014-SR-13.10.2-4]
 *> accept: [2002, 2014]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1941 - a constant's LENGTH OF / BYTE-LENGTH OF operand may stand LATER inside the very record
       *> whose description demands the constant (ISO 13.10, 2002). 13.10.3 SR4 ("The length of data-name-1 or
@@ -36,10 +35,24 @@
        01 K CONSTANT AS LENGTH OF W OF G.
        01 KG CONSTANT AS LENGTH OF G.
        01 KT CONSTANT AS BYTE-LENGTH OF TE (2).
+       01  FN-LENGTH-E1 PIC ZZZZZZZZ9.
+       01  FN-LENGTH-E2 PIC ZZZZZZZZ9.
+       01  FN-LENGTH-E3 PIC ZZZZZZZZ9.
+       01  FN-LENGTH-E4 PIC ZZZZZZZZ9.
+       01  K-E PIC X.
+       01  KG-E PIC X(2).
+       01  KT-E PIC X.
        PROCEDURE DIVISION.
-           DISPLAY "K=" K " KG=" KG " KT=" KT
-               " A=" FUNCTION LENGTH(A) " B=" FUNCTION LENGTH(B)
-               " C=" FUNCTION LENGTH(C) " R=" FUNCTION LENGTH(R)
+           MOVE FUNCTION LENGTH (A) TO FN-LENGTH-E1
+           MOVE FUNCTION LENGTH (B) TO FN-LENGTH-E2
+           MOVE FUNCTION LENGTH (C) TO FN-LENGTH-E3
+           MOVE FUNCTION LENGTH (R) TO FN-LENGTH-E4
+           MOVE K TO K-E
+           MOVE KG TO KG-E
+           MOVE KT TO KT-E
+           DISPLAY "K=" K-E " KG=" KG-E " KT=" KT-E
+               " A=" FN-LENGTH-E1 " B=" FN-LENGTH-E2
+               " C=" FN-LENGTH-E3 " R=" FN-LENGTH-E4
            MOVE "X" TO TE (3)
            DISPLAY G "|" W OF H "|" F
            IF W-SEVEN

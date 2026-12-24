@@ -2,8 +2,9 @@
 *> id: pb1537_figurative_literal_clauses
 *> rules: [DOC-A.1-42, DOC-A.1-181, 2014-DOC-A.1-161]
 *> accept: [2002, 2014]
-*> requires: [2002-B.3-8, 2014-A.3-19, 2014-A.4.8, 2014-A.4.11]
+*> requires: [2002-B.3-8, 2014-A.3-19, 2014-A.3-40, 2014-A.4.8, 2014-A.4.11]
 *> source-format: free
+*> portable: unverified
 *>---
       *> kb/Work PB1537 - ISO 12.3.7.3 SR11 bars ONE kind of figurative constant from literal-4 and literal-9:
       *> "Literal-1, literal-2, literal-3, literal-4, literal-5, literal-6, and literal-9 shall specify neither a

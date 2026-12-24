@@ -5,6 +5,8 @@
  "display": "the REPOSITORY paragraph",
  "diagnosticCode": "COBOL0900",
  "citation": "§2023:12.3.8 (REPOSITORY paragraph); §1985:IV.6.2.3.1 (the three configuration paragraphs)",
+ "rule1985": "§1985:IV.6.2.3.1 (the three configuration paragraphs)",
+ "citation2002": "§2002:12.2.7",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

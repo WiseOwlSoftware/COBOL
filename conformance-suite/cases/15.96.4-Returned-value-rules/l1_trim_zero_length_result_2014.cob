@@ -4,7 +4,6 @@
 *> accept: [2014]
 *> requires: [2014-A.4.4]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:15.96.4 RV4 — TRIM's ZERO-LENGTH RETURN AT THE 2014 EDITION, where TRIM takes argument-1 and the
       *> LEADING/TRAILING phrase only. r4 word for word: "If argument-1 contains only characters that are
@@ -42,18 +41,24 @@
        01 Q-D  PIC X DYNAMIC LENGTH LIMIT IS 10.
        01 Q-M  PIC X(6) VALUE "  AB  ".
        01 Q-N  PIC 9(2).
+       01  Q-N-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN.
            MOVE FUNCTION LENGTH(FUNCTION TRIM(Q-SP)) TO Q-N.
-           DISPLAY "ALLSP=" Q-N.
+           MOVE Q-N TO Q-N-E
+           DISPLAY "ALLSP=" Q-N-E.
            MOVE FUNCTION LENGTH(FUNCTION TRIM(Q-SP LEADING)) TO Q-N.
-           DISPLAY "LEAD=" Q-N.
+           MOVE Q-N TO Q-N-E
+           DISPLAY "LEAD=" Q-N-E.
            MOVE FUNCTION LENGTH(FUNCTION TRIM(Q-SP TRAILING)) TO Q-N.
-           DISPLAY "TRAIL=" Q-N.
+           MOVE Q-N TO Q-N-E
+           DISPLAY "TRAIL=" Q-N-E.
            MOVE "" TO Q-D.
            MOVE FUNCTION LENGTH(FUNCTION TRIM(Q-D)) TO Q-N.
-           DISPLAY "ZEROL=" Q-N.
+           MOVE Q-N TO Q-N-E
+           DISPLAY "ZEROL=" Q-N-E.
            MOVE FUNCTION LENGTH(FUNCTION TRIM(Q-M)) TO Q-N.
-           DISPLAY "CTRL=" Q-N.
+           MOVE Q-N TO Q-N-E
+           DISPLAY "CTRL=" Q-N-E.
            STOP RUN.
        END PROGRAM L1TRIMR414.

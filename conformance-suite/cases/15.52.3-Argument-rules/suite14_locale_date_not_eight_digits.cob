@@ -2,7 +2,7 @@
       *> id: suite14_locale_date_not_eight_digits
       *> rules: [2002-AR-15.41.2-2, 2014-AR-15.48.2-2, AR-15.52.3-2]
       *> accept: {from: 2002}
-      *> requires: [A.4.9, A.4.12]
+      *> requires: [A.3-46, A.4.9, A.4.12]
       *> source-format: fixed
       *>---
       *> §2014:15.48.2 AR2: "The content of argument-1 shall be a date

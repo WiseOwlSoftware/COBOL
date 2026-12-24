@@ -5,6 +5,8 @@
  "display": "the VALUES spelling of the VALUE clause (report group description)",
  "diagnosticCode": "COBOL0900",
  "citation": "§1985:XIII.3.22.1, §1985:XIII.3.22.2; ISO/IEC 1989:2002 13.16.61.1 Format 4, 13.16.61.2 SR7; ISO §2023:13.18.63.2 Format 4, §2023:13.18.63.3 SR17 (2023 text)",
+ "rule1985": "§1985:XIII.3.22.1, §1985:XIII.3.22.2",
+ "citation2002": "§2002:13.16.61.1; §2002:13.16.61.2",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

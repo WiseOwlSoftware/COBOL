@@ -3,7 +3,7 @@
 *> rules: [GR-8.5.1.9.6-2, GR-14.9.39.4-38, DOC-A.1-60, DOC-A.1-62,
 *>    GR-8.5.1.10.1-p2]
 *> accept: {from: 2023}
-*> requires: [A.4.5]
+*> requires: [A.3-46, A.4.5]
 *> source-format: free
 *>---
       *> The MAXIMUM SIZE of a dynamic-length elementary item written with NO LIMIT phrase (ISO 8.5.1.10.1 -

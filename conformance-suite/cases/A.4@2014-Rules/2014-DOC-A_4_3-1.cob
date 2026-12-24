@@ -4,7 +4,6 @@
       *> accept: [2014]
       *> requires: [2014-A.3-19, 2014-A.4.3, 2014-A.4.6, 2014-A.4.8, 2014-A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:A.4.3 item 1 (?). An output test: the program must
       *> translate and run at 2014 and DISPLAY exactly the lines its

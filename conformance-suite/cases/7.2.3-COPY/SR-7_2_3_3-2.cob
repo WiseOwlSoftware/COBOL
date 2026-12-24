@@ -4,7 +4,6 @@
       *> accept: {from: 2014}
       *> files: [CPYA.cpy, CPYB.cpy]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:7.2.3.3 SR2 (COPY statement). An output test: the program
       *> must translate and run at 2023 and DISPLAY exactly the lines
@@ -17,7 +16,9 @@
 000400 WORKING-STORAGE SECTION.
 000500 COPY CPYA.
 000600 01 WS-B PIC X(3) VALUE "ABC". COPY CPYB.
+       01  WS-C-E PIC X.
 000700 PROCEDURE DIVISION.
 000800     DISPLAY WS-A
-000900     DISPLAY WS-B WS-C
+           MOVE WS-C TO WS-C-E
+000900     DISPLAY WS-B WS-C-E
 001000     STOP RUN.

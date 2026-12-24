@@ -2,6 +2,7 @@
       *> id: GR-7_1-T2_14
       *> rules: [GR-7.1-T2.14]
       *> accept: {from: 2023}
+      *> requires: [A.3-46]
       *> source-format: fixed
       *>---
       *> §2023:7.1 table: PROPAGATE acts in the compilation stage; an

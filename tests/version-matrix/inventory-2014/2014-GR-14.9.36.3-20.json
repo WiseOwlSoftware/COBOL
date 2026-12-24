@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#SortBindTable; src/WiseOwl.Cobol.Runtime/Values/Tables/CobolTable.cs#SortInPlace",
  "test-ref": "conformance:cases/14.8.36@2002-SORT-STATEMENT/2002-GR-14_8_36_3-19; conformance:cases/14.9.40-SORT/w70c_pb1174_table_sort_odo_count; conformance:cases/14.9.40-SORT/w70c_pb1174_table_sort_dynamic_capacity; conformance:cases/14.9.40-SORT/sort_table_format2",
- "notes": "Fixed, DEPENDING ON and dynamic-capacity tables: sorting the physical extent instead of the current count changes the odo_count and dynamic_capacity outputs. Widen to 2014: 2002-GR-14_8_36_3-19, w70c_pb1174_table_sort_odo_count, w70c_pb1174_table_sort_dynamic_capacity."
+ "notes": "Fixed, DEPENDING ON and dynamic-capacity tables: sorting the physical extent instead of the current count changes the odo_count and dynamic_capacity outputs."
 }

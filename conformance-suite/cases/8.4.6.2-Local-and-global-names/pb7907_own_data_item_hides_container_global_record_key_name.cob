@@ -4,6 +4,7 @@
       *> flag: {kind: syntax, at: {from: 2002}, why: "which
       *>     declaration a name refers to is read in the text"}
       *> control: pb7907_record_key_name_beside_other_own_item
+      *> requires: [A.3-40]
       *> source-format: fixed
       *>---
       *> kb/Work PB7907 - a record-key-name is one of the names of

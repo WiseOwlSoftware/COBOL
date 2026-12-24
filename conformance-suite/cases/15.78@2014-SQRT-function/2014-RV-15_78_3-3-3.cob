@@ -2,9 +2,8 @@
       *> id: 2014-RV-15_78_3-3-3
       *> rules: [2014-RV-15.78.3-3]
       *> accept: [2014]
-      *> requires: [2014-A.3-3, 2014-A.3-5, 2014-A.4.11]
+      *> requires: [2014-A.3-3, 2014-A.3-5, 2014-A.3-40, 2014-A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:15.78.3 RV3 (SQRT function). An output test: the program
       *> must translate and run at 2014 and DISPLAY exactly the lines

@@ -5,6 +5,7 @@
 *>    2014-SR-14.9.22.2-8]
 *> accept: [2002, 2014]
 *> source-format: free
+*> portable: unverified
 *>---
       *> ISO 1989:2023 §2023:14.9.23 — the INVOKE method SELECTOR in every class the standard admits (kb/Work PB1136).
       *>   SR2: "Literal-1 shall be of class alphanumeric or national and shall not be a zero-length literal."

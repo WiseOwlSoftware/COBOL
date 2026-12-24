@@ -2,7 +2,7 @@
 *> id: l1_sdidi_pow_zero_exponent
 *> rules: [GR-8.8.1.5.4-1, GR-8.8.1.5.4-4, GR-14.7.5-1, GR-14.7.5-L3.1]
 *> accept: {from: 2023}
-*> requires: [A.3-3, A.4.12]
+*> requires: [A.3-3, A.3-46, A.4.12]
 *> source-format: free
 *>---
       *> ISO §2023:8.8.1.5.4 1 and §2023:8.8.1.5.4 4 — exponentiation at a ZERO exponent under STANDARD-DECIMAL.

@@ -5,9 +5,9 @@
 *>    2014-GR-14.9.26.3-21, 2014-GR-14.9.26.3-23, 2014-GR-14.9.26.3-19,
 *>    2014-FMT-14.9.26.1]
 *> accept: [2002, 2014]
+*> portable: unverified
 *> requires: [2002-B.3-24, 2002-B.3-28, 2014-A.4.6]
 *> source-format: free
-*> portable: unverified
 *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB316OPNGRP.

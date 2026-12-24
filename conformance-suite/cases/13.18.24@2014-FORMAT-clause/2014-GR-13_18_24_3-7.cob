@@ -2,9 +2,8 @@
       *> id: 2014-GR-13_18_24_3-7
       *> rules: [2014-GR-13.18.24.3-7]
       *> accept: [2014]
-      *> requires: [2014-A.4.7]
+      *> requires: [2014-A.3-17, 2014-A.4.7]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:13.18.24.3 GR7 (FORMAT clause). An output test: the
       *> program must translate and run at 2014 and DISPLAY exactly the
@@ -30,14 +29,14 @@
        01  F-REC.
            05 F-TEXT  PIC X(3).
            05 F-BIN   PIC S9(4) COMP.
-           05 F-PACK  PIC S9(5)V99 COMP-3.
+           05 F-PACK  PIC S9(5)V99 PACKED-DECIMAL.
            05 F-BITS  PIC 1(8) USAGE BIT.
        FD  G RECORD VARYING FROM 1 TO 80 CHARACTERS
            DEPENDING ON WS-LEN.
        01  G-REC.
            05 G-TEXT  PIC X(3).
            05 G-BIN   PIC S9(4) COMP.
-           05 G-PACK  PIC S9(5)V99 COMP-3.
+           05 G-PACK  PIC S9(5)V99 PACKED-DECIMAL.
            05 G-BITS  PIC 1(8) USAGE BIT.
        FD  H RECORD VARYING FROM 1 TO 80 CHARACTERS
            FORMAT NUMERIC DATA.

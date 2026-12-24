@@ -961,6 +961,8 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
                     if (ReferenceEquals(m.Binding!.Formals[i], f)) return i;
                 throw new InvalidOperationException($"OO method: '{f.Item.CobolName}' is no formal of '{m.Name}'");
             }
+            // A trailing parameter is found by its name: which of the others follow it depends on the method.
+            EmitExpr Trailing(string name) => Parameter(OoSignatureNodes.TrailingIndex(parameters, name));
             EmitExpr Carrier(OoFormal f) => Parameter(3 * FormalIndex(f));
             EmitExpr Area(OoFormal f) => Parameter(3 * FormalIndex(f) + 1);
             EmitExpr Omitted(OoFormal f) => Parameter(3 * FormalIndex(f) + 2);
@@ -978,7 +980,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
             var methodName = b.Constant(Str, m.Name);
             var className = b.Constant(Str, m.Owner.Name);
             // GR7b's other half first: the method the object's class binds is this one, or no method is found (§2023:9.3.6 6)).
-            if (superTarget is null) body.AddRange(Matched(b, m, () => Parameter(parameters.Length - 1)));
+            if (superTarget is null) body.AddRange(Matched(b, m, () => Trailing(OoSignatureNodes.InvocationParam)));
             // §2023:14.9.23.4 GR7b: "If the method is not found or the resources necessary to execute the
             // method are not available, the EC-OO-METHOD exception condition is set to exist, the method invocation is not
             // successful" — the resource is the stack the activation needs (ActivationStack), asked first, as GR7 b)
@@ -1125,7 +1127,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
                     // An ANY LENGTH RETURNING item starts as n repetitions of its picture symbol, n being the activator's
                     // receiver length (§2023:13.18.2.4 GR1b) — OoSignatureNodes's trailing parameter.
                     activation.Add(RootLocal(b, ownStorage, b.New(RuntimeRefs.String.New_Char_Int32, b.Constant(new PrimitiveType(Primitive.Char), ActivatedFormalEmitter.AnyLengthFillChar(anyPic)),
-                            Parameter(parameterLocals.Length - 1)),
+                            Trailing(RetLenParam)),
                         $"LINKAGE {root.CobolName} (ANY LENGTH RETURNING — n is the activator's, §2023:13.18.2.4 GR1 b))"));
                 else if (formal is null)
                     activation.Add(RootLocal(b, ownStorage, init, $"LINKAGE {root.CobolName} (§2023:14.2.3 GR6)"));
@@ -1310,7 +1312,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
             {
                 var result = MethodBoundaryValue(fields, r, "OO method RETURNING delivery");
                 var projected = OoSignatureNodes.ReturnProjection(m);
-                activation.AddRange(U.Call.DeliveredCount(r));
+                activation.AddRange(U.Call.AnswerLength(r, () => Trailing(OoSignatureNodes.ResultLengthParam)));
                 activation.Add(b.Commented(b.Return(EmitTypeText.Same(projected, OoSignatureNodes.CrossingType(r)) ? result : b.Convert(result, projected, ConversionKind.Reference)),
                     "the invocation result (§2023:14.9.23.4 GR8)"));
             }

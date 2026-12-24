@@ -4,7 +4,6 @@
 *> accept: {from: 2014}
 *> requires: [A.4.5]
 *> source-format: free
-*> portable: unverified
 *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB7722OK.

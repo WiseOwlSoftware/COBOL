@@ -3,7 +3,7 @@
 *> rules: [SR-14.9.23.3-1, SR-8.4.3.7.3-2, GR-14.9.23.4-5, 2002-SR-8.4.2.7.2-2,
 *>    2014-SR-8.4.2.7.2-2, 2014-GR-14.9.22.3-5]
 *> accept: [2002, 2014]
-*> requires: [2014-A.4.11]
+*> requires: [2014-A.3-40, 2014-A.4.11]
 *> source-format: free
 *>---
       *> ISO 1989:2023 §2023:14.9.23 — the predefined NULL as INVOKE's identifier-1 (kb/Work PB1136).

@@ -4,7 +4,6 @@
 *> accept: [2014]
 *> requires: [2014-A.3-10, 2014-A.3-11, 2014-A.3-16]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:8.5.2.12 GR2 (kb/Work R43 / PB579, the LIVE part of GR-8.5.2.12-2): an elementary data item
       *> described with one of the usages "binary-char, binary-short, binary-long, binary-double, float-short,
@@ -34,6 +33,8 @@
        01 WS-SUM PIC 9(3) VALUE 0.
        01 WS-MAX PIC 9(3).
        01 WS-FLAGS PIC X(9) VALUE SPACES.
+       01  WS-SUM-E PIC ZZ9.
+       01  WS-MAX-E PIC ZZ9.
        PROCEDURE DIVISION.
            ADD BC BS BL BD FS FL FE F32 F64 TO WS-SUM.
            IF BC  IS NUMERIC MOVE "Y" TO WS-FLAGS(1:1) END-IF.
@@ -46,5 +47,7 @@
            IF F32 IS NUMERIC MOVE "Y" TO WS-FLAGS(8:1) END-IF.
            IF F64 IS NUMERIC MOVE "Y" TO WS-FLAGS(9:1) END-IF.
            COMPUTE WS-MAX = FUNCTION MAX(BC BS BL BD FS FL FE F32 F64).
-           DISPLAY "SUM=" WS-SUM " NUMERIC=" WS-FLAGS " MAX=" WS-MAX.
+           MOVE WS-SUM TO WS-SUM-E
+           MOVE WS-MAX TO WS-MAX-E
+           DISPLAY "SUM=" WS-SUM-E " NUMERIC=" WS-FLAGS " MAX=" WS-MAX-E.
            STOP RUN.

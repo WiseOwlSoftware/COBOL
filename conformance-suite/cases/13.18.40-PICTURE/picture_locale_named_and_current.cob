@@ -2,9 +2,9 @@
 *> id: picture_locale_named_and_current
 *> rules: [GR-13.18.40.5-11, 2002-GR-13.16.38.4-11, 2014-GR-13.18.40.4-11]
 *> accept: {from: 2002}
+*> portable: unverified
 *> requires: [A.4.9]
 *> source-format: free
-*> portable: unverified
 *>---
 *> A picture with locale-name-1 is edited by that locale whatever is current; one without a name follows the current
 *> locale at the time of the edit, so only F changes after SET LOCALE.

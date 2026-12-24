@@ -6,7 +6,6 @@
       *> accept: {from: 2002}
       *> requires: [A.4.14]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB7890.
       *> §2023:13.16.3 SR14 admits CLASS, INVALID and the other

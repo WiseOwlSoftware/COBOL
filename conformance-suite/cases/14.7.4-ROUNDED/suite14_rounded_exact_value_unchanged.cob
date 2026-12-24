@@ -3,6 +3,7 @@
       *> rules: [GR-14.7.4.3-3, GR-14.7.4.3-8, GR-14.7.4.3-9,
       *>    2014-GR-14.7.3.2-3, 2014-GR-14.7.3.2-8, 2014-GR-14.7.3.2-9]
       *> accept: {from: 2014}
+      *> requires: [A.3-14]
       *> source-format: fixed
       *>---
       *> §2014:14.7.3.2 GR3: "the arithmetic value cannot be exactly

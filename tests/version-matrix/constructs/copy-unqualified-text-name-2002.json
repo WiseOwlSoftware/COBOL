@@ -4,6 +4,8 @@
  "display": "a COPY statement with an unqualified text-name while more than one COBOL library is available",
  "diagnosticCode": "COBOL0900",
  "citation": "§2002:7.1.2.3 GR3; §1985:XII.2.3 SR1",
+ "rule1985": "§1985:XII.2.3 SR1",
+ "citation2002": "§2002:7.1.2.3 GR3",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#ValidateImplements; src/WiseOwl.Cobol.Compiler/Oo/ObjectReferenceFacts.cs#ImplementsClosure",
  "test-ref": "conformance:cases/11.4-FACTORY/oo_implements_repeated; conformance:cases/11.4-FACTORY/GR-11_4_4-1",
- "notes": "§2014:11.4.3 GR1. Arm: the named interfaces are implemented by the factory object (oo_implements_repeated: SET S TO the class and INVOKE runs the factory method; GR-11_4_4-1). Widen to 2014: both."
+ "notes": "§2014:11.4.3 GR1. Arm: the named interfaces are implemented by the factory object (oo_implements_repeated: SET S TO the class and INVOKE runs the factory method; GR-11_4_4-1)."
 }

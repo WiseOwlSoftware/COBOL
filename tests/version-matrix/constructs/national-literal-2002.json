@@ -5,6 +5,8 @@
  "display": "the national literal N\"...\"",
  "diagnosticCode": "COBOL0900",
  "citation": "ISO §2023:8.3.3.5 (National literals); §2023:8.3.3.5.1; §1985:IV.4.2.2.2 (a COBOL-85 literal is nonnumeric or numeric)",
+ "rule1985": "§1985:IV.4.2.2.2 (a COBOL-85 literal is nonnumeric or numeric)",
+ "citation2002": "ISO §2002:8.3.1.2.4",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

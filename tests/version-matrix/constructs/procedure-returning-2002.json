@@ -4,6 +4,7 @@
  "display": "PROCEDURE DIVISION RETURNING",
  "diagnosticCode": "COBOL0900",
  "citation": "§2002:14.1.1; §2002:14.1.2 SR4; §2002:F.1 item 6; §2014:14.2.1; §2014:14.2.2 SR4; §2023:14.2.1; §2023:14.2.2 SR4",
+ "citation2002": "§2002:14.1.1; §2002:14.1.2 SR4; §2002:F.1 item 6",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

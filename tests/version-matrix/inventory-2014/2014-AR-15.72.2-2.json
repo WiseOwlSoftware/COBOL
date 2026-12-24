@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#CobolIntrinsics.RemZeroDivisor; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#CobolIntrinsics.RemScaled; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.RealArgs.cs#RemReal",
  "test-ref": "conformance:cases/15.64@2002-REM-FUNCTION/2002-AR-15_64_2-2; conformance:cases/15.64.3-Argument-rules/l1_mod_rem_zero_divisor",
- "notes": "§2014:15.72.2 AR2: a zero argument-2 raises EC-ARGUMENT-FUNCTION on the fixed, float and standard-decimal carriers; the declarative lines would vanish if it did not. PASS at 2014; widen."
+ "notes": "§2014:15.72.2 AR2: a zero argument-2 raises EC-ARGUMENT-FUNCTION on the fixed, float and standard-decimal carriers; the declarative lines would vanish if it did not. PASS at 2014."
 }

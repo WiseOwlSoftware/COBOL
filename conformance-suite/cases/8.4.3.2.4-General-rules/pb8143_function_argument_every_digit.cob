@@ -3,6 +3,7 @@
       *> rules: [GR-8.4.3.2.4-2, DOC-A.1-123]
       *> accept: {from: 2002}
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> kb/Work PB8143 - the arguments of a function "are evaluated
       *> individually in the order specified in the list of arguments,

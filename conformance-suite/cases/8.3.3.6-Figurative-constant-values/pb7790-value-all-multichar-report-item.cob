@@ -4,6 +4,7 @@
       *>     SR-8.3.3.6.3-3]
       *> flag: {kind: syntax, at: {from: 2002}}
       *> control: pb7790_value_all_one_character_edited
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §2002:8.3.1.2.5.2 SR3, §2014:8.3.1.2.5.2 SR3 and

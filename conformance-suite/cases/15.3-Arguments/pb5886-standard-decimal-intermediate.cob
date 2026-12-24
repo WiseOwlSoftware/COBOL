@@ -2,7 +2,7 @@
       *> id: pb5886-standard-decimal-intermediate
       *> rules: [AR-15.3-6]
       *> accept: {from: 2014}
-      *> requires: [A.3-3, A.4.12]
+      *> requires: [A.3-3, A.3-46, A.4.12]
       *> source-format: fixed
       *>---
       *> kb/Work PB5886 refused B27 / 0.0001 / 16384 * 16384 * 0.0001

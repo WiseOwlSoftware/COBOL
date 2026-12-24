@@ -262,6 +262,7 @@
        01 S17 PIC XX.
        01 K18 PIC 9(4).
        01 S18 PIC XX.
+       01  GRANTED-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-P.
            OPEN OUTPUT SEEDF.
@@ -357,7 +358,8 @@
                READ C17 WITH LOCK
                IF S17 = "00" ADD 1 TO GRANTED END-IF
            END-PERFORM.
-           DISPLAY "GRANTED=" GRANTED.
+           MOVE GRANTED TO GRANTED-E
+           DISPLAY "GRANTED=" GRANTED-E.
            MOVE 256 TO K18.
            READ C18 WITH LOCK.
            DISPLAY "C18-256=" S18.

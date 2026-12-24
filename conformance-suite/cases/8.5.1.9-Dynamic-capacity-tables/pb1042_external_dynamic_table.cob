@@ -4,7 +4,6 @@
 *> accept: [2014]
 *> requires: [2014-A.4.3]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1042 — a dynamic-capacity table in an EXTERNAL record, shared by two programs.
       *> ISO/IEC 1989:2023 §2023:8.5.1.9.1 SR3: a dynamic-capacity table "may be defined in any place,
@@ -32,6 +31,12 @@
              10 YN PIC 9(3).
           05 YZ PIC X(2).
        01 N PIC 9(4).
+       01  XC-E PIC Z9.
+       01  N-E PIC ZZZ9.
+       01  TN-E1 PIC ZZ9.
+       01  TN-E2 PIC ZZ9.
+       01  YC-E PIC Z9.
+       01  FN-SUM-E1 PIC ZZ9.
        PROCEDURE DIVISION.
            MOVE "HHH" TO XH
            MOVE "ZZ" TO XZ
@@ -39,28 +44,39 @@
            MOVE 11 TO TN(1)
            MOVE "BB" TO TA(2)
            MOVE 22 TO TN(2)
-           DISPLAY "A1 " XC " [" PB1042XR "]"
+           MOVE XC TO XC-E
+           DISPLAY "A1 " XC-E " [" PB1042XR "]"
            CALL "PB1042XB"
-           DISPLAY "A2 " XC " [" PB1042XR "]"
+           MOVE XC TO XC-E
+           DISPLAY "A2 " XC-E " [" PB1042XR "]"
            MOVE PB1042XR TO YR
-           DISPLAY "A3 " YC " [" YR "]"
+           MOVE YC TO YC-E
+           DISPLAY "A3 " YC-E " [" YR "]"
            MOVE FUNCTION LENGTH(PB1042XR) TO N
-           DISPLAY "A4 " N " " FUNCTION SUM(TN(ALL))
+           MOVE N TO N-E
+           MOVE FUNCTION SUM (TN(ALL)) TO FN-SUM-E1
+           DISPLAY "A4 " N-E " " FN-SUM-E1
            SET TX TO 1
            SEARCH T
               AT END DISPLAY "A5 NOT FOUND"
-              WHEN TA(TX) = "DD" DISPLAY "A5 FOUND " TN(TX)
+              WHEN TA(TX) = "DD"
+              MOVE TN (TX) TO TN-E1
+              DISPLAY "A5 FOUND " TN-E1
            END-SEARCH
            SET XC TO 1
-           DISPLAY "A6 " XC " [" PB1042XR "]"
+           MOVE XC TO XC-E
+           DISPLAY "A6 " XC-E " [" PB1042XR "]"
            MOVE "QQQ" TO YH
            SET YC TO 3
            MOVE "KK" TO YA(3)
            MOVE 777 TO YN(3)
            MOVE YR TO PB1042XR
-           DISPLAY "A7 " XC " [" PB1042XR "] " TA(2) TN(3)
+           MOVE XC TO XC-E
+           MOVE TN (3) TO TN-E2
+           DISPLAY "A7 " XC-E " [" PB1042XR "] " TA(2) TN-E2
            INITIALIZE PB1042XR
-           DISPLAY "A8 " XC " [" PB1042XR "]"
+           MOVE XC TO XC-E
+           DISPLAY "A8 " XC-E " [" PB1042XR "]"
            STOP RUN.
        END PROGRAM PB1042XA.
        IDENTIFICATION DIVISION.
@@ -73,8 +89,12 @@
              10 TA PIC X(2).
              10 TN PIC 9(3).
           05 XZ PIC X(2).
+       01  XC-E PIC Z9.
+       01  TN-E1 PIC ZZ9.
        PROCEDURE DIVISION.
-           DISPLAY "B1 " XC " " TA(2) " " TN(2)
+           MOVE XC TO XC-E
+           MOVE TN (2) TO TN-E1
+           DISPLAY "B1 " XC-E " " TA(2) " " TN-E1
            MOVE "DD" TO TA(4)
            MOVE 44 TO TN(4)
            GOBACK.

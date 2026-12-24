@@ -79,8 +79,8 @@ HARNESS = Path(__file__).resolve().parent
 SUITE = HARNESS.parent
 sys.path.insert(0, str(HARNESS))
 
-import cobol_source  # noqa: E402  (this directory's: the reference-format reader, for the computer-name placeholder)
 import config  # noqa: E402  (this directory's: the adapter, profile and baseline formats)
+import implementor_names  # noqa: E402  (this directory's: the placeholders of the names only the implementor gives)
 from config import FAIL, NO_VERDICT, NOT_APPLICABLE, PASS, VERDICTS, Step, StepContext  # noqa: E402
 sys.path.append(str(Path(__file__).resolve().parents[2] / "scripts"))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
@@ -443,16 +443,16 @@ class Run:
 
     def stage(self, entry: dict[str, Any], work: Path) -> tuple[str, str]:
         """Put a test's source and declared files in `work`; return the source file's and the program's names. The
-        source is staged with every SUITE-COMPUTER of its program text replaced by the adapter's computer-name (§3.3),
+        source is staged with every placeholder of its program text replaced by the adapter's name (§3.3, implementor_names.py),
         read byte for byte (Latin-1) so no other byte of it changes; a declared file is copied as it is."""
         name = entry["id"] if self.adapter.name_limit is None else entry["id"][:self.adapter.name_limit]
         source = name + self.adapter.source_extension
         work.mkdir(parents=True)
         text = (self.root / entry["source"]).read_bytes().decode("latin-1")
         try:
-            staged_text = cobol_source.substitute_computer_name(text, entry["source-format"], self.adapter.computer_name)
+            staged_text = implementor_names.substitute(text, entry["source-format"], self.adapter.implementor_names)
         except ValueError as e:
-            raise HarnessError(f"its source cannot name the computer-name {self.adapter.computer_name}: {e}") from None
+            raise HarnessError(f"its source cannot hold the adapter's implementor-names: {e}") from None
         (work / source).write_bytes(staged_text.encode("latin-1"))
         for declared in entry["files"]:
             staged = self.staged(entry, declared)
@@ -557,6 +557,9 @@ class Run:
         missing = [r for r in entry["requires"] if not self.profile.claims(r)]
         if missing:
             return f"it requires {', '.join(missing)}, which the profile does not claim"
+        unnamed = implementor_names.missing(entry.get("implementor-names", ()), self.adapter.implementor_names)
+        if unnamed:
+            return f"it writes {', '.join(unnamed)}, for which the adapter supplies no name of the compiler's (§3.3)"
         reserved = sorted(set(entry.get("words", ())) & self.profile.extra_reserved_words.get(edition, frozenset()))
         if reserved:
             return f"it uses {', '.join(reserved)}, which the compiler reserves beyond the standard (ISO 4.2.10)"
@@ -1138,7 +1141,7 @@ def compile(ctx):
 def _stub_adapter(name: str, stub: Path, **extra: Any) -> dict[str, Any]:
     adapter = {
         "compiler": name, "profile": "stub", "editions": {"85": "85", "2002": "2002", "2023": "2023"},
-        "source-formats": {"fixed": "fixed", "free": "free"}, "computer-name": "SUITE-COMPUTER",
+        "source-formats": {"fixed": "fixed", "free": "free"}, "implementor-names": {"SUITE-COMPUTER": "SUITE-COMPUTER"},
         "variables": {"stub": str(stub)}, "compile": ["{python}", "{stub}", "compile", "{source}", "{program}"],
         "run": ["{python}", "{stub}", "run", "{program}"],
         "flag": ["{python}", "{stub}", "flag", "{source}", "{program}"],
@@ -1287,6 +1290,8 @@ def _self_test(rc: int) -> int:
         "needs-module": (["run out x"], "x\n", _entry("needs-module", c, requires=("A.4.11",))),
         "needs-claimed": (["run out x"], "x\n", _entry("needs-claimed", c, requires=("A.4.4", "A.3-15"))),
         "reserved-word": (["run out x"], "x\n", _entry("reserved-word", c, words=("W-OK", "VENDORWORD"))),
+        "named": (["run out x"], "x\n", {**_entry("named", c), "implementor-names": ["SUITE-COMPUTER"]}),
+        "unnamed": (["run out x"], "x\n", {**_entry("unnamed", c), "implementor-names": ["SUITE-COMPUTER", "SUITE-LOCALE"]}),
         "a-very-long-test-identifier": (["run out LONG"], "LONG\n", _entry("a-very-long-test-identifier", c)),
         "control": (["run out ok"], "ok\n", _entry("control", c)),
         "flag-pass": (["diag 4"], None, _entry("flag-pass", c, "flag", line=4, control="control")),
@@ -1321,7 +1326,7 @@ def _self_test(rc: int) -> int:
         "stdin": PASS, "stdin-fed": PASS, "env-set": PASS, "env-unset": PASS, "env-compile-blind": FAIL, "of-pass": PASS, "of-differs": FAIL, "of-missing": FAIL, "of-no-expected": FAIL,
         "of-stdout": FAIL, "staged": PASS, "staged-library": PASS, "leaves": PASS, "fresh": PASS,
         "exit-status": PASS, "valued": PASS, "needs-module": NOT_APPLICABLE, "needs-claimed": PASS,
-        "reserved-word": NOT_APPLICABLE, "a-very-long-test-identifier": PASS, "control": PASS, "flag-pass": PASS,
+        "reserved-word": NOT_APPLICABLE, "named": PASS, "unnamed": NOT_APPLICABLE, "a-very-long-test-identifier": PASS, "control": PASS, "flag-pass": PASS,
         "flag-elsewhere": FAIL, "flag-copybook": FAIL, "flag-silent": FAIL, "flag-crash": NO_VERDICT,
         "weak-control": FAIL, "flag-na": NOT_APPLICABLE, "run-floods": NO_VERDICT, "compile-fills": NO_VERDICT,
         "run-fills": NO_VERDICT, "tmp-inside": PASS,
@@ -1416,6 +1421,8 @@ def _self_test(rc: int) -> int:
               "differs from cases/1.1.1-Rule/of-stdout.out" in reasons.get("of-stdout", ""), reasons.get("of-stdout"))
         check("arm: a flagged FAIL names where the diagnostics were", "diagnostics at line(s) 9"
               in reasons.get("flag-elsewhere", ""), reasons.get("flag-elsewhere"))
+        check("arm: a test that writes a placeholder the adapter gives no name is NOT APPLICABLE, the reason naming it",
+              "it writes SUITE-LOCALE, for which" in reasons.get("unnamed", ""), reasons.get("unnamed"))
         check("arm: the edition the profile lacks is NOT APPLICABLE for every test",
               {v for (e, _), v in got.items() if e == "2023"} == {NOT_APPLICABLE}, {v for (e, _), v in got.items()})
         check("arm: totals per edition", doc.get("totals", {}).get("85") == {
@@ -1484,7 +1491,7 @@ def _self_test(rc: int) -> int:
         def staged_bytes(test_id: str, name: str) -> bytes | str:
             adapter = config.load_adapter(root / "adapters" / "stub.json")[0]
             assert adapter is not None
-            run = Run(root=placed, adapter=dataclasses.replace(adapter, computer_name=name),
+            run = Run(root=placed, adapter=dataclasses.replace(adapter, implementor_names={implementor_names.SUITE_COMPUTER: name}),
                       profile=None, variables={}, tests={}, work=placed, timeout=1.0, keep=False)  # type: ignore[arg-type]
             work = placed / f"work-{test_id}-{name}"
             entry = {"id": test_id, "source": f"cases/c/{test_id}.cob", "source-format": "fixed", "files": []}
@@ -1683,7 +1690,7 @@ def _self_test(rc: int) -> int:
 
         # The configuration formats (config.py), as the generator's audit checks them.
         bad_adapter = _stub_adapter("bad", stub, **{"compile": ["{nope}"], "diagnostic": "no-line-group",
-                                                     "computer-name": "-HOST"})
+                                                     "implementor-names": {"SUITE-COMPUTER": "-HOST"}})
         (root / "adapters" / "bad.json").write_text(json.dumps(bad_adapter), encoding="utf-8", newline="\n")
         (root / "profiles" / "lax.json").write_text(json.dumps(
             {"compiler": "lax", "editions": ["2002", "85"], "modules": {"A.4.99": "x", "A.3-1": "y", "2014-A.4.3": "z"},
@@ -1699,7 +1706,7 @@ def _self_test(rc: int) -> int:
                                                             {"85": set(expected) - {"gone"}, "2023": set(expected)},
                                                             recorded)]
         for needle in ("adapters/bad.json: compile uses {nope}", "adapters/bad.json: diagnostic is a regular expression",
-                       "adapters/bad.json: computer-name is the computer-name the compiler accepts",
+                       "adapters/bad.json: implementor-names: SUITE-COMPUTER is a computer-name",
                        "profiles/lax.json: editions are listed in ascending order",
                        "profiles/lax.json: A.4.99 is no optional module an edition's text lists",
                        "profiles/lax.json: modules names A.4.<n>",

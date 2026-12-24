@@ -2,9 +2,8 @@
       *> id: 2014-GR-14_9_23_3-8-4
       *> rules: [2014-GR-14.9.23.3-8, 2014-GR-14.6.12.1.5-T14.118]
       *> accept: [2014]
-      *> requires: [2014-A.4.11]
+      *> requires: [2014-A.3-40, 2014-A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:14.9.23.3 GR8 (MERGE statement). An output test: the
       *> program must translate and run at 2014 and DISPLAY exactly the
@@ -16,6 +15,12 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G8PFM.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+      *> The sequence is named, so no order rests on the native one.
+       OBJECT-COMPUTER.
+           PROGRAM COLLATING SEQUENCE IS SUITE-SEQUENCE.
+       SPECIAL-NAMES.
+           ALPHABET SUITE-SEQUENCE IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT IA ASSIGN TO "G8PFMa.dat".

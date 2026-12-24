@@ -8,7 +8,8 @@
       *> the native collating sequence, the computer's runtime collating
       *> sequence is used at the time the values are used in execution."
       *> The program collating sequence puts F before E before D before
-      *> C, so the range C THRU E is inverted in it. IN names an
+      *> C, so the range C THRU E is inverted in it and E THRU C, IN
+      *> that alphabet, holds D. IN NAT names an
       *> alphabet that is the native collating sequence, in which C, D
       *> and E ascend in the character sets ASCII and EBCDIC, so the
       *> range holds D there.
@@ -25,7 +26,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 C PIC X VALUE "D".
-          88 PROGRAM-RANGE VALUE "E" THRU "C".
+          88 PROGRAM-RANGE VALUE "E" THRU "C" IN REV.
           88 NATIVE-RANGE VALUE "C" THRU "E" IN NAT.
        PROCEDURE DIVISION.
        MAIN-P.

@@ -4,6 +4,7 @@
       *>    SR-8.5.1.12.1-p2, SR-14.9.25.3-9]
       *> flag: {kind: syntax, at: {from: 2014}, why: "the operands of the move and the DYNAMIC LENGTH clause are visible in the source text"}
       *> control: suite14_variable_length_group_moves_control
+      *> requires: [A.4.5]
       *> source-format: fixed
       *>---
       *> §2014:8.5.1.9 (§2023:8.5.1.12.1): a variable-length group

@@ -72,6 +72,7 @@
        01 N2 PIC 9.
        01  N1-E PIC X.
        01  N2-E PIC X.
+       01  FN-PB1060F-E1 PIC X(4).
        PROCEDURE DIVISION.
            SET P TO ADDRESS OF B
            SET Q TO ADDRESS OF A
@@ -99,6 +100,7 @@
            MOVE N1 TO N1-E
            MOVE N2 TO N2-E
            DISPLAY "E " N1-E " " N2-E
-           DISPLAY "F " FUNCTION PB1060F(ADDRESS OF WX)
+           MOVE FUNCTION PB1060F (ADDRESS OF WX) TO FN-PB1060F-E1
+           DISPLAY "F " FN-PB1060F-E1
            STOP RUN.
        END PROGRAM PB1060M.

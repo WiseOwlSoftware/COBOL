@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitParagraphBody",
  "test-ref": "conformance:cases/14.8.8@2002-CONTINUE-STATEMENT/2002-GR-14_8_8_3-1",
- "notes": "AFTER 2 and the absence of WRONG would change if CONTINUE altered flow or data. Widen to 2014: 2002-GR-14_8_8_3-1 (accept [2002])."
+ "notes": "AFTER 2 and the absence of WRONG would change if CONTINUE altered flow or data."
 }

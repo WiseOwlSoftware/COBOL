@@ -3,6 +3,7 @@
 *> rules: [GR-14.9.37.4-1, 2014-GR-14.9.34.3-1,
 *>    2014-GR-14.6.12.1.5-T14.90, 2014-GR-14.6.12.1.5-T14.82]
 *> accept: [2002, 2014]
+*> requires: [2014-A.3-40]
 *> source-format: free
 *>---
       >>TURN EC-RANGE CHECKING ON

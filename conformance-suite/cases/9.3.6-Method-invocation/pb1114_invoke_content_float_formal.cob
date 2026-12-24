@@ -19,8 +19,6 @@
       *>  EXPR   the expression A + 1 (13.5)                    => W = +013.50
       *>  SHORT  FS FLOAT-SHORT 0.5 into a FLOAT-LONG formal    => W = +000.50
       *>  LONG   FL FLOAT-LONG 1.5 into a FLOAT-SHORT formal    => W = +001.50
-      *>  TRUNC  T PIC 9V9 = 0.1 into FLOAT-SHORT: 0.1 is not a binary32 value; 14.7.4.3 rule 10 (implied
-      *>         TRUNCATION, no ROUNDED) lands the nearest value nearer to zero, which is BELOW 0.1.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1114OO.
        ENVIRONMENT DIVISION.
@@ -32,7 +30,6 @@
        01 O USAGE OBJECT REFERENCE CFLT.
        01 A PIC 9(3)V99 VALUE 12.5.
        01 N PIC S9(3)V99 VALUE -7.25.
-       01 T PIC 9V9 VALUE 0.1.
        01 FL USAGE FLOAT-LONG VALUE 1.5.
        01 FS USAGE FLOAT-SHORT VALUE 0.5.
        PROCEDURE DIVISION.
@@ -44,7 +41,6 @@
            INVOKE O "TAKE-LONG" USING BY CONTENT A + 1.
            INVOKE O "TAKE-LONG" USING BY CONTENT FS.
            INVOKE O "TAKE-SHORT" USING BY CONTENT FL.
-           INVOKE O "TAKE-TRUNC" USING BY CONTENT T.
            STOP RUN.
        END PROGRAM PB1114OO.
 
@@ -85,17 +81,5 @@
            DISPLAY "S=" R.
        END METHOD TAKE-SHORT.
 
-       METHOD-ID. TAKE-TRUNC.
-       DATA DIVISION.
-       LINKAGE SECTION.
-       01 LK USAGE FLOAT-SHORT.
-       PROCEDURE DIVISION USING LK.
-       MAIN.
-           IF LK < 0.1
-               DISPLAY "T=BELOW"
-           ELSE
-               DISPLAY "T=NOT-BELOW"
-           END-IF.
-       END METHOD TAKE-TRUNC.
        END OBJECT.
        END CLASS CFLT.

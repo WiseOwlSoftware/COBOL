@@ -3,7 +3,7 @@
       *> rules: [2002-SR-13.16.44.2-2, 2002-GR-13.16.44.3-2,
       *>    2014-DOC-A.4.10-15, 2014-FMT-8.4.1.1.1, 2014-FMT-13.18.46.1]
       *> accept: [2002, 2014]
-      *> requires: [2014-A.4.10]
+      *> requires: [2014-A.3-40, 2014-A.4.10]
       *> source-format: fixed
       *>---
       *> §2002:13.16.44.2 SR2 - "Each report-name-1 may appear in only one

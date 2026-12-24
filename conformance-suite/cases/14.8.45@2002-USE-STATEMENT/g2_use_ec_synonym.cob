@@ -2,7 +2,7 @@
       *> id: g2_use_ec_synonym
       *> rules: [2002-SR-14.8.45.2-12, 2014-SR-14.9.45.2-12]
       *> accept: [2002, 2014]
-      *> requires: [2014-A.4.11]
+      *> requires: [2014-A.3-40, 2014-A.4.11]
       *> source-format: fixed
       *>---
       *> §2002:14.8.45.2 SR12 - "EC is synonymous with EXCEPTION

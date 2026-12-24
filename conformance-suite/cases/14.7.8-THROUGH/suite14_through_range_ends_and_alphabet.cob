@@ -12,10 +12,10 @@
       *> specified, the collating sequence used for range evaluation is
       *> the collating sequence defined by that alphabet."
       *> The program collating sequence puts F before E before D before
-      *> C before B, the alphabet FWD the other way. Without IN the
-      *> range E THRU C is evaluated in the program sequence, with IN
-      *> FWD the range C THRU E in that alphabet. Each holds its two
-      *> ends C and E and the value D between them, and neither B nor F.
+      *> C before B, the alphabet FWD the other way. IN REV evaluates
+      *> the range E THRU C in the one, IN FWD the range C THRU E in
+      *> the other. Each holds its two ends C and E and the value D
+      *> between them, and neither B nor F.
       *> A compiler that ignores a sequence finds one of the ranges
       *> inverted and empty; one that excludes an end loses C or E.
        IDENTIFICATION DIVISION.
@@ -31,7 +31,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 C PIC X VALUE "B".
-          88 REV-RANGE VALUE "E" THRU "C".
+          88 REV-RANGE VALUE "E" THRU "C" IN REV.
           88 FWD-RANGE VALUE "C" THRU "E" IN FWD.
        01 R PIC X.
        01 F PIC X.
@@ -54,7 +54,7 @@
            IF FWD-RANGE MOVE "F" TO F END-IF
            DISPLAY C R F
            EVALUATE C
-               WHEN "E" THRU "C" DISPLAY "IN"
+               WHEN "E" THRU "C" IN REV DISPLAY "IN"
            END-EVALUATE
            EVALUATE C
                WHEN "C" THRU "E" IN FWD DISPLAY "IN"

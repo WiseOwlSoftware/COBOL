@@ -3,7 +3,7 @@
 *> rules: [GR-14.6.3-1, GR-14.9.49.4-3, GR-14.9.49.4-7, GR-14.9.49.4-13,
 *>    SR-14.3-p1, GR-14.3-p2, GR-14.5.1-p3, GR-14.6.3-p3, GR-A.2-11]
 *> accept: {from: 2023}
-*> requires: [A.4.12]
+*> requires: [A.3-46, A.4.12]
 *> source-format: free
 *>---
       *> kb/Work PB367 - A USE PROCEDURE IS THE WHOLE REMAINDER OF ITS DECLARATIVE SECTION.

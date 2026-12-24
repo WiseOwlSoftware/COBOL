@@ -2,7 +2,7 @@
 *> id: pb8201_table_overflow_continues
 *> rules: [2014-GR-14.7.4-p2, 2014-GR-8.5.1.6.3.6-1, 2014-GR-14.6.12.1.3-2]
 *> accept: [2014]
-*> requires: [2014-A.4.3, 2014-A.4.11]
+*> requires: [2014-A.3-40, 2014-A.4.3, 2014-A.4.11]
 *> source-format: free
 *>---
 *> kb/Work PB8201. 2014:14.7.4 p2 ends an arithmetic statement at an

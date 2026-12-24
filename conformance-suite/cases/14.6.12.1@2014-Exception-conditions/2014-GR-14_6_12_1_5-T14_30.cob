@@ -2,8 +2,8 @@
       *> id: 2014-GR-14_6_12_1_5-T14_30
       *> rules: [2014-GR-14.6.12.1.5-T14.30]
       *> accept: [2014]
+      *> requires: [2014-A.3-40]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:14.6.12.1.5 Table 14 row 30 (Exception conditions). An
       *> output test: the program must translate and run at 2014 and

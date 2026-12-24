@@ -4,7 +4,6 @@
       *> accept: [2014]
       *> requires: [2014-A.4.8]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:12.3.5.1 (OBJECT-COMPUTER paragraph). An output test: the
       *> program must translate and run at 2014 and DISPLAY exactly the
@@ -16,12 +15,11 @@
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        OBJECT-COMPUTER.
-           X CLASSIFICATION FOR NATIONAL IS LOCALE
+           SUITE-COMPUTER CLASSIFICATION FOR NATIONAL IS LOCALE
              ALPHANUMERIC SYSTEM-DEFAULT.
        SPECIAL-NAMES.
            ALPHABET AL IS STANDARD-1
-           ALPHABET NL FOR NATIONAL IS UCS-4
-           LOCALE L1 IS "en-US".
+           ALPHABET NL FOR NATIONAL IS UCS-4.
        PROCEDURE DIVISION.
            DISPLAY "OK".
            STOP RUN.

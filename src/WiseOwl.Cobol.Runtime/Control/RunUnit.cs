@@ -124,10 +124,6 @@ public sealed class RunUnit
     /// (ISO §2023:14.9.49.4 GR10 — <see cref="ReportFlowState"/> records why the range is the RUN UNIT's).</summary>
     public ReportFlowState ReportFlow { get; } = new();
 
-    /// <summary>The count of occurrences delivered beside a result (<see cref="Runtime.ReturnedCount"/>): set by an activated element as it
-    /// ends, read by the statement that activated it.</summary>
-    internal long ReturnedCount { get; set; }
-
     /// <summary>The run unit's clock (ISO §2023:14.9.1.4 GR7; injectable — a test may set a fixed clock). HOST
     /// CONFIGURATION, not run-unit state: a run unit <see cref="Begin"/> starts inherits it from the ambient run unit
     /// it replaces (<see cref="HostConfiguration"/>).</summary>

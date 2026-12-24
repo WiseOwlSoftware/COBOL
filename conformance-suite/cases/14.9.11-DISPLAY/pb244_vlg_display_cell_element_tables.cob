@@ -85,6 +85,13 @@
           05 TA OCCURS 1 TO 3 DEPENDING ON KA.
              10 DA PIC X DYNAMIC LENGTH LIMIT 5.
              10 FA PIC X.
+       01  FN-LENGTH-E1 PIC ZZ9.
+       01  FN-LENGTH-E2 PIC ZZ9.
+       01  FN-BYTE-LENGTH-E1 PIC ZZZZZZZZ9.
+       01  FN-LENGTH-E3 PIC ZZ9.
+       01  FN-LENGTH-E4 PIC ZZ9.
+       01  FN-LENGTH-E5 PIC ZZ9.
+       01  TDCAP-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN.
            MOVE 2 TO K
@@ -97,21 +104,28 @@
            MOVE "1" TO FX OF G1(1)
            MOVE "2" TO FX OF G1(2)
            MOVE "3" TO FX OF G1(3)
-           DISPLAY "A1=[" G1 "] " FUNCTION LENGTH(G1)
-           DISPLAY "A2=[" TE OF G1(2) "] " FUNCTION LENGTH(TE OF G1(2))
+           MOVE FUNCTION LENGTH (G1) TO FN-LENGTH-E1
+           DISPLAY "A1=[" G1 "] " FN-LENGTH-E1
+           MOVE FUNCTION LENGTH (TE OF G1(2)) TO FN-LENGTH-E2
+           DISPLAY "A2=[" TE OF G1(2) "] " FN-LENGTH-E2
            DISPLAY "A3=[" SUB OF G1 "]"
            MOVE 3 TO K
-           DISPLAY "A4=[" G1 "] " FUNCTION LENGTH(G1)
+           MOVE FUNCTION LENGTH (G1) TO FN-LENGTH-E1
+           DISPLAY "A4=[" G1 "] " FN-LENGTH-E1
            MOVE 1 TO K
-           DISPLAY "A5=[" G1 "] " FUNCTION BYTE-LENGTH(G1)
+           MOVE FUNCTION BYTE-LENGTH (G1) TO FN-BYTE-LENGTH-E1
+           DISPLAY "A5=[" G1 "] " FN-BYTE-LENGTH-E1
            MOVE "h" TO H2
            MOVE "q" TO DD2(1)
            MOVE "1" TO FX2(1)
-           DISPLAY "B1=[" G2 "] " FUNCTION LENGTH(G2)
+           MOVE FUNCTION LENGTH (G2) TO FN-LENGTH-E3
+           DISPLAY "B1=[" G2 "] " FN-LENGTH-E3
            MOVE "rr" TO DD2(3)
            MOVE "2" TO FX2(2)
            MOVE "3" TO FX2(3)
-           DISPLAY "B2=[" G2 "] " FUNCTION LENGTH(G2) " " TDCAP
+           MOVE FUNCTION LENGTH (G2) TO FN-LENGTH-E3
+           MOVE TDCAP TO TDCAP-E
+           DISPLAY "B2=[" G2 "] " FN-LENGTH-E3 " " TDCAP-E
            MOVE 2 TO K
            MOVE "dd" TO D3
            MOVE "q" TO DD9(1)
@@ -123,15 +137,19 @@
            MOVE "g" TO EFX(1, 2)
            MOVE "e2" TO EDD(2)
            MOVE "h" TO EFX(2, 1)
-           DISPLAY "C1=[" G3 "] " FUNCTION LENGTH(G3)
+           MOVE FUNCTION LENGTH (G3) TO FN-LENGTH-E4
+           DISPLAY "C1=[" G3 "] " FN-LENGTH-E4
            MOVE 1 TO K
-           DISPLAY "C2=[" G3 "] " FUNCTION LENGTH(G3)
+           MOVE FUNCTION LENGTH (G3) TO FN-LENGTH-E4
+           DISPLAY "C2=[" G3 "] " FN-LENGTH-E4
            SET PA TO ADDRESS OF GA
            MOVE "ab" TO DA(1)
            MOVE "c" TO DA(2)
            MOVE "1" TO FA(1)
            MOVE "2" TO FA(2)
-           DISPLAY "D1=[" GA "] " FUNCTION LENGTH(GA)
+           MOVE FUNCTION LENGTH (GA) TO FN-LENGTH-E5
+           DISPLAY "D1=[" GA "] " FN-LENGTH-E5
            MOVE 1 TO KA
-           DISPLAY "D2=[" GA "] " FUNCTION LENGTH(GA)
+           MOVE FUNCTION LENGTH (GA) TO FN-LENGTH-E5
+           DISPLAY "D2=[" GA "] " FN-LENGTH-E5
            STOP RUN.

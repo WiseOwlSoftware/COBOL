@@ -2,9 +2,8 @@
       *> id: pb3261_sender_first_order
       *> rules: [GR-14.9.49.4-11, 2014-GR-14.9.45.3-11]
       *> accept: [2002, 2014]
-      *> requires: [2014-A.4.11]
+      *> requires: [2014-A.3-40, 2014-A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB3261. ISO §2023:14.9.49.4 GR11: "The exception condition
       *> that is used to determine which USE statement to select is the
@@ -37,6 +36,13 @@
       *> The V legs run the same shapes in range and check the values.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB3261SF.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+      *> The sequence is named, so no order rests on the native one.
+       OBJECT-COMPUTER.
+           PROGRAM COLLATING SEQUENCE IS SUITE-SEQUENCE.
+       SPECIAL-NAMES.
+           ALPHABET SUITE-SEQUENCE IS STANDARD-1.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 TB.
@@ -56,6 +62,8 @@
        01 K  PIC 99 VALUE 3.
        01 W  PIC 9(4) VALUE 1.
        01 V  PIC X VALUE "M".
+       01  N-E1 PIC ZZZ9.
+       01  N-E2 PIC ZZZ9.
        PROCEDURE DIVISION.
        DECLARATIVES.
        D-SUB SECTION.
@@ -102,7 +110,8 @@
            INITIALIZE T(I) REPLACING ALPHANUMERIC DATA BY X(1:L)
            DISPLAY "E1 EVALUATE V WHEN Z THRU A WHEN T(I)"
            EVALUATE V
-               WHEN "Z" THRU "A" DISPLAY "  W1"
+               WHEN "Z" THRU "A" IN SUITE-SEQUENCE
+                   DISPLAY "  W1"
                WHEN T(I) DISPLAY "  W2"
                WHEN OTHER DISPLAY "  W3"
            END-EVALUATE
@@ -115,7 +124,9 @@
            ADD FUNCTION NUMVAL(Y(K:2)) TO N(J)
            ADD FUNCTION NUMVAL(Y(1:2)) TO W GIVING N(K)
            STRING Y(1:L) DELIMITED BY SIZE INTO T(K)
+           MOVE N (J) TO N-E1
+           MOVE N (K) TO N-E2
            DISPLAY "V [" T(J) "] [" G(J) "] [" T(K) "] "
-               N(J) " " N(K)
+               N-E1 " " N-E2
            DISPLAY "END"
            STOP RUN.

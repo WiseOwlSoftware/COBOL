@@ -2,6 +2,7 @@
       *> id: suite14_flag_02_all_close
       *> rules: [GR-7.3.14.4-4, 2014-GR-7.3.11.3-4]
       *> accept: {from: 2014}
+      *> requires: [A.3-30]
       *> source-format: fixed
       *>---
       *> §2014:7.3.11.3 GR4a: "ALL: All of the options apply."

@@ -4,7 +4,6 @@
       *> accept: [2014]
       *> files: [SFFIXED.cpy, SFFREE.cpy]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:7.3.19.2 GR4 (SOURCE FORMAT directive). An output test:
       *> the program must translate and run at 2014 and DISPLAY exactly

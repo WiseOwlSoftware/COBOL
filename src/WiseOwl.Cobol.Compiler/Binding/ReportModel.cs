@@ -518,6 +518,9 @@ public sealed class ReportLineModel(ReportLineKindModel kind, int value) : IRepo
     /// WHEN clause or to an OCCURS clause with the DEPENDING phrase, these clauses are taken into account")
     /// true for both suppressors at once.</summary>
     public List<ReportRepetitionGuard> RepetitionGuards { get; } = [];
+
+    /// <summary>This line's own entry when it carries a GROUP INDICATE clause that takes the line with it (<see cref="IReportPresence.IndicatedBy"/>).</summary>
+    public CobolParserCore.ReportGroupEntryContext? IndicatedBy { get; set; }
 }
 
 /// <summary>How ONE placement of a printable item fixes its leftmost column.</summary>
@@ -743,10 +746,9 @@ public sealed class ReportFieldModel : IReportPresence
     /// two different ways.</summary>
     public required IReadOnlyList<ReportFieldSource> Sources { get; init; }
 
-    /// <summary>The entry carries a GROUP INDICATE clause — ISO §2023:13.18.28.4 GR1: "the same effect as a PRESENT
-    /// WHEN clause" whose condition is the report engine's per-detail-group state, so the emitter ANDs it into
-    /// this item's presence test beside <see cref="PresentWhen"/>.</summary>
-    public bool GroupIndicate { get; init; }
+    /// <summary>This item's own entry when it carries a GROUP INDICATE clause — ISO §2023:13.18.28.4 GR1: "the same effect as a PRESENT
+    /// WHEN clause" whose condition is the report engine's per-detail-group state (<see cref="IReportPresence.IndicatedBy"/>).</summary>
+    public CobolParserCore.ReportGroupEntryContext? IndicatedBy { get; set; }
 
     /// <summary>The operand that supplies repetition <paramref name="rep"/> (0-based) — ISO §2023:13.18.63.4 GR23 /
     /// §2023:13.18.53.4 GR4: successive operands to successive repeating printable items, wrapping to the first when
@@ -1130,6 +1132,10 @@ public sealed class ReportItemOccurrence : IReportPresence
     /// <summary>This replay's OCCURS … DEPENDING presence tests (§2023:13.18.38.4 GR13), outermost repeating entry first.</summary>
     public List<ReportRepetitionGuard> RepetitionGuards => Sum?.RepetitionGuards ?? _guards;
 
+    /// <summary>The occurrence's entry when it carries a GROUP INDICATE clause, which can declare the addend absent
+    /// (<see cref="IReportPresence.IndicatedBy"/>); null for a SUM entry, which cannot carry one (§2023:13.18.28.3 SR1).</summary>
+    public CobolParserCore.ReportGroupEntryContext? IndicatedBy { get; set; }
+
     /// <summary>The value one rolled addition adds, bound in the procedure phase: the counter occurrence's content, or
     /// the SOURCE / VALUE operand as a number. Null when the operand was refused (reported where it was).</summary>
     public BoundExpr? Value { get; set; }
@@ -1276,4 +1282,7 @@ public sealed class ReportSumModel : IReportPresence
     /// printable item is (<see cref="ReportFieldModel.RepetitionGuards"/>), and the two are ANDed into the one
     /// presence slot the engine's reset reads.</summary>
     public List<ReportRepetitionGuard> RepetitionGuards { get; } = [];
+
+    /// <summary>Always null: a SUM entry cannot carry a GROUP INDICATE clause (§2023:13.18.28.3 SR1).</summary>
+    public CobolParserCore.ReportGroupEntryContext? IndicatedBy { get; set; }
 }

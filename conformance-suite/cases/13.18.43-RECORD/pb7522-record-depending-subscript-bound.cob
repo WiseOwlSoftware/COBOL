@@ -2,6 +2,7 @@
       *> id: pb7522-record-depending-subscript-bound
       *> rules: [GR-13.18.43.4-13, GR-8.4.2.3.4-2, GR-14.6.13.1.3-5]
       *> accept: {from: 2002}
+      *> requires: [A.3-46]
       *> source-format: fixed
       *>---
       *> kb/Work PB7522 - a RECORD DEPENDING ON subscript read at each

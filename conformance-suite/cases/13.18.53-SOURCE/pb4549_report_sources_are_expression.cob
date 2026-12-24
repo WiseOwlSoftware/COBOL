@@ -4,6 +4,7 @@
 *>    2014-GR-13.18.53.3-1, 2014-GR-13.18.53.3-2, 2014-SR-13.18.53.2-1]
 *> accept: {from: 2014}
 *> output-file: {name: pb4549.txt, expected: pb4549_report_sources_are_expression_file.txt}
+*> requires: [A.4.11]
 *> source-format: free
 *> portable: unverified
 *>---

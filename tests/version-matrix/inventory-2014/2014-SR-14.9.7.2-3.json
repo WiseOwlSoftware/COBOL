@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ArithmeticBinder.cs#BindComputeBoolean",
  "test-ref": "conformance:cases/14.9.8-COMPUTE/pb157-compute-all-literal; conformance:cases/14.8.7@2002-COMPUTE-STATEMENT/2002-SR-14_8_7_2-3; conformance:cases/14.9.8-COMPUTE/pb157_compute_bit_group",
- "notes": "Arms: sole ALL literal refused - pb157-compute-all-literal (COBOL1511 cites §2014:14.9.7.2 SR3); ALL literal inside an expression accepted - 2002-SR-14_8_7_2-3; ZERO and ALL ZERO accepted - pb157_compute_bit_group. A parenthesized sole ALL literal is refused (probe). Widen to 2014: pb157-compute-all-literal (refuse-at 2002,2023); 2002-SR-14_8_7_2-3 (accept [2002])."
+ "notes": "Arms: sole ALL literal refused - pb157-compute-all-literal (COBOL1511 cites §2014:14.9.7.2 SR3); ALL literal inside an expression accepted - 2002-SR-14_8_7_2-3; ZERO and ALL ZERO accepted - pb157_compute_bit_group. A parenthesized sole ALL literal is refused (probe). 2002-SR-14_8_7_2-3 (accept [2002])."
 }

@@ -6,7 +6,6 @@
 *> accept: {from: 2014}
 *> requires: [A.4.4]
 *> source-format: free
-*> portable: unverified
 *>---
       *> OCCURS DYNAMIC INITIALIZED with a GROUP element (increment 3, data-model D9; ISO 8.5.1.9.5). Every occurrence
       *> -- those opened at FROM and any grown later -- is seeded with the one-occurrence element image (the group's
@@ -20,11 +19,17 @@
           05 WS-ROW OCCURS DYNAMIC CAPACITY IN WS-CAP FROM 3 INITIALIZED.
              10 WS-NAME PIC X(4) VALUE "----".
              10 WS-QTY  PIC 9(2) VALUE 7.
+       01  WS-QTY-E1 PIC Z9.
+       01  WS-QTY-E2 PIC Z9.
+       01  WS-QTY-E3 PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE "ABCD" TO WS-NAME OF WS-ROW (2).
            MOVE 99 TO WS-QTY OF WS-ROW (2).
-           DISPLAY "R1=[" WS-NAME OF WS-ROW (1) "][" WS-QTY OF WS-ROW (1) "]".
-           DISPLAY "R2=[" WS-NAME OF WS-ROW (2) "][" WS-QTY OF WS-ROW (2) "]".
-           DISPLAY "R3=[" WS-NAME OF WS-ROW (3) "][" WS-QTY OF WS-ROW (3) "]".
+           MOVE WS-QTY OF WS-ROW (1) TO WS-QTY-E1
+           DISPLAY "R1=[" WS-NAME OF WS-ROW (1) "][" WS-QTY-E1 "]".
+           MOVE WS-QTY OF WS-ROW (2) TO WS-QTY-E2
+           DISPLAY "R2=[" WS-NAME OF WS-ROW (2) "][" WS-QTY-E2 "]".
+           MOVE WS-QTY OF WS-ROW (3) TO WS-QTY-E3
+           DISPLAY "R3=[" WS-NAME OF WS-ROW (3) "][" WS-QTY-E3 "]".
            STOP RUN.

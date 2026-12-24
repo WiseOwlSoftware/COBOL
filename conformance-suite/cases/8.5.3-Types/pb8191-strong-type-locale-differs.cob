@@ -4,8 +4,8 @@
       *>    2014-GR-8.5.3-p7]
       *> source-format: fixed
       *>---
-      *> kb/Work PB8191. Two external identifications, the word fr_FR
-      *> and the literal "de_DE": the PICTURE clauses of AMT do not
+      *> kb/Work PB8191. Two external identifications, two different
+      *> literals: the PICTURE clauses of AMT do not
       *> match, so the two REC-T are not equivalent (2002 and 2014
       *> 8.5.3, 2023 8.5.3.1) and the argument is refused. The
       *> conforming twin is pb8191_strong_type_locale_word_literal.
@@ -14,7 +14,7 @@
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        SPECIAL-NAMES.
-           LOCALE LB IS "de_DE".
+           LOCALE LB IS SUITE-LOCALE.
        DATA DIVISION.
        LINKAGE SECTION.
        01  REC-T IS TYPEDEF STRONG.
@@ -28,7 +28,7 @@
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        SPECIAL-NAMES.
-           LOCALE LA IS fr_FR.
+           LOCALE LA IS SUITE-LOCALE-2.
        REPOSITORY.
            PROGRAM PB8191T.
        DATA DIVISION.
@@ -49,7 +49,7 @@
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        SPECIAL-NAMES.
-           LOCALE LB IS "de_DE".
+           LOCALE LB IS SUITE-LOCALE.
        DATA DIVISION.
        LINKAGE SECTION.
        01  REC-T IS TYPEDEF STRONG.

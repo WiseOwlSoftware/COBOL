@@ -5,6 +5,7 @@
  "diagnosticCode": "COBOL0803",
  "expectDiagnostic": "COBOL0803",
  "citation": "ISO §2023:14.7.4; §2023:14.7.4.3 GR1",
+ "citation2014": "ISO §2014:14.7.3.1; §2014:E.3 item 27b",
  "introducedIn": 2014,
  "removedIn": null,
  "vcr": "2014 introduction (§2023:14.7.4 rounded-phrase modes); 2014 edge: §2014:E.3 item 27 b; processor-dependent at 2014, §2014:A.3 item 8",

@@ -3,7 +3,7 @@
 *> rules: [SR-14.9.13.3-8, GR-14.9.13.4-3, GR-14.6.13.2-2, 2002-SR-14.8.12.2-8, 2002-GR-14.8.12.3-3,
 *>    2002-GR-14.5.12.2-1, 2014-SR-14.9.12.2-8, 2014-GR-14.9.12.3-3, 2014-GR-14.6.12.2-2]
 *> accept: {from: 2002}
-*> requires: [A.4.12]
+*> requires: [A.3-46, A.4.12]
 *> source-format: free
 *>---
 *> The subject is a function-identifier whose result is not numeric. "At the beginning of the execution of the

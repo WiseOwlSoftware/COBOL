@@ -2,7 +2,7 @@
 *> id: pb7903_rollback_reopens_print_file
 *> rules: [GR-14.9.36.4-3, GR-14.9.51.4-25]
 *> accept: {from: 2023}
-*> requires: [A.3-6, A.3-32, A.3-37, A.4.3]
+*> requires: [A.3-6, A.3-37, A.4.3]
 *> source-format: free
 *>---
 *> kb/Work PB7903 - a print file open OUTPUT at the COMMIT, its last line still open (a WRITE AFTER ADVANCING presents the line

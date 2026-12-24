@@ -4,6 +4,7 @@
  "display": "DYNAMIC LENGTH elementary item",
  "diagnosticCode": "COBOL0900",
  "citation": "ISO §2023:8.5.1.10 / §2023:13.18.19 — variable-length min-0 string; §2023:13.16.3 SR18 permitted co-clauses; §2023:13.18.19.3 SR1 PICTURE one N or X",
+ "citation2014": "ISO §2014:8.5.1.7 / §2014:13.18.19",
  "introducedIn": 2014,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

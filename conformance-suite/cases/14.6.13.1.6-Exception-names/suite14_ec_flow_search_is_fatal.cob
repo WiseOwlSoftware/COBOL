@@ -2,6 +2,7 @@
       *> id: suite14_ec_flow_search_is_fatal
       *> rules: [GR-14.6.13.1.6-T13.40, 2014-GR-14.6.12.1.5-T14.28]
       *> accept: {from: 2014}
+      *> requires: [A.4.4]
       *> source-format: fixed
       *>---
       *> §2014:14.6.12.1.5 Table 14 row 28: "EC-FLOW-SEARCH | Fatal |

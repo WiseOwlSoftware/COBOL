@@ -5,7 +5,7 @@
 *>    2014-GR-13.18.38.3-17, GR-14.6.13.1.6-T13.12,
 *>    2014-GR-14.9.35.3-30]
 *> accept: {from: 2014}
-*> requires: [A.4.4]
+*> requires: [A.3-46, A.4.4]
 *> source-format: free
 *> portable: unverified
 *>---
@@ -41,34 +41,42 @@
        01 WS-TABLE.
           05 WS-E PIC 9(3) OCCURS DYNAMIC CAPACITY IN WS-CAP FROM 2 TO 6.
        01 WS-A PIC 9(4) VALUE 9.
+       01  WS-CAP-E PIC ZZ9.
        PROCEDURE DIVISION.
        DECLARATIVES.
        D-BS SECTION.
            USE AFTER EC EC-BOUND-SET.
        D-BS-P.
-           DISPLAY "BS-DECL CAP=" WS-CAP.
+           MOVE WS-CAP TO WS-CAP-E
+           DISPLAY "BS-DECL CAP=" WS-CAP-E.
        END DECLARATIVES.
        MAIN-SECTION SECTION.
        MAIN-P.
            SET WS-CAP TO 4.
            DISPLAY "S1=" FUNCTION EXCEPTION-STATUS.
-           DISPLAY "C1=" WS-CAP.
+           MOVE WS-CAP TO WS-CAP-E
+           DISPLAY "C1=" WS-CAP-E.
            SET WS-CAP TO WS-A.
            DISPLAY "S2=" FUNCTION EXCEPTION-STATUS.
-           DISPLAY "C2=" WS-CAP.
+           MOVE WS-CAP TO WS-CAP-E
+           DISPLAY "C2=" WS-CAP-E.
            SET LAST EXCEPTION TO OFF.
            SET WS-CAP UP BY 1.
            DISPLAY "S3=" FUNCTION EXCEPTION-STATUS.
-           DISPLAY "C3=" WS-CAP.
+           MOVE WS-CAP TO WS-CAP-E
+           DISPLAY "C3=" WS-CAP-E.
            SET LAST EXCEPTION TO OFF.
            SET WS-CAP DOWN BY 1.
            DISPLAY "S4=" FUNCTION EXCEPTION-STATUS.
-           DISPLAY "C4=" WS-CAP.
+           MOVE WS-CAP TO WS-CAP-E
+           DISPLAY "C4=" WS-CAP-E.
            SET LAST EXCEPTION TO OFF.
            SET WS-CAP DOWN BY 5.
            DISPLAY "S5=" FUNCTION EXCEPTION-STATUS.
-           DISPLAY "C5=" WS-CAP.
+           MOVE WS-CAP TO WS-CAP-E
+           DISPLAY "C5=" WS-CAP-E.
            SET WS-CAP DOWN BY 100.
            DISPLAY "S6=" FUNCTION EXCEPTION-STATUS.
-           DISPLAY "C6=" WS-CAP.
+           MOVE WS-CAP TO WS-CAP-E
+           DISPLAY "C6=" WS-CAP-E.
            STOP RUN.

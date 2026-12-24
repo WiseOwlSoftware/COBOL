@@ -4,6 +4,7 @@
       *>    2014-AR-15.21.2-1, 2014-AR-15.42.2-1, 2014-AR-15.43.2-1]
       *> accept: {from: 2002}
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> kb/Work PB5130 - from COBOL-2002 the integer date form ends
       *> at 9999-12-31.

@@ -2,7 +2,7 @@
 *> id: l1_acos_argument_domain
 *> rules: [AR-15.8.3-2]
 *> accept: {from: 2023}
-*> requires: [A.4.12]
+*> requires: [A.3-46, A.4.12]
 *> source-format: free
 *>---
       *> ISO §2023:15.8.3 AR2 — ACOS argument-1 VALUE domain: the closed interval [-1, +1] is admitted at

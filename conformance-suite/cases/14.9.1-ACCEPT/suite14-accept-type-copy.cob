@@ -3,6 +3,7 @@
       *> rules: [2014-SR-14.9.1.2-6, SR-14.9.1.3-6]
       *> flag: {kind: syntax, at: {from: 2014}}
       *> control: suite14_accept_variable_length_group_control
+      *> requires: [A.4.4, A.4.5]
       *> source-format: fixed
       *>---
       *> §2014:14.9.1.2 SR6 and §2023:14.9.1.3 SR6: "Neither

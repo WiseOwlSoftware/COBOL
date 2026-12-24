@@ -7,7 +7,6 @@
 *> accept: [2002, 2014]
 *> requires: [2014-A.4.10]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1137 - INVOKE arguments bind through the rules CALL's
       *> operands take (ISO 14.9.23.3 / 14.9.23.4 GR6). Every value below is
@@ -23,8 +22,11 @@
       *>         stays 00100.
       *>  KONST  a constant-name is literal-2 (13.10.3 SR2) -> LN=0042,
       *>         bare and BY CONTENT.
-      *>  HEX    X"4142434445" is an alphanumeric literal (8.3.3.2) -> ABCDE;
-      *>         X"41" moves into PIC X(5) as "A    " (MOVE rules).
+      *>  HEX    X"4142434445" is an alphanumeric literal (8.3.3.2) -> the
+      *>         formal equals it; X"41" moves into PIC X(5) with four spaces
+      *>         after it (MOVE rules) -> the formal equals X"41", which the
+      *>         comparison extends with spaces. Which characters the bit
+      *>         configurations are is the character set's.
       *>  NAT    N"ABCDE" is a national literal (8.3.3.5) -> ABCDE.
       *>  NULL   NULL is an identifier of category object reference
       *>         (8.4.3.1.3 SR7, 8.4.3.7.3 SR2) -> the formal is NULL.
@@ -143,14 +145,25 @@
        LINKAGE SECTION.
        01 LX PIC X(5).
        PROCEDURE DIVISION USING LX.
-           DISPLAY "HEX LX=[" LX "]".
+           IF LX = X"4142434445" DISPLAY "HEX LX=FIVE"
+           ELSE
+               IF LX = X"41" DISPLAY "HEX LX=ONE"
+               ELSE DISPLAY "HEX LX WRONG" END-IF
+           END-IF.
        END METHOD TAKEX.
        METHOD-ID. TAKENAT.
        DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01  LNN-E PIC X(5).
        LINKAGE SECTION.
        01 LNN PIC N(5).
        PROCEDURE DIVISION USING LNN.
-           DISPLAY "NAT LNN=" LNN.
+           IF LNN = N"ABCDE"
+               MOVE "ABCDE" TO LNN-E
+           ELSE
+               MOVE ALL "?" TO LNN-E
+           END-IF
+           DISPLAY "NAT LNN=" LNN-E.
        END METHOD TAKENAT.
        METHOD-ID. TAKEO.
        DATA DIVISION.

@@ -4,7 +4,6 @@
 *>    2014-GR-11.7.3-6, 2014-GR-9.3.6-p1, 2014-FMT-8.4.2.9.1]
 *> accept: [2002, 2014]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1449 -- a property reached through an INTERFACE-typed
       *> object reference.  ISO 11.7.2: the METHOD-ID format, with its
@@ -38,18 +37,23 @@
        01 A USAGE OBJECT REFERENCE PB1449A.
        01 B USAGE OBJECT REFERENCE PB1449B.
        01 I USAGE OBJECT REFERENCE PB1449I.
+       01  BAL-E1 PIC X(5).
        PROCEDURE DIVISION.
        MAIN.
            INVOKE PB1449A "NEW" RETURNING A.
            INVOKE PB1449B "NEW" RETURNING B.
            SET I TO A.
-           DISPLAY "A=" BAL OF I.
+           MOVE BAL OF I TO BAL-E1
+           DISPLAY "A=" BAL-E1.
            MOVE 42 TO BAL OF I.
-           DISPLAY "A=" BAL OF I.
+           MOVE BAL OF I TO BAL-E1
+           DISPLAY "A=" BAL-E1.
            SET I TO B.
-           DISPLAY "B=" BAL OF I.
+           MOVE BAL OF I TO BAL-E1
+           DISPLAY "B=" BAL-E1.
            MOVE 10 TO BAL OF I.
-           DISPLAY "B=" BAL OF I.
+           MOVE BAL OF I TO BAL-E1
+           DISPLAY "B=" BAL-E1.
            STOP RUN.
        END PROGRAM PB1449P.
 

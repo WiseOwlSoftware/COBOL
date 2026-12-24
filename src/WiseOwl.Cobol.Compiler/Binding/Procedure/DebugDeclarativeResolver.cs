@@ -126,10 +126,10 @@ internal sealed class DebugDeclarativeResolver(BinderContext ctx, ProcedureTable
     /// as written, <c>P1 OF S1</c>. <c>GetText()</c> of the node would glue the words (<c>P1OFS1</c>), and a subscript or reference modifier is left off.</summary>
     private static string DebugOperandAsWritten(Core.DataReferenceContext operand)
     {
-        // A counter register (LINAGE-COUNTER, LINE-COUNTER, PAGE-COUNTER) is a keyword token, and its cobolWord() is the QUALIFIER:
+        // A counter register (LINAGE-COUNTER, LINE-COUNTER, PAGE-COUNTER) is a keyword token, optionally qualified:
         // X3.23-1985 USE FOR DEBUGGING GR13 (§1985:XV.3.2.4) names the word and all its qualifiers separated by IN or OF.
         if (operand.GetChild(0) is Antlr4.Runtime.Tree.ITerminalNode keyword)
-            return operand.cobolWord() is { } file ? $"{keyword.GetText()} {operand.GetChild(1).GetText()} {ProcedureNameShape.WordAsWritten(file)}" : keyword.GetText();
+            return operand.counterQualifier() is { } of ? $"{keyword.GetText()} {of.GetChild(0).GetText()} {ProcedureNameShape.WordAsWritten(of.cobolWord())}" : keyword.GetText();
         string written = operand.cobolWord() is { } word ? ProcedureNameShape.WordAsWritten(word) : operand.GetText();
         foreach (var suffix in operand.dataReferenceSuffix())
             if (suffix.qualification() is { } q)
@@ -169,7 +169,7 @@ internal sealed class DebugDeclarativeResolver(BinderContext ctx, ProcedureTable
     /// admits it by name: "Identifier-1 must not reference any data item defined in the Report Section except sum counters".
     /// A silent probe, like <see cref="NamesDataItem"/>.</summary>
     private DataItem? SumCounterOf(Core.DataReferenceContext operand) =>
-        operand.Register() == SpecialRegister.None && operand.cobolWord() is not null
+        operand.cobolWord() is not null
         && ctx.Refs.Counters.SumCounterFamilyFor(operand, report: false) is (_, { } family)
             ? family.Register : null;
 

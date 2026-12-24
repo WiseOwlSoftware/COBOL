@@ -2,7 +2,7 @@
       *> id: pb7684_release_global_sort_record_outside_sort
       *> rules: [GR-14.9.32.4-1, 2014-GR-14.9.30.3-1]
       *> accept: {from: 2002}
-      *> requires: [A.4.12]
+      *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
       *>---
       *> kb/Work PB7684 - the RELEASE of a containing program's GLOBAL

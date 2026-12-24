@@ -2,7 +2,7 @@
 *> id: ref_mod_zero_length
 *> rules: [GR-7.3.23.3-1, GR-8.4.3.3.4-5, GR-7.1-T2.16, GR-7.3.23.1-p1]
 *> accept: {from: 2023}
-*> requires: [A.4.12]
+*> requires: [A.3-46, A.4.12]
 *> source-format: free
 *>---
       *> REF-MOD-ZERO-LENGTH directive (ISO/IEC 1989:2023 §2023:7.3.23; §2023:8.4.3.3.4 GR5c;

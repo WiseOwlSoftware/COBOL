@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/ItemCategory.cs#IsIndexMessageTagObjectOrPointer; src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckConditionNameAssociationsPass.cs#CheckConditionNameAssociationsPass",
  "test-ref": "conformance:cases/13.18.60@2014-USAGE-clause/2014-SR-13_18_60_2-11; conformance:cases/13.16.58@2002-USAGE-CLAUSE/g2002-condvar-program-pointer; conformance:cases/13.16-Data-description/pb488-cond-var-class-index; conformance:cases/13.18.60@2014-USAGE-clause/2014-SR-13_18_60_2-11-2; conformance:cases/13.18.60@2014-USAGE-clause/2014-SR-13_18_60_2-11-3",
- "notes": "§2014:13.18.60.2 SR11. Conditional variable refused, by class: index, pb488-cond-var-class-index; program-pointer, g2002-condvar-program-pointer (to widen); function-pointer, data-pointer and object reference, the three placed programs."
+ "notes": "§2014:13.18.60.2 SR11. Conditional variable refused, by class: index, pb488-cond-var-class-index; program-pointer, g2002-condvar-program-pointer ; function-pointer, data-pointer and object reference, the three placed programs."
 }

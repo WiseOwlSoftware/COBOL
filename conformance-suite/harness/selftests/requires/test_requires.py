@@ -2,8 +2,12 @@
 """requires.py on planted program text (DESIGN-conformance-suite.md §3.1 `requires`): the optional module or
 processor-dependent element a phrase belongs to, read in the statement or division that gives the phrase its meaning; a word
 inside a literal or a word the program defines is no use; the names a header holds at the test's editions; the header line
-replaced, inserted or removed; the tests read (the marked ones accepted at the edition)."""
+replaced, inserted or removed; the tests read (the marked ones judged at the edition); the detection of an exception
+condition, read from the checking a program enables; the element a cleared test uses and does not name."""
+import json
 import sys
+import tempfile
+from pathlib import Path
 from types import SimpleNamespace
 
 import selftest_cases
@@ -80,6 +84,22 @@ def case_01_a_phrase_is_read_in_the_statement_or_division_that_gives_it_meaning(
     expect.equal("DEFAULT ROUNDED is A.3 item 9; a DEFAULT clause of a data description is VALIDATE (A.4.14)",
                  [_needs("IDENTIFICATION DIVISION. PROGRAM-ID. P. OPTIONS. DEFAULT ROUNDED MODE IS TRUNCATION."),
                   _needs("DATA DIVISION. WORKING-STORAGE SECTION. 01 A PIC 9 DEFAULT 9.")], [["A.3-9"], ["A.4.14"]])
+    item = "DATA DIVISION. WORKING-STORAGE SECTION. 01 A PIC 9 {}."
+    expect.equal("the clauses of a validation entry (§2023:13.16 format 4) are VALIDATE (A.4.14 items 1, 4, 5, 7, 8)",
+                 [_needs(item.format(c)) for c in ("CLASS IS NUMERIC", "INVALID WHEN B = 1", "PRESENT WHEN B = 1", "OCCURS 3 VARYING I FROM 1",
+                                                   ". 88 VALUES 1 2 ARE VALID", ". 88 C VALUE 1 WHEN SET TO FALSE 2")], [["A.4.14"]] * 5 + [[]])
+    expect.equal("... and in a report section Report Writer (A.4.11 items 14 and 20)",
+                 _needs("DATA DIVISION. REPORT SECTION. RD R. 01 G TYPE DETAIL PRESENT WHEN B = 1. 02 COLUMN 1 OCCURS 2 VARYING I SOURCE I."),
+                 ["A.4.11"])
+    expect.equal("RECORD IS VARYING, the CLASS specifier of the repository and an END CLASS marker are core",
+                 [_needs("DATA DIVISION. FILE SECTION. FD F RECORD IS VARYING DEPENDING ON N."),
+                  _needs("DATA DIVISION. WORKING-STORAGE SECTION. 01 A PIC 9. END CLASS C. PROGRAM-ID. P. ENVIRONMENT DIVISION. "
+                         "CONFIGURATION SECTION. REPOSITORY. CLASS C.")], [[], []])
+    expect.equal("the division is that of each program of a compilation group",
+                 _needs("PROGRAM-ID. P. DATA DIVISION. WORKING-STORAGE SECTION. 01 A PIC 9. PROCEDURE DIVISION. STOP RUN. END PROGRAM P. "
+                        "PROGRAM-ID. Q. DATA DIVISION. WORKING-STORAGE SECTION. 01 A PIC 9 DEFAULT 9."), ["A.4.14"])
+    expect.equal("FUNCTION STANDARD-COMPARE is A.3 item 25 and A.4.9 item 11",
+                 _needs("MOVE FUNCTION STANDARD-COMPARE (A B) TO C."), ["A.3-25", "A.4.9"])
     expect.equal("RECORD DELIMITER IS STANDARD-1 is A.3 item 26; the STANDARD-1 alphabet is none",
                  [_needs("ENVIRONMENT DIVISION. INPUT-OUTPUT SECTION. FILE-CONTROL. SELECT F ASSIGN TO \"F\" "
                          "RECORD DELIMITER IS STANDARD-1."),
@@ -119,6 +139,7 @@ def case_02_the_names_are_those_of_the_editions_the_test_is_judged_at(expect):
     expect.equal("the PADDING CHARACTER clause is 2002's item 9", names("SELECT F ASSIGN TO \"F\" PADDING CHARACTER IS \"*\".", "2002"),
                  ["2002-B.3-9"])
     expect.equal("a word the program defines is a name, no element's word", _needs("ADD 1 TO COMMIT.", defined=["COMMIT"]), [])
+    expect.equal("so is a compilation variable", _needs(">>DEFINE EC-FLOW-SEARCH AS 1\nCONTINUE."), [])
 
 
 def case_03_the_header_line_is_replaced_inserted_or_removed(expect):
@@ -133,18 +154,120 @@ def case_03_the_header_line_is_replaced_inserted_or_removed(expect):
     expect.equal("no name, no line", T.with_requires(free, []), free.replace("*> requires: [A.4.2]\r\n", ""))
 
 
-def case_04_the_tests_read_are_the_marked_ones_accepted_at_the_edition(expect):
+def case_04_the_tests_read_are_the_marked_ones_judged_at_the_edition(expect):
     def case(id, accept, portable=False, tree="cases", requires=(), flag=()):
         return SimpleNamespace(test_id=id, accept=tuple(accept), portable=portable, tree=tree, requires=tuple(requires),
                                flag=SimpleNamespace(at=tuple(flag)) if flag else None, defined=frozenset(),
                                path=f"{tree}/F/{id}.cob", stream=_stream("RESUME AT NEXT STATEMENT."))
     cases = [case("a", ["2023"]), case("b", ["2023"], portable=True), case("c", ["2002"]), case("d", ["2023"], tree="wiseowl"),
              case("e", ["2023"], requires=["A.4.12"]), case("f", ["2014"]), case("g", ["2014"], flag=["2023"])]
-    expect.equal("by default the marked tests of cases/ accepted there that omit an element",
-                 [(c.test_id, m) for c, m in T.omissions(cases, "2023", ELEMENTS)], [("a", ["A.4.12"])])
-    expect.equal("with every, the cleared tests too", [c.test_id for c, _ in T.omissions(cases, "2023", ELEMENTS, every=True)], ["a", "b"])
+    expect.equal("by default the marked tests of cases/ accepted or flagged there that omit an element",
+                 [(c.test_id, m) for c, m in T.omissions(cases, "2023", ELEMENTS)], [("a", ["A.4.12"]), ("g", ["A.4.12"])])
+    expect.equal("with every, the cleared tests too", [c.test_id for c, _ in T.omissions(cases, "2023", ELEMENTS, every=True)], ["a", "b", "g"])
     expect.equal("a test judged at 2014 alone omits 2014's name, one flagged at 2023 too the 2023 name",
                  [(c.test_id, m) for c, m in T.omissions(cases, "2014", ELEMENTS)], [("f", ["2014-A.4.11"]), ("g", ["A.4.12"])])
+
+
+def _checked(code: str, defined=()) -> list:
+    return sorted(T.checked(_stream(code), frozenset(defined)))
+
+
+def case_05_the_conditions_whose_detection_a_program_asks_for(expect):
+    expect.equal("a TURN directive that enables checking, its ON optional, each name of it",
+                 [_checked(">>TURN EC-BOUND-SUBSCRIPT EC-SIZE CHECKING ON\nCONTINUE."), _checked(">>TURN EC-ALL CHECKING\nCONTINUE."),
+                  _checked(">>TURN EC-SIZE CHECKING ON WITH LOCATION\nCONTINUE.")], [["EC-BOUND-SUBSCRIPT", "EC-SIZE"], ["EC-ALL"], ["EC-SIZE"]])
+    expect.equal("a TURN directive that disables checking asks for none", _checked(">>TURN EC-SIZE CHECKING OFF\nCONTINUE."), [])
+    expect.equal("a WHEN phrase of an exception-checking PERFORM enables checking for its names (§2023:14.9.28.4 GR14)",
+                 _checked("PERFORM COMPUTE A = B WHEN EC-SIZE EC-DATA DISPLAY \"E\" END-PERFORM."), ["EC-DATA", "EC-SIZE"])
+    expect.equal("a USE procedure alone enables none", _checked("USE AFTER EXCEPTION CONDITION EC-SIZE."), [])
+    turn = ">>TURN {} CHECKING ON\n"
+    expect.equal("a condition a RAISE statement or a RAISING phrase raises by name is not detected",
+                 [_checked(turn.format("EC-SIZE-OVERFLOW") + "RAISE EXCEPTION EC-SIZE-OVERFLOW."),
+                  _checked(turn.format("EC-SIZE-OVERFLOW") + "GOBACK RAISING EXCEPTION EC-SIZE-OVERFLOW."),
+                  _checked(turn.format("EC-OO-EXCEPTION") + "GOBACK RAISING OB.")], [[], [], []])
+    expect.equal("the RAISING phrase of a procedure division header raises none",
+                 _checked(turn.format("EC-SIZE-OVERFLOW") + "PROCEDURE DIVISION RAISING EC-SIZE-OVERFLOW. GOBACK RAISING LAST EXCEPTION."),
+                 ["EC-SIZE-OVERFLOW"])
+    expect.equal("EC-USER and an implementor's condition are no matter of detection", _checked(turn.format("EC-USER-A EC-IMP-B EC-SIZE-IMP")), [])
+    expect.equal("a condition the I-O status gives is not either, and EC-I-O without LINAGE names those alone",
+                 [_checked(turn.format("EC-I-O-AT-END EC-I-O") + "READ F."), _checked("FD F LINAGE 5. " + turn.format("EC-I-O") + "WRITE R.")],
+                 [[], ["EC-I-O"]])
+
+
+def case_06_a_cleared_test_names_the_detection_or_is_listed_with_the_reason(expect):
+    elements = annex_elements.Elements(frozenset({"A.3-46"}), {"2002": {}, "2014": {"A.3-40": "A.3-46"}})
+
+    def case(id, accept, portable=True, tree="cases", requires=(), flag=(), code=">>TURN EC-SIZE CHECKING ON\nCONTINUE."):
+        return SimpleNamespace(test_id=id, accept=tuple(accept), portable=portable, tree=tree, requires=tuple(requires),
+                               flag=SimpleNamespace(at=tuple(flag)) if flag else None, defined=frozenset(), path=f"{tree}/F/{id}.cob",
+                               stream=_stream(code))
+
+    def problems(cases, listed=()):
+        return [(c and c.test_id, m) for c, m in T.detection_problems(cases, elements, dict.fromkeys(listed, "why"))]
+    expect.equal("the name of the editions judged; none at 2002, whose list has no such item",
+                 [T.detection_names(case("a", at, flag=flag), elements) for at, flag in
+                  ((["2014", "2023"], ()), (["2002", "2014"], ()), (["2014"], ["2023"]), (["2002"], ["2023"]), (["2002"], ()))],
+                 [["A.3-46"], ["2014-A.3-40"], ["A.3-46"], [], []])
+    refused = problems([case("a", ["2023"]), case("b", ["2023"], requires=["A.3-46"]), case("c", ["2023"], portable=False),
+                        case("d", ["2002"]), case("e", ["2023"], tree="wiseowl"), case("f", ["2014"]), case("g", ["2023"])], ["g"])
+    expect.equal("refused: the cleared tests of cases/ that neither name it nor are listed", [i for i, _ in refused], ["a", "f"])
+    expect.equal("... with the name to write", ["name A.3-46 in requires" in refused[0][1], "name 2014-A.3-40 in requires" in refused[1][1]],
+                 [True, True])
+    stale = problems([case("a", ["2023"], requires=["A.3-46"]), case("b", ["2002"]), case("c", ["2023"], code="CONTINUE.")], ["a", "b", "c", "x"])
+    expect.equal("a listed test that names the element, needs no entry or does not exist is refused", [i for i, _ in stale], ["a", "b", "c", None])
+    expect.equal("the tool proposes the element for a test that is not listed",
+                 [(c.test_id, m) for c, m in T.omissions([case("a", ["2023"]), case("g", ["2023"])], "2023", elements, True, ["g"])],
+                 [("a", ["A.3-46"])])
+
+
+def case_07_the_list_of_the_tests_that_need_no_detection(expect):
+    with tempfile.TemporaryDirectory() as d:
+        path = Path(d) / "listed.json"
+        path.write_text(json.dumps({"r1": ["a", "b"], "r2": ["c"]}), encoding="utf-8")
+        expect.equal("test id to reason", T.load_not_detected(path), {"a": "r1", "b": "r1", "c": "r2"})
+        path.write_text(json.dumps({"r1": ["a"], "r2": ["a"]}), encoding="utf-8")
+        try:
+            T.load_not_detected(path)
+            twice = None
+        except ValueError as e:
+            twice = "twice" in str(e)
+        expect.equal("a test listed twice is refused", twice, True)
+
+
+def case_08_a_cleared_test_names_each_element_its_text_uses(expect):
+    def case(id, accept, portable=True, tree="cases", requires=(), flag=(), code="RESUME AT NEXT STATEMENT. READ F WITH LOCK."):
+        return SimpleNamespace(test_id=id, accept=tuple(accept), portable=portable, tree=tree, requires=tuple(requires),
+                               flag=SimpleNamespace(at=tuple(flag)) if flag else None, defined=frozenset(), path=f"{tree}/F/{id}.cob",
+                               stream=_stream(code))
+
+    def problems(cases, baseline):
+        return [(c and c.test_id, m) for c, m in T.naming_problems(cases, ELEMENTS, baseline)]
+    both = ["A.4.7", "A.4.12"]
+    refused = problems([case("a", ["2023"], requires=["A.4.7"]), case("b", ["2023"], requires=both), case("c", ["2023"], portable=False),
+                        case("d", ["2023"], tree="wiseowl"), case("e", [], flag=["2023"]), case("f", ["2023"], code="CONTINUE.")], {})
+    expect.equal("refused: the cleared tests of cases/ accepted or flagged somewhere that omit a name", [i for i, _ in refused], ["a", "e"])
+    expect.equal("... with the names", ["uses A.4.12, which" in refused[0][1], "uses A.4.7, A.4.12, which" in refused[1][1]], [True, True])
+    cases = [case("a", ["2023"]), case("b", ["2023"], requires=["A.4.7"]), case("c", ["2023"], requires=both)]
+    exact = {"a": both, "b": ["A.4.12"]}
+    expect.equal("the baseline holds exactly what is omitted", problems(cases, exact), [])
+    stale = {"a": ["A.4.12"], "b": both, "c": both, "x": both}
+    expect.equal("a name the baseline lacks, one it has too many and an entry of no cleared test are refused",
+                 [i for i, _ in problems(cases, stale)], ["a", "b", "c", None])
+    expect.equal("pruning takes out what is named and adds nothing", T.pruned(cases, ELEMENTS, stale), {"a": ["A.4.12"], "b": ["A.4.12"]})
+    with tempfile.TemporaryDirectory() as d:
+        (Path(d) / "harness").mkdir()
+        path = Path(d) / "harness" / T.BASELINE.name
+        expect.equal("no file, no entry", T.load_baseline(path), {})
+        path.write_text(json.dumps(stale), encoding="utf-8")
+        T.main(["--prune-baseline"], lambda: (cases, ELEMENTS), Path(d))
+        expect.equal("--prune-baseline writes it", T.load_baseline(path), {"a": ["A.4.12"], "b": ["A.4.12"]})
+        (Path(d) / "cases" / "F").mkdir(parents=True)
+        for i in ("a", "b"):
+            (Path(d) / f"cases/F/{i}.cob").write_bytes(b"*> source-format: free\n")
+        T.main(["--prune-baseline", "--apply"], lambda: (cases, ELEMENTS), Path(d))
+        expect.equal("with --apply the headers hold the names and no entry is left",
+                     [(Path(d) / f"cases/F/{i}.cob").read_bytes().split(b"\n")[0] for i in ("a", "b")] + [T.load_baseline(path)],
+                     [b"*> requires: [A.4.12]", b"*> requires: [A.4.7, A.4.12]", {}])
 
 
 if __name__ == "__main__":

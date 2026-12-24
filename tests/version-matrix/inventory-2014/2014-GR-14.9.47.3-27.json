@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#NextSequentialSlot; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitWrite",
  "test-ref": "conformance:cases/14.8.47@2002-WRITE-STATEMENT/g2_write_relative_extend_key; conformance:cases/14.8.47@2002-WRITE-STATEMENT/2002-GR-14_8_47_3-26",
- "notes": "Extend numbers from highest+1 consecutively and moves each number to the relative key (RK2 6,7,8 over a preset 999). Widen both."
+ "notes": "Extend numbers from highest+1 consecutively and moves each number to the relative key (RK2 6,7,8 over a preset 999)."
 }

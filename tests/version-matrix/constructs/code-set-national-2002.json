@@ -4,6 +4,7 @@
  "display": "the CODE-SET national phrases (alphabet-name-2 / FOR)",
  "diagnosticCode": "COBOL0900",
  "citation": "ISO §2023:13.18.13.2; §2023:13.18.13.3 SR2",
+ "citation2002": "ISO §2002:13.16.13.1; §2002:13.16.13.2 SR2",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

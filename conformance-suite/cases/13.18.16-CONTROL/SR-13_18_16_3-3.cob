@@ -1,12 +1,14 @@
       *>--- conformance-case
       *> id: SR-13_18_16_3-3
-      *> rules: [SR-13.18.16.3-3, 2014-FMT-13.18.16.1]
+      *> rules: [SR-13.18.16.3-3, 2014-FMT-13.18.16.1,
+      *>    2014-SR-13.18.16.2-3]
       *> accept: {from: 2014}
       *> requires: [A.4.11]
       *> source-format: fixed
       *>---
+      *> The rule is §2014:13.18.16.2 SR3 at 2014.
       *> §2023:13.18.16.3 SR3 (CONTROL clause). An output test: the
-      *> program must translate and run at 2023 and DISPLAY exactly the
+      *> program must translate and run at 2014 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from written and run by the 2023 hand audit of the WEAK drafts
       *> (checked against the 2023 text, §2023:14.9.46.4 GR3b) by

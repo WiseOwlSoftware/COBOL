@@ -4,7 +4,6 @@
 *>    2014-SR-14.9.4.2-20, 2014-GR-14.9.4.3-9]
 *> accept: {from: 2002}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB238 - ISO 14.9.4.3 SR20's carve-out, the leg that had no arm at all: "BY CONTENT shall
       *> not be omitted when identifier-4 is an identifier that is permitted as a receiving operand, EXCEPT
@@ -29,11 +28,13 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 A USAGE OBJECT REFERENCE CPB238P.
+       01  BAL-E1 PIC X(5).
        PROCEDURE DIVISION.
        MAIN.
            INVOKE CPB238P "NEW" RETURNING A
            CALL "PB238PS1" AS NESTED USING BAL OF A
-           DISPLAY "AFTER=" BAL OF A
+           MOVE BAL OF A TO BAL-E1
+           DISPLAY "AFTER=" BAL-E1
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB238PS1.

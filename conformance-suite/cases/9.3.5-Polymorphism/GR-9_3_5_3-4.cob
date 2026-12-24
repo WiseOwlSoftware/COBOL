@@ -1,29 +1,89 @@
       *>--- conformance-case
       *> id: GR-9_3_5_3-4
-      *> rules: [GR-9.3.5.3-4]
-      *> accept: {from: 2023}
+      *> rules: [GR-9.3.5.3-4, 2014-GR-9.3.5.2-4]
+      *> accept: {from: 2014}
+      *> requires: [A.3-46]
       *> source-format: fixed
       *>---
-      *> §2023:9.3.5.3 GR4 (Polymorphism). An output test: the program
-      *> must translate and run at 2023 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. Placed from the
-      *> audit's draft, confirmed by scripts/spec/place_witnesses.py
-      *> (kb/Work PB4995).
+      *> §2023:9.3.5.3 GR4, §2014:9.3.5.2 GR4: the method resolution
+      *> signature contains the CURRENCY SIGN clause. "Currency
+      *> symbols match if and only if the corresponding currency
+      *> strings are the same" (§2023:14.8.2.3.2).
+      *> The method takes PIC $$$9 with $ for the string EUR. In the
+      *> first program the symbol U stands for EUR: UUU9 matches. In
+      *> the second one $ stands for GBP: the same characters $$$9
+      *> are another picture, and the invocation fails, with
+      *> EC-OO-METHOD where the signature selects the method and with
+      *> EC-OO-UNIVERSAL where parametric polymorphism, an optional
+      *> feature, is not provided. EC-OO takes both.
+       >>TURN EC-OO-METHOD EC-OO-UNIVERSAL CHECKING ON
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. CURSIGN.
+       CLASS-ID. Shower INHERITS FROM BASE.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        SPECIAL-NAMES.
-           CURRENCY SIGN IS "#".
+           CURRENCY SIGN IS "EUR" WITH PICTURE SYMBOL "$".
+       REPOSITORY.
+           CLASS BASE.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       PROCEDURE DIVISION.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. SHOW.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 P PIC $$$9.
+       PROCEDURE DIVISION USING P.
+           DISPLAY "SHOW " P
+           GOBACK.
+       END METHOD SHOW.
+       END OBJECT.
+       END CLASS Shower.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EUROS.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           CURRENCY SIGN IS "EUR" WITH PICTURE SYMBOL "U".
+       REPOSITORY.
+           CLASS Shower.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01  WS-AMT1     PIC 9(4)V99 VALUE 1234.50.
-       01  WS-AMT2     PIC 9(5)V99 VALUE 12.30.
-       01  WS-ED1      PIC #9,999.99.
-       01  WS-ED2      PIC ###,##9.99.
+       01 U-REF USAGE OBJECT REFERENCE.
+       01 A PIC UUU9.
        PROCEDURE DIVISION.
-           MOVE WS-AMT1 TO WS-ED1
-           MOVE WS-AMT2 TO WS-ED2
-           DISPLAY "[" WS-ED1 "]"
-           DISPLAY "[" WS-ED2 "]"
+       MAIN-P.
+           INVOKE Shower "New" RETURNING U-REF
+           MOVE 123 TO A
+           INVOKE U-REF "SHOW" USING A
+           CALL "POUNDS"
            STOP RUN.
+       END PROGRAM EUROS.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. POUNDS.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           CURRENCY SIGN IS "GBP" WITH PICTURE SYMBOL "$".
+       REPOSITORY.
+           CLASS Shower.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 U-REF USAGE OBJECT REFERENCE.
+       01 A PIC $$$9.
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       NO-MATCH SECTION.
+           USE AFTER EXCEPTION CONDITION EC-OO.
+       NO-MATCH-P.
+           DISPLAY "NO MATCH"
+           STOP RUN.
+       END DECLARATIVES.
+       MAIN-SEC SECTION.
+       MAIN-P.
+           INVOKE Shower "New" RETURNING U-REF
+           MOVE 123 TO A
+           INVOKE U-REF "SHOW" USING A
+           DISPLAY "MATCHED"
+           STOP RUN.
+       END PROGRAM POUNDS.

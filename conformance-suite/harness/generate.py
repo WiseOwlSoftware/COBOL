@@ -76,10 +76,12 @@ import cobol_text  # noqa: E402  (this directory's: the reference format, tokens
 import config  # noqa: E402  (this directory's: the harness's adapter, profile and baseline formats)
 import obligations  # noqa: E402  (this directory's: the held editions' row obligations and witnesses, kb/Work PB6048)
 import completeness  # noqa: E402  (this directory's: the completeness report, kb/Work PB4688)
+import implementor_names  # noqa: E402  (this directory's: the placeholders of the names only the implementor gives)
 import measurements  # noqa: E402  (this directory's: the second compiler's recorded verdicts, kb/Work PB6054)
 import program_reading  # noqa: E402  (this directory's: what the text of one test states, and the store of it)
 import placement  # noqa: E402  (this directory's: the facilities a test stands on and their windows)
 import reach  # noqa: E402  (this directory's: what reaches a content variant in a program)
+import requires  # noqa: E402  (this directory's: the elements a program text uses)
 import critical_status  # noqa: E402  (this directory's: whether a portable test goes on past a critical I-O status, kb/Work PB6883)
 import generated_output  # noqa: E402  (the one way a generator clears the directory it writes: never wholesale)
 import inventory_schema  # noqa: E402  (the inventory's one schema: its editions, its evidence predicates)
@@ -92,6 +94,9 @@ RESERVED_WORDS_PATH = REPO / "tests" / "version-matrix" / "reserved-words.json"
 SPEC_PATH = REPO / "specs" / "ISO_COBOL_2023.md"
 ELEMENTS_PATH = SUITE / annex_elements.FILE
 IMPLEMENTOR_DEFINED_PATH = SUITE / "implementor-defined.json"
+#: The ids of the cleared tests that write out the operand of a LOCALE or ORDER TABLE clause instead of its placeholder
+#: (`cobol_source.written_out_names`). It only shrinks.
+NAMES_BASELINE_PATH = HARNESS / "implementor-names-baseline.json"
 IMPLEMENTOR_ONLY_PATH = SUITE / "implementor-only.json"
 CLOSED_DEPARTURES_PATH = SUITE / "closed-departures.json"
 #: WiseOwl's refusals and compile options, ONE FILE PER TEST (§4): a landing that adds a refusal adds a file no other
@@ -258,6 +263,8 @@ class Case:
     #: Where the program (or a library text it copies) executes an ACCEPT that reads standard input, `(path, line)`, None
     #: when it executes none (`cobol_source.device_accepts`); read once so `check_cases` needs the Case alone.
     device_accept_at: tuple[Path | str, int] | None = None
+    #: The operands of LOCALE and ORDER TABLE clauses a suite test writes out, `[path, line, refusal]` (§3.3).
+    written_out: list[tuple[str, int, str]] = field(default_factory=list)
     #: The named COBOL libraries the test declares (§3.1 `libraries`), in the header's order, each `(library-name, its texts)`. Each text
     #: is also in `files`, as `<library-name>/<text>`: the working directory holds each library as a folder of that name.
     libraries: tuple[tuple[str, tuple[str, ...]], ...] = ()
@@ -329,6 +336,13 @@ class Inputs:
     #: The tests already accepted on both sides across a variant when the register arrived (placement.BASELINE): a ratchet the
     #: 2002 writing wave empties, never one a new test joins.
     variant_baseline: frozenset[str] = frozenset()
+    #: The tests that enable checking for an exception condition and whose expected result needs none detected, with the reason
+    #: (requires.py, `load_not_detected`): each other cleared test that enables it names A.3-46.
+    not_detected: dict[str, str] = field(default_factory=dict)
+    #: The cleared tests that do not yet name every element their text uses, with the names omitted (requires.py, `BASELINE`).
+    requires_baseline: dict[str, list[str]] = field(default_factory=dict)
+    #: The cleared tests that still write out a name of a LOCALE or ORDER TABLE clause (§3.3): NAMES_BASELINE_PATH.
+    names_baseline: frozenset[str] = frozenset()
     #: What reaches each variant of the edge in a program (reach.py), and the format points each test credits at the older edition.
     reach: Any = reach.EMPTY
     credited: Any = field(default_factory=dict)
@@ -922,11 +936,12 @@ class Reader:
             files.append(program_reading.Declared(name, _posix(path), on_disk.read_bytes() if on_disk.is_file() else None))
         program = program_reading.Program(
             path=_posix(case.path), text=text, source_format=case.source_format, header_end=h.end_line,
-            flag_line=h.lines["flag"] if case.flag is not None else None, accept=tuple(case.accept), in_suite=case.in_suite,
-            files=tuple(files))
+            flag_line=h.lines["flag"] if case.flag is not None else None, accept=tuple(case.accept),
+            requires=tuple(case.requires), in_suite=case.in_suite, files=tuple(files))
         r = self.store.reading(program) if self.store is not None else program_reading.read(program)
         for path, line, message in r.refusals:
             self.refuse(path, line, message)
+        case.written_out = r.written_out
         case.marked_line = r.marked_line
         case.words, case.defined = frozenset(r.words), frozenset(r.defined)
         case.stream, case.written = r.stream, r.written
@@ -1151,6 +1166,17 @@ def check_cases(reader: Reader) -> None:
                       f"{test_id!r} is in the baseline of tests placed across a variant but no longer is one (it is not "
                       f"accepted on both sides of the edge, no variant reaches its rules, or it holds the per-edition output): "
                       f"remove it")
+    for case, problem in requires.detection_problems(reader.cases, inputs.elements, inputs.not_detected):
+        reader.refuse((case.path if case is not None else requires.NOT_DETECTED.relative_to(SUITE)).as_posix(), 1, problem)
+    for case in reader.cases:
+        for path, line, message in case.written_out if case.test_id not in inputs.names_baseline else ():
+            reader.refuse(path, line, message)
+    for test_id in sorted(inputs.names_baseline - {c.test_id for c in reader.cases if c.written_out}):
+        reader.refuse(NAMES_BASELINE_PATH.relative_to(SUITE).as_posix(), 1,
+                      f"{test_id!r} is in the baseline of cleared tests that write out a locale or an ordering table, but no "
+                      f"longer is one: remove it")
+    for case, problem in requires.naming_problems(reader.cases, inputs.elements, inputs.requires_baseline):
+        reader.refuse((case.path if case is not None else requires.BASELINE.relative_to(SUITE)).as_posix(), 1, problem)
     _check_store_witnesses(reader)
     # wiseowl/diagnostics/ (§9): one file per refused test.
     for test_id, entry in inputs.diagnostics.items():
@@ -1403,6 +1429,10 @@ def entry_for(case: Case, edition: str, inputs: Inputs) -> dict[str, Any]:
         "requires": inputs.elements.claims(case.requires, edition),
         "words": sorted((case.words - reserved - inputs.keywords) | (case.defined - reserved)),
     }
+    # The names only the implementor gives that the test's placeholders stand for (§3.3): a compiler whose adapter lacks one gets
+    # NOT APPLICABLE. Present only for a test that writes one.
+    if names := implementor_names.used(case.words):
+        entry["implementor-names"] = names
     if case.build is not None:
         folder = case.path.parent
         entry["build"] = [{"file": None if f is None else _posix(folder / f), "output": out,
@@ -1738,7 +1768,9 @@ def repository_inputs() -> tuple[Inputs, list[Problem]]:
         implementor_only=lambda row: row.get("rule-id") in implementor_only,
         departure_closed=lambda row: row.get("rule-id") in departure_closed,
         edge_register=edge, edge_credits=edge_credits(schema, by_year), successors=placement.successors(rows, older),
-        variant_baseline=placement.load_baseline(), reach=(edge_reach := reach.load("85|2002")),
+        variant_baseline=placement.load_baseline(), not_detected=requires.load_not_detected(),
+        requires_baseline=requires.load_baseline(),
+        names_baseline=frozenset(json.loads(NAMES_BASELINE_PATH.read_text(encoding="utf-8"))), reach=(edge_reach := reach.load("85|2002")),
         credited=reach.credited("85") if any(s.points for s in edge_reach.specs.values()) else {})
     return inputs, problems
 
@@ -2272,7 +2304,7 @@ def self_test() -> int:
             "profiles/stub.json": json.dumps({"compiler": "stub", "editions": ["85"], "implementor-defined": {"9": "one"}}),
             "adapters/stub.json": json.dumps({
                 "compiler": "stub", "profile": "stub", "editions": {"85": "std85"},
-                "source-formats": {"fixed": "fixed", "free": "free"}, "computer-name": "SUITE-COMPUTER",
+                "source-formats": {"fixed": "fixed", "free": "free"}, "implementor-names": {"SUITE-COMPUTER": "SUITE-COMPUTER"},
                 "compile": ["stub-compile", "{source}"],
                 "run": ["stub-run"], "flag": ["stub-flag", "{source}"], "diagnostic": "^(?P<line>[0-9]+):"}),
             "baselines/stub/85/nobody.json": json.dumps({"verdict": "PASS"})})
@@ -2471,6 +2503,16 @@ def self_test() -> int:
             "cases/1.1.1-Rule/needs-row.cob",
             _fixed(["id: needs-row", "rules: [GR-1.1.1-2]", "accept: [2002]", "requires: [c-old]",
                     "source-format: fixed"], _PROGRAM), "an element optional at 85 only, but the test is accepted at 2002"),
+        "checking enabled, the detection not named": (
+            "cases/1.1.1-Rule/checks.cob",
+            _fixed(["id: checks", "rules: [GR-1.1.1-4]", "accept: {from: 2023}", "source-format: fixed"],
+                   ["       >>TURN EC-BOUND-SUBSCRIPT CHECKING ON"] + _PROGRAM),
+            "it enables checking for EC-BOUND-SUBSCRIPT: name A.3-46 in requires"),
+        "an element used and not named": (
+            "cases/1.1.1-Rule/uses.cob",
+            _fixed(["id: uses", "rules: [GR-1.1.1-4]", "accept: {from: 2023}", "source-format: fixed"],
+                   _PROGRAM + ["           RESUME AT NEXT STATEMENT."]),
+            "its program text uses A.4.12, which requires does not name"),
         "misfiled": ("cases/1.1.1-Rule/misfiled.cob",
                      _fixed(["id: misfiled", "rules: [RV-2.2.2-1]", "accept: [85]", "source-format: fixed"], _PROGRAM),
                      "filed under clause 1.1.1, which none of its rules belongs to"),

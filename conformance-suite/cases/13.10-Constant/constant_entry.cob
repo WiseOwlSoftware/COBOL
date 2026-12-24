@@ -4,7 +4,6 @@
 *>    2014-SR-13.10.2-1, 2014-GR-13.10.3-1, 2014-SR-13.10.2-2]
 *> accept: [2002, 2014]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:13.10 constant entries (2002). A constant is a COMPILE-TIME
       *> substitution: §2023:13.10.4 GR1/GR3 — references are "as if [the]
@@ -47,15 +46,25 @@
        01  W-SUM-E PIC ZZ9.
        01  T-ENT-E1 PIC X.
        01  W-FRAC-E PIC Z9.99.
+       01  K-MAX-E PIC X.
+       01  K-EXPR-E PIC X(2).
+       01  K-FRAC-E PIC 9.99.
+       01  K-TWICE-E PIC X(2).
+       01  K-LEN-E PIC X.
        PROCEDURE DIVISION.
        MAIN.
-           DISPLAY "K-MAX=" K-MAX.
-           DISPLAY "EXPR=" K-EXPR.
-           DISPLAY "FRAC=" K-FRAC.
+           MOVE K-MAX TO K-MAX-E
+           DISPLAY "K-MAX=" K-MAX-E.
+           MOVE K-EXPR TO K-EXPR-E
+           DISPLAY "EXPR=" K-EXPR-E.
+           MOVE K-FRAC TO K-FRAC-E
+           DISPLAY "FRAC=" K-FRAC-E.
            DISPLAY "STR=" K-STR.
            DISPLAY "CAT=" K-CAT.
-           DISPLAY "TWICE=" K-TWICE.
-           DISPLAY "LEN=" K-LEN.
+           MOVE K-TWICE TO K-TWICE-E
+           DISPLAY "TWICE=" K-TWICE-E.
+           MOVE K-LEN TO K-LEN-E
+           DISPLAY "LEN=" K-LEN-E.
            DISPLAY "TXT=" W-TXT.
            MOVE 0 TO W-SUM.
            PERFORM VARYING W-I FROM 1 BY 1 UNTIL W-I > K-MAX

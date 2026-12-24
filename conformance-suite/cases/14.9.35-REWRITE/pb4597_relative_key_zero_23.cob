@@ -4,8 +4,8 @@
       *>    GR-9.1.13.5-3, 2014-GR-12.4.4.12.3-1, 2014-GR-14.9.9.3-4,
       *>    2014-GR-9.1.12.4-3, 2014-GR-14.9.33.3-20]
       *> accept: {from: 2014}
+      *> requires: [A.3-31, A.3-32, A.3-35]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB4597, PB4613. Fails on the fault that record is of:
       *> RELATIVE file: random or dynamic DELETE and REWRITE with

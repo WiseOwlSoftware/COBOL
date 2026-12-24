@@ -4,9 +4,8 @@
       *>    2014-GR-14.6.12.1.5-T14.101, 2014-GR-13.18.54.3-3,
       *>    GR-14.6.13.1.6-T13.126]
       *> accept: {from: 2002}
-      *> requires: [A.4.11]
+      *> requires: [A.3-46, A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5643 - when a size error in a SUM addition raises EC-REPORT-SUM-SIZE. §2023:13.18.54.4 GR3 (cite.py: OK; the 2014 text,
       *> 13.18.54.3 GR3, the same): "Each addition is tested for size error; if a size error occurs, the EC-REPORT-SUM-SIZE exception
@@ -32,6 +31,7 @@
        WORKING-STORAGE SECTION.
        01  WS-B    PIC 9     VALUE 0.
        01  WS-N    PIC 9     VALUE 0.
+       01  WS-N-E PIC X.
        REPORT SECTION.
        RD  R CONTROL IS FINAL.
        01  DL TYPE DETAIL LINE PLUS 1.
@@ -44,7 +44,8 @@
            USE AFTER EXCEPTION CONDITION EC-REPORT-SUM-SIZE.
        H-P.
            ADD 1 TO WS-N
-           DISPLAY "RAISED " WS-N.
+           MOVE WS-N TO WS-N-E
+           DISPLAY "RAISED " WS-N-E.
        END DECLARATIVES.
        MAIN SECTION.
        MAIN-PARA.

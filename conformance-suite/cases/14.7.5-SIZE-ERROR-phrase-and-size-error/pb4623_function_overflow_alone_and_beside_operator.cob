@@ -3,8 +3,9 @@
       *> rules: [GR-14.7.5-5, GR-14.7.5-L3.3, GR-14.7.5-p2,
       *>     2002-GR-14.6.4-p2, 2014-RV-15.31.3-1, 2014-RV-15.32.3-1]
       *> accept: [2002, 2014]
-      *> requires: [2014-A.4.11]
+      *> requires: [2014-A.3-40, 2014-A.4.11]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> kb/Work PB4623 - a function's returned value that leaves the
       *> binary64 range is ONE condition whether it is the whole

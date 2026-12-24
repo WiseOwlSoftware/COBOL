@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """The text the lint reads after COPY REPLACING and REPLACE (DESIGN-conformance-suite.md section 3.3, kb/Work PB3178): a
 separator period inside pseudo-text does not end the statement (§1985:XII.2.2 format; pseudo-text holds any text words)."""
+import json
 import sys
+from pathlib import Path
 
 import selftest_cases
 from standard_streams import ensure_utf8
@@ -174,6 +176,35 @@ def case_collating_constants_exclude_items_the_input_output_statements_write(exp
 
     expect.equal("an item only its VALUE clause sets is a constant", found("."), [])
     expect.equal("a FILE STATUS item is not", found(" FILE STATUS IS FS."), ["FUNCTION ORD-MAX"])
+
+
+def case_ord_of_a_national_literal_is_portable_only_under_a_national_alphabet_that_lists_it(expect):
+    # "If the class of argument-1 is national, the returned value is the ordinal position of argument-1 in the current
+    # national program collating sequence" (§2002:15.57.3 RV2).
+    def found(sequence, alphabet):
+        got = _toks("       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "       ENVIRONMENT DIVISION.",
+                    "       CONFIGURATION SECTION.", "       OBJECT-COMPUTER. X PROGRAM COLLATING SEQUENCE", sequence,
+                    "       SPECIAL-NAMES.", *alphabet, "       DATA DIVISION.", "       WORKING-STORAGE SECTION.",
+                    "       01 E PIC Z9.", "       PROCEDURE DIVISION.", '           MOVE FUNCTION ORD (N"A") TO E',
+                    '           MOVE FUNCTION ORD (N"Z") TO E.', "           STOP RUN.")
+        return len(T.collating_issues(got))
+
+    national = '           ALPHABET NL FOR NATIONAL IS N"C" ALSO N"B" N"A".'
+    expect.equal("a listed character passes, an unlisted one follows in native order",
+                 found("           FOR ALPHANUMERIC IS AL FOR NATIONAL IS NL.",
+                       ['           ALPHABET AL IS "C" "B" "A"', national]), 1)
+    expect.equal("the alphanumeric alphabet settles no national argument",
+                 found("           IS AL.", ['           ALPHABET AL IS "Z" "A".']), 2)
+    expect.equal("a THRU range places its characters by the native set",
+                 found("           FOR NATIONAL IS NL.", ['           ALPHABET NL FOR NATIONAL IS N"A" THRU N"Z".']), 2)
+
+
+def case_an_invalid_key_phrase_after_a_display_is_no_operand(expect):
+    got = [i.operand for i in T.display_issues(_toks(
+        "       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P1.", "       PROCEDURE DIVISION.",
+        "           WRITE R NOT INVALID KEY DISPLAY 'NOT'", "               INVALID KEY DISPLAY 'INV' END-WRITE.",
+        "           STOP RUN."))]
+    expect.equal("the phrases in either order (§2023:14.9.51.2)", got, [])
 
 
 def case_collating_functions_are_portable_only_under_a_fixed_sequence(expect):
@@ -512,6 +543,11 @@ def case_initialization_reads_of_an_item_nothing_sets_are_refused(expect):
          "       01 D PIC X(2).", "       01 E1 PIC X.", "       01 E2 PIC X.", "       66 E-ALL RENAMES E1 THRU E2."],
         "DISPLAY A", "MOVE 'X' TO B", "DISPLAY B", "SET C-ON TO TRUE", "DISPLAY C", "DISPLAY FS",
         "MOVE FUNCTION LENGTH (D) TO FS", "MOVE 'Z' TO E-ALL", "DISPLAY E1"), [])
+    expect.equal("a constant entry is no data item, a constant record's content is the standard's, a type declaration has no "
+                 "storage and VALIDATE writes a VALIDATE-STATUS item (§2014:13.18.15.3 GR1, 13.18.58.3 GR2, 13.18.62.3 GR4)", found(
+        ["       01 K CONSTANT AS 5.", "       01 CR CONSTANT RECORD.", "          05 C1 PIC ZZ9.", "       01 T TYPEDEF.",
+         "          05 T1 PIC X.", "       01 S PIC X VALIDATE-STATUS 'E' WHEN ERROR FOR FS.", "       01 W PIC X."],
+        "DISPLAY K", "DISPLAY C1", "DISPLAY T1", "DISPLAY S", "DISPLAY W"), ["W"])
     expect.equal("a group's VALUE covers the items below it, a group's write too", found(
         ["       01 G VALUE 'AB'.", "          05 G1 PIC X.", "          05 G2 PIC X.", "       01 H.",
          "          05 H1 PIC X."], "DISPLAY G1", "MOVE SPACE TO H", "DISPLAY H1"), [])
@@ -743,6 +779,59 @@ def case_record_delimiter_names_the_implementor_or_a_tape(expect):
                          "           SELECT H ASSIGN TO \"H\".")
     expect.equal("STANDARD-1 and an implementor-name are refused, a file with no clause is not",
                  got, [("RECORD DELIMITER STANDARD-1", 6), ("RECORD DELIMITER LINE-SEQUENTIAL", 7)])
+
+
+def case_an_agreement_with_locale_compare_needs_no_order(expect):
+    """§2002:14.5.6 GR7, §2002:12.2.6.3 GR7e."""
+    def found(alphabet="ALPHABET CUR IS LOCALE CLASS LT IS '<'.", marks=("'NO'", "'NO'", "'NO'"), names="A B"):
+        return [i.operand for i in T.ordering_issues(_toks(
+            "       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "       ENVIRONMENT DIVISION.",
+            "       CONFIGURATION SECTION.", "       OBJECT-COMPUTER.", "           PROGRAM COLLATING SEQUENCE IS CUR.",
+            "       SPECIAL-NAMES.", "           " + alphabet, "       DATA DIVISION.",
+            "       WORKING-STORAGE SECTION.", "       01 A PIC X.", "       01 B PIC X.", "       01 R PIC X.",
+            "       01 V PIC X(3).", "       PROCEDURE DIVISION.", "           ACCEPT A.", "           ACCEPT B.",
+            f"           MOVE FUNCTION LOCALE-COMPARE ({names}) TO R", "           EVALUATE TRUE",
+            f"               WHEN A < B IF R NOT LT MOVE {marks[0]} TO V END-IF",
+            f"               WHEN A > B IF R NOT GT MOVE {marks[1]} TO V END-IF",
+            f"               WHEN OTHER IF R NOT EQ MOVE {marks[2]} TO V END-IF",
+            "           END-EVALUATE.", "           STOP RUN."))]
+    two = ["an ordering relation condition"] * 2
+    expect.equal("the function and the conditions read the current locale", found(), [])
+    expect.equal("a mark of its own in an arm shows the order", found(marks=("'NO'", "'YES'", "'NO'")), two)
+    expect.equal("the function has other operands", found(names="B A"), two)
+    expect.equal("the program's sequence is another: a named locale's, the native one", [
+        found("ALPHABET CUR IS LOCALE LOC-1."), found("ALPHABET CUR IS NATIVE.")], [two, two])
+
+
+def case_display_upon_an_undeclared_name_is_a_refused_tests_violation(expect):
+    """§2023:14.9.11.3 SR2."""
+    def found(name, **how):
+        toks = _toks("       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "       ENVIRONMENT DIVISION.",
+                     "       CONFIGURATION SECTION.", "       SPECIAL-NAMES. PRT IS OUT-DEV.", "       PROCEDURE DIVISION.",
+                     f"           DISPLAY \"A\" UPON {name}.", "           STOP RUN.")
+        return [i.operand for i in T.display_issues(toks, **how)]
+    expect.equal("a test accepted at no edition may name what no paragraph specifies, not a device",
+                 [found("NOWHERE-NAMED", refused=True), found("OUT-DEV", refused=True), found("PRT", refused=True)],
+                 [[], ["UPON"], ["UPON"]])
+    expect.equal("an accepted test may write no UPON phrase", found("NOWHERE-NAMED"), ["UPON"])
+
+
+def case_a_test_that_requires_the_tape_element_may_write_standard_1(expect):
+    """§2023:A.3 item 26, §2014:A.3 item 20, §2002:B.3 item 10."""
+    def found(editions, *requires):
+        return [o for o, _line in _system_issues(
+            editions, "       INPUT-OUTPUT SECTION.", "       FILE-CONTROL.",
+            "           SELECT F ASSIGN TO \"F\" RECORD DELIMITER IS STANDARD-1.",
+            "           SELECT G ASSIGN TO \"G\" RECORD DELIMITER BINARY-SEQUENTIAL.", requires=requires)]
+    name, tape = "RECORD DELIMITER BINARY-SEQUENTIAL", "RECORD DELIMITER STANDARD-1"
+    expect.equal("STANDARD-1 passes from 2002 by each name of the element, an implementor-name never does",
+                 [found(("2002", "2014", "2023"), "A.3-26"), found(("2014",), "2014-A.3-20"), found(("2002",), "2002-B.3-10")],
+                 [[name], [name], [name]])
+    expect.equal("another element does not name it", found(("2002", "2014", "2023"), "A.3-25"), [tape, name])
+    expect.equal("1985 has no list of processor-dependent elements", found(("85", "2002"), "A.3-26"), [tape, name])
+    listed = json.loads((Path(T.__file__).resolve().parents[1] / "annex-elements.json").read_text(encoding="utf-8"))
+    names = {"A.3-26", *(f"{ed}-{older}" for ed in ("2002", "2014") for older, new in listed[ed].items() if new == "A.3-26")}
+    expect.equal("the names are the ones annex-elements.json gives the element", set(T.TAPE_DELIMITER_ELEMENT), names)
 
 
 def case_renames_takes_the_class_of_what_it_renames(expect):
@@ -1119,17 +1208,69 @@ def case_system_name_issues_cite_the_oldest_accepted_edition(expect):
     expect.equal("an edition the table does not hold refuses nothing", why(("2099",)), [])
 
 
-def case_the_computer_name_substitution_holds_the_shared_fixture(expect):
-    # The one fixture both runners' substitutions are held to (ConformanceSuiteRunnerDriftTests holds the C# one).
-    import json
-    from pathlib import Path
-    fixture = Path(T.__file__).resolve().parent / "computer-name-fixture.json"
-    for case in json.loads(fixture.read_text(encoding="utf-8"))["cases"]:
-        try:
-            got = T.substitute_computer_name(case["input"], case["source-format"], case["computer-name"])
-        except ValueError:
-            got = None
-        expect.equal(case["name"], got, None if case.get("refused") else case["output"])
+def _environment(*lines):
+    """The tokens of a one-unit program whose SPECIAL-NAMES paragraph holds `lines`."""
+    return _toks(*_SYSTEM_HEAD, _CONFIGURATION, "       SPECIAL-NAMES.", *("           " + x for x in lines),
+                 "       PROCEDURE DIVISION.", "           STOP RUN.")
+
+
+def case_a_placeholder_stands_for_a_name_of_its_own_kind_alone(expect):
+    # PB9168. "The implementor shall specify the names that are available for switch-name-1, feature-name-1, and device-name-1"
+    # (§2014:12.3.6.2 SR8), so an entry is portable only with the placeholder of its kind.
+    def system(*entries):
+        return [i.operand for i in T.system_name_issues(_environment(*entries), ("2014",), ())]
+    expect.equal("a switch, a feature and a device by their placeholders, in any case", system(
+        "SUITE-SWITCH IS SW ON STATUS IS SW-ON OFF STATUS IS SW-OFF", "suite-feature IS TOP-LINE", "SUITE-DISPLAY-DEVICE DEV",
+        "SUITE-ACCEPT-DEVICE IS KEYS."), [])
+    expect.equal("the placeholder of a device or a feature has no status", system(
+        "SUITE-DISPLAY-DEVICE IS DEV ON STATUS IS D-ON", "SUITE-FEATURE IS F OFF STATUS IS F-OFF."),
+        ["SPECIAL-NAMES SUITE-DISPLAY-DEVICE", "SPECIAL-NAMES SUITE-FEATURE", "SUITE-DISPLAY-DEVICE", "SUITE-FEATURE"])
+    expect.equal("a placeholder of a locale is refused where a switch-name stands", system("SUITE-LOCALE IS SW."),
+                 ["SPECIAL-NAMES SUITE-LOCALE", "SUITE-LOCALE"])
+    expect.equal("a placeholder used as a data-name is refused",
+                 _system_issues(("2014",), data=("       WORKING-STORAGE SECTION.", "       01 SUITE-SWITCH PIC X.")),
+                 [("SUITE-SWITCH", 6)])
+
+
+def case_a_locale_or_an_ordering_table_written_out_is_refused(expect):
+    # "The implementor specifies the allowable external-locale-names and the allowable content of literal-4"
+    # (§2023:12.3.7.4 GR5); "The implementor specifies the allowable content of literal-9" (GR17).
+    def written(*clauses):
+        return [i.operand for i in T.written_out_names(_environment(*clauses))]
+    expect.equal("the placeholders pass", written(
+        "LOCALE L1 IS SUITE-LOCALE", "LOCALE L2 SUITE-LOCALE-2", "LOCALE L3 IS SUITE-LOCALE-NAME",
+        "LOCALE L4 IS SUITE-LOCALE-MISSING", "ORDER TABLE OT IS SUITE-ORDER-TABLE."), [])
+    expect.equal("a literal, a national literal, a word and an ordering table's literal are refused", written(
+        'LOCALE L1 IS "en-US"', 'LOCALE L2 IS N"C"', "LOCALE L3 IS TR", 'ORDER TABLE OT IS "ISO14651_2010_TABLE1".'),
+        ['LOCALE IS "en-US"', 'LOCALE IS N"C"', "LOCALE IS TR", 'ORDER TABLE IS "ISO14651_2010_TABLE1"'])
+    expect.equal("the placeholder of the other clause is refused", written("LOCALE L1 IS SUITE-ORDER-TABLE."),
+                 ["LOCALE IS SUITE-ORDER-TABLE"])
+    expect.equal("what the syntax rules refuse everywhere is no written-out name (SR10, SR11)", written(
+        "LOCALE L1 IS 5", 'LOCALE L2 IS B"1"', 'LOCALE L3 IS ""', "ORDER TABLE OT IS SPACES."), [])
+
+
+def case_upon_the_mnemonic_name_of_a_placeholder(expect):
+    def upon(name, refused):
+        toks = _toks(*_SYSTEM_HEAD, _CONFIGURATION, "       SPECIAL-NAMES.", "           SUITE-DISPLAY-DEVICE IS DEV",
+                     "           SUITE-SWITCH SW", "           SUITE-ACCEPT-DEVICE IS KEYS", "           SUITE-FEATURE IS TOP-LINE.", "       PROCEDURE DIVISION.",
+                     f"           DISPLAY \"A\" UPON {name}.", "           STOP RUN.")
+        return [i.operand for i in T.display_issues(toks, refused)]
+    expect.equal("the placeholder's device is the standard display device, so any test may name it",
+                 [upon("DEV", False), upon("DEV", True)], [[], []])
+    names = ("SW", "TOP-LINE", "KEYS")
+    expect.equal("a switch, a feature or an input device is the violation of a flagged test and has no output in an accepted one",
+                 [[upon(n, refused) for n in names] for refused in (True, False)], [[[], [], []], [["UPON"], ["UPON"], ["UPON"]]])
+
+
+def case_a_numeric_sort_key_of_usage_national_is_numeric(expect):
+    # §2023:8.5.2.1 Table 2: an item of category numeric is of class numeric whatever its usage, so no collating sequence
+    # orders the key (§2014:14.9.36.3 GR4a: the rules for comparison of operands in a relation condition).
+    def reads(picture):
+        toks = _toks("       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "       DATA DIVISION.", "       FILE SECTION.",
+                     "       SD SW.", f"       01 K PIC {picture} USAGE NATIONAL.", "       PROCEDURE DIVISION.",
+                     "           SORT SW ASCENDING KEY K USING F GIVING G.", "           STOP RUN.")
+        return [i.operand for i in T.ordering_issues(toks)]
+    expect.equal("a digit item is no nonnumeric key, a character item is one", [reads("9"), len(reads("N"))], [[], 1])
 
 
 def case_usage_a_later_edition_usage_is_refused_below_it(expect):
@@ -1213,11 +1354,11 @@ _SYSTEM_HEAD = ["       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "   
 _CONFIGURATION = "       CONFIGURATION SECTION."
 
 
-def _system_issues(editions, *environment, data=()):
+def _system_issues(editions, *environment, data=(), requires=()):
     """(operand, line) of each system-name issue of a one-unit program with `environment` and Data Division `data`."""
     toks = _toks(*_SYSTEM_HEAD, *environment, "       DATA DIVISION.", *data, "       PROCEDURE DIVISION.",
                  "           STOP RUN.")
-    return [(i.operand, i.line) for i in T.system_name_issues(toks, editions)]
+    return [(i.operand, i.line) for i in T.system_name_issues(toks, editions, requires)]
 
 
 if __name__ == "__main__":

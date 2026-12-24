@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindLengthFold; src/WiseOwl.Cobol.Compiler/Binding/Model/ItemLength.cs#Positions",
  "test-ref": "conformance:cases/15.39@2002-LENGTH-FUNCTION/g2-length-boolean-and-fractional-positions; conformance:cases/13.18.29-GROUP-USAGE/pb61_length_byte_length_rule_branches",
- "notes": "§2014:15.46.3 RV1. Arms: bit group, BG=7 and SBG=12 would be byte counts if broken; elementary boolean of usage bit, display, national, BBIT, BDSP, BNAT; boolean literal, BLIT=6; type declaration, TBIT=6. Widen g2-length-boolean-and-fractional-positions."
+ "notes": "§2014:15.46.3 RV1. Arms: bit group, BG=7 and SBG=12 would be byte counts if broken; elementary boolean of usage bit, display, national, BBIT, BDSP, BNAT; boolean literal, BLIT=6; type declaration, TBIT=6."
 }

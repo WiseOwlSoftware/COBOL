@@ -2,6 +2,7 @@
       *> id: suite14_picture_floating_exponent_forms
       *> rules: [GR-13.18.40.4-13, 2014-GR-13.18.40.3-12]
       *> accept: {from: 2014}
+      *> requires: [A.3-1]
       *> source-format: fixed
       *>---
       *> §2014:13.18.40.3 GR12: "The exponent shall be '+9', '+99',

@@ -64,6 +64,11 @@ public sealed class ClauseOccurrence
         _positions = positions;
     }
 
+    /// <summary>The occurrence of a <see cref="Pending"/> operand whose subscripts the procedure phase read and refused, with its report:
+    /// the first of each level, so that every place the rest of the unit builds has positions. The program is refused, and nothing reads
+    /// them when it runs.</summary>
+    internal void Recover() => _positions ??= [.. Enumerable.Repeat<Position>(new PositionConstant(1), Arity)];
+
     /// <summary>No subscript: the item's own place.</summary>
     public static readonly ClauseOccurrence None = new([]);
 

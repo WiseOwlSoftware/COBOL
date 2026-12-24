@@ -10,7 +10,7 @@ order: 3
      §2023:13.18.40.4 GR15, a format-2 picture under the locale current at the check, GR19), the DEFAULT value (GR6 a, §2023:13.18.17), stage two's input
      distribution to each DESTINATION receiver (GR6 b, §2023:13.18.18) over the occurrence count stage one reads where it meets the table and holds for every later stage (GR7 c), a record of a
      RECORD VARYING ... DEPENDING file processed as though filled with spaces beyond the DEPENDING item's length (GR8), the overlap
-     rules (GR9, GR10, **COBOL9098**), stage three's content validation (GR6 c), stage four's relation validation (GR6 d) and stage
+     rules (GR9, GR10, **COBOL9098**, the implementor's choice D-VALIDATE-OVERLAP of §3), stage three's content validation (GR6 c), stage four's relation validation (GR6 d) and stage
      five's **EC-VALIDATE-FORMAT**, **EC-VALIDATE-CONTENT** and **EC-VALIDATE-RELATION** (GR6e), each nonfatal, and its VALIDATE-STATUS
      update after them. A DEFAULT clause naming an element of the operand that it follows (GR10's exception) reads that element as a
      condition does, its own default where stage one establishes it and its content otherwise (§2023:13.18.17.4 GR1, GR2):

@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OoEnvironmentRules.cs#Screen; src/WiseOwl.Cobol.Compiler/Oo/OoDriver.cs; src/WiseOwl.Cobol.Compiler/Binding/OoDataBinder.cs#BindMethodData",
  "test-ref": "conformance:cases/12.3@2002-INPUT-OUTPUT-SECTION/g2ios01_io_section_permitted_placements; conformance:cases/12.3@2002-INPUT-OUTPUT-SECTION/g2ios02-io-section-in-method; conformance:cases/12.3@2002-INPUT-OUTPUT-SECTION/g2ios03-io-section-in-class-outer; conformance:cases/12.3@2002-INPUT-OUTPUT-SECTION/g2ios04-io-section-in-interface",
- "notes": "§2014:12.4.2 SR1. Program, function, factory and instance placements run (g2ios01); method, class outer and interface are refused COBOL2644 one at a time. The three refusals have refuse-at 2002 only: widen."
+ "notes": "§2014:12.4.2 SR1. Program, function, factory and instance placements run (g2ios01); method, class outer and interface are refused COBOL2644 one at a time. The three refusals have refuse-at 2002 only."
 }

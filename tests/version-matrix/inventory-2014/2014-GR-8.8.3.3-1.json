@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ConcatFolder.cs#Walk; src/WiseOwl.Cobol.Compiler/Binding/ConcatFolder.cs#ClassOf; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Literals.cs#OperandLiteralClass",
  "test-ref": "conformance:cases/8.8.3-Concatenation-expressions/GR-8_8_3_3-1; conformance:cases/8.8.3-Concatenation-expressions/pb1406-concat-figurative-pair-class; conformance:cases/8.8.3-Concatenation-expressions/literal_concat; conformance:cases/8.8.3-Concatenation-expressions/pb4548_concatenate_figurative_zero",
- "notes": "§2014:8.8.3.3 GR1. a) figurative takes the other class: GR-8_8_3_3-1 (N\"CD\" & SPACE accepted as a national VALUE, NATIONAL OK); b) both figurative give alphanumeric: pb1406 refuses SPACE & SPACE & N\"AB\" as a class mix (accepted if the class were national); c) same class: literal_concat V-ALNUM, V-NAT, V-BOOL. Widen GR-8_8_3_3-1 and literal_concat to 2014."
+ "notes": "§2014:8.8.3.3 GR1. a) figurative takes the other class: GR-8_8_3_3-1 (N\"CD\" & SPACE accepted as a national VALUE, NATIONAL OK); b) both figurative give alphanumeric: pb1406 refuses SPACE & SPACE & N\"AB\" as a class mix (accepted if the class were national); c) same class: literal_concat V-ALNUM, V-NAT, V-BOOL."
 }

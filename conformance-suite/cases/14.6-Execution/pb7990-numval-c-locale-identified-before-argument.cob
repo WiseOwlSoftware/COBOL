@@ -14,26 +14,28 @@
       *> NUMVAL-C and TEST-NUMVAL-C with LOCALE and no locale-name
       *> read argument-1 by the current locale (§2023:15.68.3 AR5,
       *> §2002:15.55.2 AR6, §2014:15.63.2 AR6). Step 1 identifies
-      *> that locale, en-US, before step 2 runs argument-1's own
-      *> function, which sets LC_MONETARY to de-DE.
-      *> DERIVATION. "1,234.50" is 1234.50 in en-US and no amount in
-      *> de-DE (its decimal separator is the comma). CONTROL reads it
-      *> in en-US; NUMVAL-C, whose argument switches the locale, reads
-      *> it in the same en-US. SWITCH TOOK EFFECT shows the argument
-      *> did set de-DE. TEST-NUMVAL-C is 0, valid, for the same reason.
+      *> that locale, L2, before step 2 runs argument-1's own
+      *> function, which sets LC_MONETARY to L1.
+      *> DERIVATION. What "1,234.50" is depends on the locale: an
+      *> amount in one, not in another. P2 is what TEST-NUMVAL-C gives
+      *> for it with L2 as argument, P1 with L1. With the current
+      *> locale L2, the reference whose argument switches the locale
+      *> gives P2, and the one after it, in L1, gives P1. When P2 is 0,
+      *> an amount in L2, NUMVAL-C gives its value in L2 too.
       *> WHY IT CAN FAIL. A locale read after the argument is evaluated
-      *> is de-DE: 0.00 and INVALID (kb/Work PB7990).
+      *> is L1, which gives P1 for P2: the harness promises that the two
+      *> differ (kb/Work PB7990).
        IDENTIFICATION DIVISION.
        FUNCTION-ID. P7990SW.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        SPECIAL-NAMES.
-           LOCALE GER IS "de-DE".
+           LOCALE L1 IS SUITE-LOCALE.
        DATA DIVISION.
        LINKAGE SECTION.
        01 R PIC X(8).
        PROCEDURE DIVISION RETURNING R.
-           SET LOCALE LC_MONETARY TO GER
+           SET LOCALE LC_MONETARY TO L1
            MOVE "1,234.50" TO R
            GOBACK.
        END FUNCTION P7990SW.
@@ -42,25 +44,42 @@
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        SPECIAL-NAMES.
-           LOCALE USA IS "en-US".
+           LOCALE L1 IS SUITE-LOCALE
+           LOCALE L2 IS SUITE-OTHER-LC-MONETARY.
        REPOSITORY.
            FUNCTION P7990SW.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 N-E PIC Z(5)9.99.
+       01 P1 PIC 99.
+       01 P2 PIC 99.
+       01 T PIC 99.
+       01 V PIC S9(6)V99 VALUE 0.
+       01 X PIC S9(6)V99 VALUE 0.
        PROCEDURE DIVISION.
        M-P.
-           SET LOCALE LC_MONETARY TO USA
-           MOVE FUNCTION NUMVAL-C("1,234.50" LOCALE) TO N-E
-           DISPLAY "CONTROL " N-E
-           MOVE FUNCTION NUMVAL-C(FUNCTION P7990SW LOCALE) TO N-E
-           DISPLAY "NUMVAL-C " N-E
-           IF FUNCTION TEST-NUMVAL-C("1,234.50" LOCALE) NOT = 0
-               DISPLAY "SWITCH TOOK EFFECT" END-IF
-           SET LOCALE LC_MONETARY TO USA
-           IF FUNCTION TEST-NUMVAL-C(FUNCTION P7990SW LOCALE) = 0
-               DISPLAY "TEST-NUMVAL-C VALID"
+           MOVE FUNCTION TEST-NUMVAL-C("1,234.50" LOCALE L1) TO P1
+           MOVE FUNCTION TEST-NUMVAL-C("1,234.50" LOCALE L2) TO P2
+           IF P1 NOT = P2 DISPLAY "THE LOCALES DIFFER"
+           ELSE DISPLAY "THE LOCALES AGREE" END-IF
+           SET LOCALE LC_MONETARY TO L2
+           MOVE FUNCTION TEST-NUMVAL-C(FUNCTION P7990SW LOCALE) TO T
+           IF T = P2
+               DISPLAY "TEST-NUMVAL-C IN THE LOCALE BEFORE"
            ELSE
-               DISPLAY "TEST-NUMVAL-C INVALID" END-IF
+               DISPLAY "TEST-NUMVAL-C IN ANOTHER LOCALE" END-IF
+           MOVE FUNCTION TEST-NUMVAL-C("1,234.50" LOCALE) TO T
+           IF T = P1
+               DISPLAY "THEN THE LOCALE THE ARGUMENT SET"
+           ELSE
+               DISPLAY "THEN ANOTHER LOCALE" END-IF
+           SET LOCALE LC_MONETARY TO L2
+           IF P2 = 0
+               MOVE FUNCTION NUMVAL-C("1,234.50" LOCALE L2) TO V
+               MOVE FUNCTION NUMVAL-C(FUNCTION P7990SW LOCALE) TO X
+           END-IF
+           IF X = V
+               DISPLAY "NUMVAL-C IN THE LOCALE BEFORE"
+           ELSE
+               DISPLAY "NUMVAL-C IN ANOTHER LOCALE" END-IF
            STOP RUN.
        END PROGRAM P7990ORD.

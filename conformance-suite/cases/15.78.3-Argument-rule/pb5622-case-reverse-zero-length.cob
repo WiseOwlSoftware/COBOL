@@ -3,8 +3,9 @@
 *> rules: [AR-15.78.3-1, AR-15.97.3-1, AR-15.57.3-1, 2014-DOC-A.1-83,
 *>    2014-AR-15.53.2-1, 2014-AR-15.73.2-1, 2014-AR-15.90.2-1]
 *> accept: {from: 2014}
-*> requires: [A.4.12]
+*> requires: [A.3-46, A.4.12]
 *> source-format: free
+*> portable: unverified
 *>---
       *> kb/Work PB5622 - §2023:15.78.3 AR1 (REVERSE), §2023:15.97.3 AR1 (UPPER-CASE), §2023:15.57.3 AR1 (LOWER-CASE):
       *> "Argument-1 shall be of class alphabetic, alphanumeric, or national and shall be at least one character

@@ -158,13 +158,41 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
         foreach (var d in _details.Values) d.GroupIndicatePending = true;
     }
 
-    /// <summary>The ISO §2023:13.18.28.4 GR1 condition of the report group whose lines are being composed: true exactly
-    /// when that group is a detail group presenting on its first GENERATE since an INITIATE, a page advance or a
-    /// control break. A GROUP INDICATE printable item's generated compose reads it as its PRESENT WHEN condition
-    /// (GR1: "the same effect as a PRESENT WHEN clause"), so an indicated item that is not presented is ABSENT
-    /// (§2023:13.18.41.4 GR2b) — it places nothing and moves no horizontal counter — rather than overwritten with
-    /// spaces after the fact. Set by <see cref="PresentBody"/> before the group's first line is composed.</summary>
-    internal bool GroupIndicatePresent { get; private set; }
+    /// <summary>The ISO §2023:13.18.28.4 GR1 condition that holds when the group about to be processed prints its lines, asked before the
+    /// page-fit test: it is true now, or the page advance that the group's own presentation takes will make it true (GR1 b), and the group is then the first of
+    /// the new page. The sum additions read it, because they take place before the group's lines are printed (§2023:13.18.54.4 GR7 b) and an entry
+    /// that prints is not "declared to be absent" (GR11). <paramref name="prints"/> is whether the group is to print at all; a group that does not takes no
+    /// page advance. docs/conformance/3/D-RW-GROUP-INDICATE.md.</summary>
+    private bool IndicatedWhenPrinted(ReportGroup group, bool prints) =>
+        group.GroupIndicatePending
+        || prints && group.Kind == ReportGroupKind.Detail && group.FirstPresentLine() is >= 0 and var first && TakesPageAdvance(group, first);
+
+    /// <summary>Whether the presentation of body group <paramref name="group"/>, whose first present line is <paramref name="first"/>, begins with a page advance: the
+    /// save location of an absolute NEXT GROUP clause forces it, or the page-fit test (§2023:13.18.35.4 GR4) is unsuccessful. The chronologically first body group
+    /// since INITIATE takes no page-fit test.</summary>
+    private bool TakesPageAdvance(ReportGroup group, int first)
+    {
+        // From 2002 the save location forces the page advance whatever the page-fit test would say
+        // (DialectBehavior.SavedNextGroupForcesPageAdvance). §1985:XIII.3.10.8 GR3 consults the saved
+        // integer only AFTER a page advance: while a body group has been presented on the current page (the one whose
+        // NEXT GROUP filled the save) the ordinary fit test 3a/3b/3c decides, and only a group that does not fit takes
+        // the advance and meets the saved integer.
+        if (_page.NextGroupSave != 0 && DialectBehaviors.IsActive(DialectBehavior.SavedNextGroupForcesPageAdvance, _report.Edition)) return true;
+        if (!_page.Paged || _page.FirstBodySinceInitiate) return false;
+        // §2023:13.18.35.4 GR4b (absolute): fit iff integer-1 > LINE-COUNTER. GR4c (relative): trial =
+        // LINE-COUNTER + Σ integer-2 over the group's relative LINE clauses; fit iff trial ≤ the group's
+        // lower limit (§2023:13.18.57.4 GR8: detail → LAST DETAIL; CH → LAST CH; CF → FOOTING). Which LINE
+        // clause is "first" — and which contribute — depends on the PRESENT WHEN values (§2023:13.18.35.4
+        // GR4/§2023:13.18.41.4 GR3a/GR3d: absent lines are disregarded by the page fit test).
+        // ⚠ The 2023 GR4c wording — "incremented by integer-2 for each *subsequent* LINE clause" — is
+        // ambiguous about the FIRST relative line's integer-2; the NIST goldens
+        // resolve it as the sum over ALL relative lines (RW103A overflows exactly at LINE-COUNTER 25 with
+        // LAST DETAIL 25 and one PLUS 1 line: 25+1 > 25), and GR5b3 then IGNORES the first line's relative
+        // value anyway (first body group on the new page lands at FIRST DETAIL). Encoded as Σ over all.
+        var line = group.Lines[first];
+        if (line.NextPage) return true;   // GR4a — "no page fit test takes place and the page fit is declared unsuccessful"
+        return line.Kind == ReportLineKind.Absolute ? line.Value <= _page.LineCounter : !RelativeGroupFits(group);
+    }
 
     // ── SUPPRESS (ISO §2023:14.9.45) ──────────────────────────────────────────────────────────────────────────────
 
@@ -248,45 +276,16 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
         // The first line's position when the preceding body group's absolute NEXT GROUP filled the save location
         // (§2023:13.18.37.4 GR4a 3) — the ordinary GR5 placement otherwise.
         long? firstTarget = null;
-        bool advanced = false;   // a page advance was processed for THIS group (its §2023:14.9.16.4 GR6c evaluated the CODE)
-        // From 2002 the save location forces the page advance whatever the page-fit test would say
-        // (DialectBehavior.SavedNextGroupForcesPageAdvance). §1985:XIII.3.10.8 GR3 consults the saved
-        // integer only AFTER a page advance: while a body group has been presented on the current page (the one whose
-        // NEXT GROUP filled the save) the ordinary fit test 3a/3b/3c decides, and only a group that does not fit takes
-        // the advance and meets the saved integer. An OR PAGE reprint never finds the save location filled: the group whose
-        // advance reprints it has emptied it (PlaceAfterSavedNextGroup), and a reprinted heading does not fill it (ApplyNextGroup).
-        if (_page.NextGroupSave != 0 && !reprint && DialectBehaviors.IsActive(DialectBehavior.SavedNextGroupForcesPageAdvance, _report.Edition))
+        // A page advance processed for THIS group (its §2023:14.9.16.4 GR6c evaluates the CODE). An OR PAGE reprint never finds the save location
+        // filled: the group whose advance reprints it has emptied it (PlaceAfterSavedNextGroup), and a reprinted heading does not fill it (ApplyNextGroup).
+        bool advanced = !reprint && TakesPageAdvance(group, first);
+        if (advanced)
         {
-            firstTarget = PlaceAfterSavedNextGroup(group, first, LowerLimit(group));   // always advances first (GR4a)
-            advanced = true;
-        }
-        else if (_page.Paged && !_page.FirstBodySinceInitiate && !reprint)
-        {
-            // §2023:13.18.35.4 GR4b (absolute): fit iff integer-1 > LINE-COUNTER. GR4c (relative): trial =
-            // LINE-COUNTER + Σ integer-2 over the group's relative LINE clauses; fit iff trial ≤ the group's
-            // lower limit (§2023:13.18.57.4 GR8: detail → LAST DETAIL; CH → LAST CH; CF → FOOTING). Which LINE
-            // clause is "first" — and which contribute — depends on the PRESENT WHEN values (§2023:13.18.35.4
-            // GR4/§2023:13.18.41.4 GR3a/GR3d: absent lines are disregarded by the page fit test).
-            // ⚠ The 2023 GR4c wording — "incremented by integer-2 for each *subsequent* LINE clause" — is
-            // ambiguous about the FIRST relative line's integer-2; the NIST goldens
-            // resolve it as the sum over ALL relative lines (RW103A overflows exactly at LINE-COUNTER 25 with
-            // LAST DETAIL 25 and one PLUS 1 line: 25+1 > 25), and GR5b3 then IGNORES the first line's relative
-            // value anyway (first body group on the new page lands at FIRST DETAIL). Encoded as Σ over all.
-            bool fit;
-            if (lines[first].NextPage)
-                fit = false;   // GR4a — "no page fit test takes place and the page fit is declared unsuccessful"
-            else if (lines[first].Kind == ReportLineKind.Absolute)
-                fit = lines[first].Value > _page.LineCounter;
-            else
-                fit = RelativeGroupFits(group);
-            if (!fit)
-            {
-                // §2023:13.18.35.4 GR4 tail → the §2023:14.9.16.4 GR6 sequence; at --std 85 with the save location set,
-                // the page advance of rule 3a/3b/3c is followed by the saved-integer arm (PlaceAfterSavedNextGroup).
-                if (_page.NextGroupSave != 0) firstTarget = PlaceAfterSavedNextGroup(group, first, LowerLimit(group));
-                else AdvancePage(group);
-                advanced = true;
-            }
+            // §2023:13.18.35.4 GR4 tail → the §2023:14.9.16.4 GR6 sequence. The save location is met by the group after its page advance,
+            // at every edition (PlaceAfterSavedNextGroup).
+            if (_page.NextGroupSave != 0) firstTarget = PlaceAfterSavedNextGroup(group);
+            else AdvancePage(group);
+            first = group.FirstPresentLine();   // the advance has made the GROUP INDICATE condition true (§2023:13.18.28.4 GR1 b)
         }
         // §2023:13.18.12.4 GR3 — the CODE identifier is evaluated "either during page advance processing … or whenever page
         // advance processing is not performed": this is the second arm. (An OR PAGE reprint is the first body group of
@@ -297,7 +296,6 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
         if (firstTarget is null && _reprintedHeadingEnd is { } end && lines[first].Kind != ReportLineKind.Absolute && !RelativeGroupFits(group))
             firstTarget = end + ReportLinePlacement.RelativeOperand(lines[first].Kind, lines[first].Value, lines[first].RelativeBase);
 
-        GroupIndicatePresent = group.GroupIndicatePending;   // §2023:13.18.28.4 GR1 — read AFTER this group's own page advance
         // §2023:13.18.35.4 GR5 for the first PRESENT line — unless the preceding body group's absolute NEXT GROUP placed
         // it (§2023:13.18.37.4 GR4a 3); §2023:13.18.35.4 GR7 for the rest. An absent line leaves the next relative one on LINE-COUNTER.
         bool whole = PresentLines(group, firstTarget);
@@ -345,7 +343,8 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
     /// number in the save location, unless this will result in some line of this body group being printed
     /// beyond its lower permitted limit. In the latter case, a second page advance takes place, resulting in a
     /// page devoid of body groups, and the next body group is printed on the following page with no reference to
-    /// the save location" (GR4a 3). An OR PAGE heading the advance reprinted may itself have printed past the save location, on that
+    /// the save location" (GR4a 3). The group is the one the page was advanced for, and not the OR PAGE heading the advance reprints, a
+    /// choice between two readings (docs/conformance/3/D-RW-OR-PAGE-REPEATED-HEADING.md, c). An OR PAGE heading the advance reprinted may itself have printed past the save location, on that
     /// very line; the group then follows it by the ordinary rule (§2023:13.18.35.4 GR5b 3), within the upper limit of §2023:13.18.57.4
     /// GR7 d). A heading that ends on the save location leaves the line free, and where its own NEXT GROUP clause left LINE-COUNTER
     /// does not matter: GR4a 3 places the line from the save location alone.</item>
@@ -357,12 +356,13 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
     /// (<see cref="DialectBehavior.RelativeGroupLeavesSavedNextGroupInPlace"/>).
     /// A dummy group (no lines, or every line absent under PRESENT WHEN) and a SUPPRESSed one never reach here,
     /// so they leave the save location for the next non-dummy group, as the GR requires.</summary>
-    private long? PlaceAfterSavedNextGroup(ReportGroup group, int first, int lowerLimit)
+    private long? PlaceAfterSavedNextGroup(ReportGroup group)
     {
         var lines = group.Lines;
         long saved = _page.NextGroupSave;
         _page.NextGroupSave = 0;
         AdvancePage(group);
+        int first = group.FirstPresentLine();                                      // an indicated line is present on the new page (§2023:13.18.28.4 GR1 b)
         if (lines[first].Kind == ReportLineKind.Absolute)
         {
             _page.LineCounter = saved;                                             // GR4a 1 (and GR4a 2 — see above)
@@ -377,7 +377,7 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
         long last = saved + 1;
         for (int i = first + 1; i < lines.Length; i++)
             if (group.IsPresent(lines[i].PresentSlot)) last += lines[i].TrialInterval;
-        if (last <= lowerLimit) return saved + 1;
+        if (last <= LowerLimit(group)) return saved + 1;
         AdvancePage(group);                                                       // the page devoid of body groups
         return null;                                                         // FIRST DETAIL, no save reference
     }
@@ -516,14 +516,15 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
         if (rolls)
         {
             group.SnapshotPresence();
-            SumCounters.ApplyRolled(group, crossFoot: true);
+            SumCounters.ApplyRolled(group, crossFoot: true, IndicatedWhenPrinted(group, print));
         }
         bool suppressed = RunBeforeReporting(group);   // §2023:14.9.49.4 GR8; true ⇒ a §2023:14.9.45 SUPPRESS executed
         first = BeginPresentation(group);
         // A data entry's contribution into ANOTHER group's counter follows the declarative (which may compute the entry's
         // SOURCE) and reads the presentation's ONE snapshot, taken after it (§2023:13.18.54.4 GR11).
-        if (rolls) SumCounters.ApplyRolled(group, crossFoot: false);
-        if (print && first >= 0 && !suppressed) return true;
+        bool prints = print && first >= 0 && !suppressed;
+        if (rolls) SumCounters.ApplyRolled(group, crossFoot: false, IndicatedWhenPrinted(group, prints));
+        if (prints) return true;
         _sums.EndOfGroupSumReset(group);
         return false;
     }
@@ -536,10 +537,7 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
     {
         Array.Clear(_lineAnchors);
         group.SnapshotPresence();
-        var lines = group.Lines;
-        for (int i = 0; i < lines.Length; i++)
-            if (group.IsPresent(lines[i].PresentSlot)) return i;
-        return -1;
+        return group.FirstPresentLine();
     }
 
     /// <summary>The body group's LOWER LIMIT for the page-fit test (ISO §2023:13.18.57.4 GR8d/e/f).</summary>

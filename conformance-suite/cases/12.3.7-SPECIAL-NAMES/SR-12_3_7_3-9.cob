@@ -2,7 +2,7 @@
       *> id: SR-12_3_7_3-9
       *> rules: [SR-12.3.7.3-9]
       *> accept: {from: 2023}
-      *> requires: [A.3-25]
+      *> requires: [A.3-25, A.4.9]
       *> source-format: fixed
       *>---
       *> §2023:12.3.7.3 SR9 (SPECIAL-NAMES paragraph). An output test:
@@ -16,7 +16,7 @@
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        SPECIAL-NAMES.
-           ORDER TABLE ORD-TAB IS "ISO 14651_2020_TABLE1".
+           ORDER TABLE ORD-TAB IS SUITE-ORDER-TABLE.
        PROCEDURE DIVISION.
            IF FUNCTION STANDARD-COMPARE("ABC" "ABC" ORD-TAB) = "="
                DISPLAY "EQUAL"

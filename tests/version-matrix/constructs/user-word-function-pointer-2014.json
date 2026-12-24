@@ -5,6 +5,7 @@
  "display": "the word FUNCTION-POINTER as a user-defined word",
  "diagnosticCode": "COBOL0901",
  "citation": "§2023:8.9: a user-defined word at COBOL-85 and COBOL-2002, reserved from COBOL-2014",
+ "citation2014": "§2014:8.9: a user-defined word at COBOL-85 and COBOL-2002, reserved from COBOL-2014",
  "introducedIn": 85,
  "removedIn": 2014,
  "expectDiagnostic": "COBOL0901",

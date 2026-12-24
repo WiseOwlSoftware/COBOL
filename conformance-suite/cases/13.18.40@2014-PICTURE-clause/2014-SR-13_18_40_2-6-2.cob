@@ -3,7 +3,6 @@
       *> rules: [2014-SR-13.18.40.2-6]
       *> accept: [2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:13.18.40.2 SR6 (PICTURE clause). An output test: the
       *> program must translate and run at 2014 and DISPLAY exactly the

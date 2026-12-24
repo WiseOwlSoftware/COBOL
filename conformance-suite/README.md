@@ -17,6 +17,9 @@ PB3160, PB4614); this folder is built slice by slice from its §13.
 | `annex-elements.json` | Each processor-dependent or optional element of an older edition's own lists (§2002:B.3, §2014:A.3, §2014:A.4) and the 2023 element it is, or null where 2023 lists none |
 | `harness/generate.py` | The one reader of the test headers: refuses a malformed test (and a malformed adapter, profile or baseline), writes the suites, reports completeness |
 | `harness/annex_elements.py` | The names `requires` and a profile may use for the elements of the four lists: `A.4.<n>` and `A.3-<n>` of 2023, `2014-A.3-<n>`, `2014-A.4.<n>` and `2002-B.3-<n>` of an older edition (design §3.1) |
+| `harness/requires.py` | The optional and processor-dependent elements a program text uses that its header does not name (`--edition E [--all] [--apply]`), and the checking for exception conditions a test enables. `generate.py` refuses a cleared test that does not name them (design §3.1) |
+| `harness/requires-baseline.json` | The cleared tests that do not name every element yet, with the names omitted. It only shrinks: `requires.py --prune-baseline` takes out what the tests name by now, and with `--apply` writes the names into the headers first (design §3.1) |
+| `harness/conditions-not-detected.json` | The tests that enable that checking and whose expected result needs no condition to be detected, by reason (design §3.1) |
 | `harness/run.py` | The harness: runs the suites against a compiler through its adapter and reports a verdict per test |
 | `harness/reformat.py` | Converts a free-form test (and the library text it copies) to fixed form in place, in the 1985 layout, refusing what it cannot convert with certainty: a test that must witness a row before 2002 is fixed form (kb/Work PB5754; design §3.6) |
 | `harness/obligations.py` | The 1985 (and each held edition's) catalog rows by what witnesses them: a cleared test, an uncleared accepted test, a refusal only, or none; `--repair-headers` names an omitted row in its test's header |
@@ -25,8 +28,10 @@ PB3160, PB4614); this folder is built slice by slice from its §13.
 | `harness/suite_status.py` | One edition's status line: the rows, points, NIST, second-compiler and transcription terms, `COMPLETE` only when all are zero |
 | `harness/config.py` | The formats of the adapters, profiles and baselines, and their one loader; the one rule, reader and writer of a record of one file per test |
 | `harness/normalization-fixture.json` | The output normalization's cases: each input and the text both runners' normalizations make of it |
-| `harness/computer-name-fixture.json` | The computer-name placeholder's cases: each source and what a substitution of `SUITE-COMPUTER` makes of it |
-| `adapters/<compiler>.json` | How the harness drives a compiler: its compile, run and flag-mode commands, its edition map, the computer-name it accepts (written over a test's `SUITE-COMPUTER`), how a diagnostic's line is read, file-name limits, crash codes |
+| `harness/implementor_names.py` | The placeholders a portable test writes for the names an implementor supplies (`SUITE-COMPUTER`, `SUITE-SWITCH`, `SUITE-FEATURE`, `SUITE-DISPLAY-DEVICE`, `SUITE-ACCEPT-DEVICE`, `SUITE-LOCALE`, `SUITE-LOCALE-2`, `SUITE-OTHER-LC-TIME`, `SUITE-OTHER-LC-COLLATE`, `SUITE-OTHER-LC-CTYPE`, `SUITE-OTHER-LC-MONETARY`, `SUITE-LOCALE-NAME`, `SUITE-LOCALE-MISSING`, `SUITE-ORDER-TABLE`), what an adapter promises of each, and their substitution (design §3.3) |
+| `harness/implementor-names-fixture.json` | The placeholders' cases: each source and what the substitution makes of it with an adapter's names |
+| `harness/implementor-names-baseline.json` | The tests in a suite that still write a LOCALE or ORDER TABLE operand out; the list only shrinks |
+| `adapters/<compiler>.json` | How the harness drives a compiler: its compile, run and flag-mode commands, its edition map, the implementor's names it supplies (written over a test's placeholders), how a diagnostic's line is read, file-name limits, crash codes |
 | `profiles/<compiler>.json` | What a compiler claims: its editions, the optional and processor-dependent elements it supports, 2023's and those an older edition alone lists (with the evidence), its Annex A.1 values, the words it reserves beyond the standard |
 | `baselines/<compiler>/<edition>/<test id>.json` | A compiler's recorded verdict of one test, against which a run reports its changes |
 | `measurements/<compiler>/<edition>/<test id>.json` | A compiler's verdict of one test an edition's catalog rows name (cleared or not), a failure with its bucket and cause; `measurements/<compiler>/record.json` holds the compiler's version line and the editions whose record is complete |
@@ -165,8 +170,8 @@ python conformance-suite/harness/run.py --self-test
 `--editions 85,2014` and `--test <id>` narrow a run, `--jobs`, `--hang-guard` and `--keep` tune it. Each test runs in
 its own fresh working directory with its declared files and stdin closed (or fed the file its `stdin` declares). Its verdict is **PASS**, **FAIL** (the
 output differs, an accepted test did not translate or run, or no diagnostic was reported at a flagged test's marked
-line), **NOT APPLICABLE** (the profile lacks the edition, a required module or element, or the test uses a word the
-compiler reserves beyond the standard; or a flagged test's control did not compile) or **NO VERDICT** (the compiler
+line), **NOT APPLICABLE** (the profile lacks the edition, a required module or element, the test writes a placeholder the
+adapter gives no name, or it uses a word the compiler reserves beyond the standard; or a flagged test's control did not compile) or **NO VERDICT** (the compiler
 crashed, a process exceeded the hang guard, or the harness could not run the test). Results go to
 `results/<compiler>/` as JSON and JUnit XML, with totals per edition and per clause and the changes against
 `baselines/<compiler>/`: a run is RED only when a verdict became worse than the recorded one (or, with no
@@ -186,7 +191,9 @@ windows picked by the commit's first-parent count, so every test runs that way w
 ### Writing an adapter for another compiler
 
 An adapter is configuration (`harness/config.py` documents every field). Its command templates fill `{source}`,
-`{program}`, `{work}`, `{std}`, `{source-format}`, `{python}` and the adapter's own `variables`. The shapes for two
+`{program}`, `{work}`, `{std}`, `{source-format}`, `{python}` and the adapter's own `variables`. Its `implementor-names` give
+the compiler's own computer-name, switch-name, device-name, locales and so on for the placeholders of
+`harness/implementor_names.py`; leave out one the compiler has no name for, and the tests that write it are NOT APPLICABLE. The shapes for two
 compilers this repository cannot run, unverified:
 
 - **IBM Enterprise COBOL** (z/OS, Python for z/OS): the warning mechanism is the `FLAGSTD` compiler option, the

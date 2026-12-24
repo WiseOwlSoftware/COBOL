@@ -95,6 +95,7 @@ when it processes the level of the control hierarchy that the phrase names ([§1
 The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **D-RW-85** (determination): Report Writer at --std 85 — four rules the 1985 text states differently from 2002 and 2023, the GENERATE report-name rule that only the 1985 text words, and the clause-combination table
+- **D-RW-GROUP-INDICATE** (determination): Report Writer: which GENERATE is the first occasion of a GROUP INDICATE clause (2002, 2014 and 2023)
 - **DRV-1985-GR-XIII.3.14.4-2** (signed derivation): unpopulatable-antecedent
 
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:

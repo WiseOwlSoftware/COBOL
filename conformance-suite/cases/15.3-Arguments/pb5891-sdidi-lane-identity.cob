@@ -2,7 +2,7 @@
       *> id: pb5891-sdidi-lane-identity
       *> rules: [AR-15.3-6]
       *> accept: {from: 2014}
-      *> requires: [A.4.12]
+      *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
       *>---
       *> kb/Work PB5891 refused an identity whose cancelled SQRT pair

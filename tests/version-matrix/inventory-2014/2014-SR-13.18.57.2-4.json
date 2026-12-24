@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#TemplateItems; src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckStrongTypeDeclarationsPass.cs#CheckStrongTypeDeclarationsPass; src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckStrongTypeDeclarationsPass.cs#FirstStrongItemIn",
  "test-ref": "conformance:cases/13.18.57@2014-TYPE-clause/2014-SR-13_18_57_2-4; conformance:cases/13.18.57-TYPE/pb2071-template-redefines-strong-typed-group; conformance:cases/13.18.57-TYPE/pb836-strong-record-implicitly-redefined; conformance:cases/13.18.57-TYPE/SR-13_18_57_3-4",
- "notes": "§2014:13.18.57.2 SR4. Explicit redefinition of a whole strongly-typed item: pb2071-template-redefines-strong-typed-group. Implicit redefinition of a whole one: pb836-strong-record-implicitly-redefined. Redefinition in part (a shorter second record under an FD): the placed refusal. Accepted side: SR-13_18_57_3-4 (to widen)."
+ "notes": "§2014:13.18.57.2 SR4. Explicit redefinition of a whole strongly-typed item: pb2071-template-redefines-strong-typed-group. Implicit redefinition of a whole one: pb836-strong-record-implicitly-redefined. Redefinition in part (a shorter second record under an FD): the placed refusal. Accepted side: SR-13_18_57_3-4 ."
 }

@@ -2,7 +2,7 @@
       *> id: l1_initiate_resume_next_implicit
       *> rules: [GR-14.9.21.4-5, 2014-GR-14.9.20.3-5]
       *> accept: [2002, 2014]
-      *> requires: [2014-A.4.10, 2014-A.4.11]
+      *> requires: [2014-A.3-40, 2014-A.4.10, 2014-A.4.11]
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.21.4 GR5 — multi-name INITIATE order, RESUME NEXT

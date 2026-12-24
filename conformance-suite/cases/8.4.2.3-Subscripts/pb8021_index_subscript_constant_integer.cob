@@ -4,7 +4,6 @@
 *>    2002-GR-8.4.1.2.3-1, 2014-GR-8.4.1.2.3-1, 2002-SR-13.9.2-2, 2014-SR-13.10.2-2]
 *> accept: {from: 2002}
 *> source-format: free
-*> portable: unverified
 *>---
 *> The third form of a subscript is index-name-1 [ { + | - } integer-1 ] (§2023:8.4.2.3.2; §2014:8.4.1.2.1;
 *> §2002:8.4.1.2.1); integer-1 "refers to a fixed-point integer literal" (§2023:5.5 SR1), and "constant-name-1 may be

@@ -5,6 +5,7 @@
  "display": "FUNCTION BOOLEAN-OF-INTEGER / INTEGER-OF-BOOLEAN (the boolean conversions)",
  "diagnosticCode": "COBOL1502",
  "citation": "§2002:15.11; §2002:15.35; §2002:F.2 item 9; §2002:F.2 item 78; §2014:15.12; §2014:15.41; §2023:15.13.1; §2023:15.45.1; §2023:15.2 GR2",
+ "citation2002": "§2002:15.11; §2002:15.35; §2002:F.2 item 9; §2002:F.2 item 78",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL1502",

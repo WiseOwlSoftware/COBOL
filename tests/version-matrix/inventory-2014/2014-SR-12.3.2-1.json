@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindDeclarations; src/WiseOwl.Cobol.Editions/Diagnostics/DiagnosticCatalog.cs#ConfigurationSectionInContainedProgram",
  "test-ref": "conformance:cases/12.2@2002-CONFIGURATION-SECTION/2002-SR-12_2_2-1; conformance:cases/12.2@2002-CONFIGURATION-SECTION/g2-configuration-section-in-contained-program; conformance:cases/12.2@2002-CONFIGURATION-SECTION/2002-SR-12_2_2-1-legal",
- "notes": "§2014:12.3.2 SR1. 2002-SR-12_2_2-1 and g2-configuration-section-in-contained-program are refused COBOL1643 at 2014 citing this rule (refuse-at widens); accept side 2002-SR-12_2_2-1-legal."
+ "notes": "§2014:12.3.2 SR1. 2002-SR-12_2_2-1 and g2-configuration-section-in-contained-program are refused COBOL1643 at 2014 citing this rule (refuse-at); accept side 2002-SR-12_2_2-1-legal."
 }

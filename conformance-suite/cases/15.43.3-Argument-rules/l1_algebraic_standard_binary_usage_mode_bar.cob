@@ -4,7 +4,6 @@
 *> accept: [2014]
 *> requires: [2014-A.3-11]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:15.43.3 AR2 — the ADMIT arm of HIGHEST-ALGEBRAIC's standard-binary usage bar.
       *> "If standard-decimal arithmetic is in effect, argument-1 shall not be a data item whose data
@@ -23,14 +22,14 @@
       *> .NET has no IEEE 754 binary128 type, so it cannot appear in a corpus program).
       *>
       *> WHY THE ADMIT ARM NEEDS ITS OWN FIXTURE. The guard this row is about was once a BLANKET refusal of
-      *> every float for all three algebraic functions, and its own diagnostic asserted that COMP-1/COMP-2
+      *> every float for all three algebraic functions, and its own diagnostic asserted that COMP-1/FLOAT-LONG
       *> are "barred by rule 2 under STANDARD-DECIMAL" — false twice over, since neither is a §2023:3.166 usage
       *> and the mode was never consulted. A screen that rejected here would be indistinguishable, from the
       *> reject fixture alone, from one that reads the mode correctly. The pair is the measurement:
       *> conformance:cases/15.43.3-Argument-rules/l1-highest-algebraic-standard-binary-usage writes the SAME USAGE under
       *> ARITHMETIC IS STANDARD-DECIMAL and requires COBOL1516; this program writes it under native and
       *> requires a value. conformance:cases/15.43.3-Argument-rules/pb122_smallest_algebraic_float holds the third cell of the same
-      *> table — a NON-§2023:3.166 float (COMP-1 / COMP-2) under STANDARD-DECIMAL, which r2 also admits.
+      *> table — a NON-§2023:3.166 float (COMP-1 / FLOAT-LONG) under STANDARD-DECIMAL, which r2 also admits.
       *>
       *> The bounds are derived from §2023:15.43.4 RV2 ("The value returned is equal to the positive algebraic
       *> value of greatest finite magnitude that may be represented in argument-1") with §2023:13.18.60.4 GR14
@@ -57,7 +56,7 @@
        WORKING-STORAGE SECTION.
        01 FB32 USAGE FLOAT-BINARY-32.
        01 FB64 USAGE FLOAT-BINARY-64.
-       01 SCALED USAGE COMP-2.
+       01 SCALED USAGE FLOAT-BINARY-64.
        PROCEDURE DIVISION.
        MAIN.
            IF FUNCTION HIGHEST-ALGEBRAIC(FB32) > 3.402823E+38

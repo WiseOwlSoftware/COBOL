@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: OPEN WITH NO REWIND is not implemented [-Wpending]", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.27.2"}
+{"verdict": "NOT APPLICABLE"}

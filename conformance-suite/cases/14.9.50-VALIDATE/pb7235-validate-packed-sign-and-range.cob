@@ -3,8 +3,9 @@
       *> rules: [DOC-A.1-86, GR-13.18.60.4-3, GR-14.9.50.4-6,
       *>    2014-GR-13.18.40.3-14, 2014-DOC-A.1-79]
       *> accept: {from: 2002}
-      *> requires: [A.3-23, A.4.14]
+      *> requires: [A.3-23, A.3-46, A.4.14]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> ISO §2023:13.18.60.4 GR3: the rules for checking content against
       *> the USAGE clause are implementor-defined. WiseOwl's (DOC-A.1-86):

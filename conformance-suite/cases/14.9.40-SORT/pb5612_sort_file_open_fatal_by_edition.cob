@@ -3,6 +3,7 @@
 *> rules: [GR-14.9.40.4-9, 2014-GR-14.9.36.3-9,
 *>    2014-GR-14.6.12.1.5-T14.119]
 *> accept: {from: 2014}
+*> requires: [A.3-46]
 *> source-format: free
 *>---
       *> kb/Work PB5612, VCR row 7.133 (DialectBehavior.SortMergeStatementDisposesItsFatalConditions).

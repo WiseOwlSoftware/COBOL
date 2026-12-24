@@ -2,7 +2,7 @@
       *> id: pb7711_float_formal_underflow
       *> rules: [GR-14.2.3-9, GR-14.7.5-L3.5]
       *> accept: {from: 2014}
-      *> requires: [A.3-17, A.3-22, A.4.12]
+      *> requires: [A.3-17, A.3-46, A.4.12]
       *> source-format: fixed
       *>---
       *> An argument BY CONTENT into a FLOAT-BINARY-32 formal parameter
@@ -19,7 +19,7 @@
        PROGRAM-ID. PB7711FF.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01  L USAGE FLOAT-LONG.
+       01  L USAGE FLOAT-BINARY-64.
        01  RAISED PIC X(20).
        PROCEDURE DIVISION.
        DECLARATIVES.

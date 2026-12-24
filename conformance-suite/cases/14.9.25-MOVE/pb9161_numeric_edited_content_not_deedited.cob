@@ -3,7 +3,7 @@
 *> rules: [GR-14.6.13.2-4, GR-14.9.25.4-5, 2002-GR-14.5.12.2-2, 2002-GR-14.8.24.3-3, 2014-GR-14.6.12.2-4,
 *>    2014-GR-14.9.24.3-5]
 *> accept: {from: 2002}
-*> requires: [A.4.12]
+*> requires: [A.3-46, A.4.12]
 *> source-format: free
 *>---
 *> Content no editing can produce sets EC-DATA-INCOMPATIBLE to exist "When a numeric-edited data item is the

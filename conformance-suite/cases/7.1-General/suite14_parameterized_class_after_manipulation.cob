@@ -2,6 +2,7 @@
       *> id: suite14_parameterized_class_after_manipulation
       *> rules: [GR-7.1-p7, 2014-GR-7.1-p7]
       *> accept: {from: 2014}
+      *> requires: [A.4.10]
       *> source-format: fixed
       *>---
       *> §2014:7.1 p7: "except that it occurs after the text

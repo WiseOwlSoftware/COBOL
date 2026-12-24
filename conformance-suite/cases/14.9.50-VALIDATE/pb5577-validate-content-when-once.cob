@@ -2,7 +2,7 @@
       *> id: pb5577-validate-content-when-once
       *> rules: [GR-14.9.50.4-6, GR-8.4.3.2.4-1]
       *> accept: {from: 2002}
-      *> requires: [A.4.14]
+      *> requires: [A.3-46, A.4.14]
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.50 VALIDATE (§2002:14.8.46), its content

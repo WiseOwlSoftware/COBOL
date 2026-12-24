@@ -278,6 +278,164 @@ public sealed class OneMistakeOneDiagnosticTests
         Assert.Contains("'Y'", SingleError(source, edition, "COBOL1724"), StringComparison.Ordinal);
     }
 
+    // ── kb/Work PB9143: a refused declaration has a description of recovery, and its later uses are bound against it ──
+
+    /// <summary>A property method whose header names no usable parameter is refused at that header (COBOL0888, §2023:14.2.2 SR1 for the USING
+    /// phrase: "Data-name-1 shall be defined as a level 01 entry or a level 77 entry in the linkage section"). The references to the property
+    /// report nothing more, and the compiler goes on.</summary>
+    [Theory]
+    [InlineData("GET PROPERTY VAL", "RETURNING R", "DISPLAY VAL OF O")]
+    [InlineData("GET PROPERTY VAL", "RETURNING R", "MOVE VAL OF O TO W")]
+    [InlineData("SET PROPERTY VAL", "USING R", "MOVE 5 TO VAL OF O")]
+    [InlineData("SET PROPERTY VAL", "USING R", "MOVE W TO VAL OF O")]
+    public void APropertyMethodWithARefusedParameter_IsReportedAtItsHeader(string method, string phrase, string statement)
+    {
+        string source = $"""
+                   IDENTIFICATION DIVISION.
+                   CLASS-ID. K INHERITS FROM BASE.
+                   ENVIRONMENT DIVISION.
+                   CONFIGURATION SECTION.
+                   REPOSITORY.
+                       CLASS BASE.
+                   IDENTIFICATION DIVISION.
+                   OBJECT.
+                   PROCEDURE DIVISION.
+                   METHOD-ID. {method}.
+                   PROCEDURE DIVISION {phrase}.
+                       GOBACK.
+                   END METHOD.
+                   END OBJECT.
+                   END CLASS K.
+                   IDENTIFICATION DIVISION.
+                   PROGRAM-ID. MAINP.
+                   ENVIRONMENT DIVISION.
+                   CONFIGURATION SECTION.
+                   REPOSITORY.
+                       CLASS K
+                       PROPERTY VAL.
+                   DATA DIVISION.
+                   WORKING-STORAGE SECTION.
+                   01  O USAGE OBJECT REFERENCE K.
+                   01  W PIC 9(3) VALUE 0.
+                   PROCEDURE DIVISION.
+                       INVOKE K "NEW" RETURNING O
+                       {statement}
+                       STOP RUN.
+                   END PROGRAM MAINP.
+            """;
+        foreach (int edition in new[] { 2002, 2014, 2023 })
+            Assert.Contains("'R'", SingleError(source, edition, "COBOL0888"), StringComparison.Ordinal);
+    }
+
+    /// <summary>A header item refused at its own entry leaves no signature: an overriding method and the method it overrides are not also said to
+    /// differ in it (COBOL0829, COBOL0838).</summary>
+    [Theory]
+    [InlineData("GET PROPERTY VAL", "RETURNING R", true)]
+    [InlineData("GET PROPERTY VAL", "RETURNING R", false)]
+    [InlineData("SPEAK", "RETURNING R", true)]
+    [InlineData("SPEAK", "RETURNING R", false)]
+    [InlineData("SPEAK", "USING R", true)]
+    [InlineData("SPEAK", "USING R", false)]
+    public void AMethodWithARefusedHeaderItem_IsNotComparedWithTheOneItOverrides(string method, string phrase, bool overriddenIsRefused)
+    {
+        string Class(string name, string super, string attribute, bool refused) => $"""
+                   IDENTIFICATION DIVISION.
+                   CLASS-ID. {name} INHERITS FROM {super}.
+                   ENVIRONMENT DIVISION.
+                   CONFIGURATION SECTION.
+                   REPOSITORY.
+                       CLASS {super}.
+                   IDENTIFICATION DIVISION.
+                   OBJECT.
+                   PROCEDURE DIVISION.
+                   METHOD-ID. {method}{attribute}.
+                   DATA DIVISION.
+                   LINKAGE SECTION.
+                   01  R {(refused ? "TYPEDEF " : "")}PIC X(6).
+                   PROCEDURE DIVISION {phrase}.
+                       GOBACK.
+                   END METHOD{(method == "SPEAK" ? " SPEAK" : "")}.
+                   END OBJECT.
+                   END CLASS {name}.
+
+            """;
+        string source = Class("K", "BASE", "", overriddenIsRefused) + Class("L", "K", " OVERRIDE", !overriddenIsRefused);
+        foreach (int edition in new[] { 2002, 2014, 2023 })
+            SingleError(source, edition, "COBOL0888");
+    }
+
+    /// <summary>A refused statement stores nothing: the property that a data-pointer SET may not name as its receiver (COBOL0869) is not also
+    /// said to be read, which its NO GET phrase would forbid (COBOL0843).</summary>
+    [Fact]
+    public void ARefusedStatement_SaysNothingOfTheUseOfAProperty()
+    {
+        const string source = """
+                   IDENTIFICATION DIVISION.
+                   CLASS-ID. K INHERITS FROM BASE.
+                   ENVIRONMENT DIVISION.
+                   CONFIGURATION SECTION.
+                   REPOSITORY.
+                       CLASS BASE.
+                   IDENTIFICATION DIVISION.
+                   OBJECT.
+                   DATA DIVISION.
+                   WORKING-STORAGE SECTION.
+                   01  W PIC 9(3) VALUE 0 PROPERTY WITH NO GET.
+                   END OBJECT.
+                   END CLASS K.
+                   IDENTIFICATION DIVISION.
+                   PROGRAM-ID. MAINP.
+                   ENVIRONMENT DIVISION.
+                   CONFIGURATION SECTION.
+                   REPOSITORY.
+                       CLASS K
+                       PROPERTY W.
+                   DATA DIVISION.
+                   WORKING-STORAGE SECTION.
+                   01  O USAGE OBJECT REFERENCE K.
+                   01  P USAGE POINTER.
+                   PROCEDURE DIVISION.
+                       SET W OF O TO P
+                       STOP RUN.
+                   END PROGRAM MAINP.
+            """;
+        foreach (int edition in new[] { 2002, 2014, 2023 })
+            SingleError(source, edition, "COBOL0869");
+    }
+
+    /// <summary>§2002:8.4.1.2.2 SR2 refuses the subscript of an item that is no table element. COBOL-2002 admits a subscripted RELATIVE KEY operand,
+    /// so the operand is read with the procedure division, and a READ that stores the key is bound after its refusal.</summary>
+    [Fact]
+    public void ARefusedSubscriptOfTheRelativeKey_IsReportedOnce()
+    {
+        const string source = """
+                   IDENTIFICATION DIVISION.
+                   PROGRAM-ID. MAINP.
+                   ENVIRONMENT DIVISION.
+                   INPUT-OUTPUT SECTION.
+                   FILE-CONTROL.
+                       SELECT F ASSIGN TO "pb9143-relative-key.dat"
+                           ORGANIZATION RELATIVE
+                           ACCESS SEQUENTIAL
+                           RELATIVE KEY K (FUNCTION MOD (I, 10)).
+                   DATA DIVISION.
+                   FILE SECTION.
+                   FD  F.
+                   01  FR PIC X(4).
+                   WORKING-STORAGE SECTION.
+                   01  K PIC 9(3).
+                   01  I PIC 9(2) VALUE 1.
+                   PROCEDURE DIVISION.
+                       OPEN INPUT F
+                       PERFORM VARYING I FROM 1 BY 1 UNTIL I > 3
+                           READ F
+                       END-PERFORM
+                       CLOSE F
+                       STOP RUN.
+            """;
+        SingleError(source, 2002, "COBOL2096");
+    }
+
     // ── kb/Work PB7363: the exception-name window is asked only where the EC model exists ───────────────────────
 
     /// <summary>COBOL-85 has no exception condition model: USE AFTER EXCEPTION CONDITION is the construct the edition lacks
