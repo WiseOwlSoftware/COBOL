@@ -7,7 +7,6 @@
       *> accept: {from: 2002}
       *> requires: [A.4.14]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB7890.
       *> §2023:13.18.57.4 GR1: "The effect of the TYPE clause is as

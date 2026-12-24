@@ -4,7 +4,6 @@
       *>    SR-8.3.2.2.25-p1, GR-8.3.2.2.30-p1]
       *> accept: {from: 2014}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.57.4 GR2 (TYPE clause). An output test: the program
       *> must translate and run at 2023 and DISPLAY exactly the lines

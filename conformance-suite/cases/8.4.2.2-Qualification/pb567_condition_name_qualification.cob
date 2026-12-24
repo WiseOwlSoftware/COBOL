@@ -8,7 +8,7 @@
       *>    2014-SR-8.4.1.1.2-5, 2014-FMT-8.4.1.1.1,
       *>    2014-SR-8.4.1.1.2-1, 2014-SR-8.4.1.1.2-2,
       *>    2014-SR-8.4.1.1.2-3, 2014-SR-8.4.3.2-2, 2014-SR-13.16.2-23]
-      *> accept: [85, 2002, 2014]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> kb/Work PB567 - the POSITIVE side of 13.16.3 SR23 ("Each
@@ -28,6 +28,8 @@
       *> Q8 SET IS-A OF G2 TO TRUE then S OF G2             -> A
       *> Before this the file-name leg did not resolve: the condition-name
       *> qualifier walk was a private copy with no file-name arm.
+      *> Fails if a qualifier is refused, or selects the other
+      *> condition-name.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB567CNQ.
        ENVIRONMENT DIVISION.

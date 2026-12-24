@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.4.10]
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB759 -- PARAMETERIZED classes and interfaces, and their EXPANSION.  ISO 11.3.2 and 11.6.2
 *> print `[ USING { parameter-name-1 } ... ]` on the CLASS-ID and INTERFACE-ID paragraphs, and 12.3.8.2

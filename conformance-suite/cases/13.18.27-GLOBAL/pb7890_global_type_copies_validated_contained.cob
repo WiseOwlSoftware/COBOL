@@ -6,7 +6,6 @@
       *> accept: {from: 2002}
       *> requires: [A.4.14]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB7890.
       *> Two GLOBAL records of one type, validated by a contained

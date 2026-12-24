@@ -3,7 +3,6 @@
 *> rules: [SR-8.4.6.5-p2]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB946 -- an interface-name written twice in an IMPLEMENTS clause is legal and changes nothing.
 *> ISO 11.8.2 / 11.4.2 print `IMPLEMENTS { interface-name-1 } ...` (a repetition), and 11.8.3 / 11.4.3
