@@ -3,7 +3,7 @@
 *> rules: [GR-12.3.7.4-5, GR-14.9.39.4-24, RV-15.51.4-3,
 *>    GR-8.3.2.2.14-p1, 2014-GR-8.3.1.1.1.14-p1, 2014-GR-8.2-p11]
 *> accept: {from: 2002}
-*> requires: [A.4.9, A.4.12]
+*> requires: [A.3-46, A.4.9, A.4.12]
 *> source-format: free
 *>---
       *> A locale-name whose external locale is not available sets

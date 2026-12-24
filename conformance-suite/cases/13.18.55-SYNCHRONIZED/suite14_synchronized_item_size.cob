@@ -3,6 +3,7 @@
       *> rules: [GR-13.18.55.4-6, 2014-GR-13.18.55.3-2,
       *>    2014-GR-13.18.55.3-5]
       *> accept: {from: 2002}
+      *> requires: [A.3-15]
       *> source-format: fixed
       *>---
       *> The adjustment that SYNCHRONIZED causes "does not affect the
