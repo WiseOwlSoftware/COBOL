@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb502-value-range-alphabet-class-mismatch-ok
-*> rules: [SR-13.18.63.3-31, 2014-SR-13.18.63.2-26,
+*> rules: [GR-13.18.63.4-18, SR-13.18.63.3-31, 2014-SR-13.18.63.2-26,
 *>    2002-SR-13.16.61.2-23]
 *> accept: {from: 2002}
 *> source-format: free

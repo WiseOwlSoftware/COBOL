@@ -3,6 +3,7 @@
 *> rules: [SR-13.18.63.3-25, 2014-SR-13.18.63.2-9]
 *> flag: {kind: syntax, at: {from: 2014}}
 *> control: pb5577-content-entry-under-constant-record-ok
+*> requires: [A.4.14]
 *> source-format: free
 *>---
       *> §2023:13.18.63.3 SR25: "A format 3, 4, or 5 VALUE clause shall not
@@ -18,7 +19,7 @@ DATA DIVISION.
 WORKING-STORAGE SECTION.
 01 CR CONSTANT RECORD.
     05 X PIC X VALUE "A".
-    88 VALUE "A" THRU "Z" IS VALID. *> <<
+    88 VALUE "A" IS VALID. *> <<
 PROCEDURE DIVISION.
 MAIN.
     DISPLAY "DONE"

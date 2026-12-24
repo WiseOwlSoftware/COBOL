@@ -3,6 +3,7 @@
 *> rules: [SR-13.18.63.3-22, 2014-SR-13.18.63.2-19]
 *> flag: {kind: syntax, at: {from: 2014}}
 *> control: pb505-table-value-subordinate-dynamic-no-to-ok
+*> requires: [A.4.4]
 *> source-format: free
 *>---
       *> §2023:13.18.63.3 SR22: "A VALUE clause without the TO phrase shall

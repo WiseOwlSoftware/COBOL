@@ -2,6 +2,7 @@
 *> id: pb505-table-value-subordinate-dynamic-no-to-ok
 *> rules: [SR-13.18.63.3-22, 2014-SR-13.18.63.2-19]
 *> accept: {from: 2014}
+*> requires: [A.4.4]
 *> source-format: free
 *>---
       *> The control of pb505-table-value-subordinate-dynamic-no-to: the

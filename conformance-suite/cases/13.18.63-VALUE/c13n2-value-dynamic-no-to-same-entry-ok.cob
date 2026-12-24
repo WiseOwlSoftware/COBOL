@@ -2,6 +2,7 @@
       *> id: c13n2-value-dynamic-no-to-same-entry-ok
       *> rules: [SR-13.18.63.3-22, 2014-SR-13.18.63.2-19]
       *> accept: {from: 2014}
+      *> requires: [A.4.4]
       *> source-format: fixed
       *>---
       *> The control of c13n2-value-dynamic-no-to-same-entry: the same

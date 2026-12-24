@@ -3,6 +3,7 @@
 *> rules: [SR-13.18.63.3-23, 2014-SR-13.18.63.2-20]
 *> flag: {kind: syntax, at: {from: 2014}}
 *> control: pb505-table-value-dynamic-span-levels-ok
+*> requires: [A.4.4]
 *> source-format: free
 *>---
       *> §2023:13.18.63.3 SR23: "If the TO phrase is specified and an

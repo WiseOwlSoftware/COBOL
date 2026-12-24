@@ -2,6 +2,7 @@
 *> id: pb505-table-value-dynamic-span-levels-ok
 *> rules: [SR-13.18.63.3-23, 2014-SR-13.18.63.2-20]
 *> accept: {from: 2014}
+*> requires: [A.4.4]
 *> source-format: free
 *>---
       *> The control of pb505-table-value-dynamic-span-levels: the same
