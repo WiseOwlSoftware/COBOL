@@ -226,6 +226,10 @@ def case_09b_a_listing_shows_an_item_the_reader_cannot_class(expect):
     got = T.rewrite(program, given=given["t1"])
     expect("each listed item goes through its item", all(x in got for x in (
         "MOVE K TO K-E", 'DISPLAY "K=" K-E.', "MOVE B TO B-E", "DISPLAY B-E.", "01  K-E PIC X.", "01  B-E PIC X(4).")), got)
+    shown = T.rewrite(_free(["01  N PIC 9."], ['DISPLAY "D=" FUNCTION DBL (N) FUNCTION OTHER (N).', "STOP RUN."]),
+                      given=T.given_items("t3 FUNCTION.DBL Z9\n")["t3"])
+    expect("a listed function's result goes through its item, another function stays", "MOVE FUNCTION DBL (N) TO FN-DBL-E1" in shown
+           and 'DISPLAY "D=" FN-DBL-E1 FUNCTION OTHER (N).' in shown and "FN-DBL-E1 PIC Z9." in shown, shown)
     try:
         T.given_items("t1 K\n")
         said = None

@@ -6,7 +6,6 @@
 *>    2014-GR-13.10.3-1, 2014-GR-13.10.3-2]
 *> accept: [2002, 2014]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1368 / PB1228 - CONSTANT ... FROM compilation-variable-name-1 (ISO 13.10, 2002).
       *> 7.3.11.4 GR1: "In text that follows a DEFINE directive specifying compilation-variable-name-1 without the
@@ -46,9 +45,31 @@
        01 CU CONSTANT FROM T.
        01 W  PIC X(CN).
        01 R2 PIC 9V9.
+       01  CN-E PIC X.
+       01  R2-E PIC 9.9.
+       01  CA-E PIC X(3).
+       01  CE-E PIC X(2).
+       01  J-E PIC X(2).
+       01  CQ-E PIC X.
+       01  CT-E PIC X.
+       01  CU-E PIC X.
+       01  W-E PIC X(3).
        PROCEDURE DIVISION.
            MOVE ALL "Z" TO W
            COMPUTE R2 = CR * 2
-           DISPLAY "CN=" CN " CA=" CA " CE=" CE " J=" J " CQ=" CQ
-           DISPLAY "CT=" CT " CU=" CU " W=" W " R2=" R2
+           MOVE CN TO CN-E
+           MOVE CA TO CA-E
+           MOVE CE TO CE-E
+           MOVE J TO J-E
+           MOVE CQ TO CQ-E
+           DISPLAY "CN=" CN-E " CA=" CA-E " CE=" CE-E " J=" J-E " CQ=" CQ-E
+           MOVE R2 TO R2-E
+           MOVE CT TO CT-E
+           MOVE CU TO CU-E
+           IF W = N"ZZZ"
+               MOVE "ZZZ" TO W-E
+           ELSE
+               MOVE ALL "?" TO W-E
+           END-IF
+           DISPLAY "CT=" CT-E " CU=" CU-E " W=" W-E " R2=" R2-E
            STOP RUN.

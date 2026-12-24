@@ -271,6 +271,9 @@ SPECIAL_REGISTERS = {f"DEBUG-SUB-{n}": cobol.EditableItem("+9999", False) for n 
 #: boolean item, which a MOVE to an alphanumeric item gives as its characters 0 and 1). A picture is a proposal: the run
 #: of the rewritten program proves it or leaves the test alone.
 Given = dict[str, cobol.EditableItem]
+#: What a listing writes before the name of a function whose result it shows: `t1 FUNCTION.DBL ZZ9`, for a user-defined
+#: function, whose result is described in another source unit, or an intrinsic function whose value the test makes an integer.
+GIVEN_FUNCTION = "FUNCTION."
 
 
 def given_items(listing: str) -> dict[str, Given]:
@@ -298,7 +301,8 @@ class Numerics:
         # declared in program B, the object in program B is the referenced object" (§1985:X.1.3.8.2)
         self.items = {**SPECIAL_REGISTERS, **{n: v for n, v in outer.items() if n not in declared},
                       **numeric_items(lines, form)}
-        self.items |= {n: v for n, v in (given or {}).items() if n not in self.items}
+        self.items |= {n: v for n, v in (given or {}).items() if n not in self.items and not n.startswith(GIVEN_FUNCTION)}
+        self.functions: Given = {n.removeprefix(GIVEN_FUNCTION): v for n, v in (given or {}).items() if n.startswith(GIVEN_FUNCTION)}
         self.entries = data_items(lines, form)
         body = "\n".join(form.body(x) for x in lines if form.code(x))
         self.linage: dict[str, cobol.EditableItem | None] = {}
@@ -363,7 +367,7 @@ QUALIFIERS = re.compile(r"(?:\s+(?:OF|IN)\s+" + NAME + r")+", re.I)
 def _operands(text: str, nums: Numerics, at: int, edited) -> tuple[str, list[tuple[str, str]]]:
     """`text` (one line of a DISPLAY, past its verb) with each numeric operand replaced by its edited item, and the
     moves (source reference, edited item) that needs. A qualified name keeps its qualifiers in the move."""
-    text, moves = _function_operands(text, edited)
+    text, moves = _function_operands(text, edited, nums.functions)
     parts = LITERAL.split(text)
     depth = 0   # parentheses open before the word: a subscript or reference modification stays as written
     for k in range(0, len(parts), 2):
@@ -432,8 +436,8 @@ def _closing(s: str, at: int) -> int:
     return -1
 
 
-def _function_operands(text: str, edited) -> tuple[str, list[tuple[str, str]]]:
-    """`text` with each function-identifier of UNSIGNED_INTEGER_FUNCTIONS outside parentheses replaced by its edited item,
+def _function_operands(text: str, edited, shown: Given) -> tuple[str, list[tuple[str, str]]]:
+    """`text` with each function-identifier of `shown` or UNSIGNED_INTEGER_FUNCTIONS outside parentheses replaced by its edited item,
     and the moves (the function-identifier, its edited item) that needs. Its arguments are kept as written, literals
     included; one whose argument list does not close on this line is left as written, and so is every other function."""
     masked = LITERAL.sub(lambda m: "x" * len(m.group(0)), text)
@@ -442,7 +446,7 @@ def _function_operands(text: str, edited) -> tuple[str, list[tuple[str, str]]]:
         if m.start() < pos or masked[:m.start()].count("(") != masked[:m.start()].count(")"):
             continue
         fname, end = m.group(1).upper(), m.end()
-        if fname not in UNSIGNED_INTEGER_FUNCTIONS:
+        if fname not in shown and fname not in UNSIGNED_INTEGER_FUNCTIONS:
             continue
         ref = "FUNCTION " + fname
         paren = re.match(r"\s*\(", masked[end:])
@@ -452,7 +456,7 @@ def _function_operands(text: str, edited) -> tuple[str, list[tuple[str, str]]]:
                 continue
             ref += " (" + _spaced(text[end + paren.end():k]) + ")"
             end = k + 1
-        name = edited("FN-" + fname, ref, FUNCTION_RESULT)
+        name = edited("FN-" + fname, ref, shown.get(fname, FUNCTION_RESULT))
         moves.append((ref, name))
         out.append(text[pos:m.start()] + name)
         pos = end
