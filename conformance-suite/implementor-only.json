@@ -1130,6 +1130,18 @@
       "quote": "the format in which its contents are displayed is defined by the implementor",
       "argument": "The whole rule hands the output of DISPLAY of a variable-length group to the implementor: no output line of such a statement is one every implementation gives. That the statement is accepted is syntax, not this rule. The two pb244 tests that cited it show WiseOwl's format and are unverified again.",
       "refuted": "conformance-suite/implementor-only-refutations/2014-stage2-r1.jsonl"
+    },
+    "2014-GR-14.9.10.3-2": {
+      "citation": "§2014:14.9.10.3 GR2",
+      "quote": "The implementor shall define, for each device, the size of a data transfer",
+      "argument": "The rule is a duty of the implementor, to define the size of a data transfer for each device. The size is the implementor's, no statement or function returns it, and the only effect of it a program can show is the division of a long item, which rests on the size itself. The user documentation shows that the duty is met.",
+      "refuted": "conformance-suite/implementor-only-refutations/2014-stage2-r2.jsonl"
+    },
+    "2014-GR-14.9.33.3-15": {
+      "citation": "§2014:14.9.33.3 GR15",
+      "quote": "the content of the bytes that extend outside the end of record-name-1 are undefined",
+      "argument": "The rule has one effect: when more bytes are to be written than record-name-1 has, what the bytes beyond its end hold is undefined (§2014:A.2 item 48). Every content that a program could read back from those bytes is one the text allows, so no output separates an implementation that keeps the rule from one that does not. The condition 'if the number of bytes to be written is greater' does not itself promise that such a statement is executed. What a program with such a REWRITE does show belongs to other rules: how many bytes are written to the RECORD clause (§2014:13.18.43.3 GR13), the success to GR17 and GR19, and the bytes within record-name-1 to GR3 and GR20; an implementation without this rule would owe the same lines.",
+      "refuted": "conformance-suite/implementor-only-refutations/2014-stage2-r2.jsonl"
     }
   }
 }

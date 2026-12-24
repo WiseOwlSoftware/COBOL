@@ -781,6 +781,28 @@ def case_record_delimiter_names_the_implementor_or_a_tape(expect):
                  got, [("RECORD DELIMITER STANDARD-1", 6), ("RECORD DELIMITER LINE-SEQUENTIAL", 7)])
 
 
+def case_an_agreement_with_locale_compare_needs_no_order(expect):
+    """§2002:14.5.6 GR7, §2002:12.2.6.3 GR7e."""
+    def found(alphabet="ALPHABET CUR IS LOCALE CLASS LT IS '<'.", marks=("'NO'", "'NO'", "'NO'"), names="A B"):
+        return [i.operand for i in T.ordering_issues(_toks(
+            "       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "       ENVIRONMENT DIVISION.",
+            "       CONFIGURATION SECTION.", "       OBJECT-COMPUTER.", "           PROGRAM COLLATING SEQUENCE IS CUR.",
+            "       SPECIAL-NAMES.", "           " + alphabet, "       DATA DIVISION.",
+            "       WORKING-STORAGE SECTION.", "       01 A PIC X.", "       01 B PIC X.", "       01 R PIC X.",
+            "       01 V PIC X(3).", "       PROCEDURE DIVISION.", "           ACCEPT A.", "           ACCEPT B.",
+            f"           MOVE FUNCTION LOCALE-COMPARE ({names}) TO R", "           EVALUATE TRUE",
+            f"               WHEN A < B IF R NOT LT MOVE {marks[0]} TO V END-IF",
+            f"               WHEN A > B IF R NOT GT MOVE {marks[1]} TO V END-IF",
+            f"               WHEN OTHER IF R NOT EQ MOVE {marks[2]} TO V END-IF",
+            "           END-EVALUATE.", "           STOP RUN."))]
+    two = ["an ordering relation condition"] * 2
+    expect.equal("the function and the conditions read the current locale", found(), [])
+    expect.equal("a mark of its own in an arm shows the order", found(marks=("'NO'", "'YES'", "'NO'")), two)
+    expect.equal("the function has other operands", found(names="B A"), two)
+    expect.equal("the program's sequence is another: a named locale's, the native one", [
+        found("ALPHABET CUR IS LOCALE LOC-1."), found("ALPHABET CUR IS NATIVE.")], [two, two])
+
+
 def case_display_upon_an_undeclared_name_is_a_refused_tests_violation(expect):
     """§2023:14.9.11.3 SR2."""
     def found(name, **how):

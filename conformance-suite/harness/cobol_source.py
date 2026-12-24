@@ -2825,6 +2825,37 @@ def _search_all_reads(unit: SourceUnit, lookup: Callable[..., set[str] | None]) 
     return found
 
 
+#: LOCALE-COMPARE of two items without a locale-name, checked against the ordering relation conditions of the same two items:
+#: each arm sets one mark to one value where the result is not the character of its relation, and nothing else.
+_WRONG = r"IF (?P=r) (?:IS )?NOT \S+ MOVE (?P=mark) TO (?P=v) END-IF "
+_AGREES_WITH_LOCALE_COMPARE = re.compile(
+    r"(?<!\S)MOVE FUNCTION LOCALE-COMPARE \( (?P<a>[A-Z0-9-]+) (?P<b>[A-Z0-9-]+) \) TO (?P<r>\S+) EVALUATE TRUE "
+    r"WHEN (?P=a) < (?P=b) IF (?P=r) (?:IS )?NOT \S+ MOVE (?P<mark>\S+) TO (?P<v>\S+) END-IF "
+    rf"WHEN (?P=a) > (?P=b) {_WRONG}WHEN OTHER {_WRONG}END-EVALUATE(?!\S)")
+
+
+def _locale_agreement(proc: list[Token], environment: list[Token]) -> set[int]:
+    """The ids of the tokens of `proc` that stand in a check of LOCALE-COMPARE against the relation conditions of the same
+    operands (`_AGREES_WITH_LOCALE_COMPARE`), in a program whose alphanumeric sequence is an alphabet `IS LOCALE` with no
+    locale-name. Both read category LC_COLLATE of the current locale (§2002:14.5.6 GR7; §2002:12.2.6.3 GR7e), so which of two
+    values is the lower is the locale's and that the two readings agree is not."""
+    alphabet = program_alphabet(environment)
+    words = [t.upper if t.kind == WORD else "" for t in environment] + ["", "", "", ""]
+    current = any(words[k:k + 2] == ["ALPHABET", alphabet]
+                  and [w for w in words[k + 2:k + 6] if w not in ("FOR", "ALPHANUMERIC", "IS")][:1] == ["LOCALE"]
+                  and words[words.index("LOCALE", k + 2) + 1] in _SPECIAL_NAMES_CLAUSES_STANDARD | {""}
+                  for k in range(len(environment))) if alphabet is not None else False
+    if not current:
+        return set()
+    starts: list[int] = []
+    text = ""
+    for t in proc:
+        starts.append(len(text))
+        text += (t.upper if t.kind == WORD else t.text) + " "
+    spans = [m.span() for m in _AGREES_WITH_LOCALE_COMPARE.finditer(text)]
+    return {id(t) for i, t in enumerate(proc) if any(a <= starts[i] < b for a, b in spans)}
+
+
 def ordering_issues(tokens: list[Token]) -> list[PortabilityIssue]:
     """Every read of the program collating sequence other than a function's (`collating_issues`) in the compilation group
     `tokens` (COPY already expanded) whose outcome the program's own text does not settle: an ordering relation condition
@@ -2835,7 +2866,8 @@ def ordering_issues(tokens: list[Token]) -> list[PortabilityIssue]:
     implementor-defined collating sequence associated with the computer" (§1985:III.2 p180). A read is settled when the
     values it compares are literals or items only literals reach (`_literal_values`) and the places the sequence fixes
     (`program_places`, `alphabet_places`) order each pair of them, the same under every sequence a conforming
-    implementation may have; a sequence that fixes every character (STANDARD-1 or STANDARD-2) settles every read.
+    implementation may have; a sequence that fixes every character (STANDARD-1 or STANDARD-2) settles every read, and a
+    check that LOCALE-COMPARE and the relation conditions agree under the current locale needs no order (`_locale_agreement`).
     A CLASS clause's THRU range of alphanumeric literals (`_class_ranges_of_characters`) and a START by an ordering
     relation on a nonnumeric key (`_start_reads`) are read too: the native character set's and the file's collating
     sequence, which no PROGRAM COLLATING SEQUENCE clause changes. Only the statements a run can execute are judged
@@ -2851,7 +2883,9 @@ def ordering_issues(tokens: list[Token]) -> list[PortabilityIssue]:
         reads: list[tuple[Token, str]] = []
         if places is not None:
             thru = "a THRU range of alphanumeric literals"
-            reads += [(t, "an ordering relation condition") for t in _ordering_relations(proc, lookup, places, values)]
+            agreement = _locale_agreement(proc, environment)
+            reads += [(t, "an ordering relation condition") for t in _ordering_relations(proc, lookup, places, values)
+                      if id(t) not in agreement]
             reads += [(t, thru) for t in _thru_ranges_of_characters(
                 proc, places, lambda j: _evaluate_subject_values(proc, j, values))]
             owner: str | None = None
