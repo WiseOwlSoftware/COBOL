@@ -202,7 +202,7 @@ internal sealed class ReportNames(ElementEntries entries, ReportScope reports, A
     /// (§2023:8.4.6.2.1 GR3; §1985:X.1.3.8.2 GR3a at COBOL-85), so a counter of this element's own report hides a same-named counter
     /// of a container's GLOBAL report. Null when the name is no eligible counter's at all; empty when it is, but the qualifiers reach
     /// none (<c>CounterResolver.SumCounterFamilyFor</c> words each). The register alternatives (LINAGE-COUNTER, LINE-COUNTER,
-    /// PAGE-COUNTER), whose <c>cobolWord</c> is a qualifier, name no counter.
+    /// PAGE-COUNTER) write no word and name no counter.
     /// <para>Every data-name reference asks it first (a sum counter resolves before the ordinary lookup), so a word no counter carries
     /// costs no allocation: the reference's qualifiers are read only for a name the table holds (DESIGN-listing.md section 9's `None`
     /// row, measured by step 6b slice 5).</para></summary>
