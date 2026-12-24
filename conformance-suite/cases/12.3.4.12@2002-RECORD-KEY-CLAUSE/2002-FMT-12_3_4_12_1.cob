@@ -5,21 +5,20 @@
       *> requires: [A.3-40]
       *> source-format: fixed
       *>---
-      *> §2002:12.3.4.12.1 (RECORD KEY clause). An output test: the
-      *> program must translate and run at 2002 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by the review pass of the suite-2002 stage
-      *> 1 (kb/Work PB7257), its verdict on the earlier test
-      *> IMPLEMENTOR: RECORD KEY IS record-key-name-1 SOURCE IS
-      *> {data-name-2}...; GR2: record key is the concatenation of all
-      *> occurrences of data-name-2 in the order specified; what the
-      *> text leaves to the implementor, which this test does not show:
-      *> B.3 item 26: "The capability of specifying the SOURCE phrase of
-      *> the RECORD KEY clause is dependent on an operating environment
-      *> that supports this capability." Whether the SOURCE form is
-      *> supported at all is left open (WiseOwl COBOL's determination:
-      *> docs/CONFORMANCE.md row 2002-DOC-B.3-26); by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:12.3.4.12.1, the second alternative of the format:
+      *> record-key-name-1 SOURCE IS data-name-2 and one more
+      *> data-name. §2002:12.3.4.12.3 GR2: "Record-key-name-1 defines a
+      *> record key consisting of the concatenation of all occurrences
+      *> of data-name-2 in the order specified". The key is REC-B and
+      *> then REC-A, which are not in that order in the record. A
+      *> second record with the key BBBAAA is a duplicate, and READ KEY
+      *> IS with the record-key-name gives the record of each of the
+      *> two keys.
+      *> A compiler that refuses the SOURCE phrase does not compile the
+      *> program. One that takes only one of the data items, or none,
+      *> as the key displays NO DUPLICATE or finds another record. The
+      *> phrase depends on the processor (§2002:B.3 item 26), hence
+      *> requires A.3-40.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SPLITKY.
        ENVIRONMENT DIVISION.

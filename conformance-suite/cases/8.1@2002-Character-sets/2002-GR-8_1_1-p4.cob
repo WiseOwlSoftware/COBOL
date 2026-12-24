@@ -4,20 +4,16 @@
       *> accept: [2002]
       *> source-format: fixed
       *>---
-      *> §2002:8.1.1 p4 (Character sets). An output test: the program
-      *> must translate and run at 2002 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. Placed from
-      *> written and run by the review pass of the suite-2002 stage 1
-      *> (kb/Work PB7257), its verdict on the earlier test IMPLEMENTOR:
-      *> usage display data uses the alphanumeric coded character set,
-      *> usage national the national one; they may be distinct coded
-      *> character sets; what the text leaves to the implementor, which
-      *> this test does not show: "The characters of the alphanumeric
-      *> coded character set and the characters of the national coded
-      *> character set may, but need not be, disjoint sets" leaves open
-      *> whether H,E,L,O have national counterparts, so HELLO/SAME/EQ
-      *> may differ; by scripts/spec/place_witnesses.py (kb/Work
-      *> PB4995).
+      *> §2002:8.1.1 p4: "The runtime computer's coded character set
+      *> consists of a coded character set used to represent data
+      *> described as usage display and a coded character set used to
+      *> represent data described as usage national". Which characters
+      *> the two sets hold and how is the implementor's. An item of
+      *> five characters is converted to an item of usage national, and
+      *> the LENGTH function counts the characters of each: 5 and 5.
+      *> A compiler that has no set of its own for usage national and
+      *> counts the bytes of that item displays another number on the
+      *> second line.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CSETS.
        DATA DIVISION.

@@ -1,56 +1,68 @@
-      *>--- conformance-case
-      *> id: 2002-GR-12_3_4_8_3-6
-      *> rules: [2002-GR-12.3.4.8.3-6]
-      *> accept: [2002]
-      *> requires: [A.4.7]
-      *> source-format: fixed
-      *>---
-      *> §2002:12.3.4.8.3 GR6 (LOCK MODE clause). An output test: the
-      *> program must translate and run at 2002 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by the review pass of the suite-2002 stage
-      *> 1 (kb/Work PB7257), its verdict on the earlier test
-      *> IMPLEMENTOR: GR6: single record locking allows only one record
-      *> locked per file connector; any I-O statement except START
-      *> releases the previously locked record. 9.1.15 gives details;
-      *> what the text leaves to the implementor, which this test does
-      *> not show: GR2: 'If the processor does not support record
-      *> locking, record locks have no effect'. B.3 item 28 makes LOCK
-      *> MODE and locking processor-dependent, so status 51 versus 00 on
-      *> F2's read is not portable (WiseOwl COBOL's determination:
-      *> docs/CONFORMANCE.md row 2002-DOC-B.3-28); by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. LOCKSGL.
-       ENVIRONMENT DIVISION.
-       INPUT-OUTPUT SECTION.
-       FILE-CONTROL.
-           SELECT F1 ASSIGN TO "LOCKR.DAT"
-               ORGANIZATION IS SEQUENTIAL
-               LOCK MODE IS AUTOMATIC
-               FILE STATUS IS FS1.
-       DATA DIVISION.
-       FILE SECTION.
-       FD  F1.
-       01  F1-REC PIC X(3).
-       WORKING-STORAGE SECTION.
-       01  FS1 PIC XX VALUE SPACES.
-       01  S1 PIC XX VALUE SPACES.
-       01  R1 PIC X(3) VALUE SPACES.
-       PROCEDURE DIVISION.
-       MAIN-PARA.
-           OPEN OUTPUT F1
-           MOVE "AAA" TO F1-REC
-           WRITE F1-REC
-           MOVE "BBB" TO F1-REC
-           WRITE F1-REC
-           CLOSE F1
-           OPEN INPUT F1
-           READ F1
-           MOVE FS1 TO S1
-           MOVE F1-REC TO R1
-           READ F1
-           DISPLAY S1 FS1
-           DISPLAY R1 F1-REC
-           CLOSE F1
-           STOP RUN.
+*>--- conformance-case
+*> id: 2002-GR-12_3_4_8_3-6
+*> rules: [2002-GR-12.3.4.8.3-6, 2014-GR-12.4.4.8.3-6, GR-12.4.5.9.4-6]
+*> accept: {from: 2002}
+*> requires: [A.4.7]
+*> source-format: free
+*> portable: unverified
+*>---
+*> §2002:12.3.4.8.3 GR6: "Single record locking is specified explicitly by the LOCK ON phrase without the MULTIPLE
+*> phrase and implicitly when the LOCK MODE clause is specified with the LOCK ON phrase omitted. Single record locking
+*> allows only one record of a file to be locked at a given time through a single file connector. Execution of any I-O
+*> statement except START releases any previously locked record in that file for that file connector". F1 has LOCK MODE
+*> IS AUTOMATIC and no LOCK ON phrase. A second file connector, F2, reads the records after statements of F1: status 51
+*> says that F1 holds the lock. §2002:9.1.12.7 GR1: "The input-output statement is unsuccessful due to an attempt to
+*> access a record that is currently locked by another file connector".
+*> A compiler that keeps the first lock when F1 reads the second record displays 51 on the second line. One that
+*> releases the lock at the START statement displays 00 on the fourth. One that sets no lock displays 00 on every line.
+*> BLOCK CONTAINS 1 RECORDS keeps the records in physical blocks of their own (§2002:9.1.15).
+*> The later texts have the same rule: §2014:12.4.4.8.3 GR6, §2023:12.4.5.9.4 GR6.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. LOCKSGL2.
+ENVIRONMENT DIVISION.
+INPUT-OUTPUT SECTION.
+FILE-CONTROL.
+    SELECT F1 ASSIGN TO "LOCKSGL2.DAT"
+        ORGANIZATION IS RELATIVE ACCESS MODE IS DYNAMIC
+        RELATIVE KEY IS K1 SHARING WITH ALL OTHER
+        LOCK MODE IS AUTOMATIC FILE STATUS IS S1.
+    SELECT F2 ASSIGN TO "LOCKSGL2.DAT"
+        ORGANIZATION IS RELATIVE ACCESS MODE IS DYNAMIC
+        RELATIVE KEY IS K2 SHARING WITH ALL OTHER
+        LOCK MODE IS MANUAL FILE STATUS IS S2.
+DATA DIVISION.
+FILE SECTION.
+FD F1 BLOCK CONTAINS 1 RECORDS.
+01 R1 PIC X(4).
+FD F2 BLOCK CONTAINS 1 RECORDS.
+01 R2 PIC X(4).
+WORKING-STORAGE SECTION.
+01 K1 PIC 9(4).
+01 K2 PIC 9(4).
+01 S1 PIC XX.
+01 S2 PIC XX.
+PROCEDURE DIVISION.
+MAIN-P.
+    OPEN OUTPUT F1
+    MOVE 1 TO K1 MOVE "REC1" TO R1 WRITE R1 END-WRITE
+    MOVE 2 TO K1 MOVE "REC2" TO R1 WRITE R1 END-WRITE
+    MOVE 3 TO K1 MOVE "REC3" TO R1 WRITE R1 END-WRITE
+    CLOSE F1
+    OPEN INPUT F1 OPEN INPUT F2
+    MOVE 1 TO K1 READ F1 END-READ
+    PERFORM PROBE-1
+    MOVE 2 TO K1 READ F1 END-READ
+    PERFORM PROBE-1
+    PERFORM PROBE-2
+    MOVE 3 TO K1 START F1 KEY IS EQUAL TO K1 END-START
+    PERFORM PROBE-2
+    CLOSE F1
+    PERFORM PROBE-2
+    CLOSE F2
+    STOP RUN.
+PROBE-1.
+    MOVE 1 TO K2 READ F2 END-READ
+    DISPLAY "RECORD 1 " S2.
+PROBE-2.
+    MOVE 2 TO K2 READ F2 END-READ
+    DISPLAY "RECORD 2 " S2.

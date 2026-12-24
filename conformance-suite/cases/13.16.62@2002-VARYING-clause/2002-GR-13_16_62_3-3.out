@@ -1,1 +1,2 @@
-2 4 6
+FROM 2 BY 2 -A-B-C-
+DEFAULTS    ABC----

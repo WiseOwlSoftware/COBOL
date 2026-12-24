@@ -4,20 +4,17 @@
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
-      *> §2002:8.1.1 p2 (Character sets). An output test: the program
-      *> must translate and run at 2002 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. Placed from
-      *> written and run by the review pass of the suite-2002 stage 1
-      *> (kb/Work PB7257), its verdict on the earlier test IMPLEMENTOR:
-      *> Literals may contain any characters in the computer's coded
-      *> character set used for writing source code, consistent with the
-      *> characters the implementor allows for the class of the literal;
-      *> what the text leaves to the implementor, which this test does
-      *> not show: "consistent with the characters the implementor
-      *> allows for the class of the literal" leaves open whether @ # %
-      *> { } ~ (outside the COBOL character repertoire) may appear in an
-      *> alphanumeric literal, and how they map at runtime; by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:8.1.1 p2: "In source code, the content of alphanumeric
+      *> and national literals, except for hexadecimal formats, may
+      *> contain any characters in the computer's coded character set
+      *> used for writing source code, consistent with the characters
+      *> the implementor allows for the class of the literal". The
+      *> literals hold letters of both cases and special characters of
+      *> the COBOL character repertoire (§2002:8.1.2 Table 2), which
+      *> are in every such set. They are displayed and compared.
+      *> A compiler that changes the case of the letters in a literal,
+      *> or drops or replaces a special character, displays another
+      *> line.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CHARSET1.
        DATA DIVISION.

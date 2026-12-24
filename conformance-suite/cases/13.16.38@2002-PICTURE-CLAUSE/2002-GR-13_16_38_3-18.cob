@@ -5,22 +5,17 @@
       *> requires: [A.4.9, A.4.14]
       *> source-format: fixed
       *>---
-      *> §2002:13.16.38.3 GR18 (PICTURE clause). An output test: the
-      *> program must translate and run at 2002 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by the review pass of the suite-2002 stage
-      *> 1 (kb/Work PB7257), its verdict on the earlier test
-      *> IMPLEMENTOR: GR18: the PICTURE clause takes effect in VALIDATE
-      *> format validation, "in accordance with the character
-      *> classification and monetary specification in the locale"; it
-      *> governs Format 2 only; what the text leaves to the implementor,
-      *> which this test does not show: For Format 2 the check follows
-      *> the locale, the current locale when locale-name-1 is omitted.
-      *> The 2002 text leaves its separators, grouping, sign and
-      *> currency open, so only a character no locale counts a digit is
-      *> portable (WiseOwl COBOL's determination: docs/CONFORMANCE.md
-      *> row 2002-DOC-B.1-66); by scripts/spec/place_witnesses.py
-      *> (kb/Work PB4995).
+      *> §2002:13.16.38.3 GR18: "The PICTURE clause takes effect during
+      *> the format validation stage of the execution of a VALIDATE
+      *> statement that refers directly or indirectly to the subject of
+      *> the entry". The item has the picture 999 with the LOCALE
+      *> phrase and the content 12A. No locale takes the letter A as a
+      *> digit. The VALIDATE statement refers to the item through its
+      *> group, and the VALIDATE-STATUS clause for an error of FORMAT
+      *> stores E.
+      *> A compiler that does not check the content against the picture
+      *> leaves the space, and one that checks it in another stage does
+      *> not store E either.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. VALPIC.
        DATA DIVISION.

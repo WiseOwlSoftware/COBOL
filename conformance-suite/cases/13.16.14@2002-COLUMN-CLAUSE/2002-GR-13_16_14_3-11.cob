@@ -4,23 +4,15 @@
       *> accept: [2002]
       *> source-format: fixed
       *>---
-      *> §2002:13.16.14.3 GR11 (COLUMN clause). An output test: the
-      *> program must translate and run at 2002 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by the review pass of the suite-2002 stage
-      *> 1 (kb/Work PB7257), its verdict on the earlier test
-      *> IMPLEMENTOR: GR11: an entry with a LINE clause and no
-      *> subordinate printable item gives a blank report line; the test
-      *> reads that back through the physical form of report output;
-      *> what the text leaves to the implementor, which this test does
-      *> not show: Report lines are written with vertical positioning,
-      *> as WRITE ADVANCING does. How the spacing and trailing spaces
-      *> look when the file is read back as 10-character records is left
-      *> to the processor (WiseOwl COBOL's determination:
-      *> docs/CONFORMANCE.md row 2002-DOC-B.3-21); by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
-      *> No RECORD clause: the report writer logical record structure
-      *> is the implementor's (§2002:13.3.4.3 GR4), so an explicit size
+      *> §2002:13.16.14.3 GR11: "If an entry containing a LINE clause
+      *> has no subordinate entry defining a printable item, the
+      *> resultant report line will be blank." The second of three LINE
+      *> clauses has no printable item under it. The lines are 2, 3 and
+      *> 4, and LINE-COUNTER is 4 after the group.
+      *> A compiler that prints no line for the entry displays 3. That
+      *> the line is blank is seen only on the storage medium.
+      *> No RECORD clause: the logical record structure of a report is
+      *> the implementor's (§2002:13.3.4.3 GR4), so an explicit size
       *> may not hold it; a report file needs no RECORD clause
       *> (§2002:13.16.41.2 SR1).
        IDENTIFICATION DIVISION.
