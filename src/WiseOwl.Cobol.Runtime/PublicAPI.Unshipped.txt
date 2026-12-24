@@ -676,6 +676,15 @@ WiseOwl.Cobol.Runtime.Globalization.LocaleTag.IsWellFormed.get -> bool
 WiseOwl.Cobol.Runtime.Globalization.LocaleTag.Language.get -> string!
 WiseOwl.Cobol.Runtime.Globalization.MonetaryFacts.GroupSizes.get -> System.Collections.Immutable.ImmutableArray<int>
 WiseOwl.Cobol.Runtime.GroupAtom.HoldsVariableElements.get -> bool
+static WiseOwl.Cobol.Runtime.CobolArgAdapt.Selected(long position, WiseOwl.Cobol.Runtime.ManagedPointer<string!>! view, int width) -> WiseOwl.Cobol.Runtime.ManagedPointer<string!>!
+static WiseOwl.Cobol.Runtime.CobolArgAdapt.Selected<T>(long position, WiseOwl.Cobol.Runtime.ManagedPointer<T>! view) -> WiseOwl.Cobol.Runtime.ManagedPointer<T>!
+static WiseOwl.Cobol.Runtime.CobolBool.Selected(string! bits, int count) -> string!
+static WiseOwl.Cobol.Runtime.CobolNum.SelectedImage(string! image, in WiseOwl.Cobol.Runtime.NumProfile item) -> string!
+static WiseOwl.Cobol.Runtime.CobolPtr.Within(WiseOwl.Cobol.Runtime.ManagedPointer? record, long displacement) -> WiseOwl.Cobol.Runtime.ManagedPointer!
+static WiseOwl.Cobol.Runtime.CobolPtr.Within(WiseOwl.Cobol.Runtime.StorageCell! cell, long position) -> WiseOwl.Cobol.Runtime.ManagedPointer!
+static WiseOwl.Cobol.Runtime.CobolTable.ImageOf(WiseOwl.Cobol.Runtime.CobolVarGroup! carrier, bool selected) -> WiseOwl.Cobol.Runtime.CobolVarGroup!
+static WiseOwl.Cobol.Runtime.CobolTable.ImageOf(string! image, bool selected) -> string!
+static WiseOwl.Cobol.Runtime.CobolTable.Selects(WiseOwl.Cobol.Runtime.Occurrence occurrence, long highest) -> bool
 static WiseOwl.Cobol.Runtime.GroupCompatibility.CarriedAlike(WiseOwl.Cobol.Runtime.GroupAtom![]! from, WiseOwl.Cobol.Runtime.GroupAtom![]! to) -> bool
 WiseOwl.Cobol.Runtime.GroupAtom.ElementBits.get -> int
 WiseOwl.Cobol.Runtime.GroupAtom.ElementBits.init -> void
@@ -2134,8 +2143,8 @@ static WiseOwl.Cobol.Runtime.MoveValidity.FigurativeRefusal(WiseOwl.Cobol.Runtim
 static WiseOwl.Cobol.Runtime.MoveValidity.Table16Refusal(WiseOwl.Cobol.Runtime.Table16Category sender, WiseOwl.Cobol.Runtime.Table16Category receiver, WiseOwl.Cobol.Runtime.MoveCitations! cites) -> string?
 static WiseOwl.Cobol.Runtime.NationalImage.Bytes(string! s) -> string!
 static WiseOwl.Cobol.Runtime.NationalImage.FromStorage(string! image) -> string!
-static WiseOwl.Cobol.Runtime.NationalImage.ReadWindow(string! image, int startByte, int positions) -> string!
-static WiseOwl.Cobol.Runtime.NationalImage.WriteWindow(string! image, int startByte, int positions, string! value) -> string!
+static WiseOwl.Cobol.Runtime.NationalImage.ReadWindow(string? image, int startByte, int positions) -> string!
+static WiseOwl.Cobol.Runtime.NationalImage.WriteWindow(string? image, int startByte, int positions, string! value) -> string!
 static WiseOwl.Cobol.Runtime.ObjectReferenceOperand.operator !=(WiseOwl.Cobol.Runtime.ObjectReferenceOperand left, WiseOwl.Cobol.Runtime.ObjectReferenceOperand right) -> bool
 static WiseOwl.Cobol.Runtime.ObjectReferenceOperand.operator ==(WiseOwl.Cobol.Runtime.ObjectReferenceOperand left, WiseOwl.Cobol.Runtime.ObjectReferenceOperand right) -> bool
 static WiseOwl.Cobol.Runtime.ObjectReferenceSet.Refusal(WiseOwl.Cobol.Runtime.ObjectReferenceOperand send, WiseOwl.Cobol.Runtime.ObjectReferenceOperand recv, string! setRules, bool activeClassSenderAdmitted = true) -> string?
