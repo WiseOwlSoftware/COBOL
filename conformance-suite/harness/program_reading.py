@@ -1,6 +1,7 @@
 """What the suite generator learns from the TEXT of one test (DESIGN-conformance-suite.md §3, §4): its words, the names it
 defines, the program the compiler reads as a line of words, where it observes an exception or reads standard input, its marked
-line, and every refusal its text alone draws (an undeclared COPY, the marked line, the portability lint of §3.3).
+line, and every refusal its text alone draws (an undeclared COPY, the marked line, a result line a terminal may cut in a
+test that shows a screen, the portability lint of §3.3).
 
 `read` is a function of one value, `Program`, and of the code of the modules in `READERS`: it opens no file and reads no
 inventory. So a reading holds wherever the same program is read by the same code, and `Store` keeps it: a test whose text did not
@@ -27,11 +28,12 @@ from typing import Any
 import cobol_source as cobol
 import cobol_text
 import reach
+import requires
 
 HARNESS = Path(__file__).resolve().parent
 
 #: The modules whose code a reading depends on: this one and every harness module it reads a program through.
-READERS = ("program_reading.py", "cobol_source.py", "cobol_text.py", "reach.py")
+READERS = ("program_reading.py", "cobol_source.py", "cobol_text.py", "reach.py", "requires.py")
 
 #: What marks a flagged test's line (§3.2), by reference format.
 FIXED_MARK = "<<"
@@ -111,6 +113,10 @@ def read(program: Program) -> Reading:
     r.observes_at = (observed.source or rel, observed.line) if observed is not None else None
     accepts = cobol.device_accepts(expanded)
     r.device_accept_at = (accepts[0].source or rel, accepts[0].line) if accepts else None
+    if program.accept and requires.comparison(r.stream) == requires.RESULT_LINES:
+        for display, why in cobol.result_line_issues(expanded):
+            r.refuse(display.source or rel, display.line, f"{why} (the test shows a screen, so it is compared by its result lines: "
+                                                          f"§3.3, kb/Work PB9019)")
     if program.in_suite:
         _portability(program, copies, expanded, r)
     return r

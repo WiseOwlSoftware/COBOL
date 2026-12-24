@@ -1998,6 +1998,12 @@ _PROGRAM = ["       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "       
 _ACCEPTING = _PROGRAM[:9] + ["           ACCEPT W-A"] + _PROGRAM[9:]
 
 
+def _screened(*shown: str) -> list[str]:
+    """`_PROGRAM` with an ACCEPT of a screen and `shown` in place of its DISPLAY."""
+    return (_PROGRAM[:7] + ['       01 RESULT-GAP PIC X(60) VALUE ALL "*".', "       SCREEN SECTION.", "       01 SCR."]
+            + _PROGRAM[7:9] + ["           ACCEPT SCR", *shown] + _PROGRAM[10:])
+
+
 def _plant(root: Path, files: dict[str, str]) -> None:
     for rel, text in files.items():
         p = root / rel
@@ -2104,8 +2110,7 @@ def self_test() -> int:
         "wiseowl/cases/1.1.1-Rule/dated.out": "x\n",
         "wiseowl/cases/1.1.1-Rule/screened.cob": _fixed(
             ["id: screened", "rules: [GR-1.1.1-4]", "accept: {from: 2023}", "source-format: fixed"],
-            _PROGRAM[:7] + ["       SCREEN SECTION.", "       01 SCR."] + _PROGRAM[7:9] + ["           ACCEPT SCR"]
-            + _PROGRAM[9:]),
+            _screened("           DISPLAY RESULT-GAP", "           DISPLAY W-A")),
         "wiseowl/cases/1.1.1-Rule/screened.out": "x\n",
         "wiseowl/cases/1.1.1-Rule/other-rule.cob": _fixed(
             ["id: other-rule", "rules: [GR-1.1.1-5]", "accept: {from: 2023}", "source-format: fixed"], _ACCEPTING),
@@ -2790,6 +2795,11 @@ def self_test() -> int:
                    "`stdin` names it"),
                "an ACCEPT of the input device, a transfer rule and no declared input": (
                    "rf-accept", [], _ACCEPTING, "with no `stdin` declared"),
+               "a result line of several operands in a test that shows a screen": (
+                   "rf-operands", [], _screened("           DISPLAY RESULT-GAP", "           DISPLAY \"OK \" W-A"),
+                   "a DISPLAY of 2 operands: a result line is ONE operand"),
+               "a result line with no gap before it in a test that shows a screen": (
+                   "rf-gap", [], _screened("           DISPLAY W-A"), "a result line with no DISPLAY RESULT-GAP directly before it"),
                "an ACCEPT FROM CONSOLE, a transfer rule and no declared input": (
                    "rf-console", [], _PROGRAM[:9] + ["           ACCEPT W-A FROM CONSOLE"] + _PROGRAM[9:],
                    "with no `stdin` declared"),
