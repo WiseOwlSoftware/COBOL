@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# build-local.sh - the local check before a push (the bash twin of build-local.ps1): build the solution, run the Unit and
+# build-local.sh - the whole test population, locally, to reproduce a red merge group; not a step of landing (the bash twin of build-local.ps1): build the solution, run the Unit and
 # Conformance tests, and the two checks CI's merge queue does not run (the document audits and the work register).
 #
 # Usage:  bash scripts/build-local.sh [--no-conformance]

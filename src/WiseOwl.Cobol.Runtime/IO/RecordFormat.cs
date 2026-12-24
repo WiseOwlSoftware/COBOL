@@ -169,7 +169,7 @@ public sealed class RecordFormat
     /// <summary>What a selector returns when no record description entry is selected (SELECT WHEN GR4: I-O status 45).</summary>
     public const int NoSelection = -1;
 
-    /// <summary>The entry argument of <see cref="ToExternal"/> that asks for the SELECT WHEN selection (the statement names no record description entry).</summary>
+    /// <summary>The entry argument of <see cref="EntryToWrite"/> that asks for the SELECT WHEN selection (the statement names no record description entry).</summary>
     public const int BySelectWhen = -1;
 
     /// <summary>The CODE-SET conversion of alphanumeric characters this file applies item by item, or null.</summary>
@@ -360,28 +360,38 @@ public sealed class RecordFormat
 
     // ── Internal → external (WRITE, REWRITE) ─────────────────────────────────────────────────────────────────────────
 
-    /// <summary>Translate a record about to be written: select its record description entry, format its selected items and
-    /// convert its display items (ISO §2023:13.18.24.4 GR2, GR8; §2023:13.18.13.4 GR4, GR5 — formatting first on output).</summary>
+    // A WRITE evaluates program text at two points, and an exception condition either one sets to exist ends the statement with its own I-O status
+    // (docs/conformance/3/D-IO-EVALUATED-CONDITION.md): the SELECT WHEN conditions (EntryToWrite) and the DEPENDING ON data item outside the entry
+    // (OutsideOccurrences). They are the connector's to call, so that it knows which one ended; ToExternal evaluates none.
+
+    /// <summary>The plan of the record description entry a record about to be written is translated by (ISO §2023:13.18.24.4 GR2), or null when the SELECT WHEN
+    /// clauses select none (§2023:13.18.51.4 GR3, GR4). It evaluates their conditions.</summary>
     /// <param name="namedEntry">The index of the record description entry the statement names (a record-name-1 WRITE or REWRITE of 2014 and after,
     /// whose SELECT WHEN clauses "have no effect", §2023:13.18.51.4 GR2), or <see cref="BySelectWhen"/>.</param>
     /// <param name="operandEntry">The key of the FROM operand's entry the statement names, for a file with no record description entry
     /// (<see cref="ByStatementOperand"/>).</param>
+    internal RecordPlan? EntryToWrite(string internalImage, int namedEntry = BySelectWhen, string? operandEntry = null)
+    {
+        if (ByStatement) return OperandPlan(operandEntry);
+        if (namedEntry != BySelectWhen) return _plans[namedEntry];
+        if (_plans.Length == 1) return _plans[0];
+        int index = Select!(internalImage);
+        return index >= 0 && index < _plans.Length ? _plans[index] : null;
+    }
+
+    /// <summary>The occurrences a record about to be written has in the OCCURS DEPENDING ON table of <paramref name="plan"/> whose data item is outside the entry: "the
+    /// value of the data item referenced by data-name-1" (§2023:13.18.38.4 GR7), which is read here.</summary>
     /// <param name="operandOutsideCount">The value of the data item outside the operand's entry that an OCCURS DEPENDING ON table of it depends on, which the statement
     /// read (<see cref="FileRegistry.NameOperandOutsideCount"/>); a plan registered with its own <see cref="RecordPlan.OutsideCount"/> reads that instead.</param>
+    internal static int OutsideOccurrences(RecordPlan plan, int operandOutsideCount = 0) => plan.OutsideCount?.Invoke() ?? operandOutsideCount;
+
+    /// <summary>Translate a record about to be written by <paramref name="plan"/> (<see cref="EntryToWrite"/>): format its selected items and
+    /// convert its display items (ISO §2023:13.18.24.4 GR8; §2023:13.18.13.4 GR4, GR5 — formatting first on output).</summary>
+    /// <param name="outside">The occurrences of a table whose DEPENDING ON data item is outside the entry (<see cref="OutsideOccurrences"/>).</param>
     /// <returns><see cref="Failure.None"/> and the external image, or the reason there is none.</returns>
-    public Failure ToExternal(string internalImage, out string external, int namedEntry = BySelectWhen, string? operandEntry = null, int operandOutsideCount = 0)
+    internal Failure ToExternal(RecordPlan plan, string internalImage, int outside, out string external)
     {
         external = "";
-        RecordPlan plan;
-        if (ByStatement) plan = OperandPlan(operandEntry);
-        else if (namedEntry != BySelectWhen) plan = _plans[namedEntry];
-        else if (_plans.Length > 1)
-        {
-            int index = Select!(internalImage);
-            if (index < 0 || index >= _plans.Length) return Failure.NoRecordSelected;
-            plan = _plans[index];
-        }
-        else plan = _plans[0];
         if (plan.WholeItem)
         {
             if (plan.Steps[0].Kind is RecordStepKind.Raw) { external = internalImage; return Failure.None; }
@@ -389,7 +399,6 @@ public sealed class RecordFormat
             return Failure.None;
         }
         if (internalImage.Length < plan.Width) internalImage = internalImage.PadRight(plan.Width);
-        int outside = plan.OutsideCount?.Invoke() ?? operandOutsideCount;
         var text = new StringBuilder(plan.Width + 16);
         foreach (var step in plan.Steps)
         {

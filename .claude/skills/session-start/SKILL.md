@@ -15,4 +15,9 @@ Live state is computed, not remembered. It lives in three places:
 - **The resume file:** the account's memory index (`START HERE`) names it. Its last `RESUME HERE` block says what this
   account was doing and what comes next.
 
+**Watch CI for the whole session.** Start this as a background task at once, and again each time it ends:
+`python scripts/ci_watch.py --until-red --state E:/COBOL-coord/scratch/ci-watch-<account>.txt`. It ends at the first red of any
+run on any branch and names the failed job. A red comes before other work: the session whose pull request it is fixes it; for a
+red main or nightly, the session whose pull request landed last.
+
 `docs/REARCHITECTURE_PLAN.md` §0 holds live state and owner decisions; it is not a work list.

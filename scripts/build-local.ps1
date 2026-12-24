@@ -1,4 +1,4 @@
-# build-local.ps1 - the local check before a push: build the solution, run the three test projects CI runs (Unit,
+# build-local.ps1 - the whole test population, locally, to reproduce a red merge group (not a step of landing): build the solution, run the three test projects CI runs (Unit,
 # Characterization, Conformance), and the two checks CI's merge queue does not run (the document audits and the work
 # register). CI's merge group is the full check.
 #
