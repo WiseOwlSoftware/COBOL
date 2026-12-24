@@ -48,9 +48,9 @@ public static class ActivationMatch
     /// for every INVOKE). Rules 3 a), 3 b), 3 c), 3 d) 1.–3. and 3 e); 3 d) 4./5. is the value half, which
     /// <see cref="Matches"/> asks of the run-time object and the typed lane answers by §2023:14.8.2.3.2 rule 4. Null when
     /// <paramref name="argument"/> matches <paramref name="formal"/>, else the reason.
-    /// <para>3 e) is a CLAUSE-LIST identity, so an item that has no PICTURE clause — a group, and the unique data item
-    /// reference modification creates (§2023:8.4.3.3.4 GR5 / GR6 give it a class, a category and a usage, never a PICTURE
-    /// clause) — matches only a formal that has none either, and never an elementary one. Its ANY LENGTH item is read
+    /// <para>3 e) is a CLAUSE-LIST identity, so a group, which has no PICTURE clause, matches only a formal that has none either, and
+    /// the unique data item reference modification creates, an elementary item of its category, usage and length
+    /// (docs/CONFORMANCE.md D-RM1), matches an elementary formal described as that item is and no alphanumeric group. Its ANY LENGTH item is read
     /// through §2023:14.8.2.3.2 "Additionally" d) / e) (docs/CONFORMANCE.md D-RM1 b)): an ANY LENGTH formal's length is
     /// considered to match the argument's, so the argument is compared as if it too were described with ANY LENGTH
     /// (<see cref="ActivationDescription.AnyLengthClauses"/>), and an ANY LENGTH argument needs an ANY LENGTH formal.</para></summary>
