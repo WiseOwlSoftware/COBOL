@@ -166,7 +166,8 @@ internal static class IntrinsicResultType
         IntrinsicResultRule.FollowsArgument1 when args.Count > 0 && OperandCategory(args[0]) is PicCategory.Alphanumeric or PicCategory.National =>
             Resolve(sig, args, arithmetic),
         // One class of argument, whatever other rule refused the list: §2023:15.59.3 AR2 / §2023:15.63.3 AR2 ask no more for a row of the table.
-        IntrinsicResultRule.FollowsUniformArguments when UniformClass(args) is not (null or CobolClass.Boolean) => Resolve(sig, args, arithmetic),
+        IntrinsicResultRule.FollowsUniformArguments when UniformClass(args) is CobolClass.Alphabetic or CobolClass.Alphanumeric or CobolClass.Index
+            or CobolClass.National or CobolClass.Numeric => Resolve(sig, args, arithmetic),
         IntrinsicResultRule.FollowsArgument1 or IntrinsicResultRule.FollowsUniformArguments or IntrinsicResultRule.FollowsConcatArguments => null,
         var rule => throw new ArgumentOutOfRangeException(nameof(sig), rule, "a result rule with no reading for refused arguments"),
     };
