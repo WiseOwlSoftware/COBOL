@@ -277,7 +277,7 @@ conditional variable holds one of the values, or a value within one of the range
 ## Proven by
 
 <!-- generated:proven-by -->
-27 conformance-suite test(s) name a rule of this entry in their header:
+28 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.63-VALUE/l1_value_thru_through_equivalent_85`
 - `conformance-suite/cases/13.18.63-VALUE/pb550_redefines_value_placement`
@@ -296,6 +296,7 @@ conditional variable holds one of the values, or a value within one of the range
 - `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/1985-SR-VI_5_15_3-4`
 - `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/g85_bf08_03`
 - `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/g85_f11_01`
+- `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/pb5181_value_through_figurative_1985`
 - `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/pb5190-condition-name-value-oversize-1985`
 - `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/pb5190_condition_name_value_fits`
 - `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/pb7029-value-signed-external-range-85`
