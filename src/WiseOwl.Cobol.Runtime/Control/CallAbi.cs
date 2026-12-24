@@ -409,8 +409,8 @@ public interface ICobolProgram : INonfatalSelector
     /// GR3e precedes GR3g's "control is transferred to the called program", and a violation makes "the program
     /// call ... not successful" — so the activation boundary calls it BEFORE <see cref="Call"/>, which is what
     /// lets the boundary mark everything escaping <see cref="Call"/> as post-transfer (GR3i). A unit with no
-    /// external record or file connector, or with no enabling EC-EXTERNAL &gt;&gt;TURN in the group, emits no
-    /// override and takes this no-op (zero scaffolding).</summary>
+    /// external record or file connector emits no override and takes this no-op. One whose compilation group enables no
+    /// checking registers all the same: the element that checks can be another group's.</summary>
     void DescribeExternals() { }
 
     /// <summary>End the life of every data-pointer cell this INSTANCE owns, for <paramref name="reason"/> (ISO §2023:8.6.4 /

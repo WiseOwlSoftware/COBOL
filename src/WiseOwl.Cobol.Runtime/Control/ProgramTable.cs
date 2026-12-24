@@ -509,7 +509,13 @@ public sealed class ProgramTable
         bool transferred = false, returned = false, rangeTerminated = false;
         try
         {
-            inst.DescribeExternals();   // GR3e — pre-transfer; inside the try so the finally still balances
+            // GR3e — pre-transfer; inside the try so the finally still balances. An activating element that checks nothing leaves only the
+            // registration, which the run unit needs once: the descriptions are constants of the element.
+            if (activatingExternalMask != 0 || !n.ExternalsDescribed)
+            {
+                inst.DescribeExternals();
+                n.ExternalsDescribed = true;
+            }
             transferred = true;         // GR3g — control is transferred to the called program
             inst.Call(args, returning);
             returned = true;

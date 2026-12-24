@@ -851,7 +851,9 @@ prescribes:
   item is refused), so its activation checks its factory's or object's: each class half with external items emits
   `private static void __DescribeExternals(int __self)` (the same `OoEmitter.ExternalDescribes` a program's
   `DescribeExternals()` is), and every method prologue — before the module-stack push, i.e. before GR7 e)'s
-  transfer — calls `ExternalStore.DescribeAtMethodActivation(__DescribeExternals, <mask>)`. §2023:14.8.4.1's pair: the
+  transfer — calls `ExternalStore.DescribeAtMethodActivation(<half key>, __DescribeExternals, <mask>)`. The half registers
+  whether or not its group enables a check, since the element that checks can be another module's (kb/Work PB9154); an
+  activation whose pair enables nothing registers once per run unit. §2023:14.8.4.1's pair: the
   activating half is the INVOKE statement guard's EC-EXTERNAL checking flags (the CALL boundary reads the same
   flags), the method's half is `MethodChecking.ExternalCheckMask`, folded before the METHOD's Environment
   division. A violation is a `CobolFatalException` carrying the Table 13 name, so the INVOKE's guard selects it like
