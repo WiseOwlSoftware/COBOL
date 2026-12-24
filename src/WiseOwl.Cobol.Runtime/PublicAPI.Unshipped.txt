@@ -38,6 +38,7 @@
 *REMOVED*WiseOwl.Cobol.Runtime.GroupMismatch.GroupMismatch(WiseOwl.Cobol.Runtime.GroupMismatchKind Kind, bool OnFirst, int Atom, int OtherAtom, long Position, WiseOwl.Cobol.Runtime.GroupMismatch? Inner = null, long FirstLength = 0, long SecondLength = 0) -> void
 *REMOVED*WiseOwl.Cobol.Runtime.GroupMismatch.OtherAtom.get -> int
 *REMOVED*WiseOwl.Cobol.Runtime.IO.CobolReport.AddRolled(WiseOwl.Cobol.Runtime.IO.ReportGroup! source, int sumId, int presentSlot, System.Func<System.Int128, System.Int128>! apply) -> void
+*REMOVED*WiseOwl.Cobol.Runtime.IO.CobolReport.GroupIndicatePresent.get -> bool
 *REMOVED*WiseOwl.Cobol.Runtime.IO.CobolReport.Generate(string? detailName, System.Func<int, bool>? beforeReporting = null) -> void
 *REMOVED*WiseOwl.Cobol.Runtime.IO.CobolReport.Terminate(System.Func<int, bool>? beforeReporting = null) -> void
 *REMOVED*WiseOwl.Cobol.Runtime.IO.FileConnector.BlankRecordArea() -> string!
@@ -723,6 +724,7 @@ WiseOwl.Cobol.Runtime.IBaseInterface
 WiseOwl.Cobol.Runtime.IBaseInterface.__FactoryObject() -> WiseOwl.Cobol.Runtime.CobolObject?
 WiseOwl.Cobol.Runtime.ICobolProgram.Edition.get -> int
 WiseOwl.Cobol.Runtime.IO.CobolReport.AddRolled(WiseOwl.Cobol.Runtime.IO.ReportGroup! source, int sumId, int presentSlot, System.Func<System.Int128, System.Int128>! apply, bool crossFoot) -> void
+WiseOwl.Cobol.Runtime.IO.ReportGroup.SetGroupIndicated(int[]! slots) -> void
 WiseOwl.Cobol.Runtime.IO.CobolReport.Edition.get -> int
 WiseOwl.Cobol.Runtime.IO.CobolReport.Edition.init -> void
 WiseOwl.Cobol.Runtime.IO.CobolReport.Generate(string? detailName, System.Func<int, int>? beforeReporting = null) -> void

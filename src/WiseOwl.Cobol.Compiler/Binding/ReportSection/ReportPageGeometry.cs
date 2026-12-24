@@ -73,19 +73,24 @@ internal static class ReportPageGeometry
         return placements;
     }
 
-    /// <summary>The PRESENT WHEN clauses a printable item is subject to BELOW its report line — the line's own chain
+    /// <summary>The PRESENT WHEN clauses a report line is subject to, or a printable item BELOW its report line — the line's own chain
     /// gates every item on it alike and so tells two of them apart never (§2023:13.18.41.4 GR2b). A GROUP INDICATE clause
     /// "has the same effect as a PRESENT WHEN clause" (§2023:13.18.28.4 GR1, from §2002:13.16.26.3 GR1): its entry stands
     /// as that clause. At COBOL-85 it stands as none: the 1985 language has no PRESENT WHEN clause, and its column rule
     /// has no exception — "Within a given print line, the printable items must be defined in ascending column number
     /// order such that each printable item defined occupies a unique sequence of contiguous character positions"
     /// (§1985:XIII.3.11.3 SR2). <paramref name="year"/> is the edition.</summary>
-    internal static List<object> PresentWhenClausesOf(ReportFieldModel f, int year)
+    internal static List<object> PresentWhenClausesOf(IReportPresence entry, int year)
     {
-        var clauses = new List<object>(f.PresentWhenCtxs);
-        if (f.GroupIndicate && DialectBehaviors.IsActive(DialectBehavior.GroupIndicateAsPresentWhen, year)) clauses.Add((object?)f.Entry ?? f);
+        var clauses = new List<object>(entry.PresentWhenCtxs);
+        if (entry.IndicatedBy is { } indicated && DialectBehaviors.IsActive(DialectBehavior.GroupIndicateAsPresentWhen, year)) clauses.Add(indicated);
         return clauses;
     }
+
+    /// <summary>Whether <paramref name="line"/> is present in every presentation of its group: it is subject to no PRESENT WHEN or GROUP INDICATE clause
+    /// and to no OCCURS clause with the DEPENDING phrase.</summary>
+    internal static bool AlwaysPresent(ReportLineModel line) =>
+        line.PresentWhenCtxs.Count == 0 && line.IndicatedBy is null && line.RepetitionGuards.Count == 0;
 
     /// <summary>"Each subject to a different PRESENT WHEN clause" (§2023:13.18.14.3 SR7, SR8 a) and §2023:13.18.35.3 SR6 a)–e)):
     /// each of the two carries a clause the other does not. Two items under the very same clause — or one whose
@@ -150,7 +155,7 @@ internal static class ReportPageGeometry
     /// footing before the report footing (<see cref="Cobol85FinalLineCounter"/>); with no walked line the seed is
     /// the answer.</summary>
     internal static int? MinimumLastLine(ReportGroupModel g, ReportModel model, Func<ReportLineModel, bool>? present = null, int? seed = null) =>
-        LinePlacements(g, model, present ?? (l => l.PresentWhenCtxs.Count == 0 && l.RepetitionGuards.Count == 0), seed) is [.., var last]
+        LinePlacements(g, model, present ?? AlwaysPresent, seed) is [.., var last]
             ? (int)last.At : seed;
 
     /// <summary>⛔ THE ONE NOMINAL VERTICAL WALK OF A REPORT GROUP, the twin of <see cref="NominalPlacements"/>: each line of

@@ -495,7 +495,9 @@ public enum DialectBehavior
     /// (§2023:13.18.28.4 GR1 the same), and items subject to different PRESENT WHEN clauses may overlap. COBOL-85 has no
     /// PRESENT WHEN clause, and "Within a given print line, the printable items must be defined in ascending column number
     /// order such that each printable item defined occupies a unique sequence of contiguous character positions"
-    /// (§1985:XIII.3.11.3 SR2). The consumer is <c>ReportSectionBinder.PresentWhenClausesOf</c>.</summary>
+    /// (§1985:XIII.3.11.3 SR2). An entry whose condition is false is omitted with its LINE clause and as an addend; the 1985 clause
+    /// causes "the SOURCE or VALUE clause to be ignored and spaces supplied" (§1985:XIII.3.13.4 GR1) and the line stays. The consumers are
+    /// <c>ReportPageGeometry.PresentWhenClausesOf</c> and <c>ReportEntryBinder</c>.</summary>
     GroupIndicateAsPresentWhen = 48,
     /// <summary>§2002:13.16.52.2 SR6 — "Data-name-2 shall be the name of a detail. It may be qualified by a report-name",
     /// with no restriction to the current report. §1985:XIII.3.19.3 SR2 requires a detail "described in the same report as
@@ -1164,8 +1166,8 @@ public static class DialectBehaviors
         new(DialectBehavior.GroupIndicateAsPresentWhen, "group-indicate-as-present-when", 2002,
             "7.104", "§2002:13.16.26.3 GR1", "§1985:XIII.3.11.3 SR2",
             "a GROUP INDICATE entry stands as a PRESENT WHEN clause, so it may share columns with another item of its "
-            + "line, only from COBOL-2002; COBOL-85 has no PRESENT WHEN and every printable item of a line occupies its "
-            + "own positions"),
+            + "line, and takes no line when it is not indicated, only from COBOL-2002; COBOL-85 has no PRESENT WHEN, every printable "
+            + "item of a line occupies its own positions, and an entry not indicated prints spaces on its line"),
         new(DialectBehavior.SumUponSameReport, "sum-upon-same-report", 2002,
             "7.105", "§2002:13.16.52.2 SR6", "§1985:XIII.3.19.3 SR2",
             "the UPON phrase may name a detail of another report only from COBOL-2002, where data-name-2 may be "
