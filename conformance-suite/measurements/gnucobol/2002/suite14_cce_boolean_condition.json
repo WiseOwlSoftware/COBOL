@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: invalid IF directive", "cause": "gnucobol-nonconformance", "citation": "§2002:7.2.7.1 SR1"}
+{"verdict": "FAIL", "bucket": "compile: invalid IF directive", "cause": "gnucobol-nonconformance", "citation": "§2002:7.2.7.1 SR1", "defects": ["PB8685"]}

@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 13.18.40-PICTURE", "cause": "gnucobol-nonconformance", "citation": "§2002:13.16.38.3 GR1"}
+{"verdict": "FAIL", "bucket": "output: 13.18.40-PICTURE", "cause": "gnucobol-nonconformance", "citation": "§2002:13.16.38.3 GR1", "defects": ["PB8770", "PB8776"]}
