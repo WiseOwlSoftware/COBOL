@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 8.5.3-Types", "cause": "gnucobol-nonconformance", "citation": "§2023:12.3.7.3 SR23", "defects": ["PB8672"]}
+{"verdict": "FAIL", "bucket": "output: 8.5.3-Types", "cause": "gnucobol-nonconformance", "citation": "§2023:12.3.7.3 SR23", "defects": ["PB8672"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 8.5.3-Types"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 8.5.3-Types"}}}

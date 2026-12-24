@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "accepted-must-reject: 7.2.4-REPLACE", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "accepted-must-reject: 7.2.4-REPLACE", "cause": "unclassified", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "accepted-must-reject: 7.2.4-REPLACE"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "accepted-must-reject: 7.2.4-REPLACE"}}}

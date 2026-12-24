@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "accepted-must-reject: 8.5.3-Types", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.25.3 SR2", "defects": ["PB4521"]}
+{"verdict": "FAIL", "bucket": "accepted-must-reject: 8.5.3-Types", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.25.3 SR2", "defects": ["PB4521"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "accepted-must-reject: 8.5.3-Types"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "accepted-must-reject: 8.5.3-Types"}}}
