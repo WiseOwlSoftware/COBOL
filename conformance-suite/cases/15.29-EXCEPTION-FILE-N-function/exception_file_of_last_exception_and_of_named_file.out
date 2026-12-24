@@ -1,0 +1,19 @@
+LAST [00] [00] 2 2
+AT END
+LAST [10Short-File] [10Short-File]1212
+OPEN OF NO FILE
+LAST [35Miss-F] [35Miss-F] 8 8
+FILES NAMED
+[10Short-File] [10Short-File        ]
+[35Miss-F] [35Miss-F            ]
+[  ] [                    ] 2
+RAISE
+LAST [  ] [  ] 2 2
+OPEN OF NO FILE
+LAST [35Miss-F] [35Miss-F] 8 8
+GOBACK
+LAST [  ] [  ] 2 2
+EXIT
+LAST [  ] [  ] 2 2
+SIZE ERROR
+LAST [00] [00] 2 2

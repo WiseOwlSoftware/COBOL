@@ -3,7 +3,6 @@
 *> rules: [AR-15.3-p6, AR-15.3-p8, FMT-15.87.2, FMT-15.96.2]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB7935 - the ALL subscript in the place of argument-1. 15.3:
 *> "When the definition of a function permits an argument to be repeated a
